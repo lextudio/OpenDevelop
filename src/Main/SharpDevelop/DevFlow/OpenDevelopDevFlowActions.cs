@@ -269,7 +269,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			var method = type?.GetMethod(methodName, BindingFlags.Public | BindingFlags.Static);
 			if (method == null)
 				return JsonSerializer.Serialize(new { success = false, error = "AvalonEdit AddIn is unavailable" });
-			return (string)method.Invoke(null, args);
+			return (string)method.Invoke(null, BindingFlags.DoNotWrapExceptions, null, args, null); // the action's own error, not a wrapper
 		}
 
 		// ── FormsDesigner forwarding stubs ────────────────────────────────────────────
@@ -2153,6 +2153,35 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		[DevFlowAction("od.lsp.server-count", Description = "How many LSP language servers the IDE currently holds (one per language, command line and workspace root); a server is released when the solution its workspace belongs to closes")]
 		public static string GetLspServerCount()
 			=> JsonSerializer.Serialize(new { success = true, count = ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspServiceManager.ServiceCount });
+
+		[DevFlowAction("od.lsp.feature", Description = "What a language server answers at file:line/column for one editor feature: signature, highlights, folding, hints, links, implementation, type-definition, callers, callees, or symbols (query is the text to find)")]
+		public static async Task<string> GetLanguageServerFeatureAsync(string fileName, string feature, int line = 1, int column = 1, string query = "")
+		{
+			try {
+				var resolved = await GetSyncedLanguageServiceAsync(fileName);
+				if (resolved?.Service is not ICSharpCode.SharpDevelop.LanguageServices.ILanguageServerFeatures features)
+					return JsonSerializer.Serialize(new { success = false, error = "no language server for file" });
+				var id = resolved.Value.Id;
+				int offset = GetOffset(SD.FileService.GetFileContent(FileName.Create(fileName)).Text, line, column);
+				var none = CancellationToken.None;
+				object result = feature switch {
+					"signature" => await features.GetSignatureHelpAsync(id, offset, none),
+					"highlights" => await features.GetDocumentHighlightsAsync(id, offset, none),
+					"folding" => await features.GetFoldingRangesAsync(id, none),
+					"hints" => await features.GetInlayHintsAsync(id, none),
+					"links" => (await features.GetDocumentLinksAsync(id, none)).Select(link => new { link.Span, link.Target, link.ToolTip }),
+					"implementation" => await features.GoToImplementationAsync(id, offset, none),
+					"type-definition" => await features.GoToTypeDefinitionAsync(id, offset, none),
+					"callers" => await features.GetCallHierarchyAsync(id, offset, true, none),
+					"callees" => await features.GetCallHierarchyAsync(id, offset, false, none),
+					"symbols" => await features.FindWorkspaceSymbolsAsync(query, none),
+					_ => throw new ArgumentException("Unknown feature " + feature),
+				};
+				return JsonSerializer.Serialize(new { success = true, result });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.Message });
+			}
+		}
 
 		[DevFlowAction("od.completions", Description = "Get IntelliSense completions at file:line/column")]
 		public static async Task<string> GetCompletionsAsync(string fileName, int line, int column)

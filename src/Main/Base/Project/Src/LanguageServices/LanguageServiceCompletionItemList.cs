@@ -9,21 +9,30 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 {
     public sealed class LanguageServiceCompletionItemList : DefaultCompletionItemList
     {
-        public static LanguageServiceCompletionItemList FromResult(CompletionResult result)
+        public static LanguageServiceCompletionItemList FromResult(CompletionResult result, ILanguageServerFeatures features = null)
         {
             if (result is null)
                 throw new ArgumentNullException(nameof(result));
 
             var list = new LanguageServiceCompletionItemList();
-            foreach (var item in result.Items.Select(ConvertItem))
+            // A language server's items (they have a filter text) come with their own order.
+            if (result.Items.Count > 0 && result.Items[0].FilterText != null)
             {
-                list.Items.Add(item);
+                list.Items.AddRange(result.Items.OrderBy(item => item.SortText, StringComparer.Ordinal).Select(item => new LanguageServerCompletionItem(item, features)));
+                list.SuggestedItem = list.Items.Cast<LanguageServerCompletionItem>().FirstOrDefault(item => item.IsPreselected) ?? list.Items.FirstOrDefault();
             }
-
-            list.SortItems();
-            list.SuggestedItem = list.Items.FirstOrDefault();
+            else
+            {
+                list.Items.AddRange(result.Items.Select(ConvertItem));
+                list.SortItems();
+                list.SuggestedItem = list.Items.FirstOrDefault();
+            }
+            list.IsIncomplete = result.IsIncomplete;
             return list;
         }
+
+        /// <summary>The service has more items for a longer word; see <see cref="CompletionResult.IsIncomplete"/>.</summary>
+        public bool IsIncomplete { get; private set; }
 
         /// <summary>
         /// The list for a window opened at <paramref name="caretOffset"/>: the word already typed (the result's
@@ -31,9 +40,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         /// starts at the word, filters by it and highlights the matching item instead of showing every item from the
         /// caret with the first one selected.
         /// </summary>
-        public static LanguageServiceCompletionItemList FromResult(CompletionResult result, IDocument document, int caretOffset)
+        public static LanguageServiceCompletionItemList FromResult(CompletionResult result, IDocument document, int caretOffset, ILanguageServerFeatures features = null)
         {
-            var list = FromResult(result);
+            var list = FromResult(result, features);
             if (document is null)
                 return list;
             caretOffset = Math.Max(0, Math.Min(caretOffset, document.TextLength));
@@ -48,6 +57,11 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
             }
             list.PreselectionLength = caretOffset - start;
             list.PostselectionLength = end - caretOffset;
+            foreach (var item in list.Items.OfType<LanguageServerCompletionItem>())
+                item.SetRequest(document, caretOffset, list.PostselectionLength);
+            // Servers leave it to the client to filter by the word typed so far: without a suggestion the window does that.
+            if (list.PreselectionLength > 0 && list.Items.FirstOrDefault() is LanguageServerCompletionItem)
+                list.SuggestedItem = null;
             if (list.PreselectionLength > 0)
                 list.SuggestedItem = null; // the window selects the best match for the typed word
             return list;

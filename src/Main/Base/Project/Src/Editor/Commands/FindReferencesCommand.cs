@@ -90,7 +90,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 			SearchResultsHost.Current.BringToFront();
 		}
 
-		static SearchResultMatch ToSearchResultMatch(NavigationTarget target, ITextEditor activeEditor)
+		internal static SearchResultMatch ToSearchResultMatch(NavigationTarget target, ITextEditor activeEditor)
 		{
 			if (string.IsNullOrEmpty(target.FileName) || target.Span == null)
 				return null;
@@ -245,9 +245,10 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 			if (edits.Count == 0)
 				return;
 
-			string text = File.Exists(fileName) ? File.ReadAllText(fileName) : null;
-			if (text == null)
+			if (!File.Exists(fileName))
 				return;
+			// The editor's text when the file is open: the edits count in it, and it may be ahead of the file on disk.
+			string text = SD.FileService.GetFileContent(FileName.Create(fileName)).Text;
 
 			foreach (var edit in edits.OrderByDescending(e => e.Span.Start.Line).ThenByDescending(e => e.Span.Start.Column)) {
 				int start = FindReferencesCommand.GetOffset(text, edit.Span.Start.Line, edit.Span.Start.Column);

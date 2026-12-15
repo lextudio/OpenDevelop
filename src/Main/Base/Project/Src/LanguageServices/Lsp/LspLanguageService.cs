@@ -23,7 +23,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
     /// incremental sync (<c>TextDocumentSyncKind.Incremental</c>) is sent only the range that differs
     /// from the text it already has; any other server gets a full-text replace.
     /// </summary>
-    public sealed class LspLanguageService : ILanguageService, ILanguageServiceDocumentLifecycle, IAsyncDisposable
+    public sealed partial class LspLanguageService : ILanguageService, ILanguageServerFeatures, ILanguageServiceDocumentLifecycle, IAsyncDisposable
     {
         const string UnknownDiagnosticId = "LSP";
 		static readonly string[] SupportedSemanticTokenTypes = {
@@ -249,36 +249,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             }
         }
 
-        public async Task<CompletionResult> GetCompletionsAsync(DocumentId documentId, int offset, CancellationToken cancellationToken)
-        {
-            var uri = ToUri(documentId.FileName);
-            if (_unavailable || _rpc is null || !_openDocuments.TryGetValue(uri, out var open))
-                return CompletionResult.Empty;
-
-            var position = ToLspPosition(open.Text, offset);
-            JsonElement result;
-            try
-            {
-                result = await _rpc.InvokeWithParameterObjectAsync<JsonElement>(
-                    "textDocument/completion",
-                    // The Razor server answers nothing without the context, which the protocol makes optional. 1: invoked.
-                    new { textDocument = new { uri }, position, context = new { triggerKind = 1 } },
-                    cancellationToken);
-            }
-            catch (Exception ex) when (ex is RemoteInvocationException or ConnectionLostException)
-            {
-                return CompletionResult.Empty;
-            }
-
-            if (!TryGetItemsArray(result, out var items))
-                return CompletionResult.Empty;
-
-            var completionItems = items
-                .EnumerateArray()
-                .Select(ConvertCompletionItem)
-                .ToArray();
-            return new CompletionResult(completionItems, null);
-        }
+        public Task<CompletionResult> GetCompletionsAsync(DocumentId documentId, int offset, CancellationToken cancellationToken)
+            => RequestCompletionsAsync(documentId, offset, null, cancellationToken);
 
         public async Task<QuickInfo?> GetQuickInfoAsync(DocumentId documentId, int offset, CancellationToken cancellationToken)
         {
@@ -310,7 +282,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             var span = result.TryGetProperty("range", out var rangeProperty) && rangeProperty.ValueKind == JsonValueKind.Object
                 ? ConvertRange(rangeProperty)
                 : (TextSpan?)null;
-            return new QuickInfo(text, span);
+            return new QuickInfo(text, span) { IsMarkdown = IsMarkdown(contents) };
         }
 
         public Task<IReadOnlyList<LanguageDiagnostic>> GetDiagnosticsAsync(DocumentId documentId, CancellationToken cancellationToken)
@@ -481,7 +453,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             if (_unavailable || _rpc is null || !_openDocuments.TryGetValue(uri, out var open))
                 return Array.Empty<TextEdit>();
 
-            var options = new { tabSize = 4, insertSpaces = true };
+            var options = GetFormattingOptions();
             JsonElement result;
             try
             {
@@ -537,10 +509,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
         }
 
         public Task<SymbolHierarchyResult?> GetBaseSymbolsAsync(DocumentId documentId, int offset, CancellationToken cancellationToken) =>
-            Task.FromResult<SymbolHierarchyResult?>(null);
+            GetTypeHierarchyAsync(documentId, offset, "typeHierarchy/supertypes", cancellationToken);
 
         public Task<SymbolHierarchyResult?> GetDerivedSymbolsAsync(DocumentId documentId, int offset, CancellationToken cancellationToken) =>
-            Task.FromResult<SymbolHierarchyResult?>(null);
+            GetTypeHierarchyAsync(documentId, offset, "typeHierarchy/subtypes", cancellationToken);
 
         public Task<string?> GetHelpKeywordAsync(DocumentId documentId, int offset, CancellationToken cancellationToken) =>
             Task.FromResult<string?>(null);
@@ -655,33 +627,50 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
         }
 
         /// <summary>
-        /// Parses a WorkspaceEdit's simpler shape: `changes: { [uri]: TextEdit[] }`. The
-        /// `documentChanges` (versioned) shape isn't handled — no LSP server in
-        /// `LspServerRegistry.CreateDefault()` requires it today (§4 slice 6). Shared by
-        /// <see cref="RenameSymbolAsync"/> and <see cref="ApplyCodeActionAsync"/> (§8.2) so
-        /// there's exactly one WorkspaceEdit parser rather than two copies that could drift.
+        /// The edits of a WorkspaceEdit by file, from either of its shapes: <c>changes</c> (by URI) or <c>documentChanges</c>
+        /// (a list of versioned edits). An edit that also creates, renames or deletes files is refused as a whole, since
+        /// applying only its text edits would leave the workspace broken; the client does not declare those operations.
         /// </summary>
         static IReadOnlyDictionary<string, IReadOnlyList<TextEdit>> ParseWorkspaceEditChanges(JsonElement workspaceEdit)
         {
             var editsByFile = new Dictionary<string, IReadOnlyList<TextEdit>>(StringComparer.OrdinalIgnoreCase);
-            if (workspaceEdit.ValueKind != JsonValueKind.Object
-                || !workspaceEdit.TryGetProperty("changes", out var changes)
-                || changes.ValueKind != JsonValueKind.Object)
+            if (workspaceEdit.ValueKind != JsonValueKind.Object)
+                return editsByFile;
+
+            // With both, the protocol prefers documentChanges.
+            if (workspaceEdit.TryGetProperty("documentChanges", out var documentChanges) && documentChanges.ValueKind == JsonValueKind.Array)
             {
+                foreach (var change in documentChanges.EnumerateArray())
+                {
+                    if (change.TryGetProperty("kind", out var kind))
+                    {
+                        LoggingService.Warn($"LSP: a workspace edit was not applied because it also has the file operation '{kind}'.");
+                        return new Dictionary<string, IReadOnlyList<TextEdit>>(StringComparer.OrdinalIgnoreCase);
+                    }
+                    if (change.TryGetProperty("textDocument", out var document) && GetString(document, "uri") is { } uri
+                        && change.TryGetProperty("edits", out var edits))
+                        Add(uri, edits);
+                }
                 return editsByFile;
             }
 
-            foreach (var change in changes.EnumerateObject())
+            if (workspaceEdit.TryGetProperty("changes", out var changes) && changes.ValueKind == JsonValueKind.Object)
             {
-                if (change.Value.ValueKind != JsonValueKind.Array)
-                    continue;
-
-                var textEdits = change.Value.EnumerateArray().Select(ConvertLspTextEdit).ToArray();
-                if (textEdits.Length > 0)
-                    editsByFile[FromUri(change.Name)] = textEdits;
+                foreach (var change in changes.EnumerateObject())
+                    Add(change.Name, change.Value);
             }
-
             return editsByFile;
+
+            void Add(string uri, JsonElement edits)
+            {
+                if (edits.ValueKind != JsonValueKind.Array)
+                    return;
+                var textEdits = edits.EnumerateArray().Select(ConvertLspTextEdit).ToArray();
+                if (textEdits.Length == 0)
+                    return;
+                var fileName = FromUri(uri);
+                editsByFile[fileName] = editsByFile.TryGetValue(fileName, out var earlier) ? earlier.Concat(textEdits).ToArray() : textEdits;
+            }
         }
 
         public async Task<IReadOnlyList<CodeActionInfo>> GetCodeActionsAsync(DocumentId documentId, TextSpan span, CancellationToken cancellationToken)
@@ -833,7 +822,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             if (!_rawDiagnosticsByUri.TryGetValue(uri, out var diagnostics))
                 return Array.Empty<JsonElement>();
             return diagnostics.Where(diagnostic => {
-                var range = ConvertRange(diagnostic.GetProperty("range"));
+                if (!diagnostic.TryGetProperty("range", out var rangeProperty))
+                    return false;
+                var range = ConvertRange(rangeProperty);
                 return Compare(range.Start, span.End) <= 0 && Compare(span.Start, range.End) <= 0;
             }).ToArray();
 
@@ -949,18 +940,12 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                 // publishes diagnostics: 0 handler calls without UseSingleObjectParameterDeserialization, 1 with it).
                 if (_spec.ClientNotificationHandlers is null || !_spec.ClientNotificationHandlers.ContainsKey("textDocument/publishDiagnostics"))
                     AddObjectNotification(rpc, "textDocument/publishDiagnostics", parameters => { OnPublishDiagnostics(parameters); ServerNotification?.Invoke("textDocument/publishDiagnostics", parameters); });
-                // The TypeScript 7 (Go) language server asks the client to register its
-                // configuration-change watcher (client/registerCapability) right after
-                // 'initialized'. StreamJsonRpc would otherwise answer "method not found",
-                // which the server rejects - it expects the request to be acknowledged with a
-                // literal null result. Accepting the registration is harmless for the servers
-                // that never ask (wpf-xaml-ls, fsautocomplete, pylsp).
-                rpc.AddLocalRpcMethod("client/registerCapability", new Func<JsonElement, object?>(_ => null));
                 if (_spec.ClientRequestHandlers is null || !_spec.ClientRequestHandlers.ContainsKey("workspace/applyEdit"))
                 {
                     Func<JsonElement, object> applyEdit = OnApplyEdit;
                     rpc.AddLocalRpcMethod(applyEdit.Method, applyEdit.Target, new JsonRpcMethodAttribute("workspace/applyEdit") { UseSingleObjectParameterDeserialization = true });
                 }
+                AddServerRequests(rpc);
                 if (_spec.ClientRequestHandlers is not null)
                 {
                     foreach (var (method, callback) in _spec.ClientRequestHandlers)
@@ -992,10 +977,41 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                     initializationOptions = _spec.InitializationOptions,
                     capabilities = new
                     {
-							workspace = new { workspaceFolders = true, applyEdit = true },
+							workspace = new {
+								workspaceFolders = true,
+								applyEdit = true,
+								workspaceEdit = new { documentChanges = true },
+								symbol = new { dynamicRegistration = false },
+							},
+							window = new { workDoneProgress = true, showMessage = new { }, showDocument = new { support = true } },
 							textDocument = new
 						{
-							completion = new { contextSupport = true, completionItem = new { snippetSupport = _spec.SupportsCompletionSnippets } },
+							completion = new {
+								contextSupport = true,
+								completionItem = new {
+									snippetSupport = _spec.SupportsCompletionSnippets,
+									documentationFormat = new[] { "markdown", "plaintext" },
+									preselectSupport = true,
+									resolveSupport = new { properties = new[] { "documentation", "detail", "additionalTextEdits" } },
+								},
+							},
+							synchronization = new { didSave = true },
+							signatureHelp = new {
+								contextSupport = true,
+								signatureInformation = new {
+									documentationFormat = new[] { "markdown", "plaintext" },
+									parameterInformation = new { labelOffsetSupport = true },
+									activeParameterSupport = true,
+								},
+							},
+							foldingRange = new { dynamicRegistration = false },
+							inlayHint = new { dynamicRegistration = false },
+							documentLink = new { dynamicRegistration = false, tooltipSupport = true },
+							implementation = new { linkSupport = true },
+							typeDefinition = new { linkSupport = true },
+							callHierarchy = new { dynamicRegistration = false },
+							typeHierarchy = new { dynamicRegistration = false },
+							onTypeFormatting = new { dynamicRegistration = false },
 							hover = new { contentFormat = new[] { "markdown", "plaintext" } },
 							definition = new { dynamicRegistration = false },
 							documentSymbol = new { dynamicRegistration = false, hierarchicalDocumentSymbolSupport = true },
@@ -1022,6 +1038,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 				_semanticTokenTypes = ReadSemanticTokenTypes(initializeResult);
 				_incrementalSync = ReadIncrementalSync(initializeResult);
 				ReadEditCapabilities(initializeResult);
+				ReadFeatureCapabilities(initializeResult);
                 // ROOT CAUSE of the TypeScript 7 (Go) server's documented nil-*Session crash
                 // (doc/technotes/typescript.md "Known problems" #1), found by cloning
                 // microsoft/typescript-go at the exact installed commit and adding temporary
@@ -1116,6 +1133,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                 LoggingService.Warn($"LSP server '{_spec.Command}' disconnected ({e.Reason}: {e.Description}); will restart on next request.");
             _rpc = null;
             _openDocuments.Clear();
+            EndProgress();
         }
 
         void OnPublishDiagnostics(JsonElement parameters)
@@ -1312,16 +1330,6 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             };
         }
 
-        static CompletionItem ConvertCompletionItem(JsonElement token)
-        {
-            var label = token.TryGetProperty("label", out var labelProperty) ? labelProperty.GetString() ?? string.Empty : string.Empty;
-            var insertText = token.TryGetProperty("insertText", out var insertTextProperty)
-                ? insertTextProperty.GetString() ?? label
-                : label;
-            var detail = token.TryGetProperty("detail", out var detailProperty) ? detailProperty.GetString() : null;
-            return new CompletionItem(label, insertText, detail, null);
-        }
-
         static string ConvertHoverContents(JsonElement contents)
         {
             // LSP hover `contents` is one of: MarkupContent {kind,value}, MarkedString (string
@@ -1330,9 +1338,12 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             return contents.ValueKind switch
             {
                 JsonValueKind.String => contents.GetString() ?? string.Empty,
+                // MarkedString's { language, value } is code; without the fence it would be read as Markdown.
+                JsonValueKind.Object when contents.TryGetProperty("language", out var language) && contents.TryGetProperty("value", out var code)
+                    => "```" + language.GetString() + "\n" + code.GetString() + "\n```",
                 JsonValueKind.Object when contents.TryGetProperty("value", out var value) => value.GetString() ?? string.Empty,
                 JsonValueKind.Array => string.Join(
-                    Environment.NewLine,
+                    "\n\n",
                     contents.EnumerateArray().Select(ConvertHoverContents).Where(text => !string.IsNullOrEmpty(text))),
                 _ => string.Empty
             };

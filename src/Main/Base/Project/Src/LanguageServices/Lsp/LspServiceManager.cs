@@ -50,7 +50,31 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 		{
 			if (Interlocked.Exchange(ref lifecycleHooked, 1) != 0)
 				return;
+			LspLanguageService.UserInterface ??= new LspUserInterface();
 			MessageBus<SolutionClosedMessageEventArgs>.Subscribers += (_, e) => ReleaseServicesFor(e.Solution);
+			FileUtility.FileSaved += (_, e) => NotifySaved(e.FileName);
+		}
+
+		// A service that does not have the file open, or whose server does not ask for it, ignores this.
+		static void NotifySaved(string fileName)
+		{
+			LspLanguageService[] running;
+			lock (syncRoot)
+				running = services.Values.ToArray();
+			foreach (var service in running)
+				service.NotifySavedAsync(fileName).ContinueWith(
+					t => LoggingService.Warn("LspServiceManager: telling a language server about a save failed: " + t.Exception?.GetBaseException().Message),
+					TaskContinuationOptions.OnlyOnFaulted);
+		}
+
+		/// <summary>The matching symbols of every workspace a running server serves. Starts no server.</summary>
+		public static async Task<IReadOnlyList<SymbolNavigationNode>> FindWorkspaceSymbolsAsync(string query, CancellationToken cancellationToken)
+		{
+			LspLanguageService[] running;
+			lock (syncRoot)
+				running = services.Values.ToArray();
+			var found = await Task.WhenAll(running.Select(service => service.FindWorkspaceSymbolsAsync(query, cancellationToken))).ConfigureAwait(false);
+			return found.SelectMany(symbols => symbols).Where(symbol => File.Exists(symbol.Target.FileName)).ToArray();
 		}
 
 		static IWorkspaceTrustService hookedTrust;

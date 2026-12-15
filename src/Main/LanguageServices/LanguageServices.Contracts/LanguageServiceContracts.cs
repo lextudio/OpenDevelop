@@ -445,6 +445,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 
         public IReadOnlyList<CompletionItem> Items { get; }
         public TextSpan? ReplacementSpan { get; }
+        /// <summary>The list changes as the word grows, so it is asked for again after each character.</summary>
+        public bool IsIncomplete { get; init; }
     }
 
     public sealed class CompletionItem
@@ -466,6 +468,24 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         public string? Glyph { get; }
         /// <summary>All the service's tags for the item: its kind and, for Roslyn, its accessibility ("Public", "Private", ...).</summary>
         public IReadOnlyList<string>? Tags { get; }
+
+        // What a language server adds; Roslyn leaves these unset.
+        /// <summary>The text the typed word is compared with. A server's item always has one; null means <see cref="InsertionText"/>.</summary>
+        public string? FilterText { get; init; }
+        /// <summary>The item's place in the list, compared ordinally.</summary>
+        public string? SortText { get; init; }
+        public bool Preselect { get; init; }
+        /// <summary>What <see cref="InsertionText"/> replaces, as of the request; null for the word before the caret.</summary>
+        public TextSpan? ReplacementSpan { get; init; }
+        /// <summary><see cref="InsertionText"/> is a snippet in the protocol's syntax (<c>${1:name}</c>, <c>$0</c>).</summary>
+        public bool IsSnippet { get; init; }
+        /// <summary>Edits elsewhere in the document that belong to the item, such as an import.</summary>
+        public IReadOnlyList<TextEdit>? AdditionalEdits { get; init; }
+        /// <summary>Markdown.</summary>
+        public string? Documentation { get; init; }
+        /// <summary>The server's own item when it has more to tell, for <see cref="ILanguageServerFeatures.ResolveCompletionAsync"/>.</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public object? ResolveData { get; init; }
     }
 
     public sealed class QuickInfo
@@ -482,6 +502,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         public TextSpan? Span { get; }
         /// <summary>The answer's sections in order, when the service classifies them (Roslyn does); otherwise null.</summary>
         public IReadOnlyList<QuickInfoSection>? Sections { get; }
+        /// <summary><see cref="Text"/> is Markdown.</summary>
+        public bool IsMarkdown { get; init; }
     }
 
     /// <summary>

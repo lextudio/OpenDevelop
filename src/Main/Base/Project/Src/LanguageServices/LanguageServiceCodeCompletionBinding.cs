@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using ICSharpCode.Core;
@@ -18,7 +19,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 	/// thread on the service, and the window opens only if the document, file and caret still match what was
 	/// asked about.
 	/// </summary>
-	public abstract class LanguageServiceCodeCompletionBinding : ICodeCompletionBinding
+	public abstract class LanguageServiceCodeCompletionBinding : ICodeCompletionBinding, IInsightCodeCompletionBinding
 	{
 		sealed class PendingCompletion
 		{
@@ -34,30 +35,76 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			=> CodeCompletionKeyPressResult.None;
 
 		public bool HandleKeyPressed(ITextEditor editor, char ch)
-			=> IsTriggerCharacter(ch)
-				// An open window filters itself as the word grows; a new request would replace it with an unfiltered one.
-				&& !((char.IsLetter(ch) || ch == '_') && editor?.ActiveCompletionWindow != null)
-				&& ShowCompletion(editor);
-
-		public bool CtrlSpace(ITextEditor editor) => ShowCompletion(editor);
-
-		bool ShowCompletion(ITextEditor editor)
 		{
-			if (editor == null || editor.FileName == null)
+			if (!TryGetService(editor, out var service))
 				return false;
-			var registry = SD.GetService<LanguageServiceRegistry>();
-			if (registry == null || !registry.TryGetService(editor.FileName, out var service))
-				return false;
+			var features = service as ILanguageServerFeatures;
+			// Both go on next to completion: they belong to the same key press and show elsewhere, or nothing.
+			if (features?.FormattingTriggerCharacters.Contains(ch) == true)
+				FormatTypedAsync(editor, service, features, ch);
+			if (features?.SignatureTriggerCharacters.Contains(ch) == true)
+				SignatureHelp.Show(editor, service, features);
 
+			bool isWord = char.IsLetter(ch) || ch == '_';
+			if (!IsTriggerCharacter(ch) && features?.CompletionTriggerCharacters.Contains(ch) != true)
+				return false;
+			// An open window filters itself as the word grows; a new request would replace it with an unfiltered one. Only a
+			// list the service calls incomplete has to be asked for again.
+			if (isWord && editor.ActiveCompletionWindow is { } window && window.ItemList is not LanguageServiceCompletionItemList { IsIncomplete: true })
+				return false;
+			return ShowCompletion(editor, service, ch);
+		}
+
+		public bool CtrlSpace(ITextEditor editor) => TryGetService(editor, out var service) && ShowCompletion(editor, service, null);
+
+		public bool CtrlShiftSpace(ITextEditor editor)
+		{
+			if (!TryGetService(editor, out var service) || service is not ILanguageServerFeatures features)
+				return false;
+			SignatureHelp.Show(editor, service, features);
+			return true;
+		}
+
+		static bool TryGetService(ITextEditor editor, out ILanguageService service)
+		{
+			service = null!;
+			return editor?.FileName != null && SD.GetService<LanguageServiceRegistry>() is { } registry && registry.TryGetService(editor.FileName, out service);
+		}
+
+		// Formats what was typed (a closing brace, a semicolon) where the server offers to.
+		static async void FormatTypedAsync(ITextEditor editor, ILanguageService service, ILanguageServerFeatures features, char ch)
+		{
+			try {
+				var document = editor.Document;
+				var version = document.Version;
+				var documentId = new DocumentId(editor.FileName);
+				int offset = editor.Caret.Offset;
+				await service.UpsertDocumentAsync(documentId, document.Text, CancellationToken.None);
+				var edits = await features.FormatOnTypeAsync(documentId, offset, ch, CancellationToken.None);
+				if (edits.Count == 0 || editor.Document != document || !document.Version.Equals(version))
+					return;
+				using (document.OpenUndoGroup()) {
+					foreach (var edit in edits.OrderByDescending(e => e.Span.Start.Line).ThenByDescending(e => e.Span.Start.Column)) {
+						int start = document.GetOffset(edit.Span.Start.Line, edit.Span.Start.Column);
+						document.Replace(start, document.GetOffset(edit.Span.End.Line, edit.Span.End.Column) - start, edit.NewText);
+					}
+				}
+			} catch (Exception ex) {
+				LoggingService.Warn("Formatting while typing failed. " + ex.Message);
+			}
+		}
+
+		bool ShowCompletion(ITextEditor editor, ILanguageService service, char? typedCharacter)
+		{
 			var request = pending.GetValue(editor, _ => new PendingCompletion());
 			request.Cancellation?.Cancel();
 			var cancellation = new CancellationTokenSource();
 			request.Cancellation = cancellation;
-			ShowCompletionAsync(editor, service, request, cancellation);
+			ShowCompletionAsync(editor, service, typedCharacter, request, cancellation);
 			return true;
 		}
 
-		async void ShowCompletionAsync(ITextEditor editor, ILanguageService service, PendingCompletion request, CancellationTokenSource cancellation)
+		async void ShowCompletionAsync(ITextEditor editor, ILanguageService service, char? typedCharacter, PendingCompletion request, CancellationTokenSource cancellation)
 		{
 			var document = editor.Document;
 			var fileName = editor.FileName;
@@ -66,12 +113,15 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			try {
 				var documentId = new DocumentId(fileName);
 				await service.UpsertDocumentAsync(documentId, text, cancellation.Token);
-				var completions = await service.GetCompletionsAsync(documentId, offset, cancellation.Token);
+				var features = service as ILanguageServerFeatures;
+				var completions = features != null && typedCharacter is { } typed
+					? await features.GetCompletionsAsync(documentId, offset, typed, cancellation.Token)
+					: await service.GetCompletionsAsync(documentId, offset, cancellation.Token);
 				if (cancellation.IsCancellationRequested || completions.Items.Count == 0
 					|| editor.Document != document || editor.FileName != fileName
 					|| editor.Caret.Offset != offset || document.Text != text)
 					return;
-				editor.ShowCompletionWindow(LanguageServiceCompletionItemList.FromResult(completions, document, offset));
+				editor.ShowCompletionWindow(LanguageServiceCompletionItemList.FromResult(completions, document, offset, features));
 			} catch (OperationCanceledException) when (cancellation.IsCancellationRequested) {
 			} catch (Exception ex) {
 				LoggingService.Warn(GetType().Name + ": GetCompletionsAsync failed. " + ex.Message);

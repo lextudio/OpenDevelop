@@ -243,11 +243,43 @@ namespace ICSharpCode.SharpDevelop.Gui
 				}
 				AddAllMembersMatchingText(text);
 				AddAllExtensionMethodsMatchingText(text);
+				AddLanguageServerSymbolsAsync(text);
 			}
+			ShowItems();
+		}
+
+		void ShowItems()
+		{
 			newItems.Sort();
 			listBox.ItemsSource = newItems;
 			if (newItems.Count > 0) {
 				listBox.SelectedItem = newItems[0];
+			}
+		}
+
+		// The symbols of languages that run in a language server arrive later and join the list while its text is the same.
+		async void AddLanguageServerSymbolsAsync(string text)
+		{
+			try {
+				await System.Threading.Tasks.Task.Delay(200);
+				if (Instance != this || textBox.Text.Trim() != text)
+					return;
+				var symbols = await LanguageServices.Lsp.LspServiceManager.FindWorkspaceSymbolsAsync(text, System.Threading.CancellationToken.None);
+				if (symbols.Count == 0 || Instance != this || textBox.Text.Trim() != text)
+					return;
+				var selected = listBox.SelectedIndex > 0 ? listBox.SelectedItem : null;
+				listBox.ItemsSource = null;
+				foreach (var symbol in symbols) {
+					// The server matches in its own way, so what it returns is kept even where GetMatchType finds nothing.
+					AddItem(symbol.Name + " (" + (string.IsNullOrEmpty(symbol.Container) ? "" : symbol.Container + ", ") + Path.GetFileName(symbol.Target.FileName) + ")",
+						ClassBrowserIconService.GotoArrow, new FileLineReference(symbol.Target.FileName, symbol.Target.Position.Line, symbol.Target.Position.Column),
+						Math.Max(GetMatchType(text, symbol.Name), MatchType_ContainsMatch_CaseInsensitive), false);
+				}
+				ShowItems();
+				if (selected != null)
+					listBox.SelectedItem = selected;
+			} catch (Exception ex) {
+				LoggingService.Warn("Searching symbols in language servers failed. " + ex.Message);
 			}
 		}
 		

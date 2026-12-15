@@ -45,11 +45,17 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 			var document = new ICSharpCode.SharpDevelop.LanguageServices.Protocol.TextDocumentIdentifier(editor.FileName);
 			await protocol.TextDocumentDidChangeAsync(document, editor.Document.Text, CancellationToken.None);
 			var targets = (await protocol.TextDocumentDefinitionAsync(document, editor.Caret.Offset, CancellationToken.None)).Value;
+			Show(targets, "${res:SharpDevelop.Refactoring.PartsOfClass}");
+		}
+
+		/// <summary>Goes to the only target, or lets the user pick one at the caret.</summary>
+		internal static void Show(System.Collections.Generic.IReadOnlyList<NavigationTarget> targets, string title)
+		{
 			if (targets.Count == 1) {
 				Jump(targets[0]);
 			} else if (targets.Count > 1) {
 				var model = new ContextActionsPopupViewModel {
-					Title = MenuService.ConvertLabel("${res:SharpDevelop.Refactoring.PartsOfClass}"),
+					Title = MenuService.ConvertLabel(title),
 					Actions = new ObservableCollection<ContextActionViewModel>(targets.Select(MakeViewModel))
 				};
 				SD.GetActiveViewContentService<IEditorUIService>()?.ShowContextActionsPopup(model);
@@ -69,7 +75,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 		{
 			readonly NavigationTarget target;
 			public GoToLocationAction(NavigationTarget target) => this.target = target;
-			public string GetDisplayName(EditorRefactoringContext context) => Path.GetFileName(target.FileName);
+			public string GetDisplayName(EditorRefactoringContext context) => Path.GetFileName(target.FileName) + ":" + target.Position.Line;
 			public void Execute(EditorRefactoringContext context) => Jump(target);
 			IContextActionProvider IContextAction.Provider => null;
 		}

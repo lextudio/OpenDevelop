@@ -6903,6 +6903,24 @@ Removed the end part of the original message ", reason '${Message}'" since this 
   <data name="SharpDevelop.Refactoring.FindOverridesCommand" xml:space="preserve">
     <value>Find &amp;overrides</value>
   </data>
+  <data name="SharpDevelop.LanguageServer.GoToImplementation" xml:space="preserve">
+    <value>Go to &amp;Implementation</value>
+  </data>
+  <data name="SharpDevelop.LanguageServer.GoToTypeDefinition" xml:space="preserve">
+    <value>Go to T&amp;ype Definition</value>
+  </data>
+  <data name="SharpDevelop.LanguageServer.FindCallers" xml:space="preserve">
+    <value>Find &amp;Callers</value>
+  </data>
+  <data name="SharpDevelop.LanguageServer.FindCallees" xml:space="preserve">
+    <value>Find Ca&amp;lled Functions</value>
+  </data>
+  <data name="SharpDevelop.LanguageServer.NothingFound" xml:space="preserve">
+    <value>The language service found nothing for this position.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.Markers.InlayHintsCheckBox" xml:space="preserve">
+    <value>Show inline parameter and type hints</value>
+  </data>
   <data name="SharpDevelop.Refactoring.FindReferences" xml:space="preserve">
     <value>Find References</value>
   </data>

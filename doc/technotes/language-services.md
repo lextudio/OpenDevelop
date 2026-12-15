@@ -204,6 +204,15 @@ The migration now starts at the feature boundary:
   `NavigationTarget`, `QuickInfo`, and `DocumentOutlineNode` DTOs through the registry.
 - The existing Reformat command now means Format Selection when text is selected and Format
   Document otherwise; it applies backend-neutral `TextEdit` DTOs returned by `FormatAsync`.
+- **Language server features** beyond `ILanguageService` are in `ILanguageServerFeatures`, which `LspLanguageService` implements
+  (`LspLanguageService.Features.cs`); the UI asks `service is ILanguageServerFeatures`, so the Roslyn services are not affected. Each
+  one is used only when the server announces it: trigger characters, lazy completion documentation and additional edits, parameter
+  help, formatting while typing, folding ranges, occurrences of the symbol at the caret, document links, inlay hints
+  (`LanguageServerDecorations`), workspace symbols in Go To, implementation, type definition, callers and callees, type hierarchy,
+  server messages and progress (`LspUserInterface`), and `didSave`.
+  Not done: linked editing, the server's code lenses, `workspace/didChangeWatchedFiles`, and values for `workspace/configuration`
+  (every item is answered with null). Snippets are declared per language (`SupportsCompletionSnippets`). A workspace edit that also creates, renames or deletes files is refused as a whole.
+  Formatting sends the editor's own indentation options.
 - Base/derived type and override navigation uses `SymbolHierarchyResult`/
   `SymbolNavigationNode`; hierarchy popup UI no longer stores backend symbols. Roslyn implements
   the queries, while an LSP backend may return no result when its server lacks type-hierarchy

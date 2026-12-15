@@ -29,5 +29,8 @@ namespace ICSharpCode.SharpDevelop.Editor.CodeCompletion
 		/// Gets/Sets the currently selected item.
 		/// </summary>
 		ICompletionItem SelectedItem { get; set; }
+
+		/// <summary>The list the window shows; null when the window does not say.</summary>
+		ICompletionItemList ItemList => null;
 	}
 }

@@ -31,7 +31,8 @@ public static class MarkdownRenderer
 
 	static readonly Brush CodeBorderBrush = new SolidColorBrush(Color.FromArgb(40, 128, 128, 128));
 
-	public static FlowDocument Render(string? markdown)
+	/// <param name="compact">For a tooltip: code blocks without their header and Copy button.</param>
+	public static FlowDocument Render(string? markdown, bool compact = false)
 	{
 		var document = new FlowDocument {
 			PagePadding = new Thickness(0),
@@ -41,17 +42,17 @@ public static class MarkdownRenderer
 			return document;
 
 		var parsed = Markdown.Parse(markdown, Pipeline);
-		AddBlocks(document.Blocks, parsed);
+		AddBlocks(document.Blocks, parsed, compact);
 		return document;
 	}
 
-	static void AddBlocks(BlockCollection blocks, ContainerBlock container)
+	static void AddBlocks(BlockCollection blocks, ContainerBlock container, bool compact)
 	{
 		foreach (var block in container)
-			AddBlock(blocks, block);
+			AddBlock(blocks, block, compact);
 	}
 
-	static void AddBlock(BlockCollection blocks, MarkdownBlock block)
+	static void AddBlock(BlockCollection blocks, MarkdownBlock block, bool compact)
 	{
 		switch (block) {
 			case HeadingBlock heading:
@@ -74,7 +75,7 @@ public static class MarkdownRenderer
 				blocks.Add(paragraph);
 				break;
 			case ListBlock listBlock:
-				AddList(blocks, listBlock);
+				AddList(blocks, listBlock, compact);
 				break;
 			case QuoteBlock quote:
 				var section = new Section {
@@ -83,17 +84,17 @@ public static class MarkdownRenderer
 					Padding = new Thickness(8, 0, 0, 0),
 					Margin = new Thickness(0, 2, 0, 6),
 				};
-				AddBlocks(section.Blocks, quote);
+				AddBlocks(section.Blocks, quote, compact);
 				blocks.Add(section);
 				break;
 			case FencedCodeBlock fenced:
-				AddCodeBlock(blocks, fenced.Lines.ToString(), fenced.Info);
+				AddCodeBlock(blocks, fenced.Lines.ToString(), fenced.Info, compact);
 				break;
 			case CodeBlock code:
-				AddCodeBlock(blocks, code.Lines.ToString(), null);
+				AddCodeBlock(blocks, code.Lines.ToString(), null, compact);
 				break;
 			case MarkdownTable table:
-				AddTable(blocks, table);
+				AddTable(blocks, table, compact);
 				break;
 			case ThematicBreakBlock:
 				blocks.Add(new BlockUIContainer(new Border {
@@ -104,7 +105,7 @@ public static class MarkdownRenderer
 				}));
 				break;
 			case HtmlBlock html:
-				AddCodeBlock(blocks, html.Lines.ToString(), null);
+				AddCodeBlock(blocks, html.Lines.ToString(), null, compact);
 				break;
 			case LeafBlock leaf when leaf.Lines.Count > 0:
 				var fallback = new Paragraph(new Run(leaf.Lines.ToString())) { Margin = new Thickness(0, 0, 0, 6) };
@@ -113,7 +114,7 @@ public static class MarkdownRenderer
 		}
 	}
 
-	static void AddList(BlockCollection blocks, ListBlock block)
+	static void AddList(BlockCollection blocks, ListBlock block, bool compact)
 	{
 		var list = new List {
 			MarkerStyle = block.IsOrdered ? TextMarkerStyle.Decimal : TextMarkerStyle.Disc,
@@ -124,14 +125,18 @@ public static class MarkdownRenderer
 			if (child is not ListItemBlock item)
 				continue;
 			var listItem = new ListItem();
-			AddBlocks(listItem.Blocks, item);
+			AddBlocks(listItem.Blocks, item, compact);
 			list.ListItems.Add(listItem);
 		}
 		blocks.Add(list);
 	}
 
-	static void AddCodeBlock(BlockCollection blocks, string text, string? language)
+	static void AddCodeBlock(BlockCollection blocks, string text, string? language, bool compact)
 	{
+		if (compact) {
+			blocks.Add(new Paragraph(new Run(text)) { FontFamily = CodeFont, Margin = new Thickness(0, 0, 0, 6) });
+			return;
+		}
 		var textBox = new TextBox {
 			Text = text,
 			IsReadOnly = true,
@@ -183,7 +188,7 @@ public static class MarkdownRenderer
 		blocks.Add(new BlockUIContainer(border));
 	}
 
-	static void AddTable(BlockCollection blocks, MarkdownTable markdownTable)
+	static void AddTable(BlockCollection blocks, MarkdownTable markdownTable, bool compact)
 	{
 		var columnCount = markdownTable
 			.OfType<MarkdownTableRow>()
@@ -211,7 +216,7 @@ public static class MarkdownRenderer
 					Padding = new Thickness(6, 3, 6, 3),
 					FontWeight = markdownRow.IsHeader ? FontWeights.SemiBold : FontWeights.Normal,
 				};
-				AddBlocks(cell.Blocks, markdownCell);
+				AddBlocks(cell.Blocks, markdownCell, compact);
 				row.Cells.Add(cell);
 			}
 			rowGroup.Rows.Add(row);
