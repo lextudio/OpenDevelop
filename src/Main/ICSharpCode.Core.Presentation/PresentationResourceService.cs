@@ -272,6 +272,10 @@ namespace ICSharpCode.Core.Presentation
 			{ "Icons.16x16.Event", "Resources/VS2026/Event/Event_16x.xaml" },
 			{ "Icons.16x16.Parameter", "Resources/VS2026/Parameter/Parameter_16x.xaml" },
 			{ "Icons.16x16.Local", "Resources/VS2026/LocalVariable/LocalVariable_16x.xaml" },
+			// Symbol kinds a language server names and the library has no icon of its own for.
+			{ "Icons.16x16.Function", "Resources/VS2026/Method/Method_16x.xaml" },
+			{ "Icons.16x16.Constructor", "Resources/VS2026/Method/Method_16x.xaml" },
+			{ "Icons.16x16.Variable", "Resources/VS2026/LocalVariable/LocalVariable_16x.xaml" },
 			{ "Icons.16x16.NameSpace", "Resources/VS2026/Namespace/Namespace_16x.xaml" },
 			{ "Icons.16x16.Indexer", "Resources/VS2017/Indexer/Indexer_16x.xaml" },
 			{ "Icons.16x16.Literal", "Resources/VS2026/Literal/Literal_16x.xaml" },

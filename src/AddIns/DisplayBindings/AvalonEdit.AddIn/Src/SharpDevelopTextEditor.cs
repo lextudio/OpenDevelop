@@ -109,7 +109,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			_ = Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(
 				delegate {
 					if (completionWindow == window) {
-						window.Show();
+						ShowWhenLoaded(window, () => completionWindow == window);
 					}
 				}
 			));
@@ -125,12 +125,29 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			_ = Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(
 				delegate {
 					if (insightWindow == window) {
-						window.Show();
+						ShowWhenLoaded(window, () => insightWindow == window);
 					}
 				}
 			));
 		}
 		
+		// A window cannot be placed at a text that is not shown. A document that is only just opening shows it soon; one that
+		// was closed since the window was asked for never does.
+		void ShowWhenLoaded(System.Windows.Window window, Func<bool> isCurrent)
+		{
+			if (PresentationSource.FromVisual(TextArea) != null) {
+				window.Show();
+				return;
+			}
+			RoutedEventHandler loaded = null;
+			loaded = delegate {
+				TextArea.Loaded -= loaded;
+				if (isCurrent() && PresentationSource.FromVisual(TextArea) != null)
+					window.Show();
+			};
+			TextArea.Loaded += loaded;
+		}
+
 		#region Printing
 		void OnPrint(object sender, ExecutedRoutedEventArgs e)
 		{

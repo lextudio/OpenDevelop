@@ -272,6 +272,20 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			}
 		}
 		
+		bool showInlayHints = true;
+
+		/// <summary>Parameter names and types that a language server adds between the characters of the text.</summary>
+		[DefaultValue(true)]
+		public bool ShowInlayHints {
+			get { return showInlayHints; }
+			set {
+				if (showInlayHints != value) {
+					showInlayHints = value;
+					OnPropertyChanged("ShowInlayHints");
+				}
+			}
+		}
+
 		bool enableAnimations = true;
 		
 		[DefaultValue(true)]

@@ -65,7 +65,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		public ITextEditor Adapter { get; set; }
 		
 		BracketHighlightRenderer bracketRenderer;
-		//CaretReferencesRenderer caretReferencesRenderer;
+		LanguageServerDecorations languageServerDecorations;
+		internal LanguageServerDecorations LanguageServerDecorations => languageServerDecorations;
 		ContextActionsRenderer contextActionsRenderer;
 		HiddenDefinition.HiddenDefinitionRenderer hiddenDefinitionRenderer;
 		
@@ -74,7 +75,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			this.CommandBindings.Add(new CommandBinding(ApplicationCommands.Help, OnHelpExecuted));
 			
 			this.bracketRenderer = new BracketHighlightRenderer(this.TextArea.TextView);
-			//this.caretReferencesRenderer = new CaretReferencesRenderer(this);
+			this.languageServerDecorations = new LanguageServerDecorations(this);
 			this.contextActionsRenderer = new ContextActionsRenderer(this);
 			this.hiddenDefinitionRenderer = new HiddenDefinition.HiddenDefinitionRenderer(this);
 			
@@ -118,6 +119,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			this.TextArea.TextView.VisualLinesChanged -= CodeEditorView_VisualLinesChanged;
 			TryCloseExistingPopup(true);
 			contextActionsRenderer.Dispose();
+			languageServerDecorations.Dispose();
 			hiddenDefinitionRenderer.ClosePopup();
 		}
 		
@@ -140,8 +142,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					UpdateParseInformationForFolding();
 					break;
 				case "HighlightSymbol":
-					//if (this.caretReferencesRenderer != null)
-					//	this.caretReferencesRenderer.ClearHighlight();
+				case "ShowInlayHints":
+					languageServerDecorations?.OnOptionsChanged();
 					break;
 			}
 		}

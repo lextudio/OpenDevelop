@@ -102,7 +102,14 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				if (registry == null || !registry.TryGetService(fileName, out var service))
 					return;
 				var documentId = new DocumentId(fileName);
-				var outline = await service.GetDocumentOutlineAsync(documentId, CancellationToken.None).ConfigureAwait(false);
+				// A server that computes the folding regions knows more than the outline does: imports, comments, blocks.
+				IReadOnlyList<TextSpan> ranges = null;
+				if (service is ILanguageServerFeatures features) {
+					// The file may be only just opening, with its server not yet told about it.
+					await service.UpsertDocumentAsync(documentId, document.Text, CancellationToken.None).ConfigureAwait(false);
+					ranges = await features.GetFoldingRangesAsync(documentId, CancellationToken.None).ConfigureAwait(false);
+				}
+				var outline = ranges == null ? await service.GetDocumentOutlineAsync(documentId, CancellationToken.None).ConfigureAwait(false) : null;
 
 				await SD.MainThread.InvokeAsync(() => {
 					// The editor may have navigated to a different file (or closed) while the
@@ -114,7 +121,10 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					// throw off-thread), so the offset conversion has to happen in here too, not
 					// before this InvokeAsync - the outline itself was fetched off-thread above.
 					var newFoldings = new List<NewFolding>();
-					CollectFoldings(outline, document, newFoldings);
+					if (ranges != null)
+						CollectFoldings(ranges, document, newFoldings);
+					else
+						CollectFoldings(outline, document, newFoldings);
 					newFoldings = newFoldings.OrderBy(f => f.StartOffset).ToList();
 					foldingManager.UpdateFoldings(newFoldings, -1);
 				});
@@ -136,6 +146,18 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			}
 		}
 
+		static void CollectFoldings(IEnumerable<TextSpan> ranges, TextDocument document, List<NewFolding> result)
+		{
+			foreach (var range in ranges) {
+				if (range.Start.Line >= range.End.Line || range.End.Line > document.LineCount)
+					continue;
+				int start = Math.Min(GetOffset(document, range.Start), document.GetLineByNumber(range.Start.Line).EndOffset);
+				int end = Math.Min(GetOffset(document, range.End), document.GetLineByNumber(range.End.Line).EndOffset);
+				if (end > start)
+					result.Add(new NewFolding(start, end));
+			}
+		}
+
 		static int GetOffset(TextDocument document, TextPosition position)
 		{
 			if (position.Line < 1)
@@ -143,7 +165,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			if (position.Line > document.LineCount)
 				return document.TextLength;
 			var line = document.GetLineByNumber(position.Line);
-			return Math.Min(line.Offset + position.Column - 1, document.TextLength);
+			return (int)Math.Min((long)line.Offset + position.Column - 1, document.TextLength);
 		}
 	}
 }

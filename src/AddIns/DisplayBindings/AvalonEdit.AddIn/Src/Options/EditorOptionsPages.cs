@@ -38,6 +38,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 				InProcessSettings.Boolean("highlightBrackets", "${res:Dialog.Options.IDEOptions.TextEditor.Markers.HighlightBracketCheckBox}", () => Options.HighlightBrackets, value => Options.HighlightBrackets = value),
 				InProcessSettings.Boolean("highlightCurrentLine", "${res:Dialog.Options.IDEOptions.TextEditor.Markers.HighlightCurrentLineCheckBox}", () => Options.HighlightCurrentLine, value => Options.HighlightCurrentLine = value),
 				InProcessSettings.Boolean("highlightSymbol", "${res:Dialog.Options.IDEOptions.TextEditor.Markers.HighlightSymbolCheckBox}", () => Options.HighlightSymbol, value => Options.HighlightSymbol = value),
+				InProcessSettings.Boolean("showInlayHints", "${res:Dialog.Options.IDEOptions.TextEditor.Markers.InlayHintsCheckBox}", () => Options.ShowInlayHints, value => Options.ShowInlayHints = value),
 				InProcessSettings.Boolean("enableAnimations", "${res:Dialog.Options.IDEOptions.TextEditor.Markers.EnableAnimationsCheckBox}", () => Options.EnableAnimations, value => Options.EnableAnimations = value),
 				InProcessSettings.Boolean("showColumnRuler", "${res:Dialog.Options.IDEOptions.TextEditor.Markers.VerticalRulerCheckBox}", () => Options.ShowColumnRuler, value => Options.ShowColumnRuler = value),
 				new ExternalSetting.Integer("columnRulerPosition", "Column ruler position") {

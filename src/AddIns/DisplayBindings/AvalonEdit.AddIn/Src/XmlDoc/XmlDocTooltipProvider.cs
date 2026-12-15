@@ -53,6 +53,8 @@ namespace ICSharpCode.AvalonEdit.AddIn.XmlDoc
 					service, documentId, e.Editor.Document.Text, e.Editor.Document.GetOffset(e.LogicalPosition), cancellationToken);
 				if (quickInfo == null)
 					return null;
+				if (quickInfo.IsMarkdown)
+					return new FlowDocumentTooltip(MarkdownRenderer.Render(quickInfo.Text, compact: true));
 				var builder = new DocumentationUIBuilder();
 				if (quickInfo.Sections is { Count: > 0 } sections)
 					AddSections(builder, sections);

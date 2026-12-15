@@ -59,9 +59,6 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
             list.PostselectionLength = end - caretOffset;
             foreach (var item in list.Items.OfType<LanguageServerCompletionItem>())
                 item.SetRequest(document, caretOffset, list.PostselectionLength);
-            // Servers leave it to the client to filter by the word typed so far: without a suggestion the window does that.
-            if (list.PreselectionLength > 0 && list.Items.FirstOrDefault() is LanguageServerCompletionItem)
-                list.SuggestedItem = null;
             if (list.PreselectionLength > 0)
                 list.SuggestedItem = null; // the window selects the best match for the typed word
             return list;
