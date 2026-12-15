@@ -59,9 +59,19 @@ nothing). Instead, before attaching, `LooseLayoutSymbols.StagePdbs` copies the b
 
 ## New projects
 
-There is no WinUI project template in `data/templates`. `winapp new` only wraps `dotnet new` and the official template pack,
-and New Project already runs on `Microsoft.TemplateEngine`, the engine `dotnet new` uses, with
-`TemplateDiscoveryService.InstallTemplatePackageAsync(<NuGet id>)` for installing a pack.
-So no winapp call is needed to create a project: install `Microsoft.WindowsAppSDK.WinUI.CSharp.Templates` (the official pack;
-at the time of writing a preview) and the templates appear under Desktop, which already filters on the `WinUI` tag. Whether
-the engine instantiates them correctly was not tried.
+The official WinUI 3 templates are the NuGet pack `Microsoft.WindowsAppSDK.WinUI.CSharp.Templates`, not part of the .NET SDK.
+`winapp new` only wraps `dotnet new` and this pack, and New Project already runs on `Microsoft.TemplateEngine`, so no winapp
+call is needed.
+
+- While no installed template is a WinUI one (`WinUITemplatePack.IsInstalled`), the New Project dialog shows "Get WinUI
+  templates". It installs the pack through `TemplateDiscoveryService.InstallTemplatePackageAsync`, with the version named
+  (`WinUITemplatePack.PackageVersion`, 0.0.8-alpha): every published version is a prerelease, which the engine skips when no
+  version is given. Raise the pin when a newer one ships. Checked in the IDE: the template count went from 49 to 60.
+- The templates leave Microsoft.WindowsAppSDK and its build tools out of the project file and add them by "add reference" post
+  actions. The engine only reports post actions, so `TemplatePostActions` runs that one kind after creation
+  (`dotnet add <project> package <id>` with the SDK selected in Tools > Options); a failure becomes a warning, not a failed
+  creation. Without it the new project had 12 `Microsoft.UI.Xaml` compile errors. Other post actions are still ignored.
+- Checked end to end: WinUI Blank App created from the dialog builds with 0 errors and starts through the packaged launch above
+  with the debugger attached.
+- Not covered: the other templates of the pack (MVVM, NavigationView, TabView, unit test, the experimental Reactor ones) were
+  not created; the pack is a preview, so its template parameters may change.

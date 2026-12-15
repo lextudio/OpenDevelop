@@ -140,7 +140,14 @@ namespace ICSharpCode.SharpDevelop.Templates
                 baselineName: null,
                 cancellationToken);
 
-            return MapResult(result, outputPath);
+            var mapped = MapResult(result, outputPath);
+            if (!mapped.Success)
+                return mapped;
+            // The engine only reports post actions; adding the package references a template relies on is the host's job.
+            var postActions = result.CreationResult?.PostActions ?? Array.Empty<IPostAction>();
+            var references = TemplatePostActions.ParsePackageReferences(postActions.Select(a => (a.ActionId, a.Args)));
+            var warnings = await TemplatePostActions.RunAsync(references, mapped.OutputDirectory, cancellationToken);
+            return warnings.Count == 0 ? mapped : mapped with { Warnings = warnings };
         }
 
         /// <summary>
@@ -195,12 +202,16 @@ namespace ICSharpCode.SharpDevelop.Templates
         /// </param>
         /// <param name="cancellationToken">A cancellation token to cancel the asynchronous operation.</param>
         /// <returns>True if the package was installed successfully.</returns>
-        public async Task<bool> InstallTemplatePackageAsync(string packageIdentifier, CancellationToken cancellationToken)
+        public Task<bool> InstallTemplatePackageAsync(string packageIdentifier, CancellationToken cancellationToken)
+            => InstallTemplatePackageAsync(packageIdentifier, null, cancellationToken);
+
+        /// <summary>As above, naming the package version: a package with only prerelease versions needs one.</summary>
+        public async Task<bool> InstallTemplatePackageAsync(string packageIdentifier, string? version, CancellationToken cancellationToken)
         {
             if (string.IsNullOrEmpty(packageIdentifier))
                 throw new ArgumentException("Package identifier is required.", nameof(packageIdentifier));
 
-            var request = new InstallRequest(packageIdentifier);
+            var request = new InstallRequest(packageIdentifier, version);
             var results = await _bootstrapper.InstallTemplatePackagesAsync(
                 new[] { request },
                 InstallationScope.Global,

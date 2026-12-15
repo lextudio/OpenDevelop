@@ -12,5 +12,6 @@ namespace ICSharpCode.SharpDevelop.Templates
         bool Success,
         string? ErrorMessage,
         string OutputDirectory,
-        IReadOnlyList<string> PrimaryOutputPaths);
+        IReadOnlyList<string> PrimaryOutputPaths,
+        IReadOnlyList<string>? Warnings = null);
 }

@@ -352,6 +352,10 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
 
             var projectService = ServiceSingleton.GetRequiredService<IProjectService>();
 
+            if (result.Warnings is { Count: > 0 })
+                ServiceSingleton.GetRequiredService<IMessageService>()
+                    .ShowWarning("The project was created, but its template steps did not all complete:" + Environment.NewLine + string.Join(Environment.NewLine, result.Warnings));
+
             var generatedSolutionFile = FindGeneratedSolutionFile(result, solutionRoot);
             var generatedProjectFiles = FindGeneratedProjectFiles(result, projectDir);
 

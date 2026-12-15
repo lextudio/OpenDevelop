@@ -148,16 +148,7 @@ namespace ICSharpCode.SharpDevelop.Templates
 
             try
             {
-                var templates = await service.GetInstalledTemplatesAsync(CancellationToken.None);
-
-                var projectTemplates = templates
-                    .Where(t => !t.Tags.TryGetValue("type", out var type)
-                        || !type.Equals("item", StringComparison.OrdinalIgnoreCase))
-                    .OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase)
-                    .ToArray();
-
-                dialog.Templates = projectTemplates;
-                dialog.AddCategories(projectTemplates.SelectMany(t => t.Categories));
+                await dialog.LoadTemplatesAsync();
                 dialog.RestoreLastSelection();
                 dialog.ApplyFilter();
             }
@@ -168,6 +159,51 @@ namespace ICSharpCode.SharpDevelop.Templates
 
             dialog.ShowDialog();
             return dialog.DialogResult == true ? dialog : null;
+        }
+
+        /// <summary>Reads the installed templates into the dialog (project templates only) and rebuilds the category lists.</summary>
+        async Task LoadTemplatesAsync()
+        {
+            var templates = await _service.GetInstalledTemplatesAsync(CancellationToken.None);
+            var projectTemplates = templates
+                .Where(t => !t.Tags.TryGetValue("type", out var type)
+                    || !type.Equals("item", StringComparison.OrdinalIgnoreCase))
+                .OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+
+            Templates = projectTemplates;
+            AddCategories(projectTemplates.SelectMany(t => t.Categories));
+            // The official WinUI templates are a separate NuGet pack: offer it while none is installed.
+            GetWinUITemplatesButton.Visibility = WinUITemplatePack.IsInstalled(projectTemplates) ? Visibility.Collapsed : Visibility.Visible;
+        }
+
+        async void OnGetWinUITemplatesClick(object sender, RoutedEventArgs e)
+        {
+            GetWinUITemplatesButton.IsEnabled = false;
+            StatusText.Text = "Installing the WinUI templates (" + WinUITemplatePack.PackageId + " " + WinUITemplatePack.PackageVersion + ")...";
+            try
+            {
+                bool installed = await _service.InstallTemplatePackageAsync(WinUITemplatePack.PackageId, WinUITemplatePack.PackageVersion, CancellationToken.None);
+                if (installed)
+                {
+                    await LoadTemplatesAsync();
+                    RestoreLastSelection();
+                    ApplyFilter();
+                    StatusText.Text = WinUITemplatePack.IsInstalled(Templates)
+                        ? "WinUI templates installed."
+                        : "The pack installed, but it has no WinUI template this IDE recognizes.";
+                }
+                else
+                {
+                    StatusText.Text = "Could not install " + WinUITemplatePack.PackageId + ". Check the network and the NuGet sources, then try again.";
+                    GetWinUITemplatesButton.IsEnabled = true;
+                }
+            }
+            catch (Exception ex)
+            {
+                StatusText.Text = "Could not install the WinUI templates: " + ex.Message;
+                GetWinUITemplatesButton.IsEnabled = true;
+            }
         }
 
         void OnSelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)

@@ -85,6 +85,10 @@
             </TextBlock.Style>
           </TextBlock>
         </Grid>
+        <Button x:Name="GetWinUITemplatesButton" DockPanel.Dock="Bottom" HorizontalAlignment="Left" Padding="8,3" Margin="0,4,0,0"
+                Visibility="Collapsed" Content="Get WinUI templates"
+                ToolTip="Installs the official WinUI 3 template pack (Microsoft.WindowsAppSDK.WinUI.CSharp.Templates) from NuGet"
+                Click="OnGetWinUITemplatesClick" />
         <TextBlock x:Name="StatusText" DockPanel.Dock="Bottom" Margin="0,4,0,6" Foreground="{DynamicResource MutedForeground}" />
         <ListView x:Name="TemplateList" SelectionMode="Single" BorderThickness="0" Background="Transparent"
                   ItemContainerStyle="{StaticResource TemplateCard}"
