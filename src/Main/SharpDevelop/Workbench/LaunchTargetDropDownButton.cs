@@ -104,6 +104,11 @@ namespace ICSharpCode.SharpDevelop.Workbench
 
 		void Refresh()
 		{
+			var currentSolution = SD.ProjectService.CurrentSolution;
+			if (currentSolution != null && currentSolution.HasMultipleStartupProjects) {
+				RefreshMultiple(currentSolution);
+				return;
+			}
 			var state = LaunchTargetService.GetState(SD.ProjectService.CurrentSolution?.StartupProject);
 			menu.Items.Clear();
 			deviceStart = -1;
@@ -129,9 +134,38 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			}
 		}
 
+		/// <summary>
+		/// With several startup projects there is no single launch profile or device to pick: F5 starts every entry
+		/// that is not None. The menu then lists them, read-only, and opens Configure Startup Projects.
+		/// </summary>
+		void RefreshMultiple(ISolution multipleSolution)
+		{
+			menu.Items.Clear();
+			deviceStart = -1;
+			Visibility = Visibility.Visible;
+			menu.Items.Add(new MenuItem { Header = "Multiple Startup Projects", IsEnabled = false, FontWeight = FontWeights.SemiBold });
+			foreach (var entry in multipleSolution.StartupEntries) {
+				if (entry.Action == StartupAction.None)
+					continue;
+				string action = entry.Action == StartupAction.Start ? "Start" : "Start without debugging";
+				menu.Items.Add(new MenuItem { Header = entry.Project.Name + " — " + action, IsEnabled = false });
+			}
+			menu.Items.Add(new Separator());
+			var configure = new MenuItem { Header = "Configure Startup Projects..." };
+			configure.Click += (_, _) => {
+				var currentSolution = SD.ProjectService.CurrentSolution;
+				if (currentSolution != null)
+					new ICSharpCode.SharpDevelop.Commands.StartupProjectsDialog(currentSolution).ShowDialog();
+			};
+			menu.Items.Add(configure);
+		}
+
 		// Devices arrive after the menu opened (the first snapshot is empty): replace only that section, in place.
 		void RefreshDevices()
 		{
+			// Several startup projects have no devices to choose from (see RefreshMultiple).
+			if (SD.ProjectService.CurrentSolution?.HasMultipleStartupProjects == true)
+				return;
 			if (!menu.IsOpen) {
 				Refresh();
 				return;
