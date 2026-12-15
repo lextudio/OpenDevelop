@@ -404,6 +404,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task OpenTerminalAsync(Shell.TerminalRequest request, CancellationToken cancellationToken)
 			=> Call(() => server.OpenTerminalAsync(request, cancellationToken));
 
+		public Task AttachDebuggerAsync(int processId, CancellationToken cancellationToken)
+			=> Call(() => server.AttachDebuggerAsync(processId, cancellationToken));
+
 		public Task<string?> ShowFolderPickerAsync(string title, string? initialDirectory, CancellationToken cancellationToken)
 			=> Call(() => server.ShowFolderPickerAsync(title, initialDirectory, cancellationToken));
 

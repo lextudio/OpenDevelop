@@ -328,6 +328,11 @@ public class ExtensibilityRemotingTests
 		sealed class Unsubscriber(Action action) : IDisposable { public void Dispose() => action(); }
 		public Task<OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot?> GetDotNetSdkAsync(CancellationToken cancellationToken)
 			=> Task.FromResult<OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot?>(new("/sdk", "/sdk/dotnet", "11.0.100"));
+		public Task AttachDebuggerAsync(int processId, CancellationToken cancellationToken)
+		{
+			lock (IdeCalls) IdeCalls.Add("attach " + processId);
+			return Task.CompletedTask;
+		}
 		public Task OpenTerminalAsync(OpenDevelop.Extensibility.Shell.TerminalRequest request, CancellationToken cancellationToken)
 		{
 			lock (IdeCalls) IdeCalls.Add($"terminal {request.Executable} {string.Join(",", request.Arguments)} {request.WorkingDirectory} {request.Title} {request.SessionKey} {string.Join(",", (request.Environment ?? new Dictionary<string, string>()).Select(e => e.Key + "=" + e.Value))}");
@@ -1358,6 +1363,8 @@ public class ExtensibilityRemotingTests
 		await extensibility.Workspaces().RemoveRecentSolutionAsync(Full("older.csproj"), ct);
 		Assert.Throws<ArgumentOutOfRangeException>(() => { _ = extensibility.Shell().ExecuteCommandAsync((OpenDevelop.Extensibility.Shell.IdeCommand)42, ct); });
 		await extensibility.Shell().SetClipboardTextAsync("copied", ct);
+		await extensibility.Shell().AttachDebuggerAsync(4242, ct);
+		Assert.Throws<ArgumentOutOfRangeException>(() => { _ = extensibility.Shell().AttachDebuggerAsync(0, ct); });
 		await extensibility.Shell().OpenTerminalAsync(new OpenDevelop.Extensibility.Shell.TerminalRequest("agent", new[] { "--resume", "s1" }, Full("work"), "Agent", "agent:s1") { Environment = new Dictionary<string, string> { ["A"] = "1" } }, ct);
 		Assert.Equal(Full("work") + "/picked", await extensibility.Shell().ShowOpenFolderDialogAsync(new OpenDevelop.Extensibility.Shell.FolderDialogOptions { Title = "New Project", InitialDirectory = Full("work") }, ct));
 		Assert.Null(await extensibility.Shell().ShowOpenFolderDialogAsync(new OpenDevelop.Extensibility.Shell.FolderDialogOptions { Title = "cancel" }, ct));
@@ -1407,7 +1414,7 @@ public class ExtensibilityRemotingTests
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Languages().RegisterLanguageServerAsync(new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
 			"blueprint", new[] { ".blp" }, "blueprint-compiler", Array.Empty<string>()), ct); });
 		lock (host.IdeCalls)
-			Assert.Equal(new[] { "command NewSolution", "close A.Page", "forget " + Full("older.csproj"), "clip copied",
+			Assert.Equal(new[] { "command NewSolution", "close A.Page", "forget " + Full("older.csproj"), "clip copied", "attach 4242",
 				"terminal agent --resume,s1 " + Full("work") + " Agent agent:s1 A=1",
 				"lsp blueprint .blp " + Full("bin") + "/blueprint-compiler lsp",
 				"lsp fsharp .fs " + Full("bin") + "/dotnet fsautocomplete in " + Full("work") + " {\"AutomaticWorkspaceInit\":true}",

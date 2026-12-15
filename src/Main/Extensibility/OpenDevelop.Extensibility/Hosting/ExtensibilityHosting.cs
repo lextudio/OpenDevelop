@@ -221,6 +221,7 @@ namespace OpenDevelop.Extensibility.Hosting
 
 		Task SetClipboardTextAsync(string text, CancellationToken cancellationToken);
 		Task OpenTerminalAsync(OpenDevelop.Extensibility.Shell.TerminalRequest request, CancellationToken cancellationToken);
+		Task AttachDebuggerAsync(int processId, CancellationToken cancellationToken);
 		Task<string?> ShowFolderPickerAsync(string title, string? initialDirectory, CancellationToken cancellationToken);
 
 		/// <summary>Shows an open or save file dialog; the chosen full paths, or null when the user cancels.</summary>

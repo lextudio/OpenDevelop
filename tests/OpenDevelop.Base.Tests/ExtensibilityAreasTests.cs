@@ -104,6 +104,7 @@ public class ExtensibilityAreasTests
 		public Task CloseToolWindowAsync(string toolWindowType, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task RemoveRecentSolutionAsync(string path, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task SetClipboardTextAsync(string text, CancellationToken cancellationToken) => throw new NotSupportedException();
+		public Task AttachDebuggerAsync(int processId, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public readonly List<OpenDevelop.Extensibility.Languages.LanguageServerRegistration> LanguageServers = new();
 		public Task RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, CancellationToken cancellationToken)
 		{

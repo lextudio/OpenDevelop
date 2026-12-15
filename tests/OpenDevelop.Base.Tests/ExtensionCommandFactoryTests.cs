@@ -147,6 +147,7 @@ public class ExtensionCommandFactoryTests
 		public Task CloseToolWindowAsync(string toolWindowType, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task RemoveRecentSolutionAsync(string path, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task SetClipboardTextAsync(string text, CancellationToken cancellationToken) => throw new NotSupportedException();
+		public Task AttachDebuggerAsync(int processId, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task OpenTerminalAsync(OpenDevelop.Extensibility.Shell.TerminalRequest request, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task<string?> ShowFolderPickerAsync(string title, string? initialDirectory, CancellationToken cancellationToken) => throw new NotSupportedException();

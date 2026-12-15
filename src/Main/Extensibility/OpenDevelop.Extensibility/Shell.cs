@@ -590,6 +590,20 @@ namespace OpenDevelop.Extensibility.Shell
 			return extensibility.Host.OpenTerminalAsync(request, cancellationToken);
 		}
 
+		/// <summary>
+		/// Attaches the IDE's debugger to the running process <paramref name="processId"/>, as Debug &gt; Attach to Process does.
+		/// Returns when the debugger has attached. <see cref="InvalidOperationException"/> when the IDE is already debugging or has
+		/// no debugger.
+		/// </summary>
+		[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
+		public Task AttachDebuggerAsync(int processId, CancellationToken cancellationToken)
+		{
+			if (processId <= 0)
+				throw new ArgumentOutOfRangeException(nameof(processId), processId, "A process id is positive.");
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.AttachDebuggerAsync(processId, cancellationToken);
+		}
+
 		/// <summary>Asks the user for an existing file; null when they cancel. Mirrors VisualStudio.Extensibility's ShowOpenFileDialogAsync.</summary>
 		public Task<string?> ShowOpenFileDialogAsync(FileDialogOptions options, CancellationToken cancellationToken)
 			=> First(ShowFileDialogAsync(Hosting.FileDialogKind.Open, options, cancellationToken));

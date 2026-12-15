@@ -3207,6 +3207,7 @@ abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineComple
 [ODEXT003]OpenDevelop.Extensibility.Shell.ShellExtensibility.ExecuteCommandAsync(OpenDevelop.Extensibility.Shell.IdeCommand command, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 [ODEXT003]OpenDevelop.Extensibility.Shell.ShellExtensibility.GetProductInfoAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Shell.ProductInfo!>!
 [ODEXT003]OpenDevelop.Extensibility.Shell.ShellExtensibility.LocalizeAsync(string! text, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string!>!
+[ODEXT003]OpenDevelop.Extensibility.Shell.ShellExtensibility.AttachDebuggerAsync(int processId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 [ODEXT003]OpenDevelop.Extensibility.Shell.ShellExtensibility.OpenTerminalAsync(OpenDevelop.Extensibility.Shell.TerminalRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 [ODEXT003]OpenDevelop.Extensibility.Shell.ShellExtensibility.SetClipboardTextAsync(string! text, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 [ODEXT003]OpenDevelop.Extensibility.Shell.ShellExtensibility.ShowSearchResultsAsync(string! title, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Shell.SearchResultsWriter!>!
