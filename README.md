@@ -16,7 +16,7 @@ Download a package for your platform from [GitHub Releases](https://github.com/l
 
 Packages are framework-dependent. The current release template calls for the **.NET 11 runtime**; older releases may need a different runtime. Building projects also requires a suitable .NET SDK, selected in **Tools > Options > .NET SDK**.
 
-New to OpenDevelop? Read the [user manual](https://opendevelop.net/manual/).
+New to OpenDevelop? Read the [user manual](https://www.opendevelop.net/manual/). The user manual and all other documentation (guides, extension development, history) are on the documentation site, [www.opendevelop.net](https://www.opendevelop.net).
 
 ## Features
 
