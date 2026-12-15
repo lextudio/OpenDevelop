@@ -589,6 +589,8 @@ artwork is invisible there unless that is changed. There is no Linux
 - `doc/technotes/keystone-remoting.md` — Keystone (`OpenDevelop.Extensibility`, the new add-in API; AddInTree is
   the old one): UI side versus workspace side, and what 6.1 remote development needs decided before 6.0 ships
 - `doc/technotes/librewpf.md` (the older local-feed route; its NuGet same-version cache trap still applies)
+- `doc/technotes/packaged-winui-launch.md` — F5 for packaged (MSIX) WinUI projects through the winapp CLI, symbols, limits;
+  `doc/technotes/multiple-startup-projects.md` — what is built and what is not
 - `doc/technotes/in-process-analysis.md`, `doc/technotes/winforms-designer.md`
 - `doc/technotes/typography.md` — the font service, OpenMono/OpenMono Nerd registration, and why a
   bare family name is never passed to WPF; new AddIns resolve fonts through `IFontService`

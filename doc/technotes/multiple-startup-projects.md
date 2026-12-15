@@ -1,8 +1,39 @@
-# Multiple startup projects (design, not implemented)
+# Multiple startup projects
 
-Status: proposal for review. No code changes yet. Visual Studio (VS) is the reference.
+Status (2026-12-15): **Phase 1 is implemented**; the rest of this note is the original design, kept for the parts that are
+not built yet. Visual Studio (VS) is the reference.
 
-## Today
+## Implementation status
+
+Built (checked against the code, 2026-12-15):
+
+- Model: `ISolution.StartupEntries`, `SetStartupEntries`, `HasMultipleStartupProjects` and `StartupAction`
+  (`Start`, `StartWithoutDebugging`, `None`), stored in the solution's per-user preferences under `StartupEntries` as
+  `<project key>|<action>` lines in solution order. Removing a project from the solution raises `StartupProjectChanged`.
+  Assigning `StartupProject` returns to single mode.
+- UI: `StartupProjectsDialog` (Configure Startup Projects): single project, or a grid of project and action for the
+  startable projects, with the note that only one project runs under the debugger.
+- Run: `DebugCommands.StartMultiple` builds once, then starts the planned steps (`StartupRun.Plan`) one after another; the one
+  project that asks for debugging goes last, the others run without the debugger, and a failing project does not stop the rest.
+- Toolbar: in multiple mode the launch target menu lists the entries with their actions (read-only) and opens Configure
+  Startup Projects; devices and launch profiles are not offered (`LaunchTargetDropDownButton.RefreshMultiple`).
+- DevFlow: `od.solution.set-startup-projects` and `od.project-browser.set-startup-project`.
+
+Not built:
+
+- Waiting for each entry to be ready before starting the next (entries start in order, without waiting).
+- A refresh when a project's `IsStartable` changes because its debug options were edited (a class library given an external
+  program, or a startup project whose program was cleared). `StartupProjectChanged` fires only for a changed startup setting
+  or an added or removed project, so the tree and the toolbar keep the old answer until something else refreshes them.
+- A marker in the project tree for every non-None entry, with the action. The single startup project is drawn bold; the
+  multiple case was not checked in the running IDE.
+- A packaged (MSIX) entry started without the debugger is not tracked by Stop (see packaged-winui-launch.md).
+- Phase 2, a multi-session debugger.
+
+What is startable follows `IProject.IsStartable`, not the output type: a class library with an external program or a URL
+configured as its start action is startable.
+
+## Today (before Phase 1)
 
 - `ISolution.StartupProject` (single `IProject`, `src/Main/Base/Project/Project/ISolution.cs:72`). Implemented in
   `src/Main/SharpDevelop/Project/Solution.cs:169-205`. Persisted as one GUID under the key `StartupProject` in the solution's
