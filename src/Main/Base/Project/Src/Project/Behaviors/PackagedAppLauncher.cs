@@ -81,12 +81,30 @@ namespace ICSharpCode.SharpDevelop.Project
 
 				Report("> " + (result.AppUserModelId ?? project.Name) + " started (process " + result.ProcessId + ").", withDebugging, isError: false);
 				if (withDebugging) {
+					StagePdbs(project);
 					using (var process = Process.GetProcessById(result.ProcessId.Value))
 						SD.Debugger.Attach(process);
 				}
 			} catch (Exception ex) when (ex is not OperationCanceledException) {
 				await SD.JoinableTaskFactory.SwitchToMainThreadAsync();
 				Report("Could not start " + project.Name + " with package identity: " + ex.Message, withDebugging, isError: true);
+			}
+		}
+
+		// The staged AppX folder has no PDBs; without them user code has no symbols and breakpoints do not bind.
+		static void StagePdbs(MSBuildBasedProject project)
+		{
+			try {
+				string output = (project as CompilableProject)?.OutputAssemblyFullPath?.ToString();
+				string buildOutput = string.IsNullOrEmpty(output) ? null : Path.GetDirectoryName(output);
+				string layout = LooseLayoutSymbols.GetLayoutFolder(buildOutput);
+				if (layout == null)
+					return;
+				int copied = LooseLayoutSymbols.StagePdbs(buildOutput, layout);
+				if (copied > 0)
+					BaseDebuggerService.PrintDebugMessage("> Copied " + copied + " symbol file(s) into " + layout + "\n");
+			} catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException) {
+				BaseDebuggerService.PrintDebugMessage("> Could not stage symbol files: " + ex.Message + "\n");
 			}
 		}
 
