@@ -10061,6 +10061,9 @@ Press Esc to cancel this operation.</value>
   <data name="Help.Web.Home" xml:space="preserve">
     <value>OpenDevelop on GitHub</value>
   </data>
+  <data name="Help.Web.Documentation" xml:space="preserve">
+    <value>Documentation (www.opendevelop.net)</value>
+  </data>
   <data name="Help.Web.Issues" xml:space="preserve">
     <value>Report an Issue</value>
   </data>

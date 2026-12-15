@@ -9620,6 +9620,9 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="Help.Web.Home" xml:space="preserve">
     <value>GitHub 上的 OpenDevelop</value>
   </data>
+  <data name="Help.Web.Documentation" xml:space="preserve">
+    <value>文档 (www.opendevelop.net)</value>
+  </data>
   <data name="Help.Web.Issues" xml:space="preserve">
     <value>报告问题</value>
   </data>

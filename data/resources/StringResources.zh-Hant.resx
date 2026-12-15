@@ -9537,6 +9537,9 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="Help.Web.Home" xml:space="preserve">
     <value>GitHub 上的 OpenDevelop</value>
   </data>
+  <data name="Help.Web.Documentation" xml:space="preserve">
+    <value>文件 (www.opendevelop.net)</value>
+  </data>
   <data name="Help.Web.Issues" xml:space="preserve">
     <value>回報問題</value>
   </data>

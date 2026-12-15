@@ -472,6 +472,7 @@
 			<MenuItem id = "Separator1" type = "Separator" />
 			<MenuItem id = "Web" label = "${res:XML.MainMenu.HelpMenu.WebMenu}" type="Menu">
 				<MenuItem id = "Home" label = "${res:Help.Web.Home}" icon = "Icons.16x16.WebSearchIcon" link = "https://github.com/lextudio/OpenDevelop" />
+				<MenuItem id = "Documentation" label = "${res:Help.Web.Documentation}" icon = "Icons.16x16.WebSearchIcon" link = "https://www.opendevelop.net" />
 				<MenuItem id = "Downloads" label = "${res:Help.Web.Downloads}" icon = "Icons.16x16.WebSearchIcon" link = "https://github.com/lextudio/OpenDevelop/releases" />
 				<MenuItem id = "Issues" label = "${res:Help.Web.Issues}" icon = "Icons.16x16.WebSearchIcon" link = "https://github.com/lextudio/OpenDevelop/issues" />
 				<MenuItem id = "Contributing" label = "${res:Help.Web.Contributing}" icon = "Icons.16x16.WebSearchIcon" link = "https://github.com/lextudio/OpenDevelop/blob/master/CONTRIBUTING.md" />

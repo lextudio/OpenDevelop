@@ -124,5 +124,13 @@ public sealed class ErrorListFilterIntegrationTests
         int[] positions = new[] { "_Go To...", "_Goto Definition", "_Find references", "_Rename", "Goto _Matching Brace" }.Select(h => headers.IndexOf(h)).ToArray();
         Assert.All(positions, p => Assert.True(p >= 0, "Search menu: " + string.Join(", ", headers)));
         Assert.Equal(positions.OrderBy(p => p).ToArray(), positions);
+
+        // Help > Web leads with the project home and then the documentation site, where the user manual lives.
+        var web = await ide.InvokeAsync("od.menu.describe-path", "/SharpDevelop/Workbench/MainMenu/Help/Web");
+        Assert.True(web.GetProperty("success").GetBoolean(), web.ToString());
+        var links = web.GetProperty("items").EnumerateArray().ToArray();
+        Assert.Equal("OpenDevelop on GitHub", links[0].GetProperty("header").GetString());
+        Assert.Equal("Documentation (www.opendevelop.net)", links[1].GetProperty("header").GetString());
+        Assert.True(links[1].GetProperty("enabled").GetBoolean(), web.ToString());
     }
 }
