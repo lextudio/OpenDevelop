@@ -68,6 +68,9 @@ namespace ICSharpCode.SharpDevelop.Project
 		{
 			switch (StartAction) {
 				case StartAction.Project:
+					string packagedAppMessage = PackagedAppLaunchAdvisor.GetBlockingMessage(Project);
+					if (packagedAppMessage != null)
+						throw new ProjectStartException(packagedAppMessage);
 					var psi = CreateStartInfo(Project.OutputAssemblyFullPath, Project.Directory, StartWorkingDirectory, StartArguments);
 					UseRuntimeOfProjectSdk(psi);
 					// dotnet run applies the project's launch profile; so does starting it here (the one the launch-target drop-down shows as selected).
@@ -155,7 +158,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// install matching its own bitness. PATH is deliberately left alone: the app may depend
 		/// on it, and its ordering only matters to a child that shells out to `dotnet` itself.
 		/// </summary>
-		static void RemoveHostBuildEnvironment(ProcessStartInfo psi)
+		internal static void RemoveHostBuildEnvironment(ProcessStartInfo psi)
 		{
 			psi.Environment.Remove("DOTNET_ROOT");
 			psi.Environment.Remove("DOTNET_ROOT(x86)");
