@@ -195,6 +195,14 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 		}
 
+		// What makes a project startable can change in its options (a class library given an external program, a start
+		// program cleared): the startup consumers (tree, launch target menu) re-read the state then.
+		void OnProjectPropertyChanged(object sender, ProjectPropertyChangedEventArgs e)
+		{
+			if (StartabilityProperties.Affects(e.PropertyName))
+				StartupProjectChanged(this, EventArgs.Empty);
+		}
+
 		const string StartupEntriesKey = "StartupEntries";
 
 		public bool HasMultipleStartupProjects {
@@ -265,11 +273,15 @@ namespace ICSharpCode.SharpDevelop.Project
 			{
 				foreach (var project in addedItems) {
 					project.ProjectSections.CollectionChanged += solution.OnSolutionSectionCollectionChanged;
+					if (project is MSBuildBasedProject addedMSBuildProject)
+						addedMSBuildProject.PropertyChanged += solution.OnProjectPropertyChanged;
 					project.ConfigurationMapping.Changed += solution.OnProjectConfigurationMappingChanged;
 					solution.OnSolutionSectionCollectionChanged(EmptyList<SolutionSection>.Instance, project.ProjectSections);
 				}
 				foreach (var project in removedItems) {
 					project.ProjectSections.CollectionChanged -= solution.OnSolutionSectionCollectionChanged;
+					if (project is MSBuildBasedProject removedMSBuildProject)
+						removedMSBuildProject.PropertyChanged -= solution.OnProjectPropertyChanged;
 					project.ConfigurationMapping.Changed -= solution.OnProjectConfigurationMappingChanged;
 					solution.OnSolutionSectionCollectionChanged(project.ProjectSections, EmptyList<SolutionSection>.Instance);
 				}
