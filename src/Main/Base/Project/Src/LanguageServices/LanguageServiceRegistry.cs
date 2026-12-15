@@ -176,7 +176,12 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 languageService = named.Resolve(fileNameOrExtension);
                 return languageService != null;
             }
-            var extension = NormalizeExtension(ExtractExtension(fileNameOrExtension));
+            var extracted = ExtractExtension(fileNameOrExtension);
+            if (string.IsNullOrEmpty(extracted)) {
+                languageService = null!;
+                return false;
+            }
+            var extension = NormalizeExtension(extracted);
             if (_servicesByExtension.TryGetValue(extension, out var entry))
             {
                 languageService = entry.Resolve(fileNameOrExtension);

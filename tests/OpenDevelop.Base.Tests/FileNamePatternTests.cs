@@ -53,6 +53,9 @@ public sealed class FileNamePatternTests
 		} else if (path.EndsWith(".cs", StringComparison.Ordinal)) {
 			Assert.True(registry.TryGetService(path, out var service));
 			Assert.Same(csharp, service);
+		} else {
+			// Also for a name without an extension: no service, and no exception.
+			Assert.False(registry.TryGetService(path, out _));
 		}
 	}
 
