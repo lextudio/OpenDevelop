@@ -335,6 +335,17 @@
   <Target Name="PublishExtensibilityBuildTool" AfterTargets="Publish" DependsOnTargets="CollectExtensibilityBuildTool">
     <Copy SourceFiles="@(_ExtensibilityBuildTool)" DestinationFolder="$(PublishDir)ExtensibilityBuild" SkipUnchangedFiles="true" />
   </Target>
+  <!-- The MSBuild resolver that finds Sdks/OpenDevelop.Addin.Sdk, where an installed IDE carries it, so add-in projects
+       outside this repository also build against a development build. The distributions place their own copy (dist.ps1,
+       build/macos/build-application-bundle.sh, build/linux/build-application-payload.sh). -->
+  <Target Name="DeployAddinSdkResolver" AfterTargets="Build">
+    <ItemGroup>
+      <_AddinSdkResolverFile Include="..\..\SDK\OpenDevelop.Addin.SdkResolver\bin\$(Configuration)\net11.0\*.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_AddinSdkResolverFile)" DestinationFolder="$(TargetDir)SdkResolvers\OpenDevelop.Addin.SdkResolver" SkipUnchangedFiles="true" />
+    <WriteLinesToFile File="$(TargetDir)SdkResolvers\OpenDevelop.Addin.SdkResolver\OpenDevelop.Addin.SdkResolver.xml"
+                      Lines="&lt;SdkResolver&gt;&lt;Path&gt;OpenDevelop.Addin.SdkResolver.dll&lt;/Path&gt;&lt;/SdkResolver&gt;" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
   <!-- The designer protocol (ICSharpCode.Designer.Remote and .Server), built from this commit for every CLR major a
        designer child host may run on, carried in DesignerProtocol/<tfm>/: the Addin SDK (OpenDevelopUseDesignerProtocol)
        lets an out-of-tree design host reference the flavour of its own TargetFramework, so it always speaks the protocol
