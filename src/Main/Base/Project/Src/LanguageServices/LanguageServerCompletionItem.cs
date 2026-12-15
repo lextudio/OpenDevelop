@@ -14,7 +14,7 @@ using ICSharpCode.SharpDevelop.Editor.CodeCompletion;
 namespace ICSharpCode.SharpDevelop.LanguageServices
 {
 	/// <summary>
-	/// A completion item of a language server. The window shows its label and compares the typed word with its filter text;
+	/// A completion item of a language server or of Roslyn. The window shows its label and compares the typed word with its filter text;
 	/// choosing it replaces the range the server named, which may be more than the word, and applies the edits that belong
 	/// to it elsewhere in the file. Documentation the server leaves out of the list is asked for when the item is selected.
 	/// </summary>
@@ -55,7 +55,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 
 		object? IFancyCompletionItem.Description {
 			get {
-				if (item.ResolveData == null || features == null)
+				if (!CanResolve)
 					return CreateDescription(item);
 				var content = new ContentControl { Content = CreateDescription(item) ?? new TextBlock { Text = item.DisplayText } };
 				ShowResolvedAsync(content);
@@ -73,8 +73,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			}
 		}
 
+		bool CanResolve => features != null && (item.ResolveData != null || item.ResolveId != null);
+
 		Task<CompletionItem> ResolveAsync()
-			=> resolving ??= item.ResolveData == null || features == null ? Task.FromResult(item) : features.ResolveCompletionAsync(item, CancellationToken.None);
+			=> resolving ??= !CanResolve ? Task.FromResult(item) : features!.ResolveCompletionAsync(item, CancellationToken.None);
 
 		static FrameworkElement? CreateDescription(CompletionItem item)
 		{
@@ -98,9 +100,18 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 		public void Complete(CompletionContext context)
 		{
 			var document = context.Editor.Document;
+			var item = this.item;
+			int? replacementStart = this.replacementStart;
+			if (item.ResolveId != null && TryResolveNow() is { } whole) {
+				// Roslyn tells only now what the item writes: a whole override, or a type with its using directive. The range
+				// starts in front of the typed word, so its start is where it was.
+				item = whole;
+				if (item.ReplacementSpan is { } span)
+					replacementStart = ToOffset(document, span.Start);
+			}
 			int start = Math.Min(replacementStart ?? context.StartOffset, context.StartOffset);
 			int end = Math.Min(document.TextLength, context.EndOffset + extraTail);
-			var resolved = resolving is { IsCompletedSuccessfully: true } ? resolving.Result : item;
+			var resolved = item != this.item ? item : resolving is { IsCompletedSuccessfully: true } ? resolving.Result : item;
 			string before = document.GetText(0, start);
 
 			using (document.OpenUndoGroup()) {
@@ -115,11 +126,26 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 					string text = item.IsSnippet ? string.Concat(LspSnippet.Parse(item.InsertionText).Select(part => part.Text)) : item.InsertionText;
 					document.Replace(start, end - start, text);
 					context.EndOffset = start + text.Length;
+					if (item.CaretOffset is { } caret)
+						context.Editor.Caret.Offset = start + caret;
 				}
 			}
 			// The server may name the additional edits (an import) only when asked for the whole item.
 			if (resolved == item && item.AdditionalEdits == null && item.ResolveData != null)
 				AddLateEditsAsync(context.Editor, document, before);
+		}
+
+		/// <summary>Selecting the item has usually fetched it already; a fast typist waits a moment for it here. The request
+		/// does not come back to this thread. Null when there is no answer in time: the plain text is inserted then.</summary>
+		CompletionItem? TryResolveNow()
+		{
+			try {
+				var task = Task.Run(ResolveAsync);
+				return task.Wait(TimeSpan.FromSeconds(1)) ? task.Result : null;
+			} catch (AggregateException ex) {
+				LoggingService.Warn("Completing '" + item.DisplayText + "' failed. " + ex.GetBaseException().Message);
+				return null;
+			}
 		}
 
 		/// <summary>Applies the edits that do not touch the replaced text. Returns how far they move it.</summary>

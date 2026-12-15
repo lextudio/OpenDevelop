@@ -257,14 +257,14 @@ namespace ICSharpCode.SharpDevelop.Gui
 			}
 		}
 
-		// The symbols of languages that run in a language server arrive later and join the list while its text is the same.
+		// The symbols of C#, Visual Basic and the languages that run in a language server arrive later and join the list while its text is the same.
 		async void AddLanguageServerSymbolsAsync(string text)
 		{
 			try {
 				await System.Threading.Tasks.Task.Delay(200);
 				if (Instance != this || textBox.Text.Trim() != text)
 					return;
-				var symbols = await LanguageServices.Lsp.LspServiceManager.FindWorkspaceSymbolsAsync(text, System.Threading.CancellationToken.None);
+				var symbols = await FindSymbolsAsync(text);
 				if (symbols.Count == 0 || Instance != this || textBox.Text.Trim() != text)
 					return;
 				var selected = listBox.SelectedIndex > 0 ? listBox.SelectedItem : null;
@@ -283,6 +283,21 @@ namespace ICSharpCode.SharpDevelop.Gui
 			}
 		}
 		
+		static async System.Threading.Tasks.Task<IReadOnlyList<LanguageServices.SymbolNavigationNode>> FindSymbolsAsync(string text)
+		{
+			var none = System.Threading.CancellationToken.None;
+			var requests = new List<System.Threading.Tasks.Task<IReadOnlyList<LanguageServices.SymbolNavigationNode>>> {
+				LanguageServices.Lsp.LspServiceManager.FindWorkspaceSymbolsAsync(text, none)
+			};
+			// One Roslyn workspace holds the C# and the Visual Basic projects; without a solution it is not worth starting.
+			if (SD.ProjectService.CurrentSolution != null && SD.GetService<LanguageServices.LanguageServiceRegistry>() is { } registry) {
+				var services = new[] { ".cs", ".vb" }.Select(extension => registry.TryGetService(extension, out var service) ? service : null)
+					.OfType<LanguageServices.ILanguageServerFeatures>().Distinct();
+				requests.AddRange(services.Select(service => service.FindWorkspaceSymbolsAsync(text, none)));
+			}
+			return (await System.Threading.Tasks.Task.WhenAll(requests)).SelectMany(symbols => symbols).ToArray();
+		}
+
 		void AddAllExtensionMethodsMatchingText(string text)
 		{
 			List<IUnresolvedTypeDefinition> list = new List<IUnresolvedTypeDefinition>();

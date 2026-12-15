@@ -70,6 +70,16 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 			RoslynProtocolMethods.CodeActionApply,
 			RoslynProtocolMethods.Supertypes,
 			RoslynProtocolMethods.Subtypes,
+			RoslynProtocolMethods.CompletionResolve,
+			RoslynProtocolMethods.SignatureHelp,
+			RoslynProtocolMethods.DocumentHighlight,
+			RoslynProtocolMethods.FoldingRange,
+			RoslynProtocolMethods.InlayHint,
+			RoslynProtocolMethods.Implementation,
+			RoslynProtocolMethods.TypeDefinition,
+			RoslynProtocolMethods.CallHierarchy,
+			RoslynProtocolMethods.OnTypeFormatting,
+			RoslynProtocolMethods.WorkspaceSymbol,
 			RoslynProtocolMethods.ProjectLoad,
 			RoslynProtocolMethods.ProjectsLoad,
 			RoslynProtocolMethods.SolutionClosed,
@@ -118,7 +128,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 				case RoslynProtocolMethods.References:
 					return await protocol.TextDocumentReferencesAsync(arguments.Document(), arguments.Offset(), cancellationToken).ConfigureAwait(false);
 				case RoslynProtocolMethods.Completion:
-					return await protocol.TextDocumentCompletionAsync(arguments.Document(), arguments.Offset(), cancellationToken).ConfigureAwait(false);
+					return await protocol.TextDocumentCompletionAsync(arguments.Document(), arguments.Offset(), cancellationToken, arguments.TypedCharacter()).ConfigureAwait(false);
 				case RoslynProtocolMethods.Hover:
 					return await protocol.TextDocumentHoverAsync(arguments.Document(), arguments.Offset(), cancellationToken).ConfigureAwait(false);
 				case RoslynProtocolMethods.Diagnostics:
@@ -138,6 +148,26 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 					return await protocol.TypeHierarchySupertypesAsync(arguments.Document(), arguments.Offset(), cancellationToken).ConfigureAwait(false);
 				case RoslynProtocolMethods.Subtypes:
 					return await protocol.TypeHierarchySubtypesAsync(arguments.Document(), arguments.Offset(), cancellationToken).ConfigureAwait(false);
+				case RoslynProtocolMethods.CompletionResolve:
+					return await protocol.CompletionItemResolveAsync(arguments.ItemId(), cancellationToken).ConfigureAwait(false);
+				case RoslynProtocolMethods.SignatureHelp:
+					return await protocol.TextDocumentSignatureHelpAsync(arguments.Document(), arguments.Offset(), cancellationToken).ConfigureAwait(false);
+				case RoslynProtocolMethods.DocumentHighlight:
+					return await protocol.TextDocumentHighlightAsync(arguments.Document(), arguments.Offset(), cancellationToken).ConfigureAwait(false);
+				case RoslynProtocolMethods.FoldingRange:
+					return await protocol.TextDocumentFoldingRangeAsync(arguments.Document(), cancellationToken).ConfigureAwait(false);
+				case RoslynProtocolMethods.InlayHint:
+					return await protocol.TextDocumentInlayHintAsync(arguments.Document(), cancellationToken).ConfigureAwait(false);
+				case RoslynProtocolMethods.Implementation:
+					return await protocol.TextDocumentImplementationAsync(arguments.Document(), arguments.Offset(), cancellationToken).ConfigureAwait(false);
+				case RoslynProtocolMethods.TypeDefinition:
+					return await protocol.TextDocumentTypeDefinitionAsync(arguments.Document(), arguments.Offset(), cancellationToken).ConfigureAwait(false);
+				case RoslynProtocolMethods.CallHierarchy:
+					return await protocol.CallHierarchyAsync(arguments.Document(), arguments.Offset(), arguments.Incoming(), cancellationToken).ConfigureAwait(false);
+				case RoslynProtocolMethods.OnTypeFormatting:
+					return await protocol.TextDocumentOnTypeFormattingAsync(arguments.Document(), arguments.Offset(), arguments.TypedCharacter() ?? default, cancellationToken).ConfigureAwait(false);
+				case RoslynProtocolMethods.WorkspaceSymbol:
+					return await protocol.WorkspaceSymbolAsync(arguments.Query(), cancellationToken).ConfigureAwait(false);
 				case RoslynProtocolMethods.ProjectLoad:
 					await protocol.RoslynProjectLoadAsync(arguments.Snapshot(), cancellationToken).ConfigureAwait(false);
 					return null;
@@ -184,6 +214,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 		string Text();
 		string NewName();
 		string ActionId();
+		string ItemId();
+		string Query();
+		char? TypedCharacter();
+		bool Incoming();
 		TextSpan? Span();
 		LanguageServiceProjectSnapshot Snapshot();
 		IReadOnlyList<LanguageServiceProjectSnapshot> Snapshots() => new[] { Snapshot() };

@@ -106,9 +106,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 				RoslynProtocolMethods.References, new { document, offset }, cancellationToken);
 
 		public Task<ProtocolResult<CompletionResult>> TextDocumentCompletionAsync(
-			TextDocumentIdentifier document, int offset, CancellationToken cancellationToken) =>
+			TextDocumentIdentifier document, int offset, CancellationToken cancellationToken, char? typedCharacter = null) =>
 			InvokeAsync<ProtocolResult<CompletionResult>>(
-				RoslynProtocolMethods.Completion, new { document, offset }, cancellationToken);
+				RoslynProtocolMethods.Completion, new { document, offset, typedCharacter }, cancellationToken);
 
 		public Task<ProtocolResult<QuickInfo?>> TextDocumentHoverAsync(
 			TextDocumentIdentifier document, int offset, CancellationToken cancellationToken) =>
@@ -154,6 +154,36 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 			TextDocumentIdentifier document, int offset, CancellationToken cancellationToken) =>
 			InvokeAsync<ProtocolResult<SymbolHierarchyResult?>>(
 				RoslynProtocolMethods.Subtypes, new { document, offset }, cancellationToken);
+
+		public Task<CompletionItem?> CompletionItemResolveAsync(string itemId, CancellationToken cancellationToken) =>
+			InvokeAsync<CompletionItem?>(RoslynProtocolMethods.CompletionResolve, new { itemId }, cancellationToken);
+
+		public Task<ProtocolResult<SignatureHelpResult?>> TextDocumentSignatureHelpAsync(TextDocumentIdentifier document, int offset, CancellationToken cancellationToken) =>
+			InvokeAsync<ProtocolResult<SignatureHelpResult?>>(RoslynProtocolMethods.SignatureHelp, new { document, offset }, cancellationToken);
+
+		public Task<ProtocolResult<IReadOnlyList<TextSpan>>> TextDocumentHighlightAsync(TextDocumentIdentifier document, int offset, CancellationToken cancellationToken) =>
+			InvokeAsync<ProtocolResult<IReadOnlyList<TextSpan>>>(RoslynProtocolMethods.DocumentHighlight, new { document, offset }, cancellationToken);
+
+		public Task<ProtocolResult<IReadOnlyList<TextSpan>?>> TextDocumentFoldingRangeAsync(TextDocumentIdentifier document, CancellationToken cancellationToken) =>
+			InvokeAsync<ProtocolResult<IReadOnlyList<TextSpan>?>>(RoslynProtocolMethods.FoldingRange, new { document }, cancellationToken);
+
+		public Task<ProtocolResult<IReadOnlyList<InlayHint>>> TextDocumentInlayHintAsync(TextDocumentIdentifier document, CancellationToken cancellationToken) =>
+			InvokeAsync<ProtocolResult<IReadOnlyList<InlayHint>>>(RoslynProtocolMethods.InlayHint, new { document }, cancellationToken);
+
+		public Task<ProtocolResult<IReadOnlyList<NavigationTarget>>> TextDocumentImplementationAsync(TextDocumentIdentifier document, int offset, CancellationToken cancellationToken) =>
+			InvokeAsync<ProtocolResult<IReadOnlyList<NavigationTarget>>>(RoslynProtocolMethods.Implementation, new { document, offset }, cancellationToken);
+
+		public Task<ProtocolResult<IReadOnlyList<NavigationTarget>>> TextDocumentTypeDefinitionAsync(TextDocumentIdentifier document, int offset, CancellationToken cancellationToken) =>
+			InvokeAsync<ProtocolResult<IReadOnlyList<NavigationTarget>>>(RoslynProtocolMethods.TypeDefinition, new { document, offset }, cancellationToken);
+
+		public Task<ProtocolResult<SymbolHierarchyResult?>> CallHierarchyAsync(TextDocumentIdentifier document, int offset, bool incoming, CancellationToken cancellationToken) =>
+			InvokeAsync<ProtocolResult<SymbolHierarchyResult?>>(RoslynProtocolMethods.CallHierarchy, new { document, offset, incoming }, cancellationToken);
+
+		public Task<ProtocolResult<IReadOnlyList<TextEdit>>> TextDocumentOnTypeFormattingAsync(TextDocumentIdentifier document, int offset, char typedCharacter, CancellationToken cancellationToken) =>
+			InvokeAsync<ProtocolResult<IReadOnlyList<TextEdit>>>(RoslynProtocolMethods.OnTypeFormatting, new { document, offset, typedCharacter }, cancellationToken);
+
+		public Task<IReadOnlyList<SymbolNavigationNode>> WorkspaceSymbolAsync(string query, CancellationToken cancellationToken) =>
+			InvokeAsync<IReadOnlyList<SymbolNavigationNode>>(RoslynProtocolMethods.WorkspaceSymbol, new { query }, cancellationToken);
 
 		public Task RoslynProjectLoadAsync(LanguageServiceProjectSnapshot snapshot, CancellationToken cancellationToken) =>
 			InvokeAsync<object?>(RoslynProtocolMethods.ProjectLoad, new ProjectUpdate(snapshot), cancellationToken);

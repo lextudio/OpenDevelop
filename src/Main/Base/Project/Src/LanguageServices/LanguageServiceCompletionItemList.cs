@@ -15,7 +15,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 throw new ArgumentNullException(nameof(result));
 
             var list = new LanguageServiceCompletionItemList();
-            // A language server's items (they have a filter text) come with their own order.
+            // Items with a filter text (a language server's, Roslyn's) come with their own order.
             if (result.Items.Count > 0 && result.Items[0].FilterText != null)
             {
                 list.Items.AddRange(result.Items.OrderBy(item => item.SortText, StringComparer.Ordinal).Select(item => new LanguageServerCompletionItem(item, features)));

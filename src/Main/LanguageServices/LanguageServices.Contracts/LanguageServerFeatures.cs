@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace ICSharpCode.SharpDevelop.LanguageServices
 {
 	/// <summary>
-	/// Editor features a language server offers beyond <see cref="ILanguageService"/>. A service implements it next to
+	/// Editor features a language server or Roslyn offers beyond <see cref="ILanguageService"/>. A service implements it next to
 	/// that contract; each member answers "nothing" when the server does not have the feature, without asking it. As for
 	/// the other contract, the caller hands over the current text with <see cref="ILanguageService.UpsertDocumentAsync"/> first.
 	/// </summary>

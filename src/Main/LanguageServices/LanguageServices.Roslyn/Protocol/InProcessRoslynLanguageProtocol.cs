@@ -108,8 +108,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 			WithReadiness(document, await service.FindReferencesAsync(document.ToDocumentId(), offset, cancellationToken).ConfigureAwait(false));
 
 		public async Task<ProtocolResult<CompletionResult>> TextDocumentCompletionAsync(
-			TextDocumentIdentifier document, int offset, CancellationToken cancellationToken) =>
-			WithReadiness(document, await service.GetCompletionsAsync(document.ToDocumentId(), offset, cancellationToken).ConfigureAwait(false));
+			TextDocumentIdentifier document, int offset, CancellationToken cancellationToken, char? typedCharacter = null) =>
+			WithReadiness(document, typedCharacter is { } typed && service is ILanguageServerFeatures features
+				? await features.GetCompletionsAsync(document.ToDocumentId(), offset, typed, cancellationToken).ConfigureAwait(false)
+				: await service.GetCompletionsAsync(document.ToDocumentId(), offset, cancellationToken).ConfigureAwait(false));
 
 		public async Task<ProtocolResult<QuickInfo?>> TextDocumentHoverAsync(
 			TextDocumentIdentifier document, int offset, CancellationToken cancellationToken) =>
@@ -146,6 +148,36 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 		public async Task<ProtocolResult<SymbolHierarchyResult?>> TypeHierarchySubtypesAsync(
 			TextDocumentIdentifier document, int offset, CancellationToken cancellationToken) =>
 			WithReadiness(document, await service.GetDerivedSymbolsAsync(document.ToDocumentId(), offset, cancellationToken).ConfigureAwait(false));
+
+		public async Task<CompletionItem?> CompletionItemResolveAsync(string itemId, CancellationToken cancellationToken) =>
+			service is Roslyn.CSharpVBLanguageService roslyn ? await roslyn.ResolveCompletionAsync(itemId, cancellationToken).ConfigureAwait(false) : null;
+
+		public async Task<ProtocolResult<SignatureHelpResult?>> TextDocumentSignatureHelpAsync(TextDocumentIdentifier document, int offset, CancellationToken cancellationToken) =>
+			WithReadiness<SignatureHelpResult?>(document, service is ILanguageServerFeatures features ? await features.GetSignatureHelpAsync(document.ToDocumentId(), offset, cancellationToken).ConfigureAwait(false) : null);
+
+		public async Task<ProtocolResult<IReadOnlyList<TextSpan>>> TextDocumentHighlightAsync(TextDocumentIdentifier document, int offset, CancellationToken cancellationToken) =>
+			WithReadiness<IReadOnlyList<TextSpan>>(document, service is ILanguageServerFeatures features ? await features.GetDocumentHighlightsAsync(document.ToDocumentId(), offset, cancellationToken).ConfigureAwait(false) : Array.Empty<TextSpan>());
+
+		public async Task<ProtocolResult<IReadOnlyList<TextSpan>?>> TextDocumentFoldingRangeAsync(TextDocumentIdentifier document, CancellationToken cancellationToken) =>
+			WithReadiness<IReadOnlyList<TextSpan>?>(document, service is ILanguageServerFeatures features ? await features.GetFoldingRangesAsync(document.ToDocumentId(), cancellationToken).ConfigureAwait(false) : null);
+
+		public async Task<ProtocolResult<IReadOnlyList<InlayHint>>> TextDocumentInlayHintAsync(TextDocumentIdentifier document, CancellationToken cancellationToken) =>
+			WithReadiness<IReadOnlyList<InlayHint>>(document, service is ILanguageServerFeatures features ? await features.GetInlayHintsAsync(document.ToDocumentId(), cancellationToken).ConfigureAwait(false) : Array.Empty<InlayHint>());
+
+		public async Task<ProtocolResult<IReadOnlyList<NavigationTarget>>> TextDocumentImplementationAsync(TextDocumentIdentifier document, int offset, CancellationToken cancellationToken) =>
+			WithReadiness<IReadOnlyList<NavigationTarget>>(document, service is ILanguageServerFeatures features ? await features.GoToImplementationAsync(document.ToDocumentId(), offset, cancellationToken).ConfigureAwait(false) : Array.Empty<NavigationTarget>());
+
+		public async Task<ProtocolResult<IReadOnlyList<NavigationTarget>>> TextDocumentTypeDefinitionAsync(TextDocumentIdentifier document, int offset, CancellationToken cancellationToken) =>
+			WithReadiness<IReadOnlyList<NavigationTarget>>(document, service is ILanguageServerFeatures features ? await features.GoToTypeDefinitionAsync(document.ToDocumentId(), offset, cancellationToken).ConfigureAwait(false) : Array.Empty<NavigationTarget>());
+
+		public async Task<ProtocolResult<SymbolHierarchyResult?>> CallHierarchyAsync(TextDocumentIdentifier document, int offset, bool incoming, CancellationToken cancellationToken) =>
+			WithReadiness<SymbolHierarchyResult?>(document, service is ILanguageServerFeatures features ? await features.GetCallHierarchyAsync(document.ToDocumentId(), offset, incoming, cancellationToken).ConfigureAwait(false) : null);
+
+		public async Task<ProtocolResult<IReadOnlyList<TextEdit>>> TextDocumentOnTypeFormattingAsync(TextDocumentIdentifier document, int offset, char typedCharacter, CancellationToken cancellationToken) =>
+			WithReadiness<IReadOnlyList<TextEdit>>(document, service is ILanguageServerFeatures features ? await features.FormatOnTypeAsync(document.ToDocumentId(), offset, typedCharacter, cancellationToken).ConfigureAwait(false) : Array.Empty<TextEdit>());
+
+		public async Task<IReadOnlyList<SymbolNavigationNode>> WorkspaceSymbolAsync(string query, CancellationToken cancellationToken) =>
+			service is ILanguageServerFeatures features ? await features.FindWorkspaceSymbolsAsync(query, cancellationToken).ConfigureAwait(false) : Array.Empty<SymbolNavigationNode>();
 
 		/// <summary>
 		/// In-process the IDE and the "host" share one workspace, so the graph is already known and

@@ -2154,7 +2154,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		public static string GetLspServerCount()
 			=> JsonSerializer.Serialize(new { success = true, count = ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspServiceManager.ServiceCount });
 
-		[DevFlowAction("od.lsp.feature", Description = "What a language server answers at file:line/column for one editor feature: signature, highlights, folding, hints, links, implementation, type-definition, callers, callees, or symbols (query is the text to find)")]
+		[DevFlowAction("od.lsp.feature", Description = "What a language server or Roslyn answers at file:line/column for one editor feature: signature, highlights, folding, hints, links, implementation, type-definition, callers, callees, or symbols (query is the text to find)")]
 		public static async Task<string> GetLanguageServerFeatureAsync(string fileName, string feature, int line = 1, int column = 1, string query = "")
 		{
 			try {
@@ -2181,6 +2181,24 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			} catch (Exception ex) {
 				return JsonSerializer.Serialize(new { success = false, error = ex.Message });
 			}
+		}
+
+		[DevFlowAction("od.goto-dialog", Description = "Search > Go To: opens the dialog if needed, enters text (empty: leaves what is there) and lists its entries; symbols of language services join after a moment. close=true closes it")]
+		public static string SearchInGotoDialog(string text = "", bool close = false)
+		{
+			ICSharpCode.SharpDevelop.Gui.GotoDialog Find() => System.Windows.Application.Current.Windows.OfType<ICSharpCode.SharpDevelop.Gui.GotoDialog>().FirstOrDefault();
+			if (Find() == null && !close)
+				ICSharpCode.SharpDevelop.Gui.GotoDialog.ShowSingleInstance();
+			if (Find() is not { } dialog)
+				return JsonSerializer.Serialize(new { success = close });
+			var box = (System.Windows.Controls.TextBox)dialog.FindName("textBox");
+			var list = (System.Windows.Controls.ListBox)dialog.FindName("listBox");
+			if (text.Length > 0)
+				box.Text = text;
+			var entries = list.Items.Cast<object>().Select(entry => (string)entry.GetType().GetProperty("Text")?.GetValue(entry)).ToArray();
+			if (close)
+				dialog.Close();
+			return JsonSerializer.Serialize(new { success = true, text = box.Text, entries });
 		}
 
 		[DevFlowAction("od.completions", Description = "Get IntelliSense completions at file:line/column")]

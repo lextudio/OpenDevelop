@@ -106,6 +106,26 @@ tolerated the missing `params` (many LSP servers are lenient here), which is pre
 had gone unnoticed until a stricter server exposed it. See `typescript.md` "Known problems" #1 for
 the full investigation, live reproduction, and confirmation.
 
+### Editor features shared by Roslyn and language servers
+
+`ILanguageServerFeatures` holds what goes beyond `ILanguageService`: completion by trigger character and its late
+details, parameter help, highlights, folding, inlay hints, implementation and type definition, callers and callees,
+symbol search and formatting while typing. The editor asks only whether the registered service implements it, so one UI
+serves both backends: `LspLanguageService` and, for C# and Visual Basic, `RemoteLanguageService`.
+
+For Roslyn each feature is a method of `IRoslynLanguageProtocol`, answered in the host process by
+`CSharpVBLanguageService.Features.cs`. Roslyn's own parameter help, hint, highlight and outlining services are internal,
+so these are written on its public API (syntax trees, semantic model, `SymbolFinder`); `SyntaxFeatures.cs` holds the part
+that differs between the two languages. Worth knowing:
+
+- A completion item carries a `ResolveId`. What it inserts (a whole override, a type with its `using`) is computed only
+  when it is selected or chosen, on the document the list was made for; the host remembers the last four lists.
+- `(` does not open a list. Roslyn answers it with everything in scope, and the `)` typed next would insert the first item.
+- Types of namespaces that are not imported appear once Roslyn has indexed the references in the background, so the first
+  list after opening a project can lack them.
+- Formatting while typing is C# only, at `;` and `}`. Without an `.editorconfig` a file indented with tabs keeps them.
+- Document links have no Roslyn counterpart and are empty.
+
 ## Compatibility Facade
 
 The legacy direction is:

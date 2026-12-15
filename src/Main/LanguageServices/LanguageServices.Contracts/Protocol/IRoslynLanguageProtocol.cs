@@ -103,7 +103,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 
 		/// <summary>LSP <c>textDocument/completion</c>.</summary>
 		Task<ProtocolResult<CompletionResult>> TextDocumentCompletionAsync(
-			TextDocumentIdentifier document, int offset, CancellationToken cancellationToken);
+			TextDocumentIdentifier document, int offset, CancellationToken cancellationToken, char? typedCharacter = null);
 
 		/// <summary>LSP <c>textDocument/hover</c>.</summary>
 		Task<ProtocolResult<QuickInfo?>> TextDocumentHoverAsync(
@@ -144,6 +144,36 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 		/// <summary>LSP <c>typeHierarchy/subtypes</c>.</summary>
 		Task<ProtocolResult<SymbolHierarchyResult?>> TypeHierarchySubtypesAsync(
 			TextDocumentIdentifier document, int offset, CancellationToken cancellationToken);
+
+		/// <summary>LSP <c>completionItem/resolve</c>: the item of a list this host returned, with its description and the text it really inserts; null when that list is forgotten.</summary>
+		Task<CompletionItem?> CompletionItemResolveAsync(string itemId, CancellationToken cancellationToken);
+
+		/// <summary>LSP <c>textDocument/signatureHelp</c>.</summary>
+		Task<ProtocolResult<SignatureHelpResult?>> TextDocumentSignatureHelpAsync(TextDocumentIdentifier document, int offset, CancellationToken cancellationToken);
+
+		/// <summary>LSP <c>textDocument/documentHighlight</c>.</summary>
+		Task<ProtocolResult<IReadOnlyList<TextSpan>>> TextDocumentHighlightAsync(TextDocumentIdentifier document, int offset, CancellationToken cancellationToken);
+
+		/// <summary>LSP <c>textDocument/foldingRange</c>.</summary>
+		Task<ProtocolResult<IReadOnlyList<TextSpan>?>> TextDocumentFoldingRangeAsync(TextDocumentIdentifier document, CancellationToken cancellationToken);
+
+		/// <summary>LSP <c>textDocument/inlayHint</c>.</summary>
+		Task<ProtocolResult<IReadOnlyList<InlayHint>>> TextDocumentInlayHintAsync(TextDocumentIdentifier document, CancellationToken cancellationToken);
+
+		/// <summary>LSP <c>textDocument/implementation</c>.</summary>
+		Task<ProtocolResult<IReadOnlyList<NavigationTarget>>> TextDocumentImplementationAsync(TextDocumentIdentifier document, int offset, CancellationToken cancellationToken);
+
+		/// <summary>LSP <c>textDocument/typeDefinition</c>.</summary>
+		Task<ProtocolResult<IReadOnlyList<NavigationTarget>>> TextDocumentTypeDefinitionAsync(TextDocumentIdentifier document, int offset, CancellationToken cancellationToken);
+
+		/// <summary><c>roslyn/callHierarchy</c>: one request, where LSP prepares an item and then asks for incomingCalls or outgoingCalls.</summary>
+		Task<ProtocolResult<SymbolHierarchyResult?>> CallHierarchyAsync(TextDocumentIdentifier document, int offset, bool incoming, CancellationToken cancellationToken);
+
+		/// <summary>LSP <c>textDocument/onTypeFormatting</c>.</summary>
+		Task<ProtocolResult<IReadOnlyList<TextEdit>>> TextDocumentOnTypeFormattingAsync(TextDocumentIdentifier document, int offset, char typedCharacter, CancellationToken cancellationToken);
+
+		/// <summary>LSP <c>workspace/symbol</c>.</summary>
+		Task<IReadOnlyList<SymbolNavigationNode>> WorkspaceSymbolAsync(string query, CancellationToken cancellationToken);
 
 		// --- Roslyn-specific extensions (§4) ----------------------------------------------------
 

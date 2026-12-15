@@ -661,7 +661,11 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 
         }
 
-        public async Task<CompletionResult> GetCompletionsAsync(DocumentId documentId, int offset, CancellationToken cancellationToken)
+        public Task<CompletionResult> GetCompletionsAsync(DocumentId documentId, int offset, CancellationToken cancellationToken)
+            => GetCompletionsAsync(documentId, offset, null, cancellationToken);
+
+        /// <summary>A letter or a dot asks as Ctrl+Space does; after another typed character Roslyn decides whether a list opens.</summary>
+        async Task<CompletionResult> GetCompletionsAsync(DocumentId documentId, int offset, char? typedCharacter, CancellationToken cancellationToken)
         {
             var document = await GetOrLoadDocumentAsync(documentId, cancellationToken);
             if (document is null)
@@ -671,7 +675,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             if (completionService is null)
                 return CompletionResult.Empty;
 
-            var completions = await completionService.GetCompletionsAsync(document, offset, cancellationToken: cancellationToken);
+            var trigger = typedCharacter is { } typed && !char.IsLetter(typed) && typed is not ('_' or '.') ? CompletionTrigger.CreateInsertionTrigger(typed) : CompletionTrigger.Invoke;
+            var completions = await completionService.GetCompletionsAsync(document, offset, trigger, cancellationToken: cancellationToken);
             if (completions is null)
             {
                 var resourceItems = new List<CompletionItem>();
@@ -680,9 +685,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             }
 
             var items = new List<CompletionItem>(completions.ItemsList.Count);
+            int listId = RememberCompletions(document, completions.ItemsList);
             foreach (var item in completions.ItemsList)
             {
-                items.Add(await ConvertCompletionItemAsync(completionService, document, item, cancellationToken));
+                items.Add(await ConvertCompletionItemAsync(completionService, document, item, $"{listId}:{items.Count}", cancellationToken));
             }
 
             await AddResourceKeyCompletionsAsync(document, offset, items, cancellationToken);
@@ -959,9 +965,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                 return Array.Empty<TextEdit>();
 
             var sourceText = await document.GetTextAsync(cancellationToken);
+            var options = await GetFormattingOptionsAsync(document, sourceText, cancellationToken);
             var formattedDocument = span is null
-                ? await Formatter.FormatAsync(document, cancellationToken: cancellationToken)
-                : await Formatter.FormatAsync(document, ToRoslynSpan(sourceText, span.Value), cancellationToken: cancellationToken);
+                ? await Formatter.FormatAsync(document, options, cancellationToken)
+                : await Formatter.FormatAsync(document, ToRoslynSpan(sourceText, span.Value), options, cancellationToken);
             var formattedText = await formattedDocument.GetTextAsync(cancellationToken);
 
             return formattedText.GetTextChanges(sourceText)
@@ -2429,19 +2436,27 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             CompletionService completionService,
             Document document,
             RoslynCompletionItem item,
+            string resolveId,
             CancellationToken cancellationToken)
         {
             var insertionText = item.Properties.TryGetValue("InsertionText", out var value)
                 ? value
                 : item.DisplayText;
-            var description = await completionService.GetDescriptionAsync(document, item, cancellationToken);
+            // There can be thousands of types from namespaces that are not imported (they show theirs); those describe themselves when selected.
+            var description = item.InlineDescription.Length > 0 ? null : await completionService.GetDescriptionAsync(document, item, cancellationToken);
 
             return new CompletionItem(
-                item.DisplayText,
+                DisplayTextOf(item),
                 insertionText,
                 description?.Text ?? string.Empty,
                 item.Tags.FirstOrDefault(),
-                item.Tags.ToArray());
+                item.Tags.ToArray())
+            {
+                FilterText = item.FilterText,
+                SortText = SortTextOf(item),
+                Preselect = item.Rules.MatchPriority >= MatchPriority.Preselect,
+                ResolveId = resolveId,
+            };
         }
 
         static LanguageDiagnostic ConvertDiagnostic(RoslynDiagnostic diagnostic)

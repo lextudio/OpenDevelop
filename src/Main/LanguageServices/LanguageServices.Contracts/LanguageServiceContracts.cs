@@ -469,7 +469,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         /// <summary>All the service's tags for the item: its kind and, for Roslyn, its accessibility ("Public", "Private", ...).</summary>
         public IReadOnlyList<string>? Tags { get; }
 
-        // What a language server adds; Roslyn leaves these unset.
+        // What a language server or Roslyn adds to the plain item.
         /// <summary>The text the typed word is compared with. A server's item always has one; null means <see cref="InsertionText"/>.</summary>
         public string? FilterText { get; init; }
         /// <summary>The item's place in the list, compared ordinally.</summary>
@@ -486,6 +486,11 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         /// <summary>The server's own item when it has more to tell, for <see cref="ILanguageServerFeatures.ResolveCompletionAsync"/>.</summary>
         [System.Text.Json.Serialization.JsonIgnore]
         public object? ResolveData { get; init; }
+        /// <summary>What <see cref="ResolveData"/> is for a service in another process: its name for the item. The resolved item is the
+        /// one to insert, as it can differ in text and range.</summary>
+        public string? ResolveId { get; init; }
+        /// <summary>Where the caret goes in <see cref="InsertionText"/>; null for its end.</summary>
+        public int? CaretOffset { get; init; }
     }
 
     public sealed class QuickInfo

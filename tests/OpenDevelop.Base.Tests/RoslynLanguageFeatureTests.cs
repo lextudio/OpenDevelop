@@ -1,0 +1,295 @@
+using ICSharpCode.SharpDevelop.LanguageServices;
+using ICSharpCode.SharpDevelop.LanguageServices.Protocol;
+using ICSharpCode.SharpDevelop.LanguageServices.Roslyn;
+using Xunit;
+
+namespace OpenDevelop.Base.Tests;
+
+/// <summary>The editor features C# and Visual Basic share with language servers (<see cref="ILanguageServerFeatures"/>).
+/// "|" marks the caret in a source.</summary>
+public sealed class RoslynLanguageFeatureTests : IDisposable
+{
+    readonly CSharpVBLanguageService service = new();
+    static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    public void Dispose() => service.Dispose();
+
+    async Task<(DocumentId Id, int Offset, string Text)> OpenAsync(string source, string extension = ".cs")
+    {
+        int offset = source.IndexOf('|');
+        var text = offset < 0 ? source : source.Remove(offset, 1);
+        var id = new DocumentId(Path.Combine(Path.GetTempPath(), "RoslynFeature-" + Guid.NewGuid().ToString("N") + extension));
+        await service.UpsertDocumentAsync(id, text, Token);
+        return (id, offset, text);
+    }
+
+    static string Apply(string text, params IEnumerable<TextEdit> edits)
+    {
+        foreach (var edit in edits.OrderByDescending(e => e.Span.Start.Line).ThenByDescending(e => e.Span.Start.Column)) {
+            int start = Offset(text, edit.Span.Start);
+            text = text.Remove(start, Offset(text, edit.Span.End) - start).Insert(start, edit.NewText);
+        }
+        return text;
+    }
+
+    static int Offset(string text, TextPosition position)
+    {
+        int offset = 0;
+        for (int line = 1; line < position.Line; line++)
+            offset = text.IndexOf('\n', offset) + 1;
+        return offset + position.Column - 1;
+    }
+
+    static string Slice(string text, TextSpan span) => text[Offset(text, span.Start)..Offset(text, span.End)];
+
+    async Task<string> CompleteAsync(string source, string displayText, char? typed = null)
+    {
+        var (id, offset, text) = await OpenAsync(source);
+        var list = typed is { } ch ? await service.GetCompletionsAsync(id, offset, ch, Token) : await service.GetCompletionsAsync(id, offset, Token);
+        var item = list.Items.FirstOrDefault(i => i.DisplayText.StartsWith(displayText, StringComparison.Ordinal));
+        Assert.True(item != null, $"No '{displayText}' in: " + string.Join(", ", list.Items.Take(40).Select(i => i.DisplayText)));
+        var resolved = await service.ResolveCompletionAsync(item!, Token);
+        return Apply(text, (resolved.AdditionalEdits ?? []).Append(new TextEdit(resolved.ReplacementSpan!.Value, resolved.InsertionText)));
+    }
+
+    [Fact]
+    public async Task VisualBasicHasCompletionQuickInfoAndCodeActions()
+    {
+        var (id, offset, _) = await OpenAsync("Class A\n    Sub M()\n        Dim s As String = \"\"\n        s.|\n    End Sub\nEnd Class\n", ".vb");
+
+        Assert.Contains((await service.GetCompletionsAsync(id, offset, Token)).Items, item => item.DisplayText == "ToString");
+        Assert.Contains("String", (await service.GetQuickInfoAsync(id, offset - 1, Token))!.Text);
+        Assert.NotEmpty(await service.GetCodeActionsAsync(id, new TextSpan(new(3, 13), new(3, 13)), Token));
+    }
+
+    [Fact]
+    public async Task CompletingAnOverrideWritesTheWholeMember()
+    {
+        var text = await CompleteAsync("class A\n{\n\toverride |\n}\n", "ToString", ' ');
+
+        Assert.Contains("\tpublic override string ToString()\n\t{\n\t\treturn base.ToString();\n\t}", text.Replace("\r", ""));
+        Assert.DoesNotContain("override override", text);
+    }
+
+    [Fact]
+    public async Task CompletingATypeOfAnotherNamespaceAddsItsUsing()
+    {
+        await service.UpsertDocumentAsync(new DocumentId(Path.Combine(Path.GetTempPath(), "Lib-" + Guid.NewGuid().ToString("N") + ".cs")), "namespace Far.Away { public class Gadgetron { } }", Token);
+
+        // Roslyn fills its index of such types in the background, so the first lists can lack them.
+        string? text = null;
+        for (int attempt = 0; text == null; attempt++) {
+            try {
+                text = await CompleteAsync("class A\n{\n    Gadget|\n}\n", "Gadgetron");
+            } catch (Xunit.Sdk.XunitException) when (attempt < 20) {
+                await Task.Delay(250, Token);
+            }
+        }
+
+        Assert.Contains("using Far.Away;", text);
+        Assert.Contains("    Gadgetron\n", text);
+    }
+
+    [Fact]
+    public async Task CompletingAFrameworkTypeAddsItsUsing()
+    {
+        var directory = Directory.CreateTempSubdirectory("RoslynImport-");
+        try {
+            string file = Path.Combine(directory.FullName, "A.cs"), project = Path.Combine(directory.FullName, "A.csproj");
+            const string source = "class A\n{\n    void M() { StringBuil }\n}\n";
+            await File.WriteAllTextAsync(file, source, Token);
+            await service.LoadProjectAsync(new LanguageServiceProjectSnapshot(project, "C#", [file], ManagedReferences.TrustedPlatform().ToArray(), [], [], null, null), Token);
+            var id = new DocumentId(file);
+            await service.UpsertDocumentAsync(id, source, Token);
+            CompletionItem? item = null;
+            for (int attempt = 0; item == null && attempt < 60; attempt++) {
+                item = (await service.GetCompletionsAsync(id, source.IndexOf(" }", StringComparison.Ordinal), Token)).Items.FirstOrDefault(i => i.DisplayText.StartsWith("StringBuilder", StringComparison.Ordinal));
+                if (item == null)
+                    await Task.Delay(250, Token);
+            }
+            Assert.NotNull(item);
+            Assert.Contains("using System.Text;", Assert.Single((await service.ResolveCompletionAsync(item, Token)).AdditionalEdits!).NewText);
+        } finally {
+            directory.Delete(true);
+        }
+    }
+
+    [Theory]
+    [InlineData("class A { void M() { int x = 1; |} }", ' ')] // a space in front of nothing
+    [InlineData("class A { void M() { var s = \"a |\"; } }", ' ')]
+    public async Task ATypedSpaceOpensNoListWhereNothingIsExpected(string source, char typed)
+    {
+        var (id, offset, _) = await OpenAsync(source);
+        Assert.Empty((await service.GetCompletionsAsync(id, offset, typed, Token)).Items);
+    }
+
+    [Theory]
+    [InlineData(".cs", "class A { /// <summary>Adds.</summary>\n/// <param name=\"b\">The second.</param>\nint Add(int a, string b) => 0; void M() { Add(1, |) } }", "Add", "string b")]
+    [InlineData(".vb", "Class A\n''' <summary>Adds.</summary>\n''' <param name=\"b\">The second.</param>\nFunction Add(a As Integer, b As String) As Integer\nReturn 0\nEnd Function\nSub M()\nAdd(1, |)\nEnd Sub\nEnd Class", "Add", "b As String")]
+    public async Task ParameterHelpNamesTheParameterAtTheCaret(string extension, string source, string name, string parameter)
+    {
+        var (id, offset, _) = await OpenAsync(source, extension);
+
+        var help = await service.GetSignatureHelpAsync(id, offset, Token);
+
+        var signature = help!.Signatures[help.ActiveSignature];
+        Assert.Contains(name, signature.Label);
+        Assert.Equal(parameter, signature.Label.Substring(signature.ParameterStart, signature.ParameterLength));
+        Assert.Equal("Adds.", signature.Documentation);
+        Assert.Equal("The second.", signature.ParameterDocumentation);
+    }
+
+    [Theory]
+    [InlineData("class A { A(int one) {} A(int one, int two) {} void M() { new A(1, |) } }", "int two")]
+    [InlineData("class A { int this[string key] => 0; void M() { this[|] } }", "string key")]
+    [InlineData("class A { void M(System.Func<int, string> f) { f(|) } }", "int arg")]
+    [InlineData("class A { static void P(string format, params object[] rest) {} void M() { P(\"\", 1, 2, |) } }", "params object[] rest")]
+    [InlineData("class A { static void P(int first, int second) {} void M() { P(second: |1) } }", "int second")]
+    [InlineData("class B { protected B(int seed) {} } class A : B { A() : base(|) {} }", "int seed")]
+    [InlineData("class A { static T Pick<T>(System.Collections.Generic.Dictionary<string, T> map, int at) => default; void M() { Pick<int>(null, |) } }", "int at")]
+    public async Task ParameterHelpKnowsEveryKindOfCall(string source, string parameter)
+    {
+        var (id, offset, _) = await OpenAsync(source);
+
+        var help = await service.GetSignatureHelpAsync(id, offset, Token);
+
+        var signature = help!.Signatures[help.ActiveSignature];
+        Assert.Equal(parameter, signature.Label.Substring(signature.ParameterStart, signature.ParameterLength));
+    }
+
+    [Theory]
+    [InlineData("class A { void P(int a) {} void M() { P(1);| } }")]
+    [InlineData("class A { void P(System.Action a) {} void M() { P(() => { | }); } }")]
+    [InlineData("class A { void P(int a) {} void M() { P(/* 1,| */ 2); } }")]
+    public async Task ThereIsNoParameterHelpOutsideAnArgumentList(string source)
+    {
+        var (id, offset, _) = await OpenAsync(source);
+        Assert.Null(await service.GetSignatureHelpAsync(id, offset, Token));
+    }
+
+    [Theory]
+    [InlineData(".cs", "class A { int count; void M(int count) { this.cou|nt = count; } }", 2)]
+    [InlineData(".vb", "Class A\nPrivate total As Integer\nSub M()\nto|tal = TOTAL + 1\nEnd Sub\nEnd Class", 3)]
+    public async Task HighlightsAreTheOccurrencesOfTheSameSymbol(string extension, string source, int expected)
+    {
+        var (id, offset, text) = await OpenAsync(source, extension);
+
+        var spans = await service.GetDocumentHighlightsAsync(id, offset, Token);
+
+        Assert.Equal(expected, spans.Count);
+        Assert.Single(spans.Select(span => Slice(text, span).ToLowerInvariant()).Distinct());
+    }
+
+    [Fact]
+    public async Task CSharpFoldsUsingsCommentsRegionsAndBlocks()
+    {
+        const string source = "using System;\nusing System.IO;\n\n// one\n// two\nclass A\n{\n    #region Parts\n    void M()\n    {\n        if (true)\n        {\n        }\n    }\n    #endregion\n}\n";
+        var (id, _, text) = await OpenAsync(source);
+
+        var folds = (await service.GetFoldingRangesAsync(id, Token))!.Select(span => (span.Start.Line, span.End.Line)).ToArray();
+
+        Assert.Equal([(1, 2), (4, 5), (6, 16), (8, 15), (9, 14), (11, 13)], folds);
+    }
+
+    [Fact]
+    public async Task VisualBasicFoldsImportsCommentsRegionsAndBlocks()
+    {
+        const string source = "Imports System\nImports System.IO\n' one\n' two\nClass A\n#Region \"Parts\"\n  Sub M()\n    If True Then\n    End If\n  End Sub\n#End Region\nEnd Class\n";
+        var (id, _, _) = await OpenAsync(source, ".vb");
+
+        var folds = (await service.GetFoldingRangesAsync(id, Token))!.Select(span => (span.Start.Line, span.End.Line)).ToArray();
+
+        Assert.Equal([(1, 2), (3, 4), (5, 12), (6, 11), (7, 10), (8, 9)], folds);
+    }
+
+    [Theory]
+    [InlineData(".cs", "class A { int Get(int count, string name) => 0; void M() { var got = Get(1, \"x\"); var text = \"plain\"; } }", "got = Get(1", ": int|count:|name:")]
+    [InlineData(".vb", "Class A\nFunction Fetch(count As Integer, name As String) As Integer\nReturn 0\nEnd Function\nSub M()\nDim got = Fetch(1, \"x\")\nDim text = \"plain\"\nEnd Sub\nEnd Class", "", " As Integer|count:=|name:=")]
+    public async Task HintsNameLiteralArgumentsAndInferredTypes(string extension, string source, string _, string expected)
+    {
+        var (id, _, _) = await OpenAsync(source.Replace("|", ""), extension);
+        Assert.Equal(expected, string.Join("|", (await service.GetInlayHintsAsync(id, Token)).Select(hint => hint.Text)));
+    }
+
+    [Fact]
+    public async Task ImplementationsAndTypeDefinitionsAreFound()
+    {
+        const string source = "interface IShape { void Draw(); }\nclass Circle : IShape { public void Draw() { } }\nclass Square : IShape { public void Draw() { } }\nclass Use { void M(Circle? round) { IShape shape = round!; shape.Dr|aw(); } }\n";
+        var (id, offset, text) = await OpenAsync(source);
+
+        Assert.Equal([2, 3], (await service.GoToImplementationAsync(id, offset, Token)).Select(t => t.Position.Line).Order());
+        Assert.Equal([2, 3], (await service.GoToImplementationAsync(id, text.IndexOf("IShape", StringComparison.Ordinal), Token)).Select(t => t.Position.Line).Order());
+        Assert.Equal(1, Assert.Single(await service.GoToTypeDefinitionAsync(id, text.IndexOf("shape.", StringComparison.Ordinal), Token)).Position.Line);
+        Assert.Equal(2, Assert.Single(await service.GoToTypeDefinitionAsync(id, text.IndexOf("round!", StringComparison.Ordinal), Token)).Position.Line);
+        Assert.Equal(4, Assert.Single(await service.GoToImplementationAsync(id, text.IndexOf("M(", StringComparison.Ordinal), Token)).Position.Line);
+    }
+
+    [Theory]
+    [InlineData(".cs", "class A {\nvoid Low() { }\nvoid Mid() { Low(); Low(); new A(); }\nvoid Top() { Mid(); }\nA() { }\n}")]
+    [InlineData(".vb", "Class A\nSub Low() : End Sub\nSub Middle() : Low() : Low() : Dim x = New A() : End Sub\nSub Top() : Middle() : End Sub\nSub New() : End Sub\nEnd Class")]
+    public async Task CallersAndCalleesAreFound(string extension, string source)
+    {
+        var (id, _, text) = await OpenAsync(source, extension);
+        int mid = text.IndexOf("Mid", StringComparison.Ordinal);
+
+        var callers = await service.GetCallHierarchyAsync(id, mid, incoming: true, Token);
+        var callees = await service.GetCallHierarchyAsync(id, mid, incoming: false, Token);
+
+        Assert.Equal(4, Assert.Single(callers!.Nodes).Target.Position.Line);
+        Assert.Contains("Top", callers.Nodes[0].Name);
+        Assert.Equal([2, 5], callees!.Nodes.Select(node => node.Target.Position.Line).Order());
+    }
+
+    [Fact]
+    public async Task WorkspaceSymbolsMatchPartsOfNamesInBothLanguages()
+    {
+        await OpenAsync("namespace Shop { class OrderBook { void OrderBookClose() { } } }");
+        await OpenAsync("Class OrderBookView\nEnd Class", ".vb");
+
+        var found = await service.FindWorkspaceSymbolsAsync("OrderBook", Token);
+
+        Assert.Equal(["OrderBook", "OrderBookClose", "OrderBookView"], found.Select(symbol => symbol.Name));
+        Assert.Equal(["Shop", "Shop.OrderBook", null], found.Select(symbol => symbol.Container));
+        Assert.Contains(await service.FindWorkspaceSymbolsAsync("OBV", Token), symbol => symbol.Name == "OrderBookView");
+    }
+
+    [Fact]
+    public async Task TheFeaturesCrossTheProcessBoundary()
+    {
+        using var transport = new RoslynHostProcessTransport(Path.Combine(AppContext.BaseDirectory, "RoslynHost", "ICSharpCode.Roslyn.Host.dll"), TimeSpan.FromSeconds(60));
+        using var remote = new RemoteLanguageService(new RemoteRoslynLanguageProtocol(transport), (_, _) => Task.CompletedTask);
+        const string source = "class Adder\n{\n    int Add(int first, int second) => 0;\n    void M() { Add(1, 2); Add( 3,4); }\n    override \n}\n";
+        var id = new DocumentId(Path.Combine(Path.GetTempPath(), "RoslynRemote-" + Guid.NewGuid().ToString("N") + ".cs"));
+        await remote.UpsertDocumentAsync(id, source, Token);
+        int add = source.IndexOf("Add(", StringComparison.Ordinal), call = source.IndexOf("2)", StringComparison.Ordinal);
+
+        var overrides = await remote.GetCompletionsAsync(id, source.IndexOf("override ", StringComparison.Ordinal) + 9, ' ', Token);
+        var resolved = await remote.ResolveCompletionAsync(overrides.Items.First(item => item.DisplayText.StartsWith("ToString", StringComparison.Ordinal)), Token);
+        Assert.Contains("base.ToString()", resolved.InsertionText);
+        Assert.NotNull(resolved.CaretOffset);
+        Assert.NotNull(resolved.ReplacementSpan);
+        var help = (await remote.GetSignatureHelpAsync(id, call, Token))!.Signatures[0];
+        Assert.Equal("int second", help.Label.Substring(help.ParameterStart, help.ParameterLength));
+        Assert.Equal(3, (await remote.GetDocumentHighlightsAsync(id, add, Token)).Count);
+        Assert.NotEmpty((await remote.GetFoldingRangesAsync(id, Token))!);
+        Assert.Equal(["first:", "second:", "first:", "second:"], (await remote.GetInlayHintsAsync(id, Token)).Select(hint => hint.Text));
+        Assert.Single(await remote.GoToImplementationAsync(id, add, Token));
+        Assert.Single(await remote.GoToTypeDefinitionAsync(id, source.IndexOf("Adder", StringComparison.Ordinal), Token));
+        Assert.Equal(2, (await remote.GetCallHierarchyAsync(id, add, true, Token))!.Nodes.Count);
+        Assert.Single((await remote.GetCallHierarchyAsync(id, source.IndexOf("M()", StringComparison.Ordinal), false, Token))!.Nodes);
+        Assert.Contains(await remote.FindWorkspaceSymbolsAsync("Adder", Token), symbol => symbol.Name == "Adder");
+        Assert.NotEmpty(await remote.FormatOnTypeAsync(id, source.IndexOf("3,4);", StringComparison.Ordinal) + 5, ';', Token));
+    }
+
+    [Theory]
+    [InlineData("class A\n{\n    void M()\n    {\n        int  x=1;|\n        int  y=2;\n    }\n}\n", ';', "class A\n{\n    void M()\n    {\n        int x = 1;\n        int  y=2;\n    }\n}\n")]
+    [InlineData("class A\n{\n\tvoid M()\n\t{\n\t\tif(true){\n\t\treturn;\n\t\t}|\n\t}\n}\n", '}', "class A\n{\n\tvoid M()\n\t{\n\t\tif (true)\n\t\t{\n\t\t\treturn;\n\t\t}\n\t}\n}\n")]
+    [InlineData("class A\n{\n    void M() { for (int  i=0;| ) { } }\n}\n", ';', null)]
+    [InlineData("class A\n{\n    void  M(){ }\n}|\n", '}', null)]
+    [InlineData("class A\n{\n    string  s=\"a;|\";\n}\n", ';', null)]
+    public async Task TypingFormatsWhatWasFinished(string source, char typed, string? expected)
+    {
+        var (id, offset, text) = await OpenAsync(source);
+        Assert.Equal(expected ?? text, Apply(text, await service.FormatOnTypeAsync(id, offset, typed, Token)));
+    }
+}

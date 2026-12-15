@@ -38,6 +38,16 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 		public const string Definition = "textDocument/definition";
 		public const string References = "textDocument/references";
 		public const string Completion = "textDocument/completion";
+		public const string CompletionResolve = "completionItem/resolve";
+		public const string SignatureHelp = "textDocument/signatureHelp";
+		public const string DocumentHighlight = "textDocument/documentHighlight";
+		public const string FoldingRange = "textDocument/foldingRange";
+		public const string InlayHint = "textDocument/inlayHint";
+		public const string Implementation = "textDocument/implementation";
+		public const string TypeDefinition = "textDocument/typeDefinition";
+		public const string CallHierarchy = "roslyn/callHierarchy";
+		public const string OnTypeFormatting = "textDocument/onTypeFormatting";
+		public const string WorkspaceSymbol = "workspace/symbol";
 		public const string Hover = "textDocument/hover";
 		public const string Diagnostics = "textDocument/diagnostic";
 		public const string DocumentSymbol = "textDocument/documentSymbol";

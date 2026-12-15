@@ -8,7 +8,7 @@ using ICSharpCode.Core;
 namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 {
     /// <summary>IDE-facing service backed exclusively by one remote workspace.</summary>
-    public sealed class RemoteLanguageService : ILanguageService, IDisposable
+    public sealed class RemoteLanguageService : ILanguageService, ILanguageServerFeatures, IDisposable
     {
         readonly object sync = new();
         readonly Dictionary<DocumentId, string> buffers = new();
@@ -303,6 +303,37 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
         public Task<SymbolHierarchyResult?> GetDerivedSymbolsAsync(DocumentId id, int offset, CancellationToken token) => SolutionQuery(id, () => Protocol.TypeHierarchySubtypesAsync(Document(id), offset, token), token);
         public Task<string?> GetHelpKeywordAsync(DocumentId id, int offset, CancellationToken token) => Query(id, () => Protocol.RoslynHelpKeywordAsync(Document(id), offset, token));
         public Task<string?> GetContainingTypeNameAsync(DocumentId id, int offset, CancellationToken token) => Query(id, () => Protocol.RoslynContainingTypeAsync(Document(id), offset, token));
+
+        #region ILanguageServerFeatures
+        public IReadOnlyCollection<char> CompletionTriggerCharacters => Roslyn.CSharpVBLanguageService.CompletionTriggers;
+        public IReadOnlyCollection<char> SignatureTriggerCharacters => Roslyn.CSharpVBLanguageService.SignatureTriggers;
+        public IReadOnlyCollection<char> FormattingTriggerCharacters => Roslyn.CSharpVBLanguageService.FormattingTriggers;
+
+        public Task<CompletionResult> GetCompletionsAsync(DocumentId id, int offset, char typedCharacter, CancellationToken token) => Query(id, () => Protocol.TextDocumentCompletionAsync(Document(id), offset, token, typedCharacter));
+        public async Task<CompletionItem> ResolveCompletionAsync(CompletionItem item, CancellationToken token) =>
+            (item.ResolveId is { } itemId ? await Protocol.CompletionItemResolveAsync(itemId, token).ConfigureAwait(false) : null) ?? item;
+        public Task<SignatureHelpResult?> GetSignatureHelpAsync(DocumentId id, int offset, CancellationToken token) => Query(id, () => Protocol.TextDocumentSignatureHelpAsync(Document(id), offset, token));
+        public Task<IReadOnlyList<TextSpan>> GetDocumentHighlightsAsync(DocumentId id, int offset, CancellationToken token) => Query(id, () => Protocol.TextDocumentHighlightAsync(Document(id), offset, token));
+        public Task<IReadOnlyList<TextSpan>?> GetFoldingRangesAsync(DocumentId id, CancellationToken token) => Query(id, () => Protocol.TextDocumentFoldingRangeAsync(Document(id), token));
+        public Task<IReadOnlyList<InlayHint>> GetInlayHintsAsync(DocumentId id, CancellationToken token) => Query(id, () => Protocol.TextDocumentInlayHintAsync(Document(id), token));
+        public Task<IReadOnlyList<DocumentLink>> GetDocumentLinksAsync(DocumentId id, CancellationToken token) => Task.FromResult<IReadOnlyList<DocumentLink>>(Array.Empty<DocumentLink>());
+        public Task<string?> ResolveDocumentLinkAsync(DocumentLink link, CancellationToken token) => Task.FromResult(link.Target);
+        public Task<IReadOnlyList<NavigationTarget>> GoToImplementationAsync(DocumentId id, int offset, CancellationToken token) => SolutionQuery(id, () => Protocol.TextDocumentImplementationAsync(Document(id), offset, token), token);
+        public Task<IReadOnlyList<NavigationTarget>> GoToTypeDefinitionAsync(DocumentId id, int offset, CancellationToken token) => Query(id, () => Protocol.TextDocumentTypeDefinitionAsync(Document(id), offset, token));
+        public Task<SymbolHierarchyResult?> GetCallHierarchyAsync(DocumentId id, int offset, bool incoming, CancellationToken token) => SolutionQuery(id, () => Protocol.CallHierarchyAsync(Document(id), offset, incoming, token), token);
+        public Task<IReadOnlyList<TextEdit>> FormatOnTypeAsync(DocumentId id, int offset, char typedCharacter, CancellationToken token) => Query(id, () => Protocol.TextDocumentOnTypeFormattingAsync(Document(id), offset, typedCharacter, token));
+        /// <summary>Nothing depends on the file on disk: the host has the editor's text.</summary>
+        public Task NotifySavedAsync(string fileName) => Task.CompletedTask;
+        public async Task<IReadOnlyList<SymbolNavigationNode>> FindWorkspaceSymbolsAsync(string query, CancellationToken token)
+        {
+            await WaitForSolutionProjectsAsync(token).ConfigureAwait(false);
+            Task pending;
+            lock (sync) pending = updates;
+            await pending.ConfigureAwait(false);
+            return await Protocol.WorkspaceSymbolAsync(query, token).ConfigureAwait(false);
+        }
+        #endregion
+
         public Task RefreshProjectAsync(DocumentId id, CancellationToken token)
         {
             lock (sync) ObjectDisposedException.ThrowIf(disposed, this);

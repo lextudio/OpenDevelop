@@ -14,9 +14,19 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 	[DevFlowUIThread]
 	public static class EditorAssistDevFlowActions
 	{
-		[DevFlowAction("od.editor.complete", Description = "Ask the active editor for completion as Ctrl+Space does (the routed command of its text area); od.editor.completion-status reads the window")]
-		public static string Complete()
+		[DevFlowAction("od.editor.complete", Description = "Ask the active editor for completion as Ctrl+Space does (the routed command of its text area); od.editor.completion-status reads the window. accept=true presses Tab in the text area while the window is open, which inserts the selected item")]
+		public static string Complete(bool accept = false)
 		{
+			if (accept) {
+				var editor = SD.GetActiveViewContentService<ITextEditor>();
+				if (editor?.ActiveCompletionWindow == null || editor.GetService(typeof(TextArea)) is not TextArea target)
+					return JsonSerializer.Serialize(new { success = false, error = "no completion window is open" });
+				// The preview event is the one the window listens to: it handles the key before the text area indents.
+				var key = new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice, System.Windows.PresentationSource.FromVisual(target),
+					System.Environment.TickCount, System.Windows.Input.Key.Tab) { RoutedEvent = System.Windows.Input.Keyboard.PreviewKeyDownEvent };
+				target.RaiseEvent(key);
+				return JsonSerializer.Serialize(new { success = key.Handled && editor.ActiveCompletionWindow == null });
+			}
 			var textArea = SD.GetActiveViewContentService<ITextEditor>()?.GetService(typeof(TextArea)) as TextArea;
 			RoutedCommand command = textArea?.CommandBindings.OfType<CommandBinding>().Select(b => b.Command).OfType<RoutedCommand>()
 				.FirstOrDefault(c => c.Name == "CtrlSpaceCompletion");

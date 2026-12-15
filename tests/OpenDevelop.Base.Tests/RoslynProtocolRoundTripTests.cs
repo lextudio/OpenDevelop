@@ -58,6 +58,10 @@ public class RoslynProtocolRoundTripTests
         public string Text() => Get<string>("text");
         public string NewName() => Get<string>("newName");
         public string ActionId() => Get<string>("actionId");
+        public string ItemId() => Get<string>("itemId");
+        public string Query() => Get<string>("query");
+        public char? TypedCharacter() => Get<char?>("typedCharacter");
+        public bool Incoming() => Get<bool>("incoming");
         public TextSpan? Span() => Get<TextSpan?>("span");
         public LanguageServiceProjectSnapshot Snapshot() => Get<LanguageServiceProjectSnapshot>("snapshot");
         public IReadOnlyList<LanguageServiceProjectSnapshot> Snapshots() => Get<LanguageServiceProjectSnapshot[]>("snapshots");
@@ -174,6 +178,16 @@ public class RoslynProtocolRoundTripTests
         public Task<ProtocolResult<SymbolKindInfo?>> RoslynSymbolKindAsync(TextDocumentIdentifier document, int offset, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<bool> RoslynValidIdentifierAsync(TextDocumentIdentifier document, string name, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<WorkspaceDocumentInfo?> RoslynDocumentStatusAsync(TextDocumentIdentifier document, CancellationToken cancellationToken, bool includeDiagnostics = false) => throw new NotSupportedException();
+        public Task<CompletionItem?> CompletionItemResolveAsync(string itemId, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<ProtocolResult<SignatureHelpResult?>> TextDocumentSignatureHelpAsync(TextDocumentIdentifier document, int offset, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<ProtocolResult<IReadOnlyList<TextSpan>>> TextDocumentHighlightAsync(TextDocumentIdentifier document, int offset, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<ProtocolResult<IReadOnlyList<TextSpan>?>> TextDocumentFoldingRangeAsync(TextDocumentIdentifier document, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<ProtocolResult<IReadOnlyList<InlayHint>>> TextDocumentInlayHintAsync(TextDocumentIdentifier document, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<ProtocolResult<IReadOnlyList<NavigationTarget>>> TextDocumentImplementationAsync(TextDocumentIdentifier document, int offset, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<ProtocolResult<IReadOnlyList<NavigationTarget>>> TextDocumentTypeDefinitionAsync(TextDocumentIdentifier document, int offset, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<ProtocolResult<SymbolHierarchyResult?>> CallHierarchyAsync(TextDocumentIdentifier document, int offset, bool incoming, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<ProtocolResult<IReadOnlyList<TextEdit>>> TextDocumentOnTypeFormattingAsync(TextDocumentIdentifier document, int offset, char typedCharacter, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<IReadOnlyList<SymbolNavigationNode>> WorkspaceSymbolAsync(string query, CancellationToken cancellationToken) => throw new NotSupportedException();
         readonly Action<TextDocumentIdentifier> onDocument;
         public CapturingProtocol(Action<TextDocumentIdentifier> onDocument) => this.onDocument = onDocument;
 
@@ -185,7 +199,7 @@ public class RoslynProtocolRoundTripTests
 
         public Task TextDocumentDidChangeAsync(TextDocumentIdentifier document, string text, CancellationToken cancellationToken) => Task.CompletedTask;
         public Task<ProtocolResult<SymbolReferencesResult?>> TextDocumentReferencesAsync(TextDocumentIdentifier document, int offset, CancellationToken cancellationToken) => Task.FromResult(ProtocolResult<SymbolReferencesResult?>.Ready(null));
-        public Task<ProtocolResult<CompletionResult>> TextDocumentCompletionAsync(TextDocumentIdentifier document, int offset, CancellationToken cancellationToken) => Task.FromResult(ProtocolResult<CompletionResult>.Ready(CompletionResult.Empty));
+        public Task<ProtocolResult<CompletionResult>> TextDocumentCompletionAsync(TextDocumentIdentifier document, int offset, CancellationToken cancellationToken, char? typedCharacter = null) => Task.FromResult(ProtocolResult<CompletionResult>.Ready(CompletionResult.Empty));
         public Task<ProtocolResult<QuickInfo?>> TextDocumentHoverAsync(TextDocumentIdentifier document, int offset, CancellationToken cancellationToken) => Task.FromResult(ProtocolResult<QuickInfo?>.Ready(null));
         public Task<ProtocolResult<IReadOnlyList<LanguageDiagnostic>>> TextDocumentDiagnosticsAsync(TextDocumentIdentifier document, CancellationToken cancellationToken) => Task.FromResult(ProtocolResult<IReadOnlyList<LanguageDiagnostic>>.Ready(Array.Empty<LanguageDiagnostic>()));
         public Task<ProtocolResult<IReadOnlyList<DocumentOutlineNode>>> TextDocumentSymbolAsync(TextDocumentIdentifier document, CancellationToken cancellationToken) => Task.FromResult(ProtocolResult<IReadOnlyList<DocumentOutlineNode>>.Ready(Array.Empty<DocumentOutlineNode>()));

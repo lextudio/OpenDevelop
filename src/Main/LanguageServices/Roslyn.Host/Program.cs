@@ -139,6 +139,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Host
 			public string? text { get; set; }
 			public string? newName { get; set; }
 			public string? actionId { get; set; }
+			public string? itemId { get; set; }
+			public string? query { get; set; }
+			public char? typedCharacter { get; set; }
+			public bool incoming { get; set; }
 			public TextSpan? span { get; set; }
 			public LanguageServiceProjectSnapshot? snapshot { get; set; }
 			public LanguageServiceProjectSnapshot[]? snapshots { get; set; }
@@ -162,6 +166,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Host
 			string IRoslynProtocolArguments.Text() => text ?? string.Empty;
 			string IRoslynProtocolArguments.NewName() => newName ?? string.Empty;
 			string IRoslynProtocolArguments.ActionId() => actionId ?? string.Empty;
+			string IRoslynProtocolArguments.ItemId() => itemId ?? string.Empty;
+			string IRoslynProtocolArguments.Query() => query ?? string.Empty;
+			char? IRoslynProtocolArguments.TypedCharacter() => typedCharacter;
+			bool IRoslynProtocolArguments.Incoming() => incoming;
 			TextSpan? IRoslynProtocolArguments.Span() => span;
 			LanguageServiceProjectSnapshot IRoslynProtocolArguments.Snapshot() =>
 				snapshot ?? throw new InvalidOperationException("Request is missing 'snapshot'.");
