@@ -1048,6 +1048,9 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 	/// </summary>
 	public sealed class DesignerDropTarget
 	{
+		/// <summary>Keep a newly dropped free-form control within its parent's client area.</summary>
+		public bool ConstrainToContainer { get; set; }
+
 		/// <summary>The container the element goes into, as a tree path. Null means the surface root.</summary>
 		public string ContainerId { get; set; } = "";
 

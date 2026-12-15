@@ -145,24 +145,32 @@ internal sealed class ToolsPadViewModel : ToolPaneModel, IToolsPadHost
         header.ColumnDefinitions.Add(new ColumnDefinition());
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         searchBox = new TextBox { Text = filterable.FilterText, ToolTip = ResourceService.GetString("ToolsPad.FilterToolTip"), MinHeight = 24 };
+        var search = searchBox;
         var clear = new Button { Content = "×", ToolTip = ResourceService.GetString("ToolsPad.ClearFilterToolTip"), Margin = new Thickness(4, 0, 0, 0), MinWidth = 24 };
         var body = new Grid();
         var empty = new TextBlock { Text = ResourceService.GetString("ToolsPad.NoMatchingControls"), Margin = new Thickness(10), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         empty.SetResourceReference(TextBlock.ForegroundProperty, "MutedForeground");
         void UpdateEmptyMessage() => empty.Visibility = filterable.VisibleItemCount == 0 ? Visibility.Visible : Visibility.Collapsed;
-        void ApplyFilter() { filterable.Filter(searchBox.Text); UpdateEmptyMessage(); }
-        searchBox.TextChanged += (_, _) => ApplyFilter();
+        void ApplyFilter() { filterable.Filter(search.Text); UpdateEmptyMessage(); }
+        search.TextChanged += (_, _) => ApplyFilter();
+        if (filterable is System.ComponentModel.INotifyPropertyChanged notifying) {
+            notifying.PropertyChanged += (_, e) => {
+                if ((string.IsNullOrEmpty(e.PropertyName) || e.PropertyName == nameof(IFilterableToolbox.FilterText))
+                    && search.Text != filterable.FilterText)
+                    search.Text = filterable.FilterText;
+            };
+        }
         // A designer's catalog can arrive after the pad was first built (a WinUI host reports its controls once its child has connected):
         // the toolbox is then empty here, the message is switched on, and nothing but a search edit or a rebuilt pad would switch it
         // off again. Follow the list itself, so the message always reflects what the list shows.
         if (toolbox is ItemsControl list && ((System.Collections.IEnumerable)list.Items) is System.Collections.Specialized.INotifyCollectionChanged changing)
             changing.CollectionChanged += (_, _) => UpdateEmptyMessage();
-        searchBox.KeyDown += (_, e) => {
-            if (e.Key == System.Windows.Input.Key.Escape) { searchBox.Clear(); e.Handled = true; }
+        search.KeyDown += (_, e) => {
+            if (e.Key == System.Windows.Input.Key.Escape) { search.Clear(); e.Handled = true; }
             else if (e.Key == System.Windows.Input.Key.Down && toolbox is Control control) { control.Focus(); e.Handled = true; }
         };
-        clear.Click += (_, _) => { searchBox.Clear(); searchBox.Focus(); };
-        header.Children.Add(searchBox); Grid.SetColumn(clear, 1); header.Children.Add(clear);
+        clear.Click += (_, _) => { search.Clear(); search.Focus(); };
+        header.Children.Add(search); Grid.SetColumn(clear, 1); header.Children.Add(clear);
         body.Children.Add(toolbox); body.Children.Add(empty); ApplyFilter();
         grid.Children.Add(header); Grid.SetRow(body, 1); grid.Children.Add(body);
         toolboxWrappers.Add(toolbox, new ToolboxWrapper { Control = grid, Search = searchBox });

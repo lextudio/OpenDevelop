@@ -2138,6 +2138,28 @@ public sealed class WpfSurfaceHostRpcTests
 	}
 
 	[Fact]
+	public async Task DesignAddElement_UsesTheDropIndexWithinAStackPanel()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await WpfSurfaceHostClient.StartAsync(HostDll(), timeout.Token);
+		const string xaml = """
+			<StackPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="300" Height="200">
+			  <TextBlock x:Name="first" Text="First" />
+			  <TextBlock x:Name="second" Text="Second" />
+			</StackPanel>
+			""";
+		var opened = await client.OpenAsync(Snapshot(1, xaml), timeout.Token);
+		Assert.True(opened.Accepted, opened.Error);
+		var item = new DesignerToolboxItemInfo { TypeName = "Button", XamlNamespace = "http://schemas.microsoft.com/winfx/2006/xaml/presentation" };
+		var added = await client.AddElementAsync(1, opened.Tree!.Id, item, "inserted", 10, 10,
+			new DesignerDropTarget { Index = 1 }, timeout.Token);
+		Assert.True(added.Accepted, added.Error);
+		var text = (await client.FlushAsync(1, timeout.Token)).Files.Single().Text;
+		Assert.True(text.IndexOf("first", StringComparison.Ordinal) < text.IndexOf("inserted", StringComparison.Ordinal)
+			&& text.IndexOf("inserted", StringComparison.Ordinal) < text.IndexOf("second", StringComparison.Ordinal), text);
+	}
+
+	[Fact]
 	public async Task DesignAddElement_InsertsANewStockControl()
 	{
 		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));

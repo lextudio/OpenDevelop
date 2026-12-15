@@ -4404,9 +4404,12 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				hostsSharedToolbox = hosted != null && ReferenceEquals(hosted, shared.ToolboxControl),
 				sharedToolboxOwner = shared.ActiveOwner?.GetType().Name,
 				visibleItemCount = shared.VisibleItemCount,
+				winFormsItemCount = shared.ItemCount("winforms"),
+				visibleWinFormsItemCount = shared.VisibleItems.Count(item => item.Scope == "winforms"),
 				filterText = shared.FilterText,
 				selectedTool = shared.SelectedItem?.DisplayName,
-				hasSearch = pad?.HasToolboxSearch ?? false
+				hasSearch = pad?.HasToolboxSearch ?? false,
+				searchText = pad?.ToolboxSearchText ?? ""
 			});
 		}
 

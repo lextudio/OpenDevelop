@@ -223,20 +223,22 @@ public class DesignSurface : DesignerCanvas
 	public DesignerSurfaceGeometry SurfaceGeometry()
 	{
 		var frame = DesignerSurfaceGeometryProbe.ScreenBoundsOf(framePresenter.Visual);
-		Rect selection = default;
+		Rect element = default;
 		if (!designSelection.IsEmpty)
 		{
 			// DesignToSurface yields content coordinates; the scroll offset is subtracted so
 			// the selection maps to the viewport's own screen rectangle.
-			selection = DesignerSurfaceGeometryProbe.DesignRectToScreen(CurrentViewport(), designSelection, scroller,
+			element = DesignerSurfaceGeometryProbe.DesignRectToScreen(CurrentViewport(), designSelection, scroller,
 				new System.Windows.Vector(scroller.HorizontalOffset, scroller.VerticalOffset));
 		}
+		var selection = adornerLayer.SelectionVisual.Visibility == Visibility.Visible
+			? DesignerSurfaceGeometryProbe.ScreenBoundsOf(adornerLayer.SelectionVisual) : default;
 		var handle = new Point(selection.X + selection.Width, selection.Y + selection.Height);
 		// The scroller's viewport (excluding its scroll bars) is what the user can actually see
 		// and hit; in a split Design/Source layout it can be much smaller than the frame.
 		var viewportTopLeft = scroller.PointToScreen(new Point(0, 0));
 		var viewportBottomRight = scroller.PointToScreen(new Point(scroller.ViewportWidth, scroller.ViewportHeight));
-		return new DesignerSurfaceGeometry(frame, selection, handle, selection) {
+		return new DesignerSurfaceGeometry(frame, selection, handle, element) {
 			Viewport = new Rect(viewportTopLeft, viewportBottomRight),
 			DesignSize = new Size(pixelWidth, pixelHeight)
 		};

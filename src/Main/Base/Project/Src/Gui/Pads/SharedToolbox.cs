@@ -20,6 +20,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -86,7 +87,7 @@ namespace ICSharpCode.SharpDevelop.Gui
 
 	/// <summary>The merged Toolbox pad engine - see this file's own header comment for why this
 	/// exists and how scoping keeps today's per-designer filtering behavior unchanged.</summary>
-	public sealed class SharedToolbox : IFilterableToolbox
+	public sealed class SharedToolbox : IFilterableToolbox, INotifyPropertyChanged
 	{
 		static SharedToolbox instance;
 
@@ -192,6 +193,7 @@ namespace ICSharpCode.SharpDevelop.Gui
 		public object ToolboxControl => toolbox;
 
 		public SharedToolboxItem SelectedItem => toolbox.SelectedItem as SharedToolboxItem;
+		public event PropertyChangedEventHandler PropertyChanged;
 		public string FilterText => filterText;
 		public int VisibleItemCount => itemsView.View.Cast<object>().Count();
 		/// <summary>The rows the pad currently shows (active scopes, after the filter).</summary>
@@ -270,10 +272,13 @@ namespace ICSharpCode.SharpDevelop.Gui
 		/// designer scopes are active. The owning pad may expose this through its search chrome.</summary>
 		public void Filter(string text)
 		{
-			filterText = text?.Trim() ?? String.Empty;
+			var next = text?.Trim() ?? String.Empty;
+			var changed = filterText != next;
+			filterText = next;
 			itemsView.View.Refresh();
 			if (toolbox.SelectedItem is SharedToolboxItem selected && !itemsView.View.Contains(selected))
 				toolbox.SelectedItem = null;
+			if (changed) PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FilterText)));
 		}
 
 		/// <summary>Looks a tool up by display name within one scope, so an insertion driven

@@ -2418,6 +2418,77 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
 
     [Fact]
     [Trait(RuntimeCell.TraitName, RuntimeCell.LibreWinForms)]
+    public async Task WinFormsDesigner_ToolboxFilterAndSelectionTrackTheVisibleControls()
+    {
+        var form = Path.Combine(Path.GetDirectoryName(_app.WinFormsSampleSolutionPath)!, "Form1.cs");
+        await _app.ReopenSolutionAsync(_app.LibreWinFormsSampleSolutionPath);
+        Assert.True((await _app.InvokeAsync("od.open-file", form)).GetProperty("opened").GetBoolean());
+        JsonElement status = default;
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+            status = await _app.InvokeAsync("od.forms-designer.status");
+            return status.GetProperty("designerLoaded").GetBoolean();
+        }, TimeSpan.FromSeconds(90)), status.ToString());
+        await _app.InvokeAsync("od.show-pad", "Tools");
+        var initialTools = await _app.InvokeAsync("od.tools-pad.status");
+        Assert.True(initialTools.GetProperty("winFormsItemCount").GetInt32() > 10, initialTools.ToString());
+        Assert.True(initialTools.GetProperty("visibleWinFormsItemCount").GetInt32() > 10, initialTools.ToString());
+        await _app.InvokeAsync("od.forms-designer.toolbox.filter", "button");
+        var filtered = await _app.InvokeAsync("od.tools-pad.status");
+        Assert.Equal("button", filtered.GetProperty("searchText").GetString());
+        await _app.InvokeAsync("od.forms-designer.toolbox.filter", "");
+        var all = await _app.InvokeAsync("od.tools-pad.status");
+        Assert.Equal("", all.GetProperty("searchText").GetString());
+        Assert.True(all.GetProperty("visibleItemCount").GetInt32() > filtered.GetProperty("visibleItemCount").GetInt32(), all.ToString());
+
+        Assert.True((await _app.InvokeAsync("od.forms-designer.select", "dropPanel")).GetProperty("success").GetBoolean());
+        foreach (var zoom in new[] { "1", "0.5", "fit" }) {
+            Assert.True((await _app.InvokeAsync("od.forms-designer.view", zoom)).GetProperty("success").GetBoolean());
+            JsonElement geometry = default;
+            string previous = null;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                geometry = await _app.InvokeAsync("od.forms-designer.surface-geometry");
+                if (!geometry.GetProperty("available").GetBoolean()
+                    || geometry.GetProperty("selection").GetProperty("width").GetDouble() <= 0) return false;
+                var current = geometry.GetRawText();
+                var stable = current == previous;
+                previous = current;
+                return stable;
+            }, TimeSpan.FromSeconds(10)), geometry.ToString());
+            OpenDevelopAppFixture.AssertSurfaceGeometryConsistent(geometry, "WinForms at " + zoom);
+        }
+    }
+
+    [Fact]
+    [Trait(RuntimeCell.TraitName, RuntimeCell.LibreWpf)]
+    public async Task WpfDesigner_SelectionTracksTheVisibleControlAtDifferentZooms()
+    {
+        var solution = _app.LibreWpfSampleSolutionPath;
+        var xaml = Path.Combine(Path.GetDirectoryName(solution)!, "MainWindow.xaml");
+        await _app.ReopenSolutionAsync(solution);
+        Assert.True((await _app.InvokeAsync("od.open-file", xaml)).GetProperty("opened").GetBoolean());
+        await WaitForWpfDesignerStatusAsync(expectedRootItemType: "Window", timeoutSeconds: 120,
+            reactivatePath: xaml, expectedCell: RuntimeCell.LibreWpf, requireLoaded: true);
+        Assert.True((await _app.InvokeAsync("od.wpf-designer.select", "PrimaryButton")).GetProperty("success").GetBoolean());
+        foreach (var zoom in new[] { "default", "fit" }) {
+            if (zoom == "fit")
+                Assert.True((await _app.InvokeAsync("od.designer-canvas.fit")).GetProperty("success").GetBoolean());
+            JsonElement geometry = default;
+            string previous = null;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                geometry = await _app.InvokeAsync("od.wpf-designer.surface-geometry");
+                if (!geometry.GetProperty("available").GetBoolean()
+                    || geometry.GetProperty("selection").GetProperty("width").GetDouble() <= 0) return false;
+                var current = geometry.GetRawText();
+                var stable = current == previous;
+                previous = current;
+                return stable;
+            }, TimeSpan.FromSeconds(10)), geometry.ToString());
+            OpenDevelopAppFixture.AssertSurfaceGeometryConsistent(geometry, "WPF at " + zoom);
+        }
+    }
+
+    [Fact]
+    [Trait(RuntimeCell.TraitName, RuntimeCell.LibreWinForms)]
     public async Task DragToolboxItem_OntoWinFormsDesignSurface_AddsControlToForm_LibreWinForms()
     {
         await DragToolboxItem_OntoWinFormsDesignSurface_AddsControlToFormAsync(RuntimeCell.LibreWinForms);

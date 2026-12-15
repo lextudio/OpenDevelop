@@ -458,12 +458,13 @@ namespace ICSharpCode.FormsDesigner
 				verbIndex, System.Threading.CancellationToken.None).GetAwaiter().GetResult());
 		}
 
-		internal void AddRemoteControl(string parentName, string controlType, string componentName, int x, int y)
+		internal void AddRemoteControl(string parentName, string controlType, string componentName, int x, int y, bool constrainToContainer = false)
 		{
 			if (!IsRemoteDesignerLoaded)
 				throw new InvalidOperationException("The out-of-process WinForms designer is not loaded.");
 			ExecuteRemoteEdit(() => remoteClient.AddElementAsync(remoteDocumentVersion, parentName,
-				new DesignerToolboxItemInfo { TypeName = controlType }, componentName, x, y, null,
+				new DesignerToolboxItemInfo { TypeName = controlType }, componentName, x, y,
+				constrainToContainer ? new DesignerDropTarget { ConstrainToContainer = true } : null,
 				System.Threading.CancellationToken.None).GetAwaiter().GetResult());
 		}
 
@@ -1368,7 +1369,9 @@ namespace ICSharpCode.FormsDesigner
 			var suffix = 1;
 			while (state.Components.Any(component => component.Name == prefix + suffix)) suffix++;
 			try {
-				AddRemoteControl(String.IsNullOrEmpty(e.ParentName) ? root.Name : e.ParentName, e.ControlType, prefix + suffix, e.X, e.Y);
+				var name = prefix + suffix;
+				AddRemoteControl(String.IsNullOrEmpty(e.ParentName) ? root.Name : e.ParentName, e.ControlType, name, e.X, e.Y, constrainToContainer: true);
+				SelectRemoteComponents(name);
 			} catch (Exception exception) {
 				AddInLog.Log.Error(exception.Message, exception);
 				SD.MessageService.ShowError(exception.Message);

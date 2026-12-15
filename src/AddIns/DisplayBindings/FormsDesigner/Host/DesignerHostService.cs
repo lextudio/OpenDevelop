@@ -2114,6 +2114,10 @@ sealed class DesignerHostService : IDesignerChildService
 			control = (Control)host.CreateComponent(type, elementId);
 			if (control.Width <= 0 || control.Height <= 0)
 				control.Size = type == typeof(NumericUpDown) ? new Size(120, 20) : new Size(75, 23);
+			if (dropTarget?.ConstrainToContainer == true) {
+				x = Math.Clamp(x, 0, Math.Max(0, parent.ClientSize.Width - control.Width));
+				y = Math.Clamp(y, 0, Math.Max(0, parent.ClientSize.Height - control.Height));
+			}
 			control.Location = new Point(x, y);
 			parent.Controls.Add(control);
 			transaction.Commit();

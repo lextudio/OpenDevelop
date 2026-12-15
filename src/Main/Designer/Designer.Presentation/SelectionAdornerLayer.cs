@@ -27,6 +27,8 @@ namespace ICSharpCode.SharpDevelop.Designer.Presentation
 		public Canvas Visual { get; } = new() { IsHitTestVisible = false };
 
 		readonly Rectangle selectionBox;
+		/// <summary>The actual outline visual, for measuring the displayed selection.</summary>
+		public FrameworkElement SelectionVisual => selectionBox;
 		readonly TextBlock? selectionLabel;
 		readonly Dictionary<string, Rectangle> handles = new(StringComparer.Ordinal);
 		readonly string[] handleNames;

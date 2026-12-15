@@ -1848,9 +1848,9 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 
 		/// <summary>Inserts a new element under <paramref name="parentId"/> (<c>design/add-element</c>).
 		/// Does not change the selection. Does NOT render the result - see <see cref="Show"/>.</summary>
-		public async Task<DesignerSessionState> AddElementAsync(string parentId, DesignerToolboxItemInfo item, string proposedName, double x, double y, CancellationToken cancellationToken = default)
+		public async Task<DesignerSessionState> AddElementAsync(string parentId, DesignerToolboxItemInfo item, string proposedName, double x, double y, CancellationToken cancellationToken = default, DesignerDropTarget? dropTarget = null)
 		{
-			var result = await client.AddElementAsync(RequireVersion(), parentId, item, proposedName, x, y, dropTarget: null, cancellationToken).ConfigureAwait(false);
+			var result = await client.AddElementAsync(RequireVersion(), parentId, item, proposedName, x, y, dropTarget, cancellationToken).ConfigureAwait(false);
 			if (result.Accepted) state = result;
 			return result;
 		}
@@ -2288,7 +2288,14 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			DesignerSessionState? result = null;
 			foreach (var parentId in candidateParents)
 			{
-				result = AddElementAsync(parentId, item, proposedName: "", designX, designY).GetAwaiter().GetResult();
+				DesignerDropTarget? target = null;
+				if (NodeById(parentId) is { Type: "StackPanel" } panel) {
+					var horizontal = string.Equals(panel.Properties.FirstOrDefault(p => p.Name == "Orientation")?.Value, "Horizontal", StringComparison.OrdinalIgnoreCase);
+					var position = horizontal ? designX : designY;
+					var index = panel.Children.FindIndex(child => position < (horizontal ? child.X + child.Width / 2 : child.Y + child.Height / 2));
+					target = new DesignerDropTarget { Index = index < 0 ? panel.Children.Count : index };
+				}
+				result = AddElementAsync(parentId, item, proposedName: "", designX, designY, dropTarget: target).GetAwaiter().GetResult();
 				if (result.Accepted)
 					break;
 			}

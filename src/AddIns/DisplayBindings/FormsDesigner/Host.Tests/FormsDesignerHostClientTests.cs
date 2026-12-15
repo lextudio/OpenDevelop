@@ -10,6 +10,24 @@ namespace ICSharpCode.FormsDesigner.Host.Tests;
 public sealed class FormsDesignerHostClientTests
 {
 	[Fact]
+	public async Task ToolboxDrop_ConstrainsNewControlToTheParentClientArea()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, HostDll());
+		var opened = await client.OpenAsync(Snapshot(1, "button1"), timeout.Token);
+		Assert.True(opened.Accepted, opened.Error);
+		var root = Assert.Single(opened.Components, component => component.Name == "Form1");
+		var added = await client.AddElementAsync(1, "Form1", new DesignerToolboxItemInfo { TypeName = "Button" },
+			"edgeButton", root.Width - 1, root.Height - 1, new DesignerDropTarget { ConstrainToContainer = true }, timeout.Token);
+		Assert.True(added.Accepted, added.Error);
+		var button = Assert.Single(added.Components, component => component.Name == "edgeButton");
+		Assert.Equal(root.Width - button.Width, button.X);
+		Assert.Equal(root.Height - button.Height, button.Y);
+		var source = DesignerText(await client.FlushAsync(1, timeout.Token));
+		Assert.Contains($"edgeButton.Location = new System.Drawing.Point({button.X}, {button.Y});", source, StringComparison.Ordinal);
+	}
+
+	[Fact]
 	public async Task RichTextBox_ExposesAndPersistsItsNativeRtf()
 	{
 		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));

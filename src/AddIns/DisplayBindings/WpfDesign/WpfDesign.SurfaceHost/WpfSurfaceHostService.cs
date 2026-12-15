@@ -2173,6 +2173,12 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 						parent, new[] { created }, new[] { new Rect(x, y, DefaultElementSize, DefaultElementSize) }, PlacementType.AddItem);
 					if (operation == null)
 						return NotFound(state, "The parent element does not accept a new child here.");
+					if (parent.Component is StackPanel && dropTarget?.Index is int index
+						&& parent.ContentProperty is { IsCollection: true } content
+						&& content.CollectionElements.Contains(created)) {
+						content.CollectionElements.Remove(created);
+						content.CollectionElements.Insert(Math.Clamp(index, 0, content.CollectionElements.Count), created);
+					}
 					operation.Commit();
 					// A blank WPF Menu has no visible/designable entry point.  Match the menu-strip
 					// designer experience: dropping a Menu immediately gives the author one editable
