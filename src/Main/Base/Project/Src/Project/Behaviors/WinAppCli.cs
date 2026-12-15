@@ -76,9 +76,9 @@ namespace ICSharpCode.SharpDevelop.Project
 
 		/// <summary>
 		/// <c>run &lt;project&gt; [--arch a] -c &lt;configuration&gt; --detach --json</c>. winapp builds the project itself;
-		/// --detach returns once the app is started and --json prints its process id.
+		/// --detach returns once the app is started and --json prints its process id. With <paramref name="launch"/> false it passes --no-launch instead: build and register only, and --json prints just the app user model id (the caller starts the app itself, suspended for a debugger).
 		/// </summary>
-		public static IReadOnlyList<string> BuildRunArguments(string projectFile, string configuration, string platform)
+		public static IReadOnlyList<string> BuildRunArguments(string projectFile, string configuration, string platform, bool launch = true)
 		{
 			var arguments = new List<string> { "run", projectFile };
 			string architecture = ToArchitecture(platform);
@@ -90,7 +90,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				arguments.Add("--configuration");
 				arguments.Add(configuration);
 			}
-			arguments.Add("--detach");
+			arguments.Add(launch ? "--detach" : "--no-launch");
 			arguments.Add("--json");
 			return arguments;
 		}

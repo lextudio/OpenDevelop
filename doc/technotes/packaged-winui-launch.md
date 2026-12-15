@@ -33,8 +33,23 @@ for an app that does not itself need identity, so the IDE says so and never appl
 When both hold, `winapp run <project> --arch <platform> --configuration <cfg> --detach --json` runs with the SDK selected in
 Tools > Options first on PATH and as `DOTNET_ROOT` (the IDE's inherited host variables are removed, as in
 `DotNetStartBehavior`). winapp builds the project, registers the output as a development package, activates it and prints the
-process id as JSON after its own build output. The debugger then attaches to that process (`IDebuggerService.Attach`). A run
-without the debugger only starts it.
+process id as JSON after its own build output. A run without the debugger stops there.
+
+Under the debugger the app is started suspended instead, so startup code (`Main`) can be debugged:
+
+1. `winapp run ... --no-launch --json` only builds and registers, and prints the app user model id.
+2. `PackagedAppActivation` calls `IPackageDebugSettings.EnableDebugging(<package full name>, "cmd.exe /c <generated attach.cmd>")`.
+   Windows then creates the app's process with its single thread suspended and runs that command line with
+   `-p <pid> -tid <tid>` appended; the process stays suspended after the command exits (checked on Rebound.Shell: one thread,
+   `Wait/Suspended`). The batch file only writes its arguments to a temp file, which the IDE polls.
+3. `ActivateApplication` starts it, the PDBs are staged, and `IDebuggerService.AttachToSuspendedProcess` attaches. The adapter
+   registers for runtime start-up before it answers configurationDone (`ManagedDebugger.PerformAttach`), and only then does the
+   IDE resume the thread, so nothing at startup is missed.
+4. The debug setting is cleared right after the resume (or on any failure), because Windows keeps it until it is cleared; a
+   normal start of the package afterwards is not suspended (checked).
+
+The sparse-package route (`winapp create-debug-identity`) was tried and rejected: it needs the manifest's assets and resource
+languages in place and failed on Rebound (`x-generate` resource language, then a missing splash image).
 
 Packaged starts are serialized (`PackagedAppLauncher.startGate`): with several startup projects two `winapp run` builds would
 write the same outputs at once.
@@ -49,8 +64,6 @@ nothing). Instead, before attaching, `LooseLayoutSymbols.StagePdbs` copies the b
 
 ## Limits
 
-- A hit of a breakpoint was not exercised: the app has run `Main` by the time the debugger attaches. Catching startup code needs
-  `IPackageDebugSettings.EnableDebugging` or `winapp create-debug-identity`, which are not used.
 - A packaged app started without the debugger is not tracked by Stop.
 - Hot Reload is not offered for these projects.
 - `winapp run` builds with `dotnet` from PATH; only the SDK root is steered, nothing else of the project's build settings.

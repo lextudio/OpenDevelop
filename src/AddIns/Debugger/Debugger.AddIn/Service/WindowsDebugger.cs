@@ -729,6 +729,20 @@ namespace ICSharpCode.SharpDevelop.Services
 			}
 		}
 
+		/// <summary>
+		/// The adapter registers for the runtime's start-up before it answers configurationDone, so resuming the process then
+		/// loses nothing: the runtime starts blocked until the debugger has it.
+		/// </summary>
+		public override void AttachToSuspendedProcess(Process existingProcess, Action resume)
+		{
+			if (IsDebugging) {
+				SD.MessageService.ShowMessage(errorDebugging);
+				return;
+			}
+			OnDebugStarting(EventArgs.Empty);
+			AttachWithOptionsAsync(existingProcess.Id, null, null, resume).FireAndForget();
+		}
+
 		public override void Attach(Process existingProcess)
 		{
 			if (IsDebugging) {
@@ -852,7 +866,7 @@ namespace ICSharpCode.SharpDevelop.Services
 		}
 
 		async Task AttachWithOptionsAsync(int processId, System.Text.Json.Nodes.JsonObject attachOptions,
-			IEnumerable<KeyValuePair<string, string>> adapterEnvironment)
+			IEnumerable<KeyValuePair<string, string>> adapterEnvironment, Action afterConfigurationDone = null)
 		{
 			DapSession session = null;
 			try {
@@ -879,6 +893,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				await SyncAllBreakpointsBeforeLaunchAsync();
 				await CurrentSession.SetExceptionBreakpointsAsync(new[] { "user-unhandled" }).ConfigureAwait(false);
 				await CurrentSession.ConfigurationDoneAsync().ConfigureAwait(false);
+				afterConfigurationDone?.Invoke();
 				if (enableAttachHotReload) {
 					var adapter = new CSharpApplicationHotReloadAdapter();
 					var context = new HotReloadLaunchContext(attachHotReload.Project, withDebugger: true);

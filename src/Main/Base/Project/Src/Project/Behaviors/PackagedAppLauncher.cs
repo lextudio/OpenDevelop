@@ -66,24 +66,36 @@ namespace ICSharpCode.SharpDevelop.Project
 
 				string configuration = project.GetEvaluatedProperty("Configuration");
 				string platform = project.GetEvaluatedProperty("Platform");
-				var psi = CreateStartInfo(project, cliPath, configuration, platform);
+				// Under the debugger the app is only built and registered here: it is then started suspended (below), so the
+				// debugger is attached before its first instruction and startup code can be debugged.
+				var psi = CreateStartInfo(project, cliPath, configuration, platform, launch: !withDebugging);
 				Report("> Starting " + project.Name + " with package identity (winapp run)...", withDebugging, isError: false);
 
 				var (exitCode, output, errors) = await Task.Run(() => RunProcess(psi)).ConfigureAwait(false);
 				var result = WinAppCli.ParseRunOutput(output);
 
 				await SD.JoinableTaskFactory.SwitchToMainThreadAsync();
-				if (exitCode != 0 || result == null || result.ProcessId == null) {
+				bool usable = withDebugging ? result?.AppUserModelId != null : result?.ProcessId != null;
+				if (exitCode != 0 || result == null || !usable) {
 					Report("winapp run failed" + (exitCode != 0 ? " (exit code " + exitCode + ")" : "") + ": "
 						+ (result?.Error ?? Tail(errors.Length > 0 ? errors : output)), withDebugging, isError: true);
 					return;
 				}
 
-				Report("> " + (result.AppUserModelId ?? project.Name) + " started (process " + result.ProcessId + ").", withDebugging, isError: false);
-				if (withDebugging) {
-					StagePdbs(project);
-					using (var process = Process.GetProcessById(result.ProcessId.Value))
-						SD.Debugger.Attach(process);
+				if (!withDebugging) {
+					Report("> " + (result.AppUserModelId ?? project.Name) + " started (process " + result.ProcessId + ").", withDebugging, isError: false);
+					return;
+				}
+
+				StagePdbs(project);
+				var app = await PackagedAppActivation.ActivateSuspendedAsync(result.AppUserModelId, TimeSpan.FromSeconds(30)).ConfigureAwait(true);
+				Report("> " + result.AppUserModelId + " started suspended (process " + app.ProcessId + ").", withDebugging, isError: false);
+				try {
+					using (var process = Process.GetProcessById(app.ProcessId))
+						SD.Debugger.AttachToSuspendedProcess(process, app.Resume);
+				} catch {
+					app.Abandon();
+					throw;
 				}
 			} catch (Exception ex) when (ex is not OperationCanceledException) {
 				await SD.JoinableTaskFactory.SwitchToMainThreadAsync();
@@ -112,7 +124,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// winapp builds with the dotnet it finds, so the project's own SDK is put first: the one selected in
 		/// Tools > Options, never whatever the IDE inherited (see DotNetStartBehavior).
 		/// </summary>
-		internal static ProcessStartInfo CreateStartInfo(MSBuildBasedProject project, string cliPath, string configuration, string platform)
+		internal static ProcessStartInfo CreateStartInfo(MSBuildBasedProject project, string cliPath, string configuration, string platform, bool launch = true)
 		{
 			var psi = new ProcessStartInfo(cliPath) {
 				WorkingDirectory = project.Directory.ToString(),
@@ -121,7 +133,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				UseShellExecute = false,
 				CreateNoWindow = true
 			};
-			foreach (string argument in WinAppCli.BuildRunArguments(project.FileName.ToString(), configuration, platform))
+			foreach (string argument in WinAppCli.BuildRunArguments(project.FileName.ToString(), configuration, platform, launch))
 				psi.ArgumentList.Add(argument);
 			DotNetStartBehavior.RemoveHostBuildEnvironment(psi);
 			var choice = Sdk.DotNetSdkService.ResolveSdkForProject(project);
