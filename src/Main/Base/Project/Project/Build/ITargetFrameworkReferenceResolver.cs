@@ -14,14 +14,16 @@ using System.Collections.Generic;
 namespace ICSharpCode.SharpDevelop.Project
 {
 	/// <summary>
-	/// Optionally implemented by an <see cref="IMSBuildEngine"/>: the Analyzer items (analyzers and source
-	/// generators) MSBuild resolves for one target framework of a project. Package and targeting-pack analyzers
-	/// only exist after ResolvePackageAssets/ResolveTargetingPackAssets, so evaluation of a multi-targeted
-	/// project's slice has none of them.
+	/// Optionally implemented by an <see cref="IMSBuildEngine"/>: what MSBuild resolves for one target framework of a
+	/// multi-targeted project. The framework's and the packages' assemblies and analyzers only exist after
+	/// ResolveReferences, so the evaluation of such a slice has none of them.
 	/// </summary>
-	public interface ITargetFrameworkAnalyzerResolver
+	public interface ITargetFrameworkReferenceResolver
 	{
-		/// <summary>The resolved analyzer paths, empty when resolution failed. Never throws.</summary>
-		IReadOnlyList<string> ResolveAnalyzers(MSBuildBasedProject project, string targetFramework);
+		/// <summary>
+		/// The resolved assembly paths, empty when resolution failed. Never throws. The analyzers of the same run are
+		/// recorded in <see cref="ResolvedAnalyzerPaths"/> for this target framework.
+		/// </summary>
+		IReadOnlyList<string> ResolveReferences(MSBuildBasedProject project, string targetFramework);
 	}
 }

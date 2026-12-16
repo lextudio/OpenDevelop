@@ -42,7 +42,7 @@ using ICSharpCode.SharpDevelop.Project.Sdk;
 
 namespace ICSharpCode.SharpDevelop.Project
 {
-	sealed class MinimalMSBuildEngine : IMSBuildEngine, IBatchAssemblyReferenceResolver, ITargetFrameworkAnalyzerResolver
+	sealed class MinimalMSBuildEngine : IMSBuildEngine, IBatchAssemblyReferenceResolver, ITargetFrameworkReferenceResolver
 	{
 		public ISet<string> CompileTaskNames { get; } = new HashSet<string> { "Csc", "Vbc", "CoreCompile" };
 
@@ -499,18 +499,18 @@ namespace ICSharpCode.SharpDevelop.Project
 		}
 
 		/// <summary>One slice of a multi-targeted project: ResolveReferences pinned to that TFM.</summary>
-		public IReadOnlyList<string> ResolveAnalyzers(MSBuildBasedProject project, string targetFramework)
+		public IReadOnlyList<string> ResolveReferences(MSBuildBasedProject project, string targetFramework)
 		{
-			if (project == null || string.IsNullOrEmpty(targetFramework) || !ResolvedAnalyzerPaths.Enabled)
+			if (project == null || string.IsNullOrEmpty(targetFramework))
 				return Array.Empty<string>();
 			var file = project.FileName.ToString();
 			try {
-				RunResolveReferences(file, targetFramework, logErrorsToOutputPad: false, DotNetSdkService.ResolveSdkForProject(project),
-					recordTargetFramework: targetFramework, configurationArguments: DesignTimeArguments(project));
+				return RunResolveReferences(file, targetFramework, logErrorsToOutputPad: false, DotNetSdkService.ResolveSdkForProject(project),
+					recordTargetFramework: targetFramework, configurationArguments: DesignTimeArguments(project)).ToArray();
 			} catch (Exception ex) {
-				LoggingService.Warn("Analyzer resolution failed for " + file + " (" + targetFramework + "): " + ex.Message);
+				LoggingService.Warn("Reference resolution failed for " + file + " (" + targetFramework + "): " + ex.Message);
 			}
-			return ResolvedAnalyzerPaths.TryGet(file, targetFramework) ?? (IReadOnlyList<string>)Array.Empty<string>();
+			return Array.Empty<string>();
 		}
 
 		/// <param name="recordTargetFramework">The slice the resolved analyzers are recorded for: null when the

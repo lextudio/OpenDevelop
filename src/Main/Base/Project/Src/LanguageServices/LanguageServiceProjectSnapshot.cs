@@ -475,7 +475,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 
         static LanguageServiceProjectSnapshot? TryEvaluateForTargetFramework(IProject project, string projectFileName, string language, string targetFramework)
         {
-            var cached = TfmEvaluationCache.TryLoad(projectFileName, targetFramework);
+            var fingerprint = project is MSBuildBasedProject fingerprinted ? ReferenceResolutionCache.Fingerprint(fingerprinted) : null;
+            var cached = TfmEvaluationCache.TryLoad(projectFileName, targetFramework, fingerprint);
             if (cached is not null)
                 return cached;
 
@@ -497,8 +498,14 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .ToArray();
 
+                // Declared references plus the slice's resolved ones: the framework's and the packages' assemblies.
+                // The same run records the slice's analyzers and source generators.
+                var resolvedReferences = project is MSBuildBasedProject msbuildSlice && SD.GetService<IMSBuildEngine>() is ITargetFrameworkReferenceResolver resolver
+                    ? resolver.ResolveReferences(msbuildSlice, targetFramework)
+                    : Array.Empty<string>();
                 var references = evaluated.GetItems("Reference")
                     .Select(item => GetReferenceHintPath(projectDirectory, item))
+                    .Concat(resolvedReferences)
                     .Where(path => !string.IsNullOrWhiteSpace(path) && File.Exists(path))
                     .Cast<string>()
                     .Distinct(StringComparer.OrdinalIgnoreCase)
@@ -508,20 +515,13 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                     .Select(item => ResolveFullPath(projectDirectory, item.EvaluatedInclude))
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .ToArray();
+                (references, projectReferences) = ReferSourceProjects(projectFileName, references, projectReferences, SolutionOutputs(project));
 
-                // Declared Analyzer items plus this slice's resolved ones (package analyzers and source
-                // generators exist only after ResolvePackageAssets, per TFM); cached with the slice below.
-                var analyzerResolver = SD.GetService<IMSBuildEngine>() as ITargetFrameworkAnalyzerResolver;
-                var resolvedAnalyzers = project is MSBuildBasedProject msbuildSlice && analyzerResolver is not null
-                    ? analyzerResolver.ResolveAnalyzers(msbuildSlice, targetFramework)
-                    : Array.Empty<string>();
-                // A slice whose resolution failed (an unrestored project, typically) is not cached: its
-                // missing generators would otherwise outlive the restore, which touches no project file.
-                var sliceResolved = analyzerResolver is null || !ResolvedAnalyzerPaths.Enabled
-                    || ResolvedAnalyzerPaths.TryGet(projectFileName, targetFramework) is not null;
+                // A slice whose resolution failed (an unrestored project, typically) is not cached.
+                var sliceResolved = resolvedReferences.Count > 0;
                 var analyzers = !WorkspaceTrust.IsAllowed(TrustCapability.LoadAnalyzers) ? Array.Empty<string>() : ResolvedAnalyzerPaths.Filter(evaluated.GetItems("Analyzer")
                         .Select(item => ResolveFullPath(projectDirectory, item.EvaluatedInclude))
-                        .Concat(resolvedAnalyzers)
+                        .Concat(ResolvedAnalyzerPaths.TryGet(projectFileName, targetFramework) ?? Array.Empty<string>())
                         .Concat(RazorGenerators(evaluated.GetPropertyValue))
                         .Where(File.Exists))
                     .ToArray();
@@ -575,7 +575,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 };
 
                 if (sliceResolved)
-                    TfmEvaluationCache.Save(projectFileName, targetFramework, snapshot);
+                    TfmEvaluationCache.Save(projectFileName, targetFramework, fingerprint, snapshot);
                 return snapshot;
             }
             catch (Exception ex)
@@ -901,6 +901,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
             sealed class Entry
             {
                 public long ProjectFileWriteTimeUtcTicks { get; set; }
+                // What the references were resolved from (restore output, imports, SDK, configuration). Null in an entry
+                // written before they were: it lacks the framework's and the packages' assemblies.
+                public string? Fingerprint { get; set; }
                 public string[] Documents { get; set; } = Array.Empty<string>();
                 public string[] References { get; set; } = Array.Empty<string>();
                 public string[] ProjectReferences { get; set; } = Array.Empty<string>();
@@ -932,16 +935,16 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 public bool? IncludeSdkCodeQualityAnalyzers { get; set; }
             }
 
-            public static LanguageServiceProjectSnapshot? TryLoad(string projectFileName, string targetFramework)
+            public static LanguageServiceProjectSnapshot? TryLoad(string projectFileName, string targetFramework, string? fingerprint)
             {
                 var path = GetCacheFilePath(projectFileName, targetFramework);
-                if (path is null || !File.Exists(path))
+                if (path is null || fingerprint is null || !File.Exists(path))
                     return null;
 
                 try
                 {
                     var entry = JsonSerializer.Deserialize<Entry>(File.ReadAllText(path));
-                    if (entry is null || entry.AdditionalFileNames is null || entry.GlobalUsings is null || entry.AnalyzerConfigFileNames is null || entry.GeneratedFileNames is null || entry.CompilerFeatures is null || entry.VisualBasicOptions is null || entry.OutputType is null
+                    if (entry is null || entry.Fingerprint != fingerprint || entry.AdditionalFileNames is null || entry.GlobalUsings is null || entry.AnalyzerConfigFileNames is null || entry.GeneratedFileNames is null || entry.CompilerFeatures is null || entry.VisualBasicOptions is null || entry.OutputType is null
                         || entry.AnalyzersResolved != ResolvedAnalyzerPaths.Enabled
                         || entry.IncludeSdkCodeQualityAnalyzers != ResolvedAnalyzerPaths.IncludeSdkCodeQualityAnalyzers)
                         return null;
@@ -1009,16 +1012,17 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 }
             }
 
-            public static void Save(string projectFileName, string targetFramework, LanguageServiceProjectSnapshot snapshot)
+            public static void Save(string projectFileName, string targetFramework, string? fingerprint, LanguageServiceProjectSnapshot snapshot)
             {
                 var path = GetCacheFilePath(projectFileName, targetFramework);
-                if (path is null)
+                if (path is null || fingerprint is null)
                     return;
 
                 try
                 {
                     var entry = new Entry
                     {
+                        Fingerprint = fingerprint,
                         ProjectFileWriteTimeUtcTicks = File.GetLastWriteTimeUtc(projectFileName).Ticks,
                         Documents = snapshot.DocumentFileNames.ToArray(),
                         References = snapshot.MetadataReferenceFileNames.ToArray(),

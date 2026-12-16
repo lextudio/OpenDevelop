@@ -78,6 +78,54 @@ public sealed class RoslynLanguageFeatureIntegrationTests
         Assert.DoesNotContain("BC30451", tags.ToString());
     }, "Public Class Ledger\n    Public Sub Run()\n        Console.WriteLine(\"x\".Len)\n    End Sub\nEnd Class\n");
 
+    /// <summary>The first target framework, whose errors the editor shows, has its framework and package assemblies, also when the solution opens from the cache.</summary>
+    [Theory]
+    [InlineData("App.csproj", "net10.0;netstandard2.0", "using System;\nclass A { void M() { Console.WriteLine(Newtonsoft.Json.JsonConvert.Null); int i = \"\"; } }\n", "CS0029")]
+    [InlineData("App.csproj", "netstandard2.0;net10.0", "using System;\nclass A { void M() { Console.WriteLine(Newtonsoft.Json.JsonConvert.Null); int i = \"\"; } }\n", "CS0029")]
+    [InlineData("App.vbproj", "net10.0;netstandard2.0", "Class A\nSub M()\nConsole.WriteLine(Newtonsoft.Json.JsonConvert.Null)\nConsole.WriteLine(\"x\".Len)\nEnd Sub\nEnd Class\n", "BC30456")]
+    public async Task AMultiTargetProjectReportsOnlyItsRealErrors(string projectName, string frameworks, string code, string error)
+    {
+        using var work = new IsolatedWorkspace("od-multi-target");
+        work.Write("solution/App/" + projectName, "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFrameworks>" + frameworks + "</TargetFrameworks></PropertyGroup>"
+            + "<ItemGroup><PackageReference Include=\"Newtonsoft.Json\" Version=\"13.0.3\" /></ItemGroup></Project>");
+        string file = work.Write("solution/App/A" + (projectName.EndsWith(".vbproj", StringComparison.Ordinal) ? ".vb" : ".cs"), code);
+        string solution = work.Write("solution/App.slnx", "<Solution>\n  <Project Path=\"App/" + projectName + "\" />\n</Solution>\n");
+        work.Trust(Path.Combine(work.Root, "solution"));
+        for (int run = 0; run < 2; run++) {
+            using var ide = await work.StartIdeAsync();
+            Assert.True((await ide.InvokeAsync("od.open-solution", solution)).GetProperty("success").GetBoolean());
+            await OpenAsync(ide, file);
+            await WaitAsync(ide, "od.editor.error-tags", s => SyntaxErrors(s) is [var only] && only == error);
+        }
+    }
+
+    /// <summary>A referenced project is analysed from its source, so its built assembly must not be imported beside it.</summary>
+    [Fact]
+    public async Task AMultiTargetProjectCanUseABuiltProjectOfTheSolution()
+    {
+        using var work = new IsolatedWorkspace("od-multi-target-reference");
+        work.Write("solution/Lib/Lib.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFrameworks>net10.0;netstandard2.0</TargetFrameworks></PropertyGroup></Project>");
+        work.Write("solution/Lib/Thing.cs", "namespace Lib { public class Thing { public static string Name => \"\"; } }\n");
+        string project = work.Write("solution/App/App.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFrameworks>net10.0;netstandard2.0</TargetFrameworks></PropertyGroup>"
+            + "<ItemGroup><ProjectReference Include=\"../Lib/Lib.csproj\" /></ItemGroup></Project>");
+        string file = work.Write("solution/App/A.cs", "class A { string M() => Lib.Thing.Name; }\n");
+        string solution = work.Write("solution/App.slnx", "<Solution>\n  <Project Path=\"App/App.csproj\" />\n  <Project Path=\"Lib/Lib.csproj\" />\n</Solution>\n");
+        work.Trust(Path.Combine(work.Root, "solution"));
+        using var ide = await work.StartIdeAsync();
+        Assert.True((await ide.InvokeAsync("od.open-solution", solution)).GetProperty("success").GetBoolean());
+        var build = await ide.InvokeAsync("od.build-solution", "App");
+        Assert.True(File.Exists(Path.Combine(Path.GetDirectoryName(project)!, "..", "Lib", "bin", "Debug", "net10.0", "Lib.dll")), build.ToString());
+
+        // A new session reads the built state; the error proves that the analysis has run.
+        await File.WriteAllTextAsync(file, "class A { string M() => Lib.Thing.Name; int i = \"\"; }\n", TestContext.Current.CancellationToken);
+        Assert.True((await ide.InvokeAsync("od.open-solution", solution)).GetProperty("success").GetBoolean());
+        await OpenAsync(ide, file);
+        await WaitAsync(ide, "od.editor.error-tags", s => SyntaxErrors(s) is ["CS0029"]);
+    }
+
+    static string[] SyntaxErrors(JsonElement state) => state.TryGetProperty("tags", out var tags)
+        ? tags.EnumerateArray().Where(t => t.GetProperty("errorType").GetString() == "syntax error").Select(t => t.GetProperty("toolTip").GetString()!.Split(':')[0]).ToArray() : [];
+
     [Fact]
     public Task TypingInCSharp() => WithProjectsAsync(async (ide, file, _) =>
     {
