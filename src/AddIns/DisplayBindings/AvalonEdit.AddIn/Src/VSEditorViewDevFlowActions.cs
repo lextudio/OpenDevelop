@@ -357,6 +357,9 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				});
 			}
 			// Typing at the keyboard scrolls the caret into view; the synthetic events above do not necessarily.
+			// Lay out first: in a file that was only just opened the view has no size yet, and the layout that follows
+			// would drop the scroll offset again. A keyboard leaves time for layout between two keys.
+			textArea.UpdateLayout();
 			textArea.Caret.BringCaretToView();
 			return JsonSerializer.Serialize(new { success = true, caretOffset = textArea.Caret.Offset, lineText = CaretLineText(textArea), trace });
 		}

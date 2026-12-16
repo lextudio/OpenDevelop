@@ -146,7 +146,7 @@
     <PackageVersion Include="NuGet.Protocol" Version="7.6.0" />
     <PackageVersion Include="NuGet.ProjectModel" Version="7.6.0" />
     <PackageVersion Include="NuGet.Versioning" Version="7.6.0" />
-    <PackageVersion Include="ProGPU.System.Drawing.Common" Version="0.1.0-preview.70.166.1" />
+    <PackageVersion Include="ProGPU.System.Drawing.Common" Version="0.1.0-preview.70.167.1" />
     <!-- LibreWPF's text input (input methods through TextCore) depends on this; it restores from nuget.org. -->
     <PackageVersion Include="LeXtudio.UI.Text.Core" Version="1.2.0" />
     <PackageVersion Include="StreamJsonRpc" Version="2.25.29" />
