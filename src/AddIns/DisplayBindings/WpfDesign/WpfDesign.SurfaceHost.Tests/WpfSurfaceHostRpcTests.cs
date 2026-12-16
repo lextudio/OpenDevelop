@@ -451,6 +451,30 @@ public sealed class WpfSurfaceHostRpcTests
 	}
 
 	[Fact]
+	public async Task XBindValue_IsShownAndWrittenAsText_OnlyWhenTheSnapshotAllowsIt()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await WpfSurfaceHostClient.StartAsync(HostDll(), timeout.Token);
+		string xaml = Xaml.Replace("Text=\"Hello\"", "Text=\"{x:Bind Title}\"");
+		var snapshot = Snapshot(1, xaml);
+		snapshot.XBind = true;
+		var opened = await client.OpenAsync(snapshot, timeout.Token);
+		Assert.True(opened.Accepted, opened.Error);
+		var greeting = FindByName(opened.Tree!, "greeting")!;
+		Assert.DoesNotContain(opened.Diagnostics, item => item.Message.Contains("Bind", StringComparison.Ordinal));
+		Assert.Equal("{x:Bind Title}", greeting.Properties.Single(item => item.Name == "Text").Value);
+
+		var edited = await client.SetPropertyAsync(1, greeting.Id, "Text", "{x:Bind Name, Mode=OneWay}", timeout.Token);
+		Assert.True(edited.Accepted, edited.Error);
+		var flushed = await client.FlushAsync(1, timeout.Token);
+		Assert.Contains("Text=\"{x:Bind Name, Mode=OneWay}\"", flushed.Files.Single().Text, StringComparison.Ordinal);
+
+		using var plain = await WpfSurfaceHostClient.StartAsync(HostDll(), timeout.Token);
+		var unknown = await plain.OpenAsync(Snapshot(1, xaml), timeout.Token);
+		Assert.Contains(unknown.Diagnostics, item => item.Message.Contains("Bind", StringComparison.Ordinal));
+	}
+
+	[Fact]
 	public async Task DesignSetEvent_PublishesAndRoundTripsAnExistingHandlerName()
 	{
 		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));

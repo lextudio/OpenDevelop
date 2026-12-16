@@ -40,6 +40,20 @@ namespace ICSharpCode.WpfDesign.AddIn
 			}
 		}
 
+		/// <summary><c>{x:Bind ...}</c> in attribute values: the overall switch on and <c>LibreWpfCompiledBindings</c> not switched off (it follows the
+		/// overall switch), the same rule as the XAML source generator, which is the only thing that understands the extension.</summary>
+		public static bool XBind(Func<string, string> evaluated)
+		{
+			if (evaluated == null)
+				return false;
+			try {
+				return IsTrue(evaluated("UseLibreWpfXamlSourceGenerator"))
+					&& !string.Equals(evaluated("LibreWpfCompiledBindings")?.Trim(), "false", StringComparison.OrdinalIgnoreCase);
+			} catch (Exception ex) when (ex is not OutOfMemoryException) {
+				return false;
+			}
+		}
+
 		static readonly Regex GlobalUsingLine = new Regex(@"^[ \t]*global[ \t]+using[ \t]+(?!static\b)(?:global::)?(?<ns>[A-Za-z_][\w]*(?:\.[A-Za-z_][\w]*)*)[ \t]*;",
 			RegexOptions.Multiline | RegexOptions.CultureInvariant);
 

@@ -216,6 +216,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				AddGlobalUsingLookups(typeFinder, snapshot);
 				var loadSettings = typeFinder == null ? new XamlLoadSettings() : new XamlLoadSettings { TypeFinder = typeFinder };
 				loadSettings.TypeFinder.CSharpExpressions = snapshot.CSharpExpressions;
+				loadSettings.TypeFinder.XBind = snapshot.XBind;
 				ResolveThemes(typeFinder?.ProjectAssembly);
 				state.SupportsThemeSwitch = themeSources != null;
 				state.DesignThemes = themeSources?.Keys.ToArray() ?? Array.Empty<string>();
@@ -1048,7 +1049,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					if (property.ReturnType != null && typeof(ImageSource).IsAssignableFrom(property.ReturnType) && !string.IsNullOrWhiteSpace(value))
 						property.SetValue(value.Trim());
 					// A C# expression ({Count + 1}, {= Foo}) is written as the attribute text as typed, not converted to the property's type.
-					else if (ICSharpCode.WpfDesign.XamlDom.XamlExpressionSyntax.IsExpression(value))
+					else if (ICSharpCode.WpfDesign.XamlDom.XamlExpressionSyntax.IsExpression(value) || ICSharpCode.WpfDesign.XamlDom.XamlExpressionSyntax.IsXBind(value))
 						property.SetValue(new ICSharpCode.WpfDesign.XamlDom.XamlExpressionSyntax.Text(value.Trim()));
 					else
 						property.SetValue(ConvertValue(property.ReturnType, value));
@@ -4407,7 +4408,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				// evaluated at design time. Its text is shown and edited as it was written; the design instance stays at its default,
 				// and a value typed back into the field is written as text again (design/set-property).
 				if (property.IsSet && property.TextValue is { } expressionText
-					&& ICSharpCode.WpfDesign.XamlDom.XamlExpressionSyntax.IsExpression(expressionText))
+					&& (ICSharpCode.WpfDesign.XamlDom.XamlExpressionSyntax.IsExpression(expressionText) || ICSharpCode.WpfDesign.XamlDom.XamlExpressionSyntax.IsXBind(expressionText)))
 				{
 					info.Kind = "String";
 					info.Value = expressionText;

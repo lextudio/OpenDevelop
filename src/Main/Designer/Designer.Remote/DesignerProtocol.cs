@@ -185,6 +185,10 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		/// value such as <c>{Items.Count}</c> that is not a markup extension is an expression, not an unknown extension. Additive: a child that
 		/// does not know it reads false.</summary>
 		public bool CSharpExpressions { get; set; }
+		/// <summary>The project has LibreWPF's compiled bindings on (the XAML source generator and <c>LibreWpfCompiledBindings</c>): an attribute
+		/// value <c>{x:Bind ...}</c> is kept as text, not rejected as an unknown markup extension. Additive: a child that does not know it
+		/// reads false.</summary>
+		public bool XBind { get; set; }
 		public List<DesignerSourceFileSnapshot> Files { get; set; } = new List<DesignerSourceFileSnapshot>();
 	}
 

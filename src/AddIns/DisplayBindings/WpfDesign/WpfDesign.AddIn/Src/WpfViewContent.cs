@@ -376,7 +376,8 @@ namespace ICSharpCode.WpfDesign.AddIn
 				PrimaryFileName = PrimaryFile.FileName.ToString(),
 				Language = "",
 				ImplicitXamlNamespaces = UsesImplicitXamlNamespaces(project),
-				CSharpExpressions = project is MSBuildBasedProject expressionProject && XsgProjectFeatures.CSharpExpressions(expressionProject.GetEvaluatedProperty)
+				CSharpExpressions = project is MSBuildBasedProject expressionProject && XsgProjectFeatures.CSharpExpressions(expressionProject.GetEvaluatedProperty),
+				XBind = project is MSBuildBasedProject xBindProject && XsgProjectFeatures.XBind(xBindProject.GetEvaluatedProperty)
 			};
 			if (snapshot.ImplicitXamlNamespaces)
 				snapshot.GlobalUsingNamespaces.AddRange(XsgProjectFeatures.GlobalUsingNamespaces(project));
