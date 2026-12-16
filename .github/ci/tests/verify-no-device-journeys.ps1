@@ -26,11 +26,14 @@ $ErrorActionPreference = 'Stop'
 
 if (-not (Test-Path -LiteralPath $TestsRoot -PathType Container)) { throw "Integration test sources not found: $TestsRoot" }
 $deviceTooling = 'simctl|avdmanager|[/\\]emulator\b|\badb\b'
+# These write an empty file named adb into a fake SDK folder and never run it. Any other device tooling in them still counts.
+$fakeAdbFiles = @('AndroidSdkManagerIntegrationTests.cs')
 $classPattern = '(?m)^\s*(?:public|internal)\s+(?:(?:sealed|static|partial|abstract)\s+)*class\s+(\w+)'
 $deviceClasses = @{}
 foreach ($file in Get-ChildItem -LiteralPath $TestsRoot -Filter '*.cs' -File -Recurse) {
     $text = Get-Content -LiteralPath $file.FullName -Raw
-    if ($text -notmatch $deviceTooling) { continue }
+    $tooling = if ($file.Name -in $fakeAdbFiles) { $deviceTooling -replace '\|\\badb\\b$', '' } else { $deviceTooling }
+    if ($text -notmatch $tooling) { continue }
     foreach ($match in [regex]::Matches($text, $classPattern)) { $deviceClasses[$match.Groups[1].Value] = $file.Name }
 }
 if ($deviceClasses.Count -eq 0) { throw 'No device-journey classes were found; the scan pattern no longer matches the sources.' }
