@@ -26,6 +26,7 @@ New to OpenDevelop? Read the [user manual](https://www.opendevelop.net/manual/).
 - **Visual design:** WPF, Windows Forms, WinUI/Uno, MewUI and GTK designers, with capabilities varying by framework and platform.
 - **Testing and diagnostics:** test discovery and execution, code coverage, CPU profiling and managed heap snapshots. The profiler is designed for Windows, macOS and Linux; Windows is the platform verified so far.
 - **Code exploration:** ILSpy assembly browsing and decompilation, plus class diagrams.
+- **Containers:** the separately distributed Container Manager add-in provides a tool window for managing containers and images. It supports Apple `container` on macOS and WSL Containers on Windows; runtime availability and capabilities vary. See the [Container Manager technical note](doc/technotes/container-manager.md) for requirements and limitations.
 - **Extensibility:** add-ins for commands, pads, editors, project features and other IDE services.
 
 OpenDevelop is under active development. Support and maturity vary across features and platforms; it is not yet a complete replacement for Visual Studio or Rider. See the [designer capability matrix](doc/technotes/designer-common.md#product-experience-parity-matrix-reviewed-2026-10-28) and the [technical notes](doc/technotes/) for details and limitations.

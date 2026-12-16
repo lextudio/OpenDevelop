@@ -108,6 +108,9 @@ These change the public API, so they cannot wait for 6.1.
 
 ## Phases
 
+The base infrastructure of the 6.1 phase (connection, server, services, paths) is designed in
+[remote-workspace.md](remote-workspace.md).
+
 | Phase | Work |
 |---|---|
 | Before 6.0 GA | The four decisions above; mark every in-tree add-in as UI side, workspace side or host component; this note in the docs. |
