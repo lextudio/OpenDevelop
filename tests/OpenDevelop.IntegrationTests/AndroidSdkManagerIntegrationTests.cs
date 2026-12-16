@@ -107,6 +107,44 @@ Available Updates:
         }
     }
 
+    /// <summary>The folder chosen in the window is the Android SDK of the next build, except for a project that names its own.</summary>
+    [Fact]
+    public async Task TheChosenSdk_IsUsedByBuilds_UnlessTheProjectNamesOne()
+    {
+        using var work = new IsolatedWorkspace("od-androidsdk-build");
+        string sdk = CreateFakeSdk(Path.Combine(work.Root, "sdk"));
+        work.Write("sdk/platform-tools/" + (OperatingSystem.IsWindows() ? "adb.exe" : "adb"), "");
+        Directory.CreateDirectory(Path.Combine(sdk, "platforms"));
+        const string project = """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup>
+                <TargetFramework>net10.0</TargetFramework>
+                OWN
+              </PropertyGroup>
+              <Target Name="RecordSdk" AfterTargets="Build">
+                <WriteLinesToFile File="$(MSBuildProjectDirectory)/android-sdk.txt" Lines="$(AndroidSdkDirectory)" Overwrite="true" />
+              </Target>
+            </Project>
+            """;
+        work.Write("Plain/Plain.csproj", project.Replace("OWN", ""));
+        work.Write("Own/Own.csproj", project.Replace("OWN", "<AndroidSdkDirectory>its-own</AndroidSdkDirectory>"));
+        string solution = work.Write("Both.slnx", "<Solution><Project Path=\"Plain/Plain.csproj\" /><Project Path=\"Own/Own.csproj\" /></Solution>");
+        string Used(string name) => File.ReadAllText(Path.Combine(work.Root, name, "android-sdk.txt")).Trim();
+
+        using var ide = await IsolatedIde.StartAsync(work.Config);
+        Assert.True((await ide.InvokeAsync("od.androidsdk.open-window")).GetProperty("success").GetBoolean());
+        Assert.True((await ide.InvokeAsync("od.androidsdk.set-location", sdk)).GetProperty("success").GetBoolean());
+        await WaitAsync(ide, state => state.GetProperty("packages").GetArrayLength() == 3, "the packages of the chosen SDK");
+        await ide.InvokeAsync("od.androidsdk.close-window");
+
+        Assert.True((await ide.InvokeAsync("od.open-solution", solution)).GetProperty("success").GetBoolean());
+        await IsolatedWorkspace.WaitAsync(() => ide.InvokeAsync("od.solution-tree"), t => t.GetProperty("projects").GetArrayLength() == 2, 120);
+        var build = await ide.InvokeAsync("od.build-solution");
+        Assert.True(build.GetProperty("result").GetString() == "Success", build.ToString());
+        Assert.Equal(sdk, Used("Plain"));
+        Assert.Equal("its-own", Used("Own"));
+    }
+
     static async Task<JsonElement> WaitAsync(IsolatedIde ide, Func<JsonElement, bool> condition, string what)
     {
         JsonElement last = default;

@@ -45,7 +45,7 @@ namespace Debugger.AddIn.Android
 		async Task StartAsync(string target)
 		{
 			if (Project is not MSBuildBasedProject) throw new InvalidOperationException("Android debugging requires an MSBuild project.");
-			string adb = AndroidEmulatorHostProcess.LocateAdb() ?? throw new FileNotFoundException("Android SDK platform-tools (adb) were not found.");
+			string adb = LocateAdb() ?? throw new FileNotFoundException("Android SDK platform-tools (adb) were not found.");
 			string devicesOutput = await RunAsync(adb, new[] { "devices" }, Project.Directory.ToString()).ConfigureAwait(false);
 			var devices = AndroidEmulatorHostProcess.ParseDevices(devicesOutput);
 			string serial = SelectSerial(devices, Project.Preferences.Get(DevicePreferenceKey, string.Empty));
@@ -61,12 +61,8 @@ namespace Debugger.AddIn.Android
 				var sdk = DotNetSdkService.ResolveSdkForProject(Project)?.Sdk;
 				string dotnet = sdk?.DotnetExecutablePath;
 				if (string.IsNullOrEmpty(dotnet) || !File.Exists(dotnet)) dotnet = "dotnet";
-				var platformTools = Path.GetDirectoryName(adb);
-				var androidSdk = platformTools == null ? null : Directory.GetParent(platformTools)?.FullName;
 				var query = new List<string> { "msbuild", Project.FileName.ToString(), "-getProperty:ApplicationId,AndroidPackageName,OutputPath,IntermediateOutputPath,CustomAfterMicrosoftCommonTargets",
 					"-p:TargetFramework=" + target, "-p:RuntimeIdentifier=" + rid, "-p:Configuration=" + configuration };
-				if (androidSdk != null && Directory.Exists(Path.Combine(androidSdk, "platforms")))
-					query.Add("-p:AndroidSdkDirectory=" + androidSdk);
 				string evaluated = await RunAsync(dotnet, query, projectDirectory, sdk?.RootPath).ConfigureAwait(false);
 				using var properties = System.Text.Json.JsonDocument.Parse(evaluated);
 				var values = properties.RootElement.GetProperty("Properties");
@@ -78,7 +74,6 @@ namespace Debugger.AddIn.Android
 				string injection = AndroidDebugSupport.WriteBuildInjection(temporary, agent, abi, package, priorTargets);
 				var arguments = new List<string> { "build", Project.FileName.ToString(), "-f", target, "-r", rid, "-c", configuration,
 					"-p:CustomAfterMicrosoftCommonTargets=" + injection, "-v:minimal" };
-				if (androidSdk != null && Directory.Exists(Path.Combine(androidSdk, "platforms"))) arguments.Add("-p:AndroidSdkDirectory=" + androidSdk);
 				BaseDebuggerService.PrintDebugMessage("> Building Android app for " + abi + "...\n");
 				await RunAsync(dotnet, arguments, projectDirectory, sdk?.RootPath, true).ConfigureAwait(false);
 				string output = ResolveBuildPath(values.GetProperty("OutputPath").GetString(), projectDirectory);
@@ -96,6 +91,9 @@ namespace Debugger.AddIn.Android
 				try { Directory.Delete(temporary, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
 			}
 		}
+
+		/// <summary>The adb of the Android SDK that builds use, else any other one found.</summary>
+		public static string LocateAdb() => AndroidSdkLocator.FindAdb() ?? AndroidEmulatorHostProcess.LocateAdb();
 
 		public static string SelectSerial(IReadOnlyList<string> devices, string preferred)
 		{
@@ -131,6 +129,7 @@ namespace Debugger.AddIn.Android
 			foreach (var argument in arguments) info.ArgumentList.Add(argument);
 			foreach (var name in new[] { "DOTNET_ROOT", "DOTNET_HOST_PATH", "MSBuildSDKsPath", "MSBuildExtensionsPath", "MSBUILDADDITIONALSDKRESOLVERSFOLDER_NET", "MSBUILD_NUGET_PATH", "MSBuildEnableWorkloadResolver", "MSBUILD_EXE_PATH" }) info.Environment.Remove(name);
 			if (sdkRoot != null) info.Environment["DOTNET_ROOT"] = sdkRoot;
+			AndroidSdkLocator.AddTo(info.Environment);
 			using (var process = Process.Start(info) ?? throw new InvalidOperationException("Could not start " + executable + ".")) {
 				var stdout = process.StandardOutput.ReadToEndAsync();
 				var stderr = process.StandardError.ReadToEndAsync();

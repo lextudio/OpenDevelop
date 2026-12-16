@@ -34,10 +34,8 @@ namespace ICSharpCode.AndroidDeviceManager
 			var saved = DeviceSdkSettings.SdkPath;
 			if (!string.IsNullOrWhiteSpace(saved) && Directory.Exists(saved))
 				return saved;
-			var discovered = FindDefaultSdkPath();
-			if (!string.IsNullOrEmpty(discovered))
-				DeviceSdkSettings.SdkPath = discovered;
-			return discovered ?? string.Empty;
+			// Not saved: only the user chooses the SDK, in the Android SDK Manager.
+			return FindDefaultSdkPath() ?? string.Empty;
 		}
 
 		/// <summary>

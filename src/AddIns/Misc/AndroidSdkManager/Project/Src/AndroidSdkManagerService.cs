@@ -33,12 +33,8 @@ namespace ICSharpCode.AndroidSdkManager
 			var saved = AndroidSdkSettings.SdkPath;
 			if (!string.IsNullOrWhiteSpace(saved) && Directory.Exists(saved))
 				return saved;
-			// Fall back to auto-discovery when nothing usable was saved (including an empty value left by a
-			// previous run that never configured the SDK).
-			var discovered = FindDefaultSdkPath();
-			if (!string.IsNullOrEmpty(discovered))
-				SaveSdkPath(discovered);
-			return discovered ?? string.Empty;
+			// Not saved: builds and debugging take a saved folder as the user's choice, before ANDROID_HOME.
+			return FindDefaultSdkPath() ?? string.Empty;
 		}
 
 		public static void SaveSdkPath(string path)

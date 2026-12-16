@@ -198,9 +198,8 @@ namespace ICSharpCode.SharpDevelop.Project
 			psi.EnvironmentVariables["LANG"] = "en_US.UTF-8";
 			psi.EnvironmentVariables["LC_ALL"] = "en_US.UTF-8";
 			// The Android SDK the IDE debugs with; on its own the Android workload takes the folder its own configuration file names,
-			// which may hold no platform (XA5207). MSBuild reads the variable as a property that a project can still set itself.
-			if (!psi.Environment.ContainsKey(AndroidSdkLocator.PropertyName) && AndroidSdkLocator.Find() is { } androidSdk)
-				psi.Environment[AndroidSdkLocator.PropertyName] = androidSdk;
+			// which may hold no platform (XA5207).
+			AndroidSdkLocator.AddTo(psi.Environment);
 			// No MSBuild server for anything the IDE starts (issue #38). The server (/nodemode:8) is built to
 			// outlive its client and keeps the evaluation caches of everything it built; started from the IDE
 			// it outlived the IDE too (4 GB after dotnet/aspire). Builds keep reusable worker nodes, which make
