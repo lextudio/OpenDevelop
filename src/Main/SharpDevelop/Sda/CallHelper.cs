@@ -167,6 +167,8 @@ namespace ICSharpCode.SharpDevelop.Sda
 				(type, document, position, cancellationToken) => extensionCommandFactory.Value.GetQuickInfoAsync(type, document, position, cancellationToken);
 			ICSharpCode.SharpDevelop.Extensibility.ExtensionInlineCompletionSource.CompletionFactory =
 				(type, document, position, cancellationToken) => extensionCommandFactory.Value.GetInlineCompletionAsync(type, document, position, cancellationToken);
+			ICSharpCode.SharpDevelop.Extensibility.ExtensionProjectLauncher.LaunchFactory =
+				(type, context, cancellationToken) => extensionCommandFactory.Value.LaunchProjectAsync(type, context, cancellationToken);
 			ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewTagger.TagsFactory =
 				(type, target, cancellationToken) => extensionCommandFactory.Value.GetTextViewTagsAsync(type, target, cancellationToken);
 			ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewTagger.SessionFactory =

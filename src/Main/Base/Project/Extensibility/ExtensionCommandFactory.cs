@@ -398,6 +398,21 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return await source.GetInlineCompletionAsync(document, position, cancellationToken).ConfigureAwait(false);
 		}
 
+		/// <summary>Offers a project start to the launcher <paramref name="type"/>, in process or in the extension's add-in host process; whether it took it over.</summary>
+		public async Task<bool> LaunchProjectAsync(Type type, OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext context, CancellationToken cancellationToken)
+		{
+			CheckSource(type, typeof(OpenDevelop.Extensibility.Workspaces.ProjectLauncher));
+			if (context == null)
+				throw new ArgumentNullException(nameof(context));
+			if (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)) {
+				RemoteExtension remote = remotes.GetOrAdd(type.Assembly, a => new RemoteExtension(this, a));
+				ExtensionProcessHost process = await remote.GetProcessAsync().ConfigureAwait(false);
+				return await process.LaunchProjectWithAsync(type.FullName, context, cancellationToken).ConfigureAwait(false);
+			}
+			var launcher = (OpenDevelop.Extensibility.Workspaces.ProjectLauncher)await GetSharedPartAsync(type, cancellationToken).ConfigureAwait(false);
+			return await launcher.LaunchAsync(context, cancellationToken).ConfigureAwait(false);
+		}
+
 		static void CheckSource(Type type, Type kind)
 		{
 			if (type == null || !kind.IsAssignableFrom(type) || type.IsAbstract)

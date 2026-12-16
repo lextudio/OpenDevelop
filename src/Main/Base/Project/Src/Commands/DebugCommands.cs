@@ -81,6 +81,14 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		internal static void StartProject(IProject project, bool debug, bool withHotReload = false)
 		{
 			LoggingService.Info("Debugger Command: Start (withDebugger=" + debug + ")");
+			// An extension may have its own way to start this kind of project, such as an Aspire AppHost. Start Hot Reload is
+			// an explicit choice of the IDE's own.
+			if (withHotReload || !ExtensionProjectLauncher.TryLaunch(project, debug, () => StartProjectDirectly(project, debug, false)))
+				StartProjectDirectly(project, debug, withHotReload);
+		}
+
+		static void StartProjectDirectly(IProject project, bool debug, bool withHotReload)
+		{
 			// F5 is the normal Visual Studio XAML Hot Reload journey. Keep the
 			// explicit command for users who want to opt in from the menu, but
 			// automatically configure the supported Uno launch adapter here so
@@ -263,6 +271,8 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 				external.Stop();
 			if (external == null || SD.Debugger.IsDebugging)
 				SD.Debugger.Stop();
+			// So do the projects an extension runs, also when a page session holds their place.
+			ProjectSessions.StopAll();
 			// Projects of a multiple-startup run that were started without the debugger stop together with it.
 			StartupRun.StopAll();
 		}

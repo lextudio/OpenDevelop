@@ -108,6 +108,9 @@ namespace OpenDevelop.Extensibility.Build
 		/// <summary>The text editor's tooltip providers (ToolTipRequestService).</summary>
 		public const string TextEditorToolTipsPath = "/SharpDevelop/ViewContent/TextEditor/ToolTips";
 
+		/// <summary>The extensions' own ways to start a kind of project (ProjectLauncher codons).</summary>
+		public const string ProjectLaunchersPath = "/SharpDevelop/Workbench/ProjectLaunchers";
+
 		/// <summary>The text editor's inline completion sources (InlineCompletionSource codons).</summary>
 		public const string InlineCompletionSourcesPath = "/SharpDevelop/ViewContent/TextEditor/InlineCompletionSources";
 
@@ -720,6 +723,19 @@ namespace OpenDevelop.Extensibility.Build
 					tools.Add(codon);
 				}
 				paths.Add((CustomToolsPath, tools));
+			}
+			Type[] projectLaunchers = contributions.Where(t => typeof(Workspaces.ProjectLauncher).IsAssignableFrom(t)).ToArray();
+			if (projectLaunchers.Length > 0) {
+				var launchers = new XElement("Path", new XAttribute("name", ProjectLaunchersPath));
+				foreach (Type type in projectLaunchers) {
+					Workspaces.ProjectLauncherConfiguration configuration = ((Workspaces.ProjectLauncher)RuntimeHelpers.GetUninitializedObject(type)).ProjectLauncherConfiguration
+						?? throw new InvalidOperationException($"{type.FullName}.ProjectLauncherConfiguration returned null.");
+					launchers.Add(new XElement("ProjectLauncher",
+						new XAttribute("id", type.FullName!),
+						new XAttribute("class", type.FullName!),
+						new XAttribute("packagesOrSdks", string.Join(";", configuration.PackagesOrSdks))));
+				}
+				paths.Add((ProjectLaunchersPath, launchers));
 			}
 			Type[] toolWindows = contributions.Where(t => typeof(ToolWindows.ToolWindow).IsAssignableFrom(t)
 				&& !typeof(Documents.DocumentEditor).IsAssignableFrom(t) && !typeof(Settings.OptionsPage).IsAssignableFrom(t)).ToArray();

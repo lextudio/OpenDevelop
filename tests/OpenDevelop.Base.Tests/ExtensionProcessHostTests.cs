@@ -77,6 +77,12 @@ public class ExtensionProcessHostTests
 			return Task.CompletedTask;
 		}
 		public Task SetClipboardTextAsync(string text, CancellationToken cancellationToken) => throw new NotSupportedException();
+		public OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest? StartedSession;
+		public Task<IProjectSessionHandle> StartProjectSessionAsync(OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest request, Action<ProjectSessionEvent> sink, CancellationToken cancellationToken)
+		{
+			StartedSession = request;
+			return Task.FromResult<IProjectSessionHandle>(new FakeProjectSession(sink));
+		}
 		public Task AttachDebuggerAsync(int processId, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task OpenTerminalAsync(OpenDevelop.Extensibility.Shell.TerminalRequest request, CancellationToken cancellationToken) => throw new NotSupportedException();
@@ -258,6 +264,36 @@ public class ExtensionProcessHostTests
 
 	// A custom tool of an out-of-process extension runs in the add-in host: its input crosses the connection and its
 	// validated output comes back. An unknown tool fails the call, not the process.
+	// F5 -> ExtensionProjectLauncher.LaunchFactory -> ExtensionCommandFactory -> the launcher in the add-in host, which
+	// starts a project session back in the IDE.
+	[Fact]
+	public async Task Factory_OffersAStartToAProjectLauncher_InTheAddInHost()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var (dotnet, hostAssembly, sample) = Paths();
+		var host = new Host();
+		var started = new List<ExtensionProcessHost>();
+		var factory = new ICSharpCode.SharpDevelop.Extensibility.ExtensionCommandFactory(host,
+			_ => new Context(null), work => Task.Run(work), _ => { },
+			async (assembly, ideHost, token) => {
+				var process = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, assembly.Location, ideHost, token);
+				lock (started) started.Add(process);
+				return process;
+			});
+		Type launcher = System.Reflection.Assembly.LoadFrom(sample).GetType("OpenDevelop.ExtensibilitySample.SampleProjectLauncher", throwOnError: true)!;
+		try {
+			Assert.False(await factory.LaunchProjectAsync(launcher, new(Full("P.csproj"), false), ct).WaitAsync(TimeSpan.FromSeconds(60), ct));
+			Assert.Null(host.StartedSession);
+			Assert.True(await factory.LaunchProjectAsync(launcher, new(Full("P.csproj"), true), ct).WaitAsync(TimeSpan.FromSeconds(60), ct));
+			Assert.Equal(Full("P.csproj"), host.StartedSession!.ProjectPath);
+			Assert.Equal(Assert.Single(started).ProcessId.ToString(), host.StartedSession.Environment!["SAMPLE_LAUNCHER"]);
+			await Assert.ThrowsAsync<RemoteInvocationException>(() => started[0].LaunchProjectWithAsync("OpenDevelop.ExtensibilitySample.SampleCustomTool", new(Full("P.csproj"), true), ct));
+		} finally {
+			foreach (var process in started)
+				process.Dispose();
+		}
+	}
+
 	[Fact]
 	public async Task Factory_RunsACustomTool_InTheAddInHost()
 	{

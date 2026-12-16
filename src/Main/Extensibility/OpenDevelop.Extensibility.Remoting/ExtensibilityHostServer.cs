@@ -25,6 +25,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		readonly ConcurrentDictionary<int, IOutputChannelSink> channels = new();
 		readonly ConcurrentDictionary<int, IDisposable> subscriptions = new();
 		readonly ConcurrentDictionary<int, IProgressSink> progresses = new();
+		readonly ConcurrentDictionary<int, IProjectSessionHandle> projectSessions = new();
 		readonly ConcurrentDictionary<int, ISearchResultsSink> searchResults = new();
 		int nextId;
 		bool disconnected;
@@ -69,6 +70,10 @@ namespace OpenDevelop.Extensibility.Remoting
 		/// <summary>Runs the extension's custom tool <paramref name="customToolType"/> (its full type name) in the extension process.</summary>
 		public Task<Workspaces.CustomToolOutput> RunCustomToolAsync(string customToolType, Workspaces.CustomToolInput input, CancellationToken cancellationToken)
 			=> rpc.InvokeWithCancellationAsync<Workspaces.CustomToolOutput>(nameof(IExtensionProcessRpc.RunCustomToolAsync), new object?[] { customToolType, input }, cancellationToken);
+
+		/// <summary>Offers a project start to the extension's launcher <paramref name="launcherType"/> (its full type name); whether it took it over.</summary>
+		public Task<bool> LaunchProjectWithAsync(string launcherType, ProjectLaunchContext context, CancellationToken cancellationToken)
+			=> rpc.InvokeWithCancellationAsync<bool>(nameof(IExtensionProcessRpc.LaunchProjectWithAsync), new object?[] { launcherType, context }, cancellationToken);
 
 		/// <summary>Completes when the extension process disconnects.</summary>
 		public Task Completion => rpc.Completion;
@@ -329,6 +334,40 @@ namespace OpenDevelop.Extensibility.Remoting
 
 		public Task<bool> LaunchProjectAsync(string? projectPath, bool debug, CancellationToken cancellationToken)
 			=> Call(() => host.LaunchProjectAsync(projectPath, debug, cancellationToken));
+
+		public Task<int> StartProjectSessionAsync(int sessionId, ProjectSessionRequest request, CancellationToken cancellationToken)
+			=> Call(async () => {
+				IProjectSessionHandle session = await host.StartProjectSessionAsync(request, e => {
+					if (e.HasExited)
+						projectSessions.TryRemove(sessionId, out _);
+					_ = NotifyProjectSessionAsync(sessionId, e);
+				}, cancellationToken).ConfigureAwait(false);
+				projectSessions[sessionId] = session;
+				// It may have ended, and the connection may have dropped, while the host started it.
+				if (session.HasExited)
+					projectSessions.TryRemove(sessionId, out _);
+				if (Volatile.Read(ref disconnected))
+					StopProjectSession(sessionId);
+				return session.ProcessId;
+			});
+
+		public Task StopProjectSessionAsync(int sessionId, CancellationToken cancellationToken)
+			=> Call(() => projectSessions.TryGetValue(sessionId, out var session) ? session.StopAsync(cancellationToken) : Task.CompletedTask);
+
+		// Whoever looked after the program is gone, so it must not stay behind.
+		void StopProjectSession(int sessionId)
+		{
+			if (projectSessions.TryRemove(sessionId, out var session))
+				_ = session.StopAsync(CancellationToken.None);
+		}
+
+		async Task NotifyProjectSessionAsync(int sessionId, ProjectSessionEvent e)
+		{
+			try {
+				await rpc.NotifyAsync(ExtensibilityRpcNames.ProjectSessionEvent, sessionId, e).ConfigureAwait(false);
+			} catch (Exception ex) when (ex is ObjectDisposedException or ConnectionLostException) {
+			}
+		}
 
 		public Task<bool> SetProjectLoadedAsync(string projectPath, bool loaded, CancellationToken cancellationToken)
 			=> Call(() => host.SetProjectLoadedAsync(projectPath, loaded, cancellationToken));
@@ -708,6 +747,8 @@ namespace OpenDevelop.Extensibility.Remoting
 				EndProgress(id);
 			foreach (int id in searchResults.Keys)
 				EndSearchResults(id);
+			foreach (int id in projectSessions.Keys)
+				StopProjectSession(id);
 			channels.Clear();
 		}
 

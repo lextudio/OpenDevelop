@@ -24,6 +24,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		readonly IExtensibilityHostRpc server;
 		readonly ConcurrentDictionary<int, Action<DocumentEventKind, string, string?>> sinks = new();
 		readonly ConcurrentDictionary<int, Action<SolutionEventKind, string, string?>> solutionSinks = new();
+		readonly ConcurrentDictionary<int, Action<ProjectSessionEvent>> projectSessionSinks = new();
 		readonly ConcurrentDictionary<int, Action<FileOperationKind, string, string?, bool>> fileOperationSinks = new();
 		readonly ConcurrentDictionary<int, Action<string>> textSinks = new();
 		readonly ConcurrentDictionary<int, Action<string>> settingSinks = new();
@@ -45,6 +46,7 @@ namespace OpenDevelop.Extensibility.Remoting
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.SettingChanged, new Action<int, string>(OnSettingChanged));
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.EditorOptionsChanged, new Action<int>(OnEditorOptionsChanged));
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.SolutionEvent, new Action<int, SolutionEventKind, string, string?>(OnSolutionEvent));
+			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.ProjectSessionEvent, new Action<int, ProjectSessionEvent>(OnProjectSessionEvent));
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.FileOperation, new Action<int, FileOperationKind, string, string?, bool>(OnFileOperation));
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.ProgressCanceled, new Action<int>(OnProgressCanceled));
 			rpc.AddLocalRpcMethod(ExtensibilityRpcNames.SearchResultsStopped, new Action<int>(OnSearchResultsStopped));
@@ -330,6 +332,35 @@ namespace OpenDevelop.Extensibility.Remoting
 
 		public Task<bool> LaunchProjectAsync(string? projectPath, bool debug, CancellationToken cancellationToken)
 			=> Call(() => server.LaunchProjectAsync(projectPath, debug, cancellationToken));
+
+		public async Task<IProjectSessionHandle> StartProjectSessionAsync(ProjectSessionRequest request, Action<ProjectSessionEvent> sink, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(sink);
+			int id = Interlocked.Increment(ref nextSubscriptionId);
+			projectSessionSinks[id] = sink;
+			try {
+				int processId = await Call(() => server.StartProjectSessionAsync(id, request, cancellationToken)).ConfigureAwait(false);
+				return new RemoteProjectSession(this, id, processId);
+			} catch {
+				projectSessionSinks.TryRemove(id, out _);
+				throw;
+			}
+		}
+
+		void OnProjectSessionEvent(int sessionId, ProjectSessionEvent e)
+		{
+			if (projectSessionSinks.TryGetValue(sessionId, out var sink))
+				sink(e);
+			if (e.HasExited)
+				projectSessionSinks.TryRemove(sessionId, out _);
+		}
+
+		sealed class RemoteProjectSession(RemoteExtensibilityHost owner, int id, int processId) : IProjectSessionHandle
+		{
+			public int ProcessId => processId;
+			public bool HasExited => !owner.projectSessionSinks.ContainsKey(id);
+			public Task StopAsync(CancellationToken cancellationToken) => Call(() => owner.server.StopProjectSessionAsync(id, cancellationToken));
+		}
 
 		public Task<bool> SetProjectLoadedAsync(string projectPath, bool loaded, CancellationToken cancellationToken)
 			=> Call(() => server.SetProjectLoadedAsync(projectPath, loaded, cancellationToken));

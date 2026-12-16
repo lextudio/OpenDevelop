@@ -211,6 +211,11 @@ namespace ICSharpCode.SharpDevelop.Debugging
 		static MessageViewCategory debugCategory = null;
 		public static event Action<string> DebugMessagePrinted;
 
+		/// <summary>A line the program being debugged wrote, and whether to its standard error. On any thread.</summary>
+		public static event Action<string, bool> DebuggeeOutput;
+
+		protected static void OnDebuggeeOutput(string line, bool isError) => DebuggeeOutput?.Invoke(line, isError);
+
 		static void EnsureDebugCategory()
 		{
 			if (debugCategory == null) {

@@ -68,6 +68,12 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task UpdateWorkspaceAsync(IReadOnlyList<ProjectChange> changes, CancellationToken cancellationToken);
 		Task<WorkspaceBuildResult> BuildWorkspaceAsync(WorkspaceBuildAction action, IReadOnlyList<string>? projectPaths, IReadOnlyDictionary<string, string>? properties, CancellationToken cancellationToken);
 		Task<bool> LaunchProjectAsync(string? projectPath, bool debug, CancellationToken cancellationToken);
+		/// <summary>
+		/// The extension chooses <paramref name="sessionId"/> and registers its sink first; the process id. What happens comes
+		/// back as <see cref="ExtensibilityRpcNames.ProjectSessionEvent"/>.
+		/// </summary>
+		Task<int> StartProjectSessionAsync(int sessionId, ProjectSessionRequest request, CancellationToken cancellationToken);
+		Task StopProjectSessionAsync(int sessionId, CancellationToken cancellationToken);
 		Task<bool> SetProjectLoadedAsync(string projectPath, bool loaded, CancellationToken cancellationToken);
 		Task<IReadOnlyDictionary<string, string?>> GetProjectPropertiesAsync(string projectPath, IReadOnlyList<string> names, CancellationToken cancellationToken);
 		Task<ProjectConfigurationSnapshot> GetProjectConfigurationAsync(string projectPath, string? configuration, string? platform, string? targetFramework, IReadOnlyList<string> propertyNames, CancellationToken cancellationToken);
@@ -118,6 +124,9 @@ namespace OpenDevelop.Extensibility.Remoting
 
 		/// <summary>Server to client: <c>(int subscriptionId, SolutionEventKind kind, string solutionPath, string? projectPath)</c>.</summary>
 		public const string SolutionEvent = "solutionEvent";
+
+		/// <summary>Server to client: <c>(int sessionId, ProjectSessionEvent e)</c>, a project session's output or end.</summary>
+		public const string ProjectSessionEvent = "projectSessionEvent";
 
 		/// <summary>Server to client: <c>(int subscriptionId, FileOperationKind kind, string path, string? sourcePath, bool isDirectory)</c>.</summary>
 		public const string FileOperation = "fileOperation";

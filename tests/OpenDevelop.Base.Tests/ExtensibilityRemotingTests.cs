@@ -329,6 +329,16 @@ public class ExtensibilityRemotingTests
 		sealed class Unsubscriber(Action action) : IDisposable { public void Dispose() => action(); }
 		public Task<OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot?> GetDotNetSdkAsync(CancellationToken cancellationToken)
 			=> Task.FromResult<OpenDevelop.Extensibility.Workspaces.DotNetSdkSnapshot?>(new("/sdk", "/sdk/dotnet", "11.0.100"));
+		public FakeProjectSession? Session;
+		public ProjectSessionRequest? SessionRequest;
+		public async Task<IProjectSessionHandle> StartProjectSessionAsync(ProjectSessionRequest request, Action<ProjectSessionEvent> sink, CancellationToken cancellationToken)
+		{
+			await Fault();
+			SessionRequest = request;
+			// A program may write before the start has returned.
+			sink(new ProjectSessionEvent("first", false, false, null));
+			return Session = new FakeProjectSession(sink);
+		}
 		public Task AttachDebuggerAsync(int processId, CancellationToken cancellationToken)
 		{
 			lock (IdeCalls) IdeCalls.Add("attach " + processId);
@@ -730,6 +740,51 @@ public class ExtensibilityRemotingTests
 		await Eventually(() => Volatile.Read(ref host.Disposals) == 2);
 		server.Dispose();
 		Assert.Equal(2, Volatile.Read(ref host.Disposals));
+	}
+
+	[Fact]
+	public async Task ProjectSession_ReportsItsOutputAndEnd_AndIsStopped_OverTheWire()
+	{
+		var (host, server, remote, extensibility) = Connect();
+		var ct = TestContext.Current.CancellationToken;
+		var lines = new Lines();
+		var request = new ProjectSessionRequest(Full("p.csproj")) {
+			Debug = true, LaunchProfile = "https", Arguments = new[] { "a b", "" }, Environment = new Dictionary<string, string> { ["A"] = "1" },
+		};
+		var session = await extensibility.Workspaces().StartProjectSessionAsync(request, lines, ct);
+		Assert.Equal(FakeProjectSession.Id, session.ProcessId);
+		Assert.Equal((request.ProjectPath, true, true, "https"), (host.SessionRequest!.ProjectPath, host.SessionRequest.Debug, host.SessionRequest.UseLaunchProfile, host.SessionRequest.LaunchProfile));
+		Assert.Equal(request.Arguments, host.SessionRequest.Arguments);
+		Assert.Equal("1", host.SessionRequest.Environment!["A"]);
+		for (int i = 0; i < 100; i++)
+			host.Session!.Sink(new ProjectSessionEvent("line " + i, i % 2 == 1, false, null));
+		Assert.False(session.Completion.IsCompleted);
+		await session.StopAsync(ct);
+		Assert.Equal(1, host.Session!.Stops);
+		Assert.Equal(143, await session.Completion.WaitAsync(TimeSpan.FromSeconds(10), ct));
+		// All output, in order, before the end.
+		Assert.Equal(new[] { "first False" }.Concat(Enumerable.Range(0, 100).Select(i => $"line {i} {i % 2 == 1}")), lines.Items);
+		await session.StopAsync(ct);
+		Assert.Equal(1, host.Session.Stops);
+		await Assert.ThrowsAsync<ArgumentException>(() => extensibility.Workspaces().StartProjectSessionAsync(new("relative.csproj"), null, ct));
+		remote.Dispose();
+		server.Dispose();
+	}
+
+	[Fact]
+	public async Task ProjectSession_IsStopped_WhenItsExtensionGoesAway()
+	{
+		var (host, server, remote, extensibility) = Connect();
+		await extensibility.Workspaces().StartProjectSessionAsync(new(Full("p.csproj")), null, TestContext.Current.CancellationToken);
+		remote.Dispose();
+		Assert.True(SpinWait.SpinUntil(() => Volatile.Read(ref host.Session!.Stops) == 1, TimeSpan.FromSeconds(10)));
+		server.Dispose();
+	}
+
+	sealed class Lines : IProgress<ProjectSessionOutput>
+	{
+		public readonly List<string> Items = new();
+		public void Report(ProjectSessionOutput value) => Items.Add(value.Line + " " + value.IsError);
 	}
 
 	[Fact]

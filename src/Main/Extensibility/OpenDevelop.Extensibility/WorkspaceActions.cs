@@ -320,6 +320,25 @@ namespace OpenDevelop.Extensibility.Workspaces
 		}
 
 		/// <summary>
+		/// Starts a project of the open solution as it was built, with its launch profile, and follows it until it ends.
+		/// For a <see cref="ProjectLauncher"/>, and for anything else that decides itself how a project is run.
+		/// </summary>
+		/// <param name="output">Receives what the program writes, line by line and in order.</param>
+		/// <exception cref="ArgumentException">The project is not in the open solution, or is not loaded.</exception>
+		/// <exception cref="InvalidOperationException">The project cannot be started, or is to be debugged while the IDE is debugging.</exception>
+		/// <exception cref="UnauthorizedAccessException">The workspace is not trusted to run programs.</exception>
+		[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
+		public async Task<ProjectSession> StartProjectSessionAsync(ProjectSessionRequest request, IProgress<ProjectSessionOutput>? output, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(request);
+			CheckProjectPath(request.ProjectPath);
+			cancellationToken.ThrowIfCancellationRequested();
+			var session = new ProjectSession(output);
+			session.Attach(await extensibility.Host.StartProjectSessionAsync(request, session.OnEvent, cancellationToken).ConfigureAwait(false));
+			return session;
+		}
+
+		/// <summary>
 		/// Unloads a project: it stays in the solution, but is neither read nor built until it is reloaded. False when it
 		/// is unloaded already or has unsaved documents.
 		/// </summary>

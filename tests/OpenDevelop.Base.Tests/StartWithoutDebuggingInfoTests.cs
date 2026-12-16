@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 
+using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Services;
 
 using Xunit;
@@ -64,6 +65,38 @@ public sealed class StartWithoutDebuggingInfoTests : IDisposable
 		Assert.Equal(Path.Combine("/sdk11", OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet"), result.FileName);
 		Assert.Equal("\"" + dll + "\" --x", result.Arguments);
 		Assert.False(result.UseShellExecute);
+	}
+
+	[Fact]
+	public void ManagedDllWithoutApphost_KeepsAnArgumentList()
+	{
+		string dll = Touch("App.dll");
+		var psi = new ProcessStartInfo(dll);
+		psi.ArgumentList.Add("a b");
+		psi.Environment["DOTNET_ROOT"] = "/sdk11";
+		Assert.Equal(new[] { dll, "a b" }, WindowsDebugger.CreateStartWithoutDebuggingInfo(psi).ArgumentList);
+	}
+
+	// A project session: the request's variables and arguments go over the launch profile's.
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public void ProjectSession_AppliesTheRequestOverTheLaunchProfile(bool withArguments)
+	{
+		Directory.CreateDirectory(Path.Combine(_directory, "Properties"));
+		File.WriteAllText(Path.Combine(_directory, "Properties", "launchSettings.json"), """
+			{ "profiles": { "http": { "commandName": "Project", "commandLineArgs": "--from profile", "applicationUrl": "http://localhost:5000",
+			  "environmentVariables": { "A": "profile", "B": "profile" } } } }
+			""");
+		var psi = new ProcessStartInfo("App");
+		DotNetStartBehavior.ApplySession(psi, _directory, LaunchSettingsProfile.Load(_directory), new(Path.Combine(_directory, "App.csproj")) {
+			Arguments = withArguments ? new[] { "x y" } : null,
+			Environment = new System.Collections.Generic.Dictionary<string, string> { ["A"] = "request", ["ASPNETCORE_URLS"] = "http://localhost:6000" },
+		});
+		Assert.Equal(("request", "profile", "http://localhost:6000", "http"),
+			(psi.Environment["A"], psi.Environment["B"], psi.Environment["ASPNETCORE_URLS"], psi.Environment["DOTNET_LAUNCH_PROFILE"]));
+		Assert.Equal(withArguments ? "" : "--from profile", psi.Arguments);
+		Assert.Equal(withArguments ? new[] { "x y" } : Array.Empty<string>(), psi.ArgumentList);
 	}
 
 	[Fact]

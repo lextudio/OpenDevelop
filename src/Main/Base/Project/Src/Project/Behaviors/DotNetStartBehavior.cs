@@ -69,7 +69,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			switch (StartAction) {
 				case StartAction.Project:
 					var psi = CreateStartInfo(Project.OutputAssemblyFullPath, Project.Directory, StartWorkingDirectory, StartArguments);
-					UseRuntimeOfProjectSdk(psi);
+					UseRuntimeOfProjectSdk(Project, psi);
 					// dotnet run applies the project's launch profile; so does starting it here (the one the launch-target drop-down shows as selected).
 					LaunchTargetService.GetLaunchProfile(Project)?.ApplyTo(psi, Project.Directory,
 						argumentsConfigured: StartArguments.Length > 0,
@@ -125,14 +125,82 @@ namespace ICSharpCode.SharpDevelop.Project
 		}
 
 		/// <summary>
+		/// The project's output assembly as an extension asks for it (<c>StartProjectSessionAsync</c>): in the project's
+		/// folder like <c>dotnet run</c>, with the asked launch profile, and with the request's arguments and variables over
+		/// the profile's. The project's own start options (start program, arguments) are for the user's start and not used.
+		/// </summary>
+		internal static ProcessStartInfo CreateSessionStartInfo(CompilableProject project, OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest request)
+		{
+			string directory = project.Directory.ToString();
+			var psi = CreateStartInfo(project.OutputAssemblyFullPath, directory, "", "");
+			psi.WorkingDirectory = directory;
+			UseRuntimeOfProjectSdk(project, psi);
+			LaunchSettingsProfile profile = !request.UseLaunchProfile ? null
+				: request.LaunchProfile == null ? LaunchTargetService.GetLaunchProfile(project)
+				: LaunchSettingsProfile.LoadAll(directory).FirstOrDefault(p => p.Name == request.LaunchProfile);
+			ApplySession(psi, directory, profile, request);
+			return psi;
+		}
+
+		public static void ApplySession(ProcessStartInfo psi, string directory, LaunchSettingsProfile profile, OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest request)
+		{
+			profile?.ApplyTo(psi, directory, argumentsConfigured: request.Arguments != null, workingDirectoryConfigured: false);
+			foreach (string argument in request.Arguments ?? Array.Empty<string>())
+				psi.ArgumentList.Add(argument);
+			if (request.Environment != null) {
+				foreach (var variable in request.Environment)
+					psi.Environment[variable.Key] = variable.Value;
+			}
+		}
+
+		/// <summary>
+		/// The start info that runs a project's output without the debugger. A project's start info names its output assembly,
+		/// which for an SDK-style project is the managed .dll. Run the apphost beside it when there is one (what
+		/// <c>dotnet run</c> runs), or else the .dll under a dotnet host: the project SDK's root when <see cref="DotNetStartBehavior"/>
+		/// chose one (DOTNET_ROOT in the start info), otherwise the host the IDE runs on.
+		/// A program file is started with UseShellExecute false so the launch profile's environment reaches it; anything else
+		/// (a StartAction.StartURL project's URL) goes to the shell, which is what opens it in the browser.
+		/// </summary>
+		public static ProcessStartInfo CreateRunStartInfo(ProcessStartInfo processStartInfo)
+		{
+			string target = processStartInfo.FileName;
+			if (string.IsNullOrEmpty(target) || !File.Exists(target)) {
+				processStartInfo.UseShellExecute = true;
+				return processStartInfo;
+			}
+			processStartInfo.UseShellExecute = false;
+			if (!string.Equals(Path.GetExtension(target), ".dll", StringComparison.OrdinalIgnoreCase))
+				return processStartInfo;
+			string apphost = Path.ChangeExtension(target, OperatingSystem.IsWindows() ? ".exe" : null);
+			if (File.Exists(apphost)) {
+				processStartInfo.FileName = apphost;
+				return processStartInfo;
+			}
+			string dotnet = OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet";
+			string host;
+			if (processStartInfo.Environment.TryGetValue("DOTNET_ROOT", out var root) && !string.IsNullOrEmpty(root))
+				host = Path.Combine(root, dotnet);
+			else
+				host = Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") is { Length: > 0 } hostPath ? hostPath : dotnet;
+			processStartInfo.FileName = host;
+			if (processStartInfo.ArgumentList.Count > 0) {
+				processStartInfo.ArgumentList.Insert(0, target);
+				return processStartInfo;
+			}
+			string arguments = processStartInfo.Arguments;
+			processStartInfo.Arguments = "\"" + target + "\"" + (string.IsNullOrEmpty(arguments) ? string.Empty : " " + arguments);
+			return processStartInfo;
+		}
+
+		/// <summary>
 		/// A project built with an SDK other than the IDE's (net11.0 built with a pre-release SDK 11,
 		/// see DotNetSdkService.ResolveSdkForProject) needs that SDK's runtime, which may exist only in
 		/// that root - not in the machine-wide install the apphost would otherwise use. Point the
 		/// apphost at it. Every other project keeps the environment exactly as before.
 		/// </summary>
-		void UseRuntimeOfProjectSdk(ProcessStartInfo psi)
+		static void UseRuntimeOfProjectSdk(CompilableProject project, ProcessStartInfo psi)
 		{
-			var choice = ICSharpCode.SharpDevelop.Project.Sdk.DotNetSdkService.ResolveSdkForProject(Project);
+			var choice = ICSharpCode.SharpDevelop.Project.Sdk.DotNetSdkService.ResolveSdkForProject(project);
 			if (choice == null || choice.IsDefault || choice.Sdk?.RootPath == null)
 				return;
 			foreach (string name in new[] { "DOTNET_ROOT_X64", "DOTNET_ROOT_ARM64", "DOTNET_ROOT_X86" })

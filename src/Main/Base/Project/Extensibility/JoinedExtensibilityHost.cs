@@ -76,6 +76,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public void InvalidateItemBadges(string path) => inner.InvalidateItemBadges(path);
 		public Task UpdateWorkspaceAsync(IReadOnlyList<ProjectChange> changes, CancellationToken cancellationToken) => Run(() => inner.UpdateWorkspaceAsync(changes, cancellationToken));
 		public Task<WorkspaceBuildResult> BuildWorkspaceAsync(WorkspaceBuildAction action, IReadOnlyList<string> projectPaths, IReadOnlyDictionary<string, string> properties, CancellationToken cancellationToken) => Run(() => inner.BuildWorkspaceAsync(action, projectPaths, properties, cancellationToken));
+		public Task<IProjectSessionHandle> StartProjectSessionAsync(ProjectSessionRequest request, Action<ProjectSessionEvent> sink, CancellationToken cancellationToken) => Run(() => inner.StartProjectSessionAsync(request, sink, cancellationToken));
 		public Task<bool> LaunchProjectAsync(string projectPath, bool debug, CancellationToken cancellationToken) => Run(() => inner.LaunchProjectAsync(projectPath, debug, cancellationToken));
 		public Task<bool> SetProjectLoadedAsync(string projectPath, bool loaded, CancellationToken cancellationToken) => Run(() => inner.SetProjectLoadedAsync(projectPath, loaded, cancellationToken));
 		public Task<IReadOnlyDictionary<string, string>> GetProjectPropertiesAsync(string projectPath, IReadOnlyList<string> names, CancellationToken cancellationToken) => Run(() => inner.GetProjectPropertiesAsync(projectPath, names, cancellationToken));

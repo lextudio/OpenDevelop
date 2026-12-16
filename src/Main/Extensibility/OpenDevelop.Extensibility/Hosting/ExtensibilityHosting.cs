@@ -18,6 +18,22 @@ namespace OpenDevelop.Extensibility.Hosting
 		Checked,
 	}
 
+	/// <summary>What a project session reports: a line the program wrote, or (at last) that it has ended.</summary>
+	[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
+	public sealed record ProjectSessionEvent(string? Line, bool IsError, bool HasExited, int? ExitCode);
+
+	/// <summary>A running project session as the host holds it.</summary>
+	[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
+	public interface IProjectSessionHandle
+	{
+		int ProcessId { get; }
+
+		/// <summary>True before the event that says so is sent.</summary>
+		bool HasExited { get; }
+
+		Task StopAsync(CancellationToken cancellationToken);
+	}
+
 	/// <summary>
 	/// Implemented by the IDE, not by extensions: the services the API areas are built on. Every member may be called
 	/// on any thread.
@@ -202,6 +218,13 @@ namespace OpenDevelop.Extensibility.Hosting
 
 		/// <summary>Builds and starts a project, or the startup projects for null; whether it was started.</summary>
 		Task<bool> LaunchProjectAsync(string? projectPath, bool debug, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host does not start projects.");
+
+		/// <summary>
+		/// Starts a project as it was built. <paramref name="sink"/> is called in order, from any thread and without waiting,
+		/// with each line of output and at last with the end of the program; it may be called before this returns.
+		/// </summary>
+		Task<IProjectSessionHandle> StartProjectSessionAsync(OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest request, Action<ProjectSessionEvent> sink, CancellationToken cancellationToken)
 			=> throw new NotSupportedException("This host does not start projects.");
 
 		/// <summary>Reloads or unloads a project; whether that was done.</summary>

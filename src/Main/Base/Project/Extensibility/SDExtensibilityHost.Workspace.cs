@@ -17,6 +17,8 @@ using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Project.Commands;
 using ICSharpCode.SharpDevelop.Workbench;
 using NuGet.Versioning;
+using ICSharpCode.SharpDevelop.Debugging;
+using OpenDevelop.Extensibility.Hosting;
 using OpenDevelop.Extensibility.Workspaces;
 
 namespace ICSharpCode.SharpDevelop.Extensibility
@@ -488,6 +490,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}
 #pragma warning restore OD0001
 			return true;
+		}
+
+		public async Task<IProjectSessionHandle> StartProjectSessionAsync(ProjectSessionRequest request, Action<ProjectSessionEvent> sink, CancellationToken cancellationToken)
+		{
+			await SD.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
+			RequireSolution();
+			IProject project = RequireProject(request.ProjectPath);
+			RequireTrust(TrustCapability.RunProgram);
+			return await ProjectSessions.StartAsync(project, request, sink, cancellationToken);
 		}
 
 		public Task<bool> SetProjectLoadedAsync(string projectPath, bool loaded, CancellationToken cancellationToken)

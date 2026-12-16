@@ -99,6 +99,10 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<Workspaces.CustomToolOutput> RunCustomToolAsync(string customToolType, Workspaces.CustomToolInput input, CancellationToken cancellationToken)
 			=> server.RunCustomToolAsync(customToolType, input, cancellationToken);
 
+		/// <inheritdoc cref="ExtensibilityHostServer.LaunchProjectWithAsync"/>
+		public Task<bool> LaunchProjectWithAsync(string launcherType, Workspaces.ProjectLaunchContext context, CancellationToken cancellationToken)
+			=> server.LaunchProjectWithAsync(launcherType, context, cancellationToken);
+
 		/// <inheritdoc cref="ExtensibilityHostServer.ExecuteCommandAsync"/>
 		public Task ExecuteCommandAsync(string commandType, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken)
 			=> server.ExecuteCommandAsync(commandType, activeDocumentPath, selectedPath, cancellationToken);

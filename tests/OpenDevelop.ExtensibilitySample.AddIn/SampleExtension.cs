@@ -586,6 +586,22 @@ public static class SampleTemplates
 // A custom tool: a .odsample item whose Generator metadata is "OdSampleGenerator" gets a .Designer file with a class
 // that holds the input's text, in the project's language. It also says which process generated it.
 [Contribution]
+public sealed class SampleProjectLauncher : OpenDevelop.Extensibility.Workspaces.ProjectLauncher
+{
+	public override OpenDevelop.Extensibility.Workspaces.ProjectLauncherConfiguration ProjectLauncherConfiguration => new("OpenDevelop.Sample.Launched");
+
+	public override async Task<bool> LaunchAsync(OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext context, CancellationToken cancellationToken)
+	{
+		if (!context.Debug)
+			return false;
+		await Extensibility.Workspaces().StartProjectSessionAsync(new(context.ProjectPath) {
+			Environment = new Dictionary<string, string> { ["SAMPLE_LAUNCHER"] = Environment.ProcessId.ToString() },
+		}, null, cancellationToken);
+		return true;
+	}
+}
+
+[Contribution]
 public sealed class SampleCustomTool : OpenDevelop.Extensibility.Workspaces.CustomTool
 {
 	public override OpenDevelop.Extensibility.Workspaces.CustomToolConfiguration CustomToolConfiguration => new("OdSampleGenerator", ".odsample");

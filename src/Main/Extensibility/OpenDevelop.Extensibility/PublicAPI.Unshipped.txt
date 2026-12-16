@@ -3629,3 +3629,67 @@ abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineComple
 [ODEXT003]virtual OpenDevelop.Extensibility.Editor.QuickInfoSource.QuickInfoSourceConfiguration.get -> OpenDevelop.Extensibility.Editor.QuickInfoSourceConfiguration!
 [ODEXT003]OpenDevelop.Extensibility.Shell.TerminalRequest.Environment.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
 [ODEXT003]OpenDevelop.Extensibility.Shell.TerminalRequest.Environment.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext.Debug.get -> bool
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext.Debug.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext.Deconstruct(out string! ProjectPath, out bool Debug) -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext.Equals(OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext? other) -> bool
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext.ProjectLaunchContext(string! ProjectPath, bool Debug) -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext.ProjectPath.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext.ProjectPath.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext.ProjectsWithBreakpoints.get -> System.Collections.Generic.IReadOnlyList<string!>!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext.ProjectsWithBreakpoints.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectLauncher
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectLauncher.ProjectLauncher() -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectLauncherConfiguration
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectLauncherConfiguration.PackagesOrSdks.get -> System.Collections.Generic.IReadOnlyList<string!>!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectLauncherConfiguration.ProjectLauncherConfiguration(params string![]! packagesOrSdks) -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectSession
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectSession.Completion.get -> System.Threading.Tasks.Task<int?>!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectSession.ProcessId.get -> int
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectSession.StopAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectSessionOutput
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectSessionOutput.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.ProjectSessionOutput!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectSessionOutput.Deconstruct(out string! Line, out bool IsError) -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectSessionOutput.Equals(OpenDevelop.Extensibility.Workspaces.ProjectSessionOutput? other) -> bool
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectSessionOutput.IsError.get -> bool
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectSessionOutput.IsError.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectSessionOutput.Line.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectSessionOutput.Line.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectSessionOutput.ProjectSessionOutput(string! Line, bool IsError) -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest.<Clone>$() -> OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest.Arguments.get -> System.Collections.Generic.IReadOnlyList<string!>?
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest.Arguments.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest.Debug.get -> bool
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest.Debug.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest.Deconstruct(out string! ProjectPath) -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest.Environment.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest.Environment.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest.Equals(OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest? other) -> bool
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest.LaunchProfile.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest.LaunchProfile.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest.ProjectPath.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest.ProjectPath.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest.ProjectSessionRequest(string! ProjectPath) -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest.UseLaunchProfile.get -> bool
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest.UseLaunchProfile.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.WorkspacesExtensibility.StartProjectSessionAsync(OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest! request, System.IProgress<OpenDevelop.Extensibility.Workspaces.ProjectSessionOutput!>? output, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Workspaces.ProjectSession!>!
+[ODEXT003]abstract OpenDevelop.Extensibility.Workspaces.ProjectLauncher.LaunchAsync(OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+[ODEXT003]abstract OpenDevelop.Extensibility.Workspaces.ProjectLauncher.ProjectLauncherConfiguration.get -> OpenDevelop.Extensibility.Workspaces.ProjectLauncherConfiguration!
+[ODEXT003]override OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext.Equals(object? obj) -> bool
+[ODEXT003]override OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext.GetHashCode() -> int
+[ODEXT003]override OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext.ToString() -> string!
+[ODEXT003]override OpenDevelop.Extensibility.Workspaces.ProjectSessionOutput.Equals(object? obj) -> bool
+[ODEXT003]override OpenDevelop.Extensibility.Workspaces.ProjectSessionOutput.GetHashCode() -> int
+[ODEXT003]override OpenDevelop.Extensibility.Workspaces.ProjectSessionOutput.ToString() -> string!
+[ODEXT003]override OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest.Equals(object? obj) -> bool
+[ODEXT003]override OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest.GetHashCode() -> int
+[ODEXT003]override OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest.ToString() -> string!
+[ODEXT003]static OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext.operator !=(OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext? left, OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext.operator ==(OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext? left, OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Workspaces.ProjectSessionOutput.operator !=(OpenDevelop.Extensibility.Workspaces.ProjectSessionOutput? left, OpenDevelop.Extensibility.Workspaces.ProjectSessionOutput? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Workspaces.ProjectSessionOutput.operator ==(OpenDevelop.Extensibility.Workspaces.ProjectSessionOutput? left, OpenDevelop.Extensibility.Workspaces.ProjectSessionOutput? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest.operator !=(OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest? left, OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest.operator ==(OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest? left, OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest? right) -> bool

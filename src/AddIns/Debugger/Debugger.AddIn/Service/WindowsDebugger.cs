@@ -302,6 +302,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				CurrentSession.SymbolsNeeded += SessionSymbolsNeeded;
 				CurrentSession.BreakpointChanged += SessionBreakpointChanged;
 				CurrentSession.OutputReceived += PrintDebugMessage;
+				CurrentSession.DebuggeeOutputReceived += OnDebuggeeOutput;
 
 				string targetPath = processStartInfo.FileName;
 				if (string.IsNullOrEmpty(targetPath) || !File.Exists(targetPath)) {
@@ -951,31 +952,7 @@ namespace ICSharpCode.SharpDevelop.Services
 		/// is what opens it in the browser.
 		/// </summary>
 		public static ProcessStartInfo CreateStartWithoutDebuggingInfo(ProcessStartInfo processStartInfo)
-		{
-			string target = processStartInfo.FileName;
-			if (string.IsNullOrEmpty(target) || !File.Exists(target)) {
-				processStartInfo.UseShellExecute = true;
-				return processStartInfo;
-			}
-			processStartInfo.UseShellExecute = false;
-			if (!string.Equals(Path.GetExtension(target), ".dll", StringComparison.OrdinalIgnoreCase))
-				return processStartInfo;
-			string apphost = Path.ChangeExtension(target, OperatingSystem.IsWindows() ? ".exe" : null);
-			if (File.Exists(apphost)) {
-				processStartInfo.FileName = apphost;
-				return processStartInfo;
-			}
-			string dotnet = OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet";
-			string host;
-			if (processStartInfo.Environment.TryGetValue("DOTNET_ROOT", out var root) && !string.IsNullOrEmpty(root))
-				host = Path.Combine(root, dotnet);
-			else
-				host = Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") is { Length: > 0 } hostPath ? hostPath : dotnet;
-			string arguments = processStartInfo.Arguments;
-			processStartInfo.FileName = host;
-			processStartInfo.Arguments = "\"" + target + "\"" + (string.IsNullOrEmpty(arguments) ? string.Empty : " " + arguments);
-			return processStartInfo;
-		}
+			=> DotNetStartBehavior.CreateRunStartInfo(processStartInfo);
 
 		// The session the user asked to stop, so StartAsync can tell that from the adapter dying
 		volatile DapSession stopRequestedFor;

@@ -826,6 +826,32 @@ public class AddInManifestGeneratorTests
 		Assert.Contains("\"" + AddInManifestGenerator.CustomToolsPath + "\"", service);
 	}
 
+	[Contribution]
+	public sealed class TestProjectLauncher : OpenDevelop.Extensibility.Workspaces.ProjectLauncher
+	{
+		public override OpenDevelop.Extensibility.Workspaces.ProjectLauncherConfiguration ProjectLauncherConfiguration => new("Some.Package", "Some.Sdk");
+
+		public override Task<bool> LaunchAsync(OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext context, CancellationToken cancellationToken)
+			=> throw new NotSupportedException();
+	}
+
+	[Fact]
+	public void ProjectLaunchers_BecomeCodons_ForTheProjectsWithTheirPackagesOrSdks()
+	{
+		Assert.Equal(ExtensionProjectLauncher.AddInPath, AddInManifestGenerator.ProjectLaunchersPath);
+		XElement codon = Assert.Single(Generate().Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.ProjectLaunchersPath).Elements("ProjectLauncher"));
+		Assert.Equal((typeof(TestProjectLauncher).FullName, "Some.Package;Some.Sdk"), ((string?)codon.Attribute("class"), (string?)codon.Attribute("packagesOrSdks")));
+
+		var launcher = new ExtensionProjectLauncher(() => typeof(TestProjectLauncher), (string?)codon.Attribute("packagesOrSdks"));
+		bool Applies(string project) => launcher.AppliesTo(ProjectFileFacts.Parse(XDocument.Parse(project)));
+		Assert.True(Applies("<Project Sdk='Microsoft.NET.Sdk'><ItemGroup><PackageReference Include='some.package' Version='1' /></ItemGroup></Project>"));
+		Assert.True(Applies("<Project Sdk='Some.Sdk/13.0.1' />"));
+		Assert.True(Applies("<Project Sdk='Microsoft.NET.Sdk'><Sdk Name='Some.Sdk' Version='9.0.0' /></Project>"));
+		Assert.False(Applies("<Project Sdk='Microsoft.NET.Sdk'><ItemGroup><PackageReference Include='Some.Package.More' /></ItemGroup></Project>"));
+		Assert.False(Applies("<Project />"));
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Workspaces.ProjectLauncherConfiguration());
+	}
+
 	[Theory]
 	[InlineData("/p/Settings.settings", "", ".Designer.cs", "/p/Settings.Designer.cs")]
 	[InlineData("/p/Settings.settings", "Settings.Designer.cs", ".Designer.cs", "/p/Settings.Designer.cs")]

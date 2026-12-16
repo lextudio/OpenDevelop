@@ -216,6 +216,30 @@ project file that was not generated from the input. The sample's `OdSampleGenera
 by `ExtensionProcessHostTests.Factory_RunsACustomTool_InTheAddInHost` and in the IDE by
 `WorkbenchTests.ExtensionCustomTool_GeneratesCodeWhenTheItemIsSaved`.
 
+### 8c-2. Project launchers and project sessions
+
+VS: `IDebugLaunchProvider`/`IVsDebuggableProjectCfg` decide how F5 starts a project; Aspire support runs several at once.
+
+OpenDevelop: a `[Contribution]` `ProjectLauncher` (`OpenDevelop.Extensibility.Workspaces`) names NuGet packages or SDKs
+(`ProjectLauncherConfiguration`). After the IDE's own build, F5 and Ctrl+F5 on a startup project that has one of them call
+`LaunchAsync(ProjectLaunchContext, ct)` with the project, whether to debug, and the projects that hold breakpoints.
+Returning false leaves the start to the IDE; an exception is shown to the user. A multiple-startup run
+asks for each project it starts; *Start Hot Reload* does not ask. The generator writes a `ProjectLauncher` codon (`/SharpDevelop/Workbench/ProjectLaunchers`), which the IDE reads as an
+`ExtensionProjectLauncher`; `LaunchFactory` (set at startup) runs the class in process or in the add-in host
+(`IExtensionProcessRpc.LaunchProjectWithAsync`).
+
+`Workspaces().StartProjectSessionAsync(ProjectSessionRequest, IProgress<ProjectSessionOutput>, ct)` starts a project of the
+solution as it was built, with a launch profile, arguments and an environment (which wins over the profile's), under the
+debugger or not. The `ProjectSession` has the process id, a `Completion` with the exit code, and `StopAsync`. It needs trust to
+run programs. In the IDE, `ProjectSessions` holds them: all live sessions are one run, registered as an external debug session, so F5 does
+not start a second run, and Stop, closing the solution or the end of the add-in host ends them all. A program without the
+debugger is asked to end (SIGTERM) and killed after ten seconds, on Windows at once; only that program, because what it started may
+clean up after it. The debugger takes one session at a time, and a second request with `Debug` fails.
+
+Tests: `ExtensionProcessHostTests`, `ExtensibilityRemotingTests` and `AddInManifestGeneratorTests` (with the sample's
+`SampleProjectLauncher`), `StartWithoutDebuggingInfoTests` for the start information. The Aspire add-in in
+`../opendevelop-addins` is the first user, and its `AspireJourneyTests` run both in the IDE.
+
 ### 8d. Templates
 
 VS: an extension ships item and project templates that the New Item and New Project dialogs list.

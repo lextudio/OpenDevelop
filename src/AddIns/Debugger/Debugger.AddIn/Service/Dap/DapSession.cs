@@ -133,6 +133,8 @@ namespace Debugger.AddIn.Service.Dap
 		public event Action Continued;
 		public event Action Exited;
 		public event Action<string> OutputReceived;
+		/// <summary>A line of a program this session started itself, and whether it came from standard error; also reported as <see cref="OutputReceived"/>.</summary>
+		public event Action<string, bool> DebuggeeOutputReceived;
 		/// <summary>
 		/// The adapter (started with decompileExternalCode=false) needs symbols for a module without a PDB and is waiting for
 		/// <see cref="LoadSymbolsAsync"/>. Raised on the adapter's reader thread: do not block in a handler.
@@ -533,12 +535,16 @@ namespace Debugger.AddIn.Service.Dap
 			var process = new Process { StartInfo = processStartInfo, EnableRaisingEvents = true };
 			process.Start();
 			process.OutputDataReceived += (s, e) => {
-				if (!string.IsNullOrEmpty(e.Data))
+				if (!string.IsNullOrEmpty(e.Data)) {
 					OutputReceived?.Invoke(e.Data + Environment.NewLine);
+					DebuggeeOutputReceived?.Invoke(e.Data, false);
+				}
 			};
 			process.ErrorDataReceived += (s, e) => {
-				if (!string.IsNullOrEmpty(e.Data))
+				if (!string.IsNullOrEmpty(e.Data)) {
 					OutputReceived?.Invoke(e.Data + Environment.NewLine);
+					DebuggeeOutputReceived?.Invoke(e.Data, true);
+				}
 			};
 			process.BeginOutputReadLine();
 			process.BeginErrorReadLine();
