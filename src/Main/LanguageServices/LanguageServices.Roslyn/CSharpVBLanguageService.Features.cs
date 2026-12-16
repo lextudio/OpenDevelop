@@ -472,23 +472,22 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 			return crlf > lf ? "\r\n" : "\n";
 		}
 
-		/// <summary>The same change, with neither end between the two characters of a CRLF. Roslyn compares characters, so where its LF
-		/// meets a CRLF of the file it can replace the CR alone.</summary>
+		/// <summary>The same change without half a line end at either side. Roslyn compares characters, so where its line end meets the
+		/// other kind in the file, a change can replace only the CR of a CRLF, or put a CR in front of an LF that stays.</summary>
 		static RoslynTextChange WithWholeLineEnds(SourceText text, RoslynTextChange change)
 		{
 			bool Splits(int position) => position > 0 && position < text.Length && text[position - 1] == '\r' && text[position] == '\n';
 			int start = change.Span.Start, end = change.Span.End;
-			if (start == end)
-				return change;
 			string newText = change.NewText ?? string.Empty;
-			if (Splits(end)) {
-				end--;
-				if (newText.EndsWith('\r'))
-					newText = newText[..^1];
-			}
-			if (Splits(start)) {
-				start--;
-				newText = "\r" + newText;
+			if (end < text.Length && text[end] == '\n' && newText.EndsWith('\r'))
+				newText = newText[..^1];
+			if (start < end) {
+				if (Splits(end))
+					end--;
+				if (Splits(start)) {
+					start--;
+					newText = "\r" + newText;
+				}
 			}
 			return new RoslynTextChange(RoslynTextSpan.FromBounds(start, end), newText);
 		}

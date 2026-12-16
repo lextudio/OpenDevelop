@@ -72,6 +72,29 @@ public sealed class RoslynLanguageFeatureTests : IDisposable
         Assert.Equal("class A\n{\n\tpublic override string ToString()\n\t{\n\t\treturn base.ToString();\n\t}\n}\n".Replace("\n", lineEnd), text);
     }
 
+    // Roslyn writes CRLF into an LF file here on every operating system, as it does on Windows without an .editorconfig.
+    [Fact]
+    public async Task ACompletedOverrideLeavesTheLineEndBehindItAlone()
+    {
+        var directory = Directory.CreateTempSubdirectory("RoslynLineEnd-");
+        try {
+            string file = Path.Combine(directory.FullName, "A.cs"), project = Path.Combine(directory.FullName, "A.csproj");
+            const string source = "class A\n{\n\toverride \n}\n";
+            await File.WriteAllTextAsync(Path.Combine(directory.FullName, ".editorconfig"), "root = true\n[*.cs]\nend_of_line = crlf\n", Token);
+            await File.WriteAllTextAsync(file, source, Token);
+            await service.LoadProjectAsync(new LanguageServiceProjectSnapshot(project, "C#", [file], ManagedReferences.TrustedPlatform().ToArray(), [], [], null, null), Token);
+            var id = new DocumentId(file);
+            await service.UpsertDocumentAsync(id, source, Token);
+            var item = (await service.GetCompletionsAsync(id, source.IndexOf(" \n", StringComparison.Ordinal) + 1, ' ', Token)).Items.First(i => i.DisplayText.StartsWith("ToString", StringComparison.Ordinal));
+
+            var resolved = await service.ResolveCompletionAsync(item, Token);
+
+            Assert.EndsWith("\t{\r\n\t\treturn base.ToString();\r\n\t}\n}\n", Apply(source, new TextEdit(resolved.ReplacementSpan!.Value, resolved.InsertionText)));
+        } finally {
+            directory.Delete(true);
+        }
+    }
+
     [Theory]
     [InlineData("\n")]
     [InlineData("\r\n")]
