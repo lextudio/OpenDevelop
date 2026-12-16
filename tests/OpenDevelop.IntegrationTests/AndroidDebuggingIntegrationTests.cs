@@ -118,6 +118,41 @@ public sealed class AndroidDebuggingIntegrationTests
 		}
 	}
 
+	[Fact]
+	public async Task AndroidApp_IsDebuggedBesideAConsoleProgram_AndLeavesTheDeviceCleanWhenItEndsFirst()
+	{
+		const string package = "com.opendevelop.androidruntest";
+		string? located = FindAdb();
+		Assert.SkipUnless(located != null, "The Android SDK platform tools (adb) are not installed; set ANDROID_HOME/ANDROID_SDK_ROOT or put adb on PATH.");
+		string adb = located!;
+		var devices = (await CommandAsync(adb, "devices")).Split('\n').Select(line => line.TrimEnd()).Where(line => line.EndsWith("\tdevice", StringComparison.Ordinal)).ToArray();
+		Assert.SkipUnless(devices.Length == 1, "Exactly one Android device must be connected.");
+		string serial = devices[0].Split('\t')[0];
+
+		using var work = new IsolatedWorkspace("od-android-run");
+		using var ide = await IsolatedIde.StartAsync(work.Config);
+		foreach (var candidate in SdkRootCandidates.WithSdk11())
+			await ide.InvokeAsync("od.sdk.add-custom-root", candidate);
+		var (root, version) = FindSdk((await ide.InvokeAsync("od.sdk.list")).GetProperty("sdks"));
+		Assert.SkipWhen(root == null, "No SDK 11 root with the Android workload is installed.");
+		await SdkRootCandidates.SelectAsync(ide, root!);
+		work.Write("global.json", "{\"sdk\":{\"version\":\"" + version + "\",\"allowPrerelease\":true,\"rollForward\":\"disable\"}}");
+		work.Write("AndroidApp/AndroidApp.csproj", $"<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net11.0-android</TargetFramework><SupportedOSPlatformVersion>24</SupportedOSPlatformVersion><OutputType>Exe</OutputType><ApplicationId>{package}</ApplicationId></PropertyGroup></Project>");
+		// F5 builds the solution before the launch, which does not know where the IDE's Android SDK is as the launch's own build does.
+		work.Write("AndroidApp/Directory.Build.props", $"<Project><PropertyGroup><AndroidSdkDirectory>{Path.GetDirectoryName(Path.GetDirectoryName(adb))}</AndroidSdkDirectory></PropertyGroup></Project>");
+		string source = work.Write("AndroidApp/MainActivity.cs", "using Android.App;\nusing Android.OS;\nnamespace AndroidApp;\n[Activity(Label = \"AndroidApp\", MainLauncher = true)]\npublic class MainActivity : Activity\n{\n    protected override void OnCreate(Bundle state)\n    {\n        base.OnCreate(state);\n        int answer = 123;\n        Android.Util.Log.Info(\"AndroidApp\", answer.ToString());\n    }\n}\n");
+		string forwards = NormalizeForwards(await CommandAsync(adb, "-s " + serial + " forward --list"));
+
+		await MobileStartupRun.CheckAsync(ide, work.Root, "AndroidApp", source, 10,
+			endApp: () => CommandAsync(adb, "-s " + serial + " shell am force-stop " + package),
+			afterAppEnded: async () => {
+				Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+					!(await CommandAsync(adb, "-s " + serial + " shell dumpsys activity processes")).Contains("mDebugApp=" + package, StringComparison.Ordinal)
+					&& NormalizeForwards(await CommandAsync(adb, "-s " + serial + " forward --list")) == forwards, TimeSpan.FromSeconds(15)),
+					"The ended app left its debug setting or its adb forward while the other program was still debugged.");
+			});
+	}
+
 	/// <summary>
 	/// Builds and debugs the OpenAvalon ProGPU Android package host, rather than a designer preview.
 	/// Its NuGet.config maps every ProGPU dependency to the synchronized local closure and uses a

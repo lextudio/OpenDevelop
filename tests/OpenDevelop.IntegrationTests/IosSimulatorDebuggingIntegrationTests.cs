@@ -89,6 +89,27 @@ public sealed class IosSimulatorDebuggingIntegrationTests
         }
     }
 
+    [Fact]
+    public async Task IosApp_IsDebuggedBesideAConsoleProgram_OfTheSameRun()
+    {
+        Assert.SkipUnless(OperatingSystem.IsMacOS(), "The iOS Simulator exists on macOS only.");
+        Assert.SkipUnless(await HasIphoneSimulatorAsync(), "No available iPhone simulator (xcrun simctl).");
+
+        using var work = new IsolatedWorkspace("od-ios-run");
+        using var ide = await IsolatedIde.StartAsync(work.Config);
+        foreach (var candidate in SdkRootCandidates.WithSdk11())
+            await ide.InvokeAsync("od.sdk.add-custom-root", candidate);
+        var (sdkRoot, sdkVersion) = FindSdk11WithIosWorkload(await ide.InvokeAsync("od.sdk.list"));
+        Assert.SkipWhen(sdkRoot == null, "No SDK 11 root with the .NET 11 iOS workload is installed (packs/Microsoft.iOS.Sdk.net11.0_*).");
+        await SdkRootCandidates.SelectAsync(ide, sdkRoot!);
+
+        var (_, appDelegate, breakLine) = await CreateIosAppAsync(work.Root, sdkRoot!, sdkVersion!);
+        await MobileStartupRun.CheckAsync(ide, work.Root, "IosApp", appDelegate, breakLine, endApp: async () => {
+            using var terminate = Process.Start("/usr/bin/xcrun", ["simctl", "terminate", "booted", "com.companyname.IosApp"]);
+            await terminate.WaitForExitAsync(TestContext.Current.CancellationToken);
+        });
+    }
+
     /// <summary>
     /// Exercises the debugger against the OpenAvalon ProGPU iOS package only. This intentionally
     /// does not start a Designer device-preview host; the generated NuGet.config maps ProGPU IDs
