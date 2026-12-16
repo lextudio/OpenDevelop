@@ -2405,20 +2405,21 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                 : options;
         }
 
-        static IEnumerable<MetadataReference> CreateDefaultMetadataReferences()
-        {
-            var assemblies = new[]
-            {
-                typeof(object).Assembly,
-                typeof(Console).Assembly,
-                typeof(Enumerable).Assembly,
-                typeof(Task).Assembly,
-                typeof(System.Runtime.GCSettings).Assembly
-            };
+        /// <summary>
+        /// The .NET this host runs on, for loose files and for projects whose references are not resolved yet. All of it:
+        /// System.Console alone refers to System.Runtime, and without that every call of it is an error (CS0012).
+        /// </summary>
+        static IEnumerable<MetadataReference> CreateDefaultMetadataReferences() => s_frameworkAssemblies.Value.Select(GetMetadataReference);
 
-            return assemblies
-                .Where(assembly => !string.IsNullOrEmpty(assembly.Location))
-                .Select(assembly => MetadataReference.CreateFromFile(assembly.Location));
+        static readonly Lazy<string[]> s_frameworkAssemblies = new(() =>
+            Directory.GetFiles(Path.GetDirectoryName(typeof(object).Assembly.Location)!, "*.dll").Where(IsManagedAssembly).ToArray());
+
+        // On Windows the folder also holds native DLLs, which the compiler rejects (CS0009).
+        static bool IsManagedAssembly(string path)
+        {
+            using var stream = File.OpenRead(path);
+            using var reader = new System.Reflection.PortableExecutable.PEReader(stream);
+            return reader.HasMetadata;
         }
 
         // One MetadataReference per file for the whole host, not one per project that references

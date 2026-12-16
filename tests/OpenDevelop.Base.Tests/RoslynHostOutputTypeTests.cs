@@ -88,6 +88,22 @@ public sealed class RoslynHostOutputTypeTests : IDisposable
 		Assert.Empty(await DiagnosticsAsync(source));
 	}
 
+	/// <summary>A loose file, and a project whose references are not resolved yet, are analysed against the running .NET.</summary>
+	[Theory]
+	[InlineData(null, "cs", "using System; using System.Linq; class A { void M() { Console.WriteLine(new[] { 1 }.Sum() + 1.5m); } }")]
+	[InlineData("C#", "cs", "using System; class A { void M() { Console.WriteLine(new System.Net.Http.HttpClient()); } }")]
+	[InlineData("Visual Basic", "vb", "Class A\nSub M()\nSystem.Console.WriteLine(Microsoft.VisualBasic.Strings.Len(\"a\"))\nEnd Sub\nEnd Class\n")]
+	public async Task WithoutResolvedReferences_TheFrameworkIsKnown(string? language, string extension, string text)
+	{
+		var source = Path.Combine(directory.FullName, "Early." + extension);
+		await File.WriteAllTextAsync(source, text, token);
+		if (language is null)
+			await protocol.TextDocumentDidChangeAsync(new TextDocumentIdentifier(source), text, token);
+		else
+			await protocol.RoslynProjectLoadAsync(new LanguageServiceProjectSnapshot(ProjectPath("Early", language), language, [source], [], [], [], null, null), token);
+		Assert.Empty(await DiagnosticsAsync(source));
+	}
+
 	/// <summary>Roslyn refuses a project reference to a netmodule compilation, so a module is analysed as a library.</summary>
 	[Theory]
 	[InlineData("Module")]
