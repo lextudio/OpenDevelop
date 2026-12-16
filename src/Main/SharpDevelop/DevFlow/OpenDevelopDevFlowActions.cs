@@ -3618,9 +3618,6 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			if (debugger == null) {
 				return JsonSerializer.Serialize(new { attached = false, error = "Debugger service not available." });
 			}
-			if (debugger.IsDebugging) {
-				return JsonSerializer.Serialize(new { attached = false, error = "Already debugging." });
-			}
 			int stopSequence = GetIntProperty(debugger, "CurrentStopSequence");
 			var wait = waitForStop ? WaitForStopAsync(debugger, timeoutSeconds, stopSequence) : Task.FromResult(true);
 			await InvokeTaskAsync(debugger, "AttachAsync", processId);

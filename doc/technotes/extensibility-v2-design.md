@@ -234,7 +234,8 @@ debugger or not. The `ProjectSession` has the process id, a `Completion` with th
 run programs. In the IDE, `ProjectSessions` holds them: all live sessions are one run, registered as an external debug session, so F5 does
 not start a second run, and Stop, closing the solution or the end of the add-in host ends them all. A program without the
 debugger is asked to end (SIGTERM) and killed after ten seconds, on Windows at once; only that program, because what it started may
-clean up after it. The debugger takes one session at a time, and a second request with `Debug` fails.
+clean up after it. Several sessions can be debugged at once, each with a debug adapter of its own (`IDebuggerService.StartProcessAsync`;
+`doc/technotes/debugging.md`, "Several programs at once"). Restart ends the whole run and starts the startup project again.
 
 Tests: `ExtensionProcessHostTests`, `ExtensibilityRemotingTests` and `AddInManifestGeneratorTests` (with the sample's
 `SampleProjectLauncher`), `StartWithoutDebuggingInfoTests` for the start information. The Aspire add-in in

@@ -108,6 +108,8 @@ namespace Debugger.AddIn.Service.Dap
 		// timed out" - the evidence is in the adapter, nobody is reading it. The file is deleted when
 		// the session ends without incident, so the steady state is no leftover.
 		string adapterLogPath;
+		// Several sessions can start within a millisecond
+		static int adapterLogNumber;
 		bool adapterLogReported;
 
 		string launchTarget;
@@ -1273,7 +1275,7 @@ namespace Debugger.AddIn.Service.Dap
 					} catch (UnauthorizedAccessException) {
 					}
 				}
-				return Path.Combine(directory, $"sharpdbg-{DateTime.Now:yyyyMMdd-HHmmssfff}-pid{Environment.ProcessId}.log");
+				return Path.Combine(directory, $"sharpdbg-{DateTime.Now:yyyyMMdd-HHmmssfff}-pid{Environment.ProcessId}-{Interlocked.Increment(ref adapterLogNumber)}.log");
 			} catch (IOException) {
 				return null;
 			} catch (UnauthorizedAccessException) {

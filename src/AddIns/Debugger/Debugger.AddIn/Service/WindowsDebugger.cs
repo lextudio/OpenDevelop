@@ -49,9 +49,29 @@ namespace ICSharpCode.SharpDevelop.Services
 	{
 		public static WindowsDebugger Instance { get; private set; }
 
-		public static DapSession CurrentSession { get; private set; }
-		public static DapThreadInfo CurrentThread { get; set; }
-		public static DapStackFrameInfo CurrentStackFrame { get; set; }
+		// Every program being debugged, each with an adapter process of its own, and the one the pads show.
+		static readonly DebugFocus<DebugTarget> focus = new();
+
+		/// <summary>The program the pads and the Continue and Step commands belong to.</summary>
+		public static DebugTarget CurrentTarget => focus.Current;
+
+		public static IReadOnlyList<DebugTarget> Targets => focus.Items;
+
+		/// <summary>Programs were added or ended, run on or stopped, or another became the current one. On the main thread.</summary>
+		public static event Action TargetsChanged;
+
+		public static DapSession CurrentSession => focus.Current?.Session;
+
+		public static DapThreadInfo CurrentThread {
+			get { return focus.Current?.Thread; }
+			set { if (focus.Current is { } target) target.Thread = value; }
+		}
+
+		public static DapStackFrameInfo CurrentStackFrame {
+			get { return focus.Current?.Frame; }
+			set { if (focus.Current is { } target) target.Frame = value; }
+		}
+
 		static int currentStopSequence;
 		Debugger.AddIn.Android.AndroidDebugSession androidSession;
 
@@ -138,6 +158,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			public bool BreakAtBeginning;
 		}
 		SessionStart currentSessionStart;
+		DebugTarget currentSessionStartTarget;
 
 		/// <summary>
 		/// Restart the current debug session (relaunch or re-attach). A debuggee the IDE started itself is stopped and
@@ -146,30 +167,25 @@ namespace ICSharpCode.SharpDevelop.Services
 		/// </summary>
 		public async Task RestartAsync()
 		{
-			var session = CurrentSession;
-			if (session == null) {
+			var target = CurrentTarget;
+			if (target == null) {
+				return;
+			}
+			if (target.IsOwned) {
+				// Started for an extension, which knows what else belongs to the run.
+				await ProjectSessions.RestartAsync();
 				return;
 			}
 			var start = currentSessionStart;
-			if (session.OwnsDebuggeeProcess && start != null) {
-				stopRequestedFor = session;
-				// The old session's late events (its adapter's process exit, a last "terminated") must not reach this
-				// debugger once the new session is current: SessionExited would drop the new one.
-				session.Started -= SessionStarted;
-				session.Stopped -= SessionStopped;
-				session.Continued -= SessionContinued;
-				session.Exited -= SessionExited;
-				session.SymbolsNeeded -= SessionSymbolsNeeded;
-				session.BreakpointChanged -= SessionBreakpointChanged;
-				session.OutputReceived -= PrintDebugMessage;
-				session.Stop();
-				SessionExited();
+			if (target.Session.OwnsDebuggeeProcess && start != null && ReferenceEquals(target, currentSessionStartTarget)) {
+				StopTarget(target);
 				BreakAtBeginning = start.BreakAtBeginning;
-				OnDebugStarting(EventArgs.Empty);
+				if (focus.Current == null)
+					OnDebugStarting(EventArgs.Empty);
 				await StartAsync(start.StartInfo).ConfigureAwait(false);
 				return;
 			}
-			await session.RestartAsync().ConfigureAwait(false);
+			await target.Session.RestartAsync().ConfigureAwait(false);
 		}
 
 		/// <summary>"Set Next Statement": move the instruction pointer to the first goto target on
@@ -213,14 +229,14 @@ namespace ICSharpCode.SharpDevelop.Services
 		public WindowsDebugger()
 		{
 			Instance = this;
-			HotReloadService.DebuggerDeltaApplierFactory = () => new SharpDbgDeltaApplier(() => CurrentSession);
+			HotReloadService.DebuggerDeltaApplierFactory = () => new SharpDbgDeltaApplier(() => Targets.FirstOrDefault(t => t.Session.EnableEditAndContinue)?.Session ?? CurrentSession);
 		}
 
 		string errorDebugging = "${res:XML.MainMenu.DebugMenu.Error.Debugging}";
 		string errorNotDebugging = "${res:XML.MainMenu.DebugMenu.Error.NotDebugging}";
 
 		public override bool IsDebugging {
-			get { return CurrentSession != null && CurrentSession.IsRunning; }
+			get { return Targets.Any(t => t.Session.IsRunning); }
 		}
 
 		public override bool IsAttached {
@@ -232,7 +248,7 @@ namespace ICSharpCode.SharpDevelop.Services
 		}
 
 		public override bool IsProcessRunning {
-			get { return IsDebugging && !CurrentSession.IsPaused; }
+			get { return IsDebugging && CurrentSession is not { IsPaused: true }; }
 		}
 
 		public override IDebuggerOptions Options {
@@ -279,9 +295,58 @@ namespace ICSharpCode.SharpDevelop.Services
 			return new DapSession { SourcePaths = new SourcePathMap(folders) };
 		}
 
-		async Task StartAsync(ProcessStartInfo processStartInfo, bool noDebug = false)
+		public override async Task<IDebuggedProcess> StartProcessAsync(ProcessStartInfo processStartInfo, Action<string, bool> output, System.Threading.CancellationToken cancellationToken)
 		{
-			DapSession session = null;
+			SD.MainThread.VerifyAccess();
+			if (focus.Current == null)
+				OnDebugStarting(EventArgs.Empty);
+			DebugTarget target = null;
+			StartAsync(processStartInfo, created: created => {
+				target = created;
+				target.IsOwned = true;
+				target.Session.DebuggeeOutputReceived += output;
+			}).FireAndForget();
+			if (target == null)
+				throw new InvalidOperationException("The debugger could not start the program; see the Debug output.");
+			// The program starts in the background, after its adapter.
+			for (var waited = Stopwatch.StartNew(); target.ProcessId == null && !target.HasEnded; await Task.Delay(50)) {
+				if (cancellationToken.IsCancellationRequested || waited.Elapsed > ProcessStartTimeout) {
+					StopTarget(target);
+					cancellationToken.ThrowIfCancellationRequested();
+					throw new InvalidOperationException("The debugger did not start the program in time.");
+				}
+			}
+			if (target.Failure != null)
+				throw new InvalidOperationException("The debugger could not start the program: " + target.Failure.Message, target.Failure);
+			if (target.ProcessId == null)
+				throw new InvalidOperationException("Debugging ended before the program ran; see the Debug output.");
+			return target;
+		}
+
+		static readonly TimeSpan ProcessStartTimeout = TimeSpan.FromMinutes(1);
+
+		/// <summary>Adds a program to those being debugged and listens to its session.</summary>
+		DebugTarget AddTarget(DapSession session, string name, bool noDebug = false)
+		{
+			var target = new DebugTarget(session, name, noDebug, StopTarget);
+			session.Started += () => SessionStarted(target);
+			session.Stopped += e => SessionStopped(target, e);
+			session.Continued += () => SessionContinued(target);
+			session.Exited += () => SessionExited(target);
+			session.SymbolsNeeded += SessionSymbolsNeeded;
+			session.BreakpointChanged += verification => SessionBreakpointChanged(target, verification);
+			session.OutputReceived += message => {
+				// The late words of a program that was restarted do not belong in the new one's output.
+				if (!target.HasEnded)
+					PrintDebugMessage(message);
+			};
+			focus.Add(target);
+			return target;
+		}
+
+		async Task StartAsync(ProcessStartInfo processStartInfo, bool noDebug = false, Action<DebugTarget> created = null)
+		{
+			DebugTarget target = null;
 			try {
 				// Lowest launch point for run/debug/run-without-debugging; every project behavior ends here.
 				// Thrown inside the try so the failure path below runs SessionExited and the debugger leaves
@@ -289,20 +354,12 @@ namespace ICSharpCode.SharpDevelop.Services
 				WorkspaceTrust.ThrowIfDenied(TrustCapability.RunProgram);
 				PrintDebugMessage("> Starting debug adapter...\n");
 
-				session = CreateSession();
+				var session = CreateSession();
 				// The WPF Hot Reload adapter marks its configured launch with this private pipe endpoint.
 				// Only that explicit path needs SharpDbg's opt-in EnC module flags; normal debugging does not.
 				session.EnableEditAndContinue = ShouldEnableEditAndContinue(processStartInfo);
-				currentSessionIsNoDebug = noDebug;
-				CurrentSession = session;
-				CurrentSession.Started += SessionStarted;
-				CurrentSession.Stopped += SessionStopped;
-				CurrentSession.Continued += SessionContinued;
-				CurrentSession.Exited += SessionExited;
-				CurrentSession.SymbolsNeeded += SessionSymbolsNeeded;
-				CurrentSession.BreakpointChanged += SessionBreakpointChanged;
-				CurrentSession.OutputReceived += PrintDebugMessage;
-				CurrentSession.DebuggeeOutputReceived += OnDebuggeeOutput;
+				target = AddTarget(session, Path.GetFileNameWithoutExtension(ResolveManagedAssemblyPath(processStartInfo.FileName ?? string.Empty)), noDebug);
+				created?.Invoke(target);
 
 				string targetPath = processStartInfo.FileName;
 				if (string.IsNullOrEmpty(targetPath) || !File.Exists(targetPath)) {
@@ -321,7 +378,10 @@ namespace ICSharpCode.SharpDevelop.Services
 
 					bool breakAtBeginning = BreakAtBeginning;
 					BreakAtBeginning = false;
-					currentSessionStart = noDebug ? null : new SessionStart { StartInfo = processStartInfo, BreakAtBeginning = breakAtBeginning };
+					if (!target.IsOwned) {
+						currentSessionStart = noDebug ? null : new SessionStart { StartInfo = processStartInfo, BreakAtBeginning = breakAtBeginning };
+						currentSessionStartTarget = target;
+					}
 					// Forward every variable the start info sets on top of what the IDE inherited: the
 					// project's launch profile (launchSettings.json, e.g. DYLD_LIBRARY_PATH for a GTK
 					// app) and Hot Reload's (UNO_DEV_SERVER_*, DOTNET_STARTUP_HOOKS, WPF_HOTRELOAD_*...).
@@ -343,7 +403,7 @@ namespace ICSharpCode.SharpDevelop.Services
 					// SharpDbg then starts the program with no debugger at all. The suspended-process
 					// shape always sends "attach", which has no noDebug, so a managed program ran under
 					// a full debugger and an unhandled exception raised the debugger's exception prompt.
-					await CurrentSession.StartAsync(targetPath, processStartInfo.WorkingDirectory, breakAtBeginning, arguments,
+					await session.StartAsync(targetPath, processStartInfo.WorkingDirectory, breakAtBeginning, arguments,
 						GetLaunchMode(nativeHost, noDebug), default, hotReloadEnvironment, noDebug,
 						debuggeeRuntimeHost: debuggeeRuntimeHost).ConfigureAwait(false);
 
@@ -351,11 +411,11 @@ namespace ICSharpCode.SharpDevelop.Services
 				// most DAP adapters (including SharpDbg) ignore breakpoints set any later. Run
 				// Without Debugging has no debugger, so neither breakpoints nor filters apply.
 				if (!noDebug) {
-					await SyncAllBreakpointsBeforeLaunchAsync();
-					await CurrentSession.SetExceptionBreakpointsAsync(new[] { "user-unhandled" }).ConfigureAwait(false);
+					await SyncAllBreakpointsBeforeLaunchAsync(target);
+					await session.SetExceptionBreakpointsAsync(new[] { "user-unhandled" }).ConfigureAwait(false);
 				}
 
-				await CurrentSession.ConfigurationDoneAsync().ConfigureAwait(false);
+				await session.ConfigurationDoneAsync().ConfigureAwait(false);
 
 				PrintDebugMessage("> Debugging: " + Path.GetFileName(targetPath) + "\n");
 			} catch (Exception ex) {
@@ -363,13 +423,12 @@ namespace ICSharpCode.SharpDevelop.Services
 				// native host to load .NET) - that already tore it down; the failure is expected.
 				// Checked against an explicit Stop, not "CurrentSession changed": an adapter that dies
 				// during startup also tears the session down, and its error must still be shown.
-				if (session != null && ReferenceEquals(stopRequestedFor, session))
+				if (target is { StopRequested: true })
 					return;
 				PrintDebugMessage("ERROR: " + ex + "\n");
 				// Not Stop(): once the adapter has died IsDebugging is already false, and Stop()
 				// then pops "Can not perform action because no process is debugged" on top of the error.
-				session?.Stop();
-				SessionExited();
+				SessionFailed(target, ex);
 			}
 		}
 
@@ -473,9 +532,25 @@ namespace ICSharpCode.SharpDevelop.Services
 				yield return current.ToString();
 		}
 
-		void SessionStarted()
+		void SessionFailed(DebugTarget target, Exception ex)
+		{
+			if (target == null) {
+				// It never came to a session, but a first one was announced.
+				if (focus.Current == null)
+					DebuggingEnded();
+				return;
+			}
+			target.Failure = ex;
+			target.Session.Stop();
+			SessionExited(target);
+		}
+
+		void SessionStarted(DebugTarget target)
 		{
 			SD.MainThread.InvokeAsyncAndForget(() => {
+				TargetsChanged?.Invoke();
+				if (target.HasEnded || IsDebuggerStarted)
+					return;
 				OnDebugStarted(EventArgs.Empty);
 				OnIsProcessRunningChanged(EventArgs.Empty);
 				// Surface the Output pad's Debug channel while the session is live, not just when
@@ -486,80 +561,140 @@ namespace ICSharpCode.SharpDevelop.Services
 			});
 		}
 
-		void SessionStopped(DapStoppedEventArgs e)
+		void SessionStopped(DebugTarget target, DapStoppedEventArgs e)
 		{
-			if (currentSessionIsNoDebug) {
+			if (target.IsNoDebug) {
 				// Run Without Debugging has no debugger to pause in. A stop here means the adapter
 				// attached after all; resume rather than show debugger UI the user did not ask for.
 				AddInLog.Log.Warn("Run Without Debugging session reported a '" + e.Reason + "' stop; resuming.");
-				CurrentSession?.Continue();
+				target.Session.Continue();
 				return;
 			}
-			var pausedSession = CurrentSession;
-			SD.MainThread.InvokeAsyncAndForget(() => {
-				if (ReferenceEquals(CurrentSession, pausedSession) && pausedSession?.IsPaused == true)
-					ExternalDebugSessions.FocusManaged();
-			});
-			HandleStoppedAsync(e).FireAndForget();
+			HandleStoppedAsync(target, e).FireAndForget();
 		}
 
-		async Task HandleStoppedAsync(DapStoppedEventArgs e)
+		async Task HandleStoppedAsync(DebugTarget target, DapStoppedEventArgs e)
 		{
-			var threads = await CurrentSession.GetThreadsAsync().ConfigureAwait(false);
-			CurrentThread = threads.FirstOrDefault(t => t.Id == e.ThreadId) ?? threads.FirstOrDefault();
+			var session = target.Session;
+			var threads = await session.GetThreadsAsync().ConfigureAwait(false);
+			var thread = threads.FirstOrDefault(t => t.Id == e.ThreadId) ?? threads.FirstOrDefault();
 
 			// An exception thrown inside framework code (int.Parse, a collection indexer...) has a top
 			// frame without source, so look at the whole stack and show the first frame that has one:
 			// the user's own line (issue #27). Other stops keep the cheap one-frame request.
 			bool isExceptionStop = e.Reason == "exception";
 			bool isCodeDeltaSession = HotReloadService.CurrentSession is ICodeDeltaHotReloadSession codeDeltaSession
-				&& codeDeltaSession.State is HotReloadSessionState.Ready or HotReloadSessionState.Applying;
-			var frames = CurrentThread != null
+				&& codeDeltaSession.State is HotReloadSessionState.Ready or HotReloadSessionState.Applying
+				&& (session.EnableEditAndContinue || Targets.Count == 1);
+			var frames = thread != null
 				? await (isExceptionStop || isCodeDeltaSession
-					? CurrentSession.GetStackFramesAsync(CurrentThread.Id)
-					: CurrentSession.GetStackFramesAsync(CurrentThread.Id, 0, 1)).ConfigureAwait(false)
+					? session.GetStackFramesAsync(thread.Id)
+					: session.GetStackFramesAsync(thread.Id, 0, 1)).ConfigureAwait(false)
 				: Array.Empty<DapStackFrameInfo>();
-			CurrentStackFrame = isExceptionStop ? SelectExceptionStopFrame(frames) : frames.FirstOrDefault();
-			await UseSourceLinkAsync(CurrentSession, CurrentStackFrame).ConfigureAwait(false);
-			var activeStatements = frames
+			var frame = isExceptionStop ? SelectExceptionStopFrame(frames) : frames.FirstOrDefault();
+			await UseSourceLinkAsync(session, frame).ConfigureAwait(false);
+			target.ActiveStatements = isCodeDeltaSession ? frames
 				.Where(f => f != null && !string.IsNullOrEmpty(f.FilePath) && f.Line > 0)
 				.Select(f => new ActiveStatement(FileName.Create(f.FilePath), f.Line, f.EndLine > 0 ? f.EndLine : f.Line))
-				.ToArray();
-			if (CurrentStackFrame != null) {
-				CurrentSession.ActiveFrameId = CurrentStackFrame.Id;
+				.ToArray() : null;
+			if (frame != null) {
+				session.ActiveFrameId = frame.Id;
 			}
 
-			DapExceptionInfo exceptionInfo = e.Reason == "exception"
-				? await CurrentSession.GetExceptionInfoAsync(e.ThreadId).ConfigureAwait(false)
+			target.PendingException = isExceptionStop
+				? await session.GetExceptionInfoAsync(e.ThreadId).ConfigureAwait(false)
 				: null;
+			target.IsExceptionStop = isExceptionStop;
+			target.Thread = thread;
+			target.Frame = frame;
+			target.IsStopped = true;
+			// Let run on before all of this was known.
+			if (!session.IsPaused)
+				return;
 
-			System.Threading.Interlocked.Increment(ref currentStopSequence);
+			if (focus.Stopped(target)) {
+				System.Threading.Interlocked.Increment(ref currentStopSequence);
+				SD.MainThread.InvokeAsyncAndForget(() => ShowStop(target));
+			} else {
+				SD.MainThread.InvokeAsyncAndForget(() => {
+					PrintDebugMessage("> " + target.Name + " stopped" + (frame != null && frame.Line > 0 ? " in " + frame.Name + ":" + frame.Line : string.Empty)
+						+ ". It is shown when " + CurrentTarget?.Name + " runs on, or when you choose it in the Processes window.\n");
+					SD.Workbench?.GetPad(typeof(ICSharpCode.SharpDevelop.Gui.Pads.ProcessesPad))?.BringPadToFront();
+					TargetsChanged?.Invoke();
+					// The one that was in use may have run on in the meantime.
+					ShowWaitingTarget();
+				});
+			}
+		}
 
-			SD.MainThread.InvokeAsyncAndForget(() => {
-				if (isCodeDeltaSession)
-					ActiveStatementReadOnly.SetStatements(activeStatements);
-				else
-					ActiveStatementReadOnly.Clear();
-				OnIsProcessRunningChanged(EventArgs.Empty);
+		/// <summary>Shows where the current program is stopped, after asking about its exception.</summary>
+		void ShowStop(DebugTarget target)
+		{
+			SD.MainThread.VerifyAccess();
+			// Ended, or left for another one, before this came to run.
+			if (!ReferenceEquals(CurrentTarget, target))
+				return;
+			if (target.IsStopped)
+				ExternalDebugSessions.FocusManaged();
+			if (target.ActiveStatements != null)
+				ActiveStatementReadOnly.SetStatements(target.ActiveStatements);
+			else
+				ActiveStatementReadOnly.Clear();
+			OnIsProcessRunningChanged(EventArgs.Empty);
 
-				bool shouldBreak = true;
-				if (exceptionInfo != null) {
-					shouldBreak = ShowExceptionPrompt(exceptionInfo);
+			var exceptionInfo = target.PendingException;
+			target.PendingException = null;
+			if (exceptionInfo != null) {
+				bool shouldBreak = ShowExceptionPrompt(target, exceptionInfo);
+				// Terminated from the prompt, or ended while it was open.
+				if (target.HasEnded)
+					return;
+				if (!shouldBreak) {
+					target.Session.Continue();
+					return;
 				}
+			}
+			if (ShouldShowFrameDecompiled(target.IsExceptionStop, target.Frame)) {
+				// No frame of the stack has source (the exception stayed inside framework code):
+				// show the throw site decompiled, as double-clicking the frame in the Call Stack does.
+				OpenFrameAsync(target.Frame).FireAndForget();
+			} else {
+				JumpToCurrentLine();
+			}
+			TargetsChanged?.Invoke();
+			RefreshPads();
+		}
 
-				if (shouldBreak) {
-					if (ShouldShowFrameDecompiled(isExceptionStop, CurrentStackFrame)) {
-						// No frame of the stack has source (the exception stayed inside framework code):
-						// show the throw site decompiled, as double-clicking the frame in the Call Stack does.
-						OpenFrameAsync(CurrentStackFrame).FireAndForget();
-					} else {
-						JumpToCurrentLine();
-					}
-					RefreshPads();
-				} else {
-					CurrentSession?.Continue();
-				}
-			});
+		/// <summary>Moves on to a program that stopped while another was in use, if that one is not any more.</summary>
+		void ShowWaitingTarget()
+		{
+			if (focus.MoveToWaiting() is { } next) {
+				System.Threading.Interlocked.Increment(ref currentStopSequence);
+				ShowStop(next);
+			}
+		}
+
+		/// <summary>Makes the pads and commands follow <paramref name="target"/>, as chosen in the Processes window.</summary>
+		public void SelectTarget(DebugTarget target)
+		{
+			SD.MainThread.VerifyAccess();
+			if (focus.Select(target))
+				ShowCurrentTarget();
+		}
+
+		void ShowCurrentTarget()
+		{
+			RemoveCurrentLineMarker();
+			ClearBreakpointCandidates(null);
+			if (CurrentTarget is { IsStopped: true } stopped) {
+				System.Threading.Interlocked.Increment(ref currentStopSequence);
+				ShowStop(stopped);
+				return;
+			}
+			ActiveStatementReadOnly.Clear();
+			OnIsProcessRunningChanged(EventArgs.Empty);
+			TargetsChanged?.Invoke();
+			RefreshPads();
 		}
 
 		/// <summary>
@@ -666,13 +801,18 @@ namespace ICSharpCode.SharpDevelop.Services
 			return await provider.GetSymbolsAsync(e.ModulePath, e.Mvid, progress, System.Threading.CancellationToken.None).ConfigureAwait(false);
 		}
 
-		void SessionContinued()
+		void SessionContinued(DebugTarget target)
 		{
-			var continuedSession = CurrentSession;
+			target.IsStopped = false;
 			SD.MainThread.InvokeAsyncAndForget(() => {
 				// The next stop can follow within milliseconds (a breakpoint on the next statement of the line) and be
 				// handled before this runs: clearing the frame then would leave a stopped session looking like a running one
-				if (continuedSession != null && ReferenceEquals(CurrentSession, continuedSession) && continuedSession.IsPaused)
+				if (target.Session.IsPaused)
+					return;
+				target.Thread = null;
+				target.Frame = null;
+				TargetsChanged?.Invoke();
+				if (!ReferenceEquals(CurrentTarget, target))
 					return;
 				OnIsProcessRunningChanged(EventArgs.Empty);
 				RemoveCurrentLineMarker();
@@ -681,13 +821,47 @@ namespace ICSharpCode.SharpDevelop.Services
 					(external as IExternalDebugInspection)?.ShowSelectedFrame();
 				}
 				ActiveStatementReadOnly.Clear();
-				CurrentThread = null;
-				CurrentStackFrame = null;
 				RefreshPads();
+				ShowWaitingTarget();
+				if (Targets.Count > 1)
+					ShowWaitingTargetLaterAsync().FireAndForget();
 			});
 		}
 
-		void SessionExited()
+		/// <summary>A step that does not end soon, such as one out of the last user code, does not hold the others up.</summary>
+		async Task ShowWaitingTargetLaterAsync()
+		{
+			await Task.Delay(DebugFocus<DebugTarget>.StepGrace + TimeSpan.FromMilliseconds(50)).ConfigureAwait(false);
+			SD.MainThread.InvokeAsyncAndForget(ShowWaitingTarget);
+		}
+
+		void SessionExited(DebugTarget target)
+		{
+			if (!target.TryEnd())
+				return;
+			var (wasCurrent, wasLast) = focus.Remove(target);
+			if (wasLast) {
+				DebuggingEnded();
+			} else {
+				SD.MainThread.InvokeAsyncAndForget(() => {
+					PrintDebugMessage("> Debugging of " + target.Name + " stopped.\n");
+					if (target.Session.EnableEditAndContinue)
+						HotReloadService.DisposeCurrentSession();
+					var breakpoints = target.Breakpoints.Keys.ToArray();
+					target.Breakpoints.Clear();
+					foreach (var bookmark in breakpoints)
+						UpdateHealth(bookmark);
+					if (wasCurrent)
+						ShowCurrentTarget();
+					else
+						TargetsChanged?.Invoke();
+				});
+			}
+			target.CompleteEnd();
+		}
+
+		/// <summary>The last program ended.</summary>
+		void DebuggingEnded()
 		{
 			var android = System.Threading.Interlocked.Exchange(ref androidSession, null);
 			if (android != null)
@@ -699,8 +873,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				ActiveStatementReadOnly.Clear();
 				ClearBreakpointCandidates(null);
 				OnDebugStopped(EventArgs.Empty);
-				CurrentThread = null;
-				CurrentStackFrame = null;
+				TargetsChanged?.Invoke();
 				RefreshPads();
 				// Make sure the reason is visible. If the adapter/debuggee died unexpectedly its
 				// stderr was already routed here via OutputReceived; surface the channel so the
@@ -708,7 +881,22 @@ namespace ICSharpCode.SharpDevelop.Services
 				PrintDebugMessage("> Debugging stopped.\n");
 				ActivateDebugCategory();
 			});
-			CurrentSession = null;
+		}
+
+		void StopTarget(DebugTarget target)
+		{
+			target.StopRequested = true;
+			if (target.HasEnded)
+				return;
+			target.Session.Stop();
+			// DapSession.Stop() tears the session down via CleanupSession(), which never raises
+			// Exited (Exited only fires from the DAP "terminated"/"exited" events or the adapter
+			// process exiting) - an explicit user stop would otherwise skip SessionExited entirely
+			// and leave the workbench stuck on the "Debug" layout, since
+			// BaseDebuggerService.OnDebugStopped (called from SessionExited) is what switches back
+			// to "Default". Reuse SessionExited so the explicit stop path gets the same main-thread
+			// cleanup (layout switch, line-marker removal, pad refresh, session removal).
+			SessionExited(target);
 		}
 
 		public override void ShowAttachDialog()
@@ -744,13 +932,15 @@ namespace ICSharpCode.SharpDevelop.Services
 			AttachWithOptionsAsync(existingProcess.Id, new System.Text.Json.Nodes.JsonObject { ["resumeThreadId"] = resumeThreadId }, null).FireAndForget();
 		}
 
+		/// <summary>Also beside programs that are being debugged already.</summary>
 		public override void Attach(Process existingProcess)
 		{
-			if (IsDebugging) {
+			if (Targets.Any(t => t.ProcessId == existingProcess.Id)) {
 				SD.MessageService.ShowMessage(errorDebugging);
 				return;
 			}
-			OnDebugStarting(EventArgs.Empty);
+			if (focus.Current == null)
+				OnDebugStarting(EventArgs.Empty);
 			AttachAsync(existingProcess.Id).FireAndForget();
 		}
 
@@ -790,6 +980,7 @@ namespace ICSharpCode.SharpDevelop.Services
 		async Task AttachAndroidAsync(Debugger.AddIn.Android.AndroidDebugSession deviceSession)
 		{
 			DapSession session = null;
+			DebugTarget target = null;
 			try {
 				PrintDebugMessage("> Connecting to Android debug adapter...\n");
 				using (var timeout = new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(20))) {
@@ -806,25 +997,18 @@ namespace ICSharpCode.SharpDevelop.Services
 						}
 					}
 				}
-				currentSessionIsNoDebug = false;
-				CurrentSession = session;
-				session.Started += SessionStarted;
-				session.Stopped += SessionStopped;
-				session.Continued += SessionContinued;
-				session.Exited += SessionExited;
-				session.SymbolsNeeded += SessionSymbolsNeeded;
-				session.BreakpointChanged += SessionBreakpointChanged;
-				session.OutputReceived += PrintDebugMessage;
+				target = AddTarget(session, "Android");
 				if (!session.IsRunning) throw new IOException("The Android debug adapter disconnected during startup.");
-				await SyncAllBreakpointsBeforeLaunchAsync().ConfigureAwait(false);
+				await SyncAllBreakpointsBeforeLaunchAsync(target).ConfigureAwait(false);
 				await session.SetExceptionBreakpointsAsync(new[] { "user-unhandled" }).ConfigureAwait(false);
 				await session.ConfigurationDoneAsync().ConfigureAwait(false);
 				PrintDebugMessage("> Connected to Android debug adapter.\n");
 			} catch (Exception ex) {
-				if (session != null && ReferenceEquals(stopRequestedFor, session)) return;
+				if (target is { StopRequested: true }) return;
 				PrintDebugMessage("ERROR: Android debugging could not start: " + ex.Message + "\n");
-				session?.Stop();
-				SessionExited();
+				if (target == null)
+					session?.Stop();
+				SessionFailed(target, ex);
 			}
 		}
 
@@ -863,13 +1047,15 @@ namespace ICSharpCode.SharpDevelop.Services
 		// Kept with this exact signature: od.debug.attach reflects on it by name with one argument
 		public Task AttachAsync(int processId)
 		{
+			if (Targets.Any(t => t.ProcessId == processId))
+				throw new InvalidOperationException("Process " + processId + " is already being debugged.");
 			return AttachWithOptionsAsync(processId, null, null);
 		}
 
 		async Task AttachWithOptionsAsync(int processId, System.Text.Json.Nodes.JsonObject attachOptions,
 			IEnumerable<KeyValuePair<string, string>> adapterEnvironment)
 		{
-			DapSession session = null;
+			DebugTarget target = null;
 			try {
 				PrintDebugMessage("> Attaching to process " + processId + "...\n");
 				var attachHotReload = FindAttachedProject(processId);
@@ -877,23 +1063,17 @@ namespace ICSharpCode.SharpDevelop.Services
 					&& HotReloadService.IsEnabled
 					&& new CSharpApplicationHotReloadAdapter().CanHandle(
 						new HotReloadLaunchContext(attachHotReload.Project, withDebugger: true), out _);
-				session = CreateSession();
-				currentSessionIsNoDebug = false;
-				CurrentSession = session;
+				// Hot Reload follows one program.
+				enableAttachHotReload &= Targets.Count == 0;
+				var session = CreateSession();
 				session.EnableEditAndContinue = enableAttachHotReload;
-				CurrentSession.Started += SessionStarted;
-				CurrentSession.Stopped += SessionStopped;
-				CurrentSession.Continued += SessionContinued;
-				CurrentSession.Exited += SessionExited;
-				CurrentSession.SymbolsNeeded += SessionSymbolsNeeded;
-				CurrentSession.BreakpointChanged += SessionBreakpointChanged;
-				CurrentSession.OutputReceived += PrintDebugMessage;
+				target = AddTarget(session, attachHotReload.Project?.Name ?? GetProcessName(processId));
 
-				await CurrentSession.StartAsync(null, null, false, null, DapLaunchMode.AttachToProcess, default, null, false, processId,
+				await session.StartAsync(null, null, false, null, DapLaunchMode.AttachToProcess, default, null, false, processId,
 					attachOptions: attachOptions, adapterEnvironment: adapterEnvironment).ConfigureAwait(false);
-				await SyncAllBreakpointsBeforeLaunchAsync();
-				await CurrentSession.SetExceptionBreakpointsAsync(new[] { "user-unhandled" }).ConfigureAwait(false);
-				await CurrentSession.ConfigurationDoneAsync().ConfigureAwait(false);
+				await SyncAllBreakpointsBeforeLaunchAsync(target);
+				await session.SetExceptionBreakpointsAsync(new[] { "user-unhandled" }).ConfigureAwait(false);
+				await session.ConfigurationDoneAsync().ConfigureAwait(false);
 				if (enableAttachHotReload) {
 					var adapter = new CSharpApplicationHotReloadAdapter();
 					var context = new HotReloadLaunchContext(attachHotReload.Project, withDebugger: true);
@@ -905,11 +1085,20 @@ namespace ICSharpCode.SharpDevelop.Services
 				}
 				PrintDebugMessage("> Attached to process " + processId + "\n");
 			} catch (Exception ex) {
-				if (session != null && ReferenceEquals(stopRequestedFor, session))
+				if (target is { StopRequested: true })
 					return;
 				PrintDebugMessage("ERROR: " + ex + "\n");
-				session?.Stop();
-				SessionExited();
+				SessionFailed(target, ex);
+			}
+		}
+
+		static string GetProcessName(int processId)
+		{
+			try {
+				using var process = Process.GetProcessById(processId);
+				return process.ProcessName;
+			} catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) {
+				return processId.ToString(System.Globalization.CultureInfo.InvariantCulture);
 			}
 		}
 
@@ -954,28 +1143,23 @@ namespace ICSharpCode.SharpDevelop.Services
 		public static ProcessStartInfo CreateStartWithoutDebuggingInfo(ProcessStartInfo processStartInfo)
 			=> DotNetStartBehavior.CreateRunStartInfo(processStartInfo);
 
-		// The session the user asked to stop, so StartAsync can tell that from the adapter dying
-		volatile DapSession stopRequestedFor;
-
-		// Whether the current session is Run Without Debugging (set as each session is created)
-		volatile bool currentSessionIsNoDebug;
-
 		public override void Stop()
 		{
 			if (!IsDebugging) {
 				SD.MessageService.ShowMessage(errorNotDebugging, "${res:XML.MainMenu.DebugMenu.Stop}");
 				return;
 			}
-			stopRequestedFor = CurrentSession;
-			CurrentSession.Stop();
-			// DapSession.Stop() tears the session down via CleanupSession(), which never raises
-			// Exited (Exited only fires from the DAP "terminated"/"exited" events or the adapter
-			// process exiting) - an explicit user stop would otherwise skip SessionExited entirely
-			// and leave the workbench stuck on the "Debug" layout, since
-			// BaseDebuggerService.OnDebugStopped (called from SessionExited) is what switches back
-			// to "Default". Reuse SessionExited so the explicit stop path gets the same main-thread
-			// cleanup (layout switch, line-marker removal, pad refresh, session null-out).
-			SessionExited();
+			var targets = Targets;
+			foreach (var target in targets)
+				target.StopRequested = true;
+			if (targets.Count == 1) {
+				StopTarget(targets[0]);
+				return;
+			}
+			// Each waits for its adapter's answer: not one after the other.
+			Task.WaitAll(targets.Select(target => Task.Run(() => target.Session.Stop())).ToArray());
+			foreach (var target in targets)
+				SessionExited(target);
 		}
 
 		public override void Break()
@@ -987,6 +1171,7 @@ namespace ICSharpCode.SharpDevelop.Services
 		{
 			if (!ApplyPendingHotReloadBeforeResume())
 				return;
+			focus.Continuing();
 			CurrentSession?.Continue();
 		}
 
@@ -994,6 +1179,7 @@ namespace ICSharpCode.SharpDevelop.Services
 		{
 			if (!ApplyPendingHotReloadBeforeResume())
 				return;
+			focus.Stepping();
 			CurrentSession?.StepInto();
 		}
 
@@ -1001,6 +1187,7 @@ namespace ICSharpCode.SharpDevelop.Services
 		{
 			if (!ApplyPendingHotReloadBeforeResume())
 				return;
+			focus.Stepping();
 			CurrentSession?.StepOver();
 		}
 
@@ -1008,6 +1195,7 @@ namespace ICSharpCode.SharpDevelop.Services
 		{
 			if (!ApplyPendingHotReloadBeforeResume())
 				return;
+			focus.Stepping();
 			CurrentSession?.StepOut();
 		}
 
@@ -1090,19 +1278,19 @@ namespace ICSharpCode.SharpDevelop.Services
 
 			var document = editor.Document;
 			var fromText = BreakpointStatementLocator.FromLineText(document.GetText(document.GetLineByNumber(lineNumber)), column);
-			var session = CurrentSession;
-			if (session == null || ReferenceEquals(session, sessionWithoutBreakpointLocations)) {
+			var target = GetTargetForFile(editor.FileName);
+			if (target == null || target.RefusesBreakpointLocations) {
 				ToggleStatementBreakpoint(editor, lineNumber, fromText);
 				return;
 			}
 			// The adapter knows the real statements of the line, lambda bodies included
-			ToggleStatementBreakpointFromAdapterAsync(session, editor, fileName, lineNumber, column, fromText).FireAndForget();
+			ToggleStatementBreakpointFromAdapterAsync(target, editor, fileName, lineNumber, column, fromText).FireAndForget();
 		}
 
-		async Task ToggleStatementBreakpointFromAdapterAsync(DapSession session, ITextEditor editor, string fileName, int lineNumber, int column, BreakpointStatement fromText)
+		async Task ToggleStatementBreakpointFromAdapterAsync(DebugTarget target, ITextEditor editor, string fileName, int lineNumber, int column, BreakpointStatement fromText)
 		{
 			BreakpointStatement statement = fromText;
-			var locations = await GetBreakpointLocationsOrNullAsync(session, fileName, lineNumber).ConfigureAwait(false);
+			var locations = await GetBreakpointLocationsOrNullAsync(target, fileName, lineNumber).ConfigureAwait(false);
 			if (locations != null) {
 				statement = BreakpointStatementLocator.FromAdapterLocations(
 					locations.Select(l => (l.Line, l.Column, l.EndLine, l.EndColumn)), lineNumber, column) ?? fromText;
@@ -1112,18 +1300,24 @@ namespace ICSharpCode.SharpDevelop.Services
 			});
 		}
 
-		// The session whose adapter refused a breakpointLocations request. Asked once instead of trusting the
-		// capability: SharpDbg answers the request without declaring supportsBreakpointLocationsRequest.
-		DapSession sessionWithoutBreakpointLocations;
+		/// <summary>The program whose adapter bound a breakpoint of the file, and so has loaded its module; else the current one.</summary>
+		static DebugTarget GetTargetForFile(FileName fileName)
+		{
+			var current = CurrentTarget;
+			return current == null || HasBound(current, fileName) ? current : Targets.FirstOrDefault(t => HasBound(t, fileName)) ?? current;
+		}
+
+		static bool HasBound(DebugTarget target, FileName fileName)
+			=> target.Breakpoints.Any(b => b.Value.Verified && b.Key.FileName == fileName);
 
 		/// <summary>The positions the adapter offers on a line, or null when it does not answer such requests.</summary>
-		async Task<IReadOnlyList<DapBreakpointLocation>> GetBreakpointLocationsOrNullAsync(DapSession session, string fileName, int lineNumber)
+		async Task<IReadOnlyList<DapBreakpointLocation>> GetBreakpointLocationsOrNullAsync(DebugTarget target, string fileName, int lineNumber)
 		{
-			if (ReferenceEquals(session, sessionWithoutBreakpointLocations)) return null;
+			if (target.RefusesBreakpointLocations) return null;
 			try {
-				return await session.GetBreakpointLocationsAsync(fileName, lineNumber, lineNumber).ConfigureAwait(false);
+				return await target.Session.GetBreakpointLocationsAsync(fileName, lineNumber, lineNumber).ConfigureAwait(false);
 			} catch (Exception ex) {
-				if (session.IsRunning) sessionWithoutBreakpointLocations = session;
+				if (target.Session.IsRunning) target.RefusesBreakpointLocations = true;
 				AddInLog.Log.Info("breakpointLocations is not available: " + ex.Message);
 				return null;
 			}
@@ -1172,10 +1366,10 @@ namespace ICSharpCode.SharpDevelop.Services
 		/// Takes over what the adapter says about a breakpoint: whether it is bound and, for a column breakpoint, the
 		/// statement it was bound to, which may start elsewhere than the requested column.
 		/// </summary>
-		static void ApplyVerification(BreakpointBookmark bookmark, DapBreakpointVerification verification)
+		static void ApplyVerification(DebugTarget target, BreakpointBookmark bookmark, DapBreakpointVerification verification)
 		{
-			bookmark.InternalBreakpointObject = verification.Id;
-			bookmark.IsHealthy = verification.Verified;
+			target.Breakpoints[bookmark] = verification;
+			UpdateHealth(bookmark);
 			if (!verification.Verified || !bookmark.IsColumnBreakpoint || verification.Line <= 0 || verification.Column <= 0)
 				return;
 
@@ -1196,16 +1390,20 @@ namespace ICSharpCode.SharpDevelop.Services
 			if (verification.Line != oldLine) BreakpointBookmark.RefreshMarkers(bookmark.FileName, verification.Line);
 		}
 
-		void SessionBreakpointChanged(DapBreakpointVerification verification)
+		/// <summary>A breakpoint is bound when one of the programs has bound it: most are in the code of one only.</summary>
+		static void UpdateHealth(BreakpointBookmark bookmark)
+			=> bookmark.IsHealthy = Targets.Any(t => t.Breakpoints.TryGetValue(bookmark, out var said) && said.Verified);
+
+		void SessionBreakpointChanged(DebugTarget target, DapBreakpointVerification verification)
 		{
 			if (verification.Id == null) return;
 			SD.MainThread.InvokeAsyncAndForget(() => {
-				var bookmark = SD.BookmarkManager.Bookmarks.OfType<BreakpointBookmark>()
-					.FirstOrDefault(b => b.InternalBreakpointObject is int id && id == verification.Id.Value);
+				if (target.HasEnded) return;
+				var bookmark = target.Breakpoints.FirstOrDefault(b => b.Value.Id == verification.Id).Key;
 				if (bookmark != null) {
-					ApplyVerification(bookmark, verification);
+					ApplyVerification(target, bookmark, verification);
 					// Bound now: its module is loaded, so the adapter can tell the line's other statements
-					if (bookmark.FileName != null) RefreshBreakpointCandidatesAsync(bookmark.FileName).FireAndForget();
+					if (bookmark.FileName != null) RefreshBreakpointCandidatesAsync(target, bookmark.FileName).FireAndForget();
 				}
 			});
 		}
@@ -1227,11 +1425,9 @@ namespace ICSharpCode.SharpDevelop.Services
 			}
 		}
 
-		async Task RefreshBreakpointCandidatesAsync(FileName fileName)
+		async Task RefreshBreakpointCandidatesAsync(DebugTarget target, FileName fileName)
 		{
-			var session = CurrentSession;
-			if (session == null || !BreakpointStatementLocator.SupportsColumnBreakpoints(fileName.ToString())
-			    || ReferenceEquals(session, sessionWithoutBreakpointLocations)) {
+			if (!BreakpointStatementLocator.SupportsColumnBreakpoints(fileName.ToString()) || target.RefusesBreakpointLocations) {
 				return;
 			}
 			// Breakpoints bind one by one when a module loads: ask once they have settled
@@ -1243,13 +1439,13 @@ namespace ICSharpCode.SharpDevelop.Services
 				.Where(b => b.Document != null).Select(b => b.LineNumber).Distinct().Take(MaxCandidateLines).ToList());
 			var offered = new Dictionary<int, IReadOnlyList<DapBreakpointLocation>>();
 			foreach (int line in lines) {
-				var locations = await GetBreakpointLocationsOrNullAsync(session, fileName.ToString(), line).ConfigureAwait(false);
+				var locations = await GetBreakpointLocationsOrNullAsync(target, fileName.ToString(), line).ConfigureAwait(false);
 				if (locations == null) break;
 				offered[line] = locations;
 			}
 
 			SD.MainThread.InvokeAsyncAndForget(() => {
-				if (generation != breakpointCandidateGeneration || CurrentSession != session) return;
+				if (generation != breakpointCandidateGeneration || target.HasEnded) return;
 				ClearBreakpointCandidates(fileName);
 				foreach (var pair in offered) {
 					int line = pair.Key;
@@ -1289,7 +1485,7 @@ namespace ICSharpCode.SharpDevelop.Services
 		}
 		#endregion
 
-		async Task SyncAllBreakpointsBeforeLaunchAsync()
+		async Task SyncAllBreakpointsBeforeLaunchAsync(DebugTarget target)
 		{
 			// This runs on a background thread (StartAsync's caller never touches the UI thread),
 			// but BookmarkManager.Bookmarks is UI-thread-affinitized - unlike
@@ -1304,16 +1500,16 @@ namespace ICSharpCode.SharpDevelop.Services
 				.ToList());
 
 			foreach (var group in byFile) {
-				await SyncBreakpointsForFileAsync(group.Key).ConfigureAwait(false);
+				await SyncBreakpointsForFileAsync(target, group.Key).ConfigureAwait(false);
 			}
 		}
 
-		internal async Task SyncBreakpointsForFileAsync(string fileName)
-		{
-			if (CurrentSession == null) {
-				return;
-			}
+		/// <summary>Sends the breakpoints of a file to every program: a file can belong to several, such as a shared library's.</summary>
+		internal Task SyncBreakpointsForFileAsync(string fileName)
+			=> Task.WhenAll(Targets.Where(t => !t.IsNoDebug && t.Session.IsRunning).Select(t => SyncBreakpointsForFileAsync(t, fileName)));
 
+		async Task SyncBreakpointsForFileAsync(DebugTarget target, string fileName)
+		{
 			var bookmarks = SD.MainThread.InvokeIfRequired(() =>
 				SD.BookmarkManager.Bookmarks
 					.OfType<BreakpointBookmark>()
@@ -1330,9 +1526,12 @@ namespace ICSharpCode.SharpDevelop.Services
 					Line = b.LineNumber, Column = b.IsColumnBreakpoint ? b.ColumnNumber : 0,
 					Condition = b.Condition, HitCondition = b.HitCondition, LogMessage = b.LogMessage
 				}).ToList());
-			var verified = await CurrentSession.SetBreakpointsAsync(fileName, requested).ConfigureAwait(false);
+			var verified = await target.Session.SetBreakpointsAsync(fileName, requested).ConfigureAwait(false);
 
 			SD.MainThread.InvokeAsyncAndForget(() => {
+				if (target.HasEnded) return;
+				foreach (var old in target.Breakpoints.Keys.Where(b => b.FileName == null || string.Equals(b.FileName.ToString(), fileName, StringComparison.OrdinalIgnoreCase)).ToList())
+					target.Breakpoints.Remove(old);
 				// The answer lists the breakpoints in the order they were sent. Several can share a line now, so a line
 				// identifies one only when the adapter answered with a different number of them.
 				bool inOrder = verified.Count == bookmarks.Count;
@@ -1342,10 +1541,12 @@ namespace ICSharpCode.SharpDevelop.Services
 					if (match == null) {
 						bookmark.IsHealthy = true;
 					} else {
-						ApplyVerification(bookmark, match);
+						ApplyVerification(target, bookmark, match);
 					}
 				}
-				RefreshBreakpointCandidatesAsync(FileName.Create(fileName)).FireAndForget();
+				// Of several programs, only one that has bound a breakpoint here knows the file's statements.
+				if (Targets.Count == 1 || HasBound(target, FileName.Create(fileName)))
+					RefreshBreakpointCandidatesAsync(target, FileName.Create(fileName)).FireAndForget();
 			});
 		}
 
@@ -1466,7 +1667,7 @@ namespace ICSharpCode.SharpDevelop.Services
 		/// to jump to a frame, "stop breaking on this exception type" checkbox) can no longer be
 		/// shown. This is a plain three-button prompt instead - known capability gap.
 		/// </summary>
-		static bool ShowExceptionPrompt(DapExceptionInfo exceptionInfo)
+		bool ShowExceptionPrompt(DebugTarget target, DapExceptionInfo exceptionInfo)
 		{
 			string caption = exceptionInfo.IsUnhandled
 				? StringParser.Parse("${res:MainWindow.Windows.Debug.ExceptionForm.Title.Unhandled}")
@@ -1483,7 +1684,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				};
 				int handledResult = SD.MessageService.ShowCustomDialog(caption, message, 0, 1, handledLabels);
 				if (handledResult == 2) {
-					CurrentSession?.Stop();
+					StopTarget(target);
 					return false;
 				}
 				return handledResult == 0;
@@ -1495,7 +1696,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			};
 			int unhandledResult = SD.MessageService.ShowCustomDialog(caption, message, 0, 1, unhandledLabels);
 			if (unhandledResult == 1) {
-				CurrentSession?.Stop();
+				StopTarget(target);
 				return false;
 			}
 			return true;

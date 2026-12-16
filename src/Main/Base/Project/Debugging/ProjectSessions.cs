@@ -67,6 +67,21 @@ namespace ICSharpCode.SharpDevelop.Debugging
 				session.StopAsync(CancellationToken.None).FireAndForget();
 		}
 
+		/// <summary>Ends every session and starts the startup project again: whoever started them starts them anew.</summary>
+		public static async Task RestartAsync()
+		{
+			StopAll();
+			for (var waited = Stopwatch.StartNew(); HasRunning; await Task.Delay(100)) {
+				if (waited.Elapsed > RestartTimeout)
+					throw new InvalidOperationException("The running projects did not end in time.");
+			}
+#pragma warning disable OD0001 // The IDE's own menu command.
+			new Project.Commands.Execute().Run();
+#pragma warning restore OD0001
+		}
+
+		static readonly TimeSpan RestartTimeout = TimeSpan.FromSeconds(30);
+
 		static void Add(Session session)
 		{
 			lock (gate)
@@ -115,13 +130,11 @@ namespace ICSharpCode.SharpDevelop.Debugging
 			{
 				if (Interlocked.Exchange(ref ended, 1) != 0)
 					return;
-				OnEnded();
 				Remove(this);
 				if (report)
 					sink(new ProjectSessionEvent(null, false, true, exitCode));
 			}
 
-			protected virtual void OnEnded() { }
 		}
 
 		/// <summary>A program without the debugger, which the IDE's debugger service would start and forget.</summary>
@@ -193,66 +206,29 @@ namespace ICSharpCode.SharpDevelop.Debugging
 			static extern int Kill(int processId, int signal);
 		}
 
-		/// <summary>The program under the IDE's debugger. Its life is the debug session's.</summary>
+		/// <summary>The program under the IDE's debugger, which can debug several at once.</summary>
 		sealed class DebuggedSession(Action<ProjectSessionEvent> sink) : Session(sink)
 		{
-			static readonly TimeSpan StartTimeout = TimeSpan.FromMinutes(1);
-			readonly TaskCompletionSource stopped = new(TaskCreationOptions.RunContinuationsAsynchronously);
-			Process process;
+			IDebuggedProcess process;
 
 			public override async Task StartAsync(ProcessStartInfo info, CancellationToken cancellationToken)
 			{
-				if (SD.Debugger.IsDebugging)
-					throw new InvalidOperationException("The IDE is already debugging.");
-				SD.Debugger.DebugStopped += OnDebugStopped;
-				BaseDebuggerService.DebuggeeOutput += Report;
-				SD.Debugger.Start(info);
-				// The debugger starts the program in the background, and only tells when it is ready for use.
-				for (var waited = Stopwatch.StartNew(); SD.Debugger.DebuggedProcessId == null; await Task.Delay(50, cancellationToken)) {
-					if (stopped.Task.IsCompleted)
-						throw new InvalidOperationException("The debugger could not start the program; see the Debug output.");
-					if (waited.Elapsed > StartTimeout) {
-						await StopAsync(cancellationToken);
-						throw new InvalidOperationException("The debugger did not start the program in time.");
-					}
-				}
-				ProcessId = SD.Debugger.DebuggedProcessId.Value;
-				try {
-					process = Process.GetProcessById(ProcessId);
-				} catch (ArgumentException) {
-					// Over already; OnDebugStopped follows.
-				}
-				if (stopped.Task.IsCompleted)
-					End(GetExitCode());
+				process = await SD.Debugger.StartProcessAsync(info, Report, cancellationToken);
+				ProcessId = process.ProcessId ?? 0;
+				WaitForEndAsync().FireAndForget();
 			}
 
-			void OnDebugStopped(object sender, EventArgs e)
+			async Task WaitForEndAsync()
 			{
-				stopped.TrySetResult();
-				if (ProcessId != 0)
-					End(GetExitCode());
-			}
-
-			int? GetExitCode()
-			{
-				try {
-					return process is { HasExited: true } ? process.ExitCode : null;
-				} catch (InvalidOperationException) {
-					return null;
-				}
-			}
-
-			protected override void OnEnded()
-			{
-				SD.Debugger.DebugStopped -= OnDebugStopped;
-				BaseDebuggerService.DebuggeeOutput -= Report;
+				await process.Completion.ConfigureAwait(false);
+				// The debugger does not tell the exit code.
+				End(null);
 			}
 
 			public override async Task StopAsync(CancellationToken cancellationToken)
 			{
 				await SD.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
-				if (!HasExited && SD.Debugger.IsDebugging && (ProcessId == 0 || SD.Debugger.DebuggedProcessId == ProcessId))
-					SD.Debugger.Stop();
+				process?.Stop();
 			}
 		}
 	}

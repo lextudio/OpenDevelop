@@ -400,7 +400,6 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.DebugMenu.Attach}") {
 			Placements = [CommandPlacement.KnownPlacements.DebugMenu.WithPriority(80)],
 			ItemId = "Attach",
-			EnabledWhen = !ShellExtension.IsDebugging & !ShellExtension.IsProcessRunning,
 			VisibleWhen = ShellContextKey.Has(ShellContextKey.DebuggerSupports, "Attaching"),
 		};
 

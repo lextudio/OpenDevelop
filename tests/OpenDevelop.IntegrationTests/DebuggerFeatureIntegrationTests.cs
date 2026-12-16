@@ -513,6 +513,79 @@ public sealed class DebuggerFeatureIntegrationTests
         }
     }
 
+    /// <summary>Each program has an adapter of its own: both stop, the pads follow one, and Continue moves on to the other.</summary>
+    [Fact]
+    public async Task TwoPrograms_AreDebuggedAtOnce_AndTheWindowsFollowOne()
+    {
+        var dir = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(_app.DebugTestProjectPath)!, "..", "AttachFixture"));
+        var program = Path.Combine(dir, "Program.cs");
+        var dll = Path.Combine(dir, "bin", "Debug", "net10.0", "AttachFixture.dll");
+        Assert.True(File.Exists(dll), "AttachFixture was not built: " + dll);
+        var line = FindLine(program, "var attachMarker = 7;");
+        Process Start() => Process.Start(new ProcessStartInfo(OpenDevelopAppFixture.ResolveDotNetHost()) { UseShellExecute = false, CreateNoWindow = true, ArgumentList = { dll } })!;
+        async Task<System.Text.Json.JsonElement[]> ProcessesAsync()
+            => (await _app.InvokeAsync("od.debug.pad-snapshot", "ProcessesPad")).GetProperty("items").EnumerateArray().ToArray();
+        async Task<int> CurrentAsync()
+            => int.Parse((await ProcessesAsync()).Single(p => p.GetProperty("IsCurrent").GetBoolean()).GetProperty("ID").GetString()!);
+        async Task WaitForBothStoppedAsync()
+        {
+            var stopped = await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                var all = await ProcessesAsync();
+                return all.Length == 2 && all.All(p => p.GetProperty("IsStopped").GetBoolean());
+            }, TimeSpan.FromSeconds(30));
+            Assert.True(stopped, "Both programs should have stopped: " + string.Join(", ", await ProcessesAsync()));
+        }
+
+        using var first = Start();
+        using var second = Start();
+        try
+        {
+            await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+            await _app.InvokeAsync("od.open-file", program);
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+            foreach (var process in new[] { first, second })
+            {
+                var attach = await _app.InvokeAsync("od.debug.attach", process.Id);
+                Assert.True(attach.GetProperty("attached").GetBoolean(), attach.ToString());
+            }
+            Assert.Equal(new[] { first.Id, second.Id }, (await ProcessesAsync()).Select(p => int.Parse(p.GetProperty("ID").GetString()!)));
+
+            await _app.InvokeAsync("od.debug.set-breakpoint", program, line);
+            await WaitForBothStoppedAsync();
+            Assert.Equal(line, (await _app.InvokeAsync("od.debug.location")).GetProperty("currentLine").GetInt32());
+
+            // The one shown runs on and the other, which has waited, is shown.
+            int shown = await CurrentAsync(), other = shown == first.Id ? second.Id : first.Id;
+            await _app.InvokeAsync("od.debug.continue");
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => await CurrentAsync() == other, TimeSpan.FromSeconds(15)), "The other program was not shown.");
+            await WaitForBothStoppedAsync();
+
+            // The other windows follow the program chosen.
+            var selected = await _app.InvokeAsync("od.debug.select-process", shown);
+            Assert.Equal(shown, selected.GetProperty("current").GetInt32());
+            var stack = (await _app.InvokeAsync("od.debug.pad-snapshot", "CallStackPad")).GetProperty("items").EnumerateArray().ToArray();
+            Assert.Contains("Work", stack[0].GetProperty("Name").GetString());
+            Assert.Equal(line, (await _app.InvokeAsync("od.debug.location")).GetProperty("currentLine").GetInt32());
+
+            // One program ends; the other is still debugged.
+            (shown == first.Id ? first : second).Kill();
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (await ProcessesAsync()).Length == 1, TimeSpan.FromSeconds(15)), "The ended program is still listed.");
+            Assert.Equal(other, await CurrentAsync());
+            Assert.True((await _app.InvokeAsync("od.debug.service-info")).GetProperty("isDebugging").GetBoolean());
+
+            await _app.InvokeAsync("od.debug.stop");
+            Assert.False((await _app.InvokeAsync("od.debug.service-info")).GetProperty("isDebugging").GetBoolean());
+            Assert.Empty(await ProcessesAsync());
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+            await _app.InvokeAsync("od.debug.stop");
+            foreach (var process in new[] { first, second })
+                try { if (!process.HasExited) process.Kill(entireProcessTree: true); } catch { /* already gone */ }
+        }
+    }
+
     [Fact]
     public async Task ShowExternalCode_Toggles()
     {

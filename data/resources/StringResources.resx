@@ -6011,6 +6011,18 @@ Shows the full callstack of the error.</comment>
   <data name="MainWindow.Windows.Debug.StopProcessDialog.Message" xml:space="preserve">
     <value>Detach from the process or terminate it?</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Processes" xml:space="preserve">
+    <value>Processes</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
+    <value>Running</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Processes.State" xml:space="preserve">
+    <value>State</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Processes.Stopped" xml:space="preserve">
+    <value>Stopped</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Threads" xml:space="preserve">
     <value>Threads</value>
   </data>

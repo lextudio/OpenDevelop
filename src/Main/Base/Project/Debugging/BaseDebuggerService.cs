@@ -201,6 +201,10 @@ namespace ICSharpCode.SharpDevelop.Debugging
 			get;
 		}
 
+		/// <inheritdoc/>
+		public virtual System.Threading.Tasks.Task<IDebuggedProcess> StartProcessAsync(ProcessStartInfo processStartInfo, Action<string, bool> output, System.Threading.CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This debugger cannot debug several programs at once.");
+
 		/// <inheritdoc />
 		public virtual int? DebuggedProcessId {
 			get { return null; }
@@ -210,11 +214,6 @@ namespace ICSharpCode.SharpDevelop.Debugging
 
 		static MessageViewCategory debugCategory = null;
 		public static event Action<string> DebugMessagePrinted;
-
-		/// <summary>A line the program being debugged wrote, and whether to its standard error. On any thread.</summary>
-		public static event Action<string, bool> DebuggeeOutput;
-
-		protected static void OnDebuggeeOutput(string line, bool isError) => DebuggeeOutput?.Invoke(line, isError);
 
 		static void EnsureDebugCategory()
 		{

@@ -19,6 +19,8 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using ICSharpCode.Core;
 using ICSharpCode.TypeSystem;
 using ICSharpCode.SharpDevelop.Editor;
@@ -92,10 +94,17 @@ namespace ICSharpCode.SharpDevelop.Debugging
 		/// </summary>
 		void Start(ProcessStartInfo processStartInfo);
 		
+		/// <summary>
+		/// Starts a program under the debugger beside those it debugs already, which <see cref="Start"/> refuses. Returns when the
+		/// program runs. On the main thread; <paramref name="output"/> gets its lines, and whether they are from standard error, on any.
+		/// </summary>
+		/// <exception cref="InvalidOperationException">The program could not be started.</exception>
+		Task<IDebuggedProcess> StartProcessAsync(ProcessStartInfo processStartInfo, Action<string, bool> output, CancellationToken cancellationToken);
+
 		void StartWithoutDebugging(ProcessStartInfo processStartInfo);
 		
 		/// <summary>
-		/// Stops/terminates attached process
+		/// Stops/terminates every program being debugged.
 		/// </summary>
 		void Stop();
 		
@@ -173,6 +182,19 @@ namespace ICSharpCode.SharpDevelop.Debugging
 		event EventHandler DebugStopped;
 	}
 	
+	/// <summary>A program started with <see cref="IDebuggerService.StartProcessAsync"/>.</summary>
+	public interface IDebuggedProcess
+	{
+		/// <summary>The operating system id, or null when the debugger does not know it.</summary>
+		int? ProcessId { get; }
+
+		/// <summary>Completes when the program is no longer being debugged.</summary>
+		Task Completion { get; }
+
+		/// <summary>Ends this program and no other. Nothing happens when it has ended.</summary>
+		void Stop();
+	}
+
 	/// <summary>
 	/// Abstraction of some debugger options.
 	/// Allows (read-only) access to the currently used debugger options from other AddIns.

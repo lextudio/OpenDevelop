@@ -592,7 +592,7 @@ namespace OpenDevelop.Extensibility.Shell
 
 		/// <summary>
 		/// Attaches the IDE's debugger to the running process <paramref name="processId"/>, as Debug &gt; Attach to Process does.
-		/// Returns when the debugger has attached. <see cref="InvalidOperationException"/> when the IDE is already debugging or has
+		/// Returns when the debugger has attached. <see cref="InvalidOperationException"/> when the IDE already debugs the process or has
 		/// no debugger.
 		/// </summary>
 		[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]

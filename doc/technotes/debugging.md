@@ -179,6 +179,26 @@ display toggles, Class Browser integration for the debuggee's loaded modules,
 and the ObjectGraph visualizer (no live-object identity/cycle data over DAP).
 The rest of this document is kept for historical background.
 
+## Several programs at once
+
+`WindowsDebugger` keeps a `DebugTarget` for every program it debugs. Each has a `DapSession`, and so an adapter process, of its own; they know
+nothing of each other. While one is stopped the others run, unlike in Visual Studio, whose default stops all: a distributed app's health
+checks and requests must go on.
+
+- **Starting.** `Start` and the other commands of the IDE still refuse a second program. `IDebuggerService.StartProcessAsync` (used by
+  `ProjectSessions`, for example for the services of an Aspire app) and Attach add one to those being debugged.
+- **The current program.** The pads, the line marker, Continue and Step belong to one, `CurrentTarget`; the static `CurrentSession`,
+  `CurrentThread` and `CurrentStackFrame` are its. `DebugFocus` decides which: the first; then one that stops while the current one runs. A
+  program that is stopped, or was stepped less than a second ago, keeps its place, and one that stops meanwhile waits until it runs on. The
+  Processes window lists them all, and a double click there chooses.
+- **Breakpoints** go to every program. Each adapter has its own ids and its own answer, kept in `DebugTarget.Breakpoints`; a breakpoint is shown
+  as bound when one program has bound it.
+- **Events.** `DebugStarting`, `DebugStarted` and `DebugStopped` mean the first program and the last. `IsProcessRunning` is the current one's.
+- **Stop** ends all, Restart a program the IDE started itself; for one of `ProjectSessions` it restarts the whole run.
+- **Hot Reload** follows one program, the one started with it.
+
+Tests: `DebugFocusTests`, and `TwoPrograms_AreDebuggedAtOnce_AndTheWindowsFollowOne` in the IDE.
+
 ## SharpDbg visualizers and regression coverage
 
 The WPF Debugger add-in retains three DAP-backed visualizers:

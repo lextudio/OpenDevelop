@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Gui.Pads;
+using ICSharpCode.SharpDevelop.Services;
 using LeXtudio.DevFlow.Agent.Core;
 using Microsoft.Maui.DevFlow.Agent.Core;
 
@@ -15,6 +16,15 @@ namespace Debugger.AddIn
 	[DevFlowUIThread]
 	public static class DebuggerPadDevFlowActions
 	{
+		[DevFlowAction("od.debug.select-process", Description = "Make the debugger windows and commands follow a program being debugged (its process id), as a double click there does")]
+		public static string SelectProcess(int processId)
+		{
+			var target = WindowsDebugger.Targets.FirstOrDefault(t => t.ProcessId == processId);
+			if (target != null)
+				WindowsDebugger.Instance.SelectTarget(target);
+			return JsonSerializer.Serialize(new { success = target != null, current = WindowsDebugger.CurrentTarget?.ProcessId });
+		}
+
 		[DevFlowAction("od.debug.pad-snapshot", Description = "The current items of a debugger tool window (its class name: BreakPointsPad, CallStackPad, LoadedModulesPad, ThreadsPad, LocalVarPad or WatchPad), refreshed first; the window need not be shown")]
 		public static async Task<string> GetPadSnapshotAsync(string padName)
 		{
@@ -23,6 +33,7 @@ namespace Debugger.AddIn
 				nameof(CallStackPad) => CallStackPadViewModel.Instance.GetSnapshotAsync(),
 				nameof(LoadedModulesPad) => LoadedModulesPadViewModel.Instance.GetSnapshotAsync(),
 				nameof(ThreadsPad) => ThreadsPadViewModel.Instance.GetSnapshotAsync(),
+				nameof(ProcessesPad) => ProcessesPadViewModel.Instance.GetSnapshotAsync(),
 				nameof(LocalVarPad) => LocalVarPadViewModel.Instance.GetSnapshotAsync(),
 				nameof(WatchPad) => WatchPadViewModel.Instance.GetSnapshotAsync(),
 				_ => null,
