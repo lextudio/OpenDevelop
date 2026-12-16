@@ -71,6 +71,12 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 		public IReadOnlyDictionary<string, string> CompilerFeatures { get; init; } = new Dictionary<string, string>();
 
 		/// <summary>
+		/// What a Visual Basic build passes to the compiler, by MSBuild property name: RootNamespace, the Option settings,
+		/// FinalDefineConstants, and the project's imported namespaces as <c>Import</c>, one a line. Empty for C#.
+		/// </summary>
+		public IReadOnlyDictionary<string, string> VisualBasicOptions { get; init; } = new Dictionary<string, string>();
+
+		/// <summary>
 		/// The assembly the compiler writes (<c>obj/Debug/net10.0/App.dll</c>). Source-generated files get paths below its folder,
 		/// and the metadata name of a generated <c>file</c> type contains a hash of that path: with another folder, Hot Reload
 		/// does not find the type in the running module.
@@ -84,7 +90,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 		public LanguageServiceProjectSnapshot WithSolutionDirectory(string? directory) =>
 			new(ProjectFileName, Language, DocumentFileNames, MetadataReferenceFileNames, ProjectReferenceFileNames,
 				PreprocessorSymbols, LanguageVersion, NullableContext, TargetFramework, AnalyzerAssemblyFileNames,
-				AdditionalFileNames) { SolutionDirectory = directory, GlobalUsings = GlobalUsings, GeneratedFileNames = GeneratedFileNames, CompilerFeatures = CompilerFeatures,
+				AdditionalFileNames) { SolutionDirectory = directory, GlobalUsings = GlobalUsings, GeneratedFileNames = GeneratedFileNames, CompilerFeatures = CompilerFeatures, VisualBasicOptions = VisualBasicOptions,
 					IntermediateAssemblyFileName = IntermediateAssemblyFileName,
 					AnalyzerConfigFileNames = AnalyzerConfigFileNames, NoWarn = NoWarn, WarningsAsErrors = WarningsAsErrors,
 					WarningsNotAsErrors = WarningsNotAsErrors, TreatWarningsAsErrors = TreatWarningsAsErrors, OutputType = OutputType };

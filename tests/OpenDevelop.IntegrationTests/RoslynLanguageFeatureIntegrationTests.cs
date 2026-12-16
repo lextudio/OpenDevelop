@@ -15,7 +15,7 @@ public sealed class RoslynLanguageFeatureIntegrationTests
     const string LibraryCode = "namespace Shop.Parts\n{\n\tpublic class Gadgetron { }\n}\n";
     const string BasicCode = "Public Class Ledger\n    Public Sub Enter(amount As Integer, remark As String)\n    End Sub\n\n    Public Sub Run()\n        Enter(1, \"x\")\n        \n    End Sub\nEnd Class\n";
 
-    static async Task WithProjectsAsync(Func<IsolatedIde, string, string, Task> test)
+    static async Task WithProjectsAsync(Func<IsolatedIde, string, string, Task> test, string basicCode = BasicCode)
     {
         string root = Directory.CreateTempSubdirectory("od-roslyn-features-").FullName;
         try
@@ -29,7 +29,7 @@ public sealed class RoslynLanguageFeatureIntegrationTests
             await File.WriteAllTextAsync(Path.Combine(project, "Books", "Books.vbproj"), sdk);
             await File.WriteAllTextAsync(Path.Combine(project, "App", "Parts.cs"), LibraryCode);
             await File.WriteAllTextAsync(cs, CSharpCode);
-            await File.WriteAllTextAsync(vb, BasicCode);
+            await File.WriteAllTextAsync(vb, basicCode);
             await File.WriteAllTextAsync(solution, "<Solution><Project Path=\"App/App.csproj\" /><Project Path=\"Books/Books.vbproj\" /></Solution>");
             await File.WriteAllTextAsync(Path.Combine(config, "workspace-trust.json"), JsonSerializer.Serialize(new {
                 version = 1, trusted = new[] { new { path = project, trustedAt = DateTime.UtcNow, source = "integration test" } }
@@ -68,6 +68,15 @@ public sealed class RoslynLanguageFeatureIntegrationTests
     static Task WaitForSelectionAsync(IsolatedIde ide, string prefix)
         => WaitAsync(ide, "od.editor.completion-status", s => s.GetProperty("open").GetBoolean()
             && s.GetProperty("selected") is { ValueKind: JsonValueKind.String } selected && selected.GetString()!.StartsWith(prefix, StringComparison.Ordinal));
+
+    /// <summary>The project's imports, which only the build and the evaluated project know, make Console a known name.</summary>
+    [Fact]
+    public Task VisualBasicErrorsAreThoseOfTheBuild() => WithProjectsAsync(async (ide, _, file) =>
+    {
+        await OpenAsync(ide, file);
+        var tags = await WaitAsync(ide, "od.editor.error-tags", s => s.ToString().Contains("BC30456"));
+        Assert.DoesNotContain("BC30451", tags.ToString());
+    }, "Public Class Ledger\n    Public Sub Run()\n        Console.WriteLine(\"x\".Len)\n    End Sub\nEnd Class\n");
 
     [Fact]
     public Task TypingInCSharp() => WithProjectsAsync(async (ide, file, _) =>

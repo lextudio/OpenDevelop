@@ -144,14 +144,14 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
             }
         }
 
-        // The version changes when a snapshot without a new field would be analysed wrongly (v2: OutputType, v3: GeneratedFileNames, v4: CompilerFeatures and Razor).
+        // The version changes when a snapshot without a new field would be analysed wrongly (v2: OutputType, v3: GeneratedFileNames, v4: CompilerFeatures and Razor, v5: VisualBasicOptions).
         static string? SolutionSnapshotsPath(ISolution solution)
         {
             var solutionFile = solution?.FileName?.ToString();
             if (solutionFile is null)
                 return null;
             var name = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Path.GetFileName(solutionFile).ToUpperInvariant())));
-            return Path.Combine(Path.GetDirectoryName(solutionFile)!, ".od", "roslyn-solution-snapshots", "v4-" + name + ".json");
+            return Path.Combine(Path.GetDirectoryName(solutionFile)!, ".od", "roslyn-solution-snapshots", "v5-" + name + ".json");
         }
 
         /// <summary>
@@ -302,6 +302,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                     .Select(item => ResolveFullPath(Path.GetDirectoryName(projectFileName)!, item.EvaluatedInclude)).Where(File.Exists)
                     .Concat(RazorEditorConfig(projectFileName, msbuildProject.GetEvaluatedProperty)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
                 CompilerFeatures = CompilerFeatures(msbuildProject is null ? null : msbuildProject.GetEvaluatedProperty),
+                VisualBasicOptions = msbuildProject is null ? new Dictionary<string, string>() : VisualBasicOptions(language, msbuildProject.GetEvaluatedProperty,
+                    msbuildProject.GetEvaluatedProjectItems().Where(item => string.Equals(item.ItemType, "Import", StringComparison.OrdinalIgnoreCase)).Select(item => item.EvaluatedInclude)),
                 IntermediateAssemblyFileName = msbuildProject is null ? null : IntermediateAssembly(projectFileName, msbuildProject.GetEvaluatedProperty),
                 OutputType = msbuildProject?.GetEvaluatedProperty("OutputType"),
                 NoWarn = msbuildProject?.GetEvaluatedProperty("NoWarn"),
@@ -455,6 +457,19 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
             return features;
         }
 
+        /// <summary>What the Vbc task passes for the evaluated project; see <see cref="LanguageServiceProjectSnapshot.VisualBasicOptions"/>.</summary>
+        public static IReadOnlyDictionary<string, string> VisualBasicOptions(string language, Func<string, string?> property, IEnumerable<string> imports)
+        {
+            var options = new Dictionary<string, string>(StringComparer.Ordinal);
+            if (language != "Visual Basic")
+                return options;
+            foreach (var name in new[] { "RootNamespace", "OptionStrict", "OptionStrictType", "OptionExplicit", "OptionInfer", "OptionCompare", "FinalDefineConstants" })
+                if (NullIfEmpty(property(name)) is { } value)
+                    options[name] = value;
+            options["Import"] = string.Join("\n", imports.Where(name => !string.IsNullOrWhiteSpace(name)).Select(name => name.Trim()).Distinct(StringComparer.OrdinalIgnoreCase));
+            return options;
+        }
+
         static bool IsTrue(string? propertyValue)
             => string.Equals(propertyValue?.Trim(), "true", StringComparison.OrdinalIgnoreCase);
 
@@ -544,6 +559,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                         .Select(item => ResolveFullPath(projectDirectory, item.EvaluatedInclude)).Where(File.Exists)
                         .Concat(RazorEditorConfig(projectFileName, evaluated.GetPropertyValue)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
                     CompilerFeatures = CompilerFeatures(evaluated.GetPropertyValue),
+                    VisualBasicOptions = VisualBasicOptions(language, evaluated.GetPropertyValue, evaluated.GetItems("Import").Select(item => item.EvaluatedInclude)),
                     IntermediateAssemblyFileName = IntermediateAssembly(projectFileName, evaluated.GetPropertyValue),
                     OutputType = evaluated.GetPropertyValue("OutputType"),
                     NoWarn = evaluated.GetPropertyValue("NoWarn"),
@@ -900,6 +916,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 // Null in an entry written before they, and the Razor inputs, were recorded.
                 public Dictionary<string, string>? CompilerFeatures { get; set; }
                 public string? IntermediateAssemblyFileName { get; set; }
+                // Null in an entry written before they were recorded: a Visual Basic project would lack its imported namespaces.
+                public Dictionary<string, string>? VisualBasicOptions { get; set; }
                 // Null in an entry written before they were recorded: InitializeComponent would stay unknown.
                 public string[]? GeneratedFileNames { get; set; }
                 // Null in an entry written before OutputType was recorded: re-evaluate it, or an executable
@@ -923,7 +941,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 try
                 {
                     var entry = JsonSerializer.Deserialize<Entry>(File.ReadAllText(path));
-                    if (entry is null || entry.AdditionalFileNames is null || entry.GlobalUsings is null || entry.AnalyzerConfigFileNames is null || entry.GeneratedFileNames is null || entry.CompilerFeatures is null || entry.OutputType is null
+                    if (entry is null || entry.AdditionalFileNames is null || entry.GlobalUsings is null || entry.AnalyzerConfigFileNames is null || entry.GeneratedFileNames is null || entry.CompilerFeatures is null || entry.VisualBasicOptions is null || entry.OutputType is null
                         || entry.AnalyzersResolved != ResolvedAnalyzerPaths.Enabled
                         || entry.IncludeSdkCodeQualityAnalyzers != ResolvedAnalyzerPaths.IncludeSdkCodeQualityAnalyzers)
                         return null;
@@ -976,6 +994,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                         AnalyzerConfigFileNames = entry.AnalyzerConfigFileNames,
                         GeneratedFileNames = entry.GeneratedFileNames,
                         CompilerFeatures = entry.CompilerFeatures,
+                        VisualBasicOptions = entry.VisualBasicOptions,
                         IntermediateAssemblyFileName = entry.IntermediateAssemblyFileName,
                         OutputType = entry.OutputType,
                         NoWarn = entry.NoWarn, WarningsAsErrors = entry.WarningsAsErrors,
@@ -1013,6 +1032,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                         AnalyzerConfigFileNames = snapshot.AnalyzerConfigFileNames.ToArray(),
                         GeneratedFileNames = snapshot.GeneratedFileNames.ToArray(),
                         CompilerFeatures = new Dictionary<string, string>(snapshot.CompilerFeatures),
+                        VisualBasicOptions = new Dictionary<string, string>(snapshot.VisualBasicOptions),
                         IntermediateAssemblyFileName = snapshot.IntermediateAssemblyFileName,
                         OutputType = snapshot.OutputType ?? "",
                         NoWarn = snapshot.NoWarn, WarningsAsErrors = snapshot.WarningsAsErrors,

@@ -1615,7 +1615,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                 filePath: projectSnapshot.ProjectFileName,
                 metadataReferences: CreateMetadataReferences(projectSnapshot.MetadataReferenceFileNames),
                 compilationOptions: CreateCompilationOptions(language, projectSnapshot.NullableContext, projectSnapshot),
-                parseOptions: CreateParseOptions(language, projectSnapshot.LanguageVersion, projectSnapshot.PreprocessorSymbols, projectSnapshot.CompilerFeatures),
+                parseOptions: CreateParseOptions(language, projectSnapshot.LanguageVersion, projectSnapshot.PreprocessorSymbols, projectSnapshot.CompilerFeatures, projectSnapshot.VisualBasicOptions),
                 analyzerReferences: CreateAnalyzerReferences(projectSnapshot.AnalyzerAssemblyFileNames))
                 .WithCompilationOutputInfo(new CompilationOutputInfo().WithAssemblyPath(projectSnapshot.IntermediateAssemblyFileName));
 
@@ -1687,7 +1687,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             var solution = _workspace.CurrentSolution
                 .WithProjectMetadataReferences(projectId, CreateMetadataReferences(projectSnapshot.MetadataReferenceFileNames))
                 .WithProjectCompilationOptions(projectId, CreateCompilationOptions(language, projectSnapshot.NullableContext, projectSnapshot))
-                .WithProjectParseOptions(projectId, CreateParseOptions(language, projectSnapshot.LanguageVersion, projectSnapshot.PreprocessorSymbols, projectSnapshot.CompilerFeatures))
+                .WithProjectParseOptions(projectId, CreateParseOptions(language, projectSnapshot.LanguageVersion, projectSnapshot.PreprocessorSymbols, projectSnapshot.CompilerFeatures, projectSnapshot.VisualBasicOptions))
                 .WithProjectAnalyzerReferences(projectId, CreateAnalyzerReferences(projectSnapshot.AnalyzerAssemblyFileNames));
 
             _workspace.TryApplyChanges(solution);
@@ -2329,7 +2329,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
         static CompilationOptions CreateCompilationOptions(string language, string? nullableContext = null, LanguageServiceProjectSnapshot? snapshot = null)
         {
             CompilationOptions options = language == LanguageNames.VisualBasic
-                ? new Microsoft.CodeAnalysis.VisualBasic.VisualBasicCompilationOptions(ToOutputKind(snapshot?.OutputType))
+                ? CreateVisualBasicOptions(snapshot)
                 : new Microsoft.CodeAnalysis.CSharp.CSharpCompilationOptions(ToOutputKind(snapshot?.OutputType))
                     .WithNullableContextOptions(string.Equals(nullableContext, "enable", StringComparison.OrdinalIgnoreCase) ? NullableContextOptions.Enable : NullableContextOptions.Disable);
             if (snapshot is null) return options;
@@ -2349,14 +2349,47 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                 .WithSpecificDiagnosticOptions(specific);
         }
 
+        /// <summary>The options of a Visual Basic build: without the project's imports, <c>Console</c> is an unknown name.</summary>
+        static Microsoft.CodeAnalysis.VisualBasic.VisualBasicCompilationOptions CreateVisualBasicOptions(LanguageServiceProjectSnapshot? snapshot)
+        {
+            var options = new Microsoft.CodeAnalysis.VisualBasic.VisualBasicCompilationOptions(ToOutputKind(snapshot?.OutputType));
+            if (snapshot is null)
+                return options;
+            string Value(string name) => snapshot.VisualBasicOptions.TryGetValue(name, out var value) ? value.Trim() : "";
+            bool Is(string name, string value) => string.Equals(Value(name), value, StringComparison.OrdinalIgnoreCase);
+            return options
+                .WithRootNamespace(Value("RootNamespace"))
+                .WithGlobalImports(Microsoft.CodeAnalysis.VisualBasic.GlobalImport.Parse(Value("Import").Split('\n', StringSplitOptions.RemoveEmptyEntries), out _))
+                .WithOptionStrict(Is("OptionStrict", "On") ? Microsoft.CodeAnalysis.VisualBasic.OptionStrict.On
+                    : Is("OptionStrictType", "Custom") ? Microsoft.CodeAnalysis.VisualBasic.OptionStrict.Custom
+                    : Microsoft.CodeAnalysis.VisualBasic.OptionStrict.Off)
+                .WithOptionExplicit(!Is("OptionExplicit", "Off"))
+                .WithOptionInfer(!Is("OptionInfer", "Off"))
+                .WithOptionCompareText(Is("OptionCompare", "Text"))
+                // The compiler reads _MyType from these: it decides what the My namespace holds.
+                .WithParseOptions(CreateVisualBasicParseOptions(snapshot.LanguageVersion, snapshot.VisualBasicOptions));
+        }
+
+        static Microsoft.CodeAnalysis.VisualBasic.VisualBasicParseOptions CreateVisualBasicParseOptions(string? languageVersion, IReadOnlyDictionary<string, string>? visualBasic)
+        {
+            var options = Microsoft.CodeAnalysis.VisualBasic.VisualBasicParseOptions.Default;
+            var version = options.LanguageVersion;
+            if (!string.IsNullOrWhiteSpace(languageVersion) && Microsoft.CodeAnalysis.VisualBasic.LanguageVersionFacts.TryParse(languageVersion, ref version))
+                options = options.WithLanguageVersion(version);
+            return visualBasic != null && visualBasic.TryGetValue("FinalDefineConstants", out var constants)
+                ? options.WithPreprocessorSymbols(Microsoft.CodeAnalysis.VisualBasic.VisualBasicCommandLineParser.ParseConditionalCompilationSymbols(constants, out _))
+                : options;
+        }
+
         static ParseOptions CreateParseOptions(
             string language,
             string? languageVersion = null,
             IReadOnlyList<string>? preprocessorSymbols = null,
-            IReadOnlyDictionary<string, string>? features = null)
+            IReadOnlyDictionary<string, string>? features = null,
+            IReadOnlyDictionary<string, string>? visualBasic = null)
         {
             if (language == LanguageNames.VisualBasic)
-                return Microsoft.CodeAnalysis.VisualBasic.VisualBasicParseOptions.Default;
+                return CreateVisualBasicParseOptions(languageVersion, visualBasic);
 
             var options = Microsoft.CodeAnalysis.CSharp.CSharpParseOptions.Default;
             if (!string.IsNullOrWhiteSpace(languageVersion)
