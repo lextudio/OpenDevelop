@@ -183,6 +183,31 @@ namespace Debugger.AddIn
 
 	public static class BreakpointUtil
 	{
+		/// <summary>Enables or disables the breakpoints, also in a program being debugged.</summary>
+		public static void SetEnabled(IEnumerable<BreakpointBookmark> breakpoints, bool enabled)
+		{
+			var all = breakpoints.ToList();
+			foreach (var bp in all)
+				bp.IsEnabled = enabled;
+			Changed(all);
+		}
+
+		/// <summary>Deletes every breakpoint, also in a program being debugged.</summary>
+		public static void DeleteAll()
+		{
+			var all = SD.BookmarkManager.Bookmarks.OfType<BreakpointBookmark>().ToList();
+			foreach (var bp in all)
+				SD.BookmarkManager.RemoveMark(bp);
+			Changed(all);
+		}
+
+		static void Changed(IEnumerable<BreakpointBookmark> breakpoints)
+		{
+			// A program being debugged is sent the breakpoints of a file at once.
+			foreach (var file in breakpoints.Where(b => b.FileName != null).GroupBy(b => b.FileName))
+				ICSharpCode.SharpDevelop.Services.WindowsDebugger.BreakpointsChanged(file.Key, file.First().LineNumber);
+		}
+
 		/// <summary>Whether a new breakpoint can go on the line; says why not in the status bar.</summary>
 		public static bool CheckCanSetBreakpoint(ITextEditor editor, int lineNumber)
 		{
@@ -221,8 +246,7 @@ namespace Debugger.AddIn
 
 		static void Run()
 		{
-			foreach (BreakpointBookmark bp in SD.BookmarkManager.Bookmarks.OfType<BreakpointBookmark>())
-				bp.IsEnabled = true;
+			BreakpointUtil.SetEnabled(SD.BookmarkManager.Bookmarks.OfType<BreakpointBookmark>(), true);
 		}
 	}
 
@@ -241,8 +265,7 @@ namespace Debugger.AddIn
 
 		static void Run()
 		{
-			foreach (BreakpointBookmark bp in SD.BookmarkManager.Bookmarks.OfType<BreakpointBookmark>())
-				bp.IsEnabled = false;
+			BreakpointUtil.SetEnabled(SD.BookmarkManager.Bookmarks.OfType<BreakpointBookmark>(), false);
 		}
 	}
 
@@ -261,8 +284,7 @@ namespace Debugger.AddIn
 
 		static void Run()
 		{
-			foreach (BreakpointBookmark bp in SD.BookmarkManager.Bookmarks.OfType<BreakpointBookmark>().ToList())
-				SD.BookmarkManager.RemoveMark(bp);
+			BreakpointUtil.DeleteAll();
 		}
 	}
 
@@ -312,9 +334,7 @@ namespace Debugger.AddIn
 
 		static void Run()
 		{
-			foreach (BreakpointBookmark bp in BreakpointUtil.BreakpointsOnCaret) {
-				bp.IsEnabled = true;
-			}
+			BreakpointUtil.SetEnabled(BreakpointUtil.BreakpointsOnCaret, true);
 		}
 	}
 	
@@ -332,9 +352,7 @@ namespace Debugger.AddIn
 
 		static void Run()
 		{
-			foreach (BreakpointBookmark bp in BreakpointUtil.BreakpointsOnCaret) {
-				bp.IsEnabled = false;
-			}
+			BreakpointUtil.SetEnabled(BreakpointUtil.BreakpointsOnCaret, false);
 		}
 	}
 	

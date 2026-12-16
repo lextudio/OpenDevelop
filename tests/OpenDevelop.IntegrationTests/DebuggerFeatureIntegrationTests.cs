@@ -487,6 +487,24 @@ public sealed class DebuggerFeatureIntegrationTests
             await _app.InvokeAsync("od.debug.set-breakpoint", program, line);
             var continued = await _app.InvokeAsync("od.debug.continue", true, 30);
             Assert.Equal(line, continued.GetProperty("currentLine").GetInt32());
+
+            // Disabled or deleted with the pad's buttons, the breakpoint no longer stops the loop it is in; enabled again, it does.
+            async Task PressAsync(string command)
+                => Assert.True((await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Pads/BreakpointPad/Toolbar", "Debugger.AddIn." + command)).GetProperty("ran").GetBoolean(), command);
+            async Task AssertRunsOnAsync(string after)
+            {
+                await _app.InvokeAsync("od.debug.continue");
+                await Task.Delay(1500, TestContext.Current.CancellationToken);
+                var info = await _app.InvokeAsync("od.debug.service-info");
+                Assert.True(info.GetProperty("isProcessRunning").GetBoolean(), "Stopped again after " + after + ": " + info);
+            }
+            await PressAsync("DisableAllBreakpointsCommand");
+            await AssertRunsOnAsync("Disable All");
+            await PressAsync("EnableAllBreakpointsCommand");
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                !(await _app.InvokeAsync("od.debug.service-info")).GetProperty("isProcessRunning").GetBoolean(), TimeSpan.FromSeconds(15)), "Enable All did not reach the program.");
+            await PressAsync("DeleteAllBreakpointsCommand");
+            await AssertRunsOnAsync("Delete All");
         }
         finally
         {
