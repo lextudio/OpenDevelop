@@ -66,9 +66,6 @@ namespace ICSharpCode.SharpDevelop.Project
 				SD.MessageService.ShowWarning(WorkspaceTrust.DescribeDenial(TrustCapability.RunProgram));
 				return;
 			}
-			// A packaged (MSIX) WinUI project needs package identity, which a plain process start cannot give it.
-			if (PackagedAppLauncher.TryStart(Project, withDebugging))
-				return;
 			ProcessStartInfo psi;
 			try {
 				// we have to call CreateStartInfo through IProject, because otherwise the

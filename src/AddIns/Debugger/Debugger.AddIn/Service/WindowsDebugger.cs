@@ -733,7 +733,7 @@ namespace ICSharpCode.SharpDevelop.Services
 		/// The adapter registers for the runtime's start-up before it answers configurationDone, so resuming the process then
 		/// loses nothing: the runtime starts blocked until the debugger has it.
 		/// </summary>
-		public override void AttachToSuspendedProcess(Process existingProcess, Action resume)
+		public override void AttachToStoppedProcess(Process existingProcess, Action resume)
 		{
 			if (IsDebugging) {
 				SD.MessageService.ShowMessage(errorDebugging);

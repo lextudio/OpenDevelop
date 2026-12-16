@@ -9,7 +9,10 @@ using System.Threading.Tasks;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Debugging;
 
-namespace ICSharpCode.SharpDevelop.Project
+using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Project;
+
+namespace Debugger.AddIn.PackagedApp
 {
 	/// <summary>
 	/// Starts a packaged (MSIX) WinUI project with package identity: <c>winapp run</c> builds it, registers the
@@ -92,7 +95,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				Report("> " + result.AppUserModelId + " started suspended (process " + app.ProcessId + ").", withDebugging, isError: false);
 				try {
 					using (var process = Process.GetProcessById(app.ProcessId))
-						SD.Debugger.AttachToSuspendedProcess(process, app.Resume);
+						SD.Debugger.AttachToStoppedProcess(process, app.Resume);
 				} catch {
 					app.Abandon();
 					throw;
@@ -136,7 +139,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			foreach (string argument in WinAppCli.BuildRunArguments(project.FileName.ToString(), configuration, platform, launch))
 				psi.ArgumentList.Add(argument);
 			DotNetStartBehavior.RemoveHostBuildEnvironment(psi);
-			var choice = Sdk.DotNetSdkService.ResolveSdkForProject(project);
+			var choice = ICSharpCode.SharpDevelop.Project.Sdk.DotNetSdkService.ResolveSdkForProject(project);
 			string root = choice?.Sdk?.RootPath;
 			if (!string.IsNullOrEmpty(root)) {
 				psi.Environment["DOTNET_ROOT"] = root;

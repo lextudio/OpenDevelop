@@ -7,7 +7,10 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace ICSharpCode.SharpDevelop.Project
+using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Project;
+
+namespace Debugger.AddIn.PackagedApp
 {
 	/// <summary>
 	/// Starts an installed packaged app suspended, so a debugger can be attached before its first instruction runs.

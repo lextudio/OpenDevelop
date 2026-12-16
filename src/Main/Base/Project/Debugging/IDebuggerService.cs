@@ -127,7 +127,7 @@ namespace ICSharpCode.SharpDevelop.Debugging
 		/// Attaches to a process that was created suspended and calls <paramref name="resume"/> once the debugger is ready for it,
 		/// so code that runs at startup can be debugged. A debugger that cannot wait resumes it right after the attach request.
 		/// </summary>
-		void AttachToSuspendedProcess(Process process, Action resume);
+		void AttachToStoppedProcess(Process process, Action resume);
 		
 		void Detach();
 		

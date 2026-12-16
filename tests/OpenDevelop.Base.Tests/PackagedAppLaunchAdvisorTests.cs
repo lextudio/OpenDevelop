@@ -1,3 +1,4 @@
+using Debugger.AddIn.PackagedApp;
 using ICSharpCode.SharpDevelop.Project;
 
 using Xunit;

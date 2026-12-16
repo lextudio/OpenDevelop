@@ -169,7 +169,7 @@ namespace ICSharpCode.SharpDevelop.Debugging
 
 		public abstract void Attach(Process process);
 
-		public virtual void AttachToSuspendedProcess(Process process, Action resume)
+		public virtual void AttachToStoppedProcess(Process process, Action resume)
 		{
 			Attach(process);
 			resume();

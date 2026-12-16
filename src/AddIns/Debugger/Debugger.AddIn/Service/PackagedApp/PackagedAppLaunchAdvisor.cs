@@ -1,7 +1,10 @@
 using System;
 using System.IO;
 
-namespace ICSharpCode.SharpDevelop.Project
+using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Project;
+
+namespace Debugger.AddIn.PackagedApp
 {
 	/// <summary>
 	/// Explains why a packaged (MSIX) project cannot simply be started as a plain process.

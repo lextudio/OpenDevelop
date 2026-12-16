@@ -6,7 +6,10 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
-namespace ICSharpCode.SharpDevelop.Project
+using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Project;
+
+namespace Debugger.AddIn.PackagedApp
 {
 	/// <summary>
 	/// The Windows App Development CLI (<c>winapp</c>, winget id Microsoft.WinAppCli). It registers a

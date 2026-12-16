@@ -42,7 +42,7 @@ Under the debugger the app is started suspended instead, so startup code (`Main`
    Windows then creates the app's process with its single thread suspended and runs that command line with
    `-p <pid> -tid <tid>` appended; the process stays suspended after the command exits (checked on Rebound.Shell: one thread,
    `Wait/Suspended`). The batch file only writes its arguments to a temp file, which the IDE polls.
-3. `ActivateApplication` starts it, the PDBs are staged, and `IDebuggerService.AttachToSuspendedProcess` attaches. The adapter
+3. `ActivateApplication` starts it, the PDBs are staged, and `IDebuggerService.AttachToStoppedProcess` attaches. The adapter
    registers for runtime start-up before it answers configurationDone (`ManagedDebugger.PerformAttach`), and only then does the
    IDE resume the thread, so nothing at startup is missed.
 4. The debug setting is cleared right after the resume (or on any failure), because Windows keeps it until it is cleared; a
@@ -88,3 +88,15 @@ call is needed.
   with the debugger attached.
 - Not covered: the other templates of the pack (MVVM, NavigationView, TabView, unit test, the experimental Reactor ones) were
   not created; the pack is a preview, so its template parameters may change.
+
+## Where the code lives
+
+The packaged start is a separate unit, like the Android and iOS ones: `src/AddIns/Debugger/Debugger.AddIn/Service/PackagedApp/`
+(namespace `Debugger.AddIn.PackagedApp`), contributed by `DebuggerExtension.PackagedAppBehavior` as a `ProjectBehavior`
+(`PackagedAppProjectBehavior`) for Windows target frameworks. The behavior decides whether the project is packaged and passes every
+other one to the behaviors behind it, so the Base project holds nothing WinUI-specific and uses only public API
+(`DotNetStartBehavior.RemoveHostBuildEnvironment` became public for it). The folder can move to the WinUI add-in as it is.
+
+The one general piece is `IDebuggerService.AttachToStoppedProcess(process, resume)`: attach to a process that was created
+suspended and resume it once the debugger is ready. The base service attaches and resumes at once. It belongs to SharpDbg's
+attach path, and the follow-up there is to let the adapter resume the thread itself after it has registered for runtime start-up.

@@ -4,6 +4,7 @@ using Debugger.AddIn.Android;
 using Debugger.AddIn.HotReload;
 using Debugger.AddIn.Ios;
 using Debugger.AddIn.Options;
+using Debugger.AddIn.PackagedApp;
 using Debugger.AddIn.TreeModel;
 using ICSharpCode.SharpDevelop.Debugging;
 using ICSharpCode.SharpDevelop.Gui.OptionPanels;
@@ -38,6 +39,9 @@ namespace Debugger.AddIn
 		static ActivationConstraint IosProject(string key) =>
 			ActivationConstraint.ClientContext(ClientContextKey.Shell.OperatingSystem, "^macos$")
 			& ActivationConstraint.ClientContext(key, "(^|;)" + Net11OrLater + "-ios");
+		// A packaged app targets a Windows TFM (net10.0-windows10.0.26100.0); whether the project is packaged is decided by the behavior.
+		static ActivationConstraint WindowsProject(string key) =>
+			ActivationConstraint.ClientContext(key, @"(^|;)net\d+\.\d+-windows(\d+(\.\d+)*)?(;|$)");
 		static ActivationConstraint AndroidProject(string key) =>
 			ActivationConstraint.ClientContext(key, "(^|;)" + Net11OrLater + @"-android(\d+(\.\d+)*)?(;|$)");
 
@@ -69,6 +73,9 @@ namespace Debugger.AddIn
 		[Contribution]
 		public static HostContribution IosBehavior { get; } = HostContribution.ProjectBehavior(typeof(IosSimulatorProjectBehavior),
 			IosProject(ClientContextKey.Project.TargetFrameworks));
+		[Contribution]
+		public static HostContribution PackagedAppBehavior { get; } = HostContribution.ProjectBehavior(typeof(PackagedAppProjectBehavior),
+			WindowsProject(ClientContextKey.Project.TargetFrameworks));
 		[Contribution]
 		public static HostContribution IosDevices { get; } = HostContribution.LaunchTargetDeviceSource(typeof(IosSimulatorLaunchTargetDeviceSource));
 		[Contribution]

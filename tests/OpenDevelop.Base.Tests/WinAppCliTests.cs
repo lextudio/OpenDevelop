@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 
+using Debugger.AddIn.PackagedApp;
 using ICSharpCode.SharpDevelop.Project;
 
 using Xunit;
