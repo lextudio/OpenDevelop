@@ -31,6 +31,14 @@ public sealed class ChromiumExecutableLocatorTests
 		Assert.Throws<ArgumentNullException>(() => ChromiumExecutableLocator.Find(null));
 	}
 
+	[Theory]
+	[InlineData("/Applications/Arc.app/Contents/MacOS/Arc", true, true)]
+	[InlineData("/Applications/Arc.app/Contents/MacOS/Arc", false, false)]
+	[InlineData("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", true, false)]
+	[InlineData(null, true, false)]
+	public void OnlyAnArcThatIsAlreadyOpenCannotStart(string browser, bool isRunning, bool isRefused)
+		=> Assert.Equal(isRefused, ChromiumExecutableLocator.WhyItCannotStart(browser, _ => isRunning) != null);
+
 	[Fact]
 	public void InstalledBrowserIsNullOrAnExistingAbsolutePath()
 	{

@@ -833,11 +833,15 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
     {
         string? found = BrowserCandidates().FirstOrDefault(File.Exists);
         Assert.SkipWhen(found is null, "No Chromium-family browser (Chrome, Edge, Chromium, or Arc on macOS) is installed; the page debug session needs one.");
-        return found!;
+        Assert.SkipWhen(found!.EndsWith("/Arc.app/Contents/MacOS/Arc", StringComparison.Ordinal) && Process.GetProcessesByName("Arc").Length > 0,
+            "Arc is already open and allows only one instance. Quit it, or name another Chromium browser in CHROME_PATH.");
+        return found;
     }
 
     static IEnumerable<string> BrowserCandidates()
     {
+        if (Environment.GetEnvironmentVariable("CHROME_PATH") is { Length: > 0 } chosen)
+            yield return chosen;
         if (OperatingSystem.IsWindows())
         {
             foreach (var dir in new[] { Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86, Environment.SpecialFolder.LocalApplicationData })

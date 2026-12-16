@@ -173,6 +173,8 @@ public sealed class BlazorBrowserDebugRuntime : IAsyncDisposable
 	static async Task<BlazorBrowserDebugRuntime> LaunchAsync(ProcessStartInfo browserStartInfo, TimeSpan readinessTimeout, CancellationToken cancellationToken,
 		Func<HttpClient, CancellationToken, Task<BrowserDebugSession>> connect)
 	{
+		if (ChromiumExecutableLocator.WhyItCannotStart(browserStartInfo.FileName) is { } reason)
+			throw new InvalidOperationException(reason);
 		var browser = BlazorBrowserProcess.Start(browserStartInfo);
 		using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 		timeout.CancelAfter(readinessTimeout);

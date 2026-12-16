@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 
 namespace ICSharpCode.AspNetCore;
@@ -18,11 +19,35 @@ public static class ChromiumExecutableLocator
 		return null;
 	}
 
-	/// <summary>Returns the first installed Chrome, Edge, Chromium or (macOS) Arc, or null when none is found.</summary>
+	/// <summary>
+	/// The browser the CHROME_PATH environment variable names, else the first installed Chrome, Edge, Chromium or (macOS) Arc.
+	/// Null when none is found.
+	/// </summary>
 	public static string FindInstalled() => Find(InstalledCandidates());
+
+	/// <summary>
+	/// Why this browser cannot be started for debugging now, or null when it can. Arc allows one instance only: a second one shows
+	/// an alert and never opens its DevTools port, whatever profile it is given.
+	/// </summary>
+	public static string WhyItCannotStart(string browserExecutable, Func<string, bool> isRunning = null)
+	{
+		const string arc = "/Arc.app/Contents/MacOS/Arc";
+		if (browserExecutable?.EndsWith(arc, StringComparison.Ordinal) != true || !(isRunning ?? IsRunning)("Arc"))
+			return null;
+		return "Arc is already open, and it allows only one instance, so a page cannot be debugged in it. Quit Arc, or install Chrome, Edge or Chromium (or name one in the CHROME_PATH environment variable).";
+	}
+
+	static bool IsRunning(string processName)
+	{
+		var processes = Process.GetProcessesByName(processName);
+		foreach (var process in processes)
+			process.Dispose();
+		return processes.Length > 0;
+	}
 
 	static IEnumerable<string> InstalledCandidates()
 	{
+		yield return Environment.GetEnvironmentVariable("CHROME_PATH");
 		if (OperatingSystem.IsWindows()) {
 			foreach (var root in new[] {
 				Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
