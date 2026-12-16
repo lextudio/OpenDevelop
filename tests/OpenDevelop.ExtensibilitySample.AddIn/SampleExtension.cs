@@ -583,8 +583,7 @@ public static class SampleTemplates
 	public static Templates Files { get; } = new("OpenDevelop.ExtensibilitySample.Templates", "Templates");
 }
 
-// A custom tool: a .odsample item whose Generator metadata is "OdSampleGenerator" gets a .Designer file with a class
-// that holds the input's text, in the project's language. It also says which process generated it.
+// Takes over F5, but not Ctrl+F5, of projects with the package below: starts them as a project session.
 [Contribution]
 public sealed class SampleProjectLauncher : OpenDevelop.Extensibility.Workspaces.ProjectLauncher
 {
@@ -601,6 +600,8 @@ public sealed class SampleProjectLauncher : OpenDevelop.Extensibility.Workspaces
 	}
 }
 
+// A custom tool: a .odsample item whose Generator metadata is "OdSampleGenerator" gets a .Designer file with a class
+// that holds the input's text, in the project's language. It also says which process generated it.
 [Contribution]
 public sealed class SampleCustomTool : OpenDevelop.Extensibility.Workspaces.CustomTool
 {

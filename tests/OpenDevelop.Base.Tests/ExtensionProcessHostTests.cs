@@ -262,8 +262,6 @@ public class ExtensionProcessHostTests
 		}
 	}
 
-	// A custom tool of an out-of-process extension runs in the add-in host: its input crosses the connection and its
-	// validated output comes back. An unknown tool fails the call, not the process.
 	// F5 -> ExtensionProjectLauncher.LaunchFactory -> ExtensionCommandFactory -> the launcher in the add-in host, which
 	// starts a project session back in the IDE.
 	[Fact]
@@ -294,6 +292,8 @@ public class ExtensionProcessHostTests
 		}
 	}
 
+	// A custom tool of an out-of-process extension runs in the add-in host: its input crosses the connection and its
+	// validated output comes back. An unknown tool fails the call, not the process.
 	[Fact]
 	public async Task Factory_RunsACustomTool_InTheAddInHost()
 	{
