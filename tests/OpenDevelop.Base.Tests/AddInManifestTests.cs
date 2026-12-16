@@ -106,7 +106,7 @@ public sealed class AddInManifestTests
     public void MainMenu_WebMenuOffersTheCurrentProjectAndItsComponents()
     {
         XElement web = HelpPath().Elements("MenuItem").Single(e => (string?)e.Attribute("id") == "Web");
-        string[] expected = ["Home", "Downloads", "Issues", "Contributing", "ThirdPartyNotices", "Sponsor",
+        string[] expected = ["Home", "Documentation", "Downloads", "Issues", "Contributing", "ThirdPartyNotices", "Sponsor",
             "AvalonEdit", "AvalonDock", "ILSpy", "LibreWPF", "SharpDbg"];
         var ids = web.Elements("MenuItem")
             .Where(e => (string?)e.Attribute("type") != "Separator")
