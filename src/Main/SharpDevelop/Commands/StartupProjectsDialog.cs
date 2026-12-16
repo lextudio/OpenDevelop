@@ -50,7 +50,7 @@ internal sealed class StartupProjectsDialog : Window
         }
 
         var note = new TextBlock {
-            Text = "Only one project runs under the debugger (the first one set to Start); the others run without it.",
+            Text = "Every project set to Start is debugged. Hot Reload is available in one of them, the first that supports it.",
             TextWrapping = TextWrapping.Wrap, Margin = new Thickness(20, 6, 0, 0), Opacity = 0.7
         };
         var ok = new Button { Content = "OK", Width = 80, IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };

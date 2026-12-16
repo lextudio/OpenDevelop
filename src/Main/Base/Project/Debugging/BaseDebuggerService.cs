@@ -105,7 +105,9 @@ namespace ICSharpCode.SharpDevelop.Debugging
 				SD.Workbench.CurrentLayoutConfiguration = DebugLayout;
 			}
 			debugFeature = SD.AnalyticsMonitor.TrackFeature("Debugger");
-			ClearDebugMessages();
+			// A run of several projects cleared them before the first one.
+			if (!StartupRun.IsStarting)
+				ClearDebugMessages();
 			ActivateDebugCategory();
 			if (DebugStarting != null)
 				DebugStarting(null, e);

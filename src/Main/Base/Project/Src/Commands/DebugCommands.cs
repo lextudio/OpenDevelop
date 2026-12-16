@@ -78,31 +78,30 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			build.Run();
 		}
 
-		internal static void StartProject(IProject project, bool debug, bool withHotReload = false)
+		internal static void StartProject(IProject project, bool debug, bool withHotReload = false, bool mayUseHotReload = true)
 		{
 			LoggingService.Info("Debugger Command: Start (withDebugger=" + debug + ")");
 			// An extension may have its own way to start this kind of project, such as an Aspire AppHost. Start Hot Reload is
 			// an explicit choice of the IDE's own.
-			if (withHotReload || !ExtensionProjectLauncher.TryLaunch(project, debug, () => StartProjectDirectly(project, debug, false)))
-				StartProjectDirectly(project, debug, withHotReload);
+			if (withHotReload || !ExtensionProjectLauncher.TryLaunch(project, debug, () => StartProjectDirectly(project, debug, false, mayUseHotReload)))
+				StartProjectDirectly(project, debug, withHotReload, mayUseHotReload);
 		}
 
-		static void StartProjectDirectly(IProject project, bool debug, bool withHotReload)
+		static void StartProjectDirectly(IProject project, bool debug, bool withHotReload, bool mayUseHotReload)
 		{
 			// F5 is the normal Visual Studio XAML Hot Reload journey. Keep the
 			// explicit command for users who want to opt in from the menu, but
 			// automatically configure the supported Uno launch adapter here so
 			// the actual F5 command, build-before-run and debugger lifecycle are
 			// all part of the same session.
-			bool useHotReload = withHotReload || (HotReloadService.IsEnabled && HotReloadService.IsSupported(project, debug));
+			bool useHotReload = withHotReload || (HotReloadService.IsEnabled && mayUseHotReload && HotReloadService.IsSupported(project, debug));
 			if (useHotReload)
 				project.StartWithHotReload(debug);
 			else
 				project.Start(debug);
 		}
 
-		// Multiple startup projects: at most one project runs under the managed debugger (started last, because the
-		// debugger service refuses a run-without-debugging start while it debugs); the others run without it.
+		// Multiple startup projects: each is debugged or runs without the debugger, as it is set. One of them gets Hot Reload.
 		internal static void StartMultiple(ISolution solution, bool withDebugger, bool withHotReload = false)
 		{
 			var steps = StartupRun.Plan(solution.StartupEntries, forceWithoutDebugging: !withDebugger);
@@ -110,12 +109,17 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 				SD.MessageService.ShowError("No startup project is set to start. Use Configure Startup Projects in the solution context menu.");
 				return;
 			}
-			if (solution.StartupEntries.Count(e => e.Action == StartupAction.Start) > 1 && withDebugger)
-				SD.Log.Info("Multiple startup projects: only the first project asking for debugging runs under the debugger.");
-			StartupRun.Begin();
+			IProject hotReloadProject = HotReloadService.IsEnabled
+				? StartupRun.ChooseHotReloadProject(steps, step => HotReloadService.IsSupported(step.Project, step.WithDebugging)) : null;
+			if (withHotReload) // an explicit choice: without a project that supports it, the first one says why
+				hotReloadProject ??= steps[0].Project;
+			// Once, so that a project's failure to start is not wiped out by the start of the next one.
+			BaseDebuggerService.ClearDebugMessages();
+			using var run = StartupRun.Begin();
 			foreach (var step in steps) {
 				try {
-					StartProject(step.Project, step.WithDebugging, withHotReload);
+					bool isHotReloadProject = ReferenceEquals(step.Project, hotReloadProject);
+					StartProject(step.Project, step.WithDebugging, withHotReload && isHotReloadProject, isHotReloadProject);
 				} catch (Exception ex) {
 					// One failing project must not keep the others from starting.
 					SD.Log.Warn("Unable to start " + step.Project.Name + ": " + ex.Message);
@@ -265,6 +269,12 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		protected override void Run(IClientContext context)
 		{
 			SD.Log.Info("Debugger Command: Stop");
+			StopEverything();
+		}
+
+		/// <summary>Ends all that the IDE debugs, and what it runs along with that.</summary>
+		internal static void StopEverything()
+		{
 			var external = ExternalDebugSessions.Current;
 			// A page session runs next to the managed debugger of its server: one Stop ends both.
 			if (external != null)

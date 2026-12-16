@@ -67,11 +67,20 @@ namespace ICSharpCode.SharpDevelop.Debugging
 				session.StopAsync(CancellationToken.None).FireAndForget();
 		}
 
-		/// <summary>Ends every session and starts the startup project again: whoever started them starts them anew.</summary>
+		/// <summary>
+		/// Ends the run and starts the startup project or projects again: whoever started the sessions starts them anew. With several
+		/// startup projects the run is all of them.
+		/// </summary>
 		public static async Task RestartAsync()
 		{
-			StopAll();
-			for (var waited = Stopwatch.StartNew(); HasRunning; await Task.Delay(100)) {
+			bool multiple = StartupRun.IsActive;
+#pragma warning disable OD0001 // The IDE's own menu command.
+			if (multiple)
+				Project.Commands.StopDebuggingCommand.StopEverything();
+			else
+				StopAll();
+#pragma warning restore OD0001
+			for (var waited = Stopwatch.StartNew(); HasRunning || (multiple && (SD.Debugger.IsDebugging || ExternalDebugSessions.Current != null)); await Task.Delay(100)) {
 				if (waited.Elapsed > RestartTimeout)
 					throw new InvalidOperationException("The running projects did not end in time.");
 			}

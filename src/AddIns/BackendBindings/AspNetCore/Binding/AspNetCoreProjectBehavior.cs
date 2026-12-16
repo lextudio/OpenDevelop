@@ -61,6 +61,9 @@ namespace ICSharpCode.AspNetCore.AddIn
 			int targetMajor = wasmProject == null ? 0 : BlazorDebugProxy.TargetMajor(wasmDirectory, ProjectTargetFrameworkService.GetActiveTargetFramework(wasmProject));
 			string proxy = targetMajor == 11 ? BlazorDebugProxy.Resolve(wasmDirectory) : null;
 			var route = BlazorDebugProxy.Choose(standalone, targetMajor, proxy, !string.IsNullOrWhiteSpace(profile.InspectUri));
+			// The IDE debugs one page at a time: in a run of several startup projects the first that wants it gets it, and the pages
+			// of the others open in the ordinary browser.
+			bool mayDebugPage = true;
 			if (withDebugging && route != BlazorDebugProxy.Route.NotBlazor) {
 				if (route == BlazorDebugProxy.Route.UnsupportedStandalone) {
 					ReportStartFailure("Blazor browser debugging requires a restored .NET 10 or .NET 11 WebAssembly project.");
@@ -79,6 +82,8 @@ namespace ICSharpCode.AspNetCore.AddIn
 				}
 				var browserUrl = profile.GetBrowserUrl();
 				var browser = profile.LaunchBrowser && browserUrl.Length > 0 ? ChromiumExecutableLocator.FindInstalled() : null;
+				if (!string.IsNullOrEmpty(browser) && !(mayDebugPage = TryTakePageDebugger()))
+					browser = null;
 				if (devServer != null && !string.IsNullOrEmpty(browser)) {
 					StartStandaloneBlazorSession(devServer, profile, browser, proxy);
 					return;
@@ -97,13 +102,36 @@ namespace ICSharpCode.AspNetCore.AddIn
 			// JavaScript breakpoints in a server-rendered app (MVC, Razor Pages, Blazor Server): the managed debugger runs the server,
 			// and a second session debugs the page it serves in an isolated browser.
 			if (withDebugging && profile.LaunchBrowser && profile.GetBrowserUrl() is { Length: > 0 } pageUrl
-				&& BrowserDebug.Starter is { } pageStarter && HasScriptBreakpoints()) {
+				&& mayDebugPage && BrowserDebug.Starter is { } pageStarter && HasScriptBreakpoints() && TryTakePageDebugger()) {
 				StartWithPageDebugging(pageUrl, pageStarter);
 				return;
 			}
 			StartBase(withDebugging);
 			if (profile.LaunchBrowser && profile.GetBrowserUrl() is { Length: > 0 } url)
 				_ = OpenBrowserWhenReadyAsync(url);
+		}
+
+		bool TryTakePageDebugger()
+		{
+			if (StartupRun.TryTakePageDebugger())
+				return true;
+			BaseDebuggerService.PrintDebugMessage("> " + Project.Name + ": its page is not debugged, because another startup project's page is.\n");
+			return false;
+		}
+
+		/// <summary>Starts under the debugger. Whether it took the program: as the first one, or beside others of the same run.</summary>
+		bool StartUnderDebugger()
+		{
+			bool accepted = false;
+			int joined = StartupRun.JoinedCount;
+			void OnDebugStarting(object sender, EventArgs args) => accepted = true;
+			SD.Debugger.DebugStarting += OnDebugStarting;
+			try {
+				StartBase(withDebugging: true);
+			} finally {
+				SD.Debugger.DebugStarting -= OnDebugStarting;
+			}
+			return accepted || StartupRun.JoinedCount != joined;
 		}
 
 		static readonly string[] ScriptExtensions = { ".js", ".mjs", ".jsx", ".ts", ".tsx" };
@@ -118,15 +146,7 @@ namespace ICSharpCode.AspNetCore.AddIn
 
 		void StartWithPageDebugging(string url, Func<LaunchConfiguration, string, Task> starter)
 		{
-			var debugStarting = false;
-			void OnDebugStarting(object sender, EventArgs args) => debugStarting = true;
-			SD.Debugger.DebugStarting += OnDebugStarting;
-			try {
-				StartBase(withDebugging: true);
-			} finally {
-				SD.Debugger.DebugStarting -= OnDebugStarting;
-			}
-			if (!debugStarting) {
+			if (!StartUnderDebugger()) {
 				_ = OpenBrowserWhenReadyAsync(url);
 				return;
 			}
@@ -193,18 +213,14 @@ namespace ICSharpCode.AspNetCore.AddIn
 			// Subscribe before starting so a quick stop cannot be missed; "-=" first keeps it a single subscription.
 			SD.Debugger.DebugStopped -= OnDebugStopped;
 			SD.Debugger.DebugStopped += OnDebugStopped;
-			var debugStarting = false;
-			void OnDebugStarting(object sender, EventArgs args) => debugStarting = true;
-			SD.Debugger.DebugStarting += OnDebugStarting;
+			bool accepted;
 			try {
-				StartBase(withDebugging: true);
+				accepted = StartUnderDebugger();
 			} catch {
 				UnsubscribeIfCurrent(generation);
 				throw;
-			} finally {
-				SD.Debugger.DebugStarting -= OnDebugStarting;
 			}
-			if (!debugStarting) {
+			if (!accepted) {
 				// The debugger declined to start (for example one is already running): behave as without browser debugging.
 				UnsubscribeIfCurrent(generation);
 				if (profile.GetBrowserUrl() is { Length: > 0 } url)

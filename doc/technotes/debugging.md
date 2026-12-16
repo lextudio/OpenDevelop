@@ -185,7 +185,8 @@ The rest of this document is kept for historical background.
 nothing of each other. While one is stopped the others run, unlike in Visual Studio, whose default stops all: a distributed app's health
 checks and requests must go on.
 
-- **Starting.** `Start` and the other commands of the IDE still refuse a second program. `IDebuggerService.StartProcessAsync` (used by
+- **Starting.** `Start` and the other commands of the IDE refuse a second program, except while a run of several startup projects starts them
+  (`StartupRun.IsStarting`, see [multiple-startup-projects.md](multiple-startup-projects.md)). `IDebuggerService.StartProcessAsync` (used by
   `ProjectSessions`, for example for the services of an Aspire app) and Attach add one to those being debugged.
 - **The current program.** The pads, the line marker, Continue and Step belong to one, `CurrentTarget`; the static `CurrentSession`,
   `CurrentThread` and `CurrentStackFrame` are its. `DebugFocus` decides which: the first; then one that stops while the current one runs. A
@@ -194,10 +195,10 @@ checks and requests must go on.
 - **Breakpoints** go to every program. Each adapter has its own ids and its own answer, kept in `DebugTarget.Breakpoints`; a breakpoint is shown
   as bound when one program has bound it.
 - **Events.** `DebugStarting`, `DebugStarted` and `DebugStopped` mean the first program and the last. `IsProcessRunning` is the current one's.
-- **Stop** ends all, Restart a program the IDE started itself; for one of `ProjectSessions` it restarts the whole run.
+- **Stop** ends all, Restart a program the IDE started itself; for one of `ProjectSessions` or of several startup projects it restarts the whole run.
 - **Hot Reload** follows one program, the one started with it.
 
-Tests: `DebugFocusTests`, and `TwoPrograms_AreDebuggedAtOnce_AndTheWindowsFollowOne` in the IDE.
+Tests: `DebugFocusTests`, and `TwoPrograms_AreDebuggedAtOnce_AndTheWindowsFollowOne` and `MultipleStartupProjectsIntegrationTests` in the IDE.
 
 ## SharpDbg visualizers and regression coverage
 

@@ -186,6 +186,9 @@ namespace Debugger.AddIn.Service
 		/// <summary>Started by <see cref="IDebuggerService.StartProcessAsync"/>: whoever did that decides about a restart.</summary>
 		public bool IsOwned { get; set; }
 
+		/// <summary>One of several startup projects, which are restarted together.</summary>
+		public bool IsInStartupRun { get; init; }
+
 		/// <summary>The adapter refused a breakpointLocations request. Asked once instead of trusting the
 		/// capability: SharpDbg answers the request without declaring supportsBreakpointLocationsRequest.</summary>
 		public volatile bool RefusesBreakpointLocations;

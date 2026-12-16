@@ -171,8 +171,8 @@ namespace ICSharpCode.SharpDevelop.Services
 			if (target == null) {
 				return;
 			}
-			if (target.IsOwned) {
-				// Started for an extension, which knows what else belongs to the run.
+			if (target.IsOwned || target.IsInStartupRun) {
+				// Started for an extension, which knows what else belongs to the run, or one of several startup projects.
 				await ProjectSessions.RestartAsync();
 				return;
 			}
@@ -272,13 +272,26 @@ namespace ICSharpCode.SharpDevelop.Services
 
 		public override void Start(ProcessStartInfo processStartInfo)
 		{
+			if (AnnounceStart())
+				StartAsync(processStartInfo).FireAndForget();
+		}
+
+		/// <summary>
+		/// Whether a program may be started now: the first one, or another project of the same run of several startup projects,
+		/// which joins those being debugged. Tells the user when not.
+		/// </summary>
+		bool AnnounceStart()
+		{
+			if (focus.Current != null && StartupRun.IsStarting) {
+				StartupRun.NoteJoined();
+				return true;
+			}
 			if (IsDebugging) {
 				SD.MessageService.ShowMessage(errorDebugging);
-				return;
+				return false;
 			}
-
 			OnDebugStarting(EventArgs.Empty);
-			StartAsync(processStartInfo).FireAndForget();
+			return true;
 		}
 
 		internal static bool ShouldEnableEditAndContinue(ProcessStartInfo processStartInfo) =>
@@ -328,7 +341,7 @@ namespace ICSharpCode.SharpDevelop.Services
 		/// <summary>Adds a program to those being debugged and listens to its session.</summary>
 		DebugTarget AddTarget(DapSession session, string name, bool noDebug = false)
 		{
-			var target = new DebugTarget(session, name, noDebug, StopTarget);
+			var target = new DebugTarget(session, name, noDebug, StopTarget) { IsInStartupRun = StartupRun.IsStarting };
 			session.Started += () => SessionStarted(target);
 			session.Stopped += e => SessionStopped(target, e);
 			session.Continued += () => SessionContinued(target);
@@ -863,10 +876,13 @@ namespace ICSharpCode.SharpDevelop.Services
 		/// <summary>The last program ended.</summary>
 		void DebuggingEnded()
 		{
-			var android = System.Threading.Interlocked.Exchange(ref androidSession, null);
-			if (android != null)
-				_ = Task.Run(async () => await android.DisposeAsync().ConfigureAwait(false));
+			ReleaseAndroidSession();
 			SD.MainThread.InvokeAsyncAndForget(() => {
+				// Another project of the same run was started meanwhile: the debugging goes on.
+				if (StartupRun.IsActive && focus.Current != null) {
+					ShowCurrentTarget();
+					return;
+				}
 				// Clear the paused-line highlight: the session is over, so leaving the marker (as
 				// happened before) made a dead session look like it was still stopped at a line.
 				RemoveCurrentLineMarker();
@@ -924,11 +940,8 @@ namespace ICSharpCode.SharpDevelop.Services
 		/// </summary>
 		public override void AttachToStoppedProcess(Process existingProcess, int resumeThreadId)
 		{
-			if (IsDebugging) {
-				SD.MessageService.ShowMessage(errorDebugging);
+			if (!AnnounceStart())
 				return;
-			}
-			OnDebugStarting(EventArgs.Empty);
 			AttachWithOptionsAsync(existingProcess.Id, new System.Text.Json.Nodes.JsonObject { ["resumeThreadId"] = resumeThreadId }, null).FireAndForget();
 		}
 
@@ -951,11 +964,8 @@ namespace ICSharpCode.SharpDevelop.Services
 		/// <returns>False when a session is already running; the caller then owns the stopped app.</returns>
 		public bool StartIosSimulatorDebugging(int processId, string debuggerLibraryDirectory, string containerTempDirectory)
 		{
-			if (IsDebugging) {
-				SD.MessageService.ShowMessage(errorDebugging);
+			if (!AnnounceStart())
 				return false;
-			}
-			OnDebugStarting(EventArgs.Empty);
 			var attachOptions = new System.Text.Json.Nodes.JsonObject {
 				["debuggerLibraryDirectory"] = debuggerLibraryDirectory,
 				["continueStoppedProcess"] = true
@@ -970,9 +980,9 @@ namespace ICSharpCode.SharpDevelop.Services
 		/// <summary>Attaches the IDE to a target-side Android DAP adapter.</summary>
 		public bool StartAndroidDebugging(Debugger.AddIn.Android.AndroidDebugSession deviceSession)
 		{
-			if (IsDebugging || androidSession != null) return false;
-			androidSession = deviceSession ?? throw new ArgumentNullException(nameof(deviceSession));
-			OnDebugStarting(EventArgs.Empty);
+			ArgumentNullException.ThrowIfNull(deviceSession);
+			if (androidSession != null || !AnnounceStart()) return false;
+			androidSession = deviceSession;
 			AttachAndroidAsync(deviceSession).FireAndForget();
 			return true;
 		}
@@ -998,6 +1008,8 @@ namespace ICSharpCode.SharpDevelop.Services
 					}
 				}
 				target = AddTarget(session, "Android");
+				// The other programs of the run may go on without it.
+				target.Completion.ContinueWith(_ => ReleaseAndroidSession(), TaskScheduler.Default).FireAndForget();
 				if (!session.IsRunning) throw new IOException("The Android debug adapter disconnected during startup.");
 				await SyncAllBreakpointsBeforeLaunchAsync(target).ConfigureAwait(false);
 				await session.SetExceptionBreakpointsAsync(new[] { "user-unhandled" }).ConfigureAwait(false);
@@ -1006,10 +1018,19 @@ namespace ICSharpCode.SharpDevelop.Services
 			} catch (Exception ex) {
 				if (target is { StopRequested: true }) return;
 				PrintDebugMessage("ERROR: Android debugging could not start: " + ex.Message + "\n");
-				if (target == null)
+				if (target == null) {
 					session?.Stop();
+					ReleaseAndroidSession();
+				}
 				SessionFailed(target, ex);
 			}
+		}
+
+		void ReleaseAndroidSession()
+		{
+			var android = System.Threading.Interlocked.Exchange(ref androidSession, null);
+			if (android != null)
+				_ = Task.Run(async () => await android.DisposeAsync().ConfigureAwait(false));
 		}
 
 		/// <summary>
@@ -1109,7 +1130,7 @@ namespace ICSharpCode.SharpDevelop.Services
 
 		public override void StartWithoutDebugging(ProcessStartInfo processStartInfo)
 		{
-			if (IsDebugging) {
+			if (IsDebugging && !StartupRun.IsStarting) {
 				SD.MessageService.ShowMessage(errorDebugging);
 				return;
 			}
@@ -1119,7 +1140,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			LastProcessStartedWithoutDebugging = null;
 			try {
 				LastProcessStartedWithoutDebugging = Process.Start(CreateStartWithoutDebuggingInfo(processStartInfo));
-				ICSharpCode.SharpDevelop.Project.StartupRun.Track(LastProcessStartedWithoutDebugging);
+				StartupRun.Track(LastProcessStartedWithoutDebugging);
 			} catch (Exception ex) when (ex is System.ComponentModel.Win32Exception || ex is InvalidOperationException || ex is FileNotFoundException) {
 				SD.MessageService.ShowError("Could not start " + processStartInfo.FileName + ": " + ex.Message);
 			}

@@ -28,8 +28,13 @@ namespace Debugger.AddIn.Android
 		{
 			string target = ActiveTarget;
 			if (target == null || !withDebugging) { base.Start(withDebugging); return; }
-			if (SD.Debugger.IsDebugging) { SD.MessageService.ShowMessage("A debug session is already active."); return; }
-			if (Interlocked.Exchange(ref starting, 1) != 0) { BaseDebuggerService.PrintDebugMessage("> An Android launch is already in progress.\n"); return; }
+			if (SD.Debugger.IsDebugging && !StartupRun.IsStarting) { SD.MessageService.ShowMessage("A debug session is already active."); return; }
+			if (Interlocked.Exchange(ref starting, 1) != 0) {
+				// One Android app is debugged at a time; another one of the same run starts without the debugger.
+				if (StartupRun.IsStarting) { base.Start(false); return; }
+				BaseDebuggerService.PrintDebugMessage("> An Android launch is already in progress.\n");
+				return;
+			}
 			BaseDebuggerService.ActivateDebugCategory();
 			StartAsync(target).ContinueWith(task => {
 				Interlocked.Exchange(ref starting, 0);

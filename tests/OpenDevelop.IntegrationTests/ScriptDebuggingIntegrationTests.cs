@@ -494,7 +494,7 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
     // ---- 7. Two standalone WebAssembly projects of different majors in one solution ----------------------------------
 
     /// <summary>Writes Wasm10 (net10) and Wasm11 (net11) side by side and a solution listing both.</summary>
-    string PrepareTwoMajors(out int port10, out int port11)
+    string PrepareTwoMajors(out int port10, out int port11, bool net11First = false)
     {
         string folder = Path.Combine(root, "TwoMajors");
         port10 = FreePort();
@@ -503,7 +503,8 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
         PrepareWasm(Path.Combine(folder, "Wasm10"), 10, port10, "Wasm10");
         PrepareWasm(Path.Combine(folder, "Wasm11"), 11, port11, "Wasm11");
         string solution = Path.Combine(folder, "TwoMajors.slnx");
-        File.WriteAllText(solution, "<Solution>\n  <Project Path=\"Wasm10/Wasm10.csproj\" />\n  <Project Path=\"Wasm11/Wasm11.csproj\" />\n</Solution>\n");
+        string[] names = net11First ? ["Wasm11", "Wasm10"] : ["Wasm10", "Wasm11"];
+        File.WriteAllText(solution, "<Solution>\n" + string.Concat(names.Select(n => $"  <Project Path=\"{n}/{n}.csproj\" />\n")) + "</Solution>\n");
         return solution;
     }
 
@@ -578,15 +579,18 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
     }
 
     /// <summary>
-    /// Multiple startup projects (Phase 1: one debugged project): Wasm11 is debugged, Wasm10 starts without debugging. The
-    /// net11 breakpoints hit, the net10 app is served on its own port, and one Stop ends both.
+    /// Multiple startup projects: the page of Wasm11 is debugged. Wasm10 starts without debugging, also when it is set to be
+    /// debugged: one page is debugged at a time, the first. The net11 breakpoints hit, the net10 app is served on its own port,
+    /// and one Stop ends both.
     /// </summary>
-    [Fact]
+    [Theory]
+    [InlineData("StartWithoutDebugging")]
+    [InlineData("Start")]
     [Trait("Category", "Browser")]
-    public async Task TwoWasmProjectsOfDifferentMajors_MultipleStartup_DebugsOneServesTheOther_AndOneStopEndsBoth()
+    public async Task TwoWasmProjectsOfDifferentMajors_MultipleStartup_DebugsOneServesTheOther_AndOneStopEndsBoth(string secondAction)
     {
         string browser = RequireBrowser();
-        string solution = PrepareTwoMajors(out int port10, out _);
+        string solution = PrepareTwoMajors(out int port10, out _, net11First: secondAction == "Start");
         string folder = Path.GetDirectoryName(solution)!;
         string wasm10 = Path.Combine(folder, "Wasm10");
         string wasm11 = Path.Combine(folder, "Wasm11");
@@ -597,7 +601,7 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
         var before = Snapshot();
         await StartIdeAsync(folder);
         await OpenSolutionAsync(solution);
-        var configured = await ide!.InvokeAsync("od.solution.set-startup-projects", "Wasm11=Start;Wasm10=StartWithoutDebugging");
+        var configured = await ide!.InvokeAsync("od.solution.set-startup-projects", "Wasm11=Start;Wasm10=" + secondAction);
         Assert.True(configured.GetProperty("success").GetBoolean(), configured.ToString());
         await SetBreakpointAsync(program, managedLine);
         await SetBreakpointAsync(appJs, 2);

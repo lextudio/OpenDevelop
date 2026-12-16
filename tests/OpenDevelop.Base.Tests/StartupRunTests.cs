@@ -15,7 +15,7 @@ public class StartupRunTests
 	static IProject Project() => DispatchProxy.Create<IProject, InertProject>();
 
 	[Fact]
-	public void Plan_SkipsNone_AndStartsDebuggedProjectLast()
+	public void Plan_SkipsNone_AndKeepsTheOrder()
 	{
 		IProject api = Project(), client = Project(), tools = Project(), off = Project();
 		var steps = StartupRun.Plan(new[] {
@@ -25,19 +25,18 @@ public class StartupRunTests
 			new StartupEntry(tools, StartupAction.Start),
 		}, forceWithoutDebugging: false);
 
-		Assert.Equal(new[] { client, tools, api }, steps.Select(s => s.Project));
-		Assert.Equal(new[] { false, false, true }, steps.Select(s => s.WithDebugging));
+		Assert.Equal(new[] { api, client, tools }, steps.Select(s => s.Project));
+		Assert.Equal(new[] { true, false, true }, steps.Select(s => s.WithDebugging));
 	}
 
 	[Fact]
-	public void Plan_OnlyOneProjectIsDebugged()
+	public void Plan_DebugsEveryProjectSetToStart()
 	{
 		var steps = StartupRun.Plan(new[] {
 			new StartupEntry(Project(), StartupAction.Start),
 			new StartupEntry(Project(), StartupAction.Start),
 		}, forceWithoutDebugging: false);
-		Assert.Single(steps, s => s.WithDebugging);
-		Assert.Equal(2, steps.Count);
+		Assert.Equal(2, steps.Count(s => s.WithDebugging));
 	}
 
 	[Fact]
@@ -52,6 +51,55 @@ public class StartupRunTests
 	}
 
 	[Fact]
+	public void HotReloadGoesToTheFirstDebuggedProjectThatSupportsIt()
+	{
+		IProject plain = Project(), undebugged = Project(), debugged = Project();
+		var steps = new[] { new StartupStep(undebugged, false), new StartupStep(plain, true), new StartupStep(debugged, true) };
+		Assert.Same(debugged, StartupRun.ChooseHotReloadProject(steps, s => s.Project != plain));
+		Assert.Same(undebugged, StartupRun.ChooseHotReloadProject(steps, s => s.Project == undebugged));
+		Assert.Null(StartupRun.ChooseHotReloadProject(steps, _ => false));
+	}
+
+	[Fact]
+	public async Task OnlyWhatTheRunStartsBelongsToIt()
+	{
+		StartupRun.End();
+		Assert.False(StartupRun.IsStarting);
+		Assert.True(StartupRun.TryTakePageDebugger());
+		Assert.True(StartupRun.TryTakePageDebugger());
+
+		var proceed = new TaskCompletionSource();
+		async Task<bool> StartLaterAsync()
+		{
+			await proceed.Task.ConfigureAwait(false);
+			return StartupRun.IsStarting;
+		}
+		Task<bool> later;
+		using (StartupRun.Begin()) {
+			Assert.True(StartupRun.IsStarting);
+			Assert.True(StartupRun.TryTakePageDebugger());
+			Assert.False(StartupRun.TryTakePageDebugger());
+			StartupRun.NoteJoined();
+			Assert.Equal(1, StartupRun.JoinedCount);
+			later = StartLaterAsync();
+		}
+		Assert.False(StartupRun.IsStarting);
+		Assert.True(StartupRun.IsActive);
+		proceed.SetResult();
+		Assert.True(await later); // an extension's launcher starts its project after a while
+
+		// One that comes after the run was stopped, or after the next one began, does not join that.
+		proceed = new TaskCompletionSource();
+		using (StartupRun.Begin())
+			later = StartLaterAsync();
+		StartupRun.StopAll();
+		using (StartupRun.Begin()) { }
+		proceed.SetResult();
+		Assert.False(await later);
+		StartupRun.End();
+	}
+
+	[Fact]
 	public void StopAll_KillsTrackedProcessesOnlyWhileRunIsActive()
 	{
 		StartupRun.End();
@@ -63,7 +111,7 @@ public class StartupRunTests
 		StartupRun.Track(ignored);
 		Assert.False(StartupRun.HasRunningProcesses); // not tracked: no run active
 
-		StartupRun.Begin();
+		using var run = StartupRun.Begin();
 		var tracked = System.Diagnostics.Process.Start(psi)!;
 		int pid = tracked.Id;
 		StartupRun.Track(tracked);

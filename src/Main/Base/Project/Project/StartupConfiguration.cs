@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Threading;
 
 namespace ICSharpCode.SharpDevelop.Project
 {
@@ -21,39 +22,67 @@ namespace ICSharpCode.SharpDevelop.Project
 
 	/// <summary>
 	/// Plans and tracks one start of several startup projects (Visual Studio "Multiple startup projects").
-	/// Phase 1: at most one project is debugged by the managed debugger; every other project runs without it.
+	/// Every project that asks for it is debugged, each with a session of its own, next to those that run without the debugger.
 	/// </summary>
 	public static class StartupRun
 	{
 		/// <summary>
-		/// Orders the entries for starting. Projects that run without the debugger go first because the debugger service
-		/// refuses a run-without-debugging start while it is debugging; the single debugged project (the first
-		/// entry that asks for debugging) goes last. Entries with <see cref="StartupAction.None"/> are skipped.
+		/// What to start, in the order of the entries. Entries with <see cref="StartupAction.None"/> are skipped.
 		/// <paramref name="forceWithoutDebugging"/> (Ctrl+F5) runs everything without the debugger.
 		/// </summary>
 		public static IReadOnlyList<StartupStep> Plan(IEnumerable<StartupEntry> entries, bool forceWithoutDebugging)
 		{
-			var steps = new List<StartupStep>();
-			StartupStep debugged = null;
-			foreach (var entry in entries) {
-				if (entry.Action == StartupAction.None)
-					continue;
-				bool wantsDebugging = entry.Action == StartupAction.Start && !forceWithoutDebugging;
-				if (wantsDebugging && debugged == null)
-					debugged = new StartupStep(entry.Project, true);
-				else
-					steps.Add(new StartupStep(entry.Project, false));
-			}
-			if (debugged != null)
-				steps.Add(debugged);
-			return steps;
+			return entries.Where(entry => entry.Action != StartupAction.None)
+				.Select(entry => new StartupStep(entry.Project, entry.Action == StartupAction.Start && !forceWithoutDebugging)).ToList();
 		}
+
+		/// <summary>
+		/// The project of a run that gets Hot Reload, of which there is one session: the first debugged one that supports it,
+		/// else the first that does. Null when none does.
+		/// </summary>
+		public static IProject ChooseHotReloadProject(IReadOnlyList<StartupStep> steps, Func<StartupStep, bool> supportsHotReload)
+			=> steps.OrderByDescending(step => step.WithDebugging).FirstOrDefault(supportsHotReload)?.Project;
+
+		/// <summary>One start of several projects.</summary>
+		sealed class Run
+		{
+			public int PageDebuggerTaken;
+			public int Joined;
+		}
+
+		static Run currentRun;
+
+		// Flows into what the start of a project does later (an extension's launcher, a device build), and into nothing else:
+		// only these may add a program to those being debugged.
+		static readonly AsyncLocal<Run> starting = new AsyncLocal<Run>();
+
+		/// <summary>
+		/// Whether the caller starts a project of the current run. The debugger service then adds the program to those it debugs
+		/// instead of refusing a second one.
+		/// </summary>
+		public static bool IsStarting => starting.Value is { } run && ReferenceEquals(run, Volatile.Read(ref currentRun));
+
+		/// <summary>Called by the debugger service when it adds a program to those it debugs, for which it raises no <c>DebugStarting</c>.</summary>
+		public static void NoteJoined()
+		{
+			if (starting.Value is { } run)
+				Interlocked.Increment(ref run.Joined);
+		}
+
+		/// <summary>How many programs of the run the caller belongs to joined a debugged one.</summary>
+		public static int JoinedCount => starting.Value is { } run ? Volatile.Read(ref run.Joined) : 0;
+
+		/// <summary>
+		/// The IDE debugs one page at a time. True for the first project of a run that wants to debug its page, and always outside a run.
+		/// </summary>
+		public static bool TryTakePageDebugger()
+			=> !IsStarting || Interlocked.Exchange(ref starting.Value.PageDebuggerTaken, 1) == 0;
 
 		static readonly object gate = new object();
 		static readonly List<Process> processes = new List<Process>();
 		static bool active;
 
-		/// <summary>True while a multi-project run is starting; processes started without debugging are then tracked for Stop.</summary>
+		/// <summary>True from the start of a multi-project run until it is stopped; processes started without debugging are then tracked for Stop.</summary>
 		public static bool IsActive {
 			get { lock (gate) return active; }
 		}
@@ -61,15 +90,28 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// <summary>Ends tracking without stopping anything (a single-project start does not use the run).</summary>
 		public static void End()
 		{
-			lock (gate) active = false;
+			lock (gate) {
+				active = false;
+				Volatile.Write(ref currentRun, null);
+			}
 		}
 
-		public static void Begin()
+		/// <summary>Begins a run. What is started until the result is disposed, also later on behalf of it, belongs to the run.</summary>
+		public static IDisposable Begin()
 		{
+			var run = new Run();
 			lock (gate) {
 				active = true;
-				processes.RemoveAll(p => p.HasExited);
+				processes.RemoveAll(HasExited);
+				Volatile.Write(ref currentRun, run);
 			}
+			starting.Value = run;
+			return new StartingScope();
+		}
+
+		sealed class StartingScope : IDisposable
+		{
+			public void Dispose() => starting.Value = null;
 		}
 
 		/// <summary>Called by the debugger service for a process it started without debugging.</summary>
@@ -100,6 +142,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				toStop = processes.ToArray();
 				processes.Clear();
 				active = false;
+				Volatile.Write(ref currentRun, null);
 			}
 			foreach (var p in toStop) {
 				try { p.Kill(entireProcessTree: true); }

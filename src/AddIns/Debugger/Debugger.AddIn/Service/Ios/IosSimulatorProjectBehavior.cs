@@ -72,7 +72,7 @@ namespace Debugger.AddIn.Ios
 				base.Start(withDebugging);
 				return;
 			}
-			if (withDebugging && SD.Debugger.IsDebugging) {
+			if (withDebugging && SD.Debugger.IsDebugging && !StartupRun.IsStarting) {
 				SD.MessageService.ShowMessage("${res:XML.MainMenu.DebugMenu.Error.IsDebugging}");
 				return;
 			}

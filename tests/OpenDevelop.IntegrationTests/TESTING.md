@@ -113,6 +113,9 @@ links into `/private`, which breaks Razor namespaces and file mapping). The two 
 `[Trait("Category", "Browser")]`, need an installed Chrome, Edge, Chromium or Arc, and skip otherwise; they kill every
 debug browser they started, because a leftover single-instance Arc makes the next attach fail.
 
+`MultipleStartupProjectsIntegrationTests` runs F5 in its own IDE on a generated solution of four console programs: every project set to
+Start is debugged, and Restart and Stop are for the whole run.
+
 Tests carrying `[Trait("DesignerBackend", "Microsoft")]` exercise the Microsoft WinForms/WPF
 backends, which only exist on Windows. They skip themselves elsewhere (see
 `AddInTests.MicrosoftDesignerBackendsAvailable`), so an unfiltered run is correct on every
