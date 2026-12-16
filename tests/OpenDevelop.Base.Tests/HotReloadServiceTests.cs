@@ -263,6 +263,9 @@ public sealed class HotReloadServiceTests : IDisposable
 	[InlineData("<Button Content=\"Click\" />", "<Button Content=\"Tap\" />", HotReloadChangeKind.Property)]
 	[InlineData("<Button Foreground=\"Red\" />", "<Button Foreground=\"Blue\" />", HotReloadChangeKind.Property)]
 	[InlineData("<Button Click=\"{Binding A}\" />", "<Button Click=\"{Binding B}\" />", HotReloadChangeKind.Property)]
+	// An x:Bind is generated code (a compiled binding, an event lambda): editing one is a code delta.
+	[InlineData("<TextBlock Text=\"{x:Bind A}\" />", "<TextBlock Text=\"{x:Bind B, Mode=OneWay}\" />", HotReloadChangeKind.CodeDelta)]
+	[InlineData("<Button Click=\"{x:Bind OnA}\" />", "<Button Click=\"{x:Bind OnB}\" />", HotReloadChangeKind.CodeDelta)]
 	// Simpler XAML has no xmlns declarations at all.
 	[InlineData("<Grid><TextBlock Text=\"a\" /></Grid>", "<Grid><TextBlock Text=\"b\" /></Grid>",
 		HotReloadChangeKind.Property)]

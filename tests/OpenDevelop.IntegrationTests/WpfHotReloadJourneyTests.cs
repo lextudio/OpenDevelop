@@ -686,6 +686,106 @@ public sealed class WpfHotReloadJourneyTests
 	}
 
 	/// <summary>
+	/// <c>{x:Bind}</c> under Hot Reload in an XSG project: the window binds <c>{x:Bind Greeting, Mode=OneWay}</c> to a property of its own
+	/// class; editing the path in the editor and applying re-runs the generated InitializeComponent, and the running window shows the other
+	/// property's value. The generator comes from the checkout under test (an Analyzer item), not from the package feed, so the journey
+	/// needs LibreWPF built; it skips otherwise. Runs on a copy of the fixture under tmp/.
+	/// </summary>
+	[Fact]
+	public async Task XsgProject_XBindEdit_AppliesAsACodeDelta()
+	{
+		var generator = Environment.GetEnvironmentVariable("LIBREWPF_XSG_ANALYZER");
+		if (string.IsNullOrEmpty(generator) || !File.Exists(generator))
+			Assert.Skip("Set LIBREWPF_XSG_ANALYZER to a built LibreWPF.Xaml.SourceGenerator.dll that supports x:Bind.");
+		var fixtureDirectory = Path.Combine(RepositoryRoot(), "tests", "fixtures", "XsgLocalFeedFixture");
+		var copy = Path.Combine(RepositoryRoot(), "tmp", "xsg-xbind-" + Guid.NewGuid().ToString("N")[..8]);
+		Directory.CreateDirectory(copy);
+		try {
+			foreach (var file in Directory.EnumerateFiles(fixtureDirectory).Where(f => Path.GetFileName(f) != "App.xaml"))
+				File.Copy(file, Path.Combine(copy, Path.GetFileName(file)));
+			var project = Path.Combine(copy, "XsgLocalFeedFixture.csproj");
+			var projectText = await File.ReadAllTextAsync(project);
+			const string appItem = "<None Include=\"App.xaml\" />";
+			const string packageItem = "<PackageReference Include=\"LibreWPF.Xaml.SourceGenerator\" Version=\"$(ProGpuWpfSdkVersion)\" PrivateAssets=\"all\" />";
+			Assert.Contains(appItem, projectText);
+			Assert.Contains(packageItem, projectText);
+			await File.WriteAllTextAsync(project, projectText.Replace(appItem, "")
+				.Replace(packageItem, $"<Analyzer Include=\"{generator}\" />")
+				.Replace("<Nullable>enable</Nullable>", "<Nullable>enable</Nullable><LibreWpfXsgAutoReference>false</LibreWpfXsgAutoReference>"));
+			File.Copy(Path.Combine(fixtureDirectory, "..", "Directory.Packages.props"), Path.Combine(copy, "Directory.Packages.props"));
+
+			await File.WriteAllTextAsync(Path.Combine(copy, "MainWindow.xaml.cs"), """
+				using System.Windows;
+
+				namespace XsgLocalFeedFixture;
+
+				public partial class MainWindow : Window
+				{
+				    public MainWindow()
+				    {
+				        InitializeComponent();
+				    }
+
+				    public string Greeting { get; set; } = "hello";
+
+				    public string Other { get; set; } = "changed";
+
+				    void OnLoadedA(object sender, RoutedEventArgs e) { }
+
+				    void OnLoadedB(object sender, RoutedEventArgs e) { }
+				}
+				""");
+			var xaml = Path.Combine(copy, "MainWindow.xaml");
+			await File.WriteAllTextAsync(xaml, """
+				<Window x:Class="XsgLocalFeedFixture.MainWindow"
+				        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+				        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+				        Title="x:Bind hot reload">
+				  <StackPanel>
+				    <TextBlock x:Name="Bound" Text="{x:Bind Greeting, Mode=OneWay}" />
+				  </StackPanel>
+				</Window>
+				""");
+			var build = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("dotnet") {
+				ArgumentList = { "build", project, "-c", "Debug" },
+				RedirectStandardOutput = true,
+				RedirectStandardError = true,
+				UseShellExecute = false,
+			})!;
+			var buildOutput = await build.StandardOutput.ReadToEndAsync();
+			Assert.True(build.WaitForExit(300_000) && build.ExitCode == 0, "dotnet build failed: " + buildOutput);
+
+			var opened = await _app.ReopenSolutionAsync(Path.Combine(copy, "XsgLocalFeedFixture.slnx"));
+			Assert.True(opened.GetProperty("success").GetBoolean(), opened.ToString());
+			await OpenAsActiveDocumentAsync(xaml);
+			try {
+				await StartHotReloadAsync();
+				var session = await WaitForSessionAsync("Ready", TimeSpan.FromSeconds(120));
+				var endpoint = session.GetProperty("diagnostics").GetProperty("endpoint").GetString();
+				Assert.False(string.IsNullOrWhiteSpace(endpoint));
+				Assert.Equal("hello", await QueryAgentAsync(endpoint!, "Bound.Text"));
+
+				var replaced = await _app.InvokeAsync("od.file.replace-text", xaml, "{x:Bind Greeting, Mode=OneWay}", "{x:Bind Other, Mode=OneWay}");
+				Assert.True(replaced.GetProperty("success").GetBoolean(), replaced.ToString());
+				var applied = await _app.InvokeAsync("od.hot-reload.apply-command");
+				Assert.True(applied.GetProperty("success").GetBoolean(), applied.ToString());
+				try {
+					await WaitForAgentValueAsync(endpoint!, "Bound.Text", "changed", TimeSpan.FromSeconds(60));
+				} catch (Xunit.Sdk.XunitException ex) {
+					throw new Xunit.Sdk.XunitException(ex.Message + Environment.NewLine + "Hot Reload output: "
+						+ await _app.InvokeAsync("od.output-text", "Hot Reload"));
+				}
+			} finally {
+				await _app.InvokeAsync("od.hot-reload.stop-command");
+				await _app.InvokeAsync("od.stop-project");
+				await WaitForSessionInactiveAsync();
+			}
+		} finally {
+			try { Directory.Delete(copy, recursive: true); } catch (IOException) { }
+		}
+	}
+
+	/// <summary>
 	/// A full apply must survive a DynamicResource on a DependencyProperty.
 	///
 	/// The agent parses the incoming XAML itself with XamlXmlReader/XamlObjectWriter. With a plain

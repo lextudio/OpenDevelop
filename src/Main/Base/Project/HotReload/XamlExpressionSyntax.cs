@@ -21,6 +21,11 @@ namespace ICSharpCode.SharpDevelop.Project.HotReload
 
 		static readonly Regex LeadingName = new Regex(@"^(?<prefix>[A-Za-z_]\w*:)?(?<name>[A-Za-z_][\w.]*)", RegexOptions.Compiled);
 
+		static readonly Regex XBindStart = new Regex(@"^\{\s*[A-Za-z_]\w*:Bind(?=[\s}])", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+		/// <summary>Whether the value is <c>{x:Bind ...}</c> (any prefix: the Hot Reload classification over-recognises, which only costs a rebuild).</summary>
+		public static bool IsXBind(string value) => value != null && XBindStart.IsMatch(value.TrimStart());
+
 		public static bool IsExpression(string value)
 		{
 			if (value == null)

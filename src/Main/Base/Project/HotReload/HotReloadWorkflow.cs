@@ -233,7 +233,8 @@ namespace ICSharpCode.SharpDevelop.Project.HotReload
 									facts.XClass = value;
 								else if ((inXamlNamespace && local == "Name") || name == "Name")
 									facts.Names.Add(value);
-								if (XamlExpressionSyntax.IsExpression(value))
+								// {x:Bind} is generated code too (a compiled binding or an event lambda), so editing one is a code delta.
+								if (XamlExpressionSyntax.IsExpression(value) || XamlExpressionSyntax.IsXBind(value))
 									facts.Expressions.Add(value);
 								else if (LooksLikeEventHandler(local, value, handlerNames))
 									facts.EventHandlers.Add(name + "=" + value);
