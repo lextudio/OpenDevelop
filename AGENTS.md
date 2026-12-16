@@ -118,7 +118,7 @@ session instead of switching reviewers.
 If the script is wrong or missing something, fix it in a reviewed commit (or ask the user); do not bypass it. The details
 below describe what the script does and the conventions it relies on; keep them in sync with it.
 
-Use OpenCode with `opencode-go/deepseek-v4.1-flash` at High effort. One commit is one small,
+Use OpenCode with `opencode/deepseek-v4.1-flash-free`. One commit is one small,
 complete review target. Before commit, OpenCode must return terminal `VERDICT: APPROVED` for the
 exact staged diff and relevant executable tests must pass. `CHANGES_REQUESTED`, timeout, error,
 empty or truncated output blocks the commit. After any staged-diff change, re-review the full target.
@@ -180,7 +180,7 @@ If no relevant test exists or cannot run, record why in the handoff; never waive
 commits; never push without the user's explicit request.
 
 Invocation (OpenCode CLI v2), as implemented by `build/opencode-review.ps1`: use structured output: review with `opencode run --format json --agent
-reviewer -m opencode-go/deepseek-v4.1-flash#high --title "<unique title> <tree>" "<context>" > tmp/opencode/<unique>.json 2>&1`
+reviewer -m opencode/deepseek-v4.1-flash-free --title "<unique title> <tree>" "<context>" > tmp/opencode/<unique>.json 2>&1`
 and commit with `--agent build` in the same form. CLI v2.0.32 returns after a tool-call turn, rather
 than retaining one foreground process. Read the JSON `sessionID`; if its last event is a tool-call
 finish (not an `idle`/final assistant response), resume that *same* review with

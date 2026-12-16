@@ -50,7 +50,7 @@ param(
     [string] $PromptFile,
     [int] $MaxWaitSeconds = 540,
     [ValidateRange(10, 600)] [int] $SessionWaitSeconds = 60,
-    [string] $Model = 'opencode-go/deepseek-v4.1-flash#high',
+    [string] $Model = 'opencode/deepseek-v4.1-flash-free',
     # Shell-safe (it is placed inside --author="...") and already in the form git keeps: git strips leading and
     # trailing whitespace and .,:;<>"' from a name, and the post-commit author check must compare equal.
     # Letters of any script are allowed (contributors are not all ASCII); an apostrophe only inside the name. \A..\z, not
