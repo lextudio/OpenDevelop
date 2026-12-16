@@ -138,8 +138,6 @@ public sealed class AndroidDebuggingIntegrationTests
 		await SdkRootCandidates.SelectAsync(ide, root!);
 		work.Write("global.json", "{\"sdk\":{\"version\":\"" + version + "\",\"allowPrerelease\":true,\"rollForward\":\"disable\"}}");
 		work.Write("AndroidApp/AndroidApp.csproj", $"<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net11.0-android</TargetFramework><SupportedOSPlatformVersion>24</SupportedOSPlatformVersion><OutputType>Exe</OutputType><ApplicationId>{package}</ApplicationId></PropertyGroup></Project>");
-		// F5 builds the solution before the launch, which does not know where the IDE's Android SDK is as the launch's own build does.
-		work.Write("AndroidApp/Directory.Build.props", $"<Project><PropertyGroup><AndroidSdkDirectory>{Path.GetDirectoryName(Path.GetDirectoryName(adb))}</AndroidSdkDirectory></PropertyGroup></Project>");
 		string source = work.Write("AndroidApp/MainActivity.cs", "using Android.App;\nusing Android.OS;\nnamespace AndroidApp;\n[Activity(Label = \"AndroidApp\", MainLauncher = true)]\npublic class MainActivity : Activity\n{\n    protected override void OnCreate(Bundle state)\n    {\n        base.OnCreate(state);\n        int answer = 123;\n        Android.Util.Log.Info(\"AndroidApp\", answer.ToString());\n    }\n}\n");
 		string forwards = NormalizeForwards(await CommandAsync(adb, "-s " + serial + " forward --list"));
 
