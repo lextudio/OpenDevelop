@@ -434,14 +434,33 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 				.Where(change => span.Contains(change.Span)).Select(change => ConvertTextChange(text, change)).ToArray();
 		}
 
-		/// <summary>The document's options. Where no .editorconfig decides, a file indented with tabs keeps them.</summary>
+		/// <summary>The document's options. Where no .editorconfig decides, a file keeps its tabs and its line ends.</summary>
 		static async Task<Microsoft.CodeAnalysis.Options.OptionSet> GetFormattingOptionsAsync(Document document, SourceText text, CancellationToken cancellationToken)
 		{
 			Microsoft.CodeAnalysis.Options.OptionSet options = await document.GetOptionsAsync(cancellationToken);
-			if (UsesTabs(text) && await document.GetSyntaxTreeAsync(cancellationToken) is { } tree
-				&& !document.Project.AnalyzerOptions.AnalyzerConfigOptionsProvider.GetOptions(tree).TryGetValue("indent_style", out _))
+			if (await document.GetSyntaxTreeAsync(cancellationToken) is not { } tree)
+				return options;
+			var config = document.Project.AnalyzerOptions.AnalyzerConfigOptionsProvider.GetOptions(tree);
+			if (UsesTabs(text) && !config.TryGetValue("indent_style", out _))
 				options = options.WithChangedOption(FormattingOptions.UseTabs, document.Project.Language, true);
+			// Roslyn's default is the line end of the operating system, which would mix two kinds in one file.
+			if (GetLineEnd(text) is { } lineEnd && !config.TryGetValue("end_of_line", out _))
+				options = options.WithChangedOption(FormattingOptions.NewLine, document.Project.Language, lineEnd);
 			return options;
+		}
+
+		/// <summary>The line end most lines of the file have; null for a file of one line.</summary>
+		static string? GetLineEnd(SourceText text)
+		{
+			int crlf = 0, lf = 0;
+			foreach (var line in text.Lines) {
+				int length = line.EndIncludingLineBreak - line.End;
+				if (length == 2)
+					crlf++;
+				else if (length == 1 && text[line.End] == '\n')
+					lf++;
+			}
+			return crlf + lf == 0 ? null : crlf > lf ? "\r\n" : "\n";
 		}
 
 		static bool UsesTabs(SourceText text)

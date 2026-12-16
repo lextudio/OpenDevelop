@@ -292,4 +292,16 @@ public sealed class RoslynLanguageFeatureTests : IDisposable
         var (id, offset, text) = await OpenAsync(source);
         Assert.Equal(expected ?? text, Apply(text, await service.FormatOnTypeAsync(id, offset, typed, Token)));
     }
+
+    [Theory]
+    [InlineData("\n")]
+    [InlineData("\r\n")]
+    public async Task FormattingKeepsTheLineEndsOfTheFile(string lineEnd)
+    {
+        var expected = "class A\n{\n    void M()\n    {\n        if (true)\n        {\n            return;\n        }\n    }\n}\n".Replace("\n", lineEnd);
+        var (id, offset, text) = await OpenAsync("class A\n{\n    void M()\n    {\n        if(true){\n        return;\n        }|\n    }\n}\n".Replace("\n", lineEnd));
+
+        Assert.Equal(expected, Apply(text, await service.FormatOnTypeAsync(id, offset, '}', Token)));
+        Assert.Equal(expected, Apply(text, await service.FormatAsync(id, null, Token)));
+    }
 }
