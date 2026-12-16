@@ -1264,11 +1264,14 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 
                     var originalText = await originalDocument.GetTextAsync(cancellationToken);
                     var changedText = await changedDocument.GetTextAsync(cancellationToken);
-                    var textEdits = changedText.GetTextChanges(originalText)
-                        .Select(change => ConvertTextChange(originalText, change))
-                        .ToArray();
-                    if (textEdits.Length > 0)
-                        editsByFile[filePath] = textEdits;
+                    var changes = changedText.GetTextChanges(originalText);
+                    if (changes.Count == 0)
+                        continue;
+                    // An edit can hold the whole file, so a file that already mixes line ends is left as Roslyn wrote it.
+                    if (GetLineEndToKeep(originalDocument, await originalDocument.GetSyntaxTreeAsync(cancellationToken), originalText, uniformOnly: true) is { } lineEnd)
+                        changes = changes.Select(change => WithWholeLineEnds(originalText, change))
+                            .Select(change => new Microsoft.CodeAnalysis.Text.TextChange(change.Span, WithLineEnd(change.NewText ?? string.Empty, null, lineEnd).Text)).ToArray();
+                    editsByFile[filePath] = changes.Select(change => ConvertTextChange(originalText, change)).ToArray();
                 }
             }
 

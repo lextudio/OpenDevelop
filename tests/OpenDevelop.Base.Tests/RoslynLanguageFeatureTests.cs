@@ -62,13 +62,41 @@ public sealed class RoslynLanguageFeatureTests : IDisposable
         Assert.NotEmpty(await service.GetCodeActionsAsync(id, new TextSpan(new(3, 13), new(3, 13)), Token));
     }
 
-    [Fact]
-    public async Task CompletingAnOverrideWritesTheWholeMember()
+    [Theory]
+    [InlineData("\n")]
+    [InlineData("\r\n")]
+    public async Task CompletingAnOverrideWritesTheWholeMember(string lineEnd)
     {
-        var text = await CompleteAsync("class A\n{\n\toverride |\n}\n", "ToString", ' ');
+        var text = await CompleteAsync("class A\n{\n\toverride |\n}\n".Replace("\n", lineEnd), "ToString", ' ');
 
-        Assert.Contains("\tpublic override string ToString()\n\t{\n\t\treturn base.ToString();\n\t}", text.Replace("\r", ""));
-        Assert.DoesNotContain("override override", text);
+        Assert.Equal("class A\n{\n\tpublic override string ToString()\n\t{\n\t\treturn base.ToString();\n\t}\n}\n".Replace("\n", lineEnd), text);
+    }
+
+    [Theory]
+    [InlineData("\n")]
+    [InlineData("\r\n")]
+    public async Task TheCaretOfACompletedOverrideIsBehindItsBody(string lineEnd)
+    {
+        var (id, offset, _) = await OpenAsync("class A\n{\n    override |\n}\n".Replace("\n", lineEnd));
+        var item = (await service.GetCompletionsAsync(id, offset, ' ', Token)).Items.First(i => i.DisplayText.StartsWith("ToString", StringComparison.Ordinal));
+
+        var resolved = await service.ResolveCompletionAsync(item, Token);
+
+        Assert.EndsWith("return base.ToString();", resolved.InsertionText[..resolved.CaretOffset!.Value]);
+    }
+
+    [Theory]
+    [InlineData("\n")]
+    [InlineData("\r\n")]
+    public async Task ACodeActionKeepsTheLineEndsOfTheFile(string lineEnd)
+    {
+        var (id, _, text) = await OpenAsync("interface I { void M(); }\nclass A : I\n{\n}\n".Replace("\n", lineEnd));
+        var action = (await service.GetCodeActionsAsync(id, new TextSpan(new(2, 11), new(2, 11)), Token)).First(a => a.Title == "Implement interface");
+
+        var changed = Apply(text, Assert.Single(await service.ApplyCodeActionAsync(id, action.Id, Token)).Value);
+
+        Assert.Equal(("interface I { void M(); }\nclass A : I\n{\n    public void M()\n    {\n"
+            + "        throw new System.NotImplementedException();\n    }\n}\n").Replace("\n", lineEnd), changed);
     }
 
     [Fact]

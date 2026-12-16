@@ -82,6 +82,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 			var others = change.TextChanges.Where(c => c != main).ToArray();
 			if (main.NewText is null || others.Any(c => c.Span.OverlapsWith(main.Span)))
 				(main, others) = (change.TextChange, Array.Empty<RoslynTextChange>());
+			main = WithWholeLineEnds(text, main);
 
 			string newText = main.NewText ?? string.Empty;
 			int? caret = null;
@@ -92,6 +93,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 			}
 			if (UsesTabs(text) && newText.Contains('\n'))
 				(newText, caret) = ToTabs(newText, caret, startsLine: text.Lines.GetLineFromPosition(main.Span.Start).Start == main.Span.Start);
+			var tree = await document.GetSyntaxTreeAsync(cancellationToken);
+			if (GetLineEndToKeep(document, tree, text) is { } lineEnd)
+				(newText, caret) = WithLineEnd(newText, caret, lineEnd);
 			return new CompletionItem(DisplayTextOf(item), newText, description?.Text, item.Tags.FirstOrDefault(), item.Tags.ToArray()) {
 				FilterText = item.FilterText,
 				SortText = SortTextOf(item),
@@ -443,15 +447,18 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 			var config = document.Project.AnalyzerOptions.AnalyzerConfigOptionsProvider.GetOptions(tree);
 			if (UsesTabs(text) && !config.TryGetValue("indent_style", out _))
 				options = options.WithChangedOption(FormattingOptions.UseTabs, document.Project.Language, true);
-			// Roslyn's default is the line end of the operating system, which would mix two kinds in one file.
-			if (GetLineEnd(text) is { } lineEnd && !config.TryGetValue("end_of_line", out _))
+			if (GetLineEndToKeep(document, tree, text) is { } lineEnd)
 				options = options.WithChangedOption(FormattingOptions.NewLine, document.Project.Language, lineEnd);
 			return options;
 		}
 
-		/// <summary>The line end most lines of the file have; null for a file of one line.</summary>
-		static string? GetLineEnd(SourceText text)
+		/// <summary>The line end new lines in the file need; null where Roslyn's own choice stands. Roslyn follows end_of_line of an
+		/// .editorconfig, but without one writes the line end of the operating system, which would mix two kinds in one file. This is the
+		/// one most lines have; with <paramref name="uniformOnly"/> null for a file that mixes them already.</summary>
+		static string? GetLineEndToKeep(Document document, SyntaxTree? tree, SourceText text, bool uniformOnly = false)
 		{
+			if (tree != null && document.Project.AnalyzerOptions.AnalyzerConfigOptionsProvider.GetOptions(tree).TryGetValue("end_of_line", out _))
+				return null;
 			int crlf = 0, lf = 0;
 			foreach (var line in text.Lines) {
 				int length = line.EndIncludingLineBreak - line.End;
@@ -460,7 +467,37 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 				else if (length == 1 && text[line.End] == '\n')
 					lf++;
 			}
-			return crlf + lf == 0 ? null : crlf > lf ? "\r\n" : "\n";
+			if (crlf + lf == 0 || uniformOnly && crlf > 0 && lf > 0)
+				return null;
+			return crlf > lf ? "\r\n" : "\n";
+		}
+
+		/// <summary>The same change, with neither end between the two characters of a CRLF. Roslyn compares characters, so where its LF
+		/// meets a CRLF of the file it can replace the CR alone.</summary>
+		static RoslynTextChange WithWholeLineEnds(SourceText text, RoslynTextChange change)
+		{
+			bool Splits(int position) => position > 0 && position < text.Length && text[position - 1] == '\r' && text[position] == '\n';
+			int start = change.Span.Start, end = change.Span.End;
+			if (start == end)
+				return change;
+			string newText = change.NewText ?? string.Empty;
+			if (Splits(end)) {
+				end--;
+				if (newText.EndsWith('\r'))
+					newText = newText[..^1];
+			}
+			if (Splits(start)) {
+				start--;
+				newText = "\r" + newText;
+			}
+			return new RoslynTextChange(RoslynTextSpan.FromBounds(start, end), newText);
+		}
+
+		/// <summary>The text with every line ended by <paramref name="lineEnd"/>, and where the caret is in it.</summary>
+		static (string Text, int? Caret) WithLineEnd(string text, int? caret, string lineEnd)
+		{
+			string Convert(string part) => part.Replace("\r\n", "\n").Replace("\n", lineEnd);
+			return (Convert(text), caret is { } position ? Convert(text[..position]).Length : null);
 		}
 
 		static bool UsesTabs(SourceText text)
