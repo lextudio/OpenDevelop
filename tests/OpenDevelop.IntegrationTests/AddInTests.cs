@@ -7436,6 +7436,44 @@ EndGlobal
         return clicked;
     }
 
+    /// <summary>Reformat in the editor's right-click menu did nothing in a project file, like any XML file: its formatter was not connected.</summary>
+    [Fact]
+    public async Task Reformat_InAProjectFile_IndentsTheXml()
+    {
+        string folder = Directory.CreateTempSubdirectory("od-reformat-").FullName;
+        string file = Path.Combine(folder, "App.csproj");
+        const string text = "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><Using Include=\"System\" /></ItemGroup></Project>";
+        await File.WriteAllTextAsync(file, text);
+        try
+        {
+            Assert.True((await _app.InvokeAsync("od.open-file", file)).GetProperty("opened").GetBoolean());
+            async Task<string[]> ReformatAsync(int column, int length)
+            {
+                var clicked = await _app.InvokeAsync("od.editor.context-menu", file, 1, column, "Reformat", length);
+                Assert.True(clicked.GetProperty("invoked").GetBoolean(), clicked.ToString());
+                // The command may run after the click has returned.
+                string before = await File.ReadAllTextAsync(file);
+                Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                    (await _app.InvokeAsync("od.editor.context-menu", file, 0, 0)).GetProperty("documentText").GetString() != before, TimeSpan.FromSeconds(20)),
+                    "Reformat changed nothing: " + clicked);
+                await _app.InvokeAsync("od.file.save", file);
+                return (await File.ReadAllLinesAsync(file)).Select(l => l.Trim()).ToArray();
+            }
+            // Only the selected part first, then all of it.
+            string selected = "<PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>";
+            Assert.Equal(new[] { "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup>", "<OutputType>Exe</OutputType>", "</PropertyGroup><ItemGroup><Using Include=\"System\" /></ItemGroup></Project>" },
+                await ReformatAsync(text.IndexOf(selected, StringComparison.Ordinal) + 1, selected.Length));
+            Assert.Equal(new[] { "<Project Sdk=\"Microsoft.NET.Sdk\">", "<PropertyGroup>", "<OutputType>Exe</OutputType>", "</PropertyGroup>", "<ItemGroup>", "<Using Include=\"System\" />", "</ItemGroup>", "</Project>" },
+                await ReformatAsync(1, 0));
+            Assert.Matches(@"^\s+<PropertyGroup>$", (await File.ReadAllLinesAsync(file))[1]);
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.close-active-view");
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
     string FormsSampleFile(string name) => Path.Combine(Path.GetDirectoryName(_app.WinFormsSampleSolutionPath)!, name);
 
     // The designer's commands are VS-shaped Commands: one Order places each in every menu it appears in, so the

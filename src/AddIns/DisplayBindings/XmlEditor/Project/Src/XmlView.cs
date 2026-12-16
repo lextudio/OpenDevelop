@@ -20,6 +20,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Text;
 using System.Xml;
@@ -245,72 +246,28 @@ namespace ICSharpCode.XmlEditor
 		}
 		
 		/// <summary>
-		/// Pretty prints the xml.
+		/// Formats the xml of the editor, or only what lies in <paramref name="selection"/>. Reports xml that is not well-formed.
 		/// </summary>
-		public static void FormatXml(ITextEditor editor)
+		public static void FormatXml(ITextEditor editor, ISegment selection = null)
 		{
 			if (editor == null) return;
 			
 			TaskService.ClearExceptCommentTasks();
-			if (CheckIsWellFormed(editor)) {
-				ReplaceAll(editor.Document.Text, editor);
-			} else {
+			if (!CheckIsWellFormed(editor)) {
 				ShowErrorList();
+				return;
 			}
-		}
-		
-		/// <summary>
-		/// Replaces the entire text of the xml view with the xml in the
-		/// specified. The xml will be formatted.
-		/// </summary>
-		public static void ReplaceAll(string xml, ITextEditor editor)
-		{
-			if (editor == null) return;
-			
-			editor.Document.Text = Format(xml, editor);
-			//UpdateFolding(); // TODO : add again when folding is implemented in AvalonEdit
+			using (editor.Document.OpenUndoGroup()) {
+				foreach (var edit in XmlTextFormatter.GetEdits(editor.Document.Text, editor.Options.IndentationString).Reverse()) {
+					if (selection == null || (edit.Offset < selection.EndOffset && edit.Offset + edit.Length > selection.Offset))
+						editor.Document.Replace(edit.Offset, edit.Length, edit.NewText);
+				}
+			}
 		}
 		
 		/// <summary>The xml, indented as <paramref name="editor"/> indents.</summary>
-		internal static string Format(string xml, ITextEditor editor) => SimpleFormat(IndentedFormat(xml, editor));
+		internal static string Format(string xml, ITextEditor editor) => XmlTextFormatter.Format(xml, editor.Options.IndentationString);
 
-		/// <summary>
-		/// Returns a formatted xml string using a simple formatting algorithm.
-		/// </summary>
-		static string SimpleFormat(string xml)
-		{
-			return xml.Replace("><", ">\r\n<");
-		}
-		
-		/// <summary>
-		/// Returns a pretty print version of the given xml.
-		/// </summary>
-		/// <param name="xml">Xml string to pretty print.</param>
-		/// <returns>A pretty print version of the specified xml.  If the
-		/// string is not well formed xml the original string is returned.
-		/// </returns>
-		static string IndentedFormat(string xml, ITextEditor editor)
-		{
-			string indentedText = string.Empty;
-			if (editor == null) return indentedText;
-
-			try	{
-				XmlTextReader reader = new XmlTextReader(new StringReader(xml));
-				reader.WhitespaceHandling = WhitespaceHandling.None;
-				reader.XmlResolver = null;
-
-				StringWriter indentedXmlWriter = new StringWriter();
-				XmlTextWriter writer = CreateXmlTextWriter(indentedXmlWriter, editor);
-				writer.WriteNode(reader, false);
-				writer.Flush();
-
-				indentedText = indentedXmlWriter.ToString();
-			} catch(Exception) {
-				indentedText = xml;
-			}
-			return indentedText;
-		}
-		
 		/// <summary>
 		/// Validates the xml against known schemas.
 		/// </summary>
@@ -497,7 +454,7 @@ namespace ICSharpCode.XmlEditor
 		void ShowTransformOutput(string xml)
 		{
 			// Pretty print the xml.
-			xml = SimpleFormat(IndentedFormat(xml, TextEditor));
+			xml = Format(xml, TextEditor);
 			
 			// Display the output xml.
 			XslOutputView.EditorInstance.Document.Text = xml;

@@ -38,6 +38,12 @@ namespace ICSharpCode.XmlEditor
 	/// </summary>
 	public class XmlFormattingStrategy : DefaultFormattingStrategy
 	{
+		/// <summary>Reformat in the editor's context menu: the selection, or everything without one.</summary>
+		public override void FormatLines(ITextEditor editor)
+		{
+			XmlView.FormatXml(editor, editor.SelectionLength > 0 ? new TextSegment { StartOffset = editor.SelectionStart, Length = editor.SelectionLength } : null);
+		}
+
 		public override void FormatLine(ITextEditor editor, char charTyped)
 		{
 			editor.Document.StartUndoableAction();
