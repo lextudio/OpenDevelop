@@ -25,6 +25,19 @@ namespace Debugger.AddIn
 			return JsonSerializer.Serialize(new { success = target != null, current = WindowsDebugger.CurrentTarget?.ProcessId });
 		}
 
+		[DevFlowAction("od.debug.process-list", Description = "The Debug toolbar's list of programs being debugged: whether it is visible, its entries and the selected one; with a process id, that entry is chosen first as a click does")]
+		public static string ProcessList(int processId = 0)
+		{
+			if (ProcessComboBox.Shown is not { } list)
+				return JsonSerializer.Serialize(new { found = false });
+			if (processId != 0)
+				list.SelectedItem = list.Items.OfType<ProcessItem>().FirstOrDefault(i => i.Target.ProcessId == processId);
+			return JsonSerializer.Serialize(new {
+				found = true, visible = list.IsVisible, items = list.Items.OfType<ProcessItem>().Select(i => i.Label).ToArray(),
+				selected = (list.SelectedItem as ProcessItem)?.Target.ProcessId,
+			});
+		}
+
 		[DevFlowAction("od.debug.pad-snapshot", Description = "The current items of a debugger tool window (its class name: BreakPointsPad, CallStackPad, LoadedModulesPad, ThreadsPad, LocalVarPad or WatchPad), refreshed first; the window need not be shown")]
 		public static async Task<string> GetPadSnapshotAsync(string padName)
 		{

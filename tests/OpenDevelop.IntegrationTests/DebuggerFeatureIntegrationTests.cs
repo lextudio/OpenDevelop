@@ -567,10 +567,22 @@ public sealed class DebuggerFeatureIntegrationTests
             Assert.Contains("Work", stack[0].GetProperty("Name").GetString());
             Assert.Equal(line, (await _app.InvokeAsync("od.debug.location")).GetProperty("currentLine").GetInt32());
 
+            // The toolbar's list shows the same program, and choosing there works as in the window.
+            var list = await _app.InvokeAsync("od.debug.process-list");
+            Assert.True(list.GetProperty("visible").GetBoolean(), list.ToString());
+            Assert.Equal(2, list.GetProperty("items").GetArrayLength());
+            Assert.Equal(shown, list.GetProperty("selected").GetInt32());
+            await _app.InvokeAsync("od.debug.process-list", other);
+            Assert.Equal(other, await CurrentAsync());
+            list = await _app.InvokeAsync("od.debug.process-list", shown);
+            Assert.Equal(shown, list.GetProperty("selected").GetInt32());
+            Assert.Equal(shown, await CurrentAsync());
+
             // One program ends; the other is still debugged.
             (shown == first.Id ? first : second).Kill();
             Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (await ProcessesAsync()).Length == 1, TimeSpan.FromSeconds(15)), "The ended program is still listed.");
             Assert.Equal(other, await CurrentAsync());
+            Assert.False((await _app.InvokeAsync("od.debug.process-list")).GetProperty("visible").GetBoolean(), "One program needs no list.");
             Assert.True((await _app.InvokeAsync("od.debug.service-info")).GetProperty("isDebugging").GetBoolean());
 
             await _app.InvokeAsync("od.debug.stop");

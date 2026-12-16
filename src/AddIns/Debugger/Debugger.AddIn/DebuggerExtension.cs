@@ -84,6 +84,9 @@ namespace Debugger.AddIn
 		[Contribution]
 		public static HostContribution CSharpHotReload { get; } = HostContribution.HotReloadAdapter(typeof(CSharpApplicationHotReloadAdapter));
 
+		[Contribution]
+		public static HostContribution Processes { get; } = HostContribution.ToolBarControl(typeof(ProcessComboBox), CommandPlacement.ToolBar("Debug"), order: 200);
+
 		// The text editor's context menu.
 		[Contribution]
 		public static HostContribution ToggleBreakpoint { get; } = HostContribution.HostCommandItem(HostCommand.ToggleBreakpoint,

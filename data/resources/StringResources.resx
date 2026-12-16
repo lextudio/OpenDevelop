@@ -6014,6 +6014,9 @@ Shows the full callstack of the error.</comment>
   <data name="MainWindow.Windows.Debug.Processes" xml:space="preserve">
     <value>Processes</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
+    <value>Choose the process the debugger windows show</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>Running</value>
   </data>

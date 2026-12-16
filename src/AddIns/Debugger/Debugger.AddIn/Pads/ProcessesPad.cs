@@ -37,6 +37,9 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		public string State { get; }
 		public bool IsCurrent { get; }
 
+		/// <summary>What the toolbar's list shows.</summary>
+		public string Label => Target.Name + (ID.Length > 0 ? " (" + ID + ")" : string.Empty) + " - " + State;
+
 		public ProcessItem(DebugTarget target, bool isCurrent)
 		{
 			Target = target;

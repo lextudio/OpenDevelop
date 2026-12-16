@@ -5145,6 +5145,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.Processes" xml:space="preserve">
     <value>處理序</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
+    <value>選擇偵錯視窗顯示的處理序</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>執行中</value>
   </data>

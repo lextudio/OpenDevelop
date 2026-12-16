@@ -190,7 +190,7 @@ checks and requests must go on.
 - **The current program.** The pads, the line marker, Continue and Step belong to one, `CurrentTarget`; the static `CurrentSession`,
   `CurrentThread` and `CurrentStackFrame` are its. `DebugFocus` decides which: the first; then one that stops while the current one runs. A
   program that is stopped, or was stepped less than a second ago, keeps its place, and one that stops meanwhile waits until it runs on. The
-  Processes window lists them all, and a double click there chooses.
+  Processes window lists them all, and a double click there chooses; so does the list on the Debug toolbar, shown while there are several.
 - **Breakpoints** go to every program. Each adapter has its own ids and its own answer, kept in `DebugTarget.Breakpoints`; a breakpoint is shown
   as bound when one program has bound it.
 - **Events.** `DebugStarting`, `DebugStarted` and `DebugStopped` mean the first program and the last. `IsProcessRunning` is the current one's.
