@@ -95,7 +95,11 @@ namespace Debugger.AddIn.PackagedApp
 				Report("> " + result.AppUserModelId + " started suspended (process " + app.ProcessId + ").", withDebugging, isError: false);
 				try {
 					using (var process = Process.GetProcessById(app.ProcessId))
-						SD.Debugger.AttachToStoppedProcess(process, app.Resume);
+						{
+						SD.Debugger.AttachToStoppedProcess(process, app.ThreadId);
+						// The process exists and the adapter resumes it, so the debug setting has done its job.
+						app.Release();
+					}
 				} catch {
 					app.Abandon();
 					throw;

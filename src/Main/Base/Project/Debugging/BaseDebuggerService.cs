@@ -169,10 +169,9 @@ namespace ICSharpCode.SharpDevelop.Debugging
 
 		public abstract void Attach(Process process);
 
-		public virtual void AttachToStoppedProcess(Process process, Action resume)
+		public virtual void AttachToStoppedProcess(Process process, int resumeThreadId)
 		{
-			Attach(process);
-			resume();
+			throw new NotSupportedException("This debugger cannot attach to a process that was created suspended.");
 		}
 
 		public abstract void Detach();

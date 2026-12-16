@@ -131,32 +131,6 @@ namespace Debugger.AddIn.PackagedApp
 					Marshal.FreeHGlobal(buffer);
 				}
 			}
-
-			[DllImport("kernel32.dll", SetLastError = true)]
-			static extern IntPtr OpenThread(uint desiredAccess, bool inheritHandle, uint threadId);
-
-			[DllImport("kernel32.dll", SetLastError = true)]
-			static extern int ResumeThread(IntPtr thread);
-
-			[DllImport("kernel32.dll")]
-			static extern bool CloseHandle(IntPtr handle);
-
-			internal static void ResumeThread(int threadId)
-			{
-				IntPtr thread = OpenThread(0x0002 /* THREAD_SUSPEND_RESUME */, false, (uint)threadId);
-				if (thread == IntPtr.Zero)
-					throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
-				try {
-					int previous;
-					do {
-						previous = ResumeThread(thread);
-					} while (previous > 1);
-					if (previous < 0)
-						throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
-				} finally {
-					CloseHandle(thread);
-				}
-			}
 		}
 
 		/// <summary>A packaged app's process that Windows created suspended for a debugger.</summary>
@@ -174,15 +148,8 @@ namespace Debugger.AddIn.PackagedApp
 			public int ProcessId { get; }
 			public int ThreadId { get; }
 
-			/// <summary>Lets the app run, then clears the debug setting so a normal start of the package is not affected.</summary>
-			public void Resume()
-			{
-				try {
-					Native.ResumeThread(ThreadId);
-				} finally {
-					disable();
-				}
-			}
+			/// <summary>Clears the debug setting once the debugger has the process, so a normal start of the package is not affected.</summary>
+			public void Release() => disable();
 
 			/// <summary>Clears the debug setting without resuming (the app is left suspended; the caller ends the process).</summary>
 			public void Abandon() => disable();
