@@ -226,11 +226,24 @@ namespace ICSharpCode.SharpDevelop.Services
 			".xaml",
 			".csproj", ".vbproj", ".fsproj",
 			".props", ".targets",
-			".json", ".md", ".txt", ".resx", ".xml"
+			".json", ".md", ".txt", ".resx", ".xml",
+			".dockerfile"
 		};
+
+		// Container build files have no extension of their own: Dockerfile, or Dockerfile.dev for a variant.
+		static readonly string[] ContainerBuildFileNames = { "Dockerfile", "Containerfile" };
+
+		private static bool IsContainerBuildFile(string path)
+		{
+			var name = Path.GetFileName(path);
+			return ContainerBuildFileNames.Any(known => string.Equals(name, known, StringComparison.OrdinalIgnoreCase)
+				|| name.StartsWith(known + ".", StringComparison.OrdinalIgnoreCase));
+		}
 
 		private static bool IsSupportedProjectItemPath(string projectFile, string path, IReadOnlyList<IProjectFileNestingProvider> nestingProviders)
 		{
+			if (IsContainerBuildFile(path))
+				return true;
 			var extension = Path.GetExtension(path);
 			foreach (var supported in SupportedExtensions) {
 				if (string.Equals(extension, supported, StringComparison.OrdinalIgnoreCase))
