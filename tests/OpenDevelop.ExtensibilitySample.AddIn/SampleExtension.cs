@@ -1222,9 +1222,12 @@ public sealed class SampleServiceCommand : Command
 	{
 		var service = await context.Extensibility.Services().GetServiceAsync<ISampleGreetingService>("OpenDevelop.ExtensibilitySample.Greeting", new System.Version(1, 0), cancellationToken);
 		var newer = await context.Extensibility.Services().GetServiceAsync<ISampleGreetingService>("OpenDevelop.ExtensibilitySample.Greeting", new System.Version(2, 0), cancellationToken);
+		var all = await context.Extensibility.Services().GetServicesAsync<ISampleGreetingService>("OpenDevelop.ExtensibilitySample.Greeting", new System.Version(1, 0), cancellationToken);
+		foreach (var one in all)
+			(one as IDisposable)?.Dispose();
 		using (service as IDisposable)
 			await Extensibility.Shell().ShowPromptAsync((service == null ? "(no service)" : await service.GreetAsync("a client", cancellationToken))
-				+ "; version 2: " + (newer == null ? "none" : "found"), PromptOptions.OK, cancellationToken);
+				+ "; version 2: " + (newer == null ? "none" : "found") + "; all: " + all.Count, PromptOptions.OK, cancellationToken);
 	}
 }
 

@@ -630,6 +630,18 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return pipe == null ? null : await OpenDevelop.Extensibility.Remoting.BrokeredServicePipe.ConnectAsync(contract, pipe, cancellationToken).ConfigureAwait(false);
 		}
 
+		public Task<IReadOnlyList<string>> OpenBrokeredServicesAsync(string name, Version version, CancellationToken cancellationToken)
+			=> serveBrokeredService == null ? Task.FromResult<IReadOnlyList<string>>(Array.Empty<string>())
+				: BrokeredServiceDescriptor.ServeAllAsync(
+					BrokeredServiceDescriptor.FindAll(AddInTree.BuildItems<BrokeredServiceDescriptor>(BrokeredServiceDescriptor.Path, null, false), name, version),
+					serveBrokeredService,
+					(service, ex) => LoggingService.Error("The service " + service.Name + " " + service.Version + " did not start.", ex),
+					cancellationToken);
+
+		public async Task<IReadOnlyList<object>> GetBrokeredServicesAsync(Type contract, string name, Version version, CancellationToken cancellationToken)
+			=> await OpenDevelop.Extensibility.Remoting.BrokeredServicePipe.ConnectAllAsync(contract,
+				await OpenBrokeredServicesAsync(name, version, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
+
 		public Task<object> GetInProcessServiceAsync(Type contract, CancellationToken cancellationToken)
 			=> Task.FromResult(SD.Services.GetService(contract));
 

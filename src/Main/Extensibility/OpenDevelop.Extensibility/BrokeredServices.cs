@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -114,6 +115,25 @@ namespace OpenDevelop.Extensibility
 			if (!typeof(T).IsInterface || !typeof(T).IsVisible)
 				throw new ArgumentException("A service contract is a public interface: " + typeof(T).FullName, nameof(T));
 			return (T?)await extensibility.Host.GetBrokeredServiceAsync(typeof(T), name, version, cancellationToken).ConfigureAwait(false);
+		}
+
+		/// <summary>
+		/// Proxies for every service <paramref name="name"/> that serves <paramref name="version"/>, in the order their
+		/// extensions are installed: for a service that many extensions offer, each adding something of its own. Their
+		/// extensions are started if necessary; one that does not start is left out and reported by the IDE. Dispose each
+		/// proxy when done, see <see cref="GetServiceAsync{T}(string, Version, CancellationToken)"/>.
+		/// </summary>
+		/// <typeparam name="T">The services' public interface.</typeparam>
+		public async Task<IReadOnlyList<T>> GetServicesAsync<T>(string name, Version version, CancellationToken cancellationToken) where T : class
+		{
+			if (string.IsNullOrWhiteSpace(name))
+				throw new ArgumentException("A service name is required.", nameof(name));
+			if (version == null)
+				throw new ArgumentNullException(nameof(version));
+			if (!typeof(T).IsInterface || !typeof(T).IsVisible)
+				throw new ArgumentException("A service contract is a public interface: " + typeof(T).FullName, nameof(T));
+			var services = await extensibility.Host.GetBrokeredServicesAsync(typeof(T), name, version, cancellationToken).ConfigureAwait(false);
+			return services.Cast<T>().ToArray();
 		}
 
 		/// <summary>

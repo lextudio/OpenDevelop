@@ -1315,6 +1315,10 @@ VisualStudio.Extensibility first left out as plumbing:
   codon under `/OpenDevelop/Extensibility/BrokeredServices`, and a client calls
   `Extensibility.Services().GetServiceAsync<T>(name, version, ct)`. It gets the highest version with the same major version
   that is at least the one asked for, or null.
+- `GetServicesAsync<T>(name, version, ct)` gets every such service instead: many extensions offer the same service, each adding
+  something of its own, and the manifests alone say which, so none of them has to run or register anything at start-up. An
+  extension that does not start is logged and left out. The Chat add-in finds the agents of other extensions this way. VS has
+  no counterpart; its broker gives one service for a moniker.
 - The IDE finds the service and starts its extension if needed, then passes the client the name of a pipe. Calls go straight
   between the two processes over StreamJsonRpc (`BrokeredServicePipe`, current user only). Each client has an instance of its
   own, created with the extension's services and disposed with the client's proxy. An extension in the IDE process uses the

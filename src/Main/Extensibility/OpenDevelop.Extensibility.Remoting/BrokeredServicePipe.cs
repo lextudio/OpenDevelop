@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.IO.Pipes;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using StreamJsonRpc;
@@ -54,19 +56,51 @@ namespace OpenDevelop.Extensibility.Remoting
 		}
 
 		/// <summary>A proxy implementing <paramref name="contract"/> over the pipe <paramref name="name"/>; disposing it ends the connection.</summary>
-		public static async Task<object> ConnectAsync(Type contract, string name, CancellationToken cancellationToken)
+		public static Task<object> ConnectAsync(Type contract, string name, CancellationToken cancellationToken)
+			=> ConnectAsync(contract, name, ConnectTimeout, cancellationToken);
+
+		static async Task<object> ConnectAsync(Type contract, string name, TimeSpan timeout, CancellationToken cancellationToken)
 		{
 			ArgumentNullException.ThrowIfNull(contract);
 			ArgumentException.ThrowIfNullOrEmpty(name);
 			var pipe = new NamedPipeClientStream(".", name, PipeDirection.InOut, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
 			try {
-				await pipe.ConnectAsync((int)ConnectTimeout.TotalMilliseconds, cancellationToken).ConfigureAwait(false);
+				await pipe.ConnectAsync((int)timeout.TotalMilliseconds, cancellationToken).ConfigureAwait(false);
 				var rpc = new JsonRpc(pipe);
 				object proxy = rpc.Attach(contract, null);
 				rpc.StartListening();
 				return proxy;
 			} catch {
 				await pipe.DisposeAsync().ConfigureAwait(false);
+				throw;
+			}
+		}
+
+		/// <summary>How long <see cref="ConnectAllAsync"/> waits for a pipe: each was made a moment ago, so only one whose process has ended is late.</summary>
+		static readonly TimeSpan ConnectAllTimeout = TimeSpan.FromSeconds(3);
+
+		/// <summary>
+		/// The proxies of several pipes, in their order; one whose process has ended meanwhile is left out. They are connected side
+		/// by side, because the others stop waiting for their client while one does not answer.
+		/// </summary>
+		public static async Task<IReadOnlyList<object>> ConnectAllAsync(Type contract, IReadOnlyList<string> names, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(names);
+			var connections = names.Select(async name => {
+				try {
+					return await ConnectAsync(contract, name, ConnectAllTimeout, cancellationToken).ConfigureAwait(false);
+				} catch (Exception ex) when (ex is IOException or TimeoutException) {
+					Console.Error.WriteLine("A service for " + contract.FullName + " did not answer: " + ex.Message);
+					return null;
+				}
+			}).ToArray();
+			try {
+				return (await Task.WhenAll(connections).ConfigureAwait(false)).OfType<object>().ToArray();
+			} catch {
+				foreach (var connection in connections) {
+					if (connection.IsCompletedSuccessfully)
+						(connection.Result as IDisposable)?.Dispose();
+				}
 				throw;
 			}
 		}

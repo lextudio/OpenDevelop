@@ -670,6 +670,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<string?> OpenBrokeredServiceAsync(string name, Version version, CancellationToken cancellationToken)
 			=> Call(() => host.OpenBrokeredServiceAsync(name, version, cancellationToken));
 
+		public Task<IReadOnlyList<string>> OpenBrokeredServicesAsync(string name, Version version, CancellationToken cancellationToken)
+			=> Call(() => host.OpenBrokeredServicesAsync(name, version, cancellationToken));
+
 		/// <inheritdoc cref="IExtensionProcessRpc.ServeBrokeredServiceAsync"/>
 		public Task<string> ServeBrokeredServiceAsync(string implementationType, string contract, CancellationToken cancellationToken)
 			=> rpc.InvokeWithCancellationAsync<string>(nameof(IExtensionProcessRpc.ServeBrokeredServiceAsync), new object?[] { implementationType, contract }, cancellationToken);

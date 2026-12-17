@@ -541,6 +541,12 @@ namespace OpenDevelop.Extensibility.Remoting
 			=> await OpenBrokeredServiceAsync(name, version, cancellationToken).ConfigureAwait(false) is { } pipe
 				? await BrokeredServicePipe.ConnectAsync(contract, pipe, cancellationToken).ConfigureAwait(false) : null;
 
+		public Task<IReadOnlyList<string>> OpenBrokeredServicesAsync(string name, Version version, CancellationToken cancellationToken)
+			=> Call(() => server.OpenBrokeredServicesAsync(name, version, cancellationToken));
+
+		public async Task<IReadOnlyList<object>> GetBrokeredServicesAsync(Type contract, string name, Version version, CancellationToken cancellationToken)
+			=> await BrokeredServicePipe.ConnectAllAsync(contract, await OpenBrokeredServicesAsync(name, version, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
+
 		// One-way calls: a lost connection must not surface in an extension's output write or Dispose.
 		static void Notify(Action send)
 		{

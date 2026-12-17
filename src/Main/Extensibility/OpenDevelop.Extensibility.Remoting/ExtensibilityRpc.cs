@@ -115,6 +115,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		void ReportError(string exceptionText);
 		void InvalidateCodeLens(string providerType);
 		Task<string?> OpenBrokeredServiceAsync(string name, Version version, CancellationToken cancellationToken);
+		Task<IReadOnlyList<string>> OpenBrokeredServicesAsync(string name, Version version, CancellationToken cancellationToken);
 	}
 
 	public static class ExtensibilityRpcNames

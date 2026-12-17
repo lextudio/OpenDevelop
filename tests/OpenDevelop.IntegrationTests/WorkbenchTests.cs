@@ -234,7 +234,7 @@ public sealed class WorkbenchTests
         var ran = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Tools", "OpenDevelop.ExtensibilitySample.SampleServiceCommand");
         Assert.True(ran.GetProperty("success").GetBoolean(), "The command did not run: " + ran);
         var dialogs = (await _app.InvokeAsync("od.test.suppressed-dialogs", true)).GetProperty("dialogs").EnumerateArray().Select(d => d.GetString()!).ToArray();
-        Assert.Contains("Hello from an OpenDevelop.Extensibility command to a client; version 2: none", Assert.Single(dialogs));
+        Assert.Contains("Hello from an OpenDevelop.Extensibility command to a client; version 2: none; all: 1", Assert.Single(dialogs));
     }
 
     // A contributed text view listener (ITextViewOpenClosedListener and ITextViewChangedListener): the IDE activates the

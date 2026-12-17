@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using ICSharpCode.Core;
 
 namespace ICSharpCode.SharpDevelop.Extensibility
@@ -36,8 +38,38 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// major version and at least that version, the highest if there are several; null when there is none.
 		/// </summary>
 		public static BrokeredServiceDescriptor Find(IEnumerable<BrokeredServiceDescriptor> services, string name, Version version)
-			=> services.Where(s => string.Equals(s.Name, name, StringComparison.Ordinal) && s.Version.Major == version.Major && s.Version >= version)
-				.OrderByDescending(s => s.Version).FirstOrDefault();
+			=> FindAll(services, name, version).OrderByDescending(s => s.Version).FirstOrDefault();
+
+		/// <summary>Every service of <paramref name="services"/> that serves such a client, in their order.</summary>
+		public static IEnumerable<BrokeredServiceDescriptor> FindAll(IEnumerable<BrokeredServiceDescriptor> services, string name, Version version)
+			=> services.Where(s => string.Equals(s.Name, name, StringComparison.Ordinal) && s.Version.Major == version.Major && s.Version >= version);
+
+		/// <summary>How long <see cref="ServeAllAsync"/> waits for an extension.</summary>
+		static readonly TimeSpan StartLimit = TimeSpan.FromSeconds(10);
+
+		/// <summary>
+		/// Starts <paramref name="services"/> side by side with <paramref name="serve"/>, and returns the pipes' names in their
+		/// order. One extension that fails must not take the others' services away: it goes to <paramref name="onFailed"/>,
+		/// and so does one that needs longer than <paramref name="limit"/> (by default <see cref="StartLimit"/>), because the
+		/// client gets no pipe before all are there and a pipe waits 30 seconds for its client. That extension goes on starting.
+		/// </summary>
+		public static async Task<IReadOnlyList<string>> ServeAllAsync(
+			IEnumerable<BrokeredServiceDescriptor> services,
+			Func<BrokeredServiceDescriptor, CancellationToken, Task<string>> serve,
+			Action<BrokeredServiceDescriptor, Exception> onFailed,
+			CancellationToken cancellationToken,
+			TimeSpan? limit = null)
+		{
+			string[] pipes = await Task.WhenAll(services.Select(async service => {
+				try {
+					return await serve(service, cancellationToken).WaitAsync(limit ?? StartLimit, cancellationToken).ConfigureAwait(false);
+				} catch (Exception ex) when (!cancellationToken.IsCancellationRequested) {
+					onFailed(service, ex);
+					return null;
+				}
+			})).ConfigureAwait(false);
+			return pipes.Where(pipe => pipe != null).ToArray();
+		}
 	}
 
 	/// <summary>

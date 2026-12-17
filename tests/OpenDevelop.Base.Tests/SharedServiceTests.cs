@@ -103,6 +103,42 @@ public class SharedServiceTests
 		Assert.Null(BrokeredServiceDescriptor.Find(services, "tests.counter", new Version(1, 0)));
 	}
 
+	// A service many extensions offer: each one's, in their order, without the one that does not start.
+	[Fact]
+	public async Task AClient_GetsEveryServiceThatStarts()
+	{
+		var services = new[] { "1.2", "2.0", "1.0", "1.4", "1.3" }.Select(v => Descriptor(v, typeof(Counter), typeof(ICounter))).ToArray();
+		Assert.Equal(new[] { "1.2", "1.4", "1.3" }, BrokeredServiceDescriptor.FindAll(services, "tests.Counter", new Version(1, 1)).Select(s => s.Version.ToString()));
+
+		var failed = new List<string>();
+		var pipes = await BrokeredServiceDescriptor.ServeAllAsync(
+			BrokeredServiceDescriptor.FindAll(services, "tests.Counter", new Version(1, 1)),
+			async (service, ct) => {
+				await Task.Delay(service.Version.Minor == 2 ? 50 : 0, ct);
+				return service.Version.Minor == 4 ? throw new InvalidOperationException("no") : BrokeredServicePipe.Serve(typeof(ICounter), new Counter());
+			},
+			(service, ex) => failed.Add(service.Version + " " + ex.Message), Ct);
+		Assert.Equal(new[] { "1.4 no" }, failed);
+		// The process of the first one has ended since.
+		var proxies = await BrokeredServicePipe.ConnectAllAsync(typeof(ICounter), pipes.Prepend("no-such-pipe").ToArray(), Ct);
+		Assert.Equal(2, proxies.Count);
+		Assert.Equal(new[] { 1, 5 }, new[] { await ((ICounter)proxies[0]).AddAsync(1, Ct), await ((ICounter)proxies[1]).AddAsync(5, Ct) });
+		foreach (object proxy in proxies)
+			((IDisposable)proxy).Dispose();
+	}
+
+	[Fact]
+	public async Task AServiceThatDoesNotFinishStarting_IsLeftOut()
+	{
+		var services = new[] { "1.0", "1.1" }.Select(v => Descriptor(v, typeof(Counter), typeof(ICounter))).ToArray();
+		var failed = new List<string>();
+		var pipes = await BrokeredServiceDescriptor.ServeAllAsync(services,
+			(service, ct) => service.Version.Minor == 0 ? new TaskCompletionSource<string>().Task : Task.FromResult("pipe"),
+			(service, ex) => failed.Add(service.Version + " " + ex.GetType().Name), Ct, TimeSpan.FromMilliseconds(100));
+		Assert.Equal(new[] { "pipe" }, pipes);
+		Assert.Equal(new[] { "1.0 TimeoutException" }, failed);
+	}
+
 	/// <summary>Offers one service the way the IDE does; everything else is unsupported.</summary>
 	public class ServiceHost : DispatchProxy
 	{

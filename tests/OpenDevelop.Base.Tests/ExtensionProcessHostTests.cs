@@ -19,6 +19,8 @@ public class ExtensionProcessHostTests
 		public readonly List<string> Prompts = new();
 		public Func<string, Version, CancellationToken, Task<string?>>? OpenService;
 		public Task<string?> OpenBrokeredServiceAsync(string name, Version version, CancellationToken cancellationToken) => OpenService!(name, version, cancellationToken);
+		public async Task<IReadOnlyList<string>> OpenBrokeredServicesAsync(string name, Version version, CancellationToken cancellationToken)
+			=> await OpenService!(name, version, cancellationToken) is { } pipe ? new[] { pipe } : Array.Empty<string>();
 		public readonly List<string> Written = new();
 
 		public Task<int> ShowPromptAsync(PromptRequest request, CancellationToken cancellationToken)
@@ -499,7 +501,7 @@ public class ExtensionProcessHostTests
 		using var client = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, sample, host, ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
 		await client.ExecuteCommandAsync("OpenDevelop.ExtensibilitySample.SampleServiceCommand", null, null, ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
 		lock (host.Prompts)
-			Assert.Equal(new[] { "Hello from an OpenDevelop.Extensibility command to a client; version 2: none" }, host.Prompts);
+			Assert.Equal(new[] { "Hello from an OpenDevelop.Extensibility command to a client; version 2: none; all: 1" }, host.Prompts);
 		// A client in this process, with its own declaration of the interface.
 		string pipe = await offering.ServeBrokeredServiceAsync("OpenDevelop.ExtensibilitySample.SampleGreetingService", "OpenDevelop.ExtensibilitySample.ISampleGreetingService", ct);
 		var service = (IGreetingService)await BrokeredServicePipe.ConnectAsync(typeof(IGreetingService), pipe, ct);

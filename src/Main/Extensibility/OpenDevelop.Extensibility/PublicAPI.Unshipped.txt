@@ -22,6 +22,7 @@ OpenDevelop.Extensibility.BrokeredServiceConfiguration.Version.get -> System.Ver
 OpenDevelop.Extensibility.BrokeredServices
 OpenDevelop.Extensibility.BrokeredServices.GetServiceAsync<T>(string! name, System.Version! version, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<T?>!
 OpenDevelop.Extensibility.BrokeredServices.GetServiceAsync<T>(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<T?>!
+OpenDevelop.Extensibility.BrokeredServices.GetServicesAsync<T>(string! name, System.Version! version, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<T!>!>!
 OpenDevelop.Extensibility.BrokeredServicesExtensions
 OpenDevelop.Extensibility.ClientContextKey
 OpenDevelop.Extensibility.ClientContextKey.ClientContextKey() -> void
