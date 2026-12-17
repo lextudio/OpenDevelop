@@ -38,8 +38,11 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			["constant"] = (new[] { "constant name" }, new[] { "variable.other.constant" }),
 			["parameter"] = (new[] { "parameter name" }, new[] { "variable.parameter" }),
 			["variable"] = (new[] { "local name" }, new[] { "variable.other.readwrite", "variable" }),
+			["excludedCode"] = (new[] { "excluded code" }, new[] { ExcludedCodeScope }),
 			["label"] = (new[] { "label name" }, new[] { "entity.name.label" }),
 		};
+
+		const string ExcludedCodeScope = "comment.preprocessed";
 
 		static readonly ConcurrentDictionary<string, SemanticTokenPalette> palettes = new(StringComparer.Ordinal);
 
@@ -110,8 +113,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 
 		SemanticTokenStyle FromTextMate(string scope)
 		{
-			// The most specific rule with a foreground; a rule that matches only a parent scope still counts, as in VS Code.
-			var rule = textMateTheme.Match(new List<string> { scope }).LastOrDefault(r => r.foreground > 0);
+			var rule = MatchRule(textMateTheme, scope);
 			if (rule == null)
 				return null;
 			var brush = ParseBrush(textMateTheme.GetColor(rule.foreground));
@@ -119,6 +121,16 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				return null;
 			bool bold = (int)rule.fontStyle > 0 && rule.fontStyle.HasFlag(FontStyle.Bold);
 			return new SemanticTokenStyle(brush, bold);
+		}
+
+		/// <summary>The most specific rule with a foreground; a rule that matches only a parent scope still counts, as in VS Code.</summary>
+		internal static ThemeTrieElementRule MatchRule(Theme theme, string scope)
+		{
+			var rule = Match(scope);
+			// Code that is off must not look like a comment: only a rule of its own counts, else it is gray.
+			return rule != null && scope == ExcludedCodeScope && rule.foreground == Match("comment")?.foreground ? null : rule;
+
+			ThemeTrieElementRule Match(string name) => theme.Match(new List<string> { name }).LastOrDefault(r => r.foreground > 0);
 		}
 
 		internal static Brush ParseBrush(string colour)

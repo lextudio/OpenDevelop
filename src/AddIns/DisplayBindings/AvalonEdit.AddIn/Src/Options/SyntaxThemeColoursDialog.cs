@@ -152,7 +152,9 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 		string TextMateColour(TextMateSharp.Themes.Theme textMate, string item)
 		{
 			string scope = VSSettingsThemeImporter.TokenItems.First(t => t.Item == item).Scopes[0];
-			var rule = textMate.Match(new List<string> { scope }).LastOrDefault(r => r.foreground > 0);
+			var rule = SemanticTokenPalette.MatchRule(textMate, scope);
+			if (rule == null && item == "Excluded Code")
+				return "#808080"; // what the editor shows then
 			return rule == null ? null : textMate.GetColor(rule.foreground);
 		}
 	}

@@ -62,6 +62,47 @@ public sealed class RoslynLanguageFeatureTests : IDisposable
         Assert.NotEmpty(await service.GetCodeActionsAsync(id, new TextSpan(new(3, 13), new(3, 13)), Token));
     }
 
+    [Theory]
+    [InlineData(".cs", "class A\n{\n#if OFF\n    int off;\n    string s;\n#else\n    int on;\n#endif\n}\n")]
+    [InlineData(".vb", "Class A\n#If OFF Then\n    Dim off As Integer\n    Dim s As String\n#Else\n    Dim on1 As Integer\n#End If\nEnd Class\n")]
+    public async Task CodeThatACompilerConditionTurnsOffIsItsOwnToken(string extension, string source)
+    {
+        var (id, _, _) = await OpenAsync(source, extension);
+        int first = source.Split('\n').ToList().FindIndex(line => line.Contains("off", StringComparison.Ordinal)) + 1;
+
+        var tokens = await service.GetSemanticTokensAsync(id, Token);
+
+        // Both lines of the branch that is off, and nothing of the one that is on.
+        var lines = tokens.Where(t => t.Type == "excludedCode").SelectMany(t => Enumerable.Range(t.Span.Start.Line, (t.Span.End.Column > 1 ? t.Span.End.Line + 1 : t.Span.End.Line) - t.Span.Start.Line));
+        Assert.Equal([first, first + 1], lines.Distinct().Order());
+        Assert.Contains(tokens, t => t.Type == "field" && t.Span.Start.Line == first + 3);
+    }
+
+    [Fact]
+    public async Task TheCodeThatIsOffDependsOnTheRequestedTargetFramework()
+    {
+        var directory = Directory.CreateTempSubdirectory("RoslynFeature-");
+        try {
+            string file = Path.Combine(directory.FullName, "A.cs"), project = Path.Combine(directory.FullName, "A.csproj");
+            const string source = "class A\n{\n#if WINDOWS\n    int a;\n#else\n    int b;\n#endif\n}\n";
+            await File.WriteAllTextAsync(file, source, Token);
+            // Open before its project is loaded, as a file the IDE restores.
+            await service.UpsertDocumentAsync(new DocumentId(file), source, Token);
+            await service.LoadProjectsAsync([
+                new LanguageServiceProjectSnapshot(project, "C#", [file], [], [], ["NET11_0"], null, null, "net11.0"),
+                new LanguageServiceProjectSnapshot(project, "C#", [file], [], [], ["NET8_0", "WINDOWS"], null, null, "net8.0-windows")], Token);
+            await service.UpsertDocumentAsync(new DocumentId(file), source, Token);
+
+            Assert.Equal([4], await OffLinesAsync("net11.0"));
+            Assert.Equal([6], await OffLinesAsync("net8.0-windows"));
+
+            async Task<IEnumerable<int>> OffLinesAsync(string framework) => (await service.GetSemanticTokensAsync(new DocumentId(file, framework), Token))
+                .Where(t => t.Type == "excludedCode").Select(t => t.Span.Start.Line).Distinct();
+        } finally {
+            directory.Delete(true);
+        }
+    }
+
     async Task<string> OrganizeAsync(string source, string extension = ".cs")
     {
         var (id, _, text) = await OpenAsync(source, extension);

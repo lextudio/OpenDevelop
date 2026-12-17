@@ -29,6 +29,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 		IDisposable projectReloadedSubscription;
 		IDisposable outputTypeChangedSubscription;
 		IDisposable filesChangedSubscription;
+		IDisposable configurationChangedSubscription;
 		IProjectService projectService;
 		IBuildService buildService;
 		LanguageServiceRegistry registry;
@@ -70,6 +71,12 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			filesChangedSubscription = MessageBus<ProjectFilesChangedMessageEventArgs>.Subscribe((_, e) => {
 				if (e.Projects.Count > 0)
 					PushProjects(e.Projects, onlyChanged: true);
+			});
+			// Another configuration has other conditional-compilation symbols, and may have other files and references.
+			configurationChangedSubscription = MessageBus<SolutionConfigurationChangedMessageEventArgs>.Subscribe((_, e) => {
+				var projects = e.Solution.Projects.ToArray();
+				if (projects.Length > 0 && e.Solution == projectService.CurrentSolution)
+					PushProjects(projects, onlyChanged: true);
 			});
 			buildService = SD.GetService<IBuildService>();
 			if (buildService != null)
@@ -242,6 +249,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 						// The cache covers exactly the current project set, so every project is loaded now; the fresh
 						// snapshots below only refine them.
 						projectsQueued.TrySetResult();
+						MessageBus.Send(this, new LanguageWorkspaceChangedMessageEventArgs());
 						warm = cached.ToDictionary(LanguageServiceProjectSnapshotFactory.SnapshotKey, SerializeSnapshot);
 					} else {
 						PerfTimeline.Mark(PerfTimeline.SolutionOpen, "roslyn-warm-start-skipped",
@@ -268,8 +276,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 				// go first; the rest follow in solution order. Read on the UI thread, which this
 				// continuation is on.
 				snapshots = PrioritizeOpenDocuments(snapshots, out var priorityCount);
-				await PushSnapshotsAsync(protocol, snapshots, priorityCount, generation, epoch, "roslyn-open-documents-ready", "roslyn-projects-pushed",
-					warm != null ? snapshots.Count + " changed since the cache" : null);
+				// Documents opened before their project was loaded were analysed without its symbols and references.
+				if (await PushSnapshotsAsync(protocol, snapshots, priorityCount, generation, epoch, "roslyn-open-documents-ready", "roslyn-projects-pushed",
+					warm != null ? snapshots.Count + " changed since the cache" : null) && snapshots.Count > 0)
+					MessageBus.Send(this, new LanguageWorkspaceChangedMessageEventArgs());
 			} catch (Exception ex) {
 				LoggingService.Warn("Unable to synchronise the Roslyn host project graph: " + ex.Message);
 			}
@@ -432,6 +442,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			projectReloadedSubscription?.Dispose();
 			outputTypeChangedSubscription?.Dispose();
 			filesChangedSubscription?.Dispose();
+			configurationChangedSubscription?.Dispose();
 			if (buildService != null)
 				buildService.BuildFinished -= OnBuildFinished;
 			registration?.Dispose();

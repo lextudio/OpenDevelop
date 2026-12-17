@@ -8,8 +8,10 @@ using System.Windows.Threading;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
 using ICSharpCode.Core;
+using ICSharpCode.ILSpy.Util;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.LanguageServices;
+using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Workbench;
 using OpenDevelop.Extensibility;
 using SemanticLanguageService = ICSharpCode.SharpDevelop.LanguageServices.ILanguageService;
@@ -31,6 +33,10 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		SemanticTokenPalette palette;
 		bool dark;
 		bool disposed;
+		readonly IDisposable workspaceChangedSubscription;
+		// The framework selected for a project with several (its symbols decide which #if branches are on); null otherwise.
+		string targetFramework;
+		bool targetFrameworkKnown;
 
 		LanguageServiceSemanticColorizer(TextDocument document, TextView textView, string fileName, LanguageServiceRegistry registry)
 		{
@@ -42,6 +48,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			if (trust != null)
 				trust.TrustChanged += TrustChanged;
 			document.Changed += DocumentChanged;
+			workspaceChangedSubscription = MessageBus<LanguageWorkspaceChangedMessageEventArgs>.Subscribe((_, _) => ProjectChanged());
+			ProjectTargetFrameworkService.ActiveTargetFrameworkChanged += ActiveTargetFrameworkChanged;
 			ScheduleRefresh();
 		}
 
@@ -65,6 +73,33 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			else _ = textView.Dispatcher.BeginInvoke(new Action(Update));
 		}
 
+		void ActiveTargetFrameworkChanged(object sender, ProjectTargetFrameworkChangedEventArgs e)
+		{
+			if (textView.Dispatcher.CheckAccess()) ProjectChanged();
+			else _ = textView.Dispatcher.BeginInvoke(new Action(ProjectChanged));
+		}
+
+		// The same text means something else now (other symbols, references or framework). The shown colours stay until the new ones are there.
+		void ProjectChanged()
+		{
+			if (disposed) return;
+			targetFrameworkKnown = false;
+			ScheduleRefresh();
+		}
+
+		// The language service says which project has the file: IProjectService does not know the files of a project with
+		// several frameworks, whose evaluation without one lists no Compile items.
+		void UpdateTargetFramework(WorkspaceDocumentInfo info)
+		{
+			if (targetFrameworkKnown || info?.ProjectFilePath == null)
+				return;
+			targetFrameworkKnown = true;
+			var projectFile = FileName.Create(info.ProjectFilePath);
+			var project = SD.ProjectService.CurrentSolution?.Projects.FirstOrDefault(p => p.FileName == projectFile);
+			targetFramework = project != null && ProjectTargetFrameworkService.GetTargetFrameworks(project).Count > 1
+				? ProjectTargetFrameworkService.GetActiveTargetFramework(project) : null;
+		}
+
 		void DocumentChanged(object sender, DocumentChangeEventArgs e) => ScheduleRefresh();
 
 		void ScheduleRefresh()
@@ -85,7 +120,13 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					await languageService.UpsertDocumentAsync(documentId, text, cancellationToken);
 					cancellationToken.ThrowIfCancellationRequested();
 					if (!WorkspaceTrust.IsCurrent(trustEpoch, TrustCapability.SemanticAnalysis)) return;
-					var semanticTokens = await languageService.GetSemanticTokensAsync(documentId, cancellationToken);
+					UpdateTargetFramework(languageService.GetWorkspaceDocumentInfo(documentId));
+					IReadOnlyList<SemanticToken> semanticTokens = Array.Empty<SemanticToken>();
+					if (targetFramework != null)
+						semanticTokens = await languageService.GetSemanticTokensAsync(new ICSharpCode.SharpDevelop.LanguageServices.DocumentId(fileName, targetFramework), cancellationToken);
+					// Nothing: the project is not loaded for that framework (yet).
+					if (semanticTokens.Count == 0)
+						semanticTokens = await languageService.GetSemanticTokensAsync(documentId, cancellationToken);
 					if (cancellationToken.IsCancellationRequested || !WorkspaceTrust.IsCurrent(trustEpoch, TrustCapability.SemanticAnalysis))
 						return;
 					if (palette == null) {
@@ -105,7 +146,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			try {
 				var start = document.GetOffset(token.Span.Start.Line, token.Span.Start.Column);
 				var end = document.GetOffset(token.Span.End.Line, token.Span.End.Column);
-				return new ColoredToken(start, Math.Max(0, end - start), palette.Get(token.Type, dark));
+				return new ColoredToken(start, Math.Max(0, end - start), palette.Get(token.Type, dark), token.Type == "excludedCode");
 			}
 			catch (ArgumentOutOfRangeException) {
 				return default;
@@ -122,9 +163,11 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					var style = token.Style;
 					ChangeLinePart(start, end, element => {
 						element.TextRunProperties.SetForegroundBrush(style.Brush);
-						if (style.Bold) {
+						if (style.Bold || token.IsExcludedCode) {
+							// Code that is off also loses the bold and italic the grammar gave its words.
 							var typeface = element.TextRunProperties.Typeface;
-							element.TextRunProperties.SetTypeface(new Typeface(typeface.FontFamily, typeface.Style, System.Windows.FontWeights.Bold, typeface.Stretch));
+							element.TextRunProperties.SetTypeface(new Typeface(typeface.FontFamily, token.IsExcludedCode ? System.Windows.FontStyles.Normal : typeface.Style,
+								style.Bold ? System.Windows.FontWeights.Bold : System.Windows.FontWeights.Normal, typeface.Stretch));
 						}
 					});
 				}
@@ -177,7 +220,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			["string"] = Brushes.Brown,
 			["number"] = Brushes.DarkGreen,
 			["comment"] = Brushes.Green,
-			["operator"] = Brushes.DarkSlateBlue
+			["operator"] = Brushes.DarkSlateBlue,
+			["excludedCode"] = Brushes.Gray
 		};
 
 		static readonly Dictionary<string, Brush> DarkBrushes = new(StringComparer.Ordinal) {
@@ -218,7 +262,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			["string"] = CreateBrush(0xCE, 0x91, 0x78),
 			["number"] = CreateBrush(0xB5, 0xCE, 0xA8),
 			["comment"] = CreateBrush(0x6A, 0x99, 0x55),
-			["operator"] = CreateBrush(0xD4, 0xD4, 0xD4)
+			["operator"] = CreateBrush(0xD4, 0xD4, 0xD4),
+			["excludedCode"] = Brushes.Gray
 		};
 
 		static Brush CreateBrush(byte r, byte g, byte b)
@@ -251,10 +296,12 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			disposed = true;
 			if (trust != null) trust.TrustChanged -= TrustChanged;
 			document.Changed -= DocumentChanged;
+			workspaceChangedSubscription.Dispose();
+			ProjectTargetFrameworkService.ActiveTargetFrameworkChanged -= ActiveTargetFrameworkChanged;
 			refreshCancellation.Cancel();
 			refreshCancellation.Dispose();
 		}
 
-		readonly record struct ColoredToken(int Offset, int Length, SemanticTokenStyle Style);
+		readonly record struct ColoredToken(int Offset, int Length, SemanticTokenStyle Style, bool IsExcludedCode);
 	}
 }

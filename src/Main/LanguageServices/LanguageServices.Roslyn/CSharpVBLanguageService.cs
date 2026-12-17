@@ -811,7 +811,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 
         /// <summary>
         /// The semantic token type of a Roslyn classification: the LSP name where LSP has one (class, method, parameter...),
-        /// otherwise a C# one (delegate, extensionMethod, constant, label). Keywords, strings, comments and the other
+        /// otherwise a C# one (delegate, extensionMethod, constant, label, excludedCode). Keywords, strings, comments and the other
         /// lexical classifications stay with TextMate and give null.
         /// </summary>
         internal static string? ConvertClassificationType(string roslynClassificationType)
@@ -856,6 +856,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                     return "variable";
                 case Microsoft.CodeAnalysis.Classification.ClassificationTypeNames.LabelName:
                     return "label";
+                // Lexical, but only the compiler knows which branch of an #if is off.
+                case Microsoft.CodeAnalysis.Classification.ClassificationTypeNames.ExcludedCode:
+                    return "excludedCode";
                 default:
                     return null;
             }

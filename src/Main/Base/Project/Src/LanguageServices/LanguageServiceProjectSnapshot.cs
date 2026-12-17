@@ -284,13 +284,17 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
             var winUI = msbuildProject is not null && (IsTrue(msbuildProject.GetEvaluatedProperty("UseWinUI"))
                 || Xaml.XamlFrameworkDetector.DetectProjectFile(projectFileName).Kind == Xaml.XamlFrameworkKind.WinUI);
 
+            var evaluatedItems = msbuildProject?.GetEvaluatedProjectItems().ToLookup(item => item.ItemType, StringComparer.OrdinalIgnoreCase);
+            var implicitDefines = msbuildProject is null ? Array.Empty<string>() : ImplicitDefineConstants.Get(msbuildProject.GetEvaluatedProperty,
+                type => evaluatedItems![type].Select(item => (item.EvaluatedInclude, (Func<string, string?>)item.GetMetadata)));
+
             return new LanguageServiceProjectSnapshot(
                 projectFileName,
                 language,
                 documents,
                 references,
                 projectReferences,
-                SplitProperty(msbuildProject?.GetEvaluatedProperty("DefineConstants")).ToArray(),
+                SplitProperty(msbuildProject?.GetEvaluatedProperty("DefineConstants")).Union(implicitDefines).ToArray(),
                 NullIfEmpty(msbuildProject?.GetEvaluatedProperty("LangVersion")),
                 NullIfEmpty(msbuildProject?.GetEvaluatedProperty("Nullable")),
                 NullIfEmpty(targetFramework),
@@ -303,7 +307,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                     .Concat(RazorEditorConfig(projectFileName, msbuildProject.GetEvaluatedProperty)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
                 CompilerFeatures = CompilerFeatures(msbuildProject is null ? null : msbuildProject.GetEvaluatedProperty),
                 VisualBasicOptions = msbuildProject is null ? new Dictionary<string, string>() : VisualBasicOptions(language, msbuildProject.GetEvaluatedProperty,
-                    msbuildProject.GetEvaluatedProjectItems().Where(item => string.Equals(item.ItemType, "Import", StringComparison.OrdinalIgnoreCase)).Select(item => item.EvaluatedInclude)),
+                    msbuildProject.GetEvaluatedProjectItems().Where(item => string.Equals(item.ItemType, "Import", StringComparison.OrdinalIgnoreCase)).Select(item => item.EvaluatedInclude), implicitDefines),
                 IntermediateAssemblyFileName = msbuildProject is null ? null : IntermediateAssembly(projectFileName, msbuildProject.GetEvaluatedProperty),
                 OutputType = msbuildProject?.GetEvaluatedProperty("OutputType"),
                 NoWarn = msbuildProject?.GetEvaluatedProperty("NoWarn"),
@@ -458,7 +462,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         }
 
         /// <summary>What the Vbc task passes for the evaluated project; see <see cref="LanguageServiceProjectSnapshot.VisualBasicOptions"/>.</summary>
-        public static IReadOnlyDictionary<string, string> VisualBasicOptions(string language, Func<string, string?> property, IEnumerable<string> imports)
+        public static IReadOnlyDictionary<string, string> VisualBasicOptions(string language, Func<string, string?> property, IEnumerable<string> imports, IReadOnlyList<string>? implicitDefines = null)
         {
             var options = new Dictionary<string, string>(StringComparer.Ordinal);
             if (language != "Visual Basic")
@@ -466,6 +470,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
             foreach (var name in new[] { "RootNamespace", "OptionStrict", "OptionStrictType", "OptionExplicit", "OptionInfer", "OptionCompare", "FinalDefineConstants" })
                 if (NullIfEmpty(property(name)) is { } value)
                     options[name] = value;
+            if (implicitDefines is { Count: > 0 })
+                options["FinalDefineConstants"] = string.Join(",", new[] { options.GetValueOrDefault("FinalDefineConstants") }
+                    .Where(value => value != null).Concat(implicitDefines.Select(symbol => symbol + "=-1")));
             options["Import"] = string.Join("\n", imports.Where(name => !string.IsNullOrWhiteSpace(name)).Select(name => name.Trim()).Distinct(StringComparer.OrdinalIgnoreCase));
             return options;
         }
@@ -485,9 +492,15 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
             var collection = new Microsoft.Build.Evaluation.ProjectCollection();
             try
             {
+                // In the active configuration: without it, the project's default (Debug) decides the symbols and the output.
+                var properties = new Dictionary<string, string> { ["TargetFramework"] = targetFramework };
+                if (!string.IsNullOrEmpty(project.ActiveConfiguration.Configuration))
+                    properties["Configuration"] = project.ActiveConfiguration.Configuration;
+                if (!string.IsNullOrEmpty(project.ActiveConfiguration.Platform))
+                    properties["Platform"] = project.ActiveConfiguration.Platform;
                 var evaluated = collection.LoadProject(
                     projectFileName,
-                    new Dictionary<string, string> { ["TargetFramework"] = targetFramework },
+                    properties,
                     toolsVersion: null);
 
                 var projectDirectory = project.Directory.ToString();
@@ -542,13 +555,16 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 var globalUsings = GlobalUsingDirectives(evaluated.GetItems("Using")
                     .Select(item => (item.EvaluatedInclude, (string?)item.GetMetadataValue("Alias"), (string?)item.GetMetadataValue("Static"))));
 
+                var implicitDefines = ImplicitDefineConstants.Get(evaluated.GetPropertyValue,
+                    type => evaluated.GetItems(type).Select(item => (item.EvaluatedInclude, (Func<string, string?>)item.GetMetadataValue)));
+
                 var snapshot = new LanguageServiceProjectSnapshot(
                     projectFileName,
                     language,
                     documents,
                     references,
                     projectReferences,
-                    SplitProperty(evaluated.GetPropertyValue("DefineConstants")).ToArray(),
+                    SplitProperty(evaluated.GetPropertyValue("DefineConstants")).Union(implicitDefines).ToArray(),
                     NullIfEmpty(evaluated.GetPropertyValue("LangVersion")),
                     NullIfEmpty(evaluated.GetPropertyValue("Nullable")),
                     targetFramework,
@@ -559,7 +575,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                         .Select(item => ResolveFullPath(projectDirectory, item.EvaluatedInclude)).Where(File.Exists)
                         .Concat(RazorEditorConfig(projectFileName, evaluated.GetPropertyValue)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
                     CompilerFeatures = CompilerFeatures(evaluated.GetPropertyValue),
-                    VisualBasicOptions = VisualBasicOptions(language, evaluated.GetPropertyValue, evaluated.GetItems("Import").Select(item => item.EvaluatedInclude)),
+                    VisualBasicOptions = VisualBasicOptions(language, evaluated.GetPropertyValue, evaluated.GetItems("Import").Select(item => item.EvaluatedInclude), implicitDefines),
                     IntermediateAssemblyFileName = IntermediateAssembly(projectFileName, evaluated.GetPropertyValue),
                     OutputType = evaluated.GetPropertyValue("OutputType"),
                     NoWarn = evaluated.GetPropertyValue("NoWarn"),
@@ -932,6 +948,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 public bool TreatWarningsAsErrors { get; set; }
                 // Whether the entry's analyzers include resolved ones (OD_RESOLVE_ANALYZERS).
                 public bool AnalyzersResolved { get; set; }
+                // False in an entry written before the symbols included the SDK's NET8_0_OR_GREATER and the like.
+                public bool ImplicitDefines { get; set; }
                 public bool? IncludeSdkCodeQualityAnalyzers { get; set; }
             }
 
@@ -944,7 +962,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 try
                 {
                     var entry = JsonSerializer.Deserialize<Entry>(File.ReadAllText(path));
-                    if (entry is null || entry.Fingerprint != fingerprint || entry.AdditionalFileNames is null || entry.GlobalUsings is null || entry.AnalyzerConfigFileNames is null || entry.GeneratedFileNames is null || entry.CompilerFeatures is null || entry.VisualBasicOptions is null || entry.OutputType is null
+                    if (entry is null || entry.Fingerprint != fingerprint || entry.AdditionalFileNames is null || entry.GlobalUsings is null || entry.AnalyzerConfigFileNames is null || entry.GeneratedFileNames is null || entry.CompilerFeatures is null || entry.VisualBasicOptions is null || entry.OutputType is null || !entry.ImplicitDefines
                         || entry.AnalyzersResolved != ResolvedAnalyzerPaths.Enabled
                         || entry.IncludeSdkCodeQualityAnalyzers != ResolvedAnalyzerPaths.IncludeSdkCodeQualityAnalyzers)
                         return null;
@@ -1042,6 +1060,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                         NoWarn = snapshot.NoWarn, WarningsAsErrors = snapshot.WarningsAsErrors,
                         WarningsNotAsErrors = snapshot.WarningsNotAsErrors, TreatWarningsAsErrors = snapshot.TreatWarningsAsErrors,
                         AnalyzersResolved = ResolvedAnalyzerPaths.Enabled,
+                        ImplicitDefines = true,
                         IncludeSdkCodeQualityAnalyzers = ResolvedAnalyzerPaths.IncludeSdkCodeQualityAnalyzers,
                     };
                     Directory.CreateDirectory(Path.GetDirectoryName(path)!);
