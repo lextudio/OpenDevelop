@@ -11540,6 +11540,22 @@ Vertrouw de map alleen als u weet waar die vandaan komt.</value>
   <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
     <value>De map moet package.json of tsconfig.json bevatten.</value>
   </data>
+  <data name="Translator.Translate" xml:space="preserve">
+    <value>Vertalen met AI</value>
+  </data>
+  <data name="Translator.Translate.Confirm" xml:space="preserve">
+    <value>{2} vertaalt {0} items naar {1}.
+
+Er worden {3} teksten verzonden in {4} aanvragen: ongeveer {5} tokens, plus wat de agent aan elke aanvraag toevoegt.
+
+Elke vertaling wordt gemarkeerd als te controleren.</value>
+  </data>
+  <data name="Translator.Translate.Nothing" xml:space="preserve">
+    <value>Er staat geen item zonder vertaling in de lijst.</value>
+  </data>
+  <data name="Translator.Translate.Done" xml:space="preserve">
+    <value>{0} van {1} items vertaald ({2} tokens verzonden, {3} ontvangen)</value>
+  </data>
   <data name="Translator.Title" xml:space="preserve">
     <value>Vertaler</value>
   </data>

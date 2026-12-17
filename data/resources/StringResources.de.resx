@@ -11551,6 +11551,22 @@ Vertrauen Sie dem Ordner nur, wenn Sie wissen, woher er stammt.</value>
   <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
     <value>Der Ordner muss package.json oder tsconfig.json enthalten.</value>
   </data>
+  <data name="Translator.Translate" xml:space="preserve">
+    <value>Mit KI übersetzen</value>
+  </data>
+  <data name="Translator.Translate.Confirm" xml:space="preserve">
+    <value>{2} übersetzt {0} Einträge nach {1}.
+
+{3} Texte werden in {4} Anfragen gesendet: etwa {5} Token, zuzüglich dessen, was der Agent jeder Anfrage hinzufügt.
+
+Jede Übersetzung wird als ungeprüft markiert.</value>
+  </data>
+  <data name="Translator.Translate.Nothing" xml:space="preserve">
+    <value>Es ist kein Eintrag ohne Übersetzung aufgelistet.</value>
+  </data>
+  <data name="Translator.Translate.Done" xml:space="preserve">
+    <value>{0} von {1} Einträgen übersetzt ({2} Token gesendet, {3} empfangen)</value>
+  </data>
   <data name="Translator.Title" xml:space="preserve">
     <value>Übersetzer</value>
   </data>

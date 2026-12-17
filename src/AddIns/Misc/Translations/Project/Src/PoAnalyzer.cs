@@ -51,6 +51,10 @@ public static class PoAnalyzer
 	static bool SamePlaceholders(IReadOnlyList<(int, char)> source, IReadOnlyList<(int, char)> translation)
 		=> source.OrderBy(p => p).SequenceEqual(translation.OrderBy(p => p));
 
+	internal static bool SamePlaceholders(string source, string translation) => SamePlaceholders(Placeholders(source), Placeholders(translation));
+
+	internal static string DescribePlaceholders(string text) => Describe(Placeholders(text));
+
 	/// <summary>Every problem in <paramref name="text"/>, in line order.</summary>
 	public static IReadOnlyList<PoProblem> Analyze(string text)
 	{

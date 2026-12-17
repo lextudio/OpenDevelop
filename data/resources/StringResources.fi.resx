@@ -11542,6 +11542,22 @@ Luota kansioon vain, jos tiedät, mistä se on peräisin.</value>
   <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
     <value>Kansion on sisällettävä package.json tai tsconfig.json.</value>
   </data>
+  <data name="Translator.Translate" xml:space="preserve">
+    <value>Käännä tekoälyllä</value>
+  </data>
+  <data name="Translator.Translate.Confirm" xml:space="preserve">
+    <value>{2} kääntää {0} merkintää kielelle {1}.
+
+Tekstejä lähetetään {3} ja pyyntöjä {4}: noin {5} tokenia sekä se, mitä agentti lisää kuhunkin pyyntöön.
+
+Jokainen käännös merkitään vahvistamattomaksi.</value>
+  </data>
+  <data name="Translator.Translate.Nothing" xml:space="preserve">
+    <value>Luettelossa ei ole kääntämättömiä merkintöjä.</value>
+  </data>
+  <data name="Translator.Translate.Done" xml:space="preserve">
+    <value>Käännetty {0}/{1} merkintää ({2} tokenia lähetetty, {3} vastaanotettu)</value>
+  </data>
   <data name="Translator.Title" xml:space="preserve">
     <value>Käännökset</value>
   </data>

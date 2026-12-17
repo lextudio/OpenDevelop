@@ -11502,6 +11502,22 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="Dialog.Options.IDEOptions.TextEditor.Markers.InlayHintsCheckBox" xml:space="preserve">
     <value>顯示內嵌參數和類型提示</value>
   </data>
+  <data name="Translator.Translate" xml:space="preserve">
+    <value>用 AI 翻譯</value>
+  </data>
+  <data name="Translator.Translate.Confirm" xml:space="preserve">
+    <value>{2} 將把 {0} 個項目翻譯為 {1}。
+
+共傳送 {3} 則文字，分 {4} 次要求：約 {5} 個權杖，另加代理程式在每次要求中附帶的內容。
+
+所有譯文都會標記為待確認。</value>
+  </data>
+  <data name="Translator.Translate.Nothing" xml:space="preserve">
+    <value>清單中沒有未翻譯的項目。</value>
+  </data>
+  <data name="Translator.Translate.Done" xml:space="preserve">
+    <value>已翻譯 {1} 個項目中的 {0} 個 (傳送 {2} 個權杖，接收 {3} 個)</value>
+  </data>
   <data name="Translator.Title" xml:space="preserve">
     <value>翻譯</value>
   </data>

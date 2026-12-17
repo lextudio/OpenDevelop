@@ -11534,6 +11534,22 @@ Složce důvěřujte, jen pokud víte, odkud pochází.</value>
   <data name="SharpDevelop.Solution.CannotSave.UnauthorizedAccessException" xml:space="preserve">
     <value>Soubor {0} se nepodařilo uložit:\n{1}\n\nZkontrolujte, zda lze do souboru zapisovat.</value>
   </data>
+  <data name="Translator.Translate" xml:space="preserve">
+    <value>Přeložit pomocí AI</value>
+  </data>
+  <data name="Translator.Translate.Confirm" xml:space="preserve">
+    <value>{2} přeloží položky ({0}) do jazyka {1}.
+
+Odešle se textů: {3}, požadavků: {4}, přibližně {5} tokenů a k tomu to, co agent přidá ke každému požadavku.
+
+Každý překlad bude označen k ověření.</value>
+  </data>
+  <data name="Translator.Translate.Nothing" xml:space="preserve">
+    <value>Seznam neobsahuje žádnou položku bez překladu.</value>
+  </data>
+  <data name="Translator.Translate.Done" xml:space="preserve">
+    <value>Přeložené položky: {0} z {1} (odeslané tokeny: {2}, přijaté: {3})</value>
+  </data>
   <data name="Translator.Title" xml:space="preserve">
     <value>Překlady</value>
   </data>

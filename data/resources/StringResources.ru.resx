@@ -11537,6 +11537,22 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
     <value>Папка должна содержать package.json или tsconfig.json.</value>
   </data>
+  <data name="Translator.Translate" xml:space="preserve">
+    <value>Перевести с помощью ИИ</value>
+  </data>
+  <data name="Translator.Translate.Confirm" xml:space="preserve">
+    <value>{2} переведёт записи ({0}) на язык: {1}.
+
+Будет отправлено текстов: {3}, запросов: {4}; примерно {5} токенов и то, что агент добавляет к каждому запросу.
+
+Каждый перевод будет отмечен как требующий проверки.</value>
+  </data>
+  <data name="Translator.Translate.Nothing" xml:space="preserve">
+    <value>В списке нет записей без перевода.</value>
+  </data>
+  <data name="Translator.Translate.Done" xml:space="preserve">
+    <value>Переведено записей: {0} из {1} (отправлено токенов: {2}, получено: {3})</value>
+  </data>
   <data name="Translator.Title" xml:space="preserve">
     <value>Переводчик</value>
   </data>

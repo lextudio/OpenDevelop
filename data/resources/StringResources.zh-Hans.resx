@@ -11497,6 +11497,22 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="Dialog.Options.IDEOptions.TextEditor.Markers.InlayHintsCheckBox" xml:space="preserve">
     <value>显示内联参数和类型提示</value>
   </data>
+  <data name="Translator.Translate" xml:space="preserve">
+    <value>用 AI 翻译</value>
+  </data>
+  <data name="Translator.Translate.Confirm" xml:space="preserve">
+    <value>{2} 将把 {0} 个条目翻译为 {1}。
+
+共发送 {3} 条文本，分 {4} 次请求：约 {5} 个 token，另加智能体在每次请求中附带的内容。
+
+所有译文都会标记为待确认。</value>
+  </data>
+  <data name="Translator.Translate.Nothing" xml:space="preserve">
+    <value>列表中没有未翻译的条目。</value>
+  </data>
+  <data name="Translator.Translate.Done" xml:space="preserve">
+    <value>已翻译 {1} 个条目中的 {0} 个（发送 {2} 个 token，接收 {3} 个）</value>
+  </data>
   <data name="Translator.Title" xml:space="preserve">
     <value>翻译</value>
   </data>

@@ -11542,6 +11542,22 @@ Klasöre yalnızca nereden geldiğini biliyorsanız güvenin.</value>
   <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
     <value>Klasör package.json veya tsconfig.json içermelidir.</value>
   </data>
+  <data name="Translator.Translate" xml:space="preserve">
+    <value>Yapay zekâ ile çevir</value>
+  </data>
+  <data name="Translator.Translate.Confirm" xml:space="preserve">
+    <value>{2}, {0} girdiyi şu dile çevirecek: {1}.
+
+{4} istekte {3} metin gönderilir: yaklaşık {5} belirteç ve aracının her isteğe eklediği miktar.
+
+Her çeviri doğrulanacak olarak işaretlenir.</value>
+  </data>
+  <data name="Translator.Translate.Nothing" xml:space="preserve">
+    <value>Listede çevrilmemiş girdi yok.</value>
+  </data>
+  <data name="Translator.Translate.Done" xml:space="preserve">
+    <value>{1} girdiden {0} tanesi çevrildi ({2} belirteç gönderildi, {3} alındı)</value>
+  </data>
   <data name="Translator.Title" xml:space="preserve">
     <value>Çevirmen</value>
   </data>

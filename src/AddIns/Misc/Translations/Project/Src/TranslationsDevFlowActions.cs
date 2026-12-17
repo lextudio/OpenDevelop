@@ -119,6 +119,22 @@ public static class TranslationsDevFlowActions
 		return JsonSerializer.Serialize(new { success = true, message, listedRows = view.ListedRowCount, columns, rows, replaced = apply ? editor.Apply() : 0 });
 	}
 
+	[DevFlowAction("od.translator.translate", Description = "Plan translating the listed untranslated entries of the active translator view with the Chat add-in's agent; with run, do it, as the Translate button does after its question")]
+	public static async Task<string> Translate(bool run = false)
+	{
+		var view = Translator();
+		if (view == null) return JsonSerializer.Serialize(new { success = false });
+		var editor = view.EditorModel;
+		object? planned = null;
+		bool available = editor.TranslateVisibility == "Visible";
+		if (available)
+			await editor.TranslateListedAsync((plan, agent, language) => {
+				planned = new { agent = agent.Name, model = agent.Model, language, entries = plan.EntryCount, copied = plan.CopiedCount, texts = plan.TextCount, requests = plan.RequestCount, estimatedTokens = plan.EstimatedTokens };
+				return Task.FromResult(run);
+			});
+		return JsonSerializer.Serialize(new { success = available && editor.Error.Length == 0, available, planned, message = editor.TranslateMessage, error = editor.Error });
+	}
+
 	[DevFlowAction("od.translator.set-fuzzy", Description = "Mark or unmark the entry with this msgid as fuzzy in the active translator view")]
 	public static string SetFuzzy(string msgId, bool fuzzy, string context = "")
 	{

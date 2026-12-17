@@ -91,7 +91,7 @@ public sealed class TranslatorEditor : DocumentEditor
 	};
 
 	public override Task<RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
-		=> Task.FromResult<RemoteUserControl>(new TranslatorControl(new TranslatorEditorModel(), Localize(Xaml)));
+		=> Task.FromResult<RemoteUserControl>(new TranslatorControl(new TranslatorEditorModel { Extensibility = Extensibility }, Localize(Xaml)));
 
 	sealed class TranslatorControl(TranslatorEditorModel model, string xaml) : RemoteUserControl(model, xaml)
 	{
@@ -109,51 +109,95 @@ public sealed class TranslatorEditor : DocumentEditor
 	// The proxy carries the data context to the columns, which are not in the visual tree.
 	internal const string Xaml = """
 		<DockPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-		           xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+		           xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		           xmlns:core="http://icsharpcode.net/sharpdevelop/core">
+		  <DockPanel.Resources>
+		    <!-- A 16x16 icon; its text is the tool tip, and the name for a screen reader. -->
+		    <Style x:Key="IconButton" TargetType="{x:Type ButtonBase}">
+		      <Setter Property="Padding" Value="3" />
+		      <Setter Property="Background" Value="Transparent" />
+		      <Setter Property="BorderBrush" Value="Transparent" />
+		      <Setter Property="Margin" Value="0,0,4,4" />
+		      <Setter Property="VerticalAlignment" Value="Center" />
+		      <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}}" />
+		      <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
+		      <Style.Triggers>
+		        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4" /></Trigger>
+		      </Style.Triggers>
+		    </Style>
+		    <Style x:Key="Icon" TargetType="{x:Type Image}">
+		      <Setter Property="Width" Value="16" />
+		      <Setter Property="Height" Value="16" />
+		    </Style>
+		  </DockPanel.Resources>
 		  <FrameworkElement x:Name="ColumnSettings" DockPanel.Dock="Top" Visibility="Collapsed" />
 		  <!-- Wrapping: between two tool windows there is room for half of it. -->
 		  <WrapPanel DockPanel.Dock="Top" Margin="8,6,8,2">
-		    <ComboBox x:Name="FilterBox" MinWidth="140" Margin="0,0,8,4" ItemsSource="{Binding Filters}" SelectedIndex="{Binding FilterIndex}" />
-		    <StackPanel Orientation="Horizontal" Margin="0,0,12,4">
-		      <TextBlock Text="${res:AddInManager2.AddInsView.Search}" VerticalAlignment="Center" Margin="0,0,6,0" />
-		      <TextBox x:Name="SearchBox" Width="200" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" />
-		    </StackPanel>
-		    <Button x:Name="ConfirmListedButton" Content="${res:Translator.ConfirmListed}" Margin="0,0,6,4" Padding="8,1,8,1"
-		            Command="{Binding ConfirmListed}" Visibility="{Binding ReviewVisibility}" />
-		    <Button x:Name="GlossaryButton" Content="${res:Translator.Glossary}" Margin="0,0,6,4" Padding="8,1,8,1"
-		            Command="{Binding OpenGlossary}" Visibility="{Binding GlossaryVisibility}" />
-		    <ToggleButton x:Name="ReplaceButton" Content="${res:Translator.Replace}" Margin="0,0,6,4" Padding="8,1,8,1" IsChecked="{Binding IsReplacing}" />
-		    <ToggleButton x:Name="LanguagesButton" Content="${res:Translator.Languages}" Margin="0,0,12,4" Padding="8,1,8,1" IsChecked="{Binding ShowsLanguages}" />
+		    <ComboBox x:Name="FilterBox" VerticalAlignment="Center" MinWidth="140" Margin="0,0,8,4" ItemsSource="{Binding Filters}" SelectedIndex="{Binding FilterIndex}" />
+		    <Grid Margin="0,0,8,4" VerticalAlignment="Center">
+		      <TextBox x:Name="SearchBox" Width="180" Padding="20,1,2,1" VerticalContentAlignment="Center" ToolTip="${res:AddInManager2.AddInsView.Search}"
+		               AutomationProperties.Name="${res:AddInManager2.AddInsView.Search}" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" />
+		      <Image Source="{core:GetBitmap Icons.16x16.Search}" Style="{StaticResource Icon}" HorizontalAlignment="Left" Margin="3,0,0,0" Opacity="0.6" IsHitTestVisible="False" />
+		    </Grid>
+		    <Button x:Name="ConfirmListedButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.ConfirmListed}"
+		            Command="{Binding ConfirmListed}" Visibility="{Binding ReviewVisibility}">
+		      <Image Source="{core:GetBitmap Icons.16x16.Checkmark}" Style="{StaticResource Icon}" />
+		    </Button>
+		    <Button x:Name="GlossaryButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Glossary}"
+		            Command="{Binding OpenGlossary}" Visibility="{Binding GlossaryVisibility}">
+		      <Image Source="{core:GetBitmap Icons.16x16.Dictionary}" Style="{StaticResource Icon}" />
+		    </Button>
+		    <Button x:Name="TranslateButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Translate}"
+		            Command="{Binding Translate}" Visibility="{Binding TranslateVisibility}">
+		      <Image Source="{core:GetBitmap Icons.16x16.PenSparkle}" Style="{StaticResource Icon}" />
+		    </Button>
+		    <Button x:Name="CancelTranslateButton" Style="{StaticResource IconButton}" ToolTip="${res:Global.CancelButtonText}"
+		            Command="{Binding CancelTranslate}" Visibility="{Binding CancelTranslateVisibility}">
+		      <Image Source="{core:GetBitmap Icons.16x16.Stop}" Style="{StaticResource Icon}" />
+		    </Button>
+		    <ToggleButton x:Name="ReplaceButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Replace}" IsChecked="{Binding IsReplacing}">
+		      <Image Source="{core:GetBitmap Icons.16x16.QuickReplace}" Style="{StaticResource Icon}" />
+		    </ToggleButton>
+		    <ToggleButton x:Name="LanguagesButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Languages}" IsChecked="{Binding ShowsLanguages}">
+		      <Image Source="{core:GetBitmap Icons.16x16.Localize}" Style="{StaticResource Icon}" />
+		    </ToggleButton>
 		    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
 		      <TextBlock Text="${res:Translator.Reference}" VerticalAlignment="Center" Margin="0,0,6,0" />
-		      <ComboBox x:Name="ReferenceBox" MinWidth="100" ItemsSource="{Binding ReferenceNames}" SelectedIndex="{Binding ReferenceIndex}" />
+		      <ComboBox x:Name="ReferenceBox" VerticalAlignment="Center" MinWidth="100" ItemsSource="{Binding ReferenceNames}" SelectedIndex="{Binding ReferenceIndex}" />
 		    </StackPanel>
 		  </WrapPanel>
 		  <WrapPanel x:Name="ReplacePanel" DockPanel.Dock="Top" Margin="8,0,8,2" Visibility="{Binding ReplaceVisibility}">
 		    <StackPanel Orientation="Horizontal" Margin="0,0,12,4">
 		      <TextBlock Text="${res:Translator.Replace.Find}" VerticalAlignment="Center" Margin="0,0,6,0" />
-		      <TextBox x:Name="FindBox" Width="160" Text="{Binding Find, UpdateSourceTrigger=PropertyChanged}" />
+		      <TextBox x:Name="FindBox" VerticalAlignment="Center" Width="160" Text="{Binding Find, UpdateSourceTrigger=PropertyChanged}" />
 		    </StackPanel>
 		    <StackPanel Orientation="Horizontal" Margin="0,0,12,4">
 		      <TextBlock Text="${res:Translator.Replace.With}" VerticalAlignment="Center" Margin="0,0,6,0" />
-		      <TextBox x:Name="ReplaceWithBox" Width="160" Text="{Binding ReplaceWith, UpdateSourceTrigger=PropertyChanged}" />
+		      <TextBox x:Name="ReplaceWithBox" VerticalAlignment="Center" Width="160" Text="{Binding ReplaceWith, UpdateSourceTrigger=PropertyChanged}" />
 		    </StackPanel>
-		    <CheckBox x:Name="MatchCaseBox" Content="${res:Translator.Replace.MatchCase}" VerticalAlignment="Center" Margin="0,0,12,4" IsChecked="{Binding MatchCase}" />
-		    <Button x:Name="PreviewButton" Content="${res:Translator.Replace.Preview}" Margin="0,0,6,4" Padding="8,1,8,1" Command="{Binding PreviewReplace}" />
-		    <Button x:Name="ApplyButton" Content="${res:Translator.Replace.Apply}" Margin="0,0,12,4" Padding="8,1,8,1"
-		            Command="{Binding ApplyReplace}" IsEnabled="{Binding CanApplyReplace}" />
+		    <ToggleButton x:Name="MatchCaseBox" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Replace.MatchCase}" IsChecked="{Binding MatchCase}">
+		      <Image Source="{core:GetBitmap Icons.16x16.MatchCase}" Style="{StaticResource Icon}" />
+		    </ToggleButton>
+		    <Button x:Name="PreviewButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Replace.Preview}" Command="{Binding PreviewReplace}">
+		      <Image Source="{core:GetBitmap Icons.16x16.Search}" Style="{StaticResource Icon}" />
+		    </Button>
+		    <Button x:Name="ApplyButton" Style="{StaticResource IconButton}" ToolTip="${res:Translator.Replace.Apply}"
+		            Command="{Binding ApplyReplace}" IsEnabled="{Binding CanApplyReplace}">
+		      <Image Source="{core:GetBitmap Icons.16x16.ReplaceAll}" Style="{StaticResource Icon}" />
+		    </Button>
 		    <TextBlock x:Name="ReplaceText" Text="{Binding ReplaceMessage}" VerticalAlignment="Center" Margin="0,0,0,4" />
 		  </WrapPanel>
 		  <TextBlock x:Name="SummaryText" DockPanel.Dock="Bottom" Margin="8,4,8,4" Text="{Binding Summary}" />
+		  <TextBlock x:Name="TranslateText" DockPanel.Dock="Bottom" Margin="8,4,8,0" TextWrapping="Wrap" Text="{Binding TranslateMessage}" Visibility="{Binding TranslateMessageVisibility}" />
 		  <TextBlock x:Name="ErrorText" DockPanel.Dock="Bottom" Margin="8,4,8,4" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding Error}" Visibility="{Binding ErrorVisibility}" />
 		  <Grid>
 		  <DataGrid x:Name="LanguagesGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" IsReadOnly="True"
 		            SelectionUnit="FullRow" HeadersVisibility="Column" GridLinesVisibility="Horizontal" ItemsSource="{Binding Languages}" Visibility="{Binding LanguagesVisibility}">
 		    <DataGrid.Columns>
 		      <DataGridTextColumn Header="${res:Translator.Language}" Width="*" MinWidth="170" Binding="{Binding Progress.DisplayName, Mode=OneWay}" />
-		      <DataGridTemplateColumn Width="90" MinWidth="90">
+		      <DataGridTemplateColumn Width="40" MinWidth="40">
 		        <DataGridTemplateColumn.CellTemplate>
-		          <DataTemplate><Button Content="${res:Translator.Open}" Command="{Binding Open}" Margin="4,2,4,2" Padding="8,1,8,1" /></DataTemplate>
+		          <DataTemplate><Button Style="{StaticResource IconButton}" Margin="4,2,4,2" HorizontalAlignment="Center" ToolTip="${res:Translator.Open}" Command="{Binding Open}"><Image Source="{core:GetBitmap Icons.16x16.OpenFile}" Style="{StaticResource Icon}" /></Button></DataTemplate>
 		        </DataGridTemplateColumn.CellTemplate>
 		      </DataGridTemplateColumn>
 		      <DataGridTextColumn Header="${res:Translator.Progress}" Width="80" MinWidth="80" Binding="{Binding Progress.Percent, Mode=OneWay}" />
@@ -322,6 +366,11 @@ public sealed class TranslatorEditorModel : TextDocumentModel, IDisposable
 			model.ConfirmListed();
 			return Task.CompletedTask;
 		});
+		Translate = new AsyncCommand((_, _) => TranslateListedAsync(ConfirmTranslateAsync));
+		CancelTranslate = new AsyncCommand((_, _) => {
+			translating?.Cancel();
+			return Task.CompletedTask;
+		});
 		PropertyChanged += (_, e) => {
 			if (e.PropertyName == nameof(Text) && !writing)
 				Load();
@@ -332,7 +381,101 @@ public sealed class TranslatorEditorModel : TextDocumentModel, IDisposable
 		};
 	}
 
-	public void Dispose() => FileUtility.FileSaved -= OnFileSaved;
+	public void Dispose()
+	{
+		FileUtility.FileSaved -= OnFileSaved;
+		translating?.Cancel();
+	}
+
+	internal OpenDevelopExtensibility? Extensibility { get; init; }
+
+	CancellationTokenSource? translating;
+	string translateMessage = "";
+
+	/// <summary>Translates the listed entries without a translation with the agent of the Chat add-in, after asking.</summary>
+	public AsyncCommand Translate { get; }
+
+	public AsyncCommand CancelTranslate { get; }
+
+	// Only while an add-in offers it, so that the button is never there in vain, and only where a translation can be marked as
+	// one to confirm.
+	bool CanTranslate => model.SupportsFuzzy && BrokeredServiceDescriptor.Find(AddInTree.BuildItems<BrokeredServiceDescriptor>(BrokeredServiceDescriptor.Path, null, false),
+		MachineTranslation.ServiceName, MachineTranslation.ServiceVersion) != null;
+
+	public string TranslateVisibility => translating == null && CanTranslate ? "Visible" : "Collapsed";
+
+	public string CancelTranslateVisibility => translating != null ? "Visible" : "Collapsed";
+
+	/// <summary>How far the translation is, and then what it did.</summary>
+	public string TranslateMessage {
+		get => translateMessage;
+		private set {
+			if (SetProperty(ref translateMessage, value))
+				RaiseNotifyPropertyChangedEvent(nameof(TranslateMessageVisibility));
+		}
+	}
+
+	public string TranslateMessageVisibility => translateMessage.Length > 0 ? "Visible" : "Collapsed";
+
+	Task<bool> ConfirmTranslateAsync(MachineTranslation plan, TextGenerationAgent agent, string language)
+		=> Extensibility!.Shell().ShowPromptAsync(StringParser.Format("${res:Translator.Translate.Confirm}", plan.EntryCount, language,
+			agent.Model.Length > 0 ? agent.Name + " (" + agent.Model + ")" : agent.Name, plan.TextCount, plan.RequestCount, plan.EstimatedTokens.ToString("N0")),
+			PromptOptions.OKCancel, CancellationToken.None);
+
+	/// <summary>Plans the translation, and makes it when <paramref name="confirm"/> agrees. Called on the main thread.</summary>
+	internal async Task TranslateListedAsync(Func<MachineTranslation, TextGenerationAgent, string, Task<bool>> confirm)
+	{
+		string language = LanguageProgress.NameOf(model.Language.Length > 0 ? model.Language : TranslationLanguages.LanguageOf(FilePath));
+		var plan = new MachineTranslation(model, language);
+		Error = "";
+		if (plan.EntryCount == 0) {
+			TranslateMessage = StringParser.Parse("${res:Translator.Translate.Nothing}");
+			return;
+		}
+		using var cancellation = new CancellationTokenSource();
+		SetTranslating(cancellation);
+		ITextGenerationService? service = null;
+		string failure = "";
+		bool ran = false;
+		try {
+			TranslateMessage = "";
+			service = await Extensibility!.Services().GetServiceAsync<ITextGenerationService>(MachineTranslation.ServiceName, MachineTranslation.ServiceVersion, cancellation.Token)
+				?? throw new InvalidOperationException(MachineTranslation.ServiceName);
+			var agent = await service.GetAgentAsync(cancellation.Token);
+			if (!await confirm(plan, agent, language)) return;
+			ran = true;
+			ShowProgress();
+			await Task.Run(() => plan.RunAsync(service.GenerateAsync, action => SD.MainThread.InvokeAsync(() => {
+				action();
+				ShowProgress();
+			}), cancellation.Token));
+		} catch (OperationCanceledException) when (cancellation.IsCancellationRequested) {
+		} catch (Exception ex) {
+			// Whatever the agent failed with; what it translated before stays.
+			failure = ex.GetBaseException().Message;
+		} finally {
+			(service as IDisposable)?.Dispose();
+			SD.MainThread.InvokeIfRequired(() => {
+				SetTranslating(null);
+				TranslateMessage = !ran ? "" : StringParser.Format("${res:Translator.Translate.Done}", plan.TranslatedCount, plan.EntryCount, plan.InputTokens.ToString("N0"), plan.OutputTokens.ToString("N0"));
+				if (plan.TranslatedCount > 0) {
+					// They are to be read next.
+					if (model.SupportsFuzzy) FilterIndex = Array.IndexOf(FilterValues, TranslationFilter.Fuzzy);
+					Refresh();
+				}
+				if (failure.Length > 0) Error = failure;
+			});
+		}
+
+		void ShowProgress() => TranslateMessage = plan.TranslatedCount + " / " + plan.EntryCount + " \u2026";
+	}
+
+	void SetTranslating(CancellationTokenSource? value)
+	{
+		translating = value;
+		RaiseNotifyPropertyChangedEvent(nameof(TranslateVisibility));
+		RaiseNotifyPropertyChangedEvent(nameof(CancelTranslateVisibility));
+	}
 
 	// The glossary is edited in a tab of its own; what it says counts as soon as it is saved.
 	void OnFileSaved(object? sender, FileNameEventArgs e)
@@ -657,6 +800,7 @@ public sealed class TranslatorEditorModel : TextDocumentModel, IDisposable
 			Error = "";
 			model.SetFormat(new PoFormat());
 		}
+		RaiseNotifyPropertyChangedEvent(nameof(TranslateVisibility));
 		model.Load(Text);
 		LoadGlossary();
 		LoadReferences();

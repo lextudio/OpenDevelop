@@ -11543,6 +11543,22 @@ Confie na pasta apenas se souber de onde veio.</value>
   <data name="SharpDevelop.Solution.CannotSave.UnauthorizedAccessException" xml:space="preserve">
     <value>Não foi possível guardar {0}:\n{1}\n\nCertifique-se de que o ficheiro permite escrita.</value>
   </data>
+  <data name="Translator.Translate" xml:space="preserve">
+    <value>Traduzir com IA</value>
+  </data>
+  <data name="Translator.Translate.Confirm" xml:space="preserve">
+    <value>{2} vai traduzir {0} entradas para {1}.
+
+São enviados {3} textos em {4} pedidos: cerca de {5} tokens, mais o que o agente acrescenta a cada pedido.
+
+Todas as traduções ficam marcadas como por confirmar.</value>
+  </data>
+  <data name="Translator.Translate.Nothing" xml:space="preserve">
+    <value>Não há entradas sem tradução na lista.</value>
+  </data>
+  <data name="Translator.Translate.Done" xml:space="preserve">
+    <value>{0} de {1} entradas traduzidas ({2} tokens enviados, {3} recebidos)</value>
+  </data>
   <data name="Translator.Title" xml:space="preserve">
     <value>Tradutor</value>
   </data>

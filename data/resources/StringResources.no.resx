@@ -11536,6 +11536,22 @@ Stol bare på mappen hvis du vet hvor den kommer fra.</value>
   <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
     <value>Mappen må inneholde package.json eller tsconfig.json.</value>
   </data>
+  <data name="Translator.Translate" xml:space="preserve">
+    <value>Oversett med KI</value>
+  </data>
+  <data name="Translator.Translate.Confirm" xml:space="preserve">
+    <value>{2} oversetter {0} oppføringer til {1}.
+
+{3} tekster sendes i {4} forespørsler: omtrent {5} tokener, pluss det agenten legger til i hver forespørsel.
+
+Alle oversettelser merkes med at de må kontrolleres.</value>
+  </data>
+  <data name="Translator.Translate.Nothing" xml:space="preserve">
+    <value>Listen inneholder ingen oppføringer uten oversettelse.</value>
+  </data>
+  <data name="Translator.Translate.Done" xml:space="preserve">
+    <value>{0} av {1} oppføringer oversatt ({2} tokener sendt, {3} mottatt)</value>
+  </data>
   <data name="Translator.Title" xml:space="preserve">
     <value>Oversetter</value>
   </data>

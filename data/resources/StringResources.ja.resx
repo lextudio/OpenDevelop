@@ -11547,6 +11547,22 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
     <value>フォルダーには package.json または tsconfig.json が含まれている必要があります。</value>
   </data>
+  <data name="Translator.Translate" xml:space="preserve">
+    <value>AI で翻訳</value>
+  </data>
+  <data name="Translator.Translate.Confirm" xml:space="preserve">
+    <value>{2} が {0} 件の項目を {1} に翻訳します。
+
+{3} 件のテキストを {4} 回の要求で送信します。約 {5} トークンと、エージェントが要求ごとに追加する分を使用します。
+
+翻訳はすべて要確認になります。</value>
+  </data>
+  <data name="Translator.Translate.Nothing" xml:space="preserve">
+    <value>一覧に未翻訳の項目はありません。</value>
+  </data>
+  <data name="Translator.Translate.Done" xml:space="preserve">
+    <value>{1} 件中 {0} 件を翻訳しました (送信 {2} トークン、受信 {3} トークン)</value>
+  </data>
   <data name="Translator.Title" xml:space="preserve">
     <value>翻訳エディター</value>
   </data>

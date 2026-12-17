@@ -10,14 +10,13 @@ namespace ICSharpCode.Translations;
 public sealed record LanguageProgress(string Path, string Language, int Total, int Translated, int Untranslated, int Fuzzy, int Problems, string Error = "")
 {
 	/// <summary>The language's name after its code, as "fr - French".</summary>
-	public string DisplayName
+	public string DisplayName => NameOf(Language);
+
+	public static string NameOf(string language)
 	{
-		get
-		{
-			// predefinedOnly: gettext also has names that .NET does not know.
-			try { return Language + " - " + CultureInfo.GetCultureInfo(Language.Replace('_', '-'), true).DisplayName; }
-			catch (CultureNotFoundException) { return Language; }
-		}
+		// predefinedOnly: gettext also has names that .NET does not know.
+		try { return language + " - " + CultureInfo.GetCultureInfo(language.Replace('_', '-'), true).DisplayName; }
+		catch (CultureNotFoundException) { return language; }
 	}
 
 	/// <summary>Rounded down, so that 100% means all.</summary>

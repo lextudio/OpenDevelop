@@ -75,6 +75,17 @@ public sealed class TranslationGlossary
 		}
 	}
 
+	/// <summary>The terms that occur in any of the texts.</summary>
+	public IReadOnlyList<GlossaryTerm> TermsIn(IEnumerable<string> sources)
+	{
+		var rest = sources.Select(PlainText).ToArray();
+		return terms.Where(term => {
+			bool found = false;
+			for (int i = 0; i < rest.Length; i++) found |= TakeTerm(ref rest[i], term.Source);
+			return found;
+		}).ToList();
+	}
+
 	/// <summary>A text without its placeholders and access key, so that "Ge&amp;neral" and "常规(&amp;G)" are compared as words.</summary>
 	internal static string PlainText(string text) => Placeholder.Replace(WithoutAccessKey(text), "\n");
 

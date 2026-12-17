@@ -11547,6 +11547,22 @@ Csak akkor bízzon meg a mappában, ha tudja, honnan származik.</value>
   <data name="SharpDevelop.Solution.CannotSave.UnauthorizedAccessException" xml:space="preserve">
     <value>A(z) {0} nem menthető:\n{1}\n\nGyőződjön meg arról, hogy a fájl írható.</value>
   </data>
+  <data name="Translator.Translate" xml:space="preserve">
+    <value>Fordítás MI-vel</value>
+  </data>
+  <data name="Translator.Translate.Confirm" xml:space="preserve">
+    <value>{2} lefordít {0} bejegyzést erre a nyelvre: {1}.
+
+{3} szöveg kerül elküldésre {4} kérésben: körülbelül {5} token, valamint amit az ügynök az egyes kérésekhez hozzáad.
+
+Minden fordítás ellenőrizendő jelölést kap.</value>
+  </data>
+  <data name="Translator.Translate.Nothing" xml:space="preserve">
+    <value>A listában nincs fordítás nélküli bejegyzés.</value>
+  </data>
+  <data name="Translator.Translate.Done" xml:space="preserve">
+    <value>{0} / {1} bejegyzés lefordítva ({2} token elküldve, {3} fogadva)</value>
+  </data>
   <data name="Translator.Title" xml:space="preserve">
     <value>Fordítások</value>
   </data>

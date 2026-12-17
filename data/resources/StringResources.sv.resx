@@ -11544,6 +11544,22 @@ Lita på mappen endast om du vet var den kommer ifrån.</value>
   <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
     <value>Mappen måste innehålla package.json eller tsconfig.json.</value>
   </data>
+  <data name="Translator.Translate" xml:space="preserve">
+    <value>Översätt med AI</value>
+  </data>
+  <data name="Translator.Translate.Confirm" xml:space="preserve">
+    <value>{2} översätter {0} poster till {1}.
+
+{3} texter skickas i {4} begäranden: ungefär {5} token, plus det som agenten lägger till i varje begäran.
+
+Varje översättning markeras med att den behöver granskas.</value>
+  </data>
+  <data name="Translator.Translate.Nothing" xml:space="preserve">
+    <value>Listan innehåller ingen post utan översättning.</value>
+  </data>
+  <data name="Translator.Translate.Done" xml:space="preserve">
+    <value>{0} av {1} poster översatta ({2} token skickade, {3} mottagna)</value>
+  </data>
   <data name="Translator.Title" xml:space="preserve">
     <value>Översättare</value>
   </data>

@@ -148,6 +148,20 @@ public sealed class TranslatorRow : INotifyPropertyChanged
 		}
 	}
 
+	/// <summary>Sets a translation that nobody has read yet: it waits to be confirmed.</summary>
+	internal void Suggest(string translation)
+	{
+		if (IsReadOnly) return;
+		owner.CancelReplacements();
+		Entry.MsgStr = translation;
+		if (owner.SupportsFuzzy && !Entry.IsFuzzy) Entry.Flags.Add("fuzzy");
+		accepted = Array.Empty<string>();
+		owner.RecheckSameSource(this);
+		Notify(nameof(Translation));
+		if (owner.Reviews == null) NotifyReview(); else Review();
+		owner.MarkChanged();
+	}
+
 	/// <summary>The translation in the reference language (<see cref="TranslatorModel.SetReference"/>), or "".</summary>
 	public string Reference => owner.ReferenceOf(Entry);
 	internal void NotifyReference() => Notify(nameof(Reference));
