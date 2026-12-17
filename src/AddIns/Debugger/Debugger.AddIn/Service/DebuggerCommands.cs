@@ -29,6 +29,7 @@ using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Debugging;
 using ICSharpCode.SharpDevelop.Editor;
+using ICSharpCode.SharpDevelop.Extensibility;
 using ICSharpCode.SharpDevelop.Gui.Pads;
 using Microsoft.Win32;
 using Debugger.AddIn.Breakpoints;
@@ -84,6 +85,20 @@ namespace Debugger.AddIn
 			if (SD.Debugger is ICSharpCode.SharpDevelop.Services.WindowsDebugger windowsDebugger)
 				windowsDebugger.RestartAsync().FireAndForget();
 		}
+	}
+
+	/// <summary>Debug &gt; Pause on handled Exceptions: the same setting as in Tools &gt; Options &gt; Debugging.</summary>
+	[Contribution]
+	public sealed class PauseOnHandledExceptionsCommand : MainThreadToggleCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:Dialog.Options.IDEOptions.Debugging.PauseOnHandledExceptions}") {
+			Placements = [CommandPlacement.KnownPlacements.DebugMenu.WithPriority(190)],
+			ItemId = "PauseOnHandledExceptions",
+		};
+
+		public override bool GetIsChecked(object owner) => DebuggingOptions.Instance.PauseOnHandledExceptions;
+
+		protected override void SetIsChecked(object owner, bool value) => DebuggingOptions.Instance.PauseOnHandledExceptions = value;
 	}
 
 	/// <summary>Run to Cursor: continue until the caret line is reached, using a temporary

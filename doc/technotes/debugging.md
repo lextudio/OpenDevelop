@@ -588,7 +588,11 @@ legacy Project Upgrade behavior.
 ### Phase 5: advanced features
 
 - Attach to process if sharpdbg exposes the required DAP attach path.
-- Exception break settings.
+- Exception break settings (built): "Pause on handled Exceptions" and its type list (**Tools > Options >
+  Debugging**, the switch also in the Debug menu) become `setExceptionBreakpoints` in
+  `ExceptionBreakpointFilters`; the type list is the condition of the `all` filter option. A change reaches
+  programs being debugged at once. An adapter without `supportsExceptionFilterOptions` (the Android agent)
+  pauses on every handled exception instead.
 - Conditional breakpoints and logpoints.
 - Run to cursor.
 - Set next statement only if the adapter/runtime can support it correctly.

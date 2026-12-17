@@ -25,7 +25,7 @@ namespace Debugger.AddIn.Options
 						new ArraySettingItemProperty.Boolean("isActive", "${res:Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnIsActive}", true),
 						new ArraySettingItemProperty.String("expression", "${res:Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnExpression}", ""),
 					}) {
-						Description = "${res:Dialog.Options.IDEOptions.Debugging.ExceptionFilterTitle}",
+						Description = "${res:Dialog.Options.IDEOptions.Debugging.ExceptionFilterTitle}. Write the full type name, such as System.IO.IOException; * and ? are wildcards. System.Exception stands for every exception, and a cleared entry never pauses.",
 						InitialFocusProperty = "expression",
 						EnabledWhen = SettingRule.Equal("pauseOnHandledExceptions", true),
 					}.BoundTo(ReadFilter, WriteFilter),

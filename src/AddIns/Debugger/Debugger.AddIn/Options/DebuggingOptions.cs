@@ -74,14 +74,17 @@ namespace ICSharpCode.SharpDevelop.Services
 			set { PS.SetList<string>("Debugger.SymbolsSearchPaths", value); }
 		}
 
+		internal const string PauseOnHandledExceptionsProperty = "Debugger.PauseOnHandledExceptions";
+		internal const string ExceptionFilterListProperty = "Debugger.ExceptionFilterList";
+
 		public bool PauseOnHandledExceptions {
-			get { return PS.Get<bool>("Debugger.PauseOnHandledExceptions", false); }
-			set { PS.Set<bool>("Debugger.PauseOnHandledExceptions", value); }
+			get { return PS.Get<bool>(PauseOnHandledExceptionsProperty, false); }
+			set { PS.Set<bool>(PauseOnHandledExceptionsProperty, value); }
 		}
 
 		public IEnumerable<ExceptionFilterEntry> ExceptionFilterList {
-			get { return PS.GetList<ExceptionFilterEntry>("Debugger.ExceptionFilterList"); }
-			set { PS.SetList<ExceptionFilterEntry>("Debugger.ExceptionFilterList", value); }
+			get { return PS.GetList<ExceptionFilterEntry>(ExceptionFilterListProperty); }
+			set { PS.SetList<ExceptionFilterEntry>(ExceptionFilterListProperty, value); }
 		}
 		
 		public bool AskForArguments {

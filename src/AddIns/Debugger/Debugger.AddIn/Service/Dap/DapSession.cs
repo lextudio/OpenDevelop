@@ -462,15 +462,17 @@ namespace Debugger.AddIn.Service.Dap
 			}
 		}
 
-		public async Task SetExceptionBreakpointsAsync(IEnumerable<string> filters, CancellationToken cancellationToken = default)
+		/// <param name="allCondition">The exception types the "all" filter is limited to (DAP's filterOptions); null sends no such filter.</param>
+		public async Task SetExceptionBreakpointsAsync(IEnumerable<string> filters, string allCondition = null, CancellationToken cancellationToken = default)
 		{
 			var filterArray = new JsonArray();
 			foreach (var filter in filters ?? Array.Empty<string>()) {
 				filterArray.Add(filter);
 			}
-			await client.SendRequestAsync("setExceptionBreakpoints", new JsonObject {
-				["filters"] = filterArray
-			}, cancellationToken).ConfigureAwait(false);
+			var arguments = new JsonObject { ["filters"] = filterArray };
+			if (allCondition != null)
+				arguments["filterOptions"] = new JsonArray(new JsonObject { ["filterId"] = "all", ["condition"] = allCondition });
+			await client.SendRequestAsync("setExceptionBreakpoints", arguments, cancellationToken).ConfigureAwait(false);
 		}
 
 		const string StartupHooksVariable = "DOTNET_STARTUP_HOOKS";

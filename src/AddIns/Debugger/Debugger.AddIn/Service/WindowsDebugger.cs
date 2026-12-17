@@ -230,6 +230,36 @@ namespace ICSharpCode.SharpDevelop.Services
 		{
 			Instance = this;
 			HotReloadService.DebuggerDeltaApplierFactory = () => new SharpDbgDeltaApplier(() => Targets.FirstOrDefault(t => t.Session.EnableEditAndContinue)?.Session ?? CurrentSession);
+			if (SD.GetService<IPropertyService>() is { } properties)
+				properties.PropertyChanged += OnPropertyChanged;
+		}
+
+		/// <summary>A change of the exception settings reaches the running programs at once.</summary>
+		void OnPropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+		{
+			if (e.PropertyName is not (DebuggingOptions.PauseOnHandledExceptionsProperty or DebuggingOptions.ExceptionFilterListProperty))
+				return;
+			foreach (var target in Targets.Where(t => !t.IsNoDebug && t.Session.IsRunning))
+				ResendExceptionSettingsAsync(target.Session).FireAndForget();
+		}
+
+		static async Task ResendExceptionSettingsAsync(DapSession session)
+		{
+			try {
+				await SendExceptionSettingsAsync(session).ConfigureAwait(false);
+			} catch (Exception ex) when (!session.IsRunning) {
+				LoggingService.Debug("The program ended before it got the exception settings: " + ex.Message);
+			}
+		}
+
+		static Task SendExceptionSettingsAsync(DapSession session)
+		{
+			var options = DebuggingOptions.Instance;
+			var settings = ExceptionBreakpointFilters.Create(options.PauseOnHandledExceptions, options.ExceptionFilterList,
+				session.Capabilities.Supports("supportsExceptionFilterOptions"));
+			if (settings.ConditionIgnored)
+				PrintDebugMessage("This debugger cannot limit handled exceptions to the chosen types: it stops at every exception.\n");
+			return session.SetExceptionBreakpointsAsync(settings.Filters, settings.AllCondition);
 		}
 
 		string errorDebugging = "${res:XML.MainMenu.DebugMenu.Error.Debugging}";
@@ -425,7 +455,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				// Without Debugging has no debugger, so neither breakpoints nor filters apply.
 				if (!noDebug) {
 					await SyncAllBreakpointsBeforeLaunchAsync(target);
-					await session.SetExceptionBreakpointsAsync(new[] { "user-unhandled" }).ConfigureAwait(false);
+					await SendExceptionSettingsAsync(session).ConfigureAwait(false);
 				}
 
 				await session.ConfigurationDoneAsync().ConfigureAwait(false);
@@ -1012,7 +1042,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				target.Completion.ContinueWith(_ => ReleaseAndroidSession(), TaskScheduler.Default).FireAndForget();
 				if (!session.IsRunning) throw new IOException("The Android debug adapter disconnected during startup.");
 				await SyncAllBreakpointsBeforeLaunchAsync(target).ConfigureAwait(false);
-				await session.SetExceptionBreakpointsAsync(new[] { "user-unhandled" }).ConfigureAwait(false);
+				await SendExceptionSettingsAsync(session).ConfigureAwait(false);
 				await session.ConfigurationDoneAsync().ConfigureAwait(false);
 				PrintDebugMessage("> Connected to Android debug adapter.\n");
 			} catch (Exception ex) {
@@ -1093,7 +1123,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				await session.StartAsync(null, null, false, null, DapLaunchMode.AttachToProcess, default, null, false, processId,
 					attachOptions: attachOptions, adapterEnvironment: adapterEnvironment).ConfigureAwait(false);
 				await SyncAllBreakpointsBeforeLaunchAsync(target);
-				await session.SetExceptionBreakpointsAsync(new[] { "user-unhandled" }).ConfigureAwait(false);
+				await SendExceptionSettingsAsync(session).ConfigureAwait(false);
 				await session.ConfigurationDoneAsync().ConfigureAwait(false);
 				if (enableAttachHotReload) {
 					var adapter = new CSharpApplicationHotReloadAdapter();
