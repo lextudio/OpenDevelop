@@ -1298,6 +1298,60 @@
         "linux-arm64": "observe"
       },
       "note": "Browser page debugging ([Trait(\"Category\", \"Browser\")]): an ASP.NET Core app with a MapStaticAssets fingerprinted script runs under the managed debugger on its built dll while a page breakpoint is hit, and one Stop ends the server, SharpDbg and the debug browser; a standalone Blazor WebAssembly app (SDK 11, no DevServer package, restores Microsoft.AspNetCore.Components.WebAssembly from nuget.org) starts with dotnet run and stops at a JS interop breakpoint in wwwroot/app.js. Needs an installed Chrome, Edge or Chromium (Arc on macOS) and skips with the reason otherwise; xUnit counts a skip in the total, so read the entry's own result. Keep observe: it depends on the runner's browser. Run one method at a time locally on macOS ARM64 with Arc: about 40 and 45 seconds (the first ASP.NET Core run on a cold machine once timed out before the page loaded its script)."
+    },
+    {
+      "id": "multiple-startup-projects",
+      "batch": 5,
+      "lane": "integration-unstable",
+      "measuredSeconds": 60,
+      "timeoutMinutes": 10,
+      "kind": "xunit-exe",
+      "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
+      "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
+      "args": [
+        "-class",
+        "OpenDevelop.IntegrationTests.MultipleStartupProjectsIntegrationTests",
+        "-parallel",
+        "none"
+      ],
+      "buildArgs": [
+        "-p:BuildIntegrationFixtures=false"
+      ],
+      "platforms": {
+        "windows-x64": "observe",
+        "windows-arm64": "observe",
+        "macos-arm64": "observe",
+        "linux-x64": "observe",
+        "linux-arm64": "observe"
+      },
+      "note": "F5 on a generated solution of four console programs debugs every project set to Start; Restart and Stop act on the whole run. Promote after two green runs."
+    },
+    {
+      "id": "multiple-startup-wasm",
+      "batch": 5,
+      "lane": "integration-web",
+      "measuredSeconds": 80,
+      "timeoutMinutes": 10,
+      "kind": "xunit-exe",
+      "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
+      "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
+      "args": [
+        "-method",
+        "OpenDevelop.IntegrationTests.ScriptDebuggingIntegrationTests.TwoWasmProjectsOfDifferentMajors_MultipleStartup_DebugsOneServesTheOther_AndOneStopEndsBoth",
+        "-parallel",
+        "none"
+      ],
+      "buildArgs": [
+        "-p:BuildIntegrationFixtures=false"
+      ],
+      "platforms": {
+        "windows-x64": "observe",
+        "windows-arm64": "observe",
+        "macos-arm64": "observe",
+        "linux-x64": "observe",
+        "linux-arm64": "observe"
+      },
+      "note": "Two standalone Blazor WebAssembly projects (net10 and net11) of one run: the page of one is debugged, the other is served, with and without Start Without Debugging. Needs a browser as script-debugging-browser does, and skips with the reason otherwise. Last in its lane, so that it takes no budget from the older entries."
     }
   ]
 }
