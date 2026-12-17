@@ -4,6 +4,13 @@
 
 {{CHANGES}}
 
+## Documentation and help
+
+The user manual and other help are on the OpenDevelop website, [opendevelop.net](https://opendevelop.net):
+
+- [User manual](https://opendevelop.net/manual/), with [installation](https://opendevelop.net/manual/installation) and [your first project](https://opendevelop.net/manual/first-project)
+- [Troubleshooting](https://opendevelop.net/manual/troubleshooting)
+
 ## Highlight
 
 This project relies on many important open-source projects 
