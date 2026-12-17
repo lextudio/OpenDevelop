@@ -1,7 +1,7 @@
 # OpenDevelop Profiler AddIn Modernization Proposal
 
 > Moved: the Profiler add-in (Core, AddIn and the SharpDevelop-era sources), its unit tests, its fixtures and its
-> integration tests now live in `../opendevelop-addins` (`src/AddIns/Analysis/Profiler`,
+> integration tests now live in `../opendevelop-addins` (`Profiler`,
 > `tests/IntegrationTests/ProfilerTests.cs`). Paths below refer to their former location here.
 
 **Status:** Implemented and verified on Windows (section 18). macOS and Linux unverified.  
