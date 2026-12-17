@@ -11631,4 +11631,16 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="Translator.ReviewNotSaved" xml:space="preserve">
     <value>レビュー状態を {0} に保存できませんでした: {1}</value>
   </data>
+  <data name="Translator.Glossary" xml:space="preserve">
+    <value>用語集</value>
+  </data>
+  <data name="Translator.GlossaryLines" xml:space="preserve">
+    <value>{0} の {1} 行目は用語ではありません</value>
+  </data>
+  <data name="Translator.Problem.Terminology" xml:space="preserve">
+    <value>用語の誤り</value>
+  </data>
+  <data name="Translator.Problem.Inconsistent" xml:space="preserve">
+    <value>他の箇所での訳</value>
+  </data>
 </root>

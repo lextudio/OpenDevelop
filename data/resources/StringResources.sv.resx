@@ -11628,4 +11628,16 @@ Lita på mappen endast om du vet var den kommer ifrån.</value>
   <data name="Translator.ReviewNotSaved" xml:space="preserve">
     <value>Det gick inte att spara granskningsstatusen i {0}: {1}</value>
   </data>
+  <data name="Translator.Glossary" xml:space="preserve">
+    <value>Ordlista</value>
+  </data>
+  <data name="Translator.GlossaryLines" xml:space="preserve">
+    <value>Ingen term i {0}, rad {1}</value>
+  </data>
+  <data name="Translator.Problem.Terminology" xml:space="preserve">
+    <value>Fel term</value>
+  </data>
+  <data name="Translator.Problem.Inconsistent" xml:space="preserve">
+    <value>Översatt på andra ställen som</value>
+  </data>
 </root>

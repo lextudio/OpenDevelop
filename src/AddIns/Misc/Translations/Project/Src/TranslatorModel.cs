@@ -44,6 +44,7 @@ public sealed class TranslatorRow : INotifyPropertyChanged
 
 	const string SameAsSource = nameof(TranslationFilter.SameAsSource);
 
+	IReadOnlyList<TranslationProblem>? checks;
 	IReadOnlyList<TranslationProblem>? problems;
 	IReadOnlyList<string> accepted = Array.Empty<string>();
 	bool sourceChanged;
@@ -64,7 +65,19 @@ public sealed class TranslatorRow : INotifyPropertyChanged
 	/// <summary>What is wrong with the translation, without what was accepted; nothing for an entry that has none, or that is obsolete.</summary>
 	public IReadOnlyList<TranslationProblem> Problems => problems ??= Entry.Obsolete ? Array.Empty<TranslationProblem>()
 		: (sourceChanged ? new[] { new TranslationProblem(TranslationProblemKind.SourceChanged) } : Enumerable.Empty<TranslationProblem>())
-			.Concat(owner.Check(Entry).Where(p => !accepted.Contains(p.Kind.ToString()))).ToList();
+			.Concat(Checks.Where(p => !accepted.Contains(AcceptedName(p)))).ToList();
+	// What the checks say, accepted or not.
+	IReadOnlyList<TranslationProblem> Checks => checks ??= owner.Check(this);
+	// A term is accepted on its own: another one may be added to the glossary later.
+	static string AcceptedName(TranslationProblem problem)
+		=> problem.Kind == TranslationProblemKind.Terminology ? problem.Kind + " " + problem.Detail : problem.Kind.ToString();
+
+	/// <summary>Checks the translation again after something it is compared with has changed.</summary>
+	internal void Recheck()
+	{
+		checks = problems = null;
+		Notify(nameof(ProblemText), nameof(CanAccept));
+	}
 	/// <summary>The problems as the view shows them, one per line.</summary>
 	public string ProblemText => string.Join("\n", Problems.Select(owner.DescribeProblem));
 	/// <summary>Whether the translation repeats the source and nobody accepted that.</summary>
@@ -72,7 +85,7 @@ public sealed class TranslatorRow : INotifyPropertyChanged
 	bool RepeatsSource => !Entry.Obsolete && !IsPlural && TranslationChecker.IsSameAsSource(Entry.MsgId, Entry.MsgStr);
 
 	/// <summary>Whether there is something about the translation to accept, or that was accepted.</summary>
-	public bool CanAccept => owner.Reviews != null && !IsReadOnly && (accepted.Count > 0 || RepeatsSource || owner.Check(Entry).Count > 0);
+	public bool CanAccept => owner.Reviews != null && !IsReadOnly && (accepted.Count > 0 || RepeatsSource || Checks.Count > 0);
 
 	/// <summary>Whether the translation is right as it is, whatever the checks say about it. Accepting confirms it too, and
 	/// holds until either text changes.</summary>
@@ -83,7 +96,7 @@ public sealed class TranslatorRow : INotifyPropertyChanged
 		{
 			if (value == IsAccepted || !CanAccept) return;
 			accepted = !value ? Array.Empty<string>()
-				: owner.Check(Entry).Select(p => p.Kind.ToString()).Concat(RepeatsSource ? new[] { SameAsSource } : Array.Empty<string>()).Distinct().ToArray();
+				: Checks.Select(AcceptedName).Concat(RepeatsSource ? new[] { SameAsSource } : Array.Empty<string>()).Distinct().ToArray();
 			if (value) Entry.Flags.RemoveAll(f => f == "fuzzy");
 			Review();
 			owner.MarkReviewed();
@@ -119,7 +132,7 @@ public sealed class TranslatorRow : INotifyPropertyChanged
 		{
 			if (IsReadOnly || value == null || value == Entry.MsgStr) return;
 			Entry.MsgStr = value;
-			problems = null;
+			owner.RecheckSameSource(this);
 			if (value.Length > 0 || owner.Reviews != null) Entry.Flags.Remove("fuzzy");
 			Notify(nameof(Translation));
 			if (owner.Reviews == null) {
@@ -201,7 +214,62 @@ public sealed class TranslatorModel
 	public TranslationReviews? Reviews => format.Reviews;
 	/// <summary>What the context column is called: "Context" for gettext, "Name" for a resource key.</summary>
 	public string ContextHeader => format.ContextHeader;
-	internal IReadOnlyList<TranslationProblem> Check(PoEntry entry) => format.Check(entry);
+
+	TranslationGlossary glossary = new TranslationGlossary();
+	Dictionary<string, List<TranslatorRow>>? sameSource;
+
+	/// <summary>The terms the translations are checked against; setting it checks them again.</summary>
+	public TranslationGlossary Glossary
+	{
+		get => glossary;
+		set
+		{
+			glossary = value;
+			foreach (var row in rows) row.Recheck();
+		}
+	}
+
+	/// <summary>Whether the format's entries are checked against the glossary and each other.</summary>
+	public bool ComparesEntries => format.ComparesEntries;
+
+	internal IReadOnlyList<TranslationProblem> Check(TranslatorRow row)
+	{
+		var problems = format.Check(row.Entry);
+		if (!format.ComparesEntries || row.Entry.MsgStr.Length == 0) return problems;
+		var others = Others(row);
+		return problems.Concat(glossary.Check(row.Entry.MsgId, row.Entry.MsgStr))
+			.Concat(others.Count == 0 ? Enumerable.Empty<TranslationProblem>()
+				: new[] { new TranslationProblem(TranslationProblemKind.Inconsistent, string.Join(" | ", others)) }).ToList();
+	}
+
+	/// <summary>How the source is translated elsewhere, the most frequent first; empty when no other translation is as frequent
+	/// as this one, so that only the odd one out is reported.</summary>
+	IReadOnlyList<string> Others(TranslatorRow row)
+	{
+		var group = SameSource(row);
+		if (group.Count < 2) return Array.Empty<string>();
+		var own = TranslationGlossary.WithoutAccessKey(row.Entry.MsgStr);
+		var counts = group.Where(r => r.Entry.MsgStr.Length > 0).GroupBy(r => TranslationGlossary.WithoutAccessKey(r.Entry.MsgStr), StringComparer.Ordinal)
+			.Select(g => (Text: g.Key, Count: g.Count())).OrderByDescending(g => g.Count).ToList();
+		return counts.Any(c => c.Text != own && c.Count >= counts.First(o => o.Text == own).Count)
+			? counts.Where(c => c.Text != own).Select(c => c.Text).ToList() : Array.Empty<string>();
+	}
+
+	// The live rows with the row's source, the access key aside. A source without words, such as "{0}", has none.
+	IReadOnlyList<TranslatorRow> SameSource(TranslatorRow row)
+	{
+		sameSource ??= rows.Where(r => !r.IsReadOnly && TranslationGlossary.PlainText(r.Entry.MsgId).Any(char.IsLetter))
+			.GroupBy(r => TranslationGlossary.WithoutAccessKey(r.Entry.MsgId), StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.ToList(), StringComparer.Ordinal);
+		return sameSource.TryGetValue(TranslationGlossary.WithoutAccessKey(row.Entry.MsgId), out var group) ? group : Array.Empty<TranslatorRow>();
+	}
+
+	internal void RecheckSameSource(TranslatorRow row)
+	{
+		row.Recheck();
+		if (!format.ComparesEntries) return;
+		foreach (var other in SameSource(row))
+			if (other != row) other.Recheck();
+	}
 
 	/// <summary>The text of a problem and of a state. The view gives them in the language of the IDE.</summary>
 	public Func<TranslationProblem, string> DescribeProblem { get; set; } = problem => problem.Detail.Length == 0 ? problem.Kind.ToString() : problem.Kind + ": " + problem.Detail;
@@ -228,6 +296,7 @@ public sealed class TranslatorModel
 		originalText = text ?? "";
 		catalog = format.Parse(originalText);
 		rows = catalog.Entries.Select(entry => new TranslatorRow(this, entry)).ToList();
+		sameSource = null;
 		IsDirty = false;
 		Reloaded?.Invoke(this, EventArgs.Empty);
 	}

@@ -89,7 +89,16 @@ public sealed class TranslatorEditor : DocumentEditor
 	};
 
 	public override Task<RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
-		=> Task.FromResult(new RemoteUserControl(new TranslatorEditorModel(), Localize(Xaml)));
+		=> Task.FromResult<RemoteUserControl>(new TranslatorControl(new TranslatorEditorModel(), Localize(Xaml)));
+
+	sealed class TranslatorControl(TranslatorEditorModel model, string xaml) : RemoteUserControl(model, xaml)
+	{
+		protected override void Dispose(bool disposing)
+		{
+			if (disposing) model.Dispose();
+			base.Dispose(disposing);
+		}
+	}
 
 	/// <summary>The markup with its <c>${res:...}</c> texts in the language of the IDE.</summary>
 	static string Localize(string xaml)
@@ -106,6 +115,8 @@ public sealed class TranslatorEditor : DocumentEditor
 		    <TextBox x:Name="SearchBox" MinWidth="220" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" />
 		    <Button x:Name="ConfirmListedButton" Content="${res:Translator.ConfirmListed}" Margin="12,0,0,0" Padding="8,1,8,1"
 		            Command="{Binding ConfirmListed}" Visibility="{Binding ReviewVisibility}" />
+		    <Button x:Name="GlossaryButton" Content="${res:Translator.Glossary}" Margin="6,0,0,0" Padding="8,1,8,1"
+		            Command="{Binding OpenGlossary}" Visibility="{Binding GlossaryVisibility}" />
 		  </StackPanel>
 		  <TextBlock x:Name="SummaryText" DockPanel.Dock="Bottom" Margin="8,4,8,4" Text="{Binding Summary}" />
 		  <TextBlock x:Name="ErrorText" DockPanel.Dock="Bottom" Margin="8,4,8,4" Foreground="Firebrick" Text="{Binding Error}" />
@@ -166,7 +177,7 @@ public sealed class TranslatorEditor : DocumentEditor
 /// The translator's data context: the IDE gives it the file's text, it lists the <see cref="TranslatorModel"/>'s rows, and
 /// any edit writes the catalogue's text back (verbatim while nothing was edited), which makes the document dirty.
 /// </summary>
-public sealed class TranslatorEditorModel : TextDocumentModel
+public sealed class TranslatorEditorModel : TextDocumentModel, IDisposable
 {
 	static readonly TranslationFilter[] FilterValues = (TranslationFilter[])Enum.GetValues(typeof(TranslationFilter));
 	// Listed after the filters: one entry for each kind of problem.
@@ -182,6 +193,11 @@ public sealed class TranslatorEditorModel : TextDocumentModel
 
 	public TranslatorEditorModel()
 	{
+		FileUtility.FileSaved += OnFileSaved;
+		OpenGlossary = new AsyncCommand((_, _) => {
+			OpenGlossaryFile();
+			return Task.CompletedTask;
+		});
 		model.DescribeProblem = Describe;
 		model.DescribeState = Describe;
 		model.Changed += (_, _) => {
@@ -212,6 +228,51 @@ public sealed class TranslatorEditorModel : TextDocumentModel
 			model.MarkSaved();
 			SaveReviews();
 		};
+	}
+
+	public void Dispose() => FileUtility.FileSaved -= OnFileSaved;
+
+	// The glossary is edited in a tab of its own; what it says counts as soon as it is saved.
+	void OnFileSaved(object? sender, FileNameEventArgs e)
+	{
+		if (!model.ComparesEntries || GlossaryPath.Length == 0 || !FileUtility.IsEqualFileName(e.FileName, GlossaryPath))
+			return;
+		SD.MainThread.InvokeIfRequired(() => {
+			Error = "";
+			LoadGlossary();
+			Refresh();
+		});
+	}
+
+	string GlossaryPath => FilePath.Length == 0 ? "" : FilePath + TranslationGlossary.FileExtension;
+
+	/// <summary>Opens the glossary of the file, which is created the first time.</summary>
+	public AsyncCommand OpenGlossary { get; }
+
+	public string GlossaryVisibility => model.ComparesEntries && GlossaryPath.Length > 0 ? "Visible" : "Collapsed";
+
+	internal void OpenGlossaryFile()
+	{
+		try {
+			if (!File.Exists(GlossaryPath)) File.WriteAllText(GlossaryPath, TranslationGlossary.Template);
+			SD.FileService.OpenFile(FileName.Create(GlossaryPath));
+		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+			Error = ex.Message;
+		}
+	}
+
+	void LoadGlossary()
+	{
+		string text = "";
+		try {
+			if (model.ComparesEntries && File.Exists(GlossaryPath)) text = File.ReadAllText(GlossaryPath);
+		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+			Error = ex.Message;
+		}
+		var glossary = new TranslationGlossary(text);
+		if (glossary.InvalidLines.Count > 0)
+			Error = StringParser.Format("${res:Translator.GlossaryLines}", Path.GetFileName(GlossaryPath), string.Join(", ", glossary.InvalidLines));
+		model.Glossary = glossary;
 	}
 
 	/// <summary>The rows' model, for the DevFlow actions.</summary>
@@ -320,6 +381,7 @@ public sealed class TranslatorEditorModel : TextDocumentModel
 			model.SetFormat(new PoFormat());
 		}
 		model.Load(Text);
+		LoadGlossary();
 		Refresh();
 	}
 
@@ -356,7 +418,7 @@ public sealed class TranslatorEditorModel : TextDocumentModel
 		Rows.Clear();
 		foreach (TranslatorRow row in model.VisibleRows)
 			Rows.Add(row);
-		foreach (string name in new[] { nameof(ContextHeader), nameof(ContextVisibility), nameof(FuzzyVisibility), nameof(ProblemsVisibility), nameof(ReviewVisibility), nameof(Summary) })
+		foreach (string name in new[] { nameof(ContextHeader), nameof(ContextVisibility), nameof(FuzzyVisibility), nameof(ProblemsVisibility), nameof(ReviewVisibility), nameof(GlossaryVisibility), nameof(Summary) })
 			RaiseNotifyPropertyChangedEvent(name);
 	}
 }

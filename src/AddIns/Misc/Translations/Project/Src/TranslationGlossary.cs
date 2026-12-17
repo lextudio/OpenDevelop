@@ -1,0 +1,97 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
+
+namespace ICSharpCode.Translations;
+
+/// <summary>A term of the source language with the translations it may have and those it must not have.</summary>
+public sealed record GlossaryTerm(string Source, IReadOnlyList<string> Translations, IReadOnlyList<string> Avoided);
+
+/// <summary>
+/// The terms of one language, in a text file beside its culture resource file (<c>Form1.fr.resx.glossary</c>). A line is
+/// <c>source = translation | another ! avoided | avoided</c>, where either side of the "!" may be left out; a line that starts
+/// with "#" is a comment.
+/// </summary>
+public sealed class TranslationGlossary
+{
+	public const string FileExtension = ".glossary";
+
+	/// <summary>The text of a new glossary.</summary>
+	public const string Template = """
+		# Terms the Translator checks. One per line:
+		#   source = translation | another translation ! avoided | also avoided
+		# Either side of "!" may be left out. A source term matches whole words in any letter case, also with a plural "s".
+		# A translation matches any part of the text, so for a language that inflects its words the stem is enough.
+
+		""";
+
+	static readonly Regex Placeholder = new Regex(@"\$\{[^{}]*\}|\{\d+[^{}]*\}", RegexOptions.Compiled);
+
+	readonly List<GlossaryTerm> terms = new();
+
+	/// <summary>The terms, longest source first: "Project item" is looked for before "Project".</summary>
+	public IReadOnlyList<GlossaryTerm> Terms => terms;
+	/// <summary>The 1-based numbers of the lines that are no term.</summary>
+	public IReadOnlyList<int> InvalidLines { get; }
+
+	public TranslationGlossary(string text = "")
+	{
+		var invalid = new List<int>();
+		var bySource = new Dictionary<string, GlossaryTerm>(StringComparer.OrdinalIgnoreCase);
+		var lines = text.Replace("\r", "").Split('\n');
+		for (var i = 0; i < lines.Length; i++) {
+			var line = lines[i].Trim();
+			if (line.Length == 0 || line[0] == '#') continue;
+			var equals = line.IndexOf('=');
+			var sides = equals < 0 ? Array.Empty<string>() : line.Substring(equals + 1).Split('!');
+			var source = equals < 0 ? "" : line.Substring(0, equals).Trim();
+			var translations = sides.Length > 0 ? Words(sides[0]) : Array.Empty<string>();
+			var avoided = sides.Length > 1 ? Words(sides[1]) : Array.Empty<string>();
+			if (source.Length == 0 || sides.Length > 2 || translations.Length + avoided.Length == 0) invalid.Add(i + 1);
+			else bySource[source] = new GlossaryTerm(source, translations, avoided);
+		}
+		terms.AddRange(bySource.Values.OrderByDescending(t => t.Source.Length).ThenBy(t => t.Source, StringComparer.Ordinal));
+		InvalidLines = invalid;
+
+		static string[] Words(string side) => side.Split('|', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+	}
+
+	/// <summary>The terms of the source that the translation does not follow.</summary>
+	public IEnumerable<TranslationProblem> Check(string source, string translation)
+	{
+		if (terms.Count == 0 || translation.Length == 0) yield break;
+		source = PlainText(source);
+		translation = PlainText(translation);
+		foreach (var term in terms) {
+			if (!TakeTerm(ref source, term.Source)) continue;
+			// An avoided word may be a part of a right one.
+			var rest = term.Translations.OrderByDescending(t => t.Length).Aggregate(translation, (text, t) => text.Replace(t, "\n", StringComparison.OrdinalIgnoreCase));
+			var wrong = term.Avoided.FirstOrDefault(a => rest.Contains(a, StringComparison.OrdinalIgnoreCase));
+			if (wrong == null && (term.Translations.Count == 0 || rest != translation)) continue;
+			var right = string.Join(" | ", term.Translations);
+			yield return new TranslationProblem(TranslationProblemKind.Terminology,
+				(wrong ?? term.Source) + (right.Length > 0 ? " → " + right : ""));
+		}
+	}
+
+	/// <summary>A text without its placeholders and access key, so that "Ge&amp;neral" and "常规(&amp;G)" are compared as words.</summary>
+	internal static string PlainText(string text) => Placeholder.Replace(WithoutAccessKey(text), "\n");
+
+	internal static string WithoutAccessKey(string text)
+		=> Regex.Replace(text, @"\s*[(（]&\w[)）]|&(?<literal>&?)", "${literal}").Trim();
+
+	/// <summary>Finds the term as whole words and blanks every place, so that a shorter term in it does not count.</summary>
+	static bool TakeTerm(ref string text, string term)
+	{
+		var found = false;
+		for (var start = 0; (start = text.IndexOf(term, start, StringComparison.OrdinalIgnoreCase)) >= 0; ) {
+			var end = start + term.Length;
+			if (end < text.Length && text[end] is ('s' or 'S')) end++;
+			if (start > 0 && char.IsLetterOrDigit(text[start - 1]) || end < text.Length && char.IsLetterOrDigit(text[end])) { start++; continue; }
+			text = text.Substring(0, start) + "\n" + text.Substring(end);
+			found = true;
+		}
+		return found;
+	}
+}

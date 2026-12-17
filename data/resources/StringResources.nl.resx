@@ -11624,4 +11624,16 @@ Vertrouw de map alleen als u weet waar die vandaan komt.</value>
   <data name="Translator.ReviewNotSaved" xml:space="preserve">
     <value>De beoordelingsstatus kan niet worden opgeslagen in {0}: {1}</value>
   </data>
+  <data name="Translator.Glossary" xml:space="preserve">
+    <value>Woordenlijst</value>
+  </data>
+  <data name="Translator.GlossaryLines" xml:space="preserve">
+    <value>Geen term in {0}, regel {1}</value>
+  </data>
+  <data name="Translator.Problem.Terminology" xml:space="preserve">
+    <value>Onjuiste term</value>
+  </data>
+  <data name="Translator.Problem.Inconsistent" xml:space="preserve">
+    <value>Elders vertaald als</value>
+  </data>
 </root>

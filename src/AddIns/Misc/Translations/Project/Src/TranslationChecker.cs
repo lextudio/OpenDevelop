@@ -22,7 +22,11 @@ public enum TranslationProblemKind
 	/// <summary>An ellipsis or a colon at the end that only one of the texts has.</summary>
 	Ending,
 	/// <summary>The source was changed after the translation was made or confirmed (see <see cref="TranslationReviews"/>).</summary>
-	SourceChanged
+	SourceChanged,
+	/// <summary>A term is not translated as the <see cref="TranslationGlossary"/> says.</summary>
+	Terminology,
+	/// <summary>Other entries with the same source are translated differently, and more often.</summary>
+	Inconsistent
 }
 
 /// <summary>One problem of a translation; <see cref="Detail"/> names the placeholders it is about, or is empty.</summary>

@@ -11626,4 +11626,16 @@ Luota kansioon vain, jos tiedät, mistä se on peräisin.</value>
   <data name="Translator.ReviewNotSaved" xml:space="preserve">
     <value>Tarkistustilaa ei voitu tallentaa tiedostoon {0}: {1}</value>
   </data>
+  <data name="Translator.Glossary" xml:space="preserve">
+    <value>Sanasto</value>
+  </data>
+  <data name="Translator.GlossaryLines" xml:space="preserve">
+    <value>Ei termiä tiedostossa {0}, rivi {1}</value>
+  </data>
+  <data name="Translator.Problem.Terminology" xml:space="preserve">
+    <value>Väärä termi</value>
+  </data>
+  <data name="Translator.Problem.Inconsistent" xml:space="preserve">
+    <value>Muualla käännetty</value>
+  </data>
 </root>

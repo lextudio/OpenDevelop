@@ -11634,4 +11634,16 @@ Considera attendibile la cartella solo se sai da dove proviene.</value>
   <data name="Translator.ReviewNotSaved" xml:space="preserve">
     <value>Impossibile salvare lo stato di revisione in {0}: {1}</value>
   </data>
+  <data name="Translator.Glossary" xml:space="preserve">
+    <value>Glossario</value>
+  </data>
+  <data name="Translator.GlossaryLines" xml:space="preserve">
+    <value>Nessun termine in {0}, riga {1}</value>
+  </data>
+  <data name="Translator.Problem.Terminology" xml:space="preserve">
+    <value>Termine errato</value>
+  </data>
+  <data name="Translator.Problem.Inconsistent" xml:space="preserve">
+    <value>Tradotto altrove come</value>
+  </data>
 </root>

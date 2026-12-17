@@ -11609,4 +11609,16 @@ Confie na pasta somente se você souber de onde ela veio.</value>
   <data name="Translator.ReviewNotSaved" xml:space="preserve">
     <value>Não foi possível salvar o estado de revisão em {0}: {1}</value>
   </data>
+  <data name="Translator.Glossary" xml:space="preserve">
+    <value>Glossário</value>
+  </data>
+  <data name="Translator.GlossaryLines" xml:space="preserve">
+    <value>Não é um termo em {0}, linha {1}</value>
+  </data>
+  <data name="Translator.Problem.Terminology" xml:space="preserve">
+    <value>Termo incorreto</value>
+  </data>
+  <data name="Translator.Problem.Inconsistent" xml:space="preserve">
+    <value>Traduzido em outros lugares como</value>
+  </data>
 </root>

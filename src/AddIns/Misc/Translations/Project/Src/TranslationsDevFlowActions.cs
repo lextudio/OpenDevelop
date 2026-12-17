@@ -70,7 +70,7 @@ public static class TranslationsDevFlowActions
 		return JsonSerializer.Serialize(new {
 			active = true, language = model.Language, dirty = model.IsDirty, filter = model.Filter.ToString(), search = model.Search,
 			total = model.Total, translated = model.TranslatedCount, fuzzy = model.FuzzyCount, untranslated = model.UntranslatedCount,
-			obsolete = model.ObsoleteCount, problems = model.ProblemCount, summary = view.EditorModel.Summary, error = view.EditorModel.Error, percent = model.PercentComplete, listedRows = view.ListedRowCount, columns = view.ColumnHeaders,
+			obsolete = model.ObsoleteCount, problems = model.ProblemCount, glossaryTerms = model.Glossary.Terms.Count, summary = view.EditorModel.Summary, error = view.EditorModel.Error, percent = model.PercentComplete, listedRows = view.ListedRowCount, columns = view.ColumnHeaders,
 			rows = model.VisibleRows.Select(r => new { source = r.Source, context = r.Context, translation = r.Translation, state = r.State.ToString(), fuzzy = r.IsFuzzy, comment = r.TranslatorComment, readOnly = r.IsReadOnly, accepted = r.IsAccepted, problems = r.Problems.Select(p => p.Detail.Length == 0 ? p.Kind.ToString() : p.Kind + " " + p.Detail) })
 		});
 	}
@@ -109,6 +109,15 @@ public static class TranslationsDevFlowActions
 	{
 		var view = Translator();
 		return JsonSerializer.Serialize(new { success = view?.Model.Reviews != null, confirmed = view?.Model.ConfirmListed() ?? 0 });
+	}
+
+	[DevFlowAction("od.translator.open-glossary", Description = "Open the glossary of the active translator view's culture .resx in the editor, creating it the first time")]
+	public static string OpenGlossary()
+	{
+		var view = Translator();
+		if (view is not { Model.ComparesEntries: true }) return JsonSerializer.Serialize(new { success = false });
+		view.EditorModel.OpenGlossaryFile();
+		return JsonSerializer.Serialize(new { success = view.EditorModel.Error.Length == 0, path = view.EditorModel.FilePath + TranslationGlossary.FileExtension });
 	}
 
 	[DevFlowAction("od.translator.filter", Description = "Show a filter (All, NeedsWork, Untranslated, Fuzzy, Translated, Obsolete, Problems, SameAsSource, or one kind of problem such as MissingAccessKey) and a search text in the active translator view")]

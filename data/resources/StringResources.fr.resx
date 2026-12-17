@@ -11611,4 +11611,16 @@ N'approuvez le dossier que si vous savez d'où il provient.</value>
   <data name="Translator.ReviewNotSaved" xml:space="preserve">
     <value>Impossible d'enregistrer l'état de révision dans {0} : {1}</value>
   </data>
+  <data name="Translator.Glossary" xml:space="preserve">
+    <value>Glossaire</value>
+  </data>
+  <data name="Translator.GlossaryLines" xml:space="preserve">
+    <value>Pas de terme dans {0}, ligne {1}</value>
+  </data>
+  <data name="Translator.Problem.Terminology" xml:space="preserve">
+    <value>Terme incorrect</value>
+  </data>
+  <data name="Translator.Problem.Inconsistent" xml:space="preserve">
+    <value>Traduit ailleurs par</value>
+  </data>
 </root>

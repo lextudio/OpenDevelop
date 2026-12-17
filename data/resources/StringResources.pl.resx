@@ -11632,4 +11632,16 @@ Ufaj folderowi tylko wtedy, gdy wiesz, skąd pochodzi.</value>
   <data name="Translator.ReviewNotSaved" xml:space="preserve">
     <value>Nie można zapisać stanu przeglądu w pliku {0}: {1}</value>
   </data>
+  <data name="Translator.Glossary" xml:space="preserve">
+    <value>Glosariusz</value>
+  </data>
+  <data name="Translator.GlossaryLines" xml:space="preserve">
+    <value>Brak terminu w pliku {0}, wiersz {1}</value>
+  </data>
+  <data name="Translator.Problem.Terminology" xml:space="preserve">
+    <value>Niewłaściwy termin</value>
+  </data>
+  <data name="Translator.Problem.Inconsistent" xml:space="preserve">
+    <value>Gdzie indziej przetłumaczono jako</value>
+  </data>
 </root>

@@ -11624,4 +11624,16 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="Translator.ReviewNotSaved" xml:space="preserve">
     <value>검토 상태를 {0}에 저장할 수 없습니다. {1}</value>
   </data>
+  <data name="Translator.Glossary" xml:space="preserve">
+    <value>용어집</value>
+  </data>
+  <data name="Translator.GlossaryLines" xml:space="preserve">
+    <value>{0}의 {1}번째 줄은 용어가 아닙니다</value>
+  </data>
+  <data name="Translator.Problem.Terminology" xml:space="preserve">
+    <value>잘못된 용어</value>
+  </data>
+  <data name="Translator.Problem.Inconsistent" xml:space="preserve">
+    <value>다른 곳의 번역</value>
+  </data>
 </root>

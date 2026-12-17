@@ -11618,4 +11618,16 @@ Složce důvěřujte, jen pokud víte, odkud pochází.</value>
   <data name="Translator.ReviewNotSaved" xml:space="preserve">
     <value>Stav kontroly se nepodařilo uložit do souboru {0}: {1}</value>
   </data>
+  <data name="Translator.Glossary" xml:space="preserve">
+    <value>Glosář</value>
+  </data>
+  <data name="Translator.GlossaryLines" xml:space="preserve">
+    <value>V souboru {0} není termín na řádku {1}</value>
+  </data>
+  <data name="Translator.Problem.Terminology" xml:space="preserve">
+    <value>Nesprávný termín</value>
+  </data>
+  <data name="Translator.Problem.Inconsistent" xml:space="preserve">
+    <value>Jinde přeloženo jako</value>
+  </data>
 </root>

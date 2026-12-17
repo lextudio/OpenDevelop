@@ -11628,4 +11628,16 @@ Confíe en la carpeta solo si sabe de dónde procede.</value>
   <data name="Translator.ReviewNotSaved" xml:space="preserve">
     <value>No se pudo guardar el estado de revisión en {0}: {1}</value>
   </data>
+  <data name="Translator.Glossary" xml:space="preserve">
+    <value>Glosario</value>
+  </data>
+  <data name="Translator.GlossaryLines" xml:space="preserve">
+    <value>No hay un término en {0}, línea {1}</value>
+  </data>
+  <data name="Translator.Problem.Terminology" xml:space="preserve">
+    <value>Término incorrecto</value>
+  </data>
+  <data name="Translator.Problem.Inconsistent" xml:space="preserve">
+    <value>Traducido en otros lugares como</value>
+  </data>
 </root>

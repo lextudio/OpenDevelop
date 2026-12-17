@@ -11626,4 +11626,16 @@ Klasöre yalnızca nereden geldiğini biliyorsanız güvenin.</value>
   <data name="Translator.ReviewNotSaved" xml:space="preserve">
     <value>İnceleme durumu {0} dosyasına kaydedilemedi: {1}</value>
   </data>
+  <data name="Translator.Glossary" xml:space="preserve">
+    <value>Sözlükçe</value>
+  </data>
+  <data name="Translator.GlossaryLines" xml:space="preserve">
+    <value>{0} dosyasında terim değil, satır {1}</value>
+  </data>
+  <data name="Translator.Problem.Terminology" xml:space="preserve">
+    <value>Yanlış terim</value>
+  </data>
+  <data name="Translator.Problem.Inconsistent" xml:space="preserve">
+    <value>Başka yerlerdeki çevirisi</value>
+  </data>
 </root>

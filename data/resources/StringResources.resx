@@ -10133,6 +10133,18 @@ Press Esc to cancel this operation.</value>
   <data name="Translator.ReviewNotSaved" xml:space="preserve">
     <value>The review state could not be saved in {0}: {1}</value>
   </data>
+  <data name="Translator.Glossary" xml:space="preserve">
+    <value>Glossary</value>
+  </data>
+  <data name="Translator.GlossaryLines" xml:space="preserve">
+    <value>Not a term in {0}, line {1}</value>
+  </data>
+  <data name="Translator.Problem.Terminology" xml:space="preserve">
+    <value>Wrong term</value>
+  </data>
+  <data name="Translator.Problem.Inconsistent" xml:space="preserve">
+    <value>Elsewhere translated as</value>
+  </data>
   <data name="Terminal.Options.Title" xml:space="preserve">
     <value>Terminal</value>
   </data>

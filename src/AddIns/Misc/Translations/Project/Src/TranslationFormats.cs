@@ -24,6 +24,9 @@ public interface ITranslationFormat
 	bool SupportsFuzzy { get; }
 	/// <summary>What an entry's <see cref="PoEntry.Context"/> is called in the view: "Context" for gettext, "Name" for a resource key.</summary>
 	string ContextHeader { get; }
+	/// <summary>Whether entries are checked against the glossary and each other. Gettext tells entries with the same source
+	/// apart by their context, so it does not.</summary>
+	bool ComparesEntries { get; }
 	/// <summary>The decisions about the translations, for a format that has no place for them in the file; else null.</summary>
 	TranslationReviews? Reviews { get; }
 	/// <summary>What is wrong with an entry's translation, for the view's Problems column.</summary>
@@ -38,6 +41,7 @@ public sealed class PoFormat : ITranslationFormat
 	public bool SupportsFuzzy => true;
 	public string ContextHeader => "Context";
 	public TranslationReviews? Reviews => null;
+	public bool ComparesEntries => false;
 	/// <summary>Nothing: gettext has its own rules, and <see cref="PoAnalyzer"/> reports them in the error list.</summary>
 	public IReadOnlyList<TranslationProblem> Check(PoEntry entry) => Array.Empty<TranslationProblem>();
 }
@@ -68,6 +72,7 @@ public sealed class ResxFormat : ITranslationFormat
 
 	public bool SupportsFuzzy => Reviews != null;
 	public string ContextHeader => "Name";
+	public bool ComparesEntries => true;
 	public TranslationReviews? Reviews { get; }
 	public IReadOnlyList<TranslationProblem> Check(PoEntry entry) => TranslationChecker.Check(entry.MsgId, entry.MsgStr);
 

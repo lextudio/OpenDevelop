@@ -11635,4 +11635,16 @@ Vertrauen Sie dem Ordner nur, wenn Sie wissen, woher er stammt.</value>
   <data name="Translator.ReviewNotSaved" xml:space="preserve">
     <value>Der Prüfstatus konnte nicht in {0} gespeichert werden: {1}</value>
   </data>
+  <data name="Translator.Glossary" xml:space="preserve">
+    <value>Glossar</value>
+  </data>
+  <data name="Translator.GlossaryLines" xml:space="preserve">
+    <value>Kein Begriff in {0}, Zeile {1}</value>
+  </data>
+  <data name="Translator.Problem.Terminology" xml:space="preserve">
+    <value>Falscher Begriff</value>
+  </data>
+  <data name="Translator.Problem.Inconsistent" xml:space="preserve">
+    <value>Anderswo übersetzt als</value>
+  </data>
 </root>

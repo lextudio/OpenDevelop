@@ -11581,4 +11581,16 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="Translator.ReviewNotSaved" xml:space="preserve">
     <value>无法将复核状态保存到 {0}：{1}</value>
   </data>
+  <data name="Translator.Glossary" xml:space="preserve">
+    <value>术语表</value>
+  </data>
+  <data name="Translator.GlossaryLines" xml:space="preserve">
+    <value>{0} 第 {1} 行不是术语</value>
+  </data>
+  <data name="Translator.Problem.Terminology" xml:space="preserve">
+    <value>用词不符合术语表</value>
+  </data>
+  <data name="Translator.Problem.Inconsistent" xml:space="preserve">
+    <value>其他地方译为</value>
+  </data>
 </root>

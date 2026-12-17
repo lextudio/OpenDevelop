@@ -11631,4 +11631,16 @@ Csak akkor bízzon meg a mappában, ha tudja, honnan származik.</value>
   <data name="Translator.ReviewNotSaved" xml:space="preserve">
     <value>Az ellenőrzési állapot nem menthető a(z) {0} fájlba: {1}</value>
   </data>
+  <data name="Translator.Glossary" xml:space="preserve">
+    <value>Szószedet</value>
+  </data>
+  <data name="Translator.GlossaryLines" xml:space="preserve">
+    <value>Nem kifejezés itt: {0}, {1}. sor</value>
+  </data>
+  <data name="Translator.Problem.Terminology" xml:space="preserve">
+    <value>Hibás kifejezés</value>
+  </data>
+  <data name="Translator.Problem.Inconsistent" xml:space="preserve">
+    <value>Máshol így fordítva</value>
+  </data>
 </root>

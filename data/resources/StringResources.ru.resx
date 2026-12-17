@@ -11621,4 +11621,16 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="Translator.ReviewNotSaved" xml:space="preserve">
     <value>Не удалось сохранить состояние проверки в {0}: {1}</value>
   </data>
+  <data name="Translator.Glossary" xml:space="preserve">
+    <value>Глоссарий</value>
+  </data>
+  <data name="Translator.GlossaryLines" xml:space="preserve">
+    <value>Не термин в {0}, строка {1}</value>
+  </data>
+  <data name="Translator.Problem.Terminology" xml:space="preserve">
+    <value>Неверный термин</value>
+  </data>
+  <data name="Translator.Problem.Inconsistent" xml:space="preserve">
+    <value>В других местах переведено как</value>
+  </data>
 </root>
