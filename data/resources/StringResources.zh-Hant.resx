@@ -4135,7 +4135,7 @@
   </data>
   <data name="ICSharpCode.SharpDevelop.Services.AmbienceService.AmbienceNotFoundError" xml:space="preserve">
     <value>找不到目前的色調風格。
-請透過「選項 -> 外觀效果」變更目前語言的色調風格。</value>
+請透過「選項 -&gt; 外觀效果」變更目前語言的色調風格。</value>
   </data>
   <data name="ICSharpCode.TextEditor.Document.SearchReplaceManager.MarkAllDone" xml:space="preserve">
     <value>完成全部標記。</value>
@@ -11438,5 +11438,67 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   </data>
   <data name="MainWindow.Windows.ErrorList.Source.LiveAnalysisOnly" xml:space="preserve">
     <value>僅即時分析</value>
+  </data>
+  <data name="AddInManager2.AddInsView.NoTrustedRepositories" xml:space="preserve">
+    <value>尚未信任任何 GitHub 存放庫。請在「工具 &gt; 選項 &gt; 增益集 &gt; 受信任的存放庫」中新增。</value>
+  </data>
+  <data name="AddInManager2.AddInsView.Refresh" xml:space="preserve">
+    <value>重新整理</value>
+  </data>
+  <data name="AddInManager2.TrustedRepositories.AlreadyListed" xml:space="preserve">
+    <value>{0} 已在清單中。</value>
+  </data>
+  <data name="AddInManager2.TrustedRepositories.Description" xml:space="preserve">
+    <value>增益集管理員會列出、安裝和更新這些 GitHub 存放庫（擁有者/存放庫）發行的增益集。增益集在 OpenDevelop 內執行，擁有您的全部權限：請只新增您信任其擁有者的存放庫。</value>
+  </data>
+  <data name="AddInManager2.TrustedRepositories.TrustWarning" xml:space="preserve">
+    <value>是否信任 GitHub 存放庫 {0}？
+
+增益集管理員將提供在該處發行的增益集。增益集在 OpenDevelop 內執行，擁有您的全部權限，您能做的事它都能做。只有在信任其擁有者時才新增該存放庫。</value>
+  </data>
+  <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
+    <value>此執行個體不支援安裝增益集。</value>
+  </data>
+  <data name="AddInManager2.UnsupportedOperatingSystem" xml:space="preserve">
+    <value>無法在此安裝 {0}：它僅支援 {1}，而目前系統是 {2}。</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.General.EnableLigaturesCheckBox" xml:space="preserve">
+    <value>啟用字型連字(&amp;E)</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.ErrorCount" xml:space="preserve">
+    <value>${Count} 個錯誤</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.ErrorCount.One" xml:space="preserve">
+    <value>${Count} 個錯誤</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.WarningCount" xml:space="preserve">
+    <value>${Count} 個警告</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.WarningCount.One" xml:space="preserve">
+    <value>${Count} 個警告</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.MessageCount" xml:space="preserve">
+    <value>${Count} 則訊息</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.MessageCount.One" xml:space="preserve">
+    <value>${Count} 則訊息</value>
+  </data>
+  <data name="SharpDevelop.LanguageServer.GoToImplementation" xml:space="preserve">
+    <value>移至實作(&amp;I)</value>
+  </data>
+  <data name="SharpDevelop.LanguageServer.GoToTypeDefinition" xml:space="preserve">
+    <value>移至類型定義(&amp;Y)</value>
+  </data>
+  <data name="SharpDevelop.LanguageServer.FindCallers" xml:space="preserve">
+    <value>尋找呼叫端(&amp;C)</value>
+  </data>
+  <data name="SharpDevelop.LanguageServer.FindCallees" xml:space="preserve">
+    <value>尋找被呼叫的函式(&amp;L)</value>
+  </data>
+  <data name="SharpDevelop.LanguageServer.NothingFound" xml:space="preserve">
+    <value>語言服務在此位置找不到任何內容。</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.Markers.InlayHintsCheckBox" xml:space="preserve">
+    <value>顯示內嵌參數和類型提示</value>
   </data>
 </root>

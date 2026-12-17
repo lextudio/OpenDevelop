@@ -10542,7 +10542,7 @@ Press Esc to cancel this operation.</value>
     <value>ReportType :</value>
   </data>
   <data name="Reporting.BaseSettings.Portrait" xml:space="preserve">
-    <value>Legal</value>
+    <value>Portrait</value>
   </data>
   <data name="Reporting.BaseSettings.Landscape" xml:space="preserve">
     <value>Landscape</value>

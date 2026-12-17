@@ -8041,4 +8041,3490 @@ Erreur lors du démarrage:</value>
   <data name="MainWindow.Windows.ErrorList.Source.LiveAnalysisOnly" xml:space="preserve">
     <value>Analyse en direct uniquement</value>
   </data>
+  <data name="AddInManager.ActionSuspend" xml:space="preserve">
+    <value>Suspendre</value>
+  </data>
+  <data name="AddInManager.ActionResume" xml:space="preserve">
+    <value>Reprendre</value>
+  </data>
+  <data name="AddInManager.StateSuspended" xml:space="preserve">
+    <value>Suspendu</value>
+  </data>
+  <data name="AddInManager2.AddInsView.NoTrustedRepositories" xml:space="preserve">
+    <value>Aucun dépôt GitHub n'est encore approuvé. Ajoutez-en un dans Outils &gt; Options &gt; AddIns &gt; Dépôts approuvés.</value>
+  </data>
+  <data name="AddInManager2.AddInsView.Refresh" xml:space="preserve">
+    <value>Actualiser</value>
+  </data>
+  <data name="AddInManager2.OptionPanel.Tree.TrustedRepositories" xml:space="preserve">
+    <value>Dépôts approuvés</value>
+  </data>
+  <data name="AddInManager2.TrustedRepositories.AlreadyListed" xml:space="preserve">
+    <value>{0} figure déjà dans la liste.</value>
+  </data>
+  <data name="AddInManager2.TrustedRepositories.Description" xml:space="preserve">
+    <value>Le gestionnaire d'AddIns répertorie, installe et met à jour les add-ins publiés sur GitHub par ces dépôts (propriétaire/dépôt). Un add-in s'exécute dans OpenDevelop avec tous vos droits : n'ajoutez que des dépôts dont vous faites confiance au propriétaire.</value>
+  </data>
+  <data name="AddInManager2.TrustedRepositories.TrustWarning" xml:space="preserve">
+    <value>Approuver le dépôt GitHub {0} ?
+
+Les add-ins publiés dans ce dépôt seront proposés par le gestionnaire d'AddIns. Un add-in s'exécute dans OpenDevelop avec tous vos droits : il peut donc faire tout ce que vous pouvez faire. N'ajoutez ce dépôt que si vous faites confiance à son propriétaire.</value>
+  </data>
+  <data name="AddInManager2.Details.ReleaseNotes" xml:space="preserve">
+    <value>Notes de version</value>
+  </data>
+  <data name="AddInManager2.Details.Tags" xml:space="preserve">
+    <value>Étiquettes :</value>
+  </data>
+  <data name="AddInManager2.Preview" xml:space="preserve">
+    <value>Préversion</value>
+  </data>
+  <data name="AddInManager2.UnsupportedArchitecture" xml:space="preserve">
+    <value>{0} ne peut pas être installé ici : il ne prend en charge que les processeurs {1}, et celui-ci est de type {2}.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.PreviewFeatures.PanelName" xml:space="preserve">
+    <value>Fonctionnalités en préversion</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.PreviewFeatures.Empty" xml:space="preserve">
+    <value>Aucune extension installée ne propose de fonctionnalité en préversion.</value>
+  </data>
+  <data name="AddInManager2.SuspendDependentWarning" xml:space="preserve">
+    <value>Les AddIns installés suivants dépendent de « {0} » :
+
+{1}
+
+Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraiment continuer ?</value>
+  </data>
+  <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
+    <value>Cette instance ne permet pas d'installer des add-ins.</value>
+  </data>
+  <data name="AddInManager2.UnsupportedOperatingSystem" xml:space="preserve">
+    <value>{0} ne peut pas être installé ici : il ne prend en charge que {1}, et ceci est {2}.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.StopSolutionBuildAfterFirstFailureCheckBox" xml:space="preserve">
+    <value>Arrêter la génération de la solution après le premier échec</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabsGroupBox" xml:space="preserve">
+    <value>Onglets de document</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabsPlacementLabel" xml:space="preserve">
+    <value>&amp;Position des onglets :</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabsPlacementTop" xml:space="preserve">
+    <value>Haut</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabsPlacementLeft" xml:space="preserve">
+    <value>Gauche</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabsPlacementRight" xml:space="preserve">
+    <value>Droite</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.PinnedTabsInSeparateRowCheckBox" xml:space="preserve">
+    <value>Afficher les onglets épinglés sur une &amp;ligne séparée</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.ShowPinButtonOnUnpinnedTabsCheckBox" xml:space="preserve">
+    <value>Afficher le &amp;bouton d'épinglage sur les onglets non épinglés</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.WrapDocumentTabsCheckBox" xml:space="preserve">
+    <value>Répartir les onglets sur plusieurs &amp;lignes</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.PreviewNavigatedFilesCheckBox" xml:space="preserve">
+    <value>Afficher un aperçu des fichiers ouverts par &amp;navigation (Atteindre la définition, résultats de recherche, débogueur)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.ShowTabCloseButtonCheckBox" xml:space="preserve">
+    <value>Afficher le bouton de &amp;fermeture sur les onglets</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.BoldSelectedTabCheckBox" xml:space="preserve">
+    <value>Afficher le titre de l'onglet sélectionné en gras (&amp;d)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabColoringLabel" xml:space="preserve">
+    <value>&amp;Colorer les onglets par :</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabColoringNone" xml:space="preserve">
+    <value>Aucun</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabColoringProject" xml:space="preserve">
+    <value>Projet</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabColoringFileExtension" xml:space="preserve">
+    <value>Extension de fichier</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.MinTabWidthLabel" xml:space="preserve">
+    <value>Largeur &amp;minimale des onglets :</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.MaxTabWidthLabel" xml:space="preserve">
+    <value>Largeur ma&amp;ximale des onglets (0 pour aucune limite) :</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.SortTabListByNameCheckBox" xml:space="preserve">
+    <value>Trier la liste des onglets par &amp;nom (onglets à gauche ou à droite)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.GroupTabListByProjectCheckBox" xml:space="preserve">
+    <value>&amp;Regrouper la liste des onglets par projet (onglets à gauche ou à droite)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.PreviewSelectedFilesCheckBox" xml:space="preserve">
+    <value>Afficher un &amp;aperçu des fichiers sélectionnés dans la fenêtre Projets</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.General.OpenLensCheckBox" xml:space="preserve">
+    <value>Afficher le nombre de références/implémentations &amp;OpenLens</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.GroupBox" xml:space="preserve">
+    <value>Complétion en ligne</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.EnableCheckBox" xml:space="preserve">
+    <value>Suggérer du code au niveau du curseur (Alt+\, Tab pour accepter)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.AutomaticCheckBox" xml:space="preserve">
+    <value>Suggérer aussi lors des pauses de saisie (chaque requête consomme le quota de l'agent)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.SourceLabel" xml:space="preserve">
+    <value>Source :</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.FirstSource" xml:space="preserve">
+    <value>Première disponible</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.NoSource" xml:space="preserve">
+    <value>Aucune source de complétion en ligne n'est installée (l'add-in Chat fournit Codex).</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.Generating" xml:space="preserve">
+    <value>Génération en cours...</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.General.EnableLigaturesCheckBox" xml:space="preserve">
+    <value>Activer les &amp;ligatures de police</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.General.ShowMinimapCheckBox" xml:space="preserve">
+    <value>Afficher la minicarte</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.DarkTheme" xml:space="preserve">
+    <value>Thème sombre de l'IDE :</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.Description" xml:space="preserve">
+    <value>S'applique aux fichiers colorés par des grammaires TextMate (actuellement Razor). Le thème utilisé suit l'apparence claire ou sombre de l'IDE.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.GroupHeader" xml:space="preserve">
+    <value>Thème de coloration syntaxique</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.LightTheme" xml:space="preserve">
+    <value>Thème clair de l'IDE :</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.NewFromCurrent" xml:space="preserve">
+    <value>Copier le thème actuel...</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.EditColours" xml:space="preserve">
+    <value>Modifier les couleurs...</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.EditorTitle" xml:space="preserve">
+    <value>Couleurs de {0}</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Item" xml:space="preserve">
+    <value>Élément</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Foreground" xml:space="preserve">
+    <value>Couleur (#RRGGBB, vide : celle du thème)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Bold" xml:space="preserve">
+    <value>Gras</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Reset" xml:space="preserve">
+    <value>Réinitialiser</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.InvalidColour" xml:space="preserve">
+    <value>« {0} » n'est pas une couleur valide pour {1}. Utilisez #RRGGBB, ou laissez vide pour la couleur du thème.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.PanelName" xml:space="preserve">
+    <value>Thèmes syntaxiques personnalisés</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Description" xml:space="preserve">
+    <value>Vos propres thèmes syntaxiques, chacun conservé sous un nom. Importez un fichier Visual Studio .vssettings ou .vstheme, ou un thème de couleurs VS Code (.json), pour en créer un ; choisissez-le sous Thème syntaxique.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Import" xml:space="preserve">
+    <value>Importer...</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Rename" xml:space="preserve">
+    <value>Renommer...</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Delete" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.NamePrompt" xml:space="preserve">
+    <value>Nom du thème :</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.DeleteQuestion" xml:space="preserve">
+    <value>Supprimer le thème syntaxique « {0} » ?</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.PanelName" xml:space="preserve">
+    <value>Thème syntaxique</value>
+  </data>
+  <data name="Dialog.WindowLayouts.DeleteQuestion" xml:space="preserve">
+    <value>Supprimer la disposition « {0} » ?</value>
+  </data>
+  <data name="Dialog.WindowLayouts.Empty" xml:space="preserve">
+    <value>Aucune disposition enregistrée. Utilisez Fenêtre &gt; Enregistrer la disposition des fenêtres pour conserver l'arrangement actuel sous un nom.</value>
+  </data>
+  <data name="Dialog.WindowLayouts.ManageTitle" xml:space="preserve">
+    <value>Gérer les dispositions des fenêtres</value>
+  </data>
+  <data name="Dialog.WindowLayouts.NameExists" xml:space="preserve">
+    <value>Une disposition nommée « {0} » existe déjà.</value>
+  </data>
+  <data name="Dialog.WindowLayouts.NameLabel" xml:space="preserve">
+    <value>Nom de la disposition :</value>
+  </data>
+  <data name="Dialog.WindowLayouts.OverwriteQuestion" xml:space="preserve">
+    <value>Une disposition nommée « {0} » existe déjà. La remplacer par l'arrangement actuel ?</value>
+  </data>
+  <data name="Dialog.WindowLayouts.RecoveredName" xml:space="preserve">
+    <value>Disposition récupérée {0}</value>
+  </data>
+  <data name="Dialog.WindowLayouts.RenameTitle" xml:space="preserve">
+    <value>Renommer la disposition des fenêtres</value>
+  </data>
+  <data name="Dialog.WindowLayouts.ResetQuestion" xml:space="preserve">
+    <value>Rétablir « {0} » à l'arrangement fourni avec OpenDevelop ? Vos dispositions enregistrées sont conservées.</value>
+  </data>
+  <data name="Dialog.WindowLayouts.SaveTitle" xml:space="preserve">
+    <value>Enregistrer la disposition des fenêtres</value>
+  </data>
+  <data name="ICSharpCode.UnitTesting.VsTestLearnMore" xml:space="preserve">
+    <value>Comment basculer</value>
+  </data>
+  <data name="ICSharpCode.UnitTesting.VsTestNotSupported" xml:space="preserve">
+    <value>{0} : les projets VSTest ne peuvent pas s'exécuter ici. La fenêtre Tests unitaires nécessite Microsoft.Testing.Platform.</value>
+  </data>
+  <data name="ILSpy.Toolbar.Back" xml:space="preserve">
+    <value>Précédent</value>
+  </data>
+  <data name="ILSpy.Toolbar.OpenAssembly" xml:space="preserve">
+    <value>Ouvrir l'assembly...</value>
+  </data>
+  <data name="ILSpy.ModuleTab" xml:space="preserve">
+    <value>Module</value>
+  </data>
+  <data name="ILSpy.LayoutName" xml:space="preserve">
+    <value>Disposition ILSpy</value>
+  </data>
+  <data name="ILSpy.Toolbar.Forward" xml:space="preserve">
+    <value>Suivant</value>
+  </data>
+  <data name="ILSpy.Toolbar.ReloadAssemblies" xml:space="preserve">
+    <value>Recharger tous les assemblys</value>
+  </data>
+  <data name="ILSpy.Toolbar.SortAssemblies" xml:space="preserve">
+    <value>Trier la liste des assemblys par nom</value>
+  </data>
+  <data name="ILSpy.Toolbar.CollapseTreeNodes" xml:space="preserve">
+    <value>Réduire les nœuds de l'arborescence</value>
+  </data>
+  <data name="ILSpy.Toolbar.SearchAssemblies" xml:space="preserve">
+    <value>Rechercher dans les assemblys</value>
+  </data>
+  <data name="ILSpy.Toolbar.ShowPublicOnly" xml:space="preserve">
+    <value>Afficher les types et membres publics</value>
+  </data>
+  <data name="ILSpy.Toolbar.ShowPublicAndInternal" xml:space="preserve">
+    <value>Afficher les types et membres publics et internes</value>
+  </data>
+  <data name="ILSpy.Toolbar.ShowAll" xml:space="preserve">
+    <value>Afficher tous les types et membres</value>
+  </data>
+  <data name="ILSpy.Toolbar.SelectAssemblyList" xml:space="preserve">
+    <value>Sélectionner la liste d'assemblys</value>
+  </data>
+  <data name="ILSpy.Toolbar.ManageAssemblyLists" xml:space="preserve">
+    <value>Gérer les listes d'assemblys</value>
+  </data>
+  <data name="ILSpy.Toolbar.SelectLanguage" xml:space="preserve">
+    <value>Sélectionner le langage</value>
+  </data>
+  <data name="ILSpy.Toolbar.SelectLanguageVersion" xml:space="preserve">
+    <value>Sélectionner la version du langage</value>
+  </data>
+  <data name="MainWindow.CompilerMessages.ErrorCount" xml:space="preserve">
+    <value>${Count} erreurs</value>
+  </data>
+  <data name="MainWindow.CompilerMessages.WarningCount" xml:space="preserve">
+    <value>${Count} avertissements</value>
+  </data>
+  <data name="MainWindow.CompilerMessages.ErrorCount.One" xml:space="preserve">
+    <value>${Count} erreur</value>
+  </data>
+  <data name="MainWindow.CompilerMessages.WarningCount.One" xml:space="preserve">
+    <value>${Count} avertissement</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.ErrorCount" xml:space="preserve">
+    <value>${Count} erreurs</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.ErrorCount.One" xml:space="preserve">
+    <value>${Count} erreur</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.WarningCount" xml:space="preserve">
+    <value>${Count} avertissements</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.WarningCount.One" xml:space="preserve">
+    <value>${Count} avertissement</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.MessageCount" xml:space="preserve">
+    <value>${Count} messages</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.MessageCount.One" xml:space="preserve">
+    <value>${Count} message</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Restart" xml:space="preserve">
+    <value>Redémarrer</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.AndroidDevice" xml:space="preserve">
+    <value>Appareil Android</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.AndroidDevice.Automatic" xml:space="preserve">
+    <value>Automatique</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.IosSimulator" xml:space="preserve">
+    <value>Simulateur iOS</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.IosSimulator.Automatic" xml:space="preserve">
+    <value>Automatique (iPhone démarré ou le plus récent)</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LaunchTarget.ToolTip" xml:space="preserve">
+    <value>Cible de lancement : le profil de lancement et le framework cible auquel il appartient</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LaunchTarget.AddProfile" xml:space="preserve">
+    <value>Ajouter un profil pour {0}…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LaunchTarget.EditLaunchSettings" xml:space="preserve">
+    <value>Modifier launchSettings.json…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.IosSimulator.Refreshing" xml:space="preserve">
+    <value>Recherche de simulateurs...</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.InsertLogpoint" xml:space="preserve">
+    <value>Insérer un point de journalisation</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.NoBreakpointHere" xml:space="preserve">
+    <value>Cette ligne ne contient aucun code sur lequel s'arrêter.</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
+    <value>Supprimer tous les points d'arrêt</value>
+  </data>
+  <data name="BreakpointEditor.Log" xml:space="preserve">
+    <value>Journal</value>
+  </data>
+  <data name="BreakpointEditor.Log.ToolTip" xml:space="preserve">
+    <value>Consigner un message au lieu de s'arrêter</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.CallStack.ShowExternalCode" xml:space="preserve">
+    <value>Afficher le code externe</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.AttachProcess.Title" xml:space="preserve">
+    <value>Attacher au processus</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.AttachProcess.ListLabel" xml:space="preserve">
+    <value>Processus disponibles :</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.AttachProcess.AttachButton" xml:space="preserve">
+    <value>Attacher</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Processes" xml:space="preserve">
+    <value>Processus</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
+    <value>Choisir le processus affiché par les fenêtres du débogueur</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
+    <value>En cours d'exécution</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Processes.State" xml:space="preserve">
+    <value>État</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Processes.Stopped" xml:space="preserve">
+    <value>Arrêté</value>
+  </data>
+  <data name="MainWindow.Windows.OutputWindow.RestoreCategory" xml:space="preserve">
+    <value>Restaurer</value>
+  </data>
+  <data name="ProjectBrowser.Unavailable" xml:space="preserve">
+    <value>(indisponible)</value>
+  </data>
+  <data name="ProjectBrowser.ProjectUnloaded" xml:space="preserve">
+    <value>Le projet est déchargé.</value>
+  </data>
+  <data name="ProjectComponent.ContextMenu.EditProjectFile" xml:space="preserve">
+    <value>&amp;Modifier le fichier projet</value>
+  </data>
+  <data name="ProjectComponent.ContextMenu.SaveSolutionFilter" xml:space="preserve">
+    <value>Enregistrer la solution &amp;comme filtre...</value>
+  </data>
+  <data name="ProjectComponent.ContextMenu.UnloadProject" xml:space="preserve">
+    <value>&amp;Décharger le projet</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.UnloadProjects" xml:space="preserve">
+    <value>&amp;Décharger les projets</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.ShowUnloadedProjects" xml:space="preserve">
+    <value>Afficher/Masquer les projets déchargés</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.ReloadProjects" xml:space="preserve">
+    <value>&amp;Recharger les projets</value>
+  </data>
+  <data name="ProjectComponent.ContextMenu.ReloadProject" xml:space="preserve">
+    <value>&amp;Recharger le projet</value>
+  </data>
+  <data name="SharpDevelop.LanguageServer.GoToImplementation" xml:space="preserve">
+    <value>Atteindre l'&amp;implémentation</value>
+  </data>
+  <data name="SharpDevelop.LanguageServer.GoToTypeDefinition" xml:space="preserve">
+    <value>Atteindre la définition du &amp;type</value>
+  </data>
+  <data name="SharpDevelop.LanguageServer.FindCallers" xml:space="preserve">
+    <value>Rechercher les &amp;appelants</value>
+  </data>
+  <data name="SharpDevelop.LanguageServer.FindCallees" xml:space="preserve">
+    <value>Rechercher les fonctions &amp;appelées</value>
+  </data>
+  <data name="SharpDevelop.LanguageServer.NothingFound" xml:space="preserve">
+    <value>Le service de langage n'a rien trouvé pour cette position.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.Markers.InlayHintsCheckBox" xml:space="preserve">
+    <value>Afficher les indicateurs de paramètres et de types en ligne</value>
+  </data>
+  <data name="SharpDevelop.Refactoring.RenameFile" xml:space="preserve">
+    <value>Renommer le fichier</value>
+  </data>
+  <data name="SharpDevelop.Refactoring.RenameIncludeComments" xml:space="preserve">
+    <value>Inclure les commentaires</value>
+  </data>
+  <data name="SharpDevelop.Refactoring.RenameIncludeStrings" xml:space="preserve">
+    <value>Inclure les chaînes</value>
+  </data>
+  <data name="SharpDevelop.Refactoring.RenameOverloads" xml:space="preserve">
+    <value>Renommer les surcharges</value>
+  </data>
+  <data name="StartPage.CopyrightLabel" xml:space="preserve">
+    <value>Copyright</value>
+  </data>
+  <data name="StartPage.Copyright" xml:space="preserve">
+    <value>© {0} AlphaSierraPapa pour l'équipe SharpDevelop ; © {1} AlphaSierraPapa et les contributeurs d'ILSpy ; © {2} LeXtudio Inc.</value>
+  </data>
+  <data name="StartPage.License" xml:space="preserve">
+    <value>OpenDevelop est distribué sous licence MIT.</value>
+  </data>
+  <data name="StartPage.Version" xml:space="preserve">
+    <value>OpenDevelop {0}</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.ApplyHotReload" xml:space="preserve">
+    <value>Appliquer les modifications Hot Reload</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.SaveForHotReload" xml:space="preserve">
+    <value>Enregistrer pour Hot Reload</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.StopHotReload" xml:space="preserve">
+    <value>Arrêter Hot Reload</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.StartHotReload" xml:space="preserve">
+    <value>Démarrer Hot Reload</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.StartHotReload.Description" xml:space="preserve">
+    <value>Démarre l'application avec Hot Reload activé.</value>
+  </data>
+  <data name="XML.MainMenu.HelpMenu.CheckForUpdates" xml:space="preserve">
+    <value>Rechercher des mises à jo&amp;ur…</value>
+  </data>
+  <data name="XML.MainMenu.WindowMenu.ApplyWindowLayout" xml:space="preserve">
+    <value>Appli&amp;quer la disposition des fenêtres</value>
+  </data>
+  <data name="XML.MainMenu.WindowMenu.DocumentsOnlyLayout" xml:space="preserve">
+    <value>Documents uniquement</value>
+  </data>
+  <data name="XML.MainMenu.WindowMenu.ManageWindowLayouts" xml:space="preserve">
+    <value>&amp;Gérer les dispositions des fenêtres...</value>
+  </data>
+  <data name="XML.MainMenu.WindowMenu.ResetWindowLayout" xml:space="preserve">
+    <value>&amp;Réinitialiser la disposition des fenêtres</value>
+  </data>
+  <data name="XML.MainMenu.WindowMenu.SaveWindowLayout" xml:space="preserve">
+    <value>Enregistrer la dis&amp;position des fenêtres...</value>
+  </data>
+  <data name="XML.MainMenu.WindowMenu.KeepTabOpen" xml:space="preserve">
+    <value>&amp;Garder l'onglet ouvert</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.NewProject" xml:space="preserve">
+    <value>Nouveau projet...</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.ExistingProject" xml:space="preserve">
+    <value>Projet existant...</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.NewSolutionFolder" xml:space="preserve">
+    <value>Nouveau dossier de solution...</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.ExistingItem" xml:space="preserve">
+    <value>Élément existant...</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.NewItem" xml:space="preserve">
+    <value>Nouvel élément...</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.NewFolder" xml:space="preserve">
+    <value>Nouveau dossier</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.NewFile" xml:space="preserve">
+    <value>Nouveau fichier</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.AddExistingFile" xml:space="preserve">
+    <value>Ajouter un fichier existant</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.AddExistingFolder" xml:space="preserve">
+    <value>Ajouter un dossier existant</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.OpenFolder" xml:space="preserve">
+    <value>Ouvrir le dossier</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.OpenInTerminal" xml:space="preserve">
+    <value>Ouvrir dans le terminal</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.Copy" xml:space="preserve">
+    <value>Copier</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.Paste" xml:space="preserve">
+    <value>Coller</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.Rename" xml:space="preserve">
+    <value>Renommer</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.Delete" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
+    <value>Retirer du projet</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.RemoveFromSolution" xml:space="preserve">
+    <value>Retirer de la solution</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.CopyPath" xml:space="preserve">
+    <value>Copier le chemin</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.IncludeInProject" xml:space="preserve">
+    <value>Inclure dans le projet</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.ExcludeFromProject" xml:space="preserve">
+    <value>Exclure du projet</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.Refresh" xml:space="preserve">
+    <value>Actualiser</value>
+  </data>
+  <data name="ProjectAndSolution.LiveAnalysis" xml:space="preserve">
+    <value>Analyse en direct</value>
+  </data>
+  <data name="ProjectAndSolution.SdkAnalyzers" xml:space="preserve">
+    <value>Activer les analyseurs de qualité du code du SDK .NET (rouvrez la solution pour appliquer)</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.RestoreProject" xml:space="preserve">
+    <value>Restaurer le projet</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.AddReference" xml:space="preserve">
+    <value>Ajouter une référence...</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.Remove" xml:space="preserve">
+    <value>Retirer</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.ProjectOptions" xml:space="preserve">
+    <value>Options du projet...</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.ViewInBrowser" xml:space="preserve">
+    <value>Afficher dans le navigateur</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.RunCustomTool" xml:space="preserve">
+    <value>Exécuter l'outil personnalisé</value>
+  </data>
+  <data name="ProjectBrowser.PadTitle" xml:space="preserve">
+    <value>Projets</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.Cut" xml:space="preserve">
+    <value>Couper</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.Add" xml:space="preserve">
+    <value>Ajouter</value>
+  </data>
+  <data name="Reporting.LayoutPanel.Label" xml:space="preserve">
+    <value>Disposition</value>
+  </data>
+  <data name="AndroidDeviceManager.Menu.Title" xml:space="preserve">
+    <value>Gestionnaire d'appareils Android...</value>
+  </data>
+  <data name="AndroidSdkManager.Menu.Title" xml:space="preserve">
+    <value>Gestionnaire du SDK Android...</value>
+  </data>
+  <data name="Profiler.Menu.Title" xml:space="preserve">
+    <value>Profileur</value>
+  </data>
+  <data name="HexEditor.Copy" xml:space="preserve">
+    <value>Copier</value>
+  </data>
+  <data name="HexEditor.CopyAsBinary" xml:space="preserve">
+    <value>En binaire</value>
+  </data>
+  <data name="HexEditor.CopyAsHexString" xml:space="preserve">
+    <value>En chaîne hexadécimale</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.PanelName" xml:space="preserve">
+    <value>Lancement ASP.NET Core</value>
+  </data>
+  <data name="AspNetCore.PublishToFolder" xml:space="preserve">
+    <value>Publier dans un dossier...</value>
+  </data>
+  <data name="AspNetCore.AddScaffoldedItem" xml:space="preserve">
+    <value>Ajouter un élément généré par modèle...</value>
+  </data>
+  <data name="AspNetMvc.AddView" xml:space="preserve">
+    <value>Vue...</value>
+  </data>
+  <data name="AspNetMvc.AddController" xml:space="preserve">
+    <value>Contrôleur...</value>
+  </data>
+  <data name="ClassDiagram.PadTitle" xml:space="preserve">
+    <value>Diagramme de classes</value>
+  </data>
+  <data name="DataExplorer.PadTitle" xml:space="preserve">
+    <value>Explorateur de bases de données</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.AddExpressionBreakpoint" xml:space="preserve">
+    <value>Ajouter un point d'arrêt sur expression</value>
+  </data>
+  <data name="SharpReport.Wizard.ResultPanel.SaveXsdComplete" xml:space="preserve">
+    <value>Enregistrer le XSD (complet)</value>
+  </data>
+  <data name="SharpReport.Wizard.ResultPanel.SaveXsdSchemaOnly" xml:space="preserve">
+    <value>Enregistrer uniquement le schéma XSD</value>
+  </data>
+  <data name="Dialog.NewProject.Title" xml:space="preserve">
+    <value>Nouveau projet</value>
+  </data>
+  <data name="Dialog.NewProject.ProjectNameLabel" xml:space="preserve">
+    <value>Nom du projet :</value>
+  </data>
+  <data name="Dialog.NewProject.ProjectNameToolTip" xml:space="preserve">
+    <value>Nom utilisé pour le projet et les fichiers générés.</value>
+  </data>
+  <data name="Dialog.NewProject.LocationLabel" xml:space="preserve">
+    <value>Emplacement :</value>
+  </data>
+  <data name="Dialog.NewProject.LocationToolTip" xml:space="preserve">
+    <value>Dossier dans lequel le projet sera créé.</value>
+  </data>
+  <data name="Dialog.NewProject.Browse" xml:space="preserve">
+    <value>Parcourir...</value>
+  </data>
+  <data name="Dialog.NewProject.BrowseToolTip" xml:space="preserve">
+    <value>Choisissez le dossier dans lequel le projet sera créé.</value>
+  </data>
+  <data name="Dialog.NewProject.SolutionNameLabel" xml:space="preserve">
+    <value>Nom de la solution :</value>
+  </data>
+  <data name="Dialog.NewProject.SolutionNameToolTip" xml:space="preserve">
+    <value>Nom du fichier de solution créé pour ce projet.</value>
+  </data>
+  <data name="Dialog.NewProject.CreateDirectoryForSolutionToolTip" xml:space="preserve">
+    <value>Placer le projet dans un dossier portant le nom de la solution.</value>
+  </data>
+  <data name="Dialog.NewProject.ProjectTypeLabel" xml:space="preserve">
+    <value>Type de projet :</value>
+  </data>
+  <data name="Dialog.NewProject.ProjectTypeToolTip" xml:space="preserve">
+    <value>Filtrer les modèles selon leur classification du moteur de modèles.</value>
+  </data>
+  <data name="Dialog.NewProject.SearchToolTip" xml:space="preserve">
+    <value>Rechercher par nom de modèle, nom court, description ou étiquettes</value>
+  </data>
+  <data name="Dialog.NewProject.LanguageToolTip" xml:space="preserve">
+    <value>Choisissez le langage pour les modèles proposant plusieurs variantes.</value>
+  </data>
+  <data name="Dialog.NewProject.TemplateOptionsLabel" xml:space="preserve">
+    <value>Options du modèle :</value>
+  </data>
+  <data name="Dialog.NewProject.AdvancedTemplateOptionsLabel" xml:space="preserve">
+    <value>Options de modèle supplémentaires (avancé) :</value>
+  </data>
+  <data name="Dialog.NewProject.TemplateOptionsToolTip" xml:space="preserve">
+    <value>Paramètres facultatifs du moteur de modèles. Saisissez une paire paramètre=valeur par ligne.</value>
+  </data>
+  <data name="Dialog.NewProject.CreateInToolTip" xml:space="preserve">
+    <value>Répertoire dans lequel le modèle sélectionné sera créé.</value>
+  </data>
+  <data name="Dialog.NewProject.Create" xml:space="preserve">
+    <value>Créer</value>
+  </data>
+  <data name="Global.Cancel" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="Dialog.NewItem.Title" xml:space="preserve">
+    <value>Nouvel élément</value>
+  </data>
+  <data name="Dialog.NewItem.ItemNameLabel" xml:space="preserve">
+    <value>Nom de l'élément :</value>
+  </data>
+  <data name="Dialog.NewItem.ItemNameToolTip" xml:space="preserve">
+    <value>Nom du nouvel élément généré par le modèle sélectionné.</value>
+  </data>
+  <data name="Dialog.NewItem.ItemTypeLabel" xml:space="preserve">
+    <value>Type d'élément :</value>
+  </data>
+  <data name="Dialog.NewItem.ItemTypeToolTip" xml:space="preserve">
+    <value>Filtrer les modèles d'éléments selon leur classification du moteur de modèles.</value>
+  </data>
+  <data name="Dialog.NewItem.SearchToolTip" xml:space="preserve">
+    <value>Rechercher par nom de modèle, nom court, description ou étiquettes.</value>
+  </data>
+  <data name="Dialog.NewItem.TemplateOptionsLabel" xml:space="preserve">
+    <value>Options du modèle :</value>
+  </data>
+  <data name="Dialog.NewItem.AdvancedTemplateOptionsLabel" xml:space="preserve">
+    <value>Options de modèle supplémentaires (avancé) :</value>
+  </data>
+  <data name="Dialog.NewItem.TemplateOptionsToolTip" xml:space="preserve">
+    <value>Paramètres facultatifs du moteur de modèles. Saisissez une paire paramètre=valeur par ligne.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.ExperimentalFeatures.Description" xml:space="preserve">
+    <value>L'hôte Surface est expérimental et utilise un préviewer WinAppVSCE de version correspondante. Si l'hôte Surface ne peut pas être utilisé (ses fichiers ne sont pas installés ou son démarrage échoue), le concepteur signale l'erreur ; OpenDevelop ne bascule jamais de lui-même vers l'hôte Microsoft. Choisissez ici l'hôte Microsoft pour l'utiliser. Redémarrez OpenDevelop après avoir modifié ce paramètre. OD_WINUI_RUNTIME le remplace pour les tests et le diagnostic.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.ExperimentalFeatures.MicrosoftHost" xml:space="preserve">
+    <value>Hôte Microsoft WinUI (hérité)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.ExperimentalFeatures.PanelName" xml:space="preserve">
+    <value>Fonctionnalités expérimentales</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.ExperimentalFeatures.SurfaceHost" xml:space="preserve">
+    <value>Hôte Surface expérimental (recommandé)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.ExperimentalFeatures.Title" xml:space="preserve">
+    <value>Moteur de rendu Microsoft WinUI expérimental</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.IdeTheme.Title" xml:space="preserve">
+    <value>Thème de l'IDE</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.IdeTheme.Description" xml:space="preserve">
+    <value>Choisissez le thème de couleurs Visual Studio utilisé par l'espace de travail de l'IDE.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.IdeTheme.Light" xml:space="preserve">
+    <value>Visual Studio Clair</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.IdeTheme.Dark" xml:space="preserve">
+    <value>Visual Studio Sombre</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.IdeTheme.Blue" xml:space="preserve">
+    <value>Visual Studio Bleu</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.IdeTheme.Note" xml:space="preserve">
+    <value>Le thème est appliqué lorsque vous cliquez sur OK et est restauré au prochain démarrage.</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indentation" xml:space="preserve">
+    <value>Indentation</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indentnamespacebody" xml:space="preserve">
+    <value>Indenter le corps des espaces de noms</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indentclassbody" xml:space="preserve">
+    <value>Indenter le corps des classes</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indentinterfacebody" xml:space="preserve">
+    <value>Indenter le corps des interfaces</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indentstructbody" xml:space="preserve">
+    <value>Indenter le corps des structs</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indentenumbody" xml:space="preserve">
+    <value>Indenter le corps des enums</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indentmethodbody" xml:space="preserve">
+    <value>Indenter le corps des méthodes</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indentpropertybody" xml:space="preserve">
+    <value>Indenter le corps des propriétés</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indenteventbody" xml:space="preserve">
+    <value>Indenter le corps des événements</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indentblocks" xml:space="preserve">
+    <value>Indenter les blocs</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indentswitchbody" xml:space="preserve">
+    <value>Indenter le corps des switch</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indentcasebody" xml:space="preserve">
+    <value>Indenter le corps des case</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indentbreakstatements" xml:space="preserve">
+    <value>Indenter les instructions break</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Alignembeddedstatements" xml:space="preserve">
+    <value>Aligner les instructions imbriquées</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Alignelseinifstatements" xml:space="preserve">
+    <value>Aligner « else » dans les instructions « if »</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Autopropertyformatting" xml:space="preserve">
+    <value>Mise en forme des propriétés automatiques</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Simplepropertyformatting" xml:space="preserve">
+    <value>Mise en forme des propriétés simples</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Emptylineformatting" xml:space="preserve">
+    <value>Mise en forme des lignes vides</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indentpreprocessordirectives" xml:space="preserve">
+    <value>Indenter les directives de préprocesseur</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Aligntomemberreferencedot" xml:space="preserve">
+    <value>Aligner sur le point de référence du membre</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Braces" xml:space="preserve">
+    <value>Accolades</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Namespacebracestyle" xml:space="preserve">
+    <value>Style d'accolades des espaces de noms</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Classbracestyle" xml:space="preserve">
+    <value>Style d'accolades des classes</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Interfacebracestyle" xml:space="preserve">
+    <value>Style d'accolades des interfaces</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Structbracestyle" xml:space="preserve">
+    <value>Style d'accolades des structs</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Enumbracestyle" xml:space="preserve">
+    <value>Style d'accolades des enums</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Methodbracestyle" xml:space="preserve">
+    <value>Style d'accolades des méthodes</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Anonymousbracestyle" xml:space="preserve">
+    <value>Style d'accolades des types anonymes</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Constructorbracestyle" xml:space="preserve">
+    <value>Style d'accolades des constructeurs</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Destructorbracestyle" xml:space="preserve">
+    <value>Style d'accolades des destructeurs</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Propertybracestyle" xml:space="preserve">
+    <value>Style d'accolades des propriétés</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Propertygetbracestyle" xml:space="preserve">
+    <value>Style d'accolades de « get » des propriétés</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Propertysetbracestyle" xml:space="preserve">
+    <value>Style d'accolades de « set » des propriétés</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Simplegetblockformatting" xml:space="preserve">
+    <value>Mise en forme des blocs « get » simples</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Simplesetblockformatting" xml:space="preserve">
+    <value>Mise en forme des blocs « set » simples</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Eventbracestyle" xml:space="preserve">
+    <value>Style d'accolades des événements</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Eventaddbracestyle" xml:space="preserve">
+    <value>Style d'accolades de « add » des événements</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Eventremovebracestyle" xml:space="preserve">
+    <value>Style d'accolades de « remove » des événements</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Alloweventaddblockinline" xml:space="preserve">
+    <value>Autoriser le bloc « add » d'événement en ligne</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Alloweventremoveblockinline" xml:space="preserve">
+    <value>Autoriser le bloc « remove » d'événement en ligne</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Statementbracestyle" xml:space="preserve">
+    <value>Style d'accolades des instructions</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Allowifblockinline" xml:space="preserve">
+    <value>Autoriser le bloc « if » en ligne</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Allowonelinedarrayinitializers" xml:space="preserve">
+    <value>Autoriser les initialiseurs de tableau sur une seule ligne</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Newlines" xml:space="preserve">
+    <value>Nouvelles lignes</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Embeddedstatementplacement" xml:space="preserve">
+    <value>Placement des instructions imbriquées</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaces" xml:space="preserve">
+    <value>Espaces</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Methods" xml:space="preserve">
+    <value>Méthodes</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforeparentheses" xml:space="preserve">
+    <value>Espace avant les parenthèses</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebetweenparentheses" xml:space="preserve">
+    <value>Espace entre les parenthèses</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforeparametercomma" xml:space="preserve">
+    <value>Espace avant la virgule des paramètres</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceafterparametercomma" xml:space="preserve">
+    <value>Espace après la virgule des paramètres</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacewithinparentheses" xml:space="preserve">
+    <value>Espace à l'intérieur des parenthèses</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Methodcalls" xml:space="preserve">
+    <value>Appels de méthode</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebetweenemptyparentheses" xml:space="preserve">
+    <value>Espace entre les parenthèses vides</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Fields" xml:space="preserve">
+    <value>Champs</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforecomma" xml:space="preserve">
+    <value>Espace avant la virgule</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceaftercomma" xml:space="preserve">
+    <value>Espace après la virgule</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Localvariables" xml:space="preserve">
+    <value>Variables locales</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforedeclarationcomma" xml:space="preserve">
+    <value>Espace avant la virgule de déclaration</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceafterdeclarationcomma" xml:space="preserve">
+    <value>Espace après la virgule de déclaration</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Constructors" xml:space="preserve">
+    <value>Constructeurs</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indexers" xml:space="preserve">
+    <value>Indexeurs</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforebracket" xml:space="preserve">
+    <value>Espace avant le crochet</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacewithinbrackets" xml:space="preserve">
+    <value>Espace à l'intérieur des crochets</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Delegates" xml:space="preserve">
+    <value>Délégués</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Statements" xml:space="preserve">
+    <value>Instructions</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforenewparentheses" xml:space="preserve">
+    <value>Espace avant les parenthèses de « new »</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforeifparentheses" xml:space="preserve">
+    <value>Espace avant les parenthèses de « if »</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforewhileparentheses" xml:space="preserve">
+    <value>Espace avant les parenthèses de « while »</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforeforparentheses" xml:space="preserve">
+    <value>Espace avant les parenthèses de « for »</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforeforeachparentheses" xml:space="preserve">
+    <value>Espace avant les parenthèses de « foreach »</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforecatchparentheses" xml:space="preserve">
+    <value>Espace avant les parenthèses de « catch »</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforeswitchparentheses" xml:space="preserve">
+    <value>Espace avant les parenthèses de « switch »</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforelockparentheses" xml:space="preserve">
+    <value>Espace avant les parenthèses de « lock »</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforeusingparentheses" xml:space="preserve">
+    <value>Espace avant les parenthèses de « using »</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacearoundassignment" xml:space="preserve">
+    <value>Espace autour de l'affectation</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacearoundlogicaloperator" xml:space="preserve">
+    <value>Espace autour des opérateurs logiques</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacearoundequalityoperator" xml:space="preserve">
+    <value>Espace autour des opérateurs d'égalité</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacearoundrelationaloperator" xml:space="preserve">
+    <value>Espace autour des opérateurs relationnels</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacearoundbitwiseoperator" xml:space="preserve">
+    <value>Espace autour des opérateurs bit à bit</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacearoundadditiveoperator" xml:space="preserve">
+    <value>Espace autour des opérateurs additifs</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacearoundmultiplicativeoperator" xml:space="preserve">
+    <value>Espace autour des opérateurs multiplicatifs</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacearoundshiftoperator" xml:space="preserve">
+    <value>Espace autour des opérateurs de décalage</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacearoundnullcoalescingoperator" xml:space="preserve">
+    <value>Espace autour de l'opérateur de coalescence nulle</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceafterunsafeaddressofoperator" xml:space="preserve">
+    <value>Espace après l'opérateur d'adresse unsafe</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceafterunsafeasteriskofoperator" xml:space="preserve">
+    <value>Espace après l'opérateur astérisque unsafe</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacearoundunsafearrowoperator" xml:space="preserve">
+    <value>Espace autour de l'opérateur flèche unsafe</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceswithinparentheses" xml:space="preserve">
+    <value>Espaces à l'intérieur des parenthèses</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceswithinifparentheses" xml:space="preserve">
+    <value>Espaces à l'intérieur des parenthèses de « if »</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceswithinwhileparentheses" xml:space="preserve">
+    <value>Espaces à l'intérieur des parenthèses de « while »</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceswithinforparentheses" xml:space="preserve">
+    <value>Espaces à l'intérieur des parenthèses de « for »</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceswithinforeachparentheses" xml:space="preserve">
+    <value>Espaces à l'intérieur des parenthèses de « foreach »</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceswithincatchparentheses" xml:space="preserve">
+    <value>Espaces à l'intérieur des parenthèses de « catch »</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceswithinswitchparentheses" xml:space="preserve">
+    <value>Espaces à l'intérieur des parenthèses de « switch »</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceswithinlockparentheses" xml:space="preserve">
+    <value>Espaces à l'intérieur des parenthèses de « lock »</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceswithinusingparentheses" xml:space="preserve">
+    <value>Espaces à l'intérieur des parenthèses de « using »</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceswithincastparentheses" xml:space="preserve">
+    <value>Espaces à l'intérieur des parenthèses de conversion</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceswithinsizeofparentheses" xml:space="preserve">
+    <value>Espaces à l'intérieur des parenthèses de « sizeof »</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforesizeofparentheses" xml:space="preserve">
+    <value>Espace avant les parenthèses de « sizeof »</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceswithintypeofparentheses" xml:space="preserve">
+    <value>Espaces à l'intérieur des parenthèses de « typeof »</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceswithinnewparentheses" xml:space="preserve">
+    <value>Espaces à l'intérieur des parenthèses de « new »</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacesbetweenemptynewparentheses" xml:space="preserve">
+    <value>Espaces entre les parenthèses vides de « new »</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforenewparametercomma" xml:space="preserve">
+    <value>Espace avant la virgule des paramètres de « new »</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceafternewparametercomma" xml:space="preserve">
+    <value>Espace après la virgule des paramètres de « new »</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforetypeofparentheses" xml:space="preserve">
+    <value>Espace avant les parenthèses de « typeof »</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceswithincheckedexpressionparentheses" xml:space="preserve">
+    <value>Espaces à l'intérieur des parenthèses de l'expression « checked »</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforeconditionaloperatorcondition" xml:space="preserve">
+    <value>Espace avant la condition de l'opérateur conditionnel</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceafterconditionaloperatorcondition" xml:space="preserve">
+    <value>Espace après la condition de l'opérateur conditionnel</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforeconditionaloperatorseparator" xml:space="preserve">
+    <value>Espace avant le séparateur de l'opérateur conditionnel</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceafterconditionaloperatorseparator" xml:space="preserve">
+    <value>Espace après le séparateur de l'opérateur conditionnel</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Brackets" xml:space="preserve">
+    <value>Crochets</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceswithinbrackets" xml:space="preserve">
+    <value>Espaces à l'intérieur des crochets</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacesbeforebrackets" xml:space="preserve">
+    <value>Espaces avant les crochets</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforebracketcomma" xml:space="preserve">
+    <value>Espace avant la virgule dans les crochets</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceafterbracketcomma" xml:space="preserve">
+    <value>Espace après la virgule dans les crochets</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforeforsemicolon" xml:space="preserve">
+    <value>Espace avant le point-virgule de « for »</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceafterforsemicolon" xml:space="preserve">
+    <value>Espace après le point-virgule de « for »</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceaftertypecast" xml:space="preserve">
+    <value>Espace après la conversion de type</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforearraydeclarationbrackets" xml:space="preserve">
+    <value>Espace avant les crochets de déclaration de tableau</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceinnamedargumentafterdoublecolon" xml:space="preserve">
+    <value>Espace dans un argument nommé après les deux-points</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Removeendoflinewhitespace" xml:space="preserve">
+    <value>Supprimer les espaces en fin de ligne</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforesemicolon" xml:space="preserve">
+    <value>Espace avant le point-virgule</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Minimumblanklines" xml:space="preserve">
+    <value>Nombre minimal de lignes vides</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Beforeusings" xml:space="preserve">
+    <value>Avant les using</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Afterusings" xml:space="preserve">
+    <value>Après les using</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Beforefirstdeclaration" xml:space="preserve">
+    <value>Avant la première déclaration</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Betweentypes" xml:space="preserve">
+    <value>Entre les types</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Betweenfields" xml:space="preserve">
+    <value>Entre les champs</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Betweeneventfields" xml:space="preserve">
+    <value>Entre les champs d'événement</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Betweenmembers" xml:space="preserve">
+    <value>Entre les membres</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Aroundregion" xml:space="preserve">
+    <value>Autour des régions</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Insideregion" xml:space="preserve">
+    <value>À l'intérieur des régions</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Keepformatting" xml:space="preserve">
+    <value>Conserver la mise en forme</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Keepcommentsatfirstcolumn" xml:space="preserve">
+    <value>Conserver les commentaires en première colonne</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Wrapping" xml:space="preserve">
+    <value>Retour à la ligne</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Arrayinitializerwrapping" xml:space="preserve">
+    <value>Retour à la ligne des initialiseurs de tableau</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Arrayinitializerbracestyle" xml:space="preserve">
+    <value>Style d'accolades des initialiseurs de tableau</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Chainedmethodcallwrapping" xml:space="preserve">
+    <value>Retour à la ligne des appels de méthode chaînés</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Methodcallargumentwrapping" xml:space="preserve">
+    <value>Retour à la ligne des arguments d'appel de méthode</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Newlineaftermethodcallopenparentheses" xml:space="preserve">
+    <value>Nouvelle ligne après la parenthèse ouvrante d'un appel de méthode</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Methodcallclosingparenthesesonnewline" xml:space="preserve">
+    <value>Parenthèse fermante d'un appel de méthode sur une nouvelle ligne</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indexerargumentwrapping" xml:space="preserve">
+    <value>Retour à la ligne des arguments d'indexeur</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Newlineafterindexeropenbracket" xml:space="preserve">
+    <value>Nouvelle ligne après le crochet ouvrant d'un indexeur</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indexerclosingbracketonnewline" xml:space="preserve">
+    <value>Crochet fermant d'un indexeur sur une nouvelle ligne</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Methoddeclarationparameterwrapping" xml:space="preserve">
+    <value>Retour à la ligne des paramètres de déclaration de méthode</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Newlineaftermethoddeclarationopenparentheses" xml:space="preserve">
+    <value>Nouvelle ligne après la parenthèse ouvrante d'une déclaration de méthode</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Methoddeclarationclosingparenthesesonnewline" xml:space="preserve">
+    <value>Parenthèse fermante d'une déclaration de méthode sur une nouvelle ligne</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indexerdeclarationparameterwrapping" xml:space="preserve">
+    <value>Retour à la ligne des paramètres de déclaration d'indexeur</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Newlineafterindexerdeclarationopenbracket" xml:space="preserve">
+    <value>Nouvelle ligne après le crochet ouvrant d'une déclaration d'indexeur</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indexerdeclarationclosingbracketonnewline" xml:space="preserve">
+    <value>Crochet fermant d'une déclaration d'indexeur sur une nouvelle ligne</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Aligntofirstindexerargument" xml:space="preserve">
+    <value>Aligner sur le premier argument d'indexeur</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Aligntofirstindexerdeclarationparameter" xml:space="preserve">
+    <value>Aligner sur le premier paramètre de déclaration d'indexeur</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Aligntofirstmethodcallargument" xml:space="preserve">
+    <value>Aligner sur le premier argument d'appel de méthode</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Aligntofirstmethoddeclarationparameter" xml:space="preserve">
+    <value>Aligner sur le premier paramètre de déclaration de méthode</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Newlinebeforenewqueryclause" xml:space="preserve">
+    <value>Nouvelle ligne avant une nouvelle clause de requête</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Usingdeclarations" xml:space="preserve">
+    <value>Déclarations using</value>
+  </data>
+  <data name="AndroidSdkManager.Title" xml:space="preserve">
+    <value>SDK et outils Android</value>
+  </data>
+  <data name="AndroidSdkManager.SdkLocationLabel" xml:space="preserve">
+    <value>Emplacement du SDK Android :</value>
+  </data>
+  <data name="AndroidSdkManager.SelectSdkLocation" xml:space="preserve">
+    <value>Sélectionner l'emplacement du SDK Android</value>
+  </data>
+  <data name="AndroidSdkManager.CouldNotFindSdkManager" xml:space="preserve">
+    <value>sdkmanager est introuvable sous « {0} ». Définissez d'abord l'emplacement du SDK Android.</value>
+  </data>
+  <data name="AndroidSdkManager.UpdateAvailable" xml:space="preserve">
+    <value>Mise à jour disponible</value>
+  </data>
+  <data name="AndroidSdkManager.Installed" xml:space="preserve">
+    <value>Installé</value>
+  </data>
+  <data name="AndroidSdkManager.ReadingPackages" xml:space="preserve">
+    <value>Lecture des packages installés et disponibles…</value>
+  </data>
+  <data name="AndroidSdkManager.ToBeInstalled" xml:space="preserve">
+    <value>À installer</value>
+  </data>
+  <data name="AndroidSdkManager.ToBeRemoved" xml:space="preserve">
+    <value>À supprimer</value>
+  </data>
+  <data name="AndroidDeviceManager.CouldNotFindEmulator" xml:space="preserve">
+    <value>L'exécutable de l'émulateur est introuvable sous « {0} ».</value>
+  </data>
+  <data name="AndroidDeviceManager.CouldNotFindTool" xml:space="preserve">
+    <value>{0} est introuvable sous « {1} ». Définissez d'abord l'emplacement du SDK Android.</value>
+  </data>
+  <data name="AndroidSdkManager.Platforms" xml:space="preserve">
+    <value>Plateformes</value>
+  </data>
+  <data name="AndroidSdkManager.Hint" xml:space="preserve">
+    <value>Cochez ou décochez des éléments pour les installer ou les supprimer.</value>
+  </data>
+  <data name="AndroidSdkManager.Name" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="AndroidSdkManager.Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="AndroidSdkManager.Size" xml:space="preserve">
+    <value>Taille</value>
+  </data>
+  <data name="AndroidSdkManager.Status" xml:space="preserve">
+    <value>État</value>
+  </data>
+  <data name="AndroidSdkManager.Tools" xml:space="preserve">
+    <value>Outils</value>
+  </data>
+  <data name="AndroidSdkManager.InstallCount" xml:space="preserve">
+    <value>Installer : {0}</value>
+  </data>
+  <data name="AndroidSdkManager.UpdatesAvailable" xml:space="preserve">
+    <value>{0} mises à jour disponibles</value>
+  </data>
+  <data name="AndroidSdkManager.ApplyChanges" xml:space="preserve">
+    <value>Appliquer les modifications</value>
+  </data>
+  <data name="AspNetMvc.AddView.Title" xml:space="preserve">
+    <value>Ajouter une vue</value>
+  </data>
+  <data name="AspNetMvc.AddView.ViewName" xml:space="preserve">
+    <value>Nom de la vue :</value>
+  </data>
+  <data name="AspNetMvc.AddView.ViewEngine" xml:space="preserve">
+    <value>Moteur de vues :</value>
+  </data>
+  <data name="AspNetMvc.AddView.StronglyTyped" xml:space="preserve">
+    <value>Fortement typée :</value>
+  </data>
+  <data name="AspNetMvc.AddView.Model" xml:space="preserve">
+    <value>Modèle :</value>
+  </data>
+  <data name="AspNetMvc.AddView.Template" xml:space="preserve">
+    <value>Modèle de page :</value>
+  </data>
+  <data name="AspNetMvc.AddView.UseMasterPage" xml:space="preserve">
+    <value>Utiliser une page maître :</value>
+  </data>
+  <data name="AspNetMvc.AddView.UseLayout" xml:space="preserve">
+    <value>Utiliser une disposition :</value>
+  </data>
+  <data name="AspNetMvc.AddView.MasterPage" xml:space="preserve">
+    <value>Page maître :</value>
+  </data>
+  <data name="AspNetMvc.AddView.Layout" xml:space="preserve">
+    <value>Disposition :</value>
+  </data>
+  <data name="AspNetMvc.AddView.MainContentId" xml:space="preserve">
+    <value>ID du contenu principal :</value>
+  </data>
+  <data name="AspNetMvc.AddView.PartialView" xml:space="preserve">
+    <value>Vue partielle :</value>
+  </data>
+  <data name="AspNetMvc.AddView.SelectMasterPage" xml:space="preserve">
+    <value>Sélectionner une page maître</value>
+  </data>
+  <data name="AspNetMvc.AddView.SelectLayoutPage" xml:space="preserve">
+    <value>Sélectionner une page de disposition</value>
+  </data>
+  <data name="AspNetMvc.AddView.File" xml:space="preserve">
+    <value>Fichier</value>
+  </data>
+  <data name="AspNetMvc.AddView.ProjectFolder" xml:space="preserve">
+    <value>Dossier du projet</value>
+  </data>
+  <data name="RegExpTk.Title" xml:space="preserve">
+    <value>Boîte à outils des expressions régulières</value>
+  </data>
+  <data name="RegExpTk.Regex" xml:space="preserve">
+    <value>Regex :</value>
+  </data>
+  <data name="RegExpTk.IgnoreCase" xml:space="preserve">
+    <value>Ignorer la casse</value>
+  </data>
+  <data name="RegExpTk.Multiline" xml:space="preserve">
+    <value>Multiligne</value>
+  </data>
+  <data name="RegExpTk.Replace" xml:space="preserve">
+    <value>Remplacer</value>
+  </data>
+  <data name="RegExpTk.ReplaceWith" xml:space="preserve">
+    <value>Remplacer par :</value>
+  </data>
+  <data name="RegExpTk.Find" xml:space="preserve">
+    <value>Rechercher</value>
+  </data>
+  <data name="Global.Close" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="RegExpTk.ShowGroups" xml:space="preserve">
+    <value>Afficher les groupes...</value>
+  </data>
+  <data name="RegExpTk.Value" xml:space="preserve">
+    <value>Valeur</value>
+  </data>
+  <data name="RegExpTk.Index" xml:space="preserve">
+    <value>Index</value>
+  </data>
+  <data name="RegExpTk.End" xml:space="preserve">
+    <value>Fin</value>
+  </data>
+  <data name="RegExpTk.Length" xml:space="preserve">
+    <value>Longueur</value>
+  </data>
+  <data name="RegExpTk.Groups" xml:space="preserve">
+    <value>Groupes</value>
+  </data>
+  <data name="RegExpTk.Ready" xml:space="preserve">
+    <value>Prêt</value>
+  </data>
+  <data name="PackageManagement.Add" xml:space="preserve">
+    <value>Ajouter</value>
+  </data>
+  <data name="PackageManagement.Remove" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="PackageManagement.Manage" xml:space="preserve">
+    <value>Gérer</value>
+  </data>
+  <data name="PackageManagement.CreatedBy" xml:space="preserve">
+    <value>Créé par :</value>
+  </data>
+  <data name="PackageManagement.Id" xml:space="preserve">
+    <value>ID :</value>
+  </data>
+  <data name="PackageManagement.Version" xml:space="preserve">
+    <value>Version :</value>
+  </data>
+  <data name="PackageManagement.LastPublished" xml:space="preserve">
+    <value>Dernière publication :</value>
+  </data>
+  <data name="PackageManagement.Downloads" xml:space="preserve">
+    <value>Téléchargements :</value>
+  </data>
+  <data name="PackageManagement.Rating" xml:space="preserve">
+    <value>Évaluation :</value>
+  </data>
+  <data name="PackageManagement.ViewLicenseTerms" xml:space="preserve">
+    <value>Afficher les conditions de licence</value>
+  </data>
+  <data name="PackageManagement.MoreInformation" xml:space="preserve">
+    <value>Plus d'informations</value>
+  </data>
+  <data name="PackageManagement.ReportAbuse" xml:space="preserve">
+    <value>Signaler un abus</value>
+  </data>
+  <data name="PackageManagement.Dependencies" xml:space="preserve">
+    <value>Dépendances :</value>
+  </data>
+  <data name="PackageManagement.None" xml:space="preserve">
+    <value>Aucune</value>
+  </data>
+  <data name="PackageManagement.IncludePrerelease" xml:space="preserve">
+    <value>Inclure les préversions</value>
+  </data>
+  <data name="PackageManagement.Update" xml:space="preserve">
+    <value>Mettre à jour</value>
+  </data>
+  <data name="PackageManagement.UpdateAll" xml:space="preserve">
+    <value>Tout mettre à jour</value>
+  </data>
+  <data name="AvdEditor.Title" xml:space="preserve">
+    <value>Éditeur d'appareil virtuel Android</value>
+  </data>
+  <data name="AvdEditor.Name" xml:space="preserve">
+    <value>Nom :</value>
+  </data>
+  <data name="AvdEditor.BaseDevice" xml:space="preserve">
+    <value>Appareil de base :</value>
+  </data>
+  <data name="AvdEditor.Processor" xml:space="preserve">
+    <value>Processeur :</value>
+  </data>
+  <data name="AvdEditor.Os" xml:space="preserve">
+    <value>Système :</value>
+  </data>
+  <data name="AvdEditor.Property" xml:space="preserve">
+    <value>Propriété</value>
+  </data>
+  <data name="AvdEditor.Value" xml:space="preserve">
+    <value>Valeur</value>
+  </data>
+  <data name="AvdEditor.Details" xml:space="preserve">
+    <value>Détails</value>
+  </data>
+  <data name="AvdEditor.AddProperty" xml:space="preserve">
+    <value>Ajouter une propriété :</value>
+  </data>
+  <data name="AvdEditor.Add" xml:space="preserve">
+    <value>Ajouter</value>
+  </data>
+  <data name="AvdEditor.Save" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="AvdEditor.PropertyHeader" xml:space="preserve">
+    <value>Propriété</value>
+  </data>
+  <data name="FindInFiles.Title" xml:space="preserve">
+    <value>Rechercher dans les fichiers</value>
+  </data>
+  <data name="FindInFiles.FindWhat" xml:space="preserve">
+    <value>Rechercher :</value>
+  </data>
+  <data name="FindInFiles.LookIn" xml:space="preserve">
+    <value>Rechercher dans :</value>
+  </data>
+  <data name="FindInFiles.CurrentDocument" xml:space="preserve">
+    <value>Document actuel</value>
+  </data>
+  <data name="FindInFiles.AllOpenFiles" xml:space="preserve">
+    <value>Tous les fichiers ouverts</value>
+  </data>
+  <data name="FindInFiles.CurrentProject" xml:space="preserve">
+    <value>Projet actuel</value>
+  </data>
+  <data name="FindInFiles.EntireSolution" xml:space="preserve">
+    <value>Solution entière</value>
+  </data>
+  <data name="FindInFiles.FileTypes" xml:space="preserve">
+    <value>Types de fichiers :</value>
+  </data>
+  <data name="FindInFiles.MatchCase" xml:space="preserve">
+    <value>Respecter la casse</value>
+  </data>
+  <data name="FindInFiles.MatchWholeWord" xml:space="preserve">
+    <value>Mot entier</value>
+  </data>
+  <data name="FindInFiles.UseRegex" xml:space="preserve">
+    <value>Utiliser les expressions régulières</value>
+  </data>
+  <data name="FindInFiles.FindAll" xml:space="preserve">
+    <value>Tout rechercher</value>
+  </data>
+  <data name="FindInFiles.FindNext" xml:space="preserve">
+    <value>Rechercher suivant</value>
+  </data>
+  <data name="AndroidDeviceManager.Title" xml:space="preserve">
+    <value>Gestionnaire d'appareils Android</value>
+  </data>
+  <data name="AndroidDeviceManager.CreateDevice" xml:space="preserve">
+    <value>+ Créer un appareil...</value>
+  </data>
+  <data name="AndroidDeviceManager.SdkNotConfigured" xml:space="preserve">
+    <value>Définissez d'abord l'emplacement du SDK Android dans le gestionnaire du SDK Android.</value>
+  </data>
+  <data name="AndroidDeviceManager.DeleteConfirm" xml:space="preserve">
+    <value>Supprimer l'AVD « {0} » ? Cette action est irréversible.</value>
+  </data>
+  <data name="Devices.Title" xml:space="preserve">
+    <value>Gérer les appareils</value>
+  </data>
+  <data name="Devices.Start" xml:space="preserve">
+    <value>Démarrer</value>
+  </data>
+  <data name="Devices.Stop" xml:space="preserve">
+    <value>Arrêter</value>
+  </data>
+  <data name="Devices.Delete" xml:space="preserve">
+    <value>Supprimer…</value>
+  </data>
+  <data name="Devices.Edit" xml:space="preserve">
+    <value>Modifier…</value>
+  </data>
+  <data name="Devices.Editing" xml:space="preserve">
+    <value>Ouverture de l'éditeur pour {0}…</value>
+  </data>
+  <data name="Devices.HideFromPickers" xml:space="preserve">
+    <value>Masquer dans les sélecteurs</value>
+  </data>
+  <data name="Devices.ShowInPickers" xml:space="preserve">
+    <value>Afficher dans les sélecteurs</value>
+  </data>
+  <data name="Devices.Refresh" xml:space="preserve">
+    <value>Actualiser</value>
+  </data>
+  <data name="Devices.Refreshed" xml:space="preserve">
+    <value>Liste des appareils actualisée.</value>
+  </data>
+  <data name="Devices.ActionStarted" xml:space="preserve">
+    <value>{0} {1}…</value>
+  </data>
+  <data name="Devices.ActionRequested" xml:space="preserve">
+    <value>{0} : {1} demandé.</value>
+  </data>
+  <data name="Devices.ActionFailed" xml:space="preserve">
+    <value>{0} : {1}</value>
+  </data>
+  <data name="Devices.DeleteConfirm" xml:space="preserve">
+    <value>Supprimer {0} ? Cela supprime l'appareil et ses données de cet ordinateur.</value>
+  </data>
+  <data name="Devices.DeleteTitle" xml:space="preserve">
+    <value>Supprimer l'appareil</value>
+  </data>
+  <data name="Devices.ReadingModels" xml:space="preserve">
+    <value>Lecture des modèles et environnements d'exécution disponibles…</value>
+  </data>
+  <data name="Devices.NoModels" xml:space="preserve">
+    <value>Aucun modèle d'appareil ni environnement d'exécution n'est installé ; installez d'abord un environnement d'exécution dans Xcode.</value>
+  </data>
+  <data name="Devices.Creating" xml:space="preserve">
+    <value>Création de {0}…</value>
+  </data>
+  <data name="Devices.Created" xml:space="preserve">
+    <value>{0} créé.</value>
+  </data>
+  <data name="Devices.CreateFailed" xml:space="preserve">
+    <value>Impossible de créer {0} : {1}</value>
+  </data>
+  <data name="Devices.HiddenRow" xml:space="preserve">
+    <value>masqué</value>
+  </data>
+  <data name="Devices.ProviderReady" xml:space="preserve">
+    <value>{0} : prêt</value>
+  </data>
+  <data name="Devices.ProviderUnavailable" xml:space="preserve">
+    <value>{0} : {1}</value>
+  </data>
+  <data name="Devices.NewDevice" xml:space="preserve">
+    <value>Nouveau {0}…</value>
+  </data>
+  <data name="Devices.State.ThisComputer" xml:space="preserve">
+    <value>Cet ordinateur</value>
+  </data>
+  <data name="Devices.Group.Host" xml:space="preserve">
+    <value>Cet ordinateur</value>
+  </data>
+  <data name="Devices.Group.Ios" xml:space="preserve">
+    <value>Simulateurs iOS</value>
+  </data>
+  <data name="Devices.Group.Android" xml:space="preserve">
+    <value>Émulateurs Android</value>
+  </data>
+  <data name="Devices.State.Running" xml:space="preserve">
+    <value>En cours d'exécution</value>
+  </data>
+  <data name="Devices.State.Starting" xml:space="preserve">
+    <value>Démarrage…</value>
+  </data>
+  <data name="Devices.State.Stopped" xml:space="preserve">
+    <value>Arrêté</value>
+  </data>
+  <data name="Devices.State.Unknown" xml:space="preserve">
+    <value>État inconnu</value>
+  </data>
+  <data name="Devices.NewSimulatorTitle" xml:space="preserve">
+    <value>Nouveau simulateur</value>
+  </data>
+  <data name="Devices.Create" xml:space="preserve">
+    <value>Créer</value>
+  </data>
+  <data name="Devices.Cancel" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="Devices.Name" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="Devices.Model" xml:space="preserve">
+    <value>Modèle</value>
+  </data>
+  <data name="Devices.Runtime" xml:space="preserve">
+    <value>Environnement d'exécution</value>
+  </data>
+  <data name="Devices.NoCompatibleRuntime" xml:space="preserve">
+    <value>Aucun environnement d'exécution installé ne prend en charge ce modèle</value>
+  </data>
+  <data name="Devices.Menu.Title" xml:space="preserve">
+    <value>Gestionnaire d'appareils...</value>
+  </data>
+  <data name="Blueprint.Menu.Compile" xml:space="preserve">
+    <value>Compiler le Blueprint</value>
+  </data>
+  <data name="Blueprint.Menu.Decompile" xml:space="preserve">
+    <value>Convertir .ui en Blueprint</value>
+  </data>
+  <data name="TextTemplating.Menu.Title" xml:space="preserve">
+    <value>Traiter les modèles T4...</value>
+  </data>
+  <data name="Translations.Menu.Title" xml:space="preserve">
+    <value>Mettre à jour les traductions</value>
+  </data>
+  <data name="Terminal.Options.Title" xml:space="preserve">
+    <value>Terminal</value>
+  </data>
+  <data name="Terminal.View.Show" xml:space="preserve">
+    <value>Terminal</value>
+  </data>
+  <data name="Terminal.View.New" xml:space="preserve">
+    <value>Nouveau terminal</value>
+  </data>
+  <data name="Terminal.View.Next" xml:space="preserve">
+    <value>Terminal suivant</value>
+  </data>
+  <data name="Terminal.View.Previous" xml:space="preserve">
+    <value>Terminal précédent</value>
+  </data>
+  <data name="Terminal.View.Rename" xml:space="preserve">
+    <value>Renommer le terminal...</value>
+  </data>
+  <data name="Terminal.SendTo" xml:space="preserve">
+    <value>Envoyer au terminal</value>
+  </data>
+  <data name="Terminal.Toolbar.New" xml:space="preserve">
+    <value>Nouveau terminal</value>
+  </data>
+  <data name="Terminal.Toolbar.Split" xml:space="preserve">
+    <value>Fractionner le terminal à gauche et à droite</value>
+  </data>
+  <data name="Edit.Format.SurroundWith" xml:space="preserve">
+    <value>Entourer de</value>
+  </data>
+  <data name="Edit.SendToFSharpInteractive" xml:space="preserve">
+    <value>Envoyer à F# Interactive</value>
+  </data>
+  <data name="File.Open.Assembly" xml:space="preserve">
+    <value>Assembly...</value>
+  </data>
+  <data name="Analysis.AnalyzeCodeQuality" xml:space="preserve">
+    <value>Analyser la qualité du code</value>
+  </data>
+  <data name="Help.Web.Downloads" xml:space="preserve">
+    <value>Téléchargements</value>
+  </data>
+  <data name="Help.Web.Home" xml:space="preserve">
+    <value>OpenDevelop sur GitHub</value>
+  </data>
+  <data name="Help.Web.Documentation" xml:space="preserve">
+    <value>Documentation (www.opendevelop.net)</value>
+  </data>
+  <data name="Help.Web.Issues" xml:space="preserve">
+    <value>Signaler un problème</value>
+  </data>
+  <data name="Help.Web.Contributing" xml:space="preserve">
+    <value>Contribuer</value>
+  </data>
+  <data name="Help.Web.ThirdParty" xml:space="preserve">
+    <value>Mentions relatives aux composants tiers</value>
+  </data>
+  <data name="Help.Web.Sponsor" xml:space="preserve">
+    <value>Soutenir OpenDevelop</value>
+  </data>
+  <data name="AndroidDeviceManager.NewAvdAction" xml:space="preserve">
+    <value>Nouvel émulateur Android</value>
+  </data>
+  <data name="AndroidDeviceManager.EditAvdAction" xml:space="preserve">
+    <value>Modifier l'AVD…</value>
+  </data>
+  <data name="AndroidDeviceManager.SdkRequired" xml:space="preserve">
+    <value>Définissez l'emplacement du SDK Android avant de modifier un AVD.</value>
+  </data>
+  <data name="AndroidDeviceManager.AvdNotFound" xml:space="preserve">
+    <value>L'AVD « {0} » est introuvable.</value>
+  </data>
+  <data name="AndroidDeviceManager.LoadingDevices" xml:space="preserve">
+    <value>Chargement des appareils Android…</value>
+  </data>
+  <data name="AvdEditor.EnterName" xml:space="preserve">
+    <value>Saisissez un nom pour l'appareil.</value>
+  </data>
+  <data name="AvdEditor.SelectSystemImage" xml:space="preserve">
+    <value>Sélectionnez une image système (OS).</value>
+  </data>
+  <data name="AvdEditor.CreateFailed" xml:space="preserve">
+    <value>avdmanager n'a pas pu créer l'AVD. Vérifiez l'emplacement du SDK et que l'image système sélectionnée est installée.</value>
+  </data>
+  <data name="AvdEditor.GoogleApis" xml:space="preserve">
+    <value>Google APIs</value>
+  </data>
+  <data name="AvdEditor.GooglePlayStore" xml:space="preserve">
+    <value>Google Play Store</value>
+  </data>
+  <data name="AndroidDeviceManager.Start" xml:space="preserve">
+    <value>Démarrer</value>
+  </data>
+  <data name="AndroidDeviceManager.Edit" xml:space="preserve">
+    <value>Modifier...</value>
+  </data>
+  <data name="AndroidDeviceManager.Delete" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="AndroidDeviceManager.Refresh" xml:space="preserve">
+    <value>Actualiser</value>
+  </data>
+  <data name="AndroidDeviceManager.Name" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="AndroidDeviceManager.Device" xml:space="preserve">
+    <value>Appareil</value>
+  </data>
+  <data name="AndroidDeviceManager.Target" xml:space="preserve">
+    <value>Cible</value>
+  </data>
+  <data name="AndroidDeviceManager.BasedOn" xml:space="preserve">
+    <value>Basé sur</value>
+  </data>
+  <data name="Profiler.Compare.Column" xml:space="preserve">
+    <value>Colonne :</value>
+  </data>
+  <data name="Profiler.Compare.NumberOfCalls" xml:space="preserve">
+    <value>Nombre d'appels</value>
+  </data>
+  <data name="Profiler.Compare.Threshold" xml:space="preserve">
+    <value>Seuil :</value>
+  </data>
+  <data name="Profiler.Compare.FilesSelected" xml:space="preserve">
+    <value>Fichiers sélectionnés pour la comparaison</value>
+  </data>
+  <data name="Profiler.Compare.BaseFile" xml:space="preserve">
+    <value>Fichier de base :</value>
+  </data>
+  <data name="Profiler.Compare.ComparisonFile" xml:space="preserve">
+    <value>Fichier de comparaison :</value>
+  </data>
+  <data name="Profiler.Compare.Compare" xml:space="preserve">
+    <value>Comparer</value>
+  </data>
+  <data name="AboutDialog.Title" xml:space="preserve">
+    <value>À propos d'OpenDevelop</value>
+  </data>
+  <data name="AboutDialog.About" xml:space="preserve">
+    <value>À propos</value>
+  </data>
+  <data name="AboutDialog.VersionInfo" xml:space="preserve">
+    <value>Informations de version</value>
+  </data>
+  <data name="AboutDialog.Name" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="AboutDialog.Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="AboutDialog.Path" xml:space="preserve">
+    <value>Chemin</value>
+  </data>
+  <data name="AboutDialog.Copy" xml:space="preserve">
+    <value>Copier</value>
+  </data>
+  <data name="AboutDialog.VersionLine" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="AboutDialog.BitProcess" xml:space="preserve">
+    <value>Processus {0} bits</value>
+  </data>
+  <data name="AboutDialog.KiloBytes" xml:space="preserve">
+    <value>{0} Ko</value>
+  </data>
+  <data name="AboutDialog.Description" xml:space="preserve">
+    <value>OpenDevelop est un fork modernisé de SharpDevelop pour .NET sur WPF.</value>
+  </data>
+  <data name="AboutDialog.OpenDevelopVersion" xml:space="preserve">
+    <value>Version d'OpenDevelop</value>
+  </data>
+  <data name="AboutDialog.DotNetVersion" xml:space="preserve">
+    <value>Version de .NET</value>
+  </data>
+  <data name="AboutDialog.OsVersion" xml:space="preserve">
+    <value>Version du système d'exploitation</value>
+  </data>
+  <data name="AboutDialog.CurrentCulture" xml:space="preserve">
+    <value>Culture actuelle</value>
+  </data>
+  <data name="AboutDialog.RunningAs" xml:space="preserve">
+    <value>Exécuté en tant que</value>
+  </data>
+  <data name="AboutDialog.WorkingSetMemory" xml:space="preserve">
+    <value>Mémoire du working set</value>
+  </data>
+  <data name="AboutDialog.GcHeapMemory" xml:space="preserve">
+    <value>Mémoire du tas GC</value>
+  </data>
+  <data name="BreakpointEditor.Break" xml:space="preserve">
+    <value>Arrêter</value>
+  </data>
+  <data name="BreakpointEditor.Break.ToolTip" xml:space="preserve">
+    <value>Arrêter</value>
+  </data>
+  <data name="BreakpointEditor.Conditional" xml:space="preserve">
+    <value>Conditionnel</value>
+  </data>
+  <data name="BreakpointEditor.Conditional.ToolTip" xml:space="preserve">
+    <value>Conditionnel</value>
+  </data>
+  <data name="BreakpointEditor.HitCount" xml:space="preserve">
+    <value>Nombre d'accès</value>
+  </data>
+  <data name="BreakpointEditor.HitCount.ToolTip" xml:space="preserve">
+    <value>N'arrêter que lorsque le nombre d'accès satisfait cette expression (par ex. 5, &gt;=5, %3)</value>
+  </data>
+  <data name="BreakpointEditor.Enabled" xml:space="preserve">
+    <value>Activé</value>
+  </data>
+  <data name="BreakpointEditor.Enabled.ToolTip" xml:space="preserve">
+    <value>Activé</value>
+  </data>
+  <data name="BreakpointEditor.HitCountExpression.ToolTip" xml:space="preserve">
+    <value>Expression du nombre d'accès, par ex. 5, &gt;=5, %3</value>
+  </data>
+  <data name="SolutionConfiguration.Title" xml:space="preserve">
+    <value>Modifier les configurations de solution</value>
+  </data>
+  <data name="SolutionConfiguration.SolutionConfiguration" xml:space="preserve">
+    <value>Configuration de la solution :</value>
+  </data>
+  <data name="SolutionConfiguration.PlatformLabel" xml:space="preserve">
+    <value>Plateforme :</value>
+  </data>
+  <data name="SolutionConfiguration.Project" xml:space="preserve">
+    <value>Projet</value>
+  </data>
+  <data name="SolutionConfiguration.Configuration" xml:space="preserve">
+    <value>Configuration</value>
+  </data>
+  <data name="SolutionConfiguration.Platform" xml:space="preserve">
+    <value>Plateforme</value>
+  </data>
+  <data name="AddReference.Title" xml:space="preserve">
+    <value>Ajouter une référence</value>
+  </data>
+  <data name="AddReference.Projects" xml:space="preserve">
+    <value>Projets</value>
+  </data>
+  <data name="AddReference.NoProjects" xml:space="preserve">
+    <value>Aucun autre projet de cette solution ne peut être référencé.</value>
+  </data>
+  <data name="AddReference.BrowseTab" xml:space="preserve">
+    <value>Parcourir</value>
+  </data>
+  <data name="AddReference.Browse" xml:space="preserve">
+    <value>Parcourir...</value>
+  </data>
+  <data name="AddReference.Remove" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="AddReference.Add" xml:space="preserve">
+    <value>Ajouter</value>
+  </data>
+  <data name="OpenFromGac.Title" xml:space="preserve">
+    <value>Ouvrir depuis le GAC</value>
+  </data>
+  <data name="OpenFromGac.ReferenceName" xml:space="preserve">
+    <value>Nom de la référence</value>
+  </data>
+  <data name="OpenFromGac.Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="OpenFromGac.Culture" xml:space="preserve">
+    <value>Culture</value>
+  </data>
+  <data name="OpenFromGac.PublicKeyToken" xml:space="preserve">
+    <value>Jeton de clé publique</value>
+  </data>
+  <data name="OpenFromGac.Location" xml:space="preserve">
+    <value>Emplacement</value>
+  </data>
+  <data name="RegExpTk.GroupForm.Title" xml:space="preserve">
+    <value>Groupes de correspondance</value>
+  </data>
+  <data name="PackageManagement.ClearRecentPackages" xml:space="preserve">
+    <value>Effacer les packages récents</value>
+  </data>
+  <data name="PackageManagement.NoRecentPackages" xml:space="preserve">
+    <value>Aucun package récent</value>
+  </data>
+  <data name="PackageManagement.PackagesCache" xml:space="preserve">
+    <value>_Cache des packages</value>
+  </data>
+  <data name="PackageManagement.ClearPackageCache" xml:space="preserve">
+    <value>Vider le cache des packages</value>
+  </data>
+  <data name="PackageManagement.NoCachedPackages" xml:space="preserve">
+    <value>Aucun package en cache</value>
+  </data>
+  <data name="PackageManagement.RestorePackages" xml:space="preserve">
+    <value>R_estaurer les packages</value>
+  </data>
+  <data name="PackageManagement.EnableRestore" xml:space="preserve">
+    <value>Activer la restauration des packages</value>
+  </data>
+  <data name="ExecuteProcess.Title" xml:space="preserve">
+    <value>Sélectionner le processus à déboguer...</value>
+  </data>
+  <data name="ExecuteProcess.Executable" xml:space="preserve">
+    <value>Exécutable</value>
+  </data>
+  <data name="ExecuteProcess.Arguments" xml:space="preserve">
+    <value>Arguments</value>
+  </data>
+  <data name="ExecuteProcess.WorkingDirectory" xml:space="preserve">
+    <value>Répertoire de travail</value>
+  </data>
+  <data name="ExecuteProcess.Execute" xml:space="preserve">
+    <value>Exécuter</value>
+  </data>
+  <data name="ProjectBrowser.Toolbar.Properties" xml:space="preserve">
+    <value>Propriétés</value>
+  </data>
+  <data name="ProjectBrowser.Toolbar.ShowAllFiles" xml:space="preserve">
+    <value>Afficher tous les fichiers</value>
+  </data>
+  <data name="ProjectBrowser.Toolbar.Refresh" xml:space="preserve">
+    <value>Actualiser</value>
+  </data>
+  <data name="ProjectBrowser.Loading" xml:space="preserve">
+    <value>Chargement des projets…</value>
+  </data>
+  <data name="ExceptionBox.Title" xml:space="preserve">
+    <value>Exception non gérée</value>
+  </data>
+  <data name="ExceptionBox.Copy" xml:space="preserve">
+    <value>Copier dans le Presse-papiers</value>
+  </data>
+  <data name="ExceptionBox.Continue" xml:space="preserve">
+    <value>Continuer</value>
+  </data>
+  <data name="ExceptionBox.Exit" xml:space="preserve">
+    <value>Quitter</value>
+  </data>
+  <data name="PackageManagement.Available" xml:space="preserve">
+    <value>Disponible</value>
+  </data>
+  <data name="PackageManagement.Installed" xml:space="preserve">
+    <value>Installé</value>
+  </data>
+  <data name="PackageManagement.Updates" xml:space="preserve">
+    <value>Mises à jour</value>
+  </data>
+  <data name="PackageManagement.Recent" xml:space="preserve">
+    <value>Récents</value>
+  </data>
+  <data name="WpfWorkbench.AdminToolTip" xml:space="preserve">
+    <value>OpenDevelop s'exécute en tant qu'administrateur.</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.Title" xml:space="preserve">
+    <value>Ouvrir depuis un processus en cours d'exécution</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.Process" xml:space="preserve">
+    <value>Processus</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.Runtime" xml:space="preserve">
+    <value>Environnement d'exécution</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.Architecture" xml:space="preserve">
+    <value>Architecture</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.EntryAssembly" xml:space="preserve">
+    <value>Assembly d'entrée</value>
+  </data>
+  <data name="Global.Location" xml:space="preserve">
+    <value>Emplacement</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.AddSelected" xml:space="preserve">
+    <value>Ajouter la sélection</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.AddEntryAssembly" xml:space="preserve">
+    <value>Ajouter l'assembly d'entrée</value>
+  </data>
+  <data name="AdvancedService.DataType" xml:space="preserve">
+    <value>Type de données</value>
+  </data>
+  <data name="AdvancedService.AlwaysMessageContracts" xml:space="preserve">
+    <value>Toujours générer des contrats de message</value>
+  </data>
+  <data name="AdvancedService.CollectionType" xml:space="preserve">
+    <value>Type de collection :</value>
+  </data>
+  <data name="AdvancedService.DictionaryCollectionType" xml:space="preserve">
+    <value>Type de collection de dictionnaire :</value>
+  </data>
+  <data name="AdvancedService.ReuseInReferenced" xml:space="preserve">
+    <value>Réutiliser les types des assemblys référencés</value>
+  </data>
+  <data name="AdvancedService.ReuseInAll" xml:space="preserve">
+    <value>Réutiliser les types de tous les assemblys référencés</value>
+  </data>
+  <data name="AdvancedService.ReuseInSpecified" xml:space="preserve">
+    <value>Réutiliser les types des assemblys référencés spécifiés</value>
+  </data>
+  <data name="RegisteredPackageSources.Name" xml:space="preserve">
+    <value>Nom :</value>
+  </data>
+  <data name="RegisteredPackageSources.Source" xml:space="preserve">
+    <value>Source :</value>
+  </data>
+  <data name="Global.Remove" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="SamplePane.Title" xml:space="preserve">
+    <value>Volet d'exemple</value>
+  </data>
+  <data name="SamplePane.Description" xml:space="preserve">
+    <value>Contrôle imbriqué pour les tests de fumée du rechargement à chaud.</value>
+  </data>
+  <data name="SamplePane.FirstItem" xml:space="preserve">
+    <value>Premier élément</value>
+  </data>
+  <data name="SamplePane.SecondItem" xml:space="preserve">
+    <value>Deuxième élément</value>
+  </data>
+  <data name="Reporting.PushData.SelectProject" xml:space="preserve">
+    <value>Sélectionner le projet</value>
+  </data>
+  <data name="Reporting.PushData.ColumnName" xml:space="preserve">
+    <value>ColumnName</value>
+  </data>
+  <data name="Reporting.PushData.DataType" xml:space="preserve">
+    <value>DataType</value>
+  </data>
+  <data name="Profiler.Timeline.PerformanceCounters" xml:space="preserve">
+    <value>Compteurs de performance</value>
+  </data>
+  <data name="Profiler.Timeline.Time" xml:space="preserve">
+    <value>Heure</value>
+  </data>
+  <data name="Profiler.Timeline.Events" xml:space="preserve">
+    <value>Événements</value>
+  </data>
+  <data name="Profiler.Timeline.Graph" xml:space="preserve">
+    <value>Graphique</value>
+  </data>
+  <data name="ILSpy.Compare.Swap" xml:space="preserve">
+    <value>Permuter la gauche et la droite</value>
+  </data>
+  <data name="ILSpy.Compare.ShowIdentical" xml:space="preserve">
+    <value>Afficher les entrées identiques</value>
+  </data>
+  <data name="ILSpy.Compare.ExpandAll" xml:space="preserve">
+    <value>Tout développer</value>
+  </data>
+  <data name="ILSpy.Compare.CopyJson" xml:space="preserve">
+    <value>Copier dans le Presse-papiers au format JSON</value>
+  </data>
+  <data name="WpfDesign.ChooseImage.Title" xml:space="preserve">
+    <value>Choisir une image</value>
+  </data>
+  <data name="WpfDesign.ChooseImage.Existing" xml:space="preserve">
+    <value>Images existantes</value>
+  </data>
+  <data name="WpfDesign.ChooseImage.Url" xml:space="preserve">
+    <value>URL :</value>
+  </data>
+  <data name="EdmDesigner.AddEntityType.Title" xml:space="preserve">
+    <value>Ajouter un type d'entité</value>
+  </data>
+  <data name="EdmDesigner.AddEntityType.Name" xml:space="preserve">
+    <value>Nom du type d'entité</value>
+  </data>
+  <data name="EdmDesigner.AddEntityType.BaseType" xml:space="preserve">
+    <value>Type de base</value>
+  </data>
+  <data name="Data.ConnectionWizard.Title" xml:space="preserve">
+    <value>Ajouter une nouvelle connexion de base de données</value>
+  </data>
+  <data name="Data.ConnectionWizard.AutoDiscover" xml:space="preserve">
+    <value>Détection automatique</value>
+  </data>
+  <data name="Data.ConnectionWizard.Connect" xml:space="preserve">
+    <value>Se connecter</value>
+  </data>
+  <data name="Data.ConnectionWizard.ConnectionString" xml:space="preserve">
+    <value>Chaîne de connexion</value>
+  </data>
+  <data name="PackageManagement.FileConflict.Title" xml:space="preserve">
+    <value>Conflit de fichier</value>
+  </data>
+  <data name="PackageManagement.FileConflict.YesToAll" xml:space="preserve">
+    <value>Oui pour tout</value>
+  </data>
+  <data name="PackageManagement.FileConflict.NoToAll" xml:space="preserve">
+    <value>Non pour tout</value>
+  </data>
+  <data name="Reporting.BaseSettings.ReportType" xml:space="preserve">
+    <value>ReportType :</value>
+  </data>
+  <data name="Reporting.BaseSettings.Portrait" xml:space="preserve">
+    <value>Portrait</value>
+  </data>
+  <data name="Reporting.BaseSettings.Landscape" xml:space="preserve">
+    <value>Paysage</value>
+  </data>
+  <data name="CodeQuality.Node.Type" xml:space="preserve">
+    <value>Type :</value>
+  </data>
+  <data name="CodeQuality.Node.Class" xml:space="preserve">
+    <value>Classe :</value>
+  </data>
+  <data name="CodeQuality.Node.Children" xml:space="preserve">
+    <value>Enfants :</value>
+  </data>
+  <data name="Profiler.Overview" xml:space="preserve">
+    <value>Vue d'ensemble</value>
+  </data>
+  <data name="SourceAnalysis.FindStyleCopPath" xml:space="preserve">
+    <value>Rechercher le chemin de StyleCop</value>
+  </data>
+  <data name="SourceAnalysis.ModifyMasterSettings" xml:space="preserve">
+    <value>Modifier les paramètres StyleCop principaux</value>
+  </data>
+  <data name="Global.Height" xml:space="preserve">
+    <value>Hauteur</value>
+  </data>
+  <data name="WpfDesign.DocumentError.Title" xml:space="preserve">
+    <value>Problème de chargement</value>
+  </data>
+  <data name="WpfDesign.DocumentError.Message" xml:space="preserve">
+    <value>Le document contient des erreurs qui doivent être corrigées pour que le concepteur puisse se charger. Passez à l'onglet XAML pour corriger les erreurs.</value>
+  </data>
+  <data name="WpfDesign.DocumentError.Additional" xml:space="preserve">
+    <value>Informations supplémentaires</value>
+  </data>
+  <data name="FormsDesigner.General.OutOfProcessHost" xml:space="preserve">
+    <value>Hôte de concepteur hors processus</value>
+  </data>
+  <data name="FormsDesigner.General.LoadingTimeout" xml:space="preserve">
+    <value>Délai de chargement (secondes) :</value>
+  </data>
+  <data name="FormsDesigner.General.LoadingTimeoutHelp" xml:space="preserve">
+    <value>Durée pendant laquelle l'IDE attend que l'hôte du concepteur WinForms ouvre/mette à jour un document avant de le considérer comme bloqué et de le redémarrer. Augmentez-la pour les très grands formulaires.</value>
+  </data>
+  <data name="EdmDesigner.AddComplexType.Title" xml:space="preserve">
+    <value>Ajouter un type complexe</value>
+  </data>
+  <data name="PackageManagement.SelectProjects.Title" xml:space="preserve">
+    <value>Sélectionner les projets</value>
+  </data>
+  <data name="PackageManagement.SelectProjects.Prompt" xml:space="preserve">
+    <value>Installer le package dans les projets suivants :</value>
+  </data>
+  <data name="PackageManagement.Console.PackageSource" xml:space="preserve">
+    <value>Source de packages :</value>
+  </data>
+  <data name="PackageManagement.Console.DefaultProject" xml:space="preserve">
+    <value>Projet par défaut :</value>
+  </data>
+  <data name="Reporting.PullModel.NotAvailable" xml:space="preserve">
+    <value>Modèle Pull indisponible pour le moment</value>
+  </data>
+  <data name="UsageDataCollector.CollectedData" xml:space="preserve">
+    <value>Données collectées</value>
+  </data>
+  <data name="CodeAnalysis.ProjectOptions.Action" xml:space="preserve">
+    <value>Action</value>
+  </data>
+  <data name="CodeQuality.MainView.DependencyMatrix" xml:space="preserve">
+    <value>Matrice de dépendances</value>
+  </data>
+  <data name="CodeQuality.MainView.SelectAssembly" xml:space="preserve">
+    <value>Veuillez sélectionner un assembly ...</value>
+  </data>
+  <data name="Profiler.QueryView.Columns" xml:space="preserve">
+    <value>Colonnes</value>
+  </data>
+  <data name="SourceAnalysis.ModifyStyleCopSettings" xml:space="preserve">
+    <value>Modifier les paramètres StyleCop</value>
+  </data>
+  <data name="Global.Search" xml:space="preserve">
+    <value>Rechercher</value>
+  </data>
+  <data name="SettingsEditor.Name" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="SettingsEditor.Scope" xml:space="preserve">
+    <value>Portée</value>
+  </data>
+  <data name="WpfDesign.ObjectEditor.New" xml:space="preserve">
+    <value>Nouveau...</value>
+  </data>
+  <data name="AvalonEdit.ContextActions.Enable" xml:space="preserve">
+    <value>Activer les actions contextuelles</value>
+  </data>
+  <data name="IconEditor.PickFormat.Title" xml:space="preserve">
+    <value>Format d'image</value>
+  </data>
+  <data name="IconEditor.ViewOnColor" xml:space="preserve">
+    <value>Afficher sur la couleur :</value>
+  </data>
+  <data name="IconEditor.RightClickHint" xml:space="preserve">
+    <value>Cliquez avec le bouton droit sur chaque image pour voir plus d'options.</value>
+  </data>
+  <data name="Data.DatabasesTreeView.AddDatabase" xml:space="preserve">
+    <value>Ajouter une base de données...</value>
+  </data>
+  <data name="Data.DatabasesTreeView.Databases" xml:space="preserve">
+    <value>Bases de données</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection" xml:space="preserve">
+    <value>Visualiseur de collection</value>
+  </data>
+  <data name="Debugger.Visualizer.Text" xml:space="preserve">
+    <value>Visualiseur de texte</value>
+  </data>
+  <data name="Debugger.Visualizer.ObjectGraph" xml:space="preserve">
+    <value>Visualiseur de graphe d'objets</value>
+  </data>
+  <data name="Debugger.ObjectGraph.Plus" xml:space="preserve">
+    <value>Plus</value>
+  </data>
+  <data name="Debugger.ObjectGraph.Icon" xml:space="preserve">
+    <value>Icône</value>
+  </data>
+  <data name="Debugger.Tooltip.Text" xml:space="preserve">
+    <value>Texte</value>
+  </data>
+  <data name="AspNetMvc.AddController.Title" xml:space="preserve">
+    <value>Ajouter un contrôleur</value>
+  </data>
+  <data name="AspNetMvc.AddController.Name" xml:space="preserve">
+    <value>Nom du contrôleur :</value>
+  </data>
+  <data name="AspNetMvc.AddController.Template" xml:space="preserve">
+    <value>Modèle :</value>
+  </data>
+  <data name="CSharpBinding.SearchForIssues.Issues" xml:space="preserve">
+    <value>Problèmes :</value>
+  </data>
+  <data name="CSharpBinding.IssueOptions.Enable" xml:space="preserve">
+    <value>Activer l'inspection du code</value>
+  </data>
+  <data name="UpdatesOptions.Updates" xml:space="preserve">
+    <value>Mises à jour</value>
+  </data>
+  <data name="UpdatesOptions.AutoCheckWeekly" xml:space="preserve">
+    <value>Rechercher automatiquement les mises à jour une fois par semaine</value>
+  </data>
+  <data name="UpdatesOptions.CheckNow" xml:space="preserve">
+    <value>Rechercher maintenant</value>
+  </data>
+  <data name="DotNetSdk.Description" xml:space="preserve">
+    <value>Choisissez le SDK .NET installé utilisé pour compiler, déboguer et exécuter les tests des fichiers projet. Par défaut, il s'agit du SDK installé sur le système. La détection automatique s'arrête au SDK .NET 11 ; pour utiliser le SDK .NET 12 ou une version plus récente, ajoutez son dossier avec Ajouter un chemin personnalisé.</value>
+  </data>
+  <data name="DotNetSdk.Loading" xml:space="preserve">
+    <value>Détection des SDK .NET…</value>
+  </data>
+  <data name="Global.LoadingOptionPanel" xml:space="preserve">
+    <value>Chargement…</value>
+  </data>
+  <data name="AvdEditor.Loading" xml:space="preserve">
+    <value>Chargement des appareils et des images système…</value>
+  </data>
+  <data name="DotNetSdk.AddCustomPath" xml:space="preserve">
+    <value>Ajouter un chemin personnalisé...</value>
+  </data>
+  <data name="ProjectAndSolution.BuildVerbosity" xml:space="preserve">
+    <value>Verbosité de la génération :</value>
+  </data>
+  <data name="DebugOptions.ClassLibraryHint" xml:space="preserve">
+    <value>Une bibliothèque de classes ne peut pas démarrer seule. Choisissez Démarrer un programme externe et sélectionnez une application qui charge cette bibliothèque.</value>
+  </data>
+  <data name="ServiceReference.SvcUtilConfiguration" xml:space="preserve">
+    <value>Configuration de SvcUtil</value>
+  </data>
+  <data name="Pad.TaskList.Title" xml:space="preserve">
+    <value>Liste des tâches</value>
+  </data>
+  <data name="Pad.ErrorList.Title" xml:space="preserve">
+    <value>Liste d'erreurs</value>
+  </data>
+  <data name="Pad.Outline.Title" xml:space="preserve">
+    <value>Structure du document</value>
+  </data>
+  <data name="Pad.Output.Title" xml:space="preserve">
+    <value>Sortie</value>
+  </data>
+  <data name="Pad.Tools.Title" xml:space="preserve">
+    <value>Outils</value>
+  </data>
+  <data name="Pad.Properties.Title" xml:space="preserve">
+    <value>Propriétés</value>
+  </data>
+  <data name="PropertyPad.Toolbar.Categorized" xml:space="preserve">
+    <value>Par catégorie</value>
+  </data>
+  <data name="PropertyPad.Toolbar.Alphabetical" xml:space="preserve">
+    <value>Par ordre alphabétique</value>
+  </data>
+  <data name="PropertyPad.Toolbar.Properties" xml:space="preserve">
+    <value>Propriétés</value>
+  </data>
+  <data name="PropertyPad.Toolbar.Events" xml:space="preserve">
+    <value>Événements</value>
+  </data>
+  <data name="PropertyPad.SearchProperties" xml:space="preserve">
+    <value>Rechercher des propriétés</value>
+  </data>
+  <data name="PropertyPad.SearchEvents" xml:space="preserve">
+    <value>Rechercher des événements</value>
+  </data>
+  <data name="Pad.SearchResults.Title" xml:space="preserve">
+    <value>Résultats de la recherche</value>
+  </data>
+  <data name="Pad.Bookmarks.Title" xml:space="preserve">
+    <value>Signets</value>
+  </data>
+  <data name="Pad.DefinitionView.Title" xml:space="preserve">
+    <value>Affichage de la définition</value>
+  </data>
+  <data name="ToolsPad.FilterToolTip" xml:space="preserve">
+    <value>Filtrer les contrôles</value>
+  </data>
+  <data name="ToolsPad.ClearFilterToolTip" xml:space="preserve">
+    <value>Effacer le filtre de la boîte à outils</value>
+  </data>
+  <data name="ToolsPad.NoMatchingControls" xml:space="preserve">
+    <value>Aucun contrôle correspondant</value>
+  </data>
+  <data name="NewProject.Status.LoadingTemplates" xml:space="preserve">
+    <value>Chargement des modèles...</value>
+  </data>
+  <data name="NewProject.TemplateDescriptionHint" xml:space="preserve">
+    <value>Sélectionnez un modèle pour voir sa description.</value>
+  </data>
+  <data name="NewProject.CreatePathHint" xml:space="preserve">
+    <value>Indiquez un nom et un emplacement de projet pour afficher un aperçu du chemin de création.</value>
+  </data>
+  <data name="NewProject.CreateIn" xml:space="preserve">
+    <value>Créer dans :</value>
+  </data>
+  <data name="NewProject.InvalidLocation" xml:space="preserve">
+    <value>Saisissez un emplacement de projet valide.</value>
+  </data>
+  <data name="NewItem.TemplateDescriptionHint" xml:space="preserve">
+    <value>Sélectionnez un modèle pour voir sa description.</value>
+  </data>
+  <data name="NewItem.ShortName" xml:space="preserve">
+    <value>Nom court :</value>
+  </data>
+  <data name="NewItem.InvalidItemName" xml:space="preserve">
+    <value>Saisissez un nom d'élément valide. Il ne peut pas contenir de signes de ponctuation interdits dans les noms de fichier.</value>
+  </data>
+  <data name="UpdatesOptions.Checking" xml:space="preserve">
+    <value>Vérification...</value>
+  </data>
+  <data name="UpdatesOptions.CheckFailed" xml:space="preserve">
+    <value>Échec de la vérification :</value>
+  </data>
+  <data name="UpdatesOptions.LatestVersion" xml:space="preserve">
+    <value>Vous disposez de la dernière version.</value>
+  </data>
+  <data name="UpdatesOptions.NewVersionAvailable" xml:space="preserve">
+    <value>Une nouvelle version est disponible.</value>
+  </data>
+  <data name="Updates.StatusBar.Checking" xml:space="preserve">
+    <value>Recherche de mises à jour...</value>
+  </data>
+  <data name="Updates.StatusBar.CheckFailed" xml:space="preserve">
+    <value>Échec de la recherche de mises à jour.</value>
+  </data>
+  <data name="Updates.StatusBar.UpdateAvailable" xml:space="preserve">
+    <value>Une nouvelle version d'OpenDevelop est disponible.</value>
+  </data>
+  <data name="Updates.StatusBar.Download" xml:space="preserve">
+    <value>Télécharger</value>
+  </data>
+  <data name="Updates.StatusBar.LatestVersion" xml:space="preserve">
+    <value>Vous disposez de la dernière version.</value>
+  </data>
+  <data name="Workbench.DragToResizeToolTip" xml:space="preserve">
+    <value>Faites glisser pour redimensionner les vues Création et XAML</value>
+  </data>
+  <data name="NewProject.AllTypes" xml:space="preserve">
+    <value>Tous les types de projet</value>
+  </data>
+  <data name="NewItem.AllTypes" xml:space="preserve">
+    <value>Tous les types d'élément</value>
+  </data>
+  <data name="FormsDesigner.DesignerStartupFailed" xml:space="preserve">
+    <value>Le concepteur WinForms n'a pas pu démarrer : {0}</value>
+  </data>
+  <data name="FormsDesigner.LoadDesignerFailed" xml:space="preserve">
+    <value>Échec du chargement du concepteur : {0}</value>
+  </data>
+  <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
+    <value>Démarrage de l'hôte de conception {0}…</value>
+  </data>
+  <data name="WpfDesign.Status.HostError" xml:space="preserve">
+    <value>Hôte de conception {0} : {1}</value>
+  </data>
+  <data name="WpfDesign.Status.OperationRejected" xml:space="preserve">
+    <value>l'opération a été rejetée.</value>
+  </data>
+  <data name="WpfDesign.Status.NothingRenderedYet" xml:space="preserve">
+    <value>Hôte de conception {0} : rien n'est encore affiché.</value>
+  </data>
+  <data name="WpfDesign.Status.RenderedByHost" xml:space="preserve">
+    <value>Affiché par l'hôte de conception {0} ({1}×{2}).</value>
+  </data>
+  <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
+    <value>le glisser-déposer a été rejeté.</value>
+  </data>
+  <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
+    <value>Ce projet utilise {0}, qui ne fonctionne que sous Windows ; sa vue de conception n'est donc pas prise en charge sur ce système. Les projets {1} peuvent être conçus ici.</value>
+  </data>
+  <data name="CodeQuality.MainView.AddAssembly" xml:space="preserve">
+    <value>Ajouter un assembly</value>
+  </data>
+  <data name="CodeQuality.MainView.AddCurrentProjectAssembly" xml:space="preserve">
+    <value>Ajouter l'assembly du projet actuel</value>
+  </data>
+  <data name="Profiler.Window.RunAndProfile" xml:space="preserve">
+    <value>Exécuter et profiler</value>
+  </data>
+  <data name="Profiler.Window.StopAndShutdown" xml:space="preserve">
+    <value>Arrêter et fermer</value>
+  </data>
+  <data name="Profiler.Window.LoadSession" xml:space="preserve">
+    <value>Charger une session</value>
+  </data>
+  <data name="Debugger.ObjectGraph.Expression" xml:space="preserve">
+    <value>Expression :</value>
+  </data>
+  <data name="Debugger.ObjectGraph.Layout" xml:space="preserve">
+    <value>Disposition :</value>
+  </data>
+  <data name="Debugger.ObjectGraph.Zoom" xml:space="preserve">
+    <value>Zoom :</value>
+  </data>
+  <data name="Debugger.ObjectGraph.Error" xml:space="preserve">
+    <value>Erreur :</value>
+  </data>
+  <data name="Debugger.Visualizers.SelectDisplayedColumns" xml:space="preserve">
+    <value>Sélectionner les colonnes affichées</value>
+  </data>
+  <data name="AvalonEdit.ContextActions.AvailableActions" xml:space="preserve">
+    <value>Actions disponibles (Ctrl+T)</value>
+  </data>
+  <data name="Data.AddConnection" xml:space="preserve">
+    <value>Ajouter une connexion...</value>
+  </data>
+  <data name="Data.TreeView.Local" xml:space="preserve">
+    <value>Local</value>
+  </data>
+  <data name="Data.TreeView.Tables" xml:space="preserve">
+    <value>Tables</value>
+  </data>
+  <data name="Data.TreeView.Views" xml:space="preserve">
+    <value>Vues</value>
+  </data>
+  <data name="Data.TreeView.Procedures" xml:space="preserve">
+    <value>Procédures</value>
+  </data>
+  <data name="Data.ConnectionWizard.DatabaseDriver" xml:space="preserve">
+    <value>Pilote de base de données :</value>
+  </data>
+  <data name="Data.ConnectionWizard.DataSource" xml:space="preserve">
+    <value>Source de données :</value>
+  </data>
+  <data name="Data.ConnectionWizard.Database" xml:space="preserve">
+    <value>Base de données :</value>
+  </data>
+  <data name="Data.DemoApp.CreateEDM" xml:space="preserve">
+    <value>Créer un EDM</value>
+  </data>
+  <data name="Data.EDMDesigner.ChooseConnection.Question" xml:space="preserve">
+    <value>Quelle connexion de base de données votre application doit-elle utiliser ?</value>
+  </data>
+  <data name="Data.EDMDesigner.NewConnection" xml:space="preserve">
+    <value>Nouvelle connexion...</value>
+  </data>
+  <data name="Data.EDMDesigner.EntityConnectionString" xml:space="preserve">
+    <value>Chaîne de connexion d'entité :</value>
+  </data>
+  <data name="Data.EDMDesigner.ChooseObjects.Question" xml:space="preserve">
+    <value>Quels objets de base de données voulez-vous inclure dans votre modèle ?</value>
+  </data>
+  <data name="Data.EDMDesigner.ModelNamespace" xml:space="preserve">
+    <value>Espace de noms du modèle :</value>
+  </data>
+  <data name="Data.EDMDesigner.ObjectContextName" xml:space="preserve">
+    <value>Nom du contexte d'objet :</value>
+  </data>
+  <data name="Data.EDMDesigner.ErrorDuringGeneration" xml:space="preserve">
+    <value>La ou les erreurs suivantes se sont produites lors de la génération du modèle de données d'entité :</value>
+  </data>
+  <data name="Data.SQLServer.UserId" xml:space="preserve">
+    <value>ID utilisateur :</value>
+  </data>
+  <data name="Data.SQLServer.Password" xml:space="preserve">
+    <value>Mot de passe :</value>
+  </data>
+  <data name="IconEditor.PickFormat.Width" xml:space="preserve">
+    <value>_Largeur :</value>
+  </data>
+  <data name="IconEditor.PickFormat.Height" xml:space="preserve">
+    <value>_Hauteur :</value>
+  </data>
+  <data name="IconEditor.PickFormat.Colors" xml:space="preserve">
+    <value>_Couleurs :</value>
+  </data>
+  <data name="IconEditor.PickFormat.Monochrome" xml:space="preserve">
+    <value>Monochrome</value>
+  </data>
+  <data name="IconEditor.PickFormat.Depth4" xml:space="preserve">
+    <value>4 bits</value>
+  </data>
+  <data name="IconEditor.PickFormat.Depth8" xml:space="preserve">
+    <value>8 bits</value>
+  </data>
+  <data name="IconEditor.PickFormat.Depth24" xml:space="preserve">
+    <value>24 bits</value>
+  </data>
+  <data name="IconEditor.PickFormat.Depth32" xml:space="preserve">
+    <value>32 bits</value>
+  </data>
+  <data name="Global.OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="ProjectBrowser.Dependencies" xml:space="preserve">
+    <value>Dépendances</value>
+  </data>
+  <data name="ProjectBrowser.Dependencies.Analyzers" xml:space="preserve">
+    <value>Analyseurs</value>
+  </data>
+  <data name="ProjectBrowser.Dependencies.Assemblies" xml:space="preserve">
+    <value>Assemblys</value>
+  </data>
+  <data name="ProjectBrowser.Dependencies.FrameworkAssemblies" xml:space="preserve">
+    <value>Assemblys du framework</value>
+  </data>
+  <data name="ProjectBrowser.Dependencies.Frameworks" xml:space="preserve">
+    <value>Frameworks</value>
+  </data>
+  <data name="ProjectBrowser.Dependencies.Packages" xml:space="preserve">
+    <value>Packages</value>
+  </data>
+  <data name="ProjectBrowser.Dependencies.Projects" xml:space="preserve">
+    <value>Projets</value>
+  </data>
+  <data name="ProjectBrowser.Dependencies.Imports" xml:space="preserve">
+    <value>Imports</value>
+  </data>
+  <data name="Build.Sdk.NoneSelected" xml:space="preserve">
+    <value>Aucun SDK .NET n'a été sélectionné pour cette génération.</value>
+  </data>
+  <data name="Build.Sdk.ReasonSelected" xml:space="preserve">
+    <value>sélectionné dans Outils &gt; Options &gt; SDK .NET</value>
+  </data>
+  <data name="Build.Sdk.ReasonSelectedUnusable" xml:space="preserve">
+    <value>le SDK sélectionné « {0} » n'est pas utilisable ; un SDK système a donc été choisi automatiquement (d'abord celui correspondant à l'architecture de cet IDE, puis la version la plus élevée)</value>
+  </data>
+  <data name="Build.Sdk.ReasonDefault" xml:space="preserve">
+    <value>aucun SDK n'est sélectionné dans les Options ; le SDK de démarrage de cette session de l'IDE a été utilisé (son architecture a été fixée au démarrage)</value>
+  </data>
+  <data name="Build.Sdk.ReasonGlobalJson" xml:space="preserve">
+    <value>le fichier global.json du projet fixe cette version du SDK</value>
+  </data>
+  <data name="Build.Sdk.ReasonNewerFramework" xml:space="preserve">
+    <value>le projet cible une version de .NET plus récente que celle prise en charge par le SDK par défaut</value>
+  </data>
+  <data name="Build.Sdk.DiscoveredNone" xml:space="preserve">
+    <value>aucun</value>
+  </data>
+  <data name="Build.Sdk.Using" xml:space="preserve">
+    <value>Utilisation du SDK .NET {0} dans {1} : {2}. Détectés : {3}.</value>
+  </data>
+  <data name="Build.Sdk.DescribeFailed" xml:space="preserve">
+    <value>Impossible de décrire le SDK .NET pour cette génération : {0}</value>
+  </data>
+  <data name="AddIns.Profiler.Attach.CpuPrompt" xml:space="preserve">
+    <value>Sélectionnez un processus .NET en cours d'exécution à échantillonner :</value>
+  </data>
+  <data name="AddIns.Profiler.Attach.HeapPrompt" xml:space="preserve">
+    <value>Sélectionnez un processus .NET en cours d'exécution dont prendre un instantané du tas managé :</value>
+  </data>
+  <data name="AddIns.Profiler.Attach.HeapWarning" xml:space="preserve">
+    <value>La prise d'un instantané exécute un garbage collection complet (génération 2) et met le processus en pause pendant son déroulement. Soyez prudent avec les grands tas ou les applications sensibles aux pauses.</value>
+  </data>
+  <data name="AddIns.Profiler.Attach.NoProcesses" xml:space="preserve">
+    <value>Aucun processus .NET pouvant être profilé n'a été trouvé.</value>
+  </data>
+  <data name="AddIns.Profiler.Attach.Refresh" xml:space="preserve">
+    <value>Actualiser</value>
+  </data>
+  <data name="AddIns.Profiler.Attach.LoadingProcesses" xml:space="preserve">
+    <value>Chargement des processus…</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Computing" xml:space="preserve">
+    <value>Calcul du rapport…</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ComputingSizes" xml:space="preserve">
+    <value>Calcul des tailles retenues…</value>
+  </data>
+  <data name="AddIns.Profiler.Attach.StartSampling" xml:space="preserve">
+    <value>Démarrer l'échantillonnage</value>
+  </data>
+  <data name="AddIns.Profiler.Attach.TakeSnapshot" xml:space="preserve">
+    <value>Prendre un instantané</value>
+  </data>
+  <data name="AddIns.Profiler.Attach.Title" xml:space="preserve">
+    <value>Attacher le profileur au processus</value>
+  </data>
+  <data name="AddIns.Profiler.Capture.Failed" xml:space="preserve">
+    <value>Échec du profilage : {0}</value>
+  </data>
+  <data name="AddIns.Profiler.Capture.Hint" xml:space="preserve">
+    <value>Exécutez le scénario à mesurer, puis arrêtez. Profilez une build Release pour obtenir des chiffres réalistes ; la première exécution inclut les coûts du JIT et du chargement.</value>
+  </data>
+  <data name="AddIns.Profiler.Capture.Sampling" xml:space="preserve">
+    <value>Collecte des échantillons... {0}</value>
+  </data>
+  <data name="AddIns.Profiler.Capture.Snapshotting" xml:space="preserve">
+    <value>Prise d'un instantané du tas... {0}</value>
+  </data>
+  <data name="AddIns.Profiler.Capture.Stop" xml:space="preserve">
+    <value>Arrêter et afficher le rapport</value>
+  </data>
+  <data name="AddIns.Profiler.Capture.Stopping" xml:space="preserve">
+    <value>Fin de la capture...</value>
+  </data>
+  <data name="AddIns.Profiler.Capture.TargetExited" xml:space="preserve">
+    <value>{0} s'est terminé. Affichage des échantillons collectés jusqu'ici.</value>
+  </data>
+  <data name="AddIns.Profiler.Capture.UnexpectedFailure" xml:space="preserve">
+    <value>Le profileur a rencontré une erreur inattendue.</value>
+  </data>
+  <data name="AddIns.Profiler.FileFilter.Capture" xml:space="preserve">
+    <value>Captures du profileur (*.nettrace)</value>
+  </data>
+  <data name="AddIns.Profiler.Menu.AttachCpu" xml:space="preserve">
+    <value>Attacher le profileur de CPU au processus...</value>
+  </data>
+  <data name="AddIns.Profiler.Menu.CaptureHeap" xml:space="preserve">
+    <value>Capturer un instantané du tas managé...</value>
+  </data>
+  <data name="AddIns.Profiler.Menu.OpenReport" xml:space="preserve">
+    <value>Ouvrir un rapport de profilage...</value>
+  </data>
+  <data name="AddIns.Profiler.Menu.ProfileProject" xml:space="preserve">
+    <value>Profiler le projet actuel (CPU)</value>
+  </data>
+  <data name="AddIns.Profiler.Messages.BuildFirst" xml:space="preserve">
+    <value>Le projet '{0}' n'a pas été généré. Générez-le avant de le profiler.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.AllThreads" xml:space="preserve">
+    <value>Tous les threads</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Back" xml:space="preserve">
+    <value>Précédent</value>
+  </data>
+  <data name="AddIns.Profiler.Report.CalledFunctions" xml:space="preserve">
+    <value>Fonctions appelées</value>
+  </data>
+  <data name="AddIns.Profiler.Report.CallerCallee" xml:space="preserve">
+    <value>Appelant/Appelé</value>
+  </data>
+  <data name="AddIns.Profiler.Report.CallingFunctions" xml:space="preserve">
+    <value>Fonctions appelantes</value>
+  </data>
+  <data name="AddIns.Profiler.Report.CallTree" xml:space="preserve">
+    <value>Arborescence des appels</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ClearRange" xml:space="preserve">
+    <value>Afficher toute la capture</value>
+  </data>
+  <data name="AddIns.Profiler.Report.CompareWith" xml:space="preserve">
+    <value>Comparer avec un instantané...</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ComparingWith" xml:space="preserve">
+    <value>Comparaison avec {0}. Affichage des types modifiés.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.CopyRow" xml:space="preserve">
+    <value>Copier la ligne</value>
+  </data>
+  <data name="AddIns.Profiler.Report.CopyStack" xml:space="preserve">
+    <value>Copier la pile</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Count" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="AddIns.Profiler.Report.CountDiff" xml:space="preserve">
+    <value>Différence de nombre</value>
+  </data>
+  <data name="AddIns.Profiler.Report.CurrentFunction" xml:space="preserve">
+    <value>Fonction actuelle</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ExpandHotPath" xml:space="preserve">
+    <value>Développer le chemin critique</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Find" xml:space="preserve">
+    <value>Rechercher</value>
+  </data>
+  <data name="AddIns.Profiler.Report.FlameGraph" xml:space="preserve">
+    <value>Flame graph</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Function" xml:space="preserve">
+    <value>Fonction</value>
+  </data>
+  <data name="AddIns.Profiler.Report.FunctionBody" xml:space="preserve">
+    <value>Corps de la fonction</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Functions" xml:space="preserve">
+    <value>Fonctions</value>
+  </data>
+  <data name="AddIns.Profiler.Report.HeapNote" xml:space="preserve">
+    <value>Un instantané du tas liste les objets vivants par type. Les tailles sont superficielles : l'objet lui-même, pas ce qu'il référence.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.HeapSummary" xml:space="preserve">
+    <value>Objets : {0:N0}    Taille du tas : {1}</value>
+  </data>
+  <data name="AddIns.Profiler.Report.InCallees" xml:space="preserve">
+    <value>Dans les fonctions appelées</value>
+  </data>
+  <data name="AddIns.Profiler.Report.IncludeBlocked" xml:space="preserve">
+    <value>Inclure les échantillons bloqués et en attente native</value>
+  </data>
+  <data name="AddIns.Profiler.Report.JustMyCode" xml:space="preserve">
+    <value>Afficher uniquement mon code</value>
+  </data>
+  <data name="AddIns.Profiler.Report.LoadFailed" xml:space="preserve">
+    <value>Impossible d'ouvrir le rapport : {0}</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Loading" xml:space="preserve">
+    <value>Chargement de {0}...</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Module" xml:space="preserve">
+    <value>Module</value>
+  </data>
+  <data name="AddIns.Profiler.Report.NoSamples" xml:space="preserve">
+    <value>Aucun échantillon ne correspond au filtre actuel.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.NotAHeapCapture" xml:space="preserve">
+    <value>'{0}' n'est pas un instantané du tas.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.NotACpuCapture" xml:space="preserve">
+    <value>'{0}' n'est pas une capture de CPU.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ComparingFunctionsWith" xml:space="preserve">
+    <value>Comparaison avec {0} : variation de la part de temps CPU de chaque fonction.</value>
+  </data>
+  <data name="AddIns.Profiler.Menu.CaptureDump" xml:space="preserve">
+    <value>Capturer un vidage mémoire du processus...</value>
+  </data>
+  <data name="AddIns.Profiler.Attach.DumpPrompt" xml:space="preserve">
+    <value>Sélectionnez un processus .NET en cours d'exécution dont écrire un vidage mémoire :</value>
+  </data>
+  <data name="AddIns.Profiler.Attach.DumpWarning" xml:space="preserve">
+    <value>Le processus est mis en pause pendant l'écriture du vidage, et le fichier est aussi volumineux que la mémoire du processus.</value>
+  </data>
+  <data name="AddIns.Profiler.Attach.WriteDump" xml:space="preserve">
+    <value>Écrire le vidage</value>
+  </data>
+  <data name="AddIns.Profiler.Capture.WritingDump" xml:space="preserve">
+    <value>Écriture du vidage mémoire... le processus reste en pause jusqu'à la fin.</value>
+  </data>
+  <data name="AddIns.Profiler.FileFilter.Dump" xml:space="preserve">
+    <value>Vidages mémoire (*.dmp, *.mdmp, *.hdmp)</value>
+  </data>
+  <data name="AddIns.Profiler.Report.DumpInfo" xml:space="preserve">
+    <value>Vidage mémoire : .NET {0} sur {1} ({2}), {3}</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Heap" xml:space="preserve">
+    <value>Tas</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Threads" xml:space="preserve">
+    <value>Threads</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ManagedId" xml:space="preserve">
+    <value>ID managé</value>
+  </data>
+  <data name="AddIns.Profiler.Report.OsId" xml:space="preserve">
+    <value>ID système</value>
+  </data>
+  <data name="AddIns.Profiler.Report.State" xml:space="preserve">
+    <value>État</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Exception" xml:space="preserve">
+    <value>Exception</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Stack" xml:space="preserve">
+    <value>Pile (cadre supérieur en premier)</value>
+  </data>
+  <data name="AddIns.Profiler.Settings.ScanContents" xml:space="preserve">
+    <value>Après un instantané du tas, lire aussi la mémoire du processus pour trouver les chaînes en double et les tableaux clairsemés (met à nouveau le processus en pause et écrit un vidage mémoire temporaire)</value>
+  </data>
+  <data name="AddIns.Profiler.Capture.ReadingContents" xml:space="preserve">
+    <value>Lecture du contenu du tas de {0}...</value>
+  </data>
+  <data name="AddIns.Profiler.Capture.ContentsFailed" xml:space="preserve">
+    <value>L'instantané du tas est enregistré, mais son contenu n'a pas pu être lu : {0}</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Contents" xml:space="preserve">
+    <value>Contenu</value>
+  </data>
+  <data name="AddIns.Profiler.Report.DuplicateStrings" xml:space="preserve">
+    <value>Chaînes en double</value>
+  </data>
+  <data name="AddIns.Profiler.Report.SparseArrays" xml:space="preserve">
+    <value>Tableaux clairsemés</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Value" xml:space="preserve">
+    <value>Valeur</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Length" xml:space="preserve">
+    <value>Longueur</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Copies" xml:space="preserve">
+    <value>Copies</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Wasted" xml:space="preserve">
+    <value>Gaspillé</value>
+  </data>
+  <data name="AddIns.Profiler.Report.EmptyElements" xml:space="preserve">
+    <value>Éléments vides</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ContentsNone" xml:space="preserve">
+    <value>Le contenu de cet instantané n'a pas été lu. Activez « lire aussi la mémoire du processus » dans les paramètres du profileur et capturez à nouveau pour voir les chaînes en double et les tableaux clairsemés.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ContentsSummary" xml:space="preserve">
+    <value>{0:N0} objets lus. Les chaînes en double gaspillent environ {1} ; les tableaux clairsemés environ {2}.</value>
+  </data>
+  <data name="AddIns.Profiler.Menu.ProfileDebugged" xml:space="preserve">
+    <value>Attacher le profileur de CPU au processus débogué</value>
+  </data>
+  <data name="AddIns.Profiler.Messages.NotDebugging" xml:space="preserve">
+    <value>Aucun programme n'est en cours de débogage.</value>
+  </data>
+  <data name="AddIns.Profiler.Capture.DebuggedProcessStopped" xml:space="preserve">
+    <value>Le processus {0} est arrêté sur un point d'arrêt dans le débogueur : la capture n'enregistre rien tant qu'il ne reprend pas. Continuer quand même ?</value>
+  </data>
+  <data name="AddIns.Profiler.Menu.ProfileProjectAllocations" xml:space="preserve">
+    <value>Profiler les allocations du projet actuel</value>
+  </data>
+  <data name="AddIns.Profiler.Menu.Settings" xml:space="preserve">
+    <value>Paramètres du profileur...</value>
+  </data>
+  <data name="AddIns.Profiler.Settings.Title" xml:space="preserve">
+    <value>Paramètres du profileur</value>
+  </data>
+  <data name="AddIns.Profiler.Settings.Retained" xml:space="preserve">
+    <value>Captures à conserver (les plus anciennes terminées sont supprimées au début d'une nouvelle capture) :</value>
+  </data>
+  <data name="AddIns.Profiler.Settings.LargeMb" xml:space="preserve">
+    <value>Demander avant d'ouvrir une capture d'au moins ce nombre de Mo :</value>
+  </data>
+  <data name="AddIns.Profiler.Settings.Folder" xml:space="preserve">
+    <value>Stocker les captures dans (vide : .od/profiling dans le dossier de la solution) :</value>
+  </data>
+  <data name="AddIns.Profiler.Settings.Browse" xml:space="preserve">
+    <value>Parcourir...</value>
+  </data>
+  <data name="AddIns.Profiler.Settings.Invalid" xml:space="preserve">
+    <value>Saisissez un nombre entier supérieur ou égal à 1.</value>
+  </data>
+  <data name="AddIns.Profiler.Capture.DebuggerStopped" xml:space="preserve">
+    <value>Le débogueur est arrêté sur un point d'arrêt. Si le processus choisi est celui qui est débogué, il est en pause : la capture n'enregistre rien tant qu'il ne reprend pas. Continuer quand même ?</value>
+  </data>
+  <data name="AddIns.Profiler.Report.LargeCapture" xml:space="preserve">
+    <value>Cette capture fait {0}. Son ouverture nécessite plusieurs fois cette quantité de mémoire et peut prendre du temps. L'ouvrir quand même ?</value>
+  </data>
+  <data name="AddIns.Profiler.Report.NotOpened" xml:space="preserve">
+    <value>La capture n'a pas été ouverte.</value>
+  </data>
+  <data name="AddIns.Profiler.Menu.AttachPort" xml:space="preserve">
+    <value>Attacher au port de diagnostic...</value>
+  </data>
+  <data name="AddIns.Profiler.Port.Title" xml:space="preserve">
+    <value>Attacher au port de diagnostic</value>
+  </data>
+  <data name="AddIns.Profiler.Port.Prompt" xml:space="preserve">
+    <value>Écoute à cette adresse de port de diagnostic. Le programme s'y connecte à son démarrage ; il peut donc s'exécuter dans un conteneur, sur une autre machine via un socket redirigé, ou sous un gestionnaire de services.</value>
+  </data>
+  <data name="AddIns.Profiler.Port.Address" xml:space="preserve">
+    <value>Adresse :</value>
+  </data>
+  <data name="AddIns.Profiler.Port.StartWith" xml:space="preserve">
+    <value>Démarrez le programme avec cette variable d'environnement (retirez ,suspend pour ne pas le suspendre au démarrage) :</value>
+  </data>
+  <data name="AddIns.Profiler.Port.ModeCpu" xml:space="preserve">
+    <value>Utilisation du CPU</value>
+  </data>
+  <data name="AddIns.Profiler.Port.ModeAllocation" xml:space="preserve">
+    <value>Allocations de mémoire</value>
+  </data>
+  <data name="AddIns.Profiler.Port.Listen" xml:space="preserve">
+    <value>Écouter</value>
+  </data>
+  <data name="AddIns.Profiler.Capture.Waiting" xml:space="preserve">
+    <value>En attente de la connexion d'un programme à {0}...</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Counters" xml:space="preserve">
+    <value>Compteurs</value>
+  </data>
+  <data name="AddIns.Profiler.Report.NoCounters" xml:space="preserve">
+    <value>Cette capture ne contient aucun compteur d'exécution. Les captures faites par cette version les enregistrent ; les plus anciennes non.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ExportCsv" xml:space="preserve">
+    <value>Exporter au format CSV...</value>
+  </data>
+  <data name="AddIns.Profiler.FileFilter.Csv" xml:space="preserve">
+    <value>Fichiers CSV (*.csv)</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Exported" xml:space="preserve">
+    <value>Exporté vers {0}.</value>
+  </data>
+  <data name="AddIns.Profiler.Menu.AttachAllocation" xml:space="preserve">
+    <value>Attacher le profileur d'allocations au processus...</value>
+  </data>
+  <data name="AddIns.Profiler.Attach.AllocationPrompt" xml:space="preserve">
+    <value>Sélectionnez un processus .NET en cours d'exécution dont enregistrer les allocations :</value>
+  </data>
+  <data name="AddIns.Profiler.Attach.StartRecording" xml:space="preserve">
+    <value>Démarrer l'enregistrement</value>
+  </data>
+  <data name="AddIns.Profiler.Capture.RecordingAllocations" xml:space="preserve">
+    <value>Enregistrement des allocations... {0}</value>
+  </data>
+  <data name="AddIns.Profiler.Report.TotalSize" xml:space="preserve">
+    <value>Total (Ko)</value>
+  </data>
+  <data name="AddIns.Profiler.Report.SelfSize" xml:space="preserve">
+    <value>Propre (Ko)</value>
+  </data>
+  <data name="AddIns.Profiler.Report.StatusAllocation" xml:space="preserve">
+    <value>{0:N0} échantillons d'allocation, environ {1:N0} Ko alloués, {2}.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.AllocationNote" xml:space="preserve">
+    <value>Données échantillonnées : le runtime signale un échantillon environ tous les 100 Ko alloués ; les tailles sont donc des estimations et les petites allocations peuvent être manquées.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.SelfChange" xml:space="preserve">
+    <value>Variation propre</value>
+  </data>
+  <data name="AddIns.Profiler.Report.TotalChange" xml:space="preserve">
+    <value>Variation totale</value>
+  </data>
+  <data name="AddIns.Profiler.Report.NotFound" xml:space="preserve">
+    <value>'{0}' est introuvable dans l'arborescence des appels.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.PercentOfHeap" xml:space="preserve">
+    <value>% du tas</value>
+  </data>
+  <data name="AddIns.Profiler.Report.RangeSelected" xml:space="preserve">
+    <value>{0:N2} s à {1:N2} s</value>
+  </data>
+  <data name="AddIns.Profiler.Report.RangeWhole" xml:space="preserve">
+    <value>capture entière</value>
+  </data>
+  <data name="AddIns.Profiler.Report.SamplingNote" xml:space="preserve">
+    <value>Données échantillonnées : les pondérations sont des nombres d'échantillons, pas des nombres d'appels ou des durées exacts.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.SelfMs" xml:space="preserve">
+    <value>Propre (ms)</value>
+  </data>
+  <data name="AddIns.Profiler.Report.SelfPercent" xml:space="preserve">
+    <value>Propre %</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ShowCallerCallee" xml:space="preserve">
+    <value>Afficher appelant/appelé</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Size" xml:space="preserve">
+    <value>Taille</value>
+  </data>
+  <data name="AddIns.Profiler.Report.SizeDiff" xml:space="preserve">
+    <value>Différence de taille</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Status" xml:space="preserve">
+    <value>{0:N0} échantillons, {1:N0} ms de temps de thread échantillonné, {2}.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.StopComparing" xml:space="preserve">
+    <value>Arrêter la comparaison</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Thread" xml:space="preserve">
+    <value>Thread :</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ThreadN" xml:space="preserve">
+    <value>Thread {0}</value>
+  </data>
+  <data name="AddIns.Profiler.Report.TotalMs" xml:space="preserve">
+    <value>Total (ms)</value>
+  </data>
+  <data name="AddIns.Profiler.Report.TotalPercent" xml:space="preserve">
+    <value>Total %</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Type" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="AddIns.Profiler.ReportViewTitle" xml:space="preserve">
+    <value>Rapport du profileur</value>
+  </data>
+  <data name="AddIns.Profiler.Report.FindNext" xml:space="preserve">
+    <value>Correspondance suivante (Entrée, F3)</value>
+  </data>
+  <data name="AddIns.Profiler.Report.FindPrevious" xml:space="preserve">
+    <value>Correspondance précédente (Maj+Entrée, Maj+F3)</value>
+  </data>
+  <data name="AddIns.Profiler.Report.FindResults" xml:space="preserve">
+    <value>{0} sur {1}</value>
+  </data>
+  <data name="AddIns.Profiler.Report.FindNoResults" xml:space="preserve">
+    <value>Aucun résultat</value>
+  </data>
+  <data name="AddIns.Profiler.Report.FindTooltip" xml:space="preserve">
+    <value>Rechercher dans l'arborescence des appels (Ctrl+F)</value>
+  </data>
+  <data name="AddIns.Profiler.Report.FilterTypes" xml:space="preserve">
+    <value>Filtrer les types par nom</value>
+  </data>
+  <data name="AddIns.Profiler.Report.View" xml:space="preserve">
+    <value>Affichage</value>
+  </data>
+  <data name="AddIns.Profiler.Report.RingDiagram" xml:space="preserve">
+    <value>Diagramme en anneau</value>
+  </data>
+  <data name="AddIns.Profiler.Report.PathToRoot" xml:space="preserve">
+    <value>Chemin vers la racine</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ReferencedBy" xml:space="preserve">
+    <value>Référencé par</value>
+  </data>
+  <data name="AddIns.Profiler.Report.References" xml:space="preserve">
+    <value>Références</value>
+  </data>
+  <data name="AddIns.Profiler.Report.PathNone" xml:space="preserve">
+    <value>Aucun chemin : ces objets ne sont pas accessibles depuis une racine GC et attendent seulement d'être collectés.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.PathRoot" xml:space="preserve">
+    <value>Racine GC ({0})</value>
+  </data>
+  <data name="AddIns.Profiler.Report.NoGraph" xml:space="preserve">
+    <value>Cette capture n'a pas de graphe de références ; seule la table des types est disponible.</value>
+  </data>
+  <data name="AddIns.Profiler.Menu.Sessions" xml:space="preserve">
+    <value>Sessions de profilage...</value>
+  </data>
+  <data name="AddIns.Profiler.Sessions.Title" xml:space="preserve">
+    <value>Sessions de profilage</value>
+  </data>
+  <data name="AddIns.Profiler.Sessions.Kind" xml:space="preserve">
+    <value>Genre</value>
+  </data>
+  <data name="AddIns.Profiler.Sessions.KindCpu" xml:space="preserve">
+    <value>CPU</value>
+  </data>
+  <data name="AddIns.Profiler.Sessions.KindHeap" xml:space="preserve">
+    <value>Tas</value>
+  </data>
+  <data name="AddIns.Profiler.Sessions.Started" xml:space="preserve">
+    <value>Démarrée</value>
+  </data>
+  <data name="AddIns.Profiler.Sessions.Status" xml:space="preserve">
+    <value>État</value>
+  </data>
+  <data name="AddIns.Profiler.Sessions.Open" xml:space="preserve">
+    <value>Ouvrir</value>
+  </data>
+  <data name="AddIns.Profiler.Sessions.Reveal" xml:space="preserve">
+    <value>Afficher dans le dossier</value>
+  </data>
+  <data name="AddIns.Profiler.Sessions.Delete" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="AddIns.Profiler.Sessions.Empty" xml:space="preserve">
+    <value>Aucune session de profilage n'a encore été enregistrée.</value>
+  </data>
+  <data name="AddIns.Profiler.Sessions.DeleteConfirm" xml:space="preserve">
+    <value>Supprimer la session sélectionnée et son fichier de capture ?</value>
+  </data>
+  <data name="AddIns.Profiler.Report.GoToSource" xml:space="preserve">
+    <value>Atteindre la source</value>
+  </data>
+  <data name="AddIns.Profiler.Report.SourceNotFound" xml:space="preserve">
+    <value>La source de '{0}' est introuvable dans la solution ouverte.</value>
+  </data>
+  <data name="AddIns.Profiler.Messages.NoTestsSelected" xml:space="preserve">
+    <value>Sélectionnez d'abord les tests à profiler.</value>
+  </data>
+  <data name="AddIns.Profiler.Messages.TestsFromOneProject" xml:space="preserve">
+    <value>Sélectionnez des tests d'un seul projet de test à profiler.</value>
+  </data>
+  <data name="AddIns.Profiler.Messages.TestsNotSupported" xml:space="preserve">
+    <value>Seuls les projets de test exécutés sur Microsoft.Testing.Platform peuvent être profilés.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Instances" xml:space="preserve">
+    <value>Instances</value>
+  </data>
+  <data name="AddIns.Profiler.Report.RetainedSize" xml:space="preserve">
+    <value>Taille retenue</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Address" xml:space="preserve">
+    <value>Adresse</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Insights" xml:space="preserve">
+    <value>Informations</value>
+  </data>
+  <data name="AddIns.Profiler.Report.LargestRetainers" xml:space="preserve">
+    <value>Principaux retenteurs</value>
+  </data>
+  <data name="AddIns.Profiler.Report.HandlerTargets" xml:space="preserve">
+    <value>Cibles des gestionnaires d'événements</value>
+  </data>
+  <data name="AddIns.Profiler.Report.HandlersNote" xml:space="preserve">
+    <value>Objets que les délégués (gestionnaires d'événements et rappels) maintiennent en vie. De nombreux gestionnaires sur un type qui retient beaucoup d'objets sont l'endroit où chercher des abonnements jamais supprimés. Les délégués sont reconnus par le nom de leur type.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.InsightsNote" xml:space="preserve">
+    <value>Les chaînes en double et les tableaux clairsemés ne sont pas signalés : un instantané du tas liste les objets et les références entre eux, pas leur contenu.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Handlers" xml:space="preserve">
+    <value>Gestionnaires</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.PanelName" xml:space="preserve">
+    <value>Clavier</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Description" xml:space="preserve">
+    <value>Attribuez des raccourcis clavier aux commandes, modifiez-les ou supprimez-les. Les modifications s'appliquent lorsque vous cliquez sur OK.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Search" xml:space="preserve">
+    <value>Rechercher des commandes ou des raccourcis</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Filter.All" xml:space="preserve">
+    <value>Tous</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Filter.Customized" xml:space="preserve">
+    <value>Personnalisés</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Filter.Unassigned" xml:space="preserve">
+    <value>Non attribués</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Filter.Conflicts" xml:space="preserve">
+    <value>Conflits</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Column.Command" xml:space="preserve">
+    <value>Commande</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Column.Shortcut" xml:space="preserve">
+    <value>Raccourci</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Column.Default" xml:space="preserve">
+    <value>Par défaut</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Column.Scope" xml:space="preserve">
+    <value>Portée</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.None" xml:space="preserve">
+    <value>(aucun)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.BuiltIn" xml:space="preserve">
+    <value>intégré</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Selected" xml:space="preserve">
+    <value>Raccourci pour « {0} »</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Locations" xml:space="preserve">
+    <value>Apparaît dans : {0}</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Capture.Prompt" xml:space="preserve">
+    <value>Appuyez sur un raccourci... (un second crée une séquence de touches, Retour arrière efface)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Add" xml:space="preserve">
+    <value>Ajouter</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Add.Tooltip" xml:space="preserve">
+    <value>Ajouter ce raccourci et conserver ceux que la commande possède</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Assign" xml:space="preserve">
+    <value>Attribuer</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Remove" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Reset" xml:space="preserve">
+    <value>Réinitialiser</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.ResetAll" xml:space="preserve">
+    <value>Tout réinitialiser</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Reassign" xml:space="preserve">
+    <value>Réattribuer</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.ConflictWith" xml:space="preserve">
+    <value>{0} est aussi utilisé par {1}.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Shadows" xml:space="preserve">
+    <value>{0} est aussi utilisé par {1} dans une autre portée ; le contrôle l'emporte tant qu'il a le focus.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Workbench" xml:space="preserve">
+    <value>Espace de travail</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.ResetAllQuestion" xml:space="preserve">
+    <value>Supprimer toutes les modifications de raccourcis clavier et revenir aux valeurs par défaut ?</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Group.Toolbars" xml:space="preserve">
+    <value>Barres d'outils</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Group.Pads" xml:space="preserve">
+    <value>Fenêtres</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Group.Tools" xml:space="preserve">
+    <value>Outils</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.SearchByShortcut" xml:space="preserve">
+    <value>Par raccourci</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.SearchByShortcut.Tooltip" xml:space="preserve">
+    <value>Appuyez sur un raccourci dans la zone de recherche pour lister les commandes qui l'utilisent.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Unknown.Header" xml:space="preserve">
+    <value>Raccourcis des commandes non chargées ({0})</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Import" xml:space="preserve">
+    <value>Importer...</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Export" xml:space="preserve">
+    <value>Exporter...</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Import.Summary" xml:space="preserve">
+    <value>Le fichier modifie {0} raccourci(s). Non importés : {1} pour des commandes indisponibles ou intégrées, {2} qui ne sont pas des raccourcis valides. {3} commande(s) partageraient alors un raccourci avec une autre commande.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Import.Question" xml:space="preserve">
+    <value>Les importer ? Les modifications s'appliquent lorsque vous cliquez sur OK.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Import.Failed" xml:space="preserve">
+    <value>Le fichier n'a pas pu être lu : {0}</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Export.Failed" xml:space="preserve">
+    <value>Le fichier n'a pas pu être écrit : {0}</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.AndMore" xml:space="preserve">
+    <value>et {0} de plus</value>
+  </data>
+  <data name="XML.MainMenu.ToolMenu.WorkspaceTrust" xml:space="preserve">
+    <value>&amp;Approbation de l'espace de travail…</value>
+  </data>
+  <data name="WorkspaceTrust.Title" xml:space="preserve">
+    <value>Approbation de l'espace de travail</value>
+  </data>
+  <data name="WorkspaceTrust.RestrictedMode" xml:space="preserve">
+    <value>Mode restreint</value>
+  </data>
+  <data name="WorkspaceTrust.TrustFolder" xml:space="preserve">
+    <value>Approuver le dossier</value>
+  </data>
+  <data name="WorkspaceTrust.TrustParentFolder" xml:space="preserve">
+    <value>Approuver le dossier parent</value>
+  </data>
+  <data name="WorkspaceTrust.Prompt.Caption" xml:space="preserve">
+    <value>Faites-vous confiance aux auteurs de ce dossier ?</value>
+  </data>
+  <data name="WorkspaceTrust.Prompt.Text" xml:space="preserve">
+    <value>OpenDevelop s'apprête à ouvrir une solution depuis :
+
+{0}
+
+Les outils de génération, analyseurs, concepteurs, débogueurs et hôtes de test peuvent exécuter du code se trouvant dans ce dossier. En mode restreint, OpenDevelop est un éditeur de texte avec une coloration syntaxique de base pour cette solution : pas de complétion de code ni d'autre analyse sémantique, pas de concepteurs (affichage du code uniquement), pas de génération, d'exécution, de débogage ni de tests, pas d'analyseurs ni de générateurs de source, et pas de terminaux.
+
+N'approuvez le dossier que si vous savez d'où il provient.</value>
+  </data>
+  <data name="WorkspaceTrust.StatusMessage" xml:space="preserve">
+    <value>Mode restreint : affichage du code avec coloration syntaxique de base uniquement ; l'analyse sémantique, les concepteurs, la génération, l'exécution, le débogage, les tests et les terminaux sont désactivés. Outils &gt; Approbation de l'espace de travail permet de le modifier.</value>
+  </data>
+  <data name="WorkspaceTrust.Badge.ToolTip" xml:space="preserve">
+    <value>Mode restreint : affichage du code avec coloration syntaxique de base uniquement. L'analyse sémantique, les concepteurs, la génération, l'exécution, le débogage, les tests et les terminaux sont désactivés. Cliquez pour gérer l'approbation de l'espace de travail.</value>
+  </data>
+  <data name="WorkspaceTrust.Window.Heading" xml:space="preserve">
+    <value>Dossiers approuvés (le code de ces dossiers peut être généré, exécuté et analysé) :</value>
+  </data>
+  <data name="WorkspaceTrust.Window.RevokeSelected" xml:space="preserve">
+    <value>Révoquer la sélection</value>
+  </data>
+  <data name="WorkspaceTrust.Window.RevokeAll" xml:space="preserve">
+    <value>Tout révoquer</value>
+  </data>
+  <data name="WorkspaceTrust.Window.TrustCurrent" xml:space="preserve">
+    <value>Approuver l'espace de travail actuel...</value>
+  </data>
+  <data name="WorkspaceTrust.Window.StatusDisabled" xml:space="preserve">
+    <value>L'approbation de l'espace de travail est désactivée (OD_WORKSPACE_TRUST=0) : tous les dossiers sont traités comme approuvés.</value>
+  </data>
+  <data name="WorkspaceTrust.Window.StatusNoSolution" xml:space="preserve">
+    <value>Aucune solution n'est ouverte.</value>
+  </data>
+  <data name="WorkspaceTrust.Window.StatusOpen" xml:space="preserve">
+    <value>Espace de travail ouvert : {0}</value>
+  </data>
+  <data name="WorkspaceTrust.Window.StateTrusted" xml:space="preserve">
+    <value>Approuvé.</value>
+  </data>
+  <data name="WorkspaceTrust.Window.StateRestricted" xml:space="preserve">
+    <value>Mode restreint.</value>
+  </data>
+  <data name="WorkspaceTrust.Window.RevokedNote" xml:space="preserve">
+    <value>L'espace de travail ouvert reste approuvé pour cette session. La révocation prend effet après le redémarrage d'OpenDevelop.</value>
+  </data>
+  <data name="WorkspaceTrust.NotAvailable" xml:space="preserve">
+    <value>L'approbation de l'espace de travail n'est pas disponible.</value>
+  </data>
+  <data name="WorkspaceTrust.Denied.LoadAnalyzers" xml:space="preserve">
+    <value>Le chargement des analyseurs et des générateurs de source est désactivé, car cet espace de travail est en mode restreint. Utilisez Outils &gt; Approbation de l'espace de travail pour l'approuver.</value>
+  </data>
+  <data name="WorkspaceTrust.Denied.ExecuteBuild" xml:space="preserve">
+    <value>La restauration et la génération sont désactivées, car cet espace de travail est en mode restreint. Utilisez Outils &gt; Approbation de l'espace de travail pour l'approuver.</value>
+  </data>
+  <data name="WorkspaceTrust.Denied.RunProgram" xml:space="preserve">
+    <value>L'exécution, le débogage et les tests sont désactivés, car cet espace de travail est en mode restreint. Utilisez Outils &gt; Approbation de l'espace de travail pour l'approuver.</value>
+  </data>
+  <data name="WorkspaceTrust.Denied.LoadProjectAssemblies" xml:space="preserve">
+    <value>Le chargement des assemblys du projet dans un concepteur est désactivé, car cet espace de travail est en mode restreint. Utilisez Outils &gt; Approbation de l'espace de travail pour l'approuver.</value>
+  </data>
+  <data name="WorkspaceTrust.Denied.LaunchTerminal" xml:space="preserve">
+    <value>Le démarrage d'un terminal est désactivé, car cet espace de travail est en mode restreint. Utilisez Outils &gt; Approbation de l'espace de travail pour l'approuver.</value>
+  </data>
+  <data name="WorkspaceTrust.Denied.SemanticAnalysis" xml:space="preserve">
+    <value>L'analyse sémantique est désactivée, car cet espace de travail est en mode restreint. Utilisez Outils &gt; Approbation de l'espace de travail pour l'approuver.</value>
+  </data>
+  <data name="WorkspaceTrust.Denied.Default" xml:space="preserve">
+    <value>Cette opération est désactivée, car cet espace de travail est en mode restreint. Utilisez Outils &gt; Approbation de l'espace de travail pour l'approuver.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.PanelName" xml:space="preserve">
+    <value>Sous macOS</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.GroupBox" xml:space="preserve">
+    <value>Intégration poussée</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.EnableCheckBox" xml:space="preserve">
+    <value>Utiliser la barre de menus macOS et une barre de titre fusionnée</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.Description" xml:space="preserve">
+    <value>Les menus passent dans la barre de menus en haut de l'écran, et les boutons de fermeture, de réduction et de zoom de la fenêtre se placent sur sa propre ligne supérieure, ce qui économise de l'espace. Prend effet immédiatement.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.BackdropCheckBox" xml:space="preserve">
+    <value>Arrière-plan de fenêtre en verre dépoli</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.BackdropDescription" xml:space="preserve">
+    <value>Votre bureau apparaît légèrement à travers la barre de titre, les barres d'outils et les espaces entre les volets. Les éditeurs de code, les menus et les listes restent opaques. L'activer prend effet après le redémarrage d'OpenDevelop ; tout le reste prend effet immédiatement.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.NativeTextCheckBox" xml:space="preserve">
+    <value>Dessiner le texte à la manière de macOS</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.NativeTextDescription" xml:space="preserve">
+    <value>Le texte est dessiné par macOS lui-même, ce qui le rend aussi net et aussi épais que dans les autres applications Mac. Désactivez cette option pour utiliser le dessin propre à OpenDevelop sur tous les systèmes. La modification s'applique immédiatement.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialLabel" xml:space="preserve">
+    <value>Effet de verre :</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialMica" xml:space="preserve">
+    <value>Mica : léger, presque opaque</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialMicaAlt" xml:space="preserve">
+    <value>Mica Alt : léger, un peu plus sombre</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialAcrylic" xml:space="preserve">
+    <value>Acrylique : dépoli</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialThinAcrylic" xml:space="preserve">
+    <value>Acrylique fin : le plus transparent</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.Unsupported" xml:space="preserve">
+    <value>Cette option n'est disponible que sous macOS.</value>
+  </data>
+  <data name="Output.Restore.Skipped" xml:space="preserve">
+    <value>Restauration ignorée : {0}</value>
+  </data>
+  <data name="Output.Restore.BackgroundStarted" xml:space="preserve">
+    <value>Restauration en arrière-plan démarrée : {0}</value>
+  </data>
+  <data name="Output.Restore.RequestedStarted" xml:space="preserve">
+    <value>Restauration demandée démarrée : {0}</value>
+  </data>
+  <data name="Output.Restore.Failed" xml:space="preserve">
+    <value>Échec de la restauration : {0}</value>
+  </data>
+  <data name="Output.Restore.Completed" xml:space="preserve">
+    <value>Restauration terminée : {0}</value>
+  </data>
+  <data name="Output.CodeCoverage.Building" xml:space="preserve">
+    <value>Génération de {0}...</value>
+  </data>
+  <data name="Output.CodeCoverage.Instrumenting" xml:space="preserve">
+    <value>Instrumentation de {0}...</value>
+  </data>
+  <data name="Output.UnitTesting.Running" xml:space="preserve">
+    <value>Exécution de {0} tests...</value>
+  </data>
+  <data name="Output.GtkDesigner.HostStarted" xml:space="preserve">
+    <value>Hôte démarré pour {0}</value>
+  </data>
+  <data name="Output.GtkDesigner.HostRecovered" xml:space="preserve">
+    <value>Hôte récupéré</value>
+  </data>
+  <data name="Output.GtkDesigner.ViewDisposed" xml:space="preserve">
+    <value>Vue du concepteur supprimée</value>
+  </data>
+  <data name="Output.WinForms.HostFailed" xml:space="preserve">
+    <value>Échec du démarrage de l'hôte de conception pour {0} : {1}</value>
+  </data>
+  <data name="Output.WinForms.HostRejected" xml:space="preserve">
+    <value>L'hôte de conception a rejeté {0} : {1}</value>
+  </data>
+  <data name="Output.WinForms.HostOpened" xml:space="preserve">
+    <value>Hôte de conception ouvert pour {0}</value>
+  </data>
+  <data name="Output.WinForms.HostDisposed" xml:space="preserve">
+    <value>Hôte de conception supprimé</value>
+  </data>
+  <data name="Output.WinForms.HostRecovered" xml:space="preserve">
+    <value>Hôte de conception récupéré pour {0}</value>
+  </data>
+  <data name="JavaScriptWorkspace.Open" xml:space="preserve">
+    <value>Ouvrir un dossier JavaScript/TypeScript...</value>
+  </data>
+  <data name="JavaScriptWorkspace.Close" xml:space="preserve">
+    <value>Fermer le dossier JavaScript/TypeScript</value>
+  </data>
+  <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
+    <value>Le dossier doit contenir package.json ou tsconfig.json.</value>
+  </data>
 </root>

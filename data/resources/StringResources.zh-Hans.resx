@@ -4195,7 +4195,7 @@
   </data>
   <data name="ICSharpCode.SharpDevelop.Services.AmbienceService.AmbienceNotFoundError" xml:space="preserve">
     <value>找不到当前的色调风格。
-请通过“选项 -> 外观效果”更改当前语言的色调风格。</value>
+请通过“选项 -&gt; 外观效果”更改当前语言的色调风格。</value>
   </data>
   <data name="ICSharpCode.TextEditor.Document.SearchReplaceManager.MarkAllDone" xml:space="preserve">
     <value>完成全部标记。</value>
@@ -11434,5 +11434,67 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   </data>
   <data name="MainWindow.Windows.ErrorList.Source.LiveAnalysisOnly" xml:space="preserve">
     <value>仅实时分析</value>
+  </data>
+  <data name="AddInManager2.AddInsView.NoTrustedRepositories" xml:space="preserve">
+    <value>尚未信任任何 GitHub 存储库。请在“工具 &gt; 选项 &gt; 插件 &gt; 受信任的存储库”中添加。</value>
+  </data>
+  <data name="AddInManager2.AddInsView.Refresh" xml:space="preserve">
+    <value>刷新</value>
+  </data>
+  <data name="AddInManager2.TrustedRepositories.AlreadyListed" xml:space="preserve">
+    <value>{0} 已在列表中。</value>
+  </data>
+  <data name="AddInManager2.TrustedRepositories.Description" xml:space="preserve">
+    <value>插件管理器会列出、安装和更新这些 GitHub 存储库（所有者/存储库）发布的插件。插件在 OpenDevelop 内运行，拥有您的全部权限：请只添加您信任其所有者的存储库。</value>
+  </data>
+  <data name="AddInManager2.TrustedRepositories.TrustWarning" xml:space="preserve">
+    <value>是否信任 GitHub 存储库 {0}？
+
+插件管理器将提供在那里发布的插件。插件在 OpenDevelop 内运行，拥有您的全部权限，您能做的事它都能做。只有在信任其所有者时才添加该存储库。</value>
+  </data>
+  <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
+    <value>此实例不支持安装插件。</value>
+  </data>
+  <data name="AddInManager2.UnsupportedOperatingSystem" xml:space="preserve">
+    <value>无法在此处安装 {0}：它仅支持 {1}，而当前系统是 {2}。</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.General.EnableLigaturesCheckBox" xml:space="preserve">
+    <value>启用字体连字(&amp;E)</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.ErrorCount" xml:space="preserve">
+    <value>${Count} 个错误</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.ErrorCount.One" xml:space="preserve">
+    <value>${Count} 个错误</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.WarningCount" xml:space="preserve">
+    <value>${Count} 个警告</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.WarningCount.One" xml:space="preserve">
+    <value>${Count} 个警告</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.MessageCount" xml:space="preserve">
+    <value>${Count} 条消息</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.MessageCount.One" xml:space="preserve">
+    <value>${Count} 条消息</value>
+  </data>
+  <data name="SharpDevelop.LanguageServer.GoToImplementation" xml:space="preserve">
+    <value>转到实现(&amp;I)</value>
+  </data>
+  <data name="SharpDevelop.LanguageServer.GoToTypeDefinition" xml:space="preserve">
+    <value>转到类型定义(&amp;Y)</value>
+  </data>
+  <data name="SharpDevelop.LanguageServer.FindCallers" xml:space="preserve">
+    <value>查找调用方(&amp;C)</value>
+  </data>
+  <data name="SharpDevelop.LanguageServer.FindCallees" xml:space="preserve">
+    <value>查找被调用的函数(&amp;L)</value>
+  </data>
+  <data name="SharpDevelop.LanguageServer.NothingFound" xml:space="preserve">
+    <value>语言服务在此位置未找到任何内容。</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.Markers.InlayHintsCheckBox" xml:space="preserve">
+    <value>显示内联参数和类型提示</value>
   </data>
 </root>

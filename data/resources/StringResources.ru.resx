@@ -7941,4 +7941,3600 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="MainWindow.Windows.ErrorList.Source.LiveAnalysisOnly" xml:space="preserve">
     <value>Только динамический анализ</value>
   </data>
+  <data name="AddInManager.ActionSuspend" xml:space="preserve">
+    <value>Приостановить</value>
+  </data>
+  <data name="AddInManager.ActionResume" xml:space="preserve">
+    <value>Возобновить</value>
+  </data>
+  <data name="AddInManager.StateSuspended" xml:space="preserve">
+    <value>Приостановлен</value>
+  </data>
+  <data name="AddInManager2.AddInsView.NoTrustedRepositories" xml:space="preserve">
+    <value>Доверенных репозиториев GitHub пока нет. Добавьте репозиторий в разделе Инструменты &gt; Параметры &gt; AddIns &gt; Доверенные репозитории.</value>
+  </data>
+  <data name="AddInManager2.AddInsView.Refresh" xml:space="preserve">
+    <value>Обновить</value>
+  </data>
+  <data name="AddInManager2.OptionPanel.Tree.TrustedRepositories" xml:space="preserve">
+    <value>Доверенные репозитории</value>
+  </data>
+  <data name="AddInManager2.TrustedRepositories.AlreadyListed" xml:space="preserve">
+    <value>{0} уже есть в списке.</value>
+  </data>
+  <data name="AddInManager2.TrustedRepositories.Description" xml:space="preserve">
+    <value>Менеджер плагинов показывает, устанавливает и обновляет плагины, выпущенные на GitHub этими репозиториями (владелец/репозиторий). Плагин работает внутри OpenDevelop со всеми вашими правами: добавляйте только репозитории, владельцам которых вы доверяете.</value>
+  </data>
+  <data name="AddInManager2.TrustedRepositories.TrustWarning" xml:space="preserve">
+    <value>Доверять репозиторию GitHub {0}?
+
+Менеджер плагинов будет предлагать плагины, выпущенные в нём. Плагин работает внутри OpenDevelop со всеми вашими правами, то есть может делать всё, что можете вы. Добавляйте репозиторий, только если доверяете его владельцу.</value>
+  </data>
+  <data name="AddInManager2.Details.ReleaseNotes" xml:space="preserve">
+    <value>Заметки о выпуске</value>
+  </data>
+  <data name="AddInManager2.Details.Tags" xml:space="preserve">
+    <value>Теги:</value>
+  </data>
+  <data name="AddInManager2.Preview" xml:space="preserve">
+    <value>Предварительная версия</value>
+  </data>
+  <data name="AddInManager2.UnsupportedArchitecture" xml:space="preserve">
+    <value>Установить {0} здесь нельзя: он поддерживает только процессоры {1}, а здесь {2}.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.PreviewFeatures.PanelName" xml:space="preserve">
+    <value>Предварительные функции</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.PreviewFeatures.Empty" xml:space="preserve">
+    <value>Ни одно установленное расширение не предоставляет предварительных функций.</value>
+  </data>
+  <data name="AddInManager2.SuspendDependentWarning" xml:space="preserve">
+    <value>Следующие установленные плагины зависят от «{0}»:
+
+{1}
+
+Пока этот плагин приостановлен, они работать не будут! Вы уверены, что хотите продолжить?</value>
+  </data>
+  <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
+    <value>Этот экземпляр не поддерживает установку плагинов.</value>
+  </data>
+  <data name="AddInManager2.UnsupportedOperatingSystem" xml:space="preserve">
+    <value>Установить {0} здесь нельзя: он поддерживает только {1}, а здесь {2}.</value>
+  </data>
+  <data name="ComponentInspector.ActionMenu.OnDesignSurfaceMenuItem" xml:space="preserve">
+    <value>На поверхности конструктора</value>
+  </data>
+  <data name="ComponentInspector.CastDialog.RememberCastCheckBox" xml:space="preserve">
+    <value>Запоминать приведение типа между сеансами?</value>
+  </data>
+  <data name="ComponentInspector.CastDialog.TypeIncompatibleMessage" xml:space="preserve">
+    <value>Тип приведения несовместим с типом объекта.</value>
+  </data>
+  <data name="ComponentInspector.ImagePanel.ControlDesignSurfaceLabel" xml:space="preserve">
+    <value>Поверхность конструктора элемента управления</value>
+  </data>
+  <data name="ComponentInspector.ObjectTreeOptionsPanel.ShowBaseClassCategoryCheckBox" xml:space="preserve">
+    <value>Показывать категории базовых классов</value>
+  </data>
+  <data name="ComponentInspector.ObjectTreeOptionsPanel.ShowObjectAsBaseClassCheckBox" xml:space="preserve">
+    <value>Показывать члены Object в категории базового класса</value>
+  </data>
+  <data name="ComponentInspector.ObjectTreeOptionsPanel.ShowPropertyAccessorsMethodsCheckBox" xml:space="preserve">
+    <value>Методы доступа к свойствам/событиям</value>
+  </data>
+  <data name="ComponentInspector.ProgressDialog.LoadingPreviouslyOpenedAssembliesDialogTitle" xml:space="preserve">
+    <value>Загрузка запомненных сборок</value>
+  </data>
+  <data name="ComponentInspector.TypeHandlerOptionsPanel.InformationLabel" xml:space="preserve">
+    <value>Обработчики типов показывают отмеченные ниже классы в более удобном виде, скрывая лишние подробности.</value>
+  </data>
+  <data name="CSharpBinding.Formatting.NoPresetSelectedMessage" xml:space="preserve">
+    <value>Набор параметров форматирования не выбран!</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.CodeCompletion.RefreshInsightOnComma" xml:space="preserve">
+    <value>Повторно открывать подсказку с лучшей перегрузкой при нажатии запятой</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.StopSolutionBuildAfterFirstFailureCheckBox" xml:space="preserve">
+    <value>Остановить сборку решения после первой ошибки</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabsGroupBox" xml:space="preserve">
+    <value>Вкладки документов</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabsPlacementLabel" xml:space="preserve">
+    <value>&amp;Расположение вкладок:</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabsPlacementTop" xml:space="preserve">
+    <value>Сверху</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabsPlacementLeft" xml:space="preserve">
+    <value>Слева</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabsPlacementRight" xml:space="preserve">
+    <value>Справа</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.PinnedTabsInSeparateRowCheckBox" xml:space="preserve">
+    <value>Показывать закреплённые вкладки в отдельной &amp;строке</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.ShowPinButtonOnUnpinnedTabsCheckBox" xml:space="preserve">
+    <value>Показывать &amp;кнопку закрепления на незакреплённых вкладках</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.WrapDocumentTabsCheckBox" xml:space="preserve">
+    <value>&amp;Переносить вкладки на несколько строк</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.PreviewNavigatedFilesCheckBox" xml:space="preserve">
+    <value>Открывать файлы при &amp;переходе (к определению, из результатов поиска, отладчика) в режиме предпросмотра</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.ShowTabCloseButtonCheckBox" xml:space="preserve">
+    <value>Показывать кнопку &amp;закрытия на вкладках</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.BoldSelectedTabCheckBox" xml:space="preserve">
+    <value>Выделять заголовок выбранной вкладки &amp;полужирным</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabColoringLabel" xml:space="preserve">
+    <value>&amp;Цвет вкладок по:</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabColoringNone" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabColoringProject" xml:space="preserve">
+    <value>Проекту</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabColoringFileExtension" xml:space="preserve">
+    <value>Расширению файла</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.MinTabWidthLabel" xml:space="preserve">
+    <value>&amp;Минимальная ширина вкладки:</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.MaxTabWidthLabel" xml:space="preserve">
+    <value>Ма&amp;ксимальная ширина вкладки (0 — без ограничения):</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.SortTabListByNameCheckBox" xml:space="preserve">
+    <value>Сортировать список вкладок по &amp;имени (вкладки слева или справа)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.GroupTabListByProjectCheckBox" xml:space="preserve">
+    <value>&amp;Группировать список вкладок по проекту (вкладки слева или справа)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.SelectStyle.PreviewSelectedFilesCheckBox" xml:space="preserve">
+    <value>Предпросмотр &amp;файлов, выбранных в панели «Проекты»</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.General.OpenLensCheckBox" xml:space="preserve">
+    <value>Показывать число ссылок и реализаций &amp;OpenLens</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.GroupBox" xml:space="preserve">
+    <value>Встроенное автодополнение</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.EnableCheckBox" xml:space="preserve">
+    <value>Предлагать код у курсора (Alt+\, принять — Tab)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.AutomaticCheckBox" xml:space="preserve">
+    <value>Предлагать также при паузе в наборе (каждый запрос расходует квоту агента)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.SourceLabel" xml:space="preserve">
+    <value>Источник:</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.FirstSource" xml:space="preserve">
+    <value>Первый доступный</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.NoSource" xml:space="preserve">
+    <value>Источник встроенного автодополнения не установлен (Codex предоставляет надстройка Chat).</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.Generating" xml:space="preserve">
+    <value>Создание...</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.General.EnableLigaturesCheckBox" xml:space="preserve">
+    <value>&amp;Включить лигатуры шрифта</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.General.ShowMinimapCheckBox" xml:space="preserve">
+    <value>Показывать миникарту</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.Markers.ShowHiddenDefinitionsCheckBox" xml:space="preserve">
+    <value>Показывать &amp;скрытые определения (только скобки)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.DarkTheme" xml:space="preserve">
+    <value>Тёмная тема IDE:</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.Description" xml:space="preserve">
+    <value>Применяется к файлам, подсвечиваемым грамматиками TextMate (сейчас Razor). Используемая тема зависит от светлого или тёмного оформления IDE.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.GroupHeader" xml:space="preserve">
+    <value>Тема подсветки синтаксиса</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.LightTheme" xml:space="preserve">
+    <value>Светлая тема IDE:</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.NewFromCurrent" xml:space="preserve">
+    <value>Копировать текущую...</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.EditColours" xml:space="preserve">
+    <value>Изменить цвета...</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.EditorTitle" xml:space="preserve">
+    <value>Цвета темы {0}</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Item" xml:space="preserve">
+    <value>Элемент</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Foreground" xml:space="preserve">
+    <value>Цвет (#RRGGBB, пусто — цвет темы)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Bold" xml:space="preserve">
+    <value>Полужирный</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Reset" xml:space="preserve">
+    <value>Сбросить</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.InvalidColour" xml:space="preserve">
+    <value>«{0}» — недопустимый цвет для {1}. Используйте #RRGGBB или оставьте поле пустым, чтобы взять цвет темы.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.PanelName" xml:space="preserve">
+    <value>Пользовательские темы синтаксиса</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Description" xml:space="preserve">
+    <value>Ваши собственные темы синтаксиса, каждая под своим именем. Чтобы создать тему, импортируйте файл Visual Studio .vssettings или .vstheme либо цветовую тему VS Code (.json); выберите её в разделе «Тема синтаксиса».</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Import" xml:space="preserve">
+    <value>Импорт...</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Rename" xml:space="preserve">
+    <value>Переименовать...</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Delete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.NamePrompt" xml:space="preserve">
+    <value>Название темы:</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.DeleteQuestion" xml:space="preserve">
+    <value>Удалить тему синтаксиса «{0}»?</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.PanelName" xml:space="preserve">
+    <value>Тема синтаксиса</value>
+  </data>
+  <data name="Dialog.ProjectOptions.Build.BaseIntermediateOutputPath" xml:space="preserve">
+    <value>Базовый путь промежуточного вывода:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.Build.IntermediateOutputPath" xml:space="preserve">
+    <value>Путь промежуточного вывода:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.ProjectImports.Title" xml:space="preserve">
+    <value>Импорты на уровне проекта</value>
+  </data>
+  <data name="Dialog.WindowLayouts.DeleteQuestion" xml:space="preserve">
+    <value>Удалить макет «{0}»?</value>
+  </data>
+  <data name="Dialog.WindowLayouts.Empty" xml:space="preserve">
+    <value>Сохранённых макетов нет. Чтобы сохранить текущее расположение окон под именем, выберите Окно &gt; Сохранить макет окон.</value>
+  </data>
+  <data name="Dialog.WindowLayouts.ManageTitle" xml:space="preserve">
+    <value>Управление макетами окон</value>
+  </data>
+  <data name="Dialog.WindowLayouts.NameExists" xml:space="preserve">
+    <value>Макет с именем «{0}» уже существует.</value>
+  </data>
+  <data name="Dialog.WindowLayouts.NameLabel" xml:space="preserve">
+    <value>Название макета:</value>
+  </data>
+  <data name="Dialog.WindowLayouts.OverwriteQuestion" xml:space="preserve">
+    <value>Макет с именем «{0}» уже существует. Заменить его текущим расположением?</value>
+  </data>
+  <data name="Dialog.WindowLayouts.RecoveredName" xml:space="preserve">
+    <value>Восстановленный макет {0}</value>
+  </data>
+  <data name="Dialog.WindowLayouts.RenameTitle" xml:space="preserve">
+    <value>Переименование макета окон</value>
+  </data>
+  <data name="Dialog.WindowLayouts.ResetQuestion" xml:space="preserve">
+    <value>Вернуть «{0}» к расположению, поставляемому с OpenDevelop? Ваши сохранённые макеты останутся.</value>
+  </data>
+  <data name="Dialog.WindowLayouts.SaveTitle" xml:space="preserve">
+    <value>Сохранение макета окон</value>
+  </data>
+  <data name="Hornung.ResourceToolkit.UnusedResourceKeys.HideICSharpCodeCoreHostResourcesTitle" xml:space="preserve">
+    <value>Скрыть ресурсы хост-приложения ICSharpCode.Core</value>
+  </data>
+  <data name="Hornung.ResourceToolkit.UnusedResourceKeys.HideICSharpCodeCoreHostResourcesTooltip" xml:space="preserve">
+    <value>Если флажок установлен, ключи ресурсов из файла ресурсов хост-приложения ICSharpCode.Core не отображаются в списке.</value>
+  </data>
+  <data name="Hornung.ResourceToolkit.UnusedResourceKeys.NotFound" xml:space="preserve">
+    <value>Неиспользуемые ключи ресурсов во всём решении не найдены.</value>
+  </data>
+  <data name="ICSharpCode.Refactoring.NoClassOrOverridableSymbolUnderCursorError" xml:space="preserve">
+    <value>Выбранный элемент не является классом или переопределяемым членом, поэтому производные символы показать нельзя.</value>
+  </data>
+  <data name="ICSharpCode.SharpDevelop.Commands.RunCompile.LanguageBindingCantCompileFileError" xml:space="preserve">
+    <value>Языковая привязка ${LanguageBinding} не может скомпилировать ${FileName}.</value>
+  </data>
+  <data name="ICSharpCode.SharpDevelop.FormDesigner.DesignPanel.RootDesignerNotWindowsFormsError" xml:space="preserve">
+    <value>Корневой конструктор не поддерживает технологию представления Windows Forms.</value>
+  </data>
+  <data name="ICSharpCode.SharpDevelop.FormDesigner.Hosts.DefaultDesignerHost.ExceptionDuringComponentCreationError" xml:space="preserve">
+    <value>Исключение при создании компонента для конструктора форм (компонент вызвал исключение в конструкторе).
+ЭТО НЕ ВЛИЯЕТ НА ИСХОДНЫЙ КОД.</value>
+  </data>
+  <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.ReferenceOutputAssembly" xml:space="preserve">
+    <value>Ссылка на сборку</value>
+  </data>
+  <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.ReferenceOutputAssembly.Description" xml:space="preserve">
+    <value>Если значение false, эта ссылка задаёт только зависимость по порядку сборки и не приводит к подключению сборки.</value>
+  </data>
+  <data name="ICSharpCode.SharpDevelop.Services.AmbienceService.AmbienceNotFoundError" xml:space="preserve">
+    <value>Текущая среда не найдена.
+Перейдите в «Параметры-&gt;Визуальный стиль» и измените текущую среду языка.</value>
+  </data>
+  <data name="ICSharpCode.UnitTesting.VsTestLearnMore" xml:space="preserve">
+    <value>Как переключить</value>
+  </data>
+  <data name="ICSharpCode.UnitTesting.VsTestNotSupported" xml:space="preserve">
+    <value>{0}: проекты VSTest здесь запускать нельзя. Панели модульных тестов нужна Microsoft.Testing.Platform.</value>
+  </data>
+  <data name="ICSharpCode.WebProjectOptionsPanel.NoProjectUrlOrProgramAction" xml:space="preserve">
+    <value>Внешняя программа или URL не указаны. Проверьте веб-сервер на вкладке «Веб» в свойствах проекта.</value>
+  </data>
+  <data name="ICSharpCode.WixBinding.WixPubcaExtensionTitle" xml:space="preserve">
+    <value>Расширение COM+ и очереди сообщений (pubca)</value>
+  </data>
+  <data name="ILSpy.Toolbar.Back" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="ILSpy.Toolbar.OpenAssembly" xml:space="preserve">
+    <value>Открыть сборку...</value>
+  </data>
+  <data name="ILSpy.ModuleTab" xml:space="preserve">
+    <value>Модуль</value>
+  </data>
+  <data name="ILSpy.LayoutName" xml:space="preserve">
+    <value>Макет ILSpy</value>
+  </data>
+  <data name="ILSpy.Toolbar.Forward" xml:space="preserve">
+    <value>Вперёд</value>
+  </data>
+  <data name="ILSpy.Toolbar.ReloadAssemblies" xml:space="preserve">
+    <value>Перезагрузить все сборки</value>
+  </data>
+  <data name="ILSpy.Toolbar.SortAssemblies" xml:space="preserve">
+    <value>Сортировать список сборок по имени</value>
+  </data>
+  <data name="ILSpy.Toolbar.CollapseTreeNodes" xml:space="preserve">
+    <value>Свернуть узлы дерева</value>
+  </data>
+  <data name="ILSpy.Toolbar.SearchAssemblies" xml:space="preserve">
+    <value>Поиск по сборкам</value>
+  </data>
+  <data name="ILSpy.Toolbar.ShowPublicOnly" xml:space="preserve">
+    <value>Показывать открытые типы и члены</value>
+  </data>
+  <data name="ILSpy.Toolbar.ShowPublicAndInternal" xml:space="preserve">
+    <value>Показывать открытые и внутренние типы и члены</value>
+  </data>
+  <data name="ILSpy.Toolbar.ShowAll" xml:space="preserve">
+    <value>Показывать все типы и члены</value>
+  </data>
+  <data name="ILSpy.Toolbar.SelectAssemblyList" xml:space="preserve">
+    <value>Выбрать список сборок</value>
+  </data>
+  <data name="ILSpy.Toolbar.ManageAssemblyLists" xml:space="preserve">
+    <value>Управление списками сборок</value>
+  </data>
+  <data name="ILSpy.Toolbar.SelectLanguage" xml:space="preserve">
+    <value>Выбрать язык</value>
+  </data>
+  <data name="ILSpy.Toolbar.SelectLanguageVersion" xml:space="preserve">
+    <value>Выбрать версию языка</value>
+  </data>
+  <data name="MainWindow.CompilerMessages.ErrorCount" xml:space="preserve">
+    <value>Ошибок: ${Count}</value>
+  </data>
+  <data name="MainWindow.CompilerMessages.WarningCount" xml:space="preserve">
+    <value>Предупреждений: ${Count}</value>
+  </data>
+  <data name="MainWindow.CompilerMessages.ErrorCount.One" xml:space="preserve">
+    <value>Ошибок: ${Count}</value>
+  </data>
+  <data name="MainWindow.CompilerMessages.WarningCount.One" xml:space="preserve">
+    <value>Предупреждений: ${Count}</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.ErrorCount" xml:space="preserve">
+    <value>Ошибок: ${Count}</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.ErrorCount.One" xml:space="preserve">
+    <value>Ошибок: ${Count}</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.WarningCount" xml:space="preserve">
+    <value>Предупреждений: ${Count}</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.WarningCount.One" xml:space="preserve">
+    <value>Предупреждений: ${Count}</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.MessageCount" xml:space="preserve">
+    <value>Сообщений: ${Count}</value>
+  </data>
+  <data name="MainWindow.Windows.ErrorList.MessageCount.One" xml:space="preserve">
+    <value>Сообщений: ${Count}</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.MemoryPad.NoMappings" xml:space="preserve">
+    <value>Нет сопоставлений для адресов памяти!</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ParallelStack" xml:space="preserve">
+    <value>Параллельные стеки</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Restart" xml:space="preserve">
+    <value>Перезапустить</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.AndroidDevice" xml:space="preserve">
+    <value>Устройство Android</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.AndroidDevice.Automatic" xml:space="preserve">
+    <value>Автоматически</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.IosSimulator" xml:space="preserve">
+    <value>Симулятор iOS</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.IosSimulator.Automatic" xml:space="preserve">
+    <value>Автоматически (запущенный или новейший iPhone)</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LaunchTarget.ToolTip" xml:space="preserve">
+    <value>Цель запуска: профиль запуска и соответствующая ему целевая платформа</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LaunchTarget.AddProfile" xml:space="preserve">
+    <value>Добавить профиль для {0}…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LaunchTarget.EditLaunchSettings" xml:space="preserve">
+    <value>Изменить launchSettings.json…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.IosSimulator.Refreshing" xml:space="preserve">
+    <value>Поиск симуляторов...</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.InsertLogpoint" xml:space="preserve">
+    <value>Вставить точку журнала</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.NoBreakpointHere" xml:space="preserve">
+    <value>В этой строке нет кода, на котором можно остановиться.</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
+    <value>Удалить все точки останова</value>
+  </data>
+  <data name="BreakpointEditor.Log" xml:space="preserve">
+    <value>Журнал</value>
+  </data>
+  <data name="BreakpointEditor.Log.ToolTip" xml:space="preserve">
+    <value>Записать сообщение в журнал вместо остановки</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.CallStack.ShowExternalCode" xml:space="preserve">
+    <value>Показывать внешний код</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.AttachProcess.Title" xml:space="preserve">
+    <value>Присоединение к процессу</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.AttachProcess.ListLabel" xml:space="preserve">
+    <value>Доступные процессы:</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.AttachProcess.AttachButton" xml:space="preserve">
+    <value>Присоединить</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Processes" xml:space="preserve">
+    <value>Процессы</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
+    <value>Выберите процесс, который показывают окна отладчика</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
+    <value>Выполняется</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Processes.State" xml:space="preserve">
+    <value>Состояние</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Processes.Stopped" xml:space="preserve">
+    <value>Остановлен</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ToggleMethodView" xml:space="preserve">
+    <value>Переключить представление метода</value>
+  </data>
+  <data name="MainWindow.Windows.OutputWindow.RestoreCategory" xml:space="preserve">
+    <value>Восстановить</value>
+  </data>
+  <data name="MainWindow.Windows.SearchResultPanel.SelectViewMode.ToolTip" xml:space="preserve">
+    <value>Выбрать режим списка результатов поиска</value>
+  </data>
+  <data name="ProjectBrowser.Unavailable" xml:space="preserve">
+    <value>(недоступно)</value>
+  </data>
+  <data name="ProjectBrowser.ProjectUnloaded" xml:space="preserve">
+    <value>Проект выгружен.</value>
+  </data>
+  <data name="ProjectComponent.ContextMenu.EditProjectFile" xml:space="preserve">
+    <value>&amp;Изменить файл проекта</value>
+  </data>
+  <data name="ProjectComponent.ContextMenu.SaveSolutionFilter" xml:space="preserve">
+    <value>&amp;Сохранить решение как фильтр...</value>
+  </data>
+  <data name="ProjectComponent.ContextMenu.UnloadProject" xml:space="preserve">
+    <value>&amp;Выгрузить проект</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.UnloadProjects" xml:space="preserve">
+    <value>&amp;Выгрузить проекты</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.ShowUnloadedProjects" xml:space="preserve">
+    <value>Показать или скрыть выгруженные проекты</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.ReloadProjects" xml:space="preserve">
+    <value>&amp;Перезагрузить проекты</value>
+  </data>
+  <data name="ProjectComponent.ContextMenu.ReloadProject" xml:space="preserve">
+    <value>&amp;Перезагрузить проект</value>
+  </data>
+  <data name="SharpDevelop.LanguageServer.GoToImplementation" xml:space="preserve">
+    <value>Перейти к &amp;реализации</value>
+  </data>
+  <data name="SharpDevelop.LanguageServer.GoToTypeDefinition" xml:space="preserve">
+    <value>Перейти к &amp;определению типа</value>
+  </data>
+  <data name="SharpDevelop.LanguageServer.FindCallers" xml:space="preserve">
+    <value>Найти &amp;вызывающие</value>
+  </data>
+  <data name="SharpDevelop.LanguageServer.FindCallees" xml:space="preserve">
+    <value>Найти &amp;вызываемые функции</value>
+  </data>
+  <data name="SharpDevelop.LanguageServer.NothingFound" xml:space="preserve">
+    <value>Служба языка ничего не нашла для этой позиции.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.Markers.InlayHintsCheckBox" xml:space="preserve">
+    <value>Показывать встроенные подсказки параметров и типов</value>
+  </data>
+  <data name="SharpDevelop.Refactoring.RenameFile" xml:space="preserve">
+    <value>Переименовать файл</value>
+  </data>
+  <data name="SharpDevelop.Refactoring.RenameIncludeComments" xml:space="preserve">
+    <value>Включить комментарии</value>
+  </data>
+  <data name="SharpDevelop.Refactoring.RenameIncludeStrings" xml:space="preserve">
+    <value>Включить строки</value>
+  </data>
+  <data name="SharpDevelop.Refactoring.RenameOverloads" xml:space="preserve">
+    <value>Переименовать перегрузки</value>
+  </data>
+  <data name="SharpReport.Toolbar.Functions.PageNumberofNumbers" xml:space="preserve">
+    <value>Номер страницы из общего числа</value>
+  </data>
+  <data name="StartPage.CopyrightLabel" xml:space="preserve">
+    <value>Авторские права</value>
+  </data>
+  <data name="StartPage.Copyright" xml:space="preserve">
+    <value>© {0} AlphaSierraPapa для команды SharpDevelop; © {1} AlphaSierraPapa и участники ILSpy; © {2} LeXtudio Inc.</value>
+  </data>
+  <data name="StartPage.License" xml:space="preserve">
+    <value>OpenDevelop распространяется по лицензии MIT.</value>
+  </data>
+  <data name="StartPage.Version" xml:space="preserve">
+    <value>OpenDevelop {0}</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.ApplyHotReload" xml:space="preserve">
+    <value>Применить изменения Hot Reload</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.SaveForHotReload" xml:space="preserve">
+    <value>Сохранить для Hot Reload</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.StopHotReload" xml:space="preserve">
+    <value>Остановить Hot Reload</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.StartHotReload" xml:space="preserve">
+    <value>Запустить Hot Reload</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.StartHotReload.Description" xml:space="preserve">
+    <value>Запускает приложение с включённым Hot Reload.</value>
+  </data>
+  <data name="XML.MainMenu.HelpMenu.CheckForUpdates" xml:space="preserve">
+    <value>Проверить &amp;обновления…</value>
+  </data>
+  <data name="XML.MainMenu.WindowMenu.ApplyWindowLayout" xml:space="preserve">
+    <value>&amp;Применить макет окон</value>
+  </data>
+  <data name="XML.MainMenu.WindowMenu.DocumentsOnlyLayout" xml:space="preserve">
+    <value>Только документы</value>
+  </data>
+  <data name="XML.MainMenu.WindowMenu.ManageWindowLayouts" xml:space="preserve">
+    <value>&amp;Управление макетами окон...</value>
+  </data>
+  <data name="XML.MainMenu.WindowMenu.ResetWindowLayout" xml:space="preserve">
+    <value>&amp;Сбросить макет окон</value>
+  </data>
+  <data name="XML.MainMenu.WindowMenu.SaveWindowLayout" xml:space="preserve">
+    <value>&amp;Сохранить макет окон...</value>
+  </data>
+  <data name="XML.MainMenu.WindowMenu.KeepTabOpen" xml:space="preserve">
+    <value>&amp;Оставить вкладку открытой</value>
+  </data>
+  <data name="AddIns.Debugger.Console.ClearConsole" xml:space="preserve">
+    <value>Очистить консоль</value>
+  </data>
+  <data name="ICSharpCode.WpfDesign.AddIn.PressAltText" xml:space="preserve">
+    <value>Нажмите «Alt», чтобы войти в контейнер</value>
+  </data>
+  <data name="ICSharpCode.WpfDesign.AddIn.Options.Title" xml:space="preserve">
+    <value>Редактор WPF</value>
+  </data>
+  <data name="ICSharpCode.WpfDesign.AddIn.Options.EnableAppXamlParsing" xml:space="preserve">
+    <value>Включить разбор App.xaml</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.NewProject" xml:space="preserve">
+    <value>Создать проект...</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.ExistingProject" xml:space="preserve">
+    <value>Существующий проект...</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.NewSolutionFolder" xml:space="preserve">
+    <value>Создать папку решения...</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.ExistingItem" xml:space="preserve">
+    <value>Существующий элемент...</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.NewItem" xml:space="preserve">
+    <value>Создать элемент...</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.NewFolder" xml:space="preserve">
+    <value>Создать папку</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.NewFile" xml:space="preserve">
+    <value>Создать файл</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.AddExistingFile" xml:space="preserve">
+    <value>Добавить существующий файл</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.AddExistingFolder" xml:space="preserve">
+    <value>Добавить существующую папку</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.OpenFolder" xml:space="preserve">
+    <value>Открыть папку</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.OpenInTerminal" xml:space="preserve">
+    <value>Открыть в терминале</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.Copy" xml:space="preserve">
+    <value>Копировать</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.Paste" xml:space="preserve">
+    <value>Вставить</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.Rename" xml:space="preserve">
+    <value>Переименовать</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.Delete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
+    <value>Удалить из проекта</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.RemoveFromSolution" xml:space="preserve">
+    <value>Удалить из решения</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.CopyPath" xml:space="preserve">
+    <value>Копировать путь</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.IncludeInProject" xml:space="preserve">
+    <value>Включить в проект</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.ExcludeFromProject" xml:space="preserve">
+    <value>Исключить из проекта</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.Refresh" xml:space="preserve">
+    <value>Обновить</value>
+  </data>
+  <data name="ProjectAndSolution.LiveAnalysis" xml:space="preserve">
+    <value>Анализ в реальном времени</value>
+  </data>
+  <data name="ProjectAndSolution.SdkAnalyzers" xml:space="preserve">
+    <value>Включить анализаторы качества кода .NET SDK (для применения заново откройте решение)</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.RestoreProject" xml:space="preserve">
+    <value>Восстановить проект</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.AddReference" xml:space="preserve">
+    <value>Добавить ссылку...</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.Remove" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.ProjectOptions" xml:space="preserve">
+    <value>Параметры проекта...</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.ViewInBrowser" xml:space="preserve">
+    <value>Просмотреть в браузере</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.RunCustomTool" xml:space="preserve">
+    <value>Запустить пользовательское средство</value>
+  </data>
+  <data name="ProjectBrowser.PadTitle" xml:space="preserve">
+    <value>Проекты</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.Cut" xml:space="preserve">
+    <value>Вырезать</value>
+  </data>
+  <data name="ProjectBrowser.ContextMenu.Add" xml:space="preserve">
+    <value>Добавить</value>
+  </data>
+  <data name="Reporting.LayoutPanel.Label" xml:space="preserve">
+    <value>Макет</value>
+  </data>
+  <data name="AndroidDeviceManager.Menu.Title" xml:space="preserve">
+    <value>Диспетчер устройств Android...</value>
+  </data>
+  <data name="AndroidSdkManager.Menu.Title" xml:space="preserve">
+    <value>Диспетчер Android SDK...</value>
+  </data>
+  <data name="Profiler.Menu.Title" xml:space="preserve">
+    <value>Профилировщик</value>
+  </data>
+  <data name="HexEditor.Copy" xml:space="preserve">
+    <value>Копировать</value>
+  </data>
+  <data name="HexEditor.CopyAsBinary" xml:space="preserve">
+    <value>Как двоичные данные</value>
+  </data>
+  <data name="HexEditor.CopyAsHexString" xml:space="preserve">
+    <value>Как шестнадцатеричную строку</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.PanelName" xml:space="preserve">
+    <value>Запуск ASP.NET Core</value>
+  </data>
+  <data name="AspNetCore.PublishToFolder" xml:space="preserve">
+    <value>Опубликовать в папку...</value>
+  </data>
+  <data name="AspNetCore.AddScaffoldedItem" xml:space="preserve">
+    <value>Добавить шаблонный элемент...</value>
+  </data>
+  <data name="AspNetMvc.AddView" xml:space="preserve">
+    <value>Представление...</value>
+  </data>
+  <data name="AspNetMvc.AddController" xml:space="preserve">
+    <value>Контроллер...</value>
+  </data>
+  <data name="ClassDiagram.PadTitle" xml:space="preserve">
+    <value>Диаграмма классов</value>
+  </data>
+  <data name="DataExplorer.PadTitle" xml:space="preserve">
+    <value>Обозреватель баз данных</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.AddExpressionBreakpoint" xml:space="preserve">
+    <value>Добавить точку останова с выражением</value>
+  </data>
+  <data name="SharpReport.Wizard.ResultPanel.SaveXsdComplete" xml:space="preserve">
+    <value>Сохранить XSD (полностью)</value>
+  </data>
+  <data name="SharpReport.Wizard.ResultPanel.SaveXsdSchemaOnly" xml:space="preserve">
+    <value>Сохранить только схему XSD</value>
+  </data>
+  <data name="Dialog.NewProject.Title" xml:space="preserve">
+    <value>Новый проект</value>
+  </data>
+  <data name="Dialog.NewProject.ProjectNameLabel" xml:space="preserve">
+    <value>Имя проекта:</value>
+  </data>
+  <data name="Dialog.NewProject.ProjectNameToolTip" xml:space="preserve">
+    <value>Имя, используемое для проекта и создаваемых файлов.</value>
+  </data>
+  <data name="Dialog.NewProject.LocationLabel" xml:space="preserve">
+    <value>Расположение:</value>
+  </data>
+  <data name="Dialog.NewProject.LocationToolTip" xml:space="preserve">
+    <value>Папка, в которой будет создан проект.</value>
+  </data>
+  <data name="Dialog.NewProject.Browse" xml:space="preserve">
+    <value>Обзор...</value>
+  </data>
+  <data name="Dialog.NewProject.BrowseToolTip" xml:space="preserve">
+    <value>Выберите папку, в которой будет создан проект.</value>
+  </data>
+  <data name="Dialog.NewProject.SolutionNameLabel" xml:space="preserve">
+    <value>Имя решения:</value>
+  </data>
+  <data name="Dialog.NewProject.SolutionNameToolTip" xml:space="preserve">
+    <value>Имя файла решения, создаваемого для этого проекта.</value>
+  </data>
+  <data name="Dialog.NewProject.CreateDirectoryForSolutionToolTip" xml:space="preserve">
+    <value>Поместить проект в папку с именем решения.</value>
+  </data>
+  <data name="Dialog.NewProject.ProjectTypeLabel" xml:space="preserve">
+    <value>Тип проекта:</value>
+  </data>
+  <data name="Dialog.NewProject.ProjectTypeToolTip" xml:space="preserve">
+    <value>Отфильтровать шаблоны по классификации механизма шаблонов.</value>
+  </data>
+  <data name="Dialog.NewProject.SearchToolTip" xml:space="preserve">
+    <value>Поиск по названию шаблона, короткому имени, описанию или тегам</value>
+  </data>
+  <data name="Dialog.NewProject.LanguageToolTip" xml:space="preserve">
+    <value>Выберите язык для шаблонов, имеющих несколько вариантов.</value>
+  </data>
+  <data name="Dialog.NewProject.TemplateOptionsLabel" xml:space="preserve">
+    <value>Параметры шаблона:</value>
+  </data>
+  <data name="Dialog.NewProject.AdvancedTemplateOptionsLabel" xml:space="preserve">
+    <value>Дополнительные параметры шаблона (для опытных):</value>
+  </data>
+  <data name="Dialog.NewProject.TemplateOptionsToolTip" xml:space="preserve">
+    <value>Необязательные параметры механизма шаблонов. Вводите по одной паре параметр=значение в строке.</value>
+  </data>
+  <data name="Dialog.NewProject.CreateInToolTip" xml:space="preserve">
+    <value>Каталог, в котором будет создан выбранный шаблон.</value>
+  </data>
+  <data name="Dialog.NewProject.Create" xml:space="preserve">
+    <value>Создать</value>
+  </data>
+  <data name="Global.Cancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="Dialog.NewItem.Title" xml:space="preserve">
+    <value>Новый элемент</value>
+  </data>
+  <data name="Dialog.NewItem.ItemNameLabel" xml:space="preserve">
+    <value>Имя элемента:</value>
+  </data>
+  <data name="Dialog.NewItem.ItemNameToolTip" xml:space="preserve">
+    <value>Имя нового элемента, создаваемого по выбранному шаблону.</value>
+  </data>
+  <data name="Dialog.NewItem.ItemTypeLabel" xml:space="preserve">
+    <value>Тип элемента:</value>
+  </data>
+  <data name="Dialog.NewItem.ItemTypeToolTip" xml:space="preserve">
+    <value>Отфильтровать шаблоны элементов по классификации механизма шаблонов.</value>
+  </data>
+  <data name="Dialog.NewItem.SearchToolTip" xml:space="preserve">
+    <value>Поиск по названию шаблона, короткому имени, описанию или тегам.</value>
+  </data>
+  <data name="Dialog.NewItem.TemplateOptionsLabel" xml:space="preserve">
+    <value>Параметры шаблона:</value>
+  </data>
+  <data name="Dialog.NewItem.AdvancedTemplateOptionsLabel" xml:space="preserve">
+    <value>Дополнительные параметры шаблона (для опытных):</value>
+  </data>
+  <data name="Dialog.NewItem.TemplateOptionsToolTip" xml:space="preserve">
+    <value>Необязательные параметры механизма шаблонов. Вводите по одной паре параметр=значение в строке.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.ExperimentalFeatures.Description" xml:space="preserve">
+    <value>Хост Surface является экспериментальным и использует previewer WinAppVSCE соответствующей версии. Если хост Surface использовать нельзя (его файлы не установлены или он не запускается), конструктор сообщает об ошибке; OpenDevelop никогда сам не переключается на хост Microsoft. Выберите здесь хост Microsoft, чтобы использовать его. После изменения этого параметра перезапустите OpenDevelop. OD_WINUI_RUNTIME переопределяет его для тестов и диагностики.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.ExperimentalFeatures.MicrosoftHost" xml:space="preserve">
+    <value>Хост Microsoft WinUI (устаревший)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.ExperimentalFeatures.PanelName" xml:space="preserve">
+    <value>Экспериментальные функции</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.ExperimentalFeatures.SurfaceHost" xml:space="preserve">
+    <value>Экспериментальный хост Surface (рекомендуется)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.ExperimentalFeatures.Title" xml:space="preserve">
+    <value>Экспериментальный отрисовщик Microsoft WinUI</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.IdeTheme.Title" xml:space="preserve">
+    <value>Тема IDE</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.IdeTheme.Description" xml:space="preserve">
+    <value>Выберите цветовую тему Visual Studio для рабочей среды IDE.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.IdeTheme.Light" xml:space="preserve">
+    <value>Visual Studio Светлая</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.IdeTheme.Dark" xml:space="preserve">
+    <value>Visual Studio Тёмная</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.IdeTheme.Blue" xml:space="preserve">
+    <value>Visual Studio Синяя</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.IdeTheme.Note" xml:space="preserve">
+    <value>Тема применяется при нажатии «ОК» и восстанавливается при следующем запуске.</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indentation" xml:space="preserve">
+    <value>Отступы</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indentnamespacebody" xml:space="preserve">
+    <value>Отступ в теле пространства имён</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indentclassbody" xml:space="preserve">
+    <value>Отступ в теле класса</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indentinterfacebody" xml:space="preserve">
+    <value>Отступ в теле интерфейса</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indentstructbody" xml:space="preserve">
+    <value>Отступ в теле структуры</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indentenumbody" xml:space="preserve">
+    <value>Отступ в теле перечисления</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indentmethodbody" xml:space="preserve">
+    <value>Отступ в теле метода</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indentpropertybody" xml:space="preserve">
+    <value>Отступ в теле свойства</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indenteventbody" xml:space="preserve">
+    <value>Отступ в теле события</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indentblocks" xml:space="preserve">
+    <value>Отступ блоков</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indentswitchbody" xml:space="preserve">
+    <value>Отступ в теле switch</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indentcasebody" xml:space="preserve">
+    <value>Отступ в теле case</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indentbreakstatements" xml:space="preserve">
+    <value>Отступ операторов break</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Alignembeddedstatements" xml:space="preserve">
+    <value>Выравнивание вложенных операторов</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Alignelseinifstatements" xml:space="preserve">
+    <value>Выравнивание «else» в операторах «if»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Autopropertyformatting" xml:space="preserve">
+    <value>Форматирование автосвойств</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Simplepropertyformatting" xml:space="preserve">
+    <value>Форматирование простых свойств</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Emptylineformatting" xml:space="preserve">
+    <value>Форматирование пустых строк</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indentpreprocessordirectives" xml:space="preserve">
+    <value>Отступ директив препроцессора</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Aligntomemberreferencedot" xml:space="preserve">
+    <value>Выравнивание по точке обращения к члену</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Braces" xml:space="preserve">
+    <value>Фигурные скобки</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Namespacebracestyle" xml:space="preserve">
+    <value>Стиль скобок пространства имён</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Classbracestyle" xml:space="preserve">
+    <value>Стиль скобок класса</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Interfacebracestyle" xml:space="preserve">
+    <value>Стиль скобок интерфейса</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Structbracestyle" xml:space="preserve">
+    <value>Стиль скобок структуры</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Enumbracestyle" xml:space="preserve">
+    <value>Стиль скобок перечисления</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Methodbracestyle" xml:space="preserve">
+    <value>Стиль скобок метода</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Anonymousbracestyle" xml:space="preserve">
+    <value>Стиль скобок анонимных членов</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Constructorbracestyle" xml:space="preserve">
+    <value>Стиль скобок конструктора</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Destructorbracestyle" xml:space="preserve">
+    <value>Стиль скобок деструктора</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Propertybracestyle" xml:space="preserve">
+    <value>Стиль скобок свойства</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Propertygetbracestyle" xml:space="preserve">
+    <value>Стиль скобок «get» свойства</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Propertysetbracestyle" xml:space="preserve">
+    <value>Стиль скобок «set» свойства</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Simplegetblockformatting" xml:space="preserve">
+    <value>Форматирование простого блока «get»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Simplesetblockformatting" xml:space="preserve">
+    <value>Форматирование простого блока «set»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Eventbracestyle" xml:space="preserve">
+    <value>Стиль скобок события</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Eventaddbracestyle" xml:space="preserve">
+    <value>Стиль скобок «add» события</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Eventremovebracestyle" xml:space="preserve">
+    <value>Стиль скобок «remove» события</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Alloweventaddblockinline" xml:space="preserve">
+    <value>Разрешить блок «add» события в одной строке</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Alloweventremoveblockinline" xml:space="preserve">
+    <value>Разрешить блок «remove» события в одной строке</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Statementbracestyle" xml:space="preserve">
+    <value>Стиль скобок операторов</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Allowifblockinline" xml:space="preserve">
+    <value>Разрешить блок «if» в одной строке</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Allowonelinedarrayinitializers" xml:space="preserve">
+    <value>Разрешить инициализаторы массивов в одной строке</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Newlines" xml:space="preserve">
+    <value>Переносы строк</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Embeddedstatementplacement" xml:space="preserve">
+    <value>Размещение вложенных операторов</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaces" xml:space="preserve">
+    <value>Пробелы</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Methods" xml:space="preserve">
+    <value>Методы</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforeparentheses" xml:space="preserve">
+    <value>Пробел перед скобками</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebetweenparentheses" xml:space="preserve">
+    <value>Пробел между скобками</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforeparametercomma" xml:space="preserve">
+    <value>Пробел перед запятой в параметрах</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceafterparametercomma" xml:space="preserve">
+    <value>Пробел после запятой в параметрах</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacewithinparentheses" xml:space="preserve">
+    <value>Пробел внутри скобок</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Methodcalls" xml:space="preserve">
+    <value>Вызовы методов</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebetweenemptyparentheses" xml:space="preserve">
+    <value>Пробел между пустыми скобками</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Fields" xml:space="preserve">
+    <value>Поля</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforecomma" xml:space="preserve">
+    <value>Пробел перед запятой</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceaftercomma" xml:space="preserve">
+    <value>Пробел после запятой</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Localvariables" xml:space="preserve">
+    <value>Локальные переменные</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforedeclarationcomma" xml:space="preserve">
+    <value>Пробел перед запятой в объявлении</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceafterdeclarationcomma" xml:space="preserve">
+    <value>Пробел после запятой в объявлении</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Constructors" xml:space="preserve">
+    <value>Конструкторы</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indexers" xml:space="preserve">
+    <value>Индексаторы</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforebracket" xml:space="preserve">
+    <value>Пробел перед квадратной скобкой</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacewithinbrackets" xml:space="preserve">
+    <value>Пробел внутри квадратных скобок</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Delegates" xml:space="preserve">
+    <value>Делегаты</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Statements" xml:space="preserve">
+    <value>Операторы</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforenewparentheses" xml:space="preserve">
+    <value>Пробел перед скобками «new»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforeifparentheses" xml:space="preserve">
+    <value>Пробел перед скобками «if»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforewhileparentheses" xml:space="preserve">
+    <value>Пробел перед скобками «while»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforeforparentheses" xml:space="preserve">
+    <value>Пробел перед скобками «for»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforeforeachparentheses" xml:space="preserve">
+    <value>Пробел перед скобками «foreach»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforecatchparentheses" xml:space="preserve">
+    <value>Пробел перед скобками «catch»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforeswitchparentheses" xml:space="preserve">
+    <value>Пробел перед скобками «switch»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforelockparentheses" xml:space="preserve">
+    <value>Пробел перед скобками «lock»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforeusingparentheses" xml:space="preserve">
+    <value>Пробел перед скобками «using»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacearoundassignment" xml:space="preserve">
+    <value>Пробелы вокруг присваивания</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacearoundlogicaloperator" xml:space="preserve">
+    <value>Пробелы вокруг логического оператора</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacearoundequalityoperator" xml:space="preserve">
+    <value>Пробелы вокруг оператора равенства</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacearoundrelationaloperator" xml:space="preserve">
+    <value>Пробелы вокруг оператора отношения</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacearoundbitwiseoperator" xml:space="preserve">
+    <value>Пробелы вокруг побитового оператора</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacearoundadditiveoperator" xml:space="preserve">
+    <value>Пробелы вокруг аддитивного оператора</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacearoundmultiplicativeoperator" xml:space="preserve">
+    <value>Пробелы вокруг мультипликативного оператора</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacearoundshiftoperator" xml:space="preserve">
+    <value>Пробелы вокруг оператора сдвига</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacearoundnullcoalescingoperator" xml:space="preserve">
+    <value>Пробелы вокруг оператора объединения с null</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceafterunsafeaddressofoperator" xml:space="preserve">
+    <value>Пробел после небезопасного оператора взятия адреса</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceafterunsafeasteriskofoperator" xml:space="preserve">
+    <value>Пробел после небезопасного оператора «звёздочка»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacearoundunsafearrowoperator" xml:space="preserve">
+    <value>Пробелы вокруг небезопасного оператора «стрелка»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceswithinparentheses" xml:space="preserve">
+    <value>Пробелы внутри скобок</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceswithinifparentheses" xml:space="preserve">
+    <value>Пробелы внутри скобок «if»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceswithinwhileparentheses" xml:space="preserve">
+    <value>Пробелы внутри скобок «while»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceswithinforparentheses" xml:space="preserve">
+    <value>Пробелы внутри скобок «for»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceswithinforeachparentheses" xml:space="preserve">
+    <value>Пробелы внутри скобок «foreach»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceswithincatchparentheses" xml:space="preserve">
+    <value>Пробелы внутри скобок «catch»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceswithinswitchparentheses" xml:space="preserve">
+    <value>Пробелы внутри скобок «switch»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceswithinlockparentheses" xml:space="preserve">
+    <value>Пробелы внутри скобок «lock»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceswithinusingparentheses" xml:space="preserve">
+    <value>Пробелы внутри скобок «using»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceswithincastparentheses" xml:space="preserve">
+    <value>Пробелы внутри скобок приведения типа</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceswithinsizeofparentheses" xml:space="preserve">
+    <value>Пробелы внутри скобок «sizeof»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforesizeofparentheses" xml:space="preserve">
+    <value>Пробел перед скобками «sizeof»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceswithintypeofparentheses" xml:space="preserve">
+    <value>Пробелы внутри скобок «typeof»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceswithinnewparentheses" xml:space="preserve">
+    <value>Пробелы внутри скобок «new»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacesbetweenemptynewparentheses" xml:space="preserve">
+    <value>Пробелы между пустыми скобками «new»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforenewparametercomma" xml:space="preserve">
+    <value>Пробел перед запятой в параметрах «new»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceafternewparametercomma" xml:space="preserve">
+    <value>Пробел после запятой в параметрах «new»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforetypeofparentheses" xml:space="preserve">
+    <value>Пробел перед скобками «typeof»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceswithincheckedexpressionparentheses" xml:space="preserve">
+    <value>Пробелы внутри скобок выражения «checked»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforeconditionaloperatorcondition" xml:space="preserve">
+    <value>Пробел перед условием условного оператора</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceafterconditionaloperatorcondition" xml:space="preserve">
+    <value>Пробел после условия условного оператора</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforeconditionaloperatorseparator" xml:space="preserve">
+    <value>Пробел перед разделителем условного оператора</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceafterconditionaloperatorseparator" xml:space="preserve">
+    <value>Пробел после разделителя условного оператора</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Brackets" xml:space="preserve">
+    <value>Квадратные скобки</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceswithinbrackets" xml:space="preserve">
+    <value>Пробелы внутри квадратных скобок</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacesbeforebrackets" xml:space="preserve">
+    <value>Пробелы перед квадратными скобками</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforebracketcomma" xml:space="preserve">
+    <value>Пробел перед запятой в квадратных скобках</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceafterbracketcomma" xml:space="preserve">
+    <value>Пробел после запятой в квадратных скобках</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforeforsemicolon" xml:space="preserve">
+    <value>Пробел перед точкой с запятой в «for»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceafterforsemicolon" xml:space="preserve">
+    <value>Пробел после точки с запятой в «for»</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceaftertypecast" xml:space="preserve">
+    <value>Пробел после приведения типа</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforearraydeclarationbrackets" xml:space="preserve">
+    <value>Пробел перед скобками объявления массива</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spaceinnamedargumentafterdoublecolon" xml:space="preserve">
+    <value>Пробел в именованном аргументе после двойного двоеточия</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Removeendoflinewhitespace" xml:space="preserve">
+    <value>Удалять пробелы в конце строки</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Spacebeforesemicolon" xml:space="preserve">
+    <value>Пробел перед точкой с запятой</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Minimumblanklines" xml:space="preserve">
+    <value>Минимум пустых строк</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Beforeusings" xml:space="preserve">
+    <value>Перед using</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Afterusings" xml:space="preserve">
+    <value>После using</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Beforefirstdeclaration" xml:space="preserve">
+    <value>Перед первым объявлением</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Betweentypes" xml:space="preserve">
+    <value>Между типами</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Betweenfields" xml:space="preserve">
+    <value>Между полями</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Betweeneventfields" xml:space="preserve">
+    <value>Между полями событий</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Betweenmembers" xml:space="preserve">
+    <value>Между членами</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Aroundregion" xml:space="preserve">
+    <value>Вокруг region</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Insideregion" xml:space="preserve">
+    <value>Внутри region</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Keepformatting" xml:space="preserve">
+    <value>Сохранять форматирование</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Keepcommentsatfirstcolumn" xml:space="preserve">
+    <value>Сохранять комментарии в первом столбце</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Wrapping" xml:space="preserve">
+    <value>Перенос строк</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Arrayinitializerwrapping" xml:space="preserve">
+    <value>Перенос инициализатора массива</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Arrayinitializerbracestyle" xml:space="preserve">
+    <value>Стиль скобок инициализатора массива</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Chainedmethodcallwrapping" xml:space="preserve">
+    <value>Перенос цепочки вызовов методов</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Methodcallargumentwrapping" xml:space="preserve">
+    <value>Перенос аргументов вызова метода</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Newlineaftermethodcallopenparentheses" xml:space="preserve">
+    <value>Перенос строки после открывающей скобки вызова метода</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Methodcallclosingparenthesesonnewline" xml:space="preserve">
+    <value>Закрывающая скобка вызова метода на новой строке</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indexerargumentwrapping" xml:space="preserve">
+    <value>Перенос аргументов индексатора</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Newlineafterindexeropenbracket" xml:space="preserve">
+    <value>Перенос строки после открывающей скобки индексатора</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indexerclosingbracketonnewline" xml:space="preserve">
+    <value>Закрывающая скобка индексатора на новой строке</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Methoddeclarationparameterwrapping" xml:space="preserve">
+    <value>Перенос параметров объявления метода</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Newlineaftermethoddeclarationopenparentheses" xml:space="preserve">
+    <value>Перенос строки после открывающей скобки объявления метода</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Methoddeclarationclosingparenthesesonnewline" xml:space="preserve">
+    <value>Закрывающая скобка объявления метода на новой строке</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indexerdeclarationparameterwrapping" xml:space="preserve">
+    <value>Перенос параметров объявления индексатора</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Newlineafterindexerdeclarationopenbracket" xml:space="preserve">
+    <value>Перенос строки после открывающей скобки объявления индексатора</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Indexerdeclarationclosingbracketonnewline" xml:space="preserve">
+    <value>Закрывающая скобка объявления индексатора на новой строке</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Aligntofirstindexerargument" xml:space="preserve">
+    <value>Выравнивание по первому аргументу индексатора</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Aligntofirstindexerdeclarationparameter" xml:space="preserve">
+    <value>Выравнивание по первому параметру объявления индексатора</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Aligntofirstmethodcallargument" xml:space="preserve">
+    <value>Выравнивание по первому аргументу вызова метода</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Aligntofirstmethoddeclarationparameter" xml:space="preserve">
+    <value>Выравнивание по первому параметру объявления метода</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Newlinebeforenewqueryclause" xml:space="preserve">
+    <value>Перенос строки перед новым предложением запроса</value>
+  </data>
+  <data name="CSharpBinding.Formatting.Option.Usingdeclarations" xml:space="preserve">
+    <value>Объявления using</value>
+  </data>
+  <data name="AndroidSdkManager.Title" xml:space="preserve">
+    <value>Android SDK и инструменты</value>
+  </data>
+  <data name="AndroidSdkManager.SdkLocationLabel" xml:space="preserve">
+    <value>Расположение Android SDK:</value>
+  </data>
+  <data name="AndroidSdkManager.SelectSdkLocation" xml:space="preserve">
+    <value>Выбор расположения Android SDK</value>
+  </data>
+  <data name="AndroidSdkManager.CouldNotFindSdkManager" xml:space="preserve">
+    <value>Не удалось найти sdkmanager в «{0}». Сначала укажите расположение Android SDK.</value>
+  </data>
+  <data name="AndroidSdkManager.UpdateAvailable" xml:space="preserve">
+    <value>Доступно обновление</value>
+  </data>
+  <data name="AndroidSdkManager.Installed" xml:space="preserve">
+    <value>Установлено</value>
+  </data>
+  <data name="AndroidSdkManager.ReadingPackages" xml:space="preserve">
+    <value>Чтение установленных и доступных пакетов…</value>
+  </data>
+  <data name="AndroidSdkManager.ToBeInstalled" xml:space="preserve">
+    <value>Будет установлено</value>
+  </data>
+  <data name="AndroidSdkManager.ToBeRemoved" xml:space="preserve">
+    <value>Будет удалено</value>
+  </data>
+  <data name="AndroidDeviceManager.CouldNotFindEmulator" xml:space="preserve">
+    <value>Не удалось найти исполняемый файл эмулятора в «{0}».</value>
+  </data>
+  <data name="AndroidDeviceManager.CouldNotFindTool" xml:space="preserve">
+    <value>Не удалось найти {0} в «{1}». Сначала укажите расположение Android SDK.</value>
+  </data>
+  <data name="AndroidSdkManager.Platforms" xml:space="preserve">
+    <value>Платформы</value>
+  </data>
+  <data name="AndroidSdkManager.Hint" xml:space="preserve">
+    <value>Установите или снимите флажки, чтобы установить или удалить элементы.</value>
+  </data>
+  <data name="AndroidSdkManager.Name" xml:space="preserve">
+    <value>Имя</value>
+  </data>
+  <data name="AndroidSdkManager.Version" xml:space="preserve">
+    <value>Версия</value>
+  </data>
+  <data name="AndroidSdkManager.Size" xml:space="preserve">
+    <value>Размер</value>
+  </data>
+  <data name="AndroidSdkManager.Status" xml:space="preserve">
+    <value>Состояние</value>
+  </data>
+  <data name="AndroidSdkManager.Tools" xml:space="preserve">
+    <value>Инструменты</value>
+  </data>
+  <data name="AndroidSdkManager.InstallCount" xml:space="preserve">
+    <value>Установить: {0}</value>
+  </data>
+  <data name="AndroidSdkManager.UpdatesAvailable" xml:space="preserve">
+    <value>Доступно обновлений: {0}</value>
+  </data>
+  <data name="AndroidSdkManager.ApplyChanges" xml:space="preserve">
+    <value>Применить изменения</value>
+  </data>
+  <data name="AspNetMvc.AddView.Title" xml:space="preserve">
+    <value>Добавление представления</value>
+  </data>
+  <data name="AspNetMvc.AddView.ViewName" xml:space="preserve">
+    <value>Имя представления:</value>
+  </data>
+  <data name="AspNetMvc.AddView.ViewEngine" xml:space="preserve">
+    <value>Механизм представлений:</value>
+  </data>
+  <data name="AspNetMvc.AddView.StronglyTyped" xml:space="preserve">
+    <value>Строго типизированное:</value>
+  </data>
+  <data name="AspNetMvc.AddView.Model" xml:space="preserve">
+    <value>Модель:</value>
+  </data>
+  <data name="AspNetMvc.AddView.Template" xml:space="preserve">
+    <value>Шаблон:</value>
+  </data>
+  <data name="AspNetMvc.AddView.UseMasterPage" xml:space="preserve">
+    <value>Использовать главную страницу:</value>
+  </data>
+  <data name="AspNetMvc.AddView.UseLayout" xml:space="preserve">
+    <value>Использовать макет:</value>
+  </data>
+  <data name="AspNetMvc.AddView.MasterPage" xml:space="preserve">
+    <value>Главная страница:</value>
+  </data>
+  <data name="AspNetMvc.AddView.Layout" xml:space="preserve">
+    <value>Макет:</value>
+  </data>
+  <data name="AspNetMvc.AddView.MainContentId" xml:space="preserve">
+    <value>Идентификатор основного содержимого:</value>
+  </data>
+  <data name="AspNetMvc.AddView.PartialView" xml:space="preserve">
+    <value>Частичное представление:</value>
+  </data>
+  <data name="AspNetMvc.AddView.SelectMasterPage" xml:space="preserve">
+    <value>Выбор главной страницы</value>
+  </data>
+  <data name="AspNetMvc.AddView.SelectLayoutPage" xml:space="preserve">
+    <value>Выбор страницы макета</value>
+  </data>
+  <data name="AspNetMvc.AddView.File" xml:space="preserve">
+    <value>Файл</value>
+  </data>
+  <data name="AspNetMvc.AddView.ProjectFolder" xml:space="preserve">
+    <value>Папка проекта</value>
+  </data>
+  <data name="RegExpTk.Title" xml:space="preserve">
+    <value>Набор инструментов регулярных выражений</value>
+  </data>
+  <data name="RegExpTk.Regex" xml:space="preserve">
+    <value>Regex:</value>
+  </data>
+  <data name="RegExpTk.IgnoreCase" xml:space="preserve">
+    <value>Без учёта регистра</value>
+  </data>
+  <data name="RegExpTk.Multiline" xml:space="preserve">
+    <value>Многострочный режим</value>
+  </data>
+  <data name="RegExpTk.Replace" xml:space="preserve">
+    <value>Заменить</value>
+  </data>
+  <data name="RegExpTk.ReplaceWith" xml:space="preserve">
+    <value>Заменить на:</value>
+  </data>
+  <data name="RegExpTk.Find" xml:space="preserve">
+    <value>Найти</value>
+  </data>
+  <data name="Global.Close" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="RegExpTk.ShowGroups" xml:space="preserve">
+    <value>Показать группы...</value>
+  </data>
+  <data name="RegExpTk.Value" xml:space="preserve">
+    <value>Значение</value>
+  </data>
+  <data name="RegExpTk.Index" xml:space="preserve">
+    <value>Индекс</value>
+  </data>
+  <data name="RegExpTk.End" xml:space="preserve">
+    <value>Конец</value>
+  </data>
+  <data name="RegExpTk.Length" xml:space="preserve">
+    <value>Длина</value>
+  </data>
+  <data name="RegExpTk.Groups" xml:space="preserve">
+    <value>Группы</value>
+  </data>
+  <data name="RegExpTk.Ready" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="PackageManagement.Add" xml:space="preserve">
+    <value>Добавить</value>
+  </data>
+  <data name="PackageManagement.Remove" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="PackageManagement.Manage" xml:space="preserve">
+    <value>Управление</value>
+  </data>
+  <data name="PackageManagement.CreatedBy" xml:space="preserve">
+    <value>Автор:</value>
+  </data>
+  <data name="PackageManagement.Id" xml:space="preserve">
+    <value>Идентификатор:</value>
+  </data>
+  <data name="PackageManagement.Version" xml:space="preserve">
+    <value>Версия:</value>
+  </data>
+  <data name="PackageManagement.LastPublished" xml:space="preserve">
+    <value>Последняя публикация:</value>
+  </data>
+  <data name="PackageManagement.Downloads" xml:space="preserve">
+    <value>Загрузок:</value>
+  </data>
+  <data name="PackageManagement.Rating" xml:space="preserve">
+    <value>Рейтинг:</value>
+  </data>
+  <data name="PackageManagement.ViewLicenseTerms" xml:space="preserve">
+    <value>Просмотреть условия лицензии</value>
+  </data>
+  <data name="PackageManagement.MoreInformation" xml:space="preserve">
+    <value>Дополнительные сведения</value>
+  </data>
+  <data name="PackageManagement.ReportAbuse" xml:space="preserve">
+    <value>Пожаловаться</value>
+  </data>
+  <data name="PackageManagement.Dependencies" xml:space="preserve">
+    <value>Зависимости:</value>
+  </data>
+  <data name="PackageManagement.None" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="PackageManagement.IncludePrerelease" xml:space="preserve">
+    <value>Включать предварительные версии</value>
+  </data>
+  <data name="PackageManagement.Update" xml:space="preserve">
+    <value>Обновить</value>
+  </data>
+  <data name="PackageManagement.UpdateAll" xml:space="preserve">
+    <value>Обновить все</value>
+  </data>
+  <data name="AvdEditor.Title" xml:space="preserve">
+    <value>Редактор виртуальных устройств Android</value>
+  </data>
+  <data name="AvdEditor.Name" xml:space="preserve">
+    <value>Имя:</value>
+  </data>
+  <data name="AvdEditor.BaseDevice" xml:space="preserve">
+    <value>Базовое устройство:</value>
+  </data>
+  <data name="AvdEditor.Processor" xml:space="preserve">
+    <value>Процессор:</value>
+  </data>
+  <data name="AvdEditor.Os" xml:space="preserve">
+    <value>ОС:</value>
+  </data>
+  <data name="AvdEditor.Property" xml:space="preserve">
+    <value>Свойство</value>
+  </data>
+  <data name="AvdEditor.Value" xml:space="preserve">
+    <value>Значение</value>
+  </data>
+  <data name="AvdEditor.Details" xml:space="preserve">
+    <value>Подробности</value>
+  </data>
+  <data name="AvdEditor.AddProperty" xml:space="preserve">
+    <value>Добавить свойство:</value>
+  </data>
+  <data name="AvdEditor.Add" xml:space="preserve">
+    <value>Добавить</value>
+  </data>
+  <data name="AvdEditor.Save" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="AvdEditor.PropertyHeader" xml:space="preserve">
+    <value>Свойство</value>
+  </data>
+  <data name="FindInFiles.Title" xml:space="preserve">
+    <value>Поиск в файлах</value>
+  </data>
+  <data name="FindInFiles.FindWhat" xml:space="preserve">
+    <value>Найти:</value>
+  </data>
+  <data name="FindInFiles.LookIn" xml:space="preserve">
+    <value>Область поиска:</value>
+  </data>
+  <data name="FindInFiles.CurrentDocument" xml:space="preserve">
+    <value>Текущий документ</value>
+  </data>
+  <data name="FindInFiles.AllOpenFiles" xml:space="preserve">
+    <value>Все открытые файлы</value>
+  </data>
+  <data name="FindInFiles.CurrentProject" xml:space="preserve">
+    <value>Текущий проект</value>
+  </data>
+  <data name="FindInFiles.EntireSolution" xml:space="preserve">
+    <value>Всё решение</value>
+  </data>
+  <data name="FindInFiles.FileTypes" xml:space="preserve">
+    <value>Типы файлов:</value>
+  </data>
+  <data name="FindInFiles.MatchCase" xml:space="preserve">
+    <value>Учитывать регистр</value>
+  </data>
+  <data name="FindInFiles.MatchWholeWord" xml:space="preserve">
+    <value>Слово целиком</value>
+  </data>
+  <data name="FindInFiles.UseRegex" xml:space="preserve">
+    <value>Использовать регулярные выражения</value>
+  </data>
+  <data name="FindInFiles.FindAll" xml:space="preserve">
+    <value>Найти все</value>
+  </data>
+  <data name="FindInFiles.FindNext" xml:space="preserve">
+    <value>Найти далее</value>
+  </data>
+  <data name="AndroidDeviceManager.Title" xml:space="preserve">
+    <value>Диспетчер устройств Android</value>
+  </data>
+  <data name="AndroidDeviceManager.CreateDevice" xml:space="preserve">
+    <value>+ Создать устройство...</value>
+  </data>
+  <data name="AndroidDeviceManager.SdkNotConfigured" xml:space="preserve">
+    <value>Сначала укажите расположение Android SDK в Диспетчере Android SDK.</value>
+  </data>
+  <data name="AndroidDeviceManager.DeleteConfirm" xml:space="preserve">
+    <value>Удалить AVD «{0}»? Это действие нельзя отменить.</value>
+  </data>
+  <data name="Devices.Title" xml:space="preserve">
+    <value>Управление устройствами</value>
+  </data>
+  <data name="Devices.Start" xml:space="preserve">
+    <value>Запустить</value>
+  </data>
+  <data name="Devices.Stop" xml:space="preserve">
+    <value>Остановить</value>
+  </data>
+  <data name="Devices.Delete" xml:space="preserve">
+    <value>Удалить…</value>
+  </data>
+  <data name="Devices.Edit" xml:space="preserve">
+    <value>Изменить…</value>
+  </data>
+  <data name="Devices.Editing" xml:space="preserve">
+    <value>Открытие редактора для {0}…</value>
+  </data>
+  <data name="Devices.HideFromPickers" xml:space="preserve">
+    <value>Скрыть из списков выбора</value>
+  </data>
+  <data name="Devices.ShowInPickers" xml:space="preserve">
+    <value>Показывать в списках выбора</value>
+  </data>
+  <data name="Devices.Refresh" xml:space="preserve">
+    <value>Обновить</value>
+  </data>
+  <data name="Devices.Refreshed" xml:space="preserve">
+    <value>Список устройств обновлён.</value>
+  </data>
+  <data name="Devices.ActionStarted" xml:space="preserve">
+    <value>{0} {1}…</value>
+  </data>
+  <data name="Devices.ActionRequested" xml:space="preserve">
+    <value>{0}: запрошено {1}.</value>
+  </data>
+  <data name="Devices.ActionFailed" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Devices.DeleteConfirm" xml:space="preserve">
+    <value>Удалить {0}? Устройство и его данные будут удалены с этого компьютера.</value>
+  </data>
+  <data name="Devices.DeleteTitle" xml:space="preserve">
+    <value>Удаление устройства</value>
+  </data>
+  <data name="Devices.ReadingModels" xml:space="preserve">
+    <value>Чтение доступных моделей и сред выполнения…</value>
+  </data>
+  <data name="Devices.NoModels" xml:space="preserve">
+    <value>Модели устройств и среды выполнения не установлены; сначала установите среду выполнения в Xcode.</value>
+  </data>
+  <data name="Devices.Creating" xml:space="preserve">
+    <value>Создание {0}…</value>
+  </data>
+  <data name="Devices.Created" xml:space="preserve">
+    <value>Создано: {0}.</value>
+  </data>
+  <data name="Devices.CreateFailed" xml:space="preserve">
+    <value>Не удалось создать {0}: {1}</value>
+  </data>
+  <data name="Devices.HiddenRow" xml:space="preserve">
+    <value>скрыто</value>
+  </data>
+  <data name="Devices.ProviderReady" xml:space="preserve">
+    <value>{0}: готово</value>
+  </data>
+  <data name="Devices.ProviderUnavailable" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Devices.NewDevice" xml:space="preserve">
+    <value>Создать {0}…</value>
+  </data>
+  <data name="Devices.State.ThisComputer" xml:space="preserve">
+    <value>Этот компьютер</value>
+  </data>
+  <data name="Devices.Group.Host" xml:space="preserve">
+    <value>Этот компьютер</value>
+  </data>
+  <data name="Devices.Group.Ios" xml:space="preserve">
+    <value>Симуляторы iOS</value>
+  </data>
+  <data name="Devices.Group.Android" xml:space="preserve">
+    <value>Эмуляторы Android</value>
+  </data>
+  <data name="Devices.State.Running" xml:space="preserve">
+    <value>Выполняется</value>
+  </data>
+  <data name="Devices.State.Starting" xml:space="preserve">
+    <value>Запускается…</value>
+  </data>
+  <data name="Devices.State.Stopped" xml:space="preserve">
+    <value>Остановлено</value>
+  </data>
+  <data name="Devices.State.Unknown" xml:space="preserve">
+    <value>Состояние неизвестно</value>
+  </data>
+  <data name="Devices.NewSimulatorTitle" xml:space="preserve">
+    <value>Новый симулятор</value>
+  </data>
+  <data name="Devices.Create" xml:space="preserve">
+    <value>Создать</value>
+  </data>
+  <data name="Devices.Cancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="Devices.Name" xml:space="preserve">
+    <value>Имя</value>
+  </data>
+  <data name="Devices.Model" xml:space="preserve">
+    <value>Модель</value>
+  </data>
+  <data name="Devices.Runtime" xml:space="preserve">
+    <value>Среда выполнения</value>
+  </data>
+  <data name="Devices.NoCompatibleRuntime" xml:space="preserve">
+    <value>Ни одна установленная среда выполнения не поддерживает эту модель</value>
+  </data>
+  <data name="Devices.Menu.Title" xml:space="preserve">
+    <value>Диспетчер устройств...</value>
+  </data>
+  <data name="Blueprint.Menu.Compile" xml:space="preserve">
+    <value>Скомпилировать Blueprint</value>
+  </data>
+  <data name="Blueprint.Menu.Decompile" xml:space="preserve">
+    <value>Преобразовать .ui в Blueprint</value>
+  </data>
+  <data name="TextTemplating.Menu.Title" xml:space="preserve">
+    <value>Обработать шаблоны T4...</value>
+  </data>
+  <data name="Translations.Menu.Title" xml:space="preserve">
+    <value>Обновить переводы</value>
+  </data>
+  <data name="Terminal.Options.Title" xml:space="preserve">
+    <value>Терминал</value>
+  </data>
+  <data name="Terminal.View.Show" xml:space="preserve">
+    <value>Терминал</value>
+  </data>
+  <data name="Terminal.View.New" xml:space="preserve">
+    <value>Новый терминал</value>
+  </data>
+  <data name="Terminal.View.Next" xml:space="preserve">
+    <value>Следующий терминал</value>
+  </data>
+  <data name="Terminal.View.Previous" xml:space="preserve">
+    <value>Предыдущий терминал</value>
+  </data>
+  <data name="Terminal.View.Rename" xml:space="preserve">
+    <value>Переименовать терминал...</value>
+  </data>
+  <data name="Terminal.SendTo" xml:space="preserve">
+    <value>Отправить в терминал</value>
+  </data>
+  <data name="Terminal.Toolbar.New" xml:space="preserve">
+    <value>Новый терминал</value>
+  </data>
+  <data name="Terminal.Toolbar.Split" xml:space="preserve">
+    <value>Разделить терминал слева и справа</value>
+  </data>
+  <data name="Edit.Format.SurroundWith" xml:space="preserve">
+    <value>Обрамить конструкцией</value>
+  </data>
+  <data name="Edit.SendToFSharpInteractive" xml:space="preserve">
+    <value>Отправить в F# Interactive</value>
+  </data>
+  <data name="File.Open.Assembly" xml:space="preserve">
+    <value>Сборка...</value>
+  </data>
+  <data name="Analysis.AnalyzeCodeQuality" xml:space="preserve">
+    <value>Анализ качества кода</value>
+  </data>
+  <data name="Help.Web.Downloads" xml:space="preserve">
+    <value>Загрузки</value>
+  </data>
+  <data name="Help.Web.Home" xml:space="preserve">
+    <value>OpenDevelop на GitHub</value>
+  </data>
+  <data name="Help.Web.Documentation" xml:space="preserve">
+    <value>Документация (www.opendevelop.net)</value>
+  </data>
+  <data name="Help.Web.Issues" xml:space="preserve">
+    <value>Сообщить о проблеме</value>
+  </data>
+  <data name="Help.Web.Contributing" xml:space="preserve">
+    <value>Участие в разработке</value>
+  </data>
+  <data name="Help.Web.ThirdParty" xml:space="preserve">
+    <value>Уведомления о стороннем ПО</value>
+  </data>
+  <data name="Help.Web.Sponsor" xml:space="preserve">
+    <value>Поддержать OpenDevelop</value>
+  </data>
+  <data name="AndroidDeviceManager.NewAvdAction" xml:space="preserve">
+    <value>Новый эмулятор Android</value>
+  </data>
+  <data name="AndroidDeviceManager.EditAvdAction" xml:space="preserve">
+    <value>Изменить AVD…</value>
+  </data>
+  <data name="AndroidDeviceManager.SdkRequired" xml:space="preserve">
+    <value>Перед изменением AVD укажите расположение Android SDK.</value>
+  </data>
+  <data name="AndroidDeviceManager.AvdNotFound" xml:space="preserve">
+    <value>Не удалось найти AVD «{0}».</value>
+  </data>
+  <data name="AndroidDeviceManager.LoadingDevices" xml:space="preserve">
+    <value>Загрузка устройств Android…</value>
+  </data>
+  <data name="AvdEditor.EnterName" xml:space="preserve">
+    <value>Введите имя устройства.</value>
+  </data>
+  <data name="AvdEditor.SelectSystemImage" xml:space="preserve">
+    <value>Выберите образ системы (ОС).</value>
+  </data>
+  <data name="AvdEditor.CreateFailed" xml:space="preserve">
+    <value>avdmanager не удалось создать AVD. Проверьте расположение SDK и то, что выбранный образ системы установлен.</value>
+  </data>
+  <data name="AvdEditor.GoogleApis" xml:space="preserve">
+    <value>Google APIs</value>
+  </data>
+  <data name="AvdEditor.GooglePlayStore" xml:space="preserve">
+    <value>Google Play Store</value>
+  </data>
+  <data name="AndroidDeviceManager.Start" xml:space="preserve">
+    <value>Запустить</value>
+  </data>
+  <data name="AndroidDeviceManager.Edit" xml:space="preserve">
+    <value>Изменить...</value>
+  </data>
+  <data name="AndroidDeviceManager.Delete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="AndroidDeviceManager.Refresh" xml:space="preserve">
+    <value>Обновить</value>
+  </data>
+  <data name="AndroidDeviceManager.Name" xml:space="preserve">
+    <value>Имя</value>
+  </data>
+  <data name="AndroidDeviceManager.Device" xml:space="preserve">
+    <value>Устройство</value>
+  </data>
+  <data name="AndroidDeviceManager.Target" xml:space="preserve">
+    <value>Целевая платформа</value>
+  </data>
+  <data name="AndroidDeviceManager.BasedOn" xml:space="preserve">
+    <value>На основе</value>
+  </data>
+  <data name="Profiler.Compare.Column" xml:space="preserve">
+    <value>Столбец:</value>
+  </data>
+  <data name="Profiler.Compare.NumberOfCalls" xml:space="preserve">
+    <value>Число вызовов</value>
+  </data>
+  <data name="Profiler.Compare.Threshold" xml:space="preserve">
+    <value>Порог:</value>
+  </data>
+  <data name="Profiler.Compare.FilesSelected" xml:space="preserve">
+    <value>Файлы, выбранные для сравнения</value>
+  </data>
+  <data name="Profiler.Compare.BaseFile" xml:space="preserve">
+    <value>Базовый файл:</value>
+  </data>
+  <data name="Profiler.Compare.ComparisonFile" xml:space="preserve">
+    <value>Файл для сравнения:</value>
+  </data>
+  <data name="Profiler.Compare.Compare" xml:space="preserve">
+    <value>Сравнить</value>
+  </data>
+  <data name="AboutDialog.Title" xml:space="preserve">
+    <value>О программе OpenDevelop</value>
+  </data>
+  <data name="AboutDialog.About" xml:space="preserve">
+    <value>О программе</value>
+  </data>
+  <data name="AboutDialog.VersionInfo" xml:space="preserve">
+    <value>Сведения о версии</value>
+  </data>
+  <data name="AboutDialog.Name" xml:space="preserve">
+    <value>Имя</value>
+  </data>
+  <data name="AboutDialog.Version" xml:space="preserve">
+    <value>Версия</value>
+  </data>
+  <data name="AboutDialog.Path" xml:space="preserve">
+    <value>Путь</value>
+  </data>
+  <data name="AboutDialog.Copy" xml:space="preserve">
+    <value>Копировать</value>
+  </data>
+  <data name="AboutDialog.VersionLine" xml:space="preserve">
+    <value>Версия {0}</value>
+  </data>
+  <data name="AboutDialog.BitProcess" xml:space="preserve">
+    <value>{0}-разрядный процесс</value>
+  </data>
+  <data name="AboutDialog.KiloBytes" xml:space="preserve">
+    <value>{0} КБ</value>
+  </data>
+  <data name="AboutDialog.Description" xml:space="preserve">
+    <value>OpenDevelop — модернизированный форк SharpDevelop для .NET на WPF.</value>
+  </data>
+  <data name="AboutDialog.OpenDevelopVersion" xml:space="preserve">
+    <value>Версия OpenDevelop</value>
+  </data>
+  <data name="AboutDialog.DotNetVersion" xml:space="preserve">
+    <value>Версия .NET</value>
+  </data>
+  <data name="AboutDialog.OsVersion" xml:space="preserve">
+    <value>Версия ОС</value>
+  </data>
+  <data name="AboutDialog.CurrentCulture" xml:space="preserve">
+    <value>Текущая культура</value>
+  </data>
+  <data name="AboutDialog.RunningAs" xml:space="preserve">
+    <value>Запущено от имени</value>
+  </data>
+  <data name="AboutDialog.WorkingSetMemory" xml:space="preserve">
+    <value>Рабочий набор памяти</value>
+  </data>
+  <data name="AboutDialog.GcHeapMemory" xml:space="preserve">
+    <value>Память кучи GC</value>
+  </data>
+  <data name="BreakpointEditor.Break" xml:space="preserve">
+    <value>Прерывать</value>
+  </data>
+  <data name="BreakpointEditor.Break.ToolTip" xml:space="preserve">
+    <value>Прерывать</value>
+  </data>
+  <data name="BreakpointEditor.Conditional" xml:space="preserve">
+    <value>Условие</value>
+  </data>
+  <data name="BreakpointEditor.Conditional.ToolTip" xml:space="preserve">
+    <value>Условие</value>
+  </data>
+  <data name="BreakpointEditor.HitCount" xml:space="preserve">
+    <value>Число срабатываний</value>
+  </data>
+  <data name="BreakpointEditor.HitCount.ToolTip" xml:space="preserve">
+    <value>Останавливаться, только когда число срабатываний удовлетворяет этому выражению (например, 5, &gt;=5, %3)</value>
+  </data>
+  <data name="BreakpointEditor.Enabled" xml:space="preserve">
+    <value>Включена</value>
+  </data>
+  <data name="BreakpointEditor.Enabled.ToolTip" xml:space="preserve">
+    <value>Включена</value>
+  </data>
+  <data name="BreakpointEditor.HitCountExpression.ToolTip" xml:space="preserve">
+    <value>Выражение числа срабатываний, например 5, &gt;=5, %3</value>
+  </data>
+  <data name="SolutionConfiguration.Title" xml:space="preserve">
+    <value>Правка конфигураций решения</value>
+  </data>
+  <data name="SolutionConfiguration.SolutionConfiguration" xml:space="preserve">
+    <value>Конфигурация решения:</value>
+  </data>
+  <data name="SolutionConfiguration.PlatformLabel" xml:space="preserve">
+    <value>Платформа:</value>
+  </data>
+  <data name="SolutionConfiguration.Project" xml:space="preserve">
+    <value>Проект</value>
+  </data>
+  <data name="SolutionConfiguration.Configuration" xml:space="preserve">
+    <value>Конфигурация</value>
+  </data>
+  <data name="SolutionConfiguration.Platform" xml:space="preserve">
+    <value>Платформа</value>
+  </data>
+  <data name="AddReference.Title" xml:space="preserve">
+    <value>Добавление ссылки</value>
+  </data>
+  <data name="AddReference.Projects" xml:space="preserve">
+    <value>Проекты</value>
+  </data>
+  <data name="AddReference.NoProjects" xml:space="preserve">
+    <value>На другие проекты этого решения ссылаться нельзя.</value>
+  </data>
+  <data name="AddReference.BrowseTab" xml:space="preserve">
+    <value>Обзор</value>
+  </data>
+  <data name="AddReference.Browse" xml:space="preserve">
+    <value>Обзор...</value>
+  </data>
+  <data name="AddReference.Remove" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="AddReference.Add" xml:space="preserve">
+    <value>Добавить</value>
+  </data>
+  <data name="OpenFromGac.Title" xml:space="preserve">
+    <value>Открыть из GAC</value>
+  </data>
+  <data name="OpenFromGac.ReferenceName" xml:space="preserve">
+    <value>Имя ссылки</value>
+  </data>
+  <data name="OpenFromGac.Version" xml:space="preserve">
+    <value>Версия</value>
+  </data>
+  <data name="OpenFromGac.Culture" xml:space="preserve">
+    <value>Культура</value>
+  </data>
+  <data name="OpenFromGac.PublicKeyToken" xml:space="preserve">
+    <value>Маркер открытого ключа</value>
+  </data>
+  <data name="OpenFromGac.Location" xml:space="preserve">
+    <value>Расположение</value>
+  </data>
+  <data name="RegExpTk.GroupForm.Title" xml:space="preserve">
+    <value>Группы совпадения</value>
+  </data>
+  <data name="PackageManagement.ClearRecentPackages" xml:space="preserve">
+    <value>Очистить недавние пакеты</value>
+  </data>
+  <data name="PackageManagement.NoRecentPackages" xml:space="preserve">
+    <value>Нет недавних пакетов</value>
+  </data>
+  <data name="PackageManagement.PackagesCache" xml:space="preserve">
+    <value>_Кэш пакетов</value>
+  </data>
+  <data name="PackageManagement.ClearPackageCache" xml:space="preserve">
+    <value>Очистить кэш пакетов</value>
+  </data>
+  <data name="PackageManagement.NoCachedPackages" xml:space="preserve">
+    <value>Нет пакетов в кэше</value>
+  </data>
+  <data name="PackageManagement.RestorePackages" xml:space="preserve">
+    <value>Вос_становить пакеты</value>
+  </data>
+  <data name="PackageManagement.EnableRestore" xml:space="preserve">
+    <value>Включить восстановление пакетов</value>
+  </data>
+  <data name="ExecuteProcess.Title" xml:space="preserve">
+    <value>Выберите процесс для отладки...</value>
+  </data>
+  <data name="ExecuteProcess.Executable" xml:space="preserve">
+    <value>Исполняемый файл</value>
+  </data>
+  <data name="ExecuteProcess.Arguments" xml:space="preserve">
+    <value>Аргументы</value>
+  </data>
+  <data name="ExecuteProcess.WorkingDirectory" xml:space="preserve">
+    <value>Рабочий каталог</value>
+  </data>
+  <data name="ExecuteProcess.Execute" xml:space="preserve">
+    <value>Выполнить</value>
+  </data>
+  <data name="ProjectBrowser.Toolbar.Properties" xml:space="preserve">
+    <value>Свойства</value>
+  </data>
+  <data name="ProjectBrowser.Toolbar.ShowAllFiles" xml:space="preserve">
+    <value>Показать все файлы</value>
+  </data>
+  <data name="ProjectBrowser.Toolbar.Refresh" xml:space="preserve">
+    <value>Обновить</value>
+  </data>
+  <data name="ProjectBrowser.Loading" xml:space="preserve">
+    <value>Загрузка проектов…</value>
+  </data>
+  <data name="ExceptionBox.Title" xml:space="preserve">
+    <value>Необработанное исключение</value>
+  </data>
+  <data name="ExceptionBox.Copy" xml:space="preserve">
+    <value>Копировать в буфер обмена</value>
+  </data>
+  <data name="ExceptionBox.Continue" xml:space="preserve">
+    <value>Продолжить</value>
+  </data>
+  <data name="ExceptionBox.Exit" xml:space="preserve">
+    <value>Выход</value>
+  </data>
+  <data name="PackageManagement.Available" xml:space="preserve">
+    <value>Доступные</value>
+  </data>
+  <data name="PackageManagement.Installed" xml:space="preserve">
+    <value>Установленные</value>
+  </data>
+  <data name="PackageManagement.Updates" xml:space="preserve">
+    <value>Обновления</value>
+  </data>
+  <data name="PackageManagement.Recent" xml:space="preserve">
+    <value>Недавние</value>
+  </data>
+  <data name="WpfWorkbench.AdminToolTip" xml:space="preserve">
+    <value>OpenDevelop запущен от имени администратора.</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.Title" xml:space="preserve">
+    <value>Открыть из запущенного процесса</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.Process" xml:space="preserve">
+    <value>Процесс</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.Runtime" xml:space="preserve">
+    <value>Среда выполнения</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.Architecture" xml:space="preserve">
+    <value>Архитектура</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.EntryAssembly" xml:space="preserve">
+    <value>Входная сборка</value>
+  </data>
+  <data name="Global.Location" xml:space="preserve">
+    <value>Расположение</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.AddSelected" xml:space="preserve">
+    <value>Добавить выбранные</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.AddEntryAssembly" xml:space="preserve">
+    <value>Добавить входную сборку</value>
+  </data>
+  <data name="AdvancedService.DataType" xml:space="preserve">
+    <value>Тип данных</value>
+  </data>
+  <data name="AdvancedService.AlwaysMessageContracts" xml:space="preserve">
+    <value>Всегда создавать контракты сообщений</value>
+  </data>
+  <data name="AdvancedService.CollectionType" xml:space="preserve">
+    <value>Тип коллекции:</value>
+  </data>
+  <data name="AdvancedService.DictionaryCollectionType" xml:space="preserve">
+    <value>Тип коллекции словаря:</value>
+  </data>
+  <data name="AdvancedService.ReuseInReferenced" xml:space="preserve">
+    <value>Повторно использовать типы в сборках, на которые есть ссылки</value>
+  </data>
+  <data name="AdvancedService.ReuseInAll" xml:space="preserve">
+    <value>Повторно использовать типы во всех сборках, на которые есть ссылки</value>
+  </data>
+  <data name="AdvancedService.ReuseInSpecified" xml:space="preserve">
+    <value>Повторно использовать типы в указанных сборках, на которые есть ссылки</value>
+  </data>
+  <data name="RegisteredPackageSources.Name" xml:space="preserve">
+    <value>Имя:</value>
+  </data>
+  <data name="RegisteredPackageSources.Source" xml:space="preserve">
+    <value>Источник:</value>
+  </data>
+  <data name="Global.Remove" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="SamplePane.Title" xml:space="preserve">
+    <value>Образец панели</value>
+  </data>
+  <data name="SamplePane.Description" xml:space="preserve">
+    <value>Вложенный элемент управления для проверочных тестов горячей перезагрузки.</value>
+  </data>
+  <data name="SamplePane.FirstItem" xml:space="preserve">
+    <value>Первый элемент</value>
+  </data>
+  <data name="SamplePane.SecondItem" xml:space="preserve">
+    <value>Второй элемент</value>
+  </data>
+  <data name="Reporting.PushData.SelectProject" xml:space="preserve">
+    <value>Выбор проекта</value>
+  </data>
+  <data name="Reporting.PushData.ColumnName" xml:space="preserve">
+    <value>ColumnName</value>
+  </data>
+  <data name="Reporting.PushData.DataType" xml:space="preserve">
+    <value>DataType</value>
+  </data>
+  <data name="Profiler.Timeline.PerformanceCounters" xml:space="preserve">
+    <value>Счётчики производительности</value>
+  </data>
+  <data name="Profiler.Timeline.Time" xml:space="preserve">
+    <value>Время</value>
+  </data>
+  <data name="Profiler.Timeline.Events" xml:space="preserve">
+    <value>События</value>
+  </data>
+  <data name="Profiler.Timeline.Graph" xml:space="preserve">
+    <value>График</value>
+  </data>
+  <data name="ILSpy.Compare.Swap" xml:space="preserve">
+    <value>Поменять левую и правую стороны</value>
+  </data>
+  <data name="ILSpy.Compare.ShowIdentical" xml:space="preserve">
+    <value>Показывать одинаковые записи</value>
+  </data>
+  <data name="ILSpy.Compare.ExpandAll" xml:space="preserve">
+    <value>Развернуть все</value>
+  </data>
+  <data name="ILSpy.Compare.CopyJson" xml:space="preserve">
+    <value>Копировать в буфер обмена как JSON</value>
+  </data>
+  <data name="WpfDesign.ChooseImage.Title" xml:space="preserve">
+    <value>Выбор изображения</value>
+  </data>
+  <data name="WpfDesign.ChooseImage.Existing" xml:space="preserve">
+    <value>Существующие изображения</value>
+  </data>
+  <data name="WpfDesign.ChooseImage.Url" xml:space="preserve">
+    <value>URL:</value>
+  </data>
+  <data name="EdmDesigner.AddEntityType.Title" xml:space="preserve">
+    <value>Добавление типа сущности</value>
+  </data>
+  <data name="EdmDesigner.AddEntityType.Name" xml:space="preserve">
+    <value>Имя типа сущности</value>
+  </data>
+  <data name="EdmDesigner.AddEntityType.BaseType" xml:space="preserve">
+    <value>Базовый тип</value>
+  </data>
+  <data name="Data.ConnectionWizard.Title" xml:space="preserve">
+    <value>Добавление нового подключения к базе данных</value>
+  </data>
+  <data name="Data.ConnectionWizard.AutoDiscover" xml:space="preserve">
+    <value>Автообнаружение</value>
+  </data>
+  <data name="Data.ConnectionWizard.Connect" xml:space="preserve">
+    <value>Подключить</value>
+  </data>
+  <data name="Data.ConnectionWizard.ConnectionString" xml:space="preserve">
+    <value>Строка подключения</value>
+  </data>
+  <data name="PackageManagement.FileConflict.Title" xml:space="preserve">
+    <value>Конфликт файлов</value>
+  </data>
+  <data name="PackageManagement.FileConflict.YesToAll" xml:space="preserve">
+    <value>Да для всех</value>
+  </data>
+  <data name="PackageManagement.FileConflict.NoToAll" xml:space="preserve">
+    <value>Нет для всех</value>
+  </data>
+  <data name="Reporting.BaseSettings.ReportType" xml:space="preserve">
+    <value>ReportType :</value>
+  </data>
+  <data name="Reporting.BaseSettings.Portrait" xml:space="preserve">
+    <value>Книжная</value>
+  </data>
+  <data name="Reporting.BaseSettings.Landscape" xml:space="preserve">
+    <value>Альбомная</value>
+  </data>
+  <data name="CodeQuality.Node.Type" xml:space="preserve">
+    <value>Тип :</value>
+  </data>
+  <data name="CodeQuality.Node.Class" xml:space="preserve">
+    <value>Класс :</value>
+  </data>
+  <data name="CodeQuality.Node.Children" xml:space="preserve">
+    <value>Потомки :</value>
+  </data>
+  <data name="Profiler.Overview" xml:space="preserve">
+    <value>Обзор</value>
+  </data>
+  <data name="SourceAnalysis.FindStyleCopPath" xml:space="preserve">
+    <value>Найти путь к StyleCop</value>
+  </data>
+  <data name="SourceAnalysis.ModifyMasterSettings" xml:space="preserve">
+    <value>Изменить главные параметры StyleCop</value>
+  </data>
+  <data name="Global.Height" xml:space="preserve">
+    <value>Высота</value>
+  </data>
+  <data name="WpfDesign.DocumentError.Title" xml:space="preserve">
+    <value>Ошибка загрузки</value>
+  </data>
+  <data name="WpfDesign.DocumentError.Message" xml:space="preserve">
+    <value>Документ содержит ошибки, которые нужно исправить, чтобы конструктор мог загрузиться. Перейдите на вкладку XAML и исправьте ошибки.</value>
+  </data>
+  <data name="WpfDesign.DocumentError.Additional" xml:space="preserve">
+    <value>Дополнительные сведения</value>
+  </data>
+  <data name="FormsDesigner.General.OutOfProcessHost" xml:space="preserve">
+    <value>Внепроцессный хост конструктора</value>
+  </data>
+  <data name="FormsDesigner.General.LoadingTimeout" xml:space="preserve">
+    <value>Тайм-аут загрузки (секунд):</value>
+  </data>
+  <data name="FormsDesigner.General.LoadingTimeoutHelp" xml:space="preserve">
+    <value>Как долго IDE ждёт, пока хост конструктора WinForms откроет или обновит документ, прежде чем считать его зависшим и перезапустить. Увеличьте значение для очень больших форм.</value>
+  </data>
+  <data name="EdmDesigner.AddComplexType.Title" xml:space="preserve">
+    <value>Добавление комплексного типа</value>
+  </data>
+  <data name="PackageManagement.SelectProjects.Title" xml:space="preserve">
+    <value>Выбор проектов</value>
+  </data>
+  <data name="PackageManagement.SelectProjects.Prompt" xml:space="preserve">
+    <value>Установить пакет в следующие проекты:</value>
+  </data>
+  <data name="PackageManagement.Console.PackageSource" xml:space="preserve">
+    <value>Источник пакетов:</value>
+  </data>
+  <data name="PackageManagement.Console.DefaultProject" xml:space="preserve">
+    <value>Проект по умолчанию:</value>
+  </data>
+  <data name="Reporting.PullModel.NotAvailable" xml:space="preserve">
+    <value>Модель Pull сейчас недоступна</value>
+  </data>
+  <data name="UsageDataCollector.CollectedData" xml:space="preserve">
+    <value>Собранные данные</value>
+  </data>
+  <data name="CodeAnalysis.ProjectOptions.Action" xml:space="preserve">
+    <value>Действие</value>
+  </data>
+  <data name="CodeQuality.MainView.DependencyMatrix" xml:space="preserve">
+    <value>Матрица зависимостей</value>
+  </data>
+  <data name="CodeQuality.MainView.SelectAssembly" xml:space="preserve">
+    <value>Выберите сборку ...</value>
+  </data>
+  <data name="Profiler.QueryView.Columns" xml:space="preserve">
+    <value>Столбцы</value>
+  </data>
+  <data name="SourceAnalysis.ModifyStyleCopSettings" xml:space="preserve">
+    <value>Изменить параметры StyleCop</value>
+  </data>
+  <data name="Global.Search" xml:space="preserve">
+    <value>Поиск</value>
+  </data>
+  <data name="SettingsEditor.Name" xml:space="preserve">
+    <value>Имя</value>
+  </data>
+  <data name="SettingsEditor.Scope" xml:space="preserve">
+    <value>Область</value>
+  </data>
+  <data name="WpfDesign.ObjectEditor.New" xml:space="preserve">
+    <value>Создать...</value>
+  </data>
+  <data name="AvalonEdit.ContextActions.Enable" xml:space="preserve">
+    <value>Включить контекстные действия</value>
+  </data>
+  <data name="IconEditor.PickFormat.Title" xml:space="preserve">
+    <value>Формат изображения</value>
+  </data>
+  <data name="IconEditor.ViewOnColor" xml:space="preserve">
+    <value>Просмотр на цвете:</value>
+  </data>
+  <data name="IconEditor.RightClickHint" xml:space="preserve">
+    <value>Щёлкните отдельные изображения правой кнопкой мыши, чтобы увидеть другие параметры.</value>
+  </data>
+  <data name="Data.DatabasesTreeView.AddDatabase" xml:space="preserve">
+    <value>Добавить базу данных...</value>
+  </data>
+  <data name="Data.DatabasesTreeView.Databases" xml:space="preserve">
+    <value>Базы данных</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection" xml:space="preserve">
+    <value>Визуализатор коллекций</value>
+  </data>
+  <data name="Debugger.Visualizer.Text" xml:space="preserve">
+    <value>Текстовый визуализатор</value>
+  </data>
+  <data name="Debugger.Visualizer.ObjectGraph" xml:space="preserve">
+    <value>Визуализатор графа объектов</value>
+  </data>
+  <data name="Debugger.ObjectGraph.Plus" xml:space="preserve">
+    <value>Плюс</value>
+  </data>
+  <data name="Debugger.ObjectGraph.Icon" xml:space="preserve">
+    <value>Значок</value>
+  </data>
+  <data name="Debugger.Tooltip.Text" xml:space="preserve">
+    <value>Текст</value>
+  </data>
+  <data name="AspNetMvc.AddController.Title" xml:space="preserve">
+    <value>Добавление контроллера</value>
+  </data>
+  <data name="AspNetMvc.AddController.Name" xml:space="preserve">
+    <value>Имя контроллера:</value>
+  </data>
+  <data name="AspNetMvc.AddController.Template" xml:space="preserve">
+    <value>Шаблон:</value>
+  </data>
+  <data name="CSharpBinding.SearchForIssues.Issues" xml:space="preserve">
+    <value>Проблемы:</value>
+  </data>
+  <data name="CSharpBinding.IssueOptions.Enable" xml:space="preserve">
+    <value>Включить проверку кода</value>
+  </data>
+  <data name="UpdatesOptions.Updates" xml:space="preserve">
+    <value>Обновления</value>
+  </data>
+  <data name="UpdatesOptions.AutoCheckWeekly" xml:space="preserve">
+    <value>Автоматически проверять обновления раз в неделю</value>
+  </data>
+  <data name="UpdatesOptions.CheckNow" xml:space="preserve">
+    <value>Проверить сейчас</value>
+  </data>
+  <data name="DotNetSdk.Description" xml:space="preserve">
+    <value>Выберите, какой из установленных .NET SDK использовать для компиляции, отладки и запуска тестов проектов. По умолчанию используется SDK, установленный в системе. Автоматическое обнаружение останавливается на .NET SDK 11; чтобы использовать .NET SDK 12 или новее, добавьте его папку через «Добавить свой путь».</value>
+  </data>
+  <data name="DotNetSdk.Loading" xml:space="preserve">
+    <value>Поиск .NET SDK…</value>
+  </data>
+  <data name="Global.LoadingOptionPanel" xml:space="preserve">
+    <value>Загрузка…</value>
+  </data>
+  <data name="AvdEditor.Loading" xml:space="preserve">
+    <value>Загрузка устройств и образов системы…</value>
+  </data>
+  <data name="DotNetSdk.AddCustomPath" xml:space="preserve">
+    <value>Добавить свой путь...</value>
+  </data>
+  <data name="ProjectAndSolution.BuildVerbosity" xml:space="preserve">
+    <value>Подробность вывода сборки:</value>
+  </data>
+  <data name="DebugOptions.ClassLibraryHint" xml:space="preserve">
+    <value>Библиотека классов не может запускаться сама по себе. Выберите «Запустить внешнюю программу» и укажите приложение, загружающее эту библиотеку.</value>
+  </data>
+  <data name="ServiceReference.SvcUtilConfiguration" xml:space="preserve">
+    <value>Конфигурация SvcUtil</value>
+  </data>
+  <data name="Pad.TaskList.Title" xml:space="preserve">
+    <value>Список задач</value>
+  </data>
+  <data name="Pad.ErrorList.Title" xml:space="preserve">
+    <value>Список ошибок</value>
+  </data>
+  <data name="Pad.Outline.Title" xml:space="preserve">
+    <value>Структура</value>
+  </data>
+  <data name="Pad.Output.Title" xml:space="preserve">
+    <value>Вывод</value>
+  </data>
+  <data name="Pad.Tools.Title" xml:space="preserve">
+    <value>Инструменты</value>
+  </data>
+  <data name="Pad.Properties.Title" xml:space="preserve">
+    <value>Свойства</value>
+  </data>
+  <data name="PropertyPad.Toolbar.Categorized" xml:space="preserve">
+    <value>По категориям</value>
+  </data>
+  <data name="PropertyPad.Toolbar.Alphabetical" xml:space="preserve">
+    <value>По алфавиту</value>
+  </data>
+  <data name="PropertyPad.Toolbar.Properties" xml:space="preserve">
+    <value>Свойства</value>
+  </data>
+  <data name="PropertyPad.Toolbar.Events" xml:space="preserve">
+    <value>События</value>
+  </data>
+  <data name="PropertyPad.SearchProperties" xml:space="preserve">
+    <value>Поиск свойств</value>
+  </data>
+  <data name="PropertyPad.SearchEvents" xml:space="preserve">
+    <value>Поиск событий</value>
+  </data>
+  <data name="Pad.SearchResults.Title" xml:space="preserve">
+    <value>Результаты поиска</value>
+  </data>
+  <data name="Pad.Bookmarks.Title" xml:space="preserve">
+    <value>Закладки</value>
+  </data>
+  <data name="Pad.DefinitionView.Title" xml:space="preserve">
+    <value>Просмотр определения</value>
+  </data>
+  <data name="ToolsPad.FilterToolTip" xml:space="preserve">
+    <value>Фильтр элементов управления</value>
+  </data>
+  <data name="ToolsPad.ClearFilterToolTip" xml:space="preserve">
+    <value>Очистить фильтр панели элементов</value>
+  </data>
+  <data name="ToolsPad.NoMatchingControls" xml:space="preserve">
+    <value>Нет подходящих элементов управления</value>
+  </data>
+  <data name="NewProject.Status.LoadingTemplates" xml:space="preserve">
+    <value>Загрузка шаблонов...</value>
+  </data>
+  <data name="NewProject.TemplateDescriptionHint" xml:space="preserve">
+    <value>Выберите шаблон, чтобы увидеть его описание.</value>
+  </data>
+  <data name="NewProject.CreatePathHint" xml:space="preserve">
+    <value>Укажите имя и расположение проекта, чтобы увидеть путь создания.</value>
+  </data>
+  <data name="NewProject.CreateIn" xml:space="preserve">
+    <value>Создать в: </value>
+  </data>
+  <data name="NewProject.InvalidLocation" xml:space="preserve">
+    <value>Введите допустимое расположение проекта.</value>
+  </data>
+  <data name="NewItem.TemplateDescriptionHint" xml:space="preserve">
+    <value>Выберите шаблон, чтобы увидеть его описание.</value>
+  </data>
+  <data name="NewItem.ShortName" xml:space="preserve">
+    <value>Короткое имя: </value>
+  </data>
+  <data name="NewItem.InvalidItemName" xml:space="preserve">
+    <value>Введите допустимое имя элемента. Оно не должно содержать знаков препинания, недопустимых в именах файлов.</value>
+  </data>
+  <data name="UpdatesOptions.Checking" xml:space="preserve">
+    <value>Проверка...</value>
+  </data>
+  <data name="UpdatesOptions.CheckFailed" xml:space="preserve">
+    <value>Проверка не удалась: </value>
+  </data>
+  <data name="UpdatesOptions.LatestVersion" xml:space="preserve">
+    <value>У вас последняя версия.</value>
+  </data>
+  <data name="UpdatesOptions.NewVersionAvailable" xml:space="preserve">
+    <value>Доступна новая версия.</value>
+  </data>
+  <data name="Updates.StatusBar.Checking" xml:space="preserve">
+    <value>Проверка обновлений...</value>
+  </data>
+  <data name="Updates.StatusBar.CheckFailed" xml:space="preserve">
+    <value>Не удалось проверить обновления.</value>
+  </data>
+  <data name="Updates.StatusBar.UpdateAvailable" xml:space="preserve">
+    <value>Доступна новая версия OpenDevelop.</value>
+  </data>
+  <data name="Updates.StatusBar.Download" xml:space="preserve">
+    <value>Скачать</value>
+  </data>
+  <data name="Updates.StatusBar.LatestVersion" xml:space="preserve">
+    <value>У вас последняя версия.</value>
+  </data>
+  <data name="Workbench.DragToResizeToolTip" xml:space="preserve">
+    <value>Перетащите, чтобы изменить размер представлений «Конструктор» и «XAML»</value>
+  </data>
+  <data name="NewProject.AllTypes" xml:space="preserve">
+    <value>Все типы проектов</value>
+  </data>
+  <data name="NewItem.AllTypes" xml:space="preserve">
+    <value>Все типы элементов</value>
+  </data>
+  <data name="FormsDesigner.DesignerStartupFailed" xml:space="preserve">
+    <value>Не удалось запустить конструктор WinForms: {0}</value>
+  </data>
+  <data name="FormsDesigner.LoadDesignerFailed" xml:space="preserve">
+    <value>Не удалось загрузить конструктор: {0}</value>
+  </data>
+  <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
+    <value>Запуск хоста конструктора {0}…</value>
+  </data>
+  <data name="WpfDesign.Status.HostError" xml:space="preserve">
+    <value>Хост конструктора {0}: {1}</value>
+  </data>
+  <data name="WpfDesign.Status.OperationRejected" xml:space="preserve">
+    <value>операция отклонена.</value>
+  </data>
+  <data name="WpfDesign.Status.NothingRenderedYet" xml:space="preserve">
+    <value>Хост конструктора {0}: пока ничего не отображено.</value>
+  </data>
+  <data name="WpfDesign.Status.RenderedByHost" xml:space="preserve">
+    <value>Отображено хостом конструктора {0} ({1}×{2}).</value>
+  </data>
+  <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
+    <value>перетаскивание отклонено.</value>
+  </data>
+  <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
+    <value>Этот проект использует {0}, который работает только в Windows, поэтому его конструктор в этой ОС не поддерживается. Здесь можно проектировать проекты {1}.</value>
+  </data>
+  <data name="CodeQuality.MainView.AddAssembly" xml:space="preserve">
+    <value>Добавить сборку</value>
+  </data>
+  <data name="CodeQuality.MainView.AddCurrentProjectAssembly" xml:space="preserve">
+    <value>Добавить сборку текущего проекта</value>
+  </data>
+  <data name="Profiler.Window.RunAndProfile" xml:space="preserve">
+    <value>Запустить и профилировать</value>
+  </data>
+  <data name="Profiler.Window.StopAndShutdown" xml:space="preserve">
+    <value>Остановить и завершить</value>
+  </data>
+  <data name="Profiler.Window.LoadSession" xml:space="preserve">
+    <value>Загрузить сеанс</value>
+  </data>
+  <data name="Debugger.ObjectGraph.Expression" xml:space="preserve">
+    <value>Выражение:</value>
+  </data>
+  <data name="Debugger.ObjectGraph.Layout" xml:space="preserve">
+    <value>Макет:</value>
+  </data>
+  <data name="Debugger.ObjectGraph.Zoom" xml:space="preserve">
+    <value>Масштаб:</value>
+  </data>
+  <data name="Debugger.ObjectGraph.Error" xml:space="preserve">
+    <value>Ошибка:</value>
+  </data>
+  <data name="Debugger.Visualizers.SelectDisplayedColumns" xml:space="preserve">
+    <value>Выбор отображаемых столбцов</value>
+  </data>
+  <data name="AvalonEdit.ContextActions.AvailableActions" xml:space="preserve">
+    <value>Доступные действия (Ctrl+T)</value>
+  </data>
+  <data name="Data.AddConnection" xml:space="preserve">
+    <value>Добавить подключение...</value>
+  </data>
+  <data name="Data.TreeView.Local" xml:space="preserve">
+    <value>Локальные</value>
+  </data>
+  <data name="Data.TreeView.Tables" xml:space="preserve">
+    <value>Таблицы</value>
+  </data>
+  <data name="Data.TreeView.Views" xml:space="preserve">
+    <value>Представления</value>
+  </data>
+  <data name="Data.TreeView.Procedures" xml:space="preserve">
+    <value>Процедуры</value>
+  </data>
+  <data name="Data.ConnectionWizard.DatabaseDriver" xml:space="preserve">
+    <value>Драйвер базы данных:</value>
+  </data>
+  <data name="Data.ConnectionWizard.DataSource" xml:space="preserve">
+    <value>Источник данных:</value>
+  </data>
+  <data name="Data.ConnectionWizard.Database" xml:space="preserve">
+    <value>База данных:</value>
+  </data>
+  <data name="Data.DemoApp.CreateEDM" xml:space="preserve">
+    <value>Создать EDM</value>
+  </data>
+  <data name="Data.EDMDesigner.ChooseConnection.Question" xml:space="preserve">
+    <value>Какое подключение к базе данных должно использовать ваше приложение?</value>
+  </data>
+  <data name="Data.EDMDesigner.NewConnection" xml:space="preserve">
+    <value>Новое подключение...</value>
+  </data>
+  <data name="Data.EDMDesigner.EntityConnectionString" xml:space="preserve">
+    <value>Строка подключения сущностей:</value>
+  </data>
+  <data name="Data.EDMDesigner.ChooseObjects.Question" xml:space="preserve">
+    <value>Какие объекты базы данных нужно включить в модель?</value>
+  </data>
+  <data name="Data.EDMDesigner.ModelNamespace" xml:space="preserve">
+    <value>Пространство имён модели:</value>
+  </data>
+  <data name="Data.EDMDesigner.ObjectContextName" xml:space="preserve">
+    <value>Имя контекста объектов:</value>
+  </data>
+  <data name="Data.EDMDesigner.ErrorDuringGeneration" xml:space="preserve">
+    <value>При создании модели данных сущностей возникли следующие ошибки:</value>
+  </data>
+  <data name="Data.SQLServer.UserId" xml:space="preserve">
+    <value>Идентификатор пользователя:</value>
+  </data>
+  <data name="Data.SQLServer.Password" xml:space="preserve">
+    <value>Пароль:</value>
+  </data>
+  <data name="IconEditor.PickFormat.Width" xml:space="preserve">
+    <value>_Ширина:</value>
+  </data>
+  <data name="IconEditor.PickFormat.Height" xml:space="preserve">
+    <value>_Высота:</value>
+  </data>
+  <data name="IconEditor.PickFormat.Colors" xml:space="preserve">
+    <value>_Цвета:</value>
+  </data>
+  <data name="IconEditor.PickFormat.Monochrome" xml:space="preserve">
+    <value>Монохромный</value>
+  </data>
+  <data name="IconEditor.PickFormat.Depth4" xml:space="preserve">
+    <value>4 бита</value>
+  </data>
+  <data name="IconEditor.PickFormat.Depth8" xml:space="preserve">
+    <value>8 бит</value>
+  </data>
+  <data name="IconEditor.PickFormat.Depth24" xml:space="preserve">
+    <value>24 бита</value>
+  </data>
+  <data name="IconEditor.PickFormat.Depth32" xml:space="preserve">
+    <value>32 бита</value>
+  </data>
+  <data name="Global.OK" xml:space="preserve">
+    <value>ОК</value>
+  </data>
+  <data name="ProjectBrowser.Dependencies" xml:space="preserve">
+    <value>Зависимости</value>
+  </data>
+  <data name="ProjectBrowser.Dependencies.Analyzers" xml:space="preserve">
+    <value>Анализаторы</value>
+  </data>
+  <data name="ProjectBrowser.Dependencies.Assemblies" xml:space="preserve">
+    <value>Сборки</value>
+  </data>
+  <data name="ProjectBrowser.Dependencies.FrameworkAssemblies" xml:space="preserve">
+    <value>Сборки платформы</value>
+  </data>
+  <data name="ProjectBrowser.Dependencies.Frameworks" xml:space="preserve">
+    <value>Платформы</value>
+  </data>
+  <data name="ProjectBrowser.Dependencies.Packages" xml:space="preserve">
+    <value>Пакеты</value>
+  </data>
+  <data name="ProjectBrowser.Dependencies.Projects" xml:space="preserve">
+    <value>Проекты</value>
+  </data>
+  <data name="ProjectBrowser.Dependencies.Imports" xml:space="preserve">
+    <value>Импорты</value>
+  </data>
+  <data name="Build.Sdk.NoneSelected" xml:space="preserve">
+    <value>Для этой сборки не выбран .NET SDK.</value>
+  </data>
+  <data name="Build.Sdk.ReasonSelected" xml:space="preserve">
+    <value>выбран в разделе Инструменты &gt; Параметры &gt; .NET SDK</value>
+  </data>
+  <data name="Build.Sdk.ReasonSelectedUnusable" xml:space="preserve">
+    <value>выбранный SDK «{0}» непригоден, поэтому SDK системы выбран автоматически (сначала по архитектуре этой IDE, затем с наибольшей версией)</value>
+  </data>
+  <data name="Build.Sdk.ReasonDefault" xml:space="preserve">
+    <value>в параметрах SDK не выбран; использован SDK, с которым запущен этот сеанс IDE (его архитектура определена при запуске)</value>
+  </data>
+  <data name="Build.Sdk.ReasonGlobalJson" xml:space="preserve">
+    <value>файл global.json проекта фиксирует эту версию SDK</value>
+  </data>
+  <data name="Build.Sdk.ReasonNewerFramework" xml:space="preserve">
+    <value>проект нацелен на более новую версию .NET, чем поддерживает SDK по умолчанию</value>
+  </data>
+  <data name="Build.Sdk.DiscoveredNone" xml:space="preserve">
+    <value>нет</value>
+  </data>
+  <data name="Build.Sdk.Using" xml:space="preserve">
+    <value>Используется .NET SDK {0} в {1}: {2}. Обнаружено: {3}.</value>
+  </data>
+  <data name="Build.Sdk.DescribeFailed" xml:space="preserve">
+    <value>Не удалось описать .NET SDK для этой сборки: {0}</value>
+  </data>
+  <data name="AddIns.Profiler.Attach.CpuPrompt" xml:space="preserve">
+    <value>Выберите запущенный процесс .NET для выборочного профилирования:</value>
+  </data>
+  <data name="AddIns.Profiler.Attach.HeapPrompt" xml:space="preserve">
+    <value>Выберите запущенный процесс .NET, для которого нужно сделать снимок управляемой кучи:</value>
+  </data>
+  <data name="AddIns.Profiler.Attach.HeapWarning" xml:space="preserve">
+    <value>Создание снимка запускает полную сборку мусора (поколение 2) и приостанавливает процесс на время её работы. Будьте осторожны с большими кучами и приложениями, чувствительными к паузам.</value>
+  </data>
+  <data name="AddIns.Profiler.Attach.NoProcesses" xml:space="preserve">
+    <value>Процессы .NET, которые можно профилировать, не найдены.</value>
+  </data>
+  <data name="AddIns.Profiler.Attach.Refresh" xml:space="preserve">
+    <value>Обновить</value>
+  </data>
+  <data name="AddIns.Profiler.Attach.LoadingProcesses" xml:space="preserve">
+    <value>Загрузка процессов…</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Computing" xml:space="preserve">
+    <value>Вычисление отчёта…</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ComputingSizes" xml:space="preserve">
+    <value>Вычисление удерживаемых размеров…</value>
+  </data>
+  <data name="AddIns.Profiler.Attach.StartSampling" xml:space="preserve">
+    <value>Начать выборку</value>
+  </data>
+  <data name="AddIns.Profiler.Attach.TakeSnapshot" xml:space="preserve">
+    <value>Сделать снимок</value>
+  </data>
+  <data name="AddIns.Profiler.Attach.Title" xml:space="preserve">
+    <value>Присоединение профилировщика к процессу</value>
+  </data>
+  <data name="AddIns.Profiler.Capture.Failed" xml:space="preserve">
+    <value>Профилирование не удалось: {0}</value>
+  </data>
+  <data name="AddIns.Profiler.Capture.Hint" xml:space="preserve">
+    <value>Выполните сценарий, который хотите измерить, затем остановите. Для реалистичных значений профилируйте сборку Release; первый запуск включает затраты на JIT и загрузку.</value>
+  </data>
+  <data name="AddIns.Profiler.Capture.Sampling" xml:space="preserve">
+    <value>Сбор выборок... {0}</value>
+  </data>
+  <data name="AddIns.Profiler.Capture.Snapshotting" xml:space="preserve">
+    <value>Создание снимка кучи... {0}</value>
+  </data>
+  <data name="AddIns.Profiler.Capture.Stop" xml:space="preserve">
+    <value>Остановить и показать отчёт</value>
+  </data>
+  <data name="AddIns.Profiler.Capture.Stopping" xml:space="preserve">
+    <value>Завершение захвата...</value>
+  </data>
+  <data name="AddIns.Profiler.Capture.TargetExited" xml:space="preserve">
+    <value>{0} завершился. Показаны выборки, собранные к этому моменту.</value>
+  </data>
+  <data name="AddIns.Profiler.Capture.UnexpectedFailure" xml:space="preserve">
+    <value>В профилировщике произошла непредвиденная ошибка.</value>
+  </data>
+  <data name="AddIns.Profiler.FileFilter.Capture" xml:space="preserve">
+    <value>Захваты профилировщика (*.nettrace)</value>
+  </data>
+  <data name="AddIns.Profiler.Menu.AttachCpu" xml:space="preserve">
+    <value>Присоединить профилировщик ЦП к процессу...</value>
+  </data>
+  <data name="AddIns.Profiler.Menu.CaptureHeap" xml:space="preserve">
+    <value>Захватить снимок управляемой кучи...</value>
+  </data>
+  <data name="AddIns.Profiler.Menu.OpenReport" xml:space="preserve">
+    <value>Открыть отчёт профилирования...</value>
+  </data>
+  <data name="AddIns.Profiler.Menu.ProfileProject" xml:space="preserve">
+    <value>Профилировать текущий проект (ЦП)</value>
+  </data>
+  <data name="AddIns.Profiler.Messages.BuildFirst" xml:space="preserve">
+    <value>Проект «{0}» не собран. Соберите его перед профилированием.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.AllThreads" xml:space="preserve">
+    <value>Все потоки</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Back" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="AddIns.Profiler.Report.CalledFunctions" xml:space="preserve">
+    <value>Вызываемые функции</value>
+  </data>
+  <data name="AddIns.Profiler.Report.CallerCallee" xml:space="preserve">
+    <value>Вызывающая/вызываемая</value>
+  </data>
+  <data name="AddIns.Profiler.Report.CallingFunctions" xml:space="preserve">
+    <value>Вызывающие функции</value>
+  </data>
+  <data name="AddIns.Profiler.Report.CallTree" xml:space="preserve">
+    <value>Дерево вызовов</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ClearRange" xml:space="preserve">
+    <value>Показать весь захват</value>
+  </data>
+  <data name="AddIns.Profiler.Report.CompareWith" xml:space="preserve">
+    <value>Сравнить со снимком...</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ComparingWith" xml:space="preserve">
+    <value>Сравнение с {0}. Показаны изменившиеся типы.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.CopyRow" xml:space="preserve">
+    <value>Копировать строку</value>
+  </data>
+  <data name="AddIns.Profiler.Report.CopyStack" xml:space="preserve">
+    <value>Копировать стек</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Count" xml:space="preserve">
+    <value>Количество</value>
+  </data>
+  <data name="AddIns.Profiler.Report.CountDiff" xml:space="preserve">
+    <value>Разница количества</value>
+  </data>
+  <data name="AddIns.Profiler.Report.CurrentFunction" xml:space="preserve">
+    <value>Текущая функция</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ExpandHotPath" xml:space="preserve">
+    <value>Развернуть горячий путь</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Find" xml:space="preserve">
+    <value>Найти</value>
+  </data>
+  <data name="AddIns.Profiler.Report.FlameGraph" xml:space="preserve">
+    <value>Flame-граф</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Function" xml:space="preserve">
+    <value>Функция</value>
+  </data>
+  <data name="AddIns.Profiler.Report.FunctionBody" xml:space="preserve">
+    <value>Тело функции</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Functions" xml:space="preserve">
+    <value>Функции</value>
+  </data>
+  <data name="AddIns.Profiler.Report.HeapNote" xml:space="preserve">
+    <value>Снимок кучи перечисляет живые объекты по типам. Размеры поверхностные: сам объект, а не то, на что он ссылается.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.HeapSummary" xml:space="preserve">
+    <value>Объектов: {0:N0}    Размер кучи: {1}</value>
+  </data>
+  <data name="AddIns.Profiler.Report.InCallees" xml:space="preserve">
+    <value>Во вызываемых функциях</value>
+  </data>
+  <data name="AddIns.Profiler.Report.IncludeBlocked" xml:space="preserve">
+    <value>Включать выборки блокировок и ожидания в машинном коде</value>
+  </data>
+  <data name="AddIns.Profiler.Report.JustMyCode" xml:space="preserve">
+    <value>Показывать только мой код</value>
+  </data>
+  <data name="AddIns.Profiler.Report.LoadFailed" xml:space="preserve">
+    <value>Не удалось открыть отчёт: {0}</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Loading" xml:space="preserve">
+    <value>Загрузка {0}...</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Module" xml:space="preserve">
+    <value>Модуль</value>
+  </data>
+  <data name="AddIns.Profiler.Report.NoSamples" xml:space="preserve">
+    <value>Нет выборок, соответствующих текущему фильтру.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.NotAHeapCapture" xml:space="preserve">
+    <value>«{0}» не является снимком кучи.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.NotACpuCapture" xml:space="preserve">
+    <value>«{0}» не является захватом ЦП.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ComparingFunctionsWith" xml:space="preserve">
+    <value>Сравнение с {0}: изменение доли времени ЦП каждой функции.</value>
+  </data>
+  <data name="AddIns.Profiler.Menu.CaptureDump" xml:space="preserve">
+    <value>Захватить дамп памяти процесса...</value>
+  </data>
+  <data name="AddIns.Profiler.Attach.DumpPrompt" xml:space="preserve">
+    <value>Выберите запущенный процесс .NET, для которого нужно записать дамп памяти:</value>
+  </data>
+  <data name="AddIns.Profiler.Attach.DumpWarning" xml:space="preserve">
+    <value>Пока записывается дамп, процесс приостановлен, а размер файла равен объёму памяти процесса.</value>
+  </data>
+  <data name="AddIns.Profiler.Attach.WriteDump" xml:space="preserve">
+    <value>Записать дамп</value>
+  </data>
+  <data name="AddIns.Profiler.Capture.WritingDump" xml:space="preserve">
+    <value>Запись дампа памяти... процесс остаётся приостановленным, пока она не завершится.</value>
+  </data>
+  <data name="AddIns.Profiler.FileFilter.Dump" xml:space="preserve">
+    <value>Дампы памяти (*.dmp, *.mdmp, *.hdmp)</value>
+  </data>
+  <data name="AddIns.Profiler.Report.DumpInfo" xml:space="preserve">
+    <value>Дамп памяти: .NET {0} в {1} ({2}), {3}</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Heap" xml:space="preserve">
+    <value>Куча</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Threads" xml:space="preserve">
+    <value>Потоки</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ManagedId" xml:space="preserve">
+    <value>Управляемый ID</value>
+  </data>
+  <data name="AddIns.Profiler.Report.OsId" xml:space="preserve">
+    <value>ID в ОС</value>
+  </data>
+  <data name="AddIns.Profiler.Report.State" xml:space="preserve">
+    <value>Состояние</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Exception" xml:space="preserve">
+    <value>Исключение</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Stack" xml:space="preserve">
+    <value>Стек (сначала верхний кадр)</value>
+  </data>
+  <data name="AddIns.Profiler.Settings.ScanContents" xml:space="preserve">
+    <value>После снимка кучи также читать память процесса для поиска повторяющихся строк и разреженных массивов (процесс снова приостанавливается, создаётся временный дамп памяти)</value>
+  </data>
+  <data name="AddIns.Profiler.Capture.ReadingContents" xml:space="preserve">
+    <value>Чтение содержимого кучи {0}...</value>
+  </data>
+  <data name="AddIns.Profiler.Capture.ContentsFailed" xml:space="preserve">
+    <value>Снимок кучи сохранён, но прочитать его содержимое не удалось: {0}</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Contents" xml:space="preserve">
+    <value>Содержимое</value>
+  </data>
+  <data name="AddIns.Profiler.Report.DuplicateStrings" xml:space="preserve">
+    <value>Повторяющиеся строки</value>
+  </data>
+  <data name="AddIns.Profiler.Report.SparseArrays" xml:space="preserve">
+    <value>Разреженные массивы</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Value" xml:space="preserve">
+    <value>Значение</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Length" xml:space="preserve">
+    <value>Длина</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Copies" xml:space="preserve">
+    <value>Копии</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Wasted" xml:space="preserve">
+    <value>Потери</value>
+  </data>
+  <data name="AddIns.Profiler.Report.EmptyElements" xml:space="preserve">
+    <value>Пустые элементы</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ContentsNone" xml:space="preserve">
+    <value>Содержимое этого снимка не читалось. Включите «также читать память процесса» в параметрах профилировщика и сделайте захват снова, чтобы увидеть повторяющиеся строки и разреженные массивы.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ContentsSummary" xml:space="preserve">
+    <value>Прочитано объектов: {0:N0}. Повторяющиеся строки теряют около {1}, разреженные массивы — около {2}.</value>
+  </data>
+  <data name="AddIns.Profiler.Menu.ProfileDebugged" xml:space="preserve">
+    <value>Присоединить профилировщик ЦП к отлаживаемому процессу</value>
+  </data>
+  <data name="AddIns.Profiler.Messages.NotDebugging" xml:space="preserve">
+    <value>Ни одна программа не отлаживается.</value>
+  </data>
+  <data name="AddIns.Profiler.Capture.DebuggedProcessStopped" xml:space="preserve">
+    <value>Процесс {0} остановлен отладчиком на точке останова, поэтому захват ничего не запишет, пока он не продолжит работу. Всё равно продолжить?</value>
+  </data>
+  <data name="AddIns.Profiler.Menu.ProfileProjectAllocations" xml:space="preserve">
+    <value>Профилировать выделения памяти текущего проекта</value>
+  </data>
+  <data name="AddIns.Profiler.Menu.Settings" xml:space="preserve">
+    <value>Параметры профилировщика...</value>
+  </data>
+  <data name="AddIns.Profiler.Settings.Title" xml:space="preserve">
+    <value>Параметры профилировщика</value>
+  </data>
+  <data name="AddIns.Profiler.Settings.Retained" xml:space="preserve">
+    <value>Сколько захватов хранить (более старые завершённые удаляются при начале нового захвата):</value>
+  </data>
+  <data name="AddIns.Profiler.Settings.LargeMb" xml:space="preserve">
+    <value>Спрашивать перед открытием захвата размером не менее (МБ):</value>
+  </data>
+  <data name="AddIns.Profiler.Settings.Folder" xml:space="preserve">
+    <value>Хранить захваты в (пусто: .od/profiling в папке решения):</value>
+  </data>
+  <data name="AddIns.Profiler.Settings.Browse" xml:space="preserve">
+    <value>Обзор...</value>
+  </data>
+  <data name="AddIns.Profiler.Settings.Invalid" xml:space="preserve">
+    <value>Введите целое число не меньше 1.</value>
+  </data>
+  <data name="AddIns.Profiler.Capture.DebuggerStopped" xml:space="preserve">
+    <value>Отладчик остановлен на точке останова. Если выбранный вами процесс — отлаживаемый, он приостановлен, поэтому захват ничего не запишет, пока он не продолжит работу. Всё равно продолжить?</value>
+  </data>
+  <data name="AddIns.Profiler.Report.LargeCapture" xml:space="preserve">
+    <value>Размер этого захвата — {0}. Для его открытия нужно в несколько раз больше памяти, и это может занять время. Всё равно открыть?</value>
+  </data>
+  <data name="AddIns.Profiler.Report.NotOpened" xml:space="preserve">
+    <value>Захват не открыт.</value>
+  </data>
+  <data name="AddIns.Profiler.Menu.AttachPort" xml:space="preserve">
+    <value>Присоединиться к диагностическому порту...</value>
+  </data>
+  <data name="AddIns.Profiler.Port.Title" xml:space="preserve">
+    <value>Присоединение к диагностическому порту</value>
+  </data>
+  <data name="AddIns.Profiler.Port.Prompt" xml:space="preserve">
+    <value>Прослушивать этот адрес диагностического порта. Программа подключается к нему при запуске, поэтому она может работать в контейнере, на другом компьютере через перенаправленный сокет или под диспетчером служб.</value>
+  </data>
+  <data name="AddIns.Profiler.Port.Address" xml:space="preserve">
+    <value>Адрес:</value>
+  </data>
+  <data name="AddIns.Profiler.Port.StartWith" xml:space="preserve">
+    <value>Запустите программу с этой переменной среды (уберите ,suspend, чтобы не удерживать её при запуске):</value>
+  </data>
+  <data name="AddIns.Profiler.Port.ModeCpu" xml:space="preserve">
+    <value>Использование ЦП</value>
+  </data>
+  <data name="AddIns.Profiler.Port.ModeAllocation" xml:space="preserve">
+    <value>Выделения памяти</value>
+  </data>
+  <data name="AddIns.Profiler.Port.Listen" xml:space="preserve">
+    <value>Слушать</value>
+  </data>
+  <data name="AddIns.Profiler.Capture.Waiting" xml:space="preserve">
+    <value>Ожидание подключения программы к {0}...</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Counters" xml:space="preserve">
+    <value>Счётчики</value>
+  </data>
+  <data name="AddIns.Profiler.Report.NoCounters" xml:space="preserve">
+    <value>В этом захвате нет счётчиков среды выполнения. Захваты этой версии их записывают, более старые — нет.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ExportCsv" xml:space="preserve">
+    <value>Экспорт в CSV...</value>
+  </data>
+  <data name="AddIns.Profiler.FileFilter.Csv" xml:space="preserve">
+    <value>Файлы CSV (*.csv)</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Exported" xml:space="preserve">
+    <value>Экспортировано в {0}.</value>
+  </data>
+  <data name="AddIns.Profiler.Menu.AttachAllocation" xml:space="preserve">
+    <value>Присоединить профилировщик выделений к процессу...</value>
+  </data>
+  <data name="AddIns.Profiler.Attach.AllocationPrompt" xml:space="preserve">
+    <value>Выберите запущенный процесс .NET, для которого нужно записать выделения памяти:</value>
+  </data>
+  <data name="AddIns.Profiler.Attach.StartRecording" xml:space="preserve">
+    <value>Начать запись</value>
+  </data>
+  <data name="AddIns.Profiler.Capture.RecordingAllocations" xml:space="preserve">
+    <value>Запись выделений... {0}</value>
+  </data>
+  <data name="AddIns.Profiler.Report.TotalSize" xml:space="preserve">
+    <value>Всего (КБ)</value>
+  </data>
+  <data name="AddIns.Profiler.Report.SelfSize" xml:space="preserve">
+    <value>Собственный (КБ)</value>
+  </data>
+  <data name="AddIns.Profiler.Report.StatusAllocation" xml:space="preserve">
+    <value>Выборок выделений: {0:N0}, выделено около {1:N0} КБ, {2}.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.AllocationNote" xml:space="preserve">
+    <value>Данные выборочные: среда выполнения сообщает об одной выборке примерно на каждые 100 КБ выделенной памяти, поэтому размеры приблизительны, а мелкие выделения могут быть пропущены.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.SelfChange" xml:space="preserve">
+    <value>Изменение собственного</value>
+  </data>
+  <data name="AddIns.Profiler.Report.TotalChange" xml:space="preserve">
+    <value>Изменение общего</value>
+  </data>
+  <data name="AddIns.Profiler.Report.NotFound" xml:space="preserve">
+    <value>«{0}» не найдено в дереве вызовов.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.PercentOfHeap" xml:space="preserve">
+    <value>% кучи</value>
+  </data>
+  <data name="AddIns.Profiler.Report.RangeSelected" xml:space="preserve">
+    <value>{0:N2} с — {1:N2} с</value>
+  </data>
+  <data name="AddIns.Profiler.Report.RangeWhole" xml:space="preserve">
+    <value>весь захват</value>
+  </data>
+  <data name="AddIns.Profiler.Report.SamplingNote" xml:space="preserve">
+    <value>Данные выборочные: веса — это число выборок, а не точное число вызовов или длительность.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.SelfMs" xml:space="preserve">
+    <value>Собственный (мс)</value>
+  </data>
+  <data name="AddIns.Profiler.Report.SelfPercent" xml:space="preserve">
+    <value>Собственный %</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ShowCallerCallee" xml:space="preserve">
+    <value>Показать вызывающую/вызываемую</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Size" xml:space="preserve">
+    <value>Размер</value>
+  </data>
+  <data name="AddIns.Profiler.Report.SizeDiff" xml:space="preserve">
+    <value>Разница размера</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Status" xml:space="preserve">
+    <value>Выборок: {0:N0}, {1:N0} мс времени выбранных потоков, {2}.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.StopComparing" xml:space="preserve">
+    <value>Прекратить сравнение</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Thread" xml:space="preserve">
+    <value>Поток:</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ThreadN" xml:space="preserve">
+    <value>Поток {0}</value>
+  </data>
+  <data name="AddIns.Profiler.Report.TotalMs" xml:space="preserve">
+    <value>Всего (мс)</value>
+  </data>
+  <data name="AddIns.Profiler.Report.TotalPercent" xml:space="preserve">
+    <value>Всего %</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Type" xml:space="preserve">
+    <value>Тип</value>
+  </data>
+  <data name="AddIns.Profiler.ReportViewTitle" xml:space="preserve">
+    <value>Отчёт профилировщика</value>
+  </data>
+  <data name="AddIns.Profiler.Report.FindNext" xml:space="preserve">
+    <value>Следующее совпадение (Enter, F3)</value>
+  </data>
+  <data name="AddIns.Profiler.Report.FindPrevious" xml:space="preserve">
+    <value>Предыдущее совпадение (Shift+Enter, Shift+F3)</value>
+  </data>
+  <data name="AddIns.Profiler.Report.FindResults" xml:space="preserve">
+    <value>{0} из {1}</value>
+  </data>
+  <data name="AddIns.Profiler.Report.FindNoResults" xml:space="preserve">
+    <value>Нет результатов</value>
+  </data>
+  <data name="AddIns.Profiler.Report.FindTooltip" xml:space="preserve">
+    <value>Поиск в дереве вызовов (Ctrl+F)</value>
+  </data>
+  <data name="AddIns.Profiler.Report.FilterTypes" xml:space="preserve">
+    <value>Фильтр типов по имени</value>
+  </data>
+  <data name="AddIns.Profiler.Report.View" xml:space="preserve">
+    <value>Вид</value>
+  </data>
+  <data name="AddIns.Profiler.Report.RingDiagram" xml:space="preserve">
+    <value>Кольцевая диаграмма</value>
+  </data>
+  <data name="AddIns.Profiler.Report.PathToRoot" xml:space="preserve">
+    <value>Путь к корню</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ReferencedBy" xml:space="preserve">
+    <value>Кем используется</value>
+  </data>
+  <data name="AddIns.Profiler.Report.References" xml:space="preserve">
+    <value>Ссылки</value>
+  </data>
+  <data name="AddIns.Profiler.Report.PathNone" xml:space="preserve">
+    <value>Пути нет: эти объекты недостижимы из корня GC и лишь ждут сборки.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.PathRoot" xml:space="preserve">
+    <value>Корень GC ({0})</value>
+  </data>
+  <data name="AddIns.Profiler.Report.NoGraph" xml:space="preserve">
+    <value>В этом захвате нет графа ссылок, доступна только таблица типов.</value>
+  </data>
+  <data name="AddIns.Profiler.Menu.Sessions" xml:space="preserve">
+    <value>Сеансы профилирования...</value>
+  </data>
+  <data name="AddIns.Profiler.Sessions.Title" xml:space="preserve">
+    <value>Сеансы профилирования</value>
+  </data>
+  <data name="AddIns.Profiler.Sessions.Kind" xml:space="preserve">
+    <value>Вид</value>
+  </data>
+  <data name="AddIns.Profiler.Sessions.KindCpu" xml:space="preserve">
+    <value>ЦП</value>
+  </data>
+  <data name="AddIns.Profiler.Sessions.KindHeap" xml:space="preserve">
+    <value>Куча</value>
+  </data>
+  <data name="AddIns.Profiler.Sessions.Started" xml:space="preserve">
+    <value>Начат</value>
+  </data>
+  <data name="AddIns.Profiler.Sessions.Status" xml:space="preserve">
+    <value>Состояние</value>
+  </data>
+  <data name="AddIns.Profiler.Sessions.Open" xml:space="preserve">
+    <value>Открыть</value>
+  </data>
+  <data name="AddIns.Profiler.Sessions.Reveal" xml:space="preserve">
+    <value>Показать в папке</value>
+  </data>
+  <data name="AddIns.Profiler.Sessions.Delete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="AddIns.Profiler.Sessions.Empty" xml:space="preserve">
+    <value>Сеансы профилирования пока не записывались.</value>
+  </data>
+  <data name="AddIns.Profiler.Sessions.DeleteConfirm" xml:space="preserve">
+    <value>Удалить выбранный сеанс и файл его захвата?</value>
+  </data>
+  <data name="AddIns.Profiler.Report.GoToSource" xml:space="preserve">
+    <value>Перейти к исходному коду</value>
+  </data>
+  <data name="AddIns.Profiler.Report.SourceNotFound" xml:space="preserve">
+    <value>Исходный код «{0}» не найден в открытом решении.</value>
+  </data>
+  <data name="AddIns.Profiler.Messages.NoTestsSelected" xml:space="preserve">
+    <value>Сначала выберите тесты для профилирования.</value>
+  </data>
+  <data name="AddIns.Profiler.Messages.TestsFromOneProject" xml:space="preserve">
+    <value>Для профилирования выберите тесты из одного тестового проекта.</value>
+  </data>
+  <data name="AddIns.Profiler.Messages.TestsNotSupported" xml:space="preserve">
+    <value>Профилировать можно только тестовые проекты, работающие на Microsoft.Testing.Platform.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Instances" xml:space="preserve">
+    <value>Экземпляры</value>
+  </data>
+  <data name="AddIns.Profiler.Report.RetainedSize" xml:space="preserve">
+    <value>Удерживаемый размер</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Address" xml:space="preserve">
+    <value>Адрес</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Insights" xml:space="preserve">
+    <value>Анализ</value>
+  </data>
+  <data name="AddIns.Profiler.Report.LargestRetainers" xml:space="preserve">
+    <value>Крупнейшие удерживающие объекты</value>
+  </data>
+  <data name="AddIns.Profiler.Report.HandlerTargets" xml:space="preserve">
+    <value>Цели обработчиков событий</value>
+  </data>
+  <data name="AddIns.Profiler.Report.HandlersNote" xml:space="preserve">
+    <value>Объекты, которые удерживают делегаты (обработчики событий и обратные вызовы). Если у типа, удерживающего много памяти, много обработчиков, ищите подписки, которые так и не были удалены. Делегаты определяются по имени типа.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.InsightsNote" xml:space="preserve">
+    <value>Повторяющиеся строки и разреженные массивы не показываются: снимок кучи перечисляет объекты и ссылки между ними, но не их содержимое.</value>
+  </data>
+  <data name="AddIns.Profiler.Report.Handlers" xml:space="preserve">
+    <value>Обработчики</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.PanelName" xml:space="preserve">
+    <value>Клавиатура</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Description" xml:space="preserve">
+    <value>Назначайте командам сочетания клавиш, изменяйте или удаляйте их. Изменения применяются после нажатия «ОК».</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Search" xml:space="preserve">
+    <value>Поиск команд или сочетаний клавиш</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Filter.All" xml:space="preserve">
+    <value>Все</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Filter.Customized" xml:space="preserve">
+    <value>Изменённые</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Filter.Unassigned" xml:space="preserve">
+    <value>Не назначенные</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Filter.Conflicts" xml:space="preserve">
+    <value>Конфликты</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Column.Command" xml:space="preserve">
+    <value>Команда</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Column.Shortcut" xml:space="preserve">
+    <value>Сочетание клавиш</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Column.Default" xml:space="preserve">
+    <value>По умолчанию</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Column.Scope" xml:space="preserve">
+    <value>Область</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.None" xml:space="preserve">
+    <value>(нет)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.BuiltIn" xml:space="preserve">
+    <value>встроенное</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Selected" xml:space="preserve">
+    <value>Сочетание клавиш для «{0}»</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Locations" xml:space="preserve">
+    <value>Используется в: {0}</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Capture.Prompt" xml:space="preserve">
+    <value>Нажмите сочетание клавиш... (второе сочетание создаёт последовательность, Backspace очищает)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Add" xml:space="preserve">
+    <value>Добавить</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Add.Tooltip" xml:space="preserve">
+    <value>Добавить это сочетание, сохранив уже имеющиеся у команды</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Assign" xml:space="preserve">
+    <value>Назначить</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Remove" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Reset" xml:space="preserve">
+    <value>Сбросить</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.ResetAll" xml:space="preserve">
+    <value>Сбросить все</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Reassign" xml:space="preserve">
+    <value>Переназначить</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.ConflictWith" xml:space="preserve">
+    <value>{0} также используется командой {1}.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Shadows" xml:space="preserve">
+    <value>{0} также используется командой {1} в другой области; пока элемент управления в фокусе, приоритет у него.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Workbench" xml:space="preserve">
+    <value>Рабочая среда</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.ResetAllQuestion" xml:space="preserve">
+    <value>Удалить все изменения сочетаний клавиш и вернуть значения по умолчанию?</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Group.Toolbars" xml:space="preserve">
+    <value>Панели инструментов</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Group.Pads" xml:space="preserve">
+    <value>Панели</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Group.Tools" xml:space="preserve">
+    <value>Инструменты</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.SearchByShortcut" xml:space="preserve">
+    <value>По сочетанию клавиш</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.SearchByShortcut.Tooltip" xml:space="preserve">
+    <value>Нажмите сочетание клавиш в поле поиска, чтобы увидеть команды, которые его используют.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Unknown.Header" xml:space="preserve">
+    <value>Сочетания клавиш незагруженных команд ({0})</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Import" xml:space="preserve">
+    <value>Импорт...</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Export" xml:space="preserve">
+    <value>Экспорт...</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Import.Summary" xml:space="preserve">
+    <value>Файл изменяет сочетаний клавиш: {0}. Не импортировано: {1} — для недоступных или встроенных команд, {2} — недопустимые сочетания. Команд, у которых сочетание станет общим с другой командой: {3}.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Import.Question" xml:space="preserve">
+    <value>Импортировать их? Изменения применяются после нажатия «ОК».</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Import.Failed" xml:space="preserve">
+    <value>Не удалось прочитать файл: {0}</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Export.Failed" xml:space="preserve">
+    <value>Не удалось записать файл: {0}</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.AndMore" xml:space="preserve">
+    <value>и ещё {0}</value>
+  </data>
+  <data name="XML.MainMenu.ToolMenu.WorkspaceTrust" xml:space="preserve">
+    <value>Дове&amp;рие рабочей области…</value>
+  </data>
+  <data name="WorkspaceTrust.Title" xml:space="preserve">
+    <value>Доверие рабочей области</value>
+  </data>
+  <data name="WorkspaceTrust.RestrictedMode" xml:space="preserve">
+    <value>Ограниченный режим</value>
+  </data>
+  <data name="WorkspaceTrust.TrustFolder" xml:space="preserve">
+    <value>Доверять папке</value>
+  </data>
+  <data name="WorkspaceTrust.TrustParentFolder" xml:space="preserve">
+    <value>Доверять родительской папке</value>
+  </data>
+  <data name="WorkspaceTrust.Prompt.Caption" xml:space="preserve">
+    <value>Вы доверяете авторам этой папки?</value>
+  </data>
+  <data name="WorkspaceTrust.Prompt.Text" xml:space="preserve">
+    <value>OpenDevelop собирается открыть решение из:
+
+{0}
+
+Средства сборки, анализаторы, конструкторы, отладчики и тестовые хосты могут выполнять код, находящийся в этой папке. В ограниченном режиме OpenDevelop для этого решения — текстовый редактор с базовой подсветкой синтаксиса: без автодополнения и другого семантического анализа, без конструкторов (только просмотр кода), без сборки, запуска, отладки и тестов, без анализаторов и генераторов исходного кода и без терминалов.
+
+Доверяйте папке, только если знаете, откуда она взялась.</value>
+  </data>
+  <data name="WorkspaceTrust.StatusMessage" xml:space="preserve">
+    <value>Ограниченный режим: только просмотр кода с базовой подсветкой синтаксиса; семантический анализ, конструкторы, сборка, запуск, отладка, тесты и терминалы отключены. Изменить это можно в разделе Инструменты &gt; Доверие рабочей области.</value>
+  </data>
+  <data name="WorkspaceTrust.Badge.ToolTip" xml:space="preserve">
+    <value>Ограниченный режим: только просмотр кода с базовой подсветкой синтаксиса. Семантический анализ, конструкторы, сборка, запуск, отладка, тесты и терминалы отключены. Нажмите, чтобы управлять доверием рабочей области.</value>
+  </data>
+  <data name="WorkspaceTrust.Window.Heading" xml:space="preserve">
+    <value>Доверенные папки (код в этих папках можно собирать, запускать и анализировать):</value>
+  </data>
+  <data name="WorkspaceTrust.Window.RevokeSelected" xml:space="preserve">
+    <value>Отозвать выбранные</value>
+  </data>
+  <data name="WorkspaceTrust.Window.RevokeAll" xml:space="preserve">
+    <value>Отозвать все</value>
+  </data>
+  <data name="WorkspaceTrust.Window.TrustCurrent" xml:space="preserve">
+    <value>Доверять текущей рабочей области...</value>
+  </data>
+  <data name="WorkspaceTrust.Window.StatusDisabled" xml:space="preserve">
+    <value>Доверие рабочей области отключено (OD_WORKSPACE_TRUST=0): все папки считаются доверенными.</value>
+  </data>
+  <data name="WorkspaceTrust.Window.StatusNoSolution" xml:space="preserve">
+    <value>Ни одно решение не открыто.</value>
+  </data>
+  <data name="WorkspaceTrust.Window.StatusOpen" xml:space="preserve">
+    <value>Открытая рабочая область: {0}</value>
+  </data>
+  <data name="WorkspaceTrust.Window.StateTrusted" xml:space="preserve">
+    <value>Доверенная.</value>
+  </data>
+  <data name="WorkspaceTrust.Window.StateRestricted" xml:space="preserve">
+    <value>Ограниченный режим.</value>
+  </data>
+  <data name="WorkspaceTrust.Window.RevokedNote" xml:space="preserve">
+    <value>Открытая рабочая область остаётся доверенной в этом сеансе. Отзыв вступит в силу после перезапуска OpenDevelop.</value>
+  </data>
+  <data name="WorkspaceTrust.NotAvailable" xml:space="preserve">
+    <value>Доверие рабочей области недоступно.</value>
+  </data>
+  <data name="WorkspaceTrust.Denied.LoadAnalyzers" xml:space="preserve">
+    <value>Загрузка анализаторов и генераторов исходного кода отключена, так как эта рабочая область в ограниченном режиме. Чтобы доверять ей, используйте Инструменты &gt; Доверие рабочей области.</value>
+  </data>
+  <data name="WorkspaceTrust.Denied.ExecuteBuild" xml:space="preserve">
+    <value>Восстановление и сборка отключены, так как эта рабочая область в ограниченном режиме. Чтобы доверять ей, используйте Инструменты &gt; Доверие рабочей области.</value>
+  </data>
+  <data name="WorkspaceTrust.Denied.RunProgram" xml:space="preserve">
+    <value>Запуск, отладка и тестирование отключены, так как эта рабочая область в ограниченном режиме. Чтобы доверять ей, используйте Инструменты &gt; Доверие рабочей области.</value>
+  </data>
+  <data name="WorkspaceTrust.Denied.LoadProjectAssemblies" xml:space="preserve">
+    <value>Загрузка сборок проекта в конструкторе отключена, так как эта рабочая область в ограниченном режиме. Чтобы доверять ей, используйте Инструменты &gt; Доверие рабочей области.</value>
+  </data>
+  <data name="WorkspaceTrust.Denied.LaunchTerminal" xml:space="preserve">
+    <value>Запуск терминала отключён, так как эта рабочая область в ограниченном режиме. Чтобы доверять ей, используйте Инструменты &gt; Доверие рабочей области.</value>
+  </data>
+  <data name="WorkspaceTrust.Denied.SemanticAnalysis" xml:space="preserve">
+    <value>Семантический анализ отключён, так как эта рабочая область в ограниченном режиме. Чтобы доверять ей, используйте Инструменты &gt; Доверие рабочей области.</value>
+  </data>
+  <data name="WorkspaceTrust.Denied.Default" xml:space="preserve">
+    <value>Эта операция отключена, так как эта рабочая область в ограниченном режиме. Чтобы доверять ей, используйте Инструменты &gt; Доверие рабочей области.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.PanelName" xml:space="preserve">
+    <value>В macOS</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.GroupBox" xml:space="preserve">
+    <value>Глубокая интеграция</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.EnableCheckBox" xml:space="preserve">
+    <value>Использовать строку меню macOS и объединённую строку заголовка</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.Description" xml:space="preserve">
+    <value>Меню переносятся в строку меню в верхней части экрана, а кнопки закрытия, сворачивания и масштабирования окна размещаются в его верхней строке, что экономит место. Применяется сразу.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.BackdropCheckBox" xml:space="preserve">
+    <value>Матовый стеклянный фон окна</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.BackdropDescription" xml:space="preserve">
+    <value>Рабочий стол слегка просвечивает через строку заголовка, панели инструментов и промежутки между панелями. Редакторы кода, меню и списки остаются непрозрачными. Включение вступает в силу после перезапуска OpenDevelop; всё остальное применяется сразу.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.NativeTextCheckBox" xml:space="preserve">
+    <value>Отрисовывать текст средствами macOS</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.NativeTextDescription" xml:space="preserve">
+    <value>Текст отрисовывается самой macOS, поэтому он выглядит таким же чётким и насыщенным, как в других приложениях Mac. Отключите, чтобы использовать отрисовку OpenDevelop, общую для всех систем. Изменение применяется сразу.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialLabel" xml:space="preserve">
+    <value>Эффект стекла:</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialMica" xml:space="preserve">
+    <value>Mica: слабый, в основном непрозрачный</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialMicaAlt" xml:space="preserve">
+    <value>Mica Alt: слабый, чуть темнее</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialAcrylic" xml:space="preserve">
+    <value>Acrylic: матовый</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.MaterialThinAcrylic" xml:space="preserve">
+    <value>Thin Acrylic: самый прозрачный</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.MacWindowIntegration.Unsupported" xml:space="preserve">
+    <value>Этот параметр доступен только в macOS.</value>
+  </data>
+  <data name="Output.Restore.Skipped" xml:space="preserve">
+    <value>Восстановление пропущено: {0}</value>
+  </data>
+  <data name="Output.Restore.BackgroundStarted" xml:space="preserve">
+    <value>Фоновое восстановление запущено: {0}</value>
+  </data>
+  <data name="Output.Restore.RequestedStarted" xml:space="preserve">
+    <value>Запрошенное восстановление запущено: {0}</value>
+  </data>
+  <data name="Output.Restore.Failed" xml:space="preserve">
+    <value>Восстановление не удалось: {0}</value>
+  </data>
+  <data name="Output.Restore.Completed" xml:space="preserve">
+    <value>Восстановление завершено: {0}</value>
+  </data>
+  <data name="Output.CodeCoverage.Building" xml:space="preserve">
+    <value>Сборка {0}...</value>
+  </data>
+  <data name="Output.CodeCoverage.Instrumenting" xml:space="preserve">
+    <value>Инструментирование {0}...</value>
+  </data>
+  <data name="Output.UnitTesting.Running" xml:space="preserve">
+    <value>Запуск тестов ({0})...</value>
+  </data>
+  <data name="Output.GtkDesigner.HostStarted" xml:space="preserve">
+    <value>Хост запущен для {0}</value>
+  </data>
+  <data name="Output.GtkDesigner.HostRecovered" xml:space="preserve">
+    <value>Хост восстановлен</value>
+  </data>
+  <data name="Output.GtkDesigner.ViewDisposed" xml:space="preserve">
+    <value>Представление конструктора освобождено</value>
+  </data>
+  <data name="Output.WinForms.HostFailed" xml:space="preserve">
+    <value>Не удалось запустить хост конструктора для {0}: {1}</value>
+  </data>
+  <data name="Output.WinForms.HostRejected" xml:space="preserve">
+    <value>Хост конструктора отклонил {0}: {1}</value>
+  </data>
+  <data name="Output.WinForms.HostOpened" xml:space="preserve">
+    <value>Хост конструктора открыт для {0}</value>
+  </data>
+  <data name="Output.WinForms.HostDisposed" xml:space="preserve">
+    <value>Хост конструктора освобождён</value>
+  </data>
+  <data name="Output.WinForms.HostRecovered" xml:space="preserve">
+    <value>Хост конструктора восстановлен для {0}</value>
+  </data>
+  <data name="JavaScriptWorkspace.Open" xml:space="preserve">
+    <value>Открыть папку JavaScript/TypeScript...</value>
+  </data>
+  <data name="JavaScriptWorkspace.Close" xml:space="preserve">
+    <value>Закрыть папку JavaScript/TypeScript</value>
+  </data>
+  <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
+    <value>Папка должна содержать package.json или tsconfig.json.</value>
+  </data>
 </root>
