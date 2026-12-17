@@ -11632,6 +11632,30 @@ Luota kansioon vain, jos tiedät, mistä se on peräisin.</value>
   <data name="Translator.GlossaryLines" xml:space="preserve">
     <value>Ei termiä tiedostossa {0}, rivi {1}</value>
   </data>
+  <data name="Translator.Replace" xml:space="preserve">
+    <value>Korvaa</value>
+  </data>
+  <data name="Translator.Replace.Find" xml:space="preserve">
+    <value>Etsi:</value>
+  </data>
+  <data name="Translator.Replace.With" xml:space="preserve">
+    <value>Korvaa tekstillä:</value>
+  </data>
+  <data name="Translator.Replace.MatchCase" xml:space="preserve">
+    <value>Sama kirjainkoko</value>
+  </data>
+  <data name="Translator.Replace.Preview" xml:space="preserve">
+    <value>Esikatselu</value>
+  </data>
+  <data name="Translator.Replace.Apply" xml:space="preserve">
+    <value>Korvaa valitut</value>
+  </data>
+  <data name="Translator.Replace.Result" xml:space="preserve">
+    <value>Korvauksen jälkeen</value>
+  </data>
+  <data name="Translator.Replace.NoMatch" xml:space="preserve">
+    <value>Näytetyissä käännöksissä ei ole korvattavaa.</value>
+  </data>
   <data name="Translator.Problem.Terminology" xml:space="preserve">
     <value>Väärä termi</value>
   </data>

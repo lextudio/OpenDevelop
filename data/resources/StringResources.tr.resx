@@ -11632,6 +11632,30 @@ Klasöre yalnızca nereden geldiğini biliyorsanız güvenin.</value>
   <data name="Translator.GlossaryLines" xml:space="preserve">
     <value>{0} dosyasında terim değil, satır {1}</value>
   </data>
+  <data name="Translator.Replace" xml:space="preserve">
+    <value>Değiştir</value>
+  </data>
+  <data name="Translator.Replace.Find" xml:space="preserve">
+    <value>Aranan:</value>
+  </data>
+  <data name="Translator.Replace.With" xml:space="preserve">
+    <value>Yeni değer:</value>
+  </data>
+  <data name="Translator.Replace.MatchCase" xml:space="preserve">
+    <value>Büyük/küçük harf eşleştir</value>
+  </data>
+  <data name="Translator.Replace.Preview" xml:space="preserve">
+    <value>Önizleme</value>
+  </data>
+  <data name="Translator.Replace.Apply" xml:space="preserve">
+    <value>Seçilenleri değiştir</value>
+  </data>
+  <data name="Translator.Replace.Result" xml:space="preserve">
+    <value>Değiştirildikten sonra</value>
+  </data>
+  <data name="Translator.Replace.NoMatch" xml:space="preserve">
+    <value>Listelenen çevirilerde değiştirilecek bir şey yok.</value>
+  </data>
   <data name="Translator.Problem.Terminology" xml:space="preserve">
     <value>Yanlış terim</value>
   </data>

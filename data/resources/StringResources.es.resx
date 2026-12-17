@@ -11640,6 +11640,30 @@ Confíe en la carpeta solo si sabe de dónde procede.</value>
   <data name="Translator.GlossaryLines" xml:space="preserve">
     <value>No hay un término en {0}, línea {1}</value>
   </data>
+  <data name="Translator.Replace" xml:space="preserve">
+    <value>Reemplazar</value>
+  </data>
+  <data name="Translator.Replace.Find" xml:space="preserve">
+    <value>Buscar:</value>
+  </data>
+  <data name="Translator.Replace.With" xml:space="preserve">
+    <value>Reemplazar por:</value>
+  </data>
+  <data name="Translator.Replace.MatchCase" xml:space="preserve">
+    <value>Coincidir mayúsculas y minúsculas</value>
+  </data>
+  <data name="Translator.Replace.Preview" xml:space="preserve">
+    <value>Vista previa</value>
+  </data>
+  <data name="Translator.Replace.Apply" xml:space="preserve">
+    <value>Reemplazar seleccionados</value>
+  </data>
+  <data name="Translator.Replace.Result" xml:space="preserve">
+    <value>Después del reemplazo</value>
+  </data>
+  <data name="Translator.Replace.NoMatch" xml:space="preserve">
+    <value>No hay nada que reemplazar en las traducciones mostradas.</value>
+  </data>
   <data name="Translator.Problem.Terminology" xml:space="preserve">
     <value>Término incorrecto</value>
   </data>

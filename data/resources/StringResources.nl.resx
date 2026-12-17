@@ -11630,6 +11630,30 @@ Vertrouw de map alleen als u weet waar die vandaan komt.</value>
   <data name="Translator.GlossaryLines" xml:space="preserve">
     <value>Geen term in {0}, regel {1}</value>
   </data>
+  <data name="Translator.Replace" xml:space="preserve">
+    <value>Vervangen</value>
+  </data>
+  <data name="Translator.Replace.Find" xml:space="preserve">
+    <value>Zoeken:</value>
+  </data>
+  <data name="Translator.Replace.With" xml:space="preserve">
+    <value>Vervangen door:</value>
+  </data>
+  <data name="Translator.Replace.MatchCase" xml:space="preserve">
+    <value>Hoofdlettergevoelig</value>
+  </data>
+  <data name="Translator.Replace.Preview" xml:space="preserve">
+    <value>Voorbeeld</value>
+  </data>
+  <data name="Translator.Replace.Apply" xml:space="preserve">
+    <value>Selectie vervangen</value>
+  </data>
+  <data name="Translator.Replace.Result" xml:space="preserve">
+    <value>Na vervanging</value>
+  </data>
+  <data name="Translator.Replace.NoMatch" xml:space="preserve">
+    <value>Niets te vervangen in de getoonde vertalingen.</value>
+  </data>
   <data name="Translator.Problem.Terminology" xml:space="preserve">
     <value>Onjuiste term</value>
   </data>

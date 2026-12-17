@@ -11626,6 +11626,30 @@ Stol bare på mappen hvis du vet hvor den kommer fra.</value>
   <data name="Translator.GlossaryLines" xml:space="preserve">
     <value>Ikke en term i {0}, linje {1}</value>
   </data>
+  <data name="Translator.Replace" xml:space="preserve">
+    <value>Erstatt</value>
+  </data>
+  <data name="Translator.Replace.Find" xml:space="preserve">
+    <value>Finn:</value>
+  </data>
+  <data name="Translator.Replace.With" xml:space="preserve">
+    <value>Erstatt med:</value>
+  </data>
+  <data name="Translator.Replace.MatchCase" xml:space="preserve">
+    <value>Skill mellom store og små bokstaver</value>
+  </data>
+  <data name="Translator.Replace.Preview" xml:space="preserve">
+    <value>Forhåndsvisning</value>
+  </data>
+  <data name="Translator.Replace.Apply" xml:space="preserve">
+    <value>Erstatt valgte</value>
+  </data>
+  <data name="Translator.Replace.Result" xml:space="preserve">
+    <value>Etter erstatning</value>
+  </data>
+  <data name="Translator.Replace.NoMatch" xml:space="preserve">
+    <value>Ingenting å erstatte i de viste oversettelsene.</value>
+  </data>
   <data name="Translator.Problem.Terminology" xml:space="preserve">
     <value>Feil term</value>
   </data>

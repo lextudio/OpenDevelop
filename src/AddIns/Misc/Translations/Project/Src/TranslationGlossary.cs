@@ -26,7 +26,7 @@ public sealed class TranslationGlossary
 
 		""";
 
-	static readonly Regex Placeholder = new Regex(@"\$\{[^{}]*\}|\{\d+[^{}]*\}", RegexOptions.Compiled);
+	internal static readonly Regex Placeholder = new Regex(@"\$\{[^{}]*\}|\{\d+[^{}]*\}", RegexOptions.Compiled);
 
 	readonly List<GlossaryTerm> terms = new();
 

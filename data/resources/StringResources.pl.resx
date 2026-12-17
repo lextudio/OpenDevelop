@@ -11638,6 +11638,30 @@ Ufaj folderowi tylko wtedy, gdy wiesz, skąd pochodzi.</value>
   <data name="Translator.GlossaryLines" xml:space="preserve">
     <value>Brak terminu w pliku {0}, wiersz {1}</value>
   </data>
+  <data name="Translator.Replace" xml:space="preserve">
+    <value>Zamień</value>
+  </data>
+  <data name="Translator.Replace.Find" xml:space="preserve">
+    <value>Znajdź:</value>
+  </data>
+  <data name="Translator.Replace.With" xml:space="preserve">
+    <value>Zamień na:</value>
+  </data>
+  <data name="Translator.Replace.MatchCase" xml:space="preserve">
+    <value>Uwzględnij wielkość liter</value>
+  </data>
+  <data name="Translator.Replace.Preview" xml:space="preserve">
+    <value>Podgląd</value>
+  </data>
+  <data name="Translator.Replace.Apply" xml:space="preserve">
+    <value>Zamień zaznaczone</value>
+  </data>
+  <data name="Translator.Replace.Result" xml:space="preserve">
+    <value>Po zamianie</value>
+  </data>
+  <data name="Translator.Replace.NoMatch" xml:space="preserve">
+    <value>W wyświetlonych tłumaczeniach nie ma nic do zamiany.</value>
+  </data>
   <data name="Translator.Problem.Terminology" xml:space="preserve">
     <value>Niewłaściwy termin</value>
   </data>

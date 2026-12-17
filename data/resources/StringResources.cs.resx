@@ -11624,6 +11624,30 @@ Složce důvěřujte, jen pokud víte, odkud pochází.</value>
   <data name="Translator.GlossaryLines" xml:space="preserve">
     <value>V souboru {0} není termín na řádku {1}</value>
   </data>
+  <data name="Translator.Replace" xml:space="preserve">
+    <value>Nahradit</value>
+  </data>
+  <data name="Translator.Replace.Find" xml:space="preserve">
+    <value>Najít:</value>
+  </data>
+  <data name="Translator.Replace.With" xml:space="preserve">
+    <value>Nahradit za:</value>
+  </data>
+  <data name="Translator.Replace.MatchCase" xml:space="preserve">
+    <value>Rozlišovat velikost písmen</value>
+  </data>
+  <data name="Translator.Replace.Preview" xml:space="preserve">
+    <value>Náhled</value>
+  </data>
+  <data name="Translator.Replace.Apply" xml:space="preserve">
+    <value>Nahradit vybrané</value>
+  </data>
+  <data name="Translator.Replace.Result" xml:space="preserve">
+    <value>Po nahrazení</value>
+  </data>
+  <data name="Translator.Replace.NoMatch" xml:space="preserve">
+    <value>V zobrazených překladech není co nahradit.</value>
+  </data>
   <data name="Translator.Problem.Terminology" xml:space="preserve">
     <value>Nesprávný termín</value>
   </data>

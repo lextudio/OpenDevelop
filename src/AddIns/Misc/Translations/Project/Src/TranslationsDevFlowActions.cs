@@ -61,8 +61,8 @@ public static class TranslationsDevFlowActions
 
 	static bool IsTranslator(ExtensionEditorView view) => view.Content.ToolWindowType == typeof(TranslatorEditor);
 
-	[DevFlowAction("od.translator.status", Description = "Inspect the active translator view: language, progress, filter and the listed rows")]
-	public static string TranslatorStatus()
+	[DevFlowAction("od.translator.status", Description = "Inspect the active translator view: language, progress, filter and the listed rows, all of them or limit rows from offset")]
+	public static string TranslatorStatus(int offset = 0, int limit = int.MaxValue)
 	{
 		var view = Translator();
 		if (view == null) return JsonSerializer.Serialize(new { active = false });
@@ -71,7 +71,8 @@ public static class TranslationsDevFlowActions
 			active = true, language = model.Language, dirty = model.IsDirty, filter = model.Filter.ToString(), search = model.Search,
 			total = model.Total, translated = model.TranslatedCount, fuzzy = model.FuzzyCount, untranslated = model.UntranslatedCount,
 			obsolete = model.ObsoleteCount, problems = model.ProblemCount, glossaryTerms = model.Glossary.Terms.Count, summary = view.EditorModel.Summary, error = view.EditorModel.Error, percent = model.PercentComplete, listedRows = view.ListedRowCount, columns = view.ColumnHeaders,
-			rows = model.VisibleRows.Select(r => new { source = r.Source, context = r.Context, translation = r.Translation, state = r.State.ToString(), fuzzy = r.IsFuzzy, comment = r.TranslatorComment, readOnly = r.IsReadOnly, accepted = r.IsAccepted, problems = r.Problems.Select(p => p.Detail.Length == 0 ? p.Kind.ToString() : p.Kind + " " + p.Detail) })
+			rowCount = model.VisibleRows.Count,
+			rows = model.VisibleRows.Skip(offset).Take(limit).Select(r => new { source = r.Source, context = r.Context, translation = r.Translation, state = r.State.ToString(), fuzzy = r.IsFuzzy, comment = r.TranslatorComment, readOnly = r.IsReadOnly, accepted = r.IsAccepted, problems = r.Problems.Select(p => p.Detail.Length == 0 ? p.Kind.ToString() : p.Kind + " " + p.Detail) })
 		});
 	}
 
@@ -83,6 +84,39 @@ public static class TranslationsDevFlowActions
 		if (row == null) return JsonSerializer.Serialize(new { success = false });
 		row.Translation = translation;
 		return JsonSerializer.Serialize(new { success = !row.IsReadOnly, state = row.State.ToString(), dirty = view!.Model.IsDirty });
+	}
+
+	sealed record NewTranslation(string Context, string Translation, string? Source = null);
+
+	[DevFlowAction("od.translator.set-translations", Description = "Set many translations at once in the active translator view, from a JSON array of { context, translation, source }, where source may be left out for a .resx. Nothing is set when an entry is missing")]
+	public static string SetTranslations(string translations)
+	{
+		var view = Translator();
+		List<NewTranslation>? items;
+		try { items = JsonSerializer.Deserialize<List<NewTranslation>>(translations, new JsonSerializerOptions(JsonSerializerDefaults.Web)); }
+		catch (JsonException ex) { return JsonSerializer.Serialize(new { success = false, error = ex.Message }); }
+		if (view == null || items == null) return JsonSerializer.Serialize(new { success = false });
+		var rows = view.Model.AllRows.Where(r => !r.IsReadOnly).ToLookup(r => r.Context);
+		var found = items.ConvertAll(i => rows[i.Context ?? ""].FirstOrDefault(r => i.Source == null ? i.Context?.Length > 0 : r.Source == i.Source));
+		var missing = items.Where((item, index) => found[index] == null || item.Translation == null).Select(i => i.Context ?? i.Source).ToList();
+		if (missing.Count > 0) return JsonSerializer.Serialize(new { success = false, missing });
+		view.Model.Edit(() => { for (int i = 0; i < items.Count; i++) found[i]!.Translation = items[i].Translation; });
+		return JsonSerializer.Serialize(new { success = true, count = items.Count, dirty = view.Model.IsDirty });
+	}
+
+	[DevFlowAction("od.translator.replace", Description = "Preview replacing a text in the listed translations of the active translator view; with apply, replace the ones that add no problem")]
+	public static string Replace(string find, string replacement, bool matchCase = true, bool apply = false)
+	{
+		var view = Translator();
+		if (view == null) return JsonSerializer.Serialize(new { success = false });
+		var editor = view.EditorModel;
+		editor.IsReplacing = true;
+		(editor.Find, editor.ReplaceWith, editor.MatchCase) = (find, replacement, matchCase);
+		editor.Preview();
+		var rows = editor.Model.Replacements!.Select(r => new { context = r.Context, source = r.Source, translation = r.Translation, replacement = r.Replacement, selected = r.IsReplacementSelected, problems = r.ReplacementProblems }).ToList();
+		string message = editor.ReplaceMessage;
+		var columns = view.ColumnHeaders;
+		return JsonSerializer.Serialize(new { success = true, message, listedRows = view.ListedRowCount, columns, rows, replaced = apply ? editor.Apply() : 0 });
 	}
 
 	[DevFlowAction("od.translator.set-fuzzy", Description = "Mark or unmark the entry with this msgid as fuzzy in the active translator view")]

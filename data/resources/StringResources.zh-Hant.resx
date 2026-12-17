@@ -11592,6 +11592,30 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="Translator.GlossaryLines" xml:space="preserve">
     <value>{0} 第 {1} 行不是詞彙</value>
   </data>
+  <data name="Translator.Replace" xml:space="preserve">
+    <value>取代</value>
+  </data>
+  <data name="Translator.Replace.Find" xml:space="preserve">
+    <value>尋找：</value>
+  </data>
+  <data name="Translator.Replace.With" xml:space="preserve">
+    <value>取代為：</value>
+  </data>
+  <data name="Translator.Replace.MatchCase" xml:space="preserve">
+    <value>大小寫須相符</value>
+  </data>
+  <data name="Translator.Replace.Preview" xml:space="preserve">
+    <value>預覽</value>
+  </data>
+  <data name="Translator.Replace.Apply" xml:space="preserve">
+    <value>取代選取的項目</value>
+  </data>
+  <data name="Translator.Replace.Result" xml:space="preserve">
+    <value>取代後</value>
+  </data>
+  <data name="Translator.Replace.NoMatch" xml:space="preserve">
+    <value>列出的譯文中沒有可取代的內容。</value>
+  </data>
   <data name="Translator.Problem.Terminology" xml:space="preserve">
     <value>用詞不符合詞彙表</value>
   </data>

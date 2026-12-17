@@ -11637,6 +11637,30 @@ Csak akkor bízzon meg a mappában, ha tudja, honnan származik.</value>
   <data name="Translator.GlossaryLines" xml:space="preserve">
     <value>Nem kifejezés itt: {0}, {1}. sor</value>
   </data>
+  <data name="Translator.Replace" xml:space="preserve">
+    <value>Csere</value>
+  </data>
+  <data name="Translator.Replace.Find" xml:space="preserve">
+    <value>Keresés:</value>
+  </data>
+  <data name="Translator.Replace.With" xml:space="preserve">
+    <value>Csere erre:</value>
+  </data>
+  <data name="Translator.Replace.MatchCase" xml:space="preserve">
+    <value>Kis- és nagybetűk megkülönböztetése</value>
+  </data>
+  <data name="Translator.Replace.Preview" xml:space="preserve">
+    <value>Előnézet</value>
+  </data>
+  <data name="Translator.Replace.Apply" xml:space="preserve">
+    <value>Kijelöltek cseréje</value>
+  </data>
+  <data name="Translator.Replace.Result" xml:space="preserve">
+    <value>Csere után</value>
+  </data>
+  <data name="Translator.Replace.NoMatch" xml:space="preserve">
+    <value>A megjelenített fordításokban nincs mit cserélni.</value>
+  </data>
   <data name="Translator.Problem.Terminology" xml:space="preserve">
     <value>Hibás kifejezés</value>
   </data>

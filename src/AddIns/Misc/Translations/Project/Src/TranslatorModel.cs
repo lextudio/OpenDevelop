@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
 
 namespace ICSharpCode.Translations;
 
@@ -131,6 +133,7 @@ public sealed class TranslatorRow : INotifyPropertyChanged
 		set
 		{
 			if (IsReadOnly || value == null || value == Entry.MsgStr) return;
+			owner.CancelReplacements(); // previewed for the old text
 			Entry.MsgStr = value;
 			owner.RecheckSameSource(this);
 			if (value.Length > 0 || owner.Reviews != null) Entry.Flags.Remove("fuzzy");
@@ -143,6 +146,49 @@ public sealed class TranslatorRow : INotifyPropertyChanged
 			}
 			owner.MarkChanged();
 		}
+	}
+
+	string? replacement;
+	bool isReplacementSelected;
+
+	/// <summary>The translation after the previewed replacement, or "" without one.</summary>
+	public string Replacement => replacement ?? "";
+	/// <summary>The problems that the replacement would add, one per line.</summary>
+	public string ReplacementProblems { get; private set; } = "";
+	/// <summary>Whether <see cref="TranslatorModel.ApplyReplacements"/> replaces this one.</summary>
+	public bool IsReplacementSelected
+	{
+		get => isReplacementSelected;
+		set
+		{
+			if (replacement == null || value == isReplacementSelected) return;
+			isReplacementSelected = value;
+			Notify(nameof(IsReplacementSelected));
+			owner.MarkReplacementSelected();
+		}
+	}
+
+	/// <summary>Previews a new translation; one that adds a problem is not selected.</summary>
+	internal void Propose(string? translation)
+	{
+		replacement = translation;
+		var known = Checks.Select(AcceptedName).ToHashSet(StringComparer.Ordinal);
+		ReplacementProblems = translation == null ? "" : string.Join("\n", owner.CheckText(Entry.MsgId, translation).Where(p => !known.Contains(AcceptedName(p))).Select(owner.DescribeProblem));
+		isReplacementSelected = translation != null && ReplacementProblems.Length == 0;
+		Notify(nameof(Replacement), nameof(ReplacementProblems), nameof(IsReplacementSelected));
+	}
+
+	/// <summary>Makes the previewed replacement. Nobody read the whole text, so it confirms nothing.</summary>
+	internal void Replace()
+	{
+		var old = Entry.MsgStr;
+		Entry.MsgStr = replacement!;
+		owner.Reviews?.Rewrite(Context, old, Entry.MsgStr);
+		accepted = Array.Empty<string>();
+		owner.RecheckSameSource(this);
+		Notify(nameof(Translation));
+		NotifyReview();
+		owner.MarkChanged();
 	}
 
 	public bool IsFuzzy
@@ -234,12 +280,19 @@ public sealed class TranslatorModel
 
 	internal IReadOnlyList<TranslationProblem> Check(TranslatorRow row)
 	{
-		var problems = format.Check(row.Entry);
+		var problems = CheckText(row.Entry.MsgId, row.Entry.MsgStr);
 		if (!format.ComparesEntries || row.Entry.MsgStr.Length == 0) return problems;
 		var others = Others(row);
-		return problems.Concat(glossary.Check(row.Entry.MsgId, row.Entry.MsgStr))
+		return problems
 			.Concat(others.Count == 0 ? Enumerable.Empty<TranslationProblem>()
 				: new[] { new TranslationProblem(TranslationProblemKind.Inconsistent, string.Join(" | ", others)) }).ToList();
+	}
+
+	/// <summary>The problems of a translation by itself, without the other entries.</summary>
+	internal IReadOnlyList<TranslationProblem> CheckText(string source, string translation)
+	{
+		var problems = format.Check(new PoEntry { MsgId = source, MsgStr = translation });
+		return format.ComparesEntries ? problems.Concat(glossary.Check(source, translation)).ToList() : problems;
 	}
 
 	/// <summary>How the source is translated elsewhere, the most frequent first; empty when no other translation is as frequent
@@ -297,6 +350,7 @@ public sealed class TranslatorModel
 		catalog = format.Parse(originalText);
 		rows = catalog.Entries.Select(entry => new TranslatorRow(this, entry)).ToList();
 		sameSource = null;
+		Replacements = null;
 		IsDirty = false;
 		Reloaded?.Invoke(this, EventArgs.Empty);
 	}
@@ -313,7 +367,78 @@ public sealed class TranslatorModel
 		return listed.Count;
 	}
 
-	internal void MarkChanged() { IsDirty = true; Changed?.Invoke(this, EventArgs.Empty); }
+	internal void MarkChanged()
+	{
+		IsDirty = true;
+		if (editing) changedWhileEditing = true;
+		else Changed?.Invoke(this, EventArgs.Empty);
+	}
+
+	bool editing, changedWhileEditing;
+
+	/// <summary>Makes many edits with one <see cref="Changed"/>: each one writes the whole file.</summary>
+	public void Edit(Action edits)
+	{
+		editing = true;
+		changedWhileEditing = false;
+		try {
+			edits();
+		} finally {
+			editing = false;
+			if (changedWhileEditing) Changed?.Invoke(this, EventArgs.Empty);
+		}
+	}
+
+	/// <summary>The rows of the replacement being previewed, or null without one.</summary>
+	public IReadOnlyList<TranslatorRow>? Replacements { get; private set; }
+	public int SelectedReplacementCount => Replacements?.Count(r => r.IsReplacementSelected) ?? 0;
+	/// <summary>Raised when a previewed replacement was selected or not.</summary>
+	public event EventHandler? ReplacementSelected;
+	internal void MarkReplacementSelected() => ReplacementSelected?.Invoke(this, EventArgs.Empty);
+
+	/// <summary>Previews replacing a text in the listed translations, which changes nothing yet. Placeholders are left alone.</summary>
+	public IReadOnlyList<TranslatorRow> PreviewReplacements(string find, string replacement, bool matchCase)
+	{
+		CancelReplacements();
+		if (string.IsNullOrEmpty(find)) return Replacements = Array.Empty<TranslatorRow>();
+		var comparison = matchCase ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+		var found = new List<TranslatorRow>();
+		foreach (var row in VisibleRows) {
+			if (row.IsReadOnly) continue;
+			var text = ReplaceText(row.Entry.MsgStr, find, replacement ?? "", comparison);
+			if (text == row.Entry.MsgStr) continue;
+			row.Propose(text);
+			found.Add(row);
+		}
+		return Replacements = found;
+	}
+
+	static string ReplaceText(string text, string find, string replacement, StringComparison comparison)
+	{
+		var result = new StringBuilder();
+		var start = 0;
+		foreach (Match placeholder in TranslationGlossary.Placeholder.Matches(text)) {
+			result.Append(text.Substring(start, placeholder.Index - start).Replace(find, replacement, comparison)).Append(placeholder.Value);
+			start = placeholder.Index + placeholder.Length;
+		}
+		return result.Append(text.Substring(start).Replace(find, replacement, comparison)).ToString();
+	}
+
+	/// <summary>Makes the selected replacements and ends the preview; gives their number.</summary>
+	public int ApplyReplacements()
+	{
+		var selected = Replacements?.Where(r => r.IsReplacementSelected).ToList() ?? new List<TranslatorRow>();
+		Edit(() => { foreach (var row in selected) row.Replace(); });
+		CancelReplacements();
+		return selected.Count;
+	}
+
+	public void CancelReplacements()
+	{
+		var replacements = Replacements;
+		Replacements = null;
+		foreach (var row in replacements ?? Array.Empty<TranslatorRow>()) row.Propose(null);
+	}
 
 	/// <summary>The text to save: the loaded text while nothing was edited, otherwise the rewritten catalogue.</summary>
 	public string ToText() => IsDirty ? format.Write(catalog, originalText) : originalText;

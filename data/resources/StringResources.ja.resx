@@ -11637,6 +11637,30 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="Translator.GlossaryLines" xml:space="preserve">
     <value>{0} の {1} 行目は用語ではありません</value>
   </data>
+  <data name="Translator.Replace" xml:space="preserve">
+    <value>置換</value>
+  </data>
+  <data name="Translator.Replace.Find" xml:space="preserve">
+    <value>検索する文字列:</value>
+  </data>
+  <data name="Translator.Replace.With" xml:space="preserve">
+    <value>置換後の文字列:</value>
+  </data>
+  <data name="Translator.Replace.MatchCase" xml:space="preserve">
+    <value>大文字と小文字を区別する</value>
+  </data>
+  <data name="Translator.Replace.Preview" xml:space="preserve">
+    <value>プレビュー</value>
+  </data>
+  <data name="Translator.Replace.Apply" xml:space="preserve">
+    <value>選択項目を置換</value>
+  </data>
+  <data name="Translator.Replace.Result" xml:space="preserve">
+    <value>置換後</value>
+  </data>
+  <data name="Translator.Replace.NoMatch" xml:space="preserve">
+    <value>表示中の翻訳に置換する文字列はありません。</value>
+  </data>
   <data name="Translator.Problem.Terminology" xml:space="preserve">
     <value>用語の誤り</value>
   </data>

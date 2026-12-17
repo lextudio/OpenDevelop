@@ -11615,6 +11615,30 @@ Confie na pasta somente se você souber de onde ela veio.</value>
   <data name="Translator.GlossaryLines" xml:space="preserve">
     <value>Não é um termo em {0}, linha {1}</value>
   </data>
+  <data name="Translator.Replace" xml:space="preserve">
+    <value>Substituir</value>
+  </data>
+  <data name="Translator.Replace.Find" xml:space="preserve">
+    <value>Localizar:</value>
+  </data>
+  <data name="Translator.Replace.With" xml:space="preserve">
+    <value>Substituir por:</value>
+  </data>
+  <data name="Translator.Replace.MatchCase" xml:space="preserve">
+    <value>Diferenciar maiúsculas de minúsculas</value>
+  </data>
+  <data name="Translator.Replace.Preview" xml:space="preserve">
+    <value>Visualizar</value>
+  </data>
+  <data name="Translator.Replace.Apply" xml:space="preserve">
+    <value>Substituir selecionados</value>
+  </data>
+  <data name="Translator.Replace.Result" xml:space="preserve">
+    <value>Após a substituição</value>
+  </data>
+  <data name="Translator.Replace.NoMatch" xml:space="preserve">
+    <value>Nada a substituir nas traduções exibidas.</value>
+  </data>
   <data name="Translator.Problem.Terminology" xml:space="preserve">
     <value>Termo incorreto</value>
   </data>

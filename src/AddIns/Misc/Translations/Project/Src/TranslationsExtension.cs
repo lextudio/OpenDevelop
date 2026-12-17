@@ -117,6 +117,18 @@ public sealed class TranslatorEditor : DocumentEditor
 		            Command="{Binding ConfirmListed}" Visibility="{Binding ReviewVisibility}" />
 		    <Button x:Name="GlossaryButton" Content="${res:Translator.Glossary}" Margin="6,0,0,0" Padding="8,1,8,1"
 		            Command="{Binding OpenGlossary}" Visibility="{Binding GlossaryVisibility}" />
+		    <ToggleButton x:Name="ReplaceButton" Content="${res:Translator.Replace}" Margin="6,0,0,0" Padding="8,1,8,1" IsChecked="{Binding IsReplacing}" />
+		  </StackPanel>
+		  <StackPanel x:Name="ReplacePanel" DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,0,8,6" Visibility="{Binding ReplaceVisibility}">
+		    <TextBlock Text="${res:Translator.Replace.Find}" VerticalAlignment="Center" Margin="0,0,6,0" />
+		    <TextBox x:Name="FindBox" MinWidth="160" Text="{Binding Find, UpdateSourceTrigger=PropertyChanged}" />
+		    <TextBlock Text="${res:Translator.Replace.With}" VerticalAlignment="Center" Margin="12,0,6,0" />
+		    <TextBox x:Name="ReplaceWithBox" MinWidth="160" Text="{Binding ReplaceWith, UpdateSourceTrigger=PropertyChanged}" />
+		    <CheckBox x:Name="MatchCaseBox" Content="${res:Translator.Replace.MatchCase}" VerticalAlignment="Center" Margin="12,0,0,0" IsChecked="{Binding MatchCase}" />
+		    <Button x:Name="PreviewButton" Content="${res:Translator.Replace.Preview}" Margin="12,0,0,0" Padding="8,1,8,1" Command="{Binding PreviewReplace}" />
+		    <Button x:Name="ApplyButton" Content="${res:Translator.Replace.Apply}" Margin="6,0,0,0" Padding="8,1,8,1"
+		            Command="{Binding ApplyReplace}" IsEnabled="{Binding CanApplyReplace}" />
+		    <TextBlock x:Name="ReplaceText" Text="{Binding ReplaceMessage}" VerticalAlignment="Center" Margin="12,0,0,0" />
 		  </StackPanel>
 		  <TextBlock x:Name="SummaryText" DockPanel.Dock="Bottom" Margin="8,4,8,4" Text="{Binding Summary}" />
 		  <TextBlock x:Name="ErrorText" DockPanel.Dock="Bottom" Margin="8,4,8,4" Foreground="Firebrick" Text="{Binding Error}" />
@@ -139,6 +151,22 @@ public sealed class TranslatorEditor : DocumentEditor
 		        <DataGridTemplateColumn.CellEditingTemplate>
 		          <DataTemplate><TextBox Text="{Binding Translation, UpdateSourceTrigger=LostFocus}" TextWrapping="Wrap" AcceptsReturn="True" IsReadOnly="{Binding IsReadOnly, Mode=OneWay}" /></DataTemplate>
 		        </DataGridTemplateColumn.CellEditingTemplate>
+		      </DataGridTemplateColumn>
+		      <DataGridTemplateColumn Header="${res:Translator.Replace}" Width="64" Visibility="{Binding DataContext.PreviewVisibility, Source={x:Reference ColumnSettings}}">
+		        <DataGridTemplateColumn.CellTemplate>
+		          <DataTemplate><CheckBox IsChecked="{Binding IsReplacementSelected, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" Margin="4,2,4,2" /></DataTemplate>
+		        </DataGridTemplateColumn.CellTemplate>
+		      </DataGridTemplateColumn>
+		      <DataGridTemplateColumn Header="${res:Translator.Replace.Result}" Width="1.4*" IsReadOnly="True"
+		                              Visibility="{Binding DataContext.PreviewVisibility, Source={x:Reference ColumnSettings}}">
+		        <DataGridTemplateColumn.CellTemplate>
+		          <DataTemplate>
+		            <StackPanel Margin="4,2,4,2">
+		              <TextBlock Text="{Binding Replacement, Mode=OneWay}" TextWrapping="Wrap" />
+		              <TextBlock Text="{Binding ReplacementProblems, Mode=OneWay}" TextWrapping="Wrap" Foreground="Firebrick" />
+		            </StackPanel>
+		          </DataTemplate>
+		        </DataGridTemplateColumn.CellTemplate>
 		      </DataGridTemplateColumn>
 		      <DataGridTemplateColumn Header="${res:Translator.Problems}" Width="0.8*" IsReadOnly="True"
 		                              Visibility="{Binding DataContext.ProblemsVisibility, Source={x:Reference ColumnSettings}}">
@@ -207,6 +235,7 @@ public sealed class TranslatorEditorModel : TextDocumentModel, IDisposable
 			} finally {
 				writing = false;
 			}
+			NotifyReplace(); // typing ends a preview
 			RaiseNotifyPropertyChangedEvent(nameof(Summary));
 			RaiseNotifyPropertyChangedEvent(nameof(ProblemsVisibility));
 		};
@@ -216,6 +245,15 @@ public sealed class TranslatorEditorModel : TextDocumentModel, IDisposable
 			RaiseNotifyPropertyChangedEvent(nameof(Summary));
 			RaiseNotifyPropertyChangedEvent(nameof(ProblemsVisibility));
 		};
+		model.ReplacementSelected += (_, _) => NotifyReplace();
+		PreviewReplace = new AsyncCommand((_, _) => {
+			Preview();
+			return Task.CompletedTask;
+		});
+		ApplyReplace = new AsyncCommand((_, _) => {
+			Apply();
+			return Task.CompletedTask;
+		});
 		ConfirmListed = new AsyncCommand((_, _) => {
 			model.ConfirmListed();
 			return Task.CompletedTask;
@@ -239,9 +277,83 @@ public sealed class TranslatorEditorModel : TextDocumentModel, IDisposable
 			return;
 		SD.MainThread.InvokeIfRequired(() => {
 			Error = "";
+			model.CancelReplacements();
 			LoadGlossary();
 			Refresh();
 		});
+	}
+
+	bool isReplacing, matchCase = true;
+	string find = "", replaceWith = "";
+
+	/// <summary>Whether the view shows the texts to find and to replace.</summary>
+	public bool IsReplacing {
+		get => isReplacing;
+		set {
+			if (!SetProperty(ref isReplacing, value)) return;
+			RaiseNotifyPropertyChangedEvent(nameof(ReplaceVisibility));
+			EndPreview();
+		}
+	}
+
+	public string ReplaceVisibility => isReplacing ? "Visible" : "Collapsed";
+
+	// What is previewed must be what the boxes say.
+	public string Find {
+		get => find;
+		set { if (SetProperty(ref find, value ?? "")) EndPreview(); }
+	}
+
+	public string ReplaceWith {
+		get => replaceWith;
+		set { if (SetProperty(ref replaceWith, value ?? "")) EndPreview(); }
+	}
+
+	public bool MatchCase {
+		get => matchCase;
+		set { if (SetProperty(ref matchCase, value)) EndPreview(); }
+	}
+
+	public AsyncCommand PreviewReplace { get; }
+
+	public AsyncCommand ApplyReplace { get; }
+
+	public bool CanApplyReplace => model.SelectedReplacementCount > 0;
+
+	public string PreviewVisibility => model.Replacements is { Count: > 0 } ? "Visible" : "Collapsed";
+
+	/// <summary>How many of the previewed replacements are selected.</summary>
+	public string ReplaceMessage => model.Replacements switch {
+		null => "",
+		{ Count: 0 } => StringParser.Parse("${res:Translator.Replace.NoMatch}"),
+		var found => model.SelectedReplacementCount + " / " + found.Count
+	};
+
+	/// <summary>Lists the replacements in the translations listed now, for <see cref="Apply"/>.</summary>
+	internal void Preview()
+	{
+		model.PreviewReplacements(Find, ReplaceWith, MatchCase);
+		Refresh();
+	}
+
+	internal int Apply()
+	{
+		int count = model.ApplyReplacements();
+		Refresh();
+		return count;
+	}
+
+	void EndPreview()
+	{
+		if (model.Replacements == null) return;
+		model.CancelReplacements();
+		Refresh();
+	}
+
+	void NotifyReplace()
+	{
+		foreach (string name in new[] { nameof(PreviewVisibility), nameof(CanApplyReplace), nameof(ReplaceMessage) })
+			RaiseNotifyPropertyChangedEvent(name);
 	}
 
 	string GlossaryPath => FilePath.Length == 0 ? "" : FilePath + TranslationGlossary.FileExtension;
@@ -293,6 +405,7 @@ public sealed class TranslatorEditorModel : TextDocumentModel, IDisposable
 				int kind = filterIndex - FilterValues.Length;
 				model.Filter = kind < 0 ? FilterValues[filterIndex] : TranslationFilter.Problems;
 				model.ProblemKind = kind < 0 ? null : KindValues[kind];
+				model.CancelReplacements();
 				Refresh();
 			}
 		}
@@ -303,6 +416,7 @@ public sealed class TranslatorEditorModel : TextDocumentModel, IDisposable
 		set {
 			if (SetProperty(ref search, value ?? "")) {
 				model.Search = search;
+				model.CancelReplacements();
 				Refresh();
 			}
 		}
@@ -416,8 +530,9 @@ public sealed class TranslatorEditorModel : TextDocumentModel, IDisposable
 	void Refresh()
 	{
 		Rows.Clear();
-		foreach (TranslatorRow row in model.VisibleRows)
+		foreach (TranslatorRow row in model.Replacements is { Count: > 0 } found ? found : model.VisibleRows)
 			Rows.Add(row);
+		NotifyReplace();
 		foreach (string name in new[] { nameof(ContextHeader), nameof(ContextVisibility), nameof(FuzzyVisibility), nameof(ProblemsVisibility), nameof(ReviewVisibility), nameof(GlossaryVisibility), nameof(Summary) })
 			RaiseNotifyPropertyChangedEvent(name);
 	}

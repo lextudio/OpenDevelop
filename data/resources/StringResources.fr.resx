@@ -11617,6 +11617,30 @@ N'approuvez le dossier que si vous savez d'où il provient.</value>
   <data name="Translator.GlossaryLines" xml:space="preserve">
     <value>Pas de terme dans {0}, ligne {1}</value>
   </data>
+  <data name="Translator.Replace" xml:space="preserve">
+    <value>Remplacer</value>
+  </data>
+  <data name="Translator.Replace.Find" xml:space="preserve">
+    <value>Rechercher :</value>
+  </data>
+  <data name="Translator.Replace.With" xml:space="preserve">
+    <value>Remplacer par :</value>
+  </data>
+  <data name="Translator.Replace.MatchCase" xml:space="preserve">
+    <value>Respecter la casse</value>
+  </data>
+  <data name="Translator.Replace.Preview" xml:space="preserve">
+    <value>Aperçu</value>
+  </data>
+  <data name="Translator.Replace.Apply" xml:space="preserve">
+    <value>Remplacer la sélection</value>
+  </data>
+  <data name="Translator.Replace.Result" xml:space="preserve">
+    <value>Après remplacement</value>
+  </data>
+  <data name="Translator.Replace.NoMatch" xml:space="preserve">
+    <value>Rien à remplacer dans les traductions affichées.</value>
+  </data>
   <data name="Translator.Problem.Terminology" xml:space="preserve">
     <value>Terme incorrect</value>
   </data>

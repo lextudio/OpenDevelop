@@ -73,6 +73,15 @@ public sealed class TranslationReviews
 		IsDirty = true;
 	}
 
+	/// <summary>Carries a review over to a changed translation: what was unconfirmed, or made for an older source, still is. What
+	/// was accepted was accepted for the old text.</summary>
+	internal void Rewrite(string name, string oldTranslation, string translation)
+	{
+		if (Find(name, oldTranslation) is not { } review) return;
+		entries[name] = review with { Translation = Hash(translation), Accepted = Array.Empty<string>() };
+		IsDirty = true;
+	}
+
 	internal void Remove(string name) { if (entries.Remove(name)) IsDirty = true; }
 
 	/// <summary>Line breaks do not count: they depend on how a file was checked out.</summary>

@@ -10139,6 +10139,30 @@ Press Esc to cancel this operation.</value>
   <data name="Translator.GlossaryLines" xml:space="preserve">
     <value>Not a term in {0}, line {1}</value>
   </data>
+  <data name="Translator.Replace" xml:space="preserve">
+    <value>Replace</value>
+  </data>
+  <data name="Translator.Replace.Find" xml:space="preserve">
+    <value>Find:</value>
+  </data>
+  <data name="Translator.Replace.With" xml:space="preserve">
+    <value>Replace with:</value>
+  </data>
+  <data name="Translator.Replace.MatchCase" xml:space="preserve">
+    <value>Match case</value>
+  </data>
+  <data name="Translator.Replace.Preview" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="Translator.Replace.Apply" xml:space="preserve">
+    <value>Replace selected</value>
+  </data>
+  <data name="Translator.Replace.Result" xml:space="preserve">
+    <value>After replacement</value>
+  </data>
+  <data name="Translator.Replace.NoMatch" xml:space="preserve">
+    <value>Nothing to replace in the listed translations.</value>
+  </data>
   <data name="Translator.Problem.Terminology" xml:space="preserve">
     <value>Wrong term</value>
   </data>

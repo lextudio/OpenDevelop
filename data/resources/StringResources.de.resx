@@ -11641,6 +11641,30 @@ Vertrauen Sie dem Ordner nur, wenn Sie wissen, woher er stammt.</value>
   <data name="Translator.GlossaryLines" xml:space="preserve">
     <value>Kein Begriff in {0}, Zeile {1}</value>
   </data>
+  <data name="Translator.Replace" xml:space="preserve">
+    <value>Ersetzen</value>
+  </data>
+  <data name="Translator.Replace.Find" xml:space="preserve">
+    <value>Suchen:</value>
+  </data>
+  <data name="Translator.Replace.With" xml:space="preserve">
+    <value>Ersetzen durch:</value>
+  </data>
+  <data name="Translator.Replace.MatchCase" xml:space="preserve">
+    <value>Groß-/Kleinschreibung beachten</value>
+  </data>
+  <data name="Translator.Replace.Preview" xml:space="preserve">
+    <value>Vorschau</value>
+  </data>
+  <data name="Translator.Replace.Apply" xml:space="preserve">
+    <value>Ausgewählte ersetzen</value>
+  </data>
+  <data name="Translator.Replace.Result" xml:space="preserve">
+    <value>Nach dem Ersetzen</value>
+  </data>
+  <data name="Translator.Replace.NoMatch" xml:space="preserve">
+    <value>In den angezeigten Übersetzungen gibt es nichts zu ersetzen.</value>
+  </data>
   <data name="Translator.Problem.Terminology" xml:space="preserve">
     <value>Falscher Begriff</value>
   </data>
