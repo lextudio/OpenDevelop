@@ -139,6 +139,9 @@ jobs:
       - name: Verify the release-grade marker contract and the workflow files
         shell: pwsh
         run: ./.github/ci/tests/verify-release-grade-marker.ps1
+      - name: Verify what the packaged app's start-up check reports
+        shell: pwsh
+        run: ./.github/ci/tests/verify-startup-diagnostics.ps1
       - id: matrix
         shell: pwsh
         env:

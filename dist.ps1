@@ -75,6 +75,7 @@ param(
 
 # Payload bitness validation is shared with the CI build job.
 . (Join-Path $PSScriptRoot 'build/payload-architecture.ps1')
+. (Join-Path $PSScriptRoot 'build/startup-diagnostics.ps1')
 
 $ErrorActionPreference = 'Stop'
 
@@ -617,7 +618,8 @@ function Test-PackagedAppStartup {
         [Parameter(Mandatory)][string]$FilePath,
         [string[]]$ArgumentList = @(),
         [string]$WorkingDirectory,
-        [switch]$KillProcessTree
+        [switch]$KillProcessTree,
+        [int]$TimeoutSeconds = 45
     )
     $tag = [System.Guid]::NewGuid().ToString('N')
     # Start-Process rejects using ONE file for both streams; keep two.
@@ -636,6 +638,7 @@ function Test-PackagedAppStartup {
     # merely the process, reached the display. Enable its terse stdout marker only for this smoke
     # launch so ordinary GUI sessions do not gain a console-side protocol.
     $previousStartupMarker = $env:OPENDEVELOP_STARTUP_MARKER
+    $startedAt = [DateTime]::UtcNow
     try {
         $env:OPENDEVELOP_STARTUP_MARKER = '1'
         $proc = Start-Process @startArgs
@@ -644,7 +647,7 @@ function Test-PackagedAppStartup {
     }
 
     $ready = $false
-    for ($i = 0; $i -lt 45; $i++) {
+    for ($i = 0; $i -lt $TimeoutSeconds; $i++) {
         Start-Sleep -Seconds 1
         if ($proc.HasExited) { break }
         # WorkbenchStartup emits this only after the main Window has loaded and rendered. Reading
@@ -666,7 +669,7 @@ function Test-PackagedAppStartup {
         $reason = if ($proc.HasExited) {
             "exited during startup (status $($proc.ExitCode))"
         } else {
-            'did not render its main window within 45 seconds'
+            "did not render its main window within $TimeoutSeconds seconds"
         }
         Write-Host "dist.ps1: packaged app $reason" -ForegroundColor Red
         foreach ($log in $outLog, $errLog) {
@@ -677,9 +680,17 @@ function Test-PackagedAppStartup {
         # and shuts down cleanly; include this file before failing so a native CI runner preserves
         # the actual cause instead of only reporting exit code 0.
         $applicationLog = Join-Path ([System.IO.Path]::GetTempPath()) 'OpenDevelop.log'
-        if (Test-Path -LiteralPath $applicationLog) {
+        # An older file is an earlier run's: say that there is no log instead of printing a misleading one.
+        if ((Test-Path -LiteralPath $applicationLog) -and (Get-Item -LiteralPath $applicationLog).LastWriteTimeUtc -ge $startedAt) {
             Write-Host "dist.ps1: packaged application log ($applicationLog):"
             Get-Content -LiteralPath $applicationLog -TotalCount 240 | Write-Host
+        } else {
+            Write-Host 'dist.ps1: the app wrote no log, so it stopped before its core started (fonts, WPF application or splash)'
+        }
+        if (-not $proc.HasExited) {
+            Write-StartupHangDiagnostics -ProcessId $proc.Id
+            # Do not leave it running: it keeps the payload's files open.
+            try { $proc.Kill($true) } catch {}
         }
         Remove-Item -Force $outLog, $errLog -ErrorAction SilentlyContinue
         exit 1

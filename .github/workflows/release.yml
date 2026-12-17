@@ -162,6 +162,19 @@ jobs:
       - name: Test the payload sharing rules
         shell: pwsh
         run: ./build/windows/test-share-managed-payload.ps1
+      # Diagnostics only: dist.ps1 prints the thread stacks of a packaged app that never shows its main window. Installed
+      # outside the repository, whose NuGet.config names only the project's own feeds.
+      - name: Install dotnet-stack
+        continue-on-error: true
+        shell: pwsh
+        working-directory: ${{ runner.temp }}
+        env:
+          DOTNET_ROLL_FORWARD: Major
+        run: |
+          dotnet tool install --global dotnet-stack
+          $tools = Join-Path $HOME '.dotnet/tools'
+          $tools | Out-File -FilePath $env:GITHUB_PATH -Append
+          & (Join-Path $tools 'dotnet-stack') --version
       # One payload serves x64 and ARM64 (dist.ps1 builds both launchers and runs its own smoke phase). GitVersion's GitHub
       # Actions integration races on the runner's env file when projects build in parallel (see build-binaries.ps1), so the
       # variable that enables it is removed for the packaging. Keep the designer hosts' private managed closures: their
@@ -218,6 +231,19 @@ jobs:
         with:
           global-json-file: global.json
           architecture: arm64
+      # Diagnostics only: dist.ps1 prints the thread stacks of a packaged app that never shows its main window. Installed
+      # outside the repository, whose NuGet.config names only the project's own feeds.
+      - name: Install dotnet-stack
+        continue-on-error: true
+        shell: pwsh
+        working-directory: ${{ runner.temp }}
+        env:
+          DOTNET_ROLL_FORWARD: Major
+        run: |
+          dotnet tool install --global dotnet-stack
+          $tools = Join-Path $HOME '.dotnet/tools'
+          $tools | Out-File -FilePath $env:GITHUB_PATH -Append
+          & (Join-Path $tools 'dotnet-stack') --version
       - name: Build the macOS ARM64 distribution
         run: |
           unset GITHUB_ACTIONS
@@ -278,6 +304,19 @@ jobs:
       - name: Install Linux display and native runtime prerequisites, and reclaim disk space
         shell: bash
         run: bash .github/ci/install-linux-prerequisites.sh --display --reclaim-disk
+      # Diagnostics only: dist.ps1 prints the thread stacks of a packaged app that never shows its main window. Installed
+      # outside the repository, whose NuGet.config names only the project's own feeds.
+      - name: Install dotnet-stack
+        continue-on-error: true
+        shell: pwsh
+        working-directory: ${{ runner.temp }}
+        env:
+          DOTNET_ROLL_FORWARD: Major
+        run: |
+          dotnet tool install --global dotnet-stack
+          $tools = Join-Path $HOME '.dotnet/tools'
+          $tools | Out-File -FilePath $env:GITHUB_PATH -Append
+          & (Join-Path $tools 'dotnet-stack') --version
       # dist.linux.sh starts the packaged app and requires its first workbench render before it writes the tar.xz.
       - name: Build and smoke-test the native Linux payload
         shell: bash
