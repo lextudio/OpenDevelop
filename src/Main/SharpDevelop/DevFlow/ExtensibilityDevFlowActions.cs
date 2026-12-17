@@ -473,12 +473,12 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 		}
 
-		[DevFlowAction("od.extension-tool-window.click", Description = "Execute the Command of the button with this x:Name in a shown OpenDevelop.Extensibility tool window, as a click would; returns once it is started")]
+		[DevFlowAction("od.extension-tool-window.click", Description = "Execute the Command of the button or menu item with this x:Name in a shown OpenDevelop.Extensibility tool window, as a click would; returns once it is started")]
 		public static string ClickToolWindowElement(string toolWindowType, string elementName)
 		{
 			try {
-				var button = ToolWindowElement(toolWindowType, elementName, out _) as System.Windows.Controls.Primitives.ButtonBase
-					?? throw new ArgumentException(elementName + " is not a button.");
+				var button = ToolWindowElement(toolWindowType, elementName, out _) as System.Windows.Input.ICommandSource
+					?? throw new ArgumentException(elementName + " is not a button or menu item.");
 				if (button.Command == null || !button.Command.CanExecute(button.CommandParameter))
 					return JsonSerializer.Serialize(new { success = true, executed = false });
 				button.Command.Execute(button.CommandParameter);

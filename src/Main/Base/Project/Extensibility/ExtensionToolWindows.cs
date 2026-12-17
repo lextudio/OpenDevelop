@@ -141,9 +141,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						collection.Add(Materialize(item));
 					return collection;
 				default:
-					return value?.Value;
+					return Plain(value?.Value);
 			}
 		}
+
+		/// <summary>
+		/// JSON reads every integer as Int64, and a binding does not set that on the Int32 most properties take
+		/// (SelectedIndex, Grid.Row): it leaves the property alone without a word.
+		/// </summary>
+		internal static object Plain(object value) => value is long number and >= int.MinValue and <= int.MaxValue ? (int)number : value;
 
 		RemoteObject MaterializeObject(RemoteObjectDescription description)
 		{
@@ -315,7 +321,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				values[name] = value;
 				if (writable)
 					this.writable.Add(name);
-				descriptors.Add(new ValueDescriptor(name, writable));
+				descriptors.Add(new ValueDescriptor(name, writable, value is int ? typeof(int) : typeof(object)));
 			}
 
 			readonly HashSet<string> references = new HashSet<string>(StringComparer.Ordinal);
@@ -354,14 +360,16 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			{
 				readonly bool writable;
 
-				public ValueDescriptor(string name, bool writable) : base(name, null)
+				public ValueDescriptor(string name, bool writable, Type type) : base(name, null)
 				{
 					this.writable = writable;
+					PropertyType = type;
 				}
 
 				public override Type ComponentType => typeof(RemoteObject);
 				public override bool IsReadOnly => !writable;
-				public override Type PropertyType => typeof(object);
+				/// <summary>Int32 for an integer: a binding converts that to the number its target takes, but not a number in an object.</summary>
+				public override Type PropertyType { get; }
 				public override bool CanResetValue(object component) => false;
 				public override void ResetValue(object component) { }
 				public override bool ShouldSerializeValue(object component) => false;

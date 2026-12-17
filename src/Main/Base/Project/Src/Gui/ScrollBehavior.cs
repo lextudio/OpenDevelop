@@ -3,6 +3,8 @@ using System.Collections.Specialized;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace ICSharpCode.SharpDevelop;
@@ -13,6 +15,25 @@ namespace ICSharpCode.SharpDevelop;
 /// </summary>
 public static class ScrollBehavior
 {
+	static ScrollBehavior()
+	{
+		EventManager.RegisterClassHandler(typeof(FlowDocumentScrollViewer), UIElement.PreviewMouseWheelEvent, new MouseWheelEventHandler(PassWheelOn));
+	}
+
+	/// <summary>
+	/// A FlowDocumentScrollViewer takes every turn of the wheel, also when its vertical scrolling is disabled because a
+	/// list around it scrolls (the messages of a chat). Such a viewer passes the wheel on to what contains it.
+	/// </summary>
+	static void PassWheelOn(object sender, MouseWheelEventArgs e)
+	{
+		var viewer = (FlowDocumentScrollViewer)sender;
+		if (e.Handled || viewer.VerticalScrollBarVisibility != ScrollBarVisibility.Disabled || (Keyboard.Modifiers & ModifierKeys.Control) != 0
+		    || VisualTreeHelper.GetParent(viewer) is not UIElement parent)
+			return;
+		e.Handled = true;
+		parent.RaiseEvent(new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta) { RoutedEvent = UIElement.MouseWheelEvent, Source = viewer });
+	}
+
 	/// <summary>
 	/// On a <see cref="TextBoxBase"/> or <see cref="ScrollViewer"/>: scroll to the end whenever the text or the scrolled
 	/// content grows, as a live log or a streaming response does.

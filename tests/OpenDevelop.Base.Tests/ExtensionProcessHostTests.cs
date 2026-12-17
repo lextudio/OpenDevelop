@@ -699,6 +699,8 @@ public class ExtensionProcessHostTests
 		Assert.Contains("SelectedChoice", content.Root.References);
 		var dataContext = new ICSharpCode.SharpDevelop.Extensibility.RemoteDataContext(process, content, action => action(), ex => throw ex);
 		var root = (ICSharpCode.SharpDevelop.Extensibility.RemoteDataContext.RemoteObject)dataContext.Object;
+		// JSON reads integers as Int64, which a binding would not set on an Int32 property.
+		Assert.Equal(0, Assert.IsType<int>(root.Get("Count")));
 		var choices = (System.Collections.IList)root.Get("Choices");
 		root.Set("SelectedChoice", choices[1]);
 		for (int i = 0; i < 200 && !changes.Any(c => c.Name == "Selection"); i++)
