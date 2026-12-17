@@ -166,7 +166,7 @@
     <value>重新啟動${ProductName}後增益集才能使用</value>
   </data>
   <data name="AddInManager.AddInInstalled" xml:space="preserve">
-    <value>增益集將在重啟${ProductName}後安裝</value>
+    <value>增益集將在重新啟動${ProductName}後安裝</value>
   </data>
   <data name="AddInManager.AddInInstalledTwice" xml:space="preserve">
     <value>該增益集安裝了兩次，請解除安裝其中一個版本。</value>
@@ -175,19 +175,19 @@
     <value>增益集必須在增益集管理器中具有唯一標識。</value>
   </data>
   <data name="AddInManager.AddInRemoved" xml:space="preserve">
-    <value>重啟${ProductName}後增益集將被移除</value>
+    <value>重新啟動${ProductName}後增益集將被移除</value>
   </data>
   <data name="AddInManager.AddInUpdated" xml:space="preserve">
-    <value>增益集將在重啟${ProductName}後更新</value>
+    <value>增益集將在重新啟動${ProductName}後更新</value>
   </data>
   <data name="AddInManager.AddInWillBeDisabled" xml:space="preserve">
-    <value>增益集將在重啟${ProductName}後失效</value>
+    <value>重新啟動${ProductName}後將停用增益集</value>
   </data>
   <data name="AddInManager.CannotDisableAddInManager" xml:space="preserve">
-    <value>你不能停用增益集管理器，因為你需要它讓增益集重新可用！</value>
+    <value>您不能停用增益集管理器，因為您需要它讓增益集重新可用！</value>
   </data>
   <data name="AddInManager.CannotInstallIntoApplicationDirectory" xml:space="preserve">
-    <value>你不能把增益集安裝在${ProductName}目錄，它們將自動被當作預安裝增益集。</value>
+    <value>您不能把增益集安裝在${ProductName}目錄，它們將自動被當作預安裝增益集。</value>
   </data>
   <data name="AddInManager.DescriptionCancelDeinstallation" xml:space="preserve">
     <value>終止已選增益集的解除安裝</value>
@@ -199,16 +199,16 @@
     <value>終止已選增益集的更新。</value>
   </data>
   <data name="AddInManager.DescriptionDisable" xml:space="preserve">
-    <value>停用選中的增益集</value>
+    <value>停用選取的增益集</value>
   </data>
   <data name="AddInManager.DescriptionEnable" xml:space="preserve">
-    <value>啟用選中的增益集</value>
+    <value>啟用選取的增益集</value>
   </data>
   <data name="AddInManager.DescriptionInconsistentSelection" xml:space="preserve">
-    <value>增益集選擇不匹配，請選擇相同狀態的增益集。</value>
+    <value>選取的項目不一致，請只選取狀態相同的增益集。</value>
   </data>
   <data name="AddInManager.FileAssociation" xml:space="preserve">
-    <value>增益集安裝包</value>
+    <value>增益集安裝套件</value>
   </data>
   <data name="AddInManager.FileFilter" xml:space="preserve">
     <value>SharpDevelop增益集|*.addin;*.odaddin|所有檔案|*.*</value>
@@ -217,7 +217,7 @@
     <value>增益集安裝(&amp;I)</value>
   </data>
   <data name="AddInManager.NoAddInsInstalled" xml:space="preserve">
-    <value>你沒有安裝任何增益集。
+    <value>您沒有安裝任何增益集。
 請從Internet下載增益集，按一下"增益集安裝"選擇下載的檔案進行安裝。</value>
   </data>
   <data name="AddInManager.OpenWebsite" xml:space="preserve">
@@ -227,7 +227,7 @@
     <value>選項</value>
   </data>
   <data name="AddInManager.RequiredBy" xml:space="preserve">
-    <value>以下增益集依賴於它：</value>
+    <value>以下增益集相依於它：</value>
   </data>
   <data name="AddInManager.RequiredDependencies" xml:space="preserve">
     <value>需要的相依性：</value>
@@ -254,7 +254,7 @@
     <value>使用規則運算式</value>
   </data>
   <data name="AddIns.ClassDiagram.ShowClassDiagram" xml:space="preserve">
-    <value>顯示類圖</value>
+    <value>顯示類別圖</value>
   </data>
   <data name="AddIns.Git.TortoiseGitRequired" xml:space="preserve">
     <value>執行此動作需要安裝 TortoiseGit。</value>
@@ -269,25 +269,25 @@
     <value>搜尋</value>
   </data>
   <data name="AddIns.HelpViewer.HelpLibraryRootTitle" xml:space="preserve">
-    <value>說明庫</value>
+    <value>說明程式庫</value>
   </data>
   <data name="AddIns.HelpViewer.HelpModeLabel" xml:space="preserve">
     <value>說明模式</value>
   </data>
   <data name="AddIns.HelpViewer.HLMNotFound" xml:space="preserve">
-    <value>沒有找到說明文件庫管理工具，請檢查是否正確安裝。</value>
+    <value>沒有找到說明程式庫管理員，請檢查是否正確安裝。</value>
   </data>
   <data name="AddIns.HelpViewer.InstalledHelpCatalogsLabel" xml:space="preserve">
     <value>已安裝的說明目錄</value>
   </data>
   <data name="AddIns.HelpViewer.LaunchHelpLibraryManagerCommand" xml:space="preserve">
-    <value>啟動說明文件管理工具</value>
+    <value>啟動說明程式庫管理員</value>
   </data>
   <data name="AddIns.HelpViewer.MicrosoftHelpViewerTitle" xml:space="preserve">
     <value>微軟說明查看器</value>
   </data>
   <data name="AddIns.HelpViewer.OfflineFeatureRequestMsg" xml:space="preserve">
-    <value>您線上上說明模式下要求了離線功能。若要使用此功能，您必須切換模式。</value>
+    <value>您在線上說明模式下要求了離線功能。若要使用此功能，您必須切換模式。</value>
   </data>
   <data name="AddIns.HelpViewer.SearchDoSearchButton" xml:space="preserve">
     <value>搜尋</value>
@@ -344,7 +344,7 @@
     <value>內容</value>
   </data>
   <data name="AddIns.HtmlHelp2.EnterURL" xml:space="preserve">
-    <value>輸入地址：</value>
+    <value>輸入 URL：</value>
   </data>
   <data name="AddIns.HtmlHelp2.Forward" xml:space="preserve">
     <value>向前</value>
@@ -377,10 +377,10 @@
     <value>{0}的所有函式</value>
   </data>
   <data name="AddIns.Profiler.DatabaseTooNewError" xml:space="preserve">
-    <value>無法開啟選中的分析會話，因為它是由新版本的SharpDevelop創建的。</value>
+    <value>無法開啟選取的分析工作階段，因為它是由新版本的SharpDevelop建立的。</value>
   </data>
   <data name="AddIns.Profiler.FileExtensionDescription" xml:space="preserve">
-    <value>SharpDevelop分析會話</value>
+    <value>SharpDevelop分析工作階段</value>
   </data>
   <data name="AddIns.Profiler.Messages.FileNotFound" xml:space="preserve">
     <value>找不到可執行檔案專案無法啟動，請確認專案和它的相依性是否已建置！</value>
@@ -395,10 +395,10 @@
     <value>正在準備分析...</value>
   </data>
   <data name="AddIns.Profiler.Messages.RegisterFailed" xml:space="preserve">
-    <value>無法註冊探查器到COM登入檔。不能啟動探查器！</value>
+    <value>無法註冊分析器到COM登錄。不能啟動分析器！</value>
   </data>
   <data name="AddIns.Profiler.Messages.UnregisterFailed" xml:space="preserve">
-    <value>不能從COM登入檔復原探查器！</value>
+    <value>不能從COM登錄復原分析器！</value>
   </data>
   <data name="AddIns.Profiler.MessageViewCategory" xml:space="preserve">
     <value>分析</value>
@@ -410,10 +410,10 @@
     <value>不要分析.NET內部呼叫</value>
   </data>
   <data name="AddIns.Profiler.Options.General.DataCollection.EnableDC" xml:space="preserve">
-    <value>僅在會話結束後收集資料。</value>
+    <value>僅在工作階段結束後收集資料。</value>
   </data>
   <data name="AddIns.Profiler.Options.General.DataCollection.EnableDCAtStartup" xml:space="preserve">
-    <value>在會話啟動後立即開始收集資料。</value>
+    <value>在工作階段啟動後立即開始收集資料。</value>
   </data>
   <data name="AddIns.Profiler.Options.General.DataCollection.Header" xml:space="preserve">
     <value>資料採集</value>
@@ -437,11 +437,11 @@
     <value>無效資料，請重試！</value>
   </data>
   <data name="AddIns.Profiler.ProfileExecutableForm.CmdLineArgsText" xml:space="preserve">
-    <value>命令行參數：</value>
+    <value>命令列參數：</value>
   </data>
   <data name="AddIns.Profiler.ProfileExecutableForm.DescriptionText" xml:space="preserve">
     <value>選擇您要分析的程式。
-可以指定工作目錄和命令行參數。
+可以指定工作目錄和命令列參數。
 </value>
   </data>
   <data name="AddIns.Profiler.ProfileExecutableForm.ExePathText" xml:space="preserve">
@@ -475,7 +475,7 @@
     <value>清除查詢歷史</value>
   </data>
   <data name="AddIns.Profiler.ProfilingView.ContextMenu.CopySelectedData" xml:space="preserve">
-    <value>複製選中資料</value>
+    <value>複製選取資料</value>
   </data>
   <data name="AddIns.Profiler.ProfilingView.ContextMenu.CopyStacktrace" xml:space="preserve">
     <value>複製呼叫堆疊</value>
@@ -484,7 +484,7 @@
     <value>尋找選定函式的呼叫</value>
   </data>
   <data name="AddIns.Profiler.ProfilingView.ContextMenu.GoToDefinition" xml:space="preserve">
-    <value>轉到定義</value>
+    <value>移至定義</value>
   </data>
   <data name="AddIns.Profiler.ProfilingView.ContextMenu.SetAsRoot" xml:space="preserve">
     <value>以此為根在新增頁中開啟</value>
@@ -535,7 +535,7 @@
     <value>時間：</value>
   </data>
   <data name="AddIns.Profiler.ProfilingView.Title" xml:space="preserve">
-    <value>會話分析器</value>
+    <value>工作階段分析器</value>
   </data>
   <data name="AddIns.Profiler.ProfilingView.Top20TabText" xml:space="preserve">
     <value>前20條</value>
@@ -544,7 +544,7 @@
     <value>重新整理檢視，請稍等...</value>
   </data>
   <data name="AddIns.Profiler.UnitTests.RunWithProfiler" xml:space="preserve">
-    <value>執行探查器</value>
+    <value>使用分析器執行</value>
   </data>
   <data name="AddIns.SearchReplace.SearchProgressTitle" xml:space="preserve">
     <value>尋找...</value>
@@ -553,22 +553,22 @@
     <value>新增setter方法</value>
   </data>
   <data name="AddIns.SharpRefactoring.CreateProperties.Description" xml:space="preserve">
-    <value>選擇想要創建屬性的欄位：</value>
+    <value>選擇想要建立屬性的欄位：</value>
   </data>
   <data name="AddIns.SharpRefactoring.CreateProperties.Title" xml:space="preserve">
-    <value>創建屬性</value>
+    <value>建立屬性</value>
   </data>
   <data name="AddIns.SharpRefactoring.ExtractMethod" xml:space="preserve">
-    <value>提取方法</value>
+    <value>擷取方法</value>
   </data>
   <data name="AddIns.SharpRefactoring.ExtractMethod.ContainsBreakError" xml:space="preserve">
-    <value>所選內容包含"break"陳述式，但未包含封閉迴圈。請更改選擇！</value>
+    <value>所選內容包含"break"陳述式，但未包含封閉迴圈。請變更選擇！</value>
   </data>
   <data name="AddIns.SharpRefactoring.ExtractMethod.ContainsContinueError" xml:space="preserve">
-    <value>所選內容包含"continue"陳述式，但未包含封閉迴圈。請更改選擇！</value>
+    <value>所選內容包含"continue"陳述式，但未包含封閉迴圈。請變更選擇！</value>
   </data>
   <data name="AddIns.SharpRefactoring.ExtractMethod.ContainsGotoError" xml:space="preserve">
-    <value>所選內容中的goto陳述式參照了所選內容外的標籤。請更改選擇！</value>
+    <value>所選內容中的goto陳述式參照了所選內容外的標籤。請變更選擇！</value>
   </data>
   <data name="AddIns.SharpRefactoring.ExtractMethod.EnterName" xml:space="preserve">
     <value>輸入新方法的名稱</value>
@@ -578,10 +578,10 @@
 </value>
   </data>
   <data name="AddIns.SharpRefactoring.ExtractMethod.ParseErrors" xml:space="preserve">
-    <value>解析過程中出錯！無法提取方法。</value>
+    <value>解析過程中出錯！無法擷取方法。</value>
   </data>
   <data name="AddIns.SharpRefactoring.ExtractMethodNotSupported" xml:space="preserve">
-    <value>目前不支援從{0}裡提取方法！</value>
+    <value>目前不支援從{0}裡擷取方法！</value>
   </data>
   <data name="AddIns.SharpRefactoring.InsertCtor" xml:space="preserve">
     <value>插入建構函式</value>
@@ -593,7 +593,7 @@
     <value>新增範圍檢查</value>
   </data>
   <data name="AddIns.SharpRefactoring.InsertCtor.Description" xml:space="preserve">
-    <value>選擇所有你想用來創建建構函式的欄位：</value>
+    <value>選擇所有您想用來建立建構函式的欄位：</value>
   </data>
   <data name="AddIns.SharpRefactoring.InsertCtor.VariableLabel" xml:space="preserve">
     <value>變數</value>
@@ -602,7 +602,7 @@
     <value>在{1}中引入方法{0}</value>
   </data>
   <data name="AddIns.SharpRefactoring.OverrideEqualsGetHashCodeMethods" xml:space="preserve">
-    <value>重寫Equals()和GetHashCode()</value>
+    <value>覆寫Equals()和GetHashCode()</value>
   </data>
   <data name="AddIns.SharpRefactoring.OverrideEqualsGetHashCodeMethods.AddInterface" xml:space="preserve">
     <value>新增介面{0}</value>
@@ -614,10 +614,10 @@
     <value>新增 ${otherMethod} 覆寫</value>
   </data>
   <data name="AddIns.SharpRefactoring.OverrideEqualsGetHashCodeMethods.SurroundWithRegion" xml:space="preserve">
-    <value>用#region注釋程式碼</value>
+    <value>以 #region 包圍</value>
   </data>
   <data name="AddIns.SharpRefactoring.OverrideToStringMethod" xml:space="preserve">
-    <value>重寫ToString()</value>
+    <value>覆寫ToString()</value>
   </data>
   <data name="AddIns.SharpRefactoring.OverrideToStringMethod.Description" xml:space="preserve">
     <value>請選擇要用於 ToString() 實作的欄位：</value>
@@ -626,7 +626,7 @@
     <value>解析屬性：{0}</value>
   </data>
   <data name="AddIns.SharpRefactoring.ResolveExtensionMethod" xml:space="preserve">
-    <value>解析擴展方法{0}</value>
+    <value>解析擴充方法{0}</value>
   </data>
   <data name="AddIns.SourceAnalysis.CheckWithStyleCop" xml:space="preserve">
     <value>用 StyleCop 檢查</value>
@@ -665,7 +665,7 @@
     <value>提交</value>
   </data>
   <data name="AddIns.Subversion.CreatePatch" xml:space="preserve">
-    <value>創建補丁</value>
+    <value>建立修補程式</value>
   </data>
   <data name="AddIns.Subversion.DeleteDirectory" xml:space="preserve">
     <value>刪除目錄</value>
@@ -707,10 +707,10 @@
     <value>自動刪除移除檔案(&amp;D)</value>
   </data>
   <data name="AddIns.Subversion.Options.ReloadProjectAfterChanges" xml:space="preserve">
-    <value>在更改專案檔案後重新載入專案(&amp;R)</value>
+    <value>在變更專案檔案後重新載入專案(&amp;R)</value>
   </data>
   <data name="AddIns.Subversion.Options.RenameInsideSubversion" xml:space="preserve">
-    <value>在 Subversion 中重命名檔案（保留歷史記錄）(&amp;R)。</value>
+    <value>在 Subversion 中重新命名檔案（保留歷史記錄）(&amp;R)。</value>
   </data>
   <data name="AddIns.Subversion.Options.Title" xml:space="preserve">
     <value>Subversion選項</value>
@@ -725,7 +725,7 @@
     <value>從忽略清單中刪除</value>
   </data>
   <data name="AddIns.Subversion.RemoveMovedFile" xml:space="preserve">
-    <value>該檔案剛剛被移動到這個位置，你真的想刪除它？</value>
+    <value>該檔案剛剛移動到這個位置，您真的要移除它嗎？</value>
   </data>
   <data name="AddIns.Subversion.RepositoryBrowser" xml:space="preserve">
     <value>知識庫瀏覽器</value>
@@ -734,7 +734,7 @@
     <value>還原</value>
   </data>
   <data name="AddIns.Subversion.RevertLocalModifications" xml:space="preserve">
-    <value>該檔案有本地的修改。你真的要刪除它？</value>
+    <value>該檔案在本機有修改。您真的要移除它嗎？</value>
   </data>
   <data name="AddIns.Subversion.RevisionGraph" xml:space="preserve">
     <value>修訂記錄圖</value>
@@ -743,7 +743,7 @@
     <value>儲存檔案</value>
   </data>
   <data name="AddIns.Subversion.ShowLog" xml:space="preserve">
-    <value>查看日誌</value>
+    <value>顯示記錄</value>
   </data>
   <data name="AddIns.Subversion.SVNRequiresSavingFiles" xml:space="preserve">
     <value>版本控制操作會影響到未儲存的修改檔案。在執行操作之前您必須儲存這些檔案。
@@ -789,10 +789,10 @@
     <value>讓SharpDevelop根據初始物件確定型別</value>
   </data>
   <data name="AddIns.XamlBinding.Menu.EditGridColumnsAndRows" xml:space="preserve">
-    <value>編輯格線的列和行</value>
+    <value>編輯格線的欄和列</value>
   </data>
   <data name="AddIns.XamlBinding.Menu.ExtractPropertiesAsStyle" xml:space="preserve">
-    <value>將屬性提取為樣式</value>
+    <value>將屬性擷取為樣式</value>
   </data>
   <data name="AddIns.XamlBinding.Menu.ExtractPropertiesAsStyle.ErrorNoSelection" xml:space="preserve">
     <value>沒有選擇有效元素！</value>
@@ -813,22 +813,22 @@
     <value>刪除不必要的屬性</value>
   </data>
   <data name="AddIns.XamlBinding.NewEventHandlerItem" xml:space="preserve">
-    <value>&lt;新事件處理程式&gt;</value>
+    <value>&lt;新事件處理常式&gt;</value>
   </data>
   <data name="AddIns.XamlBinding.Options.CodeCompletionGroupLabel" xml:space="preserve">
-    <value>程式碼補全</value>
+    <value>程式碼完成</value>
   </data>
   <data name="AddIns.XamlBinding.Options.EventColor" xml:space="preserve">
     <value>事件色彩：</value>
   </data>
   <data name="AddIns.XamlBinding.Options.EventHandlerNamePattern" xml:space="preserve">
-    <value>事件處理程式名稱的模式：</value>
+    <value>事件處理常式名稱的模式：</value>
   </data>
   <data name="AddIns.XamlBinding.Options.HighlightingDescription" xml:space="preserve">
-    <value>選擇XAML高亮顯示的色彩：</value>
+    <value>選擇XAML醒目提示的色彩：</value>
   </data>
   <data name="AddIns.XamlBinding.Options.HighlightingGroupLabel" xml:space="preserve">
-    <value>高亮設定</value>
+    <value>醒目提示</value>
   </data>
   <data name="AddIns.XamlBinding.Options.IgnoredElementColor" xml:space="preserve">
     <value>忽略元素的色彩：</value>
@@ -840,19 +840,19 @@
     <value>屬性色彩：</value>
   </data>
   <data name="AddIns.XamlBinding.Options.SwitchToCodeViewAfterInsertion" xml:space="preserve">
-    <value>插入新事件處理程式後切換到程式碼</value>
+    <value>插入新事件處理常式後切換到程式碼</value>
   </data>
   <data name="AddIns.XamlBinding.Options.Title" xml:space="preserve">
     <value>XAML</value>
   </data>
   <data name="AddIns.XamlBinding.Options.UseExtensionCompletion" xml:space="preserve">
-    <value>使用標記延伸補全</value>
+    <value>使用標記延伸自動完成</value>
   </data>
   <data name="AddIns.XamlBinding.Options.UseHighlighting" xml:space="preserve">
-    <value>使用高級高亮設定</value>
+    <value>使用進階醒目提示</value>
   </data>
   <data name="AvalonEdit.FileEncoding.EncodingCausesDataLoss" xml:space="preserve">
-    <value>這個檔案無法儲存為目前編碼${encoding}，因為它會丟失資料。</value>
+    <value>這個檔案無法儲存為目前編碼${encoding}，因為它會遺失資料。</value>
   </data>
   <data name="AvalonEdit.FileEncoding.EncodingCausesDataLoss.Continue" xml:space="preserve">
     <value>繼續</value>
@@ -886,10 +886,10 @@
     <value>複製物件(&amp;C)</value>
   </data>
   <data name="ComponentInspector.ActionMenu.CopyTextMenuItem" xml:space="preserve">
-    <value>複製文本(&amp;E)</value>
+    <value>複製文字(&amp;E)</value>
   </data>
   <data name="ComponentInspector.ActionMenu.CopyValueTextMenuItem" xml:space="preserve">
-    <value>複製值文本(&amp;V)</value>
+    <value>複製值文字(&amp;V)</value>
   </data>
   <data name="ComponentInspector.ActionMenu.CutObjectMenuItem" xml:space="preserve">
     <value>剪下物件(&amp;T)</value>
@@ -907,7 +907,7 @@
     <value>重新整理正在執行的COM物件。</value>
   </data>
   <data name="ComponentInspector.ActionMenu.RegisterTypeLibMenuItem" xml:space="preserve">
-    <value>註冊類庫(TypeLib)</value>
+    <value>註冊類別庫(TypeLib)</value>
   </data>
   <data name="ComponentInspector.ActionMenu.RemoveFromFavouritesMenuItem" xml:space="preserve">
     <value>從常用清單中刪除</value>
@@ -919,7 +919,7 @@
     <value>已開啟的組件</value>
   </data>
   <data name="ComponentInspector.AttachDialog.AttachFailedMessage" xml:space="preserve">
-    <value>附加到處理序{0}出錯。</value>
+    <value>附加至處理序{0}出錯。</value>
   </data>
   <data name="ComponentInspector.AttachDialog.ProcessLabel" xml:space="preserve">
     <value>處理序</value>
@@ -943,13 +943,13 @@
     <value>記住不同區域的強制轉換？</value>
   </data>
   <data name="ComponentInspector.CastDialog.TypeIncompatibleMessage" xml:space="preserve">
-    <value>物件的型別進行轉換時不兼容。</value>
+    <value>物件的型別進行轉換時不相容。</value>
   </data>
   <data name="ComponentInspector.ComCategoryRootTreeNode.Text" xml:space="preserve">
     <value>組件類別</value>
   </data>
   <data name="ComponentInspector.ComClassRootTreeNode.Text" xml:space="preserve">
-    <value>類</value>
+    <value>類別</value>
   </data>
   <data name="ComponentInspector.ComInterfaceRootTreeNode.Text" xml:space="preserve">
     <value>介面</value>
@@ -958,7 +958,7 @@
     <value>COM執行物件</value>
   </data>
   <data name="ComponentInspector.ComTreeNode.Text" xml:space="preserve">
-    <value>收藏或最近存取的類庫</value>
+    <value>收藏或最近存取的類別庫</value>
   </data>
   <data name="ComponentInspector.ComTypeLibraryRootTreeNode.Text" xml:space="preserve">
     <value>型別庫</value>
@@ -970,7 +970,7 @@
     <value>控制項</value>
   </data>
   <data name="ComponentInspector.CreateObjectMenuItem" xml:space="preserve">
-    <value>創建物件(&amp;B)</value>
+    <value>建立物件(&amp;B)</value>
   </data>
   <data name="ComponentInspector.CustDirectoriesPanel.ApplicationWorkingFolder" xml:space="preserve">
     <value>應用程式工作目錄</value>
@@ -982,25 +982,25 @@
     <value>目錄</value>
   </data>
   <data name="ComponentInspector.CustomActiveXPanel.AutomaticallyGetPropertiesCheckBox" xml:space="preserve">
-    <value>自動獲取COM屬性</value>
+    <value>自動取得COM屬性</value>
   </data>
   <data name="ComponentInspector.CustomActiveXPanel.GetRunningComObjectsCheckBox" xml:space="preserve">
-    <value>在啟動時獲取COM執行時物件</value>
+    <value>在啟動時取得COM執行時物件</value>
   </data>
   <data name="ComponentInspector.CustomObjectPanel.OtherLabel" xml:space="preserve">
     <value>其他</value>
   </data>
   <data name="ComponentInspector.CustomObjectPanel.ShowBaseClassNamesCheckBox" xml:space="preserve">
-    <value>顯示基類名稱</value>
+    <value>顯示基底類別名稱</value>
   </data>
   <data name="ComponentInspector.CustomObjectPanel.ShowLabel" xml:space="preserve">
     <value>顯示</value>
   </data>
   <data name="ComponentInspector.CustomObjectPanel.ShowObjectAsBaseCheckBox" xml:space="preserve">
-    <value>在基類分類中顯示物件成員</value>
+    <value>在基底類別分類中顯示物件成員</value>
   </data>
   <data name="ComponentInspector.CustomObjectPanel.ShowPublicMembersCheckBox" xml:space="preserve">
-    <value>只顯示公共成員</value>
+    <value>只顯示公用成員</value>
   </data>
   <data name="ComponentInspector.ErrorDialog.LessInformationButton" xml:space="preserve">
     <value>更少的資訊</value>
@@ -1021,27 +1021,27 @@
     <value>事件</value>
   </data>
   <data name="ComponentInspector.EventLogList.EventsBeingLoggedTab" xml:space="preserve">
-    <value>事件已經新增到日誌中</value>
+    <value>正在記錄的事件</value>
   </data>
   <data name="ComponentInspector.EventLogList.EventsTab" xml:space="preserve">
-    <value>Event log（事件日誌）</value>
+    <value>事件記錄</value>
   </data>
   <data name="ComponentInspector.EventLogList.IncrementColumnHeader" xml:space="preserve">
     <value>正序</value>
   </data>
   <data name="ComponentInspector.EventLogList.NoEventsBeingLoggedMessage" xml:space="preserve">
-    <value>您尚未對任何事件新增日誌。
+    <value>您尚未對任何事件新增記錄。
 
-在對事件新增日誌時， 在物件面板中選擇一個物件或者事件， 然後使用右鍵或者功能表來開啟事件日誌功能。</value>
+在對事件新增記錄時， 在物件面板中選擇一個物件或者事件， 然後使用右鍵或者功能表來開啟事件記錄功能。</value>
   </data>
   <data name="ComponentInspector.EventLogList.ParametersColumnHeader" xml:space="preserve">
     <value>參數</value>
   </data>
   <data name="ComponentInspector.EventLogList.StopAllLoggingMenuItem" xml:space="preserve">
-    <value>停止所有日誌(&amp;A)</value>
+    <value>停止所有事件記錄(&amp;A)</value>
   </data>
   <data name="ComponentInspector.EventLogList.StopLoggingMenuItem" xml:space="preserve">
-    <value>停止日誌(&amp;S)</value>
+    <value>停止事件記錄(&amp;S)</value>
   </data>
   <data name="ComponentInspector.EventLogList.TimeColumnHeader" xml:space="preserve">
     <value>時間</value>
@@ -1077,16 +1077,16 @@
     <value>尋找：</value>
   </data>
   <data name="ComponentInspector.FindDialog.MatchLabel" xml:space="preserve">
-    <value>匹配</value>
+    <value>相符</value>
   </data>
   <data name="ComponentInspector.FindDialog.NoItemsFoundMessage" xml:space="preserve">
-    <value>沒有找到專案</value>
+    <value>找不到項目</value>
   </data>
   <data name="ComponentInspector.FindDialog.NoTreeNodeSelectedDialogTitle" xml:space="preserve">
     <value>請選擇樹節點</value>
   </data>
   <data name="ComponentInspector.FindDialog.NoTreeNodeSelectedMessage" xml:space="preserve">
-    <value>你必須在某些樹上選擇一個節點；將從那個節點開始尋找。</value>
+    <value>您必須在某些樹上選擇一個節點；將從那個節點開始尋找。</value>
   </data>
   <data name="ComponentInspector.FindDialog.ObjectTreeNameCheckBox" xml:space="preserve">
     <value>名稱</value>
@@ -1104,7 +1104,7 @@
     <value>在搜尋物件樹的時候請選一個或多個名稱或值。</value>
   </data>
   <data name="ComponentInspector.FindDialog.SelectNodeInTreeNameMessage" xml:space="preserve">
-    <value>你必須在樹 {0} 上選擇一個節點；將從那個節點開始尋找。</value>
+    <value>您必須在樹 {0} 上選擇一個節點；將從那個節點開始尋找。</value>
   </data>
   <data name="ComponentInspector.FindDialog.ShowItemMenuItem" xml:space="preserve">
     <value>顯示項目</value>
@@ -1152,18 +1152,18 @@
     <value>顯示GAC面板</value>
   </data>
   <data name="ComponentInspector.GetPropertyMenuItem" xml:space="preserve">
-    <value>獲取屬性(&amp;G)</value>
+    <value>取得屬性(&amp;G)</value>
   </data>
   <data name="ComponentInspector.GettingStartedDialog.Information" xml:space="preserve">
     <value>檢查器可以查看和操控任何ActiveX/COM物件。
 
 在左邊的物件樹中瀏覽到執行相應物件的COM組件，然後用滑鼠右鍵點選物件的方法即可呼叫該方法。
 
-通過ActiveX/COM索引標籤可以瀏覽已經安裝的COM組件。
+透過ActiveX/COM索引標籤可以瀏覽已經安裝的COM組件。
 
-通過開啟功能表(Open)可以開啟型別庫(Type Library)或控制項檔案。
+透過開啟功能表(Open)可以開啟型別庫(Type Library)或控制項檔案。
 
-如果要創建和操控Active/COM組件，可以將TypeLib/Control中的類拖到物件樹或設計器中。</value>
+如果要建立和操控Active/COM組件，可以將TypeLib/Control中的類別拖到物件樹或設計工具中。</value>
   </data>
   <data name="ComponentInspector.GettingStartedDialog.ShowThisDialogCheckBox" xml:space="preserve">
     <value>顯示此對話方塊</value>
@@ -1217,7 +1217,7 @@
     <value>組件檔案</value>
   </data>
   <data name="ComponentInspector.ObjectBrowserForm.AttachMenuItem" xml:space="preserve">
-    <value>附加(&amp;T)...</value>
+    <value>追蹤(&amp;T)...</value>
   </data>
   <data name="ComponentInspector.ObjectBrowserForm.DirectoriesMenuItem" xml:space="preserve">
     <value>目錄(&amp;D)</value>
@@ -1250,13 +1250,13 @@
     <value>以16進位顯示整數</value>
   </data>
   <data name="ComponentInspector.ObjectTreeOptionsPanel.ShowBaseClassCategoryCheckBox" xml:space="preserve">
-    <value>顯示基類分類</value>
+    <value>顯示基底類別分類</value>
   </data>
   <data name="ComponentInspector.ObjectTreeOptionsPanel.ShowBaseClassMembersCheckBox" xml:space="preserve">
-    <value>基類成員</value>
+    <value>基底類別成員</value>
   </data>
   <data name="ComponentInspector.ObjectTreeOptionsPanel.ShowBaseClassNamesCheckBox" xml:space="preserve">
-    <value>基類的類名</value>
+    <value>基底類別名稱</value>
   </data>
   <data name="ComponentInspector.ObjectTreeOptionsPanel.ShowEventsCheckBox" xml:space="preserve">
     <value>事件</value>
@@ -1277,7 +1277,7 @@
     <value>方法</value>
   </data>
   <data name="ComponentInspector.ObjectTreeOptionsPanel.ShowObjectAsBaseClassCheckBox" xml:space="preserve">
-    <value>在基類分類中顯示物件成員</value>
+    <value>在基底類別分類中顯示物件成員</value>
   </data>
   <data name="ComponentInspector.ObjectTreeOptionsPanel.ShowPropertiesCheckBox" xml:space="preserve">
     <value>屬性</value>
@@ -1286,7 +1286,7 @@
     <value>屬性/事件存取器方法</value>
   </data>
   <data name="ComponentInspector.ObjectTreeOptionsPanel.ShowPublicMembersOnlyCheckBox" xml:space="preserve">
-    <value>只顯示公共成員</value>
+    <value>只顯示公用成員</value>
   </data>
   <data name="ComponentInspector.OutputList.OutputColumnHeader" xml:space="preserve">
     <value>輸出</value>
@@ -1307,10 +1307,10 @@
     <value>請等待新增COM執行物件完成</value>
   </data>
   <data name="ComponentInspector.ProgressDialog.GettingInformationDialogTitle" xml:space="preserve">
-    <value>獲取{0}資訊</value>
+    <value>取得{0}資訊</value>
   </data>
   <data name="ComponentInspector.ProgressDialog.GettingInformationMessage" xml:space="preserve">
-    <value>正在獲取{0}資訊，請稍等</value>
+    <value>正在取得{0}資訊，請稍等</value>
   </data>
   <data name="ComponentInspector.ProgressDialog.LoadingPreviouslyOpenedAssembliesDialogTitle" xml:space="preserve">
     <value>正在載入最近開啟過的組件</value>
@@ -1319,7 +1319,7 @@
     <value>正在開啟以前載入過的組件，請稍等。</value>
   </data>
   <data name="ComponentInspector.Registry.Text" xml:space="preserve">
-    <value>登入檔</value>
+    <value>登錄</value>
   </data>
   <data name="ComponentInspector.SetFieldMenuItem" xml:space="preserve">
     <value>設定欄位(&amp;F)</value>
@@ -1340,7 +1340,7 @@
     <value>名稱</value>
   </data>
   <data name="ComponentInspector.TypeHandlerOptionsPanel.InformationLabel" xml:space="preserve">
-    <value>型別處理程序會以更方便的方式呈現下面標出的類，不顯示不必要的細節。</value>
+    <value>型別處理常式會以更方便的方式呈現下面標出的類別，不顯示不必要的細節。</value>
   </data>
   <data name="ComponentInspector.WaitingForAppDialog.Information" xml:space="preserve">
     <value>正在等待應用程式啟動。如果應用程式無法啟動（或您已等得不耐煩），可以按「取消」按鈕取消。</value>
@@ -1367,7 +1367,7 @@
     <value>版本</value>
   </data>
   <data name="Dialog.About.label2Text" xml:space="preserve">
-    <value>內部版本</value>
+    <value>組建</value>
   </data>
   <data name="Dialog.About.License" xml:space="preserve">
     <value>在 ${License} 條款下發布。</value>
@@ -1409,7 +1409,7 @@
     <value>新增方案平台</value>
   </data>
   <data name="Dialog.EditAvailableConfigurationsDialog.CannotDeleteAllConfigurationsOrPlatforms" xml:space="preserve">
-    <value>你不能刪除所有組態/平台。</value>
+    <value>您不能刪除所有組態/平台。</value>
   </data>
   <data name="Dialog.EditAvailableConfigurationsDialog.ConfirmRemoveConfigurationOrPlatform" xml:space="preserve">
     <value>您確定刪除'{0}'?</value>
@@ -1445,15 +1445,15 @@
     <value>名稱無效。</value>
   </data>
   <data name="Dialog.Goto.DialogName" xml:space="preserve">
-    <value>跳到</value>
+    <value>移至</value>
   </data>
   <data name="Dialog.Goto.GotoLine" xml:space="preserve">
-    <value>跳到行</value>
+    <value>移至行</value>
   </data>
   <data name="Dialog.Goto.IntroText" xml:space="preserve">
-    <value>請輸入跳轉的表達。
-你可以輸入行數，類名稱和檔案名。
-比如："120", "MainClass", "Main.cs, 120".</value>
+    <value>請輸入要移至的位置。
+您可以輸入行號、類別名稱和檔案名稱。
+範例："120", "MainClass", "Main.cs, 120".</value>
   </data>
   <data name="Dialog.HighlightingEditor.ColorDlg.Background" xml:space="preserve">
     <value>背景色</value>
@@ -1471,17 +1471,17 @@
     <value>值</value>
   </data>
   <data name="Dialog.HighlightingEditor.SampleText" xml:space="preserve">
-    <value>示例文本</value>
+    <value>範例文字</value>
   </data>
   <data name="Dialog.NewFile.AddToProjectQuestion" xml:space="preserve">
-    <value>如果你要在目前專案中使用新檔案，你必須把它新增到專案中。
-你要新增新檔案到專案${CurrentProjectName}嗎？</value>
+    <value>如果您要在目前專案中使用新檔案，您必須把它新增到專案中。
+您要新增新檔案到專案${CurrentProjectName}嗎？</value>
   </data>
   <data name="Dialog.NewFile.AddToProjectQuestionProject" xml:space="preserve">
-    <value>在專案內創建檔案</value>
+    <value>在專案內建立檔案</value>
   </data>
   <data name="Dialog.NewFile.AddToProjectQuestionStandalone" xml:space="preserve">
-    <value>創建獨立檔案</value>
+    <value>建立獨立檔案</value>
   </data>
   <data name="Dialog.NewFile.AddToProjectQuestionTitle" xml:space="preserve">
     <value>新增檔案到專案？</value>
@@ -1493,13 +1493,13 @@
     <value>新檔案</value>
   </data>
   <data name="Dialog.NewFile.FileNameLabel" xml:space="preserve">
-    <value>檔案名(&amp;F)</value>
+    <value>檔案名稱(&amp;F)</value>
   </data>
   <data name="Dialog.NewFile.FillOutFirstCaption" xml:space="preserve">
     <value>請輸入屬性</value>
   </data>
   <data name="Dialog.NewFile.FillOutFirstMessage" xml:space="preserve">
-    <value>創建此檔案之前請先設定其屬性</value>
+    <value>建立此檔案之前請先設定其屬性</value>
   </data>
   <data name="Dialog.NewFile.ReadOnlyProjectWarning" xml:space="preserve">
     <value>目前專案檔案{0}設定了只讀屬性。新檔案無法加入到這個專案。</value>
@@ -1508,7 +1508,7 @@
     <value>範本(&amp;T)</value>
   </data>
   <data name="Dialog.NewProject.CreateDirectoryForSolution" xml:space="preserve">
-    <value>創建方案的目錄(&amp;D)</value>
+    <value>建立方案的目錄(&amp;D)</value>
   </data>
   <data name="Dialog.NewProject.DialogName" xml:space="preserve">
     <value>新專案</value>
@@ -1520,7 +1520,7 @@
     <value>名稱(&amp;N):</value>
   </data>
   <data name="Dialog.NewProject.ProjectAtDescription" xml:space="preserve">
-    <value>專案將被創建在</value>
+    <value>專案將被建立在</value>
   </data>
   <data name="Dialog.NewProject.ProjectTypeLabelText" xml:space="preserve">
     <value>類別(&amp;C):</value>
@@ -1574,10 +1574,10 @@
     <value>全部標記(&amp;B)</value>
   </data>
   <data name="Dialog.NewProject.SearchReplace.MatchCase" xml:space="preserve">
-    <value>匹配大小寫(&amp;C)</value>
+    <value>大小寫須相符(&amp;C)</value>
   </data>
   <data name="Dialog.NewProject.SearchReplace.MatchWholeWord" xml:space="preserve">
-    <value>匹配整個單詞(&amp;W)</value>
+    <value>全字拼寫須相符(&amp;W)</value>
   </data>
   <data name="Dialog.NewProject.SearchReplace.ReplaceAllButton" xml:space="preserve">
     <value>取代所有(&amp;A)</value>
@@ -1604,7 +1604,7 @@
     <value>萬用字元</value>
   </data>
   <data name="Dialog.NewProject.SearchReplace.SearchStringNotFound" xml:space="preserve">
-    <value>沒有找到你要尋找的內容！</value>
+    <value>沒有找到您要尋找的內容！</value>
   </data>
   <data name="Dialog.NewProject.SearchReplace.SearchStringNotFound.Title" xml:space="preserve">
     <value>沒有找到</value>
@@ -1616,7 +1616,7 @@
     <value>使用(&amp;E):</value>
   </data>
   <data name="Dialog.NewProject.SelectDirectoryForProject" xml:space="preserve">
-    <value>選擇你要創建專案的目錄。</value>
+    <value>選擇您要建立專案的目錄。</value>
   </data>
   <data name="Dialog.NewProject.SolutionName" xml:space="preserve">
     <value>方案名稱(&amp;M):</value>
@@ -1625,7 +1625,7 @@
     <value>範本(&amp;T)</value>
   </data>
   <data name="Dialog.Options.BufferOptions" xml:space="preserve">
-    <value>緩衝選項</value>
+    <value>緩衝區選項</value>
   </data>
   <data name="Dialog.Options.CodeTemplate.AddGroupLabel" xml:space="preserve">
     <value>增加新組(&amp;D)</value>
@@ -1637,7 +1637,7 @@
     <value>請輸入以分號分隔的檔案副檔名清單（例如：.h;.c;.cpp）</value>
   </data>
   <data name="Dialog.Options.CodeTemplate.EditGroupLabel" xml:space="preserve">
-    <value>編輯擴展(&amp;E)</value>
+    <value>編輯副檔名(&amp;E)</value>
   </data>
   <data name="Dialog.Options.CodeTemplate.EditTemplateDialog.DescriptionLabel" xml:space="preserve">
     <value>說明(&amp;D)</value>
@@ -1649,7 +1649,7 @@
     <value>範本(&amp;T)</value>
   </data>
   <data name="Dialog.Options.CodeTemplate.ExtensionsLabel" xml:space="preserve">
-    <value>擴展(&amp;X)</value>
+    <value>副檔名(&amp;X)</value>
   </data>
   <data name="Dialog.Options.CodeTemplate.Keyword" xml:space="preserve">
     <value>關鍵字對應</value>
@@ -1694,16 +1694,16 @@
     <value>方案目錄(&amp;S)</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.CombineFileName" xml:space="preserve">
-    <value>方案檔案名</value>
+    <value>方案檔案名稱</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.CurrentColumn" xml:space="preserve">
-    <value>目前列</value>
+    <value>目前欄</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.CurrentLine" xml:space="preserve">
     <value>目前行</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.CurrentText" xml:space="preserve">
-    <value>目前文本</value>
+    <value>目前文字</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.FullItemDirectory" xml:space="preserve">
     <value>項目目錄(&amp;I)</value>
@@ -1718,13 +1718,13 @@
     <value>項目副檔名</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.ItemFileName" xml:space="preserve">
-    <value>目錄檔案名</value>
+    <value>項目檔案名稱</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.ProjectDirectory" xml:space="preserve">
     <value>專案目錄(&amp;P)</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.ProjectFileName" xml:space="preserve">
-    <value>專案檔案名</value>
+    <value>專案檔案名稱</value>
   </data>
   <data name="Dialog.Options.ExternalTool.QuickInsertMenu.SharpDevelopStartupPath" xml:space="preserve">
     <value>#Develop 起始目錄</value>
@@ -1757,7 +1757,7 @@
     <value>清除快取</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeCompletion.CompleteWhenTyping" xml:space="preserve">
-    <value>鍵入一個字元後顯示補全清單</value>
+    <value>鍵入一個字元後顯示完成清單</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeCompletion.DetailSettings" xml:space="preserve">
     <value>程式碼完成詳細設定</value>
@@ -1766,7 +1766,7 @@
     <value>下列選項與語言相關，有些選項僅適用於部分語言。</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeCompletion.MainOption" xml:space="preserve">
-    <value>使用下列選項完全關閉程式碼補全：</value>
+    <value>使用下列選項完全關閉程式碼完成：</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeCompletion.RefreshInsightOnComma" xml:space="preserve">
     <value>按逗號時以更合適的多載重新開啟工具提示</value>
@@ -1787,7 +1787,7 @@
     <value>撰寫方法呼叫時顯示工具提示</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeCompletion.UseKeywordCompletion" xml:space="preserve">
-    <value>在關鍵字後觸發程式碼補全</value>
+    <value>在關鍵字後觸發程式碼完成</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeCompletion.UseTooltips" xml:space="preserve">
     <value>滑鼠移過運算式時顯示工具提示</value>
@@ -1799,7 +1799,7 @@
     <value>程式碼選項</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.CommentGenerationOptionsGroupBox" xml:space="preserve">
-    <value>注釋選項</value>
+    <value>註解選項</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeGenerationOptionsPanel.ElseOnClosingCheckBox" xml:space="preserve">
     <value>Else同行插入關閉括號(&amp;E)</value>
@@ -1826,7 +1826,7 @@
     <value>偵錯</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.PauseOnHandledExceptions" xml:space="preserve">
-    <value>遇到已處理的例外時暫停</value>
+    <value>遇到已處理的例外狀況時暫停</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping" xml:space="preserve">
     <value>單步執行</value>
@@ -1856,16 +1856,16 @@
     <value>符號和原始碼路徑：</value>
   </data>
   <data name="Dialog.Options.IDEOptions.EditStandardHeaderPanel.HeaderLabel" xml:space="preserve">
-    <value>頭檔案(&amp;H)</value>
+    <value>檔頭(&amp;H)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.EditStandardHeaderPanel.LanguageLabel" xml:space="preserve">
     <value>語言(&amp;L)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.EditStandardHeaderPanel.Title" xml:space="preserve">
-    <value>編輯標準頭檔案</value>
+    <value>編輯標準檔頭</value>
   </data>
   <data name="Dialog.Options.IDEOptions.General" xml:space="preserve">
-    <value>常規</value>
+    <value>一般</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.AutoLoadExternalChanges" xml:space="preserve">
     <value>如果檔案外部有變化，自動載入(&amp;A)</value>
@@ -1955,13 +1955,13 @@
     <value>建置所有專案</value>
   </data>
   <data name="Dialog.Options.IDEOptions.SelectCulture.DescriptionText" xml:space="preserve">
-    <value>按一下圖標選擇語言種類。</value>
+    <value>按一下圖示以選擇語言。</value>
   </data>
   <data name="Dialog.Options.IDEOptions.SelectCulture.PanelName" xml:space="preserve">
     <value>使用者介面語言(UI)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.SelectStyle.SelectAmbienceLabel" xml:space="preserve">
-    <value>選擇你喜歡的布局環境：(&amp;A)</value>
+    <value>選擇您偏好的語言顯示格式：(&amp;A)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.SelectStyle.ShowExtensionsCheckBox" xml:space="preserve">
     <value>在專案追蹤欄裡顯示檔案副檔名(&amp;E)</value>
@@ -1991,7 +1991,7 @@
     <value>名稱(&amp;N)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TaskListOptions.PanelName" xml:space="preserve">
-    <value>任務清單</value>
+    <value>工作清單</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TaskListOptions.TokenListLabel" xml:space="preserve">
     <value>標記(&amp;T)</value>
@@ -2003,10 +2003,10 @@
     <value>EOL後可移動插入符(&amp;C)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.ConvertTabsToSpacesCheckBox" xml:space="preserve">
-    <value>標籤轉為空格(&amp;O)</value>
+    <value>將 Tab 轉換為空格(&amp;O)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.CtrlClickGotoDefinition" xml:space="preserve">
-    <value>使用Ctrl+按一下轉到定義</value>
+    <value>使用 Ctrl+按一下「移至定義」</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.CurlyBracketCheckBox" xml:space="preserve">
     <value>自動插入大括號(&amp;U)</value>
@@ -2036,7 +2036,7 @@
     <value>智慧</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.MouseWhellGroupBox" xml:space="preserve">
-    <value>滑鼠滑輪方向(&amp;M)</value>
+    <value>滑鼠滾輪方向(&amp;M)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.NormalMouseDirectionRadioButton" xml:space="preserve">
     <value>標準</value>
@@ -2051,7 +2051,7 @@
     <value>Tab</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.TabSizeLabel" xml:space="preserve">
-    <value>標籤大小(&amp;T)</value>
+    <value>Tab 大小(&amp;T)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.TemplateInsertCheckBox" xml:space="preserve">
     <value>自動插入範本(&amp;A)</value>
@@ -2060,13 +2060,13 @@
     <value>使用智慧縮排</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.CodeCompletion.PanelName" xml:space="preserve">
-    <value>程式碼補全</value>
+    <value>程式碼完成</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.AntialiasedFontCheckBox" xml:space="preserve">
     <value>抗鋸齒(&amp;R)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.CodeCompletionCheckBox" xml:space="preserve">
-    <value>啟用程式碼補全(&amp;C)</value>
+    <value>啟用程式碼完成(&amp;C)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.DoubleBufferCheckBox" xml:space="preserve">
     <value>啟動雙倍緩衝(&amp;D)</value>
@@ -2087,16 +2087,16 @@
     <value>尺寸</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.GeneralOptionsGroupBox" xml:space="preserve">
-    <value>常規選項</value>
+    <value>一般選項</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.MouseWheelZoomCheckBoxCheckBox" xml:space="preserve">
-    <value>滑鼠滑輪縮放(&amp;O)</value>
+    <value>滑鼠滾輪縮放(&amp;O)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.ShowQuickClassBrowserCheckBox" xml:space="preserve">
-    <value>顯示快速類瀏覽器面板(&amp;Q)</value>
+    <value>顯示快速類別瀏覽器面板(&amp;Q)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.TextfontLabel" xml:space="preserve">
-    <value>文本字型：</value>
+    <value>文字字型：</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.Markers.AtRowLabel" xml:space="preserve">
     <value>列(&amp;N)</value>
@@ -2117,10 +2117,10 @@
     <value>顯示行尾標記(&amp;E)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.Markers.HighlightBracketCheckBox" xml:space="preserve">
-    <value>突出顯示匹配的括號(&amp;M)</value>
+    <value>醒目提示相符的括號(&amp;M)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.Markers.HighlightSymbolCheckBox" xml:space="preserve">
-    <value>高亮顯示符號</value>
+    <value>醒目提示符號</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.Markers.HorizontalRulerCheckBox" xml:space="preserve">
     <value>顯示橫向標尺(&amp;H)</value>
@@ -2132,7 +2132,7 @@
     <value>行標記樣式(&amp;A)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.Markers.LineNumberCheckBox" xml:space="preserve">
-    <value>顯示行數(&amp;L)</value>
+    <value>顯示行號(&amp;L)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.ShowMinimapCheckBox" xml:space="preserve">
     <value>顯示縮圖</value>
@@ -2153,13 +2153,13 @@
     <value>顯示空格(&amp;S)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.Markers.TabsCheckBox" xml:space="preserve">
-    <value>顯示標籤(&amp;T)</value>
+    <value>顯示 Tab(&amp;T)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.Markers.UnderLineErrorsCheckBox" xml:space="preserve">
     <value>用下劃線標記錯誤(&amp;U)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.Markers.VerticalRulerCheckBox" xml:space="preserve">
-    <value>顯示縱向標尺(&amp;C)</value>
+    <value>顯示欄尺規(&amp;C)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.DarkTheme" xml:space="preserve">
     <value>深色 IDE 主題：</value>
@@ -2168,7 +2168,7 @@
     <value>適用於由 TextMate 文法檔（目前為 Razor）上色的檔案。使用的主題會跟隨 IDE 的淺色或深色外觀。</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.GroupHeader" xml:space="preserve">
-    <value>語法高亮主題</value>
+    <value>語法醒目提示主題</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.SyntaxTheme.LightTheme" xml:space="preserve">
     <value>淺色 IDE 主題：</value>
@@ -2201,7 +2201,7 @@
     <value>自訂語法主題</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Description" xml:space="preserve">
-    <value>你自己的語法主題，每個都以名稱保存。匯入 Visual Studio .vssettings 或 .vstheme 檔案，或 VS Code 色彩主題（.json），即可建立；在「語法主題」中選用。</value>
+    <value>您自己的語法主題，每個都以名稱儲存。匯入 Visual Studio .vssettings 或 .vstheme 檔案，或 VS Code 色彩主題（.json），即可建立；在「語法主題」中選用。</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Import" xml:space="preserve">
     <value>匯入...</value>
@@ -2234,7 +2234,7 @@
     <value>VB特殊選項</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditorOptionsText" xml:space="preserve">
-    <value>文本編輯器</value>
+    <value>文字編輯器</value>
   </data>
   <data name="Dialog.Options.IDEOptions.ToolsOptionsText" xml:space="preserve">
     <value>工具</value>
@@ -2243,7 +2243,7 @@
     <value>主控台應用程式</value>
   </data>
   <data name="Dialog.Options.PrjOptions.Configuration.CompileTarget.Library" xml:space="preserve">
-    <value>類庫</value>
+    <value>類別庫</value>
   </data>
   <data name="Dialog.Options.PrjOptions.Configuration.CompileTarget.Module" xml:space="preserve">
     <value>.Net模組</value>
@@ -2252,28 +2252,28 @@
     <value>Windows應用程式</value>
   </data>
   <data name="Dialog.Options.PrjOptions.Configuration.FolderBrowserDescription" xml:space="preserve">
-    <value>選擇創建組件的目錄。</value>
+    <value>選擇建立組件的目錄。</value>
   </data>
   <data name="Dialog.Options.TextEditorOptions.EditHighlighting.Title" xml:space="preserve">
-    <value>高亮</value>
+    <value>醒目提示</value>
   </data>
   <data name="Dialog.Options.TreeViewOptions.DialogName" xml:space="preserve">
     <value>選項</value>
   </data>
   <data name="Dialog.Options.TreeViewOptions.SharpDevelopOptionsText" xml:space="preserve">
-    <value>常規</value>
+    <value>一般</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings" xml:space="preserve">
     <value>應用程式</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.ApplicationIcon" xml:space="preserve">
-    <value>應用程式圖標(&amp;C):</value>
+    <value>應用程式圖示(&amp;C):</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.AssemblyName" xml:space="preserve">
     <value>組件名稱(&amp;N):</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.InvalidIconFile" xml:space="preserve">
-    <value>{0}不是合法的圖標檔案。</value>
+    <value>{0}不是合法的圖示檔案。</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.Manifest" xml:space="preserve">
     <value>應用程式清單(&amp;M):</value>
@@ -2324,7 +2324,7 @@
     <value>偵錯資訊(&amp;I):</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.DLLBaseAddress" xml:space="preserve">
-    <value>DLL基地址：</value>
+    <value>DLL基底位址：</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.ErrorsAndWarnings" xml:space="preserve">
     <value>錯誤和警告</value>
@@ -2354,7 +2354,7 @@
     <value>註冊COM Interop(&amp;R)</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.SuppressWarnings" xml:space="preserve">
-    <value>禁止警告(&amp;S):</value>
+    <value>隱藏警告(&amp;S):</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TargetCPU" xml:space="preserve">
     <value>目標CPU(&amp;T):</value>
@@ -2369,13 +2369,13 @@
     <value>AMD/Intel 64位處理器</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TargetCPU.x86" xml:space="preserve">
-    <value>32位Intel兼容處理器</value>
+    <value>32 位元 Intel 相容處理器</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TargetFramework" xml:space="preserve">
     <value>目標框架：</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TreatWarningsAsErrors" xml:space="preserve">
-    <value>視警告為錯誤</value>
+    <value>將警告視為錯誤</value>
   </data>
   <data name="Dialog.ProjectOptions.Build.TreatWarningsAsErrors.All" xml:space="preserve">
     <value>所有(&amp;L)</value>
@@ -2396,10 +2396,10 @@
     <value>建置事件</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildEvents.PostBuild" xml:space="preserve">
-    <value>建置後事件命令行(&amp;O):</value>
+    <value>建置後事件命令列(&amp;O):</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildEvents.PreBuild" xml:space="preserve">
-    <value>預建置事件命令行(&amp;R):</value>
+    <value>預建置事件命令列(&amp;R):</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildEvents.RunPostBuild" xml:space="preserve">
     <value>執行建置後事件(&amp;R):</value>
@@ -2417,7 +2417,7 @@
     <value>附加建置符號(&amp;D):</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.General" xml:space="preserve">
-    <value>常規</value>
+    <value>一般</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.NoCorlib" xml:space="preserve">
     <value>不參考mscorlib.dll(&amp;M)</value>
@@ -2444,7 +2444,7 @@
     <value>偵錯</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.Arguments" xml:space="preserve">
-    <value>命令行參數(&amp;M):</value>
+    <value>命令列參數(&amp;M):</value>
   </data>
   <data name="Dialog.ProjectOptions.DebugOptions.StartAction" xml:space="preserve">
     <value>開始動作</value>
@@ -2474,7 +2474,7 @@
     <value>僅.pdb檔案</value>
   </data>
   <data name="Dialog.ProjectOptions.NoPanelsInstalledForProject" xml:space="preserve">
-    <value>沒有為此類專案安裝對應的專案選項組態器。</value>
+    <value>沒有為此類型的專案安裝專案選項面板。</value>
   </data>
   <data name="Dialog.ProjectOptions.Platform" xml:space="preserve">
     <value>平台</value>
@@ -2498,7 +2498,7 @@
     <value>移除匯入(&amp;R)</value>
   </data>
   <data name="Dialog.ProjectOptions.ProjectImports.Title" xml:space="preserve">
-    <value>專案級導入</value>
+    <value>全專案匯入</value>
   </data>
   <data name="Dialog.ProjectOptions.Publish" xml:space="preserve">
     <value>發布</value>
@@ -2525,10 +2525,10 @@
     <value>簽章</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.ChangePassword" xml:space="preserve">
-    <value>更改密碼(&amp;W)...</value>
+    <value>變更密碼(&amp;W)...</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.ChooseKeyFile" xml:space="preserve">
-    <value>選擇強名稱密鑰檔案：</value>
+    <value>選擇強式名稱金鑰檔案：</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.ClickOnce" xml:space="preserve">
     <value>ClickOnce 簽章</value>
@@ -2546,7 +2546,7 @@
     <value>Key檔案名(&amp;N):</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.CreateKey.Title" xml:space="preserve">
-    <value>創建強名稱密鑰</value>
+    <value>建立強式名稱金鑰</value>
   </data>
   <data name="Dialog.ProjectOptions.Signing.CreateKey.UsePassword" xml:space="preserve">
     <value>使用密碼保護金鑰檔(&amp;P):</value>
@@ -2582,7 +2582,7 @@
     <value>每個組態項前的小按鈕可用於選擇儲存組態的位置。
 '組態相關'表示設定在每種組態（偵錯/發布）都有不同的值。
 '平台相關'表示設定在不同的平台下有不同的值。
-你也可以選擇儲存組態資訊到.user檔案中而不是專案檔案中，以便不同的開發人員即使使用同一個原始碼管理系統也可以有自己的設定。</value>
+您也可以選擇儲存組態資訊到.user檔案中而不是專案檔案中，以便不同的開發人員即使使用同一個原始碼管理系統也可以有自己的設定。</value>
   </data>
   <data name="Dialog.ProjectOptions.StoreInUserFile" xml:space="preserve">
     <value>儲存在.user-file</value>
@@ -2600,22 +2600,22 @@
     <value>介面名稱</value>
   </data>
   <data name="Dialog.Refactoring.ExtractInterface.NewFileName" xml:space="preserve">
-    <value>新檔案名</value>
+    <value>新檔案名稱</value>
   </data>
   <data name="Dialog.Refactoring.ExtractInterface.SelectPublicMembers" xml:space="preserve">
-    <value>選擇公共成員</value>
+    <value>選擇公用成員</value>
   </data>
   <data name="Dialog.Refactoring.IntroduceMethod.CreateNew" xml:space="preserve">
-    <value>創建新類：</value>
+    <value>建立新類別：</value>
   </data>
   <data name="Dialog.Refactoring.IntroduceMethod.Description" xml:space="preserve">
-    <value>無法直接創建此方法，因為沒有此類的可用原始碼。請選擇用於創建此擴展方法的靜態類。</value>
+    <value>無法直接建立此方法，因為沒有此類別的可用原始碼。請選擇用於建立此擴充方法的靜態類別。</value>
   </data>
   <data name="Dialog.Refactoring.IntroduceMethod.Title" xml:space="preserve">
     <value>導入方法</value>
   </data>
   <data name="Dialog.Refactoring.IntroduceMethod.UseExisting" xml:space="preserve">
-    <value>使用現有類：</value>
+    <value>使用現有類別：</value>
   </data>
   <data name="Dialog.SelectReferenceDialog.BrowserTabPage" xml:space="preserve">
     <value>.NET 組件瀏覽器</value>
@@ -2702,7 +2702,7 @@
     <value>檔案</value>
   </data>
   <data name="Dialog.WordCountDialog.IsNotTextFile" xml:space="preserve">
-    <value>目前檔案不是文本檔案，無法統計。</value>
+    <value>目前檔案不是文字檔案，無法統計。</value>
   </data>
   <data name="Dialog.WordCountDialog.Label1Text" xml:space="preserve">
     <value>統計檔案位置(&amp;C)</value>
@@ -2795,7 +2795,7 @@
     <value>檔案'{0}'已經存在。</value>
   </data>
   <data name="Global.FileName" xml:space="preserve">
-    <value>檔案名</value>
+    <value>檔案名稱</value>
   </data>
   <data name="Global.FinishButtonText" xml:space="preserve">
     <value>完成</value>
@@ -2828,10 +2828,10 @@
     <value>忽略</value>
   </data>
   <data name="Global.LargeIconToolTip" xml:space="preserve">
-    <value>大圖標</value>
+    <value>大圖示</value>
   </data>
   <data name="Global.Location.allopenfiles" xml:space="preserve">
-    <value>所有開啟檔案</value>
+    <value>所有開啟的檔案</value>
   </data>
   <data name="Global.Location.currentfile" xml:space="preserve">
     <value>目前檔案</value>
@@ -2888,10 +2888,10 @@
     <value>重新整理</value>
   </data>
   <data name="Global.RemoveButtonText" xml:space="preserve">
-    <value>刪除(&amp;R)</value>
+    <value>移除(&amp;R)</value>
   </data>
   <data name="Global.RenameButtonText" xml:space="preserve">
-    <value>重命名(&amp;N)</value>
+    <value>重新命名(&amp;N)</value>
   </data>
   <data name="Global.ReplaceButtonText" xml:space="preserve">
     <value>取代</value>
@@ -2903,7 +2903,7 @@
     <value>全選(&amp;A)</value>
   </data>
   <data name="Global.SmallIconToolTip" xml:space="preserve">
-    <value>小圖標</value>
+    <value>小圖示</value>
   </data>
   <data name="Global.StartButtonText" xml:space="preserve">
     <value>開始</value>
@@ -2927,7 +2927,7 @@
     <value>檔案或目錄名稱已經存在，請選擇其他名稱。</value>
   </data>
   <data name="Gui.ProjectBrowser.IllegalCharactersInFileNameError" xml:space="preserve">
-    <value>檔案名中包含非法字元。請重新選擇。</value>
+    <value>檔案名稱包含無效的字元。請選擇其他檔案名稱。</value>
   </data>
   <data name="Gui.ProjectBrowser.Open" xml:space="preserve">
     <value>開啟</value>
@@ -2951,19 +2951,19 @@
     <value>使用預設程式開啟此檔案</value>
   </data>
   <data name="Gui.ProjectBrowser.OpenWith.Bindings.IconEditor" xml:space="preserve">
-    <value>圖標編輯器</value>
+    <value>圖示編輯器</value>
   </data>
   <data name="Gui.ProjectBrowser.OpenWith.Bindings.ResourceEditor" xml:space="preserve">
     <value>資源編輯器</value>
   </data>
   <data name="Gui.ProjectBrowser.OpenWith.Bindings.TextEditor" xml:space="preserve">
-    <value>文本編輯器</value>
+    <value>文字編輯器</value>
   </data>
   <data name="Gui.ProjectBrowser.OpenWith.Bindings.TextEditorWithEncoding" xml:space="preserve">
-    <value>文本編輯器（選擇編碼）</value>
+    <value>文字編輯器（選擇編碼）</value>
   </data>
   <data name="Gui.ProjectBrowser.OpenWith.Bindings.WebBrowser" xml:space="preserve">
-    <value>內置網頁瀏覽器</value>
+    <value>內建網頁瀏覽器</value>
   </data>
   <data name="Gui.ProjectBrowser.OpenWith.Bindings.XmlEditor" xml:space="preserve">
     <value>XML編輯器</value>
@@ -2990,7 +2990,7 @@
     <value>&lt;新增&gt;</value>
   </data>
   <data name="Hornung.ResourceToolkit.DeleteAllSelectedResourceKeysQuestion" xml:space="preserve">
-    <value>您確定要從資源檔案中刪除${Count}個選的資源以及依賴檔案嗎？</value>
+    <value>您確定要從資源檔案以及所有相依的當地語系化資源檔案中刪除選取的 ${Count} 個資源索引鍵嗎？</value>
   </data>
   <data name="Hornung.ResourceToolkit.DeleteSingleResourceKeyQuestion" xml:space="preserve">
     <value>您確定要從資源檔案"${FileName}" 中永久刪除"${Key}" 資源以及所有相依的當地語系化資源檔嗎？</value>
@@ -3008,7 +3008,7 @@
     <value>在處理資源檔案'{0}'時發生了錯誤。</value>
   </data>
   <data name="Hornung.ResourceToolkit.FindMissingResourceKeys" xml:space="preserve">
-    <value>尋找丟失的資源名稱</value>
+    <value>尋找遺漏的資源索引鍵</value>
   </data>
   <data name="Hornung.ResourceToolkit.FindUnusedResourceKeys" xml:space="preserve">
     <value>尋找未使用的資源名稱</value>
@@ -3086,7 +3086,7 @@
     <value>SharpDevelop 找不到 FxCop。請在SharpDevelop的選項中選擇FxCop的安裝目錄。</value>
   </data>
   <data name="ICSharpCode.Build.CannotReadFxCopLogFile" xml:space="preserve">
-    <value>無法讀取FxCop日誌檔案：</value>
+    <value>無法讀取 FxCop 記錄檔：</value>
   </data>
   <data name="ICSharpCode.Build.MonoIsNotInstalled" xml:space="preserve">
     <value>Mono沒有安裝。</value>
@@ -3152,7 +3152,7 @@
     <value>正在對以下項目執行 FxCop：</value>
   </data>
   <data name="ICSharpCode.CodeAnalysis.SuppressMessage" xml:space="preserve">
-    <value>禁止消息</value>
+    <value>隱藏訊息</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.CodeCovered" xml:space="preserve">
     <value>覆寫到的程式碼</value>
@@ -3161,13 +3161,13 @@
     <value>未覆寫到的程式碼</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.Column" xml:space="preserve">
-    <value>列</value>
+    <value>欄</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.DisplayOptions" xml:space="preserve">
     <value>顯示選項</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.EndColumn" xml:space="preserve">
-    <value>末列</value>
+    <value>結束欄</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.EndLine" xml:space="preserve">
     <value>末行</value>
@@ -3218,10 +3218,10 @@
     <value>描述</value>
   </data>
   <data name="ICSharpCode.Core.Services.ErrorDialogs.ExceptionGotDescription" xml:space="preserve">
-    <value>出現例外</value>
+    <value>出現例外狀況</value>
   </data>
   <data name="ICSharpCode.Core.Services.ErrorDialogs.ShowExceptionButton" xml:space="preserve">
-    <value>顯示例外</value>
+    <value>顯示例外狀況</value>
   </data>
   <data name="ICSharpCode.CppBinding.ProjectOptions.AdditionalOptions" xml:space="preserve">
     <value>附加選項</value>
@@ -3251,7 +3251,7 @@
     <value>定義以下前置處理器符號</value>
   </data>
   <data name="ICSharpCode.CppBinding.ProjectOptions.Preprocessor.Includes" xml:space="preserve">
-    <value>頭檔案位置</value>
+    <value>標頭檔位置</value>
   </data>
   <data name="ICSharpCode.CppBinding.ProjectOptions.Preprocessor.UndefineAll" xml:space="preserve">
     <value>取消所有已經定義的預處理符號的定義</value>
@@ -3303,19 +3303,19 @@
     <value>將停止NAnt處理序，確認嗎？</value>
   </data>
   <data name="ICSharpCode.NAntAddIn.CreateBuildFileMenuLabel" xml:space="preserve">
-    <value>創建建置檔案(&amp;B)</value>
+    <value>建立建置檔案(&amp;B)</value>
   </data>
   <data name="ICSharpCode.NAntAddIn.GotoDefinitionMenuLabel" xml:space="preserve">
-    <value>跳轉到定義(&amp;G)</value>
+    <value>移至定義(&amp;G)</value>
   </data>
   <data name="ICSharpCode.NAntAddIn.GotoErrorMenuLabel" xml:space="preserve">
-    <value>跳轉到錯誤(&amp;G)</value>
+    <value>移至錯誤(&amp;G)</value>
   </data>
   <data name="ICSharpCode.NAntAddIn.NAntAddInOptionPanel.ArgumentsLabel" xml:space="preserve">
     <value>參數(&amp;A)</value>
   </data>
   <data name="ICSharpCode.NAntAddIn.NAntAddInOptionPanel.BuildFileGenerationGroupBoxName" xml:space="preserve">
-    <value>創建NAnt建置檔案</value>
+    <value>產生建置檔案</value>
   </data>
   <data name="ICSharpCode.NAntAddIn.NAntAddInOptionPanel.CommandLabel" xml:space="preserve">
     <value>命令(&amp;C)</value>
@@ -3333,7 +3333,7 @@
     <value>安靜模式(&amp;Q)</value>
   </data>
   <data name="ICSharpCode.NAntAddIn.NAntAddInOptionPanel.ShowLogoLabel" xml:space="preserve">
-    <value>顯示Logo(&amp;L)</value>
+    <value>顯示標誌(&amp;L)</value>
   </data>
   <data name="ICSharpCode.NAntAddIn.NAntAddInOptionPanel.VerboseLabel" xml:space="preserve">
     <value>明細資訊(&amp;B)</value>
@@ -3345,7 +3345,7 @@
     <value>重新載入建置檔案(build file)</value>
   </data>
   <data name="ICSharpCode.NAntAddIn.NAntPadContent.RunCommandBarButtonText" xml:space="preserve">
-    <value>執行選中的目標</value>
+    <value>執行選取的目標</value>
   </data>
   <data name="ICSharpCode.NAntAddIn.NAntPadContent.StopCommandBarButtonText" xml:space="preserve">
     <value>停止建置</value>
@@ -3429,7 +3429,7 @@
     <value>找不到型別'{0}'。是否缺少組件參考？</value>
   </data>
   <data name="ICSharpCode.Refactoring.NoClassOrOverridableSymbolUnderCursorError" xml:space="preserve">
-    <value>選中的物件不是類或者可多載的成員方法，因此無法顯示衍生屬性。</value>
+    <value>選取的項目不是類別或可覆寫的成員，因此無法顯示衍生符號。</value>
   </data>
   <data name="ICSharpCode.Refactoring.NoClassUnderCursorError" xml:space="preserve">
     <value>無法找到游標所在位置的物件的型別定義。</value>
@@ -3453,10 +3453,10 @@
     <value>從C#到VB.NET</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.DebugItem" xml:space="preserve">
-    <value>偵錯布局</value>
+    <value>偵錯版面配置</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.ChooseLayoutCommand.DefaultItem" xml:space="preserve">
-    <value>預設布局</value>
+    <value>預設版面配置</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.Convert" xml:space="preserve">
     <value>程式碼轉換</value>
@@ -3507,16 +3507,16 @@
     <value>將'${ProjectName}'新增到'${SolutionName}'.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject.CreateNewSolution" xml:space="preserve">
-    <value>為專案'${ProjectName}'創建一個新的方案</value>
+    <value>為專案'${ProjectName}'建立一個新的方案</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.Print.CreatePrintDocumentError" xml:space="preserve">
-    <value>無法創建列印文件</value>
+    <value>無法建立列印文件</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.ProjectBrowser.AddFilesToProject.FileIsReadOnly" xml:space="preserve">
     <value>在該位置上已經有一個防寫的同名檔案存在。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.ProjectBrowser.NoBackendForProjectType" xml:space="preserve">
-    <value>沒有安裝支援此類專案的後臺程式。</value>
+    <value>沒有安裝支援此類型專案的後端。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.ProjectBrowser.ProjectFileNotFound" xml:space="preserve">
     <value>無法找到專案檔案</value>
@@ -3537,8 +3537,8 @@
     <value>該檔案找不到。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.ReloadFile.ReloadFileQuestion" xml:space="preserve">
-    <value>你確定你要載入這個檔案？
-所有的修改都丟失。</value>
+    <value>您確定要重新載入這個檔案嗎？
+所有的變更都會遺失。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.RunCompile.LanguageBindingCantCompileFileError" xml:space="preserve">
     <value>語言繫結 ${LanguageBinding} 無法編譯 ${FileName}。</value>
@@ -3547,13 +3547,13 @@
     <value>檔案已儲存</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.SaveFile.InvalidFileNameError" xml:space="preserve">
-    <value>檔案名'${FileName}'無效</value>
+    <value>檔案名稱'${FileName}'無效</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.SaveFileAs.FileSavedCaption" xml:space="preserve">
     <value>檔案已儲存</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.TabStrip.NavigateToFileInProjectBrowser" xml:space="preserve">
-    <value>轉到專案瀏覽器中該檔案的位置</value>
+    <value>移至專案瀏覽器中該檔案的位置</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.VBConvertProjectToCSharp" xml:space="preserve">
     <value>由VB.NET轉換成C#</value>
@@ -3568,7 +3568,7 @@
     <value>檔案${File}已在外部修改過，要重新載入嗎？</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.DefaultEditor.IncrementalSearch.ForwardsSearchStatusBarMessage" xml:space="preserve">
-    <value>增量搜尋：</value>
+    <value>累加搜尋：</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.DefaultEditor.IncrementalSearch.NotFoundStatusBarMessage" xml:space="preserve">
     <value>（沒找到）</value>
@@ -3577,7 +3577,7 @@
     <value>（已經到文件末尾）</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.DefaultEditor.IncrementalSearch.ReverseSearchStatusBarMessage" xml:space="preserve">
-    <value>反向增量搜尋：</value>
+    <value>反向累加搜尋：</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.ErrorLoadingCodeCompletionInformation" xml:space="preserve">
     <value>從檔案${Filename}中讀取${Assembly}的程式碼自動完成資訊時出錯：</value>
@@ -3589,16 +3589,16 @@
     <value>把錯誤資訊複製到剪貼簿</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.ExceptionBox.ExitSharpDevelop" xml:space="preserve">
-    <value>退出SharpDevelop</value>
+    <value>結束SharpDevelop</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.ExceptionBox.HelpText1" xml:space="preserve">
-    <value>SharpDevelop 發生了未處理的例外。這是意外情況，我們希望您將此錯誤回報給 SharpDevelop 開發小組，以協助我們改進 SharpDevelop。</value>
+    <value>SharpDevelop 發生了未處理的例外狀況。這是意外情況，我們希望您將此錯誤回報給 SharpDevelop 開發小組，以協助我們改進 SharpDevelop。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.ExceptionBox.HelpText2" xml:space="preserve">
     <value>有效地報告錯誤的方法： 我們已經為SharpDevelop使用者建立了報告和追蹤錯誤的網站。 為了儘可能減少大家重複的問題， 最簡單的辦法是直接將系統報告的錯誤複製到剪貼簿上再複製到網頁上， 此外我們還希望您詳細描述您在產生錯誤前的每一步操作。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.ExceptionBox.QuitWarning" xml:space="preserve">
-    <value>您真的要退出SharpDevelop嗎？ 所有未儲存的修改都將丟失！</value>
+    <value>您真的要結束SharpDevelop嗎？ 所有未儲存的修改都將遺失！</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.ExceptionBox.ReportError" xml:space="preserve">
     <value>向SharpDevelop開發小組報告錯誤</value>
@@ -3607,19 +3607,19 @@
     <value>非常感謝您為使SharpDevelop成為更出色的工具而做出貢獻！</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.ExceptionBox.Title" xml:space="preserve">
-    <value>發生了未處理的例外</value>
+    <value>發生了未處理的例外狀況</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.FormDesigner.CantDeserializeFormError" xml:space="preserve">
     <value>無法反序列化表單。可能原因：手工改動了初始化組件的方法</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.FormDesigner.DesignPanel.CantCreateRootDesignerError" xml:space="preserve">
-    <value>無法為組件'${RootComponent}'創建根設計器。</value>
+    <value>無法為組件'${RootComponent}'建立根設計工具。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.FormDesigner.DesignPanel.RootDesignerNotWindowsFormsError" xml:space="preserve">
-    <value>根設計器不支援Windows Forms的檢視技術。</value>
+    <value>根設計工具不支援Windows Forms的檢視技術。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.FormDesigner.ErrorLoadingDesigner" xml:space="preserve">
-    <value>載入設計器出錯：</value>
+    <value>載入設計工具出錯：</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.AddSidebarComponents.Components.Assembly" xml:space="preserve">
     <value>組件</value>
@@ -3640,10 +3640,10 @@
     <value>增加組件</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.AddSidebarComponents.EnterValidFilename" xml:space="preserve">
-    <value>請輸入一個有效的檔案名。</value>
+    <value>請輸入一個有效的檔案名稱。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.AddSidebarComponents.FileIsNotAssembly" xml:space="preserve">
-    <value>請輸入一個有效的.Net組件的檔案名。</value>
+    <value>請輸入一個有效的.Net組件的檔案名稱。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.AddSidebarComponents.GAC.Version" xml:space="preserve">
     <value>版本</value>
@@ -3655,7 +3655,7 @@
     <value>組件${Name}不包含任何組件。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.AddSidebarComponentsFileNameLabel" xml:space="preserve">
-    <value>檔案名(&amp;F)</value>
+    <value>檔案名稱(&amp;F)</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.ConfigureSidebarDialog.AddComponentsButton" xml:space="preserve">
     <value>增加組件(&amp;A)</value>
@@ -3685,10 +3685,10 @@
     <value>您真的要從分類中刪除選擇的組件嗎？</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.ConfigureSidebarDialog.RenameButton" xml:space="preserve">
-    <value>重命名(&amp;E)</value>
+    <value>重新命名(&amp;E)</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.ImageResourceEditor.ImportLocalResourceButton" xml:space="preserve">
-    <value>導入...</value>
+    <value>匯入...</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.ImageResourceEditor.LocalResourceButton" xml:space="preserve">
     <value>本地資源</value>
@@ -3712,10 +3712,10 @@
     <value>標記InitializeComponents方法在程式碼檢視中為只讀</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GeneralOptionsPanel.PanelName" xml:space="preserve">
-    <value>常規</value>
+    <value>一般</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GenerateVisualStudioStyleEventHandlers" xml:space="preserve">
-    <value>建置Visual Studio樣式的事件處理程式</value>
+    <value>產生 Visual Studio 樣式的事件處理常式</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.GridPropertiesGroupBox" xml:space="preserve">
     <value>格線屬性</value>
@@ -3763,10 +3763,10 @@
     <value>寬度(&amp;W)</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.InsertTodoCommentInEventHandlers" xml:space="preserve">
-    <value>在新事件處理程式中加入注釋"TODO"</value>
+    <value>在新事件處理常式中加入註解"TODO"</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.LocalizationModelOptionsPanel.AssignmentRadioButton" xml:space="preserve">
-    <value>指派屬性 （數量少時很快，但數量很大時可擴展性很差）</value>
+    <value>指派屬性（屬性數量少時很快，但數量很大時延展性很差）</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.LocalizationModelOptionsPanel.DefaultLocalizationModel" xml:space="preserve">
     <value>預設的本地化模式</value>
@@ -3781,7 +3781,7 @@
     <value>屬性反射（屬性較少時較慢，但屬性較多時擴充性較好，尤其是有許多預設值時）</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.PanelName" xml:space="preserve">
-    <value>Windows Forms設計器</value>
+    <value>Windows Forms設計工具</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.RenameCategoryDialog.CategoryNameLabel" xml:space="preserve">
     <value>類別名(&amp;C)</value>
@@ -3793,20 +3793,20 @@
     <value>新類別</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.RenameCategoryDialog.RenameCategoryDialogName" xml:space="preserve">
-    <value>重命名類別</value>
+    <value>重新命名類別</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.ShowComponentsButton" xml:space="preserve">
     <value>顯示組件(&amp;S)</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.FormDesigner.Hosts.DefaultDesignerHost.CyclicDependencyError" xml:space="preserve">
-    <value>您新增的組件將導致組件間的迴圈依賴。</value>
+    <value>您新增的組件將導致組件間的循環相依性。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.FormDesigner.Hosts.DefaultDesignerHost.ExceptionDuringComponentCreationError" xml:space="preserve">
-    <value>為Forms設計器建立元件時發生例外（元件的建構函式中發生例外）。
+    <value>為Forms設計工具建立元件時發生例外狀況（元件的建構函式中發生例外狀況）。
 這不會影響原始碼。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.FormDesigner.LoadErrorCheckSourceCodeForErrors" xml:space="preserve">
-    <value>載入設計器出錯。 請檢查原始碼是否有符號錯誤， 以及是否所有參考都仍然存在。</value>
+    <value>載入設計工具出錯。 請檢查原始碼是否有符號錯誤， 以及是否所有參考都仍然存在。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.FormDesigner.ToolboxProvider.CantLoadSidbarComponentLibraryWarning" xml:space="preserve">
     <value>無法載入側邊工具列的組件庫。
@@ -3862,7 +3862,7 @@
     <value>重新整理</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.AddWebReferenceDialog.RetrievalUriProperty" xml:space="preserve">
-    <value>獲取URI</value>
+    <value>取得URI</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.AddWebReferenceDialog.ServiceNameProperty" xml:space="preserve">
     <value>服務</value>
@@ -3871,7 +3871,7 @@
     <value>停止</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.AddWebReferenceDialog.UrlAddressLabel" xml:space="preserve">
-    <value>地址(&amp;A)：</value>
+    <value>位址(&amp;A)：</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.AddWebReferenceDialog.ValueColumnHeader" xml:space="preserve">
     <value>屬性值</value>
@@ -3886,10 +3886,10 @@
     <value>受控</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.AttachToProcessForm.Title" xml:space="preserve">
-    <value>附加到處理序</value>
+    <value>附加至處理序</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.NewProjectDialog.CantCreateDirectoryError" xml:space="preserve">
-    <value>無法創建輸出目錄。
+    <value>無法建立輸出目錄。
 檢查權限是否允許。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.NewProjectDialog.IllegalProjectNameError" xml:space="preserve">
@@ -3903,7 +3903,7 @@
     <value>無效的專案名：專案名必須以字母打頭。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.NewProjectDialog.SpecifyValidLocation" xml:space="preserve">
-    <value>你必須指定一個有效的專案絕對路徑。</value>
+    <value>您必須指定一個有效的專案絕對路徑。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
     <value>選擇想要和SharpDevelop相關的檔案型別：(&amp;S)</value>
@@ -3966,13 +3966,13 @@
     <value>正在載入...</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Pads.PropertyPad.ContextMenu.Reset" xml:space="preserve">
-    <value>重置(&amp;R)</value>
+    <value>重設(&amp;R)</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Pads.PropertyPad.ContextMenu.ShowDescription" xml:space="preserve">
     <value>顯示說明(&amp;S)</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Pads.PropertyPadResetCommand" xml:space="preserve">
-    <value>重置失敗。原因：由於另一個屬性發生變化導致重置的值可能失效。</value>
+    <value>重設失敗。原因：由於另一個屬性發生變化導致重設的值可能失效。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.ParserService.Parsing" xml:space="preserve">
     <value>解析</value>
@@ -4014,7 +4014,7 @@
     <value>別名</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Aliases.Description" xml:space="preserve">
-    <value>用逗號分隔的別名清單。如果你需要參考有類名和命名空間名稱衝突的組件（也就是僅僅是版本號不同的組件），請使用別名(aliases).</value>
+    <value>用逗號分隔的別名清單。如果您需要參考類別名稱和命名空間名稱有衝突的組件（例如只有版本號碼不同的組件），請使用別名(aliases)。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Culture" xml:space="preserve">
     <value>文化特性</value>
@@ -4023,10 +4023,10 @@
     <value>此參考支援的語言</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.EmbedInteropTypes" xml:space="preserve">
-    <value>嵌入互操作(interop)型別</value>
+    <value>嵌入互通(interop)型別</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.EmbedInteropTypes.Description" xml:space="preserve">
-    <value>請指定是否將定義在參考的組件中的COM交互型別嵌入到目標組件中</value>
+    <value>指定是否將參考的組件中定義的 COM Interop 型別內嵌到目標組件中。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.LocalCopy" xml:space="preserve">
     <value>本地複製</value>
@@ -4041,7 +4041,7 @@
     <value>參考名稱</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.PublicKeyToken" xml:space="preserve">
-    <value>公共密鑰令牌</value>
+    <value>公開金鑰權杖</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.PublicKeyToken.Description" xml:space="preserve">
     <value>公鑰標記</value>
@@ -4053,7 +4053,7 @@
     <value>指此參考是否屬於某一特定版本的組件</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.UrlBehaviour" xml:space="preserve">
-    <value>URL地址</value>
+    <value>URL 行為</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.UrlBehaviour.Description" xml:space="preserve">
     <value>Web參考URL行為</value>
@@ -4083,7 +4083,7 @@
     <value>專案檔案${projectLocation}已經存在， 您想覆寫所有已存在的檔案嗎？</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Templates.ProjectDescriptor.OverwriteQuestion" xml:space="preserve">
-    <value>檔案${fileNames}已存在，你想覆寫這個檔案嗎？</value>
+    <value>檔案${fileNames}已存在，您想覆寫這個檔案嗎？</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Templates.ProjectDescriptor.OverwriteQuestion.InfoName" xml:space="preserve">
     <value>檔案已經存在</value>
@@ -4098,16 +4098,16 @@
     <value>重新載入方案</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.SolutionAlteredExternallyMessage" xml:space="preserve">
-    <value>該方案已被外部更改。</value>
+    <value>該方案已被外部變更。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.ChangeCompilerVersionLabel" xml:space="preserve">
-    <value>將選中的專案轉換到(&amp;P):</value>
+    <value>將選取的專案轉換到(&amp;P):</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.ChangeTargetFrameworkLabel" xml:space="preserve">
     <value>切換到新的框架(&amp;T)：</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.ChangeVersionGroupBoxHeader" xml:space="preserve">
-    <value>更改選定專案的版本</value>
+    <value>變更選定專案的版本</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.CompilerVersion" xml:space="preserve">
     <value>編譯器版本</value>
@@ -4130,7 +4130,7 @@
 如果不升級那麼此專案將無法開啟。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.UpgradeFromPreviousVersionDescription" xml:space="preserve">
-    <value>這個方案是用SharpDevelop的舊版本創建的。
+    <value>這個方案是用SharpDevelop的舊版本建立的。
 您需要轉換為新版本的方案，因為它支援新語言或框架的新特性。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Services.AmbienceService.AmbienceNotFoundError" xml:space="preserve">
@@ -4150,7 +4150,7 @@
     <value>程式碼覆寫率</value>
   </data>
   <data name="ICSharpCode.UnitTesting.OptionsPanel.CreateXmlOutputFile" xml:space="preserve">
-    <value>創建XML輸出檔案</value>
+    <value>建立XML輸出檔案</value>
   </data>
   <data name="ICSharpCode.UnitTesting.OptionsPanel.LabelEachTest" xml:space="preserve">
     <value>為每個測試加上標籤</value>
@@ -4159,7 +4159,7 @@
     <value>陰影複製</value>
   </data>
   <data name="ICSharpCode.UnitTesting.OptionsPanel.ShowLogo" xml:space="preserve">
-    <value>查看日誌</value>
+    <value>顯示標誌</value>
   </data>
   <data name="ICSharpCode.UnitTesting.OptionsPanel.ShowProgress" xml:space="preserve">
     <value>顯示進度</value>
@@ -4213,7 +4213,7 @@
     <value>ASP.NET/IIS(Express)的工作處理序({0})沒有找到。</value>
   </data>
   <data name="ICSharpCode.WebProjectOptionsPanel.NoProjectUrlOrProgramAction" xml:space="preserve">
-    <value>未指定專案的URL位址或外部程式。請到專案屬性的「Web」索引標籤中檢查WEB伺服器的設定</value>
+    <value>未指定外部程式或 URL。請到專案屬性的「Web」索引標籤中檢查網頁伺服器的設定。</value>
   </data>
   <data name="ICSharpCode.WebProjectOptionsPanel.Port" xml:space="preserve">
     <value>伺服器埠：</value>
@@ -4225,19 +4225,19 @@
     <value>Web伺服器</value>
   </data>
   <data name="ICSharpCode.WebProjectOptionsPanel.UnableToAttach" xml:space="preserve">
-    <value>偵錯器無法附加到處理序。</value>
+    <value>偵錯器無法附加至處理序。</value>
   </data>
   <data name="ICSharpCode.WebProjectOptionsPanel.UseLocalIIS" xml:space="preserve">
     <value>使用本地IIS伺服器</value>
   </data>
   <data name="ICSharpCode.WebProjectOptionsPanel.VirtualDirCreated" xml:space="preserve">
-    <value>應用程式/虛擬目錄已經創建。</value>
+    <value>應用程式/虛擬目錄已經建立。</value>
   </data>
   <data name="ICSharpCode.WixBinding.AddCompilerExtensionsDialog.Title" xml:space="preserve">
-    <value>新增擴展</value>
+    <value>新增擴充</value>
   </data>
   <data name="ICSharpCode.WixBinding.AddWixExtensionToProject.WixExtensionFileFilterName" xml:space="preserve">
-    <value>WiX擴展檔案</value>
+    <value>WiX擴充檔案</value>
   </data>
   <data name="ICSharpCode.WixBinding.AddWixLibraryToProject.WixLibraryFileFilterName" xml:space="preserve">
     <value>WiX庫檔案</value>
@@ -4249,7 +4249,7 @@
     <value>輸出檔案名稱：</value>
   </data>
   <data name="ICSharpCode.WixBinding.CompilerParametersPanel.CompilerExtensionsGroupBox" xml:space="preserve">
-    <value>擴展</value>
+    <value>擴充</value>
   </data>
   <data name="ICSharpCode.WixBinding.CompilerParametersPanel.CulturesLabel" xml:space="preserve">
     <value>文化特性：</value>
@@ -4261,7 +4261,7 @@
     <value>將警告作為錯誤處理：</value>
   </data>
   <data name="ICSharpCode.WixBinding.CompilerParametersPanel.WixMSBuildExtensionsPathLabel" xml:space="preserve">
-    <value>WiX的MSBuild擴展工具路徑：</value>
+    <value>WiX MSBuild 擴充功能路徑：</value>
   </data>
   <data name="ICSharpCode.WixBinding.CompilerParametersPanel.WixTargetsPathLabel" xml:space="preserve">
     <value>WiX目標路徑：</value>
@@ -4279,9 +4279,10 @@
     <value>在文件中找不到ID為'{0}'的對話方塊。</value>
   </data>
   <data name="ICSharpCode.WixBinding.ExtensionBinding.InvalidExtension" xml:space="preserve">
-    <value>擴展(Extension)必須符合這種格式：類名，組件名
+    <value>擴充(Extension)必須符合這種格式：類別名稱, 組件名稱
 
-如：
+例如：
+
 Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension</value>
   </data>
   <data name="ICSharpCode.WixBinding.LibraryParametersPanel" xml:space="preserve">
@@ -4324,13 +4325,13 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>預處理</value>
   </data>
   <data name="ICSharpCode.WixBinding.ProjectBrowser.ContextMenu.AddWixExtension" xml:space="preserve">
-    <value>新增WiX擴展</value>
+    <value>新增WiX擴充</value>
   </data>
   <data name="ICSharpCode.WixBinding.ProjectBrowser.ContextMenu.AddWixLibrary" xml:space="preserve">
     <value>新增WiX庫</value>
   </data>
   <data name="ICSharpCode.WixBinding.ProjectOptions.OutputType.Installer" xml:space="preserve">
-    <value>安裝包</value>
+    <value>安裝套件</value>
   </data>
   <data name="ICSharpCode.WixBinding.ProjectOptions.OutputType.MergeModule" xml:space="preserve">
     <value>合併模組</value>
@@ -4354,7 +4355,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>缺少必須的屬性'{0}'.</value>
   </data>
   <data name="ICSharpCode.WixBinding.WixDialogDesigner.NoDialogSelectedInDocumentMessage" xml:space="preserve">
-    <value>在WiX文件中沒有選中安裝對話方塊。 請先將游標移動到對話方塊裡的一項上，或者用'安裝對話方塊'開啟一個對話方塊。</value>
+    <value>在WiX文件中沒有選取安裝對話方塊。 請先將游標移動到對話方塊裡的一項上，或者用'安裝對話方塊'開啟一個對話方塊。</value>
   </data>
   <data name="ICSharpCode.WixBinding.WixDirectoryElement.AdminToolsFolder" xml:space="preserve">
     <value>管理工具</value>
@@ -4363,10 +4364,10 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>應用資料</value>
   </data>
   <data name="ICSharpCode.WixBinding.WixDirectoryElement.CommonAppDataFolder" xml:space="preserve">
-    <value>公共應用程式資料</value>
+    <value>公用應用程式資料</value>
   </data>
   <data name="ICSharpCode.WixBinding.WixDirectoryElement.CommonFiles64Folder" xml:space="preserve">
-    <value>公共檔案 64</value>
+    <value>公用檔案 64</value>
   </data>
   <data name="ICSharpCode.WixBinding.WixDirectoryElement.CommonFilesFolder" xml:space="preserve">
     <value>通用資料夾</value>
@@ -4426,7 +4427,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>Windows卷標</value>
   </data>
   <data name="ICSharpCode.WixBinding.WixExtensionsFolderNode.Text" xml:space="preserve">
-    <value>WiX擴展</value>
+    <value>WiX擴充</value>
   </data>
   <data name="ICSharpCode.WixBinding.WixFileFilterName" xml:space="preserve">
     <value>WiX檔案</value>
@@ -4444,7 +4445,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>WiX專案檔案</value>
   </data>
   <data name="ICSharpCode.WixBinding.WixPubcaExtensionTitle" xml:space="preserve">
-    <value>COM+和消息佇列擴展(pubca)</value>
+    <value>COM+和訊息佇列擴充(pubca)</value>
   </data>
   <data name="ICSharpCode.WixBinding.WixTargetsFileFilterName" xml:space="preserve">
     <value>WiX目標檔案</value>
@@ -4453,7 +4454,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>WiX任務檔案</value>
   </data>
   <data name="ICSharpCode.WixBinding.WixVisualStudioExtensionTitle" xml:space="preserve">
-    <value>Visual Studio擴展</value>
+    <value>Visual Studio擴充</value>
   </data>
   <data name="ICSharpCode.WPFDesigner.ContextMenu.Copy" xml:space="preserve">
     <value>複製</value>
@@ -4534,10 +4535,10 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>XML選項</value>
   </data>
   <data name="ICSharpCode.XmlEditor.XmlEditorOptionsPanel.XmlCompletionGroupLabel" xml:space="preserve">
-    <value>XML 補全</value>
+    <value>XML 完成</value>
   </data>
   <data name="ICSharpCode.XmlEditor.XmlSchemaPanel.FileExtensionLabelText" xml:space="preserve">
-    <value>擴展(&amp;E)：</value>
+    <value>副檔名(&amp;E)：</value>
   </data>
   <data name="ICSharpCode.XmlEditor.XmlSchemaPanel.FileExtensionsGroupBoxText" xml:space="preserve">
     <value>檔案副檔名</value>
@@ -4564,25 +4565,25 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>無法新增結構描述。</value>
   </data>
   <data name="ICSharpCode.XmlEditor.XmlSchemasPanel.UnableToSaveChanges" xml:space="preserve">
-    <value>無法儲存更改。</value>
+    <value>無法儲存變更。</value>
   </data>
   <data name="ICSharpCode.XmlEditor.XmlTreeView.AddAttributeMenuLabel" xml:space="preserve">
     <value>新增屬性...</value>
   </data>
   <data name="ICSharpCode.XmlEditor.XmlTreeView.AddChildCommentMenuLabel" xml:space="preserve">
-    <value>新增子注釋</value>
+    <value>新增子註解</value>
   </data>
   <data name="ICSharpCode.XmlEditor.XmlTreeView.AddChildElementMenuLabel" xml:space="preserve">
     <value>新增子元素...</value>
   </data>
   <data name="ICSharpCode.XmlEditor.XmlTreeView.AddChildTextNodeAfterMenuLabel" xml:space="preserve">
-    <value>插入子文本節點</value>
+    <value>插入子文字節點</value>
   </data>
   <data name="ICSharpCode.XmlEditor.XmlTreeView.InsertCommentAfterMenuLabel" xml:space="preserve">
-    <value>在此之後插入注釋</value>
+    <value>在此之後插入註解</value>
   </data>
   <data name="ICSharpCode.XmlEditor.XmlTreeView.InsertCommentBeforeMenuLabel" xml:space="preserve">
-    <value>在此之前插入注釋</value>
+    <value>在此之前插入註解</value>
   </data>
   <data name="ICSharpCode.XmlEditor.XmlTreeView.InsertElementAfterMenuLabel" xml:space="preserve">
     <value>在此之後插入元素</value>
@@ -4591,10 +4592,10 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>在此之前插入元素</value>
   </data>
   <data name="ICSharpCode.XmlEditor.XmlTreeView.InsertTextNodeAfterMenuLabel" xml:space="preserve">
-    <value>在此之後插入文本節點</value>
+    <value>在此之後插入文字節點</value>
   </data>
   <data name="ICSharpCode.XmlEditor.XmlTreeView.InsertTextNodeBeforeMenuLabel" xml:space="preserve">
-    <value>在此之前插入文本節點</value>
+    <value>在此之前插入文字節點</value>
   </data>
   <data name="ICSharpCode.XmlEditor.XmlTreeView.RemoveAttributeMenuLabel" xml:space="preserve">
     <value>刪除屬性</value>
@@ -4627,7 +4628,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>XPath:</value>
   </data>
   <data name="ICSharpCode.XmlEditor.XPathQueryPad.XPathMatchColumnHeaderTitle" xml:space="preserve">
-    <value>匹配</value>
+    <value>相符</value>
   </data>
   <data name="ICSharpCode.XmlEditor.XslOutputView.Title" xml:space="preserve">
     <value>XSLT輸出</value>
@@ -4712,7 +4713,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>正在建置</value>
   </data>
   <data name="MainWindow.CompilerMessages.CreatingCOMInteropAssembly" xml:space="preserve">
-    <value>創建COM互操作組件...</value>
+    <value>正在建置 COM Interop 組件...</value>
   </data>
   <data name="MainWindow.CompilerMessages.ExecuteScript" xml:space="preserve">
     <value>執行${Script}</value>
@@ -4727,13 +4728,13 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>建置完成 -- ${Errors} 錯誤， ${Warnings} 警告</value>
   </data>
   <data name="MainWindow.CompilerMessages.SkipProjectNoChanges" xml:space="preserve">
-    <value>跳過${Name} （在SharpDevelop中未更改）</value>
+    <value>跳過${Name} （在SharpDevelop中未變更）</value>
   </data>
   <data name="MainWindow.DialogName" xml:space="preserve">
     <value>OpenDevelop</value>
   </data>
   <data name="MainWindow.DiscardChangesMessage" xml:space="preserve">
-    <value>您真的想放棄您所作的更改嗎？</value>
+    <value>您真的想放棄您所作的變更嗎？</value>
   </data>
   <data name="MainWindow.Editor.Tooltip.LocalVar" xml:space="preserve">
     <value>區域變數</value>
@@ -4769,10 +4770,10 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>全部停用/啟用</value>
   </data>
   <data name="MainWindow.Windows.BookmarkPad.GotoNext.ToolTip" xml:space="preserve">
-    <value>轉到下一個書籤</value>
+    <value>移至下一個書籤</value>
   </data>
   <data name="MainWindow.Windows.BookmarkPad.GotoPrev.ToolTip" xml:space="preserve">
-    <value>轉到前一個書籤</value>
+    <value>移至前一個書籤</value>
   </data>
   <data name="MainWindow.Windows.BookmarkPad.LineText" xml:space="preserve">
     <value>{0}在第{1}行</value>
@@ -4805,7 +4806,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>顯示公開成員(&amp;S)</value>
   </data>
   <data name="MainWindow.Windows.ClassBrowser.ClassViewSettingsButton.ToolTip" xml:space="preserve">
-    <value>類檢視設定</value>
+    <value>類別檢視設定</value>
   </data>
   <data name="MainWindow.Windows.ClassBrowser.ClearSearch.ToolTip" xml:space="preserve">
     <value>清除搜尋</value>
@@ -4823,10 +4824,10 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>沒有搜尋到。</value>
   </data>
   <data name="MainWindow.Windows.ClassBrowser.SearchButton.ToolTip" xml:space="preserve">
-    <value>搜尋類檢視</value>
+    <value>搜尋類別檢視</value>
   </data>
   <data name="MainWindow.Windows.ClassScoutLabel" xml:space="preserve">
-    <value>類</value>
+    <value>類別</value>
   </data>
   <data name="MainWindow.Windows.CompilerMessageView.ClearAllButton.ToolTip" xml:space="preserve">
     <value>全部清除</value>
@@ -4907,10 +4908,10 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>語法檢查</value>
   </data>
   <data name="MainWindow.Windows.Debug.Conditional.Breakpoints.ScriptingWindow.ScriptingLanguage" xml:space="preserve">
-    <value>腳本語言</value>
+    <value>指令碼語言</value>
   </data>
   <data name="MainWindow.Windows.Debug.Conditional.Breakpoints.ScriptingWindow.Title" xml:space="preserve">
-    <value>編輯偵錯腳本</value>
+    <value>編輯偵錯指令碼</value>
   </data>
   <data name="MainWindow.Windows.Debug.Conditional.Breakpoints.Terminate" xml:space="preserve">
     <value>終止</value>
@@ -4928,10 +4929,10 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>繼續</value>
   </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.HideExceptionDetails" xml:space="preserve">
-    <value>隱藏例外詳細資訊</value>
+    <value>隱藏例外狀況詳細資訊</value>
   </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.LineFormat.EndOfInnerException" xml:space="preserve">
-    <value>--- 內部例外堆疊追蹤的結尾 ---</value>
+    <value>--- 內部例外狀況堆疊追蹤的結尾 ---</value>
   </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.LineFormat.NoSymbols" xml:space="preserve">
     <value>在{0}</value>
@@ -4940,28 +4941,28 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>在{1}裡的{0}: （第{2}行）</value>
   </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.Message" xml:space="preserve">
-    <value>擲回了型別為{0}的例外：</value>
+    <value>擲回了型別為{0}的例外狀況：</value>
   </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.ShowExceptionDetails" xml:space="preserve">
-    <value>顯示例外詳細資訊</value>
+    <value>顯示例外狀況詳細資訊</value>
   </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.Terminate" xml:space="preserve">
     <value>終止</value>
   </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.Title" xml:space="preserve">
-    <value>例外</value>
+    <value>例外狀況</value>
   </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.Title.Handled" xml:space="preserve">
-    <value>處理例外</value>
+    <value>已處理的例外狀況</value>
   </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.Title.Unhandled" xml:space="preserve">
-    <value>未處理的例外</value>
+    <value>未處理的例外狀況</value>
   </data>
   <data name="MainWindow.Windows.Debug.ExceptionHistory" xml:space="preserve">
-    <value>例外歷史</value>
+    <value>例外狀況歷史</value>
   </data>
   <data name="MainWindow.Windows.Debug.ExceptionHistory.Exception" xml:space="preserve">
-    <value>例外</value>
+    <value>例外狀況</value>
   </data>
   <data name="MainWindow.Windows.Debug.ExceptionHistory.Time" xml:space="preserve">
     <value>時間</value>
@@ -4976,7 +4977,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>區域變數</value>
   </data>
   <data name="MainWindow.Windows.Debug.LocalVariables.BaseClass" xml:space="preserve">
-    <value>基類</value>
+    <value>基底類別</value>
   </data>
   <data name="MainWindow.Windows.Debug.LocalVariables.CannotExploreVariablesWhileRunning" xml:space="preserve">
     <value>當偵錯器在執行時無法瀏覽變數</value>
@@ -4994,10 +4995,10 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>複製值到剪貼簿</value>
   </data>
   <data name="MainWindow.Windows.Debug.LocalVariables.NonPublicMembers" xml:space="preserve">
-    <value>非公共成員</value>
+    <value>非公用成員</value>
   </data>
   <data name="MainWindow.Windows.Debug.LocalVariables.NonPublicStaticMembers" xml:space="preserve">
-    <value>非公共靜態成員</value>
+    <value>非公用靜態成員</value>
   </data>
   <data name="MainWindow.Windows.Debug.LocalVariables.PrivateMembers" xml:space="preserve">
     <value>私有成員</value>
@@ -5018,25 +5019,25 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>記憶體</value>
   </data>
   <data name="MainWindow.Windows.Debug.MemoryPad.AddressNotFound" xml:space="preserve">
-    <value>沒有找到地址{0} ！</value>
+    <value>找不到位址 {0}！</value>
   </data>
   <data name="MainWindow.Windows.Debug.MemoryPad.ByteSize" xml:space="preserve">
     <value>顯示位元組大小：</value>
   </data>
   <data name="MainWindow.Windows.Debug.MemoryPad.JumpTo" xml:space="preserve">
-    <value>跳轉到地址：</value>
+    <value>移至位址：</value>
   </data>
   <data name="MainWindow.Windows.Debug.MemoryPad.NextAddress" xml:space="preserve">
-    <value>下一個虛擬地址</value>
+    <value>下一個虛擬位址</value>
   </data>
   <data name="MainWindow.Windows.Debug.MemoryPad.NoMappings" xml:space="preserve">
-    <value>沒有對記憶體地址的對應！</value>
+    <value>沒有對記憶體位址的對應！</value>
   </data>
   <data name="MainWindow.Windows.Debug.MemoryPad.NotDebuggingOrProcessRunning" xml:space="preserve">
     <value>未偵錯狀態或處理序已經在執行！</value>
   </data>
   <data name="MainWindow.Windows.Debug.MemoryPad.PreviousAddress" xml:space="preserve">
-    <value>前一個虛擬地址</value>
+    <value>前一個虛擬位址</value>
   </data>
   <data name="MainWindow.Windows.Debug.MemoryPad.ReadingFromFormat" xml:space="preserve">
     <value>從{0}讀取到{1}中， 大小：{2}.</value>
@@ -5048,7 +5049,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>已裝載的模組</value>
   </data>
   <data name="MainWindow.Windows.Debug.Modules.AddressColumn" xml:space="preserve">
-    <value>地址</value>
+    <value>位址</value>
   </data>
   <data name="MainWindow.Windows.Debug.Modules.DynamicModule" xml:space="preserve">
     <value>（動態）</value>
@@ -5063,7 +5064,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>（在記憶體中）</value>
   </data>
   <data name="MainWindow.Windows.Debug.Modules.OrderColumn" xml:space="preserve">
-    <value>排序</value>
+    <value>順序</value>
   </data>
   <data name="MainWindow.Windows.Debug.Modules.ProgramColumn" xml:space="preserve">
     <value>程式</value>
@@ -5137,7 +5138,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>設定目前陳述式</value>
   </data>
   <data name="MainWindow.Windows.Debug.StopDebugging.Message" xml:space="preserve">
-    <value>你要停止偵錯？</value>
+    <value>您要停止偵錯嗎？</value>
   </data>
   <data name="MainWindow.Windows.Debug.StopProcessDialog.Message" xml:space="preserve">
     <value>從處理序中分離或結束它？</value>
@@ -5179,7 +5180,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>凍結（暫停）</value>
   </data>
   <data name="MainWindow.Windows.Debug.Threads.Priority" xml:space="preserve">
-    <value>優先級</value>
+    <value>優先順序</value>
   </data>
   <data name="MainWindow.Windows.Debug.Threads.Priority.AboveNormal" xml:space="preserve">
     <value>高於正常值</value>
@@ -5236,10 +5237,10 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>顯示錯誤清單</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.MessageButton.Label" xml:space="preserve">
-    <value>${TaskService.Messages} 個消息</value>
+    <value>${TaskService.Messages} 個訊息</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.MessageButton.ToolTip" xml:space="preserve">
-    <value>顯示消息清單</value>
+    <value>顯示訊息清單</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.WarningButton.Label" xml:space="preserve">
     <value>${TaskService.Warnings} 個警告</value>
@@ -5323,16 +5324,16 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>在</value>
   </data>
   <data name="MainWindow.Windows.SearchResultPanel.OccurrencesCount" xml:space="preserve">
-    <value>${Count} 個匹配項</value>
+    <value>${Count} 個相符項</value>
   </data>
   <data name="MainWindow.Windows.SearchResultPanel.OccurrencesOf" xml:space="preserve">
-    <value>匹配項是'${Pattern}'</value>
+    <value>'${Pattern}' 的相符項</value>
   </data>
   <data name="MainWindow.Windows.SearchResultPanel.OneFile" xml:space="preserve">
     <value>一個檔案</value>
   </data>
   <data name="MainWindow.Windows.SearchResultPanel.OneOccurrence" xml:space="preserve">
-    <value>1 個匹配項</value>
+    <value>1 個相符項</value>
   </data>
   <data name="MainWindow.Windows.SearchResultPanel.PerFile" xml:space="preserve">
     <value>按單個檔案顯示</value>
@@ -5389,10 +5390,10 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>解除安裝測試組件， 並取消自動載入。</value>
   </data>
   <data name="NUnitPad.NUnitPadContent.GotoDefinitionContextMenuLabel" xml:space="preserve">
-    <value>轉到定義(&amp;G)</value>
+    <value>移至定義(&amp;G)</value>
   </data>
   <data name="NUnitPad.NUnitPadContent.ReferenceItem" xml:space="preserve">
-    <value>給目前選中專案新增一個參考到NUnit</value>
+    <value>將 NUnit 的參考新增至目前選取的專案</value>
   </data>
   <data name="NUnitPad.NUnitPadContent.RefreshItem" xml:space="preserve">
     <value>重新裝載測試組件</value>
@@ -5416,10 +5417,10 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>載入產生的錯誤</value>
   </data>
   <data name="NUnitPad.NUnitPadContent.TestTreeView.TestFailedMessage" xml:space="preserve">
-    <value>測試用例'${TestCase}'未通過測試</value>
+    <value>測試案例'${TestCase}'未通過測試</value>
   </data>
   <data name="NUnitPad.NUnitPadContent.TestTreeView.TestNotExecutedMessage" xml:space="preserve">
-    <value>測試用例'${TestCase}'沒有執行。</value>
+    <value>測試案例'${TestCase}'沒有執行。</value>
   </data>
   <data name="ObjectBrowser.Menu.LoadAssembly" xml:space="preserve">
     <value>讀取組件...</value>
@@ -5467,7 +5468,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>連結</value>
   </data>
   <data name="ProjectComponent.ContextMenu.AddExistingFiles.Question" xml:space="preserve">
-    <value>您是想把檔案複製到目標目錄還是想創建指向原檔案的連結？</value>
+    <value>您是想把檔案複製到目標目錄還是想建立指向原檔案的連結？</value>
   </data>
   <data name="ProjectComponent.ContextMenu.AddExistingFiles.ReplaceExistingFile" xml:space="preserve">
     <value>名為'${FileName}'的檔案已存在， 您要取代它嗎？</value>
@@ -5506,7 +5507,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>您確定要永久刪除'${FileName}'和與它相關的檔案嗎？</value>
   </data>
   <data name="ProjectComponent.ContextMenu.ExcludeFileFromProject" xml:space="preserve">
-    <value>從專案中排除</value>
+    <value>從專案排除</value>
   </data>
   <data name="ProjectComponent.ContextMenu.ExecuteCustomTool" xml:space="preserve">
     <value>執行自訂工具</value>
@@ -5518,16 +5519,16 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>您要將資料夾複製到目標目錄嗎？</value>
   </data>
   <data name="ProjectComponent.ContextMenu.ExistingItem" xml:space="preserve">
-    <value>現有項...</value>
+    <value>現有項目...</value>
   </data>
   <data name="ProjectComponent.ContextMenu.ExistingItemAsDependent" xml:space="preserve">
-    <value>新增現有項和它的相依性</value>
+    <value>現有項目作為相依項目...</value>
   </data>
   <data name="ProjectComponent.ContextMenu.ExistingProject" xml:space="preserve">
     <value>已存在的專案(&amp;E)</value>
   </data>
   <data name="ProjectComponent.ContextMenu.GenerateDocumentation" xml:space="preserve">
-    <value>從XML注釋中建置文件</value>
+    <value>從 XML 註解建置文件</value>
   </data>
   <data name="ProjectComponent.ContextMenu.GenerateDocumentation.NeedToEditBuildOptions" xml:space="preserve">
     <value>您必須修改專案的建置選項才能建置XML文件檔案。</value>
@@ -5542,7 +5543,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>HTML輸出(&amp;X)</value>
   </data>
   <data name="ProjectComponent.ContextMenu.IncludeFileInProject" xml:space="preserve">
-    <value>包括在專案中</value>
+    <value>加入至專案</value>
   </data>
   <data name="ProjectComponent.ContextMenu.IncludeMenu.InCompile" xml:space="preserve">
     <value>編譯</value>
@@ -5554,16 +5555,16 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>新相依性...</value>
   </data>
   <data name="ProjectComponent.ContextMenu.NewFolder" xml:space="preserve">
-    <value>新資料夾(&amp;E)</value>
+    <value>新增資料夾(&amp;E)</value>
   </data>
   <data name="ProjectComponent.ContextMenu.NewItem" xml:space="preserve">
-    <value>新增項(&amp;N)...</value>
+    <value>新增項目(&amp;N)...</value>
   </data>
   <data name="ProjectComponent.ContextMenu.NewProject" xml:space="preserve">
     <value>新專案(&amp;N)</value>
   </data>
   <data name="ProjectComponent.ContextMenu.NewSolutionFolder" xml:space="preserve">
-    <value>新方案的目錄(&amp;F)</value>
+    <value>新增方案資料夾(&amp;F)</value>
   </data>
   <data name="ProjectComponent.ContextMenu.NotAWebProject" xml:space="preserve">
     <value>該專案不是一個Web專案。</value>
@@ -5581,7 +5582,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>重新整理Web參考</value>
   </data>
   <data name="ProjectComponent.ContextMenu.Rename" xml:space="preserve">
-    <value>重命名(&amp;N)</value>
+    <value>重新命名(&amp;N)</value>
   </data>
   <data name="ProjectComponent.ContextMenu.RunProject" xml:space="preserve">
     <value>執行專案(&amp;R)</value>
@@ -5590,13 +5591,13 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>設為啟動專案(&amp;A)</value>
   </data>
   <data name="ProjectComponent.ContextMenu.ViewInBrowser" xml:space="preserve">
-    <value>在瀏覽器中查看</value>
+    <value>在瀏覽器中檢視</value>
   </data>
   <data name="ProjectComponent.NewFolderString" xml:space="preserve">
     <value>新資料夾</value>
   </data>
   <data name="ProjectComponent.ProjectComponent.RemoveAllWebReferences.RemoveAllWebReferencesQuestion" xml:space="preserve">
-    <value>你要刪除專案{0}中的所有Web參考嗎？</value>
+    <value>您要刪除專案{0}中的所有Web參考嗎？</value>
   </data>
   <data name="ProjectComponent.RemoveAllWebReferences.Title" xml:space="preserve">
     <value>刪除所有Web參考</value>
@@ -5608,7 +5609,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>組件</value>
   </data>
   <data name="RegExpTk.MainDialog.Classname" xml:space="preserve">
-    <value>類名</value>
+    <value>類別名稱</value>
   </data>
   <data name="RegExpTk.MainDialog.CompileTab" xml:space="preserve">
     <value>編譯</value>
@@ -5617,7 +5618,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>建立組件</value>
   </data>
   <data name="RegExpTk.MainDialog.ECMA" xml:space="preserve">
-    <value>ECMA腳本</value>
+    <value>ECMA指令碼</value>
   </data>
   <data name="RegExpTk.MainDialog.EndColumn" xml:space="preserve">
     <value>結束</value>
@@ -5665,7 +5666,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>從右到左</value>
   </data>
   <data name="RegExpTk.MainDialog.ShowGroups" xml:space="preserve">
-    <value>顯示組</value>
+    <value>顯示群組</value>
   </data>
   <data name="RegExpTk.MainDialog.Singleline" xml:space="preserve">
     <value>單行</value>
@@ -5680,7 +5681,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>測試</value>
   </data>
   <data name="RegExpTk.Messages.ClassNameMissing" xml:space="preserve">
-    <value>類名不能為空</value>
+    <value>類別名稱不能為空白</value>
   </data>
   <data name="RegExpTk.Messages.CompilationError" xml:space="preserve">
     <value>規則運算式編譯失敗，原因是：</value>
@@ -5692,16 +5693,16 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>檔案已成功建置：</value>
   </data>
   <data name="RegExpTk.Messages.FilenameInvalid" xml:space="preserve">
-    <value>請輸入一個有效的檔案名</value>
+    <value>請輸入一個有效的檔案名稱</value>
   </data>
   <data name="RegExpTk.Messages.FilenameMissing" xml:space="preserve">
-    <value>請輸入一個檔案名</value>
+    <value>請輸入一個檔案名稱</value>
   </data>
   <data name="RegExpTk.Messages.Match" xml:space="preserve">
-    <value>匹配</value>
+    <value>個相符項</value>
   </data>
   <data name="RegExpTk.Messages.Matches" xml:space="preserve">
-    <value>匹配</value>
+    <value>個相符項</value>
   </data>
   <data name="RegExpTk.Messages.RegexMissing" xml:space="preserve">
     <value>請輸入一個規則運算式</value>
@@ -5719,7 +5720,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>非字母字元值</value>
   </data>
   <data name="RegExpTk.RegExpMenu.UngreedyStar" xml:space="preserve">
-    <value>非貪婪星號（匹配）</value>
+    <value>非貪婪星號</value>
   </data>
   <data name="RegExpTk.RegExpMenu.WhitespaceCharacter" xml:space="preserve">
     <value>空白字元</value>
@@ -5743,7 +5744,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>無法裝載資源</value>
   </data>
   <data name="ResourceEditor.ResourceCodeGeneratorTool.ClassConflict" xml:space="preserve">
-    <value>錯誤：資原始碼建置器將跳過資源檔案"{0}", 因為由它產生的類會與現有的類"{1}"有衝突。</value>
+    <value>錯誤：資源程式碼產生器將略過資源檔案 "{0}"，因為產生的類別會與現有的類別 "{1}" 衝突。</value>
   </data>
   <data name="ResourceEditor.ResourceCodeGeneratorTool.CouldNotGenerateResourceProperty" xml:space="preserve">
     <value>資源程式碼產生器：資源'{0}'無法產生資源屬性。</value>
@@ -5761,7 +5762,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>複製資源名稱</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.Rename" xml:space="preserve">
-    <value>重命名(&amp;R)</value>
+    <value>重新命名(&amp;R)</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ShowAsHexDump" xml:space="preserve">
     <value>以16進位方式顯示</value>
@@ -5788,7 +5789,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>Boo專案檔案</value>
   </data>
   <data name="SharpDevelop.FileFilter.CombineFiles" xml:space="preserve">
-    <value>複合專案檔案 (*.cmbx)</value>
+    <value>Combine 檔案 (*.cmbx)</value>
   </data>
   <data name="SharpDevelop.FileFilter.CPPFiles" xml:space="preserve">
     <value>C++ 檔案 (*.cpp;*.c;*.hpp;*.h)</value>
@@ -5806,7 +5807,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>可執行檔案 (*.exe;*.com;*.pif;*.bat;*.cmd)</value>
   </data>
   <data name="SharpDevelop.FileFilter.Icons" xml:space="preserve">
-    <value>圖標檔案(*.ico)</value>
+    <value>圖示檔案(*.ico)</value>
   </data>
   <data name="SharpDevelop.FileFilter.ILAsm" xml:space="preserve">
     <value>IL檔案</value>
@@ -5861,34 +5862,34 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>已新增流！</value>
   </data>
   <data name="SharpDevelop.Refactoring.BaseClassesOf" xml:space="preserve">
-    <value>${Name}的基類</value>
+    <value>${Name}的基底類別</value>
   </data>
   <data name="SharpDevelop.Refactoring.CannotPerformOperationBecauseOfSyntaxErrors" xml:space="preserve">
-    <value>該操作無法執行，因為你的原始碼包含錯誤：</value>
+    <value>該操作無法執行，因為您的原始碼包含錯誤：</value>
   </data>
   <data name="SharpDevelop.Refactoring.CannotRenameBecauseNotUserCode" xml:space="preserve">
     <value>元素不能被重新命名，因為它不是在使用者程式碼中定義的。</value>
   </data>
   <data name="SharpDevelop.Refactoring.CannotRenameElement" xml:space="preserve">
-    <value>在目前游標位置的元素無法重命名。</value>
+    <value>在目前游標位置的元素無法重新命名。</value>
   </data>
   <data name="SharpDevelop.Refactoring.ClassesDerivingFrom" xml:space="preserve">
-    <value>從${Name}衍生的類</value>
+    <value>從${Name}衍生的類別</value>
   </data>
   <data name="SharpDevelop.Refactoring.ConvertToAutomaticProperty" xml:space="preserve">
     <value>轉換為自動屬性</value>
   </data>
   <data name="SharpDevelop.Refactoring.CreateChangedEvent" xml:space="preserve">
-    <value>創建變更事件</value>
+    <value>建立變更事件</value>
   </data>
   <data name="SharpDevelop.Refactoring.CreateGetter" xml:space="preserve">
-    <value>創建&amp;getter方法</value>
+    <value>建立 getter(&amp;G)</value>
   </data>
   <data name="SharpDevelop.Refactoring.CreateOnEventMethod" xml:space="preserve">
-    <value>創建某事件的方法</value>
+    <value>建立 OnEvent 方法</value>
   </data>
   <data name="SharpDevelop.Refactoring.CreateProperty" xml:space="preserve">
-    <value>創建屬性(&amp;P)</value>
+    <value>建立屬性(&amp;P)</value>
   </data>
   <data name="SharpDevelop.Refactoring.CurrentMethod" xml:space="preserve">
     <value>目前方法</value>
@@ -5900,13 +5901,13 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>展開自動屬性</value>
   </data>
   <data name="SharpDevelop.Refactoring.ExtractInterfaceCommand" xml:space="preserve">
-    <value>提取介面</value>
+    <value>擷取介面</value>
   </data>
   <data name="SharpDevelop.Refactoring.FindBaseClassesCommand" xml:space="preserve">
-    <value>尋找基類</value>
+    <value>尋找基底類別</value>
   </data>
   <data name="SharpDevelop.Refactoring.FindDerivedClassesCommand" xml:space="preserve">
-    <value>尋找衍生類(&amp;D)</value>
+    <value>尋找衍生類別(&amp;D)</value>
   </data>
   <data name="SharpDevelop.Refactoring.FindDerivedClassesOrOverridesCommand" xml:space="preserve">
     <value>尋找衍生符號</value>
@@ -5924,16 +5925,16 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>尋找參考(&amp;F)</value>
   </data>
   <data name="SharpDevelop.Refactoring.GoToBaseClassCommand" xml:space="preserve">
-    <value>轉到基類(&amp;B)</value>
+    <value>移至基底類別(&amp;B)</value>
   </data>
   <data name="SharpDevelop.Refactoring.GoToBaseCommand" xml:space="preserve">
-    <value>轉到基類(&amp;B)</value>
+    <value>移至基底(&amp;B)</value>
   </data>
   <data name="SharpDevelop.Refactoring.GoToProperty" xml:space="preserve">
-    <value>轉至屬性(&amp;P)</value>
+    <value>移至屬性(&amp;P)</value>
   </data>
   <data name="SharpDevelop.Refactoring.ImplementAbstractClass" xml:space="preserve">
-    <value>實作抽象類</value>
+    <value>實作抽象類別</value>
   </data>
   <data name="SharpDevelop.Refactoring.ImplementInterface" xml:space="preserve">
     <value>實作介面</value>
@@ -5954,7 +5955,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>在所有檔案被解析完之前不能對尋找參考進行處理</value>
   </data>
   <data name="SharpDevelop.Refactoring.MoveClassToFile" xml:space="preserve">
-    <value>移動類到檔案'${FileName}'</value>
+    <value>移動類別到檔案'${FileName}'</value>
   </data>
   <data name="SharpDevelop.Refactoring.OverridesOf" xml:space="preserve">
     <value>${Name} 的覆寫</value>
@@ -5969,16 +5970,16 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>重新命名</value>
   </data>
   <data name="SharpDevelop.Refactoring.RenameClassText" xml:space="preserve">
-    <value>輸入類的新名稱：</value>
+    <value>輸入類別的新名稱：</value>
   </data>
   <data name="SharpDevelop.Refactoring.RenameCommand" xml:space="preserve">
-    <value>重命名(&amp;R)</value>
+    <value>重新命名(&amp;R)</value>
   </data>
   <data name="SharpDevelop.Refactoring.RenameFieldAndProperty" xml:space="preserve">
-    <value>SharpDevelop將重命名屬性'{0}'為'{1}'?</value>
+    <value>SharpDevelop 是否要將屬性 '{0}' 重新命名為 '{1}'？</value>
   </data>
   <data name="SharpDevelop.Refactoring.RenameFileTo" xml:space="preserve">
-    <value>檔案名修改為'${FileName}'</value>
+    <value>將檔案重新命名為 '${FileName}'</value>
   </data>
   <data name="SharpDevelop.Refactoring.RenameMemberText" xml:space="preserve">
     <value>輸入成員的新名稱</value>
@@ -5993,10 +5994,10 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>C#文件標記</value>
   </data>
   <data name="SharpDevelop.SideBar.GeneralCategory" xml:space="preserve">
-    <value>常規</value>
+    <value>一般</value>
   </data>
   <data name="SharpDevelop.SideBar.LicensesTags" xml:space="preserve">
-    <value>許可證</value>
+    <value>授權</value>
   </data>
   <data name="SharpDevelop.SideBar.NoToolsAvailableForCurrentDocument" xml:space="preserve">
     <value>目前文件沒有可用的工具。</value>
@@ -6022,12 +6023,12 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="SharpDevelop.Solution.ImportResourceWarning" xml:space="preserve">
     <value>專案中存在資源檔案。
-SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案名，而是以根命名空間和目錄名作為前置字元。
+SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案名稱，而是以根命名空間和目錄名作為前置字元。
 
 資源檔案已經相應地重新命名或移動。</value>
   </data>
   <data name="SharpDevelop.Solution.ImportResourceWarningErrorText" xml:space="preserve">
-    <value>下列檔案不能自動被重命名/移動：</value>
+    <value>下列檔案不能自動被重新命名/移動：</value>
   </data>
   <data name="SharpDevelop.Solution.InvalidSolutionFile" xml:space="preserve">
     <value>'{0}' 是一個無效的方案檔案。</value>
@@ -6138,7 +6139,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>下一頁</value>
   </data>
   <data name="SharpReport.ReportViewer.PagesCreatedMessage" xml:space="preserve">
-    <value>頁面已創建</value>
+    <value>頁面已建立</value>
   </data>
   <data name="SharpReport.ReportViewer.PdfFileMessage" xml:space="preserve">
     <value>建置pdf檔案</value>
@@ -6204,7 +6205,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>報表型別</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.FileName" xml:space="preserve">
-    <value>檔案名</value>
+    <value>檔案名稱</value>
   </data>
   <data name="SharpReport.Wizard.BaseSettings.GraphicsUnit" xml:space="preserve">
     <value>圖形單元</value>
@@ -6234,19 +6235,19 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>分組</value>
   </data>
   <data name="SharpReport.Wizard.Layout.ListLayout" xml:space="preserve">
-    <value>清單布局</value>
+    <value>清單版面配置</value>
   </data>
   <data name="SharpReport.Wizard.Layout.ReportLayout" xml:space="preserve">
-    <value>報表布局</value>
+    <value>報表版面配置</value>
   </data>
   <data name="SharpReport.Wizard.Layout.TableLayout" xml:space="preserve">
-    <value>表格布局</value>
+    <value>表格版面配置</value>
   </data>
   <data name="SharpReport.Wizard.PullModel" xml:space="preserve">
     <value>拉資料模式(Pull Data Model)</value>
   </data>
   <data name="SharpReport.Wizard.PullModel.CommandText" xml:space="preserve">
-    <value>命令文本</value>
+    <value>命令文字</value>
   </data>
   <data name="SharpReport.Wizard.PullModel.CommandText.ToolTip" xml:space="preserve">
     <value>刪除此文字並輸入有效的 SQL 陳述式</value>
@@ -6261,13 +6262,13 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>顯示查詢結果</value>
   </data>
   <data name="SideBarComponent.ContextMenu.AddTab" xml:space="preserve">
-    <value>新增組(&amp;A)</value>
+    <value>新增索引標籤(&amp;A)</value>
   </data>
   <data name="SideBarComponent.ContextMenu.DeleteTab" xml:space="preserve">
-    <value>刪除組(&amp;D)</value>
+    <value>刪除索引標籤(&amp;D)</value>
   </data>
   <data name="SideBarComponent.ContextMenu.DeleteTabHeaderQuestion" xml:space="preserve">
-    <value>確認要刪除組"${TabHeader}" 嗎？（這將導致組內的所有專案被刪除）</value>
+    <value>確定要刪除索引標籤 "${TabHeader}" 嗎？（這也會刪除其中的所有項目）</value>
   </data>
   <data name="SideBarComponent.ContextMenu.DeleteTabItem" xml:space="preserve">
     <value>刪除項目(&amp;D)</value>
@@ -6276,7 +6277,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>確認要刪除專案"${TabItem}"嗎？</value>
   </data>
   <data name="SideBarComponent.ContextMenu.RenameTab" xml:space="preserve">
-    <value>重命名組(&amp;R)</value>
+    <value>重新命名索引標籤(&amp;R)</value>
   </data>
   <data name="SideBarComponent.ContextMenu.RenameTabItem" xml:space="preserve">
     <value>重新命名項目(&amp;R)</value>
@@ -6288,10 +6289,10 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>作者</value>
   </data>
   <data name="StartPage.ChangeLogMenu.BarNameName" xml:space="preserve">
-    <value>顯示更改日誌</value>
+    <value>顯示變更記錄</value>
   </data>
   <data name="StartPage.ChangeLogMenu.Name" xml:space="preserve">
-    <value>更改日誌</value>
+    <value>變更記錄</value>
   </data>
   <data name="StartPage.ContactUs" xml:space="preserve">
     <value>聯繫我們</value>
@@ -6342,7 +6343,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>覆寫</value>
   </data>
   <data name="StatusBarService.CursorStatusBarPanelText" xml:space="preserve">
-    <value>行 ${Line}列${Column}字元${Character}</value>
+    <value>行 ${Line} 欄 ${Column} 字元 ${Character}</value>
   </data>
   <data name="Templates.File.Categories.Misc" xml:space="preserve">
     <value>其他</value>
@@ -6354,19 +6355,19 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>Windows應用程式</value>
   </data>
   <data name="Templates.File.ConfigurationElement.Description" xml:space="preserve">
-    <value>一個用來實作組態元素的類。</value>
+    <value>一個用來實作組態元素的類別。</value>
   </data>
   <data name="Templates.File.ConfigurationElement.Name" xml:space="preserve">
     <value>組態元素</value>
   </data>
   <data name="Templates.File.ConfigurationElementCollection.Description" xml:space="preserve">
-    <value>從ConfigurationElementCollection類繼承的類</value>
+    <value>繼承自 ConfigurationElementCollection 的類別。</value>
   </data>
   <data name="Templates.File.ConfigurationElementCollection.Name" xml:space="preserve">
     <value>組態元素集合</value>
   </data>
   <data name="Templates.File.ConfigurationSection.Description" xml:space="preserve">
-    <value>實作ConfigurationSection的類</value>
+    <value>實作ConfigurationSection的類別</value>
   </data>
   <data name="Templates.File.ConfigurationSection.Name" xml:space="preserve">
     <value>組態部分(Configuration Section)</value>
@@ -6375,19 +6376,19 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>一個空的類別宣告。</value>
   </data>
   <data name="Templates.File.EmptyClass.Name" xml:space="preserve">
-    <value>類</value>
+    <value>類別</value>
   </data>
   <data name="Templates.File.EmptyFile.Description" xml:space="preserve">
-    <value>創建空白的檔案。</value>
+    <value>建立空白的檔案。</value>
   </data>
   <data name="Templates.File.EmptyFile.Name" xml:space="preserve">
     <value>空檔案</value>
   </data>
   <data name="Templates.File.Exception.Description" xml:space="preserve">
-    <value>新增一個例外處理類。</value>
+    <value>建立新的例外狀況類別。</value>
   </data>
   <data name="Templates.File.Exception.Name" xml:space="preserve">
-    <value>例外</value>
+    <value>例外狀況</value>
   </data>
   <data name="Templates.File.GtkSharpWindow.Description" xml:space="preserve">
     <value>Gtk#應用程式的視窗。</value>
@@ -6396,16 +6397,16 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>Gtk#視窗</value>
   </data>
   <data name="Templates.File.HeaderFile.Description" xml:space="preserve">
-    <value>創建一個空白的頭檔案。</value>
+    <value>建立一個空白的標頭檔。</value>
   </data>
   <data name="Templates.File.HeaderFile.Name" xml:space="preserve">
-    <value>頭檔案</value>
+    <value>標頭檔</value>
   </data>
   <data name="Templates.File.Html.EmptyHtml.Name" xml:space="preserve">
     <value>空HTML檔案</value>
   </data>
   <data name="Templates.File.Html.EmptyHtmlFile.Description" xml:space="preserve">
-    <value>創建一個空白的 HTML 檔案。</value>
+    <value>建立一個空白的 HTML 檔案。</value>
   </data>
   <data name="Templates.File.Interface.Description" xml:space="preserve">
     <value>一個空的介面宣告。</value>
@@ -6420,19 +6421,19 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>模組</value>
   </data>
   <data name="Templates.File.MsBuild.Description" xml:space="preserve">
-    <value>創建一個空的建置目標的MSBuild檔案</value>
+    <value>建立含有空白 "Build" 目標的 MSBuild 檔案。</value>
   </data>
   <data name="Templates.File.MsBuild.Name" xml:space="preserve">
     <value>MSBuild檔案</value>
   </data>
   <data name="Templates.File.MyExtensionClass.Description" xml:space="preserve">
-    <value>一個用來擴展"My"命名空間的範本類。</value>
+    <value>一個用來擴充"My"命名空間的範本類別。</value>
   </data>
   <data name="Templates.File.MyExtensionClass.Name" xml:space="preserve">
-    <value>「我的」擴展</value>
+    <value>"My" 擴充</value>
   </data>
   <data name="Templates.File.NAnt.NAntBuildFile.Description" xml:space="preserve">
-    <value>創建新的NAnt建置檔案</value>
+    <value>建立新的NAnt建置檔案</value>
   </data>
   <data name="Templates.File.NAnt.NAntBuildFile.Name" xml:space="preserve">
     <value>建置NAnt檔案</value>
@@ -6456,19 +6457,19 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>若為 true，將會產生清理程式碼。</value>
   </data>
   <data name="Templates.File.Properties.ContextCategory" xml:space="preserve">
-    <value>上下文</value>
+    <value>內容</value>
   </data>
   <data name="Templates.File.Properties.OptionCategory" xml:space="preserve">
     <value>選項</value>
   </data>
   <data name="Templates.File.RecentFilesCollection.Description" xml:space="preserve">
-    <value>在你的程式中實作ConfigurationColletion以便儲存最近開啟的檔案。</value>
+    <value>在您的程式中實作ConfigurationColletion以便儲存最近開啟的檔案。</value>
   </data>
   <data name="Templates.File.RecentFilesCollection.Name" xml:space="preserve">
     <value>最近的檔案集合</value>
   </data>
   <data name="Templates.File.Resource.EmptyResourceFile.Description" xml:space="preserve">
-    <value>創建一個空資源檔案</value>
+    <value>建立一個空資源檔案</value>
   </data>
   <data name="Templates.File.Resource.EmptyResourceFile.Name" xml:space="preserve">
     <value>空資源檔案</value>
@@ -6486,16 +6487,16 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>SharpDevelop選項面板</value>
   </data>
   <data name="Templates.File.SharpDevelop.View.Description" xml:space="preserve">
-    <value>SharpDevelop的檢視內容（比如文本編輯順或資源編輯器）.</value>
+    <value>SharpDevelop 的檢視內容（例如文字編輯器或資源編輯器）。</value>
   </data>
   <data name="Templates.File.SharpDevelop.View.Name" xml:space="preserve">
     <value>空檢視</value>
   </data>
   <data name="Templates.File.SingletonClass.Description" xml:space="preserve">
-    <value>實作單例模式的類。</value>
+    <value>實作單例模式的類別。</value>
   </data>
   <data name="Templates.File.SingletonClass.Name" xml:space="preserve">
-    <value>單例類</value>
+    <value>單例類別</value>
   </data>
   <data name="Templates.File.Struct.Description" xml:space="preserve">
     <value>一個包含Equals()和GetHashCode()方法的結構體。</value>
@@ -6516,7 +6517,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>建立一個新的文字檔。</value>
   </data>
   <data name="Templates.File.UnitTest.Description" xml:space="preserve">
-    <value>創建基本的單元測試。</value>
+    <value>建立基本的單元測試。</value>
   </data>
   <data name="Templates.File.UnitTest.Name" xml:space="preserve">
     <value>單元測試</value>
@@ -6537,7 +6538,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>建立一個帶程式碼分離的 ASP.NET WebHandler。</value>
   </data>
   <data name="Templates.File.WebHandler.Name" xml:space="preserve">
-    <value>ASP.NET網頁處理程式</value>
+    <value>ASP.NET Web 處理常式</value>
   </data>
   <data name="Templates.File.WebService.Description" xml:space="preserve">
     <value>ASMX Web Service 的組件框架</value>
@@ -6594,25 +6595,25 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>空Setup對話方塊</value>
   </data>
   <data name="Templates.File.Wix.WixDialog.Description" xml:space="preserve">
-    <value>創建一個帶有預設控制項的安裝對話方塊</value>
+    <value>建立一個帶有預設控制項的安裝對話方塊</value>
   </data>
   <data name="Templates.File.Wix.WixDialog.Name" xml:space="preserve">
     <value>安裝對話方塊</value>
   </data>
   <data name="Templates.File.Wix.WixFile.Description" xml:space="preserve">
-    <value>創建一個空的安裝文件。</value>
+    <value>建立一個空的安裝文件。</value>
   </data>
   <data name="Templates.File.Wix.WixFile.Name" xml:space="preserve">
     <value>空的安裝文件</value>
   </data>
   <data name="Templates.File.Wix.WixProject.Description" xml:space="preserve">
-    <value>創建一個空的安裝專案。</value>
+    <value>建立一個空的安裝專案。</value>
   </data>
   <data name="Templates.File.Wix.WixProject.Name" xml:space="preserve">
     <value>空的安裝專案</value>
   </data>
   <data name="Templates.File.Xml.AppConfig.Description" xml:space="preserve">
-    <value>用於儲存應用程式組態和設定的檔案。如果您的專案是可執行專案，建置的時候會自動重命名為"應用程式名.exe.config".</value>
+    <value>用於儲存應用程式組態和設定的檔案。如果您的專案是可執行專案，建置的時候會自動重新命名為"應用程式名.exe.config".</value>
   </data>
   <data name="Templates.File.Xml.AppConfig.Name" xml:space="preserve">
     <value>App.Config檔案</value>
@@ -6621,7 +6622,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>空 XML 檔</value>
   </data>
   <data name="Templates.File.Xml.EmptyXmlFile.Description" xml:space="preserve">
-    <value>創建一個空白的 XML 檔案。</value>
+    <value>建立一個空白的 XML 檔案。</value>
   </data>
   <data name="Templates.File.Xml.EmptyXmlForm.Description" xml:space="preserve">
     <value>建立一個空的 XML 表單。</value>
@@ -6630,25 +6631,25 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>XML表單</value>
   </data>
   <data name="Templates.File.Xml.EmptyXmlUserControl.Description" xml:space="preserve">
-    <value>創建一個空的XML的使用者控制項。</value>
+    <value>建立空白的 XML 使用者控制項。</value>
   </data>
   <data name="Templates.File.Xml.EmptyXmlUserControl.Name" xml:space="preserve">
     <value>XML使用者控制項</value>
   </data>
   <data name="Templates.Project.BlankCombine.Description" xml:space="preserve">
-    <value>用於創建不包含任何專案的空白方案。</value>
+    <value>用於建立不包含任何專案的空白方案。</value>
   </data>
   <data name="Templates.Project.BlankCombine.Name" xml:space="preserve">
     <value>空白方案</value>
   </data>
   <data name="Templates.Project.ClassLibrary.Description" xml:space="preserve">
-    <value>創建一個可在其他應用程式中使用的類的專案</value>
+    <value>建立一個可在其他應用程式中使用的類別的專案</value>
   </data>
   <data name="Templates.Project.ClassLibrary.Name" xml:space="preserve">
-    <value>類庫</value>
+    <value>類別庫</value>
   </data>
   <data name="Templates.Project.ConsoleProject.Description" xml:space="preserve">
-    <value>用於創建命令行應用程式的專案。</value>
+    <value>用於建立命令列應用程式的專案。</value>
   </data>
   <data name="Templates.Project.ConsoleProject.Name" xml:space="preserve">
     <value>主控台應用程式</value>
@@ -6660,7 +6661,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>非受控主控台專案</value>
   </data>
   <data name="Templates.Project.Direct3DApplication.Description" xml:space="preserve">
-    <value>創建一個具有 Direct3D 介面的應用程式的專案。</value>
+    <value>建立一個具有 Direct3D 介面的應用程式的專案。</value>
   </data>
   <data name="Templates.Project.Direct3DApplication.Name" xml:space="preserve">
     <value>Direct3D 應用程式</value>
@@ -6678,49 +6679,49 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>Glade#應用程式</value>
   </data>
   <data name="Templates.Project.GtkSharpProject.Description" xml:space="preserve">
-    <value>一個創建Gtk#應用程式的專案</value>
+    <value>一個建立Gtk#應用程式的專案</value>
   </data>
   <data name="Templates.Project.GtkSharpProject.Name" xml:space="preserve">
     <value>Gtk#應用程式</value>
   </data>
   <data name="Templates.Project.SetupProject.Description" xml:space="preserve">
-    <value>用於創建 MSI 安裝程式的 Windows 安裝專案。</value>
+    <value>用於建立 MSI 安裝程式的 Windows 安裝專案。</value>
   </data>
   <data name="Templates.Project.SetupProject.Name" xml:space="preserve">
     <value>安裝專案</value>
   </data>
   <data name="Templates.Project.SharedAddin.Description" xml:space="preserve">
-    <value>為COM應用程式創建共享的增益集(add-in).</value>
+    <value>為COM應用程式建立共享的增益集(add-in).</value>
   </data>
   <data name="Templates.Project.SharedAddin.Name" xml:space="preserve">
     <value>共享增益集</value>
   </data>
   <data name="Templates.Project.SharpDevelopAddin.Description" xml:space="preserve">
-    <value>快速創建一個SharpDevelop增益集專案</value>
+    <value>快速建立一個SharpDevelop增益集專案</value>
   </data>
   <data name="Templates.Project.SharpDevelopAddin.Name" xml:space="preserve">
     <value>SharpDevelop增益集</value>
   </data>
   <data name="Templates.Project.SharpDevelopMacro.Description" xml:space="preserve">
-    <value>用於定義"工具"功能表裡的一個使用目前文本編輯器編輯選中的文本的條目的增益集範本(AddIn template)</value>
+    <value>在「工具」功能表中定義一個項目的增益集範本，該項目取得使用中的文字編輯器並修改選取的文字。</value>
   </data>
   <data name="Templates.Project.SharpDevelopMacro.Name" xml:space="preserve">
     <value>選擇工具功能表</value>
   </data>
   <data name="Templates.Project.SilverlightApplication.Description" xml:space="preserve">
-    <value>一個專案，創建一個Silverlight應用程式。</value>
+    <value>建立 Silverlight 應用程式的專案。</value>
   </data>
   <data name="Templates.Project.SilverlightApplication.Name" xml:space="preserve">
     <value>Silverlight應用程式</value>
   </data>
   <data name="Templates.Project.SysTrayIcon.Description" xml:space="preserve">
-    <value>在任務欄右側的圖標通知區域顯示圖標的專案。</value>
+    <value>建立在工作列通知區域顯示圖示的應用程式的專案。</value>
   </data>
   <data name="Templates.Project.SysTrayIcon.Name" xml:space="preserve">
-    <value>任務欄圖標應用程式</value>
+    <value>工作列圖示應用程式</value>
   </data>
   <data name="Templates.Project.UserControlLibrary.Description" xml:space="preserve">
-    <value>創建一個可在 Windows 應用程式中使用的使用者控制項的專案</value>
+    <value>建立一個可在 Windows 應用程式中使用的使用者控制項的專案</value>
   </data>
   <data name="Templates.Project.UserControlLibrary.Name" xml:space="preserve">
     <value>Windows 使用者控制項庫</value>
@@ -6732,31 +6733,31 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>ASP.Net 網頁專案</value>
   </data>
   <data name="Templates.Project.WebService.Description" xml:space="preserve">
-    <value>創建ASP.Net Web Service的專案</value>
+    <value>建立ASP.Net Web Service的專案</value>
   </data>
   <data name="Templates.Project.WebService.Name" xml:space="preserve">
     <value>ASP.NET Web Service</value>
   </data>
   <data name="Templates.Project.WindowsApplication.Description" xml:space="preserve">
-    <value>創建具有 Windows 應用程式介面的專案</value>
+    <value>建立具有 Windows 應用程式介面的專案</value>
   </data>
   <data name="Templates.Project.WindowsApplication.Name" xml:space="preserve">
     <value>Windows 應用程式</value>
   </data>
   <data name="Templates.Project.WindowsService.Description" xml:space="preserve">
-    <value>用於創建 Windows 服務的專案。</value>
+    <value>用於建立 Windows 服務的專案。</value>
   </data>
   <data name="Templates.Project.WindowsService.Name" xml:space="preserve">
     <value>Windows 服務</value>
   </data>
   <data name="Templates.Project.WinFXApplication.Description" xml:space="preserve">
-    <value>創建一個簡單的WPF應用程式</value>
+    <value>建立一個簡單的WPF應用程式</value>
   </data>
   <data name="Templates.Project.WinFXApplication.Name" xml:space="preserve">
     <value>WPF 資源字典</value>
   </data>
   <data name="Templates.Project.WinFXNavigationApplication.Description" xml:space="preserve">
-    <value>創建一個簡單的只有一個瀏覽頁面的WPF應用程式</value>
+    <value>建立一個簡單的只有一個瀏覽頁面的WPF應用程式</value>
   </data>
   <data name="Templates.Project.WinFXNavigationApplication.Name" xml:space="preserve">
     <value>WPF 導覽應用程式</value>
@@ -6816,10 +6817,10 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>偵錯(&amp;D)</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.Attach" xml:space="preserve">
-    <value>附加處理序...</value>
+    <value>附加至處理序...</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.Break" xml:space="preserve">
-    <value>中斷偵錯處理序(&amp;B)</value>
+    <value>中斷(&amp;B)</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.Break.Description" xml:space="preserve">
     <value>中斷偵錯處理序</value>
@@ -6837,7 +6838,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>無法取得該程式的 .NET Framework 版本。請檢查該程式是否為受控組件。</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.Error.CannotAttachToProcess" xml:space="preserve">
-    <value>無法附加到處理序。</value>
+    <value>無法附加至處理序。</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.Error.CannotStartProcess" xml:space="preserve">
     <value>不能啟動處理序。</value>
@@ -6975,7 +6976,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>貼上(&amp;P)</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Paste.AsComment" xml:space="preserve">
-    <value>貼上為注釋</value>
+    <value>貼上為註解</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Paste.AsString" xml:space="preserve">
     <value>貼上為字串</value>
@@ -6993,10 +6994,10 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>全選(&amp;A)</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Undo" xml:space="preserve">
-    <value>撤消(&amp;U)</value>
+    <value>復原(&amp;U)</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Undo.Description" xml:space="preserve">
-    <value>撤消上一次操作</value>
+    <value>復原上一次操作</value>
   </data>
   <data name="XML.MainMenu.EditMenu.WordCount" xml:space="preserve">
     <value>字數統計(&amp;W)...</value>
@@ -7023,7 +7024,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>關閉所有文件(&amp;l)</value>
   </data>
   <data name="XML.MainMenu.FileMenu.Exit" xml:space="preserve">
-    <value>退出(&amp;X)</value>
+    <value>結束(&amp;X)</value>
   </data>
   <data name="XML.MainMenu.FileMenu.New" xml:space="preserve">
     <value>新增(&amp;N)</value>
@@ -7131,7 +7132,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>往前移動(&amp;B)</value>
   </data>
   <data name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.HorizSpaceConcatenate" xml:space="preserve">
-    <value>刪除(&amp;R)</value>
+    <value>移除(&amp;R)</value>
   </data>
   <data name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.HorizSpaceDecrease" xml:space="preserve">
     <value>減少(&amp;D)</value>
@@ -7146,7 +7147,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>往後移動(&amp;S)</value>
   </data>
   <data name="XML.MainMenu.FormatMenu.LineUpIcons" xml:space="preserve">
-    <value>對齊圖標(&amp;L)</value>
+    <value>對齊圖示(&amp;L)</value>
   </data>
   <data name="XML.MainMenu.FormatMenu.Lock" xml:space="preserve">
     <value>鎖定控制(&amp;L)</value>
@@ -7176,7 +7177,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>適應格線(&amp;D)</value>
   </data>
   <data name="XML.MainMenu.FormatMenu.ShowLargeIcons" xml:space="preserve">
-    <value>顯示大圖標(&amp;S)</value>
+    <value>顯示大圖示(&amp;S)</value>
   </data>
   <data name="XML.MainMenu.FormatMenu.ShowProperties" xml:space="preserve">
     <value>屬性(&amp;P)</value>
@@ -7188,7 +7189,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>垂直間距(&amp;V)</value>
   </data>
   <data name="XML.MainMenu.FormatMenu.VerticalSpacingMenu.VertSpaceConcatenate" xml:space="preserve">
-    <value>刪除(&amp;R)</value>
+    <value>移除(&amp;R)</value>
   </data>
   <data name="XML.MainMenu.FormatMenu.VerticalSpacingMenu.VertSpaceDecrease" xml:space="preserve">
     <value>減少(&amp;D)</value>
@@ -7206,7 +7207,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>關於(&amp;A)...</value>
   </data>
   <data name="XML.MainMenu.HelpMenu.ContextHelp" xml:space="preserve">
-    <value>上下文說明</value>
+    <value>內容說明</value>
   </data>
   <data name="XML.MainMenu.HelpMenu.DynamicHelp" xml:space="preserve">
     <value>動態說明(&amp;D)</value>
@@ -7285,34 +7286,34 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>尋找下一個(&amp;N)</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.FindNextSelected" xml:space="preserve">
-    <value>在選中的程式碼中尋找下一個(&amp;S)</value>
+    <value>尋找下一個選取的內容(&amp;S)</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.Goto" xml:space="preserve">
-    <value>轉到行數(&amp;G)...</value>
+    <value>移至(&amp;G)...</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.GotoBrace" xml:space="preserve">
-    <value>轉到匹配的括號(&amp;M)</value>
+    <value>移至相符的括號(&amp;M)</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.IncrementalSearch" xml:space="preserve">
-    <value>增量搜尋</value>
+    <value>累加搜尋</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.NextBookmark" xml:space="preserve">
     <value>下一書籤(&amp;X)</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.NextBookmark.Description" xml:space="preserve">
-    <value>轉到下一個書籤</value>
+    <value>移至下一個書籤</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.PrevBookmark" xml:space="preserve">
     <value>前一書籤(&amp;P)</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.PrevBookmark.Description" xml:space="preserve">
-    <value>轉到前一個書籤</value>
+    <value>移至前一個書籤</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.Replace" xml:space="preserve">
     <value>取代(&amp;R)...</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.ReverseIncrementalSearch" xml:space="preserve">
-    <value>向上增加搜尋</value>
+    <value>反向累加搜尋</value>
   </data>
   <data name="XML.MainMenu.SearchMenu.ToggleBookmark" xml:space="preserve">
     <value>設定/取消書籤(&amp;T)</value>
@@ -7334,7 +7335,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
 執行錯誤：</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.ExternalTools.ExitedWithCode" xml:space="preserve">
-    <value>退出程式碼：</value>
+    <value>結束代碼：</value>
   </data>
   <data name="XML.MainMenu.ToolMenu.GenerateCode" xml:space="preserve">
     <value>自動程式碼建置</value>
@@ -7391,13 +7392,13 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>分割(&amp;S)</value>
   </data>
   <data name="XML.StandardHeader.CreatedBySharpDevelop" xml:space="preserve">
-    <value>由SharpDevelop創建。</value>
+    <value>由SharpDevelop建立。</value>
   </data>
   <data name="XML.StandardHeader.Date" xml:space="preserve">
     <value>日期：</value>
   </data>
   <data name="XML.StandardHeader.HowToChangeTemplateInformation" xml:space="preserve">
-    <value>要改變這種範本請按一下 工具|選項|程式碼編寫|編輯標準頭檔案</value>
+    <value>要變更此範本，請使用 工具 | 選項 | 程式碼編寫 | 編輯標準檔頭。</value>
   </data>
   <data name="XML.StandardHeader.Time" xml:space="preserve">
     <value>時間：</value>
@@ -7406,10 +7407,10 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>使用者：</value>
   </data>
   <data name="XML.TextAreaContextMenu.BufferOptions" xml:space="preserve">
-    <value>程式碼區選項</value>
+    <value>緩衝區選項</value>
   </data>
   <data name="XML.TextAreaContextMenu.CommentUncommentSelection" xml:space="preserve">
-    <value>設為注釋區</value>
+    <value>將區域設為註解</value>
   </data>
   <data name="XML.TextAreaContextMenu.Copy" xml:space="preserve">
     <value>複製(&amp;C)</value>
@@ -7430,7 +7431,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>重構</value>
   </data>
   <data name="XML.TextAreaContextMenu.UncommentSelection" xml:space="preserve">
-    <value>設為非注釋區</value>
+    <value>取消區域的註解</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.NewProject" xml:space="preserve">
     <value>新增專案</value>
@@ -7487,7 +7488,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>複製路徑</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.IncludeInProject" xml:space="preserve">
-    <value>加入專案</value>
+    <value>加入至專案</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.ExcludeFromProject" xml:space="preserve">
     <value>從專案排除</value>
@@ -7691,7 +7692,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>從歸檔安裝...</value>
   </data>
   <data name="AddInManager2.AddInsView.Repository" xml:space="preserve">
-    <value>倉庫：</value>
+    <value>存放庫：</value>
   </data>
   <data name="AddInManager2.AddInsView.Search" xml:space="preserve">
     <value>搜尋：</value>
@@ -7706,7 +7707,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>無法解除安裝增益集管理器，因為您需要用它重新安裝增益集！</value>
   </data>
   <data name="AddInManager2.DefaultRepository" xml:space="preserve">
-    <value>SharpDevelop 增益集倉庫</value>
+    <value>SharpDevelop 增益集存放庫</value>
   </data>
   <data name="AddInManager2.Details.CreatedBy" xml:space="preserve">
     <value>建立者：</value>
@@ -7754,23 +7755,23 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>評分：</value>
   </data>
   <data name="AddInManager2.Details.ReportAbuse" xml:space="preserve">
-    <value>報告濫用</value>
+    <value>檢舉濫用</value>
   </data>
   <data name="AddInManager2.Details.Version" xml:space="preserve">
     <value>版本：</value>
   </data>
   <data name="AddInManager2.Details.ViewLicenseTerms" xml:space="preserve">
-    <value>查看許可條款</value>
+    <value>檢視授權條款</value>
   </data>
   <data name="AddInManager2.DisableDependentWarning" xml:space="preserve">
-    <value>以下已安裝增益集依賴於「{0}」：
+    <value>以下已安裝增益集相依於「{0}」：
 
 {1}
 
-禁用此增益集後它們將停止工作！確定要繼續嗎？</value>
+停用此增益集後它們將停止工作！確定要繼續嗎？</value>
   </data>
   <data name="AddInManager2.SuspendDependentWarning" xml:space="preserve">
-    <value>以下已安裝增益集依賴於「{0}」：
+    <value>以下已安裝增益集相依於「{0}」：
 
 {1}
 
@@ -7793,21 +7794,21 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>我拒絕(&amp;D)</value>
   </data>
   <data name="AddInManager2.LicenseAcceptance.Explanation.Package" xml:space="preserve">
-    <value>按一下「我接受」即表示您同意上述包的許可條款。
-如果您不同意許可條款，請按一下「我拒絕」。</value>
+    <value>按一下「我接受」即表示您同意上述套件的授權條款。
+如果您不同意授權條款，請按一下「我拒絕」。</value>
   </data>
   <data name="AddInManager2.LicenseAcceptance.Explanation.Packages" xml:space="preserve">
-    <value>按一下「我接受」即表示您同意上述各包的許可條款。
-如果您不同意許可條款，請按一下「我拒絕」。</value>
+    <value>按一下「我接受」即表示您同意上述各套件的授權條款。
+如果您不同意授權條款，請按一下「我拒絕」。</value>
   </data>
   <data name="AddInManager2.LicenseAcceptance.Introduction.Package" xml:space="preserve">
-    <value>以下包需要按一下接受許可：</value>
+    <value>下列套件需要按一下接受授權：</value>
   </data>
   <data name="AddInManager2.LicenseAcceptance.Introduction.Packages" xml:space="preserve">
-    <value>以下包需要按一下接受許可：</value>
+    <value>下列套件需要按一下接受授權：</value>
   </data>
   <data name="AddInManager2.LicenseAcceptance.Title" xml:space="preserve">
-    <value>許可協議</value>
+    <value>授權合約</value>
   </data>
   <data name="AddInManager2.OptionPanel.Add" xml:space="preserve">
     <value>新增</value>
@@ -7831,10 +7832,10 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>來源：</value>
   </data>
   <data name="AddInManager2.OptionPanel.Tree.Repositories" xml:space="preserve">
-    <value>倉庫</value>
+    <value>存放庫</value>
   </data>
   <data name="AddInManager2.RemoveDependentWarning" xml:space="preserve">
-    <value>以下已安裝增益集依賴於「{0}」：
+    <value>以下已安裝增益集相依於「{0}」：
 
 {1}
 
@@ -7880,16 +7881,16 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>Git 路徑</value>
   </data>
   <data name="AddIns.Git.Options.ResetGitPath" xml:space="preserve">
-    <value>重置 Git 路徑</value>
+    <value>重設 Git 路徑</value>
   </data>
   <data name="AddIns.Git.PathAutoDetectStatus" xml:space="preserve">
     <value>（自動檢測）</value>
   </data>
   <data name="AddIns.HelpViewer.HLMNoActiveCatalogError" xml:space="preserve">
-    <value>無法啟動說明庫管理器，因為沒有安裝或選擇說明目錄。請檢查您的說明設定。</value>
+    <value>無法啟動說明程式庫管理員，因為沒有安裝或選擇說明目錄。請檢查您的說明設定。</value>
   </data>
   <data name="AddIns.HelpViewer.HLMNotAvailableDownloadWinSDK" xml:space="preserve">
-    <value>未找到說明庫管理器。要使用 SharpDevelop 的說明功能，請下載並安裝 Microsoft Windows SDK 7.1。</value>
+    <value>未找到說明程式庫管理員。要使用 SharpDevelop 的說明功能，請下載並安裝 Microsoft Windows SDK 7.1。</value>
   </data>
   <data name="AddIns.SharpRefactoring.CreateProperties.Description.ImplementINotifyPropertyChanged" xml:space="preserve">
     <value>實作 INotifyPropertyChanged</value>
@@ -7913,19 +7914,19 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>未選擇格式設定預設！</value>
   </data>
   <data name="CSharpBinding.Formatting.PresetOverwriteQuestion" xml:space="preserve">
-    <value>確定要重置所有先前定義的格式設定選項嗎？</value>
+    <value>確定要重設所有先前定義的格式設定選項嗎？</value>
   </data>
   <data name="CSharpBinding.Formatting.ProjectOptionReference" xml:space="preserve">
     <value>（專案）</value>
   </data>
   <data name="CSharpBinding.Formatting.ResetTo" xml:space="preserve">
-    <value>重置為：</value>
+    <value>重設為：</value>
   </data>
   <data name="CSharpBinding.Formatting.SolutionOptionReference" xml:space="preserve">
     <value>（方案）</value>
   </data>
   <data name="CSharpBinding.Refactoring.EventCreation.EventHandlerText" xml:space="preserve">
-    <value>&lt;創建 ${HandlerName}&gt;</value>
+    <value>&lt;建立 ${HandlerName}&gt;</value>
   </data>
   <data name="CSharpBinding.Refactoring.InsertWithCursor.Description" xml:space="preserve">
     <value>使用上/下方向鍵移到其他位置。
@@ -7945,13 +7946,13 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>組件/型別</value>
   </data>
   <data name="ComponentInspector.InspectorMenu.TypeHandlerOptionsPanel.Title" xml:space="preserve">
-    <value>型別處理程序</value>
+    <value>型別處理常式</value>
   </data>
   <data name="ComponentInspector.MainMenu.InspectorMenu" xml:space="preserve">
     <value>檢查器(&amp;I)</value>
   </data>
   <data name="ComponentInspector.ObjectBrowserForm.TypeHandlersMenuItem" xml:space="preserve">
-    <value>型別處理程序(&amp;T)...</value>
+    <value>型別處理常式(&amp;T)...</value>
   </data>
   <data name="Debugger.Visualizers.ColumnPickerLabel" xml:space="preserve">
     <value>列：</value>
@@ -7966,13 +7967,13 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>內部</value>
   </data>
   <data name="Dialog.AdvancedService.Client.AccessLevel.Public" xml:space="preserve">
-    <value>公共</value>
+    <value>公用</value>
   </data>
   <data name="Dialog.AdvancedService.Client.AccessLevelLabel" xml:space="preserve">
-    <value>生成的類的存取層級：</value>
+    <value>產生的類別的存取層級：</value>
   </data>
   <data name="Dialog.AdvancedService.Client.GenerateAsyncOperations" xml:space="preserve">
-    <value>生成異步操作</value>
+    <value>產生非同步操作</value>
   </data>
   <data name="Dialog.AdvancedService.ClientHeader" xml:space="preserve">
     <value>用戶端</value>
@@ -7981,10 +7982,10 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>帶底線</value>
   </data>
   <data name="Dialog.HighlightingEditor.Export" xml:space="preserve">
-    <value>匯出語法高亮色彩</value>
+    <value>匯出醒目提示色彩</value>
   </data>
   <data name="Dialog.HighlightingEditor.Import" xml:space="preserve">
-    <value>匯入語法高亮色彩</value>
+    <value>匯入醒目提示色彩</value>
   </data>
   <data name="Dialog.HighlightingEditor.NotSupportedMessage" xml:space="preserve">
     <value>不支援該設定版本！</value>
@@ -7993,7 +7994,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>這將重設所有現有自訂設定，然後匯入所選檔案。要繼續嗎？</value>
   </data>
   <data name="Dialog.HighlightingEditor.ResetAll" xml:space="preserve">
-    <value>全部重置為預設值</value>
+    <value>全部重設為預設值</value>
   </data>
   <data name="Dialog.Options.IDEOptions.CodeCompletion.CommitOnCharacters" xml:space="preserve">
     <value>鍵入以下字元時插入選定的程式碼完成項：</value>
@@ -8026,7 +8027,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>在執行的第一個陳述式處中斷。</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.ChooseExceptions" xml:space="preserve">
-    <value>選擇例外</value>
+    <value>選擇例外狀況</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.EnableDecompiler" xml:space="preserve">
     <value>啟用反編譯器</value>
@@ -8035,25 +8036,25 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>啟用「編輯並繼續」</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnExpression" xml:space="preserve">
-    <value>完整例外名稱</value>
+    <value>完整例外狀況名稱</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnIsActive" xml:space="preserve">
     <value>中斷條件</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilterTitle" xml:space="preserve">
-    <value>選擇希望偵錯器中斷的例外</value>
+    <value>選擇希望偵錯器中斷的例外狀況</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Exceptions" xml:space="preserve">
-    <value>例外</value>
+    <value>例外狀況</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.DecompileCodeWithoutSymbols" xml:space="preserve">
     <value>反編譯沒有符號的程式碼</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.SuppressJITOptimization" xml:space="preserve">
-    <value>禁止 JIT 最佳化</value>
+    <value>抑制 JIT 最佳化</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.SuppressNGENOptimization" xml:space="preserve">
-    <value>禁止 NGEN 最佳化</value>
+    <value>抑制 NGEN 最佳化</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.WithoutSource" xml:space="preserve">
     <value>無原始碼偵錯</value>
@@ -8062,13 +8063,13 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>目前介面語言：</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.ChangeMarkerMarginCheckBox" xml:space="preserve">
-    <value>啟用更改標記邊距</value>
+    <value>啟用變更標記邊距</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.OpenLensCheckBox" xml:space="preserve">
     <value>顯示 OpenLens 參考/實作計數(&amp;O)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.GroupBox" xml:space="preserve">
-    <value>行內補全</value>
+    <value>行內完成</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.EnableCheckBox" xml:space="preserve">
     <value>在游標處建議程式碼（Alt+\ 要求，Tab 接受）</value>
@@ -8083,7 +8084,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>第一個可用的</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.NoSource" xml:space="preserve">
-    <value>尚未安裝行內補全來源（Chat 增益集提供 Codex）。</value>
+    <value>尚未安裝行內完成來源（Chat 增益集提供 Codex）。</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.Generating" xml:space="preserve">
     <value>正在產生...</value>
@@ -8170,7 +8171,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>檔案名稱：</value>
   </data>
   <data name="Dialog.ProjectOptions.CustomTool.RunOnBuild" xml:space="preserve">
-    <value>生成時執行</value>
+    <value>建置時執行</value>
   </data>
   <data name="Dialog.SearchForIssues.AutoFix" xml:space="preserve">
     <value>儘可能自動修復問題</value>
@@ -8179,7 +8180,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>進階</value>
   </data>
   <data name="Global.Reset" xml:space="preserve">
-    <value>重置</value>
+    <value>重設</value>
   </data>
   <data name="Global.Shortcuts.Alt" xml:space="preserve">
     <value>Alt</value>
@@ -8209,13 +8210,13 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>{0} 無法存取或已不存在。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.FormDesigner.ReportFlushErrors" xml:space="preserve">
-    <value>嘗試重新整理設計器內容時發生一個或多個錯誤。這可能是由於未處理的例外所致。</value>
+    <value>嘗試重新整理設計工具內容時發生一個或多個錯誤。這可能是由於未處理的例外狀況所致。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.ReferenceOutputAssembly" xml:space="preserve">
     <value>參考組件</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.ReferenceOutputAssembly.Description" xml:space="preserve">
-    <value>如果設定為 false，此參考僅指定生成順序依賴關係，而不參考組件的輸出。</value>
+    <value>如果設定為 false，此參考僅指定建置順序相依性，而不參考組件的輸出。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.CloseSolution" xml:space="preserve">
     <value>關閉方案</value>
@@ -8236,7 +8237,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>WiX 當地語系化檔案</value>
   </data>
   <data name="ICSharpCode.WixBinding.WixNetFxExtensionTitle" xml:space="preserve">
-    <value>.NET Framework 擴展</value>
+    <value>.NET Framework 擴充</value>
   </data>
   <data name="ICSharpCode.WixBinding.WixNotInstalled" xml:space="preserve">
     <value>未安裝 WiX。請從 http://wixtoolset.org/ 下載 WiX。</value>
@@ -8248,7 +8249,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>按「Alt」進入容器</value>
   </data>
   <data name="MainWindow.CompilerMessages.BuildingProjectIsNotSupported" xml:space="preserve">
-    <value>不支援生成專案 ${Name}。</value>
+    <value>不支援建置專案 ${Name}。</value>
   </data>
   <data name="MainWindow.Windows.ClassBrowser.AddToWorkspace" xml:space="preserve">
     <value>新增到工作區</value>
@@ -8281,10 +8282,10 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>在已處理的 ${ExceptionName} 上中斷</value>
   </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.Error.CannotInterceptException" xml:space="preserve">
-    <value>無法攔截例外。被偵錯的程序無法繼續，屬性也無法求值。</value>
+    <value>無法攔截例外狀況。被偵錯的程式無法繼續，屬性也無法求值。</value>
   </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.Error.CannotInterceptHandledException" xml:space="preserve">
-    <value>無法攔截已處理的例外。該例外的源可能沒有可用的偵錯符號。</value>
+    <value>無法攔截已處理的例外狀況。該例外狀況的來源可能沒有可用的偵錯符號。</value>
   </data>
   <data name="MainWindow.Windows.Debug.LocalVariables.NameColumn" xml:space="preserve">
     <value>名稱</value>
@@ -8296,7 +8297,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>值</value>
   </data>
   <data name="MainWindow.Windows.Debug.MemoryPad.UnableToReadFormat" xml:space="preserve">
-    <value>無法讀取地址 {0} 處大小為 {1} 的資料。</value>
+    <value>無法讀取位址 {0} 處大小為 {1} 的資料。</value>
   </data>
   <data name="MainWindow.Windows.Debug.ParallelStack" xml:space="preserve">
     <value>並行堆疊</value>
@@ -8305,7 +8306,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>未啟用反編譯程式碼選項，無法切換到反編譯程式碼中的執行緒。</value>
   </data>
   <data name="MainWindow.Windows.OutputWindow.TextTooLong" xml:space="preserve">
-    <value>&lt;文本因過長已被截斷&gt;</value>
+    <value>&lt;文字因過長已被截斷&gt;</value>
   </data>
   <data name="MainWindow.Windows.SearchResultPanel.NoProject" xml:space="preserve">
     <value>&lt;無專案&gt;</value>
@@ -8320,7 +8321,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>所有開啟的檔案</value>
   </data>
   <data name="MainWindow.Windows.TaskList.CurrentClass" xml:space="preserve">
-    <value>類/模組</value>
+    <value>類別/模組</value>
   </data>
   <data name="MainWindow.Windows.TaskList.CurrentFile" xml:space="preserve">
     <value>檔案</value>
@@ -8338,7 +8339,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>選擇目標框架</value>
   </data>
   <data name="PortableLibrary.CouldNotFindTools" xml:space="preserve">
-    <value>找不到可移植類庫工具。</value>
+    <value>找不到可移植類別庫工具。</value>
   </data>
   <data name="PortableLibrary.PortableSubset" xml:space="preserve">
     <value>.NET 可移植子集</value>
@@ -8362,7 +8363,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>更新游標...</value>
   </data>
   <data name="ResourceEditor.BitmapView.UpdateIcon" xml:space="preserve">
-    <value>更新圖標...</value>
+    <value>更新圖示...</value>
   </data>
   <data name="ResourceEditor.Filter" xml:space="preserve">
     <value>篩選：</value>
@@ -8371,10 +8372,10 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>無法從檔案載入資源：{0}</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.CommentColumn" xml:space="preserve">
-    <value>注釋</value>
+    <value>註解</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.EditCommentText" xml:space="preserve">
-    <value>輸入資源注釋的新文本：</value>
+    <value>輸入資源註解的新文字：</value>
   </data>
   <data name="SharpDevelop.FileFilter.AllKnownFiles" xml:space="preserve">
     <value>所有已知檔案副檔名</value>
@@ -8392,13 +8393,13 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>重新命名檔案</value>
   </data>
   <data name="SharpDevelop.Refactoring.RenameIncludeComments" xml:space="preserve">
-    <value>包括注釋</value>
+    <value>包括註解</value>
   </data>
   <data name="SharpDevelop.Refactoring.RenameIncludeStrings" xml:space="preserve">
     <value>包括字串</value>
   </data>
   <data name="SharpDevelop.Refactoring.RenameOverloads" xml:space="preserve">
-    <value>重命名多載</value>
+    <value>重新命名多載</value>
   </data>
   <data name="SharpReport.ContextMenu.SectionVisible" xml:space="preserve">
     <value>節可見</value>
@@ -8407,13 +8408,13 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>基本報表設定</value>
   </data>
   <data name="SharpReport.Wizard.PageLayout" xml:space="preserve">
-    <value>頁面布局</value>
+    <value>頁面版面配置</value>
   </data>
   <data name="SharpReport.Wizard.PushModel.NoProject" xml:space="preserve">
     <value>未選擇專案，請輸入 FieldNames</value>
   </data>
   <data name="SharpReport.Wizard.PushModel.SelectProject" xml:space="preserve">
-    <value>所選專案中的類</value>
+    <value>所選專案中的類別</value>
   </data>
   <data name="SharpReport.Wizard.Welcome" xml:space="preserve">
     <value>歡迎使用 SharpReport 精靈</value>
@@ -8428,19 +8429,19 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>長度 ${Length}</value>
   </data>
   <data name="Templates.File.PRISMViewAndViewModelUnity.Description" xml:space="preserve">
-    <value>為 PRISM 模組創建檢視及相應的 ViewModel。</value>
+    <value>為 PRISM 模組建立檢視及相應的 ViewModel。</value>
   </data>
   <data name="Templates.File.PRISMViewAndViewModelUnity.Name" xml:space="preserve">
     <value>PRISM 檢視和 ViewModel (Unity)</value>
   </data>
   <data name="Templates.File.PRISMViewModelUnity.Description" xml:space="preserve">
-    <value>為 PRISM 模組創建 ViewModel。</value>
+    <value>為 PRISM 模組建立 ViewModel。</value>
   </data>
   <data name="Templates.File.PRISMViewModelUnity.Name" xml:space="preserve">
     <value>PRISM ViewModel (Unity)</value>
   </data>
   <data name="Templates.File.PRISMViewUnity.Description" xml:space="preserve">
-    <value>為 PRISM 模組創建檢視。</value>
+    <value>為 PRISM 模組建立檢視。</value>
   </data>
   <data name="Templates.File.PRISMViewUnity.Name" xml:space="preserve">
     <value>PRISM 檢視 (Unity)</value>
@@ -8464,19 +8465,19 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>空面板</value>
   </data>
   <data name="Templates.Project.PRISMApplicationSmallUnity.Description" xml:space="preserve">
-    <value>創建一個帶有 Bootstrapper 和 Infrastructure 的小型 PRISM 應用程式。</value>
+    <value>建立一個帶有 Bootstrapper 和 Infrastructure 的小型 PRISM 應用程式。</value>
   </data>
   <data name="Templates.Project.PRISMApplicationSmallUnity.Name" xml:space="preserve">
     <value>PRISM 應用程式 - 小型 (Unity)</value>
   </data>
   <data name="Templates.Project.PRISMApplicationUnity.Description" xml:space="preserve">
-    <value>創建一個帶有 Bootstrapper 和 Infrastructure 的 PRISM 應用程式。</value>
+    <value>建立一個帶有 Bootstrapper 和 Infrastructure 的 PRISM 應用程式。</value>
   </data>
   <data name="Templates.Project.PRISMApplicationUnity.Name" xml:space="preserve">
     <value>PRISM 應用程式 (Unity)</value>
   </data>
   <data name="Templates.Project.PRISMModuleUnity.Description" xml:space="preserve">
-    <value>創建一個帶有檢視及相應 ViewModel 的 PRISM 模組。</value>
+    <value>建立一個帶有檢視及相應 ViewModel 的 PRISM 模組。</value>
   </data>
   <data name="Templates.Project.PRISMModuleUnity.Name" xml:space="preserve">
     <value>PRISM 模組 (Unity)</value>
@@ -8485,7 +8486,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>可用於 Windows、Silverlight、Windows Phone 和 Xbox 的庫。</value>
   </data>
   <data name="Templates.Project.PortableLibrary.Name" xml:space="preserve">
-    <value>可移植類庫</value>
+    <value>可移植類別庫</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.SaveForHotReload" xml:space="preserve">
     <value>儲存以供熱重新載入</value>
@@ -9508,31 +9509,31 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>更新翻譯</value>
   </data>
   <data name="Terminal.Options.Title" xml:space="preserve">
-    <value>終端</value>
+    <value>終端機</value>
   </data>
   <data name="Terminal.View.Show" xml:space="preserve">
-    <value>終端</value>
+    <value>終端機</value>
   </data>
   <data name="Terminal.View.New" xml:space="preserve">
-    <value>新增終端</value>
+    <value>新增終端機</value>
   </data>
   <data name="Terminal.View.Next" xml:space="preserve">
-    <value>下一個終端</value>
+    <value>下一個終端機</value>
   </data>
   <data name="Terminal.View.Previous" xml:space="preserve">
-    <value>上一個終端</value>
+    <value>上一個終端機</value>
   </data>
   <data name="Terminal.View.Rename" xml:space="preserve">
-    <value>重新命名終端...</value>
+    <value>重新命名終端機...</value>
   </data>
   <data name="Terminal.SendTo" xml:space="preserve">
-    <value>傳送到終端</value>
+    <value>傳送到終端機</value>
   </data>
   <data name="Terminal.Toolbar.New" xml:space="preserve">
-    <value>新增終端</value>
+    <value>新增終端機</value>
   </data>
   <data name="Terminal.Toolbar.Split" xml:space="preserve">
-    <value>左右分割終端</value>
+    <value>左右分割終端機</value>
   </data>
   <data name="Edit.Format.SurroundWith" xml:space="preserve">
     <value>用…包圍</value>
@@ -10294,10 +10295,10 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>所有項目類型</value>
   </data>
   <data name="FormsDesigner.DesignerStartupFailed" xml:space="preserve">
-    <value>無法啟動 WinForms 設計器：{0}</value>
+    <value>無法啟動 WinForms 設計工具：{0}</value>
   </data>
   <data name="FormsDesigner.LoadDesignerFailed" xml:space="preserve">
-    <value>載入設計器失敗：{0}</value>
+    <value>載入設計工具失敗：{0}</value>
   </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>正在啟動 {0} 設計宿主…</value>
@@ -10516,7 +10517,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>擷取快照</value>
   </data>
   <data name="AddIns.Profiler.Attach.Title" xml:space="preserve">
-    <value>將分析器附加到處理序</value>
+    <value>將分析器附加至處理序</value>
   </data>
   <data name="AddIns.Profiler.Capture.Failed" xml:space="preserve">
     <value>分析失敗：{0}</value>
@@ -10546,7 +10547,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>分析器擷取檔 (*.nettrace)</value>
   </data>
   <data name="AddIns.Profiler.Menu.AttachCpu" xml:space="preserve">
-    <value>將 CPU 分析器附加到處理序…</value>
+    <value>將 CPU 分析器附加至處理序…</value>
   </data>
   <data name="AddIns.Profiler.Menu.CaptureHeap" xml:space="preserve">
     <value>擷取受控堆積快照…</value>
@@ -10822,7 +10823,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>已匯出到 {0}。</value>
   </data>
   <data name="AddIns.Profiler.Menu.AttachAllocation" xml:space="preserve">
-    <value>將配置分析器附加到處理序…</value>
+    <value>將配置分析器附加至處理序…</value>
   </data>
   <data name="AddIns.Profiler.Attach.AllocationPrompt" xml:space="preserve">
     <value>選擇要記錄配置情況的執行中 .NET 處理序：</value>
@@ -11239,16 +11240,16 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>深度整合</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.EnableCheckBox" xml:space="preserve">
-    <value>使用 macOS 選單列，並把標題列合進視窗</value>
+    <value>使用 macOS 功能表列，並把標題列合進視窗</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.Description" xml:space="preserve">
-    <value>選單移到螢幕最上方的選單列；視窗的關閉、最小化、縮放按鈕放進視窗自己的第一列，節省空間。立即生效。</value>
+    <value>功能表移到螢幕最上方的功能表列；視窗的關閉、最小化、縮放按鈕放進視窗自己的第一列，節省空間。立即生效。</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.BackdropCheckBox" xml:space="preserve">
     <value>毛玻璃視窗背景</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.BackdropDescription" xml:space="preserve">
-    <value>標題列、工具列和窗格之間的縫隙會隱約透出桌面。程式碼編輯器、選單和清單保持不透明。開啟後需重新啟動 OpenDevelop 才生效；其他變更立即生效。</value>
+    <value>標題列、工具列和窗格之間的縫隙會隱約透出桌面。程式碼編輯器、功能表和清單保持不透明。開啟後需重新啟動 OpenDevelop 才生效；其他變更立即生效。</value>
   </data>
   <data name="Dialog.Options.IDEOptions.MacWindowIntegration.NativeTextCheckBox" xml:space="preserve">
     <value>以 macOS 的方式繪製文字</value>
