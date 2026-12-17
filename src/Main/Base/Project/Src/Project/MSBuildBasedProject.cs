@@ -1441,6 +1441,25 @@ namespace ICSharpCode.SharpDevelop.Project
 		}
 		
 		/// <summary>
+		/// Whether files that appeared in or left the project directory changed what the project's wildcards include, so that
+		/// <see cref="CreateItemsListFromMSBuild"/> is needed. This method is thread-safe; it may evaluate the project, which
+		/// the main thread then need not do.
+		/// </summary>
+		internal bool AreWildcardItemsOutOfDate()
+		{
+			using (var c = OpenCurrentConfiguration()) {
+				if (c.Project == currentlyOpenProject && ProjectTreeChangedSince(currentlyOpenEvaluatedAt)) {
+					currentlyOpenEvaluatedAt = DateTime.UtcNow;
+					c.Project.MarkDirty();
+					c.Project.ReevaluateIfNecessary();
+				}
+				static (string, string) Key(string itemType, string include) => (itemType, include.Replace('\\', '/'));
+				return !items.Select(item => Key(item.ItemType.ItemName, item.Include)).ToHashSet()
+					.SetEquals(c.Project.AllEvaluatedItems.Select(item => Key(item.ItemType, item.EvaluatedInclude)));
+			}
+		}
+
+		/// <summary>
 		/// re-creates the list of project items and the list of available item types
 		/// </summary>
 		internal void CreateItemsListFromMSBuild()

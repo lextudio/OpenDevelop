@@ -1,6 +1,9 @@
 #nullable enable
+using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using ICSharpCode.SharpDevelop.Project;
 using Microsoft.VisualStudio.ProjectSystem;
@@ -58,13 +61,13 @@ internal sealed partial class ProjectBrowserNodeModel : INotifyPropertyChanged
 
     public ProjectBrowserNodeKind Kind { get; }
 
-    public ISolutionItem? BoundItem { get; }
+    public ISolutionItem? BoundItem { get; private set; }
 
-    public IProjectTree? BoundProjectTree { get; }
+    public IProjectTree? BoundProjectTree { get; private set; }
 
-    public string? ProjectPathHint { get; }
+    public string? ProjectPathHint { get; private set; }
 
-    public string? IncludeHint { get; }
+    public string? IncludeHint { get; private set; }
 
     private bool isExpanded;
 
@@ -90,16 +93,55 @@ internal sealed partial class ProjectBrowserNodeModel : INotifyPropertyChanged
             child.SetExpandedRecursive(expanded);
     }
 
-    public List<ProjectBrowserNodeModel> Children { get; } = new();
+    public NodeCollection Children { get; } = new();
+
+    public sealed class NodeCollection : ObservableCollection<ProjectBrowserNodeModel>
+    {
+        /// <summary>Sorts while the tree is built: raises no event.</summary>
+        public void Sort(Comparison<ProjectBrowserNodeModel> comparison) => ((List<ProjectBrowserNodeModel>)Items).Sort(comparison);
+    }
+
+    /// <summary>Whether <see cref="MergeFrom"/> can make this node show what <paramref name="other"/> shows.</summary>
+    public bool IsSameNode(ProjectBrowserNodeModel other)
+        => Kind == other.Kind && Name == other.Name && FullPath == other.FullPath && IsDirectory == other.IsDirectory
+            && IsUnavailable == other.IsUnavailable && UnavailableReason == other.UnavailableReason;
+
+    /// <summary>
+    /// Brings this node and its children up to date with a newly built tree. Nodes in both trees stay the same objects, so
+    /// the view keeps what is expanded and selected and where it is scrolled to.
+    /// </summary>
+    public void MergeFrom(ProjectBrowserNodeModel updated)
+    {
+        BoundItem = updated.BoundItem;
+        BoundProjectTree = updated.BoundProjectTree;
+        ProjectPathHint = updated.ProjectPathHint;
+        IncludeHint = updated.IncludeHint;
+
+        static (ProjectBrowserNodeKind, string, string) Key(ProjectBrowserNodeModel node) => (node.Kind, node.Name, node.FullPath);
+        var keys = updated.Children.Select(Key).ToHashSet();
+        for (int i = Children.Count - 1; i >= 0; i--)
+            if (!keys.Contains(Key(Children[i])))
+                Children.RemoveAt(i);
+        for (int i = 0; i < updated.Children.Count; i++) {
+            var child = updated.Children[i];
+            int existing = i;
+            while (existing < Children.Count && !Children[existing].IsSameNode(child))
+                existing++;
+            if (existing == Children.Count) {
+                Children.Insert(i, child);
+            } else {
+                if (existing != i)
+                    Children.Move(existing, i);
+                Children[i].MergeFrom(child);
+            }
+        }
+        while (Children.Count > updated.Children.Count)
+            Children.RemoveAt(Children.Count - 1);
+    }
 
     public event PropertyChangedEventHandler PropertyChanged;
 
     /// <summary>Raises <see cref="PropertyChanged"/> for the given property name.</summary>
     public void NotifyPropertyChanged([CallerMemberName] string propertyName = null)
         => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-
-    public ProjectBrowserNodeContext ToContext()
-    {
-        return new ProjectBrowserNodeContext(Name, FullPath, IsDirectory, Kind, BoundItem, BoundProjectTree, ProjectPathHint, IncludeHint);
-    }
 }

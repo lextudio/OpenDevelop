@@ -1,0 +1,31 @@
+#nullable enable
+namespace ICSharpCode.SharpDevelop.Services;
+
+internal enum ProjectBrowserNodeKind
+{
+    Unknown,
+    Solution,
+    Project,
+    Folder,
+    File,
+    DependenciesFolder,
+    ReferencesFolder,
+    PackagesFolder,
+    Reference,
+    ProjectReference,
+    PackageReference,
+    LinkedFile,
+    MissingFile,
+    GhostFile,
+    GhostFolder,
+    /// <summary>A solution folder (virtual; exists only in the .sln/.slnx).</summary>
+    SolutionFolder,
+    /// <summary>A file listed in a solution folder ("solution item"), not part of any project.</summary>
+    SolutionItem,
+    WorkspaceFolder,
+    WorkspaceFile,
+    /// <summary>The "npm scripts" group of a Node folder workspace (virtual; lists package.json "scripts").</summary>
+    NpmScriptsFolder,
+    /// <summary>One package.json script. FullPath is the package.json that declares it.</summary>
+    NpmScript
+}

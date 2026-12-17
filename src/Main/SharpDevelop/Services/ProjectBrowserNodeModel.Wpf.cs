@@ -23,4 +23,9 @@ internal sealed partial class ProjectBrowserNodeModel
         NotifyPropertyChanged(nameof(SourceControlOverlayIcon));
         NotifyPropertyChanged(nameof(OverlayStatusKey));
     }
+
+    public ProjectBrowserNodeContext ToContext()
+    {
+        return new ProjectBrowserNodeContext(Name, FullPath, IsDirectory, Kind, BoundItem, BoundProjectTree, ProjectPathHint, IncludeHint);
+    }
 }

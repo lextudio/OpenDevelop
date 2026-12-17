@@ -7,6 +7,7 @@
 // to do so, subject to the following conditions:
 
 using System;
+using System.Collections.Generic;
 
 namespace ICSharpCode.SharpDevelop.Project
 {
@@ -64,6 +65,17 @@ namespace ICSharpCode.SharpDevelop.Project
 		public ProjectTreeChangedMessageEventArgs(IProject project) => Project = project;
 		/// <summary>The project that changed, or null when it is not specific to one.</summary>
 		public IProject Project { get; }
+	}
+
+	/// <summary>
+	/// Files were created, deleted or renamed in the directories of the open solution's projects. Sent on the main thread,
+	/// after the items of <see cref="Projects"/> were read again.
+	/// </summary>
+	public sealed class ProjectFilesChangedMessageEventArgs : EventArgs
+	{
+		public ProjectFilesChangedMessageEventArgs(IReadOnlyList<IProject> projects) => Projects = projects;
+		/// <summary>The projects whose files these are; empty if no project includes them.</summary>
+		public IReadOnlyList<IProject> Projects { get; }
 	}
 
 	/// <summary>

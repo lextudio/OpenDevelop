@@ -44,6 +44,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     private Task currentTreeRefresh = Task.CompletedTask;
     private readonly IDisposable solutionOpenedSubscription;
     private readonly IDisposable solutionClosedSubscription;
+    private readonly IDisposable filesChangedSubscription;
     private IModelCollection<IProject>? observedProjects;
     private bool showUnloadedInFilter;
     private string? showUnloadedFilterKey;
@@ -76,6 +77,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
 
         solutionOpenedSubscription = MessageBus<SolutionOpenedMessageEventArgs>.Subscribe(OnSolutionOpenedForFilterState);
         solutionClosedSubscription = MessageBus<SolutionClosedMessageEventArgs>.Subscribe(ProjectServiceChanged);
+        filesChangedSubscription = MessageBus<ProjectFilesChangedMessageEventArgs>.Subscribe(ProjectFilesChanged);
         JavaScriptFolderWorkspace.Changed += ProjectServiceChanged;
         SD.ProjectService.ProjectItemAdded += ProjectServiceChanged;
         SD.ProjectService.LoadingSolutionChanged += ProjectServiceLoadingSolutionChanged;
@@ -251,6 +253,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         Interlocked.Increment(ref treeRefreshVersion);
         solutionOpenedSubscription.Dispose();
         solutionClosedSubscription.Dispose();
+        filesChangedSubscription.Dispose();
         JavaScriptFolderWorkspace.Changed -= ProjectServiceChanged;
         SD.ProjectService.ProjectItemAdded -= ProjectServiceChanged;
         SD.ProjectService.ProjectItemRemoved -= ProjectServiceChanged;
@@ -384,11 +387,21 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         } while (refresh != currentTreeRefresh);
     }
 
-    private void RefreshSolutionTree()
+    // Files came or went on disk: the user did not ask for this refresh, so it must not disturb what they see.
+    private void ProjectFilesChanged(object sender, ProjectFilesChangedMessageEventArgs e)
+    {
+        // Show All Files also lists what no project includes.
+        if (e.Projects.Count > 0 || ShowAllFiles)
+            RefreshSolutionTree(keepNodes: true);
+    }
+
+    private void RefreshSolutionTree() => RefreshSolutionTree(keepNodes: false);
+
+    private void RefreshSolutionTree(bool keepNodes)
     {
         var dispatcher = Application.Current?.Dispatcher;
         if (dispatcher != null && !dispatcher.CheckAccess()) {
-            _ = dispatcher.BeginInvoke(new Action(RefreshSolutionTree));
+            _ = dispatcher.BeginInvoke(new Action(() => RefreshSolutionTree(keepNodes)));
             return;
         }
 
@@ -403,9 +416,11 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         var includeAllFiles = ShowAllFiles;
         var gitStatusRoots = solution != null ? ProjectBrowserTreeBuilder.GetGitStatusRoots(solution) : Array.Empty<string>();
         int refreshVersion = Interlocked.Increment(ref treeRefreshVersion);
-        RootNodes.Clear();
-        SelectedNode = null;
-        IsLoading = solution != null || folder != null;
+        if (!keepNodes || RootNodes.Count == 0) {
+            RootNodes.Clear();
+            SelectedNode = null;
+            IsLoading = solution != null || folder != null;
+        }
 
         currentTreeRefresh = BuildSolutionTreeAsync(solution, folder, includeAllFiles, gitStatusRoots, refreshVersion);
     }
@@ -445,7 +460,13 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
                         return;
                     }
                     if (root != null) {
-                        RootNodes.Add(root);
+                        if (RootNodes.Count == 1 && RootNodes[0].IsSameNode(root)) {
+                            RootNodes[0].MergeFrom(root);
+                            RefreshOverlayRecursive(RootNodes[0]);
+                        } else {
+                            RootNodes.Clear();
+                            RootNodes.Add(root);
+                        }
                     }
                     IsLoading = false;
                 });

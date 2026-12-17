@@ -214,6 +214,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 
 		static ICSharpCode.SharpDevelop.LanguageServices.CSharpLanguageServiceHost csharpLanguageService;
 
+		static ICSharpCode.SharpDevelop.Project.ProjectFilesMonitor projectFilesMonitor;
+
 		static ICSharpCode.SharpDevelop.LanguageServices.CSharpLanguageServiceHost StartCSharpLanguageService()
 		{
 			var host = new ICSharpCode.SharpDevelop.LanguageServices.CSharpLanguageServiceHost();
@@ -230,6 +232,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			// C# is built in: its service is up before any extension starts, so they find .cs served.
 			try {
 				csharpLanguageService ??= StartCSharpLanguageService();
+				projectFilesMonitor ??= new ICSharpCode.SharpDevelop.Project.ProjectFilesMonitor();
 			} catch (Exception ex) {
 				SD.MessageService.ShowException(ex);
 			}

@@ -341,6 +341,15 @@ Two `.slnx` bugs surfaced on the way, both pre-existing:
 Also: `TryRemoveProject` only edited the in-memory model, so removing a project from a solution was
 never written to disk; `RemoveFromProject` now saves the solution afterwards.
 
+### Files changed outside the IDE
+
+`ProjectFilesMonitor` watches the directories of the open solution's projects (`ProjectDirectoryWatcher`: one
+recursive watcher per outermost directory, without `bin`, `obj`, `node_modules` and hidden folders) and waits
+500 ms for quiet. If the wildcards of a project now include something else, its items are created again, and
+`ProjectFilesChangedMessageEventArgs` makes the language service load the project's new file list and the Projects
+pad build a new tree. That tree is merged into the shown one (`ProjectBrowserNodeModel.MergeFrom`), so expansion,
+selection and scroll position stay; every other refresh still replaces the tree.
+
 ## Non-goals for this pass
 
 - Full VS MEF composition fidelity (per-project-scoped composition is intentionally simplified via

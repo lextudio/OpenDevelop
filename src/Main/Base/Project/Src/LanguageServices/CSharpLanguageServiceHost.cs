@@ -28,6 +28,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 		IDisposable solutionClosedSubscription;
 		IDisposable projectReloadedSubscription;
 		IDisposable outputTypeChangedSubscription;
+		IDisposable filesChangedSubscription;
 		IProjectService projectService;
 		IBuildService buildService;
 		LanguageServiceRegistry registry;
@@ -66,6 +67,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			solutionClosedSubscription = MessageBus<SolutionClosedMessageEventArgs>.Subscribe(OnSolutionClosed);
 			projectReloadedSubscription = MessageBus<ProjectReloadedMessageEventArgs>.Subscribe(OnProjectReloaded);
 			outputTypeChangedSubscription = MessageBus<ProjectOutputTypeChangedMessageEventArgs>.Subscribe(OnProjectOutputTypeChanged);
+			filesChangedSubscription = MessageBus<ProjectFilesChangedMessageEventArgs>.Subscribe((_, e) => {
+				if (e.Projects.Count > 0)
+					PushProjects(e.Projects, onlyChanged: true);
+			});
 			buildService = SD.GetService<IBuildService>();
 			if (buildService != null)
 				buildService.BuildFinished += OnBuildFinished;
@@ -426,6 +431,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			solutionClosedSubscription?.Dispose();
 			projectReloadedSubscription?.Dispose();
 			outputTypeChangedSubscription?.Dispose();
+			filesChangedSubscription?.Dispose();
 			if (buildService != null)
 				buildService.BuildFinished -= OnBuildFinished;
 			registration?.Dispose();

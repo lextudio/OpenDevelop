@@ -45,35 +45,6 @@ internal enum ProjectBrowserNodeState
     FilteredSolution = 1 << 24
 }
 
-internal enum ProjectBrowserNodeKind
-{
-    Unknown,
-    Solution,
-    Project,
-    Folder,
-    File,
-    DependenciesFolder,
-    ReferencesFolder,
-    PackagesFolder,
-    Reference,
-    ProjectReference,
-    PackageReference,
-    LinkedFile,
-    MissingFile,
-    GhostFile,
-    GhostFolder,
-    /// <summary>A solution folder (virtual; exists only in the .sln/.slnx).</summary>
-    SolutionFolder,
-    /// <summary>A file listed in a solution folder ("solution item"), not part of any project.</summary>
-    SolutionItem,
-    WorkspaceFolder,
-    WorkspaceFile,
-    /// <summary>The "npm scripts" group of a Node folder workspace (virtual; lists package.json "scripts").</summary>
-    NpmScriptsFolder,
-    /// <summary>One package.json script. FullPath is the package.json that declares it.</summary>
-    NpmScript
-}
-
 // GitFileStatus now lives in the Base layer (Main/Base/Project/Src/Services/ProjectBrowser/
 // GitStatusService.cs) alongside GitStatusService itself - GitAddIn only references Base, not this
 // App-layer project, so a type it needs can't live here.
