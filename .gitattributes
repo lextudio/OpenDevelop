@@ -1,3 +1,5 @@
 *.cs text diff=csharp
 *.sln text eol=crlf
 *.csproj text eol=crlf
+
+build/windows/setup/*.exe binary

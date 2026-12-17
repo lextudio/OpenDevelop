@@ -10,7 +10,7 @@
 
 Download a package for your platform from [GitHub Releases](https://github.com/lextudio/OpenDevelop/releases). Check the release notes for the runtime requirement, platform availability and known issues; a particular release may omit a platform.
 
-- **Windows:** extract `OpenDevelop-win.7z` and run `OpenDevelop.exe` (x64) or `OpenDevelopARM64.exe` (ARM64). See [Windows prerequisites and troubleshooting](WINDOWS.md), including how to run with a portable .NET runtime.
+- **Windows 11:** run `OpenDevelop-setup.exe`. It downloads the latest release (or the newest pre-release, if you tick the box), asks where to install it, and can update or remove it later; a folder in your user profile needs no administrator rights. Prefer a manual install? Extract `OpenDevelop-win.7z` and run `OpenDevelop.exe` (x64) or `OpenDevelopARM64.exe` (ARM64). See [Windows prerequisites and troubleshooting](WINDOWS.md), including how to run with a portable .NET runtime.
 - **macOS ARM64:** open the DMG and copy OpenDevelop to Applications. The release notes describe the quarantine step if macOS blocks the app.
 - **Linux x64 / ARM64:** extract the matching `OpenDevelop-linux-<architecture>.tar.xz` and run `OpenDevelop` inside it. See [Linux prerequisites and troubleshooting](LINUX.md).
 

@@ -7,8 +7,9 @@ name: Release
 # download.
 #
 # Conventions carried over from the manual releases (v5.6.0 - v5.6.3): the title is the tag, the assets keep the fixed names
-# OpenDevelop-win.7z, OpenDevelop-macos.dmg, OpenDevelop-linux-x64.tar.xz and OpenDevelop-linux-arm64.tar.xz (so
-# releases/latest/download/<name> stays a stable link), and the notes follow .github/release-notes.template.md. A tag with a
+# OpenDevelop-win.7z, OpenDevelop-setup.exe (the Windows installer and updater), OpenDevelop-macos.dmg, OpenDevelop-linux-x64.tar.xz
+# and OpenDevelop-linux-arm64.tar.xz (so releases/latest/download/<name> stays a stable link; the setup program and the IDE's updater
+# download OpenDevelop-win.7z from exactly that address), and the notes follow .github/release-notes.template.md. A tag with a
 # suffix (v5.6.5-rc1) becomes a prerelease, which makes it a safe dry run. Put the "Changes since" bullets in
 # doc/releases/<tag>.md before tagging. A manual dispatch is a rehearsal: it builds and verifies every distribution from
 # the chosen ref, skips the tag checks and drafts nothing.
@@ -173,10 +174,25 @@ jobs:
           rem No gh credential can read the lextudio feed with this ephemeral token; NuGet restores
           rem the same closure from GitHub Packages with the credential the job env provides.
           dist.windows.bat --skip-feed-sync
+      # OpenDevelop-setup.exe is built and signed once, outside this workflow (https://github.com/lextudio/opendevelop-setup,
+      # build/windows/setup/README.md), so this only refuses a file that is not validly signed and then ships it unchanged next
+      # to the 7z. A signature that Windows rejects would show users a SmartScreen warning on the very first download.
+      - name: Check the signed Windows installer
+        shell: pwsh
+        run: |
+          $setup = Join-Path $PWD 'build/windows/setup/OpenDevelop-setup.exe'
+          if (-not (Test-Path $setup)) { throw "$setup is missing." }
+          $sig = Get-AuthenticodeSignature -LiteralPath $setup
+          if ($sig.Status -ne 'Valid') { throw "OpenDevelop-setup.exe is not validly signed: $($sig.Status) $($sig.StatusMessage)" }
+          if (-not $sig.TimeStamperCertificate) { throw 'OpenDevelop-setup.exe has no timestamp, so its signature would expire with the certificate.' }
+          Write-Host "signed by $($sig.SignerCertificate.Subject), timestamp $($sig.TimeStamperCertificate.Subject)"
+          Copy-Item -LiteralPath $setup -Destination (Join-Path $PWD 'OpenDevelop-setup.exe')
       - uses: actions/upload-artifact@v7
         with:
           name: release-windows
-          path: OpenDevelop-win.7z
+          path: |
+            OpenDevelop-win.7z
+            OpenDevelop-setup.exe
           if-no-files-found: error
 
   # macOS builds and checks in one job (see the header). The build is Release; dist.macos.sh verifies that the bundle renders
@@ -400,7 +416,7 @@ jobs:
         run: |
           set -euo pipefail
           ls -l artifacts/release
-          assets=(OpenDevelop-win.7z OpenDevelop-linux-x64.tar.xz OpenDevelop-linux-arm64.tar.xz)
+          assets=(OpenDevelop-win.7z OpenDevelop-setup.exe OpenDevelop-linux-x64.tar.xz OpenDevelop-linux-arm64.tar.xz)
           if [[ "${{ needs.prepare.outputs.skipped }}" == *macos-arm64* ]]; then
             printf '\n> **macOS is not part of this release:** the macOS ARM64 build was skipped (no macOS runners). There is no OpenDevelop-macos.dmg for this tag.\n' >> release-notes.md
           else

@@ -424,10 +424,18 @@ Layout, so a change goes in the right place:
 
 `.github/workflows/release.yml` publishes; pushing a tag is the only trigger. It carries the conventions of the manual
 releases v5.6.0 - v5.6.3, so keep them: the title is the tag (`v5.6.4`, not `OpenDevelop v5.6.4`), the assets keep the
-**fixed names** `OpenDevelop-win.7z`, `OpenDevelop-macos.dmg`, `OpenDevelop-linux-x64.tar.xz` and
+**fixed names** `OpenDevelop-win.7z`, `OpenDevelop-setup.exe`, `OpenDevelop-macos.dmg`, `OpenDevelop-linux-x64.tar.xz` and
 `OpenDevelop-linux-arm64.tar.xz` (a versioned name would break
 `releases/latest/download/<name>`), and the notes follow `.github/release-notes.template.md` (badge, "Changes since",
 Highlight, Known issues, Full Changelog).
+
+- `OpenDevelop-setup.exe` is the Windows installer and updater. It is built and signed once, outside this repository's
+  workflows (source: `lextudio/opendevelop-setup`), and the signed file is committed as `build/windows/setup/OpenDevelop-setup.exe`
+  (its README records the source commit and hashes). `release.yml` only refuses a file without a valid, timestamped signature
+  and attaches it unchanged; it never builds or signs it. To ship a new setup: build it there, sign it, replace the file and
+  update the README in one commit. The program downloads `OpenDevelop-win.7z` from `releases/latest/download/` (or the
+  releases API for a pre-release) and checks it against the SHA-256 digest GitHub reports for the asset, so no checksum file
+  is published. `doc/technotes/windows-setup.md` has the design.
 
 - The workflow checks the tag first: `vMAJOR.MINOR.PATCH[-suffix]`, on `master`, at least one **release-grade** `ci.yml` run
   for that exact commit (one that uploaded the `release-grade` artifact: no `through_batch`/`platforms` narrowing, and whatever it skipped via `CI_SKIP_PLATFORMS` the release skips too, the plan

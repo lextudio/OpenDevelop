@@ -1,11 +1,30 @@
 Launching OpenDevelop on Windows
 ================================
 
-The Windows package is one `OpenDevelop-win.7z` for x64 and ARM64. Extract it and run
+The Windows package is one `OpenDevelop-win.7z` for x64 and ARM64. To install without setup.exe, extract it and run
 `OpenDevelop.exe` on x64, or `OpenDevelopARM64.exe` on ARM64. Windows 11 extracts `.7z` natively;
 older Windows needs [7-Zip](https://www.7-zip.org/). Extract to a folder you can write to, and keep
 the launcher next to the rest of the files: it refuses to start when `OpenDevelop.dll` is not in its
 own folder. The rest of this page lists what usually goes wrong first.
+
+Install with setup.exe
+----------------------
+
+On Windows 11 the easiest way is `OpenDevelop-setup.exe`, a small signed program on the release page (the link
+`releases/latest/download/OpenDevelop-setup.exe` always points to the newest one). It needs an internet connection and
+does the following:
+
+- Finds the latest release on GitHub, or the newest pre-release when you tick the box, and shows its version.
+- Downloads `OpenDevelop-win.7z` and checks it against the SHA-256 digest GitHub reports for that file. If the GitHub CLI
+  (`gh`) is installed and signed in, it is used, which avoids GitHub's anonymous rate limit.
+- Asks for the folder, by default `%LOCALAPPDATA%\Programs\OpenDevelop`. A folder in your profile needs no administrator
+  rights; a folder such as `Program Files` shows the Windows permission prompt, and the installation is then for all users.
+- Unpacks it, and lists the installation in **Settings > Apps** so that Windows can remove it. Running `setup.exe` again
+  updates the installation in place; your settings are kept.
+
+It does not install the .NET runtime or an SDK: it warns when the runtime is missing, and the sections below apply.
+For scripts, `setup.exe /S /D D:\OpenDevelop` installs silently, `/prerelease` takes the newest pre-release, `/T v6.0.0`
+takes one release, and `setup.exe /uninstall` removes it. Without internet access, use the 7z described next.
 
 Missing .NET Runtime
 --------------------
