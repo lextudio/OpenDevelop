@@ -11650,6 +11650,24 @@ Stol bare på mappen hvis du vet hvor den kommer fra.</value>
   <data name="Translator.Replace.NoMatch" xml:space="preserve">
     <value>Ingenting å erstatte i de viste oversettelsene.</value>
   </data>
+  <data name="Translator.Languages" xml:space="preserve">
+    <value>Alle språk</value>
+  </data>
+  <data name="Translator.Language" xml:space="preserve">
+    <value>Språk</value>
+  </data>
+  <data name="Translator.Progress" xml:space="preserve">
+    <value>Fremdrift</value>
+  </data>
+  <data name="Translator.Open" xml:space="preserve">
+    <value>Åpne</value>
+  </data>
+  <data name="Translator.Reference" xml:space="preserve">
+    <value>Referansespråk:</value>
+  </data>
+  <data name="Translator.NoReference" xml:space="preserve">
+    <value>(ingen)</value>
+  </data>
   <data name="Translator.Problem.Terminology" xml:space="preserve">
     <value>Feil term</value>
   </data>

@@ -72,7 +72,7 @@ public static class TranslationsDevFlowActions
 			total = model.Total, translated = model.TranslatedCount, fuzzy = model.FuzzyCount, untranslated = model.UntranslatedCount,
 			obsolete = model.ObsoleteCount, problems = model.ProblemCount, glossaryTerms = model.Glossary.Terms.Count, summary = view.EditorModel.Summary, error = view.EditorModel.Error, percent = model.PercentComplete, listedRows = view.ListedRowCount, columns = view.ColumnHeaders,
 			rowCount = model.VisibleRows.Count,
-			rows = model.VisibleRows.Skip(offset).Take(limit).Select(r => new { source = r.Source, context = r.Context, translation = r.Translation, state = r.State.ToString(), fuzzy = r.IsFuzzy, comment = r.TranslatorComment, readOnly = r.IsReadOnly, accepted = r.IsAccepted, problems = r.Problems.Select(p => p.Detail.Length == 0 ? p.Kind.ToString() : p.Kind + " " + p.Detail) })
+			rows = model.VisibleRows.Skip(offset).Take(limit).Select(r => new { source = r.Source, context = r.Context, translation = r.Translation, reference = r.Reference, state = r.State.ToString(), fuzzy = r.IsFuzzy, comment = r.TranslatorComment, readOnly = r.IsReadOnly, accepted = r.IsAccepted, problems = r.Problems.Select(p => p.Detail.Length == 0 ? p.Kind.ToString() : p.Kind + " " + p.Detail) })
 		});
 	}
 
@@ -152,6 +152,38 @@ public static class TranslationsDevFlowActions
 		if (view is not { Model.ComparesEntries: true }) return JsonSerializer.Serialize(new { success = false });
 		view.EditorModel.OpenGlossaryFile();
 		return JsonSerializer.Serialize(new { success = view.EditorModel.Error.Length == 0, path = view.EditorModel.FilePath + TranslationGlossary.FileExtension });
+	}
+
+	[DevFlowAction("od.translator.languages", Description = "List all languages of the active translator view's file with their progress, as its All languages button does")]
+	public static async Task<string> Languages()
+	{
+		var view = Translator();
+		if (view == null) return JsonSerializer.Serialize(new { success = false });
+		var editor = view.EditorModel;
+		editor.ShowsLanguages = true;
+		await editor.LoadLanguagesAsync();
+		var languages = editor.Languages.Select(l => l.Progress).ToList();
+		var rowsShown = view.Grid.Visibility == Visibility.Visible;
+		editor.ShowsLanguages = false;
+		return JsonSerializer.Serialize(new { success = true, rowsShown, languages });
+	}
+
+	[DevFlowAction("od.translator.open-language", Description = "Open another language of the active translator view's file in its translator, as the Open button in the list of languages does")]
+	public static string OpenLanguage(string language)
+	{
+		var path = Translator() is { } view ? TranslationLanguages.FilesOf(view.EditorModel.FilePath).FirstOrDefault(f => TranslationLanguages.LanguageOf(f) == language) : null;
+		if (path != null) TranslatorEditorModel.ShowTranslator(path);
+		return JsonSerializer.Serialize(new { success = path != null, path });
+	}
+
+	[DevFlowAction("od.translator.reference", Description = "Show another language's translations beside the source in the active translator view; an empty language shows none")]
+	public static string Reference(string language = "")
+	{
+		var editor = Translator()?.EditorModel;
+		int index = editor == null ? -1 : language.Length == 0 ? 0 : Array.IndexOf(editor.ReferenceNames, language, 1);
+		if (index < 0) return JsonSerializer.Serialize(new { success = false });
+		editor!.ReferenceIndex = index;
+		return JsonSerializer.Serialize(new { success = true });
 	}
 
 	[DevFlowAction("od.translator.filter", Description = "Show a filter (All, NeedsWork, Untranslated, Fuzzy, Translated, Obsolete, Problems, SameAsSource, or one kind of problem such as MissingAccessKey) and a search text in the active translator view")]

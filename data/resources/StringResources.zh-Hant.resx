@@ -11616,6 +11616,24 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="Translator.Replace.NoMatch" xml:space="preserve">
     <value>列出的譯文中沒有可取代的內容。</value>
   </data>
+  <data name="Translator.Languages" xml:space="preserve">
+    <value>所有語言</value>
+  </data>
+  <data name="Translator.Language" xml:space="preserve">
+    <value>語言</value>
+  </data>
+  <data name="Translator.Progress" xml:space="preserve">
+    <value>進度</value>
+  </data>
+  <data name="Translator.Open" xml:space="preserve">
+    <value>開啟</value>
+  </data>
+  <data name="Translator.Reference" xml:space="preserve">
+    <value>參照語言：</value>
+  </data>
+  <data name="Translator.NoReference" xml:space="preserve">
+    <value>（無）</value>
+  </data>
   <data name="Translator.Problem.Terminology" xml:space="preserve">
     <value>用詞不符合詞彙表</value>
   </data>

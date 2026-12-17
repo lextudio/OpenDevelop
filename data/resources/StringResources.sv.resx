@@ -11658,6 +11658,24 @@ Lita på mappen endast om du vet var den kommer ifrån.</value>
   <data name="Translator.Replace.NoMatch" xml:space="preserve">
     <value>Det finns inget att ersätta i de visade översättningarna.</value>
   </data>
+  <data name="Translator.Languages" xml:space="preserve">
+    <value>Alla språk</value>
+  </data>
+  <data name="Translator.Language" xml:space="preserve">
+    <value>Språk</value>
+  </data>
+  <data name="Translator.Progress" xml:space="preserve">
+    <value>Förlopp</value>
+  </data>
+  <data name="Translator.Open" xml:space="preserve">
+    <value>Öppna</value>
+  </data>
+  <data name="Translator.Reference" xml:space="preserve">
+    <value>Referensspråk:</value>
+  </data>
+  <data name="Translator.NoReference" xml:space="preserve">
+    <value>(inget)</value>
+  </data>
   <data name="Translator.Problem.Terminology" xml:space="preserve">
     <value>Fel term</value>
   </data>

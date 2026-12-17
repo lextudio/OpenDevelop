@@ -11665,6 +11665,24 @@ Vertrauen Sie dem Ordner nur, wenn Sie wissen, woher er stammt.</value>
   <data name="Translator.Replace.NoMatch" xml:space="preserve">
     <value>In den angezeigten Übersetzungen gibt es nichts zu ersetzen.</value>
   </data>
+  <data name="Translator.Languages" xml:space="preserve">
+    <value>Alle Sprachen</value>
+  </data>
+  <data name="Translator.Language" xml:space="preserve">
+    <value>Sprache</value>
+  </data>
+  <data name="Translator.Progress" xml:space="preserve">
+    <value>Fortschritt</value>
+  </data>
+  <data name="Translator.Open" xml:space="preserve">
+    <value>Öffnen</value>
+  </data>
+  <data name="Translator.Reference" xml:space="preserve">
+    <value>Referenzsprache:</value>
+  </data>
+  <data name="Translator.NoReference" xml:space="preserve">
+    <value>(keine)</value>
+  </data>
   <data name="Translator.Problem.Terminology" xml:space="preserve">
     <value>Falscher Begriff</value>
   </data>

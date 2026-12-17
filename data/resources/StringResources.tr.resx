@@ -11656,6 +11656,24 @@ Klasöre yalnızca nereden geldiğini biliyorsanız güvenin.</value>
   <data name="Translator.Replace.NoMatch" xml:space="preserve">
     <value>Listelenen çevirilerde değiştirilecek bir şey yok.</value>
   </data>
+  <data name="Translator.Languages" xml:space="preserve">
+    <value>Tüm diller</value>
+  </data>
+  <data name="Translator.Language" xml:space="preserve">
+    <value>Dil</value>
+  </data>
+  <data name="Translator.Progress" xml:space="preserve">
+    <value>İlerleme</value>
+  </data>
+  <data name="Translator.Open" xml:space="preserve">
+    <value>Aç</value>
+  </data>
+  <data name="Translator.Reference" xml:space="preserve">
+    <value>Başvuru dili:</value>
+  </data>
+  <data name="Translator.NoReference" xml:space="preserve">
+    <value>(yok)</value>
+  </data>
   <data name="Translator.Problem.Terminology" xml:space="preserve">
     <value>Yanlış terim</value>
   </data>

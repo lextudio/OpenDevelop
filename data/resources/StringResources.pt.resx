@@ -11657,6 +11657,24 @@ Confie na pasta apenas se souber de onde veio.</value>
   <data name="Translator.Replace.NoMatch" xml:space="preserve">
     <value>Nada a substituir nas traduções apresentadas.</value>
   </data>
+  <data name="Translator.Languages" xml:space="preserve">
+    <value>Todos os idiomas</value>
+  </data>
+  <data name="Translator.Language" xml:space="preserve">
+    <value>Idioma</value>
+  </data>
+  <data name="Translator.Progress" xml:space="preserve">
+    <value>Progresso</value>
+  </data>
+  <data name="Translator.Open" xml:space="preserve">
+    <value>Abrir</value>
+  </data>
+  <data name="Translator.Reference" xml:space="preserve">
+    <value>Idioma de referência:</value>
+  </data>
+  <data name="Translator.NoReference" xml:space="preserve">
+    <value>(nenhum)</value>
+  </data>
   <data name="Translator.Problem.Terminology" xml:space="preserve">
     <value>Termo incorreto</value>
   </data>

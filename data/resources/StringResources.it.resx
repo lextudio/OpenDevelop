@@ -11664,6 +11664,24 @@ Considera attendibile la cartella solo se sai da dove proviene.</value>
   <data name="Translator.Replace.NoMatch" xml:space="preserve">
     <value>Niente da sostituire nelle traduzioni visualizzate.</value>
   </data>
+  <data name="Translator.Languages" xml:space="preserve">
+    <value>Tutte le lingue</value>
+  </data>
+  <data name="Translator.Language" xml:space="preserve">
+    <value>Lingua</value>
+  </data>
+  <data name="Translator.Progress" xml:space="preserve">
+    <value>Avanzamento</value>
+  </data>
+  <data name="Translator.Open" xml:space="preserve">
+    <value>Apri</value>
+  </data>
+  <data name="Translator.Reference" xml:space="preserve">
+    <value>Lingua di riferimento:</value>
+  </data>
+  <data name="Translator.NoReference" xml:space="preserve">
+    <value>(nessuna)</value>
+  </data>
   <data name="Translator.Problem.Terminology" xml:space="preserve">
     <value>Termine errato</value>
   </data>

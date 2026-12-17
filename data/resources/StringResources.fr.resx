@@ -11641,6 +11641,24 @@ N'approuvez le dossier que si vous savez d'où il provient.</value>
   <data name="Translator.Replace.NoMatch" xml:space="preserve">
     <value>Rien à remplacer dans les traductions affichées.</value>
   </data>
+  <data name="Translator.Languages" xml:space="preserve">
+    <value>Toutes les langues</value>
+  </data>
+  <data name="Translator.Language" xml:space="preserve">
+    <value>Langue</value>
+  </data>
+  <data name="Translator.Progress" xml:space="preserve">
+    <value>Progression</value>
+  </data>
+  <data name="Translator.Open" xml:space="preserve">
+    <value>Ouvrir</value>
+  </data>
+  <data name="Translator.Reference" xml:space="preserve">
+    <value>Langue de référence :</value>
+  </data>
+  <data name="Translator.NoReference" xml:space="preserve">
+    <value>(aucune)</value>
+  </data>
   <data name="Translator.Problem.Terminology" xml:space="preserve">
     <value>Terme incorrect</value>
   </data>

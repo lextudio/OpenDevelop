@@ -11648,6 +11648,24 @@ Složce důvěřujte, jen pokud víte, odkud pochází.</value>
   <data name="Translator.Replace.NoMatch" xml:space="preserve">
     <value>V zobrazených překladech není co nahradit.</value>
   </data>
+  <data name="Translator.Languages" xml:space="preserve">
+    <value>Všechny jazyky</value>
+  </data>
+  <data name="Translator.Language" xml:space="preserve">
+    <value>Jazyk</value>
+  </data>
+  <data name="Translator.Progress" xml:space="preserve">
+    <value>Průběh</value>
+  </data>
+  <data name="Translator.Open" xml:space="preserve">
+    <value>Otevřít</value>
+  </data>
+  <data name="Translator.Reference" xml:space="preserve">
+    <value>Referenční jazyk:</value>
+  </data>
+  <data name="Translator.NoReference" xml:space="preserve">
+    <value>(žádný)</value>
+  </data>
   <data name="Translator.Problem.Terminology" xml:space="preserve">
     <value>Nesprávný termín</value>
   </data>

@@ -11654,6 +11654,24 @@ Vertrouw de map alleen als u weet waar die vandaan komt.</value>
   <data name="Translator.Replace.NoMatch" xml:space="preserve">
     <value>Niets te vervangen in de getoonde vertalingen.</value>
   </data>
+  <data name="Translator.Languages" xml:space="preserve">
+    <value>Alle talen</value>
+  </data>
+  <data name="Translator.Language" xml:space="preserve">
+    <value>Taal</value>
+  </data>
+  <data name="Translator.Progress" xml:space="preserve">
+    <value>Voortgang</value>
+  </data>
+  <data name="Translator.Open" xml:space="preserve">
+    <value>Openen</value>
+  </data>
+  <data name="Translator.Reference" xml:space="preserve">
+    <value>Referentietaal:</value>
+  </data>
+  <data name="Translator.NoReference" xml:space="preserve">
+    <value>(geen)</value>
+  </data>
   <data name="Translator.Problem.Terminology" xml:space="preserve">
     <value>Onjuiste term</value>
   </data>

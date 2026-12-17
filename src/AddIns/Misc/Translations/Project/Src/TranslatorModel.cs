@@ -148,6 +148,10 @@ public sealed class TranslatorRow : INotifyPropertyChanged
 		}
 	}
 
+	/// <summary>The translation in the reference language (<see cref="TranslatorModel.SetReference"/>), or "".</summary>
+	public string Reference => owner.ReferenceOf(Entry);
+	internal void NotifyReference() => Notify(nameof(Reference));
+
 	string? replacement;
 	bool isReplacementSelected;
 
@@ -260,6 +264,19 @@ public sealed class TranslatorModel
 	public TranslationReviews? Reviews => format.Reviews;
 	/// <summary>What the context column is called: "Context" for gettext, "Name" for a resource key.</summary>
 	public string ContextHeader => format.ContextHeader;
+
+	Dictionary<string, string>? reference;
+
+	/// <summary>Shows another language's translations beside the source; null shows none. It outlives a <see cref="Load"/>.</summary>
+	public void SetReference(TranslatorModel? other)
+	{
+		reference = other?.rows.Where(r => !r.Entry.Obsolete && r.Translation.Length > 0).GroupBy(r => r.Entry.Key, StringComparer.Ordinal)
+			.ToDictionary(g => g.Key, g => g.First().Translation, StringComparer.Ordinal);
+		foreach (var row in rows) row.NotifyReference();
+	}
+
+	public bool HasReference => reference != null;
+	internal string ReferenceOf(PoEntry entry) => reference != null && reference.TryGetValue(entry.Key, out var text) ? text : "";
 
 	TranslationGlossary glossary = new TranslationGlossary();
 	Dictionary<string, List<TranslatorRow>>? sameSource;

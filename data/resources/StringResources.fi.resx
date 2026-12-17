@@ -11656,6 +11656,24 @@ Luota kansioon vain, jos tiedät, mistä se on peräisin.</value>
   <data name="Translator.Replace.NoMatch" xml:space="preserve">
     <value>Näytetyissä käännöksissä ei ole korvattavaa.</value>
   </data>
+  <data name="Translator.Languages" xml:space="preserve">
+    <value>Kaikki kielet</value>
+  </data>
+  <data name="Translator.Language" xml:space="preserve">
+    <value>Kieli</value>
+  </data>
+  <data name="Translator.Progress" xml:space="preserve">
+    <value>Edistyminen</value>
+  </data>
+  <data name="Translator.Open" xml:space="preserve">
+    <value>Avaa</value>
+  </data>
+  <data name="Translator.Reference" xml:space="preserve">
+    <value>Vertailukieli:</value>
+  </data>
+  <data name="Translator.NoReference" xml:space="preserve">
+    <value>(ei mitään)</value>
+  </data>
   <data name="Translator.Problem.Terminology" xml:space="preserve">
     <value>Väärä termi</value>
   </data>

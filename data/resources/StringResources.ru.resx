@@ -11651,6 +11651,24 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="Translator.Replace.NoMatch" xml:space="preserve">
     <value>В показанных переводах нечего заменять.</value>
   </data>
+  <data name="Translator.Languages" xml:space="preserve">
+    <value>Все языки</value>
+  </data>
+  <data name="Translator.Language" xml:space="preserve">
+    <value>Язык</value>
+  </data>
+  <data name="Translator.Progress" xml:space="preserve">
+    <value>Ход выполнения</value>
+  </data>
+  <data name="Translator.Open" xml:space="preserve">
+    <value>Открыть</value>
+  </data>
+  <data name="Translator.Reference" xml:space="preserve">
+    <value>Язык для сравнения:</value>
+  </data>
+  <data name="Translator.NoReference" xml:space="preserve">
+    <value>(нет)</value>
+  </data>
   <data name="Translator.Problem.Terminology" xml:space="preserve">
     <value>Неверный термин</value>
   </data>

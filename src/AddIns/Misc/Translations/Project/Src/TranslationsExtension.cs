@@ -2,12 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
+using System.Linq;
 using System.Security;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Extensibility;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
 using OpenDevelop.Extensibility.Documents;
@@ -118,6 +120,9 @@ public sealed class TranslatorEditor : DocumentEditor
 		    <Button x:Name="GlossaryButton" Content="${res:Translator.Glossary}" Margin="6,0,0,0" Padding="8,1,8,1"
 		            Command="{Binding OpenGlossary}" Visibility="{Binding GlossaryVisibility}" />
 		    <ToggleButton x:Name="ReplaceButton" Content="${res:Translator.Replace}" Margin="6,0,0,0" Padding="8,1,8,1" IsChecked="{Binding IsReplacing}" />
+		    <ToggleButton x:Name="LanguagesButton" Content="${res:Translator.Languages}" Margin="6,0,0,0" Padding="8,1,8,1" IsChecked="{Binding ShowsLanguages}" />
+		    <TextBlock Text="${res:Translator.Reference}" VerticalAlignment="Center" Margin="12,0,6,0" />
+		    <ComboBox x:Name="ReferenceBox" MinWidth="160" ItemsSource="{Binding ReferenceNames}" SelectedIndex="{Binding ReferenceIndex}" />
 		  </StackPanel>
 		  <StackPanel x:Name="ReplacePanel" DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,0,8,6" Visibility="{Binding ReplaceVisibility}">
 		    <TextBlock Text="${res:Translator.Replace.Find}" VerticalAlignment="Center" Margin="0,0,6,0" />
@@ -132,7 +137,25 @@ public sealed class TranslatorEditor : DocumentEditor
 		  </StackPanel>
 		  <TextBlock x:Name="SummaryText" DockPanel.Dock="Bottom" Margin="8,4,8,4" Text="{Binding Summary}" />
 		  <TextBlock x:Name="ErrorText" DockPanel.Dock="Bottom" Margin="8,4,8,4" Foreground="Firebrick" Text="{Binding Error}" />
-		  <DataGrid x:Name="TranslatorGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+		  <Grid>
+		  <DataGrid x:Name="LanguagesGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" IsReadOnly="True"
+		            SelectionUnit="FullRow" HeadersVisibility="Column" GridLinesVisibility="Horizontal" ItemsSource="{Binding Languages}" Visibility="{Binding LanguagesVisibility}">
+		    <DataGrid.Columns>
+		      <DataGridTextColumn Header="${res:Translator.Language}" Width="*" Binding="{Binding Progress.DisplayName, Mode=OneWay}" />
+		      <DataGridTextColumn Header="${res:Translator.Progress}" Width="80" Binding="{Binding Progress.Percent, Mode=OneWay}" />
+		      <DataGridTextColumn Header="${res:Translator.Translated}" Width="110" Binding="{Binding Progress.Translated, Mode=OneWay}" />
+		      <DataGridTextColumn Header="${res:Translator.Untranslated}" Width="110" Binding="{Binding Progress.Untranslated, Mode=OneWay}" />
+		      <DataGridTextColumn Header="${res:Translator.Fuzzy}" Width="110" Binding="{Binding Progress.Fuzzy, Mode=OneWay}" />
+		      <DataGridTextColumn Header="${res:Translator.Problems}" Width="110" Binding="{Binding Progress.Problems, Mode=OneWay}" />
+		      <DataGridTemplateColumn Width="Auto">
+		        <DataGridTemplateColumn.CellTemplate>
+		          <DataTemplate><Button Content="${res:Translator.Open}" Command="{Binding Open}" Margin="4,2,4,2" Padding="8,1,8,1" /></DataTemplate>
+		        </DataGridTemplateColumn.CellTemplate>
+		      </DataGridTemplateColumn>
+		      <DataGridTextColumn Width="*" Binding="{Binding Progress.Error, Mode=OneWay}" />
+		    </DataGrid.Columns>
+		  </DataGrid>
+		  <DataGrid x:Name="TranslatorGrid" Visibility="{Binding RowsVisibility}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
 		            SelectionUnit="FullRow" HeadersVisibility="Column" GridLinesVisibility="Horizontal" ItemsSource="{Binding Rows}">
 		    <DataGrid.Columns>
 		      <DataGridTextColumn Header="${res:MainWindow.Windows.Debug.Processes.State}" Width="90" IsReadOnly="True" Binding="{Binding StateText, Mode=OneWay}" />
@@ -142,6 +165,12 @@ public sealed class TranslatorEditor : DocumentEditor
 		      <DataGridTemplateColumn Header="${res:Translator.Source}" Width="*" IsReadOnly="True">
 		        <DataGridTemplateColumn.CellTemplate>
 		          <DataTemplate><TextBlock Text="{Binding Source, Mode=OneWay}" TextWrapping="Wrap" Margin="4,2,4,2" /></DataTemplate>
+		        </DataGridTemplateColumn.CellTemplate>
+		      </DataGridTemplateColumn>
+		      <DataGridTemplateColumn Width="*" IsReadOnly="True" Header="{Binding DataContext.ReferenceHeader, Source={x:Reference ColumnSettings}}"
+		                              Visibility="{Binding DataContext.ReferenceVisibility, Source={x:Reference ColumnSettings}}">
+		        <DataGridTemplateColumn.CellTemplate>
+		          <DataTemplate><TextBlock Text="{Binding Reference, Mode=OneWay}" TextWrapping="Wrap" Foreground="Gray" Margin="4,2,4,2" /></DataTemplate>
 		        </DataGridTemplateColumn.CellTemplate>
 		      </DataGridTemplateColumn>
 		      <DataGridTemplateColumn Header="${res:Translator.Translation}" Width="1.4*">
@@ -197,8 +226,26 @@ public sealed class TranslatorEditor : DocumentEditor
 		      </DataGridTemplateColumn>
 		    </DataGrid.Columns>
 		  </DataGrid>
+		  </Grid>
 		</DockPanel>
 		""";
+}
+
+/// <summary>A line of the list of all languages.</summary>
+public sealed class LanguageRow
+{
+	public LanguageRow(LanguageProgress progress)
+	{
+		Progress = progress;
+		Open = new AsyncCommand((_, _) => {
+			TranslatorEditorModel.ShowTranslator(progress.Path);
+			return Task.CompletedTask;
+		});
+	}
+
+	public LanguageProgress Progress { get; }
+
+	public AsyncCommand Open { get; }
 }
 
 /// <summary>
@@ -281,6 +328,100 @@ public sealed class TranslatorEditorModel : TextDocumentModel, IDisposable
 			LoadGlossary();
 			Refresh();
 		});
+	}
+
+	// The choice also counts for the files opened later: somebody who reads Simplified Chinese does so for every file.
+	static string lastReference = "";
+	string[] referenceFiles = [];
+	int referenceIndex;
+	bool showsLanguages;
+
+	/// <summary>No reference, then the other languages of the file.</summary>
+	public string[] ReferenceNames => [StringParser.Parse("${res:Translator.NoReference}"), .. Array.ConvertAll(referenceFiles, TranslationLanguages.LanguageOf)];
+
+	public int ReferenceIndex {
+		get => referenceIndex;
+		set {
+			// The box says -1 while its items are replaced.
+			if (value < 0 || value > referenceFiles.Length || value == referenceIndex) return;
+			lastReference = value == 0 ? "" : TranslationLanguages.LanguageOf(referenceFiles[value - 1]);
+			ApplyReference(value);
+		}
+	}
+
+	public string ReferenceHeader => referenceIndex == 0 ? "" : TranslationLanguages.LanguageOf(referenceFiles[referenceIndex - 1]);
+
+	public string ReferenceVisibility => model.HasReference ? "Visible" : "Collapsed";
+
+	void LoadReferences()
+	{
+		try {
+			referenceFiles = TranslationLanguages.FilesOf(FilePath).Where(f => !FileUtility.IsEqualFileName(f, FilePath)).ToArray();
+		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+			referenceFiles = [];
+		}
+		RaiseNotifyPropertyChangedEvent(nameof(ReferenceNames));
+		ApplyReference(Array.FindIndex(referenceFiles, f => TranslationLanguages.LanguageOf(f) == lastReference) + 1);
+	}
+
+	void ApplyReference(int index)
+	{
+		referenceIndex = index;
+		TranslatorModel? other = null;
+		try {
+			if (index > 0) other = TranslationLanguages.Open(referenceFiles[index - 1]);
+		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+			Error = ex.Message;
+		}
+		model.SetReference(other);
+		foreach (string name in new[] { nameof(ReferenceIndex), nameof(ReferenceHeader), nameof(ReferenceVisibility) })
+			RaiseNotifyPropertyChangedEvent(name);
+	}
+
+	public ObservableCollection<LanguageRow> Languages { get; } = new ObservableCollection<LanguageRow>();
+
+	/// <summary>Whether the view lists the languages in place of the entries. They are read again each time.</summary>
+	public bool ShowsLanguages {
+		get => showsLanguages;
+		set {
+			if (!SetProperty(ref showsLanguages, value)) return;
+			RaiseNotifyPropertyChangedEvent(nameof(LanguagesVisibility));
+			RaiseNotifyPropertyChangedEvent(nameof(RowsVisibility));
+			Languages.Clear();
+			if (value) _ = LoadLanguagesAsync();
+		}
+	}
+
+	public string LanguagesVisibility => showsLanguages ? "Visible" : "Collapsed";
+
+	public string RowsVisibility => showsLanguages ? "Collapsed" : "Visible";
+
+	/// <summary>Reads the progress of every language: this one as it is being edited, the others from their files.</summary>
+	internal async Task LoadLanguagesAsync()
+	{
+		string own = FilePath;
+		var ownProgress = LanguageProgress.Of(own, model);
+		List<LanguageProgress> progress;
+		try {
+			progress = await Task.Run(() => TranslationLanguages.FilesOf(own).AsParallel().AsOrdered()
+				.Select(f => FileUtility.IsEqualFileName(f, own) ? ownProgress : TranslationLanguages.Read(f)).ToList());
+		} catch (Exception ex) {
+			SD.MainThread.InvokeIfRequired(() => Error = ex.GetBaseException().Message);
+			return;
+		}
+		SD.MainThread.InvokeIfRequired(() => {
+			Languages.Clear();
+			if (!showsLanguages) return;
+			foreach (var language in progress) Languages.Add(new LanguageRow(language));
+		});
+	}
+
+	/// <summary>Opens a file with its translator in front.</summary>
+	internal static void ShowTranslator(string path)
+	{
+		var window = SD.FileService.OpenFile(FileName.Create(path))?.WorkbenchWindow;
+		if (window?.ViewContents.OfType<ExtensionEditorView>().FirstOrDefault(v => v.Content.ToolWindowType == typeof(TranslatorEditor)) is { } view)
+			window.SwitchView(window.ViewContents.IndexOf(view));
 	}
 
 	bool isReplacing, matchCase = true;
@@ -496,6 +637,7 @@ public sealed class TranslatorEditorModel : TextDocumentModel, IDisposable
 		}
 		model.Load(Text);
 		LoadGlossary();
+		LoadReferences();
 		Refresh();
 	}
 

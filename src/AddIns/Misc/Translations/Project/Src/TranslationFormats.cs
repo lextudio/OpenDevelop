@@ -112,7 +112,8 @@ public sealed class ResxFormat : ITranslationFormat
 	{
 		var catalog = new PoCatalog();
 		if (culture.Length > 0) catalog.Header = new PoEntry { MsgStr = "Language: " + culture + "\n" };
-		var translated = Strings(cultureText).ToDictionary(s => s.Name, s => s, StringComparer.Ordinal);
+		// A name that is there twice is an error for the compiler to report; the first one is also the one Write changes.
+		var translated = Strings(cultureText).GroupBy(s => s.Name, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
 		var seen = new HashSet<string>(StringComparer.Ordinal);
 		foreach (var (name, value, comment) in Strings(neutralText)) {
 			if (!seen.Add(name)) continue;

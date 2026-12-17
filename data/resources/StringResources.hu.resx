@@ -11661,6 +11661,24 @@ Csak akkor bízzon meg a mappában, ha tudja, honnan származik.</value>
   <data name="Translator.Replace.NoMatch" xml:space="preserve">
     <value>A megjelenített fordításokban nincs mit cserélni.</value>
   </data>
+  <data name="Translator.Languages" xml:space="preserve">
+    <value>Minden nyelv</value>
+  </data>
+  <data name="Translator.Language" xml:space="preserve">
+    <value>Nyelv</value>
+  </data>
+  <data name="Translator.Progress" xml:space="preserve">
+    <value>Előrehaladás</value>
+  </data>
+  <data name="Translator.Open" xml:space="preserve">
+    <value>Megnyitás</value>
+  </data>
+  <data name="Translator.Reference" xml:space="preserve">
+    <value>Referencianyelv:</value>
+  </data>
+  <data name="Translator.NoReference" xml:space="preserve">
+    <value>(nincs)</value>
+  </data>
   <data name="Translator.Problem.Terminology" xml:space="preserve">
     <value>Hibás kifejezés</value>
   </data>

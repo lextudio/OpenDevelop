@@ -11654,6 +11654,24 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="Translator.Replace.NoMatch" xml:space="preserve">
     <value>표시된 번역에 바꿀 내용이 없습니다.</value>
   </data>
+  <data name="Translator.Languages" xml:space="preserve">
+    <value>모든 언어</value>
+  </data>
+  <data name="Translator.Language" xml:space="preserve">
+    <value>언어</value>
+  </data>
+  <data name="Translator.Progress" xml:space="preserve">
+    <value>진행률</value>
+  </data>
+  <data name="Translator.Open" xml:space="preserve">
+    <value>열기</value>
+  </data>
+  <data name="Translator.Reference" xml:space="preserve">
+    <value>참조 언어:</value>
+  </data>
+  <data name="Translator.NoReference" xml:space="preserve">
+    <value>(없음)</value>
+  </data>
   <data name="Translator.Problem.Terminology" xml:space="preserve">
     <value>잘못된 용어</value>
   </data>

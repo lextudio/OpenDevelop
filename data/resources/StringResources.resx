@@ -10163,6 +10163,24 @@ Press Esc to cancel this operation.</value>
   <data name="Translator.Replace.NoMatch" xml:space="preserve">
     <value>Nothing to replace in the listed translations.</value>
   </data>
+  <data name="Translator.Languages" xml:space="preserve">
+    <value>All languages</value>
+  </data>
+  <data name="Translator.Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Translator.Progress" xml:space="preserve">
+    <value>Progress</value>
+  </data>
+  <data name="Translator.Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Translator.Reference" xml:space="preserve">
+    <value>Reference language:</value>
+  </data>
+  <data name="Translator.NoReference" xml:space="preserve">
+    <value>(none)</value>
+  </data>
   <data name="Translator.Problem.Terminology" xml:space="preserve">
     <value>Wrong term</value>
   </data>

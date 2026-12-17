@@ -11658,6 +11658,24 @@ Confíe en la carpeta solo si sabe de dónde procede.</value>
   <data name="Translator.Replace.NoMatch" xml:space="preserve">
     <value>No hay nada que reemplazar en las traducciones mostradas.</value>
   </data>
+  <data name="Translator.Languages" xml:space="preserve">
+    <value>Todos los idiomas</value>
+  </data>
+  <data name="Translator.Language" xml:space="preserve">
+    <value>Idioma</value>
+  </data>
+  <data name="Translator.Progress" xml:space="preserve">
+    <value>Progreso</value>
+  </data>
+  <data name="Translator.Open" xml:space="preserve">
+    <value>Abrir</value>
+  </data>
+  <data name="Translator.Reference" xml:space="preserve">
+    <value>Idioma de referencia:</value>
+  </data>
+  <data name="Translator.NoReference" xml:space="preserve">
+    <value>(ninguno)</value>
+  </data>
   <data name="Translator.Problem.Terminology" xml:space="preserve">
     <value>Término incorrecto</value>
   </data>
