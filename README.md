@@ -2,7 +2,9 @@
 
 [![Downloads](https://img.shields.io/github/downloads/lextudio/OpenDevelop/total?label=downloads)](https://github.com/lextudio/OpenDevelop/releases)
 
-**OpenDevelop is an open-source, cross-platform IDE for C# and .NET.** It builds on SharpDevelop, AvalonEdit, AvalonDock and LibreWPF, and integrates tools including Roslyn, SharpDbg and ILSpy.
+**OpenDevelop is a free, open-source IDE for C# and .NET on Windows, macOS and Linux, with visual designers for WPF and Windows Forms.** It continues SharpDevelop on current .NET, with Roslyn for C# and Visual Basic, the ILSpy decompiler, and a debugger based on [SharpDbg](https://github.com/MattParkerDev/sharpdbg). MIT licensed.
+
+[Website](https://opendevelop.net) • [Download](https://github.com/lextudio/OpenDevelop/releases) • [User manual](https://opendevelop.net/manual/) • [Your first project](https://opendevelop.net/manual/first-project) • [Write an add-in](https://opendevelop.net/extensibility/getting-started) • [简体中文](https://opendevelop.net/zh-hans/) • [繁體中文](https://opendevelop.net/zh-hant/)
 
 ![OpenDevelop WPF designer](images/wpf-designer.png)
 
@@ -20,14 +22,26 @@ New to OpenDevelop? Read the [user manual](https://www.opendevelop.net/manual/).
 
 ## Features
 
-- **Editing:** AvalonEdit-based source editing, syntax highlighting, navigation and language services, including Roslyn for C# and Visual Basic.
-- **Projects:** SDK-style .NET projects, `.slnx` solutions and NuGet package management.
-- **Debugging:** managed breakpoints, stepping, call stacks, locals and watches through SharpDbg and DAP; ILSpy integration can provide decompiled source when symbols are unavailable.
-- **Visual design:** WPF, Windows Forms, WinUI/Uno, MewUI and GTK designers, with capabilities varying by framework and platform.
-- **Testing and diagnostics:** test discovery and execution, code coverage, CPU profiling and managed heap snapshots. The profiler is designed for Windows, macOS and Linux; Windows is the platform verified so far.
-- **Code exploration:** ILSpy assembly browsing and decompilation, plus class diagrams.
-- **Containers:** the separately distributed Container Manager add-in provides a tool window for managing containers and images. It supports Apple `container` on macOS and WSL Containers on Windows; runtime availability and capabilities vary. See the [Container Manager technical note](doc/technotes/container-manager.md) for requirements and limitations.
-- **Extensibility:** add-ins for commands, pads, editors, project features and other IDE services.
+This list describes version 6.0, which is available as a release candidate.
+
+In the box:
+
+- **Visual designers:** [WPF](https://opendevelop.net/features/wpf-designer) and [Windows Forms](https://opendevelop.net/features/windows-forms-designer) on Windows, macOS and Linux. Outside Windows they need projects that use LibreWPF or LibreWinForms; for many programs the change is one or two lines in the project file.
+- **Debugging:** breakpoints with conditions, hit counts and log messages, stepping, watches, attaching to a process, and several programs at once. ILSpy can provide decompiled source when symbols are unavailable. [More about debugging](https://opendevelop.net/features/debugging).
+- **Web and mobile:** ASP.NET Core and Blazor, with breakpoints in Blazor WebAssembly code through a Chromium browser, and [Android and iOS apps](https://opendevelop.net/features/mobile) in an emulator or simulator.
+- **XAML Hot Reload:** for running WPF programs.
+- **Editing:** completion, navigation, quick fixes, refactorings and inlay hints, from Roslyn for C# and Visual Basic and from language servers for other languages.
+- **Projects:** SDK-style projects, `.slnx` solutions, multiple startup projects and NuGet package management.
+- **Testing:** test discovery, running and debugging through Microsoft.Testing.Platform.
+- **Everyday tools:** Git, an integrated terminal, and ILSpy assembly browsing and decompilation.
+
+As [separate add-ins](https://opendevelop.net/manual/extra-addins), which are less mature:
+
+- **More designers:** WinUI/Uno, .NET MAUI, MewUI, GTK 4 and Windows Workflow Foundation.
+- **Diagnostics:** CPU profiling, managed heap snapshots, code coverage and class diagrams.
+- **Cloud and containers:** Aspire, and Container Manager for Apple `container` on macOS and WSL Containers on Windows. See its [technical note](doc/technotes/container-manager.md) for requirements and limitations.
+
+You can [write your own add-ins](https://opendevelop.net/extensibility/) for commands, tool windows, editors, languages and project features.
 
 OpenDevelop is under active development. Support and maturity vary across features and platforms; it is not yet a complete replacement for Visual Studio or Rider. See the [designer capability matrix](doc/technotes/designer-common.md#product-experience-parity-matrix-reviewed-2026-10-28) and the [technical notes](doc/technotes/) for details and limitations.
 
@@ -38,6 +52,10 @@ OpenDevelop is under active development. Support and maturity vary across featur
 | ![WinUI designer](images/winui-designer.png) | ![Code coverage in the editor](images/code-coverage.png) |
 
 See the [screenshot gallery](doc/screenshots.md) for more designers, profiling and code exploration, including separately distributed add-ins.
+
+## Coming from SharpDevelop?
+
+OpenDevelop is a fork of SharpDevelop with its full history. See [what stayed and what changed](https://opendevelop.net/features/sharpdevelop).
 
 ## Build and contribute
 
