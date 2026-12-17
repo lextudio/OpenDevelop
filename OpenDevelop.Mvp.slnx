@@ -107,6 +107,10 @@
   <Folder Name="/src/AddIns/Misc/SearchAndReplace/">
     <Project Path="src/AddIns/Misc/SearchAndReplace/Project/SearchAndReplace.csproj" />
   </Folder>
+  <Folder Name="/src/AddIns/Misc/Chat/">
+    <Project Path="src/AddIns/Misc/Chat/Project/OpenDevelop.Chat.csproj" />
+    <Project Path="src/AddIns/Misc/Chat/Tests/Chat.Tests.csproj" />
+  </Folder>
   <Folder Name="/src/AddIns/Misc/Translations/">
     <Project Path="src/AddIns/Misc/Translations/Project/Translations.csproj" />
     <Project Path="src/AddIns/Misc/Translations/Test/Translations.Tests.csproj" />

@@ -236,6 +236,23 @@
       "note": "108 tests when measured on macOS arm64: the Translator's model, .po and .resx formats, checks, review state, glossary and replacement, without the IDE. New entry, so every platform starts as observe."
     },
     {
+      "id": "chat-tests",
+      "batch": 1,
+      "lane": "unit",
+      "kind": "xunit-exe",
+      "project": "src/AddIns/Misc/Chat/Tests/Chat.Tests.csproj",
+      "target": "src/AddIns/Misc/Chat/Tests/bin/Debug/net11.0/Chat.Tests.dll",
+      "measuredSeconds": 11,
+      "platforms": {
+        "windows-x64": "observe",
+        "windows-arm64": "observe",
+        "macos-arm64": "observe",
+        "linux-x64": "observe",
+        "linux-arm64": "observe"
+      },
+      "note": "113 tests, 6 of them skipped, when measured on macOS arm64: the Chat add-in's agents, window model, queue and text service against fake agents, without the IDE and without a signed-in CLI. New entry, so every platform starts as observe."
+    },
+    {
       "id": "xamldom-tests-librewpf",
       "batch": 1,
       "lane": "unit",

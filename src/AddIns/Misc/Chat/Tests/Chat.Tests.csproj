@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Unit tests for the provider-neutral chat models, the provider adapters and the session browser view model. The
-       sources are linked rather than referenced, so the tests reach their internals and need no add-in host. Run with
-       ./build.sh src/AddIns/Misc/Chat/Tests/Chat.Tests.csproj, then the built executable. -->
+       sources are linked rather than referenced, so the tests reach their internals and need no add-in host. -->
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <OutputType>Exe</OutputType>
@@ -12,7 +11,7 @@
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="xunit.v3" Version="3.2.2" />
+    <PackageReference Include="xunit.v3" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\Project\ChatSession.cs" Link="Chat\ChatSession.cs" />
@@ -37,7 +36,7 @@
     <Compile Include="..\Project\ChatSessionBrowserViewModel.cs" Link="Chat\ChatSessionBrowserViewModel.cs" />
   </ItemGroup>
   <ItemGroup>
-    <!-- The view model's tool-window base types; copied beside the tests because no host loads them here. -->
-    <Reference Include="OpenDevelop.Extensibility" HintPath="$([System.IO.Path]::GetDirectoryName('$(OPENDEVELOP_APP_PATH)'))/OpenDevelop.Extensibility.dll" />
+    <!-- The view model's tool-window base types. -->
+    <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility\OpenDevelop.Extensibility.csproj" />
   </ItemGroup>
 </Project>

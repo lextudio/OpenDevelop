@@ -780,7 +780,7 @@ Remote UI windows:
 - CodeQuality draws its dependency matrix itself (`OnRender`, `IScrollInfo`) and uses `SharpTreeView`, which is step 5
   (in-process hosting with native controls).
 
-**Chat is an extension.** `src/AddIns/Misc/Chat` (now in the opendevelop-addins repository) is a `net11.0` extension running in the add-in host, where it
+**Chat is an extension.** `src/AddIns/Misc/Chat` is a `net11.0` extension running in the add-in host, where it
 starts the OpenCode, Codex and Claude Code CLIs. It needed these IDE features first, each added to the API:
 - `{core:MarkdownConverter}` and `core:ScrollBehavior` (StickToEnd, ItemIndex), so the view has no code-behind;
 - clipboard, terminal, folder picker and workspace trust (`Shell()`, `Workspaces().IsTrustedForAsync`);

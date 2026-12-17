@@ -1,7 +1,6 @@
 # Inline completion (ghost text)
 
-Status: implemented (editor and Keystone contract in this repository, the Codex source in the Chat add-in of
-`opendevelop-addins`). Measured 2026-12-13 on this Mac (Apple silicon, macOS), Codex CLI 0.177.1
+Status: implemented (editor and Keystone contract in this repository, the source in the Chat add-in). Measured 2026-12-13 on this Mac (Apple silicon, macOS), Codex CLI 0.177.1
 bundled with ChatGPT.app, model `gpt-6.1-terra`, reasoning effort `low`.
 
 ## Goal
@@ -61,7 +60,7 @@ Any server request (approvals) is declined.
   and discards a shown suggestion. A late answer for an older document version is dropped.
 - **Accept.** Tab inserts the whole suggestion as one undo step. (Accepting word by word can come later.)
 - **Layering.** The ghost-text rendering, keys and an `IInlineCompletionProvider` contract live in OpenDevelop's
-  editor (AvalonEdit.AddIn). The Codex provider lives with the Chat add-in in `opendevelop-addins`, beside the
+  editor (AvalonEdit.AddIn). The Codex provider lives with the Chat add-in (`src/AddIns/Misc/Chat`), beside the
   existing `CodexAppServerClient`, so another command-line agent can be added as another provider.
 - **Options.** Tools > Options > Text Editor: enable inline completion (on when a provider is available), the
   automatic trigger, and which provider to use when several are installed.
