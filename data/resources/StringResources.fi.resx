@@ -11542,6 +11542,9 @@ Luota kansioon vain, jos tiedät, mistä se on peräisin.</value>
   <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
     <value>Kansion on sisällettävä package.json tai tsconfig.json.</value>
   </data>
+  <data name="Translator.Title" xml:space="preserve">
+    <value>Käännökset</value>
+  </data>
   <data name="Translator.Source" xml:space="preserve">
     <value>Lähde</value>
   </data>

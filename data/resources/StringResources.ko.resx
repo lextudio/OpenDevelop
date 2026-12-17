@@ -11540,6 +11540,9 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
     <value>폴더에는 package.json 또는 tsconfig.json이 있어야 합니다.</value>
   </data>
+  <data name="Translator.Title" xml:space="preserve">
+    <value>번역 편집기</value>
+  </data>
   <data name="Translator.Source" xml:space="preserve">
     <value>원본</value>
   </data>

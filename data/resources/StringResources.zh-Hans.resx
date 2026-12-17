@@ -11497,6 +11497,9 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="Dialog.Options.IDEOptions.TextEditor.Markers.InlayHintsCheckBox" xml:space="preserve">
     <value>显示内联参数和类型提示</value>
   </data>
+  <data name="Translator.Title" xml:space="preserve">
+    <value>翻译</value>
+  </data>
   <data name="Translator.Source" xml:space="preserve">
     <value>原文</value>
   </data>

@@ -11540,6 +11540,9 @@ Vertrouw de map alleen als u weet waar die vandaan komt.</value>
   <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
     <value>De map moet package.json of tsconfig.json bevatten.</value>
   </data>
+  <data name="Translator.Title" xml:space="preserve">
+    <value>Vertaler</value>
+  </data>
   <data name="Translator.Source" xml:space="preserve">
     <value>Bron</value>
   </data>

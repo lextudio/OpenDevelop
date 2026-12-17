@@ -11543,6 +11543,9 @@ Confie na pasta apenas se souber de onde veio.</value>
   <data name="SharpDevelop.Solution.CannotSave.UnauthorizedAccessException" xml:space="preserve">
     <value>Não foi possível guardar {0}:\n{1}\n\nCertifique-se de que o ficheiro permite escrita.</value>
   </data>
+  <data name="Translator.Title" xml:space="preserve">
+    <value>Tradutor</value>
+  </data>
   <data name="Translator.Source" xml:space="preserve">
     <value>Origem</value>
   </data>

@@ -10049,6 +10049,9 @@ Press Esc to cancel this operation.</value>
   <data name="Translations.Menu.Title" xml:space="preserve">
     <value>Update Translations</value>
   </data>
+  <data name="Translator.Title" xml:space="preserve">
+    <value>Translator</value>
+  </data>
   <data name="Translator.Source" xml:space="preserve">
     <value>Source</value>
   </data>

@@ -11551,6 +11551,9 @@ Vertrauen Sie dem Ordner nur, wenn Sie wissen, woher er stammt.</value>
   <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
     <value>Der Ordner muss package.json oder tsconfig.json enthalten.</value>
   </data>
+  <data name="Translator.Title" xml:space="preserve">
+    <value>Übersetzer</value>
+  </data>
   <data name="Translator.Source" xml:space="preserve">
     <value>Quelle</value>
   </data>

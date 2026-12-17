@@ -11542,6 +11542,9 @@ Klasöre yalnızca nereden geldiğini biliyorsanız güvenin.</value>
   <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
     <value>Klasör package.json veya tsconfig.json içermelidir.</value>
   </data>
+  <data name="Translator.Title" xml:space="preserve">
+    <value>Çevirmen</value>
+  </data>
   <data name="Translator.Source" xml:space="preserve">
     <value>Kaynak</value>
   </data>

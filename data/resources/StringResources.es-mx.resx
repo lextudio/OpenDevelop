@@ -11544,6 +11544,9 @@ Confíe en la carpeta solo si sabe de dónde procede.</value>
   <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
     <value>La carpeta debe contener package.json o tsconfig.json.</value>
   </data>
+  <data name="Translator.Title" xml:space="preserve">
+    <value>Traductor</value>
+  </data>
   <data name="Translator.Source" xml:space="preserve">
     <value>Origen</value>
   </data>

@@ -11527,6 +11527,9 @@ N'approuvez le dossier que si vous savez d'où il provient.</value>
   <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
     <value>Le dossier doit contenir package.json ou tsconfig.json.</value>
   </data>
+  <data name="Translator.Title" xml:space="preserve">
+    <value>Traducteur</value>
+  </data>
   <data name="Translator.Source" xml:space="preserve">
     <value>Source</value>
   </data>

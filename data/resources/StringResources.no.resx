@@ -11536,6 +11536,9 @@ Stol bare på mappen hvis du vet hvor den kommer fra.</value>
   <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
     <value>Mappen må inneholde package.json eller tsconfig.json.</value>
   </data>
+  <data name="Translator.Title" xml:space="preserve">
+    <value>Oversetter</value>
+  </data>
   <data name="Translator.Source" xml:space="preserve">
     <value>Kilde</value>
   </data>

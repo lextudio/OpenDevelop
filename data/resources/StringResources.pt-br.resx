@@ -11525,6 +11525,9 @@ Confie na pasta somente se você souber de onde ela veio.</value>
   <data name="SharpDevelop.Solution.CannotSave.UnauthorizedAccessException" xml:space="preserve">
     <value>Não foi possível salvar {0}:\n{1}\n\nCertifique-se de que o arquivo é gravável.</value>
   </data>
+  <data name="Translator.Title" xml:space="preserve">
+    <value>Tradutor</value>
+  </data>
   <data name="Translator.Source" xml:space="preserve">
     <value>Origem</value>
   </data>

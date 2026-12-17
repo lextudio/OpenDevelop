@@ -11547,6 +11547,9 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
     <value>フォルダーには package.json または tsconfig.json が含まれている必要があります。</value>
   </data>
+  <data name="Translator.Title" xml:space="preserve">
+    <value>翻訳エディター</value>
+  </data>
   <data name="Translator.Source" xml:space="preserve">
     <value>ソース</value>
   </data>

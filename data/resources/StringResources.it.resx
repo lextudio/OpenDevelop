@@ -11550,6 +11550,9 @@ Considera attendibile la cartella solo se sai da dove proviene.</value>
   <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
     <value>La cartella deve contenere package.json o tsconfig.json.</value>
   </data>
+  <data name="Translator.Title" xml:space="preserve">
+    <value>Traduttore</value>
+  </data>
   <data name="Translator.Source" xml:space="preserve">
     <value>Origine</value>
   </data>

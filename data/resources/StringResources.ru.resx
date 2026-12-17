@@ -11537,6 +11537,9 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
     <value>Папка должна содержать package.json или tsconfig.json.</value>
   </data>
+  <data name="Translator.Title" xml:space="preserve">
+    <value>Переводчик</value>
+  </data>
   <data name="Translator.Source" xml:space="preserve">
     <value>Источник</value>
   </data>
