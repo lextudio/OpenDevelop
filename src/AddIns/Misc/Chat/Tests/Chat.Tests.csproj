@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Unit tests for the provider-neutral chat models, the provider adapters and the session browser view model. The
+       sources are linked rather than referenced, so the tests reach their internals and need no add-in host. Run with
+       ./build.sh src/AddIns/Misc/Chat/Tests/Chat.Tests.csproj, then the built executable. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="3.2.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Project\ChatSession.cs" Link="Chat\ChatSession.cs" />
+    <Compile Include="..\Project\ChatProviderRegistry.cs" Link="Chat\ChatProviderRegistry.cs" />
+    <Compile Include="..\Project\ChatCommandLine.cs" Link="Chat\ChatCommandLine.cs" />
+    <Compile Include="..\Project\ChatProcessRunner.cs" Link="Chat\ChatProcessRunner.cs" />
+    <Compile Include="..\Project\ChatStreamingProcess.cs" Link="Chat\ChatStreamingProcess.cs" />
+    <Compile Include="..\Project\OpenCodeSessionProvider.cs" Link="Chat\OpenCodeSessionProvider.cs" />
+    <Compile Include="..\Project\CodexAppServerClient.cs" Link="Chat\CodexAppServerClient.cs" />
+    <Compile Include="..\Project\CodexSessionProvider.cs" Link="Chat\CodexSessionProvider.cs" />
+    <Compile Include="..\Project\ClaudeCodeSessionProvider.cs" Link="Chat\ClaudeCodeSessionProvider.cs" />
+    <Compile Include="..\Project\ChatSessionBrowserViewModel.cs" Link="Chat\ChatSessionBrowserViewModel.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The view model's tool-window base types; copied beside the tests because no host loads them here. -->
+    <Reference Include="OpenDevelop.Extensibility" HintPath="$([System.IO.Path]::GetDirectoryName('$(OPENDEVELOP_APP_PATH)'))/OpenDevelop.Extensibility.dll" />
+  </ItemGroup>
+</Project>

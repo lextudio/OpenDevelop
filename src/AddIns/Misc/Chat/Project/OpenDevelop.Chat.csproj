@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk;OpenDevelop.Addin.Sdk">
+  <!-- Chat, written against OpenDevelop.Extensibility and built against the installed OpenDevelop: the Addin SDK generates
+       OpenDevelop.Chat.addin from the [Contribution] classes and the host provides the contracts. It runs in the add-in
+       host process (where it starts the coding-agent CLIs), and its view is a Remote UI tool window. -->
+  <PropertyGroup>
+    <OpenDevelopUseExtensibility>true</OpenDevelopUseExtensibility>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>OpenDevelop.Chat</RootNamespace>
+    <AssemblyName>OpenDevelop.Chat</AssemblyName>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Remote UI: the XAML is sent to the IDE as text, not compiled here. -->
+    <EmbeddedResource Include="ChatSessionBrowserView.xaml" LogicalName="OpenDevelop.Chat.ChatSessionBrowserView.xaml" />
+  </ItemGroup>
+</Project>
