@@ -114,7 +114,7 @@ cannot take into its reply is queued instead.
 
 Another add-in adds an agent by offering the brokered service `OpenDevelop.Chat.Agents` 1.0. It only says how to start the
 agent; the Chat add-in speaks to it over the [Agent Client Protocol](https://agentclientprotocol.com) (ACP), version 1, on
-stdin and stdout. [CopilotAgent](https://github.com/lextudio/opendevelop-addins/tree/master/src/AddIns/Misc/CopilotAgent) in opendevelop-addins is
+stdin and stdout. [CopilotAgent](https://github.com/lextudio/opendevelop-addins/tree/master/CopilotAgent) in opendevelop-addins is
 a complete example. Any number of add-ins can offer agents, in any order of
 installation, and neither side references the other: the add-in has its own copy of this contract.
 

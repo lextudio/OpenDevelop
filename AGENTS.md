@@ -487,7 +487,7 @@ Highlight, Known issues, Full Changelog).
 ## Designer rules
 
 The WinUI/Uno designer (its hosts, language servers, Hot Reload agent and journeys) lives in
-`../opendevelop-addins` (`src/AddIns/DisplayBindings/WinUIXamlDesigner`); its WinUI-specific rules
+`../opendevelop-addins` (`WinUIXamlDesigner`); its WinUI-specific rules
 moved to that folder's `README.md`.
 
 After a designer configuration change, close all document views and
