@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using OpenDevelop.Chat.Providers;
 using OpenDevelop.Chat.Sessions;
 using OpenDevelop.Extensibility.ToolWindows;
 
@@ -102,6 +103,49 @@ public sealed class ChatPermissionRow : INotifyPropertyChanged
 	public string Reason => Request.Reason ?? string.Empty;
 }
 
+/// <summary>A message that waits while the agent works: in the queue, or handed to the agent but not read yet.</summary>
+public sealed class ChatPendingRow : INotifyPropertyChanged
+{
+	internal ChatPendingRow(string sessionId, string text, bool isSteering = false)
+	{
+		SessionId = sessionId;
+		Text = text;
+		IsSteering = isSteering;
+	}
+
+	public event PropertyChangedEventHandler? PropertyChanged { add { } remove { } }
+
+	internal string SessionId { get; }
+	public string Text { get; }
+	public bool IsSteering { get; }
+	/// <summary>A message the agent has cannot be taken back.</summary>
+	public bool IsQueued => !IsSteering;
+	public string StateText => IsSteering ? "Steering" : "Queued";
+}
+
+/// <summary>What happens with a message that is sent while the agent works.</summary>
+public enum ChatSubmitMode
+{
+	/// <summary>The agent reads it after the tool it is running, within the same reply.</summary>
+	Steer,
+	/// <summary>It is sent when the reply is complete.</summary>
+	Queue,
+	/// <summary>The reply is stopped and the message sent at once.</summary>
+	StopAndSend,
+}
+
+/// <summary>A model in the Chat window's list; an empty id is the agent's own default.</summary>
+public sealed record ChatModelRow(string Id, string Name, string Description) : INotifyPropertyChanged
+{
+	public event PropertyChangedEventHandler? PropertyChanged { add { } remove { } }
+}
+
+/// <summary>A reasoning effort to pick; an empty id is the model's own default.</summary>
+public sealed record ChatEffortRow(string Id, string Name) : INotifyPropertyChanged
+{
+	public event PropertyChangedEventHandler? PropertyChanged { add { } remove { } }
+}
+
 public sealed class ChatProviderItemViewModel : INotifyPropertyChanged
 {
 	bool? isAvailable;
@@ -116,6 +160,14 @@ public sealed class ChatProviderItemViewModel : INotifyPropertyChanged
 	internal IChatSessionProvider Provider { get; }
 	public string Id => Provider.Id;
 	public string DisplayName => Provider.DisplayName;
+	/// <summary>Two letters for the agent's badge. Not the vendors' logos: those need their permission.</summary>
+	public string Badge => Id switch {
+		"claude-code" => "CC",
+		"codex" => "CX",
+		"opencode" => "OC",
+		_ when (Provider as AcpSessionProvider)?.Badge is { } badge => badge,
+		_ => DisplayName.Length > 2 ? DisplayName[..2].ToUpperInvariant() : DisplayName.ToUpperInvariant(),
+	};
 	public bool? IsAvailable {
 		get => isAvailable;
 		private set {
@@ -150,9 +202,24 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 	readonly SynchronizationContext? uiContext = SynchronizationContext.Current;
 	CancellationTokenSource? operationSource;
 	TaskCompletionSource<ChatPermissionDecision>? permissionCompletion;
+	// An agent may ask for several permissions at once; the window shows one after the other.
+	readonly SemaphoreSlim permissionTurn = new(1, 1);
+	int permissionRound;
 	ChatPermissionRow? pendingPermission;
 	readonly List<(AsyncCommand Command, Func<bool> CanExecute)> commands = new();
 	int requestVersion;
+	readonly List<ChatPendingRow> pendingRows = new();
+	ObservableCollection<ChatPendingRow> pending = new();
+	// The session whose reply is running, from its prompt to the end of its queue.
+	volatile string? runningSessionId;
+	// The session the window last showed: a refresh selects none in between.
+	string? shownSessionId;
+	// Whether the next queued message follows although the reply was stopped.
+	volatile bool goOnAfterStop;
+	// Whether the last reply ended by itself; after a stop or an error the queue waits for the user.
+	volatile bool lastReplyComplete = true;
+	volatile bool separateText;
+	bool queueByDefault;
 	bool suppressSessionLoad;
 	bool suppressProviderRefresh;
 	bool isBusy;
@@ -184,23 +251,40 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 	readonly Dictionary<string, string> chatModels = new(StringComparer.Ordinal);
 	readonly object modelGate = new();
 	readonly Dictionary<string, Task<IReadOnlyList<ChatModelChoice>>> modelLists = new(StringComparer.Ordinal);
-	ObservableCollection<string> chatModelItems = new() { DefaultModelLabel };
+	readonly Dictionary<string, string> chatEfforts = new(StringComparer.Ordinal);
+	readonly HashSet<string> fastAgents = new(StringComparer.Ordinal);
+	readonly HashSet<string> expandedModels = new(StringComparer.Ordinal);
+	ObservableCollection<ChatModelRow> chatModelRows = new() { new ChatModelRow(string.Empty, DefaultModelLabel, string.Empty) };
+	ObservableCollection<ChatEffortRow> chatEffortRows = new();
+	string modelFilter = string.Empty;
 
 	/// <summary>
-	/// The selected agent's models as its CLI lists them, after <see cref="DefaultModelLabel"/>. Replaced as a whole (one
-	/// change for the IDE to mirror, not one per model: OpenCode can list hundreds). An ObservableCollection, the list
-	/// type the Remote UI mirror understands; it is never changed after it is set.
+	/// The selected agent's models, see <see cref="ModelRows"/>. Replaced as a whole (one change for the IDE to mirror, not
+	/// one per model: OpenCode can list hundreds). An ObservableCollection, the list type the Remote UI mirror understands;
+	/// it is never changed after it is set.
 	/// </summary>
-	public ObservableCollection<string> ChatModels {
-		get => chatModelItems;
+	public ObservableCollection<ChatModelRow> ChatModels {
+		get => chatModelRows;
 		private set {
-			chatModelItems = value;
+			chatModelRows = value;
 			OnPropertyChanged(nameof(ChatModels));
 		}
 	}
 
+	/// <summary>The efforts the picked model takes, after its default; empty when there is nothing to pick.</summary>
+	public ObservableCollection<ChatEffortRow> ChatEfforts {
+		get => chatEffortRows;
+		private set {
+			chatEffortRows = value;
+			OnPropertyChanged(nameof(ChatEfforts));
+			OnPropertyChanged(nameof(HasEfforts));
+		}
+	}
+
+	public bool HasEfforts => ChatEfforts.Count > 0;
+
 	/// <summary>
-	/// The model the selected agent chats with: one from <see cref="ChatModels"/> or a name typed in;
+	/// The model the selected agent chats with, as its CLI names it;
 	/// <see cref="DefaultModelLabel"/> (or nothing) for the agent's own default. Kept per agent.
 	/// </summary>
 	public string ChatModel {
@@ -216,40 +300,171 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 				return;
 			chatModels[provider.Id] = model;
 			ApplyModel(provider);
-			OnPropertyChanged(nameof(ChatModel));
-			OnPropertyChanged(nameof(ChatModelDescription));
+			RaiseModelChanged();
 		}
+	}
+
+	/// <summary>The entry of <see cref="ChatModels"/> for <see cref="ChatModel"/>.</summary>
+	public ChatModelRow? SelectedModel {
+		get => ChatModels.FirstOrDefault(row => row.Id == ModelId);
+		set {
+			// The list sets null while its items are replaced.
+			if (value != null)
+				ChatModel = value.Id;
+		}
+	}
+
+	string ModelId => ChatModel == DefaultModelLabel ? string.Empty : ChatModel;
+
+	/// <summary>What is known about the picked model, or about the default one when the CLI says which that is.</summary>
+	ChatModelChoice? Choice => ListedModels().FirstOrDefault(choice => ModelId.Length == 0 ? choice.IsDefault : choice.Id == ModelId);
+
+	/// <summary>The picked model as the prompt box shows it.</summary>
+	public string ChatModelName => ModelId.Length == 0 ? DefaultModelLabel : Choice?.Name ?? ChatModel;
+
+	/// <summary>The picked effort of the selected agent, when the picked model takes it; empty for the model's own.</summary>
+	public string ChatEffort {
+		get => SelectedProvider != null && chatEfforts.TryGetValue(SelectedProvider.Id, out var effort) && (Choice == null ? ModelId.Length > 0 : Choice.Efforts.Contains(effort)) ? effort : string.Empty;
+		set {
+			if (SelectedProvider is not { } provider || ChatEffort == value)
+				return;
+			chatEfforts[provider.Id] = value;
+			ApplyModel(provider);
+			OnPropertyChanged(nameof(ChatEffort));
+			OnPropertyChanged(nameof(SelectedEffort));
+			OnPropertyChanged(nameof(ChatEffortName));
+		}
+	}
+
+	public ChatEffortRow? SelectedEffort {
+		get => ChatEfforts.FirstOrDefault(row => row.Id == ChatEffort);
+		set {
+			if (value != null)
+				ChatEffort = value.Id;
+		}
+	}
+
+	public string ChatEffortName => ChatEffort.Length == 0 ? string.Empty : ChatModelNames.Effort(ChatEffort);
+
+	/// <summary>Whether the selected agent uses the fast mode of the picked model, when that has one.</summary>
+	public bool ChatFast {
+		get => HasFastMode && SelectedProvider != null && fastAgents.Contains(SelectedProvider.Id);
+		set {
+			if (SelectedProvider is not { } provider || !HasFastMode || ChatFast == value)
+				return;
+			if (value)
+				fastAgents.Add(provider.Id);
+			else
+				fastAgents.Remove(provider.Id);
+			ApplyModel(provider);
+			OnPropertyChanged(nameof(ChatFast));
+		}
+	}
+
+	// The default model is the agent's to choose, and so is its speed.
+	public bool HasFastMode => ModelId.Length > 0 && Choice?.FastDescription != null;
+	public string FastDescription => Choice?.FastDescription ?? string.Empty;
+
+	/// <summary>Whether some models are left out of the list; <see cref="ShowAllModelsCommand"/> adds them.</summary>
+	public bool HasMoreModels => SelectedProvider != null && !expandedModels.Contains(SelectedProvider.Id) && ListedModels().Any(choice => !choice.IsCommon);
+
+	/// <summary>Whether the list is long enough to need <see cref="ModelFilter"/>.</summary>
+	public bool CanFilterModels => !HasMoreModels && ListedModels().Count > 20;
+
+	public string ModelFilter {
+		get => modelFilter;
+		set {
+			value ??= string.Empty;
+			if (modelFilter == value)
+				return;
+			modelFilter = value;
+			OnPropertyChanged(nameof(ModelFilter));
+			ShowModels();
+		}
+	}
+
+	IReadOnlyList<ChatModelChoice> ListedModels()
+	{
+		lock (modelGate)
+			return SelectedProvider is { } provider && modelLists.TryGetValue(provider.Id, out var list) && list.IsCompletedSuccessfully
+				? list.Result
+				: Array.Empty<ChatModelChoice>();
+	}
+
+	Task ShowAllModelsAsync()
+	{
+		if (SelectedProvider is { } provider)
+			expandedModels.Add(provider.Id);
+		ShowModels();
+		return Task.CompletedTask;
+	}
+
+	void ShowModels()
+	{
+		if (SelectedProvider is { } provider) {
+			ChatModels = new ObservableCollection<ChatModelRow>(ModelRows(ListedModels(), ModelId, expandedModels.Contains(provider.Id), CanFilterModels ? ModelFilter : string.Empty));
+			ApplyModel(provider);
+		}
+		RaiseModelChanged();
+	}
+
+	void RaiseModelChanged()
+	{
+		var efforts = Choice?.Efforts ?? Array.Empty<string>();
+		// OpenCode takes an effort only together with a model.
+		if (ModelId.Length == 0 && Choice == null)
+			efforts = Array.Empty<string>();
+		var rows = efforts.Select(effort => new ChatEffortRow(effort, ChatModelNames.Effort(effort))).ToList();
+		if (rows.Count > 0)
+			rows.Insert(0, new ChatEffortRow(string.Empty, Choice?.DefaultEffort is { } own ? $"Default ({ChatModelNames.Effort(own)})" : "Default"));
+		if (!rows.SequenceEqual(ChatEfforts))
+			ChatEfforts = new ObservableCollection<ChatEffortRow>(rows);
+		foreach (string name in new[] {
+			nameof(ChatModel), nameof(SelectedModel), nameof(ChatModelName), nameof(ChatModelDescription), nameof(SelectedEffort), nameof(ChatEffortName),
+			nameof(HasFastMode), nameof(FastDescription), nameof(ChatFast), nameof(HasMoreModels), nameof(CanFilterModels),
+		})
+			OnPropertyChanged(name);
 	}
 
 	/// <summary>The agent's own description of the chosen model, when its CLI gives one.</summary>
-	public string ChatModelDescription {
-		get {
-			if (SelectedProvider is not { } provider || ChatModel == DefaultModelLabel)
-				return "The agent's own default model";
-			Task<IReadOnlyList<ChatModelChoice>>? list;
-			lock (modelGate)
-				modelLists.TryGetValue(provider.Id, out list);
-			return list is { IsCompletedSuccessfully: true }
-				? list.Result.FirstOrDefault(choice => choice.Id == ChatModel)?.Description ?? ChatModel
-				: ChatModel;
-		}
-	}
+	public string ChatModelDescription => ModelId.Length == 0
+		? "The agent's own default model"
+		: Choice?.Description is { Length: > 0 } description ? ChatModelName + ": " + description : ChatModel;
 
 	/// <summary>The saved chat models, by agent id, as the tool window read them from the settings.</summary>
-	public void InitializeChatModels(IReadOnlyDictionary<string, string> models)
+	public void InitializeChatModels(IReadOnlyDictionary<string, string> models, IReadOnlyDictionary<string, string>? efforts = null, IEnumerable<string>? fast = null)
 	{
+		foreach (var (id, effort) in efforts ?? new Dictionary<string, string>())
+			if (!string.IsNullOrWhiteSpace(effort))
+				chatEfforts[id] = effort.Trim();
+		fastAgents.UnionWith(fast ?? Array.Empty<string>());
 		foreach (var (id, model) in models)
 			chatModels[id] = model?.Trim() ?? string.Empty;
 		foreach (var provider in Providers)
 			ApplyModel(provider);
-		OnPropertyChanged(nameof(ChatModel));
-		OnPropertyChanged(nameof(ChatModelDescription));
+		RaiseModelChanged();
 	}
 
 	void ApplyModel(ChatProviderItemViewModel provider)
 	{
-		if (provider.Provider is IChatModelProvider agent)
+		if (provider.Provider is IChatModelProvider agent) {
 			agent.Model = chatModels.TryGetValue(provider.Id, out var model) && model.Length > 0 ? model : null;
+			string? effort = chatEfforts.TryGetValue(provider.Id, out var picked) && picked.Length > 0 ? picked : null;
+			bool fast = agent.Model != null && fastAgents.Contains(provider.Id);
+			IReadOnlyList<ChatModelChoice>? list;
+			lock (modelGate)
+				list = modelLists.TryGetValue(provider.Id, out var loading) && loading.IsCompletedSuccessfully ? loading.Result : null;
+			// Once the list is there, only what the model takes.
+			if (list?.FirstOrDefault(choice => agent.Model == null ? choice.IsDefault : choice.Id == agent.Model) is { } known) {
+				effort = effort != null && known.Efforts.Contains(effort) ? effort : agent.Model == null ? null : known.DefaultEffort;
+				fast &= known.FastDescription != null;
+			} else if (list != null && agent.Model == null) {
+				// Nobody knows what the agent's default takes, and the window offers no effort for it.
+				effort = null;
+			}
+			agent.Effort = effort;
+			agent.Fast = fast;
+		}
 	}
 
 	static async Task<IReadOnlyList<ChatModelChoice>> ListModelsAsync(IChatSessionProvider provider)
@@ -262,19 +477,29 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 	}
 
 	/// <summary>
-	/// <see cref="DefaultModelLabel"/>, then the agent's models, then <paramref name="selected"/> when the agent does not
-	/// list it (a model the user typed stays selectable).
+	/// The agent's default, then its common models (or, with <paramref name="all"/>, all of them) whose name or description
+	/// contains <paramref name="filter"/>, and the picked one in any case.
+	/// </summary>
+	public static IReadOnlyList<ChatModelRow> ModelRows(IReadOnlyList<ChatModelChoice> list, string selected, bool all = false, string filter = "")
+	{
+		var rows = new List<ChatModelRow> { new(string.Empty, DefaultModelLabel, list.FirstOrDefault(choice => choice.IsDefault)?.Name ?? "Chosen by the agent") };
+		foreach (var choice in list) {
+			bool matches = (choice.Name + " " + choice.Description).Contains(filter.Trim(), StringComparison.OrdinalIgnoreCase);
+			if (choice.Id == selected || (all || choice.IsCommon) && matches)
+				rows.Add(new ChatModelRow(choice.Id, choice.Name, choice.Description ?? string.Empty));
+		}
+		if (selected.Length > 0 && rows.All(row => row.Id != selected))
+			rows.Add(new ChatModelRow(selected, selected, string.Empty));
+		return rows;
+	}
+
+	/// <summary>
+	/// <see cref="DefaultModelLabel"/>, then the ids of the agent's models, then <paramref name="selected"/> when the agent
+	/// does not list it: the options page, where an id can be typed.
 	/// </summary>
 	public static IReadOnlyList<string> ModelItems(IReadOnlyList<ChatModelChoice> list, string selected)
-	{
-		var items = new List<string> { DefaultModelLabel };
-		foreach (var choice in list)
-			if (!items.Contains(choice.Id))
-				items.Add(choice.Id);
-		if (!string.IsNullOrWhiteSpace(selected) && !items.Contains(selected))
-			items.Add(selected);
-		return items;
-	}
+		=> new[] { DefaultModelLabel }.Concat(list.Select(choice => choice.Id)).Concat(string.IsNullOrWhiteSpace(selected) ? Array.Empty<string>() : new[] { selected })
+			.Distinct(StringComparer.Ordinal).ToArray();
 
 	/// <summary>Fills <see cref="ChatModels"/> with the selected agent's list, asking its CLI once.</summary>
 	public async Task LoadChatModelsAsync()
@@ -289,12 +514,9 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 				modelLists[provider.Id] = loading;
 			}
 		}
-		var list = await loading.ConfigureAwait(false);
-		if (!ReferenceEquals(SelectedProvider, provider))
-			return;
-		ChatModels = new ObservableCollection<string>(ModelItems(list, ChatModel));
-		OnPropertyChanged(nameof(ChatModel));
-		OnPropertyChanged(nameof(ChatModelDescription));
+		await loading.ConfigureAwait(true);
+		if (ReferenceEquals(SelectedProvider, provider))
+			ShowModels();
 	}
 
 	public ChatSessionBrowserViewModel(
@@ -318,7 +540,23 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 		NewConversationInProjectCommand = Command(
 			parameter => parameter is ChatProjectKey project ? StartNewConversationAsync(project.WorkspaceDirectory) : Task.CompletedTask,
 			CanCreateConversation);
-		SendPromptCommand = Command(_ => SendPromptAsync(), CanSendPrompt);
+		ShowAllModelsCommand = Command(_ => ShowAllModelsAsync(), () => true);
+		// A command runs once at a time; a reply must not keep the next message from being sent.
+		SendPromptCommand = Command(_ => Start(SendPromptAsync()), CanSendPrompt);
+		SteerCommand = Command(_ => Start(SubmitAsync(ChatSubmitMode.Steer)), () => IsRunning && CanSendPrompt());
+		QueueCommand = Command(_ => Start(SubmitAsync(ChatSubmitMode.Queue)), () => IsRunning && CanSendPrompt());
+		StopAndSendCommand = Command(_ => Start(SubmitAsync(ChatSubmitMode.StopAndSend)), () => IsRunning && CanSendPrompt());
+		SendPendingCommand = Command(parameter => Start(parameter is ChatPendingRow row ? SendPendingAsync(row) : Task.CompletedTask), () => true);
+		EditPendingCommand = Command(parameter => {
+			if (parameter is ChatPendingRow row && RemovePending(row))
+				PromptText = PromptText.Length == 0 ? row.Text : PromptText + Environment.NewLine + row.Text;
+			return Task.CompletedTask;
+		}, () => true);
+		RemovePendingCommand = Command(parameter => {
+			if (parameter is ChatPendingRow row)
+				RemovePending(row);
+			return Task.CompletedTask;
+		}, () => true);
 		CancelCommand = Command(_ => CancelAsync(), () => IsBusy);
 		ShowEarlierCommand = Command(_ => ShowEarlierAsync(), () => !IsBusy && HasEarlierMessages);
 		CopyTranscriptCommand = Command(_ => CopyTranscriptAsync(), () => allMessages.Count > 0);
@@ -387,7 +625,14 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 	public AsyncCommand NewConversationCommand { get; }
 	public AsyncCommand NewProjectCommand { get; }
 	public AsyncCommand NewConversationInProjectCommand { get; }
+	public AsyncCommand ShowAllModelsCommand { get; }
 	public AsyncCommand SendPromptCommand { get; }
+	public AsyncCommand SteerCommand { get; }
+	public AsyncCommand QueueCommand { get; }
+	public AsyncCommand StopAndSendCommand { get; }
+	public AsyncCommand SendPendingCommand { get; }
+	public AsyncCommand EditPendingCommand { get; }
+	public AsyncCommand RemovePendingCommand { get; }
 	public AsyncCommand CancelCommand { get; }
 	public AsyncCommand ShowEarlierCommand { get; }
 	public AsyncCommand CopyTranscriptCommand { get; }
@@ -418,8 +663,10 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 			}
 			OnPropertyChanged(nameof(SelectedProvider));
 			OnPropertyChanged(nameof(CanListAllProjects));
-			OnPropertyChanged(nameof(ChatModel));
-			OnPropertyChanged(nameof(ChatModelDescription));
+			OnPropertyChanged(nameof(PromptHint));
+			modelFilter = string.Empty;
+			OnPropertyChanged(nameof(ModelFilter));
+			ShowModels();
 			_ = LoadChatModelsAsync();
 			UpdateCommands();
 			UpdateResumeCommand();
@@ -439,6 +686,43 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 			UpdateVisibleSessions();
 		}
 	}
+
+	/// <summary>What the empty prompt box says.</summary>
+	public string PromptHint => SelectedSession == null
+		? "Pick a conversation in the history, or start a new one"
+		: IsRunning
+			? (QueueByDefault ? "Add a message to the queue (Ctrl+Enter)" : $"Steer {SelectedProvider?.DisplayName} with a message (Ctrl+Enter)")
+			: $"Ask {SelectedProvider?.DisplayName} (Ctrl+Enter to send)";
+
+	public string SendToolTip => !IsRunning ? "Send (Ctrl+Enter)" : QueueByDefault ? "Add to Queue (Ctrl+Enter)" : "Steer with Message (Ctrl+Enter)";
+
+	/// <summary>Whether a message sent while the agent works waits for the end of the reply instead of steering it.</summary>
+	public bool QueueByDefault {
+		get => queueByDefault;
+		set {
+			if (queueByDefault == value)
+				return;
+			queueByDefault = value;
+			OnPropertyChanged(nameof(QueueByDefault));
+			OnPropertyChanged(nameof(PromptHint));
+			OnPropertyChanged(nameof(SendToolTip));
+		}
+	}
+
+	/// <summary>Whether the selected session has a reply running, so that a message steers, waits or stops it.</summary>
+	public bool IsRunning => runningSessionId != null && runningSessionId == SelectedSession?.Reference.SessionId;
+
+	/// <summary>The selected session's waiting messages, in the order they go out. Replaced as a whole.</summary>
+	public ObservableCollection<ChatPendingRow> Pending {
+		get => pending;
+		private set {
+			pending = value;
+			OnPropertyChanged(nameof(Pending));
+			OnPropertyChanged(nameof(HasPending));
+		}
+	}
+
+	public bool HasPending => Pending.Count > 0;
 
 	public string PromptText {
 		get => promptText;
@@ -583,9 +867,15 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 				return;
 			selectedSession = value;
 			SelectedSessionTitle = value?.Title ?? string.Empty;
+			OnPropertyChanged(nameof(PromptHint));
+			if (value != null && value.Reference.SessionId != shownSessionId) {
+				if (shownSessionId != null)
+					PromptText = string.Empty;
+				shownSessionId = value.Reference.SessionId;
+				ShowPending();
+			}
 			ResetLiveResponse();
-			PromptText = string.Empty;
-			UpdateCommands();
+			RaiseRunningChanged();
 			UpdateResumeCommand();
 			if (!suppressSessionLoad)
 				_ = LoadSelectedSessionAsync();
@@ -808,56 +1098,235 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 	bool CanSendPrompt()
 	{
 		var provider = SelectedProvider?.Provider;
-		return !IsBusy
+		return (IsRunning || !IsBusy && runningSessionId == null)
 			&& SelectedSession != null
 			&& provider != null
 			&& provider.Capabilities.HasFlag(ChatProviderCapabilities.SendPrompt)
 			&& !string.IsNullOrWhiteSpace(PromptText);
 	}
 
+	Task Start(Task work)
+	{
+		_ = ReportAsync();
+		return Task.CompletedTask;
+
+		async Task ReportAsync()
+		{
+			try {
+				await work.ConfigureAwait(true);
+			} catch (Exception ex) {
+				StatusText = ex.Message;
+			}
+		}
+	}
+
 	internal async Task SendPromptAsync()
+	{
+		if (IsRunning) {
+			await SubmitAsync(QueueByDefault ? ChatSubmitMode.Queue : ChatSubmitMode.Steer).ConfigureAwait(true);
+			return;
+		}
+		var prompt = PromptText;
+		if (SelectedSession == null || runningSessionId != null || string.IsNullOrWhiteSpace(prompt))
+			return;
+		PromptText = string.Empty;
+		await RunAsync(prompt).ConfigureAwait(true);
+	}
+
+	/// <summary>Sends the prompt while a reply runs.</summary>
+	internal async Task SubmitAsync(ChatSubmitMode mode)
+	{
+		var prompt = PromptText;
+		if (!IsRunning || SelectedSession is not { } session || string.IsNullOrWhiteSpace(prompt))
+			return;
+		PromptText = string.Empty;
+		var row = new ChatPendingRow(session.Reference.SessionId, prompt);
+		// A message that the agent does not take into its reply waits for its turn behind the earlier ones.
+		AddPending(row, first: mode == ChatSubmitMode.StopAndSend);
+		if (mode == ChatSubmitMode.StopAndSend) {
+			if (IsStreaming) {
+				goOnAfterStop = true;
+				await CancelAsync().ConfigureAwait(true);
+			}
+		} else if (mode == ChatSubmitMode.Steer) {
+			await SteerAsync(row).ConfigureAwait(true);
+		}
+	}
+
+	/// <summary>A waiting message's "Send Now": it steers the running reply, or starts the next one.</summary>
+	internal async Task SendPendingAsync(ChatPendingRow row)
+	{
+		if (IsRunning)
+			await SteerAsync(row).ConfigureAwait(true);
+		else if (runningSessionId == null && !IsBusy && row.SessionId == SelectedSession?.Reference.SessionId && RemovePending(row))
+			await RunAsync(row.Text).ConfigureAwait(true);
+	}
+
+	async Task SteerAsync(ChatPendingRow row)
+	{
+		if (!IsStreaming || SelectedProvider?.Provider is not IChatSteeringProvider provider || SelectedSession is not { } session)
+			return; // It stays in the queue, whose turn comes next.
+		var handed = new ChatPendingRow(row.SessionId, row.Text, isSteering: true);
+		if (!ReplacePending(row, handed))
+			return;
+		bool delivered = false;
+		try {
+			delivered = await provider.SteerAsync(session.Reference, row.Text).ConfigureAwait(true);
+		} catch (Exception ex) {
+			StatusText = ex.Message;
+		}
+		if (delivered) {
+			RemovePending(handed);
+			separateText = true;
+			if (IsRunning)
+				ShowSentMessage(row.Text);
+			return;
+		}
+		ReplacePending(handed, row);
+		// The reply ended in between, and with it the queue that would have sent the message.
+		if (runningSessionId == null && lastReplyComplete)
+			await SendPendingAsync(row).ConfigureAwait(true);
+	}
+
+	/// <summary>Sends a prompt and, after each complete reply, the session's next waiting message.</summary>
+	async Task RunAsync(string? prompt)
 	{
 		var provider = SelectedProvider?.Provider;
 		var session = SelectedSession;
-		var prompt = PromptText;
-		if (provider == null || session == null || string.IsNullOrWhiteSpace(prompt))
+		if (provider == null || session == null || runningSessionId != null)
 			return;
-		if (canUseProviders != null && !await canUseProviders().ConfigureAwait(true)) {
-			StatusText = "Chat providers are disabled in Restricted Mode. Use Tools > Workspace Trust to trust this workspace.";
-			return;
+		string id = session.Reference.SessionId;
+		// Before anything is awaited, so that a second message meanwhile does not start a reply of its own.
+		runningSessionId = id;
+		RaiseRunningChanged();
+		try {
+			if (canUseProviders != null && !await canUseProviders().ConfigureAwait(true)) {
+				StatusText = "Chat providers are disabled in Restricted Mode. Use Tools > Workspace Trust to trust this workspace.";
+				if (prompt != null)
+					GiveBack(id, prompt);
+				return;
+			}
+			while (prompt != null) {
+				goOnAfterStop = false;
+				bool complete = lastReplyComplete = await RunReplyAsync(provider, session, prompt).ConfigureAwait(true);
+				bool goOn = complete || goOnAfterStop;
+				if (!goOn || SelectedSession?.Reference.SessionId != id)
+					return;
+				ResetLiveResponse();
+				await RefreshAsync().ConfigureAwait(true);
+				prompt = SelectedSession?.Reference.SessionId == id ? TakePending(id) : null;
+			}
+		} finally {
+			runningSessionId = null;
+			RaiseRunningChanged();
 		}
+	}
 
+	/// <summary>Returns a message that was not sent to the prompt box or, when the user has gone on typing, to the queue.</summary>
+	void GiveBack(string sessionId, string text)
+	{
+		if (PromptText.Length == 0 && SelectedSession?.Reference.SessionId == sessionId)
+			PromptText = text;
+		else
+			AddPending(new ChatPendingRow(sessionId, text), first: true);
+	}
+
+	void RaiseRunningChanged()
+	{
+		OnPropertyChanged(nameof(IsRunning));
+		OnPropertyChanged(nameof(PromptHint));
+		OnPropertyChanged(nameof(SendToolTip));
+		UpdateCommands();
+	}
+
+	void AddPending(ChatPendingRow row, bool first)
+	{
+		lock (pendingRows)
+			pendingRows.Insert(first ? 0 : pendingRows.Count, row);
+		ShowPending();
+	}
+
+	internal bool RemovePending(ChatPendingRow row)
+	{
+		bool removed;
+		lock (pendingRows)
+			removed = pendingRows.Remove(row);
+		ShowPending();
+		return removed;
+	}
+
+	bool ReplacePending(ChatPendingRow row, ChatPendingRow with)
+	{
+		int index;
+		lock (pendingRows) {
+			index = pendingRows.IndexOf(row);
+			if (index >= 0)
+				pendingRows[index] = with;
+		}
+		ShowPending();
+		return index >= 0;
+	}
+
+	string? TakePending(string sessionId)
+	{
+		ChatPendingRow? row;
+		lock (pendingRows)
+			row = pendingRows.FirstOrDefault(item => item.SessionId == sessionId && item.IsQueued);
+		return row != null && RemovePending(row) ? row.Text : null;
+	}
+
+	void ShowPending()
+	{
+		lock (pendingRows)
+			Pending = new ObservableCollection<ChatPendingRow>(pendingRows.Where(row => row.SessionId == shownSessionId));
+	}
+
+	/// <summary>Shows a message that was just sent, until the transcript is read again.</summary>
+	void ShowSentMessage(string text)
+	{
+		allMessages = allMessages.Append(new ChatTranscriptMessage(ChatMessageRole.User, text, DateTimeOffset.Now)).ToArray();
+		visibleMessageCount = Math.Min(allMessages.Count, visibleMessageCount + 1);
+		UpdateVisibleMessages();
+	}
+
+	/// <returns>Whether the reply is complete, not stopped or failed.</returns>
+	async Task<bool> RunReplyAsync(IChatSessionProvider provider, ChatSessionSummary session, string prompt)
+	{
 		var version = BeginOperation();
 		IsBusy = true;
-		if (provider is IChatStreamingSessionProvider streaming) {
-			await StreamPromptAsync(streaming, session, prompt, version).ConfigureAwait(true);
-			return;
-		}
-
-		StatusText = "Sending prompt...";
-		var sent = false;
+		var before = allMessages;
+		ShowSentMessage(prompt);
+		bool complete = false;
 		try {
-			await provider.SendPromptAsync(session.Reference, prompt, operationSource!.Token).ConfigureAwait(true);
-			if (version != requestVersion)
-				return;
-			sent = true;
-			PromptText = string.Empty;
-			StatusText = "Prompt sent. Refreshing transcript...";
+			if (provider is IChatStreamingSessionProvider streaming) {
+				await StreamPromptAsync(streaming, session, prompt, version).ConfigureAwait(true);
+			} else {
+				StatusText = "Sending prompt...";
+				await provider.SendPromptAsync(session.Reference, prompt, operationSource!.Token).ConfigureAwait(true);
+			}
+			complete = version == requestVersion;
+			if (complete)
+				StatusText = "Reply complete. Refreshing transcript...";
 		} catch (OperationCanceledException) {
 			if (version == requestVersion)
 				StatusText = "Prompt cancelled.";
-			return;
 		} catch (Exception ex) {
 			if (version == requestVersion)
 				StatusText = ex.Message;
-			return;
 		} finally {
-			if (version == requestVersion)
+			if (version == requestVersion) {
+				IsStreaming = false;
 				IsBusy = false;
+			}
 		}
-
-		if (sent && SelectedSession?.Reference.SessionId == session.Reference.SessionId)
-			await RefreshAsync().ConfigureAwait(true);
+		// Nothing came back: the prompt is the user's again.
+		if (!complete && !goOnAfterStop && version == requestVersion && !HasLiveResponse) {
+			GiveBack(session.Reference.SessionId, prompt);
+			allMessages = before;
+			visibleMessageCount = Math.Min(visibleMessageCount, before.Count);
+			UpdateVisibleMessages();
+		}
+		return complete;
 	}
 
 	async Task StreamPromptAsync(
@@ -872,61 +1341,44 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 		liveTools.Clear();
 		IsStreaming = true;
 		StatusText = "Waiting for the first reply...";
-		try {
-			await foreach (var item in provider.StreamPromptAsync(session.Reference, prompt, HandlePermissionRequestAsync, operationSource!.Token).ConfigureAwait(true)) {
-				if (version != requestVersion)
-					return;
-				switch (item.Kind) {
-					case ChatStreamEventKind.AssistantDelta:
-						if (!string.IsNullOrEmpty(item.Text)) {
-							StreamingText += item.Text;
-							StatusText = "Receiving reply...";
-						}
-						break;
-					case ChatStreamEventKind.ReasoningDelta:
-						if (!string.IsNullOrEmpty(item.Text)) {
-							StreamingReasoning += item.Text;
-							StatusText = "Thinking...";
-						}
-						break;
-					case ChatStreamEventKind.ToolCall:
-						if (item.ToolCall is { } tool) {
-							var key = string.IsNullOrEmpty(tool.Id) ? tool.Name : tool.Id;
-							liveTools[key] = tool;
-							StreamingActivity = string.Join(
-								Environment.NewLine,
-								liveTools.Values.Select(value => value.Name + " — " + value.Status));
-							StatusText = "Running " + tool.Name + " (" + tool.Status + ")...";
-						}
-						break;
-					case ChatStreamEventKind.Completed:
-						StatusText = "Reply complete. Refreshing transcript...";
-						break;
-				}
-				if (item.Kind == ChatStreamEventKind.Completed)
+		separateText = false;
+		await foreach (var item in provider.StreamPromptAsync(session.Reference, prompt, HandlePermissionRequestAsync, operationSource!.Token).ConfigureAwait(true)) {
+			if (version != requestVersion)
+				return;
+			switch (item.Kind) {
+				case ChatStreamEventKind.AssistantDelta:
+					if (!string.IsNullOrEmpty(item.Text)) {
+						// What answers an added message starts a paragraph of its own.
+						if (separateText && StreamingText.Length > 0)
+							StreamingText += Environment.NewLine + Environment.NewLine;
+						separateText = false;
+						StreamingText += item.Text;
+						StatusText = "Receiving reply...";
+					}
+					break;
+				case ChatStreamEventKind.ReasoningDelta:
+					if (!string.IsNullOrEmpty(item.Text)) {
+						StreamingReasoning += item.Text;
+						StatusText = "Thinking...";
+					}
+					break;
+				case ChatStreamEventKind.ToolCall:
+					if (item.ToolCall is { } tool) {
+						var key = string.IsNullOrEmpty(tool.Id) ? tool.Name : tool.Id;
+						liveTools[key] = tool;
+						StreamingActivity = string.Join(
+							Environment.NewLine,
+							liveTools.Values.Select(value => value.Name + " — " + value.Status));
+						StatusText = "Running " + tool.Name + " (" + tool.Status + ")...";
+					}
+					break;
+				case ChatStreamEventKind.Completed:
+					StatusText = "Reply complete. Refreshing transcript...";
 					break;
 			}
-		} catch (OperationCanceledException) {
-			if (version == requestVersion)
-				StatusText = "Prompt cancelled.";
-			return;
-		} catch (Exception ex) {
-			if (version == requestVersion)
-				StatusText = ex.Message;
-			return;
-		} finally {
-			if (version == requestVersion) {
-				IsStreaming = false;
-				IsBusy = false;
-			}
+			if (item.Kind == ChatStreamEventKind.Completed)
+				break;
 		}
-
-		if (version != requestVersion)
-			return;
-		PromptText = string.Empty;
-		ResetLiveResponse();
-		if (SelectedSession?.Reference.SessionId == session.Reference.SessionId)
-			await RefreshAsync().ConfigureAwait(true);
 	}
 
 	/// <summary>
@@ -959,10 +1411,25 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 		if (cancellationToken.IsCancellationRequested)
 			return ChatPermissionDecision.Deny;
 
+		int round = permissionRound;
+		try {
+			await permissionTurn.WaitAsync(cancellationToken).ConfigureAwait(true);
+		} catch (OperationCanceledException) {
+			return ChatPermissionDecision.Deny;
+		}
+		try {
+			// The reply may have ended meanwhile.
+			return round != permissionRound || cancellationToken.IsCancellationRequested
+				? ChatPermissionDecision.Deny
+				: await AskPermissionAsync(request, cancellationToken).ConfigureAwait(true);
+		} finally {
+			permissionTurn.Release();
+		}
+	}
+
+	async Task<ChatPermissionDecision> AskPermissionAsync(ChatPermissionRequest request, CancellationToken cancellationToken)
+	{
 		var completion = new TaskCompletionSource<ChatPermissionDecision>();
-		// Only one approval can be pending; a second request refuses the first rather than
-		// leaving it waiting forever.
-		permissionCompletion?.TrySetResult(ChatPermissionDecision.Deny);
 		permissionCompletion = completion;
 		PendingPermission = new ChatPermissionRow(request);
 		StatusText = request.Kind == ChatPermissionKind.Command
@@ -995,6 +1462,7 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 	void ResetLiveResponse()
 	{
 		IsStreaming = false;
+		permissionRound++;
 		permissionCompletion?.TrySetResult(ChatPermissionDecision.Deny);
 		permissionCompletion = null;
 		PendingPermission = null;
@@ -1006,6 +1474,7 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 
 	Task CancelAsync()
 	{
+		permissionRound++;
 		permissionCompletion?.TrySetResult(ChatPermissionDecision.Deny);
 		operationSource?.Cancel();
 		StatusText = "Cancelling...";
@@ -1242,6 +1711,7 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 	public void Dispose()
 	{
 		registry.ProvidersChanged -= RegistryProvidersChanged;
+		permissionRound++;
 		permissionCompletion?.TrySetResult(ChatPermissionDecision.Deny);
 		permissionCompletion = null;
 		pendingPermission = null;

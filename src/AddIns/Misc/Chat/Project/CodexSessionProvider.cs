@@ -11,7 +11,7 @@ using OpenDevelop.Chat.Sessions;
 
 namespace OpenDevelop.Chat.Providers;
 
-public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingSessionProvider, IChatInlineCompletionProvider, IChatModelProvider
+public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingSessionProvider, IChatInlineCompletionProvider, IChatTextProvider, IChatSteeringProvider, IChatModelProvider
 {
 	string? model;
 
@@ -20,6 +20,12 @@ public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingS
 		get => model;
 		set => model = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 	}
+
+	/// <inheritdoc/>
+	public string? Effort { get; set; }
+
+	/// <inheritdoc/>
+	public bool Fast { get; set; }
 
 	/// <summary>
 	/// The models Codex shows in its own picker: its model cache (<c>$CODEX_HOME/models_cache.json</c>, refreshed by
@@ -47,26 +53,55 @@ public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingS
 		var models = GetProperty(root, "models");
 		if (models.ValueKind != JsonValueKind.Array)
 			return Array.Empty<ChatModelChoice>();
-		return models.EnumerateArray()
+		return ChatModelNames.MarkNewest(models.EnumerateArray()
 			.Where(entry => GetString(GetProperty(entry, "visibility")) is null or "list")
-			.Select(entry => (slug: GetString(GetProperty(entry, "slug")), priority: GetProperty(entry, "priority"), description: GetString(GetProperty(entry, "description"))))
-			.Where(entry => !string.IsNullOrWhiteSpace(entry.slug))
-			.OrderBy(entry => entry.priority.ValueKind == JsonValueKind.Number ? entry.priority.GetDouble() : double.MaxValue)
-			.Select(entry => new ChatModelChoice(entry.slug!, entry.description))
-			.ToArray();
+			.Where(entry => !string.IsNullOrWhiteSpace(GetString(GetProperty(entry, "slug"))))
+			.OrderBy(entry => GetProperty(entry, "priority") is { ValueKind: JsonValueKind.Number } priority ? priority.GetDouble() : double.MaxValue)
+			.Select(entry => {
+				string slug = GetString(GetProperty(entry, "slug"))!;
+				return new ChatModelChoice(slug, GetString(GetProperty(entry, "description"))) {
+					Name = ChatModelNames.Format(GetString(GetProperty(entry, "display_name")), slug),
+					Efforts = Items(entry, "supported_reasoning_levels").Select(level => GetString(GetProperty(level, "effort"))).OfType<string>().ToArray(),
+					DefaultEffort = GetString(GetProperty(entry, "default_reasoning_level")),
+					FastDescription = Items(entry, "service_tiers").Where(tier => GetString(GetProperty(tier, "id")) == FastTier)
+						.Select(tier => GetString(GetProperty(tier, "description")) ?? "Faster answers").FirstOrDefault(),
+				};
+			})
+			.ToArray());
 	}
+
+	/// <summary>The service tier that Codex shows as "Fast"; in its configuration it is called "fast".</summary>
+	internal const string FastTier = "priority";
+
+	static IEnumerable<JsonElement> Items(JsonElement element, string name)
+		=> GetProperty(element, name) is { ValueKind: JsonValueKind.Array } list ? list.EnumerateArray() : Enumerable.Empty<JsonElement>();
 
 	static string? GetString(JsonElement element) => element.ValueKind == JsonValueKind.String ? element.GetString() : null;
 
 	/// <summary>The command, then <c>-m model</c> when one is picked, then the rest.</summary>
 	string[] WithModel(string[] command, string[] rest)
-		=> model == null ? command.Concat(rest).ToArray() : command.Concat(new[] { "-m", model }).Concat(rest).ToArray();
+	{
+		var options = new List<string>(command);
+		if (model != null)
+			options.AddRange(new[] { "-m", model });
+		if (Effort != null)
+			options.AddRange(new[] { "-c", "model_reasoning_effort=" + Effort });
+		if (Fast)
+			options.AddRange(new[] { "-c", "service_tier=fast" });
+		return options.Concat(rest).ToArray();
+	}
 
 	readonly Lazy<CodexInlineCompleter> completer;
 
 	/// <summary>Through one resident <c>codex app-server</c> (<see cref="CodexInlineCompleter"/>), created once.</summary>
 	public Task<string?> GetInlineCompletionAsync(ChatInlineCompletionRequest request, CancellationToken cancellationToken)
 		=> completer.Value.GetInlineCompletionAsync(request, cancellationToken);
+
+	/// <inheritdoc/>
+	public string? DefaultTextModel => null;
+
+	public Task<TextGenerationResult> GenerateTextAsync(TextGenerationRequest request, string? model, CancellationToken cancellationToken)
+		=> completer.Value.GenerateTextAsync(request, model, cancellationToken);
 
 	const string ProviderId = "codex";
 	readonly string executable;
@@ -194,10 +229,13 @@ public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingS
 		}
 
 		client.ServerRequest += HandleServerRequestAsync;
+		RunningTurn? turnRunning = null;
 		try {
 			try {
 				await client.ResumeThreadAsync(session.SessionId, lifetime.Token).ConfigureAwait(false);
-				await client.StartTurnAsync(session.SessionId, prompt, lifetime.Token, Model).ConfigureAwait(false);
+				var started = await client.StartTurnAsync(session.SessionId, prompt, lifetime.Token, Model, Effort, Fast).ConfigureAwait(false);
+				if (GetString(GetProperty(started, "turn"), "id") is { } turnId)
+					running = turnRunning = new RunningTurn(client, session.SessionId, turnId);
 			} catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) {
 				throw new TimeoutException("Codex did not start the turn within 10 minutes.");
 			}
@@ -210,6 +248,7 @@ public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingS
 						if (!await reader.MoveNextAsync().ConfigureAwait(false))
 							break;
 						item = reader.Current;
+						lifetime.CancelAfter(TimeSpan.FromMinutes(10));
 					} catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) {
 						throw new TimeoutException("Codex did not finish the turn within 10 minutes.");
 					}
@@ -223,9 +262,45 @@ public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingS
 				await reader.DisposeAsync().ConfigureAwait(false);
 			}
 		} finally {
+			if (turnRunning != null) {
+				Interlocked.CompareExchange(ref running, null, turnRunning);
+				if (cancellationToken.IsCancellationRequested)
+					await turnRunning.InterruptAsync().ConfigureAwait(false);
+			}
 			client.ServerRequest -= HandleServerRequestAsync;
 			client.Notification -= Handler;
 			channel.Writer.TryComplete();
+		}
+	}
+
+	RunningTurn? running;
+
+	sealed record RunningTurn(CodexAppServerClient Client, string ThreadId, string TurnId)
+	{
+		/// <summary>Lets Codex end the turn itself, so that the thread keeps what was done so far.</summary>
+		public async Task InterruptAsync()
+		{
+			using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+			try {
+				await Client.InterruptTurnAsync(ThreadId, TurnId, limit.Token).ConfigureAwait(false);
+			} catch (Exception ex) when (ex is OperationCanceledException or InvalidOperationException or TimeoutException or IOException) {
+				// The turn is over, or the server goes down with the client.
+			}
+		}
+	}
+
+	/// <inheritdoc/>
+	public async Task<bool> SteerAsync(ChatSessionReference session, string prompt, CancellationToken cancellationToken = default)
+	{
+		ValidateSession(session);
+		if (Volatile.Read(ref running) is not { } turn || turn.ThreadId != session.SessionId)
+			return false;
+		try {
+			await turn.Client.SteerTurnAsync(turn.ThreadId, turn.TurnId, prompt, cancellationToken).ConfigureAwait(false);
+			return true;
+		} catch (Exception ex) when (ex is InvalidOperationException or IOException) {
+			// "no active turn to steer": it ended in between.
+			return false;
 		}
 	}
 

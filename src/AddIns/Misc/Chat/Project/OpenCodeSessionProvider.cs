@@ -10,7 +10,7 @@ using OpenDevelop.Chat.Sessions;
 
 namespace OpenDevelop.Chat.Providers;
 
-public sealed class OpenCodeSessionProvider : IChatSessionProvider, IChatStreamingSessionProvider, IChatInlineCompletionProvider, IChatModelProvider
+public sealed class OpenCodeSessionProvider : IChatSessionProvider, IChatStreamingSessionProvider, IChatInlineCompletionProvider, IChatTextProvider, IChatSteeringProvider, IChatModelProvider
 {
 	string? model;
 
@@ -23,29 +23,82 @@ public sealed class OpenCodeSessionProvider : IChatSessionProvider, IChatStreami
 		set => model = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 	}
 
-	/// <summary>Every model <c>opencode models</c> lists, one per line, in its order.</summary>
+	/// <inheritdoc/>
+	public string? Effort { get; set; }
+
+	/// <inheritdoc/>
+	public bool Fast { get; set; }
+
+	/// <summary>The models of OpenCode's server that chat and use tools, with names, variants (efforts) and limits.</summary>
 	public async Task<IReadOnlyList<ChatModelChoice>> ListModelsAsync(CancellationToken cancellationToken = default)
 	{
-		string output;
 		try {
-			output = await ChatProcessRunner.RunAsync(executable, new[] { "models" }, Environment.CurrentDirectory, TimeSpan.FromSeconds(30), cancellationToken).ConfigureAwait(false);
-		} catch (Exception ex) when (ex is ChatProviderUnavailableException or InvalidOperationException or TimeoutException) {
+			return ParseModels(await ChatProcessRunner.RunToFileAsync(executable, new[] { "api", "get", "/api/model" }, Environment.CurrentDirectory, TimeSpan.FromSeconds(30), cancellationToken).ConfigureAwait(false));
+		} catch (Exception ex) when (ex is ChatProviderUnavailableException or InvalidOperationException or TimeoutException or JsonException) {
 			return Array.Empty<ChatModelChoice>();
 		}
-		return ParseModelList(output);
 	}
 
-	internal static IReadOnlyList<ChatModelChoice> ParseModelList(string output)
-		=> output.Split('\n')
-			.Select(line => line.Trim())
-			.Where(line => line.Length > 0 && !line.Contains(' ') && line.Contains('/'))
-			.Distinct(StringComparer.Ordinal)
-			.Select(line => new ChatModelChoice(line))
+	const string OwnProvider = "opencode", FastSuffix = "-fast";
+
+	/// <summary>
+	/// OpenCode's own models are the short list; those of other providers (OpenRouter alone has hundreds) only when it has
+	/// none. A model that exists again as "...-fast" is one entry with a fast mode.
+	/// </summary>
+	internal static IReadOnlyList<ChatModelChoice> ParseModels(string json)
+	{
+		using var document = JsonDocument.Parse(json);
+		var entries = GetProperty(document.RootElement, "data") is { ValueKind: JsonValueKind.Array } data
+			? data.EnumerateArray().Where(IsUsable).ToArray()
+			: Array.Empty<JsonElement>();
+		var ids = entries.Select(FullId).ToHashSet(StringComparer.Ordinal);
+		bool hasOwn = entries.Any(entry => GetString(entry, "providerID") == OwnProvider);
+		return entries
+			.Where(entry => !(FullId(entry) is var id && id.EndsWith(FastSuffix, StringComparison.Ordinal) && ids.Contains(id[..^FastSuffix.Length])))
+			.OrderBy(entry => GetString(entry, "providerID") == OwnProvider ? 0 : 1)
+			.ThenBy(entry => GetString(entry, "providerID"), StringComparer.Ordinal)
+			.ThenByDescending(entry => GetProperty(GetProperty(entry, "time"), "released") is { ValueKind: JsonValueKind.Number } released ? released.GetDouble() : 0)
+			.Select(entry => {
+				string id = FullId(entry), provider = GetString(entry, "providerID")!;
+				string name = ChatModelNames.Format(GetString(entry, "name"), GetString(entry, "id")!);
+				string plain = name.Replace(" (free)", "", StringComparison.OrdinalIgnoreCase);
+				if (plain.EndsWith(" Free", StringComparison.Ordinal))
+					plain = plain[..^5];
+				var facts = new List<string>();
+				if (provider != OwnProvider)
+					facts.Add(ChatModelNames.Format(null, provider));
+				if (plain != name)
+					facts.Add("Free");
+				if (GetProperty(GetProperty(entry, "limit"), "context") is { ValueKind: JsonValueKind.Number } context && context.TryGetInt64(out long tokens) && tokens > 0)
+					facts.Add(ChatModelNames.Context(tokens));
+				return new ChatModelChoice(id, string.Join(" · ", facts)) {
+					Name = plain,
+					IsCommon = !hasOwn || provider == OwnProvider,
+					Efforts = GetProperty(entry, "variants") is { ValueKind: JsonValueKind.Array } variants
+						? variants.EnumerateArray().Select(variant => GetString(variant, "id")).OfType<string>().ToArray()
+						: Array.Empty<string>(),
+					FastDescription = ids.Contains(id + FastSuffix) ? "Faster answers at a higher price" : null,
+				};
+			})
 			.ToArray();
 
-	/// <summary>The command, then <c>-m model</c> when one is picked, then the rest.</summary>
+		static string FullId(JsonElement entry) => GetString(entry, "providerID") + "/" + GetString(entry, "id");
+
+		static bool IsUsable(JsonElement entry)
+		{
+			var capabilities = GetProperty(entry, "capabilities");
+			return !string.IsNullOrEmpty(GetString(entry, "id")) && !string.IsNullOrEmpty(GetString(entry, "providerID"))
+				&& GetProperty(entry, "enabled").ValueKind != JsonValueKind.False
+				&& GetProperty(capabilities, "tools").ValueKind != JsonValueKind.False
+				&& (GetProperty(capabilities, "output") is not { ValueKind: JsonValueKind.Array } output || output.EnumerateArray().Any(kind => kind.GetString() == "text"));
+		}
+	}
+
+	/// <summary>The command, then <c>-m provider/model[-fast][#effort]</c> when a model is picked, then the rest.</summary>
 	string[] WithModel(string[] command, string[] rest)
-		=> model == null ? command.Concat(rest).ToArray() : command.Concat(new[] { "-m", model }).Concat(rest).ToArray();
+		=> model == null
+			? command.Concat(rest).ToArray()
+			: command.Concat(new[] { "-m", model + (Fast ? FastSuffix : "") + (Effort == null ? "" : "#" + Effort) }).Concat(rest).ToArray();
 
 	/// <summary>One <c>opencode run</c> per request, with the chosen model (else the configured one) and the user's login.</summary>
 	public async Task<string?> GetInlineCompletionAsync(ChatInlineCompletionRequest request, CancellationToken cancellationToken)
@@ -53,15 +106,108 @@ public sealed class OpenCodeSessionProvider : IChatSessionProvider, IChatStreami
 		ArgumentNullException.ThrowIfNull(request);
 		if (request.Position < 0 || request.Position > request.Text.Length)
 			return null;
-		string answer = await ChatProcessRunner.RunAsync(
+		var answer = await AnswerAsync(InlineCompletionPrompt.Build(request.FilePath, request.Text, request.Position), request.Model, InlineCompletionPrompt.RequestTimeout, false, cancellationToken).ConfigureAwait(false);
+		return InlineCompletionPrompt.CleanAnswer(answer.Text);
+	}
+
+	/// <inheritdoc/>
+	public string? DefaultTextModel => null;
+
+	/// <inheritdoc/>
+	public Task<TextGenerationResult> GenerateTextAsync(TextGenerationRequest request, string? model, CancellationToken cancellationToken)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		return AnswerAsync(request.Instructions + "\n\n" + request.Prompt, model, OneShot.Timeout, true, cancellationToken);
+	}
+
+	/// <summary>
+	/// One <c>opencode run</c> in a session that may use no tool and is deleted afterwards: OpenCode allows every tool by
+	/// default, and a request may have text from anywhere, such as a file to translate. The session's own rules count from
+	/// the start, while those of a configuration file in the folder are read some time after it. The run keeps OpenCode's
+	/// own agent and system prompt (about 11,000 tokens): its free models refuse a request with another one.
+	/// </summary>
+	async Task<TextGenerationResult> AnswerAsync(string prompt, string? model, TimeSpan timeout, bool needsUsage, CancellationToken cancellationToken)
+	{
+		cancellationToken.ThrowIfCancellationRequested();
+		string directory = OneShot.WorkingDirectory();
+		string created = await ChatProcessRunner.RunAsync(
 			executable,
-			request.Model == null
-				? new[] { "run", InlineCompletionPrompt.Build(request.FilePath, request.Text, request.Position) }
-				: new[] { "run", "-m", request.Model, InlineCompletionPrompt.Build(request.FilePath, request.Text, request.Position) },
-			InlineCompletionPrompt.WorkingDirectory(request.FilePath),
-			InlineCompletionPrompt.RequestTimeout,
-			cancellationToken).ConfigureAwait(false);
-		return InlineCompletionPrompt.CleanAnswer(answer);
+			new[] { "api", "post", "/api/session", "--data", JsonSerializer.Serialize(new {
+				location = new { directory },
+				permissions = new[] { new { action = "*", resource = "*", effect = "deny" } },
+			}) },
+			directory,
+			processTimeout,
+			CancellationToken.None).ConfigureAwait(false); // else a session without a known id could stay
+		var (id, isDenied) = ParseCreatedSession(created);
+		if (id is not { Length: > 0 } sessionId || !isDenied) {
+			if (!string.IsNullOrEmpty(id))
+				await TryRunAsync(new[] { "session", "delete", id }, directory).ConfigureAwait(false);
+			throw new InvalidOperationException("OpenCode did not start a session without tools. Update OpenCode, or pick another agent.");
+		}
+		var text = new System.Text.StringBuilder();
+		var partText = new Dictionary<string, string>(StringComparer.Ordinal);
+		try {
+			cancellationToken.ThrowIfCancellationRequested();
+			await foreach (string line in ChatStreamingProcess.StreamLinesAsync(
+				executable,
+				new[] { "run", "--session", sessionId }.Concat(model == null ? Array.Empty<string>() : new[] { "-m", model }).Concat(new[] { "--format", "json", prompt }).ToArray(),
+				directory,
+				timeout,
+				cancellationToken).ConfigureAwait(false)) {
+				foreach (var item in ParseStreamLine(line, partText)) {
+					if (item.Kind == ChatStreamEventKind.AssistantDelta)
+						text.Append(item.Text);
+				}
+			}
+			var (input, output) = needsUsage ? await ReadUsageAsync(sessionId, directory, cancellationToken).ConfigureAwait(false) : (null, null);
+			return new TextGenerationResult(text.ToString(), input, output);
+		} catch (Exception ex) when (ex is OperationCanceledException or TimeoutException) {
+			// The run's end does not stop the server's work.
+			await InterruptAsync(new ChatSessionReference(ProviderId, sessionId, directory)).ConfigureAwait(false);
+			throw;
+		} finally {
+			await TryRunAsync(new[] { "session", "delete", sessionId }, directory).ConfigureAwait(false);
+		}
+	}
+
+	/// <summary>The id of the created session, and whether the answer says that it denies every tool.</summary>
+	internal static (string? Id, bool IsDenied) ParseCreatedSession(string json)
+	{
+		using var document = ParseLine(json);
+		if (document == null)
+			return (null, false);
+		var session = GetProperty(document.RootElement, "data");
+		var permissions = GetProperty(session, "permissions");
+		return (GetString(session, "id"), permissions.ValueKind == JsonValueKind.Array && permissions.GetArrayLength() == 1
+			&& GetString(permissions[0], "action") == "*" && GetString(permissions[0], "resource") == "*" && GetString(permissions[0], "effect") == "deny");
+	}
+
+	async Task<(long? Input, long? Output)> ReadUsageAsync(string sessionId, string directory, CancellationToken cancellationToken)
+	{
+		cancellationToken.ThrowIfCancellationRequested();
+		return await TryRunAsync(new[] { "api", "get", "/api/session/" + sessionId }, directory).ConfigureAwait(false) is { } json ? ParseUsage(json) : (null, null);
+	}
+
+	// The answer is there already: its usage and the clean-up must not lose it.
+	async Task<string?> TryRunAsync(string[] arguments, string directory)
+	{
+		try {
+			return await ChatProcessRunner.RunAsync(executable, arguments, directory, processTimeout).ConfigureAwait(false);
+		} catch (Exception ex) when (ex is InvalidOperationException or TimeoutException or ChatProviderUnavailableException) {
+			return null;
+		}
+	}
+
+	internal static (long? Input, long? Output) ParseUsage(string json)
+	{
+		using var document = ParseLine(json);
+		if (document == null)
+			return (null, null);
+		var tokens = GetProperty(GetProperty(document.RootElement, "data"), "tokens");
+		var cache = GetProperty(tokens, "cache");
+		return (OneShot.Sum(OneShot.Number(tokens, "input"), OneShot.Number(cache, "read"), OneShot.Number(cache, "write")),
+			OneShot.Sum(OneShot.Number(tokens, "output"), OneShot.Number(tokens, "reasoning")));
 	}
 
 	const string ProviderId = "opencode";
@@ -111,7 +257,7 @@ public sealed class OpenCodeSessionProvider : IChatSessionProvider, IChatStreami
 	{
 		ArgumentNullException.ThrowIfNull(query);
 		if (query.AllProjects) {
-			var apiJson = await ChatProcessRunner.RunAsync(
+			var apiJson = await ChatProcessRunner.RunToFileAsync(
 				executable,
 				new[] { "api", "get", "/api/session", "--param", "limit=100" },
 				query.WorkspaceDirectory,
@@ -119,7 +265,7 @@ public sealed class OpenCodeSessionProvider : IChatSessionProvider, IChatStreami
 				cancellationToken).ConfigureAwait(false);
 			return ParseApiSessionList(apiJson, query.WorkspaceDirectory);
 		}
-		var json = await ChatProcessRunner.RunAsync(
+		var json = await ChatProcessRunner.RunToFileAsync(
 			executable,
 			new[] { "session", "list", "--format", "json", "--max-count", "100" },
 			query.WorkspaceDirectory,
@@ -131,7 +277,7 @@ public sealed class OpenCodeSessionProvider : IChatSessionProvider, IChatStreami
 	public async Task<ChatTranscript> LoadTranscriptAsync(ChatSessionReference session, CancellationToken cancellationToken = default)
 	{
 		ValidateSession(session);
-		var json = await ChatProcessRunner.RunAsync(
+		var json = await ChatProcessRunner.RunToFileAsync(
 			executable,
 			new[] { "session", "export", session.SessionId },
 			session.WorkspaceDirectory,
@@ -167,24 +313,104 @@ public sealed class OpenCodeSessionProvider : IChatSessionProvider, IChatStreami
 		// for the pad to approve.
 		_ = permissionHandler;
 		var partText = new Dictionary<string, string>(StringComparer.Ordinal);
+		var reply = new RunningReply(session.SessionId);
+		running = reply;
 		var completed = false;
-		await foreach (var line in ChatStreamingProcess.StreamLinesAsync(
-			executable,
-			WithModel(new[] { "run" }, new[] { "--session", session.SessionId, "--format", "json", prompt }),
-			session.WorkspaceDirectory,
-			TimeSpan.FromMinutes(10),
-			cancellationToken).ConfigureAwait(false)) {
-			foreach (var item in ParseStreamLine(line, partText)) {
-				if (item.Kind == ChatStreamEventKind.Completed)
-					completed = true;
-				yield return item;
-				if (completed)
-					yield break;
+		try {
+			await foreach (var line in ChatStreamingProcess.StreamLinesAsync(
+				executable,
+				WithModel(new[] { "run" }, new[] { "--session", session.SessionId, "--format", "json", prompt }),
+				session.WorkspaceDirectory,
+				TimeSpan.FromMinutes(10),
+				cancellationToken).ConfigureAwait(false)) {
+				foreach (var item in ParseStreamLine(line, partText)) {
+					// The run ends by itself, after it has answered the messages that were added as well.
+					if (item.Kind != ChatStreamEventKind.Completed)
+						yield return item;
+				}
+			}
+			// A message that came after the run's last look is answered by the server alone; the transcript shows it.
+			while (!await reply.TryEndAsync().ConfigureAwait(false))
+				await ChatProcessRunner.RunAsync(executable, new[] { "api", "post", $"/api/experimental/session/{session.SessionId}/wait" },
+					session.WorkspaceDirectory, TimeSpan.FromMinutes(10), cancellationToken).ConfigureAwait(false);
+			completed = true;
+		} finally {
+			Interlocked.CompareExchange(ref running, null, reply);
+			// The agent works in OpenCode's server: it would go on without the run that was stopped.
+			if (!completed)
+				await InterruptAsync(session).ConfigureAwait(false);
+		}
+		yield return new ChatStreamEvent(ChatStreamEventKind.Completed);
+	}
+
+	RunningReply? running;
+
+	/// <summary>A running reply and the messages being added to it.</summary>
+	sealed class RunningReply(string sessionId)
+	{
+		readonly List<Task<bool>> steers = new();
+		bool ended;
+
+		public string SessionId { get; } = sessionId;
+
+		public Task<bool> SteerAsync(Func<Task<bool>> send)
+		{
+			lock (steers) {
+				if (ended)
+					return Task.FromResult(false);
+				var task = send();
+				steers.Add(task);
+				return task;
 			}
 		}
-		// A run can close its stdout after the final text without emitting step_finish.
-		if (!completed)
-			yield return new ChatStreamEvent(ChatStreamEventKind.Completed);
+
+		/// <summary>Ends the reply, unless messages were added since the last call.</summary>
+		public async Task<bool> TryEndAsync()
+		{
+			Task<bool>[] added;
+			lock (steers) {
+				added = steers.ToArray();
+				steers.Clear();
+				if (added.Length == 0)
+					return ended = true;
+			}
+			await Task.WhenAll(added).ConfigureAwait(false);
+			return false;
+		}
+	}
+
+	/// <inheritdoc/>
+	public Task<bool> SteerAsync(ChatSessionReference session, string prompt, CancellationToken cancellationToken = default)
+	{
+		ValidateSession(session);
+		return Volatile.Read(ref running) is { } reply && reply.SessionId == session.SessionId
+			? reply.SteerAsync(SendAsync)
+			: Task.FromResult(false);
+
+		async Task<bool> SendAsync()
+		{
+			try {
+				await ChatProcessRunner.RunAsync(
+					executable,
+					new[] { "api", "post", $"/api/session/{session.SessionId}/prompt", "--data", JsonSerializer.Serialize(new { text = prompt, delivery = "steer" }) },
+					session.WorkspaceDirectory,
+					TimeSpan.FromSeconds(30),
+					cancellationToken).ConfigureAwait(false);
+				return true;
+			} catch (Exception ex) when (ex is InvalidOperationException or TimeoutException or OperationCanceledException) {
+				return false;
+			}
+		}
+	}
+
+	async Task InterruptAsync(ChatSessionReference session)
+	{
+		try {
+			await ChatProcessRunner.RunAsync(executable, new[] { "api", "post", $"/api/session/{session.SessionId}/interrupt" },
+				session.WorkspaceDirectory, TimeSpan.FromSeconds(10), CancellationToken.None).ConfigureAwait(false);
+		} catch (Exception ex) when (ex is ChatProviderUnavailableException or InvalidOperationException or TimeoutException) {
+			// Nothing to interrupt, or no server.
+		}
 	}
 
 	internal static IReadOnlyList<ChatStreamEvent> ParseStreamLine(string line, IDictionary<string, string> partText)

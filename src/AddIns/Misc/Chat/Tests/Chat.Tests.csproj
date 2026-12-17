@@ -16,16 +16,22 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\Project\ChatSession.cs" Link="Chat\ChatSession.cs" />
+    <Compile Include="..\Project\ChatModelNames.cs" Link="Chat\ChatModelNames.cs" />
     <Compile Include="..\Project\ChatProviderRegistry.cs" Link="Chat\ChatProviderRegistry.cs" />
     <Compile Include="..\Project\ChatCommandLine.cs" Link="Chat\ChatCommandLine.cs" />
     <Compile Include="..\Project\ChatProcessRunner.cs" Link="Chat\ChatProcessRunner.cs" />
     <Compile Include="..\Project\ChatStreamingProcess.cs" Link="Chat\ChatStreamingProcess.cs" />
     <Compile Include="..\Project\OpenCodeSessionProvider.cs" Link="Chat\OpenCodeSessionProvider.cs" />
     <Compile Include="..\Project\CodexAppServerClient.cs" Link="Chat\CodexAppServerClient.cs" />
+    <Compile Include="..\Project\AgentRpcClient.cs" Link="Chat\AgentRpcClient.cs" />
+    <Compile Include="..\Project\AcpClient.cs" Link="Chat\AcpClient.cs" />
+    <Compile Include="..\Project\AcpSessionProvider.cs" Link="Chat\AcpSessionProvider.cs" />
+    <Compile Include="..\Project\ChatAgentSource.cs" Link="Chat\ChatAgentSource.cs" />
     <Compile Include="..\Project\CodexSessionProvider.cs" Link="Chat\CodexSessionProvider.cs" />
     <Compile Include="..\Project\InlineCompletionPrompt.cs" Link="Chat\InlineCompletionPrompt.cs" />
     <Compile Include="..\Project\ChatExecutableLocator.cs" Link="Chat\ChatExecutableLocator.cs" />
     <Compile Include="..\Project\ChatInlineCompletion.cs" Link="Chat\ChatInlineCompletion.cs" />
+    <Compile Include="..\Project\ChatTextGeneration.cs" Link="Chat\ChatTextGeneration.cs" />
     <Compile Include="..\Project\CodexInlineCompleter.cs" Link="Chat\CodexInlineCompleter.cs" />
     <Compile Include="..\Project\ClaudeCodeSessionProvider.cs" Link="Chat\ClaudeCodeSessionProvider.cs" />
     <Compile Include="..\Project\ChatSessionBrowserViewModel.cs" Link="Chat\ChatSessionBrowserViewModel.cs" />

@@ -10,16 +10,13 @@ using OpenDevelop.Chat.Sessions;
 
 namespace OpenDevelop.Chat.Providers;
 
-public sealed class ClaudeCodeSessionProvider : IChatSessionProvider, IChatStreamingSessionProvider, IChatInlineCompletionProvider, IChatModelProvider
+public sealed class ClaudeCodeSessionProvider : IChatSessionProvider, IChatStreamingSessionProvider, IChatInlineCompletionProvider, IChatTextProvider, IChatSteeringProvider, IChatModelProvider
 {
-	/// <summary>
-	/// Claude Code has no command that lists models; these are the aliases its <c>--model</c> option documents, which
-	/// always mean that family's current model. A full model name can still be typed.
-	/// </summary>
+	/// <summary>The aliases <c>--model</c> documents, for a CLI that does not answer <see cref="ListModelsAsync"/>'s question.</summary>
 	static readonly IReadOnlyList<ChatModelChoice> ModelAliases = new[] {
-		new ChatModelChoice("haiku"),
-		new ChatModelChoice("sonnet"),
-		new ChatModelChoice("opus"),
+		new ChatModelChoice("opus") { Name = "Opus" },
+		new ChatModelChoice("sonnet") { Name = "Sonnet" },
+		new ChatModelChoice("haiku") { Name = "Haiku" },
 	};
 
 	string? model;
@@ -30,12 +27,72 @@ public sealed class ClaudeCodeSessionProvider : IChatSessionProvider, IChatStrea
 		set => model = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 	}
 
-	public Task<IReadOnlyList<ChatModelChoice>> ListModelsAsync(CancellationToken cancellationToken = default)
-		=> Task.FromResult(ModelAliases);
+	/// <inheritdoc/>
+	public string? Effort { get; set; }
 
-	/// <summary><c>--model model</c> first when one is picked, then the arguments.</summary>
+	/// <inheritdoc/>
+	public bool Fast { get; set; }
+
+	/// <summary>The models Claude Code's own picker shows: the answer to its "initialize" control request, which asks no model.</summary>
+	public async Task<IReadOnlyList<ChatModelChoice>> ListModelsAsync(CancellationToken cancellationToken = default)
+	{
+		try {
+			string output = await ChatProcessRunner.RunAsync(
+				executable,
+				new[] { "-p", "--safe-mode", "--no-session-persistence", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose" },
+				Path.GetTempPath(),
+				TimeSpan.FromSeconds(30),
+				cancellationToken,
+				"""{"type":"control_request","request_id":"models","request":{"subtype":"initialize"}}""" + "\n").ConfigureAwait(false);
+			var models = ParseModels(output);
+			return models.Count > 0 ? models : ModelAliases;
+		} catch (Exception ex) when (ex is ChatProviderUnavailableException or InvalidOperationException or TimeoutException or JsonException or KeyNotFoundException) {
+			return ModelAliases;
+		}
+	}
+
+	internal static IReadOnlyList<ChatModelChoice> ParseModels(string output)
+	{
+		foreach (string line in output.Split('\n')) {
+			if (!line.Contains("\"control_response\"", StringComparison.Ordinal))
+				continue;
+			using var document = JsonDocument.Parse(line);
+			if (!document.RootElement.TryGetProperty("response", out var response) || !response.TryGetProperty("response", out response)
+			    || !response.TryGetProperty("models", out var list))
+				continue;
+			var models = new List<ChatModelChoice>();
+			string? defaultModel = null;
+			foreach (var entry in list.EnumerateArray()) {
+				string id = entry.GetProperty("value").GetString()!;
+				string? resolved = entry.TryGetProperty("resolvedModel", out var target) ? target.GetString() : null;
+				if (id == "default") {
+					defaultModel = resolved;
+					continue;
+				}
+				models.Add(new ChatModelChoice(id, entry.TryGetProperty("description", out var description) ? description.GetString() : null) {
+					Name = ChatModelNames.Format(entry.TryGetProperty("displayName", out var name) ? name.GetString() : null, id),
+					Efforts = entry.TryGetProperty("supportedEffortLevels", out var efforts) ? efforts.EnumerateArray().Select(effort => effort.GetString()!).ToArray() : Array.Empty<string>(),
+					FastDescription = entry.TryGetProperty("supportsFastMode", out var fast) && fast.ValueKind == JsonValueKind.True ? "Faster answers, paid with usage credits" : null,
+					IsDefault = resolved != null && resolved == defaultModel,
+				});
+			}
+			return ChatModelNames.MarkNewest(models);
+		}
+		return Array.Empty<ChatModelChoice>();
+	}
+
+	/// <summary>The chosen model, effort and fast mode as options, then the arguments.</summary>
 	string[] WithModel(params string[] arguments)
-		=> model == null ? arguments : new[] { "--model", model }.Concat(arguments).ToArray();
+	{
+		var options = new List<string>();
+		if (model != null)
+			options.AddRange(new[] { "--model", model });
+		if (Effort != null)
+			options.AddRange(new[] { "--effort", Effort });
+		if (Fast)
+			options.AddRange(new[] { "--settings", """{"fastMode":true}""" });
+		return options.Concat(arguments).ToArray();
+	}
 
 	/// <summary>
 	/// One <c>claude -p</c> run per request on the chosen model, saved nowhere and with the file and shell tools
@@ -61,6 +118,43 @@ public sealed class ClaudeCodeSessionProvider : IChatSessionProvider, IChatStrea
 			InlineCompletionPrompt.RequestTimeout,
 			cancellationToken).ConfigureAwait(false);
 		return InlineCompletionPrompt.CleanAnswer(answer);
+	}
+
+	/// <inheritdoc/>
+	public string? DefaultTextModel => "haiku";
+
+	/// <summary>
+	/// One <c>claude -p</c> run with a system prompt of its own, no tools and none of the user's customizations: about 800
+	/// tokens besides the request, against 31,000 for a plain run in an empty folder (measured with 2.1.296).
+	/// </summary>
+	public async Task<TextGenerationResult> GenerateTextAsync(TextGenerationRequest request, string? model, CancellationToken cancellationToken)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		string json = await ChatProcessRunner.RunAsync(
+			executable,
+			new[] {
+				"-p", "--output-format", "json", "--no-session-persistence", "--safe-mode", "--tools", "",
+				"--effort", "low", "--model", model ?? DefaultTextModel!, "--system-prompt", request.Instructions,
+			},
+			OneShot.WorkingDirectory(),
+			OneShot.Timeout,
+			cancellationToken,
+			request.Prompt).ConfigureAwait(false);
+		return ParseTextResult(json);
+	}
+
+	internal static TextGenerationResult ParseTextResult(string json)
+	{
+		using var document = JsonDocument.Parse(json);
+		var root = document.RootElement;
+		string text = root.TryGetProperty("result", out var result) ? result.GetString() ?? string.Empty : string.Empty;
+		if (root.TryGetProperty("is_error", out var isError) && isError.ValueKind == JsonValueKind.True)
+			throw new InvalidOperationException(text.Length > 0 ? text : "Claude Code reported an error.");
+		var usage = root.TryGetProperty("usage", out var value) ? value : default;
+		return new TextGenerationResult(
+			text,
+			OneShot.Sum(OneShot.Number(usage, "input_tokens"), OneShot.Number(usage, "cache_creation_input_tokens"), OneShot.Number(usage, "cache_read_input_tokens")),
+			OneShot.Number(usage, "output_tokens"));
 	}
 
 	const string ProviderId = "claude-code";
@@ -166,30 +260,138 @@ public sealed class ClaudeCodeSessionProvider : IChatSessionProvider, IChatStrea
 		_ = permissionHandler;
 		var state = new ClaudeStreamState();
 		var completed = false;
-		await foreach (var line in ChatStreamingProcess.StreamLinesAsync(
-			executable,
-			WithModel(
-				"--print",
-				"--resume", session.SessionId,
-				"--output-format", "stream-json",
-				"--include-partial-messages",
-				"--verbose",
-				prompt),
-			session.WorkspaceDirectory,
-			TimeSpan.FromMinutes(10),
-			cancellationToken).ConfigureAwait(false)) {
-			foreach (var item in ParseStreamLine(line, state)) {
-				if (item.Kind == ChatStreamEventKind.Completed)
-					completed = true;
-				yield return item;
-				if (completed)
-					yield break;
+		var reply = new RunningReply(session.SessionId);
+		running = reply;
+		try {
+			// With its messages on stdin, the CLI takes more of them while it works.
+			await foreach (var line in ChatStreamingProcess.StreamLinesAsync(
+				executable,
+				WithModel(
+					"--print",
+					"--resume", session.SessionId,
+					"--input-format", "stream-json",
+					"--output-format", "stream-json",
+					"--replay-user-messages",
+					"--include-partial-messages",
+					"--verbose"),
+				session.WorkspaceDirectory,
+				TimeSpan.FromMinutes(10),
+				cancellationToken,
+				reply.Input,
+				UserMessage(prompt, Guid.NewGuid().ToString("D"))).ConfigureAwait(false)) {
+				reply.Acknowledge(line);
+				foreach (var item in ParseStreamLine(line, state)) {
+					if (item.Kind == ChatStreamEventKind.Completed) {
+						// A message sent just before the end is not in this answer: the CLI goes on with it by itself.
+						if (!reply.TryEnd())
+							continue;
+						completed = true;
+					}
+					yield return item;
+					if (completed)
+						yield break;
+				}
 			}
+		} finally {
+			reply.End();
+			Interlocked.CompareExchange(ref running, null, reply);
 		}
 		// The final result event is the normal terminator; synthesizing it here keeps the
 		// stream contract when a CLI build truncates the last line.
 		if (!completed)
 			yield return new ChatStreamEvent(ChatStreamEventKind.Completed);
+	}
+
+	RunningReply? running;
+
+	/// <inheritdoc/>
+	public Task<bool> SteerAsync(ChatSessionReference session, string prompt, CancellationToken cancellationToken = default)
+	{
+		ValidateSession(session);
+		return Volatile.Read(ref running) is { } reply && reply.SessionId == session.SessionId
+			? reply.SteerAsync(prompt).WaitAsync(cancellationToken)
+			: Task.FromResult(false);
+	}
+
+	static string UserMessage(string text, string id) => JsonSerializer.Serialize(new {
+		type = "user",
+		uuid = id,
+		message = new { role = "user", content = new[] { new { type = "text", text } } },
+		parent_tool_use_id = (string?)null,
+	});
+
+	/// <summary>A running reply and the messages it was given that Claude has not read yet.</summary>
+	sealed class RunningReply
+	{
+		readonly Dictionary<string, TaskCompletionSource<bool>> waiting = new(StringComparer.Ordinal);
+		bool goesOn, ended;
+
+		public RunningReply(string sessionId)
+		{
+			SessionId = sessionId;
+			Input = new ChatProcessInput {
+				StopLine = """{"type":"control_request","request_id":"stop","request":{"subtype":"interrupt"}}""",
+				// A message that Claude has still read is in the session, and must not be sent again.
+				LastLines = Acknowledge,
+			};
+		}
+
+		public string SessionId { get; }
+		public ChatProcessInput Input { get; }
+
+		public async Task<bool> SteerAsync(string prompt)
+		{
+			string id = Guid.NewGuid().ToString("D");
+			var read = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+			lock (waiting) {
+				if (ended)
+					return false;
+				waiting.Add(id, read);
+			}
+			if (!await Input.WriteLineAsync(UserMessage(prompt, id)).ConfigureAwait(false)) {
+				lock (waiting)
+					waiting.Remove(id);
+				return false;
+			}
+			return await read.Task.ConfigureAwait(false);
+		}
+
+		/// <summary>The CLI repeats a message, with its id, when Claude reads it (--replay-user-messages).</summary>
+		public void Acknowledge(string line)
+		{
+			lock (waiting) {
+				if (waiting.Count == 0 || !line.Contains("\"isReplay\"", StringComparison.Ordinal))
+					return;
+				using var document = ParseLine(line);
+				if (document != null && GetString(document.RootElement, "uuid") is { } id && waiting.Remove(id, out var read)) {
+					goesOn = false;
+					read.SetResult(true);
+				}
+			}
+		}
+
+		/// <summary>Ends the reply, unless a message is still to be read; it is in the next answer, acknowledged or not.</summary>
+		public bool TryEnd()
+		{
+			lock (waiting) {
+				if (waiting.Count > 0 && !goesOn)
+					return !(goesOn = true);
+				foreach (var read in waiting.Values)
+					read.SetResult(true);
+				waiting.Clear();
+				return ended = true;
+			}
+		}
+
+		public void End()
+		{
+			lock (waiting) {
+				ended = true;
+				foreach (var read in waiting.Values)
+					read.TrySetResult(false);
+				waiting.Clear();
+			}
+		}
 	}
 
 	internal sealed class ClaudeStreamState
@@ -249,6 +451,8 @@ public sealed class ClaudeCodeSessionProvider : IChatSessionProvider, IChatStrea
 			return events;
 		}
 
+		if (type == "result" && GetProperty(root, "is_error").ValueKind == JsonValueKind.True)
+			throw new InvalidOperationException(GetString(root, "result") is { Length: > 0 } error ? error : "Claude Code reported an error.");
 		if (type == "result")
 			events.Add(new ChatStreamEvent(ChatStreamEventKind.Completed));
 		return events;

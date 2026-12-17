@@ -63,6 +63,9 @@ internal static class ChatExecutableLocator
 		yield return Path.Combine(home, ".npm-global", "bin");
 		yield return Path.Combine(home, ".bun", "bin");
 		yield return Path.Combine(home, ".opencode", "bin");
+		// nvm's bin folders are on PATH only in an interactive shell.
+		foreach (var bin in Versioned(Path.Combine(home, ".nvm", "versions", "node"), node => new[] { Path.Combine(node, "bin") }))
+			yield return bin;
 		yield return "/opt/homebrew/bin";
 		yield return "/usr/local/bin";
 		yield return "/usr/bin";
@@ -85,7 +88,7 @@ internal static class ChatExecutableLocator
 			return Array.Empty<string>();
 		}
 		return directories
-			.Select(directory => (directory, version: Version.TryParse(Path.GetFileName(directory), out var v) ? v : null))
+			.Select(directory => (directory, version: Version.TryParse(Path.GetFileName(directory).TrimStart('v'), out var v) ? v : null))
 			.Where(entry => entry.version != null)
 			.OrderByDescending(entry => entry.version)
 			.SelectMany(entry => relative(entry.directory))

@@ -104,6 +104,17 @@ public interface IChatStreamingSessionProvider
 		CancellationToken cancellationToken = default);
 }
 
+/// <summary>An agent that takes another message while it works on a reply.</summary>
+public interface IChatSteeringProvider
+{
+	/// <summary>
+	/// Hands a message to the running <see cref="IChatStreamingSessionProvider.StreamPromptAsync"/> of the session: the
+	/// agent reads it after the tool it is running, and the same stream goes on until that is answered as well.
+	/// </summary>
+	/// <returns>True once the agent has the message; false when the reply ended before, so that it was not delivered.</returns>
+	Task<bool> SteerAsync(ChatSessionReference session, string prompt, CancellationToken cancellationToken = default);
+}
+
 public interface IChatSessionProvider
 {
 	string Id { get; }
@@ -128,7 +139,26 @@ public sealed class ChatProviderUnavailableException : Exception
 }
 
 /// <summary>A model an agent offers, as its CLI names it, with the agent's own description when it gives one.</summary>
-public sealed record ChatModelChoice(string Id, string? Description = null);
+public sealed record ChatModelChoice(string Id, string? Description = null)
+{
+	/// <summary>The short name the Chat window shows.</summary>
+	public string Name { get; init; } = Id;
+
+	/// <summary>Whether the Chat window's short list has it; the others are behind its "All models..." entry.</summary>
+	public bool IsCommon { get; init; } = true;
+
+	/// <summary>The reasoning efforts the model takes, lowest first; empty when it has no such choice.</summary>
+	public IReadOnlyList<string> Efforts { get; init; } = Array.Empty<string>();
+
+	/// <summary>The effort used when none is picked, when the CLI says so.</summary>
+	public string? DefaultEffort { get; init; }
+
+	/// <summary>Whether the agent uses this model when none is picked, when the CLI says so.</summary>
+	public bool IsDefault { get; init; }
+
+	/// <summary>What the fast mode costs, for a model that has one; null for the others.</summary>
+	public string? FastDescription { get; init; }
+}
 
 /// <summary>
 /// An agent whose model the user can pick. The list is whatever the agent's CLI reports, in its order: the IDE does not
@@ -138,6 +168,12 @@ public interface IChatModelProvider
 {
 	/// <summary>The model chats run with; null for the agent's own default.</summary>
 	string? Model { get; set; }
+
+	/// <summary>The reasoning effort chats run with, one of the model's <see cref="ChatModelChoice.Efforts"/>; null for the agent's own.</summary>
+	string? Effort { get; set; }
+
+	/// <summary>Whether chats use the model's fast mode (<see cref="ChatModelChoice.FastDescription"/>).</summary>
+	bool Fast { get; set; }
 
 	/// <summary>The models the agent's CLI offers; empty when it cannot list them.</summary>
 	Task<IReadOnlyList<ChatModelChoice>> ListModelsAsync(CancellationToken cancellationToken = default);

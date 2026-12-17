@@ -2,8 +2,9 @@
 
 This AddIn hosts local coding-agent sessions in a provider-neutral tool window.
 
-The first providers are OpenCode, Codex and Claude Code. All use the same
-`IChatSessionProvider` boundary, so the pad and its view models do not branch per tool.
+OpenCode, Codex and Claude Code are built in, and other add-ins can add more agents (see
+"Agents of other add-ins"). All use the same `IChatSessionProvider` boundary, so the pad and
+its view models do not branch per tool.
 
 ## Current scope
 
@@ -21,7 +22,7 @@ and the provider project id.
   the current workspace and skips subagent transcripts.
 - Groups sessions by provider project in collapsible sections, with the workspace path as
   the group tooltip. A search box filters by title, project, path, or session id.
-- Remembers the last provider and All projects setting through `SD.PropertyService`.
+- Remembers the last provider and All projects setting in the IDE's settings.
 - Marks providers whose CLI is not installed in the provider list.
 - Remembers the last New Project folder.
 - Shows a read-only transcript with Markdown rendering (headings, lists, quotes, links,
@@ -37,8 +38,8 @@ and the provider project id.
 - Starts a new conversation in the selected session's project, or the current workspace
   when no session is selected.
 - Sends a prompt to the selected session through the provider's non-interactive CLI and
-  shows the reply as it arrives, then refreshes the session list and transcript. Cancel
-  terminates the running provider process. Ctrl+Enter sends from the prompt box.
+  shows the reply as it arrives, then refreshes the session list and transcript. Ctrl+Enter sends from the prompt box.
+- Takes messages while the agent works (see "Messages while the agent works").
 - Surfaces Codex command and file-change approval requests in the live panel and waits for
   Allow or Deny; a request the pad cannot show is refused, never granted silently.
 - Copies the complete transcript as Markdown, including tool inputs and outputs.
@@ -60,6 +61,26 @@ server; with no handler, or for an unknown request method, the answer is always 
 Claude Code print mode and `opencode run` apply their own permission policy, so they do
 not raise these requests.
 
+## Text generation for other add-ins
+
+The add-in proffers the brokered service `OpenDevelop.Chat.TextGeneration` 1.0 (`ChatTextGeneration.cs`): one request, one
+answer, without tools and without a session that stays in the history. It uses the agent and model that the Chat window and
+the AI Completion options select. The Translator uses it to translate untranslated entries. Each side carries its own copy of
+the contract; the service is absent when this add-in is not installed.
+
+Claude Code is started in an empty folder without project instructions and tools, so that a request costs little more than
+its text. OpenCode keeps its own system prompt, about 11,000 tokens a request, and runs in a session
+that denies every tool. Codex has no switch for that: it runs in its read-only sandbox without approvals, so it can read files
+but not change any.
+
+## Models, reasoning effort and fast mode
+
+The model list is what each agent's own CLI reports, which costs no tokens: Claude Code's answer to its `initialize` control
+request, Codex's model cache, and OpenCode's `/api/model`. Names are written in one form ("GPT-6.2 Sol", "Opus 5.5",
+"DeepSeek V4.1 Flash"). The list starts with the newest version of each family, or for OpenCode with its own models;
+"All models..." adds the rest. Reasoning effort and fast mode are offered only for a model that has them, and are
+remembered per agent. Fast mode can cost more; the window shows what the CLI says about it.
+
 ## Provider model
 
 `IChatSessionProvider` exposes:
@@ -75,9 +96,71 @@ A provider that can report a turn incrementally also implements
 callback lets the provider pause on a CLI approval prompt. The pad falls back to the
 completion-based `SendPromptAsync` for a provider without that interface.
 
-`ChatProviderRegistry` is registered with `SD.Services`. A future AddIn can resolve
-`IChatProviderRegistry` and register Claude Code or Codex without referencing the
-OpenCode implementation.
+Steering, models, inline completion and single questions are optional in the same way: `IChatSteeringProvider`,
+`IChatModelProvider`, `IChatInlineCompletionProvider` and `IChatTextProvider`.
+
+## Messages while the agent works
+
+| Mode | What happens |
+|---|---|
+| Steer with Message | The agent reads the message after the tool it is running and goes on with the same reply. |
+| Add to Queue | The message waits above the prompt box, where it can be sent at once, edited or removed, and is sent when the reply is complete. |
+| Stop and Send | The reply is stopped and the message sent. Files the agent has changed stay changed. |
+
+The menu beside the Send button has all three. Ctrl+Enter steers, or queues with "Queue by Default". A message that an agent
+cannot take into its reply is queued instead.
+
+## Agents of other add-ins
+
+Another add-in adds an agent by offering the brokered service `OpenDevelop.Chat.Agents` 1.0. It only says how to start the
+agent; the Chat add-in speaks to it over the [Agent Client Protocol](https://agentclientprotocol.com) (ACP), version 1, on
+stdin and stdout. `../CopilotAgent` is a complete example. Any number of add-ins can offer agents, in any order of
+installation, and neither side references the other: the add-in has its own copy of this contract.
+
+```csharp
+public sealed record ChatAgentDescription(string Id, string Name, string Command, IReadOnlyList<string> Arguments)
+{
+	public string? CommandVariable { get; init; }        // an environment variable that replaces Command
+	public string? InstallHint { get; init; }            // shown when the command is not found
+	public string? Badge { get; init; }                  // up to three letters
+	public IReadOnlyList<string>? NewTerminalArguments { get; init; }
+	public IReadOnlyList<string>? ResumeTerminalArguments { get; init; } // {sessionId} stands for the session's id
+}
+
+public interface IChatAgentSource
+{
+	Task<IReadOnlyList<ChatAgentDescription>> GetAgentsAsync(CancellationToken cancellationToken);
+}
+
+public sealed class MyAgents : IChatAgentSource
+{
+	[Contribution]
+	public static BrokeredServiceConfiguration Configuration { get; } =
+		new("OpenDevelop.Chat.Agents", new Version(1, 0), typeof(IChatAgentSource), typeof(MyAgents));
+
+	public Task<IReadOnlyList<ChatAgentDescription>> GetAgentsAsync(CancellationToken cancellationToken)
+		=> Task.FromResult<IReadOnlyList<ChatAgentDescription>>(new[] {
+			new ChatAgentDescription("my-agent", "My Agent", "my-agent", new[] { "--acp" }),
+		});
+}
+```
+
+An id has lower-case letters, digits, `-` and `.`; settings are kept under it. An id that is taken stays with its first owner.
+
+What the window offers follows from what the agent supports:
+
+| Agent | Window |
+|---|---|
+| `session/load` or `session/resume` | required to go on with a conversation |
+| `session/list` | the history |
+| configuration options `model` and `thought_level` | the model and effort lists |
+| `_session/steering` (an extension of OpenCode and Copilot CLI) | Steer with Message; otherwise messages are queued |
+| `session/delete` | text generation and inline completion, which must not fill the user's history |
+
+To learn the models, the window starts a session and deletes or closes it. Copilot CLI cannot delete one: an empty folder stays
+in `~/.copilot/session-state`, which Copilot does not list.
+
+Permissions are only ever answered for the one request, never with an agent's "always allow".
 
 ## OpenCode executable
 

@@ -27,11 +27,10 @@ public sealed class ChatCompletionOptionsPage : OptionsPage
 	public override async Task<RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
 	{
 		var settings = Extensibility.Settings();
-		var model = new ChatCompletionOptionsModel();
+		await ChatAgents.LoadAsync(Extensibility, cancellationToken);
+		var model = new ChatCompletionOptionsModel(id => ChatAgents.GetAsync(Extensibility, id, CancellationToken.None));
 		string chatId = await settings.ReadEffectiveValueAsync(ChatToolWindow.ProviderSetting, cancellationToken);
-		string chatModel = ChatToolWindow.ChatModelSettings.TryGetValue(chatId, out var chatModelSetting)
-			? await settings.ReadEffectiveValueAsync(chatModelSetting, cancellationToken)
-			: string.Empty;
+		string chatModel = await settings.ReadEffectiveValueAsync(ChatAgentSettings.Model(chatId), cancellationToken);
 		await model.LoadAsync(
 			chatId,
 			chatModel,
@@ -119,8 +118,11 @@ public sealed class ChatCompletionOptionsModel : OptionsPageModel
 	string model = ChatSessionBrowserViewModel.DefaultModelLabel;
 	string testResult = string.Empty;
 
-	public ChatCompletionOptionsModel()
+	readonly Func<string, Task<IChatSessionProvider?>> getAgent;
+
+	internal ChatCompletionOptionsModel(Func<string, Task<IChatSessionProvider?>> getAgent)
 	{
+		this.getAgent = getAgent;
 		TestCommand = new AsyncCommand((_, cancellationToken) => TestAsync(cancellationToken));
 	}
 
@@ -204,10 +206,10 @@ public sealed class ChatCompletionOptionsModel : OptionsPageModel
 		RaiseNotifyPropertyChangedEvent(nameof(Model));
 	}
 
-	static async Task<IReadOnlyList<ChatModelChoice>> ListAsync(string id)
+	async Task<IReadOnlyList<ChatModelChoice>> ListAsync(string id)
 	{
 		try {
-			return ChatAgents.Get(id) is IChatModelProvider agent ? await agent.ListModelsAsync().ConfigureAwait(false) : Array.Empty<ChatModelChoice>();
+			return await getAgent(id).ConfigureAwait(false) is IChatModelProvider agent ? await agent.ListModelsAsync().ConfigureAwait(false) : Array.Empty<ChatModelChoice>();
 		} catch (Exception) {
 			return Array.Empty<ChatModelChoice>();
 		}
@@ -218,7 +220,7 @@ public sealed class ChatCompletionOptionsModel : OptionsPageModel
 	{
 		var (id, chosen) = ChatCompletionRouting.Resolve(UseChatModel, chatId, chatModel, SelectedAgentId, ModelValue);
 		string who = ChatAgents.DisplayName(id) + " · " + (chosen ?? "default model");
-		if (ChatAgents.Get(id) is not IChatInlineCompletionProvider agent) {
+		if (await getAgent(id) is not IChatInlineCompletionProvider agent) {
 			TestResult = "No agent is chosen.";
 			return;
 		}

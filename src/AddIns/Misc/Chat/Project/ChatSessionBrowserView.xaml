@@ -2,8 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:core="http://icsharpcode.net/sharpdevelop/core">
 	<!--
-		Laid out like a VS Code chat view: a tool bar of icon buttons on top, an optional session history on the
-		left, the conversation in the middle, and the prompt box with its send/stop button at the bottom.
+		Laid out like the chat views in VS Code: the title and icon buttons on top, an optional session history on the
+		left, the conversation in the middle, and one box at the bottom with the prompt, the agent, its model and send/stop.
 		It is Remote UI: the add-in host sends this XAML to the IDE, which binds it to a mirror of ChatSessionBrowserViewModel,
 		so it has no code-behind and uses only the IDE's own converters and behaviors.
 	-->
@@ -20,6 +20,8 @@
 		<Style x:Key="IconButton" TargetType="{x:Type ButtonBase}">
 			<Setter Property="Padding" Value="3" />
 			<Setter Property="Margin" Value="1,0" />
+			<Setter Property="Background" Value="Transparent" />
+			<Setter Property="BorderBrush" Value="Transparent" />
 			<Setter Property="Focusable" Value="False" />
 			<Setter Property="VerticalAlignment" Value="Center" />
 			<Style.Triggers>
@@ -104,7 +106,15 @@
 					                         Background="Transparent"
 					                         BorderThickness="0"
 					                         Padding="0"
-					                         Margin="22,2,0,0" />
+					                         Margin="22,2,0,0">
+						<FlowDocumentScrollViewer.Resources>
+							<!-- A document's own defaults are a justified serif. -->
+							<Style TargetType="{x:Type FlowDocument}">
+								<Setter Property="FontFamily" Value="{DynamicResource {x:Static SystemFonts.MessageFontFamilyKey}}" />
+								<Setter Property="TextAlignment" Value="Left" />
+							</Style>
+						</FlowDocumentScrollViewer.Resources>
+					</FlowDocumentScrollViewer>
 					<ItemsControl ItemsSource="{Binding ToolCalls}"
 					              ItemTemplate="{StaticResource ToolCallTemplate}"
 					              Margin="22,0,0,0" />
@@ -122,72 +132,161 @@
 				</DataTrigger>
 			</DataTemplate.Triggers>
 		</DataTemplate>
+
+		<!-- A drop-down without a frame, for the bar below the prompt. -->
+		<Style x:Key="PillComboBox" TargetType="{x:Type ComboBox}">
+			<Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" />
+			<Setter Property="VerticalAlignment" Value="Center" />
+			<Setter Property="HorizontalAlignment" Value="Left" />
+			<Setter Property="MaxDropDownHeight" Value="320" />
+			<Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+			<Setter Property="Template">
+				<Setter.Value>
+					<ControlTemplate TargetType="{x:Type ComboBox}">
+						<Grid>
+							<ToggleButton Focusable="False"
+							              ClickMode="Press"
+							              IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+								<ToggleButton.Template>
+									<ControlTemplate TargetType="{x:Type ToggleButton}">
+										<Border x:Name="Pill" CornerRadius="10" Background="#18808080" />
+										<ControlTemplate.Triggers>
+											<Trigger Property="IsMouseOver" Value="True">
+												<Setter TargetName="Pill" Property="Background" Value="#38808080" />
+											</Trigger>
+										</ControlTemplate.Triggers>
+									</ControlTemplate>
+								</ToggleButton.Template>
+							</ToggleButton>
+							<Border x:Name="FocusRing" CornerRadius="10" BorderThickness="1" BorderBrush="#80808080" IsHitTestVisible="False" Visibility="Collapsed" />
+							<DockPanel IsHitTestVisible="False" Margin="{TemplateBinding Padding}">
+								<Path DockPanel.Dock="Right"
+								      Data="M0,0 L3,3 L6,0"
+								      Stroke="{TemplateBinding Foreground}"
+								      StrokeThickness="1"
+								      Opacity="0.7"
+								      Margin="5,1,1,0"
+								      VerticalAlignment="Center" />
+								<ContentPresenter Content="{TemplateBinding SelectionBoxItem}"
+								                  ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+								                  VerticalAlignment="Center" />
+							</DockPanel>
+							<Popup x:Name="PART_Popup"
+							       Placement="Top"
+							       AllowsTransparency="True"
+							       IsOpen="{TemplateBinding IsDropDownOpen}">
+								<Border MinWidth="150"
+								        MaxHeight="{TemplateBinding MaxDropDownHeight}"
+								        Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}"
+								        BorderBrush="#50808080"
+								        BorderThickness="1"
+								        CornerRadius="4"
+								        Padding="2">
+									<ScrollViewer>
+										<ItemsPresenter />
+									</ScrollViewer>
+								</Border>
+							</Popup>
+						</Grid>
+						<ControlTemplate.Triggers>
+							<Trigger Property="IsKeyboardFocusWithin" Value="True">
+								<Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
+							</Trigger>
+						</ControlTemplate.Triggers>
+					</ControlTemplate>
+				</Setter.Value>
+			</Setter>
+		</Style>
+
+		<!-- The agent's letters on its colour; the drop-down adds the name, the closed box is the badge alone. -->
+		<DataTemplate x:Key="AgentTemplate">
+			<StackPanel Orientation="Horizontal">
+				<Border x:Name="Tile" Width="20" Height="16" CornerRadius="4" Background="#6E7681">
+					<TextBlock Text="{Binding Badge}"
+					           Foreground="White"
+					           FontSize="9"
+					           FontWeight="Bold"
+					           HorizontalAlignment="Center"
+					           VerticalAlignment="Center" />
+				</Border>
+				<StackPanel x:Name="Caption" Orientation="Horizontal" Margin="8,0,8,0">
+					<TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" />
+					<TextBlock Text="{Binding AvailabilityText}"
+					           Opacity="0.6"
+					           FontSize="11"
+					           Margin="6,0,0,0"
+					           VerticalAlignment="Center" />
+				</StackPanel>
+			</StackPanel>
+			<DataTemplate.Triggers>
+				<DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType={x:Type ComboBoxItem}}}" Value="{x:Null}">
+					<Setter TargetName="Caption" Property="Visibility" Value="Collapsed" />
+				</DataTrigger>
+				<DataTrigger Binding="{Binding Id}" Value="claude-code">
+					<Setter TargetName="Tile" Property="Background" Value="#A8552F" />
+				</DataTrigger>
+				<DataTrigger Binding="{Binding Id}" Value="codex">
+					<Setter TargetName="Tile" Property="Background" Value="#2F6FB0" />
+				</DataTrigger>
+			</DataTemplate.Triggers>
+		</DataTemplate>
 	</UserControl.Resources>
 
 	<DockPanel>
-		<!-- Tool bar: provider, conversation actions, view toggles, session actions. -->
-		<ToolBarTray DockPanel.Dock="Top" IsLocked="True">
-			<ToolBar>
-				<ComboBox x:Name="ProviderList"
-				          Width="150"
-				          ItemsSource="{Binding Providers}"
-				          SelectedItem="{Binding SelectedProvider}"
-				          ToolTip="Chat provider">
-					<ComboBox.ItemTemplate>
-						<DataTemplate>
-							<StackPanel Orientation="Horizontal">
-								<TextBlock Text="{Binding DisplayName}" />
-								<TextBlock Text="{Binding AvailabilityText}"
-								           Opacity="0.6"
-								           FontSize="11"
-								           Margin="6,0,0,0"
-								           VerticalAlignment="Center" />
-							</StackPanel>
-						</DataTemplate>
-					</ComboBox.ItemTemplate>
-				</ComboBox>
-				<ComboBox x:Name="ModelList"
-				          Width="170"
-				          Margin="4,0,0,0"
-				          IsEditable="True"
-				          ItemsSource="{Binding ChatModels}"
-				          Text="{Binding ChatModel, UpdateSourceTrigger=PropertyChanged}"
-				          ToolTip="{Binding ChatModelDescription}" />
-				<Separator />
-				<Button Style="{StaticResource IconButton}" Command="{Binding NewConversationCommand}" ToolTip="New conversation">
-					<Image Source="{core:GetBitmap Icons.16x16.Add}" Style="{StaticResource Icon}" />
-				</Button>
-				<Button Style="{StaticResource IconButton}" Command="{Binding NewProjectCommand}" ToolTip="New conversation in another folder...">
-					<Image Source="{core:GetBitmap Icons.16x16.ProjectFolderOpen}" Style="{StaticResource Icon}" />
-				</Button>
-				<Separator />
+		<!-- The conversation's title, and icon buttons; what is used less often is in the menu. -->
+		<DockPanel DockPanel.Dock="Top" Margin="8,4,4,4">
+			<StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+				<ToggleButton x:Name="SearchButton" Style="{StaticResource IconButton}" ToolTip="Search this conversation">
+					<Image Source="{core:GetBitmap Icons.16x16.Search}" Style="{StaticResource Icon}" />
+				</ToggleButton>
 				<ToggleButton x:Name="HistoryButton" Style="{StaticResource IconButton}" IsChecked="{Binding ShowSessions}" ToolTip="Show the session history">
-					<Image Source="{core:GetBitmap Icons.16x16.TaskList}" Style="{StaticResource Icon}" />
+					<Image Source="{core:GetBitmap Icons.16x16.History}" Style="{StaticResource Icon}" />
 				</ToggleButton>
-				<ToggleButton Style="{StaticResource IconButton}"
-				              IsChecked="{Binding AllProjects}"
-				              IsEnabled="{Binding CanListAllProjects}"
-				              ToolTip="Sessions of all projects">
-					<Image Source="{core:GetBitmap Icons.16x16.Filter}" Style="{StaticResource Icon}" />
-				</ToggleButton>
-				<Button Style="{StaticResource IconButton}" Command="{Binding RefreshCommand}" ToolTip="Refresh">
-					<Image Source="{core:GetBitmap Icons.16x16.Refresh}" Style="{StaticResource Icon}" />
+				<Button x:Name="NewButton" Style="{StaticResource IconButton}" Command="{Binding NewConversationCommand}" ToolTip="New conversation">
+					<Image Source="{core:GetBitmap Icons.16x16.AddComment}" Style="{StaticResource Icon}" />
 				</Button>
-				<Separator />
-				<Button Style="{StaticResource IconButton}" Command="{Binding OpenInTerminalCommand}" ToolTip="Open the session in Terminal">
-					<Image Source="{core:GetBitmap Icons.16x16.Console}" Style="{StaticResource Icon}" />
-				</Button>
-				<Button Style="{StaticResource IconButton}" Command="{Binding CopyResumeCommand}" ToolTip="{Binding ResumeCommandText}">
-					<Image Source="{core:GetBitmap Icons.16x16.Link}" Style="{StaticResource Icon}" />
-				</Button>
-				<Button Style="{StaticResource IconButton}" Command="{Binding CopyTranscriptCommand}" ToolTip="Copy the transcript as Markdown">
-					<Image Source="{core:GetBitmap Icons.16x16.Copy}" Style="{StaticResource Icon}" />
-				</Button>
-				<Button Style="{StaticResource IconButton}" Command="{Binding OpenFolderCommand}" ToolTip="{Binding WorkspaceDirectory}">
-					<Image Source="{core:GetBitmap Icons.16x16.FolderOpen}" Style="{StaticResource Icon}" />
-				</Button>
-			</ToolBar>
-		</ToolBarTray>
+				<Menu Background="Transparent" VerticalAlignment="Center">
+					<MenuItem x:Name="MoreMenu" Padding="3" ToolTip="More">
+						<MenuItem.Header>
+							<Image Source="{core:GetBitmap Icons.16x16.Ellipsis}" Style="{StaticResource Icon}" />
+						</MenuItem.Header>
+						<MenuItem Header="New Conversation in Another Folder..." Command="{Binding NewProjectCommand}">
+							<MenuItem.Icon><Image Source="{core:GetBitmap Icons.16x16.ProjectFolderOpen}" Style="{StaticResource Icon}" /></MenuItem.Icon>
+						</MenuItem>
+						<MenuItem Header="Sessions of All Projects" IsCheckable="True" IsChecked="{Binding AllProjects}" IsEnabled="{Binding CanListAllProjects}" />
+						<MenuItem Header="Refresh" Command="{Binding RefreshCommand}">
+							<MenuItem.Icon><Image Source="{core:GetBitmap Icons.16x16.Refresh}" Style="{StaticResource Icon}" /></MenuItem.Icon>
+						</MenuItem>
+						<Separator />
+						<MenuItem Header="Open in Terminal" Command="{Binding OpenInTerminalCommand}">
+							<MenuItem.Icon><Image Source="{core:GetBitmap Icons.16x16.Console}" Style="{StaticResource Icon}" /></MenuItem.Icon>
+						</MenuItem>
+						<MenuItem Header="Copy Resume Command" Command="{Binding CopyResumeCommand}" ToolTip="{Binding ResumeCommandText}">
+							<MenuItem.Icon><Image Source="{core:GetBitmap Icons.16x16.Link}" Style="{StaticResource Icon}" /></MenuItem.Icon>
+						</MenuItem>
+						<MenuItem Header="Copy Transcript as Markdown" Command="{Binding CopyTranscriptCommand}">
+							<MenuItem.Icon><Image Source="{core:GetBitmap Icons.16x16.Copy}" Style="{StaticResource Icon}" /></MenuItem.Icon>
+						</MenuItem>
+						<MenuItem Header="Open Folder" Command="{Binding OpenFolderCommand}" ToolTip="{Binding WorkspaceDirectory}">
+							<MenuItem.Icon><Image Source="{core:GetBitmap Icons.16x16.FolderOpen}" Style="{StaticResource Icon}" /></MenuItem.Icon>
+						</MenuItem>
+					</MenuItem>
+				</Menu>
+			</StackPanel>
+			<TextBlock x:Name="TitleText" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center">
+				<TextBlock.Style>
+					<Style TargetType="{x:Type TextBlock}">
+						<Setter Property="Text" Value="{Binding SelectedSessionTitle}" />
+						<Style.Triggers>
+							<DataTrigger Binding="{Binding SelectedSessionTitle}" Value="">
+								<Setter Property="Text" Value="{Binding SelectedProvider.DisplayName}" />
+							</DataTrigger>
+						</Style.Triggers>
+					</Style>
+				</TextBlock.Style>
+			</TextBlock>
+		</DockPanel>
+		<Border DockPanel.Dock="Top" Height="1" Background="#30808080" />
 
 		<!-- Status line. -->
 		<DockPanel DockPanel.Dock="Bottom" Margin="6,2">
@@ -279,76 +378,286 @@
 
 			<!-- Conversation. -->
 			<DockPanel Grid.Column="1" Margin="8,6,8,4">
-				<DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
-					<Button DockPanel.Dock="Right"
-					        Style="{StaticResource IconButton}"
-					        Command="{Binding ShowEarlierCommand}"
-					        Visibility="{Binding HasEarlierMessages, Converter={StaticResource BoolToVisibility}}"
-					        ToolTip="Show earlier messages">
-						<Image Source="{core:GetBitmap Icons.16x16.CollapseUp}" Style="{StaticResource Icon}" />
-					</Button>
-					<Grid DockPanel.Dock="Right" Width="180" Margin="8,0,0,0">
-						<TextBox Text="{Binding TranscriptSearchText, UpdateSourceTrigger=PropertyChanged}"
-						         ToolTip="Search this conversation"
-						         Padding="20,1,2,1"
-						         VerticalContentAlignment="Center" />
-						<Image Source="{core:GetBitmap Icons.16x16.Search}"
-						       Style="{StaticResource Icon}"
-						       HorizontalAlignment="Left"
-						       Margin="3,0,0,0"
-						       Opacity="0.6"
-						       IsHitTestVisible="False" />
-					</Grid>
-					<TextBlock Text="{Binding SelectedSessionTitle}"
-					           FontSize="14"
-					           FontWeight="SemiBold"
-					           TextTrimming="CharacterEllipsis"
-					           VerticalAlignment="Center" />
-				</DockPanel>
+				<Grid DockPanel.Dock="Top"
+				      Margin="0,0,0,6"
+				      Visibility="{Binding IsChecked, ElementName=SearchButton, Converter={StaticResource BoolToVisibility}}">
+					<TextBox x:Name="TranscriptSearchBox"
+					         Text="{Binding TranscriptSearchText, UpdateSourceTrigger=PropertyChanged}"
+					         ToolTip="Search this conversation"
+					         Padding="20,1,2,1"
+					         VerticalContentAlignment="Center" />
+					<Image Source="{core:GetBitmap Icons.16x16.Search}"
+					       Style="{StaticResource Icon}"
+					       HorizontalAlignment="Left"
+					       Margin="3,0,0,0"
+					       Opacity="0.6"
+					       IsHitTestVisible="False" />
+				</Grid>
+				<Button DockPanel.Dock="Top"
+				        Style="{StaticResource IconButton}"
+				        HorizontalAlignment="Center"
+				        Command="{Binding ShowEarlierCommand}"
+				        Visibility="{Binding HasEarlierMessages, Converter={StaticResource BoolToVisibility}}"
+				        ToolTip="Show earlier messages">
+					<Image Source="{core:GetBitmap Icons.16x16.CollapseUp}" Style="{StaticResource Icon}" />
+				</Button>
 
-				<!-- Prompt box: text on top, hint and send/stop at the bottom right, inside one rounded border. -->
+				<!-- One box: the prompt, of a fixed height, and below it the agent, its model and send/stop. -->
 				<Border DockPanel.Dock="Bottom"
+				        Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}"
 				        BorderBrush="#50808080"
 				        BorderThickness="1"
-				        CornerRadius="4"
-				        Padding="6,4"
+				        CornerRadius="6"
 				        Margin="0,6,0,0">
 					<DockPanel>
-						<DockPanel DockPanel.Dock="Bottom">
-							<Button DockPanel.Dock="Right"
-							        Style="{StaticResource IconButton}"
-							        Command="{Binding CancelCommand}"
-							        Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"
-							        ToolTip="Stop">
-								<Image Source="{core:GetBitmap Icons.16x16.Stop}" Style="{StaticResource Icon}" />
-							</Button>
-							<Button DockPanel.Dock="Right"
-							        Style="{StaticResource IconButton}"
-							        Command="{Binding SendPromptCommand}"
-							        ToolTip="Send (Ctrl+Enter)">
-								<Image Source="{core:GetBitmap Icons.16x16.Forward}" Style="{StaticResource Icon}" />
-							</Button>
-							<TextBlock Text="Ctrl+Enter to send"
-							           FontSize="11"
-							           Opacity="0.5"
-							           VerticalAlignment="Center" />
+						<DockPanel DockPanel.Dock="Bottom" Margin="6,4">
+							<StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+								<Button x:Name="StopButton"
+								        Style="{StaticResource IconButton}"
+								        Command="{Binding CancelCommand}"
+								        Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"
+								        Margin="0,0,4,0"
+								        ToolTip="Stop">
+									<Image Source="{core:GetBitmap Icons.16x16.Stop}" Style="{StaticResource Icon}" />
+								</Button>
+								<Button x:Name="SendButton" Command="{Binding SendPromptCommand}" ToolTip="{Binding SendToolTip}" AutomationProperties.Name="{Binding SendToolTip}">
+									<Button.Style>
+										<Style TargetType="{x:Type Button}">
+											<Setter Property="Template">
+												<Setter.Value>
+													<ControlTemplate TargetType="{x:Type Button}">
+														<Border Width="24" Height="24" CornerRadius="4" Background="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}">
+															<Path Data="M0,5 L5,0 L10,5 M5,0 L5,12" Stroke="White" StrokeThickness="1.5" HorizontalAlignment="Center" VerticalAlignment="Center" />
+														</Border>
+													</ControlTemplate>
+												</Setter.Value>
+											</Setter>
+											<Style.Triggers>
+												<Trigger Property="IsEnabled" Value="False">
+													<Setter Property="Opacity" Value="0.4" />
+												</Trigger>
+											</Style.Triggers>
+										</Style>
+									</Button.Style>
+								</Button>
+								<!-- While the agent works: what to do with the message. -->
+								<Menu Background="Transparent" VerticalAlignment="Center" Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}">
+									<MenuItem x:Name="SubmitMenu" Padding="3,6" ToolTip="How to send" AutomationProperties.Name="How to send">
+										<MenuItem.Header>
+											<Path Data="M0,0 L3.5,3.5 L7,0" Stroke="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" StrokeThickness="1.2" />
+										</MenuItem.Header>
+										<MenuItem x:Name="SteerItem" Header="Steer with Message" Command="{Binding SteerCommand}" ToolTip="The agent reads it after the tool it is running" />
+										<MenuItem x:Name="QueueItem" Header="Add to Queue" Command="{Binding QueueCommand}" ToolTip="Sent when the reply is complete" />
+										<MenuItem x:Name="StopAndSendItem" Header="Stop and Send" Command="{Binding StopAndSendCommand}" ToolTip="Stops the reply; files it has changed stay changed" />
+										<Separator />
+										<MenuItem Header="Queue by Default" IsCheckable="True" IsChecked="{Binding QueueByDefault}" ToolTip="What Ctrl+Enter does while the agent works: add to the queue instead of steering" />
+									</MenuItem>
+								</Menu>
+							</StackPanel>
+							<ComboBox x:Name="ProviderList"
+							          DockPanel.Dock="Left"
+							          Style="{StaticResource PillComboBox}"
+							          Padding="5,3,6,3"
+							          ItemsSource="{Binding Providers}"
+							          SelectedItem="{Binding SelectedProvider}"
+							          ItemTemplate="{StaticResource AgentTemplate}"
+							          ToolTip="{Binding SelectedProvider.DisplayName}"
+							          AutomationProperties.Name="Agent" />
+							<Grid HorizontalAlignment="Left" Margin="6,0,8,0">
+								<ToggleButton x:Name="ModelButton"
+								              Focusable="True"
+								              ClickMode="Press"
+								              ToolTip="{Binding ChatModelDescription}"
+								              AutomationProperties.Name="{Binding ChatModelName}">
+									<ToggleButton.Style>
+										<Style TargetType="{x:Type ToggleButton}">
+											<Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" />
+											<Setter Property="Template">
+												<Setter.Value>
+													<ControlTemplate TargetType="{x:Type ToggleButton}">
+														<Border x:Name="Pill" CornerRadius="10" Background="#18808080" Padding="9,3,8,3">
+															<ContentPresenter />
+														</Border>
+														<ControlTemplate.Triggers>
+															<Trigger Property="IsMouseOver" Value="True">
+																<Setter TargetName="Pill" Property="Background" Value="#38808080" />
+															</Trigger>
+														</ControlTemplate.Triggers>
+													</ControlTemplate>
+												</Setter.Value>
+											</Setter>
+											<Style.Triggers>
+												<!-- A press on it closes the popup; it must not open it again. -->
+												<Trigger Property="IsChecked" Value="True">
+													<Setter Property="IsHitTestVisible" Value="False" />
+												</Trigger>
+											</Style.Triggers>
+										</Style>
+									</ToggleButton.Style>
+									<DockPanel>
+										<Path DockPanel.Dock="Right" Data="M0,0 L3,3 L6,0" Stroke="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" StrokeThickness="1" Opacity="0.7" Margin="5,1,1,0" VerticalAlignment="Center" />
+										<Path DockPanel.Dock="Right" Data="M5,0 L0,6 L4,6 L3,11 L8,4 L4,4 Z" Fill="#D08A00" Margin="5,0,0,0" VerticalAlignment="Center"
+										      Visibility="{Binding ChatFast, Converter={StaticResource BoolToVisibility}}" />
+										<TextBlock x:Name="EffortText" DockPanel.Dock="Right" Text="{Binding ChatEffortName}" Opacity="0.6" Margin="5,0,0,0" VerticalAlignment="Center" />
+										<TextBlock x:Name="ModelText" Text="{Binding ChatModelName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+									</DockPanel>
+								</ToggleButton>
+								<Popup x:Name="ModelPopup"
+								       Placement="Top"
+								       StaysOpen="False"
+								       AllowsTransparency="True"
+								       PlacementTarget="{Binding ElementName=ModelButton}"
+								       IsOpen="{Binding IsChecked, ElementName=ModelButton, Mode=TwoWay}">
+									<Border Width="290"
+									        Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}"
+									        BorderBrush="#50808080"
+									        BorderThickness="1"
+									        CornerRadius="6"
+									        Padding="4">
+										<DockPanel TextElement.Foreground="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}">
+											<!-- Only what the picked model takes. -->
+											<StackPanel DockPanel.Dock="Bottom" Margin="6,2,6,4">
+												<StackPanel Visibility="{Binding HasEfforts, Converter={StaticResource BoolToVisibility}}">
+													<Border Height="1" Background="#30808080" Margin="-6,2,-6,6" />
+													<TextBlock Text="Reasoning effort" FontSize="11" Opacity="0.6" Margin="0,0,0,3" />
+													<ListBox x:Name="EffortList"
+													         ItemsSource="{Binding ChatEfforts}"
+													         SelectedItem="{Binding SelectedEffort}"
+													         BorderThickness="0"
+													         Background="Transparent"
+													         Padding="0"
+													         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+														<ListBox.ItemsPanel>
+															<ItemsPanelTemplate>
+																<WrapPanel />
+															</ItemsPanelTemplate>
+														</ListBox.ItemsPanel>
+														<ListBox.ItemTemplate>
+															<DataTemplate>
+																<TextBlock Text="{Binding Name}" />
+															</DataTemplate>
+														</ListBox.ItemTemplate>
+													</ListBox>
+												</StackPanel>
+												<StackPanel Visibility="{Binding HasFastMode, Converter={StaticResource BoolToVisibility}}">
+													<Border Height="1" Background="#30808080" Margin="-6,6,-6,6" />
+													<CheckBox x:Name="FastBox" IsChecked="{Binding ChatFast}">
+														<StackPanel Orientation="Horizontal">
+															<TextBlock Text="Fast mode" />
+															<TextBlock Text="{Binding FastDescription}" FontSize="11" Opacity="0.6" Margin="8,0,0,0" VerticalAlignment="Center" />
+														</StackPanel>
+													</CheckBox>
+												</StackPanel>
+											</StackPanel>
+											<Button x:Name="AllModelsButton"
+											        DockPanel.Dock="Bottom"
+											        Style="{StaticResource IconButton}"
+											        HorizontalAlignment="Left"
+											        Content="All models..."
+											        Command="{Binding ShowAllModelsCommand}"
+											        Visibility="{Binding HasMoreModels, Converter={StaticResource BoolToVisibility}}" />
+											<TextBox x:Name="ModelFilterBox"
+											         DockPanel.Dock="Top"
+											         Margin="2,2,2,4"
+											         Text="{Binding ModelFilter, UpdateSourceTrigger=PropertyChanged}"
+											         ToolTip="Filter the models"
+											         AutomationProperties.Name="Filter the models"
+											         Visibility="{Binding CanFilterModels, Converter={StaticResource BoolToVisibility}}" />
+											<ListBox x:Name="ModelList"
+											         MaxHeight="300"
+											         ItemsSource="{Binding ChatModels}"
+											         SelectedItem="{Binding SelectedModel}"
+											         BorderThickness="0"
+											         Background="Transparent"
+											         TextSearch.TextPath="Name"
+											         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+												<ListBox.ItemTemplate>
+													<DataTemplate>
+														<StackPanel Margin="2,2">
+															<TextBlock Text="{Binding Name}" />
+															<TextBlock x:Name="About" Text="{Binding Description}" FontSize="11" Opacity="0.6" TextWrapping="Wrap" />
+														</StackPanel>
+														<DataTemplate.Triggers>
+															<DataTrigger Binding="{Binding Description}" Value="">
+																<Setter TargetName="About" Property="Visibility" Value="Collapsed" />
+															</DataTrigger>
+														</DataTemplate.Triggers>
+													</DataTemplate>
+												</ListBox.ItemTemplate>
+											</ListBox>
+										</DockPanel>
+									</Border>
+								</Popup>
+							</Grid>
 						</DockPanel>
-						<TextBox Text="{Binding PromptText, UpdateSourceTrigger=PropertyChanged}"
-						         AcceptsReturn="True"
-						         IsReadOnly="{Binding IsBusy}"
-						         BorderThickness="0"
-						         Background="Transparent"
-						         MinHeight="44"
-						         MaxHeight="160"
-						         TextWrapping="Wrap"
-						         VerticalScrollBarVisibility="Auto"
-						         ToolTip="Ask the selected session">
-							<TextBox.InputBindings>
-								<KeyBinding Key="Enter" Modifiers="Control" Command="{Binding SendPromptCommand}" />
-							</TextBox.InputBindings>
-						</TextBox>
+						<Border DockPanel.Dock="Bottom" Height="1" Background="#30808080" />
+						<Grid Margin="6,6,2,2">
+							<TextBlock Text="{Binding PromptHint}" Margin="4,1,4,0" Opacity="0.5" TextWrapping="Wrap" IsHitTestVisible="False">
+								<TextBlock.Style>
+									<Style TargetType="{x:Type TextBlock}">
+										<Setter Property="Visibility" Value="Collapsed" />
+										<Style.Triggers>
+											<DataTrigger Binding="{Binding PromptText}" Value="">
+												<Setter Property="Visibility" Value="Visible" />
+											</DataTrigger>
+										</Style.Triggers>
+									</Style>
+								</TextBlock.Style>
+							</TextBlock>
+							<TextBox x:Name="PromptBox"
+							         Text="{Binding PromptText, UpdateSourceTrigger=PropertyChanged}"
+							         AcceptsReturn="True"
+							         BorderThickness="0"
+							         Background="Transparent"
+							         Height="62"
+							         TextWrapping="Wrap"
+							         VerticalScrollBarVisibility="Auto"
+							         AutomationProperties.Name="Prompt">
+								<TextBox.InputBindings>
+									<KeyBinding Key="Enter" Modifiers="Control" Command="{Binding SendPromptCommand}" />
+								</TextBox.InputBindings>
+							</TextBox>
+						</Grid>
 					</DockPanel>
 				</Border>
+
+				<!-- Messages that wait for the agent. -->
+				<ItemsControl x:Name="PendingList"
+				              DockPanel.Dock="Bottom"
+				              ItemsSource="{Binding Pending}"
+				              Visibility="{Binding HasPending, Converter={StaticResource BoolToVisibility}}"
+				              Margin="0,6,0,0">
+					<ItemsControl.ItemTemplate>
+						<DataTemplate>
+							<Border Background="#14808080" CornerRadius="4" Padding="8,3,4,3" Margin="0,0,0,3">
+								<DockPanel>
+									<StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Visibility="{Binding IsQueued, Converter={StaticResource BoolToVisibility}}">
+										<Button Style="{StaticResource IconButton}"
+										        Command="{Binding DataContext.SendPendingCommand, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
+										        CommandParameter="{Binding}"
+										        ToolTip="Send now">
+											<Image Source="{core:GetBitmap Icons.16x16.Run}" Style="{StaticResource Icon}" />
+										</Button>
+										<Button Style="{StaticResource IconButton}"
+										        Command="{Binding DataContext.EditPendingCommand, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
+										        CommandParameter="{Binding}"
+										        ToolTip="Back to the prompt box">
+											<Image Source="{core:GetBitmap Icons.16x16.Edit}" Style="{StaticResource Icon}" />
+										</Button>
+										<Button Style="{StaticResource IconButton}"
+										        Command="{Binding DataContext.RemovePendingCommand, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
+										        CommandParameter="{Binding}"
+										        ToolTip="Remove">
+											<Image Source="{core:GetBitmap Icons.16x16.Cancel}" Style="{StaticResource Icon}" />
+										</Button>
+									</StackPanel>
+									<TextBlock DockPanel.Dock="Left" Text="{Binding StateText}" FontSize="11" Opacity="0.6" Margin="0,0,8,0" VerticalAlignment="Center" />
+									<TextBlock Text="{Binding Text}" ToolTip="{Binding Text}" TextTrimming="CharacterEllipsis" MaxHeight="18" VerticalAlignment="Center" />
+								</DockPanel>
+							</Border>
+						</DataTemplate>
+					</ItemsControl.ItemTemplate>
+				</ItemsControl>
 
 				<!-- The running turn: permission request, thinking, tool activity and the streamed answer. -->
 				<Border DockPanel.Dock="Bottom"
@@ -392,8 +701,8 @@
 									           TextWrapping="Wrap"
 									           Margin="0,2,0,0" />
 									<StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-										<Button Content="Allow" Command="{Binding AllowPermissionCommand}" Padding="12,2" />
-										<Button Content="Deny" Command="{Binding DenyPermissionCommand}" Padding="12,2" Margin="6,0,0,0" />
+										<Button x:Name="AllowButton" Content="Allow" Command="{Binding AllowPermissionCommand}" Padding="12,2" />
+										<Button x:Name="DenyButton" Content="Deny" Command="{Binding DenyPermissionCommand}" Padding="12,2" Margin="6,0,0,0" />
 									</StackPanel>
 								</StackPanel>
 							</DockPanel>

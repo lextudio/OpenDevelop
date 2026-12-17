@@ -25,12 +25,33 @@ internal sealed class CodexInlineCompleter : IAsyncDisposable
 		if (request.Position < 0 || request.Position > request.Text.Length)
 			return null;
 		CodexAppServerClient codex = await GetClientAsync(Path.GetDirectoryName(request.FilePath), cancellationToken).ConfigureAwait(false);
-
 		var thread = await codex.StartEphemeralThreadAsync(WorkingDirectory(request.FilePath), request.Model, cancellationToken).ConfigureAwait(false);
+		var answer = await RunTurnAsync(codex, thread, InlineCompletionPrompt.Build(request.FilePath, request.Text, request.Position), RequestTimeout, cancellationToken).ConfigureAwait(false);
+		return InlineCompletionPrompt.CleanAnswer(answer.Text);
+	}
+
+	/// <summary>One answer on a thread of its own with the request's instructions in place of Codex's.</summary>
+	public async Task<TextGenerationResult> GenerateTextAsync(TextGenerationRequest request, string? model, CancellationToken cancellationToken)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		string directory = OneShot.WorkingDirectory();
+		CodexAppServerClient codex = await GetClientAsync(directory, cancellationToken).ConfigureAwait(false);
+		var thread = await codex.StartEphemeralThreadAsync(directory, model, cancellationToken, request.Instructions).ConfigureAwait(false);
+		var answer = await RunTurnAsync(codex, thread, request.Prompt, OneShot.Timeout, cancellationToken).ConfigureAwait(false);
+		if (answer.Error != null)
+			throw new InvalidOperationException(answer.Error);
+		return new TextGenerationResult(answer.Text, OneShot.Number(answer.Usage, "inputTokens"), OneShot.Number(answer.Usage, "outputTokens"));
+	}
+
+	/// <summary>Runs the thread's one turn. The error is what Codex gave up with, such as no credits.</summary>
+	static async Task<(string Text, string? Error, JsonElement Usage)> RunTurnAsync(CodexAppServerClient codex, JsonElement thread, string prompt, TimeSpan requestTimeout, CancellationToken cancellationToken)
+	{
 		string threadId = thread.GetProperty("thread").GetProperty("id").GetString()
 			?? throw new InvalidOperationException("Codex started a thread without an id.");
 
 		var answer = new StringBuilder();
+		string? error = null;
+		JsonElement usage = default;
 		var completed = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		void OnNotification(string method, JsonElement parameters)
 		{
@@ -39,7 +60,14 @@ internal sealed class CodexInlineCompleter : IAsyncDisposable
 			if (method == "item/agentMessage/delta" && parameters.TryGetProperty("delta", out var delta) && delta.ValueKind == JsonValueKind.String) {
 				lock (answer)
 					answer.Append(delta.GetString());
+			} else if (method == "thread/tokenUsage/updated" && parameters.TryGetProperty("tokenUsage", out var tokens) && tokens.TryGetProperty("total", out var total)) {
+				usage = total.Clone();
+			} else if (method == "error" && !(parameters.TryGetProperty("willRetry", out var retry) && retry.ValueKind == JsonValueKind.True)) {
+				error = parameters.TryGetProperty("error", out var details) && details.TryGetProperty("message", out var message) ? message.GetString() : null;
+				error ??= "Codex reported an error.";
 			} else if (method == "turn/completed") {
+				if (error == null && parameters.TryGetProperty("turn", out var ended) && ended.TryGetProperty("error", out var failure) && failure.ValueKind == JsonValueKind.Object)
+					error = failure.TryGetProperty("message", out var reason) && reason.GetString() is { Length: > 0 } said ? said : "Codex reported an error.";
 				completed.TrySetResult(true);
 			}
 		}
@@ -48,16 +76,19 @@ internal sealed class CodexInlineCompleter : IAsyncDisposable
 		try {
 			// Started without the caller's token, so a cancellation always finds a turn id to interrupt: a turn whose
 			// start was abandoned half-way would otherwise keep running and spend quota.
-			var turn = await codex.StartTurnAsync(threadId, InlineCompletionPrompt.Build(request.FilePath, request.Text, request.Position), CancellationToken.None).ConfigureAwait(false);
+			var turn = await codex.StartTurnAsync(threadId, prompt, CancellationToken.None).ConfigureAwait(false);
 			turnId = turn.TryGetProperty("turn", out var t) && t.TryGetProperty("id", out var id) ? id.GetString() : null;
 			cancellationToken.ThrowIfCancellationRequested();
 			using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-			timeout.CancelAfter(RequestTimeout);
-			await completed.Task.WaitAsync(timeout.Token).ConfigureAwait(false);
+			timeout.CancelAfter(requestTimeout);
+			if (await Task.WhenAny(completed.Task, codex.Ended).WaitAsync(timeout.Token).ConfigureAwait(false) != completed.Task && !completed.Task.IsCompleted)
+				throw new InvalidOperationException("Codex ended unexpectedly.");
 		} catch (OperationCanceledException) {
 			// The editor moved on (or Codex took too long): stop the turn so it spends no more quota.
 			if (turnId != null)
 				_ = codex.InterruptTurnAsync(threadId, turnId, CancellationToken.None).ContinueWith(_ => { }, TaskScheduler.Default);
+			if (!cancellationToken.IsCancellationRequested)
+				throw new TimeoutException($"Codex did not answer within {requestTimeout.TotalSeconds:0} seconds.");
 			throw;
 		} finally {
 			codex.Notification -= OnNotification;
@@ -65,7 +96,7 @@ internal sealed class CodexInlineCompleter : IAsyncDisposable
 		string text;
 		lock (answer)
 			text = answer.ToString();
-		return InlineCompletionPrompt.CleanAnswer(text);
+		return (text, error, usage);
 	}
 
 	async Task<CodexAppServerClient> GetClientAsync(string? workingDirectory, CancellationToken cancellationToken)

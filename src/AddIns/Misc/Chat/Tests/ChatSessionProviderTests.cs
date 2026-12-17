@@ -938,11 +938,161 @@ public sealed class ChatSessionProviderTests
 	}
 
 	[Fact]
-	public void OpenCode_models_are_the_lines_it_lists()
+	public void Codex_models_have_names_efforts_and_a_fast_mode_and_the_newest_of_each_family_is_common()
 	{
-		var models = OpenCodeSessionProvider.ParseModelList("anthropic/claude-haiku-4-5\r\nopencode/deepseek-v4.1-flash-free\n\nnot a model line\n");
-		Assert.Equal(new[] { "anthropic/claude-haiku-4-5", "opencode/deepseek-v4.1-flash-free" }, models.Select(m => m.Id));
+		using var document = System.Text.Json.JsonDocument.Parse("""
+			{ "models": [
+				{ "slug": "gpt-6.2-sol", "display_name": "GPT-6.2-Sol", "default_reasoning_level": "medium",
+				  "supported_reasoning_levels": [ { "effort": "low" }, { "effort": "xhigh" } ],
+				  "service_tiers": [ { "id": "priority", "name": "Fast", "description": "2x speed" } ] },
+				{ "slug": "gpt-6.1-sol", "display_name": "GPT-6.1-Sol" },
+				{ "slug": "gpt-6.1-terra", "display_name": "GPT-6.1 Terra" } ] }
+			""");
+		var models = CodexSessionProvider.ParseModelCache(document.RootElement);
+		Assert.Equal(new[] { "GPT-6.2 Sol", "GPT-6.1 Sol", "GPT-6.1 Terra" }, models.Select(m => m.Name));
+		Assert.Equal(new[] { true, false, true }, models.Select(m => m.IsCommon));
+		Assert.Equal(new[] { "low", "xhigh" }, models[0].Efforts);
+		Assert.Equal(("medium", "2x speed"), (models[0].DefaultEffort, models[0].FastDescription));
+		Assert.Null(models[2].FastDescription);
 	}
+
+	[Fact]
+	public void Claude_models_come_from_its_initialize_answer()
+	{
+		var models = ClaudeCodeSessionProvider.ParseModels("""
+			{"type":"other"}
+			{"type":"control_response","response":{"subtype":"success","response":{"models":[{"value":"default","resolvedModel":"claude-sonnet-5-5","displayName":"Default (recommended)"},{"value":"opus","resolvedModel":"claude-opus-5-5","displayName":"Opus 5.5","description":"Best","supportedEffortLevels":["low","max"],"supportsFastMode":true},{"value":"sonnet","resolvedModel":"claude-sonnet-5-5","displayName":"Sonnet 5.5"},{"value":"claude-opus-5","displayName":"Opus 5"}]}}}
+			""");
+		Assert.Equal(new[] { "Opus 5.5", "Sonnet 5.5", "Opus 5" }, models.Select(m => m.Name));
+		Assert.Equal(new[] { true, true, false }, models.Select(m => m.IsCommon));
+		Assert.Equal(new[] { false, true, false }, models.Select(m => m.IsDefault));
+		Assert.Equal(new[] { "low", "max" }, models[0].Efforts);
+		Assert.NotNull(models[0].FastDescription);
+		Assert.Null(models[1].FastDescription);
+	}
+
+	[Fact]
+	public async Task Output_that_a_program_does_not_wait_for_is_read_whole()
+	{
+		Assert.SkipWhen(OperatingSystem.IsWindows(), "The program is a POSIX shell script.");
+		string text = await ChatProcessRunner.RunToFileAsync("/bin/sh", new[] { "-c", "head -c 300000 /dev/zero | tr '\\0' 'x'; echo \"$1\"", "sh", "a b" }, Path.GetTempPath(), TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+		Assert.Equal(300_004, text.Length);
+		Assert.EndsWith("a b\n", text);
+	}
+
+	/// <summary>Asks the installed CLIs for their models, which costs nothing. OD_CHAT_LIVE_MODELS=1.</summary>
+	[Fact]
+	public async Task Installed_agents_list_their_models()
+	{
+		Assert.SkipWhen(Environment.GetEnvironmentVariable("OD_CHAT_LIVE_MODELS") != "1", "Set OD_CHAT_LIVE_MODELS=1 to ask the installed CLIs.");
+		foreach (IChatModelProvider agent in new IChatModelProvider[] { new OpenCodeSessionProvider(), new CodexSessionProvider(), new ClaudeCodeSessionProvider() }) {
+			var models = await agent.ListModelsAsync(TestContext.Current.CancellationToken);
+			TestContext.Current.TestOutputHelper?.WriteLine(agent.GetType().Name + " " + models.Count);
+			foreach (var model in models.Where(model => model.IsCommon))
+				TestContext.Current.TestOutputHelper?.WriteLine($"  {model.Name} | {model.Description} | {string.Join(",", model.Efforts)} | {model.FastDescription}");
+			Assert.Contains(models, model => model.Efforts.Count > 0);
+		}
+	}
+
+	[Theory]
+	[InlineData("GPT-6.2-Sol", "gpt-6.2-sol", "GPT-6.2 Sol")]
+	[InlineData("MiMo-V2.6-Flash", "mimo-v2.6-flash", "MiMo V2.6 Flash")]
+	[InlineData("kimi-k2.7-code", "kimi-k2.7-code", "Kimi K2.7 Code")]
+	[InlineData("DeepSeek V4.1 Flash 1214", "deepseek-v4.1-flash", "DeepSeek V4.1 Flash")]
+	[InlineData("DeepSeek V4.1 Flash 1017", "deepseek-v4.1-flash:1017", "DeepSeek V4.1 Flash 1017")]
+	[InlineData(null, "gpt-oss:20b", "Gpt Oss 20b")]
+	public void Model_names_have_one_form(string? name, string id, string expected)
+		=> Assert.Equal(expected, ChatModelNames.Format(name, id));
+
+	[Fact]
+	public void Model_list_is_short_expands_and_filters()
+	{
+		var list = new[] { new ChatModelChoice("a", "First"), new ChatModelChoice("b") { IsCommon = false }, new ChatModelChoice("c") { IsCommon = false } };
+		string[] Ids(string selected, bool all = false, string filter = "") => ChatSessionBrowserViewModel.ModelRows(list, selected, all, filter).Select(row => row.Id).ToArray();
+		Assert.Equal(new[] { "", "a" }, Ids(""));
+		Assert.Equal(new[] { "", "a", "b" }, Ids("b"));
+		Assert.Equal(new[] { "", "a", "b", "c" }, Ids("", all: true));
+		Assert.Equal(new[] { "", "a", "c" }, Ids("c", all: true, filter: "first"));
+		Assert.Equal(new[] { "", "a", "gone" }, Ids("gone"));
+	}
+
+	[Fact]
+	public async Task Effort_and_fast_mode_reach_the_agent_only_when_the_model_takes_them()
+	{
+		var agent = new ModelStub(
+			new ChatModelChoice("big") { Efforts = new[] { "low", "high" }, DefaultEffort = "low", FastDescription = "2x" },
+			new ChatModelChoice("small"));
+		var registry = new ChatProviderRegistry();
+		registry.Register(agent);
+		using var browser = new ChatSessionBrowserViewModel(registry, _ => { }, _ => Task.CompletedTask);
+		await browser.LoadChatModelsAsync();
+		Assert.False(browser.HasEfforts);
+
+		browser.SelectedModel = browser.ChatModels.Single(row => row.Id == "big");
+		Assert.Equal(new[] { "Default (Low)", "Low", "High" }, browser.ChatEfforts.Select(row => row.Name));
+		Assert.Equal("low", agent.Effort);
+		browser.SelectedEffort = browser.ChatEfforts[2];
+		browser.ChatFast = true;
+		Assert.Equal(("big", "high", true, "High"), (agent.Model, agent.Effort, agent.Fast, browser.ChatEffortName));
+
+		browser.SelectedModel = null; // the list while its items are replaced
+		browser.SelectedModel = browser.ChatModels.Single(row => row.Id == "small");
+		Assert.Equal(("small", null, false, ""), (agent.Model, agent.Effort, agent.Fast, browser.ChatEffortName));
+		Assert.False(browser.HasFastMode || browser.HasEfforts);
+		browser.SelectedModel = browser.ChatModels[0]; // the agent's default, which its list does not name
+		Assert.Equal((null, null, false, ""), (agent.Model, agent.Effort, agent.Fast, browser.ChatEffortName));
+
+		// The choice comes back with the model.
+		browser.SelectedModel = browser.ChatModels.Single(row => row.Id == "big");
+		Assert.Equal(("high", true), (agent.Effort, agent.Fast));
+	}
+
+	[Fact]
+	public void Effort_and_fast_mode_are_passed_on_the_command_line()
+	{
+		var claude = new ClaudeCodeSessionProvider("claude", "/tmp/none") { Model = "opus", Effort = "high", Fast = true };
+		Assert.Equal(new[] { "--model", "opus", "--effort", "high", "--settings", """{"fastMode":true}""", "--resume", "s1" }, claude.CreateLaunchInfo(new ChatSessionReference("claude-code", "s1", "/work")).Arguments);
+		var codex = new CodexSessionProvider("codex") { Model = "gpt-6.2-sol", Effort = "xhigh", Fast = true };
+		Assert.Equal(new[] { "-m", "gpt-6.2-sol", "-c", "model_reasoning_effort=xhigh", "-c", "service_tier=fast", "-C", "/work" }, codex.CreateNewSessionLaunchInfo("/work").Arguments);
+	}
+
+	sealed class ModelStub(params ChatModelChoice[] models) : IChatSessionProvider, IChatModelProvider
+	{
+		public string Id => "stub";
+		public string DisplayName => "Stub";
+		public string InstallHint => "";
+		public ChatProviderCapabilities Capabilities => ChatProviderCapabilities.ListSessions;
+		public string? Model { get; set; }
+		public string? Effort { get; set; }
+		public bool Fast { get; set; }
+		public Task<IReadOnlyList<ChatModelChoice>> ListModelsAsync(CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<ChatModelChoice>>(models);
+		public Task<bool> IsAvailableAsync(CancellationToken cancellationToken = default) => Task.FromResult(true);
+		public Task<IReadOnlyList<ChatSessionSummary>> ListSessionsAsync(ChatSessionQuery query, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<ChatSessionSummary>>(Array.Empty<ChatSessionSummary>());
+		public Task<ChatTranscript> LoadTranscriptAsync(ChatSessionReference session, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+		public Task SendPromptAsync(ChatSessionReference session, string prompt, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+		public ChatSessionLaunchInfo CreateLaunchInfo(ChatSessionReference session) => throw new NotSupportedException();
+		public ChatSessionLaunchInfo CreateNewSessionLaunchInfo(string workspaceDirectory) => throw new NotSupportedException();
+	}
+
+	[Fact]
+	public void OpenCode_models_come_from_its_server()
+	{
+		var models = OpenCodeSessionProvider.ParseModels("""
+			{ "data": [
+				{ "id": "x/y:free", "providerID": "openrouter", "name": "Y (free)", "limit": { "context": 1048576 } },
+				{ "id": "claude-opus-5-5", "providerID": "anthropic", "name": "Claude Opus 5.5", "variants": [ { "id": "low" }, { "id": "max" } ] },
+				{ "id": "claude-opus-5-5-fast", "providerID": "anthropic", "name": "Claude Opus 5.5 Fast" },
+				{ "id": "lyria", "providerID": "openrouter", "name": "Lyria", "capabilities": { "tools": false } },
+				{ "id": "deepseek-v4.1-flash-free", "providerID": "opencode", "name": "DeepSeek V4.1 Flash 1214 Free", "limit": { "context": 200000 } } ] }
+			""");
+		Assert.Equal(new[] { "opencode/deepseek-v4.1-flash-free", "anthropic/claude-opus-5-5", "openrouter/x/y:free" }, models.Select(m => m.Id));
+		Assert.Equal(new[] { "DeepSeek V4.1 Flash", "Claude Opus 5.5", "Y" }, models.Select(m => m.Name));
+		Assert.Equal(new[] { "Free · 200K context", "Anthropic", "Openrouter · Free · 1M context" }, models.Select(m => m.Description));
+		Assert.Equal(new[] { true, false, false }, models.Select(m => m.IsCommon));
+		Assert.Equal(new[] { "low", "max" }, models[1].Efforts);
+		Assert.NotNull(models[1].FastDescription);
+	}
+
 
 	[Theory]
 	[InlineData(true, "codex", "gpt-6-luna", "claude-code", "haiku", "codex", "gpt-6-luna")]
