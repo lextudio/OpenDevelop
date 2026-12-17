@@ -75,6 +75,17 @@ namespace ICSharpCode.SharpDevelop
 				|| code.StartsWith("zh-MO", StringComparison.OrdinalIgnoreCase))
 				return "zh-Hant-TW";
 
+			// SharpDevelop named four languages by country instead of ISO 639-1; settings of earlier versions still hold those
+			// codes. Norwegian systems report Bokmål or Nynorsk, while the translation is named by the macrolanguage.
+			switch (code.Split('-')[0].ToLowerInvariant()) {
+				case "cz": return "cs";
+				case "jp": return "ja";
+				case "kr": return "ko";
+				case "se": return "sv";
+				case "nb":
+				case "nn": return "no";
+			}
+
 			return code;
 		}
 		
