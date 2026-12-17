@@ -3343,7 +3343,7 @@ Windows Forms 구성 요소가 아무 것도 사용가능하지 않습니다. �
     <value>모두 완료된 것으로 표시합니다.</value>
   </data>
   <data name="ICSharpCode.TextEditor.Document.SearchReplaceManager.ReplaceAllDone" xml:space="preserve">
-    <value>바꾸기 작업이 끝났습니다.</value>
+    <value>${Count}개 항목을 바꿨습니다.</value>
   </data>
   <data name="ICSharpCode.UnitTesting.AllTestsTreeNode.Text" xml:space="preserve">
     <value>모든 시험</value>

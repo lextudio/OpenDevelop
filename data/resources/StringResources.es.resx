@@ -4943,7 +4943,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>Generación iniciada.</value>
   </data>
   <data name="MainWindow.CompilerMessages.BuildStartedOutput" xml:space="preserve">
-    <value>------- Generación iniciada: Proyecto: ${Proyecto} Configuración: ${Config} -------</value>
+    <value>------- Generación iniciada: Proyecto: ${Project} Configuración: ${Config} -------</value>
   </data>
   <data name="MainWindow.CompilerMessages.BuildVerb" xml:space="preserve">
     <value>Compilando</value>

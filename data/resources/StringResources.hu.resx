@@ -2707,7 +2707,7 @@ Válassza a 'Beállítások-&gt;Látványstílus' menüpontot és változtasson 
     <value>Minden kijelölés kész.</value>
   </data>
   <data name="ICSharpCode.TextEditor.Document.SearchReplaceManager.ReplaceAllDone" xml:space="preserve">
-    <value>Minden felcserélés kész.</value>
+    <value>${Count} csere kész.</value>
   </data>
   <data name="ICSharpCode.UnitTesting.CodeCoverage" xml:space="preserve">
     <value>Kód Felhasználás</value>
@@ -3370,9 +3370,7 @@ Válassza a 'Beállítások-&gt;Látványstílus' menüpontot és változtasson 
     <value>Betöltési hiba</value>
   </data>
   <data name="NUnitPad.NUnitPadContent.TestTreeView.TestFailedMessage" xml:space="preserve">
-    <value>A '${TestCase}' tesztfeltétel sikertelen, oka: '${Message}'.
-
-</value>
+    <value>A '${TestCase}' teszteset sikertelen.</value>
   </data>
   <data name="NUnitPad.NUnitPadContent.TestTreeView.TestNotExecutedMessage" xml:space="preserve">
     <value>A '${TestCase}' tesztfeltétel nem került végrehajtásra.</value>

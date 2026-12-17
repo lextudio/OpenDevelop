@@ -769,7 +769,7 @@ De geselecteerde code bevat een break commando zonder de insluitende lus. Wijzig
     <value>Voeg operator overladingen toe</value>
   </data>
   <data name="AddIns.SharpRefactoring.OverrideEqualsGetHashCodeMethods.AddOtherMethod" xml:space="preserve">
-    <value>Voeg overschreven $(otherMethod} toe</value>
+    <value>Overschrijving van ${otherMethod} toevoegen</value>
   </data>
   <data name="AddIns.SharpRefactoring.OverrideEqualsGetHashCodeMethods.SurroundWithRegion" xml:space="preserve">
     <value>Insluiten met #region</value>
@@ -2916,7 +2916,7 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
     <value>Woorden</value>
   </data>
   <data name="Fileutility.CantFindExecutableError" xml:space="preserve">
-    <value>Kan $(Executable) niet vinden in een van de SDK bin mappen.</value>
+    <value>Kan ${Executable} niet vinden in een van de SDK bin mappen.</value>
   </data>
   <data name="Fileutility.CantFindFileError" xml:space="preserve">
     <value>Kan bestand ${File} niet vinden.  Bestand niet gevonden.</value>
@@ -4292,7 +4292,7 @@ Alleen letters, getallen, spatie, '.' of '_' zijn toegestaan.</value>
     <value>Oplossing bestand ${combineLocation} bestaat reeds. Wilt u het bestaande bestand overschrijven?</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Templates.ProjectDescriptor.CantCreateProjectWithTypeError" xml:space="preserve">
-    <value>Kan geen project van type '&amp;{type}' maken.</value>
+    <value>Kan geen project van type '${type}' maken.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Templates.ProjectDescriptor.FileCouldntBeWrittenError" xml:space="preserve">
     <value>Bestand ${fileName} kon niet worden weggeschreven.</value>
@@ -4301,7 +4301,7 @@ Alleen letters, getallen, spatie, '.' of '_' zijn toegestaan.</value>
     <value>Project bestand ${projectLocation} bestaat reeds, wilt u het bestaande bestand overschrijven?</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Templates.ProjectDescriptor.OverwriteQuestion" xml:space="preserve">
-    <value>Bestand(en) ${filenames} bestaan reeds. Wilt u deze overschrijven?</value>
+    <value>Bestand(en) ${fileNames} bestaan reeds. Wilt u deze overschrijven?</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Templates.ProjectDescriptor.OverwriteQuestion.InfoName" xml:space="preserve">
     <value>Bestand(en) is/zijn reeds bestaand.</value>
@@ -5127,7 +5127,7 @@ Microsoft.Tools.WindowsInstallerXml.Extenties.NetFxCompiler, WixNetFxExtentie</v
     <value>Raak breekpunt op regel {0} in {1}.</value>
   </data>
   <data name="MainWindow.Windows.Debug.Conditional.Breakpoints.BreakpointHitAtBecause" xml:space="preserve">
-    <value>Breekpunt geraakt op regel {0} in (1} door {2}.</value>
+    <value>Breekpunt geraakt op regel {0} in {1} door {2}.</value>
   </data>
   <data name="MainWindow.Windows.Debug.Conditional.Breakpoints.Condition" xml:space="preserve">
     <value>Voorwaardelijk</value>
@@ -6111,7 +6111,7 @@ Microsoft.Tools.WindowsInstallerXml.Extenties.NetFxCompiler, WixNetFxExtentie</v
     <value>Stream toegevoegd!</value>
   </data>
   <data name="SharpDevelop.Refactoring.BaseClassesOf" xml:space="preserve">
-    <value>Basis klassen van $(Name)</value>
+    <value>Basisklassen van ${Name}</value>
   </data>
   <data name="SharpDevelop.Refactoring.CannotPerformOperationBecauseOfSyntaxErrors" xml:space="preserve">
     <value>Bewerking kan niet worden uitgevoerd, want de broncode bevat fouten:</value>
@@ -6213,7 +6213,7 @@ Microsoft.Tools.WindowsInstallerXml.Extenties.NetFxCompiler, WixNetFxExtentie</v
     <value>Verplaats klasse naar bestand '${FileName}'</value>
   </data>
   <data name="SharpDevelop.Refactoring.OverridesOf" xml:space="preserve">
-    <value>Overschrijvingen van $(Name)</value>
+    <value>Overschrijvingen van ${Name}</value>
   </data>
   <data name="SharpDevelop.Refactoring.PartsOfClass" xml:space="preserve">
     <value>Delen van ${Name}</value>
@@ -6599,10 +6599,10 @@ De hulpbron bestanden zijn hernoemd/verplaatst op de beschreven wijze.</value>
     <value>ln ${Line} kol ${Column} kar ${Character}</value>
   </data>
   <data name="StatusBarService.SelectionStatusBarPanelTextMulti" xml:space="preserve">
-    <value>len ${Regels} * ${Kolommen} (${Totaal})</value>
+    <value>len ${Rows} * ${Cols} (${Total})</value>
   </data>
   <data name="StatusBarService.SelectionStatusBarPanelTextSingle" xml:space="preserve">
-    <value>len $(Lengte)</value>
+    <value>len ${Length}</value>
   </data>
   <data name="Templates.File.Categories.Misc" xml:space="preserve">
     <value>Varia</value>

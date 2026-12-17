@@ -2712,7 +2712,7 @@ Windows フォーム コンポーネントは使用できません。サイド�
     <value>全てマークしました。</value>
   </data>
   <data name="ICSharpCode.TextEditor.Document.SearchReplaceManager.ReplaceAllDone" xml:space="preserve">
-    <value>置換が全て完了しました。</value>
+    <value>${Count} 件置換しました。</value>
   </data>
   <data name="ICSharpCode.UnitTesting.AllTestsTreeNode.Text" xml:space="preserve">
     <value>すべてのテスト</value>

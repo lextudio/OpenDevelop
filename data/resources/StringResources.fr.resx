@@ -1795,7 +1795,7 @@ Voulez-vous ajouter le nouveau fichier au projet ${CurrentProjectName}?</value>
     <value>Pour créer ce fichier vous devez d'abord spécifier quelques propriétés.</value>
   </data>
   <data name="Dialog.NewFile.ReadOnlyProjectWarning" xml:space="preserve">
-    <value>Le fichier projet sélectionné  {0] est en lecture seule. Le nouveau fichier ne sera pas ajouté au projet.</value>
+    <value>Le fichier projet sélectionné {0} est en lecture seule. Le nouveau fichier ne sera pas ajouté au projet.</value>
   </data>
   <data name="Dialog.NewFile.TemplateText" xml:space="preserve">
     <value>&amp;Modèles :</value>
@@ -5106,7 +5106,7 @@ Soit ils n'existent pas, soit le document Wix n'est pas pour WiX 3.0 et l'espace
     <value>Construction terminée avec succès.</value>
   </data>
   <data name="MainWindow.CompilerMessages.BuildingProjectIsNotSupported" xml:space="preserve">
-    <value>La compilation du projet ${Name] n'est pas supportée.</value>
+    <value>La compilation du projet ${Name} n'est pas supportée.</value>
   </data>
   <data name="MainWindow.CompilerMessages.BuildStarted" xml:space="preserve">
     <value>Construction lancée.</value>

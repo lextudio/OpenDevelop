@@ -3367,7 +3367,7 @@ e se você possui permições de acesso a esta pasta e arquivo. (talvez um probl
     <value>${FileName} não está convertido:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.Convert.ParserErrorCount" xml:space="preserve">
-    <value>Analisador achou {ErrorCount} erro(s)</value>
+    <value>Analisador achou ${ErrorCount} erro(s)</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.Convert.ProjectConverter" xml:space="preserve">
     <value>Conversor de projetos SharpDevelop</value>
@@ -3892,7 +3892,7 @@ Use somente letras, dígitos, espaço, "." ou "_" são permitidos.</value>
     <value>Todos marcados com sucesso.</value>
   </data>
   <data name="ICSharpCode.TextEditor.Document.SearchReplaceManager.ReplaceAllDone" xml:space="preserve">
-    <value>Substituído com Sucesso.</value>
+    <value>${Count} substituições concluídas.</value>
   </data>
   <data name="ICSharpCode.UnitTesting.AllTestsTreeNode.Text" xml:space="preserve">
     <value>Todos os testes</value>
@@ -4432,7 +4432,7 @@ Use somente letras, dígitos, espaço, "." ou "_" são permitidos.</value>
     <value>Erro ao carregar</value>
   </data>
   <data name="NUnitPad.NUnitPadContent.TestTreeView.TestFailedMessage" xml:space="preserve">
-    <value>O teste da condição '${TestCase}' falhou, razão: '${Message}'.</value>
+    <value>O caso de teste '${TestCase}' falhou.</value>
   </data>
   <data name="NUnitPad.NUnitPadContent.TestTreeView.TestNotExecutedMessage" xml:space="preserve">
     <value>O teste da condição '${TestCase}' não foi executado.</value>

@@ -487,13 +487,13 @@
     <value>Lisää ohitettavien listaan</value>
   </data>
   <data name="AddIns.Subversion.CannotCopyError" xml:space="preserve">
-    <value>Ei voitu kopioida</value>
+    <value>Tiedostoa tai kansiota ei voi kopioida, koska sen Subversion-tila on '{0}'.</value>
   </data>
   <data name="AddIns.Subversion.CannotMoveError" xml:space="preserve">
-    <value>Ei voi siirtää</value>
+    <value>Tiedostoa tai kansiota ei voi siirtää, koska sen Subversion-tila on '{0}'.</value>
   </data>
   <data name="AddIns.Subversion.CannotRemoveError" xml:space="preserve">
-    <value>Ei voi poistaa</value>
+    <value>Tiedostoa tai kansiota ei voi poistaa, koska sen Subversion-tila on '{0}'.</value>
   </data>
   <data name="AddIns.Subversion.CheckForModifications" xml:space="preserve">
     <value>Tarkista muutokset</value>
@@ -520,7 +520,7 @@
     <value>Muokkaa ristiriitoja</value>
   </data>
   <data name="AddIns.Subversion.ErrorDelete" xml:space="preserve">
-    <value>Virhe $ {tiedosto} voidaan poistaa</value>
+    <value>Virhe poistettaessa kohdetta ${File}</value>
   </data>
   <data name="AddIns.Subversion.Export" xml:space="preserve">
     <value>Vie</value>
@@ -1971,7 +1971,7 @@ Voit myös tallentaa asetuksen. user-tiedoston sijaan projektintiedoston niin, e
     <value>Sanoja</value>
   </data>
   <data name="Fileutility.CantFindFileError" xml:space="preserve">
-    <value>Ei voi ladata $ {tiedosto}. Tiedostoa ei löydy.</value>
+    <value>Tiedostoa ${File} ei voi ladata. Tiedostoa ei löydy.</value>
   </data>
   <data name="FileUtilityService.ErrorWhileLoading" xml:space="preserve">
     <value>Lataus virhe</value>
@@ -2529,7 +2529,10 @@ Voit myös tallentaa asetuksen. user-tiedoston sijaan projektintiedoston niin, e
     <value>Ei voitu ladata ${FileNameWithoutPath} ja ${Path}. Tarkista käyttöoikeudet ja että tiedosto on olemassa.</value>
   </data>
   <data name="ICSharpCode.Services.FileUtilityService.CantSaveFileStandardText" xml:space="preserve">
-    <value>Ei voi tallentaa tiedostoa ${FileNameWithoutPath}</value>
+    <value>Tiedostoa ${FileNameWithoutPath} ei voi tallentaa kansioon ${Path}.
+Valitse toinen tiedostonimi tai tarkista, että kansio on olemassa ja että
+sinulla on kirjoitusoikeus kansioon ja tiedostoon. (Tiedosto voi olla kirjoitussuojattu.)
+			</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Commands.CharpConvertProjectToVB" xml:space="preserve">
     <value>C# -&gt; VB.NET</value>
@@ -4290,7 +4293,7 @@ Nimet voivat sisältää vain kirjaimia, numeroita tai alaviivoja.</value>
     <value>&amp;Nimeä uudelleen</value>
   </data>
   <data name="SharpDevelop.Refactoring.RenameFieldAndProperty" xml:space="preserve">
-    <value>Nimeä uudelleen kenttä ja ominaisuudet</value>
+    <value>Nimetäänkö ominaisuus '{0}' uudelleen nimellä '{1}'?</value>
   </data>
   <data name="SharpDevelop.Refactoring.RenameFileTo" xml:space="preserve">
     <value>Nimeä uudelleen '${FileName}'</value>

@@ -1594,7 +1594,7 @@ Para crear/manipular un objeto ActiveX/COM, arrastre una clase de un Control/Bib
     <value>Inserte un método anónimo con parámetros.</value>
   </data>
   <data name="CSharpBinding.Refactoring.EventCreation.EventHandlerText" xml:space="preserve">
-    <value>&lt;Crear $[HandlerName]&gt;</value>
+    <value>&lt;Crear ${HandlerName}&gt;</value>
   </data>
   <data name="CSharpBinding.Refactoring.InsertWithCursor.Description" xml:space="preserve">
     <value>Use arriba/abajo para moverse a otra ubicación.
@@ -5024,7 +5024,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>Generación finalizada correctamente.</value>
   </data>
   <data name="MainWindow.CompilerMessages.BuildingProjectIsNotSupported" xml:space="preserve">
-    <value>La compilación del projecto $[Name] no esta soportada</value>
+    <value>La compilación del proyecto ${Name} no está soportada.</value>
   </data>
   <data name="MainWindow.CompilerMessages.BuildStarted" xml:space="preserve">
     <value>Generación iniciada.</value>
