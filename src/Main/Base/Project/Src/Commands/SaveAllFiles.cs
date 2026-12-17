@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Workbench;
 using ICSharpCode.SharpDevelop.Extensibility;
@@ -39,6 +40,6 @@ public class SaveAllFiles : MainThreadCommand
 	
 	protected override void Run(IClientContext context)
 	{
-		SaveAll();
+		Editor.Commands.DocumentFormatter.RunSave(SD.Workbench.WorkbenchWindowCollection.Select(window => window.ActiveViewContent).ToArray(), SaveAll);
 	}
 }

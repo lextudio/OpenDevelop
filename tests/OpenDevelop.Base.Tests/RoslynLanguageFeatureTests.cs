@@ -62,6 +62,37 @@ public sealed class RoslynLanguageFeatureTests : IDisposable
         Assert.NotEmpty(await service.GetCodeActionsAsync(id, new TextSpan(new(3, 13), new(3, 13)), Token));
     }
 
+    async Task<string> OrganizeAsync(string source, string extension = ".cs")
+    {
+        var (id, _, text) = await OpenAsync(source, extension);
+        return Apply(text, await service.OrganizeImportsAsync(id, Token));
+    }
+
+    [Theory]
+    [InlineData("\n")]
+    [InlineData("\r\n")]
+    public async Task OrganizingImportsRemovesTheUnnecessaryOnesAndSortsTheRest(string lineEnd)
+    {
+        var text = await OrganizeAsync("// Licence\nusing System.Text;\nusing System.IO;\nusing System.Collections.Generic;\nusing System;\n\nclass A\n{\n    StringBuilder b; List<int> l; Action a;\n}\n".Replace("\n", lineEnd));
+
+        Assert.Equal("// Licence\nusing System;\nusing System.Collections.Generic;\nusing System.Text;\n\nclass A\n{\n    StringBuilder b; List<int> l; Action a;\n}\n".Replace("\n", lineEnd), text);
+    }
+
+    [Theory]
+    [InlineData("using System.IO;\nusing System.Text;\n\nclass A { }\n", "class A { }\n")]                         // none is left, and no blank line
+    [InlineData("// Licence\n\nusing System.IO;\n\nclass A { }\n", "// Licence\n\nclass A { }\n")]
+    [InlineData("using System.IO; // why\nclass A { }\n", " // why\nclass A { }\n")]                                // a comment stays
+    [InlineData("using System.IO;\nclass A { Missing m; }\n", "using System.IO;\nclass A { Missing m; }\n")]         // an error: it may be needed
+    [InlineData("using System.IO;\nclass A\n{\n#if OFF\n    Stream s;\n#endif\n}\n", "using System.IO;\nclass A\n{\n#if OFF\n    Stream s;\n#endif\n}\n")]
+    [InlineData("class A { }\n", "class A { }\n")]
+    public async Task OrganizingImportsKeepsWhatItCannotJudge(string source, string expected)
+        => Assert.Equal(expected, await OrganizeAsync(source));
+
+    [Fact]
+    public async Task OrganizingImportsWorksInVisualBasic()
+        => Assert.Equal("Imports System.IO\nImports System.Text\n\nClass A\n    Dim b As StringBuilder, s As Stream\nEnd Class\n",
+            await OrganizeAsync("Imports System.Text\nImports System.Net\nImports System.IO\n\nClass A\n    Dim b As StringBuilder, s As Stream\nEnd Class\n", ".vb"));
+
     [Theory]
     [InlineData("\n")]
     [InlineData("\r\n")]

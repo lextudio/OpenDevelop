@@ -129,6 +129,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 			TextDocumentIdentifier document, TextSpan? span, CancellationToken cancellationToken) =>
 			WithReadiness(document, await service.FormatAsync(document.ToDocumentId(), span, cancellationToken).ConfigureAwait(false));
 
+		public async Task<ProtocolResult<IReadOnlyList<TextEdit>>> RoslynOrganizeImportsAsync(
+			TextDocumentIdentifier document, CancellationToken cancellationToken) =>
+			WithReadiness(document, await service.OrganizeImportsAsync(document.ToDocumentId(), cancellationToken).ConfigureAwait(false));
+
 		public async Task<ProtocolResult<IReadOnlyDictionary<string, IReadOnlyList<TextEdit>>>> TextDocumentRenameAsync(
 			TextDocumentIdentifier document, int offset, string newName, CancellationToken cancellationToken, bool renameOverloads = false, bool renameInStrings = false, bool renameInComments = false) =>
 			WithReadiness(document, await service.RenameSymbolAsync(document.ToDocumentId(), offset, newName, cancellationToken, renameOverloads, renameInStrings, renameInComments).ConfigureAwait(false));

@@ -164,6 +164,14 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         Task<IReadOnlyList<NavigationTarget>> GoToDefinitionAsync(DocumentId documentId, int offset, CancellationToken cancellationToken);
         Task<SymbolReferencesResult?> FindReferencesAsync(DocumentId documentId, int offset, CancellationToken cancellationToken);
         Task<IReadOnlyList<TextEdit>> FormatAsync(DocumentId documentId, TextSpan? span, CancellationToken cancellationToken);
+
+        /// <summary>
+        /// The edits that remove the unnecessary imports (C# usings, Visual Basic Imports) of a document and sort the rest.
+        /// Nothing is removed while the document has errors, because a name that does not resolve yet makes its import look
+        /// unnecessary. No edits from a service without this feature.
+        /// </summary>
+        Task<IReadOnlyList<TextEdit>> OrganizeImportsAsync(DocumentId documentId, CancellationToken cancellationToken)
+            => Task.FromResult<IReadOnlyList<TextEdit>>(Array.Empty<TextEdit>());
         void OnTextChanged(DocumentId documentId, TextChange change);
 
         /// <summary>

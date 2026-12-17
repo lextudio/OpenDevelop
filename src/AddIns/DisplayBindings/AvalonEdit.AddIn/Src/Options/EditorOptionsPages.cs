@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using ICSharpCode.AvalonEdit.AddIn.Snippets;
+using ICSharpCode.SharpDevelop.Editor.Commands;
 using ICSharpCode.SharpDevelop.Extensibility;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Settings;
@@ -72,6 +73,10 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 					InProcessSettings.Boolean("autoInsertBlockEnd", "${res:Dialog.Options.IDEOptions.TextEditor.Behaviour.CurlyBracketCheckBox}", () => Options.AutoInsertBlockEnd, value => Options.AutoInsertBlockEnd = value),
 					InProcessSettings.Boolean("middleClickPastesSelection", "Paste the selected text with a middle click (Linux)",
 						() => Options.MiddleClickPastesSelection, value => Options.MiddleClickPastesSelection = value),
+				}),
+				new ExternalSetting.Category("saving", "${res:Dialog.Options.IDEOptions.TextEditor.Behaviour.SavingGroupBox}", new ExternalSetting[] {
+					InProcessSettings.Boolean("formatOnSave", "${res:Dialog.Options.IDEOptions.TextEditor.Behaviour.FormatOnSave}", () => DocumentFormatter.FormatOnSave, value => DocumentFormatter.FormatOnSave = value),
+					InProcessSettings.Boolean("organizeImportsOnSave", "${res:Dialog.Options.IDEOptions.TextEditor.Behaviour.OrganizeImportsOnSave}", () => DocumentFormatter.OrganizeImportsOnSave, value => DocumentFormatter.OrganizeImportsOnSave = value),
 				}),
 			}) { Order = 3 };
 

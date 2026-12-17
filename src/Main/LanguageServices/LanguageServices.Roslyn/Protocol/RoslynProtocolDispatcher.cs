@@ -65,6 +65,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 			RoslynProtocolMethods.Diagnostics,
 			RoslynProtocolMethods.DocumentSymbol,
 			RoslynProtocolMethods.Formatting,
+			RoslynProtocolMethods.OrganizeImports,
 			RoslynProtocolMethods.Rename,
 			RoslynProtocolMethods.CodeAction,
 			RoslynProtocolMethods.CodeActionApply,
@@ -137,6 +138,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 					return await protocol.TextDocumentSymbolAsync(arguments.Document(), cancellationToken).ConfigureAwait(false);
 				case RoslynProtocolMethods.Formatting:
 					return await protocol.TextDocumentFormattingAsync(arguments.Document(), arguments.Span(), cancellationToken).ConfigureAwait(false);
+				case RoslynProtocolMethods.OrganizeImports:
+					return await protocol.RoslynOrganizeImportsAsync(arguments.Document(), cancellationToken).ConfigureAwait(false);
 				case RoslynProtocolMethods.Rename:
 					return await protocol.TextDocumentRenameAsync(arguments.Document(), arguments.Offset(), arguments.NewName(), cancellationToken,
 						arguments.RenameOverloads(), arguments.RenameInStrings(), arguments.RenameInComments()).ConfigureAwait(false);

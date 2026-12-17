@@ -121,6 +121,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 		Task<ProtocolResult<IReadOnlyList<TextEdit>>> TextDocumentFormattingAsync(
 			TextDocumentIdentifier document, TextSpan? span, CancellationToken cancellationToken);
 
+		/// <summary>What LSP calls <c>source.organizeImports</c>: see <see cref="ILanguageService.OrganizeImportsAsync"/>.</summary>
+		Task<ProtocolResult<IReadOnlyList<TextEdit>>> RoslynOrganizeImportsAsync(
+			TextDocumentIdentifier document, CancellationToken cancellationToken);
+
 		/// <summary>LSP <c>textDocument/rename</c>, keyed by absolute file path.</summary>
 		Task<ProtocolResult<IReadOnlyDictionary<string, IReadOnlyList<TextEdit>>>> TextDocumentRenameAsync(
 			TextDocumentIdentifier document, int offset, string newName, CancellationToken cancellationToken, bool renameOverloads = false, bool renameInStrings = false, bool renameInComments = false);

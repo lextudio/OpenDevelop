@@ -110,7 +110,11 @@ namespace ICSharpCode.SharpDevelop.Commands
 
 		protected override void Run(IClientContext context)
 		{
-			Save(SD.Workbench.ActiveWorkbenchWindow);
+			var window = SD.Workbench.ActiveWorkbenchWindow;
+			Editor.Commands.DocumentFormatter.RunSave([window.ActiveViewContent], () => {
+				if (SD.Workbench.WorkbenchWindowCollection.Contains(window)) // not closed meanwhile
+					Save(window);
+			});
 		}
 		
 		internal static void Save(IWorkbenchWindow window)

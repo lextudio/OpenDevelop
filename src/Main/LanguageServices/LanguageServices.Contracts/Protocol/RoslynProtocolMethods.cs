@@ -52,6 +52,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 		public const string Diagnostics = "textDocument/diagnostic";
 		public const string DocumentSymbol = "textDocument/documentSymbol";
 		public const string Formatting = "textDocument/formatting";
+		public const string OrganizeImports = "roslyn/organizeImports";
 		public const string Rename = "textDocument/rename";
 		public const string CodeAction = "textDocument/codeAction";
 		public const string CodeActionApply = "codeAction/apply";

@@ -130,6 +130,11 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 			InvokeAsync<ProtocolResult<IReadOnlyList<TextEdit>>>(
 				RoslynProtocolMethods.Formatting, new { document, span }, cancellationToken);
 
+		public Task<ProtocolResult<IReadOnlyList<TextEdit>>> RoslynOrganizeImportsAsync(
+			TextDocumentIdentifier document, CancellationToken cancellationToken) =>
+			InvokeAsync<ProtocolResult<IReadOnlyList<TextEdit>>>(
+				RoslynProtocolMethods.OrganizeImports, new { document }, cancellationToken);
+
 		public Task<ProtocolResult<IReadOnlyDictionary<string, IReadOnlyList<TextEdit>>>> TextDocumentRenameAsync(
 			TextDocumentIdentifier document, int offset, string newName, CancellationToken cancellationToken, bool renameOverloads = false, bool renameInStrings = false, bool renameInComments = false) =>
 			InvokeAsync<ProtocolResult<IReadOnlyDictionary<string, IReadOnlyList<TextEdit>>>>(

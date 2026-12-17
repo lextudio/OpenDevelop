@@ -57,13 +57,6 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 			if (editor == null)
 				return;
 			
-			var registry = SD.GetService<LanguageServiceRegistry>();
-			if (registry == null || !registry.TryGetProtocol(editor.FileName, out var protocol)) {
-				editor.Language.FormattingStrategy.FormatLines(editor);
-				return;
-			}
-
-			var documentId = new ICSharpCode.SharpDevelop.LanguageServices.DocumentId(editor.FileName);
 			TextSpan? selection = null;
 			if (editor.SelectionLength > 0) {
 				var start = editor.Document.GetLocation(editor.SelectionStart);
@@ -74,16 +67,35 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 			}
 
 			try {
-				var document = new ICSharpCode.SharpDevelop.LanguageServices.Protocol.TextDocumentIdentifier(editor.FileName);
-				await protocol.TextDocumentDidChangeAsync(document, editor.Document.Text, CancellationToken.None);
-				var edits = (await protocol.TextDocumentFormattingAsync(document, selection, CancellationToken.None)).Value;
-				foreach (var edit in edits.OrderByDescending(e => e.Span.Start.Line).ThenByDescending(e => e.Span.Start.Column)) {
-					int startOffset = editor.Document.GetOffset(edit.Span.Start.Line, edit.Span.Start.Column);
-					int endOffset = editor.Document.GetOffset(edit.Span.End.Line, edit.Span.End.Column);
-					editor.Document.Replace(startOffset, endOffset - startOffset, edit.NewText);
-				}
+				if (!await DocumentFormatter.FormatAsync(editor, selection, CancellationToken.None))
+					editor.Language.FormattingStrategy.FormatLines(editor);
 			} catch (Exception ex) {
 				LoggingService.Warn("Format failed for '" + editor.FileName + "'. " + ex.Message);
+			}
+		}
+	}
+
+	/// <summary>Removes the usings (Visual Basic: Imports) a file does not need and sorts the others.</summary>
+	[Contribution]
+	public class OrganizeImports : MainThreadCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.TextAreaContextMenu.OrganizeImports}") {
+			Placements = [CommandPlacement.KnownPlacements.TextEditorContextMenu.WithPriority(101)],
+			ItemId = "OrganizeImports",
+			VisibleWhen = ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveEditorFileName, @"\.(cs|vb)$"),
+		};
+
+		protected override void Run(IClientContext context)
+			=> _ = RunAsync(SDExtensibilityHost.CallerOf(context) as ITextEditor ?? SD.GetActiveViewContentService<ITextEditor>());
+
+		static async Task RunAsync(ITextEditor editor)
+		{
+			if (editor == null)
+				return;
+			try {
+				await DocumentFormatter.OrganizeImportsAsync(editor, CancellationToken.None);
+			} catch (Exception ex) {
+				LoggingService.Warn("Organizing the imports failed for '" + editor.FileName + "'. " + ex.Message);
 			}
 		}
 	}

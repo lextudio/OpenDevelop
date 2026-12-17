@@ -126,6 +126,15 @@ that differs between the two languages. Worth knowing:
 - Formatting while typing is C# only, at `;` and `}`. Without an `.editorconfig` a file indented with tabs keeps them.
 - Document links have no Roslyn counterpart and are empty.
 
+### Formatting and imports
+
+`DocumentFormatter` applies the edits of `textDocument/formatting` and `roslyn/organizeImports` as one undo step,
+unless the text changed meanwhile. Removing and sorting usings takes the compiler's CS8019/BC50001; nothing is
+removed while the file has errors, while it has code that `#if` turns off, or when another target framework needs
+the import. The two on-save options (**Tools > Options > Text Editor > Behavior**, off by default) run only for File >
+Save and Save All, for at most three seconds. Saves that must be done at once (before a build, on closing) write
+the text as it is.
+
 ## Compatibility Facade
 
 The legacy direction is:
