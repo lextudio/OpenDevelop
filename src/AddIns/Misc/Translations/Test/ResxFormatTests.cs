@@ -143,6 +143,48 @@ public sealed class ResxFormatTests
 	}
 
 	[Fact]
+	public void Editing_KeepsTheLineBreaksOfTheFile()
+	{
+		var model = new TranslatorModel(new ResxFormat(Neutral));
+		model.Load(French.Replace("\n", "\r\n"));
+		model.Find("Save")!.Translation = "Enregistrer\r\nmaintenant"; // as a text box breaks a line
+		var text = model.ToText();
+		Assert.Equal(French.Replace("Enregistrer", "Enregistrer\nmaintenant").Replace("\n", "\r\n"), text);
+
+		model.Load(French);
+		model.Find("Save")!.Translation = "Enregistrer\r\nmaintenant";
+		Assert.Equal(French.Replace("Enregistrer", "Enregistrer\nmaintenant"), model.ToText());
+	}
+
+	[Fact]
+	public void Language_IsTheCultureOfTheFileName()
+	{
+		var model = new TranslatorModel(new ResxFormat(Neutral, "fr"));
+		model.Load(French);
+		Assert.Equal("fr", model.Language);
+		model.Find("Save")!.Translation = "Sauvegarder";
+		Assert.DoesNotContain("Language", model.ToText());
+	}
+
+	[Fact]
+	public void Problems_AreListedUntilTheyAreCorrected()
+	{
+		var model = new TranslatorModel(new ResxFormat("<root><data name=\"a\"><value>Open {0}</value></data><data name=\"b\"><value>&amp;Save</value></data><data name=\"c\"><value>Git</value></data></root>"));
+		model.Load("<root><data name=\"a\"><value>Ouvrir {1}</value></data><data name=\"b\"><value>Enregistrer</value></data><data name=\"c\"><value>Git</value></data></root>");
+		Assert.Equal(2, model.ProblemCount);
+		model.Filter = TranslationFilter.Problems;
+		Assert.Equal(new[] { "a", "b" }, model.VisibleRows.Select(r => r.Context));
+		Assert.Equal("UnknownPlaceholder: {1}\nMissingPlaceholder: {0}", model.VisibleRows[0].ProblemText);
+		model.Filter = TranslationFilter.NeedsWork; // only what must not be shipped
+		Assert.Equal("a", model.VisibleRows.Single().Context);
+		model.Filter = TranslationFilter.SameAsSource;
+		Assert.Equal("c", model.VisibleRows.Single().Context);
+
+		model.Find("Open {0}")!.Translation = "Ouvrir {0}";
+		Assert.Equal(1, model.ProblemCount);
+	}
+
+	[Fact]
 	public void AnEmptyOrBrokenCultureFileIsTranslatedFromScratch()
 	{
 		foreach (var original in new[] { "", "<not xml" }) {

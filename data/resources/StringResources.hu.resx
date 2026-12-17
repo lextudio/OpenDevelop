@@ -11549,4 +11549,73 @@ Csak akkor bízzon meg a mappában, ha tudja, honnan származik.</value>
   <data name="SharpDevelop.Solution.CannotSave.UnauthorizedAccessException" xml:space="preserve">
     <value>A(z) {0} nem menthető:\n{1}\n\nGyőződjön meg arról, hogy a fájl írható.</value>
   </data>
+  <data name="Translator.Source" xml:space="preserve">
+    <value>Forrás</value>
+  </data>
+  <data name="Translator.Translation" xml:space="preserve">
+    <value>Fordítás</value>
+  </data>
+  <data name="Translator.Notes" xml:space="preserve">
+    <value>Megjegyzések</value>
+  </data>
+  <data name="Translator.NeedsWork" xml:space="preserve">
+    <value>Teendő</value>
+  </data>
+  <data name="Translator.Untranslated" xml:space="preserve">
+    <value>Lefordítatlan</value>
+  </data>
+  <data name="Translator.Fuzzy" xml:space="preserve">
+    <value>Ellenőrizendő</value>
+  </data>
+  <data name="Translator.Translated" xml:space="preserve">
+    <value>Lefordított</value>
+  </data>
+  <data name="Translator.Obsolete" xml:space="preserve">
+    <value>Elavult</value>
+  </data>
+  <data name="Translator.Problems" xml:space="preserve">
+    <value>Problémák</value>
+  </data>
+  <data name="Translator.SameAsSource" xml:space="preserve">
+    <value>Azonos a forrással</value>
+  </data>
+  <data name="Translator.NoNeutralFile" xml:space="preserve">
+    <value>Nincs {0} semleges erőforrásfájl, amely alapján fordítani lehetne.</value>
+  </data>
+  <data name="Translator.NotACultureFile" xml:space="preserve">
+    <value>Csak egy adott nyelv erőforrásfájlja (például Form1.fr.resx) fordítható.</value>
+  </data>
+  <data name="Translator.Problem.Damaged" xml:space="preserve">
+    <value>Sérült szöveg</value>
+  </data>
+  <data name="Translator.Problem.BrokenPlaceholder" xml:space="preserve">
+    <value>Pár nélküli kapcsos zárójel</value>
+  </data>
+  <data name="Translator.Problem.UnknownPlaceholder" xml:space="preserve">
+    <value>Nincs a forrásban</value>
+  </data>
+  <data name="Translator.Problem.MissingPlaceholder" xml:space="preserve">
+    <value>Hiányzik</value>
+  </data>
+  <data name="Translator.Problem.MissingAccessKey" xml:space="preserve">
+    <value>Nincs hívóbetű</value>
+  </data>
+  <data name="Translator.Problem.ExtraAccessKey" xml:space="preserve">
+    <value>A forrásban nincs hívóbetű</value>
+  </data>
+  <data name="Translator.Problem.Whitespace" xml:space="preserve">
+    <value>Eltérő szóközök az elején vagy a végén</value>
+  </data>
+  <data name="Translator.Problem.Ending" xml:space="preserve">
+    <value>Eltérő kettőspont vagy három pont a végén</value>
+  </data>
+  <data name="Translator.Update.NoProject" xml:space="preserve">
+    <value>Válasszon ki egy projektet a fordításainak frissítéséhez.</value>
+  </data>
+  <data name="Translator.Update.NoStrings" xml:space="preserve">
+    <value>A projektben nem található fordítható karakterlánc.</value>
+  </data>
+  <data name="Translator.Update.Done" xml:space="preserve">
+    <value>Fordítható karakterláncok itt: {1}: {0}. Frissített .po fájlok: {2}.</value>
+  </data>
 </root>

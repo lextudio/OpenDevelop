@@ -70,8 +70,8 @@ public static class TranslationsDevFlowActions
 		return JsonSerializer.Serialize(new {
 			active = true, language = model.Language, dirty = model.IsDirty, filter = model.Filter.ToString(), search = model.Search,
 			total = model.Total, translated = model.TranslatedCount, fuzzy = model.FuzzyCount, untranslated = model.UntranslatedCount,
-			obsolete = model.ObsoleteCount, percent = model.PercentComplete, listedRows = view.ListedRowCount, columns = view.ColumnHeaders,
-			rows = model.VisibleRows.Select(r => new { source = r.Source, context = r.Context, translation = r.Translation, state = r.State.ToString(), fuzzy = r.IsFuzzy, comment = r.TranslatorComment, readOnly = r.IsReadOnly })
+			obsolete = model.ObsoleteCount, problems = model.ProblemCount, summary = view.EditorModel.Summary, error = view.EditorModel.Error, percent = model.PercentComplete, listedRows = view.ListedRowCount, columns = view.ColumnHeaders,
+			rows = model.VisibleRows.Select(r => new { source = r.Source, context = r.Context, translation = r.Translation, state = r.State.ToString(), fuzzy = r.IsFuzzy, comment = r.TranslatorComment, readOnly = r.IsReadOnly, problems = r.Problems.Select(p => p.Detail.Length == 0 ? p.Kind.ToString() : p.Kind + " " + p.Detail) })
 		});
 	}
 
@@ -95,7 +95,7 @@ public static class TranslationsDevFlowActions
 		return JsonSerializer.Serialize(new { success = !row.IsReadOnly, state = row.State.ToString() });
 	}
 
-	[DevFlowAction("od.translator.filter", Description = "Show a filter (All, NeedsWork, Untranslated, Fuzzy, Translated, Obsolete) and a search text in the active translator view")]
+	[DevFlowAction("od.translator.filter", Description = "Show a filter (All, NeedsWork, Untranslated, Fuzzy, Translated, Obsolete, Problems, SameAsSource) and a search text in the active translator view")]
 	public static string Filter(string filter, string search = "")
 	{
 		var view = Translator();

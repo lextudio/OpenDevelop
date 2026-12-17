@@ -11548,4 +11548,73 @@ Ufaj folderowi tylko wtedy, gdy wiesz, skąd pochodzi.</value>
   <data name="SharpDevelop.Solution.CannotSave.UnauthorizedAccessException" xml:space="preserve">
     <value>Nie można zapisać {0}:\n{1}\n\nUpewnij się, że plik jest zapisywalny.</value>
   </data>
+  <data name="Translator.Source" xml:space="preserve">
+    <value>Źródło</value>
+  </data>
+  <data name="Translator.Translation" xml:space="preserve">
+    <value>Tłumaczenie</value>
+  </data>
+  <data name="Translator.Notes" xml:space="preserve">
+    <value>Uwagi</value>
+  </data>
+  <data name="Translator.NeedsWork" xml:space="preserve">
+    <value>Do zrobienia</value>
+  </data>
+  <data name="Translator.Untranslated" xml:space="preserve">
+    <value>Nieprzetłumaczone</value>
+  </data>
+  <data name="Translator.Fuzzy" xml:space="preserve">
+    <value>Do sprawdzenia</value>
+  </data>
+  <data name="Translator.Translated" xml:space="preserve">
+    <value>Przetłumaczone</value>
+  </data>
+  <data name="Translator.Obsolete" xml:space="preserve">
+    <value>Przestarzałe</value>
+  </data>
+  <data name="Translator.Problems" xml:space="preserve">
+    <value>Problemy</value>
+  </data>
+  <data name="Translator.SameAsSource" xml:space="preserve">
+    <value>Takie samo jak źródło</value>
+  </data>
+  <data name="Translator.NoNeutralFile" xml:space="preserve">
+    <value>Brak neutralnego pliku zasobów {0}, z którego można tłumaczyć.</value>
+  </data>
+  <data name="Translator.NotACultureFile" xml:space="preserve">
+    <value>Przetłumaczyć można tylko plik zasobów danego języka (na przykład Form1.fr.resx).</value>
+  </data>
+  <data name="Translator.Problem.Damaged" xml:space="preserve">
+    <value>Uszkodzony tekst</value>
+  </data>
+  <data name="Translator.Problem.BrokenPlaceholder" xml:space="preserve">
+    <value>Nawias klamrowy bez pary</value>
+  </data>
+  <data name="Translator.Problem.UnknownPlaceholder" xml:space="preserve">
+    <value>Brak w źródle</value>
+  </data>
+  <data name="Translator.Problem.MissingPlaceholder" xml:space="preserve">
+    <value>Brakuje</value>
+  </data>
+  <data name="Translator.Problem.MissingAccessKey" xml:space="preserve">
+    <value>Brak klawisza dostępu</value>
+  </data>
+  <data name="Translator.Problem.ExtraAccessKey" xml:space="preserve">
+    <value>Źródło nie ma klawisza dostępu</value>
+  </data>
+  <data name="Translator.Problem.Whitespace" xml:space="preserve">
+    <value>Inne spacje na początku lub na końcu</value>
+  </data>
+  <data name="Translator.Problem.Ending" xml:space="preserve">
+    <value>Inny dwukropek lub wielokropek na końcu</value>
+  </data>
+  <data name="Translator.Update.NoProject" xml:space="preserve">
+    <value>Wybierz projekt, aby zaktualizować jego tłumaczenia.</value>
+  </data>
+  <data name="Translator.Update.NoStrings" xml:space="preserve">
+    <value>W projekcie nie znaleziono ciągów do przetłumaczenia.</value>
+  </data>
+  <data name="Translator.Update.Done" xml:space="preserve">
+    <value>Ciągi do przetłumaczenia w {1}: {0}. Zaktualizowane pliki .po: {2}.</value>
+  </data>
 </root>

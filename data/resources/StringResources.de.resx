@@ -11551,4 +11551,73 @@ Vertrauen Sie dem Ordner nur, wenn Sie wissen, woher er stammt.</value>
   <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
     <value>Der Ordner muss package.json oder tsconfig.json enthalten.</value>
   </data>
+  <data name="Translator.Source" xml:space="preserve">
+    <value>Quelle</value>
+  </data>
+  <data name="Translator.Translation" xml:space="preserve">
+    <value>Übersetzung</value>
+  </data>
+  <data name="Translator.Notes" xml:space="preserve">
+    <value>Hinweise</value>
+  </data>
+  <data name="Translator.NeedsWork" xml:space="preserve">
+    <value>Zu bearbeiten</value>
+  </data>
+  <data name="Translator.Untranslated" xml:space="preserve">
+    <value>Nicht übersetzt</value>
+  </data>
+  <data name="Translator.Fuzzy" xml:space="preserve">
+    <value>Ungeprüft</value>
+  </data>
+  <data name="Translator.Translated" xml:space="preserve">
+    <value>Übersetzt</value>
+  </data>
+  <data name="Translator.Obsolete" xml:space="preserve">
+    <value>Veraltet</value>
+  </data>
+  <data name="Translator.Problems" xml:space="preserve">
+    <value>Probleme</value>
+  </data>
+  <data name="Translator.SameAsSource" xml:space="preserve">
+    <value>Wie Quelle</value>
+  </data>
+  <data name="Translator.NoNeutralFile" xml:space="preserve">
+    <value>Es gibt keine neutrale Ressourcendatei {0} als Übersetzungsgrundlage.</value>
+  </data>
+  <data name="Translator.NotACultureFile" xml:space="preserve">
+    <value>Nur die Ressourcendatei einer Sprache (z. B. Form1.fr.resx) kann übersetzt werden.</value>
+  </data>
+  <data name="Translator.Problem.Damaged" xml:space="preserve">
+    <value>Beschädigter Text</value>
+  </data>
+  <data name="Translator.Problem.BrokenPlaceholder" xml:space="preserve">
+    <value>Klammer ohne Gegenstück</value>
+  </data>
+  <data name="Translator.Problem.UnknownPlaceholder" xml:space="preserve">
+    <value>Nicht in der Quelle</value>
+  </data>
+  <data name="Translator.Problem.MissingPlaceholder" xml:space="preserve">
+    <value>Fehlt</value>
+  </data>
+  <data name="Translator.Problem.MissingAccessKey" xml:space="preserve">
+    <value>Keine Zugriffstaste</value>
+  </data>
+  <data name="Translator.Problem.ExtraAccessKey" xml:space="preserve">
+    <value>Die Quelle hat keine Zugriffstaste</value>
+  </data>
+  <data name="Translator.Problem.Whitespace" xml:space="preserve">
+    <value>Andere Leerzeichen am Anfang oder Ende</value>
+  </data>
+  <data name="Translator.Problem.Ending" xml:space="preserve">
+    <value>Anderer Doppelpunkt oder andere Auslassungspunkte am Ende</value>
+  </data>
+  <data name="Translator.Update.NoProject" xml:space="preserve">
+    <value>Wählen Sie ein Projekt aus, um seine Übersetzungen zu aktualisieren.</value>
+  </data>
+  <data name="Translator.Update.NoStrings" xml:space="preserve">
+    <value>Im Projekt wurden keine übersetzbaren Zeichenfolgen gefunden.</value>
+  </data>
+  <data name="Translator.Update.Done" xml:space="preserve">
+    <value>Übersetzbare Zeichenfolgen in {1}: {0}. Aktualisierte .po-Dateien: {2}.</value>
+  </data>
 </root>

@@ -11547,4 +11547,73 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
     <value>フォルダーには package.json または tsconfig.json が含まれている必要があります。</value>
   </data>
+  <data name="Translator.Source" xml:space="preserve">
+    <value>ソース</value>
+  </data>
+  <data name="Translator.Translation" xml:space="preserve">
+    <value>翻訳</value>
+  </data>
+  <data name="Translator.Notes" xml:space="preserve">
+    <value>メモ</value>
+  </data>
+  <data name="Translator.NeedsWork" xml:space="preserve">
+    <value>要作業</value>
+  </data>
+  <data name="Translator.Untranslated" xml:space="preserve">
+    <value>未翻訳</value>
+  </data>
+  <data name="Translator.Fuzzy" xml:space="preserve">
+    <value>要確認</value>
+  </data>
+  <data name="Translator.Translated" xml:space="preserve">
+    <value>翻訳済み</value>
+  </data>
+  <data name="Translator.Obsolete" xml:space="preserve">
+    <value>廃止</value>
+  </data>
+  <data name="Translator.Problems" xml:space="preserve">
+    <value>問題</value>
+  </data>
+  <data name="Translator.SameAsSource" xml:space="preserve">
+    <value>ソースと同じ</value>
+  </data>
+  <data name="Translator.NoNeutralFile" xml:space="preserve">
+    <value>翻訳元となるニュートラル リソース ファイル {0} がありません。</value>
+  </data>
+  <data name="Translator.NotACultureFile" xml:space="preserve">
+    <value>翻訳できるのは、特定の言語のリソース ファイル (Form1.fr.resx など) のみです。</value>
+  </data>
+  <data name="Translator.Problem.Damaged" xml:space="preserve">
+    <value>破損したテキスト</value>
+  </data>
+  <data name="Translator.Problem.BrokenPlaceholder" xml:space="preserve">
+    <value>かっこが対応していません</value>
+  </data>
+  <data name="Translator.Problem.UnknownPlaceholder" xml:space="preserve">
+    <value>ソースにありません</value>
+  </data>
+  <data name="Translator.Problem.MissingPlaceholder" xml:space="preserve">
+    <value>不足</value>
+  </data>
+  <data name="Translator.Problem.MissingAccessKey" xml:space="preserve">
+    <value>アクセス キーがありません</value>
+  </data>
+  <data name="Translator.Problem.ExtraAccessKey" xml:space="preserve">
+    <value>ソースにアクセス キーがありません</value>
+  </data>
+  <data name="Translator.Problem.Whitespace" xml:space="preserve">
+    <value>先頭または末尾の空白が異なります</value>
+  </data>
+  <data name="Translator.Problem.Ending" xml:space="preserve">
+    <value>末尾のコロンまたは省略記号が異なります</value>
+  </data>
+  <data name="Translator.Update.NoProject" xml:space="preserve">
+    <value>翻訳を更新するプロジェクトを選択してください。</value>
+  </data>
+  <data name="Translator.Update.NoStrings" xml:space="preserve">
+    <value>プロジェクトに翻訳可能な文字列が見つかりませんでした。</value>
+  </data>
+  <data name="Translator.Update.Done" xml:space="preserve">
+    <value>{1} の翻訳可能な文字列: {0}。更新した .po ファイル: {2}。</value>
+  </data>
 </root>

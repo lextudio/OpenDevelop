@@ -11534,4 +11534,73 @@ Složce důvěřujte, jen pokud víte, odkud pochází.</value>
   <data name="SharpDevelop.Solution.CannotSave.UnauthorizedAccessException" xml:space="preserve">
     <value>Soubor {0} se nepodařilo uložit:\n{1}\n\nZkontrolujte, zda lze do souboru zapisovat.</value>
   </data>
+  <data name="Translator.Source" xml:space="preserve">
+    <value>Zdroj</value>
+  </data>
+  <data name="Translator.Translation" xml:space="preserve">
+    <value>Překlad</value>
+  </data>
+  <data name="Translator.Notes" xml:space="preserve">
+    <value>Poznámky</value>
+  </data>
+  <data name="Translator.NeedsWork" xml:space="preserve">
+    <value>Vyžaduje práci</value>
+  </data>
+  <data name="Translator.Untranslated" xml:space="preserve">
+    <value>Nepřeloženo</value>
+  </data>
+  <data name="Translator.Fuzzy" xml:space="preserve">
+    <value>K ověření</value>
+  </data>
+  <data name="Translator.Translated" xml:space="preserve">
+    <value>Přeloženo</value>
+  </data>
+  <data name="Translator.Obsolete" xml:space="preserve">
+    <value>Zastaralé</value>
+  </data>
+  <data name="Translator.Problems" xml:space="preserve">
+    <value>Problémy</value>
+  </data>
+  <data name="Translator.SameAsSource" xml:space="preserve">
+    <value>Stejné jako zdroj</value>
+  </data>
+  <data name="Translator.NoNeutralFile" xml:space="preserve">
+    <value>Neexistuje neutrální soubor prostředků {0}, podle kterého by se překládalo.</value>
+  </data>
+  <data name="Translator.NotACultureFile" xml:space="preserve">
+    <value>Přeložit lze pouze soubor prostředků určitého jazyka (například Form1.fr.resx).</value>
+  </data>
+  <data name="Translator.Problem.Damaged" xml:space="preserve">
+    <value>Poškozený text</value>
+  </data>
+  <data name="Translator.Problem.BrokenPlaceholder" xml:space="preserve">
+    <value>Závorka bez protějšku</value>
+  </data>
+  <data name="Translator.Problem.UnknownPlaceholder" xml:space="preserve">
+    <value>Není ve zdroji</value>
+  </data>
+  <data name="Translator.Problem.MissingPlaceholder" xml:space="preserve">
+    <value>Chybí</value>
+  </data>
+  <data name="Translator.Problem.MissingAccessKey" xml:space="preserve">
+    <value>Chybí přístupová klávesa</value>
+  </data>
+  <data name="Translator.Problem.ExtraAccessKey" xml:space="preserve">
+    <value>Zdroj nemá přístupovou klávesu</value>
+  </data>
+  <data name="Translator.Problem.Whitespace" xml:space="preserve">
+    <value>Odlišné mezery na začátku nebo na konci</value>
+  </data>
+  <data name="Translator.Problem.Ending" xml:space="preserve">
+    <value>Odlišná dvojtečka nebo tři tečky na konci</value>
+  </data>
+  <data name="Translator.Update.NoProject" xml:space="preserve">
+    <value>Vyberte projekt, jehož překlady chcete aktualizovat.</value>
+  </data>
+  <data name="Translator.Update.NoStrings" xml:space="preserve">
+    <value>V projektu nebyly nalezeny žádné přeložitelné řetězce.</value>
+  </data>
+  <data name="Translator.Update.Done" xml:space="preserve">
+    <value>Přeložitelné řetězce v {1}: {0}. Aktualizované soubory .po: {2}.</value>
+  </data>
 </root>

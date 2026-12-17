@@ -11540,4 +11540,73 @@ Vertrouw de map alleen als u weet waar die vandaan komt.</value>
   <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
     <value>De map moet package.json of tsconfig.json bevatten.</value>
   </data>
+  <data name="Translator.Source" xml:space="preserve">
+    <value>Bron</value>
+  </data>
+  <data name="Translator.Translation" xml:space="preserve">
+    <value>Vertaling</value>
+  </data>
+  <data name="Translator.Notes" xml:space="preserve">
+    <value>Notities</value>
+  </data>
+  <data name="Translator.NeedsWork" xml:space="preserve">
+    <value>Nog te doen</value>
+  </data>
+  <data name="Translator.Untranslated" xml:space="preserve">
+    <value>Niet vertaald</value>
+  </data>
+  <data name="Translator.Fuzzy" xml:space="preserve">
+    <value>Te controleren</value>
+  </data>
+  <data name="Translator.Translated" xml:space="preserve">
+    <value>Vertaald</value>
+  </data>
+  <data name="Translator.Obsolete" xml:space="preserve">
+    <value>Verouderd</value>
+  </data>
+  <data name="Translator.Problems" xml:space="preserve">
+    <value>Problemen</value>
+  </data>
+  <data name="Translator.SameAsSource" xml:space="preserve">
+    <value>Gelijk aan bron</value>
+  </data>
+  <data name="Translator.NoNeutralFile" xml:space="preserve">
+    <value>Er is geen neutraal resourcebestand {0} om uit te vertalen.</value>
+  </data>
+  <data name="Translator.NotACultureFile" xml:space="preserve">
+    <value>Alleen het resourcebestand van een taal (zoals Form1.fr.resx) kan worden vertaald.</value>
+  </data>
+  <data name="Translator.Problem.Damaged" xml:space="preserve">
+    <value>Beschadigde tekst</value>
+  </data>
+  <data name="Translator.Problem.BrokenPlaceholder" xml:space="preserve">
+    <value>Accolade zonder tegenhanger</value>
+  </data>
+  <data name="Translator.Problem.UnknownPlaceholder" xml:space="preserve">
+    <value>Niet in de bron</value>
+  </data>
+  <data name="Translator.Problem.MissingPlaceholder" xml:space="preserve">
+    <value>Ontbreekt</value>
+  </data>
+  <data name="Translator.Problem.MissingAccessKey" xml:space="preserve">
+    <value>Geen toegangstoets</value>
+  </data>
+  <data name="Translator.Problem.ExtraAccessKey" xml:space="preserve">
+    <value>De bron heeft geen toegangstoets</value>
+  </data>
+  <data name="Translator.Problem.Whitespace" xml:space="preserve">
+    <value>Andere spaties aan het begin of einde</value>
+  </data>
+  <data name="Translator.Problem.Ending" xml:space="preserve">
+    <value>Andere dubbele punt of ander beletselteken aan het einde</value>
+  </data>
+  <data name="Translator.Update.NoProject" xml:space="preserve">
+    <value>Selecteer een project om de vertalingen ervan bij te werken.</value>
+  </data>
+  <data name="Translator.Update.NoStrings" xml:space="preserve">
+    <value>Er zijn geen vertaalbare tekenreeksen in het project gevonden.</value>
+  </data>
+  <data name="Translator.Update.Done" xml:space="preserve">
+    <value>Vertaalbare tekenreeksen in {1}: {0}. Bijgewerkte .po-bestanden: {2}.</value>
+  </data>
 </root>

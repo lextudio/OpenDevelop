@@ -11536,4 +11536,73 @@ Stol bare på mappen hvis du vet hvor den kommer fra.</value>
   <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
     <value>Mappen må inneholde package.json eller tsconfig.json.</value>
   </data>
+  <data name="Translator.Source" xml:space="preserve">
+    <value>Kilde</value>
+  </data>
+  <data name="Translator.Translation" xml:space="preserve">
+    <value>Oversettelse</value>
+  </data>
+  <data name="Translator.Notes" xml:space="preserve">
+    <value>Merknader</value>
+  </data>
+  <data name="Translator.NeedsWork" xml:space="preserve">
+    <value>Må bearbeides</value>
+  </data>
+  <data name="Translator.Untranslated" xml:space="preserve">
+    <value>Ikke oversatt</value>
+  </data>
+  <data name="Translator.Fuzzy" xml:space="preserve">
+    <value>Må kontrolleres</value>
+  </data>
+  <data name="Translator.Translated" xml:space="preserve">
+    <value>Oversatt</value>
+  </data>
+  <data name="Translator.Obsolete" xml:space="preserve">
+    <value>Foreldet</value>
+  </data>
+  <data name="Translator.Problems" xml:space="preserve">
+    <value>Problemer</value>
+  </data>
+  <data name="Translator.SameAsSource" xml:space="preserve">
+    <value>Lik kilden</value>
+  </data>
+  <data name="Translator.NoNeutralFile" xml:space="preserve">
+    <value>Det finnes ingen nøytral ressursfil {0} å oversette fra.</value>
+  </data>
+  <data name="Translator.NotACultureFile" xml:space="preserve">
+    <value>Bare ressursfilen for et språk (for eksempel Form1.fr.resx) kan oversettes.</value>
+  </data>
+  <data name="Translator.Problem.Damaged" xml:space="preserve">
+    <value>Skadet tekst</value>
+  </data>
+  <data name="Translator.Problem.BrokenPlaceholder" xml:space="preserve">
+    <value>Krøllparentes uten make</value>
+  </data>
+  <data name="Translator.Problem.UnknownPlaceholder" xml:space="preserve">
+    <value>Ikke i kilden</value>
+  </data>
+  <data name="Translator.Problem.MissingPlaceholder" xml:space="preserve">
+    <value>Mangler</value>
+  </data>
+  <data name="Translator.Problem.MissingAccessKey" xml:space="preserve">
+    <value>Ingen tilgangstast</value>
+  </data>
+  <data name="Translator.Problem.ExtraAccessKey" xml:space="preserve">
+    <value>Kilden har ingen tilgangstast</value>
+  </data>
+  <data name="Translator.Problem.Whitespace" xml:space="preserve">
+    <value>Ulike mellomrom i starten eller slutten</value>
+  </data>
+  <data name="Translator.Problem.Ending" xml:space="preserve">
+    <value>Ulikt kolon eller ulik ellipse på slutten</value>
+  </data>
+  <data name="Translator.Update.NoProject" xml:space="preserve">
+    <value>Velg et prosjekt for å oppdatere oversettelsene.</value>
+  </data>
+  <data name="Translator.Update.NoStrings" xml:space="preserve">
+    <value>Fant ingen tekster som kan oversettes, i prosjektet.</value>
+  </data>
+  <data name="Translator.Update.Done" xml:space="preserve">
+    <value>Tekster som kan oversettes i {1}: {0}. Oppdaterte .po-filer: {2}.</value>
+  </data>
 </root>

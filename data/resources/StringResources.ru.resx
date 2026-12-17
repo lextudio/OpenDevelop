@@ -11537,4 +11537,73 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
     <value>Папка должна содержать package.json или tsconfig.json.</value>
   </data>
+  <data name="Translator.Source" xml:space="preserve">
+    <value>Источник</value>
+  </data>
+  <data name="Translator.Translation" xml:space="preserve">
+    <value>Перевод</value>
+  </data>
+  <data name="Translator.Notes" xml:space="preserve">
+    <value>Примечания</value>
+  </data>
+  <data name="Translator.NeedsWork" xml:space="preserve">
+    <value>Требует работы</value>
+  </data>
+  <data name="Translator.Untranslated" xml:space="preserve">
+    <value>Не переведено</value>
+  </data>
+  <data name="Translator.Fuzzy" xml:space="preserve">
+    <value>Требует проверки</value>
+  </data>
+  <data name="Translator.Translated" xml:space="preserve">
+    <value>Переведено</value>
+  </data>
+  <data name="Translator.Obsolete" xml:space="preserve">
+    <value>Устарело</value>
+  </data>
+  <data name="Translator.Problems" xml:space="preserve">
+    <value>Проблемы</value>
+  </data>
+  <data name="Translator.SameAsSource" xml:space="preserve">
+    <value>Совпадает с источником</value>
+  </data>
+  <data name="Translator.NoNeutralFile" xml:space="preserve">
+    <value>Нет нейтрального файла ресурсов {0}, с которого выполнять перевод.</value>
+  </data>
+  <data name="Translator.NotACultureFile" xml:space="preserve">
+    <value>Перевести можно только файл ресурсов конкретного языка (например, Form1.fr.resx).</value>
+  </data>
+  <data name="Translator.Problem.Damaged" xml:space="preserve">
+    <value>Повреждённый текст</value>
+  </data>
+  <data name="Translator.Problem.BrokenPlaceholder" xml:space="preserve">
+    <value>Непарная фигурная скобка</value>
+  </data>
+  <data name="Translator.Problem.UnknownPlaceholder" xml:space="preserve">
+    <value>Нет в источнике</value>
+  </data>
+  <data name="Translator.Problem.MissingPlaceholder" xml:space="preserve">
+    <value>Отсутствует</value>
+  </data>
+  <data name="Translator.Problem.MissingAccessKey" xml:space="preserve">
+    <value>Нет клавиши доступа</value>
+  </data>
+  <data name="Translator.Problem.ExtraAccessKey" xml:space="preserve">
+    <value>В источнике нет клавиши доступа</value>
+  </data>
+  <data name="Translator.Problem.Whitespace" xml:space="preserve">
+    <value>Разные пробелы в начале или в конце</value>
+  </data>
+  <data name="Translator.Problem.Ending" xml:space="preserve">
+    <value>Разные двоеточие или многоточие в конце</value>
+  </data>
+  <data name="Translator.Update.NoProject" xml:space="preserve">
+    <value>Выберите проект, чтобы обновить его переводы.</value>
+  </data>
+  <data name="Translator.Update.NoStrings" xml:space="preserve">
+    <value>В проекте не найдено строк для перевода.</value>
+  </data>
+  <data name="Translator.Update.Done" xml:space="preserve">
+    <value>Строк для перевода в {1}: {0}. Обновлено файлов .po: {2}.</value>
+  </data>
 </root>

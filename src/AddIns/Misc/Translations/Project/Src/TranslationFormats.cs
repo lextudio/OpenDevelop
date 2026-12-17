@@ -24,6 +24,8 @@ public interface ITranslationFormat
 	bool SupportsFuzzy { get; }
 	/// <summary>What an entry's <see cref="PoEntry.Context"/> is called in the view: "Context" for gettext, "Name" for a resource key.</summary>
 	string ContextHeader { get; }
+	/// <summary>What is wrong with an entry's translation, for the view's Problems column.</summary>
+	IReadOnlyList<TranslationProblem> Check(PoEntry entry);
 }
 
 /// <summary>gettext: the file is the catalogue.</summary>
@@ -33,6 +35,8 @@ public sealed class PoFormat : ITranslationFormat
 	public string Write(PoCatalog catalog, string originalText) => catalog.Write();
 	public bool SupportsFuzzy => true;
 	public string ContextHeader => "Context";
+	/// <summary>Nothing: gettext has its own rules, and <see cref="PoAnalyzer"/> reports them in the error list.</summary>
+	public IReadOnlyList<TranslationProblem> Check(PoEntry entry) => Array.Empty<TranslationProblem>();
 }
 
 /// <summary>
@@ -48,11 +52,14 @@ public sealed class PoFormat : ITranslationFormat
 public sealed class ResxFormat : ITranslationFormat
 {
 	readonly string neutralText;
+	readonly string culture;
 
-	public ResxFormat(string neutralText) { this.neutralText = neutralText ?? ""; }
+	/// <param name="culture">The culture of the file, which its name has and its text does not.</param>
+	public ResxFormat(string neutralText, string? culture = null) { this.neutralText = neutralText ?? ""; this.culture = culture ?? ""; }
 
 	public bool SupportsFuzzy => false;
 	public string ContextHeader => "Name";
+	public IReadOnlyList<TranslationProblem> Check(PoEntry entry) => TranslationChecker.Check(entry.MsgId, entry.MsgStr);
 
 	/// <summary>The culture code of <c>Form1.fr.resx</c> ("fr", "zh-Hans"), or null when the name is not a culture resource.</summary>
 	public static string? CultureOf(string path)
@@ -89,6 +96,7 @@ public sealed class ResxFormat : ITranslationFormat
 	public PoCatalog Parse(string cultureText)
 	{
 		var catalog = new PoCatalog();
+		if (culture.Length > 0) catalog.Header = new PoEntry { MsgStr = "Language: " + culture + "\n" };
 		var translated = Strings(cultureText).ToDictionary(s => s.Name, s => s, StringComparer.Ordinal);
 		var seen = new HashSet<string>(StringComparer.Ordinal);
 		foreach (var (name, value, comment) in Strings(neutralText)) {
@@ -128,16 +136,26 @@ public sealed class ResxFormat : ITranslationFormat
 			}
 			var value = data.Element("value");
 			if (value == null) { value = new XElement("value"); data.AddFirst(new XText("\n    "), value); }
-			value.Value = entry.MsgStr;
+			SetValue(value, entry.MsgStr);
 			var comment = string.Join("\n", entry.TranslatorComments);
 			var commentElement = data.Element("comment");
 			if (comment.Length == 0) commentElement?.Remove();
-			else if (commentElement != null) commentElement.Value = comment;
-			else value.AddAfterSelf(new XText("\n    "), new XElement("comment", comment));
+			else if (commentElement != null) SetValue(commentElement, comment);
+			else value.AddAfterSelf(new XText("\n    "), new XElement("comment", comment.Replace("\r\n", "\n")));
 		}
 		var text = root.ToString(SaveOptions.DisableFormatting);
 		var declaration = document.Declaration ?? new XDeclaration("1.0", "utf-8", null);
-		return declaration + "\n" + text + (originalText.EndsWith("\n", StringComparison.Ordinal) ? "\n" : "");
+		text = declaration + "\n" + text + (originalText.EndsWith("\n", StringComparison.Ordinal) ? "\n" : "");
+		// Reading XML turns every line break into "\n": give the file its own back, or the whole of it is a change.
+		return originalText.Contains("\r\n", StringComparison.Ordinal) ? text.Replace("\n", "\r\n") : text;
+	}
+
+	/// <summary>Sets a changed text only, so that an untouched one keeps its form (CDATA). A text box breaks lines with
+	/// "\r\n", which XML would keep as a character reference.</summary>
+	static void SetValue(XElement element, string text)
+	{
+		text = text.Replace("\r\n", "\n").Replace('\r', '\n');
+		if (element.Value != text) element.Value = text;
 	}
 
 	const string EmptyResx = "<root>\n  <resheader name=\"resmimetype\">\n    <value>text/microsoft-resx</value>\n  </resheader>\n  <resheader name=\"version\">\n    <value>2.0</value>\n  </resheader>\n  <resheader name=\"reader\">\n    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>\n  </resheader>\n  <resheader name=\"writer\">\n    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>\n  </resheader>\n</root>\n";

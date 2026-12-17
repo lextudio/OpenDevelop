@@ -11497,4 +11497,73 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="Dialog.Options.IDEOptions.TextEditor.Markers.InlayHintsCheckBox" xml:space="preserve">
     <value>显示内联参数和类型提示</value>
   </data>
+  <data name="Translator.Source" xml:space="preserve">
+    <value>原文</value>
+  </data>
+  <data name="Translator.Translation" xml:space="preserve">
+    <value>译文</value>
+  </data>
+  <data name="Translator.Notes" xml:space="preserve">
+    <value>说明</value>
+  </data>
+  <data name="Translator.NeedsWork" xml:space="preserve">
+    <value>待处理</value>
+  </data>
+  <data name="Translator.Untranslated" xml:space="preserve">
+    <value>未翻译</value>
+  </data>
+  <data name="Translator.Fuzzy" xml:space="preserve">
+    <value>待确认</value>
+  </data>
+  <data name="Translator.Translated" xml:space="preserve">
+    <value>已翻译</value>
+  </data>
+  <data name="Translator.Obsolete" xml:space="preserve">
+    <value>已过时</value>
+  </data>
+  <data name="Translator.Problems" xml:space="preserve">
+    <value>问题</value>
+  </data>
+  <data name="Translator.SameAsSource" xml:space="preserve">
+    <value>与原文相同</value>
+  </data>
+  <data name="Translator.NoNeutralFile" xml:space="preserve">
+    <value>没有可供对照翻译的中性资源文件 {0}。</value>
+  </data>
+  <data name="Translator.NotACultureFile" xml:space="preserve">
+    <value>只能翻译特定语言的资源文件（例如 Form1.fr.resx）。</value>
+  </data>
+  <data name="Translator.Problem.Damaged" xml:space="preserve">
+    <value>文本已损坏</value>
+  </data>
+  <data name="Translator.Problem.BrokenPlaceholder" xml:space="preserve">
+    <value>大括号不配对</value>
+  </data>
+  <data name="Translator.Problem.UnknownPlaceholder" xml:space="preserve">
+    <value>原文中没有</value>
+  </data>
+  <data name="Translator.Problem.MissingPlaceholder" xml:space="preserve">
+    <value>缺少</value>
+  </data>
+  <data name="Translator.Problem.MissingAccessKey" xml:space="preserve">
+    <value>没有访问键</value>
+  </data>
+  <data name="Translator.Problem.ExtraAccessKey" xml:space="preserve">
+    <value>原文没有访问键</value>
+  </data>
+  <data name="Translator.Problem.Whitespace" xml:space="preserve">
+    <value>开头或结尾的空格不同</value>
+  </data>
+  <data name="Translator.Problem.Ending" xml:space="preserve">
+    <value>结尾的冒号或省略号不同</value>
+  </data>
+  <data name="Translator.Update.NoProject" xml:space="preserve">
+    <value>请选择要更新翻译的项目。</value>
+  </data>
+  <data name="Translator.Update.NoStrings" xml:space="preserve">
+    <value>项目中没有找到可翻译的字符串。</value>
+  </data>
+  <data name="Translator.Update.Done" xml:space="preserve">
+    <value>{1} 中的可翻译字符串：{0}。已更新的 .po 文件：{2}。</value>
+  </data>
 </root>

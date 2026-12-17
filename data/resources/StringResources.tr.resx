@@ -11542,4 +11542,73 @@ Klasöre yalnızca nereden geldiğini biliyorsanız güvenin.</value>
   <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
     <value>Klasör package.json veya tsconfig.json içermelidir.</value>
   </data>
+  <data name="Translator.Source" xml:space="preserve">
+    <value>Kaynak</value>
+  </data>
+  <data name="Translator.Translation" xml:space="preserve">
+    <value>Çeviri</value>
+  </data>
+  <data name="Translator.Notes" xml:space="preserve">
+    <value>Notlar</value>
+  </data>
+  <data name="Translator.NeedsWork" xml:space="preserve">
+    <value>Çalışma gerekiyor</value>
+  </data>
+  <data name="Translator.Untranslated" xml:space="preserve">
+    <value>Çevrilmemiş</value>
+  </data>
+  <data name="Translator.Fuzzy" xml:space="preserve">
+    <value>Doğrulanacak</value>
+  </data>
+  <data name="Translator.Translated" xml:space="preserve">
+    <value>Çevrilmiş</value>
+  </data>
+  <data name="Translator.Obsolete" xml:space="preserve">
+    <value>Eskimiş</value>
+  </data>
+  <data name="Translator.Problems" xml:space="preserve">
+    <value>Sorunlar</value>
+  </data>
+  <data name="Translator.SameAsSource" xml:space="preserve">
+    <value>Kaynakla aynı</value>
+  </data>
+  <data name="Translator.NoNeutralFile" xml:space="preserve">
+    <value>Çeviriye temel olacak {0} nötr kaynak dosyası yok.</value>
+  </data>
+  <data name="Translator.NotACultureFile" xml:space="preserve">
+    <value>Yalnızca belirli bir dilin kaynak dosyası (Form1.fr.resx gibi) çevrilebilir.</value>
+  </data>
+  <data name="Translator.Problem.Damaged" xml:space="preserve">
+    <value>Bozuk metin</value>
+  </data>
+  <data name="Translator.Problem.BrokenPlaceholder" xml:space="preserve">
+    <value>Eşi olmayan küme ayracı</value>
+  </data>
+  <data name="Translator.Problem.UnknownPlaceholder" xml:space="preserve">
+    <value>Kaynakta yok</value>
+  </data>
+  <data name="Translator.Problem.MissingPlaceholder" xml:space="preserve">
+    <value>Eksik</value>
+  </data>
+  <data name="Translator.Problem.MissingAccessKey" xml:space="preserve">
+    <value>Erişim tuşu yok</value>
+  </data>
+  <data name="Translator.Problem.ExtraAccessKey" xml:space="preserve">
+    <value>Kaynakta erişim tuşu yok</value>
+  </data>
+  <data name="Translator.Problem.Whitespace" xml:space="preserve">
+    <value>Baştaki veya sondaki boşluklar farklı</value>
+  </data>
+  <data name="Translator.Problem.Ending" xml:space="preserve">
+    <value>Sondaki iki nokta veya üç nokta farklı</value>
+  </data>
+  <data name="Translator.Update.NoProject" xml:space="preserve">
+    <value>Çevirilerini güncelleştirmek için bir proje seçin.</value>
+  </data>
+  <data name="Translator.Update.NoStrings" xml:space="preserve">
+    <value>Projede çevrilebilir dize bulunamadı.</value>
+  </data>
+  <data name="Translator.Update.Done" xml:space="preserve">
+    <value>{1} içindeki çevrilebilir dizeler: {0}. Güncelleştirilen .po dosyaları: {2}.</value>
+  </data>
 </root>

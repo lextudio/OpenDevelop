@@ -11544,4 +11544,73 @@ Lita på mappen endast om du vet var den kommer ifrån.</value>
   <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
     <value>Mappen måste innehålla package.json eller tsconfig.json.</value>
   </data>
+  <data name="Translator.Source" xml:space="preserve">
+    <value>Källa</value>
+  </data>
+  <data name="Translator.Translation" xml:space="preserve">
+    <value>Översättning</value>
+  </data>
+  <data name="Translator.Notes" xml:space="preserve">
+    <value>Anteckningar</value>
+  </data>
+  <data name="Translator.NeedsWork" xml:space="preserve">
+    <value>Behöver åtgärdas</value>
+  </data>
+  <data name="Translator.Untranslated" xml:space="preserve">
+    <value>Inte översatt</value>
+  </data>
+  <data name="Translator.Fuzzy" xml:space="preserve">
+    <value>Behöver granskas</value>
+  </data>
+  <data name="Translator.Translated" xml:space="preserve">
+    <value>Översatt</value>
+  </data>
+  <data name="Translator.Obsolete" xml:space="preserve">
+    <value>Föråldrad</value>
+  </data>
+  <data name="Translator.Problems" xml:space="preserve">
+    <value>Problem</value>
+  </data>
+  <data name="Translator.SameAsSource" xml:space="preserve">
+    <value>Samma som källan</value>
+  </data>
+  <data name="Translator.NoNeutralFile" xml:space="preserve">
+    <value>Det finns ingen neutral resursfil {0} att översätta från.</value>
+  </data>
+  <data name="Translator.NotACultureFile" xml:space="preserve">
+    <value>Endast resursfilen för ett språk (till exempel Form1.fr.resx) kan översättas.</value>
+  </data>
+  <data name="Translator.Problem.Damaged" xml:space="preserve">
+    <value>Skadad text</value>
+  </data>
+  <data name="Translator.Problem.BrokenPlaceholder" xml:space="preserve">
+    <value>Klammerparentes utan motsvarighet</value>
+  </data>
+  <data name="Translator.Problem.UnknownPlaceholder" xml:space="preserve">
+    <value>Finns inte i källan</value>
+  </data>
+  <data name="Translator.Problem.MissingPlaceholder" xml:space="preserve">
+    <value>Saknas</value>
+  </data>
+  <data name="Translator.Problem.MissingAccessKey" xml:space="preserve">
+    <value>Ingen åtkomsttangent</value>
+  </data>
+  <data name="Translator.Problem.ExtraAccessKey" xml:space="preserve">
+    <value>Källan har ingen åtkomsttangent</value>
+  </data>
+  <data name="Translator.Problem.Whitespace" xml:space="preserve">
+    <value>Olika blanksteg i början eller slutet</value>
+  </data>
+  <data name="Translator.Problem.Ending" xml:space="preserve">
+    <value>Olika kolon eller ellips i slutet</value>
+  </data>
+  <data name="Translator.Update.NoProject" xml:space="preserve">
+    <value>Välj ett projekt för att uppdatera dess översättningar.</value>
+  </data>
+  <data name="Translator.Update.NoStrings" xml:space="preserve">
+    <value>Inga översättningsbara strängar hittades i projektet.</value>
+  </data>
+  <data name="Translator.Update.Done" xml:space="preserve">
+    <value>Översättningsbara strängar i {1}: {0}. Uppdaterade .po-filer: {2}.</value>
+  </data>
 </root>

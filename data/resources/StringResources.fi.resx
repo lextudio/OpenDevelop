@@ -11539,4 +11539,73 @@ Luota kansioon vain, jos tiedät, mistä se on peräisin.</value>
   <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
     <value>Kansion on sisällettävä package.json tai tsconfig.json.</value>
   </data>
+  <data name="Translator.Source" xml:space="preserve">
+    <value>Lähde</value>
+  </data>
+  <data name="Translator.Translation" xml:space="preserve">
+    <value>Käännös</value>
+  </data>
+  <data name="Translator.Notes" xml:space="preserve">
+    <value>Huomautukset</value>
+  </data>
+  <data name="Translator.NeedsWork" xml:space="preserve">
+    <value>Vaatii työtä</value>
+  </data>
+  <data name="Translator.Untranslated" xml:space="preserve">
+    <value>Kääntämättä</value>
+  </data>
+  <data name="Translator.Fuzzy" xml:space="preserve">
+    <value>Vahvistamatta</value>
+  </data>
+  <data name="Translator.Translated" xml:space="preserve">
+    <value>Käännetty</value>
+  </data>
+  <data name="Translator.Obsolete" xml:space="preserve">
+    <value>Vanhentunut</value>
+  </data>
+  <data name="Translator.Problems" xml:space="preserve">
+    <value>Ongelmat</value>
+  </data>
+  <data name="Translator.SameAsSource" xml:space="preserve">
+    <value>Sama kuin lähde</value>
+  </data>
+  <data name="Translator.NoNeutralFile" xml:space="preserve">
+    <value>Neutraalia resurssitiedostoa {0}, josta kääntää, ei ole.</value>
+  </data>
+  <data name="Translator.NotACultureFile" xml:space="preserve">
+    <value>Vain tietyn kielen resurssitiedoston (kuten Form1.fr.resx) voi kääntää.</value>
+  </data>
+  <data name="Translator.Problem.Damaged" xml:space="preserve">
+    <value>Vioittunut teksti</value>
+  </data>
+  <data name="Translator.Problem.BrokenPlaceholder" xml:space="preserve">
+    <value>Sulje ilman paria</value>
+  </data>
+  <data name="Translator.Problem.UnknownPlaceholder" xml:space="preserve">
+    <value>Ei lähteessä</value>
+  </data>
+  <data name="Translator.Problem.MissingPlaceholder" xml:space="preserve">
+    <value>Puuttuu</value>
+  </data>
+  <data name="Translator.Problem.MissingAccessKey" xml:space="preserve">
+    <value>Ei pikavalintanäppäintä</value>
+  </data>
+  <data name="Translator.Problem.ExtraAccessKey" xml:space="preserve">
+    <value>Lähteessä ei ole pikavalintanäppäintä</value>
+  </data>
+  <data name="Translator.Problem.Whitespace" xml:space="preserve">
+    <value>Eri välilyönnit alussa tai lopussa</value>
+  </data>
+  <data name="Translator.Problem.Ending" xml:space="preserve">
+    <value>Eri kaksoispiste tai kolme pistettä lopussa</value>
+  </data>
+  <data name="Translator.Update.NoProject" xml:space="preserve">
+    <value>Valitse projekti, jonka käännökset päivitetään.</value>
+  </data>
+  <data name="Translator.Update.NoStrings" xml:space="preserve">
+    <value>Projektista ei löytynyt käännettäviä merkkijonoja.</value>
+  </data>
+  <data name="Translator.Update.Done" xml:space="preserve">
+    <value>Käännettäviä merkkijonoja tiedostossa {1}: {0}. Päivitettyjä .po-tiedostoja: {2}.</value>
+  </data>
 </root>

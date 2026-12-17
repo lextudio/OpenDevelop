@@ -1,8 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
+using System.Security;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
@@ -64,9 +68,9 @@ public sealed class UpdateTranslationsCommand : Command
 	{
 		var project = await Extensibility.Workspaces().GetActiveProjectAsync(context, cancellationToken);
 		var result = await Task.Run(() => TranslationsService.Update(project), cancellationToken);
-		string message = result == null ? "Select a project to update its translations."
-			: result.StringCount == 0 ? "No translatable strings were found in the project."
-			: $"{result.StringCount} translatable strings in {Path.GetFileName(result.PotPath)}; {result.UpdatedCatalogs.Count} .po file(s) updated.";
+		string message = result == null ? StringParser.Parse("${res:Translator.Update.NoProject}")
+			: result.StringCount == 0 ? StringParser.Parse("${res:Translator.Update.NoStrings}")
+			: StringParser.Format("${res:Translator.Update.Done}", result.StringCount, Path.GetFileName(result.PotPath), result.UpdatedCatalogs.Count);
 		await Extensibility.Shell().ShowPromptAsync(message, PromptOptions.OK, cancellationToken);
 	}
 }
@@ -85,7 +89,11 @@ public sealed class TranslatorEditor : DocumentEditor
 	};
 
 	public override Task<RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
-		=> Task.FromResult(new RemoteUserControl(new TranslatorEditorModel(), Xaml));
+		=> Task.FromResult(new RemoteUserControl(new TranslatorEditorModel(), Localize(Xaml)));
+
+	/// <summary>The markup with its <c>${res:...}</c> texts in the language of the IDE.</summary>
+	static string Localize(string xaml)
+		=> Regex.Replace(xaml, @"\$\{res:[^}]+\}", match => SecurityElement.Escape(StringParser.Parse(match.Value)));
 
 	// The proxy carries the data context to the columns, which are not in the visual tree.
 	internal const string Xaml = """
@@ -94,7 +102,7 @@ public sealed class TranslatorEditor : DocumentEditor
 		  <FrameworkElement x:Name="ColumnSettings" DockPanel.Dock="Top" Visibility="Collapsed" />
 		  <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,6,8,6">
 		    <ComboBox x:Name="FilterBox" MinWidth="140" Margin="0,0,8,0" ItemsSource="{Binding Filters}" SelectedIndex="{Binding FilterIndex}" />
-		    <TextBlock Text="Search:" VerticalAlignment="Center" Margin="0,0,6,0" />
+		    <TextBlock Text="${res:AddInManager2.AddInsView.Search}" VerticalAlignment="Center" Margin="0,0,6,0" />
 		    <TextBox x:Name="SearchBox" MinWidth="220" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" />
 		  </StackPanel>
 		  <TextBlock x:Name="SummaryText" DockPanel.Dock="Bottom" Margin="8,4,8,4" Text="{Binding Summary}" />
@@ -102,16 +110,16 @@ public sealed class TranslatorEditor : DocumentEditor
 		  <DataGrid x:Name="TranslatorGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
 		            SelectionUnit="FullRow" HeadersVisibility="Column" GridLinesVisibility="Horizontal" ItemsSource="{Binding Rows}">
 		    <DataGrid.Columns>
-		      <DataGridTextColumn Header="State" Width="90" IsReadOnly="True" Binding="{Binding State, Mode=OneWay}" />
+		      <DataGridTextColumn Header="${res:MainWindow.Windows.Debug.Processes.State}" Width="90" IsReadOnly="True" Binding="{Binding StateText, Mode=OneWay}" />
 		      <DataGridTextColumn Width="0.7*" IsReadOnly="True" Binding="{Binding Context, Mode=OneWay}"
 		                          Header="{Binding DataContext.ContextHeader, Source={x:Reference ColumnSettings}}"
 		                          Visibility="{Binding DataContext.ContextVisibility, Source={x:Reference ColumnSettings}}" />
-		      <DataGridTemplateColumn Header="Source" Width="*" IsReadOnly="True">
+		      <DataGridTemplateColumn Header="${res:Translator.Source}" Width="*" IsReadOnly="True">
 		        <DataGridTemplateColumn.CellTemplate>
 		          <DataTemplate><TextBlock Text="{Binding Source, Mode=OneWay}" TextWrapping="Wrap" Margin="4,2,4,2" /></DataTemplate>
 		        </DataGridTemplateColumn.CellTemplate>
 		      </DataGridTemplateColumn>
-		      <DataGridTemplateColumn Header="Translation" Width="1.4*">
+		      <DataGridTemplateColumn Header="${res:Translator.Translation}" Width="1.4*">
 		        <DataGridTemplateColumn.CellTemplate>
 		          <DataTemplate><TextBlock Text="{Binding Translation, Mode=OneWay}" TextWrapping="Wrap" Margin="4,2,4,2" /></DataTemplate>
 		        </DataGridTemplateColumn.CellTemplate>
@@ -119,9 +127,15 @@ public sealed class TranslatorEditor : DocumentEditor
 		          <DataTemplate><TextBox Text="{Binding Translation, UpdateSourceTrigger=LostFocus}" TextWrapping="Wrap" AcceptsReturn="True" IsReadOnly="{Binding IsReadOnly, Mode=OneWay}" /></DataTemplate>
 		        </DataGridTemplateColumn.CellEditingTemplate>
 		      </DataGridTemplateColumn>
-		      <DataGridCheckBoxColumn Header="Fuzzy" Width="56" Binding="{Binding IsFuzzy}"
+		      <DataGridTemplateColumn Header="${res:Translator.Problems}" Width="0.8*" IsReadOnly="True"
+		                              Visibility="{Binding DataContext.ProblemsVisibility, Source={x:Reference ColumnSettings}}">
+		        <DataGridTemplateColumn.CellTemplate>
+		          <DataTemplate><TextBlock Text="{Binding ProblemText, Mode=OneWay}" TextWrapping="Wrap" Foreground="Firebrick" Margin="4,2,4,2" /></DataTemplate>
+		        </DataGridTemplateColumn.CellTemplate>
+		      </DataGridTemplateColumn>
+		      <DataGridCheckBoxColumn Header="${res:Translator.Fuzzy}" Width="56" Binding="{Binding IsFuzzy}"
 		                              Visibility="{Binding DataContext.FuzzyVisibility, Source={x:Reference ColumnSettings}}" />
-		      <DataGridTemplateColumn Header="Comment" Width="0.8*">
+		      <DataGridTemplateColumn Header="${res:ResourceEditor.ResourceEdit.CommentColumn}" Width="0.8*">
 		        <DataGridTemplateColumn.CellTemplate>
 		          <DataTemplate><TextBlock Text="{Binding TranslatorComment, Mode=OneWay}" TextWrapping="Wrap" Margin="4,2,4,2" /></DataTemplate>
 		        </DataGridTemplateColumn.CellTemplate>
@@ -129,7 +143,7 @@ public sealed class TranslatorEditor : DocumentEditor
 		          <DataTemplate><TextBox Text="{Binding TranslatorComment, UpdateSourceTrigger=LostFocus}" TextWrapping="Wrap" AcceptsReturn="True" /></DataTemplate>
 		        </DataGridTemplateColumn.CellEditingTemplate>
 		      </DataGridTemplateColumn>
-		      <DataGridTemplateColumn Header="Notes" Width="0.8*" IsReadOnly="True">
+		      <DataGridTemplateColumn Header="${res:Translator.Notes}" Width="0.8*" IsReadOnly="True">
 		        <DataGridTemplateColumn.CellTemplate>
 		          <DataTemplate><TextBlock Text="{Binding Notes, Mode=OneWay}" TextWrapping="Wrap" Foreground="Gray" Margin="4,2,4,2" /></DataTemplate>
 		        </DataGridTemplateColumn.CellTemplate>
@@ -156,6 +170,8 @@ public sealed class TranslatorEditorModel : TextDocumentModel
 
 	public TranslatorEditorModel()
 	{
+		model.DescribeProblem = Describe;
+		model.DescribeState = Describe;
 		model.Changed += (_, _) => {
 			writing = true;
 			try {
@@ -164,6 +180,7 @@ public sealed class TranslatorEditorModel : TextDocumentModel
 				writing = false;
 			}
 			RaiseNotifyPropertyChangedEvent(nameof(Summary));
+			RaiseNotifyPropertyChangedEvent(nameof(ProblemsVisibility));
 		};
 		PropertyChanged += (_, e) => {
 			if (e.PropertyName == nameof(Text) && !writing)
@@ -199,7 +216,10 @@ public sealed class TranslatorEditorModel : TextDocumentModel
 		}
 	}
 
-	public string ContextHeader => model.ContextHeader;
+	public string ContextHeader => StringParser.Parse(model.ContextHeader == "Name" ? "${res:Global.Name}" : "${res:Templates.File.Properties.ContextCategory}");
+
+	// Only when there is a problem, so that the texts have the room otherwise.
+	public string ProblemsVisibility => model.ProblemCount > 0 ? "Visible" : "Collapsed";
 
 	public string ContextVisibility => model.HasContexts ? "Visible" : "Collapsed";
 
@@ -207,9 +227,16 @@ public sealed class TranslatorEditorModel : TextDocumentModel
 
 	public string Summary {
 		get {
-			string language = model.Language.Length == 0 ? "" : model.Language + ": ";
-			return $"{language}{model.TranslatedCount} of {model.Total} translated ({model.PercentComplete:0}%), {model.FuzzyCount} fuzzy, {model.UntranslatedCount} untranslated"
-				+ (model.ObsoleteCount > 0 ? $", {model.ObsoleteCount} obsolete" : "");
+			var parts = new List<string>();
+			if (model.Language.Length > 0) parts.Add(model.Language);
+			parts.Add($"{Describe(TranslationState.Translated)}: {model.TranslatedCount} / {model.Total} ({Math.Floor(model.PercentComplete):0}%)");
+			Add(Describe(TranslationState.Untranslated), model.UntranslatedCount);
+			Add(Describe(TranslationState.Fuzzy), model.FuzzyCount);
+			Add(Describe(TranslationFilter.Problems), model.ProblemCount);
+			Add(Describe(TranslationState.Obsolete), model.ObsoleteCount);
+			return string.Join("  \u00B7  ", parts);
+
+			void Add(string label, int count) { if (count > 0) parts.Add(label + ": " + count); }
 		}
 	}
 
@@ -227,28 +254,33 @@ public sealed class TranslatorEditorModel : TextDocumentModel
 		Refresh();
 	}
 
-	static string Describe(TranslationFilter value) => value switch {
-		TranslationFilter.NeedsWork => "Needs work",
-		TranslationFilter.Untranslated => "Untranslated",
-		_ => value.ToString()
-	};
+	static string Describe(TranslationFilter value) => StringParser.Parse(value == TranslationFilter.All
+		? "${res:Dialog.Options.IDEOptions.Keyboard.Filter.All}" : "${res:Translator." + value + "}");
+
+	static string Describe(TranslationState value) => StringParser.Parse("${res:Translator." + value + "}");
+
+	static string Describe(TranslationProblem problem)
+	{
+		string text = StringParser.Parse("${res:Translator.Problem." + problem.Kind + "}");
+		return problem.Detail.Length == 0 ? text : text + ": " + problem.Detail;
+	}
 
 	// A resource file is translated against its neutral file, read again on every load so a change there shows up.
 	void Load()
 	{
-		if (ResxFormat.CultureOf(FilePath) is not null) {
+		if (ResxFormat.CultureOf(FilePath) is { } culture) {
 			string neutral = ResxFormat.NeutralPathOf(FilePath);
 			if (!File.Exists(neutral)) {
-				Error = "There is no neutral resource file " + Path.GetFileName(neutral) + " to translate against.";
+				Error = StringParser.Format("${res:Translator.NoNeutralFile}", Path.GetFileName(neutral));
 				model.SetFormat(new ResxFormat(""));
 			} else {
 				Error = "";
 				string text;
 				try { text = File.ReadAllText(neutral); } catch (IOException) { text = ""; }
-				model.SetFormat(new ResxFormat(text));
+				model.SetFormat(new ResxFormat(text, culture));
 			}
 		} else if (string.Equals(Path.GetExtension(FilePath), ".resx", StringComparison.OrdinalIgnoreCase)) {
-			Error = "Only a culture resource file (such as Form1.fr.resx) can be translated.";
+			Error = StringParser.Parse("${res:Translator.NotACultureFile}");
 			model.SetFormat(new ResxFormat(""));
 		} else {
 			Error = "";
@@ -263,7 +295,7 @@ public sealed class TranslatorEditorModel : TextDocumentModel
 		Rows.Clear();
 		foreach (TranslatorRow row in model.VisibleRows)
 			Rows.Add(row);
-		foreach (string name in new[] { nameof(ContextHeader), nameof(ContextVisibility), nameof(FuzzyVisibility), nameof(Summary) })
+		foreach (string name in new[] { nameof(ContextHeader), nameof(ContextVisibility), nameof(FuzzyVisibility), nameof(ProblemsVisibility), nameof(Summary) })
 			RaiseNotifyPropertyChangedEvent(name);
 	}
 }

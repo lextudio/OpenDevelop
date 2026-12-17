@@ -11550,4 +11550,73 @@ Confíe en la carpeta solo si sabe de dónde procede.</value>
   <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
     <value>La carpeta debe contener package.json o tsconfig.json.</value>
   </data>
+  <data name="Translator.Source" xml:space="preserve">
+    <value>Origen</value>
+  </data>
+  <data name="Translator.Translation" xml:space="preserve">
+    <value>Traducción</value>
+  </data>
+  <data name="Translator.Notes" xml:space="preserve">
+    <value>Notas</value>
+  </data>
+  <data name="Translator.NeedsWork" xml:space="preserve">
+    <value>Por revisar</value>
+  </data>
+  <data name="Translator.Untranslated" xml:space="preserve">
+    <value>Sin traducir</value>
+  </data>
+  <data name="Translator.Fuzzy" xml:space="preserve">
+    <value>Sin confirmar</value>
+  </data>
+  <data name="Translator.Translated" xml:space="preserve">
+    <value>Traducido</value>
+  </data>
+  <data name="Translator.Obsolete" xml:space="preserve">
+    <value>Obsoleto</value>
+  </data>
+  <data name="Translator.Problems" xml:space="preserve">
+    <value>Problemas</value>
+  </data>
+  <data name="Translator.SameAsSource" xml:space="preserve">
+    <value>Igual que el origen</value>
+  </data>
+  <data name="Translator.NoNeutralFile" xml:space="preserve">
+    <value>No existe el archivo de recursos neutro {0} a partir del cual traducir.</value>
+  </data>
+  <data name="Translator.NotACultureFile" xml:space="preserve">
+    <value>Solo se puede traducir el archivo de recursos de un idioma (como Form1.fr.resx).</value>
+  </data>
+  <data name="Translator.Problem.Damaged" xml:space="preserve">
+    <value>Texto dañado</value>
+  </data>
+  <data name="Translator.Problem.BrokenPlaceholder" xml:space="preserve">
+    <value>Llave sin pareja</value>
+  </data>
+  <data name="Translator.Problem.UnknownPlaceholder" xml:space="preserve">
+    <value>No está en el origen</value>
+  </data>
+  <data name="Translator.Problem.MissingPlaceholder" xml:space="preserve">
+    <value>Falta</value>
+  </data>
+  <data name="Translator.Problem.MissingAccessKey" xml:space="preserve">
+    <value>Sin tecla de acceso</value>
+  </data>
+  <data name="Translator.Problem.ExtraAccessKey" xml:space="preserve">
+    <value>El origen no tiene tecla de acceso</value>
+  </data>
+  <data name="Translator.Problem.Whitespace" xml:space="preserve">
+    <value>Espacios distintos al principio o al final</value>
+  </data>
+  <data name="Translator.Problem.Ending" xml:space="preserve">
+    <value>Dos puntos o puntos suspensivos distintos al final</value>
+  </data>
+  <data name="Translator.Update.NoProject" xml:space="preserve">
+    <value>Seleccione un proyecto para actualizar sus traducciones.</value>
+  </data>
+  <data name="Translator.Update.NoStrings" xml:space="preserve">
+    <value>No se encontraron cadenas traducibles en el proyecto.</value>
+  </data>
+  <data name="Translator.Update.Done" xml:space="preserve">
+    <value>Cadenas traducibles en {1}: {0}. Archivos .po actualizados: {2}.</value>
+  </data>
 </root>

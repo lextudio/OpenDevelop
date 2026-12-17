@@ -10049,6 +10049,75 @@ Press Esc to cancel this operation.</value>
   <data name="Translations.Menu.Title" xml:space="preserve">
     <value>Update Translations</value>
   </data>
+  <data name="Translator.Source" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="Translator.Translation" xml:space="preserve">
+    <value>Translation</value>
+  </data>
+  <data name="Translator.Notes" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="Translator.NeedsWork" xml:space="preserve">
+    <value>Needs work</value>
+  </data>
+  <data name="Translator.Untranslated" xml:space="preserve">
+    <value>Untranslated</value>
+  </data>
+  <data name="Translator.Fuzzy" xml:space="preserve">
+    <value>Fuzzy</value>
+  </data>
+  <data name="Translator.Translated" xml:space="preserve">
+    <value>Translated</value>
+  </data>
+  <data name="Translator.Obsolete" xml:space="preserve">
+    <value>Obsolete</value>
+  </data>
+  <data name="Translator.Problems" xml:space="preserve">
+    <value>Problems</value>
+  </data>
+  <data name="Translator.SameAsSource" xml:space="preserve">
+    <value>Same as source</value>
+  </data>
+  <data name="Translator.NoNeutralFile" xml:space="preserve">
+    <value>There is no neutral resource file {0} to translate against.</value>
+  </data>
+  <data name="Translator.NotACultureFile" xml:space="preserve">
+    <value>Only a culture resource file (such as Form1.fr.resx) can be translated.</value>
+  </data>
+  <data name="Translator.Problem.Damaged" xml:space="preserve">
+    <value>Damaged text</value>
+  </data>
+  <data name="Translator.Problem.BrokenPlaceholder" xml:space="preserve">
+    <value>Brace without its partner</value>
+  </data>
+  <data name="Translator.Problem.UnknownPlaceholder" xml:space="preserve">
+    <value>Not in the source</value>
+  </data>
+  <data name="Translator.Problem.MissingPlaceholder" xml:space="preserve">
+    <value>Missing</value>
+  </data>
+  <data name="Translator.Problem.MissingAccessKey" xml:space="preserve">
+    <value>No access key</value>
+  </data>
+  <data name="Translator.Problem.ExtraAccessKey" xml:space="preserve">
+    <value>The source has no access key</value>
+  </data>
+  <data name="Translator.Problem.Whitespace" xml:space="preserve">
+    <value>Different spaces at the start or end</value>
+  </data>
+  <data name="Translator.Problem.Ending" xml:space="preserve">
+    <value>Different colon or ellipsis at the end</value>
+  </data>
+  <data name="Translator.Update.NoProject" xml:space="preserve">
+    <value>Select a project to update its translations.</value>
+  </data>
+  <data name="Translator.Update.NoStrings" xml:space="preserve">
+    <value>No translatable strings were found in the project.</value>
+  </data>
+  <data name="Translator.Update.Done" xml:space="preserve">
+    <value>Translatable strings in {1}: {0}. Updated .po files: {2}.</value>
+  </data>
   <data name="Terminal.Options.Title" xml:space="preserve">
     <value>Terminal</value>
   </data>

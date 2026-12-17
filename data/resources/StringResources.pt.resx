@@ -11543,4 +11543,73 @@ Confie na pasta apenas se souber de onde veio.</value>
   <data name="SharpDevelop.Solution.CannotSave.UnauthorizedAccessException" xml:space="preserve">
     <value>Não foi possível guardar {0}:\n{1}\n\nCertifique-se de que o ficheiro permite escrita.</value>
   </data>
+  <data name="Translator.Source" xml:space="preserve">
+    <value>Origem</value>
+  </data>
+  <data name="Translator.Translation" xml:space="preserve">
+    <value>Tradução</value>
+  </data>
+  <data name="Translator.Notes" xml:space="preserve">
+    <value>Notas</value>
+  </data>
+  <data name="Translator.NeedsWork" xml:space="preserve">
+    <value>Por tratar</value>
+  </data>
+  <data name="Translator.Untranslated" xml:space="preserve">
+    <value>Por traduzir</value>
+  </data>
+  <data name="Translator.Fuzzy" xml:space="preserve">
+    <value>Por confirmar</value>
+  </data>
+  <data name="Translator.Translated" xml:space="preserve">
+    <value>Traduzido</value>
+  </data>
+  <data name="Translator.Obsolete" xml:space="preserve">
+    <value>Obsoleto</value>
+  </data>
+  <data name="Translator.Problems" xml:space="preserve">
+    <value>Problemas</value>
+  </data>
+  <data name="Translator.SameAsSource" xml:space="preserve">
+    <value>Igual à origem</value>
+  </data>
+  <data name="Translator.NoNeutralFile" xml:space="preserve">
+    <value>Não existe um ficheiro de recursos neutro {0} a partir do qual traduzir.</value>
+  </data>
+  <data name="Translator.NotACultureFile" xml:space="preserve">
+    <value>Só é possível traduzir o ficheiro de recursos de um idioma (como Form1.fr.resx).</value>
+  </data>
+  <data name="Translator.Problem.Damaged" xml:space="preserve">
+    <value>Texto danificado</value>
+  </data>
+  <data name="Translator.Problem.BrokenPlaceholder" xml:space="preserve">
+    <value>Chaveta sem par</value>
+  </data>
+  <data name="Translator.Problem.UnknownPlaceholder" xml:space="preserve">
+    <value>Não está na origem</value>
+  </data>
+  <data name="Translator.Problem.MissingPlaceholder" xml:space="preserve">
+    <value>Em falta</value>
+  </data>
+  <data name="Translator.Problem.MissingAccessKey" xml:space="preserve">
+    <value>Sem tecla de acesso</value>
+  </data>
+  <data name="Translator.Problem.ExtraAccessKey" xml:space="preserve">
+    <value>A origem não tem tecla de acesso</value>
+  </data>
+  <data name="Translator.Problem.Whitespace" xml:space="preserve">
+    <value>Espaços diferentes no início ou no fim</value>
+  </data>
+  <data name="Translator.Problem.Ending" xml:space="preserve">
+    <value>Dois pontos ou reticências diferentes no fim</value>
+  </data>
+  <data name="Translator.Update.NoProject" xml:space="preserve">
+    <value>Selecione um projeto para atualizar as respetivas traduções.</value>
+  </data>
+  <data name="Translator.Update.NoStrings" xml:space="preserve">
+    <value>Não foram encontradas cadeias traduzíveis no projeto.</value>
+  </data>
+  <data name="Translator.Update.Done" xml:space="preserve">
+    <value>Cadeias traduzíveis em {1}: {0}. Ficheiros .po atualizados: {2}.</value>
+  </data>
 </root>

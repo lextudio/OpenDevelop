@@ -11550,4 +11550,73 @@ Considera attendibile la cartella solo se sai da dove proviene.</value>
   <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
     <value>La cartella deve contenere package.json o tsconfig.json.</value>
   </data>
+  <data name="Translator.Source" xml:space="preserve">
+    <value>Origine</value>
+  </data>
+  <data name="Translator.Translation" xml:space="preserve">
+    <value>Traduzione</value>
+  </data>
+  <data name="Translator.Notes" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="Translator.NeedsWork" xml:space="preserve">
+    <value>Da completare</value>
+  </data>
+  <data name="Translator.Untranslated" xml:space="preserve">
+    <value>Non tradotto</value>
+  </data>
+  <data name="Translator.Fuzzy" xml:space="preserve">
+    <value>Da verificare</value>
+  </data>
+  <data name="Translator.Translated" xml:space="preserve">
+    <value>Tradotto</value>
+  </data>
+  <data name="Translator.Obsolete" xml:space="preserve">
+    <value>Obsoleto</value>
+  </data>
+  <data name="Translator.Problems" xml:space="preserve">
+    <value>Problemi</value>
+  </data>
+  <data name="Translator.SameAsSource" xml:space="preserve">
+    <value>Uguale all'origine</value>
+  </data>
+  <data name="Translator.NoNeutralFile" xml:space="preserve">
+    <value>Non esiste un file di risorse neutro {0} da cui tradurre.</value>
+  </data>
+  <data name="Translator.NotACultureFile" xml:space="preserve">
+    <value>È possibile tradurre solo il file di risorse di una lingua (ad esempio Form1.fr.resx).</value>
+  </data>
+  <data name="Translator.Problem.Damaged" xml:space="preserve">
+    <value>Testo danneggiato</value>
+  </data>
+  <data name="Translator.Problem.BrokenPlaceholder" xml:space="preserve">
+    <value>Parentesi graffa non abbinata</value>
+  </data>
+  <data name="Translator.Problem.UnknownPlaceholder" xml:space="preserve">
+    <value>Non presente nell'origine</value>
+  </data>
+  <data name="Translator.Problem.MissingPlaceholder" xml:space="preserve">
+    <value>Mancante</value>
+  </data>
+  <data name="Translator.Problem.MissingAccessKey" xml:space="preserve">
+    <value>Nessun tasto di scelta</value>
+  </data>
+  <data name="Translator.Problem.ExtraAccessKey" xml:space="preserve">
+    <value>L'origine non ha un tasto di scelta</value>
+  </data>
+  <data name="Translator.Problem.Whitespace" xml:space="preserve">
+    <value>Spazi diversi all'inizio o alla fine</value>
+  </data>
+  <data name="Translator.Problem.Ending" xml:space="preserve">
+    <value>Due punti o puntini di sospensione diversi alla fine</value>
+  </data>
+  <data name="Translator.Update.NoProject" xml:space="preserve">
+    <value>Selezionare un progetto per aggiornarne le traduzioni.</value>
+  </data>
+  <data name="Translator.Update.NoStrings" xml:space="preserve">
+    <value>Nel progetto non sono state trovate stringhe traducibili.</value>
+  </data>
+  <data name="Translator.Update.Done" xml:space="preserve">
+    <value>Stringhe traducibili in {1}: {0}. File .po aggiornati: {2}.</value>
+  </data>
 </root>
