@@ -8,7 +8,7 @@
 
 This project relies on many important open-source projects 
 
-- [LibreWPF](https://github.com/wieslawsoltes/LibreWPF/) and [LibreWinForms](https://github.com/wieslawsoltes/LibreWinForms) to run on macOS and Linux 
+- [OpenAvalon](https://github.com/lextudio/openavalon), our distribution of [LibreWPF](https://github.com/wieslawsoltes/LibreWPF/) and [LibreWinForms](https://github.com/wieslawsoltes/LibreWinForms), to run on macOS and Linux
 - [DevFlow](https://github.com/lextudio/ui-labs) for WinForms, WPF, WinUI, and Uno Platform, command line tools to enable AI workflows for UI development and diagnostics
 
 Check them out if you are migrating your own WPF/WinForms apps to such new platforms.
