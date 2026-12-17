@@ -104,6 +104,8 @@ public sealed class TranslatorEditor : DocumentEditor
 		    <ComboBox x:Name="FilterBox" MinWidth="140" Margin="0,0,8,0" ItemsSource="{Binding Filters}" SelectedIndex="{Binding FilterIndex}" />
 		    <TextBlock Text="${res:AddInManager2.AddInsView.Search}" VerticalAlignment="Center" Margin="0,0,6,0" />
 		    <TextBox x:Name="SearchBox" MinWidth="220" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" />
+		    <Button x:Name="ConfirmListedButton" Content="${res:Translator.ConfirmListed}" Margin="12,0,0,0" Padding="8,1,8,1"
+		            Command="{Binding ConfirmListed}" Visibility="{Binding ReviewVisibility}" />
 		  </StackPanel>
 		  <TextBlock x:Name="SummaryText" DockPanel.Dock="Bottom" Margin="8,4,8,4" Text="{Binding Summary}" />
 		  <TextBlock x:Name="ErrorText" DockPanel.Dock="Bottom" Margin="8,4,8,4" Foreground="Firebrick" Text="{Binding Error}" />
@@ -135,6 +137,12 @@ public sealed class TranslatorEditor : DocumentEditor
 		      </DataGridTemplateColumn>
 		      <DataGridCheckBoxColumn Header="${res:Translator.Fuzzy}" Width="56" Binding="{Binding IsFuzzy}"
 		                              Visibility="{Binding DataContext.FuzzyVisibility, Source={x:Reference ColumnSettings}}" />
+		      <DataGridTemplateColumn Header="${res:Translator.Accept}" Width="64"
+		                              Visibility="{Binding DataContext.ReviewVisibility, Source={x:Reference ColumnSettings}}">
+		        <DataGridTemplateColumn.CellTemplate>
+		          <DataTemplate><CheckBox IsChecked="{Binding IsAccepted, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanAccept, Mode=OneWay}" HorizontalAlignment="Center" Margin="4,2,4,2" /></DataTemplate>
+		        </DataGridTemplateColumn.CellTemplate>
+		      </DataGridTemplateColumn>
 		      <DataGridTemplateColumn Header="${res:ResourceEditor.ResourceEdit.CommentColumn}" Width="0.8*">
 		        <DataGridTemplateColumn.CellTemplate>
 		          <DataTemplate><TextBlock Text="{Binding TranslatorComment, Mode=OneWay}" TextWrapping="Wrap" Margin="4,2,4,2" /></DataTemplate>
@@ -161,9 +169,13 @@ public sealed class TranslatorEditor : DocumentEditor
 public sealed class TranslatorEditorModel : TextDocumentModel
 {
 	static readonly TranslationFilter[] FilterValues = (TranslationFilter[])Enum.GetValues(typeof(TranslationFilter));
+	// Listed after the filters: one entry for each kind of problem.
+	static readonly TranslationProblemKind[] KindValues = (TranslationProblemKind[])Enum.GetValues(typeof(TranslationProblemKind));
 
 	readonly TranslatorModel model = new TranslatorModel();
 	bool writing;
+	TranslationReviews? reviews;
+	string reviewsPath = "";
 	string error = "";
 	int filterIndex;
 	string search = "";
@@ -182,11 +194,24 @@ public sealed class TranslatorEditorModel : TextDocumentModel
 			RaiseNotifyPropertyChangedEvent(nameof(Summary));
 			RaiseNotifyPropertyChangedEvent(nameof(ProblemsVisibility));
 		};
+		model.Reviewed += (_, _) => {
+			// The document does not change, so nothing would save them. With unsaved edits they wait for the save.
+			if (!model.IsDirty) SaveReviews();
+			RaiseNotifyPropertyChangedEvent(nameof(Summary));
+			RaiseNotifyPropertyChangedEvent(nameof(ProblemsVisibility));
+		};
+		ConfirmListed = new AsyncCommand((_, _) => {
+			model.ConfirmListed();
+			return Task.CompletedTask;
+		});
 		PropertyChanged += (_, e) => {
 			if (e.PropertyName == nameof(Text) && !writing)
 				Load();
 		};
-		Saved += (_, _) => model.MarkSaved();
+		Saved += (_, _) => {
+			model.MarkSaved();
+			SaveReviews();
+		};
 	}
 
 	/// <summary>The rows' model, for the DevFlow actions.</summary>
@@ -194,13 +219,19 @@ public sealed class TranslatorEditorModel : TextDocumentModel
 
 	public ObservableCollection<TranslatorRow> Rows { get; } = new ObservableCollection<TranslatorRow>();
 
-	public string[] Filters { get; } = Array.ConvertAll(FilterValues, Describe);
+	public string[] Filters { get; } = [.. Array.ConvertAll(FilterValues, Describe),
+		.. Array.ConvertAll(KindValues, kind => Describe(TranslationFilter.Problems) + ": " + Describe(new TranslationProblem(kind)))];
+
+	/// <summary>Confirms every listed translation (<see cref="TranslatorModel.ConfirmListed"/>).</summary>
+	public AsyncCommand ConfirmListed { get; }
 
 	public int FilterIndex {
 		get => filterIndex;
 		set {
-			if (SetProperty(ref filterIndex, Math.Clamp(value, 0, FilterValues.Length - 1))) {
-				model.Filter = FilterValues[filterIndex];
+			if (SetProperty(ref filterIndex, Math.Clamp(value, 0, Filters.Length - 1))) {
+				int kind = filterIndex - FilterValues.Length;
+				model.Filter = kind < 0 ? FilterValues[filterIndex] : TranslationFilter.Problems;
+				model.ProblemKind = kind < 0 ? null : KindValues[kind];
 				Refresh();
 			}
 		}
@@ -225,6 +256,8 @@ public sealed class TranslatorEditorModel : TextDocumentModel
 
 	public string FuzzyVisibility => model.SupportsFuzzy ? "Visible" : "Collapsed";
 
+	public string ReviewVisibility => model.Reviews != null ? "Visible" : "Collapsed";
+
 	public string Summary {
 		get {
 			var parts = new List<string>();
@@ -247,10 +280,10 @@ public sealed class TranslatorEditorModel : TextDocumentModel
 	}
 
 	/// <summary>Shows a filter and a search text, as choosing them in the view does.</summary>
-	public void Show(TranslationFilter filter, string searchText)
+	public void Show(TranslationFilter filter, string searchText, TranslationProblemKind? kind = null)
 	{
 		Search = searchText ?? "";
-		FilterIndex = Array.IndexOf(FilterValues, filter);
+		FilterIndex = kind is { } value ? FilterValues.Length + Array.IndexOf(KindValues, value) : Array.IndexOf(FilterValues, filter);
 		Refresh();
 	}
 
@@ -277,7 +310,7 @@ public sealed class TranslatorEditorModel : TextDocumentModel
 				Error = "";
 				string text;
 				try { text = File.ReadAllText(neutral); } catch (IOException) { text = ""; }
-				model.SetFormat(new ResxFormat(text, culture));
+				model.SetFormat(new ResxFormat(text, culture, LoadReviews()));
 			}
 		} else if (string.Equals(Path.GetExtension(FilePath), ".resx", StringComparison.OrdinalIgnoreCase)) {
 			Error = StringParser.Parse("${res:Translator.NotACultureFile}");
@@ -290,12 +323,40 @@ public sealed class TranslatorEditorModel : TextDocumentModel
 		Refresh();
 	}
 
+	// Decisions that wait for a save outlive a reload, which also happens on coming back from the source tab.
+	TranslationReviews? LoadReviews()
+	{
+		string path = FilePath + TranslationReviews.FileExtension;
+		if (reviews is { IsDirty: true } && reviewsPath == path)
+			return reviews;
+		reviewsPath = path;
+		try {
+			return reviews = TranslationReviews.Parse(File.Exists(path) ? File.ReadAllText(path) : "");
+		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException) {
+			// Without them the file can still be translated, and the unreadable file (a merge conflict) is not overwritten.
+			Error = StringParser.Format("${res:Translator.ReviewNotRead}", Path.GetFileName(path), ex.Message);
+			return reviews = null;
+		}
+	}
+
+	void SaveReviews()
+	{
+		if (reviews is not { IsDirty: true })
+			return;
+		try {
+			File.WriteAllText(reviewsPath, reviews.ToText());
+			reviews.MarkSaved();
+		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+			Error = StringParser.Format("${res:Translator.ReviewNotSaved}", Path.GetFileName(reviewsPath), ex.Message);
+		}
+	}
+
 	void Refresh()
 	{
 		Rows.Clear();
 		foreach (TranslatorRow row in model.VisibleRows)
 			Rows.Add(row);
-		foreach (string name in new[] { nameof(ContextHeader), nameof(ContextVisibility), nameof(FuzzyVisibility), nameof(ProblemsVisibility), nameof(Summary) })
+		foreach (string name in new[] { nameof(ContextHeader), nameof(ContextVisibility), nameof(FuzzyVisibility), nameof(ProblemsVisibility), nameof(ReviewVisibility), nameof(Summary) })
 			RaiseNotifyPropertyChangedEvent(name);
 	}
 }

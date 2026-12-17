@@ -24,6 +24,8 @@ public interface ITranslationFormat
 	bool SupportsFuzzy { get; }
 	/// <summary>What an entry's <see cref="PoEntry.Context"/> is called in the view: "Context" for gettext, "Name" for a resource key.</summary>
 	string ContextHeader { get; }
+	/// <summary>The decisions about the translations, for a format that has no place for them in the file; else null.</summary>
+	TranslationReviews? Reviews { get; }
 	/// <summary>What is wrong with an entry's translation, for the view's Problems column.</summary>
 	IReadOnlyList<TranslationProblem> Check(PoEntry entry);
 }
@@ -35,6 +37,7 @@ public sealed class PoFormat : ITranslationFormat
 	public string Write(PoCatalog catalog, string originalText) => catalog.Write();
 	public bool SupportsFuzzy => true;
 	public string ContextHeader => "Context";
+	public TranslationReviews? Reviews => null;
 	/// <summary>Nothing: gettext has its own rules, and <see cref="PoAnalyzer"/> reports them in the error list.</summary>
 	public IReadOnlyList<TranslationProblem> Check(PoEntry entry) => Array.Empty<TranslationProblem>();
 }
@@ -55,10 +58,17 @@ public sealed class ResxFormat : ITranslationFormat
 	readonly string culture;
 
 	/// <param name="culture">The culture of the file, which its name has and its text does not.</param>
-	public ResxFormat(string neutralText, string? culture = null) { this.neutralText = neutralText ?? ""; this.culture = culture ?? ""; }
+	/// <param name="reviews">The review state kept beside the file; without it a resource file has no fuzzy state.</param>
+	public ResxFormat(string neutralText, string? culture = null, TranslationReviews? reviews = null)
+	{
+		this.neutralText = neutralText ?? "";
+		this.culture = culture ?? "";
+		Reviews = reviews;
+	}
 
-	public bool SupportsFuzzy => false;
+	public bool SupportsFuzzy => Reviews != null;
 	public string ContextHeader => "Name";
+	public TranslationReviews? Reviews { get; }
 	public IReadOnlyList<TranslationProblem> Check(PoEntry entry) => TranslationChecker.Check(entry.MsgId, entry.MsgStr);
 
 	/// <summary>The culture code of <c>Form1.fr.resx</c> ("fr", "zh-Hans"), or null when the name is not a culture resource.</summary>

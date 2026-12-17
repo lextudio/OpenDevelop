@@ -11596,4 +11596,19 @@ N'approuvez le dossier que si vous savez d'où il provient.</value>
   <data name="Translator.Update.Done" xml:space="preserve">
     <value>Chaînes à traduire dans {1} : {0}. Fichiers .po mis à jour : {2}.</value>
   </data>
+  <data name="Translator.Accept" xml:space="preserve">
+    <value>Accepter</value>
+  </data>
+  <data name="Translator.ConfirmListed" xml:space="preserve">
+    <value>Confirmer la liste</value>
+  </data>
+  <data name="Translator.Problem.SourceChanged" xml:space="preserve">
+    <value>Source modifiée</value>
+  </data>
+  <data name="Translator.ReviewNotRead" xml:space="preserve">
+    <value>Impossible de lire l'état de révision dans {0} : {1}</value>
+  </data>
+  <data name="Translator.ReviewNotSaved" xml:space="preserve">
+    <value>Impossible d'enregistrer l'état de révision dans {0} : {1}</value>
+  </data>
 </root>

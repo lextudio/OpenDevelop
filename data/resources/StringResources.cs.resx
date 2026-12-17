@@ -11603,4 +11603,19 @@ Složce důvěřujte, jen pokud víte, odkud pochází.</value>
   <data name="Translator.Update.Done" xml:space="preserve">
     <value>Přeložitelné řetězce v {1}: {0}. Aktualizované soubory .po: {2}.</value>
   </data>
+  <data name="Translator.Accept" xml:space="preserve">
+    <value>Přijmout</value>
+  </data>
+  <data name="Translator.ConfirmListed" xml:space="preserve">
+    <value>Potvrdit zobrazené</value>
+  </data>
+  <data name="Translator.Problem.SourceChanged" xml:space="preserve">
+    <value>Zdroj se změnil</value>
+  </data>
+  <data name="Translator.ReviewNotRead" xml:space="preserve">
+    <value>Stav kontroly v souboru {0} nelze přečíst: {1}</value>
+  </data>
+  <data name="Translator.ReviewNotSaved" xml:space="preserve">
+    <value>Stav kontroly se nepodařilo uložit do souboru {0}: {1}</value>
+  </data>
 </root>

@@ -20,7 +20,9 @@ public enum TranslationProblemKind
 	/// <summary>White space at the start or the end that only one of the texts has.</summary>
 	Whitespace,
 	/// <summary>An ellipsis or a colon at the end that only one of the texts has.</summary>
-	Ending
+	Ending,
+	/// <summary>The source was changed after the translation was made or confirmed (see <see cref="TranslationReviews"/>).</summary>
+	SourceChanged
 }
 
 /// <summary>One problem of a translation; <see cref="Detail"/> names the placeholders it is about, or is empty.</summary>

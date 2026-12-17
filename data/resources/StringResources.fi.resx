@@ -11611,4 +11611,19 @@ Luota kansioon vain, jos tiedät, mistä se on peräisin.</value>
   <data name="Translator.Update.Done" xml:space="preserve">
     <value>Käännettäviä merkkijonoja tiedostossa {1}: {0}. Päivitettyjä .po-tiedostoja: {2}.</value>
   </data>
+  <data name="Translator.Accept" xml:space="preserve">
+    <value>Hyväksy</value>
+  </data>
+  <data name="Translator.ConfirmListed" xml:space="preserve">
+    <value>Vahvista näytetyt</value>
+  </data>
+  <data name="Translator.Problem.SourceChanged" xml:space="preserve">
+    <value>Lähde on muuttunut</value>
+  </data>
+  <data name="Translator.ReviewNotRead" xml:space="preserve">
+    <value>Tarkistustilaa ei voi lukea tiedostosta {0}: {1}</value>
+  </data>
+  <data name="Translator.ReviewNotSaved" xml:space="preserve">
+    <value>Tarkistustilaa ei voitu tallentaa tiedostoon {0}: {1}</value>
+  </data>
 </root>

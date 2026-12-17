@@ -11619,4 +11619,19 @@ Considera attendibile la cartella solo se sai da dove proviene.</value>
   <data name="Translator.Update.Done" xml:space="preserve">
     <value>Stringhe traducibili in {1}: {0}. File .po aggiornati: {2}.</value>
   </data>
+  <data name="Translator.Accept" xml:space="preserve">
+    <value>Accetta</value>
+  </data>
+  <data name="Translator.ConfirmListed" xml:space="preserve">
+    <value>Conferma elencati</value>
+  </data>
+  <data name="Translator.Problem.SourceChanged" xml:space="preserve">
+    <value>Origine modificata</value>
+  </data>
+  <data name="Translator.ReviewNotRead" xml:space="preserve">
+    <value>Impossibile leggere lo stato di revisione in {0}: {1}</value>
+  </data>
+  <data name="Translator.ReviewNotSaved" xml:space="preserve">
+    <value>Impossibile salvare lo stato di revisione in {0}: {1}</value>
+  </data>
 </root>

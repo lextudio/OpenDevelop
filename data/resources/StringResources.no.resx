@@ -11605,4 +11605,19 @@ Stol bare på mappen hvis du vet hvor den kommer fra.</value>
   <data name="Translator.Update.Done" xml:space="preserve">
     <value>Tekster som kan oversettes i {1}: {0}. Oppdaterte .po-filer: {2}.</value>
   </data>
+  <data name="Translator.Accept" xml:space="preserve">
+    <value>Godta</value>
+  </data>
+  <data name="Translator.ConfirmListed" xml:space="preserve">
+    <value>Bekreft viste</value>
+  </data>
+  <data name="Translator.Problem.SourceChanged" xml:space="preserve">
+    <value>Kilden er endret</value>
+  </data>
+  <data name="Translator.ReviewNotRead" xml:space="preserve">
+    <value>Kan ikke lese gjennomgangsstatusen i {0}: {1}</value>
+  </data>
+  <data name="Translator.ReviewNotSaved" xml:space="preserve">
+    <value>Kan ikke lagre gjennomgangsstatusen i {0}: {1}</value>
+  </data>
 </root>

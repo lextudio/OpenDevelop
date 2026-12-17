@@ -11609,4 +11609,19 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="Translator.Update.Done" xml:space="preserve">
     <value>{1}의 번역 가능한 문자열: {0}. 업데이트된 .po 파일: {2}.</value>
   </data>
+  <data name="Translator.Accept" xml:space="preserve">
+    <value>수락</value>
+  </data>
+  <data name="Translator.ConfirmListed" xml:space="preserve">
+    <value>표시된 항목 확인</value>
+  </data>
+  <data name="Translator.Problem.SourceChanged" xml:space="preserve">
+    <value>원본이 변경됨</value>
+  </data>
+  <data name="Translator.ReviewNotRead" xml:space="preserve">
+    <value>{0}의 검토 상태를 읽을 수 없습니다. {1}</value>
+  </data>
+  <data name="Translator.ReviewNotSaved" xml:space="preserve">
+    <value>검토 상태를 {0}에 저장할 수 없습니다. {1}</value>
+  </data>
 </root>

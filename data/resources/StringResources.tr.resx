@@ -11611,4 +11611,19 @@ Klasöre yalnızca nereden geldiğini biliyorsanız güvenin.</value>
   <data name="Translator.Update.Done" xml:space="preserve">
     <value>{1} içindeki çevrilebilir dizeler: {0}. Güncelleştirilen .po dosyaları: {2}.</value>
   </data>
+  <data name="Translator.Accept" xml:space="preserve">
+    <value>Kabul et</value>
+  </data>
+  <data name="Translator.ConfirmListed" xml:space="preserve">
+    <value>Listelenenleri onayla</value>
+  </data>
+  <data name="Translator.Problem.SourceChanged" xml:space="preserve">
+    <value>Kaynak değişti</value>
+  </data>
+  <data name="Translator.ReviewNotRead" xml:space="preserve">
+    <value>{0} içindeki inceleme durumu okunamıyor: {1}</value>
+  </data>
+  <data name="Translator.ReviewNotSaved" xml:space="preserve">
+    <value>İnceleme durumu {0} dosyasına kaydedilemedi: {1}</value>
+  </data>
 </root>

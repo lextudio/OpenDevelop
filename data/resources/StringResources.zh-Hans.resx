@@ -11566,4 +11566,19 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="Translator.Update.Done" xml:space="preserve">
     <value>{1} 中的可翻译字符串：{0}。已更新的 .po 文件：{2}。</value>
   </data>
+  <data name="Translator.Accept" xml:space="preserve">
+    <value>接受</value>
+  </data>
+  <data name="Translator.ConfirmListed" xml:space="preserve">
+    <value>确认列出的译文</value>
+  </data>
+  <data name="Translator.Problem.SourceChanged" xml:space="preserve">
+    <value>原文已更改</value>
+  </data>
+  <data name="Translator.ReviewNotRead" xml:space="preserve">
+    <value>无法读取 {0} 中的复核状态：{1}</value>
+  </data>
+  <data name="Translator.ReviewNotSaved" xml:space="preserve">
+    <value>无法将复核状态保存到 {0}：{1}</value>
+  </data>
 </root>

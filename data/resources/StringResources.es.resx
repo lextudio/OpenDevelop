@@ -11619,4 +11619,19 @@ Confíe en la carpeta solo si sabe de dónde procede.</value>
   <data name="Translator.Update.Done" xml:space="preserve">
     <value>Cadenas traducibles en {1}: {0}. Archivos .po actualizados: {2}.</value>
   </data>
+  <data name="Translator.Accept" xml:space="preserve">
+    <value>Aceptar</value>
+  </data>
+  <data name="Translator.ConfirmListed" xml:space="preserve">
+    <value>Confirmar los mostrados</value>
+  </data>
+  <data name="Translator.Problem.SourceChanged" xml:space="preserve">
+    <value>El origen ha cambiado</value>
+  </data>
+  <data name="Translator.ReviewNotRead" xml:space="preserve">
+    <value>No se puede leer el estado de revisión de {0}: {1}</value>
+  </data>
+  <data name="Translator.ReviewNotSaved" xml:space="preserve">
+    <value>No se pudo guardar el estado de revisión en {0}: {1}</value>
+  </data>
 </root>

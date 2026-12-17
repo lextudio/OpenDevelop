@@ -11616,4 +11616,19 @@ Csak akkor bízzon meg a mappában, ha tudja, honnan származik.</value>
   <data name="Translator.Update.Done" xml:space="preserve">
     <value>Fordítható karakterláncok itt: {1}: {0}. Frissített .po fájlok: {2}.</value>
   </data>
+  <data name="Translator.Accept" xml:space="preserve">
+    <value>Elfogadás</value>
+  </data>
+  <data name="Translator.ConfirmListed" xml:space="preserve">
+    <value>Megjelenítettek megerősítése</value>
+  </data>
+  <data name="Translator.Problem.SourceChanged" xml:space="preserve">
+    <value>A forrás megváltozott</value>
+  </data>
+  <data name="Translator.ReviewNotRead" xml:space="preserve">
+    <value>A(z) {0} fájlban lévő ellenőrzési állapot nem olvasható: {1}</value>
+  </data>
+  <data name="Translator.ReviewNotSaved" xml:space="preserve">
+    <value>Az ellenőrzési állapot nem menthető a(z) {0} fájlba: {1}</value>
+  </data>
 </root>

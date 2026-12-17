@@ -11606,4 +11606,19 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="Translator.Update.Done" xml:space="preserve">
     <value>Строк для перевода в {1}: {0}. Обновлено файлов .po: {2}.</value>
   </data>
+  <data name="Translator.Accept" xml:space="preserve">
+    <value>Принять</value>
+  </data>
+  <data name="Translator.ConfirmListed" xml:space="preserve">
+    <value>Подтвердить показанные</value>
+  </data>
+  <data name="Translator.Problem.SourceChanged" xml:space="preserve">
+    <value>Источник изменён</value>
+  </data>
+  <data name="Translator.ReviewNotRead" xml:space="preserve">
+    <value>Не удаётся прочитать состояние проверки из {0}: {1}</value>
+  </data>
+  <data name="Translator.ReviewNotSaved" xml:space="preserve">
+    <value>Не удалось сохранить состояние проверки в {0}: {1}</value>
+  </data>
 </root>

@@ -11609,4 +11609,19 @@ Vertrouw de map alleen als u weet waar die vandaan komt.</value>
   <data name="Translator.Update.Done" xml:space="preserve">
     <value>Vertaalbare tekenreeksen in {1}: {0}. Bijgewerkte .po-bestanden: {2}.</value>
   </data>
+  <data name="Translator.Accept" xml:space="preserve">
+    <value>Accepteren</value>
+  </data>
+  <data name="Translator.ConfirmListed" xml:space="preserve">
+    <value>Getoonde bevestigen</value>
+  </data>
+  <data name="Translator.Problem.SourceChanged" xml:space="preserve">
+    <value>Bron gewijzigd</value>
+  </data>
+  <data name="Translator.ReviewNotRead" xml:space="preserve">
+    <value>De beoordelingsstatus in {0} kan niet worden gelezen: {1}</value>
+  </data>
+  <data name="Translator.ReviewNotSaved" xml:space="preserve">
+    <value>De beoordelingsstatus kan niet worden opgeslagen in {0}: {1}</value>
+  </data>
 </root>

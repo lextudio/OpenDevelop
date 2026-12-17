@@ -11612,4 +11612,19 @@ Confie na pasta apenas se souber de onde veio.</value>
   <data name="Translator.Update.Done" xml:space="preserve">
     <value>Cadeias traduzíveis em {1}: {0}. Ficheiros .po atualizados: {2}.</value>
   </data>
+  <data name="Translator.Accept" xml:space="preserve">
+    <value>Aceitar</value>
+  </data>
+  <data name="Translator.ConfirmListed" xml:space="preserve">
+    <value>Confirmar os apresentados</value>
+  </data>
+  <data name="Translator.Problem.SourceChanged" xml:space="preserve">
+    <value>A origem foi alterada</value>
+  </data>
+  <data name="Translator.ReviewNotRead" xml:space="preserve">
+    <value>Não é possível ler o estado de revisão em {0}: {1}</value>
+  </data>
+  <data name="Translator.ReviewNotSaved" xml:space="preserve">
+    <value>Não foi possível guardar o estado de revisão em {0}: {1}</value>
+  </data>
 </root>

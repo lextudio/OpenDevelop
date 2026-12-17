@@ -11616,4 +11616,19 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="Translator.Update.Done" xml:space="preserve">
     <value>{1} の翻訳可能な文字列: {0}。更新した .po ファイル: {2}。</value>
   </data>
+  <data name="Translator.Accept" xml:space="preserve">
+    <value>承認</value>
+  </data>
+  <data name="Translator.ConfirmListed" xml:space="preserve">
+    <value>表示項目を確認済みにする</value>
+  </data>
+  <data name="Translator.Problem.SourceChanged" xml:space="preserve">
+    <value>ソースが変更されました</value>
+  </data>
+  <data name="Translator.ReviewNotRead" xml:space="preserve">
+    <value>{0} のレビュー状態を読み取れません: {1}</value>
+  </data>
+  <data name="Translator.ReviewNotSaved" xml:space="preserve">
+    <value>レビュー状態を {0} に保存できませんでした: {1}</value>
+  </data>
 </root>

@@ -11571,4 +11571,19 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="Translator.Update.Done" xml:space="preserve">
     <value>{1} 中的可翻譯字串：{0}。已更新的 .po 檔案：{2}。</value>
   </data>
+  <data name="Translator.Accept" xml:space="preserve">
+    <value>接受</value>
+  </data>
+  <data name="Translator.ConfirmListed" xml:space="preserve">
+    <value>確認列出的譯文</value>
+  </data>
+  <data name="Translator.Problem.SourceChanged" xml:space="preserve">
+    <value>原文已變更</value>
+  </data>
+  <data name="Translator.ReviewNotRead" xml:space="preserve">
+    <value>無法讀取 {0} 中的複核狀態：{1}</value>
+  </data>
+  <data name="Translator.ReviewNotSaved" xml:space="preserve">
+    <value>無法將複核狀態儲存到 {0}：{1}</value>
+  </data>
 </root>

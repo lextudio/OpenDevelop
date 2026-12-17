@@ -32,9 +32,21 @@ public sealed class TranslatorRow : INotifyPropertyChanged
 	readonly TranslatorModel owner;
 	internal PoEntry Entry { get; }
 
-	internal TranslatorRow(TranslatorModel owner, PoEntry entry) { this.owner = owner; Entry = entry; }
+	internal TranslatorRow(TranslatorModel owner, PoEntry entry)
+	{
+		this.owner = owner;
+		Entry = entry;
+		if (owner.Reviews == null || entry.Obsolete || entry.MsgStr.Length == 0 || owner.Reviews.Find(Context, entry.MsgStr) is not { } review) return;
+		sourceChanged = review.Source != TranslationReviews.Hash(entry.MsgId);
+		if (sourceChanged || review.Unconfirmed) entry.Flags.Add("fuzzy");
+		if (!sourceChanged) accepted = review.Accepted;
+	}
+
+	const string SameAsSource = nameof(TranslationFilter.SameAsSource);
 
 	IReadOnlyList<TranslationProblem>? problems;
+	IReadOnlyList<string> accepted = Array.Empty<string>();
+	bool sourceChanged;
 
 	public event PropertyChangedEventHandler? PropertyChanged;
 	void Notify(params string[] names) { foreach (var name in names) PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name)); }
@@ -49,11 +61,54 @@ public sealed class TranslatorRow : INotifyPropertyChanged
 	/// <summary>The source's own notes and references, one per line, for the translator's Notes column.</summary>
 	public string Notes => string.Join("\n", new[] { ExtractedComment, References }.Where(part => part.Length > 0));
 
-	/// <summary>What is wrong with the translation; nothing for an entry that has none, or that is obsolete.</summary>
-	public IReadOnlyList<TranslationProblem> Problems => problems ??= Entry.Obsolete ? Array.Empty<TranslationProblem>() : owner.Check(Entry);
+	/// <summary>What is wrong with the translation, without what was accepted; nothing for an entry that has none, or that is obsolete.</summary>
+	public IReadOnlyList<TranslationProblem> Problems => problems ??= Entry.Obsolete ? Array.Empty<TranslationProblem>()
+		: (sourceChanged ? new[] { new TranslationProblem(TranslationProblemKind.SourceChanged) } : Enumerable.Empty<TranslationProblem>())
+			.Concat(owner.Check(Entry).Where(p => !accepted.Contains(p.Kind.ToString()))).ToList();
 	/// <summary>The problems as the view shows them, one per line.</summary>
 	public string ProblemText => string.Join("\n", Problems.Select(owner.DescribeProblem));
-	public bool IsSameAsSource => !Entry.Obsolete && !IsPlural && TranslationChecker.IsSameAsSource(Entry.MsgId, Entry.MsgStr);
+	/// <summary>Whether the translation repeats the source and nobody accepted that.</summary>
+	public bool IsSameAsSource => RepeatsSource && !accepted.Contains(SameAsSource);
+	bool RepeatsSource => !Entry.Obsolete && !IsPlural && TranslationChecker.IsSameAsSource(Entry.MsgId, Entry.MsgStr);
+
+	/// <summary>Whether there is something about the translation to accept, or that was accepted.</summary>
+	public bool CanAccept => owner.Reviews != null && !IsReadOnly && (accepted.Count > 0 || RepeatsSource || owner.Check(Entry).Count > 0);
+
+	/// <summary>Whether the translation is right as it is, whatever the checks say about it. Accepting confirms it too, and
+	/// holds until either text changes.</summary>
+	public bool IsAccepted
+	{
+		get => accepted.Count > 0;
+		set
+		{
+			if (value == IsAccepted || !CanAccept) return;
+			accepted = !value ? Array.Empty<string>()
+				: owner.Check(Entry).Select(p => p.Kind.ToString()).Concat(RepeatsSource ? new[] { SameAsSource } : Array.Empty<string>()).Distinct().ToArray();
+			if (value) Entry.Flags.RemoveAll(f => f == "fuzzy");
+			Review();
+			owner.MarkReviewed();
+		}
+	}
+
+	/// <summary>Confirms the translation for the source as it is now.</summary>
+	internal void Confirm()
+	{
+		if (owner.Reviews == null || IsReadOnly || Entry.MsgStr.Length == 0) return;
+		Entry.Flags.RemoveAll(f => f == "fuzzy");
+		Review();
+	}
+
+	// Records the row's state for the two texts as they are now.
+	void Review()
+	{
+		sourceChanged = false;
+		problems = null;
+		if (Entry.MsgStr.Length == 0) owner.Reviews!.Remove(Context);
+		else owner.Reviews!.Set(Context, Entry.MsgId, Entry.MsgStr, Entry.IsFuzzy, accepted);
+		NotifyReview();
+	}
+
+	void NotifyReview() => Notify(nameof(State), nameof(StateText), nameof(IsFuzzy), nameof(ProblemText), nameof(CanAccept), nameof(IsAccepted));
 
 	/// <summary>The translation. A plural entry shows its forms separated by " | " and cannot be set here. Entering text
 	/// in a fuzzy entry confirms it (the fuzzy flag goes), as other PO editors do.</summary>
@@ -65,8 +120,14 @@ public sealed class TranslatorRow : INotifyPropertyChanged
 			if (IsReadOnly || value == null || value == Entry.MsgStr) return;
 			Entry.MsgStr = value;
 			problems = null;
-			if (value.Length > 0) Entry.Flags.Remove("fuzzy");
-			Notify(nameof(Translation), nameof(State), nameof(StateText), nameof(IsFuzzy), nameof(ProblemText));
+			if (value.Length > 0 || owner.Reviews != null) Entry.Flags.Remove("fuzzy");
+			Notify(nameof(Translation));
+			if (owner.Reviews == null) {
+				NotifyReview();
+			} else {
+				accepted = Array.Empty<string>();
+				Review();
+			}
 			owner.MarkChanged();
 		}
 	}
@@ -77,9 +138,15 @@ public sealed class TranslatorRow : INotifyPropertyChanged
 		set
 		{
 			if (IsReadOnly || !owner.SupportsFuzzy || value == Entry.IsFuzzy) return;
+			if (owner.Reviews != null && Entry.MsgStr.Length == 0) return; // nothing to confirm
 			if (value) Entry.Flags.Add("fuzzy"); else Entry.Flags.RemoveAll(f => f == "fuzzy");
-			Notify(nameof(IsFuzzy), nameof(State), nameof(StateText));
-			owner.MarkChanged();
+			if (owner.Reviews == null) {
+				NotifyReview();
+				owner.MarkChanged();
+			} else {
+				Review();
+				owner.MarkReviewed();
+			}
 		}
 	}
 
@@ -128,8 +195,10 @@ public sealed class TranslatorModel
 	/// <summary>Switches the format before a <see cref="Load"/>, e.g. to read a neutral resource file again.</summary>
 	public void SetFormat(ITranslationFormat newFormat) { format = newFormat; }
 
-	/// <summary>Whether the file format has a fuzzy state (gettext does; a resource file does not).</summary>
+	/// <summary>Whether translations can be fuzzy: gettext has a flag for it, a resource file only its <see cref="Reviews"/>.</summary>
 	public bool SupportsFuzzy => format.SupportsFuzzy;
+	/// <summary>The review state kept beside the file, or null when the format keeps it in the file.</summary>
+	public TranslationReviews? Reviews => format.Reviews;
 	/// <summary>What the context column is called: "Context" for gettext, "Name" for a resource key.</summary>
 	public string ContextHeader => format.ContextHeader;
 	internal IReadOnlyList<TranslationProblem> Check(PoEntry entry) => format.Check(entry);
@@ -143,11 +212,15 @@ public sealed class TranslatorModel
 
 	/// <summary>Raised after any edit; the view content marks the file dirty from it.</summary>
 	public event EventHandler? Changed;
+	/// <summary>Raised after only the <see cref="Reviews"/> changed, which leaves the file itself as it is.</summary>
+	public event EventHandler? Reviewed;
 	/// <summary>Raised after <see cref="Load"/> replaced the rows.</summary>
 	public event EventHandler? Reloaded;
 
 	public bool IsDirty { get; private set; }
 	public TranslationFilter Filter { get; set; } = TranslationFilter.All;
+	/// <summary>With <see cref="TranslationFilter.Problems"/>, the only kind of problem to list.</summary>
+	public TranslationProblemKind? ProblemKind { get; set; }
 	public string Search { get; set; } = "";
 
 	public void Load(string text)
@@ -157,6 +230,18 @@ public sealed class TranslatorModel
 		rows = catalog.Entries.Select(entry => new TranslatorRow(this, entry)).ToList();
 		IsDirty = false;
 		Reloaded?.Invoke(this, EventArgs.Empty);
+	}
+
+	internal void MarkReviewed() => Reviewed?.Invoke(this, EventArgs.Empty);
+
+	/// <summary>Confirms every listed translation for the source as it is now, so that a later change of the source shows.</summary>
+	public int ConfirmListed()
+	{
+		if (Reviews == null) return 0;
+		var listed = VisibleRows.Where(r => r.State is TranslationState.Translated or TranslationState.Fuzzy).ToList();
+		foreach (var row in listed) row.Confirm();
+		MarkReviewed();
+		return listed.Count;
 	}
 
 	internal void MarkChanged() { IsDirty = true; Changed?.Invoke(this, EventArgs.Empty); }
@@ -179,7 +264,7 @@ public sealed class TranslatorModel
 				TranslationFilter.Untranslated => row.State == TranslationState.Untranslated,
 				TranslationFilter.Fuzzy => row.State == TranslationState.Fuzzy,
 				TranslationFilter.Translated => row.State == TranslationState.Translated,
-				TranslationFilter.Problems => row.Problems.Count > 0,
+				TranslationFilter.Problems => ProblemKind is { } kind ? row.Problems.Any(p => p.Kind == kind) : row.Problems.Count > 0,
 				TranslationFilter.SameAsSource => row.IsSameAsSource,
 				_ => row.State != TranslationState.Obsolete
 			});

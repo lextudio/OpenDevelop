@@ -71,7 +71,7 @@ public static class TranslationsDevFlowActions
 			active = true, language = model.Language, dirty = model.IsDirty, filter = model.Filter.ToString(), search = model.Search,
 			total = model.Total, translated = model.TranslatedCount, fuzzy = model.FuzzyCount, untranslated = model.UntranslatedCount,
 			obsolete = model.ObsoleteCount, problems = model.ProblemCount, summary = view.EditorModel.Summary, error = view.EditorModel.Error, percent = model.PercentComplete, listedRows = view.ListedRowCount, columns = view.ColumnHeaders,
-			rows = model.VisibleRows.Select(r => new { source = r.Source, context = r.Context, translation = r.Translation, state = r.State.ToString(), fuzzy = r.IsFuzzy, comment = r.TranslatorComment, readOnly = r.IsReadOnly, problems = r.Problems.Select(p => p.Detail.Length == 0 ? p.Kind.ToString() : p.Kind + " " + p.Detail) })
+			rows = model.VisibleRows.Select(r => new { source = r.Source, context = r.Context, translation = r.Translation, state = r.State.ToString(), fuzzy = r.IsFuzzy, comment = r.TranslatorComment, readOnly = r.IsReadOnly, accepted = r.IsAccepted, problems = r.Problems.Select(p => p.Detail.Length == 0 ? p.Kind.ToString() : p.Kind + " " + p.Detail) })
 		});
 	}
 
@@ -95,12 +95,30 @@ public static class TranslationsDevFlowActions
 		return JsonSerializer.Serialize(new { success = !row.IsReadOnly, state = row.State.ToString() });
 	}
 
-	[DevFlowAction("od.translator.filter", Description = "Show a filter (All, NeedsWork, Untranslated, Fuzzy, Translated, Obsolete, Problems, SameAsSource) and a search text in the active translator view")]
+	[DevFlowAction("od.translator.set-accepted", Description = "Accept the translation of the entry with this msgid as it is, whatever the checks say, or take that back")]
+	public static string SetAccepted(string msgId, bool accepted, string context = "")
+	{
+		var row = Translator()?.Model.Find(msgId, context.Length == 0 ? null : context);
+		if (row == null) return JsonSerializer.Serialize(new { success = false });
+		row.IsAccepted = accepted;
+		return JsonSerializer.Serialize(new { success = row.IsAccepted == accepted, state = row.State.ToString() });
+	}
+
+	[DevFlowAction("od.translator.confirm-listed", Description = "Confirm every listed translation of a culture .resx for the source as it is now")]
+	public static string ConfirmListed()
+	{
+		var view = Translator();
+		return JsonSerializer.Serialize(new { success = view?.Model.Reviews != null, confirmed = view?.Model.ConfirmListed() ?? 0 });
+	}
+
+	[DevFlowAction("od.translator.filter", Description = "Show a filter (All, NeedsWork, Untranslated, Fuzzy, Translated, Obsolete, Problems, SameAsSource, or one kind of problem such as MissingAccessKey) and a search text in the active translator view")]
 	public static string Filter(string filter, string search = "")
 	{
 		var view = Translator();
-		if (view == null || !System.Enum.TryParse<TranslationFilter>(filter, true, out var shown)) return JsonSerializer.Serialize(new { success = false });
-		view.EditorModel.Show(shown, search);
+		TranslationProblemKind? kind = System.Enum.TryParse<TranslationProblemKind>(filter, true, out var parsed) ? parsed : null;
+		var shown = TranslationFilter.Problems;
+		if (view == null || kind == null && !System.Enum.TryParse(filter, true, out shown)) return JsonSerializer.Serialize(new { success = false });
+		view.EditorModel.Show(shown, search, kind);
 		return JsonSerializer.Serialize(new { success = true, rows = view.Model.VisibleRows.Count });
 	}
 }

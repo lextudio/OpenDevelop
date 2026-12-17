@@ -11617,4 +11617,19 @@ Ufaj folderowi tylko wtedy, gdy wiesz, skąd pochodzi.</value>
   <data name="Translator.Update.Done" xml:space="preserve">
     <value>Ciągi do przetłumaczenia w {1}: {0}. Zaktualizowane pliki .po: {2}.</value>
   </data>
+  <data name="Translator.Accept" xml:space="preserve">
+    <value>Zaakceptuj</value>
+  </data>
+  <data name="Translator.ConfirmListed" xml:space="preserve">
+    <value>Potwierdź wyświetlone</value>
+  </data>
+  <data name="Translator.Problem.SourceChanged" xml:space="preserve">
+    <value>Źródło zostało zmienione</value>
+  </data>
+  <data name="Translator.ReviewNotRead" xml:space="preserve">
+    <value>Nie można odczytać stanu przeglądu z pliku {0}: {1}</value>
+  </data>
+  <data name="Translator.ReviewNotSaved" xml:space="preserve">
+    <value>Nie można zapisać stanu przeglądu w pliku {0}: {1}</value>
+  </data>
 </root>

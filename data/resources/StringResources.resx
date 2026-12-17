@@ -10118,6 +10118,21 @@ Press Esc to cancel this operation.</value>
   <data name="Translator.Update.Done" xml:space="preserve">
     <value>Translatable strings in {1}: {0}. Updated .po files: {2}.</value>
   </data>
+  <data name="Translator.Accept" xml:space="preserve">
+    <value>Accept</value>
+  </data>
+  <data name="Translator.ConfirmListed" xml:space="preserve">
+    <value>Confirm listed</value>
+  </data>
+  <data name="Translator.Problem.SourceChanged" xml:space="preserve">
+    <value>Source changed</value>
+  </data>
+  <data name="Translator.ReviewNotRead" xml:space="preserve">
+    <value>The review state in {0} cannot be read: {1}</value>
+  </data>
+  <data name="Translator.ReviewNotSaved" xml:space="preserve">
+    <value>The review state could not be saved in {0}: {1}</value>
+  </data>
   <data name="Terminal.Options.Title" xml:space="preserve">
     <value>Terminal</value>
   </data>

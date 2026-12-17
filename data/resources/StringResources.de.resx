@@ -11620,4 +11620,19 @@ Vertrauen Sie dem Ordner nur, wenn Sie wissen, woher er stammt.</value>
   <data name="Translator.Update.Done" xml:space="preserve">
     <value>Übersetzbare Zeichenfolgen in {1}: {0}. Aktualisierte .po-Dateien: {2}.</value>
   </data>
+  <data name="Translator.Accept" xml:space="preserve">
+    <value>Annehmen</value>
+  </data>
+  <data name="Translator.ConfirmListed" xml:space="preserve">
+    <value>Angezeigte bestätigen</value>
+  </data>
+  <data name="Translator.Problem.SourceChanged" xml:space="preserve">
+    <value>Quelle geändert</value>
+  </data>
+  <data name="Translator.ReviewNotRead" xml:space="preserve">
+    <value>Der Prüfstatus in {0} kann nicht gelesen werden: {1}</value>
+  </data>
+  <data name="Translator.ReviewNotSaved" xml:space="preserve">
+    <value>Der Prüfstatus konnte nicht in {0} gespeichert werden: {1}</value>
+  </data>
 </root>
