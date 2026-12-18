@@ -220,6 +220,76 @@ namespace ICSharpCode.SharpDevelop.Project
 			return SD.FileService.OpenFile(FileName.Create(settings)) != null;
 		}
 
+		/// <summary>The folder <c>dotnet project convert</c> makes the project of <paramref name="file"/> in: beside it, named after it.</summary>
+		public static string ConvertedProjectDirectory(string file)
+			=> Path.Combine(Path.GetDirectoryName(file), Path.GetFileNameWithoutExtension(file));
+
+		/// <summary>The project file <c>dotnet project convert</c> writes for <paramref name="file"/>.</summary>
+		public static string ConvertedProjectFile(string file)
+			=> Path.Combine(ConvertedProjectDirectory(file), Path.GetFileNameWithoutExtension(file) + ".csproj");
+
+		/// <summary>The arguments of <c>dotnet</c> that turn <paramref name="file"/> into a project, keeping the file.</summary>
+		public static IReadOnlyList<string> ConvertArguments(string file) => new[] { "project", "convert", file };
+
+		/// <summary>
+		/// Gives the converted project of <paramref name="file"/> the app's launch settings, which <c>dotnet project convert</c>
+		/// leaves behind: <c>&lt;name&gt;.run.json</c> becomes the project's <c>Properties/launchSettings.json</c>, whose profile
+		/// already has the project's name. False when the app has none or the project has its own.
+		/// </summary>
+		public static bool CopyLaunchSettings(string file)
+		{
+			string source = LaunchSettingsFile(file);
+			string target = Path.Combine(ConvertedProjectDirectory(file), "Properties", "launchSettings.json");
+			if (!File.Exists(source) || File.Exists(target))
+				return false;
+			Directory.CreateDirectory(Path.GetDirectoryName(target));
+			File.Copy(source, target);
+			return true;
+		}
+
+		/// <summary>
+		/// Build menu: <c>dotnet project convert</c> on <paramref name="file"/> into the Build output, with the SDK and trust
+		/// rules of a build; the app file stays. Then offers to open the project. Tells the user why when it cannot.
+		/// </summary>
+		public static bool TryConvertToProject(string file)
+		{
+			SD.MainThread.VerifyAccess();
+			string directory = ConvertedProjectDirectory(file);
+			if (Directory.Exists(directory) || File.Exists(directory)) {
+				SD.MessageService.ShowError(Path.GetFileName(file) + " cannot become a project: " + directory + " already exists.");
+				return false;
+			}
+			if (!Prepare(out var sdk))
+				return false;
+			TaskService.BuildMessageViewCategory.ClearText();
+			ConvertAsync(file, sdk).FireAndForget();
+			return true;
+		}
+
+		static async Task ConvertAsync(string file, DotNetSdkInfo sdk)
+		{
+			string name = Path.GetFileName(file);
+			try {
+				using var convert = new ProcessRunner { WorkingDirectory = Path.GetDirectoryName(file) };
+				foreach (var variable in DotNetSdkService.GetEnvironmentVariablesFor(sdk))
+					convert.EnvironmentVariables[variable.Key] = variable.Value;
+				int exitCode = await convert.RunInOutputPadAsync(TaskService.BuildMessageViewCategory, sdk.DotnetExecutablePath, ConvertArguments(file).ToArray()).ConfigureAwait(false);
+				string project = ConvertedProjectFile(file);
+				if (exitCode != 0 || !File.Exists(project)) {
+					await SD.MainThread.InvokeAsync(() => SD.MessageService.ShowError("Converting " + name + " to a project failed; the Build output says why.")).ConfigureAwait(false);
+					return;
+				}
+				CopyLaunchSettings(file);
+				await SD.MainThread.InvokeAsync(() => {
+					if (SD.MessageService.AskQuestion(name + " is now the project " + project + "; the app file stays where it was. Open the project?", "Convert to Project"))
+						SD.ProjectService.OpenSolutionOrProject(FileName.Create(project));
+				}).ConfigureAwait(false);
+			} catch (Exception ex) {
+				LoggingService.Warn("Could not convert " + file + " to a project.", ex);
+				SD.MainThread.InvokeAsync(() => SD.MessageService.ShowError("Could not convert " + name + " to a project: " + ex.Message)).FireAndForget();
+			}
+		}
+
 		/// <summary>The arguments of <c>dotnet build</c> for <paramref name="file"/>; a rebuild ignores what an earlier build left.</summary>
 		public static IReadOnlyList<string> BuildArguments(string file, bool rebuild)
 			=> rebuild ? new[] { "build", file, "--no-incremental" } : new[] { "build", file };

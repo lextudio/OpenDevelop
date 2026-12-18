@@ -345,6 +345,30 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 	}
 
 	/// <summary>
+	/// Build > Convert File-Based App to Project (also in the editor's context menu): <c>dotnet project convert</c> on the app
+	/// in the active editor, which writes a project beside it and keeps the file.
+	/// </summary>
+	[Contribution]
+	public sealed class ConvertFileBasedAppToProject : MainThreadCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.BuildMenu.ConvertFileBasedApp}") {
+			Placements = [
+				ShellPlacements.Build.WithInsertPosition(insertAfter: "Separator1").WithPriority(47).WithVisibleWhen(ShellExtension.FileBasedAppActive),
+				CommandPlacement.KnownPlacements.EditorContextMenu.WithPriority(900).WithVisibleWhen(ShellExtension.FileBasedAppActive),
+			],
+			ItemId = "Convert file-based app to project",
+			EnabledWhen = ShellExtension.FileBasedAppActive & ShellExtension.NotBuilding,
+		};
+
+		protected override void Run(IClientContext context)
+		{
+			string file = ICSharpCode.SharpDevelop.Extensibility.ShellContextKey.ActiveFileBasedAppFile();
+			if (file != null)
+				FileBasedAppRunner.TryConvertToProject(file);
+		}
+	}
+
+	/// <summary>
 	/// Debug > File-Based App Launch Settings: opens <c>&lt;name&gt;.run.json</c>, which gives the app in the active editor its
 	/// command line arguments and environment variables for F5 and Ctrl+F5, like a project's Debug properties.
 	/// </summary>

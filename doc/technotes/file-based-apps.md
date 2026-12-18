@@ -40,6 +40,12 @@ is compiled unless `#:include` adds others. References: <https://learn.microsoft
 - **New File.** The bundled item template "C# File-Based App" (`src/Main/SharpDevelop/Templates/Bundled/FileBasedApp`,
   short name `od-fileapp`) writes `<name>.cs` with a `#!/usr/bin/env dotnet` line, a comment on directives and a hello
   world; the SDK ships no such item template.
+- **Convert to Project.** Build > Convert File-Based App to Project (also in the editor's context menu,
+  `FileBasedAppRunner.TryConvertToProject`) runs `dotnet project convert <app>` into the Build output with the same SDK and
+  trust rules as a build. The SDK writes `<name>/<name>.csproj` with the directives turned into properties and items and a
+  copy of the code, and keeps the app file; it refuses when `<name>/` exists, which the IDE checks first. It leaves
+  `<name>.run.json` behind, so the IDE copies it to the project's `Properties/launchSettings.json` (its profile already
+  has the project's name), then asks whether to open the project, which replaces the folder workspace.
 - **Editor analysis.** A loose `.cs` file that is an app (the same `#!`/`#:` rule, checked on the editor's text, in
   `CSharpVBLanguageService.FileBasedPrograms.cs`) gets a Roslyn project of its own instead of joining the shared ad-hoc
   "OpenDevelop C#" library: an executable with the `FileBasedProgram` parser feature, nullable annotations and the SDK's
@@ -64,4 +70,4 @@ not a `RunCommand`.
 
 - Before its first build an app sees only the .NET the Roslyn host runs on: its `#:package` types are errors until it is
   built, and an edited directive is picked up at the next build.
-- Choosing among several launch profiles (the SDK takes the first one) and Convert to Project (`dotnet project convert`).
+- Choosing among several launch profiles (the SDK takes the first one).

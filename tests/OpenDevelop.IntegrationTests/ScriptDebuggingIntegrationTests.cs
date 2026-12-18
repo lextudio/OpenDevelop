@@ -175,6 +175,22 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
             await WaitUntilAsync(async () => (screen = Text(await ide.InvokeAsync("od.terminal.text"), "text")).Contains("total=5", StringComparison.Ordinal),
                 TimeSpan.FromSeconds(120), () => "Run without debugger did not show the app's output in the terminal: " + screen);
             Assert.False((await ide.InvokeAsync("od.debug.service-info")).GetProperty("isDebugging").GetBoolean(), "Run without debugger started the debugger");
+
+            // Build > Convert File-Based App to Project: dotnet project convert writes <name>/<name>.csproj beside the app,
+            // which stays; the app's launch settings go with it, and the project opens when the user says so.
+            Assert.True((await ide.InvokeAsync("od.open-file", app)).GetProperty("opened").GetBoolean());
+            await ide.InvokeAsync("od.test.queue-dialog-answer", "question", "[\"yes\"]");
+            var converted = await ide.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Build", "Convert file-based app to project");
+            Assert.True(converted.GetProperty("success").GetBoolean() && converted.GetProperty("ran").GetBoolean(), converted.ToString());
+            string project = Path.Combine(folder, name, name + ".csproj");
+            string status = "";
+            await WaitUntilAsync(async () => {
+                    status = (await ide.InvokeAsync("od.solution.status")).ToString() + "; Build output: " + Text(await ide.InvokeAsync("od.output-text", "Build"), "text");
+                    return status.Contains("\"startupProject\":\"" + name + "\"", StringComparison.Ordinal);
+                }, TimeSpan.FromMinutes(2), () => "The converted project did not open: " + status);
+            Assert.Contains("<OutputType>Exe</OutputType>", File.ReadAllText(project));
+            Assert.Contains("alpha beta", File.ReadAllText(Path.Combine(folder, name, "Properties", "launchSettings.json")));
+            Assert.True(File.Exists(app), "Converting removed the app file");
         } finally {
             string cache = Path.Combine(OperatingSystem.IsWindows() ? Path.GetTempPath() : Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "dotnet", "runfile");

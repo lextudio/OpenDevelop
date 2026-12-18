@@ -147,6 +147,31 @@ public sealed class FolderWorkspaceTests
     }
 
     [Fact]
+    public void ConvertingMakesTheProjectBesideTheAppAndTakesItsLaunchSettings()
+    {
+        string folder = Path.Combine(Path.GetTempPath(), "od-fba-convert-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        try {
+            string app = Path.Combine(folder, "tool.cs");
+            Assert.Equal(["project", "convert", app], FileBasedAppRunner.ConvertArguments(app));
+            Assert.Equal(Path.Combine(folder, "tool"), FileBasedAppRunner.ConvertedProjectDirectory(app));
+            Assert.Equal(Path.Combine(folder, "tool", "tool.csproj"), FileBasedAppRunner.ConvertedProjectFile(app));
+
+            string launchSettings = Path.Combine(folder, "tool", "Properties", "launchSettings.json");
+            Assert.False(FileBasedAppRunner.CopyLaunchSettings(app));    // the app has none
+            Assert.False(File.Exists(launchSettings));
+            File.WriteAllText(Path.Combine(folder, "tool.run.json"), "{\"profiles\":{\"tool\":{\"commandName\":\"Project\",\"commandLineArgs\":\"a b\"}}}");
+            Assert.True(FileBasedAppRunner.CopyLaunchSettings(app));
+            Assert.Contains("\"a b\"", File.ReadAllText(launchSettings));
+            File.WriteAllText(launchSettings, "{}");
+            Assert.False(FileBasedAppRunner.CopyLaunchSettings(app));    // the project's own settings stay
+            Assert.Equal("{}", File.ReadAllText(launchSettings));
+        } finally {
+            Directory.Delete(folder, true);
+        }
+    }
+
+    [Fact]
     public void LaunchSettingsAreTheRunJsonBesideTheAppWithOneProjectProfile()
     {
         string app = Path.Combine(Path.GetTempPath(), "tool \"x\".cs");

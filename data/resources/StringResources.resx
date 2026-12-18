@@ -7934,6 +7934,9 @@ The resources files have been renamed/moved accordingly.</value>
   <data name="XML.MainMenu.BuildMenu.RebuildFileBasedApp" xml:space="preserve">
     <value>Rebuild File-Based App</value>
   </data>
+  <data name="XML.MainMenu.BuildMenu.ConvertFileBasedApp" xml:space="preserve">
+    <value>Convert File-Based App to Project</value>
+  </data>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
     <value>File-Based App Launch Settings</value>
   </data>
