@@ -109,8 +109,8 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			return "{\"closed\":true}";
 		}
 
-		[DevFlowAction("od.new-solution-dialog.create", Description = "Fill and submit the WPF New Solution dialog, optionally choosing its Framework template option, for end-to-end integration testing")]
-		public static string CreateNewSolutionFromDialog(string templateSearch, string projectName, string location, string solutionName, string? framework = null)
+		[DevFlowAction("od.new-solution-dialog.create", Description = "Fill and submit the WPF New Solution dialog, optionally choosing its Framework template option and its language, for end-to-end integration testing")]
+		public static string CreateNewSolutionFromDialog(string templateSearch, string projectName, string location, string solutionName, string? framework = null, string? language = null)
 		{
 			var dialog = System.Windows.Application.Current.Windows.OfType<Templates.NewProjectWindow>().FirstOrDefault();
 			if (dialog is null)
@@ -121,6 +121,8 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			RequireDialogControl<TextBox>(dialog, "SolutionNameBox").Text = solutionName;
 			RequireDialogControl<CheckBox>(dialog, "CreateSolutionDirectoryBox").IsChecked = true;
 			SelectFirstMatchingTemplate(dialog, templateSearch);
+			if (!string.IsNullOrWhiteSpace(language))
+				SelectTemplateLanguage(dialog, language);
 			if (!string.IsNullOrWhiteSpace(framework))
 				SelectTemplateChoice(dialog, "Framework", framework);
 			var create = RequireDialogControl<Button>(dialog, "CreateButton");
@@ -156,6 +158,15 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			if (templates.Items.Count == 0)
 				throw new InvalidOperationException($"No template matched '{templateSearch}'.");
 			templates.SelectedItem = templates.Items[0];
+		}
+
+		/// <summary>Picks <paramref name="language"/> in the Language box of a template offered in several languages.</summary>
+		static void SelectTemplateLanguage(Window dialog, string language)
+		{
+			var languages = RequireDialogControl<ComboBox>(dialog, "LanguageBox");
+			var choice = languages.Items.OfType<Templates.TemplateLanguageChoice>().FirstOrDefault(c =>
+				string.Equals(c.Template.Language, language, StringComparison.OrdinalIgnoreCase));
+			languages.SelectedItem = choice ?? throw new InvalidOperationException($"The selected template is not offered in '{language}'.");
 		}
 
 		static void SelectTemplateChoice(Window dialog, string optionName, string value)

@@ -3,6 +3,7 @@
   "author": "OpenDevelop Contributors",
   "classifications": [ "Node.js", "Console" ],
   "identity": "OpenDevelop.Templates.Node.Project",
+  "groupIdentity": "OpenDevelop.Templates.Node",
   "name": "Node Project",
   "description": "A Node.js program (.nodeproj) that builds with npm and sits in a solution beside .NET projects. Add a \"build\" script to package.json to give it a build step.",
   "shortName": "od-nodeproj",

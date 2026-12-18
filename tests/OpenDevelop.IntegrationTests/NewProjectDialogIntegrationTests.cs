@@ -267,6 +267,58 @@ public sealed class NewProjectDialogIntegrationTests
         }
     }
 
+    // The same "Node Project" entry in TypeScript: tsc compiles src into dist with source maps, and "main" is the compiled file,
+    // so F5 debugs it with breakpoints in the .ts sources. Building needs npm and the network, so the project is not built here.
+    [Fact]
+    public async Task NodeProjectTemplate_InTypeScript_CompilesSrcIntoDistWithSourceMaps()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "opendevelop-new-nodeproj-ts-" + Guid.NewGuid().ToString("N"));
+        const string solutionName = "NodeTsSolution";
+        const string projectName = "MyTsApp";
+        try
+        {
+            Assert.True((await _app.InvokeAsync("od.new-solution-dialog")).GetProperty("started").GetBoolean());
+            await WaitForWindowAsync("NewProjectWindow");
+            await WaitForTemplatesAsync("project");
+            var submitted = await _app.InvokeAsync("od.new-solution-dialog.create", "Node Project", projectName, root, solutionName, "", "TypeScript");
+            Assert.True(submitted.GetProperty("submitted").GetBoolean(), submitted.ToString());
+
+            var solutionRoot = Path.Combine(root, solutionName);
+            var projectDirectory = Path.Combine(solutionRoot, projectName);
+            var projectFile = Path.Combine(projectDirectory, projectName + ".nodeproj");
+            var solutionFile = Path.Combine(solutionRoot, solutionName + ".slnx");
+            await WaitForFileAsync(projectFile);
+            await WaitForFileAsync(solutionFile);
+            Assert.Contains("Sdk=\"OpenDevelop.Node.Sdk\"", await File.ReadAllTextAsync(projectFile));
+            using (var package = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(projectDirectory, "package.json"))))
+            {
+                Assert.Equal("mytsapp", package.RootElement.GetProperty("name").GetString());
+                Assert.Equal("dist/index.js", package.RootElement.GetProperty("main").GetString());
+                var scripts = package.RootElement.GetProperty("scripts");
+                Assert.Equal("tsc", scripts.GetProperty("build").GetString());
+                Assert.Equal("node dist/index.js", scripts.GetProperty("start").GetString());
+                Assert.True(package.RootElement.GetProperty("devDependencies").TryGetProperty("typescript", out _));
+            }
+            using (var tsconfig = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(projectDirectory, "tsconfig.json"))))
+            {
+                var options = tsconfig.RootElement.GetProperty("compilerOptions");
+                Assert.True(options.GetProperty("sourceMap").GetBoolean());
+                Assert.Equal("src", options.GetProperty("rootDir").GetString());
+                Assert.Equal("dist", options.GetProperty("outDir").GetString());
+            }
+            Assert.True(File.Exists(Path.Combine(projectDirectory, "src", "index.ts")));
+            Assert.False(File.Exists(Path.Combine(projectDirectory, "index.js")), "The JavaScript variant was created.");
+
+            await WaitForProjectInSolutionAsync(solutionFile, projectFile);
+            Assert.Contains("3de54b07-0b80-49db-aa9f-d3a7e376647a", (await File.ReadAllTextAsync(solutionFile)).ToLowerInvariant());
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.new-solution-dialog.close");
+            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+        }
+    }
+
     // File > New > Solution > "OpenDevelop Extension", then its three item templates, built in the IDE: a second IDE that
     // loads the output (as F5 starts it) shows the generated commands in the Tools menu and runs them.
     [Fact]

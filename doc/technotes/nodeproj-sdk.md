@@ -39,8 +39,13 @@ All in the TypeScriptBinding add-in (in process), except what already exists in 
   (ASP.NET Core server + Vite client) work through the existing `StartMultiple`.
 - New Project's "Node Project" (`TypeScriptBinding/Templates/NodeProject`, a `dotnet new` template declared by
   `NodeProjects.Templates`): a `.nodeproj`, a `package.json` named after the project in lower case with a `start`
-  script, `index.js` and a `.gitignore`. Templates that run `npm create vite` need a download and are left out. The
-  `.slnx` writer gives the new project its `Type` (the binding's GUID), which MSBuild's solution parser needs.
+  script, `index.js` and a `.gitignore`. Its TypeScript variant (`Templates/NodeProjectTypeScript`, the same
+  `groupIdentity`, so the dialog offers one entry with a Language choice) has `src/index.ts` and a `tsconfig.json`
+  that compiles `src` into `dist` with source maps; `package.json` builds with `tsc`, and its `main` and `start` name
+  `dist/index.js`, so F5 debugs the compiled file and breakpoints in the `.ts` sources bind through the maps. The
+  first build runs `npm install` for `typescript` and `@types/node`. Templates that run `npm create vite` need a
+  download and are left out. The `.slnx` writer gives the new project its `Type` (the binding's GUID), which MSBuild's
+  solution parser needs.
 
 ## Phases
 

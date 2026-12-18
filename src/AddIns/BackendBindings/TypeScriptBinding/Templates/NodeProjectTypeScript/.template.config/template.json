@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "OpenDevelop Contributors",
+  "classifications": [ "Node.js", "Console" ],
+  "identity": "OpenDevelop.Templates.Node.Project.TypeScript",
+  "groupIdentity": "OpenDevelop.Templates.Node",
+  "name": "Node Project",
+  "description": "A Node.js program in TypeScript (.nodeproj) that sits in a solution beside .NET projects. Build compiles src with tsc into dist, with source maps, so breakpoints in the .ts files bind.",
+  "shortName": "od-nodeproj",
+  "sourceName": "NodeProject1",
+  "preferNameDirectory": true,
+  "tags": {
+    "language": "TypeScript",
+    "type": "project"
+  },
+  "symbols": {
+    "packageName": {
+      "type": "derived",
+      "valueSource": "name",
+      "valueTransform": "lowerCase",
+      "replaces": "nodeproject1-package"
+    }
+  },
+  "primaryOutputs": [
+    { "path": "NodeProject1.nodeproj" },
+    { "path": "src/index.ts" }
+  ]
+}
