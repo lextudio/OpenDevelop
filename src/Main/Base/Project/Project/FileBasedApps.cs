@@ -171,6 +171,61 @@ namespace ICSharpCode.SharpDevelop.Project
 			return true;
 		}
 
+		/// <summary>The arguments of <c>dotnet build</c> for <paramref name="file"/>; a rebuild ignores what an earlier build left.</summary>
+		public static IReadOnlyList<string> BuildArguments(string file, bool rebuild)
+			=> rebuild ? new[] { "build", file, "--no-incremental" } : new[] { "build", file };
+
+		/// <summary>The app being built by <see cref="TryBuild"/> or <see cref="TryDebug"/>, or null; one build at a time.</summary>
+		public static string Building { get; private set; }
+
+		/// <summary>
+		/// Build menu: builds (or rebuilds) <paramref name="file"/> with <c>dotnet build</c> into the Build output, which also
+		/// gives the editor the build's references (doc/technotes/file-based-apps.md). Tells the user why when it cannot.
+		/// </summary>
+		public static bool TryBuild(string file, bool rebuild)
+		{
+			SD.MainThread.VerifyAccess();
+			if (!Prepare(out var sdk))
+				return false;
+			TaskService.BuildMessageViewCategory.ClearText();
+			BuildReportingAsync(file, sdk, rebuild).FireAndForget();
+			return true;
+		}
+
+		static async Task BuildReportingAsync(string file, DotNetSdkInfo sdk, bool rebuild)
+		{
+			try {
+				if (!await BuildAsync(file, sdk, rebuild).ConfigureAwait(false))
+					await SD.MainThread.InvokeAsync(() => SD.MessageService.ShowError("Building " + Path.GetFileName(file) + " failed; the Build output says why.")).ConfigureAwait(false);
+			} catch (Exception ex) {
+				LoggingService.Warn("Could not build " + file + ".", ex);
+				SD.MainThread.InvokeAsync(() => SD.MessageService.ShowError("Could not build " + Path.GetFileName(file) + ": " + ex.Message)).FireAndForget();
+			}
+		}
+
+		/// <summary>Runs <c>dotnet build</c> on <paramref name="file"/> with the selected SDK; false when it failed or another app build is running.</summary>
+		static async Task<bool> BuildAsync(string file, DotNetSdkInfo sdk, bool rebuild)
+		{
+			string building = await SD.MainThread.InvokeAsync(() => {
+				string running = Building;
+				if (running == null)
+					Building = file;
+				return running;
+			}).ConfigureAwait(false);
+			if (building != null) {
+				await SD.MainThread.InvokeAsync(() => SD.MessageService.ShowWarning(Path.GetFileName(building) + " is still building.")).ConfigureAwait(false);
+				return false;
+			}
+			try {
+				using var build = new ProcessRunner { WorkingDirectory = Path.GetDirectoryName(file) };
+				foreach (var variable in DotNetSdkService.GetEnvironmentVariablesFor(sdk))
+					build.EnvironmentVariables[variable.Key] = variable.Value;
+				return await build.RunInOutputPadAsync(TaskService.BuildMessageViewCategory, sdk.DotnetExecutablePath, BuildArguments(file, rebuild).ToArray()).ConfigureAwait(false) == 0;
+			} finally {
+				await SD.MainThread.InvokeAsync(() => { Building = null; }).ConfigureAwait(false);
+			}
+		}
+
 		/// <summary>F5: builds <paramref name="file"/>, then debugs the program the build produced. Tells the user why when it cannot.</summary>
 		public static bool TryDebug(string file)
 		{
@@ -202,13 +257,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			string name = Path.GetFileName(file);
 			try {
 				var environment = DotNetSdkService.GetEnvironmentVariablesFor(sdk);
-				int exitCode;
-				using (var build = new ProcessRunner { WorkingDirectory = Path.GetDirectoryName(file) }) {
-					foreach (var variable in environment)
-						build.EnvironmentVariables[variable.Key] = variable.Value;
-					exitCode = await build.RunInOutputPadAsync(TaskService.BuildMessageViewCategory, sdk.DotnetExecutablePath, "build", file).ConfigureAwait(false);
-				}
-				if (exitCode != 0) {
+				if (!await BuildAsync(file, sdk, rebuild: false).ConfigureAwait(false)) {
 					await SD.MainThread.InvokeAsync(() => SD.MessageService.ShowError("Building " + name + " failed; the Build output says why.")).ConfigureAwait(false);
 					return;
 				}

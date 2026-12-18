@@ -29,6 +29,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>There is something to run: a solution, or a folder workspace (Node scripts and launch configurations, or C# file-based apps).</summary>
 		internal static ActivationConstraint CanRunWorkspace { get; } = SolutionOpen | ActivationConstraint.ClientContext(ShellContextKey.FolderWorkspaceOpen, "^true$");
 
+		/// <summary>The active document is a C# file-based app.</summary>
+		internal static ActivationConstraint FileBasedAppActive { get; } = ActivationConstraint.ClientContext(ShellContextKey.ActiveFileBasedApp, "^true$");
+
 		/// <summary>A project is the menu's owner, or the current one.</summary>
 		internal static ActivationConstraint ProjectActive { get; } = ActivationConstraint.ClientContext(ClientContextKey.Project.Language, ".");
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Debugging;
@@ -55,6 +56,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>Where the navigation history leads: <c>back</c>, <c>forward</c>.</summary>
 		public static ClientContextKey Navigation => new("OpenDevelop.Navigation");
 
+		/// <summary>"true" when the active document is a C# file-based app (doc/technotes/file-based-apps.md).</summary>
+		public static ClientContextKey ActiveFileBasedApp => new("OpenDevelop.ActiveFileBasedApp");
+
 		/// <summary>Whether the workspace is trusted to build.</summary>
 		public static ClientContextKey CanBuildWorkspace => new("OpenDevelop.CanBuildWorkspace");
 
@@ -100,6 +104,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					&& ExternalDebugSessions.HandlesExecutionCommands(session, SD.Debugger.IsDebugging));
 			if (key == FolderWorkspaceOpen.Name)
 				return Flag(FolderWorkspace.Root != null);
+			if (key == ActiveFileBasedApp.Name)
+				return Flag(ActiveFileBasedAppFile() != null);
 			if (key == Navigation.Name)
 				return (NavigationService.CanNavigateBack ? "back;" : "") + (NavigationService.CanNavigateForwards ? "forward" : "");
 			if (key == CanBuildWorkspace.Name)
@@ -113,6 +119,13 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			if (key == IsWindows.Name)
 				return Flag(OperatingSystem.IsWindows());
 			return null;
+		}
+
+		/// <summary>The file of the active document when it is a C# file-based app, else null.</summary>
+		internal static string ActiveFileBasedAppFile()
+		{
+			string file = SD.Workbench?.ActiveViewContent?.PrimaryFileName?.ToString();
+			return file != null && File.Exists(file) && FileBasedApps.IsEntryPoint(file) ? file : null;
 		}
 
 		static string DocumentState(IWorkbenchWindow window)

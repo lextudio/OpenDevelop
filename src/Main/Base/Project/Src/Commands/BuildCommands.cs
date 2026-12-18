@@ -303,6 +303,47 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		}
 	}
 	
+	/// <summary>
+	/// Build > Build File-Based App: <c>dotnet build</c> on the C# file-based app in the active editor, with the SDK selected in
+	/// Options (doc/technotes/file-based-apps.md). Shown only for such an app; a folder of apps has no solution to build.
+	/// </summary>
+	[Contribution]
+	public class BuildFileBasedApp : MainThreadCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.BuildMenu.BuildFileBasedApp}") {
+			Placements = [
+				ShellPlacements.Build.WithInsertPosition(insertAfter: "Separator1").WithPriority(45).WithVisibleWhen(ShellExtension.FileBasedAppActive),
+			],
+			ItemId = "Build file-based app",
+			Icon = "Icons.16x16.BuildCurrentSelectedProject",
+			EnabledWhen = ShellExtension.FileBasedAppActive & ShellExtension.NotBuilding,
+		};
+
+		protected virtual bool Rebuild => false;
+
+		protected override void Run(IClientContext context)
+		{
+			string file = ICSharpCode.SharpDevelop.Extensibility.ShellContextKey.ActiveFileBasedAppFile();
+			if (file != null)
+				FileBasedAppRunner.TryBuild(file, Rebuild);
+		}
+	}
+
+	/// <summary>Build > Rebuild File-Based App: <see cref="BuildFileBasedApp"/> without reusing what an earlier build left.</summary>
+	[Contribution]
+	public sealed class RebuildFileBasedApp : BuildFileBasedApp
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.BuildMenu.RebuildFileBasedApp}") {
+			Placements = [
+				ShellPlacements.Build.WithInsertPosition(insertAfter: "Separator1").WithPriority(46).WithVisibleWhen(ShellExtension.FileBasedAppActive),
+			],
+			ItemId = "Rebuild file-based app",
+			EnabledWhen = ShellExtension.FileBasedAppActive & ShellExtension.NotBuilding,
+		};
+
+		protected override bool Rebuild => true;
+	}
+
 	/// <summary><see cref="BuildProject"/> in the project's own context menu, whose label need not name the project.</summary>
 	[Contribution]
 	public sealed class BuildProjectFromContextMenu : BuildProject

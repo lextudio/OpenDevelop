@@ -147,6 +147,13 @@ public sealed class FolderWorkspaceTests
     }
 
     [Fact]
+    public void BuildAndRebuildRunDotnetBuildOnTheApp()
+    {
+        Assert.Equal(["build", "/w/app.cs"], FileBasedAppRunner.BuildArguments("/w/app.cs", rebuild: false));
+        Assert.Equal(["build", "/w/app.cs", "--no-incremental"], FileBasedAppRunner.BuildArguments("/w/app.cs", rebuild: true));
+    }
+
+    [Fact]
     public void RunApiAnswersAreReadIntoTheProgramToDebug()
     {
         const string file = "/work/tools/app.cs";

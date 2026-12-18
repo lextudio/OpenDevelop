@@ -26,6 +26,9 @@ is compiled unless `#:include` adds others. References: <https://learn.microsoft
   - Both use the SDK selected in Tools > Options > .NET SDK (or the startup SDK when nothing is selected) with
     `DotNetSdkService.GetEnvironmentVariablesFor`, never another SDK found on the machine, and both demand
     `TrustCapability.RunProgram`: `#:package` restores and `#:sdk` imports MSBuild logic.
+- **Build menu.** With an app in the active editor, Build > Build File-Based App runs `dotnet build <app>` (Rebuild adds
+  `--no-incremental`) into the Build output, with the same SDK and trust rules as F5 (`FileBasedAppRunner.TryBuild`); one
+  app build runs at a time. The items show only for an app (context key `OpenDevelop.ActiveFileBasedApp`).
 - **Editor analysis.** A loose `.cs` file that is an app (the same `#!`/`#:` rule, checked on the editor's text, in
   `CSharpVBLanguageService.FileBasedPrograms.cs`) gets a Roslyn project of its own instead of joining the shared ad-hoc
   "OpenDevelop C#" library: an executable with the `FileBasedProgram` parser feature, nullable annotations and the SDK's
@@ -33,7 +36,7 @@ is compiled unless `#:include` adds others. References: <https://learn.microsoft
   (they were CS9314, CS9298, CS8805 and CS0103). Typing or deleting the first directive moves the file between the two
   projects; when the document is removed (a project adopts the file, or the solution around it closes) its
   project goes too.
-- **References from the build.** Once the SDK has built the app (F5 here, or `dotnet build`/`dotnet run` anywhere), its
+- **References from the build.** Once the SDK has built the app (Build File-Based App or F5 here, or `dotnet build`/`dotnet run` anywhere), its
   project compiles as that build did: the Roslyn host reads the `csc.rsp` the SDK leaves in the app's build folder
   (`<runfile>/<name>-<SHA-256 of the upper-cased full path>`, where `<runfile>` is `dotnet/runfile` under the temporary
   folder on Windows and the local application data folder elsewhere) and takes its references (what `#:package`,
@@ -48,6 +51,7 @@ not a `RunCommand`.
 
 ## Not done yet
 
-- Before its first build an app sees only the .NET the Roslyn host runs on: its `#:package` types are errors until F5 (or a
-  build outside the IDE). There is no Build command for an app yet, and an edited directive is picked up at the next build.
+- Before its first build an app sees only the .NET the Roslyn host runs on: its `#:package` types are errors until it is
+  built, and an edited directive is picked up at the next build. Build errors stay in the Build output; they are not
+  parsed into the Error List.
 - Script arguments, `<app>.run.json` launch profiles, a New File template and Convert to Project (`dotnet project convert`).
