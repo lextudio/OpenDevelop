@@ -479,6 +479,16 @@ The main window's focus scope (`FocusManager.FocusedElement`) still points at th
 closing the 10 MB text file, its 254,177 `DocumentLine` objects and the 20 MB string were still
 reachable: about 80 MB until the next file is opened.
 
+Partly fixed since: `CodeEditor.DisposeTextEditor` takes the document out of the control, which
+frees what hangs on the text view's document at once (managed heap after closing the 10 MB file:
+196.0 MB before, 173.9 MB after). The editor object itself and, through its fields
+(`CodeEditor.vsTextBuffer`, `LanguageServerDecorations.document`), the document lines and the 20 MB
+string are still reachable. Clearing the window's focus scope in an experiment removed that root
+and uncovered a second one: an entry keyed by the `CodeEditorView` and one keyed by its `TextArea`
+in the static map of `MS.Internal.ComponentModel.DependencyObjectPropertyDescriptor`
+(`PropertyChangeTracker`), the same map that holds one entry per menu item (about 2,300). Which
+binding adds them is not found yet; it is LibreWPF-side work, so the focus change was not kept.
+
 **L3. Roslyn buffers are not released on close (code audit).** `RemoteLanguageService` does not
 implement `ILanguageServiceDocumentLifecycle`, so `LanguageServiceRegistry.NotifyDocumentClosed`
 does nothing for C# and VB. `buffers` keeps one full string per file ever opened until the solution

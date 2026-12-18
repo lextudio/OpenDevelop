@@ -481,6 +481,11 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			if (highlighter != null)
 				highlighter.Dispose();
 			textEditor.Dispose();
+			// The last closed editor stays reachable until another one is opened (the window's focus scope and a
+			// property-change tracker still point at its text area; doc/technotes/avalonedit-performance.md, leak L2).
+			// Taking the document out of the control lets the height tree, the visual lines and what else hangs on
+			// the text view's document go at once: 22 MB of the 80 MB a closed 10 MB file kept.
+			textEditor.Document = null;
 		}
 		
 		void TextAreaContextMenuOpening(object sender, ContextMenuEventArgs e)
