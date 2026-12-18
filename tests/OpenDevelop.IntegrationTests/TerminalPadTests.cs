@@ -859,22 +859,23 @@ public sealed class TerminalPadTests
 
 			// Nothing selected: the caret's line runs (line 2 starts at offset 21).
 			Assert.True((await app.InvokeAsync("od.file.set-caret-offset", script, 24)).GetProperty("success").GetBoolean());
-			var line = await app.InvokeAsync("od.terminal.send-from-editor");
-			Assert.Equal("echo from-editor-two", line.GetProperty("sent").GetString());
+			var line = await SendToTerminalAsync();
+			Assert.True(line.GetProperty("ran").GetBoolean(), line.ToString());
 			await WaitForLineAsync("from-editor-two"); // the output line; the echoed command line is "echo from-editor-two"
 			Assert.DoesNotContain("from-editor-one", Lines(await app.InvokeAsync("od.terminal.text")));
 
 			// A selection of two lines runs both, one after the other.
-			var selection = await app.InvokeAsync("od.terminal.send-from-editor", 42, "echo multi-a\necho multi-b".Length);
-			Assert.Contains("echo multi-a", selection.GetProperty("sent").GetString(), StringComparison.Ordinal);
-			Assert.Contains("echo multi-b", selection.GetProperty("sent").GetString(), StringComparison.Ordinal);
+			var selected = await app.InvokeAsync("od.editor.select", 42, "echo multi-a\necho multi-b".Length);
+			Assert.Equal("echo multi-a\necho multi-b", selected.GetProperty("selectedText").GetString());
+			var selection = await SendToTerminalAsync();
+			Assert.True(selection.GetProperty("ran").GetBoolean(), selection.ToString());
 			await WaitForLineAsync("multi-a");
 			await WaitForLineAsync("multi-b");
 
-			// No editor, nothing to send.
+			// No editor: the command is disabled.
 			await app.InvokeAsync("od.close-all-document-views");
-			var none = await app.InvokeAsync("od.terminal.send-from-editor");
-			Assert.Equal(JsonValueKind.Null, none.GetProperty("sent").ValueKind);
+			var none = await SendToTerminalAsync();
+			Assert.False(none.GetProperty("ran").GetBoolean(), none.ToString());
 			await app.InvokeAsync("od.terminal.kill");
 		}
 		finally
@@ -882,6 +883,10 @@ public sealed class TerminalPadTests
 			await app.InvokeAsync("od.close-all-document-views");
 			File.Delete(script);
 		}
+
+		// Edit > Send to Terminal, as the menu runs it.
+		Task<JsonElement> SendToTerminalAsync() => app.InvokeAsync("od.menu.invoke-path",
+			"/SharpDevelop/Workbench/MainMenu/Edit", "OpenDevelop.Terminal.SendToTerminalCommand");
 	}
 
 	[Fact]

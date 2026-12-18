@@ -47,5 +47,18 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				canUndo = textArea.Document.UndoStack.CanUndo,
 			});
 		}
+
+		[DevFlowAction("od.editor.select", Description = "Select length characters from the document offset start in the active text editor, as dragging over them does (the caret goes to the end of the selection), and report the selected text and the caret; length 0 only moves the caret")]
+		public static string Select(int start, int length)
+		{
+			var editor = SD.Workbench.ActiveViewContent?.GetService(typeof(ITextEditor)) as ITextEditor;
+			if (editor == null)
+				return JsonSerializer.Serialize(new { success = false, error = "No active text editor." });
+			int documentLength = editor.Document.TextLength;
+			if (start < 0 || length < 0 || start + length > documentLength)
+				return JsonSerializer.Serialize(new { success = false, error = $"The range {start}+{length} is outside the document ({documentLength} characters)." });
+			editor.Select(start, length);
+			return JsonSerializer.Serialize(new { success = true, selectedText = editor.SelectedText, caretOffset = editor.Caret.Offset });
+		}
 	}
 }
