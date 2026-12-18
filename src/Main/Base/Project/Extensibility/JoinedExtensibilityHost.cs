@@ -96,6 +96,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public Task SetDiagnosticsAsync(string reporterName, string filePath, IReadOnlyList<OpenDevelop.Extensibility.Languages.DocumentDiagnostic> diagnostics, CancellationToken cancellationToken) => Run(() => inner.SetDiagnosticsAsync(reporterName, filePath, diagnostics, cancellationToken));
 		public Task OpenTerminalAsync(TerminalRequest request, CancellationToken cancellationToken) => Run(() => inner.OpenTerminalAsync(request, cancellationToken));
 		public Task<bool> SendTerminalTextAsync(string sessionKey, string text, CancellationToken cancellationToken) => Run(() => inner.SendTerminalTextAsync(sessionKey, text, cancellationToken));
+		public Task SetLanguageServerSettingsAsync(string languageId, string settings, CancellationToken cancellationToken) => Run(() => inner.SetLanguageServerSettingsAsync(languageId, settings, cancellationToken));
 		public Task AttachDebuggerAsync(int processId, CancellationToken cancellationToken) => Run(() => inner.AttachDebuggerAsync(processId, cancellationToken));
 		public Task StartDebugAdapterAsync(OpenDevelop.Extensibility.Shell.DebugAdapterLaunch launch, CancellationToken cancellationToken) => Run(() => inner.StartDebugAdapterAsync(launch, cancellationToken));
 		public Task<string> ShowFolderPickerAsync(string title, string initialDirectory, CancellationToken cancellationToken) => Run(() => inner.ShowFolderPickerAsync(title, initialDirectory, cancellationToken));

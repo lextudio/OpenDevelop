@@ -1137,6 +1137,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                 await rpc.NotifyWithParameterObjectAsync("initialized", new { }).ConfigureAwait(false);
                 // Servers that read their settings only when told (PowerShell Editor Services) otherwise run with all of them
                 // unset, which is not their documented defaults.
+                int settingsVersion = _spec.SettingsVersion;
                 if (_spec.Settings is { } settings)
                     await rpc.NotifyWithParameterObjectAsync("workspace/didChangeConfiguration", new { settings }).ConfigureAwait(false);
 
@@ -1177,6 +1178,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                 // caller genuinely waits on _startGate until the handshake is complete, closing
                 // the client-side half of the race outright.
                 _rpc = rpc;
+                // Settings replaced since they were pushed above found no connection to tell (LspServiceManager.SetSettings).
+                if (_spec.SettingsVersion != settingsVersion)
+                    await NotifySettingsChangedAsync().ConfigureAwait(false);
                 return true;
             }
             finally

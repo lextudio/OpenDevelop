@@ -43,9 +43,26 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 
         /// <summary>
         /// The server's settings, a JSON object of sections: sent in <c>workspace/didChangeConfiguration</c> right after
-        /// <c>initialized</c>, and read for the server's <c>workspace/configuration</c> requests. Null for none.
+        /// <c>initialized</c>, and read for the server's <c>workspace/configuration</c> requests. Null for none. Replaced
+        /// while servers run by <see cref="LspServiceManager.SetSettings"/>; a running server shares its spec with the
+        /// registry, so both see the new value.
         /// </summary>
-        public JsonElement? Settings { get; init; }
+        public JsonElement? Settings
+        {
+            get => (JsonElement?)System.Threading.Volatile.Read(ref _settings);
+            set
+            {
+                System.Threading.Volatile.Write(ref _settings, value);
+                System.Threading.Interlocked.Increment(ref _settingsVersion);
+            }
+        }
+
+        /// <summary>Changes each time <see cref="Settings"/> is set.</summary>
+        internal int SettingsVersion => System.Threading.Volatile.Read(ref _settingsVersion);
+        int _settingsVersion;
+
+        // Boxed so that a reader on another thread never sees half of a replaced value.
+        object _settings;
 
         /// <summary>Optional server-to-client requests handled by a language-specific adapter.</summary>
         public IReadOnlyDictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>> ClientRequestHandlers { get; init; }
@@ -162,6 +179,13 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             spec ??= GetCompanionsForFile(fileName, null).FirstOrDefault();
             return spec != null;
         }
+
+        /// <summary>Every registered spec: main servers by extension and pattern, and companions.</summary>
+        public IEnumerable<LspServerLaunchSpec> AllSpecs()
+            => _specsByExtension.Values
+                .Concat(_specsByPattern.Values.Select(entry => entry.Spec))
+                .Concat(_companions.Values.SelectMany(list => list))
+                .Distinct();
 
         public bool TryGetLaunchSpec(string extension, out LspServerLaunchSpec spec)
         {

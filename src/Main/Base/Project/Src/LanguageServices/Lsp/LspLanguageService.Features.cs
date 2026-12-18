@@ -339,6 +339,20 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 			return new { tabSize = options?.IndentationSize ?? 4, insertSpaces = options?.ConvertTabsToSpaces ?? true };
 		}
 
+		/// <summary>The language id of the server's spec.</summary>
+		public string LanguageId => _spec.LanguageId;
+
+		/// <summary>
+		/// Sends the spec's current settings in <c>workspace/didChangeConfiguration</c>. A server that is not running yet needs
+		/// nothing: it gets them right after <c>initialized</c>.
+		/// </summary>
+		public async Task NotifySettingsChangedAsync()
+		{
+			if (_unavailable || _rpc is not { } rpc || _spec.Settings is not { } settings)
+				return;
+			await rpc.NotifyWithParameterObjectAsync("workspace/didChangeConfiguration", new { settings }).ConfigureAwait(false);
+		}
+
 		public async Task NotifySavedAsync(string fileName)
 		{
 			if (!_wantsSaves || _unavailable || _rpc is null)

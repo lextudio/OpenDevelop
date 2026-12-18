@@ -23,9 +23,9 @@ public sealed class LspFeatureTests : IAsyncLifetime
 		service = await StartAsync(null);
 	}
 
-	async Task<LspLanguageService> StartAsync(JsonElement? settings)
+	async Task<LspLanguageService> StartAsync(JsonElement? settings, LspServerLaunchSpec? spec = null)
 	{
-		var started = new LspLanguageService(new LspServerLaunchSpec("test", node, null, Path.Combine(AppContext.BaseDirectory, "LspFeatureFixture.js")) {
+		var started = new LspLanguageService(spec ?? new LspServerLaunchSpec("test", node, null, Path.Combine(AppContext.BaseDirectory, "LspFeatureFixture.js")) {
 			Settings = settings,
 		}, new Uri(Path.GetTempPath()).AbsoluteUri);
 		await started.UpsertDocumentAsync(Document, Text, token);
@@ -169,6 +169,28 @@ public sealed class LspFeatureTests : IAsyncLifetime
 		Assert.Equal(settings.GetRawText(), asked.GetProperty("settings").GetRawText());
 		// a, a.x (a dotted section is a nested one), b (missing) and no section (all of them).
 		Assert.Equal("[{\"x\":1,\"y\":\"two\"},1,null," + settings.GetRawText() + "]", asked.GetProperty("configuration").GetRawText());
+	}
+
+	[Fact]
+	public async Task ChangedSettingsAreToldToTheRunningServer()
+	{
+		var spec = new LspServerLaunchSpec("test", node, null, Path.Combine(AppContext.BaseDirectory, "LspFeatureFixture.js")) {
+			Settings = JsonSerializer.SerializeToElement(new { a = 1 }),
+		};
+		await using var server = await StartAsync(null, spec);
+		await AskedAsync(server);
+
+		// LspServiceManager.SetSettings replaces the shared spec's settings, then tells each running server.
+		var changed = JsonSerializer.SerializeToElement(new { a = 2 });
+		spec.Settings = changed;
+		await server.NotifySettingsChangedAsync();
+		string? told = null;
+		for (int i = 0; i < 100 && told != changed.GetRawText(); i++) {
+			told = (await AskedAsync(server)).GetProperty("settings").GetRawText();
+			if (told != changed.GetRawText())
+				await Task.Delay(50, token);
+		}
+		Assert.Equal(changed.GetRawText(), told);
 	}
 
 	[Theory]

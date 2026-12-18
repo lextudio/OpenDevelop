@@ -943,6 +943,7 @@ OpenDevelop.Extensibility.Languages.LanguageServerProviderConfiguration.ServerNa
 OpenDevelop.Extensibility.Languages.LanguagesExtensibility
 OpenDevelop.Extensibility.Languages.LanguagesExtensibility.GetDiagnosticsReporter(string! name) -> OpenDevelop.Extensibility.Languages.DiagnosticsReporter!
 OpenDevelop.Extensibility.Languages.LanguagesExtensibility.RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration! registration, OpenDevelop.Extensibility.Languages.ILanguageServerClient! client, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguagesExtensibility.SetLanguageServerSettingsAsync(string! languageId, string! settings, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 OpenDevelop.Extensibility.Languages.LanguagesExtensibility.RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration! registration, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 OpenDevelop.Extensibility.Languages.ServerInitializationResult
 OpenDevelop.Extensibility.Languages.ServerInitializationResult.Failed = 1 -> OpenDevelop.Extensibility.Languages.ServerInitializationResult

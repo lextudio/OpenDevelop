@@ -83,6 +83,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task SetClipboardTextAsync(string text, CancellationToken cancellationToken);
 		Task OpenTerminalAsync(Shell.TerminalRequest request, CancellationToken cancellationToken);
 		Task<bool> SendTerminalTextAsync(string sessionKey, string text, CancellationToken cancellationToken);
+		Task SetLanguageServerSettingsAsync(string languageId, string settings, CancellationToken cancellationToken);
 		Task AttachDebuggerAsync(int processId, CancellationToken cancellationToken);
 		Task StartDebugAdapterAsync(Shell.DebugAdapterLaunch launch, CancellationToken cancellationToken);
 		Task<string?> ShowFolderPickerAsync(string title, string? initialDirectory, CancellationToken cancellationToken);

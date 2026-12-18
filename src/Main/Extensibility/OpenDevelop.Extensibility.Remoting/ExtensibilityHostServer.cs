@@ -458,6 +458,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<bool> SendTerminalTextAsync(string sessionKey, string text, CancellationToken cancellationToken)
 			=> Call(() => host.SendTerminalTextAsync(sessionKey, text, cancellationToken));
 
+		public Task SetLanguageServerSettingsAsync(string languageId, string settings, CancellationToken cancellationToken)
+			=> Call(() => host.SetLanguageServerSettingsAsync(languageId, settings, cancellationToken));
+
 		public Task AttachDebuggerAsync(int processId, CancellationToken cancellationToken)
 			=> Call(() => host.AttachDebuggerAsync(processId, cancellationToken));
 

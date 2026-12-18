@@ -1151,6 +1151,14 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return terminal.SendText(sessionKey, text);
 		}
 
+		public Task SetLanguageServerSettingsAsync(string languageId, string settings, CancellationToken cancellationToken)
+		{
+			cancellationToken.ThrowIfCancellationRequested();
+			var element = System.Text.Json.JsonDocument.Parse(settings).RootElement.Clone();
+			ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspServiceManager.SetSettings(languageId, element);
+			return Task.CompletedTask;
+		}
+
 		public Task<string> ShowFolderPickerAsync(string title, string initialDirectory, CancellationToken cancellationToken)
 		{
 			return SD.MainThread.InvokeAsync(() => {

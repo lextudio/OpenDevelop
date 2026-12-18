@@ -137,7 +137,7 @@ namespace OpenDevelop.Extensibility.Languages
 			}
 		}
 
-		static void RequireJsonObject(string? json, string what)
+		internal static void RequireJsonObject(string? json, string what)
 		{
 			if (json == null)
 				return;
@@ -400,6 +400,23 @@ namespace OpenDevelop.Extensibility.Languages
 				throw new ArgumentException("A language server client needs the requests or notifications it answers.");
 			cancellationToken.ThrowIfCancellationRequested();
 			return extensibility.Host.RegisterLanguageServerAsync(registration, client, cancellationToken);
+		}
+
+		/// <summary>
+		/// Replaces the <see cref="LanguageServerRegistration.Settings"/> of the language servers registered for
+		/// <paramref name="languageId"/> (a JSON object of sections), and tells the running ones in LSP's
+		/// <c>workspace/didChangeConfiguration</c>; servers started later get the new settings. Call it when the user changes
+		/// an option the settings come from.
+		/// </summary>
+		[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
+		public Task SetLanguageServerSettingsAsync(string languageId, string settings, CancellationToken cancellationToken)
+		{
+			if (string.IsNullOrWhiteSpace(languageId))
+				throw new ArgumentException("A language server needs a language id.", nameof(languageId));
+			ArgumentNullException.ThrowIfNull(settings);
+			LanguageServerRegistration.RequireJsonObject(settings, "settings");
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.SetLanguageServerSettingsAsync(languageId, settings, cancellationToken);
 		}
 
 		/// <summary>

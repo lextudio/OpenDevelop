@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
+using System.Text.Json;
 using System.Threading.Tasks;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Project;
@@ -196,6 +197,26 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 			lock (syncRoot) {
 				registry.RegisterFileNamePattern(pattern, spec);
 			}
+		}
+
+		/// <summary>
+		/// Replaces the settings of every registered server of <paramref name="languageId"/>, and tells the running ones in
+		/// <c>workspace/didChangeConfiguration</c>. Returns how many running servers were told.
+		/// </summary>
+		public static int SetSettings(string languageId, JsonElement settings)
+		{
+			LspLanguageService[] running;
+			lock (syncRoot) {
+				foreach (var spec in registry.AllSpecs())
+					if (string.Equals(spec.LanguageId, languageId, StringComparison.OrdinalIgnoreCase))
+						spec.Settings = settings;
+				running = services.Values.Where(service => string.Equals(service.LanguageId, languageId, StringComparison.OrdinalIgnoreCase)).ToArray();
+			}
+			foreach (var service in running)
+				service.NotifySettingsChangedAsync().ContinueWith(
+					t => LoggingService.Warn("LspServiceManager: telling a language server its new settings failed: " + t.Exception?.GetBaseException().Message),
+					TaskContinuationOptions.OnlyOnFaulted);
+			return running.Length;
 		}
 
 		public static LspLanguageService GetService(string fileName)

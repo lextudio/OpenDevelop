@@ -313,6 +313,10 @@ namespace OpenDevelop.Extensibility.Hosting
 		/// <summary>Serves files with the registration's extensions from its language server for the rest of the session.</summary>
 		Task RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, CancellationToken cancellationToken);
 
+		/// <summary>New settings (a JSON object) for the language servers of a language id, told to the running ones.</summary>
+		Task SetLanguageServerSettingsAsync(string languageId, string settings, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host does not run language servers.");
+
 		/// <summary>A language server whose client requests and notifications <paramref name="client"/> answers.</summary>
 		Task RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, OpenDevelop.Extensibility.Languages.ILanguageServerClient client, CancellationToken cancellationToken)
 			=> throw new NotSupportedException("This host does not pass language server requests to extensions.");
