@@ -63,7 +63,15 @@ namespace ICSharpCode.UnitTesting
 				AddProject(project);
 			}
 			SD_ParserService_LoadSolutionProjectsThread_Finished(null, null);
+			// A folder workspace has no project: an extension's test provider for the folder gives it a root of its own.
+			if (FolderWorkspace.Root is { } folder && ICSharpCode.SharpDevelop.Extensibility.ExtensionTestProvider.FindForFolder(folder) is { } provider) {
+				folderTests = new Providers.ExtensionTestProject(folder, provider);
+				NestedTestCollection.Add(folderTests);
+			}
 		}
+
+		/// <summary>The tests of the open folder workspace, or null.</summary>
+		Providers.ExtensionTestProject folderTests;
 		
 		public override string DisplayName {
 			get { return resourceService.GetString("ICSharpCode.UnitTesting.AllTestsTreeNode.Text"); }
@@ -97,6 +105,8 @@ namespace ICSharpCode.UnitTesting
 			foreach (var listener in changeListeners)
 				listener.Stop();
 			changeListeners.Clear();
+			folderTests?.Dispose();
+			folderTests = null;
 		}
 		
 		public IEnumerable<ITest> GetTestsForEntity(IEntity entity)

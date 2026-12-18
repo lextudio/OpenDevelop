@@ -3893,3 +3893,5 @@ abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineComple
 [ODEXT003]static OpenDevelop.Extensibility.Testing.TestRunContext.operator !=(OpenDevelop.Extensibility.Testing.TestRunContext? left, OpenDevelop.Extensibility.Testing.TestRunContext? right) -> bool
 [ODEXT003]static OpenDevelop.Extensibility.Testing.TestRunContext.operator ==(OpenDevelop.Extensibility.Testing.TestRunContext? left, OpenDevelop.Extensibility.Testing.TestRunContext? right) -> bool
 [ODEXT003]static OpenDevelop.Extensibility.Testing.TestingExtensibilityExtensions.Testing(this OpenDevelop.Extensibility.OpenDevelopExtensibility! extensibility) -> OpenDevelop.Extensibility.Testing.TestingExtensibility!
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestProviderConfiguration.FolderMarkers.get -> System.Collections.Generic.IReadOnlyList<string!>!
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestProviderConfiguration.FolderMarkers.init -> void

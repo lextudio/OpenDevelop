@@ -33,12 +33,26 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		readonly Func<Type> findType;
 		readonly string[] projectExtensions;
+		readonly string[] folderMarkers;
 
-		public ExtensionTestProvider(Func<Type> findType, string displayName, string projectExtensions)
+		public ExtensionTestProvider(Func<Type> findType, string displayName, string projectExtensions, string folderMarkers = null)
 		{
 			this.findType = findType ?? throw new ArgumentNullException(nameof(findType));
 			DisplayName = displayName ?? string.Empty;
 			this.projectExtensions = (projectExtensions ?? string.Empty).Split(';', StringSplitOptions.RemoveEmptyEntries);
+			this.folderMarkers = (folderMarkers ?? string.Empty).Split(';', StringSplitOptions.RemoveEmptyEntries);
+		}
+
+		/// <summary>Whether the provider serves the folder workspace <paramref name="folder"/>: it has one of the provider's markers.</summary>
+		public bool AppliesToFolder(string folder)
+			=> folderMarkers.Length > 0 && ICSharpCode.SharpDevelop.Project.FolderWorkspace.FindMarker(folder, folderMarkers) != null;
+
+		/// <summary>The provider for the folder workspace <paramref name="folder"/>, or null.</summary>
+		public static ExtensionTestProvider FindForFolder(string folder)
+		{
+			if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder))
+				return null;
+			return AddInTree.BuildItems<ExtensionTestProvider>(AddInPath, null, false).FirstOrDefault(p => p.AppliesToFolder(folder));
 		}
 
 		/// <summary>The test framework's name, such as pytest.</summary>
@@ -93,6 +107,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	/// <attribute name="class" use="required">Name of the TestProvider class.</attribute>
 	/// <attribute name="displayName" use="required">The test framework's name.</attribute>
 	/// <attribute name="projectExtensions" use="required">Semicolon-separated project file extensions, with their dots.</attribute>
+	/// <attribute name="folderMarkers" use="optional">Semicolon-separated file names that make a folder workspace the provider's.</attribute>
 	/// <usage>Only in /SharpDevelop/UnitTesting/TestProviders</usage>
 	/// <returns>An ExtensionTestProvider.</returns>
 #pragma warning disable OD0001 // The IDE's own codon, written by the manifest generator.
@@ -107,7 +122,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return new ExtensionTestProvider(
 				() => codon.AddIn.FindType(codon["class"]) ?? throw new InvalidOperationException("Cannot find the class of test provider " + codon.Id),
 				codon.Properties["displayName"],
-				codon.Properties["projectExtensions"]);
+				codon.Properties["projectExtensions"],
+				codon.Properties["folderMarkers"]);
 		}
 	}
 }

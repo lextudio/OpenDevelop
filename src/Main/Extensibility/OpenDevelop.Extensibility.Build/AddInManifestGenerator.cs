@@ -758,7 +758,8 @@ namespace OpenDevelop.Extensibility.Build
 						new XAttribute("id", type.FullName!),
 						new XAttribute("class", type.FullName!),
 						new XAttribute("displayName", configuration.DisplayName),
-						new XAttribute("projectExtensions", string.Join(";", configuration.ProjectExtensions))));
+						new XAttribute("projectExtensions", string.Join(";", configuration.ProjectExtensions)),
+						new XAttribute("folderMarkers", string.Join(";", configuration.FolderMarkers))));
 				}
 				paths.Add((TestProvidersPath, providers));
 			}

@@ -855,7 +855,9 @@ public class AddInManifestGeneratorTests
 	[Contribution]
 	public sealed class TestTestProvider : OpenDevelop.Extensibility.Testing.TestProvider
 	{
-		public override OpenDevelop.Extensibility.Testing.TestProviderConfiguration TestProviderConfiguration => new("gentest", ".gtproj", ".gt2proj");
+		public override OpenDevelop.Extensibility.Testing.TestProviderConfiguration TestProviderConfiguration => new("gentest", ".gtproj", ".gt2proj") {
+			FolderMarkers = ["gt.toml", "gt.ini"],
+		};
 
 		public override Task<IReadOnlyList<OpenDevelop.Extensibility.Testing.TestItem>> DiscoverTestsAsync(OpenDevelop.Extensibility.Testing.TestDiscoveryContext context, CancellationToken cancellationToken)
 			=> throw new NotSupportedException();
@@ -869,10 +871,25 @@ public class AddInManifestGeneratorTests
 	{
 		Assert.Equal(ExtensionTestProvider.AddInPath, AddInManifestGenerator.TestProvidersPath);
 		XElement codon = Assert.Single(Generate().Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.TestProvidersPath).Elements("TestProvider"));
-		Assert.Equal((typeof(TestTestProvider).FullName, "gentest", ".gtproj;.gt2proj"),
-			((string?)codon.Attribute("class"), (string?)codon.Attribute("displayName"), (string?)codon.Attribute("projectExtensions")));
+		Assert.Equal((typeof(TestTestProvider).FullName, "gentest", ".gtproj;.gt2proj", "gt.toml;gt.ini"),
+			((string?)codon.Attribute("class"), (string?)codon.Attribute("displayName"), (string?)codon.Attribute("projectExtensions"), (string?)codon.Attribute("folderMarkers")));
 
-		var provider = new ExtensionTestProvider(() => typeof(TestTestProvider), (string?)codon.Attribute("displayName"), (string?)codon.Attribute("projectExtensions"));
+		var provider = new ExtensionTestProvider(() => typeof(TestTestProvider), (string?)codon.Attribute("displayName"), (string?)codon.Attribute("projectExtensions"),
+			(string?)codon.Attribute("folderMarkers"));
+		// A folder workspace is the provider's when its top level has a marker.
+		string folder = Directory.CreateTempSubdirectory("od-testprovider-").FullName;
+		try {
+			Assert.False(provider.AppliesToFolder(folder));
+			Directory.CreateDirectory(Path.Combine(folder, "sub"));
+			File.WriteAllText(Path.Combine(folder, "sub", "gt.toml"), "");
+			Assert.False(provider.AppliesToFolder(folder));
+			File.WriteAllText(Path.Combine(folder, "gt.ini"), "");
+			Assert.True(provider.AppliesToFolder(folder));
+			Assert.False(new ExtensionTestProvider(() => typeof(TestTestProvider), "gentest", ".gtproj").AppliesToFolder(folder));
+		} finally {
+			Directory.Delete(folder, true);
+		}
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Testing.TestProviderConfiguration("x", ".p") { FolderMarkers = ["a/b.toml"] });
 		Assert.True(provider.AppliesTo("/p/A.GTPROJ"));
 		Assert.True(provider.AppliesTo("/p/A.gt2proj"));
 		Assert.False(provider.AppliesTo("/p/A.csproj"));

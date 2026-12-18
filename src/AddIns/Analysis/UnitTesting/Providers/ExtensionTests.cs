@@ -27,10 +27,14 @@ namespace ICSharpCode.UnitTesting.Providers
 				?? throw new InvalidOperationException("No extension test provider serves " + project.FileName));
 	}
 
-	/// <summary>A project whose tests an extension discovers and runs: the tree is what the provider last discovered.</summary>
+	/// <summary>
+	/// A project, or a folder workspace, whose tests an extension discovers and runs: the tree is what the provider last
+	/// discovered.
+	/// </summary>
 	public sealed class ExtensionTestProject : TestBase, ITestProject, IDisposable
 	{
 		readonly IProject project;
+		readonly string path;
 		CancellationTokenSource discovery;
 		Task discoveryTask = Task.CompletedTask;
 		bool disposed;
@@ -38,6 +42,17 @@ namespace ICSharpCode.UnitTesting.Providers
 		public ExtensionTestProject(IProject project, ExtensionTestProvider provider)
 		{
 			this.project = project ?? throw new ArgumentNullException(nameof(project));
+			path = project.FileName;
+			Provider = provider ?? throw new ArgumentNullException(nameof(provider));
+			BindResultToCompositeResultOfNestedTests();
+			ExtensionTestProvider.TestsInvalidated += OnTestsInvalidated;
+		}
+
+		/// <summary>The tests of the folder workspace <paramref name="folder"/>, which has no project.</summary>
+		public ExtensionTestProject(string folder, ExtensionTestProvider provider)
+		{
+			ArgumentException.ThrowIfNullOrEmpty(folder);
+			path = System.IO.Path.TrimEndingDirectorySeparator(System.IO.Path.GetFullPath(folder));
 			Provider = provider ?? throw new ArgumentNullException(nameof(provider));
 			BindResultToCompositeResultOfNestedTests();
 			ExtensionTestProvider.TestsInvalidated += OnTestsInvalidated;
@@ -45,9 +60,13 @@ namespace ICSharpCode.UnitTesting.Providers
 
 		public ExtensionTestProvider Provider { get; }
 
+		/// <summary>The project; null for a folder workspace.</summary>
 		public IProject Project => project;
 
-		public override string DisplayName => project.Name;
+		/// <summary>What the provider is given: the project file's full path, or the folder workspace's.</summary>
+		public string Path => path;
+
+		public override string DisplayName => project?.Name ?? System.IO.Path.GetFileName(path);
 
 		public override ITestProject ParentProject => this;
 
@@ -82,12 +101,12 @@ namespace ICSharpCode.UnitTesting.Providers
 		{
 			IReadOnlyList<TestItem> items;
 			try {
-				items = await Provider.DiscoverAsync(project.FileName, source.Token);
+				items = await Provider.DiscoverAsync(path, source.Token);
 			} catch (OperationCanceledException) when (source.IsCancellationRequested) {
 				return;
 			} catch (Exception ex) {
 				// The tree keeps what it had: an import error in one file should not empty the pad.
-				LoggingService.Warn($"{Provider.DisplayName} could not discover the tests of {project.FileName}", ex);
+				LoggingService.Warn($"{Provider.DisplayName} could not discover the tests of {path}", ex);
 				DiscoveryError = ex.Message;
 				return;
 			}
@@ -99,7 +118,7 @@ namespace ICSharpCode.UnitTesting.Providers
 
 		void OnTestsInvalidated(object sender, string projectPath)
 		{
-			if (FileUtility.IsEqualFileName(projectPath, project.FileName))
+			if (projectPath != null && FileUtility.IsEqualFileName(System.IO.Path.TrimEndingDirectorySeparator(projectPath), path))
 				SD.MainThread.InvokeAsyncAndForget(() => { if (!disposed) RefreshAsync(CancellationToken.None); });
 		}
 
@@ -326,7 +345,7 @@ namespace ICSharpCode.UnitTesting.Providers
 				}
 			}
 			try {
-				await project.Provider.RunAsync(project.Project.FileName, ids, debug, Report, cancellationToken).ConfigureAwait(false);
+				await project.Provider.RunAsync(project.Path, ids, debug, Report, cancellationToken).ConfigureAwait(false);
 			} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
 				throw;
 			} catch (Exception ex) {

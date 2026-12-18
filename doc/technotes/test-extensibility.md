@@ -1,6 +1,6 @@
 # Test providers: other languages in the Unit Tests pad
 
-Status: implemented for project files (`.pyproj` through PythonBinding's pytest provider). Every type below is new and
+Status: implemented for project files (`.pyproj`) and folder workspaces, through PythonBinding's pytest provider. Every type below is new and
 OpenDevelop-only, so it is marked `[Experimental(ODEXT003)]`: Visual Studio's extensibility has no test API (VS plugs
 test frameworks in as VSTest/MTP adapters inside the test process, which does not fit a Python or JavaScript runner).
 .NET tests stay on Microsoft.Testing.Platform (`MtpTestFramework`); this API is for the other languages.
@@ -11,7 +11,7 @@ A Keystone extension (out of process) makes the tests of its language appear and
 next to the MTP projects: the same tree, result icons and roll-up, Run/Debug/Run Failed commands, Output and Error List.
 The first user is PythonBinding (pytest); the shape should also fit unittest, Jest/Vitest and Go.
 
-Not in this version: folder workspaces (see the open questions), code coverage and profiling (`ITest`-based commands stay
+Not in this version: code coverage and profiling (`ITest`-based commands stay
 .NET only), CodeLens on test methods, and continuous/watch runs.
 
 ## API (`OpenDevelop.Extensibility.Testing`, `Testing.cs`)
@@ -24,6 +24,7 @@ its `[Contribution]` attribute.
 public sealed class TestProviderConfiguration
 {
     public TestProviderConfiguration(string displayName, params string[] projectExtensions); // "pytest", ".pyproj"
+    public IReadOnlyList<string> FolderMarkers { get; init; }   // "pyproject.toml": folder workspaces it serves
 }
 
 public abstract class TestProvider : ExtensionPart
@@ -55,6 +56,8 @@ extensibility.Testing().InvalidateTestsAsync(projectPath, ct);   // the tests ch
 - `Id` is the provider's own address, opaque to the IDE; it must be stable across discoveries so a node keeps its
   result. For pytest it is what pytest selects by: a folder or file path, a node id, or a parameterized test's node id
   without its parameters.
+- `ProjectPath` is a project file's full path, or a folder workspace's when the folder (File > Open > Folder) has one of the
+  provider's `FolderMarkers` at its top level.
 - An empty `TestIds` runs the whole project; otherwise they are the outermost selected items.
 - `Errored` (a setup or collection error) shows as failed. A result whose id the tree lacks (a case made at run time) is
   added under the node whose id is the longest start of it. A selected test with no result when the run ends is failed.
@@ -75,7 +78,7 @@ TestProvider        <-- DiscoverTestsWithAsync / RunTestsWithAsync (IExtensionPr
 ITestResultSink     -- IExtensibilityHost.ReportTestRunEventAsync(TestRunEventInfo{RunId}) -->  ExtensionTestProvider.Dispatch
 ```
 
-- Build time: `AddInManifestGenerator` writes a `TestProvider` codon (class, displayName, projectExtensions) into
+- Build time: `AddInManifestGenerator` writes a `TestProvider` codon (class, displayName, projectExtensions, folderMarkers) into
   `/SharpDevelop/UnitTesting/TestProviders`; `TestProviderDoozer` (`ICSharpCode.SharpDevelop.addin`) builds an
   `ExtensionTestProvider`, whose `DiscoverFactory`/`RunFactory` `CallHelper` points at `ExtensionCommandFactory`.
 - `ExtensionCommandFactory` calls the provider in the extension's process (`ExtensionProcessHost`) or in process, as for
@@ -91,10 +94,15 @@ ITestResultSink     -- IExtensibilityHost.ReportTestRunEventAsync(TestRunEventIn
   `ExtensionTestMethod` (test, case), the names DevFlow's `od.unit-test.tree` classifies by. `ExtensionTestRunner` turns
   reports into `TestFinished` and output into the Unit Tests category. The pad's Refresh and its test count know the
   extension project as they know `MtpTestProject`.
+- Folder workspaces: a folder has no `IProject`, so `TestSolution` adds one `ExtensionTestProject` for the open folder (its
+  `Project` null, its `Path` the folder) when `ExtensionTestProvider.FindForFolder` finds a provider whose marker the folder
+  has. `SDTestService` rebuilds the test solution on `FolderWorkspace.Changed`, as on solution open and close.
 
 ## PythonBinding: pytest (`PythonPytest.cs`, `pytest/od_pytest.py`)
 
-- `.pyproj` projects; the interpreter is the project's `InterpreterPath`, else Options or the environment found beside
+- `.pyproj` projects, and folders with `pyproject.toml`, `pytest.ini` or `conftest.py`. A folder's interpreter is the one
+  Options names or the environment found in the folder (it has no project properties).
+- For a project, the interpreter is the project's `InterpreterPath`, else Options or the environment found beside
   the project (`PythonInterpreterLocator`), as F5 uses. `SearchPath` goes on `PYTHONPATH`.
 - pytest runs in the project's folder with `--rootdir .` (the real folder: a project path through a symbolic link, such as
   macOS's `/var`, otherwise gives node ids nothing can select) and `-p od_pytest`, a plugin beside the add-in that writes
@@ -106,13 +114,9 @@ ITestResultSink     -- IExtensibilityHost.ReportTestRunEventAsync(TestRunEventIn
   output goes to the Unit Tests output.
 - Debug: debugpy launches the same command (`"module": "pytest"`) in the IDE's debugger; the run ends with the plugin's
   last line.
-- A saved Python file makes the pad discover its project's tests again.
+- A saved Python file makes the pad discover its project's tests again, or its folder's.
 
 ## Open questions
 
-1. Folder workspaces (a folder with `pyproject.toml` and no `.pyproj`): the classic model is per `IProject`, and
-   `FolderWorkspace` opens none. Proposal: `TestProviderConfiguration.FolderMarkers` (as `ProjectLanguage.FolderMarkers`),
-   `TestDiscoveryContext.ProjectPath` then being the folder, and `TestSolution` gaining one test root per matching folder
-   workspace, which `ITestProject.Project` being null for that root has to tolerate.
-2. Should a provider be able to run tests in a terminal instead of the Output pad (for tests that read input)? Not now.
-3. Coverage for Python (coverage.py) would need the code coverage add-in to accept results not tied to an `ITest`.
+1. Should a provider be able to run tests in a terminal instead of the Output pad (for tests that read input)? Not now.
+2. Coverage for Python (coverage.py) would need the code coverage add-in to accept results not tied to an `ITest`.

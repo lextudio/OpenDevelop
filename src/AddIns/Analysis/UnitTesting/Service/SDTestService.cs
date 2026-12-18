@@ -36,6 +36,8 @@ namespace ICSharpCode.UnitTesting
 		{
 			MessageBus<SolutionOpenedMessageEventArgs>.Subscribers += ProjectServiceSolutionChanged;
 			MessageBus<SolutionClosedMessageEventArgs>.Subscribers += ProjectServiceSolutionChanged;
+			// A folder opened or closed: its tests (an extension's test provider for the folder) come or go with it.
+			FolderWorkspace.Changed += ProjectServiceSolutionChanged;
 		}
 
 		#region Test Framework Management

@@ -30,6 +30,22 @@ namespace OpenDevelop.Extensibility.Testing
 		public string DisplayName { get; }
 
 		public IReadOnlyList<string> ProjectExtensions { get; }
+
+		/// <summary>
+		/// File names, such as <c>pyproject.toml</c>, that make a folder opened as a workspace (File &gt; Open &gt; Folder) a
+		/// root of the Unit Tests pad when its top level has one; the provider then gets the folder's full path where it gets
+		/// a project file's otherwise. Empty: folder workspaces get no tests from this provider.
+		/// </summary>
+		public IReadOnlyList<string> FolderMarkers {
+			get => folderMarkers;
+			init {
+				if (value == null || value.Any(n => string.IsNullOrWhiteSpace(n) || n != System.IO.Path.GetFileName(n) || n is "." or ".." || n.IndexOf(';') >= 0))
+					throw new ArgumentException("A folder marker is a file name, such as \"pyproject.toml\".", nameof(FolderMarkers));
+				folderMarkers = value.ToArray();
+			}
+		}
+
+		IReadOnlyList<string> folderMarkers = Array.Empty<string>();
 	}
 
 	/// <summary>
@@ -58,12 +74,12 @@ namespace OpenDevelop.Extensibility.Testing
 	}
 
 	/// <summary>The project whose tests to discover.</summary>
-	/// <param name="ProjectPath">The project file's full path.</param>
+	/// <param name="ProjectPath">The project file's full path, or a folder workspace's (see <see cref="TestProviderConfiguration.FolderMarkers"/>).</param>
 	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed record TestDiscoveryContext(string ProjectPath);
 
 	/// <summary>A run of some of a project's tests.</summary>
-	/// <param name="ProjectPath">The project file's full path.</param>
+	/// <param name="ProjectPath">The project file's full path, or a folder workspace's.</param>
 	/// <param name="TestIds">The <see cref="TestItem.Id"/>s to run, none of them inside another; empty for all of the project's tests.</param>
 	/// <param name="Debug">Run them under the debugger.</param>
 	/// <param name="Results">Where the results go.</param>
@@ -150,7 +166,10 @@ namespace OpenDevelop.Extensibility.Testing
 
 		internal TestingExtensibility(OpenDevelopExtensibility extensibility) => this.extensibility = extensibility;
 
-		/// <summary>The tests of <paramref name="projectPath"/> changed (a test file was saved): the IDE discovers them again.</summary>
+		/// <summary>
+		/// The tests of <paramref name="projectPath"/> (a project file, or a folder workspace's path) changed, such as when a test
+		/// file was saved: the IDE discovers them again.
+		/// </summary>
 		public Task InvalidateTestsAsync(string projectPath, CancellationToken cancellationToken)
 		{
 			ArgumentException.ThrowIfNullOrEmpty(projectPath);
