@@ -466,6 +466,8 @@ public class ExtensibilityRemotingTests
 		public Task OpenedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => Add("Opened " + e.SolutionPath);
 		public Task ClosedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => Add("Closed " + e.SolutionPath);
 		public Task ProjectAddedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => Add("Added " + e.ProjectPath + " to " + e.SolutionPath);
+		public Task FolderOpenedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => Add("Folder opened " + e.SolutionPath);
+		public Task FolderClosedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => Add("Folder closed " + e.SolutionPath);
 		// ProjectRemovedAsync keeps its default: the event is delivered and ignored.
 	}
 
@@ -828,6 +830,25 @@ public class ExtensibilityRemotingTests
 		await Task.Delay(200, ct);
 		lock (listener.Events)
 			Assert.Equal(4, listener.Events.Count);
+		remote.Dispose();
+		server.Dispose();
+	}
+
+	[Fact]
+	public async Task FolderWorkspaceEvents_ReachTheirListenerMembers_OverTheWire()
+	{
+		var (host, server, remote, extensibility) = Connect();
+		var ct = TestContext.Current.CancellationToken;
+
+		var listener = new SolutionListener { Expected = 3 };
+		using (await extensibility.Workspaces().SubscribeAsync(listener, ct)) {
+			host.SolutionSink!(SolutionEventKind.FolderOpened, Full("app"), null);
+			host.SolutionSink!(SolutionEventKind.FolderClosed, Full("app"), null);
+			host.SolutionSink!(SolutionEventKind.Opened, Full("a.sln"), null);
+			Assert.True(await listener.Saw.Task.WaitAsync(TimeSpan.FromSeconds(10), ct));
+			lock (listener.Events)
+				Assert.Equal(new[] { "Folder opened " + Full("app"), "Folder closed " + Full("app"), "Opened " + Full("a.sln") }, listener.Events);
+		}
 		remote.Dispose();
 		server.Dispose();
 	}

@@ -608,6 +608,12 @@ namespace OpenDevelop.Extensibility.Workspaces
 		ProjectChanged,
 		/// <summary>Other startup projects were chosen.</summary>
 		StartupProjectsChanged,
+		/// <summary>A folder was opened as a workspace (File &gt; Open &gt; Folder); <see cref="SolutionEventArgs.SolutionPath"/> is the folder.</summary>
+		[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
+		FolderOpened,
+		/// <summary>The folder workspace was closed; <see cref="SolutionEventArgs.SolutionPath"/> is the folder.</summary>
+		[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
+		FolderClosed,
 	}
 
 	/// <summary>
@@ -647,6 +653,16 @@ namespace OpenDevelop.Extensibility.Workspaces
 		Task ProjectChangedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => Task.CompletedTask;
 		/// <summary>Other startup projects were chosen (<see cref="SolutionSnapshot.StartupProjects"/>).</summary>
 		Task StartupProjectsChangedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => Task.CompletedTask;
+		/// <summary>
+		/// A folder was opened as a workspace (File &gt; Open &gt; Folder), or was open when the listener subscribed; the folder's
+		/// full path is <see cref="SolutionEventArgs.SolutionPath"/>. A folder workspace has no solution: the IDE closes the solution
+		/// before it opens one, and <see cref="FolderClosedAsync"/> comes before another folder opens.
+		/// </summary>
+		[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
+		Task FolderOpenedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => Task.CompletedTask;
+		/// <summary>The folder workspace <see cref="SolutionEventArgs.SolutionPath"/> was closed.</summary>
+		[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
+		Task FolderClosedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => Task.CompletedTask;
 	}
 
 	internal sealed class SolutionEventsSubscription : OrderedEventSubscription<SolutionEventArgs>
@@ -674,6 +690,8 @@ namespace OpenDevelop.Extensibility.Workspaces
 			SolutionEventKind.ProjectRemoved => listener.ProjectRemovedAsync(e, cancellationToken),
 			SolutionEventKind.ProjectChanged => listener.ProjectChangedAsync(e, cancellationToken),
 			SolutionEventKind.StartupProjectsChanged => listener.StartupProjectsChangedAsync(e, cancellationToken),
+			SolutionEventKind.FolderOpened => listener.FolderOpenedAsync(e, cancellationToken),
+			SolutionEventKind.FolderClosed => listener.FolderClosedAsync(e, cancellationToken),
 			_ => Task.CompletedTask,
 		};
 	}

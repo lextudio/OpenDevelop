@@ -563,6 +563,19 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				if (SD.ProjectService.LoadingSolution is { } loading)
 					sink(OpenDevelop.Extensibility.Workspaces.SolutionEventKind.Opening, loading.ToString(), null);
 			};
+			// FolderWorkspace.Changed says only that the folder changed: opening another folder replaces the open one without a
+			// close of its own, so the listener is told that the old one closed first.
+			string observedFolder = null;
+			EventHandler folderChanged = (sender, e) => {
+				string root = ICSharpCode.SharpDevelop.Project.FolderWorkspace.Root;
+				if (string.Equals(root, observedFolder, StringComparison.Ordinal))
+					return;
+				if (observedFolder != null)
+					sink(SolutionEventKind.FolderClosed, observedFolder, null);
+				observedFolder = root;
+				if (root != null)
+					sink(SolutionEventKind.FolderOpened, root, null);
+			};
 			await SD.MainThread.InvokeAsync(() => {
 				observed = SD.ProjectService.CurrentSolution;
 				if (observed != null) {
@@ -571,13 +584,16 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				}
 				SD.ProjectService.CurrentSolutionChanged += solutionChanged;
 				SD.ProjectService.LoadingSolutionChanged += loadingChanged;
+				ICSharpCode.SharpDevelop.Project.FolderWorkspace.Changed += folderChanged;
 				changed.Start();
-				// A load already going on counts as one that starts now.
+				// A load already going on counts as one that starts now, and an open folder as one that opens now.
 				loadingChanged(null, EventArgs.Empty);
+				folderChanged(null, EventArgs.Empty);
 			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken).ConfigureAwait(false);
 			return new DelegateDisposable(() => SD.MainThread.InvokeAsyncAndForget(() => {
 				SD.ProjectService.CurrentSolutionChanged -= solutionChanged;
 				SD.ProjectService.LoadingSolutionChanged -= loadingChanged;
+				ICSharpCode.SharpDevelop.Project.FolderWorkspace.Changed -= folderChanged;
 				if (observed != null) {
 					observed.Projects.CollectionChanged -= projectsChanged;
 					observed.StartupProjectChanged -= startupChanged;
