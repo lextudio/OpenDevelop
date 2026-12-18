@@ -169,4 +169,31 @@ public sealed class FolderWorkspaceTests
         Assert.Contains("Could not find a part of the path.", error.Message);
         Assert.Throws<InvalidOperationException>(() => FileBasedAppRunner.ParseRunCommand("""{"$type":"RunCommand","Version":1}""", file));
     }
+
+    [Fact]
+    public void SwitchViewsOffersTheFolderViewAndTheSolutionsBesideIt()
+    {
+        string root = Path.Combine(Path.GetTempPath(), "FolderViews-" + Guid.NewGuid().ToString("N"));
+        string node = Path.Combine(root, "web");
+        string plain = Path.Combine(root, "plain");
+        Directory.CreateDirectory(node);
+        Directory.CreateDirectory(plain);
+        try {
+            File.WriteAllText(Path.Combine(node, "package.json"), "{}");
+            string web = Path.Combine(node, "web.slnx"), legacy = Path.Combine(node, "Legacy.sln"), only = Path.Combine(plain, "Only.sln");
+            foreach (var file in new[] { web, legacy, only })
+                File.WriteAllText(file, "");
+            File.WriteAllText(Path.Combine(node, "notes.slnf"), "{}");
+
+            // A folder: its Folder View is current, then its solutions in ordinal order (no filter files).
+            Assert.Equal([new FolderWorkspace.View(null, true), new(legacy, false), new(web, false)], FolderWorkspace.Views(null, node));
+            // A solution: it is current, then the other solutions and, as the folder is a workspace, its Folder View.
+            Assert.Equal([new FolderWorkspace.View(web, true), new(legacy, false), new(null, false)], FolderWorkspace.Views(web, null));
+            // A solution whose folder is no workspace offers no Folder View.
+            Assert.Equal([new FolderWorkspace.View(only, true)], FolderWorkspace.Views(only, null));
+            Assert.Empty(FolderWorkspace.Views(null, null));
+        } finally {
+            Directory.Delete(root, true);
+        }
+    }
 }

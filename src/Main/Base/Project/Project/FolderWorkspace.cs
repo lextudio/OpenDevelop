@@ -53,6 +53,50 @@ namespace ICSharpCode.SharpDevelop.Project
 		public static string FindTrustFile(string directory)
 			=> FindManifest(directory) ?? FileBasedApps.FindEntryPoints(directory).FirstOrDefault();
 
+		/// <summary>One entry of the Projects pad's Switch Views button: a solution, or the Folder View when <see cref="SolutionFile"/> is null.</summary>
+		public sealed record View(string SolutionFile, bool IsCurrent);
+
+		/// <summary>
+		/// What the Projects pad's Switch Views button offers, current view first, like Visual Studio's Solution Explorer: the
+		/// Folder View of the open folder and the solutions at its top level; or, with a solution open, that solution, the
+		/// other solutions beside it and the Folder View of its directory when that is a folder workspace. Empty when neither
+		/// is open.
+		/// </summary>
+		public static IReadOnlyList<View> Views(string solutionFile, string folderRoot)
+		{
+			var views = new List<View>();
+			if (!string.IsNullOrEmpty(folderRoot)) {
+				views.Add(new View(null, true));
+				views.AddRange(FindSolutions(folderRoot).Select(file => new View(file, false)));
+			} else if (!string.IsNullOrEmpty(solutionFile)) {
+				views.Add(new View(solutionFile, true));
+				string directory = Path.GetDirectoryName(solutionFile);
+				views.AddRange(FindSolutions(directory)
+					.Where(file => !string.Equals(Path.GetFullPath(file), Path.GetFullPath(solutionFile), StringComparison.OrdinalIgnoreCase))
+					.Select(file => new View(file, false)));
+				if (FindTrustFile(directory) != null)
+					views.Add(new View(null, false));
+			}
+			return views;
+		}
+
+		/// <summary>The .sln and .slnx files at the top level of <paramref name="directory"/>, in ordinal order.</summary>
+		public static IReadOnlyList<string> FindSolutions(string directory)
+		{
+			if (string.IsNullOrWhiteSpace(directory) || !Directory.Exists(directory))
+				return Array.Empty<string>();
+			try {
+				return Directory.EnumerateFiles(directory, "*", SearchOption.TopDirectoryOnly)
+					.Where(path => path.EndsWith(".sln", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".slnx", StringComparison.OrdinalIgnoreCase))
+					.OrderBy(path => path, StringComparer.Ordinal)
+					.ToList();
+			} catch (IOException) {
+				return Array.Empty<string>();
+			} catch (UnauthorizedAccessException) {
+				return Array.Empty<string>();
+			}
+		}
+
 		/// <summary>Returns a root-level JavaScript/TypeScript manifest, package.json or tsconfig.json.</summary>
 		public static string FindManifest(string directory)
 		{

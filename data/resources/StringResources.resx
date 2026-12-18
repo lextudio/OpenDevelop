@@ -8978,6 +8978,13 @@ Press Esc to cancel this operation.</value>
   <data name="ProjectBrowser.PadTitle" xml:space="preserve">
     <value>Projects</value>
   </data>
+  <data name="ProjectBrowser.FolderView" xml:space="preserve">
+    <value>Folder View</value>
+  </data>
+  <data name="ProjectBrowser.FolderViewTitle" xml:space="preserve">
+    <value>{0} - Folder View</value>
+    <comment>The Projects pad's title while a folder is open; {0} is ProjectBrowser.PadTitle.</comment>
+  </data>
   <data name="ProjectBrowser.ContextMenu.Cut" xml:space="preserve">
     <value>Cut</value>
   </data>
@@ -10526,6 +10533,9 @@ Every translation is marked to be checked by you.</value>
   </data>
   <data name="ProjectBrowser.Toolbar.Refresh" xml:space="preserve">
     <value>Refresh</value>
+  </data>
+  <data name="ProjectBrowser.Toolbar.SwitchViews" xml:space="preserve">
+    <value>Switch between solutions and available views</value>
   </data>
   <data name="ProjectBrowser.Loading" xml:space="preserve">
     <value>Loading projects…</value>

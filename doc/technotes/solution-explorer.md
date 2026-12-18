@@ -350,6 +350,23 @@ recursive watcher per outermost directory, without `bin`, `obj`, `node_modules` 
 pad build a new tree. That tree is merged into the shown one (`ProjectBrowserNodeModel.MergeFrom`), so expansion,
 selection and scroll position stay; every other refresh still replaces the tree.
 
+## Folder View versus solution
+
+With a folder open (`FolderWorkspace`, doc/technotes/file-based-apps.md) the pad shows the Folder View, and its toolbar
+follows Visual Studio's Solution Explorer so the two modes cannot be confused:
+
+- The title reads "Projects - Folder View" (`ProjectBrowser.FolderViewTitle`), as Solution Explorer's reads
+  "Solution Explorer - Folder View".
+- The first button is Switch Views (`SolutionExplorerViews` icon). Its menu lists the current view first, checked: in a
+  folder, the Folder View and the `.sln`/`.slnx` files at the folder's top level; with a solution open, that solution, the
+  other solutions beside it and the Folder View of its directory when that directory is a folder workspace
+  (`FolderWorkspace.Views`). Choosing a solution replaces the folder; choosing the Folder View closes the solution.
+- Show All Files is hidden in the Folder View: a folder lists every file already, so the toggle would change nothing.
+
+DevFlow: `od.project-browser.toolbar` reports the title, mode, visible buttons and the Switch Views entries;
+`od.project-browser.switch-view <label>` chooses an entry the way its menu item does (the menu itself is a popup, outside
+the main window's tree).
+
 ## Non-goals for this pass
 
 - Full VS MEF composition fidelity (per-project-scoped composition is intentionally simplified via

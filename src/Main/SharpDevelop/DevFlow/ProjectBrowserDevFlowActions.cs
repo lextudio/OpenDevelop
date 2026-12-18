@@ -195,6 +195,47 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 		}
 
+		[DevFlowAction("od.project-browser.toolbar", Description = "The Projects pad's title, whether it shows the Folder View, which toolbar buttons are visible and the Switch Views entries (label, solution file, current)")]
+		public static async Task<string> GetToolbar()
+		{
+			try {
+				var viewModel = OpenDevelopMefHost.ExportProvider.GetExportedValue<ProjectBrowserViewModel>();
+				await viewModel.WaitForCurrentRefreshAsync();
+				var view = (ProjectBrowserView)viewModel.Content;
+				return JsonSerializer.Serialize(new {
+					success = true,
+					title = viewModel.Title,
+					folderView = viewModel.IsFolderView,
+					switchViewsVisible = view.switchViewsButton.Visibility == Visibility.Visible,
+					switchViewsEnabled = viewModel.SwitchViewsCommand.CanExecute(view.switchViewsButton),
+					showAllFilesVisible = view.showAllFilesButton.Visibility == Visibility.Visible,
+					views = viewModel.GetViews().Select(entry => new {
+						label = ProjectBrowserViewModel.ViewLabel(entry),
+						solutionFile = entry.SolutionFile,
+						current = entry.IsCurrent,
+					}).ToArray(),
+				});
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
+		[DevFlowAction("od.project-browser.switch-view", Description = "Choose the Switch Views entry with this label (a solution file name or 'Folder View'), as its menu item does")]
+		public static async Task<string> SwitchView(string label)
+		{
+			try {
+				var viewModel = OpenDevelopMefHost.ExportProvider.GetExportedValue<ProjectBrowserViewModel>();
+				var entry = viewModel.GetViews().FirstOrDefault(candidate => ProjectBrowserViewModel.ViewLabel(candidate) == label);
+				if (entry == null)
+					return JsonSerializer.Serialize(new { success = false, error = "No view named '" + label + "'." });
+				bool switched = viewModel.SwitchView(entry);
+				await viewModel.WaitForCurrentRefreshAsync();
+				return JsonSerializer.Serialize(new { success = switched, title = viewModel.Title, folderView = viewModel.IsFolderView });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
 		[DevFlowAction("od.project-browser.context-menu", Description = "Build the real context menu of the first Project Browser node of the given kind (Solution, Project, Folder, File, Reference, PackageReference), optionally matching its name, and return every visible entry with its submenus and contributing .addin")]
 		public static async Task<string> GetContextMenu(string kind, string? name = null)
 		{

@@ -66,6 +66,42 @@ public sealed class FolderWorkspaceTests : IAsyncDisposable
         Assert.False((await app.InvokeAsync("od.project-browser.node", "WorkspaceFolder", "package-project")).GetProperty("found").GetBoolean());
     }
 
+    /// <summary>Like Solution Explorer, the Projects pad says it shows a folder and switches between the folder and its solutions.</summary>
+    [Fact]
+    public async Task ProjectsPadToolbar_ShowsTheFolderView_AndSwitchesToTheSolutionAndBack()
+    {
+        string folder = Path.Combine(root, "web-app");
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, "package.json"), "{}");
+        File.WriteAllText(Path.Combine(folder, "index.js"), "console.log(1);\n");
+        File.WriteAllText(Path.Combine(folder, "WebApp.slnx"), "<Solution>\n</Solution>\n");
+
+        await OpenFolder(folder);
+        var toolbar = await app.InvokeAsync("od.project-browser.toolbar");
+        Assert.True(toolbar.GetProperty("success").GetBoolean(), toolbar.ToString());
+        Assert.True(toolbar.GetProperty("folderView").GetBoolean(), toolbar.ToString());
+        Assert.Equal("Projects - Folder View", toolbar.GetProperty("title").GetString());
+        Assert.False(toolbar.GetProperty("showAllFilesVisible").GetBoolean(), toolbar.ToString());
+        Assert.True(toolbar.GetProperty("switchViewsVisible").GetBoolean() && toolbar.GetProperty("switchViewsEnabled").GetBoolean(), toolbar.ToString());
+        Assert.Equal(["Folder View*", "WebApp.slnx"], Views(toolbar));
+
+        var switched = await app.InvokeAsync("od.project-browser.switch-view", "WebApp.slnx");
+        Assert.True(switched.GetProperty("success").GetBoolean(), switched.ToString());
+        toolbar = await app.InvokeAsync("od.project-browser.toolbar");
+        Assert.False(toolbar.GetProperty("folderView").GetBoolean(), toolbar.ToString());
+        Assert.Equal("Projects", toolbar.GetProperty("title").GetString());
+        Assert.True(toolbar.GetProperty("showAllFilesVisible").GetBoolean(), toolbar.ToString());
+        Assert.Equal(["WebApp.slnx*", "Folder View"], Views(toolbar));
+
+        switched = await app.InvokeAsync("od.project-browser.switch-view", "Folder View");
+        Assert.True(switched.GetProperty("success").GetBoolean(), switched.ToString());
+        Assert.True((await app.InvokeAsync("od.project-browser.node", "WorkspaceFile", "index.js")).GetProperty("found").GetBoolean());
+        Assert.Equal("Projects - Folder View", (await app.InvokeAsync("od.project-browser.toolbar")).GetProperty("title").GetString());
+
+        static string[] Views(JsonElement toolbar) => toolbar.GetProperty("views").EnumerateArray()
+            .Select(view => view.GetProperty("label").GetString() + (view.GetProperty("current").GetBoolean() ? "*" : "")).ToArray();
+    }
+
     [Fact]
     public async Task OpeningRestrictedFolder_ClosesLooseEditorAndDeniesSemanticAndTerminalOperations()
     {

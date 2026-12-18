@@ -38,6 +38,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     private readonly SemaphoreSlim treeBuildGate = new SemaphoreSlim(1, 1);
     private ProjectBrowserNodeModel selectedNode;
     private bool showAllFiles;
+    private bool isFolderView;
     private bool isLoading;
     private bool disposed;
     private int treeRefreshVersion;
@@ -71,6 +72,9 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         ShowAllFilesCommand = new DelegateCommand(ToggleShowAllFiles);
         RefreshCommand = new DelegateCommand(RefreshSolutionTree);
         CollapseAllCommand = new DelegateCommand(CollapseAll);
+        // Always enabled, like Visual Studio's: the menu shows at least the current view. The views are read from disk when
+        // it opens, not on every command requery.
+        SwitchViewsCommand = new DelegateCommand(parameter => ShowViewsMenu(parameter as FrameworkElement));
         ShowAllFiles = SD.PropertyService.Get("ProjectBrowser.ShowAll", false);
 
         controller.BindHost(this);
@@ -101,6 +105,23 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     public ICommand RefreshCommand { get; }
     
     public ICommand CollapseAllCommand { get; }
+
+    /// <summary>Visual Studio's Switch Views drop-down: between the solution and the Folder View (doc/technotes/solution-explorer.md).</summary>
+    public ICommand SwitchViewsCommand { get; }
+
+    /// <summary>
+    /// A folder is open instead of a solution. The title then ends in "- Folder View", as Solution Explorer's does, and
+    /// Show All Files is hidden: a folder already lists every file, so the toggle would change nothing.
+    /// </summary>
+    public bool IsFolderView {
+        get => isFolderView;
+        private set {
+            if (SetProperty(ref isFolderView, value))
+                OnPropertyChanged(nameof(ShowAllFilesVisibility));
+        }
+    }
+
+    public Visibility ShowAllFilesVisibility => isFolderView ? Visibility.Collapsed : Visibility.Visible;
     
     public ImageSource PropertiesIcon { get; } = PresentationResourceService.GetBitmapSource("Icons.16x16.PropertiesIcon");
     
@@ -109,6 +130,8 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     public ImageSource RefreshIcon { get; } = PresentationResourceService.GetBitmapSource("Icons.16x16.BrowserRefresh");
     
     public ImageSource CollapseAllIcon { get; } = PresentationResourceService.GetBitmapSource("Icons.16x16.Collection");
+
+    public ImageSource SwitchViewsIcon { get; } = PresentationResourceService.GetBitmapSource("Icons.16x16.SolutionExplorerViews");
 
     public ProjectBrowserNodeModel SelectedNode {
         get => selectedNode;
@@ -413,6 +436,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         // which may start an external process, so none of that work belongs on the UI thread.
         var solution = SD.ProjectService.CurrentSolution;
         var folder = FolderWorkspace.Current;
+        UpdateView(folder != null);
         var includeAllFiles = ShowAllFiles;
         var gitStatusRoots = solution != null ? ProjectBrowserTreeBuilder.GetGitStatusRoots(solution) : Array.Empty<string>();
         int refreshVersion = Interlocked.Increment(ref treeRefreshVersion);
@@ -483,6 +507,43 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         }
     }
     
+    private void UpdateView(bool folderView)
+    {
+        IsFolderView = folderView;
+        string title = ResourceService.GetString("ProjectBrowser.PadTitle");
+        Title = folderView ? string.Format(ResourceService.GetString("ProjectBrowser.FolderViewTitle"), title) : title;
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    internal IReadOnlyList<FolderWorkspace.View> GetViews()
+        => FolderWorkspace.Views(SD.ProjectService.CurrentSolution?.FileName?.ToString(), FolderWorkspace.Root);
+
+    internal static string ViewLabel(FolderWorkspace.View view)
+        => view.SolutionFile == null ? ResourceService.GetString("ProjectBrowser.FolderView") : Path.GetFileName(view.SolutionFile);
+
+    private void ShowViewsMenu(FrameworkElement placementTarget)
+    {
+        var menu = new ContextMenu { PlacementTarget = placementTarget, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        foreach (var view in GetViews()) {
+            var item = new MenuItem { Header = ViewLabel(view), IsChecked = view.IsCurrent, ToolTip = view.SolutionFile };
+            var target = view;
+            item.Click += (_, _) => SwitchView(target);
+            menu.Items.Add(item);
+        }
+        menu.IsOpen = true;
+    }
+
+    /// <summary>Opens <paramref name="view"/>: the solution replaces the open folder, or the folder replaces the solution.</summary>
+    internal bool SwitchView(FolderWorkspace.View view)
+    {
+        if (view.IsCurrent)
+            return true;
+        if (view.SolutionFile != null)
+            return SD.ProjectService.OpenSolutionOrProject(FileName.Create(view.SolutionFile));
+        var solutionFile = SD.ProjectService.CurrentSolution?.FileName?.ToString();
+        return solutionFile != null && FolderWorkspace.Open(Path.GetDirectoryName(solutionFile));
+    }
+
     private void ToggleShowAllFiles()
     {
         ShowAllFiles = !ShowAllFiles;
@@ -567,10 +628,15 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     
     private sealed class DelegateCommand : ICommand
     {
-        readonly Action execute;
+        readonly Action<object> execute;
         readonly Func<bool> canExecute;
         
         public DelegateCommand(Action execute, Func<bool> canExecute = null)
+            : this(_ => execute(), canExecute)
+        {
+        }
+
+        public DelegateCommand(Action<object> execute, Func<bool> canExecute = null)
         {
             this.execute = execute;
             this.canExecute = canExecute;
@@ -588,7 +654,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         
         public void Execute(object parameter)
         {
-            execute();
+            execute(parameter);
         }
     }
 }

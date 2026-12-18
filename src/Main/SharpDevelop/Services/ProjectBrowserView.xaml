@@ -44,9 +44,15 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <ToolBar Grid.Row="0" ToolBarTray.IsLocked="True" KeyboardNavigation.TabNavigation="None">
+            <!-- Switch Views first, as in Visual Studio's Solution Explorer: solution or Folder View. -->
+            <Button x:Name="switchViewsButton" Command="{Binding SwitchViewsCommand}" CommandParameter="{Binding RelativeSource={RelativeSource Self}}"
+                    ToolTip="{core:Localize ProjectBrowser.Toolbar.SwitchViews}" Padding="3"><Image Width="16" Height="16" Source="{Binding SwitchViewsIcon}" /></Button>
+            <Separator />
             <Button Command="{Binding ShowPropertiesCommand}" ToolTip="{core:Localize ProjectBrowser.Toolbar.Properties}" Padding="3"><Image Width="16" Height="16" Source="{Binding PropertiesIcon}" /></Button>
             <Separator />
-            <ToggleButton IsChecked="{Binding ShowAllFiles, Mode=TwoWay}" ToolTip="{core:Localize ProjectBrowser.Toolbar.ShowAllFiles}" Padding="3"><Image Width="16" Height="16" Source="{Binding ShowAllFilesIcon}" /></ToggleButton>
+            <!-- A folder lists every file already. -->
+            <ToggleButton x:Name="showAllFilesButton" IsChecked="{Binding ShowAllFiles, Mode=TwoWay}" ToolTip="{core:Localize ProjectBrowser.Toolbar.ShowAllFiles}" Padding="3"
+                          Visibility="{Binding ShowAllFilesVisibility}"><Image Width="16" Height="16" Source="{Binding ShowAllFilesIcon}" /></ToggleButton>
             <Button Command="{Binding RefreshCommand}" ToolTip="{core:Localize ProjectBrowser.Toolbar.Refresh}" Padding="3"><Image Width="16" Height="16" Source="{Binding RefreshIcon}" /></Button>
             <Button Command="{Binding CollapseAllCommand}" ToolTip="{core:Localize ProjectBrowser.Toolbar.CollapseAll}" Padding="3"><Image Width="16" Height="16" Source="{Binding CollapseAllIcon}" /></Button>
         </ToolBar>
