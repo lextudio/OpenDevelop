@@ -66,6 +66,9 @@ namespace ICSharpCode.SharpDevelop.Project
 		{
 			if (string.IsNullOrWhiteSpace(directory) || !Directory.Exists(directory))
 				return null;
+			// No add-in tree outside the running IDE (unit tests of the folder rules): no language registered a marker.
+			if (ServiceSingleton.ServiceProvider.GetService(typeof(IAddInTree)) == null)
+				return null;
 			IEnumerable<string> names;
 			try {
 				names = AddInTree.BuildItems<string>(FolderMarkersPath, null, false);
