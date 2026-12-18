@@ -439,7 +439,11 @@ namespace OpenDevelop.Extensibility.Hosting
 	/// A status bar entry as the IDE shows it: its text, tooltip, and the full name of the extension command a click runs
 	/// (see <c>ShellExtensibility.SetStatusBarItemAsync</c>).
 	/// </summary>
-	public sealed record StatusBarItemInfo(string Id, string Text, string? Tooltip, string? CommandType);
+	public sealed record StatusBarItemInfo(string Id, string Text, string? Tooltip, string? CommandType)
+	{
+		/// <summary>The IDE image resource drawn before the text (an <see cref="ImageMoniker.Name"/>); null for none.</summary>
+		public string? IconName { get; init; }
+	}
 
 	/// <summary>A dynamic command as the IDE shows it; its states are kept under <c>DynamicCommand.DynamicStateKey</c>.</summary>
 	[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]

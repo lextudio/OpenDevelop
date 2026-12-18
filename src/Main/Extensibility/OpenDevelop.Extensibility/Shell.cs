@@ -508,6 +508,8 @@ namespace OpenDevelop.Extensibility.Shell
 
 		/// <summary>The extension's <see cref="Commands.Command"/> class a click runs; none when null.</summary>
 		public Type? Command { get; init; }
+		/// <summary>An icon drawn before <see cref="Text"/>; none when null. With an icon the text may be short or empty.</summary>
+		public ImageMoniker? Icon { get; init; }
 	}
 
 	/// <summary>The shell area: prompts and other IDE-wide UI.</summary>
@@ -630,7 +632,7 @@ namespace OpenDevelop.Extensibility.Shell
 				throw new ArgumentException("A status bar entry runs an extension command: " + item.Command.FullName, nameof(item));
 			cancellationToken.ThrowIfCancellationRequested();
 			return extensibility.Host.SetStatusBarItemAsync(
-				new Hosting.StatusBarItemInfo(item.Id, item.Text ?? "", item.Tooltip, item.Command?.FullName), cancellationToken);
+				new Hosting.StatusBarItemInfo(item.Id, item.Text ?? "", item.Tooltip, item.Command?.FullName) { IconName = item.Icon?.Name }, cancellationToken);
 		}
 
 		/// <summary>Removes the status bar entry with this id (see <see cref="SetStatusBarItemAsync"/>); nothing happens when there is none.</summary>

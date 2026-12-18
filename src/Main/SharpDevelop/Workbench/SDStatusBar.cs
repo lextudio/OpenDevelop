@@ -26,6 +26,8 @@ using System.Windows.Media.Imaging;
 using System.Windows.Shell;
 
 using ICSharpCode.Core;
+using ICSharpCode.Core.Presentation;
+using OpenDevelop.Extensibility.Hosting;
 using ICSharpCode.SharpDevelop.Extensibility;
 using ICSharpCode.SharpDevelop.Gui;
 
@@ -138,7 +140,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			foreach (var item in ExtensionStatusBarItems.Items) {
 				string id = item.Id;
 				var button = new Button {
-					Content = item.Text,
+					Content = ExtensionItemContent(item),
 					ToolTip = string.IsNullOrEmpty(item.Tooltip) ? null : item.Tooltip,
 					Tag = id,
 					Padding = new Thickness(6, 0, 6, 0),
@@ -151,6 +153,24 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				extensionItems.Children.Add(button);
 			}
 			extensionStatusBarPanel.Visibility = extensionItems.Children.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+		}
+
+		// The entry's text, after its icon when it has one that resolves.
+		static object ExtensionItemContent(StatusBarItemInfo item)
+		{
+			if (string.IsNullOrEmpty(item.IconName))
+				return item.Text;
+			System.Windows.Media.ImageSource source;
+			try {
+				source = PresentationResourceService.GetBitmapSource(item.IconName);
+			} catch (ResourceNotFoundException) {
+				return item.Text;
+			}
+			var panel = new StackPanel { Orientation = Orientation.Horizontal };
+			panel.Children.Add(new Image { Source = source, Width = 16, Height = 16, VerticalAlignment = VerticalAlignment.Center });
+			if (!string.IsNullOrEmpty(item.Text))
+				panel.Children.Add(new TextBlock { Text = item.Text, Margin = new Thickness(4, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
+			return panel;
 		}
 
 		void HookWorkspaceTrust()

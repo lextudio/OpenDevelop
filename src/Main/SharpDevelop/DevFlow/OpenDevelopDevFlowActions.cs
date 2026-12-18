@@ -2415,7 +2415,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			return JsonSerializer.Serialize(new { available = true, message, actionText });
 		}
 
-		[DevFlowAction("od.status-bar.extension-items", Description = "List the extensions' status bar entries as the status bar draws them: id, text, tooltip, enabled, and whether the button is visible")]
+		[DevFlowAction("od.status-bar.extension-items", Description = "List the extensions' status bar entries as the status bar draws them: id, text, icon (its name when drawn), tooltip, enabled, and whether the button is visible")]
 		public static string GetExtensionStatusBarItems()
 		{
 			var buttons = SD.Workbench?.MainWindow is { } window
@@ -2424,7 +2424,9 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			return JsonSerializer.Serialize(new {
 				items = ICSharpCode.SharpDevelop.Extensibility.ExtensionStatusBarItems.Items.Select(item => {
 					var button = buttons.FirstOrDefault(b => (string)b.Tag == item.Id);
-					return new { id = item.Id, text = button?.Content as string, tooltip = button?.ToolTip as string, enabled = button?.IsEnabled ?? false, visible = button?.IsVisible ?? false, command = item.CommandType };
+					var drawnIcon = button?.Content is System.Windows.Controls.Panel content ? content.Children.OfType<System.Windows.Controls.Image>().FirstOrDefault() : null;
+					string text = button?.Content as string ?? (button?.Content as System.Windows.Controls.Panel)?.Children.OfType<System.Windows.Controls.TextBlock>().FirstOrDefault()?.Text ?? (button != null ? "" : null);
+					return new { id = item.Id, text, icon = drawnIcon?.Source != null ? item.IconName : null, tooltip = button?.ToolTip as string, enabled = button?.IsEnabled ?? false, visible = button?.IsVisible ?? false, command = item.CommandType };
 				}).ToArray()
 			});
 		}

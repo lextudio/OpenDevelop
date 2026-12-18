@@ -68,6 +68,13 @@ Sans (Adobe). The Maple release's OFL and copyright (its `LICENSE.txt`), plus th
 Source Han Sans licence and copyright notices, ship in `data/fonts/MapleMonoCN/` and
 `SOURCE-LICENSES/`. This is the non-Nerd CN release.
 
+## Icons
+
+The Python logo (`src/Main/ICSharpCode.Core.Presentation/Resources/VS2026/PythonLogo`) is the
+16x16 `python.svg` of Visual Studio Code's `theme-modern-icons` extension, Copyright (c) Microsoft
+Corporation, licensed under the MIT License. The logo itself is a trademark of the Python Software
+Foundation, used to mark Python environments.
+
 ## Microsoft components
 
 Microsoft Windows App SDK, .NET runtime components and Windows SDK assets are

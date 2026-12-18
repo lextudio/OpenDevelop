@@ -3746,6 +3746,8 @@ abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineComple
 [ODEXT003]OpenDevelop.Extensibility.Shell.StatusBarItem.<Clone>$() -> OpenDevelop.Extensibility.Shell.StatusBarItem!
 [ODEXT003]OpenDevelop.Extensibility.Shell.StatusBarItem.Command.get -> System.Type?
 [ODEXT003]OpenDevelop.Extensibility.Shell.StatusBarItem.Command.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.StatusBarItem.Icon.get -> OpenDevelop.Extensibility.ImageMoniker?
+[ODEXT003]OpenDevelop.Extensibility.Shell.StatusBarItem.Icon.init -> void
 [ODEXT003]OpenDevelop.Extensibility.Shell.StatusBarItem.Deconstruct(out string! Id, out string! Text) -> void
 [ODEXT003]OpenDevelop.Extensibility.Shell.StatusBarItem.Equals(OpenDevelop.Extensibility.Shell.StatusBarItem? other) -> bool
 [ODEXT003]OpenDevelop.Extensibility.Shell.StatusBarItem.Id.get -> string!
