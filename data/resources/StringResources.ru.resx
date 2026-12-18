@@ -11528,15 +11528,6 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="Output.WinForms.HostRecovered" xml:space="preserve">
     <value>Хост конструктора восстановлен для {0}</value>
   </data>
-  <data name="JavaScriptWorkspace.Open" xml:space="preserve">
-    <value>Открыть папку JavaScript/TypeScript...</value>
-  </data>
-  <data name="JavaScriptWorkspace.Close" xml:space="preserve">
-    <value>Закрыть папку JavaScript/TypeScript</value>
-  </data>
-  <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
-    <value>Папка должна содержать package.json или tsconfig.json.</value>
-  </data>
   <data name="Translator.Translate" xml:space="preserve">
     <value>Перевести с помощью ИИ</value>
   </data>

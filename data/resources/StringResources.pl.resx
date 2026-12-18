@@ -11533,15 +11533,6 @@ Ufaj folderowi tylko wtedy, gdy wiesz, skąd pochodzi.</value>
   <data name="Output.WinForms.HostRecovered" xml:space="preserve">
     <value>Host projektanta został odzyskany dla {0}</value>
   </data>
-  <data name="JavaScriptWorkspace.Open" xml:space="preserve">
-    <value>Otwórz folder JavaScript/TypeScript...</value>
-  </data>
-  <data name="JavaScriptWorkspace.Close" xml:space="preserve">
-    <value>Zamknij folder JavaScript/TypeScript</value>
-  </data>
-  <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
-    <value>Folder musi zawierać package.json lub tsconfig.json.</value>
-  </data>
   <data name="SharpDevelop.Solution.CannotSave.IOException" xml:space="preserve">
     <value>Nie można zapisać {0}:\n{1}</value>
   </data>

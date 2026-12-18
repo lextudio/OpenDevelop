@@ -11535,15 +11535,6 @@ Confíe en la carpeta solo si sabe de dónde procede.</value>
   <data name="Output.WinForms.HostRecovered" xml:space="preserve">
     <value>Host de diseño recuperado para {0}</value>
   </data>
-  <data name="JavaScriptWorkspace.Open" xml:space="preserve">
-    <value>Abrir carpeta de JavaScript/TypeScript...</value>
-  </data>
-  <data name="JavaScriptWorkspace.Close" xml:space="preserve">
-    <value>Cerrar carpeta de JavaScript/TypeScript</value>
-  </data>
-  <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
-    <value>La carpeta debe contener package.json o tsconfig.json.</value>
-  </data>
   <data name="Translator.Translate" xml:space="preserve">
     <value>Traducir con IA</value>
   </data>

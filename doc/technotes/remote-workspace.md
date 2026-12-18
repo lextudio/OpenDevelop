@@ -151,8 +151,9 @@ the data already has serializable forms. The migration:
 3. Run the service in the server. In a remote window, code that still asks for live MSBuild objects gets a clear
    *not supported in a remote window* error, never a local evaluation of a remote path.
 
-Until then a remote window opens **folders**, not solutions. The IDE has no general folder workspace yet, only
-`JavaScriptFolderWorkspace`, so M1 includes one. It is built on `IWorkspaceHost` from the start and is useful locally too.
+Until then a remote window opens **folders**, not solutions. The IDE's folder workspace, `FolderWorkspace`, recognises
+JavaScript/TypeScript folders and folders of C# file-based apps but reads the local file system directly, so M1 moves it
+onto `IWorkspaceHost`; that is useful locally too.
 
 ## 7. Paths
 

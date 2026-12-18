@@ -73,11 +73,11 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 	}
 	
 	[Contribution]
-	public class OpenJavaScriptFolder : MainThreadCommand
+	public class OpenFolderWorkspace : MainThreadCommand
 	{
-		public override CommandConfiguration CommandConfiguration => new("${res:JavaScriptWorkspace.Open}") {
+		public override CommandConfiguration CommandConfiguration => new("${res:FolderWorkspace.Open}") {
 			Placements = [CommandPlacement.KnownPlacements.FileOpenMenu.WithPriority(40)],
-			ItemId = "JavaScriptFolder",
+			ItemId = "FolderWorkspace",
 		};
 
 		protected override void Run(IClientContext context)
@@ -91,23 +91,23 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			}
 			if (string.IsNullOrEmpty(folder))
 				return;
-			if (JavaScriptFolderWorkspace.FindManifest(folder) == null) {
-				SD.MessageService.ShowError(ResourceService.GetString("JavaScriptWorkspace.MissingManifest"));
+			if (FolderWorkspace.FindTrustFile(folder) == null) {
+				SD.MessageService.ShowError(ResourceService.GetString("FolderWorkspace.NotRecognized"));
 				return;
 			}
-			JavaScriptFolderWorkspace.Open(folder);
+			FolderWorkspace.Open(folder);
 		}
 	}
 
 	[Contribution]
-	public class CloseJavaScriptFolder : MainThreadCommand
+	public class CloseFolderWorkspace : MainThreadCommand
 	{
-		public override CommandConfiguration CommandConfiguration => new("${res:JavaScriptWorkspace.Close}") {
+		public override CommandConfiguration CommandConfiguration => new("${res:FolderWorkspace.Close}") {
 			Placements = [ShellPlacements.FileClose.WithPriority(10)],
-			ItemId = "JavaScriptFolder",
+			ItemId = "FolderWorkspace",
 		};
 
-		protected override void Run(IClientContext context) => JavaScriptFolderWorkspace.Close();
+		protected override void Run(IClientContext context) => FolderWorkspace.Close();
 	}
 
 	[Contribution]

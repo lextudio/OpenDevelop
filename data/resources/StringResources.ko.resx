@@ -11531,15 +11531,6 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="Output.WinForms.HostRecovered" xml:space="preserve">
     <value>{0}의 디자인 호스트가 복구됨</value>
   </data>
-  <data name="JavaScriptWorkspace.Open" xml:space="preserve">
-    <value>JavaScript/TypeScript 폴더 열기...</value>
-  </data>
-  <data name="JavaScriptWorkspace.Close" xml:space="preserve">
-    <value>JavaScript/TypeScript 폴더 닫기</value>
-  </data>
-  <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
-    <value>폴더에는 package.json 또는 tsconfig.json이 있어야 합니다.</value>
-  </data>
   <data name="Translator.Translate" xml:space="preserve">
     <value>AI로 번역</value>
   </data>

@@ -11533,15 +11533,6 @@ Klasöre yalnızca nereden geldiğini biliyorsanız güvenin.</value>
   <data name="Output.WinForms.HostRecovered" xml:space="preserve">
     <value>{0} için tasarım ana bilgisayarı kurtarıldı</value>
   </data>
-  <data name="JavaScriptWorkspace.Open" xml:space="preserve">
-    <value>JavaScript/TypeScript Klasörünü Aç...</value>
-  </data>
-  <data name="JavaScriptWorkspace.Close" xml:space="preserve">
-    <value>JavaScript/TypeScript Klasörünü Kapat</value>
-  </data>
-  <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
-    <value>Klasör package.json veya tsconfig.json içermelidir.</value>
-  </data>
   <data name="Translator.Translate" xml:space="preserve">
     <value>Yapay zekâ ile çevir</value>
   </data>

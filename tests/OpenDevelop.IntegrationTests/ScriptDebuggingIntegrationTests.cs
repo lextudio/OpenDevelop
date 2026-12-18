@@ -10,6 +10,7 @@ namespace OpenDevelop.IntegrationTests;
 /// JavaScript and TypeScript debugging over the Chrome DevTools Protocol, through the real F5, Step and Stop commands
 /// (<c>ICSharpCode.SharpDevelop.Project.Commands.*</c>) and the Callstack and Local variables pads:
 /// a Node folder workspace (package.json "main", on-disk TypeScript source maps, a VS Code <c>.vscode/launch.json</c>),
+/// a folder of C# file-based apps debugged with the managed debugger,
 /// an ASP.NET Core server-rendered app whose page script is debugged next to the managed debugger, and a standalone
 /// Blazor WebAssembly app started with <c>dotnet run</c>.
 ///
@@ -86,6 +87,60 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
             () => "Stop did not end the node process of " + main);
         await WaitUntilAsync(async () => (await CallStackAsync()).Count == 0, TimeSpan.FromSeconds(30), () => "The Callstack pad still shows frames after Stop");
         await AssertDebugMenuAsync(enabled: ["Run", "Run without debugger"], disabled: ["Continue debugging", "Stop process"]);
+    }
+
+    // ---- 1b. C# file-based app folder: dotnet build, dotnet run-api, the managed debugger -----------------------------
+
+    [Fact]
+    public async Task FileBasedAppFolder_F5_DebugsTheApp_AndCtrlF5_RunsItInTheTerminal()
+    {
+        string folder = Path.Combine(root, "csharp-app");
+        Directory.CreateDirectory(folder);
+        // A unique name: the SDK caches the build under <runfile>/<name>-<hash>, which this fact deletes afterwards.
+        string name = "odfba" + Guid.NewGuid().ToString("N")[..8];
+        string app = Path.Combine(folder, name + ".cs");
+        File.WriteAllText(app, string.Join("\n",
+            "#!/usr/bin/env -S dotnet --",
+            "#:property Nullable=enable",
+            "int left = 2, right = 3;",
+            "int sum = left + right;",                    // 4: breakpoint
+            "Console.WriteLine($\"total={sum}\");",
+            ""));
+        try {
+            await StartIdeAsync(folder);
+            await OpenFolderAsync(folder);
+            await SetBreakpointAsync(app, 4);
+            await AssertDebugMenuAsync(enabled: ["Run", "Run without debugger"], disabled: ["Continue debugging", "Step over", "Stop process"]);
+            await RunDebugMenuItemAsync("Run");
+
+            // The first build of a file-based app restores and runs MSBuild: allow it more than a breakpoint's usual wait.
+            await WaitForTopFrameAsync(app, 4, BreakTimeout + TimeSpan.FromMinutes(2));
+            var locals = await LocalsAsync();
+            Assert.Contains(locals, l => Text(l, "Name") == "left" && Text(l, "Value") == "2");
+            Assert.Contains(locals, l => Text(l, "Name") == "right" && Text(l, "Value") == "3");
+            var debugger = await ide!.InvokeAsync("od.debug.service-info");
+            Assert.True(debugger.GetProperty("isDebugging").GetBoolean(), "The managed debugger is not running the app: " + debugger);
+            // dotnet build of a file prints "<name>.cs -> <cache>/bin/debug/<name>.dll" and no summary line.
+            Assert.Contains(name + ".cs -> ", Text(await ide.InvokeAsync("od.output-text", "Build"), "text"));
+
+            await RunDebugMenuItemAsync("Stop");
+            await WaitUntilAsync(async () => !(await ide.InvokeAsync("od.debug.service-info")).GetProperty("isDebugging").GetBoolean(),
+                TimeSpan.FromSeconds(60), () => "The managed debugger is still running " + app + " after Stop");
+            await AssertDebugMenuAsync(enabled: ["Run", "Run without debugger"], disabled: ["Continue debugging", "Stop process"]);
+
+            // Ctrl+F5: dotnet run --file in the integrated terminal, which shows the app's output.
+            await RunDebugMenuItemAsync("RunWithoutDebugger");
+            string screen = "";
+            await WaitUntilAsync(async () => (screen = Text(await ide.InvokeAsync("od.terminal.text"), "text")).Contains("total=5", StringComparison.Ordinal),
+                TimeSpan.FromSeconds(120), () => "Run without debugger did not show the app's output in the terminal: " + screen);
+            Assert.False((await ide.InvokeAsync("od.debug.service-info")).GetProperty("isDebugging").GetBoolean(), "Run without debugger started the debugger");
+        } finally {
+            string cache = Path.Combine(OperatingSystem.IsWindows() ? Path.GetTempPath() : Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "dotnet", "runfile");
+            if (Directory.Exists(cache))
+                foreach (string built in Directory.GetDirectories(cache, name + "-*"))
+                    try { Directory.Delete(built, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
     }
 
     // ---- 2. TypeScript with on-disk source maps ----------------------------------------------------------------------
@@ -647,7 +702,7 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
     {
         var queued = await ide!.InvokeAsync("od.test.queue-dialog-answer", "folder", JsonSerializer.Serialize(new[] { folder }));
         Assert.True(queued.GetProperty("success").GetBoolean(), queued.ToString());
-        var opened = await ide.InvokeAsync("od.main-menu.invoke-id", "Open", "JavaScriptFolder");
+        var opened = await ide.InvokeAsync("od.main-menu.invoke-id", "Open", "FolderWorkspace");
         Assert.True(opened.GetProperty("success").GetBoolean(), opened.ToString());
         await WaitUntilAsync(async () => (await ide.InvokeAsync("od.project-browser.node", "WorkspaceFolder", Path.GetFileName(folder))).GetProperty("found").GetBoolean(),
             TimeSpan.FromSeconds(30), () => "The folder workspace " + folder + " did not open");

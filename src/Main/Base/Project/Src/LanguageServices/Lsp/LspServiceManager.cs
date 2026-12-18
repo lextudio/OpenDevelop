@@ -18,12 +18,12 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 		static readonly Dictionary<string, string> rootByKey = new(StringComparer.OrdinalIgnoreCase);
 		static readonly object syncRoot = new();
 		static int lifecycleHooked;
-		static JavaScriptFolderWorkspace.Session folder;
-		internal static JavaScriptFolderWorkspace.Session Folder { get { lock (syncRoot) return folder; } }
+		static FolderWorkspace.Session folder;
+		internal static FolderWorkspace.Session Folder { get { lock (syncRoot) return folder; } }
 
 		// A folder owns all LSP instances resolved during this opening, including loose files.
 		// A same-path reopen gets a fresh cache. Retire loose-file instances on entry as well.
-		internal static void ChangeFolder(JavaScriptFolderWorkspace.Session next)
+		internal static void ChangeFolder(FolderWorkspace.Session next)
 		{
 			LspLanguageService[] previous;
 			lock (syncRoot) {
@@ -270,7 +270,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 		static string FindWorkspaceRoot(string fileName)
 		{
 			var folder = Folder?.Root;
-			if (folder != null && JavaScriptFolderWorkspace.ContainsFile(folder, fileName))
+			if (folder != null && FolderWorkspace.ContainsFile(folder, fileName))
 				return folder;
 			var requestedDirectory = Path.GetDirectoryName(fileName) ?? Environment.CurrentDirectory;
 			var directory = new DirectoryInfo(requestedDirectory);

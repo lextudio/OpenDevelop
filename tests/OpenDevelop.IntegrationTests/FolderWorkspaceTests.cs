@@ -6,13 +6,13 @@ namespace OpenDevelop.IntegrationTests;
 // The fixture is a folder, not an MSBuild solution: exercise the real File menu commands,
 // Project Browser and document-close path together in one journey.
 [Collection("20 General workbench fixture")]
-public sealed class JavaScriptFolderWorkspaceTests : IAsyncDisposable
+public sealed class FolderWorkspaceTests : IAsyncDisposable
 {
     readonly OpenDevelopAppFixture app;
-    readonly string root = Path.Combine(Path.GetTempPath(), "JavaScriptWorkspace-" + Guid.NewGuid().ToString("N"));
+    readonly string root = Path.Combine(Path.GetTempPath(), "FolderWorkspace-" + Guid.NewGuid().ToString("N"));
     const string Commands = "ICSharpCode.SharpDevelop.Project.Commands.";
 
-    public JavaScriptFolderWorkspaceTests(OpenDevelopAppFixture app) => this.app = app;
+    public FolderWorkspaceTests(OpenDevelopAppFixture app) => this.app = app;
 
     [Fact]
     public async Task FolderMenu_OpensFiles_CancelledSwitchPreservesWorkspace_AndSolutionReplacesIt()
@@ -62,7 +62,7 @@ public sealed class JavaScriptFolderWorkspaceTests : IAsyncDisposable
         Assert.False((await app.InvokeAsync("od.project-browser.node", "WorkspaceFolder", "typescript-project")).GetProperty("found").GetBoolean());
 
         await OpenFolder(first);
-        await Run("CloseJavaScriptFolder");
+        await Run("CloseFolderWorkspace");
         Assert.False((await app.InvokeAsync("od.project-browser.node", "WorkspaceFolder", "package-project")).GetProperty("found").GetBoolean());
     }
 
@@ -79,7 +79,7 @@ public sealed class JavaScriptFolderWorkspaceTests : IAsyncDisposable
         using var ide = await IsolatedIde.StartAsync(config, new Dictionary<string, string?> { ["OD_WORKSPACE_TRUST"] = "1" });
         Assert.True((await ide.InvokeAsync("od.open-file", source)).GetProperty("opened").GetBoolean());
         Assert.True((await ide.InvokeAsync("od.test.queue-dialog-answer", "folder", JsonSerializer.Serialize(new[] { folder }))).GetProperty("success").GetBoolean());
-        Assert.True((await ide.InvokeAsync("od.main-menu.invoke-id", "Open", "JavaScriptFolder")).GetProperty("success").GetBoolean());
+        Assert.True((await ide.InvokeAsync("od.main-menu.invoke-id", "Open", "FolderWorkspace")).GetProperty("success").GetBoolean());
         Assert.DoesNotContain((await ide.InvokeAsync("od.open-files")).GetProperty("files").EnumerateArray(), f => f.GetProperty("file").GetString() == source);
         Assert.True((await ide.InvokeAsync("od.open-file", source)).GetProperty("opened").GetBoolean());
         var completions = await ide.InvokeAsync("od.completions", source, 1, 1);
@@ -92,7 +92,7 @@ public sealed class JavaScriptFolderWorkspaceTests : IAsyncDisposable
     async Task OpenFolder(string folder)
     {
         await Queue("folder", folder);
-        await Run("OpenJavaScriptFolder");
+        await Run("OpenFolderWorkspace");
     }
 
     async Task Queue(string kind, string answer)
@@ -103,7 +103,7 @@ public sealed class JavaScriptFolderWorkspaceTests : IAsyncDisposable
 
     async Task Run(string command)
     {
-        var result = await app.InvokeAsync("od.main-menu.invoke-id", command == "OpenJavaScriptFolder" ? "Open" : "Close", "JavaScriptFolder");
+        var result = await app.InvokeAsync("od.main-menu.invoke-id", command == "OpenFolderWorkspace" ? "Open" : "Close", "FolderWorkspace");
         Assert.True(result.GetProperty("success").GetBoolean(), result.ToString());
     }
 
@@ -111,7 +111,7 @@ public sealed class JavaScriptFolderWorkspaceTests : IAsyncDisposable
     {
         await app.InvokeAsync("od.file.revert-all-dirty");
         await app.InvokeAsync("od.test.clear-dialog-answers");
-        await app.InvokeAsync("od.menu.invoke", Commands + "CloseJavaScriptFolder");
+        await app.InvokeAsync("od.menu.invoke", Commands + "CloseFolderWorkspace");
         try { Directory.Delete(root, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
     }
 }

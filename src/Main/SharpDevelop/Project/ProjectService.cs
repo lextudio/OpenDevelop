@@ -762,7 +762,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		{
 			SD.MainThread.VerifyAccess();
 			SupersedeLoadsInProgress();
-			if (!JavaScriptFolderWorkspace.Close(allowCancel))
+			if (!FolderWorkspace.Close(allowCancel))
 				return false;
 			var solution = this.CurrentSolution;
 			if (solution == null)

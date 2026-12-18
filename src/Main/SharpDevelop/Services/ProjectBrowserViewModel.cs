@@ -78,7 +78,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         solutionOpenedSubscription = MessageBus<SolutionOpenedMessageEventArgs>.Subscribe(OnSolutionOpenedForFilterState);
         solutionClosedSubscription = MessageBus<SolutionClosedMessageEventArgs>.Subscribe(ProjectServiceChanged);
         filesChangedSubscription = MessageBus<ProjectFilesChangedMessageEventArgs>.Subscribe(ProjectFilesChanged);
-        JavaScriptFolderWorkspace.Changed += ProjectServiceChanged;
+        FolderWorkspace.Changed += ProjectServiceChanged;
         SD.ProjectService.ProjectItemAdded += ProjectServiceChanged;
         SD.ProjectService.LoadingSolutionChanged += ProjectServiceLoadingSolutionChanged;
         SD.ProjectService.ProjectItemRemoved += ProjectServiceChanged;
@@ -254,7 +254,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         solutionOpenedSubscription.Dispose();
         solutionClosedSubscription.Dispose();
         filesChangedSubscription.Dispose();
-        JavaScriptFolderWorkspace.Changed -= ProjectServiceChanged;
+        FolderWorkspace.Changed -= ProjectServiceChanged;
         SD.ProjectService.ProjectItemAdded -= ProjectServiceChanged;
         SD.ProjectService.ProjectItemRemoved -= ProjectServiceChanged;
         SD.ProjectService.LoadingSolutionChanged -= ProjectServiceLoadingSolutionChanged;
@@ -412,7 +412,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         // Display the lightweight pane immediately. Tree construction also refreshes Git status,
         // which may start an external process, so none of that work belongs on the UI thread.
         var solution = SD.ProjectService.CurrentSolution;
-        var folder = JavaScriptFolderWorkspace.Current;
+        var folder = FolderWorkspace.Current;
         var includeAllFiles = ShowAllFiles;
         var gitStatusRoots = solution != null ? ProjectBrowserTreeBuilder.GetGitStatusRoots(solution) : Array.Empty<string>();
         int refreshVersion = Interlocked.Increment(ref treeRefreshVersion);
@@ -425,7 +425,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         currentTreeRefresh = BuildSolutionTreeAsync(solution, folder, includeAllFiles, gitStatusRoots, refreshVersion);
     }
 
-    private async Task BuildSolutionTreeAsync(ISolution solution, JavaScriptFolderWorkspace.Session folder, bool includeAllFiles, string[] gitStatusRoots, int refreshVersion)
+    private async Task BuildSolutionTreeAsync(ISolution solution, FolderWorkspace.Session folder, bool includeAllFiles, string[] gitStatusRoots, int refreshVersion)
     {
         try {
             await treeBuildGate.WaitAsync();

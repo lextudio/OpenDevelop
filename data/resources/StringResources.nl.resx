@@ -11531,15 +11531,6 @@ Vertrouw de map alleen als u weet waar die vandaan komt.</value>
   <data name="Output.WinForms.HostRecovered" xml:space="preserve">
     <value>Ontwerphost hersteld voor {0}</value>
   </data>
-  <data name="JavaScriptWorkspace.Open" xml:space="preserve">
-    <value>JavaScript-/TypeScript-map openen...</value>
-  </data>
-  <data name="JavaScriptWorkspace.Close" xml:space="preserve">
-    <value>JavaScript-/TypeScript-map sluiten</value>
-  </data>
-  <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
-    <value>De map moet package.json of tsconfig.json bevatten.</value>
-  </data>
   <data name="Translator.Translate" xml:space="preserve">
     <value>Vertalen met AI</value>
   </data>

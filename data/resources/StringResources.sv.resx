@@ -11535,15 +11535,6 @@ Lita på mappen endast om du vet var den kommer ifrån.</value>
   <data name="Output.WinForms.HostRecovered" xml:space="preserve">
     <value>Designervärden återhämtade sig för {0}</value>
   </data>
-  <data name="JavaScriptWorkspace.Open" xml:space="preserve">
-    <value>Öppna JavaScript/TypeScript-mapp...</value>
-  </data>
-  <data name="JavaScriptWorkspace.Close" xml:space="preserve">
-    <value>Stäng JavaScript/TypeScript-mapp</value>
-  </data>
-  <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
-    <value>Mappen måste innehålla package.json eller tsconfig.json.</value>
-  </data>
   <data name="Translator.Translate" xml:space="preserve">
     <value>Översätt med AI</value>
   </data>

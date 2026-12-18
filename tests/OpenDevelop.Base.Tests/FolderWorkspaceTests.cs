@@ -1,0 +1,172 @@
+using ICSharpCode.SharpDevelop.Project;
+using Xunit;
+
+namespace OpenDevelop.Base.Tests;
+
+public sealed class FolderWorkspaceTests
+{
+    [Fact]
+    public void DetectsRootManifestsAndChecksPathBoundaries()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "js-workspace-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(Path.Combine(root, "nested"));
+        try {
+            Assert.Null(FolderWorkspace.FindManifest(root));
+            File.WriteAllText(Path.Combine(root, "nested", "package.json"), "{}");
+            Assert.Null(FolderWorkspace.FindManifest(root));
+            File.WriteAllText(Path.Combine(root, "tsconfig.json"), "{}");
+            Assert.Equal(Path.Combine(root, "tsconfig.json"), FolderWorkspace.FindManifest(root));
+            File.WriteAllText(Path.Combine(root, "package.json"), "{}");
+            Assert.Equal(Path.Combine(root, "package.json"), FolderWorkspace.FindManifest(root));
+            Assert.True(FolderWorkspace.ContainsFile(root, Path.Combine(root, "nested", "index.ts")));
+            Assert.False(FolderWorkspace.ContainsFile(root, root + "-other/index.ts"));
+            Assert.False(FolderWorkspace.ContainsFile(root, Path.Combine(root, "..", "outside.ts")));
+        } finally {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    public void SymlinkInsideWorkspaceRemainsAWorkspaceDocument()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        var parent = Path.Combine(Path.GetTempPath(), "js-link-" + Guid.NewGuid().ToString("N"));
+        var root = Path.Combine(parent, "workspace");
+        Directory.CreateDirectory(root);
+        try {
+            string outside = Path.Combine(parent, "outside.ts");
+            File.WriteAllText(outside, "");
+            string link = Path.Combine(root, "link.ts");
+            File.CreateSymbolicLink(link, outside);
+            Assert.True(FolderWorkspace.ContainsFile(root, link));
+            Assert.False(FolderWorkspace.ContainsFile(root, outside));
+        } finally { Directory.Delete(parent, true); }
+    }
+
+    [Fact]
+    public void ExistingCaseAliasesFollowTheFilesystem()
+    {
+        if (!OperatingSystem.IsMacOS()) return;
+        var parent = Path.Combine(Path.GetTempPath(), "case-test-" + Guid.NewGuid().ToString("N"));
+        var root = Path.Combine(parent, "Project");
+        var alias = Path.Combine(parent, "project");
+        Directory.CreateDirectory(root);
+        try {
+            File.WriteAllText(Path.Combine(root, "file.ts"), "");
+            bool sameDirectory = Directory.Exists(alias);
+            Assert.Equal(sameDirectory, FolderWorkspace.ContainsFile(root, Path.Combine(alias, "file.ts")));
+            if (!sameDirectory) {
+                Directory.CreateDirectory(alias);
+                File.WriteAllText(Path.Combine(alias, "file.ts"), "");
+                Assert.False(FolderWorkspace.ContainsFile(root, Path.Combine(alias, "file.ts")));
+            }
+        } finally { Directory.Delete(parent, true); }
+    }
+
+    [Fact]
+    public void SupersededFolderScanStopsBeforeEnumeratingTheWholeTree()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "scan-cancel-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try {
+            for (int i = 0; i < 100; i++) File.WriteAllText(Path.Combine(root, i + ".ts"), "");
+            var assembly = System.Reflection.Assembly.Load("OpenDevelop");
+            var builder = assembly.GetType("ICSharpCode.SharpDevelop.Services.ProjectBrowserTreeBuilder", throwOnError: true)!;
+            var method = builder.GetMethod("BuildFolderTree", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!;
+            int checks = 0;
+            Func<bool> cancelled = () => ++checks == 5;
+            var error = Assert.Throws<System.Reflection.TargetInvocationException>(() => method.Invoke(null, new object[] { root, cancelled }));
+            Assert.IsType<OperationCanceledException>(error.InnerException);
+            Assert.Equal(5, checks);
+        } finally { Directory.Delete(root, true); }
+    }
+
+    [Fact]
+    public void FileBasedAppsStartWithAShebangOrDirectivesBeforeAnyCode()
+    {
+        Assert.True(FileBasedApps.StartsWithDirectives(["#!/usr/bin/env -S dotnet --", "Console.WriteLine();"]));
+        Assert.True(FileBasedApps.StartsWithDirectives(["// tool", "", "#:package Humanizer@2.14.1", "Console.WriteLine();"]));
+        Assert.True(FileBasedApps.StartsWithDirectives(["  #:property Nullable=enable"]));
+        Assert.False(FileBasedApps.StartsWithDirectives(["Console.WriteLine();"]));
+        Assert.False(FileBasedApps.StartsWithDirectives(["using System;", "#:package Humanizer@2.14.1"]));
+        Assert.False(FileBasedApps.StartsWithDirectives(["", "#!/usr/bin/env dotnet"]));
+        Assert.False(FileBasedApps.StartsWithDirectives([]));
+    }
+
+    [Fact]
+    public void AFolderOfFileBasedAppsIsAWorkspaceUnlessItHoldsAProject()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "fba-workspace-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(Path.Combine(root, "nested"));
+        try {
+            File.WriteAllText(Path.Combine(root, "plain.cs"), "Console.WriteLine();");
+            File.WriteAllText(Path.Combine(root, "nested", "deep.cs"), "#!/usr/bin/env dotnet\nConsole.WriteLine();");
+            Assert.Null(FolderWorkspace.FindTrustFile(root));
+            string b = Path.Combine(root, "b.cs"), a = Path.Combine(root, "a.cs");
+            File.WriteAllText(b, "#:property Nullable=enable\nConsole.WriteLine();");
+            File.WriteAllText(a, "\uFEFF#!/usr/bin/env -S dotnet --\nConsole.WriteLine();");
+            Assert.Equal(new[] { a, b }, FileBasedApps.FindEntryPoints(root));
+            Assert.Equal(a, FolderWorkspace.FindTrustFile(root));
+            File.WriteAllText(Path.Combine(root, "package.json"), "{}");
+            Assert.Equal(Path.Combine(root, "package.json"), FolderWorkspace.FindTrustFile(root));
+            File.Delete(Path.Combine(root, "package.json"));
+            File.WriteAllText(Path.Combine(root, "tool.csproj"), "<Project />");
+            Assert.True(FileBasedApps.HasProjectOrSolution(root));
+            Assert.Empty(FileBasedApps.FindEntryPoints(root));
+            Assert.Null(FolderWorkspace.FindTrustFile(root));
+        } finally {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    public void F5RunsTheActiveAppElseTheNodeFolderElseTheOnlyApp()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "fba-choose-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try {
+            string plain = Path.Combine(root, "plain.cs"), first = Path.Combine(root, "first.cs"), second = Path.Combine(root, "second.cs");
+            File.WriteAllText(plain, "Console.WriteLine();");
+            Assert.Null(FolderWorkspace.ChooseFileBasedApp(root, plain, hasManifest: false, out string problem));
+            Assert.Contains("no C# file-based app", problem);
+            File.WriteAllText(first, "#!/usr/bin/env dotnet\nConsole.WriteLine(1);");
+            Assert.Equal(first, FolderWorkspace.ChooseFileBasedApp(root, plain, hasManifest: false, out problem));
+            Assert.Null(problem);
+            Assert.Null(FolderWorkspace.ChooseFileBasedApp(root, plain, hasManifest: true, out problem));
+            Assert.Null(problem);
+            File.WriteAllText(second, "#!/usr/bin/env dotnet\nConsole.WriteLine(2);");
+            Assert.Null(FolderWorkspace.ChooseFileBasedApp(root, null, hasManifest: false, out problem));
+            Assert.Contains("several", problem);
+            Assert.Equal(second, FolderWorkspace.ChooseFileBasedApp(root, second, hasManifest: true, out problem));
+            string outside = Path.Combine(root + "-other", "app.cs");
+            Assert.Null(FolderWorkspace.ChooseFileBasedApp(root, outside, hasManifest: false, out problem));
+            Assert.Contains("several", problem);
+        } finally {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    public void RunApiAnswersAreReadIntoTheProgramToDebug()
+    {
+        const string file = "/work/tools/app.cs";
+        using (var request = System.Text.Json.JsonDocument.Parse(FileBasedAppRunner.RunCommandRequest(file))) {
+            Assert.Equal("GetRunCommand", request.RootElement.GetProperty("$type").GetString());
+            Assert.Equal(file, request.RootElement.GetProperty("EntryPointFileFullPath").GetString());
+        }
+        Assert.Equal(new[] { "run", "--file", file }, FileBasedAppRunner.RunArguments(file));
+
+        var command = FileBasedAppRunner.ParseRunCommand("""
+            {"$type":"RunCommand","Version":1,"ExecutablePath":"/cache/app-1/bin/debug/app","CommandLineArguments":"a b","WorkingDirectory":"","EnvironmentVariables":{"DOTNET_ROOT_ARM64":"/usr/local/share/dotnet"}}
+            """, file);
+        Assert.Equal("/cache/app-1/bin/debug/app", command.ExecutablePath);
+        Assert.Equal("a b", command.Arguments);
+        Assert.Equal("/work/tools", command.WorkingDirectory);
+        Assert.Equal("/usr/local/share/dotnet", command.Environment["DOTNET_ROOT_ARM64"]);
+
+        var error = Assert.Throws<InvalidOperationException>(() => FileBasedAppRunner.ParseRunCommand(
+            """{"$type":"Error","Version":1,"Message":"Could not find a part of the path.","Details":"..."}""", file));
+        Assert.Contains("Could not find a part of the path.", error.Message);
+        Assert.Throws<InvalidOperationException>(() => FileBasedAppRunner.ParseRunCommand("""{"$type":"RunCommand","Version":1}""", file));
+    }
+}

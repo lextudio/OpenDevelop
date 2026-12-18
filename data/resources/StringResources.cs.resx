@@ -11519,15 +11519,6 @@ Složce důvěřujte, jen pokud víte, odkud pochází.</value>
   <data name="Output.WinForms.HostRecovered" xml:space="preserve">
     <value>Hostitel návrháře obnoven pro {0}</value>
   </data>
-  <data name="JavaScriptWorkspace.Open" xml:space="preserve">
-    <value>Otevřít složku JavaScript/TypeScript...</value>
-  </data>
-  <data name="JavaScriptWorkspace.Close" xml:space="preserve">
-    <value>Zavřít složku JavaScript/TypeScript</value>
-  </data>
-  <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
-    <value>Složka musí obsahovat soubor package.json nebo tsconfig.json.</value>
-  </data>
   <data name="SharpDevelop.Solution.CannotSave.IOException" xml:space="preserve">
     <value>Soubor {0} se nepodařilo uložit:\n{1}</value>
   </data>

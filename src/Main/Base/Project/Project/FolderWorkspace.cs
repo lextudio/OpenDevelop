@@ -8,8 +8,13 @@ using ICSharpCode.SharpDevelop.LanguageServices.Lsp;
 
 namespace ICSharpCode.SharpDevelop.Project
 {
-	/// <summary>A folder-backed JavaScript/TypeScript workspace, independent of MSBuild solutions.</summary>
-	public static class JavaScriptFolderWorkspace
+	/// <summary>
+	/// A folder opened instead of a solution, independent of MSBuild. Two kinds of folder are recognised, and one folder can
+	/// be both: a JavaScript/TypeScript folder (a root-level package.json or tsconfig.json, run through
+	/// <see cref="NodeScriptRunner"/>) and a folder of C# file-based apps (a .cs file starting with <c>#!</c> or <c>#:</c>
+	/// directives and no project or solution beside it, run through <see cref="FileBasedAppRunner"/>).
+	/// </summary>
+	public static class FolderWorkspace
 	{
 		public sealed class Session
 		{
@@ -41,7 +46,14 @@ namespace ICSharpCode.SharpDevelop.Project
 		public static string Root => Current?.Root;
 		public static event EventHandler Changed = delegate { };
 
-		/// <summary>Returns a root-level manifest used to identify and establish trust for the workspace.</summary>
+		/// <summary>
+		/// The file that identifies <paramref name="directory"/> as a folder workspace and establishes trust for it: its
+		/// JavaScript/TypeScript manifest, else its first C# file-based app; null when the folder is neither.
+		/// </summary>
+		public static string FindTrustFile(string directory)
+			=> FindManifest(directory) ?? FileBasedApps.FindEntryPoints(directory).FirstOrDefault();
+
+		/// <summary>Returns a root-level JavaScript/TypeScript manifest, package.json or tsconfig.json.</summary>
 		public static string FindManifest(string directory)
 		{
 			if (string.IsNullOrWhiteSpace(directory) || !Directory.Exists(directory))
@@ -111,7 +123,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		public static bool Open(string directory)
 		{
 			SD.MainThread.VerifyAccess();
-			string manifest = FindManifest(directory);
+			string manifest = FindTrustFile(directory);
 			if (manifest == null)
 				return false;
 			string fullRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory));
@@ -128,6 +140,44 @@ namespace ICSharpCode.SharpDevelop.Project
 			LspServiceManager.ChangeFolder(new Session(fullRoot));
 			Changed(null, EventArgs.Empty);
 			return true;
+		}
+
+		/// <summary>
+		/// F5 (<paramref name="withDebugger"/>) and Ctrl+F5 for the open folder. A C# file-based app in the active editor runs
+		/// itself; otherwise a JavaScript/TypeScript folder runs its start script or main file, and a folder of C# apps runs
+		/// its only app. Tells the user why when nothing can run; returns false then.
+		/// </summary>
+		public static bool Start(string root, string activeFile, bool withDebugger)
+		{
+			string app = ChooseFileBasedApp(root, activeFile, FindManifest(root) != null, out string problem);
+			if (app != null)
+				return withDebugger ? FileBasedAppRunner.TryDebug(app) : FileBasedAppRunner.TryRun(app);
+			if (problem != null) {
+				SD.MessageService.ShowError(problem);
+				return false;
+			}
+			return withDebugger ? NodeScriptRunner.TryDebug(root) : NodeScriptRunner.TryRun(root);
+		}
+
+		/// <summary>
+		/// The C# file-based app F5 runs in <paramref name="root"/>: the active file when it is one; else, unless the folder is
+		/// a JavaScript/TypeScript folder (<paramref name="hasManifest"/>), its only app. Null with <paramref name="problem"/>
+		/// set when the choice is the user's; null without it when the folder's Node scripts run instead.
+		/// </summary>
+		public static string ChooseFileBasedApp(string root, string activeFile, bool hasManifest, out string problem)
+		{
+			problem = null;
+			if (activeFile != null && ContainsFile(root, activeFile) && FileBasedApps.IsEntryPoint(activeFile))
+				return activeFile;
+			if (hasManifest)
+				return null;
+			var apps = FileBasedApps.FindEntryPoints(root);
+			if (apps.Count == 1)
+				return apps[0];
+			problem = apps.Count == 0
+				? "This folder has no C# file-based app to run: open a .cs file that starts with #! or #: directives."
+				: "This folder has several C# file-based apps: open the one to run, then start it again.";
+			return null;
 		}
 
 		/// <summary>Closes workspace documents, preserving the workspace if a user cancels a save prompt.</summary>

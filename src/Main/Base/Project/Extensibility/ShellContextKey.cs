@@ -49,7 +49,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>Whether that session is paused and the Continue and Step commands go to it (<see cref="ExternalDebugSessions.HandlesExecutionCommands"/>).</summary>
 		public static ClientContextKey ExternalDebugSessionPaused => new("OpenDevelop.ExternalDebugSessionPaused");
 
-		/// <summary>Whether a JavaScript/TypeScript folder is open instead of a solution (<see cref="JavaScriptFolderWorkspace"/>).</summary>
+		/// <summary>Whether a folder is open instead of a solution (<see cref="FolderWorkspace"/>).</summary>
 		public static ClientContextKey FolderWorkspaceOpen => new("OpenDevelop.FolderWorkspaceOpen");
 
 		/// <summary>Where the navigation history leads: <c>back</c>, <c>forward</c>.</summary>
@@ -99,7 +99,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				return Flag(ExternalDebugSessions.Current is { IsPaused: true } session
 					&& ExternalDebugSessions.HandlesExecutionCommands(session, SD.Debugger.IsDebugging));
 			if (key == FolderWorkspaceOpen.Name)
-				return Flag(JavaScriptFolderWorkspace.Root != null);
+				return Flag(FolderWorkspace.Root != null);
 			if (key == Navigation.Name)
 				return (NavigationService.CanNavigateBack ? "back;" : "") + (NavigationService.CanNavigateForwards ? "forward" : "");
 			if (key == CanBuildWorkspace.Name)

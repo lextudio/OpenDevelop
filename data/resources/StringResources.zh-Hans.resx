@@ -11405,9 +11405,6 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="Output.WinForms.HostRecovered" xml:space="preserve">
     <value>已为 {0} 恢复设计宿主</value>
   </data>
-  <data name="JavaScriptWorkspace.Open" xml:space="preserve"><value>打开 JavaScript/TypeScript 文件夹...</value></data>
-  <data name="JavaScriptWorkspace.Close" xml:space="preserve"><value>关闭 JavaScript/TypeScript 文件夹</value></data>
-  <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve"><value>文件夹必须包含 package.json 或 tsconfig.json。</value></data>
   <data name="MainWindow.Windows.ErrorList.Scope.ToolTip" xml:space="preserve">
     <value>范围</value>
   </data>

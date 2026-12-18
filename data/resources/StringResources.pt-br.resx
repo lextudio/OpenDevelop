@@ -11510,15 +11510,6 @@ Confie na pasta somente se você souber de onde ela veio.</value>
   <data name="Output.WinForms.HostRecovered" xml:space="preserve">
     <value>Host de design recuperado para {0}</value>
   </data>
-  <data name="JavaScriptWorkspace.Open" xml:space="preserve">
-    <value>Abrir Pasta JavaScript/TypeScript...</value>
-  </data>
-  <data name="JavaScriptWorkspace.Close" xml:space="preserve">
-    <value>Fechar Pasta JavaScript/TypeScript</value>
-  </data>
-  <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
-    <value>A pasta deve conter package.json ou tsconfig.json.</value>
-  </data>
   <data name="SharpDevelop.Solution.CannotSave.IOException" xml:space="preserve">
     <value>Não foi possível salvar {0}:\n{1}</value>
   </data>

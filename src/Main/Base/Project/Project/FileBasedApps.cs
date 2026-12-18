@@ -1,0 +1,251 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using System.Threading.Tasks;
+using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Commands;
+using ICSharpCode.SharpDevelop.Gui;
+using ICSharpCode.SharpDevelop.Project.Sdk;
+
+namespace ICSharpCode.SharpDevelop.Project
+{
+	/// <summary>
+	/// C# file-based apps (<c>dotnet run app.cs</c>, .NET 10 and later): a single .cs file whose directives (<c>#!</c>,
+	/// <c>#:package</c>, <c>#:sdk</c>, <c>#:property</c> and the rest) stand in for a project. See doc/technotes/file-based-apps.md.
+	/// </summary>
+	public static class FileBasedApps
+	{
+		/// <summary>How many leading lines are read looking for a directive: they must all come before the code.</summary>
+		const int MaxLeadingLines = 200;
+
+		/// <summary>
+		/// Whether <paramref name="fileName"/> is a file-based app: a .cs file starting with a <c>#!</c> line or with <c>#:</c>
+		/// directives, which only blank lines and <c>//</c> comments may precede. A plain .cs file with top-level statements is
+		/// not one; Roslyn's editor support draws the same line.
+		/// </summary>
+		public static bool IsEntryPoint(string fileName)
+		{
+			if (string.IsNullOrEmpty(fileName) || !fileName.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) || !File.Exists(fileName))
+				return false;
+			try {
+				using var reader = new StreamReader(fileName, detectEncodingFromByteOrderMarks: true);
+				return StartsWithDirectives(ReadLines(reader));
+			} catch (IOException) {
+				return false;
+			} catch (UnauthorizedAccessException) {
+				return false;
+			}
+		}
+
+		static IEnumerable<string> ReadLines(TextReader reader)
+		{
+			for (int i = 0; i < MaxLeadingLines && reader.ReadLine() is { } line; i++)
+				yield return line;
+		}
+
+		/// <inheritdoc cref="IsEntryPoint"/>
+		public static bool StartsWithDirectives(IEnumerable<string> lines)
+		{
+			bool first = true;
+			foreach (string raw in lines) {
+				string line = raw.Trim();
+				if (first && line.StartsWith("#!", StringComparison.Ordinal))
+					return true;
+				first = false;
+				if (line.StartsWith("#:", StringComparison.Ordinal))
+					return true;
+				if (line.Length > 0 && !line.StartsWith("//", StringComparison.Ordinal))
+					return false;
+			}
+			return false;
+		}
+
+		/// <summary>
+		/// The file-based apps at the top of <paramref name="directory"/>, in name order. None when the folder holds a project
+		/// or a solution: <c>dotnet run app.cs</c> runs that project there, so the folder is opened as a solution instead.
+		/// </summary>
+		public static IReadOnlyList<string> FindEntryPoints(string directory)
+		{
+			if (string.IsNullOrWhiteSpace(directory) || !Directory.Exists(directory) || HasProjectOrSolution(directory))
+				return Array.Empty<string>();
+			try {
+				return Directory.EnumerateFiles(directory, "*.cs", SearchOption.TopDirectoryOnly)
+					.Where(IsEntryPoint)
+					.OrderBy(path => path, StringComparer.Ordinal)
+					.ToList();
+			} catch (IOException) {
+				return Array.Empty<string>();
+			} catch (UnauthorizedAccessException) {
+				return Array.Empty<string>();
+			}
+		}
+
+		/// <summary>Whether <paramref name="directory"/> holds an MSBuild project or a solution of its own.</summary>
+		public static bool HasProjectOrSolution(string directory)
+		{
+			try {
+				return Directory.EnumerateFiles(directory, "*", SearchOption.TopDirectoryOnly).Any(path => {
+					string extension = Path.GetExtension(path);
+					return extension.EndsWith("proj", StringComparison.OrdinalIgnoreCase)
+						|| extension.Equals(".sln", StringComparison.OrdinalIgnoreCase)
+						|| extension.Equals(".slnx", StringComparison.OrdinalIgnoreCase);
+				});
+			} catch (IOException) {
+				return false;
+			} catch (UnauthorizedAccessException) {
+				return false;
+			}
+		}
+	}
+
+	/// <summary>The program <c>dotnet run-api</c> says a built file-based app runs as.</summary>
+	public sealed record FileBasedAppRunCommand(string ExecutablePath, string Arguments, string WorkingDirectory, IReadOnlyDictionary<string, string> Environment);
+
+	/// <summary>
+	/// Runs and debugs a C# file-based app with the SDK selected in Tools &gt; Options &gt; .NET SDK (never another one found on
+	/// the machine). Run is <c>dotnet run --file</c> in the integrated terminal; Debug builds with <c>dotnet build</c>, asks
+	/// <c>dotnet run-api</c> for the program the build produced and starts that under the debugger. Both run workspace code
+	/// (<c>#:package</c> restores, <c>#:sdk</c> imports MSBuild logic), so both demand <see cref="TrustCapability.RunProgram"/>.
+	/// </summary>
+	public static class FileBasedAppRunner
+	{
+		/// <summary>The arguments of <c>dotnet</c> that run <paramref name="file"/>, even in a folder that also holds a project.</summary>
+		public static IReadOnlyList<string> RunArguments(string file) => new[] { "run", "--file", file };
+
+		/// <summary>The terminal of a run: running an app that still runs shows its tab instead of starting it twice.</summary>
+		public static string SessionKey(string file) => "dotnet:run:" + file;
+
+		/// <summary>The request <c>dotnet run-api</c> reads on standard input for the program of <paramref name="file"/>.</summary>
+		public static string RunCommandRequest(string file)
+			=> JsonSerializer.Serialize(new Dictionary<string, string> { ["$type"] = "GetRunCommand", ["EntryPointFileFullPath"] = file });
+
+		/// <summary>
+		/// Reads <c>dotnet run-api</c>'s answer to <see cref="RunCommandRequest"/>. Throws <see cref="InvalidOperationException"/>
+		/// with the SDK's own message when it answered with an error or not with a program.
+		/// </summary>
+		public static FileBasedAppRunCommand ParseRunCommand(string json, string file)
+		{
+			using var document = JsonDocument.Parse(json);
+			var root = document.RootElement;
+			string type = root.TryGetProperty("$type", out var typeElement) ? typeElement.GetString() : null;
+			if (type != "RunCommand") {
+				string message = root.TryGetProperty("Message", out var messageElement) ? messageElement.GetString() : null;
+				throw new InvalidOperationException("dotnet run-api did not describe how to run " + Path.GetFileName(file)
+					+ (string.IsNullOrEmpty(message) ? "." : ": " + message));
+			}
+			string String(string name) => root.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+			var environment = new Dictionary<string, string>();
+			if (root.TryGetProperty("EnvironmentVariables", out var variables) && variables.ValueKind == JsonValueKind.Object)
+				foreach (var variable in variables.EnumerateObject())
+					environment[variable.Name] = variable.Value.GetString();
+			string executable = String("ExecutablePath");
+			if (string.IsNullOrEmpty(executable))
+				throw new InvalidOperationException("dotnet run-api named no program for " + Path.GetFileName(file) + ".");
+			string workingDirectory = String("WorkingDirectory");
+			return new FileBasedAppRunCommand(executable, String("CommandLineArguments") ?? "",
+				string.IsNullOrEmpty(workingDirectory) ? Path.GetDirectoryName(file) : workingDirectory, environment);
+		}
+
+		/// <summary>Ctrl+F5: runs <paramref name="file"/> in the integrated terminal. Tells the user why when it cannot.</summary>
+		public static bool TryRun(string file)
+		{
+			SD.MainThread.VerifyAccess();
+			if (!Prepare(out var sdk))
+				return false;
+			if (SD.Services.GetService(typeof(ITerminalHost)) is not ITerminalHost terminal) {
+				SD.MessageService.ShowError("The integrated Terminal add-in is unavailable, so " + Path.GetFileName(file) + " cannot run.");
+				return false;
+			}
+			var request = new TerminalLaunchRequest {
+				Executable = sdk.DotnetExecutablePath,
+				Arguments = RunArguments(file),
+				WorkingDirectory = Path.GetDirectoryName(file),
+				Title = Path.GetFileName(file),
+				SessionKey = SessionKey(file),
+				Environment = DotNetSdkService.GetEnvironmentVariablesFor(sdk),
+			};
+			terminal.OpenTerminalAsync(request).FireAndForget();
+			return true;
+		}
+
+		/// <summary>F5: builds <paramref name="file"/>, then debugs the program the build produced. Tells the user why when it cannot.</summary>
+		public static bool TryDebug(string file)
+		{
+			SD.MainThread.VerifyAccess();
+			if (!Prepare(out var sdk))
+				return false;
+			DebugAsync(file, sdk).FireAndForget();
+			return true;
+		}
+
+		static bool Prepare(out DotNetSdkInfo sdk)
+		{
+			sdk = null;
+			if (!WorkspaceTrust.Demand(TrustCapability.RunProgram)) {
+				SD.MessageService.ShowWarning(WorkspaceTrust.DescribeDenial(TrustCapability.RunProgram));
+				return false;
+			}
+			sdk = DotNetSdkService.ResolveEffectiveSdk();
+			if (sdk == null) {
+				SD.MessageService.ShowError("No supported .NET SDK (10 or later) is selected in Tools > Options > .NET SDK, so the file-based app cannot run.");
+				return false;
+			}
+			SaveAllFiles.SaveAll();
+			return true;
+		}
+
+		static async Task DebugAsync(string file, DotNetSdkInfo sdk)
+		{
+			string name = Path.GetFileName(file);
+			try {
+				var environment = DotNetSdkService.GetEnvironmentVariablesFor(sdk);
+				int exitCode;
+				using (var build = new ProcessRunner { WorkingDirectory = Path.GetDirectoryName(file) }) {
+					foreach (var variable in environment)
+						build.EnvironmentVariables[variable.Key] = variable.Value;
+					exitCode = await build.RunInOutputPadAsync(TaskService.BuildMessageViewCategory, sdk.DotnetExecutablePath, "build", file).ConfigureAwait(false);
+				}
+				if (exitCode != 0) {
+					await SD.MainThread.InvokeAsync(() => SD.MessageService.ShowError("Building " + name + " failed; the Build output says why.")).ConfigureAwait(false);
+					return;
+				}
+				var command = ParseRunCommand(await AskRunApiAsync(sdk, environment, file).ConfigureAwait(false), file);
+				var start = new ProcessStartInfo(command.ExecutablePath, command.Arguments) { WorkingDirectory = command.WorkingDirectory };
+				foreach (var variable in environment)
+					start.Environment[variable.Key] = variable.Value;
+				foreach (var variable in command.Environment)
+					start.Environment[variable.Key] = variable.Value;
+				await SD.MainThread.InvokeAsync(() => SD.Debugger.Start(start)).ConfigureAwait(false);
+			} catch (Exception ex) {
+				LoggingService.Warn("Could not debug " + file + ".", ex);
+				SD.MainThread.InvokeAsync(() => SD.MessageService.ShowError("Could not debug " + name + ": " + ex.Message)).FireAndForget();
+			}
+		}
+
+		static async Task<string> AskRunApiAsync(DotNetSdkInfo sdk, IReadOnlyDictionary<string, string> environment, string file)
+		{
+			var info = new ProcessStartInfo(sdk.DotnetExecutablePath, "run-api") {
+				WorkingDirectory = Path.GetDirectoryName(file),
+				RedirectStandardInput = true,
+				RedirectStandardOutput = true,
+				RedirectStandardError = true,
+				UseShellExecute = false,
+			};
+			foreach (var variable in environment)
+				info.Environment[variable.Key] = variable.Value;
+			using var process = Process.Start(info) ?? throw new InvalidOperationException("dotnet run-api did not start.");
+			await process.StandardInput.WriteLineAsync(RunCommandRequest(file)).ConfigureAwait(false);
+			process.StandardInput.Close();
+			var output = process.StandardOutput.ReadToEndAsync();
+			var error = process.StandardError.ReadToEndAsync();
+			await process.WaitForExitAsync().ConfigureAwait(false);
+			string answer = (await output.ConfigureAwait(false)).Trim();
+			if (answer.Length == 0)
+				throw new InvalidOperationException("dotnet run-api gave no answer (exit code " + process.ExitCode + "): " + (await error.ConfigureAwait(false)).Trim());
+			return answer;
+		}
+	}
+}

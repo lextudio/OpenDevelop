@@ -49,13 +49,10 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 
 		protected override void Run(IClientContext context)
 		{
-			// A Node/TypeScript folder workspace has no MSBuild solution: F5 runs its start script or main file.
-			// F5 debugs the main file (or a plain "node <file>" start script); Ctrl+F5 and everything else runs the start script.
-			if (SD.ProjectService.CurrentSolution == null && JavaScriptFolderWorkspace.Root is { } folderRoot) {
-				if (withDebugger)
-					NodeScriptRunner.TryDebug(folderRoot);
-				else
-					NodeScriptRunner.TryRun(folderRoot);
+			// A folder workspace has no MSBuild solution: F5 debugs and Ctrl+F5 runs the C# file-based app in the active
+			// editor, else the folder's Node start script or main file, else the folder's only file-based app.
+			if (SD.ProjectService.CurrentSolution == null && FolderWorkspace.Root is { } folderRoot) {
+				FolderWorkspace.Start(folderRoot, SD.Workbench.ActiveViewContent?.PrimaryFileName?.ToString(), withDebugger);
 				return;
 			}
 			Build build = new BuildBeforeExecute();

@@ -11542,15 +11542,6 @@ Vertrauen Sie dem Ordner nur, wenn Sie wissen, woher er stammt.</value>
   <data name="Output.WinForms.HostRecovered" xml:space="preserve">
     <value>Designhost für {0} wiederhergestellt</value>
   </data>
-  <data name="JavaScriptWorkspace.Open" xml:space="preserve">
-    <value>JavaScript/TypeScript-Ordner öffnen...</value>
-  </data>
-  <data name="JavaScriptWorkspace.Close" xml:space="preserve">
-    <value>JavaScript/TypeScript-Ordner schließen</value>
-  </data>
-  <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
-    <value>Der Ordner muss package.json oder tsconfig.json enthalten.</value>
-  </data>
   <data name="Translator.Translate" xml:space="preserve">
     <value>Mit KI übersetzen</value>
   </data>

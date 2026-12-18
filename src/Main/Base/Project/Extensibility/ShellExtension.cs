@@ -26,7 +26,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		internal static ActivationConstraint SolutionOpen { get; } = ActivationConstraint.SolutionState(SolutionState.Exists);
 
-		/// <summary>There is something to run: a solution, or a JavaScript/TypeScript folder with its scripts and launch configurations.</summary>
+		/// <summary>There is something to run: a solution, or a folder workspace (Node scripts and launch configurations, or C# file-based apps).</summary>
 		internal static ActivationConstraint CanRunWorkspace { get; } = SolutionOpen | ActivationConstraint.ClientContext(ShellContextKey.FolderWorkspaceOpen, "^true$");
 
 		/// <summary>A project is the menu's owner, or the current one.</summary>

@@ -11532,15 +11532,6 @@ Csak akkor bízzon meg a mappában, ha tudja, honnan származik.</value>
   <data name="Output.WinForms.HostRecovered" xml:space="preserve">
     <value>A tervezőhost helyreállt ehhez: {0}</value>
   </data>
-  <data name="JavaScriptWorkspace.Open" xml:space="preserve">
-    <value>JavaScript/TypeScript-mappa megnyitása...</value>
-  </data>
-  <data name="JavaScriptWorkspace.Close" xml:space="preserve">
-    <value>JavaScript/TypeScript-mappa bezárása</value>
-  </data>
-  <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
-    <value>A mappának tartalmaznia kell package.json vagy tsconfig.json fájlt.</value>
-  </data>
   <data name="SharpDevelop.Solution.CannotSave.IOException" xml:space="preserve">
     <value>A(z) {0} nem menthető:\n{1}</value>
   </data>

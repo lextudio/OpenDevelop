@@ -11538,15 +11538,6 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="Output.WinForms.HostRecovered" xml:space="preserve">
     <value>{0} のデザイン ホストを復旧しました</value>
   </data>
-  <data name="JavaScriptWorkspace.Open" xml:space="preserve">
-    <value>JavaScript/TypeScript フォルダーを開く...</value>
-  </data>
-  <data name="JavaScriptWorkspace.Close" xml:space="preserve">
-    <value>JavaScript/TypeScript フォルダーを閉じる</value>
-  </data>
-  <data name="JavaScriptWorkspace.MissingManifest" xml:space="preserve">
-    <value>フォルダーには package.json または tsconfig.json が含まれている必要があります。</value>
-  </data>
   <data name="Translator.Translate" xml:space="preserve">
     <value>AI で翻訳</value>
   </data>
