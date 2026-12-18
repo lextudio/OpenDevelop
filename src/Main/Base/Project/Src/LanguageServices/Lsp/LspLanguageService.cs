@@ -1035,7 +1035,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                 {
                     processId = Environment.ProcessId,
                     rootUri = _rootUri,
-						workspaceFolders = new[] { new { uri = _rootUri, name = Uri.TryCreate(_rootUri, UriKind.Absolute, out var root) && root.IsFile ? Path.GetFileName(Path.TrimEndingDirectorySeparator(root.LocalPath)) : _rootUri } },
+						workspaceFolders = WorkspaceFolders(),
                     // Server-specific initialization options (e.g. fsautocomplete's
                     // AutomaticWorkspaceInit) - omitted entirely when the launch spec has none so
                     // other servers never see an unexpected member.
@@ -1140,7 +1140,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                 // Servers that read their settings only when told (PowerShell Editor Services) otherwise run with all of them
                 // unset, which is not their documented defaults.
                 int settingsVersion = _spec.SettingsVersion;
-                if (_spec.Settings is { } settings)
+                if (LspFolderSettings.Global(_spec.Settings) is { } settings)
                     await rpc.NotifyWithParameterObjectAsync("workspace/didChangeConfiguration", new { settings }).ConfigureAwait(false);
 
                 // TypeScript 7 (Go)'s LSP server dispatches `initialized` and all later

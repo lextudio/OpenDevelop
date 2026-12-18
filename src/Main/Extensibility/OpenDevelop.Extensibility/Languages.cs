@@ -48,6 +48,10 @@ namespace OpenDevelop.Extensibility.Languages
 		/// none. The IDE sends them in LSP's <c>workspace/didChangeConfiguration</c> right after <c>initialized</c> (again
 		/// whenever the server restarts), and answers the server's <c>workspace/configuration</c> requests from them: a
 		/// dotted section such as <c>powershell.rename</c> names a nested object, and a section the settings lack is null.
+		/// A top-level <c>$folders</c> member, an object from a folder's full path to settings of the same shape, gives parts
+		/// of the workspace settings of their own (such as each project's interpreter): each of those folders is also a
+		/// workspace folder of the server, a <c>workspace/configuration</c> request whose <c>scopeUri</c> lies in one is
+		/// answered from the innermost one's settings, and <c>$folders</c> itself is never sent to the server.
 		/// </summary>
 		public string? Settings { get; init; }
 

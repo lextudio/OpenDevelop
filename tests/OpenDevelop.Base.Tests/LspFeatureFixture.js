@@ -12,7 +12,7 @@ function send(value) {
 const ask = (method, params) => new Promise(resolve => { waiting.set(++next, resolve); send({ id: next, method, params }); });
 const item = name => ({ name, kind: 12, uri, range: range(1, 0, 1, 6), selectionRange: range(1, 0, 1, 6), detail: 'detail' });
 const answers = {
-  initialize: () => ({ capabilities: {
+  initialize: p => (asked.folders = p.workspaceFolders.map(f => f.uri), { capabilities: {
     textDocumentSync: { openClose: true, change: 1, save: { includeText: true } },
     completionProvider: { triggerCharacters: ['$', 'ab'], resolveProvider: true },
     signatureHelpProvider: { triggerCharacters: ['('], retriggerCharacters: [','] },
@@ -61,6 +61,9 @@ async function receive(message) {
     send({ method: '$/progress', params: { token: 7, value: { kind: 'report', message: 'half', percentage: 50 } } });
     send({ method: '$/progress', params: { token: 7, value: { kind: 'end' } } });
     asked.configuration = await ask('workspace/configuration', { items: [{ section: 'a' }, { section: 'a.x' }, { section: 'b' }, {}] });
+    // Section 'a' for each workspace folder, then for a file in the last one.
+    const scopes = [...asked.folders, asked.folders[asked.folders.length - 1] + '/file.py'];
+    asked.scoped = await ask('workspace/configuration', { items: scopes.map(scopeUri => ({ section: 'a', scopeUri })) });
     asked.choice = await ask('window/showMessageRequest', { type: 3, message: 'Which?', actions: [{ title: 'One' }, { title: 'Two' }] });
     asked.shown = await ask('window/showDocument', { uri, selection: range(1, 2, 1, 3) });
     asked.done = true;

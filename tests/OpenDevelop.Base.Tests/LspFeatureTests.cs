@@ -172,6 +172,27 @@ public sealed class LspFeatureTests : IAsyncLifetime
 	}
 
 	[Fact]
+	public async Task FolderSettingsAreWorkspaceFoldersAndAnswerTheirScopes()
+	{
+		string root = Path.TrimEndingDirectorySeparator(Path.GetTempPath());
+		string project = Path.Combine(root, "od-project"), inner = Path.Combine(project, "inner");
+		var settings = JsonSerializer.SerializeToElement(new Dictionary<string, object> {
+			["a"] = 1,
+			["$folders"] = new Dictionary<string, object> { [project] = new { a = 2 }, [inner] = new { a = 3 } },
+		});
+		await using var server = await StartAsync(settings);
+
+		JsonElement asked = await AskedAsync(server);
+		// $folders is the IDE's own: the server is told the rest.
+		Assert.Equal("{\"a\":1}", asked.GetProperty("settings").GetRawText());
+		Assert.Equal("[1,null,null,{\"a\":1}]", asked.GetProperty("configuration").GetRawText());
+		var folders = asked.GetProperty("folders").EnumerateArray().Select(f => new Uri(f.GetString()!).LocalPath).ToArray();
+		Assert.Equal(new[] { project, inner }, folders.Skip(1).Select(Path.TrimEndingDirectorySeparator));
+		// The root has the settings for no folder; each folder, and a file in it, its innermost folder's.
+		Assert.Equal("[1,2,3,3]", asked.GetProperty("scoped").GetRawText());
+	}
+
+	[Fact]
 	public async Task ChangedSettingsAreToldToTheRunningServer()
 	{
 		var spec = new LspServerLaunchSpec("test", node, null, Path.Combine(AppContext.BaseDirectory, "LspFeatureFixture.js")) {

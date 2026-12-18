@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Threading;
@@ -348,9 +349,26 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 		/// </summary>
 		public async Task NotifySettingsChangedAsync()
 		{
-			if (_unavailable || _rpc is not { } rpc || _spec.Settings is not { } settings)
+			if (_unavailable || _rpc is not { } rpc || LspFolderSettings.Global(_spec.Settings) is not { } settings)
 				return;
 			await rpc.NotifyWithParameterObjectAsync("workspace/didChangeConfiguration", new { settings }).ConfigureAwait(false);
+		}
+
+		/// <summary>
+		/// The server's workspace folders: its root, then each folder with settings of its own (<see cref="LspFolderSettings"/>), so
+		/// that a server that configures each workspace folder alone asks for each folder's settings.
+		/// </summary>
+		object[] WorkspaceFolders()
+		{
+			static string Name(string uri) => Uri.TryCreate(uri, UriKind.Absolute, out var parsed) && parsed.IsFile
+				? Path.GetFileName(Path.TrimEndingDirectorySeparator(parsed.LocalPath)) : uri;
+			var uris = new List<string> { _rootUri };
+			foreach (string folder in LspFolderSettings.Folders(_spec.Settings)) {
+				string uri = ToUri(folder);
+				if (!uris.Contains(uri, StringComparer.OrdinalIgnoreCase))
+					uris.Add(uri);
+			}
+			return uris.Select(uri => (object)new { uri, name = Name(uri) }).ToArray();
 		}
 
 		/// <summary>Whether new settings restart this server (<see cref="LspServerLaunchSpec.RestartOnSettingsChange"/>).</summary>
@@ -433,10 +451,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 			// documents ask again.
 			AddVoidRequest("workspace/semanticTokens/refresh", nameof(OnSemanticTokensRefresh));
 			AddVoidRequest("workspace/diagnostic/refresh", nameof(OnDiagnosticRefresh));
-			// One answer for each item asked, from the spec's settings; null, "not set", for a section they lack, so the server
-			// uses its defaults.
+			// One answer for each item asked, from the spec's settings (those of the item's folder, see LspFolderSettings); null,
+			// "not set", for a section they lack, so the server uses its defaults.
 			AddRequest("workspace/configuration", parameters => Task.FromResult<object?>(
-				Items(parameters, "items").Select(item => (object?)ConfigurationSection(_spec.Settings, GetString(item, "section"))).ToArray()));
+				Items(parameters, "items").Select(item => (object?)ConfigurationSection(LspFolderSettings.ForScope(_spec.Settings, GetString(item, "scopeUri")), GetString(item, "section"))).ToArray()));
 			AddRequest("window/showMessageRequest", async parameters => {
 				var actions = Items(parameters, "actions").ToArray();
 				var message = GetString(parameters, "message") ?? string.Empty;
