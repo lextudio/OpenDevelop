@@ -5,9 +5,10 @@ param(
     [Parameter(Mandatory = $true)][string]$OutputPath,
     [string]$NoticeDirectory,
     # License metadata for packages a host cannot have in its NuGet cache, such as the Android
-    # runtime packs that come with the workload. Callers that need it pass the metadata folder of
-    # the package that carries them (dist.ps1: the Android agent package's spdx/packages).
-    [string]$FallbackPackageRoot = ''
+    # runtime packs that come with the workload. Callers that need it pass the metadata folders of
+    # the packages that carry them (dist.ps1: the Android agent's and fsautocomplete's spdx/packages),
+    # searched in order.
+    [string[]]$FallbackPackageRoot = @()
 )
 
 $ErrorActionPreference = 'Stop'
@@ -35,10 +36,12 @@ function Get-NuspecFile([string]$directory) {
 function Get-LicenseExpression([string]$id, [string]$version) {
     $directory = Join-Path (Join-Path $PackageRoot $id.ToLowerInvariant()) $version.ToLowerInvariant()
     $nuspec = Get-NuspecFile $directory
-    if (-not $nuspec -and $FallbackPackageRoot) {
-        # Android NativeAOT agents are cross-built in a separate job. Its small metadata bundle
-        # carries license declarations for packages absent from this platform's NuGet cache.
-        $fallback = Join-Path (Join-Path $FallbackPackageRoot $id.ToLowerInvariant()) $version.ToLowerInvariant()
+    # Android NativeAOT agents are cross-built in a separate job, and fsautocomplete restores its own dependencies. Their
+    # small metadata bundles carry license declarations for packages absent from this platform's NuGet cache.
+    foreach ($root in $FallbackPackageRoot) {
+        if ($nuspec) { break }
+        if (-not $root) { continue }
+        $fallback = Join-Path (Join-Path $root $id.ToLowerInvariant()) $version.ToLowerInvariant()
         $nuspec = Get-NuspecFile $fallback
         if ($nuspec) { $directory = $fallback }
     }

@@ -53,6 +53,21 @@ builds the agents, so no build job needs the .NET 11 preview SDK, the Android wo
 or an NDK; the packaged-app verifiers require these runtime notices with every agent
 binary.
 
+fsautocomplete, the F# language server, is Apache-2.0 by its `LICENSE.md` and package metadata; its
+README says MIT, which ionide/FsAutoComplete#1577 asks upstream to clarify. While
+`FsAutoCompleteVersion` in `Directory.Packages.props` is set, `FSharpBinding.csproj` restores
+lextudio's build of it, the `LeXtudio.FsAutoComplete` package from the `lextudio/FsAutoComplete`
+fork's `opendevelop` branch, and copies the server into
+`AddIns/BackendBindings/FSharpBinding/fsautocomplete`: only the binaries it runs with, without its
+MIT Microsoft.Testing.Platform client (used only by the Test Explorer endpoints). The fork's changes
+are public commits on that branch (Apache-2.0 section 4 asks modified files to say so; the fork's
+history and `opendevelop/README.md` do); those to the server itself are also offered upstream, the
+packaging is the fork's own. `dist.ps1` copies its `LICENSE.md` as
+`THIRD-PARTY-NOTICES/FsAutoComplete-LICENSE.md` and fails a payload that ships the server without it.
+The package carries the server's restore graph and its dependencies' nuspec and license files
+(`spdx/`), which feed the distribution SPDX manifest. With the pin empty, nothing ships and the
+add-in runs the `fsautocomplete` dotnet tool from nuget.org instead.
+
 **Resolved:** `SharpDbg.Application` (the desktop adapter), `SharpDbg.Cli`, the packed
 `SharpDbg.InMemory` package and the Android agent no longer depend on
 `Microsoft.VisualStudio.Shared.VSCodeDebugProtocol` 18.0.10427.1, whose nuspec requires

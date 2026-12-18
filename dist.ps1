@@ -200,10 +200,27 @@ function Write-DistributionLegalFiles {
         }
     }
     Copy-Item -LiteralPath (Join-Path $sharpDbgCliRoot 'LICENSE.txt') -Destination (Join-Path $destinationNotices 'SharpDbg-LICENSE.txt') -Force
+    # fsautocomplete, the F# language server the F# Binding ships, arrives the same way (LeXtudio.FsAutoComplete, built by
+    # the lextudio/FsAutoComplete fork) whenever FsAutoCompleteVersion is set; it carries its own restore graph and its
+    # dependencies' license metadata, because this host restores none of them.
+    $fsAutoCompleteVersion = ([string]$packageVersions.Project.PropertyGroup.FsAutoCompleteVersion).Trim()
+    $fallbackPackageRoots = @(Join-Path $sharpDbgAgentRoot 'spdx/packages')
+    $fsAutoCompleteAssets = @()
+    if ($fsAutoCompleteVersion) {
+        $fsAutoCompleteRoot = Join-Path (Join-Path $nugetRoot 'lextudio.fsautocomplete') $fsAutoCompleteVersion.ToLowerInvariant()
+        foreach ($required in @('LICENSE.md', 'spdx/project.assets.json', 'spdx/packages')) {
+            if (-not (Test-Path -LiteralPath (Join-Path $fsAutoCompleteRoot $required))) {
+                throw "LeXtudio.FsAutoComplete $fsAutoCompleteVersion is not restored ($required is missing). Build the F# Binding add-in, or run ./sync-openavalon-feed.ps1, before creating a distribution."
+            }
+        }
+        Copy-Item -LiteralPath (Join-Path $fsAutoCompleteRoot 'LICENSE.md') -Destination (Join-Path $destinationNotices 'FsAutoComplete-LICENSE.md') -Force
+        $fsAutoCompleteAssets = @(Join-Path $fsAutoCompleteRoot 'spdx/project.assets.json')
+        $fallbackPackageRoots += Join-Path $fsAutoCompleteRoot 'spdx/packages'
+    }
     $assetsFiles = @(
         (Join-Path $repoRoot 'src/Main/SharpDevelop/obj/project.assets.json'),
         (Join-Path $sharpDbgCliRoot 'spdx/project.assets.json')
-    ) + @(Get-ChildItem -LiteralPath (Join-Path $repoRoot 'src/AddIns') -Recurse -File -Filter 'project.assets.json' | ForEach-Object FullName) + @(
+    ) + $fsAutoCompleteAssets + @(Get-ChildItem -LiteralPath (Join-Path $repoRoot 'src/AddIns') -Recurse -File -Filter 'project.assets.json' | ForEach-Object FullName) + @(
         Get-ChildItem -LiteralPath (Join-Path $sharpDbgAgentRoot 'spdx/assets') -Recurse -File -Filter 'project.assets.json' | ForEach-Object FullName
     )
     $missingAssets = @($assetsFiles | Where-Object { -not (Test-Path -LiteralPath $_) })
@@ -212,7 +229,7 @@ function Write-DistributionLegalFiles {
             "The SharpDbg entries come from the LeXtudio.SharpDbg.* packages restored by the debugger add-in."
     }
     try {
-        & $spdxScript -AssetsFile $assetsFiles -PackageRoot $nugetRoot -FallbackPackageRoot (Join-Path $sharpDbgAgentRoot 'spdx/packages') -OutputPath (Join-Path $Destination 'THIRD-PARTY.spdx.json') -NoticeDirectory (Join-Path $destinationNotices 'NuGet')
+        & $spdxScript -AssetsFile $assetsFiles -PackageRoot $nugetRoot -FallbackPackageRoot $fallbackPackageRoots -OutputPath (Join-Path $Destination 'THIRD-PARTY.spdx.json') -NoticeDirectory (Join-Path $destinationNotices 'NuGet')
     }
     catch {
         throw "SPDX manifest generation failed: $($_.Exception.Message)"
@@ -226,6 +243,11 @@ function Test-DistributionLegalFiles {
     foreach ($legalFile in 'LICENSE', 'THIRD-PARTY-NOTICES.md', 'THIRD-PARTY.spdx.json', 'SOURCE-LICENSES/MonoDevelop.AspNetCore-Apache-2.0.txt', 'SOURCE-LICENSES/WpfDesigner-MIT.txt', 'SOURCE-LICENSES/vs-editor-api-MIT.txt', 'SOURCE-LICENSES/Toolkit-for-WPF-Ms-PL.txt', 'SOURCE-LICENSES/OpenMono-OFL.txt', 'SOURCE-LICENSES/OpenMonoNerd-OFL.txt', 'SOURCE-LICENSES/OpenMonoNerd/nerd-fonts.txt', 'THIRD-PARTY-NOTICES/Ghostty/LICENSE', 'THIRD-PARTY-NOTICES/WindowsTerminal/LICENSE', 'THIRD-PARTY-NOTICES/WindowsTerminal/NOTICE.md', 'THIRD-PARTY-NOTICES/SharpDbg-LICENSE.txt', 'THIRD-PARTY-NOTICES/NuGet/NOTICE.md', 'THIRD-PARTY-NOTICES/NuGet/SPDX-Zlib.txt') {
         $legalPath = Join-Path $Destination $legalFile
         if (-not (Test-Path -LiteralPath $legalPath)) { throw "Distribution payload lacks required legal file: $legalPath" }
+    }
+    # The bundled F# language server ships only with FsAutoCompleteVersion set, and then its license must ship too.
+    if ((Test-Path -LiteralPath (Join-Path $Destination 'AddIns/BackendBindings/FSharpBinding/fsautocomplete/fsautocomplete.dll')) -and
+        -not (Test-Path -LiteralPath (Join-Path $Destination 'THIRD-PARTY-NOTICES/FsAutoComplete-LICENSE.md'))) {
+        throw "Distribution payload ships fsautocomplete without THIRD-PARTY-NOTICES/FsAutoComplete-LICENSE.md: $Destination"
     }
 
     # The three Android agents are native payloads restored from a package; verify the ABI of the
@@ -917,6 +939,10 @@ function Test-WindowsDistributionArchive {
         if (-not ($entries -contains "${prefix}$legalFile")) {
             throw "Archive lacks required legal file ${prefix}${legalFile}: $ArchivePath"
         }
+    }
+    if (($entries -contains "${prefix}AddIns/BackendBindings/FSharpBinding/fsautocomplete/fsautocomplete.dll") -and
+        -not ($entries -contains "${prefix}THIRD-PARTY-NOTICES/FsAutoComplete-LICENSE.md")) {
+        throw "Archive ships fsautocomplete without THIRD-PARTY-NOTICES/FsAutoComplete-LICENSE.md: $ArchivePath"
     }
     foreach ($launcherName in 'OpenDevelop.exe', 'OpenDevelopARM64.exe') {
         if (-not ($entries -contains "${prefix}${launcherName}")) {

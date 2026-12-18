@@ -18,5 +18,38 @@
     <ProjectReference Include="..\..\..\Main\Extensibility\OpenDevelop.Extensibility\OpenDevelop.Extensibility.csproj" Private="false" />
     <ProjectReference Include="..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
+
+  <!-- fsautocomplete, the F# language server, from lextudio's fork (LeXtudio.FsAutoComplete, pinned by FsAutoCompleteVersion
+       in Directory.Packages.props). It is an out-of-process program, so ExcludeAssets="all" keeps it out of this project's
+       reference closure, and GeneratePathProperty gives the copy below a path into the restored package. While the pin is
+       empty nothing is restored and FSharpLanguageServer falls back to the fsautocomplete dotnet tool. -->
+  <ItemGroup Condition="'$(FsAutoCompleteVersion)' != ''">
+    <PackageReference Include="LeXtudio.FsAutoComplete" ExcludeAssets="all" GeneratePathProperty="true" />
+  </ItemGroup>
+
+  <!-- The server goes into its own fsautocomplete folder: it resolves its dependencies through its own deps.json there, and
+       the Addin SDK's host trimming (OpenDevelopTrimAddinOutput) only looks at the add-in folder itself, so none of its
+       assemblies are dropped for sharing a name with the host. The distribution scripts keep the folder whole because it
+       holds a program with a runtimeconfig. Files left from an earlier version are deleted, so the folder always matches
+       the pin. -->
+  <Target Name="CopyFsAutoCompleteToAddInOutput" AfterTargets="Build" BeforeTargets="OpenDevelopTrimAddinOutput"
+          Condition="'$(FsAutoCompleteVersion)' != ''">
+    <Error Condition="!Exists('$(PkgLeXtudio_FsAutoComplete)/lib/net10.0/fsautocomplete.dll')"
+           Text="The restored LeXtudio.FsAutoComplete $(FsAutoCompleteVersion) has no lib/net10.0/fsautocomplete.dll (package folder: '$(PkgLeXtudio_FsAutoComplete)')." />
+    <PropertyGroup>
+      <FsAutoCompleteDeployDir>$(OutputPath)fsautocomplete/</FsAutoCompleteDeployDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <FsAutoCompleteFile Include="$(PkgLeXtudio_FsAutoComplete)/lib/net10.0/**/*" />
+      <FsAutoCompleteDeployed Include="$(FsAutoCompleteDeployDir)**/*" />
+      <FsAutoCompleteStale Include="@(FsAutoCompleteDeployed)" Exclude="@(FsAutoCompleteFile->'$(FsAutoCompleteDeployDir)%(RecursiveDir)%(Filename)%(Extension)')" />
+    </ItemGroup>
+    <Delete Files="@(FsAutoCompleteStale)" />
+    <Copy SourceFiles="@(FsAutoCompleteFile)" DestinationFiles="@(FsAutoCompleteFile->'$(FsAutoCompleteDeployDir)%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+  <!-- Without the pin, a folder left by a build that had one would keep being started; remove it. -->
+  <Target Name="RemoveFsAutoCompleteFromAddInOutput" AfterTargets="Build" Condition="'$(FsAutoCompleteVersion)' == ''">
+    <RemoveDir Directories="$(OutputPath)fsautocomplete" Condition="Exists('$(OutputPath)fsautocomplete')" />
+  </Target>
   <Import Project="..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
 </Project>

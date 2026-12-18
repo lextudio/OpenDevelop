@@ -11,9 +11,11 @@ using OpenDevelop.Extensibility.Workspaces;
 namespace FSharpBinding
 {
 	/// <summary>
-	/// Serves .fs and .fsi from fsautocomplete through the new API's language servers: the IDE starts
-	/// <c>dotnet tool run fsautocomplete</c> with the .NET SDK chosen in Options, in the folder whose tool manifest
-	/// (<c>.config/dotnet-tools.json</c>) pins it.
+	/// Serves .fs and .fsi from fsautocomplete through the new API's language servers, run by the .NET SDK chosen in
+	/// Options. The add-in ships lextudio's build of the server in its <c>fsautocomplete</c> folder (the
+	/// <c>LeXtudio.FsAutoComplete</c> package), which adds what upstream lacks, such as reporting the code that
+	/// <c>#if</c> switches off. A build without that package falls back to <c>dotnet tool run fsautocomplete</c> in
+	/// the folder whose tool manifest (<c>.config/dotnet-tools.json</c>) pins it.
 	/// </summary>
 	static class FSharpLanguageServer
 	{
@@ -24,14 +26,26 @@ namespace FSharpBinding
 				ExtensionLog.For(typeof(FSharpLanguageServer).Assembly).Warn("No .NET SDK: the F# language server is not started.");
 				return;
 			}
+			string bundled = BundledServerPath();
+			string[] arguments = bundled != null ? new[] { bundled } : new[] { "tool", "run", "fsautocomplete", "--" };
 			await extensibility.Languages().RegisterLanguageServerAsync(
-				new LanguageServerRegistration("fsharp", new[] { ".fs", ".fsi" }, sdk.DotNetPath, new[] { "tool", "run", "fsautocomplete", "--" }) {
-					WorkingDirectory = FindToolManifestDirectory(),
+				new LanguageServerRegistration("fsharp", new[] { ".fs", ".fsi" }, sdk.DotNetPath, arguments) {
+					WorkingDirectory = bundled != null ? Path.GetDirectoryName(bundled) : FindToolManifestDirectory(),
 					// fsautocomplete loads no project unless told to (documentSymbol etc. then fail with "Couldn't find <file>
 					// in LoadedProjects"); AutomaticWorkspaceInit makes it discover the workspace itself, the documented
 					// option for clients without a workspace-selection UI.
 					InitializationOptions = "{\"AutomaticWorkspaceInit\":true}",
 				}, cancellationToken);
+		}
+
+		/// <summary>The fsautocomplete.dll shipped beside this add-in, or null when this build has none.</summary>
+		static string BundledServerPath()
+		{
+			string addInDirectory = Path.GetDirectoryName(typeof(FSharpLanguageServer).Assembly.Location);
+			if (string.IsNullOrEmpty(addInDirectory))
+				return null;
+			string server = Path.Combine(addInDirectory, "fsautocomplete", "fsautocomplete.dll");
+			return File.Exists(server) ? server : null;
 		}
 
 		/// <summary>The nearest folder above this add-in (else the current folder) with a tool manifest that lists fsautocomplete.</summary>
