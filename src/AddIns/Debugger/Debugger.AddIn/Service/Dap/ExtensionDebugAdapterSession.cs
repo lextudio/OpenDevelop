@@ -24,6 +24,8 @@ namespace Debugger.AddIn.Service.Dap
 	sealed class ExtensionDebugAdapterSession : IExternalDebugSession, IExternalDebugInspection
 	{
 		static readonly TimeSpan StartTimeout = TimeSpan.FromSeconds(60);
+		// One start at a time: the Current check alone lets two starts that overlap both pass before either registers.
+		static int starting;
 		readonly DebugAdapterRequest request;
 		readonly Process adapter;
 		readonly DapClient client;
@@ -50,9 +52,21 @@ namespace Debugger.AddIn.Service.Dap
 		public static async Task StartAsync(DebugAdapterRequest request)
 		{
 			ArgumentNullException.ThrowIfNull(request);
+			request.Validate();
 			WorkspaceTrust.ThrowIfDenied(TrustCapability.RunProgram);
 			if (ExternalDebugSessions.Current != null)
 				throw new InvalidOperationException("A debug session is already running. Stop it first.");
+			if (Interlocked.Exchange(ref starting, 1) != 0)
+				throw new InvalidOperationException("A debug session is already starting.");
+			try {
+				await StartCoreAsync(request).ConfigureAwait(false);
+			} finally {
+				Volatile.Write(ref starting, 0);
+			}
+		}
+
+		static async Task StartCoreAsync(DebugAdapterRequest request)
+		{
 			long epoch = WorkspaceTrust.CaptureEpoch();
 			var start = new ProcessStartInfo(request.Executable) {
 				UseShellExecute = false,
@@ -72,8 +86,6 @@ namespace Debugger.AddIn.Service.Dap
 			var session = new ExtensionDebugAdapterSession(request, adapter, epoch);
 			try {
 				await session.ConnectAsync().ConfigureAwait(false);
-				if (WorkspaceTrust.CaptureEpoch() != epoch)
-					throw new OperationCanceledException("The workspace changed while the debugger was starting.");
 			} catch {
 				await session.EndAsync().ConfigureAwait(false);
 				throw;
@@ -110,6 +122,11 @@ namespace Debugger.AddIn.Service.Dap
 			Check(await launch.ConfigureAwait(false), request.Request);
 			// The joinable factory, not a blocking dispatcher call: a caller may wait for the start on the main thread.
 			await SD.JoinableTaskFactory.SwitchToMainThreadAsync();
+			// On the main thread: an end that comes after this check queues its Unregister behind the Register.
+			if (WorkspaceTrust.CaptureEpoch() != trustEpoch)
+				throw new OperationCanceledException("The workspace changed while the debugger was starting.");
+			if (Volatile.Read(ref ended) != 0)
+				throw new InvalidOperationException("The debug adapter ended before the session started" + (exitCode is { } code ? " (the program's exit code was " + code + ")." : "."));
 			ExternalDebugSessions.Register(this);
 		}
 
