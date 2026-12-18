@@ -92,7 +92,7 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
     // ---- 1b. C# file-based app folder: dotnet build, dotnet run-api, the managed debugger -----------------------------
 
     [Fact]
-    public async Task FileBasedAppFolder_F5_DebugsTheApp_AndCtrlF5_RunsItInTheTerminal()
+    public async Task FileBasedAppFolder_AnalysesTheApp_F5DebugsIt_AndCtrlF5RunsItInTheTerminal()
     {
         string folder = Path.Combine(root, "csharp-app");
         Directory.CreateDirectory(folder);
@@ -105,10 +105,21 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
             "int left = 2, right = 3;",
             "int sum = left + right;",                    // 4: breakpoint
             "Console.WriteLine($\"total={sum}\");",
+            "int unused = 0;",                            // CS0219: a warning only semantic analysis of the app gives
             ""));
         try {
             await StartIdeAsync(folder);
             await OpenFolderAsync(folder);
+
+            // The editor analyses the app as the SDK builds it: no CS9314/CS9298 for the directives, no CS8805 for
+            // top-level statements, no CS0103 for Console without implicit usings; only the real CS0219 warning.
+            Assert.True((await ide!.InvokeAsync("od.open-file", app)).GetProperty("opened").GetBoolean());
+            string tags = "";
+            await WaitUntilAsync(async () => (tags = (await ide.InvokeAsync("od.editor.error-tags")).ToString()).Contains("CS0219", StringComparison.Ordinal),
+                TimeSpan.FromSeconds(90), () => "The editor never showed the app's CS0219 warning: " + tags);
+            foreach (string falseError in new[] { "CS9314", "CS9298", "CS8805", "CS0103" })
+                Assert.DoesNotContain(falseError, tags);
+
             await SetBreakpointAsync(app, 4);
             await AssertDebugMenuAsync(enabled: ["Run", "Run without debugger"], disabled: ["Continue debugging", "Step over", "Stop process"]);
             await RunDebugMenuItemAsync("Run");

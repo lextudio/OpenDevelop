@@ -26,6 +26,13 @@ is compiled unless `#:include` adds others. References: <https://learn.microsoft
   - Both use the SDK selected in Tools > Options > .NET SDK (or the startup SDK when nothing is selected) with
     `DotNetSdkService.GetEnvironmentVariablesFor`, never another SDK found on the machine, and both demand
     `TrustCapability.RunProgram`: `#:package` restores and `#:sdk` imports MSBuild logic.
+- **Editor analysis.** A loose `.cs` file that is an app (the same `#!`/`#:` rule, checked on the editor's text, in
+  `CSharpVBLanguageService.FileBasedPrograms.cs`) gets a Roslyn project of its own instead of joining the shared ad-hoc
+  "OpenDevelop C#" library: an executable with the `FileBasedProgram` parser feature, nullable annotations and the SDK's
+  implicit usings, holding the app alone. So the directives, top-level statements and `Console` are not errors
+  (they were CS9314, CS9298, CS8805 and CS0103). Typing or deleting the first directive moves the file between the two
+  projects; when the document is removed (a project adopts the file, or the solution around it closes) its
+  project goes too.
 
 `dotnet run-api` is the SDK's hidden JSON interface for editors (also `GetProject`, which returns the implicit project's
 text). It is undocumented, so `FileBasedAppRunner.ParseRunCommand` reports the SDK's own `Error` message when the answer is
@@ -33,7 +40,7 @@ not a `RunCommand`.
 
 ## Not done yet
 
-- Semantic analysis: a loose `.cs` still joins the shared ad-hoc "OpenDevelop C#" project, a library without implicit usings
-  or the `FileBasedProgram` feature, so an app shows false errors (CS9314, CS9298, CS8805, CS0103). Planned: give each app
-  its own executable project with that feature, then take references from the cached `csc.rsp` after a build.
+- References beyond the .NET the Roslyn host runs on: `#:package`, `#:project` and `#:sdk` (for example the web SDK's
+  implicit usings) are unknown to the editor. Planned: after a build, read the cached `csc.rsp` (references, analyzers,
+  defines, features) into the app's project.
 - Script arguments, `<app>.run.json` launch profiles, a New File template and Convert to Project (`dotnet project convert`).

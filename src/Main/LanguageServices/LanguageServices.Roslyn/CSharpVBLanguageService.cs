@@ -244,6 +244,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 
                 foreach (var tfmKey in variants.Keys.ToArray())
                     RemoveDocumentVariant(documentId, tfmKey);
+                // A file-based app's project holds that app alone.
+                RemoveFileBasedProgramProject(fileName);
             }
         }
 
@@ -581,6 +583,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             bool hasVariants;
             lock (_documentLock)
             {
+                if (RemoveReclassifiedLooseDocument(documentId, text))
+                    AdvanceWorkspaceRevision();
                 hasVariants = _documentVariantsByTfm.TryGetValue(documentId, out var variants) && variants.Count > 0;
                 if (hasVariants)
                 {
@@ -622,7 +626,11 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             if (!CanHostLooseDocument(documentId.FileName))
                 return Task.CompletedTask;
 
-            var projectId = EnsureLooseProject(GetLanguage(documentId.FileName), documentId.FileName);
+            RoslynProjectId projectId;
+            lock (_documentLock)
+                projectId = IsFileBasedProgram(documentId.FileName, text)
+                    ? EnsureFileBasedProgramProject(documentId.FileName)
+                    : EnsureLooseProject(GetLanguage(documentId.FileName), documentId.FileName);
             AddDocument(projectId, string.Empty, documentId, text, NoTargetFrameworkKey);
             AdoptIntoContainingProject(documentId);
             return Task.CompletedTask;
