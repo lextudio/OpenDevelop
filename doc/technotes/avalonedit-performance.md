@@ -509,11 +509,25 @@ Partly fixed since: `CodeEditor.DisposeTextEditor` takes the document out of the
 frees what hangs on the text view's document at once (managed heap after closing the 10 MB file:
 196.0 MB before, 173.9 MB after). The editor object itself and, through its fields
 (`CodeEditor.vsTextBuffer`, `LanguageServerDecorations.document`), the document lines and the 20 MB
-string are still reachable. Clearing the window's focus scope in an experiment removed that root
-and uncovered a second one: an entry keyed by the `CodeEditorView` and one keyed by its `TextArea`
-in the static map of `MS.Internal.ComponentModel.DependencyObjectPropertyDescriptor`
-(`PropertyChangeTracker`), the same map that holds one entry per menu item (about 2,300). Which
-binding adds them is not found yet; it is LibreWPF-side work, so the focus change was not kept.
+string stay reachable. Removing one root only shows the next; there are four, each of which keeps
+the last closed editor until something replaces it:
+
+| Root | Where | State |
+|---|---|---|
+| The main window's focus scope points at the closed `TextArea` | OpenDevelop | Fixed (`dc61106f8a`): `DisposeTextEditor` clears it. |
+| `AutomationProperties.Name` subscriptions in the static `DependencyObjectPropertyDescriptor._propertyMap`, added by `PortableAccessibilityPeerSource` for every published element and pruned only when an accessibility client asks for the tree | LibreWPF | Fixed in `../openavalon/LibreWPF` commit `3a5d7bad7` (local, not published): elements that left the root are forgotten one second after a layout change. |
+| `WpfGpuHitTestOwnerMap` holds every visual drawn since the last full frame | LibreWPF | Same commit: owners are held weakly. |
+| The macOS input method context: `MacOSTextInputAdapter.s_adapters` -> `CoreTextEditContext` -> `MacImeSupport` -> `TextArea` | AvalonEdit fork | Open. `MacImeSupport.Dispose` exists but nothing calls it; dispose the context when the text area is unloaded and attach again on the next focus. |
+
+Each fix was checked by a heap dump in which its root path was gone and the next one appeared.
+With the first three in place the editor is still held by the fourth, so closing the last file
+frees nothing more until the AvalonEdit change ships and the LibreWPF commit is published.
+
+The 20 MB string had a second cause, fixed in `dc61106f8a`: every `AvalonTextVersion` linked back
+to its predecessor, so the buffer kept all its versions with the text of their edits, the whole
+file from the initial load first. Versions link forward only now. Measured with the 10 MB file
+open: 197.7 MB, and 176.7 MB after typing one character. Until the first edit the current version
+still carries the initial text (improvement 12).
 
 **L3. Roslyn buffers are not released on close (code audit).** `RemoteLanguageService` does not
 implement `ILanguageServiceDocumentLifecycle`, so `LanguageServiceRegistry.NotifyDocumentClosed`
