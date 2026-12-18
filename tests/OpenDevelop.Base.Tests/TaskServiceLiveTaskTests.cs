@@ -56,6 +56,51 @@ public class TaskServiceLiveTaskTests : IDisposable
 	}
 
 	[Fact]
+	public void EqualTasksPairUpOneToOneInListOrder()
+	{
+		TaskService.SetLiveTasks(editor, new[] { Error("same"), Error("other"), Error("same"), Error("same") });
+		SDTask[] before = TaskService.Tasks.ToArray();
+
+		// Two of the three equal tasks remain: the first two are kept, the third goes; a third new one is added.
+		TaskService.SetLiveTasks(editor, new[] { Error("same"), Error("same"), Error("new") });
+
+		SDTask[] after = TaskService.Tasks.ToArray();
+		Assert.Equal(new[] { "same", "same", "new" }, after.Select(t => t.Description).ToArray());
+		Assert.Same(before[0], after[0]);
+		Assert.Same(before[2], after[1]);
+	}
+
+	[Fact]
+	public void AnotherEditorsTasksAreLeftAlone()
+	{
+		var other = new object();
+		TaskService.SetLiveTasks(other, new[] { Error("same"), Error("theirs") });
+		TaskService.SetLiveTasks(editor, new[] { Error("same") });
+
+		TaskService.SetLiveTasks(editor, new[] { Error("mine") });
+
+		Assert.Equal(new[] { "same", "theirs", "mine" }, TaskService.Tasks.Select(t => t.Description).ToArray());
+		TaskService.SetLiveTasks(other, Array.Empty<SDTask>());
+		Assert.Equal(new[] { "mine" }, TaskService.Tasks.Select(t => t.Description).ToArray());
+	}
+
+	[Fact]
+	public void ALargeResultIsMatchedAgainstTheOldOneByKey()
+	{
+		// 20,000 diagnostics of one file, then the same again with every other one replaced. Matched by a search of
+		// the old list this was 400 million comparisons on the UI thread.
+		SDTask[] Result(int step) => Enumerable.Range(0, 20000).Select(i => Error("d" + (i % step == 0 ? i : -i))).ToArray();
+		TaskService.SetLiveTasks(editor, Result(1));
+		SDTask keptFirst = TaskService.Tasks.First();
+
+		TaskService.SetLiveTasks(editor, Result(2));
+
+		Assert.Equal(20000, TaskService.Tasks.Count());
+		Assert.Same(keptFirst, TaskService.Tasks.First());
+		Assert.Equal(10000, TaskService.Tasks.Count(t => t.Description.StartsWith("d-", StringComparison.Ordinal)));
+	}
+
+	[Fact]
 	public void LiveTasksOutliveABuildAndDoNotStopOne()
 	{
 		TaskService.SetLiveTasks(editor, new[] { Error("live") });

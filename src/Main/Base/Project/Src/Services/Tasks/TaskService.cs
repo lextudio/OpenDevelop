@@ -119,19 +119,31 @@ namespace ICSharpCode.SharpDevelop
 		public static void SetLiveTasks(object owner, IEnumerable<SDTask> current)
 		{
 			ArgumentNullException.ThrowIfNull(owner);
-			var old = tasks.Where(t => ReferenceEquals(t.LiveOwner, owner)).ToList();
+			// Looked up by key: searching the old list for every new task took 9 s of UI thread for the 15,000
+			// diagnostics of one file (doc/technotes/avalonedit-performance.md). Equal tasks pair up in list order,
+			// the first old one with the first new one, as that search did.
+			var old = new Dictionary<(TaskType, int, int, FileName, string), Queue<SDTask>>();
+			var removed = new HashSet<SDTask>();
+			foreach (SDTask task in tasks) {
+				if (!ReferenceEquals(task.LiveOwner, owner))
+					continue;
+				var key = (task.TaskType, task.Line, task.Column, task.FileName, task.Description);
+				if (!old.TryGetValue(key, out var same))
+					old[key] = same = new Queue<SDTask>();
+				same.Enqueue(task);
+				removed.Add(task);
+			}
 			var added = new List<SDTask>();
 			foreach (SDTask task in current) {
-				int same = old.FindIndex(t => t.TaskType == task.TaskType && t.Line == task.Line && t.Column == task.Column
-					&& t.FileName == task.FileName && t.Description == task.Description);
-				if (same >= 0) {
-					old.RemoveAt(same);
+				if (old.TryGetValue((task.TaskType, task.Line, task.Column, task.FileName, task.Description), out var same) && same.Count > 0) {
+					removed.Remove(same.Dequeue());
 				} else {
 					task.LiveOwner = owner;
 					added.Add(task);
 				}
 			}
-			foreach (SDTask task in old)
+			// In list order, as before; the list changes while they are removed.
+			foreach (SDTask task in tasks.Where(removed.Contains).ToList())
 				Remove(task);
 			foreach (SDTask task in added)
 				Add(task);
