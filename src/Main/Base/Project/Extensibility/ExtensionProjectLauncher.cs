@@ -33,6 +33,18 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			=> project.PackageReferences.Split(';').Concat(project.Sdks.Split(';').Select(sdk => sdk.Split('/')[0]))
 				.Any(name => packagesOrSdks.Contains(name, StringComparer.OrdinalIgnoreCase));
 
+		/// <summary>Whether an extension's launcher starts <paramref name="project"/>.</summary>
+		public static bool HasLauncher(IProject project)
+		{
+			if (project?.FileName == null)
+				return false;
+			var launchers = AddInTree.BuildItems<ExtensionProjectLauncher>(AddInPath, null, false);
+			if (launchers.Count == 0)
+				return false;
+			var facts = ProjectFileFacts.Read(project.FileName.ToString());
+			return launchers.Any(l => l.AppliesTo(facts));
+		}
+
 		/// <summary>
 		/// Offers the start of <paramref name="project"/> to the launcher for it; false when there is none. When it declines,
 		/// <paramref name="start"/> starts the project as usual.

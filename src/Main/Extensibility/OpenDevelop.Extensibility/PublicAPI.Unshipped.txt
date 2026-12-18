@@ -3461,7 +3461,7 @@ abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineComple
 [ODEXT003]OpenDevelop.Extensibility.Languages.LanguagesExtensibility.ShowLanguageServiceLensesAsync(string! providerId, string! extension, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 [ODEXT003]OpenDevelop.Extensibility.Languages.LanguagesExtensibility.SubscribeServerNotificationsAsync(string! extension, System.Action<string!, string!>! sink, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.IDisposable!>!
 [ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage
-[ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.Binding.get -> System.Type!
+[ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.Binding.get -> System.Type?
 [ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.CompileTaskNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
 [ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.CompileTaskNames.init -> void
 [ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.DisplayName.get -> string!
@@ -3734,3 +3734,4 @@ abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineComple
 [ODEXT003]override OpenDevelop.Extensibility.Shell.DebugAdapterLaunch.ToString() -> string!
 [ODEXT003]static OpenDevelop.Extensibility.Shell.DebugAdapterLaunch.operator !=(OpenDevelop.Extensibility.Shell.DebugAdapterLaunch? left, OpenDevelop.Extensibility.Shell.DebugAdapterLaunch? right) -> bool
 [ODEXT003]static OpenDevelop.Extensibility.Shell.DebugAdapterLaunch.operator ==(OpenDevelop.Extensibility.Shell.DebugAdapterLaunch? left, OpenDevelop.Extensibility.Shell.DebugAdapterLaunch? right) -> bool
+[ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.ProjectLanguage(string! id, string! displayName, System.Guid projectTypeGuid, string! projectFileExtension, params string![]! sourceExtensions) -> void

@@ -232,6 +232,8 @@ namespace ICSharpCode.SharpDevelop.Sda
 			LoggingService.Info("Loading AddInTree...");
 			ICSharpCode.Core.StartupProgress.Report("Loading add-in tree\u2026");
 			startup.RunInitialization();
+			// Before any solution opens: MSBuild SDKs the add-ins ship (Sdks/<Name>/Sdk beside a manifest).
+			ICSharpCode.SharpDevelop.Project.AddInMSBuildSdks.Publish(SD.AddInTree.AddIns);
 
 			if (SD.Services.GetService(typeof(IParserService)) == null) {
 				SD.Services.AddService(typeof(IParserService), new LanguageServiceParserAdapter());

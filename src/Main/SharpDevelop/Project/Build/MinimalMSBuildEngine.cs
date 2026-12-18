@@ -197,6 +197,10 @@ namespace ICSharpCode.SharpDevelop.Project
 			// Determinism is already achieved by the explicit locale, without disabling ICU.
 			psi.EnvironmentVariables["LANG"] = "en_US.UTF-8";
 			psi.EnvironmentVariables["LC_ALL"] = "en_US.UTF-8";
+			// MSBuild SDKs that add-ins ship (Sdk="OpenDevelop.Python.Sdk"): OpenDevelop's resolver alone, which is AnyCPU, finds
+			// them through OPENDEVELOP_ADDIN_SDKS, inherited from this process.
+			if (ICSharpCode.SharpDevelop.Project.AddInMSBuildSdks.ChildResolversFolder is { } addInResolvers)
+				psi.EnvironmentVariables["MSBUILDADDITIONALSDKRESOLVERSFOLDER_NET"] = addInResolvers;
 			// The Android SDK the IDE debugs with; on its own the Android workload takes the folder its own configuration file names,
 			// which may hold no platform (XA5207).
 			AndroidSdkLocator.AddTo(psi.Environment);

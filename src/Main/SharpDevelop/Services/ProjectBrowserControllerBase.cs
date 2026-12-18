@@ -499,10 +499,14 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             .ToList();
     }
 
+    // .NET projects, and those of the languages add-ins declare (a Python template's .pyproj).
     static bool IsProjectFilePath(string path) =>
         path.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase)
         || path.EndsWith(".vbproj", StringComparison.OrdinalIgnoreCase)
-        || path.EndsWith(".fsproj", StringComparison.OrdinalIgnoreCase);
+        || path.EndsWith(".fsproj", StringComparison.OrdinalIgnoreCase)
+        || (ServiceSingleton.ServiceProvider.GetService<IProjectService>()?.ProjectBindings ?? Array.Empty<ProjectBindingDescriptor>())
+            .Any(binding => !string.IsNullOrEmpty(binding.ProjectFileExtension)
+                && path.EndsWith(binding.ProjectFileExtension, StringComparison.OrdinalIgnoreCase));
 
     static bool IsSolutionFilePath(string path) =>
         path.EndsWith(".sln", StringComparison.OrdinalIgnoreCase)

@@ -42,6 +42,9 @@ namespace ICSharpCode.SharpDevelop.Project
 					return binding;
 				if (addIn == null)
 					return null;
+				// A language declared without a binding class loads its projects as plain MSBuild projects.
+				if (className == MSBuildProjectBinding.ClassName)
+					return LazyInit.GetOrSet(ref binding, new MSBuildProjectBinding(language));
 				return LazyInit.GetOrSet(ref binding, (IProjectBinding)addIn.CreateObject(className));
 			}
 		}

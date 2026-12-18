@@ -117,6 +117,9 @@ namespace OpenDevelop.Extensibility.Build
 		/// <summary>The codon of the document language's tooltips (AvalonEdit.AddIn's XmlDocToolTips).</summary>
 		public const string LanguageToolTipsId = "LanguageToolTips";
 
+		/// <summary>The IDE's binding for a ProjectLanguage without a binding class: its projects load as plain MSBuild projects.</summary>
+		public const string MSBuildProjectBindingClass = "ICSharpCode.SharpDevelop.Project.MSBuildProjectBinding";
+
 		/// <summary>The project bindings (ProjectBinding codons, from a ProjectLanguage).</summary>
 		public const string ProjectBindingsPath = "/SharpDevelop/Workbench/ProjectBindings";
 
@@ -1101,8 +1104,10 @@ namespace OpenDevelop.Extensibility.Build
 				.Select(p => (Projects.ProjectLanguage?)p.GetValue(null) ?? throw new InvalidOperationException($"{p.DeclaringType!.FullName}.{p.Name} returned null."))
 				.ToArray();
 			if (languages.Length > 0) {
-				if (metadata == null || !IsInProcess(extensions[0]))
-					throw new InvalidOperationException($"{assemblyName} contributes project languages ({string.Join(", ", languages.Select(l => l.Id))}), which need an Extension with RequiresInProcessHosting.");
+				// A binding class or options panel runs in the IDE's process; a language without them (plain MSBuild projects) does not.
+				var inProcessOnly = languages.Where(l => l.Binding != null || l.OptionsTabs.Count > 0).ToArray();
+				if (metadata == null || (inProcessOnly.Length > 0 && !IsInProcess(extensions[0])))
+					throw new InvalidOperationException($"{assemblyName} contributes project languages ({string.Join(", ", (metadata == null ? languages : inProcessOnly).Select(l => l.Id))}), which need an Extension with RequiresInProcessHosting.");
 				var duplicate = languages.GroupBy(l => l.Id, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1);
 				if (duplicate != null)
 					throw new InvalidOperationException($"Project language {duplicate.Key} is declared more than once.");
@@ -1117,14 +1122,14 @@ namespace OpenDevelop.Extensibility.Build
 				}
 				var hostImports = new List<string>();
 				foreach (Projects.ProjectLanguage language in languages) {
-					if (language.Binding.Assembly != assembly)
+					if (language.Binding != null && language.Binding.Assembly != assembly)
 						throw new InvalidOperationException($"Project binding {language.Binding.FullName} is not in {assemblyName}.");
 					PathOf(ProjectBindingsPath).Add(new XElement("ProjectBinding",
 						new XAttribute("id", language.Id),
 						new XAttribute("guid", language.ProjectTypeGuid.ToString("B").ToUpperInvariant()),
 						new XAttribute("supportedextensions", string.Join(";", language.SourceExtensions)),
 						new XAttribute("projectfileextension", language.ProjectFileExtension),
-						new XAttribute("class", language.Binding.FullName!)));
+						new XAttribute("class", language.Binding?.FullName ?? MSBuildProjectBindingClass)));
 					PathOf(ProjectFileFilterPath).Add(new XElement("FileFilter",
 						new XAttribute("id", language.Id + ".Project"),
 						new XAttribute("insertbefore", "AllFiles"),
@@ -1158,7 +1163,9 @@ namespace OpenDevelop.Extensibility.Build
 						if (tab.Panel.Assembly != assembly && !hostImports.Contains(panelAssembly))
 							hostImports.Add(panelAssembly);
 					}
-					options.Add(new XElement("Include", new XAttribute("id", "AllManaged"), new XAttribute("path", ProjectOptionsPath)));
+					// The managed pages (assembly name, output type, ...) describe compiled .NET projects, not plain MSBuild ones.
+					if (language.Binding != null)
+						options.Add(new XElement("Include", new XAttribute("id", "AllManaged"), new XAttribute("path", ProjectOptionsPath)));
 				}
 				XElement runtime = addIn.Element("Runtime")!;
 				foreach (string host in hostImports) {

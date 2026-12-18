@@ -7,10 +7,13 @@ namespace OpenDevelop.Extensibility.Projects
 {
 	/// <summary>
 	/// A programming language's projects ([Contribution] on a static property): the project file type the IDE opens and
-	/// creates, the class that loads it, and how the IDE presents it. The binding class implements the IDE's
+	/// creates, the class that loads it, and how the IDE presents it. A binding class implements the IDE's
 	/// <c>ICSharpCode.SharpDevelop.Project.IProjectBinding</c>, so only an extension with
-	/// <see cref="ExtensionConfiguration.RequiresInProcessHosting"/> may contribute one. Its source files' highlighting,
-	/// filter and completion are a <see cref="Documents.FileType"/>.
+	/// <see cref="ExtensionConfiguration.RequiresInProcessHosting"/> may contribute one (or <see cref="OptionsTabs"/>).
+	/// Without one, as in Visual Studio's Common Project System, the IDE loads the projects as plain MSBuild projects whose
+	/// behaviour comes from their MSBuild SDK (an add-in may ship one, see <c>Sdks/&lt;Name&gt;/Sdk</c>), their capabilities
+	/// and a <see cref="Workspaces.ProjectLauncher"/>; any extension may contribute such a language. Its source files'
+	/// highlighting, filter and completion are a <see cref="Documents.FileType"/>.
 	/// </summary>
 	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed class ProjectLanguage
@@ -22,6 +25,25 @@ namespace OpenDevelop.Extensibility.Projects
 		/// <param name="binding">The class implementing <c>IProjectBinding</c>, in the extension's assembly.</param>
 		/// <param name="sourceExtensions">The source files' extensions, with their dot, such as <c>.cs</c>.</param>
 		public ProjectLanguage(string id, string displayName, Guid projectTypeGuid, string projectFileExtension, Type binding, params string[] sourceExtensions)
+			: this(id, displayName, projectTypeGuid, projectFileExtension, sourceExtensions, binding ?? throw new ArgumentNullException(nameof(binding)))
+		{
+		}
+
+		/// <summary>
+		/// A language whose projects the IDE loads as plain MSBuild projects, with no binding class of the extension's own:
+		/// open to out-of-process extensions.
+		/// </summary>
+		/// <param name="id">The language id projects report (<c>IProject.Language</c>), such as <c>Python</c>.</param>
+		/// <param name="displayName">The project files' name in the Open Solution dialog, such as <c>Python Project Files</c>.</param>
+		/// <param name="projectTypeGuid">The project type GUID solutions name the projects with.</param>
+		/// <param name="projectFileExtension">The project file's extension, with its dot, such as <c>.pyproj</c>.</param>
+		/// <param name="sourceExtensions">The source files' extensions, with their dot, such as <c>.py</c>.</param>
+		public ProjectLanguage(string id, string displayName, Guid projectTypeGuid, string projectFileExtension, params string[] sourceExtensions)
+			: this(id, displayName, projectTypeGuid, projectFileExtension, sourceExtensions, null)
+		{
+		}
+
+		ProjectLanguage(string id, string displayName, Guid projectTypeGuid, string projectFileExtension, string[] sourceExtensions, Type? binding)
 		{
 			if (string.IsNullOrWhiteSpace(id) || id.IndexOfAny(new[] { ';', '/', '"' }) >= 0)
 				throw new ArgumentException("A project language needs an id without ';', '/' or quotes.", nameof(id));
@@ -34,8 +56,8 @@ namespace OpenDevelop.Extensibility.Projects
 				throw new ArgumentException("A project language needs its source file extensions.", nameof(sourceExtensions));
 			foreach (string extension in sourceExtensions)
 				CheckExtension(extension, nameof(sourceExtensions));
-			Binding = binding ?? throw new ArgumentNullException(nameof(binding));
-			if (binding.IsAbstract || !binding.IsClass)
+			Binding = binding;
+			if (binding != null && (binding.IsAbstract || !binding.IsClass))
 				throw new ArgumentException("A project binding is a concrete class: " + binding.FullName, nameof(binding));
 			Id = id;
 			DisplayName = displayName;
@@ -54,7 +76,8 @@ namespace OpenDevelop.Extensibility.Projects
 		public string DisplayName { get; }
 		public Guid ProjectTypeGuid { get; }
 		public string ProjectFileExtension { get; }
-		public Type Binding { get; }
+		/// <summary>The extension's <c>IProjectBinding</c> class; null when the IDE loads the projects as plain MSBuild projects.</summary>
+		public Type? Binding { get; }
 		public IReadOnlyList<string> SourceExtensions { get; }
 
 		/// <summary>The image resource the Projects pad shows for the language's projects, such as <c>C#.ProjectIcon</c>.</summary>
