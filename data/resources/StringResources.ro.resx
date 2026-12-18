@@ -11759,4 +11759,10 @@ Acordă încredere folderului doar dacă știi de unde provine.</value>
   <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
     <value>Copiază un rezumat al acestui raport pentru un asistent AI</value>
   </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Description" xml:space="preserve">
+    <value>Pentru ca editorul să rămână rapid, colorarea semantică, diagnosticele în timp real, OpenLens, indiciile inserate, evidențierea simbolurilor, plierea, comentariile din lista de activități, becul de acțiuni rapide și completarea în timpul tastării sunt dezactivate pentru acest fișier. Colorarea sintaxei, căutarea, editarea și completarea cu Ctrl+Space funcționează ca de obicei.</value>
+  </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
+    <value>Fișier mare</value>
+  </data>
 </root>

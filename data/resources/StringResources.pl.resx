@@ -11759,4 +11759,10 @@ Każde tłumaczenie zostanie oznaczone do sprawdzenia.</value>
   <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
     <value>Kopiuj podsumowanie tego raportu dla asystenta AI</value>
   </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Description" xml:space="preserve">
+    <value>Aby edytor działał płynnie, dla tego pliku wyłączono kolorowanie semantyczne, diagnostykę na żywo, OpenLens, wskazówki w tekście, wyróżnianie symboli, zwijanie, komentarze listy zadań, żarówkę szybkich akcji i uzupełnianie podczas pisania. Kolorowanie składni, wyszukiwanie, edycja i uzupełnianie za pomocą Ctrl+Space działają jak zwykle.</value>
+  </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
+    <value>Duży plik</value>
+  </data>
 </root>

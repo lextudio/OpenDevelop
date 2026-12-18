@@ -11751,4 +11751,10 @@ Elke vertaling wordt gemarkeerd als te controleren.</value>
   <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
     <value>Een samenvatting van dit rapport kopiëren voor een AI-assistent</value>
   </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Description" xml:space="preserve">
+    <value>Om de editor vlot te houden, zijn voor dit bestand semantische kleuring, live diagnose, OpenLens, inlay-hints, symboolmarkering, invouwen, takenlijstopmerkingen, het lampje voor snelle acties en aanvulling tijdens het typen uitgeschakeld. Syntaxiskleuring, zoeken, bewerken en aanvulling met Ctrl+Space werken zoals gewoonlijk.</value>
+  </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
+    <value>Groot bestand</value>
+  </data>
 </root>

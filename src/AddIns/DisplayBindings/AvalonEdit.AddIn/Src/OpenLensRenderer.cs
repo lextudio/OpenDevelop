@@ -251,6 +251,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			// load legitimately emits a burst of provider refreshes; cancelling the only pass for a
 			// newly opened editor on every one starved it indefinitely.  Requests arriving while a
 			// pass is waiting or running are folded into exactly one subsequent pass.
+			if (LargeFileMode.IsOn(document))
+				return;
 			if (refreshQueued) {
 				refreshAgain = true;
 				return;
@@ -265,7 +267,9 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					// so only the edits actually accounted for by a *successful* discovery are removed
 					// (below), not the whole list.
 					var editsSinceLastDiscovery = pendingEdits.ToArray();
-					await DiscoverAsync(editsSinceLastDiscovery, cancellationToken);
+					// The file may have been loaded since this pass was queued.
+					if (!LargeFileMode.IsOn(document))
+						await DiscoverAsync(editsSinceLastDiscovery, cancellationToken);
 					if (cancellationToken.IsCancellationRequested)
 						return;
 					pendingEdits.RemoveRange(0, Math.Min(editsSinceLastDiscovery.Length, pendingEdits.Count));

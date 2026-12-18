@@ -11714,4 +11714,10 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
     <value>复制此报告的摘要，供 AI 助手使用</value>
   </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Description" xml:space="preserve">
+    <value>为保持编辑器响应流畅，此文件已关闭语义着色、实时诊断、OpenLens、内嵌提示、符号突出显示、折叠、任务列表注释、快速操作灯泡和键入时的自动完成。语法着色、搜索、编辑以及用 Ctrl+Space 调出的自动完成照常可用。</value>
+  </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
+    <value>大文件</value>
+  </data>
 </root>

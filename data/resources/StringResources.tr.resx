@@ -11753,4 +11753,10 @@ Her çeviri doğrulanacak olarak işaretlenir.</value>
   <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
     <value>Bu raporun özetini bir yapay zekâ yardımcısı için kopyala</value>
   </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Description" xml:space="preserve">
+    <value>Düzenleyicinin hızlı kalması için bu dosyada anlamsal renklendirme, canlı tanılama, OpenLens, satır içi ipuçları, sembol vurgulama, katlama, görev listesi açıklamaları, hızlı eylemler ampulü ve yazarken tamamlama kapalıdır. Sözdizimi renklendirme, arama, düzenleme ve Ctrl+Space ile tamamlama her zamanki gibi çalışır.</value>
+  </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
+    <value>Büyük dosya</value>
+  </data>
 </root>

@@ -555,6 +555,55 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			if (LoadedFileContent != null)
 				LoadedFileContent(this, EventArgs.Empty);
 			NewLineConsistencyCheck.StartConsistencyCheck(this);
+			if (largeFileNoticeDue) {
+				largeFileNoticeDue = false;
+				ShowLargeFileNotice();
+			}
+		}
+
+		bool largeFileNoticeDue;
+
+		// A reload took the file across the limit, in either direction: what the switched-off features showed goes,
+		// or they start.
+		void OnLargeFileModeChanged()
+		{
+			largeFileNoticeDue = LargeFileMode.IsOn(document);
+			languageDiagnosticsRenderer.RefreshForFile();
+			if (fileName != null)
+				UpdateSyntaxHighlighting(fileName);
+			ScheduleCommentTagScan();
+		}
+
+		/// <summary>Tells the user, over the editor, which features are off for this file; it goes with its button or the next load.</summary>
+		void ShowLargeFileNotice()
+		{
+			var close = new Button {
+				Content = ResourceService.GetString("Global.CloseButtonText"),
+				HorizontalAlignment = HorizontalAlignment.Left,
+				Margin = new Thickness(0, 4, 0, 0)
+			};
+			var content = new StackPanel {
+				MaxWidth = 420,
+				Children = {
+					new TextBlock {
+						Text = ResourceService.GetString("AddIns.AvalonEdit.LargeFile.Description"),
+						TextWrapping = TextWrapping.WrapWithOverflow
+					},
+					close
+				}
+			};
+			var notice = primaryTextEditor.TextArea.GetService(typeof(IEditorUIService)) is IEditorUIService ui
+				? ui.CreateOverlayUIElement(content) : null;
+			if (notice == null)
+				return;
+			notice.Title = ResourceService.GetString("AddIns.AvalonEdit.LargeFile.Header");
+			EventHandler remove = null;
+			remove = delegate {
+				notice.Remove();
+				LoadedFileContent -= remove;
+			};
+			LoadedFileContent += remove;
+			close.Click += delegate { remove(null, EventArgs.Empty); };
 		}
 		
 		bool documentFirstLoad = true;
@@ -572,8 +621,17 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		
 		void ReloadDocument(TextDocument document, string newContent)
 		{
-			var diff = new MyersDiffAlgorithm(new StringSequence(document.Text), new StringSequence(newContent));
-			document.Replace(0, document.TextLength, newContent, diff.GetEdits().ToOffsetChangeMap());
+			// Before the text changes: what the features see in the change events is the new mode.
+			bool modeChanged = LargeFileMode.Decide(document, newContent.Length);
+			if (LargeFileMode.IsLarge(newContent.Length) || LargeFileMode.IsLarge(document.TextLength)) {
+				// No character-level diff of two large texts; anchors move to the start, as for any plain replace.
+				document.Replace(0, document.TextLength, newContent);
+			} else {
+				var diff = new MyersDiffAlgorithm(new StringSequence(document.Text), new StringSequence(newContent));
+				document.Replace(0, document.TextLength, newContent, diff.GetEdits().ToOffsetChangeMap());
+			}
+			if (modeChanged)
+				OnLargeFileModeChanged();
 			
 			if (this.ClearUndoStackOnSwitch || documentFirstLoad)
 				document.UndoStack.ClearAll();
@@ -752,7 +810,9 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				return;
 			
 			// disable all code completion bindings when CC is disabled
-			if (!CodeCompletionOptions.EnableCodeCompletion)
+			// In a large file completion opens when it is asked for (Ctrl+Space), not on a typed character: every
+			// request sends the whole text to the language service.
+			if (!CodeCompletionOptions.EnableCodeCompletion || LargeFileMode.IsOn(this.document))
 				return;
 			
 			TextArea textArea = GetTextEditorFromSender(sender).TextArea;
@@ -807,7 +867,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 						// Immediately parse on enter.
 						// This ensures we have up-to-date CC info about the method boundary when a user
 						// types near the end of a method.
-						SD.ParserService.ParseAsync(this.FileName, this.Document.CreateSnapshot()).FireAndForget();
+						if (!LargeFileMode.IsOn(this.document))
+							SD.ParserService.ParseAsync(this.FileName, this.Document.CreateSnapshot()).FireAndForget();
 					} else {
 						if (e.Text.Length == 1) {
 							// disable all code completion bindings when CC is disabled
@@ -881,7 +942,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		void FetchParseInformation()
 		{
 			ParseInformation parseInfo = SD.ParserService.GetCachedParseInformation(this.FileName);
-			if (parseInfo == null) {
+			if (parseInfo == null && !LargeFileMode.IsOn(this.document)) {
 				// if parse info is not yet available, start parsing on background
 				SD.ParserService.ParseAsync(this.FileName, primaryTextEditorAdapter.Document).FireAndForget();
 				// we'll receive the result using the ParseInformationUpdated event
@@ -898,7 +959,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		void ScheduleCommentTagScan()
 		{
 			commentTagTimer.Stop();
-			if (this.document != null && this.FileName != null)
+			if (this.document != null && this.FileName != null && !LargeFileMode.IsOn(this.document))
 				commentTagTimer.Start();
 		}
 
@@ -906,7 +967,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		{
 			commentTagTimer.Stop();
 			var scannedFile = this.FileName;
-			var snapshot = this.document?.CreateSnapshot();
+			var snapshot = LargeFileMode.IsOn(this.document) ? null : this.document?.CreateSnapshot();
 			if (scannedFile == null || snapshot == null)
 				return;
 			try {

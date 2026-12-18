@@ -11761,4 +11761,10 @@ Todas las traducciones se marcan como sin confirmar.</value>
   <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
     <value>Copiar un resumen de este informe para un asistente de IA</value>
   </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Description" xml:space="preserve">
+    <value>Para que el editor siga respondiendo con rapidez, en este archivo están desactivados el coloreado semántico, los diagnósticos en vivo, OpenLens, las sugerencias insertadas, el resaltado de símbolos, el plegado, los comentarios de la lista de tareas, la bombilla de acciones rápidas y el autocompletado al escribir. El coloreado de sintaxis, la búsqueda, la edición y el autocompletado con Ctrl+Space funcionan como siempre.</value>
+  </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
+    <value>Archivo grande</value>
+  </data>
 </root>

@@ -125,13 +125,14 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			refreshCancellation.Dispose();
 			refreshCancellation = new CancellationTokenSource();
 			var cancellationToken = refreshCancellation.Token;
-			if (!WorkspaceTrust.IsAllowed(TrustCapability.SemanticAnalysis))
+			if (!WorkspaceTrust.IsAllowed(TrustCapability.SemanticAnalysis) || LargeFileMode.IsOn(document))
 				return;
 			long trustEpoch = WorkspaceTrust.CaptureEpoch();
 			_ = textView.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(async () => {
 				try {
 					await Task.Delay(150, cancellationToken);
-					if (!registry.TryGetService(fileName, out var languageService)) return;
+					// Again: the file may have been loaded since this was scheduled.
+					if (LargeFileMode.IsOn(document) || !registry.TryGetService(fileName, out var languageService)) return;
 					var text = document.Text;
 					var documentId = new ICSharpCode.SharpDevelop.LanguageServices.DocumentId(fileName);
 					await languageService.UpsertDocumentAsync(documentId, text, cancellationToken);

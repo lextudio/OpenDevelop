@@ -11762,4 +11762,10 @@ Jede Übersetzung wird als ungeprüft markiert.</value>
   <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
     <value>Zusammenfassung dieses Berichts für einen KI-Assistenten kopieren</value>
   </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Description" xml:space="preserve">
+    <value>Damit der Editor reaktionsschnell bleibt, sind für diese Datei semantische Einfärbung, Live-Diagnosen, OpenLens, Inlay-Hinweise, Symbolhervorhebung, Faltung, Aufgabenlisten-Kommentare, die Schnellaktionen-Glühbirne und die Vervollständigung beim Tippen ausgeschaltet. Syntaxeinfärbung, Suche, Bearbeiten und Vervollständigung mit Ctrl+Space funktionieren wie gewohnt.</value>
+  </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
+    <value>Große Datei</value>
+  </data>
 </root>

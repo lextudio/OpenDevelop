@@ -11747,4 +11747,10 @@ Alle oversettelser merkes med at de må kontrolleres.</value>
   <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
     <value>Kopier et sammendrag av denne rapporten for en AI-assistent</value>
   </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Description" xml:space="preserve">
+    <value>For at redigeringsprogrammet skal være raskt, er semantisk fargelegging, direkte diagnostikk, OpenLens, innebygde hint, symbolutheving, folding, oppgavelistekommentarer, lyspæren for hurtighandlinger og fullføring under skriving slått av for denne filen. Syntaksfargelegging, søk, redigering og fullføring med Ctrl+Space virker som vanlig.</value>
+  </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
+    <value>Stor fil</value>
+  </data>
 </root>

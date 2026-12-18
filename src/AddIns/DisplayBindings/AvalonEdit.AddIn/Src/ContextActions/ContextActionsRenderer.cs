@@ -190,7 +190,8 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 		void StartTimer()
 		{
 			ClosePopup();
-			if (providers.Count == 0)
+			// Not by itself in a large file: the providers read the whole text after every caret move. The shortcut still opens it.
+			if (providers.Count == 0 || LargeFileMode.IsOn(this.editorView.Document))
 				return;
 			IViewContent activeViewContent = SD.Workbench.ActiveViewContent;
 			if (activeViewContent != null && activeViewContent.PrimaryFileName == this.Editor.FileName)

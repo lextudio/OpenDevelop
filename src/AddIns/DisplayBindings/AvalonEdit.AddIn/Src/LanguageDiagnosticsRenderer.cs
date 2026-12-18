@@ -118,7 +118,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 
 		void Schedule(TimeSpan delay)
 		{
-			if (disposed || editor.FileName == null || IsDecompiledFile(editor.FileName.ToString()))
+			if (disposed || editor.FileName == null || IsDecompiledFile(editor.FileName.ToString()) || LargeFileMode.IsOn(editor.Document))
 				return;
 			timer.Stop();
 			timer.Interval = delay;
@@ -134,7 +134,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		async void OnTimerTick(object? sender, EventArgs e)
 		{
 			timer.Stop();
-			if (disposed || editor.FileName == null || IsDecompiledFile(editor.FileName.ToString()))
+			if (disposed || editor.FileName == null || IsDecompiledFile(editor.FileName.ToString()) || LargeFileMode.IsOn(editor.Document))
 				return;
 			CancelRefresh();
 			var cancellation = new CancellationTokenSource();

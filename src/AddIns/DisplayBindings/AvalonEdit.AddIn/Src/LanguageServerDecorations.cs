@@ -151,6 +151,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		async Task<(ILanguageServerFeatures Features, DocumentId Id)?> SynchronizeAsync(CancellationToken cancellationToken)
 		{
 			features = null;
+			if (LargeFileMode.IsOn(document))
+				return null;
 			if (view.Adapter?.FileName is not { } fileName || document == null || SD.GetService<LanguageServiceRegistry>() is not { } registry
 				|| !registry.TryGetService(fileName, out var service) || service is not ILanguageServerFeatures found)
 				return null;

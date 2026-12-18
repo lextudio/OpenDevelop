@@ -52,7 +52,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			textArea.TextEntered += TextEntered;
 			textArea.LostKeyboardFocus += LostKeyboardFocus;
 			pauseTimer = new DispatcherTimer(DispatcherPriority.Background, textArea.Dispatcher) { Interval = AutomaticDelay };
-			pauseTimer.Tick += (s, e) => { pauseTimer.Stop(); _ = RequestAsync(); };
+			// Not by itself in a large file: a request copies the whole text. The command still asks.
+			pauseTimer.Tick += (s, e) => { pauseTimer.Stop(); if (!LargeFileMode.IsOn(textArea.Document)) _ = RequestAsync(); };
 		}
 
 		/// <summary>The suggestion shown now; null while there is none (also while one is being asked for).</summary>

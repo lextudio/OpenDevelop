@@ -449,6 +449,14 @@ They will stop working after removing this AddIn! Are you sure you want to conti
     <value>Inconsistent Newlines</value>
     <comment>Header of the 'Inconsistent Newlines' groupbox</comment>
   </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Description" xml:space="preserve">
+    <value>To keep the editor responsive, semantic coloring, live diagnostics, OpenLens, inlay hints, symbol highlighting, folding, Task List comments, the quick actions bulb and completion while typing are off for this file. Syntax coloring, search, editing and completion with Ctrl+Space work as usual.</value>
+    <comment>Text of the notice shown over the editor when a very large file is opened</comment>
+  </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
+    <value>Large File</value>
+    <comment>Header of the notice shown over the editor when a very large file is opened</comment>
+  </data>
   <data name="AddIns.AvalonEdit.InconsistentNewlines.Normalize" xml:space="preserve">
     <value>Normalize</value>
     <comment>Button that normalizes the inconsistent newlines</comment>

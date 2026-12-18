@@ -178,6 +178,43 @@ Same scripts, same project, same machine as "Baseline". Commits: `1af65119b6` (c
 The remaining requests with twelve tabs are 13 `documentSymbol` and 6 `diagnostic` per key: the
 OpenLens refresh still reaches every open editor (improvement 7).
 
+### Large-file mode (improvement 8)
+
+A file loaded with more than 3,000,000 characters is opened in large-file mode
+(`AvalonEdit.AddIn/Src/LargeFileMode.cs`). The features that read the whole text after an edit or a
+caret move do not run for it: semantic colouring, live diagnostics, OpenLens, links and inlay
+hints, symbol highlighting, the Task List comment scan, the parser (folding, outline), the context
+action bulb, automatic inline completion and completion on a typed character. TextMate colouring
+stays, and so does everything asked for explicitly (Ctrl+Space, Go to Definition). A notice over
+the editor says so. The mode is decided when a file is loaded, not while it is edited. Reloading
+such a file replaces the text without the character-level diff.
+
+`cs10m.cs` (10 MB, 254,000 lines; the file that had 77,862 diagnostics), Debug build:
+
+| Measure | Before | Large-file mode |
+|---|---|---|
+| Open call, first file of the session | 3.5 s | 3.2 s |
+| Open call, later | | 1.0 s |
+| Until idle | not idle after 324 s | 9-13 s for the first file of the session, 3.1 s later |
+| Longest UI block while it settles | 141 s | 0.8-1.2 s for the first file, 22 ms later |
+| Typing, ms per key | UI blocked | 11-24 |
+| Enter | | 43-53 ms |
+| Diagnostics listed | 77,862 | 0 |
+
+Two things found on the way, both with the Profiler's summary of a `dotnet-trace` capture
+(`od.profiler.insights.file`):
+
+- `InlineBookmarkGlyphGenerator.OnRedrawRequested` took 69% of the CPU of opening the file. The
+  bookmark margin asks for a redraw once per bookmark added, and each request read every bookmark:
+  quadratic in the entity bookmarks of a large file. The check now runs once per dispatcher pass.
+  This is not specific to large-file mode.
+- **The slow first keys are partly the test harness.** The first four calls of a DevFlow action in a
+  session each spend 0.8-1.1 s in `DevFlowAgentServiceBase.DiscoverActionDefinitions` (reflection
+  over the registered actions): 67% of the samples while typing five keys, with the editor's own
+  work at 11 ms on the fifth. The "first three keys" figures in "Large files: time" (1,114-1,187 ms
+  on the 1 MB C# file) include this and overstate what a user sees; the later keys are the ones to
+  compare. Call the typing action a few times before measuring.
+
 ## Measured with the Profiler add-in
 
 The same scenarios were then measured with OpenDevelop's own Profiler add-in (`../opendevelop-addins/Profiler`,
@@ -605,7 +642,7 @@ Gain and risk are estimates unless a measurement is named.
 | 5 | Make the diagnostics path linear: index old tasks by (type, line, column, file, description) in `SetLiveTasks`; batch `PermanentAnchorService.AddAnchor` or replace the linear `WeakCollection.Add`; cap what is listed (for example the first 1,000 per file, with a count). Do not clear all markers on every text change. | OpenDevelop | 9.3 of 9.7 s per diagnostics pass at 15,738 diagnostics; removes the 141 s freezes of the 10 MB case and most of its 376 MB of render commands. | Low for the index; medium for a cap (the Errors pad shows fewer rows). |
 | 6 | One document sync per editor instead of five. A per-document service remembers the `TextDocument.Version` it last sent; renderers ask it to "ensure synced". Skip identical versions in `RemoteLanguageService` and the LSP client, drop the upsert on caret move, compare versions instead of `Document.Text == text`. Then send Roslyn incremental changes. | OpenDevelop | About 5 times fewer full-text copies and IPC sends per typing pause; removes most of the 75 MB of pooled `char[]` buffers and the 130 ms of CPU per keystroke on small files. | Medium: a sync bug shows stale results. |
 | 7 | Scope the OpenLens refresh broadcast: on a text change refresh only the editing file; refresh other editors on save or when the parse completes. Cache `git blame` per file and HEAD. | OpenDevelop | Per-pause cost no longer grows with the number of open tabs. | Low: reference counts in other files are stale until save. |
-| 8 | Large-file mode. Above a size or longest-line threshold switch off semantic tokens, OpenLens, inlay hints, change markers, the minimap and diagnostics listing; keep TextMate. Use a line-level diff or plain replace in `CodeEditor.ReloadDocument` instead of the character-level diff. Tell the user in an info bar. | OpenDevelop | A 10 MB C# file would behave like the 10 MB text file (1.2 s to open, 21-51 ms per key) instead of not becoming idle. | Low: features switch off, nothing changes for normal files. |
+| 8 | **Done for size** (see "Large-file mode"); the longest-line threshold and the minimap are not part of it. Large-file mode. Above a size or longest-line threshold switch off semantic tokens, OpenLens, inlay hints, change markers, the minimap and diagnostics listing; keep TextMate. Use a line-level diff or plain replace in `CodeEditor.ReloadDocument` instead of the character-level diff. Tell the user in an info bar. | OpenDevelop | A 10 MB C# file would behave like the 10 MB text file (1.2 s to open, 21-51 ms per key) instead of not becoming idle. | Low: features switch off, nothing changes for normal files. |
 | 9 | Release the closed editor: when a view content is disposed and the window's focused element is inside it, clear the focus scope; set `TextArea.Document` to null in `DisposeTextEditor`. | OpenDevelop | Leak L2: up to the whole last document (80 MB for a 10 MB file). | Low. |
 | 10 | Implement `ILanguageServiceDocumentLifecycle` in `RemoteLanguageService`: drop the buffer and tell the host to go back to the file on disk. | OpenDevelop | Leak L3: 2 bytes per character per closed file, and correct results after "close without saving". | Medium: host protocol change. |
 | 11 | Catch formatter exceptions per visual line in `BuildVisualLine` and render a placeholder line instead of letting the exception reach the dispatcher. | AvalonEdit | C1 and C2 stop ending the process. Does not fix their cause. | Low. |

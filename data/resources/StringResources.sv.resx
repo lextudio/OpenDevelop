@@ -11755,4 +11755,10 @@ Varje översättning markeras med att den behöver granskas.</value>
   <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
     <value>Kopiera en sammanfattning av den här rapporten för en AI-assistent</value>
   </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Description" xml:space="preserve">
+    <value>För att redigeraren ska förbli snabb är semantisk färgläggning, direktdiagnostik, OpenLens, infogade tips, symbolmarkering, vikning, uppgiftslistans kommentarer, glödlampan för snabbåtgärder och komplettering medan du skriver avstängda för den här filen. Syntaxfärgläggning, sökning, redigering och komplettering med Ctrl+Space fungerar som vanligt.</value>
+  </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
+    <value>Stor fil</value>
+  </data>
 </root>

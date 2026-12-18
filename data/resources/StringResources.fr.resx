@@ -11738,4 +11738,10 @@ Chaque traduction est marquée comme étant à vérifier.</value>
   <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
     <value>Copier un résumé de ce rapport pour un assistant IA</value>
   </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Description" xml:space="preserve">
+    <value>Pour que l'éditeur reste réactif, la coloration sémantique, les diagnostics en direct, OpenLens, les indications en ligne, la mise en évidence des symboles, le pliage, les commentaires de la liste des tâches, l'ampoule d'actions rapides et la complétion pendant la saisie sont désactivés pour ce fichier. La coloration syntaxique, la recherche, l'édition et la complétion avec Ctrl+Space fonctionnent comme d'habitude.</value>
+  </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
+    <value>Fichier volumineux</value>
+  </data>
 </root>

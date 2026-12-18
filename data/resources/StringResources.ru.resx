@@ -11748,4 +11748,10 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
     <value>Копировать сводку этого отчёта для ИИ-помощника</value>
   </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Description" xml:space="preserve">
+    <value>Чтобы редактор оставался отзывчивым, для этого файла отключены семантическая раскраска, диагностика в реальном времени, OpenLens, встроенные подсказки, выделение символов, сворачивание, комментарии списка задач, лампочка быстрых действий и автодополнение при вводе. Раскраска синтаксиса, поиск, редактирование и автодополнение по Ctrl+Space работают как обычно.</value>
+  </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
+    <value>Большой файл</value>
+  </data>
 </root>

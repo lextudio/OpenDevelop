@@ -11736,4 +11736,10 @@ Todas as traduções são marcadas como a confirmar.</value>
   <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
     <value>Copiar um resumo deste relatório para um assistente de IA</value>
   </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Description" xml:space="preserve">
+    <value>Para manter o editor ágil, a colorização semântica, os diagnósticos em tempo real, o OpenLens, as dicas embutidas, o realce de símbolos, o recolhimento, os comentários da lista de tarefas, a lâmpada de ações rápidas e o preenchimento durante a digitação estão desativados para este arquivo. A colorização de sintaxe, a pesquisa, a edição e o preenchimento com Ctrl+Space funcionam normalmente.</value>
+  </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
+    <value>Arquivo grande</value>
+  </data>
 </root>

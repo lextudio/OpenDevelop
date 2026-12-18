@@ -28,8 +28,11 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			manager.RedrawRequested += OnRedrawRequested;
 		}
 
+		bool disposed, redrawCheckQueued;
+
 		public void Dispose()
 		{
+			disposed = true;
 			manager.RedrawRequested -= OnRedrawRequested;
 		}
 
@@ -39,7 +42,21 @@ namespace ICSharpCode.AvalonEdit.AddIn
 
 		void OnRedrawRequested(object sender, EventArgs e)
 		{
-			// The margin asks for a redraw after every parse; the text is laid out again only when a glyph changed
+			// The margin asks once for every bookmark that is added or removed, and the check below reads them all:
+			// done per request, the entity bookmarks of a 10 MB file took 69% of the CPU of opening it. One check
+			// answers every request made before it runs.
+			if (redrawCheckQueued)
+				return;
+			redrawCheckQueued = true;
+			textView.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(CheckGlyphs));
+		}
+
+		void CheckGlyphs()
+		{
+			redrawCheckQueued = false;
+			if (disposed)
+				return;
+			// The margin also asks after every parse; the text is laid out again only when a glyph changed
 			var builder = new StringBuilder();
 			foreach (var glyph in Glyphs) {
 				builder.Append(glyph.LineNumber).Append(':').Append(glyph.ColumnNumber).Append(':').Append(glyph.InlineGlyphKey).Append('\n');

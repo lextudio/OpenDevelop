@@ -11758,4 +11758,10 @@ Minden fordítás ellenőrizendő jelölést kap.</value>
   <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
     <value>A jelentés összefoglalójának másolása MI-asszisztens számára</value>
   </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Description" xml:space="preserve">
+    <value>A szerkesztő gyors működése érdekében ennél a fájlnál ki van kapcsolva a szemantikus színezés, az élő diagnosztika, az OpenLens, a beágyazott tippek, a szimbólumkiemelés, az összecsukás, a feladatlista megjegyzései, a gyorsműveletek villanykörtéje és a gépelés közbeni kiegészítés. A szintaxisszínezés, a keresés, a szerkesztés és a Ctrl+Space billentyűkkel kért kiegészítés a szokott módon működik.</value>
+  </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
+    <value>Nagy fájl</value>
+  </data>
 </root>

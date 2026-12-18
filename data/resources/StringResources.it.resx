@@ -11761,4 +11761,10 @@ Ogni traduzione viene contrassegnata come da verificare.</value>
   <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
     <value>Copia un riepilogo di questo report per un assistente IA</value>
   </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Description" xml:space="preserve">
+    <value>Per mantenere reattivo l'editor, per questo file sono disattivati la colorazione semantica, la diagnostica in tempo reale, OpenLens, i suggerimenti in linea, l'evidenziazione dei simboli, il raggruppamento del codice, i commenti dell'elenco attività, la lampadina delle azioni rapide e il completamento durante la digitazione. La colorazione della sintassi, la ricerca, la modifica e il completamento con Ctrl+Space funzionano come sempre.</value>
+  </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
+    <value>File di grandi dimensioni</value>
+  </data>
 </root>

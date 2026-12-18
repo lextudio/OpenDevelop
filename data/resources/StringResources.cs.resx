@@ -11745,4 +11745,10 @@ Každý překlad bude označen k ověření.</value>
   <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
     <value>Zkopírovat souhrn této zprávy pro asistenta AI</value>
   </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Description" xml:space="preserve">
+    <value>Aby editor zůstal svižný, jsou pro tento soubor vypnuty sémantické barvení, průběžná diagnostika, OpenLens, vložené nápovědy, zvýrazňování symbolů, sbalování, komentáře seznamu úkolů, žárovka rychlých akcí a doplňování při psaní. Barvení syntaxe, hledání, úpravy a doplňování pomocí Ctrl+Space fungují jako obvykle.</value>
+  </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
+    <value>Velký soubor</value>
+  </data>
 </root>

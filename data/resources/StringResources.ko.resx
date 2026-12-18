@@ -11751,4 +11751,10 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
     <value>이 보고서의 요약을 AI 도우미용으로 복사</value>
   </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Description" xml:space="preserve">
+    <value>편집기의 응답 속도를 유지하기 위해 이 파일에서는 의미 체계 색 지정, 실시간 진단, OpenLens, 인레이 힌트, 기호 강조 표시, 접기, 작업 목록 주석, 빠른 작업 전구, 입력 중 자동 완성이 꺼져 있습니다. 구문 색 지정, 검색, 편집 및 Ctrl+Space를 사용한 완성은 평소처럼 작동합니다.</value>
+  </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
+    <value>큰 파일</value>
+  </data>
 </root>

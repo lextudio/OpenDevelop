@@ -11758,4 +11758,10 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
     <value>このレポートの概要を AI アシスタント用にコピー</value>
   </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Description" xml:space="preserve">
+    <value>エディターの応答性を保つため、このファイルではセマンティックの色分け、ライブ診断、OpenLens、インレイ ヒント、シンボルの強調表示、折りたたみ、タスク一覧のコメント、クイック アクションの電球、入力中の入力候補がオフになっています。構文の色分け、検索、編集、Ctrl+Space による入力候補は通常どおり使えます。</value>
+  </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
+    <value>大きなファイル</value>
+  </data>
 </root>

@@ -11753,4 +11753,10 @@ Jokainen käännös merkitään vahvistamattomaksi.</value>
   <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
     <value>Kopioi tämän raportin yhteenveto tekoälyavustajalle</value>
   </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Description" xml:space="preserve">
+    <value>Jotta editori pysyy nopeana, tässä tiedostossa ovat pois käytöstä semanttinen väritys, reaaliaikainen diagnostiikka, OpenLens, upotetut vihjeet, symbolien korostus, laskostus, tehtäväluettelon kommentit, pikatoimintojen lamppu ja täydennys kirjoitettaessa. Syntaksin väritys, haku, muokkaus ja täydennys näppäimillä Ctrl+Space toimivat tavalliseen tapaan.</value>
+  </data>
+  <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
+    <value>Suuri tiedosto</value>
+  </data>
 </root>
