@@ -102,6 +102,8 @@ public sealed class NodeProjectStartTests : IDisposable
 	[InlineData(null, null, null)]
 	public void NodeToolsPath_IsPublishedOnlyWhenTheUserSetNone(string? existing, string? node, string? expected)
 	{
-		Assert.Equal(expected, NodeProjectStart.NodeToolsPathToPublish(existing!, node!));
+		// The folder is the node executable's directory as this OS spells it (Windows uses back slashes).
+		string? platformExpected = expected == null ? null : Path.GetDirectoryName(node);
+		Assert.Equal(platformExpected, NodeProjectStart.NodeToolsPathToPublish(existing!, node!));
 	}
 }
