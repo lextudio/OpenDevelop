@@ -244,6 +244,10 @@ namespace OpenDevelop.Extensibility.Hosting
 
 		Task SetClipboardTextAsync(string text, CancellationToken cancellationToken);
 		Task OpenTerminalAsync(OpenDevelop.Extensibility.Shell.TerminalRequest request, CancellationToken cancellationToken);
+
+		/// <summary>Types text into the running terminal started with this session key; false when there is none.</summary>
+		Task<bool> SendTerminalTextAsync(string sessionKey, string text, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host has no integrated terminal.");
 		Task AttachDebuggerAsync(int processId, CancellationToken cancellationToken);
 
 		/// <summary>Starts a debug session through a Debug Adapter Protocol adapter.</summary>

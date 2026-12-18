@@ -455,6 +455,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task OpenTerminalAsync(Shell.TerminalRequest request, CancellationToken cancellationToken)
 			=> Call(() => host.OpenTerminalAsync(request, cancellationToken));
 
+		public Task<bool> SendTerminalTextAsync(string sessionKey, string text, CancellationToken cancellationToken)
+			=> Call(() => host.SendTerminalTextAsync(sessionKey, text, cancellationToken));
+
 		public Task AttachDebuggerAsync(int processId, CancellationToken cancellationToken)
 			=> Call(() => host.AttachDebuggerAsync(processId, cancellationToken));
 

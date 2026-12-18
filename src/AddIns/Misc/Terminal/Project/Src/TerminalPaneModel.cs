@@ -318,6 +318,16 @@ namespace OpenDevelop.Terminal
 			return true;
 		}
 
+		/// <summary>Writes input to an IDE-owned session that is still running, found by its stable key; the active pane stays.</summary>
+		public bool SendToSession(string key, string text)
+		{
+			var pane = Panes.FirstOrDefault(p => !p.Session.HasExited && string.Equals(p.SessionKey, key, StringComparison.Ordinal));
+			if (pane == null)
+				return false;
+			pane.Session.Send(text);
+			return true;
+		}
+
 		public void KillActive() => KillPane(activePane);
 
 		/// <summary>Ends a pane's shell and removes the pane; the active pane moves to a neighbour when it was the active one.</summary>

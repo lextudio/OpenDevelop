@@ -1139,6 +1139,14 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			});
 		}
 
+		public async Task<bool> SendTerminalTextAsync(string sessionKey, string text, CancellationToken cancellationToken)
+		{
+			await SD.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
+			var terminal = SD.Services.GetService(typeof(ICSharpCode.SharpDevelop.Gui.ITerminalHost)) as ICSharpCode.SharpDevelop.Gui.ITerminalHost
+				?? throw new InvalidOperationException("The integrated Terminal add-in is unavailable.");
+			return terminal.SendText(sessionKey, text);
+		}
+
 		public Task<string> ShowFolderPickerAsync(string title, string initialDirectory, CancellationToken cancellationToken)
 		{
 			return SD.MainThread.InvokeAsync(() => {

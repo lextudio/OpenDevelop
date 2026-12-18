@@ -651,6 +651,23 @@ namespace OpenDevelop.Extensibility.Shell
 		}
 
 		/// <summary>
+		/// Types <paramref name="text"/> into the running terminal that <see cref="OpenTerminalAsync"/> started with
+		/// <see cref="TerminalRequest.SessionKey"/> <paramref name="sessionKey"/>, as if the user had typed it (use <c>\r</c>
+		/// for Enter), without showing or focusing its tab. Returns false when no such terminal is running, such as after
+		/// its program has ended or the user has closed it. <see cref="InvalidOperationException"/> when the IDE has no
+		/// integrated terminal.
+		/// </summary>
+		[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
+		public Task<bool> SendTerminalTextAsync(string sessionKey, string text, CancellationToken cancellationToken)
+		{
+			if (string.IsNullOrEmpty(sessionKey))
+				throw new ArgumentException("A terminal's session key is required.", nameof(sessionKey));
+			ArgumentNullException.ThrowIfNull(text);
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.SendTerminalTextAsync(sessionKey, text, cancellationToken);
+		}
+
+		/// <summary>
 		/// Attaches the IDE's debugger to the running process <paramref name="processId"/>, as Debug &gt; Attach to Process does.
 		/// Returns when the debugger has attached. <see cref="InvalidOperationException"/> when the IDE already debugs the process or has
 		/// no debugger.

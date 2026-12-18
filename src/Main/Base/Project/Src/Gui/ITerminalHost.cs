@@ -17,6 +17,12 @@ public interface ITerminalHost
 
 	/// <summary>Shows the Terminal pad and starts a terminal with an explicit executable and startup contract.</summary>
 	Task OpenTerminalAsync(TerminalLaunchRequest request);
+
+	/// <summary>
+	/// Types <paramref name="text"/> into the running terminal started with <see cref="TerminalLaunchRequest.SessionKey"/>
+	/// <paramref name="sessionKey"/>, without activating it; false when there is none. Called on the main thread.
+	/// </summary>
+	bool SendText(string sessionKey, string text) => false;
 }
 
 /// <summary>

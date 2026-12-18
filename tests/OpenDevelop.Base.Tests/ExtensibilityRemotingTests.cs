@@ -356,6 +356,11 @@ public class ExtensibilityRemotingTests
 			lock (IdeCalls) IdeCalls.Add($"terminal {request.Executable} {string.Join(",", request.Arguments)} {request.WorkingDirectory} {request.Title} {request.SessionKey} {string.Join(",", (request.Environment ?? new Dictionary<string, string>()).Select(e => e.Key + "=" + e.Value))}");
 			return Task.CompletedTask;
 		}
+		public Task<bool> SendTerminalTextAsync(string sessionKey, string text, CancellationToken cancellationToken)
+		{
+			lock (IdeCalls) IdeCalls.Add($"terminal-text {sessionKey} {text.Replace("\r", "\\r")}");
+			return Task.FromResult(sessionKey == "agent:s1");
+		}
 		public Task<string?> ShowFolderPickerAsync(string title, string? initialDirectory, CancellationToken cancellationToken) => Task.FromResult<string?>(title == "cancel" ? null : initialDirectory + "/picked");
 		// Records progress as lines; Cancel simulates the user canceling the entry.
 		public readonly List<string> Progress = new();
@@ -1462,6 +1467,9 @@ public class ExtensibilityRemotingTests
 		Assert.False(await extensibility.Workspaces().IsTrustedForAsync(OpenDevelop.Extensibility.Workspaces.WorkspaceCapability.RunProgram, ct));
 		Assert.True(await extensibility.Workspaces().IsTrustedForAsync(OpenDevelop.Extensibility.Workspaces.WorkspaceCapability.LaunchTerminal, ct));
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().OpenTerminalAsync(new OpenDevelop.Extensibility.Shell.TerminalRequest("agent", Array.Empty<string>(), "relative"), ct); });
+		Assert.True(await extensibility.Shell().SendTerminalTextAsync("agent:s1", "exit\r", ct));
+		Assert.False(await extensibility.Shell().SendTerminalTextAsync("gone", "\u00a0", ct));
+		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().SendTerminalTextAsync("", "x", ct); });
 		// The registration crosses the connection as data; invalid ones fail in the extension before any call.
 		await extensibility.Languages().RegisterLanguageServerAsync(new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
 			"blueprint", new[] { ".blp" }, Full("bin") + "/blueprint-compiler", new[] { "lsp" }), ct);
@@ -1500,6 +1508,8 @@ public class ExtensibilityRemotingTests
 			Assert.Equal(new[] { "command NewSolution", "close A.Page", "forget " + Full("older.csproj"), "clip copied", "attach 4242",
 				"dap Python: app.py " + Full("bin") + "/python -m debugpy.adapter launch python {\"program\":\"app.py\"} " + Full("work") + " PYTHONUTF8=1 .py",
 				"terminal agent --resume,s1 " + Full("work") + " Agent agent:s1 A=1",
+				"terminal-text agent:s1 exit\\r",
+				"terminal-text gone \u00a0",
 				"lsp blueprint .blp " + Full("bin") + "/blueprint-compiler lsp",
 				"lsp fsharp .fs " + Full("bin") + "/dotnet fsautocomplete in " + Full("work") + " {\"AutomaticWorkspaceInit\":true}",
 				"lsp xaml .xaml " + Full("bin") + "/dotnet exec ls.dll for LibreWpf",

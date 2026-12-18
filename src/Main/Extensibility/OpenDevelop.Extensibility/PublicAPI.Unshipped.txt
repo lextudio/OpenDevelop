@@ -3214,6 +3214,7 @@ abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineComple
 [ODEXT003]OpenDevelop.Extensibility.Shell.ShellExtensibility.LocalizeAsync(string! text, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string!>!
 [ODEXT003]OpenDevelop.Extensibility.Shell.ShellExtensibility.AttachDebuggerAsync(int processId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 [ODEXT003]OpenDevelop.Extensibility.Shell.ShellExtensibility.OpenTerminalAsync(OpenDevelop.Extensibility.Shell.TerminalRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+[ODEXT003]OpenDevelop.Extensibility.Shell.ShellExtensibility.SendTerminalTextAsync(string! sessionKey, string! text, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
 [ODEXT003]OpenDevelop.Extensibility.Shell.ShellExtensibility.SetClipboardTextAsync(string! text, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 [ODEXT003]OpenDevelop.Extensibility.Shell.ShellExtensibility.ShowSearchResultsAsync(string! title, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Shell.SearchResultsWriter!>!
 [ODEXT003]OpenDevelop.Extensibility.Shell.TerminalRequest

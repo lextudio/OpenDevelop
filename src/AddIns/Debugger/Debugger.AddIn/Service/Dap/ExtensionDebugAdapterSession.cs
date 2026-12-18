@@ -287,8 +287,13 @@ namespace Debugger.AddIn.Service.Dap
 			var response = await client.SendConcurrentRequestAsync("scopes", new JsonObject { ["frameId"] = frame }, cancellationToken).ConfigureAwait(false);
 			var scopes = (response?["body"]?["scopes"]?.AsArray() ?? new JsonArray()).OfType<JsonObject>()
 				.Where(scope => scope["expensive"]?.GetValue<bool>() != true).ToArray();
-			// The function's own variables: its "locals" and "arguments" scopes, else the first one (not the globals that follow).
+			// The function's own variables: its "locals" and "arguments" scopes; else, for an adapter that gives no hints (PowerShell
+			// Editor Services, whose first scope is its "Auto" selection), the one named Locals; else the first one (not the
+			// globals that follow).
 			var chosen = scopes.Where(scope => scope["presentationHint"]?.GetValue<string>() is "locals" or "arguments").ToArray();
+			if (chosen.Length == 0)
+				chosen = scopes.Where(scope => scope["presentationHint"] == null
+					&& scope["name"]?.GetValue<string>() is { } name && (name.Equals("Locals", StringComparison.OrdinalIgnoreCase) || name.Equals("Local", StringComparison.OrdinalIgnoreCase))).Take(1).ToArray();
 			if (chosen.Length == 0)
 				chosen = scopes.Take(1).ToArray();
 			var values = new List<ExternalDebugValue>();

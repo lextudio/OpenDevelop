@@ -258,6 +258,8 @@ namespace OpenDevelop.Terminal
 				return;
 			await pad.NewSessionAsync(request.Executable, request.WorkingDirectory, request.Arguments, request.Environment, request.Title, request.SessionKey);
 		}
+
+		public bool SendText(string sessionKey, string text) => TerminalPaneModel.Current?.SendToSession(sessionKey, text) == true;
 	}
 
 	public sealed class RegisterTerminalServicesCommand
