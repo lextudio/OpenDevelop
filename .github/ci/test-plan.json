@@ -72,7 +72,7 @@
       "timeoutMinutes": 55,
       "entryTimeoutMinutes": 5,
       "needsNuGetCache": true,
-      "note": "Split in two on 2026-12-03 (see integration-stable-2): this is the first half, devflow-tests up to runtime-upgrade-tests, in its own job; workbench, the profiler journeys and the other later entries are in integration-stable-2. The whole lane held the entries that passed on every hosted run in which the IDE started (runs 40431285339 through 40461019311): the stable core journeys, workbench, code coverage and the ARM64 unit suites. At the time of the first promotion Windows x64 measured about 28 minutes of tests plus ~15 minutes of preparation for the whole lane (about 66 minutes by 2026-12-03, run 47133139321, which is why it was split). Its entries are required on macOS ARM64 and Windows x64 after each passed on the last two hosted runs that completed it there; on Windows ARM64 they are required too, after passing on runs 40444468212, 40461019311 and 40470967407. In focus mode the lane has no entry left and is not scheduled. new-project-dialog-macos joined the lane later (it failed on the hosted runner until cc569fd5a8 and moved here after passing runs 40606824351 and 40615707034) and now sits in integration-stable-2."
+      "note": "Split in two on 2026-12-03 (see integration-stable-2): this is the first half, devflow-tests up to runtime-upgrade-tests, in its own job; workbench, the profiler journeys and the other later entries are in integration-stable-2. The whole lane held the entries that passed on every hosted run in which the IDE started (runs 40431285339 through 40461019311): the stable core journeys, workbench, code coverage and the ARM64 unit suites. At the time of the first promotion Windows x64 measured about 28 minutes of tests plus ~15 minutes of preparation for the whole lane (about 66 minutes by 2026-12-03, run 47133139321, which is why it was split). Its entries are required on macOS ARM64 and Windows x64 after each passed on the last two hosted runs that completed it there; on Windows ARM64 they are required too, after passing on runs 40444468212, 40461019311 and 40470967407. In focus mode the lane has no entry left and is not scheduled. new-project-dialog-macos joined the lane later (it failed on the hosted runner until cc569fd5a8 and moved here after passing runs 40606824351 and 40615707034) and now sits in integration-stable-2. workbench-extension-tests moved here from integration-stable-2 on 2026-12-18: in run 50382777592 the stable-2 job took 52-54 minutes on Windows and was the longest of the run, the stable job 37-38, and the entry takes about 7.5 minutes (455 s), which brings both to about 45."
     },
     "integration-stable-2": {
       "job": "stable-2",
@@ -713,7 +713,7 @@
     {
       "id": "workbench-extension-tests",
       "batch": 3,
-      "lane": "integration-stable-2",
+      "lane": "integration-stable",
       "measuredSeconds": 420,
       "timeoutMinutes": 15,
       "kind": "xunit-exe",
