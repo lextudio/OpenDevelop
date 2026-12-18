@@ -26,6 +26,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Shell;
 
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Extensibility;
 using ICSharpCode.SharpDevelop.Gui;
 
 namespace ICSharpCode.SharpDevelop.Workbench
@@ -43,6 +44,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		
 		// Workspace Trust badge (doc/technotes/workspace-trust.md): shown only while the open workspace is Restricted.
 		StatusBarItem trustStatusBarPanel = new StatusBarItem { Visibility = Visibility.Collapsed };
+		// Extensions' entries (ShellExtensibility.SetStatusBarItemAsync), left of the cursor position.
+		readonly StackPanel extensionItems = new StackPanel { Orientation = Orientation.Horizontal };
+		readonly StatusBarItem extensionStatusBarPanel = new StatusBarItem { Name = "ExtensionStatusBarItems" };
 		IWorkspaceTrustService trustService;
 
 		public StatusBarItem CursorStatusBarPanel {
@@ -96,6 +100,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			DockPanel.SetDock(cursorStatusBarPanel, Dock.Right);
 			DockPanel.SetDock(statusProgressBarItem, Dock.Right);
 			DockPanel.SetDock(jobNamePanel, Dock.Right);
+			DockPanel.SetDock(extensionStatusBarPanel, Dock.Right);
+			extensionStatusBarPanel.Content = extensionItems;
 			DockPanel.SetDock(trustStatusBarPanel, Dock.Left);
 			
 			Items.Add(modeStatusBarPanel);
@@ -103,6 +109,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			Items.Add(cursorStatusBarPanel);
 			Items.Add(statusProgressBarItem);
 			Items.Add(jobNamePanel);
+			Items.Add(extensionStatusBarPanel);
 			Items.Add(trustStatusBarPanel);
 			
 			Items.Add(txtStatusBarPanel);
@@ -121,6 +128,29 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			badge.Click += (_, _) => new ICSharpCode.SharpDevelop.Commands.WorkspaceTrustCommand().Run();
 			trustStatusBarPanel.Content = badge;
 			Loaded += (_, _) => HookWorkspaceTrust();
+			ExtensionStatusBarItems.Changed += (_, _) => UpdateExtensionItems();
+			UpdateExtensionItems();
+		}
+
+		void UpdateExtensionItems()
+		{
+			extensionItems.Children.Clear();
+			foreach (var item in ExtensionStatusBarItems.Items) {
+				string id = item.Id;
+				var button = new Button {
+					Content = item.Text,
+					ToolTip = string.IsNullOrEmpty(item.Tooltip) ? null : item.Tooltip,
+					Tag = id,
+					Padding = new Thickness(6, 0, 6, 0),
+					Margin = new Thickness(0, 0, 4, 0),
+					Background = Brushes.Transparent,
+					BorderThickness = new Thickness(0),
+					IsEnabled = !string.IsNullOrEmpty(item.CommandType),
+				};
+				button.Click += (_, _) => ExtensionStatusBarItems.Run(id);
+				extensionItems.Children.Add(button);
+			}
+			extensionStatusBarPanel.Visibility = extensionItems.Children.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
 		}
 
 		void HookWorkspaceTrust()

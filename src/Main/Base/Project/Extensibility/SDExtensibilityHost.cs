@@ -808,6 +808,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return ExtensionDialog.Show(dataContext, xaml, ExtensionText.Localize(title), options, cancellationToken);
 		}
 
+		public Task SetStatusBarItemAsync(StatusBarItemInfo item, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(item);
+			return SD.MainThread.InvokeAsync(() => ExtensionStatusBarItems.Set(item), System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
+		}
+
+		public Task RemoveStatusBarItemAsync(string id, CancellationToken cancellationToken)
+			=> SD.MainThread.InvokeAsync(() => ExtensionStatusBarItems.Remove(id), System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
+
 		public Task ExecuteIdeCommandAsync(IdeCommand command, CancellationToken cancellationToken)
 		{
 			// The menu commands show modal dialogs; the task completes when they close.

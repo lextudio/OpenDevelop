@@ -441,6 +441,12 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task SetLanguageServerSettingsAsync(string languageId, string settings, CancellationToken cancellationToken)
 			=> Call(() => server.SetLanguageServerSettingsAsync(languageId, settings, cancellationToken));
 
+		public Task SetStatusBarItemAsync(StatusBarItemInfo item, CancellationToken cancellationToken)
+			=> Call(() => server.SetStatusBarItemAsync(item, cancellationToken));
+
+		public Task RemoveStatusBarItemAsync(string id, CancellationToken cancellationToken)
+			=> Call(() => server.RemoveStatusBarItemAsync(id, cancellationToken));
+
 		public Task AttachDebuggerAsync(int processId, CancellationToken cancellationToken)
 			=> Call(() => server.AttachDebuggerAsync(processId, cancellationToken));
 

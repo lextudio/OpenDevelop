@@ -496,6 +496,20 @@ namespace OpenDevelop.Extensibility.Shell
 		public void Dispose() => Interlocked.Exchange(ref sink, null)?.Dispose();
 	}
 
+	/// <summary>
+	/// An entry an extension shows in the IDE's status bar (<see cref="ShellExtensibility.SetStatusBarItemAsync"/>): a short
+	/// text, such as the interpreter a language uses, and the extension command a click runs.
+	/// </summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
+	public sealed record StatusBarItem(string Id, string Text)
+	{
+		/// <summary>Shown when the pointer rests on the entry.</summary>
+		public string? Tooltip { get; init; }
+
+		/// <summary>The extension's <see cref="Commands.Command"/> class a click runs; none when null.</summary>
+		public Type? Command { get; init; }
+	}
+
 	/// <summary>The shell area: prompts and other IDE-wide UI.</summary>
 	public sealed class ShellExtensibility
 	{
@@ -599,6 +613,33 @@ namespace OpenDevelop.Extensibility.Shell
 				throw new ArgumentNullException(nameof(content));
 			cancellationToken.ThrowIfCancellationRequested();
 			return extensibility.Host.ShowDialogAsync(content.DataContext, content.Xaml, title ?? "", options, cancellationToken);
+		}
+
+		/// <summary>
+		/// Shows <paramref name="item"/> in the IDE's status bar, or updates the entry with its <see cref="StatusBarItem.Id"/>,
+		/// until <see cref="RemoveStatusBarItemAsync"/> or the end of the session. Clicking it runs its
+		/// <see cref="StatusBarItem.Command"/>. Visual Studio's extensibility has no status bar entries.
+		/// </summary>
+		[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
+		public Task SetStatusBarItemAsync(StatusBarItem item, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(item);
+			if (string.IsNullOrEmpty(item.Id))
+				throw new ArgumentException("A status bar entry needs an id.", nameof(item));
+			if (item.Command != null && !typeof(Commands.Command).IsAssignableFrom(item.Command))
+				throw new ArgumentException("A status bar entry runs an extension command: " + item.Command.FullName, nameof(item));
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.SetStatusBarItemAsync(
+				new Hosting.StatusBarItemInfo(item.Id, item.Text ?? "", item.Tooltip, item.Command?.FullName), cancellationToken);
+		}
+
+		/// <summary>Removes the status bar entry with this id (see <see cref="SetStatusBarItemAsync"/>); nothing happens when there is none.</summary>
+		[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
+		public Task RemoveStatusBarItemAsync(string id, CancellationToken cancellationToken)
+		{
+			ArgumentException.ThrowIfNullOrEmpty(id);
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.RemoveStatusBarItemAsync(id, cancellationToken);
 		}
 
 		/// <summary>Runs an IDE command as its menu item does; completes when the command (and any dialog it shows) is done.</summary>

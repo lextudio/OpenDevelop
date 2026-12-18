@@ -3740,3 +3740,23 @@ abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineComple
 [ODEXT003]static OpenDevelop.Extensibility.Shell.DebugAdapterLaunch.operator !=(OpenDevelop.Extensibility.Shell.DebugAdapterLaunch? left, OpenDevelop.Extensibility.Shell.DebugAdapterLaunch? right) -> bool
 [ODEXT003]static OpenDevelop.Extensibility.Shell.DebugAdapterLaunch.operator ==(OpenDevelop.Extensibility.Shell.DebugAdapterLaunch? left, OpenDevelop.Extensibility.Shell.DebugAdapterLaunch? right) -> bool
 [ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.ProjectLanguage(string! id, string! displayName, System.Guid projectTypeGuid, string! projectFileExtension, params string![]! sourceExtensions) -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.ShellExtensibility.RemoveStatusBarItemAsync(string! id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+[ODEXT003]OpenDevelop.Extensibility.Shell.ShellExtensibility.SetStatusBarItemAsync(OpenDevelop.Extensibility.Shell.StatusBarItem! item, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+[ODEXT003]OpenDevelop.Extensibility.Shell.StatusBarItem
+[ODEXT003]OpenDevelop.Extensibility.Shell.StatusBarItem.<Clone>$() -> OpenDevelop.Extensibility.Shell.StatusBarItem!
+[ODEXT003]OpenDevelop.Extensibility.Shell.StatusBarItem.Command.get -> System.Type?
+[ODEXT003]OpenDevelop.Extensibility.Shell.StatusBarItem.Command.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.StatusBarItem.Deconstruct(out string! Id, out string! Text) -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.StatusBarItem.Equals(OpenDevelop.Extensibility.Shell.StatusBarItem? other) -> bool
+[ODEXT003]OpenDevelop.Extensibility.Shell.StatusBarItem.Id.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.StatusBarItem.Id.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.StatusBarItem.StatusBarItem(string! Id, string! Text) -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.StatusBarItem.Text.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.StatusBarItem.Text.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.StatusBarItem.Tooltip.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Shell.StatusBarItem.Tooltip.init -> void
+[ODEXT003]override OpenDevelop.Extensibility.Shell.StatusBarItem.Equals(object? obj) -> bool
+[ODEXT003]override OpenDevelop.Extensibility.Shell.StatusBarItem.GetHashCode() -> int
+[ODEXT003]override OpenDevelop.Extensibility.Shell.StatusBarItem.ToString() -> string!
+[ODEXT003]static OpenDevelop.Extensibility.Shell.StatusBarItem.operator !=(OpenDevelop.Extensibility.Shell.StatusBarItem? left, OpenDevelop.Extensibility.Shell.StatusBarItem? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Shell.StatusBarItem.operator ==(OpenDevelop.Extensibility.Shell.StatusBarItem? left, OpenDevelop.Extensibility.Shell.StatusBarItem? right) -> bool

@@ -2415,6 +2415,39 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			return JsonSerializer.Serialize(new { available = true, message, actionText });
 		}
 
+		[DevFlowAction("od.status-bar.extension-items", Description = "List the extensions' status bar entries as the status bar draws them: id, text, tooltip, enabled, and whether the button is visible")]
+		public static string GetExtensionStatusBarItems()
+		{
+			var buttons = SD.Workbench?.MainWindow is { } window
+				? StatusBarButtons(window).ToArray()
+				: Array.Empty<System.Windows.Controls.Button>();
+			return JsonSerializer.Serialize(new {
+				items = ICSharpCode.SharpDevelop.Extensibility.ExtensionStatusBarItems.Items.Select(item => {
+					var button = buttons.FirstOrDefault(b => (string)b.Tag == item.Id);
+					return new { id = item.Id, text = button?.Content as string, tooltip = button?.ToolTip as string, enabled = button?.IsEnabled ?? false, visible = button?.IsVisible ?? false, command = item.CommandType };
+				}).ToArray()
+			});
+		}
+
+		// The buttons inside the status bar's ExtensionStatusBarItems entry.
+		static IEnumerable<System.Windows.Controls.Button> StatusBarButtons(System.Windows.DependencyObject parent)
+		{
+			for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent); i++) {
+				var child = System.Windows.Media.VisualTreeHelper.GetChild(parent, i);
+				if (child is System.Windows.Controls.Primitives.StatusBarItem { Name: "ExtensionStatusBarItems", Content: System.Windows.Controls.Panel panel }) {
+					foreach (var button in panel.Children.OfType<System.Windows.Controls.Button>())
+						yield return button;
+					yield break;
+				}
+				foreach (var button in StatusBarButtons(child))
+					yield return button;
+			}
+		}
+
+		[DevFlowAction("od.status-bar.click-extension-item", Description = "Click an extension's status bar entry by id, running its command as the button does; started=false when it has none")]
+		public static string ClickExtensionStatusBarItem(string id)
+			=> JsonSerializer.Serialize(new { started = ICSharpCode.SharpDevelop.Extensibility.ExtensionStatusBarItems.Run(id) });
+
 		[DevFlowAction("od.document-outline", Description = "Get the document outline (symbol tree) for a file")]
 		public static async Task<string> GetDocumentOutlineAsync(string fileName)
 		{

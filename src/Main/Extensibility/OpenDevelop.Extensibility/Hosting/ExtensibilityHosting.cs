@@ -313,6 +313,14 @@ namespace OpenDevelop.Extensibility.Hosting
 		/// <summary>Serves files with the registration's extensions from its language server for the rest of the session.</summary>
 		Task RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, CancellationToken cancellationToken);
 
+		/// <summary>Shows or updates the extension's status bar entry with <see cref="StatusBarItemInfo.Id"/>.</summary>
+		Task SetStatusBarItemAsync(StatusBarItemInfo item, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host has no status bar.");
+
+		/// <summary>Removes the status bar entry with this id; nothing happens when there is none.</summary>
+		Task RemoveStatusBarItemAsync(string id, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host has no status bar.");
+
 		/// <summary>New settings (a JSON object) for the language servers of a language id, told to the running ones.</summary>
 		Task SetLanguageServerSettingsAsync(string languageId, string settings, CancellationToken cancellationToken)
 			=> throw new NotSupportedException("This host does not run language servers.");
@@ -426,6 +434,12 @@ namespace OpenDevelop.Extensibility.Hosting
 		/// <summary>Why the previous text was rejected, shown under <see cref="Message"/>; null on the first prompt.</summary>
 		public string? Error { get; init; }
 	}
+
+	/// <summary>
+	/// A status bar entry as the IDE shows it: its text, tooltip, and the full name of the extension command a click runs
+	/// (see <c>ShellExtensibility.SetStatusBarItemAsync</c>).
+	/// </summary>
+	public sealed record StatusBarItemInfo(string Id, string Text, string? Tooltip, string? CommandType);
 
 	/// <summary>A dynamic command as the IDE shows it; its states are kept under <c>DynamicCommand.DynamicStateKey</c>.</summary>
 	[Experimental(ExtensibilityContract.HostDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
