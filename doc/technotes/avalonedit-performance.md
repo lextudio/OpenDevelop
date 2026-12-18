@@ -237,6 +237,10 @@ Each item says whether it was seen in the report data or only in the DevFlow pro
    (`BulkMoveWithWriteBarrier`). Caller/Callee shows the immediate callers, which are helpers too.
    Finding that 727 ms of it belongs to the render needed a script over the exported call tree. An
    inverted tree ("who, in my code, pays for this") would answer it in the report.
+   Done since: the report has a Bottom-Up view (`../opendevelop-addins` commit `32e43e90`, its name
+   and icon in this repository's `16db51c670`). On the same capture its first row is
+   `BulkMoveWithWriteBarrier` 1,106 ms with `VisualStateSnapshotBuilder.ToSnapshot` 254 ms as its
+   heaviest caller. It also covers the "which type, allocated from where" half of item 6.
 2. **Just My Code hides the result when the cost is in the framework.** With the default setting the
    1,727 ms of rendering is one row, `[External Code]` with 1,639 ms self, under `DoRender`. The
    framework list is fixed (`UserCode.FrameworkPrefixes` treats `ProGPU*` and `Presentation*` as
