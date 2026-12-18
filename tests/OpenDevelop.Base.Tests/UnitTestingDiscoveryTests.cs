@@ -2,6 +2,7 @@ using System.Text.Json;
 using ICSharpCode.UnitTesting;
 using ICSharpCode.UnitTesting.Mtp;
 using ICSharpCode.UnitTesting.Simple;
+using OpenDevelop.Extensibility.Editor;
 using Xunit;
 
 namespace OpenDevelop.Base.Tests;
@@ -91,6 +92,88 @@ public sealed class UnitTestingDiscoveryTests
         Assert.Equal(TestResultType.Failure, ICSharpCode.UnitTesting.TestCodeLensProvider.Summary(cases));
     }
 
+    // The F# language server reports a module's let-bound functions, where F# tests usually live, as fields, and its
+    // outline is flat: the lens key is the bare function name, e.g. "adds two numbers" for ``adds two numbers``.
+    [Fact]
+    public void TestLens_CoversFSharpModuleFunctions()
+    {
+        Assert.True(TestCodeLensProvider.CanBeTest(CodeElementKind.KnownValues.Method));
+        Assert.True(TestCodeLensProvider.CanBeTest(CodeElementKind.KnownValues.Field));
+        Assert.False(TestCodeLensProvider.CanBeTest(CodeElementKind.KnownValues.Property));
+        Assert.False(TestCodeLensProvider.CanBeTest(CodeElementKind.KnownValues.Type));
+
+        var moduleFunction = new MtpTestMethod(null!, CreateNode("u1", "Calculator.Tests", "/a/Tests.fs",
+            "Calculator.Tests.adds two numbers", "adds two numbers"), "net10.0");
+        var classMember = new MtpTestMethod(null!, CreateNode("u2", "Calculator.Tests+CalculatorTests", "/a/Tests.fs",
+            "Calculator.Tests+CalculatorTests.AddsZero", "AddsZero"), "net10.0");
+        var all = new[] { moduleFunction, classMember };
+        static TestCodeLensProvider.TestKey Key(string name) => new(name, "/a/Tests.fs", null);
+
+        Assert.Same(moduleFunction, TestCodeLensProvider.FindTest(all, Key("adds two numbers")));
+        Assert.Same(classMember, TestCodeLensProvider.FindTest(all, Key("AddsZero")));
+        Assert.Null(TestCodeLensProvider.FindTest(all, Key("two numbers")));
+    }
+
+    // xUnit v3 and MSTest report the line of the test attribute ([CallerLineNumber]); the jump lands on the method itself.
+    [Fact]
+    public void MtpTestNode_ReadsTheReportedLine()
+    {
+        Assert.Equal(14, CreateNode("u", lineStart: 14).LocationLineStart);
+        Assert.Null(CreateNode("u").LocationLineStart);
+        Assert.Null(CreateNode("u", lineStart: 0).LocationLineStart);
+    }
+
+    static readonly string[] FSharpTests = {
+        "module Calculator.Tests",          // 1
+        "",
+        "open Xunit",
+        "",
+        "let add a b = a + b",               // 5
+        "",
+        "[<Fact>]",
+        "let ``adds two numbers`` () = Assert.Equal(3, add 1 2)",
+        "",
+        "type Helper() =",                   // 10
+        "    member _.AddsZero() = ()",
+        "",
+        "type CalculatorTests() =",
+        "    [<Fact>]",
+        "    member _.AddsZero() = Assert.Equal(7, add 7 0)", // 15
+        "",
+        "    [<Theory>]",
+        "    [<InlineData(1, 1, 2)>]",
+        "    member _.AddsPairs(a: int, b: int, expected: int) = Assert.Equal(expected, add a b)",
+    };
+
+    [Fact]
+    public void GoToDefinition_UsesTheReportedLine_AndLandsOnTheMethod()
+    {
+        // From the attribute's line to the declaration below it, past a theory's data rows.
+        Assert.Equal(8, MtpGoToDefinitionCommand.FindLine(FSharpTests, "adds two numbers", "Calculator.Tests", 7));
+        Assert.Equal(15, MtpGoToDefinitionCommand.FindLine(FSharpTests, "AddsZero", "Calculator.Tests+CalculatorTests", 14));
+        Assert.Equal(19, MtpGoToDefinitionCommand.FindLine(FSharpTests, "AddsPairs", "Calculator.Tests+CalculatorTests", 17));
+        // A reported line the method is not at or below is still where the host says the test is.
+        Assert.Equal(5, MtpGoToDefinitionCommand.FindLine(FSharpTests, "Missing", "Calculator.Tests", 5));
+    }
+
+    [Fact]
+    public void GoToDefinition_WithoutALine_FindsTheMethodOfTheRightType()
+    {
+        // A nested type ("Module+Type", "Outer+Inner") is found by its own name, then the method from there on: not the
+        // Helper's AddsZero above it.
+        Assert.Equal(15, MtpGoToDefinitionCommand.FindLine(FSharpTests, "AddsZero", "Calculator.Tests+CalculatorTests"));
+        Assert.Equal(8, MtpGoToDefinitionCommand.FindLine(FSharpTests, "adds two numbers", "Calculator.Tests"));
+        // A whole identifier: "add" is not the "add" inside "adds two numbers" or "AddsZero".
+        Assert.Equal(5, MtpGoToDefinitionCommand.FindLine(FSharpTests, "add", "Calculator.Tests"));
+        // A file that does not mention the type is not the test's.
+        Assert.Equal(0, MtpGoToDefinitionCommand.FindLine(FSharpTests, "AddsZero", "Other.Sample"));
+
+        Assert.Equal("Inner", MtpGoToDefinitionCommand.ShortTypeName("Tests.Outer+Inner"));
+        Assert.Equal("Fixture", MtpGoToDefinitionCommand.ShortTypeName("Tests.Fixture`1"));
+        Assert.Equal("Sample", MtpGoToDefinitionCommand.ShortTypeName("Sample"));
+        Assert.Null(MtpGoToDefinitionCommand.ShortTypeName(null!));
+    }
+
     [Theory]
     [InlineData("true", "", "True", true)] // xunit 2 + Microsoft.NET.Test.Sdk, as the SDK's template makes it
     [InlineData("true", "true", "True", false)] // a Microsoft.Testing.Platform project
@@ -105,17 +188,20 @@ public sealed class UnitTestingDiscoveryTests
         Assert.Equal(expected, MtpTestFramework.IsVsTestProject(name => properties[name]));
     }
 
-    static MtpTestNode CreateNode(string uid, string type = "Tests.Sample", string? file = null, string displayName = "Tests.Sample.Works")
+    static MtpTestNode CreateNode(string uid, string type = "Tests.Sample", string? file = null, string displayName = "Tests.Sample.Works",
+        string method = "Works", int? lineStart = null)
     {
-        var json = JsonSerializer.SerializeToElement(new Dictionary<string, object?>
+        var properties = new Dictionary<string, object?>
         {
             ["uid"] = uid,
             ["display-name"] = displayName,
             ["node-type"] = "action",
             ["location.type"] = type,
             ["location.file"] = file,
-            ["location.method"] = "Works",
-        });
-        return MtpTestNode.FromJson(json);
+            ["location.method"] = method,
+        };
+        if (lineStart != null)
+            properties["location.line-start"] = lineStart;
+        return MtpTestNode.FromJson(JsonSerializer.SerializeToElement(properties));
     }
 }

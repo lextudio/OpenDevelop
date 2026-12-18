@@ -4944,7 +4944,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			var result = resultProp.GetString();
 			if (type == "method")
 			{
-				if (result == "Passed") passed++;
+				if (result == "Passed" || result == "Success") passed++; // the tree reports TestResultType names
 				else if (result == "Failed" || result == "Failure") failed++;
 				else if (result == "Skipped" || result == "Ignored") skipped++;
 			}
@@ -5475,7 +5475,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				return null;
 			var t = test.GetType();
 			var name = t.GetProperty("DisplayName")?.GetValue(test) as string;
-			if (name == displayName || (name != null && name.EndsWith("." + displayName, StringComparison.Ordinal)))
+			if (name != null && (IsNamed(name, displayName) || IsNamed(WithoutCaseArguments(name), displayName)))
 				return test;
 			var nested = GetMostDerivedProperty(t, "NestedTests")?.GetValue(test) as System.Collections.IEnumerable;
 			if (nested == null)
@@ -5486,6 +5486,19 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 					return found;
 			}
 			return null;
+		}
+
+		// "Type.Method" names the test whose display name is it or ends with ".Type.Method" or "+Type.Method" (a nested type).
+		static bool IsNamed(string name, string displayName)
+			=> name == displayName
+				|| name.EndsWith("." + displayName, StringComparison.Ordinal)
+				|| name.EndsWith("+" + displayName, StringComparison.Ordinal);
+
+		// A theory case's "Type.Method(a: 1)" without its arguments, so the method's name finds its first case.
+		static string WithoutCaseArguments(string name)
+		{
+			int open = name.IndexOf('(');
+			return open > 0 ? name.Substring(0, open) : name;
 		}
 
 		static string GetRawMtpJson(object test)

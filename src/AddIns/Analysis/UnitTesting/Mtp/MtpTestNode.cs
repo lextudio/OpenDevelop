@@ -30,6 +30,11 @@ namespace ICSharpCode.UnitTesting.Mtp
 
 		public string? LocationFile => GetString("location.file");
 
+		// 1-based line of the test in LocationFile, when the host reports one: xUnit v3 and MSTest take it from
+		// [CallerLineNumber] on their test attribute, so it is the attribute's line, at or above the method.
+		public int? LocationLineStart
+			=> GetDouble("location.line-start") is double line && line >= 1 && line <= int.MaxValue ? (int)line : null;
+
 		// Fully-qualified declaring type name, e.g. "MyProject.CalculatorTests". Populated by
 		// MSTest and xUnit.v3 today; NUnit's MTP (VSTest-bridge) host reports no location.* keys at
 		// all, so this - and LocationMethodName/LocationMethodParameterCount - are null for it.

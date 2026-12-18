@@ -53,7 +53,7 @@ namespace ICSharpCode.UnitTesting
 
 		public async Task<CodeLens> TryCreateCodeLensAsync(CodeElement codeElement, CodeElementContext codeElementContext, CancellationToken cancellationToken)
 		{
-			if (codeElement.Kind != CodeElementKind.KnownValues.Method)
+			if (!CanBeTest(codeElement.Kind))
 				return null;
 			var testService = await Extensibility.Services().GetServiceAsync<ITestService>(cancellationToken).ConfigureAwait(false);
 			if (testService == null)
@@ -107,6 +107,14 @@ namespace ICSharpCode.UnitTesting
 			// uid: one case of a theory; null for all of them.
 			Task RunAsync(string uid, bool debug) => SD.MainThread.InvokeAsync(() => RunTests(testService, key, uid, debug));
 		}
+
+		/// <summary>
+		/// Whether a code element of <paramref name="kind"/> can be a test method. Besides methods, fields: the F# language
+		/// server reports a module's let-bound functions, where F# tests usually live, as fields (its compiler's navigation
+		/// items do). Only an element whose name matches a discovered test gets the lens, so a real field never does.
+		/// </summary>
+		internal static bool CanBeTest(CodeElementKind kind)
+			=> kind == CodeElementKind.KnownValues.Method || kind == CodeElementKind.KnownValues.Field;
 
 		/// <summary>
 		/// A method as the language service reports it: "Type.Method", with its parameter types in parentheses from C# and
