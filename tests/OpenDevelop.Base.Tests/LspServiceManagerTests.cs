@@ -58,6 +58,39 @@ public sealed class LspServiceManagerTests
 		Assert.Equal(DiagnosticSeverity.Hidden, diagnostics[0].Severity);
 	}
 
+	// clangd reports the code its preprocessor leaves out as textDocument/inactiveRegions, after its own analysis and only to
+	// a client that asks for it; the editor gets it as excluded code, over the tokens inside, and is told to ask again.
+	[Fact]
+	public async Task InactiveRegionsBecomeExcludedCode()
+	{
+		var token = TestContext.Current.CancellationToken;
+		var changed = new System.Collections.Concurrent.ConcurrentQueue<string>();
+		using var subscription = ICSharpCode.ILSpy.Util.MessageBus<LanguageClassificationsChangedMessageEventArgs>.Subscribe((_, e) => changed.Enqueue(e.FileName));
+		await using var service = StartFixture("inactive");
+		var file = Path.Combine(Path.GetTempPath(), "inactive-" + Guid.NewGuid().ToString("N") + ".cpp");
+		var document = new DocumentId(file);
+		await service.UpsertDocumentAsync(document, "#if 0\nint x;\n#endif\nint y;\n", token);
+		for (int i = 0; i < 100 && !changed.Contains(Path.GetFullPath(file)); i++)
+			await Task.Delay(50, token);
+		Assert.Contains(Path.GetFullPath(file), changed);
+
+		var tokens = await service.GetSemanticTokensAsync(document, token);
+		Assert.Equal(new[] { "keyword", "excludedCode" }, tokens.Select(t => t.Type));
+		// The whole of line 2 (1-based) and no further, although the server gave an end past it.
+		var excluded = tokens[1].Span;
+		Assert.Equal((2, 1, 2, 7), (excluded.Start.Line, excluded.Start.Column, excluded.End.Line, excluded.End.Column));
+
+		// The same regions again change nothing; none at all take the excluded code away.
+		int sent = changed.Count;
+		var uri = new Uri(file).AbsoluteUri;
+		service.PublishInactiveRegions(JsonSerializer.SerializeToElement(new {
+			textDocument = new { uri }, regions = new[] { new { start = new { line = 1, character = 0 }, end = new { line = 1, character = 999 } } } }));
+		Assert.Equal(sent, changed.Count);
+		service.PublishInactiveRegions(JsonSerializer.SerializeToElement(new { textDocument = new { uri }, regions = Array.Empty<object>() }));
+		Assert.Equal(sent + 1, changed.Count);
+		Assert.Equal(new[] { "keyword" }, (await service.GetSemanticTokensAsync(document, token)).Select(t => t.Type));
+	}
+
 	[Fact]
 	public async Task CompletionRequestCarriesItsContext()
 	{

@@ -52,6 +52,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             new(StringComparer.OrdinalIgnoreCase);
         readonly System.Collections.Concurrent.ConcurrentDictionary<string, int> _documentVersions =
             new(StringComparer.OrdinalIgnoreCase);
+        // The code each document's preprocessor leaves out, as clangd's textDocument/inactiveRegions last reported it (LSP
+        // ranges); written on the dispatch thread, read when the editor asks for semantic tokens.
+        readonly System.Collections.Concurrent.ConcurrentDictionary<string, LspRange[]> _inactiveRegionsByUri =
+            new(StringComparer.OrdinalIgnoreCase);
 
         // Last computed code-action list per document (externals/OpenDevelop/doc/technotes/language-services.md §8), keyed by
         // the opaque CodeActionInfo.Id GetCodeActionsAsync handed out — a fresh
@@ -382,8 +386,37 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 				var end = Math.Min(open.Text.Length, start + length);
 				tokens.Add(new SemanticToken(new TextSpan(ToTextPosition(open.Text, start), ToTextPosition(open.Text, end)), _semanticTokenTypes[typeIndex]));
 			}
+			AddInactiveRegions(tokens, uri, open.Text);
 			return tokens;
 		}
+
+		// The inactive regions go last, so the editor draws them over the tokens inside them, as it does Roslyn's excluded code.
+		void AddInactiveRegions(List<SemanticToken> tokens, string uri, string text)
+		{
+			if (!_inactiveRegionsByUri.TryGetValue(uri, out var regions))
+				return;
+			foreach (var region in regions) {
+				int start = GetOffsetInLine(text, region.StartLine, region.StartCharacter);
+				int end = GetOffsetInLine(text, region.EndLine, region.EndCharacter);
+				if (end > start)
+					tokens.Add(new SemanticToken(new TextSpan(ToTextPosition(text, start), ToTextPosition(text, end)), ExcludedCodeTokenType));
+			}
+		}
+
+		// Like GetOffset, but a character past the end of its line stops at the line's end instead of running into the next.
+		static int GetOffsetInLine(string text, int line, int character)
+		{
+			int lineStart = GetOffset(text, line, 0);
+			int lineEnd = text.IndexOf('\n', lineStart);
+			if (lineEnd < 0)
+				lineEnd = text.Length;
+			else if (lineEnd > lineStart && text[lineEnd - 1] == '\r')
+				lineEnd--;
+			return Math.Min(lineStart + character, lineEnd);
+		}
+
+		// The token type of code that conditional compilation leaves out, as the C# service names it.
+		const string ExcludedCodeTokenType = "excludedCode";
 
         public async Task<IReadOnlyList<NavigationTarget>> GoToDefinitionAsync(DocumentId documentId, int offset, CancellationToken cancellationToken)
         {
@@ -940,6 +973,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                 // publishes diagnostics: 0 handler calls without UseSingleObjectParameterDeserialization, 1 with it).
                 if (_spec.ClientNotificationHandlers is null || !_spec.ClientNotificationHandlers.ContainsKey("textDocument/publishDiagnostics"))
                     AddObjectNotification(rpc, "textDocument/publishDiagnostics", parameters => { OnPublishDiagnostics(parameters); ServerNotification?.Invoke("textDocument/publishDiagnostics", parameters); });
+                if (_spec.ClientNotificationHandlers is null || !_spec.ClientNotificationHandlers.ContainsKey(InactiveRegionsMethod))
+                    AddObjectNotification(rpc, InactiveRegionsMethod, parameters => { OnInactiveRegions(parameters); ServerNotification?.Invoke(InactiveRegionsMethod, parameters); });
                 if (_spec.ClientRequestHandlers is null || !_spec.ClientRequestHandlers.ContainsKey("workspace/applyEdit"))
                 {
                     Func<JsonElement, object> applyEdit = OnApplyEdit;
@@ -957,7 +992,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 				if (_spec.ClientNotificationHandlers is not null)
 				{
 					foreach (var (method, callback) in _spec.ClientNotificationHandlers)
-						AddObjectNotification(rpc, method, parameters => { if (method == "textDocument/publishDiagnostics") OnPublishDiagnostics(parameters); if (method == "window/logMessage") OnServerLogMessage(parameters); ServerNotification?.Invoke(method, parameters); callback(parameters); });
+						AddObjectNotification(rpc, method, parameters => { if (method == "textDocument/publishDiagnostics") OnPublishDiagnostics(parameters); if (method == InactiveRegionsMethod) OnInactiveRegions(parameters); if (method == "window/logMessage") OnServerLogMessage(parameters); ServerNotification?.Invoke(method, parameters); callback(parameters); });
 				}
 	                if (_spec.ClientNotificationHandlers is null || !_spec.ClientNotificationHandlers.ContainsKey("window/logMessage"))
 	                    AddObjectNotification(rpc, "window/logMessage", new Action<JsonElement>(OnServerLogMessage));
@@ -1022,6 +1057,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 							rename = new { dynamicRegistration = false, prepareSupport = true },
 							publishDiagnostics = new { relatedInformation = true, tagSupport = new { valueSet = new[] { UnnecessaryDiagnosticTag } } },
 							semanticTokens = new { requests = new { full = true }, tokenTypes = SupportedSemanticTokenTypes, tokenModifiers = Array.Empty<string>(), formats = new[] { "relative" } },
+							// clangd's extension: it then reports the code the preprocessor leaves out as textDocument/inactiveRegions
+							// instead of colouring it as comments.
+							inactiveRegionsCapabilities = new { inactiveRegions = true },
                             // Any kind is fine, since GetCodeActionsAsync does not filter by kind, but the set must name them:
                             // servers (docker-langserver) send edits only to a client that lists "quickfix".
                             codeAction = new
@@ -1133,6 +1171,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                 LoggingService.Warn($"LSP server '{_spec.Command}' disconnected ({e.Reason}: {e.Description}); will restart on next request.");
             _rpc = null;
             _openDocuments.Clear();
+            _inactiveRegionsByUri.Clear();
             EndProgress();
         }
 
@@ -1155,6 +1194,48 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
         }
 
         public void PublishDiagnostics(JsonElement parameters) => OnPublishDiagnostics(parameters);
+
+        const string InactiveRegionsMethod = "textDocument/inactiveRegions";
+
+        /// <summary>
+        /// clangd's <c>textDocument/inactiveRegions</c> (<c>{ textDocument: { uri }, regions: Range[] }</c>): the code the
+        /// preprocessor leaves out. Kept for <see cref="GetSemanticTokensAsync"/>; when they changed, the document's editors are
+        /// told to ask again, since the server sends them after its own analysis, not in answer to a request.
+        /// </summary>
+        void OnInactiveRegions(JsonElement parameters)
+        {
+            if (!parameters.TryGetProperty("textDocument", out var document) || document.ValueKind != JsonValueKind.Object
+                || !document.TryGetProperty("uri", out var uriProperty) || string.IsNullOrEmpty(uriProperty.GetString()))
+                return;
+            var uri = CanonicalDocumentUri(uriProperty.GetString()!);
+            var regions = parameters.TryGetProperty("regions", out var regionsProperty) && regionsProperty.ValueKind == JsonValueKind.Array
+                ? regionsProperty.EnumerateArray().Select(TryConvertRange).Where(range => range != null).Select(range => range!.Value).ToArray()
+                : Array.Empty<LspRange>();
+            var previous = _inactiveRegionsByUri.TryGetValue(uri, out var known) ? known : Array.Empty<LspRange>();
+            _inactiveRegionsByUri[uri] = regions;
+            if (!previous.SequenceEqual(regions))
+                ICSharpCode.ILSpy.Util.MessageBus.Send(this, new LanguageClassificationsChangedMessageEventArgs(FromUri(uri)));
+        }
+
+        public void PublishInactiveRegions(JsonElement parameters) => OnInactiveRegions(parameters);
+
+        static LspRange? TryConvertRange(JsonElement range)
+        {
+            if (range.ValueKind != JsonValueKind.Object || !range.TryGetProperty("start", out var start) || !range.TryGetProperty("end", out var end)
+                || !TryGetPosition(start, out int startLine, out int startCharacter) || !TryGetPosition(end, out int endLine, out int endCharacter))
+                return null;
+            return new LspRange(startLine, startCharacter, endLine, endCharacter);
+
+            static bool TryGetPosition(JsonElement position, out int line, out int character)
+            {
+                line = character = 0;
+                return position.ValueKind == JsonValueKind.Object
+                    && position.TryGetProperty("line", out var lineProperty) && lineProperty.TryGetInt32(out line) && line >= 0
+                    && position.TryGetProperty("character", out var characterProperty) && characterProperty.TryGetInt32(out character) && character >= 0;
+            }
+        }
+
+        readonly record struct LspRange(int StartLine, int StartCharacter, int EndLine, int EndCharacter);
         public void PublishExternalDiagnostics(JsonElement parameters)
         {
             if (!parameters.TryGetProperty("uri", out var uriProperty) || string.IsNullOrEmpty(uriProperty.GetString())) return;

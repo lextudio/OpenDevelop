@@ -34,6 +34,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		bool dark;
 		bool disposed;
 		readonly IDisposable workspaceChangedSubscription;
+		readonly IDisposable classificationsChangedSubscription;
 		// The framework selected for a project with several (its symbols decide which #if branches are on); null otherwise.
 		string targetFramework;
 		bool targetFrameworkKnown;
@@ -49,6 +50,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				trust.TrustChanged += TrustChanged;
 			document.Changed += DocumentChanged;
 			workspaceChangedSubscription = MessageBus<LanguageWorkspaceChangedMessageEventArgs>.Subscribe((_, _) => ProjectChanged());
+			classificationsChangedSubscription = MessageBus<LanguageClassificationsChangedMessageEventArgs>.Subscribe(ClassificationsChanged);
 			ProjectTargetFrameworkService.ActiveTargetFrameworkChanged += ActiveTargetFrameworkChanged;
 			ScheduleRefresh();
 		}
@@ -101,6 +103,19 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		}
 
 		void DocumentChanged(object sender, DocumentChangeEventArgs e) => ScheduleRefresh();
+
+		// The service found new classifications for this file on its own (a C/C++ server's inactive regions).
+		void ClassificationsChanged(object sender, LanguageClassificationsChangedMessageEventArgs e)
+		{
+			if (!FileUtility.IsEqualFileName(e.FileName, fileName))
+				return;
+			void Refresh() {
+				if (!disposed)
+					ScheduleRefresh();
+			}
+			if (textView.Dispatcher.CheckAccess()) Refresh();
+			else _ = textView.Dispatcher.BeginInvoke(new Action(Refresh));
+		}
 
 		void ScheduleRefresh()
 		{
@@ -297,6 +312,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			if (trust != null) trust.TrustChanged -= TrustChanged;
 			document.Changed -= DocumentChanged;
 			workspaceChangedSubscription.Dispose();
+			classificationsChangedSubscription.Dispose();
 			ProjectTargetFrameworkService.ActiveTargetFrameworkChanged -= ActiveTargetFrameworkChanged;
 			refreshCancellation.Cancel();
 			refreshCancellation.Dispose();

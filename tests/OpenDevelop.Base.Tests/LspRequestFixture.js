@@ -8,6 +8,10 @@ let rangedChanges = 0;
 // "edits": a server that prepares renames, resolves code actions and runs a command which sends workspace/applyEdit.
 // "rename": a server that renames without textDocument/prepareRename.
 const edits = process.argv.includes('edits'), renameOnly = process.argv.includes('rename');
+// "inactive": like clangd, a server with semantic tokens that reports the lines the preprocessor leaves out as
+// textDocument/inactiveRegions, to a client that declares inactiveRegionsCapabilities.
+const inactive = process.argv.includes('inactive');
+let inactiveRegions = false;
 let uri = '', applied = null, executeId = 0;
 const word = { start: { line: 0, character: 5 }, end: { line: 0, character: 14 } };
 const change = newText => ({ changes: { [uri]: [{ range: word, newText }] } });
@@ -65,6 +69,19 @@ process.stdin.on('data', chunk => {
     const length = Number(match[1]);
     const message = JSON.parse(buffer.subarray(end + 4, end + 4 + length));
     buffer = buffer.subarray(end + 4 + length);
+    if (message.method === 'initialize' && inactive) {
+      const capabilities = message.params.capabilities.textDocument || {};
+      inactiveRegions = !!(capabilities.inactiveRegionsCapabilities && capabilities.inactiveRegionsCapabilities.inactiveRegions);
+      send({ jsonrpc: '2.0', id: message.id, result: { capabilities: { semanticTokensProvider: { legend: { tokenTypes: ['keyword'], tokenModifiers: [] }, full: true } } } });
+      continue;
+    }
+    if (inactive && message.method === 'textDocument/didOpen' && inactiveRegions) {
+      // Line 1 whole, its end given past the end of the line, as servers do.
+      const region = { start: { line: 1, character: 0 }, end: { line: 1, character: 999 } };
+      send({ jsonrpc: '2.0', method: 'textDocument/inactiveRegions', params: { textDocument: { uri: message.params.textDocument.uri }, regions: [region] } });
+    }
+    // A keyword token inside the inactive line: line 1, characters 0-3.
+    if (inactive && message.method === 'textDocument/semanticTokens/full') send({ jsonrpc: '2.0', id: message.id, result: { data: [1, 0, 3, 0, 0] } });
     if (message.method === 'initialize') {
       send({ jsonrpc: '2.0', id: message.id, result: { capabilities: edits ? { renameProvider: { prepareProvider: true }, codeActionProvider: { resolveProvider: true }, executeCommandProvider: { commands: ['test.fix'] } } : renameOnly ? { renameProvider: true } : incremental ? { textDocumentSync: { openClose: true, change: 2 } } : {} } });
       send({ jsonrpc: '2.0', id: 901, method: 'razor/updateHtml', params: { textDocument: { uri: 'file:///Counter.razor' }, checksum: 'abc', text: '<p>test</p>' } });
