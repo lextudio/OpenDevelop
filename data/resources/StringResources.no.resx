@@ -4869,19 +4869,19 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>Feil</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.ErrorButton.Label" xml:space="preserve">
-    <value>${TaskService.Errors} feil</value>
+    <value>${TaskService.ErrorCountText}</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.ErrorButton.ToolTip" xml:space="preserve">
     <value>Velg om feil skal vises i listen.</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.MessageButton.Label" xml:space="preserve">
-    <value>${TaskService.Messages} meldinger</value>
+    <value>${TaskService.MessageCountText}</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.MessageButton.ToolTip" xml:space="preserve">
     <value>Velg om meldinger skal vises i listen.</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.WarningButton.Label" xml:space="preserve">
-    <value>${TaskService.Warnings} advarsler</value>
+    <value>${TaskService.WarningCountText}</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.WarningButton.ToolTip" xml:space="preserve">
     <value>Velg om advarsler skal vises i listen.</value>
@@ -11722,5 +11722,17 @@ Alle oversettelser merkes med at de må kontrolleres.</value>
   </data>
   <data name="ProjectBrowser.CreateProjectFileView" xml:space="preserve">
     <value>Opprett {0}</value>
+  </data>
+  <data name="XML.TextAreaContextMenu.OrganizeImports" xml:space="preserve">
+    <value>Fjern og sorter using-direktiver</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.SavingGroupBox" xml:space="preserve">
+    <value>Lagring</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.FormatOnSave" xml:space="preserve">
+    <value>Formater dokumentet ved Lagre og Lagre alle</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.OrganizeImportsOnSave" xml:space="preserve">
+    <value>Fjern og sorter using-direktiver ved Lagre og Lagre alle (C#, Visual Basic)</value>
   </data>
 </root>

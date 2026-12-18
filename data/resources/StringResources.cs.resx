@@ -4353,19 +4353,19 @@ Například: Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNe
     <value>Seznam chyb</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.ErrorButton.Label" xml:space="preserve">
-    <value>${TaskService.Errors} chyb</value>
+    <value>${TaskService.ErrorCountText}</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.ErrorButton.ToolTip" xml:space="preserve">
     <value>Aktivuje a deaktivuje zobrazování chyb v seznamu.</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.MessageButton.Label" xml:space="preserve">
-    <value>${TaskService.Messages} zpráv</value>
+    <value>${TaskService.MessageCountText}</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.MessageButton.ToolTip" xml:space="preserve">
     <value>Aktivuje a deaktivuje zobrazování zpráv v seznamu.</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.WarningButton.Label" xml:space="preserve">
-    <value>${TaskService.Warnings} varování</value>
+    <value>${TaskService.WarningCountText}</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.WarningButton.ToolTip" xml:space="preserve">
     <value>Aktivuje a deaktivuje zobrazování varování v seznamu.</value>
@@ -11720,5 +11720,17 @@ Každý překlad bude označen k ověření.</value>
   </data>
   <data name="ProjectBrowser.CreateProjectFileView" xml:space="preserve">
     <value>Vytvořit {0}</value>
+  </data>
+  <data name="XML.TextAreaContextMenu.OrganizeImports" xml:space="preserve">
+    <value>Odebrat a seřadit direktivy using</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.SavingGroupBox" xml:space="preserve">
+    <value>Ukládání</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.FormatOnSave" xml:space="preserve">
+    <value>Formátovat dokument při Uložit a Uložit vše</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.OrganizeImportsOnSave" xml:space="preserve">
+    <value>Odebrat a seřadit direktivy using při Uložit a Uložit vše (C#, Visual Basic)</value>
   </data>
 </root>

@@ -3837,19 +3837,19 @@ Vá a 'Opções -&gt; Estilo Visual' e altere o ambiente de linguagem actual.</v
     <value>Erros</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.ErrorButton.Label" xml:space="preserve">
-    <value>Erros ${TaskService.Errors}</value>
+    <value>${TaskService.ErrorCountText}</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.ErrorButton.ToolTip" xml:space="preserve">
     <value>Seleccionar se os erros são ou não mostrados na lista.</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.MessageButton.Label" xml:space="preserve">
-    <value>Mensagens ${TaskService.Messages}</value>
+    <value>${TaskService.MessageCountText}</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.MessageButton.ToolTip" xml:space="preserve">
     <value>Seleccionar se as mensagens devem ser mostradas na lista.</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.WarningButton.Label" xml:space="preserve">
-    <value>Avisos ${TaskService.Warnings}</value>
+    <value>${TaskService.WarningCountText}</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.WarningButton.ToolTip" xml:space="preserve">
     <value>Seleccionar se os avisos devem ser mostrados na lista.</value>
@@ -11729,5 +11729,17 @@ Todas as traduções ficam marcadas como por confirmar.</value>
   </data>
   <data name="ProjectBrowser.CreateProjectFileView" xml:space="preserve">
     <value>Criar {0}</value>
+  </data>
+  <data name="XML.TextAreaContextMenu.OrganizeImports" xml:space="preserve">
+    <value>Remover e ordenar diretivas using</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.SavingGroupBox" xml:space="preserve">
+    <value>Guardar</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.FormatOnSave" xml:space="preserve">
+    <value>Formatar o documento ao Guardar e Guardar tudo</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.OrganizeImportsOnSave" xml:space="preserve">
+    <value>Remover e ordenar diretivas using ao Guardar e Guardar tudo (C#, Visual Basic)</value>
   </data>
 </root>

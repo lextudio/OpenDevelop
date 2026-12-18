@@ -3846,4 +3846,16 @@ Eroare la pornire:</value>
   <data name="ProjectBrowser.CreateProjectFileView" xml:space="preserve">
     <value>Creează {0}</value>
   </data>
+  <data name="XML.TextAreaContextMenu.OrganizeImports" xml:space="preserve">
+    <value>Elimină și sortează directivele using</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.SavingGroupBox" xml:space="preserve">
+    <value>Salvare</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.FormatOnSave" xml:space="preserve">
+    <value>Formatează documentul la Salvare și Salvare totală</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.OrganizeImportsOnSave" xml:space="preserve">
+    <value>Elimină și sortează directivele using la Salvare și Salvare totală (C#, Visual Basic)</value>
+  </data>
 </root>

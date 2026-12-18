@@ -5507,19 +5507,19 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>Fehler</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.ErrorButton.Label" xml:space="preserve">
-    <value>${TaskService.Errors} Fehler</value>
+    <value>${TaskService.ErrorCountText}</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.ErrorButton.ToolTip" xml:space="preserve">
     <value>Legt fest, ob Fehler in der Liste angezeigt werden.</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.MessageButton.Label" xml:space="preserve">
-    <value>${TaskService.Messages} Meldungen</value>
+    <value>${TaskService.MessageCountText}</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.MessageButton.ToolTip" xml:space="preserve">
     <value>Legt fest, ob Meldungen in der Liste angezeigt werden.</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.WarningButton.Label" xml:space="preserve">
-    <value>${TaskService.Warnings} Warnungen</value>
+    <value>${TaskService.WarningCountText}</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.WarningButton.ToolTip" xml:space="preserve">
     <value>Legt fest, ob Warnungen in der Liste angezeigt werden.</value>
@@ -11737,5 +11737,17 @@ Jede Übersetzung wird als ungeprüft markiert.</value>
   </data>
   <data name="ProjectBrowser.CreateProjectFileView" xml:space="preserve">
     <value>{0} erstellen</value>
+  </data>
+  <data name="XML.TextAreaContextMenu.OrganizeImports" xml:space="preserve">
+    <value>Using-Direktiven entfernen und sortieren</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.SavingGroupBox" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.FormatOnSave" xml:space="preserve">
+    <value>Dokument beim Speichern und Alles speichern formatieren</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.OrganizeImportsOnSave" xml:space="preserve">
+    <value>Using-Direktiven beim Speichern und Alles speichern entfernen und sortieren (C#, Visual Basic)</value>
   </data>
 </root>

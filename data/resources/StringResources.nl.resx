@@ -5436,19 +5436,19 @@ Microsoft.Tools.WindowsInstallerXml.Extenties.NetFxCompiler, WixNetFxExtentie</v
     <value>Fouten</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.ErrorButton.Label" xml:space="preserve">
-    <value>${TaskService.Errors} Fouten</value>
+    <value>${TaskService.ErrorCountText}</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.ErrorButton.ToolTip" xml:space="preserve">
     <value>Selecteer of er fouten in de lijst getoond worden.</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.MessageButton.Label" xml:space="preserve">
-    <value>${TaskService.Messages} Meldingen</value>
+    <value>${TaskService.MessageCountText}</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.MessageButton.ToolTip" xml:space="preserve">
     <value>Selecteer welke meldingen in de lijst getoond worden.</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.WarningButton.Label" xml:space="preserve">
-    <value>${TaskService.Warnings} Waarschuwingen.</value>
+    <value>${TaskService.WarningCountText}</value>
   </data>
   <data name="MainWindow.Windows.ErrorList.WarningButton.ToolTip" xml:space="preserve">
     <value>Selecteer of er waarschuwingen in de lijst getoond worden.</value>
@@ -11726,5 +11726,17 @@ Elke vertaling wordt gemarkeerd als te controleren.</value>
   </data>
   <data name="ProjectBrowser.CreateProjectFileView" xml:space="preserve">
     <value>{0} maken</value>
+  </data>
+  <data name="XML.TextAreaContextMenu.OrganizeImports" xml:space="preserve">
+    <value>Using-instructies verwijderen en sorteren</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.SavingGroupBox" xml:space="preserve">
+    <value>Opslaan</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.FormatOnSave" xml:space="preserve">
+    <value>Document opmaken bij Opslaan en Alles opslaan</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.OrganizeImportsOnSave" xml:space="preserve">
+    <value>Using-instructies verwijderen en sorteren bij Opslaan en Alles opslaan (C#, Visual Basic)</value>
   </data>
 </root>

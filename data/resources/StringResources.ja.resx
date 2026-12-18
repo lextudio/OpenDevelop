@@ -11734,4 +11734,16 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="ProjectBrowser.CreateProjectFileView" xml:space="preserve">
     <value>{0} を作成</value>
   </data>
+  <data name="XML.TextAreaContextMenu.OrganizeImports" xml:space="preserve">
+    <value>using の削除と並べ替え</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.SavingGroupBox" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.FormatOnSave" xml:space="preserve">
+    <value>[保存] と [すべて保存] でドキュメントをフォーマットする</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.OrganizeImportsOnSave" xml:space="preserve">
+    <value>[保存] と [すべて保存] で using を削除して並べ替える (C#、Visual Basic)</value>
+  </data>
 </root>
