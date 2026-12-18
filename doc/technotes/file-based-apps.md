@@ -37,6 +37,9 @@ is compiled unless `#:include` adds others. References: <https://learn.microsoft
   so Ctrl+F5 and F5 pass them with no IDE setting of their own. Debug > File-Based App Launch Settings
   (`FileBasedAppRunner.TryEditLaunchSettings`) opens that file, writing a one-profile template named after the app first
   when there is none.
+- **New File.** The bundled item template "C# File-Based App" (`src/Main/SharpDevelop/Templates/Bundled/FileBasedApp`,
+  short name `od-fileapp`) writes `<name>.cs` with a `#!/usr/bin/env dotnet` line, a comment on directives and a hello
+  world; the SDK ships no such item template.
 - **Editor analysis.** A loose `.cs` file that is an app (the same `#!`/`#:` rule, checked on the editor's text, in
   `CSharpVBLanguageService.FileBasedPrograms.cs`) gets a Roslyn project of its own instead of joining the shared ad-hoc
   "OpenDevelop C#" library: an executable with the `FileBasedProgram` parser feature, nullable annotations and the SDK's
@@ -61,5 +64,4 @@ not a `RunCommand`.
 
 - Before its first build an app sees only the .NET the Roslyn host runs on: its `#:package` types are errors until it is
   built, and an edited directive is picked up at the next build.
-- Choosing among several launch profiles (the SDK takes the first one), a New File template and Convert to Project
-  (`dotnet project convert`).
+- Choosing among several launch profiles (the SDK takes the first one) and Convert to Project (`dotnet project convert`).

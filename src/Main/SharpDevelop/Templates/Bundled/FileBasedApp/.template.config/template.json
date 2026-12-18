@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "OpenDevelop Contributors",
+  "classifications": [
+    "Code",
+    "Console"
+  ],
+  "identity": "OpenDevelop.Templates.FileBasedApp.Item",
+  "name": "C# File-Based App",
+  "description": "A C# program in one file that `dotnet run app.cs` builds and runs without a project; #: directives add packages and properties.",
+  "shortName": "od-fileapp",
+  "sourceName": "FileBasedApp",
+  "preferNameDirectory": false,
+  "tags": {
+    "language": "C#",
+    "type": "item"
+  },
+  "primaryOutputs": [
+    {
+      "path": "FileBasedApp.cs"
+    }
+  ]
+}

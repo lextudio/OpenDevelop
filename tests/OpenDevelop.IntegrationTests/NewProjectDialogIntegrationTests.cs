@@ -48,6 +48,48 @@ public sealed class NewProjectDialogIntegrationTests
         }
     }
 
+    // The bundled "C# File-Based App" item template: one .cs file that dotnet run builds without a project. Once it opens,
+    // the IDE takes it for an app, so the Build menu offers to build it (doc/technotes/file-based-apps.md).
+    [Fact]
+    public async Task NewFileDialog_CreatesAFileBasedApp_ThatTheBuildMenuOffersToBuild()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "opendevelop-new-file-based-app-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            Assert.True((await _app.InvokeAsync("od.new-item-dialog", directory)).GetProperty("started").GetBoolean());
+            await WaitForWindowAsync("NewItemWindow");
+            await WaitForTemplatesAsync("item");
+            var submitted = await _app.InvokeAsync("od.new-item-dialog.create", "C# File-Based App", "hello");
+            Assert.True(submitted.GetProperty("submitted").GetBoolean(), submitted.ToString());
+            var app = Path.Combine(directory, "hello.cs");
+            await WaitForFileAsync(app);
+            var text = await File.ReadAllTextAsync(app);
+            Assert.StartsWith("#!/usr/bin/env dotnet\n", text.ReplaceLineEndings("\n"));
+            Assert.Contains("`dotnet run hello.cs`", text);
+            Assert.Contains("Console.WriteLine(\"Hello, World!\");", text);
+
+            string menu = "";
+            for (var attempt = 0; attempt < 80; attempt++)
+            {
+                var result = await _app.InvokeAsync("od.menu.describe-path", "/SharpDevelop/Workbench/MainMenu/Build");
+                menu = result.ToString();
+                if (result.GetProperty("items").EnumerateArray().Any(item => item.ValueKind == JsonValueKind.Object
+                        && item.TryGetProperty("header", out var header) && header.GetString()?.Replace("_", "") == "Build File-Based App"
+                        && item.GetProperty("visible").GetBoolean() && item.GetProperty("enabled").GetBoolean()))
+                    return;
+                await Task.Delay(250);
+            }
+            Assert.Fail("The Build menu did not offer to build the new app: " + menu);
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.new-item-dialog.close");
+            await _app.InvokeAsync("od.close-all-document-views");
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
     [Fact]
     public Task NewSolutionDialog_CreatesProjectAndSolutionFiles() => CreateConsoleSolutionAndBuildAsync(expectedFramework: "net10.0");
 
