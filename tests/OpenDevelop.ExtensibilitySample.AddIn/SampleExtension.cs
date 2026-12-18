@@ -600,6 +600,42 @@ public sealed class SampleProjectLauncher : OpenDevelop.Extensibility.Workspaces
 	}
 }
 
+// The tests of ".odsample" projects: a file with a class of two tests, one of which fails; says which process ran them.
+[Contribution]
+public sealed class SampleTestProvider : OpenDevelop.Extensibility.Testing.TestProvider
+{
+	public override OpenDevelop.Extensibility.Testing.TestProviderConfiguration TestProviderConfiguration => new("sampletest", ".odsample");
+
+	public override Task<IReadOnlyList<OpenDevelop.Extensibility.Testing.TestItem>> DiscoverTestsAsync(OpenDevelop.Extensibility.Testing.TestDiscoveryContext context, CancellationToken cancellationToken)
+	{
+		var kind = OpenDevelop.Extensibility.Testing.TestItemKind.Method;
+		IReadOnlyList<OpenDevelop.Extensibility.Testing.TestItem> items = new[] {
+			new OpenDevelop.Extensibility.Testing.TestItem("test_a.py", "test_a.py", OpenDevelop.Extensibility.Testing.TestItemKind.File) {
+				FilePath = context.ProjectPath,
+				Children = new[] {
+					new OpenDevelop.Extensibility.Testing.TestItem("test_a.py::T", "T", OpenDevelop.Extensibility.Testing.TestItemKind.Class) {
+						Children = new[] {
+							new OpenDevelop.Extensibility.Testing.TestItem("test_a.py::T::test_ok", "test_ok", kind) { Line = 3 },
+							new OpenDevelop.Extensibility.Testing.TestItem("test_a.py::T::test_bad", "test_bad", kind) { Line = 5 },
+						},
+					},
+				},
+			},
+		};
+		return Task.FromResult(items);
+	}
+
+	public override async Task RunTestsAsync(OpenDevelop.Extensibility.Testing.TestRunContext context, CancellationToken cancellationToken)
+	{
+		await context.Results.OutputAsync($"pid {Environment.ProcessId} ran {string.Join(",", context.TestIds)} debug={context.Debug}\n", cancellationToken);
+		await context.Results.StartedAsync("test_a.py::T::test_ok", cancellationToken);
+		await context.Results.ReportAsync(new("test_a.py::T::test_ok", OpenDevelop.Extensibility.Testing.TestOutcome.Passed) { Duration = TimeSpan.FromMilliseconds(12) }, cancellationToken);
+		await context.Results.ReportAsync(new("test_a.py::T::test_bad", OpenDevelop.Extensibility.Testing.TestOutcome.Failed) {
+			Message = "assert 1 == 2", StackTrace = "test_a.py:5", FilePath = context.ProjectPath, Line = 5,
+		}, cancellationToken);
+	}
+}
+
 // Debugs launch.json configurations of type "od-sample" by starting a debug adapter with the configuration as it came,
 // and says which process asked for it.
 [Contribution]

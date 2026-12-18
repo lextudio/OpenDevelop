@@ -329,6 +329,14 @@ namespace OpenDevelop.Extensibility.Hosting
 		Task RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, OpenDevelop.Extensibility.Languages.ILanguageServerClient client, CancellationToken cancellationToken)
 			=> throw new NotSupportedException("This host does not pass language server requests to extensions.");
 
+		/// <summary>A test provider's report of the run <see cref="TestRunEventInfo.RunId"/> the IDE started.</summary>
+		Task ReportTestRunEventAsync(TestRunEventInfo runEvent, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host runs no tests.");
+
+		/// <summary>The tests of a project changed: the IDE discovers them again.</summary>
+		Task InvalidateTestsAsync(string projectPath, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host runs no tests.");
+
 		/// <summary>An LSP request about a document with the given content to the server of its extension; the JSON result or null.</summary>
 		Task<string?> SendLanguageServerDocumentRequestAsync(string filePath, string text, string method, string parametersJson, CancellationToken cancellationToken)
 			=> throw new NotSupportedException("This host does not send language server requests for extensions.");
@@ -435,6 +443,27 @@ namespace OpenDevelop.Extensibility.Hosting
 		public string? Error { get; init; }
 	}
 
+	/// <summary>What a <see cref="TestRunEventInfo"/> reports.</summary>
+	public enum TestRunEventKind
+	{
+		Started,
+		Result,
+		Output,
+	}
+
+	/// <summary>One report of a test run as it crosses to the IDE (see <c>ITestResultSink</c>): a test started or ended, or output.</summary>
+	public sealed record TestRunEventInfo(string RunId, TestRunEventKind Kind)
+	{
+		public string? TestId { get; init; }
+		public OpenDevelop.Extensibility.Testing.TestOutcome Outcome { get; init; }
+		public double? DurationMilliseconds { get; init; }
+		public string? Message { get; init; }
+		public string? StackTrace { get; init; }
+		public string? FilePath { get; init; }
+		public int Line { get; init; }
+		public string? Text { get; init; }
+	}
+
 	/// <summary>
 	/// A status bar entry as the IDE shows it: its text, tooltip, and the full name of the extension command a click runs
 	/// (see <c>ShellExtensibility.SetStatusBarItemAsync</c>).
@@ -513,6 +542,29 @@ namespace OpenDevelop.Extensibility.Hosting
 	public static class ExtensibilityHosting
 	{
 		public static OpenDevelopExtensibility CreateExtensibility(IExtensibilityHost host) => new OpenDevelopExtensibility(host);
+
+		/// <summary>Asks the attached test provider <paramref name="provider"/> for the tests of <paramref name="projectPath"/>.</summary>
+		public static Task<IReadOnlyList<OpenDevelop.Extensibility.Testing.TestItem>> DiscoverTestsAsync(ExtensionPart provider, string projectPath, CancellationToken cancellationToken)
+		{
+			if (provider is not OpenDevelop.Extensibility.Testing.TestProvider testProvider)
+				throw new ArgumentException("Not a test provider: " + provider?.GetType().FullName, nameof(provider));
+			ArgumentException.ThrowIfNullOrEmpty(projectPath);
+			return testProvider.DiscoverTestsAsync(new OpenDevelop.Extensibility.Testing.TestDiscoveryContext(projectPath), cancellationToken);
+		}
+
+		/// <summary>
+		/// Has the attached test provider <paramref name="provider"/> run tests; its reports go to the host as events of
+		/// <paramref name="runId"/> (<see cref="IExtensibilityHost.ReportTestRunEventAsync"/>).
+		/// </summary>
+		public static Task RunTestsAsync(ExtensionPart provider, string runId, string projectPath, IReadOnlyList<string> testIds, bool debug, CancellationToken cancellationToken)
+		{
+			if (provider is not OpenDevelop.Extensibility.Testing.TestProvider testProvider)
+				throw new ArgumentException("Not a test provider: " + provider?.GetType().FullName, nameof(provider));
+			ArgumentException.ThrowIfNullOrEmpty(runId);
+			ArgumentException.ThrowIfNullOrEmpty(projectPath);
+			var sink = OpenDevelop.Extensibility.Testing.TestingExtensibility.CreateSink(provider.Extensibility.Host, runId);
+			return testProvider.RunTestsAsync(new OpenDevelop.Extensibility.Testing.TestRunContext(projectPath, testIds?.ToArray() ?? Array.Empty<string>(), debug, sink), cancellationToken);
+		}
 
 		/// <summary>
 		/// Connects <paramref name="target"/> to the object source the host registered under <paramref name="objectSourceId"/>

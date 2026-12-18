@@ -75,6 +75,14 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<bool> LaunchProjectWithAsync(string launcherType, ProjectLaunchContext context, CancellationToken cancellationToken)
 			=> rpc.InvokeWithCancellationAsync<bool>(nameof(IExtensionProcessRpc.LaunchProjectWithAsync), new object?[] { launcherType, context }, cancellationToken);
 
+		/// <summary>Asks the extension's test provider <paramref name="providerType"/> (its full type name) for a project's tests.</summary>
+		public Task<IReadOnlyList<Testing.TestItem>> DiscoverTestsWithAsync(string providerType, string projectPath, CancellationToken cancellationToken)
+			=> rpc.InvokeWithCancellationAsync<IReadOnlyList<Testing.TestItem>>(nameof(IExtensionProcessRpc.DiscoverTestsWithAsync), new object?[] { providerType, projectPath }, cancellationToken);
+
+		/// <summary>Has the extension's test provider <paramref name="providerType"/> run tests, reporting them as events of <paramref name="runId"/>.</summary>
+		public Task RunTestsWithAsync(string providerType, string runId, string projectPath, IReadOnlyList<string> testIds, bool debug, CancellationToken cancellationToken)
+			=> rpc.InvokeWithCancellationAsync(nameof(IExtensionProcessRpc.RunTestsWithAsync), new object?[] { providerType, runId, projectPath, testIds, debug }, cancellationToken);
+
 		/// <summary>Has the extension's provider <paramref name="providerType"/> (its full type name) debug a launch.json configuration.</summary>
 		public Task LaunchDebugConfigurationWithAsync(string providerType, DebugConfigurationContext context, CancellationToken cancellationToken)
 			=> rpc.InvokeWithCancellationAsync(nameof(IExtensionProcessRpc.LaunchDebugConfigurationWithAsync), new object?[] { providerType, context }, cancellationToken);
@@ -470,6 +478,12 @@ namespace OpenDevelop.Extensibility.Remoting
 
 		public Task RemoveStatusBarItemAsync(string id, CancellationToken cancellationToken)
 			=> Call(() => host.RemoveStatusBarItemAsync(id, cancellationToken));
+
+		public Task ReportTestRunEventAsync(TestRunEventInfo runEvent, CancellationToken cancellationToken)
+			=> Call(() => host.ReportTestRunEventAsync(runEvent, cancellationToken));
+
+		public Task InvalidateTestsAsync(string projectPath, CancellationToken cancellationToken)
+			=> Call(() => host.InvalidateTestsAsync(projectPath, cancellationToken));
 
 		public Task AttachDebuggerAsync(int processId, CancellationToken cancellationToken)
 			=> Call(() => host.AttachDebuggerAsync(processId, cancellationToken));

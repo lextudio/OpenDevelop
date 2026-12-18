@@ -79,6 +79,18 @@ public class ExtensionProcessHostTests
 			return Task.CompletedTask;
 		}
 		public Task SetClipboardTextAsync(string text, CancellationToken cancellationToken) => throw new NotSupportedException();
+		public readonly List<TestRunEventInfo> TestEvents = new();
+		public Task ReportTestRunEventAsync(TestRunEventInfo runEvent, CancellationToken cancellationToken)
+		{
+			lock (TestEvents) TestEvents.Add(runEvent);
+			return Task.CompletedTask;
+		}
+		public readonly List<string> InvalidatedTests = new();
+		public Task InvalidateTestsAsync(string projectPath, CancellationToken cancellationToken)
+		{
+			lock (InvalidatedTests) InvalidatedTests.Add(projectPath);
+			return Task.CompletedTask;
+		}
 		public OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest? StartedSession;
 		public Task<IProjectSessionHandle> StartProjectSessionAsync(OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest request, Action<ProjectSessionEvent> sink, CancellationToken cancellationToken)
 		{
@@ -294,6 +306,46 @@ public class ExtensionProcessHostTests
 			Assert.Equal(Full("P.csproj"), host.StartedSession!.ProjectPath);
 			Assert.Equal(Assert.Single(started).ProcessId.ToString(), host.StartedSession.Environment!["SAMPLE_LAUNCHER"]);
 			await Assert.ThrowsAsync<RemoteInvocationException>(() => started[0].LaunchProjectWithAsync("OpenDevelop.ExtensibilitySample.SampleCustomTool", new(Full("P.csproj"), true), ct));
+		} finally {
+			foreach (var process in started)
+				process.Dispose();
+		}
+	}
+
+	// Unit Tests pad -> ExtensionTestProvider.DiscoverFactory/RunFactory -> ExtensionCommandFactory -> the test provider in the
+	// add-in host, whose results come back to the IDE as events of the run id.
+	[Fact]
+	public async Task Factory_DiscoversAndRunsTests_OfATestProvider_InTheAddInHost()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var (dotnet, hostAssembly, sample) = Paths();
+		var host = new Host();
+		var started = new List<ExtensionProcessHost>();
+		var factory = new ICSharpCode.SharpDevelop.Extensibility.ExtensionCommandFactory(host,
+			_ => new Context(null), work => Task.Run(work), _ => { },
+			async (assembly, ideHost, token) => {
+				var process = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, assembly.Location, ideHost, token);
+				lock (started) started.Add(process);
+				return process;
+			});
+		Type provider = System.Reflection.Assembly.LoadFrom(sample).GetType("OpenDevelop.ExtensibilitySample.SampleTestProvider", throwOnError: true)!;
+		try {
+			var items = await factory.DiscoverTestsAsync(provider, new(Full("P.odsample")), ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+			var file = Assert.Single(items);
+			Assert.Equal((OpenDevelop.Extensibility.Testing.TestItemKind.File, Full("P.odsample")), (file.Kind, file.FilePath));
+			var methods = Assert.Single(file.Children).Children;
+			Assert.Equal(new[] { "test_ok", "test_bad" }, methods.Select(m => m.Label));
+			Assert.Equal(5, methods[1].Line);
+
+			await factory.RunTestsAsync(provider, "run1", Full("P.odsample"), new[] { "test_a.py::T" }, true, ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+			TestRunEventInfo[] events;
+			lock (host.TestEvents) events = host.TestEvents.ToArray();
+			Assert.All(events, e => Assert.Equal("run1", e.RunId));
+			Assert.Equal(new[] { TestRunEventKind.Output, TestRunEventKind.Started, TestRunEventKind.Result, TestRunEventKind.Result }, events.Select(e => e.Kind));
+			Assert.Equal($"pid {Assert.Single(started).ProcessId} ran test_a.py::T debug=True\n", events[0].Text);
+			Assert.Equal(("test_a.py::T::test_ok", OpenDevelop.Extensibility.Testing.TestOutcome.Passed, (double?)12), (events[2].TestId, events[2].Outcome, events[2].DurationMilliseconds));
+			Assert.Equal((OpenDevelop.Extensibility.Testing.TestOutcome.Failed, "assert 1 == 2", Full("P.odsample"), 5), (events[3].Outcome, events[3].Message, events[3].FilePath, events[3].Line));
+			await Assert.ThrowsAsync<RemoteInvocationException>(() => started[0].DiscoverTestsWithAsync("OpenDevelop.ExtensibilitySample.SampleCustomTool", Full("P.odsample"), ct));
 		} finally {
 			foreach (var process in started)
 				process.Dispose();

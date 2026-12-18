@@ -174,6 +174,12 @@ namespace ICSharpCode.UnitTesting
 					await mtpProject.ApproximateScanCompletion;
 					if (testService.OpenSolution != solution || viewModel.RunVersion != runVersion)
 						return;
+				} else if (project is ICSharpCode.UnitTesting.Providers.ExtensionTestProject extensionProject) {
+					extensionProject.EnsureNestedTestsInitialized();
+					await Dispatcher.Yield(DispatcherPriority.Background); // the first discovery starts on the next turn
+					await extensionProject.DiscoveryCompletion;
+					if (testService.OpenSolution != solution || viewModel.RunVersion != runVersion)
+						return;
 				}
 				count += CountLeafTests(project);
 			}
@@ -191,7 +197,8 @@ namespace ICSharpCode.UnitTesting
 				// A container node that currently has no loaded children is an empty grouping, not
 				// a test - e.g. an empty "All Tests" root when no solution is open. Only a real
 				// test-method leaf (MtpTestMethod & friends) counts as 1 here.
-				return test is TestSolution or TestNamespace or TestProjectBase or ICSharpCode.UnitTesting.Mtp.MtpTestClass ? 0 : 1;
+				return test is TestSolution or TestNamespace or TestProjectBase or ICSharpCode.UnitTesting.Mtp.MtpTestClass
+					or ICSharpCode.UnitTesting.Providers.ExtensionTestProject or ICSharpCode.UnitTesting.Providers.ExtensionTestNamespace or ICSharpCode.UnitTesting.Providers.ExtensionTestClass ? 0 : 1;
 			}
 			int count = 0;
 			foreach (var nestedTest in nestedTests) {

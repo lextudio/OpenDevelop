@@ -817,6 +817,20 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public Task RemoveStatusBarItemAsync(string id, CancellationToken cancellationToken)
 			=> SD.MainThread.InvokeAsync(() => ExtensionStatusBarItems.Remove(id), System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
 
+		public Task ReportTestRunEventAsync(TestRunEventInfo runEvent, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(runEvent);
+			ExtensionTestProvider.Dispatch(runEvent);
+			return Task.CompletedTask;
+		}
+
+		public Task InvalidateTestsAsync(string projectPath, CancellationToken cancellationToken)
+		{
+			ArgumentException.ThrowIfNullOrEmpty(projectPath);
+			ExtensionTestProvider.Invalidate(projectPath);
+			return Task.CompletedTask;
+		}
+
 		public Task ExecuteIdeCommandAsync(IdeCommand command, CancellationToken cancellationToken)
 		{
 			// The menu commands show modal dialogs; the task completes when they close.

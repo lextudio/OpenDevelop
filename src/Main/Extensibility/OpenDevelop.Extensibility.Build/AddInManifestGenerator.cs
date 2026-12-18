@@ -111,6 +111,9 @@ namespace OpenDevelop.Extensibility.Build
 		/// <summary>The extensions' own ways to start a kind of project (ProjectLauncher codons).</summary>
 		public const string ProjectLaunchersPath = "/SharpDevelop/Workbench/ProjectLaunchers";
 
+		/// <summary>The extensions' test providers for the Unit Tests pad (TestProvider codons).</summary>
+		public const string TestProvidersPath = "/SharpDevelop/UnitTesting/TestProviders";
+
 		/// <summary>The extensions' debuggers of launch.json configuration types (DebugConfigurationProvider codons).</summary>
 		public const string DebugConfigurationProvidersPath = "/SharpDevelop/Workbench/DebugConfigurationProviders";
 
@@ -744,6 +747,20 @@ namespace OpenDevelop.Extensibility.Build
 						new XAttribute("packagesOrSdks", string.Join(";", configuration.PackagesOrSdks))));
 				}
 				paths.Add((ProjectLaunchersPath, launchers));
+			}
+			Type[] testProviders = contributions.Where(t => typeof(Testing.TestProvider).IsAssignableFrom(t)).ToArray();
+			if (testProviders.Length > 0) {
+				var providers = new XElement("Path", new XAttribute("name", TestProvidersPath));
+				foreach (Type type in testProviders) {
+					Testing.TestProviderConfiguration configuration = ((Testing.TestProvider)RuntimeHelpers.GetUninitializedObject(type)).TestProviderConfiguration
+						?? throw new InvalidOperationException($"{type.FullName}.TestProviderConfiguration returned null.");
+					providers.Add(new XElement("TestProvider",
+						new XAttribute("id", type.FullName!),
+						new XAttribute("class", type.FullName!),
+						new XAttribute("displayName", configuration.DisplayName),
+						new XAttribute("projectExtensions", string.Join(";", configuration.ProjectExtensions))));
+				}
+				paths.Add((TestProvidersPath, providers));
 			}
 			Type[] debugProviders = contributions.Where(t => typeof(Shell.DebugConfigurationProvider).IsAssignableFrom(t)).ToArray();
 			if (debugProviders.Length > 0) {

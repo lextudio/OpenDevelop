@@ -143,6 +143,8 @@ namespace ICSharpCode.UnitTesting
 			{
 				if (test is MtpTestProject mtpProject)
 					await mtpProject.RefreshAsync(cancellationToken);
+				else if (test is ICSharpCode.UnitTesting.Providers.ExtensionTestProject extensionProject)
+					await extensionProject.RefreshAsync(cancellationToken);
 			}
 		}
 	}

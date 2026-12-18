@@ -853,6 +853,37 @@ public class AddInManifestGeneratorTests
 	}
 
 	[Contribution]
+	public sealed class TestTestProvider : OpenDevelop.Extensibility.Testing.TestProvider
+	{
+		public override OpenDevelop.Extensibility.Testing.TestProviderConfiguration TestProviderConfiguration => new("gentest", ".gtproj", ".gt2proj");
+
+		public override Task<IReadOnlyList<OpenDevelop.Extensibility.Testing.TestItem>> DiscoverTestsAsync(OpenDevelop.Extensibility.Testing.TestDiscoveryContext context, CancellationToken cancellationToken)
+			=> throw new NotSupportedException();
+
+		public override Task RunTestsAsync(OpenDevelop.Extensibility.Testing.TestRunContext context, CancellationToken cancellationToken)
+			=> throw new NotSupportedException();
+	}
+
+	[Fact]
+	public void TestProviders_BecomeCodons_ForTheirProjectExtensions()
+	{
+		Assert.Equal(ExtensionTestProvider.AddInPath, AddInManifestGenerator.TestProvidersPath);
+		XElement codon = Assert.Single(Generate().Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.TestProvidersPath).Elements("TestProvider"));
+		Assert.Equal((typeof(TestTestProvider).FullName, "gentest", ".gtproj;.gt2proj"),
+			((string?)codon.Attribute("class"), (string?)codon.Attribute("displayName"), (string?)codon.Attribute("projectExtensions")));
+
+		var provider = new ExtensionTestProvider(() => typeof(TestTestProvider), (string?)codon.Attribute("displayName"), (string?)codon.Attribute("projectExtensions"));
+		Assert.True(provider.AppliesTo("/p/A.GTPROJ"));
+		Assert.True(provider.AppliesTo("/p/A.gt2proj"));
+		Assert.False(provider.AppliesTo("/p/A.csproj"));
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Testing.TestProviderConfiguration("x"));
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Testing.TestProviderConfiguration("x", "pyproj"));
+		// The pad's add-in finds the providers under that path.
+		string addin = File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "Main", "Base", "Project", "ICSharpCode.SharpDevelop.addin"));
+		Assert.Contains("name=\"TestProvider\"", addin);
+	}
+
+	[Contribution]
 	public sealed class TestDebugConfigurationProvider : OpenDevelop.Extensibility.Shell.DebugConfigurationProvider
 	{
 		public override OpenDevelop.Extensibility.Shell.DebugConfigurationProviderConfiguration DebugConfigurationProviderConfiguration => new("firefox", "od-test");

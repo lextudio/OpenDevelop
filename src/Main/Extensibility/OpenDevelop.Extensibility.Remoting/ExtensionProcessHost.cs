@@ -103,6 +103,14 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<bool> LaunchProjectWithAsync(string launcherType, Workspaces.ProjectLaunchContext context, CancellationToken cancellationToken)
 			=> server.LaunchProjectWithAsync(launcherType, context, cancellationToken);
 
+		/// <inheritdoc cref="ExtensibilityHostServer.DiscoverTestsWithAsync"/>
+		public Task<IReadOnlyList<Testing.TestItem>> DiscoverTestsWithAsync(string providerType, string projectPath, CancellationToken cancellationToken)
+			=> server.DiscoverTestsWithAsync(providerType, projectPath, cancellationToken);
+
+		/// <inheritdoc cref="ExtensibilityHostServer.RunTestsWithAsync"/>
+		public Task RunTestsWithAsync(string providerType, string runId, string projectPath, IReadOnlyList<string> testIds, bool debug, CancellationToken cancellationToken)
+			=> server.RunTestsWithAsync(providerType, runId, projectPath, testIds, debug, cancellationToken);
+
 		/// <inheritdoc cref="ExtensibilityHostServer.LaunchDebugConfigurationWithAsync"/>
 		public Task LaunchDebugConfigurationWithAsync(string providerType, Shell.DebugConfigurationContext context, CancellationToken cancellationToken)
 			=> server.LaunchDebugConfigurationWithAsync(providerType, context, cancellationToken);

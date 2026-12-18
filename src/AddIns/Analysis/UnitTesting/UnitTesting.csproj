@@ -40,6 +40,7 @@
     <Compile Include="Mtp/*.cs" />
     <Compile Include="MultiDictionary.cs" />
     <Compile Include="Options/*.cs" />
+    <Compile Include="Providers/*.cs" />
     <Compile Include="Pad/ITestTreeView.cs" />
     <Compile Include="Pad/TestTreeView.cs" />
     <Compile Include="Pad/UnitTestNode.cs" />

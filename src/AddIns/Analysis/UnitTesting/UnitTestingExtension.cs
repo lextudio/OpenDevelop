@@ -45,6 +45,9 @@ namespace ICSharpCode.UnitTesting
 		public static BrokeredServiceConfiguration TestService { get; } = new(typeof(ITestService), typeof(SDTestService));
 		[Contribution]
 		public static HostContribution MtpFramework { get; } = HostContribution.ContractImplementation(typeof(ITestFramework), typeof(MtpTestFramework));
+		/// <summary>The projects of the extensions' test providers (OpenDevelop.Extensibility.Testing.TestProvider).</summary>
+		[Contribution]
+		public static HostContribution ExtensionFramework { get; } = HostContribution.ContractImplementation(typeof(ITestFramework), typeof(ICSharpCode.UnitTesting.Providers.ExtensionTestFramework));
 		[Contribution]
 		public static HostContribution TestNodes { get; } = HostContribution.TreeNodeFactory(typeof(UnitTestNodeFactory));
 

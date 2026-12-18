@@ -3789,3 +3789,107 @@ abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineComple
 [ODEXT003]override OpenDevelop.Extensibility.Shell.DebugConfigurationContext.ToString() -> string!
 [ODEXT003]static OpenDevelop.Extensibility.Shell.DebugConfigurationContext.operator !=(OpenDevelop.Extensibility.Shell.DebugConfigurationContext? left, OpenDevelop.Extensibility.Shell.DebugConfigurationContext? right) -> bool
 [ODEXT003]static OpenDevelop.Extensibility.Shell.DebugConfigurationContext.operator ==(OpenDevelop.Extensibility.Shell.DebugConfigurationContext? left, OpenDevelop.Extensibility.Shell.DebugConfigurationContext? right) -> bool
+[ODEXT003]OpenDevelop.Extensibility.Testing.ITestResultSink
+[ODEXT003]OpenDevelop.Extensibility.Testing.ITestResultSink.OutputAsync(string! text, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+[ODEXT003]OpenDevelop.Extensibility.Testing.ITestResultSink.ReportAsync(OpenDevelop.Extensibility.Testing.TestResultReport! result, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+[ODEXT003]OpenDevelop.Extensibility.Testing.ITestResultSink.StartedAsync(string! testId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestDiscoveryContext
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestDiscoveryContext.<Clone>$() -> OpenDevelop.Extensibility.Testing.TestDiscoveryContext!
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestDiscoveryContext.Deconstruct(out string! ProjectPath) -> void
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestDiscoveryContext.Equals(OpenDevelop.Extensibility.Testing.TestDiscoveryContext? other) -> bool
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestDiscoveryContext.ProjectPath.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestDiscoveryContext.ProjectPath.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestDiscoveryContext.TestDiscoveryContext(string! ProjectPath) -> void
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestItem
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestItem.<Clone>$() -> OpenDevelop.Extensibility.Testing.TestItem!
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestItem.Children.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Testing.TestItem!>!
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestItem.Children.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestItem.Deconstruct(out string! Id, out string! Label, out OpenDevelop.Extensibility.Testing.TestItemKind Kind) -> void
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestItem.Equals(OpenDevelop.Extensibility.Testing.TestItem? other) -> bool
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestItem.FilePath.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestItem.FilePath.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestItem.Id.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestItem.Id.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestItem.Kind.get -> OpenDevelop.Extensibility.Testing.TestItemKind
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestItem.Kind.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestItem.Label.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestItem.Label.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestItem.Line.get -> int
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestItem.Line.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestItem.TestItem(string! Id, string! Label, OpenDevelop.Extensibility.Testing.TestItemKind Kind) -> void
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestItemKind
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestItemKind.Case = 4 -> OpenDevelop.Extensibility.Testing.TestItemKind
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestItemKind.Class = 2 -> OpenDevelop.Extensibility.Testing.TestItemKind
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestItemKind.File = 1 -> OpenDevelop.Extensibility.Testing.TestItemKind
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestItemKind.Folder = 0 -> OpenDevelop.Extensibility.Testing.TestItemKind
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestItemKind.Method = 3 -> OpenDevelop.Extensibility.Testing.TestItemKind
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestOutcome
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestOutcome.Errored = 3 -> OpenDevelop.Extensibility.Testing.TestOutcome
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestOutcome.Failed = 1 -> OpenDevelop.Extensibility.Testing.TestOutcome
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestOutcome.Passed = 0 -> OpenDevelop.Extensibility.Testing.TestOutcome
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestOutcome.Skipped = 2 -> OpenDevelop.Extensibility.Testing.TestOutcome
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestProvider
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestProvider.TestProvider() -> void
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestProviderConfiguration
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestProviderConfiguration.DisplayName.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestProviderConfiguration.ProjectExtensions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestProviderConfiguration.TestProviderConfiguration(string! displayName, params string![]! projectExtensions) -> void
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestResultReport
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestResultReport.<Clone>$() -> OpenDevelop.Extensibility.Testing.TestResultReport!
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestResultReport.Deconstruct(out string! TestId, out OpenDevelop.Extensibility.Testing.TestOutcome Outcome) -> void
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestResultReport.Duration.get -> System.TimeSpan?
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestResultReport.Duration.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestResultReport.Equals(OpenDevelop.Extensibility.Testing.TestResultReport? other) -> bool
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestResultReport.FilePath.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestResultReport.FilePath.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestResultReport.Line.get -> int
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestResultReport.Line.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestResultReport.Message.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestResultReport.Message.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestResultReport.Outcome.get -> OpenDevelop.Extensibility.Testing.TestOutcome
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestResultReport.Outcome.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestResultReport.StackTrace.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestResultReport.StackTrace.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestResultReport.TestId.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestResultReport.TestId.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestResultReport.TestResultReport(string! TestId, OpenDevelop.Extensibility.Testing.TestOutcome Outcome) -> void
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestRunContext
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestRunContext.<Clone>$() -> OpenDevelop.Extensibility.Testing.TestRunContext!
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestRunContext.Debug.get -> bool
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestRunContext.Debug.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestRunContext.Deconstruct(out string! ProjectPath, out System.Collections.Generic.IReadOnlyList<string!>! TestIds, out bool Debug, out OpenDevelop.Extensibility.Testing.ITestResultSink! Results) -> void
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestRunContext.Equals(OpenDevelop.Extensibility.Testing.TestRunContext? other) -> bool
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestRunContext.ProjectPath.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestRunContext.ProjectPath.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestRunContext.Results.get -> OpenDevelop.Extensibility.Testing.ITestResultSink!
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestRunContext.Results.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestRunContext.TestIds.get -> System.Collections.Generic.IReadOnlyList<string!>!
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestRunContext.TestIds.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestRunContext.TestRunContext(string! ProjectPath, System.Collections.Generic.IReadOnlyList<string!>! TestIds, bool Debug, OpenDevelop.Extensibility.Testing.ITestResultSink! Results) -> void
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestingExtensibility
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestingExtensibility.InvalidateTestsAsync(string! projectPath, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+[ODEXT003]OpenDevelop.Extensibility.Testing.TestingExtensibilityExtensions
+[ODEXT003]abstract OpenDevelop.Extensibility.Testing.TestProvider.DiscoverTestsAsync(OpenDevelop.Extensibility.Testing.TestDiscoveryContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Testing.TestItem!>!>!
+[ODEXT003]abstract OpenDevelop.Extensibility.Testing.TestProvider.RunTestsAsync(OpenDevelop.Extensibility.Testing.TestRunContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+[ODEXT003]abstract OpenDevelop.Extensibility.Testing.TestProvider.TestProviderConfiguration.get -> OpenDevelop.Extensibility.Testing.TestProviderConfiguration!
+[ODEXT003]override OpenDevelop.Extensibility.Testing.TestDiscoveryContext.Equals(object? obj) -> bool
+[ODEXT003]override OpenDevelop.Extensibility.Testing.TestDiscoveryContext.GetHashCode() -> int
+[ODEXT003]override OpenDevelop.Extensibility.Testing.TestDiscoveryContext.ToString() -> string!
+[ODEXT003]override OpenDevelop.Extensibility.Testing.TestItem.Equals(object? obj) -> bool
+[ODEXT003]override OpenDevelop.Extensibility.Testing.TestItem.GetHashCode() -> int
+[ODEXT003]override OpenDevelop.Extensibility.Testing.TestItem.ToString() -> string!
+[ODEXT003]override OpenDevelop.Extensibility.Testing.TestResultReport.Equals(object? obj) -> bool
+[ODEXT003]override OpenDevelop.Extensibility.Testing.TestResultReport.GetHashCode() -> int
+[ODEXT003]override OpenDevelop.Extensibility.Testing.TestResultReport.ToString() -> string!
+[ODEXT003]override OpenDevelop.Extensibility.Testing.TestRunContext.Equals(object? obj) -> bool
+[ODEXT003]override OpenDevelop.Extensibility.Testing.TestRunContext.GetHashCode() -> int
+[ODEXT003]override OpenDevelop.Extensibility.Testing.TestRunContext.ToString() -> string!
+[ODEXT003]static OpenDevelop.Extensibility.Testing.TestDiscoveryContext.operator !=(OpenDevelop.Extensibility.Testing.TestDiscoveryContext? left, OpenDevelop.Extensibility.Testing.TestDiscoveryContext? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Testing.TestDiscoveryContext.operator ==(OpenDevelop.Extensibility.Testing.TestDiscoveryContext? left, OpenDevelop.Extensibility.Testing.TestDiscoveryContext? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Testing.TestItem.operator !=(OpenDevelop.Extensibility.Testing.TestItem? left, OpenDevelop.Extensibility.Testing.TestItem? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Testing.TestItem.operator ==(OpenDevelop.Extensibility.Testing.TestItem? left, OpenDevelop.Extensibility.Testing.TestItem? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Testing.TestResultReport.operator !=(OpenDevelop.Extensibility.Testing.TestResultReport? left, OpenDevelop.Extensibility.Testing.TestResultReport? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Testing.TestResultReport.operator ==(OpenDevelop.Extensibility.Testing.TestResultReport? left, OpenDevelop.Extensibility.Testing.TestResultReport? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Testing.TestRunContext.operator !=(OpenDevelop.Extensibility.Testing.TestRunContext? left, OpenDevelop.Extensibility.Testing.TestRunContext? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Testing.TestRunContext.operator ==(OpenDevelop.Extensibility.Testing.TestRunContext? left, OpenDevelop.Extensibility.Testing.TestRunContext? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Testing.TestingExtensibilityExtensions.Testing(this OpenDevelop.Extensibility.OpenDevelopExtensibility! extensibility) -> OpenDevelop.Extensibility.Testing.TestingExtensibility!

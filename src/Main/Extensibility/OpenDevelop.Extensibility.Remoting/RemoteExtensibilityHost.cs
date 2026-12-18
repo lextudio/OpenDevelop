@@ -447,6 +447,12 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task RemoveStatusBarItemAsync(string id, CancellationToken cancellationToken)
 			=> Call(() => server.RemoveStatusBarItemAsync(id, cancellationToken));
 
+		public Task ReportTestRunEventAsync(TestRunEventInfo runEvent, CancellationToken cancellationToken)
+			=> Call(() => server.ReportTestRunEventAsync(runEvent, cancellationToken));
+
+		public Task InvalidateTestsAsync(string projectPath, CancellationToken cancellationToken)
+			=> Call(() => server.InvalidateTestsAsync(projectPath, cancellationToken));
+
 		public Task AttachDebuggerAsync(int processId, CancellationToken cancellationToken)
 			=> Call(() => server.AttachDebuggerAsync(processId, cancellationToken));
 

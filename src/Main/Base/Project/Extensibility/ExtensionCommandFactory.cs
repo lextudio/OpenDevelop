@@ -429,6 +429,37 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			await provider.LaunchAsync(context, cancellationToken).ConfigureAwait(false);
 		}
 
+		/// <summary>Asks the test provider <paramref name="type"/> for a project's tests, in process or in the extension's add-in host process.</summary>
+		public async Task<IReadOnlyList<OpenDevelop.Extensibility.Testing.TestItem>> DiscoverTestsAsync(Type type, OpenDevelop.Extensibility.Testing.TestDiscoveryContext context, CancellationToken cancellationToken)
+		{
+			CheckSource(type, typeof(OpenDevelop.Extensibility.Testing.TestProvider));
+			ArgumentNullException.ThrowIfNull(context);
+			if (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)) {
+				RemoteExtension remote = remotes.GetOrAdd(type.Assembly, a => new RemoteExtension(this, a));
+				ExtensionProcessHost process = await remote.GetProcessAsync().ConfigureAwait(false);
+				return await process.DiscoverTestsWithAsync(type.FullName, context.ProjectPath, cancellationToken).ConfigureAwait(false);
+			}
+			var provider = await GetSharedPartAsync(type, cancellationToken).ConfigureAwait(false);
+			return await OpenDevelop.Extensibility.Hosting.ExtensibilityHosting.DiscoverTestsAsync(provider, context.ProjectPath, cancellationToken).ConfigureAwait(false);
+		}
+
+		/// <summary>
+		/// Has the test provider <paramref name="type"/> run tests, in process or in the extension's add-in host process; its reports
+		/// come back through the host as events of <paramref name="runId"/>.
+		/// </summary>
+		public async Task RunTestsAsync(Type type, string runId, string projectPath, IReadOnlyList<string> testIds, bool debug, CancellationToken cancellationToken)
+		{
+			CheckSource(type, typeof(OpenDevelop.Extensibility.Testing.TestProvider));
+			if (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)) {
+				RemoteExtension remote = remotes.GetOrAdd(type.Assembly, a => new RemoteExtension(this, a));
+				ExtensionProcessHost process = await remote.GetProcessAsync().ConfigureAwait(false);
+				await process.RunTestsWithAsync(type.FullName, runId, projectPath, testIds, debug, cancellationToken).ConfigureAwait(false);
+				return;
+			}
+			var provider = await GetSharedPartAsync(type, cancellationToken).ConfigureAwait(false);
+			await OpenDevelop.Extensibility.Hosting.ExtensibilityHosting.RunTestsAsync(provider, runId, projectPath, testIds, debug, cancellationToken).ConfigureAwait(false);
+		}
+
 		static void CheckSource(Type type, Type kind)
 		{
 			if (type == null || !kind.IsAssignableFrom(type) || type.IsAbstract)

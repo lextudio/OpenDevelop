@@ -129,6 +129,12 @@ namespace OpenDevelop.Extensibility.Remoting
 		/// <summary>Offers a project start to the launcher <paramref name="launcherType"/> (its full type name); whether it took it over.</summary>
 		Task<bool> LaunchProjectWithAsync(string launcherType, Workspaces.ProjectLaunchContext context, CancellationToken cancellationToken);
 
+		/// <summary>Asks the test provider <paramref name="providerType"/> (its full type name) for a project's tests.</summary>
+		Task<IReadOnlyList<Testing.TestItem>> DiscoverTestsWithAsync(string providerType, string projectPath, CancellationToken cancellationToken);
+
+		/// <summary>Has the test provider <paramref name="providerType"/> run tests, reporting them to the host as events of <paramref name="runId"/>.</summary>
+		Task RunTestsWithAsync(string providerType, string runId, string projectPath, IReadOnlyList<string> testIds, bool debug, CancellationToken cancellationToken);
+
 		/// <summary>Has the debug configuration provider <paramref name="providerType"/> (its full type name) debug a launch.json configuration.</summary>
 		Task LaunchDebugConfigurationWithAsync(string providerType, Shell.DebugConfigurationContext context, CancellationToken cancellationToken);
 
@@ -530,6 +536,21 @@ namespace OpenDevelop.Extensibility.Remoting
 				throw new ArgumentException(launcherType + " is not an extension project launcher.");
 			var launcher = (Workspaces.ProjectLauncher)await GetSharedPartAsync(type).ConfigureAwait(false);
 			return await launcher.LaunchAsync(context, cancellationToken).ConfigureAwait(false);
+		}
+
+		public async Task<IReadOnlyList<Testing.TestItem>> DiscoverTestsWithAsync(string providerType, string projectPath, CancellationToken cancellationToken)
+			=> await ExtensibilityHosting.DiscoverTestsAsync(await GetTestProviderAsync(providerType).ConfigureAwait(false), projectPath, cancellationToken).ConfigureAwait(false);
+
+		public async Task RunTestsWithAsync(string providerType, string runId, string projectPath, IReadOnlyList<string> testIds, bool debug, CancellationToken cancellationToken)
+			=> await ExtensibilityHosting.RunTestsAsync(await GetTestProviderAsync(providerType).ConfigureAwait(false), runId, projectPath, testIds, debug, cancellationToken).ConfigureAwait(false);
+
+		async Task<ExtensionPart> GetTestProviderAsync(string providerType)
+		{
+			Type type = assembly.GetType(providerType, throwOnError: false)
+				?? throw new ArgumentException($"{assembly.GetName().Name} has no type {providerType}.");
+			if (!typeof(Testing.TestProvider).IsAssignableFrom(type) || type.IsAbstract)
+				throw new ArgumentException(providerType + " is not an extension test provider.");
+			return await GetSharedPartAsync(type).ConfigureAwait(false);
 		}
 
 		public async Task LaunchDebugConfigurationWithAsync(string providerType, Shell.DebugConfigurationContext context, CancellationToken cancellationToken)

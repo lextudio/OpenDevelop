@@ -86,6 +86,8 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task SetLanguageServerSettingsAsync(string languageId, string settings, CancellationToken cancellationToken);
 		Task SetStatusBarItemAsync(StatusBarItemInfo item, CancellationToken cancellationToken);
 		Task RemoveStatusBarItemAsync(string id, CancellationToken cancellationToken);
+		Task ReportTestRunEventAsync(TestRunEventInfo runEvent, CancellationToken cancellationToken);
+		Task InvalidateTestsAsync(string projectPath, CancellationToken cancellationToken);
 		Task AttachDebuggerAsync(int processId, CancellationToken cancellationToken);
 		Task StartDebugAdapterAsync(Shell.DebugAdapterLaunch launch, CancellationToken cancellationToken);
 		Task<string?> ShowFolderPickerAsync(string title, string? initialDirectory, CancellationToken cancellationToken);
