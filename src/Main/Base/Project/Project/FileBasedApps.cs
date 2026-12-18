@@ -3,12 +3,16 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using ICSharpCode.AvalonEdit.Highlighting;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Commands;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Project.Sdk;
+using ICSharpCode.SharpDevelop.Workbench;
 
 namespace ICSharpCode.SharpDevelop.Project
 {
@@ -203,6 +207,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				return false;
 			}
 			Building = file;
+			TaskService.ClearExceptCommentTasks();
 			return true;
 		}
 
@@ -210,7 +215,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		{
 			try {
 				if (!await BuildAsync(file, sdk, rebuild).ConfigureAwait(false))
-					await SD.MainThread.InvokeAsync(() => SD.MessageService.ShowError("Building " + Path.GetFileName(file) + " failed; the Build output says why.")).ConfigureAwait(false);
+					await ReportFailureAsync(file).ConfigureAwait(false);
 			} catch (Exception ex) {
 				LoggingService.Warn("Could not build " + file + ".", ex);
 				SD.MainThread.InvokeAsync(() => SD.MessageService.ShowError("Could not build " + Path.GetFileName(file) + ": " + ex.Message)).FireAndForget();
@@ -224,12 +229,88 @@ namespace ICSharpCode.SharpDevelop.Project
 		static async Task<bool> BuildAsync(string file, DotNetSdkInfo sdk, bool rebuild)
 		{
 			try {
-				using var build = new ProcessRunner { WorkingDirectory = Path.GetDirectoryName(file) };
+				string directory = Path.GetDirectoryName(file);
+				using var build = new ProcessRunner { WorkingDirectory = directory };
 				foreach (var variable in DotNetSdkService.GetEnvironmentVariablesFor(sdk))
 					build.EnvironmentVariables[variable.Key] = variable.Value;
-				return await build.RunInOutputPadAsync(TaskService.BuildMessageViewCategory, sdk.DotnetExecutablePath, BuildArguments(file, rebuild).ToArray()).ConfigureAwait(false) == 0;
+				var output = new CapturingOutputCategory(TaskService.BuildMessageViewCategory);
+				bool succeeded = await build.RunInOutputPadAsync(output, sdk.DotnetExecutablePath, BuildArguments(file, rebuild).ToArray()).ConfigureAwait(false) == 0;
+				var errors = ParseBuildOutput(output.Text, directory);
+				await SD.MainThread.InvokeAsync(() => {
+					foreach (var error in errors)
+						TaskService.Add(new SDTask(error));
+					if (errors.Any(error => !error.IsWarning))
+						SD.Workbench.GetPad("ICSharpCode.SharpDevelop.Gui.ErrorListPad")?.BringPadToFront();
+				}).ConfigureAwait(false);
+				return succeeded;
 			} finally {
 				await SD.MainThread.InvokeAsync(() => { Building = null; }).ConfigureAwait(false);
+			}
+		}
+
+		/// <summary>Tells the user a build failed, unless the Error List already lists why.</summary>
+		static Task ReportFailureAsync(string file) => SD.MainThread.InvokeAsync(() => {
+			if (!TaskService.Tasks.Any(task => task.TaskType == TaskType.Error))
+				SD.MessageService.ShowError("Building " + Path.GetFileName(file) + " failed; the Build output says why.");
+		});
+
+		/// <summary>
+		/// MSBuild's canonical messages: <c>origin(line,column): error CODE: text [project]</c>, where the position, the code and
+		/// the project are optional and the origin may be a tool name instead of a file.
+		/// </summary>
+		static readonly Regex CanonicalMessage = new(
+			@"^\s*(?<origin>.+?)(?:\((?<line>\d+)(?:,(?<column>\d+))?(?:,\d+,\d+)?\))?\s*:\s*(?<category>error|warning)(?:\s+(?<code>[A-Za-z]+\d+))?\s*:\s*(?<text>.*?)(?:\s+\[[^\]]+\])?\s*$",
+			RegexOptions.CultureInvariant);
+
+		/// <summary>
+		/// The errors and warnings in <c>dotnet build</c>'s console <paramref name="output"/>, each once (MSBuild may repeat them in a
+		/// summary), for the Error List. A relative origin is taken from <paramref name="directory"/>; an origin that is not a file
+		/// path (a tool name such as <c>CSC</c>) gives no location.
+		/// </summary>
+		public static IReadOnlyList<BuildError> ParseBuildOutput(string output, string directory)
+		{
+			var errors = new List<BuildError>();
+			var seen = new HashSet<string>(StringComparer.Ordinal);
+			foreach (var line in (output ?? string.Empty).Split('\n')) {
+				var match = CanonicalMessage.Match(line.TrimEnd('\r'));
+				if (!match.Success || !seen.Add(match.Value.Trim()))
+					continue;
+				string origin = match.Groups["origin"].Value.Trim();
+				bool isFile = match.Groups["line"].Success || origin.IndexOfAny(new[] { '/', '\\' }) >= 0 || Path.HasExtension(origin);
+				string fileName = isFile ? (Path.IsPathRooted(origin) || directory == null ? origin : Path.GetFullPath(Path.Combine(directory, origin))) : string.Empty;
+				errors.Add(new BuildError(fileName,
+					match.Groups["line"].Success ? int.Parse(match.Groups["line"].Value) : -1,
+					match.Groups["column"].Success ? int.Parse(match.Groups["column"].Value) : -1,
+					match.Groups["code"].Value, match.Groups["text"].Value) {
+					IsWarning = match.Groups["category"].Value == "warning",
+				});
+			}
+			return errors;
+		}
+
+		/// <summary>Writes to the Build output and keeps a copy of the text, which <see cref="ParseBuildOutput"/> reads.</summary>
+		sealed class CapturingOutputCategory : IOutputCategory
+		{
+			readonly IOutputCategory inner;
+			readonly StringBuilder text = new();
+
+			public CapturingOutputCategory(IOutputCategory inner) => this.inner = inner;
+
+			public string Text { get { lock (text) return text.ToString(); } }
+			public string DisplayName => inner.DisplayName;
+			public void Activate(bool bringPadToFront = false) => inner.Activate(bringPadToFront);
+			public void Clear() => inner.Clear();
+
+			public void AppendText(RichText richText)
+			{
+				lock (text) text.Append(richText.Text);
+				inner.AppendText(richText);
+			}
+
+			public void AppendLine(RichText richText)
+			{
+				lock (text) text.Append(richText.Text).Append('\n');
+				inner.AppendLine(richText);
 			}
 		}
 
@@ -265,7 +346,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			try {
 				// First, so that it always releases the build claim TryDebug made.
 				if (!await BuildAsync(file, sdk, rebuild: false).ConfigureAwait(false)) {
-					await SD.MainThread.InvokeAsync(() => SD.MessageService.ShowError("Building " + name + " failed; the Build output says why.")).ConfigureAwait(false);
+					await ReportFailureAsync(file).ConfigureAwait(false);
 					return;
 				}
 				var environment = DotNetSdkService.GetEnvironmentVariablesFor(sdk);

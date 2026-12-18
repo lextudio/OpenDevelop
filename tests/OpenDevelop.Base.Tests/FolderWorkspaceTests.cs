@@ -154,6 +154,32 @@ public sealed class FolderWorkspaceTests
     }
 
     [Fact]
+    public void BuildOutputErrorsAndWarningsGoToTheErrorList()
+    {
+        // What `dotnet build app.cs` printed (SDK 11.0.100), and an MSBuild summary repeating one line with its project.
+        string output = string.Join("\n",
+            "/w/app.cs> /usr/local/share/dotnet/dotnet build /w/app.cs",
+            "  Determining projects to restore...",
+            "  Restored /w/app.cs.csproj (in 193 ms).",
+            "/w/app.cs(3,19): error CS0103: The name 'missing' does not exist in the current context",
+            "/w/app.cs(2,5): warning CS0219: The variable 'unused' is assigned but its value is never used\r",
+            "/sdk/Microsoft.NET.TargetFrameworkInference.targets(195,5): error NETSDK1045: The current .NET SDK does not support targeting .NET 99.0.",
+            "CSC : error CS2001: Source file 'gone.cs' could not be found. [/w/app.cs.csproj]",
+            "lib/helper.cs(7): warning CS8602: Dereference of a possibly null reference.",
+            "    /w/app.cs(3,19): error CS0103: The name 'missing' does not exist in the current context",
+            "Build FAILED.");
+        var errors = FileBasedAppRunner.ParseBuildOutput(output, "/w");
+
+        Assert.Equal([
+            ("/w/app.cs", 3, 19, "CS0103", "The name 'missing' does not exist in the current context", false),
+            ("/w/app.cs", 2, 5, "CS0219", "The variable 'unused' is assigned but its value is never used", true),
+            ("/sdk/Microsoft.NET.TargetFrameworkInference.targets", 195, 5, "NETSDK1045", "The current .NET SDK does not support targeting .NET 99.0.", false),
+            ("", -1, -1, "CS2001", "Source file 'gone.cs' could not be found.", false),
+            (Path.GetFullPath("/w/lib/helper.cs"), 7, -1, "CS8602", "Dereference of a possibly null reference.", true),
+        ], errors.Select(e => (e.FileName, e.Line, e.Column, e.ErrorCode, e.ErrorText, e.IsWarning)));
+    }
+
+    [Fact]
     public void RunApiAnswersAreReadIntoTheProgramToDebug()
     {
         const string file = "/work/tools/app.cs";

@@ -28,7 +28,10 @@ is compiled unless `#:include` adds others. References: <https://learn.microsoft
     `TrustCapability.RunProgram`: `#:package` restores and `#:sdk` imports MSBuild logic.
 - **Build menu.** With an app in the active editor, Build > Build File-Based App runs `dotnet build <app>` (Rebuild adds
   `--no-incremental`) into the Build output, with the same SDK and trust rules as F5 (`FileBasedAppRunner.TryBuild`); one
-  app build runs at a time. The items show only for an app (context key `OpenDevelop.ActiveFileBasedApp`).
+  app build runs at a time. The items show only for an app (context key `OpenDevelop.ActiveFileBasedApp`). The build's
+  errors and warnings go to the Error List (`FileBasedAppRunner.ParseBuildOutput` reads MSBuild's canonical
+  `file(line,column): error CODE: text` lines from the console output), which comes to the front when there is an error;
+  F5 does the same.
 - **Editor analysis.** A loose `.cs` file that is an app (the same `#!`/`#:` rule, checked on the editor's text, in
   `CSharpVBLanguageService.FileBasedPrograms.cs`) gets a Roslyn project of its own instead of joining the shared ad-hoc
   "OpenDevelop C#" library: an executable with the `FileBasedProgram` parser feature, nullable annotations and the SDK's
@@ -52,6 +55,5 @@ not a `RunCommand`.
 ## Not done yet
 
 - Before its first build an app sees only the .NET the Roslyn host runs on: its `#:package` types are errors until it is
-  built, and an edited directive is picked up at the next build. Build errors stay in the Build output; they are not
-  parsed into the Error List.
+  built, and an edited directive is picked up at the next build.
 - Script arguments, `<app>.run.json` launch profiles, a New File template and Convert to Project (`dotnet project convert`).

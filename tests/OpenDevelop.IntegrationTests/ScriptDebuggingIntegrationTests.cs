@@ -134,6 +134,10 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
                 TimeSpan.FromMinutes(3), () => "Build File-Based App did not build the app: " + output);
             await WaitUntilAsync(async () => (tags = (await ide.InvokeAsync("od.editor.error-tags")).ToString()).Contains("builtOnly", StringComparison.Ordinal),
                 TimeSpan.FromSeconds(60), () => "The editor did not take the app's build into account: " + tags);
+            // The build's own warnings are in the Error List, at their place in the app.
+            var errorList = await ide.InvokeAsync("od.error-list");
+            Assert.Contains(errorList.GetProperty("tasks").EnumerateArray(), task => Text(task, "source") == "Build" && Text(task, "type") == "Warning"
+                && Text(task, "description").Contains("CS0219", StringComparison.Ordinal) && Text(task, "file") == app && task.GetProperty("line").GetInt32() == 9);
 
             await SetBreakpointAsync(app, 5);
             await AssertDebugMenuAsync(enabled: ["Run", "Run without debugger"], disabled: ["Continue debugging", "Step over", "Stop process"]);
