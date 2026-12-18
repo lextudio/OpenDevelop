@@ -38,17 +38,23 @@ namespace ICSharpCode.Core
 	public class WeakCollection<T> : IEnumerable<T> where T : class
 	{
 		readonly List<WeakReference> innerList = new List<WeakReference>();
+		// The size at which Add next drops the collected entries.
+		int sweepAt = 32;
 		
 		/// <summary>
-		/// Adds an element to the collection. Runtime: O(n).
+		/// Adds an element to the collection. Runtime: O(1) amortized.
 		/// </summary>
 		public void Add(T item)
 		{
 			if (item == null)
 				throw new ArgumentNullException("item");
 			CheckNoEnumerator();
-			if (innerList.Count == innerList.Capacity || (innerList.Count % 32) == 31)
+			// Swept when the list has doubled since the last sweep, not every 32 adds: that scan of the whole list made
+			// adding n items quadratic (4.3 s of UI thread for the anchors of one file's 78,000 diagnostics).
+			if (innerList.Count >= sweepAt) {
 				innerList.RemoveAll(delegate(WeakReference r) { return !r.IsAlive; });
+				sweepAt = Math.Max(32, innerList.Count * 2);
+			}
 			innerList.Add(new WeakReference(item));
 		}
 		
@@ -57,8 +63,9 @@ namespace ICSharpCode.Core
 		/// </summary>
 		public void Clear()
 		{
-			innerList.Clear();
 			CheckNoEnumerator();
+			innerList.Clear();
+			sweepAt = 32;
 		}
 		
 		/// <summary>
