@@ -212,6 +212,7 @@ namespace ICSharpCode.Core.Presentation
 			// image library has them (call tree, function, thread, filter, find) and the nearest
 			// neighbour where it has none (flame graph, just my code, blocked samples).
 			{ "Profiler.CallTree", "Resources/VS2026/TreeView/TreeView_16x.xaml" },
+			{ "Profiler.BottomUp", "Resources/VS2026/CallFrom/CallFrom_16x.xaml" },
 			{ "Profiler.Functions", "Resources/VS2026/Method/Method_16x.xaml" },
 			{ "Profiler.CallerCallee", "Resources/VS2026/Relationship/Relationship_16x.xaml" },
 			{ "Profiler.FlameGraph", "Resources/VS2026/Timeline/Timeline_16x.xaml" },

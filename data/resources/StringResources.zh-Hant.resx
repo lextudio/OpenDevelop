@@ -11707,4 +11707,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.OrganizeImportsOnSave" xml:space="preserve">
     <value>在「儲存」和「全部儲存」時移除及排序 using (C#、Visual Basic)</value>
   </data>
+  <data name="AddIns.Profiler.Report.BottomUp" xml:space="preserve">
+    <value>由下而上</value>
+  </data>
 </root>

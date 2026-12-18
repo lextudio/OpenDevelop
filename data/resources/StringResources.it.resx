@@ -11749,4 +11749,7 @@ Ogni traduzione viene contrassegnata come da verificare.</value>
   <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.OrganizeImportsOnSave" xml:space="preserve">
     <value>Rimuovi e ordina le direttive using con Salva e Salva tutto (C#, Visual Basic)</value>
   </data>
+  <data name="AddIns.Profiler.Report.BottomUp" xml:space="preserve">
+    <value>Dal basso verso l'alto</value>
+  </data>
 </root>

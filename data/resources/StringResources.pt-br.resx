@@ -11724,4 +11724,7 @@ Todas as traduções são marcadas como a confirmar.</value>
   <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.OrganizeImportsOnSave" xml:space="preserve">
     <value>Remover e classificar usings ao Salvar e Salvar Tudo (C#, Visual Basic)</value>
   </data>
+  <data name="AddIns.Profiler.Report.BottomUp" xml:space="preserve">
+    <value>De baixo para cima</value>
+  </data>
 </root>

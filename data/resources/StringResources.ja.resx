@@ -11746,4 +11746,7 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.OrganizeImportsOnSave" xml:space="preserve">
     <value>[保存] と [すべて保存] で using を削除して並べ替える (C#、Visual Basic)</value>
   </data>
+  <data name="AddIns.Profiler.Report.BottomUp" xml:space="preserve">
+    <value>ボトムアップ</value>
+  </data>
 </root>

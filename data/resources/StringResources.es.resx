@@ -11749,4 +11749,7 @@ Todas las traducciones se marcan como sin confirmar.</value>
   <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.OrganizeImportsOnSave" xml:space="preserve">
     <value>Quitar y ordenar instrucciones using al Guardar y Guardar todo (C#, Visual Basic)</value>
   </data>
+  <data name="AddIns.Profiler.Report.BottomUp" xml:space="preserve">
+    <value>De abajo arriba</value>
+  </data>
 </root>

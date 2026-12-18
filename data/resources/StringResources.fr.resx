@@ -11726,4 +11726,7 @@ Chaque traduction est marquée comme étant à vérifier.</value>
   <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.OrganizeImportsOnSave" xml:space="preserve">
     <value>Supprimer et trier les directives using lors de Enregistrer et Enregistrer tout (C#, Visual Basic)</value>
   </data>
+  <data name="AddIns.Profiler.Report.BottomUp" xml:space="preserve">
+    <value>Ascendant</value>
+  </data>
 </root>

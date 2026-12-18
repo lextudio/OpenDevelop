@@ -11747,4 +11747,7 @@ Acordă încredere folderului doar dacă știi de unde provine.</value>
   <data name="Output.WinForms.HostRecovered" xml:space="preserve">
     <value>Gazda de design a fost recuperată pentru {0}</value>
   </data>
+  <data name="AddIns.Profiler.Report.BottomUp" xml:space="preserve">
+    <value>De jos în sus</value>
+  </data>
 </root>

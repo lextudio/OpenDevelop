@@ -11294,6 +11294,9 @@ Every translation is marked to be checked by you.</value>
   <data name="AddIns.Profiler.Report.Back" xml:space="preserve">
     <value>Back</value>
   </data>
+  <data name="AddIns.Profiler.Report.BottomUp" xml:space="preserve">
+    <value>Bottom-Up</value>
+  </data>
   <data name="AddIns.Profiler.Report.CalledFunctions" xml:space="preserve">
     <value>Called Functions</value>
   </data>

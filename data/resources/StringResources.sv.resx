@@ -11743,4 +11743,7 @@ Varje översättning markeras med att den behöver granskas.</value>
   <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.OrganizeImportsOnSave" xml:space="preserve">
     <value>Ta bort och sortera using-direktiv vid Spara och Spara alla (C#, Visual Basic)</value>
   </data>
+  <data name="AddIns.Profiler.Report.BottomUp" xml:space="preserve">
+    <value>Nedifrån och upp</value>
+  </data>
 </root>

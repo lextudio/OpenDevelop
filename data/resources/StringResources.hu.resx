@@ -11746,4 +11746,7 @@ Minden fordítás ellenőrizendő jelölést kap.</value>
   <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.OrganizeImportsOnSave" xml:space="preserve">
     <value>Using direktívák eltávolítása és rendezése Mentéskor és Az összes mentésekor (C#, Visual Basic)</value>
   </data>
+  <data name="AddIns.Profiler.Report.BottomUp" xml:space="preserve">
+    <value>Alulról felfelé</value>
+  </data>
 </root>

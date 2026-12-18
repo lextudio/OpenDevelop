@@ -11747,4 +11747,7 @@ Każde tłumaczenie zostanie oznaczone do sprawdzenia.</value>
   <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.OrganizeImportsOnSave" xml:space="preserve">
     <value>Usuń i posortuj dyrektywy using przy Zapisz i Zapisz wszystko (C#, Visual Basic)</value>
   </data>
+  <data name="AddIns.Profiler.Report.BottomUp" xml:space="preserve">
+    <value>Od dołu do góry</value>
+  </data>
 </root>

@@ -11733,4 +11733,7 @@ Každý překlad bude označen k ověření.</value>
   <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.OrganizeImportsOnSave" xml:space="preserve">
     <value>Odebrat a seřadit direktivy using při Uložit a Uložit vše (C#, Visual Basic)</value>
   </data>
+  <data name="AddIns.Profiler.Report.BottomUp" xml:space="preserve">
+    <value>Zdola nahoru</value>
+  </data>
 </root>

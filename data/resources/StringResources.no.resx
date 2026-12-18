@@ -11735,4 +11735,7 @@ Alle oversettelser merkes med at de må kontrolleres.</value>
   <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.OrganizeImportsOnSave" xml:space="preserve">
     <value>Fjern og sorter using-direktiver ved Lagre og Lagre alle (C#, Visual Basic)</value>
   </data>
+  <data name="AddIns.Profiler.Report.BottomUp" xml:space="preserve">
+    <value>Nedenfra og opp</value>
+  </data>
 </root>

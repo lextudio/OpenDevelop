@@ -11739,4 +11739,7 @@ Elke vertaling wordt gemarkeerd als te controleren.</value>
   <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.OrganizeImportsOnSave" xml:space="preserve">
     <value>Using-instructies verwijderen en sorteren bij Opslaan en Alles opslaan (C#, Visual Basic)</value>
   </data>
+  <data name="AddIns.Profiler.Report.BottomUp" xml:space="preserve">
+    <value>Van onder naar boven</value>
+  </data>
 </root>

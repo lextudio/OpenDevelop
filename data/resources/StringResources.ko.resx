@@ -11739,4 +11739,7 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.OrganizeImportsOnSave" xml:space="preserve">
     <value>저장 및 모두 저장 시 using 제거 및 정렬 (C#, Visual Basic)</value>
   </data>
+  <data name="AddIns.Profiler.Report.BottomUp" xml:space="preserve">
+    <value>상향식</value>
+  </data>
 </root>

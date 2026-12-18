@@ -11741,4 +11741,7 @@ Jokainen käännös merkitään vahvistamattomaksi.</value>
   <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.OrganizeImportsOnSave" xml:space="preserve">
     <value>Poista ja lajittele using-direktiivit Tallenna- ja Tallenna kaikki -toiminnoissa (C#, Visual Basic)</value>
   </data>
+  <data name="AddIns.Profiler.Report.BottomUp" xml:space="preserve">
+    <value>Alhaalta ylös</value>
+  </data>
 </root>
