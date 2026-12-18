@@ -344,6 +344,27 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		protected override bool Rebuild => true;
 	}
 
+	/// <summary>
+	/// Debug > File-Based App Launch Settings: opens <c>&lt;name&gt;.run.json</c>, which gives the app in the active editor its
+	/// command line arguments and environment variables for F5 and Ctrl+F5, like a project's Debug properties.
+	/// </summary>
+	[Contribution]
+	public sealed class EditFileBasedAppLaunchSettings : MainThreadCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings}") {
+			Placements = [CommandPlacement.KnownPlacements.DebugMenu.WithPriority(900).WithVisibleWhen(ShellExtension.FileBasedAppActive)],
+			ItemId = "File-based app launch settings",
+			EnabledWhen = ShellExtension.FileBasedAppActive,
+		};
+
+		protected override void Run(IClientContext context)
+		{
+			string file = ICSharpCode.SharpDevelop.Extensibility.ShellContextKey.ActiveFileBasedAppFile();
+			if (file != null)
+				FileBasedAppRunner.TryEditLaunchSettings(file);
+		}
+	}
+
 	/// <summary><see cref="BuildProject"/> in the project's own context menu, whose label need not name the project.</summary>
 	[Contribution]
 	public sealed class BuildProjectFromContextMenu : BuildProject

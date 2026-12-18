@@ -147,6 +147,22 @@ public sealed class FolderWorkspaceTests
     }
 
     [Fact]
+    public void LaunchSettingsAreTheRunJsonBesideTheAppWithOneProjectProfile()
+    {
+        string app = Path.Combine(Path.GetTempPath(), "tool \"x\".cs");
+        Assert.Equal(Path.Combine(Path.GetTempPath(), "tool \"x\".run.json"), FileBasedAppRunner.LaunchSettingsFile(app));
+
+        // The shape the SDK reads (dotnet run --file and run-api take the first Project profile), named after the app.
+        using var settings = System.Text.Json.JsonDocument.Parse(FileBasedAppRunner.LaunchSettingsTemplate(app));
+        var profiles = settings.RootElement.GetProperty("profiles").EnumerateObject().ToArray();
+        var profile = Assert.Single(profiles);
+        Assert.Equal("tool \"x\"", profile.Name);
+        Assert.Equal("Project", profile.Value.GetProperty("commandName").GetString());
+        Assert.Equal("", profile.Value.GetProperty("commandLineArgs").GetString());
+        Assert.Equal(System.Text.Json.JsonValueKind.Object, profile.Value.GetProperty("environmentVariables").ValueKind);
+    }
+
+    [Fact]
     public void BuildAndRebuildRunDotnetBuildOnTheApp()
     {
         Assert.Equal(["build", "/w/app.cs"], FileBasedAppRunner.BuildArguments("/w/app.cs", rebuild: false));

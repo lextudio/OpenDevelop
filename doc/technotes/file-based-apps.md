@@ -32,6 +32,11 @@ is compiled unless `#:include` adds others. References: <https://learn.microsoft
   errors and warnings go to the Error List (`FileBasedAppRunner.ParseBuildOutput` reads MSBuild's canonical
   `file(line,column): error CODE: text` lines from the console output), which comes to the front when there is an error;
   F5 does the same.
+- **Arguments and environment.** The SDK reads `<name>.run.json` beside the app, a `launchSettings.json` whose first
+  `Project` profile gives `commandLineArgs` and `environmentVariables`, for both `dotnet run --file` and `dotnet run-api`,
+  so Ctrl+F5 and F5 pass them with no IDE setting of their own. Debug > File-Based App Launch Settings
+  (`FileBasedAppRunner.TryEditLaunchSettings`) opens that file, writing a one-profile template named after the app first
+  when there is none.
 - **Editor analysis.** A loose `.cs` file that is an app (the same `#!`/`#:` rule, checked on the editor's text, in
   `CSharpVBLanguageService.FileBasedPrograms.cs`) gets a Roslyn project of its own instead of joining the shared ad-hoc
   "OpenDevelop C#" library: an executable with the `FileBasedProgram` parser feature, nullable annotations and the SDK's
@@ -56,4 +61,5 @@ not a `RunCommand`.
 
 - Before its first build an app sees only the .NET the Roslyn host runs on: its `#:package` types are errors until it is
   built, and an edited directive is picked up at the next build.
-- Script arguments, `<app>.run.json` launch profiles, a New File template and Convert to Project (`dotnet project convert`).
+- Choosing among several launch profiles (the SDK takes the first one), a New File template and Convert to Project
+  (`dotnet project convert`).

@@ -175,6 +175,51 @@ namespace ICSharpCode.SharpDevelop.Project
 			return true;
 		}
 
+		/// <summary>
+		/// The launch settings of <paramref name="file"/>: <c>&lt;name&gt;.run.json</c> beside it, a <c>launchSettings.json</c>
+		/// whose first <c>Project</c> profile gives the app's command line arguments and environment variables. The SDK reads it
+		/// for both <c>dotnet run --file</c> (Ctrl+F5) and <c>dotnet run-api</c> (F5), so the IDE keeps no arguments of its own.
+		/// </summary>
+		public static string LaunchSettingsFile(string file) => Path.ChangeExtension(file, ".run.json");
+
+		/// <summary>What <see cref="TryEditLaunchSettings"/> writes when <paramref name="file"/> has no launch settings yet.</summary>
+		public static string LaunchSettingsTemplate(string file)
+		{
+			string name = JsonSerializer.Serialize(Path.GetFileNameWithoutExtension(file));
+			return "{\n"
+				+ "  \"$schema\": \"https://json.schemastore.org/launchsettings.json\",\n"
+				+ "  \"profiles\": {\n"
+				+ "    " + name + ": {\n"
+				+ "      \"commandName\": \"Project\",\n"
+				+ "      \"commandLineArgs\": \"\",\n"
+				+ "      \"environmentVariables\": {}\n"
+				+ "    }\n"
+				+ "  }\n"
+				+ "}\n";
+		}
+
+		/// <summary>
+		/// Debug menu: opens the launch settings of <paramref name="file"/> in the editor, first writing
+		/// <see cref="LaunchSettingsTemplate"/> when there are none. Opening runs nothing, so it needs no trust.
+		/// </summary>
+		public static bool TryEditLaunchSettings(string file)
+		{
+			SD.MainThread.VerifyAccess();
+			string settings = LaunchSettingsFile(file);
+			try {
+				if (!File.Exists(settings))
+					using (var stream = new FileStream(settings, FileMode.CreateNew, FileAccess.Write))
+					using (var writer = new StreamWriter(stream, new UTF8Encoding(false)))
+						writer.Write(LaunchSettingsTemplate(file));
+			} catch (IOException) when (File.Exists(settings)) {
+				// Written meanwhile by someone else: open theirs.
+			} catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) {
+				SD.MessageService.ShowError("Could not create " + Path.GetFileName(settings) + ": " + ex.Message);
+				return false;
+			}
+			return SD.FileService.OpenFile(FileName.Create(settings)) != null;
+		}
+
 		/// <summary>The arguments of <c>dotnet build</c> for <paramref name="file"/>; a rebuild ignores what an earlier build left.</summary>
 		public static IReadOnlyList<string> BuildArguments(string file, bool rebuild)
 			=> rebuild ? new[] { "build", file, "--no-incremental" } : new[] { "build", file };

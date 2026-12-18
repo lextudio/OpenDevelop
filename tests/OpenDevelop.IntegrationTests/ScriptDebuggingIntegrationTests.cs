@@ -102,7 +102,7 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
             "#!/usr/bin/env -S dotnet --",
             "#:property Nullable=enable",
             "#:property DefineConstants=ODFBA_BUILT",     // known to the editor only from the app's build (csc.rsp)
-            "int left = 2, right = 3;",
+            "int left = args.Length, right = 3;",         // 2 only with the arguments of the app's launch settings
             "int sum = left + right;",                    // 5: breakpoint
             "Console.WriteLine($\"total={sum}\");",
             "int unused = 0;",                            // CS0219: a warning only semantic analysis of the app gives
@@ -138,6 +138,18 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
             var errorList = await ide.InvokeAsync("od.error-list");
             Assert.Contains(errorList.GetProperty("tasks").EnumerateArray(), task => Text(task, "source") == "Build" && Text(task, "type") == "Warning"
                 && Text(task, "description").Contains("CS0219", StringComparison.Ordinal) && Text(task, "file") == app && task.GetProperty("line").GetInt32() == 9);
+
+            // Debug > File-Based App Launch Settings writes <name>.run.json and opens it; its arguments reach F5 and Ctrl+F5.
+            string settings = Path.Combine(folder, name + ".run.json");
+            var opened = await ide.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Debug", "File-based app launch settings");
+            Assert.True(opened.GetProperty("success").GetBoolean() && opened.GetProperty("ran").GetBoolean(), opened.ToString());
+            string active = "";
+            await WaitUntilAsync(async () => SamePath(active = Text(await ide.InvokeAsync("od.active-view"), "fileName"), settings),
+                TimeSpan.FromSeconds(30), () => "The launch settings did not open: " + active);
+            string template = File.ReadAllText(settings);
+            Assert.Contains("\"commandLineArgs\": \"\"", template);
+            Assert.True((await ide.InvokeAsync("od.close-all-document-views")).GetProperty("success").GetBoolean());
+            File.WriteAllText(settings, template.Replace("\"commandLineArgs\": \"\"", "\"commandLineArgs\": \"alpha beta\"", StringComparison.Ordinal));
 
             await SetBreakpointAsync(app, 5);
             await AssertDebugMenuAsync(enabled: ["Run", "Run without debugger"], disabled: ["Continue debugging", "Step over", "Stop process"]);
