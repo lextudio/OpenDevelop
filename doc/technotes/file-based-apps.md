@@ -33,10 +33,20 @@ is compiled unless `#:include` adds others. References: <https://learn.microsoft
   `file(line,column): error CODE: text` lines from the console output), which comes to the front when there is an error;
   F5 does the same.
 - **Arguments and environment.** The SDK reads `<name>.run.json` beside the app, a `launchSettings.json` whose first
-  `Project` profile gives `commandLineArgs` and `environmentVariables`, for both `dotnet run --file` and `dotnet run-api`,
+  profile gives `commandLineArgs` and `environmentVariables`, for both `dotnet run --file` and `dotnet run-api`,
   so Ctrl+F5 and F5 pass them with no IDE setting of their own. Debug > File-Based App Launch Settings
   (`FileBasedAppRunner.TryEditLaunchSettings`) opens that file, writing a one-profile template named after the app first
-  when there is none.
+  when there is none. SDK 11.0.100 accepts comments and trailing commas there, runs `Project` and `Executable` profiles
+  (spelled exactly so; others are skipped), and ignores a `Project` profile's `workingDirectory`.
+- **Launch profiles.** Debug > File-Based App Launch Profile lists the runnable profiles and checks the one in use: the
+  first until the user picks another, a choice kept per app file in the IDE's properties
+  (`FileBasedApps.LaunchProfiles`). Ctrl+F5 passes it as `dotnet run --file <app> --launch-profile <name>`. `run-api`
+  takes no profile and always describes the first one, so F5 swaps the chosen profile into its answer
+  (`FileBasedAppRunner.ApplyLaunchProfile`): the arguments, the variables (the first profile's are dropped and
+  `DOTNET_LAUNCH_PROFILE` names the chosen one) and, for an `Executable` profile, its program and working directory.
+  When the first profile is an `Executable` one, `run-api`'s program is not the app, which F5 then reads with
+  `dotnet build <app> -getProperty:RunCommand` (an evaluation; it builds nothing). `$(...)` expressions in profile
+  values are not expanded on that path.
 - **New File.** The bundled item template "C# File-Based App" (`src/Main/SharpDevelop/Templates/Bundled/FileBasedApp`,
   short name `od-fileapp`) writes `<name>.cs` with a `#!/usr/bin/env dotnet` line, a comment on directives and a hello
   world; the SDK ships no such item template.
@@ -70,4 +80,3 @@ not a `RunCommand`.
 
 - Before its first build an app sees only the .NET the Roslyn host runs on: its `#:package` types are errors until it is
   built, and an edited directive is picked up at the next build.
-- Choosing among several launch profiles (the SDK takes the first one).

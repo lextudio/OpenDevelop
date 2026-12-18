@@ -188,6 +188,68 @@ public sealed class FolderWorkspaceTests
     }
 
     [Fact]
+    public void AChosenLaunchProfileReplacesTheFirstOneTheSdkTakes()
+    {
+        // As SDK 11.0.100 reads them: comments and trailing commas allowed, command names case-sensitive, others skipped.
+        var profiles = FileBasedAppRunner.ParseLaunchProfiles("""
+            {
+              // the SDK's default is the first runnable profile
+              "profiles": {
+                "first": { "commandName": "Project", "commandLineArgs": "one", "environmentVariables": { "WHICH": "first", "ONLY_FIRST": "1" } },
+                "iis": { "commandName": "IISExpress" },
+                "lower": { "commandName": "project" },
+                "second": { "commandName": "Project", "commandLineArgs": "two", "environmentVariables": { "WHICH": "second" } },
+                "tool": { "commandName": "Executable", "executablePath": "/bin/echo", "commandLineArgs": "zz", "workingDirectory": "sub" },
+              },
+            }
+            """);
+        Assert.Equal(["first", "second", "tool"], profiles.Select(p => p.Name));
+        Assert.True(profiles[2].IsExecutable);
+        Assert.Equal("/bin/echo", profiles[2].ExecutablePath);
+
+        Assert.Equal("second", FileBasedAppRunner.EffectiveLaunchProfile(profiles, "second").Name);
+        Assert.Equal("first", FileBasedAppRunner.EffectiveLaunchProfile(profiles, "removed since").Name);
+        Assert.Equal("first", FileBasedAppRunner.EffectiveLaunchProfile(profiles, null).Name);
+        Assert.Null(FileBasedAppRunner.EffectiveLaunchProfile([], "second"));
+
+        // Ctrl+F5 hands the choice to dotnet run.
+        Assert.Equal(["run", "--file", "/w/app.cs"], FileBasedAppRunner.RunArguments("/w/app.cs"));
+        Assert.Equal(["run", "--file", "/w/app.cs", "--launch-profile", "second"], FileBasedAppRunner.RunArguments("/w/app.cs", "second"));
+        Assert.Equal(["build", "/w/app.cs", "-getProperty:RunCommand"], FileBasedAppRunner.AppProgramArguments("/w/app.cs"));
+
+        // F5: run-api always takes the first profile, so the IDE swaps in the chosen one.
+        string directory = Path.Combine(Path.GetTempPath(), "w");
+        string app = Path.Combine(directory, "app.cs");
+        var fromRunApi = new FileBasedAppRunCommand("/cache/app", "one", directory, new Dictionary<string, string> {
+            ["DOTNET_ROOT_ARM64"] = "/usr/local/share/dotnet", ["DOTNET_LAUNCH_PROFILE"] = "first", ["WHICH"] = "first", ["ONLY_FIRST"] = "1",
+        });
+        Assert.Same(fromRunApi, FileBasedAppRunner.ApplyLaunchProfile(fromRunApi, app, profiles, profiles[0], "/cache/app"));
+        Assert.Same(fromRunApi, FileBasedAppRunner.ApplyLaunchProfile(fromRunApi, app, profiles, null, "/cache/app"));
+
+        var second = FileBasedAppRunner.ApplyLaunchProfile(fromRunApi, app, profiles, profiles[1], "/cache/app");
+        Assert.Equal("/cache/app", second.ExecutablePath);
+        Assert.Equal("two", second.Arguments);
+        Assert.Equal(directory, second.WorkingDirectory);
+        Assert.Equal(new Dictionary<string, string> {
+            ["DOTNET_ROOT_ARM64"] = "/usr/local/share/dotnet", ["DOTNET_LAUNCH_PROFILE"] = "second", ["WHICH"] = "second",
+        }, second.Environment);
+
+        var tool = FileBasedAppRunner.ApplyLaunchProfile(fromRunApi, app, profiles, profiles[2], "/cache/app");
+        Assert.Equal("/bin/echo", tool.ExecutablePath);
+        Assert.Equal("zz", tool.Arguments);
+        Assert.Equal(Path.Combine(directory, "sub"), tool.WorkingDirectory);
+        Assert.Equal("tool", tool.Environment["DOTNET_LAUNCH_PROFILE"]);
+        Assert.False(tool.Environment.ContainsKey("WHICH"));
+
+        // run-api described an Executable profile, so the app's own program came from elsewhere.
+        var fromTool = new FileBasedAppRunCommand("/bin/echo", "zz", directory, new Dictionary<string, string> { ["DOTNET_LAUNCH_PROFILE"] = "tool" });
+        var first = FileBasedAppRunner.ApplyLaunchProfile(fromTool, app, profiles, profiles[0], "/cache/app");
+        Assert.Equal("/cache/app", first.ExecutablePath);
+        Assert.Equal("one", first.Arguments);
+        Assert.Equal("1", first.Environment["ONLY_FIRST"]);
+    }
+
+    [Fact]
     public void BuildAndRebuildRunDotnetBuildOnTheApp()
     {
         Assert.Equal(["build", "/w/app.cs"], FileBasedAppRunner.BuildArguments("/w/app.cs", rebuild: false));

@@ -149,7 +149,10 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
             string template = File.ReadAllText(settings);
             Assert.Contains("\"commandLineArgs\": \"\"", template);
             Assert.True((await ide.InvokeAsync("od.close-all-document-views")).GetProperty("success").GetBoolean());
-            File.WriteAllText(settings, template.Replace("\"commandLineArgs\": \"\"", "\"commandLineArgs\": \"alpha beta\"", StringComparison.Ordinal));
+            // A second profile, which runs only once the user picks it in Debug > File-Based App Launch Profile.
+            File.WriteAllText(settings, template.Replace("\"commandLineArgs\": \"\"", "\"commandLineArgs\": \"alpha beta\"", StringComparison.Ordinal)
+                .Replace("\"environmentVariables\": {}\n    }", "\"environmentVariables\": {}\n    },\n    \"solo\": { \"commandName\": \"Project\", \"commandLineArgs\": \"solo\" }", StringComparison.Ordinal));
+            Assert.Contains("\"solo\"", File.ReadAllText(settings));
 
             await SetBreakpointAsync(app, 5);
             await AssertDebugMenuAsync(enabled: ["Run", "Run without debugger"], disabled: ["Continue debugging", "Step over", "Stop process"]);
@@ -175,6 +178,27 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
             await WaitUntilAsync(async () => (screen = Text(await ide.InvokeAsync("od.terminal.text"), "text")).Contains("total=5", StringComparison.Ordinal),
                 TimeSpan.FromSeconds(120), () => "Run without debugger did not show the app's output in the terminal: " + screen);
             Assert.False((await ide.InvokeAsync("od.debug.service-info")).GetProperty("isDebugging").GetBoolean(), "Run without debugger started the debugger");
+
+            // Debug > File-Based App Launch Profile: the first profile until the user picks another, which then reaches
+            // Ctrl+F5 (dotnet run --launch-profile) and F5 (run-api always describes the first one).
+            const string ProfileMenu = "/SharpDevelop/Workbench/MainMenu/Debug/FileBasedAppLaunchProfile";
+            Assert.True((await ide.InvokeAsync("od.open-file", app)).GetProperty("opened").GetBoolean());
+            async Task<string> CheckedProfile() => string.Join(",", (await ide.InvokeAsync("od.menu.describe-path", ProfileMenu)).GetProperty("items")
+                .EnumerateArray().Where(i => i.GetProperty("isChecked").GetBoolean()).Select(i => i.GetProperty("header").GetString()));
+            Assert.Equal(name, await CheckedProfile());
+            Assert.True((await ide.InvokeAsync("od.menu.click-built-item", ProfileMenu, "solo")).GetProperty("clicked").GetBoolean());
+            string checkedProfile = "";
+            await WaitUntilAsync(async () => (checkedProfile = await CheckedProfile()) == "solo", TimeSpan.FromSeconds(30),
+                () => "Picking the solo profile left " + checkedProfile + " checked");
+            await RunDebugMenuItemAsync("RunWithoutDebugger");
+            await WaitUntilAsync(async () => (screen = Text(await ide.InvokeAsync("od.terminal.text"), "text")).Contains("total=4", StringComparison.Ordinal),
+                TimeSpan.FromSeconds(120), () => "Ctrl+F5 did not run the solo profile: " + screen);
+            await RunDebugMenuItemAsync("Run");
+            await WaitForTopFrameAsync(app, 5, BreakTimeout + TimeSpan.FromMinutes(1));
+            Assert.Contains(await LocalsAsync(), l => Text(l, "Name") == "left" && Text(l, "Value") == "1");
+            await RunDebugMenuItemAsync("Stop");
+            await WaitUntilAsync(async () => !(await ide.InvokeAsync("od.debug.service-info")).GetProperty("isDebugging").GetBoolean(),
+                TimeSpan.FromSeconds(60), () => "The managed debugger is still running " + app + " after Stop");
 
             // Build > Convert File-Based App to Project: dotnet project convert writes <name>/<name>.csproj beside the app,
             // which stays; the app's launch settings go with it, and the project opens when the user says so.

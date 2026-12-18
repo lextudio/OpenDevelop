@@ -109,6 +109,13 @@ namespace ICSharpCode.SharpDevelop.Project
 	public sealed record FileBasedAppRunCommand(string ExecutablePath, string Arguments, string WorkingDirectory, IReadOnlyDictionary<string, string> Environment);
 
 	/// <summary>
+	/// A profile of a file-based app's launch settings that the SDK can run: <c>"commandName": "Project"</c> runs the app,
+	/// <c>"Executable"</c> runs <see cref="ExecutablePath"/> instead (both spelled exactly so, as the SDK requires).
+	/// </summary>
+	public sealed record FileBasedAppLaunchProfile(string Name, bool IsExecutable, string ExecutablePath, string CommandLineArgs,
+		string WorkingDirectory, IReadOnlyDictionary<string, string> Environment);
+
+	/// <summary>
 	/// Runs and debugs a C# file-based app with the SDK selected in Tools &gt; Options &gt; .NET SDK (never another one found on
 	/// the machine). Run is <c>dotnet run --file</c> in the integrated terminal; Debug builds with <c>dotnet build</c>, asks
 	/// <c>dotnet run-api</c> for the program the build produced and starts that under the debugger. Both run workspace code
@@ -117,7 +124,8 @@ namespace ICSharpCode.SharpDevelop.Project
 	public static class FileBasedAppRunner
 	{
 		/// <summary>The arguments of <c>dotnet</c> that run <paramref name="file"/>, even in a folder that also holds a project.</summary>
-		public static IReadOnlyList<string> RunArguments(string file) => new[] { "run", "--file", file };
+		public static IReadOnlyList<string> RunArguments(string file, string launchProfile = null)
+			=> launchProfile == null ? new[] { "run", "--file", file } : new[] { "run", "--file", file, "--launch-profile", launchProfile };
 
 		/// <summary>The terminal of a run: running an app that still runs shows its tab instead of starting it twice.</summary>
 		public static string SessionKey(string file) => "dotnet:run:" + file;
@@ -165,7 +173,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 			var request = new TerminalLaunchRequest {
 				Executable = sdk.DotnetExecutablePath,
-				Arguments = RunArguments(file),
+				Arguments = RunArguments(file, StoredLaunchProfile(file) is string stored && ReadLaunchProfiles(file).Any(p => p.Name == stored) ? stored : null),
 				WorkingDirectory = Path.GetDirectoryName(file),
 				Title = Path.GetFileName(file),
 				SessionKey = SessionKey(file),
@@ -219,6 +227,110 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 			return SD.FileService.OpenFile(FileName.Create(settings)) != null;
 		}
+
+		/// <summary>The profiles of <paramref name="file"/>'s launch settings in file order; empty when it has none or they do not parse.</summary>
+		public static IReadOnlyList<FileBasedAppLaunchProfile> ReadLaunchProfiles(string file)
+		{
+			string settings = LaunchSettingsFile(file);
+			try {
+				return File.Exists(settings) ? ParseLaunchProfiles(File.ReadAllText(settings)) : Array.Empty<FileBasedAppLaunchProfile>();
+			} catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is JsonException) {
+				return Array.Empty<FileBasedAppLaunchProfile>();
+			}
+		}
+
+		/// <summary>
+		/// The runnable profiles of launch settings <paramref name="json"/>, in file order. Like the SDK it accepts comments
+		/// and trailing commas and skips profiles of any other command name, such as IIS Express or Docker ones.
+		/// </summary>
+		public static IReadOnlyList<FileBasedAppLaunchProfile> ParseLaunchProfiles(string json)
+		{
+			using var document = JsonDocument.Parse(json, new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
+			var result = new List<FileBasedAppLaunchProfile>();
+			if (document.RootElement.ValueKind != JsonValueKind.Object
+				|| !document.RootElement.TryGetProperty("profiles", out var profiles) || profiles.ValueKind != JsonValueKind.Object)
+				return result;
+			foreach (var profile in profiles.EnumerateObject()) {
+				if (profile.Value.ValueKind != JsonValueKind.Object)
+					continue;
+				string String(string name) => profile.Value.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+				string command = String("commandName");
+				if (command != "Project" && command != "Executable")
+					continue;
+				var environment = new Dictionary<string, string>(StringComparer.Ordinal);
+				if (profile.Value.TryGetProperty("environmentVariables", out var variables) && variables.ValueKind == JsonValueKind.Object)
+					foreach (var variable in variables.EnumerateObject())
+						if (variable.Value.ValueKind == JsonValueKind.String)
+							environment[variable.Name] = variable.Value.GetString();
+				result.Add(new FileBasedAppLaunchProfile(profile.Name, command == "Executable", String("executablePath"),
+					String("commandLineArgs") ?? "", String("workingDirectory"), environment));
+			}
+			return result;
+		}
+
+		const string LaunchProfilesProperty = "FileBasedApps.LaunchProfiles";
+
+		static Properties StoredLaunchProfiles => SD.PropertyService.NestedProperties(LaunchProfilesProperty);
+
+		/// <summary>The profile name the user chose for <paramref name="file"/> in Debug &gt; File-Based App Launch Profile, or null.</summary>
+		public static string StoredLaunchProfile(string file)
+		{
+			string name = StoredLaunchProfiles.Get(Path.GetFullPath(file), string.Empty);
+			return name.Length == 0 ? null : name;
+		}
+
+		/// <summary>Makes <paramref name="name"/> the profile F5 and Ctrl+F5 run <paramref name="file"/> with; null forgets the choice.</summary>
+		public static void SelectLaunchProfile(string file, string name)
+		{
+			if (string.IsNullOrEmpty(name))
+				StoredLaunchProfiles.Remove(Path.GetFullPath(file));
+			else
+				StoredLaunchProfiles.Set(Path.GetFullPath(file), name);
+		}
+
+		/// <summary>
+		/// The profile a run uses: the stored choice while <paramref name="profiles"/> still has it, else the first one, as the
+		/// SDK takes when given none; null when there are no profiles.
+		/// </summary>
+		public static FileBasedAppLaunchProfile EffectiveLaunchProfile(IReadOnlyList<FileBasedAppLaunchProfile> profiles, string stored)
+			=> profiles.FirstOrDefault(p => p.Name == stored) ?? profiles.FirstOrDefault();
+
+		/// <summary>
+		/// The program F5 debugs for <paramref name="selected"/> when <c>dotnet run-api</c>, which always takes the first
+		/// profile, described <paramref name="command"/> with another one (named by its <c>DOTNET_LAUNCH_PROFILE</c>). Follows
+		/// the SDK: a <c>Project</c> profile runs <paramref name="appProgram"/> from the app's working directory with the profile's
+		/// arguments; an <c>Executable</c> profile runs its own program, from its working directory (relative to the app's
+		/// folder) when it names one. The variables the replaced profile set are dropped and the selected profile's added.
+		/// Returns <paramref name="command"/> unchanged when it already came from <paramref name="selected"/>.
+		/// </summary>
+		public static FileBasedAppRunCommand ApplyLaunchProfile(FileBasedAppRunCommand command, string file,
+			IReadOnlyList<FileBasedAppLaunchProfile> profiles, FileBasedAppLaunchProfile selected, string appProgram)
+		{
+			command.Environment.TryGetValue(LaunchProfileVariable, out string used);
+			if (selected == null || used == selected.Name)
+				return command;
+			var environment = new Dictionary<string, string>(command.Environment, StringComparer.Ordinal);
+			var replaced = profiles.FirstOrDefault(p => p.Name == used);
+			if (replaced != null)
+				foreach (var variable in replaced.Environment)
+					environment.Remove(variable.Key);
+			foreach (var variable in selected.Environment)
+				environment[variable.Key] = variable.Value;
+			environment[LaunchProfileVariable] = selected.Name;
+			string directory = Path.GetDirectoryName(file);
+			if (!selected.IsExecutable)
+				return new FileBasedAppRunCommand(appProgram, selected.CommandLineArgs, directory, environment);
+			if (string.IsNullOrEmpty(selected.ExecutablePath))
+				throw new InvalidOperationException("The launch profile " + selected.Name + " names no executablePath.");
+			string workingDirectory = string.IsNullOrEmpty(selected.WorkingDirectory) ? directory : Path.GetFullPath(Path.Combine(directory, selected.WorkingDirectory));
+			return new FileBasedAppRunCommand(selected.ExecutablePath, selected.CommandLineArgs, workingDirectory, environment);
+		}
+
+		/// <summary>The variable the SDK sets to the name of the profile a program was started with.</summary>
+		public const string LaunchProfileVariable = "DOTNET_LAUNCH_PROFILE";
+
+		/// <summary>The arguments of <c>dotnet build</c> that print the program a built <paramref name="file"/> runs as.</summary>
+		public static IReadOnlyList<string> AppProgramArguments(string file) => new[] { "build", file, "-getProperty:RunCommand" };
 
 		/// <summary>The folder <c>dotnet project convert</c> makes the project of <paramref name="file"/> in: beside it, named after it.</summary>
 		public static string ConvertedProjectDirectory(string file)
@@ -466,6 +578,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				}
 				var environment = DotNetSdkService.GetEnvironmentVariablesFor(sdk);
 				var command = ParseRunCommand(await AskRunApiAsync(sdk, environment, file).ConfigureAwait(false), file);
+				command = await ApplyStoredLaunchProfileAsync(command, file, sdk, environment).ConfigureAwait(false);
 				var start = new ProcessStartInfo(command.ExecutablePath, command.Arguments) { WorkingDirectory = command.WorkingDirectory };
 				foreach (var variable in environment)
 					start.Environment[variable.Key] = variable.Value;
@@ -476,6 +589,47 @@ namespace ICSharpCode.SharpDevelop.Project
 				LoggingService.Warn("Could not debug " + file + ".", ex);
 				SD.MainThread.InvokeAsync(() => SD.MessageService.ShowError("Could not debug " + name + ": " + ex.Message)).FireAndForget();
 			}
+		}
+
+		/// <summary>F5 with a profile chosen in Debug &gt; File-Based App Launch Profile: see <see cref="ApplyLaunchProfile"/>.</summary>
+		static async Task<FileBasedAppRunCommand> ApplyStoredLaunchProfileAsync(FileBasedAppRunCommand command, string file,
+			DotNetSdkInfo sdk, IReadOnlyDictionary<string, string> environment)
+		{
+			string stored = StoredLaunchProfile(file);
+			var profiles = ReadLaunchProfiles(file);
+			var selected = profiles.FirstOrDefault(p => p.Name == stored);
+			command.Environment.TryGetValue(LaunchProfileVariable, out string used);
+			if (selected == null || used == selected.Name)
+				return command;
+			// run-api's program is the app itself only when the profile it took was a Project one.
+			string appProgram = command.ExecutablePath;
+			if (!selected.IsExecutable && profiles.FirstOrDefault(p => p.Name == used)?.IsExecutable == true)
+				appProgram = await AskAppProgramAsync(sdk, environment, file).ConfigureAwait(false);
+			return ApplyLaunchProfile(command, file, profiles, selected, appProgram);
+		}
+
+		/// <summary>The program a built <paramref name="file"/> runs as, by <see cref="AppProgramArguments"/>, which builds nothing.</summary>
+		static async Task<string> AskAppProgramAsync(DotNetSdkInfo sdk, IReadOnlyDictionary<string, string> environment, string file)
+		{
+			var info = new ProcessStartInfo(sdk.DotnetExecutablePath) {
+				WorkingDirectory = Path.GetDirectoryName(file),
+				RedirectStandardOutput = true,
+				RedirectStandardError = true,
+				UseShellExecute = false,
+			};
+			foreach (string argument in AppProgramArguments(file))
+				info.ArgumentList.Add(argument);
+			foreach (var variable in environment)
+				info.Environment[variable.Key] = variable.Value;
+			using var process = Process.Start(info) ?? throw new InvalidOperationException("dotnet build did not start.");
+			var output = process.StandardOutput.ReadToEndAsync();
+			var error = process.StandardError.ReadToEndAsync();
+			await process.WaitForExitAsync().ConfigureAwait(false);
+			string answer = (await output.ConfigureAwait(false)).Trim();
+			await error.ConfigureAwait(false);
+			if (process.ExitCode != 0 || answer.Length == 0)
+				throw new InvalidOperationException("dotnet build named no program for " + Path.GetFileName(file) + ": " + answer);
+			return answer;
 		}
 
 		static async Task<string> AskRunApiAsync(DotNetSdkInfo sdk, IReadOnlyDictionary<string, string> environment, string file)

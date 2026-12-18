@@ -389,6 +389,35 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		}
 	}
 
+	/// <summary>
+	/// Debug &gt; File-Based App Launch Profile: which profile of the active app's launch settings F5 and Ctrl+F5 use, the
+	/// first one until the user picks another (the SDK's own default).
+	/// </summary>
+	[Contribution]
+	public sealed class FileBasedAppLaunchProfileMenuAnchor : DynamicCommandAnchor
+	{
+		static CommandPlacement Menu { get; } = CommandPlacement.Submenu(CommandPlacement.KnownPlacements.DebugMenu, "FileBasedAppLaunchProfile",
+			"${res:XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile}", visibleWhen: ShellExtension.FileBasedAppActive, order: 899);
+
+		public override DynamicCommandAnchorConfiguration CommandConfiguration => new("File-based app launch profiles") {
+			Placements = [Menu],
+		};
+
+		protected override IReadOnlyList<DynamicMenuItem> CreateMenuItems(IClientContext context)
+		{
+			string file = ICSharpCode.SharpDevelop.Extensibility.ShellContextKey.ActiveFileBasedAppFile();
+			if (file == null)
+				return [];
+			var profiles = FileBasedAppRunner.ReadLaunchProfiles(file);
+			if (profiles.Count == 0)
+				return [new DynamicMenuCommand("${res:XML.MainMenu.DebugMenu.FileBasedAppNoLaunchProfiles}", (_, _) => Task.CompletedTask) { IsEnabled = false }];
+			var effective = FileBasedAppRunner.EffectiveLaunchProfile(profiles, FileBasedAppRunner.StoredLaunchProfile(file));
+			return profiles.Select(profile => new DynamicMenuCommand(profile.Name.Replace("&", "&&"), (_, _) => SD.MainThread.InvokeAsync(() => {
+				FileBasedAppRunner.SelectLaunchProfile(file, profile.Name);
+			})) { IsChecked = profile == effective }).ToArray();
+		}
+	}
+
 	/// <summary><see cref="BuildProject"/> in the project's own context menu, whose label need not name the project.</summary>
 	[Contribution]
 	public sealed class BuildProjectFromContextMenu : BuildProject
