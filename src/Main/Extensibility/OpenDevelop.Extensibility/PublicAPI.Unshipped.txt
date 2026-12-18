@@ -3467,6 +3467,8 @@ abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineComple
 [ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.Binding.get -> System.Type?
 [ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.CompileTaskNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
 [ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.CompileTaskNames.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.FolderMarkers.get -> System.Collections.Generic.IReadOnlyList<string!>!
+[ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.FolderMarkers.init -> void
 [ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.DisplayName.get -> string!
 [ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.Id.get -> string!
 [ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.OptionsTabs.get -> System.Collections.Generic.IReadOnlyList<OpenDevelop.Extensibility.Projects.ProjectOptionsTab!>!

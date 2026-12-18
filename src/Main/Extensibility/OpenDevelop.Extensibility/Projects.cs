@@ -90,6 +90,12 @@ namespace OpenDevelop.Extensibility.Projects
 		public IReadOnlyList<string> CompileTaskNames { get; init; } = Array.Empty<string>();
 
 		/// <summary>
+		/// File names, such as <c>pyproject.toml</c>, that make a folder holding one at its root open as a folder workspace
+		/// (File &gt; Open &gt; Folder) for the language's files, without a project file.
+		/// </summary>
+		public IReadOnlyList<string> FolderMarkers { get; init; } = Array.Empty<string>();
+
+		/// <summary>
 		/// The namespace of the extension's embedded file templates for the language (the IDE's
 		/// <c>/SharpDevelop/BackendBindings/Templates</c>), such as <c>FSharpBinding.Templates</c>.
 		/// </summary>

@@ -12,7 +12,9 @@ namespace ICSharpCode.SharpDevelop.Project
 	/// A folder opened instead of a solution, independent of MSBuild. Two kinds of folder are recognised, and one folder can
 	/// be both: a JavaScript/TypeScript folder (a root-level package.json or tsconfig.json, run through
 	/// <see cref="NodeScriptRunner"/>) and a folder of C# file-based apps (a .cs file starting with <c>#!</c> or <c>#:</c>
-	/// directives and no project or solution beside it, run through <see cref="FileBasedAppRunner"/>).
+	/// directives and no project or solution beside it, run through <see cref="FileBasedAppRunner"/>). A language can also
+	/// register root-level marker files (<see cref="FolderMarkersPath"/>, such as Python's pyproject.toml): such a folder opens
+	/// for its language servers and its files' own Run commands.
 	/// </summary>
 	public static class FolderWorkspace
 	{
@@ -51,7 +53,40 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// JavaScript/TypeScript manifest, else its first C# file-based app; null when the folder is neither.
 		/// </summary>
 		public static string FindTrustFile(string directory)
-			=> FindManifest(directory) ?? FileBasedApps.FindEntryPoints(directory).FirstOrDefault();
+			=> FindManifest(directory) ?? FindLanguageMarker(directory) ?? FileBasedApps.FindEntryPoints(directory).FirstOrDefault();
+
+		/// <summary>The add-in tree path of the root-level file names languages register as folder markers.</summary>
+		public const string FolderMarkersPath = "/Workspace/FolderMarkers";
+
+		/// <summary>
+		/// Returns a root-level file whose name a language registers under <see cref="FolderMarkersPath"/> (an extension's
+		/// <c>ProjectLanguage.FolderMarkers</c>, such as Python's pyproject.toml), or null.
+		/// </summary>
+		public static string FindLanguageMarker(string directory)
+		{
+			if (string.IsNullOrWhiteSpace(directory) || !Directory.Exists(directory))
+				return null;
+			IEnumerable<string> names;
+			try {
+				names = AddInTree.BuildItems<string>(FolderMarkersPath, null, false);
+			} catch (TreePathNotFoundException) {
+				return null;
+			}
+			return FindMarker(directory, names);
+		}
+
+		/// <summary>The first of <paramref name="names"/> that is a plain file name and names a file in <paramref name="directory"/>.</summary>
+		public static string FindMarker(string directory, IEnumerable<string> names)
+		{
+			foreach (string name in names ?? Enumerable.Empty<string>()) {
+				if (string.IsNullOrWhiteSpace(name) || name != Path.GetFileName(name) || name is "." or "..")
+					continue;
+				string path = Path.Combine(directory, name);
+				if (File.Exists(path))
+					return path;
+			}
+			return null;
+		}
 
 		/// <summary>One entry of the Projects pad's Switch Views button: a solution, or the Folder View when <see cref="SolutionFile"/> is null.</summary>
 		public sealed record View(string SolutionFile, bool IsCurrent);
@@ -219,7 +254,9 @@ namespace ICSharpCode.SharpDevelop.Project
 			if (apps.Count == 1)
 				return apps[0];
 			problem = apps.Count == 0
-				? "This folder has no C# file-based app to run: open a .cs file that starts with #! or #: directives."
+				? (FindLanguageMarker(root) != null
+					? "This folder has nothing F5 starts: run a file with its language's own Run command."
+					: "This folder has no C# file-based app to run: open a .cs file that starts with #! or #: directives.")
 				: "This folder has several C# file-based apps: open the one to run, then start it again.";
 			return null;
 		}

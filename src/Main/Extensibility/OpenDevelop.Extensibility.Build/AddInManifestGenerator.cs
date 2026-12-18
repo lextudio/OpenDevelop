@@ -128,6 +128,8 @@ namespace OpenDevelop.Extensibility.Build
 
 		/// <summary>The MSBuild tasks reported as compiling (String codons, from a ProjectLanguage).</summary>
 		public const string CompileTaskNamesPath = "/SharpDevelop/MSBuildEngine/CompileTaskNames";
+		/// <summary>Root-level file names that make a folder a folder workspace (<c>ProjectLanguage.FolderMarkers</c>).</summary>
+		public const string FolderMarkersPath = "/Workspace/FolderMarkers";
 
 		/// <summary>The languages' embedded file templates (TemplateFile codons, from a ProjectLanguage).</summary>
 		public const string BackendTemplatesPath = "/SharpDevelop/BackendBindings/Templates";
@@ -1140,6 +1142,8 @@ namespace OpenDevelop.Extensibility.Build
 							new XAttribute("id", language.Id + ".ProjectIcon"),
 							new XAttribute("language", language.Id),
 							new XAttribute("resource", projectIcon.Name)));
+					foreach (string marker in language.FolderMarkers)
+						PathOf(FolderMarkersPath).Add(new XElement("String", new XAttribute("id", language.Id + "." + marker), new XAttribute("text", marker)));
 					foreach (string task in language.CompileTaskNames)
 						PathOf(CompileTaskNamesPath).Add(new XElement("String", new XAttribute("id", task), new XAttribute("text", task)));
 					if (!string.IsNullOrEmpty(language.TemplatesResourceNamespace))

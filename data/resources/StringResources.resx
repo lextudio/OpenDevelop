@@ -12030,7 +12030,7 @@ Trust the folder only if you know where it came from.</value>
   </data>
   <data name="FolderWorkspace.Open" xml:space="preserve"><value>Open Folder...</value></data>
   <data name="FolderWorkspace.Close" xml:space="preserve"><value>Close Folder</value></data>
-  <data name="FolderWorkspace.NotRecognized" xml:space="preserve"><value>The folder must contain package.json or tsconfig.json, or a C# file-based app (a .cs file starting with #! or #: directives) and no project or solution.</value></data>
+  <data name="FolderWorkspace.NotRecognized" xml:space="preserve"><value>The folder must contain package.json or tsconfig.json, a C# file-based app (a .cs file starting with #! or #: directives) and no project or solution, or a file an add-in recognizes, such as pyproject.toml for Python.</value></data>
   <data name="MainWindow.Windows.ErrorList.Scope.ToolTip" xml:space="preserve">
     <value>Scope</value>
   </data>
