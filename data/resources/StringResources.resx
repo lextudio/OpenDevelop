@@ -11411,6 +11411,9 @@ Every translation is marked to be checked by you.</value>
   <data name="AddIns.Profiler.FileFilter.Dump" xml:space="preserve">
     <value>Memory dumps (*.dmp, *.mdmp, *.hdmp)</value>
   </data>
+  <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
+    <value>Copy a summary of this report for an AI assistant</value>
+  </data>
   <data name="AddIns.Profiler.Report.DumpInfo" xml:space="preserve">
     <value>Memory dump: .NET {0} on {1} ({2}), {3}</value>
   </data>

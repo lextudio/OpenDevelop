@@ -11756,4 +11756,7 @@ Acordă încredere folderului doar dacă știi de unde provine.</value>
   <data name="AddIns.Profiler.Report.ExternalCodeHint" xml:space="preserve">
     <value>{0} din acesta este în cod extern: dezactivați Doar codul meu pentru a-l vedea.</value>
   </data>
+  <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
+    <value>Copiază un rezumat al acestui raport pentru un asistent AI</value>
+  </data>
 </root>

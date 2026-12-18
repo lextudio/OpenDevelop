@@ -11748,4 +11748,7 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="AddIns.Profiler.Report.ExternalCodeHint" xml:space="preserve">
     <value>이 중 {0}이(가) 외부 코드에 있습니다. 보려면 내 코드만을 끄세요.</value>
   </data>
+  <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
+    <value>이 보고서의 요약을 AI 도우미용으로 복사</value>
+  </data>
 </root>

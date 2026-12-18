@@ -11750,4 +11750,7 @@ Jokainen käännös merkitään vahvistamattomaksi.</value>
   <data name="AddIns.Profiler.Report.ExternalCodeHint" xml:space="preserve">
     <value>{0} tästä on ulkoisessa koodissa: poista Vain oma koodi käytöstä nähdäksesi sen.</value>
   </data>
+  <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
+    <value>Kopioi tämän raportin yhteenveto tekoälyavustajalle</value>
+  </data>
 </root>

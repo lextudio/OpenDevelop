@@ -11751,4 +11751,7 @@ Todas as traduções ficam marcadas como por confirmar.</value>
   <data name="AddIns.Profiler.Report.ExternalCodeHint" xml:space="preserve">
     <value>{0} disto está em código externo: desative Apenas o meu código para o ver.</value>
   </data>
+  <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
+    <value>Copiar um resumo deste relatório para um assistente de IA</value>
+  </data>
 </root>

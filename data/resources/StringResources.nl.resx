@@ -11748,4 +11748,7 @@ Elke vertaling wordt gemarkeerd als te controleren.</value>
   <data name="AddIns.Profiler.Report.ExternalCodeHint" xml:space="preserve">
     <value>{0} hiervan zit in externe code: schakel Alleen mijn code uit om die te zien.</value>
   </data>
+  <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
+    <value>Een samenvatting van dit rapport kopiëren voor een AI-assistent</value>
+  </data>
 </root>

@@ -11750,4 +11750,7 @@ Her çeviri doğrulanacak olarak işaretlenir.</value>
   <data name="AddIns.Profiler.Report.ExternalCodeHint" xml:space="preserve">
     <value>Bunun {0} kadarı dış kodda: görmek için Yalnızca Kendi Kodum seçeneğini kapatın.</value>
   </data>
+  <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
+    <value>Bu raporun özetini bir yapay zekâ yardımcısı için kopyala</value>
+  </data>
 </root>

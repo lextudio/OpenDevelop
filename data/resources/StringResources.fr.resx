@@ -11735,4 +11735,7 @@ Chaque traduction est marquée comme étant à vérifier.</value>
   <data name="AddIns.Profiler.Report.ExternalCodeHint" xml:space="preserve">
     <value>{0} de ce temps se trouve dans du code externe : désactivez Uniquement mon code pour le voir.</value>
   </data>
+  <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
+    <value>Copier un résumé de ce rapport pour un assistant IA</value>
+  </data>
 </root>

@@ -11759,4 +11759,7 @@ Jede Übersetzung wird als ungeprüft markiert.</value>
   <data name="AddIns.Profiler.Report.ExternalCodeHint" xml:space="preserve">
     <value>{0} davon liegen in externem Code: Deaktivieren Sie „Nur eigenen Code“, um ihn zu sehen.</value>
   </data>
+  <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
+    <value>Zusammenfassung dieses Berichts für einen KI-Assistenten kopieren</value>
+  </data>
 </root>

@@ -11752,4 +11752,7 @@ Varje översättning markeras med att den behöver granskas.</value>
   <data name="AddIns.Profiler.Report.ExternalCodeHint" xml:space="preserve">
     <value>{0} av detta finns i extern kod: stäng av Endast min kod för att se den.</value>
   </data>
+  <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
+    <value>Kopiera en sammanfattning av den här rapporten för en AI-assistent</value>
+  </data>
 </root>

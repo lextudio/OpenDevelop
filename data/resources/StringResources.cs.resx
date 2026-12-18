@@ -11742,4 +11742,7 @@ Každý překlad bude označen k ověření.</value>
   <data name="AddIns.Profiler.Report.ExternalCodeHint" xml:space="preserve">
     <value>{0} z toho je v externím kódu: pro zobrazení vypněte možnost Pouze můj kód.</value>
   </data>
+  <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
+    <value>Zkopírovat souhrn této zprávy pro asistenta AI</value>
+  </data>
 </root>

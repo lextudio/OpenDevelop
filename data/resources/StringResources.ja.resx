@@ -11755,4 +11755,7 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="AddIns.Profiler.Report.ExternalCodeHint" xml:space="preserve">
     <value>このうち {0} は外部コードです。表示するには [マイ コードのみ] をオフにしてください。</value>
   </data>
+  <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
+    <value>このレポートの概要を AI アシスタント用にコピー</value>
+  </data>
 </root>

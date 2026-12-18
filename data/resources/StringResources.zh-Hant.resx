@@ -11716,4 +11716,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="AddIns.Profiler.Report.ExternalCodeHint" xml:space="preserve">
     <value>其中 {0} 位於外部程式碼中：關閉「僅我的程式碼」即可檢視。</value>
   </data>
+  <data name="AddIns.Profiler.Report.CopySummary" xml:space="preserve">
+    <value>複製此報告的摘要，供 AI 助理使用</value>
+  </data>
 </root>
