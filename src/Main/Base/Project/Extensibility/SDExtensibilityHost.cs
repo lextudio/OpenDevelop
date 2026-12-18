@@ -885,6 +885,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				? new ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspServerLaunchSpec(registration.LanguageId, registration.Executable, registration.WorkingDirectory, registration.Arguments.ToArray()) {
 					InitializationOptions = initializationOptions,
 					Settings = settings,
+					RestartOnSettingsChange = registration.RestartOnSettingsChange,
 					StartsInWorkspace = registration.StartsInWorkspace,
 					EnvironmentVariablesToRemove = registration.EnvironmentVariablesToRemove?.ToArray() ?? Array.Empty<string>(),
 					SupportsCompletionSnippets = registration.SupportsCompletionSnippets,

@@ -353,6 +353,49 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 			await rpc.NotifyWithParameterObjectAsync("workspace/didChangeConfiguration", new { settings }).ConfigureAwait(false);
 		}
 
+		/// <summary>Whether new settings restart this server (<see cref="LspServerLaunchSpec.RestartOnSettingsChange"/>).</summary>
+		public bool RestartsOnSettingsChange => _spec.RestartOnSettingsChange && _spec.ConnectAsync == null;
+
+		/// <summary>
+		/// Stops the server process, so that it starts again with the spec's current settings, and has the editors of its open
+		/// documents ask again: their next request opens each document in the new process. A server that is not running needs
+		/// nothing: it starts with the current settings.
+		/// </summary>
+		public async Task RestartAsync()
+		{
+			string[] files;
+			await _startGate.WaitAsync().ConfigureAwait(false);
+			try {
+				if (_unavailable || _rpc is not { } rpc)
+					return;
+				files = OpenDocumentFileNames();
+				LoggingService.Info($"LspServiceManager: restarting '{_spec.LanguageId}' server for its new settings");
+				// Forget the connection and what the old process had open, as OnRpcDisconnected does; the next request's
+				// EnsureStartedAsync starts a new process (and disposes this one's handle) and opens the documents again.
+				_rpc = null;
+				rpc.Dispose();
+				await _documentGate.WaitAsync().ConfigureAwait(false);
+				try {
+					_openDocuments.Clear();
+					_pullResultIds.Clear();
+				} finally {
+					_documentGate.Release();
+				}
+				try {
+					if (_process is { HasExited: false } process)
+						process.Kill(entireProcessTree: true);
+				} catch (InvalidOperationException) {
+					// It exited meanwhile.
+				}
+			} finally {
+				_startGate.Release();
+			}
+			foreach (var fileName in files) {
+				ICSharpCode.ILSpy.Util.MessageBus.Send(this, new LanguageDiagnosticsChangedMessageEventArgs(fileName));
+				ICSharpCode.ILSpy.Util.MessageBus.Send(this, new LanguageClassificationsChangedMessageEventArgs(fileName));
+			}
+		}
+
 		public async Task NotifySavedAsync(string fileName)
 		{
 			if (!_wantsSaves || _unavailable || _rpc is null)

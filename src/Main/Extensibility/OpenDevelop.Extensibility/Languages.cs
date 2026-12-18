@@ -52,6 +52,13 @@ namespace OpenDevelop.Extensibility.Languages
 		public string? Settings { get; init; }
 
 		/// <summary>
+		/// Whether new <see cref="Settings"/> (from <see cref="LanguagesExtensibility.SetLanguageServerSettingsAsync"/>) restart the
+		/// running servers instead of being sent in <c>workspace/didChangeConfiguration</c>: for a server that reads its settings
+		/// only when it starts, such as ty. The open documents are opened again in the new process.
+		/// </summary>
+		public bool RestartOnSettingsChange { get; init; }
+
+		/// <summary>
 		/// For a XAML server: the XAML runtime it serves, such as <c>MicrosoftWpf</c>, <c>LibreWpf</c>, <c>MicrosoftWinUI</c>,
 		/// <c>Uno</c> or a designer's own dialect key. Each <c>.xaml</c> file then goes to the server of its own runtime (its
 		/// project's), so servers for different runtimes do not replace one another; the IDE adds

@@ -57,6 +57,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             }
         }
 
+        /// <summary>New <see cref="Settings"/> restart the running servers instead of being sent to them (a server that reads them only at startup).</summary>
+        public bool RestartOnSettingsChange { get; init; }
+
         /// <summary>Changes each time <see cref="Settings"/> is set.</summary>
         internal int SettingsVersion => System.Threading.Volatile.Read(ref _settingsVersion);
         int _settingsVersion;

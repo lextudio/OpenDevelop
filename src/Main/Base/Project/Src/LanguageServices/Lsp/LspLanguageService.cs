@@ -1050,6 +1050,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 								// The server may ask for these again (a project finished loading): see AddServerRequests.
 								semanticTokens = new { refreshSupport = true },
 								diagnostics = new { refreshSupport = true },
+								// Servers with settings may ask for them (workspace/configuration); some, such as ty, read them only so.
+								configuration = _spec.Settings is not null,
 							},
 							window = new { workDoneProgress = true, showMessage = new { }, showDocument = new { support = true } },
 							textDocument = new
@@ -1211,6 +1213,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
         /// time a feature call pushes the buffer via <see cref="UpsertDocumentAsync"/>.</summary>
         void OnRpcDisconnected(object? sender, JsonRpcDisconnectedEventArgs e)
         {
+            // A connection RestartAsync replaced can report its end after the new one started: that one's state stays.
+            if (_rpc is { } current && !ReferenceEquals(sender, current))
+                return;
             if (e.Reason != DisconnectedReason.LocallyDisposed)
                 LoggingService.Warn($"LSP server '{_spec.Command}' disconnected ({e.Reason}: {e.Description}); will restart on next request.");
             _rpc = null;

@@ -212,8 +212,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 						spec.Settings = settings;
 				running = services.Values.Where(service => string.Equals(service.LanguageId, languageId, StringComparison.OrdinalIgnoreCase)).ToArray();
 			}
+			LoggingService.Info($"LspServiceManager: new settings for '{languageId}' ({running.Length} running server(s))");
 			foreach (var service in running)
-				service.NotifySettingsChangedAsync().ContinueWith(
+				(service.RestartsOnSettingsChange ? service.RestartAsync() : service.NotifySettingsChangedAsync()).ContinueWith(
 					t => LoggingService.Warn("LspServiceManager: telling a language server its new settings failed: " + t.Exception?.GetBaseException().Message),
 					TaskContinuationOptions.OnlyOnFaulted);
 			return running.Length;

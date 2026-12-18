@@ -3448,6 +3448,8 @@ abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineComple
 [ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.PipeName.init -> void
 [ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Settings.get -> string?
 [ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Settings.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.RestartOnSettingsChange.get -> bool
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.RestartOnSettingsChange.init -> void
 [ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.StartsInWorkspace.get -> bool
 [ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.StartsInWorkspace.init -> void
 [ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.SupportsCompletionSnippets.get -> bool
