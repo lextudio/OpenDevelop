@@ -97,12 +97,13 @@ namespace Debugger.AddIn.Service.Dap
 			adapter.ErrorDataReceived += (_, e) => { if (e.Data != null) LoggingService.Debug("[" + request.AdapterId + " adapter] " + e.Data); };
 			adapter.BeginErrorReadLine();
 			client.EventReceived += OnEvent;
+			client.ReverseRequestHandler = OnReverseRequestAsync;
 			client.Disconnected += () => _ = EndAsync();
 			client.Start();
 			Check(await client.SendConcurrentRequestAsync("initialize", new JsonObject {
 				["clientID"] = "opendevelop", ["clientName"] = "OpenDevelop", ["adapterID"] = request.AdapterId,
 				["linesStartAt1"] = true, ["columnsStartAt1"] = true, ["pathFormat"] = "path",
-				["supportsVariableType"] = true, ["supportsRunInTerminalRequest"] = false,
+				["supportsVariableType"] = true, ["supportsRunInTerminalRequest"] = HasTerminal,
 			}).ConfigureAwait(false), "initialize");
 			// Some adapters (debugpy) answer launch only after configurationDone: the configuration goes out while it is open.
 			var configuration = JsonNode.Parse(request.Configuration) as JsonObject ?? new JsonObject();
@@ -128,6 +129,52 @@ namespace Debugger.AddIn.Service.Dap
 			if (Volatile.Read(ref ended) != 0)
 				throw new InvalidOperationException("The debug adapter ended before the session started" + (exitCode is { } code ? " (the program's exit code was " + code + ")." : "."));
 			ExternalDebugSessions.Register(this);
+		}
+
+		static bool HasTerminal => SD.Services.GetService(typeof(ICSharpCode.SharpDevelop.Gui.ITerminalHost)) != null;
+
+		/// <summary>
+		/// runInTerminal: the adapter's launcher (debugpy's, with <c>"console": "integratedTerminal"</c>) runs in a new tab of the
+		/// integrated terminal, so the program's output and input are there. Other reverse requests get an empty success.
+		/// </summary>
+		async Task<JsonObject> OnReverseRequestAsync(string command, JsonObject arguments)
+		{
+			if (command != "runInTerminal")
+				return new JsonObject();
+			var launch = RunInTerminalRequest(arguments, request.Name, request.WorkingDirectory);
+			await SD.JoinableTaskFactory.SwitchToMainThreadAsync();
+			var terminal = SD.Services.GetService(typeof(ICSharpCode.SharpDevelop.Gui.ITerminalHost)) as ICSharpCode.SharpDevelop.Gui.ITerminalHost
+				?? throw new InvalidOperationException("The integrated terminal is unavailable.");
+			await terminal.OpenTerminalAsync(launch);
+			return new JsonObject();
+		}
+
+		/// <summary>
+		/// The terminal program of a runInTerminal request: <c>args[0]</c> with the rest as its arguments, in <c>cwd</c>, with
+		/// <c>env</c>'s values added (a null value, meaning "unset", is left out). Each request gets its own tab.
+		/// </summary>
+		internal static ICSharpCode.SharpDevelop.Gui.TerminalLaunchRequest RunInTerminalRequest(JsonObject arguments, string sessionName, string fallbackDirectory)
+		{
+			var args = (arguments?["args"] as JsonArray ?? new JsonArray()).Select(a => a?.GetValue<string>()).ToList();
+			if (args.Count == 0 || string.IsNullOrEmpty(args[0]))
+				throw new InvalidOperationException("runInTerminal named no program.");
+			var environment = new Dictionary<string, string>();
+			if (arguments["env"] is JsonObject env) {
+				foreach (var (name, value) in env)
+					if (value is JsonValue text && text.TryGetValue(out string s))
+						environment[name] = s;
+			}
+			string cwd = arguments["cwd"]?.GetValue<string>();
+			return new ICSharpCode.SharpDevelop.Gui.TerminalLaunchRequest {
+				Executable = args[0],
+				Arguments = args.Skip(1).Select(a => a ?? "").ToArray(),
+				WorkingDirectory = !string.IsNullOrEmpty(cwd) ? cwd
+					: !string.IsNullOrEmpty(fallbackDirectory) ? fallbackDirectory
+					: System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile),
+				Title = arguments["title"]?.GetValue<string>() ?? sessionName,
+				SessionKey = "debug-adapter:" + Guid.NewGuid().ToString("N"),
+				Environment = environment,
+			};
 		}
 
 		/// <summary>A failed response becomes an exception with the adapter's own message.</summary>

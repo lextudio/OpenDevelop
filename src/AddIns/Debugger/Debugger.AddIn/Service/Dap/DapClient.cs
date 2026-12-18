@@ -277,10 +277,9 @@ namespace Debugger.AddIn.Service.Dap
 				EventReceived?.Invoke(eventName, message["body"] as JsonObject);
 			} else if (type == "request") {
 				// A "reverse request" - the adapter asking the client (us) to do something, e.g.
-				// "runInTerminal". We advertised supportsRunInTerminalRequest=false and don't
-				// implement any reverse request's actual body, but an adapter that sends one anyway
-				// is left waiting forever for a response unless something replies - acknowledge with
-				// an empty success response rather than hanging that side of the adapter.
+				// "runInTerminal". ReverseRequestHandler answers it when set; otherwise, since an
+				// adapter that sends one anyway is left waiting forever unless something replies,
+				// acknowledge with an empty success response rather than hanging that side of the adapter.
 				_ = RespondToReverseRequestAsync(message);
 			}
 		}
@@ -289,16 +288,34 @@ namespace Debugger.AddIn.Service.Dap
 		{
 			int requestSequence = request["seq"] != null ? request["seq"].GetValue<int>() : 0;
 			string command = request["command"] != null ? request["command"].GetValue<string>() : string.Empty;
+			JsonObject body = new JsonObject();
+			string error = null;
+			var handler = ReverseRequestHandler;
+			if (handler != null) {
+				try {
+					body = await handler(command, request["arguments"] as JsonObject ?? new JsonObject()).ConfigureAwait(false) ?? new JsonObject();
+				} catch (Exception ex) {
+					error = ex.Message;
+				}
+			}
 			var response = new JsonObject {
 				["seq"] = Interlocked.Increment(ref sequenceNumber),
 				["type"] = "response",
 				["request_seq"] = requestSequence,
-				["success"] = true,
+				["success"] = error == null,
 				["command"] = command,
-				["body"] = new JsonObject()
+				["body"] = error == null ? body : new JsonObject { ["error"] = new JsonObject { ["id"] = 1, ["format"] = error } }
 			};
+			if (error != null)
+				response["message"] = error;
 			await WriteMessageAsync(response).ConfigureAwait(false);
 		}
+
+		/// <summary>
+		/// Answers the adapter's reverse requests (such as runInTerminal) with a response body; an exception becomes a failed
+		/// response carrying its message. Null acknowledges every reverse request with an empty success.
+		/// </summary>
+		public Func<string, JsonObject, Task<JsonObject>> ReverseRequestHandler { get; set; }
 
 		public void Dispose()
 		{
