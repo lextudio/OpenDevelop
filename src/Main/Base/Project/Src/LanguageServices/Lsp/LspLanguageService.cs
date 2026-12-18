@@ -1020,7 +1020,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 							formatting = new { dynamicRegistration = false },
 							rangeFormatting = new { dynamicRegistration = false },
 							rename = new { dynamicRegistration = false, prepareSupport = true },
-							publishDiagnostics = new { relatedInformation = true },
+							publishDiagnostics = new { relatedInformation = true, tagSupport = new { valueSet = new[] { UnnecessaryDiagnosticTag } } },
 							semanticTokens = new { requests = new { full = true }, tokenTypes = SupportedSemanticTokenTypes, tokenModifiers = Array.Empty<string>(), formats = new[] { "relative" } },
                             // Any kind is fine, since GetCodeActionsAsync does not filter by kind, but the set must name them:
                             // servers (docker-langserver) send edits only to a client that lists "quickfix".
@@ -1315,8 +1315,15 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                 id,
                 message,
                 ConvertSeverity(severity),
-                ConvertRange(token.GetProperty("range")));
+                ConvertRange(token.GetProperty("range"))) {
+                IsUnnecessary = token.TryGetProperty("tags", out var tags) && tags.ValueKind == JsonValueKind.Array
+                    && tags.EnumerateArray().Any(tag => tag.ValueKind == JsonValueKind.Number && tag.TryGetInt32(out int value) && value == UnnecessaryDiagnosticTag),
+            };
         }
+
+        // LSP DiagnosticTag.Unnecessary: unused or switched-off code (rust-analyzer's inactive cfg code, fsautocomplete's
+        // unused opens, TypeScript's unused declarations), drawn faded.
+        const int UnnecessaryDiagnosticTag = 1;
 
         static DiagnosticSeverity ConvertSeverity(int? lspSeverity)
         {

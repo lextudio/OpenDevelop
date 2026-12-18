@@ -221,8 +221,16 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				(semanticColorizer as IDisposable)?.Dispose();
 			}
 			semanticColorizer = LanguageServiceSemanticColorizer.Create(document, primaryTextEditor.TextArea.TextView, fileName);
-			if (semanticColorizer != null)
-				primaryTextEditor.TextArea.TextView.LineTransformers.Add(semanticColorizer);
+			if (semanticColorizer != null) {
+				// Before the text markers, whose colours (faded unused code, an extension's classification tags) are
+				// drawn over the syntax colours, not under them.
+				var transformers = primaryTextEditor.TextArea.TextView.LineTransformers;
+				int markers = transformers.IndexOf(textMarkerService);
+				if (markers >= 0)
+					transformers.Insert(markers, semanticColorizer);
+				else
+					transformers.Add(semanticColorizer);
+			}
 
 			openLensRenderer?.Dispose();
 			openLensRenderer = OpenLensRenderer.Create(document, primaryTextEditor.TextArea.TextView, fileName);

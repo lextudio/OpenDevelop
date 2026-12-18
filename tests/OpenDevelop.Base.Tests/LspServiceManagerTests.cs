@@ -40,6 +40,25 @@ public sealed class LspServiceManagerTests
 	}
 
 	[Fact]
+	public async Task ADiagnosticTaggedUnnecessaryIsMarkedSo()
+	{
+		await using var service = new LspLanguageService(new LspServerLaunchSpec("rust", "unused"), new Uri(Path.GetTempPath()).AbsoluteUri);
+		var file = Path.Combine(Path.GetTempPath(), "inactive.rs");
+		var range = new { start = new { line = 0, character = 0 }, end = new { line = 2, character = 1 } };
+		service.PublishDiagnostics(JsonSerializer.SerializeToElement(new {
+			uri = new Uri(file).AbsoluteUri,
+			diagnostics = new object[] {
+				new { range, severity = 4, code = "inactive-code", message = "code is inactive due to #[cfg] directives", tags = new[] { 1 } },
+				new { range, severity = 2, message = "deprecated", tags = new[] { 2 } },
+				new { range, severity = 1, message = "plain" },
+			},
+		}));
+		var diagnostics = await service.GetDiagnosticsAsync(new DocumentId(file), CancellationToken.None);
+		Assert.Equal(new[] { true, false, false }, diagnostics.Select(d => d.IsUnnecessary));
+		Assert.Equal(DiagnosticSeverity.Hidden, diagnostics[0].Severity);
+	}
+
+	[Fact]
 	public async Task CompletionRequestCarriesItsContext()
 	{
 		var node = NpmLanguageServerLocator.TryFindBinShim("OD_TEST_NODE", "node", "node");

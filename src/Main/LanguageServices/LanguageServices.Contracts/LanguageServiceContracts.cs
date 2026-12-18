@@ -562,6 +562,12 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         public string Message { get; }
         public DiagnosticSeverity Severity { get; }
         public TextSpan Span { get; }
+
+        /// <summary>
+        /// The code is unused or switched off (LSP's DiagnosticTag.Unnecessary: an unused import or declaration, or code a
+        /// conditional compilation leaves out); the editor draws it faded.
+        /// </summary>
+        public bool IsUnnecessary { get; init; }
     }
 
     public enum DiagnosticSeverity

@@ -192,7 +192,23 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				marker.MarkerTypes = TextMarkerTypes.SquigglyUnderline | TextMarkerTypes.LineInScrollBar;
 				marker.ToolTip = diagnostic.Id + ": " + diagnostic.Message;
 			}
+			// Unused or switched-off code is drawn faded, as VS Code does; a hint has no squiggle, only this.
+			foreach (var diagnostic in diagnostics.Where(d => d.IsUnnecessary)) {
+				int start = Offset(diagnostic.Span.Start);
+				int end = Offset(diagnostic.Span.End);
+				if (end <= start)
+					continue;
+				var marker = markers.Create(start, end - start);
+				marker.Tag = new MarkerTag(diagnostic);
+				marker.ForegroundColor = UnnecessaryCodeColor;
+				if (diagnostic.Severity == DiagnosticSeverity.Hidden)
+					marker.ToolTip = diagnostic.Message;
+			}
 		}
+
+		// The default colour of excluded code (SemanticTokenPalette's "excludedCode"), so code an LSP server reports
+		// switched off looks like the code Roslyn does.
+		static readonly Color UnnecessaryCodeColor = Colors.Gray;
 
 		// The Error List keeps a file's entries while the user types, until the next result replaces them.
 		void ListInErrorList(IReadOnlyList<LanguageDiagnostic> diagnostics)
