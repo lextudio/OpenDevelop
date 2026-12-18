@@ -808,6 +808,13 @@ namespace ICSharpCode.SharpDevelop.Project
 				: new HashSet<string>(frameworks, StringComparer.OrdinalIgnoreCase);
 		}
 
+		/// <summary>The slices a project had before an in-place reload found that its set changed and
+		/// declined, until a reload returns false for it again. The project already holds the new
+		/// evaluation by then, so a second caller (the background restore and the file watcher both
+		/// react to one edit) would otherwise compare the new set with itself, reload in place and
+		/// never take the solution route.</summary>
+		readonly System.Runtime.CompilerServices.ConditionalWeakTable<IProject, HashSet<string>> pendingSliceChanges = new();
+
 		public bool ReloadProject(IProject project)
 		{
 			SD.MainThread.VerifyAccess();
@@ -819,7 +826,8 @@ namespace ICSharpCode.SharpDevelop.Project
 				return ReloadUnloadedProject(project);
 			if (!(project is MSBuildBasedProject msbuildProject) || project.ParentSolution == null || project.ParentSolution != CurrentSolution)
 				return false;
-			var slicesBefore = LanguageServiceSlices(project);
+			if (!pendingSliceChanges.TryGetValue(project, out var slicesBefore))
+				slicesBefore = LanguageServiceSlices(project);
 			try {
 				msbuildProject.ReloadFromDisk();
 			} catch (Exception ex) {
@@ -834,8 +842,10 @@ namespace ICSharpCode.SharpDevelop.Project
 			// slice's reference list is replaced as a whole.)
 			if (!slicesBefore.SetEquals(LanguageServiceSlices(project))) {
 				LoggingService.Info("The target frameworks of " + project.Name + " changed; reloading the solution.");
+				pendingSliceChanges.AddOrUpdate(project, slicesBefore);
 				return false;
 			}
+			pendingSliceChanges.Remove(project);
 			MessageBus.Send(this, new ProjectReloadedMessageEventArgs(project, NextLifecycleRevision()));
 			return true;
 		}
