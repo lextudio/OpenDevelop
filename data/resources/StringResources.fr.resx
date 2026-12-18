@@ -11711,4 +11711,7 @@ Chaque traduction est marquée comme étant à vérifier.</value>
   <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
     <value>Ce dossier ne peut pas être ouvert comme espace de travail de dossier : c'est la racine d'un lecteur ou votre dossier personnel. Ouvrez un dossier qu'il contient.</value>
   </data>
+  <data name="ProjectBrowser.CreateProjectFileView" xml:space="preserve">
+    <value>Créer {0}</value>
+  </data>
 </root>

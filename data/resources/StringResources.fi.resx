@@ -11726,4 +11726,7 @@ Jokainen käännös merkitään vahvistamattomaksi.</value>
   <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
     <value>Tätä kansiota ei voi avata kansiotyötilana: se on aseman juuri tai kotikansiosi. Avaa jokin sen sisällä oleva kansio.</value>
   </data>
+  <data name="ProjectBrowser.CreateProjectFileView" xml:space="preserve">
+    <value>Luo {0}</value>
+  </data>
 </root>

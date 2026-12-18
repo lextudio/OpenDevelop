@@ -11728,4 +11728,7 @@ Varje översättning markeras med att den behöver granskas.</value>
   <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
     <value>Den här mappen kan inte öppnas som en mapparbetsyta: den är roten på en enhet eller din hemmapp. Öppna en mapp i den.</value>
   </data>
+  <data name="ProjectBrowser.CreateProjectFileView" xml:space="preserve">
+    <value>Skapa {0}</value>
+  </data>
 </root>

@@ -11734,4 +11734,7 @@ Ogni traduzione viene contrassegnata come da verificare.</value>
   <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
     <value>Questa cartella non può essere aperta come area di lavoro cartella: è la radice di un'unità o la cartella home. Apri una cartella al suo interno.</value>
   </data>
+  <data name="ProjectBrowser.CreateProjectFileView" xml:space="preserve">
+    <value>Crea {0}</value>
+  </data>
 </root>

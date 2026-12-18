@@ -11731,4 +11731,7 @@ Minden fordítás ellenőrizendő jelölést kap.</value>
   <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
     <value>Ez a mappa nem nyitható meg mappa-munkaterületként: egy meghajtó gyökere vagy a saját mappája. Nyisson meg egy benne lévő mappát.</value>
   </data>
+  <data name="ProjectBrowser.CreateProjectFileView" xml:space="preserve">
+    <value>{0} létrehozása</value>
+  </data>
 </root>

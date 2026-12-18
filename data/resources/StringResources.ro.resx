@@ -3843,4 +3843,7 @@ Eroare la pornire:</value>
   <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
     <value>Acest folder nu poate fi deschis ca spațiu de lucru de folder: este rădăcina unei unități sau folderul dvs. principal. Deschideți un folder din interiorul lui.</value>
   </data>
+  <data name="ProjectBrowser.CreateProjectFileView" xml:space="preserve">
+    <value>Creează {0}</value>
+  </data>
 </root>

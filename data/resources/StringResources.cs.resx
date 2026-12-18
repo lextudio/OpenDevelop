@@ -11718,4 +11718,7 @@ Každý překlad bude označen k ověření.</value>
   <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
     <value>Tuto složku nelze otevřít jako pracovní prostor složky: je to kořen jednotky nebo vaše domovská složka. Otevřete složku uvnitř ní.</value>
   </data>
+  <data name="ProjectBrowser.CreateProjectFileView" xml:space="preserve">
+    <value>Vytvořit {0}</value>
+  </data>
 </root>

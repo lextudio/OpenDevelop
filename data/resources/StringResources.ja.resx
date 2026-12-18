@@ -11731,4 +11731,7 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
     <value>このフォルダーはフォルダー ワークスペースとして開けません。ドライブのルートまたはホーム フォルダーです。その中のフォルダーを開いてください。</value>
   </data>
+  <data name="ProjectBrowser.CreateProjectFileView" xml:space="preserve">
+    <value>{0} を作成</value>
+  </data>
 </root>

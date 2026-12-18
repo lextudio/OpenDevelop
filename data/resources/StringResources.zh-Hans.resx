@@ -11687,4 +11687,7 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
     <value>无法将此文件夹作为文件夹工作区打开：它是驱动器的根目录或你的主文件夹。请打开其中的某个文件夹。</value>
   </data>
+  <data name="ProjectBrowser.CreateProjectFileView" xml:space="preserve">
+    <value>创建 {0}</value>
+  </data>
 </root>

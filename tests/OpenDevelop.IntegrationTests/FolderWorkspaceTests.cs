@@ -102,6 +102,39 @@ public sealed class FolderWorkspaceTests : IAsyncDisposable
             .Select(view => view.GetProperty("label").GetString() + (view.GetProperty("current").GetBoolean() ? "*" : "")).ToArray();
     }
 
+    /// <summary>
+    /// A folder with a package.json and no project file gets a .nodeproj from Switch Views, opens as that project, and is
+    /// one switch away from its Folder View again.
+    /// </summary>
+    [Fact]
+    public async Task SwitchViews_CreatesANodeprojForAPackageFolder_AndOpensItAsAProject()
+    {
+        string folder = Path.Combine(root, "node-lib");
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, "package.json"), "{ \"name\": \"node-lib\", \"scripts\": { \"start\": \"node index.js\" } }\n");
+        File.WriteAllText(Path.Combine(folder, "index.js"), "console.log(1);\n");
+
+        await OpenFolder(folder);
+        Assert.Equal(["Folder View*", "Create node-lib.nodeproj"], Views(await app.InvokeAsync("od.project-browser.toolbar")));
+        var switched = await app.InvokeAsync("od.project-browser.switch-view", "Create node-lib.nodeproj");
+        Assert.True(switched.GetProperty("success").GetBoolean(), switched.ToString());
+        Assert.False(switched.GetProperty("folderView").GetBoolean(), switched.ToString());
+        string nodeproj = Path.Combine(folder, "node-lib.nodeproj");
+        Assert.Equal("<Project Sdk=\"OpenDevelop.Node.Sdk\" />\n", File.ReadAllText(nodeproj));
+        // The project loaded through its SDK (an MSBuild project of the open solution).
+        var properties = await app.InvokeAsync("od.project.properties", "node-lib", "MSBuildProjectFullPath");
+        Assert.True(properties.GetProperty("success").GetBoolean(), properties.ToString());
+        Assert.Contains("node-lib.nodeproj", properties.ToString());
+
+        // Opening the lone project saved its solution, which is now the project's view.
+        switched = await app.InvokeAsync("od.project-browser.switch-view", "Folder View");
+        Assert.True(switched.GetProperty("success").GetBoolean() && switched.GetProperty("folderView").GetBoolean(), switched.ToString());
+        Assert.Equal(["Folder View*", "node-lib.sln"], Views(await app.InvokeAsync("od.project-browser.toolbar")));
+    }
+
+    static string[] Views(JsonElement toolbar) => toolbar.GetProperty("views").EnumerateArray()
+        .Select(view => view.GetProperty("label").GetString() + (view.GetProperty("current").GetBoolean() ? "*" : "")).ToArray();
+
     [Fact]
     public async Task OpeningRestrictedFolder_ClosesLooseEditorAndDeniesSemanticAndTerminalOperations()
     {

@@ -11724,4 +11724,7 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
     <value>이 폴더는 폴더 작업 영역으로 열 수 없습니다. 드라이브의 루트이거나 홈 폴더입니다. 그 안의 폴더를 여세요.</value>
   </data>
+  <data name="ProjectBrowser.CreateProjectFileView" xml:space="preserve">
+    <value>{0} 만들기</value>
+  </data>
 </root>

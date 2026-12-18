@@ -11727,4 +11727,7 @@ Todas as traduções ficam marcadas como por confirmar.</value>
   <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
     <value>Esta pasta não pode ser aberta como área de trabalho de pasta: é a raiz de uma unidade ou a sua pasta pessoal. Abra uma pasta dentro dela.</value>
   </data>
+  <data name="ProjectBrowser.CreateProjectFileView" xml:space="preserve">
+    <value>Criar {0}</value>
+  </data>
 </root>

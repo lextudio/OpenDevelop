@@ -11692,4 +11692,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
     <value>無法將此資料夾開啟為資料夾工作區：它是磁碟機的根目錄或您的主資料夾。請開啟其中的資料夾。</value>
   </data>
+  <data name="ProjectBrowser.CreateProjectFileView" xml:space="preserve">
+    <value>建立 {0}</value>
+  </data>
 </root>

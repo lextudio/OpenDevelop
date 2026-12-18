@@ -11735,4 +11735,7 @@ Jede Übersetzung wird als ungeprüft markiert.</value>
   <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
     <value>Dieser Ordner kann nicht als Ordnerarbeitsbereich geöffnet werden: Er ist das Stammverzeichnis eines Laufwerks oder Ihr Benutzerordner. Öffnen Sie einen Ordner darin.</value>
   </data>
+  <data name="ProjectBrowser.CreateProjectFileView" xml:space="preserve">
+    <value>{0} erstellen</value>
+  </data>
 </root>

@@ -11720,4 +11720,7 @@ Alle oversettelser merkes med at de må kontrolleres.</value>
   <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
     <value>Denne mappen kan ikke åpnes som et mappearbeidsområde: den er roten av en stasjon eller hjemmemappen din. Åpne en mappe inni den.</value>
   </data>
+  <data name="ProjectBrowser.CreateProjectFileView" xml:space="preserve">
+    <value>Opprett {0}</value>
+  </data>
 </root>

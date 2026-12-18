@@ -11724,4 +11724,7 @@ Elke vertaling wordt gemarkeerd als te controleren.</value>
   <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
     <value>Deze map kan niet als mapwerkruimte worden geopend: het is de hoofdmap van een station of uw thuismap. Open een map daarin.</value>
   </data>
+  <data name="ProjectBrowser.CreateProjectFileView" xml:space="preserve">
+    <value>{0} maken</value>
+  </data>
 </root>

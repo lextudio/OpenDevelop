@@ -11734,4 +11734,7 @@ Todas las traducciones se marcan como sin confirmar.</value>
   <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
     <value>Esta carpeta no se puede abrir como área de trabajo de carpeta: es la raíz de una unidad o su carpeta personal. Abra una carpeta dentro de ella.</value>
   </data>
+  <data name="ProjectBrowser.CreateProjectFileView" xml:space="preserve">
+    <value>Crear {0}</value>
+  </data>
 </root>

@@ -11732,4 +11732,7 @@ Każde tłumaczenie zostanie oznaczone do sprawdzenia.</value>
   <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
     <value>Tego folderu nie można otworzyć jako obszaru roboczego folderu: jest to katalog główny dysku lub Twój folder domowy. Otwórz folder znajdujący się w nim.</value>
   </data>
+  <data name="ProjectBrowser.CreateProjectFileView" xml:space="preserve">
+    <value>Utwórz {0}</value>
+  </data>
 </root>
