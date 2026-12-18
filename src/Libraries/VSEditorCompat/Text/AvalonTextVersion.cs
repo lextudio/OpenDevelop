@@ -16,17 +16,16 @@ namespace LeXtudio.OpenDevelop.VSEditor;
 public sealed class AvalonTextVersion : ITextVersion
 {
 	readonly AvalonTextBuffer buffer;
-	readonly AvalonTextVersion previous;
 	readonly int versionNumber;
 	readonly int length;
 	readonly INormalizedTextChangeCollection changes;
 	AvalonTextVersion next;
 
-	internal AvalonTextVersion(AvalonTextBuffer buffer, AvalonTextVersion previous,
-		int versionNumber, int length, INormalizedTextChangeCollection changes)
+	// A version links forward only. A link back to its predecessor kept every version of the buffer alive, each with
+	// the text its edit removed and inserted: the whole file for the initial load, then every keystroke.
+	internal AvalonTextVersion(AvalonTextBuffer buffer, int versionNumber, int length, INormalizedTextChangeCollection changes)
 	{
 		this.buffer = buffer;
-		this.previous = previous;
 		this.versionNumber = versionNumber;
 		this.length = length;
 		this.changes = changes ?? AvalonTextChangeCollection.Empty;
@@ -37,8 +36,6 @@ public sealed class AvalonTextVersion : ITextVersion
 
 	/// <summary>Links this version as the successor of <paramref name="version"/> (which is this version's predecessor).</summary>
 	internal void SetNext(AvalonTextVersion version) => next = version;
-
-	internal AvalonTextVersion Previous => previous;
 
 	public int VersionNumber => versionNumber;
 

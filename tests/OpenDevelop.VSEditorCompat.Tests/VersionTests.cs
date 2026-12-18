@@ -134,4 +134,29 @@ public sealed class VersionTests
 		// The same point resolved against the version it was created on stays put.
 		Assert.Equal(1, point.GetPosition(snapshot0));
 	}
+
+	[Fact]
+	public void AVersionNobodyHoldsIsNotKeptByTheBuffer()
+	{
+		var buffer = CreateBuffer("abc");
+		var loaded = InsertAndForget(buffer, new string('x', 100_000));
+		buffer.Insert(0, "y");
+
+		System.GC.Collect();
+		System.GC.WaitForPendingFinalizers();
+		System.GC.Collect();
+
+		// The version of the big insert carries its text. With a link back from each version the buffer kept all of
+		// them: the whole file from the initial load and every edit since.
+		Assert.False(loaded.IsAlive);
+		Assert.Equal(2, buffer.CurrentSnapshot.Version.VersionNumber);
+		System.GC.KeepAlive(buffer);
+	}
+
+	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+	static System.WeakReference InsertAndForget(AvalonTextBuffer buffer, string text)
+	{
+		buffer.Insert(0, text);
+		return new System.WeakReference(buffer.CurrentSnapshot.Version);
+	}
 }

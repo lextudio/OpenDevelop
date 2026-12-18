@@ -481,13 +481,23 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			if (highlighter != null)
 				highlighter.Dispose();
 			textEditor.Dispose();
-			// The last closed editor stays reachable until another one is opened (the window's focus scope and a
-			// property-change tracker still point at its text area; doc/technotes/avalonedit-performance.md, leak L2).
-			// Taking the document out of the control lets the height tree, the visual lines and what else hangs on
-			// the text view's document go at once: 22 MB of the 80 MB a closed 10 MB file kept.
+			// The window's focus scope keeps pointing at the text area of the last closed editor until another element
+			// takes the focus, and the text area keeps the whole editor with its document: a closed 10 MB file left 80 MB
+			// reachable (doc/technotes/avalonedit-performance.md, leak L2). Forget it, and let go of the document either
+			// way, which frees the height tree and the visual lines even while something else still holds the control.
+			ForgetFocusedTextArea(textEditor.TextArea);
 			textEditor.Document = null;
 		}
-		
+
+		static void ForgetFocusedTextArea(TextArea textArea)
+		{
+			// The editor may or may not be detached from the window by now, so ask the scope it is in and the window.
+			foreach (var scope in new[] { FocusManager.GetFocusScope(textArea), SD.Workbench?.MainWindow }) {
+				if (scope != null && ReferenceEquals(FocusManager.GetFocusedElement(scope), textArea))
+					FocusManager.SetFocusedElement(scope, null);
+			}
+		}
+
 		void TextAreaContextMenuOpening(object sender, ContextMenuEventArgs e)
 		{
 			ITextEditor adapter = GetAdapterFromSender(sender);

@@ -35,7 +35,7 @@ public sealed class AvalonTextBuffer : ITextBuffer
 		this.document = document ?? throw new ArgumentNullException(nameof(document));
 		this.contentType = contentType ?? throw new ArgumentNullException(nameof(contentType));
 
-		currentVersion = new AvalonTextVersion(this, null, versionNumber, document.TextLength, AvalonTextChangeCollection.Empty);
+		currentVersion = new AvalonTextVersion(this, versionNumber, document.TextLength, AvalonTextChangeCollection.Empty);
 		currentSnapshot = new AvalonTextSnapshot(this, document.CreateSnapshot(), currentVersion);
 		currentVersion.SourceVersion = currentSnapshot.Source.Version;
 
@@ -104,7 +104,7 @@ public sealed class AvalonTextBuffer : ITextBuffer
 			var afterSource = document.CreateSnapshot();
 			int newVersionNumber = versionNumber + 1;
 			var changes = BuildChanges(beforeSnapshot.Source, afterSource);
-			var afterVersion = new AvalonTextVersion(this, currentVersion, newVersionNumber, afterSource.TextLength, changes);
+			var afterVersion = new AvalonTextVersion(this, newVersionNumber, afterSource.TextLength, changes);
 			afterVersion.SourceVersion = afterSource.Version;
 			currentVersion.SetNext(afterVersion);
 			versionNumber = newVersionNumber;
