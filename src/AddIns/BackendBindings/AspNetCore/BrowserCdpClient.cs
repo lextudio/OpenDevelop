@@ -32,6 +32,10 @@ public sealed class BrowserCdpClient : IAsyncDisposable
 	{
 		if (endpoint is null)
 			throw new ArgumentNullException(nameof(endpoint));
+		// No keep-alive frames. .NET sends an unsolicited pong every 30 s by default, and Node's inspector drops the
+		// connection when it gets one: a Node program paused at a breakpoint for 30 s lost its debugger and ran on. The
+		// endpoint is a local process, so there is no idle proxy to keep the connection alive for.
+		socket.Options.KeepAliveInterval = TimeSpan.Zero;
 		await socket.ConnectAsync(endpoint, cancellationToken).ConfigureAwait(false);
 		// The receive loop must outlive the token that bounded the handshake; only DisposeAsync stops it.
 		receiveCancellation = new CancellationTokenSource();

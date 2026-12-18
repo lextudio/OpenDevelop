@@ -115,6 +115,35 @@ public sealed class NodeInspectorDebugTests : IDisposable
 		Assert.True(watch.ElapsedMilliseconds - attachedAt < 15000, laps.ToString());
 	}
 
+	/// <summary>
+	/// A pause longer than 30 s keeps the debugger. .NET's WebSocket keep-alive (an unsolicited pong every 30 s) made Node's
+	/// inspector drop the connection, so the session ended and the program ran on while the user looked at it.
+	/// </summary>
+	[Fact]
+	public async Task APauseLongerThanTheWebSocketKeepAlive_KeepsTheConnection()
+	{
+		string node = NodeRuntimeLocator.TryFindNode();
+		Assert.SkipUnless(node != null, "Node is not installed.");
+		string file = WriteScript();
+		await using var process = await NodeInspectorLauncher.LaunchAsync(node, new[] { file }, root, _ => { }, Launch);
+		await using var session = await BrowserDebugSession.ConnectAsync(process.InspectUri);
+		await using var client = await AttachAsync(session);
+		await client.SetBreakpointsAsync(file, new[] { 2 });
+		await session.Domains.RunIfWaitingForDebuggerAsync();
+		var start = await NextPauseAsync(client, 0);
+		await client.ResumeAsync();
+		var hit = await NextPauseAsync(client, start.Version);
+		Assert.Equal(2, hit.Line);
+
+		var closed = await Task.WhenAny(session.Closed, Task.Delay(TimeSpan.FromSeconds(35)));
+
+		Assert.NotSame(session.Closed, closed);
+		Assert.True(client.IsPaused, "The script did not stay paused at the breakpoint.");
+		await client.StepOverAsync();
+		Assert.Equal(3, (await NextPauseAsync(client, hit.Version)).Line);
+		process.Kill();
+	}
+
 	[Fact]
 	public async Task StepOver_MovesToTheNextLine()
 	{
