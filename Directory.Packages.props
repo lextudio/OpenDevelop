@@ -33,7 +33,7 @@
     <!-- OpenDevelop.Node.Sdk, the MSBuild SDK of Node projects (.nodeproj), published by lextudio/opendevelop-node-sdk's
          publish.yml; the TypeScript add-in ships it. Empty means "not published yet": the feed sync and the restore skip
          it, and the add-in takes the SDK from a sibling opendevelop-node-sdk checkout instead. -->
-    <OpenDevelopNodeSdkVersion></OpenDevelopNodeSdkVersion>
+    <OpenDevelopNodeSdkVersion>0.1.0-preview.1.1</OpenDevelopNodeSdkVersion>
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="AltCover" Version="9.0.102" />
