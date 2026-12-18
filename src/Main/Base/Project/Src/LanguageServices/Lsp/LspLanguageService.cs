@@ -1088,7 +1088,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 							rangeFormatting = new { dynamicRegistration = false },
 							rename = new { dynamicRegistration = false, prepareSupport = true },
 							publishDiagnostics = new { relatedInformation = true, tagSupport = new { valueSet = new[] { UnnecessaryDiagnosticTag } } },
-							diagnostic = new { dynamicRegistration = false, relatedDocumentSupport = false },
+							// Pulled diagnostics have their own tag support: TypeScript's server marks unused and unreachable code
+							// as unnecessary only when it is declared here.
+							diagnostic = new { dynamicRegistration = false, relatedDocumentSupport = false, tagSupport = new { valueSet = new[] { UnnecessaryDiagnosticTag } } },
 							semanticTokens = new { requests = new { full = true }, tokenTypes = SupportedSemanticTokenTypes, tokenModifiers = Array.Empty<string>(), formats = new[] { "relative" } },
 							// clangd's extension: it then reports the code the preprocessor leaves out as textDocument/inactiveRegions
 							// instead of colouring it as comments.

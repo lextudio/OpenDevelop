@@ -15,7 +15,7 @@ let inactiveRegions = false;
 // "pull": like Roslyn's server, diagnostics only when asked (textDocument/diagnostic), and refresh requests after didOpen
 // to a client that declares it supports them.
 const pull = process.argv.includes('pull');
-let refreshes = null, lastPull = null;
+let refreshes = null, lastPull = null, pullTags = false;
 let uri = '', applied = null, executeId = 0;
 const word = { start: { line: 0, character: 5 }, end: { line: 0, character: 14 } };
 const change = newText => ({ changes: { [uri]: [{ range: word, newText }] } });
@@ -75,6 +75,9 @@ process.stdin.on('data', chunk => {
     buffer = buffer.subarray(end + 4 + length);
     if (message.method === 'initialize' && pull) {
       refreshes = message.params.capabilities.workspace || {};
+      // Like TypeScript's server: tags only for a client that declares them for pulled diagnostics.
+      const pulled = (message.params.capabilities.textDocument || {}).diagnostic || {};
+      pullTags = !!(pulled.tagSupport && pulled.tagSupport.valueSet.includes(1));
       send({ jsonrpc: '2.0', id: message.id, result: { capabilities: { diagnosticProvider: { identifier: 'fixture', interFileDependencies: false, workspaceDiagnostics: false } } } });
       continue;
     }
@@ -84,7 +87,7 @@ process.stdin.on('data', chunk => {
     }
     if (pull && message.method === 'textDocument/diagnostic') {
       lastPull = message.params;
-      const unused = { range: { start: { line: 0, character: 0 }, end: { line: 0, character: 5 } }, message: 'unused', severity: 4, tags: [1, 2147483642] };
+      const unused = { range: { start: { line: 0, character: 0 }, end: { line: 0, character: 5 } }, message: 'unused', severity: 4, tags: pullTags ? [1, 2147483642] : undefined };
       send({ jsonrpc: '2.0', id: message.id, result: message.params.previousResultId === 'r1' ? { kind: 'unchanged', resultId: 'r1' } : { kind: 'full', resultId: 'r1', items: [unused] } });
     }
     if (message.method === 'initialize' && inactive) {
