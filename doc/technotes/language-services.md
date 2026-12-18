@@ -101,7 +101,7 @@ which meant the server's `initialized` handler (the one that constructs its sess
 state) never ran at all, and every later request crashed it. Fixed by sending a literal empty
 object (`rpc.NotifyWithParameterObjectAsync("initialized", new { })`) instead. This is a client-side
 protocol fix in the shared `LspLanguageService`, so it applies to every LSP-backed language
-(F#/fsautocomplete, XAML/wpf-xaml-ls, Python/pylsp), not just TypeScript - those servers likely
+(F#/fsautocomplete, XAML/wpf-xaml-ls and the others), not just TypeScript - those servers likely
 tolerated the missing `params` (many LSP servers are lenient here), which is presumably why this
 had gone unnoticed until a stricter server exposed it. See `typescript.md` "Known problems" #1 for
 the full investigation, live reproduction, and confirmation.

@@ -903,8 +903,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             string typeFullName, string methodName, int? parameterCount, CancellationToken cancellationToken)
         {
             // Solution-wide symbol-by-name lookup (as opposed to `workspace/symbol`, an LSP
-            // request no server in LspServerRegistry.CreateDefault() is asked to fulfil today -
-            // this backend only serves TS/JS/Python, not the C#/VB test-explorer navigation use).
+            // request this backend is not asked to fulfil today - it serves the languages the add-ins register,
+            // not the C#/VB test-explorer navigation use).
             return Task.FromResult<IReadOnlyList<NavigationTarget>>(Array.Empty<NavigationTarget>());
         }
 

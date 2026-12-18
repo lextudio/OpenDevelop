@@ -100,9 +100,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
         public static LspServerRegistry CreateDefault()
         {
             var registry = new LspServerRegistry();
-            // F# (.fs, .fsi) is the F# binding's: it registers fsautocomplete through the new API's language servers.
-            var pylsp = new LspServerLaunchSpec("python", "pylsp");
-            registry.Register(".py", pylsp);
+            // No language registers here: F# (.fs, .fsi), C/C++ and Razor are their bindings', through the new API's
+            // language servers.
             // TypeScript, CSS/SCSS/LESS, HTML, and XAML deliberately do NOT register here - each
             // has its own addin (TypeScriptBinding, CssBinding, HtmlBinding, XamlBinding) that
             // resolves its own server binary (via the shared NpmLanguageServerLocator, or - for
