@@ -191,6 +191,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
             return false;
         }
 
+        /// <summary>Whether a service is registered for the extension; unlike <see cref="TryGetService"/>, starts none.</summary>
+        public bool IsRegistered(string extension)
+            => !string.IsNullOrWhiteSpace(extension) && _servicesByExtension.ContainsKey(NormalizeExtension(extension));
+
         public ILanguageService GetService(string fileNameOrExtension)
         {
             return TryGetService(fileNameOrExtension, out var languageService)

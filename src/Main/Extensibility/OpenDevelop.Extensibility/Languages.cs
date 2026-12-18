@@ -72,6 +72,18 @@ namespace OpenDevelop.Extensibility.Languages
 		/// <summary>LSP notifications from the server that the IDE also passes to the registration's <see cref="ILanguageServerClient"/>.</summary>
 		public IReadOnlyList<string>? ClientNotifications { get; init; }
 
+		/// <summary>
+		/// What the server does beside the main language server of its files, for a linter or formatter that runs alongside
+		/// it (as Ruff does beside a Python type checker); null, the default, for the main server, which a later main
+		/// registration for the same extension replaces. A companion receives every change of the files the main server
+		/// receives; with <see cref="LanguageServerCompanionFeatures.Diagnostics"/> and
+		/// <see cref="LanguageServerCompanionFeatures.CodeActions"/> its diagnostics and code actions are shown with the main
+		/// server's, and with <see cref="LanguageServerCompanionFeatures.Formatting"/> it formats the files instead of the main
+		/// server. A later companion registration with the same executable and arguments replaces an earlier one. Files with
+		/// no main server are served by their first companion alone, with all its features. Not with <see cref="XamlRuntime"/>.
+		/// </summary>
+		public LanguageServerCompanionFeatures? CompanionFeatures { get; init; }
+
 		internal bool HasClientMethods => ClientRequests is { Count: > 0 } || ClientNotifications is { Count: > 0 };
 
 		internal void Validate()
@@ -116,7 +128,30 @@ namespace OpenDevelop.Extensibility.Languages
 				throw new ArgumentException("A language server's executable must be a full path: " + Executable);
 			if (Arguments == null || Arguments.Any(a => a == null))
 				throw new ArgumentException("A language server's arguments cannot be null.");
+			if (CompanionFeatures != null) {
+				if (XamlRuntime != null)
+					throw new ArgumentException("A XAML server cannot be a companion.");
+				if ((CompanionFeatures.Value & ~LanguageServerCompanionFeatures.All) != 0)
+					throw new ArgumentException("Unknown companion features: " + CompanionFeatures.Value);
+			}
 		}
+	}
+
+	/// <summary>What a companion language server (<see cref="LanguageServerRegistration.CompanionFeatures"/>) contributes.</summary>
+	[Flags]
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
+	public enum LanguageServerCompanionFeatures
+	{
+		/// <summary>It only receives the documents, for a server that acts on them itself.</summary>
+		None = 0,
+		/// <summary>Its diagnostics are shown with the main server's.</summary>
+		Diagnostics = 1,
+		/// <summary>Its code actions (quick fixes) are offered with the main server's.</summary>
+		CodeActions = 2,
+		/// <summary>It formats the documents instead of the main server.</summary>
+		Formatting = 4,
+		/// <summary>All of the above.</summary>
+		All = Diagnostics | CodeActions | Formatting,
 	}
 
 	/// <summary>

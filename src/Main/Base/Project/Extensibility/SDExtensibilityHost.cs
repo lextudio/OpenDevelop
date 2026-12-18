@@ -887,6 +887,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					SupportsCompletionSnippets = registration.SupportsCompletionSnippets,
 					ClientRequestHandlers = ClientRequestHandlers(registration, client),
 					ClientNotificationHandlers = ClientNotificationHandlers(registration, client),
+					CompanionFeatures = CompanionFeatures(registration),
 				}
 				// An extension's LanguageServerProvider: each server session is a connection to the pipe the extension serves.
 				: new ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspServerLaunchSpec(registration.LanguageId, "pipe:" + pipeName) {
@@ -894,6 +895,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					SupportsCompletionSnippets = registration.SupportsCompletionSnippets,
 					ClientRequestHandlers = ClientRequestHandlers(registration, client),
 					ClientNotificationHandlers = ClientNotificationHandlers(registration, client),
+					CompanionFeatures = CompanionFeatures(registration),
 					ConnectAsync = async ct => {
 						var client = new System.IO.Pipes.NamedPipeClientStream(".", pipeName, System.IO.Pipes.PipeDirection.InOut, System.IO.Pipes.PipeOptions.Asynchronous);
 						try {
@@ -907,9 +909,14 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					},
 				};
 			var services = SD.GetRequiredService<ICSharpCode.SharpDevelop.LanguageServices.LanguageServiceRegistry>();
+			// A companion joins the main language server; it takes the editor's language features only for files that have
+			// no language service yet, where it serves alone. Beside a service that is not a language server (the IDE's own
+			// C# and Visual Basic) it is not used.
+			bool companion = registration.CompanionFeatures != null;
 			foreach (string extension in registration.Extensions) {
 				ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspServiceManager.RegisterExtension(extension, spec);
-				services.RegisterExtension(extension, ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspServiceManager.GetService);
+				if (!companion || !services.IsRegistered(extension))
+					services.RegisterExtension(extension, ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspServiceManager.GetService);
 			}
 			foreach (string glob in registration.FileNamePatterns ?? Array.Empty<string>()) {
 				string pattern = OpenDevelop.Extensibility.Editor.DocumentFilter.FromGlobPattern(glob).FileNamePattern;
@@ -918,6 +925,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}
 			return Task.CompletedTask;
 		}
+
+		static ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspCompanionFeatures? CompanionFeatures(OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration)
+			=> registration.CompanionFeatures is { } features ? (ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspCompanionFeatures)(int)features : null;
 
 		static IReadOnlyDictionary<string, Func<System.Text.Json.JsonElement, CancellationToken, Task<System.Text.Json.JsonElement?>>> ClientRequestHandlers(
 			OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, OpenDevelop.Extensibility.Languages.ILanguageServerClient client)

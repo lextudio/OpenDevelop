@@ -3694,3 +3694,11 @@ abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineComple
 [ODEXT003]static OpenDevelop.Extensibility.Workspaces.ProjectSessionOutput.operator ==(OpenDevelop.Extensibility.Workspaces.ProjectSessionOutput? left, OpenDevelop.Extensibility.Workspaces.ProjectSessionOutput? right) -> bool
 [ODEXT003]static OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest.operator !=(OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest? left, OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest? right) -> bool
 [ODEXT003]static OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest.operator ==(OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest? left, OpenDevelop.Extensibility.Workspaces.ProjectSessionRequest? right) -> bool
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.CompanionFeatures.get -> OpenDevelop.Extensibility.Languages.LanguageServerCompanionFeatures?
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.CompanionFeatures.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerCompanionFeatures
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerCompanionFeatures.All = OpenDevelop.Extensibility.Languages.LanguageServerCompanionFeatures.Diagnostics | OpenDevelop.Extensibility.Languages.LanguageServerCompanionFeatures.CodeActions | OpenDevelop.Extensibility.Languages.LanguageServerCompanionFeatures.Formatting -> OpenDevelop.Extensibility.Languages.LanguageServerCompanionFeatures
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerCompanionFeatures.CodeActions = 2 -> OpenDevelop.Extensibility.Languages.LanguageServerCompanionFeatures
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerCompanionFeatures.Diagnostics = 1 -> OpenDevelop.Extensibility.Languages.LanguageServerCompanionFeatures
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerCompanionFeatures.Formatting = 4 -> OpenDevelop.Extensibility.Languages.LanguageServerCompanionFeatures
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerCompanionFeatures.None = 0 -> OpenDevelop.Extensibility.Languages.LanguageServerCompanionFeatures

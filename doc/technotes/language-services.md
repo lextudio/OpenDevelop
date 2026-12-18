@@ -66,6 +66,18 @@ an LSP backend may resolve one server per workspace root and a Roslyn backend ma
 workspace across C# and VB. Those managers are implementation details behind the registered
 `ILanguageService`, not alternate APIs for editor code.
 
+**Companion language servers (2026-12-18).** A file has one main language server, but a linter or formatter can run
+beside it, as Ruff does beside a Python type checker: a `LanguageServerRegistration` (or `LspServerLaunchSpec`) with
+`CompanionFeatures` is a companion rather than a replacement. The editor still reaches only the main server's
+`LspLanguageService` through the registry; that service passes each document it receives (open, change, close) on to the
+file's companions, adds the diagnostics and code actions of those with `Diagnostics` and `CodeActions` to its own (a
+companion's action ids are mapped back to it), and lets the first one with `Formatting` format instead of the main server.
+A companion that publishes diagnostics makes the main service announce new diagnostics for the file. Each companion is an
+`LspLanguageService` of its own, shared like any other launch, and is called only through the main service's internal
+"own" methods, so it never forwards to its siblings. A file with no main server is served by its first companion alone.
+Companions join language servers only: beside the IDE's own C# and Visual Basic service they are not used, and their
+registration leaves that service in place.
+
 **CSS/SCSS/LESS and HTML (2026-08-18)** added `vscode-css-language-server` and
 `vscode-html-language-server` (both from `vscode-langservers-extracted`), one launch spec per
 extension (CSS's one binary serves three dialects via different `languageId`s, since the server

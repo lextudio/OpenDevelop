@@ -147,7 +147,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             // waiting on one, and SemaphoreSlim needs no disposal unless its wait handle was used.
         }
 
-        public async Task UpsertDocumentAsync(DocumentId documentId, string text, CancellationToken cancellationToken)
+        async Task UpsertOwnDocumentAsync(DocumentId documentId, string text, CancellationToken cancellationToken)
         {
             if (documentId is null)
                 throw new ArgumentNullException(nameof(documentId));
@@ -216,6 +216,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                 var rpc = _rpc;
                 if (_unavailable || rpc is null) return null;
                 await UpsertDocumentCoreAsync(documentId, text);
+                SyncCompanionsInBackground(documentId, text);
 				return await rpc.InvokeWithParameterObjectAsync<JsonElement>(method, parameters, cancellationToken);
             }
             catch (Exception ex) when (ex is RemoteInvocationException or ConnectionLostException)
@@ -230,7 +231,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 
         /// <summary>textDocument/didClose for the file, so the server drops its copy and the cached diagnostics do not
         /// outlive the editor. Does nothing when the file was never opened or the server is not running.</summary>
-        public async Task CloseDocumentAsync(string fileName)
+        async Task CloseOwnDocumentAsync(string fileName)
         {
             if (string.IsNullOrEmpty(fileName))
                 return;
@@ -294,7 +295,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             return new QuickInfo(text, span) { IsMarkdown = IsMarkdown(contents) };
         }
 
-        public async Task<IReadOnlyList<LanguageDiagnostic>> GetDiagnosticsAsync(DocumentId documentId, CancellationToken cancellationToken)
+        async Task<IReadOnlyList<LanguageDiagnostic>> GetOwnDiagnosticsAsync(DocumentId documentId, CancellationToken cancellationToken)
         {
             var uri = ToUri(documentId.FileName);
             if (Has("diagnosticProvider") && _openDocuments.ContainsKey(uri))
@@ -509,7 +510,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 			return new SymbolReferencesResult(GetIdentifierAt(text, offset), references);
         }
 
-        public async Task<IReadOnlyList<TextEdit>> FormatAsync(DocumentId documentId, TextSpan? span, CancellationToken cancellationToken)
+        async Task<IReadOnlyList<TextEdit>> FormatOwnAsync(DocumentId documentId, TextSpan? span, CancellationToken cancellationToken)
         {
             var uri = ToUri(documentId.FileName);
             if (_unavailable || _rpc is null || !_openDocuments.TryGetValue(uri, out var open))
@@ -735,7 +736,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             }
         }
 
-        public async Task<IReadOnlyList<CodeActionInfo>> GetCodeActionsAsync(DocumentId documentId, TextSpan span, CancellationToken cancellationToken)
+        async Task<IReadOnlyList<CodeActionInfo>> GetOwnCodeActionsAsync(DocumentId documentId, TextSpan span, CancellationToken cancellationToken)
         {
             var uri = ToUri(documentId.FileName);
             if (_unavailable || _rpc is null || !_openDocuments.ContainsKey(uri))
@@ -788,7 +789,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             return actions;
         }
 
-        public async Task<IReadOnlyDictionary<string, IReadOnlyList<TextEdit>>> ApplyCodeActionAsync(
+        async Task<IReadOnlyDictionary<string, IReadOnlyList<TextEdit>>> ApplyOwnCodeActionAsync(
             DocumentId documentId, string actionId, CancellationToken cancellationToken)
         {
             var uri = ToUri(documentId.FileName);

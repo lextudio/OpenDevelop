@@ -288,7 +288,8 @@ public class ExtensibilityRemotingTests
 			lock (IdeCalls) IdeCalls.Add($"lsp {registration.LanguageId} {string.Join(",", registration.Extensions)} {registration.Executable} {string.Join(" ", registration.Arguments)}"
 				+ (registration.WorkingDirectory == null ? "" : " in " + registration.WorkingDirectory) + (registration.InitializationOptions == null ? "" : " " + registration.InitializationOptions)
 				+ (registration.XamlRuntime == null ? "" : " for " + registration.XamlRuntime)
-				+ (registration.FileNamePatterns == null ? "" : " named " + string.Join(",", registration.FileNamePatterns)));
+				+ (registration.FileNamePatterns == null ? "" : " named " + string.Join(",", registration.FileNamePatterns))
+				+ (registration.CompanionFeatures == null ? "" : " beside " + registration.CompanionFeatures));
 			return Task.CompletedTask;
 		}
 		public OpenDevelop.Extensibility.Languages.ILanguageServerClient? LanguageClient;
@@ -1463,6 +1464,13 @@ public class ExtensibilityRemotingTests
 		var docker = new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
 			"dockerfile", new[] { ".dockerfile" }, Full("bin") + "/docker-langserver", new[] { "--stdio" }) { FileNamePatterns = new[] { "Dockerfile", "Dockerfile.*" } };
 		await extensibility.Languages().RegisterLanguageServerAsync(docker, ct);
+		await extensibility.Languages().RegisterLanguageServerAsync(new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
+			"python", new[] { ".py" }, Full("bin") + "/ruff", new[] { "server" }) {
+			CompanionFeatures = OpenDevelop.Extensibility.Languages.LanguageServerCompanionFeatures.Diagnostics | OpenDevelop.Extensibility.Languages.LanguageServerCompanionFeatures.Formatting }, ct);
+		Assert.Throws<ArgumentException>(() => { _ = extensibility.Languages().RegisterLanguageServerAsync(new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
+			"xaml", new[] { ".xaml" }, Full("bin") + "/dotnet", Array.Empty<string>()) { XamlRuntime = "LibreWpf", CompanionFeatures = OpenDevelop.Extensibility.Languages.LanguageServerCompanionFeatures.All }, ct); });
+		Assert.Throws<ArgumentException>(() => { _ = extensibility.Languages().RegisterLanguageServerAsync(new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
+			"python", new[] { ".py" }, Full("bin") + "/ruff", Array.Empty<string>()) { CompanionFeatures = (OpenDevelop.Extensibility.Languages.LanguageServerCompanionFeatures)8 }, ct); });
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Languages().RegisterLanguageServerAsync(docker with { FileNamePatterns = new[] { " " } }, ct); });
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Languages().RegisterLanguageServerAsync(new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
 			"xaml", new[] { ".xaml", ".axaml" }, Full("bin") + "/dotnet", Array.Empty<string>()) { XamlRuntime = "LibreWpf" }, ct); });
@@ -1479,7 +1487,8 @@ public class ExtensibilityRemotingTests
 				"lsp blueprint .blp " + Full("bin") + "/blueprint-compiler lsp",
 				"lsp fsharp .fs " + Full("bin") + "/dotnet fsautocomplete in " + Full("work") + " {\"AutomaticWorkspaceInit\":true}",
 				"lsp xaml .xaml " + Full("bin") + "/dotnet exec ls.dll for LibreWpf",
-				"lsp dockerfile .dockerfile " + Full("bin") + "/docker-langserver --stdio named Dockerfile,Dockerfile.*" }, host.IdeCalls);
+				"lsp dockerfile .dockerfile " + Full("bin") + "/docker-langserver --stdio named Dockerfile,Dockerfile.*",
+				"lsp python .py " + Full("bin") + "/ruff server beside Diagnostics, Formatting" }, host.IdeCalls);
 		remote.Dispose();
 		server.Dispose();
 	}

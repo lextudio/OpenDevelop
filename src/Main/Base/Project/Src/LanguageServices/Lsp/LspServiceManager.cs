@@ -212,6 +212,26 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 		}
 
 		/// <summary>
+		/// The running companion servers of a file whose main server was started from <paramref name="main"/>, with the
+		/// features each contributes; empty when there are none or the workspace is not trusted.
+		/// </summary>
+		public static IReadOnlyList<(LspLanguageService Service, LspCompanionFeatures Features)> GetCompanions(string fileName, LspServerLaunchSpec main)
+		{
+			IReadOnlyList<LspServerLaunchSpec> specs;
+			lock (syncRoot)
+				specs = registry.GetCompanionsForFile(fileName, main);
+			if (specs.Count == 0)
+				return Array.Empty<(LspLanguageService, LspCompanionFeatures)>();
+			var result = new List<(LspLanguageService, LspCompanionFeatures)>(specs.Count);
+			foreach (var spec in specs) {
+				var service = GetService(fileName, spec);
+				if (service != null)
+					result.Add((service, spec.CompanionFeatures ?? LspCompanionFeatures.None));
+			}
+			return result;
+		}
+
+		/// <summary>
 		/// The service for <paramref name="fileName"/> started from <paramref name="spec"/>, for a
 		/// caller whose launch depends on the file rather than only its extension (the XAML server
 		/// is started per framework and per project). One server runs per distinct launch - language,

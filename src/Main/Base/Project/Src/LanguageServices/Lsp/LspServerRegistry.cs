@@ -56,6 +56,28 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
         public bool SupportsCompletionSnippets { get; init; }
         /// <summary>Start the server in its workspace root (one server runs per root) instead of <see cref="WorkingDirectory"/>.</summary>
         public bool StartsInWorkspace { get; init; }
+
+        /// <summary>
+        /// Null for a file's main server; otherwise the server runs beside the main one and contributes these features
+        /// (<see cref="LspServiceManager.GetCompanions"/>).
+        /// </summary>
+        public LspCompanionFeatures? CompanionFeatures { get; init; }
+
+        /// <summary>Same program, arguments and working directory: a later registration of it replaces the earlier one.</summary>
+        internal bool LaunchesSameServer(LspServerLaunchSpec other)
+            => other != null && LanguageId == other.LanguageId && Command == other.Command && WorkingDirectory == other.WorkingDirectory
+               && Arguments.SequenceEqual(other.Arguments);
+    }
+
+    /// <summary>What a companion server contributes beside a file's main server.</summary>
+    [Flags]
+    public enum LspCompanionFeatures
+    {
+        None = 0,
+        Diagnostics = 1,
+        CodeActions = 2,
+        Formatting = 4,
+        All = Diagnostics | CodeActions | Formatting,
     }
 
     public sealed class LspServerRegistry
@@ -67,8 +89,44 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
         {
             if (spec is null)
                 throw new ArgumentNullException(nameof(spec));
+            if (spec.CompanionFeatures != null) {
+                AddCompanion(NormalizeExtension(extension), spec);
+                return;
+            }
 
             _specsByExtension[NormalizeExtension(extension)] = spec;
+        }
+
+        // Companion servers by extension ('.py') or by file name pattern ('/' + the regular expression), in registration order.
+        readonly Dictionary<string, List<LspServerLaunchSpec>> _companions = new(StringComparer.OrdinalIgnoreCase);
+        readonly Dictionary<string, System.Text.RegularExpressions.Regex> _companionPatterns = new(StringComparer.Ordinal);
+
+        void AddCompanion(string key, LspServerLaunchSpec spec)
+        {
+            if (!_companions.TryGetValue(key, out var list))
+                _companions[key] = list = new List<LspServerLaunchSpec>();
+            int existing = list.FindIndex(s => s.LaunchesSameServer(spec));
+            if (existing >= 0)
+                list[existing] = spec;
+            else
+                list.Add(spec);
+        }
+
+        /// <summary>
+        /// The companion servers of a file, by its extension and the file name patterns it matches, in registration order;
+        /// never <paramref name="main"/> itself (a companion that serves a file with no main server).
+        /// </summary>
+        public IReadOnlyList<LspServerLaunchSpec> GetCompanionsForFile(string fileName, LspServerLaunchSpec main)
+        {
+            var result = new List<LspServerLaunchSpec>();
+            var extension = Path.GetExtension(fileName);
+            if (!string.IsNullOrEmpty(extension) && _companions.TryGetValue(NormalizeExtension(extension), out var byExtension))
+                result.AddRange(byExtension);
+            var path = fileName.Replace('\\', '/');
+            foreach (var (key, regex) in _companionPatterns)
+                if (regex.IsMatch(path))
+                    result.AddRange(_companions[key]);
+            return result.Where(s => !ReferenceEquals(s, main)).Distinct().ToArray();
         }
 
         readonly Dictionary<string, (System.Text.RegularExpressions.Regex Regex, LspServerLaunchSpec Spec)> _specsByPattern = new(StringComparer.Ordinal);
@@ -78,6 +136,11 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
         {
             if (spec is null)
                 throw new ArgumentNullException(nameof(spec));
+            if (spec.CompanionFeatures != null) {
+                _companionPatterns["/" + pattern] = LanguageServiceRegistry.CreateFileNameRegex(pattern);
+                AddCompanion("/" + pattern, spec);
+                return;
+            }
             _specsByPattern[pattern] = (LanguageServiceRegistry.CreateFileNameRegex(pattern), spec);
         }
 
@@ -89,6 +152,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                 return true;
             var path = fileName.Replace('\\', '/');
             spec = _specsByPattern.Values.FirstOrDefault(entry => entry.Regex.IsMatch(path)).Spec;
+            // No main server: the first companion serves the file alone.
+            spec ??= GetCompanionsForFile(fileName, null).FirstOrDefault();
             return spec != null;
         }
 
