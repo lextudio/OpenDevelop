@@ -56,6 +56,8 @@
     <Compile Include="..\..\src\AddIns\DisplayBindings\AvalonEdit.AddIn\Src\VSSettingsThemeImporter.cs" Link="Editor\VSSettingsThemeImporter.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\AvalonEdit.AddIn\Src\VSCodeThemeImporter.cs" Link="Editor\VSCodeThemeImporter.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\AvalonEdit.AddIn\Src\VSThemeImporter.cs" Link="Editor\VSThemeImporter.cs" />
+    <!-- The per-line token lookup of the semantic colorizer (doc/technotes/avalonedit-performance.md). -->
+    <Compile Include="..\..\src\AddIns\DisplayBindings\AvalonEdit.AddIn\Src\TokenRangeIndex.cs" Link="Editor\TokenRangeIndex.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\WpfDesign\WpfDesign.SurfaceHost\ImplicitXamlNamespaceReader.cs" Link="Designer\ImplicitXamlNamespaceReader.cs" />
   </ItemGroup>
 

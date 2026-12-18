@@ -28,7 +28,9 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		readonly LanguageServiceRegistry registry;
 		readonly IWorkspaceTrustService trust;
 		CancellationTokenSource refreshCancellation = new();
-		IReadOnlyList<ColoredToken> tokens = Array.Empty<ColoredToken>();
+		// Ordered by offset, so a line only looks at the tokens tokenIndex finds for it.
+		ColoredToken[] tokens = Array.Empty<ColoredToken>();
+		TokenRangeIndex tokenIndex = TokenRangeIndex.Empty;
 		// Resolved once per colorizer: CodeEditor builds a new one when the syntax or IDE theme changes.
 		SemanticTokenPalette palette;
 		bool dark;
@@ -67,7 +69,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		{
 			void Update() {
 				if (disposed) return;
-				tokens = Array.Empty<ColoredToken>();
+				SetTokens(Array.Empty<ColoredToken>());
 				textView.Redraw();
 				ScheduleRefresh();
 			}
@@ -148,7 +150,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 						dark = IdeThemeService.CurrentTheme == IdeThemeService.Dark;
 						palette = SemanticTokenPalette.Current;
 					}
-					tokens = semanticTokens.Select(token => ConvertToken(token)).Where(token => token.Length > 0 && token.Style != null).ToArray();
+					SetTokens(semanticTokens.Select(token => ConvertToken(token)).Where(token => token.Length > 0 && token.Style != null).ToArray());
 					textView.Redraw();
 				}
 				catch (OperationCanceledException) { }
@@ -168,11 +170,34 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			}
 		}
 
+		/// <summary>
+		/// Stores the tokens in offset order with their index. Language services send them in that order; a stable
+		/// sort keeps the order of tokens that start together, which decides which of them is applied last.
+		/// </summary>
+		void SetTokens(ColoredToken[] newTokens)
+		{
+			var offsets = new int[newTokens.Length];
+			for (int i = 0; i < newTokens.Length; i++)
+				offsets[i] = newTokens[i].Offset;
+			if (!TokenRangeIndex.IsOrdered(offsets))
+				newTokens = newTokens.OrderBy(token => token.Offset).ToArray();
+			// Reused for the end offsets.
+			for (int i = 0; i < newTokens.Length; i++)
+				offsets[i] = newTokens[i].Offset + newTokens[i].Length;
+			tokens = newTokens;
+			tokenIndex = TokenRangeIndex.Create(offsets);
+		}
+
 		protected override void ColorizeLine(DocumentLine line)
 		{
-			var lineEnd = line.Offset + line.Length;
-			foreach (var token in tokens) {
-				var start = Math.Max(line.Offset, token.Offset);
+			// A document has far more tokens than a line; scanning them all for each visual line took most of the
+			// time of building a line in a large file (doc/technotes/avalonedit-performance.md).
+			int lineStart = line.Offset;
+			var lineEnd = lineStart + line.Length;
+			var lineTokens = tokens;
+			for (int i = tokenIndex.FirstEndingAfter(lineStart); i < lineTokens.Length && lineTokens[i].Offset < lineEnd; i++) {
+				var token = lineTokens[i];
+				var start = Math.Max(lineStart, token.Offset);
 				var end = Math.Min(lineEnd, token.Offset + token.Length);
 				if (start < end) {
 					var style = token.Style;
