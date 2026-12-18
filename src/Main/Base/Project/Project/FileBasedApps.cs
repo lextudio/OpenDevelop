@@ -185,10 +185,24 @@ namespace ICSharpCode.SharpDevelop.Project
 		public static bool TryBuild(string file, bool rebuild)
 		{
 			SD.MainThread.VerifyAccess();
-			if (!Prepare(out var sdk))
+			if (!Prepare(out var sdk) || !Claim(file))
 				return false;
 			TaskService.BuildMessageViewCategory.ClearText();
 			BuildReportingAsync(file, sdk, rebuild).FireAndForget();
+			return true;
+		}
+
+		/// <summary>
+		/// Makes <paramref name="file"/> the app being built, on the main thread, before anything else happens: a second
+		/// build while one runs is refused here, so it neither clears the running build's output nor reports a failure.
+		/// </summary>
+		static bool Claim(string file)
+		{
+			if (Building != null) {
+				SD.MessageService.ShowWarning(Path.GetFileName(Building) + " is still building.");
+				return false;
+			}
+			Building = file;
 			return true;
 		}
 
@@ -203,19 +217,12 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 		}
 
-		/// <summary>Runs <c>dotnet build</c> on <paramref name="file"/> with the selected SDK; false when it failed or another app build is running.</summary>
+		/// <summary>
+		/// Runs <c>dotnet build</c> on <paramref name="file"/> with the selected SDK, which <see cref="Claim"/> made the app being
+		/// built; false when it failed. Releases the claim when done.
+		/// </summary>
 		static async Task<bool> BuildAsync(string file, DotNetSdkInfo sdk, bool rebuild)
 		{
-			string building = await SD.MainThread.InvokeAsync(() => {
-				string running = Building;
-				if (running == null)
-					Building = file;
-				return running;
-			}).ConfigureAwait(false);
-			if (building != null) {
-				await SD.MainThread.InvokeAsync(() => SD.MessageService.ShowWarning(Path.GetFileName(building) + " is still building.")).ConfigureAwait(false);
-				return false;
-			}
 			try {
 				using var build = new ProcessRunner { WorkingDirectory = Path.GetDirectoryName(file) };
 				foreach (var variable in DotNetSdkService.GetEnvironmentVariablesFor(sdk))
@@ -230,7 +237,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		public static bool TryDebug(string file)
 		{
 			SD.MainThread.VerifyAccess();
-			if (!Prepare(out var sdk))
+			if (!Prepare(out var sdk) || !Claim(file))
 				return false;
 			DebugAsync(file, sdk).FireAndForget();
 			return true;
@@ -256,11 +263,12 @@ namespace ICSharpCode.SharpDevelop.Project
 		{
 			string name = Path.GetFileName(file);
 			try {
-				var environment = DotNetSdkService.GetEnvironmentVariablesFor(sdk);
+				// First, so that it always releases the build claim TryDebug made.
 				if (!await BuildAsync(file, sdk, rebuild: false).ConfigureAwait(false)) {
 					await SD.MainThread.InvokeAsync(() => SD.MessageService.ShowError("Building " + name + " failed; the Build output says why.")).ConfigureAwait(false);
 					return;
 				}
+				var environment = DotNetSdkService.GetEnvironmentVariablesFor(sdk);
 				var command = ParseRunCommand(await AskRunApiAsync(sdk, environment, file).ConfigureAwait(false), file);
 				var start = new ProcessStartInfo(command.ExecutablePath, command.Arguments) { WorkingDirectory = command.WorkingDirectory };
 				foreach (var variable in environment)
