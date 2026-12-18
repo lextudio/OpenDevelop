@@ -1386,6 +1386,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             if (documentId is null)
                 throw new ArgumentNullException(nameof(documentId));
 
+            // A file-based app built since its project last looked takes that build's references (#:package and the like).
+            RefreshFileBasedProgramBuild(documentId.FileName);
             var roslynDocumentId = ResolveActiveRoslynDocumentId(documentId);
             if (roslynDocumentId is not null)
                 return _workspace.CurrentSolution.GetDocument(roslynDocumentId);

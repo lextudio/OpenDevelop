@@ -76,4 +76,58 @@ public class RoslynFileBasedProgramTests
         // The SDK does not treat it as an app either: the directive after code is an error there too.
         Assert.Contains(diagnostics, d => d.Id == "CS8805" || d.Id == "CS9298");
     }
+
+    /// <summary>
+    /// Once the SDK has built the app, its project compiles as that build did: the references in the build's csc.rsp
+    /// (what #:package restored among them), its defines and the sources it generated replace the defaults.
+    /// </summary>
+    [Fact]
+    public async Task ABuiltAppTakesTheReferencesAndOptionsOfItsBuild()
+    {
+        using var service = new CSharpVBLanguageService();
+        var id = Loose("built.cs");
+        string folder = Path.GetDirectoryName(id.FileName)!;
+        Directory.CreateDirectory(folder);
+        string? artifacts = CSharpVBLanguageService.GetFileBasedProgramArtifactsPath(id.FileName);
+        Assert.NotNull(artifacts);
+        try {
+            const string Code = "#:package xunit.v3.assert@3.0.0\n#if FROM_BUILD\nXunit.Assert.True(Answer() == 42);\n#endif\nstatic int Answer() => 42;\n";
+            File.WriteAllText(id.FileName, Code);
+
+            // Not built yet: the package is unknown, and the build's define is not set.
+            var before = await DiagnosticsAsync(service, id, Code.Replace("#if FROM_BUILD\n", "").Replace("#endif\n", ""));
+            Assert.Contains(before, d => d.Id is "CS0246" or "CS0103" or "CS0234");
+
+            // The build: what the SDK writes next to the app's output.
+            Directory.CreateDirectory(Path.Combine(artifacts!, "obj"));
+            string globalUsings = Path.Combine(artifacts!, "obj", "built.cs.GlobalUsings.g.cs");
+            File.WriteAllText(globalUsings, "global using global::System;\n");
+            string runtime = Path.GetDirectoryName(typeof(object).Assembly.Location)!;
+            File.WriteAllLines(Path.Combine(artifacts!, "csc.rsp"), [
+                "/target:exe", "/nullable:enable", "/features:FileBasedProgram", "/define:FROM_BUILD",
+                "/reference:" + typeof(object).Assembly.Location,
+                "/reference:" + Path.Combine(runtime, "System.Runtime.dll"),
+                "/reference:" + Path.Combine(runtime, "System.Console.dll"),
+                "/reference:\"" + typeof(Assert).Assembly.Location + "\"",
+                id.FileName,
+                "\"" + globalUsings + "\"",
+            ]);
+
+            var after = await DiagnosticsAsync(service, id, Code);
+            Assert.False(after.Any(d => d.Severity == DiagnosticSeverity.Error), Describe(after));
+        } finally {
+            try { Directory.Delete(artifacts!, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            try { Directory.Delete(folder, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
+    }
+
+    [Fact]
+    public void TheBuildFolderIsNamedAsTheSdkNamesIt()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "The path below is a Unix path.");
+        // The folder `dotnet build` (SDK 11.0.100) made for this file: <name>-<SHA-256 of the upper-cased full path>.
+        string? artifacts = CSharpVBLanguageService.GetFileBasedProgramArtifactsPath("/private/tmp/claude-501/s/750985667163/scratchpad/fbapkg/pkgapp.cs");
+        Assert.Equal("pkgapp-9964daa857d58f9e85730745d57dfab4f86e578868c56094c32e0614377c1566", Path.GetFileName(artifacts));
+        Assert.Equal(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "dotnet", "runfile"), Path.GetDirectoryName(artifacts));
+    }
 }

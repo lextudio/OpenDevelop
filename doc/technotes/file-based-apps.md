@@ -33,6 +33,14 @@ is compiled unless `#:include` adds others. References: <https://learn.microsoft
   (they were CS9314, CS9298, CS8805 and CS0103). Typing or deleting the first directive moves the file between the two
   projects; when the document is removed (a project adopts the file, or the solution around it closes) its
   project goes too.
+- **References from the build.** Once the SDK has built the app (F5 here, or `dotnet build`/`dotnet run` anywhere), its
+  project compiles as that build did: the Roslyn host reads the `csc.rsp` the SDK leaves in the app's build folder
+  (`<runfile>/<name>-<SHA-256 of the upper-cased full path>`, where `<runfile>` is `dotnet/runfile` under the temporary
+  folder on Windows and the local application data folder elsewhere) and takes its references (what `#:package`,
+  `#:project` and `#:sdk` brought in), defines, options, analyzers and generators with their configuration, and the
+  sources the build generated (`CSharpVBLanguageService.ApplyFileBasedProgramBuild`). It looks again whenever the editor
+  asks about the app, so a newer build is picked up. The host never builds or restores the app itself: that would run
+  MSBuild logic and download packages, which belongs to the IDE side (the selected SDK, Workspace Trust).
 
 `dotnet run-api` is the SDK's hidden JSON interface for editors (also `GetProject`, which returns the implicit project's
 text). It is undocumented, so `FileBasedAppRunner.ParseRunCommand` reports the SDK's own `Error` message when the answer is
@@ -40,7 +48,6 @@ not a `RunCommand`.
 
 ## Not done yet
 
-- References beyond the .NET the Roslyn host runs on: `#:package`, `#:project` and `#:sdk` (for example the web SDK's
-  implicit usings) are unknown to the editor. Planned: after a build, read the cached `csc.rsp` (references, analyzers,
-  defines, features) into the app's project.
+- Before its first build an app sees only the .NET the Roslyn host runs on: its `#:package` types are errors until F5 (or a
+  build outside the IDE). There is no Build command for an app yet, and an edited directive is picked up at the next build.
 - Script arguments, `<app>.run.json` launch profiles, a New File template and Convert to Project (`dotnet project convert`).

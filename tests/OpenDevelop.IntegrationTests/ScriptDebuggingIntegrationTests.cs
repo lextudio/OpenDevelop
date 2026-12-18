@@ -102,10 +102,14 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
         File.WriteAllText(app, string.Join("\n",
             "#!/usr/bin/env -S dotnet --",
             "#:property Nullable=enable",
+            "#:property DefineConstants=ODFBA_BUILT",     // known to the editor only from the app's build (csc.rsp)
             "int left = 2, right = 3;",
-            "int sum = left + right;",                    // 4: breakpoint
+            "int sum = left + right;",                    // 5: breakpoint
             "Console.WriteLine($\"total={sum}\");",
             "int unused = 0;",                            // CS0219: a warning only semantic analysis of the app gives
+            "#if ODFBA_BUILT",
+            "int builtOnly = 0;",                         // CS0219 too, once the editor compiles as the build did
+            "#endif",
             ""));
         try {
             await StartIdeAsync(folder);
@@ -119,13 +123,14 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
                 TimeSpan.FromSeconds(90), () => "The editor never showed the app's CS0219 warning: " + tags);
             foreach (string falseError in new[] { "CS9314", "CS9298", "CS8805", "CS0103" })
                 Assert.DoesNotContain(falseError, tags);
+            Assert.DoesNotContain("builtOnly", tags);
 
-            await SetBreakpointAsync(app, 4);
+            await SetBreakpointAsync(app, 5);
             await AssertDebugMenuAsync(enabled: ["Run", "Run without debugger"], disabled: ["Continue debugging", "Step over", "Stop process"]);
             await RunDebugMenuItemAsync("Run");
 
             // The first build of a file-based app restores and runs MSBuild: allow it more than a breakpoint's usual wait.
-            await WaitForTopFrameAsync(app, 4, BreakTimeout + TimeSpan.FromMinutes(2));
+            await WaitForTopFrameAsync(app, 5, BreakTimeout + TimeSpan.FromMinutes(2));
             var locals = await LocalsAsync();
             Assert.Contains(locals, l => Text(l, "Name") == "left" && Text(l, "Value") == "2");
             Assert.Contains(locals, l => Text(l, "Name") == "right" && Text(l, "Value") == "3");
@@ -133,6 +138,10 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
             Assert.True(debugger.GetProperty("isDebugging").GetBoolean(), "The managed debugger is not running the app: " + debugger);
             // dotnet build of a file prints "<name>.cs -> <cache>/bin/debug/<name>.dll" and no summary line.
             Assert.Contains(name + ".cs -> ", Text(await ide.InvokeAsync("od.output-text", "Build"), "text"));
+            // The build left its compiler arguments in the SDK's cache, and the editor now compiles the app with them:
+            // its #:property define (as it would #:package references) makes the code under #if visible.
+            await WaitUntilAsync(async () => (tags = (await ide.InvokeAsync("od.editor.error-tags")).ToString()).Contains("builtOnly", StringComparison.Ordinal),
+                TimeSpan.FromSeconds(60), () => "The editor did not take the app's build into account: " + tags);
 
             await RunDebugMenuItemAsync("Stop");
             await WaitUntilAsync(async () => !(await ide.InvokeAsync("od.debug.service-info")).GetProperty("isDebugging").GetBoolean(),
