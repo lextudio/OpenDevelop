@@ -40,8 +40,16 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
             lock (sync)
             {
                 ObjectDisposedException.ThrowIf(disposed, this);
+                var file = new DocumentId(id.FileName);
+                // Every editor feature sends the whole text before its own request, so one typing pause used to send
+                // the same text about ten times (doc/technotes/avalonedit-performance.md). A state for this id exists
+                // only after the host answered for exactly the buffered text, and it is dropped whenever the host
+                // may have reread the file (a new text, a project load, a solution close), so it proves the host
+                // holds this text already.
+                if (states.ContainsKey(id) && buffers.TryGetValue(file, out var current) && string.Equals(current, text, StringComparison.Ordinal))
+                    return Task.CompletedTask;
                 Interlocked.Increment(ref workspaceRevision);
-                buffers[new DocumentId(id.FileName)] = text;
+                buffers[file] = text;
                 foreach (var key in new List<DocumentId>(states.Keys))
                     if (StringComparer.OrdinalIgnoreCase.Equals(key.FileName, id.FileName)) states.Remove(key);
                 return updates = SendUpdateAsync(updates, id, text, token);
