@@ -110,9 +110,8 @@ folder workspace (main file, TypeScript source maps compiled by `tsc`, a `.vscod
 ASP.NET Core page with a fingerprinted `MapStaticAssets` script under the managed debugger, and a standalone Blazor
 WebAssembly app started with `dotnet run`. Fixtures are written under the real temp path (macOS `/var` and `/tmp` are
 links into `/private`, which breaks Razor namespaces and file mapping). The two browser facts carry
-`[Trait("Category", "Browser")]`, need an installed Chrome, Edge, Chromium or Arc, and skip otherwise; they kill every
-debug browser they started, because a leftover single-instance Arc makes the next attach fail. They also skip while your own Arc is
-open; set `CHROME_PATH` to another Chromium browser (for example the one Playwright downloaded) to run them beside it.
+`[Trait("Category", "Browser")]`, need an installed Chrome, Edge or Chromium, and skip otherwise; they kill every
+debug browser they started. Set `CHROME_PATH` to pick a particular Chromium browser (for example the one Playwright downloaded).
 
 `MultipleStartupProjectsIntegrationTests` runs F5 in its own IDE on a generated solution of four console programs: every project set to
 Start is debugged, and Restart and Stop are for the whole run.

@@ -46,7 +46,7 @@ public sealed class BlazorBrowserDebugRuntime : IAsyncDisposable
 		try {
 			var runtime = await LaunchAsync(browserStartInfo, readinessTimeout, cancellationToken, async (http, token) => {
 				stage = "waiting for the browser's page";
-				var page = await PageOrNewTabAsync(devToolsEndpoint, http, token).ConfigureAwait(false);
+				var page = await WaitForPageAsync(devToolsEndpoint, http, "", token).ConfigureAwait(false);
 				if (proxy.HasExited) throw new InvalidOperationException("The .NET browser debug proxy exited before connecting.");
 				stage = $"waiting for the .NET debug proxy on port {proxyPort}";
 				using var response = await http.GetAsync($"http://127.0.0.1:{proxyPort}/json/version", token).ConfigureAwait(false);
@@ -106,24 +106,7 @@ public sealed class BlazorBrowserDebugRuntime : IAsyncDisposable
 	{
 		Validate(browserStartInfo, devToolsEndpoint, readinessTimeout);
 		return await LaunchAsync(browserStartInfo, readinessTimeout, cancellationToken, async (httpClient, token) =>
-			await BrowserDebugSession.ConnectAsync(await PageOrNewTabAsync(devToolsEndpoint, httpClient, token).ConfigureAwait(false), token).ConfigureAwait(false)).ConfigureAwait(false);
-	}
-
-	/// <summary>
-	/// The first page of the browser. Some Chromium browsers (Arc) start without any page target: after a short wait one is created.
-	/// </summary>
-	static async Task<Uri> PageOrNewTabAsync(Uri devToolsEndpoint, HttpClient httpClient, CancellationToken cancellationToken)
-	{
-		var grace = DateTime.UtcNow + TimeSpan.FromSeconds(2);
-		while (true) {
-			try {
-				return await ChromiumDevToolsEndpoint.GetPageWebSocketAsync(devToolsEndpoint, httpClient, cancellationToken).ConfigureAwait(false);
-			} catch (InvalidOperationException) when (DateTime.UtcNow < grace) {
-				await Task.Delay(100, cancellationToken).ConfigureAwait(false);
-			} catch (InvalidOperationException) {
-				return await ChromiumDevToolsEndpoint.CreatePageWebSocketAsync(devToolsEndpoint, "about:blank", httpClient, cancellationToken).ConfigureAwait(false);
-			}
-		}
+			await BrowserDebugSession.ConnectAsync(await WaitForPageAsync(devToolsEndpoint, httpClient, "", token).ConfigureAwait(false), token).ConfigureAwait(false)).ConfigureAwait(false);
 	}
 
 	/// <summary>Starts the browser and connects through the Blazor debug proxy named by the launch profile's inspect URI.</summary>
@@ -173,8 +156,6 @@ public sealed class BlazorBrowserDebugRuntime : IAsyncDisposable
 	static async Task<BlazorBrowserDebugRuntime> LaunchAsync(ProcessStartInfo browserStartInfo, TimeSpan readinessTimeout, CancellationToken cancellationToken,
 		Func<HttpClient, CancellationToken, Task<BrowserDebugSession>> connect)
 	{
-		if (ChromiumExecutableLocator.WhyItCannotStart(browserStartInfo.FileName) is { } reason)
-			throw new InvalidOperationException(reason);
 		var browser = BlazorBrowserProcess.Start(browserStartInfo);
 		using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 		timeout.CancelAfter(readinessTimeout);

@@ -20,10 +20,9 @@ namespace OpenDevelop.IntegrationTests;
 /// test time under a real (not symlinked) temporary path: on macOS <c>/var</c> and <c>/tmp</c> are links into
 /// <c>/private</c>, which breaks Razor's namespace generation and the debugger's file mapping.
 ///
-/// The browser facts need an installed Chromium-family browser (Chrome, Edge, Chromium or, on macOS, Arc) and skip
-/// with the reason otherwise; they carry <c>[Trait("Category", "Browser")]</c> so a CI plan can keep them observe.
-/// Arc is single-instance: a debug Arc left by a killed IDE makes the next attach fail, so these facts kill every
-/// browser process that appeared while they ran.
+/// The browser facts need an installed Chromium-family browser (Chrome, Edge or Chromium) and skip with the reason
+/// otherwise; they carry <c>[Trait("Category", "Browser")]</c> so a CI plan can keep them observe. They kill every
+/// debug browser process that appeared while they ran, so none outlives a killed IDE.
 /// </summary>
 [Collection("90 Script debugging (isolated IDE)")]
 public sealed class ScriptDebuggingIntegrationTests : IDisposable
@@ -1026,10 +1025,8 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
     static string RequireBrowser()
     {
         string? found = BrowserCandidates().FirstOrDefault(File.Exists);
-        Assert.SkipWhen(found is null, "No Chromium-family browser (Chrome, Edge, Chromium, or Arc on macOS) is installed; the page debug session needs one.");
-        Assert.SkipWhen(found!.EndsWith("/Arc.app/Contents/MacOS/Arc", StringComparison.Ordinal) && Process.GetProcessesByName("Arc").Length > 0,
-            "Arc is already open and allows only one instance. Quit it, or name another Chromium browser in CHROME_PATH.");
-        return found;
+        Assert.SkipWhen(found is null, "No Chromium-family browser (Chrome, Edge or Chromium) is installed; the page debug session needs one.");
+        return found!;
     }
 
     static IEnumerable<string> BrowserCandidates()
@@ -1052,7 +1049,6 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
             yield return "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
             yield return "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge";
             yield return "/Applications/Chromium.app/Contents/MacOS/Chromium";
-            yield return "/Applications/Arc.app/Contents/MacOS/Arc";
         }
         else
         {
@@ -1180,8 +1176,7 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
     {
         // Everything this IDE started (node, the server, SharpDbg, the adapter, the browser) is in its process tree...
         ide?.Dispose();
-        // ...except what re-parented itself: a debug browser (single-instance Arc hands its window to the running app, and a
-        // leftover debug Arc makes the next attach fail) or a server started from the fixture folder.
+        // ...except what re-parented itself: a debug browser or a server started from the fixture folder.
         var browsers = BrowserCandidates().Where(File.Exists).ToList();
         foreach (var p in NewProcesses(preexisting))
         {
