@@ -3364,6 +3364,49 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				&& GetIntProperty(debugger, "CurrentLine") > 0);
 		}
 		
+		[DevFlowAction("od.debug.external", Description = "The current external debug session (a debug adapter, Node or browser): whether it runs and is paused, its call stack, and the locals of its selected frame; waitForPauseSeconds waits for it to pause")]
+		public static async Task<string> GetExternalDebugSessionAsync(int waitForPauseSeconds = 0)
+		{
+			var deadline = DateTime.UtcNow.AddSeconds(Math.Max(0, waitForPauseSeconds));
+			var session = ICSharpCode.SharpDevelop.Debugging.ExternalDebugSessions.Current;
+			while ((session == null || !session.IsPaused) && DateTime.UtcNow < deadline) {
+				await Task.Delay(100);
+				session = ICSharpCode.SharpDevelop.Debugging.ExternalDebugSessions.Current;
+			}
+			if (session == null)
+				return JsonSerializer.Serialize(new { success = true, active = false, paused = false });
+			var inspection = session as ICSharpCode.SharpDevelop.Debugging.IExternalDebugInspection;
+			var frames = session.IsPaused && inspection != null ? inspection.GetStackFrames() : Array.Empty<ICSharpCode.SharpDevelop.Debugging.ExternalStackFrame>();
+			string frameId = ICSharpCode.SharpDevelop.Debugging.ExternalDebugSessions.SelectedFrameId ?? frames.FirstOrDefault()?.Id;
+			var locals = frameId != null && inspection != null
+				? await inspection.GetLocalsAsync(frameId, CancellationToken.None)
+				: Array.Empty<ICSharpCode.SharpDevelop.Debugging.ExternalDebugValue>();
+			return JsonSerializer.Serialize(new {
+				success = true,
+				active = true,
+				paused = session.IsPaused,
+				frames = frames.Select(f => new { id = f.Id, name = f.Name, file = f.FilePath, line = f.Line }).ToArray(),
+				selectedFrameId = frameId,
+				locals = locals.Select(v => new { name = v.Name, value = v.Value, type = v.Type, expandable = v.ObjectId != null }).ToArray(),
+			});
+		}
+
+		[DevFlowAction("od.debug.external-command", Description = "Run Continue, Step Over, Step Into, Step Out or Stop (continue, stepover, stepinto, stepout, stop) through the commands F5, F10, F11, Shift+F11 and Shift+F5 run")]
+		public static string RunExternalDebugCommand(string command)
+		{
+			Action run;
+			switch ((command ?? string.Empty).ToLowerInvariant()) {
+				case "continue": run = new ICSharpCode.SharpDevelop.Project.Commands.ContinueDebuggingCommand().Run; break;
+				case "stepover": run = new ICSharpCode.SharpDevelop.Project.Commands.StepDebuggingCommand().Run; break;
+				case "stepinto": run = new ICSharpCode.SharpDevelop.Project.Commands.StepIntoDebuggingCommand().Run; break;
+				case "stepout": run = new ICSharpCode.SharpDevelop.Project.Commands.StepOutDebuggingCommand().Run; break;
+				case "stop": run = new ICSharpCode.SharpDevelop.Project.Commands.StopDebuggingCommand().Run; break;
+				default: return JsonSerializer.Serialize(new { success = false, error = "unknown command: " + command });
+			}
+			run();
+			return JsonSerializer.Serialize(new { success = true });
+		}
+
 		[DevFlowAction("od.debug.breakpoints", Description = "List every debugger breakpoint currently registered (file and line)")]
 		public static string GetDebugBreakpoints()
 		{

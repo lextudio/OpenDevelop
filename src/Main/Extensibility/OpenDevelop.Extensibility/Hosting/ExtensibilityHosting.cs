@@ -245,6 +245,10 @@ namespace OpenDevelop.Extensibility.Hosting
 		Task SetClipboardTextAsync(string text, CancellationToken cancellationToken);
 		Task OpenTerminalAsync(OpenDevelop.Extensibility.Shell.TerminalRequest request, CancellationToken cancellationToken);
 		Task AttachDebuggerAsync(int processId, CancellationToken cancellationToken);
+
+		/// <summary>Starts a debug session through a Debug Adapter Protocol adapter.</summary>
+		Task StartDebugAdapterAsync(OpenDevelop.Extensibility.Shell.DebugAdapterLaunch launch, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host has no debugger for debug adapters.");
 		Task<string?> ShowFolderPickerAsync(string title, string? initialDirectory, CancellationToken cancellationToken);
 
 		/// <summary>Shows an open or save file dialog; the chosen full paths, or null when the user cancels.</summary>

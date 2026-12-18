@@ -3702,3 +3702,32 @@ abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineComple
 [ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerCompanionFeatures.Diagnostics = 1 -> OpenDevelop.Extensibility.Languages.LanguageServerCompanionFeatures
 [ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerCompanionFeatures.Formatting = 4 -> OpenDevelop.Extensibility.Languages.LanguageServerCompanionFeatures
 [ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerCompanionFeatures.None = 0 -> OpenDevelop.Extensibility.Languages.LanguageServerCompanionFeatures
+[ODEXT003]OpenDevelop.Extensibility.Shell.ShellExtensibility.StartDebugAdapterAsync(OpenDevelop.Extensibility.Shell.DebugAdapterLaunch! launch, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugAdapterLaunch
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugAdapterLaunch.<Clone>$() -> OpenDevelop.Extensibility.Shell.DebugAdapterLaunch!
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugAdapterLaunch.DebugAdapterLaunch(string! Name, string! Executable, System.Collections.Generic.IReadOnlyList<string!>! Arguments, string! Configuration) -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugAdapterLaunch.Deconstruct(out string! Name, out string! Executable, out System.Collections.Generic.IReadOnlyList<string!>! Arguments, out string! Configuration) -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugAdapterLaunch.Equals(OpenDevelop.Extensibility.Shell.DebugAdapterLaunch? other) -> bool
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugAdapterLaunch.Name.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugAdapterLaunch.Name.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugAdapterLaunch.Executable.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugAdapterLaunch.Executable.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugAdapterLaunch.Arguments.get -> System.Collections.Generic.IReadOnlyList<string!>!
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugAdapterLaunch.Arguments.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugAdapterLaunch.Configuration.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugAdapterLaunch.Configuration.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugAdapterLaunch.Request.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugAdapterLaunch.Request.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugAdapterLaunch.AdapterId.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugAdapterLaunch.AdapterId.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugAdapterLaunch.WorkingDirectory.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugAdapterLaunch.WorkingDirectory.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugAdapterLaunch.Environment.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugAdapterLaunch.Environment.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugAdapterLaunch.BreakpointExtensions.get -> System.Collections.Generic.IReadOnlyList<string!>?
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugAdapterLaunch.BreakpointExtensions.init -> void
+[ODEXT003]override OpenDevelop.Extensibility.Shell.DebugAdapterLaunch.Equals(object? obj) -> bool
+[ODEXT003]override OpenDevelop.Extensibility.Shell.DebugAdapterLaunch.GetHashCode() -> int
+[ODEXT003]override OpenDevelop.Extensibility.Shell.DebugAdapterLaunch.ToString() -> string!
+[ODEXT003]static OpenDevelop.Extensibility.Shell.DebugAdapterLaunch.operator !=(OpenDevelop.Extensibility.Shell.DebugAdapterLaunch? left, OpenDevelop.Extensibility.Shell.DebugAdapterLaunch? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Shell.DebugAdapterLaunch.operator ==(OpenDevelop.Extensibility.Shell.DebugAdapterLaunch? left, OpenDevelop.Extensibility.Shell.DebugAdapterLaunch? right) -> bool

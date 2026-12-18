@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -292,6 +293,65 @@ namespace OpenDevelop.Extensibility.Shell
 	{
 		/// <summary>Variables added to the program's environment, on top of the IDE's; null or empty adds none.</summary>
 		public IReadOnlyDictionary<string, string>? Environment { get; init; }
+	}
+
+	/// <summary>
+	/// A Debug Adapter Protocol adapter for <see cref="ShellExtensibility.StartDebugAdapterAsync"/>. Paths are paths on the
+	/// workspace machine, where the adapter runs.
+	/// </summary>
+	/// <param name="Name">The session's name, shown in the Output pad, such as <c>Python: app.py</c>.</param>
+	/// <param name="Executable">The adapter program's full path, such as a Python interpreter.</param>
+	/// <param name="Arguments">Its arguments, such as <c>-m debugpy.adapter</c>.</param>
+	/// <param name="Configuration">
+	/// The arguments of the DAP <c>launch</c> or <c>attach</c> request as a JSON object, in the adapter's own terms (a VS
+	/// Code launch configuration without <c>name</c>, <c>type</c> and <c>request</c>), such as
+	/// <c>{"program":"/w/app.py","cwd":"/w"}</c>.
+	/// </param>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
+	public sealed record DebugAdapterLaunch(string Name, string Executable, IReadOnlyList<string> Arguments, string Configuration)
+	{
+		/// <summary>The DAP request that starts the debuggee: <c>launch</c> (the default) or <c>attach</c>.</summary>
+		public string Request { get; init; } = "launch";
+
+		/// <summary>The <c>adapterID</c> of the DAP <c>initialize</c> request, such as <c>python</c>.</summary>
+		public string AdapterId { get; init; } = "opendevelop";
+
+		/// <summary>The folder the adapter starts in (a full path); null for the IDE's choice.</summary>
+		public string? WorkingDirectory { get; init; }
+
+		/// <summary>Variables added to the adapter's environment, on top of the IDE's; null or empty adds none.</summary>
+		public IReadOnlyDictionary<string, string>? Environment { get; init; }
+
+		/// <summary>
+		/// The extensions, with their dot, of the source files whose breakpoints the adapter is given, such as <c>.py</c>;
+		/// null for every file.
+		/// </summary>
+		public IReadOnlyList<string>? BreakpointExtensions { get; init; }
+
+		internal void Validate()
+		{
+			if (string.IsNullOrWhiteSpace(Name))
+				throw new ArgumentException("A debug session needs a name.");
+			if (string.IsNullOrWhiteSpace(Executable) || !System.IO.Path.IsPathFullyQualified(Executable))
+				throw new ArgumentException("A debug adapter's executable must be a full path: " + Executable);
+			if (Arguments == null || Arguments.Any(a => a == null))
+				throw new ArgumentException("A debug adapter's arguments cannot be null.");
+			if (Request != "launch" && Request != "attach")
+				throw new ArgumentException("A debug adapter is started with \"launch\" or \"attach\", not " + Request + ".");
+			if (string.IsNullOrWhiteSpace(AdapterId))
+				throw new ArgumentException("A debug adapter needs an adapter id.");
+			if (WorkingDirectory != null && !System.IO.Path.IsPathFullyQualified(WorkingDirectory))
+				throw new ArgumentException("A debug adapter's working directory must be a full path: " + WorkingDirectory);
+			if (BreakpointExtensions != null && BreakpointExtensions.Any(e => string.IsNullOrEmpty(e) || e[0] != '.' || e.Length < 2))
+				throw new ArgumentException("Breakpoint extensions start with a dot, such as \".py\".");
+			try {
+				using var configuration = System.Text.Json.JsonDocument.Parse(Configuration ?? "");
+				if (configuration.RootElement.ValueKind != System.Text.Json.JsonValueKind.Object)
+					throw new ArgumentException("A debug configuration must be a JSON object.");
+			} catch (System.Text.Json.JsonException ex) {
+				throw new ArgumentException("A debug configuration is not JSON: " + ex.Message);
+			}
+		}
 	}
 
 	/// <summary>The IDE's name, version (as About shows it) and copyright notice.</summary>
@@ -602,6 +662,24 @@ namespace OpenDevelop.Extensibility.Shell
 				throw new ArgumentOutOfRangeException(nameof(processId), processId, "A process id is positive.");
 			cancellationToken.ThrowIfCancellationRequested();
 			return extensibility.Host.AttachDebuggerAsync(processId, cancellationToken);
+		}
+
+		/// <summary>
+		/// Starts a debug session through a Debug Adapter Protocol adapter, such as debugpy for Python: the IDE starts
+		/// <see cref="DebugAdapterLaunch.Executable"/>, speaks DAP with it over its standard input and output, sends it the
+		/// user's breakpoints in files of <see cref="DebugAdapterLaunch.BreakpointExtensions"/> and the launch or attach
+		/// configuration, and then runs the session as its own: Continue, the Step commands and Stop, the current line, and
+		/// the Call Stack, Locals, Watch and Console pads. Returns once the adapter has accepted the configuration.
+		/// <see cref="InvalidOperationException"/> when another such session is running, the workspace may not run programs,
+		/// or the adapter refuses the configuration (its message says why).
+		/// </summary>
+		[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
+		public Task StartDebugAdapterAsync(DebugAdapterLaunch launch, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(launch);
+			launch.Validate();
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.StartDebugAdapterAsync(launch, cancellationToken);
 		}
 
 		/// <summary>Asks the user for an existing file; null when they cancel. Mirrors VisualStudio.Extensibility's ShowOpenFileDialogAsync.</summary>

@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 
 namespace ICSharpCode.SharpDevelop.Extensibility
 {
-	// The debugger: attaching the IDE's debugger to a process an extension started.
+	// The debugger: attaching the IDE's debugger to a process an extension started, and debug adapters.
 	public sealed partial class SDExtensibilityHost
 	{
 		public async Task AttachDebuggerAsync(int processId, CancellationToken cancellationToken)
@@ -17,6 +17,23 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				?? throw new InvalidOperationException("The IDE's debugger cannot attach to a process.");
 			if (attach.Invoke(debugger, BindingFlags.DoNotWrapExceptions, null, new object[] { processId }, null) is Task task)
 				await task.WaitAsync(cancellationToken);
+		}
+
+		public async Task StartDebugAdapterAsync(OpenDevelop.Extensibility.Shell.DebugAdapterLaunch launch, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(launch);
+			await SD.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
+			// The debugger add-in registers the starter when its service is created.
+			_ = SD.Debugger;
+			var starter = ICSharpCode.SharpDevelop.Debugging.DebugAdapters.Starter
+				?? throw new InvalidOperationException("The IDE has no debugger for debug adapters.");
+			await starter(new ICSharpCode.SharpDevelop.Debugging.DebugAdapterRequest(launch.Name, launch.Executable, launch.Arguments, launch.Configuration) {
+				Request = launch.Request,
+				AdapterId = launch.AdapterId,
+				WorkingDirectory = launch.WorkingDirectory,
+				Environment = launch.Environment,
+				BreakpointExtensions = launch.BreakpointExtensions,
+			}).WaitAsync(cancellationToken);
 		}
 	}
 }

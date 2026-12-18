@@ -229,6 +229,7 @@ namespace ICSharpCode.SharpDevelop.Services
 		public WindowsDebugger()
 		{
 			Instance = this;
+			DebugAdapters.Starter = ExtensionDebugAdapterSession.StartAsync;
 			HotReloadService.DebuggerDeltaApplierFactory = () => new SharpDbgDeltaApplier(() => Targets.FirstOrDefault(t => t.Session.EnableEditAndContinue)?.Session ?? CurrentSession);
 			if (SD.GetService<IPropertyService>() is { } properties)
 				properties.PropertyChanged += OnPropertyChanged;

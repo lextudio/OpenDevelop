@@ -101,6 +101,17 @@ namespace Debugger.AddIn.Service.Dap
 			return SendRequestCoreAsync(command, arguments, cancellationToken, RequestTimeout);
 		}
 
+		/// <summary>
+		/// Sends a request beside the others instead of one after another: for a session whose adapter answers its requests
+		/// independently, where one (an adapter's launch, which some answer only after configurationDone) may stay open while
+		/// the next ones go out.
+		/// </summary>
+		public Task<JsonObject> SendConcurrentRequestAsync(string command, JsonObject arguments, CancellationToken cancellationToken = default, TimeSpan? timeout = null)
+		{
+			ObjectDisposedException.ThrowIf(isDisposed, this);
+			return SendRequestCoreAsync(command, arguments, cancellationToken, timeout ?? RequestTimeout);
+		}
+
 		/// <summary>Fails every request still awaiting a response with <paramref name="error"/>.</summary>
 		public void FailPendingRequests(Exception error)
 		{

@@ -345,6 +345,12 @@ public class ExtensibilityRemotingTests
 			lock (IdeCalls) IdeCalls.Add("attach " + processId);
 			return Task.CompletedTask;
 		}
+		public Task StartDebugAdapterAsync(OpenDevelop.Extensibility.Shell.DebugAdapterLaunch launch, CancellationToken cancellationToken)
+		{
+			lock (IdeCalls) IdeCalls.Add($"dap {launch.Name} {launch.Executable} {string.Join(" ", launch.Arguments)} {launch.Request} {launch.AdapterId} {launch.Configuration} {launch.WorkingDirectory} "
+				+ string.Join(",", (launch.Environment ?? new Dictionary<string, string>()).Select(e => e.Key + "=" + e.Value)) + " " + string.Join(",", launch.BreakpointExtensions ?? Array.Empty<string>()));
+			return Task.CompletedTask;
+		}
 		public Task OpenTerminalAsync(OpenDevelop.Extensibility.Shell.TerminalRequest request, CancellationToken cancellationToken)
 		{
 			lock (IdeCalls) IdeCalls.Add($"terminal {request.Executable} {string.Join(",", request.Arguments)} {request.WorkingDirectory} {request.Title} {request.SessionKey} {string.Join(",", (request.Environment ?? new Dictionary<string, string>()).Select(e => e.Key + "=" + e.Value))}");
@@ -1422,6 +1428,15 @@ public class ExtensibilityRemotingTests
 		await extensibility.Shell().SetClipboardTextAsync("copied", ct);
 		await extensibility.Shell().AttachDebuggerAsync(4242, ct);
 		Assert.Throws<ArgumentOutOfRangeException>(() => { _ = extensibility.Shell().AttachDebuggerAsync(0, ct); });
+		var python = new OpenDevelop.Extensibility.Shell.DebugAdapterLaunch("Python: app.py", Full("bin") + "/python", new[] { "-m", "debugpy.adapter" }, "{\"program\":\"app.py\"}") {
+			AdapterId = "python", WorkingDirectory = Full("work"), Environment = new Dictionary<string, string> { ["PYTHONUTF8"] = "1" }, BreakpointExtensions = new[] { ".py" } };
+		await extensibility.Shell().StartDebugAdapterAsync(python, ct);
+		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().StartDebugAdapterAsync(python with { Executable = "python" }, ct); });
+		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().StartDebugAdapterAsync(python with { Configuration = "[1]" }, ct); });
+		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().StartDebugAdapterAsync(python with { Configuration = "{" }, ct); });
+		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().StartDebugAdapterAsync(python with { Request = "run" }, ct); });
+		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().StartDebugAdapterAsync(python with { BreakpointExtensions = new[] { "py" } }, ct); });
+		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().StartDebugAdapterAsync(python with { WorkingDirectory = "relative" }, ct); });
 		await extensibility.Shell().OpenTerminalAsync(new OpenDevelop.Extensibility.Shell.TerminalRequest("agent", new[] { "--resume", "s1" }, Full("work"), "Agent", "agent:s1") { Environment = new Dictionary<string, string> { ["A"] = "1" } }, ct);
 		Assert.Equal(Full("work") + "/picked", await extensibility.Shell().ShowOpenFolderDialogAsync(new OpenDevelop.Extensibility.Shell.FolderDialogOptions { Title = "New Project", InitialDirectory = Full("work") }, ct));
 		Assert.Null(await extensibility.Shell().ShowOpenFolderDialogAsync(new OpenDevelop.Extensibility.Shell.FolderDialogOptions { Title = "cancel" }, ct));
@@ -1483,6 +1498,7 @@ public class ExtensibilityRemotingTests
 			"blueprint", new[] { ".blp" }, "blueprint-compiler", Array.Empty<string>()), ct); });
 		lock (host.IdeCalls)
 			Assert.Equal(new[] { "command NewSolution", "close A.Page", "forget " + Full("older.csproj"), "clip copied", "attach 4242",
+				"dap Python: app.py " + Full("bin") + "/python -m debugpy.adapter launch python {\"program\":\"app.py\"} " + Full("work") + " PYTHONUTF8=1 .py",
 				"terminal agent --resume,s1 " + Full("work") + " Agent agent:s1 A=1",
 				"lsp blueprint .blp " + Full("bin") + "/blueprint-compiler lsp",
 				"lsp fsharp .fs " + Full("bin") + "/dotnet fsautocomplete in " + Full("work") + " {\"AutomaticWorkspaceInit\":true}",
