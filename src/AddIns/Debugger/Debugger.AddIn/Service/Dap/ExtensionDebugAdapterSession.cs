@@ -408,6 +408,12 @@ namespace Debugger.AddIn.Service.Dap
 		{
 			if (Interlocked.Exchange(ref ended, 1) != 0)
 				return;
+			// Not paused from here on, so a reader that raced the end (od.debug.external) sees an ended session at once,
+			// before the main thread unregisters it.
+			lock (stateGate) {
+				paused = false;
+				frames = Array.Empty<ExternalStackFrame>();
+			}
 			initialized.TrySetCanceled();
 			client.EventReceived -= OnEvent;
 			SD.MainThread.InvokeAsyncAndForget(() => {

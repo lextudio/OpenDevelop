@@ -3378,9 +3378,18 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			var inspection = session as ICSharpCode.SharpDevelop.Debugging.IExternalDebugInspection;
 			var frames = session.IsPaused && inspection != null ? inspection.GetStackFrames() : Array.Empty<ICSharpCode.SharpDevelop.Debugging.ExternalStackFrame>();
 			string frameId = ICSharpCode.SharpDevelop.Debugging.ExternalDebugSessions.SelectedFrameId ?? frames.FirstOrDefault()?.Id;
-			var locals = frameId != null && inspection != null
-				? await inspection.GetLocalsAsync(frameId, CancellationToken.None)
-				: Array.Empty<ICSharpCode.SharpDevelop.Debugging.ExternalDebugValue>();
+			IReadOnlyList<ICSharpCode.SharpDevelop.Debugging.ExternalDebugValue> locals = Array.Empty<ICSharpCode.SharpDevelop.Debugging.ExternalDebugValue>();
+			if (frameId != null && inspection != null) {
+				try {
+					locals = await inspection.GetLocalsAsync(frameId, CancellationToken.None);
+				} catch (Exception ex) when (ex is ObjectDisposedException or InvalidOperationException or OperationCanceledException or TimeoutException) {
+					// The session ended (or resumed) while its locals were read: answer as for an ended session, not with
+					// the connection's error, unless it is still the current paused one.
+					if (!ReferenceEquals(ICSharpCode.SharpDevelop.Debugging.ExternalDebugSessions.Current, session) || !session.IsPaused)
+						return JsonSerializer.Serialize(new { success = true, active = ICSharpCode.SharpDevelop.Debugging.ExternalDebugSessions.Current != null, paused = false });
+					throw;
+				}
+			}
 			return JsonSerializer.Serialize(new {
 				success = true,
 				active = true,
