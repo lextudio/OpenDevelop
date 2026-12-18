@@ -56,6 +56,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
         // ranges); written on the dispatch thread, read when the editor asks for semantic tokens.
         readonly System.Collections.Concurrent.ConcurrentDictionary<string, LspRange[]> _inactiveRegionsByUri =
             new(StringComparer.OrdinalIgnoreCase);
+        // The resultId of each document's last pulled diagnostics (textDocument/diagnostic): the server answers
+        // "unchanged" for it when nothing changed.
+        readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> _pullResultIds =
+            new(StringComparer.OrdinalIgnoreCase);
 
         // Last computed code-action list per document (externals/OpenDevelop/doc/technotes/language-services.md §8), keyed by
         // the opaque CodeActionInfo.Id GetCodeActionsAsync handed out — a fresh
@@ -233,6 +237,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             var documentUri = ToUri(fileName);
             _externalDiagnosticsByUri.TryRemove(documentUri, out _);
             _documentVersions.TryRemove(documentUri, out _);
+            _pullResultIds.TryRemove(documentUri, out _);
             if (_unavailable || _rpc is null) return;
             await _documentGate.WaitAsync();
             try
@@ -289,13 +294,37 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             return new QuickInfo(text, span) { IsMarkdown = IsMarkdown(contents) };
         }
 
-        public Task<IReadOnlyList<LanguageDiagnostic>> GetDiagnosticsAsync(DocumentId documentId, CancellationToken cancellationToken)
+        public async Task<IReadOnlyList<LanguageDiagnostic>> GetDiagnosticsAsync(DocumentId documentId, CancellationToken cancellationToken)
         {
             var uri = ToUri(documentId.FileName);
+            if (Has("diagnosticProvider") && _openDocuments.ContainsKey(uri))
+                await PullDiagnosticsAsync(uri, cancellationToken).ConfigureAwait(false);
             var own = _diagnosticsByUri.TryGetValue(uri, out var cached) ? cached : Array.Empty<LanguageDiagnostic>();
             var external = _externalDiagnosticsByUri.TryGetValue(uri, out var extra) ? extra : Array.Empty<LanguageDiagnostic>();
-            IReadOnlyList<LanguageDiagnostic> diagnostics = own.Concat(external).ToArray();
-            return Task.FromResult(diagnostics);
+            return own.Concat(external).ToArray();
+        }
+
+        /// <summary>
+        /// Asks a server with a <c>diagnosticProvider</c> for the document's diagnostics (LSP 3.17's pull model, which
+        /// Roslyn's and Razor's servers use instead of publishing them) and keeps them as published ones are kept.
+        /// </summary>
+        async Task PullDiagnosticsAsync(string uri, CancellationToken cancellationToken)
+        {
+            var parameters = new Dictionary<string, object> { ["textDocument"] = new { uri } };
+            if (GetString(Provider("diagnosticProvider"), "identifier") is { } identifier)
+                parameters["identifier"] = identifier;
+            if (_pullResultIds.TryGetValue(uri, out var previousResultId))
+                parameters["previousResultId"] = previousResultId;
+            var report = await AskAsync("diagnosticProvider", "textDocument/diagnostic", parameters, cancellationToken).ConfigureAwait(false);
+            if (report is not { ValueKind: JsonValueKind.Object } value)
+                return;
+            if (GetString(value, "resultId") is { } resultId)
+                _pullResultIds[uri] = resultId;
+            else
+                _pullResultIds.TryRemove(uri, out _);
+            if (GetString(value, "kind") == "unchanged")
+                return;
+            StoreDiagnostics(uri, value.TryGetProperty("items", out var items) ? items : default);
         }
 
 		/// <inheritdoc/>
@@ -1017,6 +1046,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 								applyEdit = true,
 								workspaceEdit = new { documentChanges = true },
 								symbol = new { dynamicRegistration = false },
+								// The server may ask for these again (a project finished loading): see AddServerRequests.
+								semanticTokens = new { refreshSupport = true },
+								diagnostics = new { refreshSupport = true },
 							},
 							window = new { workDoneProgress = true, showMessage = new { }, showDocument = new { support = true } },
 							textDocument = new
@@ -1056,6 +1088,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 							rangeFormatting = new { dynamicRegistration = false },
 							rename = new { dynamicRegistration = false, prepareSupport = true },
 							publishDiagnostics = new { relatedInformation = true, tagSupport = new { valueSet = new[] { UnnecessaryDiagnosticTag } } },
+							diagnostic = new { dynamicRegistration = false, relatedDocumentSupport = false },
 							semanticTokens = new { requests = new { full = true }, tokenTypes = SupportedSemanticTokenTypes, tokenModifiers = Array.Empty<string>(), formats = new[] { "relative" } },
 							// clangd's extension: it then reports the code the preprocessor leaves out as textDocument/inactiveRegions
 							// instead of colouring it as comments.
@@ -1172,6 +1205,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             _rpc = null;
             _openDocuments.Clear();
             _inactiveRegionsByUri.Clear();
+            _pullResultIds.Clear();
             EndProgress();
         }
 
@@ -1183,9 +1217,13 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             var uri = uriProperty.GetString();
             if (string.IsNullOrEmpty(uri))
                 return;
+            StoreDiagnostics(uri, parameters.TryGetProperty("diagnostics", out var diagnostics) ? diagnostics : default);
+        }
 
-            var diagnostics = parameters.TryGetProperty("diagnostics", out var diagnosticsProperty)
-                && diagnosticsProperty.ValueKind == JsonValueKind.Array
+        /// <summary>A document's diagnostics, published or pulled: an array of LSP Diagnostic; anything else is none.</summary>
+        void StoreDiagnostics(string uri, JsonElement diagnosticsProperty)
+        {
+            var diagnostics = diagnosticsProperty.ValueKind == JsonValueKind.Array
                 ? diagnosticsProperty.EnumerateArray().Select(ConvertDiagnostic).ToArray()
                 : Array.Empty<LanguageDiagnostic>();
             _diagnosticsByUri[uri] = diagnostics;

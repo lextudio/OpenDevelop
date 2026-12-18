@@ -37,6 +37,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		readonly IDisposable taggerRegistration;
 		readonly DispatcherTimer timer;
 		readonly IDisposable workspaceChangedSubscription;
+		readonly IDisposable diagnosticsChangedSubscription;
 		static readonly TimeSpan TypingDelay = TimeSpan.FromMilliseconds(450);
 		// Workspace recheck: 2 s, 4 s, 8 s ... capped at 60 s. Opening a file gets MaxWorkspaceRefreshes attempts
 		// (about 4 minutes in total, enough for a cold NuGet restore); typing restarts the cycle with only
@@ -64,6 +65,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			timer.Tick += OnTimerTick;
 			editor.Document.TextChanged += OnTextChanged;
 			workspaceChangedSubscription = MessageBus<LanguageWorkspaceChangedMessageEventArgs>.Subscribe(OnWorkspaceChanged);
+			diagnosticsChangedSubscription = MessageBus<LanguageDiagnosticsChangedMessageEventArgs>.Subscribe(OnDiagnosticsChanged);
 		}
 
 		// The rechecks after opening or typing have usually ended by the time a build finishes, so without this the
@@ -76,6 +78,17 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			workspaceRefreshes = 0;
 			workspaceRefreshLimit = TypingWorkspaceRefreshes;
 			Schedule(TypingDelay);
+		}
+
+		// The service has new diagnostics for this file without an edit (a language server whose project finished loading).
+		void OnDiagnosticsChanged(object? sender, LanguageDiagnosticsChangedMessageEventArgs e)
+		{
+			void Refresh() {
+				if (!disposed && editor.FileName != null && FileUtility.IsEqualFileName(e.FileName, editor.FileName))
+					OnWorkspaceChanged(sender, new LanguageWorkspaceChangedMessageEventArgs());
+			}
+			if (timer.Dispatcher.CheckAccess()) Refresh();
+			else _ = timer.Dispatcher.BeginInvoke(new Action(Refresh));
 		}
 
 		public void RefreshForFile()
@@ -245,6 +258,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			timer.Tick -= OnTimerTick;
 			editor.Document.TextChanged -= OnTextChanged;
 			workspaceChangedSubscription.Dispose();
+			diagnosticsChangedSubscription.Dispose();
 			CancelRefresh();
 			Clear();
 			TaskService.SetLiveTasks(this, Array.Empty<SDTask>());

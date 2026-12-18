@@ -372,6 +372,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 			AddRequest("client/registerCapability", _ => Task.FromResult<object?>(null));
 			AddRequest("client/unregisterCapability", _ => Task.FromResult<object?>(null));
 			AddRequest("window/workDoneProgress/create", _ => Task.FromResult<object?>(null));
+			// The server's results changed without an edit (Roslyn's after loading the project): the editors of its open
+			// documents ask again.
+			AddVoidRequest("workspace/semanticTokens/refresh", nameof(OnSemanticTokensRefresh));
+			AddVoidRequest("workspace/diagnostic/refresh", nameof(OnDiagnosticRefresh));
 			// One answer for each item asked: null, "not set", so the server uses its defaults.
 			AddRequest("workspace/configuration", parameters => Task.FromResult<object?>(new object?[Items(parameters, "items").Count()]));
 			AddRequest("window/showMessageRequest", async parameters => {
@@ -400,12 +404,36 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 				if (_spec.ClientRequestHandlers?.ContainsKey(method) != true)
 					rpc.AddLocalRpcMethod(handler.Method, handler.Target, new JsonRpcMethodAttribute(method) { UseSingleObjectParameterDeserialization = true });
 			}
+			// These requests have no params: the handler's one parameter is optional, so the request binds without them.
+			void AddVoidRequest(string method, string handlerName)
+			{
+				if (_spec.ClientRequestHandlers?.ContainsKey(method) != true)
+					rpc.AddLocalRpcMethod(typeof(LspLanguageService).GetMethod(handlerName, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!,
+						this, new JsonRpcMethodAttribute(method) { UseSingleObjectParameterDeserialization = true });
+			}
 			void AddNotification(string method, Action<JsonElement> handler)
 			{
 				if (_spec.ClientNotificationHandlers?.ContainsKey(method) != true)
 					AddObjectNotification(rpc, method, handler);
 			}
 		}
+
+		object? OnSemanticTokensRefresh(JsonElement? parameters = null)
+		{
+			foreach (var fileName in OpenDocumentFileNames())
+				ICSharpCode.ILSpy.Util.MessageBus.Send(this, new LanguageClassificationsChangedMessageEventArgs(fileName));
+			return null;
+		}
+
+		object? OnDiagnosticRefresh(JsonElement? parameters = null)
+		{
+			foreach (var fileName in OpenDocumentFileNames())
+				ICSharpCode.ILSpy.Util.MessageBus.Send(this, new LanguageDiagnosticsChangedMessageEventArgs(fileName));
+			return null;
+		}
+
+		/// <summary>The documents the server has open now; read from any thread.</summary>
+		string[] OpenDocumentFileNames() => _documentVersions.Keys.Select(FromUri).ToArray();
 
 		void ShowServerMessage(JsonElement parameters)
 		{

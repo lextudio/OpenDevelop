@@ -12,6 +12,10 @@ const edits = process.argv.includes('edits'), renameOnly = process.argv.includes
 // textDocument/inactiveRegions, to a client that declares inactiveRegionsCapabilities.
 const inactive = process.argv.includes('inactive');
 let inactiveRegions = false;
+// "pull": like Roslyn's server, diagnostics only when asked (textDocument/diagnostic), and refresh requests after didOpen
+// to a client that declares it supports them.
+const pull = process.argv.includes('pull');
+let refreshes = null, lastPull = null;
 let uri = '', applied = null, executeId = 0;
 const word = { start: { line: 0, character: 5 }, end: { line: 0, character: 14 } };
 const change = newText => ({ changes: { [uri]: [{ range: word, newText }] } });
@@ -69,6 +73,20 @@ process.stdin.on('data', chunk => {
     const length = Number(match[1]);
     const message = JSON.parse(buffer.subarray(end + 4, end + 4 + length));
     buffer = buffer.subarray(end + 4 + length);
+    if (message.method === 'initialize' && pull) {
+      refreshes = message.params.capabilities.workspace || {};
+      send({ jsonrpc: '2.0', id: message.id, result: { capabilities: { diagnosticProvider: { identifier: 'fixture', interFileDependencies: false, workspaceDiagnostics: false } } } });
+      continue;
+    }
+    if (pull && message.method === 'textDocument/didOpen') {
+      if (refreshes.diagnostics && refreshes.diagnostics.refreshSupport) send({ jsonrpc: '2.0', id: 903, method: 'workspace/diagnostic/refresh' });
+      if (refreshes.semanticTokens && refreshes.semanticTokens.refreshSupport) send({ jsonrpc: '2.0', id: 904, method: 'workspace/semanticTokens/refresh' });
+    }
+    if (pull && message.method === 'textDocument/diagnostic') {
+      lastPull = message.params;
+      const unused = { range: { start: { line: 0, character: 0 }, end: { line: 0, character: 5 } }, message: 'unused', severity: 4, tags: [1, 2147483642] };
+      send({ jsonrpc: '2.0', id: message.id, result: message.params.previousResultId === 'r1' ? { kind: 'unchanged', resultId: 'r1' } : { kind: 'full', resultId: 'r1', items: [unused] } });
+    }
     if (message.method === 'initialize' && inactive) {
       const capabilities = message.params.capabilities.textDocument || {};
       inactiveRegions = !!(capabilities.inactiveRegionsCapabilities && capabilities.inactiveRegionsCapabilities.inactiveRegions);
@@ -95,7 +113,7 @@ process.stdin.on('data', chunk => {
     if (message.method === 'textDocument/references') send({ jsonrpc: '2.0', id: message.id, result: message.params.position.line === 1 && message.params.position.character === 2 ? [{ uri: message.params.textDocument.uri, range: { start: message.params.position, end: message.params.position } }] : [] });
     // Like the Razor server: no items without a completion context.
     if (message.method === 'textDocument/completion') send({ jsonrpc: '2.0', id: message.id, result: message.params.context && message.params.context.triggerKind === 1 ? [{ label: 'currentCount' }] : null });
-    if (message.method === 'test/echo') send({ jsonrpc: '2.0', id: message.id, result: { text, rangedChanges, request: message.params, pid: process.pid } });
+    if (message.method === 'test/echo') send({ jsonrpc: '2.0', id: message.id, result: { text, rangedChanges, request: message.params, pid: process.pid, lastPull } });
     if (message.method === 'shutdown') send({ jsonrpc: '2.0', id: message.id, result: null });
     if (message.method === 'exit') process.exit(0);
   }

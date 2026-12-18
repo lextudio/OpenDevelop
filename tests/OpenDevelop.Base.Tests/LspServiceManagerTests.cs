@@ -91,6 +91,44 @@ public sealed class LspServiceManagerTests
 		Assert.Equal(new[] { "keyword" }, (await service.GetSemanticTokensAsync(document, token)).Select(t => t.Type));
 	}
 
+	// Roslyn's and Razor's servers give diagnostics only when asked (LSP 3.17 pull diagnostics) and ask the client to
+	// fetch them and the semantic tokens again once the project has loaded.
+	[Fact]
+	public async Task DiagnosticsArePulledAndRefreshedWhenTheServerAsks()
+	{
+		var token = TestContext.Current.CancellationToken;
+		var file = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "pull-" + Guid.NewGuid().ToString("N") + ".razor"));
+		var diagnosticsChanged = new System.Collections.Concurrent.ConcurrentQueue<string>();
+		var classificationsChanged = new System.Collections.Concurrent.ConcurrentQueue<string>();
+		using var diagnosticsSubscription = ICSharpCode.ILSpy.Util.MessageBus<LanguageDiagnosticsChangedMessageEventArgs>.Subscribe((_, e) => diagnosticsChanged.Enqueue(e.FileName));
+		using var classificationsSubscription = ICSharpCode.ILSpy.Util.MessageBus<LanguageClassificationsChangedMessageEventArgs>.Subscribe((_, e) => classificationsChanged.Enqueue(e.FileName));
+		await using var service = StartFixture("pull");
+		var document = new DocumentId(file);
+		await service.UpsertDocumentAsync(document, "using System;\n", token);
+		for (int i = 0; i < 100 && !(diagnosticsChanged.Contains(file) && classificationsChanged.Contains(file)); i++)
+			await Task.Delay(50, token);
+		Assert.Contains(file, diagnosticsChanged);
+		Assert.Contains(file, classificationsChanged);
+
+		var diagnostic = Assert.Single(await service.GetDiagnosticsAsync(document, token));
+		Assert.Equal("unused", diagnostic.Message);
+		Assert.True(diagnostic.IsUnnecessary);
+		var first = await PullParametersAsync();
+		Assert.Equal("fixture", first.GetProperty("identifier").GetString());
+		Assert.False(first.TryGetProperty("previousResultId", out _));
+
+		// Asked again with the result's id, the server says "unchanged": the diagnostics stay.
+		Assert.Equal("unused", Assert.Single(await service.GetDiagnosticsAsync(document, token)).Message);
+		Assert.Equal("r1", (await PullParametersAsync()).GetProperty("previousResultId").GetString());
+
+		async Task<JsonElement> PullParametersAsync()
+		{
+			var reply = await service.RequestDocumentAsync(document, "using System;\n", "test/echo", JsonSerializer.SerializeToElement(new { }), token);
+			Assert.NotNull(reply);
+			return reply!.Value.GetProperty("lastPull").Clone();
+		}
+	}
+
 	[Fact]
 	public async Task CompletionRequestCarriesItsContext()
 	{
