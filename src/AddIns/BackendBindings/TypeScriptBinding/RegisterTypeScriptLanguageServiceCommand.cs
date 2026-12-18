@@ -62,6 +62,15 @@ namespace TypeScriptBinding
 			// F5 in a Node/TypeScript folder workspace debugs through this add-in's CDP session.
 			ICSharpCode.SharpDevelop.Project.NodeDebug.Starter = ScriptDebugSession.StartAsync;
 			ICSharpCode.SharpDevelop.Project.BrowserDebug.Starter = ScriptDebugSession.StartBrowserAsync;
+			// Node projects build through their SDK's npm commands: a GUI app started from the Dock has no shell PATH (nvm,
+			// Homebrew), so name the Node the IDE found. MSBuild reads the variable as the NodeToolsPath property, in this
+			// process's evaluations and in the builds it starts, which inherit it; a value the user set wins.
+			string nodeToolsPath = ICSharpCode.SharpDevelop.Project.NodeProjectStart.NodeToolsPathToPublish(
+				Environment.GetEnvironmentVariable(ICSharpCode.SharpDevelop.Project.NodeProjectStart.NodeToolsPathName),
+				ICSharpCode.SharpDevelop.Project.NodeRuntimeLocator.TryFindNode());
+			if (nodeToolsPath != null)
+				Environment.SetEnvironmentVariable(ICSharpCode.SharpDevelop.Project.NodeProjectStart.NodeToolsPathName, nodeToolsPath);
+			NodeProjects.RegisterFileList();
 			var tsGo = TryFindTypeScriptGoBinary();
 			if (tsGo == null) {
 				Log.Info("TypeScript: the TypeScript 7 (Go) server was not found (set OD_TSGO_BIN or install @typescript/native-preview); TS/JS files are highlighted only.");

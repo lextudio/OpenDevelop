@@ -1,4 +1,6 @@
+using System;
 using System.IO;
+using System.Linq;
 using System.Windows.Media;
 
 using ICSharpCode.Core.Presentation;
@@ -17,7 +19,7 @@ internal static class ProjectBrowserIconService
         return node.Kind switch
         {
             ProjectBrowserNodeKind.Solution => "Icons.16x16.SolutionIcon",
-            ProjectBrowserNodeKind.Project or ProjectBrowserNodeKind.ProjectReference => "Icons.16x16.NewProjectIcon",
+            ProjectBrowserNodeKind.Project or ProjectBrowserNodeKind.ProjectReference => GetProjectIconKey(node.FullPath),
             // Dependencies/References/Packages are all modeled as a handful of shared
             // ProjectBrowserNodeKind values (see SharpDevelopProjectTreeProvider.
             // GetDependencyGroupFlag), so "Assemblies"/"Analyzers"/"Frameworks"/etc. can only be
@@ -37,6 +39,25 @@ internal static class ProjectBrowserIconService
             ProjectBrowserNodeKind.SolutionFolder => "Icons.16x16.ClosedFolderBitmap",
             _ => node.IsDirectory ? "Icons.16x16.ClosedFolderBitmap" : "Icons.16x16.MiscFiles"
         };
+    }
+
+    // .csproj, .vbproj and .fsproj keep the project glyph they always had. Another project type (a Node project's
+    // .nodeproj, say) shows the ProjectIcon its language registers (<Icon language="..."> under /Workspace/Icons),
+    // rather than passing for a C# project.
+    private static string GetProjectIconKey(string projectPath)
+    {
+        const string defaultIcon = "Icons.16x16.NewProjectIcon";
+        string extension = Path.GetExtension(projectPath ?? "");
+        if (extension.Length == 0 || extension.Equals(".csproj", StringComparison.OrdinalIgnoreCase)
+            || extension.Equals(".vbproj", StringComparison.OrdinalIgnoreCase) || extension.Equals(".fsproj", StringComparison.OrdinalIgnoreCase))
+            return defaultIcon;
+        var bindings = SD.ProjectService?.ProjectBindings;
+        var language = bindings?.FirstOrDefault(binding => string.Equals(binding.ProjectFileExtension, extension, StringComparison.OrdinalIgnoreCase))?.Language;
+        if (string.IsNullOrEmpty(language))
+            return defaultIcon;
+        // IconService answers the solution icon for a language without a ProjectIcon.
+        string icon = IconService.GetImageForProjectType(language);
+        return icon == "Icons.16x16.SolutionIcon" ? defaultIcon : icon;
     }
 
     private static string GetDependencyGroupIconKey(string name)

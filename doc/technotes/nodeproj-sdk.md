@@ -15,7 +15,13 @@ Like SharpDbg: the SDK repository publishes an `OpenDevelop.Node.Sdk` package to
 add-in copies the package's `Sdk/` folder into its output as `Sdks/OpenDevelop.Node.Sdk/Sdk`. The add-in SDK mechanism
 (`AddInMSBuildSdks`, `OPENDEVELOP_ADDIN_SDKS`, `OpenDevelopAddinSdkResolver`) then resolves `Sdk="OpenDevelop.Node.Sdk"`
 for the IDE's evaluations and for the builds it starts with the Options-selected .NET SDK. No version is needed in the
-project file. Until the first publish, a local build may point the add-in at the sibling checkout's `Sdk/` folder.
+project file.
+
+The pin is `OpenDevelopNodeSdkVersion` in `Directory.Packages.props`; the SDK repository's `publish.yml` prints the
+version of each run (`0.1.0-preview.<run>.<attempt>`). While the pin is empty (nothing published yet) the sync skips
+the package and the add-in copies the sibling checkout's `../opendevelop-node-sdk/src/OpenDevelop.Node.Sdk/Sdk/`
+instead, or warns that `.nodeproj` projects will not build when there is none (CI). `OpenDevelopNodeSdkSource` (a
+folder with `Sdk.props` and `Sdk.targets`) overrides both, to try an SDK change before it is published.
 
 ## The IDE
 
@@ -50,8 +56,11 @@ does not change it.
 
 - The SDK's own tests live in its repository (`../opendevelop-node-sdk`, `tests/OpenDevelop.Node.Sdk.Tests`).
 - `tests/OpenDevelop.Base.Tests`: the add-in's language registration and launcher command choice.
-- One integration journey: open a hand-made solution with a `.csproj` and a `.nodeproj`, check the project tree (no
-  `node_modules`, no `dist`), build with a fake package manager, and Ctrl+F5 starts the startup command.
+- `tests/OpenDevelop.Base.Tests/NodeProjectStartTests.cs`: what F5 and Ctrl+F5 start, and the published `NodeToolsPath`.
+- One integration journey (`ScriptDebuggingIntegrationTests.NodeProject_InASolution_...`): open a hand-made solution with
+  a `.csproj` and a `.nodeproj`, check the project tree (no `node_modules`), build it with the real npm (offline, no
+  dependencies), F5 stops at a breakpoint in the `package.json` "main" file, and Ctrl+F5 runs the start script in the
+  terminal. It is skipped when the SDK is not deployed beside the add-in.
 
 ## Decisions
 

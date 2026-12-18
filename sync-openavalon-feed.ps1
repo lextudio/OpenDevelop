@@ -139,13 +139,20 @@ $fsAutoCompletePackages = @()
 if (-not [string]::IsNullOrWhiteSpace($fsAutoCompleteVersion)) {
     $fsAutoCompletePackages = @([pscustomobject]@{ Id = 'LeXtudio.FsAutoComplete'; Version = $fsAutoCompleteVersion })
 }
+# OpenDevelop.Node.Sdk, the MSBuild SDK of Node projects the TypeScript add-in ships. Skipped while its central pin is empty.
+$nodeSdkNode = $packagesProps.SelectSingleNode("//*[local-name()='OpenDevelopNodeSdkVersion']")
+$nodeSdkVersion = if ($null -ne $nodeSdkNode) { $nodeSdkNode.InnerText.Trim() } else { '' }
+$nodeSdkPackages = @()
+if (-not [string]::IsNullOrWhiteSpace($nodeSdkVersion)) {
+    $nodeSdkPackages = @([pscustomobject]@{ Id = 'OpenDevelop.Node.Sdk'; Version = $nodeSdkVersion })
+}
 # Only the OpenAvalon closure carries the openavalon commit; the other packages are published separately.
 $packages = @($openAvalonPackages | ForEach-Object { [pscustomobject]@{ Id = $_; Version = $(if ($_ -eq 'LibreWPF.Interop' -or $_.StartsWith('ProGPU.', [StringComparison]::Ordinal)) { $proGpuVersion } else { $sdkVersion }); Closure = $closureCommit } }) +
     [pscustomobject]@{ Id = 'LibGhostty.Net'; Version = $libGhosttyVersion; Closure = '' } +
-    @($forkPackages + $devFlowPackages + $fontPackages + $wpfHotReloadPackages + $sharpDbgPackages + $roslynLanguageServerPackages + $fsAutoCompletePackages | ForEach-Object { [pscustomobject]@{ Id = $_.Id; Version = $_.Version; Closure = '' } })
+    @($forkPackages + $devFlowPackages + $fontPackages + $wpfHotReloadPackages + $sharpDbgPackages + $roslynLanguageServerPackages + $fsAutoCompletePackages + $nodeSdkPackages | ForEach-Object { [pscustomobject]@{ Id = $_.Id; Version = $_.Version; Closure = '' } })
 
 Write-Host "OpenAvalon local feed: $FeedPath"
-Write-Host "OpenAvalon package version: $sdkVersion, ProGPU $proGpuVersion ($($openAvalonPackages.Count) packages); LibGhostty.Net $libGhosttyVersion; $($forkPackages.Count) AvalonEdit/AvalonDock fork packages; $($devFlowPackages.Count) DevFlow packages; $($fontPackages.Count) font packages; $($sharpDbgPackages.Count) SharpDbg packages; $($roslynLanguageServerPackages.Count) Roslyn language-server packages; $($fsAutoCompletePackages.Count) fsautocomplete packages"
+Write-Host "OpenAvalon package version: $sdkVersion, ProGPU $proGpuVersion ($($openAvalonPackages.Count) packages); LibGhostty.Net $libGhosttyVersion; $($forkPackages.Count) AvalonEdit/AvalonDock fork packages; $($devFlowPackages.Count) DevFlow packages; $($fontPackages.Count) font packages; $($sharpDbgPackages.Count) SharpDbg packages; $($roslynLanguageServerPackages.Count) Roslyn language-server packages; $($fsAutoCompletePackages.Count) fsautocomplete packages; $($nodeSdkPackages.Count) Node SDK packages"
 if ($Plan) {
     $packages | ForEach-Object { Write-Host "  $($_.Id) $($_.Version)" }
     exit 0

@@ -30,6 +30,10 @@
          feed sync and the restore skip it, and the add-in falls back to the fsautocomplete dotnet tool that
          .config/dotnet-tools.json pins. -->
     <FsAutoCompleteVersion>0.88.3-lextudio.50222541043.1</FsAutoCompleteVersion>
+    <!-- OpenDevelop.Node.Sdk, the MSBuild SDK of Node projects (.nodeproj), published by lextudio/opendevelop-node-sdk's
+         publish.yml; the TypeScript add-in ships it. Empty means "not published yet": the feed sync and the restore skip
+         it, and the add-in takes the SDK from a sibling opendevelop-node-sdk checkout instead. -->
+    <OpenDevelopNodeSdkVersion></OpenDevelopNodeSdkVersion>
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="AltCover" Version="9.0.102" />
@@ -86,6 +90,7 @@
     <PackageVersion Include="LeXtudio.Roslyn.LanguageServer.linux-x64" Version="$(RoslynLanguageServerVersion)" Condition="'$(RoslynLanguageServerVersion)' != ''" />
     <PackageVersion Include="LeXtudio.Roslyn.LanguageServer.linux-arm64" Version="$(RoslynLanguageServerVersion)" Condition="'$(RoslynLanguageServerVersion)' != ''" />
     <PackageVersion Include="LeXtudio.FsAutoComplete" Version="$(FsAutoCompleteVersion)" Condition="'$(FsAutoCompleteVersion)' != ''" />
+    <PackageVersion Include="OpenDevelop.Node.Sdk" Version="$(OpenDevelopNodeSdkVersion)" Condition="'$(OpenDevelopNodeSdkVersion)' != ''" />
     <!-- Published by the lextudio/libghostty-net fork to GitHub Packages. -->
     <PackageVersion Include="LibGhostty.Net" Version="$(LibGhosttyNetVersion)" />
     <PackageVersion Include="Porta.Pty" Version="2.2.3" />

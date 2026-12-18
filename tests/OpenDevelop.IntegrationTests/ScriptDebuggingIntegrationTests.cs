@@ -254,6 +254,119 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
             () => "Stop did not end the node process of " + tool);
     }
 
+    // ---- 3b. Node project (.nodeproj, Sdk="OpenDevelop.Node.Sdk") in a solution -------------------------------------
+
+    /// <summary>Where the TypeScript add-in deploys the Node projects' SDK (from the opendevelop-node-sdk repository).</summary>
+    static string NodeSdkProps()
+    {
+        for (string? dir = AppContext.BaseDirectory; dir != null; dir = Path.GetDirectoryName(dir)) {
+            if (File.Exists(Path.Combine(dir, "OpenDevelop.Mvp.slnx")))
+                return Path.Combine(dir, "AddIns", "BackendBindings", "TypeScriptBinding", "Sdks", "OpenDevelop.Node.Sdk", "Sdk", "Sdk.props");
+        }
+        return "OpenDevelop.Mvp.slnx not found above " + AppContext.BaseDirectory;
+    }
+
+    [Fact]
+    public async Task NodeProject_InASolution_ShowsItsFiles_BuildsWithNpm_F5HitsBreakpoint_AndCtrlF5RunsItsStartScript()
+    {
+        RequireNode();
+        string sdk = NodeSdkProps();
+        Assert.SkipUnless(File.Exists(sdk), "OpenDevelop.Node.Sdk is not deployed beside the TypeScript add-in (clone "
+            + "lextudio/opendevelop-node-sdk beside OpenDevelop and rebuild TypeScriptBinding): " + sdk);
+        string solutionFolder = Path.Combine(root, "node-solution");
+        string client = Path.Combine(solutionFolder, "client");
+        string server = Path.Combine(solutionFolder, "server");
+        Directory.CreateDirectory(Path.Combine(client, "src"));
+        Directory.CreateDirectory(server);
+        File.WriteAllText(Path.Combine(client, "client.nodeproj"), "<Project Sdk=\"OpenDevelop.Node.Sdk\" />\n");
+        File.WriteAllText(Path.Combine(client, "package.json"), """
+            {
+              "name": "client",
+              "version": "1.0.0",
+              "main": "src/main.js",
+              "scripts": {
+                "start": "node src/main.js",
+                "build": "node build.js"
+              }
+            }
+            """);
+        // No dependencies, and npm may not go online: the install the SDK runs before the build stays on this machine.
+        File.WriteAllText(Path.Combine(client, ".npmrc"), "offline=true\naudit=false\nfund=false\nupdate-notifier=false\n");
+        File.WriteAllText(Path.Combine(client, "build.js"), string.Join("\n",
+            "const fs = require('fs');",
+            "fs.mkdirSync('dist', { recursive: true });",
+            "fs.copyFileSync('src/main.js', 'dist/main.js');",
+            ""));
+        string main = Path.Combine(client, "src", "main.js");
+        File.WriteAllText(main, string.Join("\n",
+            "const left = 2, right = 3;",
+            "const sum = left + right;",          // 2: breakpoint
+            "console.log('total=' + sum);",
+            ""));
+        // An installed package: a project's file list leaves node_modules out.
+        Directory.CreateDirectory(Path.Combine(client, "node_modules", "left-pad"));
+        File.WriteAllText(Path.Combine(client, "node_modules", "left-pad", "index.js"), "module.exports = 1;\n");
+        // A .NET project that needs the Node project built first.
+        File.WriteAllText(Path.Combine(server, "server.csproj"), """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup><TargetFramework>net11.0</TargetFramework><OutputType>Exe</OutputType></PropertyGroup>
+              <ItemGroup><ProjectReference Include="../client/client.nodeproj" ReferenceOutputAssembly="false" /></ItemGroup>
+            </Project>
+            """);
+        File.WriteAllText(Path.Combine(server, "Program.cs"), "System.Console.WriteLine(\"server\");\n");
+        // An .slnx names the type of a project extension it does not know (dotnet sln add writes it from the SDK).
+        string solution = Path.Combine(solutionFolder, "app.slnx");
+        File.WriteAllText(solution, """
+            <Solution>
+              <Project Path="client/client.nodeproj" Type="3de54b07-0b80-49db-aa9f-d3a7e376647a" />
+              <Project Path="server/server.csproj" />
+            </Solution>
+            """);
+
+        await StartIdeAsync(solutionFolder);
+        await OpenSolutionAsync(solution);
+
+        // The Projects pad lists the files the SDK gives the project, whatever their kind, and none of node_modules.
+        JsonElement nodeProject = default;
+        string tree = "";
+        await WaitUntilAsync(async () => {
+            var projects = (await ide!.InvokeAsync("od.solution-tree")).GetProperty("projects");
+            tree = projects.ToString();
+            nodeProject = projects.EnumerateArray().FirstOrDefault(p => Text(p, "name") == "client");
+            return nodeProject.ValueKind == JsonValueKind.Object && nodeProject.GetProperty("files").GetArrayLength() > 0;
+        }, TimeSpan.FromSeconds(60), () => "The Node project did not load: " + tree);
+        var files = nodeProject.GetProperty("files").EnumerateArray().Select(f => f.GetString()!).ToList();
+        foreach (string expected in new[] { main, Path.Combine(client, "build.js"), Path.Combine(client, "package.json"), Path.Combine(client, ".npmrc") })
+            Assert.Contains(files, f => SamePath(f, expected));
+        Assert.DoesNotContain(files, f => f.Contains("node_modules", StringComparison.Ordinal));
+
+        // Build: npm install and the build script, then the .NET project that references it.
+        var build = await ide!.InvokeAsync("od.build-solution");
+        Assert.True(Text(build, "result") == "Success", "The solution did not build: " + build);
+        Assert.True(File.Exists(Path.Combine(client, "dist", "main.js")), "The build script did not run: " + Text(build, "buildLog"));
+        Assert.Contains("server -> ", Text(build, "buildLog"));
+
+        // F5: the package.json "main" file under the Node debugger.
+        await SetBreakpointAsync(main, 2);
+        await AssertDebugMenuAsync(enabled: ["Run", "Run without debugger"], disabled: ["Continue debugging", "Stop process"]);
+        await RunDebugMenuItemAsync("Run");
+        await WaitForTopFrameAsync(main, 2);
+        var locals = await LocalsAsync();
+        Assert.Contains(locals, l => Text(l, "Name") == "left" && Text(l, "Value") == "2");
+        Assert.True(NodeProcessesFor(main).Count > 0, "The paused node process for " + main + " is not running.\n" + await DiagnosticsAsync());
+        await RunDebugMenuItemAsync("Stop");
+        await WaitUntilAsync(() => Task.FromResult(NodeProcessesFor(main).Count == 0), TimeSpan.FromSeconds(30),
+            () => "Stop did not end the node process of " + main);
+        await AssertDebugMenuAsync(enabled: ["Run", "Run without debugger"], disabled: ["Continue debugging", "Stop process"]);
+
+        // Ctrl+F5: the project's StartupCommand (its "start" script) in the integrated terminal.
+        await RunDebugMenuItemAsync("RunWithoutDebugger");
+        string screen = "";
+        await WaitUntilAsync(async () => (screen = Text(await ide!.InvokeAsync("od.terminal.text"), "text")).Contains("total=5", StringComparison.Ordinal),
+            TimeSpan.FromSeconds(120), () => "Run without debugger did not show the start script's output in the terminal: " + screen);
+        Assert.Contains("node src/main.js", screen);
+    }
+
     // ---- 4. ASP.NET Core server-rendered page ------------------------------------------------------------------------
 
     [Fact]
