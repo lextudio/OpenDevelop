@@ -66,6 +66,8 @@ namespace ICSharpCode.SharpDevelop.Project
 					}
 				} else {
 					element = new XElement(item.ElementName, new XAttribute("Path", RelativePath(directory, item.FullPath)));
+					if (item.ElementName == "Project" && ProjectTypeOf(item.FullPath) is { } type)
+						element.Add(new XAttribute("Type", type));
 					container.Add(element);
 				}
 				kept.Add(element);
@@ -92,6 +94,24 @@ namespace ICSharpCode.SharpDevelop.Project
 				document.Save(writer);
 			File.AppendAllText(fileName, Environment.NewLine);
 		}
+
+		/// <summary>
+		/// The <c>Type</c> a new project element needs: MSBuild's solution parser knows a project's type only from the
+		/// extensions of .NET and Visual Studio project kinds, and fails on another one ("ProjectType '' not found"). The type
+		/// of a project kind an add-in adds (<c>.nodeproj</c>) is its binding's GUID, as <c>dotnet sln add</c> writes it from
+		/// the project's <c>DefaultProjectTypeGuid</c>. Null for the .NET languages, which need none.
+		/// </summary>
+		internal static string ProjectTypeOf(string projectFile)
+		{
+			string extension = Path.GetExtension(projectFile);
+			if (string.IsNullOrEmpty(extension) || DotNetProjectExtensions.Contains(extension))
+				return null;
+			var binding = SD.ProjectService?.ProjectBindings?.FirstOrDefault(b => !string.IsNullOrEmpty(b.ProjectFileExtension)
+				&& string.Equals(b.ProjectFileExtension, extension, StringComparison.OrdinalIgnoreCase) && b.TypeGuid != Guid.Empty);
+			return binding?.TypeGuid.ToString("D");
+		}
+
+		static readonly HashSet<string> DotNetProjectExtensions = new(StringComparer.OrdinalIgnoreCase) { ".csproj", ".vbproj", ".fsproj" };
 
 		static void Collect(ISolutionFolder folder, string folderName,
 			List<string> folders, List<(string, string, string)> items)

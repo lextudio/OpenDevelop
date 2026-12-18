@@ -31,6 +31,10 @@ namespace TypeScriptBinding
 			ProjectIcon = "Icons.16x16.NodejsProject",
 		};
 
+		/// <summary>New Project's "Node Project": a .nodeproj with a package.json and index.js (Templates/NodeProject).</summary>
+		[Contribution]
+		public static OpenDevelop.Extensibility.Documents.Templates Templates { get; } = new("TypeScriptBinding.NodeTemplates", "Templates");
+
 		static IDisposable fileListRegistration;
 
 		/// <summary>Shows every file of a Node project in the Projects pad; called once at startup.</summary>

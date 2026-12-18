@@ -37,8 +37,10 @@ All in the TypeScriptBinding add-in (in process), except what already exists in 
   `.vscode/launch.json` first (node or browser configuration), then `StartupCommand`, then the start/dev/server
   script. F5 debugs what can be debugged (as the folder workspace does), Ctrl+F5 runs. Multiple startup projects
   (ASP.NET Core server + Vite client) work through the existing `StartMultiple`.
-- A project template (phase 2): an empty `.nodeproj` and `package.json`. Templates that run `npm create vite` need a
-  download and are left out.
+- New Project's "Node Project" (`TypeScriptBinding/Templates/NodeProject`, a `dotnet new` template declared by
+  `NodeProjects.Templates`): a `.nodeproj`, a `package.json` named after the project in lower case with a `start`
+  script, `index.js` and a `.gitignore`. Templates that run `npm create vite` need a download and are left out. The
+  `.slnx` writer gives the new project its `Type` (the binding's GUID), which MSBuild's solution parser needs.
 
 ## Phases
 

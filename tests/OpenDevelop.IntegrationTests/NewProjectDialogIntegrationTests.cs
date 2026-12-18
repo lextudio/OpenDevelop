@@ -221,6 +221,52 @@ public sealed class NewProjectDialogIntegrationTests
         }
     }
 
+    // File > New > Solution > "Node Project" (the TypeScript add-in's template): a .nodeproj on OpenDevelop.Node.Sdk with a
+    // package.json named after the project, added to the new solution with its project type and loaded as a Node project.
+    // Building it needs npm and is covered by ScriptDebuggingIntegrationTests.NodeProject_InASolution_*.
+    [Fact]
+    public async Task NodeProjectTemplate_CreatesANodeProjectInTheSolution()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "opendevelop-new-nodeproj-" + Guid.NewGuid().ToString("N"));
+        const string solutionName = "NodeSolution";
+        const string projectName = "MyNodeApp";
+        try
+        {
+            Assert.True((await _app.InvokeAsync("od.new-solution-dialog")).GetProperty("started").GetBoolean());
+            await WaitForWindowAsync("NewProjectWindow");
+            await WaitForTemplatesAsync("project");
+            var submitted = await _app.InvokeAsync("od.new-solution-dialog.create", "Node Project", projectName, root, solutionName);
+            Assert.True(submitted.GetProperty("submitted").GetBoolean(), submitted.ToString());
+
+            var solutionRoot = Path.Combine(root, solutionName);
+            var projectDirectory = Path.Combine(solutionRoot, projectName);
+            var projectFile = Path.Combine(projectDirectory, projectName + ".nodeproj");
+            var solutionFile = Path.Combine(solutionRoot, solutionName + ".slnx");
+            await WaitForFileAsync(projectFile);
+            await WaitForFileAsync(solutionFile);
+            Assert.Contains("Sdk=\"OpenDevelop.Node.Sdk\"", await File.ReadAllTextAsync(projectFile));
+            // npm package names are lower case.
+            using (var package = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(projectDirectory, "package.json"))))
+            {
+                Assert.Equal("mynodeapp", package.RootElement.GetProperty("name").GetString());
+                Assert.Equal("node index.js", package.RootElement.GetProperty("scripts").GetProperty("start").GetString());
+            }
+            Assert.True(File.Exists(Path.Combine(projectDirectory, "index.js")));
+            Assert.True(File.Exists(Path.Combine(projectDirectory, ".gitignore")));
+
+            var solution = await WaitForProjectInSolutionAsync(solutionFile, projectFile);
+            Assert.Contains(solution.GetProperty("projects").EnumerateArray(), p =>
+                p.GetProperty("name").GetString() == projectName && p.GetProperty("fileName").GetString() == projectFile);
+            // MSBuild's solution parser (dotnet build of the .slnx) needs the type of an extension it does not know.
+            Assert.Contains("3de54b07-0b80-49db-aa9f-d3a7e376647a", (await File.ReadAllTextAsync(solutionFile)).ToLowerInvariant());
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.new-solution-dialog.close");
+            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+        }
+    }
+
     // File > New > Solution > "OpenDevelop Extension", then its three item templates, built in the IDE: a second IDE that
     // loads the output (as F5 starts it) shows the generated commands in the Tools menu and runs them.
     [Fact]
