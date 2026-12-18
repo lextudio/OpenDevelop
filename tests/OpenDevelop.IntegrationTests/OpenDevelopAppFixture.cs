@@ -141,18 +141,32 @@ public sealed class OpenDevelopAppFixture : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
+        // Each step before the IDE starts reports how long it took: a CI run once spent five minutes
+        // here without writing a line, and its log could not say in which step.
+        var step = Stopwatch.StartNew();
+        void Report(string name)
+        {
+            Console.WriteLine($"[fixture] {name}: {step.ElapsedMilliseconds} ms");
+            step.Restart();
+        }
+
         // Fail instead of sharing the port or fixture files with another active test instance.
         _gateHeld = await FixtureGate.WaitAsync(TimeSpan.FromSeconds(300));
         if (!_gateHeld)
             throw new TimeoutException("Another OpenDevelop integration fixture still owns the test gate.");
+        Report("test gate");
 
         try {
             await StartWithCleanupOnFailureAsync(async () => {
                 CaptureFixtureBaseline();
+                Report("git status of tests/fixtures" + (_fixtureBaseline is null ? " (unavailable: the fixtures are not checked after this run)" : ""));
                 SweepAbandonedConfigDirectories(Path.Combine(Path.GetTempPath(), "od-integration-config"), DateTime.UtcNow,
                     Process.GetProcessesByName("OpenDevelop").Length != 0 || Process.GetProcessesByName("SharpDevelop").Length != 0);
+                Report("sweep of abandoned config directories");
                 await WaitForPortFreeAsync(TimeSpan.FromSeconds(30));
+                Report("wait for the DevFlow port");
                 await StartAsync();
+                Report("IDE start");
             });
         } catch {
             _gateHeld = false;
@@ -329,6 +343,8 @@ public sealed class OpenDevelopAppFixture : IAsyncLifetime
 
     string? ReadFixtureStatus() => RunGit("status --porcelain -- tests/fixtures");
 
+    const int GitTimeoutMilliseconds = 60_000;
+
     static string? RunGit(string arguments)
     {
         var repoRoot = LocateRepoRoot();
@@ -349,9 +365,19 @@ public sealed class OpenDevelopAppFixture : IAsyncLifetime
             using var process = Process.Start(psi);
             if (process is null)
                 return null;
-            var output = process.StandardOutput.ReadToEnd();
-            process.WaitForExit(30_000);
-            return output;
+            // Both streams are read as they arrive, so git never blocks on a full pipe, and the wait
+            // is bounded: reading to the end first would wait for as long as git runs.
+            var output = process.StandardOutput.ReadToEndAsync();
+            var error = process.StandardError.ReadToEndAsync();
+            if (!process.WaitForExit(GitTimeoutMilliseconds))
+            {
+                Console.WriteLine($"[fixture] git {arguments} did not finish in {GitTimeoutMilliseconds / 1000} s and was stopped.");
+                try { process.Kill(entireProcessTree: true); } catch { /* It may have just exited. */ }
+                return null;
+            }
+            if (!Task.WaitAll(new Task[] { output, error }, 5_000))
+                return null;
+            return output.Result;
         }
         catch
         {
