@@ -11744,4 +11744,10 @@ Jokainen käännös merkitään vahvistamattomaksi.</value>
   <data name="AddIns.Profiler.Report.BottomUp" xml:space="preserve">
     <value>Alhaalta ylös</value>
   </data>
+  <data name="AddIns.Profiler.Capture.Mark" xml:space="preserve">
+    <value>Merkitse</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ExternalCodeHint" xml:space="preserve">
+    <value>{0} tästä on ulkoisessa koodissa: poista Vain oma koodi käytöstä nähdäksesi sen.</value>
+  </data>
 </root>

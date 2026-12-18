@@ -11252,6 +11252,9 @@ Every translation is marked to be checked by you.</value>
   <data name="AddIns.Profiler.Capture.Hint" xml:space="preserve">
     <value>Run the scenario you want to measure, then stop. Profile a Release build for realistic numbers; the first run includes JIT and loading costs.</value>
   </data>
+  <data name="AddIns.Profiler.Capture.Mark" xml:space="preserve">
+    <value>Mark</value>
+  </data>
   <data name="AddIns.Profiler.Capture.Sampling" xml:space="preserve">
     <value>Collecting samples... {0}</value>
   </data>
@@ -11332,6 +11335,9 @@ Every translation is marked to be checked by you.</value>
   </data>
   <data name="AddIns.Profiler.Report.CurrentFunction" xml:space="preserve">
     <value>Current Function</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ExternalCodeHint" xml:space="preserve">
+    <value>{0} of this is in external code: turn off Just My Code to see it.</value>
   </data>
   <data name="AddIns.Profiler.Report.ExpandHotPath" xml:space="preserve">
     <value>Expand Hot Path</value>

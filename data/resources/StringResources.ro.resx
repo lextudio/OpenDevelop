@@ -11750,4 +11750,10 @@ Acordă încredere folderului doar dacă știi de unde provine.</value>
   <data name="AddIns.Profiler.Report.BottomUp" xml:space="preserve">
     <value>De jos în sus</value>
   </data>
+  <data name="AddIns.Profiler.Capture.Mark" xml:space="preserve">
+    <value>Marchează</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ExternalCodeHint" xml:space="preserve">
+    <value>{0} din acesta este în cod extern: dezactivați Doar codul meu pentru a-l vedea.</value>
+  </data>
 </root>

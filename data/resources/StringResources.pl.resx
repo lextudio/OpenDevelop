@@ -11750,4 +11750,10 @@ Każde tłumaczenie zostanie oznaczone do sprawdzenia.</value>
   <data name="AddIns.Profiler.Report.BottomUp" xml:space="preserve">
     <value>Od dołu do góry</value>
   </data>
+  <data name="AddIns.Profiler.Capture.Mark" xml:space="preserve">
+    <value>Oznacz</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ExternalCodeHint" xml:space="preserve">
+    <value>{0} z tego znajduje się w kodzie zewnętrznym: wyłącz opcję Tylko mój kod, aby go zobaczyć.</value>
+  </data>
 </root>

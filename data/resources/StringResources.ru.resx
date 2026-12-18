@@ -11739,4 +11739,10 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="AddIns.Profiler.Report.BottomUp" xml:space="preserve">
     <value>Снизу вверх</value>
   </data>
+  <data name="AddIns.Profiler.Capture.Mark" xml:space="preserve">
+    <value>Отметить</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ExternalCodeHint" xml:space="preserve">
+    <value>{0} из этого приходится на внешний код: отключите «Только мой код», чтобы увидеть его.</value>
+  </data>
 </root>

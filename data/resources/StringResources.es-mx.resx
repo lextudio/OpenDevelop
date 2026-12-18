@@ -11746,4 +11746,10 @@ Todas las traducciones se marcan como sin confirmar.</value>
   <data name="AddIns.Profiler.Report.BottomUp" xml:space="preserve">
     <value>De abajo arriba</value>
   </data>
+  <data name="AddIns.Profiler.Capture.Mark" xml:space="preserve">
+    <value>Marcar</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ExternalCodeHint" xml:space="preserve">
+    <value>El {0} de esto está en código externo: desactive Solo mi código para verlo.</value>
+  </data>
 </root>

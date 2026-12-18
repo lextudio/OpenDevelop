@@ -11742,4 +11742,10 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="AddIns.Profiler.Report.BottomUp" xml:space="preserve">
     <value>상향식</value>
   </data>
+  <data name="AddIns.Profiler.Capture.Mark" xml:space="preserve">
+    <value>표시</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ExternalCodeHint" xml:space="preserve">
+    <value>이 중 {0}이(가) 외부 코드에 있습니다. 보려면 내 코드만을 끄세요.</value>
+  </data>
 </root>

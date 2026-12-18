@@ -11738,4 +11738,10 @@ Alle oversettelser merkes med at de må kontrolleres.</value>
   <data name="AddIns.Profiler.Report.BottomUp" xml:space="preserve">
     <value>Nedenfra og opp</value>
   </data>
+  <data name="AddIns.Profiler.Capture.Mark" xml:space="preserve">
+    <value>Merk</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ExternalCodeHint" xml:space="preserve">
+    <value>{0} av dette er i ekstern kode: slå av Bare min kode for å se den.</value>
+  </data>
 </root>

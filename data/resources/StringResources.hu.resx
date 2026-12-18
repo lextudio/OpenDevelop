@@ -11749,4 +11749,10 @@ Minden fordítás ellenőrizendő jelölést kap.</value>
   <data name="AddIns.Profiler.Report.BottomUp" xml:space="preserve">
     <value>Alulról felfelé</value>
   </data>
+  <data name="AddIns.Profiler.Capture.Mark" xml:space="preserve">
+    <value>Jelölés</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ExternalCodeHint" xml:space="preserve">
+    <value>Ennek {0}-a külső kódban van: a megtekintéséhez kapcsolja ki a Csak saját kód beállítást.</value>
+  </data>
 </root>

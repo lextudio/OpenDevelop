@@ -11705,4 +11705,10 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="AddIns.Profiler.Report.BottomUp" xml:space="preserve">
     <value>自底向上</value>
   </data>
+  <data name="AddIns.Profiler.Capture.Mark" xml:space="preserve">
+    <value>标记</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ExternalCodeHint" xml:space="preserve">
+    <value>其中 {0} 位于外部代码中：关闭“仅我的代码”即可查看。</value>
+  </data>
 </root>

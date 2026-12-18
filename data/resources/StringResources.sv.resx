@@ -11746,4 +11746,10 @@ Varje översättning markeras med att den behöver granskas.</value>
   <data name="AddIns.Profiler.Report.BottomUp" xml:space="preserve">
     <value>Nedifrån och upp</value>
   </data>
+  <data name="AddIns.Profiler.Capture.Mark" xml:space="preserve">
+    <value>Markera</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ExternalCodeHint" xml:space="preserve">
+    <value>{0} av detta finns i extern kod: stäng av Endast min kod för att se den.</value>
+  </data>
 </root>

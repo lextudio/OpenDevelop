@@ -11742,4 +11742,10 @@ Elke vertaling wordt gemarkeerd als te controleren.</value>
   <data name="AddIns.Profiler.Report.BottomUp" xml:space="preserve">
     <value>Van onder naar boven</value>
   </data>
+  <data name="AddIns.Profiler.Capture.Mark" xml:space="preserve">
+    <value>Markeren</value>
+  </data>
+  <data name="AddIns.Profiler.Report.ExternalCodeHint" xml:space="preserve">
+    <value>{0} hiervan zit in externe code: schakel Alleen mijn code uit om die te zien.</value>
+  </data>
 </root>
