@@ -17,14 +17,10 @@ public sealed class NodeProjectStartTests : IDisposable
 		return NodeProject.Load(folder)!;
 	}
 
-	static LaunchConfiguration Configuration(string type, string? program = null, string? url = null)
-		=> new("cfg", type, "launch", program, Array.Empty<string>(), Array.Empty<string>(), null,
-			new Dictionary<string, string>(), url, null, null, 0);
-
-	NodeProjectStartPlan Plan(string? startup, bool debug, NodeProject? project = null, IReadOnlyList<LaunchConfiguration>? configurations = null,
-		bool canDebugNode = true, bool canDebugBrowser = true, string? nodeToolsPath = null, bool isWindows = false)
-		=> NodeProjectStart.Plan(folder, startup!, nodeToolsPath!, debug, configurations ?? Array.Empty<LaunchConfiguration>(), project!,
-			canDebugNode, canDebugBrowser, Node, isWindows);
+	// launch.json is not the plan's: the launcher offers it to LaunchJsonDebugging first (covered by the integration journey).
+	NodeProjectStartPlan Plan(string? startup, bool debug, NodeProject? project = null, bool canDebugNode = true,
+		string? nodeToolsPath = null, bool isWindows = false)
+		=> NodeProjectStart.Plan(folder, startup!, nodeToolsPath!, debug, project!, canDebugNode, Node, isWindows);
 
 	[Fact]
 	public void CtrlF5_RunsTheStartupCommandInTheTerminal()
@@ -39,32 +35,13 @@ public sealed class NodeProjectStartTests : IDisposable
 	}
 
 	[Fact]
-	public void F5_DebugsABrowserConfigurationOfLaunchJsonFirst()
-	{
-		var browser = Configuration("chrome", url: "http://localhost:5173");
-		var plan = Plan("npm run dev", debug: true, Package("""{ "main": "index.js" }"""), new[] { browser });
-
-		Assert.Equal(NodeProjectStartKind.DebugBrowser, plan.Kind);
-		Assert.Same(browser, plan.Browser);
-	}
-
-	[Fact]
-	public void F5_DebugsANodeConfigurationOfLaunchJson()
-	{
-		var plan = Plan("npm start", debug: true, Package("{}"), new[] { Configuration("node", program: "server.js") });
-
-		Assert.Equal(NodeProjectStartKind.DebugNode, plan.Kind);
-		Assert.Equal(Node, plan.Debug!.NodeExecutable);
-		Assert.Equal(Path.Combine(folder, "server.js"), plan.Debug.Arguments[0]);
-	}
-
-	[Fact]
 	public void F5_DebugsTheMainFileWithoutLaunchJson()
 	{
 		var plan = Plan("npm start", debug: true, Package("""{ "main": "app.js", "scripts": { "start": "node app.js" } }"""));
 
 		Assert.Equal(NodeProjectStartKind.DebugNode, plan.Kind);
-		Assert.Equal(Path.Combine(folder, "app.js"), plan.Debug!.Arguments[0]);
+		Assert.Equal(Node, plan.Debug!.NodeExecutable);
+		Assert.Equal(Path.Combine(folder, "app.js"), plan.Debug.Arguments[0]);
 	}
 
 	[Fact]
@@ -80,8 +57,7 @@ public sealed class NodeProjectStartTests : IDisposable
 	[Fact]
 	public void F5_RunsWithoutTheDebugger_WhenNoDebuggerIsInstalled()
 	{
-		var plan = Plan("npm start", debug: true, Package("""{ "main": "app.js" }"""), new[] { Configuration("chrome", url: "http://x") },
-			canDebugNode: false, canDebugBrowser: false);
+		var plan = Plan("npm start", debug: true, Package("""{ "main": "app.js" }"""), canDebugNode: false);
 
 		Assert.Equal(NodeProjectStartKind.Terminal, plan.Kind);
 		Assert.Contains("No debugger", plan.Message);

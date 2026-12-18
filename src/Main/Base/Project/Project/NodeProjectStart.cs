@@ -10,9 +10,7 @@ namespace ICSharpCode.SharpDevelop.Project
 	{
 		/// <summary>Nothing can start; <see cref="NodeProjectStartPlan.Message"/> says why.</summary>
 		Nothing,
-		/// <summary>Debug a browser configuration of the project's <c>.vscode/launch.json</c>.</summary>
-		DebugBrowser,
-		/// <summary>Debug a Node program: a node configuration of launch.json, the package.json "main" file or a plain <c>node &lt;file&gt;</c> script.</summary>
+		/// <summary>Debug a Node program: the package.json "main" file or a plain <c>node &lt;file&gt;</c> script.</summary>
 		DebugNode,
 		/// <summary>Run the project's <c>StartupCommand</c> in the integrated terminal.</summary>
 		Terminal,
@@ -25,14 +23,15 @@ namespace ICSharpCode.SharpDevelop.Project
 
 	/// <summary>The outcome of <see cref="NodeProjectStart.Plan"/>.</summary>
 	/// <param name="Message">Why nothing starts, or why a debug start runs without the debugger; null otherwise.</param>
-	public sealed record NodeProjectStartPlan(NodeProjectStartKind Kind, LaunchConfiguration Browser = null, NodeDebugRequest Debug = null,
+	public sealed record NodeProjectStartPlan(NodeProjectStartKind Kind, NodeDebugRequest Debug = null,
 		NodeProjectTerminalCommand Terminal = null, string Message = null);
 
 	/// <summary>
-	/// Decides how a Node project starts. Pure: reading the project and running anything is the launcher's job. F5 debugs what
-	/// can be debugged the way the folder workspace does (launch.json first, then the "main" file or a plain node script);
-	/// everything else, and Ctrl+F5, runs the project's <c>StartupCommand</c> in the integrated terminal, where a dev server
-	/// keeps running and can be stopped.
+	/// Decides how a Node project starts. Pure: reading the project and running anything is the launcher's job. F5 first offers
+	/// the project folder's launch.json to the debugger (<see cref="Debugging.LaunchJsonDebugging"/>), as a folder workspace
+	/// does; when no configuration is debugged, this plan debugs the "main" file or a plain node script. Everything else, and
+	/// Ctrl+F5, runs the project's <c>StartupCommand</c> in the integrated terminal, where a dev server keeps running and can
+	/// be stopped.
 	/// </summary>
 	public static class NodeProjectStart
 	{
@@ -49,31 +48,21 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// <param name="startupCommand">The project's evaluated <c>StartupCommand</c>.</param>
 		/// <param name="nodeToolsPath">The folder of Node, put first on the terminal's PATH; null to leave PATH alone.</param>
 		/// <param name="debug">F5 (true) or Ctrl+F5 (false).</param>
-		/// <param name="configurations">The project's launch.json configurations; empty when it has none.</param>
 		/// <param name="project">The project's package.json; null when it has none.</param>
 		/// <param name="canDebugNode">Whether a Node debugger is installed (<see cref="NodeDebug.Starter"/>).</param>
-		/// <param name="canDebugBrowser">Whether a browser debugger is installed (<see cref="BrowserDebug.Starter"/>).</param>
 		/// <param name="nodeExecutable">Node's full path; null when it was not found.</param>
 		/// <param name="isWindows">Whether the terminal command is for cmd.exe rather than /bin/sh.</param>
 		public static NodeProjectStartPlan Plan(string projectFolder, string startupCommand, string nodeToolsPath, bool debug,
-			IReadOnlyList<LaunchConfiguration> configurations, NodeProject project, bool canDebugNode, bool canDebugBrowser,
-			string nodeExecutable, bool isWindows)
+			NodeProject project, bool canDebugNode, string nodeExecutable, bool isWindows)
 		{
 			if (string.IsNullOrEmpty(projectFolder))
 				throw new ArgumentNullException(nameof(projectFolder));
 			string note = null;
 			if (debug) {
-				var chosen = LaunchConfigurations.Choose(configurations ?? Array.Empty<LaunchConfiguration>());
-				if (chosen != null && chosen.IsBrowser && canDebugBrowser)
-					return new NodeProjectStartPlan(NodeProjectStartKind.DebugBrowser, Browser: chosen);
-				if (canDebugNode && nodeExecutable != null && project != null) {
-					var request = chosen != null && chosen.IsNode
-						? NodeScriptRunner.CreateLaunchRequest(project, chosen, nodeExecutable)
-						: NodeScriptRunner.CreateDebugRequest(project, nodeExecutable);
-					if (request != null)
-						return new NodeProjectStartPlan(NodeProjectStartKind.DebugNode, Debug: request);
-				}
-				note = !canDebugNode && !canDebugBrowser
+				if (canDebugNode && nodeExecutable != null && project != null
+					&& NodeScriptRunner.CreateDebugRequest(project, nodeExecutable) is { } request)
+					return new NodeProjectStartPlan(NodeProjectStartKind.DebugNode, Debug: request);
+				note = !canDebugNode
 					? "No debugger for Node projects is installed: running without the debugger."
 					: "Nothing to debug here (add a .vscode/launch.json configuration, a package.json \"main\" file or a plain \"node <file>\" start script): running without the debugger.";
 			}

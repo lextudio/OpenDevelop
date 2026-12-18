@@ -57,10 +57,11 @@ does not change it.
 - The SDK's own tests live in its repository (`../opendevelop-node-sdk`, `tests/OpenDevelop.Node.Sdk.Tests`).
 - `tests/OpenDevelop.Base.Tests`: the add-in's language registration and launcher command choice.
 - `tests/OpenDevelop.Base.Tests/NodeProjectStartTests.cs`: what F5 and Ctrl+F5 start, and the published `NodeToolsPath`.
-- One integration journey (`ScriptDebuggingIntegrationTests.NodeProject_InASolution_...`): open a hand-made solution with
-  a `.csproj` and a `.nodeproj`, check the project tree (no `node_modules`), build it with the real npm (offline, no
-  dependencies), F5 stops at a breakpoint in the `package.json` "main" file, and Ctrl+F5 runs the start script in the
-  terminal. It is skipped when the SDK is not deployed beside the add-in.
+- One integration journey (`ScriptDebuggingIntegrationTests.NodeProject_InASolution_...`): open a hand-made solution
+  with a `.csproj` and a `.nodeproj`, check the project tree (no `node_modules`), build it with the real npm (offline,
+  no dependencies), F5 stops at a breakpoint in the `package.json` "main" file and then, once a `.vscode/launch.json` is
+  added, in the program its node configuration names (through `LaunchJsonDebugging`), and Ctrl+F5 runs the start script
+  in the terminal. It is skipped when the SDK is not deployed beside the add-in.
 
 ## Decisions
 

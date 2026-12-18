@@ -68,23 +68,18 @@ namespace TypeScriptBinding
 				await shell.ShowPromptAsync(WorkspaceTrust.DescribeDenial(TrustCapability.RunProgram), PromptOptions.OK, cancellationToken);
 				return true;
 			}
+			string folder = Path.GetDirectoryName(Path.GetFullPath(context.ProjectPath));
+			// F5: the project folder's launch.json first, through the debugger's providers (built-in and extensions'), as in a
+			// folder workspace. Still on the caller's thread: nothing was awaited yet.
+			if (context.Debug && ICSharpCode.SharpDevelop.Debugging.LaunchJsonDebugging.TryStart(folder))
+				return true;
 			var properties = await Extensibility.Workspaces().GetProjectPropertiesAsync(context.ProjectPath,
 				new[] { "StartupCommand", NodeProjectStart.NodeToolsPathName }, cancellationToken);
 			string Get(string name) => properties.TryGetValue(name, out string value) ? value : null;
-			string folder = Path.GetDirectoryName(Path.GetFullPath(context.ProjectPath));
-			IReadOnlyList<LaunchConfiguration> configurations = Array.Empty<LaunchConfiguration>();
-			if (context.Debug) {
-				configurations = LaunchConfigurations.Load(folder, out string launchError);
-				if (launchError != null)
-					OutputChannel.Write("Build", launchError);
-			}
 			string node = NodeRuntimeLocator.TryFindNode();
 			var plan = NodeProjectStart.Plan(folder, Get("StartupCommand"), Get(NodeProjectStart.NodeToolsPathName), context.Debug,
-				configurations, NodeProject.Load(folder), NodeDebug.Starter != null, BrowserDebug.Starter != null, node, OperatingSystem.IsWindows());
+				NodeProject.Load(folder), NodeDebug.Starter != null, node, OperatingSystem.IsWindows());
 			switch (plan.Kind) {
-				case NodeProjectStartKind.DebugBrowser:
-					await BrowserDebug.Starter(plan.Browser, folder);
-					return true;
 				case NodeProjectStartKind.DebugNode:
 					await NodeDebug.Starter(plan.Debug);
 					return true;

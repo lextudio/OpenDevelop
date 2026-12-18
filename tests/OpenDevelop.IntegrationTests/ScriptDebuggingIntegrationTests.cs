@@ -288,7 +288,7 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
     }
 
     [Fact]
-    public async Task NodeProject_InASolution_ShowsItsFiles_BuildsWithNpm_F5HitsBreakpoint_AndCtrlF5RunsItsStartScript()
+    public async Task NodeProject_InASolution_ShowsItsFiles_BuildsWithNpm_F5DebugsMainThenLaunchJson_AndCtrlF5RunsItsStartScript()
     {
         RequireNode();
         string sdk = NodeSdkProps();
@@ -380,7 +380,34 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
             () => "Stop did not end the node process of " + main);
         await AssertDebugMenuAsync(enabled: ["Run", "Run without debugger"], disabled: ["Continue debugging", "Stop process"]);
 
-        // Ctrl+F5: the project's StartupCommand (its "start" script) in the integrated terminal.
+        // F5 with a launch.json in the project folder: the debugger's provider for its configuration wins over "main",
+        // ${workspaceFolder} is the project folder, and the configuration's args reach the program.
+        Directory.CreateDirectory(Path.Combine(client, ".vscode"));
+        Directory.CreateDirectory(Path.Combine(client, "tools"));
+        File.WriteAllText(Path.Combine(client, ".vscode", "launch.json"), """
+            {
+              "version": "0.2.0",
+              "configurations": [
+                { "type": "node", "request": "launch", "name": "Run the tool", "program": "${workspaceFolder}/tools/tool.js", "args": ["from-launch-json"] }
+              ]
+            }
+            """);
+        string tool = Path.Combine(client, "tools", "tool.js");
+        File.WriteAllText(tool, string.Join("\n",
+            "const argument = process.argv[2];",
+            "const message = 'argument=' + argument;",   // 2: breakpoint
+            "console.log(message);",
+            ""));
+        await SetBreakpointAsync(tool, 2);
+        await RunDebugMenuItemAsync("Run");
+        await WaitForTopFrameAsync(tool, 2);
+        Assert.Contains(await LocalsAsync(), l => Text(l, "Name") == "argument" && Text(l, "Value").Contains("from-launch-json"));
+        await RunDebugMenuItemAsync("Stop");
+        await WaitUntilAsync(() => Task.FromResult(NodeProcessesFor(tool).Count == 0), TimeSpan.FromSeconds(30),
+            () => "Stop did not end the node process of " + tool);
+        await AssertDebugMenuAsync(enabled: ["Run", "Run without debugger"], disabled: ["Continue debugging", "Stop process"]);
+
+        // Ctrl+F5: the project's StartupCommand (its "start" script) in the integrated terminal; launch.json is F5's only.
         await RunDebugMenuItemAsync("RunWithoutDebugger");
         string screen = "";
         await WaitUntilAsync(async () => (screen = Text(await ide!.InvokeAsync("od.terminal.text"), "text")).Contains("total=5", StringComparison.Ordinal),
