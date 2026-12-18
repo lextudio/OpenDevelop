@@ -17,6 +17,7 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
+using System.Collections.Generic;
 using ICSharpCode.Core;
 using ICSharpCode.TypeSystem;
 using ICSharpCode.SharpDevelop.Project;
@@ -72,6 +73,12 @@ namespace ICSharpCode.SharpDevelop.Project
 				return codeFileExtensions;
 			}
 		}
+
+		/// <summary>The MSBuild SDK of a project file a folder can get, or null (<c>ProjectLanguage.FolderProjectFile</c>).</summary>
+		public string Sdk { get; }
+
+		/// <summary>The root-level files that make a folder one to offer that project file.</summary>
+		public IReadOnlyList<string> SdkMarkers { get; } = Array.Empty<string>();
 		
 		public ProjectBindingDescriptor(IProjectBinding binding, string language, string projectFileExtension, Guid typeGuid, string[] codeFileExtensions)
 		{
@@ -104,6 +111,10 @@ namespace ICSharpCode.SharpDevelop.Project
 				this.codeFileExtensions = codon.Properties["supportedextensions"].ToLowerInvariant().Split(';');
 			if (!string.IsNullOrEmpty(codon.Properties["guid"]))
 				this.typeGuid = Guid.Parse(codon.Properties["guid"]);
+			if (!string.IsNullOrEmpty(codon.Properties["sdk"])) {
+				Sdk = codon.Properties["sdk"];
+				SdkMarkers = codon.Properties["sdkmarkers"].Split(';', StringSplitOptions.RemoveEmptyEntries);
+			}
 		}
 	}
 }

@@ -3895,3 +3895,9 @@ abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineComple
 [ODEXT003]static OpenDevelop.Extensibility.Testing.TestingExtensibilityExtensions.Testing(this OpenDevelop.Extensibility.OpenDevelopExtensibility! extensibility) -> OpenDevelop.Extensibility.Testing.TestingExtensibility!
 [ODEXT003]OpenDevelop.Extensibility.Testing.TestProviderConfiguration.FolderMarkers.get -> System.Collections.Generic.IReadOnlyList<string!>!
 [ODEXT003]OpenDevelop.Extensibility.Testing.TestProviderConfiguration.FolderMarkers.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Projects.FolderProjectFile
+[ODEXT003]OpenDevelop.Extensibility.Projects.FolderProjectFile.FolderProjectFile(string! sdk, params string![]! markers) -> void
+[ODEXT003]OpenDevelop.Extensibility.Projects.FolderProjectFile.Markers.get -> System.Collections.Generic.IReadOnlyList<string!>!
+[ODEXT003]OpenDevelop.Extensibility.Projects.FolderProjectFile.Sdk.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.FolderProjectFile.get -> OpenDevelop.Extensibility.Projects.FolderProjectFile?
+[ODEXT003]OpenDevelop.Extensibility.Projects.ProjectLanguage.FolderProjectFile.init -> void

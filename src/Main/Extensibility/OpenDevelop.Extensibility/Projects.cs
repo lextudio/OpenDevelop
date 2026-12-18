@@ -6,6 +6,35 @@ using System.Linq;
 namespace OpenDevelop.Extensibility.Projects
 {
 	/// <summary>
+	/// A project file for a folder: when a folder workspace has one of <see cref="Markers"/> at its top level, and neither a
+	/// solution nor a project file of the language, the Projects pad's Switch Views offers to create <c>&lt;folder name&gt;&lt;extension&gt;</c>
+	/// holding only <c>&lt;Project Sdk="<see cref="Sdk"/>" /&gt;</c>, and opens it. The marker (pyproject.toml, package.json)
+	/// stays what the language's own tools read; the project file adds what a solution needs, and its SDK's defaults take the
+	/// folder's files.
+	/// </summary>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
+	public sealed class FolderProjectFile
+	{
+		/// <param name="sdk">The MSBuild SDK the project file names, such as <c>OpenDevelop.Python.Sdk</c>.</param>
+		/// <param name="markers">The file names, such as <c>pyproject.toml</c>, that make a folder one to offer it.</param>
+		public FolderProjectFile(string sdk, params string[] markers)
+		{
+			if (string.IsNullOrWhiteSpace(sdk) || sdk.IndexOfAny(['"', '<', '>', '&', ';']) >= 0)
+				throw new ArgumentException("An MSBuild SDK name, such as \"OpenDevelop.Python.Sdk\".", nameof(sdk));
+			if (markers == null || markers.Length == 0 || markers.Any(n => string.IsNullOrWhiteSpace(n) || n != System.IO.Path.GetFileName(n) || n is "." or ".." || n.IndexOf(';') >= 0))
+				throw new ArgumentException("At least one file name, such as \"pyproject.toml\".", nameof(markers));
+			Sdk = sdk;
+			Markers = markers.ToArray();
+		}
+
+		/// <summary>The MSBuild SDK the project file names.</summary>
+		public string Sdk { get; }
+
+		/// <summary>The file names that make a folder one to offer the project file.</summary>
+		public IReadOnlyList<string> Markers { get; }
+	}
+
+	/// <summary>
 	/// A programming language's projects ([Contribution] on a static property): the project file type the IDE opens and
 	/// creates, the class that loads it, and how the IDE presents it. A binding class implements the IDE's
 	/// <c>ICSharpCode.SharpDevelop.Project.IProjectBinding</c>, so only an extension with
@@ -94,6 +123,12 @@ namespace OpenDevelop.Extensibility.Projects
 		/// (File &gt; Open &gt; Folder) for the language's files, without a project file.
 		/// </summary>
 		public IReadOnlyList<string> FolderMarkers { get; init; } = Array.Empty<string>();
+
+		/// <summary>
+		/// How a folder opened as a workspace gets a project file of the language, so that it also opens as a project; null:
+		/// it does not.
+		/// </summary>
+		public FolderProjectFile? FolderProjectFile { get; init; }
 
 		/// <summary>
 		/// The namespace of the extension's embedded file templates for the language (the IDE's

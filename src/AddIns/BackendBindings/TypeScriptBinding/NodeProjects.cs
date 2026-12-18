@@ -29,6 +29,8 @@ namespace TypeScriptBinding
 			".js", ".mjs", ".cjs", ".jsx", ".ts", ".mts", ".cts", ".tsx") {
 			// Visual Studio's Node.js project glyph (Resources/VS2026/NodejsProject).
 			ProjectIcon = "Icons.16x16.NodejsProject",
+			// A folder opened with its package.json can get a .nodeproj (Switch Views), so it also opens as a project.
+			FolderProjectFile = new("OpenDevelop.Node.Sdk", "package.json"),
 		};
 
 		/// <summary>New Project's "Node Project": a .nodeproj with a package.json and index.js (Templates/NodeProject).</summary>

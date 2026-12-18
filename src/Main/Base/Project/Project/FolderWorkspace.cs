@@ -92,30 +92,95 @@ namespace ICSharpCode.SharpDevelop.Project
 		}
 
 		/// <summary>One entry of the Projects pad's Switch Views button: a solution, or the Folder View when <see cref="SolutionFile"/> is null.</summary>
-		public sealed record View(string SolutionFile, bool IsCurrent);
+		/// <param name="NewProjectSdk">
+		/// Set when <see cref="SolutionFile"/> is a project file still to be created (<see cref="CreateProjectFile"/>) with this
+		/// MSBuild SDK before it opens.
+		/// </param>
+		public sealed record View(string SolutionFile, bool IsCurrent, string NewProjectSdk = null);
+
+		/// <summary>A language that can give a folder a project file: <see cref="Sdk"/> once one of <see cref="Markers"/> is at its top level.</summary>
+		public sealed record ProjectFileKind(string Extension, string Sdk, IReadOnlyList<string> Markers);
 
 		/// <summary>
 		/// What the Projects pad's Switch Views button offers, current view first, like Visual Studio's Solution Explorer: the
 		/// Folder View of the open folder and the solutions at its top level; or, with a solution open, that solution, the
 		/// other solutions beside it and the Folder View of its directory when that is a folder workspace. Empty when neither
-		/// is open.
+		/// is open. With <paramref name="projectExtensions"/> (such as ".pyproj"), the project files at the same top level follow
+		/// the solutions, so a folder with a pyproject.toml and a .pyproj opens either way. Left out: a project file with a
+		/// solution of the same name beside it (the solution is its view, and opening the project alone saves one), and
+		/// <paramref name="openProjects"/> (full paths), as the open solution shows them already.
 		/// </summary>
-		public static IReadOnlyList<View> Views(string solutionFile, string folderRoot)
+		/// <remarks>
+		/// A folder with no solution at its top level ends its views with the project files <paramref name="newProjectFiles"/>
+		/// can give it: one per kind whose marker the folder has and whose extension no file at its top level has, named after
+		/// the folder. A folder with a solution has a project system already, and the entries would only be noise.
+		/// </remarks>
+		public static IReadOnlyList<View> Views(string solutionFile, string folderRoot, IEnumerable<string> projectExtensions = null,
+			IEnumerable<string> openProjects = null, IEnumerable<ProjectFileKind> newProjectFiles = null)
 		{
 			var views = new List<View>();
+			var extensions = (projectExtensions ?? Enumerable.Empty<string>()).Where(e => !string.IsNullOrEmpty(e)).ToArray();
+			var open = new HashSet<string>((openProjects ?? Enumerable.Empty<string>()).Select(Path.GetFullPath), StringComparer.OrdinalIgnoreCase);
 			if (!string.IsNullOrEmpty(folderRoot)) {
 				views.Add(new View(null, true));
-				views.AddRange(FindSolutions(folderRoot).Select(file => new View(file, false)));
+				views.AddRange(FindSolutions(folderRoot).Concat(ProjectViews(folderRoot, extensions)).Select(file => new View(file, false)));
+				string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folderRoot));
+				foreach (var kind in FindSolutions(root).Count > 0 ? Enumerable.Empty<ProjectFileKind>() : newProjectFiles ?? Enumerable.Empty<ProjectFileKind>()) {
+					if (string.IsNullOrEmpty(kind.Extension) || string.IsNullOrEmpty(kind.Sdk) || FindMarker(root, kind.Markers) == null
+						|| FindProjectFiles(root, new[] { kind.Extension }).Count > 0)
+						continue;
+					string file = Path.Combine(root, Path.GetFileName(root) + kind.Extension);
+					if (!views.Any(v => string.Equals(v.SolutionFile, file, StringComparison.OrdinalIgnoreCase)))
+						views.Add(new View(file, false, kind.Sdk));
+				}
 			} else if (!string.IsNullOrEmpty(solutionFile)) {
 				views.Add(new View(solutionFile, true));
 				string directory = Path.GetDirectoryName(solutionFile);
-				views.AddRange(FindSolutions(directory)
-					.Where(file => !string.Equals(Path.GetFullPath(file), Path.GetFullPath(solutionFile), StringComparison.OrdinalIgnoreCase))
+				views.AddRange(FindSolutions(directory).Concat(ProjectViews(directory, extensions))
+					.Where(file => !string.Equals(Path.GetFullPath(file), Path.GetFullPath(solutionFile), StringComparison.OrdinalIgnoreCase)
+						&& !open.Contains(Path.GetFullPath(file)))
 					.Select(file => new View(file, false)));
 				if (FindTrustFile(directory) != null)
 					views.Add(new View(null, false));
 			}
 			return views;
+		}
+
+		/// <summary>
+		/// Writes the project file of a <see cref="View.NewProjectSdk"/> view: only the SDK, whose defaults take every file
+		/// of the folder. Fails when the file exists, so nothing is overwritten.
+		/// </summary>
+		public static void CreateProjectFile(string path, string sdk)
+		{
+			ArgumentException.ThrowIfNullOrEmpty(path);
+			if (string.IsNullOrEmpty(sdk) || sdk.IndexOfAny(new[] { '"', '<', '>', '&' }) >= 0)
+				throw new ArgumentException("Not an MSBuild SDK name: " + sdk, nameof(sdk));
+			using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
+			using var writer = new StreamWriter(stream);
+			writer.Write("<Project Sdk=\"" + sdk + "\" />\n");
+		}
+
+		static IEnumerable<string> ProjectViews(string directory, IReadOnlyCollection<string> extensions)
+		{
+			var solutions = new HashSet<string>(FindSolutions(directory).Select(Path.GetFileNameWithoutExtension), StringComparer.OrdinalIgnoreCase);
+			return FindProjectFiles(directory, extensions).Where(file => !solutions.Contains(Path.GetFileNameWithoutExtension(file)));
+		}
+
+		/// <summary>The files with one of <paramref name="extensions"/> at the top level of <paramref name="directory"/>, in ordinal order.</summary>
+		public static IReadOnlyList<string> FindProjectFiles(string directory, IReadOnlyCollection<string> extensions)
+		{
+			if (extensions == null || extensions.Count == 0 || string.IsNullOrWhiteSpace(directory) || !Directory.Exists(directory))
+				return Array.Empty<string>();
+			try {
+				return Directory.EnumerateFiles(directory, "*", SearchOption.TopDirectoryOnly)
+					.Where(path => extensions.Any(e => path.EndsWith(e, StringComparison.OrdinalIgnoreCase)))
+					.OrderBy(path => path, StringComparer.Ordinal)
+					.ToList();
+			} catch (IOException) {
+				return Array.Empty<string>();
+			} catch (UnauthorizedAccessException) {
+				return Array.Empty<string>();
+			}
 		}
 
 		/// <summary>The .sln and .slnx files at the top level of <paramref name="directory"/>, in ordinal order.</summary>

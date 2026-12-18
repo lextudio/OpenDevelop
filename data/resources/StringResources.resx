@@ -8999,6 +8999,10 @@ Press Esc to cancel this operation.</value>
   <data name="ProjectBrowser.FolderView" xml:space="preserve">
     <value>Folder View</value>
   </data>
+  <data name="ProjectBrowser.CreateProjectFileView" xml:space="preserve">
+    <value>Create {0}</value>
+    <comment>A Switch Views entry of a folder that can get a project file; {0} is its file name, such as Lib.pyproj.</comment>
+  </data>
   <data name="ProjectBrowser.FolderViewTitle" xml:space="preserve">
     <value>{0} - Folder View</value>
     <comment>The Projects pad's title while a folder is open; {0} is ProjectBrowser.PadTitle.</comment>

@@ -1165,7 +1165,10 @@ namespace OpenDevelop.Extensibility.Build
 						new XAttribute("guid", language.ProjectTypeGuid.ToString("B").ToUpperInvariant()),
 						new XAttribute("supportedextensions", string.Join(";", language.SourceExtensions)),
 						new XAttribute("projectfileextension", language.ProjectFileExtension),
-						new XAttribute("class", language.Binding?.FullName ?? MSBuildProjectBindingClass)));
+						new XAttribute("class", language.Binding?.FullName ?? MSBuildProjectBindingClass),
+						language.FolderProjectFile is { } folderProject
+							? new object[] { new XAttribute("sdk", folderProject.Sdk), new XAttribute("sdkmarkers", string.Join(";", folderProject.Markers)) }
+							: null));
 					PathOf(ProjectFileFilterPath).Add(new XElement("FileFilter",
 						new XAttribute("id", language.Id + ".Project"),
 						new XAttribute("insertbefore", "AllFiles"),

@@ -361,6 +361,17 @@ follows Visual Studio's Solution Explorer so the two modes cannot be confused:
   folder, the Folder View and the `.sln`/`.slnx` files at the folder's top level; with a solution open, that solution, the
   other solutions beside it and the Folder View of its directory when that directory is a folder workspace
   (`FolderWorkspace.Views`). Choosing a solution replaces the folder; choosing the Folder View closes the solution.
+- The project files of every project language (`.pyproj`, `.nodeproj`, ...) at the same top level follow the solutions,
+  so a folder with `pyproject.toml` or `package.json` and its project file opens either way. Left out: a project file
+  with a solution of the same name beside it (opening a lone project saves one, which is then its view) and the projects
+  of the open solution.
+- A folder with no solution, a language's marker and no project file of that language ends the menu, after a separator,
+  with "Create <folder>.<extension>" (`ProjectBrowser.CreateProjectFileView`): a language opts in with
+  `ProjectLanguage.FolderProjectFile` (Python: `pyproject.toml`, Node: `package.json`). The file holds only
+  `<Project Sdk="..." />`; the SDK's defaults take the folder's files (Python's also picks `main.py`, `__main__.py` or
+  `app.py` as the startup file). It is created, never overwritten, and opens as a project at once. The manifest stays
+  the source of truth for the language's tools (names, dependencies, scripts, pytest and Ruff settings); the project
+  file only adds what a solution needs, and the tools (ty, Ruff, pytest, the Node runner) work from the folder either way.
 - Show All Files is hidden in the Folder View: a folder lists every file already, so the toggle would change nothing.
 
 DevFlow: `od.project-browser.toolbar` reports the title, mode, visible buttons and the Switch Views entries;

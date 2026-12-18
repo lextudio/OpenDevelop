@@ -516,15 +516,29 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     }
 
     internal IReadOnlyList<FolderWorkspace.View> GetViews()
-        => FolderWorkspace.Views(SD.ProjectService.CurrentSolution?.FileName?.ToString(), FolderWorkspace.Root);
+        => FolderWorkspace.Views(SD.ProjectService.CurrentSolution?.FileName?.ToString(), FolderWorkspace.Root,
+            // Project files of the languages without a solution of their own (a .pyproj beside pyproject.toml, a .nodeproj
+            // beside package.json) switch like solutions.
+            SD.ProjectService.ProjectBindings.Select(b => b.ProjectFileExtension).Where(e => !string.IsNullOrEmpty(e)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
+            SD.ProjectService.CurrentSolution?.Projects.Select(p => p.FileName.ToString()).ToArray(),
+            // ... and a folder with a language's marker but no project file can get one.
+            SD.ProjectService.ProjectBindings.Where(b => !string.IsNullOrEmpty(b.Sdk))
+                .Select(b => new FolderWorkspace.ProjectFileKind(b.ProjectFileExtension, b.Sdk, b.SdkMarkers)).ToArray());
 
     internal static string ViewLabel(FolderWorkspace.View view)
-        => view.SolutionFile == null ? ResourceService.GetString("ProjectBrowser.FolderView") : Path.GetFileName(view.SolutionFile);
+        => view.SolutionFile == null ? ResourceService.GetString("ProjectBrowser.FolderView")
+            : view.NewProjectSdk != null ? string.Format(ResourceService.GetString("ProjectBrowser.CreateProjectFileView"), Path.GetFileName(view.SolutionFile))
+            : Path.GetFileName(view.SolutionFile);
 
     private void ShowViewsMenu(FrameworkElement placementTarget)
     {
         var menu = new ContextMenu { PlacementTarget = placementTarget, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        bool creating = false;
         foreach (var view in GetViews()) {
+            if (view.NewProjectSdk != null && !creating) {
+                creating = true;
+                menu.Items.Add(new Separator());
+            }
             var item = new MenuItem { Header = ViewLabel(view), IsChecked = view.IsCurrent, ToolTip = view.SolutionFile };
             var target = view;
             item.Click += (_, _) => SwitchView(target);
@@ -538,6 +552,15 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     {
         if (view.IsCurrent)
             return true;
+        if (view.NewProjectSdk != null) {
+            // The folder gets its project file, then opens as that project, the way the project's own view would.
+            try {
+                FolderWorkspace.CreateProjectFile(view.SolutionFile, view.NewProjectSdk);
+            } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+                MessageService.ShowError(ex.Message);
+                return false;
+            }
+        }
         if (view.SolutionFile != null)
             return SD.ProjectService.OpenSolutionOrProject(FileName.Create(view.SolutionFile));
         var solutionFile = SD.ProjectService.CurrentSolution?.FileName?.ToString();

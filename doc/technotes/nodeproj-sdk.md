@@ -30,6 +30,9 @@ All in the TypeScriptBinding add-in (in process), except what already exists in 
 - A `ProjectLanguage("Node", "Node Project Files", {3DE54B07-0B80-49DB-AA9F-D3A7E376647A}, ".nodeproj", ".js", ".mjs", ".cjs", ".jsx", ".ts",
   ".mts", ".cts", ".tsx")` without a binding class: the IDE loads the project as a plain MSBuild project
   (`MSBuildProjectBinding`), and gets the Open Solution filter, the Projects pad entry and the solution's type GUID.
+- A folder opened with a `package.json` and no solution or `.nodeproj` gets "Create <folder>.nodeproj" in the Projects
+  pad's Switch Views (`FolderProjectFile`, doc/technotes/solution-explorer.md): `<Project Sdk="OpenDevelop.Node.Sdk" />`
+  beside the manifest, so the same folder opens as a folder or as a project.
 - Editing: nothing new. The TS/JS language server already roots at the folder holding the `.nodeproj`.
 - Build: the IDE's normal MSBuild build. Before it starts, the IDE sets the global property `NodeToolsPath` to the
   folder of the Node its locator finds, because a macOS app started from the Dock has no shell `PATH` (nvm, Homebrew).

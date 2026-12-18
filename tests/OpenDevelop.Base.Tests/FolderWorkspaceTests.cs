@@ -328,6 +328,39 @@ public sealed class FolderWorkspaceTests
             // A solution whose folder is no workspace offers no Folder View.
             Assert.Equal([new FolderWorkspace.View(only, true)], FolderWorkspace.Views(only, null));
             Assert.Empty(FolderWorkspace.Views(null, null));
+
+            // Project files of the given extensions switch like solutions; the one a lone project's solution holds is the
+            // open view already.
+            string pyproj = Path.Combine(node, "Web2.pyproj"), nodeproj = Path.Combine(node, "web2.nodeproj");
+            File.WriteAllText(pyproj, "");
+            File.WriteAllText(nodeproj, "");
+            // Legacy.csproj has Legacy.sln for its view.
+            File.WriteAllText(Path.Combine(node, "Legacy.csproj"), "");
+            string[] extensions = [".pyproj", ".nodeproj", ".csproj"];
+            Assert.Equal([new FolderWorkspace.View(null, true), new(legacy, false), new(web, false), new(pyproj, false), new(nodeproj, false)],
+                FolderWorkspace.Views(null, node, extensions));
+            string generated = Path.Combine(node, "Web2.sln");
+            Assert.Equal([new FolderWorkspace.View(generated, true), new(legacy, false), new(web, false), new(nodeproj, false), new(null, false)],
+                FolderWorkspace.Views(generated, null, extensions, [pyproj.ToUpperInvariant()]));
+
+            // A folder with a language's marker and no project file of the language can get one, named after the folder.
+            FolderWorkspace.ProjectFileKind[] kinds = [new(".pyproj", "Py.Sdk", ["pyproject.toml"]), new(".nodeproj", "Node.Sdk", ["package.json"]),
+                new(".gfproj", "Gf.Sdk", ["gen.toml"])];
+            string py = Path.Combine(root, "py");
+            Directory.CreateDirectory(py);
+            File.WriteAllText(Path.Combine(py, "pyproject.toml"), "");
+            string created = Path.Combine(py, "py.pyproj");
+            Assert.Equal([new FolderWorkspace.View(null, true), new(created, false, "Py.Sdk")],
+                FolderWorkspace.Views(null, py + Path.DirectorySeparatorChar, extensions, null, kinds));
+            // A folder with a solution has a project system already.
+            File.WriteAllText(Path.Combine(plain, "pyproject.toml"), "");
+            Assert.Equal([new FolderWorkspace.View(null, true), new(only, false)], FolderWorkspace.Views(null, plain, extensions, null, kinds));
+            // web has its .pyproj and .nodeproj already, and no gen.toml.
+            Assert.DoesNotContain(FolderWorkspace.Views(null, node, extensions, null, kinds), v => v.NewProjectSdk != null);
+            FolderWorkspace.CreateProjectFile(created, "Py.Sdk");
+            Assert.Equal("<Project Sdk=\"Py.Sdk\" />\n", File.ReadAllText(created));
+            Assert.Throws<IOException>(() => FolderWorkspace.CreateProjectFile(created, "Other.Sdk"));
+            Assert.Equal([new FolderWorkspace.View(null, true), new(created, false)], FolderWorkspace.Views(null, py, extensions, null, kinds));
         } finally {
             Directory.Delete(root, true);
         }

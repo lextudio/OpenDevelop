@@ -867,6 +867,22 @@ public class AddInManifestGeneratorTests
 	}
 
 	[Fact]
+	public void FolderProjectFiles_ReachTheProjectBindingDescriptor()
+	{
+		// A project language contribution needs in-process hosting, which this assembly's extension has not: the codon is
+		// written here as the generator writes it (sdk, sdkmarkers), and the Python and Node add-ins' journeys cover the rest.
+		var folderProject = new OpenDevelop.Extensibility.Projects.FolderProjectFile("Gen.Folder.Sdk", "gen.toml", "gen.json");
+		var codon = new XElement("ProjectBinding", new XAttribute("sdk", folderProject.Sdk), new XAttribute("sdkmarkers", string.Join(";", folderProject.Markers)));
+		var descriptor = new ICSharpCode.SharpDevelop.Project.ProjectBindingDescriptor(new ICSharpCode.Core.Codon(null, "ProjectBinding",
+			new ICSharpCode.Core.Properties { ["id"] = "GenFolder", ["projectfileextension"] = ".gfproj", ["sdk"] = (string?)codon.Attribute("sdk"), ["sdkmarkers"] = (string?)codon.Attribute("sdkmarkers") },
+			Array.Empty<ICSharpCode.Core.ICondition>()));
+		Assert.Equal("Gen.Folder.Sdk", descriptor.Sdk);
+		Assert.Equal(["gen.toml", "gen.json"], descriptor.SdkMarkers);
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Projects.FolderProjectFile("Gen.Sdk"));
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Projects.FolderProjectFile("Gen\"Sdk", "gen.toml"));
+	}
+
+	[Fact]
 	public void TestProviders_BecomeCodons_ForTheirProjectExtensions()
 	{
 		Assert.Equal(ExtensionTestProvider.AddInPath, AddInManifestGenerator.TestProvidersPath);
