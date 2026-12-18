@@ -44,6 +44,14 @@ namespace OpenDevelop.Extensibility.Languages
 		public string? InitializationOptions { get; init; }
 
 		/// <summary>
+		/// The server's settings, as a JSON object of sections such as <c>{"powershell":{"codeFormatting":{...}}}</c>; null for
+		/// none. The IDE sends them in LSP's <c>workspace/didChangeConfiguration</c> right after <c>initialized</c> (again
+		/// whenever the server restarts), and answers the server's <c>workspace/configuration</c> requests from them: a
+		/// dotted section such as <c>powershell.rename</c> names a nested object, and a section the settings lack is null.
+		/// </summary>
+		public string? Settings { get; init; }
+
+		/// <summary>
 		/// For a XAML server: the XAML runtime it serves, such as <c>MicrosoftWpf</c>, <c>LibreWpf</c>, <c>MicrosoftWinUI</c>,
 		/// <c>Uno</c> or a designer's own dialect key. Each <c>.xaml</c> file then goes to the server of its own runtime (its
 		/// project's), so servers for different runtimes do not replace one another; the IDE adds
@@ -104,15 +112,8 @@ namespace OpenDevelop.Extensibility.Languages
 			}
 			if (WorkingDirectory != null && !System.IO.Path.IsPathFullyQualified(WorkingDirectory))
 				throw new ArgumentException("A language server's working directory must be a full path: " + WorkingDirectory);
-			if (InitializationOptions != null) {
-				try {
-					using var options = System.Text.Json.JsonDocument.Parse(InitializationOptions);
-					if (options.RootElement.ValueKind != System.Text.Json.JsonValueKind.Object)
-						throw new ArgumentException("A language server's initialization options must be a JSON object.");
-				} catch (System.Text.Json.JsonException ex) {
-					throw new ArgumentException("A language server's initialization options are not JSON: " + ex.Message);
-				}
-			}
+			RequireJsonObject(InitializationOptions, "initialization options");
+			RequireJsonObject(Settings, "settings");
 			if (string.IsNullOrWhiteSpace(LanguageId))
 				throw new ArgumentException("A language server needs a language id.");
 			if (Extensions == null || Extensions.Count == 0 || Extensions.Any(e => e == null || !ExtensionPattern.IsMatch(e)))
@@ -133,6 +134,19 @@ namespace OpenDevelop.Extensibility.Languages
 					throw new ArgumentException("A XAML server cannot be a companion.");
 				if ((CompanionFeatures.Value & ~LanguageServerCompanionFeatures.All) != 0)
 					throw new ArgumentException("Unknown companion features: " + CompanionFeatures.Value);
+			}
+		}
+
+		static void RequireJsonObject(string? json, string what)
+		{
+			if (json == null)
+				return;
+			try {
+				using var document = System.Text.Json.JsonDocument.Parse(json);
+				if (document.RootElement.ValueKind != System.Text.Json.JsonValueKind.Object)
+					throw new ArgumentException("A language server's " + what + " must be a JSON object.");
+			} catch (System.Text.Json.JsonException ex) {
+				throw new ArgumentException("A language server's " + what + " are not JSON: " + ex.Message);
 			}
 		}
 	}

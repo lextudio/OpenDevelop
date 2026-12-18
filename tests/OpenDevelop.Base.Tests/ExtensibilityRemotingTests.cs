@@ -287,6 +287,7 @@ public class ExtensibilityRemotingTests
 		{
 			lock (IdeCalls) IdeCalls.Add($"lsp {registration.LanguageId} {string.Join(",", registration.Extensions)} {registration.Executable} {string.Join(" ", registration.Arguments)}"
 				+ (registration.WorkingDirectory == null ? "" : " in " + registration.WorkingDirectory) + (registration.InitializationOptions == null ? "" : " " + registration.InitializationOptions)
+				+ (registration.Settings == null ? "" : " settings " + registration.Settings)
 				+ (registration.XamlRuntime == null ? "" : " for " + registration.XamlRuntime)
 				+ (registration.FileNamePatterns == null ? "" : " named " + string.Join(",", registration.FileNamePatterns))
 				+ (registration.CompanionFeatures == null ? "" : " beside " + registration.CompanionFeatures));
@@ -1475,13 +1476,16 @@ public class ExtensibilityRemotingTests
 			"blueprint", new[] { ".blp" }, Full("bin") + "/blueprint-compiler", new[] { "lsp" }), ct);
 		await extensibility.Languages().RegisterLanguageServerAsync(new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
 			"fsharp", new[] { ".fs" }, Full("bin") + "/dotnet", new[] { "fsautocomplete" }) {
-			WorkingDirectory = Full("work"), InitializationOptions = "{\"AutomaticWorkspaceInit\":true}" }, ct);
+			WorkingDirectory = Full("work"), InitializationOptions = "{\"AutomaticWorkspaceInit\":true}",
+			Settings = "{\"FSharp\":{\"Linter\":false}}" }, ct);
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Languages().RegisterLanguageServerAsync(new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
 			"fsharp", new[] { ".fs" }, Full("bin") + "/dotnet", Array.Empty<string>()) { WorkingDirectory = "relative" }, ct); });
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Languages().RegisterLanguageServerAsync(new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
 			"fsharp", new[] { ".fs" }, Full("bin") + "/dotnet", Array.Empty<string>()) { InitializationOptions = "[1]" }, ct); });
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Languages().RegisterLanguageServerAsync(new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
 			"fsharp", new[] { ".fs" }, Full("bin") + "/dotnet", Array.Empty<string>()) { InitializationOptions = "{" }, ct); });
+		Assert.Throws<ArgumentException>(() => { _ = extensibility.Languages().RegisterLanguageServerAsync(new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
+			"fsharp", new[] { ".fs" }, Full("bin") + "/dotnet", Array.Empty<string>()) { Settings = "true" }, ct); });
 		await extensibility.Languages().RegisterLanguageServerAsync(new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
 			"xaml", new[] { ".xaml" }, Full("bin") + "/dotnet", new[] { "exec", "ls.dll" }) { XamlRuntime = "LibreWpf" }, ct);
 		var docker = new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
@@ -1511,7 +1515,7 @@ public class ExtensibilityRemotingTests
 				"terminal-text agent:s1 exit\\r",
 				"terminal-text gone \u00a0",
 				"lsp blueprint .blp " + Full("bin") + "/blueprint-compiler lsp",
-				"lsp fsharp .fs " + Full("bin") + "/dotnet fsautocomplete in " + Full("work") + " {\"AutomaticWorkspaceInit\":true}",
+				"lsp fsharp .fs " + Full("bin") + "/dotnet fsautocomplete in " + Full("work") + " {\"AutomaticWorkspaceInit\":true} settings {\"FSharp\":{\"Linter\":false}}",
 				"lsp xaml .xaml " + Full("bin") + "/dotnet exec ls.dll for LibreWpf",
 				"lsp dockerfile .dockerfile " + Full("bin") + "/docker-langserver --stdio named Dockerfile,Dockerfile.*",
 				"lsp python .py " + Full("bin") + "/ruff server beside Diagnostics, Formatting" }, host.IdeCalls);

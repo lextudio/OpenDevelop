@@ -13,15 +13,37 @@ public sealed class LspFeatureTests : IAsyncLifetime
 	readonly CancellationToken token = TestContext.Current.CancellationToken;
 	readonly RecordingUserInterface ui = new();
 	LspLanguageService service = null!;
+	string node = null!;
 
 	public async ValueTask InitializeAsync()
 	{
-		var node = NpmLanguageServerLocator.TryFindBinShim("OD_TEST_NODE", "node", "node");
+		node = NpmLanguageServerLocator.TryFindBinShim("OD_TEST_NODE", "node", "node")!;
 		Assert.SkipUnless(node != null, "Node is required for the LSP protocol fixture.");
 		LspLanguageService.UserInterface = ui;
-		service = new LspLanguageService(new LspServerLaunchSpec("test", node!, null, Path.Combine(AppContext.BaseDirectory, "LspFeatureFixture.js")),
-			new Uri(Path.GetTempPath()).AbsoluteUri);
-		await service.UpsertDocumentAsync(Document, Text, token);
+		service = await StartAsync(null);
+	}
+
+	async Task<LspLanguageService> StartAsync(JsonElement? settings)
+	{
+		var started = new LspLanguageService(new LspServerLaunchSpec("test", node, null, Path.Combine(AppContext.BaseDirectory, "LspFeatureFixture.js")) {
+			Settings = settings,
+		}, new Uri(Path.GetTempPath()).AbsoluteUri);
+		await started.UpsertDocumentAsync(Document, Text, token);
+		return started;
+	}
+
+	/// <summary>What the server asked the editor once it opened the document, and what it was told.</summary>
+	async Task<JsonElement> AskedAsync(LspLanguageService server)
+	{
+		JsonElement asked = default;
+		for (int i = 0; i < 100; i++) {
+			asked = (await server.RequestDocumentAsync(Document, Text, "test/asked", JsonSerializer.SerializeToElement(new { }), token))!.Value;
+			if (asked.TryGetProperty("done", out _))
+				break;
+			await Task.Delay(50, token);
+		}
+		Assert.True(asked.GetProperty("done").GetBoolean());
+		return asked;
 	}
 
 	public async ValueTask DisposeAsync()
@@ -122,15 +144,10 @@ public sealed class LspFeatureTests : IAsyncLifetime
 	[Fact]
 	public async Task ServerRequestsAreAnswered()
 	{
-		JsonElement asked = default;
-		for (int i = 0; i < 100; i++) {
-			asked = (await service.RequestDocumentAsync(Document, Text, "test/asked", JsonSerializer.SerializeToElement(new { }), token))!.Value;
-			if (asked.TryGetProperty("done", out _))
-				break;
-			await Task.Delay(50, token);
-		}
-		Assert.True(asked.GetProperty("done").GetBoolean());
-		Assert.Equal("[null,null]", asked.GetProperty("configuration").GetRawText());
+		JsonElement asked = await AskedAsync(service);
+		// Without settings: none are sent, and every section is "not set".
+		Assert.False(asked.TryGetProperty("settings", out _));
+		Assert.Equal("[null,null,null,null]", asked.GetProperty("configuration").GetRawText());
 		Assert.Equal("Two", asked.GetProperty("choice").GetProperty("title").GetString());
 		Assert.True(asked.GetProperty("shown").GetProperty("success").GetBoolean());
 		Assert.Equal(JsonValueKind.Null, asked.GetProperty("create").ValueKind);
@@ -140,6 +157,18 @@ public sealed class LspFeatureTests : IAsyncLifetime
 		await service.NotifySavedAsync(Document.FileName);
 		asked = (await service.RequestDocumentAsync(Document, Text, "test/asked", JsonSerializer.SerializeToElement(new { }), token))!.Value;
 		Assert.Equal(Text, asked.GetProperty("saved").GetString());
+	}
+
+	[Fact]
+	public async Task SettingsAreSentAndAnswerTheServersQuestions()
+	{
+		var settings = JsonSerializer.SerializeToElement(new { a = new { x = 1, y = "two" }, c = true });
+		await using var server = await StartAsync(settings);
+
+		JsonElement asked = await AskedAsync(server);
+		Assert.Equal(settings.GetRawText(), asked.GetProperty("settings").GetRawText());
+		// a, a.x (a dotted section is a nested one), b (missing) and no section (all of them).
+		Assert.Equal("[{\"x\":1,\"y\":\"two\"},1,null," + settings.GetRawText() + "]", asked.GetProperty("configuration").GetRawText());
 	}
 
 	[Theory]

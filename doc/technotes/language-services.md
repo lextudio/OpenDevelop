@@ -251,8 +251,11 @@ The migration now starts at the feature boundary:
   help, formatting while typing, folding ranges, occurrences of the symbol at the caret, document links, inlay hints
   (`LanguageServerDecorations`), workspace symbols in Go To, implementation, type definition, callers and callees, type hierarchy,
   server messages and progress (`LspUserInterface`), and `didSave`.
-  Not done: linked editing, the server's code lenses, `workspace/didChangeWatchedFiles`, and values for `workspace/configuration`
-  (every item is answered with null). Snippets are declared per language (`SupportsCompletionSnippets`). A workspace edit that also creates, renames or deletes files is refused as a whole.
+  Not done: linked editing, the server's code lenses, and `workspace/didChangeWatchedFiles`. Settings are declared per server
+  (`LanguageServerRegistration.Settings`, a JSON object of sections): the client sends them in `workspace/didChangeConfiguration`
+  right after `initialized` and answers `workspace/configuration` from them (a dotted section is a nested object; a missing one, or
+  any section of a server without settings, is null). PowerShell Editor Services needs this: it reads settings only when they are
+  pushed, and without them runs with every formatting option off. Snippets are declared per language (`SupportsCompletionSnippets`). A workspace edit that also creates, renames or deletes files is refused as a whole.
   Formatting sends the editor's own indentation options.
 - Base/derived type and override navigation uses `SymbolHierarchyResult`/
   `SymbolNavigationNode`; hierarchy popup UI no longer stores backend symbols. Roslyn implements

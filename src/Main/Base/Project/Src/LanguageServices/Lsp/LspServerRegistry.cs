@@ -41,6 +41,12 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
         /// </summary>
         public object InitializationOptions { get; init; }
 
+        /// <summary>
+        /// The server's settings, a JSON object of sections: sent in <c>workspace/didChangeConfiguration</c> right after
+        /// <c>initialized</c>, and read for the server's <c>workspace/configuration</c> requests. Null for none.
+        /// </summary>
+        public JsonElement? Settings { get; init; }
+
         /// <summary>Optional server-to-client requests handled by a language-specific adapter.</summary>
         public IReadOnlyDictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>> ClientRequestHandlers { get; init; }
         public IReadOnlyDictionary<string, Action<JsonElement>> ClientNotificationHandlers { get; init; }

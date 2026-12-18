@@ -60,12 +60,13 @@ async function receive(message) {
     send({ method: '$/progress', params: { token: 7, value: { kind: 'begin', title: 'Loading', percentage: 10 } } });
     send({ method: '$/progress', params: { token: 7, value: { kind: 'report', message: 'half', percentage: 50 } } });
     send({ method: '$/progress', params: { token: 7, value: { kind: 'end' } } });
-    asked.configuration = await ask('workspace/configuration', { items: [{ section: 'a' }, { section: 'b' }] });
+    asked.configuration = await ask('workspace/configuration', { items: [{ section: 'a' }, { section: 'a.x' }, { section: 'b' }, {}] });
     asked.choice = await ask('window/showMessageRequest', { type: 3, message: 'Which?', actions: [{ title: 'One' }, { title: 'Two' }] });
     asked.shown = await ask('window/showDocument', { uri, selection: range(1, 2, 1, 3) });
     asked.done = true;
   }
   if (message.method === 'textDocument/didSave') asked.saved = message.params.text;
+  if (message.method === 'workspace/didChangeConfiguration') asked.settings = message.params.settings;
   if (message.id !== undefined) send({ id: message.id, result: answers[message.method] ? answers[message.method](message.params) : null });
 }
 process.stdin.on('data', chunk => {

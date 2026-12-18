@@ -376,8 +376,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 			// documents ask again.
 			AddVoidRequest("workspace/semanticTokens/refresh", nameof(OnSemanticTokensRefresh));
 			AddVoidRequest("workspace/diagnostic/refresh", nameof(OnDiagnosticRefresh));
-			// One answer for each item asked: null, "not set", so the server uses its defaults.
-			AddRequest("workspace/configuration", parameters => Task.FromResult<object?>(new object?[Items(parameters, "items").Count()]));
+			// One answer for each item asked, from the spec's settings; null, "not set", for a section they lack, so the server
+			// uses its defaults.
+			AddRequest("workspace/configuration", parameters => Task.FromResult<object?>(
+				Items(parameters, "items").Select(item => (object?)ConfigurationSection(_spec.Settings, GetString(item, "section"))).ToArray()));
 			AddRequest("window/showMessageRequest", async parameters => {
 				var actions = Items(parameters, "actions").ToArray();
 				var message = GetString(parameters, "message") ?? string.Empty;
@@ -489,6 +491,24 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 
 		static bool GetBool(JsonElement element, string name)
 			=> element.ValueKind == JsonValueKind.Object && element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.True;
+
+		/// <summary>
+		/// The part of <paramref name="settings"/> a <c>workspace/configuration</c> item names: all of them for no section, the
+		/// nested object a dotted section such as <c>powershell.rename</c> leads to, or null when there is none.
+		/// </summary>
+		internal static JsonElement? ConfigurationSection(JsonElement? settings, string? section)
+		{
+			if (settings is not { } current)
+				return null;
+			if (string.IsNullOrEmpty(section))
+				return current;
+			foreach (string name in section.Split('.'))
+			{
+				if (current.ValueKind != JsonValueKind.Object || !current.TryGetProperty(name, out current))
+					return null;
+			}
+			return current;
+		}
 
 		static IEnumerable<JsonElement> Items(JsonElement element, string name)
 			=> element.ValueKind == JsonValueKind.Object && element.TryGetProperty(name, out var value) ? Elements(value) : Array.Empty<JsonElement>();

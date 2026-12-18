@@ -879,9 +879,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}
 			object initializationOptions = registration.InitializationOptions == null ? null
 				: System.Text.Json.JsonDocument.Parse(registration.InitializationOptions).RootElement.Clone();
+			System.Text.Json.JsonElement? settings = registration.Settings == null ? null
+				: System.Text.Json.JsonDocument.Parse(registration.Settings).RootElement.Clone();
 			var spec = pipeName == null
 				? new ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspServerLaunchSpec(registration.LanguageId, registration.Executable, registration.WorkingDirectory, registration.Arguments.ToArray()) {
 					InitializationOptions = initializationOptions,
+					Settings = settings,
 					StartsInWorkspace = registration.StartsInWorkspace,
 					EnvironmentVariablesToRemove = registration.EnvironmentVariablesToRemove?.ToArray() ?? Array.Empty<string>(),
 					SupportsCompletionSnippets = registration.SupportsCompletionSnippets,
@@ -892,6 +895,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				// An extension's LanguageServerProvider: each server session is a connection to the pipe the extension serves.
 				: new ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspServerLaunchSpec(registration.LanguageId, "pipe:" + pipeName) {
 					InitializationOptions = initializationOptions,
+					Settings = settings,
 					SupportsCompletionSnippets = registration.SupportsCompletionSnippets,
 					ClientRequestHandlers = ClientRequestHandlers(registration, client),
 					ClientNotificationHandlers = ClientNotificationHandlers(registration, client),

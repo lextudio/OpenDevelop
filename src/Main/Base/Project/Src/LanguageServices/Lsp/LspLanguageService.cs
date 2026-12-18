@@ -1135,6 +1135,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
                 // InitializedParams is specified as an (optional-content but present) object -
                 // sending a literal `{}` is what every other real LSP client does.
                 await rpc.NotifyWithParameterObjectAsync("initialized", new { }).ConfigureAwait(false);
+                // Servers that read their settings only when told (PowerShell Editor Services) otherwise run with all of them
+                // unset, which is not their documented defaults.
+                if (_spec.Settings is { } settings)
+                    await rpc.NotifyWithParameterObjectAsync("workspace/didChangeConfiguration", new { settings }).ConfigureAwait(false);
 
                 // TypeScript 7 (Go)'s LSP server dispatches `initialized` and all later
                 // messages through the SAME sequential queue - a later message genuinely
