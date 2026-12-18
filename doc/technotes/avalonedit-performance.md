@@ -274,6 +274,32 @@ Each item says whether it was seen in the report data or only in the DevFlow pro
 10. **No native frames.** `Present` (389 ms) ends at the managed call into the GPU library. This is a
     limit of EventPipe sampling, worth stating in the report.
 
+Done since (`../opendevelop-addins` commits `21ae425b` and the one after it, strings in this
+repository's `0fd44445e1`), checked on the same captures:
+
+- Item 2: the status text ends with "92% of this is in external code: turn off Just My Code to see
+  it." The framework list is still fixed; there is no per-module switch.
+- Item 3: cut-off stacks are put back when a capture is read. The CPU capture has 4 roots instead of
+  31; 147 stacks were repaired, 75 ms of them under a `[Truncated Stack]` node because their callers
+  are not known.
+- Item 4: the Instances tab lists the selected type by size class, with the count difference when
+  comparing. For `Byte[]` it shows 50 arrays of 1 MB or more, 16 more than in the earlier snapshot,
+  and choosing the class lists them.
+- Item 5: one path per kind of root, static fields first; static fields are roots now and a handle
+  names its flags. The field's declaring type is not in the capture's event, so only the field name
+  is shown.
+- Item 6: the probe says `capture: allocation` and gives `total` and `self` beside the old names.
+  The report kind stays `cpu`.
+- Item 7: a Mark button in the capture window and `od.profiler.mark`; the report draws the markers
+  on the timeline and `od.profiler.cpu.select-marker` selects from one to the next.
+  `od.profiler.capture.begin` starts a capture without blocking the action queue, which a marker
+  sent over DevFlow needs.
+- Items 8 and 9: the probe has `shownSamples`, caller and callee weights, `od.profiler.report.rows`,
+  and `od.profiler.heap.select-type` shows a type the filter hides.
+
+Still open: item 10 (native frames; EventPipe sampling has none), the counters without charts for an
+attached capture, and the views were again read through the probe, not looked at on screen.
+
 What worked without friction: attaching to a running process for CPU, allocation and heap captures;
 the session store; the CSV export; the heap report's retained sizes and retainer list; comparing two
 heap captures. Not tried: the views on screen (flame graph, ring, timeline selection), launch and
