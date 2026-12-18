@@ -462,8 +462,8 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			});
 		}
 
-		[DevFlowAction("od.project-options.exercise-page", Description = "Exercise one C# project options page through its loaded panel, optionally save a representative setting, and report the value")]
-		public static async Task<string> ExercisePage(string page, string? value = null)
+		[DevFlowAction("od.project-options.exercise-page", Description = "Exercise one project options page through its loaded panel, optionally save a representative setting (or, on a page drawn from an MSBuild rule, the named property), and report the value")]
+		public static async Task<string> ExercisePage(string page, string? value = null, string? property = null)
 		{
 			try {
 				var project = SD.ProjectService.CurrentProject;
@@ -503,6 +503,10 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 					case ProjectCustomToolOptionsPanel custom:
 						if (value != null) custom.FileNames = value;
 						actual = custom.FileNames;
+						break;
+					case ICSharpCode.SharpDevelop.Gui.OptionPanels.RuleOptionPanel rule when !string.IsNullOrEmpty(property):
+						if (value != null) rule.SetValue(property, value);
+						actual = rule.GetValue(property);
 						break;
 					default:
 						return JsonSerializer.Serialize(new { success = false, error = "Unsupported page: " + panel.GetType().Name });

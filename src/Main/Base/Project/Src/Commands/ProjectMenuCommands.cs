@@ -61,13 +61,12 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 					return;
 				}
 			}
-			try {
-				AddInTreeNode projectOptionsNode = AddInTree.GetTreeNode("/SharpDevelop/BackendBindings/ProjectOptions/" + project.Language);
-				ProjectOptionsView projectOptions = new ProjectOptionsView(projectOptionsNode, project);
-				SD.Workbench.ShowView(projectOptions);
-			} catch (TreePathNotFoundException) {
+			var descriptors = ProjectOptionsView.DescriptorsFor(project);
+			if (descriptors.Count == 0) {
 				SD.MessageService.ShowError("${res:Dialog.ProjectOptions.NoPanelsInstalledForProject}");
+				return;
 			}
+			SD.Workbench.ShowView(new ProjectOptionsView(descriptors, project));
 		}
 	}
 	

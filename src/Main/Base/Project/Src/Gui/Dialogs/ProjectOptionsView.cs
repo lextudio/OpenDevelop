@@ -49,16 +49,38 @@ namespace ICSharpCode.SharpDevelop.Project.Dialogs
 		}
 		
 		public ProjectOptionsView(AddInTreeNode node, IProject project)
+			: this(node.BuildChildItems<IOptionPanelDescriptor>(project), project)
+		{
+		}
+
+		public ProjectOptionsView(IEnumerable<IOptionPanelDescriptor> descriptors, IProject project)
 		{
 			this.project = project;
 			this.TitleName = project.Name;
 			
 			tabControl.IsDirtyChanged += delegate { RaiseIsDirtyChanged(); };
-			tabControl.AddOptionPanels(node.BuildChildItems<IOptionPanelDescriptor>(project));
+			tabControl.AddOptionPanels(descriptors);
 			
 			project.Disposed += Project_Disposed;
 		}
 		
+		/// <summary>
+		/// The tabs of the project's options: its language's panels; for a language without any (such as one whose projects an
+		/// add-in's MSBuild SDK describes), a tab for each rule page the project itself declares (<c>PropertyPageSchema</c>).
+		/// </summary>
+		public static IReadOnlyList<IOptionPanelDescriptor> DescriptorsFor(IProject project)
+		{
+			var node = AddInTree.GetTreeNode("/SharpDevelop/BackendBindings/ProjectOptions/" + project.Language, false);
+			var descriptors = node?.BuildChildItems<IOptionPanelDescriptor>(project) ?? new List<IOptionPanelDescriptor>();
+			if (descriptors.Count > 0 || project is not MSBuildBasedProject msbuild)
+				return descriptors;
+			// The IDE's own rules describe .NET projects (assembly name, output type, ...): only the project's rules apply here.
+			string ideRules = System.IO.Path.Combine(SD.PropertyService.DataDirectory, "projectrules") + System.IO.Path.DirectorySeparatorChar;
+			var pages = ICSharpCode.SharpDevelop.Extensibility.PropertyPageRules.For(project)
+				.Where(page => page.RuleFile == null || !page.RuleFile.StartsWith(ideRules, StringComparison.OrdinalIgnoreCase));
+			return ICSharpCode.SharpDevelop.Gui.OptionPanels.RuleOptionPanel.DescriptorsFor(msbuild, pages);
+		}
+
 		void Project_Disposed(object sender, EventArgs e)
 		{
 			if (this.WorkbenchWindow != null)
