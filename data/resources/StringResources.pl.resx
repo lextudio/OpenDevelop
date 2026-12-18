@@ -11696,4 +11696,40 @@ Każde tłumaczenie zostanie oznaczone do sprawdzenia.</value>
   <data name="Translator.Problem.Inconsistent" xml:space="preserve">
     <value>Gdzie indziej przetłumaczono jako</value>
   </data>
+  <data name="XML.MainMenu.BuildMenu.BuildFileBasedApp" xml:space="preserve">
+    <value>Buduj aplikację opartą na pliku</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.RebuildFileBasedApp" xml:space="preserve">
+    <value>Przebuduj aplikację opartą na pliku</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.ConvertFileBasedApp" xml:space="preserve">
+    <value>Konwertuj aplikację opartą na pliku na projekt</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
+    <value>Ustawienia uruchamiania aplikacji opartej na pliku</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile" xml:space="preserve">
+    <value>Profil uruchamiania aplikacji opartej na pliku</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppNoLaunchProfiles" xml:space="preserve">
+    <value>(Brak profili uruchamiania)</value>
+  </data>
+  <data name="ProjectBrowser.FolderView" xml:space="preserve">
+    <value>Widok folderu</value>
+  </data>
+  <data name="ProjectBrowser.FolderViewTitle" xml:space="preserve">
+    <value>{0} - Widok folderu</value>
+  </data>
+  <data name="ProjectBrowser.Toolbar.SwitchViews" xml:space="preserve">
+    <value>Przełącz między rozwiązaniami a dostępnymi widokami</value>
+  </data>
+  <data name="FolderWorkspace.Open" xml:space="preserve">
+    <value>Otwórz folder...</value>
+  </data>
+  <data name="FolderWorkspace.Close" xml:space="preserve">
+    <value>Zamknij folder</value>
+  </data>
+  <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
+    <value>Tego folderu nie można otworzyć jako obszaru roboczego folderu: jest to katalog główny dysku lub Twój folder domowy. Otwórz folder znajdujący się w nim.</value>
+  </data>
 </root>

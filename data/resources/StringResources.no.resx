@@ -11684,4 +11684,40 @@ Alle oversettelser merkes med at de må kontrolleres.</value>
   <data name="Translator.Problem.Inconsistent" xml:space="preserve">
     <value>Oversatt andre steder som</value>
   </data>
+  <data name="XML.MainMenu.BuildMenu.BuildFileBasedApp" xml:space="preserve">
+    <value>Bygg filbasert app</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.RebuildFileBasedApp" xml:space="preserve">
+    <value>Bygg filbasert app på nytt</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.ConvertFileBasedApp" xml:space="preserve">
+    <value>Konverter filbasert app til prosjekt</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
+    <value>Startinnstillinger for filbasert app</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile" xml:space="preserve">
+    <value>Startprofil for filbasert app</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppNoLaunchProfiles" xml:space="preserve">
+    <value>(Ingen startprofiler)</value>
+  </data>
+  <data name="ProjectBrowser.FolderView" xml:space="preserve">
+    <value>Mappevisning</value>
+  </data>
+  <data name="ProjectBrowser.FolderViewTitle" xml:space="preserve">
+    <value>{0} - Mappevisning</value>
+  </data>
+  <data name="ProjectBrowser.Toolbar.SwitchViews" xml:space="preserve">
+    <value>Bytt mellom løsninger og tilgjengelige visninger</value>
+  </data>
+  <data name="FolderWorkspace.Open" xml:space="preserve">
+    <value>Åpne mappe...</value>
+  </data>
+  <data name="FolderWorkspace.Close" xml:space="preserve">
+    <value>Lukk mappe</value>
+  </data>
+  <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
+    <value>Denne mappen kan ikke åpnes som et mappearbeidsområde: den er roten av en stasjon eller hjemmemappen din. Åpne en mappe inni den.</value>
+  </data>
 </root>

@@ -11651,4 +11651,40 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="Translator.Problem.Inconsistent" xml:space="preserve">
     <value>其他地方译为</value>
   </data>
+  <data name="XML.MainMenu.BuildMenu.BuildFileBasedApp" xml:space="preserve">
+    <value>生成基于文件的应用</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.RebuildFileBasedApp" xml:space="preserve">
+    <value>重新生成基于文件的应用</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.ConvertFileBasedApp" xml:space="preserve">
+    <value>将基于文件的应用转换为项目</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
+    <value>基于文件的应用启动设置</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile" xml:space="preserve">
+    <value>基于文件的应用启动配置文件</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppNoLaunchProfiles" xml:space="preserve">
+    <value>(无启动配置文件)</value>
+  </data>
+  <data name="ProjectBrowser.FolderView" xml:space="preserve">
+    <value>文件夹视图</value>
+  </data>
+  <data name="ProjectBrowser.FolderViewTitle" xml:space="preserve">
+    <value>{0} - 文件夹视图</value>
+  </data>
+  <data name="ProjectBrowser.Toolbar.SwitchViews" xml:space="preserve">
+    <value>在解决方案和可用视图之间切换</value>
+  </data>
+  <data name="FolderWorkspace.Open" xml:space="preserve">
+    <value>打开文件夹...</value>
+  </data>
+  <data name="FolderWorkspace.Close" xml:space="preserve">
+    <value>关闭文件夹</value>
+  </data>
+  <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
+    <value>无法将此文件夹作为文件夹工作区打开：它是驱动器的根目录或你的主文件夹。请打开其中的某个文件夹。</value>
+  </data>
 </root>

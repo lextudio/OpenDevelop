@@ -11688,4 +11688,40 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="Translator.Problem.Inconsistent" xml:space="preserve">
     <value>다른 곳의 번역</value>
   </data>
+  <data name="XML.MainMenu.BuildMenu.BuildFileBasedApp" xml:space="preserve">
+    <value>파일 기반 앱 빌드</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.RebuildFileBasedApp" xml:space="preserve">
+    <value>파일 기반 앱 새로 빌드</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.ConvertFileBasedApp" xml:space="preserve">
+    <value>파일 기반 앱을 프로젝트로 변환</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
+    <value>파일 기반 앱 시작 설정</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile" xml:space="preserve">
+    <value>파일 기반 앱 시작 프로필</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppNoLaunchProfiles" xml:space="preserve">
+    <value>(시작 프로필 없음)</value>
+  </data>
+  <data name="ProjectBrowser.FolderView" xml:space="preserve">
+    <value>폴더 보기</value>
+  </data>
+  <data name="ProjectBrowser.FolderViewTitle" xml:space="preserve">
+    <value>{0} - 폴더 보기</value>
+  </data>
+  <data name="ProjectBrowser.Toolbar.SwitchViews" xml:space="preserve">
+    <value>솔루션과 사용 가능한 보기 간 전환</value>
+  </data>
+  <data name="FolderWorkspace.Open" xml:space="preserve">
+    <value>폴더 열기...</value>
+  </data>
+  <data name="FolderWorkspace.Close" xml:space="preserve">
+    <value>폴더 닫기</value>
+  </data>
+  <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
+    <value>이 폴더는 폴더 작업 영역으로 열 수 없습니다. 드라이브의 루트이거나 홈 폴더입니다. 그 안의 폴더를 여세요.</value>
+  </data>
 </root>

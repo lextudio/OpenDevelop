@@ -11675,4 +11675,40 @@ Chaque traduction est marquée comme étant à vérifier.</value>
   <data name="Translator.Problem.Inconsistent" xml:space="preserve">
     <value>Traduit ailleurs par</value>
   </data>
+  <data name="XML.MainMenu.BuildMenu.BuildFileBasedApp" xml:space="preserve">
+    <value>Construire l'application basée sur un fichier</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.RebuildFileBasedApp" xml:space="preserve">
+    <value>Reconstruire l'application basée sur un fichier</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.ConvertFileBasedApp" xml:space="preserve">
+    <value>Convertir l'application basée sur un fichier en projet</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
+    <value>Paramètres de lancement de l'application basée sur un fichier</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile" xml:space="preserve">
+    <value>Profil de lancement de l'application basée sur un fichier</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppNoLaunchProfiles" xml:space="preserve">
+    <value>(Aucun profil de lancement)</value>
+  </data>
+  <data name="ProjectBrowser.FolderView" xml:space="preserve">
+    <value>Vue Dossier</value>
+  </data>
+  <data name="ProjectBrowser.FolderViewTitle" xml:space="preserve">
+    <value>{0} - Vue Dossier</value>
+  </data>
+  <data name="ProjectBrowser.Toolbar.SwitchViews" xml:space="preserve">
+    <value>Basculer entre les solutions et les vues disponibles</value>
+  </data>
+  <data name="FolderWorkspace.Open" xml:space="preserve">
+    <value>Ouvrir un dossier...</value>
+  </data>
+  <data name="FolderWorkspace.Close" xml:space="preserve">
+    <value>Fermer le dossier</value>
+  </data>
+  <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
+    <value>Ce dossier ne peut pas être ouvert comme espace de travail de dossier : c'est la racine d'un lecteur ou votre dossier personnel. Ouvrez un dossier qu'il contient.</value>
+  </data>
 </root>

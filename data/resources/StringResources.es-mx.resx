@@ -11692,4 +11692,40 @@ Todas las traducciones se marcan como sin confirmar.</value>
   <data name="Translator.Problem.Inconsistent" xml:space="preserve">
     <value>Traducido en otros lugares como</value>
   </data>
+  <data name="XML.MainMenu.BuildMenu.BuildFileBasedApp" xml:space="preserve">
+    <value>Generar aplicación basada en archivos</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.RebuildFileBasedApp" xml:space="preserve">
+    <value>Volver a generar aplicación basada en archivos</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.ConvertFileBasedApp" xml:space="preserve">
+    <value>Convertir aplicación basada en archivos en proyecto</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
+    <value>Configuración de inicio de la aplicación basada en archivos</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile" xml:space="preserve">
+    <value>Perfil de inicio de la aplicación basada en archivos</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppNoLaunchProfiles" xml:space="preserve">
+    <value>(No hay perfiles de inicio)</value>
+  </data>
+  <data name="ProjectBrowser.FolderView" xml:space="preserve">
+    <value>Vista de carpeta</value>
+  </data>
+  <data name="ProjectBrowser.FolderViewTitle" xml:space="preserve">
+    <value>{0} - Vista de carpeta</value>
+  </data>
+  <data name="ProjectBrowser.Toolbar.SwitchViews" xml:space="preserve">
+    <value>Cambiar entre soluciones y vistas disponibles</value>
+  </data>
+  <data name="FolderWorkspace.Open" xml:space="preserve">
+    <value>Abrir carpeta...</value>
+  </data>
+  <data name="FolderWorkspace.Close" xml:space="preserve">
+    <value>Cerrar carpeta</value>
+  </data>
+  <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
+    <value>Esta carpeta no se puede abrir como área de trabajo de carpeta: es la raíz de una unidad o su carpeta personal. Abra una carpeta dentro de ella.</value>
+  </data>
 </root>

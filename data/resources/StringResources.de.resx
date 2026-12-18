@@ -11699,4 +11699,40 @@ Jede Übersetzung wird als ungeprüft markiert.</value>
   <data name="Translator.Problem.Inconsistent" xml:space="preserve">
     <value>Anderswo übersetzt als</value>
   </data>
+  <data name="XML.MainMenu.BuildMenu.BuildFileBasedApp" xml:space="preserve">
+    <value>Dateibasierte App erstellen</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.RebuildFileBasedApp" xml:space="preserve">
+    <value>Dateibasierte App neu erstellen</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.ConvertFileBasedApp" xml:space="preserve">
+    <value>Dateibasierte App in Projekt konvertieren</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
+    <value>Starteinstellungen der dateibasierten App</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile" xml:space="preserve">
+    <value>Startprofil der dateibasierten App</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppNoLaunchProfiles" xml:space="preserve">
+    <value>(Keine Startprofile)</value>
+  </data>
+  <data name="ProjectBrowser.FolderView" xml:space="preserve">
+    <value>Ordneransicht</value>
+  </data>
+  <data name="ProjectBrowser.FolderViewTitle" xml:space="preserve">
+    <value>{0} – Ordneransicht</value>
+  </data>
+  <data name="ProjectBrowser.Toolbar.SwitchViews" xml:space="preserve">
+    <value>Zwischen Projektmappen und verfügbaren Ansichten wechseln</value>
+  </data>
+  <data name="FolderWorkspace.Open" xml:space="preserve">
+    <value>Ordner öffnen...</value>
+  </data>
+  <data name="FolderWorkspace.Close" xml:space="preserve">
+    <value>Ordner schließen</value>
+  </data>
+  <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
+    <value>Dieser Ordner kann nicht als Ordnerarbeitsbereich geöffnet werden: Er ist das Stammverzeichnis eines Laufwerks oder Ihr Benutzerordner. Öffnen Sie einen Ordner darin.</value>
+  </data>
 </root>

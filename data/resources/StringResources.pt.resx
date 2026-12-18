@@ -11691,4 +11691,40 @@ Todas as traduções ficam marcadas como por confirmar.</value>
   <data name="Translator.Problem.Inconsistent" xml:space="preserve">
     <value>Traduzido noutros locais como</value>
   </data>
+  <data name="XML.MainMenu.BuildMenu.BuildFileBasedApp" xml:space="preserve">
+    <value>Compilar aplicação baseada em ficheiro</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.RebuildFileBasedApp" xml:space="preserve">
+    <value>Recompilar aplicação baseada em ficheiro</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.ConvertFileBasedApp" xml:space="preserve">
+    <value>Converter aplicação baseada em ficheiro em projeto</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
+    <value>Definições de arranque da aplicação baseada em ficheiro</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile" xml:space="preserve">
+    <value>Perfil de arranque da aplicação baseada em ficheiro</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppNoLaunchProfiles" xml:space="preserve">
+    <value>(Nenhum perfil de arranque)</value>
+  </data>
+  <data name="ProjectBrowser.FolderView" xml:space="preserve">
+    <value>Vista de pasta</value>
+  </data>
+  <data name="ProjectBrowser.FolderViewTitle" xml:space="preserve">
+    <value>{0} - Vista de pasta</value>
+  </data>
+  <data name="ProjectBrowser.Toolbar.SwitchViews" xml:space="preserve">
+    <value>Alternar entre soluções e vistas disponíveis</value>
+  </data>
+  <data name="FolderWorkspace.Open" xml:space="preserve">
+    <value>Abrir pasta...</value>
+  </data>
+  <data name="FolderWorkspace.Close" xml:space="preserve">
+    <value>Fechar pasta</value>
+  </data>
+  <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
+    <value>Esta pasta não pode ser aberta como área de trabalho de pasta: é a raiz de uma unidade ou a sua pasta pessoal. Abra uma pasta dentro dela.</value>
+  </data>
 </root>

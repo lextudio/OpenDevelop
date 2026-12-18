@@ -11690,4 +11690,40 @@ Jokainen käännös merkitään vahvistamattomaksi.</value>
   <data name="Translator.Problem.Inconsistent" xml:space="preserve">
     <value>Muualla käännetty</value>
   </data>
+  <data name="XML.MainMenu.BuildMenu.BuildFileBasedApp" xml:space="preserve">
+    <value>Kehitä tiedostopohjainen sovellus</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.RebuildFileBasedApp" xml:space="preserve">
+    <value>Kehitä tiedostopohjainen sovellus uudelleen</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.ConvertFileBasedApp" xml:space="preserve">
+    <value>Muunna tiedostopohjainen sovellus projektiksi</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
+    <value>Tiedostopohjaisen sovelluksen käynnistysasetukset</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile" xml:space="preserve">
+    <value>Tiedostopohjaisen sovelluksen käynnistysprofiili</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppNoLaunchProfiles" xml:space="preserve">
+    <value>(Ei käynnistysprofiileja)</value>
+  </data>
+  <data name="ProjectBrowser.FolderView" xml:space="preserve">
+    <value>Kansionäkymä</value>
+  </data>
+  <data name="ProjectBrowser.FolderViewTitle" xml:space="preserve">
+    <value>{0} - Kansionäkymä</value>
+  </data>
+  <data name="ProjectBrowser.Toolbar.SwitchViews" xml:space="preserve">
+    <value>Vaihda kokoelmien ja käytettävissä olevien näkymien välillä</value>
+  </data>
+  <data name="FolderWorkspace.Open" xml:space="preserve">
+    <value>Avaa kansio...</value>
+  </data>
+  <data name="FolderWorkspace.Close" xml:space="preserve">
+    <value>Sulje kansio</value>
+  </data>
+  <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
+    <value>Tätä kansiota ei voi avata kansiotyötilana: se on aseman juuri tai kotikansiosi. Avaa jokin sen sisällä oleva kansio.</value>
+  </data>
 </root>

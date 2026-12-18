@@ -11695,4 +11695,40 @@ Minden fordítás ellenőrizendő jelölést kap.</value>
   <data name="Translator.Problem.Inconsistent" xml:space="preserve">
     <value>Máshol így fordítva</value>
   </data>
+  <data name="XML.MainMenu.BuildMenu.BuildFileBasedApp" xml:space="preserve">
+    <value>Fájlalapú alkalmazás összeszerkesztése</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.RebuildFileBasedApp" xml:space="preserve">
+    <value>Fájlalapú alkalmazás újraszerkesztése</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.ConvertFileBasedApp" xml:space="preserve">
+    <value>Fájlalapú alkalmazás átalakítása projektté</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
+    <value>Fájlalapú alkalmazás indítási beállításai</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile" xml:space="preserve">
+    <value>Fájlalapú alkalmazás indítási profilja</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppNoLaunchProfiles" xml:space="preserve">
+    <value>(Nincsenek indítási profilok)</value>
+  </data>
+  <data name="ProjectBrowser.FolderView" xml:space="preserve">
+    <value>Mappanézet</value>
+  </data>
+  <data name="ProjectBrowser.FolderViewTitle" xml:space="preserve">
+    <value>{0} - Mappanézet</value>
+  </data>
+  <data name="ProjectBrowser.Toolbar.SwitchViews" xml:space="preserve">
+    <value>Váltás a megoldások és az elérhető nézetek között</value>
+  </data>
+  <data name="FolderWorkspace.Open" xml:space="preserve">
+    <value>Mappa megnyitása...</value>
+  </data>
+  <data name="FolderWorkspace.Close" xml:space="preserve">
+    <value>Mappa bezárása</value>
+  </data>
+  <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
+    <value>Ez a mappa nem nyitható meg mappa-munkaterületként: egy meghajtó gyökere vagy a saját mappája. Nyisson meg egy benne lévő mappát.</value>
+  </data>
 </root>

@@ -11688,4 +11688,40 @@ Elke vertaling wordt gemarkeerd als te controleren.</value>
   <data name="Translator.Problem.Inconsistent" xml:space="preserve">
     <value>Elders vertaald als</value>
   </data>
+  <data name="XML.MainMenu.BuildMenu.BuildFileBasedApp" xml:space="preserve">
+    <value>Op bestanden gebaseerde app opbouwen</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.RebuildFileBasedApp" xml:space="preserve">
+    <value>Op bestanden gebaseerde app herbouwen</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.ConvertFileBasedApp" xml:space="preserve">
+    <value>Op bestanden gebaseerde app naar project converteren</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
+    <value>Startinstellingen van op bestanden gebaseerde app</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile" xml:space="preserve">
+    <value>Startprofiel van op bestanden gebaseerde app</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppNoLaunchProfiles" xml:space="preserve">
+    <value>(Geen startprofielen)</value>
+  </data>
+  <data name="ProjectBrowser.FolderView" xml:space="preserve">
+    <value>Mapweergave</value>
+  </data>
+  <data name="ProjectBrowser.FolderViewTitle" xml:space="preserve">
+    <value>{0} - Mapweergave</value>
+  </data>
+  <data name="ProjectBrowser.Toolbar.SwitchViews" xml:space="preserve">
+    <value>Schakelen tussen oplossingen en beschikbare weergaven</value>
+  </data>
+  <data name="FolderWorkspace.Open" xml:space="preserve">
+    <value>Map openen...</value>
+  </data>
+  <data name="FolderWorkspace.Close" xml:space="preserve">
+    <value>Map sluiten</value>
+  </data>
+  <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
+    <value>Deze map kan niet als mapwerkruimte worden geopend: het is de hoofdmap van een station of uw thuismap. Open een map daarin.</value>
+  </data>
 </root>

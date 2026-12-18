@@ -3807,4 +3807,40 @@ Eroare la pornire:</value>
   <data name="MainWindow.Windows.ErrorList.Source.LiveAnalysisOnly" xml:space="preserve">
     <value>Doar analiză live</value>
   </data>
+  <data name="XML.MainMenu.BuildMenu.BuildFileBasedApp" xml:space="preserve">
+    <value>Compilează aplicația bazată pe fișier</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.RebuildFileBasedApp" xml:space="preserve">
+    <value>Recompilează aplicația bazată pe fișier</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.ConvertFileBasedApp" xml:space="preserve">
+    <value>Convertește aplicația bazată pe fișier în proiect</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
+    <value>Setări de lansare ale aplicației bazate pe fișier</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile" xml:space="preserve">
+    <value>Profil de lansare al aplicației bazate pe fișier</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppNoLaunchProfiles" xml:space="preserve">
+    <value>(Niciun profil de lansare)</value>
+  </data>
+  <data name="ProjectBrowser.FolderView" xml:space="preserve">
+    <value>Vizualizare folder</value>
+  </data>
+  <data name="ProjectBrowser.FolderViewTitle" xml:space="preserve">
+    <value>{0} - Vizualizare folder</value>
+  </data>
+  <data name="ProjectBrowser.Toolbar.SwitchViews" xml:space="preserve">
+    <value>Comutați între soluții și vizualizările disponibile</value>
+  </data>
+  <data name="FolderWorkspace.Open" xml:space="preserve">
+    <value>Deschide folderul...</value>
+  </data>
+  <data name="FolderWorkspace.Close" xml:space="preserve">
+    <value>Închide folderul</value>
+  </data>
+  <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
+    <value>Acest folder nu poate fi deschis ca spațiu de lucru de folder: este rădăcina unei unități sau folderul dvs. principal. Deschideți un folder din interiorul lui.</value>
+  </data>
 </root>

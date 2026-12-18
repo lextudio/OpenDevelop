@@ -11682,4 +11682,40 @@ Každý překlad bude označen k ověření.</value>
   <data name="Translator.Problem.Inconsistent" xml:space="preserve">
     <value>Jinde přeloženo jako</value>
   </data>
+  <data name="XML.MainMenu.BuildMenu.BuildFileBasedApp" xml:space="preserve">
+    <value>Sestavit aplikaci založenou na souboru</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.RebuildFileBasedApp" xml:space="preserve">
+    <value>Znovu sestavit aplikaci založenou na souboru</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.ConvertFileBasedApp" xml:space="preserve">
+    <value>Převést aplikaci založenou na souboru na projekt</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
+    <value>Nastavení spuštění aplikace založené na souboru</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile" xml:space="preserve">
+    <value>Profil spuštění aplikace založené na souboru</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppNoLaunchProfiles" xml:space="preserve">
+    <value>(Žádné profily spuštění)</value>
+  </data>
+  <data name="ProjectBrowser.FolderView" xml:space="preserve">
+    <value>Zobrazení složky</value>
+  </data>
+  <data name="ProjectBrowser.FolderViewTitle" xml:space="preserve">
+    <value>{0} – zobrazení složky</value>
+  </data>
+  <data name="ProjectBrowser.Toolbar.SwitchViews" xml:space="preserve">
+    <value>Přepnout mezi řešeními a dostupnými zobrazeními</value>
+  </data>
+  <data name="FolderWorkspace.Open" xml:space="preserve">
+    <value>Otevřít složku...</value>
+  </data>
+  <data name="FolderWorkspace.Close" xml:space="preserve">
+    <value>Zavřít složku</value>
+  </data>
+  <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
+    <value>Tuto složku nelze otevřít jako pracovní prostor složky: je to kořen jednotky nebo vaše domovská složka. Otevřete složku uvnitř ní.</value>
+  </data>
 </root>

@@ -11692,4 +11692,40 @@ Varje översättning markeras med att den behöver granskas.</value>
   <data name="Translator.Problem.Inconsistent" xml:space="preserve">
     <value>Översatt på andra ställen som</value>
   </data>
+  <data name="XML.MainMenu.BuildMenu.BuildFileBasedApp" xml:space="preserve">
+    <value>Bygg filbaserad app</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.RebuildFileBasedApp" xml:space="preserve">
+    <value>Bygg om filbaserad app</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.ConvertFileBasedApp" xml:space="preserve">
+    <value>Konvertera filbaserad app till projekt</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
+    <value>Startinställningar för filbaserad app</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile" xml:space="preserve">
+    <value>Startprofil för filbaserad app</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppNoLaunchProfiles" xml:space="preserve">
+    <value>(Inga startprofiler)</value>
+  </data>
+  <data name="ProjectBrowser.FolderView" xml:space="preserve">
+    <value>Mappvy</value>
+  </data>
+  <data name="ProjectBrowser.FolderViewTitle" xml:space="preserve">
+    <value>{0} - Mappvy</value>
+  </data>
+  <data name="ProjectBrowser.Toolbar.SwitchViews" xml:space="preserve">
+    <value>Växla mellan samlingar och tillgängliga vyer</value>
+  </data>
+  <data name="FolderWorkspace.Open" xml:space="preserve">
+    <value>Öppna mapp...</value>
+  </data>
+  <data name="FolderWorkspace.Close" xml:space="preserve">
+    <value>Stäng mapp</value>
+  </data>
+  <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
+    <value>Den här mappen kan inte öppnas som en mapparbetsyta: den är roten på en enhet eller din hemmapp. Öppna en mapp i den.</value>
+  </data>
 </root>

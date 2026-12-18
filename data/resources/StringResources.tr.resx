@@ -11690,4 +11690,40 @@ Her çeviri doğrulanacak olarak işaretlenir.</value>
   <data name="Translator.Problem.Inconsistent" xml:space="preserve">
     <value>Başka yerlerdeki çevirisi</value>
   </data>
+  <data name="XML.MainMenu.BuildMenu.BuildFileBasedApp" xml:space="preserve">
+    <value>Dosya Tabanlı Uygulamayı Derle</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.RebuildFileBasedApp" xml:space="preserve">
+    <value>Dosya Tabanlı Uygulamayı Yeniden Derle</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.ConvertFileBasedApp" xml:space="preserve">
+    <value>Dosya Tabanlı Uygulamayı Projeye Dönüştür</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
+    <value>Dosya Tabanlı Uygulama Başlatma Ayarları</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile" xml:space="preserve">
+    <value>Dosya Tabanlı Uygulama Başlatma Profili</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppNoLaunchProfiles" xml:space="preserve">
+    <value>(Başlatma profili yok)</value>
+  </data>
+  <data name="ProjectBrowser.FolderView" xml:space="preserve">
+    <value>Klasör Görünümü</value>
+  </data>
+  <data name="ProjectBrowser.FolderViewTitle" xml:space="preserve">
+    <value>{0} - Klasör Görünümü</value>
+  </data>
+  <data name="ProjectBrowser.Toolbar.SwitchViews" xml:space="preserve">
+    <value>Çözümler ve kullanılabilir görünümler arasında geçiş yap</value>
+  </data>
+  <data name="FolderWorkspace.Open" xml:space="preserve">
+    <value>Klasör Aç...</value>
+  </data>
+  <data name="FolderWorkspace.Close" xml:space="preserve">
+    <value>Klasörü Kapat</value>
+  </data>
+  <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
+    <value>Bu klasör bir klasör çalışma alanı olarak açılamaz: bir sürücünün kökü veya ana klasörünüzdür. İçindeki bir klasörü açın.</value>
+  </data>
 </root>

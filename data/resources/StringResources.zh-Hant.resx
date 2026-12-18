@@ -11656,4 +11656,40 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="Translator.Problem.Inconsistent" xml:space="preserve">
     <value>其他地方譯為</value>
   </data>
+  <data name="XML.MainMenu.BuildMenu.BuildFileBasedApp" xml:space="preserve">
+    <value>建置以檔案為基礎的應用程式</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.RebuildFileBasedApp" xml:space="preserve">
+    <value>重新建置以檔案為基礎的應用程式</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.ConvertFileBasedApp" xml:space="preserve">
+    <value>將以檔案為基礎的應用程式轉換為專案</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
+    <value>以檔案為基礎的應用程式啟動設定</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile" xml:space="preserve">
+    <value>以檔案為基礎的應用程式啟動設定檔</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppNoLaunchProfiles" xml:space="preserve">
+    <value>(沒有啟動設定檔)</value>
+  </data>
+  <data name="ProjectBrowser.FolderView" xml:space="preserve">
+    <value>資料夾檢視</value>
+  </data>
+  <data name="ProjectBrowser.FolderViewTitle" xml:space="preserve">
+    <value>{0} - 資料夾檢視</value>
+  </data>
+  <data name="ProjectBrowser.Toolbar.SwitchViews" xml:space="preserve">
+    <value>在方案與可用檢視之間切換</value>
+  </data>
+  <data name="FolderWorkspace.Open" xml:space="preserve">
+    <value>開啟資料夾...</value>
+  </data>
+  <data name="FolderWorkspace.Close" xml:space="preserve">
+    <value>關閉資料夾</value>
+  </data>
+  <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
+    <value>無法將此資料夾開啟為資料夾工作區：它是磁碟機的根目錄或您的主資料夾。請開啟其中的資料夾。</value>
+  </data>
 </root>

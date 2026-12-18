@@ -11695,4 +11695,40 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="Translator.Problem.Inconsistent" xml:space="preserve">
     <value>他の箇所での訳</value>
   </data>
+  <data name="XML.MainMenu.BuildMenu.BuildFileBasedApp" xml:space="preserve">
+    <value>ファイルベースのアプリのビルド</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.RebuildFileBasedApp" xml:space="preserve">
+    <value>ファイルベースのアプリのリビルド</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.ConvertFileBasedApp" xml:space="preserve">
+    <value>ファイルベースのアプリをプロジェクトに変換</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
+    <value>ファイルベースのアプリの起動設定</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile" xml:space="preserve">
+    <value>ファイルベースのアプリの起動プロファイル</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppNoLaunchProfiles" xml:space="preserve">
+    <value>(起動プロファイルなし)</value>
+  </data>
+  <data name="ProjectBrowser.FolderView" xml:space="preserve">
+    <value>フォルダー ビュー</value>
+  </data>
+  <data name="ProjectBrowser.FolderViewTitle" xml:space="preserve">
+    <value>{0} - フォルダー ビュー</value>
+  </data>
+  <data name="ProjectBrowser.Toolbar.SwitchViews" xml:space="preserve">
+    <value>ソリューションと使用可能なビューを切り替える</value>
+  </data>
+  <data name="FolderWorkspace.Open" xml:space="preserve">
+    <value>フォルダーを開く...</value>
+  </data>
+  <data name="FolderWorkspace.Close" xml:space="preserve">
+    <value>フォルダーを閉じる</value>
+  </data>
+  <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
+    <value>このフォルダーはフォルダー ワークスペースとして開けません。ドライブのルートまたはホーム フォルダーです。その中のフォルダーを開いてください。</value>
+  </data>
 </root>

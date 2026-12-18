@@ -11685,4 +11685,40 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="Translator.Problem.Inconsistent" xml:space="preserve">
     <value>В других местах переведено как</value>
   </data>
+  <data name="XML.MainMenu.BuildMenu.BuildFileBasedApp" xml:space="preserve">
+    <value>Собрать файловое приложение</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.RebuildFileBasedApp" xml:space="preserve">
+    <value>Пересобрать файловое приложение</value>
+  </data>
+  <data name="XML.MainMenu.BuildMenu.ConvertFileBasedApp" xml:space="preserve">
+    <value>Преобразовать файловое приложение в проект</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
+    <value>Параметры запуска файлового приложения</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile" xml:space="preserve">
+    <value>Профиль запуска файлового приложения</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.FileBasedAppNoLaunchProfiles" xml:space="preserve">
+    <value>(Нет профилей запуска)</value>
+  </data>
+  <data name="ProjectBrowser.FolderView" xml:space="preserve">
+    <value>Представление папки</value>
+  </data>
+  <data name="ProjectBrowser.FolderViewTitle" xml:space="preserve">
+    <value>{0} — представление папки</value>
+  </data>
+  <data name="ProjectBrowser.Toolbar.SwitchViews" xml:space="preserve">
+    <value>Переключение между решениями и доступными представлениями</value>
+  </data>
+  <data name="FolderWorkspace.Open" xml:space="preserve">
+    <value>Открыть папку...</value>
+  </data>
+  <data name="FolderWorkspace.Close" xml:space="preserve">
+    <value>Закрыть папку</value>
+  </data>
+  <data name="FolderWorkspace.NotRecognized" xml:space="preserve">
+    <value>Эту папку нельзя открыть как рабочую область папки: это корень диска или ваша домашняя папка. Откройте папку внутри неё.</value>
+  </data>
 </root>
