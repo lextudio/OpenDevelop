@@ -201,13 +201,38 @@ namespace ICSharpCode.SharpDevelop.Project
 		[DllImport("/usr/lib/libSystem.B.dylib", EntryPoint = "free")]
 		static extern void Free(IntPtr pointer);
 
+		/// <summary>
+		/// Whether <paramref name="directory"/> can be opened as a folder workspace: any existing folder, as in Visual Studio Code,
+		/// except the root of a drive and the user's home folder, which are too broad to scan or to trust.
+		/// </summary>
+		public static bool CanOpen(string directory)
+		{
+			if (string.IsNullOrWhiteSpace(directory) || !Directory.Exists(directory))
+				return false;
+			string full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory));
+			var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+			if (Path.GetPathRoot(full) is { } root && string.Equals(Path.TrimEndingDirectorySeparator(root), full, comparison))
+				return false;
+			string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+			return string.IsNullOrEmpty(home) || !string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(home)), full, comparison);
+		}
+
+		/// <summary>
+		/// The path workspace trust is established from: the folder's trust file (<see cref="FindTrustFile"/>), else the folder
+		/// itself with a trailing separator, whose directory is the folder (WorkspaceTrust takes the directory of the path it is given).
+		/// </summary>
+		public static string TrustAnchor(string directory)
+			=> FindTrustFile(directory) is { } file
+				? Path.GetFullPath(file)
+				: Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory)) + Path.DirectorySeparatorChar;
+
 		/// <summary>Opens a folder after the existing workspace has agreed to close.</summary>
 		public static bool Open(string directory)
 		{
 			SD.MainThread.VerifyAccess();
-			string manifest = FindTrustFile(directory);
-			if (manifest == null)
+			if (!CanOpen(directory))
 				return false;
+			string anchor = TrustAnchor(directory);
 			string fullRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory));
 			// An editor may already have opened this folder's files as loose documents, before
 			// there was a workspace. Close those views before changing trust or the LSP root.
@@ -218,7 +243,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 			if (!SD.ProjectService.CloseSolution())
 				return false;
-			WorkspaceTrustPrompt.Establish(SD.GetService<IWorkspaceTrustService>(), Path.GetFullPath(manifest));
+			WorkspaceTrustPrompt.Establish(SD.GetService<IWorkspaceTrustService>(), anchor);
 			LspServiceManager.ChangeFolder(new Session(fullRoot));
 			Changed(null, EventArgs.Empty);
 			return true;
@@ -261,9 +286,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			if (apps.Count == 1)
 				return apps[0];
 			problem = apps.Count == 0
-				? (FindLanguageMarker(root) != null
-					? "This folder has nothing F5 starts: run a file with its language's own Run command."
-					: "This folder has no C# file-based app to run: open a .cs file that starts with #! or #: directives.")
+				? "This folder has no C# file-based app or other program F5 starts: open a .cs file that starts with #! or #: directives, or run a file with its language's own Run command."
 				: "This folder has several C# file-based apps: open the one to run, then start it again.";
 			return null;
 		}

@@ -91,7 +91,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			}
 			if (string.IsNullOrEmpty(folder))
 				return;
-			if (FolderWorkspace.FindTrustFile(folder) == null) {
+			if (!FolderWorkspace.CanOpen(folder)) {
 				SD.MessageService.ShowError(ResourceService.GetString("FolderWorkspace.NotRecognized"));
 				return;
 			}

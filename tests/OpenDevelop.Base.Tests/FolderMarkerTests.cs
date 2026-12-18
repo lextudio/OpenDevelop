@@ -26,3 +26,39 @@ public sealed class FolderMarkerTests
         }
     }
 }
+
+public sealed class FolderOpenTests
+{
+    [Fact]
+    public void AnyFolderOpensExceptADriveRootOrTheHomeFolder()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "plain-workspace-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try {
+            Assert.True(FolderWorkspace.CanOpen(root));
+            Assert.True(FolderWorkspace.CanOpen(root + Path.DirectorySeparatorChar));
+            Assert.False(FolderWorkspace.CanOpen(Path.Combine(root, "missing")));
+            Assert.False(FolderWorkspace.CanOpen(""));
+            Assert.False(FolderWorkspace.CanOpen(Path.GetPathRoot(root)));
+            Assert.False(FolderWorkspace.CanOpen(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)));
+        } finally {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void TrustAnchorIsTheTrustFileElseThePlainFolder()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "plain-workspace-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try {
+            string anchor = FolderWorkspace.TrustAnchor(root);
+            // WorkspaceTrust takes the directory of the path it is given: for a plain folder, that is the folder itself.
+            Assert.Equal(Path.GetFullPath(root), Path.GetDirectoryName(anchor));
+            File.WriteAllText(Path.Combine(root, "package.json"), "{}");
+            Assert.Equal(Path.Combine(root, "package.json"), FolderWorkspace.TrustAnchor(root));
+        } finally {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+}
