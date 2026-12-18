@@ -7,6 +7,7 @@ public sealed class ResxFormatTests
 {
 	const string Header = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<root>\n  <resheader name=\"resmimetype\">\n    <value>text/microsoft-resx</value>\n  </resheader>\n  <resheader name=\"version\">\n    <value>2.0</value>\n  </resheader>\n";
 
+	// Raw literals take the line breaks of the checkout (CRLF on Windows): the data is normalised to LF.
 	static readonly string Neutral = Header + """
 		  <data name="$this.Text" xml:space="preserve">
 		    <value>Settings</value>
@@ -31,7 +32,7 @@ public sealed class ResxFormatTests
 		    <value>icon.png;System.Drawing.Bitmap</value>
 		  </data>
 		</root>
-		""".Replace("\n\t\t", "\n").TrimStart();
+		""".ReplaceLineEndings("\n").Replace("\n\t\t", "\n").TrimStart();
 
 	static readonly string French = Header + """
 		  <data name="saveButton.Text" xml:space="preserve">
@@ -45,7 +46,7 @@ public sealed class ResxFormatTests
 		    <value>Supprimé</value>
 		  </data>
 		</root>
-		""".Replace("\n\t\t", "\n").TrimStart() + "\n";
+		""".ReplaceLineEndings("\n").Replace("\n\t\t", "\n").TrimStart() + "\n";
 
 	[Theory]
 	[InlineData("Form1.fr.resx", "fr")]

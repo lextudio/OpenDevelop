@@ -235,7 +235,7 @@ public sealed class FolderWorkspaceTests
             """, file);
         Assert.Equal("/cache/app-1/bin/debug/app", command.ExecutablePath);
         Assert.Equal("a b", command.Arguments);
-        Assert.Equal("/work/tools", command.WorkingDirectory);
+        Assert.Equal(Path.GetDirectoryName(file), command.WorkingDirectory);
         Assert.Equal("/usr/local/share/dotnet", command.Environment["DOTNET_ROOT_ARM64"]);
 
         var error = Assert.Throws<InvalidOperationException>(() => FileBasedAppRunner.ParseRunCommand(

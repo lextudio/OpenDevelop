@@ -327,16 +327,49 @@ namespace ICSharpCode.SharpDevelop.Project
 			// was altered externally, reload?" every time turns a normal edit into a dialog, so apply the
 			// change instead. Legacy projects keep the prompt: their in-memory model can hold state that
 			// is not in the file, so silently dropping it would not be safe.
-			if (IsSdkStyleProjectFile()) {
-				if (!reloadQueued) {
-					reloadQueued = true;
-					// Same delay as the prompt below, and for the same reason: a writer may still be
-					// mid-save, and editors often touch the file twice in quick succession.
-					SD.MainThread.CallLater(TimeSpan.FromSeconds(0.5), ReloadAfterSdkStyleProjectChange);
+			bool? sdkStyle = IsSdkStyleProjectFile();
+			if (sdkStyle == null) {
+				// Empty or unreadable: a writer truncates the file before writing it, and Windows reports the
+				// truncation as a change of its own (the write after it then has the same write time and is
+				// dropped above). Decide once the writer is done instead of taking an empty file for a legacy one.
+				if (!styleRecheckQueued) {
+					styleRecheckQueued = true;
+					SD.MainThread.CallLater(TimeSpan.FromSeconds(0.5), RecheckChangedProjectFile);
 				}
 				return;
 			}
+			if (sdkStyle == true) {
+				QueueSdkStyleReload();
+				return;
+			}
+			PromptForExternalChange();
+		}
 
+		bool styleRecheckQueued;
+
+		void RecheckChangedProjectFile()
+		{
+			styleRecheckQueued = false;
+			if (disposed)
+				return;
+			if (IsSdkStyleProjectFile() == true)
+				QueueSdkStyleReload();
+			else
+				PromptForExternalChange();
+		}
+
+		void QueueSdkStyleReload()
+		{
+			if (!reloadQueued) {
+				reloadQueued = true;
+				// Same delay as the prompt below, and for the same reason: a writer may still be
+				// mid-save, and editors often touch the file twice in quick succession.
+				SD.MainThread.CallLater(TimeSpan.FromSeconds(0.5), ReloadAfterSdkStyleProjectChange);
+			}
+		}
+
+		static void PromptForExternalChange()
+		{
 			if (!wasChangedExternally) {
 				wasChangedExternally = true;
 				if (SD.Workbench.IsActiveWindow) {
@@ -380,14 +413,15 @@ namespace ICSharpCode.SharpDevelop.Project
 		}
 
 		/// <summary>
-		/// Whether the watched file is an SDK-style project (<c>&lt;Project Sdk="..."&gt;</c>).
+		/// Whether the watched file is an SDK-style project (<c>&lt;Project Sdk="..."&gt;</c>); null when it is
+		/// empty or cannot be read, as while another process is writing it.
 		/// </summary>
 		/// <remarks>
 		/// Read as text rather than parsed as XML on purpose: this runs while another process may still
-		/// be writing the file, and a partial write must not throw. Anything unreadable or unrecognised
-		/// simply falls through to the existing prompt.
+		/// be writing the file, and a partial write must not throw. Anything unrecognised falls through
+		/// to the existing prompt.
 		/// </remarks>
-		bool IsSdkStyleProjectFile()
+		bool? IsSdkStyleProjectFile()
 		{
 			if (string.IsNullOrEmpty(fileName))
 				return false;
@@ -403,16 +437,16 @@ namespace ICSharpCode.SharpDevelop.Project
 					char[] buffer = new char[4096];
 					int read = reader.Read(buffer, 0, buffer.Length);
 					if (read <= 0)
-						return false;
+						return null;
 					string head = new string(buffer, 0, read);
 					// Either the attribute form on the root element or the nested <Sdk .../> element.
 					return head.IndexOf("Sdk=\"", StringComparison.OrdinalIgnoreCase) >= 0
 						|| head.IndexOf("<Sdk ", StringComparison.OrdinalIgnoreCase) >= 0;
 				}
 			} catch (IOException) {
-				return false;
+				return null;
 			} catch (UnauthorizedAccessException) {
-				return false;
+				return null;
 			}
 		}
 

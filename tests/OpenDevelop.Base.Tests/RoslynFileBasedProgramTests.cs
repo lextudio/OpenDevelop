@@ -105,11 +105,12 @@ public class RoslynFileBasedProgramTests
             string runtime = Path.GetDirectoryName(typeof(object).Assembly.Location)!;
             File.WriteAllLines(Path.Combine(artifacts!, "csc.rsp"), [
                 "/target:exe", "/nullable:enable", "/features:FileBasedProgram", "/define:FROM_BUILD",
-                "/reference:" + typeof(object).Assembly.Location,
-                "/reference:" + Path.Combine(runtime, "System.Runtime.dll"),
-                "/reference:" + Path.Combine(runtime, "System.Console.dll"),
+                // Quoted as the SDK writes them: on Windows the runtime sits under "C:\Program Files".
+                "/reference:\"" + typeof(object).Assembly.Location + "\"",
+                "/reference:\"" + Path.Combine(runtime, "System.Runtime.dll") + "\"",
+                "/reference:\"" + Path.Combine(runtime, "System.Console.dll") + "\"",
                 "/reference:\"" + typeof(Assert).Assembly.Location + "\"",
-                id.FileName,
+                "\"" + id.FileName + "\"",
                 "\"" + globalUsings + "\"",
             ]);
 

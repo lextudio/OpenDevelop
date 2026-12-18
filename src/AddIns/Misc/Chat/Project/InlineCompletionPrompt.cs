@@ -29,11 +29,12 @@ static class InlineCompletionPrompt
 	{
 		int start = Math.Max(0, position - PrefixLength);
 		int end = Math.Min(text.Length, position + SuffixLength);
+		// The same request on every OS: lines end with \n, not Environment.NewLine.
 		var prompt = new StringBuilder();
-		prompt.AppendLine("You are an inline code completion engine. Complete the code at <CURSOR>: the rest of the line, or several lines when the code there clearly continues (for example a method body).");
-		prompt.AppendLine("Reply with ONLY the text to insert at <CURSOR>: no code fences, no explanation, and do not repeat text that is already before or after the cursor. Do not run commands or read files.");
-		prompt.Append("File: ").AppendLine(Path.GetFileName(filePath));
-		prompt.AppendLine("---");
+		prompt.Append("You are an inline code completion engine. Complete the code at <CURSOR>: the rest of the line, or several lines when the code there clearly continues (for example a method body).\n");
+		prompt.Append("Reply with ONLY the text to insert at <CURSOR>: no code fences, no explanation, and do not repeat text that is already before or after the cursor. Do not run commands or read files.\n");
+		prompt.Append("File: ").Append(Path.GetFileName(filePath)).Append('\n');
+		prompt.Append("---\n");
 		prompt.Append(text, start, position - start);
 		prompt.Append("<CURSOR>");
 		prompt.Append(text, position, end - position);
