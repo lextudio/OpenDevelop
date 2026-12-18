@@ -129,6 +129,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		/// <summary>Offers a project start to the launcher <paramref name="launcherType"/> (its full type name); whether it took it over.</summary>
 		Task<bool> LaunchProjectWithAsync(string launcherType, Workspaces.ProjectLaunchContext context, CancellationToken cancellationToken);
 
+		/// <summary>Has the debug configuration provider <paramref name="providerType"/> (its full type name) debug a launch.json configuration.</summary>
+		Task LaunchDebugConfigurationWithAsync(string providerType, Shell.DebugConfigurationContext context, CancellationToken cancellationToken);
+
 		/// <summary>A two-way binding in the IDE wrote a value property of an object of the data context.</summary>
 		Task SetDataContextValueAsync(int id, int objectId, string name, object? value, CancellationToken cancellationToken);
 
@@ -527,6 +530,17 @@ namespace OpenDevelop.Extensibility.Remoting
 				throw new ArgumentException(launcherType + " is not an extension project launcher.");
 			var launcher = (Workspaces.ProjectLauncher)await GetSharedPartAsync(type).ConfigureAwait(false);
 			return await launcher.LaunchAsync(context, cancellationToken).ConfigureAwait(false);
+		}
+
+		public async Task LaunchDebugConfigurationWithAsync(string providerType, Shell.DebugConfigurationContext context, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(context);
+			Type type = assembly.GetType(providerType, throwOnError: false)
+				?? throw new ArgumentException($"{assembly.GetName().Name} has no type {providerType}.");
+			if (!typeof(Shell.DebugConfigurationProvider).IsAssignableFrom(type) || type.IsAbstract)
+				throw new ArgumentException(providerType + " is not an extension debug configuration provider.");
+			var provider = (Shell.DebugConfigurationProvider)await GetSharedPartAsync(type).ConfigureAwait(false);
+			await provider.LaunchAsync(context, cancellationToken).ConfigureAwait(false);
 		}
 
 		async Task<Workspaces.CustomTool> CreateCustomToolAsync(string customToolType)

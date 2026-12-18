@@ -75,6 +75,10 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task<bool> LaunchProjectWithAsync(string launcherType, ProjectLaunchContext context, CancellationToken cancellationToken)
 			=> rpc.InvokeWithCancellationAsync<bool>(nameof(IExtensionProcessRpc.LaunchProjectWithAsync), new object?[] { launcherType, context }, cancellationToken);
 
+		/// <summary>Has the extension's provider <paramref name="providerType"/> (its full type name) debug a launch.json configuration.</summary>
+		public Task LaunchDebugConfigurationWithAsync(string providerType, DebugConfigurationContext context, CancellationToken cancellationToken)
+			=> rpc.InvokeWithCancellationAsync(nameof(IExtensionProcessRpc.LaunchDebugConfigurationWithAsync), new object?[] { providerType, context }, cancellationToken);
+
 		/// <summary>Completes when the extension process disconnects.</summary>
 		public Task Completion => rpc.Completion;
 

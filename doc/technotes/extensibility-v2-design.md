@@ -241,6 +241,28 @@ Tests: `ExtensionProcessHostTests`, `ExtensibilityRemotingTests` and `AddInManif
 `SampleProjectLauncher`), `StartWithoutDebuggingInfoTests` for the start information. The Aspire add-in in
 `../opendevelop-addins` is the first user, and its `AspireJourneyTests` run both in the IDE.
 
+### 8c-3. Debug configuration providers (launch.json types)
+
+VS Code: an extension's `contributes.debuggers` claims launch.json `"type"` values, and F5 hands it the chosen configuration.
+
+OpenDevelop: the debugger itself reads `.vscode/launch.json` of a folder workspace (`LaunchJsonDebugging`, in
+`ICSharpCode.SharpDevelop.Debugging`). F5 picks the selected configuration, else the first one a provider debugs, checks the
+RunProgram trust, and hands it to that provider; without one, F5 falls back to the folder's own start (its Node script or C#
+file-based app), and a C# file-based app in the active editor still runs first. `node` and `chrome`/`msedge` are built in
+(they use the TypeScript add-in's `NodeDebug`/`BrowserDebug` starters) and are asked first, so an extension cannot take
+them. An extension adds a type with a `[Contribution]` `DebugConfigurationProvider` (`OpenDevelop.Extensibility.Shell`)
+whose `DebugConfigurationProviderConfiguration` names the types. `LaunchAsync(DebugConfigurationContext, ct)` gets the
+workspace folder, name, type, request and the whole entry as JSON with `${workspaceFolder}`, `${workspaceFolderBasename}`,
+`${env:NAME}` and `${/}` expanded in every string, and usually calls `Shell().StartDebugAdapterAsync`; an exception is
+shown to the user. The generator writes a `DebugConfigurationProvider` codon (`/SharpDevelop/Workbench/DebugConfigurationProviders`,
+attribute `types`), which the IDE reads as an `ExtensionDebugConfigurationProvider`; `LaunchFactory` (set at startup)
+runs the class in process or in the add-in host (`IExtensionProcessRpc.LaunchDebugConfigurationWithAsync`). The `.nodeproj`
+launcher still reads launch.json for its own `node`/`chrome` configurations only.
+
+Tests: `LaunchJsonDebuggingTests` (choice, provider order, what a provider is given), `AddInManifestGeneratorTests`, and
+`ExtensionProcessHostTests` with the sample's `SampleDebugConfigurationProvider`. The Firefox Debugger add-in in
+`../opendevelop-addins` (`"type": "firefox"`) is the first user.
+
 ### 8d. Templates
 
 VS: an extension ships item and project templates that the New Item and New Project dialogs list.

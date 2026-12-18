@@ -226,12 +226,16 @@ namespace ICSharpCode.SharpDevelop.Project
 
 		/// <summary>
 		/// F5 (<paramref name="withDebugger"/>) and Ctrl+F5 for the open folder. A C# file-based app in the active editor runs
-		/// itself; otherwise a JavaScript/TypeScript folder runs its start script or main file, and a folder of C# apps runs
-		/// its only app. Tells the user why when nothing can run; returns false then.
+		/// itself; otherwise F5 debugs the folder's launch.json configuration when a debugger handles one, a JavaScript/TypeScript
+		/// folder runs its start script or main file, and a folder of C# apps runs its only app. Tells the user why when nothing
+		/// can run; returns false then.
 		/// </summary>
 		public static bool Start(string root, string activeFile, bool withDebugger)
 		{
 			string app = ChooseFileBasedApp(root, activeFile, FindManifest(root) != null, out string problem);
+			bool activeApp = app != null && string.Equals(app, activeFile, StringComparison.Ordinal);
+			if (withDebugger && !activeApp && ICSharpCode.SharpDevelop.Debugging.LaunchJsonDebugging.TryStart(root))
+				return true;
 			if (app != null)
 				return withDebugger ? FileBasedAppRunner.TryDebug(app) : FileBasedAppRunner.TryRun(app);
 			if (problem != null) {

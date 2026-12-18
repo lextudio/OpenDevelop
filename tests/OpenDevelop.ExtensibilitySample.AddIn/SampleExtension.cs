@@ -600,6 +600,22 @@ public sealed class SampleProjectLauncher : OpenDevelop.Extensibility.Workspaces
 	}
 }
 
+// Debugs launch.json configurations of type "od-sample" by starting a debug adapter with the configuration as it came,
+// and says which process asked for it.
+[Contribution]
+public sealed class SampleDebugConfigurationProvider : OpenDevelop.Extensibility.Shell.DebugConfigurationProvider
+{
+	public override OpenDevelop.Extensibility.Shell.DebugConfigurationProviderConfiguration DebugConfigurationProviderConfiguration => new("od-sample");
+
+	public override Task LaunchAsync(OpenDevelop.Extensibility.Shell.DebugConfigurationContext context, CancellationToken cancellationToken)
+		=> Extensibility.Shell().StartDebugAdapterAsync(
+			new(context.Type + ": " + context.Name, Environment.ProcessPath!, Array.Empty<string>(), context.Configuration) {
+				AdapterId = context.Type,
+				Request = context.Request ?? "launch",
+				Environment = new Dictionary<string, string> { ["SAMPLE_PROVIDER"] = Environment.ProcessId.ToString() },
+			}, cancellationToken);
+}
+
 // A custom tool: a .odsample item whose Generator metadata is "OdSampleGenerator" gets a .Designer file with a class
 // that holds the input's text, in the project's language. It also says which process generated it.
 [Contribution]

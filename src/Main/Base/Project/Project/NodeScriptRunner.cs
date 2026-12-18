@@ -111,15 +111,19 @@ namespace ICSharpCode.SharpDevelop.Project
 
 		/// <summary>The debug request of a node "launch" configuration of launch.json; null without Node or a program.</summary>
 		public static NodeDebugRequest CreateLaunchRequest(NodeProject project, LaunchConfiguration configuration, string nodeExecutable = null)
+			=> project == null ? null : CreateLaunchRequest(project.Root, configuration, nodeExecutable);
+
+		/// <summary>A launch.json <c>node</c> configuration of the folder <paramref name="root"/>, which needs no package.json.</summary>
+		public static NodeDebugRequest CreateLaunchRequest(string root, LaunchConfiguration configuration, string nodeExecutable = null)
 		{
 			string node = nodeExecutable ?? NodeRuntimeLocator.TryFindNode();
-			if (project == null || configuration == null || node == null || string.IsNullOrEmpty(configuration.Program))
+			if (root == null || configuration == null || node == null || string.IsNullOrEmpty(configuration.Program))
 				return null;
-			string cwd = string.IsNullOrEmpty(configuration.Cwd) ? project.Root : Path.GetFullPath(configuration.Cwd, project.Root);
+			string cwd = string.IsNullOrEmpty(configuration.Cwd) ? root : Path.GetFullPath(configuration.Cwd, root);
 			string program = Path.GetFullPath(configuration.Program, cwd);
 			var arguments = new List<string>(configuration.RuntimeArgs) { program };
 			arguments.AddRange(configuration.Args);
-			return new NodeDebugRequest(project.Root, node, arguments, cwd, configuration.Name, configuration.Env);
+			return new NodeDebugRequest(root, node, arguments, cwd, configuration.Name, configuration.Env);
 		}
 
 		// "node server.js --port 3000": words separated by spaces, nothing a shell would interpret.
@@ -205,8 +209,9 @@ namespace ICSharpCode.SharpDevelop.Project
 		}
 
 		/// <summary>
-		/// F5 with the debugger: starts the main file or plain <c>node</c> start script under the inspector. Falls back to a plain
-		/// run, saying so, when no debugger add-in is installed or the target cannot be debugged.
+		/// F5 with the debugger and no launch.json configuration to debug (see <c>LaunchJsonDebugging</c>): starts the main file or
+		/// plain <c>node</c> start script under the inspector. Falls back to a plain run, saying so, when no debugger add-in is
+		/// installed or the target cannot be debugged.
 		/// </summary>
 		public static bool TryDebug(string root)
 		{
@@ -218,32 +223,13 @@ namespace ICSharpCode.SharpDevelop.Project
 				return false;
 			}
 			var starter = NodeDebug.Starter;
-			// A launch.json (VS Code's file) says what to debug; without a usable configuration the main file or start script does.
-			var configurations = LaunchConfigurations.Load(root, out string launchError);
-			if (launchError != null)
-				OutputChannel.Write("Build", launchError);
-			var chosen = LaunchConfigurations.Choose(configurations);
-			if (chosen != null && chosen.IsBrowser && BrowserDebug.Starter is { } browserStarter) {
-				_ = StartBrowserAndReportAsync(browserStarter, chosen, root);
-				return true;
-			}
-			var request = starter == null ? null : chosen != null && chosen.IsNode ? CreateLaunchRequest(project, chosen) : CreateDebugRequest(project);
+			var request = starter == null ? null : CreateDebugRequest(project);
 			if (request == null) {
 				OutputChannel.Write("Build", "Nothing to debug here (needs a package.json \"main\" file or a plain \"node <file>\" start script, and Node on PATH): running without the debugger.");
 				return TryRun(root);
 			}
 			_ = StartDebugAndReportAsync(starter, request);
 			return true;
-		}
-
-		static async Task StartBrowserAndReportAsync(Func<LaunchConfiguration, string, Task> starter, LaunchConfiguration configuration, string root)
-		{
-			try {
-				await starter(configuration, root).ConfigureAwait(false);
-			} catch (Exception ex) {
-				LoggingService.Warn("Could not debug '" + configuration.Name + "'.", ex);
-				SD.MainThread.InvokeAsync(() => SD.MessageService.ShowError("Could not debug '" + configuration.Name + "': " + ex.Message)).FireAndForget();
-			}
 		}
 
 		static async Task StartDebugAndReportAsync(Func<NodeDebugRequest, Task> starter, NodeDebugRequest request)

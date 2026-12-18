@@ -852,6 +852,35 @@ public class AddInManifestGeneratorTests
 		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Workspaces.ProjectLauncherConfiguration());
 	}
 
+	[Contribution]
+	public sealed class TestDebugConfigurationProvider : OpenDevelop.Extensibility.Shell.DebugConfigurationProvider
+	{
+		public override OpenDevelop.Extensibility.Shell.DebugConfigurationProviderConfiguration DebugConfigurationProviderConfiguration => new("firefox", "od-test");
+
+		public override Task LaunchAsync(OpenDevelop.Extensibility.Shell.DebugConfigurationContext context, CancellationToken cancellationToken)
+			=> throw new NotSupportedException();
+	}
+
+	[Fact]
+	public void DebugConfigurationProviders_BecomeCodons_ForTheirLaunchJsonTypes()
+	{
+		Assert.Equal(ICSharpCode.SharpDevelop.Debugging.ExtensionDebugConfigurationProvider.AddInPath, AddInManifestGenerator.DebugConfigurationProvidersPath);
+		XElement codon = Assert.Single(Generate().Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.DebugConfigurationProvidersPath).Elements("DebugConfigurationProvider"));
+		Assert.Equal((typeof(TestDebugConfigurationProvider).FullName, "firefox;od-test"), ((string?)codon.Attribute("class"), (string?)codon.Attribute("types")));
+		// The IDE's doozer of that codon name.
+		string manifest = File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "Main", "Base", "Project", "ICSharpCode.SharpDevelop.addin"));
+		Assert.Contains("<Doozer name=\"DebugConfigurationProvider\" class=\"" + typeof(ICSharpCode.SharpDevelop.Debugging.DebugConfigurationProviderDoozer).FullName + "\"/>", manifest);
+
+		var provider = new ICSharpCode.SharpDevelop.Debugging.ExtensionDebugConfigurationProvider(() => typeof(TestDebugConfigurationProvider), (string?)codon.Attribute("types"));
+		ICSharpCode.SharpDevelop.Project.LaunchConfiguration Entry(string? type)
+			=> new("x", type!, "launch", null!, [], [], null!, new System.Collections.Generic.Dictionary<string, string>(), null!, null!, null!, 0);
+		Assert.True(provider.CanDebug(Entry("od-test")));
+		Assert.False(provider.CanDebug(Entry("Firefox")));
+		Assert.False(provider.CanDebug(Entry(null)));
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Shell.DebugConfigurationProviderConfiguration());
+		Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Shell.DebugConfigurationProviderConfiguration("a;b"));
+	}
+
 	[Theory]
 	[InlineData("/p/Settings.settings", "", ".Designer.cs", "/p/Settings.Designer.cs")]
 	[InlineData("/p/Settings.settings", "Settings.Designer.cs", ".Designer.cs", "/p/Settings.Designer.cs")]

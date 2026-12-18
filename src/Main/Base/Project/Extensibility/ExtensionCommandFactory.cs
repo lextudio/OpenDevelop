@@ -413,6 +413,22 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return await launcher.LaunchAsync(context, cancellationToken).ConfigureAwait(false);
 		}
 
+		/// <summary>Has the debug configuration provider <paramref name="type"/> debug a launch.json configuration, in process or in the extension's add-in host process.</summary>
+		public async Task LaunchDebugConfigurationAsync(Type type, OpenDevelop.Extensibility.Shell.DebugConfigurationContext context, CancellationToken cancellationToken)
+		{
+			CheckSource(type, typeof(OpenDevelop.Extensibility.Shell.DebugConfigurationProvider));
+			if (context == null)
+				throw new ArgumentNullException(nameof(context));
+			if (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)) {
+				RemoteExtension remote = remotes.GetOrAdd(type.Assembly, a => new RemoteExtension(this, a));
+				ExtensionProcessHost process = await remote.GetProcessAsync().ConfigureAwait(false);
+				await process.LaunchDebugConfigurationWithAsync(type.FullName, context, cancellationToken).ConfigureAwait(false);
+				return;
+			}
+			var provider = (OpenDevelop.Extensibility.Shell.DebugConfigurationProvider)await GetSharedPartAsync(type, cancellationToken).ConfigureAwait(false);
+			await provider.LaunchAsync(context, cancellationToken).ConfigureAwait(false);
+		}
+
 		static void CheckSource(Type type, Type kind)
 		{
 			if (type == null || !kind.IsAssignableFrom(type) || type.IsAbstract)

@@ -3760,3 +3760,30 @@ abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineComple
 [ODEXT003]override OpenDevelop.Extensibility.Shell.StatusBarItem.ToString() -> string!
 [ODEXT003]static OpenDevelop.Extensibility.Shell.StatusBarItem.operator !=(OpenDevelop.Extensibility.Shell.StatusBarItem? left, OpenDevelop.Extensibility.Shell.StatusBarItem? right) -> bool
 [ODEXT003]static OpenDevelop.Extensibility.Shell.StatusBarItem.operator ==(OpenDevelop.Extensibility.Shell.StatusBarItem? left, OpenDevelop.Extensibility.Shell.StatusBarItem? right) -> bool
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugConfigurationContext
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugConfigurationContext.<Clone>$() -> OpenDevelop.Extensibility.Shell.DebugConfigurationContext!
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugConfigurationContext.Configuration.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugConfigurationContext.Configuration.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugConfigurationContext.DebugConfigurationContext(string! WorkspaceFolder, string! Name, string! Type, string? Request, string! Configuration) -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugConfigurationContext.Deconstruct(out string! WorkspaceFolder, out string! Name, out string! Type, out string? Request, out string! Configuration) -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugConfigurationContext.Equals(OpenDevelop.Extensibility.Shell.DebugConfigurationContext? other) -> bool
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugConfigurationContext.Name.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugConfigurationContext.Name.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugConfigurationContext.Request.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugConfigurationContext.Request.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugConfigurationContext.Type.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugConfigurationContext.Type.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugConfigurationContext.WorkspaceFolder.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugConfigurationContext.WorkspaceFolder.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugConfigurationProvider
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugConfigurationProvider.DebugConfigurationProvider() -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugConfigurationProviderConfiguration
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugConfigurationProviderConfiguration.DebugConfigurationProviderConfiguration(params string![]! types) -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DebugConfigurationProviderConfiguration.Types.get -> System.Collections.Generic.IReadOnlyList<string!>!
+[ODEXT003]abstract OpenDevelop.Extensibility.Shell.DebugConfigurationProvider.DebugConfigurationProviderConfiguration.get -> OpenDevelop.Extensibility.Shell.DebugConfigurationProviderConfiguration!
+[ODEXT003]abstract OpenDevelop.Extensibility.Shell.DebugConfigurationProvider.LaunchAsync(OpenDevelop.Extensibility.Shell.DebugConfigurationContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+[ODEXT003]override OpenDevelop.Extensibility.Shell.DebugConfigurationContext.Equals(object? obj) -> bool
+[ODEXT003]override OpenDevelop.Extensibility.Shell.DebugConfigurationContext.GetHashCode() -> int
+[ODEXT003]override OpenDevelop.Extensibility.Shell.DebugConfigurationContext.ToString() -> string!
+[ODEXT003]static OpenDevelop.Extensibility.Shell.DebugConfigurationContext.operator !=(OpenDevelop.Extensibility.Shell.DebugConfigurationContext? left, OpenDevelop.Extensibility.Shell.DebugConfigurationContext? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Shell.DebugConfigurationContext.operator ==(OpenDevelop.Extensibility.Shell.DebugConfigurationContext? left, OpenDevelop.Extensibility.Shell.DebugConfigurationContext? right) -> bool

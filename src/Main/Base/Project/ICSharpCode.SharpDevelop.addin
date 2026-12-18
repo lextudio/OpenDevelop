@@ -46,6 +46,7 @@
 			<Doozer name="BrowserSchemeExtension" class="ICSharpCode.SharpDevelop.BrowserDisplayBinding.SchemeExtensionDoozer"/>
 			<Doozer name="QuickInfoSource" class="ICSharpCode.SharpDevelop.Extensibility.QuickInfoSourceDoozer"/>
 			<Doozer name="ProjectLauncher" class="ICSharpCode.SharpDevelop.Extensibility.ProjectLauncherDoozer"/>
+			<Doozer name="DebugConfigurationProvider" class="ICSharpCode.SharpDevelop.Debugging.DebugConfigurationProviderDoozer"/>
 			<Doozer name="InlineCompletionSource" class="ICSharpCode.SharpDevelop.Extensibility.InlineCompletionSourceDoozer"/>
 			<Doozer name="CodeCompletionBinding" class="ICSharpCode.SharpDevelop.Editor.CodeCompletion.CodeCompletionBindingDoozer"/>
 			<Doozer name="TextMateLanguage" class="ICSharpCode.SharpDevelop.Editor.TextMateLanguageDoozer"/>

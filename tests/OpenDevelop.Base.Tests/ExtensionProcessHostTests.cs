@@ -86,6 +86,12 @@ public class ExtensionProcessHostTests
 			return Task.FromResult<IProjectSessionHandle>(new FakeProjectSession(sink));
 		}
 		public Task AttachDebuggerAsync(int processId, CancellationToken cancellationToken) => throw new NotSupportedException();
+		public OpenDevelop.Extensibility.Shell.DebugAdapterLaunch? StartedAdapter;
+		public Task StartDebugAdapterAsync(OpenDevelop.Extensibility.Shell.DebugAdapterLaunch launch, CancellationToken cancellationToken)
+		{
+			StartedAdapter = launch;
+			return Task.CompletedTask;
+		}
 		public Task RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task OpenTerminalAsync(OpenDevelop.Extensibility.Shell.TerminalRequest request, CancellationToken cancellationToken) => throw new NotSupportedException();
 		public Task<string?> ShowFolderPickerAsync(string title, string? initialDirectory, CancellationToken cancellationToken) => throw new NotSupportedException();
@@ -288,6 +294,38 @@ public class ExtensionProcessHostTests
 			Assert.Equal(Full("P.csproj"), host.StartedSession!.ProjectPath);
 			Assert.Equal(Assert.Single(started).ProcessId.ToString(), host.StartedSession.Environment!["SAMPLE_LAUNCHER"]);
 			await Assert.ThrowsAsync<RemoteInvocationException>(() => started[0].LaunchProjectWithAsync("OpenDevelop.ExtensibilitySample.SampleCustomTool", new(Full("P.csproj"), true), ct));
+		} finally {
+			foreach (var process in started)
+				process.Dispose();
+		}
+	}
+
+	// F5 on a launch.json configuration -> ExtensionDebugConfigurationProvider.LaunchFactory -> ExtensionCommandFactory -> the
+	// provider in the add-in host, which starts a debug adapter back in the IDE with the configuration it was given.
+	[Fact]
+	public async Task Factory_HasADebugConfigurationProvider_InTheAddInHost_StartADebugAdapter()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var (dotnet, hostAssembly, sample) = Paths();
+		var host = new Host();
+		var started = new List<ExtensionProcessHost>();
+		var factory = new ICSharpCode.SharpDevelop.Extensibility.ExtensionCommandFactory(host,
+			_ => new Context(null), work => Task.Run(work), _ => { },
+			async (assembly, ideHost, token) => {
+				var process = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, assembly.Location, ideHost, token);
+				lock (started) started.Add(process);
+				return process;
+			});
+		Type provider = System.Reflection.Assembly.LoadFrom(sample).GetType("OpenDevelop.ExtensibilitySample.SampleDebugConfigurationProvider", throwOnError: true)!;
+		var context = new OpenDevelop.Extensibility.Shell.DebugConfigurationContext(Full("w"), "Sample", "od-sample", "launch",
+			"{\"type\":\"od-sample\",\"request\":\"launch\",\"name\":\"Sample\",\"program\":\"" + Full("w").Replace("\\", "\\\\") + "/app.sample\"}");
+		try {
+			await factory.LaunchDebugConfigurationAsync(provider, context, ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+			var adapter = host.StartedAdapter!;
+			Assert.Equal(("od-sample: Sample", "od-sample", "launch"), (adapter.Name, adapter.AdapterId, adapter.Request));
+			Assert.Equal(Full("w") + "/app.sample", System.Text.Json.JsonDocument.Parse(adapter.Configuration).RootElement.GetProperty("program").GetString());
+			Assert.Equal(Assert.Single(started).ProcessId.ToString(), adapter.Environment!["SAMPLE_PROVIDER"]);
+			await Assert.ThrowsAsync<RemoteInvocationException>(() => started[0].LaunchDebugConfigurationWithAsync("OpenDevelop.ExtensibilitySample.SampleCustomTool", context, ct));
 		} finally {
 			foreach (var process in started)
 				process.Dispose();
