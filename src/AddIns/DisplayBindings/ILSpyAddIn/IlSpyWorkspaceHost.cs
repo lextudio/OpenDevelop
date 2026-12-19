@@ -390,7 +390,7 @@ namespace ICSharpCode.ILSpyAddIn
 		private static Task OnSelectionChangedAsync()
 		{
 			var nodes = assemblyTreeModel.SelectedNodes.ToArray();
-			if (nodes.Length == 1 && nodes[0] is ICSharpCode.ILSpy.TreeNodes.TypeTreeNode typeNode) {
+			if (nodes.Length == 1 && nodes[0] is ICSharpCode.ILSpy.TreeNodes.TypeTreeNode typeNode && HasOwnFile(typeNode.ParentAssemblyNode.LoadedAssembly)) {
 				var topLevelName = typeNode.TypeDefinition.FullTypeName.TopLevelTypeName.ReflectionName;
 				var assemblyFile = FileName.Create(typeNode.ParentAssemblyNode.LoadedAssembly.FileName);
 				return NavigateToDecompiledEntityService.NavigateTo(assemblyFile, topLevelName, memberKey: null);
@@ -405,7 +405,7 @@ namespace ICSharpCode.ILSpyAddIn
 			// for this change. NavigateToModule/DecompiledViewContent's whole-module support was
 			// already real (od.ilspy.navigate-to-type-style direct exercising used it); this just
 			// makes ordinary tree selection reach it too.
-			if (nodes.Length == 1 && nodes[0] is ICSharpCode.ILSpy.TreeNodes.AssemblyTreeNode assemblyNode) {
+			if (nodes.Length == 1 && nodes[0] is ICSharpCode.ILSpy.TreeNodes.AssemblyTreeNode assemblyNode && HasOwnFile(assemblyNode.LoadedAssembly)) {
 				var assemblyFile = FileName.Create(assemblyNode.LoadedAssembly.FileName);
 				return NavigateToDecompiledEntityService.NavigateToModule(assemblyFile);
 			}
@@ -426,6 +426,21 @@ namespace ICSharpCode.ILSpyAddIn
 				return RefreshSelectionDocumentAsync(nodes.Cast<ICSharpCode.ILSpy.TreeNodes.ILSpyTreeNode>().ToArray());
 			}
 			return RefreshDecompiledViewAsync();
+		}
+
+		/// <summary>
+		/// Whether <paramref name="assembly"/> is a module file of its own on disk, the identity a
+		/// per-type or whole-module document (an ilspy:// path) is built from. A NuGet package or
+		/// bundle is not a module, and an assembly inside one is named only by its entry
+		/// ("Newtonsoft.Json.dll"), so decompiling them that way failed (BadImageFormatException on
+		/// the package, "Could not find assembly file" on a type in it); they go to the selection
+		/// document, whose nodes decompile themselves (a package lists its entries).
+		/// </summary>
+		static bool HasOwnFile(ICSharpCode.ILSpyX.LoadedAssembly assembly)
+		{
+			string fileName = assembly?.FileName;
+			return !string.IsNullOrEmpty(fileName) && System.IO.Path.IsPathRooted(fileName) && System.IO.File.Exists(fileName)
+				&& assembly.GetMetadataFileOrNull() != null;
 		}
 
 		private static DecompiledSelectionViewContent decompiledSelectionView;

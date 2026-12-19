@@ -6655,6 +6655,81 @@ EndGlobal
         }
     }
 
+    // A NuGet package opens as a package, not as a module: selecting it lists its entries, and a type inside it
+    // decompiles from the package's own assembly (reported on rc6: BadImageFormatException on the package and
+    // "Could not find assembly file" on its types, because both were decompiled as if they were files on disk).
+    [Fact]
+    public async Task OpenNuGetPackage_ListsItsEntriesAndDecompilesItsTypes()
+    {
+        var assemblyPath = System.IO.Path.Combine(
+            System.IO.Path.GetDirectoryName(_app.DebugTestProjectPath)!, "bin", "Debug", "net10.0", "DebugTestApp.dll");
+        Assert.True(System.IO.File.Exists(assemblyPath),
+            $"Expected the DebugTestApp fixture to already be built at {assemblyPath} (see prerequisites)");
+        string folder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "od-nupkg-" + Guid.NewGuid().ToString("N"));
+        System.IO.Directory.CreateDirectory(folder);
+        string package = System.IO.Path.Combine(folder, "debugtestapp.1.0.0.nupkg");
+        try
+        {
+            using (var zip = System.IO.Compression.ZipFile.Open(package, System.IO.Compression.ZipArchiveMode.Create))
+            {
+                using (var entry = zip.CreateEntry("lib/net10.0/DebugTestApp.dll").Open())
+                using (var source = System.IO.File.OpenRead(assemblyPath))
+                    source.CopyTo(entry);
+                using var nuspec = new System.IO.StreamWriter(zip.CreateEntry("DebugTestApp.nuspec").Open());
+                nuspec.Write("<?xml version=\"1.0\"?><package><metadata><id>DebugTestApp</id><version>1.0.0</version><authors>OpenDevelop</authors><description>Test package</description></metadata></package>");
+            }
+
+            var openResult = await _app.InvokeAsync("od.ilspy.open-assembly", package);
+            Assert.True(openResult.GetProperty("opened").GetBoolean(), $"Failed to open {package} in ILSpy");
+            var listing = await WaitForDecompiledTextAsync(
+                text => text.Contains("lib/net10.0/DebugTestApp.dll", StringComparison.Ordinal) || text.StartsWith("Exception while decompiling", StringComparison.Ordinal),
+                "the package document to list its entries");
+            Assert.DoesNotContain("Exception while decompiling", listing);
+            Assert.Contains("File format: .zip file", listing);
+
+            // Every Program result: the one in the package must decompile, and a disk copy loaded by another test
+            // must keep working. The term also finds other types (InvalidProgramException), which are skipped.
+            var search = await _app.InvokeAsync("od.ilspy.search", "t:Program");
+            Assert.True(search.GetProperty("success").GetBoolean(), ErrorOf(search));
+            var programs = search.GetProperty("results").EnumerateArray()
+                .Select((r, i) => (Name: r.GetProperty("name").GetString(), Index: i))
+                .Where(r => r.Name == "Program")
+                .Select(r => r.Index)
+                .ToList();
+            Assert.True(programs.Count >= 1, search.ToString());
+            bool sawPackageType = false;
+            foreach (int i in programs)
+            {
+                // The first jump into a package's assembly loads that assembly, and ILSpy can then put the selection
+                // back on the package node (a separate, known race); jumping again lands on the type.
+                string text = "";
+                JsonElement activate = default;
+                Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                {
+                    activate = await _app.InvokeAsync("od.ilspy.search-activate", i);
+                    if (!activate.GetProperty("success").GetBoolean())
+                        return false;
+                    for (int attempt = 0; attempt < 10; attempt++)
+                    {
+                        await Task.Delay(500);
+                        text = (await _app.InvokeAsync("od.ilspy.status")).GetProperty("decompiledTextSnippet").GetString() ?? "";
+                        if (text.Contains("static class Program", StringComparison.Ordinal) || text.StartsWith("Exception while decompiling", StringComparison.Ordinal))
+                            return true;
+                    }
+                    return false;
+                }, TimeSpan.FromSeconds(45)), $"Search result {i} (Program) did not decompile after {activate}. Text: {text[..Math.Min(300, text.Length)]}");
+                Assert.DoesNotContain("Exception while decompiling", text);
+                // The package's assembly decompiles through the selection document, which names the assembly first.
+                sawPackageType |= text.StartsWith("// DebugTestApp, Version=", StringComparison.Ordinal);
+            }
+            Assert.True(sawPackageType, "No Program result decompiled from the package's own assembly");
+        }
+        finally
+        {
+            try { System.IO.Directory.Delete(folder, recursive: true); } catch (System.IO.IOException) { }
+        }
+    }
+
     // ILSpy's Search button is an OpenDevelop.Extensibility Command (IlSpyHostCommand): a plain toolbar button that enables
     // itself once the hosted ILSpy is initialized, and activates ILSpy's Search pane when clicked.
     [Fact]
