@@ -103,6 +103,10 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		// Cache of resolved items, keyed by (AnchorId, LensId) - survives across discovery passes so
 		// an anchor untouched by a subsequent edit keeps its resolved value instead of re-querying.
 		readonly Dictionary<(string AnchorId, string LensId), OpenLensItem> resolvedItems = new();
+
+		// The last value each item showed. An edit or a refresh drops the item from resolvedItems so that it is computed
+		// again; until the new value arrives the row keeps showing this one ("3 references") instead of hiding it.
+		readonly Dictionary<(string AnchorId, string LensId), OpenLensItem> lastShownItems = new();
 		// Set of items currently mid-resolution, keyed by (AnchorId, LensId) - mutated from the
 		// render/measure pass (ResolveVisibleAnchors) and from ResolveAsync's finally on the
 		// continuation thread, so it must tolerate concurrent access (the plain HashSet raced:
@@ -402,6 +406,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				offsetByAnchorId = newOffsetByAnchorId;
 				anchorByLineNumber = newAnchorByLineNumber;
 				itemsByAnchorId = items.ToLookup(i => i.AnchorId);
+				ForgetLastShownItemsOfRemovedAnchors();
 				anchorsDiscoveredCount = discovered.Count;
 				published = true;
 				if (pending.Count > 0) {
@@ -515,6 +520,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 
 				unresolvedBackoff.RecordResolved(resolved.AnchorId, resolved.LensId);
 				resolvedItems[(resolved.AnchorId, resolved.LensId)] = resolved;
+				lastShownItems[(resolved.AnchorId, resolved.LensId)] = resolved;
 				itemsByAnchorId = itemsByAnchorId.SelectMany(g => g)
 					.Select(i => i.AnchorId == resolved.AnchorId && i.LensId == resolved.LensId ? resolved : i)
 					.ToLookup(i => i.AnchorId);
@@ -581,12 +587,21 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		}
 
 		/// <summary>
-		/// <see cref="IVisualLineBlockAdornmentGenerator"/> entry point - called once per visual-line
-		/// construction (<c>TextView.BuildVisualLine</c>) for whichever document line starts that
-		/// visual line. Returns at most one adornment: composing every lens item for this anchor into
-		/// a single row is this class's own responsibility (doc §14.4), not something the host
-		/// (TextView) needs to know about.
+		/// The items of an anchor's row, in order, with an item that is being computed again shown by its last value.
 		/// </summary>
+		OpenLensItem[] ItemsToShow(string anchorId)
+			=> itemsByAnchorId[anchorId]
+				.Select(i => !i.IsResolved && lastShownItems.TryGetValue((i.AnchorId, i.LensId), out var last) ? last : i)
+				.Where(i => i.HasContent)
+				.OrderBy(i => i.Order)
+				.ToArray();
+
+		void ForgetLastShownItemsOfRemovedAnchors()
+		{
+			foreach (var key in lastShownItems.Keys.Where(k => !itemsByAnchorId.Contains(k.AnchorId)).ToArray())
+				lastShownItems.Remove(key);
+		}
+
 		void RedrawChangedRows() => ChangedLineRedraw.Redraw(textView, rows, line => RowSignature(line.LineNumber));
 
 		/// <summary>What GetBlockAdornments gives a line, as one number: its anchor and the items of its row, in order.</summary>
@@ -595,11 +610,18 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			if (!anchorByLineNumber.TryGetValue(lineNumber, out var anchor))
 				return LineSignatureMap<DocumentLine>.Empty;
 			long signature = LineSignatureMap<DocumentLine>.Add(LineSignatureMap<DocumentLine>.Empty, anchor.AnchorId.GetHashCode());
-			foreach (var item in itemsByAnchorId[anchor.AnchorId].Where(i => i.HasContent).OrderBy(i => i.Order))
+			foreach (var item in ItemsToShow(anchor.AnchorId))
 				signature = LineSignatureMap<DocumentLine>.Add(signature, item.GetHashCode());
 			return signature;
 		}
 
+		/// <summary>
+		/// <see cref="IVisualLineBlockAdornmentGenerator"/> entry point - called once per visual-line
+		/// construction (<c>TextView.BuildVisualLine</c>) for whichever document line starts that
+		/// visual line. Returns at most one adornment: composing every lens item for this anchor into
+		/// a single row is this class's own responsibility (doc §14.4), not something the host
+		/// (TextView) needs to know about.
+		/// </summary>
 		public IReadOnlyList<IVisualLineBlockAdornment> GetBlockAdornments(TextView view, DocumentLine documentLine)
 		{
 			rows.Record(documentLine, RowSignature(documentLine.LineNumber));
@@ -612,7 +634,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				return null;
 			}
 			// Only items that show something: an empty one would add a separator with nothing after it.
-			var items = itemsByAnchorId[anchor.AnchorId].Where(i => i.HasContent).OrderBy(i => i.Order).ToArray();
+			var items = ItemsToShow(anchor.AnchorId);
 			if (items.Length == 0) {
 				LanguageOpenLensProvider.RecordAdornment(fileName, documentLine.LineNumber, anchorFound: true, itemCount: 0, visualCreated: false);
 				return null;
