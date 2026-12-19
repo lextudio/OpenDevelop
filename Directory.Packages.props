@@ -74,9 +74,9 @@
          (SharpTreeNode.Model/GetModel) and Controls/TreeView/RangeCollapsingItemsSource.cs
          (TreeFlattener's ranged-notification fix). ICSharpCode.ILSpyX also carries the
          ICSharpCode.ILSpyX.TreeView types, which are not published as a package of their own. -->
-    <PackageVersion Include="ICSharpCode.Decompiler" Version="11.0.0.9375" />
+    <PackageVersion Include="ICSharpCode.Decompiler" Version="11.3.0.10298" />
     <PackageVersion Include="Krafs.Publicizer" Version="2.3.0" />
-    <PackageVersion Include="ICSharpCode.ILSpyX" Version="11.0.0.9375" />
+    <PackageVersion Include="ICSharpCode.ILSpyX" Version="11.3.0.10298" />
     <PackageVersion Include="GuiLabs.Language.Xml" Version="1.2.93" />
     <!-- Derives the assembly version from git tags; see GitVersion.yml. -->
     <PackageVersion Include="GitVersion.MsBuild" Version="6.5.1" />
@@ -170,7 +170,7 @@
          so the addin's MEF composition died at startup with "Could not load ...
          System.Composition.AttributedModel, Version=10.0.0.11" - surfacing as every od.ilspy.*
          action failing inside ICSharpCode.ILSpy.App.Initialize(). -->
-    <PackageVersion Include="System.Composition.AttributedModel" Version="10.0.11" />
+    <PackageVersion Include="System.Composition.AttributedModel" Version="10.0.16" />
     <PackageVersion Include="System.Data.SqlClient" Version="4.9.1" />
     <PackageVersion Include="System.IO.Packaging" Version="11.0.0-rc.2.26504.105" />
     <!-- Patched releases of transitive deps pulled in by LibreWPF; 10.0.11 trips NU1902/NU1903. -->
