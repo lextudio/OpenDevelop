@@ -42,6 +42,9 @@ namespace OpenDevelop.Extensibility.Hosting
 		readonly Dictionary<string, List<int>> lensIdsByDocument = new(StringComparer.OrdinalIgnoreCase);
 		readonly Dictionary<int, Entry> lenses = new();
 		int nextId;
+		// The last document asked about. Resolving lenses one at a time sends the same text again for each, and a
+		// snapshot builds its line table on first use; equal text reuses the snapshot and its table.
+		TextDocumentSnapshot? lastDocument;
 
 		// Menu: the items as sent, a null standing for a separator.
 		sealed record Entry(CodeLens Lens, CodeElementContext Context, string UniqueIdentifier, IReadOnlyList<DynamicMenuCommand?> Menu);
@@ -70,9 +73,16 @@ namespace OpenDevelop.Extensibility.Hosting
 				throw new ArgumentNullException(nameof(filePath));
 			if (elements == null)
 				throw new ArgumentNullException(nameof(elements));
+			if (text == null)
+				throw new ArgumentNullException(nameof(text));
+			// Read before Release, which forgets the file's snapshot.
+			TextDocumentSnapshot? last = Volatile.Read(ref lastDocument);
 			if (!keepOthers)
 				Release(filePath);
-			var document = new TextDocumentSnapshot(filePath, text ?? throw new ArgumentNullException(nameof(text)));
+			var document = last != null && string.Equals(last.FilePath, filePath, StringComparison.Ordinal) && string.Equals(last.Text, text, StringComparison.Ordinal)
+				? last
+				: new TextDocumentSnapshot(filePath, text);
+			Volatile.Write(ref lastDocument, document);
 			var results = new List<CodeLensResult>();
 			var created = new List<int>();
 			try {
@@ -194,6 +204,9 @@ namespace OpenDevelop.Extensibility.Hosting
 				if (lensIdsByDocument.Remove(filePath, out List<int>? ids))
 					DisposeLensesLocked(ids);
 			}
+			// A closed document's text is not kept for a request that may never come.
+			if (Volatile.Read(ref lastDocument) is { } last && string.Equals(last.FilePath, filePath, StringComparison.OrdinalIgnoreCase))
+				Interlocked.CompareExchange(ref lastDocument, null, last);
 		}
 
 		public void Dispose()
@@ -202,6 +215,7 @@ namespace OpenDevelop.Extensibility.Hosting
 				DisposeLensesLocked(lenses.Keys.ToList());
 				lensIdsByDocument.Clear();
 			}
+			Volatile.Write(ref lastDocument, null);
 		}
 
 		void DisposeLenses(List<int> ids)

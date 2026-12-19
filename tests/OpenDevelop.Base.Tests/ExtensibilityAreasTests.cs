@@ -557,6 +557,44 @@ public class ExtensibilityAreasTests
 		Assert.Empty(provider.Properties[1]);
 	}
 
+	sealed class DocumentRecorder : ICodeLensProvider
+	{
+		public readonly List<ITextDocumentSnapshot> Documents = new();
+		public CodeLensProviderConfiguration CodeLensProviderConfiguration => new("documents");
+		public Task<CodeLens?> TryCreateCodeLensAsync(CodeElement codeElement, CodeElementContext codeElementContext, CancellationToken cancellationToken)
+		{
+			Documents.Add(codeElementContext.Document);
+			return Task.FromResult<CodeLens?>(null);
+		}
+	}
+
+	// Lenses resolved one at a time send the same text again; the snapshot, and the line table it builds, is reused for
+	// equal text of the same file and not for other text or another file.
+	[Fact]
+	public async Task CodeLensHost_ReusesTheSnapshotOfEqualText()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var provider = new DocumentRecorder();
+		using var host = new CodeLensHost(provider, () => { });
+		var element = new[] { new CodeLensElement("Method", "A", "C.A", new TextRange(0, 1)) };
+		await host.ProvideAsync(Full("s.cs"), "A\nB", element, ct, keepOthers: true);
+		await host.ProvideAsync(Full("s.cs"), string.Concat("A\n", "B"), element, ct, keepOthers: true);
+		await host.ProvideAsync(Full("s.cs"), "A\nC", element, ct, keepOthers: true);
+		await host.ProvideAsync(Full("t.cs"), "A\nC", element, ct, keepOthers: true);
+		Assert.Equal(4, provider.Documents.Count);
+		Assert.Same(provider.Documents[0], provider.Documents[1]);
+		Assert.NotSame(provider.Documents[1], provider.Documents[2]);
+		Assert.Equal("A\nC", provider.Documents[2].Text);
+		Assert.NotSame(provider.Documents[2], provider.Documents[3]);
+		Assert.Equal(Full("t.cs"), ((TextDocumentSnapshot)provider.Documents[3]).FilePath);
+		// A full pass (keepOthers false) still reuses it; releasing the file forgets it.
+		await host.ProvideAsync(Full("t.cs"), "A\nC", element, ct);
+		Assert.Same(provider.Documents[3], provider.Documents[4]);
+		host.Release(Full("t.cs"));
+		await host.ProvideAsync(Full("t.cs"), "A\nC", element, ct, keepOthers: true);
+		Assert.NotSame(provider.Documents[4], provider.Documents[5]);
+	}
+
 	// A visual lens is clickable; a click shows its control titled with its label, and disposes the control afterwards.
 	[Fact]
 	public async Task CodeLensHost_ShowsAVisualLensesControl_WhenItIsClicked()
