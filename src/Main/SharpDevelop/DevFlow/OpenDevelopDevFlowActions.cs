@@ -4445,7 +4445,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			return JsonSerializer.Serialize(new { success = true, count = lines.Length, lines });
 		}
 
-		[DevFlowAction("od.editor.line-builds", Description = "How much text the active editor formats: over the given milliseconds (default 3000) the number of visual lines AvalonEdit built anew (lines on screen after a pass that were not on screen before it), the number of passes that built any, the number of lines on screen, and the builds per document line. Typing one character should build the changed line; a count near the number of lines on screen per key means something redraws the whole view. Call it, type while it waits, and read the result.")]
+		[DevFlowAction("od.editor.line-builds", Description = "How much text the active editor formats: over the given milliseconds (default 3000) the number of visual lines AvalonEdit built anew (lines on screen after a pass that were not on screen before it), the number of passes that built any, the number of lines on screen, and the builds per document line. Typing one character should build the changed line; a count near the number of lines on screen per key means something redraws the whole view, and invalidatedBy names what did: each dispatcher callback during which the view dropped lines it had built (the method, and what it was posted with), with the number of passes it led to and the lines those built. Call it, type while it waits, and read the result.")]
 		public static async Task<string> GetEditorLineBuilds(string milliseconds)
 		{
 			var period = TimeSpan.FromMilliseconds(int.TryParse(milliseconds, out var ms) && ms > 0 ? Math.Min(ms, 30000) : 3000);
@@ -4456,20 +4456,47 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			// previous pass was built in this one.
 			var known = new HashSet<object>(ReferenceEqualityComparer.Instance);
 			int builds = 0, passes = 0;
+			// Redraw() leaves no trace of its caller, and a sampling profiler does not catch so short a call: the
+			// dispatcher callbacks during which the view dropped lines it had built name it. The lines the next
+			// pass builds are counted for all of them, since one pass answers every invalidation before it.
+			var invalidatedBy = new Dictionary<string, (int Times, int LineBuilds)>();
+			var pending = new HashSet<string>();
+			const string outside = "(outside a dispatcher callback)";
 			EventHandler onChanged = (s, e) => {
 				if (!textView.VisualLinesValid) return;
 				var current = textView.VisualLines;
-				bool any = false;
+				int built = 0;
 				foreach (var line in current) {
 					if (known.Contains(line)) continue;
-					any = true;
+					built++;
 					builds++;
 					int number = line.FirstDocumentLine.LineNumber;
 					perLine[number] = perLine.TryGetValue(number, out var n) ? n + 1 : 1;
 				}
+				bool any = built > 0;
+				if (any) {
+					if (pending.Count == 0)
+						pending.Add(outside);
+					foreach (string name in pending) {
+						var counted = invalidatedBy.TryGetValue(name, out var c) ? c : default;
+						invalidatedBy[name] = (counted.Times + 1, counted.LineBuilds + built);
+					}
+				}
+				pending.Clear();
 				if (any) passes++;
 				known.Clear();
 				foreach (var line in current) known.Add(line);
+			};
+			// The lines the view holds, built and not invalidated since: Redraw() empties the list, Redraw of a range
+			// takes that range's lines out. Private, and the only place that tells the two apart.
+			var heldField = typeof(ICSharpCode.AvalonEdit.Rendering.TextView).GetField("allVisualLines",
+				System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+			int Held() => heldField?.GetValue(textView) is System.Collections.ICollection held ? held.Count : -1;
+			var heldAtStart = new Dictionary<System.Windows.Threading.DispatcherOperation, int>();
+			System.Windows.Threading.DispatcherHookEventHandler onStarted = (s, e) => heldAtStart[e.Operation] = Held();
+			System.Windows.Threading.DispatcherHookEventHandler onCompleted = (s, e) => {
+				if (heldAtStart.Remove(e.Operation, out int before) && Held() < before)
+					pending.Add(DescribeDispatcherOperation(e.Operation));
 			};
 			dispatcher.Invoke(() => {
 				var control = SD.Workbench.ActiveViewContent?.Control as System.Windows.DependencyObject;
@@ -4478,21 +4505,60 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				if (textView.VisualLinesValid)
 					foreach (var line in textView.VisualLines) known.Add(line);
 				textView.VisualLinesChanged += onChanged;
+				dispatcher.Hooks.OperationStarted += onStarted;
+				dispatcher.Hooks.OperationCompleted += onCompleted;
 			});
 			if (textView == null)
 				return JsonSerializer.Serialize(new { success = false, error = "The active view has no AvalonEdit TextView" });
 			await Task.Delay(period);
 			return dispatcher.Invoke(() => {
 				textView.VisualLinesChanged -= onChanged;
+				dispatcher.Hooks.OperationStarted -= onStarted;
+				dispatcher.Hooks.OperationCompleted -= onCompleted;
 				return JsonSerializer.Serialize(new {
 					success = true,
 					milliseconds = (int)period.TotalMilliseconds,
+					invalidatedBy = invalidatedBy.OrderByDescending(p => p.Value.LineBuilds).Take(20)
+						.Select(p => new { callback = p.Key, passes = p.Value.Times, lineBuilds = p.Value.LineBuilds }).ToArray(),
 					lineBuilds = builds,
 					buildPasses = passes,
 					linesOnScreen = textView.VisualLinesValid ? textView.VisualLines.Count : -1,
 					buildsPerLine = perLine.OrderByDescending(p => p.Value).ThenBy(p => p.Key).Take(40).ToDictionary(p => p.Key.ToString(), p => p.Value),
 				});
 			});
+		}
+
+		/// <summary>
+		/// The method a dispatcher operation runs and, where that is only a trampoline (a posted continuation), what it
+		/// was given to run. The operation keeps both in private fields; a name that cannot be read is left out.
+		/// </summary>
+		static string DescribeDispatcherOperation(System.Windows.Threading.DispatcherOperation operation)
+		{
+			const System.Reflection.BindingFlags fields = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+			var names = new List<string>();
+			void Add(object value, int depth)
+			{
+				if (value == null || depth > 3) return;
+				if (value is Delegate method) {
+					names.Add((method.Method.DeclaringType?.FullName ?? "?") + "." + method.Method.Name);
+					if (method.Target != null && method.Target is not Delegate)
+						foreach (var field in method.Target.GetType().GetFields(fields | System.Reflection.BindingFlags.Public))
+							if (typeof(Delegate).IsAssignableFrom(field.FieldType) || field.FieldType == typeof(object))
+								Add(field.GetValue(method.Target) as Delegate, depth + 1);
+					Add(method.Target as Delegate, depth + 1);
+				} else if (value is object[] many) {
+					foreach (var item in many) Add(item, depth + 1);
+				} else if (value is not string && !value.GetType().IsPrimitive) {
+					names.Add(value.GetType().FullName);
+				}
+			}
+			try {
+				var type = typeof(System.Windows.Threading.DispatcherOperation);
+				Add(type.GetField("_method", fields)?.GetValue(operation), 0);
+				Add(type.GetField("_args", fields)?.GetValue(operation), 0);
+			} catch (Exception) {
+			}
+			return names.Count == 0 ? "(unknown)" : string.Join(" <- ", names.Distinct().Take(6));
 		}
 
 		[DevFlowAction("od.file.foldings", Description = "Inspect an open file's AvalonEdit folding state: whether the FoldingMargin indicator (the clickable +/- gutter strip) is actually installed in the editor's left margins, whether a FoldingManager service is registered on the TextView at all, and the real list of foldings it currently knows about (as line ranges). Used to verify folding indicators actually appear when a file is opened, not just that a fold *would* be computed correctly.")]
