@@ -604,6 +604,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         public string NewText { get; }
     }
 
+    [System.Text.Json.Serialization.JsonConverter(typeof(SemanticTokenJsonConverter))]
     public sealed class SemanticToken
     {
         public SemanticToken(TextSpan span, string type)

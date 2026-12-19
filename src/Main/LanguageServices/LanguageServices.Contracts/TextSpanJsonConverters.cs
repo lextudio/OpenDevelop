@@ -59,6 +59,12 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
     public sealed class TextSpanJsonConverter : JsonConverter<TextSpan>
     {
         public override TextSpan Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+            => ReadSpan(ref reader, options);
+
+        public override void Write(Utf8JsonWriter writer, TextSpan value, JsonSerializerOptions options)
+            => WriteSpan(writer, value, options);
+
+        internal static TextSpan ReadSpan(ref Utf8JsonReader reader, JsonSerializerOptions options)
         {
             if (reader.TokenType != JsonTokenType.StartObject)
                 throw new JsonException("Expected an object for " + nameof(TextSpan) + ".");
@@ -81,7 +87,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
             return new TextSpan(start, end);
         }
 
-        public override void Write(Utf8JsonWriter writer, TextSpan value, JsonSerializerOptions options)
+        internal static void WriteSpan(Utf8JsonWriter writer, TextSpan value, JsonSerializerOptions options)
         {
             writer.WriteStartObject();
             writer.WritePropertyName(TextJsonNames.Of(nameof(TextSpan.Start), options));
