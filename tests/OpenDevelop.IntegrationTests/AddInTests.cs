@@ -6679,6 +6679,10 @@ EndGlobal
                 nuspec.Write("<?xml version=\"1.0\"?><package><metadata><id>DebugTestApp</id><version>1.0.0</version><authors>OpenDevelop</authors><description>Test package</description></metadata></package>");
             }
 
+            // The disk copy first, so Search always finds two Program types (the disk one and the package's) and
+            // each jump has to replace the text the one before it left.
+            var openDisk = await _app.InvokeAsync("od.ilspy.open-assembly", assemblyPath);
+            Assert.True(openDisk.GetProperty("opened").GetBoolean(), $"Failed to open {assemblyPath} in ILSpy");
             var openResult = await _app.InvokeAsync("od.ilspy.open-assembly", package);
             Assert.True(openResult.GetProperty("opened").GetBoolean(), $"Failed to open {package} in ILSpy");
             var listing = await WaitForDecompiledTextAsync(
@@ -6687,37 +6691,38 @@ EndGlobal
             Assert.DoesNotContain("Exception while decompiling", listing);
             Assert.Contains("File format: .zip file", listing);
 
-            // Every Program result: the one in the package must decompile, and a disk copy loaded by another test
-            // must keep working. The term also finds other types (InvalidProgramException), which are skipped.
-            var search = await _app.InvokeAsync("od.ilspy.search", "t:Program");
-            Assert.True(search.GetProperty("success").GetBoolean(), ErrorOf(search));
-            var programs = search.GetProperty("results").EnumerateArray()
-                .Select((r, i) => (Name: r.GetProperty("name").GetString(), Index: i))
-                .Where(r => r.Name == "Program")
-                .Select(r => r.Index)
-                .ToList();
-            Assert.True(programs.Count >= 1, search.ToString());
+            // Every Program result: the one in the package must decompile, and the disk copy must keep working. The
+            // term also finds other types (InvalidProgramException), which are skipped. Search covers the package's
+            // assembly only once that assembly has loaded, so search until both are found.
+            JsonElement search = default;
+            List<int> programs = new();
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                search = await _app.InvokeAsync("od.ilspy.search", "t:Program");
+                if (!search.GetProperty("success").GetBoolean())
+                    return false;
+                programs = search.GetProperty("results").EnumerateArray()
+                    .Select((r, i) => (Name: r.GetProperty("name").GetString(), Index: i))
+                    .Where(r => r.Name == "Program")
+                    .Select(r => r.Index)
+                    .ToList();
+                return programs.Count >= 2;
+            }, TimeSpan.FromSeconds(30)), "Search did not find both Program types: " + search);
             bool sawPackageType = false;
+            // Each activation must replace the text shown before it (first the package listing, then the previous
+            // result's type), so a later result is never accepted on the strength of the text the one before it left.
+            string previous = (await _app.InvokeAsync("od.ilspy.status")).GetProperty("decompiledTextSnippet").GetString() ?? "";
             foreach (int i in programs)
             {
-                // The first jump into a package's assembly loads that assembly, and ILSpy can then put the selection
-                // back on the package node (a separate, known race); jumping again lands on the type.
-                string text = "";
-                JsonElement activate = default;
-                Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
-                {
-                    activate = await _app.InvokeAsync("od.ilspy.search-activate", i);
-                    if (!activate.GetProperty("success").GetBoolean())
-                        return false;
-                    for (int attempt = 0; attempt < 10; attempt++)
-                    {
-                        await Task.Delay(500);
-                        text = (await _app.InvokeAsync("od.ilspy.status")).GetProperty("decompiledTextSnippet").GetString() ?? "";
-                        if (text.Contains("static class Program", StringComparison.Ordinal) || text.StartsWith("Exception while decompiling", StringComparison.Ordinal))
-                            return true;
-                    }
-                    return false;
-                }, TimeSpan.FromSeconds(45)), $"Search result {i} (Program) did not decompile after {activate}. Text: {text[..Math.Min(300, text.Length)]}");
+                // The first jump into a package's assembly loads that assembly; the selection must stay on the type
+                // (the Assemblies pane used to put the package node back from a deferred call).
+                var activate = await _app.InvokeAsync("od.ilspy.search-activate", i);
+                Assert.True(activate.GetProperty("success").GetBoolean(), ErrorOf(activate));
+                var text = await WaitForDecompiledTextAsync(
+                    t => t != previous
+                        && (t.Contains("static class Program", StringComparison.Ordinal) || t.StartsWith("Exception while decompiling", StringComparison.Ordinal)),
+                    $"search result {i} (Program) to decompile after {activate}");
+                previous = text;
                 Assert.DoesNotContain("Exception while decompiling", text);
                 // The package's assembly decompiles through the selection document, which names the assembly first.
                 sawPackageType |= text.StartsWith("// DebugTestApp, Version=", StringComparison.Ordinal);

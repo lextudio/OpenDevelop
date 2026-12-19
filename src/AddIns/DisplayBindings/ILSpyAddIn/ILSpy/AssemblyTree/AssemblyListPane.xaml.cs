@@ -54,10 +54,14 @@ namespace ICSharpCode.ILSpy.AssemblyTree
 				model.SetActiveView(this);
 
 				// If there is already a selected item in the model, we need to scroll it into view, so it can be selected in the UI.
-				var selected = model.SelectedItem;
-				if (selected != null)
+				// Read the model's selection when the deferred call runs, not now: a navigation in between (a search result
+				// opened right after a package was opened, while its assembly loaded) would otherwise be undone by putting
+				// the older selection back.
+				if (model.SelectedItem != null)
 				{
 					this.BeginInvoke(DispatcherPriority.Background, () => {
+						if (model.SelectedItem is not { } selected)
+							return;
 						ScrollIntoView(selected);
 						this.SelectedItem = selected;
 					});
