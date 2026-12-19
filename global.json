@@ -4,7 +4,7 @@
 		"rollForward": "latestMinor"
 	},
 	"msbuild-sdks": {
-		"LibreWPF.Sdk": "0.1.0-preview.69.169.1"
+		"LibreWPF.Sdk": "0.1.0-preview.69.171.1"
 	},
 	"test": {
 		"runner": "Microsoft.Testing.Platform"
