@@ -87,7 +87,11 @@ namespace ICSharpCode.GitAddIn
 
 		void OnFileSaved(object sender, FileNameEventArgs e) => Refresh();
 
-		void Refresh() => extensibility.Editor().InvalidateCodeLenses<GitHistoryCodeLensProvider>();
+		void Refresh()
+		{
+			GitBlame.ClearCache();
+			extensibility.Editor().InvalidateCodeLenses<GitHistoryCodeLensProvider>();
+		}
 
 		public void Dispose()
 		{

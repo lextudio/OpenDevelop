@@ -28,7 +28,8 @@ namespace ICSharpCode.GitAddIn
 {
 	/// <summary>
 	/// "Author, N days ago" lens (doc/technotes/openlens.md §10.4) on the types and members of a file in a Git working copy.
-	/// Each label starts a <c>git blame</c> process, so a lens is created only when its element is shown.
+	/// A file's labels share one cached <c>git blame</c> of the whole file (<see cref="GitBlame"/>); a lens is still created
+	/// only when its element is shown.
 	/// </summary>
 	[Contribution]
 	public sealed class GitHistoryCodeLensProvider : ExtensionPart, ICodeLensProvider
