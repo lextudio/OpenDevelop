@@ -704,6 +704,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         public string NewText { get; }
     }
 
+    [System.Text.Json.Serialization.JsonConverter(typeof(TextSpanJsonConverter))]
     public readonly struct TextSpan : IEquatable<TextSpan>
     {
         [System.Text.Json.Serialization.JsonConstructor]
@@ -721,6 +722,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         public override int GetHashCode() => HashCode.Combine(Start, End);
     }
 
+    [System.Text.Json.Serialization.JsonConverter(typeof(TextPositionJsonConverter))]
     public readonly struct TextPosition : IEquatable<TextPosition>
     {
         [System.Text.Json.Serialization.JsonConstructor]
