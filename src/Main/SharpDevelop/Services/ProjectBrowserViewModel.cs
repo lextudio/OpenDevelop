@@ -39,7 +39,6 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     private ProjectBrowserNodeModel selectedNode;
     private bool showAllFiles;
     private bool isFolderView;
-    private string currentViewName = string.Empty;
     private bool isLoading;
     private bool disposed;
     private int treeRefreshVersion;
@@ -123,21 +122,6 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     }
 
     public Visibility ShowAllFilesVisibility => isFolderView ? Visibility.Collapsed : Visibility.Visible;
-
-    /// <summary>
-    /// What the pad shows, written on the Switch Views button: the solution's file name, or "Folder View". The pad's
-    /// title says it too, but a narrow or tabbed pad cuts the title off, and the root node scrolls away. Empty while
-    /// nothing is open.
-    /// </summary>
-    public string CurrentViewName {
-        get => currentViewName;
-        private set {
-            if (SetProperty(ref currentViewName, value))
-                OnPropertyChanged(nameof(CurrentViewNameVisibility));
-        }
-    }
-
-    public Visibility CurrentViewNameVisibility => string.IsNullOrEmpty(currentViewName) ? Visibility.Collapsed : Visibility.Visible;
     
     public ImageSource PropertiesIcon { get; } = PresentationResourceService.GetBitmapSource("Icons.16x16.PropertiesIcon");
     
@@ -452,7 +436,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         // which may start an external process, so none of that work belongs on the UI thread.
         var solution = SD.ProjectService.CurrentSolution;
         var folder = FolderWorkspace.Current;
-        UpdateView(folder != null, solution?.FileName?.ToString());
+        UpdateView(folder != null);
         var includeAllFiles = ShowAllFiles;
         var gitStatusRoots = solution != null ? ProjectBrowserTreeBuilder.GetGitStatusRoots(solution) : Array.Empty<string>();
         int refreshVersion = Interlocked.Increment(ref treeRefreshVersion);
@@ -523,11 +507,9 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         }
     }
     
-    private void UpdateView(bool folderView, string? solutionFile)
+    private void UpdateView(bool folderView)
     {
         IsFolderView = folderView;
-        CurrentViewName = folderView ? ResourceService.GetString("ProjectBrowser.FolderView")
-            : solutionFile != null ? Path.GetFileName(solutionFile) : string.Empty;
         string title = ResourceService.GetString("ProjectBrowser.PadTitle");
         Title = folderView ? string.Format(ResourceService.GetString("ProjectBrowser.FolderViewTitle"), title) : title;
         CommandManager.InvalidateRequerySuggested();

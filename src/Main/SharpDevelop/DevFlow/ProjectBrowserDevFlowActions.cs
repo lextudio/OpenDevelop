@@ -206,8 +206,6 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 					success = true,
 					title = viewModel.Title,
 					folderView = viewModel.IsFolderView,
-					// The name drawn on the Switch Views button, read from the element that draws it.
-					currentView = view.currentViewNameText.Visibility == Visibility.Visible ? view.currentViewNameText.Text : null,
 					switchViewsVisible = view.switchViewsButton.Visibility == Visibility.Visible,
 					switchViewsEnabled = viewModel.SwitchViewsCommand.CanExecute(view.switchViewsButton),
 					showAllFilesVisible = view.showAllFilesButton.Visibility == Visibility.Visible,
