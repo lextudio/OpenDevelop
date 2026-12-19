@@ -81,6 +81,7 @@ public sealed class FolderWorkspaceTests : IAsyncDisposable
         Assert.True(toolbar.GetProperty("success").GetBoolean(), toolbar.ToString());
         Assert.True(toolbar.GetProperty("folderView").GetBoolean(), toolbar.ToString());
         Assert.Equal("Projects - Folder View", toolbar.GetProperty("title").GetString());
+        Assert.Equal("Folder View", toolbar.GetProperty("currentView").GetString());
         Assert.False(toolbar.GetProperty("showAllFilesVisible").GetBoolean(), toolbar.ToString());
         Assert.True(toolbar.GetProperty("switchViewsVisible").GetBoolean() && toolbar.GetProperty("switchViewsEnabled").GetBoolean(), toolbar.ToString());
         Assert.Equal(["Folder View*", "WebApp.slnx"], Views(toolbar));
@@ -90,6 +91,7 @@ public sealed class FolderWorkspaceTests : IAsyncDisposable
         toolbar = await app.InvokeAsync("od.project-browser.toolbar");
         Assert.False(toolbar.GetProperty("folderView").GetBoolean(), toolbar.ToString());
         Assert.Equal("Projects", toolbar.GetProperty("title").GetString());
+        Assert.Equal("WebApp.slnx", toolbar.GetProperty("currentView").GetString());
         Assert.True(toolbar.GetProperty("showAllFilesVisible").GetBoolean(), toolbar.ToString());
         Assert.Equal(["WebApp.slnx*", "Folder View"], Views(toolbar));
 

@@ -46,7 +46,16 @@
         <ToolBar Grid.Row="0" ToolBarTray.IsLocked="True" KeyboardNavigation.TabNavigation="None">
             <!-- Switch Views first, as in Visual Studio's Solution Explorer: solution or Folder View. -->
             <Button x:Name="switchViewsButton" Command="{Binding SwitchViewsCommand}" CommandParameter="{Binding RelativeSource={RelativeSource Self}}"
-                    ToolTip="{core:Localize ProjectBrowser.Toolbar.SwitchViews}" Padding="3"><Image Width="16" Height="16" Source="{Binding SwitchViewsIcon}" /></Button>
+                    ToolTip="{core:Localize ProjectBrowser.Toolbar.SwitchViews}" Padding="3">
+                <!-- The current view's name is on the button that changes it, so the mode can be read without the pad's title. -->
+                <StackPanel Orientation="Horizontal">
+                    <Image Width="16" Height="16" Source="{Binding SwitchViewsIcon}" />
+                    <TextBlock x:Name="currentViewNameText" Text="{Binding CurrentViewName}" Visibility="{Binding CurrentViewNameVisibility}"
+                               Margin="4,0,0,0" MaxWidth="160" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    <Path Data="M 0 0 L 6 0 L 3 3 Z" Margin="4,1,0,0" VerticalAlignment="Center" Visibility="{Binding CurrentViewNameVisibility}"
+                          Fill="{Binding Foreground, ElementName=currentViewNameText}" />
+                </StackPanel>
+            </Button>
             <Separator />
             <Button Command="{Binding ShowPropertiesCommand}" ToolTip="{core:Localize ProjectBrowser.Toolbar.Properties}" Padding="3"><Image Width="16" Height="16" Source="{Binding PropertiesIcon}" /></Button>
             <Separator />
