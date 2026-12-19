@@ -674,6 +674,11 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				Background = Brushes.Transparent,
 			};
 
+			// An item whose value is not known yet is not drawn: its placeholder is the bare word ("references",
+			// "..."), and with a slow reference search a row read "references | perf, 9 hours ago" for seconds. The
+			// row itself is there from the start (the adornment reserves its height), so the text below does not
+			// move when the value arrives.
+			items = items.Where(i => i.HasValueToShow).ToArray();
 			for (int i = 0; i < items.Count; i++) {
 				if (i > 0) {
 					panel.Children.Add(new TextBlock {

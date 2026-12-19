@@ -116,6 +116,12 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.OpenLens
         /// neither leaves a dangling separator ("2 references |") nor keeps an otherwise empty row.
         /// </summary>
         public bool HasContent => !string.IsNullOrWhiteSpace(Presentation.Title) || Presentation.IconKey != null;
+
+        /// <summary>
+        /// Whether the editor draws this item now. An unresolved item's title is only the name of what is being
+        /// computed ("references"), so it is not drawn until its value is known; its row is kept for it meanwhile.
+        /// </summary>
+        public bool HasValueToShow => IsResolved && HasContent;
     }
 
     /// <summary>

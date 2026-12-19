@@ -146,6 +146,21 @@ public class LanguageOpenLensProvidersTests : IDisposable
 	}
 
 	[Fact]
+	public async Task AnItemIsDrawnOnlyOnceItsValueIsKnown()
+	{
+		// The placeholder of a slow reference search is the bare word "references"; a row must not show it.
+		var provider = new LanguageOpenLensProvider("CSharp", ".cs");
+		var anchor = new OpenLensAnchor("Method:Foo.Bar", new DocumentId("Test.cs"), default, OpenLensAnchorKind.Method, "Bar", null, 0);
+
+		var pending = Assert.Single(await provider.ProvideAsync(Context(), new[] { anchor }, CancellationToken.None));
+
+		Assert.True(pending.HasContent);
+		Assert.False(pending.HasValueToShow);
+		Assert.True((pending with { Presentation = new OpenLensPresentation("3 references"), IsResolved = true }).HasValueToShow);
+		Assert.False((pending with { Presentation = new OpenLensPresentation(""), IsResolved = true }).HasValueToShow);
+	}
+
+	[Fact]
 	public async Task GetAnchorsAsync_ForUnhandledExtension_ReturnsEmpty()
 	{
 		languageService.Outline = new[] { Node("Class", "Foo") };
