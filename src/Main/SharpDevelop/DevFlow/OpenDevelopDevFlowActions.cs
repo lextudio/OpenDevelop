@@ -4101,7 +4101,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			return JsonSerializer.Serialize(new { processId = Environment.ProcessId, totalProcessorTimeMs = process.TotalProcessorTime.TotalMilliseconds });
 		}
 
-		[DevFlowAction("od.render.activity", Description = "What keeps the main window rendering: over the given milliseconds (default 3000) the presented-frame and render-scheduler wakeup deltas, the visuals LibreWPF's invalidation tracker reported dirty (type, name, ancestors, count), CompositionTarget.Rendering subscribers and whether animation clocks want a tick. For an idle window that still burns CPU (PerformanceGateTests)")]
+		[DevFlowAction("od.render.activity", Description = "What keeps the main window rendering: over the given milliseconds (default 3000) the presented-frame and render-scheduler wakeup deltas, the visuals LibreWPF's invalidation tracker reported dirty (type, name, ancestors, count), what the compositor's caches did in those frames (sceneCache: frames that reused the compiled scene, why the others compiled it, incremental scene pages replayed, missed or refused with the reason), CompositionTarget.Rendering subscribers and whether animation clocks want a tick. For an idle window that still burns CPU (PerformanceGateTests)")]
 		public static async Task<string> GetRenderActivity(string milliseconds)
 		{
 			var period = TimeSpan.FromMilliseconds(int.TryParse(milliseconds, out var ms) && ms > 0 ? Math.Min(ms, 30000) : 3000);
@@ -4114,11 +4114,15 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			// LibreWPF 2139ab8e0+ counts presented frames by reason (scene change kind and requester); older packages lack the API.
 			var setRecording = typeof(ProGpuWpfDiagnostics).GetMethod("SetPresentReasonRecording", BindingFlags.Public | BindingFlags.Static);
 			var getReasons = typeof(ProGpuWpfDiagnostics).GetMethod("TryGetPresentReasonCounts", BindingFlags.Public | BindingFlags.Static);
+			// A later LibreWPF also counts, in the same recording, what the compositor's caches did in those frames:
+			// whether a frame reused the compiled scene, and whether unchanged visuals replayed a page or were compiled again.
+			var getSceneCache = typeof(ProGpuWpfDiagnostics).GetMethod("TryGetSceneCacheCounts", BindingFlags.Public | BindingFlags.Static);
 			dispatcher.Invoke(() => {
 				var window = System.Windows.Application.Current.MainWindow;
 				if (setRecording != null && getReasons != null) {
 					setRecording.Invoke(null, new object[] { true });
 					getReasons.Invoke(null, new object[] { window, true, null });
+					getSceneCache?.Invoke(null, new object[] { window, true, null });
 				}
 				if (ProGpuWpfDiagnostics.TryGetRenderActivitySnapshot(window, out var activity)) framesBefore = activity.PresentedFrameCount;
 				if (ProGpuWpfDiagnostics.TryGetRenderSchedulerWakeupCount(window, out var wakeups)) wakeupsBefore = wakeups;
@@ -4149,11 +4153,18 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 						presentReasons = counts.OrderByDescending(p => p.Value).Select(p => new { reason = p.Key, frames = p.Value }).ToArray();
 					setRecording.Invoke(null, new object[] { false });
 				}
+				object sceneCache = "unavailable (LibreWPF without TryGetSceneCacheCounts)";
+				if (setRecording != null && getSceneCache != null) {
+					var arguments = new object[] { window, true, null };
+					if (getSceneCache.Invoke(null, arguments) is true && arguments[2] is IReadOnlyDictionary<string, long> counts)
+						sceneCache = counts.OrderBy(p => p.Key, StringComparer.Ordinal).ToDictionary(p => p.Key, p => p.Value);
+				}
 				return JsonSerializer.Serialize(new {
 					success = true,
 					periodMs = period.TotalMilliseconds,
 					presentedFrames = frames,
 					presentReasons,
+					sceneCache,
 					schedulerWakeups = wakeups,
 					trackerError,
 					dirtySources = dirty.OrderByDescending(p => p.Value).Take(15).Select(p => new { source = p.Key, count = p.Value }).ToArray(),
