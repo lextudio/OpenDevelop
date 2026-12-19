@@ -16,17 +16,18 @@ namespace OpenDevelop.Chat;
 [Contribution]
 public sealed class ChatCompletionOptionsPage : OptionsPage
 {
-	internal static readonly Setting<bool> UseChatModelSetting = Setting.Boolean("Chat.Completion.UseChatModel", "Complete code with the chat model", true);
-	internal static readonly Setting<string> ProviderSetting = Setting.String("Chat.Completion.Provider", "Completion agent", string.Empty);
-	internal static readonly Setting<string> ModelSetting = Setting.String("Chat.Completion.Model", "Completion model", string.Empty);
+	internal static readonly Setting<bool> UseChatModelSetting = Setting.Boolean("Chat.Completion.UseChatModel", "%OpenDevelop.Chat.Setting.UseChatModel%", true);
+	internal static readonly Setting<string> ProviderSetting = Setting.String("Chat.Completion.Provider", "%OpenDevelop.Chat.Setting.CompletionAgent%", string.Empty);
+	internal static readonly Setting<string> ModelSetting = Setting.String("Chat.Completion.Model", "%OpenDevelop.Chat.Setting.CompletionModel%", string.Empty);
 
-	public override OptionsPageConfiguration OptionsPageConfiguration => new("AI Completion") {
+	public override OptionsPageConfiguration OptionsPageConfiguration => new("%OpenDevelop.Chat.AICompletion%") {
 		ParentCategory = KnownSettingCategories.TextEditor,
 	};
 
 	public override async Task<RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
 	{
 		var settings = Extensibility.Settings();
+		await ChatStrings.LoadAsync(Extensibility, cancellationToken);
 		await ChatAgents.LoadAsync(Extensibility, cancellationToken);
 		var model = new ChatCompletionOptionsModel(id => ChatAgents.GetAsync(Extensibility, id, CancellationToken.None));
 		string chatId = await settings.ReadEffectiveValueAsync(ChatToolWindow.ProviderSetting, cancellationToken);
@@ -47,11 +48,12 @@ public sealed class ChatCompletionOptionsPage : OptionsPage
 
 	internal const string Xaml = """
 		<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-		             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+		             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		             xmlns:core="http://icsharpcode.net/sharpdevelop/core">
 			<StackPanel Margin="8">
 				<CheckBox x:Name="UseChatModelBox"
 				          IsChecked="{Binding UseChatModel}"
-				          Content="Complete code with the agent and model chosen in the Chat window" />
+				          Content="{core:Localize OpenDevelop.Chat.Options.UseChatModel}" />
 				<TextBlock x:Name="ChatModelText"
 				           Margin="20,4,0,0"
 				           Opacity="0.7"
@@ -66,27 +68,27 @@ public sealed class ChatCompletionOptionsPage : OptionsPage
 						<RowDefinition Height="Auto" />
 						<RowDefinition Height="Auto" />
 					</Grid.RowDefinitions>
-					<TextBlock Text="Agent:" VerticalAlignment="Center" Margin="0,0,8,4" />
+					<TextBlock Text="{core:Localize OpenDevelop.Chat.Options.Agent}" VerticalAlignment="Center" Margin="0,0,8,4" />
 					<ComboBox x:Name="AgentList"
 					          Grid.Column="1"
 					          Margin="0,0,0,4"
 					          ItemsSource="{Binding Agents}"
 					          SelectedItem="{Binding SelectedAgent}" />
-					<TextBlock Grid.Row="1" Text="Model:" VerticalAlignment="Center" Margin="0,0,8,0" />
+					<TextBlock Grid.Row="1" Text="{core:Localize OpenDevelop.Chat.Options.Model}" VerticalAlignment="Center" Margin="0,0,8,0" />
 					<ComboBox x:Name="ModelList"
 					          Grid.Row="1"
 					          Grid.Column="1"
 					          IsEditable="True"
 					          ItemsSource="{Binding Models}"
 					          Text="{Binding Model, UpdateSourceTrigger=PropertyChanged}"
-					          ToolTip="The models the agent's own command line lists; you can also type one" />
+					          ToolTip="{core:Localize OpenDevelop.Chat.Options.Model.ToolTip}" />
 				</Grid>
 				<StackPanel Orientation="Horizontal" Margin="0,14,0,0">
 					<Button x:Name="TestButton"
-					        Content="Test"
+					        Content="{core:Localize OpenDevelop.Chat.Options.Test}"
 					        MinWidth="80"
 					        Command="{Binding TestCommand}"
-					        ToolTip="Complete a small sample with these settings and show how long it took" />
+					        ToolTip="{core:Localize OpenDevelop.Chat.Options.Test.ToolTip}" />
 					<TextBlock x:Name="TestResultText"
 					           Margin="10,0,0,0"
 					           VerticalAlignment="Center"
@@ -96,7 +98,7 @@ public sealed class ChatCompletionOptionsPage : OptionsPage
 				<TextBlock Margin="0,14,0,0"
 				           Opacity="0.7"
 				           TextWrapping="Wrap"
-				           Text="Turn completion on or off, and choose whether it is requested while you type, in Text Editor &gt; General. Press Alt+\ to ask for a suggestion, Tab to accept it, Esc to dismiss it." />
+				           Text="{core:Localize OpenDevelop.Chat.Options.Hint}" />
 			</StackPanel>
 		</UserControl>
 		""";
@@ -148,9 +150,7 @@ public sealed class ChatCompletionOptionsModel : OptionsPageModel
 
 	/// <summary>What completion uses while it follows the Chat window, and when to change that.</summary>
 	public string ChatSummary
-		=> "Now: " + ChatAgents.DisplayName(chatId) + " · "
-		   + (chatModel.Length == 0 ? "its default model" : chatModel)
-		   + ". Too slow, or using too much of your quota? Clear this box and pick a faster model below.";
+		=> ChatStrings.Format("Options.Summary", ChatAgents.DisplayName(chatId), chatModel.Length == 0 ? ChatStrings.Text("Options.ItsDefaultModel") : chatModel);
 
 	public string SelectedAgent {
 		get => selectedAgent;
@@ -219,24 +219,24 @@ public sealed class ChatCompletionOptionsModel : OptionsPageModel
 	async Task TestAsync(CancellationToken cancellationToken)
 	{
 		var (id, chosen) = ChatCompletionRouting.Resolve(UseChatModel, chatId, chatModel, SelectedAgentId, ModelValue);
-		string who = ChatAgents.DisplayName(id) + " · " + (chosen ?? "default model");
+		string who = ChatAgents.DisplayName(id) + " · " + (chosen ?? ChatStrings.Text("Options.DefaultModel"));
 		if (await getAgent(id) is not IChatInlineCompletionProvider agent) {
-			TestResult = "No agent is chosen.";
+			TestResult = ChatStrings.Text("Options.NoAgent");
 			return;
 		}
-		TestResult = "Asking " + who + "...";
+		TestResult = ChatStrings.Format("Options.Asking", who);
 		var watch = Stopwatch.StartNew();
 		try {
 			int caret = SampleText.IndexOf("\t\t\n\t}", StringComparison.Ordinal) + 2;
 			string path = Path.Combine(Path.GetTempPath(), SampleFile);
 			string? answer = await agent.GetInlineCompletionAsync(new ChatInlineCompletionRequest(path, SampleText, caret, chosen), cancellationToken);
 			TestResult = answer == null
-				? $"{who} answered in {watch.Elapsed.TotalSeconds:0.0} s with no suggestion."
-				: $"{who} answered in {watch.Elapsed.TotalSeconds:0.0} s: {answer.Trim().ReplaceLineEndings(" ")}";
+				? ChatStrings.Format("Options.NoSuggestion", who, watch.Elapsed.TotalSeconds)
+				: ChatStrings.Format("Options.Answered", who, watch.Elapsed.TotalSeconds, answer.Trim().ReplaceLineEndings(" "));
 		} catch (OperationCanceledException) {
-			TestResult = "Cancelled.";
+			TestResult = ChatStrings.Text("Options.Cancelled");
 		} catch (Exception ex) {
-			TestResult = $"{who} failed after {watch.Elapsed.TotalSeconds:0.0} s: {ex.Message}";
+			TestResult = ChatStrings.Format("Options.Failed", who, watch.Elapsed.TotalSeconds, ex.Message);
 		}
 	}
 }

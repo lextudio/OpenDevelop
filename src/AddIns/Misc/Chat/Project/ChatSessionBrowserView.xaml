@@ -83,7 +83,7 @@
 						        Style="{StaticResource IconButton}"
 						        Command="{Binding DataContext.CopyMessageCommand, RelativeSource={RelativeSource AncestorType={x:Type ListBox}}}"
 						        CommandParameter="{Binding}"
-						        ToolTip="Copy this message as Markdown">
+						        ToolTip="{core:Localize OpenDevelop.Chat.CopyMessage}">
 							<Image Source="{core:GetBitmap Icons.16x16.Copy}" Style="{StaticResource Icon}" />
 						</Button>
 						<StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -236,38 +236,38 @@
 		<!-- The conversation's title, and icon buttons; what is used less often is in the menu. -->
 		<DockPanel DockPanel.Dock="Top" Margin="8,4,4,4">
 			<StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-				<ToggleButton x:Name="SearchButton" Style="{StaticResource IconButton}" ToolTip="Search this conversation">
+				<ToggleButton x:Name="SearchButton" Style="{StaticResource IconButton}" ToolTip="{core:Localize OpenDevelop.Chat.SearchConversation}">
 					<Image Source="{core:GetBitmap Icons.16x16.Search}" Style="{StaticResource Icon}" />
 				</ToggleButton>
-				<ToggleButton x:Name="HistoryButton" Style="{StaticResource IconButton}" IsChecked="{Binding ShowSessions}" ToolTip="Show the session history">
+				<ToggleButton x:Name="HistoryButton" Style="{StaticResource IconButton}" IsChecked="{Binding ShowSessions}" ToolTip="{core:Localize OpenDevelop.Chat.ShowHistory}">
 					<Image Source="{core:GetBitmap Icons.16x16.History}" Style="{StaticResource Icon}" />
 				</ToggleButton>
-				<Button x:Name="NewButton" Style="{StaticResource IconButton}" Command="{Binding NewConversationCommand}" ToolTip="New conversation">
+				<Button x:Name="NewButton" Style="{StaticResource IconButton}" Command="{Binding NewConversationCommand}" ToolTip="{core:Localize OpenDevelop.Chat.NewConversation}">
 					<Image Source="{core:GetBitmap Icons.16x16.AddComment}" Style="{StaticResource Icon}" />
 				</Button>
 				<Menu Background="Transparent" VerticalAlignment="Center">
-					<MenuItem x:Name="MoreMenu" Padding="3" ToolTip="More">
+					<MenuItem x:Name="MoreMenu" Padding="3" ToolTip="{core:Localize OpenDevelop.Chat.More}">
 						<MenuItem.Header>
 							<Image Source="{core:GetBitmap Icons.16x16.Ellipsis}" Style="{StaticResource Icon}" />
 						</MenuItem.Header>
-						<MenuItem Header="New Conversation in Another Folder..." Command="{Binding NewProjectCommand}">
+						<MenuItem Header="{core:Localize OpenDevelop.Chat.NewConversationInFolder}" Command="{Binding NewProjectCommand}">
 							<MenuItem.Icon><Image Source="{core:GetBitmap Icons.16x16.ProjectFolderOpen}" Style="{StaticResource Icon}" /></MenuItem.Icon>
 						</MenuItem>
-						<MenuItem Header="Sessions of All Projects" IsCheckable="True" IsChecked="{Binding AllProjects}" IsEnabled="{Binding CanListAllProjects}" />
-						<MenuItem Header="Refresh" Command="{Binding RefreshCommand}">
+						<MenuItem Header="{core:Localize OpenDevelop.Chat.AllProjects}" IsCheckable="True" IsChecked="{Binding AllProjects}" IsEnabled="{Binding CanListAllProjects}" />
+						<MenuItem Header="{core:Localize OpenDevelop.Chat.Refresh}" Command="{Binding RefreshCommand}">
 							<MenuItem.Icon><Image Source="{core:GetBitmap Icons.16x16.Refresh}" Style="{StaticResource Icon}" /></MenuItem.Icon>
 						</MenuItem>
 						<Separator />
-						<MenuItem Header="Open in Terminal" Command="{Binding OpenInTerminalCommand}">
+						<MenuItem Header="{core:Localize OpenDevelop.Chat.OpenInTerminal}" Command="{Binding OpenInTerminalCommand}">
 							<MenuItem.Icon><Image Source="{core:GetBitmap Icons.16x16.Console}" Style="{StaticResource Icon}" /></MenuItem.Icon>
 						</MenuItem>
-						<MenuItem Header="Copy Resume Command" Command="{Binding CopyResumeCommand}" ToolTip="{Binding ResumeCommandText}">
+						<MenuItem Header="{core:Localize OpenDevelop.Chat.CopyResumeCommand}" Command="{Binding CopyResumeCommand}" ToolTip="{Binding ResumeCommandText}">
 							<MenuItem.Icon><Image Source="{core:GetBitmap Icons.16x16.Link}" Style="{StaticResource Icon}" /></MenuItem.Icon>
 						</MenuItem>
-						<MenuItem Header="Copy Transcript as Markdown" Command="{Binding CopyTranscriptCommand}">
+						<MenuItem Header="{core:Localize OpenDevelop.Chat.CopyTranscript}" Command="{Binding CopyTranscriptCommand}">
 							<MenuItem.Icon><Image Source="{core:GetBitmap Icons.16x16.Copy}" Style="{StaticResource Icon}" /></MenuItem.Icon>
 						</MenuItem>
-						<MenuItem Header="Open Folder" Command="{Binding OpenFolderCommand}" ToolTip="{Binding WorkspaceDirectory}">
+						<MenuItem Header="{core:Localize OpenDevelop.Chat.OpenFolder}" Command="{Binding OpenFolderCommand}" ToolTip="{Binding WorkspaceDirectory}">
 							<MenuItem.Icon><Image Source="{core:GetBitmap Icons.16x16.FolderOpen}" Style="{StaticResource Icon}" /></MenuItem.Icon>
 						</MenuItem>
 					</MenuItem>
@@ -316,7 +316,7 @@
 				<Border DockPanel.Dock="Right" Width="1" Background="#30808080" />
 				<Grid DockPanel.Dock="Top" Margin="6,6,6,4">
 					<TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-					         ToolTip="Filter sessions by title, project, or path"
+					         ToolTip="{core:Localize OpenDevelop.Chat.FilterSessions}"
 					         Padding="20,1,2,1" />
 					<Image Source="{core:GetBitmap Icons.16x16.Search}"
 					       Style="{StaticResource Icon}"
@@ -332,7 +332,7 @@
 				         HorizontalContentAlignment="Stretch"
 				         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
 				         x:Name="SessionList"
-				         ToolTip="Double-click to open the session in Terminal">
+				         ToolTip="{core:Localize OpenDevelop.Chat.SessionDoubleClick}">
 					<ListBox.InputBindings>
 						<MouseBinding MouseAction="LeftDoubleClick" Command="{Binding OpenInTerminalCommand}" />
 					</ListBox.InputBindings>
@@ -350,7 +350,7 @@
 															        Style="{StaticResource IconButton}"
 															        Command="{Binding DataContext.NewConversationInProjectCommand, RelativeSource={RelativeSource AncestorType={x:Type ListBox}}}"
 															        CommandParameter="{Binding Name}"
-															        ToolTip="New conversation in this project">
+															        ToolTip="{core:Localize OpenDevelop.Chat.NewConversationInProject}">
 																<Image Source="{core:GetBitmap Icons.16x16.Add}" Style="{StaticResource Icon}" />
 															</Button>
 															<TextBlock Text="{Binding ItemCount}"
@@ -383,7 +383,7 @@
 				      Visibility="{Binding IsChecked, ElementName=SearchButton, Converter={StaticResource BoolToVisibility}}">
 					<TextBox x:Name="TranscriptSearchBox"
 					         Text="{Binding TranscriptSearchText, UpdateSourceTrigger=PropertyChanged}"
-					         ToolTip="Search this conversation"
+					         ToolTip="{core:Localize OpenDevelop.Chat.SearchConversation}"
 					         Padding="20,1,2,1"
 					         VerticalContentAlignment="Center" />
 					<Image Source="{core:GetBitmap Icons.16x16.Search}"
@@ -398,7 +398,7 @@
 				        HorizontalAlignment="Center"
 				        Command="{Binding ShowEarlierCommand}"
 				        Visibility="{Binding HasEarlierMessages, Converter={StaticResource BoolToVisibility}}"
-				        ToolTip="Show earlier messages">
+				        ToolTip="{core:Localize OpenDevelop.Chat.ShowEarlier}">
 					<Image Source="{core:GetBitmap Icons.16x16.CollapseUp}" Style="{StaticResource Icon}" />
 				</Button>
 
@@ -417,7 +417,7 @@
 								        Command="{Binding CancelCommand}"
 								        Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"
 								        Margin="0,0,4,0"
-								        ToolTip="Stop">
+								        ToolTip="{core:Localize OpenDevelop.Chat.Stop}">
 									<Image Source="{core:GetBitmap Icons.16x16.Stop}" Style="{StaticResource Icon}" />
 								</Button>
 								<Button x:Name="SendButton" Command="{Binding SendPromptCommand}" ToolTip="{Binding SendToolTip}" AutomationProperties.Name="{Binding SendToolTip}">
@@ -442,15 +442,15 @@
 								</Button>
 								<!-- While the agent works: what to do with the message. -->
 								<Menu Background="Transparent" VerticalAlignment="Center" Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}">
-									<MenuItem x:Name="SubmitMenu" Padding="3,6" ToolTip="How to send" AutomationProperties.Name="How to send">
+									<MenuItem x:Name="SubmitMenu" Padding="3,6" ToolTip="{core:Localize OpenDevelop.Chat.HowToSend}" AutomationProperties.Name="{core:Localize OpenDevelop.Chat.HowToSend}">
 										<MenuItem.Header>
 											<Path Data="M0,0 L3.5,3.5 L7,0" Stroke="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" StrokeThickness="1.2" />
 										</MenuItem.Header>
-										<MenuItem x:Name="SteerItem" Header="Steer with Message" Command="{Binding SteerCommand}" ToolTip="The agent reads it after the tool it is running" />
-										<MenuItem x:Name="QueueItem" Header="Add to Queue" Command="{Binding QueueCommand}" ToolTip="Sent when the reply is complete" />
-										<MenuItem x:Name="StopAndSendItem" Header="Stop and Send" Command="{Binding StopAndSendCommand}" ToolTip="Stops the reply; files it has changed stay changed" />
+										<MenuItem x:Name="SteerItem" Header="{core:Localize OpenDevelop.Chat.SteerWithMessage}" Command="{Binding SteerCommand}" ToolTip="{core:Localize OpenDevelop.Chat.SteerWithMessage.ToolTip}" />
+										<MenuItem x:Name="QueueItem" Header="{core:Localize OpenDevelop.Chat.AddToQueue}" Command="{Binding QueueCommand}" ToolTip="{core:Localize OpenDevelop.Chat.AddToQueue.ToolTip}" />
+										<MenuItem x:Name="StopAndSendItem" Header="{core:Localize OpenDevelop.Chat.StopAndSend}" Command="{Binding StopAndSendCommand}" ToolTip="{core:Localize OpenDevelop.Chat.StopAndSend.ToolTip}" />
 										<Separator />
-										<MenuItem Header="Queue by Default" IsCheckable="True" IsChecked="{Binding QueueByDefault}" ToolTip="What Ctrl+Enter does while the agent works: add to the queue instead of steering" />
+										<MenuItem Header="{core:Localize OpenDevelop.Chat.QueueByDefault}" IsCheckable="True" IsChecked="{Binding QueueByDefault}" ToolTip="{core:Localize OpenDevelop.Chat.QueueByDefault.ToolTip}" />
 									</MenuItem>
 								</Menu>
 							</StackPanel>
@@ -462,7 +462,7 @@
 							          SelectedItem="{Binding SelectedProvider}"
 							          ItemTemplate="{StaticResource AgentTemplate}"
 							          ToolTip="{Binding SelectedProvider.DisplayName}"
-							          AutomationProperties.Name="Agent" />
+							          AutomationProperties.Name="{core:Localize OpenDevelop.Chat.Agent}" />
 							<Grid HorizontalAlignment="Left" Margin="6,0,8,0">
 								<ToggleButton x:Name="ModelButton"
 								              Focusable="True"
@@ -519,7 +519,7 @@
 											<StackPanel DockPanel.Dock="Bottom" Margin="6,2,6,4">
 												<StackPanel Visibility="{Binding HasEfforts, Converter={StaticResource BoolToVisibility}}">
 													<Border Height="1" Background="#30808080" Margin="-6,2,-6,6" />
-													<TextBlock Text="Reasoning effort" FontSize="11" Opacity="0.6" Margin="0,0,0,3" />
+													<TextBlock Text="{core:Localize OpenDevelop.Chat.ReasoningEffort}" FontSize="11" Opacity="0.6" Margin="0,0,0,3" />
 													<ListBox x:Name="EffortList"
 													         ItemsSource="{Binding ChatEfforts}"
 													         SelectedItem="{Binding SelectedEffort}"
@@ -543,7 +543,7 @@
 													<Border Height="1" Background="#30808080" Margin="-6,6,-6,6" />
 													<CheckBox x:Name="FastBox" IsChecked="{Binding ChatFast}">
 														<StackPanel Orientation="Horizontal">
-															<TextBlock Text="Fast mode" />
+															<TextBlock Text="{core:Localize OpenDevelop.Chat.FastMode}" />
 															<TextBlock Text="{Binding FastDescription}" FontSize="11" Opacity="0.6" Margin="8,0,0,0" VerticalAlignment="Center" />
 														</StackPanel>
 													</CheckBox>
@@ -553,15 +553,15 @@
 											        DockPanel.Dock="Bottom"
 											        Style="{StaticResource IconButton}"
 											        HorizontalAlignment="Left"
-											        Content="All models..."
+											        Content="{core:Localize OpenDevelop.Chat.AllModels}"
 											        Command="{Binding ShowAllModelsCommand}"
 											        Visibility="{Binding HasMoreModels, Converter={StaticResource BoolToVisibility}}" />
 											<TextBox x:Name="ModelFilterBox"
 											         DockPanel.Dock="Top"
 											         Margin="2,2,2,4"
 											         Text="{Binding ModelFilter, UpdateSourceTrigger=PropertyChanged}"
-											         ToolTip="Filter the models"
-											         AutomationProperties.Name="Filter the models"
+											         ToolTip="{core:Localize OpenDevelop.Chat.FilterModels}"
+											         AutomationProperties.Name="{core:Localize OpenDevelop.Chat.FilterModels}"
 											         Visibility="{Binding CanFilterModels, Converter={StaticResource BoolToVisibility}}" />
 											<ListBox x:Name="ModelList"
 											         MaxHeight="300"
@@ -612,7 +612,7 @@
 							         Height="62"
 							         TextWrapping="Wrap"
 							         VerticalScrollBarVisibility="Auto"
-							         AutomationProperties.Name="Prompt">
+							         AutomationProperties.Name="{core:Localize OpenDevelop.Chat.Prompt}">
 								<TextBox.InputBindings>
 									<KeyBinding Key="Enter" Modifiers="Control" Command="{Binding SendPromptCommand}" />
 								</TextBox.InputBindings>
@@ -635,19 +635,19 @@
 										<Button Style="{StaticResource IconButton}"
 										        Command="{Binding DataContext.SendPendingCommand, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
 										        CommandParameter="{Binding}"
-										        ToolTip="Send now">
+										        ToolTip="{core:Localize OpenDevelop.Chat.SendNow}">
 											<Image Source="{core:GetBitmap Icons.16x16.Run}" Style="{StaticResource Icon}" />
 										</Button>
 										<Button Style="{StaticResource IconButton}"
 										        Command="{Binding DataContext.EditPendingCommand, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
 										        CommandParameter="{Binding}"
-										        ToolTip="Back to the prompt box">
+										        ToolTip="{core:Localize OpenDevelop.Chat.BackToPrompt}">
 											<Image Source="{core:GetBitmap Icons.16x16.Edit}" Style="{StaticResource Icon}" />
 										</Button>
 										<Button Style="{StaticResource IconButton}"
 										        Command="{Binding DataContext.RemovePendingCommand, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
 										        CommandParameter="{Binding}"
-										        ToolTip="Remove">
+										        ToolTip="{core:Localize OpenDevelop.Chat.Remove}">
 											<Image Source="{core:GetBitmap Icons.16x16.Cancel}" Style="{StaticResource Icon}" />
 										</Button>
 									</StackPanel>
@@ -701,14 +701,14 @@
 									           TextWrapping="Wrap"
 									           Margin="0,2,0,0" />
 									<StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-										<Button x:Name="AllowButton" Content="Allow" Command="{Binding AllowPermissionCommand}" Padding="12,2" />
-										<Button x:Name="DenyButton" Content="Deny" Command="{Binding DenyPermissionCommand}" Padding="12,2" Margin="6,0,0,0" />
+										<Button x:Name="AllowButton" Content="{core:Localize OpenDevelop.Chat.Allow}" Command="{Binding AllowPermissionCommand}" Padding="12,2" />
+										<Button x:Name="DenyButton" Content="{core:Localize OpenDevelop.Chat.Deny}" Command="{Binding DenyPermissionCommand}" Padding="12,2" Margin="6,0,0,0" />
 									</StackPanel>
 								</StackPanel>
 							</DockPanel>
 						</Border>
 						<Expander DockPanel.Dock="Top"
-						          Header="Thinking"
+						          Header="{core:Localize OpenDevelop.Chat.Thinking}"
 						          IsExpanded="False"
 						          Visibility="{Binding HasStreamingReasoning, Converter={StaticResource BoolToVisibility}}"
 						          Margin="0,0,0,4">

@@ -120,7 +120,7 @@ public sealed class ChatPendingRow : INotifyPropertyChanged
 	public bool IsSteering { get; }
 	/// <summary>A message the agent has cannot be taken back.</summary>
 	public bool IsQueued => !IsSteering;
-	public string StateText => IsSteering ? "Steering" : "Queued";
+	public string StateText => ChatStrings.Text(IsSteering ? "Steering" : "Queued");
 }
 
 /// <summary>What happens with a message that is sent while the agent works.</summary>
@@ -233,7 +233,7 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 	string streamingActivity = string.Empty;
 	readonly Dictionary<string, ChatToolCallSummary> liveTools = new(StringComparer.Ordinal);
 	bool isStreaming;
-	string statusText = "Choose a provider and refresh to load local sessions.";
+	string statusText = ChatStrings.Text("Status.ChooseProvider");
 	ChatProviderItemViewModel? selectedProvider;
 	ChatSessionListItemViewModel? selectedSessionItem;
 	ChatSessionSummary? selectedSession;
@@ -246,7 +246,7 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 	string? resumeCommandText;
 
 	/// <summary>What the model list shows for "no model picked": the agent's own default.</summary>
-	public const string DefaultModelLabel = "Default model";
+	public static string DefaultModelLabel => ChatStrings.Text("DefaultModel");
 
 	readonly Dictionary<string, string> chatModels = new(StringComparer.Ordinal);
 	readonly object modelGate = new();
@@ -416,7 +416,7 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 			efforts = Array.Empty<string>();
 		var rows = efforts.Select(effort => new ChatEffortRow(effort, ChatModelNames.Effort(effort))).ToList();
 		if (rows.Count > 0)
-			rows.Insert(0, new ChatEffortRow(string.Empty, Choice?.DefaultEffort is { } own ? $"Default ({ChatModelNames.Effort(own)})" : "Default"));
+			rows.Insert(0, new ChatEffortRow(string.Empty, Choice?.DefaultEffort is { } own ? ChatStrings.Format("Effort.DefaultOf", ChatModelNames.Effort(own)) : ChatStrings.Text("Effort.Default")));
 		if (!rows.SequenceEqual(ChatEfforts))
 			ChatEfforts = new ObservableCollection<ChatEffortRow>(rows);
 		foreach (string name in new[] {
@@ -428,7 +428,7 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 
 	/// <summary>The agent's own description of the chosen model, when its CLI gives one.</summary>
 	public string ChatModelDescription => ModelId.Length == 0
-		? "The agent's own default model"
+		? ChatStrings.Text("DefaultModel.Description")
 		: Choice?.Description is { Length: > 0 } description ? ChatModelName + ": " + description : ChatModel;
 
 	/// <summary>The saved chat models, by agent id, as the tool window read them from the settings.</summary>
@@ -482,7 +482,7 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 	/// </summary>
 	public static IReadOnlyList<ChatModelRow> ModelRows(IReadOnlyList<ChatModelChoice> list, string selected, bool all = false, string filter = "")
 	{
-		var rows = new List<ChatModelRow> { new(string.Empty, DefaultModelLabel, list.FirstOrDefault(choice => choice.IsDefault)?.Name ?? "Chosen by the agent") };
+		var rows = new List<ChatModelRow> { new(string.Empty, DefaultModelLabel, list.FirstOrDefault(choice => choice.IsDefault)?.Name ?? ChatStrings.Text("ChosenByAgent")) };
 		foreach (var choice in list) {
 			bool matches = (choice.Name + " " + choice.Description).Contains(filter.Trim(), StringComparison.OrdinalIgnoreCase);
 			if (choice.Id == selected || (all || choice.IsCommon) && matches)
@@ -689,12 +689,12 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 
 	/// <summary>What the empty prompt box says.</summary>
 	public string PromptHint => SelectedSession == null
-		? "Pick a conversation in the history, or start a new one"
+		? ChatStrings.Text("PromptHint.Pick")
 		: IsRunning
-			? (QueueByDefault ? "Add a message to the queue (Ctrl+Enter)" : $"Steer {SelectedProvider?.DisplayName} with a message (Ctrl+Enter)")
-			: $"Ask {SelectedProvider?.DisplayName} (Ctrl+Enter to send)";
+			? (QueueByDefault ? ChatStrings.Text("PromptHint.Queue") : ChatStrings.Format("PromptHint.Steer", SelectedProvider?.DisplayName))
+			: ChatStrings.Format("PromptHint.Ask", SelectedProvider?.DisplayName);
 
-	public string SendToolTip => !IsRunning ? "Send (Ctrl+Enter)" : QueueByDefault ? "Add to Queue (Ctrl+Enter)" : "Steer with Message (Ctrl+Enter)";
+	public string SendToolTip => ChatStrings.Text(!IsRunning ? "Send.ToolTip" : QueueByDefault ? "AddToQueue.Shortcut" : "SteerWithMessage.Shortcut");
 
 	/// <summary>Whether a message sent while the agent works waits for the end of the reply instead of steering it.</summary>
 	public bool QueueByDefault {
@@ -796,7 +796,7 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 		|| streamingText.Length > 0
 		|| streamingReasoning.Length > 0
 		|| streamingActivity.Length > 0;
-	public string LiveResponseHeader => isStreaming ? "Live reply" : "Incomplete reply";
+	public string LiveResponseHeader => ChatStrings.Text(isStreaming ? "LiveReply" : "IncompleteReply");
 
 	/// <summary>The permission the running turn is blocked on, or null when nothing is pending.</summary>
 	public ChatPermissionRow? PendingPermission {
@@ -940,11 +940,11 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 	{
 		var provider = SelectedProvider?.Provider;
 		if (provider == null) {
-			StatusText = "No chat provider is selected.";
+			StatusText = ChatStrings.Text("Status.NoProvider");
 			return;
 		}
 		if (canUseProviders != null && !await canUseProviders().ConfigureAwait(true)) {
-			StatusText = "Chat providers are disabled in Restricted Mode. Use Tools > Workspace Trust to trust this workspace.";
+			StatusText = ChatStrings.Text("Status.Restricted");
 			return;
 		}
 
@@ -959,10 +959,10 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 		suppressSessionLoad = true;
 		SelectedSessionItem = null;
 		suppressSessionLoad = false;
-		StatusText = "Loading sessions...";
+		StatusText = ChatStrings.Text("Status.LoadingSessions");
 		try {
 			if (!provider.Capabilities.HasFlag(ChatProviderCapabilities.ListSessions))
-				throw new InvalidOperationException($"{provider.DisplayName} does not support listing sessions.");
+				throw new InvalidOperationException(ChatStrings.Format("Status.NoSessionList", provider.DisplayName));
 			if (!await provider.IsAvailableAsync(operationSource!.Token).ConfigureAwait(true))
 				throw new ChatProviderUnavailableException(provider.InstallHint);
 			var sessions = await provider.ListSessionsAsync(
@@ -978,7 +978,7 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 				Sessions.Add(new ChatSessionListItemViewModel(session, shared));
 			}
 			UpdateVisibleSessions();
-			StatusText = sessions.Count == 0 ? "No local sessions were found for this workspace." : $"{sessions.Count} local session(s).";
+			StatusText = sessions.Count == 0 ? ChatStrings.Text("Status.NoSessions") : ChatStrings.Format("Status.SessionCount", sessions.Count);
 			if (Sessions.Count > 0) {
 				suppressSessionLoad = true;
 				SelectedSessionItem = Sessions.FirstOrDefault(item => string.Equals(item.Session.Reference.SessionId, previousSessionId, StringComparison.Ordinal))
@@ -1014,7 +1014,7 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 		allMessages = Array.Empty<ChatTranscriptMessage>();
 		visibleMessageCount = 0;
 		SetMessages(Array.Empty<ChatTranscriptMessage>());
-		StatusText = "Loading transcript...";
+		StatusText = ChatStrings.Text("Status.LoadingTranscript");
 		try {
 			var transcript = await provider.LoadTranscriptAsync(session.Reference, operationSource!.Token).ConfigureAwait(true);
 			if (version != requestVersion)
@@ -1041,13 +1041,13 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 			return;
 		try {
 			if (!provider.Capabilities.HasFlag(ChatProviderCapabilities.ResumeInTerminal))
-				throw new InvalidOperationException($"{provider.DisplayName} does not support opening a session in the terminal.");
+				throw new InvalidOperationException(ChatStrings.Format("Status.NoTerminal", provider.DisplayName));
 			var launch = provider.CreateLaunchInfo(session.Reference) with {
 				Title = provider.DisplayName + " — " + session.Title,
 			};
 			ResumeCommandText = ChatCommandLine.Format(launch);
 			await openInTerminal(launch).ConfigureAwait(true);
-			StatusText = "Opened " + session.Title + " in Terminal.";
+			StatusText = ChatStrings.Format("Status.OpenedInTerminal", session.Title);
 		} catch (Exception ex) {
 			StatusText = ex.Message;
 		}
@@ -1056,11 +1056,11 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 	Task CopyResumeCommandAsync()
 	{
 		if (string.IsNullOrWhiteSpace(ResumeCommandText)) {
-			StatusText = "No resume command is available.";
+			StatusText = ChatStrings.Text("Status.NoResumeCommand");
 			return Task.CompletedTask;
 		}
 		copyText(ResumeCommandText);
-		StatusText = "Resume command copied to the clipboard.";
+		StatusText = ChatStrings.Text("Status.ResumeCommandCopied");
 		return Task.CompletedTask;
 	}
 
@@ -1074,12 +1074,12 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 	{
 		var directory = SelectedSession?.Reference.WorkspaceDirectory ?? WorkspaceDirectory;
 		if (string.IsNullOrWhiteSpace(directory) || !Directory.Exists(directory)) {
-			StatusText = "The project folder does not exist.";
+			StatusText = ChatStrings.Text("Status.FolderMissing");
 			return Task.CompletedTask;
 		}
 		try {
 			Process.Start(new ProcessStartInfo(directory) { UseShellExecute = true });
-			StatusText = "Opened " + directory + ".";
+			StatusText = ChatStrings.Format("Status.OpenedFolder", directory);
 		} catch (Exception ex) {
 			StatusText = ex.Message;
 		}
@@ -1201,7 +1201,7 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 		RaiseRunningChanged();
 		try {
 			if (canUseProviders != null && !await canUseProviders().ConfigureAwait(true)) {
-				StatusText = "Chat providers are disabled in Restricted Mode. Use Tools > Workspace Trust to trust this workspace.";
+				StatusText = ChatStrings.Text("Status.Restricted");
 				if (prompt != null)
 					GiveBack(id, prompt);
 				return;
@@ -1301,15 +1301,15 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 			if (provider is IChatStreamingSessionProvider streaming) {
 				await StreamPromptAsync(streaming, session, prompt, version).ConfigureAwait(true);
 			} else {
-				StatusText = "Sending prompt...";
+				StatusText = ChatStrings.Text("Status.Sending");
 				await provider.SendPromptAsync(session.Reference, prompt, operationSource!.Token).ConfigureAwait(true);
 			}
 			complete = version == requestVersion;
 			if (complete)
-				StatusText = "Reply complete. Refreshing transcript...";
+				StatusText = ChatStrings.Text("Status.ReplyComplete");
 		} catch (OperationCanceledException) {
 			if (version == requestVersion)
-				StatusText = "Prompt cancelled.";
+				StatusText = ChatStrings.Text("Status.PromptCancelled");
 		} catch (Exception ex) {
 			if (version == requestVersion)
 				StatusText = ex.Message;
@@ -1340,7 +1340,7 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 		StreamingActivity = string.Empty;
 		liveTools.Clear();
 		IsStreaming = true;
-		StatusText = "Waiting for the first reply...";
+		StatusText = ChatStrings.Text("Status.WaitingFirstReply");
 		separateText = false;
 		await foreach (var item in provider.StreamPromptAsync(session.Reference, prompt, HandlePermissionRequestAsync, operationSource!.Token).ConfigureAwait(true)) {
 			if (version != requestVersion)
@@ -1353,13 +1353,13 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 							StreamingText += Environment.NewLine + Environment.NewLine;
 						separateText = false;
 						StreamingText += item.Text;
-						StatusText = "Receiving reply...";
+						StatusText = ChatStrings.Text("Status.Receiving");
 					}
 					break;
 				case ChatStreamEventKind.ReasoningDelta:
 					if (!string.IsNullOrEmpty(item.Text)) {
 						StreamingReasoning += item.Text;
-						StatusText = "Thinking...";
+						StatusText = ChatStrings.Text("Status.Thinking");
 					}
 					break;
 				case ChatStreamEventKind.ToolCall:
@@ -1369,11 +1369,11 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 						StreamingActivity = string.Join(
 							Environment.NewLine,
 							liveTools.Values.Select(value => value.Name + " — " + value.Status));
-						StatusText = "Running " + tool.Name + " (" + tool.Status + ")...";
+						StatusText = ChatStrings.Format("Status.RunningTool", tool.Name, tool.Status);
 					}
 					break;
 				case ChatStreamEventKind.Completed:
-					StatusText = "Reply complete. Refreshing transcript...";
+					StatusText = ChatStrings.Text("Status.ReplyComplete");
 					break;
 			}
 			if (item.Kind == ChatStreamEventKind.Completed)
@@ -1433,14 +1433,14 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 		permissionCompletion = completion;
 		PendingPermission = new ChatPermissionRow(request);
 		StatusText = request.Kind == ChatPermissionKind.Command
-			? "The agent is waiting for permission to run a command."
-			: "The agent is waiting for permission to change files.";
+			? ChatStrings.Text("Status.PermissionCommand")
+			: ChatStrings.Text("Status.PermissionFiles");
 		try {
 			using var registration = cancellationToken.Register(() => completion.TrySetResult(ChatPermissionDecision.Deny));
 			var decision = await completion.Task.ConfigureAwait(true);
 			StatusText = decision == ChatPermissionDecision.Allow
-				? "Permission granted. Continuing..."
-				: "Permission denied. Continuing...";
+				? ChatStrings.Text("Status.PermissionGranted")
+				: ChatStrings.Text("Status.PermissionDenied");
 			return decision;
 		} finally {
 			if (ReferenceEquals(permissionCompletion, completion))
@@ -1477,14 +1477,14 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 		permissionRound++;
 		permissionCompletion?.TrySetResult(ChatPermissionDecision.Deny);
 		operationSource?.Cancel();
-		StatusText = "Cancelling...";
+		StatusText = ChatStrings.Text("Status.Cancelling");
 		return Task.CompletedTask;
 	}
 
 	internal Task CopyTranscriptAsync()
 	{
 		copyText(FormatTranscript(allMessages));
-		StatusText = "Transcript copied to the clipboard.";
+		StatusText = ChatStrings.Text("Status.TranscriptCopied");
 		return Task.CompletedTask;
 	}
 
@@ -1493,7 +1493,7 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 		if (message == null)
 			return Task.CompletedTask;
 		copyText(FormatTranscript(new[] { message.Message }));
-		StatusText = "Message copied to the clipboard.";
+		StatusText = ChatStrings.Text("Status.MessageCopied");
 		return Task.CompletedTask;
 	}
 
@@ -1578,10 +1578,10 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 	string MessageStatus()
 	{
 		if (!string.IsNullOrWhiteSpace(TranscriptSearchText))
-			return $"{messages.Count} matching message(s).";
+			return ChatStrings.Format("Status.MatchingMessages", messages.Count);
 		return visibleMessageCount >= allMessages.Count
-			? $"{allMessages.Count} message(s)."
-			: $"Showing latest {visibleMessageCount} of {allMessages.Count} messages.";
+			? ChatStrings.Format("Status.MessageCount", allMessages.Count)
+			: ChatStrings.Format("Status.ShowingLatest", visibleMessageCount, allMessages.Count);
 	}
 
 	async Task NewConversationAsync()
@@ -1609,7 +1609,7 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 		try {
 			Directory.CreateDirectory(directory);
 		} catch (Exception ex) {
-			StatusText = "Could not use the project folder: " + ex.Message;
+			StatusText = ChatStrings.Format("Status.FolderError", ex.Message);
 			return;
 		}
 
@@ -1625,17 +1625,17 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 	{
 		var provider = SelectedProvider?.Provider;
 		if (provider == null) {
-			StatusText = "Select a provider before starting a conversation.";
+			StatusText = ChatStrings.Text("Status.SelectProvider");
 			return;
 		}
 		if (!provider.Capabilities.HasFlag(ChatProviderCapabilities.NewSession)) {
-			StatusText = $"{provider.DisplayName} cannot start a new conversation.";
+			StatusText = ChatStrings.Format("Status.CannotStart", provider.DisplayName);
 			return;
 		}
 		try {
 			var launch = provider.CreateNewSessionLaunchInfo(workspaceDirectory);
 			await openInTerminal(launch).ConfigureAwait(true);
-			StatusText = $"Started a new {provider.DisplayName} conversation in {workspaceDirectory}.";
+			StatusText = ChatStrings.Format("Status.Started", provider.DisplayName, workspaceDirectory);
 		} catch (Exception ex) {
 			StatusText = ex.Message;
 		}

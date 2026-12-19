@@ -51,12 +51,17 @@ internal static partial class ChatModelNames
 
 	/// <summary>How a reasoning effort is shown.</summary>
 	public static string Effort(string id) => id switch {
-		"none" => "Off",
-		"xhigh" => "Extra high",
+		"none" => ChatStrings.Text("Effort.None"),
+		"minimal" => ChatStrings.Text("Effort.Minimal"),
+		"low" => ChatStrings.Text("Effort.Low"),
+		"medium" => ChatStrings.Text("Effort.Medium"),
+		"high" => ChatStrings.Text("Effort.High"),
+		"xhigh" => ChatStrings.Text("Effort.XHigh"),
+		"max" => ChatStrings.Text("Effort.Max"),
 		_ => id.Length == 0 ? id : char.ToUpperInvariant(id[0]) + id[1..],
 	};
 
 	/// <summary>200000 as "200K context".</summary>
 	public static string Context(long tokens)
-		=> (tokens >= 1_000_000 ? (tokens / 1_000_000d).ToString("0.#", CultureInfo.InvariantCulture) + "M" : tokens / 1000 + "K") + " context";
+		=> ChatStrings.Format("Context", tokens >= 1_000_000 ? (tokens / 1_000_000d).ToString("0.#", CultureInfo.InvariantCulture) + "M" : tokens / 1000 + "K");
 }

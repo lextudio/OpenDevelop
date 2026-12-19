@@ -28,7 +28,7 @@ public sealed class ChatExtension : Extension
 [Contribution]
 public sealed class ChatInlineCompletionSource : InlineCompletionSource
 {
-	public override InlineCompletionSourceConfiguration InlineCompletionSourceConfiguration => new("Chat agent");
+	public override InlineCompletionSourceConfiguration InlineCompletionSourceConfiguration => new("%OpenDevelop.Chat.InlineCompletionSource%");
 
 	public override async Task<string?> GetInlineCompletionAsync(TextDocumentSnapshot document, int position, CancellationToken cancellationToken)
 	{
@@ -201,7 +201,7 @@ internal static class ChatAgentSettings
 [Contribution]
 public sealed class ShowChatCommand : Command
 {
-	public override CommandConfiguration CommandConfiguration => new("Chat") {
+	public override CommandConfiguration CommandConfiguration => new("%OpenDevelop.Chat.Chat%") {
 		Placements = [CommandPlacement.KnownPlacements.ViewMenu],
 		Icon = "Icons.16x16.CommentRegion",
 	};
@@ -217,15 +217,15 @@ public sealed class ShowChatCommand : Command
 [Contribution]
 public sealed class ChatToolWindow : ToolWindow, ISolutionEventsListener
 {
-	internal static readonly Setting<string> ProviderSetting = Setting.String("Chat.Provider", "Chat provider", "opencode");
-	internal static readonly Setting<bool> QueueByDefaultSetting = Setting.Boolean("Chat.QueueByDefault", "Queue messages sent while the agent works", false);
-	internal static readonly Setting<bool> AllProjectsSetting = Setting.Boolean("Chat.AllProjects", "Sessions of all projects", false);
-	internal static readonly Setting<string> LastProjectFolderSetting = Setting.String("Chat.LastProjectFolder", "Last new-project folder", string.Empty);
+	internal static readonly Setting<string> ProviderSetting = Setting.String("Chat.Provider", "%OpenDevelop.Chat.Setting.Provider%", "opencode");
+	internal static readonly Setting<bool> QueueByDefaultSetting = Setting.Boolean("Chat.QueueByDefault", "%OpenDevelop.Chat.Setting.QueueByDefault%", false);
+	internal static readonly Setting<bool> AllProjectsSetting = Setting.Boolean("Chat.AllProjects", "%OpenDevelop.Chat.Setting.AllProjects%", false);
+	internal static readonly Setting<string> LastProjectFolderSetting = Setting.String("Chat.LastProjectFolder", "%OpenDevelop.Chat.Setting.LastProjectFolder%", string.Empty);
 
 	ChatSessionBrowserViewModel? viewModel;
 	IDisposable? solutionEvents;
 
-	public override ToolWindowConfiguration ToolWindowConfiguration => new("Chat") {
+	public override ToolWindowConfiguration ToolWindowConfiguration => new("%OpenDevelop.Chat.Chat%") {
 		Placement = ToolWindowPlacement.Right,
 	};
 
@@ -234,6 +234,7 @@ public sealed class ChatToolWindow : ToolWindow, ISolutionEventsListener
 		viewModel?.Dispose();
 		var settings = Extensibility.Settings();
 		var registry = new ChatProviderRegistry();
+		await ChatStrings.LoadAsync(Extensibility, cancellationToken);
 		await ChatAgents.LoadAsync(Extensibility, cancellationToken);
 		foreach (var (id, _) in ChatAgents.All)
 			registry.Register(ChatAgents.Create(id)!);
@@ -301,7 +302,7 @@ public sealed class ChatToolWindow : ToolWindow, ISolutionEventsListener
 		var settings = Extensibility.Settings();
 		var last = await settings.ReadEffectiveValueAsync(LastProjectFolderSetting, CancellationToken.None);
 		var initial = !string.IsNullOrWhiteSpace(last) && Directory.Exists(last) ? last : await GetWorkspaceDirectoryAsync(CancellationToken.None);
-		var folder = await Extensibility.Shell().ShowOpenFolderDialogAsync(new() { Title = "New Project", InitialDirectory = initial }, CancellationToken.None);
+		var folder = await Extensibility.Shell().ShowOpenFolderDialogAsync(new() { Title = ChatStrings.Text("NewProject"), InitialDirectory = initial }, CancellationToken.None);
 		if (!string.IsNullOrWhiteSpace(folder))
 			await settings.WriteValueAsync(LastProjectFolderSetting, folder, CancellationToken.None);
 		return folder;

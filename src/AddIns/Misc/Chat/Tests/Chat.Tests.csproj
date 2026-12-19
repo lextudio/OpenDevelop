@@ -34,6 +34,9 @@
     <Compile Include="..\Project\CodexInlineCompleter.cs" Link="Chat\CodexInlineCompleter.cs" />
     <Compile Include="..\Project\ClaudeCodeSessionProvider.cs" Link="Chat\ClaudeCodeSessionProvider.cs" />
     <Compile Include="..\Project\ChatSessionBrowserViewModel.cs" Link="Chat\ChatSessionBrowserViewModel.cs" />
+    <Compile Include="..\Project\ChatStrings.cs" Link="Chat\ChatStrings.cs" />
+    <!-- The English texts ChatStrings answers with until the IDE gives its language. -->
+    <EmbeddedResource Include="..\Project\.vsextension\string-resources.json" LogicalName="OpenDevelop.Chat.string-resources.json" Link="Chat\string-resources.json" />
   </ItemGroup>
   <ItemGroup>
     <!-- The view model's tool-window base types. -->

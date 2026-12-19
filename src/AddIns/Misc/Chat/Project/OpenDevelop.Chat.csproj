@@ -26,6 +26,9 @@
   <ItemGroup>
     <!-- Remote UI: the XAML is sent to the IDE as text, not compiled here. -->
     <EmbeddedResource Include="ChatSessionBrowserView.xaml" LogicalName="OpenDevelop.Chat.ChatSessionBrowserView.xaml" />
+    <!-- The English texts, so the view model has them before it asks the IDE for its language (ChatStrings). The build
+         targets also copy the file and its culture folders beside the assembly, where the IDE reads them. -->
+    <EmbeddedResource Include=".vsextension/string-resources.json" LogicalName="OpenDevelop.Chat.string-resources.json" />
   </ItemGroup>
   <Import Project="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
 </Project>
