@@ -58,6 +58,8 @@
     <Compile Include="..\..\src\AddIns\DisplayBindings\AvalonEdit.AddIn\Src\VSThemeImporter.cs" Link="Editor\VSThemeImporter.cs" />
     <!-- The per-line token lookup of the semantic colorizer (doc/technotes/avalonedit-performance.md). -->
     <Compile Include="..\..\src\AddIns\DisplayBindings\AvalonEdit.AddIn\Src\TokenRangeIndex.cs" Link="Editor\TokenRangeIndex.cs" />
+    <!-- Which lines new semantic tokens, links and hints redraw (doc/technotes/avalonedit-performance.md). -->
+    <Compile Include="..\..\src\AddIns\DisplayBindings\AvalonEdit.AddIn\Src\RedrawnLines.cs" Link="Editor\RedrawnLines.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\AvalonEdit.AddIn\Src\LargeFileMode.cs" Link="Editor\LargeFileMode.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\WpfDesign\WpfDesign.SurfaceHost\ImplicitXamlNamespaceReader.cs" Link="Designer\ImplicitXamlNamespaceReader.cs" />
   </ItemGroup>

@@ -31,6 +31,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		// Ordered by offset, so a line only looks at the tokens tokenIndex finds for it.
 		ColoredToken[] tokens = Array.Empty<ColoredToken>();
 		TokenRangeIndex tokenIndex = TokenRangeIndex.Empty;
+		// What each built line was coloured with, so new tokens redraw only the lines they change.
+		readonly LineSignatureMap<DocumentLine> drawn = new LineSignatureMap<DocumentLine>();
 		// Resolved once per colorizer: CodeEditor builds a new one when the syntax or IDE theme changes.
 		SemanticTokenPalette palette;
 		bool dark;
@@ -70,6 +72,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			void Update() {
 				if (disposed) return;
 				SetTokens(Array.Empty<ColoredToken>());
+				drawn.Clear();
 				textView.Redraw();
 				ScheduleRefresh();
 			}
@@ -152,7 +155,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 						palette = SemanticTokenPalette.Current;
 					}
 					SetTokens(semanticTokens.Select(token => ConvertToken(token)).Where(token => token.Length > 0 && token.Style != null).ToArray());
-					textView.Redraw();
+					RedrawChangedLines();
 				}
 				catch (OperationCanceledException) { }
 				catch (Exception ex) { AddInLog.Log.Warn("Semantic highlighting failed for '" + fileName + "'. " + ex.Message); }
@@ -189,12 +192,39 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			tokenIndex = TokenRangeIndex.Create(offsets);
 		}
 
+		/// <summary>
+		/// The tokens arrive for the whole document after every edit, and nearly all of them say what the lines
+		/// already show. Redrawing the view for them rebuilt every line on screen on each typed character; only the
+		/// lines whose colours differ from what they were built with are built again.
+		/// </summary>
+		void RedrawChangedLines()
+			=> ChangedLineRedraw.Redraw(textView, drawn, line => Signature(line.Offset, line.Offset + line.Length));
+
+		/// <summary>What ColorizeLine does to the line at these offsets, as one number: each token's place in the line and its style.</summary>
+		long Signature(int lineStart, int lineEnd)
+		{
+			long signature = LineSignatureMap<DocumentLine>.Empty;
+			var lineTokens = tokens;
+			for (int i = tokenIndex.FirstEndingAfter(lineStart); i < lineTokens.Length && lineTokens[i].Offset < lineEnd; i++) {
+				var token = lineTokens[i];
+				var start = Math.Max(lineStart, token.Offset);
+				var end = Math.Min(lineEnd, token.Offset + token.Length);
+				if (start < end) {
+					signature = LineSignatureMap<DocumentLine>.Add(signature, ((long)(start - lineStart) << 32) | (uint)(end - lineStart));
+					signature = LineSignatureMap<DocumentLine>.Add(signature,
+						((long)System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(token.Style) << 1) | (token.IsExcludedCode ? 1L : 0L));
+				}
+			}
+			return signature;
+		}
+
 		protected override void ColorizeLine(DocumentLine line)
 		{
 			// A document has far more tokens than a line; scanning them all for each visual line took most of the
 			// time of building a line in a large file (doc/technotes/avalonedit-performance.md).
 			int lineStart = line.Offset;
 			var lineEnd = lineStart + line.Length;
+			drawn.Record(line, Signature(lineStart, lineEnd));
 			var lineTokens = tokens;
 			for (int i = tokenIndex.FirstEndingAfter(lineStart); i < lineTokens.Length && lineTokens[i].Offset < lineEnd; i++) {
 				var token = lineTokens[i];

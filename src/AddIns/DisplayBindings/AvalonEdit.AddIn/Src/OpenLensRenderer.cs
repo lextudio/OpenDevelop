@@ -126,6 +126,9 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		Dictionary<int, OpenLensAnchor> anchorByLineNumber = new();
 		ILookup<string, OpenLensItem> itemsByAnchorId = Array.Empty<OpenLensItem>().ToLookup(i => i.AnchorId);
 		Dictionary<string, IOpenLensProvider> providersById = new();
+		// The row each built line was given, so a discovery or a resolved value builds again only the lines whose
+		// row it changes. Redrawing the view for each of them rebuilt every line on screen after every edit.
+		readonly LineSignatureMap<DocumentLine> rows = new LineSignatureMap<DocumentLine>();
 
 		// doc §21 "Suggested telemetry or debug counters" - local debug instrumentation only (this
 		// project has no user-consented telemetry policy), logged via AddInLog.Log.Debug so the
@@ -274,8 +277,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 						return;
 					pendingEdits.RemoveRange(0, Math.Min(editsSinceLastDiscovery.Length, pendingEdits.Count));
 					// A plain repaint isn't enough - reserving/un-reserving block-adornment space
-					// requires visual lines to be rebuilt, so this needs a full line regeneration.
-					textView.Redraw();
+					// requires the visual lines whose row changed to be rebuilt.
+					RedrawChangedRows();
 					ResolveVisibleAnchors();
 				}
 				catch (OperationCanceledException) { }
@@ -403,7 +406,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				published = true;
 				if (pending.Count > 0) {
 					// The caller redraws after the last provider; the earlier ones redraw here, as they arrive.
-					textView.Redraw();
+					RedrawChangedRows();
 					ResolveVisibleAnchors();
 				}
 			}
@@ -518,11 +521,11 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				resolutionsCompletedCount++;
 				// The block adornment's visual was already created and arranged for the previous
 				// (placeholder) item set - a plain repaint wouldn't touch it, since it's a real WPF
-				// visual, not something drawn via DrawingContext each frame. Only a full line
-				// regeneration re-invokes GetBlockAdornments to pick up the new item. Reserved height
+				// visual, not something drawn via DrawingContext each frame. Only regenerating its
+				// line re-invokes GetBlockAdornments to pick up the new item. Reserved height
 				// is fixed regardless of resolution state (see DesiredHeight below), so this is a
 				// relayout of content, not a resize.
-				textView.Redraw();
+				RedrawChangedRows();
 			}
 			catch (OperationCanceledException) {
 				resolutionsCancelledCount++;
@@ -584,8 +587,22 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		/// a single row is this class's own responsibility (doc §14.4), not something the host
 		/// (TextView) needs to know about.
 		/// </summary>
+		void RedrawChangedRows() => ChangedLineRedraw.Redraw(textView, rows, line => RowSignature(line.LineNumber));
+
+		/// <summary>What GetBlockAdornments gives a line, as one number: its anchor and the items of its row, in order.</summary>
+		long RowSignature(int lineNumber)
+		{
+			if (!anchorByLineNumber.TryGetValue(lineNumber, out var anchor))
+				return LineSignatureMap<DocumentLine>.Empty;
+			long signature = LineSignatureMap<DocumentLine>.Add(LineSignatureMap<DocumentLine>.Empty, anchor.AnchorId.GetHashCode());
+			foreach (var item in itemsByAnchorId[anchor.AnchorId].Where(i => i.HasContent).OrderBy(i => i.Order))
+				signature = LineSignatureMap<DocumentLine>.Add(signature, item.GetHashCode());
+			return signature;
+		}
+
 		public IReadOnlyList<IVisualLineBlockAdornment> GetBlockAdornments(TextView view, DocumentLine documentLine)
 		{
+			rows.Record(documentLine, RowSignature(documentLine.LineNumber));
 			// Recorded on every path, including the two declines. A published lens value that never
 			// becomes a visible row can fail here (no anchor for this line, or an anchor with no
 			// items) or never reach here at all, and those are different bugs that look identical

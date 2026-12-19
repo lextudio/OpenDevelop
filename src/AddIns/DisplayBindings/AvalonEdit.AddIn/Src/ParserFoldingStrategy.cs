@@ -71,6 +71,13 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			}
 		}
 
+		/// <summary>Whether the file's foldings come from <see cref="UpdateFoldingsFromOutlineAsync"/>.</summary>
+		public static bool HasLanguageService(FileName fileName)
+		{
+			return fileName != null && SD.GetService<LanguageServiceRegistry>() is { } registry
+				&& registry.TryGetService(fileName, out _);
+		}
+
 		public void UpdateFoldings(ParseInformation parseInfo)
 		{
 			if (!textArea.Document.Version.Equals(parseInfo.ParsedVersion)) {
@@ -97,6 +104,9 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			if (fileName == null || textArea == null)
 				return;
 			var document = textArea.Document;
+			// Regions of an older text would move the foldings of the current one, each of which redraws its lines;
+			// the edit that made them old starts its own update.
+			var version = document.Version;
 			try {
 				var registry = SD.GetService<LanguageServiceRegistry>();
 				if (registry == null || !registry.TryGetService(fileName, out var service))
@@ -115,7 +125,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					// The editor may have navigated to a different file (or closed) while the
 					// outline request was in flight - same staleness check UpdateFoldings makes
 					// via ParsedVersion, just against document identity instead.
-					if (textArea == null || textArea.Document != document)
+					if (textArea == null || textArea.Document != document || !version.Equals(document.Version))
 						return;
 					// document is the UI-thread-owned AvalonEdit TextDocument (GetLineByNumber etc.
 					// throw off-thread), so the offset conversion has to happen in here too, not

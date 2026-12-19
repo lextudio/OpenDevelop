@@ -197,7 +197,10 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					? await server.Features.GetInlayHintsAsync(server.Id, token) : Array.Empty<InlayHint>();
 				if (token.IsCancellationRequested || disposed || document != shown || links == null)
 					return;
-				bool changed = links.Count > 0 || hints.Count > 0 || newLinks.Count > 0 || newHints.Count > 0;
+				// The answer covers the whole document and mostly repeats what is shown: only the lines whose links or
+				// hints differ are built again. Redrawing the view for any answer rebuilt every line after each edit.
+				var oldLinks = links.Select(LinkKey).ToArray();
+				var oldHints = HintKeys(hints);
 				links.Clear();
 				foreach (var link in newLinks) {
 					int start = ToOffset(link.Span.Start), end = ToOffset(link.Span.End);
@@ -207,11 +210,37 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				}
 				hints = newHints.Select(hint => new Hint { Anchor = document!.CreateAnchor(ToOffset(hint.Position)), Value = hint })
 					.OrderBy(hint => hint.Anchor.Offset).ToArray();
-				if (changed)
-					textView.Redraw();
+				var changed = DecorationDifference.ChangedOffsets(oldLinks, links.Select(LinkKey));
+				changed.AddRange(DecorationDifference.ChangedOffsets(oldHints, HintKeys(hints)));
+				foreach (int offset in changed) {
+					int lineNumber = document!.GetLineByOffset(Math.Min(offset, document.TextLength)).LineNumber;
+					// Null for a line the view does not hold, and for one this loop has already redrawn.
+					if (textView.GetVisualLine(lineNumber) is { } visualLine)
+						textView.Redraw(visualLine);
+				}
 			}
 			if (!disposed && !token.IsCancellationRequested && rechecked < rechecks.Length)
 				Restart(textTimer, rechecks[rechecked++]);
+		}
+
+		// A link is drawn from its range; the rest is what a click on it uses.
+		static (int Offset, (int End, string? Target, string? ToolTip, object? Data) Item) LinkKey(Link link)
+			=> (link.StartOffset, (link.EndOffset, link.Value.Target, link.Value.ToolTip, link.Value.Data));
+
+		// Hints at one offset are drawn together, in order: the position among them is part of what is drawn.
+		static List<(int Offset, (int Ordinal, string Text, bool PaddingLeft, bool PaddingRight) Item)> HintKeys(IReadOnlyList<Hint> hints)
+		{
+			var keys = new List<(int, (int, string, bool, bool))>(hints.Count);
+			int previous = -1, ordinal = 0;
+			foreach (var hint in hints) {
+				if (hint.Anchor.IsDeleted)
+					continue;
+				int offset = hint.Anchor.Offset;
+				ordinal = offset == previous ? ordinal + 1 : 0;
+				previous = offset;
+				keys.Add((offset, (ordinal, hint.Value.Text, hint.Value.PaddingLeft, hint.Value.PaddingRight)));
+			}
+			return keys;
 		}
 
 		int ToOffset(TextPosition position)

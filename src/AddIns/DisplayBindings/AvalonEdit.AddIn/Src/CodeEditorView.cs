@@ -630,13 +630,16 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					if (folding != null)
 						container.AddService(typeof(ParserFoldingStrategy), folding);
 				}
-				folding?.UpdateFoldings(parseInfo);
-				// UpdateFoldings above is a no-op for every language routed through
-				// LanguageServiceParserAdapter (SD.ParserService since the ILanguageService
-				// migration - see ParserFoldingStrategy's doc comment): its ParseInformation always
-				// carries an empty IUnresolvedFile, so GetFoldings always returns nothing. This is
-				// the real (async) source, via the same ILanguageService.GetDocumentOutlineAsync
+				// For every language routed through LanguageServiceParserAdapter (SD.ParserService
+				// since the ILanguageService migration - see ParserFoldingStrategy's doc comment) the
+				// ParseInformation carries an empty IUnresolvedFile, so its foldings are always none.
+				// Applying them was not a no-op: it removed every folding, and the outline below made
+				// them all again, so each parse opened the collapsed sections and rebuilt every line
+				// on screen (doc/technotes/avalonedit-performance.md). Such a file takes its foldings
+				// from the (async) outline alone, the same ILanguageService.GetDocumentOutlineAsync
 				// contract QuickClassBrowser already uses for the class/member dropdowns.
+				if (folding != null && !ParserFoldingStrategy.HasLanguageService(this.FileName))
+					folding.UpdateFoldings(parseInfo);
 				_ = folding?.UpdateFoldingsFromOutlineAsync(this.FileName);
 			}
 		}
