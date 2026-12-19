@@ -1,7 +1,8 @@
 # Editor memory and performance (AvalonEdit in OpenDevelop)
 
 Status: research findings and the baseline for the optimisation work, 2026-12-18. The numbers in
-"Baseline" are the ones to beat; "Results so far" lists what has been changed since.
+"Baseline" are the ones to beat; "Results so far" lists what has been changed since, and
+"Allocation while typing with the solution open: results" the allocation work of 2026-12-19.
 
 This note records what an open text editor costs in OpenDevelop, where the time goes on large
 files, what is kept alive after a tab is closed, and a ranked list of improvements. Each
@@ -421,6 +422,54 @@ and 23.
 The same capture also shows AvalonEdit's `FoldingMargin` creating about 23 new
 `FoldingMarginMarker` elements per key instead of reusing the ones it has (improvement 24).
 
+### Allocation while typing with the solution open: results
+
+Measured on 2026-12-19 with the setup of the previous section: `Small7.cs` in the PerfLib solution
+(OpenLens on, 144 anchors), Debug build, 90 keys typed through DevFlow (`od.editor.type-text`), a
+`dotnet-trace` capture of the runtime's sampled allocation events, summed by type and stack with a
+small `TraceEvent` program. Each row is one run; the number of
+frames a run draws varies, so treat differences below about 5-10% as noise.
+
+| State | Allocated | GCs |
+|---|---:|---:|
+| Start of the series: the state of the previous section (AvalonEdit 6.3.1.131) | 1,035.8 MB | 156 |
+| AvalonEdit 6.3.1.132 (improvement 24) | 889.7 MB | 136 |
+| Git history lens blames a file once (`07c5495f30`) | 830.8 MB | 125 |
+| Snapshot line table in one array (`40511a9999`): below the noise | 841.5 MB | 127 |
+| OpenLens replaces one item per resolution (`24902345a7`) | 805.6 MB | 120 |
+| `TextSpan`/`TextPosition` converters (`288dc8e96b`); about 40 MB of it is theirs, the rest fewer frames in this run | 652.1 MB | 97 |
+| LibreWPF run 175 (improvement 22, `5ad22ca971`) | 601.7 MB | 92 |
+| `SemanticToken` converter (`fd4cfcc38d`) | 533.9 MB | 82 |
+| Lens snapshot reuse and blame stamp (`8f3b149ff7`, `bad3d70624`): about 14 MB, below the noise | 543.8 MB | 82 |
+| ProGPU `fe9f9a7f1` overlaid (local, not published) | 501.3 MB | 76 |
+| ProGPU `fe9f9a7f1` and `eab0a8bf6` overlaid (local, not published) | 492.6 MB | 76 |
+
+About half the allocation and half the collections of the start of the series (about 48% less without the
+unpublished ProGPU commits). What each change removed,
+read from the stacks of the capture before and after it:
+
+| Change | Where | Removed |
+|---|---|---|
+| `FoldingMargin` keeps its markers (improvement 24) | AvalonEdit `b8b1c70`, 6.3.1.132 | About 23 new elements per key and their layout and replay |
+| The compositor republishes the last hit-test index when the hit content is unchanged; triangle joins are written without a `PathGeometry` (improvement 22) | ProGPU `f17c5694b`, LibreWPF run 175 | Hit-test types about 186 MB -> 115 MB; about a quarter of the frames reuse the index |
+| The Git history lens blames the whole file once per file version (one `git blame --porcelain`) instead of one `git blame -L n,n` process per lens and pass | `07c5495f30`, `bad3d70624` | About 71 MB and the process launches |
+| A document snapshot counts its lines before filling the line table | `40511a9999` | The list growth and copy (about 3 times the table) |
+| A resolved lens replaces its anchor's items instead of a lookup of every item being rebuilt (quadratic in the items) | `24902345a7` | About 41 MB |
+| `TextSpan`, `TextPosition` and `SemanticToken` read and write through converters instead of System.Text.Json's constructor binding; a token's classification name is decoded once | `288dc8e96b`, `fd4cfcc38d` | About 40 MB and about 30 MB |
+| CodeLens requests for the same text share one snapshot | `8f3b149ff7` | 7.7 MB of line tables |
+| `DrawingContext.Append` reserves its commands once; an empty target owns an exact array | ProGPU `fe9f9a7f1` (local) | `Append` 33.5 MB -> 19.3 MB |
+| A changed hit-test index shares the previous index's unchanged primitive or path-segment array | ProGPU `eab0a8bf6` (local) | About 18 MB of `GpuPathSegment[]` |
+
+Tried and not kept: returning the pooled command arrays when a retained visual finishes recording, and
+reserving a retained visual's commands from its MIL record count before replay. Each saved only 2-5 MB of
+`RenderCommand[]`: the arrays rented while growing became exact arrays of nearly the same total size,
+because every new editor line visual has to hold its own glyph commands.
+
+What is left at 492.6 MB, by type: `RenderCommand[]` about 50 MB (the retained copies of new visuals'
+commands and the glyph-run replay), `GpuHitTestPrimitive[]` about 30 MB (the primitives really change while
+typing), strings about 24 MB, then path geometry built for hit-test strokes. All of these are produced by
+compiling and replaying the whole scene each frame, which improvement 23 addresses.
+
 ## Memory per open document
 
 ### A small C# file
@@ -720,7 +769,7 @@ Gain and risk are estimates unless a measurement is named.
 | 4 | Same leak, from the editor side: share one `TextFormatter` per formatting mode across all `TextView`s (`TextFormatterFactory`), and cache the bold/italic `Typeface` variants instead of `new Typeface(...)` per token in the TextMate and semantic colorizers and `TextMarkerService`. | AvalonEdit and OpenDevelop | Most of #3 without waiting for a LibreWPF publish run; fewer allocations per rendered line. | Low: formatters are used on the UI thread only. |
 | 5 | Make the diagnostics path linear: index old tasks by (type, line, column, file, description) in `SetLiveTasks`; batch `PermanentAnchorService.AddAnchor` or replace the linear `WeakCollection.Add`; cap what is listed (for example the first 1,000 per file, with a count). Do not clear all markers on every text change. | OpenDevelop | 9.3 of 9.7 s per diagnostics pass at 15,738 diagnostics; removes the 141 s freezes of the 10 MB case and most of its 376 MB of render commands. | Low for the index; medium for a cap (the Errors pad shows fewer rows). |
 | 6 | One document sync per editor instead of five. A per-document service remembers the `TextDocument.Version` it last sent; renderers ask it to "ensure synced". Skip identical versions in `RemoteLanguageService` and the LSP client, drop the upsert on caret move, compare versions instead of `Document.Text == text`. Then send Roslyn incremental changes. | OpenDevelop | About 5 times fewer full-text copies and IPC sends per typing pause; removes most of the 75 MB of pooled `char[]` buffers and the 130 ms of CPU per keystroke on small files. | Medium: a sync bug shows stale results. |
-| 7 | Scope the OpenLens refresh broadcast: on a text change refresh only the editing file; refresh other editors on save or when the parse completes. Cache `git blame` per file and HEAD. | OpenDevelop | Per-pause cost no longer grows with the number of open tabs. | Low: reference counts in other files are stale until save. |
+| 7 | **`git blame` cache done** (`07c5495f30`, see "Allocation while typing with the solution open: results"). Scope the OpenLens refresh broadcast: on a text change refresh only the editing file; refresh other editors on save or when the parse completes. Cache `git blame` per file and HEAD. | OpenDevelop | Per-pause cost no longer grows with the number of open tabs. | Low: reference counts in other files are stale until save. |
 | 8 | **Done for size** (see "Large-file mode"); the longest-line threshold and the minimap are not part of it. Large-file mode. Above a size or longest-line threshold switch off semantic tokens, OpenLens, inlay hints, change markers, the minimap and diagnostics listing; keep TextMate. Use a line-level diff or plain replace in `CodeEditor.ReloadDocument` instead of the character-level diff. Tell the user in an info bar. | OpenDevelop | A 10 MB C# file would behave like the 10 MB text file (1.2 s to open, 21-51 ms per key) instead of not becoming idle. | Low: features switch off, nothing changes for normal files. |
 | 9 | Release the closed editor: when a view content is disposed and the window's focused element is inside it, clear the focus scope; set `TextArea.Document` to null in `DisposeTextEditor`. | OpenDevelop | Leak L2: up to the whole last document (80 MB for a 10 MB file). | Low. |
 | 10 | Implement `ILanguageServiceDocumentLifecycle` in `RemoteLanguageService`: drop the buffer and tell the host to go back to the file on disk. | OpenDevelop | Leak L3: 2 bytes per character per closed file, and correct results after "close without saving". | Medium: host protocol change. |
@@ -735,9 +784,9 @@ Gain and risk are estimates unless a measurement is named.
 | 19 | Search panel: debounce re-search on text change, search the rope instead of `document.Text`, store offsets instead of `Match` objects. | AvalonEdit | Typing with the search panel open in a large file (code audit; not measured). | Low to medium. |
 | 20 | Map font files instead of reading them into arrays; load system fallback fonts on demand. | LibreWPF | L4: about 92 MB after fallback fonts are used. | Medium. |
 | 21 | Render only what changed: do not replay the whole visual tree, export path geometries again and snapshot every visual's state for each frame. | LibreWPF / ProGPU | About 190 ms of CPU and up to 300 MB of allocation per key in the Profiler captures; 62% of UI-thread time while typing after improvement 2. | High: the core of the renderer; needs its own investigation. |
-| 22 | Hit-test allocations: let `GpuHitTestIndex.Build` reuse the previous frame's arrays, and stroke joins add their triangles without a new `PathGeometry` each. | ProGPU | About 18% of the allocation while typing (see "Typing with the solution open"); little CPU. | Low. |
+| 22 | **Done** (ProGPU `f17c5694b`, LibreWPF run 175; `eab0a8bf6` shares unchanged arrays, not published yet). Hit-test allocations: let `GpuHitTestIndex.Build` reuse the previous frame's arrays, and stroke joins add their triangles without a new `PathGeometry` each. | ProGPU | About 18% of the allocation while typing (see "Typing with the solution open"); little CPU. | Low. |
 | 23 | Incremental scene pages for LibreWPF: its retained visuals implement `IIncrementalRenderCommandCache`, and either pages carry their hit-test primitives or LibreWPF's input uses WPF's CPU hit test as the WinUI and Avalonia hosts do. | LibreWPF and ProGPU | Most of the whole-scene compile (19% of UI-thread time while typing, about 6-7 ms per key derived from that share) and its `RenderCommand[]` allocation. | High: pointer hit-test correctness; the CPU route reverses a design decision of the ProGPU port. |
-| 24 | `FoldingMargin` reuses its `FoldingMarginMarker` elements instead of creating new ones whenever the visual lines change. | AvalonEdit | About 23 fewer elements created, laid out and replayed per key. | Low. |
+| 24 | **Done** (AvalonEdit 6.3.1.132). `FoldingMargin` reuses its `FoldingMarginMarker` elements instead of creating new ones whenever the visual lines change. | AvalonEdit | About 23 fewer elements created, laid out and replayed per key. | Low. |
 
 Suggested order: 2, 5 and 9 are small OpenDevelop changes with the largest measured effect. 1 and
 11 need an AvalonEdit publish and remove the crash on long lines. 3 (or 4 as the editor-side
