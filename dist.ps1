@@ -816,6 +816,7 @@ function Test-WindowsDistributionPayload {
         }
     }
     Test-AddinSdkInPayload -PayloadRoot $PayloadRoot
+    Test-AddinOwnSdksInPayload -PayloadRoot $PayloadRoot
     $addIns = Join-Path $PayloadRoot 'AddIns'
     if (-not (Test-Path -LiteralPath $addIns)) { throw "Distribution payload has no AddIns directory: $PayloadRoot" }
     if (@(Get-ChildItem -LiteralPath $addIns -Recurse -File -Filter '*.addin').Count -eq 0) { throw "Distribution payload has no addin manifests: $addIns" }
@@ -1083,6 +1084,28 @@ function Test-AddinSdkInPayload {
     }
 }
 
+function Test-AddinOwnSdksInPayload {
+    <#
+      Every MSBuild SDK an add-in ships in its own Sdks/<Name>/ folder (OpenDevelop.Node.Sdk in TypeScriptBinding) must
+      reach the payload whole. v6.0.0-rc6 shipped OpenDevelop.Node.Sdk/Sdk empty: the by-name dedup took Sdk.props and
+      Sdk.targets for copies of the host's Addin SDK, and no Node project could load. Copies of an SDK the host itself
+      carries (Sdks/<Name> at the payload root) are deduplicated on purpose and are not checked.
+    #>
+    param([Parameter(Mandatory)][string]$PayloadRoot)
+    $addInsSource = (Resolve-Path (Join-Path $repoRoot 'AddIns')).Path
+    $sdkDirs = @(Get-ChildItem -LiteralPath $addInsSource -Recurse -Directory -Filter 'Sdks' |
+        ForEach-Object { Get-ChildItem -LiteralPath $_.FullName -Directory })
+    foreach ($sdkDir in $sdkDirs) {
+        if (Test-Path -LiteralPath (Join-Path $PayloadRoot "Sdks/$($sdkDir.Name)")) { continue }
+        foreach ($file in @(Get-ChildItem -LiteralPath $sdkDir.FullName -Recurse -File)) {
+            $relative = $file.FullName.Substring($addInsSource.Length).TrimStart('\', '/')
+            if (-not (Test-Path -LiteralPath (Join-Path (Join-Path $PayloadRoot 'AddIns') $relative))) {
+                throw "Distribution payload is missing the add-in SDK file 'AddIns/$($relative.Replace('\', '/'))' (projects using that SDK could not load): $PayloadRoot"
+            }
+        }
+    }
+}
+
 function RemoveRuntimeWrittenSdkResolverManifest {
     <#
       The app writes SdkResolvers/Microsoft.Build.NuGetSdkResolver/*.xml into its own directory on
@@ -1127,6 +1150,7 @@ function Invoke-MacPayload {
     if ($LASTEXITCODE -ne 0) { throw "deduplicate-runtime-files.sh exited with code $LASTEXITCODE" }
 
     & (Join-Path $repoRoot 'build/verify-own-process-closure.ps1') $bundleAddIns
+    Test-AddinOwnSdksInPayload -PayloadRoot (Join-Path $repoRoot 'OpenDevelop.app/Contents/MacOS')
 
     # Hot Reload is offered only when its addin finds the agent beside itself, so a missing agent
     # fails no build of its own - it just quietly disables the feature. Check for every one.
@@ -1173,6 +1197,7 @@ function Test-LinuxDistributionPayload {
     foreach ($required in 'Sdks/OpenDevelop.Addin.Sdk/Sdk/Sdk.targets', 'SdkResolvers/OpenDevelop.Addin.SdkResolver/OpenDevelop.Addin.SdkResolver.dll', 'OpenDevelop.host-assemblies.txt') {
         if (-not (Test-Path -LiteralPath (Join-Path $PayloadRoot $required))) { throw "Linux distribution payload is missing the Addin SDK file '$required': $PayloadRoot" }
     }
+    Test-AddinOwnSdksInPayload -PayloadRoot $PayloadRoot
     if (-not (Select-String -LiteralPath (Join-Path $PayloadRoot 'OpenDevelop.host-assemblies.txt') -Pattern '^ICSharpCode\.SharpDevelop\.dll$' -Quiet)) {
         throw "Linux distribution payload's OpenDevelop.host-assemblies.txt does not list ICSharpCode.SharpDevelop.dll: $PayloadRoot"
     }
@@ -1736,6 +1761,12 @@ function Invoke-WindowsPayload {
         # The Android debug agents are device-side ELF payloads (Debugger/android/<abi>/*.so) that ship on every
         # platform; every other host-native .so is dropped from the Windows payload.
         $isAndroidDebugAgent = $relative -match '^Debugger[\\/]android[\\/]'
+        # An MSBuild SDK an add-in ships (Sdks/<Name>/Sdk/Sdk.props, Sdk.targets) is found by its folder, not by name
+        # from the application base directory, so the by-name dedup must not strip it just because the host's own
+        # Sdks/OpenDevelop.Addin.Sdk has files of the same names (v6.0.0-rc6 shipped an empty OpenDevelop.Node.Sdk).
+        # A copy of an SDK the host itself carries (Sdks/OpenDevelop.Addin.Sdk) is still deduplicated.
+        $isOwnSdk = $relative -match '(^|[\\/])Sdks[\\/]([^\\/]+)[\\/]' -and
+            -not (Test-Path -LiteralPath (Join-Path $payloadRoot "Sdks/$($Matches[2])"))
         if ($name -like '*.pdb' -or $name -like '*.dylib' -or ($name -like '*.so' -and -not $isAndroidDebugAgent) -or
             $name -like 'LeXtudio.DevFlow.*' -or $name -like 'CliclickSharp*') { continue }
         if ($relative -match '(^|[\\/])(ref|runtimes[\\/](linux|unix|osx))([\\/]|$)') { continue }
@@ -1751,7 +1782,7 @@ function Invoke-WindowsPayload {
         }
         # The agent folder carries its own LICENSE.TXT / THIRD-PARTY-NOTICES.TXT per runtime, whose names collide with the
         # host's files; they are not host copies and must ship beside the agents (build/verify-android-debug-agent.ps1).
-        if ($isAndroidDebugAgent -or -not $hostFiles.Contains($name) -or $isOutOfProcessHost -or $ownProcessDependencies.Contains($file.FullName) -or $alwaysCopyFiles.Contains($file.FullName)) { $file }
+        if ($isAndroidDebugAgent -or $isOwnSdk -or -not $hostFiles.Contains($name) -or $isOutOfProcessHost -or $ownProcessDependencies.Contains($file.FullName) -or $alwaysCopyFiles.Contains($file.FullName)) { $file }
     }
 
     $expectedAddInFiles = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)

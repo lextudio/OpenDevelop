@@ -107,6 +107,17 @@ populate_repo_payload() {
       [[ -n "$name" ]] && always_copy_args+=(--include="/$relative_dir/$name")
     done < "$always_copy_list"
   done < <(find "$repo_root/AddIns" -type f -name '*.alwayscopy' -print0)
+  # An MSBuild SDK an add-in ships (<add-in>/Sdks/<Name>/Sdk/Sdk.props, Sdk.targets) is found by its folder, not by
+  # name from the application base directory, so the basename dedup must not strip it just because the host's own
+  # Sdks/OpenDevelop.Addin.Sdk has files of the same names (v6.0.0-rc6 shipped an empty OpenDevelop.Node.Sdk).
+  # A copy of an SDK the host itself carries is still deduplicated.
+  local sdk_dir sdk_name
+  local sdk_args=()
+  while IFS= read -r -d '' sdk_dir; do
+    sdk_name="$(basename "$sdk_dir")"
+    [[ -d "$src/Sdks/$sdk_name" ]] && continue
+    sdk_args+=(--include="/${sdk_dir#"$repo_root/AddIns/"}/***")
+  done < <(find "$repo_root/AddIns" -mindepth 2 -type d -path '*/Sdks/*' -prune -print0)
 
   if [[ ${#keep_args[@]} -eq 0 ]]; then
     echo "build-application-bundle.sh: no out-of-process add-in program found under $repo_root/AddIns" >&2
@@ -137,6 +148,7 @@ populate_repo_payload() {
     --exclude 'DisplayBindings/StrideGameStudio/***' \
     "${keep_args[@]}" \
     ${always_copy_args[@]+"${always_copy_args[@]}"} \
+    ${sdk_args[@]+"${sdk_args[@]}"} \
     --exclude-from "$exclude_file" \
     "$repo_root/AddIns/" "$macos/AddIns/"
 
