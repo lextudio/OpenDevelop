@@ -307,16 +307,27 @@ namespace OpenDevelop.Extensibility.Editor
 			get {
 				if (lineStarts != null)
 					return lineStarts;
-				var starts = new List<int> { 0 };
+				// Count first, then fill one array of the right size: a snapshot is made per request, and a growing list
+				// copied into an array allocated about three times the table for every one.
 				string text = Text;
+				int count = 1;
 				for (int i = 0; i < text.Length; i++) {
 					char c = text[i];
 					if (c == '\r' && i + 1 < text.Length && text[i + 1] == '\n')
 						i++;
 					if (c == '\r' || c == '\n')
-						starts.Add(i + 1);
+						count++;
 				}
-				return lineStarts = starts.ToArray();
+				var starts = new int[count];
+				int line = 1;
+				for (int i = 0; i < text.Length; i++) {
+					char c = text[i];
+					if (c == '\r' && i + 1 < text.Length && text[i + 1] == '\n')
+						i++;
+					if (c == '\r' || c == '\n')
+						starts[line++] = i + 1;
+				}
+				return lineStarts = starts;
 			}
 		}
 
