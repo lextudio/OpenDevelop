@@ -52,7 +52,8 @@ namespace ICSharpCode.ILSpyAddIn
 		internal bool IsDecompilationDone => decompilationFinished;
 		
 		readonly CodeEditor codeEditor = new CodeEditor();
-		readonly CancellationTokenSource cancellation = new CancellationTokenSource();
+		CancellationTokenSource cancellation = new CancellationTokenSource();
+		ICSharpCode.ILSpy.LanguageService languageService;
 		IReadOnlyDictionary<string, TextLocation> memberLocations = new Dictionary<string, TextLocation>();
 		IReadOnlyList<DecompiledReferenceSpan> references = Array.Empty<DecompiledReferenceSpan>();
 		IReadOnlyDictionary<string, DecompiledMethodDebugInfo> debugSymbols;
@@ -81,6 +82,13 @@ namespace ICSharpCode.ILSpyAddIn
 				? "[" + ResourceService.GetString("ILSpy.ModuleTab") + "]"
 				: "[" + ReflectionHelper.SplitTypeParameterCountFromReflectionName(typeName.Type.Name) + "]";
 
+			// Follow the Assemblies toolbar's language (C#, IL, ...): this document shows a single
+			// type, so it re-decompiles itself when the language changes, whether or not the type is
+			// the tree's current selection (it may have come from search or Go to Definition).
+			if (IlSpyWorkspaceHost.IsInitialized) {
+				languageService = IlSpyWorkspaceHost.LanguageService;
+				languageService.PropertyChanged += LanguageService_PropertyChanged;
+			}
 			this.DecompilationTask = InitializeView();
 			
 			SD.BookmarkManager.BookmarkRemoved += BookmarkManager_Removed;
@@ -115,7 +123,7 @@ namespace ICSharpCode.ILSpyAddIn
 		/// <see cref="NavigateToDecompiledEntityService"/> actually await readiness instead of
 		/// polling <c>Document.Text</c> (doc/technotes/ilspy.md "Unify C# document hosting").
 		/// </summary>
-		public System.Threading.Tasks.Task DecompilationTask { get; }
+		public System.Threading.Tasks.Task DecompilationTask { get; private set; }
 
 		/// <summary>Method debug info (IL-offset sequence points) of the finished decompile; null until then or when it failed.</summary>
 		public IReadOnlyDictionary<string, DecompiledMethodDebugInfo> DebugSymbols { get { return debugSymbols; } }
@@ -125,6 +133,8 @@ namespace ICSharpCode.ILSpyAddIn
 		public override void Dispose()
 		{
 			cancellation.Cancel();
+			if (languageService != null)
+				languageService.PropertyChanged -= LanguageService_PropertyChanged;
 			codeEditor.PrimaryTextEditor.PreviewMouseDown -= OnPreviewMouseDown;
 			codeEditor.Dispose();
 			SD.BookmarkManager.BookmarkAdded -= BookmarkManager_Added;
@@ -176,23 +186,49 @@ namespace ICSharpCode.ILSpyAddIn
 		#endregion
 		
 		#region Decompilation
+		void LanguageService_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+		{
+			if (e.PropertyName is not (nameof(ICSharpCode.ILSpy.LanguageService.Language) or nameof(ICSharpCode.ILSpy.LanguageService.LanguageVersion)))
+				return;
+			// A newer decompile replaces the one in flight; keep the caret where the reader was.
+			cancellation.Cancel();
+			cancellation = new CancellationTokenSource();
+			if (decompilationFinished) {
+				jumpToMemberKeyWhenDecompilationFinished = null;
+				jumpToEntityIdStringWhenDecompilationFinished = null;
+				jumpToLineWhenDecompilationFinished = Line;
+				jumpToColumnWhenDecompilationFinished = Column;
+			}
+			decompilationFinished = false;
+			DecompilationTask = InitializeView();
+		}
+
 		async System.Threading.Tasks.Task InitializeView()
 		{
+			var token = cancellation.Token;
+			// Read on the UI thread: the language service and settings belong to the hosted ILSpy.
+			var language = languageService?.Language;
+			ICSharpCode.ILSpy.DecompilationOptions options = null;
+			if (language != null) {
+				var settings = IlSpyWorkspaceHost.SettingsService;
+				options = new ICSharpCode.ILSpy.DecompilationOptions(languageService.LanguageVersion, settings.DecompilerSettings, settings.DisplaySettings);
+			}
 			try {
 				var result = await System.Threading.Tasks.Task.Run(
-					() => ILSpyDecompilerService.DecompileType(DecompiledTypeName, cancellation.Token),
-					cancellation.Token);
+					() => ILSpyDecompilerService.DecompileType(DecompiledTypeName, language, options, token),
+					token);
+				if (token.IsCancellationRequested)
+					return;
 				memberLocations = result.MemberLocations;
 				references = result.References;
 				debugSymbols = result.DebugSymbols;
+				ApplyHighlighting(language);
 				OnDecompilationFinished(result.Output);
 			} catch (OperationCanceledException) {
 				// ignore cancellation
 			} catch (Exception ex) {
-				if (cancellation.IsCancellationRequested) {
-					SD.MessageService.ShowException(ex);
+				if (token.IsCancellationRequested)
 					return;
-				}
 				SD.AnalyticsMonitor.TrackException(ex);
 				
 				StringWriter writer = new StringWriter();
@@ -203,6 +239,21 @@ namespace ICSharpCode.ILSpyAddIn
 			}
 		}
 		
+		// The editor's own file name picks the TextMate grammar and content type, so a document showing
+		// IL names itself ".il" there; PrimaryFileName (the document's identity) keeps the ".cs" name
+		// that navigation and layout persistence key on.
+		void ApplyHighlighting(ICSharpCode.ILSpy.Language language)
+		{
+			var fileName = DecompiledTypeName.ToFileName();
+			string extension = language?.SyntaxHighlightingExtension;
+			if (!string.IsNullOrEmpty(extension) && !string.Equals(extension, ".cs", StringComparison.OrdinalIgnoreCase)) {
+				string name = fileName.ToString();
+				fileName = FileName.Create(name.Substring(0, name.Length - ".cs".Length) + extension);
+			}
+			if (codeEditor.FileName != fileName)
+				codeEditor.FileName = fileName;
+		}
+
 		void OnDecompilationFinished(string output)
 		{
 			if (cancellation.IsCancellationRequested)

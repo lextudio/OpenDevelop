@@ -6600,6 +6600,61 @@ EndGlobal
         return snippet;
     }
 
+    // A type opened from Search is a document of its own (DecompiledViewContent), not the selection document the
+    // member case in OpenAssembly_ShowsIlSpyPadsWithRealContent uses; picking IL must change it too, and C# must
+    // bring it back (reported on rc6: the page stayed C#).
+    [Fact]
+    public async Task IlSpyLanguage_SwitchesASingleTypeDocumentToIlAndBack()
+    {
+        var assemblyPath = System.IO.Path.Combine(
+            System.IO.Path.GetDirectoryName(_app.DebugTestProjectPath)!, "bin", "Debug", "net10.0", "DebugTestApp.dll");
+        Assert.True(System.IO.File.Exists(assemblyPath),
+            $"Expected the DebugTestApp fixture to already be built at {assemblyPath} (see prerequisites)");
+        var openResult = await _app.InvokeAsync("od.ilspy.open-assembly", assemblyPath);
+        Assert.True(openResult.GetProperty("opened").GetBoolean(), $"Failed to open {assemblyPath} in ILSpy");
+
+        var beforeLanguage = await _app.InvokeAsync("od.ilspy.toolbar-combos", "", "");
+        string originalLanguage = beforeLanguage.GetProperty("combos").EnumerateArray()
+            .First(c => c.GetProperty("type").GetString() == "IlSpyLanguageComboBox")
+            .GetProperty("selectedItem").GetString()!;
+        try
+        {
+            // The toolbar's language list fills once the hosted ILSpy has loaded its languages.
+            JsonElement toCSharp = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                toCSharp = await _app.InvokeAsync("od.ilspy.toolbar-combos", "Language", "C#");
+                return toCSharp.GetProperty("success").GetBoolean();
+            }, TimeSpan.FromSeconds(30)), "Could not pick C# in the language dropdown: " + toCSharp);
+
+            var search = await _app.InvokeAsync("od.ilspy.search", "t:Program");
+            Assert.True(search.GetProperty("success").GetBoolean(), ErrorOf(search));
+            Assert.True(search.GetProperty("count").GetInt32() >= 1, search.ToString());
+            var activate = await _app.InvokeAsync("od.ilspy.search-activate", 0);
+            Assert.True(activate.GetProperty("success").GetBoolean(), ErrorOf(activate));
+            await WaitForDecompiledTextAsync(
+                text => text.Contains("static class Program", StringComparison.Ordinal),
+                "the type document to show Program in C#");
+
+            var toIl = await _app.InvokeAsync("od.ilspy.toolbar-combos", "Language", "IL");
+            Assert.True(toIl.GetProperty("success").GetBoolean(), ErrorOf(toIl));
+            var il = await WaitForDecompiledTextAsync(
+                text => text.Contains(".class private auto ansi abstract sealed beforefieldinit DebugTestApp.Program", StringComparison.Ordinal),
+                "the type document to switch to IL");
+            Assert.DoesNotContain("static class Program", il);
+
+            var back = await _app.InvokeAsync("od.ilspy.toolbar-combos", "Language", "C#");
+            Assert.True(back.GetProperty("success").GetBoolean(), ErrorOf(back));
+            await WaitForDecompiledTextAsync(
+                text => text.Contains("static class Program", StringComparison.Ordinal) && !text.Contains(".class ", StringComparison.Ordinal),
+                "the type document to switch back to C#");
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.ilspy.toolbar-combos", "Language", originalLanguage);
+        }
+    }
+
     // ILSpy's Search button is an OpenDevelop.Extensibility Command (IlSpyHostCommand): a plain toolbar button that enables
     // itself once the hosted ILSpy is initialized, and activates ILSpy's Search pane when clicked.
     [Fact]

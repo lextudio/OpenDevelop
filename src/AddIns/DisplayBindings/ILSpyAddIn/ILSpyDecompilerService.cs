@@ -139,6 +139,17 @@ namespace ICSharpCode.ILSpyAddIn
 	public static class ILSpyDecompilerService
 	{
 		public static DecompiledTypeResult DecompileType(DecompiledTypeReference name, CancellationToken cancellationToken = default(CancellationToken))
+			=> DecompileType(name, null, null, cancellationToken);
+
+		/// <summary>
+		/// Decompiles <paramref name="name"/> in <paramref name="language"/>, the language picked in the
+		/// Assemblies toolbar. C# (or no language) goes through the dedicated C# pipeline below, which
+		/// also produces debug symbols; any other language (IL, IL with C#, ...) writes through that
+		/// language's own <c>DecompileType</c>/<c>DecompileAssembly</c>, the way ILSpy's own text view
+		/// does, so a document opened for a single type shows what the toolbar says. Those languages
+		/// give no debug symbols, so stepping into such a document does not move its caret.
+		/// </summary>
+		public static DecompiledTypeResult DecompileType(DecompiledTypeReference name, ICSharpCode.ILSpy.Language language, ICSharpCode.ILSpy.DecompilationOptions options, CancellationToken cancellationToken = default(CancellationToken))
 		{
 			if (name == null)
 				throw new ArgumentNullException("name");
@@ -147,6 +158,11 @@ namespace ICSharpCode.ILSpyAddIn
 
 			using (DebugTimer.Time("DecompileType: " + name.ToFileName())) {
 				cancellationToken.ThrowIfCancellationRequested();
+				if (language != null && options != null && !(language is ICSharpCode.ILSpy.CSharpLanguage)) {
+					var languageResult = DecompileWithLanguage(name, language, options, cancellationToken);
+					if (languageResult != null)
+						return languageResult;
+				}
 				var settings = new DecompilerSettings();
 				var decompiler = CreateDecompiler(name.AssemblyFile, settings);
 				var syntaxTree = name.IsWholeModule
@@ -234,6 +250,38 @@ namespace ICSharpCode.ILSpyAddIn
 				new Dictionary<string, DecompiledMethodDebugInfo>(), output.References);
 		}
 
+		// Null when the assembly is not loaded in the hosted ILSpy list (no type system to hand the
+		// language) or the type is not found there; the caller then falls back to C#.
+		static DecompiledTypeResult DecompileWithLanguage(DecompiledTypeReference name, ICSharpCode.ILSpy.Language language, ICSharpCode.ILSpy.DecompilationOptions options, CancellationToken cancellationToken)
+		{
+			var loadedAssembly = FindLoadedAssembly(name.AssemblyFile);
+			if (loadedAssembly == null)
+				return null;
+			options.CancellationToken = cancellationToken;
+			var output = new ReferenceTrackingTextOutput();
+			output.IndentationString = options.DecompilerSettings.CSharpFormattingOptions.IndentationString;
+			if (name.IsWholeModule) {
+				language.DecompileAssembly(loadedAssembly, output, options);
+			} else {
+				var module = loadedAssembly.GetMetadataFileOrNull();
+				var typeSystem = module == null ? null : ICSharpCode.ILSpy.ExtensionMethods.GetTypeSystemWithCurrentOptionsOrNull(module, IlSpyWorkspaceHost.SettingsService, IlSpyWorkspaceHost.AssemblyTreeModel.CurrentLanguageVersion);
+				var type = typeSystem == null ? null : ICSharpCode.Decompiler.TypeSystem.TypeSystemExtensions.GetTypeDefinition(typeSystem.MainModule, new DecompilerFullTypeName(name.Type.ReflectionName));
+				if (type == null)
+					return null;
+				language.DecompileType(type, output, options);
+			}
+			return new DecompiledTypeResult(output.ToString(), output.MemberLocations,
+				new Dictionary<string, DecompiledMethodDebugInfo>(), output.References);
+		}
+
+		static ICSharpCode.ILSpyX.LoadedAssembly FindLoadedAssembly(FileName assemblyFile)
+		{
+			return IlSpyWorkspaceHost.IsInitialized
+				? IlSpyWorkspaceHost.AssemblyTreeModel.AssemblyList.GetAssemblies()
+					.FirstOrDefault(a => string.Equals(a.FileName, assemblyFile.ToString(), StringComparison.OrdinalIgnoreCase))
+				: null;
+		}
+
 		// A bare `new CSharpDecompiler(fileName, settings)` builds its own from-scratch
 		// UniversalAssemblyResolver with no target-framework/search-path context, so it fails to
 		// resolve framework references (e.g. "Failed to resolve assembly: System.Runtime") for any
@@ -248,10 +296,7 @@ namespace ICSharpCode.ILSpyAddIn
 		// used standalone, outside the tree-hosted workflow).
 		static CSharpDecompiler CreateDecompiler(FileName assemblyFile, DecompilerSettings settings)
 		{
-			var loadedAssembly = IlSpyWorkspaceHost.IsInitialized
-				? IlSpyWorkspaceHost.AssemblyTreeModel.AssemblyList.GetAssemblies()
-					.FirstOrDefault(a => string.Equals(a.FileName, assemblyFile.ToString(), StringComparison.OrdinalIgnoreCase))
-				: null;
+			var loadedAssembly = FindLoadedAssembly(assemblyFile);
 			var module = loadedAssembly?.GetMetadataFileOrNull();
 			if (module == null)
 				return new CSharpDecompiler(assemblyFile, settings);
