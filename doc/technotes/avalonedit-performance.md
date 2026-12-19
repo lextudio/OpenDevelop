@@ -342,6 +342,29 @@ the session store; the CSV export; the heap report's retained sizes and retainer
 heap captures. Not tried: the views on screen (flame graph, ring, timeline selection), launch and
 project profiling, memory dumps, the heap contents scan.
 
+### Typing in a small file after these changes: what is left is rendering
+
+`Small0.cs` (39 KB) in the PerfLib solution, Debug build, 20 keys 1.5 s apart, `dotnet-trace` CPU
+capture read with `od.profiler.insights.file`. The typing call itself takes 6-20 ms. Of the samples:
+
+- 73% are on the UI thread, and 46% of all samples are under the window's render callback
+  (`ViewImplementationBase.DoRender`), not in the editor or the language features.
+- 38% of all samples are `BulkMoveWithWriteBarrier` (copying memory). A third of that comes from
+  `PortableGeometryOperationsBridge.Export` -> `StreamGeometry.GetAsPathGeometry` ->
+  `PathGeometry.ParsePathGeometryData`, and a quarter from `VisualStateSnapshotBuilder.ToSnapshot`.
+- The first is reached every frame from `DrawingGroup.TryGetPortableDrawingGroupState`: the
+  invalidation tracker asks each drawing group (every vector icon of the window) for its bounds,
+  each bounds query exported the geometry again, and the new path object missed the converter's
+  cache (`WpfPortablePathGeometryConverter.s_pathCache` is keyed by the path object). LibreWPF
+  `dc489587e` keeps the export of a frozen geometry (parsed icon geometries are frozen). Committed
+  locally, not published, and its effect in the IDE is not measured yet.
+- AvalonEdit's own part (`BuildVisualLine`, `ArrangeOverride`, `AddBlockAdornments`) is about 12%.
+
+**Idle.** With one small file open and nothing happening the process uses about 890 ms of CPU per
+10 s (9% of a core). The capture shows the native window loop (`ProGpuWpfWindowHost.DoEvents`, 47%
+of the running samples) and the per-frame `VisualStateSnapshotBuilder.ToSnapshot`: a frame is
+produced for the caret blink and snapshots the whole visual tree. This is improvement 21.
+
 ## Memory per open document
 
 ### A small C# file
