@@ -2917,7 +2917,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>XSLT を実行(&amp;T)</value>
   </data>
   <data name="ICSharpCode.XmlEditor.SelectXmlSchema.DialogTitle" xml:space="preserve">
-    <value>Xmlスキーマを選択</value>
+    <value>XML スキーマを選択</value>
   </data>
   <data name="ICSharpCode.XmlEditor.ValidateXmlMenuLabel" xml:space="preserve">
     <value>XML を検証(&amp;V)</value>
@@ -2956,7 +2956,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>スキーマ '{0}' にはターゲット名前空間がありません。</value>
   </data>
   <data name="ICSharpCode.XmlEditor.XmlSchemasPanel.Title" xml:space="preserve">
-    <value>Xmlスキーマ</value>
+    <value>XML スキーマ</value>
   </data>
   <data name="ICSharpCode.XmlEditor.XmlSchemasPanel.UnableToAddSchema" xml:space="preserve">
     <value>スキーマを追加することが出来ません。</value>
@@ -3790,7 +3790,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>XML ファイル (*.xml)</value>
   </data>
   <data name="SharpDevelop.FileFilter.XmlSchemaFiles" xml:space="preserve">
-    <value>Xmlスキーマファイル (*.xsd)</value>
+    <value>XML スキーマ ファイル (*.xsd)</value>
   </data>
   <data name="SharpDevelop.FileFilter.XslFiles" xml:space="preserve">
     <value>XSL ファイル</value>
@@ -8237,19 +8237,19 @@ SharpDevelop 2 ではリソースのコンパイル方法が異なり、リソ�
     <value>すべてのブレークポイントを削除</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.ApplyHotReload" xml:space="preserve">
-    <value>Hot Reload の変更を適用</value>
+    <value>コード変更の適用</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.SaveForHotReload" xml:space="preserve">
-    <value>Hot Reload のために保存</value>
+    <value>保存してホット リロード</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StopHotReload" xml:space="preserve">
-    <value>Hot Reload を停止</value>
+    <value>ホット リロードを停止</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StartHotReload" xml:space="preserve">
-    <value>Hot Reload を開始</value>
+    <value>ホット リロードを開始</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StartHotReload.Description" xml:space="preserve">
-    <value>Hot Reload を有効にしてアプリケーションを開始します。</value>
+    <value>ホット リロードを有効にしてアプリケーションを開始します。</value>
   </data>
   <data name="XML.MainMenu.EditMenu.Insert" xml:space="preserve">
     <value>挿入(&amp;I)</value>

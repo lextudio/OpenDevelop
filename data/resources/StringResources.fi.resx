@@ -1578,7 +1578,7 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
     <value>VisualBasic asetukset</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditorOptionsText" xml:space="preserve">
-    <value>Editorien Asetukset</value>
+    <value>Tekstieditori</value>
   </data>
   <data name="Dialog.Options.IDEOptions.ToolsOptionsText" xml:space="preserve">
     <value>Työkalu Asetukset</value>

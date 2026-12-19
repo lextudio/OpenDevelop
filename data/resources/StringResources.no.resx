@@ -2138,7 +2138,7 @@ Eksempler: "120", "MainClass", "Main.cs, 120".</value>
     <value>VB-spesifikke alternativer</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditorOptionsText" xml:space="preserve">
-    <value>Tekstbehandler</value>
+    <value>Tekstredigeringsprogram</value>
   </data>
   <data name="Dialog.Options.IDEOptions.ToolsOptionsText" xml:space="preserve">
     <value>Verktøy</value>
