@@ -365,6 +365,62 @@ capture read with `od.profiler.insights.file`. The typing call itself takes 6-20
 of the running samples) and the per-frame `VisualStateSnapshotBuilder.ToSnapshot`: a frame is
 produced for the caret blink and snapshots the whole visual tree. This is improvement 21.
 
+### Typing with the solution open: every frame compiles the whole scene
+
+Measured on 2026-12-19: `Small7.cs` in the PerfLib solution (OpenLens on), Debug build, AvalonEdit
+6.3.1.131, the LibreWPF source after `6a444328a` overlaid with `dev-overlay.sh`, keys typed 0.25 s
+apart. Frames and scene-cache counts come from `od.render.activity`, CPU shares from a
+`dotnet-trace` sample capture (90 keys) read per UI-thread stack.
+
+**Content that draws the same as before.** About 110 `RenderClose` calls happen per key. About 28 of
+them hand over render data that is byte for byte what the visual already had: the line number,
+folding, icon bar and change marker margins and the selection and caret layers each render again
+about 4.6 times per key, unchanged. Two thirds of these also name the same resource objects; the
+rest differ only in a new `TranslateTransform` or `PathGeometry` with equal values. Keeping the old
+content when the new one is identical (same bytes, same resource objects, as WPF NT's
+`RenderDataDiff` does for equal records) was tried in `UIElement.RenderClose` and
+`DrawingVisual.RenderClose`. With an A/B switch the 30-key window presented 129 and 127 frames
+without it and 127 and 114 with it, and allocation did not drop: within the noise. It was not
+committed. The reason is below: the whole-scene compile and the hit-test rebuild cost the same with one changed visual
+as with many; only the replay of the changed branches grows with what changed.
+
+**Why every frame costs the same.** All frames report `scene cache miss: Root version changed` and
+`page refused: GPU hit testing active`. ProGPU can keep each unchanged visual's compiled vertices
+and draw calls as an incremental scene page and replay it (`Compositor.IncrementalPages.cs`), but:
+
+1. `CanUseIncrementalScenePage` refuses every page while `CompositorOptions.EnableGpuHitTesting` is
+   on, because a page holds draw data only, not the hit-test primitives the compile also produces.
+   LibreWPF keeps it on: its mouse input asks the compositor's GPU hit-test index for the element
+   under the pointer (`PortablePresentationSource.TryHitTestOverride`, LibreWPF `cafdafb30`) instead
+   of WPF's own CPU hit test. ProGPU's WinUI and Avalonia hosts turn it off and hit-test on the CPU.
+2. With GPU hit testing switched off for an experiment, every page was still refused, now as
+   `Commands are not incremental-page owned`: a page needs a visual that implements
+   `IIncrementalRenderCommandCache`. ProGPU's Avalonia and WinUI visuals do; LibreWPF's retained
+   visuals do not. LibreWPF has never used incremental pages.
+
+So any change, a typed character or a caret blink, makes the frame compile every visible visual
+again and rebuild the hit-test primitives and index.
+
+| UI-thread share while typing (of the samples not waiting) | |
+|---|---:|
+| The window's render callback (`ProGpuWpfWindowHost.OnRender`) | 48% |
+| of which the whole-scene compile (`Compositor.CompileVisualTree`) | 19% |
+| of which replaying the changed WPF branches into the retained scene | 18% |
+| Layout | 13% |
+| Hit-test primitives and index | about 1% |
+
+The UI thread was busy (not waiting) for about 3.1 s over the 90 keys, about 35 ms per key, so the
+whole-scene compile is about 6-7 ms per key.
+
+Hit testing costs little CPU but much allocation: the per-frame hit-test primitive and path
+segment arrays and index (`GpuHitTestIndex.Build`), and a new triangle `PathGeometry` for every
+stroke join (`RenderCommandGeometryCache.CreateTrianglePath`), are about 18% of what is allocated
+while typing; the compile's `RenderCommand[]` rentals are another 9%. These are improvements 22
+and 23.
+
+The same capture also shows AvalonEdit's `FoldingMargin` creating about 23 new
+`FoldingMarginMarker` elements per key instead of reusing the ones it has (improvement 24).
+
 ## Memory per open document
 
 ### A small C# file
@@ -679,6 +735,9 @@ Gain and risk are estimates unless a measurement is named.
 | 19 | Search panel: debounce re-search on text change, search the rope instead of `document.Text`, store offsets instead of `Match` objects. | AvalonEdit | Typing with the search panel open in a large file (code audit; not measured). | Low to medium. |
 | 20 | Map font files instead of reading them into arrays; load system fallback fonts on demand. | LibreWPF | L4: about 92 MB after fallback fonts are used. | Medium. |
 | 21 | Render only what changed: do not replay the whole visual tree, export path geometries again and snapshot every visual's state for each frame. | LibreWPF / ProGPU | About 190 ms of CPU and up to 300 MB of allocation per key in the Profiler captures; 62% of UI-thread time while typing after improvement 2. | High: the core of the renderer; needs its own investigation. |
+| 22 | Hit-test allocations: let `GpuHitTestIndex.Build` reuse the previous frame's arrays, and stroke joins add their triangles without a new `PathGeometry` each. | ProGPU | About 18% of the allocation while typing (see "Typing with the solution open"); little CPU. | Low. |
+| 23 | Incremental scene pages for LibreWPF: its retained visuals implement `IIncrementalRenderCommandCache`, and either pages carry their hit-test primitives or LibreWPF's input uses WPF's CPU hit test as the WinUI and Avalonia hosts do. | LibreWPF and ProGPU | Most of the whole-scene compile (19% of UI-thread time while typing, about 6-7 ms per key derived from that share) and its `RenderCommand[]` allocation. | High: pointer hit-test correctness; the CPU route reverses a design decision of the ProGPU port. |
+| 24 | `FoldingMargin` reuses its `FoldingMarginMarker` elements instead of creating new ones whenever the visual lines change. | AvalonEdit | About 23 fewer elements created, laid out and replayed per key. | Low. |
 
 Suggested order: 2, 5 and 9 are small OpenDevelop changes with the largest measured effect. 1 and
 11 need an AvalonEdit publish and remove the crash on long lines. 3 (or 4 as the editor-side
