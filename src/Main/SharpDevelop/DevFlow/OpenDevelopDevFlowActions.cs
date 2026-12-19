@@ -4445,6 +4445,56 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			return JsonSerializer.Serialize(new { success = true, count = lines.Length, lines });
 		}
 
+		[DevFlowAction("od.editor.line-builds", Description = "How much text the active editor formats: over the given milliseconds (default 3000) the number of visual lines AvalonEdit built anew (lines on screen after a pass that were not on screen before it), the number of passes that built any, the number of lines on screen, and the builds per document line. Typing one character should build the changed line; a count near the number of lines on screen per key means something redraws the whole view. Call it, type while it waits, and read the result.")]
+		public static async Task<string> GetEditorLineBuilds(string milliseconds)
+		{
+			var period = TimeSpan.FromMilliseconds(int.TryParse(milliseconds, out var ms) && ms > 0 ? Math.Min(ms, 30000) : 3000);
+			var dispatcher = System.Windows.Application.Current.Dispatcher;
+			ICSharpCode.AvalonEdit.Rendering.TextView textView = null;
+			var perLine = new Dictionary<int, int>();
+			// A visual line is built once and kept until it is invalidated: a line object that was not there after the
+			// previous pass was built in this one.
+			var known = new HashSet<object>(ReferenceEqualityComparer.Instance);
+			int builds = 0, passes = 0;
+			EventHandler onChanged = (s, e) => {
+				if (!textView.VisualLinesValid) return;
+				var current = textView.VisualLines;
+				bool any = false;
+				foreach (var line in current) {
+					if (known.Contains(line)) continue;
+					any = true;
+					builds++;
+					int number = line.FirstDocumentLine.LineNumber;
+					perLine[number] = perLine.TryGetValue(number, out var n) ? n + 1 : 1;
+				}
+				if (any) passes++;
+				known.Clear();
+				foreach (var line in current) known.Add(line);
+			};
+			dispatcher.Invoke(() => {
+				var control = SD.Workbench.ActiveViewContent?.Control as System.Windows.DependencyObject;
+				textView = FindVisualDescendant<ICSharpCode.AvalonEdit.TextEditor>(control)?.TextArea?.TextView;
+				if (textView == null) return;
+				if (textView.VisualLinesValid)
+					foreach (var line in textView.VisualLines) known.Add(line);
+				textView.VisualLinesChanged += onChanged;
+			});
+			if (textView == null)
+				return JsonSerializer.Serialize(new { success = false, error = "The active view has no AvalonEdit TextView" });
+			await Task.Delay(period);
+			return dispatcher.Invoke(() => {
+				textView.VisualLinesChanged -= onChanged;
+				return JsonSerializer.Serialize(new {
+					success = true,
+					milliseconds = (int)period.TotalMilliseconds,
+					lineBuilds = builds,
+					buildPasses = passes,
+					linesOnScreen = textView.VisualLinesValid ? textView.VisualLines.Count : -1,
+					buildsPerLine = perLine.OrderByDescending(p => p.Value).ThenBy(p => p.Key).Take(40).ToDictionary(p => p.Key.ToString(), p => p.Value),
+				});
+			});
+		}
+
 		[DevFlowAction("od.file.foldings", Description = "Inspect an open file's AvalonEdit folding state: whether the FoldingMargin indicator (the clickable +/- gutter strip) is actually installed in the editor's left margins, whether a FoldingManager service is registered on the TextView at all, and the real list of foldings it currently knows about (as line ranges). Used to verify folding indicators actually appear when a file is opened, not just that a fold *would* be computed correctly.")]
 		public static string GetFoldings(string path)
 		{
