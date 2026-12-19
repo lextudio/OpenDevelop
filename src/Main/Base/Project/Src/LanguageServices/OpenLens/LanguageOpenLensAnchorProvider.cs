@@ -44,10 +44,11 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.OpenLens
 			var outline = await languageService.GetDocumentOutlineAsync(context.DocumentId, cancellationToken).ConfigureAwait(false);
 
 			var results = new List<OpenLensAnchor>();
+			var used = new Dictionary<string, int>();
 			foreach (var type in outline) {
-				AddAnchor(results, context, type, symbolKey: type.Name);
+				AddAnchor(results, used, context, type, symbolKey: type.Name);
 				foreach (var member in type.Children)
-					AddAnchor(results, context, member, symbolKey: type.Name + "." + member.Name);
+					AddAnchor(results, used, context, member, symbolKey: type.Name + "." + member.Name);
 			}
 			LanguageOpenLensProvider.RecordDiscovery(context.FileName, outline.Count, results.Count);
 			return results;
@@ -60,10 +61,20 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.OpenLens
 		// same tradeoff doc §17.2 already accepts for reference counts; getting a true assembly-
 		// qualified name would mean threading the type's namespace through from Roslyn, which
 		// DocumentOutlineNode doesn't carry today.
-		static void AddAnchor(List<OpenLensAnchor> results, OpenLensDocumentContext context, DocumentOutlineNode declaration, string symbolKey)
+		//
+		// AnchorId is what the editor keys a row's items by, so it has to be unique within the file: with the member
+		// name alone, nine classes that each declare a field "factor" were one anchor, and every such row showed all
+		// nine classes' lenses. It is the kind and the symbol key, and a repeat (an overload, a same-named type in
+		// another namespace) gets its ordinal. No offset goes into it: the id has to survive edits above the member.
+		static void AddAnchor(List<OpenLensAnchor> results, Dictionary<string, int> used, OpenLensDocumentContext context, DocumentOutlineNode declaration, string symbolKey)
 		{
+			string anchorId = declaration.Kind + ":" + symbolKey;
+			used.TryGetValue(anchorId, out int repeats);
+			used[anchorId] = repeats + 1;
+			if (repeats > 0)
+				anchorId += "#" + (repeats + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
 			results.Add(new OpenLensAnchor(
-				AnchorId: declaration.Kind + ":" + declaration.Name,
+				AnchorId: anchorId,
 				DocumentId: context.DocumentId,
 				Range: new OpenLensRange(declaration.Span),
 				Kind: ToAnchorKind(declaration.Kind),

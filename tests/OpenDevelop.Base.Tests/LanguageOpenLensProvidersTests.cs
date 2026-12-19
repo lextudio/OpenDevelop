@@ -121,10 +121,28 @@ public class LanguageOpenLensProvidersTests : IDisposable
 
 		var anchors = await provider.GetAnchorsAsync(Context(), requestedRange: null, CancellationToken.None);
 
-		Assert.Equal(new[] { "Class:Foo", "Method:Bar", "Property:Baz" }, anchors.Select(a => a.AnchorId));
+		Assert.Equal(new[] { "Class:Foo", "Method:Foo.Bar", "Property:Foo.Baz" }, anchors.Select(a => a.AnchorId));
 		Assert.Equal(OpenLensAnchorKind.Type, anchors[0].Kind);
 		Assert.Equal(OpenLensAnchorKind.Method, anchors[1].Kind);
 		Assert.Equal(OpenLensAnchorKind.Property, anchors[2].Kind);
+	}
+
+	[Fact]
+	public async Task GetAnchorsAsync_GivesSameNamedMembersOfDifferentTypesAndOverloadsTheirOwnIds()
+	{
+		// One id for two declarations puts both declarations' lenses on each of their rows.
+		languageService.Outline = new[] {
+			Node("Class", "A", children: new[] { Node("Field", "factor", line: 2), Node("Method", "Run", line: 3), Node("Method", "Run", line: 4) }),
+			Node("Class", "B", line: 6, children: new[] { Node("Field", "factor", line: 7) }),
+		};
+		var provider = new LanguageOpenLensAnchorProvider("CSharp", ".cs");
+
+		var anchors = await provider.GetAnchorsAsync(Context(), requestedRange: null, CancellationToken.None);
+
+		Assert.Equal(
+			new[] { "Class:A", "Field:A.factor", "Method:A.Run", "Method:A.Run#2", "Class:B", "Field:B.factor" },
+			anchors.Select(a => a.AnchorId));
+		Assert.Equal(anchors.Count, anchors.Select(a => a.AnchorId).Distinct().Count());
 	}
 
 	[Fact]
