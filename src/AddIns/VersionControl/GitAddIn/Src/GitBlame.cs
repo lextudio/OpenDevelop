@@ -66,12 +66,22 @@ namespace ICSharpCode.GitAddIn
 		const int MaxCachedFiles = 64;
 
 		// Lazy: a racing AddOrUpdate may build an entry it throws away, which must not start a process.
-		sealed record CacheEntry(string Stamp, AsyncLazy<GitBlameLine[]> Lines);
+		sealed record CacheEntry(BlameStamp Stamp, AsyncLazy<GitBlameLine[]> Lines);
+
+		readonly record struct BlameStamp(long FileTicks, long FileLength, long IndexTicks, long HeadLogTicks);
+
+		// The paths StampOf watches, per working copy root: found once instead of on every lens of every pass.
+		sealed record GitPaths(string Index, string HeadLog);
 
 		static readonly ConcurrentDictionary<string, CacheEntry> cache = new(StringComparer.Ordinal);
+		static readonly ConcurrentDictionary<string, GitPaths> gitPathsByRoot = new(StringComparer.Ordinal);
 
 		/// <summary>Forgets every file's blame; the next request runs <c>git blame</c> again.</summary>
-		public static void ClearCache() => cache.Clear();
+		public static void ClearCache()
+		{
+			cache.Clear();
+			gitPathsByRoot.Clear();
+		}
 
 		/// <summary>
 		/// Returns who last touched <paramref name="line"/> (1-based) of <paramref name="fileName"/>,
@@ -84,8 +94,7 @@ namespace ICSharpCode.GitAddIn
 			string wcRoot = Git.FindWorkingCopyRoot(fileName);
 			if (wcRoot == null)
 				return null;
-			string stamp = StampOf(wcRoot, fileName);
-			if (stamp == null)
+			if (StampOf(wcRoot, fileName) is not BlameStamp stamp)
 				return null;
 			CacheEntry entry = cache.AddOrUpdate(fileName,
 				_ => new CacheEntry(stamp, new AsyncLazy<GitBlameLine[]>(() => BlameFileAsync(wcRoot, fileName), null)),
@@ -108,26 +117,23 @@ namespace ICSharpCode.GitAddIn
 		// What the blame of the file depends on: the file on disk, the index (a stage, most commits, a mixed or hard
 		// reset, a checkout) and HEAD's reflog, which every commit, reset (also --soft) and checkout appends to. Null when
 		// the file is gone.
-		static string StampOf(string wcRoot, string fileName)
+		static BlameStamp? StampOf(string wcRoot, string fileName)
 		{
 			try {
 				var file = new FileInfo(fileName);
 				if (!file.Exists)
 					return null;
-				string gitDir = GitDirOf(wcRoot);
-				return file.LastWriteTimeUtc.Ticks + ":" + file.Length + ":" + TicksOf(gitDir, "index") + ":" + TicksOf(gitDir, Path.Combine("logs", "HEAD"));
+				GitPaths paths = gitPathsByRoot.GetOrAdd(wcRoot, root => GitDirOf(root) is string gitDir
+					? new GitPaths(Path.Combine(gitDir, "index"), Path.Combine(gitDir, "logs", "HEAD"))
+					: new GitPaths(null, null));
+				return new BlameStamp(file.LastWriteTimeUtc.Ticks, file.Length, TicksOf(paths.Index), TicksOf(paths.HeadLog));
 			} catch (Exception) {
 				return null;
 			}
 		}
 
-		static long TicksOf(string gitDir, string relativePath)
-		{
-			if (gitDir == null)
-				return 0;
-			string path = Path.Combine(gitDir, relativePath);
-			return File.Exists(path) ? File.GetLastWriteTimeUtc(path).Ticks : 0;
-		}
+		static long TicksOf(string path)
+			=> path != null && File.Exists(path) ? File.GetLastWriteTimeUtc(path).Ticks : 0;
 
 		// A working copy's ".git" is the metadata directory, or (a submodule or a linked worktree) a file naming it.
 		static string GitDirOf(string wcRoot)
