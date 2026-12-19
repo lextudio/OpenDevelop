@@ -128,7 +128,9 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		// Keyed by 1-based document line number - GetBlockAdornments is asked per DocumentLine, not
 		// per character offset, so this is the lookup the rendering side actually needs.
 		Dictionary<int, OpenLensAnchor> anchorByLineNumber = new();
-		ILookup<string, OpenLensItem> itemsByAnchorId = Array.Empty<OpenLensItem>().ToLookup(i => i.AnchorId);
+		// The items of each anchor. A resolution replaces one item of one anchor; rebuilding a lookup of every item for it
+		// made each pass quadratic in the number of items.
+		Dictionary<string, OpenLensItem[]> itemsByAnchorId = new();
 		Dictionary<string, IOpenLensProvider> providersById = new();
 		// The row each built line was given, so a discovery or a resolved value builds again only the lines whose
 		// row it changes. Redrawing the view for each of them rebuilt every line on screen after every edit.
@@ -399,13 +401,13 @@ namespace ICSharpCode.AvalonEdit.AddIn
 							}
 						}
 					} else if (previousItems != null) {
-						items.AddRange(previousItems.SelectMany(g => g).Where(x => x.ProviderId == provider.Id));
+						items.AddRange(previousItems.Values.SelectMany(g => g).Where(x => x.ProviderId == provider.Id));
 					}
 				}
 				anchors = discovered;
 				offsetByAnchorId = newOffsetByAnchorId;
 				anchorByLineNumber = newAnchorByLineNumber;
-				itemsByAnchorId = items.ToLookup(i => i.AnchorId);
+				itemsByAnchorId = items.GroupBy(i => i.AnchorId).ToDictionary(g => g.Key, g => g.ToArray());
 				ForgetLastShownItemsOfRemovedAnchors();
 				anchorsDiscoveredCount = discovered.Count;
 				published = true;
@@ -421,7 +423,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				anchors = discovered;
 				offsetByAnchorId = newOffsetByAnchorId;
 				anchorByLineNumber = newAnchorByLineNumber;
-				itemsByAnchorId = Enumerable.Empty<OpenLensItem>().ToLookup(i => i.AnchorId);
+				itemsByAnchorId = new();
 				anchorsDiscoveredCount = discovered.Count;
 			}
 			AddInLog.Log.Debug(
@@ -468,7 +470,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			var now = DateTime.UtcNow;
 			var toResolve = itemsByAnchorId
 				.Where(g => visibleAnchorIds.Contains(g.Key))
-				.SelectMany(g => g)
+				.SelectMany(g => g.Value)
 				.Where(i => !i.IsResolved && providersById.ContainsKey(i.ProviderId)
 					&& unresolvedBackoff.CanResolve(i.AnchorId, i.LensId, now)
 					&& resolving.TryAdd((i.AnchorId, i.LensId), 0))
@@ -521,9 +523,12 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				unresolvedBackoff.RecordResolved(resolved.AnchorId, resolved.LensId);
 				resolvedItems[(resolved.AnchorId, resolved.LensId)] = resolved;
 				lastShownItems[(resolved.AnchorId, resolved.LensId)] = resolved;
-				itemsByAnchorId = itemsByAnchorId.SelectMany(g => g)
-					.Select(i => i.AnchorId == resolved.AnchorId && i.LensId == resolved.LensId ? resolved : i)
-					.ToLookup(i => i.AnchorId);
+				if (itemsByAnchorId.TryGetValue(resolved.AnchorId, out var anchorItems)) {
+					// Replace the array rather than writing into it, so nothing holding the old one sees it change.
+					itemsByAnchorId[resolved.AnchorId] = anchorItems
+						.Select(i => i.LensId == resolved.LensId ? resolved : i)
+						.ToArray();
+				}
 				resolutionsCompletedCount++;
 				// The block adornment's visual was already created and arranged for the previous
 				// (placeholder) item set - a plain repaint wouldn't touch it, since it's a real WPF
@@ -590,7 +595,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		/// The items of an anchor's row, in order, with an item that is being computed again shown by its last value.
 		/// </summary>
 		OpenLensItem[] ItemsToShow(string anchorId)
-			=> itemsByAnchorId[anchorId]
+			=> (itemsByAnchorId.TryGetValue(anchorId, out var anchorItems) ? anchorItems : Array.Empty<OpenLensItem>())
 				.Select(i => !i.IsResolved && lastShownItems.TryGetValue((i.AnchorId, i.LensId), out var last) ? last : i)
 				.Where(i => i.HasContent)
 				.OrderBy(i => i.Order)
@@ -598,7 +603,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 
 		void ForgetLastShownItemsOfRemovedAnchors()
 		{
-			foreach (var key in lastShownItems.Keys.Where(k => !itemsByAnchorId.Contains(k.AnchorId)).ToArray())
+			foreach (var key in lastShownItems.Keys.Where(k => !itemsByAnchorId.ContainsKey(k.AnchorId)).ToArray())
 				lastShownItems.Remove(key);
 		}
 
