@@ -4506,6 +4506,12 @@ Vaya a 'Opciones-&gt;Estilo Visual' y cambie el lenguaje del ambiente.</value>
   <data name="ICSharpCode.UnitTesting.OptionsPanel.Thread" xml:space="preserve">
     <value>Ejecutar pruebas en un proceso separado</value>
   </data>
+  <data name="ICSharpCode.UnitTesting.Pad.Total" xml:space="preserve">
+    <value>Total: ${Count}</value>
+  </data>
+  <data name="ICSharpCode.UnitTesting.Pad.LoadingTests" xml:space="preserve">
+    <value>Cargando pruebas…</value>
+  </data>
   <data name="ICSharpCode.UnitTesting.RunAllWithCoverage" xml:space="preserve">
     <value>Ejecutar todas las pruebas con cobertura de código</value>
   </data>

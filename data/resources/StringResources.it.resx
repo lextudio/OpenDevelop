@@ -4601,6 +4601,12 @@ Vai a 'Opzioni-&gt;Stile visuale' e cambia l'attuale ambiente del linguaggio.</v
   <data name="ICSharpCode.UnitTesting.OptionsPanel.Thread" xml:space="preserve">
     <value>Esegui tests su thread separati</value>
   </data>
+  <data name="ICSharpCode.UnitTesting.Pad.Total" xml:space="preserve">
+    <value>Totale: ${Count}</value>
+  </data>
+  <data name="ICSharpCode.UnitTesting.Pad.LoadingTests" xml:space="preserve">
+    <value>Caricamento dei test…</value>
+  </data>
   <data name="ICSharpCode.UnitTesting.RunAllWithCoverage" xml:space="preserve">
     <value>Esegui tutti i test con copertura codice</value>
   </data>

@@ -3366,6 +3366,12 @@ Windows Forms 구성 요소가 아무 것도 사용가능하지 않습니다. �
   <data name="ICSharpCode.UnitTesting.OptionsPanel.Thread" xml:space="preserve">
     <value>시험을 각자 다른 스레드로 실행</value>
   </data>
+  <data name="ICSharpCode.UnitTesting.Pad.Total" xml:space="preserve">
+    <value>합계: ${Count}</value>
+  </data>
+  <data name="ICSharpCode.UnitTesting.Pad.LoadingTests" xml:space="preserve">
+    <value>테스트를 불러오는 중…</value>
+  </data>
   <data name="ICSharpCode.UnitTesting.RunInTestPad" xml:space="preserve">
     <value>단위 시험판에서 실행</value>
   </data>

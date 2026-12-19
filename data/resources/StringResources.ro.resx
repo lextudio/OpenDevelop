@@ -6593,6 +6593,12 @@ Accesați „Opțiuni-&gt;Stil vizual” și schimbați ambianța de limbaj cure
   <data name="ICSharpCode.UnitTesting.OptionsPanel.Thread" xml:space="preserve">
     <value>Rulează testele pe un fir separat</value>
   </data>
+  <data name="ICSharpCode.UnitTesting.Pad.Total" xml:space="preserve">
+    <value>Total: ${Count}</value>
+  </data>
+  <data name="ICSharpCode.UnitTesting.Pad.LoadingTests" xml:space="preserve">
+    <value>Se încarcă testele…</value>
+  </data>
   <data name="ICSharpCode.UnitTesting.RunAllWithCoverage" xml:space="preserve">
     <value>Rulează toate testele cu acoperire de cod</value>
   </data>

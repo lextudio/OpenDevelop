@@ -6955,6 +6955,12 @@ Talvez você queira atualizá-la para poder usar novos recursos de linguagem ou 
   <data name="ICSharpCode.UnitTesting.OptionsPanel.Thread" xml:space="preserve">
     <value>Executar testes em thread separada</value>
   </data>
+  <data name="ICSharpCode.UnitTesting.Pad.Total" xml:space="preserve">
+    <value>Total: ${Count}</value>
+  </data>
+  <data name="ICSharpCode.UnitTesting.Pad.LoadingTests" xml:space="preserve">
+    <value>Carregando testes…</value>
+  </data>
   <data name="ICSharpCode.UnitTesting.StatusBarProgressLabel" xml:space="preserve">
     <value>Testando ${Name}...</value>
   </data>

@@ -2723,6 +2723,12 @@ Windows フォーム コンポーネントは使用できません。サイド�
   <data name="ICSharpCode.UnitTesting.OptionsPanel.Thread" xml:space="preserve">
     <value>別のスレッドでテストを実行する</value>
   </data>
+  <data name="ICSharpCode.UnitTesting.Pad.Total" xml:space="preserve">
+    <value>合計: ${Count}</value>
+  </data>
+  <data name="ICSharpCode.UnitTesting.Pad.LoadingTests" xml:space="preserve">
+    <value>テストを読み込んでいます…</value>
+  </data>
   <data name="ICSharpCode.UnitTesting.RunInTestPad" xml:space="preserve">
     <value>単体テスト パッドで実行</value>
   </data>

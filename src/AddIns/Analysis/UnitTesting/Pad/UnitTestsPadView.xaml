@@ -3,6 +3,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:od="http://opendevelop.net/extensibility/wpf"
+             xmlns:core="http://icsharpcode.net/sharpdevelop/core"
              xmlns:local="clr-namespace:ICSharpCode.UnitTesting">
     <Grid>
         <Grid.RowDefinitions>
@@ -35,7 +36,7 @@
                        VerticalAlignment="Top"
                        Foreground="{DynamicResource MutedForeground}"
                        IsHitTestVisible="False"
-                       Text="Loading tests…">
+                       Text="{core:Localize ICSharpCode.UnitTesting.Pad.LoadingTests}">
                 <TextBlock.Style>
                     <Style TargetType="TextBlock">
                         <Setter Property="Visibility" Value="Collapsed" />

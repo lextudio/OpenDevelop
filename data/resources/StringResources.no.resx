@@ -4021,6 +4021,12 @@ Gå til 'Alternativer -&gt; Visuell stil' og endre språkmiljø.</value>
   <data name="ICSharpCode.UnitTesting.OptionsPanel.Thread" xml:space="preserve">
     <value>Kjør tester på separat tråd</value>
   </data>
+  <data name="ICSharpCode.UnitTesting.Pad.Total" xml:space="preserve">
+    <value>Totalt: ${Count}</value>
+  </data>
+  <data name="ICSharpCode.UnitTesting.Pad.LoadingTests" xml:space="preserve">
+    <value>Laster inn tester…</value>
+  </data>
   <data name="ICSharpCode.UnitTesting.RunAllWithCoverage" xml:space="preserve">
     <value>Kjør alle tester med kodedekning</value>
   </data>

@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using ICSharpCode.Core;
 
 namespace ICSharpCode.UnitTesting
 {
@@ -24,7 +25,7 @@ namespace ICSharpCode.UnitTesting
 			set => SetField(ref vsTestNotice, value);
 		}
 
-		public string TotalText => "Total: " + total;
+		public string TotalText => StringParser.Parse("${res:ICSharpCode.UnitTesting.Pad.Total}", new StringTagPair("Count", total.ToString()));
 		public string PassedText => passed.ToString();
 		public string FailedText => failed.ToString();
 		public string SkippedText => skipped.ToString();

@@ -3664,6 +3664,12 @@ Upravit ho můžete v "Možnosti -&gt; Vizuální styl".</value>
   <data name="ICSharpCode.UnitTesting.OptionsPanel.Thread" xml:space="preserve">
     <value>Spustit testy v odděleném vlákně</value>
   </data>
+  <data name="ICSharpCode.UnitTesting.Pad.Total" xml:space="preserve">
+    <value>Celkem: ${Count}</value>
+  </data>
+  <data name="ICSharpCode.UnitTesting.Pad.LoadingTests" xml:space="preserve">
+    <value>Načítání testů…</value>
+  </data>
   <data name="ICSharpCode.UnitTesting.RunInTestPad" xml:space="preserve">
     <value>Spustit</value>
   </data>
