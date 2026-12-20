@@ -135,6 +135,11 @@ namespace ICSharpCode.ILSpy
 			// AssemblyTreeModel.
 			services.AddSingleton(new SettingsService());
 
+			// The current assembly list, as the real App.xaml.cs registers it: the analyzers
+			// (AnalyzerTreeNode.AssemblyList) and DecompilerTextView resolve it directly. Without it,
+			// expanding an Analyze group threw and left the group at "Loading..." for good.
+			services.AddTransient(_ => ExportProvider.GetExportedValue<ICSharpCode.ILSpy.AssemblyTree.AssemblyTreeModel>().AssemblyList);
+
 			var serviceProvider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = false });
 
 			ExportProvider = new ExportProviderAdapter(serviceProvider);

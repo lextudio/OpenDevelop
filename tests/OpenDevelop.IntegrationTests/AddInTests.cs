@@ -6430,6 +6430,16 @@ EndGlobal
         Assert.Equal("DebugTestApp.Program.ComputeGreeting(string) : string", analyzedMethod.Text);
         // A real analysis, not an empty placeholder: a method analysis offers exactly these two.
         Assert.Equal(new[] { "Uses", "Used By" }, analyzedMethod.Children);
+        // Expanding a group runs its search on a background thread: it must finish, replace
+        // "Loading..." with the results and show the count ("Used By (1 in 5ms)").
+        var usedBy = await _app.InvokeAsync("od.ilspy.analyzer-expand", "Used By", "30");
+        Assert.True(usedBy.GetProperty("success").GetBoolean(), ErrorOf(usedBy));
+        Assert.False(usedBy.GetProperty("loading").GetBoolean(),
+            $"'Used By' was still loading after {usedBy.GetProperty("waitedMilliseconds").GetInt64()} ms");
+        var callers = usedBy.GetProperty("children").EnumerateArray()
+            .Select(c => c.GetProperty("text").GetString()).ToList();
+        Assert.Contains(callers, c => c != null && c.Contains("Main", StringComparison.Ordinal));
+        Assert.Matches(@"^Used By \(\d+ in \d+ms\)$", usedBy.GetProperty("text").GetString());
 
         // (3) Back navigation undoes the jump - the Back toolbar button's whole purpose, and only
         // meaningful because the jump in (1) pushed history.

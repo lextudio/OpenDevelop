@@ -246,6 +246,36 @@ namespace ICSharpCode.ILSpyAddIn
 			}
 		}
 
+		[DevFlowAction("od.ilspy.analyzer-expand", Description = "Expand one analysis group (\"Used By\", \"Implements\", ...; the English header) under the Analyze pad's last root - what a click on its expander does - and wait up to the given seconds for its background search to finish. Returns the group's text, whether the search still runs, and its children")]
+		public static async Task<string> AnalyzerExpandAsync(string groupHeader, string seconds)
+		{
+			try {
+				var root = IlSpyWorkspaceHost.AnalyzerPane.Root.Children.LastOrDefault();
+				if (root == null)
+					return JsonSerializer.Serialize(new { success = false, error = "The Analyze pad is empty; run od.ilspy.analyze-selected first." });
+				root.EnsureLazyChildren();
+				string localized = ICSharpCode.ILSpy.Analyzers.AnalyzerSearchTreeNode.LocalizedHeader(groupHeader);
+				var group = root.Children.FirstOrDefault(g => g.Text?.ToString() == localized);
+				if (group == null)
+					return JsonSerializer.Serialize(new { success = false, error = $"No group '{localized}' under '{root.Text}'.", groups = root.Children.Select(g => g.Text?.ToString()).ToArray() });
+				group.IsExpanded = true;
+				var watch = System.Diagnostics.Stopwatch.StartNew();
+				double limit = double.TryParse(seconds, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var s) ? s : 30;
+				bool Loading() => group.Children.Any(c => c.GetType().Name == "LoadingTreeNode");
+				while ((group.Children.Count == 0 || Loading()) && watch.Elapsed.TotalSeconds < limit)
+					await Task.Delay(100);
+				return JsonSerializer.Serialize(new {
+					success = true,
+					text = group.Text?.ToString(),
+					loading = Loading(),
+					waitedMilliseconds = watch.ElapsedMilliseconds,
+					children = group.Children.Take(20).Select(c => new { text = c.Text?.ToString(), nodeType = c.GetType().Name }).ToArray()
+				});
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
 		[DevFlowAction("od.ilspy.navigate-history", Description = "Walk the hosted ILSpy navigation history - what the Back/Forward toolbar buttons do (AssemblyTreeModel.NavigateHistory). Pass \"back\" or \"forward\". Returns CanNavigateBack/Forward and the resulting Assemblies tree selection, so a test can prove a jump is undoable")]
 		public static async Task<string> NavigateHistoryAsync(string direction)
 		{

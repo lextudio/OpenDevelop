@@ -1187,7 +1187,7 @@ Hozzáadja az új fáljt a ${CurrentProjectName} projekthez?</value>
     <value>Sablon &amp;automatikus beillesztése</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.CodeCompletion.PanelName" xml:space="preserve">
-    <value>Kódkiegészíés</value>
+    <value>Kódkiegészítés</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.FontsAndColors.PanelName" xml:space="preserve">
     <value>Betűtípusok és színek</value>
