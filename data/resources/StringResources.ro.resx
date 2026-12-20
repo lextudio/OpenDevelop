@@ -10812,6 +10812,114 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
   <data name="NewProject.AllTypes" xml:space="preserve">
     <value>Toate tipurile de proiecte</value>
   </data>
+  <data name="NewProject.ChooseTemplate" xml:space="preserve">
+    <value>Alegeți un șablon</value>
+  </data>
+  <data name="NewProject.ConfigureProject" xml:space="preserve">
+    <value>Configurați noul proiect: {0}</value>
+  </data>
+  <data name="NewProject.Back" xml:space="preserve">
+    <value>Înapoi</value>
+  </data>
+  <data name="NewProject.Next" xml:space="preserve">
+    <value>Înainte</value>
+  </data>
+  <data name="NewProject.NewSolutionTitle" xml:space="preserve">
+    <value>Soluție nouă</value>
+  </data>
+  <data name="NewProject.AddNewProjectTitle" xml:space="preserve">
+    <value>Adăugare proiect nou</value>
+  </data>
+  <data name="NewProject.AllLanguages" xml:space="preserve">
+    <value>Toate limbajele</value>
+  </data>
+  <data name="NewProject.Category.Recent" xml:space="preserve">
+    <value>Recente</value>
+  </data>
+  <data name="NewProject.Category.ProjectType" xml:space="preserve">
+    <value>Tip de proiect</value>
+  </data>
+  <data name="NewProject.Category.Platform" xml:space="preserve">
+    <value>Platformă</value>
+  </data>
+  <data name="NewProject.Category.Other" xml:space="preserve">
+    <value>Altele</value>
+  </data>
+  <data name="NewProject.Type.Console" xml:space="preserve">
+    <value>Consolă</value>
+  </data>
+  <data name="NewProject.Type.Desktop" xml:space="preserve">
+    <value>Desktop</value>
+  </data>
+  <data name="NewProject.Type.Web" xml:space="preserve">
+    <value>Web</value>
+  </data>
+  <data name="NewProject.Type.Mobile" xml:space="preserve">
+    <value>Mobil</value>
+  </data>
+  <data name="NewProject.Type.Library" xml:space="preserve">
+    <value>Bibliotecă</value>
+  </data>
+  <data name="NewProject.Type.Test" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="NewProject.Type.Cloud" xml:space="preserve">
+    <value>Cloud și servicii</value>
+  </data>
+  <data name="NewProject.Platform.Browser" xml:space="preserve">
+    <value>Browser</value>
+  </data>
+  <data name="NewProject.Status.LoadFailed" xml:space="preserve">
+    <value>Șabloanele nu au putut fi încărcate: {0}</value>
+  </data>
+  <data name="NewProject.Status.NoTemplates" xml:space="preserve">
+    <value>Nu s-au găsit șabloane de proiect.</value>
+  </data>
+  <data name="NewProject.Status.TemplatesAvailable" xml:space="preserve">
+    <value>{0} șablon(e) disponibil(e).</value>
+  </data>
+  <data name="NewProject.Status.TemplatesMatch" xml:space="preserve">
+    <value>{0} din {1} șablon(e) se potrivesc.</value>
+  </data>
+  <data name="NewProject.FolderNotEmpty" xml:space="preserve">
+    <value>Folderul {0} există deja și nu este gol. Șablonul poate suprascrie fișiere din el.</value>
+  </data>
+  <data name="NewProject.InvalidProjectName" xml:space="preserve">
+    <value>Introduceți un nume de proiect valid. Nu poate conține caractere nepermise în numele de fișiere.</value>
+  </data>
+  <data name="NewProject.InvalidSolutionName" xml:space="preserve">
+    <value>Introduceți un nume de soluție valid. Nu poate conține caractere nepermise în numele de fișiere.</value>
+  </data>
+  <data name="NewProject.WinUI.Get" xml:space="preserve">
+    <value>Obțineți șabloane WinUI</value>
+  </data>
+  <data name="NewProject.WinUI.GetToolTip" xml:space="preserve">
+    <value>Instalează pachetul oficial de șabloane WinUI 3 ({0}) din NuGet</value>
+  </data>
+  <data name="NewProject.WinUI.Installing" xml:space="preserve">
+    <value>Se instalează șabloanele WinUI ({0})...</value>
+  </data>
+  <data name="NewProject.WinUI.Installed" xml:space="preserve">
+    <value>Șabloanele WinUI au fost instalate.</value>
+  </data>
+  <data name="NewProject.WinUI.NoTemplate" xml:space="preserve">
+    <value>Pachetul a fost instalat, dar nu conține niciun șablon WinUI recunoscut de acest IDE.</value>
+  </data>
+  <data name="NewProject.WinUI.InstallFailed" xml:space="preserve">
+    <value>{0} nu a putut fi instalat. Verificați rețeaua și sursele NuGet, apoi încercați din nou.</value>
+  </data>
+  <data name="NewProject.WinUI.InstallError" xml:space="preserve">
+    <value>Șabloanele WinUI nu au putut fi instalate: {0}</value>
+  </data>
+  <data name="Dialog.NewProject.LanguageFilterToolTip" xml:space="preserve">
+    <value>Afișează șabloanele unui singur limbaj</value>
+  </data>
+  <data name="Dialog.NewProject.SearchPlaceholder" xml:space="preserve">
+    <value>Căutați șabloane (Ctrl+E)</value>
+  </data>
+  <data name="Dialog.NewProject.LanguageLabel" xml:space="preserve">
+    <value>Limbaj:</value>
+  </data>
   <data name="NewItem.AllTypes" xml:space="preserve">
     <value>Toate tipurile de elemente</value>
   </data>

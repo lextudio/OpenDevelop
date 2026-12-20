@@ -10388,6 +10388,114 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="NewProject.AllTypes" xml:space="preserve">
     <value>所有專案類型</value>
   </data>
+  <data name="NewProject.ChooseTemplate" xml:space="preserve">
+    <value>選擇範本</value>
+  </data>
+  <data name="NewProject.ConfigureProject" xml:space="preserve">
+    <value>設定新專案: {0}</value>
+  </data>
+  <data name="NewProject.Back" xml:space="preserve">
+    <value>上一步</value>
+  </data>
+  <data name="NewProject.Next" xml:space="preserve">
+    <value>下一步</value>
+  </data>
+  <data name="NewProject.NewSolutionTitle" xml:space="preserve">
+    <value>新增方案</value>
+  </data>
+  <data name="NewProject.AddNewProjectTitle" xml:space="preserve">
+    <value>加入新專案</value>
+  </data>
+  <data name="NewProject.AllLanguages" xml:space="preserve">
+    <value>所有語言</value>
+  </data>
+  <data name="NewProject.Category.Recent" xml:space="preserve">
+    <value>最近使用</value>
+  </data>
+  <data name="NewProject.Category.ProjectType" xml:space="preserve">
+    <value>專案類型</value>
+  </data>
+  <data name="NewProject.Category.Platform" xml:space="preserve">
+    <value>平台</value>
+  </data>
+  <data name="NewProject.Category.Other" xml:space="preserve">
+    <value>其他</value>
+  </data>
+  <data name="NewProject.Type.Console" xml:space="preserve">
+    <value>主控台</value>
+  </data>
+  <data name="NewProject.Type.Desktop" xml:space="preserve">
+    <value>桌面</value>
+  </data>
+  <data name="NewProject.Type.Web" xml:space="preserve">
+    <value>Web</value>
+  </data>
+  <data name="NewProject.Type.Mobile" xml:space="preserve">
+    <value>行動裝置</value>
+  </data>
+  <data name="NewProject.Type.Library" xml:space="preserve">
+    <value>程式庫</value>
+  </data>
+  <data name="NewProject.Type.Test" xml:space="preserve">
+    <value>測試</value>
+  </data>
+  <data name="NewProject.Type.Cloud" xml:space="preserve">
+    <value>雲端和服務</value>
+  </data>
+  <data name="NewProject.Platform.Browser" xml:space="preserve">
+    <value>瀏覽器</value>
+  </data>
+  <data name="NewProject.Status.LoadFailed" xml:space="preserve">
+    <value>無法載入範本: {0}</value>
+  </data>
+  <data name="NewProject.Status.NoTemplates" xml:space="preserve">
+    <value>找不到專案範本。</value>
+  </data>
+  <data name="NewProject.Status.TemplatesAvailable" xml:space="preserve">
+    <value>有 {0} 個範本可用。</value>
+  </data>
+  <data name="NewProject.Status.TemplatesMatch" xml:space="preserve">
+    <value>{1} 個範本中有 {0} 個符合。</value>
+  </data>
+  <data name="NewProject.FolderNotEmpty" xml:space="preserve">
+    <value>資料夾 {0} 已存在且不是空的。範本可能會覆寫其中的檔案。</value>
+  </data>
+  <data name="NewProject.InvalidProjectName" xml:space="preserve">
+    <value>請輸入有效的專案名稱。名稱不能包含檔名中不允許的標點符號。</value>
+  </data>
+  <data name="NewProject.InvalidSolutionName" xml:space="preserve">
+    <value>請輸入有效的方案名稱。名稱不能包含檔名中不允許的標點符號。</value>
+  </data>
+  <data name="NewProject.WinUI.Get" xml:space="preserve">
+    <value>取得 WinUI 範本</value>
+  </data>
+  <data name="NewProject.WinUI.GetToolTip" xml:space="preserve">
+    <value>從 NuGet 安裝官方 WinUI 3 範本套件 ({0})</value>
+  </data>
+  <data name="NewProject.WinUI.Installing" xml:space="preserve">
+    <value>正在安裝 WinUI 範本 ({0})...</value>
+  </data>
+  <data name="NewProject.WinUI.Installed" xml:space="preserve">
+    <value>已安裝 WinUI 範本。</value>
+  </data>
+  <data name="NewProject.WinUI.NoTemplate" xml:space="preserve">
+    <value>套件已安裝，但其中沒有此 IDE 能辨識的 WinUI 範本。</value>
+  </data>
+  <data name="NewProject.WinUI.InstallFailed" xml:space="preserve">
+    <value>無法安裝 {0}。請檢查網路和 NuGet 來源，然後再試一次。</value>
+  </data>
+  <data name="NewProject.WinUI.InstallError" xml:space="preserve">
+    <value>無法安裝 WinUI 範本: {0}</value>
+  </data>
+  <data name="Dialog.NewProject.LanguageFilterToolTip" xml:space="preserve">
+    <value>顯示一種語言的範本</value>
+  </data>
+  <data name="Dialog.NewProject.SearchPlaceholder" xml:space="preserve">
+    <value>搜尋範本 (Ctrl+E)</value>
+  </data>
+  <data name="Dialog.NewProject.LanguageLabel" xml:space="preserve">
+    <value>語言:</value>
+  </data>
   <data name="NewItem.AllTypes" xml:space="preserve">
     <value>所有項目類型</value>
   </data>

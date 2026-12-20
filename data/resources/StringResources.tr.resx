@@ -10598,6 +10598,114 @@ Bu işlemi iptal etmek için Esc'ye basın.</value>
   <data name="NewProject.AllTypes" xml:space="preserve">
     <value>Tüm proje türleri</value>
   </data>
+  <data name="NewProject.ChooseTemplate" xml:space="preserve">
+    <value>Bir şablon seçin</value>
+  </data>
+  <data name="NewProject.ConfigureProject" xml:space="preserve">
+    <value>Yeni projenizi yapılandırın: {0}</value>
+  </data>
+  <data name="NewProject.Back" xml:space="preserve">
+    <value>Geri</value>
+  </data>
+  <data name="NewProject.Next" xml:space="preserve">
+    <value>İleri</value>
+  </data>
+  <data name="NewProject.NewSolutionTitle" xml:space="preserve">
+    <value>Yeni Çözüm</value>
+  </data>
+  <data name="NewProject.AddNewProjectTitle" xml:space="preserve">
+    <value>Yeni Proje Ekle</value>
+  </data>
+  <data name="NewProject.AllLanguages" xml:space="preserve">
+    <value>Tüm diller</value>
+  </data>
+  <data name="NewProject.Category.Recent" xml:space="preserve">
+    <value>Son kullanılanlar</value>
+  </data>
+  <data name="NewProject.Category.ProjectType" xml:space="preserve">
+    <value>Proje türü</value>
+  </data>
+  <data name="NewProject.Category.Platform" xml:space="preserve">
+    <value>Platform</value>
+  </data>
+  <data name="NewProject.Category.Other" xml:space="preserve">
+    <value>Diğer</value>
+  </data>
+  <data name="NewProject.Type.Console" xml:space="preserve">
+    <value>Konsol</value>
+  </data>
+  <data name="NewProject.Type.Desktop" xml:space="preserve">
+    <value>Masaüstü</value>
+  </data>
+  <data name="NewProject.Type.Web" xml:space="preserve">
+    <value>Web</value>
+  </data>
+  <data name="NewProject.Type.Mobile" xml:space="preserve">
+    <value>Mobil</value>
+  </data>
+  <data name="NewProject.Type.Library" xml:space="preserve">
+    <value>Kitaplık</value>
+  </data>
+  <data name="NewProject.Type.Test" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="NewProject.Type.Cloud" xml:space="preserve">
+    <value>Bulut ve hizmetler</value>
+  </data>
+  <data name="NewProject.Platform.Browser" xml:space="preserve">
+    <value>Tarayıcı</value>
+  </data>
+  <data name="NewProject.Status.LoadFailed" xml:space="preserve">
+    <value>Şablonlar yüklenemedi: {0}</value>
+  </data>
+  <data name="NewProject.Status.NoTemplates" xml:space="preserve">
+    <value>Proje şablonu bulunamadı.</value>
+  </data>
+  <data name="NewProject.Status.TemplatesAvailable" xml:space="preserve">
+    <value>{0} şablon kullanılabilir.</value>
+  </data>
+  <data name="NewProject.Status.TemplatesMatch" xml:space="preserve">
+    <value>{1} şablondan {0} tanesi eşleşiyor.</value>
+  </data>
+  <data name="NewProject.FolderNotEmpty" xml:space="preserve">
+    <value>{0} klasörü zaten var ve boş değil. Şablon içindeki dosyaların üzerine yazabilir.</value>
+  </data>
+  <data name="NewProject.InvalidProjectName" xml:space="preserve">
+    <value>Geçerli bir proje adı girin. Dosya adlarında izin verilmeyen işaretler içeremez.</value>
+  </data>
+  <data name="NewProject.InvalidSolutionName" xml:space="preserve">
+    <value>Geçerli bir çözüm adı girin. Dosya adlarında izin verilmeyen işaretler içeremez.</value>
+  </data>
+  <data name="NewProject.WinUI.Get" xml:space="preserve">
+    <value>WinUI şablonlarını al</value>
+  </data>
+  <data name="NewProject.WinUI.GetToolTip" xml:space="preserve">
+    <value>Resmi WinUI 3 şablon paketini ({0}) NuGet’ten yükler</value>
+  </data>
+  <data name="NewProject.WinUI.Installing" xml:space="preserve">
+    <value>WinUI şablonları yükleniyor ({0})...</value>
+  </data>
+  <data name="NewProject.WinUI.Installed" xml:space="preserve">
+    <value>WinUI şablonları yüklendi.</value>
+  </data>
+  <data name="NewProject.WinUI.NoTemplate" xml:space="preserve">
+    <value>Paket yüklendi ancak bu IDE’nin tanıdığı bir WinUI şablonu içermiyor.</value>
+  </data>
+  <data name="NewProject.WinUI.InstallFailed" xml:space="preserve">
+    <value>{0} yüklenemedi. Ağı ve NuGet kaynaklarını denetleyip yeniden deneyin.</value>
+  </data>
+  <data name="NewProject.WinUI.InstallError" xml:space="preserve">
+    <value>WinUI şablonları yüklenemedi: {0}</value>
+  </data>
+  <data name="Dialog.NewProject.LanguageFilterToolTip" xml:space="preserve">
+    <value>Bir dilin şablonlarını göster</value>
+  </data>
+  <data name="Dialog.NewProject.SearchPlaceholder" xml:space="preserve">
+    <value>Şablonlarda ara (Ctrl+E)</value>
+  </data>
+  <data name="Dialog.NewProject.LanguageLabel" xml:space="preserve">
+    <value>Dil:</value>
+  </data>
   <data name="NewItem.AllTypes" xml:space="preserve">
     <value>Tüm öğe türleri</value>
   </data>

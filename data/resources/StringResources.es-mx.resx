@@ -10600,6 +10600,114 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   <data name="NewProject.AllTypes" xml:space="preserve">
     <value>Todos los tipos de proyecto</value>
   </data>
+  <data name="NewProject.ChooseTemplate" xml:space="preserve">
+    <value>Elige una plantilla</value>
+  </data>
+  <data name="NewProject.ConfigureProject" xml:space="preserve">
+    <value>Configura tu nuevo proyecto: {0}</value>
+  </data>
+  <data name="NewProject.Back" xml:space="preserve">
+    <value>Atrás</value>
+  </data>
+  <data name="NewProject.Next" xml:space="preserve">
+    <value>Siguiente</value>
+  </data>
+  <data name="NewProject.NewSolutionTitle" xml:space="preserve">
+    <value>Nueva solución</value>
+  </data>
+  <data name="NewProject.AddNewProjectTitle" xml:space="preserve">
+    <value>Agregar nuevo proyecto</value>
+  </data>
+  <data name="NewProject.AllLanguages" xml:space="preserve">
+    <value>Todos los lenguajes</value>
+  </data>
+  <data name="NewProject.Category.Recent" xml:space="preserve">
+    <value>Recientes</value>
+  </data>
+  <data name="NewProject.Category.ProjectType" xml:space="preserve">
+    <value>Tipo de proyecto</value>
+  </data>
+  <data name="NewProject.Category.Platform" xml:space="preserve">
+    <value>Plataforma</value>
+  </data>
+  <data name="NewProject.Category.Other" xml:space="preserve">
+    <value>Otros</value>
+  </data>
+  <data name="NewProject.Type.Console" xml:space="preserve">
+    <value>Consola</value>
+  </data>
+  <data name="NewProject.Type.Desktop" xml:space="preserve">
+    <value>Escritorio</value>
+  </data>
+  <data name="NewProject.Type.Web" xml:space="preserve">
+    <value>Web</value>
+  </data>
+  <data name="NewProject.Type.Mobile" xml:space="preserve">
+    <value>Móvil</value>
+  </data>
+  <data name="NewProject.Type.Library" xml:space="preserve">
+    <value>Biblioteca</value>
+  </data>
+  <data name="NewProject.Type.Test" xml:space="preserve">
+    <value>Prueba</value>
+  </data>
+  <data name="NewProject.Type.Cloud" xml:space="preserve">
+    <value>Nube y servicios</value>
+  </data>
+  <data name="NewProject.Platform.Browser" xml:space="preserve">
+    <value>Navegador</value>
+  </data>
+  <data name="NewProject.Status.LoadFailed" xml:space="preserve">
+    <value>No se pudieron cargar las plantillas: {0}</value>
+  </data>
+  <data name="NewProject.Status.NoTemplates" xml:space="preserve">
+    <value>No se encontraron plantillas de proyecto.</value>
+  </data>
+  <data name="NewProject.Status.TemplatesAvailable" xml:space="preserve">
+    <value>{0} plantilla(s) disponible(s).</value>
+  </data>
+  <data name="NewProject.Status.TemplatesMatch" xml:space="preserve">
+    <value>{0} de {1} plantilla(s) coinciden.</value>
+  </data>
+  <data name="NewProject.FolderNotEmpty" xml:space="preserve">
+    <value>La carpeta {0} ya existe y no está vacía. La plantilla podría sobrescribir archivos en ella.</value>
+  </data>
+  <data name="NewProject.InvalidProjectName" xml:space="preserve">
+    <value>Escribe un nombre de proyecto válido. No puede contener signos no permitidos en nombres de archivo.</value>
+  </data>
+  <data name="NewProject.InvalidSolutionName" xml:space="preserve">
+    <value>Escribe un nombre de solución válido. No puede contener signos no permitidos en nombres de archivo.</value>
+  </data>
+  <data name="NewProject.WinUI.Get" xml:space="preserve">
+    <value>Obtener plantillas de WinUI</value>
+  </data>
+  <data name="NewProject.WinUI.GetToolTip" xml:space="preserve">
+    <value>Instala el paquete oficial de plantillas de WinUI 3 ({0}) desde NuGet</value>
+  </data>
+  <data name="NewProject.WinUI.Installing" xml:space="preserve">
+    <value>Instalando las plantillas de WinUI ({0})...</value>
+  </data>
+  <data name="NewProject.WinUI.Installed" xml:space="preserve">
+    <value>Plantillas de WinUI instaladas.</value>
+  </data>
+  <data name="NewProject.WinUI.NoTemplate" xml:space="preserve">
+    <value>El paquete se instaló, pero no tiene ninguna plantilla de WinUI que este IDE reconozca.</value>
+  </data>
+  <data name="NewProject.WinUI.InstallFailed" xml:space="preserve">
+    <value>No se pudo instalar {0}. Comprueba la red y los orígenes de NuGet y vuelve a intentarlo.</value>
+  </data>
+  <data name="NewProject.WinUI.InstallError" xml:space="preserve">
+    <value>No se pudieron instalar las plantillas de WinUI: {0}</value>
+  </data>
+  <data name="Dialog.NewProject.LanguageFilterToolTip" xml:space="preserve">
+    <value>Mostrar las plantillas de un lenguaje</value>
+  </data>
+  <data name="Dialog.NewProject.SearchPlaceholder" xml:space="preserve">
+    <value>Buscar plantillas (Ctrl+E)</value>
+  </data>
+  <data name="Dialog.NewProject.LanguageLabel" xml:space="preserve">
+    <value>Lenguaje:</value>
+  </data>
   <data name="NewItem.AllTypes" xml:space="preserve">
     <value>Todos los tipos de elemento</value>
   </data>

@@ -10584,6 +10584,114 @@ Esc tuto operaci zrušíte.</value>
   <data name="NewProject.AllTypes" xml:space="preserve">
     <value>Všechny typy projektů</value>
   </data>
+  <data name="NewProject.ChooseTemplate" xml:space="preserve">
+    <value>Vyberte šablonu</value>
+  </data>
+  <data name="NewProject.ConfigureProject" xml:space="preserve">
+    <value>Konfigurace nového projektu: {0}</value>
+  </data>
+  <data name="NewProject.Back" xml:space="preserve">
+    <value>Zpět</value>
+  </data>
+  <data name="NewProject.Next" xml:space="preserve">
+    <value>Další</value>
+  </data>
+  <data name="NewProject.NewSolutionTitle" xml:space="preserve">
+    <value>Nové řešení</value>
+  </data>
+  <data name="NewProject.AddNewProjectTitle" xml:space="preserve">
+    <value>Přidat nový projekt</value>
+  </data>
+  <data name="NewProject.AllLanguages" xml:space="preserve">
+    <value>Všechny jazyky</value>
+  </data>
+  <data name="NewProject.Category.Recent" xml:space="preserve">
+    <value>Nedávné</value>
+  </data>
+  <data name="NewProject.Category.ProjectType" xml:space="preserve">
+    <value>Typ projektu</value>
+  </data>
+  <data name="NewProject.Category.Platform" xml:space="preserve">
+    <value>Platforma</value>
+  </data>
+  <data name="NewProject.Category.Other" xml:space="preserve">
+    <value>Ostatní</value>
+  </data>
+  <data name="NewProject.Type.Console" xml:space="preserve">
+    <value>Konzole</value>
+  </data>
+  <data name="NewProject.Type.Desktop" xml:space="preserve">
+    <value>Desktop</value>
+  </data>
+  <data name="NewProject.Type.Web" xml:space="preserve">
+    <value>Web</value>
+  </data>
+  <data name="NewProject.Type.Mobile" xml:space="preserve">
+    <value>Mobilní</value>
+  </data>
+  <data name="NewProject.Type.Library" xml:space="preserve">
+    <value>Knihovna</value>
+  </data>
+  <data name="NewProject.Type.Test" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="NewProject.Type.Cloud" xml:space="preserve">
+    <value>Cloud a služby</value>
+  </data>
+  <data name="NewProject.Platform.Browser" xml:space="preserve">
+    <value>Prohlížeč</value>
+  </data>
+  <data name="NewProject.Status.LoadFailed" xml:space="preserve">
+    <value>Šablony se nepodařilo načíst: {0}</value>
+  </data>
+  <data name="NewProject.Status.NoTemplates" xml:space="preserve">
+    <value>Nebyly nalezeny žádné šablony projektů.</value>
+  </data>
+  <data name="NewProject.Status.TemplatesAvailable" xml:space="preserve">
+    <value>Dostupné šablony: {0}.</value>
+  </data>
+  <data name="NewProject.Status.TemplatesMatch" xml:space="preserve">
+    <value>Odpovídá {0} z {1} šablon.</value>
+  </data>
+  <data name="NewProject.FolderNotEmpty" xml:space="preserve">
+    <value>Složka {0} již existuje a není prázdná. Šablona v ní může přepsat soubory.</value>
+  </data>
+  <data name="NewProject.InvalidProjectName" xml:space="preserve">
+    <value>Zadejte platný název projektu. Nesmí obsahovat znaky nepovolené v názvech souborů.</value>
+  </data>
+  <data name="NewProject.InvalidSolutionName" xml:space="preserve">
+    <value>Zadejte platný název řešení. Nesmí obsahovat znaky nepovolené v názvech souborů.</value>
+  </data>
+  <data name="NewProject.WinUI.Get" xml:space="preserve">
+    <value>Získat šablony WinUI</value>
+  </data>
+  <data name="NewProject.WinUI.GetToolTip" xml:space="preserve">
+    <value>Nainstaluje oficiální balíček šablon WinUI 3 ({0}) z NuGetu</value>
+  </data>
+  <data name="NewProject.WinUI.Installing" xml:space="preserve">
+    <value>Instalují se šablony WinUI ({0})...</value>
+  </data>
+  <data name="NewProject.WinUI.Installed" xml:space="preserve">
+    <value>Šablony WinUI byly nainstalovány.</value>
+  </data>
+  <data name="NewProject.WinUI.NoTemplate" xml:space="preserve">
+    <value>Balíček byl nainstalován, ale neobsahuje žádnou šablonu WinUI, kterou toto IDE rozpozná.</value>
+  </data>
+  <data name="NewProject.WinUI.InstallFailed" xml:space="preserve">
+    <value>{0} se nepodařilo nainstalovat. Zkontrolujte síť a zdroje NuGet a zkuste to znovu.</value>
+  </data>
+  <data name="NewProject.WinUI.InstallError" xml:space="preserve">
+    <value>Šablony WinUI se nepodařilo nainstalovat: {0}</value>
+  </data>
+  <data name="Dialog.NewProject.LanguageFilterToolTip" xml:space="preserve">
+    <value>Zobrazit šablony jednoho jazyka</value>
+  </data>
+  <data name="Dialog.NewProject.SearchPlaceholder" xml:space="preserve">
+    <value>Hledat šablony (Ctrl+E)</value>
+  </data>
+  <data name="Dialog.NewProject.LanguageLabel" xml:space="preserve">
+    <value>Jazyk:</value>
+  </data>
   <data name="NewItem.AllTypes" xml:space="preserve">
     <value>Všechny typy položek</value>
   </data>

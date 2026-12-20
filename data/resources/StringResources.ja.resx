@@ -10603,6 +10603,114 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="NewProject.AllTypes" xml:space="preserve">
     <value>すべてのプロジェクトの種類</value>
   </data>
+  <data name="NewProject.ChooseTemplate" xml:space="preserve">
+    <value>テンプレートの選択</value>
+  </data>
+  <data name="NewProject.ConfigureProject" xml:space="preserve">
+    <value>新しいプロジェクトを構成します: {0}</value>
+  </data>
+  <data name="NewProject.Back" xml:space="preserve">
+    <value>戻る</value>
+  </data>
+  <data name="NewProject.Next" xml:space="preserve">
+    <value>次へ</value>
+  </data>
+  <data name="NewProject.NewSolutionTitle" xml:space="preserve">
+    <value>新しいソリューション</value>
+  </data>
+  <data name="NewProject.AddNewProjectTitle" xml:space="preserve">
+    <value>新しいプロジェクトの追加</value>
+  </data>
+  <data name="NewProject.AllLanguages" xml:space="preserve">
+    <value>すべての言語</value>
+  </data>
+  <data name="NewProject.Category.Recent" xml:space="preserve">
+    <value>最近使用</value>
+  </data>
+  <data name="NewProject.Category.ProjectType" xml:space="preserve">
+    <value>プロジェクトの種類</value>
+  </data>
+  <data name="NewProject.Category.Platform" xml:space="preserve">
+    <value>プラットフォーム</value>
+  </data>
+  <data name="NewProject.Category.Other" xml:space="preserve">
+    <value>その他</value>
+  </data>
+  <data name="NewProject.Type.Console" xml:space="preserve">
+    <value>コンソール</value>
+  </data>
+  <data name="NewProject.Type.Desktop" xml:space="preserve">
+    <value>デスクトップ</value>
+  </data>
+  <data name="NewProject.Type.Web" xml:space="preserve">
+    <value>Web</value>
+  </data>
+  <data name="NewProject.Type.Mobile" xml:space="preserve">
+    <value>モバイル</value>
+  </data>
+  <data name="NewProject.Type.Library" xml:space="preserve">
+    <value>ライブラリ</value>
+  </data>
+  <data name="NewProject.Type.Test" xml:space="preserve">
+    <value>テスト</value>
+  </data>
+  <data name="NewProject.Type.Cloud" xml:space="preserve">
+    <value>クラウドとサービス</value>
+  </data>
+  <data name="NewProject.Platform.Browser" xml:space="preserve">
+    <value>ブラウザー</value>
+  </data>
+  <data name="NewProject.Status.LoadFailed" xml:space="preserve">
+    <value>テンプレートを読み込めませんでした: {0}</value>
+  </data>
+  <data name="NewProject.Status.NoTemplates" xml:space="preserve">
+    <value>プロジェクト テンプレートが見つかりません。</value>
+  </data>
+  <data name="NewProject.Status.TemplatesAvailable" xml:space="preserve">
+    <value>{0} 個のテンプレートを利用できます。</value>
+  </data>
+  <data name="NewProject.Status.TemplatesMatch" xml:space="preserve">
+    <value>{1} 個中 {0} 個のテンプレートが一致します。</value>
+  </data>
+  <data name="NewProject.FolderNotEmpty" xml:space="preserve">
+    <value>フォルダー {0} は既に存在し、空ではありません。テンプレートによってファイルが上書きされる可能性があります。</value>
+  </data>
+  <data name="NewProject.InvalidProjectName" xml:space="preserve">
+    <value>有効なプロジェクト名を入力してください。ファイル名に使用できない記号は含められません。</value>
+  </data>
+  <data name="NewProject.InvalidSolutionName" xml:space="preserve">
+    <value>有効なソリューション名を入力してください。ファイル名に使用できない記号は含められません。</value>
+  </data>
+  <data name="NewProject.WinUI.Get" xml:space="preserve">
+    <value>WinUI テンプレートを取得</value>
+  </data>
+  <data name="NewProject.WinUI.GetToolTip" xml:space="preserve">
+    <value>公式の WinUI 3 テンプレート パック ({0}) を NuGet からインストールします</value>
+  </data>
+  <data name="NewProject.WinUI.Installing" xml:space="preserve">
+    <value>WinUI テンプレートをインストールしています ({0})...</value>
+  </data>
+  <data name="NewProject.WinUI.Installed" xml:space="preserve">
+    <value>WinUI テンプレートがインストールされました。</value>
+  </data>
+  <data name="NewProject.WinUI.NoTemplate" xml:space="preserve">
+    <value>パックはインストールされましたが、この IDE が認識する WinUI テンプレートが含まれていません。</value>
+  </data>
+  <data name="NewProject.WinUI.InstallFailed" xml:space="preserve">
+    <value>{0} をインストールできませんでした。ネットワークと NuGet ソースを確認してから、もう一度お試しください。</value>
+  </data>
+  <data name="NewProject.WinUI.InstallError" xml:space="preserve">
+    <value>WinUI テンプレートをインストールできませんでした: {0}</value>
+  </data>
+  <data name="Dialog.NewProject.LanguageFilterToolTip" xml:space="preserve">
+    <value>1 つの言語のテンプレートを表示します</value>
+  </data>
+  <data name="Dialog.NewProject.SearchPlaceholder" xml:space="preserve">
+    <value>テンプレートの検索 (Ctrl+E)</value>
+  </data>
+  <data name="Dialog.NewProject.LanguageLabel" xml:space="preserve">
+    <value>言語:</value>
+  </data>
   <data name="NewItem.AllTypes" xml:space="preserve">
     <value>すべての項目の種類</value>
   </data>

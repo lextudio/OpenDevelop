@@ -43,7 +43,7 @@
 
     <!-- Where the developer is: which step, and for step 2 which template. -->
     <Border Grid.Row="0" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1" Padding="16,10">
-      <TextBlock x:Name="StepTitleText" FontSize="15" FontWeight="SemiBold" Text="Choose a template" />
+      <TextBlock x:Name="StepTitleText" FontSize="15" FontWeight="SemiBold" Text="{core:Localize NewProject.ChooseTemplate}" />
     </Border>
 
     <!-- Step 1: choose a template. Search first (focused on open), categories beside the list. -->
@@ -66,12 +66,12 @@
         <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
           <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
           <ComboBox x:Name="LanguageFilterBox" Grid.Column="1" Width="130" Margin="8,0,0,0"
-                    ToolTip="Show the templates of one language" SelectionChanged="OnLanguageFilterChanged" />
+                    ToolTip="{core:Localize Dialog.NewProject.LanguageFilterToolTip}" SelectionChanged="OnLanguageFilterChanged" />
           <TextBox x:Name="SearchBox" Padding="22,3,4,3"
                    ToolTip="{core:Localize Dialog.NewProject.SearchToolTip}"
                    TextChanged="OnSearchChanged" PreviewKeyDown="OnSearchKeyDown" />
           <Image x:Name="SearchIcon" Width="14" Height="14" HorizontalAlignment="Left" Margin="5,0,0,0" IsHitTestVisible="False" />
-          <TextBlock Text="Search templates (Ctrl+E)" Margin="23,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
+          <TextBlock Text="{core:Localize Dialog.NewProject.SearchPlaceholder}" Margin="23,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
                      Foreground="{DynamicResource MutedForeground}">
             <TextBlock.Style>
               <Style TargetType="TextBlock">
@@ -86,8 +86,7 @@
           </TextBlock>
         </Grid>
         <Button x:Name="GetWinUITemplatesButton" DockPanel.Dock="Bottom" HorizontalAlignment="Left" Padding="8,3" Margin="0,4,0,0"
-                Visibility="Collapsed" Content="Get WinUI templates"
-                ToolTip="Installs the official WinUI 3 template pack (Microsoft.WindowsAppSDK.WinUI.CSharp.Templates) from NuGet"
+                Visibility="Collapsed" Content="{core:Localize NewProject.WinUI.Get}"
                 Click="OnGetWinUITemplatesClick" />
         <TextBlock x:Name="StatusText" DockPanel.Dock="Bottom" Margin="0,4,0,6" Foreground="{DynamicResource MutedForeground}" />
         <ListView x:Name="TemplateList" SelectionMode="Single" BorderThickness="0" Background="Transparent"
@@ -141,7 +140,7 @@
 
       <DockPanel Grid.Column="2">
         <StackPanel DockPanel.Dock="Top">
-          <Label x:Name="LanguageLabel" Style="{StaticResource FieldLabel}" Content="Language:" Target="{Binding ElementName=LanguageBox}" />
+          <Label x:Name="LanguageLabel" Style="{StaticResource FieldLabel}" Content="{core:Localize Dialog.NewProject.LanguageLabel}" Target="{Binding ElementName=LanguageBox}" />
           <ComboBox x:Name="LanguageBox" ToolTip="{core:Localize Dialog.NewProject.LanguageToolTip}" SelectionChanged="OnLanguageChanged" />
           <Label Style="{StaticResource FieldLabel}" Content="{core:Localize Dialog.NewProject.TemplateOptionsLabel}" Target="{Binding ElementName=TemplateOptionsPanel}" />
         </StackPanel>
@@ -160,8 +159,8 @@
     <Border Grid.Row="2" BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0" Padding="16,10">
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-          <Button x:Name="BackButton" Content="Back" Padding="14,4" Margin="0,0,8,0" Visibility="Collapsed" Click="OnBackClick" />
-          <Button x:Name="NextButton" Content="Next" Padding="14,4" Margin="0,0,8,0" IsDefault="True" IsEnabled="False" Click="OnNextClick" />
+          <Button x:Name="BackButton" Content="{core:Localize NewProject.Back}" Padding="14,4" Margin="0,0,8,0" Visibility="Collapsed" Click="OnBackClick" />
+          <Button x:Name="NextButton" Content="{core:Localize NewProject.Next}" Padding="14,4" Margin="0,0,8,0" IsDefault="True" IsEnabled="False" Click="OnNextClick" />
           <Button x:Name="CreateButton" Content="{core:Localize Dialog.NewProject.Create}" Padding="14,4" Margin="0,0,8,0"
                   IsEnabled="False" Visibility="Collapsed" Click="OnCreateClick" />
           <Button Content="{core:Localize Global.Cancel}" Padding="14,4" IsCancel="True" Click="OnCancelClick" />

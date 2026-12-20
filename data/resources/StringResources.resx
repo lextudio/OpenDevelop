@@ -11124,6 +11124,114 @@ Every translation is marked to be checked by you.</value>
   <data name="NewProject.AllTypes" xml:space="preserve">
     <value>All project types</value>
   </data>
+  <data name="NewProject.ChooseTemplate" xml:space="preserve">
+    <value>Choose a template</value>
+  </data>
+  <data name="NewProject.ConfigureProject" xml:space="preserve">
+    <value>Configure your new project: {0}</value>
+  </data>
+  <data name="NewProject.Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="NewProject.Next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="NewProject.NewSolutionTitle" xml:space="preserve">
+    <value>New Solution</value>
+  </data>
+  <data name="NewProject.AddNewProjectTitle" xml:space="preserve">
+    <value>Add New Project</value>
+  </data>
+  <data name="NewProject.AllLanguages" xml:space="preserve">
+    <value>All languages</value>
+  </data>
+  <data name="NewProject.Category.Recent" xml:space="preserve">
+    <value>Recent</value>
+  </data>
+  <data name="NewProject.Category.ProjectType" xml:space="preserve">
+    <value>Project type</value>
+  </data>
+  <data name="NewProject.Category.Platform" xml:space="preserve">
+    <value>Platform</value>
+  </data>
+  <data name="NewProject.Category.Other" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="NewProject.Type.Console" xml:space="preserve">
+    <value>Console</value>
+  </data>
+  <data name="NewProject.Type.Desktop" xml:space="preserve">
+    <value>Desktop</value>
+  </data>
+  <data name="NewProject.Type.Web" xml:space="preserve">
+    <value>Web</value>
+  </data>
+  <data name="NewProject.Type.Mobile" xml:space="preserve">
+    <value>Mobile</value>
+  </data>
+  <data name="NewProject.Type.Library" xml:space="preserve">
+    <value>Library</value>
+  </data>
+  <data name="NewProject.Type.Test" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="NewProject.Type.Cloud" xml:space="preserve">
+    <value>Cloud and services</value>
+  </data>
+  <data name="NewProject.Platform.Browser" xml:space="preserve">
+    <value>Browser</value>
+  </data>
+  <data name="NewProject.Status.LoadFailed" xml:space="preserve">
+    <value>Failed to load templates: {0}</value>
+  </data>
+  <data name="NewProject.Status.NoTemplates" xml:space="preserve">
+    <value>No project templates found.</value>
+  </data>
+  <data name="NewProject.Status.TemplatesAvailable" xml:space="preserve">
+    <value>{0} template(s) available.</value>
+  </data>
+  <data name="NewProject.Status.TemplatesMatch" xml:space="preserve">
+    <value>{0} of {1} template(s) match.</value>
+  </data>
+  <data name="NewProject.FolderNotEmpty" xml:space="preserve">
+    <value>The folder {0} already exists and is not empty. The template may overwrite files in it.</value>
+  </data>
+  <data name="NewProject.InvalidProjectName" xml:space="preserve">
+    <value>Enter a valid project name. It cannot contain file-name punctuation.</value>
+  </data>
+  <data name="NewProject.InvalidSolutionName" xml:space="preserve">
+    <value>Enter a valid solution name. It cannot contain file-name punctuation.</value>
+  </data>
+  <data name="NewProject.WinUI.Get" xml:space="preserve">
+    <value>Get WinUI templates</value>
+  </data>
+  <data name="NewProject.WinUI.GetToolTip" xml:space="preserve">
+    <value>Installs the official WinUI 3 template pack ({0}) from NuGet</value>
+  </data>
+  <data name="NewProject.WinUI.Installing" xml:space="preserve">
+    <value>Installing the WinUI templates ({0})...</value>
+  </data>
+  <data name="NewProject.WinUI.Installed" xml:space="preserve">
+    <value>WinUI templates installed.</value>
+  </data>
+  <data name="NewProject.WinUI.NoTemplate" xml:space="preserve">
+    <value>The pack installed, but it has no WinUI template this IDE recognizes.</value>
+  </data>
+  <data name="NewProject.WinUI.InstallFailed" xml:space="preserve">
+    <value>Could not install {0}. Check the network and the NuGet sources, then try again.</value>
+  </data>
+  <data name="NewProject.WinUI.InstallError" xml:space="preserve">
+    <value>Could not install the WinUI templates: {0}</value>
+  </data>
+  <data name="Dialog.NewProject.LanguageFilterToolTip" xml:space="preserve">
+    <value>Show the templates of one language</value>
+  </data>
+  <data name="Dialog.NewProject.SearchPlaceholder" xml:space="preserve">
+    <value>Search templates (Ctrl+E)</value>
+  </data>
+  <data name="Dialog.NewProject.LanguageLabel" xml:space="preserve">
+    <value>Language:</value>
+  </data>
   <data name="NewItem.AllTypes" xml:space="preserve">
     <value>All item types</value>
   </data>

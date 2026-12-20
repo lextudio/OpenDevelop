@@ -10598,6 +10598,114 @@ Peruuta toiminto painamalla Esc.</value>
   <data name="NewProject.AllTypes" xml:space="preserve">
     <value>Kaikki projektityypit</value>
   </data>
+  <data name="NewProject.ChooseTemplate" xml:space="preserve">
+    <value>Valitse malli</value>
+  </data>
+  <data name="NewProject.ConfigureProject" xml:space="preserve">
+    <value>Määritä uusi projekti: {0}</value>
+  </data>
+  <data name="NewProject.Back" xml:space="preserve">
+    <value>Takaisin</value>
+  </data>
+  <data name="NewProject.Next" xml:space="preserve">
+    <value>Seuraava</value>
+  </data>
+  <data name="NewProject.NewSolutionTitle" xml:space="preserve">
+    <value>Uusi ratkaisu</value>
+  </data>
+  <data name="NewProject.AddNewProjectTitle" xml:space="preserve">
+    <value>Lisää uusi projekti</value>
+  </data>
+  <data name="NewProject.AllLanguages" xml:space="preserve">
+    <value>Kaikki kielet</value>
+  </data>
+  <data name="NewProject.Category.Recent" xml:space="preserve">
+    <value>Viimeisimmät</value>
+  </data>
+  <data name="NewProject.Category.ProjectType" xml:space="preserve">
+    <value>Projektityyppi</value>
+  </data>
+  <data name="NewProject.Category.Platform" xml:space="preserve">
+    <value>Alusta</value>
+  </data>
+  <data name="NewProject.Category.Other" xml:space="preserve">
+    <value>Muut</value>
+  </data>
+  <data name="NewProject.Type.Console" xml:space="preserve">
+    <value>Konsoli</value>
+  </data>
+  <data name="NewProject.Type.Desktop" xml:space="preserve">
+    <value>Työpöytä</value>
+  </data>
+  <data name="NewProject.Type.Web" xml:space="preserve">
+    <value>Verkko</value>
+  </data>
+  <data name="NewProject.Type.Mobile" xml:space="preserve">
+    <value>Mobiili</value>
+  </data>
+  <data name="NewProject.Type.Library" xml:space="preserve">
+    <value>Kirjasto</value>
+  </data>
+  <data name="NewProject.Type.Test" xml:space="preserve">
+    <value>Testi</value>
+  </data>
+  <data name="NewProject.Type.Cloud" xml:space="preserve">
+    <value>Pilvi ja palvelut</value>
+  </data>
+  <data name="NewProject.Platform.Browser" xml:space="preserve">
+    <value>Selain</value>
+  </data>
+  <data name="NewProject.Status.LoadFailed" xml:space="preserve">
+    <value>Mallien lataaminen epäonnistui: {0}</value>
+  </data>
+  <data name="NewProject.Status.NoTemplates" xml:space="preserve">
+    <value>Projektimalleja ei löytynyt.</value>
+  </data>
+  <data name="NewProject.Status.TemplatesAvailable" xml:space="preserve">
+    <value>{0} mallia käytettävissä.</value>
+  </data>
+  <data name="NewProject.Status.TemplatesMatch" xml:space="preserve">
+    <value>{0}/{1} mallia vastaa hakua.</value>
+  </data>
+  <data name="NewProject.FolderNotEmpty" xml:space="preserve">
+    <value>Kansio {0} on jo olemassa eikä ole tyhjä. Malli voi korvata siinä olevia tiedostoja.</value>
+  </data>
+  <data name="NewProject.InvalidProjectName" xml:space="preserve">
+    <value>Anna kelvollinen projektin nimi. Se ei voi sisältää tiedostonimissä kiellettyjä merkkejä.</value>
+  </data>
+  <data name="NewProject.InvalidSolutionName" xml:space="preserve">
+    <value>Anna kelvollinen ratkaisun nimi. Se ei voi sisältää tiedostonimissä kiellettyjä merkkejä.</value>
+  </data>
+  <data name="NewProject.WinUI.Get" xml:space="preserve">
+    <value>Hae WinUI-mallit</value>
+  </data>
+  <data name="NewProject.WinUI.GetToolTip" xml:space="preserve">
+    <value>Asentaa virallisen WinUI 3 -mallipaketin ({0}) NuGetista</value>
+  </data>
+  <data name="NewProject.WinUI.Installing" xml:space="preserve">
+    <value>Asennetaan WinUI-malleja ({0})...</value>
+  </data>
+  <data name="NewProject.WinUI.Installed" xml:space="preserve">
+    <value>WinUI-mallit asennettu.</value>
+  </data>
+  <data name="NewProject.WinUI.NoTemplate" xml:space="preserve">
+    <value>Paketti asennettiin, mutta siinä ei ole WinUI-mallia, jonka tämä IDE tunnistaa.</value>
+  </data>
+  <data name="NewProject.WinUI.InstallFailed" xml:space="preserve">
+    <value>Kohdetta {0} ei voitu asentaa. Tarkista verkko ja NuGet-lähteet ja yritä uudelleen.</value>
+  </data>
+  <data name="NewProject.WinUI.InstallError" xml:space="preserve">
+    <value>WinUI-malleja ei voitu asentaa: {0}</value>
+  </data>
+  <data name="Dialog.NewProject.LanguageFilterToolTip" xml:space="preserve">
+    <value>Näytä yhden kielen mallit</value>
+  </data>
+  <data name="Dialog.NewProject.SearchPlaceholder" xml:space="preserve">
+    <value>Hae malleja (Ctrl+E)</value>
+  </data>
+  <data name="Dialog.NewProject.LanguageLabel" xml:space="preserve">
+    <value>Kieli:</value>
+  </data>
   <data name="NewItem.AllTypes" xml:space="preserve">
     <value>Kaikki kohdetyypit</value>
   </data>

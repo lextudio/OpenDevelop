@@ -10592,6 +10592,114 @@ Trykk Esc for å avbryte denne operasjonen.</value>
   <data name="NewProject.AllTypes" xml:space="preserve">
     <value>Alle prosjekttyper</value>
   </data>
+  <data name="NewProject.ChooseTemplate" xml:space="preserve">
+    <value>Velg en mal</value>
+  </data>
+  <data name="NewProject.ConfigureProject" xml:space="preserve">
+    <value>Konfigurer det nye prosjektet: {0}</value>
+  </data>
+  <data name="NewProject.Back" xml:space="preserve">
+    <value>Tilbake</value>
+  </data>
+  <data name="NewProject.Next" xml:space="preserve">
+    <value>Neste</value>
+  </data>
+  <data name="NewProject.NewSolutionTitle" xml:space="preserve">
+    <value>Ny løsning</value>
+  </data>
+  <data name="NewProject.AddNewProjectTitle" xml:space="preserve">
+    <value>Legg til nytt prosjekt</value>
+  </data>
+  <data name="NewProject.AllLanguages" xml:space="preserve">
+    <value>Alle språk</value>
+  </data>
+  <data name="NewProject.Category.Recent" xml:space="preserve">
+    <value>Nylig brukt</value>
+  </data>
+  <data name="NewProject.Category.ProjectType" xml:space="preserve">
+    <value>Prosjekttype</value>
+  </data>
+  <data name="NewProject.Category.Platform" xml:space="preserve">
+    <value>Plattform</value>
+  </data>
+  <data name="NewProject.Category.Other" xml:space="preserve">
+    <value>Andre</value>
+  </data>
+  <data name="NewProject.Type.Console" xml:space="preserve">
+    <value>Konsoll</value>
+  </data>
+  <data name="NewProject.Type.Desktop" xml:space="preserve">
+    <value>Skrivebord</value>
+  </data>
+  <data name="NewProject.Type.Web" xml:space="preserve">
+    <value>Web</value>
+  </data>
+  <data name="NewProject.Type.Mobile" xml:space="preserve">
+    <value>Mobil</value>
+  </data>
+  <data name="NewProject.Type.Library" xml:space="preserve">
+    <value>Bibliotek</value>
+  </data>
+  <data name="NewProject.Type.Test" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="NewProject.Type.Cloud" xml:space="preserve">
+    <value>Sky og tjenester</value>
+  </data>
+  <data name="NewProject.Platform.Browser" xml:space="preserve">
+    <value>Nettleser</value>
+  </data>
+  <data name="NewProject.Status.LoadFailed" xml:space="preserve">
+    <value>Kunne ikke laste inn maler: {0}</value>
+  </data>
+  <data name="NewProject.Status.NoTemplates" xml:space="preserve">
+    <value>Fant ingen prosjektmaler.</value>
+  </data>
+  <data name="NewProject.Status.TemplatesAvailable" xml:space="preserve">
+    <value>{0} mal(er) tilgjengelig.</value>
+  </data>
+  <data name="NewProject.Status.TemplatesMatch" xml:space="preserve">
+    <value>{0} av {1} mal(er) samsvarer.</value>
+  </data>
+  <data name="NewProject.FolderNotEmpty" xml:space="preserve">
+    <value>Mappen {0} finnes allerede og er ikke tom. Malen kan overskrive filer i den.</value>
+  </data>
+  <data name="NewProject.InvalidProjectName" xml:space="preserve">
+    <value>Angi et gyldig prosjektnavn. Det kan ikke inneholde tegn som ikke er tillatt i filnavn.</value>
+  </data>
+  <data name="NewProject.InvalidSolutionName" xml:space="preserve">
+    <value>Angi et gyldig løsningsnavn. Det kan ikke inneholde tegn som ikke er tillatt i filnavn.</value>
+  </data>
+  <data name="NewProject.WinUI.Get" xml:space="preserve">
+    <value>Hent WinUI-maler</value>
+  </data>
+  <data name="NewProject.WinUI.GetToolTip" xml:space="preserve">
+    <value>Installerer den offisielle WinUI 3-malpakken ({0}) fra NuGet</value>
+  </data>
+  <data name="NewProject.WinUI.Installing" xml:space="preserve">
+    <value>Installerer WinUI-malene ({0})...</value>
+  </data>
+  <data name="NewProject.WinUI.Installed" xml:space="preserve">
+    <value>WinUI-malene er installert.</value>
+  </data>
+  <data name="NewProject.WinUI.NoTemplate" xml:space="preserve">
+    <value>Pakken ble installert, men den har ingen WinUI-mal som denne IDE-en gjenkjenner.</value>
+  </data>
+  <data name="NewProject.WinUI.InstallFailed" xml:space="preserve">
+    <value>Kunne ikke installere {0}. Kontroller nettverket og NuGet-kildene, og prøv på nytt.</value>
+  </data>
+  <data name="NewProject.WinUI.InstallError" xml:space="preserve">
+    <value>Kunne ikke installere WinUI-malene: {0}</value>
+  </data>
+  <data name="Dialog.NewProject.LanguageFilterToolTip" xml:space="preserve">
+    <value>Vis malene for ett språk</value>
+  </data>
+  <data name="Dialog.NewProject.SearchPlaceholder" xml:space="preserve">
+    <value>Søk i maler (Ctrl+E)</value>
+  </data>
+  <data name="Dialog.NewProject.LanguageLabel" xml:space="preserve">
+    <value>Språk:</value>
+  </data>
   <data name="NewItem.AllTypes" xml:space="preserve">
     <value>Alle elementtyper</value>
   </data>

@@ -10607,6 +10607,114 @@ Drücken Sie Esc, um den Vorgang abzubrechen.</value>
   <data name="NewProject.AllTypes" xml:space="preserve">
     <value>Alle Projekttypen</value>
   </data>
+  <data name="NewProject.ChooseTemplate" xml:space="preserve">
+    <value>Vorlage auswählen</value>
+  </data>
+  <data name="NewProject.ConfigureProject" xml:space="preserve">
+    <value>Neues Projekt konfigurieren: {0}</value>
+  </data>
+  <data name="NewProject.Back" xml:space="preserve">
+    <value>Zurück</value>
+  </data>
+  <data name="NewProject.Next" xml:space="preserve">
+    <value>Weiter</value>
+  </data>
+  <data name="NewProject.NewSolutionTitle" xml:space="preserve">
+    <value>Neue Projektmappe</value>
+  </data>
+  <data name="NewProject.AddNewProjectTitle" xml:space="preserve">
+    <value>Neues Projekt hinzufügen</value>
+  </data>
+  <data name="NewProject.AllLanguages" xml:space="preserve">
+    <value>Alle Sprachen</value>
+  </data>
+  <data name="NewProject.Category.Recent" xml:space="preserve">
+    <value>Zuletzt verwendet</value>
+  </data>
+  <data name="NewProject.Category.ProjectType" xml:space="preserve">
+    <value>Projekttyp</value>
+  </data>
+  <data name="NewProject.Category.Platform" xml:space="preserve">
+    <value>Plattform</value>
+  </data>
+  <data name="NewProject.Category.Other" xml:space="preserve">
+    <value>Andere</value>
+  </data>
+  <data name="NewProject.Type.Console" xml:space="preserve">
+    <value>Konsole</value>
+  </data>
+  <data name="NewProject.Type.Desktop" xml:space="preserve">
+    <value>Desktop</value>
+  </data>
+  <data name="NewProject.Type.Web" xml:space="preserve">
+    <value>Web</value>
+  </data>
+  <data name="NewProject.Type.Mobile" xml:space="preserve">
+    <value>Mobil</value>
+  </data>
+  <data name="NewProject.Type.Library" xml:space="preserve">
+    <value>Bibliothek</value>
+  </data>
+  <data name="NewProject.Type.Test" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="NewProject.Type.Cloud" xml:space="preserve">
+    <value>Cloud und Dienste</value>
+  </data>
+  <data name="NewProject.Platform.Browser" xml:space="preserve">
+    <value>Browser</value>
+  </data>
+  <data name="NewProject.Status.LoadFailed" xml:space="preserve">
+    <value>Vorlagen konnten nicht geladen werden: {0}</value>
+  </data>
+  <data name="NewProject.Status.NoTemplates" xml:space="preserve">
+    <value>Keine Projektvorlagen gefunden.</value>
+  </data>
+  <data name="NewProject.Status.TemplatesAvailable" xml:space="preserve">
+    <value>{0} Vorlage(n) verfügbar.</value>
+  </data>
+  <data name="NewProject.Status.TemplatesMatch" xml:space="preserve">
+    <value>{0} von {1} Vorlage(n) passen.</value>
+  </data>
+  <data name="NewProject.FolderNotEmpty" xml:space="preserve">
+    <value>Der Ordner {0} ist bereits vorhanden und nicht leer. Die Vorlage überschreibt möglicherweise Dateien darin.</value>
+  </data>
+  <data name="NewProject.InvalidProjectName" xml:space="preserve">
+    <value>Geben Sie einen gültigen Projektnamen ein. Er darf keine in Dateinamen unzulässigen Zeichen enthalten.</value>
+  </data>
+  <data name="NewProject.InvalidSolutionName" xml:space="preserve">
+    <value>Geben Sie einen gültigen Projektmappennamen ein. Er darf keine in Dateinamen unzulässigen Zeichen enthalten.</value>
+  </data>
+  <data name="NewProject.WinUI.Get" xml:space="preserve">
+    <value>WinUI-Vorlagen abrufen</value>
+  </data>
+  <data name="NewProject.WinUI.GetToolTip" xml:space="preserve">
+    <value>Installiert das offizielle WinUI 3-Vorlagenpaket ({0}) aus NuGet</value>
+  </data>
+  <data name="NewProject.WinUI.Installing" xml:space="preserve">
+    <value>WinUI-Vorlagen werden installiert ({0})...</value>
+  </data>
+  <data name="NewProject.WinUI.Installed" xml:space="preserve">
+    <value>WinUI-Vorlagen installiert.</value>
+  </data>
+  <data name="NewProject.WinUI.NoTemplate" xml:space="preserve">
+    <value>Das Paket wurde installiert, enthält aber keine WinUI-Vorlage, die diese IDE erkennt.</value>
+  </data>
+  <data name="NewProject.WinUI.InstallFailed" xml:space="preserve">
+    <value>{0} konnte nicht installiert werden. Überprüfen Sie das Netzwerk und die NuGet-Quellen, und versuchen Sie es erneut.</value>
+  </data>
+  <data name="NewProject.WinUI.InstallError" xml:space="preserve">
+    <value>Die WinUI-Vorlagen konnten nicht installiert werden: {0}</value>
+  </data>
+  <data name="Dialog.NewProject.LanguageFilterToolTip" xml:space="preserve">
+    <value>Vorlagen einer Sprache anzeigen</value>
+  </data>
+  <data name="Dialog.NewProject.SearchPlaceholder" xml:space="preserve">
+    <value>Vorlagen durchsuchen (STRG+E)</value>
+  </data>
+  <data name="Dialog.NewProject.LanguageLabel" xml:space="preserve">
+    <value>Sprache:</value>
+  </data>
   <data name="NewItem.AllTypes" xml:space="preserve">
     <value>Alle Elementtypen</value>
   </data>

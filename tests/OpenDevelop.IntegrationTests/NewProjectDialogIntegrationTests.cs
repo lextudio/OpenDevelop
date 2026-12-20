@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using Xunit;
 
 namespace OpenDevelop.IntegrationTests;
@@ -473,6 +473,47 @@ public sealed class NewProjectDialogIntegrationTests
             Assert.True(closed.GetProperty("closed").GetBoolean());
         }
     }
+
+    [Fact]
+    public async Task NewSolutionDialog_ShowsItsTextsInTheUILanguage()
+    {
+        var previous = (await _app.InvokeAsync("od.ui-language", "zh-Hans")).GetProperty("previous").GetString();
+        try
+        {
+            Assert.True((await _app.InvokeAsync("od.new-solution-dialog")).GetProperty("started").GetBoolean());
+            await WaitForTemplatesAsync("project");
+            string text = "";
+            for (var attempt = 0; attempt < 20 && !(text.Contains("选择模板") && text.Contains("个模板可用")); attempt++)
+            {
+                await Task.Delay(250);
+                text = Decoded(await _app.GetUITreeAsync());
+            }
+            // Step 1: the title, the category headings, the language box, the status line and the buttons.
+            foreach (var shown in new[] { "选择模板", "项目类型", "平台", "控制台", "所有语言", "个模板可用", "下一步" })
+                Assert.Contains(shown, text);
+            foreach (var english in new[] { "Choose a template", "Project type", "All languages", "template(s)", "\"Next\"" })
+                Assert.DoesNotContain(english, text);
+
+            // Step 2 names the template being configured and goes back.
+            Assert.True((await _app.InvokeAsync("od.new-solution-dialog.next")).GetProperty("next").GetBoolean());
+            for (var attempt = 0; attempt < 20 && !text.Contains("配置新项目"); attempt++)
+            {
+                await Task.Delay(250);
+                text = Decoded(await _app.GetUITreeAsync());
+            }
+            Assert.Contains("配置新项目", text);
+            Assert.Contains("上一步", text);
+            Assert.DoesNotContain("Configure your new project", text);
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.new-solution-dialog.close");
+            await _app.InvokeAsync("od.ui-language", previous);
+        }
+    }
+
+    // The tree's JSON escapes non-ASCII text (\u9009...).
+    static string Decoded(JsonElement tree) => System.Text.RegularExpressions.Regex.Unescape(tree.ToString());
 
     // (Create/Cancel is the lowest button row.) The template list and category tree are bounded by the dialog (so they scroll) and end above the Create/Cancel row.
     static bool AssertListsStayAboveButtonRow(JsonElement tree)

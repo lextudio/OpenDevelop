@@ -10583,6 +10583,114 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
   <data name="NewProject.AllTypes" xml:space="preserve">
     <value>Tous les types de projet</value>
   </data>
+  <data name="NewProject.ChooseTemplate" xml:space="preserve">
+    <value>Choisir un modèle</value>
+  </data>
+  <data name="NewProject.ConfigureProject" xml:space="preserve">
+    <value>Configurer votre nouveau projet : {0}</value>
+  </data>
+  <data name="NewProject.Back" xml:space="preserve">
+    <value>Précédent</value>
+  </data>
+  <data name="NewProject.Next" xml:space="preserve">
+    <value>Suivant</value>
+  </data>
+  <data name="NewProject.NewSolutionTitle" xml:space="preserve">
+    <value>Nouvelle solution</value>
+  </data>
+  <data name="NewProject.AddNewProjectTitle" xml:space="preserve">
+    <value>Ajouter un nouveau projet</value>
+  </data>
+  <data name="NewProject.AllLanguages" xml:space="preserve">
+    <value>Tous les langages</value>
+  </data>
+  <data name="NewProject.Category.Recent" xml:space="preserve">
+    <value>Récents</value>
+  </data>
+  <data name="NewProject.Category.ProjectType" xml:space="preserve">
+    <value>Type de projet</value>
+  </data>
+  <data name="NewProject.Category.Platform" xml:space="preserve">
+    <value>Plateforme</value>
+  </data>
+  <data name="NewProject.Category.Other" xml:space="preserve">
+    <value>Autres</value>
+  </data>
+  <data name="NewProject.Type.Console" xml:space="preserve">
+    <value>Console</value>
+  </data>
+  <data name="NewProject.Type.Desktop" xml:space="preserve">
+    <value>Bureau</value>
+  </data>
+  <data name="NewProject.Type.Web" xml:space="preserve">
+    <value>Web</value>
+  </data>
+  <data name="NewProject.Type.Mobile" xml:space="preserve">
+    <value>Mobile</value>
+  </data>
+  <data name="NewProject.Type.Library" xml:space="preserve">
+    <value>Bibliothèque</value>
+  </data>
+  <data name="NewProject.Type.Test" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="NewProject.Type.Cloud" xml:space="preserve">
+    <value>Cloud et services</value>
+  </data>
+  <data name="NewProject.Platform.Browser" xml:space="preserve">
+    <value>Navigateur</value>
+  </data>
+  <data name="NewProject.Status.LoadFailed" xml:space="preserve">
+    <value>Échec du chargement des modèles : {0}</value>
+  </data>
+  <data name="NewProject.Status.NoTemplates" xml:space="preserve">
+    <value>Aucun modèle de projet trouvé.</value>
+  </data>
+  <data name="NewProject.Status.TemplatesAvailable" xml:space="preserve">
+    <value>{0} modèle(s) disponible(s).</value>
+  </data>
+  <data name="NewProject.Status.TemplatesMatch" xml:space="preserve">
+    <value>{0} modèle(s) sur {1} correspond(ent).</value>
+  </data>
+  <data name="NewProject.FolderNotEmpty" xml:space="preserve">
+    <value>Le dossier {0} existe déjà et n’est pas vide. Le modèle risque d’y remplacer des fichiers.</value>
+  </data>
+  <data name="NewProject.InvalidProjectName" xml:space="preserve">
+    <value>Entrez un nom de projet valide. Il ne peut pas contenir de caractères interdits dans les noms de fichiers.</value>
+  </data>
+  <data name="NewProject.InvalidSolutionName" xml:space="preserve">
+    <value>Entrez un nom de solution valide. Il ne peut pas contenir de caractères interdits dans les noms de fichiers.</value>
+  </data>
+  <data name="NewProject.WinUI.Get" xml:space="preserve">
+    <value>Obtenir les modèles WinUI</value>
+  </data>
+  <data name="NewProject.WinUI.GetToolTip" xml:space="preserve">
+    <value>Installe le pack de modèles WinUI 3 officiel ({0}) depuis NuGet</value>
+  </data>
+  <data name="NewProject.WinUI.Installing" xml:space="preserve">
+    <value>Installation des modèles WinUI ({0})...</value>
+  </data>
+  <data name="NewProject.WinUI.Installed" xml:space="preserve">
+    <value>Modèles WinUI installés.</value>
+  </data>
+  <data name="NewProject.WinUI.NoTemplate" xml:space="preserve">
+    <value>Le pack a été installé, mais il ne contient aucun modèle WinUI reconnu par cet IDE.</value>
+  </data>
+  <data name="NewProject.WinUI.InstallFailed" xml:space="preserve">
+    <value>Impossible d’installer {0}. Vérifiez le réseau et les sources NuGet, puis réessayez.</value>
+  </data>
+  <data name="NewProject.WinUI.InstallError" xml:space="preserve">
+    <value>Impossible d’installer les modèles WinUI : {0}</value>
+  </data>
+  <data name="Dialog.NewProject.LanguageFilterToolTip" xml:space="preserve">
+    <value>Afficher les modèles d’un langage</value>
+  </data>
+  <data name="Dialog.NewProject.SearchPlaceholder" xml:space="preserve">
+    <value>Rechercher des modèles (Ctrl+E)</value>
+  </data>
+  <data name="Dialog.NewProject.LanguageLabel" xml:space="preserve">
+    <value>Langage :</value>
+  </data>
   <data name="NewItem.AllTypes" xml:space="preserve">
     <value>Tous les types d'élément</value>
   </data>

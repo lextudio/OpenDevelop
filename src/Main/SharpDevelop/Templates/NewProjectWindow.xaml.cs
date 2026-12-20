@@ -46,6 +46,7 @@ namespace ICSharpCode.SharpDevelop.Templates
 
         // What a developer is making, by the template tags that say so; templates matching none are "Other".
         static readonly (string Name, string[] Tags)[] ProjectTypes = {
+            // The names are filter tags; TypeHeader gives the text shown for each.
             ("Console", new[] { "Console" }),
             ("Desktop", new[] { "Desktop", "WPF", "WinForms", "Windows Forms", "Avalonia", "WinUI", "Uno Platform" }),
             ("Web", new[] { "Web", "Blazor", "API", "gRPC", "Razor", "MVC", "Web API" }),
@@ -115,7 +116,8 @@ namespace ICSharpCode.SharpDevelop.Templates
             LocationBox.Text = createNewSolution ? ProjectAndSolutionOptions.DefaultProjectCreationPath : defaultLocation;
             SolutionNameBox.Text = "";
             CreateSolutionDirectoryBox.IsChecked = SD.PropertyService.Get(CreateSolutionDirectoryKey, true);
-            Title = createNewSolution ? "New Solution" : "Add New Project";
+            Title = ResourceService.GetString(createNewSolution ? "NewProject.NewSolutionTitle" : "NewProject.AddNewProjectTitle");
+            GetWinUITemplatesButton.ToolTip = Format("NewProject.WinUI.GetToolTip", WinUITemplatePack.PackageId);
             SearchIcon.Source = TemplateIcons.Load("Icons.16x16.Search");
             SolutionNameLabel.Visibility = createNewSolution ? Visibility.Visible : Visibility.Collapsed;
             SolutionNameBox.Visibility = createNewSolution ? Visibility.Visible : Visibility.Collapsed;
@@ -154,7 +156,7 @@ namespace ICSharpCode.SharpDevelop.Templates
             }
             catch (Exception ex)
             {
-                dialog.StatusText.Text = $"Failed to load templates: {ex.Message}";
+                dialog.StatusText.Text = Format("NewProject.Status.LoadFailed", ex.Message);
             }
 
             dialog.ShowDialog();
@@ -180,7 +182,7 @@ namespace ICSharpCode.SharpDevelop.Templates
         async void OnGetWinUITemplatesClick(object sender, RoutedEventArgs e)
         {
             GetWinUITemplatesButton.IsEnabled = false;
-            StatusText.Text = "Installing the WinUI templates (" + WinUITemplatePack.PackageId + " " + WinUITemplatePack.PackageVersion + ")...";
+            StatusText.Text = Format("NewProject.WinUI.Installing", WinUITemplatePack.PackageId + " " + WinUITemplatePack.PackageVersion);
             try
             {
                 bool installed = await _service.InstallTemplatePackageAsync(WinUITemplatePack.PackageId, WinUITemplatePack.PackageVersion, CancellationToken.None);
@@ -190,18 +192,18 @@ namespace ICSharpCode.SharpDevelop.Templates
                     RestoreLastSelection();
                     ApplyFilter();
                     StatusText.Text = WinUITemplatePack.IsInstalled(Templates)
-                        ? "WinUI templates installed."
-                        : "The pack installed, but it has no WinUI template this IDE recognizes.";
+                        ? ResourceService.GetString("NewProject.WinUI.Installed")
+                        : ResourceService.GetString("NewProject.WinUI.NoTemplate");
                 }
                 else
                 {
-                    StatusText.Text = "Could not install " + WinUITemplatePack.PackageId + ". Check the network and the NuGet sources, then try again.";
+                    StatusText.Text = Format("NewProject.WinUI.InstallFailed", WinUITemplatePack.PackageId);
                     GetWinUITemplatesButton.IsEnabled = true;
                 }
             }
             catch (Exception ex)
             {
-                StatusText.Text = "Could not install the WinUI templates: " + ex.Message;
+                StatusText.Text = Format("NewProject.WinUI.InstallError", ex.Message);
                 GetWinUITemplatesButton.IsEnabled = true;
             }
         }
@@ -297,15 +299,15 @@ namespace ICSharpCode.SharpDevelop.Templates
 					: choices[0];
 			if (TemplateList.SelectedItem is not null)
 				TemplateList.ScrollIntoView(TemplateList.SelectedItem);
-			StatusText.Text = Templates.Count == 0 ? "No project templates found."
-				: string.IsNullOrEmpty(query) ? $"{choices.Length} template(s) available."
-				: $"{choices.Length} of {Templates.Count} template(s) match.";
+			StatusText.Text = Templates.Count == 0 ? ResourceService.GetString("NewProject.Status.NoTemplates")
+				: string.IsNullOrEmpty(query) ? Format("NewProject.Status.TemplatesAvailable", choices.Length)
+				: Format("NewProject.Status.TemplatesMatch", choices.Length, Templates.Count);
 		}
 
         void UpdateTemplateDescription()
         {
             if (ConfigureStep.Visibility == Visibility.Visible && SelectedTemplate is not null)
-                StepTitleText.Text = "Configure your new project: " + SelectedTemplate.DisplayName;
+                StepTitleText.Text = Format("NewProject.ConfigureProject", SelectedTemplate.DisplayName);
         }
 
         // ".NET MAUI App" files under M, beside the other MAUI templates, not above everything.
@@ -334,7 +336,7 @@ namespace ICSharpCode.SharpDevelop.Templates
             CreatePathText.Visibility = configure ? Visibility.Visible : Visibility.Hidden;
             NextButton.IsDefault = !configure;
             CreateButton.IsDefault = configure;
-            StepTitleText.Text = "Choose a template";
+            StepTitleText.Text = ResourceService.GetString("NewProject.ChooseTemplate");
             UpdateTemplateDescription();
             if (configure) {
                 // The name is what the developer most often changes: focus it with the proposal selected.
@@ -420,27 +422,27 @@ namespace ICSharpCode.SharpDevelop.Templates
         {
             var items = new List<CategoryChoice>();
             if (_recentTemplates.Count > 0)
-                items.Add(new CategoryChoice("Recent", RecentCategory));
+                items.Add(new CategoryChoice(ResourceService.GetString("NewProject.Category.Recent"), RecentCategory));
             items.Add(new CategoryChoice(ResourceService.GetString("NewProject.AllTypes"), AllCategories));
 
             var types = ProjectTypes
-                .Select(type => new CategoryChoice(type.Name, "type:" + type.Name, t => type.Tags.Any(tag => HasTag(t, tag))))
+                .Select(type => new CategoryChoice(TypeHeader(type.Name), "type:" + type.Name, t => type.Tags.Any(tag => HasTag(t, tag))))
                 .Where(choice => Templates.Any(choice.Match!))
                 .ToList();
-            var other = new CategoryChoice("Other", "type:Other", t => !ProjectTypes.Any(type => type.Tags.Any(tag => HasTag(t, tag))));
+            var other = new CategoryChoice(ResourceService.GetString("NewProject.Category.Other"), "type:Other", t => !ProjectTypes.Any(type => type.Tags.Any(tag => HasTag(t, tag))));
             if (Templates.Any(other.Match!))
                 types.Add(other);
             if (types.Count > 0) {
-                items.Add(new CategoryChoice("Project type", string.Empty, IsHeading: true));
+                items.Add(new CategoryChoice(ResourceService.GetString("NewProject.Category.ProjectType"), string.Empty, IsHeading: true));
                 items.AddRange(types);
             }
 
             var platforms = Platforms
-                .Select(platform => new CategoryChoice(platform, "platform:" + platform, t => HasTag(t, platform)))
+                .Select(platform => new CategoryChoice(platform == "Browser" ? ResourceService.GetString("NewProject.Platform.Browser") : platform, "platform:" + platform, t => HasTag(t, platform)))
                 .Where(choice => Templates.Any(choice.Match!))
                 .ToList();
             if (platforms.Count > 0) {
-                items.Add(new CategoryChoice("Platform", string.Empty, IsHeading: true));
+                items.Add(new CategoryChoice(ResourceService.GetString("NewProject.Category.Platform"), string.Empty, IsHeading: true));
                 items.AddRange(platforms);
             }
             CategoryList.ItemsSource = items;
@@ -459,7 +461,18 @@ namespace ICSharpCode.SharpDevelop.Templates
             LanguageFilterBox.Visibility = languages.Count > 2 ? Visibility.Visible : Visibility.Collapsed;
         }
 
-        const string AllLanguages = "All languages";
+        // Shown in the language box and remembered as the choice; a value from another UI language matches no
+        // language, so the box starts at "all" again.
+        static string AllLanguages => ResourceService.GetString("NewProject.AllLanguages");
+
+        /// <summary>The project type's name in the UI language ("AI" reads the same everywhere).</summary>
+        static string TypeHeader(string name) => name switch {
+            "Cloud and services" => ResourceService.GetString("NewProject.Type.Cloud"),
+            "AI" => name,
+            _ => ResourceService.GetString("NewProject.Type." + name),
+        };
+
+        static string Format(string key, params object[] args) => string.Format(ResourceService.GetString(key), args);
         const string LastLanguageKey = "Dialogs.NewProjectDialog.LastLanguage";
         static readonly string[] PreferredLanguages = { "C#", "F#", "VB" };
 
@@ -625,7 +638,7 @@ namespace ICSharpCode.SharpDevelop.Templates
                 var projectDirectory = Path.Combine(root, projectName);
                 CreatePathText.Text = ResourceService.GetString("NewProject.CreateIn") + projectDirectory;
                 ShowValidation(Directory.Exists(projectDirectory) && Directory.EnumerateFileSystemEntries(projectDirectory).Any()
-                    ? $"The folder {projectDirectory} already exists and is not empty. The template may overwrite files in it."
+                    ? Format("NewProject.FolderNotEmpty", projectDirectory)
                     : null);
                 return;
             }
@@ -682,7 +695,7 @@ namespace ICSharpCode.SharpDevelop.Templates
         {
             if (name is "." or ".." || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
             {
-                ShowValidation($"Enter a valid {kind} name. It cannot contain file-name punctuation.");
+                ShowValidation(ResourceService.GetString(kind == "solution" ? "NewProject.InvalidSolutionName" : "NewProject.InvalidProjectName"));
                 return false;
             }
 

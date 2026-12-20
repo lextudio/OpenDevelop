@@ -10593,6 +10593,114 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="NewProject.AllTypes" xml:space="preserve">
     <value>Все типы проектов</value>
   </data>
+  <data name="NewProject.ChooseTemplate" xml:space="preserve">
+    <value>Выберите шаблон</value>
+  </data>
+  <data name="NewProject.ConfigureProject" xml:space="preserve">
+    <value>Настройка нового проекта: {0}</value>
+  </data>
+  <data name="NewProject.Back" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="NewProject.Next" xml:space="preserve">
+    <value>Далее</value>
+  </data>
+  <data name="NewProject.NewSolutionTitle" xml:space="preserve">
+    <value>Новое решение</value>
+  </data>
+  <data name="NewProject.AddNewProjectTitle" xml:space="preserve">
+    <value>Добавление нового проекта</value>
+  </data>
+  <data name="NewProject.AllLanguages" xml:space="preserve">
+    <value>Все языки</value>
+  </data>
+  <data name="NewProject.Category.Recent" xml:space="preserve">
+    <value>Недавние</value>
+  </data>
+  <data name="NewProject.Category.ProjectType" xml:space="preserve">
+    <value>Тип проекта</value>
+  </data>
+  <data name="NewProject.Category.Platform" xml:space="preserve">
+    <value>Платформа</value>
+  </data>
+  <data name="NewProject.Category.Other" xml:space="preserve">
+    <value>Другие</value>
+  </data>
+  <data name="NewProject.Type.Console" xml:space="preserve">
+    <value>Консоль</value>
+  </data>
+  <data name="NewProject.Type.Desktop" xml:space="preserve">
+    <value>Классические приложения</value>
+  </data>
+  <data name="NewProject.Type.Web" xml:space="preserve">
+    <value>Веб</value>
+  </data>
+  <data name="NewProject.Type.Mobile" xml:space="preserve">
+    <value>Мобильные</value>
+  </data>
+  <data name="NewProject.Type.Library" xml:space="preserve">
+    <value>Библиотека</value>
+  </data>
+  <data name="NewProject.Type.Test" xml:space="preserve">
+    <value>Тест</value>
+  </data>
+  <data name="NewProject.Type.Cloud" xml:space="preserve">
+    <value>Облако и службы</value>
+  </data>
+  <data name="NewProject.Platform.Browser" xml:space="preserve">
+    <value>Браузер</value>
+  </data>
+  <data name="NewProject.Status.LoadFailed" xml:space="preserve">
+    <value>Не удалось загрузить шаблоны: {0}</value>
+  </data>
+  <data name="NewProject.Status.NoTemplates" xml:space="preserve">
+    <value>Шаблоны проектов не найдены.</value>
+  </data>
+  <data name="NewProject.Status.TemplatesAvailable" xml:space="preserve">
+    <value>Доступно шаблонов: {0}.</value>
+  </data>
+  <data name="NewProject.Status.TemplatesMatch" xml:space="preserve">
+    <value>Подходит шаблонов: {0} из {1}.</value>
+  </data>
+  <data name="NewProject.FolderNotEmpty" xml:space="preserve">
+    <value>Папка {0} уже существует и не пуста. Шаблон может перезаписать в ней файлы.</value>
+  </data>
+  <data name="NewProject.InvalidProjectName" xml:space="preserve">
+    <value>Введите допустимое имя проекта. Оно не может содержать знаки, недопустимые в именах файлов.</value>
+  </data>
+  <data name="NewProject.InvalidSolutionName" xml:space="preserve">
+    <value>Введите допустимое имя решения. Оно не может содержать знаки, недопустимые в именах файлов.</value>
+  </data>
+  <data name="NewProject.WinUI.Get" xml:space="preserve">
+    <value>Получить шаблоны WinUI</value>
+  </data>
+  <data name="NewProject.WinUI.GetToolTip" xml:space="preserve">
+    <value>Устанавливает официальный пакет шаблонов WinUI 3 ({0}) из NuGet</value>
+  </data>
+  <data name="NewProject.WinUI.Installing" xml:space="preserve">
+    <value>Установка шаблонов WinUI ({0})...</value>
+  </data>
+  <data name="NewProject.WinUI.Installed" xml:space="preserve">
+    <value>Шаблоны WinUI установлены.</value>
+  </data>
+  <data name="NewProject.WinUI.NoTemplate" xml:space="preserve">
+    <value>Пакет установлен, но в нём нет шаблона WinUI, который распознаёт эта IDE.</value>
+  </data>
+  <data name="NewProject.WinUI.InstallFailed" xml:space="preserve">
+    <value>Не удалось установить {0}. Проверьте сеть и источники NuGet, затем повторите попытку.</value>
+  </data>
+  <data name="NewProject.WinUI.InstallError" xml:space="preserve">
+    <value>Не удалось установить шаблоны WinUI: {0}</value>
+  </data>
+  <data name="Dialog.NewProject.LanguageFilterToolTip" xml:space="preserve">
+    <value>Показать шаблоны одного языка</value>
+  </data>
+  <data name="Dialog.NewProject.SearchPlaceholder" xml:space="preserve">
+    <value>Поиск шаблонов (CTRL+E)</value>
+  </data>
+  <data name="Dialog.NewProject.LanguageLabel" xml:space="preserve">
+    <value>Язык:</value>
+  </data>
   <data name="NewItem.AllTypes" xml:space="preserve">
     <value>Все типы элементов</value>
   </data>

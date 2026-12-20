@@ -10596,6 +10596,114 @@ Druk op Esc om deze bewerking te annuleren.</value>
   <data name="NewProject.AllTypes" xml:space="preserve">
     <value>Alle projecttypen</value>
   </data>
+  <data name="NewProject.ChooseTemplate" xml:space="preserve">
+    <value>Kies een sjabloon</value>
+  </data>
+  <data name="NewProject.ConfigureProject" xml:space="preserve">
+    <value>Uw nieuwe project configureren: {0}</value>
+  </data>
+  <data name="NewProject.Back" xml:space="preserve">
+    <value>Vorige</value>
+  </data>
+  <data name="NewProject.Next" xml:space="preserve">
+    <value>Volgende</value>
+  </data>
+  <data name="NewProject.NewSolutionTitle" xml:space="preserve">
+    <value>Nieuwe oplossing</value>
+  </data>
+  <data name="NewProject.AddNewProjectTitle" xml:space="preserve">
+    <value>Nieuw project toevoegen</value>
+  </data>
+  <data name="NewProject.AllLanguages" xml:space="preserve">
+    <value>Alle talen</value>
+  </data>
+  <data name="NewProject.Category.Recent" xml:space="preserve">
+    <value>Recent</value>
+  </data>
+  <data name="NewProject.Category.ProjectType" xml:space="preserve">
+    <value>Projecttype</value>
+  </data>
+  <data name="NewProject.Category.Platform" xml:space="preserve">
+    <value>Platform</value>
+  </data>
+  <data name="NewProject.Category.Other" xml:space="preserve">
+    <value>Overige</value>
+  </data>
+  <data name="NewProject.Type.Console" xml:space="preserve">
+    <value>Console</value>
+  </data>
+  <data name="NewProject.Type.Desktop" xml:space="preserve">
+    <value>Bureaublad</value>
+  </data>
+  <data name="NewProject.Type.Web" xml:space="preserve">
+    <value>Web</value>
+  </data>
+  <data name="NewProject.Type.Mobile" xml:space="preserve">
+    <value>Mobiel</value>
+  </data>
+  <data name="NewProject.Type.Library" xml:space="preserve">
+    <value>Bibliotheek</value>
+  </data>
+  <data name="NewProject.Type.Test" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="NewProject.Type.Cloud" xml:space="preserve">
+    <value>Cloud en services</value>
+  </data>
+  <data name="NewProject.Platform.Browser" xml:space="preserve">
+    <value>Browser</value>
+  </data>
+  <data name="NewProject.Status.LoadFailed" xml:space="preserve">
+    <value>Kan sjablonen niet laden: {0}</value>
+  </data>
+  <data name="NewProject.Status.NoTemplates" xml:space="preserve">
+    <value>Geen projectsjablonen gevonden.</value>
+  </data>
+  <data name="NewProject.Status.TemplatesAvailable" xml:space="preserve">
+    <value>{0} sjabloon/sjablonen beschikbaar.</value>
+  </data>
+  <data name="NewProject.Status.TemplatesMatch" xml:space="preserve">
+    <value>{0} van {1} sjabloon/sjablonen komen overeen.</value>
+  </data>
+  <data name="NewProject.FolderNotEmpty" xml:space="preserve">
+    <value>De map {0} bestaat al en is niet leeg. Het sjabloon kan bestanden erin overschrijven.</value>
+  </data>
+  <data name="NewProject.InvalidProjectName" xml:space="preserve">
+    <value>Voer een geldige projectnaam in. Deze mag geen tekens bevatten die niet in bestandsnamen zijn toegestaan.</value>
+  </data>
+  <data name="NewProject.InvalidSolutionName" xml:space="preserve">
+    <value>Voer een geldige oplossingsnaam in. Deze mag geen tekens bevatten die niet in bestandsnamen zijn toegestaan.</value>
+  </data>
+  <data name="NewProject.WinUI.Get" xml:space="preserve">
+    <value>WinUI-sjablonen ophalen</value>
+  </data>
+  <data name="NewProject.WinUI.GetToolTip" xml:space="preserve">
+    <value>Installeert het officiële WinUI 3-sjabloonpakket ({0}) vanuit NuGet</value>
+  </data>
+  <data name="NewProject.WinUI.Installing" xml:space="preserve">
+    <value>WinUI-sjablonen installeren ({0})...</value>
+  </data>
+  <data name="NewProject.WinUI.Installed" xml:space="preserve">
+    <value>WinUI-sjablonen geïnstalleerd.</value>
+  </data>
+  <data name="NewProject.WinUI.NoTemplate" xml:space="preserve">
+    <value>Het pakket is geïnstalleerd, maar bevat geen WinUI-sjabloon dat deze IDE herkent.</value>
+  </data>
+  <data name="NewProject.WinUI.InstallFailed" xml:space="preserve">
+    <value>Kan {0} niet installeren. Controleer het netwerk en de NuGet-bronnen en probeer het opnieuw.</value>
+  </data>
+  <data name="NewProject.WinUI.InstallError" xml:space="preserve">
+    <value>Kan de WinUI-sjablonen niet installeren: {0}</value>
+  </data>
+  <data name="Dialog.NewProject.LanguageFilterToolTip" xml:space="preserve">
+    <value>De sjablonen van één taal weergeven</value>
+  </data>
+  <data name="Dialog.NewProject.SearchPlaceholder" xml:space="preserve">
+    <value>Sjablonen zoeken (Ctrl+E)</value>
+  </data>
+  <data name="Dialog.NewProject.LanguageLabel" xml:space="preserve">
+    <value>Taal:</value>
+  </data>
   <data name="NewItem.AllTypes" xml:space="preserve">
     <value>Alle itemtypen</value>
   </data>

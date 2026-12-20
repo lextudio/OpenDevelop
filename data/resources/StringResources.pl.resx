@@ -10598,6 +10598,114 @@ Naciśnij Esc, aby anulować tę operację.</value>
   <data name="NewProject.AllTypes" xml:space="preserve">
     <value>Wszystkie typy projektów</value>
   </data>
+  <data name="NewProject.ChooseTemplate" xml:space="preserve">
+    <value>Wybierz szablon</value>
+  </data>
+  <data name="NewProject.ConfigureProject" xml:space="preserve">
+    <value>Skonfiguruj nowy projekt: {0}</value>
+  </data>
+  <data name="NewProject.Back" xml:space="preserve">
+    <value>Wstecz</value>
+  </data>
+  <data name="NewProject.Next" xml:space="preserve">
+    <value>Dalej</value>
+  </data>
+  <data name="NewProject.NewSolutionTitle" xml:space="preserve">
+    <value>Nowe rozwiązanie</value>
+  </data>
+  <data name="NewProject.AddNewProjectTitle" xml:space="preserve">
+    <value>Dodaj nowy projekt</value>
+  </data>
+  <data name="NewProject.AllLanguages" xml:space="preserve">
+    <value>Wszystkie języki</value>
+  </data>
+  <data name="NewProject.Category.Recent" xml:space="preserve">
+    <value>Ostatnie</value>
+  </data>
+  <data name="NewProject.Category.ProjectType" xml:space="preserve">
+    <value>Typ projektu</value>
+  </data>
+  <data name="NewProject.Category.Platform" xml:space="preserve">
+    <value>Platforma</value>
+  </data>
+  <data name="NewProject.Category.Other" xml:space="preserve">
+    <value>Inne</value>
+  </data>
+  <data name="NewProject.Type.Console" xml:space="preserve">
+    <value>Konsola</value>
+  </data>
+  <data name="NewProject.Type.Desktop" xml:space="preserve">
+    <value>Pulpit</value>
+  </data>
+  <data name="NewProject.Type.Web" xml:space="preserve">
+    <value>Sieć Web</value>
+  </data>
+  <data name="NewProject.Type.Mobile" xml:space="preserve">
+    <value>Urządzenia przenośne</value>
+  </data>
+  <data name="NewProject.Type.Library" xml:space="preserve">
+    <value>Biblioteka</value>
+  </data>
+  <data name="NewProject.Type.Test" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="NewProject.Type.Cloud" xml:space="preserve">
+    <value>Chmura i usługi</value>
+  </data>
+  <data name="NewProject.Platform.Browser" xml:space="preserve">
+    <value>Przeglądarka</value>
+  </data>
+  <data name="NewProject.Status.LoadFailed" xml:space="preserve">
+    <value>Nie można załadować szablonów: {0}</value>
+  </data>
+  <data name="NewProject.Status.NoTemplates" xml:space="preserve">
+    <value>Nie znaleziono szablonów projektów.</value>
+  </data>
+  <data name="NewProject.Status.TemplatesAvailable" xml:space="preserve">
+    <value>Dostępne szablony: {0}.</value>
+  </data>
+  <data name="NewProject.Status.TemplatesMatch" xml:space="preserve">
+    <value>Pasujące szablony: {0} z {1}.</value>
+  </data>
+  <data name="NewProject.FolderNotEmpty" xml:space="preserve">
+    <value>Folder {0} już istnieje i nie jest pusty. Szablon może zastąpić znajdujące się w nim pliki.</value>
+  </data>
+  <data name="NewProject.InvalidProjectName" xml:space="preserve">
+    <value>Wprowadź prawidłową nazwę projektu. Nie może zawierać znaków niedozwolonych w nazwach plików.</value>
+  </data>
+  <data name="NewProject.InvalidSolutionName" xml:space="preserve">
+    <value>Wprowadź prawidłową nazwę rozwiązania. Nie może zawierać znaków niedozwolonych w nazwach plików.</value>
+  </data>
+  <data name="NewProject.WinUI.Get" xml:space="preserve">
+    <value>Pobierz szablony WinUI</value>
+  </data>
+  <data name="NewProject.WinUI.GetToolTip" xml:space="preserve">
+    <value>Instaluje oficjalny pakiet szablonów WinUI 3 ({0}) z NuGet</value>
+  </data>
+  <data name="NewProject.WinUI.Installing" xml:space="preserve">
+    <value>Instalowanie szablonów WinUI ({0})...</value>
+  </data>
+  <data name="NewProject.WinUI.Installed" xml:space="preserve">
+    <value>Zainstalowano szablony WinUI.</value>
+  </data>
+  <data name="NewProject.WinUI.NoTemplate" xml:space="preserve">
+    <value>Pakiet został zainstalowany, ale nie zawiera szablonu WinUI rozpoznawanego przez to środowisko IDE.</value>
+  </data>
+  <data name="NewProject.WinUI.InstallFailed" xml:space="preserve">
+    <value>Nie można zainstalować {0}. Sprawdź sieć i źródła NuGet, a następnie spróbuj ponownie.</value>
+  </data>
+  <data name="NewProject.WinUI.InstallError" xml:space="preserve">
+    <value>Nie można zainstalować szablonów WinUI: {0}</value>
+  </data>
+  <data name="Dialog.NewProject.LanguageFilterToolTip" xml:space="preserve">
+    <value>Pokaż szablony jednego języka</value>
+  </data>
+  <data name="Dialog.NewProject.SearchPlaceholder" xml:space="preserve">
+    <value>Wyszukaj szablony (Ctrl+E)</value>
+  </data>
+  <data name="Dialog.NewProject.LanguageLabel" xml:space="preserve">
+    <value>Język:</value>
+  </data>
   <data name="NewItem.AllTypes" xml:space="preserve">
     <value>Wszystkie typy elementów</value>
   </data>

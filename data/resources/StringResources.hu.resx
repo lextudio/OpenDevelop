@@ -10597,6 +10597,114 @@ Az Esc megnyomásával megszakítja a műveletet.</value>
   <data name="NewProject.AllTypes" xml:space="preserve">
     <value>Minden projekttípus</value>
   </data>
+  <data name="NewProject.ChooseTemplate" xml:space="preserve">
+    <value>Válasszon sablont</value>
+  </data>
+  <data name="NewProject.ConfigureProject" xml:space="preserve">
+    <value>Az új projekt beállítása: {0}</value>
+  </data>
+  <data name="NewProject.Back" xml:space="preserve">
+    <value>Vissza</value>
+  </data>
+  <data name="NewProject.Next" xml:space="preserve">
+    <value>Tovább</value>
+  </data>
+  <data name="NewProject.NewSolutionTitle" xml:space="preserve">
+    <value>Új megoldás</value>
+  </data>
+  <data name="NewProject.AddNewProjectTitle" xml:space="preserve">
+    <value>Új projekt hozzáadása</value>
+  </data>
+  <data name="NewProject.AllLanguages" xml:space="preserve">
+    <value>Minden nyelv</value>
+  </data>
+  <data name="NewProject.Category.Recent" xml:space="preserve">
+    <value>Legutóbbiak</value>
+  </data>
+  <data name="NewProject.Category.ProjectType" xml:space="preserve">
+    <value>Projekttípus</value>
+  </data>
+  <data name="NewProject.Category.Platform" xml:space="preserve">
+    <value>Platform</value>
+  </data>
+  <data name="NewProject.Category.Other" xml:space="preserve">
+    <value>Egyéb</value>
+  </data>
+  <data name="NewProject.Type.Console" xml:space="preserve">
+    <value>Konzol</value>
+  </data>
+  <data name="NewProject.Type.Desktop" xml:space="preserve">
+    <value>Asztali</value>
+  </data>
+  <data name="NewProject.Type.Web" xml:space="preserve">
+    <value>Web</value>
+  </data>
+  <data name="NewProject.Type.Mobile" xml:space="preserve">
+    <value>Mobil</value>
+  </data>
+  <data name="NewProject.Type.Library" xml:space="preserve">
+    <value>Kódtár</value>
+  </data>
+  <data name="NewProject.Type.Test" xml:space="preserve">
+    <value>Teszt</value>
+  </data>
+  <data name="NewProject.Type.Cloud" xml:space="preserve">
+    <value>Felhő és szolgáltatások</value>
+  </data>
+  <data name="NewProject.Platform.Browser" xml:space="preserve">
+    <value>Böngésző</value>
+  </data>
+  <data name="NewProject.Status.LoadFailed" xml:space="preserve">
+    <value>A sablonok betöltése nem sikerült: {0}</value>
+  </data>
+  <data name="NewProject.Status.NoTemplates" xml:space="preserve">
+    <value>Nem található projektsablon.</value>
+  </data>
+  <data name="NewProject.Status.TemplatesAvailable" xml:space="preserve">
+    <value>{0} sablon érhető el.</value>
+  </data>
+  <data name="NewProject.Status.TemplatesMatch" xml:space="preserve">
+    <value>{1} sablonból {0} egyezik.</value>
+  </data>
+  <data name="NewProject.FolderNotEmpty" xml:space="preserve">
+    <value>A(z) {0} mappa már létezik, és nem üres. A sablon felülírhat benne fájlokat.</value>
+  </data>
+  <data name="NewProject.InvalidProjectName" xml:space="preserve">
+    <value>Adjon meg érvényes projektnevet. Nem tartalmazhat fájlnevekben tiltott írásjeleket.</value>
+  </data>
+  <data name="NewProject.InvalidSolutionName" xml:space="preserve">
+    <value>Adjon meg érvényes megoldásnevet. Nem tartalmazhat fájlnevekben tiltott írásjeleket.</value>
+  </data>
+  <data name="NewProject.WinUI.Get" xml:space="preserve">
+    <value>WinUI-sablonok beszerzése</value>
+  </data>
+  <data name="NewProject.WinUI.GetToolTip" xml:space="preserve">
+    <value>Telepíti a hivatalos WinUI 3-sabloncsomagot ({0}) a NuGetről</value>
+  </data>
+  <data name="NewProject.WinUI.Installing" xml:space="preserve">
+    <value>WinUI-sablonok telepítése ({0})...</value>
+  </data>
+  <data name="NewProject.WinUI.Installed" xml:space="preserve">
+    <value>A WinUI-sablonok telepítve.</value>
+  </data>
+  <data name="NewProject.WinUI.NoTemplate" xml:space="preserve">
+    <value>A csomag települt, de nincs benne olyan WinUI-sablon, amelyet ez az IDE felismer.</value>
+  </data>
+  <data name="NewProject.WinUI.InstallFailed" xml:space="preserve">
+    <value>A(z) {0} nem telepíthető. Ellenőrizze a hálózatot és a NuGet-forrásokat, majd próbálja újra.</value>
+  </data>
+  <data name="NewProject.WinUI.InstallError" xml:space="preserve">
+    <value>A WinUI-sablonok nem telepíthetők: {0}</value>
+  </data>
+  <data name="Dialog.NewProject.LanguageFilterToolTip" xml:space="preserve">
+    <value>Egy nyelv sablonjainak megjelenítése</value>
+  </data>
+  <data name="Dialog.NewProject.SearchPlaceholder" xml:space="preserve">
+    <value>Sablonok keresése (Ctrl+E)</value>
+  </data>
+  <data name="Dialog.NewProject.LanguageLabel" xml:space="preserve">
+    <value>Nyelv:</value>
+  </data>
   <data name="NewItem.AllTypes" xml:space="preserve">
     <value>Minden elemtípus</value>
   </data>
