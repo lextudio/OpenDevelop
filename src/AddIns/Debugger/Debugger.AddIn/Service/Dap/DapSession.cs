@@ -83,6 +83,12 @@ namespace Debugger.AddIn.Service.Dap
 		/// symbols when on and steps into it when off. An adapter treats a missing value as on.
 		/// </summary>
 		public bool JustMyCode { get; set; } = true;
+
+		/// <summary>
+		/// Whether a step keeps the program's other threads suspended (DAP "singleThread"), so they do not run on and hit
+		/// breakpoints while one thread is stepped. Sent only to an adapter that supports single-thread execution.
+		/// </summary>
+		public bool StepOnlyCurrentThread { get; set; }
 		DapLaunchMode launchMode;
 
 		/// <summary>
@@ -616,30 +622,41 @@ namespace Debugger.AddIn.Service.Dap
 
 		public void StepInto()
 		{
-			SendControlRequest("stepIn");
+			SendControlRequest("stepIn", StepOnlyCurrentThread);
 		}
 
 		public void StepOver()
 		{
-			SendControlRequest("next");
+			SendControlRequest("next", StepOnlyCurrentThread);
 		}
 
 		public void StepOut()
 		{
-			SendControlRequest("stepOut");
+			SendControlRequest("stepOut", StepOnlyCurrentThread);
 		}
 
-		void SendControlRequest(string command)
+		/// <summary>The arguments of a step or continue request: the thread, and whether only that thread runs.</summary>
+		internal static JsonObject CreateControlArguments(int threadId, bool singleThread)
+		{
+			var arguments = new JsonObject { ["threadId"] = threadId };
+			if (singleThread) {
+				arguments["singleThread"] = true;
+			}
+			return arguments;
+		}
+
+		void SendControlRequest(string command, bool singleThread = false)
 		{
 			if (client == null || ActiveThreadId == 0) {
 				return;
 			}
+			var arguments = CreateControlArguments(ActiveThreadId, singleThread && Capabilities.Supports("supportsSingleThreadExecutionRequests"));
 			// Fire-and-forget: the caller (Break/Continue/StepInto/StepOver/StepOut) is a void method
 			// on this class's own public API, and the DAP "continued"/"stopped" event that actually
 			// follows is what callers observe, not this request's response. Not
 			// ICSharpCode.SharpDevelop.SharpDevelopExtensions.FireAndForget() - this class's Dap/
 			// subtree does not depend on that extension, so surface a fault the same way inline.
-			_ = client.SendRequestAsync(command, new JsonObject { ["threadId"] = ActiveThreadId })
+			_ = client.SendRequestAsync(command, arguments)
 				.ContinueWith(t => log("Control request '" + command + "' failed: " + t.Exception), CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
 		}
 

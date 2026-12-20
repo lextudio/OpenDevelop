@@ -459,6 +459,67 @@ public sealed class DebuggerFeatureIntegrationTests
     }
 
     [Fact]
+    public async Task StepOnlyCurrentThread_KeepsTheOtherThreadsSuspended()
+    {
+        var dir = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(_app.DebugTestProjectPath)!, "..", "AttachFixture"));
+        var program = Path.Combine(dir, "Program.cs");
+        var dll = Path.Combine(dir, "bin", "Debug", "net10.0", "AttachFixture.dll");
+        Assert.True(File.Exists(dll), "AttachFixture was not built: " + dll);
+        var line = FindLine(program, "var attachMarker = 7;");
+        const string options = "Debugger.AddIn.Options.DebuggingOptionsProvider";
+
+        // A second thread of the program counts without pause, so the count tells whether it ran during a step.
+        using var process = Process.Start(new ProcessStartInfo(OpenDevelopAppFixture.ResolveDotNetHost())
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            ArgumentList = { dll, "--count" }
+        })!;
+        try
+        {
+            await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+            await _app.InvokeAsync("od.open-file", program);
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+            var attach = await _app.InvokeAsync("od.debug.attach", process.Id);
+            Assert.True(attach.GetProperty("attached").GetBoolean(), attach.ToString());
+            await _app.InvokeAsync("od.debug.set-breakpoint", program, line);
+            var continued = await _app.InvokeAsync("od.debug.continue", true, 30);
+            Assert.Equal(line, continued.GetProperty("currentLine").GetInt32());
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+
+            async Task<long> CountAsync()
+            {
+                var value = await _app.InvokeAsync("od.debug.evaluate", "Program.Counter");
+                Assert.True(long.TryParse(value.GetProperty("Value").GetString(), out long count), value.ToString());
+                return count;
+            }
+
+            // Tools > Options > Debugging: with the option on, a step leaves the counting thread where it was.
+            var saved = await _app.InvokeAsync("od.options.extension-page-save", options, "stepOnlyCurrentThread", "True");
+            Assert.True(saved.GetProperty("saved").GetBoolean(), saved.ToString());
+            long before = await CountAsync();
+            var stepped = await _app.InvokeAsync("od.debug.step-over");
+            Assert.Equal(line + 1, stepped.GetProperty("currentLine").GetInt32());
+            long afterSingle = await CountAsync();
+            Assert.Equal(before, afterSingle);
+
+            // With it off, the other threads run during the step as before.
+            saved = await _app.InvokeAsync("od.options.extension-page-save", options, "stepOnlyCurrentThread", "False");
+            Assert.True(saved.GetProperty("saved").GetBoolean(), saved.ToString());
+            await _app.InvokeAsync("od.debug.step-over");
+            Assert.True(await CountAsync() > afterSingle, "The other thread did not run during an ordinary step.");
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.options.extension-page-save", options, "stepOnlyCurrentThread", "False");
+            await _app.InvokeAsync("od.debug.stop");
+            try { if (!process.HasExited) process.Kill(entireProcessTree: true); } catch { /* already gone */ }
+        }
+    }
+
+    [Fact]
     public async Task Attach_ToRunningProcess_StopsAtBreakpoint()
     {
         var dir = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(_app.DebugTestProjectPath)!, "..", "AttachFixture"));

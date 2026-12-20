@@ -1807,6 +1807,9 @@ Eksempler: "120", "MainClass", "Main.cs, 120".</value>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.EnableJustMyCode" xml:space="preserve">
     <value>Bruk 'Kun min kode' for stegvis gjennomgang.</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOnlyCurrentThread" xml:space="preserve">
+    <value>Hold de andre trådene stanset under trinnvis kjøring</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverAllProperties" xml:space="preserve">
     <value>Hopp over alle property deklarasjoner</value>
   </data>

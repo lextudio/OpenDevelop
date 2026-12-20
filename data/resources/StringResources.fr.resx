@@ -2181,6 +2181,9 @@ Voulez-vous ajouter le nouveau fichier au projet ${CurrentProjectName}?</value>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.EnableJustMyCode" xml:space="preserve">
     <value>Utiliser 'Seulement mon code' pour le pas-à-pas</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOnlyCurrentThread" xml:space="preserve">
+    <value>Garder les autres threads suspendus pendant le pas à pas</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverAllProperties" xml:space="preserve">
     <value>Pas-à-pas sur les propriétés</value>
   </data>

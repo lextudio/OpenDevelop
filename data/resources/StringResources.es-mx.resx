@@ -2169,6 +2169,9 @@ Ejemplo: "120", "MainClass", "Main.cs, 120".</value>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.EnableJustMyCode" xml:space="preserve">
     <value>Usar 'Just My Code' al pasar por instrucciones</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOnlyCurrentThread" xml:space="preserve">
+    <value>Mantener suspendidos los demás subprocesos al ejecutar paso a paso</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverAllProperties" xml:space="preserve">
     <value>Pasar por todas las propiedades</value>
   </data>

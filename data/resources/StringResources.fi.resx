@@ -6543,6 +6543,9 @@ Luodaksesi/käsitelläksesi ActiveX/COM-objektia vedä luokka tyyppikirjastosta/
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.EnableJustMyCode" xml:space="preserve">
     <value>Käytä askelluksessa Just My Code -ominaisuutta</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOnlyCurrentThread" xml:space="preserve">
+    <value>Pidä muut säikeet keskeytettyinä askellettaessa</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverAllProperties" xml:space="preserve">
     <value>Ohita kaikki ominaisuudet askeltaessa</value>
   </data>

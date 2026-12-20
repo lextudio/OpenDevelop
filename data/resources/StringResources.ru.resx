@@ -2151,6 +2151,9 @@
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.EnableJustMyCode" xml:space="preserve">
     <value>Использовать 'Just My Code' для пошаговой обработки</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOnlyCurrentThread" xml:space="preserve">
+    <value>Не возобновлять другие потоки при пошаговом выполнении</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverAllProperties" xml:space="preserve">
     <value>Перешагивать через все свойства</value>
   </data>

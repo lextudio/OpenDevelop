@@ -5286,6 +5286,9 @@ Pentru a crea/manipula un obiect ActiveX/COM, trageți o clasă dintr-o bibliote
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.EnableJustMyCode" xml:space="preserve">
     <value>Folosește funcția „Just My Code” la pas cu pas</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOnlyCurrentThread" xml:space="preserve">
+    <value>Păstrează celelalte fire suspendate în timpul rulării pas cu pas</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverAllProperties" xml:space="preserve">
     <value>Treci peste toate proprietățile</value>
   </data>

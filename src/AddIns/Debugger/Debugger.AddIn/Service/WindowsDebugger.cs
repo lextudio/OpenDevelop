@@ -237,9 +237,15 @@ namespace ICSharpCode.SharpDevelop.Services
 			FunctionBreakpoints.Changed += (_, _) => SyncFunctionBreakpointsAsync().FireAndForget();
 		}
 
-		/// <summary>A change of the exception settings reaches the running programs at once.</summary>
+		/// <summary>A change of the exception or stepping settings reaches the running programs at once.</summary>
 		void OnPropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
 		{
+			if (e.PropertyName == DebuggingOptions.StepOnlyCurrentThreadProperty) {
+				bool stepOnlyCurrentThread = DebuggingOptions.Instance.StepOnlyCurrentThread;
+				foreach (var target in Targets)
+					target.Session.StepOnlyCurrentThread = stepOnlyCurrentThread;
+				return;
+			}
 			if (e.PropertyName is not (DebuggingOptions.PauseOnHandledExceptionsProperty or DebuggingOptions.ExceptionFilterListProperty))
 				return;
 			foreach (var target in Targets.Where(t => !t.IsNoDebug && t.Session.IsRunning))
@@ -338,7 +344,8 @@ namespace ICSharpCode.SharpDevelop.Services
 				return solution == null ? new List<string>()
 					: solution.Projects.Select(p => p.Directory.ToString()).Prepend(solution.Directory.ToString()).ToList();
 			});
-			return new DapSession { SourcePaths = new SourcePathMap(folders), JustMyCode = DebuggingOptions.Instance.EnableJustMyCode };
+			return new DapSession { SourcePaths = new SourcePathMap(folders), JustMyCode = DebuggingOptions.Instance.EnableJustMyCode,
+				StepOnlyCurrentThread = DebuggingOptions.Instance.StepOnlyCurrentThread };
 		}
 
 		public override async Task<IDebuggedProcess> StartProcessAsync(ProcessStartInfo processStartInfo, Action<string, bool> output, System.Threading.CancellationToken cancellationToken)

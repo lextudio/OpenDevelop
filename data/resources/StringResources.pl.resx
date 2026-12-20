@@ -6563,6 +6563,9 @@ SharpDevelop może zbierać te informacje i wysyłać je automatycznie.</value>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.EnableJustMyCode" xml:space="preserve">
     <value>Używaj funkcji "Tylko mój kod" podczas krokowania</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOnlyCurrentThread" xml:space="preserve">
+    <value>Pozostaw inne wątki wstrzymane podczas wykonywania krokowego</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverAllProperties" xml:space="preserve">
     <value>Pomijaj wszystkie właściwości</value>
   </data>

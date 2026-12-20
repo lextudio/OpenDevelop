@@ -40,6 +40,7 @@ namespace Debugger.AddIn.Options
 				}),
 				new ExternalSetting.Category("withoutSource", "${res:Dialog.Options.IDEOptions.Debugging.WithoutSource}", new ExternalSetting[] {
 					InProcessSettings.Boolean("enableJustMyCode", "${res:Dialog.Options.IDEOptions.Debugging.Stepping.EnableJustMyCode}", () => Options.EnableJustMyCode, value => Options.EnableJustMyCode = value),
+					InProcessSettings.Boolean("stepOnlyCurrentThread", "${res:Dialog.Options.IDEOptions.Debugging.Stepping.StepOnlyCurrentThread}", () => Options.StepOnlyCurrentThread, value => Options.StepOnlyCurrentThread = value),
 					InProcessSettings.Boolean("askForArguments", "${res:Dialog.Options.IDEOptions.Debugging.AskForArguments}", () => Options.AskForArguments, value => Options.AskForArguments = value),
 					InProcessSettings.Boolean("breakAtBeginning", "${res:Dialog.Options.IDEOptions.Debugging.BreakAtBeginning}", () => Options.BreakAtBeginning, value => Options.BreakAtBeginning = value),
 				}),

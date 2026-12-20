@@ -6632,6 +6632,9 @@ För att skapa/manipulera ett ActiveX-/COM-objekt, dra en klass i ett typbibliot
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.EnableJustMyCode" xml:space="preserve">
     <value>Använd funktionen "Just My Code" vid stegning</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOnlyCurrentThread" xml:space="preserve">
+    <value>Håll de andra trådarna pausade vid stegning</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverAllProperties" xml:space="preserve">
     <value>Kliv över alla egenskaper</value>
   </data>

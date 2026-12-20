@@ -54,6 +54,14 @@ namespace ICSharpCode.SharpDevelop.Services
 			set { PS.Set<bool>("Debugger.SuppressNGENOptimization", value); }
 		}
 
+		internal const string StepOnlyCurrentThreadProperty = "Debugger.StepOnlyCurrentThread";
+
+		/// <summary>Whether a step keeps the other threads suspended.</summary>
+		public bool StepOnlyCurrentThread {
+			get { return PS.Get<bool>(StepOnlyCurrentThreadProperty, false); }
+			set { PS.Set<bool>(StepOnlyCurrentThreadProperty, value); }
+		}
+
 		public bool StepOverDebuggerAttributes {
 			get { return PS.Get<bool>("Debugger.StepOverDebuggerAttributes", true); }
 			set { PS.Set<bool>("Debugger.StepOverDebuggerAttributes", value); }

@@ -6023,6 +6023,9 @@ SharpDevelop 2 ではリソースのコンパイル方法が異なり、リソ�
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.EnableJustMyCode" xml:space="preserve">
     <value>ステップ実行で「マイ コードのみ」機能を使用する</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOnlyCurrentThread" xml:space="preserve">
+    <value>ステップ実行中はほかのスレッドを中断したままにする</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverAllProperties" xml:space="preserve">
     <value>すべてのプロパティをステップ オーバーする</value>
   </data>

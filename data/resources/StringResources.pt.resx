@@ -6634,6 +6634,9 @@ O SharpDevelop pode recolher esta informação e enviá-la automaticamente.</val
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.EnableJustMyCode" xml:space="preserve">
     <value>Utilizar a funcionalidade 'Apenas o meu código' na execução passo a passo</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOnlyCurrentThread" xml:space="preserve">
+    <value>Manter os outros threads suspensos durante a execução passo a passo</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverAllProperties" xml:space="preserve">
     <value>Saltar todas as propriedades</value>
   </data>

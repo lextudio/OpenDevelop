@@ -39,6 +39,19 @@ public class RemoteDapSessionTests
 	}
 
 	[Fact]
+	public void ControlArguments_AskForSingleThreadExecutionOnlyWhenWanted()
+	{
+		var build = typeof(DapSession).GetMethod("CreateControlArguments", BindingFlags.Static | BindingFlags.NonPublic)!;
+		var single = (JsonObject)build.Invoke(null, new object[] { 7, true })!;
+		var all = (JsonObject)build.Invoke(null, new object[] { 7, false })!;
+
+		Assert.Equal(7, single["threadId"]!.GetValue<int>());
+		Assert.True(single["singleThread"]!.GetValue<bool>());
+		Assert.Equal(7, all["threadId"]!.GetValue<int>());
+		Assert.False(all.ContainsKey("singleThread"));
+	}
+
+	[Fact]
 	public void SuspendedAttachArguments_CarryTheEditAndContinueGate()
 	{
 		var build = typeof(DapSession).GetMethod("CreateSuspendedAttachArguments", BindingFlags.Static | BindingFlags.NonPublic)!;

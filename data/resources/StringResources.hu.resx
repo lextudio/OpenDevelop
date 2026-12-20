@@ -6236,6 +6236,9 @@ ActiveX/COM objektum létrehozásához/módosításához húzzon egy osztályt a
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.EnableJustMyCode" xml:space="preserve">
     <value>A „Csak a saját kód” funkció használata a lépésenkénti végrehajtáskor</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOnlyCurrentThread" xml:space="preserve">
+    <value>A többi szál maradjon felfüggesztve léptetés közben</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverAllProperties" xml:space="preserve">
     <value>Az összes tulajdonság átlépése</value>
   </data>
