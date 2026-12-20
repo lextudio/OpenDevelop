@@ -233,6 +233,8 @@ namespace ICSharpCode.SharpDevelop.Services
 			HotReloadService.DebuggerDeltaApplierFactory = () => new SharpDbgDeltaApplier(() => Targets.FirstOrDefault(t => t.Session.EnableEditAndContinue)?.Session ?? CurrentSession);
 			if (SD.GetService<IPropertyService>() is { } properties)
 				properties.PropertyChanged += OnPropertyChanged;
+			// A change of the function breakpoints reaches the running programs at once.
+			FunctionBreakpoints.Changed += (_, _) => SyncFunctionBreakpointsAsync().FireAndForget();
 		}
 
 		/// <summary>A change of the exception settings reaches the running programs at once.</summary>
@@ -1451,6 +1453,11 @@ namespace ICSharpCode.SharpDevelop.Services
 			if (verification.Id == null) return;
 			SD.MainThread.InvokeAsyncAndForget(() => {
 				if (target.HasEnded) return;
+				// A method of the name can turn up in a module loaded later.
+				if (target.FunctionBreakpointIds.TryGetValue(verification.Id.Value, out var function)) {
+					ApplyVerification(function, verification);
+					return;
+				}
 				var bookmark = target.Breakpoints.FirstOrDefault(b => b.Value.Id == verification.Id).Key;
 				if (bookmark != null) {
 					ApplyVerification(target, bookmark, verification);
@@ -1554,6 +1561,46 @@ namespace ICSharpCode.SharpDevelop.Services
 			foreach (var group in byFile) {
 				await SyncBreakpointsForFileAsync(target, group.Key).ConfigureAwait(false);
 			}
+			await SyncFunctionBreakpointsAsync(target).ConfigureAwait(false);
+		}
+
+		/// <summary>Sends the function breakpoints to every program being debugged.</summary>
+		internal Task SyncFunctionBreakpointsAsync()
+			=> Task.WhenAll(Targets.Where(t => !t.IsNoDebug && t.Session.IsRunning).Select(SyncFunctionBreakpointsAsync));
+
+		async Task SyncFunctionBreakpointsAsync(DebugTarget target)
+		{
+			var breakpoints = SD.MainThread.InvokeIfRequired(() => {
+				FunctionBreakpoints.EnsureLoaded();
+				return FunctionBreakpoints.All.Where(b => b.IsEnabled).ToList();
+			});
+			if (breakpoints.Count == 0 && !target.SentFunctionBreakpoints)
+				return;
+			target.SentFunctionBreakpoints = breakpoints.Count > 0;
+			IReadOnlyList<DapBreakpointVerification> verified;
+			if (target.Session.Capabilities.SupportsFunctionBreakpoints) {
+				verified = await target.Session.SetFunctionBreakpointsAsync(breakpoints.Select(b => (b.FunctionName, b.Condition)).ToList()).ConfigureAwait(false);
+			} else {
+				string unsupported = StringParser.Parse("${res:MainWindow.Windows.Debug.FunctionBreakpointsUnsupported}");
+				verified = breakpoints.Select(_ => new DapBreakpointVerification { Verified = false, Message = unsupported }).ToList();
+			}
+			SD.MainThread.InvokeAsyncAndForget(() => {
+				if (target.HasEnded) return;
+				target.FunctionBreakpointIds.Clear();
+				for (int i = 0; i < breakpoints.Count; i++) {
+					var match = i < verified.Count ? verified[i] : null;
+					if (match?.Id is int id)
+						target.FunctionBreakpointIds[id] = breakpoints[i];
+					// With several programs, the last answer decides.
+					ApplyVerification(breakpoints[i], match);
+				}
+			});
+		}
+
+		static void ApplyVerification(FunctionBreakpoint breakpoint, DapBreakpointVerification verification)
+		{
+			breakpoint.IsHealthy = verification == null || verification.Verified;
+			breakpoint.StatementText = verification == null || verification.Verified ? null : verification.Message;
 		}
 
 		/// <summary>Sends the breakpoints of a file to every program: a file can belong to several, such as a shared library's.</summary>

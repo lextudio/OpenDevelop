@@ -196,6 +196,12 @@ namespace Debugger.AddIn.Service
 		/// <summary>What this program's adapter said about each breakpoint: each adapter has its own ids. Main thread only.</summary>
 		public Dictionary<BreakpointBookmark, DapBreakpointVerification> Breakpoints { get; } = new();
 
+		/// <summary>Whether function breakpoints were sent, so that removing the last one is sent too.</summary>
+		public bool SentFunctionBreakpoints { get; set; }
+
+		/// <summary>The function breakpoints by the id the adapter gave them, which its later "breakpoint" events name.</summary>
+		public Dictionary<int, Debugger.AddIn.Breakpoints.FunctionBreakpoint> FunctionBreakpointIds { get; } = new();
+
 		/// <summary>Set once the thread and the frame of a stop are known, cleared when it runs on.</summary>
 		public bool IsStopped {
 			get { return stopShown && Session.IsPaused; }

@@ -8418,6 +8418,15 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>Удалить все точки останова</value>
   </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint" xml:space="preserve">
+    <value>Новая точка останова функции…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint.Prompt" xml:space="preserve">
+    <value>Останавливаться при входе в метод с этим именем, в любой перегрузке (например, ComputeGreeting или Program.Main):</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.FunctionBreakpointsUnsupported" xml:space="preserve">
+    <value>Адаптер отладки не поддерживает точки останова функций.</value>
+  </data>
   <data name="BreakpointEditor.Log" xml:space="preserve">
     <value>Журнал</value>
   </data>

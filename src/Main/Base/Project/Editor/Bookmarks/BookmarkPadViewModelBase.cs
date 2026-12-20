@@ -49,7 +49,8 @@ namespace ICSharpCode.SharpDevelop.Editor.Bookmarks
 
 		public ItemCollection Items => control.listView.Items;
 
-		public SDBookmark SelectedItem => (SDBookmark)control.listView.SelectedItem;
+		// The Breakpoints window also lists function breakpoints, which are no bookmarks.
+		public SDBookmark SelectedItem => control.listView.SelectedItem as SDBookmark;
 
 		public IEnumerable<SDBookmark> SelectedItems => control.listView.SelectedItems.OfType<SDBookmark>();
 
@@ -89,14 +90,12 @@ namespace ICSharpCode.SharpDevelop.Editor.Bookmarks
 			};
 
 			control.listView.KeyDown += delegate(object sender, System.Windows.Input.KeyEventArgs e) {
-				var selectedItems = this.SelectedItems.ToList();
+				var selectedItems = control.listView.SelectedItems.Cast<object>().ToList();
 				if (!selectedItems.Any())
 					return;
 				switch (e.Key) {
 					case System.Windows.Input.Key.Delete:
-						foreach (var selectedItem in selectedItems) {
-							SD.BookmarkManager.RemoveMark(selectedItem);
-						}
+						DeleteItems(selectedItems);
 						break;
 				}
 			};
@@ -112,6 +111,13 @@ namespace ICSharpCode.SharpDevelop.Editor.Bookmarks
 		/// construction.
 		/// </summary>
 		protected abstract void CreateToolBarContent();
+
+		/// <summary>Deletes the items, which are bookmarks unless the pad also lists other things.</summary>
+		public virtual void DeleteItems(IEnumerable<object> items)
+		{
+			foreach (var bookmark in items.OfType<SDBookmark>().ToList())
+				SD.BookmarkManager.RemoveMark(bookmark);
+		}
 
 		public void Dispose()
 		{

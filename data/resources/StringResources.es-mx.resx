@@ -8344,6 +8344,15 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>Eliminar todos los puntos de interrupción</value>
   </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint" xml:space="preserve">
+    <value>Nuevo punto de interrupción de función…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint.Prompt" xml:space="preserve">
+    <value>Interrumpir al entrar en un método con este nombre, en cualquier sobrecarga (por ejemplo ComputeGreeting o Program.Main):</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.FunctionBreakpointsUnsupported" xml:space="preserve">
+    <value>El adaptador de depuración no admite puntos de interrupción de función.</value>
+  </data>
   <data name="BreakpointEditor.Log" xml:space="preserve">
     <value>Registrar</value>
   </data>

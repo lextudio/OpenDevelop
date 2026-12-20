@@ -7761,6 +7761,15 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>Usuń wszystkie punkty przerwania</value>
   </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint" xml:space="preserve">
+    <value>Nowy punkt przerwania funkcji…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint.Prompt" xml:space="preserve">
+    <value>Przerwij przy wejściu do metody o tej nazwie, w dowolnym przeciążeniu (na przykład ComputeGreeting lub Program.Main):</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.FunctionBreakpointsUnsupported" xml:space="preserve">
+    <value>Adapter debugowania nie obsługuje punktów przerwania funkcji.</value>
+  </data>
   <data name="BreakpointEditor.Log" xml:space="preserve">
     <value>Rejestruj</value>
   </data>

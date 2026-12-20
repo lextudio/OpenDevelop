@@ -7408,6 +7408,15 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>Șterge toate punctele de întrerupere</value>
   </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint" xml:space="preserve">
+    <value>Punct de întrerupere de funcție nou…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint.Prompt" xml:space="preserve">
+    <value>Întrerupe la intrarea într-o metodă cu acest nume, în orice supraîncărcare (de exemplu ComputeGreeting sau Program.Main):</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.FunctionBreakpointsUnsupported" xml:space="preserve">
+    <value>Adaptorul de depanare nu acceptă puncte de întrerupere de funcție.</value>
+  </data>
   <data name="BreakpointEditor.Log" xml:space="preserve">
     <value>Jurnal</value>
   </data>

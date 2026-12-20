@@ -7803,6 +7803,15 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>Apagar todos os pontos de interrupção</value>
   </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint" xml:space="preserve">
+    <value>Novo ponto de interrupção de função…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint.Prompt" xml:space="preserve">
+    <value>Interromper ao entrar num método com este nome, em qualquer sobrecarga (por exemplo ComputeGreeting ou Program.Main):</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.FunctionBreakpointsUnsupported" xml:space="preserve">
+    <value>O adaptador de depuração não suporta pontos de interrupção de função.</value>
+  </data>
   <data name="BreakpointEditor.Log" xml:space="preserve">
     <value>Registo</value>
   </data>

@@ -8319,6 +8319,15 @@ Bu eklenti askıdayken çalışmayı durduracaklar! Devam etmek istediğinizden 
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>Tüm kesme noktalarını sil</value>
   </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint" xml:space="preserve">
+    <value>Yeni İşlev Kesme Noktası…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint.Prompt" xml:space="preserve">
+    <value>Bu adlı bir metoda girildiğinde, herhangi bir aşırı yüklemede durdur (örneğin ComputeGreeting veya Program.Main):</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.FunctionBreakpointsUnsupported" xml:space="preserve">
+    <value>Hata ayıklama bağdaştırıcısı işlev kesme noktalarını desteklemiyor.</value>
+  </data>
   <data name="BreakpointEditor.Log" xml:space="preserve">
     <value>Günlük</value>
   </data>

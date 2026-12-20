@@ -6018,6 +6018,15 @@ Shows the full callstack of the error.</comment>
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>Delete all breakpoints</value>
   </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint" xml:space="preserve">
+    <value>New Function Breakpoint…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint.Prompt" xml:space="preserve">
+    <value>Break when a method of this name is entered, in any overload (for example ComputeGreeting or Program.Main):</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.FunctionBreakpointsUnsupported" xml:space="preserve">
+    <value>The debug adapter does not support function breakpoints.</value>
+  </data>
   <data name="BreakpointEditor.Log" xml:space="preserve">
     <value>Log</value>
   </data>

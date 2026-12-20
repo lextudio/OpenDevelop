@@ -204,13 +204,14 @@ namespace Debugger.AddIn
 			Changed(all);
 		}
 
-		/// <summary>Deletes every breakpoint, also in a program being debugged.</summary>
+		/// <summary>Deletes every breakpoint, function breakpoints included, also in a program being debugged.</summary>
 		public static void DeleteAll()
 		{
 			var all = SD.BookmarkManager.Bookmarks.OfType<BreakpointBookmark>().ToList();
 			foreach (var bp in all)
 				SD.BookmarkManager.RemoveMark(bp);
 			Changed(all);
+			FunctionBreakpoints.RemoveAll();
 		}
 
 		static void Changed(IEnumerable<BreakpointBookmark> breakpoints)
@@ -243,6 +244,26 @@ namespace Debugger.AddIn
 		}
 	}
 	
+	/// <summary>Asks for a method name and sets a breakpoint on that method (DAP function breakpoint).</summary>
+	[Contribution]
+	public sealed class NewFunctionBreakpointCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.NewFunctionBreakpoint}") {
+			Placements = [CommandPlacement.KnownPlacements.BreakpointsPadToolBar, CommandPlacement.KnownPlacements.DebugMenu],
+			Icon = "Icons.16x16.NewMethod",
+			Order = 5,
+		};
+
+		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		{
+			string name = await SD.MessageService.ShowInputBoxAsync("${res:MainWindow.Windows.Debug.NewFunctionBreakpoint}",
+				"${res:MainWindow.Windows.Debug.NewFunctionBreakpoint.Prompt}", string.Empty).ConfigureAwait(false);
+			if (string.IsNullOrWhiteSpace(name))
+				return;
+			await DebuggerExtension.OnMainThread(() => FunctionBreakpoints.Add(name));
+		}
+	}
+
 	/// <summary>Enables every breakpoint.</summary>
 	[Contribution]
 	public sealed class EnableAllBreakpointsCommand : Command
@@ -259,6 +280,7 @@ namespace Debugger.AddIn
 		static void Run()
 		{
 			BreakpointUtil.SetEnabled(SD.BookmarkManager.Bookmarks.OfType<BreakpointBookmark>(), true);
+			FunctionBreakpoints.SetEnabled(true);
 		}
 	}
 
@@ -278,6 +300,7 @@ namespace Debugger.AddIn
 		static void Run()
 		{
 			BreakpointUtil.SetEnabled(SD.BookmarkManager.Bookmarks.OfType<BreakpointBookmark>(), false);
+			FunctionBreakpoints.SetEnabled(false);
 		}
 	}
 

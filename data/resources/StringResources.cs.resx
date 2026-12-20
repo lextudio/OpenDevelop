@@ -7866,6 +7866,15 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce jazyk
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>Odstranit všechny body přerušení</value>
   </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint" xml:space="preserve">
+    <value>Nová zarážka funkce…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint.Prompt" xml:space="preserve">
+    <value>Přerušit při vstupu do metody tohoto názvu, v libovolném přetížení (například ComputeGreeting nebo Program.Main):</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.FunctionBreakpointsUnsupported" xml:space="preserve">
+    <value>Ladicí adaptér nepodporuje zarážky funkcí.</value>
+  </data>
   <data name="BreakpointEditor.Log" xml:space="preserve">
     <value>Protokolovat</value>
   </data>

@@ -882,6 +882,41 @@ public sealed class DebuggerIntegrationTests
     }
 
     [Fact]
+    public async Task FunctionBreakpoint_StopsWhenTheMethodIsEntered()
+    {
+        var program = ProgramPath;
+        var declaration = FindLine(program, "static string ComputeGreeting(string name)");
+        var firstLine = FindLine(program, "var result = $\"Hello, {name}!\";");
+        const string toolbar = "/SharpDevelop/Pads/BreakpointPad/Toolbar";
+        await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+        await _app.InvokeAsync("od.open-file", program);
+        await _app.InvokeAsync("od.debug.clear-breakpoints");
+        try
+        {
+            // New Function Breakpoint on the Breakpoints window's toolbar, with the method's name typed into its prompt.
+            await _app.InvokeAsync("od.test.queue-dialog-answer", "input", "[\"ComputeGreeting\"]");
+            var added = await _app.InvokeAsync("od.menu.invoke-path", toolbar, "Debugger.AddIn.NewFunctionBreakpointCommand");
+            Assert.True(added.GetProperty("ran").GetBoolean(), added.ToString());
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                (await _app.InvokeAsync("od.debug.pad-snapshot", "BreakPointsPad")).ToString().Contains("\"Function\":\"ComputeGreeting\""),
+                TimeSpan.FromSeconds(10)), "The Breakpoints window does not list the function breakpoint.");
+
+            // The program stops on entering the method, with no line breakpoint in it.
+            var start = await _app.InvokeAsync("od.debug.start", _app.DebugTestProjectPath, true, 45);
+            Assert.True(start.GetProperty("stopped").GetBoolean(), start.ToString());
+            // The method's entry: its opening brace in a Debug build, or its first statement.
+            Assert.InRange(start.GetProperty("currentLine").GetInt32(), declaration + 1, firstLine);
+            var snapshot = (await _app.InvokeAsync("od.debug.pad-snapshot", "BreakPointsPad")).ToString();
+            Assert.Contains("\"IsHealthy\":true", snapshot);
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+            await _app.InvokeAsync("od.menu.invoke-path", toolbar, "Debugger.AddIn.DeleteAllBreakpointsCommand");
+        }
+    }
+
+    [Fact]
     public async Task StepIntoAndStepOver_UpdateCurrentFrameAndLocals()
     {
         var program = ProgramPath;

@@ -7917,6 +7917,15 @@ SharpDevelop이 이 정보를 수집하여 자동으로 업로드할 수 있습�
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>모든 중단점 삭제</value>
   </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint" xml:space="preserve">
+    <value>새 함수 중단점…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint.Prompt" xml:space="preserve">
+    <value>이 이름의 메서드에 들어갈 때 중단합니다(모든 오버로드, 예: ComputeGreeting 또는 Program.Main):</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.FunctionBreakpointsUnsupported" xml:space="preserve">
+    <value>디버그 어댑터가 함수 중단점을 지원하지 않습니다.</value>
+  </data>
   <data name="BreakpointEditor.Log" xml:space="preserve">
     <value>로그</value>
   </data>

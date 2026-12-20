@@ -7785,6 +7785,15 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>Ta bort alla brytpunkter</value>
   </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint" xml:space="preserve">
+    <value>Ny funktionsbrytpunkt…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint.Prompt" xml:space="preserve">
+    <value>Bryt när en metod med det här namnet anropas, i alla överlagringar (till exempel ComputeGreeting eller Program.Main):</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.FunctionBreakpointsUnsupported" xml:space="preserve">
+    <value>Felsökningsadaptern stöder inte funktionsbrytpunkter.</value>
+  </data>
   <data name="BreakpointEditor.Log" xml:space="preserve">
     <value>Logg</value>
   </data>

@@ -8429,6 +8429,15 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>Supprimer tous les points d'arrêt</value>
   </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint" xml:space="preserve">
+    <value>Nouveau point d'arrêt de fonction…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint.Prompt" xml:space="preserve">
+    <value>Arrêter à l'entrée dans une méthode de ce nom, quelle que soit la surcharge (par exemple ComputeGreeting ou Program.Main) :</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.FunctionBreakpointsUnsupported" xml:space="preserve">
+    <value>L'adaptateur de débogage ne prend pas en charge les points d'arrêt de fonction.</value>
+  </data>
   <data name="BreakpointEditor.Log" xml:space="preserve">
     <value>Journal</value>
   </data>

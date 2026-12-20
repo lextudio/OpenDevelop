@@ -7690,6 +7690,15 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>Az összes töréspont törlése</value>
   </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint" xml:space="preserve">
+    <value>Új függvény-töréspont…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint.Prompt" xml:space="preserve">
+    <value>Megállás, amikor ilyen nevű metódusba lép a program, bármely túlterhelésben (például ComputeGreeting vagy Program.Main):</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.FunctionBreakpointsUnsupported" xml:space="preserve">
+    <value>A hibakereső adapter nem támogatja a függvény-töréspontokat.</value>
+  </data>
   <data name="BreakpointEditor.Log" xml:space="preserve">
     <value>Napló</value>
   </data>

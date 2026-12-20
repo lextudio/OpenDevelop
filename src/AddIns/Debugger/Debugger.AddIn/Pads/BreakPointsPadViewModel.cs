@@ -55,6 +55,25 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 
 			control.listView.View = (GridView)res["breakpointsGridView"];
 			control.listView.SetValue(GridViewColumnAutoSize.AutoWidthProperty, "35;50%;50%");
+
+			// Function breakpoints belong to no file, so they are no bookmarks: the list shows them after the line breakpoints.
+			FunctionBreakpoints.EnsureLoaded();
+			foreach (var breakpoint in FunctionBreakpoints.All)
+				Items.Add(breakpoint);
+			FunctionBreakpoints.All.CollectionChanged += (_, _) => {
+				foreach (var shown in Items.OfType<FunctionBreakpoint>().ToList())
+					Items.Remove(shown);
+				foreach (var breakpoint in FunctionBreakpoints.All)
+					Items.Add(breakpoint);
+			};
+		}
+
+		public override void DeleteItems(IEnumerable<object> items)
+		{
+			var list = items.ToList();
+			base.DeleteItems(list);
+			foreach (var breakpoint in list.OfType<FunctionBreakpoint>())
+				FunctionBreakpoints.Remove(breakpoint);
 		}
 
 		/// <summary>The breakpoints as "od.debug.pad-snapshot" reports them.</summary>
@@ -62,7 +81,8 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		{
 			IEnumerable<object> items = SD.BookmarkManager.Bookmarks
 				.OfType<BreakpointBookmark>()
-				.Select(b => (object)new { File = b.FileName != null ? b.FileName.ToString() : null, Line = b.LineNumber, Column = b.IsColumnBreakpoint ? b.ColumnNumber : 0, Statement = b.StatementText, b.IsEnabled, b.IsHealthy, b.Condition });
+				.Select(b => (object)new { File = b.FileName != null ? b.FileName.ToString() : null, Line = b.LineNumber, Column = b.IsColumnBreakpoint ? b.ColumnNumber : 0, Statement = b.StatementText, b.IsEnabled, b.IsHealthy, b.Condition })
+				.Concat(FunctionBreakpoints.All.Select(b => (object)new { Function = b.FunctionName, Statement = b.StatementText, b.IsEnabled, b.IsHealthy, b.Condition }));
 			return Task.FromResult(items);
 		}
 

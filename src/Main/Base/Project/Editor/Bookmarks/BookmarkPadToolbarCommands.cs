@@ -46,7 +46,9 @@ namespace ICSharpCode.SharpDevelop.Editor.Bookmarks
 			BookmarkPadViewModelBase pad = (BookmarkPadViewModelBase)SDExtensibilityHost.CallerOf(context);
 			if (pad.ListView.Items.Count > 0) {
 				pad.ListView.SelectedIndex = (pad.ListView.SelectedIndex + 1) % pad.ListView.Items.Count;
-				SD.FileService.JumpToFilePosition(pad.SelectedItem.FileName, pad.SelectedItem.LineNumber, pad.SelectedItem.ColumnNumber);
+				// A function breakpoint has no position to go to.
+				if (pad.SelectedItem is { } bookmark)
+					SD.FileService.JumpToFilePosition(bookmark.FileName, bookmark.LineNumber, bookmark.ColumnNumber);
 			}
 		}
 	}
@@ -68,7 +70,9 @@ namespace ICSharpCode.SharpDevelop.Editor.Bookmarks
 			BookmarkPadViewModelBase pad = (BookmarkPadViewModelBase)SDExtensibilityHost.CallerOf(context);
 			if (pad.ListView.Items.Count > 0) {
 				pad.ListView.SelectedIndex = (pad.ListView.SelectedIndex - 1 + pad.ListView.Items.Count) % pad.ListView.Items.Count;
-				SD.FileService.JumpToFilePosition(pad.SelectedItem.FileName, pad.SelectedItem.LineNumber, pad.SelectedItem.ColumnNumber);
+				// A function breakpoint has no position to go to.
+				if (pad.SelectedItem is { } bookmark)
+					SD.FileService.JumpToFilePosition(bookmark.FileName, bookmark.LineNumber, bookmark.ColumnNumber);
 			}
 		}
 	}
@@ -85,9 +89,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Bookmarks
 		protected override void Run(IClientContext context)
 		{
 			BookmarkPadViewModelBase pad = (BookmarkPadViewModelBase)SDExtensibilityHost.CallerOf(context);
-			foreach(SDBookmark bm in pad.Items.OfType<SDBookmark>().ToList()) {
-				SD.BookmarkManager.RemoveMark(bm);
-			}
+			pad.DeleteItems(pad.Items.Cast<object>().ToList());
 		}
 	}
 	
@@ -103,12 +105,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Bookmarks
 		protected override void Run(IClientContext context)
 		{
 			BookmarkPadViewModelBase pad = (BookmarkPadViewModelBase)SDExtensibilityHost.CallerOf(context);
-			var selectedItems = pad.SelectedItems.ToList();
-			if (selectedItems.Any()) {
-				foreach (var selectedItem in selectedItems) {
-					SD.BookmarkManager.RemoveMark(selectedItem);
-				}
-			}
+			pad.DeleteItems(pad.ListView.SelectedItems.Cast<object>().ToList());
 		}
 	}
 	

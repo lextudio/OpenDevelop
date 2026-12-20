@@ -8173,6 +8173,15 @@ Ze werken niet meer zolang deze invoegtoepassing is onderbroken! Weet u zeker da
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>Alle breekpunten verwijderen</value>
   </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint" xml:space="preserve">
+    <value>Nieuw functieonderbrekingspunt…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint.Prompt" xml:space="preserve">
+    <value>Onderbreken bij het binnengaan van een methode met deze naam, in elke overload (bijvoorbeeld ComputeGreeting of Program.Main):</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.FunctionBreakpointsUnsupported" xml:space="preserve">
+    <value>De foutopsporingsadapter ondersteunt geen functieonderbrekingspunten.</value>
+  </data>
   <data name="BreakpointEditor.Log" xml:space="preserve">
     <value>Logboek</value>
   </data>

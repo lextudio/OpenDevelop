@@ -7994,6 +7994,15 @@ Prosjektet kan ikke åpnes uten oppgradering.</value>
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>Slett alle stoppunkter</value>
   </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint" xml:space="preserve">
+    <value>Nytt funksjonsstoppunkt…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint.Prompt" xml:space="preserve">
+    <value>Stopp når en metode med dette navnet startes, i alle overlastinger (for eksempel ComputeGreeting eller Program.Main):</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.FunctionBreakpointsUnsupported" xml:space="preserve">
+    <value>Feilsøkingsadapteren støtter ikke funksjonsstoppunkter.</value>
+  </data>
   <data name="BreakpointEditor.Log" xml:space="preserve">
     <value>Logg</value>
   </data>

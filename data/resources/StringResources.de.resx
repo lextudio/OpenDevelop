@@ -8286,6 +8286,15 @@ Sie funktionieren nicht mehr, solange dieses AddIn angehalten ist! Möchten Sie 
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>Alle Haltepunkte löschen</value>
   </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint" xml:space="preserve">
+    <value>Neuer Funktionshaltepunkt…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint.Prompt" xml:space="preserve">
+    <value>Anhalten, wenn eine Methode dieses Namens aufgerufen wird, in jeder Überladung (zum Beispiel ComputeGreeting oder Program.Main):</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.FunctionBreakpointsUnsupported" xml:space="preserve">
+    <value>Der Debugadapter unterstützt keine Funktionshaltepunkte.</value>
+  </data>
   <data name="BreakpointEditor.Log" xml:space="preserve">
     <value>Protokollieren</value>
   </data>

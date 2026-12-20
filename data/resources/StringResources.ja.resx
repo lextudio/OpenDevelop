@@ -7568,6 +7568,15 @@ SharpDevelop 2 ではリソースのコンパイル方法が異なり、リソ�
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>すべてのブレークポイントを削除</value>
   </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint" xml:space="preserve">
+    <value>新しい関数ブレークポイント…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint.Prompt" xml:space="preserve">
+    <value>この名前のメソッドに入ったときに中断します (すべてのオーバーロード。例: ComputeGreeting、Program.Main):</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.FunctionBreakpointsUnsupported" xml:space="preserve">
+    <value>デバッグ アダプターは関数ブレークポイントをサポートしていません。</value>
+  </data>
   <data name="BreakpointEditor.Log" xml:space="preserve">
     <value>ログ</value>
   </data>

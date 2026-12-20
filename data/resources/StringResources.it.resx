@@ -8452,6 +8452,15 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>Elimina tutti i punti di interruzione</value>
   </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint" xml:space="preserve">
+    <value>Nuovo punto di interruzione di funzione…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint.Prompt" xml:space="preserve">
+    <value>Interrompi all'ingresso in un metodo con questo nome, in qualsiasi overload (ad esempio ComputeGreeting o Program.Main):</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.FunctionBreakpointsUnsupported" xml:space="preserve">
+    <value>L'adattatore di debug non supporta i punti di interruzione di funzione.</value>
+  </data>
   <data name="BreakpointEditor.Log" xml:space="preserve">
     <value>Log</value>
   </data>

@@ -712,6 +712,33 @@ namespace Debugger.AddIn.Service.Dap
 			return result;
 		}
 
+		/// <summary>
+		/// Replaces the function breakpoints (DAP "setFunctionBreakpoints"; the whole list each time, enabled ones only). The
+		/// result has one entry per requested breakpoint, in the same order. An adapter without the capability gets nothing.
+		/// </summary>
+		public async Task<IReadOnlyList<DapBreakpointVerification>> SetFunctionBreakpointsAsync(IReadOnlyList<(string Name, string Condition)> breakpoints)
+		{
+			if (client == null || !Capabilities.SupportsFunctionBreakpoints) {
+				return Array.Empty<DapBreakpointVerification>();
+			}
+			var array = new JsonArray();
+			foreach (var bp in breakpoints) {
+				var entry = new JsonObject { ["name"] = bp.Name };
+				if (!string.IsNullOrEmpty(bp.Condition) && Capabilities.SupportsConditionalBreakpoints) {
+					entry["condition"] = bp.Condition;
+				}
+				array.Add(entry);
+			}
+			JsonObject response = await client.SendRequestAsync("setFunctionBreakpoints", new JsonObject { ["breakpoints"] = array }).ConfigureAwait(false);
+			var result = new List<DapBreakpointVerification>();
+			if (response?["body"]?["breakpoints"] is JsonArray verified) {
+				foreach (var node in verified) {
+					if (node is JsonObject obj) result.Add(ReadBreakpoint(obj));
+				}
+			}
+			return result;
+		}
+
 		static DapBreakpointVerification ReadBreakpoint(JsonObject obj)
 		{
 			return new DapBreakpointVerification {

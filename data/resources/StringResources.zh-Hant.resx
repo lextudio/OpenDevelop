@@ -5141,6 +5141,15 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>刪除所有中斷點</value>
   </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint" xml:space="preserve">
+    <value>新增函式中斷點…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint.Prompt" xml:space="preserve">
+    <value>進入此名稱的方法 (任何多載) 時中斷 (例如 ComputeGreeting 或 Program.Main):</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.FunctionBreakpointsUnsupported" xml:space="preserve">
+    <value>偵錯配接器不支援函式中斷點。</value>
+  </data>
   <data name="BreakpointEditor.Log" xml:space="preserve">
     <value>記錄</value>
   </data>
