@@ -711,6 +711,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				ExceptionHelperCard.Show(exceptionInfo, HasSourceFile(target.Frame) ? target.Frame.Line : 0, target.Frame?.Column ?? 0);
 			TargetsChanged?.Invoke();
 			RefreshPads();
+			RunToClick.Update();
 		}
 
 		/// <summary>Moves on to a program that stopped while another was in use, if that one is not any more.</summary>

@@ -3303,6 +3303,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.RunToCursor" xml:space="preserve">
     <value>カーソル位置まで実行</value>
   </data>
+  <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
+    <value>ここまで実行</value>
+  </data>
   <data name="MainWindow.Windows.Debug.StopDebugging.Message" xml:space="preserve">
     <value>デバッグを停止しますか?</value>
   </data>

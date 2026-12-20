@@ -7842,6 +7842,9 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce jazyk
   <data name="MainWindow.Windows.Debug.RunToCursor" xml:space="preserve">
     <value>Spustit po kurzor</value>
   </data>
+  <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
+    <value>Spustit provádění sem</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Restart" xml:space="preserve">
     <value>Restartovat</value>
   </data>

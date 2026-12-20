@@ -4125,6 +4125,9 @@ Windows Forms 구성 요소가 아무 것도 사용가능하지 않습니다. �
   <data name="MainWindow.Windows.Debug.RunToCursor" xml:space="preserve">
     <value>커서까지 실행</value>
   </data>
+  <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
+    <value>여기까지 실행</value>
+  </data>
   <data name="MainWindow.Windows.Debug.SetCurrentStatement" xml:space="preserve">
     <value>현재 문장에 설정</value>
   </data>

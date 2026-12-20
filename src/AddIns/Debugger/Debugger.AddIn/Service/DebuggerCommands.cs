@@ -121,12 +121,19 @@ namespace Debugger.AddIn
 		static void Run()
 		{
 			ITextEditor editor = SD.GetActiveViewContentService<ITextEditor>();
+			if (editor != null)
+				RunTo(editor, editor.Caret.Line);
+		}
+
+		/// <summary>Continues until <paramref name="line"/> of <paramref name="editor"/> is reached (Run to Cursor, Run to Click).</summary>
+		internal static void RunTo(ITextEditor editor, int line)
+		{
 			if (editor == null || SD.Debugger == null || !SD.Debugger.IsDebugging)
 				return;
 
 			ClearRunToCursor();
 			runToCursorEditor = editor;
-			runToCursorLine = editor.Caret.Line;
+			runToCursorLine = line;
 			bool alreadySet = SD.BookmarkManager.Bookmarks.OfType<BreakpointBookmark>()
 				.Any(b => b.FileName == editor.FileName && b.LineNumber == runToCursorLine);
 			if (!alreadySet) {

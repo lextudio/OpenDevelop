@@ -7666,6 +7666,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.RunToCursor" xml:space="preserve">
     <value>Futtatás a kurzorig</value>
   </data>
+  <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
+    <value>Futtatás idáig</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Restart" xml:space="preserve">
     <value>Újraindítás</value>
   </data>

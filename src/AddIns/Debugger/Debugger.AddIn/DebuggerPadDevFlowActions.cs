@@ -99,6 +99,25 @@ namespace Debugger.AddIn
 			});
 		}
 
+		[DevFlowAction("od.debug.run-to-click", Description = "Run to Click's arrow in the active editor while paused. command: state, hover (show it on line, as the mouse over that line does), click (press it)")]
+		public static string RunToClick(string command = "state", int line = 0)
+		{
+			switch (command) {
+				case "hover":
+					bool shown = global::Debugger.AddIn.Service.RunToClick.ShowAt(line);
+					return JsonSerializer.Serialize(new { success = true, shown, line = global::Debugger.AddIn.Service.RunToClick.GlyphLine });
+				case "click":
+					if (global::Debugger.AddIn.Service.RunToClick.GlyphLine == 0)
+						return JsonSerializer.Serialize(new { success = false, error = "No Run to Click arrow is shown." });
+					global::Debugger.AddIn.Service.RunToClick.Press();
+					return JsonSerializer.Serialize(new { success = true });
+			}
+			return JsonSerializer.Serialize(new {
+				success = true, line = global::Debugger.AddIn.Service.RunToClick.GlyphLine,
+				file = global::Debugger.AddIn.Service.RunToClick.Editor?.FileName?.ToString(),
+			});
+		}
+
 		[DevFlowAction("od.debug.pad-snapshot", Description = "The current items of a debugger tool window (its class name: BreakPointsPad, CallStackPad, LoadedModulesPad, ThreadsPad, LocalVarPad, AutosPad or WatchPad), refreshed first; the window need not be shown")]
 		public static async Task<string> GetPadSnapshotAsync(string padName)
 		{

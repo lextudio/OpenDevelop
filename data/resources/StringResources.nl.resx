@@ -5387,6 +5387,9 @@ Microsoft.Tools.WindowsInstallerXml.Extenties.NetFxCompiler, WixNetFxExtentie</v
   <data name="MainWindow.Windows.Debug.RunToCursor" xml:space="preserve">
     <value>Uitvoeren tot de cursor</value>
   </data>
+  <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
+    <value>Uitvoeren tot hier</value>
+  </data>
   <data name="MainWindow.Windows.Debug.SetCurrentStatement" xml:space="preserve">
     <value>Stel momentele instructie in</value>
   </data>

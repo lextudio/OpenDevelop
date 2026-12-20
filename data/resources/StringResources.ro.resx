@@ -7384,6 +7384,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.RunToCursor" xml:space="preserve">
     <value>Rulează până la cursor</value>
   </data>
+  <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
+    <value>Rulează până aici</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Restart" xml:space="preserve">
     <value>Repornește</value>
   </data>

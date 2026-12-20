@@ -5998,6 +5998,9 @@ Shows the full callstack of the error.</comment>
   <data name="MainWindow.Windows.Debug.RunToCursor" xml:space="preserve">
     <value>Run to cursor</value>
   </data>
+  <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
+    <value>Run execution to here</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Restart" xml:space="preserve">
     <value>Restart</value>
   </data>

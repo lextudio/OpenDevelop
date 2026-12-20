@@ -965,6 +965,57 @@ public sealed class DebuggerIntegrationTests
     }
 
     [Fact]
+    public async Task RunToClick_RunsToTheLineUnderTheMouse_AndLeavesNoBreakpoint()
+    {
+        var program = ProgramPath;
+        var startLine = FindLine(program, "var answer = 42;");
+        var targetLine = FindLine(program, "Console.WriteLine(numbers.Length);");
+        await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+        await _app.InvokeAsync("od.open-file", program);
+        await _app.InvokeAsync("od.debug.clear-breakpoints");
+        await _app.InvokeAsync("od.debug.set-breakpoint", program, startLine);
+        try
+        {
+            var start = await _app.InvokeAsync("od.debug.start", _app.DebugTestProjectPath, true, 45);
+            Assert.True(start.GetProperty("stopped").GetBoolean(), start.ToString());
+            Assert.Equal(startLine, start.GetProperty("currentLine").GetInt32());
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+
+            // No arrow on the line the program is on, nor on a line without code.
+            var hover = await _app.InvokeAsync("od.debug.run-to-click", "hover", startLine);
+            Assert.False(hover.GetProperty("shown").GetBoolean(), hover.ToString());
+            hover = await _app.InvokeAsync("od.debug.run-to-click", "hover", FindLine(program, "// Shows in the Debug output"));
+            Assert.False(hover.GetProperty("shown").GetBoolean(), hover.ToString());
+
+            // The mouse over a later line shows the arrow there; pressing it runs the program to that line.
+            hover = await _app.InvokeAsync("od.debug.run-to-click", "hover", targetLine);
+            Assert.True(hover.GetProperty("shown").GetBoolean(), hover.ToString());
+            Assert.Equal(targetLine, hover.GetProperty("line").GetInt32());
+            var pressed = await _app.InvokeAsync("od.debug.run-to-click", "click");
+            Assert.True(pressed.GetProperty("success").GetBoolean(), pressed.ToString());
+            JsonElement location = default;
+            for (int i = 0; i < 60; i++)
+            {
+                await Task.Delay(500);
+                location = await _app.InvokeAsync("od.debug.location");
+                if (location.GetProperty("stopped").GetBoolean() && location.GetProperty("currentLine").GetInt32() != startLine)
+                    break;
+            }
+            Assert.Equal(targetLine, location.GetProperty("currentLine").GetInt32());
+
+            // The arrow is gone, and so is the breakpoint that took the program there.
+            var state = await _app.InvokeAsync("od.debug.run-to-click");
+            Assert.Equal(0, state.GetProperty("line").GetInt32());
+            var breakpoints = await _app.InvokeAsync("od.debug.breakpoints");
+            Assert.Empty(breakpoints.GetProperty("breakpoints").EnumerateArray());
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+        }
+    }
+
+    [Fact]
     public async Task AutosPad_ShowsTheVariablesOfTheCurrentAndPreviousStatements()
     {
         var program = ProgramPath;
