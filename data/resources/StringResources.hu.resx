@@ -3099,6 +3099,9 @@ Válassza a 'Beállítások-&gt;Látványstílus' menüpontot és változtasson 
   <data name="MainWindow.Windows.Debug.CallStack.ShowExternalMethods" xml:space="preserve">
     <value>Mutassa a külső metódusokat</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ExceptionForm.CopyDetails" xml:space="preserve">
+    <value>Részletek másolása</value>
+  </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.Message" xml:space="preserve">
     <value>{0} Kivétel keletkezett nyomkövetőben:</value>
   </data>
@@ -7557,6 +7560,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.HideExceptionDetails" xml:space="preserve">
     <value>Kivétel részleteinek elrejtése</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ExceptionForm.InnerException" xml:space="preserve">
+    <value>Belső kivétel:</value>
   </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.LineFormat.EndOfInnerException" xml:space="preserve">
     <value>--- A belső kivétel veremkövetésének vége ---</value>

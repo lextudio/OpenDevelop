@@ -687,6 +687,8 @@ namespace ICSharpCode.SharpDevelop.Services
 			// Ended, or left for another one, before this came to run.
 			if (!ReferenceEquals(CurrentTarget, target))
 				return;
+			// A card from an earlier stop, or another program's, is not about this one (a quick step reports no running state).
+			ExceptionHelperCard.Close();
 			if (target.IsStopped)
 				ExternalDebugSessions.FocusManaged();
 			if (target.ActiveStatements != null)
@@ -697,16 +699,6 @@ namespace ICSharpCode.SharpDevelop.Services
 
 			var exceptionInfo = target.PendingException;
 			target.PendingException = null;
-			if (exceptionInfo != null) {
-				bool shouldBreak = ShowExceptionPrompt(target, exceptionInfo);
-				// Terminated from the prompt, or ended while it was open.
-				if (target.HasEnded)
-					return;
-				if (!shouldBreak) {
-					target.Session.Continue();
-					return;
-				}
-			}
 			if (ShouldShowFrameDecompiled(target.IsExceptionStop, target.Frame)) {
 				// No frame of the stack has source (the exception stayed inside framework code):
 				// show the throw site decompiled, as double-clicking the frame in the Call Stack does.
@@ -714,6 +706,9 @@ namespace ICSharpCode.SharpDevelop.Services
 			} else {
 				JumpToCurrentLine();
 			}
+			// The program stays stopped at the exception; the card says what was thrown, as Visual Studio's exception helper.
+			if (exceptionInfo != null)
+				ExceptionHelperCard.Show(exceptionInfo, HasSourceFile(target.Frame) ? target.Frame.Line : 0, target.Frame?.Column ?? 0);
 			TargetsChanged?.Invoke();
 			RefreshPads();
 		}
@@ -737,6 +732,7 @@ namespace ICSharpCode.SharpDevelop.Services
 
 		void ShowCurrentTarget()
 		{
+			ExceptionHelperCard.Close();
 			RemoveCurrentLineMarker();
 			ClearBreakpointCandidates(null);
 			if (CurrentTarget is { IsStopped: true } stopped) {
@@ -1777,47 +1773,6 @@ namespace ICSharpCode.SharpDevelop.Services
 			JumpToCurrentLine(CurrentStackFrame.FilePath, CurrentStackFrame.Line, CurrentStackFrame.Column,
 				CurrentStackFrame.EndLine > 0 ? CurrentStackFrame.EndLine : CurrentStackFrame.Line,
 				CurrentStackFrame.EndColumn > 0 ? CurrentStackFrame.EndColumn : CurrentStackFrame.Column);
-		}
-
-		/// <summary>
-		/// WinForms hosting was already removed from this repo's SharpDevelop shell ("out of MVP
-		/// scope"), so the old WinForms DebuggeeExceptionForm (scrollable stack trace, double-click
-		/// to jump to a frame, "stop breaking on this exception type" checkbox) can no longer be
-		/// shown. This is a plain three-button prompt instead - known capability gap.
-		/// </summary>
-		bool ShowExceptionPrompt(DebugTarget target, DapExceptionInfo exceptionInfo)
-		{
-			string caption = exceptionInfo.IsUnhandled
-				? StringParser.Parse("${res:MainWindow.Windows.Debug.ExceptionForm.Title.Unhandled}")
-				: StringParser.Parse("${res:MainWindow.Windows.Debug.ExceptionForm.Title.Handled}");
-			string message = string.Format(StringParser.Parse("${res:MainWindow.Windows.Debug.ExceptionForm.Message}"), exceptionInfo.ExceptionId ?? "Exception")
-				+ Environment.NewLine + Environment.NewLine + exceptionInfo.Description
-				+ Environment.NewLine + Environment.NewLine + exceptionInfo.StackTrace;
-
-			if (!exceptionInfo.IsUnhandled) {
-				string[] handledLabels = {
-					StringParser.Parse("${res:MainWindow.Windows.Debug.ExceptionForm.Break}"),
-					StringParser.Parse("${res:MainWindow.Windows.Debug.ExceptionForm.Continue}"),
-					StringParser.Parse("${res:MainWindow.Windows.Debug.ExceptionForm.Terminate}")
-				};
-				int handledResult = SD.MessageService.ShowCustomDialog(caption, message, 0, 1, handledLabels);
-				if (handledResult == 2) {
-					StopTarget(target);
-					return false;
-				}
-				return handledResult == 0;
-			}
-
-			string[] unhandledLabels = {
-				StringParser.Parse("${res:MainWindow.Windows.Debug.ExceptionForm.Break}"),
-				StringParser.Parse("${res:MainWindow.Windows.Debug.ExceptionForm.Terminate}")
-			};
-			int unhandledResult = SD.MessageService.ShowCustomDialog(caption, message, 0, 1, unhandledLabels);
-			if (unhandledResult == 1) {
-				StopTarget(target);
-				return false;
-			}
-			return true;
 		}
 
 		public override void HandleToolTipRequest(ToolTipRequestEventArgs e)

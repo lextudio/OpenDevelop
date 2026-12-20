@@ -5195,6 +5195,9 @@ Microsoft.Tools.WindowsInstallerXml.Extenties.NetFxCompiler, WixNetFxExtentie</v
   <data name="MainWindow.Windows.Debug.DebugExecutable" xml:space="preserve">
     <value>Fout-opsporen in uitvoerend bestand</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ExceptionForm.CopyDetails" xml:space="preserve">
+    <value>Details kopiëren</value>
+  </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.Break" xml:space="preserve">
     <value>Onderbreken</value>
   </data>
@@ -5209,6 +5212,9 @@ Microsoft.Tools.WindowsInstallerXml.Extenties.NetFxCompiler, WixNetFxExtentie</v
   </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.HideExceptionDetails" xml:space="preserve">
     <value>Uitzondering details verbergen</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ExceptionForm.InnerException" xml:space="preserve">
+    <value>Interne uitzondering:</value>
   </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.LineFormat.EndOfInnerException" xml:space="preserve">
     <value>=== Eind interne uitzondering stapel tracering ---</value>

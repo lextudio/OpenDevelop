@@ -5283,6 +5283,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFXCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.DebugExecutable" xml:space="preserve">
     <value>Çalıştırılabilir ayıkla</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ExceptionForm.CopyDetails" xml:space="preserve">
+    <value>Ayrıntıları Kopyala</value>
+  </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.Break" xml:space="preserve">
     <value>Kesme</value>
   </data>
@@ -5300,6 +5303,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFXCompiler, WixNetFxExtension<
   </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.HideExceptionDetails" xml:space="preserve">
     <value>İstisna Detaylarını Gizle</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ExceptionForm.InnerException" xml:space="preserve">
+    <value>İç özel durum:</value>
   </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.LineFormat.EndOfInnerException" xml:space="preserve">
     <value>--- İç istisna yığını izlemesi sonu ---</value>

@@ -2177,6 +2177,9 @@ Toate modificările se vor pierde.</value>
   <data name="MainWindow.Windows.Debug.CallStack.ShowArgumentValues" xml:space="preserve">
     <value>Arată valorile argumentului</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ExceptionForm.CopyDetails" xml:space="preserve">
+    <value>Copiază detaliile</value>
+  </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.Break" xml:space="preserve">
     <value>întrerupe</value>
   </data>
@@ -7230,6 +7233,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.HideExceptionDetails" xml:space="preserve">
     <value>Ascunde detaliile excepției</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ExceptionForm.InnerException" xml:space="preserve">
+    <value>Excepție interioară:</value>
   </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.LineFormat.EndOfInnerException" xml:space="preserve">
     <value>--- Sfârșitul urmei stivei excepției interioare ---</value>

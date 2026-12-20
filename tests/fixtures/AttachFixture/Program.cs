@@ -11,12 +11,22 @@ public static class Program
 	{
 		if (args.Contains("--count"))
 			new Thread(() => { while (true) Interlocked.Increment(ref Counter); }) { IsBackground = true }.Start();
+		// With --throw-when <file>, each pass throws and handles an exception once the file exists.
+		int flag = Array.IndexOf(args, "--throw-when");
+		string? throwWhen = flag >= 0 && flag + 1 < args.Length ? args[flag + 1] : null;
 		while (true)
 		{
+			if (throwWhen != null && File.Exists(throwWhen))
+			{
+				try { Fail(); }
+				catch (InvalidOperationException) { }
+			}
 			Work();
 			Thread.Sleep(200);
 		}
 	}
+
+	static void Fail() => throw new InvalidOperationException("The fixture failed on purpose."); // fixture-throw-line
 
 	static int Work()
 	{

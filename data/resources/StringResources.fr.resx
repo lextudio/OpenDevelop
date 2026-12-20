@@ -5393,6 +5393,9 @@ Soit ils n'existent pas, soit le document Wix n'est pas pour WiX 3.0 et l'espace
   <data name="MainWindow.Windows.Debug.DebugExecutable" xml:space="preserve">
     <value>Débogguer l'executable</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ExceptionForm.CopyDetails" xml:space="preserve">
+    <value>Copier les détails</value>
+  </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.Break" xml:space="preserve">
     <value>Break</value>
   </data>
@@ -5410,6 +5413,9 @@ Soit ils n'existent pas, soit le document Wix n'est pas pour WiX 3.0 et l'espace
   </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.HideExceptionDetails" xml:space="preserve">
     <value>Cacher les détails de l'exception</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ExceptionForm.InnerException" xml:space="preserve">
+    <value>Exception interne :</value>
   </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.LineFormat.EndOfInnerException" xml:space="preserve">
     <value>--- Fin de la trace liée à l'exception interne ---</value>

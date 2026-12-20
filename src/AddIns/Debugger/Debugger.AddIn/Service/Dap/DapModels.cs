@@ -159,6 +159,13 @@ namespace Debugger.AddIn.Service.Dap
 		public string Description { get; set; }
 		public string StackTrace { get; set; }
 		public bool IsUnhandled { get; set; }
+
+		/// <summary>The exception's full type name and its Message (DAP's details.fullTypeName and details.message), when the adapter gives them.</summary>
+		public string FullTypeName { get; set; }
+		public string Message { get; set; }
+
+		/// <summary>The inner exceptions, outermost first, as "type: message".</summary>
+		public IReadOnlyList<string> InnerExceptions { get; set; } = Array.Empty<string>();
 	}
 
 	/// <summary>One entry of a <c>setBreakpoints</c> request.</summary>

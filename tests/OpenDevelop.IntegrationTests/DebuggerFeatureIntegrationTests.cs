@@ -520,6 +520,80 @@ public sealed class DebuggerFeatureIntegrationTests
     }
 
     [Fact]
+    public async Task ExceptionHelper_ShowsTheException_AndStopsBreakingOnItsType()
+    {
+        var dir = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(_app.DebugTestProjectPath)!, "..", "AttachFixture"));
+        var program = Path.Combine(dir, "Program.cs");
+        var dll = Path.Combine(dir, "bin", "Debug", "net10.0", "AttachFixture.dll");
+        Assert.True(File.Exists(dll), "AttachFixture was not built: " + dll);
+        var throwLine = FindLine(program, "// fixture-throw-line");
+        const string options = "Debugger.AddIn.Options.DebuggingOptionsProvider";
+        var flag = Path.Combine(Path.GetTempPath(), "od-exception-helper-" + Guid.NewGuid().ToString("N"));
+
+        // Once the flag file exists, each pass of the program throws an InvalidOperationException and handles it.
+        using var process = Process.Start(new ProcessStartInfo(OpenDevelopAppFixture.ResolveDotNetHost())
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            ArgumentList = { dll, "--throw-when", flag }
+        })!;
+        try
+        {
+            await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+            await _app.InvokeAsync("od.open-file", program);
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+            var saved = await _app.InvokeAsync("od.options.extension-page-save", options, "pauseOnHandledExceptions", "True");
+            Assert.True(saved.GetProperty("saved").GetBoolean(), saved.ToString());
+            var attach = await _app.InvokeAsync("od.debug.attach", process.Id);
+            Assert.True(attach.GetProperty("attached").GetBoolean(), attach.ToString());
+
+            // The program stops where it threw; the card, not a dialog, says what and leaves it stopped there.
+            await _app.InvokeAsync("od.debug.continue", false, 0);
+            File.WriteAllText(flag, string.Empty);
+            JsonElement card = default;
+            for (int i = 0; i < 60; i++)
+            {
+                card = await _app.InvokeAsync("od.debug.exception-card");
+                if (card.GetProperty("open").GetBoolean())
+                    break;
+                await Task.Delay(500);
+            }
+            Assert.True(card.GetProperty("open").GetBoolean(), card.ToString());
+            Assert.Equal("System.InvalidOperationException", card.GetProperty("type").GetString());
+            Assert.Equal("The fixture failed on purpose.", card.GetProperty("message").GetString());
+            Assert.False(card.GetProperty("IsUnhandled").GetBoolean());
+            Assert.True(card.GetProperty("breakOnHandled").GetBoolean());
+            Assert.False(card.GetProperty("detailsShown").GetBoolean());
+            Assert.StartsWith("System.InvalidOperationException: The fixture failed on purpose.", card.GetProperty("copyText").GetString());
+            var location = await _app.InvokeAsync("od.debug.location");
+            Assert.Equal(throwLine, location.GetProperty("currentLine").GetInt32());
+
+            card = await _app.InvokeAsync("od.debug.exception-card", "details");
+            Assert.True(card.GetProperty("detailsShown").GetBoolean(), card.ToString());
+
+            // Clearing "Break on handled" lists the type as one that does not stop; the program then runs on past it.
+            card = await _app.InvokeAsync("od.debug.exception-card", "break-on-handled", "False");
+            Assert.True(card.GetProperty("success").GetBoolean(), card.ToString());
+            Assert.Equal(new[] { "System.Exception", "!System.InvalidOperationException" },
+                card.GetProperty("filters").EnumerateArray().Select(f => f.GetString()).ToArray());
+            var running = await _app.InvokeAsync("od.debug.continue", true, 4);
+            Assert.False(running.GetProperty("stopped").GetBoolean(), running.ToString());
+            card = await _app.InvokeAsync("od.debug.exception-card");
+            Assert.False(card.GetProperty("open").GetBoolean(), card.ToString());
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.options.extension-page-save", options, "pauseOnHandledExceptions", "False");
+            await _app.InvokeAsync("od.debug.exception-card", "close");
+            await _app.InvokeAsync("od.debug.stop");
+            try { if (!process.HasExited) process.Kill(entireProcessTree: true); } catch { /* already gone */ }
+            try { File.Delete(flag); } catch (IOException) { }
+        }
+    }
+
+    [Fact]
     public async Task EmbeddedSource_IsShownWhenTheRecordedPathIsMissing()
     {
         var dir = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(_app.DebugTestProjectPath)!, "..", "EmbeddedSourceFixture"));

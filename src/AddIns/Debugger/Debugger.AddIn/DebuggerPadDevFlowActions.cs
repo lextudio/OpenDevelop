@@ -67,6 +67,38 @@ namespace Debugger.AddIn
 			});
 		}
 
+		[DevFlowAction("od.debug.exception-card", Description = "The exception helper card shown where the program stopped on an exception, a window outside the UI tree. command: state, details (press Show Exception Details), break-on-handled (value True/False: click its check box to that state), close")]
+		public static string ExceptionCard(string command = "state", string value = "")
+		{
+			if (global::Debugger.AddIn.Service.ExceptionHelperCard.Current == null)
+				return JsonSerializer.Serialize(new { success = command == "state", open = false });
+			var box = global::Debugger.AddIn.Service.ExceptionHelperCard.BreakOnHandled;
+			switch (command) {
+				case "details":
+					var details = global::Debugger.AddIn.Service.ExceptionHelperCard.DetailsView;
+					if (details != null)
+						details.Visibility = details.Visibility == System.Windows.Visibility.Visible ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
+					break;
+				case "break-on-handled":
+					if (box == null)
+						return JsonSerializer.Serialize(new { success = false, error = "The exception is unhandled: there is no Break on handled box." });
+					box.IsChecked = bool.Parse(value);
+					box.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+					break;
+				case "close":
+					global::Debugger.AddIn.Service.ExceptionHelperCard.Close();
+					return JsonSerializer.Serialize(new { success = true, open = false });
+			}
+			var exception = global::Debugger.AddIn.Service.ExceptionHelperCard.Exception;
+			return JsonSerializer.Serialize(new {
+				success = true, open = true, type = global::Debugger.AddIn.Service.ExceptionHelperCard.TypeName(exception), message = exception.Message ?? exception.Description, exception.IsUnhandled, inner = exception.InnerExceptions,
+				detailsShown = global::Debugger.AddIn.Service.ExceptionHelperCard.DetailsView?.Visibility == System.Windows.Visibility.Visible,
+				copyText = global::Debugger.AddIn.Service.ExceptionHelperCard.Details(exception),
+				breakOnHandled = box == null ? (bool?)null : box.IsChecked == true,
+				filters = DebuggingOptions.Instance.ExceptionFilterList.Select(e => (e.IsActive ? "" : "!") + e.Expression).ToArray(),
+			});
+		}
+
 		[DevFlowAction("od.debug.pad-snapshot", Description = "The current items of a debugger tool window (its class name: BreakPointsPad, CallStackPad, LoadedModulesPad, ThreadsPad, LocalVarPad, AutosPad or WatchPad), refreshed first; the window need not be shown")]
 		public static async Task<string> GetPadSnapshotAsync(string padName)
 		{

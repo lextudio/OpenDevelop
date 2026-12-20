@@ -3993,6 +3993,9 @@ Windows Forms 구성 요소가 아무 것도 사용가능하지 않습니다. �
   <data name="MainWindow.Windows.Debug.Console" xml:space="preserve">
     <value>콘솔</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ExceptionForm.CopyDetails" xml:space="preserve">
+    <value>세부 정보 복사</value>
+  </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.Break" xml:space="preserve">
     <value>중단</value>
   </data>
@@ -4004,6 +4007,9 @@ Windows Forms 구성 요소가 아무 것도 사용가능하지 않습니다. �
   </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.HideExceptionDetails" xml:space="preserve">
     <value>예외에 대한 자세한 내용 숨기기</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ExceptionForm.InnerException" xml:space="preserve">
+    <value>내부 예외:</value>
   </data>
   <data name="MainWindow.Windows.Debug.ExceptionForm.LineFormat.EndOfInnerException" xml:space="preserve">
     <value>--- 내부 예외 스택 추적 끝 ---</value>

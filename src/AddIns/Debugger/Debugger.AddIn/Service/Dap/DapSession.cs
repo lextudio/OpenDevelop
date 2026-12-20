@@ -1180,6 +1180,21 @@ namespace Debugger.AddIn.Service.Dap
 			return result;
 		}
 
+		static string Text(JsonNode node) => node is JsonValue value && value.TryGetValue<string>(out var text) && text.Length > 0 ? text : null;
+
+		/// <summary>The chain of DAP <c>innerException</c> details below <paramref name="details"/>, outermost first, as "type: message".</summary>
+		internal static IReadOnlyList<string> InnerExceptions(JsonObject details)
+		{
+			var result = new List<string>();
+			for (var inner = (details?["innerException"] as JsonArray)?.FirstOrDefault() as JsonObject; inner != null && result.Count < 16;
+			     inner = (inner["innerException"] as JsonArray)?.FirstOrDefault() as JsonObject) {
+				string type = Text(inner["fullTypeName"]) ?? Text(inner["typeName"]) ?? "Exception";
+				string message = Text(inner["message"]);
+				result.Add(message == null ? type : type + ": " + message);
+			}
+			return result;
+		}
+
 		public async Task<DapExceptionInfo> GetExceptionInfoAsync(int threadId)
 		{
 			if (client == null) {
@@ -1196,7 +1211,10 @@ namespace Debugger.AddIn.Service.Dap
 					ExceptionId = body["exceptionId"] != null ? body["exceptionId"].GetValue<string>() : null,
 					Description = body["description"] != null ? body["description"].GetValue<string>() : null,
 					StackTrace = details?["stackTrace"] != null ? details["stackTrace"].GetValue<string>() : null,
-					IsUnhandled = body["breakMode"] != null && body["breakMode"].GetValue<string>() == "unhandled"
+					IsUnhandled = body["breakMode"] != null && body["breakMode"].GetValue<string>() == "unhandled",
+					FullTypeName = Text(details?["fullTypeName"]),
+					Message = Text(details?["message"]),
+					InnerExceptions = InnerExceptions(details)
 				};
 			} catch {
 				return null;
