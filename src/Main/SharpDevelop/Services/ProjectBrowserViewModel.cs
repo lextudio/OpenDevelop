@@ -413,8 +413,8 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     // Files came or went on disk: the user did not ask for this refresh, so it must not disturb what they see.
     private void ProjectFilesChanged(object sender, ProjectFilesChangedMessageEventArgs e)
     {
-        // Show All Files also lists what no project includes.
-        if (e.Projects.Count > 0 || ShowAllFiles)
+        // Show All Files and the Folder View also list what no project includes.
+        if (e.Projects.Count > 0 || ShowAllFiles || IsFolderView)
             RefreshSolutionTree(keepNodes: true);
     }
 

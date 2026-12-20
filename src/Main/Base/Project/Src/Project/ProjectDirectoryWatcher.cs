@@ -10,8 +10,8 @@ namespace ICSharpCode.SharpDevelop.Project
 {
 	/// <summary>
 	/// Reports the files and folders created, deleted or renamed below some directories, collected until things are quiet.
-	/// What is below bin, obj, node_modules and hidden folders is left out: it changes on every build and holds no project
-	/// items. Starts on the thread pool, because starting a FileSystemWatcher is slow on macOS.
+	/// By default what is below bin, obj, node_modules and hidden folders is left out: it changes on every build and holds
+	/// no project items. Starts on the thread pool, because starting a FileSystemWatcher is slow on macOS.
 	/// </summary>
 	public sealed class ProjectDirectoryWatcher : IDisposable
 	{
@@ -20,6 +20,7 @@ namespace ICSharpCode.SharpDevelop.Project
 
 		readonly object gate = new object();
 		readonly Action<IReadOnlyCollection<string>> changed;
+		readonly Func<string, string, bool> isIgnored;
 		readonly TimeSpan delay;
 		readonly Timer timer;
 		readonly List<FileSystemWatcher> watchers = new List<FileSystemWatcher>();
@@ -28,9 +29,15 @@ namespace ICSharpCode.SharpDevelop.Project
 		bool disposed;
 
 		/// <param name="changed">Called on the thread pool with full paths. A watched directory itself means: look at all of it.</param>
-		public ProjectDirectoryWatcher(IEnumerable<string> directories, Action<IReadOnlyCollection<string>> changed, TimeSpan delay)
+		/// <param name="isIgnored">
+		/// Given a watched directory and a path below it, whether a change there goes unreported; <see cref="IsIgnored"/>
+		/// when null.
+		/// </param>
+		public ProjectDirectoryWatcher(IEnumerable<string> directories, Action<IReadOnlyCollection<string>> changed, TimeSpan delay,
+			Func<string, string, bool> isIgnored = null)
 		{
 			this.changed = changed;
+			this.isIgnored = isIgnored ?? IsIgnored;
 			this.delay = delay;
 			timer = new Timer(_ => Report());
 			var roots = GetRoots(directories);
@@ -91,7 +98,7 @@ namespace ICSharpCode.SharpDevelop.Project
 
 		void Add(string root, string path)
 		{
-			if (path != root && IsIgnored(root, path))
+			if (path != root && isIgnored(root, path))
 				return;
 			lock (gate) {
 				if (disposed)

@@ -53,7 +53,7 @@ internal static class ProjectBrowserTreeBuilder
                     continue;
                 bool isDirectory = (attributes & FileAttributes.Directory) != 0;
                 var name = Path.GetFileName(path);
-                if (isDirectory && (name == ".git" || name == "node_modules"))
+                if (isDirectory && FolderWorkspace.IsLeftOutOfFolderView(name))
                     continue;
                 var child = new ProjectBrowserNodeModel(name, path, isDirectory,
                     isDirectory ? ProjectBrowserNodeKind.WorkspaceFolder : ProjectBrowserNodeKind.WorkspaceFile);

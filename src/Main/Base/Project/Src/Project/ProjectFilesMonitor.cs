@@ -12,7 +12,8 @@ namespace ICSharpCode.SharpDevelop.Project
 	/// <summary>
 	/// Keeps the projects of the open solution in step with files other programs create, delete or rename: their wildcards
 	/// (an SDK project's default items) are read again, and <see cref="ProjectFilesChangedMessageEventArgs"/> tells the
-	/// Projects pad and the language service.
+	/// Projects pad and the language service. An open folder (<see cref="FolderWorkspace"/>) is watched the same way, so
+	/// the Folder View shows such files too; its message names no project.
 	/// </summary>
 	public sealed class ProjectFilesMonitor : IDisposable
 	{
@@ -23,21 +24,30 @@ namespace ICSharpCode.SharpDevelop.Project
 		readonly HashSet<FileName> missing = new HashSet<FileName>();
 		ISolution solution;
 		ProjectDirectoryWatcher watcher;
+		bool disposed;
 
 		/// <summary>Main thread.</summary>
 		public ProjectFilesMonitor()
 		{
 			opened = MessageBus<SolutionOpenedMessageEventArgs>.Subscribe((_, e) => Watch(e.Solution));
 			closed = MessageBus<SolutionClosedMessageEventArgs>.Subscribe((_, _) => Watch(null));
-			if (SD.ProjectService.CurrentSolution is { } current)
-				Watch(current);
+			FolderWorkspace.Changed += FolderChanged;
+			Watch(SD.ProjectService.CurrentSolution);
 		}
 
 		public void Dispose()
 		{
+			disposed = true;
 			opened.Dispose();
 			closed.Dispose();
+			FolderWorkspace.Changed -= FolderChanged;
 			Watch(null);
+		}
+
+		void FolderChanged(object sender, EventArgs e)
+		{
+			if (solution == null)
+				StartWatcher();
 		}
 
 		void Watch(ISolution newSolution)
@@ -60,9 +70,30 @@ namespace ICSharpCode.SharpDevelop.Project
 		void StartWatcher()
 		{
 			watcher?.Dispose();
-			var watched = solution;
-			watcher = watched == null ? null : new ProjectDirectoryWatcher(watched.Projects.Select(p => p.Directory.ToString()).ToArray(),
-				paths => OnChangedAsync(watched, paths).FireAndForget(), delay);
+			watcher = null;
+			if (disposed)
+				return;
+			if (solution is { } watched) {
+				watcher = new ProjectDirectoryWatcher(watched.Projects.Select(p => p.Directory.ToString()).ToArray(),
+					paths => OnChangedAsync(watched, paths).FireAndForget(), delay);
+			} else if (FolderWorkspace.Current is { } openFolder) {
+				// A folder and a solution are never open together (FolderWorkspace.Open closes the solution). The Folder View
+				// shows build output and hidden folders too, so only what it leaves out goes unwatched.
+				watcher = new ProjectDirectoryWatcher([openFolder.Root], _ => OnFolderChangedAsync(openFolder).FireAndForget(), delay,
+					IsLeftOutOfFolderView);
+			}
+		}
+
+		static bool IsLeftOutOfFolderView(string root, string path)
+			=> Path.GetRelativePath(root, path).Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+				.Any(FolderWorkspace.IsLeftOutOfFolderView);
+
+		async Task OnFolderChangedAsync(FolderWorkspace.Session watched)
+		{
+			await SD.MainThread.InvokeAsync(() => {
+				if (!disposed && watched == FolderWorkspace.Current && SD.ProjectService.CurrentSolution == null)
+					MessageBus.Send(this, new ProjectFilesChangedMessageEventArgs(Array.Empty<IProject>()));
+			});
 		}
 
 		/// <summary>Whether a file the project names went or came back. Many programs save by replacing the file: that is neither.</summary>

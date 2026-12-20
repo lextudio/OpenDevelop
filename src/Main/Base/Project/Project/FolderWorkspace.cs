@@ -55,6 +55,13 @@ namespace ICSharpCode.SharpDevelop.Project
 		public static string FindTrustFile(string directory)
 			=> FindManifest(directory) ?? FindLanguageMarker(directory) ?? FileBasedApps.FindEntryPoints(directory).FirstOrDefault();
 
+		/// <summary>
+		/// Whether the Folder View leaves out a folder of this name, with everything in it: Git's own data and the installed
+		/// packages. Every other folder, hidden ones and build output included, is shown, and watched for changes.
+		/// </summary>
+		public static bool IsLeftOutOfFolderView(string directoryName)
+			=> directoryName is ".git" or "node_modules";
+
 		/// <summary>The add-in tree path of the root-level file names languages register as folder markers.</summary>
 		public const string FolderMarkersPath = "/Workspace/FolderMarkers";
 

@@ -103,6 +103,49 @@ public sealed class FolderWorkspaceTests : IAsyncDisposable
     }
 
     /// <summary>
+    /// Files another program creates or deletes in the open folder show in the Folder View without Refresh, in every folder it
+    /// lists: build output and hidden folders too.
+    /// </summary>
+    [Fact]
+    public async Task FolderView_ShowsFilesOtherProgramsCreateAndDelete()
+    {
+        string folder = Path.Combine(root, "watched-app");
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, "package.json"), "{}");
+        string existing = Path.Combine(folder, "existing.js");
+        File.WriteAllText(existing, "console.log(1);\n");
+        Directory.CreateDirectory(Path.Combine(folder, "bin"));
+        Directory.CreateDirectory(Path.Combine(folder, ".settings"));
+
+        await OpenFolder(folder);
+        Assert.True(await Shows("existing.js"));
+        // The watcher starts on the thread pool, after the folder opened.
+        await Task.Delay(1000, TestContext.Current.CancellationToken);
+
+        File.WriteAllText(Path.Combine(folder, "created-outside.js"), "console.log(2);\n");
+        Assert.True(await WaitUntil("created-outside.js", shown: true), "A file created outside the IDE did not appear in the Folder View.");
+
+        File.Delete(existing);
+        Assert.True(await WaitUntil("existing.js", shown: false), "A file deleted outside the IDE stayed in the Folder View.");
+
+        File.WriteAllText(Path.Combine(folder, "bin", "built-outside.txt"), "");
+        Assert.True(await WaitUntil("built-outside.txt", shown: true), "A file created in bin did not appear in the Folder View.");
+        File.WriteAllText(Path.Combine(folder, ".settings", "hidden-outside.json"), "{}");
+        Assert.True(await WaitUntil("hidden-outside.json", shown: true), "A file created in a hidden folder did not appear in the Folder View.");
+
+        async Task<bool> Shows(string name) => (await app.InvokeAsync("od.project-browser.node", "WorkspaceFile", name)).GetProperty("found").GetBoolean();
+
+        async Task<bool> WaitUntil(string name, bool shown)
+        {
+            for (var deadline = DateTime.UtcNow.AddSeconds(20); DateTime.UtcNow < deadline; await Task.Delay(250, TestContext.Current.CancellationToken)) {
+                if (await Shows(name) == shown)
+                    return true;
+            }
+            return false;
+        }
+    }
+
+    /// <summary>
     /// A folder with a package.json and no project file gets a .nodeproj from Switch Views, opens as that project, and is
     /// one switch away from its Folder View again.
     /// </summary>

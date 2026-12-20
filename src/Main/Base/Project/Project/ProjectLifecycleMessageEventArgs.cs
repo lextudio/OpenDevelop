@@ -68,8 +68,9 @@ namespace ICSharpCode.SharpDevelop.Project
 	}
 
 	/// <summary>
-	/// Files were created, deleted or renamed in the directories of the open solution's projects. Sent on the main thread,
-	/// after the items of <see cref="Projects"/> were read again.
+	/// Files were created, deleted or renamed in the directories of the open solution's projects, or in the open folder
+	/// (<see cref="FolderWorkspace"/>), whose message has no <see cref="Projects"/>. Sent on the main thread, after the items
+	/// of <see cref="Projects"/> were read again.
 	/// </summary>
 	public sealed class ProjectFilesChangedMessageEventArgs : EventArgs
 	{

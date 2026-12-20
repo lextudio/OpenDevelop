@@ -350,6 +350,12 @@ recursive watcher per outermost directory, without `bin`, `obj`, `node_modules` 
 pad build a new tree. That tree is merged into the shown one (`ProjectBrowserNodeModel.MergeFrom`), so expansion,
 selection and scroll position stay; every other refresh still replaces the tree.
 
+An open folder is watched as well: with no solution open, the monitor watches the folder's root and sends the message
+with no projects, which the Folder View answers with the same merged refresh. Before, nothing watched a folder, so a file
+another program created never appeared there and a deleted one stayed listed until Refresh. The Folder View lists every
+folder but `.git` and `node_modules` (`FolderWorkspace.IsLeftOutOfFolderView`), build output and hidden folders
+included, so the folder's watcher leaves out only those two, not what a solution's watcher leaves out.
+
 ## Folder View versus solution
 
 With a folder open (`FolderWorkspace`, doc/technotes/file-based-apps.md) the pad shows the Folder View, and its toolbar
