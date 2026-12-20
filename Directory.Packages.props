@@ -159,7 +159,7 @@
     <PackageVersion Include="NuGet.Protocol" Version="7.6.0" />
     <PackageVersion Include="NuGet.ProjectModel" Version="7.6.0" />
     <PackageVersion Include="NuGet.Versioning" Version="7.6.0" />
-    <PackageVersion Include="ProGPU.System.Drawing.Common" Version="0.1.0-preview.70.177.1" />
+    <PackageVersion Include="ProGPU.System.Drawing.Common" Version="0.1.0-preview.70.180.1" />
     <!-- LibreWPF's text input (input methods through TextCore) depends on this; it restores from nuget.org. -->
     <PackageVersion Include="LeXtudio.UI.Text.Core" Version="1.3.1" />
     <PackageVersion Include="StreamJsonRpc" Version="2.25.29" />
@@ -172,12 +172,12 @@
          action failing inside ICSharpCode.ILSpy.App.Initialize(). -->
     <PackageVersion Include="System.Composition.AttributedModel" Version="10.0.16" />
     <PackageVersion Include="System.Data.SqlClient" Version="4.9.1" />
-    <PackageVersion Include="System.IO.Packaging" Version="11.0.0-rc.2.26504.105" />
+    <PackageVersion Include="System.IO.Packaging" Version="11.0.1" />
     <!-- Patched releases of transitive deps pulled in by LibreWPF; 10.0.11 trips NU1902/NU1903. -->
-    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.0-rc.2.26504.105" />
-    <PackageVersion Include="System.Security.Cryptography.Xml" Version="11.0.0-rc.2.26504.105" />
-    <PackageVersion Include="System.Net.Http.Json" Version="11.0.0-preview.5.26302.115" />
-    <PackageVersion Include="System.Windows.Extensions" Version="11.0.0-rc.2.26504.105" />
+    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
+    <PackageVersion Include="System.Security.Cryptography.Xml" Version="11.0.1" />
+    <PackageVersion Include="System.Net.Http.Json" Version="11.0.1" />
+    <PackageVersion Include="System.Windows.Extensions" Version="11.0.1" />
     <PackageVersion Include="TomsToolbox.Composition.Analyzer" Version="2.24.0" />
     <!-- ICSharpCode.Core references this directly for MessageBus<T>'s WeakEventSource<T> (moved
          from ILSpyAddIn's own MessageBus.cs, which used the same package transitively via

@@ -97,7 +97,7 @@
          types via this TomsToolbox source generator (wired as a GlobalPackageReference in
          upstream ILSpy's own Directory.Packages.props, which this repo does not import). -->
     <PackageReference Include="TomsToolbox.Composition.Analyzer" PrivateAssets="all" />
-    <!-- OpenDevelop transitively requires 11.0.0-preview.5.26302.115 of these; pin explicitly to
+    <!-- OpenDevelop transitively requires the .NET 11 release (11.0.1) of these; pin explicitly to
          prevent NU1605 downgrade from versions pulled by other dependencies. -->
     <PackageReference Include="System.Windows.Extensions" />
     <PackageReference Include="System.IO.Packaging" />

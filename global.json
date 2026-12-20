@@ -1,10 +1,10 @@
 {
 	"sdk": {
-		"version": "11.0.100",
+		"version": "11.0.101",
 		"rollForward": "latestMinor"
 	},
 	"msbuild-sdks": {
-		"LibreWPF.Sdk": "0.1.0-preview.69.177.1"
+		"LibreWPF.Sdk": "0.1.0-preview.69.180.1"
 	},
 	"test": {
 		"runner": "Microsoft.Testing.Platform"
