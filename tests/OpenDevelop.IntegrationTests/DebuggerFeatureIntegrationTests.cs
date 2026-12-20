@@ -520,6 +520,57 @@ public sealed class DebuggerFeatureIntegrationTests
     }
 
     [Fact]
+    public async Task EmbeddedSource_IsShownWhenTheRecordedPathIsMissing()
+    {
+        var dir = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(_app.DebugTestProjectPath)!, "..", "EmbeddedSourceFixture"));
+        var dll = Path.Combine(dir, "bin", "Debug", "net10.0", "EmbeddedSourceFixture.dll");
+        Assert.True(File.Exists(dll), "EmbeddedSourceFixture was not built: " + dll);
+        var source = File.ReadAllText(Path.Combine(dir, "Program.cs"));
+        var markerLine = FindLine(Path.Combine(dir, "Program.cs"), "var embeddedMarker = 11;");
+        const string toolbar = "/SharpDevelop/Pads/BreakpointPad/Toolbar";
+
+        // Its PDB records Program.cs under a folder that does not exist here, and embeds the text.
+        using var process = Process.Start(new ProcessStartInfo(OpenDevelopAppFixture.ResolveDotNetHost())
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            ArgumentList = { dll }
+        })!;
+        try
+        {
+            await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+            var attach = await _app.InvokeAsync("od.debug.attach", process.Id);
+            Assert.True(attach.GetProperty("attached").GetBoolean(), attach.ToString());
+
+            // No file to put a line breakpoint in: a function breakpoint on the method stops in it.
+            await _app.InvokeAsync("od.test.queue-dialog-answer", "input", "[\"Work\"]");
+            var added = await _app.InvokeAsync("od.menu.invoke-path", toolbar, "Debugger.AddIn.NewFunctionBreakpointCommand");
+            Assert.True(added.GetProperty("ran").GetBoolean(), added.ToString());
+            var stopped = await _app.InvokeAsync("od.debug.continue", true, 30);
+            Assert.True(stopped.GetProperty("stopped").GetBoolean(), stopped.ToString());
+
+            // The editor shows a read-only copy of the embedded text, at the method.
+            var shown = stopped.GetProperty("currentFile").GetString();
+            Assert.False(string.IsNullOrEmpty(shown), stopped.ToString());
+            Assert.Equal("Program.cs", Path.GetFileName(shown));
+            Assert.DoesNotContain("NotOnThisMachine", shown);
+            Assert.True(File.Exists(shown), shown);
+            Assert.Equal(source.ReplaceLineEndings(), File.ReadAllText(shown).ReplaceLineEndings());
+            Assert.True(new FileInfo(shown).IsReadOnly, shown);
+            Assert.InRange(stopped.GetProperty("currentLine").GetInt32(), markerLine - 1, markerLine);
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.menu.invoke-path", toolbar, "Debugger.AddIn.DeleteAllBreakpointsCommand");
+            await _app.InvokeAsync("od.debug.stop");
+            try { if (!process.HasExited) process.Kill(entireProcessTree: true); } catch { /* already gone */ }
+        }
+    }
+
+    [Fact]
     public async Task Attach_ToRunningProcess_StopsAtBreakpoint()
     {
         var dir = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(_app.DebugTestProjectPath)!, "..", "AttachFixture"));

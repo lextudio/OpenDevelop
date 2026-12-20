@@ -62,6 +62,9 @@ namespace Debugger.AddIn.Service.Dap
 		public int ThreadId { get; set; }
 		public string Name { get; set; }
 		public string FilePath { get; set; }
+
+		/// <summary>The adapter's handle for the frame's source text (DAP "sourceReference"), such as the source a PDB embeds; 0 if none.</summary>
+		public int SourceReference { get; set; }
 		public int Line { get; set; }
 		public int Column { get; set; }
 		public int EndLine { get; set; }

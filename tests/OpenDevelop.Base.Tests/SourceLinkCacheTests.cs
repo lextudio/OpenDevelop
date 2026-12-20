@@ -54,6 +54,25 @@ public sealed class SourceLinkCacheTests : IDisposable
 	}
 
 	[Fact]
+	public void EmbeddedText_IsStoredOncePerText_ReadOnly_UnderTheOriginalName()
+	{
+		var cache = new SourceLinkCache(root, new HttpClient(new FakeHandler(_ => throw new InvalidOperationException("no download"))));
+
+		string first = cache.StoreText("class Widget {}", BuildPath);
+		string again = cache.StoreText("class Widget {}", BuildPath);
+		string changed = cache.StoreText("class Widget { int x; }", BuildPath);
+
+		Assert.NotNull(first);
+		Assert.Equal(first, again);
+		Assert.NotEqual(first, changed);
+		Assert.Equal("Widget.cs", Path.GetFileName(first));
+		Assert.StartsWith(root, first);
+		Assert.Equal("class Widget {}", File.ReadAllText(first));
+		Assert.True(File.GetAttributes(first).HasFlag(FileAttributes.ReadOnly));
+		Assert.Null(cache.StoreText(null, BuildPath));
+	}
+
+	[Fact]
 	public async Task AFailedDownload_ReturnsNull_AndIsTriedAgain()
 	{
 		var status = HttpStatusCode.NotFound;

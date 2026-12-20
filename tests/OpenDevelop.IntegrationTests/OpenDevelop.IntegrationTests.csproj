@@ -243,6 +243,8 @@
     <_FixtureProject Include="../fixtures/DebugTestApp/DebugTestApp.csproj" />
     <!-- A long-running managed program the attach test starts itself, then attaches to. -->
     <_FixtureProject Include="../fixtures/AttachFixture/AttachFixture.csproj" />
+    <!-- Attached to like AttachFixture; its PDB embeds the source under a path that does not exist. -->
+    <_FixtureProject Include="../fixtures/EmbeddedSourceFixture/EmbeddedSourceFixture.csproj" />
     <_FixtureProject Include="../fixtures/SampleTestProject/SampleTestProject.csproj" />
     <!-- The WPF Hot Reload journey launches this fixture for real and hot-reloads it, so the test
          needs its built output, not just its source. -->

@@ -834,6 +834,22 @@ namespace Debugger.AddIn.Service.Dap
 			return success && response?["body"]?["url"] is JsonValue url && url.TryGetValue<string>(out var text) && !string.IsNullOrEmpty(text) ? text : null;
 		}
 
+		/// <summary>
+		/// The text of a source the adapter serves under a reference (DAP "source"), such as the source a PDB embeds; null when the
+		/// adapter has none.
+		/// </summary>
+		public async Task<string> GetSourceAsync(int sourceReference, string path)
+		{
+			if (client == null || sourceReference <= 0)
+				return null;
+			var source = new JsonObject { ["sourceReference"] = sourceReference };
+			if (!string.IsNullOrEmpty(path))
+				source["path"] = path;
+			JsonObject response = await client.SendRequestAsync("source", new JsonObject { ["source"] = source, ["sourceReference"] = sourceReference }).ConfigureAwait(false);
+			bool success = response?["success"] == null || response["success"].GetValue<bool>();
+			return success && response?["body"]?["content"] is JsonValue content && content.TryGetValue<string>(out var text) ? text : null;
+		}
+
 		public async Task<DapStackFrameInfo> ResolveStackFrameAsync(DapStackFrameInfo frame)
 		{
 			if (client == null)
@@ -860,6 +876,7 @@ namespace Debugger.AddIn.Service.Dap
 				ThreadId = threadId,
 				Name = obj["name"] != null ? obj["name"].GetValue<string>() : string.Empty,
 				FilePath = ToIdePath(source?["path"] != null ? source["path"].GetValue<string>() : null),
+				SourceReference = source?["sourceReference"] is JsonValue reference && reference.TryGetValue<int>(out var referenceValue) ? referenceValue : 0,
 				Line = obj["line"] != null ? obj["line"].GetValue<int>() : 0,
 				Column = obj["column"] != null ? obj["column"].GetValue<int>() : 0,
 				EndLine = obj["endLine"] != null ? obj["endLine"].GetValue<int>() : 0,

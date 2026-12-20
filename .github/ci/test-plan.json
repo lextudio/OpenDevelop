@@ -1138,7 +1138,8 @@
       "buildArgs": ["-p:BuildIntegrationFixtures=false"],
       "additionalProjects": [
         { "project": "tests/fixtures/DebugTestApp/DebugTestApp.csproj" },
-        { "project": "tests/fixtures/AttachFixture/AttachFixture.csproj" }
+        { "project": "tests/fixtures/AttachFixture/AttachFixture.csproj" },
+        { "project": "tests/fixtures/EmbeddedSourceFixture/EmbeddedSourceFixture.csproj" }
       ],
       "platforms": { "windows-x64": "required", "windows-arm64": "required", "macos-arm64": "required" },
       "note": "Exercises breakpoint inspection, stepping, restart and attaching to an independently started process. On the hosted macOS runner every attach hung in ICorDebug.DebugActiveProcess until ci.yml granted system.privilege.taskport (a24f882e56); with it, both debugger entries passed runs 40582707365 and 40595645276. On Windows ARM64 one case failed until e2dc739e95 mapped the x64 build job's source paths onto the ARM64 workspace; it then passed runs 40662664664 and 40671568295."

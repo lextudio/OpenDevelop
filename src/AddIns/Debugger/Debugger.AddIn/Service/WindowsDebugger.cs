@@ -789,14 +789,26 @@ namespace ICSharpCode.SharpDevelop.Services
 
 		/// <summary>
 		/// A frame in a package built elsewhere reports a source path from the build machine, which does not exist here.
-		/// When the module's SourceLink maps that path to a URL, download the file and point the frame at the copy, so
-		/// stopping or stepping into it shows the real source. Leaves the frame alone when there is no SourceLink or the
-		/// download fails; never throws.
+		/// When the PDB embeds that source, the adapter serves it under a reference: store it and point the frame at the copy.
+		/// Otherwise, when the module's SourceLink maps that path to a URL, download the file and point the frame at that copy.
+		/// So stopping or stepping into it shows the real source. Leaves the frame alone when neither is available; never throws.
 		/// </summary>
 		static async Task UseSourceLinkAsync(DapSession session, DapStackFrameInfo frame)
 		{
 			if (session == null || frame == null || !HasSourceFile(frame) || File.Exists(frame.FilePath))
 				return;
+			if (frame.SourceReference > 0) {
+				try {
+					string local = SourceLinkCache.Default.StoreText(await session.GetSourceAsync(frame.SourceReference, frame.FilePath).ConfigureAwait(false), frame.FilePath);
+					if (local != null) {
+						AddInLog.Log.Info("Debugger: showing " + frame.FilePath + " from the source its PDB embeds");
+						frame.FilePath = local;
+						return;
+					}
+				} catch (Exception ex) {
+					AddInLog.Log.Warn("Debugger: could not get the embedded source of " + frame.FilePath, ex);
+				}
+			}
 			try {
 				string url = await session.GetSourceLinkUrlAsync(frame.FilePath).ConfigureAwait(false);
 				if (url == null)

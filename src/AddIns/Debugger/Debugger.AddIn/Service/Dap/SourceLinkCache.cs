@@ -44,6 +44,32 @@ namespace Debugger.AddIn.Service.Dap
 		}
 
 		/// <summary>
+		/// A read-only copy of source text the debugger was given (the source a PDB embeds), named as the original file. One
+		/// text is stored once; another text of the same file gets its own folder.
+		/// </summary>
+		public string StoreText(string text, string originalPath)
+		{
+			if (text == null)
+				return null;
+			string key = "embedded:" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
+			string target = GetLocalPath(key, originalPath);
+			if (File.Exists(target))
+				return target;
+			string temporary = target + "." + Guid.NewGuid().ToString("N") + ".tmp";
+			try {
+				Directory.CreateDirectory(Path.GetDirectoryName(target));
+				File.WriteAllText(temporary, text, new UTF8Encoding(true));
+				File.Move(temporary, target, overwrite: true);
+				File.SetAttributes(target, File.GetAttributes(target) | FileAttributes.ReadOnly);
+				return target;
+			} catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) {
+				AddInLog.Log.Info("Debugger: could not store embedded source for " + originalPath + ": " + ex.Message);
+				try { File.Delete(temporary); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+				return File.Exists(target) ? target : null;
+			}
+		}
+
+		/// <summary>
 		/// The downloaded copy of <paramref name="url"/>, or null when it is not an http(s) URL or cannot be fetched.
 		/// Concurrent requests for one URL share the download; a failed download is tried again next time.
 		/// </summary>
