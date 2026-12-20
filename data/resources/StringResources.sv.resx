@@ -3882,6 +3882,9 @@ Gå till 'Inställningar-&gt;Visuell stil' och ändra den nuvarande språkmiljö
   <data name="MainWindow.Windows.Debug.LocalVariables" xml:space="preserve">
     <value>Lokala variabler</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Autos" xml:space="preserve">
+    <value>Automatiska</value>
+  </data>
   <data name="MainWindow.Windows.Debug.LocalVariables.BaseClass" xml:space="preserve">
     <value>Basklass</value>
   </data>

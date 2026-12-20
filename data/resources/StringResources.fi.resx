@@ -3571,6 +3571,9 @@ Siirry Asetukset-&gt; UI-Kieli ja vaihda kieli ympäristöä</value>
   <data name="MainWindow.Windows.Debug.LocalVariables" xml:space="preserve">
     <value>Paikalliset muuttujat</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Autos" xml:space="preserve">
+    <value>Automaattiset</value>
+  </data>
   <data name="MainWindow.Windows.Debug.LocalVariables.BaseClass" xml:space="preserve">
     <value>Perusluokka</value>
   </data>

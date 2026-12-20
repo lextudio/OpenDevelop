@@ -4262,6 +4262,9 @@ Například: Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNe
   <data name="MainWindow.Windows.Debug.LocalVariables" xml:space="preserve">
     <value>Lokální proměnné</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Autos" xml:space="preserve">
+    <value>Automatické</value>
+  </data>
   <data name="MainWindow.Windows.Debug.LocalVariables.BaseClass" xml:space="preserve">
     <value>Bázová třída</value>
   </data>

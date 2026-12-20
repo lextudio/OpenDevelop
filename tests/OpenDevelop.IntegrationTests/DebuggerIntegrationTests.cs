@@ -965,6 +965,39 @@ public sealed class DebuggerIntegrationTests
     }
 
     [Fact]
+    public async Task AutosPad_ShowsTheVariablesOfTheCurrentAndPreviousStatements()
+    {
+        var program = ProgramPath;
+        var callLine = FindLine(program, "var message = ComputeGreeting(\"World\");");
+        await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+        await _app.InvokeAsync("od.open-file", program);
+        await _app.InvokeAsync("od.debug.clear-breakpoints");
+        await _app.InvokeAsync("od.debug.set-breakpoint", program, callLine);
+        try
+        {
+            var start = await _app.InvokeAsync("od.debug.start", _app.DebugTestProjectPath, true, 45);
+            Assert.True(start.GetProperty("stopped").GetBoolean(), start.ToString());
+
+            // Stopped on "var message = ComputeGreeting(...)" after "var doubled = numbers.Select(n => { ... }).ToArray();":
+            // the names that are variables here, not the method, the lambda's own names or the other locals.
+            static string[] Names(JsonElement pad) => pad.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("Name").GetString()!).ToArray();
+            var autos = await _app.InvokeAsync("od.debug.pad-snapshot", "AutosPad");
+            Assert.True(new[] { "doubled", "numbers", "message" }.SequenceEqual(Names(autos)), autos.ToString());
+            Assert.Contains("int[]", autos.GetProperty("items")[1].GetProperty("Type").GetString());
+
+            // After a step, the statement just run and the next one.
+            await _app.InvokeAsync("od.debug.step-over");
+            autos = await _app.InvokeAsync("od.debug.pad-snapshot", "AutosPad");
+            Assert.True(new[] { "message" }.SequenceEqual(Names(autos)), autos.ToString());
+            Assert.Equal("\"Hello, World!\"", autos.GetProperty("items")[0].GetProperty("Value").GetString());
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+        }
+    }
+
+    [Fact]
     public async Task StepIntoAndStepOver_UpdateCurrentFrameAndLocals()
     {
         var program = ProgramPath;

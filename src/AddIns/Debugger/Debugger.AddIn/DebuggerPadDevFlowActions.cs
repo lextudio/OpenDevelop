@@ -67,7 +67,7 @@ namespace Debugger.AddIn
 			});
 		}
 
-		[DevFlowAction("od.debug.pad-snapshot", Description = "The current items of a debugger tool window (its class name: BreakPointsPad, CallStackPad, LoadedModulesPad, ThreadsPad, LocalVarPad or WatchPad), refreshed first; the window need not be shown")]
+		[DevFlowAction("od.debug.pad-snapshot", Description = "The current items of a debugger tool window (its class name: BreakPointsPad, CallStackPad, LoadedModulesPad, ThreadsPad, LocalVarPad, AutosPad or WatchPad), refreshed first; the window need not be shown")]
 		public static async Task<string> GetPadSnapshotAsync(string padName)
 		{
 			Task<IEnumerable<object>> snapshot = padName switch {
@@ -77,6 +77,7 @@ namespace Debugger.AddIn
 				nameof(ThreadsPad) => ThreadsPadViewModel.Instance.GetSnapshotAsync(),
 				nameof(ProcessesPad) => ProcessesPadViewModel.Instance.GetSnapshotAsync(),
 				nameof(LocalVarPad) => LocalVarPadViewModel.Instance.GetSnapshotAsync(),
+				nameof(AutosPad) => AutosPadViewModel.Instance.GetSnapshotAsync(),
 				nameof(WatchPad) => WatchPadViewModel.Instance.GetSnapshotAsync(),
 				_ => null,
 			};

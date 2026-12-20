@@ -5255,6 +5255,9 @@ Microsoft.Tools.WindowsInstallerXml.Extenties.NetFxCompiler, WixNetFxExtentie</v
   <data name="MainWindow.Windows.Debug.LocalVariables" xml:space="preserve">
     <value>Locale variabelen</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Autos" xml:space="preserve">
+    <value>Auto</value>
+  </data>
   <data name="MainWindow.Windows.Debug.LocalVariables.BaseClass" xml:space="preserve">
     <value>Basis klasse</value>
   </data>

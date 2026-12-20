@@ -54,6 +54,9 @@ namespace Debugger.AddIn.TreeModel
 
 		public string ErrorMessage { get; private set; }
 
+		/// <summary>The adapter answered that the expression could not be evaluated; <see cref="Value"/> holds its message.</summary>
+		public bool EvaluationFailed { get; private set; }
+
 		/// <summary>Wraps an already-fetched DAP variable (used for locals/parameters/children).</summary>
 		public ValueNode(IImage image, DapVariableInfo variable)
 			: this(image, variable, 0)
@@ -111,6 +114,7 @@ namespace Debugger.AddIn.TreeModel
 					this.variablesReference = 0;
 					this.GetChildren = null;
 					this.ErrorMessage = null;
+					this.EvaluationFailed = false;
 					this.ContextMenuAddInTreeEntry = DebuggerExtension.ValueNodeMenu.AddInTreePath;
 					// Visualizers read the managed adapter's variables; a browser value has none, and a node refreshed across pauses must not keep old ones.
 					this.VisualizerCommands = new List<IVisualizerCommand>();
@@ -122,10 +126,12 @@ namespace Debugger.AddIn.TreeModel
 				this.variablesReference = result.VariablesReference;
 				this.GetChildren = variablesReference > 0 ? (System.Func<IEnumerable<TreeNode>>)LoadChildren : null;
 				this.ErrorMessage = null;
+				this.EvaluationFailed = result.Failed;
 				this.ContextMenuAddInTreeEntry = DebuggerExtension.ValueNodeMenu.AddInTreePath;
 				UpdateVisualizerCommands();
 			} catch (System.Exception ex) {
 				this.ErrorMessage = ex.Message;
+				this.EvaluationFailed = false;
 				this.Value = ex.Message;
 				this.Type = string.Empty;
 				this.GetChildren = null;

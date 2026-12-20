@@ -5346,6 +5346,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFXCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.LocalVariables" xml:space="preserve">
     <value>Yerel değişkenler</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Autos" xml:space="preserve">
+    <value>Otomatikler</value>
+  </data>
   <data name="MainWindow.Windows.Debug.LocalVariables.BaseClass" xml:space="preserve">
     <value>Temel sınıf</value>
   </data>

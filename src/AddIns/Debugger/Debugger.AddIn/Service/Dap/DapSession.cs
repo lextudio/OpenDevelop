@@ -1023,7 +1023,9 @@ namespace Debugger.AddIn.Service.Dap
 			return new DapEvaluateResult {
 				Value = body?["result"] != null ? body["result"].GetValue<string>() : string.Empty,
 				Type = body?["type"] != null ? body["type"].GetValue<string>() : null,
-				VariablesReference = body?["variablesReference"] != null ? body["variablesReference"].GetValue<int>() : 0
+				VariablesReference = body?["variablesReference"] != null ? body["variablesReference"].GetValue<int>() : 0,
+				Failed = body?["presentationHint"]?["attributes"] is JsonArray attributes
+					&& attributes.Any(a => a is JsonValue v && v.TryGetValue<string>(out var text) && text == "failedEvaluation")
 			};
 		}
 

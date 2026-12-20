@@ -145,6 +145,12 @@ namespace Debugger.AddIn.Service.Dap
 		public string Value { get; set; }
 		public string Type { get; set; }
 		public int VariablesReference { get; set; }
+
+		/// <summary>
+		/// The adapter could not evaluate the expression and answered with its error as the value (presentation hint
+		/// "failedEvaluation"), as SharpDbg does instead of failing the request.
+		/// </summary>
+		public bool Failed { get; set; }
 	}
 
 	public sealed class DapExceptionInfo

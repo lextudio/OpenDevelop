@@ -4215,6 +4215,9 @@ Use somente letras, dígitos, espaço, "." ou "_" são permitidos.</value>
   <data name="MainWindow.Windows.Debug.LocalVariables" xml:space="preserve">
     <value>Variáveis Locais</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Autos" xml:space="preserve">
+    <value>Automáticos</value>
+  </data>
   <data name="MainWindow.Windows.Debug.LocalVariables.CannotExploreVariablesWhileRunning" xml:space="preserve">
     <value>Voce não pode explorar variáveis enquanto o depurador estiver rodando.</value>
   </data>

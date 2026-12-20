@@ -3749,6 +3749,9 @@ Vá a 'Opções -&gt; Estilo Visual' e altere o ambiente de linguagem actual.</v
   <data name="MainWindow.Windows.Debug.LocalVariables" xml:space="preserve">
     <value>Variáveis locais</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Autos" xml:space="preserve">
+    <value>Automáticas</value>
+  </data>
   <data name="MainWindow.Windows.Debug.LocalVariables.BaseClass" xml:space="preserve">
     <value>Classe Base</value>
   </data>

@@ -2198,6 +2198,9 @@ Toate modificările se vor pierde.</value>
   <data name="MainWindow.Windows.Debug.LocalVariables" xml:space="preserve">
     <value>Variabile locale</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Autos" xml:space="preserve">
+    <value>Automate</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Modules" xml:space="preserve">
     <value>Module încărcate</value>
   </data>

@@ -5856,6 +5856,9 @@ Stop/terminate the debuggee.</comment>
   <data name="MainWindow.Windows.Debug.LocalVariables" xml:space="preserve">
     <value>Local variables</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Autos" xml:space="preserve">
+    <value>Autos</value>
+  </data>
   <data name="MainWindow.Windows.Debug.LocalVariables.BaseClass" xml:space="preserve">
     <value>Base class</value>
     <comment>Name of submenu which contains members of type's base class</comment>

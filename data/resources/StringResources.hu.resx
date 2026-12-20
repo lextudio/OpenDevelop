@@ -3120,6 +3120,9 @@ Válassza a 'Beállítások-&gt;Látványstílus' menüpontot és változtasson 
   <data name="MainWindow.Windows.Debug.LocalVariables" xml:space="preserve">
     <value>Helyi változók</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Autos" xml:space="preserve">
+    <value>Automatikus</value>
+  </data>
   <data name="MainWindow.Windows.Debug.LocalVariables.CannotExploreVariablesWhileRunning" xml:space="preserve">
     <value>Nem tallózhatja a változókat amíg a nyomkövető fut.</value>
   </data>
