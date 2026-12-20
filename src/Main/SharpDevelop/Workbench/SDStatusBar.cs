@@ -46,6 +46,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		
 		// Workspace Trust badge (doc/technotes/workspace-trust.md): shown only while the open workspace is Restricted.
 		StatusBarItem trustStatusBarPanel = new StatusBarItem { Visibility = Visibility.Collapsed };
+		readonly Button trustBadge;
 		// Extensions' entries (ShellExtensibility.SetStatusBarItemAsync), left of the cursor position.
 		readonly StackPanel extensionItems = new StackPanel { Orientation = Orientation.Horizontal };
 		readonly StatusBarItem extensionStatusBarPanel = new StatusBarItem { Name = "ExtensionStatusBarItems" };
@@ -116,19 +117,17 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			
 			Items.Add(txtStatusBarPanel);
 
-			var badge = new Button {
+			trustBadge = new Button {
 				Name = "WorkspaceTrustBadge",
-				Content = WorkspaceTrust.Text("WorkspaceTrust.RestrictedMode", "Restricted Mode"),
 				Padding = new Thickness(8, 0, 8, 0),
 				Margin = new Thickness(0, 0, 6, 0),
 				FontWeight = FontWeights.SemiBold,
 				Foreground = Brushes.White,
 				Background = Brushes.DarkOrange,
-				ToolTip = WorkspaceTrust.Text("WorkspaceTrust.Badge.ToolTip",
-					"Restricted Mode: code view with basic syntax highlighting only. Semantic analysis, designers, build, run, debug, tests and terminals are disabled. Click to manage Workspace Trust.")
 			};
-			badge.Click += (_, _) => new ICSharpCode.SharpDevelop.Commands.WorkspaceTrustCommand().Run();
-			trustStatusBarPanel.Content = badge;
+			trustBadge.Click += (_, _) => new ICSharpCode.SharpDevelop.Commands.WorkspaceTrustCommand().Run();
+			trustStatusBarPanel.Content = trustBadge;
+			LocalizeTrustBadge();
 			Loaded += (_, _) => HookWorkspaceTrust();
 			ExtensionStatusBarItems.Changed += (_, _) => UpdateExtensionItems();
 			UpdateExtensionItems();
@@ -181,13 +180,24 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			if (trustService == null)
 				return;
 			trustService.TrustChanged += (_, _) => SD.MainThread.InvokeAsyncAndForget(UpdateTrustBadge);
+			// The status bar exists before the UI language's strings may be loaded, and the language can change later.
+			SD.ResourceService.LanguageChanged += (_, _) => SD.MainThread.InvokeAsyncAndForget(LocalizeTrustBadge);
 			UpdateTrustBadge();
+		}
+
+		void LocalizeTrustBadge()
+		{
+			trustBadge.Content = WorkspaceTrust.Text("WorkspaceTrust.RestrictedMode", "Restricted Mode");
+			trustBadge.ToolTip = WorkspaceTrust.Text("WorkspaceTrust.Badge.ToolTip",
+				"Restricted Mode: code view with basic syntax highlighting only. Semantic analysis, designers, build, run, debug, tests and terminals are disabled. Click to manage Workspace Trust.");
 		}
 
 		void UpdateTrustBadge()
 		{
 			bool restricted = trustService != null && trustService.IsEnabled
 				&& trustService.CurrentWorkspaceRoot != null && trustService.CurrentState == TrustState.Restricted;
+			if (restricted)
+				LocalizeTrustBadge();
 			trustStatusBarPanel.Visibility = restricted ? Visibility.Visible : Visibility.Collapsed;
 		}
 		
