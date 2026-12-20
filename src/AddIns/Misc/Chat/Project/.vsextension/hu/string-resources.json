@@ -53,6 +53,7 @@
   "OpenDevelop.Chat.NewProject": "Új projekt",
   "OpenDevelop.Chat.Steering": "Irányítás",
   "OpenDevelop.Chat.Queued": "Sorban",
+  "OpenDevelop.Chat.NotInstalled": "nincs telepítve",
   "OpenDevelop.Chat.DefaultModel": "Alapértelmezett modell",
   "OpenDevelop.Chat.DefaultModel.Description": "Az ügynök saját alapértelmezett modellje",
   "OpenDevelop.Chat.ChosenByAgent": "Az ügynök választja",

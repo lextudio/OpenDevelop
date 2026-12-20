@@ -53,6 +53,7 @@
   "OpenDevelop.Chat.NewProject": "Yeni Proje",
   "OpenDevelop.Chat.Steering": "Yönlendiriliyor",
   "OpenDevelop.Chat.Queued": "Kuyrukta",
+  "OpenDevelop.Chat.NotInstalled": "yüklü değil",
   "OpenDevelop.Chat.DefaultModel": "Varsayılan model",
   "OpenDevelop.Chat.DefaultModel.Description": "Ajanın kendi varsayılan modeli",
   "OpenDevelop.Chat.ChosenByAgent": "Ajan tarafından seçilir",

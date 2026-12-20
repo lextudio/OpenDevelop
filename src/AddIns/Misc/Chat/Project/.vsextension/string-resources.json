@@ -55,6 +55,7 @@
 
   "OpenDevelop.Chat.Steering": "Steering",
   "OpenDevelop.Chat.Queued": "Queued",
+  "OpenDevelop.Chat.NotInstalled": "not installed",
   "OpenDevelop.Chat.DefaultModel": "Default model",
   "OpenDevelop.Chat.DefaultModel.Description": "The agent's own default model",
   "OpenDevelop.Chat.ChosenByAgent": "Chosen by the agent",

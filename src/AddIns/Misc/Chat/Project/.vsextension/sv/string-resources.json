@@ -53,6 +53,7 @@
   "OpenDevelop.Chat.NewProject": "Nytt projekt",
   "OpenDevelop.Chat.Steering": "Styrning",
   "OpenDevelop.Chat.Queued": "I kö",
+  "OpenDevelop.Chat.NotInstalled": "inte installerad",
   "OpenDevelop.Chat.DefaultModel": "Standardmodell",
   "OpenDevelop.Chat.DefaultModel.Description": "Agentens egen standardmodell",
   "OpenDevelop.Chat.ChosenByAgent": "Väljs av agenten",

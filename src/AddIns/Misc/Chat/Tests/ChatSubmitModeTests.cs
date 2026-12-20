@@ -48,6 +48,34 @@ public sealed class ChatSubmitModeTests : IDisposable
 	}
 
 	[Fact]
+	public async Task A_language_switch_reaches_the_waiting_messages_of_a_hidden_conversation()
+	{
+		var agent = new Agent { TwoSessions = true };
+		var registry = new ChatProviderRegistry();
+		registry.Register(agent);
+		using var browser = new ChatSessionBrowserViewModel(registry, _ => { }, _ => Task.CompletedTask);
+		await browser.RefreshAsync();
+		browser.SelectedSessionItem = browser.Sessions.Single(item => item.Session.Reference.SessionId == "s1");
+		browser.PromptText = "first";
+		var work = browser.SendPromptAsync();
+		await WaitForAsync(() => browser.IsStreaming && agent.Prompts.Count == 1);
+		browser.QueueByDefault = true;
+		browser.PromptText = "later";
+		await browser.SendPromptAsync();
+		var row = browser.Pending.Single();
+
+		browser.SelectedSessionItem = browser.Sessions.Single(item => item.Session.Reference.SessionId == "s2");
+		Assert.Empty(browser.Pending);
+		var raised = new List<string?>();
+		row.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+		browser.Relocalize();
+		Assert.Contains(nameof(ChatPendingRow.StateText), raised);
+
+		agent.Finish();
+		await work;
+	}
+
+	[Fact]
 	public async Task A_steering_message_reaches_the_running_reply()
 	{
 		var (browser, agent, work) = await RunningAsync();
@@ -426,13 +454,19 @@ public sealed class ChatSubmitModeTests : IDisposable
 		public void Finish() => reply.Writer.TryWrite(new ChatStreamEvent(ChatStreamEventKind.Completed));
 		public void Fail(string message) => reply.Writer.TryComplete(new InvalidOperationException(message));
 
+		/// <summary>Lists a second conversation besides the one the replies go to.</summary>
+		public bool TwoSessions { get; init; }
+
 		public string Id => "agent";
 		public string DisplayName => "Agent";
 		public string InstallHint => "";
 		public ChatProviderCapabilities Capabilities => ChatProviderCapabilities.ListSessions | ChatProviderCapabilities.LoadTranscript | ChatProviderCapabilities.SendPrompt | ChatProviderCapabilities.StreamUpdates;
 		static ChatSessionSummary Session => new(new ChatSessionReference("agent", "s1", "/work"), "Session", null, null);
 		public Task<bool> IsAvailableAsync(CancellationToken cancellationToken = default) => Task.FromResult(true);
-		public Task<IReadOnlyList<ChatSessionSummary>> ListSessionsAsync(ChatSessionQuery query, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<ChatSessionSummary>>(new[] { Session });
+		public Task<IReadOnlyList<ChatSessionSummary>> ListSessionsAsync(ChatSessionQuery query, CancellationToken cancellationToken = default)
+			=> Task.FromResult<IReadOnlyList<ChatSessionSummary>>(TwoSessions
+				? new[] { Session, new ChatSessionSummary(new ChatSessionReference("agent", "s2", "/work"), "Other", null, null) }
+				: new[] { Session });
 		public Task<ChatTranscript> LoadTranscriptAsync(ChatSessionReference session, CancellationToken cancellationToken = default) => Task.FromResult(new ChatTranscript(Session, Array.Empty<ChatTranscriptMessage>()));
 		public Task SendPromptAsync(ChatSessionReference session, string prompt, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 

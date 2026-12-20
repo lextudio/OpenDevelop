@@ -53,6 +53,7 @@
   "OpenDevelop.Chat.NewProject": "새 프로젝트",
   "OpenDevelop.Chat.Steering": "방향 전환 중",
   "OpenDevelop.Chat.Queued": "대기 중",
+  "OpenDevelop.Chat.NotInstalled": "설치되지 않음",
   "OpenDevelop.Chat.DefaultModel": "기본 모델",
   "OpenDevelop.Chat.DefaultModel.Description": "에이전트 자체의 기본 모델",
   "OpenDevelop.Chat.ChosenByAgent": "에이전트가 선택",

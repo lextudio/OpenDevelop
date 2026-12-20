@@ -53,6 +53,7 @@
   "OpenDevelop.Chat.NewProject": "Uusi projekti",
   "OpenDevelop.Chat.Steering": "Ohjataan",
   "OpenDevelop.Chat.Queued": "Jonossa",
+  "OpenDevelop.Chat.NotInstalled": "ei asennettu",
   "OpenDevelop.Chat.DefaultModel": "Oletusmalli",
   "OpenDevelop.Chat.DefaultModel.Description": "Agentin oma oletusmalli",
   "OpenDevelop.Chat.ChosenByAgent": "Agentin valitsema",

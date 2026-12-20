@@ -53,6 +53,7 @@
   "OpenDevelop.Chat.NewProject": "Новый проект",
   "OpenDevelop.Chat.Steering": "Корректировка",
   "OpenDevelop.Chat.Queued": "В очереди",
+  "OpenDevelop.Chat.NotInstalled": "не установлено",
   "OpenDevelop.Chat.DefaultModel": "Модель по умолчанию",
   "OpenDevelop.Chat.DefaultModel.Description": "Собственная модель агента по умолчанию",
   "OpenDevelop.Chat.ChosenByAgent": "Выбирается агентом",

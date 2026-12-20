@@ -113,7 +113,7 @@ public sealed class ChatPendingRow : INotifyPropertyChanged
 		IsSteering = isSteering;
 	}
 
-	public event PropertyChangedEventHandler? PropertyChanged { add { } remove { } }
+	public event PropertyChangedEventHandler? PropertyChanged;
 
 	internal string SessionId { get; }
 	public string Text { get; }
@@ -121,6 +121,9 @@ public sealed class ChatPendingRow : INotifyPropertyChanged
 	/// <summary>A message the agent has cannot be taken back.</summary>
 	public bool IsQueued => !IsSteering;
 	public string StateText => ChatStrings.Text(IsSteering ? "Steering" : "Queued");
+
+	/// <summary>Shows <see cref="StateText"/> again after a UI language switch.</summary>
+	internal void Relocalize() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(StateText)));
 }
 
 /// <summary>What happens with a message that is sent while the agent works.</summary>
@@ -178,7 +181,10 @@ public sealed class ChatProviderItemViewModel : INotifyPropertyChanged
 			PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AvailabilityText)));
 		}
 	}
-	public string AvailabilityText => IsAvailable == false ? "not installed" : string.Empty;
+	public string AvailabilityText => IsAvailable == false ? ChatStrings.Text("NotInstalled") : string.Empty;
+
+	/// <summary>Shows <see cref="AvailabilityText"/> again after a UI language switch.</summary>
+	internal void Relocalize() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AvailabilityText)));
 	public override string ToString() => DisplayName;
 
 	public async Task CheckAvailabilityAsync()
@@ -942,6 +948,15 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 		ShowModels();
 		foreach (string name in new[] { nameof(PromptHint), nameof(SendToolTip), nameof(LiveResponseHeader) })
 			OnPropertyChanged(name);
+		foreach (var provider in Providers)
+			provider.Relocalize();
+		// Every session's rows, not only the shown ones: a row keeps its object (and the view its texts) when its
+		// session is shown again.
+		ChatPendingRow[] rows;
+		lock (pendingRows)
+			rows = pendingRows.ToArray();
+		foreach (var row in rows)
+			row.Relocalize();
 	}
 
 	public async Task CheckProviderAvailabilityAsync()

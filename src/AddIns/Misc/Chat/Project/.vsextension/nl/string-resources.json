@@ -53,6 +53,7 @@
   "OpenDevelop.Chat.NewProject": "Nieuw project",
   "OpenDevelop.Chat.Steering": "Bijsturen",
   "OpenDevelop.Chat.Queued": "In wachtrij",
+  "OpenDevelop.Chat.NotInstalled": "niet geïnstalleerd",
   "OpenDevelop.Chat.DefaultModel": "Standaardmodel",
   "OpenDevelop.Chat.DefaultModel.Description": "Het eigen standaardmodel van de agent",
   "OpenDevelop.Chat.ChosenByAgent": "Gekozen door de agent",

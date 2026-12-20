@@ -53,6 +53,7 @@
   "OpenDevelop.Chat.NewProject": "Nový projekt",
   "OpenDevelop.Chat.Steering": "Usměrňování",
   "OpenDevelop.Chat.Queued": "Ve frontě",
+  "OpenDevelop.Chat.NotInstalled": "nenainstalováno",
   "OpenDevelop.Chat.DefaultModel": "Výchozí model",
   "OpenDevelop.Chat.DefaultModel.Description": "Vlastní výchozí model agenta",
   "OpenDevelop.Chat.ChosenByAgent": "Vybírá agent",

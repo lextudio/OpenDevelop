@@ -53,6 +53,7 @@
   "OpenDevelop.Chat.NewProject": "Novo projecto",
   "OpenDevelop.Chat.Steering": "A redireccionar",
   "OpenDevelop.Chat.Queued": "Em fila",
+  "OpenDevelop.Chat.NotInstalled": "não instalado",
   "OpenDevelop.Chat.DefaultModel": "Modelo predefinido",
   "OpenDevelop.Chat.DefaultModel.Description": "O modelo predefinido do próprio agente",
   "OpenDevelop.Chat.ChosenByAgent": "Escolhido pelo agente",

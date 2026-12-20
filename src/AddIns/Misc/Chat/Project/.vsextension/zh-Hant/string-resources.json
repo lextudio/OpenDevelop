@@ -53,6 +53,7 @@
   "OpenDevelop.Chat.NewProject": "新增專案",
   "OpenDevelop.Chat.Steering": "引導中",
   "OpenDevelop.Chat.Queued": "已排入佇列",
+  "OpenDevelop.Chat.NotInstalled": "未安裝",
   "OpenDevelop.Chat.DefaultModel": "預設模型",
   "OpenDevelop.Chat.DefaultModel.Description": "代理本身的預設模型",
   "OpenDevelop.Chat.ChosenByAgent": "由代理選擇",

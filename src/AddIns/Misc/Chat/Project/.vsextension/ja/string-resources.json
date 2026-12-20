@@ -53,6 +53,7 @@
   "OpenDevelop.Chat.NewProject": "新しいプロジェクト",
   "OpenDevelop.Chat.Steering": "方向修正中",
   "OpenDevelop.Chat.Queued": "キュー済み",
+  "OpenDevelop.Chat.NotInstalled": "未インストール",
   "OpenDevelop.Chat.DefaultModel": "既定のモデル",
   "OpenDevelop.Chat.DefaultModel.Description": "エージェント自身の既定のモデル",
   "OpenDevelop.Chat.ChosenByAgent": "エージェントが選択",

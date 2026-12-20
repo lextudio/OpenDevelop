@@ -53,6 +53,7 @@
   "OpenDevelop.Chat.NewProject": "Proiect Nou",
   "OpenDevelop.Chat.Steering": "Redirecționare",
   "OpenDevelop.Chat.Queued": "În coadă",
+  "OpenDevelop.Chat.NotInstalled": "neinstalat",
   "OpenDevelop.Chat.DefaultModel": "Model implicit",
   "OpenDevelop.Chat.DefaultModel.Description": "Modelul implicit propriu al agentului",
   "OpenDevelop.Chat.ChosenByAgent": "Ales de agent",

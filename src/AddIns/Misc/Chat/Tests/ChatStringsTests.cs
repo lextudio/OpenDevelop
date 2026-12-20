@@ -1,4 +1,5 @@
 using System.Linq;
+using OpenDevelop.Chat.ViewModels;
 using Xunit;
 
 namespace OpenDevelop.Chat.Tests;
@@ -10,6 +11,21 @@ public class ChatStringsTests
 	{
 		Assert.Equal("Default model", ChatStrings.Text("DefaultModel"));
 		Assert.Equal("Started a new Codex conversation in /work.", ChatStrings.Format("Status.Started", "Codex", "/work"));
+	}
+
+	[Fact]
+	public void NotInstalled_IsOneOfChatsTexts()
+		=> Assert.Equal("not installed", ChatStrings.Text("NotInstalled"));
+
+	[Fact]
+	public void PendingRow_ShowsItsStateAgain_AfterALanguageSwitch()
+	{
+		var row = new ChatPendingRow("session", "text", isSteering: true);
+		var raised = new System.Collections.Generic.List<string?>();
+		row.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+		row.Relocalize();
+		Assert.Equal(new[] { nameof(ChatPendingRow.StateText) }, raised);
+		Assert.Equal("Steering", row.StateText);
 	}
 
 	[Fact]
