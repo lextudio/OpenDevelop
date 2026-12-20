@@ -6149,6 +6149,51 @@ EndGlobal
     }
 
     [Fact]
+    public async Task UILanguageSwitch_RelocalizesOpenIlSpyPanes()
+    {
+        // The ILSpy panes stay open across a switch of the UI language; their titles and the
+        // Analyze groups must follow it at once, not after a restart (IlSpyLocalization.cs).
+        var assemblyPath = System.IO.Path.Combine(
+            System.IO.Path.GetDirectoryName(_app.DebugTestProjectPath)!, "bin", "Debug", "net10.0", "DebugTestApp.dll");
+        Assert.True(System.IO.File.Exists(assemblyPath), $"Expected the DebugTestApp fixture to be built at {assemblyPath}");
+        var openResult = await _app.InvokeAsync("od.ilspy.open-assembly", assemblyPath);
+        Assert.True(openResult.GetProperty("opened").GetBoolean(), $"Failed to open {assemblyPath} in ILSpy");
+        var search = await _app.InvokeAsync("od.ilspy.search", "ComputeGreeting");
+        Assert.True(search.GetProperty("success").GetBoolean(), ErrorOf(search));
+        var activate = await _app.InvokeAsync("od.ilspy.search-activate", 0);
+        Assert.True(activate.GetProperty("success").GetBoolean(), ErrorOf(activate));
+        var analyze = await _app.InvokeAsync("od.ilspy.analyze-selected");
+        Assert.True(analyze.GetProperty("success").GetBoolean(), ErrorOf(analyze));
+
+        var switched = await _app.InvokeAsync("od.ui-language", "zh-Hans");
+        Assert.True(switched.GetProperty("success").GetBoolean(), ErrorOf(switched));
+        string previous = switched.GetProperty("previous").GetString()!;
+        try
+        {
+            string[] titles = [];
+            for (int i = 0; i < 50 && !titles.Contains("程序集"); i++)
+            {
+                await Task.Delay(100);
+                var status = await _app.InvokeAsync("od.ilspy.status");
+                titles = status.GetProperty("panes").EnumerateArray().Select(p => p.GetProperty("title").GetString()!).ToArray();
+            }
+            Assert.Contains("程序集", titles);
+            Assert.Contains("搜索", titles);
+            Assert.Contains("分析", titles);
+
+            // The group was created in English; it is found by its zh-Hans name and its
+            // count line is the zh-Hans format.
+            var usedBy = await _app.InvokeAsync("od.ilspy.analyzer-expand", "Used By", "30");
+            Assert.True(usedBy.GetProperty("success").GetBoolean(), ErrorOf(usedBy));
+            Assert.StartsWith("被以下项使用", usedBy.GetProperty("text").GetString());
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.ui-language", previous);
+        }
+    }
+
+    [Fact]
     public async Task OpenAssembly_ShowsIlSpyPadsWithRealContent()
     {
         var assemblyPath = System.IO.Path.Combine(

@@ -48,7 +48,8 @@ namespace ICSharpCode.ILSpyAddIn
 			// virtual ilspy:// content.
 			codeEditor.PrimaryTextEditor.PreviewMouseDown += OnPreviewMouseDown;
 
-			this.TitleName = "[Selection]";
+			LocalizeTitle();
+			SD.ResourceService.LanguageChanged += ResourceService_LanguageChanged;
 			this.codeEditor.FileName = FileName.Create("ilspy://selection.cs");
 			this.codeEditor.ActiveTextEditor.IsReadOnly = true;
 		}
@@ -74,9 +75,14 @@ namespace ICSharpCode.ILSpyAddIn
 			// Read-only, ephemeral combined view - nothing to persist (matches DecompiledViewContent).
 		}
 
+		void LocalizeTitle() => this.TitleName = "[" + ResourceService.GetString("ILSpy.SelectionTab") + "]";
+
+		void ResourceService_LanguageChanged(object sender, EventArgs e) => SD.MainThread.InvokeAsyncAndForget(LocalizeTitle);
+
 		public override void Dispose()
 		{
 			cancellation.Cancel();
+			SD.ResourceService.LanguageChanged -= ResourceService_LanguageChanged;
 			codeEditor.PrimaryTextEditor.PreviewMouseDown -= OnPreviewMouseDown;
 			codeEditor.Dispose();
 			base.Dispose();

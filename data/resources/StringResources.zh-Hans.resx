@@ -4737,6 +4737,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="ILSpy.Toolbar.Back" xml:space="preserve"><value>后退</value></data>
   <data name="ILSpy.Toolbar.OpenAssembly" xml:space="preserve"><value>打开程序集...</value></data>
   <data name="ILSpy.ModuleTab" xml:space="preserve"><value>模块</value></data>
+  <data name="ILSpy.SelectionTab" xml:space="preserve"><value>所选内容</value></data>
   <data name="ILSpy.LayoutName" xml:space="preserve"><value>ILSpy 布局</value></data>
   <data name="ILSpy.Toolbar.Forward" xml:space="preserve"><value>前进</value></data>
   <data name="ILSpy.Toolbar.ReloadAssemblies" xml:space="preserve"><value>重新加载所有程序集</value></data>

@@ -25,11 +25,27 @@ using ICSharpCode.ILSpyX.Search;
 
 namespace ICSharpCode.ILSpy.Search
 {
-	public class SearchModeModel
+	public class SearchModeModel : System.ComponentModel.INotifyPropertyChanged
 	{
+		string name;
+
 		public SearchMode Mode { get; init; }
-		public string Name { get; init; }
+		public string Name {
+			get => name;
+			set {
+				if (name == value)
+					return;
+				name = value;
+				PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(Name)));
+			}
+		}
 		public ImageSource Image { get; init; }
+
+		// OpenDevelop: the resource key and English name, so the IDE can re-read the name after a UI language change.
+		internal string Key { get; init; }
+		internal string English { get; init; }
+
+		public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
 	}
 
 	[ExportToolPane]
@@ -73,19 +89,26 @@ namespace ICSharpCode.ILSpy.Search
 			Properties.Resources.ResourceManager.GetString("SearchMode_" + key, Properties.Resources.Culture) ?? english;
 
 		public SearchModeModel[] SearchModes { get; } = [
-			new() { Mode = SearchMode.TypeAndMember, Image = Images.Library, Name = SearchModeName("TypesAndMembers", "Types and Members") },
-			new() { Mode = SearchMode.Type, Image = Images.Class, Name = SearchModeName("Type", "Type") },
-			new() { Mode = SearchMode.Member, Image = Images.Property, Name = SearchModeName("Member", "Member") },
-			new() { Mode = SearchMode.Method, Image = Images.Method, Name = SearchModeName("Method", "Method") },
-			new() { Mode = SearchMode.Field, Image = Images.Field, Name = SearchModeName("Field", "Field") },
-			new() { Mode = SearchMode.Property, Image = Images.Property, Name = SearchModeName("Property", "Property") },
-			new() { Mode = SearchMode.Event, Image = Images.Event, Name = SearchModeName("Event", "Event") },
-			new() { Mode = SearchMode.Literal, Image = Images.Literal, Name = SearchModeName("Constant", "Constant") },
-			new() { Mode = SearchMode.Token, Image = Images.Library, Name = SearchModeName("MetadataToken", "Metadata Token") },
-			new() { Mode = SearchMode.Resource, Image = Images.Resource, Name = SearchModeName("Resource", "Resource") },
-			new() { Mode = SearchMode.Assembly, Image = Images.Assembly, Name = SearchModeName("Assembly", "Assembly") },
-			new() { Mode = SearchMode.Namespace, Image = Images.Namespace, Name = SearchModeName("Namespace", "Namespace") }
+			new() { Mode = SearchMode.TypeAndMember, Image = Images.Library, Key = "TypesAndMembers", English = "Types and Members", Name = SearchModeName("TypesAndMembers", "Types and Members") },
+			new() { Mode = SearchMode.Type, Image = Images.Class, Key = "Type", English = "Type", Name = SearchModeName("Type", "Type") },
+			new() { Mode = SearchMode.Member, Image = Images.Property, Key = "Member", English = "Member", Name = SearchModeName("Member", "Member") },
+			new() { Mode = SearchMode.Method, Image = Images.Method, Key = "Method", English = "Method", Name = SearchModeName("Method", "Method") },
+			new() { Mode = SearchMode.Field, Image = Images.Field, Key = "Field", English = "Field", Name = SearchModeName("Field", "Field") },
+			new() { Mode = SearchMode.Property, Image = Images.Property, Key = "Property", English = "Property", Name = SearchModeName("Property", "Property") },
+			new() { Mode = SearchMode.Event, Image = Images.Event, Key = "Event", English = "Event", Name = SearchModeName("Event", "Event") },
+			new() { Mode = SearchMode.Literal, Image = Images.Literal, Key = "Constant", English = "Constant", Name = SearchModeName("Constant", "Constant") },
+			new() { Mode = SearchMode.Token, Image = Images.Library, Key = "MetadataToken", English = "Metadata Token", Name = SearchModeName("MetadataToken", "Metadata Token") },
+			new() { Mode = SearchMode.Resource, Image = Images.Resource, Key = "Resource", English = "Resource", Name = SearchModeName("Resource", "Resource") },
+			new() { Mode = SearchMode.Assembly, Image = Images.Assembly, Key = "Assembly", English = "Assembly", Name = SearchModeName("Assembly", "Assembly") },
+			new() { Mode = SearchMode.Namespace, Image = Images.Namespace, Key = "Namespace", English = "Namespace", Name = SearchModeName("Namespace", "Namespace") }
 		];
+
+		/// <summary>OpenDevelop: re-reads the search mode names after the IDE's UI language changed.</summary>
+		public void RelocalizeSearchModes()
+		{
+			foreach (var mode in SearchModes)
+				mode.Name = SearchModeName(mode.Key, mode.English);
+		}
 
 		public SessionSettings SessionSettings => settingsService.SessionSettings;
 

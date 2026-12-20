@@ -8323,6 +8323,7 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
   <data name="ILSpy.ModuleTab" xml:space="preserve">
     <value>Module</value>
   </data>
+  <data name="ILSpy.SelectionTab" xml:space="preserve"><value>Sélection</value></data>
   <data name="ILSpy.LayoutName" xml:space="preserve">
     <value>Disposition ILSpy</value>
   </data>

@@ -7497,6 +7497,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="ILSpy.ModuleTab" xml:space="preserve">
     <value>Moduuli</value>
   </data>
+  <data name="ILSpy.SelectionTab" xml:space="preserve"><value>Valinta</value></data>
   <data name="ILSpy.LayoutName" xml:space="preserve">
     <value>ILSpy-asettelu</value>
   </data>

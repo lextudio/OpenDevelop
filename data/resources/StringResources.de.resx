@@ -8180,6 +8180,7 @@ Sie funktionieren nicht mehr, solange dieses AddIn angehalten ist! Möchten Sie 
   <data name="ILSpy.ModuleTab" xml:space="preserve">
     <value>Modul</value>
   </data>
+  <data name="ILSpy.SelectionTab" xml:space="preserve"><value>Auswahl</value></data>
   <data name="ILSpy.LayoutName" xml:space="preserve">
     <value>ILSpy-Layout</value>
   </data>

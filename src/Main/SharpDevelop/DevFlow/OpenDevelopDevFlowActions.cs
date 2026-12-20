@@ -47,6 +47,15 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 	[DevFlowUIThread]
 	public static class OpenDevelopDevFlowActions
 	{
+		[DevFlowAction("od.ui-language", Description = "Switch the IDE's UI language to the given code (en, zh-Hans, de, ...), what Tools > Options > UI language does; an empty code only reports the current one. Returns the previous and the current code")]
+		public static string UILanguage(string code)
+		{
+			string previous = SD.ResourceService.Language;
+			if (!string.IsNullOrEmpty(code))
+				SD.ResourceService.Language = code;
+			return JsonSerializer.Serialize(new { success = true, previous, current = SD.ResourceService.Language });
+		}
+
 		[DevFlowAction("od.new-solution-dialog", Description = "Open the WPF New Solution dialog for integration testing")]
 		public static object NewSolutionDialog()
 		{

@@ -164,6 +164,38 @@ namespace ICSharpCode.ILSpyAddIn
 			{ "Debug Steps", ICSharpCode.ILSpy.ViewModels.DebugStepsPaneModel.PaneContentId },
 		};
 
+		/// <summary>
+		/// Re-reads the hosted panes' strings in the new UI language: their titles, the views' {ilspy:IlSpyText}
+		/// texts, the search modes, and the text of every tree node already created (node texts are read from
+		/// ILSpy's Resources on each get, so a change notification is enough).
+		/// </summary>
+		static void Relocalize()
+		{
+			if (assemblyTreeModel == null)
+				return;
+			assemblyTreeModel.Title = ICSharpCode.ILSpy.Properties.Resources.Assemblies;
+			if (searchPane is SearchPaneModel search) {
+				search.Title = ICSharpCode.ILSpy.Properties.Resources.SearchPane_Search;
+				search.RelocalizeSearchModes();
+			}
+			if (analyzerPane is AnalyzerTreeViewModel analyzer) {
+				analyzer.Title = ICSharpCode.ILSpy.Properties.Resources.Analyze;
+				RaiseTextChanged(analyzer.Root);
+			}
+			IlSpyLocalization.RefreshTexts();
+			RaiseTextChanged(assemblyTreeModel.Root);
+		}
+
+		static void RaiseTextChanged(SharpTreeNode node)
+		{
+			if (node == null)
+				return;
+			node.RaisePropertyChanged(nameof(SharpTreeNode.Text));
+			// Only the children that exist: lazy ones are created later, already in the new language.
+			foreach (var child in node.Children)
+				RaiseTextChanged(child);
+		}
+
 		/// <summary>A pane by its content id, its English name, or its (localized) title.</summary>
 		public static ICSharpCode.ILSpy.ViewModels.ToolPaneModel FindPane(string nameOrId)
 		{
@@ -339,6 +371,9 @@ namespace ICSharpCode.ILSpyAddIn
 			// The bespoke decompiled-code document is opened lazily (RefreshDecompiledViewAsync),
 			// not here: opening it eagerly put an empty "Decompiling" tab on screen the moment the
 			// layout was activated, before anything had been selected to decompile.
+
+			// A switch of the IDE's UI language must reach the panes that are already open (IlSpyLocalization.cs).
+			SD.ResourceService.LanguageChanged += (_, _) => SD.MainThread.InvokeAsyncAndForget(Relocalize);
 
 			MessageBus<AssemblyTreeSelectionChangedEventArgs>.Subscribers += (sender, e) => lastDecompile = OnSelectionChangedAsync();
 

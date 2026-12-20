@@ -81,6 +81,9 @@ namespace ICSharpCode.ILSpyAddIn
 			this.TitleName = typeName.IsWholeModule
 				? "[" + ResourceService.GetString("ILSpy.ModuleTab") + "]"
 				: "[" + ReflectionHelper.SplitTypeParameterCountFromReflectionName(typeName.Type.Name) + "]";
+			// Only the whole-module title is a word; it follows a switch of the UI language.
+			if (typeName.IsWholeModule)
+				SD.ResourceService.LanguageChanged += ResourceService_LanguageChanged;
 
 			// Follow the Assemblies toolbar's language (C#, IL, ...): this document shows a single
 			// type, so it re-decompiles itself when the language changes, whether or not the type is
@@ -130,9 +133,13 @@ namespace ICSharpCode.ILSpyAddIn
 		#endregion
 		
 		#region Dispose
+		void ResourceService_LanguageChanged(object sender, EventArgs e)
+			=> SD.MainThread.InvokeAsyncAndForget(() => this.TitleName = "[" + ResourceService.GetString("ILSpy.ModuleTab") + "]");
+
 		public override void Dispose()
 		{
 			cancellation.Cancel();
+			SD.ResourceService.LanguageChanged -= ResourceService_LanguageChanged;
 			if (languageService != null)
 				languageService.PropertyChanged -= LanguageService_PropertyChanged;
 			codeEditor.PrimaryTextEditor.PreviewMouseDown -= OnPreviewMouseDown;

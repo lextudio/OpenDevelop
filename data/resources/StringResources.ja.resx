@@ -7282,6 +7282,7 @@ SharpDevelop 2 ではリソースのコンパイル方法が異なり、リソ�
   <data name="ILSpy.ModuleTab" xml:space="preserve">
     <value>モジュール</value>
   </data>
+  <data name="ILSpy.SelectionTab" xml:space="preserve"><value>選択項目</value></data>
   <data name="ILSpy.LayoutName" xml:space="preserve">
     <value>ILSpy レイアウト</value>
   </data>

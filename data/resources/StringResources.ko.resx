@@ -7691,6 +7691,7 @@ SharpDevelop이 이 정보를 수집하여 자동으로 업로드할 수 있습�
   <data name="ILSpy.ModuleTab" xml:space="preserve">
     <value>모듈</value>
   </data>
+  <data name="ILSpy.SelectionTab" xml:space="preserve"><value>선택 항목</value></data>
   <data name="ILSpy.LayoutName" xml:space="preserve">
     <value>ILSpy 레이아웃</value>
   </data>

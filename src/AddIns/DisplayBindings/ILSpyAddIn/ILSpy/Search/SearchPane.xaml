@@ -3,6 +3,7 @@
 		xmlns:controls="clr-namespace:ICSharpCode.ILSpy.Controls"
 		xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	    xmlns:properties="clr-namespace:ICSharpCode.ILSpy.Properties"
+	    xmlns:ilspy="clr-namespace:ICSharpCode.ILSpyAddIn"
 		xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" x:Name="self" mc:Ignorable="d"
 		xmlns:toms="urn:TomsToolbox"
 		xmlns:search="clr-namespace:ICSharpCode.ILSpy.Search"
@@ -24,11 +25,11 @@
 				</Grid.ColumnDefinitions>
 				<controls:SearchBox x:Name="searchBox" DockPanel.Dock="Top" Grid.Column="0" Grid.Row="0" Margin="1"
 						PreviewKeyDown="SearchBox_PreviewKeyDown"
-						Text="{Binding SearchTerm, UpdateSourceTrigger=PropertyChanged}" ToolTip="{x:Static properties:Resources.SearchPane_Search}" UpdateDelay="0:0:0.1"
+						Text="{Binding SearchTerm, UpdateSourceTrigger=PropertyChanged}" ToolTip="{ilspy:IlSpyText SearchPane_Search}" UpdateDelay="0:0:0.1"
 						TextChanged="SearchBox_TextChanged"
-						WatermarkColor="Gray" WatermarkText="{x:Static properties:Resources.WatermarkText}" />
+						WatermarkColor="Gray" WatermarkText="{ilspy:IlSpyText WatermarkText}" />
 				<StackPanel Grid.Column="1" Grid.Row="0" Orientation="Horizontal">
-					<Label Margin="0,-1" Target="searchModeComboBox" Content="{x:Static properties:Resources._SearchFor}"/>
+					<Label Margin="0,-1" Target="searchModeComboBox" Content="{ilspy:IlSpyText _SearchFor}"/>
 					<ComboBox Width="100" Name="searchModeComboBox" Margin="1"
 							TextSearch.TextPath="Name"
 							ItemsSource="{Binding SearchModes}"
@@ -55,7 +56,7 @@
 				toms:AdvancedScrollWheelBehavior.Attach="WithoutAnimation">
 			<ListView.View>
 				<GridView AllowsColumnReorder="False">
-					<controls:SortableGridViewColumn Header="{x:Static properties:Resources.Name}" SortBy="Name">
+					<controls:SortableGridViewColumn Header="{ilspy:IlSpyText Name}" SortBy="Name">
 						<controls:SortableGridViewColumn.CellTemplate>
 							<DataTemplate DataType="{x:Type spyX:SearchResult}">
 								<DockPanel>
@@ -65,7 +66,7 @@
 							</DataTemplate>
 						</controls:SortableGridViewColumn.CellTemplate>
 					</controls:SortableGridViewColumn>
-					<controls:SortableGridViewColumn Header="{x:Static properties:Resources.Location}" SortBy="Location">
+					<controls:SortableGridViewColumn Header="{ilspy:IlSpyText Location}" SortBy="Location">
 						<controls:SortableGridViewColumn.CellTemplate>
 							<DataTemplate DataType="{x:Type spyX:SearchResult}">
 								<DockPanel>
@@ -75,7 +76,7 @@
 							</DataTemplate>
 						</controls:SortableGridViewColumn.CellTemplate>
 					</controls:SortableGridViewColumn>
-					<controls:SortableGridViewColumn Header="{x:Static properties:Resources.Assembly}" SortBy="Assembly">
+					<controls:SortableGridViewColumn Header="{ilspy:IlSpyText Assembly}" SortBy="Assembly">
 						<controls:SortableGridViewColumn.CellTemplate>
 							<DataTemplate DataType="{x:Type spyX:SearchResult}">
 								<DockPanel>

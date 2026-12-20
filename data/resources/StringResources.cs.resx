@@ -7562,6 +7562,7 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce jazyk
   <data name="ILSpy.ModuleTab" xml:space="preserve">
     <value>Modul</value>
   </data>
+  <data name="ILSpy.SelectionTab" xml:space="preserve"><value>Výběr</value></data>
   <data name="ILSpy.LayoutName" xml:space="preserve">
     <value>Rozložení ILSpy</value>
   </data>

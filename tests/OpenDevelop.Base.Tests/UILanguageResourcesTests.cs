@@ -62,6 +62,18 @@ public sealed class UILanguageResourcesTests
 		Assert.True(destroyed.Count == 0, code + " has destroyed texts: " + string.Join(", ", destroyed));
 	}
 
+	[Theory]
+	[MemberData(nameof(OfferedLanguages))]
+	public void Translation_HasEveryEntryAtTheTopLevel(string code)
+	{
+		string path = code == "en" ? Path.Combine(Resources, "StringResources.resx") : ResourceFile(code);
+		// A script once inserted a one-line entry after the opening line of a multi-line one, so it sat inside it and
+		// took that entry's value away.
+		var nested = XDocument.Load(path).Root!.Elements("data").Where(data => data.Elements("data").Any() || data.Element("value") == null)
+			.Select(data => (string)data.Attribute("name")!).ToList();
+		Assert.True(nested.Count == 0, code + " has entries without their own value or with another entry inside: " + string.Join(", ", nested));
+	}
+
 	static IEnumerable<string> Numbered(string value) => Regex.Matches(value, @"\{(\d+)[^}]*\}").Select(match => match.Groups[1].Value);
 
 	// The same fallback as ResourceService: zh-Hant-TW uses the zh-Hant file.
