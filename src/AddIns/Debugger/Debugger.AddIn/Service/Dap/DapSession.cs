@@ -77,6 +77,12 @@ namespace Debugger.AddIn.Service.Dap
 
 		/// <summary>Requests SharpDbg's opt-in Edit-and-Continue module flags for a launch.</summary>
 		public bool EnableEditAndContinue { get; set; }
+
+		/// <summary>
+		/// Tools > Options > Debugging "Just My Code": sent as <c>justMyCode</c> with launch and attach, so stepping skips code without
+		/// symbols when on and steps into it when off. An adapter treats a missing value as on.
+		/// </summary>
+		public bool JustMyCode { get; set; } = true;
 		DapLaunchMode launchMode;
 
 		/// <summary>
@@ -285,7 +291,7 @@ namespace Debugger.AddIn.Service.Dap
 				var attachArguments = new JsonObject {
 					["processId"] = attachProcessId,
 					["console"] = "internalConsole",
-					["justMyCode"] = true,
+					["justMyCode"] = JustMyCode,
 					["enableEditAndContinue"] = EnableEditAndContinue,
 					// The IDE (its decompiler add-in) decides whether and how a module without a PDB gets symbols; with no provider nothing is
 					// decompiled. An adapter that does not know the argument keeps decompiling by itself.
@@ -298,7 +304,7 @@ namespace Debugger.AddIn.Service.Dap
 			} else if (launchMode == DapLaunchMode.AttachToSuspendedProcess) {
 				debuggeeProcess = LaunchDebuggeeSuspended(debuggeeLaunchHost, targetPath, workingDirectory, argumentList, launchEnvironment);
 				DebuggeeProcessId = debuggeeProcess.Id;
-				await client.SendRequestAsync("attach", CreateSuspendedAttachArguments(debuggeeProcess.Id, EnableEditAndContinue), cancellationToken).ConfigureAwait(false);
+				await client.SendRequestAsync("attach", CreateSuspendedAttachArguments(debuggeeProcess.Id, EnableEditAndContinue, JustMyCode), cancellationToken).ConfigureAwait(false);
 			} else {
 				string program = targetPath;
 				var args = new JsonArray();
@@ -321,12 +327,12 @@ namespace Debugger.AddIn.Service.Dap
 					env[variable.Key] = variable.Value;
 				}
 				await client.SendRequestAsync("launch", CreateLaunchArguments(program, args, workingDirectory ?? Path.GetDirectoryName(targetPath),
-					env, breakAtBeginning, noDebug, EnableEditAndContinue), cancellationToken).ConfigureAwait(false);
+					env, breakAtBeginning, noDebug, EnableEditAndContinue, JustMyCode), cancellationToken).ConfigureAwait(false);
 			}
 		}
 
 		internal static JsonObject CreateLaunchArguments(string program, JsonArray args, string workingDirectory, JsonObject env,
-			bool breakAtBeginning, bool noDebug, bool enableEditAndContinue)
+			bool breakAtBeginning, bool noDebug, bool enableEditAndContinue, bool justMyCode = true)
 		{
 			var result = new JsonObject {
 			["program"] = program,
@@ -336,6 +342,7 @@ namespace Debugger.AddIn.Service.Dap
 			["decompileExternalCode"] = false,
 			["stopAtEntry"] = breakAtBeginning,
 			["console"] = "internalConsole",
+			["justMyCode"] = justMyCode,
 				["noDebug"] = noDebug
 			};
 			if (enableEditAndContinue)
@@ -343,12 +350,12 @@ namespace Debugger.AddIn.Service.Dap
 			return result;
 		}
 
-		internal static JsonObject CreateSuspendedAttachArguments(int processId, bool enableEditAndContinue)
+		internal static JsonObject CreateSuspendedAttachArguments(int processId, bool enableEditAndContinue, bool justMyCode = true)
 		{
 			return new JsonObject {
 				["processId"] = processId,
 				["console"] = "internalConsole",
-				["justMyCode"] = true,
+				["justMyCode"] = justMyCode,
 				["enableEditAndContinue"] = enableEditAndContinue,
 				// The IDE (its decompiler add-in) decides whether and how a module without a PDB gets symbols; with no provider nothing is
 				// decompiled. An adapter that does not know the argument keeps decompiling by itself.

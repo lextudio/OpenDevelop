@@ -336,7 +336,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				return solution == null ? new List<string>()
 					: solution.Projects.Select(p => p.Directory.ToString()).Prepend(solution.Directory.ToString()).ToList();
 			});
-			return new DapSession { SourcePaths = new SourcePathMap(folders) };
+			return new DapSession { SourcePaths = new SourcePathMap(folders), JustMyCode = DebuggingOptions.Instance.EnableJustMyCode };
 		}
 
 		public override async Task<IDebuggedProcess> StartProcessAsync(ProcessStartInfo processStartInfo, Action<string, bool> output, System.Threading.CancellationToken cancellationToken)
@@ -1029,7 +1029,7 @@ namespace ICSharpCode.SharpDevelop.Services
 						session = CreateSession();
 						try {
 							await session.StartRemoteAsync("127.0.0.1", deviceSession.HostPort, new System.Text.Json.Nodes.JsonObject {
-								["processId"] = 0, ["justMyCode"] = true, ["sessionToken"] = deviceSession.Token
+								["processId"] = 0, ["justMyCode"] = session.JustMyCode, ["sessionToken"] = deviceSession.Token
 							}, timeout.Token).ConfigureAwait(false);
 							break;
 						} catch (Exception ex) when (ex is System.IO.IOException or System.Net.Sockets.SocketException or ObjectDisposedException) {

@@ -18,19 +18,32 @@ public class RemoteDapSessionTests
 	public void LaunchArguments_IncludeTheExplicitEditAndContinueOptIn()
 	{
 		var build = typeof(DapSession).GetMethod("CreateLaunchArguments", BindingFlags.Static | BindingFlags.NonPublic)!;
-		var enabled = (JsonObject)build.Invoke(null, new object[] { "app.dll", new JsonArray(), "/tmp", new JsonObject(), true, false, true })!;
-		var disabled = (JsonObject)build.Invoke(null, new object[] { "app.dll", new JsonArray(), "/tmp", new JsonObject(), true, false, false })!;
+		var enabled = (JsonObject)build.Invoke(null, new object[] { "app.dll", new JsonArray(), "/tmp", new JsonObject(), true, false, true, true })!;
+		var disabled = (JsonObject)build.Invoke(null, new object[] { "app.dll", new JsonArray(), "/tmp", new JsonObject(), true, false, false, true })!;
 
 		Assert.True(enabled["enableEditAndContinue"]!.GetValue<bool>());
 		Assert.Null(disabled["enableEditAndContinue"]);
 	}
 
 	[Fact]
+	public void LaunchAndAttachArguments_CarryTheJustMyCodeOption()
+	{
+		var launch = typeof(DapSession).GetMethod("CreateLaunchArguments", BindingFlags.Static | BindingFlags.NonPublic)!;
+		var attach = typeof(DapSession).GetMethod("CreateSuspendedAttachArguments", BindingFlags.Static | BindingFlags.NonPublic)!;
+		foreach (bool justMyCode in new[] { true, false }) {
+			var launched = (JsonObject)launch.Invoke(null, new object[] { "app.dll", new JsonArray(), "/tmp", new JsonObject(), false, false, false, justMyCode })!;
+			var attached = (JsonObject)attach.Invoke(null, new object[] { 42, false, justMyCode })!;
+			Assert.Equal(justMyCode, launched["justMyCode"]!.GetValue<bool>());
+			Assert.Equal(justMyCode, attached["justMyCode"]!.GetValue<bool>());
+		}
+	}
+
+	[Fact]
 	public void SuspendedAttachArguments_CarryTheEditAndContinueGate()
 	{
 		var build = typeof(DapSession).GetMethod("CreateSuspendedAttachArguments", BindingFlags.Static | BindingFlags.NonPublic)!;
-		var enabled = (JsonObject)build.Invoke(null, new object[] { 42, true })!;
-		var disabled = (JsonObject)build.Invoke(null, new object[] { 42, false })!;
+		var enabled = (JsonObject)build.Invoke(null, new object[] { 42, true, true })!;
+		var disabled = (JsonObject)build.Invoke(null, new object[] { 42, false, true })!;
 
 		Assert.True(enabled["enableEditAndContinue"]!.GetValue<bool>());
 		Assert.False(disabled["enableEditAndContinue"]!.GetValue<bool>());

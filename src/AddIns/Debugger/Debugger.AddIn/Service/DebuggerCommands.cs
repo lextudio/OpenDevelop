@@ -37,9 +37,6 @@ using ICSharpCode.SharpDevelop.Services;
 
 namespace Debugger.AddIn
 {
-	// RunToCursorCommand was removed: "run to cursor" has no standard DAP request and the bundled
-	// SharpDbg adapter does not implement a custom extension for it. Known capability gap.
-
 	/// <summary>Set Next Statement, in the text editor's context menu while paused.</summary>
 	[Contribution]
 	public sealed class SetCurrentStatementCommand : Command
