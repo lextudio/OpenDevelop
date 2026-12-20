@@ -32,10 +32,13 @@ static class ChatStrings
 	/// <summary><see cref="Text"/> with its <c>{0}</c> placeholders filled.</summary>
 	public static string Format(string name, params object?[] args) => string.Format(CultureInfo.CurrentCulture, Text(name), args);
 
-	/// <summary>Reads every text in the IDE's language, in one call; a failed or partial answer keeps English.</summary>
-	public static async Task LoadAsync(OpenDevelopExtensibility extensibility, CancellationToken cancellationToken)
+	/// <summary>
+	/// Reads every text in the IDE's language, in one call, once; with <paramref name="reload"/> again (after the user
+	/// switched the language). A failed call keeps what was there; a text the IDE does not have is English.
+	/// </summary>
+	public static async Task LoadAsync(OpenDevelopExtensibility extensibility, CancellationToken cancellationToken, bool reload = false)
 	{
-		if (localized != null)
+		if (localized != null && !reload)
 			return;
 		string[] keys = english.Keys.ToArray();
 		string answer;

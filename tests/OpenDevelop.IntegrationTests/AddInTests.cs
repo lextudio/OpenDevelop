@@ -787,6 +787,47 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
     }
 
     [Fact]
+    public async Task Chat_FollowsAUILanguageSwitch()
+    {
+        // The Chat view model runs in the add-in host and reads its texts from the IDE once; a switch of the UI
+        // language reaches it through Shell().SubscribeUILanguageChangedAsync and must show at once. The prompt box's
+        // hint depends on the window's state (no conversation, or "Ask <agent>"), so the test checks its script.
+        const string window = "OpenDevelop.Chat.ChatToolWindow";
+        var ran = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/View", "OpenDevelop.Chat.ShowChatCommand");
+        Assert.True(ran.GetProperty("ran").GetBoolean(), "The Chat command did not run: " + ran);
+        static bool IsChinese(string text) => text.Any(c => c >= '\u4E00' && c <= '\u9FFF');
+        async Task<string> ReadHintAsync(bool chinese)
+        {
+            string text = "";
+            for (int i = 0; i < 100; i++) {
+                var read = await _app.InvokeAsync("od.extension-tool-window.read", window, "PromptHintText");
+                text = read.GetProperty("success").GetBoolean() ? read.GetProperty("text").GetString() ?? "" : "";
+                if (text.Length > 0 && IsChinese(text) == chinese)
+                    break;
+                await Task.Delay(100, TestContext.Current.CancellationToken);
+            }
+            return text;
+        }
+        string english = await ReadHintAsync(chinese: false);
+        Assert.True(english.Length > 0 && !IsChinese(english), "The prompt hint is not English at first: " + english);
+
+        var switched = await _app.InvokeAsync("od.ui-language", "zh-Hans");
+        Assert.True(switched.GetProperty("success").GetBoolean(), ErrorOf(switched));
+        string previous = switched.GetProperty("previous").GetString()!;
+        try
+        {
+            string chinese = await ReadHintAsync(chinese: true);
+            Assert.True(IsChinese(chinese), "The prompt hint did not follow the switch to zh-Hans: " + chinese);
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.ui-language", previous);
+        }
+        string back = await ReadHintAsync(chinese: false);
+        Assert.False(IsChinese(back), "The prompt hint did not follow the switch back: " + back);
+    }
+
+    [Fact]
     public async Task Chat_Opens_AsAnExtensionToolWindow()
     {
         // View > Chat shows the Remote UI tool window, whose view model runs in the add-in host and lists the providers

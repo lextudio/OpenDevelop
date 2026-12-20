@@ -592,7 +592,7 @@
 						</DockPanel>
 						<Border DockPanel.Dock="Bottom" Height="1" Background="#30808080" />
 						<Grid Margin="6,6,2,2">
-							<TextBlock Text="{Binding PromptHint}" Margin="4,1,4,0" Opacity="0.5" TextWrapping="Wrap" IsHitTestVisible="False">
+							<TextBlock x:Name="PromptHintText" Text="{Binding PromptHint}" Margin="4,1,4,0" Opacity="0.5" TextWrapping="Wrap" IsHitTestVisible="False">
 								<TextBlock.Style>
 									<Style TargetType="{x:Type TextBlock}">
 										<Setter Property="Visibility" Value="Collapsed" />

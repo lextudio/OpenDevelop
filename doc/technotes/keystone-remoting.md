@@ -69,7 +69,8 @@ These change the public API, so they cannot wait for 6.1.
    IDE side). Using it is then a compile error an author has to suppress on purpose. **First batch done 2026-12-13,
    as `ODEXT003`** (`ExtensibilityContract.OpenDevelopOnlyDiagnosticId`), checked by hand against
    `../vs-extensibility-apigap`: `ShellExtensibility.ExecuteCommandAsync` with `IdeCommand`, `OpenTerminalAsync` with
-   `TerminalRequest`, `SetClipboardTextAsync`, `LocalizeAsync`, `GetProductInfoAsync` with `ProductInfo`,
+   `TerminalRequest`, `SetClipboardTextAsync`, `LocalizeAsync` (and, added 2026-12-20,
+   `SubscribeUILanguageChangedAsync`), `GetProductInfoAsync` with `ProductInfo`,
    `ShowSearchResultsAsync` with `SearchResultsWriter` and `SearchMatch`, `CloseToolWindowAsync`;
    `WorkspacesExtensibility.GetDotNetSdkAsync` with `DotNetSdkSnapshot`, `GetRecentSolutionsAsync`,
    `RemoveRecentSolutionAsync`, `OpenSolutionAsync`, `IsTrustedForAsync` with `WorkspaceCapability`,

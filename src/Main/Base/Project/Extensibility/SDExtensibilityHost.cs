@@ -755,7 +755,13 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					sink(key.Substring(prefix.Length));
 			};
 			SD.PropertyService.PropertyChanged += changed;
-			return Task.FromResult<IDisposable>(new DelegateDisposable(() => SD.PropertyService.PropertyChanged -= changed));
+			// Raised after ResourceService has loaded the new language, so a LocalizeAsync in answer reads it.
+			EventHandler languageChanged = (sender, e) => sink(IExtensibilityHost.UILanguageChangedId);
+			SD.ResourceService.LanguageChanged += languageChanged;
+			return Task.FromResult<IDisposable>(new DelegateDisposable(() => {
+				SD.PropertyService.PropertyChanged -= changed;
+				SD.ResourceService.LanguageChanged -= languageChanged;
+			}));
 		}
 
 		public Task WriteSettingsAsync(IReadOnlyList<KeyValuePair<string, string>> values, CancellationToken cancellationToken)

@@ -828,6 +828,25 @@ namespace OpenDevelop.Extensibility.Shell
 			return text.Contains("${", StringComparison.Ordinal) ? extensibility.Host.LocalizeAsync(text, cancellationToken) : Task.FromResult(text);
 		}
 
+		/// <summary>
+		/// Calls <paramref name="changeHandler"/> on the thread pool after the user switched the IDE's UI language, until
+		/// the result is disposed, so an extension that keeps texts it read with <see cref="LocalizeAsync"/> can read them
+		/// again. Visual Studio has no such event: its UI language takes a restart, OpenDevelop's does not. A view model
+		/// behind Remote UI must then raise PropertyChanged for each property that changed: the proxy does not pass on an
+		/// all-properties (empty name) notification. Texts in XAML with <c>{core:Localize}</c> follow the switch by themselves.
+		/// The notification travels on the host's setting-change channel (<c>IExtensibilityHost.UILanguageChangedId</c>).
+		/// </summary>
+		[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
+		public async Task<IDisposable> SubscribeUILanguageChangedAsync(Action changeHandler, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(changeHandler);
+			cancellationToken.ThrowIfCancellationRequested();
+			return await extensibility.Host.SubscribeSettingChangesAsync(id => {
+				if (id == OpenDevelop.Extensibility.Hosting.IExtensibilityHost.UILanguageChangedId)
+					_ = Task.Run(changeHandler);
+			}, cancellationToken).ConfigureAwait(false);
+		}
+
 		/// <summary>The IDE's name, version and copyright notice, for an extension that shows them (a start page, an About box).</summary>
 		[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 		public Task<ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken)

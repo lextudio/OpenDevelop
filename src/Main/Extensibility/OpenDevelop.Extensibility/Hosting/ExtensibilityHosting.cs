@@ -119,8 +119,15 @@ namespace OpenDevelop.Extensibility.Hosting
 		Task WriteSettingAsync(string id, string value, CancellationToken cancellationToken);
 
 		/// <summary>
+		/// The id <see cref="SubscribeSettingChangesAsync"/> reports after the user switched the IDE's UI language; no
+		/// extension setting has it (setting ids do not start with <c>$</c>).
+		/// </summary>
+		public const string UILanguageChangedId = "$OpenDevelop.UILanguage";
+
+		/// <summary>
 		/// Calls <paramref name="sink"/> (from any thread, without waiting) with the id of an extension setting after its
-		/// stored value changed, until the result is disposed.
+		/// stored value changed, and with <see cref="UILanguageChangedId"/> after the UI language changed, until the
+		/// result is disposed.
 		/// </summary>
 		Task<IDisposable> SubscribeSettingChangesAsync(Action<string> sink, CancellationToken cancellationToken)
 			=> throw new NotSupportedException("This host cannot report setting changes.");

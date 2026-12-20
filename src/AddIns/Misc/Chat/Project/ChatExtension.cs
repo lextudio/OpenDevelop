@@ -224,6 +224,7 @@ public sealed class ChatToolWindow : ToolWindow, ISolutionEventsListener
 
 	ChatSessionBrowserViewModel? viewModel;
 	IDisposable? solutionEvents;
+	IDisposable? languageEvents;
 
 	public override ToolWindowConfiguration ToolWindowConfiguration => new("%OpenDevelop.Chat.Chat%") {
 		Placement = ToolWindowPlacement.Right,
@@ -248,6 +249,7 @@ public sealed class ChatToolWindow : ToolWindow, ISolutionEventsListener
 			ChooseFolderAsync);
 		viewModel = model;
 		solutionEvents ??= await Extensibility.Workspaces().SubscribeAsync(this, cancellationToken);
+		languageEvents ??= await Extensibility.Shell().SubscribeUILanguageChangedAsync(() => _ = RelocalizeAsync(), cancellationToken);
 		model.InitializeWorkspace(
 			await GetWorkspaceDirectoryAsync(cancellationToken),
 			await settings.ReadEffectiveValueAsync(ProviderSetting, cancellationToken),
@@ -328,10 +330,23 @@ public sealed class ChatToolWindow : ToolWindow, ISolutionEventsListener
 		_ = model.RefreshAsync();
 	}
 
+	/// <summary>The user switched the IDE's UI language: read Chat's texts again and show them.</summary>
+	async Task RelocalizeAsync()
+	{
+		try {
+			await ChatStrings.LoadAsync(Extensibility, CancellationToken.None, reload: true);
+			viewModel?.Relocalize();
+		} catch (Exception ex) {
+			Console.Error.WriteLine("Chat could not switch its language: " + ex.Message);
+		}
+	}
+
 	public override void Dispose()
 	{
 		solutionEvents?.Dispose();
 		solutionEvents = null;
+		languageEvents?.Dispose();
+		languageEvents = null;
 		if (viewModel != null) {
 			viewModel.PropertyChanged -= SaveSettings;
 			viewModel.Dispose();
