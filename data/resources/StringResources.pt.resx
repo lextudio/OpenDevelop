@@ -6643,6 +6643,9 @@ O SharpDevelop pode recolher esta informação e enviá-la automaticamente.</val
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOnlyCurrentThread" xml:space="preserve">
     <value>Manter os outros threads suspensos durante a execução passo a passo</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.ShowPerfTips" xml:space="preserve">
+    <value>Mostrar PerfTip de tempo decorrido durante a depuração</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverAllProperties" xml:space="preserve">
     <value>Saltar todas as propriedades</value>
   </data>
@@ -7781,6 +7784,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
     <value>Executar até aqui</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.PerfTip" xml:space="preserve">
+    <value>≤ ${Milliseconds} ms decorridos</value>
   </data>
   <data name="MainWindow.Windows.Debug.Restart" xml:space="preserve">
     <value>Reiniciar</value>

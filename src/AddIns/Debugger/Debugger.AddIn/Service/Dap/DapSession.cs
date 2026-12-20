@@ -645,11 +645,18 @@ namespace Debugger.AddIn.Service.Dap
 			return arguments;
 		}
 
+		/// <summary>The <see cref="Stopwatch"/> timestamp of the last continue or step, 0 when the program was not resumed by one.</summary>
+		long resumedAt;
+
+		/// <summary>The time from a resume at <paramref name="resumedAt"/> to now, or null without one (for PerfTips).</summary>
+		internal static TimeSpan? ElapsedSince(long resumedAt) => resumedAt == 0 ? null : Stopwatch.GetElapsedTime(resumedAt);
+
 		void SendControlRequest(string command, bool singleThread = false)
 		{
 			if (client == null || ActiveThreadId == 0) {
 				return;
 			}
+			Interlocked.Exchange(ref resumedAt, command == "pause" ? 0 : Stopwatch.GetTimestamp());
 			var arguments = CreateControlArguments(ActiveThreadId, singleThread && Capabilities.Supports("supportsSingleThreadExecutionRequests"));
 			// Fire-and-forget: the caller (Break/Continue/StepInto/StepOver/StepOut) is a void method
 			// on this class's own public API, and the DAP "continued"/"stopped" event that actually
@@ -1270,7 +1277,8 @@ namespace Debugger.AddIn.Service.Dap
 					ActiveThreadId = threadId;
 					IsPaused = true;
 					string reason = body?["reason"] != null ? body["reason"].GetValue<string>() : null;
-					Stopped?.Invoke(new DapStoppedEventArgs { ThreadId = threadId, Reason = reason });
+					var elapsed = ElapsedSince(Interlocked.Exchange(ref resumedAt, 0));
+					Stopped?.Invoke(new DapStoppedEventArgs { ThreadId = threadId, Reason = reason, Elapsed = elapsed });
 					break;
 				}
 				case "continued":

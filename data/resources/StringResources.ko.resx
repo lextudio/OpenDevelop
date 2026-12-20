@@ -1349,6 +1349,9 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOnlyCurrentThread" xml:space="preserve">
     <value>단계별 실행 중 다른 스레드를 일시 중단된 상태로 유지</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.ShowPerfTips" xml:space="preserve">
+    <value>디버깅하는 동안 경과 시간 PerfTip 표시</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverAllProperties" xml:space="preserve">
     <value>모든 속성에 프로시저 단위 실행 사용</value>
   </data>
@@ -4127,6 +4130,9 @@ Windows Forms 구성 요소가 아무 것도 사용가능하지 않습니다. �
   </data>
   <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
     <value>여기까지 실행</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.PerfTip" xml:space="preserve">
+    <value>≤ ${Milliseconds}ms 경과</value>
   </data>
   <data name="MainWindow.Windows.Debug.SetCurrentStatement" xml:space="preserve">
     <value>현재 문장에 설정</value>

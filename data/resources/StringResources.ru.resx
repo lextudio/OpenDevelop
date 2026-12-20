@@ -2154,6 +2154,9 @@
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOnlyCurrentThread" xml:space="preserve">
     <value>Не возобновлять другие потоки при пошаговом выполнении</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.ShowPerfTips" xml:space="preserve">
+    <value>Показывать подсказку PerfTip с затраченным временем при отладке</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverAllProperties" xml:space="preserve">
     <value>Перешагивать через все свойства</value>
   </data>
@@ -5495,6 +5498,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
     <value>Выполнить до этого места</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.PerfTip" xml:space="preserve">
+    <value>≤ ${Milliseconds} мс прошло</value>
   </data>
   <data name="MainWindow.Windows.Debug.SetCurrentStatement" xml:space="preserve">
     <value>Установить текущий оператор</value>

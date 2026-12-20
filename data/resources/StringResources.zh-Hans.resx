@@ -1837,6 +1837,9 @@
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOnlyCurrentThread" xml:space="preserve">
     <value>单步执行时保持其他线程挂起</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.ShowPerfTips" xml:space="preserve">
+    <value>调试时显示已用时间 PerfTip</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverAllProperties" xml:space="preserve">
     <value>逐过程执行所有属性</value>
   </data>
@@ -5182,6 +5185,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
     <value>运行到此处</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.PerfTip" xml:space="preserve">
+    <value>已用时间 ≤ ${Milliseconds} 毫秒</value>
   </data>
   <data name="MainWindow.Windows.Debug.Restart" xml:space="preserve">
     <value>重新启动</value>

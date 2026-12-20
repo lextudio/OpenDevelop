@@ -658,6 +658,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				? await session.GetExceptionInfoAsync(e.ThreadId).ConfigureAwait(false)
 				: null;
 			target.IsExceptionStop = isExceptionStop;
+			target.Elapsed = e.Elapsed;
 			target.Thread = thread;
 			target.Frame = frame;
 			target.IsStopped = true;
@@ -687,8 +688,9 @@ namespace ICSharpCode.SharpDevelop.Services
 			// Ended, or left for another one, before this came to run.
 			if (!ReferenceEquals(CurrentTarget, target))
 				return;
-			// A card from an earlier stop, or another program's, is not about this one (a quick step reports no running state).
+			// A card or a PerfTip from an earlier stop, or another program's, is not about this one (a quick step reports no running state).
 			ExceptionHelperCard.Close();
+			PerfTip.Close();
 			if (target.IsStopped)
 				ExternalDebugSessions.FocusManaged();
 			if (target.ActiveStatements != null)
@@ -709,6 +711,11 @@ namespace ICSharpCode.SharpDevelop.Services
 			// The program stays stopped at the exception; the card says what was thrown, as Visual Studio's exception helper.
 			if (exceptionInfo != null)
 				ExceptionHelperCard.Show(exceptionInfo, HasSourceFile(target.Frame) ? target.Frame.Line : 0, target.Frame?.Column ?? 0);
+			// How long the step or the run here took, at the end of the line (shown once; not over an exception's card).
+			var elapsed = target.Elapsed;
+			target.Elapsed = null;
+			if (exceptionInfo == null && elapsed != null && HasSourceFile(target.Frame))
+				PerfTip.Show(target.Frame.FilePath, target.Frame.Line, elapsed.Value);
 			TargetsChanged?.Invoke();
 			RefreshPads();
 			RunToClick.Update();
@@ -734,6 +741,7 @@ namespace ICSharpCode.SharpDevelop.Services
 		void ShowCurrentTarget()
 		{
 			ExceptionHelperCard.Close();
+			PerfTip.Close();
 			RemoveCurrentLineMarker();
 			ClearBreakpointCandidates(null);
 			if (CurrentTarget is { IsStopped: true } stopped) {

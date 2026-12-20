@@ -118,6 +118,10 @@ namespace Debugger.AddIn
 			});
 		}
 
+		[DevFlowAction("od.debug.perftip", Description = "The PerfTip at the end of the line the program stopped on: its text and line, or null and 0")]
+		public static string PerfTip()
+			=> JsonSerializer.Serialize(new { success = true, text = global::Debugger.AddIn.Service.PerfTip.Text, line = global::Debugger.AddIn.Service.PerfTip.Line });
+
 		[DevFlowAction("od.debug.pad-snapshot", Description = "The current items of a debugger tool window (its class name: BreakPointsPad, CallStackPad, LoadedModulesPad, ThreadsPad, LocalVarPad, AutosPad or WatchPad), refreshed first; the window need not be shown")]
 		public static async Task<string> GetPadSnapshotAsync(string padName)
 		{

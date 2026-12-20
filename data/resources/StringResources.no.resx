@@ -1810,6 +1810,9 @@ Eksempler: "120", "MainClass", "Main.cs, 120".</value>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOnlyCurrentThread" xml:space="preserve">
     <value>Hold de andre trådene stanset under trinnvis kjøring</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.ShowPerfTips" xml:space="preserve">
+    <value>Vis PerfTip med forløpt tid under feilsøking</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverAllProperties" xml:space="preserve">
     <value>Hopp over alle property deklarasjoner</value>
   </data>
@@ -4834,6 +4837,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
     <value>Kjør til hit</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.PerfTip" xml:space="preserve">
+    <value>≤ ${Milliseconds} ms forløpt</value>
   </data>
   <data name="MainWindow.Windows.Debug.SetCurrentStatement" xml:space="preserve">
     <value>Sett som aktiv linje</value>

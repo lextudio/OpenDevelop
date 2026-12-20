@@ -2222,6 +2222,9 @@ Do you want to add the new file to the project ${CurrentProjectName}?</value>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOnlyCurrentThread" xml:space="preserve">
     <value>Keep the other threads suspended while stepping</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.ShowPerfTips" xml:space="preserve">
+    <value>Show elapsed time PerfTip while debugging</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverAllProperties" xml:space="preserve">
     <value>Step over all properties</value>
   </data>
@@ -6000,6 +6003,9 @@ Shows the full callstack of the error.</comment>
   </data>
   <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
     <value>Run execution to here</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.PerfTip" xml:space="preserve">
+    <value>≤ ${Milliseconds}ms elapsed</value>
   </data>
   <data name="MainWindow.Windows.Debug.Restart" xml:space="preserve">
     <value>Restart</value>

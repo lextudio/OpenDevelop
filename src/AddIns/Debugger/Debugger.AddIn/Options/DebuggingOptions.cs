@@ -62,6 +62,14 @@ namespace ICSharpCode.SharpDevelop.Services
 			set { PS.Set<bool>(StepOnlyCurrentThreadProperty, value); }
 		}
 
+		internal const string ShowPerfTipsProperty = "Debugger.ShowPerfTips";
+
+		/// <summary>Whether the time a step or a run to a breakpoint took is shown at the end of the line it stopped on.</summary>
+		public bool ShowPerfTips {
+			get { return PS.Get<bool>(ShowPerfTipsProperty, true); }
+			set { PS.Set<bool>(ShowPerfTipsProperty, value); }
+		}
+
 		public bool StepOverDebuggerAttributes {
 			get { return PS.Get<bool>("Debugger.StepOverDebuggerAttributes", true); }
 			set { PS.Set<bool>("Debugger.StepOverDebuggerAttributes", value); }

@@ -965,6 +965,69 @@ public sealed class DebuggerIntegrationTests
     }
 
     [Fact]
+    public async Task PerfTip_ShowsTheTimeAStepTook_AtTheEndOfTheLine()
+    {
+        var program = ProgramPath;
+        var startLine = FindLine(program, "var answer = 42;");
+        const string options = "Debugger.AddIn.Options.DebuggingOptionsProvider";
+        await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+        await _app.InvokeAsync("od.open-file", program);
+        await _app.InvokeAsync("od.debug.clear-breakpoints");
+        await _app.InvokeAsync("od.debug.set-breakpoint", program, startLine);
+        try
+        {
+            async Task<JsonElement> PerfTipAsync(int expectedLine)
+            {
+                JsonElement tip = default;
+                for (int i = 0; i < 20; i++)
+                {
+                    tip = await _app.InvokeAsync("od.debug.perftip");
+                    if (tip.GetProperty("line").GetInt32() == expectedLine)
+                        break;
+                    await Task.Delay(250);
+                }
+                return tip;
+            }
+
+            // The first stop follows the launch, not a step: nothing to time.
+            var start = await _app.InvokeAsync("od.debug.start", _app.DebugTestProjectPath, true, 45);
+            Assert.True(start.GetProperty("stopped").GetBoolean(), start.ToString());
+            var tip = await _app.InvokeAsync("od.debug.perftip");
+            Assert.Equal(JsonValueKind.Null, tip.GetProperty("text").ValueKind);
+
+            // A step: its time at the end of the line it stopped on.
+            var stepped = await _app.InvokeAsync("od.debug.step-over");
+            int line = stepped.GetProperty("currentLine").GetInt32();
+            Assert.Equal(startLine + 1, line);
+            tip = await PerfTipAsync(line);
+            Assert.Equal(line, tip.GetProperty("line").GetInt32());
+            Assert.Matches(@"^≤ [\d,]+ms elapsed$", tip.GetProperty("text").GetString());
+
+            // Another editor in front: the tip goes; a step that brings the program's file back shows the next one there.
+            await _app.InvokeAsync("od.open-file", _app.DebugTestProjectPath);
+            tip = await PerfTipAsync(0);
+            Assert.Equal(0, tip.GetProperty("line").GetInt32());
+            stepped = await _app.InvokeAsync("od.debug.step-over");
+            line = stepped.GetProperty("currentLine").GetInt32();
+            tip = await PerfTipAsync(line);
+            Assert.Equal(line, tip.GetProperty("line").GetInt32());
+
+            // Turned off in Tools > Options > Debugging, a step shows none.
+            var saved = await _app.InvokeAsync("od.options.extension-page-save", options, "showPerfTips", "False");
+            Assert.True(saved.GetProperty("saved").GetBoolean(), saved.ToString());
+            await _app.InvokeAsync("od.debug.step-over");
+            await Task.Delay(1000);
+            tip = await _app.InvokeAsync("od.debug.perftip");
+            Assert.Equal(0, tip.GetProperty("line").GetInt32());
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.options.extension-page-save", options, "showPerfTips", "True");
+            await _app.InvokeAsync("od.debug.stop");
+        }
+    }
+
+    [Fact]
     public async Task RunToClick_RunsToTheLineUnderTheMouse_AndLeavesNoBreakpoint()
     {
         var program = ProgramPath;

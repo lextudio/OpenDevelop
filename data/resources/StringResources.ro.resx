@@ -5295,6 +5295,9 @@ Pentru a crea/manipula un obiect ActiveX/COM, trageți o clasă dintr-o bibliote
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOnlyCurrentThread" xml:space="preserve">
     <value>Păstrează celelalte fire suspendate în timpul rulării pas cu pas</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.ShowPerfTips" xml:space="preserve">
+    <value>Afișează PerfTip cu timpul scurs în timpul depanării</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverAllProperties" xml:space="preserve">
     <value>Treci peste toate proprietățile</value>
   </data>
@@ -7386,6 +7389,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
     <value>Rulează până aici</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.PerfTip" xml:space="preserve">
+    <value>≤ ${Milliseconds} ms scurse</value>
   </data>
   <data name="MainWindow.Windows.Debug.Restart" xml:space="preserve">
     <value>Repornește</value>

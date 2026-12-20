@@ -205,5 +205,8 @@ namespace Debugger.AddIn.Service.Dap
 		public int ThreadId { get; set; }
 		public string Reason { get; set; }
 		public IReadOnlyList<int> HitBreakpointIds { get; set; }
+
+		/// <summary>How long the program ran since the continue or step that ended in this stop; null when none did.</summary>
+		public TimeSpan? Elapsed { get; set; }
 	}
 }

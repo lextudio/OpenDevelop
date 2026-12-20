@@ -3978,6 +3978,9 @@ Gå till 'Inställningar-&gt;Visuell stil' och ändra den nuvarande språkmiljö
   <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
     <value>Kör hit</value>
   </data>
+  <data name="MainWindow.Windows.Debug.PerfTip" xml:space="preserve">
+    <value>≤ ${Milliseconds} ms förflutit</value>
+  </data>
   <data name="MainWindow.Windows.Debug.SetCurrentStatement" xml:space="preserve">
     <value>Ange nuvarande påstående</value>
   </data>
@@ -6646,6 +6649,9 @@ För att skapa/manipulera ett ActiveX-/COM-objekt, dra en klass i ett typbibliot
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOnlyCurrentThread" xml:space="preserve">
     <value>Håll de andra trådarna pausade vid stegning</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.ShowPerfTips" xml:space="preserve">
+    <value>Visa PerfTip med förfluten tid vid felsökning</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverAllProperties" xml:space="preserve">
     <value>Kliv över alla egenskaper</value>

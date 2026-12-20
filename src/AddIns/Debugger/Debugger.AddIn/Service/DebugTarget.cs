@@ -177,6 +177,9 @@ namespace Debugger.AddIn.Service
 		public DapExceptionInfo PendingException { get; set; }
 		public bool IsExceptionStop { get; set; }
 
+		/// <summary>How long it ran before this stop, until shown as a PerfTip; null when no continue or step led here.</summary>
+		public TimeSpan? Elapsed { get; set; }
+
 		/// <summary>The user asked to stop it, so that a failing start is expected.</summary>
 		public volatile bool StopRequested;
 
