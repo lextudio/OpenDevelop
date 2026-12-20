@@ -54,7 +54,7 @@ internal sealed class PropertyPadViewModel : ToolPaneModel, IPropertyPadHost, ID
 
     public PropertyPadViewModel()
     {
-        Title = ResourceService.GetString("Pad.Properties.Title");
+        SetTitleFromResource("Pad.Properties.Title");
         ContentId = "PropertyPad";
         IsVisible = true; // Matches the legacy Pad's `defaultPosition = "Right"`.
         IsCloseable = true;

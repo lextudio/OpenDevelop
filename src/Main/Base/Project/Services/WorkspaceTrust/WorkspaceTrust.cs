@@ -114,7 +114,8 @@ namespace ICSharpCode.SharpDevelop
 			string message = DescribeDenial(capability);
 			LoggingService.Info(message);
 			try {
-				SD.StatusBar?.SetMessage(message);
+				// As a ${res:} reference, so the status bar shows it again in a newly chosen UI language.
+				SD.StatusBar?.SetMessage("${res:" + DenialKey(capability) + "}");
 			} catch (Exception) {
 				// No workbench yet (start-up, tools): the log line above is enough.
 			}
@@ -139,6 +140,12 @@ namespace ICSharpCode.SharpDevelop
 				return english;
 			}
 		}
+
+		static string DenialKey(TrustCapability capability) => "WorkspaceTrust.Denied." + capability switch {
+			TrustCapability.LoadAnalyzers or TrustCapability.ExecuteBuild or TrustCapability.RunProgram
+				or TrustCapability.LoadProjectAssemblies or TrustCapability.LaunchTerminal or TrustCapability.SemanticAnalysis => capability.ToString(),
+			_ => "Default"
+		};
 
 		public static string DescribeDenial(TrustCapability capability)
 		{

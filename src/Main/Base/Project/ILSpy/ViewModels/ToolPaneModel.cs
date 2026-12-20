@@ -82,5 +82,18 @@ namespace ICSharpCode.ILSpy.ViewModels
 		/// Fully-qualified class name of the legacy AddInTree &lt;Pad&gt; this model replaces, if any.
 		/// </summary>
 		public string LegacyPadClass { get; protected set; }
+
+		/// <summary>
+		/// The resource key of <see cref="Title"/> when the model reads its own title, so a UI language switch reads
+		/// that key again (rather than the legacy pad's codon title, which may name a different text).
+		/// </summary>
+		public string TitleResourceKey { get; private set; }
+
+		/// <summary>Sets <see cref="Title"/> from a resource and remembers the key for a UI language switch.</summary>
+		protected void SetTitleFromResource(string key)
+		{
+			TitleResourceKey = key;
+			Title = ICSharpCode.Core.ResourceService.GetString(key);
+		}
 	}
 }

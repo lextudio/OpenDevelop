@@ -6190,6 +6190,44 @@ EndGlobal
     }
 
     [Fact]
+    public async Task UILanguageSwitch_KeepsEachPadsOwnTitle()
+    {
+        // A pad whose model reads its own title (Pad.ErrorList.Title, "Error List") must read the same key after a
+        // switch, not the legacy pad's codon title ("Errors").
+        async Task<string?> ErrorListTitle()
+        {
+            var panes = await _app.InvokeAsync("od.layout.tool-panes");
+            return panes.GetProperty("panes").EnumerateArray()
+                .Single(p => p.GetProperty("ContentId").GetString() == "ErrorList").GetProperty("Title").GetString();
+        }
+        Assert.Equal("Error List", await ErrorListTitle());
+        var switched = await _app.InvokeAsync("od.ui-language", "zh-Hans");
+        Assert.True(switched.GetProperty("success").GetBoolean(), ErrorOf(switched));
+        string previous = switched.GetProperty("previous").GetString()!;
+        try
+        {
+            string? title = null;
+            for (int i = 0; i < 50 && title != "错误列表"; i++)
+            {
+                await Task.Delay(100);
+                title = await ErrorListTitle();
+            }
+            Assert.Equal("错误列表", title);
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.ui-language", previous);
+        }
+        string? back = null;
+        for (int i = 0; i < 50 && back != "Error List"; i++)
+        {
+            await Task.Delay(100);
+            back = await ErrorListTitle();
+        }
+        Assert.Equal("Error List", back);
+    }
+
+    [Fact]
     public async Task UILanguageSwitch_RelocalizesOpenIlSpyPanes()
     {
         // The ILSpy panes stay open across a switch of the UI language; their titles and the

@@ -60,7 +60,7 @@ internal sealed class TaskListViewModel : ToolPaneModel
 
     public TaskListViewModel()
     {
-        Title = ResourceService.GetString("Pad.TaskList.Title");
+        SetTitleFromResource("Pad.TaskList.Title");
         ContentId = "TaskList";
         IsVisible = true; // Matches the legacy Pad's `defaultPosition = "Bottom"`.
         IsCloseable = true;

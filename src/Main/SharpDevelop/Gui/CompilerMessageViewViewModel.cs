@@ -255,7 +255,7 @@ internal sealed class CompilerMessageViewViewModel : ToolPaneModel, IOutputPad, 
 
     public CompilerMessageViewViewModel()
     {
-        Title = ResourceService.GetString("Pad.Output.Title");
+        SetTitleFromResource("Pad.Output.Title");
         ContentId = "OutputPad";
         IsVisible = true; // Matches the legacy Pad's `defaultPosition = "Bottom"`.
         IsCloseable = true;

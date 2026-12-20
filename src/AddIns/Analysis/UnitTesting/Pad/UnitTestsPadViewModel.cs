@@ -62,6 +62,9 @@ namespace ICSharpCode.UnitTesting
 			NotifyStatusChanged();
 		}
 
+		/// <summary>Shows the texts read from resources again after a UI language switch.</summary>
+		public void Relocalize() => OnPropertyChanged(nameof(TotalText));
+
 		void NotifyStatusChanged()
 		{
 			OnPropertyChanged(nameof(TotalText));

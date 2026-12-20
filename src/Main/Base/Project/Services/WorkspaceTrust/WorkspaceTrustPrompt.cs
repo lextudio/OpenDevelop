@@ -67,8 +67,9 @@ namespace ICSharpCode.SharpDevelop
 			if (trust.IsEnabled && trust.CurrentState == TrustState.Restricted) {
 				LoggingService.Info("Opening " + solutionOrProjectFile + " in Restricted Mode.");
 				try {
-					SD.StatusBar.SetMessage(WorkspaceTrust.Text("WorkspaceTrust.StatusMessage",
-						"Restricted Mode: code view with basic syntax highlighting only; semantic analysis, designers, build, run, debug, tests and terminals are disabled. Tools > Workspace Trust changes this."));
+					// A ${res:} reference, not the text: the status bar shows it again when the UI language changes, and
+					// the solution may open before the chosen language is loaded (StringResources.resx has the English).
+					SD.StatusBar.SetMessage("${res:WorkspaceTrust.StatusMessage}");
 				} catch (Exception) {
 				}
 			}

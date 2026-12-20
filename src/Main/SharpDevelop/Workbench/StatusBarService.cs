@@ -118,8 +118,10 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			// optional action label follows the same rule: both pieces must change language together.
 			refreshMessage = (message != null && message.Contains("${"))
 				|| (actionText != null && actionText.Contains("${"))
-				? () => statusBar.SetMessage(
-					StringParser.Parse(message), highlighted, StringParser.Parse(actionText), action)
+				? () => {
+					CurrentMessageAndAction = (StringParser.Parse(message), actionText == null ? null : StringParser.Parse(actionText));
+					statusBar.SetMessage(CurrentMessageAndAction.Message, highlighted, CurrentMessageAndAction.ActionText, action);
+				}
 				: null;
 			statusBar.SetMessage(StringParser.Parse(message), highlighted, StringParser.Parse(actionText), action);
 		}

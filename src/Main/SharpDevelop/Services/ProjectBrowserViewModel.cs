@@ -52,7 +52,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
 
     public ProjectBrowserViewModel()
     {
-        Title = ResourceService.GetString("ProjectBrowser.PadTitle");
+        SetTitleFromResource("ProjectBrowser.PadTitle");
         ContentId = "ProjectBrowser";
         IsVisible = true;
         IsCloseable = true;

@@ -232,6 +232,10 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					pad.UpdateTitle();
 					continue;
 				}
+				if (pane.TitleResourceKey != null) {
+					pane.Title = ResourceService.GetString(pane.TitleResourceKey);
+					continue;
+				}
 				var descriptor = workbench.PadContentCollection.FirstOrDefault(pd => pd.Class == pane.LegacyPadClass);
 				if (descriptor != null)
 					pane.Title = descriptor.Title;

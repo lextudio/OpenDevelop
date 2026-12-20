@@ -199,6 +199,16 @@ public sealed class FolderWorkspaceTests : IAsyncDisposable
         Assert.True((await ide.InvokeAsync("od.project-browser.open-terminal", "WorkspaceFile", "index.ts")).GetProperty("success").GetBoolean());
         var status = await ide.InvokeAsync("od.status-bar.message");
         Assert.Contains("Restricted", status.GetProperty("message").GetString(), StringComparison.OrdinalIgnoreCase);
+
+        // The explanation follows a switch of the UI language (this IDE has its own profile, so nothing to put back).
+        Assert.True((await ide.InvokeAsync("od.ui-language", "zh-Hans")).GetProperty("success").GetBoolean());
+        string? translated = null;
+        for (int i = 0; i < 50 && translated?.Contains("受限模式") != true; i++)
+        {
+            await Task.Delay(100);
+            translated = (await ide.InvokeAsync("od.status-bar.message")).GetProperty("message").GetString();
+        }
+        Assert.Contains("受限模式", translated);
     }
 
     async Task OpenFolder(string folder)

@@ -62,6 +62,8 @@ namespace ICSharpCode.UnitTesting
 		{
 			this.testService = testService;
 			viewModel = new UnitTestsPadViewModel { IsLoading = true };
+			// The pad lives as long as the workbench, so the handler needs no removal.
+			SD.ResourceService.LanguageChanged += (_, _) => SD.MainThread.InvokeAsyncAndForget(viewModel.Relocalize);
 			view = new UnitTestsPadView { DataContext = viewModel };
 			treeView = view.TreeView; // must exist before CreateToolBar: commands use it as owner
 			view.Toolbar = CreateToolBar("/SharpDevelop/Pads/UnitTestsPad/Toolbar");

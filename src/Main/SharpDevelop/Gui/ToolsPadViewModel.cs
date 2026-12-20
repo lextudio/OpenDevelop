@@ -38,7 +38,7 @@ internal sealed class ToolsPadViewModel : ToolPaneModel, IToolsPadHost
 
     public ToolsPadViewModel()
     {
-        Title = ResourceService.GetString("Pad.Tools.Title");
+        SetTitleFromResource("Pad.Tools.Title");
         ContentId = "ToolsPad";
         IsVisible = true; // Matches the legacy Pad's `defaultPosition = "Left"`.
         IsCloseable = true;

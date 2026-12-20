@@ -42,7 +42,7 @@ internal sealed class SearchResultsPadViewModel : ToolPaneModel, ISearchResultsH
 
     public SearchResultsPadViewModel()
     {
-        Title = ResourceService.GetString("Pad.SearchResults.Title");
+        SetTitleFromResource("Pad.SearchResults.Title");
         ContentId = "SearchResultsPad";
         IsVisible = false; // Matches the legacy Pad's `defaultPosition = "Bottom, Hidden"`.
         IsCloseable = true;

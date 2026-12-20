@@ -27,7 +27,7 @@ internal sealed class OutlineViewModel : ToolPaneModel, IOutlinePadHost, IDispos
 
     public OutlineViewModel()
     {
-        Title = ResourceService.GetString("Pad.Outline.Title");
+        SetTitleFromResource("Pad.Outline.Title");
         ContentId = ResourceService.GetString("Pad.Outline.Title");
         IsVisible = false; // Matches the legacy Pad's `defaultPosition = "Left, Hidden"`.
         IsCloseable = true;

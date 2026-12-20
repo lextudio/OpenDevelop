@@ -24,7 +24,7 @@ internal sealed class BookmarkPadViewModel : BookmarkPadViewModelBase
 {
     public BookmarkPadViewModel()
     {
-        Title = ResourceService.GetString("Pad.Bookmarks.Title");
+        SetTitleFromResource("Pad.Bookmarks.Title");
         ContentId = "BookmarkPad";
         IsVisible = false; // Matches the legacy Pad's `defaultPosition = "Bottom, Hidden"`.
         IsCloseable = true;

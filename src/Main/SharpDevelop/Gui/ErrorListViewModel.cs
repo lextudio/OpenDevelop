@@ -129,7 +129,7 @@ internal sealed class ErrorListViewModel : ToolPaneModel
 
     public ErrorListViewModel()
     {
-        Title = ResourceService.GetString("Pad.ErrorList.Title");
+        SetTitleFromResource("Pad.ErrorList.Title");
         ContentId = "ErrorList";
         IsVisible = true; // Matches the legacy Pad's `defaultPosition = "Bottom"`.
         IsCloseable = true;
