@@ -6091,6 +6091,47 @@ EndGlobal
     }
 
     [Fact]
+    public async Task ManagePackagesDialog_ShowsItsTextsInTheUILanguage()
+    {
+        var solutionPath = Path.Combine(_projectDir, "NuGetFixture.sln");
+        var openResult = await _app.InvokeAsync("od.open-solution", solutionPath);
+        Assert.True(openResult.GetProperty("success").GetBoolean(), $"Failed to open {solutionPath}");
+        var switched = await _app.InvokeAsync("od.ui-language", "zh-Hans");
+        Assert.True(switched.GetProperty("success").GetBoolean(), ErrorOf(switched));
+        string previous = switched.GetProperty("previous").GetString()!;
+        try
+        {
+            var openDialog = await _app.InvokeAsync("od.nuget.open-dialog");
+            Assert.True(openDialog.GetProperty("success").GetBoolean(), $"Open dialog failed: {openDialog}");
+            try
+            {
+                var dialog = await _app.InvokeAsync("od.nuget.dialog-state");
+                Assert.EndsWith(" - 管理包", dialog.GetProperty("title").GetString());
+
+                // The tabs, buttons and grid columns of the dependency, consolidation and central-package tabs.
+                string text = "";
+                for (int i = 0; i < 20 && !text.Contains("中央包"); i++)
+                {
+                    await Task.Delay(250);
+                    text = System.Text.RegularExpressions.Regex.Unescape((await _app.GetUITreeAsync()).ToString());
+                }
+                foreach (var shown in new[] { "依赖项", "合并", "中央包", "编辑源映射", "应用所选候选版本", "打开所选的 Directory.Packages.props" })
+                    Assert.Contains(shown, text);
+                foreach (var english in new[] { "Edit source mapping", "Apply selected candidate", "Central packages", "\"Consolidate\"" })
+                    Assert.DoesNotContain(english, text);
+            }
+            finally
+            {
+                await _app.InvokeAsync("od.nuget.close-dialog");
+            }
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.ui-language", previous);
+        }
+    }
+
+    [Fact]
     public async Task SearchText_FiltersPackageResultsInDialog()
     {
         WriteLocalFeedNuGetConfig(_projectDir);

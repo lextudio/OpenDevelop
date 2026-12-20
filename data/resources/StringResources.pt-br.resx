@@ -10320,6 +10320,222 @@ Pressione Esc para cancelar esta operação.</value>
   <data name="PackageManagement.Console.DefaultProject" xml:space="preserve">
     <value>Projeto Padrão:</value>
   </data>
+  <data name="PackageManagement.DialogTitle" xml:space="preserve">
+    <value>{0} - Gerenciar Pacotes</value>
+  </data>
+  <data name="PackageManagement.DependenciesTab" xml:space="preserve">
+    <value>Dependências</value>
+  </data>
+  <data name="PackageManagement.Consolidate" xml:space="preserve">
+    <value>Consolidar</value>
+  </data>
+  <data name="PackageManagement.CentralPackages" xml:space="preserve">
+    <value>Pacotes centrais</value>
+  </data>
+  <data name="PackageManagement.EditSourceMapping" xml:space="preserve">
+    <value>Editar mapeamento de origem</value>
+  </data>
+  <data name="PackageManagement.ApplyCandidate" xml:space="preserve">
+    <value>Aplicar candidato selecionado</value>
+  </data>
+  <data name="PackageManagement.OpenCentralFile" xml:space="preserve">
+    <value>Abrir o Directory.Packages.props selecionado</value>
+  </data>
+  <data name="PackageManagement.RecentPackagesGroup" xml:space="preserve">
+    <value>Pacotes &amp;Recentes</value>
+  </data>
+  <data name="PackageManagement.Column.MappedSource" xml:space="preserve">
+    <value>Origem mapeada</value>
+  </data>
+  <data name="PackageManagement.Column.PackagePattern" xml:space="preserve">
+    <value>Padrão de pacote</value>
+  </data>
+  <data name="PackageManagement.Column.HealthFinding" xml:space="preserve">
+    <value>Achado de integridade</value>
+  </data>
+  <data name="PackageManagement.Column.Version" xml:space="preserve">
+    <value>Versão</value>
+  </data>
+  <data name="PackageManagement.Column.HighestSeverity" xml:space="preserve">
+    <value>Gravidade mais alta</value>
+  </data>
+  <data name="PackageManagement.Column.Vulnerabilities" xml:space="preserve">
+    <value>Vulnerabilidades</value>
+  </data>
+  <data name="PackageManagement.Deprecated" xml:space="preserve">
+    <value>Preterido</value>
+  </data>
+  <data name="PackageManagement.Column.Advisories" xml:space="preserve">
+    <value>Avisos</value>
+  </data>
+  <data name="PackageManagement.Column.UseInstead" xml:space="preserve">
+    <value>Usar em vez disso</value>
+  </data>
+  <data name="PackageManagement.Column.Projects" xml:space="preserve">
+    <value>Projetos</value>
+  </data>
+  <data name="PackageManagement.Column.Project" xml:space="preserve">
+    <value>Projeto</value>
+  </data>
+  <data name="PackageManagement.Column.Target" xml:space="preserve">
+    <value>Destino</value>
+  </data>
+  <data name="PackageManagement.Column.Package" xml:space="preserve">
+    <value>Pacote</value>
+  </data>
+  <data name="PackageManagement.Column.VersionOrigin" xml:space="preserve">
+    <value>Origem da versão</value>
+  </data>
+  <data name="PackageManagement.Column.Kind" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="PackageManagement.Column.DependsOn" xml:space="preserve">
+    <value>Depende de</value>
+  </data>
+  <data name="PackageManagement.Column.SourceMapping" xml:space="preserve">
+    <value>Mapeamento de origem</value>
+  </data>
+  <data name="PackageManagement.Column.MappingPattern" xml:space="preserve">
+    <value>Padrão de mapeamento</value>
+  </data>
+  <data name="PackageManagement.Column.MappingStatus" xml:space="preserve">
+    <value>Status do mapeamento</value>
+  </data>
+  <data name="PackageManagement.Column.MappingConfigFiles" xml:space="preserve">
+    <value>Arquivos de configuração do mapeamento</value>
+  </data>
+  <data name="PackageManagement.Column.Health" xml:space="preserve">
+    <value>Integridade</value>
+  </data>
+  <data name="PackageManagement.Column.CurrentVersions" xml:space="preserve">
+    <value>Versões atuais</value>
+  </data>
+  <data name="PackageManagement.Column.Candidate" xml:space="preserve">
+    <value>Candidato</value>
+  </data>
+  <data name="PackageManagement.Column.Validation" xml:space="preserve">
+    <value>Validação</value>
+  </data>
+  <data name="PackageManagement.Column.ImpactPreview" xml:space="preserve">
+    <value>Visualização do impacto resolvido</value>
+  </data>
+  <data name="PackageManagement.Column.Condition" xml:space="preserve">
+    <value>Condição</value>
+  </data>
+  <data name="PackageManagement.Filter.AllFindings" xml:space="preserve">
+    <value>Todos os achados</value>
+  </data>
+  <data name="PackageManagement.Filter.Critical" xml:space="preserve">
+    <value>Crítica</value>
+  </data>
+  <data name="PackageManagement.Filter.HighOrAbove" xml:space="preserve">
+    <value>Alta ou superior</value>
+  </data>
+  <data name="PackageManagement.Message.ReadFailed" xml:space="preserve">
+    <value>Não foi possível ler as dependências restauradas de '{0}': {1}</value>
+  </data>
+  <data name="PackageManagement.Message.NoMappingConfig" xml:space="preserve">
+    <value>O NuGet não informou nenhum arquivo de configuração para o mapeamento de origem.</value>
+  </data>
+  <data name="PackageManagement.Message.SelectCentralFirst" xml:space="preserve">
+    <value>Selecione primeiro uma versão de pacote central.</value>
+  </data>
+  <data name="PackageManagement.Message.CentralFileMissing" xml:space="preserve">
+    <value>O arquivo Directory.Packages.props selecionado não existe mais.</value>
+  </data>
+  <data name="PackageManagement.Message.CandidateNotValidated" xml:space="preserve">
+    <value>O candidato selecionado não passou na validação de compatibilidade.</value>
+  </data>
+  <data name="PackageManagement.Message.ConsolidateQuestion" xml:space="preserve">
+    <value>Atualizar {0} para {1} em {2}? Todos os arquivos de projeto afetados serão revertidos se uma atualização ou restauração falhar.</value>
+  </data>
+  <data name="PackageManagement.Message.ConsolidationFailed" xml:space="preserve">
+    <value>A consolidação falhou e foi revertida: {0}</value>
+  </data>
+  <data name="PackageManagement.Message.ValidateFailed" xml:space="preserve">
+    <value>Não foi possível validar os candidatos à consolidação: {0}</value>
+  </data>
+  <data name="PackageManagement.Message.HealthScanFailed" xml:space="preserve">
+    <value>Falha na verificação de integridade: {0}</value>
+  </data>
+  <data name="PackageManagement.Message.HealthReadFailed" xml:space="preserve">
+    <value>Não foi possível verificar a integridade dos pacotes: {0}</value>
+  </data>
+  <data name="PackageManagement.Status.Checking" xml:space="preserve">
+    <value>Verificando o suporte à estrutura…</value>
+  </data>
+  <data name="PackageManagement.Status.NotFixedVersion" xml:space="preserve">
+    <value>O candidato não é uma versão fixa do NuGet</value>
+  </data>
+  <data name="PackageManagement.Status.NoFrameworkData" xml:space="preserve">
+    <value>Não há dados da estrutura de destino; o candidato não foi verificado</value>
+  </data>
+  <data name="PackageManagement.Status.Compatible" xml:space="preserve">
+    <value>Compatível com os destinos listados</value>
+  </data>
+  <data name="PackageManagement.Status.NotCompatible" xml:space="preserve">
+    <value>Não é compatível com todos os destinos listados</value>
+  </data>
+  <data name="PackageManagement.Status.NotFound" xml:space="preserve">
+    <value>Não encontrado nas origens selecionadas</value>
+  </data>
+  <data name="PackageManagement.AllConfigurations" xml:space="preserve">
+    <value>Todas as configurações</value>
+  </data>
+  <data name="PackageManagement.Kind.Direct" xml:space="preserve">
+    <value>Direta</value>
+  </data>
+  <data name="PackageManagement.Kind.Transitive" xml:space="preserve">
+    <value>Transitiva</value>
+  </data>
+  <data name="PackageManagement.Origin.Central" xml:space="preserve">
+    <value>PackageVersion central</value>
+  </data>
+  <data name="PackageManagement.Origin.Project" xml:space="preserve">
+    <value>Version do projeto</value>
+  </data>
+  <data name="PackageManagement.Origin.NotDeclared" xml:space="preserve">
+    <value>Versão não declarada</value>
+  </data>
+  <data name="PackageManagement.Mapping.AllSources" xml:space="preserve">
+    <value>Todas as origens habilitadas</value>
+  </data>
+  <data name="PackageManagement.Mapping.NoSource" xml:space="preserve">
+    <value>Nenhuma origem correspondente</value>
+  </data>
+  <data name="PackageManagement.Mapping.NotConfigured" xml:space="preserve">
+    <value>Não configurado</value>
+  </data>
+  <data name="PackageManagement.Mapping.NoPattern" xml:space="preserve">
+    <value>Nenhum padrão correspondente</value>
+  </data>
+  <data name="PackageManagement.Mapping.NotEnabled" xml:space="preserve">
+    <value>O mapeamento de origem não está habilitado</value>
+  </data>
+  <data name="PackageManagement.Mapping.NoPatternMatches" xml:space="preserve">
+    <value>Nenhum padrão de mapeamento de origem corresponde a este pacote</value>
+  </data>
+  <data name="PackageManagement.Mapping.Multiple" xml:space="preserve">
+    <value>Várias origens mapeadas correspondem a este pacote</value>
+  </data>
+  <data name="PackageManagement.Mapping.NoSelectedSource" xml:space="preserve">
+    <value>Nenhuma origem habilitada selecionada corresponde a este mapeamento</value>
+  </data>
+  <data name="PackageManagement.Mapping.Available" xml:space="preserve">
+    <value>A origem mapeada está disponível</value>
+  </data>
+  <data name="PackageManagement.Health.UseInstead" xml:space="preserve">
+    <value>Usar em vez disso: {0}</value>
+  </data>
+  <data name="PackageManagement.Health.Vulnerability" xml:space="preserve">
+    <value>Vulnerabilidade conhecida, gravidade {0}: {1}</value>
+  </data>
+  <data name="PackageManagement.NotRestoredYet" xml:space="preserve">
+    <value>Ainda não restaurado: restaure o projeto para ver os detalhes deste pacote.</value>
+  </data>
+  <data name="PackageManagement.Console.StartFailed" xml:space="preserve">
+    <value>O Console do Gerenciador de Pacotes não pôde iniciar o pwsh: {0}</value>
+  </data>
   <data name="Reporting.PullModel.NotAvailable" xml:space="preserve">
     <value>Pull Model não disponível no momento</value>
   </data>

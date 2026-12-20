@@ -57,10 +57,10 @@
 			Orientation="Horizontal"
 			HorizontalAlignment="Right">
 			<Button 
-				Content="_OK" 
+				Content="{od:Localize Global.OKButtonText}"
 				Click="AcceptButtonClick"/>
 			<Button 
-				Content="_Cancel"
+				Content="{od:Localize Global.CancelButtonText}"
 				IsCancel="True"/>
 		</StackPanel>
 	</Grid>

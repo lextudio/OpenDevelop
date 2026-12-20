@@ -82,15 +82,25 @@ namespace ICSharpCode.SharpDevelop.NuGet
             var lines = new List<string>();
             if (IsDeprecated) {
                 string reasons = DeprecationReasons.Count > 0 ? " (" + string.Join(", ", DeprecationReasons) + ")" : "";
-                lines.Add("Deprecated" + reasons + (string.IsNullOrWhiteSpace(DeprecationMessage) ? "" : ": " + DeprecationMessage.Trim()));
+                lines.Add(Text("Deprecated", "Deprecated") + reasons + (string.IsNullOrWhiteSpace(DeprecationMessage) ? "" : ": " + DeprecationMessage.Trim()));
                 if (!string.IsNullOrWhiteSpace(AlternatePackage)) {
-                    lines.Add("Use instead: " + AlternatePackage);
+                    lines.Add(string.Format(Text("Health.UseInstead", "Use instead: {0}"), AlternatePackage));
                 }
             }
             foreach (NuGetPackageVulnerability vulnerability in Vulnerabilities) {
-                lines.Add("Known vulnerability, " + vulnerability.Severity + " severity: " + vulnerability.AdvisoryUrl);
+                lines.Add(string.Format(Text("Health.Vulnerability", "Known vulnerability, {0} severity: {1}"), vulnerability.Severity, vulnerability.AdvisoryUrl));
             }
             return string.Join(Environment.NewLine, lines);
+        }
+
+        /// <summary>A package-management text in the UI language, or the English one without the resource service (unit tests).</summary>
+        static string Text(string name, string english)
+        {
+            try {
+                return ResourceService.GetString("PackageManagement." + name) ?? english;
+            } catch (Exception) {
+                return english;
+            }
         }
     }
 

@@ -99,7 +99,7 @@
 			Grid.Column="1"
 			Grid.Row="1">
 			<Button
-				Content="Add"
+				Content="{od:Localize PackageManagement.Add}"
 				Command="{Binding Path=AddPackageSourceCommand}"
 				Margin="4, 6, 4, 4"
 				Padding="7, 0"/>

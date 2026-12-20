@@ -36,7 +36,7 @@ namespace ICSharpCode.PackageManagement
 			try {
 				await PackageManagementConsolePad.OpenConsoleAsync();
 			} catch (Exception ex) {
-				SD.MessageService.ShowError("Package Manager Console could not start pwsh: " + ex.Message);
+				SD.MessageService.ShowError(PackageManagementText.Format("Console.StartFailed", "Package Manager Console could not start pwsh: {0}", ex.Message));
 			}
 		}
 		

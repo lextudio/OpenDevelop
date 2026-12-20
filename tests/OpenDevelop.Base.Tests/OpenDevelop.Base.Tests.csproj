@@ -86,6 +86,8 @@
     <!-- Pure package-source-mapping rules (no IDE services); linked because the add-in's types are internal. -->
     <Compile Include="..\..\src\AddIns\Misc\PackageManagement\Project\Src\PackageSourceMappingRules.cs"
              Link="PackageManagement\PackageSourceMappingRules.cs" />
+    <Compile Include="..\..\src\AddIns\Misc\PackageManagement\Project\Src\PackageManagementText.cs"
+             Link="PackageManagement\PackageManagementText.cs" />
     <Compile Include="..\..\src\AddIns\Misc\PackageManagement\Project\Src\RestoreStartInfo.cs"
              Link="PackageManagement\RestoreStartInfo.cs" />
     <PackageReference Include="TextMateSharp" />

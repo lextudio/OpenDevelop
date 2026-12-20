@@ -18,9 +18,9 @@ namespace ICSharpCode.PackageManagement
 	{
 		public static string MappingFor(Modern.PackageSourceMapping mapping, string packageId)
 		{
-			if (!mapping.IsEnabled) return "All enabled sources";
+			if (!mapping.IsEnabled) return PackageManagementText.Get("Mapping.AllSources", "All enabled sources");
 			var sources = mapping.GetConfiguredPackageSources(packageId);
-			return sources.Count == 0 ? "No matching source" : string.Join(", ", sources);
+			return sources.Count == 0 ? PackageManagementText.Get("Mapping.NoSource", "No matching source") : string.Join(", ", sources);
 		}
 
 		/// <summary>
@@ -31,25 +31,25 @@ namespace ICSharpCode.PackageManagement
 		/// </summary>
 		public static string MappingPatternFor(bool mappingEnabled, IEnumerable<(string Source, string Pattern)> entries, string packageId)
 		{
-			if (!mappingEnabled) return "Not configured";
+			if (!mappingEnabled) return PackageManagementText.Get("Mapping.NotConfigured", "Not configured");
 			string? best = null;
 			foreach (var entry in entries) {
 				if (Matches(entry.Pattern, packageId) && (best == null || entry.Pattern.Length > best.Length))
 					best = entry.Pattern;
 			}
-			return best ?? "No matching pattern";
+			return best ?? PackageManagementText.Get("Mapping.NoPattern", "No matching pattern");
 		}
 
 		/// <summary>Explains whether the sources selected in the dialog can satisfy this package's mapping.</summary>
 		public static string MappingStatus(IReadOnlyList<Modern.PackageSource> sources, Modern.PackageSourceMapping mapping, string packageId)
 		{
-			if (!mapping.IsEnabled) return "Source mapping is not enabled";
+			if (!mapping.IsEnabled) return PackageManagementText.Get("Mapping.NotEnabled", "Source mapping is not enabled");
 			var configured = mapping.GetConfiguredPackageSources(packageId);
-			if (configured.Count == 0) return "No source-mapping pattern matches this package";
-			if (configured.Count > 1) return "Multiple mapped sources match this package";
+			if (configured.Count == 0) return PackageManagementText.Get("Mapping.NoPatternMatches", "No source-mapping pattern matches this package");
+			if (configured.Count > 1) return PackageManagementText.Get("Mapping.Multiple", "Multiple mapped sources match this package");
 			return ApplyMapping(sources, mapping, packageId).Count == 0
-				? "No selected enabled source matches this mapping"
-				: "Mapped source is available";
+				? PackageManagementText.Get("Mapping.NoSelectedSource", "No selected enabled source matches this mapping")
+				: PackageManagementText.Get("Mapping.Available", "Mapped source is available");
 		}
 
 		/// <summary>Restricts a source list to the package's effective NuGet source mapping.</summary>

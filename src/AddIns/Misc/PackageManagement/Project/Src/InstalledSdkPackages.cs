@@ -72,7 +72,7 @@ namespace ICSharpCode.PackageManagement
 				: VersionRange.TryParse(version, out VersionRange? range) ? range.MinVersion?.ToNormalizedString() : null;
 			return shown == null
 				? null
-				: new NuGetSearchResultPackage(id, shown, id, "Not restored yet: restore the project to see this package's details.", null, null, null, null, null,
+				: new NuGetSearchResultPackage(id, shown, id, PackageManagementText.Get("NotRestoredYet", "Not restored yet: restore the project to see this package's details."), null, null, null, null, null,
 					downloadCount: null, published: null, isListed: true, requireLicenseAcceptance: false, dependencySets: null);
 		}
 	}

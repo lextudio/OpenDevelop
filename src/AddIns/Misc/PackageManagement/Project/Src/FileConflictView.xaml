@@ -39,7 +39,7 @@
 			Grid.Row="1"
 			Grid.Column="1"
 			Command="{Binding YesCommand}"
-			Content="Yes"/>
+			Content="{od:Localize Global.Yes}"/>
 		<Button
 			Margin="4"
 			Grid.Row="1"
@@ -53,7 +53,7 @@
 			Grid.Column="3"
 			IsDefault="True"
 			Command="{Binding NoCommand}"
-			Content="No"/>
+			Content="{od:Localize Global.No}"/>
 		<Button
 			Margin="4"
 			Grid.Row="1"

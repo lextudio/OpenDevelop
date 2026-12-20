@@ -10341,6 +10341,222 @@ Druk op Esc om deze bewerking te annuleren.</value>
   <data name="PackageManagement.Console.DefaultProject" xml:space="preserve">
     <value>Standaardproject:</value>
   </data>
+  <data name="PackageManagement.DialogTitle" xml:space="preserve">
+    <value>{0} - Pakketten beheren</value>
+  </data>
+  <data name="PackageManagement.DependenciesTab" xml:space="preserve">
+    <value>Afhankelijkheden</value>
+  </data>
+  <data name="PackageManagement.Consolidate" xml:space="preserve">
+    <value>Consolideren</value>
+  </data>
+  <data name="PackageManagement.CentralPackages" xml:space="preserve">
+    <value>Centrale pakketten</value>
+  </data>
+  <data name="PackageManagement.EditSourceMapping" xml:space="preserve">
+    <value>Brontoewijzing bewerken</value>
+  </data>
+  <data name="PackageManagement.ApplyCandidate" xml:space="preserve">
+    <value>Geselecteerde kandidaat toepassen</value>
+  </data>
+  <data name="PackageManagement.OpenCentralFile" xml:space="preserve">
+    <value>Geselecteerde Directory.Packages.props openen</value>
+  </data>
+  <data name="PackageManagement.RecentPackagesGroup" xml:space="preserve">
+    <value>&amp;Recente pakketten</value>
+  </data>
+  <data name="PackageManagement.Column.MappedSource" xml:space="preserve">
+    <value>Toegewezen bron</value>
+  </data>
+  <data name="PackageManagement.Column.PackagePattern" xml:space="preserve">
+    <value>Pakketpatroon</value>
+  </data>
+  <data name="PackageManagement.Column.HealthFinding" xml:space="preserve">
+    <value>Statusbevinding</value>
+  </data>
+  <data name="PackageManagement.Column.Version" xml:space="preserve">
+    <value>Versie</value>
+  </data>
+  <data name="PackageManagement.Column.HighestSeverity" xml:space="preserve">
+    <value>Hoogste ernst</value>
+  </data>
+  <data name="PackageManagement.Column.Vulnerabilities" xml:space="preserve">
+    <value>Beveiligingsproblemen</value>
+  </data>
+  <data name="PackageManagement.Deprecated" xml:space="preserve">
+    <value>Afgeschaft</value>
+  </data>
+  <data name="PackageManagement.Column.Advisories" xml:space="preserve">
+    <value>Adviezen</value>
+  </data>
+  <data name="PackageManagement.Column.UseInstead" xml:space="preserve">
+    <value>In plaats daarvan gebruiken</value>
+  </data>
+  <data name="PackageManagement.Column.Projects" xml:space="preserve">
+    <value>Projecten</value>
+  </data>
+  <data name="PackageManagement.Column.Project" xml:space="preserve">
+    <value>Project</value>
+  </data>
+  <data name="PackageManagement.Column.Target" xml:space="preserve">
+    <value>Doel</value>
+  </data>
+  <data name="PackageManagement.Column.Package" xml:space="preserve">
+    <value>Pakket</value>
+  </data>
+  <data name="PackageManagement.Column.VersionOrigin" xml:space="preserve">
+    <value>Versieherkomst</value>
+  </data>
+  <data name="PackageManagement.Column.Kind" xml:space="preserve">
+    <value>Soort</value>
+  </data>
+  <data name="PackageManagement.Column.DependsOn" xml:space="preserve">
+    <value>Afhankelijk van</value>
+  </data>
+  <data name="PackageManagement.Column.SourceMapping" xml:space="preserve">
+    <value>Brontoewijzing</value>
+  </data>
+  <data name="PackageManagement.Column.MappingPattern" xml:space="preserve">
+    <value>Toewijzingspatroon</value>
+  </data>
+  <data name="PackageManagement.Column.MappingStatus" xml:space="preserve">
+    <value>Toewijzingsstatus</value>
+  </data>
+  <data name="PackageManagement.Column.MappingConfigFiles" xml:space="preserve">
+    <value>Configuratiebestanden voor toewijzing</value>
+  </data>
+  <data name="PackageManagement.Column.Health" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="PackageManagement.Column.CurrentVersions" xml:space="preserve">
+    <value>Huidige versies</value>
+  </data>
+  <data name="PackageManagement.Column.Candidate" xml:space="preserve">
+    <value>Kandidaat</value>
+  </data>
+  <data name="PackageManagement.Column.Validation" xml:space="preserve">
+    <value>Validatie</value>
+  </data>
+  <data name="PackageManagement.Column.ImpactPreview" xml:space="preserve">
+    <value>Voorbeeld van opgeloste impact</value>
+  </data>
+  <data name="PackageManagement.Column.Condition" xml:space="preserve">
+    <value>Voorwaarde</value>
+  </data>
+  <data name="PackageManagement.Filter.AllFindings" xml:space="preserve">
+    <value>Alle bevindingen</value>
+  </data>
+  <data name="PackageManagement.Filter.Critical" xml:space="preserve">
+    <value>Kritiek</value>
+  </data>
+  <data name="PackageManagement.Filter.HighOrAbove" xml:space="preserve">
+    <value>Hoog of hoger</value>
+  </data>
+  <data name="PackageManagement.Message.ReadFailed" xml:space="preserve">
+    <value>Kan de herstelde afhankelijkheden van '{0}' niet lezen: {1}</value>
+  </data>
+  <data name="PackageManagement.Message.NoMappingConfig" xml:space="preserve">
+    <value>NuGet heeft geen configuratiebestanden voor brontoewijzing gemeld.</value>
+  </data>
+  <data name="PackageManagement.Message.SelectCentralFirst" xml:space="preserve">
+    <value>Selecteer eerst een centrale pakketversie.</value>
+  </data>
+  <data name="PackageManagement.Message.CentralFileMissing" xml:space="preserve">
+    <value>Het geselecteerde Directory.Packages.props-bestand bestaat niet meer.</value>
+  </data>
+  <data name="PackageManagement.Message.CandidateNotValidated" xml:space="preserve">
+    <value>De geselecteerde kandidaat heeft de compatibiliteitsvalidatie niet doorstaan.</value>
+  </data>
+  <data name="PackageManagement.Message.ConsolidateQuestion" xml:space="preserve">
+    <value>{0} bijwerken naar {1} in {2}? Alle betrokken projectbestanden worden teruggedraaid als een update of herstel mislukt.</value>
+  </data>
+  <data name="PackageManagement.Message.ConsolidationFailed" xml:space="preserve">
+    <value>Consolidatie mislukt en is teruggedraaid: {0}</value>
+  </data>
+  <data name="PackageManagement.Message.ValidateFailed" xml:space="preserve">
+    <value>Kan de consolidatiekandidaten niet valideren: {0}</value>
+  </data>
+  <data name="PackageManagement.Message.HealthScanFailed" xml:space="preserve">
+    <value>Statuscontrole mislukt: {0}</value>
+  </data>
+  <data name="PackageManagement.Message.HealthReadFailed" xml:space="preserve">
+    <value>Kan de status van pakketten niet controleren: {0}</value>
+  </data>
+  <data name="PackageManagement.Status.Checking" xml:space="preserve">
+    <value>Frameworkondersteuning controleren…</value>
+  </data>
+  <data name="PackageManagement.Status.NotFixedVersion" xml:space="preserve">
+    <value>Kandidaat is geen vaste NuGet-versie</value>
+  </data>
+  <data name="PackageManagement.Status.NoFrameworkData" xml:space="preserve">
+    <value>Geen gegevens over doelframework; kandidaat is niet geverifieerd</value>
+  </data>
+  <data name="PackageManagement.Status.Compatible" xml:space="preserve">
+    <value>Compatibel met de vermelde doelen</value>
+  </data>
+  <data name="PackageManagement.Status.NotCompatible" xml:space="preserve">
+    <value>Niet compatibel met alle vermelde doelen</value>
+  </data>
+  <data name="PackageManagement.Status.NotFound" xml:space="preserve">
+    <value>Niet gevonden in de geselecteerde bronnen</value>
+  </data>
+  <data name="PackageManagement.AllConfigurations" xml:space="preserve">
+    <value>Alle configuraties</value>
+  </data>
+  <data name="PackageManagement.Kind.Direct" xml:space="preserve">
+    <value>Direct</value>
+  </data>
+  <data name="PackageManagement.Kind.Transitive" xml:space="preserve">
+    <value>Transitief</value>
+  </data>
+  <data name="PackageManagement.Origin.Central" xml:space="preserve">
+    <value>Centrale PackageVersion</value>
+  </data>
+  <data name="PackageManagement.Origin.Project" xml:space="preserve">
+    <value>Version in project</value>
+  </data>
+  <data name="PackageManagement.Origin.NotDeclared" xml:space="preserve">
+    <value>Versie niet gedeclareerd</value>
+  </data>
+  <data name="PackageManagement.Mapping.AllSources" xml:space="preserve">
+    <value>Alle ingeschakelde bronnen</value>
+  </data>
+  <data name="PackageManagement.Mapping.NoSource" xml:space="preserve">
+    <value>Geen overeenkomende bron</value>
+  </data>
+  <data name="PackageManagement.Mapping.NotConfigured" xml:space="preserve">
+    <value>Niet geconfigureerd</value>
+  </data>
+  <data name="PackageManagement.Mapping.NoPattern" xml:space="preserve">
+    <value>Geen overeenkomend patroon</value>
+  </data>
+  <data name="PackageManagement.Mapping.NotEnabled" xml:space="preserve">
+    <value>Brontoewijzing is niet ingeschakeld</value>
+  </data>
+  <data name="PackageManagement.Mapping.NoPatternMatches" xml:space="preserve">
+    <value>Geen brontoewijzingspatroon komt overeen met dit pakket</value>
+  </data>
+  <data name="PackageManagement.Mapping.Multiple" xml:space="preserve">
+    <value>Meerdere toegewezen bronnen komen overeen met dit pakket</value>
+  </data>
+  <data name="PackageManagement.Mapping.NoSelectedSource" xml:space="preserve">
+    <value>Geen geselecteerde ingeschakelde bron komt overeen met deze toewijzing</value>
+  </data>
+  <data name="PackageManagement.Mapping.Available" xml:space="preserve">
+    <value>Toegewezen bron is beschikbaar</value>
+  </data>
+  <data name="PackageManagement.Health.UseInstead" xml:space="preserve">
+    <value>In plaats daarvan gebruiken: {0}</value>
+  </data>
+  <data name="PackageManagement.Health.Vulnerability" xml:space="preserve">
+    <value>Bekend beveiligingsprobleem, ernst {0}: {1}</value>
+  </data>
+  <data name="PackageManagement.NotRestoredYet" xml:space="preserve">
+    <value>Nog niet hersteld: herstel het project om de details van dit pakket te zien.</value>
+  </data>
+  <data name="PackageManagement.Console.StartFailed" xml:space="preserve">
+    <value>De Package Manager Console kan pwsh niet starten: {0}</value>
+  </data>
   <data name="Reporting.PullModel.NotAvailable" xml:space="preserve">
     <value>Pull-model is momenteel niet beschikbaar</value>
   </data>

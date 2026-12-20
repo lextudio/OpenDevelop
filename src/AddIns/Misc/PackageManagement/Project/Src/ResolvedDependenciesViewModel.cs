@@ -34,7 +34,11 @@ namespace ICSharpCode.PackageManagement
 			CentralVersions = new ObservableCollection<CentralPackageVersionRow>();
 			SourceMappings = new ObservableCollection<SourceMappingRow>();
 			VisibleHealthSummaries = new ObservableCollection<PackageHealthSummaryRow>();
-			HealthFilters = new[] { "All findings", "Critical", "High or above", "Deprecated" };
+			HealthFilters = new[] {
+				PackageManagementText.Get("Filter.AllFindings", "All findings"), PackageManagementText.Get("Filter.Critical", "Critical"),
+				PackageManagementText.Get("Filter.HighOrAbove", "High or above"), PackageManagementText.Get("Deprecated", "Deprecated"),
+			};
+			healthFilter = HealthFilters[0];
 			RefreshCommand = new DelegateCommand(_ => ReadDependencies());
 			OpenMappingConfigurationCommand = new DelegateCommand(_ => OpenMappingConfiguration());
 			OpenCentralPackagesFileCommand = new DelegateCommand(_ => OpenCentralPackagesFile());
@@ -77,10 +81,11 @@ namespace ICSharpCode.PackageManagement
 			get { return mappingConfigurationFiles; }
 			private set { mappingConfigurationFiles = value; OnPropertyChanged(model => model.MappingConfigurationFiles); }
 		}
-		string healthFilter = "All findings";
+		/// <summary>One of <see cref="HealthFilters"/>, shown in the UI language; matched by its position.</summary>
+		string healthFilter;
 		public string HealthFilter {
 			get { return healthFilter; }
-			set { healthFilter = value ?? "All findings"; RefreshHealthSummaries(); OnPropertyChanged(model => model.HealthFilter); }
+			set { healthFilter = value ?? HealthFilters[0]; RefreshHealthSummaries(); OnPropertyChanged(model => model.HealthFilter); }
 		}
 		string message;
 		public string Message {
@@ -126,14 +131,14 @@ namespace ICSharpCode.PackageManagement
 				} catch (Exception ex) {
 					// Assets files are replaced during restore. A malformed or half-replaced file must not
 					// make opening the package dialog fail; the next dialog/open after restore will retry.
-					Message = "Could not read restored dependencies for '" + project.Name + "': " + ex.Message;
+					Message = PackageManagementText.Format("Message.ReadFailed", "Could not read restored dependencies for '{0}': {1}", project.Name, ex.Message);
 				}
 			}
 			foreach (var entry in centralEntries.Values.OrderBy(value => value.Entry.Id, StringComparer.OrdinalIgnoreCase)
 				.ThenBy(value => value.Entry.Condition, StringComparer.Ordinal)) {
 				CentralVersions.Add(new CentralPackageVersionRow(entry.PropsFile, entry.Entry, entry.Projects));
 			}
-			foreach (var group in Dependencies.Where(row => row.Kind == "Direct").GroupBy(row => row.Id, StringComparer.OrdinalIgnoreCase)) {
+			foreach (var group in Dependencies.Where(row => row.IsDirect).GroupBy(row => row.Id, StringComparer.OrdinalIgnoreCase)) {
 				var versions = group.Select(row => row.Version).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
 				if (versions.Length > 1) Consolidations.Add(new PackageConsolidationRow(group.Key, group.ToArray()));
 			}
@@ -145,7 +150,7 @@ namespace ICSharpCode.PackageManagement
 		{
 			IReadOnlyList<string> paths = PackageFeeds.MappingConfigurationPaths();
 			if (paths.Count == 0) {
-				Message = "NuGet did not report any configuration files for source mapping.";
+				Message = PackageManagementText.Get("Message.NoMappingConfig", "NuGet did not report any configuration files for source mapping.");
 				return;
 			}
 			SD.MainThread.InvokeIfRequired(() => {
@@ -156,11 +161,11 @@ namespace ICSharpCode.PackageManagement
 		void OpenCentralPackagesFile()
 		{
 			if (SelectedCentralVersion == null) {
-				Message = "Select a central package version first.";
+				Message = PackageManagementText.Get("Message.SelectCentralFirst", "Select a central package version first.");
 				return;
 			}
 			if (!File.Exists(SelectedCentralVersion.PropsFile)) {
-				Message = "The selected Directory.Packages.props file no longer exists.";
+				Message = PackageManagementText.Get("Message.CentralFileMissing", "The selected Directory.Packages.props file no longer exists.");
 				return;
 			}
 			SD.MainThread.InvokeIfRequired(() => SD.FileService.OpenFile(ICSharpCode.Core.FileName.Create(SelectedCentralVersion.PropsFile)));
@@ -170,15 +175,16 @@ namespace ICSharpCode.PackageManagement
 		{
 			PackageConsolidationRow consolidation = SelectedConsolidation;
 			if (consolidation == null) return;
-			if (!consolidation.CandidateStatus.StartsWith("Compatible with listed targets", StringComparison.Ordinal)) {
-				Message = "The selected candidate has not passed compatibility validation.";
+			if (!consolidation.CandidateCompatible) {
+				Message = PackageManagementText.Get("Message.CandidateNotValidated", "The selected candidate has not passed compatibility validation.");
 				return;
 			}
-			if (!SD.MessageService.AskQuestion("Update " + consolidation.Id + " to " + consolidation.CandidateVersion + " in " + consolidation.Projects + "? All affected project files will be rolled back if an update or restore fails.")) return;
+			if (!SD.MessageService.AskQuestion(PackageManagementText.Format("Message.ConsolidateQuestion", "Update {0} to {1} in {2}? All affected project files will be rolled back if an update or restore fails.",
+				consolidation.Id, consolidation.CandidateVersion, consolidation.Projects))) return;
 			int succeeded = 0;
 			_ = PackageOperationGate.Run(
 				() => { PackageConsolidationService.Apply(solution, consolidation); Interlocked.Exchange(ref succeeded, 1); },
-				ex => Message = "Consolidation failed and was rolled back: " + ex.Message,
+				ex => Message = PackageManagementText.Format("Message.ConsolidationFailed", "Consolidation failed and was rolled back: {0}", ex.Message),
 				() => { if (Interlocked.CompareExchange(ref succeeded, 0, 0) != 0) ReadDependencies(); });
 		}
 
@@ -213,10 +219,10 @@ namespace ICSharpCode.PackageManagement
 			}
 		}
 
-		bool MatchesHealthFilter(PackageHealthSummaryRow row) => HealthFilter switch {
-			"Critical" => string.Equals(row.Severity, "Critical", StringComparison.OrdinalIgnoreCase),
-			"High or above" => NuGetPackageHealth.SeverityRank(row.Severity) >= NuGetPackageHealth.SeverityRank("High"),
-			"Deprecated" => !string.IsNullOrEmpty(row.Deprecated),
+		bool MatchesHealthFilter(PackageHealthSummaryRow row) => HealthFilters.ToList().IndexOf(HealthFilter) switch {
+			1 => string.Equals(row.Severity, "Critical", StringComparison.OrdinalIgnoreCase),
+			2 => NuGetPackageHealth.SeverityRank(row.Severity) >= NuGetPackageHealth.SeverityRank("High"),
+			3 => row.IsDeprecated,
 			_ => true
 		};
 
@@ -233,9 +239,9 @@ namespace ICSharpCode.PackageManagement
 				string overrideVersion = SolutionPackages.MetadataValue(item.Metadata, "VersionOverride");
 				string localVersion = SolutionPackages.MetadataValue(item.Metadata, "Version");
 				origins[item.EvaluatedInclude] = !string.IsNullOrWhiteSpace(overrideVersion) ? "VersionOverride"
-					: centralIds.Contains(item.EvaluatedInclude) ? "Central PackageVersion"
-					: !string.IsNullOrWhiteSpace(localVersion) ? "Project Version"
-					: "Version not declared";
+					: centralIds.Contains(item.EvaluatedInclude) ? PackageManagementText.Get("Origin.Central", "Central PackageVersion")
+					: !string.IsNullOrWhiteSpace(localVersion) ? PackageManagementText.Get("Origin.Project", "Project Version")
+					: PackageManagementText.Get("Origin.NotDeclared", "Version not declared");
 			}
 			return origins;
 		}
@@ -250,13 +256,13 @@ namespace ICSharpCode.PackageManagement
 				var dependencies = Dependencies.ToArray();
 				foreach (PackageConsolidationRow consolidation in consolidations) {
 					if (!NuGetVersion.TryParse(consolidation.CandidateVersion, out NuGetVersion candidate)) {
-						SD.MainThread.InvokeAsyncAndForget(() => { if (IsCurrent(generation)) consolidation.CandidateStatus = "Candidate is not a fixed NuGet version"; });
+						SD.MainThread.InvokeAsyncAndForget(() => { if (IsCurrent(generation)) consolidation.CandidateStatus = PackageManagementText.Get("Status.NotFixedVersion", "Candidate is not a fixed NuGet version"); });
 						continue;
 					}
-					var frameworks = dependencies.Where(row => row.Kind == "Direct" && string.Equals(row.Id, consolidation.Id, StringComparison.OrdinalIgnoreCase))
+					var frameworks = dependencies.Where(row => row.IsDirect && string.Equals(row.Id, consolidation.Id, StringComparison.OrdinalIgnoreCase))
 						.Select(row => ParseTargetFramework(row.Target)).Where(framework => framework != null).Distinct().ToArray();
 					if (frameworks.Length == 0) {
-						SD.MainThread.InvokeAsyncAndForget(() => { if (IsCurrent(generation)) consolidation.CandidateStatus = "No target framework data; candidate is unverified"; });
+						SD.MainThread.InvokeAsyncAndForget(() => { if (IsCurrent(generation)) consolidation.CandidateStatus = PackageManagementText.Get("Status.NoFrameworkData", "No target framework data; candidate is unverified"); });
 						continue;
 					}
 					var eligibleSources = PackageFeeds.ApplyMapping(sources, mapping, consolidation.Id);
@@ -266,16 +272,21 @@ namespace ICSharpCode.PackageManagement
 						continue;
 					}
 					var result = await validator.ValidateVersionAsync(eligibleSources, consolidation.Id, candidate, frameworks, cancellationToken).ConfigureAwait(false);
-					string status = result.SupportsTargetFrameworks
-						? "Compatible with listed targets" + (string.IsNullOrEmpty(result.SourceName) ? string.Empty : " (" + result.SourceName + ")")
-						: result.Found ? "Not compatible with every listed target"
-						: !string.IsNullOrEmpty(result.FailureMessage) ? result.FailureMessage : "Not found in selected sources";
-					SD.MainThread.InvokeAsyncAndForget(() => { if (IsCurrent(generation)) consolidation.CandidateStatus = status; });
+					bool compatible = result.SupportsTargetFrameworks;
+					string status = compatible
+						? PackageManagementText.Get("Status.Compatible", "Compatible with listed targets") + (string.IsNullOrEmpty(result.SourceName) ? string.Empty : " (" + result.SourceName + ")")
+						: result.Found ? PackageManagementText.Get("Status.NotCompatible", "Not compatible with every listed target")
+						: !string.IsNullOrEmpty(result.FailureMessage) ? result.FailureMessage : PackageManagementText.Get("Status.NotFound", "Not found in selected sources");
+					SD.MainThread.InvokeAsyncAndForget(() => {
+						if (!IsCurrent(generation)) return;
+						consolidation.CandidateCompatible = compatible;
+						consolidation.CandidateStatus = status;
+					});
 				}
 			} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
 				// A refresh or dialog close superseded this scan.
 			} catch (Exception ex) {
-				SD.MainThread.InvokeAsyncAndForget(() => { if (IsCurrent(generation)) Message = "Could not validate consolidation candidates: " + ex.Message; });
+				SD.MainThread.InvokeAsyncAndForget(() => { if (IsCurrent(generation)) Message = PackageManagementText.Format("Message.ValidateFailed", "Could not validate consolidation candidates: {0}", ex.Message); });
 			}
 		}
 
@@ -313,7 +324,7 @@ namespace ICSharpCode.PackageManagement
 					} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
 						return;
 					} catch (Exception ex) {
-						string failure = "Health scan failed: " + ex.Message;
+						string failure = PackageManagementText.Format("Message.HealthScanFailed", "Health scan failed: {0}", ex.Message);
 						SD.MainThread.InvokeAsyncAndForget(() => {
 							if (!IsCurrent(generation)) return;
 							foreach (ResolvedDependencyRow row in affectedRows) row.Health = failure;
@@ -333,7 +344,7 @@ namespace ICSharpCode.PackageManagement
 			} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
 				// A refresh or dialog close superseded this scan.
 			} catch (Exception ex) {
-				SD.MainThread.InvokeAsyncAndForget(() => { if (IsCurrent(generation)) Message = "Could not scan package health: " + ex.Message; });
+				SD.MainThread.InvokeAsyncAndForget(() => { if (IsCurrent(generation)) Message = PackageManagementText.Format("Message.HealthReadFailed", "Could not scan package health: {0}", ex.Message); });
 			}
 		}
 
@@ -370,7 +381,9 @@ namespace ICSharpCode.PackageManagement
 		/// <summary>Resolved direct references that would move to the candidate; this is not an edit or restore simulation.</summary>
 		public string ResolvedImpactPreview { get; }
 		public string Projects { get; }
-		string candidateStatus = "Checking framework support…";
+		/// <summary>Whether the candidate passed the compatibility check; the status text says the same in the UI language.</summary>
+		internal bool CandidateCompatible { get; set; }
+		string candidateStatus = PackageManagementText.Get("Status.Checking", "Checking framework support…");
 		public string CandidateStatus {
 			get { return candidateStatus; }
 			set { candidateStatus = value; OnPropertyChanged(model => model.CandidateStatus); }
@@ -384,7 +397,7 @@ namespace ICSharpCode.PackageManagement
 			PropsFile = propsFile;
 			Id = entry.Id;
 			Version = entry.Version;
-			Condition = entry.IsConditional ? entry.Condition : "All configurations";
+			Condition = entry.IsConditional ? entry.Condition : PackageManagementText.Get("AllConfigurations", "All configurations");
 			Projects = string.Join(", ", projects.OrderBy(project => project, StringComparer.OrdinalIgnoreCase));
 		}
 		public string PropsFile { get; }
@@ -410,7 +423,8 @@ namespace ICSharpCode.PackageManagement
 			Version = version;
 			Severity = health.HighestVulnerabilitySeverity;
 			VulnerabilityCount = health.Vulnerabilities.Count;
-			Deprecated = health.IsDeprecated ? "Yes" : string.Empty;
+			IsDeprecated = health.IsDeprecated;
+			Deprecated = health.IsDeprecated ? PackageManagementText.Resource("Global.Yes", "Yes") : string.Empty;
 			Advisories = string.Join(", ", health.Vulnerabilities.Select(vulnerability => vulnerability.AdvisoryUrl.AbsoluteUri));
 			RecommendedReplacement = health.AlternatePackage ?? string.Empty;
 			Projects = string.Join(", ", projects.Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(project => project, StringComparer.OrdinalIgnoreCase));
@@ -419,6 +433,7 @@ namespace ICSharpCode.PackageManagement
 		public string Version { get; }
 		public string Severity { get; }
 		public int VulnerabilityCount { get; }
+		public bool IsDeprecated { get; }
 		public string Deprecated { get; }
 		public string Advisories { get; }
 		public string RecommendedReplacement { get; }
@@ -435,8 +450,10 @@ namespace ICSharpCode.PackageManagement
 			Target = target;
 			Id = package.Id;
 			Version = package.Version;
-			Kind = package.IsDirect ? "Direct" : "Transitive";
-			VersionOrigin = package.IsDirect ? versionOrigin ?? "Version not declared" : "Transitive";
+			IsDirect = package.IsDirect;
+			string transitive = PackageManagementText.Get("Kind.Transitive", "Transitive");
+			Kind = package.IsDirect ? PackageManagementText.Get("Kind.Direct", "Direct") : transitive;
+			VersionOrigin = package.IsDirect ? versionOrigin ?? PackageManagementText.Get("Origin.NotDeclared", "Version not declared") : transitive;
 			Dependencies = package.Dependencies.Count == 0 ? string.Empty : string.Join(", ", package.Dependencies);
 			Mapping = PackageFeeds.MappingFor(mapping, package.Id);
 			MappingPattern = PackageSourceMappingRules.MappingPatternFor(mapping.IsEnabled, mappingEntries, package.Id);
@@ -449,6 +466,8 @@ namespace ICSharpCode.PackageManagement
 		public string Target { get; }
 		public string Id { get; }
 		public string Version { get; }
+		public bool IsDirect { get; }
+		/// <summary>Direct or transitive, in the UI language.</summary>
 		public string Kind { get; }
 		public string VersionOrigin { get; }
 		public string Dependencies { get; }

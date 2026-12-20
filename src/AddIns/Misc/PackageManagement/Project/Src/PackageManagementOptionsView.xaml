@@ -24,7 +24,7 @@
 		
 		<GroupBox
 			Grid.Row="0"
-			Header="_Recent Packages">
+			Header="{od:Localize PackageManagement.RecentPackagesGroup}">
 			<StackPanel
 				Orientation="Horizontal">
 				<Button

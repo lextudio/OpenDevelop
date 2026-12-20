@@ -10348,6 +10348,222 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="PackageManagement.Console.DefaultProject" xml:space="preserve">
     <value>既定のプロジェクト:</value>
   </data>
+  <data name="PackageManagement.DialogTitle" xml:space="preserve">
+    <value>{0} - パッケージの管理</value>
+  </data>
+  <data name="PackageManagement.DependenciesTab" xml:space="preserve">
+    <value>依存関係</value>
+  </data>
+  <data name="PackageManagement.Consolidate" xml:space="preserve">
+    <value>統合</value>
+  </data>
+  <data name="PackageManagement.CentralPackages" xml:space="preserve">
+    <value>中央パッケージ</value>
+  </data>
+  <data name="PackageManagement.EditSourceMapping" xml:space="preserve">
+    <value>ソース マッピングの編集</value>
+  </data>
+  <data name="PackageManagement.ApplyCandidate" xml:space="preserve">
+    <value>選択した候補を適用</value>
+  </data>
+  <data name="PackageManagement.OpenCentralFile" xml:space="preserve">
+    <value>選択した Directory.Packages.props を開く</value>
+  </data>
+  <data name="PackageManagement.RecentPackagesGroup" xml:space="preserve">
+    <value>最近使用したパッケージ(&amp;R)</value>
+  </data>
+  <data name="PackageManagement.Column.MappedSource" xml:space="preserve">
+    <value>マップされたソース</value>
+  </data>
+  <data name="PackageManagement.Column.PackagePattern" xml:space="preserve">
+    <value>パッケージ パターン</value>
+  </data>
+  <data name="PackageManagement.Column.HealthFinding" xml:space="preserve">
+    <value>正常性の検出結果</value>
+  </data>
+  <data name="PackageManagement.Column.Version" xml:space="preserve">
+    <value>バージョン</value>
+  </data>
+  <data name="PackageManagement.Column.HighestSeverity" xml:space="preserve">
+    <value>最高の重大度</value>
+  </data>
+  <data name="PackageManagement.Column.Vulnerabilities" xml:space="preserve">
+    <value>脆弱性</value>
+  </data>
+  <data name="PackageManagement.Deprecated" xml:space="preserve">
+    <value>非推奨</value>
+  </data>
+  <data name="PackageManagement.Column.Advisories" xml:space="preserve">
+    <value>アドバイザリ</value>
+  </data>
+  <data name="PackageManagement.Column.UseInstead" xml:space="preserve">
+    <value>代わりに使用</value>
+  </data>
+  <data name="PackageManagement.Column.Projects" xml:space="preserve">
+    <value>プロジェクト</value>
+  </data>
+  <data name="PackageManagement.Column.Project" xml:space="preserve">
+    <value>プロジェクト</value>
+  </data>
+  <data name="PackageManagement.Column.Target" xml:space="preserve">
+    <value>ターゲット</value>
+  </data>
+  <data name="PackageManagement.Column.Package" xml:space="preserve">
+    <value>パッケージ</value>
+  </data>
+  <data name="PackageManagement.Column.VersionOrigin" xml:space="preserve">
+    <value>バージョンの由来</value>
+  </data>
+  <data name="PackageManagement.Column.Kind" xml:space="preserve">
+    <value>種類</value>
+  </data>
+  <data name="PackageManagement.Column.DependsOn" xml:space="preserve">
+    <value>依存先</value>
+  </data>
+  <data name="PackageManagement.Column.SourceMapping" xml:space="preserve">
+    <value>ソース マッピング</value>
+  </data>
+  <data name="PackageManagement.Column.MappingPattern" xml:space="preserve">
+    <value>マッピング パターン</value>
+  </data>
+  <data name="PackageManagement.Column.MappingStatus" xml:space="preserve">
+    <value>マッピングの状態</value>
+  </data>
+  <data name="PackageManagement.Column.MappingConfigFiles" xml:space="preserve">
+    <value>マッピング構成ファイル</value>
+  </data>
+  <data name="PackageManagement.Column.Health" xml:space="preserve">
+    <value>正常性</value>
+  </data>
+  <data name="PackageManagement.Column.CurrentVersions" xml:space="preserve">
+    <value>現在のバージョン</value>
+  </data>
+  <data name="PackageManagement.Column.Candidate" xml:space="preserve">
+    <value>候補</value>
+  </data>
+  <data name="PackageManagement.Column.Validation" xml:space="preserve">
+    <value>検証</value>
+  </data>
+  <data name="PackageManagement.Column.ImpactPreview" xml:space="preserve">
+    <value>解決後の影響のプレビュー</value>
+  </data>
+  <data name="PackageManagement.Column.Condition" xml:space="preserve">
+    <value>条件</value>
+  </data>
+  <data name="PackageManagement.Filter.AllFindings" xml:space="preserve">
+    <value>すべての検出結果</value>
+  </data>
+  <data name="PackageManagement.Filter.Critical" xml:space="preserve">
+    <value>重大</value>
+  </data>
+  <data name="PackageManagement.Filter.HighOrAbove" xml:space="preserve">
+    <value>高以上</value>
+  </data>
+  <data name="PackageManagement.Message.ReadFailed" xml:space="preserve">
+    <value>'{0}' の復元された依存関係を読み取れませんでした: {1}</value>
+  </data>
+  <data name="PackageManagement.Message.NoMappingConfig" xml:space="preserve">
+    <value>NuGet からソース マッピングの構成ファイルが報告されませんでした。</value>
+  </data>
+  <data name="PackageManagement.Message.SelectCentralFirst" xml:space="preserve">
+    <value>最初に中央パッケージのバージョンを選択してください。</value>
+  </data>
+  <data name="PackageManagement.Message.CentralFileMissing" xml:space="preserve">
+    <value>選択した Directory.Packages.props ファイルはもう存在しません。</value>
+  </data>
+  <data name="PackageManagement.Message.CandidateNotValidated" xml:space="preserve">
+    <value>選択した候補は互換性の検証に合格していません。</value>
+  </data>
+  <data name="PackageManagement.Message.ConsolidateQuestion" xml:space="preserve">
+    <value>{2} の {0} を {1} に更新しますか? 更新または復元に失敗すると、影響を受けるすべてのプロジェクト ファイルがロールバックされます。</value>
+  </data>
+  <data name="PackageManagement.Message.ConsolidationFailed" xml:space="preserve">
+    <value>統合に失敗したため、ロールバックしました: {0}</value>
+  </data>
+  <data name="PackageManagement.Message.ValidateFailed" xml:space="preserve">
+    <value>統合候補を検証できませんでした: {0}</value>
+  </data>
+  <data name="PackageManagement.Message.HealthScanFailed" xml:space="preserve">
+    <value>正常性スキャンに失敗しました: {0}</value>
+  </data>
+  <data name="PackageManagement.Message.HealthReadFailed" xml:space="preserve">
+    <value>パッケージの正常性をスキャンできませんでした: {0}</value>
+  </data>
+  <data name="PackageManagement.Status.Checking" xml:space="preserve">
+    <value>フレームワークのサポートを確認しています…</value>
+  </data>
+  <data name="PackageManagement.Status.NotFixedVersion" xml:space="preserve">
+    <value>候補は固定の NuGet バージョンではありません</value>
+  </data>
+  <data name="PackageManagement.Status.NoFrameworkData" xml:space="preserve">
+    <value>ターゲット フレームワークのデータがありません。候補は未検証です</value>
+  </data>
+  <data name="PackageManagement.Status.Compatible" xml:space="preserve">
+    <value>一覧のターゲットと互換性があります</value>
+  </data>
+  <data name="PackageManagement.Status.NotCompatible" xml:space="preserve">
+    <value>一覧のすべてのターゲットとは互換性がありません</value>
+  </data>
+  <data name="PackageManagement.Status.NotFound" xml:space="preserve">
+    <value>選択したソースに見つかりません</value>
+  </data>
+  <data name="PackageManagement.AllConfigurations" xml:space="preserve">
+    <value>すべての構成</value>
+  </data>
+  <data name="PackageManagement.Kind.Direct" xml:space="preserve">
+    <value>直接</value>
+  </data>
+  <data name="PackageManagement.Kind.Transitive" xml:space="preserve">
+    <value>推移的</value>
+  </data>
+  <data name="PackageManagement.Origin.Central" xml:space="preserve">
+    <value>中央の PackageVersion</value>
+  </data>
+  <data name="PackageManagement.Origin.Project" xml:space="preserve">
+    <value>プロジェクトの Version</value>
+  </data>
+  <data name="PackageManagement.Origin.NotDeclared" xml:space="preserve">
+    <value>バージョンが宣言されていません</value>
+  </data>
+  <data name="PackageManagement.Mapping.AllSources" xml:space="preserve">
+    <value>有効なすべてのソース</value>
+  </data>
+  <data name="PackageManagement.Mapping.NoSource" xml:space="preserve">
+    <value>一致するソースはありません</value>
+  </data>
+  <data name="PackageManagement.Mapping.NotConfigured" xml:space="preserve">
+    <value>構成されていません</value>
+  </data>
+  <data name="PackageManagement.Mapping.NoPattern" xml:space="preserve">
+    <value>一致するパターンはありません</value>
+  </data>
+  <data name="PackageManagement.Mapping.NotEnabled" xml:space="preserve">
+    <value>ソース マッピングは有効になっていません</value>
+  </data>
+  <data name="PackageManagement.Mapping.NoPatternMatches" xml:space="preserve">
+    <value>このパッケージに一致するソース マッピング パターンはありません</value>
+  </data>
+  <data name="PackageManagement.Mapping.Multiple" xml:space="preserve">
+    <value>このパッケージに一致するマップされたソースが複数あります</value>
+  </data>
+  <data name="PackageManagement.Mapping.NoSelectedSource" xml:space="preserve">
+    <value>このマッピングに一致する、選択された有効なソースはありません</value>
+  </data>
+  <data name="PackageManagement.Mapping.Available" xml:space="preserve">
+    <value>マップされたソースを使用できます</value>
+  </data>
+  <data name="PackageManagement.Health.UseInstead" xml:space="preserve">
+    <value>代わりに使用: {0}</value>
+  </data>
+  <data name="PackageManagement.Health.Vulnerability" xml:space="preserve">
+    <value>既知の脆弱性、重大度 {0}: {1}</value>
+  </data>
+  <data name="PackageManagement.NotRestoredYet" xml:space="preserve">
+    <value>まだ復元されていません。このパッケージの詳細を表示するには、プロジェクトを復元してください。</value>
+  </data>
+  <data name="PackageManagement.Console.StartFailed" xml:space="preserve">
+    <value>パッケージ マネージャー コンソールで pwsh を起動できませんでした: {0}</value>
+  </data>
   <data name="Reporting.PullModel.NotAvailable" xml:space="preserve">
     <value>現在、プル モデルは利用できません</value>
   </data>
