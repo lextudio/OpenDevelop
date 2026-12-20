@@ -2531,6 +2531,25 @@ system. I don't think that it needs translation.</comment>
     <value>Code Completion</value>
     <comment>Title of the code completion option panel</comment>
   </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.FontsAndColors.PanelName" xml:space="preserve">
+    <value>Fonts and Colors</value>
+    <comment>Title of the Fonts and Colors option panel under Text Editor</comment>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.FontsAndColors.Background" xml:space="preserve">
+    <value>Background</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.FontsAndColors.Foreground" xml:space="preserve">
+    <value>Foreground (e.g. #RRGGBB; empty keeps the extension's)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.FontsAndColors.InvalidColor" xml:space="preserve">
+    <value>{0}: a color must be #RRGGBB, #AARRGGBB or a color name.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.FontsAndColors.Item" xml:space="preserve">
+    <value>Item</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.FontsAndColors.NoItems" xml:space="preserve">
+    <value>No extension classifications have been shown yet. Open a file an extension classifies to list them.</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.AntialiasedFontCheckBox" xml:space="preserve">
     <value>&amp;Render font antialiased</value>
   </data>

@@ -2388,6 +2388,24 @@
   <data name="Dialog.Options.IDEOptions.TextEditor.CodeCompletion.PanelName" xml:space="preserve">
     <value>Автодополнение кода</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.FontsAndColors.PanelName" xml:space="preserve">
+    <value>Шрифты и цвета</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.FontsAndColors.Background" xml:space="preserve">
+    <value>Фон</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.FontsAndColors.Foreground" xml:space="preserve">
+    <value>Передний план (например, #RRGGBB; пусто — цвет расширения)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.FontsAndColors.InvalidColor" xml:space="preserve">
+    <value>{0}: цвет должен быть в формате #RRGGBB, #AARRGGBB или именем цвета.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.FontsAndColors.Item" xml:space="preserve">
+    <value>Элемент</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.FontsAndColors.NoItems" xml:space="preserve">
+    <value>Классификации расширений ещё не отображались. Откройте файл, который классифицирует расширение, чтобы они появились здесь.</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.AntialiasedFontCheckBox" xml:space="preserve">
     <value>Сглаживать шрифты</value>
   </data>

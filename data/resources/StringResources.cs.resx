@@ -1886,6 +1886,24 @@ Chcete přidat nový soubor do projektu ${CurrentProjectName}?</value>
   <data name="Dialog.Options.IDEOptions.TextEditor.CodeCompletion.PanelName" xml:space="preserve">
     <value>Doplňování kódu</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.FontsAndColors.PanelName" xml:space="preserve">
+    <value>Písma a barvy</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.FontsAndColors.Background" xml:space="preserve">
+    <value>Pozadí</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.FontsAndColors.Foreground" xml:space="preserve">
+    <value>Popředí (např. #RRGGBB; prázdné ponechá barvu rozšíření)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.FontsAndColors.InvalidColor" xml:space="preserve">
+    <value>{0}: Barva musí být #RRGGBB, #AARRGGBB nebo název barvy.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.FontsAndColors.Item" xml:space="preserve">
+    <value>Položka</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.FontsAndColors.NoItems" xml:space="preserve">
+    <value>Zatím nebyla zobrazena žádná klasifikace rozšíření. Otevřete soubor, který rozšíření klasifikuje, a zobrazí se zde.</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.AntialiasedFontCheckBox" xml:space="preserve">
     <value>Vyhlazování textu</value>
   </data>

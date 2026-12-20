@@ -2112,6 +2112,24 @@ Para criar/manipular um objeto ActiveX/COM, arraste uma classe contida em um Typ
   <data name="Dialog.Options.IDEOptions.TextEditor.CodeCompletion.PanelName" xml:space="preserve">
     <value>Assistente de Código</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.FontsAndColors.PanelName" xml:space="preserve">
+    <value>Fontes e Cores</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.FontsAndColors.Background" xml:space="preserve">
+    <value>Plano de fundo</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.FontsAndColors.Foreground" xml:space="preserve">
+    <value>Primeiro plano (por exemplo, #RRGGBB; vazio mantém o da extensão)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.FontsAndColors.InvalidColor" xml:space="preserve">
+    <value>{0}: uma cor deve ser #RRGGBB, #AARRGGBB ou um nome de cor.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.FontsAndColors.Item" xml:space="preserve">
+    <value>Item</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.FontsAndColors.NoItems" xml:space="preserve">
+    <value>Nenhuma classificação de extensão foi exibida ainda. Abra um arquivo que uma extensão classifica para listá-las.</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.AntialiasedFontCheckBox" xml:space="preserve">
     <value>Desenha&amp;r fontes suavizadas</value>
   </data>

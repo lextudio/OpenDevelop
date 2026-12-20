@@ -2354,6 +2354,24 @@ Wollen Sie die neue Datei zum Projekt ${CurrentProjectName} hinzufügen?</value>
   <data name="Dialog.Options.IDEOptions.TextEditor.CodeCompletion.PanelName" xml:space="preserve">
     <value>Code Completion</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.FontsAndColors.PanelName" xml:space="preserve">
+    <value>Schriftarten und Farben</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.FontsAndColors.Background" xml:space="preserve">
+    <value>Hintergrund</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.FontsAndColors.Foreground" xml:space="preserve">
+    <value>Vordergrund (z. B. #RRGGBB; leer behält die Farbe der Erweiterung)</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.FontsAndColors.InvalidColor" xml:space="preserve">
+    <value>{0}: Eine Farbe muss #RRGGBB, #AARRGGBB oder ein Farbname sein.</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.FontsAndColors.Item" xml:space="preserve">
+    <value>Element</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.TextEditor.FontsAndColors.NoItems" xml:space="preserve">
+    <value>Es wurden noch keine Erweiterungsklassifizierungen angezeigt. Öffnen Sie eine Datei, die eine Erweiterung klassifiziert, um sie hier aufzulisten.</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.General.AntialiasedFontCheckBox" xml:space="preserve">
     <value>Schriften &amp;glätten</value>
   </data>

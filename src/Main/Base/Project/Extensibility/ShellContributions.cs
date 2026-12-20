@@ -69,7 +69,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		[Contribution]
 		public static HostContribution ClassificationColors { get; } =
-			HostContribution.OptionsPanel(typeof(ExtensionClassificationColorsPanel), "Fonts and Colors", OptionsCategory.TextEditor)
+			HostContribution.OptionsPanel(typeof(ExtensionClassificationColorsPanel), "${res:Dialog.Options.IDEOptions.TextEditor.FontsAndColors.PanelName}", OptionsCategory.TextEditor)
 				.WithId("ExtensionClassificationColors").WithOrder(20);
 
 		[Contribution]

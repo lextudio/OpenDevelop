@@ -121,12 +121,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				grid.ColumnDefinitions.Add(new ColumnDefinition { Width = c == 0 ? GridLength.Auto : new GridLength(1, GridUnitType.Star) });
 			var known = ExtensionClassificationColors.Known;
 			if (known.Count == 0) {
-				Add(new TextBlock { Text = "No extension classifications have been shown yet. Open a file an extension classifies to list them.", TextWrapping = TextWrapping.Wrap }, 0, 3);
+				Add(new TextBlock { Text = Res("NoItems", "No extension classifications have been shown yet. Open a file an extension classifies to list them."), TextWrapping = TextWrapping.Wrap }, 0, 3);
 				return;
 			}
-			Add(new TextBlock { Text = "Item", FontWeight = FontWeights.SemiBold }, 0);
-			Add(new TextBlock { Text = "Foreground (e.g. #RRGGBB; empty keeps the extension's)", FontWeight = FontWeights.SemiBold, Margin = new Thickness(8, 0, 0, 0) }, 1, newRow: false);
-			Add(new TextBlock { Text = "Background", FontWeight = FontWeights.SemiBold, Margin = new Thickness(8, 0, 0, 0) }, 2, newRow: false);
+			Add(new TextBlock { Text = Res("Item", "Item"), FontWeight = FontWeights.SemiBold }, 0);
+			Add(new TextBlock { Text = Res("Foreground", "Foreground (e.g. #RRGGBB; empty keeps the extension's)"), FontWeight = FontWeights.SemiBold, Margin = new Thickness(8, 0, 0, 0) }, 1, newRow: false);
+			Add(new TextBlock { Text = Res("Background", "Background"), FontWeight = FontWeights.SemiBold, Margin = new Thickness(8, 0, 0, 0) }, 2, newRow: false);
 			foreach (var (name, displayName) in known) {
 				var foreground = new TextBox { Text = Text(ExtensionClassificationColors.Override(name, false)), Margin = new Thickness(8, 2, 0, 2) };
 				var background = new TextBox { Text = Text(ExtensionClassificationColors.Override(name, true)), Margin = new Thickness(8, 2, 0, 2) };
@@ -134,6 +134,16 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				Add(foreground, 1, newRow: false);
 				Add(background, 2, newRow: false);
 				editors[name] = (foreground, background);
+			}
+		}
+
+		/// <summary>The page's text in the UI language; the English one where no resources are loaded (unit tests).</summary>
+		static string Res(string name, string english)
+		{
+			try {
+				return ResourceService.GetString("Dialog.Options.IDEOptions.TextEditor.FontsAndColors." + name) ?? english;
+			} catch (Exception) {
+				return english;
 			}
 		}
 
@@ -154,7 +164,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			var colors = new List<(string Name, Color? Foreground, Color? Background)>();
 			foreach (var pair in editors) {
 				if (!TryRead(pair.Value.Foreground, out Color? foreground) || !TryRead(pair.Value.Background, out Color? background)) {
-					warn(pair.Key + ": a color must be #RRGGBB, #AARRGGBB or a color name.");
+					warn(string.Format(Res("InvalidColor", "{0}: a color must be #RRGGBB, #AARRGGBB or a color name."), pair.Key));
 					return false;
 				}
 				colors.Add((pair.Key, foreground, background));
