@@ -10406,6 +10406,27 @@ Drücken Sie Esc, um den Vorgang abzubrechen.</value>
   <data name="Debugger.Visualizer.Text" xml:space="preserve">
     <value>Textvisualisierer</value>
   </data>
+  <data name="Debugger.Visualizer.Json" xml:space="preserve">
+    <value>JSON-Schnellansicht</value>
+  </data>
+  <data name="Debugger.Visualizer.Image" xml:space="preserve">
+    <value>Bild-Schnellansicht</value>
+  </data>
+  <data name="Debugger.Visualizer.Tree" xml:space="preserve">
+    <value>Struktur</value>
+  </data>
+  <data name="Debugger.Visualizer.FormattedText" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="Debugger.Visualizer.CopyToClipboard" xml:space="preserve">
+    <value>In die Zwischenablage kopieren</value>
+  </data>
+  <data name="Debugger.Visualizer.ImageSize" xml:space="preserve">
+    <value>${Width} × ${Height} Pixel, ${Bytes} Bytes</value>
+  </data>
+  <data name="Debugger.Visualizer.NotAnImage" xml:space="preserve">
+    <value>Diese Bytes sind kein anzeigbares Bild.</value>
+  </data>
   <data name="Debugger.Visualizer.ObjectGraph" xml:space="preserve">
     <value>Objektdiagramm-Visualisierer</value>
   </data>

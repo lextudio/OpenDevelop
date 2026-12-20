@@ -10396,6 +10396,27 @@ Az Esc megnyomásával megszakítja a műveletet.</value>
   <data name="Debugger.Visualizer.Text" xml:space="preserve">
     <value>Szövegvizualizáló</value>
   </data>
+  <data name="Debugger.Visualizer.Json" xml:space="preserve">
+    <value>JSON-megjelenítő</value>
+  </data>
+  <data name="Debugger.Visualizer.Image" xml:space="preserve">
+    <value>Képmegjelenítő</value>
+  </data>
+  <data name="Debugger.Visualizer.Tree" xml:space="preserve">
+    <value>Fa</value>
+  </data>
+  <data name="Debugger.Visualizer.FormattedText" xml:space="preserve">
+    <value>Szöveg</value>
+  </data>
+  <data name="Debugger.Visualizer.CopyToClipboard" xml:space="preserve">
+    <value>Másolás a vágólapra</value>
+  </data>
+  <data name="Debugger.Visualizer.ImageSize" xml:space="preserve">
+    <value>${Width} × ${Height} képpont, ${Bytes} bájt</value>
+  </data>
+  <data name="Debugger.Visualizer.NotAnImage" xml:space="preserve">
+    <value>Ezek a bájtok nem megjeleníthető képet alkotnak.</value>
+  </data>
   <data name="Debugger.Visualizer.ObjectGraph" xml:space="preserve">
     <value>Objektumgráf-vizualizáló</value>
   </data>

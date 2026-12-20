@@ -10269,6 +10269,27 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="Debugger.Visualizer.Text" xml:space="preserve">
     <value>文本可视化工具</value>
   </data>
+  <data name="Debugger.Visualizer.Json" xml:space="preserve">
+    <value>JSON 可视化工具</value>
+  </data>
+  <data name="Debugger.Visualizer.Image" xml:space="preserve">
+    <value>图像可视化工具</value>
+  </data>
+  <data name="Debugger.Visualizer.Tree" xml:space="preserve">
+    <value>树</value>
+  </data>
+  <data name="Debugger.Visualizer.FormattedText" xml:space="preserve">
+    <value>文本</value>
+  </data>
+  <data name="Debugger.Visualizer.CopyToClipboard" xml:space="preserve">
+    <value>复制到剪贴板</value>
+  </data>
+  <data name="Debugger.Visualizer.ImageSize" xml:space="preserve">
+    <value>${Width} × ${Height} 像素，${Bytes} 字节</value>
+  </data>
+  <data name="Debugger.Visualizer.NotAnImage" xml:space="preserve">
+    <value>这些字节不是可以显示的图像。</value>
+  </data>
   <data name="Debugger.Visualizer.ObjectGraph" xml:space="preserve">
     <value>对象图可视化工具</value>
   </data>

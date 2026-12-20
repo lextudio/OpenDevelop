@@ -232,13 +232,16 @@ namespace Debugger.AddIn
 			return JsonSerializer.Serialize(new { success = true, file = filePath, line });
 		}
 
-		[DevFlowAction("od.debug.visualizer.inspect", Description = "Execute a real paused-local visualizer, inspect its modal WPF window while displayed, and close it for SharpDbg integration testing")]
+		[DevFlowAction("od.debug.visualizer.inspect", Description = "Execute a real paused-local visualizer, inspect its modal WPF window while displayed, and close it for SharpDbg integration testing. variableName: a local, or else an expression evaluated in the current frame as the Watch window does")]
 		public static string InspectVisualizer(string variableName, string visualizerName)
 		{
 			var node = ValueNode.GetLocalVariables().OfType<ValueNode>()
 				.FirstOrDefault(candidate => string.Equals(candidate.Name, variableName, StringComparison.Ordinal));
-			if (node == null)
-				return JsonSerializer.Serialize(new { success = false, error = "Local variable was not found: " + variableName });
+			if (node == null) {
+				node = new ValueNode(null, variableName, variableName);
+				if (node.ErrorMessage != null || node.EvaluationFailed)
+					return JsonSerializer.Serialize(new { success = false, error = "Neither a local nor an expression that evaluates: " + variableName + " (" + (node.ErrorMessage ?? node.Value) + ")" });
+			}
 
 			var commands = node.VisualizerCommands?.ToArray() ?? Array.Empty<IVisualizerCommand>();
 			var command = commands.FirstOrDefault(candidate => string.Equals(candidate.ToString(), visualizerName, StringComparison.Ordinal));
@@ -288,6 +291,16 @@ namespace Debugger.AddIn
 
 		static VisualizerWindowSnapshot Capture(Window window)
 		{
+			if (window is Visualizers.JsonVisualizer.JsonVisualizerWindow json)
+				return new VisualizerWindowSnapshot {
+					Title = window.Title, Text = json.FormattedText, Highlighting = json.HighlightingName ?? string.Empty,
+					Rows = json.TreeLines.Cast<object>().ToArray()
+				};
+			if (window is Visualizers.ImageVisualizer.ImageVisualizerWindow image)
+				return new VisualizerWindowSnapshot {
+					Title = window.Title, Text = image.Description, Highlighting = string.Empty,
+					Rows = new object[] { new { Width = image.PixelWidth, Height = image.PixelHeight } }
+				};
 			var editor = window.FindName("textEditor") as ICSharpCode.AvalonEdit.TextEditor;
 			if (editor != null)
 				return new VisualizerWindowSnapshot {

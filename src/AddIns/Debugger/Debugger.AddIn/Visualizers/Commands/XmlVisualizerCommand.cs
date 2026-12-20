@@ -30,7 +30,7 @@ namespace Debugger.AddIn.Visualizers
 		{
 			if (hasChildren || string.IsNullOrEmpty(value))
 				return false;
-			string trimmed = value.Trim('"', ' ');
+			string trimmed = CSharpLiteral.Unquote(value).Trim();
 			return trimmed.StartsWith("<", StringComparison.Ordinal);
 		}
 
@@ -54,7 +54,7 @@ namespace Debugger.AddIn.Visualizers
 
 		public override void Execute()
 		{
-			var textVisualizerWindow = new TextVisualizerWindow(this.ValueName, this.Value.Trim('"'), ".xml");
+			var textVisualizerWindow = new TextVisualizerWindow(this.ValueName, CSharpLiteral.Unquote(this.Value), ".xml");
 			textVisualizerWindow.ShowDialog();
 		}
 	}

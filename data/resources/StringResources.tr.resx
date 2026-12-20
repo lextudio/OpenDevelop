@@ -10397,6 +10397,27 @@ Bu işlemi iptal etmek için Esc'ye basın.</value>
   <data name="Debugger.Visualizer.Text" xml:space="preserve">
     <value>Metin görselleştiricisi</value>
   </data>
+  <data name="Debugger.Visualizer.Json" xml:space="preserve">
+    <value>JSON görselleştiricisi</value>
+  </data>
+  <data name="Debugger.Visualizer.Image" xml:space="preserve">
+    <value>Görüntü görselleştiricisi</value>
+  </data>
+  <data name="Debugger.Visualizer.Tree" xml:space="preserve">
+    <value>Ağaç</value>
+  </data>
+  <data name="Debugger.Visualizer.FormattedText" xml:space="preserve">
+    <value>Metin</value>
+  </data>
+  <data name="Debugger.Visualizer.CopyToClipboard" xml:space="preserve">
+    <value>Panoya kopyala</value>
+  </data>
+  <data name="Debugger.Visualizer.ImageSize" xml:space="preserve">
+    <value>${Width} × ${Height} piksel, ${Bytes} bayt</value>
+  </data>
+  <data name="Debugger.Visualizer.NotAnImage" xml:space="preserve">
+    <value>Bu baytlar gösterilebilecek bir görüntü değil.</value>
+  </data>
   <data name="Debugger.Visualizer.ObjectGraph" xml:space="preserve">
     <value>Nesne grafiği görselleştiricisi</value>
   </data>

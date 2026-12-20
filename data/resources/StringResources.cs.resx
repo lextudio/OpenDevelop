@@ -10383,6 +10383,27 @@ Esc tuto operaci zrušíte.</value>
   <data name="Debugger.Visualizer.Text" xml:space="preserve">
     <value>Vizualizér textu</value>
   </data>
+  <data name="Debugger.Visualizer.Json" xml:space="preserve">
+    <value>Vizualizér JSON</value>
+  </data>
+  <data name="Debugger.Visualizer.Image" xml:space="preserve">
+    <value>Vizualizér obrázků</value>
+  </data>
+  <data name="Debugger.Visualizer.Tree" xml:space="preserve">
+    <value>Strom</value>
+  </data>
+  <data name="Debugger.Visualizer.FormattedText" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="Debugger.Visualizer.CopyToClipboard" xml:space="preserve">
+    <value>Kopírovat do schránky</value>
+  </data>
+  <data name="Debugger.Visualizer.ImageSize" xml:space="preserve">
+    <value>${Width} × ${Height} pixelů, ${Bytes} bajtů</value>
+  </data>
+  <data name="Debugger.Visualizer.NotAnImage" xml:space="preserve">
+    <value>Tyto bajty nejsou obrázek, který lze zobrazit.</value>
+  </data>
   <data name="Debugger.Visualizer.ObjectGraph" xml:space="preserve">
     <value>Vizualizér grafu objektů</value>
   </data>

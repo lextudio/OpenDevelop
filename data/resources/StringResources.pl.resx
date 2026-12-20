@@ -10397,6 +10397,27 @@ Naciśnij Esc, aby anulować tę operację.</value>
   <data name="Debugger.Visualizer.Text" xml:space="preserve">
     <value>Wizualizator tekstu</value>
   </data>
+  <data name="Debugger.Visualizer.Json" xml:space="preserve">
+    <value>Wizualizator JSON</value>
+  </data>
+  <data name="Debugger.Visualizer.Image" xml:space="preserve">
+    <value>Wizualizator obrazów</value>
+  </data>
+  <data name="Debugger.Visualizer.Tree" xml:space="preserve">
+    <value>Drzewo</value>
+  </data>
+  <data name="Debugger.Visualizer.FormattedText" xml:space="preserve">
+    <value>Tekst</value>
+  </data>
+  <data name="Debugger.Visualizer.CopyToClipboard" xml:space="preserve">
+    <value>Kopiuj do schowka</value>
+  </data>
+  <data name="Debugger.Visualizer.ImageSize" xml:space="preserve">
+    <value>${Width} × ${Height} pikseli, ${Bytes} bajtów</value>
+  </data>
+  <data name="Debugger.Visualizer.NotAnImage" xml:space="preserve">
+    <value>Te bajty nie są obrazem, który można wyświetlić.</value>
+  </data>
   <data name="Debugger.Visualizer.ObjectGraph" xml:space="preserve">
     <value>Wizualizator grafu obiektów</value>
   </data>

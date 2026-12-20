@@ -51,7 +51,7 @@ namespace Debugger.AddIn.Visualizers
 
 		public override void Execute()
 		{
-			var textVisualizerWindow = new TextVisualizerWindow(this.ValueName, this.Value);
+			var textVisualizerWindow = new TextVisualizerWindow(this.ValueName, CSharpLiteral.Unquote(this.Value));
 			textVisualizerWindow.ShowDialog();
 		}
 	}

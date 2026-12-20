@@ -10391,6 +10391,27 @@ Trykk Esc for å avbryte denne operasjonen.</value>
   <data name="Debugger.Visualizer.Text" xml:space="preserve">
     <value>Tekstvisualiserer</value>
   </data>
+  <data name="Debugger.Visualizer.Json" xml:space="preserve">
+    <value>JSON-visualisering</value>
+  </data>
+  <data name="Debugger.Visualizer.Image" xml:space="preserve">
+    <value>Bildevisualisering</value>
+  </data>
+  <data name="Debugger.Visualizer.Tree" xml:space="preserve">
+    <value>Tre</value>
+  </data>
+  <data name="Debugger.Visualizer.FormattedText" xml:space="preserve">
+    <value>Tekst</value>
+  </data>
+  <data name="Debugger.Visualizer.CopyToClipboard" xml:space="preserve">
+    <value>Kopier til utklippstavlen</value>
+  </data>
+  <data name="Debugger.Visualizer.ImageSize" xml:space="preserve">
+    <value>${Width} × ${Height} piksler, ${Bytes} byte</value>
+  </data>
+  <data name="Debugger.Visualizer.NotAnImage" xml:space="preserve">
+    <value>Disse bytene er ikke et bilde som kan vises.</value>
+  </data>
   <data name="Debugger.Visualizer.ObjectGraph" xml:space="preserve">
     <value>Objektgrafvisualiserer</value>
   </data>

@@ -802,6 +802,57 @@ public sealed class DebuggerIntegrationTests
     }
 
     [Fact]
+    public async Task JsonAndImageVisualizers_ShowAJsonStringAndTheImageABytesArrayHolds()
+    {
+        var program = ProgramPath;
+        var breakpointLine = FindLine(program, "var message = ComputeGreeting(\"World\");");
+        // A 1x1 PNG.
+        const string png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==";
+        await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+        await _app.InvokeAsync("od.open-file", program);
+        await _app.InvokeAsync("od.debug.clear-breakpoints");
+        await _app.InvokeAsync("od.debug.set-breakpoint", program, breakpointLine);
+        try
+        {
+            var start = await _app.InvokeAsync("od.debug.start", _app.DebugTestProjectPath, true, 45);
+            Assert.True(start.GetProperty("stopped").GetBoolean(), start.ToString());
+            static string[] Names(JsonElement result) => result.GetProperty("availableVisualizers").EnumerateArray().Select(x => x.GetString()!).ToArray();
+
+            // A string holding JSON: its properties and items as a tree, and the text indented.
+            var json = await _app.InvokeAsync("od.debug.visualizer.inspect", "\"{\\\"name\\\":\\\"OpenDevelop\\\",\\\"tags\\\":[\\\"ide\\\",\\\"debugger\\\"]}\"", "JSON visualizer");
+            Assert.True(json.GetProperty("success").GetBoolean(), json.ToString());
+            Assert.Contains("Text visualizer", Names(json));
+            Assert.Equal(new[] { "JSON : {2}", "  name : \"OpenDevelop\"", "  tags : [2]", "    [0] : \"ide\"", "    [1] : \"debugger\"" },
+                json.GetProperty("rows").EnumerateArray().Select(r => r.GetString()).ToArray());
+            Assert.Contains("\"name\": \"OpenDevelop\"", json.GetProperty("text").GetString());
+
+            // The text visualizer shows the string itself, not the quoted literal the debugger lists.
+            var text = await _app.InvokeAsync("od.debug.visualizer.inspect", "\"say \\\"hi\\\"\"", "Text visualizer");
+            Assert.True(text.GetProperty("success").GetBoolean(), text.ToString());
+            Assert.Equal("say \"hi\"", text.GetProperty("text").GetString());
+            Assert.DoesNotContain("JSON visualizer", Names(text));
+
+            // A byte array: the picture it holds.
+            var image = await _app.InvokeAsync("od.debug.visualizer.inspect", $"System.Convert.FromBase64String(\"{png}\")", "Image visualizer");
+            Assert.True(image.GetProperty("success").GetBoolean(), image.ToString());
+            Assert.Contains("Collection visualizer", Names(image));
+            var size = image.GetProperty("rows")[0];
+            Assert.Equal(1, size.GetProperty("Width").GetInt32());
+            Assert.Equal(1, size.GetProperty("Height").GetInt32());
+            Assert.StartsWith("1 × 1 pixels", image.GetProperty("text").GetString());
+
+            // Bytes that are no picture say so.
+            var notImage = await _app.InvokeAsync("od.debug.visualizer.inspect", "System.Text.Encoding.UTF8.GetBytes(\"not a picture\")", "Image visualizer");
+            Assert.True(notImage.GetProperty("success").GetBoolean(), notImage.ToString());
+            Assert.Equal("These bytes are not an image that can be shown.", notImage.GetProperty("text").GetString());
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+        }
+    }
+
+    [Fact]
     public async Task SharpDbgVisualizers_OfferAndRenderTextXmlAndCollectionValues()
     {
         var program = ProgramPath;

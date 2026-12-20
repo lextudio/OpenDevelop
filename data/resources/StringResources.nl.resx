@@ -10395,6 +10395,27 @@ Druk op Esc om deze bewerking te annuleren.</value>
   <data name="Debugger.Visualizer.Text" xml:space="preserve">
     <value>Tekstvisualizer</value>
   </data>
+  <data name="Debugger.Visualizer.Json" xml:space="preserve">
+    <value>JSON-visualisatie</value>
+  </data>
+  <data name="Debugger.Visualizer.Image" xml:space="preserve">
+    <value>Afbeeldingsvisualisatie</value>
+  </data>
+  <data name="Debugger.Visualizer.Tree" xml:space="preserve">
+    <value>Structuur</value>
+  </data>
+  <data name="Debugger.Visualizer.FormattedText" xml:space="preserve">
+    <value>Tekst</value>
+  </data>
+  <data name="Debugger.Visualizer.CopyToClipboard" xml:space="preserve">
+    <value>Kopiëren naar klembord</value>
+  </data>
+  <data name="Debugger.Visualizer.ImageSize" xml:space="preserve">
+    <value>${Width} × ${Height} pixels, ${Bytes} bytes</value>
+  </data>
+  <data name="Debugger.Visualizer.NotAnImage" xml:space="preserve">
+    <value>Deze bytes vormen geen afbeelding die kan worden weergegeven.</value>
+  </data>
   <data name="Debugger.Visualizer.ObjectGraph" xml:space="preserve">
     <value>Objectgrafiekvisualizer</value>
   </data>

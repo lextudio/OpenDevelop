@@ -10392,6 +10392,27 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="Debugger.Visualizer.Text" xml:space="preserve">
     <value>Текстовый визуализатор</value>
   </data>
+  <data name="Debugger.Visualizer.Json" xml:space="preserve">
+    <value>Визуализатор JSON</value>
+  </data>
+  <data name="Debugger.Visualizer.Image" xml:space="preserve">
+    <value>Визуализатор изображений</value>
+  </data>
+  <data name="Debugger.Visualizer.Tree" xml:space="preserve">
+    <value>Дерево</value>
+  </data>
+  <data name="Debugger.Visualizer.FormattedText" xml:space="preserve">
+    <value>Текст</value>
+  </data>
+  <data name="Debugger.Visualizer.CopyToClipboard" xml:space="preserve">
+    <value>Копировать в буфер обмена</value>
+  </data>
+  <data name="Debugger.Visualizer.ImageSize" xml:space="preserve">
+    <value>${Width} × ${Height} пикс., ${Bytes} байт</value>
+  </data>
+  <data name="Debugger.Visualizer.NotAnImage" xml:space="preserve">
+    <value>Эти байты не являются изображением, которое можно показать.</value>
+  </data>
   <data name="Debugger.Visualizer.ObjectGraph" xml:space="preserve">
     <value>Визуализатор графа объектов</value>
   </data>
