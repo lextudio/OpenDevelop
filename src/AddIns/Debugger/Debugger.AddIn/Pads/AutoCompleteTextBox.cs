@@ -110,6 +110,9 @@ namespace Debugger.AddIn.Pads.Controls
 				if (e.Key == Key.Return) {
 					this.Text = this.editor.Text;
 					editor.SelectionStart = this.Text.Length;
+				} else {
+					// Escape cancels the edit: losing focus would otherwise commit what was typed (to the debuggee, for a value).
+					this.editor.Text = this.Text ?? string.Empty;
 				}
 				
 				e.Handled = true;

@@ -913,6 +913,33 @@ namespace Debugger.AddIn.Service.Dap
 			return variables;
 		}
 
+		/// <summary>
+		/// Sends "setVariable": gives the variable <paramref name="name"/> of the container <paramref name="variablesReference"/> (a scope
+		/// or an expanded value) the value of the expression <paramref name="value"/>, and returns the new value as the adapter shows it.
+		/// </summary>
+		public async Task<DapEvaluateResult> SetVariableAsync(int variablesReference, string name, string value)
+		{
+			if (client == null) {
+				throw new InvalidOperationException("Not connected to a debug adapter.");
+			}
+			JsonObject response = await client.SendRequestAsync("setVariable", new JsonObject {
+				["variablesReference"] = variablesReference,
+				["name"] = name,
+				["value"] = value
+			}).ConfigureAwait(false);
+			bool success = response?["success"] == null || response["success"].GetValue<bool>();
+			if (!success) {
+				string message = response?["message"] != null ? response["message"].GetValue<string>() : "Setting the value failed.";
+				throw new DapEvaluationException(message);
+			}
+			JsonObject body = response?["body"] as JsonObject;
+			return new DapEvaluateResult {
+				Value = body?["value"] != null ? body["value"].GetValue<string>() : value,
+				Type = body?["type"] != null ? body["type"].GetValue<string>() : null,
+				VariablesReference = body?["variablesReference"] != null ? body["variablesReference"].GetValue<int>() : 0
+			};
+		}
+
 		public async Task<DapEvaluateResult> EvaluateAsync(string expression, int? frameId, string context)
 		{
 			if (client == null) {
@@ -1605,6 +1632,7 @@ namespace Debugger.AddIn.Service.Dap
 				capabilities.SupportsHitConditionalBreakpoints = body["supportsHitConditionalBreakpoints"] != null && body["supportsHitConditionalBreakpoints"].GetValue<bool>();
 				capabilities.SupportsFunctionBreakpoints = body["supportsFunctionBreakpoints"] != null && body["supportsFunctionBreakpoints"].GetValue<bool>();
 				capabilities.SupportsLogPoints = body["supportsLogPoints"] != null && body["supportsLogPoints"].GetValue<bool>();
+				capabilities.SupportsSetVariable = body["supportsSetVariable"] != null && body["supportsSetVariable"].GetValue<bool>();
 			}
 			return capabilities;
 		}

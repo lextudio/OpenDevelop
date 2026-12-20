@@ -59,7 +59,7 @@
 					<DataTemplate>
 						<local:AutoCompleteTextBox
 							MinWidth="100"
-							Text="{Binding Node.Value}"
+							Text="{Binding Node.EditableValue}"
 							IsEditable="{Binding Node.CanSetValue}">
 							<local:AutoCompleteTextBox.ContextMenu>
 								<MultiBinding Converter="{StaticResource menuBuilder}">

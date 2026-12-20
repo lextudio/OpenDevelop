@@ -31,14 +31,22 @@ namespace Debugger.AddIn.TreeModel
 	/// Unlike the old ICorDebug-backed version, there is no live reflection over a client-side
 	/// type system: values, types and the "has children" flag all come pre-formatted from the
 	/// adapter (SharpDbg), and children are lazily fetched on demand via the DAP "variables"
-	/// request using <c>variablesReference</c>. This means several old features are gone:
-	/// live-writable values, DebuggerDisplayAttribute formatting, custom IEnumerable/IList
-	/// flattening, hex/decimal integer display options - the adapter decides how a value prints.
+	/// request using <c>variablesReference</c>. A local or parameter read from a scope can be given a new value with the DAP
+	/// "setVariable" request when the adapter supports it; members, <c>this</c> and watch expressions cannot (SharpDbg sets
+	/// stack variables only, and a watch would need "setExpression").
+	/// DebuggerDisplayAttribute formatting, custom IEnumerable/IList flattening and hex/decimal integer display options are the
+	/// adapter's: it decides how a value prints.
 	/// </summary>
 	public class ValueNode : TreeNode
 	{
 		int variablesReference;
 		string evaluateExpression;
+		/// <summary>The scope this variable was read from, for "setVariable"; 0 for anything that cannot be set.</summary>
+		readonly int containerReference;
+		readonly string variableName;
+
+		/// <summary>The last value change sent to the debuggee, for tests to wait on; null before any.</summary>
+		public System.Threading.Tasks.Task<bool> LastCommit { get; private set; }
 
 		public string FullText {
 			get { return this.Value; }
@@ -48,8 +56,21 @@ namespace Debugger.AddIn.TreeModel
 
 		/// <summary>Wraps an already-fetched DAP variable (used for locals/parameters/children).</summary>
 		public ValueNode(IImage image, DapVariableInfo variable)
+			: this(image, variable, 0)
+		{
+		}
+
+		/// <summary>
+		/// Wraps a local or parameter read from the scope <paramref name="containerReference"/>, so that its value can be edited when
+		/// the adapter supports "setVariable".
+		/// </summary>
+		public ValueNode(IImage image, DapVariableInfo variable, int containerReference)
 			: base(image, variable.Name, variable.Value ?? string.Empty, variable.Type ?? string.Empty, null)
 		{
+			this.containerReference = containerReference;
+			this.variableName = variable.Name;
+			this.CanSetValue = containerReference > 0 && variable.Name != "this"
+				&& WindowsDebugger.CurrentSession?.Capabilities?.SupportsSetVariable == true;
 			this.variablesReference = variable.VariablesReference;
 			this.evaluateExpression = !string.IsNullOrEmpty(variable.EvaluateName) ? variable.EvaluateName : variable.Name;
 			this.ContextMenuAddInTreeEntry = DebuggerExtension.ValueNodeMenu.AddInTreePath;
@@ -117,6 +138,43 @@ namespace Debugger.AddIn.TreeModel
 			return GetChildVariables().Select(v => (TreeNode)new ValueNode(SD.ResourceService.GetImage("Icons.16x16.Field"), v));
 		}
 
+		/// <summary>Sends a value typed in the Locals window to the debuggee and shows what the variable then holds.</summary>
+		protected override void CommitValue(string newValue)
+		{
+			if (!CanSetValue) {
+				return;
+			}
+			var session = WindowsDebugger.CurrentSession;
+			string oldValue = this.Value;
+			// Shown at once; replaced by the adapter's text of the value, or put back when the debuggee refuses it.
+			this.Value = newValue;
+			LastCommit = CommitAsync(session, newValue, oldValue);
+		}
+
+		async System.Threading.Tasks.Task<bool> CommitAsync(DapSession session, string newValue, string oldValue)
+		{
+			try {
+				if (session == null || !session.IsPaused) {
+					throw new GetValueException("Process is not paused");
+				}
+				var result = await session.SetVariableAsync(containerReference, variableName, newValue).ConfigureAwait(true);
+				this.Value = result.Value ?? newValue;
+				if (!string.IsNullOrEmpty(result.Type)) {
+					this.Type = result.Type;
+				}
+				this.variablesReference = result.VariablesReference;
+				this.GetChildren = variablesReference > 0 ? (System.Func<IEnumerable<TreeNode>>)LoadChildren : null;
+				UpdateVisualizerCommands();
+				// Other windows may show the same value, or an expression that reads it.
+				WindowsDebugger.RefreshPads();
+				return true;
+			} catch (System.Exception ex) {
+				this.Value = oldValue;
+				SD.MessageService.ShowWarning(ex.Message);
+				return false;
+			}
+		}
+
 		IEnumerable<DapVariableInfo> GetChildVariables()
 		{
 			var session = WindowsDebugger.CurrentSession;
@@ -163,7 +221,7 @@ namespace Debugger.AddIn.TreeModel
 				}
 				var variables = session.GetVariablesAsync(scope.VariablesReference).GetAwaiter().GetResult();
 				foreach (var variable in variables) {
-					yield return new ValueNode(SD.ResourceService.GetImage("Icons.16x16.Local"), variable);
+					yield return new ValueNode(SD.ResourceService.GetImage("Icons.16x16.Local"), variable, scope.VariablesReference);
 				}
 			}
 		}

@@ -276,7 +276,7 @@
 								Style="{StaticResource TextStyle}"
 								IsEnabled="{Binding CanSetValue}"
 								ContextMenuService.ShowOnDisabled="True"
-								Text="{Binding Value}">
+								Text="{Binding EditableValue}">
 								<TextBox.ContextMenu>
 									<MultiBinding Converter="{StaticResource menuBuilder}">
 										<Binding Path="ContextMenuAddInTreeEntry" />

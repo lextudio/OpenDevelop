@@ -33,6 +33,8 @@ namespace Debugger.AddIn.Service.Dap
 		public bool SupportsHitConditionalBreakpoints { get; set; }
 		public bool SupportsFunctionBreakpoints { get; set; }
 		public bool SupportsLogPoints { get; set; }
+		/// <summary>The adapter answers "setVariable": a local or parameter in the Locals window can be given a new value.</summary>
+		public bool SupportsSetVariable { get; set; }
 
 		public JsonObject Raw { get; set; }
 

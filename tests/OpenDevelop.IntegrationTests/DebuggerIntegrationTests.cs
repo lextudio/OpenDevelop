@@ -848,6 +848,40 @@ public sealed class DebuggerIntegrationTests
     }
 
     [Fact]
+    public async Task LocalsPad_EditsAValueInTheDebuggee()
+    {
+        var program = ProgramPath;
+        var callLine = FindLine(program, "var message = ComputeGreeting(\"World\");");
+        await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+        await _app.InvokeAsync("od.open-file", program);
+        await _app.InvokeAsync("od.debug.clear-breakpoints");
+        await _app.InvokeAsync("od.debug.set-breakpoint", program, callLine);
+        try
+        {
+            var start = await _app.InvokeAsync("od.debug.start", _app.DebugTestProjectPath, true, 45);
+            Assert.True(start.GetProperty("stopped").GetBoolean(), start.ToString());
+
+            // Typed into the Locals window's value cell, as the user does: the debuggee's variable changes (DAP setVariable).
+            var set = await _app.InvokeAsync("od.debug.locals-pad.set-value", "answer", "40 + 2 * 3");
+            Assert.True(set.GetProperty("success").GetBoolean(), set.ToString());
+            Assert.Equal("46", set.GetProperty("Value").GetString());
+            Assert.Equal("46", set.GetProperty("EditableValue").GetString());
+            var read = await _app.InvokeAsync("od.debug.evaluate", "answer");
+            Assert.Equal("46", read.GetProperty("Value").GetString());
+
+            // A value the debuggee refuses leaves the variable as it was.
+            var refused = await _app.InvokeAsync("od.debug.locals-pad.set-value", "answer", "\"not a number\"");
+            Assert.False(refused.GetProperty("success").GetBoolean(), refused.ToString());
+            Assert.Equal("46", refused.GetProperty("EditableValue").GetString());
+            Assert.Equal("46", (await _app.InvokeAsync("od.debug.evaluate", "answer")).GetProperty("Value").GetString());
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+        }
+    }
+
+    [Fact]
     public async Task StepIntoAndStepOver_UpdateCurrentFrameAndLocals()
     {
         var program = ProgramPath;

@@ -78,11 +78,30 @@ namespace Debugger.AddIn.TreeModel
 				if (this.value != value) {
 					this.value = value;
 					OnPropertyChanged("Value");
+					OnPropertyChanged("EditableValue");
 				}
 			}
 		}
 		
 		public bool CanSetValue { get; set; }
+
+		/// <summary>
+		/// What an editor of the value binds to: reads <see cref="Value"/>, and a change made there goes to <see cref="CommitValue"/>,
+		/// which a node whose value can be set in the debuggee overrides.
+		/// </summary>
+		public string EditableValue {
+			get { return this.Value; }
+			set {
+				if (value != this.Value)
+					CommitValue(value);
+			}
+		}
+
+		/// <summary>Takes a value typed by the user. By default only the node shows it.</summary>
+		protected virtual void CommitValue(string newValue)
+		{
+			this.Value = newValue;
+		}
 		
 		public string Type {
 			get {

@@ -120,6 +120,24 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			}
 		}
 
+		/// <summary>
+		/// What "od.debug.locals-pad.set-value" does: types <paramref name="value"/> into the value cell of the local
+		/// <paramref name="name"/>, as the user does, and waits for the debuggee's answer.
+		/// </summary>
+		public async Task<object> SetValueAsync(string name, string value)
+		{
+			await RefreshPadAsync().ConfigureAwait(true);
+			var node = this.Items.OfType<SharpTreeNodeAdapter>().Select(n => n.Node).FirstOrDefault(n => n.Name == name);
+			if (node == null)
+				return new { success = false, error = "No local named " + name };
+			if (!node.CanSetValue)
+				return new { success = false, error = name + " cannot be edited", node.Value };
+			node.EditableValue = value;
+			bool committed = node is ValueNode valueNode && valueNode.LastCommit != null && await valueNode.LastCommit.ConfigureAwait(true);
+			// EditableValue is what the value cell shows.
+			return new { success = committed, node.Value, node.EditableValue, node.Type };
+		}
+
 		/// <summary>What "od.debug.pad-snapshot" reports.</summary>
 		public async Task<IEnumerable<object>> GetSnapshotAsync()
 		{
