@@ -6021,6 +6021,18 @@ Shows the full callstack of the error.</comment>
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>Delete all breakpoints</value>
   </data>
+  <data name="MainWindow.Windows.Debug.QuickWatch" xml:space="preserve">
+    <value>QuickWatch…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.QuickWatch.Title" xml:space="preserve">
+    <value>QuickWatch</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.QuickWatch.Expression" xml:space="preserve">
+    <value>Expression:</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.QuickWatch.Reevaluate" xml:space="preserve">
+    <value>Reevaluate</value>
+  </data>
   <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint" xml:space="preserve">
     <value>New Function Breakpoint…</value>
   </data>

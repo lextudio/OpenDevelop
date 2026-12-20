@@ -113,6 +113,44 @@ namespace Debugger.AddIn
 		}
 	}
 
+	/// <summary>
+	/// Debug &gt; QuickWatch (Shift+F9): evaluates the editor's selection, or the word at the caret, in a window of its own.
+	/// </summary>
+	[Contribution]
+	public sealed class QuickWatchCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.QuickWatch}") {
+			Placements = [CommandPlacement.KnownPlacements.DebugMenu, CommandPlacement.KnownPlacements.TextEditorContextMenu],
+			Icon = "Icons.16x16.WatchAdd",
+			Order = 29,
+			VisibleWhen = DebuggerExtension.Debugging,
+			EnabledWhen = DebuggerExtension.Paused,
+			Shortcut = new CommandShortcut(ModifierKey.Shift, "F9"),
+		};
+
+		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		{
+			var view = await Extensibility.Editor().GetActiveTextViewAsync(context, cancellationToken);
+			string expression = view == null ? string.Empty : ExpressionAt(view);
+			await DebuggerExtension.OnMainThread(() => QuickWatchWindow.Open(expression));
+		}
+
+		/// <summary>The view's selected text, or else the identifier at its caret (dots included, so <c>a.b</c> stays whole).</summary>
+		internal static string ExpressionAt(TextViewSnapshot view)
+		{
+			if (!view.Selection.IsEmpty)
+				return view.Selection.GetText(view.Document).Trim();
+			string text = view.Document.Text;
+			static bool IsPart(char c) => char.IsLetterOrDigit(c) || c == '_' || c == '.' || c == '@';
+			int start = view.CaretOffset, end = view.CaretOffset;
+			while (start > 0 && IsPart(text[start - 1]))
+				start--;
+			while (end < text.Length && IsPart(text[end]))
+				end++;
+			return text.Substring(start, end - start).Trim('.');
+		}
+	}
+
 	/// <summary>Debug &gt; Add Watch Expression: adds the editor's selected text to the Watch pad.</summary>
 	[Contribution]
 	public sealed class AddWatchExpressionCommand : Command

@@ -8322,6 +8322,18 @@ Bu eklenti askıdayken çalışmayı durduracaklar! Devam etmek istediğinizden 
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>Tüm kesme noktalarını sil</value>
   </data>
+  <data name="MainWindow.Windows.Debug.QuickWatch" xml:space="preserve">
+    <value>Hızlı İzleme…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.QuickWatch.Title" xml:space="preserve">
+    <value>Hızlı İzleme</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.QuickWatch.Expression" xml:space="preserve">
+    <value>İfade:</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.QuickWatch.Reevaluate" xml:space="preserve">
+    <value>Yeniden değerlendir</value>
+  </data>
   <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint" xml:space="preserve">
     <value>Yeni İşlev Kesme Noktası…</value>
   </data>

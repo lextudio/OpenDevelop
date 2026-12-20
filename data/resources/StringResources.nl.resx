@@ -8176,6 +8176,18 @@ Ze werken niet meer zolang deze invoegtoepassing is onderbroken! Weet u zeker da
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>Alle breekpunten verwijderen</value>
   </data>
+  <data name="MainWindow.Windows.Debug.QuickWatch" xml:space="preserve">
+    <value>Snel controleren…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.QuickWatch.Title" xml:space="preserve">
+    <value>Snel controleren</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.QuickWatch.Expression" xml:space="preserve">
+    <value>Expressie:</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.QuickWatch.Reevaluate" xml:space="preserve">
+    <value>Opnieuw evalueren</value>
+  </data>
   <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint" xml:space="preserve">
     <value>Nieuw functieonderbrekingspunt…</value>
   </data>

@@ -8432,6 +8432,18 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>Supprimer tous les points d'arrêt</value>
   </data>
+  <data name="MainWindow.Windows.Debug.QuickWatch" xml:space="preserve">
+    <value>Espion express…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.QuickWatch.Title" xml:space="preserve">
+    <value>Espion express</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.QuickWatch.Expression" xml:space="preserve">
+    <value>Expression :</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.QuickWatch.Reevaluate" xml:space="preserve">
+    <value>Réévaluer</value>
+  </data>
   <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint" xml:space="preserve">
     <value>Nouveau point d'arrêt de fonction…</value>
   </data>

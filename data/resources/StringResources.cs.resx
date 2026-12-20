@@ -7869,6 +7869,18 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce jazyk
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>Odstranit všechny body přerušení</value>
   </data>
+  <data name="MainWindow.Windows.Debug.QuickWatch" xml:space="preserve">
+    <value>Rychlé kukátko…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.QuickWatch.Title" xml:space="preserve">
+    <value>Rychlé kukátko</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.QuickWatch.Expression" xml:space="preserve">
+    <value>Výraz:</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.QuickWatch.Reevaluate" xml:space="preserve">
+    <value>Znovu vyhodnotit</value>
+  </data>
   <data name="MainWindow.Windows.Debug.NewFunctionBreakpoint" xml:space="preserve">
     <value>Nová zarážka funkce…</value>
   </data>

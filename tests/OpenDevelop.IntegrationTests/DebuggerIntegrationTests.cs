@@ -917,6 +917,54 @@ public sealed class DebuggerIntegrationTests
     }
 
     [Fact]
+    public async Task QuickWatch_EvaluatesTheWordAtTheCaret_AndAddsItToTheWatchWindow()
+    {
+        var program = ProgramPath;
+        var callLine = FindLine(program, "var message = ComputeGreeting(\"World\");");
+        await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+        await _app.InvokeAsync("od.open-file", program);
+        await _app.InvokeAsync("od.debug.clear-breakpoints");
+        await _app.InvokeAsync("od.debug.set-breakpoint", program, callLine);
+        try
+        {
+            var start = await _app.InvokeAsync("od.debug.start", _app.DebugTestProjectPath, true, 45);
+            Assert.True(start.GetProperty("stopped").GetBoolean(), start.ToString());
+
+            // Caret inside "numbers", then Debug > QuickWatch (Shift+F9).
+            await _app.InvokeAsync("od.open-file", program);
+            var text = File.ReadAllText(program);
+            int offset = text.IndexOf("var numbers", StringComparison.Ordinal) + "var num".Length;
+            var caret = await _app.InvokeAsync("od.editor.select", offset, 0);
+            Assert.True(caret.GetProperty("success").GetBoolean(), caret.ToString());
+            // The command is enabled once the IDE's context says the program is paused.
+            JsonElement ran = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                ran = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Debug", "Debugger.AddIn.QuickWatchCommand");
+                return ran.TryGetProperty("ran", out var r) && r.GetBoolean();
+            }, TimeSpan.FromSeconds(30)), "QuickWatch did not run: " + ran);
+            JsonElement state = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                (state = await _app.InvokeAsync("od.debug.quickwatch")).GetProperty("open").GetBoolean(), TimeSpan.FromSeconds(10)), "QuickWatch did not open.");
+            Assert.Equal("numbers", state.GetProperty("expression").GetString());
+            Assert.Contains("int[]", state.GetProperty("value").GetProperty("Type").GetString());
+            Assert.True(state.GetProperty("value").GetProperty("HasChildren").GetBoolean(), state.ToString());
+
+            // Another expression, Reevaluate, then Add Watch.
+            state = await _app.InvokeAsync("od.debug.quickwatch", "set", "answer + 1");
+            Assert.Equal("43", state.GetProperty("value").GetProperty("Value").GetString());
+            await _app.InvokeAsync("od.debug.quickwatch", "add-watch");
+            var watch = await _app.InvokeAsync("od.debug.pad-snapshot", "WatchPad");
+            Assert.Contains(watch.GetProperty("items").EnumerateArray(), i => i.GetProperty("Name").GetString() == "answer + 1");
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.quickwatch", "close");
+            await _app.InvokeAsync("od.debug.stop");
+        }
+    }
+
+    [Fact]
     public async Task StepIntoAndStepOver_UpdateCurrentFrameAndLocals()
     {
         var program = ProgramPath;

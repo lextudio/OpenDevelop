@@ -42,6 +42,31 @@ namespace Debugger.AddIn
 		public static async Task<string> SetLocalValueAsync(string name, string value)
 			=> JsonSerializer.Serialize(await LocalVarPadViewModel.Instance.SetValueAsync(name, value));
 
+		[DevFlowAction("od.debug.quickwatch", Description = "The QuickWatch window, a window outside the UI tree. command: state (the expression and the value), set (type value as the expression and press Reevaluate), add-watch (press Add Watch), close")]
+		public static string QuickWatch(string command = "state", string value = "")
+		{
+			var window = QuickWatchWindow.Current;
+			if (window == null)
+				return JsonSerializer.Serialize(new { success = command == "state", open = false });
+			switch (command) {
+				case "set":
+					window.Expression = value;
+					window.Reevaluate();
+					break;
+				case "add-watch":
+					window.AddWatch();
+					break;
+				case "close":
+					window.Close();
+					return JsonSerializer.Serialize(new { success = true, open = false });
+			}
+			var node = window.Value;
+			return JsonSerializer.Serialize(new {
+				success = true, open = true, expression = window.Expression,
+				value = node == null ? null : new { node.Name, node.Value, node.Type, HasChildren = node.HasChildren }
+			});
+		}
+
 		[DevFlowAction("od.debug.pad-snapshot", Description = "The current items of a debugger tool window (its class name: BreakPointsPad, CallStackPad, LoadedModulesPad, ThreadsPad, LocalVarPad or WatchPad), refreshed first; the window need not be shown")]
 		public static async Task<string> GetPadSnapshotAsync(string padName)
 		{
