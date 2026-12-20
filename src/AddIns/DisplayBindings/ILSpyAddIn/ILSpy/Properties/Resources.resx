@@ -1252,4 +1252,47 @@ Do you want to continue?</value>
   <data name="SearchMode_Namespace" xml:space="preserve">
     <value>Namespace</value>
   </data>
+  <data name="Analyzer_AppliedTo" xml:space="preserve">
+    <value>Applied To</value>
+  </data>
+  <data name="Analyzer_ImplementedBy" xml:space="preserve">
+    <value>Implemented By</value>
+  </data>
+  <data name="Analyzer_OverriddenBy" xml:space="preserve">
+    <value>Overridden By</value>
+  </data>
+  <data name="Analyzer_AssignedBy" xml:space="preserve">
+    <value>Assigned By</value>
+  </data>
+  <data name="Analyzer_ReadBy" xml:space="preserve">
+    <value>Read By</value>
+  </data>
+  <data name="Analyzer_AddressTakenBy" xml:space="preserve">
+    <value>Address Taken By</value>
+  </data>
+  <data name="Analyzer_Implements" xml:space="preserve">
+    <value>Implements</value>
+  </data>
+  <data name="Analyzer_Overrides" xml:space="preserve">
+    <value>Overrides</value>
+  </data>
+  <data name="Analyzer_UsedBy" xml:space="preserve">
+    <value>Used By</value>
+  </data>
+  <data name="Analyzer_Uses" xml:space="preserve">
+    <value>Uses</value>
+  </data>
+  <data name="Analyzer_ExposedBy" xml:space="preserve">
+    <value>Exposed By</value>
+  </data>
+  <data name="Analyzer_ExtensionMethods" xml:space="preserve">
+    <value>Extension Methods</value>
+  </data>
+  <data name="Analyzer_InstantiatedBy" xml:space="preserve">
+    <value>Instantiated By</value>
+  </data>
+  <data name="AnalyzerResultCount" xml:space="preserve">
+    <value>{0} ({1} in {2}ms)</value>
+    <comment>An analyzer group with its result count and search time: {0} its name, {1} the count, {2} the milliseconds.</comment>
+  </data>
 </root>

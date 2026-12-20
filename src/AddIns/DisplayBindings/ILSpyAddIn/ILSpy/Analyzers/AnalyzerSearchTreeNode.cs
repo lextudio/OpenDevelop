@@ -44,8 +44,18 @@ namespace ICSharpCode.ILSpy.Analyzers
 			this.analyzerHeader = analyzerHeader;
 		}
 
-		public override object Text => analyzerHeader
-			+ (Children.Count > 0 && !threading.IsRunning ? " (" + Children.Count + " in " + threading.EllapsedMilliseconds + "ms)" : "");
+		public override object Text => Children.Count > 0 && !threading.IsRunning
+			? string.Format(Properties.Resources.ResourceManager.GetString("AnalyzerResultCount") ?? "{0} ({1} in {2}ms)",
+				LocalizedHeader(analyzerHeader), Children.Count, threading.EllapsedMilliseconds)
+			: LocalizedHeader(analyzerHeader);
+
+		/// <summary>
+		/// The analyzers' headers are English constants of ILSpyX's [ExportAnalyzer] attributes; this add-in's resources
+		/// translate the known ones (Analyzer_UsedBy for "Used By"). An unknown header shows as it is.
+		/// </summary>
+		internal static string LocalizedHeader(string header)
+			=> header == null ? null
+				: Properties.Resources.ResourceManager.GetString("Analyzer_" + header.Replace(" ", "")) ?? header;
 
 		public override object Icon => Images.Search;
 

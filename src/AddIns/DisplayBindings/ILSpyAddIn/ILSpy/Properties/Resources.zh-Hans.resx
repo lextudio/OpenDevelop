@@ -1250,4 +1250,46 @@
   <data name="SearchMode_Namespace" xml:space="preserve">
     <value>命名空间</value>
   </data>
+  <data name="Analyzer_AppliedTo" xml:space="preserve">
+    <value>应用于</value>
+  </data>
+  <data name="Analyzer_ImplementedBy" xml:space="preserve">
+    <value>被以下项实现</value>
+  </data>
+  <data name="Analyzer_OverriddenBy" xml:space="preserve">
+    <value>被以下项重写</value>
+  </data>
+  <data name="Analyzer_AssignedBy" xml:space="preserve">
+    <value>被以下项赋值</value>
+  </data>
+  <data name="Analyzer_ReadBy" xml:space="preserve">
+    <value>被以下项读取</value>
+  </data>
+  <data name="Analyzer_AddressTakenBy" xml:space="preserve">
+    <value>被以下项取地址</value>
+  </data>
+  <data name="Analyzer_Implements" xml:space="preserve">
+    <value>实现</value>
+  </data>
+  <data name="Analyzer_Overrides" xml:space="preserve">
+    <value>重写</value>
+  </data>
+  <data name="Analyzer_UsedBy" xml:space="preserve">
+    <value>被以下项使用</value>
+  </data>
+  <data name="Analyzer_Uses" xml:space="preserve">
+    <value>使用</value>
+  </data>
+  <data name="Analyzer_ExposedBy" xml:space="preserve">
+    <value>被以下项公开</value>
+  </data>
+  <data name="Analyzer_ExtensionMethods" xml:space="preserve">
+    <value>扩展方法</value>
+  </data>
+  <data name="Analyzer_InstantiatedBy" xml:space="preserve">
+    <value>被以下项实例化</value>
+  </data>
+  <data name="AnalyzerResultCount" xml:space="preserve">
+    <value>{0}（{1} 项，用时 {2} 毫秒）</value>
+  </data>
 </root>

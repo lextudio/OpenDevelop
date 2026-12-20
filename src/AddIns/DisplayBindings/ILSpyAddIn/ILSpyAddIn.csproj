@@ -233,10 +233,32 @@
          which the ResourceManager never asks for, and every ILSpy string stays English.
          zh-Hans is upstream ILSpy's last translation (icsharpcode/ILSpy 0167489f44, since removed
          there) plus the keys added after it; zh-Hant is converted from it (OpenCC s2twp, with
-         OpenDevelop's terms: 組件, 清單, 執行階段). -->
+         OpenDevelop's terms: 組件, 清單, 執行階段). The other 19 UI
+         languages are AI translations following Microsoft's terms and the IDE's own StringResources.<culture>.resx.
+         Culture and LogicalName use .NET's canonical culture name (es-MX, pt-BR for the IDE's es-mx, pt-br): the
+         satellite folder and the manifest name are looked up by CultureInfo.Name, case-sensitively on Linux. -->
     <EmbeddedResource Remove="ILSpy\Properties\Resources.*.resx" />
     <EmbeddedResource Include="ILSpy\Properties\Resources.zh-Hans.resx" LogicalName="ICSharpCode.ILSpy.Properties.Resources.zh-Hans.resources" WithCulture="true" Culture="zh-Hans" DependentUpon="Resources.resx" />
     <EmbeddedResource Include="ILSpy\Properties\Resources.zh-Hant.resx" LogicalName="ICSharpCode.ILSpy.Properties.Resources.zh-Hant.resources" WithCulture="true" Culture="zh-Hant" DependentUpon="Resources.resx" />
+    <EmbeddedResource Include="ILSpy\Properties\Resources.cs.resx" LogicalName="ICSharpCode.ILSpy.Properties.Resources.cs.resources" WithCulture="true" Culture="cs" DependentUpon="Resources.resx" />
+    <EmbeddedResource Include="ILSpy\Properties\Resources.de.resx" LogicalName="ICSharpCode.ILSpy.Properties.Resources.de.resources" WithCulture="true" Culture="de" DependentUpon="Resources.resx" />
+    <EmbeddedResource Include="ILSpy\Properties\Resources.es.resx" LogicalName="ICSharpCode.ILSpy.Properties.Resources.es.resources" WithCulture="true" Culture="es" DependentUpon="Resources.resx" />
+    <EmbeddedResource Include="ILSpy\Properties\Resources.es-mx.resx" LogicalName="ICSharpCode.ILSpy.Properties.Resources.es-MX.resources" WithCulture="true" Culture="es-MX" DependentUpon="Resources.resx" />
+    <EmbeddedResource Include="ILSpy\Properties\Resources.fi.resx" LogicalName="ICSharpCode.ILSpy.Properties.Resources.fi.resources" WithCulture="true" Culture="fi" DependentUpon="Resources.resx" />
+    <EmbeddedResource Include="ILSpy\Properties\Resources.fr.resx" LogicalName="ICSharpCode.ILSpy.Properties.Resources.fr.resources" WithCulture="true" Culture="fr" DependentUpon="Resources.resx" />
+    <EmbeddedResource Include="ILSpy\Properties\Resources.hu.resx" LogicalName="ICSharpCode.ILSpy.Properties.Resources.hu.resources" WithCulture="true" Culture="hu" DependentUpon="Resources.resx" />
+    <EmbeddedResource Include="ILSpy\Properties\Resources.it.resx" LogicalName="ICSharpCode.ILSpy.Properties.Resources.it.resources" WithCulture="true" Culture="it" DependentUpon="Resources.resx" />
+    <EmbeddedResource Include="ILSpy\Properties\Resources.ja.resx" LogicalName="ICSharpCode.ILSpy.Properties.Resources.ja.resources" WithCulture="true" Culture="ja" DependentUpon="Resources.resx" />
+    <EmbeddedResource Include="ILSpy\Properties\Resources.ko.resx" LogicalName="ICSharpCode.ILSpy.Properties.Resources.ko.resources" WithCulture="true" Culture="ko" DependentUpon="Resources.resx" />
+    <EmbeddedResource Include="ILSpy\Properties\Resources.nl.resx" LogicalName="ICSharpCode.ILSpy.Properties.Resources.nl.resources" WithCulture="true" Culture="nl" DependentUpon="Resources.resx" />
+    <EmbeddedResource Include="ILSpy\Properties\Resources.no.resx" LogicalName="ICSharpCode.ILSpy.Properties.Resources.no.resources" WithCulture="true" Culture="no" DependentUpon="Resources.resx" />
+    <EmbeddedResource Include="ILSpy\Properties\Resources.pl.resx" LogicalName="ICSharpCode.ILSpy.Properties.Resources.pl.resources" WithCulture="true" Culture="pl" DependentUpon="Resources.resx" />
+    <EmbeddedResource Include="ILSpy\Properties\Resources.pt.resx" LogicalName="ICSharpCode.ILSpy.Properties.Resources.pt.resources" WithCulture="true" Culture="pt" DependentUpon="Resources.resx" />
+    <EmbeddedResource Include="ILSpy\Properties\Resources.pt-br.resx" LogicalName="ICSharpCode.ILSpy.Properties.Resources.pt-BR.resources" WithCulture="true" Culture="pt-BR" DependentUpon="Resources.resx" />
+    <EmbeddedResource Include="ILSpy\Properties\Resources.ro.resx" LogicalName="ICSharpCode.ILSpy.Properties.Resources.ro.resources" WithCulture="true" Culture="ro" DependentUpon="Resources.resx" />
+    <EmbeddedResource Include="ILSpy\Properties\Resources.ru.resx" LogicalName="ICSharpCode.ILSpy.Properties.Resources.ru.resources" WithCulture="true" Culture="ru" DependentUpon="Resources.resx" />
+    <EmbeddedResource Include="ILSpy\Properties\Resources.sv.resx" LogicalName="ICSharpCode.ILSpy.Properties.Resources.sv.resources" WithCulture="true" Culture="sv" DependentUpon="Resources.resx" />
+    <EmbeddedResource Include="ILSpy\Properties\Resources.tr.resx" LogicalName="ICSharpCode.ILSpy.Properties.Resources.tr.resources" WithCulture="true" Culture="tr" DependentUpon="Resources.resx" />
 
     <!-- Root-level supporting files (excluding App/MainWindow/AboutPage/Program). -->
     <!-- ILSpyTraceListener.cs excluded: only used by App.xaml.cs (excluded) and CustomDialog.cs
