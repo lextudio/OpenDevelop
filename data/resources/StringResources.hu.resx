@@ -7672,6 +7672,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
     <value>Futtatás idáig</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ClearAllDataTips" xml:space="preserve">
+    <value>Összes adattipp törlése</value>
+  </data>
   <data name="MainWindow.Windows.Debug.PerfTip" xml:space="preserve">
     <value>≤ ${Milliseconds} ms telt el</value>
   </data>
@@ -10428,6 +10431,12 @@ Az Esc megnyomásával megszakítja a műveletet.</value>
   </data>
   <data name="Debugger.Tooltip.Text" xml:space="preserve">
     <value>Szöveg</value>
+  </data>
+  <data name="Debugger.Tooltip.PinToSource" xml:space="preserve">
+    <value>Rögzítés a forráshoz</value>
+  </data>
+  <data name="Debugger.Tooltip.Unpin" xml:space="preserve">
+    <value>Rögzítés feloldása</value>
   </data>
   <data name="AspNetMvc.AddController.Title" xml:space="preserve">
     <value>Vezérlő hozzáadása</value>

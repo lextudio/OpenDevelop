@@ -92,6 +92,29 @@ namespace Debugger.AddIn.Tooltips
 			}
 		}
 		
+		(string FileName, int Line, string Expression)? pinTarget;
+
+		/// <summary>Where the expression this tip shows sits in source; set, the tip offers to pin it there.</summary>
+		public (string FileName, int Line, string Expression)? PinTarget {
+			get => pinTarget;
+			set {
+				pinTarget = value;
+				PinButton.Visibility = value != null ? Visibility.Visible : Visibility.Collapsed;
+			}
+		}
+
+		void PinButton_Click(object sender, RoutedEventArgs e)
+		{
+			if (pinTarget is not { } target)
+				return;
+			PinnedDataTips.Add(target.FileName, target.Line, target.Expression);
+			PinnedDataTipView.Update();
+			IsOpen = false;
+		}
+
+		/// <summary>Presses the pin button, as a click on it does (for tests: the tip is a popup outside the UI tree).</summary>
+		internal void PressPin() => PinButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+
 		bool ITooltip.CloseWhenMouseMovesAway {
 			get {
 				return this.ChildTooltip == null;

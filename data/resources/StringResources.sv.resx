@@ -3978,6 +3978,9 @@ Gå till 'Inställningar-&gt;Visuell stil' och ändra den nuvarande språkmiljö
   <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
     <value>Kör hit</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ClearAllDataTips" xml:space="preserve">
+    <value>Rensa alla datatips</value>
+  </data>
   <data name="MainWindow.Windows.Debug.PerfTip" xml:space="preserve">
     <value>≤ ${Milliseconds} ms förflutit</value>
   </data>
@@ -10431,6 +10434,12 @@ Tryck på Esc för att avbryta åtgärden.</value>
   </data>
   <data name="Debugger.Tooltip.Text" xml:space="preserve">
     <value>Text</value>
+  </data>
+  <data name="Debugger.Tooltip.PinToSource" xml:space="preserve">
+    <value>Fäst vid källa</value>
+  </data>
+  <data name="Debugger.Tooltip.Unpin" xml:space="preserve">
+    <value>Lossa</value>
   </data>
   <data name="AspNetMvc.AddController.Title" xml:space="preserve">
     <value>Lägg till styrenhet</value>

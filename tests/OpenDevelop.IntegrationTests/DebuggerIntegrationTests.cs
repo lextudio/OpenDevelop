@@ -1016,6 +1016,66 @@ public sealed class DebuggerIntegrationTests
     }
 
     [Fact]
+    public async Task PinnedDataTips_StayOnTheirLines_AndFollowEachStop()
+    {
+        var program = ProgramPath;
+        var answerLine = FindLine(program, "var answer = 42;");
+        var callLine = FindLine(program, "var message = ComputeGreeting(\"World\");");
+        await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+        await _app.InvokeAsync("od.open-file", program);
+        await _app.InvokeAsync("od.debug.clear-breakpoints");
+        await _app.InvokeAsync("od.debug.pinned-datatips", "clear");
+        await _app.InvokeAsync("od.debug.set-breakpoint", program, callLine);
+        try
+        {
+            var start = await _app.InvokeAsync("od.debug.start", _app.DebugTestProjectPath, true, 45);
+            Assert.True(start.GetProperty("stopped").GetBoolean(), start.ToString());
+            static string[] Shown(JsonElement r) => r.GetProperty("shown").EnumerateArray().Select(t => t.GetProperty("Text").GetString()!).ToArray();
+
+            // The data tip of "answer", pinned: it stays at the end of its line with the value.
+            var pins = await _app.InvokeAsync("od.debug.pinned-datatips", "pin-from-tooltip", program, answerLine, "answer");
+            Assert.Equal(new[] { "answer = 42" }, Shown(pins));
+            pins = await _app.InvokeAsync("od.debug.pinned-datatips", "pin-from-tooltip", program, callLine, "message");
+            Assert.Equal(new[] { "answer = 42", "message = null" }, Shown(pins));
+
+            // Read again at the next stop.
+            await _app.InvokeAsync("od.debug.step-over");
+            JsonElement after = default;
+            for (int i = 0; i < 20; i++)
+            {
+                after = await _app.InvokeAsync("od.debug.pinned-datatips");
+                if (Shown(after).Contains("message = \"Hello, World!\""))
+                    break;
+                await Task.Delay(250);
+            }
+            Assert.Equal(new[] { "answer = 42", "message = \"Hello, World!\"" }, Shown(after));
+
+            // Its button unpins one; the others stay for the next debugging session.
+            pins = await _app.InvokeAsync("od.debug.pinned-datatips", "unpin", "", 0, "answer");
+            Assert.Equal(new[] { "message" }, pins.GetProperty("pins").EnumerateArray().Select(p => p.GetProperty("Expression").GetString()).ToArray());
+            await _app.InvokeAsync("od.debug.stop");
+            pins = await _app.InvokeAsync("od.debug.pinned-datatips");
+            Assert.Empty(Shown(pins));
+            start = await _app.InvokeAsync("od.debug.start", _app.DebugTestProjectPath, true, 45);
+            Assert.True(start.GetProperty("stopped").GetBoolean(), start.ToString());
+            pins = await _app.InvokeAsync("od.debug.pinned-datatips");
+            Assert.Equal(new[] { "message = null" }, Shown(pins));
+
+            // Debug > Clear All DataTips.
+            var cleared = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Debug", "Debugger.AddIn.ClearAllDataTipsCommand");
+            Assert.True(cleared.GetProperty("ran").GetBoolean(), cleared.ToString());
+            pins = await _app.InvokeAsync("od.debug.pinned-datatips");
+            Assert.Empty(pins.GetProperty("pins").EnumerateArray());
+            Assert.Empty(Shown(pins));
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.pinned-datatips", "clear");
+            await _app.InvokeAsync("od.debug.stop");
+        }
+    }
+
+    [Fact]
     public async Task PerfTip_ShowsTheTimeAStepTook_AtTheEndOfTheLine()
     {
         var program = ProgramPath;

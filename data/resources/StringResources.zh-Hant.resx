@@ -5127,6 +5127,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
     <value>執行到這裡</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ClearAllDataTips" xml:space="preserve">
+    <value>清除所有資料提示</value>
+  </data>
   <data name="MainWindow.Windows.Debug.PerfTip" xml:space="preserve">
     <value>經過時間 ≤ ${Milliseconds} 毫秒</value>
   </data>
@@ -10219,6 +10222,12 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   </data>
   <data name="Debugger.Tooltip.Text" xml:space="preserve">
     <value>文字</value>
+  </data>
+  <data name="Debugger.Tooltip.PinToSource" xml:space="preserve">
+    <value>釘選至原始檔</value>
+  </data>
+  <data name="Debugger.Tooltip.Unpin" xml:space="preserve">
+    <value>取消釘選</value>
   </data>
   <data name="AspNetMvc.AddController.Title" xml:space="preserve">
     <value>新增控制器</value>

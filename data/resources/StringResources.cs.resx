@@ -7848,6 +7848,9 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce jazyk
   <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
     <value>Spustit provádění sem</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ClearAllDataTips" xml:space="preserve">
+    <value>Vymazat všechny datové tipy</value>
+  </data>
   <data name="MainWindow.Windows.Debug.PerfTip" xml:space="preserve">
     <value>≤ ${Milliseconds} ms uplynulo</value>
   </data>
@@ -10415,6 +10418,12 @@ Esc tuto operaci zrušíte.</value>
   </data>
   <data name="Debugger.Tooltip.Text" xml:space="preserve">
     <value>Text</value>
+  </data>
+  <data name="Debugger.Tooltip.PinToSource" xml:space="preserve">
+    <value>Připnout ke zdroji</value>
+  </data>
+  <data name="Debugger.Tooltip.Unpin" xml:space="preserve">
+    <value>Odepnout</value>
   </data>
   <data name="AspNetMvc.AddController.Title" xml:space="preserve">
     <value>Přidat kontroler</value>

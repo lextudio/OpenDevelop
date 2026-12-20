@@ -5616,6 +5616,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
     <value>Esegui fino a qui</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ClearAllDataTips" xml:space="preserve">
+    <value>Cancella tutti i suggerimenti dati</value>
+  </data>
   <data name="MainWindow.Windows.Debug.PerfTip" xml:space="preserve">
     <value>≤ ${Milliseconds} ms trascorsi</value>
   </data>
@@ -10437,6 +10440,12 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   </data>
   <data name="Debugger.Tooltip.Text" xml:space="preserve">
     <value>Testo</value>
+  </data>
+  <data name="Debugger.Tooltip.PinToSource" xml:space="preserve">
+    <value>Aggiungi all’origine</value>
+  </data>
+  <data name="Debugger.Tooltip.Unpin" xml:space="preserve">
+    <value>Rimuovi</value>
   </data>
   <data name="AspNetMvc.AddController.Title" xml:space="preserve">
     <value>Aggiungi controller</value>

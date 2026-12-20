@@ -719,6 +719,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			TargetsChanged?.Invoke();
 			RefreshPads();
 			RunToClick.Update();
+			Debugger.AddIn.Tooltips.PinnedDataTipView.Update();
 		}
 
 		/// <summary>Moves on to a program that stopped while another was in use, if that one is not any more.</summary>
@@ -1803,7 +1804,9 @@ namespace ICSharpCode.SharpDevelop.Services
 				var node = new Debugger.AddIn.TreeModel.ValueNode(null, word, word);
 				if (node.ErrorMessage != null)
 					return;
-				e.SetToolTip(new Debugger.AddIn.Tooltips.DebuggerTooltipControl(node));
+				e.SetToolTip(new Debugger.AddIn.Tooltips.DebuggerTooltipControl(node) {
+					PinTarget = e.Editor.FileName == null ? null : (e.Editor.FileName.ToString(), e.LogicalPosition.Line, word),
+				});
 			} catch (Exception ex) {
 				AddInLog.Log.Warn("HandleToolTipRequest failed", ex);
 			}

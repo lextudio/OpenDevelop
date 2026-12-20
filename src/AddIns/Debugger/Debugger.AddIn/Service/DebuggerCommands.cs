@@ -330,6 +330,19 @@ namespace Debugger.AddIn
 		}
 	}
 
+	/// <summary>Debug &gt; Clear All DataTips: unpins every pinned data tip of the solution.</summary>
+	[Contribution]
+	public sealed class ClearAllDataTipsCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.ClearAllDataTips}") {
+			Placements = [CommandPlacement.KnownPlacements.DebugMenu],
+			Order = 31,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> DebuggerExtension.OnMainThread(Debugger.AddIn.Tooltips.PinnedDataTips.RemoveAll);
+	}
+
 	/// <summary>Toggles the Call Stack pad's "Show External Code" (VS-like): hides frames the
 	/// adapter marks as external until enabled.</summary>
 	[Contribution]

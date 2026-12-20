@@ -4131,6 +4131,9 @@ Windows Forms 구성 요소가 아무 것도 사용가능하지 않습니다. �
   <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
     <value>여기까지 실행</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ClearAllDataTips" xml:space="preserve">
+    <value>모든 데이터 팁 지우기</value>
+  </data>
   <data name="MainWindow.Windows.Debug.PerfTip" xml:space="preserve">
     <value>≤ ${Milliseconds}ms 경과</value>
   </data>
@@ -10427,6 +10430,12 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   </data>
   <data name="Debugger.Tooltip.Text" xml:space="preserve">
     <value>텍스트</value>
+  </data>
+  <data name="Debugger.Tooltip.PinToSource" xml:space="preserve">
+    <value>소스에 고정</value>
+  </data>
+  <data name="Debugger.Tooltip.Unpin" xml:space="preserve">
+    <value>고정 해제</value>
   </data>
   <data name="AspNetMvc.AddController.Title" xml:space="preserve">
     <value>컨트롤러 추가</value>

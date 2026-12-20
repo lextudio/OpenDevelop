@@ -7731,6 +7731,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
     <value>Executar até aqui</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ClearAllDataTips" xml:space="preserve">
+    <value>Limpar Todas as Dicas de Dados</value>
+  </data>
   <data name="MainWindow.Windows.Debug.PerfTip" xml:space="preserve">
     <value>≤ ${Milliseconds} ms decorridos</value>
   </data>
@@ -10406,6 +10409,12 @@ Pressione Esc para cancelar esta operação.</value>
   </data>
   <data name="Debugger.Tooltip.Text" xml:space="preserve">
     <value>Texto</value>
+  </data>
+  <data name="Debugger.Tooltip.PinToSource" xml:space="preserve">
+    <value>Fixar na origem</value>
+  </data>
+  <data name="Debugger.Tooltip.Unpin" xml:space="preserve">
+    <value>Desafixar</value>
   </data>
   <data name="AspNetMvc.AddController.Title" xml:space="preserve">
     <value>Adicionar Controller</value>

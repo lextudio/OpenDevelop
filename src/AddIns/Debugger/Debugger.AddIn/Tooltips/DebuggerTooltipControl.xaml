@@ -289,14 +289,15 @@
 				</DataGridTemplateColumn>
 			</DataGrid.Columns>
 		</DataGrid>
-		<!--		<StackPanel Opacity="0.2" Name="SideButtons" Margin="3">
-			<Button
-				Name="CloseButton"
-				Click="CloseButton_Click"
-				Template="{StaticResource CloseButtonTemplate}" />
-			<Button
-				Name="UnpinButton"
-				Template="{StaticResource PinButtonTemplate}" />
-		</StackPanel>-->
+		<!-- Pins the expression to its line (only on the tip shown for an expression in source). -->
+		<Button
+			x:Name="PinButton"
+			Visibility="Collapsed"
+			VerticalAlignment="Top"
+			Margin="3"
+			Focusable="False"
+			ToolTip="{od:Localize Debugger.Tooltip.PinToSource}"
+			Click="PinButton_Click"
+			Template="{StaticResource PinButtonTemplate}" />
 	</StackPanel>
 </Popup>

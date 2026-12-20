@@ -5393,6 +5393,9 @@ Microsoft.Tools.WindowsInstallerXml.Extenties.NetFxCompiler, WixNetFxExtentie</v
   <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
     <value>Uitvoeren tot hier</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ClearAllDataTips" xml:space="preserve">
+    <value>Alle gegevenstips wissen</value>
+  </data>
   <data name="MainWindow.Windows.Debug.PerfTip" xml:space="preserve">
     <value>≤ ${Milliseconds} ms verstreken</value>
   </data>
@@ -10427,6 +10430,12 @@ Druk op Esc om deze bewerking te annuleren.</value>
   </data>
   <data name="Debugger.Tooltip.Text" xml:space="preserve">
     <value>Tekst</value>
+  </data>
+  <data name="Debugger.Tooltip.PinToSource" xml:space="preserve">
+    <value>Vastmaken aan bron</value>
+  </data>
+  <data name="Debugger.Tooltip.Unpin" xml:space="preserve">
+    <value>Losmaken</value>
   </data>
   <data name="AspNetMvc.AddController.Title" xml:space="preserve">
     <value>Controller toevoegen</value>

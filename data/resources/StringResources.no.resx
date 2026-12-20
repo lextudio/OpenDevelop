@@ -4838,6 +4838,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
     <value>Kjør til hit</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ClearAllDataTips" xml:space="preserve">
+    <value>Fjern alle datatips</value>
+  </data>
   <data name="MainWindow.Windows.Debug.PerfTip" xml:space="preserve">
     <value>≤ ${Milliseconds} ms forløpt</value>
   </data>
@@ -10423,6 +10426,12 @@ Trykk Esc for å avbryte denne operasjonen.</value>
   </data>
   <data name="Debugger.Tooltip.Text" xml:space="preserve">
     <value>Tekst</value>
+  </data>
+  <data name="Debugger.Tooltip.PinToSource" xml:space="preserve">
+    <value>Fest til kilde</value>
+  </data>
+  <data name="Debugger.Tooltip.Unpin" xml:space="preserve">
+    <value>Løsne</value>
   </data>
   <data name="AspNetMvc.AddController.Title" xml:space="preserve">
     <value>Legg til kontroller</value>

@@ -7390,6 +7390,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
     <value>Rulează până aici</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ClearAllDataTips" xml:space="preserve">
+    <value>Șterge toate sfaturile de date</value>
+  </data>
   <data name="MainWindow.Windows.Debug.PerfTip" xml:space="preserve">
     <value>≤ ${Milliseconds} ms scurse</value>
   </data>
@@ -10643,6 +10646,12 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
   </data>
   <data name="Debugger.Tooltip.Text" xml:space="preserve">
     <value>Text</value>
+  </data>
+  <data name="Debugger.Tooltip.PinToSource" xml:space="preserve">
+    <value>Fixează la sursă</value>
+  </data>
+  <data name="Debugger.Tooltip.Unpin" xml:space="preserve">
+    <value>Anulează fixarea</value>
   </data>
   <data name="AspNetMvc.AddController.Title" xml:space="preserve">
     <value>Adaugă controller</value>

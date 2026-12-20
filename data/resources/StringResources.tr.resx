@@ -5484,6 +5484,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFXCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
     <value>Buraya kadar çalıştır</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ClearAllDataTips" xml:space="preserve">
+    <value>Tüm Veri İpuçlarını Temizle</value>
+  </data>
   <data name="MainWindow.Windows.Debug.PerfTip" xml:space="preserve">
     <value>≤ ${Milliseconds} ms geçti</value>
   </data>
@@ -10429,6 +10432,12 @@ Bu işlemi iptal etmek için Esc'ye basın.</value>
   </data>
   <data name="Debugger.Tooltip.Text" xml:space="preserve">
     <value>Metin</value>
+  </data>
+  <data name="Debugger.Tooltip.PinToSource" xml:space="preserve">
+    <value>Kaynağa sabitle</value>
+  </data>
+  <data name="Debugger.Tooltip.Unpin" xml:space="preserve">
+    <value>Sabitlemeyi kaldır</value>
   </data>
   <data name="AspNetMvc.AddController.Title" xml:space="preserve">
     <value>Denetleyici Ekle</value>

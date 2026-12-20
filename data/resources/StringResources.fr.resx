@@ -5594,6 +5594,9 @@ Soit ils n'existent pas, soit le document Wix n'est pas pour WiX 3.0 et l'espace
   <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
     <value>Exécuter jusqu'ici</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ClearAllDataTips" xml:space="preserve">
+    <value>Effacer tous les DataTips</value>
+  </data>
   <data name="MainWindow.Windows.Debug.PerfTip" xml:space="preserve">
     <value>≤ ${Milliseconds} ms écoulées</value>
   </data>
@@ -10414,6 +10417,12 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
   </data>
   <data name="Debugger.Tooltip.Text" xml:space="preserve">
     <value>Texte</value>
+  </data>
+  <data name="Debugger.Tooltip.PinToSource" xml:space="preserve">
+    <value>Épingler à la source</value>
+  </data>
+  <data name="Debugger.Tooltip.Unpin" xml:space="preserve">
+    <value>Désépingler</value>
   </data>
   <data name="AspNetMvc.AddController.Title" xml:space="preserve">
     <value>Ajouter un contrôleur</value>
