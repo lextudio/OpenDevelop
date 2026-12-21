@@ -838,13 +838,13 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
         JsonElement providers = default;
         for (int i = 0; i < 100; i++) {
             providers = await _app.InvokeAsync("od.extension-tool-window.read", window, "ProviderList");
-            if (providers.GetProperty("success").GetBoolean() && (providers.GetProperty("text").GetString() ?? "").Split('|').Length == 3)
+            if (providers.GetProperty("success").GetBoolean() && (providers.GetProperty("text").GetString() ?? "").Split('|').Length == 4)
                 break;
             await Task.Delay(100, TestContext.Current.CancellationToken);
         }
         Assert.True(providers.GetProperty("success").GetBoolean(), "The Chat tool window did not show: " + providers);
-        // OpenCode, Codex and Claude Code.
-        Assert.Equal(3, (providers.GetProperty("text").GetString() ?? "").Split('|').Length);
+        // OpenCode, Codex, Claude Code and the built-in agent that calls the Claude API.
+        Assert.Equal(4, (providers.GetProperty("text").GetString() ?? "").Split('|').Length);
         // The session history stays hidden until the tool bar toggles it, as in VS Code.
         var history = await _app.InvokeAsync("od.extension-tool-window.read", window, "SessionList");
         Assert.True(history.GetProperty("success").GetBoolean(), "No session list: " + history);
@@ -870,7 +870,7 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
         JsonElement providers = default;
         for (int i = 0; i < 100; i++) {
             providers = await _app.InvokeAsync("od.extension-tool-window.read", window, "ProviderList");
-            if (providers.GetProperty("success").GetBoolean() && (providers.GetProperty("text").GetString() ?? "").Split('|').Length == 3)
+            if (providers.GetProperty("success").GetBoolean() && (providers.GetProperty("text").GetString() ?? "").Split('|').Length == 4)
                 break;
             await Task.Delay(100, cancel);
         }

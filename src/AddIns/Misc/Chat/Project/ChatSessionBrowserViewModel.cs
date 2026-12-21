@@ -1678,6 +1678,21 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 			SetStatus(() => ChatStrings.Format("Status.CannotStart", provider.DisplayName));
 			return;
 		}
+		if (provider is IChatSessionCreator creator) {
+			try {
+				var created = await creator.CreateSessionAsync(workspaceDirectory).ConfigureAwait(true);
+				var project = ChatProjectKey.From(created.Reference);
+				var item = new ChatSessionListItemViewModel(created,
+					Sessions.Select(existing => existing.Project).FirstOrDefault(shared => shared.Id == project.Id) ?? project);
+				Sessions.Insert(0, item);
+				UpdateVisibleSessions();
+				SelectedSessionItem = item;
+				SetStatus(() => ChatStrings.Format("Status.Started", provider.DisplayName, workspaceDirectory));
+			} catch (Exception ex) {
+				StatusText = ex.Message;
+			}
+			return;
+		}
 		try {
 			var launch = provider.CreateNewSessionLaunchInfo(workspaceDirectory);
 			await openInTerminal(launch).ConfigureAwait(true);
