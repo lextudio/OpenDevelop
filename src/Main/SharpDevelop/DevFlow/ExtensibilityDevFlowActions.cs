@@ -450,7 +450,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				?? throw new ArgumentException("No element named " + elementName + " in " + toolWindowType);
 		}
 
-		[DevFlowAction("od.extension-tool-window.read", Description = "Read the text of the element with this x:Name in a shown OpenDevelop.Extensibility tool window (TextBlock/TextBox text, an Image's pixel size, an ItemsControl's items joined with |, otherwise the content as a string), failing while the content is still loading; also reports whether the pad is floating and how often its content was created again after its add-in host process ended")]
+		[DevFlowAction("od.extension-tool-window.read", Description = "Read the text of the element with this x:Name in a shown OpenDevelop.Extensibility tool window (TextBlock/TextBox text, an Image's pixel size, an ItemsControl's items joined with |, otherwise the content as a string), failing while the content is still loading; also reports whether the pad is floating, its floating window's size and how often its content was created again after its add-in host process ended")]
 		public static string ReadToolWindowElement(string toolWindowType, string elementName)
 		{
 			try {
@@ -466,8 +466,10 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				};
 				// The layout's own state: the pad's anchorable is in a floating window.
 				PadDescriptor descriptor = SD.Workbench.GetPad(toolWindowType);
-				bool? floating = descriptor == null ? false : ((SD.Workbench as Workbench.WpfWorkbench)?.WorkbenchLayout as Workbench.AvalonDockLayout)?.IsPadFloating(descriptor);
-				return JsonSerializer.Serialize(new { success = true, text, floating = floating == true, document = descriptor == null, restarts = pad.Restarts });
+				var layout = (SD.Workbench as Workbench.WpfWorkbench)?.WorkbenchLayout as Workbench.AvalonDockLayout;
+				bool? floating = descriptor == null ? false : layout?.IsPadFloating(descriptor);
+				var floatingSize = descriptor == null ? null : layout?.PadFloatingSize(descriptor);
+				return JsonSerializer.Serialize(new { success = true, text, floating = floating == true, floatingWidth = floatingSize?.Width ?? 0, floatingHeight = floatingSize?.Height ?? 0, document = descriptor == null, restarts = pad.Restarts });
 			} catch (Exception ex) {
 				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
 			}

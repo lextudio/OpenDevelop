@@ -302,6 +302,14 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		/// <summary>Whether the pad's anchorable is in a floating window; null when the layout has none for it.</summary>
 		internal bool? IsPadFloating(PadDescriptor padDescriptor) => dockWorkspace.FindAnchorable(FindToolPane(padDescriptor))?.IsFloating;
 
+		/// <summary>The size of the floating window that shows the pad; null when it is not in one.</summary>
+		internal Size? PadFloatingSize(PadDescriptor padDescriptor)
+		{
+			var floatingWindow = dockWorkspace.FindAnchorable(FindToolPane(padDescriptor))?.FindParent<LayoutFloatingWindow>();
+			var window = floatingWindow == null ? null : dockingManager.FloatingWindows.FirstOrDefault(w => w.Model == floatingWindow);
+			return window == null ? null : new Size(window.ActualWidth, window.ActualHeight);
+		}
+
 		/// <summary>Shows the pad; one that was just added is docked as its default position says, which may be hidden.</summary>
 		public void ShowPad(PadDescriptor padDescriptor)
 		{

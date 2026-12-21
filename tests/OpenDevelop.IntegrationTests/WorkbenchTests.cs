@@ -741,6 +741,13 @@ public sealed class WorkbenchTests
             initial = await _app.InvokeAsync("od.extension-tool-window.read", window, "CountText");
         }
         Assert.True(initial.GetProperty("floating").GetBoolean(), "The tool window should open floating: " + initial);
+        // Its window is laid out after that, large enough to show the content.
+        for (int i = 0; i < 50 && initial.GetProperty("floatingWidth").GetDouble() < 200; i++) {
+            await Task.Delay(100, TestContext.Current.CancellationToken);
+            initial = await _app.InvokeAsync("od.extension-tool-window.read", window, "CountText");
+        }
+        Assert.True(initial.GetProperty("floatingWidth").GetDouble() >= 200 && initial.GetProperty("floatingHeight").GetDouble() >= 200,
+            "The floating tool window should open with a usable size: " + initial);
 
         var clicked = await _app.InvokeAsync("od.extension-tool-window.click", window, "IncrementButton");
         Assert.True(clicked.GetProperty("executed").GetBoolean(), "Increment did not execute: " + clicked);

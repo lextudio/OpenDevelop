@@ -41,6 +41,9 @@ sealed class PadPaneModel : ToolPaneModel, IDisposable
         PropertyChanged += OnPropertyChanged;
     }
 
+    internal const double InitialFloatingWidth = 360;
+    internal const double InitialFloatingHeight = 420;
+
     public PadDescriptor Descriptor { get; }
 
     /// <summary>The pad, or null until the pane was first seen.</summary>
@@ -68,6 +71,11 @@ sealed class PadPaneModel : ToolPaneModel, IDisposable
                 pane.Children.Add(anchorable);
             }
         } else if ((Descriptor.DefaultPosition & DefaultPadPositions.Floating) != 0) {
+            // A pane that never floated has no floating size; without one the window opens as an empty frame.
+            if (!(anchorable.FloatingWidth > 0))
+                anchorable.FloatingWidth = InitialFloatingWidth;
+            if (!(anchorable.FloatingHeight > 0))
+                anchorable.FloatingHeight = InitialFloatingHeight;
             anchorable.Float();
         }
     }
