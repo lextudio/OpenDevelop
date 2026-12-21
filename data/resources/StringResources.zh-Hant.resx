@@ -5148,6 +5148,21 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.RunToCursor" xml:space="preserve">
     <value>執行到游標處</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ForceRunToCursor" xml:space="preserve">
+    <value>強制執行至游標處</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ReattachToProcess" xml:space="preserve">
+    <value>重新附加至處理序</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Reattach.NotRunning" xml:space="preserve">
+    <value>沒有名為 ${Name} 的處理序在執行。</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.SaveDumpAs" xml:space="preserve">
+    <value>另存傾印為...</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.SaveDumpAs.Failed" xml:space="preserve">
+    <value>無法儲存傾印。</value>
+  </data>
   <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
     <value>執行到這裡</value>
   </data>
@@ -5764,6 +5779,12 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="ProjectComponent.ContextMenu.SetAsStartupProject" xml:space="preserve">
     <value>設為啟動專案(&amp;A)</value>
+  </data>
+  <data name="ProjectComponent.ContextMenu.StartNewInstance" xml:space="preserve">
+    <value>啟動新執行個體</value>
+  </data>
+  <data name="ProjectComponent.ContextMenu.StepIntoNewInstance" xml:space="preserve">
+    <value>逐步執行新執行個體</value>
   </data>
   <data name="ProjectComponent.ContextMenu.ViewInBrowser" xml:space="preserve">
     <value>在瀏覽器中檢視</value>
@@ -8206,6 +8227,12 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.BreakAtBeginning" xml:space="preserve">
     <value>在執行的第一個陳述式處中斷。</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.RunConsoleProgramsInTerminal" xml:space="preserve">
+    <value>在終端機視窗中執行主控台程式，由它接收程式的輸入</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.BreakAllProcesses" xml:space="preserve">
+    <value>一個程式停止時中斷所有程式</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.ChooseExceptions" xml:space="preserve">
     <value>選擇例外狀況</value>

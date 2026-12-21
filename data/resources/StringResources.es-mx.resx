@@ -2139,6 +2139,12 @@ Ejemplo: "120", "MainClass", "Main.cs, 120".</value>
   <data name="Dialog.Options.IDEOptions.Debugging.BreakAtBeginning" xml:space="preserve">
     <value>Detenerse en la primera línea de ejecución.</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.RunConsoleProgramsInTerminal" xml:space="preserve">
+    <value>Ejecutar los programas de consola en la ventana Terminal, que recibe su entrada</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.BreakAllProcesses" xml:space="preserve">
+    <value>Interrumpir todos los programas cuando uno de ellos se detenga</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.ChooseExceptions" xml:space="preserve">
     <value>Seleccionar excepciones</value>
   </data>
@@ -5536,6 +5542,21 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.RunToCursor" xml:space="preserve">
     <value>Ejecutar hasta el cursor</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ForceRunToCursor" xml:space="preserve">
+    <value>Forzar ejecución hasta el cursor</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ReattachToProcess" xml:space="preserve">
+    <value>Volver a asociar al proceso</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Reattach.NotRunning" xml:space="preserve">
+    <value>No se está ejecutando ningún proceso llamado ${Name}.</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.SaveDumpAs" xml:space="preserve">
+    <value>Guardar volcado como...</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.SaveDumpAs.Failed" xml:space="preserve">
+    <value>No se pudo guardar el volcado.</value>
+  </data>
   <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
     <value>Ejecutar hasta aquí</value>
   </data>
@@ -6045,6 +6066,12 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="ProjectComponent.ContextMenu.SetAsStartupProject" xml:space="preserve">
     <value>Establecer como Proyecto &amp;Inicial</value>
+  </data>
+  <data name="ProjectComponent.ContextMenu.StartNewInstance" xml:space="preserve">
+    <value>Iniciar nueva instancia</value>
+  </data>
+  <data name="ProjectComponent.ContextMenu.StepIntoNewInstance" xml:space="preserve">
+    <value>Paso a paso por instrucciones en nueva instancia</value>
   </data>
   <data name="ProjectComponent.ContextMenu.ViewInBrowser" xml:space="preserve">
     <value>Ver en el navegador</value>

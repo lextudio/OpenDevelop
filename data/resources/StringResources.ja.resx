@@ -3315,6 +3315,21 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.RunToCursor" xml:space="preserve">
     <value>カーソル位置まで実行</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ForceRunToCursor" xml:space="preserve">
+    <value>カーソル位置まで強制実行</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ReattachToProcess" xml:space="preserve">
+    <value>プロセスに再アタッチ</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Reattach.NotRunning" xml:space="preserve">
+    <value>${Name} という名前のプロセスは実行されていません。</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.SaveDumpAs" xml:space="preserve">
+    <value>ダンプに名前を付けて保存...</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.SaveDumpAs.Failed" xml:space="preserve">
+    <value>ダンプを保存できませんでした。</value>
+  </data>
   <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
     <value>ここまで実行</value>
   </data>
@@ -3608,6 +3623,12 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="ProjectComponent.ContextMenu.SetAsStartupProject" xml:space="preserve">
     <value>スタートアップ プロジェクトに設定(&amp;A)</value>
+  </data>
+  <data name="ProjectComponent.ContextMenu.StartNewInstance" xml:space="preserve">
+    <value>新しいインスタンスを開始</value>
+  </data>
+  <data name="ProjectComponent.ContextMenu.StepIntoNewInstance" xml:space="preserve">
+    <value>新しいインスタンスにステップ イン</value>
   </data>
   <data name="ProjectComponent.NewFolderString" xml:space="preserve">
     <value>新しいフォルダ</value>
@@ -6037,6 +6058,12 @@ SharpDevelop 2 ではリソースのコンパイル方法が異なり、リソ�
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.BreakAtBeginning" xml:space="preserve">
     <value>実行の最初の行で中断する。</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.RunConsoleProgramsInTerminal" xml:space="preserve">
+    <value>コンソール プログラムを入力を受け付ける [ターミナル] ウィンドウで実行する</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.BreakAllProcesses" xml:space="preserve">
+    <value>いずれかのプログラムが停止したらすべてのプログラムを中断する</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.EnableDecompiler" xml:space="preserve">
     <value>デコンパイラを有効にする</value>

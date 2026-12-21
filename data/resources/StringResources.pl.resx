@@ -4066,6 +4066,12 @@ Idź do 'Opcje-&gt;Styl wizualny' i zmień atmosferę bieżącego języka.</valu
   <data name="ProjectComponent.ContextMenu.SetAsStartupProject" xml:space="preserve">
     <value>Ust&amp;aw jako Początkowy Projekt</value>
   </data>
+  <data name="ProjectComponent.ContextMenu.StartNewInstance" xml:space="preserve">
+    <value>Uruchom nowe wystąpienie</value>
+  </data>
+  <data name="ProjectComponent.ContextMenu.StepIntoNewInstance" xml:space="preserve">
+    <value>Wkrocz do nowego wystąpienia</value>
+  </data>
   <data name="ProjectComponent.NewFolderString" xml:space="preserve">
     <value>Nowy Folder</value>
   </data>
@@ -6566,6 +6572,12 @@ SharpDevelop może zbierać te informacje i wysyłać je automatycznie.</value>
   <data name="Dialog.Options.IDEOptions.Debugging.BreakAtBeginning" xml:space="preserve">
     <value>Wstrzymaj w pierwszym wierszu wykonania.</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.RunConsoleProgramsInTerminal" xml:space="preserve">
+    <value>Uruchamiaj programy konsolowe w oknie Terminal, które przyjmuje ich dane wejściowe</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.BreakAllProcesses" xml:space="preserve">
+    <value>Przerwij wszystkie programy, gdy jeden z nich się zatrzyma</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.EnableDecompiler" xml:space="preserve">
     <value>Włącz dekompilator</value>
   </data>
@@ -7772,6 +7784,21 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="MainWindow.Windows.Debug.RunToCursor" xml:space="preserve">
     <value>Uruchom do kursora</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ForceRunToCursor" xml:space="preserve">
+    <value>Wymuś uruchomienie do kursora</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ReattachToProcess" xml:space="preserve">
+    <value>Ponownie dołącz do procesu</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Reattach.NotRunning" xml:space="preserve">
+    <value>Nie działa żaden proces o nazwie ${Name}.</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.SaveDumpAs" xml:space="preserve">
+    <value>Zapisz zrzut jako...</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.SaveDumpAs.Failed" xml:space="preserve">
+    <value>Nie można zapisać zrzutu.</value>
   </data>
   <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
     <value>Uruchom do tego miejsca</value>

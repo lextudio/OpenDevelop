@@ -2084,6 +2084,12 @@ Wollen Sie die neue Datei zum Projekt ${CurrentProjectName} hinzufügen?</value>
   <data name="Dialog.Options.IDEOptions.Debugging.BreakAtBeginning" xml:space="preserve">
     <value>Auf erster Anweisung des Programmes anhalten.</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.RunConsoleProgramsInTerminal" xml:space="preserve">
+    <value>Konsolenprogramme im Terminalfenster ausführen, das ihre Eingabe entgegennimmt</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.BreakAllProcesses" xml:space="preserve">
+    <value>Alle Programme anhalten, wenn eines von ihnen anhält</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.ChooseExceptions" xml:space="preserve">
     <value>Ausnahmen auswählen</value>
   </data>
@@ -5491,6 +5497,21 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.RunToCursor" xml:space="preserve">
     <value>Bis zum Cursor ausführen</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ForceRunToCursor" xml:space="preserve">
+    <value>Ausführung bis Cursor erzwingen</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ReattachToProcess" xml:space="preserve">
+    <value>Erneut an Prozess anhängen</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Reattach.NotRunning" xml:space="preserve">
+    <value>Es wird kein Prozess namens ${Name} ausgeführt.</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.SaveDumpAs" xml:space="preserve">
+    <value>Speicherabbild speichern unter...</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.SaveDumpAs.Failed" xml:space="preserve">
+    <value>Das Speicherabbild konnte nicht gespeichert werden.</value>
+  </data>
   <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
     <value>Ausführung bis hier</value>
   </data>
@@ -5997,6 +6018,12 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="ProjectComponent.ContextMenu.SetAsStartupProject" xml:space="preserve">
     <value>Als St&amp;artprojekt festlegen</value>
+  </data>
+  <data name="ProjectComponent.ContextMenu.StartNewInstance" xml:space="preserve">
+    <value>Neue Instanz starten</value>
+  </data>
+  <data name="ProjectComponent.ContextMenu.StepIntoNewInstance" xml:space="preserve">
+    <value>Einzelschritt in neue Instanz</value>
   </data>
   <data name="ProjectComponent.ContextMenu.ViewInBrowser" xml:space="preserve">
     <value>Im Browser anzeigen</value>

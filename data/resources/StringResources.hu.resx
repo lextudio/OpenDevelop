@@ -3534,6 +3534,12 @@ Válassza a 'Beállítások-&gt;Látványstílus' menüpontot és változtasson 
   <data name="ProjectComponent.ContextMenu.SetAsStartupProject" xml:space="preserve">
     <value>&amp;Indító Projektnek beállít</value>
   </data>
+  <data name="ProjectComponent.ContextMenu.StartNewInstance" xml:space="preserve">
+    <value>Új példány indítása</value>
+  </data>
+  <data name="ProjectComponent.ContextMenu.StepIntoNewInstance" xml:space="preserve">
+    <value>Lépésenkénti futtatás új példányban</value>
+  </data>
   <data name="ProjectComponent.NewFolderString" xml:space="preserve">
     <value>Új mappa</value>
   </data>
@@ -6227,6 +6233,12 @@ ActiveX/COM objektum létrehozásához/módosításához húzzon egy osztályt a
   <data name="Dialog.Options.IDEOptions.Debugging.BreakAtBeginning" xml:space="preserve">
     <value>Megállás a végrehajtás első sorában.</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.RunConsoleProgramsInTerminal" xml:space="preserve">
+    <value>Konzolos programok futtatása a Terminál ablakban, amely fogadja a bemenetüket</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.BreakAllProcesses" xml:space="preserve">
+    <value>Minden program megállítása, ha az egyik megáll</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.EnableDecompiler" xml:space="preserve">
     <value>Dekompilátor engedélyezése</value>
   </data>
@@ -7701,6 +7713,21 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="MainWindow.Windows.Debug.RunToCursor" xml:space="preserve">
     <value>Futtatás a kurzorig</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ForceRunToCursor" xml:space="preserve">
+    <value>Futtatás kényszerítése a kurzorig</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ReattachToProcess" xml:space="preserve">
+    <value>Újracsatolás a folyamathoz</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Reattach.NotRunning" xml:space="preserve">
+    <value>Nem fut ${Name} nevű folyamat.</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.SaveDumpAs" xml:space="preserve">
+    <value>Memóriakép mentése másként...</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.SaveDumpAs.Failed" xml:space="preserve">
+    <value>A memóriaképet nem sikerült menteni.</value>
   </data>
   <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
     <value>Futtatás idáig</value>

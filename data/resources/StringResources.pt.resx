@@ -4187,6 +4187,12 @@ Vá a 'Opções -&gt; Estilo Visual' e altere o ambiente de linguagem actual.</v
   <data name="ProjectComponent.ContextMenu.SetAsStartupProject" xml:space="preserve">
     <value>Indique como Projecto de &amp;Arranque</value>
   </data>
+  <data name="ProjectComponent.ContextMenu.StartNewInstance" xml:space="preserve">
+    <value>Iniciar nova instância</value>
+  </data>
+  <data name="ProjectComponent.ContextMenu.StepIntoNewInstance" xml:space="preserve">
+    <value>Depurar passo a passo nova instância</value>
+  </data>
   <data name="ProjectComponent.NewFolderString" xml:space="preserve">
     <value>Nova pasta</value>
   </data>
@@ -6634,6 +6640,12 @@ O SharpDevelop pode recolher esta informação e enviá-la automaticamente.</val
   <data name="Dialog.Options.IDEOptions.Debugging.BreakAtBeginning" xml:space="preserve">
     <value>Interromper na primeira linha de execução.</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.RunConsoleProgramsInTerminal" xml:space="preserve">
+    <value>Executar programas de consola na janela Terminal, que recebe a entrada deles</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.BreakAllProcesses" xml:space="preserve">
+    <value>Interromper todos os programas quando um deles parar</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.EnableDecompiler" xml:space="preserve">
     <value>Activar o descompilador</value>
   </data>
@@ -7814,6 +7826,21 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="MainWindow.Windows.Debug.RunToCursor" xml:space="preserve">
     <value>Executar até ao cursor</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ForceRunToCursor" xml:space="preserve">
+    <value>Forçar execução até ao cursor</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ReattachToProcess" xml:space="preserve">
+    <value>Reanexar ao processo</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Reattach.NotRunning" xml:space="preserve">
+    <value>Nenhum processo chamado ${Name} está em execução.</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.SaveDumpAs" xml:space="preserve">
+    <value>Guardar captura como...</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.SaveDumpAs.Failed" xml:space="preserve">
+    <value>Não foi possível guardar a captura.</value>
   </data>
   <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
     <value>Executar até aqui</value>

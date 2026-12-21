@@ -2456,6 +2456,12 @@ Toate modificările se vor pierde.</value>
   <data name="ProjectComponent.ContextMenu.SetAsStartupProject" xml:space="preserve">
     <value>Decl&amp;arat ca Proiect de Pornire</value>
   </data>
+  <data name="ProjectComponent.ContextMenu.StartNewInstance" xml:space="preserve">
+    <value>Pornire instanță nouă</value>
+  </data>
+  <data name="ProjectComponent.ContextMenu.StepIntoNewInstance" xml:space="preserve">
+    <value>Pas cu pas în instanță nouă</value>
+  </data>
   <data name="ProjectComponent.NewFolderString" xml:space="preserve">
     <value>Dosar nou</value>
   </data>
@@ -5274,6 +5280,12 @@ Pentru a crea/manipula un obiect ActiveX/COM, trageți o clasă dintr-o bibliote
   <data name="Dialog.Options.IDEOptions.Debugging.BreakAtBeginning" xml:space="preserve">
     <value>Oprește la prima linie de execuție.</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.RunConsoleProgramsInTerminal" xml:space="preserve">
+    <value>Rulează programele de consolă în fereastra Terminal, care le preia intrarea</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.BreakAllProcesses" xml:space="preserve">
+    <value>Întrerupe toate programele când unul dintre ele se oprește</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.EnableDecompiler" xml:space="preserve">
     <value>Activează decompilatorul</value>
   </data>
@@ -7416,6 +7428,21 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="MainWindow.Windows.Debug.RunToCursor" xml:space="preserve">
     <value>Rulează până la cursor</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ForceRunToCursor" xml:space="preserve">
+    <value>Forțare rulare până la cursor</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ReattachToProcess" xml:space="preserve">
+    <value>Reatașare la proces</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Reattach.NotRunning" xml:space="preserve">
+    <value>Nu rulează niciun proces numit ${Name}.</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.SaveDumpAs" xml:space="preserve">
+    <value>Salvare imagine memorie ca...</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.SaveDumpAs.Failed" xml:space="preserve">
+    <value>Imaginea memoriei nu a putut fi salvată.</value>
   </data>
   <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
     <value>Rulează până aici</value>

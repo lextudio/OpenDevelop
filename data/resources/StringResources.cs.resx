@@ -4727,6 +4727,12 @@ Například: Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNe
   <data name="ProjectComponent.ContextMenu.SetAsStartupProject" xml:space="preserve">
     <value>Nastavit jako S&amp;pouštěný projekt</value>
   </data>
+  <data name="ProjectComponent.ContextMenu.StartNewInstance" xml:space="preserve">
+    <value>Spustit novou instanci</value>
+  </data>
+  <data name="ProjectComponent.ContextMenu.StepIntoNewInstance" xml:space="preserve">
+    <value>Krokovat s vnořením do nové instance</value>
+  </data>
   <data name="ProjectComponent.NewFolderString" xml:space="preserve">
     <value>Nová Složka</value>
   </data>
@@ -6923,6 +6929,12 @@ Tyto soubory je nutné před spuštěním operace uložit.</value>
   <data name="Dialog.Options.IDEOptions.Debugging.BreakAtBeginning" xml:space="preserve">
     <value>Zastavit na prvním řádku provádění.</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.RunConsoleProgramsInTerminal" xml:space="preserve">
+    <value>Spouštět konzolové programy v okně Terminál, které přijímá jejich vstup</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.BreakAllProcesses" xml:space="preserve">
+    <value>Přerušit všechny programy, když se jeden z nich zastaví</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.EnableDecompiler" xml:space="preserve">
     <value>Povolit dekompilátor</value>
   </data>
@@ -7877,6 +7889,21 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce jazyk
   </data>
   <data name="MainWindow.Windows.Debug.RunToCursor" xml:space="preserve">
     <value>Spustit po kurzor</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ForceRunToCursor" xml:space="preserve">
+    <value>Vynutit spuštění ke kurzoru</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ReattachToProcess" xml:space="preserve">
+    <value>Znovu připojit k procesu</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Reattach.NotRunning" xml:space="preserve">
+    <value>Neběží žádný proces s názvem ${Name}.</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.SaveDumpAs" xml:space="preserve">
+    <value>Uložit výpis jako...</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.SaveDumpAs.Failed" xml:space="preserve">
+    <value>Výpis se nepodařilo uložit.</value>
   </data>
   <data name="MainWindow.Windows.Debug.RunToClick" xml:space="preserve">
     <value>Spustit provádění sem</value>
