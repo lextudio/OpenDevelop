@@ -966,6 +966,55 @@ public sealed class DebuggerIntegrationTests
     }
 
     [Fact]
+    public async Task VisualBasicProgram_EvaluatesVisualBasicExpressions()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "opendevelop-vb-debug-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        var projectPath = Path.Combine(directory, "VbDebuggee.vbproj");
+        var source = Path.Combine(directory, "Program.vb");
+        File.WriteAllText(projectPath, "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net11.0</TargetFramework></PropertyGroup></Project>");
+        File.WriteAllText(source, "Module Program\n    Function Twice(value As Integer) As Integer\n        Return value * 2\n    End Function\n\n    Sub Main()\n        Dim numbers = New Integer() {1, 2, 3}\n        Dim name As String = Nothing\n        System.Console.WriteLine(Twice(numbers(1)))\n    End Sub\nEnd Module\n");
+        try
+        {
+            using (var build = Process.Start(new ProcessStartInfo("dotnet") {
+                ArgumentList = { "build", projectPath, "-c", "Debug", "--nologo" },
+                WorkingDirectory = directory,
+                RedirectStandardOutput = true
+            })!)
+            {
+                var output = await build.StandardOutput.ReadToEndAsync();
+                await build.WaitForExitAsync();
+                Assert.True(build.ExitCode == 0, output);
+            }
+
+            var opened = await _app.ReopenSolutionAsync(projectPath);
+            Assert.True(opened.GetProperty("success").GetBoolean(), opened.ToString());
+            await _app.InvokeAsync("od.open-file", source);
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+            await _app.InvokeAsync("od.debug.set-breakpoint", source, FindLine(source, "System.Console.WriteLine(Twice(numbers(1)))"));
+            var start = await _app.InvokeAsync("od.debug.start", projectPath, true, 60);
+            Assert.True(start.GetProperty("stopped").GetBoolean(), start.ToString());
+
+            // None of these is C#: parentheses index an array, and the operators and conversions are Visual Basic's.
+            async Task AssertValue(string expected, string expression)
+            {
+                var result = await _app.InvokeAsync("od.debug.evaluate", expression);
+                Assert.True(result.TryGetProperty("Value", out var value) && value.GetString() == expected, $"{expression}: {result}");
+            }
+            await AssertValue("2", "numbers(1)");
+            await AssertValue("6", "Twice(numbers(2))");
+            await AssertValue("true", "name Is Nothing AndAlso numbers.Length <> 2");
+            await AssertValue("7", "CInt(\"7\")");
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+            try { Directory.Delete(directory, recursive: true); } catch (IOException) { }
+        }
+    }
+
+    [Fact]
     public async Task FunctionBreakpoint_StopsWhenTheMethodIsEntered()
     {
         var program = ProgramPath;

@@ -229,12 +229,14 @@ These use extensions of SharpDbg; the IDE offers each only when the adapter repo
   exception; everything that reads works as for a live program, and what would run or change it (a step, a property, an edit) is refused
   with a message. A dump can only be opened on the operating system and architecture it is from, with its runtime version installed or
   beside the app, and needs the heap (`DOTNET_DbgMiniDumpType=2` or more) to show objects.
+- **Visual Basic.** In a frame of a Visual Basic module the adapter evaluates expressions as Visual Basic (`numbers(1)`, `name Is Nothing`), in every
+  window that takes one. Values are still shown as in C# (`true`, `null`), and `Static` locals are not listed.
 - **Disassembly** (`Pads/DisassemblyPad.cs`) sends `disassemble` with the frame's `instructionPointerReference`. The adapter disassembles the
   frame's method with Capstone, whose native library exists for Windows, macOS and glibc Linux. Steps still go by statement, not by instruction, and
   there are no breakpoints on instructions.
 
-Tests: `ParallelStacksTests`, and `MemoryRowTests`, `MemoryAndRegisters_ShowTheProgramsState_AndMemoryCanBeChanged`, `ReturnValueAndObjectId_ShowInTheLocalsWindow` and
-`ParallelStacks_GroupThreads_AndAThreadCanBeFrozenAndSwitchedTo` in the IDE.
+Tests: `ParallelStacksTests`, and `MemoryRowTests`, `MemoryAndRegisters_ShowTheProgramsState_AndMemoryCanBeChanged`, `ReturnValueAndObjectId_ShowInTheLocalsWindow`,
+`ParallelStacks_GroupThreads_AndAThreadCanBeFrozenAndSwitchedTo` and `VisualBasicProgram_EvaluatesVisualBasicExpressions` in the IDE.
 
 ## SharpDbg visualizers and regression coverage
 
