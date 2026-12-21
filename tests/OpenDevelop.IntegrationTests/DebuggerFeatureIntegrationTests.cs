@@ -1632,6 +1632,199 @@ public sealed class DebuggerFeatureIntegrationTests
         }
     }
 
+    [Fact]
+    public async Task ForceRunToCursor_PassesTheBreakpointsOnTheWay()
+    {
+        var twice = FindLine(ProgramPath, "return value * 2;");
+        var workers = FindLine(ProgramPath, "RunWorkers();");
+        try
+        {
+            await StartAtAsync("var greeting = ");
+            await _app.InvokeAsync("od.debug.set-breakpoint", ProgramPath, twice);
+
+            // Run to Cursor stops at a breakpoint on the way, as Visual Studio's does
+            var plain = await _app.InvokeAsync("od.debug.run-to-cursor", workers, false, 30);
+            Assert.True(plain.GetProperty("success").GetBoolean(), plain.ToString());
+            Assert.Equal(twice, plain.GetProperty("line").GetInt32());
+
+            // Forced, it passes the second call's stop at the same breakpoint and stops at the line
+            var forced = await _app.InvokeAsync("od.debug.run-to-cursor", workers, true, 30);
+            Assert.True(forced.GetProperty("success").GetBoolean(), forced.ToString());
+            Assert.Equal(workers, forced.GetProperty("line").GetInt32());
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+        }
+    }
+
+    [Fact]
+    public async Task SaveDump_WritesTheStoppedProgram_WhichStaysStopped()
+    {
+        var dump = Path.Combine(Path.GetTempPath(), "od-dump-" + Guid.NewGuid().ToString("N") + ".dmp");
+        try
+        {
+            await StartAtAsync("var answer = 42;");
+            var saved = await _app.InvokeAsync("od.debug.save-dump", dump);
+            Assert.True(saved.GetProperty("success").GetBoolean(), saved.ToString());
+            // A heap dump of a running .NET program is megabytes, never a stub
+            Assert.True(saved.GetProperty("bytes").GetInt64() > 1_000_000, saved.ToString());
+
+            var target = (await _app.InvokeAsync("od.debug.targets")).GetProperty("targets").EnumerateArray().Single();
+            Assert.True(target.GetProperty("stopped").GetBoolean(), target.ToString());
+            var step = await _app.InvokeAsync("od.debug.step-over", 30);
+            Assert.True(step.GetProperty("stopped").GetBoolean(), "The program no longer stepped after the dump: " + step);
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+            File.Delete(dump);
+        }
+    }
+
+    [Fact]
+    public async Task Reattach_FindsTheProgramAgain_OnceItRunsAgain()
+    {
+        var dir = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(_app.DebugTestProjectPath)!, "..", "AttachFixture", "bin", "Debug", "net10.0"));
+        var exe = Path.Combine(dir, OperatingSystem.IsWindows() ? "AttachFixture.exe" : "AttachFixture");
+        Assert.True(File.Exists(exe), "AttachFixture was not built with its program file: " + exe);
+        // The program file, not the dotnet host, gives the process its own name
+        Process Run()
+        {
+            var info = new ProcessStartInfo(exe) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true };
+            info.Environment["DOTNET_ROOT"] = Path.GetDirectoryName(OpenDevelopAppFixture.ResolveDotNetHost());
+            return Process.Start(info)!;
+        }
+        async Task<JsonElement> StateAsync() => await _app.InvokeAsync("od.debug.reattach", "state");
+        int[] Candidates(JsonElement state) => state.GetProperty("candidates").EnumerateArray().Select(c => c.GetInt32()).ToArray();
+
+        var first = Run();
+        Process? second = null;
+        try
+        {
+            await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+            var attach = await _app.InvokeAsync("od.debug.attach", first.Id);
+            Assert.True(attach.GetProperty("attached").GetBoolean(), attach.ToString());
+            await _app.InvokeAsync("od.debug.stop");
+            if (!first.HasExited)
+                first.Kill();
+            first.WaitForExit(10_000);
+
+            var state = await StateAsync();
+            Assert.Equal("AttachFixture", state.GetProperty("name").GetString());
+            Assert.Empty(Candidates(state));
+
+            // Started again, it is another process with the same name and program file
+            second = Run();
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => Candidates(await StateAsync()).SequenceEqual(new[] { second.Id }), TimeSpan.FromSeconds(10)),
+                "Reattach did not find the program run again: " + await StateAsync());
+            await _app.InvokeAsync("od.debug.reattach", "run");
+            JsonElement targets = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                (targets = (await _app.InvokeAsync("od.debug.targets")).GetProperty("targets")).EnumerateArray().Any(t => t.GetProperty("processId") is { ValueKind: JsonValueKind.Number } id && id.GetInt32() == second.Id), TimeSpan.FromSeconds(30)),
+                "Reattach did not attach to the program run again: " + targets);
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+            foreach (var process in new[] { first, second })
+            {
+                if (process == null)
+                    continue;
+                if (!process.HasExited)
+                    process.Kill();
+                process.Dispose();
+            }
+        }
+    }
+
+    [Fact]
+    public async Task StepIntoNewInstance_StopsAtItsEntry_AndPausesTheOtherProgram()
+    {
+        var dll = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(_app.DebugTestProjectPath)!, "..", "AttachFixture", "bin", "Debug", "net10.0", "AttachFixture.dll"));
+        Assert.True(File.Exists(dll), "AttachFixture was not built: " + dll);
+        using var running = Process.Start(new ProcessStartInfo(OpenDevelopAppFixture.ResolveDotNetHost())
+        {
+            UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true,
+            ArgumentList = { dll }
+        })!;
+        JsonElement targets = default;
+        int Id(JsonElement t) => t.GetProperty("processId") is { ValueKind: JsonValueKind.Number } id ? id.GetInt32() : 0;
+        async Task<bool> TargetsAsync(Func<JsonElement[], bool> fits)
+            => fits((targets = (await _app.InvokeAsync("od.debug.targets")).GetProperty("targets")).EnumerateArray().ToArray());
+        try
+        {
+            await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+            var attach = await _app.InvokeAsync("od.debug.attach", running.Id);
+            Assert.True(attach.GetProperty("attached").GetBoolean(), attach.ToString());
+
+            // The project's Debug > Step Into New Instance, while another program runs under the debugger
+            var started = await _app.InvokeAsync("od.debug.new-instance", _app.DebugTestProjectPath, true);
+            Assert.True(started.GetProperty("success").GetBoolean(), started.ToString());
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(() => TargetsAsync(all => all.Length == 2
+                    && all.Any(t => Id(t) != running.Id && t.GetProperty("stopped").GetBoolean() && t.GetProperty("reason").GetString() == "entry")
+                    && all.Any(t => Id(t) == running.Id && t.GetProperty("stopped").GetBoolean() && t.GetProperty("pausedWithOthers").GetBoolean())),
+                    TimeSpan.FromSeconds(120)),
+                "The new instance did not stop at its entry with the other program paused beside it: " + targets);
+
+            // Continue goes on with both
+            await _app.InvokeAsync("od.debug.continue", false, 5);
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(() => TargetsAsync(all => all.Any(t => Id(t) == running.Id
+                    && !t.GetProperty("stopped").GetBoolean() && !t.GetProperty("pausedWithOthers").GetBoolean())), TimeSpan.FromSeconds(30)),
+                "The program paused beside it did not go on: " + targets);
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+            if (!running.HasExited)
+                running.Kill();
+        }
+    }
+
+    [Fact]
+    public async Task AConsoleProgram_RunsInTheTerminal_WhichTakesItsInput()
+    {
+        const string options = "Debugger.AddIn.Options.DebuggingOptionsProvider";
+        var project = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(_app.DebugTestProjectPath)!, "..", "AttachFixture", "AttachFixture.csproj"));
+        var program = Path.Combine(Path.GetDirectoryName(project)!, "Program.cs");
+        try
+        {
+            var saved = await _app.InvokeAsync("od.options.extension-page-save", options, "runConsoleProgramsInTerminal", "True");
+            Assert.True(saved.GetProperty("saved").GetBoolean(), saved.ToString());
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+            await _app.InvokeAsync("od.open-solution", Path.ChangeExtension(project, ".slnx"));
+            await _app.InvokeAsync("od.open-file", program);
+            await _app.InvokeAsync("od.debug.set-breakpoint", program, FindLine(program, "var attachMarker = 7;"));
+
+            // It is debugged: it stops at the breakpoint
+            var start = await _app.InvokeAsync("od.debug.start", project, true, 90);
+            Assert.True(start.GetProperty("stopped").GetBoolean(), start.ToString());
+            var target = (await _app.InvokeAsync("od.debug.targets")).GetProperty("targets").EnumerateArray().Single();
+            var terminals = (await _app.InvokeAsync("od.terminal.list")).GetProperty("sessions").EnumerateArray().ToArray();
+            Assert.Contains(terminals, t => t.GetProperty("pid").GetInt32() == target.GetProperty("processId").GetInt32());
+
+            // And what is typed in the terminal reaches it
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+            await _app.InvokeAsync("od.debug.continue", false, 5);
+            await _app.InvokeAsync("od.terminal.send", "typed in the terminal\r");
+            string screen = "";
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                    (screen = (await _app.InvokeAsync("od.terminal.text")).GetProperty("text").GetString() ?? "").Contains("echo: typed in the terminal", StringComparison.Ordinal),
+                    TimeSpan.FromSeconds(20)),
+                "The program in the terminal did not answer its input: " + screen);
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+            await _app.InvokeAsync("od.options.extension-page-save", options, "runConsoleProgramsInTerminal", "False");
+            await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+        }
+    }
+
     string ProgramPath => Path.Combine(Path.GetDirectoryName(_app.DebugTestProjectPath)!, "Program.cs");
     static int FindLine(string path, string marker)
     {

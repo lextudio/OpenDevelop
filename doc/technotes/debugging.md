@@ -183,12 +183,17 @@ The rest of this document is kept for historical background.
 ## Several programs at once
 
 `WindowsDebugger` keeps a `DebugTarget` for every program it debugs. Each has a `DapSession`, and so an adapter process, of its own; they know
-nothing of each other. While one is stopped the others run, unlike in Visual Studio, whose default stops all: a distributed app's health
-checks and requests must go on.
+nothing of each other.
 
+- **Stopping one stops all**, as in Visual Studio (Options > Debugging > Break all programs when one of them stops, `BreakAllProcesses`, on
+  by default; off, the others run on, which a distributed app's health checks may need). `HandleStoppedAsync` sends `pause` to every other
+  running program and marks it `BreakAllRequested`; its stop then only sets `PausedWithOthers`, without taking the focus. Continue goes on with
+  the current program and those paused with it; Step moves only the current one.
 - **Starting.** `Start` and the other commands of the IDE refuse a second program, except while a run of several startup projects starts them
   (`StartupRun.IsStarting`, see [multiple-startup-projects.md](multiple-startup-projects.md)). `IDebuggerService.StartProcessAsync` (used by
-  `ProjectSessions`, for example for the services of an Aspire app) and Attach add one to those being debugged.
+  `ProjectSessions`, for example for the services of an Aspire app) and Attach add one to those being debugged. A project's context menu has
+  Debug > Start New Instance and Step Into New Instance, which build the project and start it as one more program inside a `StartupRun`; Step
+  Into sets Break at Beginning, which the suspended-attach launch passes to SharpDbg as `stopAtEntry` on `attach`.
 - **The current program.** The pads, the line marker, Continue and Step belong to one, `CurrentTarget`; the static `CurrentSession`,
   `CurrentThread` and `CurrentStackFrame` are its. `DebugFocus` decides which: the first; then one that stops while the current one runs. A
   program that is stopped, or was stepped less than a second ago, keeps its place, and one that stops meanwhile waits until it runs on. The
@@ -199,7 +204,27 @@ checks and requests must go on.
 - **Stop** ends all, Restart a program the IDE started itself; for one of `ProjectSessions` or of several startup projects it restarts the whole run.
 - **Hot Reload** follows one program, the one started with it.
 
-Tests: `DebugFocusTests`, and `TwoPrograms_AreDebuggedAtOnce_AndTheWindowsFollowOne` and `MultipleStartupProjectsIntegrationTests` in the IDE.
+Tests: `DebugFocusTests`, and `TwoPrograms_AreDebuggedAtOnce_AndTheWindowsFollowOne`,
+`StepIntoNewInstance_StopsAtItsEntry_AndPausesTheOtherProgram` and `MultipleStartupProjectsIntegrationTests` in the IDE.
+
+## Session commands
+
+- **Reattach to Process** (Debug menu, Shift+Alt+P). Attach stores the process's id, name and program file (`Debugger.LastAttachedProcess`).
+  Reattach takes that process while it runs, otherwise the one running process with that name and program file; with several (programs run by
+  the dotnet host all share its name) it opens the Attach dialog, and with none it says so.
+- **Save Dump As** (Debug menu) writes a full heap dump of the current program through the diagnostics IPC (`DiagnosticsClient.WriteDumpAsync`),
+  which works while the debugger holds it stopped; it stays stopped.
+- **Force Run to Cursor** (editor context menu, Ctrl+Alt+F10). Run to Cursor stops at a breakpoint on the way, as in Visual Studio; the forced
+  one continues past each breakpoint stop until the program reaches the line, then clears the temporary breakpoint.
+- **Run console programs in the Terminal** (Options > Debugging, off by default). A console program (PE subsystem `WindowsCui`) the IDE starts
+  is started in a Terminal window instead, through `ITerminalHost.StartProgramAsync`, so it has a real terminal for its input; it waits
+  suspended there as usual (`DOTNET_DefaultDiagnosticPortSuspend`) and the session attaches to the process id the terminal reports. The
+  terminal starts with the IDE's environment, so `DapSession.TerminalEnvironment` passes what differs, and an empty value for variables the
+  program must not have.
+
+Tests: `ForceRunToCursor_PassesTheBreakpointsOnTheWay`, `SaveDump_WritesTheStoppedProgram_WhichStaysStopped`,
+`Reattach_FindsTheProgramAgain_OnceItRunsAgain`, `AConsoleProgram_RunsInTheTerminal_WhichTakesItsInput`; `TerminalEnvironment_*` in
+`RemoteDapSessionTests`.
 
 ## Return values, object IDs, threads
 

@@ -32,7 +32,7 @@ public class RemoteDapSessionTests
 		var attach = typeof(DapSession).GetMethod("CreateSuspendedAttachArguments", BindingFlags.Static | BindingFlags.NonPublic)!;
 		foreach (bool justMyCode in new[] { true, false }) {
 			var launched = (JsonObject)launch.Invoke(null, new object[] { "app.dll", new JsonArray(), "/tmp", new JsonObject(), false, false, false, justMyCode })!;
-			var attached = (JsonObject)attach.Invoke(null, new object[] { 42, false, justMyCode })!;
+			var attached = (JsonObject)attach.Invoke(null, new object[] { 42, false, justMyCode, false })!;
 			Assert.Equal(justMyCode, launched["justMyCode"]!.GetValue<bool>());
 			Assert.Equal(justMyCode, attached["justMyCode"]!.GetValue<bool>());
 		}
@@ -103,14 +103,30 @@ public class RemoteDapSessionTests
 	}
 
 	[Fact]
+	public void TerminalEnvironment_SetsWhatDiffersAndEmptiesWhatTheProgramMustNotHave()
+	{
+		var build = typeof(DapSession).GetMethod("TerminalEnvironment", BindingFlags.Static | BindingFlags.NonPublic)!;
+		var wanted = new Dictionary<string, string> { ["SAME"] = "1", ["CHANGED"] = "new", ["ADDED"] = "yes" };
+		var inherited = new System.Collections.Hashtable { ["SAME"] = "1", ["CHANGED"] = "old", ["REMOVED"] = "x" };
+
+		var result = (IReadOnlyDictionary<string, string>)build.Invoke(null, new object[] { wanted, inherited })!;
+
+		Assert.Equal(new Dictionary<string, string> { ["CHANGED"] = "new", ["ADDED"] = "yes", ["REMOVED"] = "" },
+			result.OrderBy(pair => pair.Key).ToDictionary(pair => pair.Key, pair => pair.Value));
+	}
+
+	[Fact]
 	public void SuspendedAttachArguments_CarryTheEditAndContinueGate()
 	{
 		var build = typeof(DapSession).GetMethod("CreateSuspendedAttachArguments", BindingFlags.Static | BindingFlags.NonPublic)!;
-		var enabled = (JsonObject)build.Invoke(null, new object[] { 42, true, true })!;
-		var disabled = (JsonObject)build.Invoke(null, new object[] { 42, false, true })!;
+		var enabled = (JsonObject)build.Invoke(null, new object[] { 42, true, true, false })!;
+		var disabled = (JsonObject)build.Invoke(null, new object[] { 42, false, true, true })!;
 
 		Assert.True(enabled["enableEditAndContinue"]!.GetValue<bool>());
 		Assert.False(disabled["enableEditAndContinue"]!.GetValue<bool>());
+		// Break at Beginning reaches an attach to a program started suspended
+		Assert.False(enabled["stopAtEntry"]!.GetValue<bool>());
+		Assert.True(disabled["stopAtEntry"]!.GetValue<bool>());
 	}
 
 	[Fact]

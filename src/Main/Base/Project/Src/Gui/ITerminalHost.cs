@@ -23,6 +23,16 @@ public interface ITerminalHost
 	/// <paramref name="sessionKey"/>, without activating it; false when there is none. Called on the main thread.
 	/// </summary>
 	bool SendText(string sessionKey, string text) => false;
+
+	/// <summary>
+	/// As <see cref="OpenTerminalAsync(TerminalLaunchRequest)"/>, always in a new terminal, and answers the process id of the program
+	/// it started (the debugger attaches to it); null when this host cannot tell.
+	/// </summary>
+	async Task<int?> StartProgramAsync(TerminalLaunchRequest request)
+	{
+		await OpenTerminalAsync(request);
+		return null;
+	}
 }
 
 /// <summary>

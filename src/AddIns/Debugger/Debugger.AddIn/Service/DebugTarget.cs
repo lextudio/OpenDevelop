@@ -177,6 +177,15 @@ namespace Debugger.AddIn.Service
 		public DapExceptionInfo PendingException { get; set; }
 		public bool IsExceptionStop { get; set; }
 
+		/// <summary>A pause was asked for it because another program stopped (Break All Processes); its next stop for the pause is that one.</summary>
+		public bool BreakAllRequested { get; set; }
+
+		/// <summary>It stands still only because another program stopped: Continue runs it on with that one, and it does not take the focus.</summary>
+		public bool PausedWithOthers { get; set; }
+
+		/// <summary>Why it stopped last, as the adapter said (<c>breakpoint</c>, <c>step</c>, <c>pause</c>, <c>exception</c>...).</summary>
+		public string StopReason { get; set; }
+
 		/// <summary>How long it ran before this stop, until shown as a PerfTip; null when no continue or step led here.</summary>
 		public TimeSpan? Elapsed { get; set; }
 

@@ -2,13 +2,15 @@ namespace AttachFixture;
 
 /// <summary>A long-running managed program so the debugger can attach to a process it did not
 /// start. Attaching stops at the marked line once a breakpoint is set. With --count, a second
-/// thread counts as fast as it can, so a test can tell whether a step let it run.</summary>
+/// thread counts as fast as it can, so a test can tell whether a step let it run. It echoes its input.</summary>
 public static class Program
 {
 	public static long Counter;
 
 	public static void Main(string[] args)
 	{
+		// What it reads it writes back, so a test can tell that its input reaches it (a terminal); without input it ends at once.
+		new Thread(() => { string? line; while ((line = Console.ReadLine()) != null) Console.WriteLine("echo: " + line); }) { IsBackground = true }.Start();
 		if (args.Contains("--count"))
 			new Thread(() => { while (true) Interlocked.Increment(ref Counter); }) { IsBackground = true }.Start();
 		// With --crash, it ends with an exception nothing handles.

@@ -466,6 +466,8 @@ namespace ICSharpCode.SharpDevelop.Services
 					// SharpDbg then starts the program with no debugger at all. The suspended-process
 					// shape always sends "attach", which has no noDebug, so a managed program ran under
 					// a full debugger and an unhandled exception raised the debugger's exception prompt.
+					if (!noDebug && !nativeHost && !target.IsOwned && DebuggingOptions.Instance.RunConsoleProgramsInTerminal && IsConsoleProgram(targetPath))
+						session.TerminalLauncher = TerminalLauncherFor(target.Name);
 					await session.StartAsync(targetPath, processStartInfo.WorkingDirectory, breakAtBeginning, arguments,
 						GetLaunchMode(nativeHost, noDebug), default, hotReloadEnvironment, noDebug,
 						debuggeeRuntimeHost: debuggeeRuntimeHost).ConfigureAwait(false);
@@ -493,6 +495,33 @@ namespace ICSharpCode.SharpDevelop.Services
 				// then pops "Can not perform action because no process is debugged" on top of the error.
 				SessionFailed(target, ex);
 			}
+		}
+
+		/// <summary>Whether a managed program is a console one (its PE header says so), whose input the Terminal window can take.</summary>
+		internal static bool IsConsoleProgram(string assemblyPath)
+		{
+			try {
+				using var stream = File.OpenRead(assemblyPath);
+				using var reader = new System.Reflection.PortableExecutable.PEReader(stream);
+				return reader.PEHeaders.PEHeader?.Subsystem == System.Reflection.PortableExecutable.Subsystem.WindowsCui;
+			} catch (Exception ex) when (ex is IOException or BadImageFormatException or UnauthorizedAccessException) {
+				return false;
+			}
+		}
+
+		/// <summary>Starts a debuggee in a new tab of the Terminal window, named after the program; null without a terminal.</summary>
+		static Func<string, IReadOnlyList<string>, string, IReadOnlyDictionary<string, string>, Task<int>> TerminalLauncherFor(string name)
+		{
+			if (SD.Services.GetService(typeof(ICSharpCode.SharpDevelop.Gui.ITerminalHost)) is not ICSharpCode.SharpDevelop.Gui.ITerminalHost terminal)
+				return null;
+			return async (program, arguments, folder, environment) => {
+				await SD.JoinableTaskFactory.SwitchToMainThreadAsync();
+				var processId = await terminal.StartProgramAsync(new ICSharpCode.SharpDevelop.Gui.TerminalLaunchRequest {
+					Executable = program, Arguments = arguments, WorkingDirectory = folder, Environment = environment,
+					Title = name + " [Debug]", SessionKey = "debuggee:" + Guid.NewGuid().ToString("N"),
+				});
+				return processId ?? throw new InvalidOperationException("The Terminal window did not tell the process id of the program it started.");
+			};
 		}
 
 		/// <summary>
@@ -669,6 +698,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				? await session.GetExceptionInfoAsync(e.ThreadId).ConfigureAwait(false)
 				: null;
 			target.IsExceptionStop = isExceptionStop;
+			target.StopReason = e.Reason;
 			target.Elapsed = e.Elapsed;
 			target.Thread = thread;
 			target.Frame = frame;
@@ -678,6 +708,16 @@ namespace ICSharpCode.SharpDevelop.Services
 			// Let run on before all of this was known.
 			if (!session.IsPaused)
 				return;
+
+			// Stopped because another one did: it waits for that one, and is not shown
+			bool withOthers = target.BreakAllRequested && e.Reason == "pause";
+			target.BreakAllRequested = false;
+			target.PausedWithOthers = withOthers;
+			if (withOthers) {
+				SD.MainThread.InvokeAsyncAndForget(() => TargetsChanged?.Invoke());
+				return;
+			}
+			PauseOthers(target);
 
 			if (focus.Stopped(target)) {
 				System.Threading.Interlocked.Increment(ref currentStopSequence);
@@ -921,6 +961,7 @@ namespace ICSharpCode.SharpDevelop.Services
 		void SessionContinued(DebugTarget target)
 		{
 			target.IsStopped = false;
+			target.PausedWithOthers = false;
 			SD.MainThread.InvokeAsyncAndForget(() => {
 				// The next stop can follow within milliseconds (a breakpoint on the next statement of the line) and be
 				// handled before this runs: clearing the frame then would leave a stopped session looking like a running one
@@ -1174,7 +1215,102 @@ namespace ICSharpCode.SharpDevelop.Services
 		{
 			if (Targets.Any(t => t.ProcessId == processId))
 				throw new InvalidOperationException("Process " + processId + " is already being debugged.");
+			RememberAttach(processId);
 			return AttachWithOptionsAsync(processId, null, null);
+		}
+
+		const string LastAttachProperty = "Debugger.LastAttachedProcess";
+
+		/// <summary>The id, name and, where it can be read, the program file of the last process attached to, for Reattach to Process.</summary>
+		internal static (int Id, string Name, string Path)? LastAttach {
+			get {
+				var parts = (SD.PropertyService?.Get(LastAttachProperty, string.Empty) ?? string.Empty).Split('\n');
+				if (parts.Length < 3 || parts[1].Length == 0 || !int.TryParse(parts[0], out int id))
+					return null;
+				return (id, parts[1], parts[2].Length > 0 ? parts[2] : null);
+			}
+		}
+
+		static void RememberAttach(int processId)
+		{
+			try {
+				using var process = Process.GetProcessById(processId);
+				SD.PropertyService?.Set(LastAttachProperty, processId + "\n" + process.ProcessName + "\n" + MainModuleOf(process));
+			} catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) {
+				// It has ended already: the attach fails on its own
+			}
+		}
+
+		static string MainModuleOf(Process process)
+		{
+			try {
+				return process.MainModule?.FileName;
+			} catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or NotSupportedException) {
+				return null;
+			}
+		}
+
+		/// <summary>
+		/// The running processes that Reattach to Process may mean, as Visual Studio finds them: the very process when it still runs,
+		/// otherwise those with its name (and program file, where both are known), but neither the IDE nor those being debugged.
+		/// Programs run by the dotnet host all share its name: then there may be several.
+		/// </summary>
+		internal IReadOnlyList<int> FindReattachCandidates()
+		{
+			if (LastAttach is not { } last)
+				return Array.Empty<int>();
+			int self = Environment.ProcessId;
+			bool Fits(Process process)
+			{
+				if (process.Id == self || Targets.Any(t => t.ProcessId == process.Id) || process.HasExited)
+					return false;
+				string path = MainModuleOf(process);
+				return string.Equals(process.ProcessName, last.Name, StringComparison.OrdinalIgnoreCase)
+					&& (last.Path == null || path == null || string.Equals(path, last.Path, StringComparison.OrdinalIgnoreCase));
+			}
+			try {
+				using var same = Process.GetProcessById(last.Id);
+				if (Fits(same))
+					return new[] { last.Id };
+			} catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) {
+				// Gone: look for it by name
+			}
+			var found = new List<int>();
+			foreach (var process in Process.GetProcessesByName(last.Name)) {
+				using (process) {
+					try {
+						if (Fits(process))
+							found.Add(process.Id);
+					} catch (InvalidOperationException) {
+						// It ended meanwhile
+					}
+				}
+			}
+			return found;
+		}
+
+		/// <summary>
+		/// Debug &gt; Reattach to Process: attaches again to the process last attached to, or to the one that has taken its place
+		/// (same name and program); the Attach dialog when there are several, a message when there is none.
+		/// </summary>
+		public void Reattach()
+		{
+			if (LastAttach is not { } last) {
+				ShowAttachDialog();
+				return;
+			}
+			var candidates = FindReattachCandidates();
+			if (candidates.Count == 0) {
+				SD.MessageService.ShowMessage(StringParser.Parse("${res:MainWindow.Windows.Debug.Reattach.NotRunning}", new StringTagPair("Name", last.Name)));
+				return;
+			}
+			if (candidates.Count > 1) {
+				ShowAttachDialog();
+				return;
+			}
+			if (focus.Current == null)
+				OnDebugStarting(EventArgs.Empty);
+			AttachAsync(candidates[0]).FireAndForget();
 		}
 
 		async Task AttachWithOptionsAsync(int processId, System.Text.Json.Nodes.JsonObject attachOptions,
@@ -1215,6 +1351,20 @@ namespace ICSharpCode.SharpDevelop.Services
 				PrintDebugMessage("ERROR: " + ex + "\n");
 				SessionFailed(target, ex);
 			}
+		}
+
+		/// <summary>
+		/// Debug &gt; Save Dump As: writes a dump of the current program, with its heap, through the runtime's diagnostic port (the runtime
+		/// writes it, so it works on every operating system it runs on, while the program is stopped too). Debug Memory Dump opens it.
+		/// </summary>
+		public async Task SaveDumpAsync(string path)
+		{
+			if (CurrentTarget is not { ProcessId: int processId, HasEnded: false } target || target.IsNoDebug)
+				throw new InvalidOperationException("No program is being debugged.");
+			PrintDebugMessage("> Saving a dump of " + target.Name + " to " + path + "...\n");
+			await new Microsoft.Diagnostics.NETCore.Client.DiagnosticsClient(processId)
+				.WriteDumpAsync(Microsoft.Diagnostics.NETCore.Client.DumpType.WithHeap, path, logDumpGeneration: false, default).ConfigureAwait(false);
+			PrintDebugMessage("> Saved the dump (" + (new FileInfo(path).Length / (1024 * 1024)) + " MB).\n");
 		}
 
 		/// <summary>Debugs a dump: its session stops at the thread with the exception, and nothing in it can run.</summary>
@@ -1315,12 +1465,32 @@ namespace ICSharpCode.SharpDevelop.Services
 			CurrentSession?.Break();
 		}
 
+		/// <summary>
+		/// Break All Processes (Tools &gt; Options &gt; Debugging, on by default): when one program being debugged stops, the others
+		/// are paused too, and Continue runs them all on. A step goes on in its own program alone.
+		/// </summary>
+		void PauseOthers(DebugTarget stopped)
+		{
+			if (!DebuggingOptions.Instance.BreakAllProcesses)
+				return;
+			foreach (var other in Targets.Where(t => t != stopped && !t.IsNoDebug && !t.HasEnded && t.Session.IsRunning && !t.Session.IsPaused && !t.BreakAllRequested)) {
+				other.BreakAllRequested = true;
+				other.Session.Break();
+			}
+		}
+
 		public override void Continue()
 		{
 			if (!ApplyPendingHotReloadBeforeResume())
 				return;
 			focus.Continuing();
-			CurrentSession?.Continue();
+			var current = CurrentTarget;
+			current?.Session.Continue();
+			// Those that stood still for it run on with it
+			foreach (var other in Targets.Where(t => t != current && t.PausedWithOthers && !t.HasEnded && t.Session.IsPaused)) {
+				other.PausedWithOthers = false;
+				other.Session.Continue();
+			}
 		}
 
 		public override void StepInto()

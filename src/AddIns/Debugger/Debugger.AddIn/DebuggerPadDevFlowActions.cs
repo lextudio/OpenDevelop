@@ -25,6 +25,73 @@ namespace Debugger.AddIn
 			return JsonSerializer.Serialize(new { success = target != null, current = WindowsDebugger.CurrentTarget?.ProcessId });
 		}
 
+		[DevFlowAction("od.debug.targets", Description = "The programs being debugged: process id, name, whether stopped, whether it stands still only because another one stopped (Break All Processes), and which is current")]
+		public static string Targets()
+			=> JsonSerializer.Serialize(new {
+				success = true, current = WindowsDebugger.CurrentTarget?.ProcessId,
+				targets = WindowsDebugger.Targets.Select(t => new { processId = t.ProcessId, name = t.Name, stopped = t.Session.IsPaused, pausedWithOthers = t.PausedWithOthers, ended = t.HasEnded, reason = t.StopReason, line = t.Frame?.Line }).ToArray(),
+			});
+
+		[DevFlowAction("od.debug.save-dump", Description = "Debug > Save Dump As with the file already chosen; returns once it is written, with its size")]
+		public static async Task<string> SaveDumpAsync(string path)
+		{
+			try {
+				await WindowsDebugger.Instance.SaveDumpAsync(path);
+				return JsonSerializer.Serialize(new { success = true, bytes = new System.IO.FileInfo(path).Length });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.GetType().Name + ": " + ex.Message });
+			}
+		}
+
+		[DevFlowAction("od.debug.reattach", Description = "Debug > Reattach to Process. command: state (the process last attached to and the running ones it may mean), run")]
+		public static string Reattach(string command = "state")
+		{
+			if (command == "run")
+				WindowsDebugger.Instance.Reattach();
+			var last = WindowsDebugger.LastAttach;
+			return JsonSerializer.Serialize(new { success = true, name = last?.Name, path = last?.Path, candidates = WindowsDebugger.Instance.FindReattachCandidates() });
+		}
+
+		[DevFlowAction("od.debug.run-to-cursor", Description = "Run to Cursor (force: Force Run to Cursor) to a line of the active editor, as the editor's context menu does; returns where the program stopped")]
+		public static async Task<string> RunToCursorAsync(int line, bool force = false, int timeoutSeconds = 30)
+		{
+			var editor = SD.GetActiveViewContentService<ICSharpCode.SharpDevelop.Editor.ITextEditor>();
+			if (editor == null)
+				return JsonSerializer.Serialize(new { success = false, error = "No editor is active." });
+			if (WindowsDebugger.CurrentTarget is not { } started)
+				return JsonSerializer.Serialize(new { success = false, error = "Nothing is being debugged." });
+			// The stop it reports must come after the program went on: until then it still stands where it was
+			bool resumed = false;
+			Action onContinued = () => resumed = true;
+			started.Session.Continued += onContinued;
+			try {
+				RunToCursorCommand.RunTo(editor, line, force);
+				var waited = System.Diagnostics.Stopwatch.StartNew();
+				// Forced, it may stop and go on again on the way
+				while (waited.Elapsed < TimeSpan.FromSeconds(timeoutSeconds)) {
+					await Task.Delay(200);
+					if (resumed && WindowsDebugger.CurrentTarget is { } target && target.Session.IsPaused && target.Frame != null
+						&& (!force || target.Frame.Line == line || target.StopReason?.Contains("breakpoint", StringComparison.OrdinalIgnoreCase) != true))
+						return JsonSerializer.Serialize(new { success = true, line = target.Frame.Line, reason = target.StopReason });
+					if (!SD.Debugger.IsDebugging)
+						break;
+				}
+			} finally {
+				started.Session.Continued -= onContinued;
+			}
+			return JsonSerializer.Serialize(new { success = false, error = "It did not stop in time.", debugging = SD.Debugger.IsDebugging });
+		}
+
+		[DevFlowAction("od.debug.new-instance", Description = "A project's (its file) context menu Debug > Start New Instance, or Step Into New Instance with stepInto")]
+		public static string NewInstance(string projectPath, bool stepInto = false)
+		{
+			var project = SD.ProjectService.CurrentSolution?.Projects.FirstOrDefault(p => string.Equals(p.FileName?.ToString(), projectPath, StringComparison.OrdinalIgnoreCase));
+			if (project == null)
+				return JsonSerializer.Serialize(new { success = false, error = "No project " + projectPath });
+			NewInstanceCommand.StartAsync(project, stepInto).FireAndForget();
+			return JsonSerializer.Serialize(new { success = true });
+		}
+
 		[DevFlowAction("od.debug.open-dump", Description = "Debug > Debug Memory Dump with the file already chosen; returns once the session is stopped in the dump or has ended")]
 		public static async Task<string> OpenDumpAsync(string path)
 		{

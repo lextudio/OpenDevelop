@@ -47,6 +47,8 @@ namespace Debugger.AddIn.Options
 					InProcessSettings.Boolean("fadeCodeThatWillNotRun", "${res:Dialog.Options.IDEOptions.Debugging.FadeCodeThatWillNotRun}", () => Options.FadeCodeThatWillNotRun, value => Options.FadeCodeThatWillNotRun = value),
 					InProcessSettings.Boolean("askForArguments", "${res:Dialog.Options.IDEOptions.Debugging.AskForArguments}", () => Options.AskForArguments, value => Options.AskForArguments = value),
 					InProcessSettings.Boolean("breakAtBeginning", "${res:Dialog.Options.IDEOptions.Debugging.BreakAtBeginning}", () => Options.BreakAtBeginning, value => Options.BreakAtBeginning = value),
+					InProcessSettings.Boolean("runConsoleProgramsInTerminal", "${res:Dialog.Options.IDEOptions.Debugging.RunConsoleProgramsInTerminal}", () => Options.RunConsoleProgramsInTerminal, value => Options.RunConsoleProgramsInTerminal = value),
+					InProcessSettings.Boolean("breakAllProcesses", "${res:Dialog.Options.IDEOptions.Debugging.BreakAllProcesses}", () => Options.BreakAllProcesses, value => Options.BreakAllProcesses = value),
 				}),
 			}) { Order = 1 };
 

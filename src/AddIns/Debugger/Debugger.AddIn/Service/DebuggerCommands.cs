@@ -106,6 +106,7 @@ namespace Debugger.AddIn
 		static ITextEditor runToCursorEditor;
 		static int runToCursorLine;
 		static bool runToCursorAdded;
+		static bool runToCursorForced;
 
 		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.RunToCursor}") {
 			Placements = [CommandPlacement.KnownPlacements.TextEditorContextMenu],
@@ -125,8 +126,11 @@ namespace Debugger.AddIn
 				RunTo(editor, editor.Caret.Line);
 		}
 
-		/// <summary>Continues until <paramref name="line"/> of <paramref name="editor"/> is reached (Run to Cursor, Run to Click).</summary>
-		internal static void RunTo(ITextEditor editor, int line)
+		/// <summary>
+		/// Continues until <paramref name="line"/> of <paramref name="editor"/> is reached (Run to Cursor, Run to Click). Forced, it
+		/// goes on past the other breakpoints on the way; anything else that stops the program (an exception, Break All) still does.
+		/// </summary>
+		internal static void RunTo(ITextEditor editor, int line, bool force = false)
 		{
 			if (editor == null || SD.Debugger == null || !SD.Debugger.IsDebugging)
 				return;
@@ -134,6 +138,7 @@ namespace Debugger.AddIn
 			ClearRunToCursor();
 			runToCursorEditor = editor;
 			runToCursorLine = line;
+			runToCursorForced = force;
 			bool alreadySet = SD.BookmarkManager.Bookmarks.OfType<BreakpointBookmark>()
 				.Any(b => b.FileName == editor.FileName && b.LineNumber == runToCursorLine);
 			if (!alreadySet) {
@@ -151,9 +156,24 @@ namespace Debugger.AddIn
 
 		static void OnRunToCursorProcessRunningChanged(object sender, EventArgs e)
 		{
-			if (SD.Debugger != null && !SD.Debugger.IsProcessRunning)
-				ClearRunToCursor();
+			if (SD.Debugger == null || SD.Debugger.IsProcessRunning)
+				return;
+			if (runToCursorForced && WindowsDebugger.CurrentTarget is { } target && IsOtherBreakpoint(target)) {
+				// Not yet there: on, once this change is over
+				SD.MainThread.InvokeAsyncAndForget(() => {
+					if (runToCursorEditor != null && SD.Debugger.IsDebugging && !SD.Debugger.IsProcessRunning)
+						SD.Debugger.Continue();
+				});
+				return;
+			}
+			ClearRunToCursor();
 		}
+
+		/// <summary>A stop at a breakpoint that is not the one Run to Cursor waits for.</summary>
+		static bool IsOtherBreakpoint(Debugger.AddIn.Service.DebugTarget target)
+			=> target.StopReason?.Contains("breakpoint", StringComparison.OrdinalIgnoreCase) == true
+				&& !(target.Frame is { } frame && frame.Line == runToCursorLine && runToCursorEditor != null
+					&& FileUtility.IsEqualFileName(frame.FilePath, runToCursorEditor.FileName.ToString()));
 
 		static void ClearRunToCursor()
 		{
@@ -164,7 +184,94 @@ namespace Debugger.AddIn
 				runToCursorAdded = false;
 			}
 			runToCursorEditor = null;
+			runToCursorForced = false;
 		}
+	}
+
+	/// <summary>Force Run to Cursor: Run to Cursor that goes on past the breakpoints on the way.</summary>
+	[Contribution]
+	public sealed class ForceRunToCursorCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.ForceRunToCursor}") {
+			Placements = [CommandPlacement.KnownPlacements.TextEditorContextMenu],
+			Order = 21,
+			VisibleWhen = DebuggerExtension.Debugging,
+			Shortcut = new CommandShortcut(ModifierKey.Control | ModifierKey.Alt, "F10"),
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> DebuggerExtension.OnMainThread(() => {
+				ITextEditor editor = SD.GetActiveViewContentService<ITextEditor>();
+				if (editor != null)
+					RunToCursorCommand.RunTo(editor, editor.Caret.Line, force: true);
+			});
+	}
+
+	/// <summary>
+	/// The project's context menu: Debug &gt; Start New Instance and Step Into New Instance. The project is built as F5 builds it,
+	/// then debugged beside the programs being debugged already; Step Into stops it at its first line.
+	/// </summary>
+	public abstract class NewInstanceCommand : Command
+	{
+		protected abstract bool StepInto { get; }
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> DebuggerExtension.OnMainThread(() => {
+				if (SD.ProjectService.CurrentProject is { } project)
+					StartAsync(project, StepInto).FireAndForget();
+			});
+
+		internal static async Task StartAsync(ICSharpCode.SharpDevelop.Project.IProject project, bool stepInto)
+		{
+			if (ICSharpCode.SharpDevelop.Project.BuildOptions.BuildOnExecute != ICSharpCode.SharpDevelop.Project.BuildDetection.DoNotBuild) {
+				var options = new ICSharpCode.SharpDevelop.Project.BuildOptions(ICSharpCode.SharpDevelop.Project.BuildTarget.Build) {
+					BuildDetection = ICSharpCode.SharpDevelop.Project.BuildOptions.BuildOnExecute
+				};
+				var result = await SD.BuildService.BuildAsync(project, options);
+				if (result.Result != ICSharpCode.SharpDevelop.Project.BuildResultCode.Success)
+					return;
+			}
+			if (stepInto)
+				SD.Debugger.BreakAtBeginning = true;
+			// Part of a run, it joins the programs being debugged instead of being refused
+			using var run = ICSharpCode.SharpDevelop.Project.StartupRun.Begin();
+			project.Start(true);
+		}
+	}
+
+	[Contribution]
+	public sealed class StartNewInstanceCommand : NewInstanceCommand
+	{
+		protected override bool StepInto => false;
+
+		public override CommandConfiguration CommandConfiguration => new("${res:ProjectComponent.ContextMenu.StartNewInstance}") {
+			Placements = [ICSharpCode.SharpDevelop.Extensibility.ShellPlacements.ProjectBrowserContextMenuProjectActions.WithPriority(25)],
+			Icon = "Icons.16x16.RunProgramIcon",
+		};
+	}
+
+	[Contribution]
+	public sealed class StepIntoNewInstanceCommand : NewInstanceCommand
+	{
+		protected override bool StepInto => true;
+
+		public override CommandConfiguration CommandConfiguration => new("${res:ProjectComponent.ContextMenu.StepIntoNewInstance}") {
+			Placements = [ICSharpCode.SharpDevelop.Extensibility.ShellPlacements.ProjectBrowserContextMenuProjectActions.WithPriority(26)],
+			Icon = "Icons.16x16.Debug.StepInto",
+		};
+	}
+
+	/// <summary>Debug &gt; Reattach to Process: the process last attached to, again.</summary>
+	[Contribution]
+	public sealed class ReattachToProcessCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.ReattachToProcess}") {
+			Placements = [CommandPlacement.KnownPlacements.DebugMenu.WithPriority(81)],
+			Shortcut = new CommandShortcut(ModifierKey.Shift | ModifierKey.Alt, "P"),
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> DebuggerExtension.OnMainThread(() => (SD.Debugger as WindowsDebugger)?.Reattach());
 	}
 	
 	/// <summary>Insert a logpoint at the caret: a breakpoint that logs a message and continues.</summary>
@@ -513,6 +620,47 @@ namespace Debugger.AddIn
 			};
 			if (dialog.ShowDialog() == true && SD.Debugger is WindowsDebugger debugger)
 				debugger.OpenDumpAsync(dialog.FileName).FireAndForget();
+		}
+	}
+
+	/// <summary>Debug &gt; Save Dump As: a dump of the current program, for Debug Memory Dump later or elsewhere.</summary>
+	[Contribution]
+	public sealed class SaveDumpCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.SaveDumpAs}") {
+			Placements = [CommandPlacement.KnownPlacements.DebugMenu],
+			Order = 12,
+			EnabledWhen = DebuggerExtension.Debugging,
+			InsertBefore = "ExecutionControlSeparator",
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> DebuggerExtension.OnMainThread(Run);
+
+		static void Run()
+		{
+			if (SD.Debugger is not WindowsDebugger debugger || WindowsDebugger.CurrentTarget is not { } target)
+				return;
+			var dialog = new SaveFileDialog {
+				Filter = StringParser.Parse("${res:AddIns.Profiler.FileFilter.Dump}|*.dmp"),
+				FileName = target.Name + ".dmp",
+				RestoreDirectory = true
+			};
+			if (dialog.ShowDialog() != true)
+				return;
+			string path = dialog.FileName;
+			RunAsync().FireAndForget();
+
+			async Task RunAsync()
+			{
+				try {
+					await debugger.SaveDumpAsync(path);
+				} catch (Exception ex) when (ex is InvalidOperationException or IOException or Microsoft.Diagnostics.NETCore.Client.ServerNotAvailableException
+						or Microsoft.Diagnostics.NETCore.Client.ServerErrorException or UnauthorizedAccessException) {
+					await SD.JoinableTaskFactory.SwitchToMainThreadAsync();
+					SD.MessageService.ShowError(StringParser.Parse("${res:MainWindow.Windows.Debug.SaveDumpAs.Failed}") + "\n" + ex.Message);
+				}
+			}
 		}
 	}
 

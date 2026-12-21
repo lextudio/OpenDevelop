@@ -322,9 +322,11 @@ namespace Debugger.AddIn.Service.Dap
 			} else if (launchMode == DapLaunchMode.OpenDump) {
 				await client.SendRequestAsync("launch", CreateDumpArguments(targetPath, DumpModuleFolders, JustMyCode), cancellationToken).ConfigureAwait(false);
 			} else if (launchMode == DapLaunchMode.AttachToSuspendedProcess) {
-				debuggeeProcess = LaunchDebuggeeSuspended(debuggeeLaunchHost, targetPath, workingDirectory, argumentList, launchEnvironment);
+				debuggeeProcess = TerminalLauncher != null
+					? await LaunchDebuggeeInTerminalAsync(debuggeeLaunchHost, targetPath, workingDirectory, argumentList, launchEnvironment).ConfigureAwait(false)
+					: LaunchDebuggeeSuspended(debuggeeLaunchHost, targetPath, workingDirectory, argumentList, launchEnvironment);
 				DebuggeeProcessId = debuggeeProcess.Id;
-				await client.SendRequestAsync("attach", CreateSuspendedAttachArguments(debuggeeProcess.Id, EnableEditAndContinue, JustMyCode), cancellationToken).ConfigureAwait(false);
+				await client.SendRequestAsync("attach", CreateSuspendedAttachArguments(debuggeeProcess.Id, EnableEditAndContinue, JustMyCode, breakAtBeginning), cancellationToken).ConfigureAwait(false);
 			} else {
 				string program = targetPath;
 				var args = new JsonArray();
@@ -383,10 +385,15 @@ namespace Debugger.AddIn.Service.Dap
 			};
 		}
 
-		internal static JsonObject CreateSuspendedAttachArguments(int processId, bool enableEditAndContinue, bool justMyCode = true)
+		/// <param name="stopAtEntry">
+		/// Break at the program's first line (the Break at Beginning option, Step Into New Instance): the process waits suspended before its
+		/// runtime has loaded the program, so the adapter can stop at its entry as a launch does.
+		/// </param>
+		internal static JsonObject CreateSuspendedAttachArguments(int processId, bool enableEditAndContinue, bool justMyCode, bool stopAtEntry)
 		{
 			return new JsonObject {
 				["processId"] = processId,
+				["stopAtEntry"] = stopAtEntry,
 				["console"] = "internalConsole",
 				["justMyCode"] = justMyCode,
 				["enableEditAndContinue"] = enableEditAndContinue,
@@ -492,8 +499,9 @@ namespace Debugger.AddIn.Service.Dap
 					return;
 				} catch (ServerNotAvailableException) {
 					if (process.HasExited) {
-						throw new InvalidOperationException(
-							"The debuggee exited with code " + process.ExitCode + " before it could be resumed.");
+						// A program the terminal started is not this process's child: its exit code cannot be read
+						string code = TerminalLauncher == null ? " with code " + process.ExitCode : string.Empty;
+						throw new InvalidOperationException("The debuggee exited" + code + " before it could be resumed.");
 					}
 					if (DateTime.UtcNow >= deadline)
 						throw;
@@ -535,14 +543,74 @@ namespace Debugger.AddIn.Service.Dap
 			return string.Join(Path.PathSeparator, new[] { hookPath }.Concat(entries));
 		}
 
+		/// <summary>
+		/// Starts the debuggee in a terminal of the IDE, where the user can type its input, instead of with its output in the Debug
+		/// window: the program, its arguments, its folder and the variables to set (an empty value unsets one), and the answer is
+		/// the started program's process id. Null starts it as before.
+		/// </summary>
+		public Func<string, IReadOnlyList<string>, string, IReadOnlyDictionary<string, string>, Task<int>> TerminalLauncher { get; set; }
+
+		/// <summary>As <see cref="LaunchDebuggeeSuspended"/>, but in the terminal of <see cref="TerminalLauncher"/>.</summary>
+		async Task<Process> LaunchDebuggeeInTerminalAsync(string dotnetHost, string targetDll, string workingDirectory, IEnumerable<string> arguments,
+			IEnumerable<KeyValuePair<string, string>> launchEnvironment)
+		{
+			var startInfo = CreateSuspendedStartInfo(dotnetHost, targetDll, workingDirectory, arguments, launchEnvironment);
+			var processId = await TerminalLauncher(startInfo.FileName, startInfo.ArgumentList.ToList(), startInfo.WorkingDirectory,
+				TerminalEnvironment(startInfo.Environment, Environment.GetEnvironmentVariables())).ConfigureAwait(false);
+			var process = Process.GetProcessById(processId);
+			process.EnableRaisingEvents = true;
+			OutputReceived?.Invoke("> " + Path.GetFileName(targetDll) + " runs in the Terminal window, which takes its input." + Environment.NewLine);
+			return process;
+		}
+
+		/// <summary>
+		/// What a terminal, which starts with the IDE's own variables, must set to give the program <paramref name="wanted"/>: those
+		/// that differ, and an empty value for those it must not have.
+		/// </summary>
+		internal static IReadOnlyDictionary<string, string> TerminalEnvironment(IDictionary<string, string> wanted, System.Collections.IDictionary inherited)
+		{
+			var result = new Dictionary<string, string>();
+			foreach (var (name, value) in wanted)
+				if (!Equals(inherited[name] as string, value))
+					result[name] = value ?? string.Empty;
+			foreach (System.Collections.DictionaryEntry entry in inherited)
+				if (!wanted.ContainsKey((string)entry.Key))
+					result[(string)entry.Key] = string.Empty;
+			return result;
+		}
+
 		Process LaunchDebuggeeSuspended(string dotnetHost, string targetDll, string workingDirectory, IEnumerable<string> arguments,
+			IEnumerable<KeyValuePair<string, string>> launchEnvironment)
+		{
+			var processStartInfo = CreateSuspendedStartInfo(dotnetHost, targetDll, workingDirectory, arguments, launchEnvironment);
+			processStartInfo.RedirectStandardOutput = true;
+			processStartInfo.RedirectStandardError = true;
+			var process = new Process { StartInfo = processStartInfo, EnableRaisingEvents = true };
+			process.Start();
+			process.OutputDataReceived += (s, e) => {
+				if (!string.IsNullOrEmpty(e.Data)) {
+					OutputReceived?.Invoke(e.Data + Environment.NewLine);
+					DebuggeeOutputReceived?.Invoke(e.Data, false);
+				}
+			};
+			process.ErrorDataReceived += (s, e) => {
+				if (!string.IsNullOrEmpty(e.Data)) {
+					OutputReceived?.Invoke(e.Data + Environment.NewLine);
+					DebuggeeOutputReceived?.Invoke(e.Data, true);
+				}
+			};
+			process.BeginOutputReadLine();
+			process.BeginErrorReadLine();
+			return process;
+		}
+
+		/// <summary>The debuggee's start, suspended at the runtime's start-up, with the variables a debugged program gets.</summary>
+		ProcessStartInfo CreateSuspendedStartInfo(string dotnetHost, string targetDll, string workingDirectory, IEnumerable<string> arguments,
 			IEnumerable<KeyValuePair<string, string>> launchEnvironment)
 		{
 			var processStartInfo = new ProcessStartInfo {
 				FileName = dotnetHost,
 				RedirectStandardInput = false,
-				RedirectStandardOutput = true,
-				RedirectStandardError = true,
 				UseShellExecute = false,
 				CreateNoWindow = true,
 				WorkingDirectory = workingDirectory ?? Path.GetDirectoryName(targetDll) ?? Environment.CurrentDirectory
@@ -581,24 +649,7 @@ namespace Debugger.AddIn.Service.Dap
 				processStartInfo.Environment.TryGetValue(StartupHooksVariable, out var hooks);
 				processStartInfo.Environment[StartupHooksVariable] = WithStartupHook(hooks, StartupHookPath);
 			}
-
-			var process = new Process { StartInfo = processStartInfo, EnableRaisingEvents = true };
-			process.Start();
-			process.OutputDataReceived += (s, e) => {
-				if (!string.IsNullOrEmpty(e.Data)) {
-					OutputReceived?.Invoke(e.Data + Environment.NewLine);
-					DebuggeeOutputReceived?.Invoke(e.Data, false);
-				}
-			};
-			process.ErrorDataReceived += (s, e) => {
-				if (!string.IsNullOrEmpty(e.Data)) {
-					OutputReceived?.Invoke(e.Data + Environment.NewLine);
-					DebuggeeOutputReceived?.Invoke(e.Data, true);
-				}
-			};
-			process.BeginOutputReadLine();
-			process.BeginErrorReadLine();
-			return process;
+			return processStartInfo;
 		}
 
 		/// <summary>How long <see cref="Stop"/> waits for the teardown before it hands it to the pool and returns.</summary>
@@ -645,7 +696,25 @@ namespace Debugger.AddIn.Service.Dap
 
 		public void Break()
 		{
+			if (client != null && ActiveThreadId == 0) {
+				// A program attached to that has not stopped yet has no thread of its own here; "pause" needs one, and stops them all
+				_ = PauseAnyThreadAsync();
+				return;
+			}
 			SendControlRequest("pause");
+		}
+
+		async Task PauseAnyThreadAsync()
+		{
+			try {
+				var threads = await GetThreadsAsync().ConfigureAwait(false);
+				if (client is { } current && threads.FirstOrDefault() is { } thread) {
+					Interlocked.Exchange(ref resumedAt, 0);
+					await current.SendRequestAsync("pause", CreateControlArguments(thread.Id, false)).ConfigureAwait(false);
+				}
+			} catch (Exception ex) {
+				log("Control request 'pause' failed: " + ex);
+			}
 		}
 
 		public void Continue()

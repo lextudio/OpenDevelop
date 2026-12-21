@@ -44,6 +44,18 @@ namespace ICSharpCode.SharpDevelop.Services
 			set { PS.Set<bool>("Debugger.EnableJustMyCode", value); }
 		}
 
+		/// <summary>Whether a console program being debugged runs in the Terminal window, which takes its input, rather than with its output in the Debug window.</summary>
+		public bool RunConsoleProgramsInTerminal {
+			get { return PS.Get<bool>("Debugger.RunConsoleProgramsInTerminal", false); }
+			set { PS.Set<bool>("Debugger.RunConsoleProgramsInTerminal", value); }
+		}
+
+		/// <summary>Whether a stop in one program being debugged stops the others too, and Continue runs them all on.</summary>
+		public bool BreakAllProcesses {
+			get { return PS.Get<bool>("Debugger.BreakAllProcesses", true); }
+			set { PS.Set<bool>("Debugger.BreakAllProcesses", value); }
+		}
+
 		public bool SuppressJITOptimization {
 			get { return PS.Get<bool>("Debugger.SuppressJITOptimization", true); }
 			set { PS.Set<bool>("Debugger.SuppressJITOptimization", value); }
