@@ -1,4 +1,4 @@
-﻿<Project Sdk="LibreWPF.Sdk">
+﻿<Project Sdk="OpenAvalon.Sdk">
   <PropertyGroup>
     <!-- The sources annotate nullability with '?' throughout; the annotation context must be
          enabled for those annotations to be legal, without turning the warning context on for
@@ -33,7 +33,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="ICSharpCode.AvalonEdit.LibreWPF" />
+    <PackageReference Include="ICSharpCode.AvalonEdit.OpenAvalon" />
     <ProjectReference Include="..\..\..\..\Main\Base\Project\ICSharpCode.SharpDevelop.csproj" Private="False" />
     <ProjectReference Include="..\..\..\..\Main\Core\Project\ICSharpCode.Core.csproj" Private="False" />
     <!-- An in-process OpenDevelop.Extensibility extension (RequiresInProcessHosting): its manifest is generated from

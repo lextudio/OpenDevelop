@@ -1,4 +1,4 @@
-﻿<Project Sdk="LibreWPF.Sdk">
+﻿<Project Sdk="OpenAvalon.Sdk">
   <!-- Compatibility layer implementing the public Microsoft Visual Studio Editor Platform
        text model over AvalonEdit (see doc/technotes/vs-editor-api.md). This first PR is a pure
        text-model spike: no view, no tagging, no classification, no MEF, no projection.
@@ -27,7 +27,7 @@
          by AvalonEdit's own change pipeline on demand). Suppressing keeps the build warning-free without
          deleting members that the Microsoft.VisualStudio.Text.* contracts require. -->
     <NoWarn>CS0067;NETSDK1137</NoWarn>
-    <!-- LibreWPF.Sdk extends the WindowsDesktop SDK, which the .NET 11 SDK considers unnecessary; suppressing the
+    <!-- OpenAvalon.Sdk extends the WindowsDesktop SDK, which the .NET 11 SDK considers unnecessary; suppressing the
          informational NETSDK1137 keeps the build warning-free without changing the SDK attribute the project needs. -->
     <SuppressNETSdkWarning>NETSDK1137</SuppressNETSdkWarning>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -51,6 +51,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="ICSharpCode.AvalonEdit.LibreWPF" />
+    <PackageReference Include="ICSharpCode.AvalonEdit.OpenAvalon" />
   </ItemGroup>
 </Project>

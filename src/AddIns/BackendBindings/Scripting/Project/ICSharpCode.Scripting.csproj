@@ -1,4 +1,4 @@
-﻿<Project Sdk="LibreWPF.Sdk">
+﻿<Project Sdk="OpenAvalon.Sdk">
   <PropertyGroup>
     <TargetFramework>net11.0-windows</TargetFramework>
     <RootNamespace>ICSharpCode.Scripting</RootNamespace>
@@ -10,7 +10,7 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="ICSharpCode.AvalonEdit.LibreWPF" />
+    <PackageReference Include="ICSharpCode.AvalonEdit.OpenAvalon" />
     <ProjectReference Include="..\..\..\..\Main\Base\Project\ICSharpCode.SharpDevelop.csproj" Private="false" />
     <ProjectReference Include="..\..\..\..\Main\Core\Project\ICSharpCode.Core.csproj" Private="false" />
     <ProjectReference Include="..\..\..\Analysis\UnitTesting\UnitTesting.csproj" Private="false" />

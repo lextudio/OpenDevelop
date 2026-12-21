@@ -29,10 +29,14 @@ public sealed class XamlFrameworkDetectorTests
 	// "fix" it back to Uno.
 	[InlineData("<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><PackageReference Include=\"Microsoft.WindowsAppSDK\" /></ItemGroup></Project>", XamlFrameworkKind.WinUI, XamlRuntimeKind.MicrosoftWinUI, XamlRuntimeKind.MicrosoftWinUI)]
 	[InlineData("<Project Sdk=\"LibreWPF.Sdk\"><PropertyGroup><UseWPF>true</UseWPF></PropertyGroup></Project>", XamlFrameworkKind.Wpf, XamlRuntimeKind.LibreWpf, XamlRuntimeKind.LibreWpf)]
+	// OpenAvalon.Sdk turns WPF on by itself, whatever way the project names the SDK; UseWPF=false is a Windows Forms project.
+	[InlineData("<Project Sdk=\"OpenAvalon.Sdk/12.0.0-preview.188\" />", XamlFrameworkKind.Wpf, XamlRuntimeKind.LibreWpf, XamlRuntimeKind.LibreWpf)]
+	[InlineData("<Project><Sdk Name=\"OpenAvalon.Sdk\" Version=\"12.0.0-preview.188\" /><PropertyGroup><UseWPF>true</UseWPF></PropertyGroup></Project>", XamlFrameworkKind.Wpf, XamlRuntimeKind.LibreWpf, XamlRuntimeKind.LibreWpf)]
+	[InlineData("<Project Sdk=\"OpenAvalon.Sdk\"><PropertyGroup><UseWPF>false</UseWPF><UseWindowsForms>true</UseWindowsForms></PropertyGroup></Project>", XamlFrameworkKind.Unknown, XamlRuntimeKind.Unknown, XamlRuntimeKind.Unknown)]
 	// WPF follows the same rule: a plain Microsoft.NET.Sdk WPF project is Microsoft WPF on every
 	// OS. It used to be re-identified as LibreWPF off Windows, which designed a Microsoft WPF
 	// project with another runtime's controls; the designer now reports the OS as unsupported
-	// instead. LibreWPF comes only from explicit evidence (LibreWPF.Sdk) in the project file.
+	// instead. LibreWPF comes only from explicit evidence (OpenAvalon.Sdk or LibreWPF.Sdk) in the project file.
 	[InlineData("<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><UseWPF>true</UseWPF></PropertyGroup></Project>", XamlFrameworkKind.Wpf, XamlRuntimeKind.MicrosoftWpf, XamlRuntimeKind.MicrosoftWpf)]
 	[InlineData("<Project Sdk=\"Microsoft.NET.Sdk\" />", XamlFrameworkKind.Unknown, XamlRuntimeKind.Unknown, XamlRuntimeKind.Unknown)]
 	public void DetectProjectFile_UsesOrderedFrameworkEvidence(string projectXml, XamlFrameworkKind expected, XamlRuntimeKind expectedRuntimeOnWindows, XamlRuntimeKind expectedRuntimeElsewhere)

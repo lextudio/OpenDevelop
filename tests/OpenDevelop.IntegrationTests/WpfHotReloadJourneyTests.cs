@@ -696,7 +696,7 @@ public sealed class WpfHotReloadJourneyTests
 	{
 		var generator = Environment.GetEnvironmentVariable("LIBREWPF_XSG_ANALYZER");
 		if (string.IsNullOrEmpty(generator) || !File.Exists(generator))
-			Assert.Skip("Set LIBREWPF_XSG_ANALYZER to a built LibreWPF.Xaml.SourceGenerator.dll that supports x:Bind.");
+			Assert.Skip("Set LIBREWPF_XSG_ANALYZER to a built XAML source generator assembly that supports x:Bind.");
 		var fixtureDirectory = Path.Combine(RepositoryRoot(), "tests", "fixtures", "XsgLocalFeedFixture");
 		var copy = Path.Combine(RepositoryRoot(), "tmp", "xsg-xbind-" + Guid.NewGuid().ToString("N")[..8]);
 		Directory.CreateDirectory(copy);
@@ -706,7 +706,7 @@ public sealed class WpfHotReloadJourneyTests
 			var project = Path.Combine(copy, "XsgLocalFeedFixture.csproj");
 			var projectText = await File.ReadAllTextAsync(project);
 			const string appItem = "<None Include=\"App.xaml\" />";
-			const string packageItem = "<PackageReference Include=\"LibreWPF.Xaml.SourceGenerator\" Version=\"$(ProGpuWpfSdkVersion)\" PrivateAssets=\"all\" />";
+			const string packageItem = "<PackageReference Include=\"OpenAvalon.Xaml.SourceGenerator\" Version=\"$(OpenAvalonSdkVersion)\" PrivateAssets=\"all\" />";
 			Assert.Contains(appItem, projectText);
 			Assert.Contains(packageItem, projectText);
 			await File.WriteAllTextAsync(project, projectText.Replace(appItem, "")
@@ -873,7 +873,7 @@ public sealed class WpfHotReloadJourneyTests
 	public Task StartHotReload_OnClassLibraryWithExternalProgram_UpdatesTheHostedControl()
 		=> RunClassLibExternalProgramJourneyAsync(Path.GetDirectoryName(_app.WpfHotReloadClassLibFixturePath)!, LibreWpfSdk);
 
-	const string LibreWpfSdk = "LibreWPF.Sdk";
+	const string LibreWpfSdk = "OpenAvalon.Sdk";
 	const string MicrosoftSdk = "Microsoft.NET.Sdk";
 
 	/// <summary>

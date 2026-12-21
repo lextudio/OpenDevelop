@@ -28,7 +28,7 @@ The SharpDevelop-era batch files, `SharpDevelop.sln`, the WiX setup, `src/Tools`
 
 ## Prerequisites
 
-- **.NET 11 SDK.** `global.json` pins the SDK band (11.0.100) and the `LibreWPF.Sdk` MSBuild SDK version;
+- **.NET 11 SDK.** `global.json` pins the SDK band (11.0.100) and the `OpenAvalon.Sdk` MSBuild SDK version;
   build with the `dotnet` that resolves through it (the scripts call `Find-DotNetHost` for exactly this),
   not with an arbitrary host on `PATH`. .NET 10 alone does not build this tree. On macOS, do not use
   Homebrew's .NET SDK: set `DOTNET_ROOT=/usr/local/share/dotnet` for the system SDK, or to another
@@ -51,16 +51,14 @@ The SharpDevelop-era batch files, `SharpDevelop.sln`, the WiX setup, `src/Tools`
   synchronization fails with `401 (Unauthorized)` from `nuget.pkg.github.com/lextudio` (see
   "Troubleshooting a 401" below). It downloads the
   required GitHub Packages closure into `artifacts/openavalon-feed` without writing a token to disk. The
-  closure includes LibreWPF, LibreWinForms, ProGPU, AvalonEdit/AvalonDock, DevFlow, LibGhostty.Net,
+  closure includes the `OpenAvalon.*` packages (WPF and Windows Forms), AvalonEdit/AvalonDock, DevFlow, LibGhostty.Net,
   SharpDbg, and the other pinned lextudio packages listed in the script. Local builds use this feed;
   do not configure GitHub Packages credentials in `NuGet.config` or `NuGetPackageSourceCredentials_*`.
   CI restores directly from GitHub Packages with its own token. OpenAvalon publishes unique versions
-  per run, so update all pins and sync to take a newer publish. For a same-version republish of another
+  per run, so move the one pin, `OpenAvalon.Sdk` in `global.json`, and sync to take a newer publish. For a same-version republish of another
   dependency, use `pwsh ./sync-openavalon-feed.ps1 -Force`; synchronization clears the corresponding
   extracted copies in `artifacts/nuget-packages`.
-- **macOS:** `rsync` (the bundle script requires it), plus a working C toolchain. `LibreWPF.Sdk`
-  compiles a native Win32-compat shim with `cc -dynamiclib`; `dist.macos.sh` probes for a linkable
-  macOS SDK and pins `SDKROOT` if the default one is too old for the linker.
+- **macOS:** `rsync` (the bundle script requires it).
 
 ## First checkout
 
@@ -95,10 +93,10 @@ A restore that fails this way is almost always one of two things:
 synchronized feed, not a token in NuGet configuration. Check the sync output and the requested package
 and version when restore cannot find a package; other public sources may still be needed.
 
-## Why not a bare `dotnet build` - the three traps
+## Why not a bare `dotnet build` - the two traps
 
 `build.ps1` is not a convenience wrapper; a naive `dotnet build <csproj>` silently produces a
-**broken** assembly in this repo in three distinct ways (each has cost a debugging session):
+**broken** assembly in this repo in two distinct ways (each has cost a debugging session):
 
 1. **GitVersion drift → version mismatch.** Every project links `src/Main/GlobalAssemblyInfo.cs`,
    which the GitVersion MSBuild task regenerates on *every* invocation and can compute a different
@@ -106,13 +104,7 @@ and version when restore cannot find a package; other public sources may still b
    no longer exists on disk, so the AddIn silently fails to load and every one of its classes is
    reported as *"Cannot find class …"*. `build.ps1` pins `-p:GitVersion_*` to the values already in
    `GlobalAssemblyInfo.cs` (`-NoPinVersion` opts out).
-2. **Architecture stamping.** Without `-p:ProGpuWpfUseCurrentRuntimeIdentifier=false`,
-   `LibreWPF.Sdk` falls back to the **build machine's** RID and emits an architecture-stamped
-   assembly. It loads on the machine that built it, then throws *"The assembly architecture is not
-   compatible with the current process architecture"* elsewhere - including in the x64 OpenDevelop
-   process on an ARM64 machine, where it takes the app down at startup. `build.ps1` passes this by
-   default; `-NativeRid` opts out.
-3. **Projects `dotnet build` cannot build at all.** Anything under a `MicrosoftHost` folder is
+2. **Projects `dotnet build` cannot build at all.** Anything under a `MicrosoftHost` folder is
    routed to Visual Studio's MSBuild: WinUI 3's `UseWinUI` pulls in `MrtCore.PriGen.targets`, whose
    tasks ship only with Visual Studio (`MSB4062` otherwise), and an unpackaged WinUI 3 app must be
    built RID-specific (one build per architecture). `build.ps1` detects this and builds both
@@ -280,10 +272,9 @@ To try a change, use the supported helper in `../openavalon`; it builds only the
 ../openavalon/dev-patch-feed.sh --restore                     # restore original packages
 ```
 
-To ship the change, publish the closure from `openavalon`, update `LibreWPF.Sdk` in `global.json`,
-`ProGpuWpfLibreWinFormsPackageVersion` and `ProGpuPackageVersion` in `Directory.Build.props`, and
-`ProGPU.System.Drawing.Common` in `Directory.Packages.props` to the same published version, then
-run `pwsh ./sync-openavalon-feed.ps1`. The sibling repository's `AGENTS.md` owns publishing details.
+To ship the change, publish the closure from `openavalon`, move `OpenAvalon.Sdk` in `global.json` to the published version
+(the SDK references every other `OpenAvalon.*` package at its own version), then run
+`pwsh ./sync-openavalon-feed.ps1`. The sibling repository's `AGENTS.md` owns publishing details.
 
 ## Release (brief)
 
@@ -323,7 +314,7 @@ suite only when needed, and do not build alongside a running integration suite. 
 | `MSB3021` / `MSB3027` "file in use" while building an AddIn under `AddIns/` | A live OpenDevelop or an out-of-process designer host holds the deployed DLL. `-Kill`, or stop `OpenDevelop`/`dotnet`/`MSBuild`. |
 | AddIn loads but *"Cannot find class …"* everywhere | GitVersion drift - a partial rebuild produced a version that no longer matches the host. Rebuild the whole solution (`pwsh ./build.ps1 sln`). |
 | *"The assembly architecture is not compatible …"* | A build stamped the machine's RID. Rebuild with `-p:ProGpuWpfUseCurrentRuntimeIdentifier=false` (the scripts' default). |
-| `MSB4236` "The SDK 'LibreWPF.Sdk' specified could not be found" | Known transient; retry once before investigating. |
+| `MSB4236` "The SDK 'OpenAvalon.Sdk' specified could not be found" | Known transient; retry once before investigating. |
 | `MSB4062` `Microsoft.Build.Packaging.Pri.Tasks.dll` | You ran `dotnet build` on a `MicrosoftHost` project; use VS MSBuild (`build.ps1`/`dist.ps1` do this). |
 | Payload validator: *"contains build-only or foreign assets"* | The AddIn was rebuilt without `-ForDistribution` (or the `runtimes/` tree was hand-edited). Rebuild with `-ForDistribution`, then `pwsh ./dist.ps1 -Phase payload`. |
 | A pinned lextudio package is missing from restore | Synchronize `artifacts/openavalon-feed` with `pwsh ./sync-openavalon-feed.ps1`; verify the pinned version and package access. |

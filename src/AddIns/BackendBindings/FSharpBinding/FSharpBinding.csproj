@@ -1,4 +1,4 @@
-﻿<Project Sdk="LibreWPF.Sdk">
+﻿<Project Sdk="OpenAvalon.Sdk">
   <PropertyGroup>
     <TargetFramework>net11.0-windows</TargetFramework>
     <RootNamespace>FSharpBinding</RootNamespace>

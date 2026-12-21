@@ -1,22 +1,17 @@
-<Project Sdk="LibreWPF.Sdk">
+<Project Sdk="OpenAvalon.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
     <OutputType>WinExe</OutputType>
     <UseWPF>true</UseWPF>
     <UseLibreWpfXamlSourceGenerator>true</UseLibreWpfXamlSourceGenerator>
-    <!-- XSG is the sole XAML compiler for this fixture; the BAML task does not understand C# expressions. -->
-    <ProGpuWpfUseWpfMarkup>false</ProGpuWpfUseWpfMarkup>
-    <!-- LibreWPF.Sdk's portable markup target owns the traditional WinFX import.  Keeping this
-         true makes the fixture prove that the analyzer, not PresentationBuildTasks, compiled XAML. -->
-    <ImportFrameworkWinFXTargets>true</ImportFrameworkWinFXTargets>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
     <!-- Deliberately a package reference: this proves the project-local OpenAvalon NuGet feed
          transports the analyzer rather than accidentally loading the sibling checkout. -->
-    <PackageReference Include="LibreWPF.Xaml.SourceGenerator" Version="$(ProGpuWpfSdkVersion)" PrivateAssets="all" />
-    <!-- No AdditionalFiles for the windows: LibreWPF.Sdk collects **/*.xaml as Page items for an XSG project and hands
+    <PackageReference Include="OpenAvalon.Xaml.SourceGenerator" Version="$(OpenAvalonSdkVersion)" PrivateAssets="all" />
+    <!-- No AdditionalFiles for the windows: OpenAvalon.Sdk collects **/*.xaml as Page items for an XSG project and hands
          them to the generator itself. Listing them here as well put every file on the compiler command line twice. -->
     <!-- New-style App.xaml, a project item only: the designer reads its resources, the code-only Program does not compile it (see Program.cs). -->
     <None Include="App.xaml" />

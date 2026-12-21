@@ -8,7 +8,7 @@ OpenDevelop deployment behavior to the project's chosen compile SDK instead of a
 addin uses `Microsoft.NET.Sdk`. A WPF addin will ultimately use:
 
 ```xml
-<Project Sdk="LibreWPF.Sdk;OpenDevelop.Addin.Sdk/0.1.0-preview.1">
+<Project Sdk="OpenAvalon.Sdk;OpenDevelop.Addin.Sdk/0.1.0-preview.1">
   <PropertyGroup>
     <OpenDevelopAddin>true</OpenDevelopAddin>
     <OpenDevelopAddinKind>InProcess</OpenDevelopAddinKind>
@@ -56,7 +56,7 @@ callers that have only a directory, but normal builds never recursively scan the
 
 ### Consumption model
 
-* **New projects:** compose `OpenDevelop.Addin.Sdk` with `LibreWPF.Sdk`,
+* **New projects:** compose `OpenDevelop.Addin.Sdk` with `OpenAvalon.Sdk`,
   `Microsoft.NET.Sdk`, or another compile SDK. The Addin SDK owns deployment only.
 * **Legacy projects:** the repository compatibility shim opts them in based on their existing
   `AddIns/` output path. Each project can then migrate without changing behavior.
@@ -211,12 +211,10 @@ public sealed class RegisterMyDialect : AbstractCommand
 
 ### Building an out-of-tree addin against this tree
 
-- Pin `LibreWPF.Sdk` in the addin repo's **own** `global.json` (no `"sdk"` section): MSBuild reads
+- Pin `OpenAvalon.Sdk` in the addin repo's **own** `global.json` (no `"sdk"` section): MSBuild reads
   `global.json` only from the build's entry point, so this repo's is never consulted (MSB4236).
-- Add a `NuGet.config` with the local `LibreWPF.*` feed and `packageSourceMapping` (nuget.org
+- Add a `NuGet.config` with the local `OpenAvalon.*` feed and `packageSourceMapping` (nuget.org
   listed too); this repo's relative feed path does not apply from elsewhere.
-- `pwsh` must be on `PATH`: `src/Directory.Build.targets` runs
-  `build/patch-librewinforms-deps.ps1` post-build (MSB3073 otherwise).
 - Pass `-p:OpenDevelopRoot=…/` explicitly, normalise it with `EnsureTrailingSlash`, and use forward
   slashes inside `Exists()` - MSBuild normalises separators in `ProjectReference` but not there, so a
   backslash fails silently on macOS/Linux (surfacing as MSB9008).
@@ -229,7 +227,7 @@ public sealed class RegisterMyDialect : AbstractCommand
 An out-of-tree add-in written against `OpenDevelop.Extensibility` builds through the SDK like the IDE's own:
 
 ```xml
-<Project Sdk="LibreWPF.Sdk;OpenDevelop.Addin.Sdk">
+<Project Sdk="OpenAvalon.Sdk;OpenDevelop.Addin.Sdk">
   <PropertyGroup>
     <OpenDevelopUseExtensibility>true</OpenDevelopUseExtensibility>
   </PropertyGroup>
@@ -292,11 +290,10 @@ happy: a RID-specific build is legal, just wrong here.
 
 Two traps produce such an addin without anyone asking for one:
 
-* **`LibreWPF.Sdk` sets `RuntimeIdentifier` for you.** It defaults
-  `ProGpuWpfUseCurrentRuntimeIdentifier` to `true`, which assigns
-  `RuntimeIdentifier = $(NETCoreSdkRuntimeIdentifier)` — the *build machine's* RID. A plain
-  `dotnet build` on an ARM64 machine is thus **not** a RID-less build, and emits ARM64 assemblies.
-  `OpenDevelop.Addin.Sdk` sets the property to `false` so that "no RuntimeIdentifier" means AnyCPU.
+* **An explicit `RuntimeIdentifier`**, in the project, on the command line or in an imported file.
+  `OpenAvalon.Sdk` sets none, so a plain `dotnet build` is RID-less. Its predecessor `LibreWPF.Sdk`
+  set the *build machine's* RID; `OpenDevelop.Addin.Sdk` still turns that off for an add-in that has
+  not moved yet.
 * **The apphost is architecture-specific even when the assembly is not.** An `OutOfProcessHost` is
   launched as `dotnet exec <host>.dll` by `DesignerHostProcessClient`, so its generated `.exe` is
   never executed — but it is the one architecture-stamped file the project produces. The SDK sets

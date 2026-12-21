@@ -357,7 +357,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				return new Dictionary<MSBuildBasedProject, IReadOnlyList<string>>();
 			// MSBuild's NuGet SDK resolver reads the msbuild-sdks pins of the global.json above the
 			// ENTRY project, for every project in the build. A traversal in the temp directory
-			// therefore resolved Sdk="LibreWPF.Sdk" to a version none of these projects pins (and
+			// therefore resolved Sdk="OpenAvalon.Sdk" to a version none of these projects pins (and
 			// brought back NETSDK1047 for 53 of them). One batch per global.json directory, each
 			// started from that directory, resolves exactly what each project's own build does.
 			// The batches are independent processes, so they run side by side.

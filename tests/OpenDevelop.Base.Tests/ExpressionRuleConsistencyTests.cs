@@ -51,9 +51,9 @@ public class ExpressionRuleConsistencyTests
 			"WinUiXaml.Xaml.XamlExpressionSyntax", "IsExpression", hasOutParameter: false);
 		if (winappvsce is null) missing.Add("winappvsce WinUiXaml.Xaml"); else rules.Add(("winappvsce WinUiXaml.Xaml", winappvsce));
 
-		var generator = Load(Path.Combine(Root, "..", "openavalon", "LibreWPF", "artifacts", "bin", "LibreWPF.Xaml.SourceGenerator", "Debug", "netstandard2.0", "LibreWPF.Xaml.SourceGenerator.dll"),
+		var generator = Load(Path.Combine(Root, "..", "openavalon", "src", "OpenAvalon.Xaml.SourceGenerator", "bin", "Release", "netstandard2.0", "LibreWPF.Xaml.SourceGenerator.dll"),
 			"LibreWPF.Xaml.SourceGenerator.XamlExpressions", "TryGetExpression", hasOutParameter: true);
-		if (generator is null) missing.Add("openavalon LibreWPF.Xaml.SourceGenerator"); else rules.Add(("openavalon generator", generator));
+		if (generator is null) missing.Add("openavalon OpenAvalon.Xaml.SourceGenerator"); else rules.Add(("openavalon generator", generator));
 
 		var disagreements = new List<string>();
 		foreach (var value in Values) {

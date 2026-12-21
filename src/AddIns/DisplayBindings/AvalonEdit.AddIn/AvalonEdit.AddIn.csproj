@@ -1,4 +1,4 @@
-﻿<Project Sdk="LibreWPF.Sdk">
+﻿<Project Sdk="OpenAvalon.Sdk">
   <PropertyGroup>
     <OpenDevelopAddInAttributes>addInManagerHidden=preinstalled</OpenDevelopAddInAttributes>
     <TargetFramework>net11.0-windows</TargetFramework>
@@ -13,8 +13,8 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="ICSharpCode.AvalonEdit.LibreWPF" />
-    <PackageReference Include="ICSharpCode.AvalonEdit.TextMate.LibreWPF" />
+    <PackageReference Include="ICSharpCode.AvalonEdit.OpenAvalon" />
+    <PackageReference Include="ICSharpCode.AvalonEdit.TextMate.OpenAvalon" />
     <PackageReference Include="TextMateSharp" />
     <PackageReference Include="TextMateSharp.Grammars" />
     <!-- Private="false": OpenDevelop.VSEditorCompat (and the Microsoft.VisualStudio.Text.*

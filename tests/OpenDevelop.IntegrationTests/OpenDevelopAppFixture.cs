@@ -88,7 +88,7 @@ public sealed class OpenDevelopAppFixture : IAsyncLifetime
         RuntimeCell.LibreWpf => LibreWpfSampleSolutionPath,
         _ => throw new ArgumentException("Not a WPF cell: " + cell, nameof(cell))
     };
-    // LibreWinForms counterpart of WinFormsSample (LibreWPF.Sdk + UseWindowsForms). Its Form1 sources
+    // LibreWinForms counterpart of WinFormsSample (OpenAvalon.Sdk + UseWindowsForms). Its Form1 sources
     // are links to WinFormsSample's, which the WinForms designer attributes to this project.
     public string LibreWinFormsSampleSolutionPath => LocateSample(Path.Combine("src", "Samples", "LibreWinFormsSample", "LibreWinFormsSample.slnx"));
     public string MicrosoftWpfSampleSolutionPath => LocateMicrosoftWpfSampleSolution();

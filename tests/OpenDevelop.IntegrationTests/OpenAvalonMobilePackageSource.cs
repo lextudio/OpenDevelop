@@ -4,13 +4,12 @@ using System.IO;
 namespace OpenDevelop.IntegrationTests;
 
 /// <summary>
-/// Where a generated mobile app gets the OpenAvalon <c>ProGPU.*</c> packages. A developer machine has them in
+/// Where a generated mobile app gets the <c>OpenAvalon.*</c> packages. A developer machine has them in
 /// the synchronized <c>artifacts/openavalon-feed</c>. CI never synchronizes that folder: it restores the same
 /// closure from lextudio GitHub Packages with the token its workflow puts in
 /// <c>NuGetPackageSourceCredentials_lextudio_github</c>, so a journey that insisted on the local folder was
 /// skipped there and the lane's green result said nothing.
-/// Every <c>ProGPU.*</c> package comes from that source (OpenAvalon publishes the whole closure, including
-/// ProGPU.Fonts.* and ProGPU.Media.Editing); everything else comes from nuget.org.
+/// Every <c>OpenAvalon.*</c> package comes from that source; everything else comes from nuget.org.
 /// </summary>
 internal static class OpenAvalonMobilePackageSource
 {
@@ -45,7 +44,7 @@ internal static class OpenAvalonMobilePackageSource
             <configuration>
               <packageSources><clear /><add key="{{sourceKey}}" value="{{sourceValue}}" /><add key="nuget.org" value="https://api.nuget.org/v3/index.json" /></packageSources>
               <packageSourceMapping>
-                <packageSource key="{{sourceKey}}"><package pattern="ProGPU.*" /></packageSource>
+                <packageSource key="{{sourceKey}}"><package pattern="OpenAvalon.*" /></packageSource>
                 <packageSource key="nuget.org"><package pattern="*" /></packageSource>
               </packageSourceMapping>
             </configuration>

@@ -1,4 +1,4 @@
-﻿<Project Sdk="LibreWPF.Sdk">
+﻿<Project Sdk="OpenAvalon.Sdk">
   <!--
     SharpTreeView duplicate resolution (2026-08-02, doc/technotes/ilspy.md). This project used to
     contain OpenDevelop's own SharpTreeNode/SharpTreeView implementation. It now instead:

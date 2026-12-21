@@ -1,4 +1,4 @@
-<Project Sdk="LibreWPF.Sdk">
+<Project Sdk="OpenAvalon.Sdk">
 
   <!-- LibreWPF (macOS/Linux) variant of the WPF Hot Reload agent. Everything shared - the linked
        agent sources, assembly identity and compile settings - lives in WpfHotReload.Agent.Shared.props;

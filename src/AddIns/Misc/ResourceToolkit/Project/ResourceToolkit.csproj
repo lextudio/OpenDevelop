@@ -1,4 +1,4 @@
-﻿<Project Sdk="LibreWPF.Sdk">
+﻿<Project Sdk="OpenAvalon.Sdk">
   <PropertyGroup>
     <OpenDevelopAddInAttributes>addInManagerHidden=preinstalled;copyright=2006-2008 Christian Hornung</OpenDevelopAddInAttributes>
     <TargetFramework>net11.0-windows</TargetFramework>

@@ -28,7 +28,7 @@ public sealed class AndroidDebuggingIntegrationTests
 		return directory ?? throw new DirectoryNotFoundException("Could not locate the repository root from " + AppContext.BaseDirectory);
 	}
 
-	static string ProGpuPackageVersion(string repositoryRoot) => System.Xml.Linq.XDocument.Load(Path.Combine(repositoryRoot, "Directory.Build.props")).Descendants("ProGpuPackageVersion").Single().Value;
+	static string OpenAvalonSdkVersion(string repositoryRoot) => System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(repositoryRoot, "global.json"))).RootElement.GetProperty("msbuild-sdks").GetProperty("OpenAvalon.Sdk").GetString()!;
 
 	[Fact]
 	public async Task AndroidApp_F5StopsStepsEvaluatesAndStopsCleanly()
@@ -152,12 +152,12 @@ public sealed class AndroidDebuggingIntegrationTests
 	}
 
 	/// <summary>
-	/// Builds and debugs the OpenAvalon ProGPU Android package host, rather than a designer preview.
-	/// Its NuGet.config maps every ProGPU dependency to the synchronized local closure and uses a
-	/// private package cache, so neither GitHub Packages nor NuGet.org can satisfy a same-version ID.
+	/// Debugs an OpenAvalon WPF application on its Android head, not a designer preview: OpenAvalon.Sdk generates the
+	/// activity, and the breakpoint is in the application's own startup code, called from the framework in the package.
+	/// The project restores into a private package cache.
 	/// </summary>
 	[Fact]
-	public async Task ProGpuAndroidApp_F5StopsInsideTheOpenAvalonPackageHost()
+	public async Task OpenAvalonAndroidApp_F5StopsInTheApplicationStartup()
 	{
 		string? located = FindAdb();
 		Assert.SkipUnless(located != null, "The Android SDK platform tools (adb) are not installed; set ANDROID_HOME/ANDROID_SDK_ROOT or put adb on PATH.");
@@ -165,11 +165,11 @@ public sealed class AndroidDebuggingIntegrationTests
 		var devices = (await CommandAsync(adb, "devices")).Split('\n').Select(line => line.TrimEnd()).Where(line => line.EndsWith("\tdevice", StringComparison.Ordinal)).ToArray();
 		Assert.SkipUnless(devices.Length == 1, "Exactly one Android device must be connected.");
 		string serial = devices[0].Split('\t')[0];
-		string work = Path.Combine(Path.GetTempPath(), "opendevelop-progpu-android-it-" + Guid.NewGuid().ToString("N"));
+		string work = Path.Combine(Path.GetTempPath(), "opendevelop-openavalon-android-it-" + Guid.NewGuid().ToString("N"));
 		Directory.CreateDirectory(work);
 		try {
 			string repositoryRoot = RepositoryRoot();
-			string packageVersion = ProGpuPackageVersion(repositoryRoot);
+			string packageVersion = OpenAvalonSdkVersion(repositoryRoot);
 			using var ide = await IsolatedIde.StartAsync(Directory.CreateDirectory(Path.Combine(work, "config")).FullName);
 			foreach (var candidate in SdkRootCandidates.WithSdk11())
 				await ide.InvokeAsync("od.sdk.add-custom-root", candidate);
@@ -178,69 +178,60 @@ public sealed class AndroidDebuggingIntegrationTests
 			// Builds use only the SDK selected in Options (or the startup SDK), so the SDK 11 root the global.json pins must be selected, not just registered.
 			await SdkRootCandidates.SelectAsync(ide, root!);
 			await File.WriteAllTextAsync(Path.Combine(work, "global.json"), "{\"sdk\":{\"version\":\"" + version + "\",\"allowPrerelease\":true,\"rollForward\":\"disable\"}}");
-			string app = Directory.CreateDirectory(Path.Combine(work, "ProGpuAndroidApp")).FullName;
-			string nugetConfig = OpenAvalonMobilePackageSource.TryCreateConfig(repositoryRoot, "ProGPU.Android", packageVersion, out string skipReason);
+			string app = Directory.CreateDirectory(Path.Combine(work, "OpenAvalonAndroidApp")).FullName;
+			string nugetConfig = OpenAvalonMobilePackageSource.TryCreateConfig(repositoryRoot, "OpenAvalon.Android", packageVersion, out string skipReason);
 			if (nugetConfig == null)
 				Assert.Skip(skipReason!); // not SkipWhen: it rejects the null reason of the case where a source exists
 			await File.WriteAllTextAsync(Path.Combine(app, "NuGet.config"), nugetConfig);
-			string project = Path.Combine(app, "ProGpuAndroidApp.csproj");
+			string project = Path.Combine(app, "OpenAvalonAndroidApp.csproj");
 			await File.WriteAllTextAsync(project, $$"""
-				<Project Sdk="Microsoft.NET.Sdk">
+				<Project Sdk="OpenAvalon.Sdk/{{packageVersion}}">
 				  <PropertyGroup>
 				    <TargetFramework>net11.0-android</TargetFramework>
 				    <SupportedOSPlatformVersion>30.0</SupportedOSPlatformVersion>
 				    <OutputType>Exe</OutputType>
-				    <ApplicationId>com.opendevelop.progputest</ApplicationId>
+				    <ApplicationId>com.opendevelop.openavalontest</ApplicationId>
+				    <OpenAvalonApplication>OpenAvalonAndroidApp.App</OpenAvalonApplication>
 				    <AndroidPackageFormat>apk</AndroidPackageFormat>
 				    <AndroidPackageFormats>apk</AndroidPackageFormats>
+				    <AndroidLinkMode>None</AndroidLinkMode>
 				    <RestorePackagesPath>$(MSBuildThisFileDirectory).packages</RestorePackagesPath>
 				    <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
 				  </PropertyGroup>
-				  <ItemGroup><PackageReference Include="ProGPU.Android" Version="{{packageVersion}}" /></ItemGroup>
 				</Project>
 				""");
-			string source = Path.Combine(app, "MainActivity.cs");
+			string source = Path.Combine(app, "App.cs");
 			await File.WriteAllTextAsync(source, """
-				using Android.App;
-				using Microsoft.UI.Xaml;
-				using ProGPU.Android;
+				using System.Windows;
 
-				namespace ProGpuAndroidApp;
+				namespace OpenAvalonAndroidApp;
 
-				[Activity(Label = "ProGPU debugger test", MainLauncher = true, Exported = true)]
-				public sealed class MainActivity : ProGpuActivity
+				public sealed class App : Application
 				{
-				    protected override Task LaunchProGpuApplicationAsync()
+				    protected override void OnStartup(StartupEventArgs e)
 				    {
-				        return AppBuilder<ProGpuDebugApp>.Configure().WithTitle("ProGPU debugger test").Build().RunAsync([]);
-				    }
-				}
-
-				public sealed class ProGpuDebugApp : Microsoft.UI.Xaml.Application
-				{
-				    protected override void OnLaunched(LaunchActivatedEventArgs args)
-				    {
-				        var window = new Window();
-				        window.Activate();
+				        base.OnStartup(e);
+				        MainWindow = new Window { Title = "OpenAvalon debugger test" };
+				        MainWindow.Show();
 				    }
 				}
 				""");
-			string solution = Path.Combine(app, "ProGpuAndroidApp.slnx");
-			await File.WriteAllTextAsync(solution, "<Solution><Project Path=\"ProGpuAndroidApp.csproj\" /></Solution>");
+			string solution = Path.Combine(app, "OpenAvalonAndroidApp.slnx");
+			await File.WriteAllTextAsync(solution, "<Solution><Project Path=\"OpenAvalonAndroidApp.csproj\" /></Solution>");
 			var opened = await ide.InvokeAsync("od.open-solution", solution);
 			Assert.True(opened.GetProperty("success").GetBoolean(), opened.ToString());
-			await WaitForItemsAsync(ide, "ProGpuAndroidApp");
+			await WaitForItemsAsync(ide, "OpenAvalonAndroidApp");
 			var selected = await ide.InvokeAsync("od.android-debug.select", serial);
 			Assert.True(selected.GetProperty("success").GetBoolean(), selected.ToString());
-			var breakpoint = await ide.InvokeAsync("od.debug.set-breakpoint", source, 12);
+			var breakpoint = await ide.InvokeAsync("od.debug.set-breakpoint", source, 9);
 			Assert.True(breakpoint.GetProperty("success").GetBoolean(), breakpoint.ToString());
 			var started = await ide.InvokeAsync(DebugStartBudget, "od.debug.start", project, true, 420);
 			try {
 				Assert.True(started.GetProperty("stopped").GetBoolean(), started.ToString());
-				Assert.EndsWith("MainActivity.cs", started.GetProperty("currentFile").GetString());
-				Assert.Equal(12, started.GetProperty("currentLine").GetInt32());
+				Assert.EndsWith("App.cs", started.GetProperty("currentFile").GetString());
+				Assert.Equal(9, started.GetProperty("currentLine").GetInt32());
 				var stack = await ide.InvokeAsync("od.debug.call-stack");
-				Assert.Contains(stack.EnumerateArray(), frame => (frame.GetProperty("Name").GetString() ?? "").Contains("ProGPU.Android", StringComparison.Ordinal));
+				Assert.Contains(stack.EnumerateArray(), frame => (frame.GetProperty("Name").GetString() ?? "").Contains("System.Windows.Application", StringComparison.Ordinal));
 			} finally {
 				await ide.InvokeAsync("od.debug.stop");
 			}

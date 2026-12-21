@@ -1,4 +1,4 @@
-<Project Sdk="LibreWPF.Sdk">
+<Project Sdk="OpenAvalon.Sdk">
 
   <!-- A WPF class library: no entry point, no Application. Its XAML only ever runs inside the host
        the project's "Start external program" debug option names (Host/), which is the project

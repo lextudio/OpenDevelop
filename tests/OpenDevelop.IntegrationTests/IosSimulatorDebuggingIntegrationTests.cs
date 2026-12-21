@@ -29,7 +29,7 @@ public sealed class IosSimulatorDebuggingIntegrationTests
         return directory ?? throw new DirectoryNotFoundException("Could not locate the repository root from " + AppContext.BaseDirectory);
     }
 
-    static string ProGpuPackageVersion(string repositoryRoot) => System.Xml.Linq.XDocument.Load(Path.Combine(repositoryRoot, "Directory.Build.props")).Descendants("ProGpuPackageVersion").Single().Value;
+    static string OpenAvalonSdkVersion(string repositoryRoot) => System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(repositoryRoot, "global.json"))).RootElement.GetProperty("msbuild-sdks").GetProperty("OpenAvalon.Sdk").GetString()!;
 
     [Fact]
     public async Task IosApp_DebugsInTheSimulator_AndStopsAtABreakpointInFinishedLaunching()
@@ -111,22 +111,22 @@ public sealed class IosSimulatorDebuggingIntegrationTests
     }
 
     /// <summary>
-    /// Exercises the debugger against the OpenAvalon ProGPU iOS package only. This intentionally
-    /// does not start a Designer device-preview host; the generated NuGet.config maps ProGPU IDs
-    /// to the synchronized local closure and the project restores into a private package cache.
+    /// Debugs an OpenAvalon WPF application on its iOS head: OpenAvalon.Sdk generates the entry point, and the breakpoint is
+    /// in the application's own startup code, called from the framework in the package. This does not start a Designer
+    /// device-preview host; the project restores into a private package cache.
     /// </summary>
     [Fact]
-    public async Task ProGpuIosApp_F5StopsInsideTheOpenAvalonPackageHost()
+    public async Task OpenAvalonIosApp_F5StopsInTheApplicationStartup()
     {
         Assert.SkipUnless(OperatingSystem.IsMacOS(), "The iOS Simulator exists on macOS only.");
         Assert.SkipUnless(await HasIphoneSimulatorAsync(), "No available iPhone simulator (xcrun simctl).");
 
-        string work = Path.Combine(Path.GetTempPath(), "opendevelop-progpu-ios-it-" + Guid.NewGuid().ToString("N"));
+        string work = Path.Combine(Path.GetTempPath(), "opendevelop-openavalon-ios-it-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(work);
         try
         {
 			string repositoryRoot = RepositoryRoot();
-			string packageVersion = ProGpuPackageVersion(repositoryRoot);
+			string packageVersion = OpenAvalonSdkVersion(repositoryRoot);
             string config = Directory.CreateDirectory(Path.Combine(work, "config")).FullName;
             using var ide = await IsolatedIde.StartAsync(config);
             foreach (var candidate in SdkRootCandidates.WithSdk11())
@@ -138,65 +138,62 @@ public sealed class IosSimulatorDebuggingIntegrationTests
 
             await File.WriteAllTextAsync(Path.Combine(work, "global.json"),
                 "{ \"sdk\": { \"version\": \"" + sdkVersion + "\", \"allowPrerelease\": true, \"rollForward\": \"disable\" } }\n");
-            string app = Directory.CreateDirectory(Path.Combine(work, "ProGpuIosApp")).FullName;
-            string nugetConfig = OpenAvalonMobilePackageSource.TryCreateConfig(repositoryRoot, "ProGPU.iOS", packageVersion, out string skipReason);
+            string app = Directory.CreateDirectory(Path.Combine(work, "OpenAvalonIosApp")).FullName;
+            string nugetConfig = OpenAvalonMobilePackageSource.TryCreateConfig(repositoryRoot, "OpenAvalon.iOS", packageVersion, out string skipReason);
             if (nugetConfig == null)
                 Assert.Skip(skipReason!); // not SkipWhen: it rejects the null reason of the case where a source exists
             await File.WriteAllTextAsync(Path.Combine(app, "NuGet.config"), nugetConfig);
-            string project = Path.Combine(app, "ProGpuIosApp.csproj");
+            string project = Path.Combine(app, "OpenAvalonIosApp.csproj");
             await File.WriteAllTextAsync(project, $$"""
-                <Project Sdk="Microsoft.NET.Sdk">
+                <Project Sdk="OpenAvalon.Sdk/{{packageVersion}}">
                   <PropertyGroup>
                     <TargetFramework>net11.0-ios</TargetFramework>
                     <RuntimeIdentifier>iossimulator-arm64</RuntimeIdentifier>
                     <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
                     <OutputType>Exe</OutputType>
-                    <ApplicationId>com.opendevelop.progputest</ApplicationId>
+                    <ApplicationId>com.opendevelop.openavalontest</ApplicationId>
+                    <OpenAvalonApplication>OpenAvalonIosApp.App</OpenAvalonApplication>
                     <CodesignKey></CodesignKey>
+                    <UseInterpreter>true</UseInterpreter>
+                    <MtouchLink>None</MtouchLink>
                     <RestorePackagesPath>$(MSBuildThisFileDirectory).packages</RestorePackagesPath>
                     <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
                   </PropertyGroup>
-                  <ItemGroup><PackageReference Include="ProGPU.iOS" Version="{{packageVersion}}" /></ItemGroup>
                 </Project>
                 """);
-            string source = Path.Combine(app, "Program.cs");
+            string source = Path.Combine(app, "App.cs");
             await File.WriteAllTextAsync(source, """
-                using Microsoft.UI.Xaml;
-                using ProGPU.iOS;
+                using System.Windows;
 
-                namespace ProGpuIosApp;
+                namespace OpenAvalonIosApp;
 
-                public static class Program
+                public sealed class App : Application
                 {
-                    public static void Main(string[] args) => IosApplication.Run<ProGpuDebugApp>(args, "ProGPU debugger test");
-                }
-
-                public sealed class ProGpuDebugApp : Application
-                {
-                    protected override void OnLaunched(LaunchActivatedEventArgs args)
+                    protected override void OnStartup(StartupEventArgs e)
                     {
-                        var window = new Window();
-                        window.Activate();
+                        base.OnStartup(e);
+                        MainWindow = new Window { Title = "OpenAvalon debugger test" };
+                        MainWindow.Show();
                     }
                 }
                 """);
-            string solution = Path.Combine(app, "ProGpuIosApp.slnx");
-            await File.WriteAllTextAsync(solution, "<Solution><Project Path=\"ProGpuIosApp.csproj\" /></Solution>");
+            string solution = Path.Combine(app, "OpenAvalonIosApp.slnx");
+            await File.WriteAllTextAsync(solution, "<Solution><Project Path=\"OpenAvalonIosApp.csproj\" /></Solution>");
             var open = await ide.InvokeAsync("od.open-solution", solution);
             Assert.True(open.GetProperty("success").GetBoolean(), open.ToString());
-            await WaitForProjectItemsAsync(ide, "ProGpuIosApp");
+            await WaitForProjectItemsAsync(ide, "OpenAvalonIosApp");
 
-            var breakpoint = await ide.InvokeAsync("od.debug.set-breakpoint", source, 15);
+            var breakpoint = await ide.InvokeAsync("od.debug.set-breakpoint", source, 9);
             Assert.True(breakpoint.GetProperty("success").GetBoolean(), breakpoint.ToString());
             var started = await ide.InvokeAsync(DebugStartBudget, "od.debug.start", project, true, 420);
             try
             {
                 Assert.True(started.GetProperty("stopped").GetBoolean(), started.ToString());
-                Assert.EndsWith("Program.cs", started.GetProperty("currentFile").GetString());
-                Assert.Equal(15, started.GetProperty("currentLine").GetInt32());
+                Assert.EndsWith("App.cs", started.GetProperty("currentFile").GetString());
+                Assert.Equal(9, started.GetProperty("currentLine").GetInt32());
                 var stack = await ide.InvokeAsync("od.debug.call-stack");
                 Assert.Contains(stack.EnumerateArray(), frame =>
-                    (frame.GetProperty("Name").GetString() ?? "").Contains("ProGPU.iOS", StringComparison.Ordinal));
+                    (frame.GetProperty("Name").GetString() ?? "").Contains("System.Windows.Application", StringComparison.Ordinal));
             }
             finally
             {

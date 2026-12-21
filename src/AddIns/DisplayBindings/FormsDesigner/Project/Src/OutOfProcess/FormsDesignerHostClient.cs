@@ -92,6 +92,12 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			return FormsDesignerBackend.LibreWinForms;
 		}
 
+		/// <summary>Whether the project's SDK brings its own Windows Forms, read from the evaluated properties each SDK sets:
+		/// OpenAvalon.Sdk sets IsOpenAvalonDesktop; its predecessors LibreWPF.Sdk and LibreWinForms.Sdk set the other two.</summary>
+		public static bool UsesLibreWinFormsSdk(Func<string, string> evaluatedProperty)
+			=> new[] { "IsOpenAvalonDesktop", "ProGpuWpfUseLibreWinForms", "LibreWinFormsUseSystemWindowsForms" }
+				.Any(name => string.Equals(evaluatedProperty(name)?.Trim(), "true", StringComparison.OrdinalIgnoreCase));
+
 		static bool TargetsWindowsPlatform(string targetFramework)
 			=> !string.IsNullOrEmpty(targetFramework) &&
 			   targetFramework.IndexOf("-windows", StringComparison.OrdinalIgnoreCase) >= 0;

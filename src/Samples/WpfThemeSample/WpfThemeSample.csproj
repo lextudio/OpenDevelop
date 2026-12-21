@@ -1,4 +1,4 @@
-﻿<Project Sdk="LibreWPF.Sdk">
+﻿<Project Sdk="OpenAvalon.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>

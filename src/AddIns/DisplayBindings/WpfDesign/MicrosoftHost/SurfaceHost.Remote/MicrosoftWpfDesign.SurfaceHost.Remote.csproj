@@ -3,7 +3,7 @@
        client implementation; the ONLY difference from the original project is that it drops that
        project's build-only ProjectReference to the LibreWPF host binary. That reference exists
        there purely to guarantee the child exists before a test run, but it resolves through
-       LibreWPF.Sdk and would pull LibreWPF into a run whose whole point is that the Microsoft
+       OpenAvalon.Sdk and would pull LibreWPF into a run whose whole point is that the Microsoft
        adaptation stands alone; the Microsoft test project references the Microsoft host instead. -->
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>

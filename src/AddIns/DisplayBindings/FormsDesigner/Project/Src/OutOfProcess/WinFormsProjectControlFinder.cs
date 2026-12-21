@@ -40,6 +40,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			return frameworkNames.Contains(name)
 				|| name.StartsWith("System.", StringComparison.OrdinalIgnoreCase)
 				|| name.StartsWith("Microsoft.", StringComparison.OrdinalIgnoreCase)
+				|| name.StartsWith("OpenAvalon.", StringComparison.OrdinalIgnoreCase)
 				|| name.StartsWith("Libre", StringComparison.OrdinalIgnoreCase)
 				|| name.StartsWith("ProGpu", StringComparison.OrdinalIgnoreCase);
 		}

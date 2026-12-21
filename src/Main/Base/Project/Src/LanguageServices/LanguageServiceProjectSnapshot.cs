@@ -263,7 +263,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
             // Source-generator inputs (XAML for the XAML source generator). Without them the host's
             // generators produce nothing, so its compilation lacks every generated member and a
             // Hot Reload delta for an edited XAML file cannot be computed.
-            // An XSG project's pages reach the compiler through a LibreWPF.Sdk target (they are AdditionalFiles
+            // An XSG project's pages reach the compiler through an OpenAvalon.Sdk target (they are AdditionalFiles
             // only while CoreCompile runs), so the evaluated project names them as Page/ApplicationDefinition.
             var usesXamlSourceGenerator = UsesXamlSourceGenerator(msbuildProject?.GetEvaluatedProperty(XamlSourceGeneratorProperty));
             var additionalFiles = project.GetItemsOfType(new ItemType("AdditionalFiles"))

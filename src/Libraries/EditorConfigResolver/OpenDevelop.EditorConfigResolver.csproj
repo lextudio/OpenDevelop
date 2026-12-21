@@ -1,4 +1,4 @@
-<Project Sdk="LibreWPF.Sdk">
+<Project Sdk="OpenAvalon.Sdk">
 
   <!-- Pure EditorConfig resolution for a document path (doc/technotes/editorconfig.md): no WPF, AvalonEdit or
        project-system dependency. A thin layer over the EditorConfig team's managed core. -->

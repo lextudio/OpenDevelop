@@ -656,8 +656,8 @@ Two defects stopped the IDE during start-up on Windows, one after the other.
 
 * `FileNotFoundException: Could not load file or assembly 'PresentationFramework, Version=11.0.0.0'`. The file was in the
   host folder, but the Windows `deps.json` registered the LibreWPF assemblies only inside the `LibreWPF.Transport` package
-  entry. `.github/ci/patch-host-deps.ps1` now adds app-local entries for them (24 assemblies in run 40431285339), and the
-  host gets past assembly loading. Delete that script once an SDK produces the entries itself and it reports "nothing to do".
+  entry. A script added app-local entries until the move to `OpenAvalon.Sdk`, whose packages use the normal NuGet layout;
+  `build-binaries.ps1` still fails a Windows build whose host manifest or folder lacks `PresentationFramework.dll`.
 * `PlatformNotSupportedException: Portable media requires a registered portable window host; Windows MIL window creation
   is not permitted`, from `Window.Show`. The SDK bootstrap compiled into `OpenDevelop.dll` (`ManagedPortable` renderer
   mode) registers the portable window host only off Windows and leaves Windows on Windows MIL, but

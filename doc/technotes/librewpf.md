@@ -76,7 +76,7 @@ reports "No packages exist with this id in source(s): librewpf-local" instead of
 is missing. The `nuget.config` comment block spells this out.
 
 `SharpDevelop.csproj` (and other OpenDevelop projects) pull in LibreWPF through the `LibreWPF.Sdk`
-MSBuild SDK — declared as a bare `<Project Sdk="LibreWPF.Sdk">`, with the version supplied by
+MSBuild SDK — declared as a bare `<Project Sdk="OpenAvalon.Sdk">`, with the version supplied by
 `global.json`, never pinned per project. The packages you'll touch most often
 (paths relative to `openavalon/LibreWPF`):
 

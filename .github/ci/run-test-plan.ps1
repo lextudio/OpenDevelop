@@ -96,7 +96,7 @@ function Read-NewLines($state, [System.Collections.Generic.List[string]]$lines, 
 }
 
 # The shared NuGet package folder must not change while a lane runs. Fixture builds in wpf-hot-reload-journeys have failed
-# with MSB3030 for files of progpu.native.sdk that the unpacked cache did contain; report the first entry after which any
+# with MSB3030 for files of openavalon.runtime that the unpacked cache did contain; report the first entry after which any
 # file of that package has vanished, and which ones, so the culprit is named in the log.
 function Get-PackageFileSet([string]$name) {
     $root = $env:NUGET_PACKAGES
@@ -264,8 +264,8 @@ Write-Host "Platform=$Platform Lane=$Lane ThroughBatch=$ThroughBatch -> $($selec
 if ($selected.Count -eq 0) { throw "The plan enables nothing in lane '$Lane' for $Platform up to batch $ThroughBatch." }
 
 $results = @()
-$packageBaseline = Get-PackageFileSet 'progpu.native.sdk'
-if ($packageBaseline) { Write-Host "progpu.native.sdk: $($packageBaseline.Count) files before the lane starts." }
+$packageBaseline = Get-PackageFileSet 'openavalon.runtime'
+if ($packageBaseline) { Write-Host "openavalon.runtime: $($packageBaseline.Count) files before the lane starts." }
 # A lane's timeoutMinutes is its budget even when several lanes share one CI job (whose own timeout is only the sum of them
 # plus headroom): once it is spent, the entries not started yet are skipped, so a slow lane cannot use up the time of the
 # lanes after it. A skipped 'required' entry fails the lane, an 'observe' one only warns.
@@ -301,10 +301,10 @@ foreach ($entry in $selected) {
     $watch.Stop()
     Write-Host '::endgroup::'
     if ($packageBaseline) {
-        $now = Get-PackageFileSet 'progpu.native.sdk'
+        $now = Get-PackageFileSet 'openavalon.runtime'
         $gone = @($packageBaseline | Where-Object { -not $now -or -not $now.Contains($_) })
         if ($gone.Count -gt 0) {
-            Write-Host "::warning title=$($entry.id)::progpu.native.sdk lost $($gone.Count) files while this entry ran, for example: $(($gone | Select-Object -First 5) -join ', ')"
+            Write-Host "::warning title=$($entry.id)::openavalon.runtime lost $($gone.Count) files while this entry ran, for example: $(($gone | Select-Object -First 5) -join ', ')"
             $packageBaseline = $now
         }
     }

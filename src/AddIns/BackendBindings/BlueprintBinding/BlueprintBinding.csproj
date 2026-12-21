@@ -1,4 +1,4 @@
-﻿<Project Sdk="LibreWPF.Sdk">
+﻿<Project Sdk="OpenAvalon.Sdk">
   <PropertyGroup>
     <!-- The sources annotate nullability with '?'; the annotation context makes that legal without turning the warning context on. -->
     <Nullable>annotations</Nullable>

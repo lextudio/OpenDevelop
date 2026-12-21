@@ -136,7 +136,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// (&lt;Project Sdk="..."&gt;) instead of the legacy ToolsVersion/ProjectGuid/ProjectTypeGuids
 		/// skeleton every "new project" template has produced until now (see
 		/// MSBuildBasedProject's create-new-project constructor). The value is the literal Sdk
-		/// attribute content, e.g. "Microsoft.NET.Sdk" or "LibreWPF.Sdk;OpenDevelop.Addin.Sdk/0.1.0-preview.1".
+		/// attribute content, e.g. "Microsoft.NET.Sdk" or "OpenAvalon.Sdk;OpenDevelop.Addin.Sdk/0.1.0-preview.1".
 		/// Null (the default) preserves the exact existing behavior for every template that
 		/// doesn't request this.
 		/// </summary>

@@ -42,27 +42,27 @@
     <PackageVersion Include="Markdig.Signed" Version="0.44.0" />
     <!-- Published by the AvalonDock fork's workflow, like the AvalonEdit package below; both replaced a vendored
          submodule that carried its own provider pins. -->
-    <PackageVersion Include="Dirkster.AvalonDock.Core" Version="5.0.6" />
-    <PackageVersion Include="Dirkster.AvalonDock.LibreWPF" Version="5.0.6" />
-    <PackageVersion Include="Dirkster.AvalonDock.Serializer.Xml" Version="5.0.6" />
-    <PackageVersion Include="Dirkster.AvalonDock.Themes.VS.LibreWPF" Version="5.0.6" />
-    <PackageVersion Include="Dirkster.AvalonDock.Themes.VS2013.LibreWPF" Version="5.0.6" />
+    <PackageVersion Include="Dirkster.AvalonDock.Core" Version="5.0.7" />
+    <PackageVersion Include="Dirkster.AvalonDock.OpenAvalon" Version="5.0.7" />
+    <PackageVersion Include="Dirkster.AvalonDock.Serializer.Xml" Version="5.0.7" />
+    <PackageVersion Include="Dirkster.AvalonDock.Themes.VS.OpenAvalon" Version="5.0.7" />
+    <PackageVersion Include="Dirkster.AvalonDock.Themes.VS2013.OpenAvalon" Version="5.0.7" />
     <!-- Published by the AvalonEdit fork's own workflow (nuget.pkg.github.com/lextudio). It replaced the
-         src/Libraries/AvalonEdit submodule, whose vendored global.json pinned its own LibreWPF.Sdk and had to be
+         src/Libraries/AvalonEdit submodule, whose vendored global.json pinned its own WPF SDK and had to be
          bumped with every provider release; the package carries that pin instead. -->
-    <PackageVersion Include="ICSharpCode.AvalonEdit.LibreWPF" Version="6.3.1.132" />
-    <PackageVersion Include="ICSharpCode.AvalonEdit.TextMate.LibreWPF" Version="6.3.1.132" />
+    <PackageVersion Include="ICSharpCode.AvalonEdit.OpenAvalon" Version="6.3.1.133" />
+    <PackageVersion Include="ICSharpCode.AvalonEdit.TextMate.OpenAvalon" Version="6.3.1.133" />
     <!-- The lextudio/wpftoolkit fork (the community edition, Ms-PL, of the toolkit originally published by Xceed Software
          Inc.; the id carries no Xceed name because Ms-PL 3(A) grants no trademark rights, but the assembly is still
          Xceed.Wpf.Toolkit). Published by the fork's own workflow to GitHub Packages; it replaced the
          externals/wpftoolkit submodule. -->
-    <PackageVersion Include="LeXtudio.Wpf.Toolkit" Version="3.7.2" />
+    <PackageVersion Include="LeXtudio.Wpf.Toolkit" Version="3.7.3" />
     <!-- Bundled fonts, published by lextudio/fonts from the unmodified upstream releases. Their buildTransitive targets
-         copy the files; SharpDevelop.csproj places them in data/fonts. Each package depends on ProGPU.Text at least the
-         version it was built with, so it must not be newer than ProGpuPackageVersion. -->
-    <PackageVersion Include="LeXtudio.Fonts.OpenMono" Version="1.1.0" />
-    <PackageVersion Include="LeXtudio.Fonts.OpenMonoNerd" Version="1.1.0" />
-    <PackageVersion Include="LeXtudio.Fonts.MapleMonoCN" Version="7.9.0" />
+         copy the files; SharpDevelop.csproj places them in data/fonts. Each package depends on OpenAvalon.Runtime at least the
+         version it was built with, so it must not be newer than the OpenAvalon.Sdk pin in global.json. -->
+    <PackageVersion Include="LeXtudio.Fonts.OpenMono" Version="1.2.6" />
+    <PackageVersion Include="LeXtudio.Fonts.OpenMonoNerd" Version="1.2.6" />
+    <PackageVersion Include="LeXtudio.Fonts.MapleMonoCN" Version="7.9.12" />
     <!-- The WinUI Surface renderer and SurfaceProvisioner (microsoft/WinAppVSCE previewer PR 323), trimmed and packed by
          the lextudio/WinAppVSCE fork's release-surface workflow. No project here references it any more: the WinUI designer
          moved to the opendevelop-addins repository, which restores it from this checkout's local feed, so the pin only tells
@@ -80,7 +80,7 @@
     <PackageVersion Include="GuiLabs.Language.Xml" Version="1.2.93" />
     <!-- Derives the assembly version from git tags; see GitVersion.yml. -->
     <PackageVersion Include="GitVersion.MsBuild" Version="6.5.1" />
-    <PackageVersion Include="LeXtudio.DevFlow.Agent.Core" Version="0.3.2-preview.16" />
+    <PackageVersion Include="LeXtudio.DevFlow.Agent.Core" Version="0.3.2-preview.17" />
     <!-- Published by the sharpdbg repository's publish-opendevelop-packages.yml to GitHub Packages. -->
     <PackageVersion Include="LeXtudio.SharpDbg.Cli" Version="$(SharpDbgCliVersion)" />
     <PackageVersion Include="LeXtudio.SharpDbg.AndroidAgent" Version="$(SharpDbgAndroidAgentVersion)" />
@@ -94,7 +94,7 @@
     <!-- Published by the lextudio/libghostty-net fork to GitHub Packages. -->
     <PackageVersion Include="LibGhostty.Net" Version="$(LibGhosttyNetVersion)" />
     <PackageVersion Include="Porta.Pty" Version="2.2.3" />
-    <PackageVersion Include="LeXtudio.DevFlow.Agent.LibreWpf" Version="0.3.2-preview.16" />
+    <PackageVersion Include="LeXtudio.DevFlow.Agent.Wpf.OpenAvalon" Version="0.3.2-preview.17" />
     <PackageVersion Include="WpfHotReload.Runtime" Version="0.1.0-ci.3" />
     <!-- <PackageVersion Include="LeXtudio.DevFlow.Agent.Wpf" Version="0.3.0" /> -->
     <PackageVersion Include="McMaster.Extensions.CommandLineUtils" Version="5.1.0" />
@@ -130,10 +130,10 @@
          repository is MIT. These are the lextudio/vs-editor-api fork's MIT builds, published to GitHub Packages
          under the same ids (version 17.3.198.3: the August 2022 sources plus the public declarations of the 17.14 contract that need no behaviour; still a subset of 17.14, see doc/technotes/vs-editor-api-gap.md).
          NuGet.Config maps the four ids to the lextudio sources only, never nuget.org. -->
-    <PackageVersion Include="Microsoft.VisualStudio.CoreUtility" Version="17.3.198.3" />
-    <PackageVersion Include="Microsoft.VisualStudio.Text.Data" Version="17.3.198.3" />
-    <PackageVersion Include="Microsoft.VisualStudio.Text.Logic" Version="17.3.198.3" />
-    <PackageVersion Include="Microsoft.VisualStudio.Text.UI" Version="17.3.198.3" />
+    <PackageVersion Include="Microsoft.VisualStudio.CoreUtility" Version="17.3.198.5" />
+    <PackageVersion Include="Microsoft.VisualStudio.Text.Data" Version="17.3.198.5" />
+    <PackageVersion Include="Microsoft.VisualStudio.Text.Logic" Version="17.3.198.5" />
+    <PackageVersion Include="Microsoft.VisualStudio.Text.UI" Version="17.3.198.5" />
     <!-- 17.14+ splits the library into Microsoft.VisualStudio.Threading.Only (which StreamJsonRpc and Nerdbank.Streams
          already bring in) plus the analyzers. Keep this pin on the same version as that transitive .Only package, so
          one Microsoft.VisualStudio.Threading.dll ships instead of two packages carrying the same assembly name. -->
@@ -151,7 +151,7 @@
     <!-- Not directly used by app code - Microsoft.Build.NuGetSdkResolver.dll (from
          Microsoft.Build.Runtime) loads this by reflection at a fixed version
          (Version=7.6.0.0 as of Microsoft.Build 18.8.2) to resolve NuGet-based custom
-         MSBuild Sdks (e.g. Sdk="LibreWPF.Sdk") in-process. Without an explicit reference
+         MSBuild Sdks (e.g. Sdk="OpenAvalon.Sdk") in-process. Without an explicit reference
          it is never copied to output, so any in-process project open/evaluate that hits
          such an Sdk throws "SDK Resolver Failure: ... Could not load file or assembly
          'NuGet.Commands, Version=7.6.0.0...'" - see SharpDevelop.csproj's reference. -->
@@ -159,11 +159,10 @@
     <PackageVersion Include="NuGet.Protocol" Version="7.6.0" />
     <PackageVersion Include="NuGet.ProjectModel" Version="7.6.0" />
     <PackageVersion Include="NuGet.Versioning" Version="7.6.0" />
-    <PackageVersion Include="ProGPU.System.Drawing.Common" Version="0.1.0-preview.70.181.1" />
-    <!-- LibreWPF's text input (input methods through TextCore) depends on this; it restores from nuget.org. -->
+    <!-- OpenAvalon's text input (input methods through TextCore) depends on this; it restores from nuget.org. -->
     <PackageVersion Include="LeXtudio.UI.Text.Core" Version="1.3.1" />
     <PackageVersion Include="StreamJsonRpc" Version="2.25.29" />
-    <PackageVersion Include="System.CodeDom" Version="10.0.10" />
+    <PackageVersion Include="System.CodeDom" Version="10.0.11" />
     <!-- Must match what the ILSpy addin binds to. Transitive pinning is off, so ILSpyAddIn's
          dependency chain (TomsToolbox.Composition) resolves 10.0.11 while this pin gave the shell
          10.0.10. Both load into one process and the shell's output directory is the probing base,
@@ -173,7 +172,7 @@
     <PackageVersion Include="System.Composition.AttributedModel" Version="10.0.16" />
     <PackageVersion Include="System.Data.SqlClient" Version="4.9.1" />
     <PackageVersion Include="System.IO.Packaging" Version="11.0.1" />
-    <!-- Patched releases of transitive deps pulled in by LibreWPF; 10.0.11 trips NU1902/NU1903. -->
+    <!-- Patched releases of transitive deps pulled in by OpenAvalon; 10.0.11 trips NU1902/NU1903. -->
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
     <PackageVersion Include="System.Security.Cryptography.Xml" Version="11.0.1" />
     <PackageVersion Include="System.Net.Http.Json" Version="11.0.1" />

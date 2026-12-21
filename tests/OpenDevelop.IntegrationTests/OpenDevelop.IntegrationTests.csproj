@@ -75,7 +75,7 @@
           Condition="'$(BuildIntegrationRuntimeProjects)' == 'true'"
           DependsOnTargets="RestoreIntegrationRuntimeProjects">
     <MSBuild Projects="@(_DesignerAddinProject)" Targets="Build" BuildInParallel="true"
-             Properties="Configuration=$(Configuration);RestoreIgnoreFailedSources=true;NoRestore=true;ProGpuWpfUseCurrentRuntimeIdentifier=false" />
+             Properties="Configuration=$(Configuration);RestoreIgnoreFailedSources=true;NoRestore=true" />
   </Target>
 
   <!-- Same deal for the language-service addins: FSharpBinding.csproj deploys its LSP-backed
@@ -103,7 +103,7 @@
           Condition="'$(BuildIntegrationRuntimeProjects)' == 'true'"
           DependsOnTargets="RestoreIntegrationRuntimeProjects">
     <MSBuild Projects="@(_LanguageAddinProject)" Targets="Build" BuildInParallel="true"
-             Properties="Configuration=$(Configuration);RestoreIgnoreFailedSources=true;NoRestore=true;ProGpuWpfUseCurrentRuntimeIdentifier=false" />
+             Properties="Configuration=$(Configuration);RestoreIgnoreFailedSources=true;NoRestore=true" />
   </Target>
 
   <!-- The WinForms designer renders through out-of-process child hosts that are
@@ -123,7 +123,7 @@
           Condition="'$(BuildIntegrationRuntimeProjects)' == 'true'"
           DependsOnTargets="RestoreIntegrationRuntimeProjects">
     <MSBuild Projects="@(_OutOfProcessHostProject)" Targets="Build" BuildInParallel="true"
-             Properties="Configuration=$(Configuration);RestoreIgnoreFailedSources=true;NoRestore=true;ProGpuWpfUseCurrentRuntimeIdentifier=false" />
+             Properties="Configuration=$(Configuration);RestoreIgnoreFailedSources=true;NoRestore=true" />
   </Target>
 
   <!-- The Microsoft-backend out-of-process design hosts (WPF, WinForms) cannot be
@@ -224,13 +224,13 @@
          purpose of this project-owned preparation step.  Restore the graph serially; the later
          Build targets remain parallel once every assets file is stable. -->
     <MSBuild Projects="@(_IntegrationRuntimeProject)" Targets="Restore" BuildInParallel="false"
-             Properties="Configuration=$(Configuration);RestoreIgnoreFailedSources=true;RestoreDisableParallel=true;RestoreForceEvaluate=true;ProGpuWpfUseCurrentRuntimeIdentifier=false" />
+             Properties="Configuration=$(Configuration);RestoreIgnoreFailedSources=true;RestoreDisableParallel=true;RestoreForceEvaluate=true" />
   </Target>
   <Target Name="BuildCoreAddinsForIntegrationTests" BeforeTargets="Build"
           Condition="'$(BuildIntegrationRuntimeProjects)' == 'true'"
           DependsOnTargets="RestoreIntegrationRuntimeProjects">
     <MSBuild Projects="@(_CoreAddinProject)" Targets="Build" BuildInParallel="true"
-             Properties="Configuration=$(Configuration);RestoreIgnoreFailedSources=true;NoRestore=true;ProGpuWpfUseCurrentRuntimeIdentifier=false" />
+             Properties="Configuration=$(Configuration);RestoreIgnoreFailedSources=true;NoRestore=true" />
   </Target>
 
   <!-- Fixture apps that tests assert are ALREADY built (they run/decompile the real output rather

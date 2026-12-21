@@ -32,18 +32,16 @@ Keep this file concise and operational. Read the referenced technote only when t
   `/usr/local/share/dotnet/dotnet`. Do not let a submodule's inherited `DOTNET_ROOT` silently
   replace it.
 - The solution is `OpenDevelop.Mvp.slnx`.
-- LibreWPF source lives in the sibling repo `../openavalon` (not in this repo); look there for
-  window/ProGPU behaviour, e.g. first-window init and show timing. OpenDevelop consumes it, with
-  LibreWinForms and the ProGPU closure, only as NuGet packages that GitHub Actions builds and
-  publishes to lextudio GitHub Packages. Nobody compiles that closure locally any more:
+- OpenAvalon (WPF and Windows Forms on every OS; LibreWPF, LibreWinForms and ProGPU sources) lives in the sibling
+  repo `../openavalon` (not in this repo); look there for window/ProGPU behaviour, e.g. first-window init and show
+  timing. OpenDevelop builds with `OpenAvalon.Sdk` and consumes the `OpenAvalon.*` packages that GitHub Actions
+  builds and publishes to lextudio GitHub Packages. Nobody compiles them locally:
   - **Get the packages:** `pwsh ./sync-openavalon-feed.ps1` downloads the pinned versions with the
     GitHub CLI's credential (`gh auth login`, then `gh auth refresh -h github.com -s read:packages`)
     into `artifacts/openavalon-feed`, the `opendevelop-openavalon-local` source in `NuGet.config`;
-    CI restores the same closure from GitHub Packages with its own token. The pins are one publish run:
-    `global.json` (`LibreWPF.Sdk`) and `Directory.Build.props` (`ProGpuWpfLibreWinFormsPackageVersion`,
-    `ProGpuPackageVersion`). LibreWPF and LibreWinForms share a version (`0.1.0-preview.69.<run>.<attempt>`);
-    ProGPU has its own (`0.1.0-preview.70.<run>.<attempt>`). To take a newer LibreWPF, move all three to the
-    versions one run published, then sync and rebuild.
+    CI restores the same packages from GitHub Packages with its own token. The one pin is `OpenAvalon.Sdk` in
+    `global.json` (`12.0.0-preview.<run>`); the SDK references every other `OpenAvalon.*` package at its own
+    version. To take a newer OpenAvalon, move that pin, then sync and rebuild.
   - **Same rule for every other lextudio GitHub Packages dependency, including SharpDbg (local development):**
     `sync-openavalon-feed.ps1` downloads the pinned packages with the `gh` CLI into the fixed local feed
     `artifacts/openavalon-feed`, and local restores use that feed only. Never point a local build at
@@ -54,20 +52,19 @@ Keep this file concise and operational. Read the referenced technote only when t
     their own closure, including SharpDbg's MIT `SharpDbg.DapProtocol`; the `OmniSharp.Extensions.*` DAP fork is
     no longer used. To take a new SharpDbg version, publish both packages, move `SharpDbgCliVersion` and
     `SharpDbgAndroidAgentVersion` together in `Directory.Packages.props`, then run the sync before local builds.
-  - **Take a republish:** openavalon now publishes under a unique version per run (`0.1.0-preview.69.<run>.<attempt>`),
-    so a version bump alone tells a newer publish apart and `openavalon-closure.json` is no longer needed.
-    After a publish you want, update the three version pins (`LibreWPF.Sdk` in `global.json`,
-    `ProGpuWpfLibreWinFormsPackageVersion` and `ProGpuPackageVersion` in `Directory.Build.props`, and
-    `ProGPU.System.Drawing.Common` in `Directory.Packages.props`) to that run's versions (the two ProGPU pins
-    take ProGPU's own `0.1.0-preview.70.<run>.<attempt>`) and run
-    `sync-openavalon-feed.ps1`. CI restores every run from scratch since it stopped caching the packages
-    (the script also drops the stale copy in `artifacts/nuget-packages`).
+  - **Take a republish:** openavalon publishes under a unique version per run (`12.0.0-preview.<run>`), so a
+    version bump alone tells a newer publish apart. After a publish you want, update `OpenAvalon.Sdk` in
+    `global.json` and run `sync-openavalon-feed.ps1`. The lextudio packages built on OpenAvalon (the `.OpenAvalon`
+    AvalonEdit/AvalonDock/DevFlow packages, `LeXtudio.Wpf.Toolkit`, the VS editor contract assemblies, the fonts)
+    depend on `OpenAvalon.*` at the version they were built with, which must not be newer than that pin.
+    CI restores every run from scratch since it stopped caching the packages (the script also drops the stale
+    copy in `artifacts/nuget-packages`).
   - **Try a LibreWPF change locally:** build just that assembly in `../openavalon` and replace it -
     `../openavalon/dev-overlay.sh <OpenDevelop bin dir> <Assembly>` (the `bin` copy; the next build
     undoes it) or `../openavalon/dev-patch-feed.sh <Assembly>` (the package inside
     `artifacts/openavalon-feed`; `--restore` puts the originals back). Never hand-copy DLLs.
   - **Ship it:** commit and push in `../openavalon`; its `publish-librewpf-github-packages.yml` builds
-    and publishes the whole closure (about 1.5-2 hours, one run at a time), then move the pins here.
+    and publishes the `OpenAvalon.*` packages (about 1.5-2 hours, one run at a time), then move the pin here.
   `../openavalon/AGENTS.md` owns that publishing side (versions, packing invariants). Its
   `dist.local.sh` is what the publish workflow runs; do not run it, `repack-librewpf.sh/.ps1` or a
   local feed to feed OpenDevelop - those are the slow pre-GitHub-Packages route.
@@ -409,12 +406,8 @@ Layout, so a change goes in the right place:
   and ARM64. A test skips an architecture only when the
   machine cannot run it (ARM64 on x64); never move a case off a machine because it is flaky there - make the test wait
   for the application (retry the transient agent answer) instead.
-- `.github/ci/patch-host-deps.ps1` adds the LibreWPF payload as app-local library entries when the host manifest cannot
-  resolve it from the host directory (the shape the shipped Windows payload uses). It **detects first**: when every
-  transport assembly already resolves - what a fixed SDK will produce - it writes nothing and says so, so it is safe to
-  leave in place across LibreWPF upgrades. Delete it once a CI run reports "nothing to do" for the SDK in use.
 - The IDE host starts on the Windows runners since run 40444468212. It had failed twice over: first with
-  `FileNotFoundException: PresentationFramework, Version=11.0.0.0` (handled by `patch-host-deps.ps1`), then with
+  `FileNotFoundException: PresentationFramework, Version=11.0.0.0` (the old LibreWPF.Sdk's manifest; `build-binaries.ps1` still checks the host manifest and folder), then with
   `PlatformNotSupportedException: Portable media requires a registered portable window host`, because
   `PortableTextCompatibility` selected LibreWPF's portable media backend on Windows, where the SDK bootstrap keeps Windows
   MIL and registers no portable window host (fixed in `980e1b6a7c`). Startup code must not select the portable backend
@@ -508,13 +501,12 @@ execute inside *another process's* runtime graph, or where it is a compatibility
 |---|---|---|
 | `WpfHotReload.Agent` + `.Microsoft` (`WpfHotReload.Agent.Shared.props`) | `net10.0-windows` | injected into the debuggee |
 | `src/Main/Designer/Designer.Remote` + `Designer.Server` | `net10.0;net11.0` | shipped as `DesignerProtocol/<tfm>` for out-of-tree design hosts that run at the designed app's CLR (the WinUI designer's Microsoft host in `../opendevelop-addins`); net11 serves the IDE's own hosts |
-| `tests/fixtures/**` | net10 | compatibility fixtures |
+| `tests/fixtures/**` | net10 | compatibility fixtures; `tests/fixtures/Directory.Build.props` lets them run on .NET 11 when .NET 10 is missing |
 
 These are current targets, not stale output: never upgrade or delete their `bin`/`obj`.
 
-Package-internal `lib/net10.0` and `runtimes/*/lib/net10.0` folders are the LibreWPF closure's only
-assets, not TFM choices: `Directory.Build.props` pins `_ProGpuWpf*RuntimeTfm` back to net10. Never
-retarget or delete those paths.
+Package-internal `lib/net10.0` and `runtimes/*/lib/net10.0` folders are the OpenAvalon packages' only
+assets, not TFM choices. Never retarget or delete those paths.
 
 Recognise a mixed tree:
 
@@ -546,7 +538,7 @@ After a shared-assembly/version change, rebuild shell and affected AddIns; versi
 an entire AddIn report `Cannot find class`. Prefer `./build.ps1 <target>` for targeted work: it pins
 GitVersion, keeps LibreWPF portable and handles Microsoft-host MSBuild. Use `./dist.ps1 -Phase ...`
 for payloads; never hand-copy DLLs. Payload outputs require `-ForDistribution`; shared widgets need
-the host phase. `librewpf.transport` startup failures are payload issues: inspect DLL size and
+the host phase. Startup failures that name an `OpenAvalon.*` or WPF assembly are payload issues: inspect DLL size and
 architecture, not mere presence.
 
 Copy VS 2026 icons from `/Users/lextm/Downloads/Visual Studio 2026 Image Library/images/` to

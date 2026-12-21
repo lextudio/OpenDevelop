@@ -42,7 +42,7 @@ public class HotReloadAdapterPlatformTests : IDisposable
     [Fact]
     public void LibreWpf_IsNeverRejectedForThePlatform()
     {
-        var context = Context("LibreWpf", "<Project Sdk=\"LibreWPF.Sdk\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>");
+        var context = Context("LibreWpf", "<Project Sdk=\"OpenAvalon.Sdk\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>");
 
         var handled = new WpfApplicationHotReloadAdapter().CanHandle(context, out var diagnostic);
 

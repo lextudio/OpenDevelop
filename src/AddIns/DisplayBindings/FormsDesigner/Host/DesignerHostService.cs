@@ -3696,7 +3696,7 @@ sealed class DesignerHostService : IDesignerChildService
 	{
 		MakeBackgroundApplication();
 		try {
-			var platform = Type.GetType("LibreWinForms.Platform.LibrePlatform, System.Windows.Forms")
+			var platform = Type.GetType("LibreWinForms.Platform.LibrePlatform, LibreWinForms.Platform")
 				?? AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("LibreWinForms.Platform.LibrePlatform")).FirstOrDefault(t => t != null);
 			var windowService = (platform?.GetProperty("Current")?.GetValue(null))?.GetType().GetProperty("Windows")?.GetValue(platform!.GetProperty("Current")!.GetValue(null));
 			if (windowService?.GetType().GetField("_windows", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)?.GetValue(windowService) is not System.Collections.IEnumerable windows)

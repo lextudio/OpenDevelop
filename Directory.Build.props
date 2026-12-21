@@ -1,61 +1,7 @@
 ﻿<Project>
   <PropertyGroup>
-    <!-- The published LibreWPF closure ships lib/net10.0 only. Its assemblies are compatible with a
-         net11 consumer, but LibreWPF.Sdk derives these package folders from TargetFramework, so pin
-         them back; a later LibreWPF.Sdk release can map net11 itself and this block can go. -->
-    <_ProGpuWpfManagedTransportRuntimeTfm>net10.0</_ProGpuWpfManagedTransportRuntimeTfm>
-    <_ProGpuWpfCanonicalWinFormsRuntimeTfm>net10.0</_ProGpuWpfCanonicalWinFormsRuntimeTfm>
-    <_ProGpuWpfPortableWinFormsCompatRuntimeTfm>net10.0</_ProGpuWpfPortableWinFormsCompatRuntimeTfm>
-  </PropertyGroup>
-  <PropertyGroup>
-    <!-- LibreWPF.Sdk defaults its net10 support packages (incl. System.Security.Cryptography.Xml/Pkcs) to 10.0.11, which trips NU1902/NU1903; 10.0.13 is the patched release. -->
-    <ProGpuWpfNet10SupportPackageVersion>10.0.13</ProGpuWpfNet10SupportPackageVersion>
-    <!--
-      LibreWPF.Sdk defaults every LibreWPF/LibreWinForms package it pulls in to its OWN package
-      version (see ProGPU.Wpf.Sdk.targets: ProGpuWpfManagedPackageVersion and
-      ProGpuWpfLibreWinFormsPackageVersion both fall back to ProGpuWpfSdkVersion). That coupling
-      means bumping the SDK forces a matching build of every one of those packages, even the ones
-      that did not change.
-
-      LibreWinForms is pinned back here so an SDK bump only requires rebuilding what actually
-      changed. openavalon's own ProGPU.* packages need no equivalent line: ProGpuPackageVersion is
-      already hardcoded in the SDK's targets rather than tracking the SDK version.
-
-      Keep this in step with global.json's LibreWPF.Sdk entry: raise it when a LibreWinForms change
-      is what a new SDK is being taken for, and delete the line once the two versions coincide
-      again.
-    -->
-    <ProGpuWpfLibreWinFormsPackageVersion>0.1.0-preview.69.181.1</ProGpuWpfLibreWinFormsPackageVersion>
     <!-- The IDE and its own add-ins use the parts of the extension API that other add-ins get no promise for:
          designers (ODEXT001), the IDE side of it (ODEXT002) and OpenDevelop-only API (ODEXT003). See https://opendevelop.net/extensibility/concepts#experimental-api. -->
     <NoWarn>$(NoWarn);ODEXT001;ODEXT002;ODEXT003</NoWarn>
-    <ProGpuWpfUseCanonicalLibreWinForms>true</ProGpuWpfUseCanonicalLibreWinForms>
-
-    <!-- Keep the SDK's ProGPU closure explicit at the version the same publish run produced. ProGPU is
-         versioned on its own (0.1.0-preview.70.<run>.<attempt>), so only the run number matches the SDK's. -->
-    <ProGpuPackageVersion>0.1.0-preview.70.181.1</ProGpuPackageVersion>
-
-    <!--
-      Do NOT try to set ProGpuWpfUseCurrentRuntimeIdentifier here - it has no effect, and the
-      attempt was measured rather than assumed:
-      `dotnet msbuild <proj> -getProperty:ProGpuWpfUseCurrentRuntimeIdentifier` still reported
-      `true` with such a line present, because LibreWPF.Sdk's own Sdk.props sets it (guarded on
-      empty) and SDK props are imported BEFORE Directory.Build.props.
-
-      Why anyone would want to: that flag makes LibreWPF.Sdk assign
-      RuntimeIdentifier = $(NETCoreSdkRuntimeIdentifier), so a plain `dotnet build` is NOT a RID-less
-      build - on an ARM64 machine it silently emits ARM64 assemblies. dist.ps1 passes
-      -p:ProGpuWpfUseCurrentRuntimeIdentifier=false, so dev builds and distribution builds disagree
-      while sharing one bin/, and an incremental build copy-locals whichever ran last. That is how an
-      ARM64 WpfDesign.dll from an overnight dev build reached four AddIn folders inside a win-x64
-      package. dist.ps1's Test-WindowsPayloadAssemblyArchitecture now catches that at packaging time.
-
-      A repo-root Directory.Build.rsp DOES override it (response-file arguments behave as command
-      line, which outranks SDK props) and yields a genuinely RID-less build - but the resulting app
-      does not start: LibreWPF's transport assemblies are copied to the output yet omitted from
-      deps.json, so the host fails with "Could not load file or assembly 'ProGPU.Wpf.Interop'".
-      The cause is in LibreWPF.Sdk, not here - see doc/technotes/addin-sdk.md.
-    -->
-
   </PropertyGroup>
 </Project>

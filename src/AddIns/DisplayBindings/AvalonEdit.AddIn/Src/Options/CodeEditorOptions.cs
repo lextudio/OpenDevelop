@@ -190,7 +190,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			set { ViewToggles.ShowLineNumbers = value; }
 		}
 
-		// The AppContext switch LibreWPF reads (ProGPU.Wpf.Interop.PortablePrimarySelection.EnableSwitchName). LibreWPF
+		// The AppContext switch OpenAvalon reads (ProGPU.Wpf.Interop.PortablePrimarySelection.EnableSwitchName). OpenAvalon
 		// registers the primary selection on Linux only, so elsewhere the switch changes nothing.
 		const string PrimarySelectionSwitch = "LibreWPF.EnablePrimarySelection";
 

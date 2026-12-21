@@ -15,7 +15,7 @@
 #   ./build.ps1 shell -Configuration Release
 #   ./build.ps1 base -Then shell         # build Base, then the shell, in one pinned pass
 #
-# WHY NOT JUST `dotnet build <csproj>` - three traps, each of which has cost a debugging session:
+# WHY NOT JUST `dotnet build <csproj>` - two traps, each of which has cost a debugging session:
 #
 #  1. Assembly VERSION drift. Every project links src/Main/GlobalAssemblyInfo.cs, which the
 #     GitVersion MSBuild task regenerates on each invocation - and it can compute a DIFFERENT
@@ -26,14 +26,7 @@
 #     targeted rebuild stays binary-compatible with everything else already built. -NoPinVersion
 #     opts out.
 #
-#  2. Architecture stamping. Without -p:ProGpuWpfUseCurrentRuntimeIdentifier=false, LibreWPF.Sdk
-#     falls back to the build machine's own RID and emits an architecture-stamped assembly. It
-#     loads fine on the machine that built it, then throws "The assembly architecture is not
-#     compatible with the current process architecture" anywhere else - including in the x64
-#     OpenDevelop process on an ARM64 machine, where it takes the whole app down at startup.
-#     Passed by default here; -NativeRid opts out.
-#
-#  3. Projects `dotnet build` CANNOT build at all. WinUI 3's UseWinUI pulls in
+#  2. Projects `dotnet build` CANNOT build at all. WinUI 3's UseWinUI pulls in
 #     MrtCore.PriGen.targets, whose tasks ship only with Visual Studio (MSB4062 otherwise), and
 #     an unpackaged WinUI 3 app must be built RID-specific. Those projects are detected here and
 #     routed to Visual Studio's MSBuild automatically, once per architecture.
@@ -60,10 +53,6 @@ param(
     # Kill OpenDevelop and any lingering dotnet/MSBuild build servers first. Those hold locks on
     # deployed AddIn DLLs (MSB3021/MSB3027), and the out-of-process designer hosts outlive the IDE.
     [switch]$Kill,
-
-    # Let LibreWPF.Sdk stamp the build machine's own RID (see trap 2 above). Only for a build you
-    # will run exclusively on this machine, in a process of this machine's architecture.
-    [switch]$NativeRid,
 
     # Skip GitVersion pinning (see trap 1 above).
     [switch]$NoPinVersion,
@@ -221,13 +210,11 @@ $dotnet = Find-DotNetHost
 
 $commonProperties = @()
 $gitVersionWasPinned = $false
-if (-not $NativeRid) { $commonProperties += '-p:ProGpuWpfUseCurrentRuntimeIdentifier=false' }
 if ($ForDistribution) {
     $ridFamily = if ($IsWindows) { 'win' } else { 'osx' }
     $commonProperties += @(
         '-p:OpenDevelopDistributionBuild=true',
-        "-p:OpenDevelopDistributionRidFamily=$ridFamily",
-        '-p:ProGpuWpfCopyPackageRuntimeAssets=false'
+        "-p:OpenDevelopDistributionRidFamily=$ridFamily"
     )
 }
 if (-not $NoPinVersion) {
@@ -246,7 +233,7 @@ foreach ($project in $targets) {
 
     if ($project -like '*.slnx') {
         Write-Host "==> Building solution $relative ($Configuration)..."
-        Restore-Solution -DotNet $dotnet -Solution $project -ExtraProperties @('-p:ProGpuWpfUseCurrentRuntimeIdentifier=false')
+        Restore-Solution -DotNet $dotnet -Solution $project
         Build-Solution -DotNet $dotnet -Solution $project -Configuration $Configuration -ExtraProperties $commonProperties
         continue
     }

@@ -40,7 +40,7 @@ setup_dotnet_env() {
   # installed SDK dir (e.g. via `sort -V`) is wrong whenever a newer preview SDK (e.g. an
   # 11.0.100-preview.* used by an unrelated repo) is installed alongside the pinned 10.x one --
   # `sort -V` ranks the preview higher, so MSBuildSDKsPath would point at an SDK version that
-  # doesn't match the one actually resolving/running the project, breaking Sdk="LibreWPF.Sdk"
+  # doesn't match the one actually resolving/running the project, breaking Sdk="OpenAvalon.Sdk"
   # resolution entirely ("... is not a valid project file").
   local resolved_version
   resolved_version="$("${dotnet}" --version)"

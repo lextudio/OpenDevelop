@@ -24,8 +24,8 @@ public sealed class SdkMigrationIntegrationTests
             Assert.Skip("The editor has no errors before the SDK change on Windows.");
 
         using var work = new WorkFolder();
-        string version = LibreWpfSdkVersion();
-        string sdkName = kind == "wpf" ? "LibreWPF.Sdk" : "LibreWinForms.Sdk";
+        string version = OpenAvalonSdkVersion();
+        const string sdkName = "OpenAvalon.Sdk";
         WritePackageSources(work.Path, version);
         string project = Path.Combine(work.Path, "App.csproj");
         string framework = kind == "wpf" ? "net10.0-windows" : "net10.0";
@@ -175,20 +175,20 @@ public sealed class SdkMigrationIntegrationTests
 
     static string RepositoryRoot() => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(OpenDevelopAppFixture.LocateOpenDevelopProject())!, "..", "..", ".."));
 
-    static string LibreWpfSdkVersion()
+    static string OpenAvalonSdkVersion()
     {
         using JsonDocument json = JsonDocument.Parse(File.ReadAllText(Path.Combine(RepositoryRoot(), "global.json")));
-        return json.RootElement.GetProperty("msbuild-sdks").GetProperty("LibreWPF.Sdk").GetString()!;
+        return json.RootElement.GetProperty("msbuild-sdks").GetProperty("OpenAvalon.Sdk").GetString()!;
     }
 
     /// <summary>The synchronized local feed, or on CI (which has no such folder) GitHub Packages with the workflow's token.</summary>
     static void WritePackageSources(string folder, string version)
     {
         string feed = Path.Combine(RepositoryRoot(), "artifacts", "openavalon-feed");
-        bool local = File.Exists(Path.Combine(feed, $"LibreWPF.Sdk.{version}.nupkg"));
+        bool local = File.Exists(Path.Combine(feed, $"OpenAvalon.Sdk.{version}.nupkg"));
         if (!local && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("NuGetPackageSourceCredentials_lextudio_github")))
         {
-            const string reason = "The LibreWPF packages are neither in artifacts/openavalon-feed (pwsh ./sync-openavalon-feed.ps1) nor reachable with a GitHub Packages token.";
+            const string reason = "The OpenAvalon packages are neither in artifacts/openavalon-feed (pwsh ./sync-openavalon-feed.ps1) nor reachable with a GitHub Packages token.";
             Assert.False(Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true", reason);
             Assert.Skip(reason);
         }

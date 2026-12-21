@@ -130,7 +130,13 @@ function Get-HostDepsState {
     try {
         $json = Get-Content $hostDeps -Raw | ConvertFrom-Json
         $libraries = @($json.libraries.PSObject.Properties.Name)
-        $hasReference = [bool]($libraries | Where-Object { $_ -like 'PresentationFramework/*' })
+        # The assembly is a run-time asset of a package entry (OpenAvalon.Wpf), not a library of its own.
+        $assets = @(foreach ($target in $json.targets.PSObject.Properties.Value) {
+            foreach ($entry in $target.PSObject.Properties.Value) {
+                if ($entry.PSObject.Properties['runtime']) { $entry.runtime.PSObject.Properties.Name }
+            }
+        })
+        $hasReference = [bool]($assets | Where-Object { ($_ -split '/')[-1] -eq 'PresentationFramework.dll' })
         return "libs=$($libraries.Count) presentationFrameworkRef=$hasReference folderDlls=$dlls presentationFramework=$wpf written=$((Get-Item $hostDeps).LastWriteTimeUtc.ToString('HH:mm:ss'))Z"
     } catch { return "unreadable ($($_.Exception.Message)) folderDlls=$dlls presentationFramework=$wpf" }
 }
@@ -173,14 +179,6 @@ foreach ($build in $builds) {
         # Building the rest against a host that did not build would only produce untrimmed, misleading output.
         if ($build.First) { break }
     }
-}
-
-# The publish writes a manifest in which the managed LibreWPF payload is package-relative, which the Windows host cannot
-# resolve from the app base (on macOS the portable bootstrap preloads it instead). Register it app-local first - the
-# script detects that and writes nothing where the payload already resolves - so the validation below judges the payload
-# this job actually ships, not the intermediate manifest.
-if ($failed.Count -eq 0 -and $requiresHostPayloadValidation) {
-    & (Join-Path $PSScriptRoot 'patch-host-deps.ps1')
 }
 
 # Terminal's RID build can temporarily clear the mutable package payload.  The final host publish is

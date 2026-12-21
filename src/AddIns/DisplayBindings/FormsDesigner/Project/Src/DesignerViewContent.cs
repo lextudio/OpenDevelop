@@ -950,20 +950,16 @@ namespace ICSharpCode.FormsDesigner
 		{
 			var project = GetProjectForFile() as MSBuildBasedProject;
 			var useMicrosoftDesktopRuntime = project?.GetEvaluatedProperty("UseMicrosoftDesktopRuntime");
-			// A LibreWinForms project identifies itself through its SDK - LibreWPF.Sdk sets
-			// ProGpuWpfUseLibreWinForms, LibreWinForms.Sdk sets LibreWinFormsUseSystemWindowsForms -
-			// and is LibreWinForms even with a "-windows" TFM (src/Samples/LibreWinFormsSample), which
-			// the TFM rule alone would otherwise hand to Microsoft WinForms.
+			// A LibreWinForms project identifies itself through its SDK and is LibreWinForms even with a
+			// "-windows" TFM, which the TFM rule alone would otherwise hand to Microsoft WinForms.
 			if (String.IsNullOrEmpty(useMicrosoftDesktopRuntime)
-			    && (IsTrue(project?.GetEvaluatedProperty("ProGpuWpfUseLibreWinForms"))
-			        || IsTrue(project?.GetEvaluatedProperty("LibreWinFormsUseSystemWindowsForms"))))
+			    && project != null && FormsDesignerHostClient.UsesLibreWinFormsSdk(project.GetEvaluatedProperty))
 				useMicrosoftDesktopRuntime = "false";
 			return FormsDesignerHostClient.ResolveBackend(
 				useMicrosoftDesktopRuntime, "",
 				project?.GetEvaluatedProperty("TargetFramework"));
 		}
 
-		static bool IsTrue(string value) => String.Equals(value?.Trim(), "true", StringComparison.OrdinalIgnoreCase);
 		
 		bool hasUnmergedChanges;
 		

@@ -1,0 +1,7 @@
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+  <!-- The fixtures target .NET 10 for compatibility, but a test machine is only sure to have .NET 11: run there when .NET 10 is missing. -->
+  <PropertyGroup>
+    <RollForward Condition="'$(RollForward)' == ''">Major</RollForward>
+  </PropertyGroup>
+</Project>

@@ -1,4 +1,4 @@
-<Project Sdk="LibreWPF.Sdk">
+<Project Sdk="OpenAvalon.Sdk">
 
   <!-- The executable the class library's debug options launch. It is not part of the solution the
        test opens; the integration test project builds it ahead of time. -->

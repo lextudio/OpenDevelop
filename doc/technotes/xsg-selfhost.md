@@ -72,7 +72,7 @@ F# has no source generators and no partial classes, so it cannot work like C# an
   tree built, `x:Name` fields set, names registered, and a `TextChanged` handler of the subclass called. Printer tests: `FSharpTranslationTests.cs`.
 - **The tool ships in the SDK package** (`LibreWPF.Sdk`, `tools/xsg-fsharp/`, packed by `ProGPU.Wpf.Sdk.ArchNeutral.csproj` like
   `PresentationBuildTasks`; checked with `dotnet pack`), and the default `LibreWpfXsgFSharpTool` points there. An F# project is now just
-  `<Project Sdk="LibreWPF.Sdk">` with `UseWPF` and `UseLibreWpfXamlSourceGenerator=true`: `*.xaml` become `Page` items by default
+  `<Project Sdk="OpenAvalon.Sdk">` with `UseWPF` and `UseLibreWpfXamlSourceGenerator=true`: `*.xaml` become `Page` items by default
   (`EnableDefaultPageItems=false` turns that off), nothing else.
 - **F# executables start the platform**: the SDK's bootstrap is a C# module initializer, which F# has not. `ProGPU.Wpf.Sdk.PortableBootstrap.fs` is its
   F# form (same constants, WPF/Forms/native-MIL branches), compiled in front of the user's files for an executable. An F# exe with an explicit

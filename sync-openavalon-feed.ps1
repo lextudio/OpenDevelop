@@ -7,19 +7,12 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-# This is the exact closure OpenAvalon publishes to lextudio GitHub Packages. Keep it explicit so a sync
-# downloads exactly what the publish workflow produces. Every ProGPU.* package this checkout restores is in it,
-# including ProGPU.Fonts.Inter/Noto and ProGPU.Media.Editing (published since the closure was widened); none comes
-# from nuget.org, and NuGet.config maps ProGPU.* wholesale to the lextudio/local sources.
+# The packages OpenAvalon publishes to lextudio GitHub Packages, all at the OpenAvalon.Sdk version global.json pins
+# (12.0.0-preview.<run>). Keep the list explicit so a sync downloads exactly what the publish workflow produces;
+# NuGet.config maps OpenAvalon.* to the lextudio/local sources.
 $openAvalonPackages = @(
-    'LibreWPF.Interop', 'LibreWPF.ProGPU', 'LibreWPF.Sdk', 'LibreWPF.Transport', 'LibreWPF.Xaml.SourceGenerator',
-    'LibreWinForms.ProGPU', 'LibreWinForms.Sdk', 'LibreWinForms.System.Windows.Forms', 'LibreWinForms.WindowsFormsIntegration',
-    'ProGPU.Avalonia', 'ProGPU.Backend', 'ProGPU.Backend.Dawn', 'ProGPU.Backend.Dawn.Android', 'ProGPU.Backend.Dx12', 'ProGPU.Backend.Native', 'ProGPU.Native.Sdk', 'ProGPU.Compute',
-    'ProGPU.DirectX', 'ProGPU.Layout', 'ProGPU.Media', 'ProGPU.Media.Scene', 'ProGPU.RichText', 'ProGPU.RichText.Native', 'ProGPU.Scene', 'ProGPU.SkiaSharp',
-    'ProGPU.System.Drawing.Common', 'ProGPU.Text', 'ProGPU.Text.Shaping', 'ProGPU.Transpiler', 'ProGPU.Vector',
-    'ProGPU.Virtualization', 'ProGPU.WinRT', 'ProGPU.WinUI',
-    'ProGPU.Scene.Native', 'ProGPU.Media.Editing', 'ProGPU.Fonts.Inter', 'ProGPU.Fonts.Noto',
-    'ProGPU.Android', 'ProGPU.Android.Media', 'ProGPU.iOS', 'ProGPU.Apple.Media'
+    'OpenAvalon.Sdk', 'OpenAvalon.Runtime', 'OpenAvalon.Wpf', 'OpenAvalon.WinForms', 'OpenAvalon.WindowsFormsIntegration',
+    'OpenAvalon.Xaml.SourceGenerator', 'OpenAvalon.Android', 'OpenAvalon.iOS', 'OpenAvalon.Browser'
 )
 
 function Get-XmlPropertyValue([string]$Path, [string]$PropertyName) {
@@ -75,35 +68,25 @@ function Test-VerifiedNuGetPackage([string]$Path, [string]$PackageId, [string]$V
 }
 
 $globalJson = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'global.json') -Raw | ConvertFrom-Json
-$sdkVersion = $globalJson.'msbuild-sdks'.'LibreWPF.Sdk'
-if ([string]::IsNullOrWhiteSpace($sdkVersion)) { throw 'global.json does not pin LibreWPF.Sdk.' }
-
-$libreWinFormsVersion = Get-XmlPropertyValue (Join-Path $PSScriptRoot 'Directory.Build.props') 'ProGpuWpfLibreWinFormsPackageVersion'
-$proGpuVersion = Get-XmlPropertyValue (Join-Path $PSScriptRoot 'Directory.Build.props') 'ProGpuPackageVersion'
-# LibreWPF and LibreWinForms share one version. ProGPU is versioned on its own since openavalon split it off
-# (preview.70.<run>.<attempt> beside LibreWPF's preview.69.<run>.<attempt>), so every ProGPU.* package of the
-# closure, and LibreWPF.Interop, which ProGPU builds, is fetched at ProGpuPackageVersion; both versions come
-# from the same publish run.
-if ($sdkVersion -ne $libreWinFormsVersion) {
-    throw "The OpenAvalon package closure requires one LibreWPF/LibreWinForms version, but this checkout requests LibreWPF.Sdk $sdkVersion and LibreWinForms $libreWinFormsVersion. Update the package pins."
-}
-# openavalon now publishes under a unique version per run (preview.69.<run>.<attempt>), so the
-# version alone distinguishes one publish from another and the openavalon commit receipt is no
-# longer needed for cache-busting. Keep $closureCommit empty so the receipt is just id + version.
+$sdkVersion = $globalJson.'msbuild-sdks'.'OpenAvalon.Sdk'
+if ([string]::IsNullOrWhiteSpace($sdkVersion)) { throw 'global.json does not pin OpenAvalon.Sdk.' }
+# OpenAvalon publishes under a unique version per run (12.0.0-preview.<run>), so the version alone distinguishes
+# one publish from another and no openavalon commit receipt is needed. Keep $closureCommit empty so the receipt is
+# just id + version.
 $closureCommit = ''
 $libGhosttyVersion = Get-XmlPropertyValue (Join-Path $PSScriptRoot 'Directory.Packages.props') 'LibGhosttyNetVersion'
 # The AvalonEdit and AvalonDock forks, which used to be submodules here, publish to the same GitHub
 # Packages endpoint from their own workflows; their versions are the central pins.
 $forkPackages = @(
-    'ICSharpCode.AvalonEdit.LibreWPF',
-    'ICSharpCode.AvalonEdit.TextMate.LibreWPF',
+    'ICSharpCode.AvalonEdit.OpenAvalon',
+    'ICSharpCode.AvalonEdit.TextMate.OpenAvalon',
     'LeXtudio.Wpf.Toolkit',
     # The lextudio/WinAppVSCE fork's Surface payload (content only), used by the WinUI Surface design backend of the
     # WinUI designer add-in in opendevelop-addins, which restores it from this feed.
     'LeXtudio.WinUISurface',
-    'Dirkster.AvalonDock.Core', 'Dirkster.AvalonDock.LibreWPF', 'Dirkster.AvalonDock.Serializer.Xml',
+    'Dirkster.AvalonDock.Core', 'Dirkster.AvalonDock.OpenAvalon', 'Dirkster.AvalonDock.Serializer.Xml',
     # Themes.VS2013 depends on the VS theme package: synchronize the complete restore closure.
-    'Dirkster.AvalonDock.Themes.VS.LibreWPF', 'Dirkster.AvalonDock.Themes.VS2013.LibreWPF',
+    'Dirkster.AvalonDock.Themes.VS.OpenAvalon', 'Dirkster.AvalonDock.Themes.VS2013.OpenAvalon',
     # The lextudio/vs-editor-api fork's MIT builds of the VS editor contract assemblies (Microsoft's ids).
     'Microsoft.VisualStudio.CoreUtility', 'Microsoft.VisualStudio.Text.Data', 'Microsoft.VisualStudio.Text.Logic', 'Microsoft.VisualStudio.Text.UI'
 ) | ForEach-Object { [pscustomobject]@{ Id = $_; Version = Get-CentralPackageVersion (Join-Path $PSScriptRoot 'Directory.Packages.props') $_ } }
@@ -112,7 +95,7 @@ $forkPackages = @(
 # x64 one, different build targets and a different Agent.Core.dll (9.9 MB against 7.7 MB). It is copied into the local
 # feed like the rest, so it gets the same verification and refresh path, and consumed from there.
 $devFlowPackages = @(
-    'LeXtudio.DevFlow.Agent.Core', 'LeXtudio.DevFlow.Agent.LibreWpf'
+    'LeXtudio.DevFlow.Agent.Core', 'LeXtudio.DevFlow.Agent.Wpf.OpenAvalon'
 ) | ForEach-Object { [pscustomobject]@{ Id = $_; Version = Get-CentralPackageVersion (Join-Path $PSScriptRoot 'Directory.Packages.props') $_ } }
 # The bundled fonts, published by lextudio/fonts.
 $fontPackages = @(
@@ -146,13 +129,12 @@ $nodeSdkPackages = @()
 if (-not [string]::IsNullOrWhiteSpace($nodeSdkVersion)) {
     $nodeSdkPackages = @([pscustomobject]@{ Id = 'OpenDevelop.Node.Sdk'; Version = $nodeSdkVersion })
 }
-# Only the OpenAvalon closure carries the openavalon commit; the other packages are published separately.
-$packages = @($openAvalonPackages | ForEach-Object { [pscustomobject]@{ Id = $_; Version = $(if ($_ -eq 'LibreWPF.Interop' -or $_.StartsWith('ProGPU.', [StringComparison]::Ordinal)) { $proGpuVersion } else { $sdkVersion }); Closure = $closureCommit } }) +
+$packages = @($openAvalonPackages | ForEach-Object { [pscustomobject]@{ Id = $_; Version = $sdkVersion; Closure = $closureCommit } }) +
     [pscustomobject]@{ Id = 'LibGhostty.Net'; Version = $libGhosttyVersion; Closure = '' } +
     @($forkPackages + $devFlowPackages + $fontPackages + $wpfHotReloadPackages + $sharpDbgPackages + $roslynLanguageServerPackages + $fsAutoCompletePackages + $nodeSdkPackages | ForEach-Object { [pscustomobject]@{ Id = $_.Id; Version = $_.Version; Closure = '' } })
 
 Write-Host "OpenAvalon local feed: $FeedPath"
-Write-Host "OpenAvalon package version: $sdkVersion, ProGPU $proGpuVersion ($($openAvalonPackages.Count) packages); LibGhostty.Net $libGhosttyVersion; $($forkPackages.Count) AvalonEdit/AvalonDock fork packages; $($devFlowPackages.Count) DevFlow packages; $($fontPackages.Count) font packages; $($sharpDbgPackages.Count) SharpDbg packages; $($roslynLanguageServerPackages.Count) Roslyn language-server packages; $($fsAutoCompletePackages.Count) fsautocomplete packages; $($nodeSdkPackages.Count) Node SDK packages"
+Write-Host "OpenAvalon package version: $sdkVersion ($($openAvalonPackages.Count) packages); LibGhostty.Net $libGhosttyVersion; $($forkPackages.Count) AvalonEdit/AvalonDock fork packages; $($devFlowPackages.Count) DevFlow packages; $($fontPackages.Count) font packages; $($sharpDbgPackages.Count) SharpDbg packages; $($roslynLanguageServerPackages.Count) Roslyn language-server packages; $($fsAutoCompletePackages.Count) fsautocomplete packages; $($nodeSdkPackages.Count) Node SDK packages"
 if ($Plan) {
     $packages | ForEach-Object { Write-Host "  $($_.Id) $($_.Version)" }
     exit 0

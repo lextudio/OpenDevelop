@@ -1,4 +1,4 @@
-﻿<Project Sdk="LibreWPF.Sdk">
+﻿<Project Sdk="OpenAvalon.Sdk">
   <PropertyGroup>
     <!-- The sources annotate nullability with '?' throughout; the annotation context must be
          enabled for those annotations to be legal, without turning the warning context on for
@@ -45,7 +45,7 @@
 
   <ItemGroup>
     <!-- Existing legacy launcher-based addin references (untouched). -->
-    <PackageReference Include="ICSharpCode.AvalonEdit.LibreWPF" />
+    <PackageReference Include="ICSharpCode.AvalonEdit.OpenAvalon" />
     <PackageReference Include="ICSharpCode.Decompiler" />
     <!-- DecompiledPdbWriter uses ICSharpCode.Decompiler's internal DebugInfo types (the stock PortablePdbWriter's own helpers); build-time only. -->
     <PackageReference Include="Krafs.Publicizer" PrivateAssets="all" />
@@ -75,9 +75,9 @@
          ILSpyLinkedTreeViewControl removal below. -->
     <ProjectReference Include="..\..\..\Libraries\SharpTreeView\ICSharpCode.TreeView\ICSharpCode.TreeView.csproj" />
     <PackageReference Include="Dirkster.AvalonDock.Core" />
-    <PackageReference Include="Dirkster.AvalonDock.LibreWPF" />
+    <PackageReference Include="Dirkster.AvalonDock.OpenAvalon" />
     <PackageReference Include="Dirkster.AvalonDock.Serializer.Xml" />
-    <PackageReference Include="Dirkster.AvalonDock.Themes.VS2013.LibreWPF" />
+    <PackageReference Include="Dirkster.AvalonDock.Themes.VS2013.OpenAvalon" />
   </ItemGroup>
 
   <ItemGroup>

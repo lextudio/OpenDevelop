@@ -24,23 +24,23 @@ public sealed class OpenAvalonMobilePackageSourceTests : IDisposable
     public void LocalFeedWithThePackage_IsUsedEvenWhenTheCredentialIsSet()
     {
         string feed = Directory.CreateDirectory(Path.Combine(root, "artifacts", "openavalon-feed")).FullName;
-        File.WriteAllText(Path.Combine(feed, "ProGPU.iOS.1.2.3.nupkg"), "");
+        File.WriteAllText(Path.Combine(feed, "OpenAvalon.iOS.1.2.3.nupkg"), "");
 
-        string? config = OpenAvalonMobilePackageSource.TryCreateConfig(root, "ProGPU.iOS", "1.2.3",
+        string? config = OpenAvalonMobilePackageSource.TryCreateConfig(root, "OpenAvalon.iOS", "1.2.3",
             Env(("NuGetPackageSourceCredentials_lextudio_github", "x")), out string? skip);
 
         Assert.Null(skip);
         var xml = XDocument.Parse(config!);
         Assert.Equal(feed, (string?)xml.Descendants("add").Single(a => (string?)a.Attribute("key") == "opendevelop-openavalon-local").Attribute("value"));
-        // Every ProGPU.* package is local, so none of them falls to nuget.org's "*".
-        Assert.Equal("ProGPU.*", PatternsOf(xml, "opendevelop-openavalon-local"));
+        // Every OpenAvalon.* package is local, so none of them falls to nuget.org's "*".
+        Assert.Equal("OpenAvalon.*", PatternsOf(xml, "opendevelop-openavalon-local"));
         Assert.Equal("*", PatternsOf(xml, "nuget.org"));
     }
 
     [Fact]
-    public void WithoutALocalFeed_TheCredentialSelectsGitHubPackages_ForProGpuPackagesOnly()
+    public void WithoutALocalFeed_TheCredentialSelectsGitHubPackages_ForOpenAvalonPackagesOnly()
     {
-        string? config = OpenAvalonMobilePackageSource.TryCreateConfig(root, "ProGPU.iOS", "1.2.3",
+        string? config = OpenAvalonMobilePackageSource.TryCreateConfig(root, "OpenAvalon.iOS", "1.2.3",
             Env(("NuGetPackageSourceCredentials_lextudio_github", "Username=u;Password=p")), out string? skip);
 
         Assert.Null(skip);
@@ -48,14 +48,14 @@ public sealed class OpenAvalonMobilePackageSourceTests : IDisposable
         // The key must be the one the credential variable is named after.
         Assert.Equal("https://nuget.pkg.github.com/lextudio/index.json",
             (string?)xml.Descendants("add").Single(a => (string?)a.Attribute("key") == "lextudio_github").Attribute("value"));
-        Assert.Equal("ProGPU.*", PatternsOf(xml, "lextudio_github"));
+        Assert.Equal("OpenAvalon.*", PatternsOf(xml, "lextudio_github"));
         Assert.Equal("*", PatternsOf(xml, "nuget.org"));
     }
 
     [Fact]
     public void NoSourceAtAll_SkipsLocally()
     {
-        string? config = OpenAvalonMobilePackageSource.TryCreateConfig(root, "ProGPU.iOS", "1.2.3", Env(), out string? skip);
+        string? config = OpenAvalonMobilePackageSource.TryCreateConfig(root, "OpenAvalon.iOS", "1.2.3", Env(), out string? skip);
 
         Assert.Null(config);
         Assert.Contains("artifacts/openavalon-feed", skip);
@@ -65,7 +65,7 @@ public sealed class OpenAvalonMobilePackageSourceTests : IDisposable
     public void NoSourceAtAll_FailsOnGitHubActions_BecauseASkipWouldPass()
     {
         var failure = Assert.Throws<InvalidOperationException>(() =>
-            OpenAvalonMobilePackageSource.TryCreateConfig(root, "ProGPU.iOS", "1.2.3", Env(("GITHUB_ACTIONS", "true")), out _));
+            OpenAvalonMobilePackageSource.TryCreateConfig(root, "OpenAvalon.iOS", "1.2.3", Env(("GITHUB_ACTIONS", "true")), out _));
 
         Assert.Contains("NuGetPackageSourceCredentials_lextudio_github", failure.Message);
     }

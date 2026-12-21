@@ -1,4 +1,4 @@
-﻿<Project Sdk="LibreWPF.Sdk">
+﻿<Project Sdk="OpenAvalon.Sdk">
   <!-- The shared design canvas every UI framework's designer depends on: the surface (toolbar,
        viewport, frame, selection, gestures, overlays) and its backend-neutral controller. A UI
        addin declares <Dependency addin="ICSharpCode.DesignerCanvas"/>, imports

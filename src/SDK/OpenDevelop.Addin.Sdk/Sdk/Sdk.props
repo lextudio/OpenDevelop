@@ -14,11 +14,9 @@
          architecture the user's dotnet host runs as, so an AddIn compiled for a single architecture
          either fails to load or silently restricts the IDE to one platform.
 
-         LibreWPF.Sdk defaults ProGpuWpfUseCurrentRuntimeIdentifier to true, which quietly sets
-         RuntimeIdentifier to the BUILD MACHINE's RID ($(NETCoreSdkRuntimeIdentifier)). An AddIn
-         built on an ARM64 machine then emits ARM64 assemblies that cannot load in an x64 IDE - and
-         nothing in the build says so, because a RID-specific build is perfectly legal. Turning it
-         off here makes "no RuntimeIdentifier" actually mean AnyCPU.
+         OpenAvalon.Sdk sets no RuntimeIdentifier. Its predecessor, LibreWPF.Sdk, quietly set the BUILD
+         MACHINE's RID unless this property is false, so the default stays here for an AddIn that has
+         not moved to OpenAvalon.Sdk yet.
 
          Set it to true in your project only if you genuinely ship per-architecture builds; you must
          then also set OpenDevelopAllowRidSpecificAddin=true to acknowledge the consequence. -->

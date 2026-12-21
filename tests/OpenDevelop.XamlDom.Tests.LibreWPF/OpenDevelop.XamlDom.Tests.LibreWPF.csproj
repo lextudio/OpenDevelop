@@ -1,7 +1,7 @@
-﻿<Project Sdk="LibreWPF.Sdk">
+﻿<Project Sdk="OpenAvalon.Sdk">
 
   <!-- Host for the shared XamlDom tests (../OpenDevelop.XamlDom.Tests.Shared) that runs them against LibreWPF
-       (portable LibreWPF.Transport) on Windows and macOS. XamlDom is the net10.0-windows build, which LibreWPF.Sdk
+       (portable OpenAvalon.Wpf) on Windows and macOS. XamlDom is the net10.0-windows build, which OpenAvalon.Sdk
        compiles against LibreWPF. The Microsoft WPF counterpart is OpenDevelop.XamlDom.Tests.MicrosoftWPF.
        Run with the dotnet test command on this project (Microsoft.Testing.Platform). -->
 

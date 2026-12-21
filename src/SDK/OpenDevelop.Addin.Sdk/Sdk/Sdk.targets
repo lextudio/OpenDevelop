@@ -210,17 +210,11 @@
          produced it. Checking this input beats inspecting PE headers afterwards, because the
          message can say what to do.
 
-         Error only for a distribution build; warn otherwise. In THIS repo most AddIn projects use
-         Sdk="LibreWPF.Sdk" directly and are merely recognised as AddIns by Directory.Build.targets,
-         so they get these targets but not this SDK's props - and LibreWPF.Sdk assigns
-         RuntimeIdentifier = $(NETCoreSdkRuntimeIdentifier) by default. Erroring unconditionally
-         therefore breaks every ordinary `dotnet build` (it did: StartPage.csproj and others). What
-         actually has to be clean is what gets packaged, and dist.ps1 additionally verifies the PE
-         machine of every assembly in the payload. Third-party AddIns that do consume this SDK get
-         ProGpuWpfUseCurrentRuntimeIdentifier=false from its props, so a RID there is deliberate and
-         the warning is accurate for them too. -->
+         Error only for a distribution build; warn otherwise: what has to be clean is what gets
+         packaged, and dist.ps1 additionally verifies the PE machine of every assembly in the
+         payload. -->
     <Error Condition="'$(RuntimeIdentifier)' != '' And '$(OpenDevelopAllowRidSpecificAddin)' != 'true' And '$(OpenDevelopDistributionBuild)' == 'true'"
-           Text="This AddIn is being packaged for RuntimeIdentifier '$(RuntimeIdentifier)', so its output will only load in a $(RuntimeIdentifier) process. OpenDevelop AddIns must be AnyCPU: remove RuntimeIdentifier, or pass -p:ProGpuWpfUseCurrentRuntimeIdentifier=false if LibreWPF.Sdk supplied it. If this AddIn genuinely ships per-architecture builds, set OpenDevelopAllowRidSpecificAddin=true and deploy one copy per architecture." />
+           Text="This AddIn is being packaged for RuntimeIdentifier '$(RuntimeIdentifier)', so its output will only load in a $(RuntimeIdentifier) process. OpenDevelop AddIns must be AnyCPU: remove RuntimeIdentifier. If this AddIn genuinely ships per-architecture builds, set OpenDevelopAllowRidSpecificAddin=true and deploy one copy per architecture." />
     <Warning Condition="'$(RuntimeIdentifier)' != '' And '$(OpenDevelopAllowRidSpecificAddin)' != 'true' And '$(OpenDevelopDistributionBuild)' != 'true'"
              Text="This AddIn is being built for RuntimeIdentifier '$(RuntimeIdentifier)', so its output only loads in a $(RuntimeIdentifier) process. That is fine for local development, but a distribution build will reject it. See doc/technotes/addin-sdk.md, 'Architecture: addins are AnyCPU'." />
   </Target>
@@ -323,34 +317,6 @@
     <Delete Files="$(_OdAddinPackagePath)" />
     <ZipDirectory SourceDirectory="$(OutputPath)" DestinationFile="$(_OdAddinPackagePath)" />
     <Message Importance="high" Text="OpenDevelop Addin SDK: packaged $(_OdAddinPackagePath)" />
-  </Target>
-  <Target Name="OpenDevelopRestorePortableWpfHostRuntime"
-          AfterTargets="Build"
-          BeforeTargets="OpenDevelopPruneAddinDeploymentAssets;DeployToAddIns"
-          Condition="'$(OpenDevelopAddin)' == 'true' And '$(OpenDevelopAddinKind)' == 'OutOfProcessHost' And '$(OpenDevelopDistributionBuild)' == 'true'">
-    <ItemGroup>
-      <!-- LibreWPF intentionally exposes reference assemblies from ref/net10.0.
-           RID-less publish can omit their lib/net10.0 implementations, which a
-           child process cannot resolve from the parent application's base dir.
-           Both matches normalize the separators first: FullPath uses backslashes on
-           Windows, where the literal '/ref/' tests never matched and the child host
-           shipped without PresentationFramework/WindowsBase (v5.9.6's designer then
-           failed with FileNotFoundException for PresentationFramework 11.0.0.0). -->
-      <_OpenDevelopPortableWpfReference Include="@(ReferencePath)"
-        Condition="$([System.String]::Copy('%(FullPath)').ToLowerInvariant().Replace('\','/').Contains('/librewpf.transport/')) And $([System.String]::Copy('%(FullPath)').Replace('\','/').Contains('/ref/'))" />
-      <_OpenDevelopPortableWpfRuntime Include="$([System.String]::Copy('%(_OpenDevelopPortableWpfReference.FullPath)').Replace('\','/').Replace('/ref/', '/lib/'))"
-        Condition="Exists('%(Identity)')" />
-      <!-- dist.ps1 builds AddIns with ProGpuWpfCopyPackageRuntimeAssets=false because in-process
-           AddIns share the IDE's copy. A child host has no such parent directory to fall back
-           to, so restore the ProGPU.* / LibreWPF.Interop implementations it references too;
-           without them the portable bootstrap dies with FileNotFoundException for
-           ProGPU.Wpf.Interop before JSON-RPC connects. -->
-      <_OpenDevelopProGpuReference Include="@(ReferencePath)"
-        Condition="($([System.String]::Copy('%(FullPath)').ToLowerInvariant().Replace('\','/').Contains('/progpu.')) Or $([System.String]::Copy('%(FullPath)').ToLowerInvariant().Replace('\','/').Contains('/librewpf.interop/'))) And $([System.String]::Copy('%(FullPath)').Replace('\','/').Contains('/lib/'))" />
-      <_OpenDevelopPortableWpfRuntime Include="@(_OpenDevelopProGpuReference)" Condition="Exists('%(Identity)')" />
-    </ItemGroup>
-    <Copy SourceFiles="@(_OpenDevelopPortableWpfRuntime)" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" />
-    <Message Importance="normal" Text="OpenDevelop Addin SDK: restored @(_OpenDevelopPortableWpfRuntime->Count()) portable WPF runtime assemblies for $(MSBuildProjectName)." Condition="@(_OpenDevelopPortableWpfRuntime->Count()) &gt; 0" />
   </Target>
   <Target Name="OpenDevelopPruneAddinDeploymentAssets"
           BeforeTargets="DeployToAddIns"

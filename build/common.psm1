@@ -162,7 +162,7 @@ function Set-DotNetEnv {
     # Resolve the SDK version exactly like `dotnet build` will (honors global.json).
     # Picking the lexicographically-highest installed SDK is wrong when a newer preview
     # SDK coexists with the pinned one - MSBuildSDKsPath must match the resolving SDK,
-    # or Sdk="LibreWPF.Sdk" resolution breaks ("... is not a valid project file").
+    # or Sdk="OpenAvalon.Sdk" resolution breaks ("... is not a valid project file").
     $version = (& $dotnet --version).Trim()
     $sdkDir = Join-Path $env:DOTNET_ROOT "sdk/$version"
     if (-not (Test-Path $sdkDir)) {
@@ -221,11 +221,8 @@ function Restore-Solution {
 
 function Build-Solution {
     # Clear-RepoAddIns already wipes the shared AddIns/ tree before each build, so
-    # incremental builds correctly rebuild only what changed. --no-incremental was
-    # removed because it triggers NETSDK1047 on ARM64 hosts: LibreWPF.Sdk's Sdk.props
-    # falls back to NETCoreSdkRuntimeIdentifier (win-arm64) when RuntimeIdentifier is
-    # empty during the full re-evaluation, breaking cross-compilation. Passing
-    # ProGpuWpfUseCurrentRuntimeIdentifier=false disables this fallback.
+    # incremental builds correctly rebuild only what changed. Do not add
+    # --no-incremental.
     param(
         [Parameter(Mandatory)][string]$DotNet,
         [Parameter(Mandatory)][string]$Solution,
@@ -314,7 +311,7 @@ function Build-MicrosoftDesignerHosts {
 
     $formsDesignerHost = Join-Path $RepoRoot 'src/AddIns/DisplayBindings/FormsDesigner/MicrosoftHost/Host/MicrosoftFormsDesigner.Host.csproj'
     Write-Host '==> Building Microsoft Windows Forms design host (RID-less)...'
-    Invoke-Native $msbuild $formsDesignerHost '-restore' "-p:Configuration=$Configuration" '-p:DisableGitVersionTask=true' '-p:ProGpuWpfUseCurrentRuntimeIdentifier=false' '-v:m' @PinnedGitVersionProperties
+    Invoke-Native $msbuild $formsDesignerHost '-restore' "-p:Configuration=$Configuration" '-p:DisableGitVersionTask=true' '-v:m' @PinnedGitVersionProperties
 }
 
 function Remove-StaleMsBuildAssets {

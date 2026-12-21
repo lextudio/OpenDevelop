@@ -1,4 +1,4 @@
-<Project Sdk="LibreWPF.Sdk">
+<Project Sdk="OpenAvalon.Sdk">
 
   <!-- Unit tests for the EditorConfig resolver (doc/technotes/editorconfig.md). Run with:
          dotnet test, then the project path tests/OpenDevelop.EditorConfigResolver.Tests, configuration Debug -->

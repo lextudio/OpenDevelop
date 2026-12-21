@@ -28,7 +28,7 @@ namespace OpenDevelop.Base.Tests;
 /// <c>MetadataUpdateHandler</c> reruns <c>InitializeComponent</c>. The assertion reads the live
 /// window, so a delta that applies but changes nothing on screen fails.
 ///
-/// CI does not build the fixture (it uses the published LibreWPF.Xaml.SourceGenerator package, see
+/// CI does not build the fixture (it uses the published OpenAvalon.Xaml.SourceGenerator package, see
 /// doc/technotes/xsg-hot-reload.md), so the test skips where that fixture has not been built.
 /// </summary>
 public sealed class XsgHotReloadEndToEndTests
@@ -457,7 +457,7 @@ public sealed class XsgHotReloadEndToEndTests
 		string[] Items(string name) => json.RootElement.GetProperty("Items").GetProperty(name).EnumerateArray()
 			.Select(item => item.GetProperty("FullPath").GetString()!).ToArray();
 		string Property(string name) => json.RootElement.GetProperty("Properties").GetProperty(name).GetString()!;
-		// LibreWPF.Sdk makes the pages AdditionalFiles only while CoreCompile runs, so take them as the IDE does.
+		// OpenAvalon.Sdk makes the pages AdditionalFiles only while CoreCompile runs, so take them as the IDE does.
 		var additionalFiles = Items("AdditionalFiles").Concat(Items("ApplicationDefinition")).Concat(Items("Page")).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
 		return new LanguageServiceProjectSnapshot(projectPath, "C#", Items("Compile"), Items("ReferencePath"),
 			Array.Empty<string>(), Property("DefineConstants").Split(';', StringSplitOptions.RemoveEmptyEntries),
@@ -510,20 +510,20 @@ public sealed class XsgHotReloadEndToEndTests
 
 	static void EnsureFixtureMatchesCurrentPackages(string fixtureDirectory, string projectPath)
 	{
-		// The fixture is a prebuilt local artifact; after a LibreWPF pin bump a stale bin restores the
-		// old ProGPU/WPF assemblies and the current SDK bootstrap then references a type those
+		// The fixture is a prebuilt local artifact; after an OpenAvalon pin bump a stale bin restores the
+		// old WPF assemblies and the current SDK bootstrap then references a type those
 		// assemblies do not have. Fail as a skip with the rebuild command, not as a product error.
 		string assetsPath = Path.Combine(fixtureDirectory, "obj", "project.assets.json");
 		if (!File.Exists(assetsPath)) {
 			Assert.Skip($"The XSG fixture has no restore assets. Rebuild it: dotnet build {projectPath} -c {CurrentConfiguration()}.");
 			return;
 		}
-		// LibreWPF.ProGPU has the version of the LibreWPF SDK that global.json pins, not that of the ProGPU.* packages.
+		// OpenAvalon.Wpf has the version of the OpenAvalon SDK that global.json pins.
 		string? expected = null;
 		string globalJson = Path.Combine(RepositoryRoot(), "global.json");
 		if (File.Exists(globalJson)) {
 			using var pins = JsonDocument.Parse(File.ReadAllText(globalJson));
-			if (pins.RootElement.TryGetProperty("msbuild-sdks", out var sdks) && sdks.TryGetProperty("LibreWPF.Sdk", out var pin))
+			if (pins.RootElement.TryGetProperty("msbuild-sdks", out var sdks) && sdks.TryGetProperty("OpenAvalon.Sdk", out var pin))
 				expected = pin.GetString();
 		}
 		if (string.IsNullOrEmpty(expected))
@@ -531,7 +531,7 @@ public sealed class XsgHotReloadEndToEndTests
 		string[] resolved;
 		try {
 			using var assets = JsonDocument.Parse(File.ReadAllText(assetsPath));
-			const string prefix = "LibreWPF.ProGPU/";
+			const string prefix = "OpenAvalon.Wpf/";
 			resolved = assets.RootElement.TryGetProperty("libraries", out var libraries)
 				? libraries.EnumerateObject()
 					.Select(property => property.Name)
@@ -545,7 +545,7 @@ public sealed class XsgHotReloadEndToEndTests
 			return;
 		}
 		if (!resolved.Contains(expected, StringComparer.Ordinal))
-			Assert.Skip($"The XSG fixture resolved LibreWPF.ProGPU {(resolved.Length == 0 ? "(none)" : string.Join(", ", resolved))}; the repository pins {expected}. Rebuild it: dotnet build {projectPath} -c {CurrentConfiguration()}.");
+			Assert.Skip($"The XSG fixture resolved OpenAvalon.Wpf {(resolved.Length == 0 ? "(none)" : string.Join(", ", resolved))}; the repository pins {expected}. Rebuild it: dotnet build {projectPath} -c {CurrentConfiguration()}.");
 	}
 
 	static string RepositoryRoot()

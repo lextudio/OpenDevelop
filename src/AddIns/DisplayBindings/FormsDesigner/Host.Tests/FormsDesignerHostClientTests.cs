@@ -679,6 +679,17 @@ public sealed class FormsDesignerHostClientTests
 		Assert.Equal(expected, FormsDesignerHostClient.ResolveBackend("", "", targetFramework));
 	}
 
+	/// <summary>An OpenAvalon project may target net10.0-windows, so its SDK decides before the target framework does.</summary>
+	[Theory]
+	[InlineData("IsOpenAvalonDesktop", true)]
+	[InlineData("ProGpuWpfUseLibreWinForms", true)]
+	[InlineData("LibreWinFormsUseSystemWindowsForms", true)]
+	[InlineData("UseWindowsForms", false)]
+	public void UsesLibreWinFormsSdk_ReadsThePropertyTheSdkSets(string property, bool expected)
+	{
+		Assert.Equal(expected, FormsDesignerHostClient.UsesLibreWinFormsSdk(name => name == property ? "true" : ""));
+	}
+
 	[Fact]
 	public void ResolveBackend_ExplicitPropertyOrOverrideStillWinsOverTargetFramework()
 	{
@@ -2786,7 +2797,11 @@ public sealed class FormsDesignerHostClientTests
 		Assert.False(Assert.Single(found, item => item.Control.Name == "ProjectComponent").Control.IsUserControl);
 		Assert.All(found, item => Assert.Equal("FormsDesigner.CustomControlFixture", item.Category));
 		Assert.Empty(finder.FindNew(fixtureAssembly, copyLocal, ""));
+		// A library project copies no packages, so System.Windows.Forms then comes from the path the IDE passes.
+		Assert.Equal(found.Select(item => item.Control.Name), new WinFormsProjectControlFinder().FindNew(fixtureAssembly, Array.Empty<string>(),
+			copyLocal.Single(path => Path.GetFileName(path) == "System.Windows.Forms.dll")).Select(item => item.Control.Name));
 		Assert.True(WinFormsProjectControlFinder.IsFrameworkAssembly("/out/LibreWinForms.Platform.dll"));
+		Assert.True(WinFormsProjectControlFinder.IsFrameworkAssembly("/out/OpenAvalon.WinForms.dll"));
 		Assert.False(WinFormsProjectControlFinder.IsFrameworkAssembly(fixtureAssembly));
 		Assert.DoesNotContain(AppDomain.CurrentDomain.GetAssemblies(), assembly => assembly.GetName().Name == "FormsDesigner.CustomControlFixture");
 

@@ -1,4 +1,4 @@
-<Project Sdk="LibreWPF.Sdk">
+<Project Sdk="OpenAvalon.Sdk">
 
   <!-- LibreWPF counterpart of the self-contained WPF Hot Reload fixture (a Microsoft WPF project). The
        sources are copies rather than links: the designer identifies a XAML file's runtime from the

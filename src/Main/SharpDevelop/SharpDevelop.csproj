@@ -1,4 +1,4 @@
-﻿<Project Sdk="LibreWPF.Sdk">
+﻿<Project Sdk="OpenAvalon.Sdk">
   <PropertyGroup>
     <!-- The sources annotate nullability with '?' throughout; the annotation context must be
          enabled for those annotations to be legal, without turning the warning context on for
@@ -9,16 +9,6 @@
     <AssemblyName>OpenDevelop</AssemblyName>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <UseWPF>true</UseWPF>
-    <!-- LibreWPF's generated portable bootstrap is needed on non-Windows hosts only.  On
-         Windows its direct portable PresentationFramework reference is resolved before the
-         platform guard can return, so omit it and use the normal Windows startup path.
-         This MUST stay on for a macOS/Linux build: the bootstrap is what calls
-         WpfPortableWindowActivation.TryRegisterPresentationFrameworkActivation(), and without
-         those callbacks registered Window.Show() never creates a ProGpuWpfWindowHost - the app
-         then runs with a Dock icon and no window at all, because nothing ever creates the real
-         native window behind the (otherwise perfectly happy) WPF Window. -->
-    <ProGpuWpfEnablePortableBootstrap Condition="!$([MSBuild]::IsOSPlatform('Windows'))">true</ProGpuWpfEnablePortableBootstrap>
-    <ProGpuWpfEnablePortableBootstrap Condition="'$(ProGpuWpfEnablePortableBootstrap)' == ''">false</ProGpuWpfEnablePortableBootstrap>
     <!-- Gates the LibreWPF-only API use in WorkbenchStartup (Dispatcher.NativeInputPump,
          WpfPortableWindowActivation) - neither exists in Microsoft's WPF, so it can only compile
          against the LibreWPF portable references this SDK supplies. Undefined until now, which
@@ -75,7 +65,7 @@
     <PackageReference Include="System.Composition.AttributedModel" />
     <!-- The agent is present in release bundles too. Startup keeps it disabled there unless an
          integration-test launch explicitly sets OD_TEST_MODE=1. -->
-    <PackageReference Include="LeXtudio.DevFlow.Agent.LibreWpf" />
+    <PackageReference Include="LeXtudio.DevFlow.Agent.Wpf.OpenAvalon" />
     <!-- Bundled fonts (see the PlaceBundledFonts target). PrivateAssets keeps them, and their copy step, out of the
          projects that reference the host. -->
     <PackageReference Include="LeXtudio.Fonts.OpenMono" PrivateAssets="all" />
@@ -102,10 +92,10 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Dirkster.AvalonDock.Core" />
-    <PackageReference Include="Dirkster.AvalonDock.LibreWPF" />
+    <PackageReference Include="Dirkster.AvalonDock.OpenAvalon" />
     <PackageReference Include="Dirkster.AvalonDock.Serializer.Xml" />
-    <PackageReference Include="Dirkster.AvalonDock.Themes.VS2013.LibreWPF" />
-    <PackageReference Include="ICSharpCode.AvalonEdit.LibreWPF" />
+    <PackageReference Include="Dirkster.AvalonDock.Themes.VS2013.OpenAvalon" />
+    <PackageReference Include="ICSharpCode.AvalonEdit.OpenAvalon" />
     <ProjectReference Include="..\..\Libraries\VSEditorCompat\OpenDevelop.VSEditorCompat.csproj" />
     <ProjectReference Include="..\..\Libraries\ICSharpCode.TypeSystem.Abstractions\ICSharpCode.TypeSystem.Abstractions.csproj" />
     <ProjectReference Include="..\Base\Project\ICSharpCode.SharpDevelop.csproj" />
@@ -166,24 +156,6 @@
     <!-- Part of ICSharpCode.SharpDevelop.addin now; a copy an earlier build deployed would add its menus twice. -->
     <Delete Files="$(MSBuildProjectDirectory)\..\..\..\AddIns\ICSharpCode.SharpDevelop.ProjectBrowser.addin" />
     <Copy SourceFiles="@(SharpDevelopAddIn)" DestinationFolder="$(MSBuildProjectDirectory)\..\..\..\AddIns" SkipUnchangedFiles="true" />
-  </Target>
-  <!-- LibreWPF.Transport has generic managed assets as well as RID-specific versions of
-       PresentationCore and DirectWriteForwarder.  The SDK restores the generic transport
-       payload late in the build, which is correct for the rest of WPF but overwrites these
-       architecture-specific binaries.  Restore therefore records the selected RID in
-       RuntimeIdentifier; copy just those two assets last so an ordinary app build is runnable
-       on ARM64, x64, and x86 without a launcher-side DLL list. -->
-  <Target Name="RestoreLibreWpfArchitectureRuntimeAssets" AfterTargets="Build"
-          Condition="'$(RuntimeIdentifier)' != '' And '$(NuGetPackageRoot)' != '' And '$(ProGpuWpfManagedPackageVersion)' != ''">
-    <ItemGroup>
-      <_LibreWpfArchitectureRuntimeAsset Include="$(NuGetPackageRoot)librewpf.transport\$(ProGpuWpfManagedPackageVersion)\runtimes\$(RuntimeIdentifier)\lib\net10.0\PresentationCore.dll"
-                                            Condition="Exists('$(NuGetPackageRoot)librewpf.transport\$(ProGpuWpfManagedPackageVersion)\runtimes\$(RuntimeIdentifier)\lib\net10.0\PresentationCore.dll')" />
-      <_LibreWpfArchitectureRuntimeAsset Include="$(NuGetPackageRoot)librewpf.transport\$(ProGpuWpfManagedPackageVersion)\runtimes\$(RuntimeIdentifier)\lib\net10.0\DirectWriteForwarder.dll"
-                                            Condition="Exists('$(NuGetPackageRoot)librewpf.transport\$(ProGpuWpfManagedPackageVersion)\runtimes\$(RuntimeIdentifier)\lib\net10.0\DirectWriteForwarder.dll')" />
-    </ItemGroup>
-    <Copy SourceFiles="@(_LibreWpfArchitectureRuntimeAsset)"
-          DestinationFolder="$(TargetDir)"
-          SkipUnchangedFiles="true" />
   </Target>
   <!-- Microsoft.Build.NuGetSdkResolver.dll is NOT bundled by this build/publish anymore - see
        ICSharpCode.SharpDevelop.Project.MSBuildInternals.InitializeMSBuildEnvironment(). It is a
@@ -250,24 +222,6 @@
          WinFormsToolbarService) is back in the build - see the matching re-include note in
          ICSharpCode.SharpDevelop.csproj's WinForms\I*.cs entries. -->
   </ItemGroup>
-  <!--
-    Unlike FormsDesigner.csproj, this exe's WinFormsService implements IWinFormsService (defined
-    in ICSharpCode.SharpDevelop.csproj against the REAL netcore System.Drawing.Common, matching
-    IconService.GetBitmap etc. there) - so the real assembly stays the default here. WinFormsService.cs
-    no longer calls into WinFormsResourceService's Font/Bitmap/Icon members (which are compiled
-    against the unrelated ProGPU.System.Drawing.Common identity) for exactly this reason - see the
-    comment on WinFormsService.LoadFont/GetResourceServiceBitmap.
-  -->
-  <Target Name="RemoveDesktopRuntimeFramework" AfterTargets="ProcessFrameworkReferences" BeforeTargets="FixupRuntimeFrameworkVersions" Condition="!$([MSBuild]::IsOSPlatform('Windows'))">
-    <ItemGroup>
-      <RuntimeFramework Remove="@(RuntimeFramework)" Condition="'%(RuntimeFramework.Identity)' == 'Microsoft.WindowsDesktop.App'" />
-    </ItemGroup>
-  </Target>
-  <Target Name="RemoveTransitiveDesktopFramework" AfterTargets="ResolvePackageAssets" BeforeTargets="AddTransitiveFrameworkReferences" Condition="!$([MSBuild]::IsOSPlatform('Windows'))">
-    <ItemGroup>
-      <TransitiveFrameworkReference Remove="@(TransitiveFrameworkReference)" Condition="'%(TransitiveFrameworkReference.Identity)' == 'Microsoft.WindowsDesktop.App'" />
-    </ItemGroup>
-  </Target>
   <ItemGroup>
     <ProjectReference Include="..\LanguageServices\Roslyn.Host\Roslyn.Host.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>

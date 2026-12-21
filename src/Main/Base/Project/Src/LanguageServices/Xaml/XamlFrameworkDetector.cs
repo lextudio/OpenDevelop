@@ -86,6 +86,11 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Xaml
 					// WinUIXamlHost.StatusText) instead of falling back to another runtime.
 					return new XamlFrameworkContext(XamlFrameworkKind.WinUI, XamlRuntimeKind.MicrosoftWinUI, projectFileName, "Windows App SDK/WinUI property or package");
 				}
+				// OpenAvalon.Sdk builds with WPF unless the project switches it off (a Windows Forms project does).
+				if (sdk.Contains("OpenAvalon.Sdk", StringComparison.OrdinalIgnoreCase)
+				    && !(properties.TryGetValue("UseWPF", out var openAvalonWpf) && openAvalonWpf.Trim().Equals("false", StringComparison.OrdinalIgnoreCase)))
+					return new XamlFrameworkContext(XamlFrameworkKind.Wpf, XamlRuntimeKind.LibreWpf, projectFileName, "OpenAvalon SDK");
+				// Its predecessor: existing projects may still name it.
 				if (sdk.Contains("LibreWPF.Sdk", StringComparison.OrdinalIgnoreCase))
 					return new XamlFrameworkContext(XamlFrameworkKind.Wpf, XamlRuntimeKind.LibreWpf, projectFileName, "LibreWPF SDK");
 				if (properties.TryGetValue("UseWPF", out var useWpf) && IsTrue(useWpf))
