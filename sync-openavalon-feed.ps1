@@ -84,6 +84,8 @@ $forkPackages = @(
     # The lextudio/WinAppVSCE fork's Surface payload (content only), used by the WinUI Surface design backend of the
     # WinUI designer add-in in opendevelop-addins, which restores it from this feed.
     'LeXtudio.WinUISurface',
+    # The lextudio/clrmd fork, which the Profiler add-in in opendevelop-addins restores from this feed.
+    'LeXtudio.Diagnostics.Runtime',
     'Dirkster.AvalonDock.Core', 'Dirkster.AvalonDock.OpenAvalon', 'Dirkster.AvalonDock.Serializer.Xml',
     # Themes.VS2013 depends on the VS theme package: synchronize the complete restore closure.
     'Dirkster.AvalonDock.Themes.VS.OpenAvalon', 'Dirkster.AvalonDock.Themes.VS2013.OpenAvalon',

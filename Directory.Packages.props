@@ -68,6 +68,10 @@
          moved to the opendevelop-addins repository, which restores it from this checkout's local feed, so the pin only tells
          sync-openavalon-feed.ps1 which version to fetch. Move it with that add-in's WinUIXamlDesigner.SurfaceHost.Child. -->
     <PackageVersion Include="LeXtudio.WinUISurface" Version="0.7.1" />
+    <!-- lextudio/clrmd, the ClrMD fork with fixes for macOS dumps. The Profiler add-in in opendevelop-addins restores it from
+         this checkout's local feed, so this pin too only tells sync-openavalon-feed.ps1 which version to fetch. Move it with
+         that add-in's OpenDevelop.Profiler.Core. -->
+    <PackageVersion Include="LeXtudio.Diagnostics.Runtime" Version="4.2.0-lextudio.50858897247.1" />
     <!-- ILSpy's decompiler and its non-UI service layer, taken from the published packages instead
          of from the externals/ilspy submodule. The two OpenDevelop patches that used to force a
          source build now live on this side of the boundary: see Dom/ITreeNodeModelOwner.cs
