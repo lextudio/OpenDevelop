@@ -13,7 +13,7 @@ public class SaveAllFiles : MainThreadCommand
 {
 	public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FileMenu.SaveAll}") {
 		Placements = [
-			CommandPlacement.KnownPlacements.FileMenu.WithInsertPosition(insertBefore: "PrintSeparator").WithPriority(90),
+			CommandPlacement.KnownPlacements.FileMenu.WithInsertPosition(insertBefore: "PrintSeparator", insertAfter: "SaveAs").WithPriority(90),
 			CommandPlacement.KnownPlacements.StandardToolBar.WithInsertPosition(insertBefore: "Separator1").WithPriority(50),
 		],
 		ItemId = "SaveAll",

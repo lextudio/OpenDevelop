@@ -65,8 +65,9 @@ namespace ICSharpCode.ILSpyAddIn
 				foreach (var export in category)
 					items.Add(Item(export.Metadata, () => export.Value, extensibility));
 			}
-			// The anchor has no separator of its own, which the IDE, where the menus are empty, would show.
-			if (items.Count > 0)
+			// The anchor has no separator of its own, which the IDE, where the menus are empty, would show. In File it
+			// follows the host's PrintSeparator, which the part editor shows.
+			if (items.Count > 0 && parentMenuId != nameof(Resources._File))
 				items.Insert(0, DynamicMenuItem.Separator);
 			return items;
 		}

@@ -223,7 +223,7 @@ namespace ICSharpCode.Core
 				Menu + "/File/New", Menu + "/File/New/NewFile", Menu + "/File/Open", Menu + "/File/Open/OpenFile",
 				Menu + "/File/Close", Menu + "/File/Close/CloseFile",
 				Menu + "/File/ReloadSeparator", Menu + "/File/Reloadfile",
-				Menu + "/File/SaveSeparator", Menu + "/File/Save", Menu + "/File/SaveAs", Menu + "/File/SaveAll",
+				Menu + "/File/SaveSeparator", Menu + "/File/Save", Menu + "/File/SaveAs", Menu + "/File/SaveAll", Menu + "/File/PrintSeparator",
 				Menu + "/File/RecentSeparator", Menu + "/File/RecentFiles", Menu + "/File/RecentFiles/", Menu + "/File/ExitSeparator",
 				Menu + "/Edit", Menu + "/Edit/Undo", Menu + "/Edit/Redo", Menu + "/Edit/Separator1",
 				Menu + "/Edit/Cut", Menu + "/Edit/Copy", Menu + "/Edit/Paste", Menu + "/Edit/Delete", Menu + "/Edit/Separator2",

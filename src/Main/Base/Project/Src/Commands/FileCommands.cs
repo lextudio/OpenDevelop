@@ -98,7 +98,7 @@ namespace ICSharpCode.SharpDevelop.Commands
 	{
 		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FileMenu.Save}") {
 			Placements = [
-				CommandPlacement.KnownPlacements.FileMenu.WithInsertPosition(insertAfter: "SaveSeparator").WithPriority(70),
+				CommandPlacement.KnownPlacements.FileMenu.WithInsertPosition(insertBefore: "PrintSeparator", insertAfter: "SaveSeparator").WithPriority(70),
 				CommandPlacement.KnownPlacements.StandardToolBar.WithPriority(40),
 			],
 			ItemId = "Save",
@@ -194,7 +194,7 @@ namespace ICSharpCode.SharpDevelop.Commands
 	public class SaveFileAs : MainThreadCommand
 	{
 		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.FileMenu.SaveAs}") {
-			Placements = [CommandPlacement.KnownPlacements.FileMenu.WithPriority(80)],
+			Placements = [CommandPlacement.KnownPlacements.FileMenu.WithInsertPosition(insertBefore: "PrintSeparator", insertAfter: "Save").WithPriority(80)],
 			ItemId = "SaveAs",
 			EnabledWhen = ShellExtension.DocumentActive & !ShellContextKey.Has(ShellContextKey.ActiveDocumentState, "viewonly"),
 		};
