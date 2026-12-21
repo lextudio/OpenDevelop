@@ -5,6 +5,9 @@
     <OpenDevelopPruneDeploymentAssets Condition="'$(OpenDevelopPruneDeploymentAssets)' == ''">true</OpenDevelopPruneDeploymentAssets>
     <OpenDevelopAddinKind Condition="'$(OpenDevelopAddinKind)' == ''">InProcess</OpenDevelopAddinKind>
     <AppendTargetFrameworkToOutputPath Condition="'$(AppendTargetFrameworkToOutputPath)' == ''">false</AppendTargetFrameworkToOutputPath>
+    <!-- An AddIn is loaded from its folder, so its packages have to be there; what the IDE already has is removed again.
+         LibreWPF.Sdk did this by default, OpenAvalon.Sdk does not. -->
+    <CopyLocalLockFileAssemblies Condition="'$(IsOpenAvalonDesktop)' == 'true' And '$(CopyLocalLockFileAssemblies)' == ''">true</CopyLocalLockFileAssemblies>
     <!-- The run-time packages of the designer protocol (OpenDevelopUseDesignerProtocol), at the versions this OpenDevelop
          was built with (its Directory.Packages.props; the Addin SDK tests check they agree). -->
     <OpenDevelopStreamJsonRpcVersion Condition="'$(OpenDevelopStreamJsonRpcVersion)' == ''">2.25.29</OpenDevelopStreamJsonRpcVersion>

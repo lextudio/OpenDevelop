@@ -3,5 +3,8 @@
     <!-- The IDE and its own add-ins use the parts of the extension API that other add-ins get no promise for:
          designers (ODEXT001), the IDE side of it (ODEXT002) and OpenDevelop-only API (ODEXT003). See https://opendevelop.net/extensibility/concepts#experimental-api. -->
     <NoWarn>$(NoWarn);ODEXT001;ODEXT002;ODEXT003</NoWarn>
+    <!-- OpenAvalon.Sdk leaves a library's packages out of its output, but an add-in is loaded from its folder and needs them there.
+         The add-in SDK removes what the IDE already has. -->
+    <CopyLocalLockFileAssemblies Condition="'$(IsOpenAvalonDesktop)' == 'true' And '$(CopyLocalLockFileAssemblies)' == ''">true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
 </Project>
