@@ -40,7 +40,40 @@ public class ExceptionBreakpointFiltersTests
 	public void OnlyClearedEntriesStopNowhere()
 		=> Check(ExceptionBreakpointFilters.Create(true, [Off("System.Exception"), Off("My.Error")], true), ["user-unhandled"], null);
 
+	static ExceptionFilterEntry In(string expression, string modules) => new(expression) { Modules = modules };
+
+	[Fact]
+	public void ATypeForSomeModules_IsAnOptionOfItsOwn_AndLeftOutOfTheOthers()
+	{
+		var actual = ExceptionBreakpointFilters.Create(true, [On("System.IO.*"), In("System.InvalidOperationException, My.Error", " MyApp.* ")], true);
+		Check(actual, ["user-unhandled"], "System.IO.*,!System.InvalidOperationException,!My.Error");
+		Assert.Equal([("System.InvalidOperationException,My.Error", "MyApp.*")], actual.ModuleOptions);
+	}
+
+	[Fact]
+	public void EveryExceptionButSomeOnlyInSomeModules()
+	{
+		var actual = ExceptionBreakpointFilters.Create(true, [On("System.Exception"), In("System.FormatException", "!System.*")], true);
+		Check(actual, ["user-unhandled"], "!System.FormatException");
+		Assert.Equal([("System.FormatException", "!System.*")], actual.ModuleOptions);
+	}
+
+	[Fact]
+	public void OnlyTypesForSomeModules_StopNowhereElse()
+	{
+		var actual = ExceptionBreakpointFilters.Create(true, [In("My.Error", "MyApp.dll"), Off("Other.Error")], true);
+		Check(actual, ["user-unhandled"], null);
+		Assert.Single(actual.ModuleOptions);
+	}
+
+	[Fact]
+	public void AClearedEntry_IgnoresItsModules()
+		=> Assert.Empty(ExceptionBreakpointFilters.Create(true, [On("System.Exception"), new("My.Error") { IsActive = false, Modules = "MyApp.dll" }], true).ModuleOptions);
+
 	[Fact]
 	public void AnAdapterWithoutConditionsStopsAtEverythingAndSaysSo()
-		=> Check(ExceptionBreakpointFilters.Create(true, [On("My.Error")], false), ["all", "user-unhandled"], null, ignored: true);
+	{
+		Check(ExceptionBreakpointFilters.Create(true, [On("My.Error")], false), ["all", "user-unhandled"], null, ignored: true);
+		Check(ExceptionBreakpointFilters.Create(true, [In("My.Error", "MyApp.dll")], false), ["all", "user-unhandled"], null, ignored: true);
+	}
 }

@@ -19,6 +19,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using System;
 using System.Windows.Controls;
 
 using ICSharpCode.Core;
@@ -51,10 +52,18 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			res.InitializeComponent();
 
 			ToolBar toolbar = ToolBarService.CreateToolBar(control, this, "/SharpDevelop/Pads/BreakpointPad/Toolbar");
-			control.Children.Add(toolbar);
+			// The toolbar's items come from its commands, so the search box sits beside it: it searches the locations, conditions and labels
+			search = new TextBox { Width = 160, Margin = new System.Windows.Thickness(4, 2, 2, 2), VerticalContentAlignment = System.Windows.VerticalAlignment.Center,
+				ToolTip = StringParser.Parse("${res:MainWindow.Windows.Debug.Breakpoints.Search}") };
+			search.TextChanged += (_, _) => Search(search.Text);
+			var bar = new DockPanel();
+			DockPanel.SetDock(search, Dock.Right);
+			bar.Children.Add(search);
+			bar.Children.Add(toolbar);
+			control.Children.Add(bar);
 
 			control.listView.View = (GridView)res["breakpointsGridView"];
-			control.listView.SetValue(GridViewColumnAutoSize.AutoWidthProperty, "35;50%;50%");
+			control.listView.SetValue(GridViewColumnAutoSize.AutoWidthProperty, "35;45%;35%;20%");
 
 			// Function breakpoints belong to no file, so they are no bookmarks: the list shows them after the line breakpoints.
 			FunctionBreakpoints.EnsureLoaded();
@@ -68,6 +77,23 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			};
 		}
 
+		TextBox search;
+
+		/// <summary>Shows only the breakpoints whose location, statement, condition, message, filter or labels hold all the words.</summary>
+		internal void Search(string text)
+		{
+			if (search != null && search.Text != text)
+				search.Text = text;
+			var words = (text ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+			Items.Filter = words.Length == 0 ? null : item => words.All(word => SearchText(item).Contains(word, StringComparison.OrdinalIgnoreCase));
+		}
+
+		static string SearchText(object item) => item switch {
+			BreakpointBookmark b => string.Join("\n", b.LocationText, b.StatementText, b.Condition, b.HitCondition, b.LogMessage, b.Filter, b.Labels),
+			FunctionBreakpoint f => string.Join("\n", f.LocationText, f.Condition),
+			_ => string.Empty
+		};
+
 		public override void DeleteItems(IEnumerable<object> items)
 		{
 			var list = items.ToList();
@@ -79,10 +105,12 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		/// <summary>The breakpoints as "od.debug.pad-snapshot" reports them.</summary>
 		public Task<IEnumerable<object>> GetSnapshotAsync()
 		{
-			IEnumerable<object> items = SD.BookmarkManager.Bookmarks
-				.OfType<BreakpointBookmark>()
-				.Select(b => (object)new { File = b.FileName != null ? b.FileName.ToString() : null, Line = b.LineNumber, Column = b.IsColumnBreakpoint ? b.ColumnNumber : 0, Statement = b.StatementText, b.IsEnabled, b.IsHealthy, b.Condition })
-				.Concat(FunctionBreakpoints.All.Select(b => (object)new { Function = b.FunctionName, Statement = b.StatementText, b.IsEnabled, b.IsHealthy, b.Condition }));
+			// What the window shows, the search applied
+			IEnumerable<object> items = Items.Cast<object>().Select(item => item switch {
+				BreakpointBookmark b => (object)new { File = b.FileName != null ? b.FileName.ToString() : null, Line = b.LineNumber, Column = b.IsColumnBreakpoint ? b.ColumnNumber : 0, Statement = b.StatementText, b.IsEnabled, b.IsHealthy, b.Condition, b.Labels, Behaviour = b.BehaviourText },
+				FunctionBreakpoint b => new { Function = b.FunctionName, Statement = b.StatementText, b.IsEnabled, b.IsHealthy, b.Condition },
+				_ => null
+			}).Where(item => item != null).ToList();
 			return Task.FromResult(items);
 		}
 

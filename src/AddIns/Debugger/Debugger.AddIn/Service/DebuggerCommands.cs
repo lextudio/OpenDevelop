@@ -199,6 +199,67 @@ namespace Debugger.AddIn
 			=> DebuggerExtension.OnMainThread(() => BreakpointUtil.ChangeBreakpointAtCaret(bookmark => bookmark.TakesSnapshot = true));
 	}
 
+	/// <summary>Insert a temporary breakpoint at the caret: one that is removed once it stops the program.</summary>
+	[Contribution]
+	public sealed class InsertTemporaryBreakpointCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.InsertTemporaryBreakpoint}") {
+			Placements = [CommandPlacement.KnownPlacements.TextEditorContextMenu],
+			Order = 32,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> DebuggerExtension.OnMainThread(() => BreakpointUtil.ChangeBreakpointAtCaret(bookmark => bookmark.IsTemporary = true));
+	}
+
+	/// <summary>Writes the breakpoints to a JSON file (<see cref="BreakpointFile"/>).</summary>
+	[Contribution]
+	public sealed class ExportBreakpointsCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.ExportBreakpoints}") {
+			Placements = [CommandPlacement.KnownPlacements.BreakpointsPadToolBar],
+			Icon = "Icons.16x16.SaveIcon",
+			Order = 40,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> DebuggerExtension.OnMainThread(() => {
+				var dialog = new SaveFileDialog {
+					Filter = StringParser.Parse("${res:MainWindow.Windows.Debug.BreakpointFiles}|*.json"),
+					FileName = "breakpoints.json",
+					InitialDirectory = SD.ProjectService.CurrentSolution?.Directory?.ToString(),
+				};
+				if (dialog.ShowDialog() == true)
+					BreakpointFile.Export(dialog.FileName);
+			});
+	}
+
+	/// <summary>Adds the breakpoints of a JSON file (<see cref="BreakpointFile"/>) to the solution's.</summary>
+	[Contribution]
+	public sealed class ImportBreakpointsCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.ImportBreakpoints}") {
+			Placements = [CommandPlacement.KnownPlacements.BreakpointsPadToolBar],
+			Icon = "Icons.16x16.OpenFileIcon",
+			Order = 41,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> DebuggerExtension.OnMainThread(() => {
+				var dialog = new OpenFileDialog {
+					Filter = StringParser.Parse("${res:MainWindow.Windows.Debug.BreakpointFiles}|*.json|${res:SharpDevelop.FileFilter.AllFiles}|*.*"),
+					InitialDirectory = SD.ProjectService.CurrentSolution?.Directory?.ToString(),
+				};
+				if (dialog.ShowDialog() != true)
+					return;
+				try {
+					BreakpointFile.Import(dialog.FileName);
+				} catch (Exception ex) when (ex is FormatException or IOException or UnauthorizedAccessException) {
+					SD.MessageService.ShowError(ex.Message);
+				}
+			});
+	}
+
 	public static class BreakpointUtil
 	{
 		/// <summary>Changes the breakpoint on the caret's line, which gets one if it has none, also in a program being debugged.</summary>

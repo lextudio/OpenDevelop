@@ -97,6 +97,56 @@ namespace Debugger.AddIn
 			return ((StackPanel)((Border)list.Child).Child).Children.OfType<DockPanel>().ToList();
 		}
 
+		[DevFlowAction("od.debug.breakpoint-rules", Description = "Set what the breakpoint at file:line does as the editor does: rule is temporary, filter, labels, snapshotLimit, snapshotExpressions (value as text) or waitFor (value: the line of the breakpoint of the same file to wait for; empty for none). Reports the breakpoint")]
+		public static string BreakpointRules(string filePath, int line, string rule, string value)
+		{
+			var fileName = FileName.Create(filePath);
+			var breakpoints = SD.BookmarkManager.GetBookmarks(fileName).OfType<BreakpointBookmark>().ToList();
+			var bookmark = breakpoints.FirstOrDefault(b => b.LineNumber == line);
+			if (bookmark == null)
+				return JsonSerializer.Serialize(new { success = false, error = "No breakpoint on line " + line });
+			switch (rule) {
+				case "temporary": bookmark.IsTemporary = value == "true"; break;
+				case "filter": bookmark.Filter = value; break;
+				case "labels": bookmark.Labels = value; break;
+				case "snapshotLimit": bookmark.SnapshotLimit = int.Parse(value); break;
+				case "snapshotExpressions": bookmark.SnapshotExpressions = value; break;
+				case "waitFor":
+					var other = string.IsNullOrEmpty(value) ? null : breakpoints.FirstOrDefault(b => b.LineNumber == int.Parse(value));
+					if (!string.IsNullOrEmpty(value) && other == null)
+						return JsonSerializer.Serialize(new { success = false, error = "No breakpoint on line " + value });
+					bookmark.WaitFor = other?.EnsureKey();
+					break;
+				default:
+					return JsonSerializer.Serialize(new { success = false, error = "Unknown rule " + rule });
+			}
+			ResyncBreakpoints(new[] { bookmark });
+			return JsonSerializer.Serialize(new { success = true, behaviour = bookmark.BehaviourText, waitsFor = bookmark.WaitForBreakpoint?.LineNumber });
+		}
+
+		[DevFlowAction("od.debug.breakpoints-file", Description = "export or import (command) the breakpoints to or from a JSON file (path), as the Breakpoints window's toolbar does")]
+		public static string BreakpointsFile(string command, string path)
+		{
+			try {
+				if (command == "export") {
+					BreakpointFile.Export(path);
+					return JsonSerializer.Serialize(new { success = true, text = System.IO.File.ReadAllText(path) });
+				}
+				if (command == "import")
+					return JsonSerializer.Serialize(new { success = true, added = BreakpointFile.Import(path) });
+				return JsonSerializer.Serialize(new { success = false, error = "Unknown command " + command });
+			} catch (Exception ex) when (ex is FormatException or System.IO.IOException) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.Message });
+			}
+		}
+
+		[DevFlowAction("od.debug.breakpoints-search", Description = "Type text into the Breakpoints window's search box; read the window with od.debug.pad-snapshot BreakPointsPad")]
+		public static string BreakpointsSearch(string text)
+		{
+			ICSharpCode.SharpDevelop.Gui.Pads.BreakPointsPadViewModel.Instance.Search(text);
+			return JsonSerializer.Serialize(new { success = true });
+		}
+
 		[DevFlowAction("od.debug.add-watch", Description = "Add an expression to the Watch pad")]
 		public static string AddWatch(string expression)
 		{

@@ -245,6 +245,8 @@ public sealed class DebuggerFeatureIntegrationTests
             await _app.InvokeAsync("od.debug.clear-breakpoints");
             int line = FindLine(ProgramPath, "Console.WriteLine(answer);");
             Assert.True((await _app.InvokeAsync("od.debug.add-logpoint", ProgramPath, line, "")).GetProperty("success").GetBoolean());
+            // An expression it records besides the variables, shown first
+            Assert.True((await _app.InvokeAsync("od.debug.breakpoint-rules", ProgramPath, line, "snapshotExpressions", "answer * 2")).GetProperty("success").GetBoolean());
             await _app.InvokeAsync("od.debug.set-breakpoint", ProgramPath, line + 1);
             await _app.InvokeAsync("od.show-pad", "ICSharpCode.SharpDevelop.Gui.Pads.SnapshotsPad");
             var stop = await _app.InvokeAsync("od.debug.start", _app.DebugTestProjectPath, true, 45);
@@ -256,6 +258,8 @@ public sealed class DebuggerFeatureIntegrationTests
             var variables = snapshot.GetProperty("Variables").EnumerateArray().ToDictionary(v => v.GetProperty("Name").GetString()!);
             Assert.Equal("42", variables["answer"].GetProperty("Value").GetString());
             Assert.Equal(2, variables["numbers"].GetProperty("Children").GetInt32());
+            Assert.Equal("answer * 2", snapshot.GetProperty("Variables")[0].GetProperty("Name").GetString());
+            Assert.Equal("84", variables["answer * 2"].GetProperty("Value").GetString());
             // The last node is the call stack
             Assert.True(snapshot.GetProperty("Variables").EnumerateArray().Last().GetProperty("Children").GetInt32() > 0);
         }
@@ -1340,6 +1344,79 @@ public sealed class DebuggerFeatureIntegrationTests
         Assert.Equal(2, deleted.GetProperty("count").GetInt32());
         pad = await _app.InvokeAsync("od.debug.pad-snapshot", "BreakPointsPad");
         Assert.Equal(0, pad.GetProperty("items").GetArrayLength());
+    }
+
+    // A temporary breakpoint goes after its stop, one that waits for another is passed until that one is hit, and a filter limits
+    // one to a thread. All of it survives an export and an import; the window's search finds a breakpoint by its label.
+    [Fact]
+    public async Task Breakpoints_TemporaryWaitingAndFiltered_SurviveExportAndImport()
+    {
+        var program = ProgramPath;
+        var lambda = FindLine(program, "var twice = n * 2;");
+        var twice = FindLine(program, "return value * 2;");
+        var add = FindLine(program, "return left + right;");
+        var signal = FindLine(program, "started.Signal();");
+        // Beside the program, so the file names it by a relative path
+        var file = Path.Combine(Path.GetDirectoryName(program)!, "od-breakpoints-" + Guid.NewGuid().ToString("N") + ".json");
+
+        await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+        await _app.InvokeAsync("od.open-file", program);
+        await _app.InvokeAsync("od.debug.clear-breakpoints");
+        foreach (var line in new[] { lambda, twice, add, signal })
+            await _app.InvokeAsync("od.debug.set-breakpoint", program, line);
+        async Task RuleAsync(int line, string rule, string value)
+        {
+            var set = await _app.InvokeAsync("od.debug.breakpoint-rules", program, line, rule, value);
+            Assert.True(set.GetProperty("success").GetBoolean(), set.ToString());
+        }
+        await RuleAsync(lambda, "temporary", "true");
+        // Twice runs before Add, which it waits for: it never stops
+        await RuleAsync(twice, "waitFor", add.ToString());
+        await RuleAsync(signal, "filter", "ThreadName = \"worker 2\"");
+        await RuleAsync(add, "labels", "sum, first");
+
+        try
+        {
+            var exported = await _app.InvokeAsync("od.debug.breakpoints-file", "export", file);
+            Assert.True(exported.GetProperty("success").GetBoolean(), exported.ToString());
+            var text = exported.GetProperty("text").GetString()!;
+            Assert.Contains("\"file\": \"Program.cs\"", text, StringComparison.Ordinal);
+            Assert.Contains("\"temporary\": true", text, StringComparison.Ordinal);
+            Assert.Contains("\"waitFor\"", text, StringComparison.Ordinal);
+            await _app.InvokeAsync("od.debug.delete-all-breakpoints");
+            var imported = await _app.InvokeAsync("od.debug.breakpoints-file", "import", file);
+            Assert.Equal(4, imported.GetProperty("added").GetInt32());
+            Assert.Equal(0, (await _app.InvokeAsync("od.debug.breakpoints-file", "import", file)).GetProperty("added").GetInt32());
+
+            await _app.InvokeAsync("od.debug.breakpoints-search", "first");
+            var found = (await _app.InvokeAsync("od.debug.pad-snapshot", "BreakPointsPad")).GetProperty("items");
+            Assert.Equal(1, found.GetArrayLength());
+            Assert.Equal(add, found[0].GetProperty("Line").GetInt32());
+            await _app.InvokeAsync("od.debug.breakpoints-search", "");
+            var all = (await _app.InvokeAsync("od.debug.pad-snapshot", "BreakPointsPad")).GetProperty("items");
+            Assert.Equal(4, all.GetArrayLength());
+            Assert.Contains(all.EnumerateArray(), item => item.GetProperty("Line").GetInt32() == twice
+                && item.GetProperty("Behaviour").GetString()!.EndsWith("Program.cs @line " + add, StringComparison.Ordinal));
+
+            var start = await _app.InvokeAsync("od.debug.start", _app.DebugTestProjectPath, true, 45);
+            Assert.Equal(lambda, start.GetProperty("currentLine").GetInt32());
+            Assert.Equal("7", (await _app.InvokeAsync("od.debug.evaluate", "n")).GetProperty("Value").GetString());
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                (await _app.InvokeAsync("od.debug.pad-snapshot", "BreakPointsPad")).GetProperty("items").GetArrayLength() == 3, TimeSpan.FromSeconds(10)),
+                "the temporary breakpoint should have gone after its stop");
+
+            var next = await _app.InvokeAsync("od.debug.continue", true, 30);
+            Assert.Equal(add, next.GetProperty("currentLine").GetInt32());
+            next = await _app.InvokeAsync("od.debug.continue", true, 30);
+            Assert.Equal(signal, next.GetProperty("currentLine").GetInt32());
+            Assert.Equal("2", (await _app.InvokeAsync("od.debug.evaluate", "number")).GetProperty("Value").GetString());
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+            if (File.Exists(file)) File.Delete(file);
+        }
     }
 
     // The Breakpoints pad's toolbar buttons and the Call Stack's Show External Code are VS-shaped Commands: run through

@@ -141,6 +141,7 @@
 				</DataTemplate>
 			</GridViewColumn.CellTemplate>
 		</GridViewColumn>
+		<GridViewColumn Header="{od:Localize MainWindow.Windows.Debug.Breakpoints.LabelsColumnHeader}" DisplayMemberBinding="{Binding Labels}" />
 	</GridView>
 	
 	<!-- Loaded Modules -->

@@ -86,7 +86,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			tree.Root.Children.Clear();
 			if (list.SelectedItem is not DapSnapshot snapshot)
 				return;
-			foreach (var node in snapshot.Variables.Select(ToNode))
+			foreach (var node in snapshot.Expressions.Concat(snapshot.Variables).Select(ToNode))
 				tree.Root.Children.Add(node.ToSharpTreeNode());
 			tree.Root.Children.Add(new TreeNode(StringParser.Parse("${res:MainWindow.Windows.Debug.CallStack}"),
 				() => snapshot.Frames.Select(f => new TreeNode(f.Name, null) { Value = f.Path == null ? "" : Path.GetFileName(f.Path) + ":" + f.Line })).ToSharpTreeNode());

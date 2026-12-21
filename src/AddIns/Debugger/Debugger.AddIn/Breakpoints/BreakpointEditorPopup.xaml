@@ -33,13 +33,36 @@
 				          Unchecked="LogChecked"
 				          Content="{od:Localize BreakpointEditor.Log}"
 				          ToolTip="{od:Localize BreakpointEditor.Log.ToolTip}" />
-				<CheckBox Content="{od:Localize BreakpointEditor.Snapshot}"
+				<CheckBox x:Name="snapshotCheck"
+				          Content="{od:Localize BreakpointEditor.Snapshot}"
 				          IsChecked="{Binding TakesSnapshot}"
 				          ToolTip="{od:Localize BreakpointEditor.Snapshot.ToolTip}" />
 				<Separator />
 				<CheckBox Content="{od:Localize BreakpointEditor.Enabled}"
 				          IsChecked="{Binding IsEnabled}"
 				          ToolTip="{od:Localize BreakpointEditor.Enabled.ToolTip}" />
+			</ToolBar>
+			<!-- When it is active, for whom, and what is left of it -->
+			<ToolBar ToolBarTray.IsLocked="True" ToolBar.OverflowMode="Never">
+				<CheckBox x:Name="filterCheck"
+				          Checked="FilterChecked"
+				          Unchecked="FilterChecked"
+				          Content="{od:Localize BreakpointEditor.Filter}"
+				          ToolTip="{od:Localize BreakpointEditor.Filter.ToolTip}" />
+				<CheckBox x:Name="waitForCheck"
+				          Checked="WaitForChecked"
+				          Unchecked="WaitForChecked"
+				          Content="{od:Localize BreakpointEditor.WaitFor}"
+				          ToolTip="{od:Localize BreakpointEditor.WaitFor.ToolTip}" />
+				<CheckBox x:Name="labelsCheck"
+				          Checked="LabelsChecked"
+				          Unchecked="LabelsChecked"
+				          Content="{od:Localize BreakpointEditor.Labels}"
+				          ToolTip="{od:Localize BreakpointEditor.Labels.ToolTip}" />
+				<Separator />
+				<CheckBox Content="{od:Localize BreakpointEditor.Temporary}"
+				          IsChecked="{Binding IsTemporary}"
+				          ToolTip="{od:Localize BreakpointEditor.Temporary.ToolTip}" />
 			</ToolBar>
 			<Border
 				Margin="2"
@@ -69,6 +92,27 @@
 				BorderThickness="1">
 				<TextBox x:Name="logMessage" Text="{Binding LogMessage}"
 				         ToolTip="{od:Localize BreakpointEditor.Log.ToolTip}" />
+			</Border>
+			<Border Margin="2" CornerRadius="2" BorderBrush="DarkGray" Padding="2" BorderThickness="1"
+			        Visibility="{Binding IsChecked, ElementName=filterCheck, Converter={StaticResource showWhenTrue}}">
+				<TextBox x:Name="filter" Text="{Binding Filter}" ToolTip="{od:Localize BreakpointEditor.Filter.ToolTip}" />
+			</Border>
+			<Border Margin="2" CornerRadius="2" BorderBrush="DarkGray" Padding="2" BorderThickness="1"
+			        Visibility="{Binding IsChecked, ElementName=waitForCheck, Converter={StaticResource showWhenTrue}}">
+				<ComboBox x:Name="waitFor" SelectionChanged="WaitForSelected" ToolTip="{od:Localize BreakpointEditor.WaitFor.ToolTip}" />
+			</Border>
+			<Border Margin="2" CornerRadius="2" BorderBrush="DarkGray" Padding="2" BorderThickness="1"
+			        Visibility="{Binding IsChecked, ElementName=labelsCheck, Converter={StaticResource showWhenTrue}}">
+				<TextBox x:Name="labels" Text="{Binding Labels}" ToolTip="{od:Localize BreakpointEditor.Labels.ToolTip}" />
+			</Border>
+			<Border Margin="2" CornerRadius="2" BorderBrush="DarkGray" Padding="2" BorderThickness="1"
+			        Visibility="{Binding IsChecked, ElementName=snapshotCheck, Converter={StaticResource showWhenTrue}}">
+				<DockPanel>
+					<TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,4,0" Text="{od:Localize BreakpointEditor.SnapshotLimit}" />
+					<TextBox DockPanel.Dock="Left" Width="40" Text="{Binding SnapshotLimit}" ToolTip="{od:Localize BreakpointEditor.SnapshotLimit.ToolTip}" />
+					<TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" Margin="8,0,4,0" Text="{od:Localize BreakpointEditor.SnapshotExpressions}" />
+					<TextBox Text="{Binding SnapshotExpressions}" ToolTip="{od:Localize BreakpointEditor.SnapshotExpressions.ToolTip}" />
+				</DockPanel>
 			</Border>
 		</StackPanel>
 	</Border>

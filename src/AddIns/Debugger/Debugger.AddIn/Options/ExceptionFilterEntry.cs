@@ -63,6 +63,22 @@ namespace ICSharpCode.SharpDevelop.Debugging
 			}
 		}
 
+		string modules;
+
+		/// <summary>The modules the exception has to be thrown in: <c>MyApp.dll</c>, <c>MyApp.*</c>, several separated by commas, or
+		/// <c>!System.*</c> to leave modules out. Empty for any module.</summary>
+		public string Modules {
+			get {
+				return modules;
+			}
+			set {
+				if (modules != value) {
+					modules = value;
+					OnPropertyChanged("Modules");
+				}
+			}
+		}
+
 		public bool IsActive {
 			get {
 				return isActive;

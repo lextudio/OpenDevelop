@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using ICSharpCode.SharpDevelop.Debugging;
 using ICSharpCode.SharpDevelop.Extensibility;
@@ -24,8 +24,9 @@ namespace Debugger.AddIn.Options
 					new ExternalSetting.ObjectArray("exceptionFilter", "${res:Dialog.Options.IDEOptions.Debugging.ChooseExceptions}", new ArraySettingItemProperty[] {
 						new ArraySettingItemProperty.Boolean("isActive", "${res:Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnIsActive}", true),
 						new ArraySettingItemProperty.String("expression", "${res:Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnExpression}", ""),
+						new ArraySettingItemProperty.String("modules", "${res:Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnModules}", ""),
 					}) {
-						Description = "${res:Dialog.Options.IDEOptions.Debugging.ExceptionFilterTitle}. Write the full type name, such as System.IO.IOException; * and ? are wildcards. System.Exception stands for every exception, and a cleared entry never pauses.",
+						Description = "${res:Dialog.Options.IDEOptions.Debugging.ExceptionFilterTitle}. Write the full type name, such as System.IO.IOException; * and ? are wildcards. System.Exception stands for every exception, and a cleared entry never pauses. Modules limits an entry to exceptions thrown there, such as MyApp.* or !System.*.",
 						InitialFocusProperty = "expression",
 						EnabledWhen = SettingRule.Equal("pauseOnHandledExceptions", true),
 					}.BoundTo(ReadFilter, WriteFilter),
@@ -64,12 +65,24 @@ namespace Debugger.AddIn.Options
 				var item = new ArraySettingItem();
 				item.Add("isActive", e.IsActive);
 				item.Add("expression", e.Expression ?? string.Empty);
+				item.Add("modules", e.Modules ?? string.Empty);
 				return item;
 			}).ToArray();
 		}
 
 		static void WriteFilter(ArraySettingItem[] items)
-			=> Options.ExceptionFilterList = items.Select(i => new ExceptionFilterEntry(i.GetValue<string>("expression")) { IsActive = i.GetValue<bool>("isActive") }).ToList();
+			=> Options.ExceptionFilterList = items.Select(i => new ExceptionFilterEntry(i.GetValue<string>("expression")) { IsActive = i.GetValue<bool>("isActive"), Modules = ModulesOf(i) }).ToList();
+
+		// A list saved before the column existed has no modules
+		static string ModulesOf(ArraySettingItem item)
+		{
+			try {
+				var modules = item.GetValue<string>("modules");
+				return string.IsNullOrWhiteSpace(modules) ? null : modules.Trim();
+			} catch (System.Collections.Generic.KeyNotFoundException) {
+				return null;
+			}
+		}
 	}
 
 	/// <summary>Tools &gt; Options &gt; Debugging &gt; Symbols.</summary>

@@ -196,6 +196,15 @@ namespace Debugger.AddIn.Service.Dap
 		public string LogMessage { get; set; }
 		/// <summary>Record the call stack and the variables (<see cref="DapSnapshot"/>) and continue.</summary>
 		public bool Snapshot { get; set; }
+		/// <summary>The threads and processes it is for (<c>supportsBreakpointRules</c>).</summary>
+		public string Filter { get; set; }
+		/// <summary>The breakpoint's name, which keeps its hit count when it is sent again and which others can wait for.</summary>
+		public string Key { get; set; }
+		/// <summary>The key of the breakpoint that has to be hit first.</summary>
+		public string WaitFor { get; set; }
+		/// <summary>How many snapshots it takes in the session; 0 for no limit.</summary>
+		public int SnapshotLimit { get; set; }
+		public IReadOnlyList<string> SnapshotExpressions { get; set; } = Array.Empty<string>();
 	}
 
 	/// <summary>SharpDbg's <c>snapshotTaken</c> event: the state of a thread when it came by a breakpoint, which did not stop it.</summary>
@@ -206,6 +215,8 @@ namespace Debugger.AddIn.Service.Dap
 		public int ThreadId { get; init; }
 		public IReadOnlyList<DapSnapshotFrame> Frames { get; init; } = Array.Empty<DapSnapshotFrame>();
 		public IReadOnlyList<DapSnapshotVariable> Variables { get; init; } = Array.Empty<DapSnapshotVariable>();
+		/// <summary>The values of the breakpoint's expressions, each named by its expression.</summary>
+		public IReadOnlyList<DapSnapshotVariable> Expressions { get; init; } = Array.Empty<DapSnapshotVariable>();
 
 		public string TimeText => Time.ToString("HH:mm:ss.fff");
 		public string Function => Frames.Count > 0 ? Frames[0].Name : "";

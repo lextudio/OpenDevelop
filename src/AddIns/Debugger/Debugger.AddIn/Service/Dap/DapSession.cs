@@ -503,15 +503,21 @@ namespace Debugger.AddIn.Service.Dap
 		}
 
 		/// <param name="allCondition">The exception types the "all" filter is limited to (DAP's filterOptions); null sends no such filter.</param>
-		public async Task SetExceptionBreakpointsAsync(IEnumerable<string> filters, string allCondition = null, CancellationToken cancellationToken = default)
+		/// <param name="moduleOptions">Further options of the "all" filter, each for exception types thrown in some modules.</param>
+		public async Task SetExceptionBreakpointsAsync(IEnumerable<string> filters, string allCondition = null, IReadOnlyList<(string Condition, string Modules)> moduleOptions = null, CancellationToken cancellationToken = default)
 		{
 			var filterArray = new JsonArray();
 			foreach (var filter in filters ?? Array.Empty<string>()) {
 				filterArray.Add(filter);
 			}
 			var arguments = new JsonObject { ["filters"] = filterArray };
+			var options = new JsonArray();
 			if (allCondition != null)
-				arguments["filterOptions"] = new JsonArray(new JsonObject { ["filterId"] = "all", ["condition"] = allCondition });
+				options.Add(new JsonObject { ["filterId"] = "all", ["condition"] = allCondition });
+			foreach (var (condition, modules) in moduleOptions ?? Array.Empty<(string, string)>())
+				options.Add(new JsonObject { ["filterId"] = "all", ["condition"] = condition, ["modules"] = modules });
+			if (options.Count > 0)
+				arguments["filterOptions"] = options;
 			await client.SendRequestAsync("setExceptionBreakpoints", arguments, cancellationToken).ConfigureAwait(false);
 		}
 
@@ -779,6 +785,9 @@ namespace Debugger.AddIn.Service.Dap
 				OutputReceived?.Invoke("> Warning: the connected debug adapter does not support hit-count breakpoints; hit conditions will be ignored.\n");
 			}
 
+			if (breakpoints.Any(bp => bp.Filter != null || bp.WaitFor != null) && !SupportsBreakpointRules) {
+				OutputReceived?.Invoke("> Warning: the connected debug adapter does not support breakpoint filters or dependencies; they will be ignored.\n");
+			}
 			if (breakpoints.Any(bp => bp.Snapshot) && !SupportsSnapshots) {
 				OutputReceived?.Invoke("> Warning: the connected debug adapter does not support snapshots; these breakpoints will stop.\n");
 			}
@@ -801,6 +810,15 @@ namespace Debugger.AddIn.Service.Dap
 				}
 				if (bp.Snapshot && SupportsSnapshots) {
 					entry["snapshot"] = true;
+					if (bp.SnapshotLimit > 0 && SupportsBreakpointRules)
+						entry["snapshotLimit"] = bp.SnapshotLimit;
+					if (bp.SnapshotExpressions.Count > 0 && SupportsBreakpointRules)
+						entry["snapshotExpressions"] = new JsonArray(bp.SnapshotExpressions.Select(e => (JsonNode)e).ToArray());
+				}
+				if (SupportsBreakpointRules) {
+					if (bp.Key != null) entry["key"] = bp.Key;
+					if (bp.WaitFor != null) entry["waitFor"] = bp.WaitFor;
+					if (bp.Filter != null) entry["filter"] = bp.Filter;
 				}
 				breakpointsArray.Add(entry);
 			}
@@ -1070,6 +1088,10 @@ namespace Debugger.AddIn.Service.Dap
 
 		public Task<IReadOnlyList<DapScopeInfo>> GetScopesAsync(int frameId) => GetScopesAsync(new JsonObject { ["frameId"] = frameId });
 
+		/// <summary>A source breakpoint takes <c>filter</c>, <c>key</c>, <c>waitFor</c>, <c>snapshotLimit</c> and <c>snapshotExpressions</c>, and an
+		/// exception filter option <c>modules</c>.</summary>
+		public bool SupportsBreakpointRules => Capabilities.Supports("supportsBreakpointRules");
+
 		/// <summary>A breakpoint can record a snapshot instead of stopping.</summary>
 		public bool SupportsSnapshots => Capabilities.Supports("supportsSnapshots");
 
@@ -1083,7 +1105,8 @@ namespace Debugger.AddIn.Service.Dap
 					Path = ToIdePath(frame["path"]?.GetValue<string>()),
 					Line = frame["line"]?.GetValue<int>() ?? 0
 				}).ToList(),
-				Variables = ReadVariables(body?["variables"])
+				Variables = ReadVariables(body?["variables"]),
+				Expressions = ReadVariables(body?["expressions"])
 			});
 
 			static IReadOnlyList<DapSnapshotVariable> ReadVariables(JsonNode variables)
@@ -1550,7 +1573,8 @@ namespace Debugger.AddIn.Service.Dap
 					IsPaused = true;
 					string reason = body?["reason"] != null ? body["reason"].GetValue<string>() : null;
 					var elapsed = ElapsedSince(Interlocked.Exchange(ref resumedAt, 0));
-					Stopped?.Invoke(new DapStoppedEventArgs { ThreadId = threadId, Reason = reason, Elapsed = elapsed });
+					var hit = (body?["hitBreakpointIds"] as JsonArray)?.Select(id => id?.GetValue<int>() ?? 0).ToList();
+					Stopped?.Invoke(new DapStoppedEventArgs { ThreadId = threadId, Reason = reason, Elapsed = elapsed, HitBreakpointIds = hit ?? (IReadOnlyList<int>)Array.Empty<int>() });
 					break;
 				}
 				case "continued":

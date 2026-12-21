@@ -18,6 +18,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -72,6 +73,49 @@ namespace Debugger.AddIn.Breakpoints
 				conditionalAction.IsChecked = true;
 			hitCountCheck.IsChecked = target.HitCondition != null;
 			logCheck.IsChecked = target.LogMessage != null;
+			filterCheck.IsChecked = target.Filter != null;
+			labelsCheck.IsChecked = target.Labels != null;
+			// The other breakpoints, the one waited for first
+			var others = SD.BookmarkManager.Bookmarks.OfType<BreakpointBookmark>().Where(b => b != target && b.FileName != null)
+				.Select(b => new WaitForItem(b)).ToList();
+			waitFor.ItemsSource = others;
+			waitFor.SelectedItem = others.FirstOrDefault(o => o.Breakpoint == target.WaitForBreakpoint);
+			waitForCheck.IsChecked = waitFor.SelectedItem != null;
+			waitForCheck.IsEnabled = others.Count > 0 || waitForCheck.IsChecked == true;
+		}
+
+		/// <summary>A breakpoint to wait for, as the list shows it.</summary>
+		sealed class WaitForItem
+		{
+			public WaitForItem(BreakpointBookmark breakpoint) => Breakpoint = breakpoint;
+			public BreakpointBookmark Breakpoint { get; }
+			public override string ToString() => Breakpoint.LocationText + "   " + Breakpoint.StatementText;
+		}
+
+		void FilterChecked(object sender, RoutedEventArgs e)
+		{
+			if (filterCheck.IsChecked != true)
+				((BreakpointBookmark)DataContext).Filter = null;
+		}
+
+		void LabelsChecked(object sender, RoutedEventArgs e)
+		{
+			if (labelsCheck.IsChecked != true)
+				((BreakpointBookmark)DataContext).Labels = null;
+		}
+
+		void WaitForChecked(object sender, RoutedEventArgs e)
+		{
+			if (waitForCheck.IsChecked != true)
+				((BreakpointBookmark)DataContext).WaitFor = null;
+			else if (waitFor.SelectedItem == null && waitFor.Items.Count > 0)
+				waitFor.SelectedIndex = 0;
+		}
+
+		void WaitForSelected(object sender, SelectionChangedEventArgs e)
+		{
+			if (waitForCheck.IsChecked == true && waitFor.SelectedItem is WaitForItem item)
+				((BreakpointBookmark)DataContext).WaitFor = item.Breakpoint.EnsureKey();
 		}
 
 		public bool CloseWhenMouseMovesAway {

@@ -235,6 +235,13 @@ namespace ICSharpCode.SharpDevelop.Services
 				properties.PropertyChanged += OnPropertyChanged;
 			// A change of the function breakpoints reaches the running programs at once.
 			FunctionBreakpoints.Changed += (_, _) => SyncFunctionBreakpointsAsync().FireAndForget();
+			// Those that waited for a removed breakpoint do not any more.
+			if (SD.GetService<ICSharpCode.SharpDevelop.Editor.Bookmarks.IBookmarkManager>() is { } bookmarks)
+				bookmarks.BookmarkRemoved += (_, e) => {
+					if (e.Bookmark is not BreakpointBookmark { Key: { } key } || !IsDebugging) return;
+					foreach (var file in bookmarks.Bookmarks.OfType<BreakpointBookmark>().Where(b => b.WaitFor == key && b.FileName != null).Select(b => b.FileName).Distinct())
+						SyncBreakpointsForFileAsync(file.ToString()).FireAndForget();
+				};
 		}
 
 		/// <summary>A change of the exception or stepping settings reaches the running programs at once.</summary>
@@ -268,7 +275,9 @@ namespace ICSharpCode.SharpDevelop.Services
 				session.Capabilities.Supports("supportsExceptionFilterOptions"));
 			if (settings.ConditionIgnored)
 				PrintDebugMessage("This debugger cannot limit handled exceptions to the chosen types: it stops at every exception.\n");
-			return session.SetExceptionBreakpointsAsync(settings.Filters, settings.AllCondition);
+			if (settings.ModuleOptions.Count > 0 && !session.SupportsBreakpointRules)
+				PrintDebugMessage("This debugger cannot limit exceptions to the modules that throw them: the modules are ignored.\n");
+			return session.SetExceptionBreakpointsAsync(settings.Filters, settings.AllCondition, session.SupportsBreakpointRules ? settings.ModuleOptions : null);
 		}
 
 		string errorDebugging = "${res:XML.MainMenu.DebugMenu.Error.Debugging}";
@@ -664,6 +673,8 @@ namespace ICSharpCode.SharpDevelop.Services
 			target.Thread = thread;
 			target.Frame = frame;
 			target.IsStopped = true;
+			if (e.HitBreakpointIds is { Count: > 0 } hit)
+				SD.MainThread.InvokeAsyncAndForget(() => RemoveTemporaryBreakpoints(target, hit));
 			// Let run on before all of this was known.
 			if (!session.IsPaused)
 				return;
@@ -1547,6 +1558,15 @@ namespace ICSharpCode.SharpDevelop.Services
 			if (verification.Line != oldLine) BreakpointBookmark.RefreshMarkers(bookmark.FileName, verification.Line);
 		}
 
+		/// <summary>A temporary breakpoint goes once it has stopped the program.</summary>
+		void RemoveTemporaryBreakpoints(DebugTarget target, IReadOnlyList<int> hitIds)
+		{
+			if (target.HasEnded) return;
+			var hit = target.Breakpoints.Where(b => b.Key.IsTemporary && b.Value.Id is { } id && hitIds.Contains(id)).Select(b => b.Key).ToList();
+			foreach (var bookmark in hit)
+				bookmark.Remove();
+		}
+
 		/// <summary>A breakpoint is bound when one of the programs has bound it: most are in the code of one only.</summary>
 		static void UpdateHealth(BreakpointBookmark bookmark)
 			=> bookmark.IsHealthy = Targets.Any(t => t.Breakpoints.TryGetValue(bookmark, out var said) && said.Verified);
@@ -1726,7 +1746,9 @@ namespace ICSharpCode.SharpDevelop.Services
 			var requested = SD.MainThread.InvokeIfRequired(() =>
 				bookmarks.Select(b => new DapSourceBreakpoint {
 					Line = b.LineNumber, Column = b.IsColumnBreakpoint ? b.ColumnNumber : 0,
-					Condition = b.Condition, HitCondition = b.HitCondition, LogMessage = b.LogMessage, Snapshot = b.TakesSnapshot
+					Condition = b.Condition, HitCondition = b.HitCondition, LogMessage = b.LogMessage, Snapshot = b.TakesSnapshot,
+					Filter = b.Filter, Key = b.EnsureKey(), WaitFor = b.WaitForBreakpoint?.EnsureKey(),
+					SnapshotLimit = b.SnapshotLimit, SnapshotExpressions = b.SnapshotExpressionList
 				}).ToList());
 			var verified = await target.Session.SetBreakpointsAsync(fileName, requested).ConfigureAwait(false);
 

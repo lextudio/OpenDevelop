@@ -73,6 +73,84 @@ namespace Debugger.AddIn.Breakpoints
 			}
 		}
 
+		bool isTemporary;
+		string filter;
+		string waitFor;
+		string labels;
+		int snapshotLimit;
+		string snapshotExpressions;
+
+		/// <summary>Removed once it stops the program.</summary>
+		[DefaultValue(false)]
+		public bool IsTemporary {
+			get { return isTemporary; }
+			set { Set(ref isTemporary, value); }
+		}
+
+		/// <summary>The threads and processes it is for, in Visual Studio's syntax: <c>ThreadName = "Worker" &amp; ProcessId = 12</c>.</summary>
+		[DefaultValue(null)]
+		public string Filter {
+			get { return filter; }
+			set { Set(ref filter, string.IsNullOrWhiteSpace(value) ? null : value.Trim()); }
+		}
+
+		/// <summary>The <see cref="Key"/> of the breakpoint that has to be hit, in the same session, before this one is active.</summary>
+		[DefaultValue(null)]
+		public string WaitFor {
+			get { return waitFor; }
+			set { Set(ref waitFor, string.IsNullOrEmpty(value) ? null : value); }
+		}
+
+		/// <summary>The breakpoint's labels, separated by commas, which the Breakpoints window searches.</summary>
+		[DefaultValue(null)]
+		public string Labels {
+			get { return labels; }
+			set { Set(ref labels, string.IsNullOrWhiteSpace(value) ? null : string.Join(", ", SplitLabels(value))); }
+		}
+
+		/// <summary>How many snapshots a snapshot point takes in a session; 0 for no limit.</summary>
+		[DefaultValue(0)]
+		public int SnapshotLimit {
+			get { return snapshotLimit; }
+			set { Set(ref snapshotLimit, Math.Max(0, value)); }
+		}
+
+		/// <summary>Expressions a snapshot point also records, separated by semicolons.</summary>
+		[DefaultValue(null)]
+		public string SnapshotExpressions {
+			get { return snapshotExpressions; }
+			set { Set(ref snapshotExpressions, string.IsNullOrWhiteSpace(value) ? null : value.Trim()); }
+		}
+
+		string key;
+
+		/// <summary>The breakpoint's name for the breakpoints that wait for it, kept with it; made when first needed.</summary>
+		[DefaultValue(null)]
+		public string Key {
+			get { return key; }
+			set { key = value; }
+		}
+
+		internal string EnsureKey() => key ??= Guid.NewGuid().ToString("N").Substring(0, 12);
+
+		internal static IEnumerable<string> SplitLabels(string text)
+			=> (text ?? string.Empty).Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries).Select(l => l.Trim()).Where(l => l.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase);
+
+		internal IReadOnlyList<string> SnapshotExpressionList
+			=> (snapshotExpressions ?? string.Empty).Split(';').Select(e => e.Trim()).Where(e => e.Length > 0).ToList();
+
+		/// <summary>The breakpoint this one waits for, if it is still there.</summary>
+		[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+		public BreakpointBookmark WaitForBreakpoint
+			=> waitFor == null ? null : SD.BookmarkManager.Bookmarks.OfType<BreakpointBookmark>().FirstOrDefault(b => b != this && b.key == waitFor);
+
+		void Set<T>(ref T field, T value)
+		{
+			if (EqualityComparer<T>.Default.Equals(field, value)) return;
+			field = value;
+			Redraw();
+		}
+
 		public string Condition {
 			get { return condition; }
 			set {
@@ -213,7 +291,10 @@ namespace Debugger.AddIn.Breakpoints
 				if (!string.IsNullOrEmpty(condition)) parts.Add(condition);
 				if (!string.IsNullOrEmpty(hitCondition)) parts.Add("#" + hitCondition);
 				if (!string.IsNullOrEmpty(logMessage)) parts.Add("\u00bb " + logMessage);
-				if (takesSnapshot) parts.Add(StringParser.Parse("${res:BreakpointEditor.Snapshot}"));
+				if (takesSnapshot) parts.Add(StringParser.Parse("${res:BreakpointEditor.Snapshot}") + (snapshotLimit > 0 ? " \u2264" + snapshotLimit : null));
+				if (!string.IsNullOrEmpty(filter)) parts.Add("[" + filter + "]");
+				if (WaitForBreakpoint is { } other) parts.Add("\u2190 " + other.LocationText);
+				if (isTemporary) parts.Add(StringParser.Parse("${res:BreakpointEditor.Temporary}"));
 				return string.Join("   ", parts);
 			}
 		}

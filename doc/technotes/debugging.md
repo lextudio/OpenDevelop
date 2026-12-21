@@ -225,6 +225,18 @@ These use extensions of SharpDbg; the IDE offers each only when the adapter repo
 - **Snapshot points** (`supportsSnapshots`). A breakpoint with *Snapshot* set (`BreakpointBookmark.TakesSnapshot`, or *Insert Snapshot Point* in the
   editor) is sent with `snapshot: true`. The adapter then answers a hit with a `snapshotTaken` event, holding the call stack and two levels of
   variables, and the program runs on. `Snapshots` keeps the last 1000 until debugging is started again, `Pads/SnapshotsPad.cs` shows them.
+  A snapshot point may take at most N snapshots in a session (`snapshotLimit`) and record expressions besides the variables
+  (`snapshotExpressions`, shown first).
+- **Breakpoint rules** (`supportsBreakpointRules`, SharpDbg's own extension). The breakpoint editor adds: *Filter* (Visual Studio syntax:
+  `ThreadId`, `ThreadName`, `ProcessId`, `ProcessName`, `MachineName` with `=`/`!=`, `&`, `||`, `!`), sent as `filter`; *Wait for*, a
+  breakpoint that stays inactive until another one has been hit in the session, sent as `waitFor` naming the other's `key`
+  (`BreakpointBookmark.EnsureKey`); *Temporary*, which the IDE removes once it has stopped the program; and *Labels*, which only the
+  Breakpoints window uses (a column and its search box). An adapter without the capability gets none of the rules, and the Output
+  window says so. *Export Breakpoints* / *Import Breakpoints* on the Breakpoints window's toolbar write and read `BreakpointFile`'s
+  JSON, with paths relative to the file's folder; an import adds only breakpoints whose line (or statement) has none.
+- **Exceptions by module.** A row of Tools > Options > Debugging > Exceptions may name modules (`MyApp.*, !System.*`). Its types then
+  stop only when thrown in a matching module, and they are sent as a `filterOptions` entry of the `all` filter with `modules`
+  (`ExceptionBreakpointFilters.ModuleOptions`); the rows without modules form the filter's condition as before.
 - **Dumps** (Debug > Debug Memory Dump, `WindowsDebugger.OpenDumpAsync`): `launch` with `dumpPath` instead of a program, and with
   `moduleSearchPaths` (the open solution's output folders and the dump's own) for assemblies that are no longer where the process had
   them. An assembly is only used when it is the very build of the dump. The session is stopped from the start, at the thread with the

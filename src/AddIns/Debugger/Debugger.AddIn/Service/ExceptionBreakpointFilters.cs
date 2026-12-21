@@ -16,11 +16,12 @@ namespace Debugger.AddIn.Service
 		const string RootException = "System.Exception";
 		static readonly char[] separators = { ',', ' ', '\t', '\r', '\n' };
 
-		ExceptionBreakpointFilters(string[] filters, string allCondition, bool conditionIgnored)
+		ExceptionBreakpointFilters(string[] filters, string allCondition, bool conditionIgnored, IReadOnlyList<(string Condition, string Modules)> moduleOptions = null)
 		{
 			Filters = filters;
 			AllCondition = allCondition;
 			ConditionIgnored = conditionIgnored;
+			ModuleOptions = moduleOptions ?? Array.Empty<(string, string)>();
 		}
 
 		/// <summary>The filters without a condition.</summary>
@@ -28,6 +29,10 @@ namespace Debugger.AddIn.Service
 
 		/// <summary>The exception types the "all" filter is limited to, sent in <c>filterOptions</c>; null when it has no condition.</summary>
 		public string AllCondition { get; }
+
+		/// <summary>Further options of the "all" filter: exception types that stop only when thrown in some modules. Each decides for
+		/// itself; <see cref="AllCondition"/> leaves their types out.</summary>
+		public IReadOnlyList<(string Condition, string Modules)> ModuleOptions { get; }
 
 		/// <summary>The user chose exception types, but this adapter cannot limit a filter to them: every exception stops.</summary>
 		public bool ConditionIgnored { get; }
@@ -41,19 +46,25 @@ namespace Debugger.AddIn.Service
 				return new(new[] { UserUnhandled }, null, false);
 
 			var chosen = (entries ?? Array.Empty<ExceptionFilterEntry>()).Where(e => !string.IsNullOrWhiteSpace(e?.Expression)).ToArray();
-			var included = Names(chosen.Where(e => e.IsActive));
-			if (chosen.Length > 0 && included.Length == 0)
-				return new(new[] { UserUnhandled }, null, false);
-
+			var inModules = chosen.Where(e => e.IsActive && !string.IsNullOrWhiteSpace(e.Modules)).ToArray();
+			var plain = chosen.Except(inModules).ToArray();
+			var moduleOptions = inModules.Select(e => (Condition: string.Join(",", Names(new[] { e })), Modules: e.Modules.Trim()))
+				.Where(o => o.Condition.Length > 0).ToArray();
+			var included = Names(plain.Where(e => e.IsActive));
 			// The adapter compares whole type names, so the root class would match only itself. Here it stands for every exception.
-			if (included.Contains(RootException))
+			bool everything = chosen.Length == 0 || included.Contains(RootException);
+			if (!everything && included.Length == 0 && moduleOptions.Length == 0)
+				return new(new[] { UserUnhandled }, null, false);
+			if (everything)
 				included = Array.Empty<string>();
-			var excluded = Names(chosen.Where(e => !e.IsActive)).Where(name => name != RootException).Select(name => "!" + name);
-			var condition = string.Join(",", included.Concat(excluded));
-			if (condition.Length == 0)
+
+			var excluded = Names(plain.Where(e => !e.IsActive)).Concat(Names(inModules)).Where(name => name != RootException).Distinct(StringComparer.Ordinal).Select(name => "!" + name);
+			// Only types for some modules: nothing else stops
+			string condition = !everything && included.Length == 0 ? null : string.Join(",", included.Concat(excluded));
+			if (everything && condition.Length == 0 && moduleOptions.Length == 0)
 				return new(new[] { All, UserUnhandled }, null, false);
 			return supportsConditions
-				? new(new[] { UserUnhandled }, condition, false)
+				? new(new[] { UserUnhandled }, condition, false, moduleOptions)
 				: new(new[] { All, UserUnhandled }, null, true);
 		}
 
