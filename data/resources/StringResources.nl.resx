@@ -11859,6 +11859,15 @@ Druk op Esc om deze bewerking te annuleren.</value>
   <data name="WorkspaceTrust.Prompt.Caption" xml:space="preserve">
     <value>Vertrouwt u de auteurs van deze map?</value>
   </data>
+  <data name="WorkspaceTrust.Prompt.FolderText" xml:space="preserve">
+    <value>OpenDevelop staat op het punt de map te openen:
+
+{0}
+
+Taalservers en terminals kunnen code uitvoeren die in deze map staat. In de beperkte modus worden de bestanden alleen met eenvoudige syntaxiskleuring geopend en wordt er geen terminal in gestart.
+
+Vertrouw de map alleen als u weet waar die vandaan komt.</value>
+  </data>
   <data name="WorkspaceTrust.Prompt.Text" xml:space="preserve">
     <value>OpenDevelop staat op het punt een oplossing te openen uit:
 

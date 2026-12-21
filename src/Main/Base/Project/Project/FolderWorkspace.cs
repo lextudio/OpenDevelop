@@ -62,6 +62,15 @@ namespace ICSharpCode.SharpDevelop.Project
 		public static bool IsLeftOutOfFolderView(string directoryName)
 			=> directoryName is ".git" or "node_modules";
 
+		/// <summary>Every file the Folder View shows under <paramref name="directory"/>. Links to folders are not followed, and what cannot be read is left out.</summary>
+		public static IEnumerable<string> EnumerateFiles(string directory)
+			=> new System.IO.Enumeration.FileSystemEnumerable<string>(directory, (ref System.IO.Enumeration.FileSystemEntry entry) => entry.ToFullPath(),
+				new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.System }) {
+				ShouldIncludePredicate = (ref System.IO.Enumeration.FileSystemEntry entry) => !entry.IsDirectory,
+				ShouldRecursePredicate = (ref System.IO.Enumeration.FileSystemEntry entry) => !IsLeftOutOfFolderView(entry.FileName.ToString())
+					&& (entry.Attributes & FileAttributes.ReparsePoint) == 0,
+			};
+
 		/// <summary>The add-in tree path of the root-level file names languages register as folder markers.</summary>
 		public const string FolderMarkersPath = "/Workspace/FolderMarkers";
 

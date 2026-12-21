@@ -42,12 +42,24 @@ daemon over a private protocol.
    The integration suite drives it with the generic `od.extension-tool-window.*` actions; the in-process
    `od.containers.*` DevFlow actions went away with the move to the add-in host.
 
+### Added since
+
+- CPU and memory use, volumes, networks, disk usage and clean-up.
+- **CodeLens** in Dockerfiles and Compose files. An image says whether it is pulled, its size and how many containers use it; a
+  Compose service says the state and ports of its containers. A click offers start, stop, shell, logs, New Container (filled in
+  from the service's ports, environment and volumes), pull and build. `ContainerFiles` finds the names, filling in `ARG` defaults
+  and the variables of the `.env` file beside a Compose file. It reads the usual shape of these files, not all of YAML, and starts
+  no Compose project. A service's container is one named `container_name`, else `<project>-<service>-<n>` as Compose names them.
+  The lists are read again when a file opens or is edited; a container changed outside OpenDevelop shows after the next refresh.
+- The standalone product also has the editor and Open Folder, so the files can be changed where the lenses are
+  ([Keystone Shell](keystone-shell.md)).
+
 ### Later, in this order
 
 1. Project integration: a "Run in container" launch profile for ASP.NET Core and Node projects, and port
    discovery that feeds the Blazor and script debuggers.
 2. Dev containers: read `.devcontainer/devcontainer.json` and open the solution's tools in the container.
-3. Networks and volumes, `container builder` management, registry login.
+3. `container builder` management, registry login, push and tag.
 4. A Docker/Podman `IContainerRuntime` for Windows and Linux.
 5. An Options page (CLI path override, default CPU and memory).
 

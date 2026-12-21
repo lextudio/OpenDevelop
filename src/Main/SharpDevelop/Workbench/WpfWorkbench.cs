@@ -437,6 +437,10 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				if (SD.ProjectService.LoadingSolution != null)
 					BringProjectBrowserToFront("LoadingSolution");
 			};
+			FolderWorkspace.Changed += (sender, args) => {
+				if (!ShellProduct.SupportsProjects && FolderWorkspace.Current != null)
+					BringProjectBrowserToFront("FolderOpened");
+			};
 			void BringProjectBrowserToFront(string reason) {
 				// typeof(...) must name the MEF-migrated pad registered in the AddInTree
 				// (ICSharpCode.SharpDevelop.Services.ProjectBrowserPad), not the legacy

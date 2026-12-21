@@ -11733,6 +11733,15 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="WorkspaceTrust.Prompt.Caption" xml:space="preserve">
     <value>您信任此文件夹的作者吗？</value>
   </data>
+  <data name="WorkspaceTrust.Prompt.FolderText" xml:space="preserve">
+    <value>OpenDevelop 即将打开以下文件夹：
+
+{0}
+
+语言服务器和终端可能运行此文件夹中的代码。在受限模式下，其中的文件只以基本语法高亮打开，也不会在其中启动终端。
+
+只有在确认此文件夹来源可靠时才选择信任。</value>
+  </data>
   <data name="WorkspaceTrust.Prompt.Text" xml:space="preserve">
     <value>OpenDevelop 即将打开位于以下位置的解决方案：
 

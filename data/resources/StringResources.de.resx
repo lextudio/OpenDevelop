@@ -11870,6 +11870,15 @@ Drücken Sie Esc, um den Vorgang abzubrechen.</value>
   <data name="WorkspaceTrust.Prompt.Caption" xml:space="preserve">
     <value>Vertrauen Sie den Autoren dieses Ordners?</value>
   </data>
+  <data name="WorkspaceTrust.Prompt.FolderText" xml:space="preserve">
+    <value>OpenDevelop öffnet gleich den Ordner:
+
+{0}
+
+Sprachserver und Terminals können Code ausführen, der sich in diesem Ordner befindet. Im eingeschränkten Modus werden seine Dateien nur mit einfacher Syntaxhervorhebung geöffnet, und es wird kein Terminal darin gestartet.
+
+Vertrauen Sie dem Ordner nur, wenn Sie wissen, woher er stammt.</value>
+  </data>
   <data name="WorkspaceTrust.Prompt.Text" xml:space="preserve">
     <value>OpenDevelop öffnet gleich eine Projektmappe aus:
 

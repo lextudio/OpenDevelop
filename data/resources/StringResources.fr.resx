@@ -11846,6 +11846,15 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
   <data name="WorkspaceTrust.Prompt.Caption" xml:space="preserve">
     <value>Faites-vous confiance aux auteurs de ce dossier ?</value>
   </data>
+  <data name="WorkspaceTrust.Prompt.FolderText" xml:space="preserve">
+    <value>OpenDevelop s'apprête à ouvrir le dossier :
+
+{0}
+
+Les serveurs de langage et les terminaux peuvent exécuter du code se trouvant dans ce dossier. En mode restreint, ses fichiers s'ouvrent avec une coloration syntaxique de base uniquement, et aucun terminal n'y démarre.
+
+N'approuvez le dossier que si vous savez d'où il provient.</value>
+  </data>
   <data name="WorkspaceTrust.Prompt.Text" xml:space="preserve">
     <value>OpenDevelop s'apprête à ouvrir une solution depuis :
 

@@ -43,6 +43,9 @@ namespace ICSharpCode.Core
 		/// <summary>Whether solutions, and with them MSBuild, NuGet and Roslyn, are available.</summary>
 		public static bool SupportsProjects => Current == null;
 
+		/// <summary>Whether a folder can be opened: in OpenDevelop, and in a product with the part "folders".</summary>
+		public static bool SupportsFolders => Current == null || Current.HasPart("folders");
+
 		public string Id { get; private set; }
 		public string Name { get; private set; }
 		public string Version { get; private set; }
@@ -85,8 +88,8 @@ namespace ICSharpCode.Core
 				if (!Regex.IsMatch(id, @"^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$"))
 					throw new InvalidDataException(name + ": \"id\" must be a reverse DNS name such as com.example.product.");
 				string workspace = Optional(root, "workspace") ?? "none";
-				if (workspace != "none")
-					throw new InvalidDataException(name + ": this host supports only \"workspace\": \"none\".");
+				if (workspace is not ("none" or "folder"))
+					throw new InvalidDataException(name + ": this host supports only \"workspace\": \"none\" or \"folder\".");
 				string updates = Optional(root, "updates");
 				if (updates != null && !(Uri.TryCreate(updates, UriKind.Absolute, out Uri parsed) && parsed.Scheme == Uri.UriSchemeHttps))
 					throw new InvalidDataException(name + ": \"updates\" must be an https address.");
@@ -94,6 +97,11 @@ namespace ICSharpCode.Core
 				string unknown = parts.FirstOrDefault(p => !ShellProductParts.IsKnown(p));
 				if (unknown != null)
 					throw new InvalidDataException(name + ": this host has no part \"" + unknown + "\".");
+				if (parts.Contains("folders") && workspace != "folder")
+					throw new InvalidDataException(name + ": the part \"folders\" needs \"workspace\": \"folder\".");
+				// The tree opens files, and without the editor nothing can show them.
+				if (parts.Contains("folders") && !parts.Contains("editor"))
+					throw new InvalidDataException(name + ": the part \"folders\" needs the part \"editor\".");
 				List<string> extensions = Strings(root, "extensions");
 				if (extensions.Count == 0)
 					throw new InvalidDataException(name + ": \"extensions\" must name at least one extension.");
@@ -139,14 +147,14 @@ namespace ICSharpCode.Core
 		/// <summary>Whether an add-in found in the product's folders loads: the host's own, one behind an enabled part, or a listed one.</summary>
 		public bool Loads(AddIn addIn)
 			=> addIn.Manifest.Identities.Keys.Any(id => ShellProductParts.IsHost(id) || Extensions.Contains(id)
-				|| Parts.Any(part => ShellProductParts.AddInOf(part) == id))
+				|| Parts.Any(part => ShellProductParts.AddInsOf(part).Contains(id)))
 				|| (UserExtensions && !addIn.IsPreinstalled);
 
-		/// <summary>Whether an item contributed to the add-in tree is part of the product. Only the host's own UI is ever left out.</summary>
+		/// <summary>Whether an item contributed to the add-in tree is part of the product. Only UI of the host and of the parts' add-ins is ever left out.</summary>
 		public bool Shows(AddIn addIn, string path, string id)
-			=> !addIn.Manifest.Identities.Keys.Any(ShellProductParts.IsHost)
+			=> !ShellProductParts.NeedsProjects(id) && (!addIn.Manifest.Identities.Keys.Any(ShellProductParts.IsHost)
 				|| !ShellProductParts.IsHostUI(path)
-				|| ShellProductParts.Shows(Parts, path + "/" + id);
+				|| ShellProductParts.Shows(Parts, path + "/" + id));
 	}
 
 	/// <summary>What each part of the standard is in this host: the only place that maps part names to add-in tree paths.</summary>
@@ -154,6 +162,8 @@ namespace ICSharpCode.Core
 	{
 		const string Menu = "/SharpDevelop/Workbench/MainMenu";
 		const string Options = "/SharpDevelop/Dialogs/OptionsDialog";
+		const string EditorMenu = "/SharpDevelop/ViewContent/TextEditor/ContextMenu";
+		const string FolderTree = "/SharpDevelop/Pads/ProjectBrowser/ContextMenu";
 
 		// The items of the host's UI every product has.
 		static readonly string[] always = {
@@ -174,6 +184,32 @@ namespace ICSharpCode.Core
 				"/SharpDevelop/Pads/CompilerMessageView/",
 			},
 			["terminal"] = Array.Empty<string>(),
+			["editor"] = new[] {
+				Menu + "/File/New", Menu + "/File/New/NewFile", Menu + "/File/Open", Menu + "/File/Open/OpenFile",
+				Menu + "/File/Close", Menu + "/File/Close/CloseFile",
+				Menu + "/File/ReloadSeparator", Menu + "/File/Reloadfile",
+				Menu + "/File/SaveSeparator", Menu + "/File/Save", Menu + "/File/SaveAs", Menu + "/File/SaveAll",
+				Menu + "/File/RecentSeparator", Menu + "/File/RecentFiles", Menu + "/File/RecentFiles/", Menu + "/File/ExitSeparator",
+				Menu + "/Edit", Menu + "/Edit/Undo", Menu + "/Edit/Redo", Menu + "/Edit/Separator1",
+				Menu + "/Edit/Cut", Menu + "/Edit/Copy", Menu + "/Edit/Paste", Menu + "/Edit/Delete", Menu + "/Edit/Separator2",
+				Menu + "/Edit/SelectAll", Menu + "/Edit/FormatSeparator",
+				Menu + "/Edit/Format", Menu + "/Edit/Format/Comment", Menu + "/Edit/Format/Separator4",
+				Menu + "/Search", Menu + "/Search/SearchSeparator", Menu + "/Search/ICSharpCode.SharpDevelop.Editor.Commands.GotoLineNumber",
+				Menu + "/Window/NextWindow", Menu + "/Window/PrevWindow", Menu + "/Window/NxtPrvSeparator", Menu + "/Window/KeepTabOpen", Menu + "/Window/CloseAll",
+				Menu + "/Window/ICSharpCode.SharpDevelop.Commands.OpenDocumentsMenuAnchor", Menu + "/Window/WindowLayoutSeparator",
+				"/SharpDevelop/Workbench/OpenFileTab/", "/SharpDevelop/Workbench/DisplayBindings/AutoDetect", "/SharpDevelop/Workbench/DisplayBindings/ShellExecute",
+				"/SharpDevelop/ViewContent/AvalonEdit/ContextMenu/DefaultEditor",
+				EditorMenu + "/Cut", EditorMenu + "/Copy", EditorMenu + "/Paste", EditorMenu + "/Delete", EditorMenu + "/Separator1", EditorMenu + "/Comment",
+				"/SharpDevelop/Workbench/Pads/SearchResults", "/SharpDevelop/Pads/SearchResultPad/",
+				Options + "/TextEditorOptions", Options + "/TextEditorOptions/", Options + "/UIOptions/LoadSave",
+			},
+			["folders"] = new[] {
+				Menu + "/File/Open/FolderWorkspace", Menu + "/File/Close/FolderWorkspace",
+				Menu + "/Tools", Menu + "/Tools/WorkspaceTrust",
+				"/SharpDevelop/Workbench/Pads/ProjectBrowser",
+				FolderTree + "/FileNode/OpenItems", FolderTree + "/FileNode/Separator1", FolderTree + "/FileNode/EditItems",
+				FolderTree + "/Common/Open/", FolderTree + "/Common/Edit/CopyPath",
+			},
 		};
 
 		// Host UI is hidden unless a part shows it. Everything else the host contributes (services, conditions, icons) is not UI.
@@ -183,14 +219,26 @@ namespace ICSharpCode.Core
 			"/SharpDevelop/ViewContent", "/SharpDevelop/EntityContextMenu", "/OpenDevelop/Extensibility/Startup",
 		};
 
+		// Commands of the editor's add-in that query the types of a project.
+		static readonly HashSet<string> needProjects = new HashSet<string>(StringComparer.Ordinal) {
+			"ICSharpCode.AvalonEdit.AddIn.ContextActions.FindDerivedClassesOrOverrides",
+			"ICSharpCode.AvalonEdit.AddIn.ContextActions.FindBaseClassesOrMembers",
+		};
+
+		public static bool NeedsProjects(string id) => needProjects.Contains(id);
+
 		public static bool IsKnown(string part) => parts.ContainsKey(part);
 
 		/// <summary>The identities of the host's three manifests.</summary>
 		public static bool IsHost(string identity)
 			=> identity == "SharpDevelop" || identity == "OpenDevelop.Shell" || identity == "OpenDevelop.Workbench";
 
-		/// <summary>The add-in that provides a part, or null when the host itself does.</summary>
-		public static string AddInOf(string part) => part == "terminal" ? "OpenDevelop.Terminal" : null;
+		/// <summary>The add-ins that provide a part; none when the host itself does.</summary>
+		public static string[] AddInsOf(string part) => part switch {
+			"terminal" => new[] { "OpenDevelop.Terminal" },
+			"editor" => new[] { "ICSharpCode.AvalonEdit", "ICSharpCode.SearchAndReplace" },
+			_ => Array.Empty<string>()
+		};
 
 		public static bool IsHostUI(string path)
 			=> uiRoots.Any(root => path.StartsWith(root, StringComparison.Ordinal));

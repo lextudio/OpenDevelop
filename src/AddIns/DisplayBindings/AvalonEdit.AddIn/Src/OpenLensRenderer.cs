@@ -18,6 +18,7 @@ using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
 using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
+using ICSharpCode.SharpDevelop.Extensibility;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor.Search;
 using ICSharpCode.SharpDevelop.LanguageServices;
@@ -98,6 +99,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		readonly string fileName;
 		readonly DocumentId documentId;
 		readonly OpenLensProviderRegistry registry;
+		// The file is in no project: only extensions' taggers and CodeLens providers are asked.
+		readonly bool extensionsOnly;
 		readonly List<(int Offset, int Length)> pendingEdits = new();
 
 		// Cache of resolved items, keyed by (AnchorId, LensId) - survives across discovery passes so
@@ -147,8 +150,9 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		int resolutionsCancelledCount;
 		int cacheHitCount;
 
-		OpenLensRenderer(TextDocument document, TextView textView, string fileName, OpenLensProviderRegistry registry)
+		OpenLensRenderer(TextDocument document, TextView textView, string fileName, OpenLensProviderRegistry registry, bool extensionsOnly)
 		{
+			this.extensionsOnly = extensionsOnly;
 			this.document = document;
 			this.textView = textView;
 			dispatcher = textView.Dispatcher;
@@ -209,21 +213,17 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		{
 			if (!CodeEditorOptions.Instance.EnableOpenLens)
 				return null;
-			// No real language-service document can ever back a file outside any open project (e.g.
-			// ILSpy's decompiled "ilspy://..." documents, ILSpyParser.cs/ILSpyDisplayBinding.cs's own
-			// synthetic scheme - or any other standalone file opened outside a project) - anchor
-			// discovery would just query a language service for a document it never registered.
-			// Today that happens to no-op harmlessly (CSharpVBLanguageService.GetOrLoadDocumentAsync
-			// returns null for an unregistered DocumentId, so GetDocumentOutlineAsync returns an empty
-			// list and no anchors/lenses ever render) rather than throw, but that's incidental, not a
-			// guarantee every current or future IOpenLensAnchorProvider honors - skip constructing the
-			// renderer at all rather than relying on every provider's own null-handling.
-			if (SD.ProjectService.FindProjectContainingFile(FileName.Create(fileName)) == null)
+			// No real language-service document can ever back a file outside any open project, so the language
+			// service is not asked about one. A file on disk (of an open folder, or on its own) still shows the
+			// lenses of extensions, such as those of a Dockerfile. ILSpy's decompiled "ilspy://..." documents,
+			// ILSpyParser.cs/ILSpyDisplayBinding.cs's own synthetic scheme, get no renderer at all.
+			bool inProject = SD.ProjectService.FindProjectContainingFile(FileName.Create(fileName)) != null;
+			if (!inProject && !System.IO.File.Exists(fileName))
 				return null;
 			var registry = SD.GetService<OpenLensProviderRegistry>();
 			if (registry == null)
 				return null;
-			return new OpenLensRenderer(document, textView, fileName, registry);
+			return new OpenLensRenderer(document, textView, fileName, registry, extensionsOnly: !inProject);
 		}
 
 		OpenLensDocumentContext CreateContext()
@@ -315,10 +315,10 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			long trustEpoch = WorkspaceTrust.CaptureEpoch();
 			var context = CreateContext();
 			var registeredLanguage = SD.GetService<LanguageServiceRegistry>();
-			if (registeredLanguage != null && registeredLanguage.TryGetService(fileName, out var languageService))
+			if (!extensionsOnly && registeredLanguage != null && registeredLanguage.TryGetService(fileName, out var languageService))
 				await languageService.UpsertDocumentAsync(documentId, document.Text, cancellationToken);
 
-			var anchorProviders = registry.GetAnchorProviders(context);
+			var anchorProviders = registry.GetAnchorProviders(context).Where(p => !extensionsOnly || p is ExtensionTextViewTagger);
 			var discovered = new List<OpenLensAnchor>();
 			foreach (var anchorProvider in anchorProviders) {
 				cancellationToken.ThrowIfCancellationRequested();
@@ -368,7 +368,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			// doc §16 "Provider-specific options are contributed by their AddIns" - a disabled
 			// provider's items are dropped before composition, same as a disabled language Binding
 			// already removes its anchors via LanguageServiceRegistry.
-			var providers = registry.GetProviders(context).Where(p => CodeEditorOptions.Instance.IsOpenLensProviderEnabled(p.Id)).ToArray();
+			var providers = registry.GetProviders(context).Where(p => (!extensionsOnly || p is ExtensionCodeLensProvider) && CodeEditorOptions.Instance.IsOpenLensProviderEnabled(p.Id)).ToArray();
 			providersById = providers.ToDictionary(p => p.Id);
 
 			// Every provider runs at once, and each one's items are shown as soon as it returns: a slow provider (one that

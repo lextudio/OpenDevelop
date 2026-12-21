@@ -245,6 +245,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		{
 			if (ShellProduct.SupportsProjects)
 				StartProjectSupport();
+			else if (ShellProduct.SupportsFolders)
+				projectFilesMonitor ??= new ICSharpCode.SharpDevelop.Project.ProjectFilesMonitor();
 			foreach (ICommand command in AddInTree.BuildItems<ICommand>("/OpenDevelop/Extensibility/Startup", null, false)) {
 				try {
 					command.Execute(null);
@@ -329,8 +331,10 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					LoggingService.Info("Open file " + file);
 					try {
 						var fullFileName = FileName.Create(Path.GetFullPath(file));
-						if (SD.ProjectService.IsSolutionOrProjectFile(fullFileName))
+						if (ShellProduct.SupportsProjects && SD.ProjectService.IsSolutionOrProjectFile(fullFileName))
 							await SD.ProjectService.OpenSolutionOrProjectAsync(fullFileName);
+						else if (ShellProduct.SupportsFolders && ICSharpCode.SharpDevelop.Project.FolderWorkspace.CanOpen(fullFileName))
+							ICSharpCode.SharpDevelop.Project.FolderWorkspace.Open(fullFileName);
 						else
 							SD.FileService.OpenFile(FileName.Create(fullFileName));
 					} catch (Exception e) {

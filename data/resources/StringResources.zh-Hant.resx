@@ -11651,6 +11651,15 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="WorkspaceTrust.Prompt.Caption" xml:space="preserve">
     <value>您信任此資料夾的作者嗎？</value>
   </data>
+  <data name="WorkspaceTrust.Prompt.FolderText" xml:space="preserve">
+    <value>OpenDevelop 即將開啟以下資料夾：
+
+{0}
+
+語言伺服器和終端機可能執行此資料夾中的程式碼。在受限模式下，其中的檔案只以基本語法醒目提示開啟，也不會在其中啟動終端機。
+
+只有在確認此資料夾來源可靠時才選擇信任。</value>
+  </data>
   <data name="WorkspaceTrust.Prompt.Text" xml:space="preserve">
     <value>OpenDevelop 即將開啟位於以下位置的解決方案：
 

@@ -11869,6 +11869,15 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="WorkspaceTrust.Prompt.Caption" xml:space="preserve">
     <value>Ti fidi degli autori di questa cartella?</value>
   </data>
+  <data name="WorkspaceTrust.Prompt.FolderText" xml:space="preserve">
+    <value>OpenDevelop sta per aprire la cartella:
+
+{0}
+
+I server di linguaggio e i terminali possono eseguire codice presente in questa cartella. In modalità con restrizioni i suoi file si aprono solo con l'evidenziazione della sintassi di base e non vi viene avviato alcun terminale.
+
+Considera attendibile la cartella solo se sai da dove proviene.</value>
+  </data>
   <data name="WorkspaceTrust.Prompt.Text" xml:space="preserve">
     <value>OpenDevelop sta per aprire una soluzione da:
 

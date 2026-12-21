@@ -31,7 +31,12 @@ namespace ICSharpCode.SharpDevelop
 					trustable.Add(parent);
 			}
 
-			string text = string.Format(WorkspaceTrust.Text("WorkspaceTrust.Prompt.Text",
+			// A product without projects has no builds, designers or tests to warn about.
+			string text = string.Format(!ShellProduct.SupportsProjects ? WorkspaceTrust.Text("WorkspaceTrust.Prompt.FolderText",
+				"OpenDevelop is about to open the folder:\n\n{0}\n\n"
+				+ "Language servers and terminals can run code that lives in this folder. In Restricted Mode its files open with "
+				+ "basic syntax highlighting only, and no terminal starts in it.\n\n"
+				+ "Trust the folder only if you know where it came from.") : WorkspaceTrust.Text("WorkspaceTrust.Prompt.Text",
 				"OpenDevelop is about to open a solution from:\n\n{0}\n\n"
 				+ "Build tools, analyzers, designers, debuggers and test hosts can run code that lives in this folder. "
 				+ "In Restricted Mode OpenDevelop is a text editor with basic syntax highlighting for this solution: "

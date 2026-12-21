@@ -116,6 +116,10 @@ function Copy-AddIn([string] $source, [string] $relative) {
 # The add-ins: the host's three manifests, the ones behind parts, and the product's own.
 Get-ChildItem (Join-Path $applicationRoot 'AddIns') -Filter *.addin -File | ForEach-Object { Copy-Into $_.FullName "AddIns/$($_.Name)" }
 if ($parts -contains 'terminal') { Copy-AddIn (Join-Path $applicationRoot 'AddIns/Misc/Terminal') 'AddIns/Terminal' }
+if ($parts -contains 'editor') {
+	Copy-AddIn (Join-Path $applicationRoot 'AddIns/DisplayBindings/AvalonEdit') 'AddIns/AvalonEdit'
+	Copy-AddIn (Join-Path $applicationRoot 'AddIns/Misc/SearchAndReplace') 'AddIns/SearchAndReplace'
+}
 $listed = [Collections.Generic.HashSet[string]]::new([string[]] $definition['extensions'])
 foreach ($folder in $Extension) {
 	$manifest = @(Get-ChildItem $folder -Filter *.addin -File)

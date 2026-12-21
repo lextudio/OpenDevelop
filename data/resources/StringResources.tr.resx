@@ -11861,6 +11861,15 @@ Bu işlemi iptal etmek için Esc'ye basın.</value>
   <data name="WorkspaceTrust.Prompt.Caption" xml:space="preserve">
     <value>Bu klasörün yazarlarına güveniyor musunuz?</value>
   </data>
+  <data name="WorkspaceTrust.Prompt.FolderText" xml:space="preserve">
+    <value>OpenDevelop şu klasörü açmak üzere:
+
+{0}
+
+Dil sunucuları ve terminaller bu klasördeki kodu çalıştırabilir. Kısıtlı Modda dosyaları yalnızca temel söz dizimi vurgulamasıyla açılır ve içinde terminal başlatılmaz.
+
+Klasöre yalnızca nereden geldiğini biliyorsanız güvenin.</value>
+  </data>
   <data name="WorkspaceTrust.Prompt.Text" xml:space="preserve">
     <value>OpenDevelop şuradan bir çözüm açmak üzere:
 

@@ -11860,6 +11860,15 @@ Az Esc megnyomásával megszakítja a műveletet.</value>
   <data name="WorkspaceTrust.Prompt.Caption" xml:space="preserve">
     <value>Megbízik ennek a mappának a szerzőiben?</value>
   </data>
+  <data name="WorkspaceTrust.Prompt.FolderText" xml:space="preserve">
+    <value>Az OpenDevelop a következő mappát készül megnyitni:
+
+{0}
+
+A nyelvi kiszolgálók és a terminálok futtathatják a mappában lévő kódot. Korlátozott módban a fájljai csak alapvető szintaxiskiemeléssel nyílnak meg, és nem indul benne terminál.
+
+Csak akkor bízzon meg a mappában, ha tudja, honnan származik.</value>
+  </data>
   <data name="WorkspaceTrust.Prompt.Text" xml:space="preserve">
     <value>Az OpenDevelop egy megoldást készül megnyitni innen:
 

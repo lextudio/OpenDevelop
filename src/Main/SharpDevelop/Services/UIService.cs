@@ -41,6 +41,11 @@ namespace ICSharpCode.SharpDevelop
 
 		public FileTemplateResult ShowNewFileDialog(IProject project, DirectoryName directory, IEnumerable<TemplateCategory> templates)
 		{
+			// A Keystone Shell product ships no templates: New File is an empty document to save somewhere.
+			if (!ShellProduct.SupportsProjects) {
+				SD.FileService.NewFile("Untitled.txt", string.Empty);
+				return null;
+			}
 			var targetDirectory = directory?.ToString();
 			if (string.IsNullOrWhiteSpace(targetDirectory)) {
 				targetDirectory = SD.ProjectService.CurrentSolution?.Directory.ToString()

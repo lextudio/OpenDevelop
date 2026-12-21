@@ -16,6 +16,7 @@ using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Dom;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Project;
+using ICSharpCode.SharpDevelop.Project.Commands;
 using ICSharpCode.ILSpy.Util;
 using ICSharpCode.ILSpy.ViewModels;
 
@@ -116,12 +117,22 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     public bool IsFolderView {
         get => isFolderView;
         private set {
-            if (SetProperty(ref isFolderView, value))
+            if (SetProperty(ref isFolderView, value)) {
                 OnPropertyChanged(nameof(ShowAllFilesVisibility));
+                OnPropertyChanged(nameof(OpenFolderVisibility));
+            }
         }
     }
 
-    public Visibility ShowAllFilesVisibility => isFolderView ? Visibility.Collapsed : Visibility.Visible;
+    public Visibility ShowAllFilesVisibility => isFolderView || !ShellProduct.SupportsProjects ? Visibility.Collapsed : Visibility.Visible;
+
+    /// <summary>What only solutions and the Properties pad need: absent in a Keystone Shell product.</summary>
+    public Visibility ProjectsVisibility => ShellProduct.SupportsProjects ? Visibility.Visible : Visibility.Collapsed;
+
+    /// <summary>A product starts with an empty tree, which offers to open a folder; the IDE has its start page for that.</summary>
+    public Visibility OpenFolderVisibility => ShellProduct.SupportsProjects || isFolderView ? Visibility.Collapsed : Visibility.Visible;
+
+    public ICommand OpenFolderCommand { get; } = new DelegateCommand(OpenFolderWorkspace.ChooseAndOpen);
     
     public ImageSource PropertiesIcon { get; } = PresentationResourceService.GetBitmapSource("Icons.16x16.PropertiesIcon");
     
@@ -510,6 +521,12 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     private void UpdateView(bool folderView)
     {
         IsFolderView = folderView;
+        // A Keystone Shell product has folders only.
+        if (!ShellProduct.SupportsProjects) {
+            Title = ResourceService.GetString("ProjectBrowser.FolderView");
+            CommandManager.InvalidateRequerySuggested();
+            return;
+        }
         string title = ResourceService.GetString("ProjectBrowser.PadTitle");
         Title = folderView ? string.Format(ResourceService.GetString("ProjectBrowser.FolderViewTitle"), title) : title;
         CommandManager.InvalidateRequerySuggested();

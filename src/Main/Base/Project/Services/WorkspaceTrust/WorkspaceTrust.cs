@@ -130,15 +130,17 @@ namespace ICSharpCode.SharpDevelop
 
 		/// <summary>
 		/// A UI string from the resource files (StringResources*.resx), or <paramref name="english"/> when the resource
-		/// service is not running (unit tests, tools) or has no such key.
+		/// service is not running (unit tests, tools) or has no such key. A Keystone Shell product puts its own name in it.
 		/// </summary>
 		public static string Text(string key, string english)
 		{
+			string text;
 			try {
-				return ResourceService.GetString(key) ?? english;
+				text = ResourceService.GetString(key) ?? english;
 			} catch (Exception) {
-				return english;
+				text = english;
 			}
+			return ShellProduct.Current == null ? text : text.Replace("OpenDevelop", ShellProduct.DisplayName);
 		}
 
 		static string DenialKey(TrustCapability capability) => "WorkspaceTrust.Denied." + capability switch {

@@ -12399,6 +12399,15 @@ Every translation is marked to be checked by you.</value>
   <data name="WorkspaceTrust.Prompt.Caption" xml:space="preserve">
     <value>Do you trust the authors of this folder?</value>
   </data>
+  <data name="WorkspaceTrust.Prompt.FolderText" xml:space="preserve">
+    <value>OpenDevelop is about to open the folder:
+
+{0}
+
+Language servers and terminals can run code that lives in this folder. In Restricted Mode its files open with basic syntax highlighting only, and no terminal starts in it.
+
+Trust the folder only if you know where it came from.</value>
+  </data>
   <data name="WorkspaceTrust.Prompt.Text" xml:space="preserve">
     <value>OpenDevelop is about to open a solution from:
 

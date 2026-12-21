@@ -80,7 +80,10 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			ItemId = "FolderWorkspace",
 		};
 
-		protected override void Run(IClientContext context)
+		protected override void Run(IClientContext context) => ChooseAndOpen();
+
+		/// <summary>Asks for a folder and opens it.</summary>
+		public static void ChooseAndOpen()
 		{
 			string folder;
 			if (TestMode.IsActive) {

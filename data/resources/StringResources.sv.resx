@@ -11863,6 +11863,15 @@ Tryck på Esc för att avbryta åtgärden.</value>
   <data name="WorkspaceTrust.Prompt.Caption" xml:space="preserve">
     <value>Litar du på upphovsmännen till den här mappen?</value>
   </data>
+  <data name="WorkspaceTrust.Prompt.FolderText" xml:space="preserve">
+    <value>OpenDevelop ska öppna mappen:
+
+{0}
+
+Språkservrar och terminaler kan köra kod som finns i den här mappen. I begränsat läge öppnas dess filer endast med enkel syntaxmarkering och ingen terminal startas i den.
+
+Lita på mappen endast om du vet var den kommer ifrån.</value>
+  </data>
   <data name="WorkspaceTrust.Prompt.Text" xml:space="preserve">
     <value>OpenDevelop ska öppna en samling från:
 

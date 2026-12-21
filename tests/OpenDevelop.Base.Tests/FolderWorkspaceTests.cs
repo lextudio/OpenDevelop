@@ -27,6 +27,25 @@ public sealed class FolderWorkspaceTests
     }
 
     [Fact]
+    public void EnumerateFiles_ListsWhatTheFolderViewShows()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "folder-files-" + Guid.NewGuid().ToString("N"));
+        foreach (string file in new[] { "Dockerfile", ".env", "src/app.js", ".git/config", "node_modules/a/index.js", "src/node_modules/b.js" }) {
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(root, file))!);
+            File.WriteAllText(Path.Combine(root, file), "");
+        }
+        try {
+            // A link back to the root would never end.
+            if (!OperatingSystem.IsWindows())
+                Directory.CreateSymbolicLink(Path.Combine(root, "loop"), root);
+            Assert.Equal([".env", "Dockerfile", "src/app.js"],
+                FolderWorkspace.EnumerateFiles(root).Select(f => Path.GetRelativePath(root, f).Replace('\\', '/')).Where(f => f != "loop").Order(StringComparer.Ordinal));
+        } finally {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
     public void SymlinkInsideWorkspaceRemainsAWorkspaceDocument()
     {
         if (OperatingSystem.IsWindows()) return;

@@ -11866,6 +11866,15 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="WorkspaceTrust.Prompt.Caption" xml:space="preserve">
     <value>このフォルダーの作成者を信頼しますか?</value>
   </data>
+  <data name="WorkspaceTrust.Prompt.FolderText" xml:space="preserve">
+    <value>OpenDevelop は次のフォルダーを開こうとしています:
+
+{0}
+
+言語サーバーとターミナルは、このフォルダーにあるコードを実行できます。制限モードでは、フォルダー内のファイルは基本的な構文強調表示のみで開かれ、ターミナルは起動しません。
+
+出どころを把握しているフォルダーのみを信頼してください。</value>
+  </data>
   <data name="WorkspaceTrust.Prompt.Text" xml:space="preserve">
     <value>OpenDevelop は次の場所からソリューションを開こうとしています:
 

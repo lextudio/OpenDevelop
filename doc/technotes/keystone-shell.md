@@ -5,7 +5,7 @@ Status: **standard, draft 2 (2026-12-21), partly implemented**; "Keystone Shell"
 
 | | State |
 |---|---|
-| Host: product file, branding, own folders, part filter | Done for the parts `options`, `themes`, `output`, `terminal` and `workspace: none` |
+| Host: product file, branding, own folders, part filter | Done for the parts `options`, `themes`, `output`, `terminal`, `editor`, `folders`, and for `workspace` `none` and `folder` |
 | Packing: `build/pack-shell-product.ps1` | Done for macOS arm64 (`.app` with its own .NET). Written for the other platforms, not tried there |
 | Addin SDK kind `ShellProduct`, `VerifyShellProduct`, host package | Not started |
 | `IsPartAvailableAsync`, the other parts | Not started |
@@ -55,8 +55,8 @@ the host is OpenDevelop, exactly as today.
   "version": "1.0.0",
   "publisher": "LeXtudio",
   "icon": "product.png",
-  "workspace": "none",
-  "parts": [ "terminal", "options", "themes" ],
+  "workspace": "folder",
+  "parts": [ "editor", "folders", "terminal", "options", "themes" ],
   "extensions": [ "ICSharpCode.ContainerManager" ],
   "userExtensions": false,
   "updates": "https://api.github.com/repos/OWNER/REPO/releases/latest"
@@ -68,7 +68,7 @@ the host is OpenDevelop, exactly as today.
 | `schema` | yes | The host refuses a number it does not know, with a message that names the product |
 | `id` | yes | Reverse DNS. Settings folder, single-instance identity and bundle identifier derive from it, so it never changes |
 | `name`, `version`, `publisher`, `icon` | yes | Title bar, macOS menu, message boxes, About, `Shell().GetProductInfoAsync` |
-| `workspace` | no | `none` (default), `folder` or `solution`: the largest workspace the product can open. The host refuses anything but `none` for now |
+| `workspace` | no | `none` (default), `folder` or `solution`: the largest workspace the product can open. The host refuses `solution` for now |
 | `parts` | no | Default none. An unknown name, or one this host does not implement yet, stops the start with a message |
 | `extensions` | yes | Exactly the extensions that load. Anything else found in the folder is ignored and logged |
 | `userExtensions` | no | Default false. True enables the AddIn Manager for the user's own add-ins |
@@ -85,14 +85,16 @@ A `layout.xml` beside it is the first window layout, in the format of `data/layo
 | `themes` | The theme choice; without it the product follows the system | |
 | `terminal` | The Terminal pad and `OpenTerminalAsync` | |
 | `output` | The Output pad and output channels | |
-| `editor` | Text documents: File > New, Open, Save, the Edit menu, search in a file | |
+| `editor` | Text documents: File > New, Open, Save, the Edit, Format and Search menus, find and replace | |
 | `properties` | The Properties pad | |
 | `errors` | The Error List and Task List | |
-| `folders` | Open Folder and the folder tree | `folder` |
+| `folders` | Open Folder, the Folder View and Workspace Trust. Needs the part `editor` | `folder` |
 | `projects` | Solutions, the Projects pad, Build, NuGet | `solution` |
 | `debugger` | Debug menu, breakpoints, debugger pads | `folder` |
 
 A menu with no items is not shown. An extension's own menu items appear whenever the menu's top level exists.
+
+Files and folders on a product's command line open at start, a folder only with the part `folders`.
 
 **Capabilities.** An extension that uses an absent part gets `ExtensibilityUnavailableException` with the part's name, never a
 silent no-op. Keystone gains one query, `Extensibility.Shell().IsPartAvailableAsync(part)`, so that it can hide a button instead.
@@ -146,7 +148,8 @@ A product conforms when these pass on each platform it ships. The SDK provides t
 - `ShellProduct` (ICSharpCode.Core) reads and checks the product file; `ShellProduct.Current` is null in OpenDevelop, and every
   difference in the host is behind that or `ShellProduct.SupportsProjects`.
 - `ShellProductParts` maps parts to add-in tree paths. `AddInTree` skips add-ins the product does not load and codons it does not
-  show. Only the three add-ins of the host itself are filtered: what an extension adds is its own business.
+  show. Only the three add-ins of the host itself are filtered: what an extension adds is its own business. A part may stand for add-ins
+  of its own (`AddInsOf`): `editor` loads the AvalonEdit and Search & Replace add-ins, without their commands that query a project's types.
 - Two sources bypass the add-in tree: tool panes exported through MEF (`DockWorkspace.LoadProductPanes`) and `data/layouts/*.xml`,
   which the packing script replaces with the product's `layout.xml`.
 - **Size comes from what never loads.** .NET loads an assembly when a method that uses it is compiled, so a host without projects
@@ -172,7 +175,8 @@ Container Manager on macOS arm64. "Compressed" is `xz -6` of the whole folder; t
 |---|---|---|---|
 | OpenDevelop.app | 922 MB | 377 MB (rc7 DMG) | not included |
 | The same, trimmed by hand to the two add-ins | 445 MB | 124 MB | not included |
-| **Keystone Shell product** | **180 MB** | **47 MB** (DMG 58 MB) | included |
+| **Keystone Shell product**, parts `terminal`, `options`, `themes` | **180 MB** | **47 MB** (DMG 58 MB) | included |
+| **The same with `editor` and `folders`** | **191 MB** | **49 MB** | included |
 | A separate WPF app around the same view (prototype, since removed) | 168 MB | 42 MB | included |
 
 About 24 MB of the 47 is the .NET runtime. Nothing is trimmed inside an assembly: the host finds types by name from manifests and

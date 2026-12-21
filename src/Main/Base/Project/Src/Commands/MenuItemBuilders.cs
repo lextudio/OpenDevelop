@@ -217,9 +217,13 @@ namespace ICSharpCode.SharpDevelop.Commands
 
 		protected abstract string Category { get; }
 
+		// The tree of a Keystone Shell product shows folders and no projects.
+		static string TitleOf(PadDescriptor pad)
+			=> !ShellProduct.SupportsProjects && pad.Id == "ProjectBrowser" ? StringParser.Parse("${res:ProjectBrowser.FolderView}") : pad.Title;
+
 		protected override IReadOnlyList<DynamicMenuItem> CreateMenuItems(IClientContext context)
 			=> SD.Workbench.PadContentCollection.Where(pad => pad.Category == Category)
-				.Select(pad => new DynamicMenuCommand(pad.Title, (_, _) => SD.MainThread.InvokeAsync(pad.BringPadToFront)) {
+				.Select(pad => new DynamicMenuCommand(TitleOf(pad), (_, _) => SD.MainThread.InvokeAsync(pad.BringPadToFront)) {
 					Icon = pad.Icon,
 					// Registered with or without a shortcut: an override can give the pad one.
 					ShortcutText = KeyBindingService.Default.Register(SD.Workbench.MainWindow, CommandKey.ForPad(pad.Id, pad.Class), pad,

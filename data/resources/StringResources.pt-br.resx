@@ -11838,6 +11838,15 @@ Pressione Esc para cancelar esta operação.</value>
   <data name="WorkspaceTrust.Prompt.Caption" xml:space="preserve">
     <value>Você confia nos autores desta pasta?</value>
   </data>
+  <data name="WorkspaceTrust.Prompt.FolderText" xml:space="preserve">
+    <value>O OpenDevelop está prestes a abrir a pasta:
+
+{0}
+
+Servidores de linguagem e terminais podem executar código que está nesta pasta. No Modo Restrito, os arquivos dela são abertos somente com realce de sintaxe básico e nenhum terminal é iniciado nela.
+
+Confie na pasta somente se você souber de onde ela veio.</value>
+  </data>
   <data name="WorkspaceTrust.Prompt.Text" xml:space="preserve">
     <value>O OpenDevelop está prestes a abrir uma solução de:
 

@@ -11856,6 +11856,15 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="WorkspaceTrust.Prompt.Caption" xml:space="preserve">
     <value>Вы доверяете авторам этой папки?</value>
   </data>
+  <data name="WorkspaceTrust.Prompt.FolderText" xml:space="preserve">
+    <value>OpenDevelop собирается открыть папку:
+
+{0}
+
+Языковые серверы и терминалы могут выполнять код, находящийся в этой папке. В ограниченном режиме её файлы открываются только с базовой подсветкой синтаксиса, а терминалы в ней не запускаются.
+
+Доверяйте папке, только если знаете, откуда она взялась.</value>
+  </data>
   <data name="WorkspaceTrust.Prompt.Text" xml:space="preserve">
     <value>OpenDevelop собирается открыть решение из:
 

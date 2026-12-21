@@ -46,10 +46,10 @@
         <ToolBar Grid.Row="0" ToolBarTray.IsLocked="True" KeyboardNavigation.TabNavigation="None">
             <!-- Switch Views first, as in Visual Studio's Solution Explorer: solution or Folder View. -->
             <Button x:Name="switchViewsButton" Command="{Binding SwitchViewsCommand}" CommandParameter="{Binding RelativeSource={RelativeSource Self}}"
-                    ToolTip="{core:Localize ProjectBrowser.Toolbar.SwitchViews}" Padding="3"><Image Width="16" Height="16" Source="{Binding SwitchViewsIcon}" /></Button>
-            <Separator />
-            <Button Command="{Binding ShowPropertiesCommand}" ToolTip="{core:Localize ProjectBrowser.Toolbar.Properties}" Padding="3"><Image Width="16" Height="16" Source="{Binding PropertiesIcon}" /></Button>
-            <Separator />
+                    ToolTip="{core:Localize ProjectBrowser.Toolbar.SwitchViews}" Padding="3" Visibility="{Binding ProjectsVisibility}"><Image Width="16" Height="16" Source="{Binding SwitchViewsIcon}" /></Button>
+            <Separator Visibility="{Binding ProjectsVisibility}" />
+            <Button Command="{Binding ShowPropertiesCommand}" ToolTip="{core:Localize ProjectBrowser.Toolbar.Properties}" Padding="3" Visibility="{Binding ProjectsVisibility}"><Image Width="16" Height="16" Source="{Binding PropertiesIcon}" /></Button>
+            <Separator Visibility="{Binding ProjectsVisibility}" />
             <!-- A folder lists every file already. -->
             <ToggleButton x:Name="showAllFilesButton" IsChecked="{Binding ShowAllFiles, Mode=TwoWay}" ToolTip="{core:Localize ProjectBrowser.Toolbar.ShowAllFiles}" Padding="3"
                           Visibility="{Binding ShowAllFilesVisibility}"><Image Width="16" Height="16" Source="{Binding ShowAllFilesIcon}" /></ToggleButton>
@@ -63,6 +63,8 @@
                 <Style TargetType="TreeViewItem"><Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" /></Style>
             </controls:StickyTreeView.ItemContainerStyle>
         </controls:StickyTreeView>
+        <Button x:Name="openFolderButton" Grid.Row="1" Margin="12" Padding="12,4" HorizontalAlignment="Left" VerticalAlignment="Top"
+                Command="{Binding OpenFolderCommand}" Content="{core:Localize FolderWorkspace.Open}" Visibility="{Binding OpenFolderVisibility}" />
         <TextBlock Grid.Row="1" Margin="12" HorizontalAlignment="Left" VerticalAlignment="Top"
                    Foreground="{DynamicResource MutedForeground}" IsHitTestVisible="False" Text="{core:Localize ProjectBrowser.Loading}">
             <TextBlock.Style>

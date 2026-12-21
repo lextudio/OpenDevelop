@@ -48,6 +48,8 @@ public class ShellProductTests
 	[Theory]
 	[InlineData(""", "parts": [ "telepathy" ]""")]
 	[InlineData(""", "workspace": "solution" """)]
+	[InlineData(""", "workspace": "folder", "parts": [ "folders" ]""")]
+	[InlineData(""", "parts": [ "editor", "folders" ]""")]
 	[InlineData(""", "updates": "http://example.com/latest" """)]
 	[InlineData(""", "parts": "terminal" """)]
 	public void WhatTheHostCannotDo_IsRefused(string extra)
@@ -83,6 +85,25 @@ public class ShellProductTests
 	}
 
 	[Fact]
+	public void FoldersPart_ShowsFoldersAndNothingOfSolutions()
+	{
+		AddIn host = AddInNamed("SharpDevelop");
+		ShellProduct editor = Product(""", "parts": [ "editor" ]""");
+		ShellProduct folders = Product(""", "workspace": "folder", "parts": [ "editor", "folders" ]""");
+
+		Assert.True(editor.Shows(host, Menu + "/File", "Save"));
+		Assert.False(editor.Shows(host, Menu + "/File/Open", "FolderWorkspace"));
+		Assert.False(editor.Shows(host, "/SharpDevelop/Workbench/Pads", "ProjectBrowser"));
+		Assert.True(folders.Shows(host, Menu + "/File/Open", "FolderWorkspace"));
+		Assert.True(folders.Shows(host, "/SharpDevelop/Workbench/Pads", "ProjectBrowser"));
+		Assert.False(folders.Shows(host, Menu + "/File/Open", "Project"));
+		Assert.False(folders.Shows(host, "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ProjectNode", "UnloadProject"));
+		AddIn editorAddIn = AddInNamed("ICSharpCode.AvalonEdit");
+		Assert.False(folders.Shows(editorAddIn, Menu + "/Search", "ICSharpCode.AvalonEdit.AddIn.ContextActions.FindDerivedClassesOrOverrides"));
+		Assert.True(folders.Shows(editorAddIn, Menu + "/Search", "Find"));
+	}
+
+	[Fact]
 	public void ExtensionsOwnUI_IsAlwaysShown()
 		=> Assert.True(Product().Shows(AddInNamed("Example.Tool"), Menu + "/Build", "MyCommand"));
 
@@ -96,5 +117,7 @@ public class ShellProductTests
 		Assert.False(bare.Loads(AddInNamed("Example.Other")));
 		Assert.False(bare.Loads(AddInNamed("OpenDevelop.Terminal")));
 		Assert.True(Product(""", "parts": [ "terminal" ]""").Loads(AddInNamed("OpenDevelop.Terminal")));
+		Assert.False(bare.Loads(AddInNamed("ICSharpCode.AvalonEdit")));
+		Assert.True(Product(""", "parts": [ "editor" ]""").Loads(AddInNamed("ICSharpCode.AvalonEdit")));
 	}
 }

@@ -11855,6 +11855,15 @@ Trykk Esc for å avbryte denne operasjonen.</value>
   <data name="WorkspaceTrust.Prompt.Caption" xml:space="preserve">
     <value>Stoler du på opphavspersonene til denne mappen?</value>
   </data>
+  <data name="WorkspaceTrust.Prompt.FolderText" xml:space="preserve">
+    <value>OpenDevelop er i ferd med å åpne mappen:
+
+{0}
+
+Språkservere og terminaler kan kjøre kode som ligger i denne mappen. I begrenset modus åpnes filene bare med enkel syntaksutheving, og ingen terminal startes i den.
+
+Stol bare på mappen hvis du vet hvor den kommer fra.</value>
+  </data>
   <data name="WorkspaceTrust.Prompt.Text" xml:space="preserve">
     <value>OpenDevelop er i ferd med å åpne en løsning fra:
 

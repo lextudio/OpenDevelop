@@ -12075,6 +12075,15 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
   <data name="WorkspaceTrust.Prompt.Caption" xml:space="preserve">
     <value>Ai încredere în autorii acestui folder?</value>
   </data>
+  <data name="WorkspaceTrust.Prompt.FolderText" xml:space="preserve">
+    <value>OpenDevelop urmează să deschidă folderul:
+
+{0}
+
+Serverele de limbaj și terminalele pot rula cod din acest folder. În modul restricționat, fișierele lui se deschid doar cu evidențiere de sintaxă de bază și niciun terminal nu pornește în el.
+
+Acordă încredere folderului doar dacă știi de unde provine.</value>
+  </data>
   <data name="WorkspaceTrust.Prompt.Text" xml:space="preserve">
     <value>OpenDevelop urmează să deschidă o soluție din:
 

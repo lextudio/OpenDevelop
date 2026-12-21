@@ -11863,6 +11863,15 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   <data name="WorkspaceTrust.Prompt.Caption" xml:space="preserve">
     <value>¿Confía en los autores de esta carpeta?</value>
   </data>
+  <data name="WorkspaceTrust.Prompt.FolderText" xml:space="preserve">
+    <value>OpenDevelop va a abrir la carpeta:
+
+{0}
+
+Los servidores de lenguaje y los terminales pueden ejecutar código que se encuentra en esta carpeta. En el modo restringido, sus archivos se abren solo con resaltado de sintaxis básico y no se inicia ningún terminal en ella.
+
+Confíe en la carpeta solo si sabe de dónde procede.</value>
+  </data>
   <data name="WorkspaceTrust.Prompt.Text" xml:space="preserve">
     <value>OpenDevelop va a abrir una solución desde:
 

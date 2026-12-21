@@ -124,6 +124,8 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
         var output = OpenDevelopMefHost.ExportProvider.GetExportedValue<ICSharpCode.SharpDevelop.Gui.CompilerMessageViewViewModel>();
         if (ShellProduct.Current.HasPart("output"))
             loaded.Add(output);
+        if (ShellProduct.SupportsFolders)
+            loaded.Add(OpenDevelopMefHost.ExportProvider.GetExportedValue<ICSharpCode.SharpDevelop.Services.ProjectBrowserViewModel>());
     }
 
     /// <summary>

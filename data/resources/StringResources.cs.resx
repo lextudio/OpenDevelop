@@ -11847,6 +11847,15 @@ Esc tuto operaci zrušíte.</value>
   <data name="WorkspaceTrust.Prompt.Caption" xml:space="preserve">
     <value>Důvěřujete autorům této složky?</value>
   </data>
+  <data name="WorkspaceTrust.Prompt.FolderText" xml:space="preserve">
+    <value>OpenDevelop se chystá otevřít složku:
+
+{0}
+
+Jazykové servery a terminály mohou spouštět kód uložený v této složce. V omezeném režimu se její soubory otevírají jen se základním zvýrazňováním syntaxe a nespustí se v ní žádný terminál.
+
+Složce důvěřujte, jen pokud víte, odkud pochází.</value>
+  </data>
   <data name="WorkspaceTrust.Prompt.Text" xml:space="preserve">
     <value>OpenDevelop se chystá otevřít řešení z:
 

@@ -11861,6 +11861,15 @@ Naciśnij Esc, aby anulować tę operację.</value>
   <data name="WorkspaceTrust.Prompt.Caption" xml:space="preserve">
     <value>Czy ufasz autorom tego folderu?</value>
   </data>
+  <data name="WorkspaceTrust.Prompt.FolderText" xml:space="preserve">
+    <value>OpenDevelop zamierza otworzyć folder:
+
+{0}
+
+Serwery językowe i terminale mogą uruchamiać kod znajdujący się w tym folderze. W trybie ograniczonym jego pliki otwierają się tylko z podstawowym podświetlaniem składni i nie uruchamia się w nim żaden terminal.
+
+Ufaj folderowi tylko wtedy, gdy wiesz, skąd pochodzi.</value>
+  </data>
   <data name="WorkspaceTrust.Prompt.Text" xml:space="preserve">
     <value>OpenDevelop zamierza otworzyć rozwiązanie z:
 

@@ -11861,6 +11861,15 @@ Peruuta toiminto painamalla Esc.</value>
   <data name="WorkspaceTrust.Prompt.Caption" xml:space="preserve">
     <value>Luotatko tämän kansion tekijöihin?</value>
   </data>
+  <data name="WorkspaceTrust.Prompt.FolderText" xml:space="preserve">
+    <value>OpenDevelop on avaamassa kansion:
+
+{0}
+
+Kielipalvelimet ja terminaalit voivat suorittaa tässä kansiossa olevaa koodia. Rajoitetussa tilassa sen tiedostot avataan vain perussyntaksikorostuksella, eikä siinä käynnistetä terminaalia.
+
+Luota kansioon vain, jos tiedät, mistä se on peräisin.</value>
+  </data>
   <data name="WorkspaceTrust.Prompt.Text" xml:space="preserve">
     <value>OpenDevelop on avaamassa ratkaisun sijainnista:
 

@@ -87,8 +87,12 @@ namespace SearchAndReplace
 						files.Add(item.FileName);
 					break;
 				case SearchTarget.WholeSolution:
-					if (SD.ProjectService.CurrentSolution == null)
+					if (SD.ProjectService.CurrentSolution == null) {
+						// An open folder: the files its Folder View shows.
+						if (FolderWorkspace.Root is { } root)
+							files.AddRange(FolderWorkspace.EnumerateFiles(root).Select(FileName.Create));
 						break;
+					}
 					foreach (var item in SD.ProjectService.CurrentSolution.AllItems.OfType<ISolutionFileItem>())
 						files.Add(item.FileName);
 					foreach (var item in SD.ProjectService.CurrentSolution.Projects.SelectMany(p => p.Items).OfType<FileProjectItem>())
