@@ -5,14 +5,15 @@ Status: **standard, draft 2 (2026-12-21), partly implemented**; "Keystone Shell"
 
 | | State |
 |---|---|
-| Host: product file, branding, own folders, part filter | Done for the parts `options`, `themes`, `output`, `terminal`, `editor`, `folders`, and for `workspace` `none` and `folder` |
+| Host: product file, branding, own folders, part filter | Done for the parts `options`, `themes`, `output`, `terminal`, `editor`, `folders`, `decompiler`, and for `workspace` `none` and `folder` |
 | Packing: `build/pack-shell-product.ps1` | Done for macOS arm64 (`.app` with its own .NET). Written for the other platforms, not tried there |
 | Addin SDK kind `ShellProduct`, `VerifyShellProduct`, host package | Not started |
 | `IsPartAvailableAsync`, the other parts | Not started |
 
 A Keystone Shell product is the OpenDevelop host with its own name, its own icon and only the parts it needs, running one or more
-Keystone extensions. It is what the Visual Studio isolated shell was to Visual Studio. The first product is Container Manager: the
-same `ContainerManager` add-in that the IDE loads, for people who do not use the IDE.
+Keystone extensions. It is what the Visual Studio isolated shell was to Visual Studio. The first product is OpenWharf, the container app: the
+same `ContainerManager` add-in that the IDE loads, for people who do not use the IDE. The second is OpenDecompile, the ILSpy
+add-in on its own, with ILSpy's own menus; its product folder is `src/AddIns/DisplayBindings/ILSpyAddIn/product`.
 
 ## Terms
 
@@ -30,7 +31,8 @@ MUST, SHOULD and MAY are used as in RFC 2119.
 1. **One extension, two homes.** A product's features MUST live in extensions that also load in the IDE unchanged. The product
    project holds no feature code. An extension MUST NOT ask which product it runs in; it asks whether a capability is there.
 2. **Keystone only.** Extensions that ship in a product MUST use `OpenDevelop.Extensibility` only. AddInTree manifests and `SD.*`
-   are not part of the standard, because they expose the host's internals and would freeze them.
+   are not part of the standard, because they expose the host's internals and would freeze them. An add-in that ships with the
+   host may stand behind a part instead (as AvalonEdit does for `editor`): it is the host's, and moves with it.
 3. **Parts are opt-in.** A product shows the host UI it lists and nothing else. A part added to a later host is therefore off in
    existing products, and updating the host never adds a menu to them.
 4. **Part names are the contract.** Products name parts, never AddInTree paths or class names. The host maps a part to its
@@ -50,8 +52,8 @@ the host is OpenDevelop, exactly as today.
 ```json
 {
   "schema": 1,
-  "id": "com.lextudio.containermanager",
-  "name": "Container Manager",
+  "id": "com.lextudio.openwharf",
+  "name": "OpenWharf",
   "version": "1.0.0",
   "publisher": "LeXtudio",
   "icon": "product.png",
@@ -70,7 +72,7 @@ the host is OpenDevelop, exactly as today.
 | `name`, `version`, `publisher`, `icon` | yes | Title bar, macOS menu, message boxes, About, `Shell().GetProductInfoAsync` |
 | `workspace` | no | `none` (default), `folder` or `solution`: the largest workspace the product can open. The host refuses `solution` for now |
 | `parts` | no | Default none. An unknown name, or one this host does not implement yet, stops the start with a message |
-| `extensions` | yes | Exactly the extensions that load. Anything else found in the folder is ignored and logged |
+| `extensions` | yes | Exactly the extensions that load. Anything else found in the folder is ignored and logged. May be empty, or left out, when a part brings the features (`decompiler`) |
 | `userExtensions` | no | Default false. True enables the AddIn Manager for the user's own add-ins |
 | `updates` | no | Absent means no update check at all; OpenDevelop's own feed is never used |
 
@@ -91,6 +93,7 @@ A `layout.xml` beside it is the first window layout, in the format of `data/layo
 | `folders` | Open Folder, the Folder View and Workspace Trust. Needs the part `editor` | `folder` |
 | `projects` | Solutions, the Projects pad, Build, NuGet | `solution` |
 | `debugger` | Debug menu, breakpoints, debugger pads | `folder` |
+| `decompiler` | The ILSpy add-in: assembly tree, Search and Analyze, decompiled code in the editor, and ILSpy's own File, View and Window menu items. Needs the part `editor` | |
 
 A menu with no items is not shown. An extension's own menu items appear whenever the menu's top level exists.
 
@@ -156,6 +159,9 @@ A product conforms when these pass on each platform it ships. The SDK provides t
   needs no Roslyn, MSBuild or NuGet as long as no startup path touches them. Two rules keep it so: a startup service that needs
   them goes into a method of its own behind `SupportsProjects`, and a scan of all types of an assembly tolerates
   `ReflectionTypeLoadException`. Windows Forms works the same way (`WindowsFormsStartup`): a product has none.
+- ILSpy's main menu commands are MEF exports (`MainMenuCommand`); `IlSpyMainMenus` lists them through three dynamic command
+  anchors in File, View and Window, and only when the part `decompiler` is on, so the IDE's menus do not change. The product starts
+  in the ILSpy layout, and its own first layout has only the documents.
 - The packing script copies the assemblies reachable from the entry points, and stops at that excluded list.
 - The executable looks for a private .NET first (`AppHostRelativeDotNet`). The extension process runs on the same one.
 
@@ -163,13 +169,16 @@ To pack one, from a published host whose folder has `data/` and `AddIns/` in it 
 
 ```bash
 pwsh build/pack-shell-product.ps1 -HostRoot <host> -Product ../opendevelop-addins/ContainerManager/product \
-  -Extension ../opendevelop-addins/ContainerManager/src/bin/Release -Rid osx-arm64 -Output "Container Manager.app" \
+  -Extension ../opendevelop-addins/ContainerManager/src/bin/Release -Rid osx-arm64 -Output OpenWharf.app \
   -Runtime /usr/local/share/dotnet -Bundle
 ```
 
+OpenDecompile has no `-Extension`: `-Product src/AddIns/DisplayBindings/ILSpyAddIn/product`. The part `decompiler` copies the
+decompiler add-in and keeps the assemblies it needs (ICSharpCode.Decompiler, ILSpyX, Humanizer, Mono.Cecil, NuGet.Frameworks).
+
 ## Size
 
-Container Manager on macOS arm64. "Compressed" is `xz -6` of the whole folder; the products come from a Debug build of the host.
+OpenWharf and OpenDecompile on macOS arm64. "Compressed" is `xz -6` of the whole folder; the products come from a Debug build of the host.
 
 | | Unpacked | Compressed | .NET runtime |
 |---|---|---|---|
@@ -177,6 +186,7 @@ Container Manager on macOS arm64. "Compressed" is `xz -6` of the whole folder; t
 | The same, trimmed by hand to the two add-ins | 445 MB | 124 MB | not included |
 | **Keystone Shell product**, parts `terminal`, `options`, `themes` | **180 MB** | **47 MB** (DMG 58 MB) | included |
 | **The same with `editor` and `folders`** | **191 MB** | **49 MB** | included |
+| **OpenDecompile**, parts `decompiler`, `editor`, `options`, `themes` | **199 MB** | **51 MB** | included |
 | A separate WPF app around the same view (prototype, since removed) | 168 MB | 42 MB | included |
 
 About 24 MB of the 47 is the .NET runtime. Nothing is trimmed inside an assembly: the host finds types by name from manifests and

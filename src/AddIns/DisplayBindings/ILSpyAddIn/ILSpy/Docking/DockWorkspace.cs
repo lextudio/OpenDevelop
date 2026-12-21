@@ -174,11 +174,19 @@ namespace ICSharpCode.ILSpy.Docking
 
 		public Task<T> RunWithCancellation<T>(Func<CancellationToken, Task<T>> taskCreation)
 		{
+#if OPOPENDEVELOP
+			if (TabPageModelExtensions.HostedOutputView?.Invoke() is { } output)
+				return output.RunWithCancellation(taskCreation);
+#endif
 			return ActiveTabPage.ShowTextViewAsync(textView => textView.RunWithCancellation(taskCreation));
 		}
 
 		public Task<T> RunWithCancellation<T>(Func<CancellationToken, Task<T>> taskCreation, string progressTitle)
 		{
+#if OPOPENDEVELOP
+			if (TabPageModelExtensions.HostedOutputView?.Invoke() is { } output)
+				return output.RunWithCancellation(taskCreation, progressTitle);
+#endif
 			return ActiveTabPage.ShowTextViewAsync(textView => textView.RunWithCancellation(taskCreation, progressTitle));
 		}
 

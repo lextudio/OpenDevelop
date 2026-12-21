@@ -788,11 +788,14 @@ namespace ICSharpCode.ILSpy.AssemblyTree
 				history.Record(new NavigationState(activeTabPage, newState));
 			}
 
+#if !OPOPENDEVELOP
+			// OpenDevelop shows a selected node itself (IlSpyWorkspaceHost); a node's own view would go to the output view.
 			if (SelectedItems.Length == 1)
 			{
 				if (SelectedItem is ILSpyTreeNode node && node.View(activeTabPage))
 					return;
 			}
+#endif
 			if (newState?.ViewedUri != null)
 			{
 				NavigateTo(new(newState.ViewedUri, null));

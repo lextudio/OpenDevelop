@@ -52,6 +52,7 @@ public class ShellProductTests
 	[InlineData(""", "parts": [ "editor", "folders" ]""")]
 	[InlineData(""", "updates": "http://example.com/latest" """)]
 	[InlineData(""", "parts": "terminal" """)]
+	[InlineData(""", "parts": [ "decompiler" ]""")]
 	public void WhatTheHostCannotDo_IsRefused(string extra)
 		=> Assert.Throws<InvalidDataException>(() => Product(extra));
 
@@ -119,5 +120,21 @@ public class ShellProductTests
 		Assert.True(Product(""", "parts": [ "terminal" ]""").Loads(AddInNamed("OpenDevelop.Terminal")));
 		Assert.False(bare.Loads(AddInNamed("ICSharpCode.AvalonEdit")));
 		Assert.True(Product(""", "parts": [ "editor" ]""").Loads(AddInNamed("ICSharpCode.AvalonEdit")));
+	}
+
+	[Fact]
+	public void DecompilerPart_LoadsTheDecompilerAndNeedsNoExtension()
+	{
+		string json = """
+			{ "schema": 1, "id": "com.example.decompile", "name": "Decompile", "version": "1.0.0", "publisher": "Example", "icon": "d.png",
+			  "parts": [ "editor", "decompiler" ] }
+			""";
+		ShellProduct decompiler = ShellProduct.Parse(json, "/app");
+
+		Assert.Empty(decompiler.Extensions);
+		Assert.True(decompiler.Loads(AddInNamed("ICSharpCode.ILSpyAddIn")));
+		Assert.False(Product(""", "parts": [ "editor" ]""").Loads(AddInNamed("ICSharpCode.ILSpyAddIn")));
+		// Without the decompiler, a product still needs an extension.
+		Assert.Throws<InvalidDataException>(() => ShellProduct.Parse(json.Replace(", \"decompiler\"", ""), "/app"));
 	}
 }

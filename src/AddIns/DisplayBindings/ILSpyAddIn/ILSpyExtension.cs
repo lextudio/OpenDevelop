@@ -124,8 +124,8 @@ namespace ICSharpCode.ILSpyAddIn
 	}
 
 	/// <summary>
-	/// Does nothing but load ILSpyAddIn.dll at startup: DevFlow finds the od.ilspy.* actions only in assemblies already loaded when
-	/// it looks for them, and this one otherwise loads when something of it is first used.
+	/// Loads ILSpyAddIn.dll at startup: DevFlow finds the od.ilspy.* actions only in assemblies already loaded when it looks for
+	/// them, and this one otherwise loads when something of it is first used. The standalone decompiler also starts in the ILSpy layout.
 	/// </summary>
 	[Contribution]
 	public sealed class ILSpyStartupCommand : Command
@@ -135,6 +135,10 @@ namespace ICSharpCode.ILSpyAddIn
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> Task.CompletedTask;
+			=> IlSpyMainMenus.Shown ? SD.MainThread.InvokeAsync(ShowLayout) : Task.CompletedTask;
+
+		// The ILSpy layout opens the panes (IlSpyLayoutTemplateProvider). The product's own first layout has none of them:
+		// switching to the ILSpy layout while another layout already shows them broke the assembly tree.
+		static void ShowLayout() => ICSharpCode.SharpDevelop.Workbench.LayoutConfiguration.CurrentLayoutName = "ILSpy";
 	}
 }

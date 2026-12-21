@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "com.lextudio.opendecompile",
+  "name": "OpenDecompile",
+  "version": "1.0.0",
+  "publisher": "LeXtudio Inc.",
+  "icon": "product.png",
+  "parts": [ "decompiler", "editor", "options", "themes" ]
+}

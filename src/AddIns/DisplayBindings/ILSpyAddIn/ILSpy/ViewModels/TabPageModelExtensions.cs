@@ -28,6 +28,14 @@ namespace ICSharpCode.ILSpy.ViewModels
 {
 	public static partial class TabPageModelExtensions
 	{
+#if OPOPENDEVELOP
+		/// <summary>
+		/// OpenDevelop: the view that shows what a command writes, such as Save Code's progress or a generated PDB's report.
+		/// The tab page of the hosted ILSpy is never on screen, so the host gives a view it shows as a document.
+		/// </summary>
+		public static Func<DecompilerTextView>? HostedOutputView { get; set; }
+#endif
+
 		public static Task<T> ShowTextViewAsync<T>(this TabPageModel tabPage, Func<DecompilerTextView, Task<T>> action)
 		{
 			if (tabPage.Content is not DecompilerTextView textView)
@@ -63,6 +71,13 @@ namespace ICSharpCode.ILSpy.ViewModels
 
 		public static void ShowTextView(this TabPageModel tabPage, Action<DecompilerTextView> action)
 		{
+#if OPOPENDEVELOP
+			if (HostedOutputView?.Invoke() is { } output)
+			{
+				action(output);
+				return;
+			}
+#endif
 			if (tabPage.Content is not DecompilerTextView textView)
 			{
 				textView = new DecompilerTextView(tabPage.ExportProvider);

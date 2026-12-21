@@ -11,7 +11,7 @@
 .PARAMETER Product
   The folder with product.json, the icon and optionally layout.xml.
 .PARAMETER Extension
-  Output folders of the extensions product.json lists.
+  Output folders of the extensions product.json lists; none for a product that is a part of the host, such as the decompiler.
 .PARAMETER Rid
   The one platform to pack: osx-arm64, win-x64, win-arm64, linux-x64 or linux-arm64.
 .PARAMETER Output
@@ -25,7 +25,7 @@
 param(
 	[Parameter(Mandatory)] [string] $HostRoot,
 	[Parameter(Mandatory)] [string] $Product,
-	[Parameter(Mandatory)] [string[]] $Extension,
+	[string[]] $Extension = @(),
 	[Parameter(Mandatory)] [ValidateSet('osx-arm64', 'win-x64', 'win-arm64', 'linux-x64', 'linux-arm64')] [string] $Rid,
 	[Parameter(Mandatory)] [string] $Output,
 	[string] $Runtime,
@@ -65,9 +65,12 @@ if ($Bundle) {
 	$Output = (New-Item (Join-Path $package 'Contents/MacOS') -ItemType Directory -Force).FullName
 }
 
-# Only solutions need these. The host never loads them when it runs as a product.
-$excluded = '^(Microsoft\.CodeAnalysis|Microsoft\.Build|NuGet\.(?!Versioning$)|Microsoft\.TemplateEngine|ICSharpCode\.Decompiler|ICSharpCode\.ILSpyX|' +
-	'ICSharpCode\.LanguageServices\.Roslyn|Mono\.Cecil|Microsoft\.DiaSymReader|Humanizer|Microsoft\.VisualStudio\.Composition|System\.Windows\.Forms(\.|$)|LibreWinForms|OpenAvalon\.WinForms$|ICSharpCode\.Core\.WinForms$|SkiaSharp$)'
+# Only solutions need these. The host never loads them when it runs as a product. The decompiler and what it uses come with
+# the part "decompiler".
+# (ILSpy reads Windows PDBs with Mono.Cecil and target frameworks with NuGet.Frameworks).
+$decompiler = if ($parts -contains 'decompiler') { 'NuGet\.(?!(Versioning|Frameworks)$)|' } else { 'NuGet\.(?!Versioning$)|ICSharpCode\.Decompiler|ICSharpCode\.ILSpyX|Humanizer|Mono\.Cecil|' }
+$excluded = '^(Microsoft\.CodeAnalysis|Microsoft\.Build|Microsoft\.TemplateEngine|' + $decompiler +
+	'ICSharpCode\.LanguageServices\.Roslyn|Microsoft\.DiaSymReader|Microsoft\.VisualStudio\.Composition|System\.Windows\.Forms(\.|$)|LibreWinForms|OpenAvalon\.WinForms$|ICSharpCode\.Core\.WinForms$|SkiaSharp$)'
 
 function Get-References([string] $file) {
 	$stream = [IO.File]::OpenRead($file)
@@ -120,7 +123,8 @@ if ($parts -contains 'editor') {
 	Copy-AddIn (Join-Path $applicationRoot 'AddIns/DisplayBindings/AvalonEdit') 'AddIns/AvalonEdit'
 	Copy-AddIn (Join-Path $applicationRoot 'AddIns/Misc/SearchAndReplace') 'AddIns/SearchAndReplace'
 }
-$listed = [Collections.Generic.HashSet[string]]::new([string[]] $definition['extensions'])
+if ($parts -contains 'decompiler') { Copy-AddIn (Join-Path $applicationRoot 'AddIns/DisplayBindings/Decompiler') 'AddIns/Decompiler' }
+$listed = [Collections.Generic.HashSet[string]]::new([string[]] @($definition['extensions'] | Where-Object { $_ }))
 foreach ($folder in $Extension) {
 	$manifest = @(Get-ChildItem $folder -Filter *.addin -File)
 	if ($manifest.Count -ne 1) { throw "$folder must hold exactly one .addin file." }

@@ -102,9 +102,12 @@ namespace ICSharpCode.Core
 				// The tree opens files, and without the editor nothing can show them.
 				if (parts.Contains("folders") && !parts.Contains("editor"))
 					throw new InvalidDataException(name + ": the part \"folders\" needs the part \"editor\".");
+				// Decompiled code shows in the editor.
+				if (parts.Contains("decompiler") && !parts.Contains("editor"))
+					throw new InvalidDataException(name + ": the part \"decompiler\" needs the part \"editor\".");
 				List<string> extensions = Strings(root, "extensions");
-				if (extensions.Count == 0)
-					throw new InvalidDataException(name + ": \"extensions\" must name at least one extension.");
+				if (extensions.Count == 0 && !parts.Any(ShellProductParts.IsFeature))
+					throw new InvalidDataException(name + ": \"extensions\" must name at least one extension, unless a part such as \"decompiler\" is the product's feature.");
 				return new ShellProduct {
 					Id = id,
 					Name = name,
@@ -184,6 +187,8 @@ namespace ICSharpCode.Core
 				"/SharpDevelop/Pads/CompilerMessageView/",
 			},
 			["terminal"] = Array.Empty<string>(),
+			// The decompiler's own add-in brings its menus, panes and toolbar.
+			["decompiler"] = Array.Empty<string>(),
 			["editor"] = new[] {
 				Menu + "/File/New", Menu + "/File/New/NewFile", Menu + "/File/Open", Menu + "/File/Open/OpenFile",
 				Menu + "/File/Close", Menu + "/File/Close/CloseFile",
@@ -229,6 +234,9 @@ namespace ICSharpCode.Core
 
 		public static bool IsKnown(string part) => parts.ContainsKey(part);
 
+		/// <summary>Whether a part is a feature of its own, which a product can consist of without an extension.</summary>
+		public static bool IsFeature(string part) => part == "decompiler";
+
 		/// <summary>The identities of the host's three manifests.</summary>
 		public static bool IsHost(string identity)
 			=> identity == "SharpDevelop" || identity == "OpenDevelop.Shell" || identity == "OpenDevelop.Workbench";
@@ -237,6 +245,7 @@ namespace ICSharpCode.Core
 		public static string[] AddInsOf(string part) => part switch {
 			"terminal" => new[] { "OpenDevelop.Terminal" },
 			"editor" => new[] { "ICSharpCode.AvalonEdit", "ICSharpCode.SearchAndReplace" },
+			"decompiler" => new[] { "ICSharpCode.ILSpyAddIn" },
 			_ => Array.Empty<string>()
 		};
 

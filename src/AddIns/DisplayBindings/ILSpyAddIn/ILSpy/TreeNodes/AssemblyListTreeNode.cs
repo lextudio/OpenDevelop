@@ -76,7 +76,11 @@ namespace ICSharpCode.ILSpy.TreeNodes
 						this.Children.InsertRange(e.NewStartingIndex, e.NewItems.Cast<LoadedAssembly>().Select(a => new AssemblyTreeNode(a)));
 						break;
 					case NotifyCollectionChangedAction.Move:
-						throw new NotImplementedException();
+						// AssemblyList.Sort reports each moved range; keep the moved nodes (their state) and reinsert them.
+						var moved = this.Children.Skip(e.OldStartingIndex).Take(e.OldItems.Count).ToList();
+						this.Children.RemoveRange(e.OldStartingIndex, moved.Count);
+						this.Children.InsertRange(e.NewStartingIndex, moved);
+						break;
 					case NotifyCollectionChangedAction.Reset:
 						this.Children.Clear();
 						this.Children.AddRange(collection.GetAssemblies().Select(a => new AssemblyTreeNode(a)));

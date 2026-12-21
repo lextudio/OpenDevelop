@@ -346,6 +346,9 @@ namespace ICSharpCode.ILSpyAddIn
 			assemblyTreeModel.Initialize();
 
 			decompilerTextView = new DecompilerTextView(exportProvider);
+			// What commands write (Save Code, Generate PDB, the reports of other commands) goes to the decompiled-code
+			// document; ILSpy would write it to its own tab page, which is never on screen here.
+			TabPageModelExtensions.HostedOutputView = ShowOutputView;
 
 			// All four titles come from ILSpy's own localized Resources (Properties/Resources.<culture>.resx),
 			// like SearchPaneModel/AnalyzerTreeViewModel set theirs. Code that looks a pane up goes
@@ -590,12 +593,27 @@ namespace ICSharpCode.ILSpyAddIn
 			if (nodes.Length == 0)
 				return Task.CompletedTask;
 
-			if (decompiledCodeView == null) {
-				// Decompiled output opens as a document tab (a read-only, virtual file), not a pad.
-				decompiledCodeView = new DecompiledCodeViewContent(decompilerTextView);
-				SD.Workbench.ShowView(decompiledCodeView);
-			}
+			if (decompiledCodeView == null)
+				ShowDecompiledCodeView();
 			return decompilerTextView.DecompileAsync(languageService.Language, nodes, null, options);
+		}
+
+		/// <summary>Opens the decompiled-code document, or brings it to the front; again after it was closed.</summary>
+		static void ShowDecompiledCodeView()
+		{
+			if (decompiledCodeView?.WorkbenchWindow is { } window) {
+				window.SelectWindow();
+				return;
+			}
+			// Decompiled output opens as a document tab (a read-only, virtual file), not a pad.
+			decompiledCodeView = new DecompiledCodeViewContent(decompilerTextView);
+			SD.Workbench.ShowView(decompiledCodeView);
+		}
+
+		static DecompilerTextView ShowOutputView()
+		{
+			ShowDecompiledCodeView();
+			return decompilerTextView;
 		}
 	}
 }
