@@ -766,7 +766,7 @@ namespace ICSharpCode.SharpDevelop.Services
 		{
 			if (frames == null || frames.Count == 0)
 				return null;
-			return frames.FirstOrDefault(HasSourceFile)
+			return frames.FirstOrDefault(IsInUsersSource)
 				?? frames.FirstOrDefault(f => f.MethodToken != 0)
 				?? frames[0];
 		}
@@ -793,6 +793,9 @@ namespace ICSharpCode.SharpDevelop.Services
 				&& frame.DecompiledSource == null && !IsDecompiledPath(frame.FilePath);
 		}
 
+		/// <summary>A library whose symbols came from a folder or server has source too, but is not where the user is taken to.</summary>
+		static bool IsInUsersSource(DapStackFrameInfo frame) => HasSourceFile(frame) && frame.OriginalPdb == null;
+
 		/// <summary>
 		/// A frame in a package built elsewhere reports a source path from the build machine, which does not exist here.
 		/// When the PDB embeds that source, the adapter serves it under a reference: store it and point the frame at the copy.
@@ -816,10 +819,10 @@ namespace ICSharpCode.SharpDevelop.Services
 				}
 			}
 			try {
-				string url = await session.GetSourceLinkUrlAsync(frame.FilePath).ConfigureAwait(false);
-				if (url == null)
-					return;
-				string local = await SourceLinkCache.Default.GetFileAsync(url, frame.FilePath).ConfigureAwait(false);
+				// The adapter asks every module, and packages of different repositories can have the same paths; a PDB found by the IDE is the frame's own.
+				string url = frame.OriginalPdb != null ? SymbolStore.GetSourceLinkUrl(frame.OriginalPdb, frame.FilePath)
+					: await session.GetSourceLinkUrlAsync(frame.FilePath).ConfigureAwait(false);
+				string local = url == null ? null : await SourceLinkCache.Default.GetFileAsync(url, frame.FilePath).ConfigureAwait(false);
 				if (local != null) {
 					AddInLog.Log.Info("Debugger: showing " + frame.FilePath + " from SourceLink " + url);
 					frame.FilePath = local;
@@ -827,6 +830,9 @@ namespace ICSharpCode.SharpDevelop.Services
 			} catch (Exception ex) {
 				AddInLog.Log.Warn("Debugger: could not get SourceLink source for " + frame.FilePath, ex);
 			}
+			// Without the source, the original PDB alone would show nothing.
+			if (frame.DecompiledFallback != null && !File.Exists(frame.FilePath))
+				frame.DecompiledSource = frame.DecompiledFallback;
 		}
 
 		static bool IsDecompiledPath(string path)
@@ -847,6 +853,15 @@ namespace ICSharpCode.SharpDevelop.Services
 		{
 			string pdbPath = null;
 			try {
+				string original = await FindOriginalSymbolsAsync(e).ConfigureAwait(false);
+				if (original != null) {
+					await session.LoadOriginalSymbolsAsync(e, original).ConfigureAwait(false);
+					return;
+				}
+			} catch (Exception ex) {
+				AddInLog.Log.Warn("Debugger: could not look for the symbols of " + e.ModuleName, ex);
+			}
+			try {
 				pdbPath = await GetDecompiledSymbolsAsync(e).ConfigureAwait(false);
 			} catch (Exception ex) {
 				AddInLog.Log.Warn("Debugger: could not produce symbols for " + e.ModuleName, ex);
@@ -858,6 +873,19 @@ namespace ICSharpCode.SharpDevelop.Services
 					AddInLog.Log.Warn("Debugger: could not answer symbolsNeeded for " + e.ModuleName, ex);
 				}
 			}
+		}
+
+		/// <summary>The PDB the module was built with, from the folders and servers of Tools > Options > Debugging > Symbols; null without one.</summary>
+		static async Task<string> FindOriginalSymbolsAsync(DapSymbolsNeededEventArgs e)
+		{
+			if (string.IsNullOrEmpty(e.ModulePath))
+				return null;
+			var options = DebuggingOptions.Instance;
+			var progress = new Progress<string>(message => PrintDebugMessage("> " + message + "\n"));
+			string pdb = await SymbolStore.Default.FindAsync(e.ModulePath, options.SymbolsSearchPaths, options.UseSymbolServers ? options.SymbolServers : Array.Empty<string>(), progress).ConfigureAwait(false);
+			if (pdb != null)
+				PrintDebugMessage("> Loaded the symbols of " + e.ModuleName + " from " + pdb + "\n");
+			return pdb;
 		}
 
 		/// <summary>
@@ -1740,6 +1768,8 @@ namespace ICSharpCode.SharpDevelop.Services
 			if (frame.DecompiledSource == null && ((string.IsNullOrEmpty(frame.FilePath) && !frame.IsResolved) || IsDecompiledPath(frame.FilePath))) {
 				try {
 					frame = await session.ResolveStackFrameAsync(frame).ConfigureAwait(true);
+					// Its module may have got the original symbols by this.
+					await UseSourceLinkAsync(session, frame).ConfigureAwait(true);
 					result.Frame = frame;
 					result.Resolved = true;
 				} catch (Exception ex) {

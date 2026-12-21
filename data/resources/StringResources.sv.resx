@@ -6678,7 +6678,13 @@ För att skapa/manipulera ett ActiveX-/COM-objekt, dra en klass i ett typbibliot
     <value>Undertryck NGEN-optimering</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Symbols.ListCaption" xml:space="preserve">
-    <value>Sökvägar för symboler och källkod:</value>
+    <value>Sökvägar för symboler och källkod</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Symbols.Servers" xml:space="preserve">
+    <value>Symbolservrar</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Symbols.UseServers" xml:space="preserve">
+    <value>Hämta saknade symboler från symbolservrar</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.WithoutSource" xml:space="preserve">
     <value>Felsökning utan källkod</value>

@@ -78,6 +78,9 @@ namespace Debugger.AddIn.Options
 			"${res:Dialog.Options.IDEOptions.Debugging.Symbols}", DebuggingOptionsProvider.Category, new ExternalSetting[] {
 				new ExternalSetting.FormattedStringArray("searchPaths", "${res:Dialog.Options.IDEOptions.Debugging.Symbols.ListCaption}", SettingStringFormat.Path(SettingPathKind.Folder)) { ItemsAreOrdered = true }
 					.BoundTo(() => DebuggingOptions.Instance.SymbolsSearchPaths.ToArray(), value => DebuggingOptions.Instance.SymbolsSearchPaths = value),
+				InProcessSettings.Boolean("useServers", "${res:Dialog.Options.IDEOptions.Debugging.Symbols.UseServers}", () => DebuggingOptions.Instance.UseSymbolServers, value => DebuggingOptions.Instance.UseSymbolServers = value),
+				new ExternalSetting.StringArray("servers", "${res:Dialog.Options.IDEOptions.Debugging.Symbols.Servers}") { ItemsAreOrdered = true, EnabledWhen = SettingRule.Equal("useServers", true) }
+					.BoundTo(() => DebuggingOptions.Instance.SymbolServers.ToArray(), value => DebuggingOptions.Instance.SymbolServers = value),
 			}) { Order = 2 };
 	}
 }

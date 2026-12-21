@@ -1859,7 +1859,13 @@
     <value>符號</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Symbols.ListCaption" xml:space="preserve">
-    <value>符號和原始碼路徑：</value>
+    <value>符號和原始碼路徑</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Symbols.Servers" xml:space="preserve">
+    <value>符號伺服器</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Symbols.UseServers" xml:space="preserve">
+    <value>從符號伺服器下載缺少的符號</value>
   </data>
   <data name="Dialog.Options.IDEOptions.EditStandardHeaderPanel.HeaderLabel" xml:space="preserve">
     <value>檔頭(&amp;H)</value>

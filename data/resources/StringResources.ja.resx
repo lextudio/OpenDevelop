@@ -6060,7 +6060,13 @@ SharpDevelop 2 ではリソースのコンパイル方法が異なり、リソ�
     <value>NGEN 最適化を抑制する</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Symbols.ListCaption" xml:space="preserve">
-    <value>シンボルとソース コードのパス:</value>
+    <value>シンボルとソース コードのパス</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Symbols.Servers" xml:space="preserve">
+    <value>シンボル サーバー</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Symbols.UseServers" xml:space="preserve">
+    <value>不足しているシンボルをシンボル サーバーからダウンロードする</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.WithoutSource" xml:space="preserve">
     <value>ソースなしのデバッグ</value>

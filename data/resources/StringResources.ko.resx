@@ -1371,7 +1371,13 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>기호</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Symbols.ListCaption" xml:space="preserve">
-    <value>기호와 소스 코드 경로:</value>
+    <value>기호와 소스 코드 경로</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Symbols.Servers" xml:space="preserve">
+    <value>기호 서버</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Symbols.UseServers" xml:space="preserve">
+    <value>없는 기호를 기호 서버에서 다운로드</value>
   </data>
   <data name="Dialog.Options.IDEOptions.EditStandardHeaderPanel.HeaderLabel" xml:space="preserve">
     <value>헤더(&amp;H)</value>

@@ -6589,7 +6589,13 @@ Luodaksesi/käsitelläksesi ActiveX/COM-objektia vedä luokka tyyppikirjastosta/
     <value>Estä NGEN-optimointi</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Symbols.ListCaption" xml:space="preserve">
-    <value>Symbolien ja lähdekoodin polut:</value>
+    <value>Symbolien ja lähdekoodin polut</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Symbols.Servers" xml:space="preserve">
+    <value>Symbolipalvelimet</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Symbols.UseServers" xml:space="preserve">
+    <value>Lataa puuttuvat symbolit symbolipalvelimilta</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.WithoutSource" xml:space="preserve">
     <value>Ilman lähdekoodin debuggausta</value>

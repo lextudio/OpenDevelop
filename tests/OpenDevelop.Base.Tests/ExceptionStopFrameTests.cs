@@ -66,6 +66,15 @@ public class ExceptionStopFrameTests
 	}
 
 	[Fact]
+	public void LibraryWithOriginalSymbols_IsSkippedForTheUsersFrameBelow()
+	{
+		var library = Frame(1, "/_/src/Int32.cs", token: 7);
+		library.OriginalPdb = "/symbols/System.Private.CoreLib.pdb";
+		Assert.Equal(2, WindowsDebugger.SelectExceptionStopFrame([library, Frame(2, "/src/Program.cs")])!.Id);
+		Assert.Equal(1, WindowsDebugger.SelectExceptionStopFrame([library, Frame(3, null)])!.Id);
+	}
+
+	[Fact]
 	public void VirtualDecompiledPath_IsTheDecompilableFrameWhenNothingHasSource()
 	{
 		var frames = new[] { Frame(1, null), Frame(2, "decompiled/System.Private.CoreLib/abc/Monitor.cs", token: 7) };

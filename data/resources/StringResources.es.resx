@@ -2135,7 +2135,13 @@ Para crear/manipular un objeto ActiveX/COM, arrastre una clase de un Control/Bib
     <value>Símbolos</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Symbols.ListCaption" xml:space="preserve">
-    <value>Rutas de símbolos y código fuente:</value>
+    <value>Rutas de símbolos y código fuente</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Symbols.Servers" xml:space="preserve">
+    <value>Servidores de símbolos</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Symbols.UseServers" xml:space="preserve">
+    <value>Descargar los símbolos que falten de los servidores de símbolos</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.WithoutSource" xml:space="preserve">
     <value>Sin Depuración de Fuente</value>

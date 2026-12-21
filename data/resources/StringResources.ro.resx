@@ -5323,7 +5323,13 @@ Pentru a crea/manipula un obiect ActiveX/COM, trageți o clasă dintr-o bibliote
     <value>Simboluri</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Symbols.ListCaption" xml:space="preserve">
-    <value>Căi către simboluri și cod sursă:</value>
+    <value>Căi către simboluri și cod sursă</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Symbols.Servers" xml:space="preserve">
+    <value>Servere de simboluri</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Symbols.UseServers" xml:space="preserve">
+    <value>Descarcă simbolurile lipsă de pe serverele de simboluri</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.WithoutSource" xml:space="preserve">
     <value>Fără depanare la nivel de sursă</value>

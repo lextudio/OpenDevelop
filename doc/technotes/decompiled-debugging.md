@@ -78,6 +78,26 @@ unchanged.
 - Published and pinned (see the status line). Still to do: check `SharpDbg.AndroidAgent`, which has its own request switch
   (`AndroidDapServer.cs:152`) and does not take part yet.
 
+### Original symbols before decompiled ones (implemented)
+
+`WindowsDebugger.AnswerSymbolsNeededAsync` first looks for the PDB the module was built with (`Service/Dap/SymbolStore.cs`), and asks the
+decompiler only when there is none:
+
+1. The folders of Tools > Options > Debugging > Symbols: the file itself, or a folder laid out as a symbol server (`name/key/name`).
+2. With *Download missing symbols from symbol servers* on, the copies downloaded before (`<config dir>/cache/Symbols`), then the servers in
+   their order, by the Simple Symbol Query Protocol. `symbols.nuget.org` only answers with the `SymbolChecksum` header. The option is off until
+   the user turns it on, because a request tells the server which library a program uses. An empty list means the default servers.
+
+A PDB counts only when its id is the one in the module's debug directory. All servers together have 60 s, less than the adapter waits.
+
+To the adapter every PDB from the IDE is a decompiled one, so it sends `decompiledSourceInfo` for these frames too. `DapSession` knows which
+modules got an original PDB (`LoadOriginalSymbolsAsync`) and moves that to `DapStackFrameInfo.DecompiledFallback`. The source comes from the
+PDB's own SourceLink, not from the adapter's `sourceLink` request, which asks every module: libraries of different repositories have the same
+`/_/...` paths. When the source cannot be had, the frame falls back to the decompiled view.
+
+Tests: `SymbolStoreTests`, and `ExternalFrame_OpensTheOriginalSource_WithSymbolsFromAServer` with a server on the test machine that has a PDB
+made by the test (`SyntheticPdb`).
+
 ### 2. ILSpy add-in: the symbol provider (implemented)
 
 Decision (2026-11-12): **the decompiled sources are files on disk, as in Visual Studio**, not `ilspy://` virtual documents. The

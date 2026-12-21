@@ -1909,7 +1909,13 @@ Para criar/manipular um objeto ActiveX/COM, arraste uma classe contida em um Typ
     <value>Símbolos</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Symbols.ListCaption" xml:space="preserve">
-    <value>Caminhos para símbolos e código fonte:</value>
+    <value>Caminhos para símbolos e código fonte</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Symbols.Servers" xml:space="preserve">
+    <value>Servidores de símbolos</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Symbols.UseServers" xml:space="preserve">
+    <value>Baixar os símbolos ausentes dos servidores de símbolos</value>
   </data>
   <data name="Dialog.Options.IDEOptions.EditStandardHeaderPanel.HeaderLabel" xml:space="preserve">
     <value>&amp;Cabeçalho</value>

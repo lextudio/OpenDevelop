@@ -2250,7 +2250,13 @@ Do you want to add the new file to the project ${CurrentProjectName}?</value>
     <value>Symbols</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Symbols.ListCaption" xml:space="preserve">
-    <value>Symbol and source code paths:</value>
+    <value>Symbol and source code paths</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Symbols.Servers" xml:space="preserve">
+    <value>Symbol servers</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Symbols.UseServers" xml:space="preserve">
+    <value>Download missing symbols from symbol servers</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.WithoutSource" xml:space="preserve">
     <value>Without Source Debugging</value>

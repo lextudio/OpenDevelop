@@ -900,6 +900,12 @@ namespace Debugger.AddIn.Service.Dap
 					TypeFullName = (GetIgnoreCase(info, "typeFullName") as JsonValue)?.GetValue<string>(),
 					AssemblyPath = (GetIgnoreCase(GetIgnoreCase(info, "assembly") as JsonObject, "assemblyPath") as JsonValue)?.GetValue<string>()
 				};
+				// To the adapter all symbols from the IDE are decompiled ones.
+				if (!string.IsNullOrEmpty(frame.FilePath) && frame.DecompiledSource.AssemblyPath is { } assembly && originalPdbs.TryGetValue(assembly, out string pdb)) {
+					frame.OriginalPdb = pdb;
+					frame.DecompiledFallback = frame.DecompiledSource;
+					frame.DecompiledSource = null;
+				}
 			}
 			return frame;
 		}
@@ -1239,6 +1245,9 @@ namespace Debugger.AddIn.Service.Dap
 				ModulePath = body["modulePath"] != null ? body["modulePath"].GetValue<string>() : null,
 				Mvid = mvid
 			};
+			// Another build can be loaded from the same path.
+			if (args.ModulePath != null)
+				originalPdbs.TryRemove(args.ModulePath, out _);
 			var handler = SymbolsNeeded;
 			if (handler == null) {
 				// Nobody to answer: do not leave the adapter waiting for its timeout
@@ -1246,6 +1255,23 @@ namespace Debugger.AddIn.Service.Dap
 				return;
 			}
 			handler(this, args);
+		}
+
+		/// <summary>The PDBs of <see cref="LoadOriginalSymbolsAsync"/> by the path of their module.</summary>
+		readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> originalPdbs = new(StringComparer.Ordinal);
+
+		/// <summary>Answers a <c>symbolsNeeded</c> event with the PDB the module was built with, which names its original source.</summary>
+		public async Task LoadOriginalSymbolsAsync(DapSymbolsNeededEventArgs module, string pdbPath)
+		{
+			// First, since the answer lets the adapter go on.
+			originalPdbs[module.ModulePath] = pdbPath;
+			try {
+				await LoadSymbolsAsync(module.Mvid, pdbPath).ConfigureAwait(false);
+			} catch {
+				// The module gets decompiled symbols instead.
+				originalPdbs.TryRemove(module.ModulePath, out _);
+				throw;
+			}
 		}
 
 		/// <summary>

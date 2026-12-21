@@ -92,6 +92,19 @@ public sealed class DebuggerFeatureIntegrationTests
         }
     }
 
+    async Task StartAtAsync(string line)
+    {
+        await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+        await _app.InvokeAsync("od.open-file", ProgramPath);
+        await _app.InvokeAsync("od.debug.clear-breakpoints");
+        await _app.InvokeAsync("od.debug.set-breakpoint", ProgramPath, FindLine(ProgramPath, line));
+        var start = await _app.InvokeAsync("od.debug.start", _app.DebugTestProjectPath, true, 45);
+        Assert.True(start.GetProperty("stopped").GetBoolean(), start.ToString());
+    }
+
+    async Task<System.Text.Json.JsonElement[]> PadItemsAsync(string pad)
+        => (await _app.InvokeAsync("od.debug.pad-snapshot", pad)).GetProperty("items").EnumerateArray().ToArray();
+
     [Fact]
     public async Task Restart_KeepsTheSessionRunning()
     {
@@ -268,6 +281,79 @@ public sealed class DebuggerFeatureIntegrationTests
         finally
         {
             await _app.InvokeAsync("od.debug.stop");
+        }
+    }
+
+    // Tools > Options > Debugging > Symbols: a server on this machine has the PDB of System.Linq and, by its SourceLink, the source.
+    [Fact]
+    public async Task ExternalFrame_OpensTheOriginalSource_WithSymbolsFromAServer()
+    {
+        Assert.SkipUnless(await AdapterTakesTheIdesSymbolsAsync(), "The SharpDbg the application loads does not support decompileExternalCode.");
+        const string options = "Debugger.AddIn.Options.DebuggingSymbolsProvider";
+        using var server = new System.Net.HttpListener();
+        string address = "";
+        for (int attempt = 0; address.Length == 0; attempt++)
+        {
+            string prefix = $"http://127.0.0.1:{Random.Shared.Next(20000, 60000)}/";
+            server.Prefixes.Clear();
+            server.Prefixes.Add(prefix);
+            try { server.Start(); address = prefix; }
+            catch (System.Net.HttpListenerException) when (attempt < 20) { }
+        }
+
+        var files = new System.Collections.Concurrent.ConcurrentDictionary<string, byte[]>();
+        var asked = new System.Collections.Concurrent.ConcurrentBag<string>();
+        var serving = Task.Run(async () =>
+        {
+            while (true)
+            {
+                System.Net.HttpListenerContext context;
+                try { context = await server.GetContextAsync(); }
+                catch (Exception) when (!server.IsListening) { return; }
+                string path = context.Request.Url!.AbsolutePath;
+                asked.Add(path);
+                if (files.TryGetValue(path, out var content))
+                    await context.Response.OutputStream.WriteAsync(content);
+                else
+                    context.Response.StatusCode = 404;
+                context.Response.Close();
+            }
+        });
+        string? document = null;
+        try
+        {
+            foreach (var (setting, value) in new[] { ("useServers", "True"), ("servers", address + "symbols") })
+            {
+                var saved = await _app.InvokeAsync("od.options.extension-page-save", options, setting, value);
+                Assert.True(saved.GetProperty("saved").GetBoolean(), saved.ToString());
+                Assert.Equal(value, saved.GetProperty("values").GetProperty(setting).GetString());
+            }
+            await StartAtAsync("var twice = n * 2;");
+            var linq = (await PadItemsAsync("LoadedModulesPad")).Select(m => m.GetProperty("Path").GetString()!).Single(p => Path.GetFileName(p) == "System.Linq.dll");
+            var (pdb, serverPath) = OpenDevelop.Base.Tests.SyntheticPdb.Create(linq, "/_/src/Original.cs", 3, "{\"documents\":{\"/_/*\":\"" + address + "source/*\"}}");
+            files["/symbols/" + serverPath] = pdb;
+            files["/source/src/Original.cs"] = System.Text.Encoding.UTF8.GetBytes("// one\n// two\n// the original source\n");
+
+            var opened = await _app.InvokeAsync("od.debug.open-frame", "external");
+            Assert.True(opened.GetProperty("success").GetBoolean(), opened + " asked: " + string.Join(", ", asked));
+            document = opened.GetProperty("activeDocument").GetString();
+            Assert.True(document!.EndsWith("Original.cs"), opened + " asked: " + string.Join(", ", asked));
+            Assert.Equal("// the original source", opened.GetProperty("caretLineText").GetString());
+            Assert.Null(opened.GetProperty("decompiledType").GetString());
+            Assert.Equal(2, asked.Count);
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+            await _app.InvokeAsync("od.options.extension-page-save", options, "useServers", "False");
+            server.Stop();
+            await serving;
+            // The copy of the source is kept per user, not in this run's configuration directory.
+            if (document != null && document.EndsWith("Original.cs"))
+            {
+                File.SetAttributes(document, FileAttributes.Normal);
+                File.Delete(document);
+            }
         }
     }
 

@@ -90,6 +90,23 @@ namespace ICSharpCode.SharpDevelop.Services
 			set { PS.SetList<string>("Debugger.SymbolsSearchPaths", value); }
 		}
 
+		/// <summary>
+		/// Whether the PDB of a library without one is looked for on <see cref="SymbolServers"/>. Off until the user asks for it: it tells
+		/// the servers which libraries a program uses.
+		/// </summary>
+		public bool UseSymbolServers {
+			get { return PS.Get<bool>("Debugger.UseSymbolServers", false); }
+			set { PS.Set<bool>("Debugger.UseSymbolServers", value); }
+		}
+
+		static readonly string[] DefaultSymbolServers = { "https://msdl.microsoft.com/download/symbols", "https://symbols.nuget.org/download/symbols" };
+
+		/// <summary>The addresses of the symbol servers, asked in this order.</summary>
+		public IEnumerable<string> SymbolServers {
+			get { return PS.Contains("Debugger.SymbolServers") ? PS.GetList<string>("Debugger.SymbolServers") : DefaultSymbolServers; }
+			set { PS.SetList<string>("Debugger.SymbolServers", value); }
+		}
+
 		internal const string PauseOnHandledExceptionsProperty = "Debugger.PauseOnHandledExceptions";
 		internal const string ExceptionFilterListProperty = "Debugger.ExceptionFilterList";
 

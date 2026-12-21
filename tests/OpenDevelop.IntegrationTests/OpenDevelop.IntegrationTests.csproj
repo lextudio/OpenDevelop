@@ -58,6 +58,9 @@
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="AltCover" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../OpenDevelop.Base.Tests/SyntheticPdb.cs" Link="SyntheticPdb.cs" />
+  </ItemGroup>
 
   <!-- These designers deploy outside the host app's output tree. Build them with the
        integration runner so a filtered designer test can never launch stale addin DLLs.

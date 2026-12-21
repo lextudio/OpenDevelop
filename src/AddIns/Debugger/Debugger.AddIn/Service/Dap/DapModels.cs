@@ -89,6 +89,12 @@ namespace Debugger.AddIn.Service.Dap
 
 		/// <summary>Set by <c>resolveStackFrame</c> when the frame's code can only be shown decompiled.</summary>
 		public DapDecompiledSourceInfo DecompiledSource { get; set; }
+
+		/// <summary>The PDB the module was built with, when the IDE found it; <see cref="FilePath"/> is then the original source's.</summary>
+		public string OriginalPdb { get; set; }
+
+		/// <summary>What to show decompiled when the source <see cref="OriginalPdb"/> names cannot be had.</summary>
+		public DapDecompiledSourceInfo DecompiledFallback { get; set; }
 	}
 
 	public sealed class DapDecompiledSourceInfo

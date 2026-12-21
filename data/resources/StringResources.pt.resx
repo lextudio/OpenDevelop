@@ -6671,7 +6671,13 @@ O SharpDevelop pode recolher esta informação e enviá-la automaticamente.</val
     <value>Símbolos</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Symbols.ListCaption" xml:space="preserve">
-    <value>Caminhos de símbolos e de código fonte:</value>
+    <value>Caminhos de símbolos e de código fonte</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Symbols.Servers" xml:space="preserve">
+    <value>Servidores de símbolos</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Symbols.UseServers" xml:space="preserve">
+    <value>Transferir os símbolos em falta dos servidores de símbolos</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.WithoutSource" xml:space="preserve">
     <value>Depuração sem código fonte</value>

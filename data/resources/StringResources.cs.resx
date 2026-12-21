@@ -6927,7 +6927,13 @@ Tyto soubory je nutné před spuštěním operace uložit.</value>
     <value>Symboly</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Symbols.ListCaption" xml:space="preserve">
-    <value>Cesty k symbolům a zdrojovému kódu:</value>
+    <value>Cesty k symbolům a zdrojovému kódu</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Symbols.Servers" xml:space="preserve">
+    <value>Servery symbolů</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Symbols.UseServers" xml:space="preserve">
+    <value>Stahovat chybějící symboly ze serverů symbolů</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.WithoutSource" xml:space="preserve">
     <value>Bez ladění zdrojového kódu</value>

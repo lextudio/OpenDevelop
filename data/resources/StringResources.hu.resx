@@ -6273,7 +6273,13 @@ ActiveX/COM objektum létrehozásához/módosításához húzzon egy osztályt a
     <value>Szimbólumok</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Symbols.ListCaption" xml:space="preserve">
-    <value>Szimbólum- és forráskódútvonalak:</value>
+    <value>Szimbólum- és forráskódútvonalak</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Symbols.Servers" xml:space="preserve">
+    <value>Szimbólumkiszolgálók</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Symbols.UseServers" xml:space="preserve">
+    <value>Hiányzó szimbólumok letöltése szimbólumkiszolgálókról</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.WithoutSource" xml:space="preserve">
     <value>Forrás nélküli nyomkövetés</value>

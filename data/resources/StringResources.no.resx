@@ -1832,7 +1832,13 @@ Eksempler: "120", "MainClass", "Main.cs, 120".</value>
     <value>Symboler</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Symbols.ListCaption" xml:space="preserve">
-    <value>Symbol- og kildekode stier:</value>
+    <value>Symbol- og kildekode stier</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Symbols.Servers" xml:space="preserve">
+    <value>Symbolservere</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Symbols.UseServers" xml:space="preserve">
+    <value>Last ned manglende symboler fra symbolservere</value>
   </data>
   <data name="Dialog.Options.IDEOptions.EditStandardHeaderPanel.HeaderLabel" xml:space="preserve">
     <value>&amp;Topptekst</value>

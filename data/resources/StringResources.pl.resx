@@ -6603,7 +6603,13 @@ SharpDevelop może zbierać te informacje i wysyłać je automatycznie.</value>
     <value>Symbole</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Symbols.ListCaption" xml:space="preserve">
-    <value>Ścieżki symboli i kodu źródłowego:</value>
+    <value>Ścieżki symboli i kodu źródłowego</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Symbols.Servers" xml:space="preserve">
+    <value>Serwery symboli</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.Symbols.UseServers" xml:space="preserve">
+    <value>Pobieraj brakujące symbole z serwerów symboli</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.WithoutSource" xml:space="preserve">
     <value>Debugowanie bez źródeł</value>
