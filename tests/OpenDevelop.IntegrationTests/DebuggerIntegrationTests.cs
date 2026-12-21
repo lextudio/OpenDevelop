@@ -933,6 +933,39 @@ public sealed class DebuggerIntegrationTests
     }
 
     [Fact]
+    public async Task LocalsPad_EditsAnElementOfAnExpandedValue_AndKeepsItExpanded()
+    {
+        var program = ProgramPath;
+        var callLine = FindLine(program, "var message = ComputeGreeting(\"World\");");
+        await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+        await _app.InvokeAsync("od.open-file", program);
+        await _app.InvokeAsync("od.debug.clear-breakpoints");
+        await _app.InvokeAsync("od.debug.set-breakpoint", program, callLine);
+        try
+        {
+            var start = await _app.InvokeAsync("od.debug.start", _app.DebugTestProjectPath, true, 45);
+            Assert.True(start.GetProperty("stopped").GetBoolean(), start.ToString());
+
+            var set = await _app.InvokeAsync("od.debug.locals-pad.set-value", "numbers/[1]", "answer - 2");
+            Assert.True(set.GetProperty("success").GetBoolean(), set.ToString());
+            Assert.Equal("40", set.GetProperty("Value").GetString());
+            Assert.Equal("40", (await _app.InvokeAsync("od.debug.evaluate", "numbers[1]")).GetProperty("Value").GetString());
+            // The edit refreshes the window, which builds its tree anew.
+            Assert.Equal(new[] { "numbers" }, set.GetProperty("expanded").EnumerateArray().Select(x => x.GetString()));
+
+            // So does a step. The array is still expanded, and its element can be edited again.
+            await _app.InvokeAsync("od.debug.step-over");
+            var again = await _app.InvokeAsync("od.debug.locals-pad.set-value", "answer", "1");
+            Assert.True(again.GetProperty("success").GetBoolean(), again.ToString());
+            Assert.Equal(new[] { "numbers" }, again.GetProperty("expanded").EnumerateArray().Select(x => x.GetString()));
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+        }
+    }
+
+    [Fact]
     public async Task FunctionBreakpoint_StopsWhenTheMethodIsEntered()
     {
         var program = ProgramPath;

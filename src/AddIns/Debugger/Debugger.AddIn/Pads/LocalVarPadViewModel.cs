@@ -62,6 +62,8 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		}
 		readonly SharpTreeView tree;
 		int refreshVersion;
+		/// <summary>What was expanded when the tree last showed variables: it is empty while the program runs.</summary>
+		IReadOnlySet<string> expandedPaths = new HashSet<string>();
 
 		SharpTreeNodeCollection Items {
 			get { return tree.Root.Children; }
@@ -99,6 +101,8 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		{
 			var version = ++refreshVersion;
 			var session = WindowsDebugger.CurrentSession;
+			if (this.Items.Count > 0)
+				expandedPaths = TreeExpansion.Capture(this.Items);
 			this.Items.Clear();
 			if (ExternalDebugSessions.BrowserFocused && ExternalDebugSessions.Current is IExternalDebugSession { IsPaused: true } external && external is IExternalDebugInspection inspection) {
 				var frame = ExternalDebugSessions.SelectedFrameId ?? inspection.GetStackFrames().FirstOrDefault()?.Id;
@@ -117,17 +121,30 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 				foreach (var node in ValueNode.GetLocalVariables().ToList()) {
 					this.Items.Add(node.ToSharpTreeNode());
 				}
+				TreeExpansion.Restore(this.Items, expandedPaths);
 			}
 		}
 
 		/// <summary>
 		/// What "od.debug.locals-pad.set-value" does: types <paramref name="value"/> into the value cell of the local
-		/// <paramref name="name"/>, as the user does, and waits for the debuggee's answer.
+		/// <paramref name="name"/>, as the user does, and waits for the debuggee's answer. "local/member" expands the local first.
 		/// </summary>
 		public async Task<object> SetValueAsync(string name, string value)
 		{
 			await RefreshPadAsync().ConfigureAwait(true);
-			var node = this.Items.OfType<SharpTreeNodeAdapter>().Select(n => n.Node).FirstOrDefault(n => n.Name == name);
+			TreeNode node = null;
+			IEnumerable<SharpTreeNode> level = this.Items;
+			string[] path = name.Split('/');
+			for (int i = 0; i < path.Length; i++) {
+				var found = level.OfType<SharpTreeNodeAdapter>().FirstOrDefault(n => n.Node.Name == path[i]);
+				node = found?.Node;
+				if (found == null)
+					break;
+				if (i < path.Length - 1) {
+					found.IsExpanded = true;
+					level = found.Children;
+				}
+			}
 			if (node == null)
 				return new { success = false, error = "No local named " + name };
 			if (!node.CanSetValue)
@@ -135,7 +152,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			node.EditableValue = value;
 			bool committed = node is ValueNode valueNode && valueNode.LastCommit != null && await valueNode.LastCommit.ConfigureAwait(true);
 			// EditableValue is what the value cell shows.
-			return new { success = committed, node.Value, node.EditableValue, node.Type };
+			return new { success = committed, node.Value, node.EditableValue, node.Type, expanded = TreeExpansion.Capture(this.Items) };
 		}
 
 		/// <summary>What "od.debug.pad-snapshot" reports.</summary>

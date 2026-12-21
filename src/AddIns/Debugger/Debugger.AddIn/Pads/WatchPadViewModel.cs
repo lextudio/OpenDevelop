@@ -142,10 +142,12 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 				var expressions = this.Items.OfType<SharpTreeNodeAdapter>()
 					.Select(n => n.Node.Name)
 					.ToList();
+				var expanded = TreeExpansion.Capture(this.Items);
 				this.Items.Clear();
 				foreach (var expr in expressions) {
 					this.Items.Add(MakeNode(expr));
 				}
+				TreeExpansion.Restore(this.Items, expanded);
 			}
 		}
 	}

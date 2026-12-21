@@ -38,6 +38,24 @@ public class RemoteDapSessionTests
 		}
 	}
 
+	[Theory]
+	[InlineData("count", true)]
+	[InlineData("_größe2", true)]
+	[InlineData("[0]", true)]
+	[InlineData("[1, 2]", true)]
+	[InlineData("this", false)]
+	[InlineData("Raw View", false)]
+	[InlineData("Static members", false)]
+	[InlineData("[0..99]", false)]
+	[InlineData("2nd", false)]
+	[InlineData("", false)]
+	[InlineData(null, false)]
+	public void OnlyIdentifiersAndArrayIndexes_CanBeGivenAValue(string? name, bool expected)
+	{
+		var assignable = typeof(global::Debugger.AddIn.TreeModel.ValueNode).GetMethod("IsAssignableName", BindingFlags.Static | BindingFlags.NonPublic)!;
+		Assert.Equal(expected, assignable.Invoke(null, new object?[] { name }));
+	}
+
 	[Fact]
 	public void ControlArguments_AskForSingleThreadExecutionOnlyWhenWanted()
 	{

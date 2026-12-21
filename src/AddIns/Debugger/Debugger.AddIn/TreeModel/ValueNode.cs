@@ -18,6 +18,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 using Debugger.AddIn.Service.Dap;
 using ICSharpCode.SharpDevelop;
@@ -31,9 +32,9 @@ namespace Debugger.AddIn.TreeModel
 	/// Unlike the old ICorDebug-backed version, there is no live reflection over a client-side
 	/// type system: values, types and the "has children" flag all come pre-formatted from the
 	/// adapter (SharpDbg), and children are lazily fetched on demand via the DAP "variables"
-	/// request using <c>variablesReference</c>. A local or parameter read from a scope can be given a new value with the DAP
-	/// "setVariable" request when the adapter supports it; members, <c>this</c> and watch expressions cannot (SharpDbg sets
-	/// stack variables only, and a watch would need "setExpression").
+	/// request using <c>variablesReference</c>. A local, a parameter and the members and elements of an expanded value can be given a
+	/// new value with the DAP "setVariable" request when the adapter supports it; <c>this</c> and watch expressions themselves cannot
+	/// (a watch would need "setExpression").
 	/// DebuggerDisplayAttribute formatting, custom IEnumerable/IList flattening and hex/decimal integer display options are the
 	/// adapter's: it decides how a value prints.
 	/// </summary>
@@ -41,7 +42,7 @@ namespace Debugger.AddIn.TreeModel
 	{
 		int variablesReference;
 		string evaluateExpression;
-		/// <summary>The scope this variable was read from, for "setVariable"; 0 for anything that cannot be set.</summary>
+		/// <summary>The scope or expanded value this variable was read from, for "setVariable"; 0 for anything that cannot be set.</summary>
 		readonly int containerReference;
 		readonly string variableName;
 
@@ -57,22 +58,22 @@ namespace Debugger.AddIn.TreeModel
 		/// <summary>The adapter answered that the expression could not be evaluated; <see cref="Value"/> holds its message.</summary>
 		public bool EvaluationFailed { get; private set; }
 
-		/// <summary>Wraps an already-fetched DAP variable (used for locals/parameters/children).</summary>
+		/// <summary>Wraps an already-fetched variable that cannot be given a new value.</summary>
 		public ValueNode(IImage image, DapVariableInfo variable)
 			: this(image, variable, 0)
 		{
 		}
 
 		/// <summary>
-		/// Wraps a local or parameter read from the scope <paramref name="containerReference"/>, so that its value can be edited when
-		/// the adapter supports "setVariable".
+		/// Wraps a variable read from the scope or the expanded value <paramref name="containerReference"/>, so that its value can be
+		/// edited when the adapter supports "setVariable".
 		/// </summary>
 		public ValueNode(IImage image, DapVariableInfo variable, int containerReference)
 			: base(image, variable.Name, variable.Value ?? string.Empty, variable.Type ?? string.Empty, null)
 		{
 			this.containerReference = containerReference;
 			this.variableName = variable.Name;
-			this.CanSetValue = containerReference > 0 && variable.Name != "this"
+			this.CanSetValue = containerReference > 0 && IsAssignableName(variable.Name)
 				&& WindowsDebugger.CurrentSession?.Capabilities?.SupportsSetVariable == true;
 			this.variablesReference = variable.VariablesReference;
 			this.evaluateExpression = !string.IsNullOrEmpty(variable.EvaluateName) ? variable.EvaluateName : variable.Name;
@@ -139,12 +140,24 @@ namespace Debugger.AddIn.TreeModel
 			}
 		}
 
-		IEnumerable<TreeNode> LoadChildren()
+		/// <summary>
+		/// Whether the name is one a value can be assigned to: an identifier or an array index. Groups such as "Raw View" and "Static members"
+		/// are listed between the members but hold no value of their own.
+		/// </summary>
+		internal static bool IsAssignableName(string name)
 		{
-			return GetChildVariables().Select(v => (TreeNode)new ValueNode(SD.ResourceService.GetImage("Icons.16x16.Field"), v));
+			return name != null && name != "this" && AssignableName.IsMatch(name);
 		}
 
-		/// <summary>Sends a value typed in the Locals window to the debuggee and shows what the variable then holds.</summary>
+		static readonly Regex AssignableName = new Regex(@"^(?:[\p{L}\p{Nl}_][\p{L}\p{Nl}\p{Nd}\p{Mn}\p{Mc}\p{Pc}]*|\[\d+(?:, ?\d+)*\])$", RegexOptions.CultureInvariant);
+
+		IEnumerable<TreeNode> LoadChildren()
+		{
+			int container = variablesReference;
+			return GetChildVariables().Select(v => (TreeNode)new ValueNode(SD.ResourceService.GetImage("Icons.16x16.Field"), v, container));
+		}
+
+		/// <summary>Sends a value typed into the value cell to the debuggee and shows what the variable then holds.</summary>
 		protected override void CommitValue(string newValue)
 		{
 			if (!CanSetValue) {
