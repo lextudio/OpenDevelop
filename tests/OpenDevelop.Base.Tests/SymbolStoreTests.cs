@@ -64,7 +64,7 @@ public sealed class SymbolStoreTests : IDisposable
 		var store = new SymbolStore(Cache, new HttpClient(server));
 		string plain = Write("plain/System.Linq.pdb", symbols.Pdb), laidOut = Write("store/" + symbols.ServerPath, symbols.Pdb);
 
-		Assert.Equal(plain, await store.FindAsync(Module, [Path.Combine(root, "missing"), Path.Combine(root, "plain")], ["https://first"]));
+		Assert.Equal(Path.GetFullPath(plain), Path.GetFullPath(await store.FindAsync(Module, [Path.Combine(root, "missing"), Path.Combine(root, "plain")], ["https://first"])));
 		Assert.Equal(Path.GetFullPath(laidOut), Path.GetFullPath(await store.FindAsync(Module, [Path.Combine(root, "store")], ["https://first"])));
 	}
 

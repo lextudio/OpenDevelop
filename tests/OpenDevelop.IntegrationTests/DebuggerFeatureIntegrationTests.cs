@@ -212,7 +212,8 @@ public sealed class DebuggerFeatureIntegrationTests
             // The array: its type, its length and the elements 7 and 11.
             Assert.Equal("", (await _app.InvokeAsync("od.debug.memory", "numbers")).GetProperty("message").GetString());
             var rows = await PadItemsAsync("MemoryPad");
-            Assert.Equal(256, rows.Length);
+            // Fewer when the memory after the array ends
+            Assert.InRange(rows.Length, 2, 256);
             Assert.EndsWith("  02 00 00 00 00 00 00 00", rows[0].GetProperty("Hex").GetString());
             Assert.StartsWith("07 00 00 00 0B 00 00 00", rows[1].GetProperty("Hex").GetString());
 
@@ -598,7 +599,8 @@ public sealed class DebuggerFeatureIntegrationTests
             {
                 System.Net.HttpListenerContext context;
                 try { context = await server.GetContextAsync(); }
-                catch (Exception) when (!server.IsListening) { return; }
+                // The end of the test closes the server, which Windows reports before the server says that it no longer listens
+                catch (Exception e) when (e is System.Net.HttpListenerException or ObjectDisposedException or InvalidOperationException) { return; }
                 string path = context.Request.Url!.AbsolutePath;
                 asked.Add(path);
                 if (files.TryGetValue(path, out var content))
@@ -1465,7 +1467,7 @@ public sealed class DebuggerFeatureIntegrationTests
 			var released = await _app.ReleasePointerAsync(x, y);
 			Assert.True(released.GetProperty("ok").GetBoolean(), released.ToString());
             Assert.True(await OpenDevelopAppFixture.PollUntilAsync(HasBreakpointAsync, TimeSpan.FromSeconds(10)),
-                $"A click on the empty Icon Bar at line {line} ({x},{y}) did not add a breakpoint.");
+                $"A click on the empty Icon Bar at line {line} ({x},{y}) did not add a breakpoint. The window got: {delivery}");
 
             // Stay on the breakpoint long enough for its popup, then leave the gutter: both used to throw.
             await Task.Delay(TimeSpan.FromSeconds(2));

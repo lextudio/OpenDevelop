@@ -1244,7 +1244,12 @@ public sealed class DebuggerIntegrationTests
             Assert.False(hover.GetProperty("shown").GetBoolean(), hover.ToString());
 
             // The mouse over a later line shows the arrow there; pressing it runs the program to that line.
-            hover = await _app.InvokeAsync("od.debug.run-to-click", "hover", targetLine);
+            // The IDE follows the stop a little later than the action reports it.
+            await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                hover = await _app.InvokeAsync("od.debug.run-to-click", "hover", targetLine);
+                return hover.GetProperty("shown").GetBoolean();
+            }, TimeSpan.FromSeconds(10));
             Assert.True(hover.GetProperty("shown").GetBoolean(), hover.ToString());
             Assert.Equal(targetLine, hover.GetProperty("line").GetInt32());
             var pressed = await _app.InvokeAsync("od.debug.run-to-click", "click");
