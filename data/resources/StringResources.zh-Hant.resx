@@ -5189,6 +5189,21 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>刪除所有中斷點</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ExportBreakpoints" xml:space="preserve">
+    <value>匯出中斷點…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ImportBreakpoints" xml:space="preserve">
+    <value>匯入中斷點…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.BreakpointFiles" xml:space="preserve">
+    <value>中斷點檔案</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.LabelsColumnHeader" xml:space="preserve">
+    <value>標籤</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.Search" xml:space="preserve">
+    <value>搜尋位置、條件和標籤</value>
+  </data>
   <data name="MainWindow.Windows.Debug.QuickWatch" xml:space="preserve">
     <value>快速監看式…</value>
   </data>
@@ -5221,6 +5236,42 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="BreakpointEditor.Snapshot.ToolTip" xml:space="preserve">
     <value>記錄變數和呼叫堆疊而不中斷</value>
+  </data>
+  <data name="BreakpointEditor.Temporary" xml:space="preserve">
+    <value>暫時</value>
+  </data>
+  <data name="BreakpointEditor.Temporary.ToolTip" xml:space="preserve">
+    <value>中斷點使程式停止後即將其移除</value>
+  </data>
+  <data name="BreakpointEditor.Filter" xml:space="preserve">
+    <value>篩選</value>
+  </data>
+  <data name="BreakpointEditor.Filter.ToolTip" xml:space="preserve">
+    <value>僅在某些執行緒或處理序中中斷: ThreadName = "Worker", ThreadId = 12, ProcessId = 4321, ProcessName = "MyApp"，可用 &amp;、|| 和 ! 組合</value>
+  </data>
+  <data name="BreakpointEditor.WaitFor" xml:space="preserve">
+    <value>等候</value>
+  </data>
+  <data name="BreakpointEditor.WaitFor.ToolTip" xml:space="preserve">
+    <value>在本次偵錯工作階段中叫用所選中斷點之前保持非作用中</value>
+  </data>
+  <data name="BreakpointEditor.Labels" xml:space="preserve">
+    <value>標籤</value>
+  </data>
+  <data name="BreakpointEditor.Labels.ToolTip" xml:space="preserve">
+    <value>以逗號分隔的標籤，中斷點視窗會搜尋這些標籤</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotLimit" xml:space="preserve">
+    <value>快照上限:</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotLimit.ToolTip" xml:space="preserve">
+    <value>一次偵錯工作階段中擷取的快照數目；0 表示不限</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotExpressions" xml:space="preserve">
+    <value>同時記錄:</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotExpressions.ToolTip" xml:space="preserve">
+    <value>每個快照同時記錄的運算式，以分號分隔</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.ShowExternalCode" xml:space="preserve">
     <value>顯示外部程式碼</value>
@@ -5263,6 +5314,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="MainWindow.Windows.Debug.InsertSnapshotPoint" xml:space="preserve">
     <value>插入快照點</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.InsertTemporaryBreakpoint" xml:space="preserve">
+    <value>插入暫時中斷點</value>
   </data>
   <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
     <value>選擇偵錯視窗顯示的處理序</value>
@@ -8164,6 +8218,9 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnExpression" xml:space="preserve">
     <value>完整例外狀況名稱</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnModules" xml:space="preserve">
+    <value>模組</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnIsActive" xml:space="preserve">
     <value>中斷條件</value>

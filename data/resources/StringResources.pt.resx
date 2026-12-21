@@ -7860,6 +7860,21 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>Apagar todos os pontos de interrupção</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ExportBreakpoints" xml:space="preserve">
+    <value>Exportar pontos de interrupção…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ImportBreakpoints" xml:space="preserve">
+    <value>Importar pontos de interrupção…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.BreakpointFiles" xml:space="preserve">
+    <value>Ficheiros de pontos de interrupção</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.LabelsColumnHeader" xml:space="preserve">
+    <value>Etiquetas</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.Search" xml:space="preserve">
+    <value>Pesquisar localizações, condições e etiquetas</value>
+  </data>
   <data name="MainWindow.Windows.Debug.QuickWatch" xml:space="preserve">
     <value>Inspeção Rápida…</value>
   </data>
@@ -7892,6 +7907,42 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="BreakpointEditor.Snapshot.ToolTip" xml:space="preserve">
     <value>Registar as variáveis e a pilha de chamadas em vez de parar</value>
+  </data>
+  <data name="BreakpointEditor.Temporary" xml:space="preserve">
+    <value>Temporário</value>
+  </data>
+  <data name="BreakpointEditor.Temporary.ToolTip" xml:space="preserve">
+    <value>Remover o ponto de interrupção assim que parar o programa</value>
+  </data>
+  <data name="BreakpointEditor.Filter" xml:space="preserve">
+    <value>Filtro</value>
+  </data>
+  <data name="BreakpointEditor.Filter.ToolTip" xml:space="preserve">
+    <value>Interromper apenas em alguns threads ou processos: ThreadName = "Worker", ThreadId = 12, ProcessId = 4321, ProcessName = "MyApp", combinados com &amp;, || e !</value>
+  </data>
+  <data name="BreakpointEditor.WaitFor" xml:space="preserve">
+    <value>Aguardar</value>
+  </data>
+  <data name="BreakpointEditor.WaitFor.ToolTip" xml:space="preserve">
+    <value>Permanecer inativo até o ponto de interrupção escolhido ser atingido nesta sessão de depuração</value>
+  </data>
+  <data name="BreakpointEditor.Labels" xml:space="preserve">
+    <value>Etiquetas</value>
+  </data>
+  <data name="BreakpointEditor.Labels.ToolTip" xml:space="preserve">
+    <value>Etiquetas separadas por vírgulas, nas quais a janela Pontos de interrupção pesquisa</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotLimit" xml:space="preserve">
+    <value>Instantâneos no máximo:</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotLimit.ToolTip" xml:space="preserve">
+    <value>Quantos instantâneos tirar numa sessão de depuração; 0 para sem limite</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotExpressions" xml:space="preserve">
+    <value>Registar também:</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotExpressions.ToolTip" xml:space="preserve">
+    <value>Expressões registadas com cada instantâneo, separadas por ponto e vírgula</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.ShowExternalCode" xml:space="preserve">
     <value>Mostrar código externo</value>
@@ -7931,6 +7982,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="MainWindow.Windows.Debug.InsertSnapshotPoint" xml:space="preserve">
     <value>Inserir ponto de instantâneo</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.InsertTemporaryBreakpoint" xml:space="preserve">
+    <value>Inserir ponto de interrupção temporário</value>
   </data>
   <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
     <value>Escolha o processo que as janelas do depurador mostram</value>
@@ -8436,6 +8490,9 @@ Tente utilizar o SharpDevelop 3.2 para a conversão; ou crie um novo projecto e 
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnExpression" xml:space="preserve">
     <value>Nome completo da excepção</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnModules" xml:space="preserve">
+    <value>Módulos</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.ChooseExceptions" xml:space="preserve">
     <value>Escolher excepções</value>

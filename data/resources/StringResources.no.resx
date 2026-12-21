@@ -8051,6 +8051,21 @@ Prosjektet kan ikke åpnes uten oppgradering.</value>
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>Slett alle stoppunkter</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ExportBreakpoints" xml:space="preserve">
+    <value>Eksporter stoppunkter…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ImportBreakpoints" xml:space="preserve">
+    <value>Importer stoppunkter…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.BreakpointFiles" xml:space="preserve">
+    <value>Stoppunktfiler</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.LabelsColumnHeader" xml:space="preserve">
+    <value>Etiketter</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.Search" xml:space="preserve">
+    <value>Søk i plasseringer, betingelser og etiketter</value>
+  </data>
   <data name="MainWindow.Windows.Debug.QuickWatch" xml:space="preserve">
     <value>Hurtigovervåking…</value>
   </data>
@@ -8083,6 +8098,42 @@ Prosjektet kan ikke åpnes uten oppgradering.</value>
   </data>
   <data name="BreakpointEditor.Snapshot.ToolTip" xml:space="preserve">
     <value>Registrer variablene og kallstakken i stedet for å stoppe</value>
+  </data>
+  <data name="BreakpointEditor.Temporary" xml:space="preserve">
+    <value>Midlertidig</value>
+  </data>
+  <data name="BreakpointEditor.Temporary.ToolTip" xml:space="preserve">
+    <value>Fjern stoppunktet så snart det stopper programmet</value>
+  </data>
+  <data name="BreakpointEditor.Filter" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="BreakpointEditor.Filter.ToolTip" xml:space="preserve">
+    <value>Stopp bare i noen tråder eller prosesser: ThreadName = "Worker", ThreadId = 12, ProcessId = 4321, ProcessName = "MyApp", kombinert med &amp;, || og !</value>
+  </data>
+  <data name="BreakpointEditor.WaitFor" xml:space="preserve">
+    <value>Vent på</value>
+  </data>
+  <data name="BreakpointEditor.WaitFor.ToolTip" xml:space="preserve">
+    <value>Forbli inaktiv til det valgte stoppunktet er nådd i denne feilsøkingsøkten</value>
+  </data>
+  <data name="BreakpointEditor.Labels" xml:space="preserve">
+    <value>Etiketter</value>
+  </data>
+  <data name="BreakpointEditor.Labels.ToolTip" xml:space="preserve">
+    <value>Etiketter atskilt med komma, som Stoppunkter-vinduet søker i</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotLimit" xml:space="preserve">
+    <value>Øyeblikksbilder høyst:</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotLimit.ToolTip" xml:space="preserve">
+    <value>Hvor mange øyeblikksbilder som tas i en feilsøkingsøkt; 0 for ingen grense</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotExpressions" xml:space="preserve">
+    <value>Registrer også:</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotExpressions.ToolTip" xml:space="preserve">
+    <value>Uttrykk som registreres med hvert øyeblikksbilde, atskilt med semikolon</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.ShowExternalCode" xml:space="preserve">
     <value>Vis ekstern kode</value>
@@ -8119,6 +8170,9 @@ Prosjektet kan ikke åpnes uten oppgradering.</value>
   </data>
   <data name="MainWindow.Windows.Debug.InsertSnapshotPoint" xml:space="preserve">
     <value>Sett inn øyeblikksbildepunkt</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.InsertTemporaryBreakpoint" xml:space="preserve">
+    <value>Sett inn midlertidig stoppunkt</value>
   </data>
   <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
     <value>Velg prosessen som feilsøkingsvinduene viser</value>
@@ -8435,6 +8489,9 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt prosje
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnExpression" xml:space="preserve">
     <value>Fullt unntaksnavn</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnModules" xml:space="preserve">
+    <value>Moduler</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.ChooseExceptions" xml:space="preserve">
     <value>Velg unntak</value>

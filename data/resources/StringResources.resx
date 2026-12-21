@@ -6069,6 +6069,21 @@ Shows the full callstack of the error.</comment>
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>Delete all breakpoints</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ExportBreakpoints" xml:space="preserve">
+    <value>Export Breakpoints…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ImportBreakpoints" xml:space="preserve">
+    <value>Import Breakpoints…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.BreakpointFiles" xml:space="preserve">
+    <value>Breakpoint files</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.LabelsColumnHeader" xml:space="preserve">
+    <value>Labels</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.Search" xml:space="preserve">
+    <value>Search the locations, conditions and labels</value>
+  </data>
   <data name="MainWindow.Windows.Debug.QuickWatch" xml:space="preserve">
     <value>QuickWatch…</value>
   </data>
@@ -6101,6 +6116,42 @@ Shows the full callstack of the error.</comment>
   </data>
   <data name="BreakpointEditor.Snapshot.ToolTip" xml:space="preserve">
     <value>Record the variables and the call stack instead of stopping</value>
+  </data>
+  <data name="BreakpointEditor.Temporary" xml:space="preserve">
+    <value>Temporary</value>
+  </data>
+  <data name="BreakpointEditor.Temporary.ToolTip" xml:space="preserve">
+    <value>Remove the breakpoint once it stops the program</value>
+  </data>
+  <data name="BreakpointEditor.Filter" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="BreakpointEditor.Filter.ToolTip" xml:space="preserve">
+    <value>Break only in some threads or processes: ThreadName = "Worker", ThreadId = 12, ProcessId = 4321, ProcessName = "MyApp", combined with &amp;, || and !</value>
+  </data>
+  <data name="BreakpointEditor.WaitFor" xml:space="preserve">
+    <value>Wait for</value>
+  </data>
+  <data name="BreakpointEditor.WaitFor.ToolTip" xml:space="preserve">
+    <value>Stay inactive until the chosen breakpoint is hit in this debugging session</value>
+  </data>
+  <data name="BreakpointEditor.Labels" xml:space="preserve">
+    <value>Labels</value>
+  </data>
+  <data name="BreakpointEditor.Labels.ToolTip" xml:space="preserve">
+    <value>Labels separated by commas, which the Breakpoints window searches</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotLimit" xml:space="preserve">
+    <value>Snapshots at most:</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotLimit.ToolTip" xml:space="preserve">
+    <value>How many snapshots to take in a debugging session; 0 for no limit</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotExpressions" xml:space="preserve">
+    <value>Also record:</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotExpressions.ToolTip" xml:space="preserve">
+    <value>Expressions recorded with each snapshot, separated by semicolons</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.ShowExternalCode" xml:space="preserve">
     <value>Show External Code</value>
@@ -6143,6 +6194,9 @@ Shows the full callstack of the error.</comment>
   </data>
   <data name="MainWindow.Windows.Debug.InsertSnapshotPoint" xml:space="preserve">
     <value>Insert Snapshot Point</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.InsertTemporaryBreakpoint" xml:space="preserve">
+    <value>Insert Temporary Breakpoint</value>
   </data>
   <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
     <value>Choose the process the debugger windows show</value>
@@ -8798,6 +8852,9 @@ a line break</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnExpression" xml:space="preserve">
     <value>Full exception name</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnModules" xml:space="preserve">
+    <value>Modules</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.ChooseExceptions" xml:space="preserve">
     <value>Choose exceptions</value>

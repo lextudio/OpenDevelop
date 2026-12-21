@@ -7818,6 +7818,21 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>Usuń wszystkie punkty przerwania</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ExportBreakpoints" xml:space="preserve">
+    <value>Eksportuj punkty przerwania…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ImportBreakpoints" xml:space="preserve">
+    <value>Importuj punkty przerwania…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.BreakpointFiles" xml:space="preserve">
+    <value>Pliki punktów przerwania</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.LabelsColumnHeader" xml:space="preserve">
+    <value>Etykiety</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.Search" xml:space="preserve">
+    <value>Szukaj w lokalizacjach, warunkach i etykietach</value>
+  </data>
   <data name="MainWindow.Windows.Debug.QuickWatch" xml:space="preserve">
     <value>Szybki podgląd…</value>
   </data>
@@ -7850,6 +7865,42 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="BreakpointEditor.Snapshot.ToolTip" xml:space="preserve">
     <value>Zapisz zmienne i stos wywołań zamiast zatrzymywać</value>
+  </data>
+  <data name="BreakpointEditor.Temporary" xml:space="preserve">
+    <value>Tymczasowy</value>
+  </data>
+  <data name="BreakpointEditor.Temporary.ToolTip" xml:space="preserve">
+    <value>Usuń punkt przerwania, gdy tylko zatrzyma program</value>
+  </data>
+  <data name="BreakpointEditor.Filter" xml:space="preserve">
+    <value>Filtr</value>
+  </data>
+  <data name="BreakpointEditor.Filter.ToolTip" xml:space="preserve">
+    <value>Przerywaj tylko w niektórych wątkach lub procesach: ThreadName = "Worker", ThreadId = 12, ProcessId = 4321, ProcessName = "MyApp", łączone za pomocą &amp;, || i !</value>
+  </data>
+  <data name="BreakpointEditor.WaitFor" xml:space="preserve">
+    <value>Czekaj na</value>
+  </data>
+  <data name="BreakpointEditor.WaitFor.ToolTip" xml:space="preserve">
+    <value>Pozostań nieaktywny, dopóki wybrany punkt przerwania nie zostanie osiągnięty w tej sesji debugowania</value>
+  </data>
+  <data name="BreakpointEditor.Labels" xml:space="preserve">
+    <value>Etykiety</value>
+  </data>
+  <data name="BreakpointEditor.Labels.ToolTip" xml:space="preserve">
+    <value>Etykiety rozdzielone przecinkami, które przeszukuje okno Punkty przerwania</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotLimit" xml:space="preserve">
+    <value>Migawek najwyżej:</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotLimit.ToolTip" xml:space="preserve">
+    <value>Ile migawek wykonać w jednej sesji debugowania; 0 bez limitu</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotExpressions" xml:space="preserve">
+    <value>Zapisuj także:</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotExpressions.ToolTip" xml:space="preserve">
+    <value>Wyrażenia zapisywane z każdą migawką, rozdzielone średnikami</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.ShowExternalCode" xml:space="preserve">
     <value>Pokaż kod zewnętrzny</value>
@@ -7889,6 +7940,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="MainWindow.Windows.Debug.InsertSnapshotPoint" xml:space="preserve">
     <value>Wstaw punkt migawki</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.InsertTemporaryBreakpoint" xml:space="preserve">
+    <value>Wstaw tymczasowy punkt przerwania</value>
   </data>
   <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
     <value>Wybierz proces, który pokazują okna debugera</value>
@@ -8441,6 +8495,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnExpression" xml:space="preserve">
     <value>Pełna nazwa wyjątku</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnModules" xml:space="preserve">
+    <value>Moduły</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.ChooseExceptions" xml:space="preserve">
     <value>Wybierz wyjątki</value>

@@ -7831,6 +7831,21 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>Poista kaikki keskeytyskohdat</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ExportBreakpoints" xml:space="preserve">
+    <value>Vie keskeytyskohdat…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ImportBreakpoints" xml:space="preserve">
+    <value>Tuo keskeytyskohdat…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.BreakpointFiles" xml:space="preserve">
+    <value>Keskeytyskohtatiedostot</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.LabelsColumnHeader" xml:space="preserve">
+    <value>Tunnisteet</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.Search" xml:space="preserve">
+    <value>Hae sijainneista, ehdoista ja tunnisteista</value>
+  </data>
   <data name="MainWindow.Windows.Debug.QuickWatch" xml:space="preserve">
     <value>Pikavalvonta…</value>
   </data>
@@ -7863,6 +7878,42 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="BreakpointEditor.Snapshot.ToolTip" xml:space="preserve">
     <value>Tallenna muuttujat ja kutsupino pysäyttämisen sijaan</value>
+  </data>
+  <data name="BreakpointEditor.Temporary" xml:space="preserve">
+    <value>Väliaikainen</value>
+  </data>
+  <data name="BreakpointEditor.Temporary.ToolTip" xml:space="preserve">
+    <value>Poista keskeytyskohta heti, kun se pysäyttää ohjelman</value>
+  </data>
+  <data name="BreakpointEditor.Filter" xml:space="preserve">
+    <value>Suodatin</value>
+  </data>
+  <data name="BreakpointEditor.Filter.ToolTip" xml:space="preserve">
+    <value>Keskeytä vain joissakin säikeissä tai prosesseissa: ThreadName = "Worker", ThreadId = 12, ProcessId = 4321, ProcessName = "MyApp", yhdistettynä merkeillä &amp;, || ja !</value>
+  </data>
+  <data name="BreakpointEditor.WaitFor" xml:space="preserve">
+    <value>Odota</value>
+  </data>
+  <data name="BreakpointEditor.WaitFor.ToolTip" xml:space="preserve">
+    <value>Pysy passiivisena, kunnes valittu keskeytyskohta saavutetaan tässä virheenkorjausistunnossa</value>
+  </data>
+  <data name="BreakpointEditor.Labels" xml:space="preserve">
+    <value>Tunnisteet</value>
+  </data>
+  <data name="BreakpointEditor.Labels.ToolTip" xml:space="preserve">
+    <value>Pilkuilla erotetut tunnisteet, joista Keskeytyskohdat-ikkuna hakee</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotLimit" xml:space="preserve">
+    <value>Tilannevedoksia enintään:</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotLimit.ToolTip" xml:space="preserve">
+    <value>Montako tilannevedosta otetaan yhdessä virheenkorjausistunnossa; 0 = ei rajaa</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotExpressions" xml:space="preserve">
+    <value>Tallenna myös:</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotExpressions.ToolTip" xml:space="preserve">
+    <value>Kunkin tilannevedoksen mukana tallennettavat lausekkeet puolipisteillä erotettuina</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.ShowExternalCode" xml:space="preserve">
     <value>Näytä ulkoinen koodi</value>
@@ -7902,6 +7953,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="MainWindow.Windows.Debug.InsertSnapshotPoint" xml:space="preserve">
     <value>Lisää tilannevedospiste</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.InsertTemporaryBreakpoint" xml:space="preserve">
+    <value>Lisää väliaikainen keskeytyskohta</value>
   </data>
   <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
     <value>Valitse prosessi, jota debugger-ikkunat näyttävät</value>
@@ -8441,6 +8495,9 @@ Haluatko lopettaa debuggauksen?</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnExpression" xml:space="preserve">
     <value>Poikkeuksen koko nimi</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnModules" xml:space="preserve">
+    <value>Moduulit</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.ChooseExceptions" xml:space="preserve">
     <value>Valitse poikkeukset</value>

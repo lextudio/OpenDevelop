@@ -2119,6 +2119,9 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
   <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnExpression" xml:space="preserve">
     <value>Tam istisna adı</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnModules" xml:space="preserve">
+    <value>Modüller</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnIsActive" xml:space="preserve">
     <value>Hata ayıklayıcıyı duraklat</value>
   </data>
@@ -8376,6 +8379,21 @@ Bu eklenti askıdayken çalışmayı durduracaklar! Devam etmek istediğinizden 
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>Tüm kesme noktalarını sil</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ExportBreakpoints" xml:space="preserve">
+    <value>Kesme Noktalarını Dışarı Aktar…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ImportBreakpoints" xml:space="preserve">
+    <value>Kesme Noktalarını İçeri Aktar…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.BreakpointFiles" xml:space="preserve">
+    <value>Kesme noktası dosyaları</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.LabelsColumnHeader" xml:space="preserve">
+    <value>Etiketler</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.Search" xml:space="preserve">
+    <value>Konumlarda, koşullarda ve etiketlerde ara</value>
+  </data>
   <data name="MainWindow.Windows.Debug.QuickWatch" xml:space="preserve">
     <value>Hızlı İzleme…</value>
   </data>
@@ -8409,6 +8427,42 @@ Bu eklenti askıdayken çalışmayı durduracaklar! Devam etmek istediğinizden 
   <data name="BreakpointEditor.Snapshot.ToolTip" xml:space="preserve">
     <value>Durmak yerine değişkenleri ve çağrı yığınını kaydet</value>
   </data>
+  <data name="BreakpointEditor.Temporary" xml:space="preserve">
+    <value>Geçici</value>
+  </data>
+  <data name="BreakpointEditor.Temporary.ToolTip" xml:space="preserve">
+    <value>Programı durdurduğunda kesme noktasını kaldır</value>
+  </data>
+  <data name="BreakpointEditor.Filter" xml:space="preserve">
+    <value>Filtre</value>
+  </data>
+  <data name="BreakpointEditor.Filter.ToolTip" xml:space="preserve">
+    <value>Yalnızca bazı iş parçacıklarında veya işlemlerde dur: ThreadName = "Worker", ThreadId = 12, ProcessId = 4321, ProcessName = "MyApp", &amp;, || ve ! ile birleştirilir</value>
+  </data>
+  <data name="BreakpointEditor.WaitFor" xml:space="preserve">
+    <value>Bekle</value>
+  </data>
+  <data name="BreakpointEditor.WaitFor.ToolTip" xml:space="preserve">
+    <value>Seçilen kesme noktasına bu hata ayıklama oturumunda ulaşılana kadar etkin olma</value>
+  </data>
+  <data name="BreakpointEditor.Labels" xml:space="preserve">
+    <value>Etiketler</value>
+  </data>
+  <data name="BreakpointEditor.Labels.ToolTip" xml:space="preserve">
+    <value>Virgülle ayrılmış etiketler; Kesme Noktaları penceresi bunlarda arar</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotLimit" xml:space="preserve">
+    <value>En fazla anlık görüntü:</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotLimit.ToolTip" xml:space="preserve">
+    <value>Bir hata ayıklama oturumunda kaç anlık görüntü alınacağı; sınırsız için 0</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotExpressions" xml:space="preserve">
+    <value>Ayrıca kaydet:</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotExpressions.ToolTip" xml:space="preserve">
+    <value>Her anlık görüntüyle kaydedilen ifadeler, noktalı virgülle ayrılmış</value>
+  </data>
   <data name="MainWindow.Windows.Debug.CallStack.ShowExternalCode" xml:space="preserve">
     <value>Harici Kodu Göster</value>
   </data>
@@ -8441,6 +8495,9 @@ Bu eklenti askıdayken çalışmayı durduracaklar! Devam etmek istediğinizden 
   </data>
   <data name="MainWindow.Windows.Debug.InsertSnapshotPoint" xml:space="preserve">
     <value>Anlık görüntü noktası ekle</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.InsertTemporaryBreakpoint" xml:space="preserve">
+    <value>Geçici Kesme Noktası Ekle</value>
   </data>
   <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
     <value>Hata ayıklayıcı pencerelerinin göstereceği işlemi seçin</value>

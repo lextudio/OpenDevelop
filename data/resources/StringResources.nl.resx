@@ -8230,6 +8230,21 @@ Ze werken niet meer zolang deze invoegtoepassing is onderbroken! Weet u zeker da
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>Alle breekpunten verwijderen</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ExportBreakpoints" xml:space="preserve">
+    <value>Onderbrekingspunten exporteren…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ImportBreakpoints" xml:space="preserve">
+    <value>Onderbrekingspunten importeren…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.BreakpointFiles" xml:space="preserve">
+    <value>Onderbrekingspuntbestanden</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.LabelsColumnHeader" xml:space="preserve">
+    <value>Labels</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.Search" xml:space="preserve">
+    <value>Zoeken in locaties, voorwaarden en labels</value>
+  </data>
   <data name="MainWindow.Windows.Debug.QuickWatch" xml:space="preserve">
     <value>Snel controleren…</value>
   </data>
@@ -8263,6 +8278,42 @@ Ze werken niet meer zolang deze invoegtoepassing is onderbroken! Weet u zeker da
   <data name="BreakpointEditor.Snapshot.ToolTip" xml:space="preserve">
     <value>Variabelen en aanroepstack vastleggen in plaats van te stoppen</value>
   </data>
+  <data name="BreakpointEditor.Temporary" xml:space="preserve">
+    <value>Tijdelijk</value>
+  </data>
+  <data name="BreakpointEditor.Temporary.ToolTip" xml:space="preserve">
+    <value>Het onderbrekingspunt verwijderen zodra het het programma onderbreekt</value>
+  </data>
+  <data name="BreakpointEditor.Filter" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="BreakpointEditor.Filter.ToolTip" xml:space="preserve">
+    <value>Alleen onderbreken in sommige threads of processen: ThreadName = "Worker", ThreadId = 12, ProcessId = 4321, ProcessName = "MyApp", gecombineerd met &amp;, || en !</value>
+  </data>
+  <data name="BreakpointEditor.WaitFor" xml:space="preserve">
+    <value>Wachten op</value>
+  </data>
+  <data name="BreakpointEditor.WaitFor.ToolTip" xml:space="preserve">
+    <value>Inactief blijven totdat het gekozen onderbrekingspunt in deze foutopsporingssessie is bereikt</value>
+  </data>
+  <data name="BreakpointEditor.Labels" xml:space="preserve">
+    <value>Labels</value>
+  </data>
+  <data name="BreakpointEditor.Labels.ToolTip" xml:space="preserve">
+    <value>Labels gescheiden door komma's, die het venster Onderbrekingspunten doorzoekt</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotLimit" xml:space="preserve">
+    <value>Hoogstens momentopnamen:</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotLimit.ToolTip" xml:space="preserve">
+    <value>Hoeveel momentopnamen er in een foutopsporingssessie worden gemaakt; 0 voor onbeperkt</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotExpressions" xml:space="preserve">
+    <value>Ook vastleggen:</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotExpressions.ToolTip" xml:space="preserve">
+    <value>Expressies die bij elke momentopname worden vastgelegd, gescheiden door puntkomma's</value>
+  </data>
   <data name="MainWindow.Windows.Debug.CallStack.ShowExternalCode" xml:space="preserve">
     <value>Externe code tonen</value>
   </data>
@@ -8295,6 +8346,9 @@ Ze werken niet meer zolang deze invoegtoepassing is onderbroken! Weet u zeker da
   </data>
   <data name="MainWindow.Windows.Debug.InsertSnapshotPoint" xml:space="preserve">
     <value>Momentopnamepunt invoegen</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.InsertTemporaryBreakpoint" xml:space="preserve">
+    <value>Tijdelijk onderbrekingspunt invoegen</value>
   </data>
   <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
     <value>Kies het proces dat de debuggervensters tonen</value>
@@ -8439,6 +8493,9 @@ Ze werken niet meer zolang deze invoegtoepassing is onderbroken! Weet u zeker da
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnExpression" xml:space="preserve">
     <value>Volledige naam van uitzondering</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnModules" xml:space="preserve">
+    <value>Modules</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.ChooseExceptions" xml:space="preserve">
     <value>Uitzonderingen kiezen</value>

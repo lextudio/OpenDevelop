@@ -7625,6 +7625,21 @@ SharpDevelop 2 ではリソースのコンパイル方法が異なり、リソ�
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>すべてのブレークポイントを削除</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ExportBreakpoints" xml:space="preserve">
+    <value>ブレークポイントのエクスポート…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ImportBreakpoints" xml:space="preserve">
+    <value>ブレークポイントのインポート…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.BreakpointFiles" xml:space="preserve">
+    <value>ブレークポイント ファイル</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.LabelsColumnHeader" xml:space="preserve">
+    <value>ラベル</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.Search" xml:space="preserve">
+    <value>場所、条件、ラベルを検索</value>
+  </data>
   <data name="MainWindow.Windows.Debug.QuickWatch" xml:space="preserve">
     <value>クイック ウォッチ…</value>
   </data>
@@ -7657,6 +7672,42 @@ SharpDevelop 2 ではリソースのコンパイル方法が異なり、リソ�
   </data>
   <data name="BreakpointEditor.Snapshot.ToolTip" xml:space="preserve">
     <value>停止せずに変数と呼び出し履歴を記録します</value>
+  </data>
+  <data name="BreakpointEditor.Temporary" xml:space="preserve">
+    <value>一時的</value>
+  </data>
+  <data name="BreakpointEditor.Temporary.ToolTip" xml:space="preserve">
+    <value>プログラムを中断したらブレークポイントを削除します</value>
+  </data>
+  <data name="BreakpointEditor.Filter" xml:space="preserve">
+    <value>フィルター</value>
+  </data>
+  <data name="BreakpointEditor.Filter.ToolTip" xml:space="preserve">
+    <value>一部のスレッドまたはプロセスでのみ中断します: ThreadName = "Worker", ThreadId = 12, ProcessId = 4321, ProcessName = "MyApp" を &amp;、||、! で組み合わせます</value>
+  </data>
+  <data name="BreakpointEditor.WaitFor" xml:space="preserve">
+    <value>待機</value>
+  </data>
+  <data name="BreakpointEditor.WaitFor.ToolTip" xml:space="preserve">
+    <value>このデバッグ セッションで選択したブレークポイントにヒットするまで無効のままにします</value>
+  </data>
+  <data name="BreakpointEditor.Labels" xml:space="preserve">
+    <value>ラベル</value>
+  </data>
+  <data name="BreakpointEditor.Labels.ToolTip" xml:space="preserve">
+    <value>コンマ区切りのラベル。[ブレークポイント] ウィンドウで検索できます</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotLimit" xml:space="preserve">
+    <value>スナップショットの上限:</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotLimit.ToolTip" xml:space="preserve">
+    <value>1 回のデバッグ セッションで取得するスナップショットの数 (0 は無制限)</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotExpressions" xml:space="preserve">
+    <value>追加で記録:</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotExpressions.ToolTip" xml:space="preserve">
+    <value>各スナップショットと共に記録する式 (セミコロン区切り)</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.ShowExternalCode" xml:space="preserve">
     <value>外部コードを表示</value>
@@ -7696,6 +7747,9 @@ SharpDevelop 2 ではリソースのコンパイル方法が異なり、リソ�
   </data>
   <data name="MainWindow.Windows.Debug.InsertSnapshotPoint" xml:space="preserve">
     <value>スナップショット ポイントの挿入</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.InsertTemporaryBreakpoint" xml:space="preserve">
+    <value>一時ブレークポイントの挿入</value>
   </data>
   <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
     <value>デバッガー ウィンドウに表示するプロセスを選択</value>
@@ -8446,6 +8500,9 @@ SharpDevelop 2 ではリソースのコンパイル方法が異なり、リソ�
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnExpression" xml:space="preserve">
     <value>例外の完全名</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnModules" xml:space="preserve">
+    <value>モジュール</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.ChooseExceptions" xml:space="preserve">
     <value>例外の選択</value>

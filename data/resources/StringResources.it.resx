@@ -2174,6 +2174,9 @@ Vuoi aggiungere il nuovo file al progetto ${CurrentProjectName}?</value>
   <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnExpression" xml:space="preserve">
     <value>Nome eccezione completo</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnModules" xml:space="preserve">
+    <value>Moduli</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnIsActive" xml:space="preserve">
     <value>Arresta su</value>
   </data>
@@ -8509,6 +8512,21 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>Elimina tutti i punti di interruzione</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ExportBreakpoints" xml:space="preserve">
+    <value>Esporta punti di interruzione…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ImportBreakpoints" xml:space="preserve">
+    <value>Importa punti di interruzione…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.BreakpointFiles" xml:space="preserve">
+    <value>File di punti di interruzione</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.LabelsColumnHeader" xml:space="preserve">
+    <value>Etichette</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.Search" xml:space="preserve">
+    <value>Cerca in posizioni, condizioni ed etichette</value>
+  </data>
   <data name="MainWindow.Windows.Debug.QuickWatch" xml:space="preserve">
     <value>Controllo immediato…</value>
   </data>
@@ -8542,6 +8560,42 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="BreakpointEditor.Snapshot.ToolTip" xml:space="preserve">
     <value>Registra le variabili e lo stack di chiamate invece di arrestare l'esecuzione</value>
   </data>
+  <data name="BreakpointEditor.Temporary" xml:space="preserve">
+    <value>Temporaneo</value>
+  </data>
+  <data name="BreakpointEditor.Temporary.ToolTip" xml:space="preserve">
+    <value>Rimuovi il punto di interruzione appena arresta il programma</value>
+  </data>
+  <data name="BreakpointEditor.Filter" xml:space="preserve">
+    <value>Filtro</value>
+  </data>
+  <data name="BreakpointEditor.Filter.ToolTip" xml:space="preserve">
+    <value>Interrompi solo in alcuni thread o processi: ThreadName = "Worker", ThreadId = 12, ProcessId = 4321, ProcessName = "MyApp", combinati con &amp;, || e !</value>
+  </data>
+  <data name="BreakpointEditor.WaitFor" xml:space="preserve">
+    <value>Attendi</value>
+  </data>
+  <data name="BreakpointEditor.WaitFor.ToolTip" xml:space="preserve">
+    <value>Resta inattivo finché il punto di interruzione scelto non viene raggiunto in questa sessione di debug</value>
+  </data>
+  <data name="BreakpointEditor.Labels" xml:space="preserve">
+    <value>Etichette</value>
+  </data>
+  <data name="BreakpointEditor.Labels.ToolTip" xml:space="preserve">
+    <value>Etichette separate da virgole, in cui cerca la finestra Punti di interruzione</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotLimit" xml:space="preserve">
+    <value>Snapshot al massimo:</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotLimit.ToolTip" xml:space="preserve">
+    <value>Quanti snapshot acquisire in una sessione di debug; 0 per nessun limite</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotExpressions" xml:space="preserve">
+    <value>Registra anche:</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotExpressions.ToolTip" xml:space="preserve">
+    <value>Espressioni registrate con ogni snapshot, separate da punti e virgola</value>
+  </data>
   <data name="MainWindow.Windows.Debug.CallStack.ShowExternalCode" xml:space="preserve">
     <value>Mostra codice esterno</value>
   </data>
@@ -8574,6 +8628,9 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   </data>
   <data name="MainWindow.Windows.Debug.InsertSnapshotPoint" xml:space="preserve">
     <value>Inserisci punto di snapshot</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.InsertTemporaryBreakpoint" xml:space="preserve">
+    <value>Inserisci punto di interruzione temporaneo</value>
   </data>
   <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
     <value>Scegli il processo mostrato dalle finestre del debugger</value>

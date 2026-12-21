@@ -2130,6 +2130,9 @@
   <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnExpression" xml:space="preserve">
     <value>Полное имя исключения</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnModules" xml:space="preserve">
+    <value>Модули</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnIsActive" xml:space="preserve">
     <value>Остановиться на</value>
   </data>
@@ -8475,6 +8478,21 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>Удалить все точки останова</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ExportBreakpoints" xml:space="preserve">
+    <value>Экспорт точек останова…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ImportBreakpoints" xml:space="preserve">
+    <value>Импорт точек останова…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.BreakpointFiles" xml:space="preserve">
+    <value>Файлы точек останова</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.LabelsColumnHeader" xml:space="preserve">
+    <value>Метки</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.Search" xml:space="preserve">
+    <value>Поиск по расположениям, условиям и меткам</value>
+  </data>
   <data name="MainWindow.Windows.Debug.QuickWatch" xml:space="preserve">
     <value>Быстрая проверка…</value>
   </data>
@@ -8508,6 +8526,42 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="BreakpointEditor.Snapshot.ToolTip" xml:space="preserve">
     <value>Записать переменные и стек вызовов вместо остановки</value>
   </data>
+  <data name="BreakpointEditor.Temporary" xml:space="preserve">
+    <value>Временная</value>
+  </data>
+  <data name="BreakpointEditor.Temporary.ToolTip" xml:space="preserve">
+    <value>Удалить точку останова, как только она остановит программу</value>
+  </data>
+  <data name="BreakpointEditor.Filter" xml:space="preserve">
+    <value>Фильтр</value>
+  </data>
+  <data name="BreakpointEditor.Filter.ToolTip" xml:space="preserve">
+    <value>Останавливаться только в некоторых потоках или процессах: ThreadName = "Worker", ThreadId = 12, ProcessId = 4321, ProcessName = "MyApp", объединённые с помощью &amp;, || и !</value>
+  </data>
+  <data name="BreakpointEditor.WaitFor" xml:space="preserve">
+    <value>Ждать</value>
+  </data>
+  <data name="BreakpointEditor.WaitFor.ToolTip" xml:space="preserve">
+    <value>Оставаться неактивной, пока в этом сеансе отладки не сработает выбранная точка останова</value>
+  </data>
+  <data name="BreakpointEditor.Labels" xml:space="preserve">
+    <value>Метки</value>
+  </data>
+  <data name="BreakpointEditor.Labels.ToolTip" xml:space="preserve">
+    <value>Метки через запятую, по которым ищет окно точек останова</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotLimit" xml:space="preserve">
+    <value>Снимков не более:</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotLimit.ToolTip" xml:space="preserve">
+    <value>Сколько снимков делать за сеанс отладки; 0 — без ограничения</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotExpressions" xml:space="preserve">
+    <value>Также записывать:</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotExpressions.ToolTip" xml:space="preserve">
+    <value>Выражения, записываемые с каждым снимком, через точку с запятой</value>
+  </data>
   <data name="MainWindow.Windows.Debug.CallStack.ShowExternalCode" xml:space="preserve">
     <value>Показывать внешний код</value>
   </data>
@@ -8540,6 +8594,9 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   </data>
   <data name="MainWindow.Windows.Debug.InsertSnapshotPoint" xml:space="preserve">
     <value>Вставить точку моментального снимка</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.InsertTemporaryBreakpoint" xml:space="preserve">
+    <value>Вставить временную точку останова</value>
   </data>
   <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
     <value>Выберите процесс, который показывают окна отладчика</value>

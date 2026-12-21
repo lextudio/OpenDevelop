@@ -7974,6 +7974,21 @@ SharpDevelop이 이 정보를 수집하여 자동으로 업로드할 수 있습�
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>모든 중단점 삭제</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ExportBreakpoints" xml:space="preserve">
+    <value>중단점 내보내기…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ImportBreakpoints" xml:space="preserve">
+    <value>중단점 가져오기…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.BreakpointFiles" xml:space="preserve">
+    <value>중단점 파일</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.LabelsColumnHeader" xml:space="preserve">
+    <value>레이블</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.Search" xml:space="preserve">
+    <value>위치, 조건, 레이블 검색</value>
+  </data>
   <data name="MainWindow.Windows.Debug.QuickWatch" xml:space="preserve">
     <value>간략한 조사식…</value>
   </data>
@@ -8006,6 +8021,42 @@ SharpDevelop이 이 정보를 수집하여 자동으로 업로드할 수 있습�
   </data>
   <data name="BreakpointEditor.Snapshot.ToolTip" xml:space="preserve">
     <value>중지하지 않고 변수와 호출 스택을 기록합니다</value>
+  </data>
+  <data name="BreakpointEditor.Temporary" xml:space="preserve">
+    <value>임시</value>
+  </data>
+  <data name="BreakpointEditor.Temporary.ToolTip" xml:space="preserve">
+    <value>프로그램을 중지하면 중단점을 제거합니다</value>
+  </data>
+  <data name="BreakpointEditor.Filter" xml:space="preserve">
+    <value>필터</value>
+  </data>
+  <data name="BreakpointEditor.Filter.ToolTip" xml:space="preserve">
+    <value>일부 스레드나 프로세스에서만 중단합니다: ThreadName = "Worker", ThreadId = 12, ProcessId = 4321, ProcessName = "MyApp", &amp;, ||, !로 조합</value>
+  </data>
+  <data name="BreakpointEditor.WaitFor" xml:space="preserve">
+    <value>대기</value>
+  </data>
+  <data name="BreakpointEditor.WaitFor.ToolTip" xml:space="preserve">
+    <value>이 디버깅 세션에서 선택한 중단점에 도달할 때까지 비활성 상태로 유지합니다</value>
+  </data>
+  <data name="BreakpointEditor.Labels" xml:space="preserve">
+    <value>레이블</value>
+  </data>
+  <data name="BreakpointEditor.Labels.ToolTip" xml:space="preserve">
+    <value>쉼표로 구분한 레이블이며, 중단점 창에서 검색할 수 있습니다</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotLimit" xml:space="preserve">
+    <value>최대 스냅샷 수:</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotLimit.ToolTip" xml:space="preserve">
+    <value>디버깅 세션 하나에서 만들 스냅샷 수(0이면 제한 없음)</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotExpressions" xml:space="preserve">
+    <value>추가 기록:</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotExpressions.ToolTip" xml:space="preserve">
+    <value>각 스냅샷과 함께 기록할 식(세미콜론으로 구분)</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.ShowExternalCode" xml:space="preserve">
     <value>외부 코드 표시</value>
@@ -8042,6 +8093,9 @@ SharpDevelop이 이 정보를 수집하여 자동으로 업로드할 수 있습�
   </data>
   <data name="MainWindow.Windows.Debug.InsertSnapshotPoint" xml:space="preserve">
     <value>스냅샷 지점 삽입</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.InsertTemporaryBreakpoint" xml:space="preserve">
+    <value>임시 중단점 삽입</value>
   </data>
   <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
     <value>디버거 창에 표시할 프로세스 선택</value>
@@ -8439,6 +8493,9 @@ SharpDevelop이 이 정보를 수집하여 자동으로 업로드할 수 있습�
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnExpression" xml:space="preserve">
     <value>전체 예외 이름</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnModules" xml:space="preserve">
+    <value>모듈</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Debugging.ChooseExceptions" xml:space="preserve">
     <value>예외 선택</value>

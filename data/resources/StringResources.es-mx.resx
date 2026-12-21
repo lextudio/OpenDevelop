@@ -2151,6 +2151,9 @@ Ejemplo: "120", "MainClass", "Main.cs, 120".</value>
   <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnExpression" xml:space="preserve">
     <value>Nombre completo de la Excepcion</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnModules" xml:space="preserve">
+    <value>Módulos</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.ExceptionFilter.ColumnIsActive" xml:space="preserve">
     <value>Pausa</value>
   </data>
@@ -8401,6 +8404,21 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   <data name="MainWindow.Windows.Debug.DeleteAllBreakpoints" xml:space="preserve">
     <value>Eliminar todos los puntos de interrupción</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ExportBreakpoints" xml:space="preserve">
+    <value>Exportar puntos de interrupción…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ImportBreakpoints" xml:space="preserve">
+    <value>Importar puntos de interrupción…</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.BreakpointFiles" xml:space="preserve">
+    <value>Archivos de puntos de interrupción</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.LabelsColumnHeader" xml:space="preserve">
+    <value>Etiquetas</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.Search" xml:space="preserve">
+    <value>Buscar en las ubicaciones, condiciones y etiquetas</value>
+  </data>
   <data name="MainWindow.Windows.Debug.QuickWatch" xml:space="preserve">
     <value>Inspección rápida…</value>
   </data>
@@ -8434,6 +8452,42 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   <data name="BreakpointEditor.Snapshot.ToolTip" xml:space="preserve">
     <value>Registrar las variables y la pila de llamadas en lugar de detenerse</value>
   </data>
+  <data name="BreakpointEditor.Temporary" xml:space="preserve">
+    <value>Temporal</value>
+  </data>
+  <data name="BreakpointEditor.Temporary.ToolTip" xml:space="preserve">
+    <value>Quitar el punto de interrupción en cuanto detenga el programa</value>
+  </data>
+  <data name="BreakpointEditor.Filter" xml:space="preserve">
+    <value>Filtro</value>
+  </data>
+  <data name="BreakpointEditor.Filter.ToolTip" xml:space="preserve">
+    <value>Interrumpir solo en algunos subprocesos o procesos: ThreadName = "Worker", ThreadId = 12, ProcessId = 4321, ProcessName = "MyApp", combinados con &amp;, || y !</value>
+  </data>
+  <data name="BreakpointEditor.WaitFor" xml:space="preserve">
+    <value>Esperar a</value>
+  </data>
+  <data name="BreakpointEditor.WaitFor.ToolTip" xml:space="preserve">
+    <value>Permanecer inactivo hasta que se alcance el punto de interrupción elegido en esta sesión de depuración</value>
+  </data>
+  <data name="BreakpointEditor.Labels" xml:space="preserve">
+    <value>Etiquetas</value>
+  </data>
+  <data name="BreakpointEditor.Labels.ToolTip" xml:space="preserve">
+    <value>Etiquetas separadas por comas, en las que busca la ventana Puntos de interrupción</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotLimit" xml:space="preserve">
+    <value>Instantáneas como máximo:</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotLimit.ToolTip" xml:space="preserve">
+    <value>Cuántas instantáneas tomar en una sesión de depuración; 0 para no limitar</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotExpressions" xml:space="preserve">
+    <value>Registrar también:</value>
+  </data>
+  <data name="BreakpointEditor.SnapshotExpressions.ToolTip" xml:space="preserve">
+    <value>Expresiones registradas con cada instantánea, separadas por punto y coma</value>
+  </data>
   <data name="MainWindow.Windows.Debug.CallStack.ShowExternalCode" xml:space="preserve">
     <value>Mostrar código externo</value>
   </data>
@@ -8466,6 +8520,9 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   </data>
   <data name="MainWindow.Windows.Debug.InsertSnapshotPoint" xml:space="preserve">
     <value>Insertar punto de instantánea</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.InsertTemporaryBreakpoint" xml:space="preserve">
+    <value>Insertar punto de interrupción temporal</value>
   </data>
   <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
     <value>Elija el proceso que muestran las ventanas del depurador</value>
