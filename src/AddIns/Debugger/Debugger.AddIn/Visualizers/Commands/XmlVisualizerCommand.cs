@@ -49,7 +49,7 @@ namespace Debugger.AddIn.Visualizers
 
 		public override string ToString()
 		{
-			return "XML visualizer";
+			return ICSharpCode.Core.StringParser.Parse("${res:Debugger.Visualizer.Xml}");
 		}
 
 		public override void Execute()

@@ -200,7 +200,7 @@ namespace Debugger.AddIn
 		public static async Task<string> ParallelWatchAsync(string command, string expression = "", int index = 0)
 			=> JsonSerializer.Serialize(new { success = await ParallelWatchPadViewModel.Instance.InvokeAsync(command, expression, index) });
 
-		[DevFlowAction("od.debug.disassembly", Description = "Give the Disassembly window the focus with the instruction at an address selected (none: the current one). command: focus, toggle-breakpoint, or state, which changes nothing. Returns whether steps now go by instruction")]
+		[DevFlowAction("od.debug.disassembly", Description = "Give the Disassembly window the focus with the instruction at an address selected (none: the current one). command: focus, press-margin (as a click there does), or state, which changes nothing. Returns whether steps now go by instruction")]
 		public static async Task<string> DisassemblyAsync(string command = "focus", string address = "")
 			=> JsonSerializer.Serialize(new { inUse = await DisassemblyPadViewModel.Instance.InvokeAsync(command, address) });
 

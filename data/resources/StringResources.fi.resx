@@ -10670,6 +10670,15 @@ Peruuta toiminto painamalla Esc.</value>
   <data name="Debugger.Visualizer.Json" xml:space="preserve">
     <value>JSON-visualisoija</value>
   </data>
+  <data name="Debugger.Visualizer.Html" xml:space="preserve">
+    <value>HTML-visualisoija</value>
+  </data>
+  <data name="Debugger.Visualizer.Xml" xml:space="preserve">
+    <value>XML-visualisoija</value>
+  </data>
+  <data name="Debugger.Visualizer.OpenInBrowser" xml:space="preserve">
+    <value>Avaa selaimessa</value>
+  </data>
   <data name="Debugger.Visualizer.Image" xml:space="preserve">
     <value>Kuvavisualisoija</value>
   </data>

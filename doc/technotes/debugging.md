@@ -246,12 +246,15 @@ Tests: `ParallelStacksTests`, and `MemoryRowTests`, `MemoryAndRegisters_ShowTheP
 
 ## SharpDbg visualizers and regression coverage
 
-The WPF Debugger add-in retains three DAP-backed visualizers:
+The WPF Debugger add-in has these DAP-backed visualizers:
 
 - **Text visualizer** for a non-empty scalar value.
 - **XML visualizer** for a scalar whose adapter-rendered value begins with XML
   (the opening/closing DAP string quotes are removed before it is shown with XML
   syntax highlighting).
+- **HTML visualizer** for a string that starts with an HTML doctype or element. It shows the text highlighted; *Open in browser* writes the
+  page to a file in the temporary folder and opens that, because the IDE has no browser control.
+- **JSON visualizer** for a string that is a JSON object or array (tree and formatted text), and **Image visualizer** for a `byte[]`.
 - **Collection visualizer** for any DAP variable with a
   `variablesReference`; it shows the adapter's immediate children as Name,
   Value and Type rows. DAP cannot reliably distinguish a collection from an

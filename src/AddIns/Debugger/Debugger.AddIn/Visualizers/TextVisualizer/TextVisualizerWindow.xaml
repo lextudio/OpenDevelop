@@ -24,20 +24,26 @@
         HorizontalAlignment="Left"
         Style="{x:Static core:GlobalStyles.ButtonStyle}"
         Margin="4"
-        Click="BtnCopy_Click">Copy to clipboard</Button>
+        Click="BtnCopy_Click" Content="{od:Localize Debugger.Visualizer.CopyToClipboard}" />
       <Button
         Name="btnClose"
         HorizontalAlignment="Left"
         Style="{x:Static core:GlobalStyles.ButtonStyle}"
         Margin="0 4"
-        Click="BtnClose_Click">Close</Button>
+        Click="BtnClose_Click" Content="{od:Localize Global.Close}" />
+      <Button
+        Name="btnOpenInBrowser"
+        Visibility="Collapsed"
+        Style="{x:Static core:GlobalStyles.ButtonStyle}"
+        Margin="4 4 0 4"
+        Click="BtnOpenInBrowser_Click" Content="{od:Localize Debugger.Visualizer.OpenInBrowser}" />
       <CheckBox
         Name="chbWrap"
         IsChecked="false"
         VerticalAlignment="Center"
         Margin="4 0"
         Unchecked="CheckBox_CheckedChanged"
-        Checked="CheckBox_CheckedChanged">Word wrap</CheckBox>
+        Checked="CheckBox_CheckedChanged" Content="{od:Localize Dialog.Options.IDEOptions.OutputPanel.WordWrap}" />
     </StackPanel>
     <Border
       Margin="0"

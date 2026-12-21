@@ -202,7 +202,7 @@ public sealed class DebuggerFeatureIntegrationTests
             await WaitForBreakpointAsync(last);
             await _app.InvokeAsync("od.debug.continue", true, 30);
             Assert.Equal(last, await CurrentAsync());
-            await _app.InvokeAsync("od.debug.disassembly", "toggle-breakpoint", last);
+            await _app.InvokeAsync("od.debug.disassembly", "press-margin", last);
             await WaitForBreakpointAsync(null);
 
             // Out of the window, a step goes by statement again

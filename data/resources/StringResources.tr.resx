@@ -10670,6 +10670,15 @@ Bu işlemi iptal etmek için Esc'ye basın.</value>
   <data name="Debugger.Visualizer.Json" xml:space="preserve">
     <value>JSON görselleştiricisi</value>
   </data>
+  <data name="Debugger.Visualizer.Html" xml:space="preserve">
+    <value>HTML görselleştiricisi</value>
+  </data>
+  <data name="Debugger.Visualizer.Xml" xml:space="preserve">
+    <value>XML görselleştiricisi</value>
+  </data>
+  <data name="Debugger.Visualizer.OpenInBrowser" xml:space="preserve">
+    <value>Tarayıcıda aç</value>
+  </data>
   <data name="Debugger.Visualizer.Image" xml:space="preserve">
     <value>Görüntü görselleştiricisi</value>
   </data>

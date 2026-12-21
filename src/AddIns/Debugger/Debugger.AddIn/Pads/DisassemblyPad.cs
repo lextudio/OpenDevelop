@@ -71,6 +71,9 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			});
 		}
 
+		/// <summary>Marks the elements a click on which toggles the breakpoint. A name in a template made in code does not reach the element.</summary>
+		const string MarginTag = "margin";
+
 		readonly ListBox list = new ListBox();
 		int refreshVersion;
 
@@ -85,10 +88,12 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			var row = new FrameworkElementFactory(typeof(StackPanel));
 			row.SetValue(StackPanel.OrientationProperty, Orientation.Horizontal);
 			// The border is there to be clicked, also without a breakpoint
-			var margin = new FrameworkElementFactory(typeof(Border), "margin");
+			var margin = new FrameworkElementFactory(typeof(Border));
+			margin.SetValue(FrameworkElement.TagProperty, MarginTag);
 			margin.SetValue(FrameworkElement.WidthProperty, 18.0);
 			margin.SetValue(Border.BackgroundProperty, Brushes.Transparent);
-			var breakpoint = new FrameworkElementFactory(typeof(Image), "breakpoint");
+			var breakpoint = new FrameworkElementFactory(typeof(Image));
+			breakpoint.SetValue(FrameworkElement.TagProperty, MarginTag);
 			// Bound: a value set here would be frozen with the template, and the icon changes with the theme
 			breakpoint.SetBinding(Image.SourceProperty, new Binding(nameof(Row.Breakpoint)));
 			breakpoint.SetValue(FrameworkElement.WidthProperty, 14.0);
@@ -112,7 +117,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			});
 			list.ItemTemplate = template;
 			list.PreviewMouseLeftButtonDown += (_, e) => {
-				if (e.OriginalSource is FrameworkElement { Name: "margin" or "breakpoint", DataContext: Row clicked }) {
+				if (e.OriginalSource is FrameworkElement { Tag: MarginTag, DataContext: Row clicked }) {
 					list.SelectedItem = clicked;
 					ToggleBreakpointAsync().FireAndForget();
 				}
@@ -231,9 +236,18 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			if (list.SelectedItem is not Row row || address.Length > 0 && row.Address != address)
 				return false;
 			FocusSelected();
-			if (command == "toggle-breakpoint")
-				await ToggleBreakpointAsync().ConfigureAwait(true);
+			if (command == "press-margin" && list.ItemContainerGenerator.ContainerFromItem(row) is ListBoxItem item)
+				PressMargin(item);
 			return IsInUse;
+		}
+
+		static bool PressMargin(DependencyObject element)
+		{
+			if (element is Border { Tag: MarginTag } margin) {
+				margin.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = Mouse.PreviewMouseDownEvent });
+				return true;
+			}
+			return Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(element)).Any(i => PressMargin(VisualTreeHelper.GetChild(element, i)));
 		}
 
 		/// <summary>What "od.debug.pad-snapshot" reports.</summary>

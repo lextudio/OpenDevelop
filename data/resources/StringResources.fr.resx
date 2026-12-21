@@ -10655,6 +10655,15 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
   <data name="Debugger.Visualizer.Json" xml:space="preserve">
     <value>Visualiseur JSON</value>
   </data>
+  <data name="Debugger.Visualizer.Html" xml:space="preserve">
+    <value>Visualiseur HTML</value>
+  </data>
+  <data name="Debugger.Visualizer.Xml" xml:space="preserve">
+    <value>Visualiseur XML</value>
+  </data>
+  <data name="Debugger.Visualizer.OpenInBrowser" xml:space="preserve">
+    <value>Ouvrir dans le navigateur</value>
+  </data>
   <data name="Debugger.Visualizer.Image" xml:space="preserve">
     <value>Visualiseur d’image</value>
   </data>

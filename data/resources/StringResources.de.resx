@@ -10679,6 +10679,15 @@ Drücken Sie Esc, um den Vorgang abzubrechen.</value>
   <data name="Debugger.Visualizer.Json" xml:space="preserve">
     <value>JSON-Schnellansicht</value>
   </data>
+  <data name="Debugger.Visualizer.Html" xml:space="preserve">
+    <value>HTML-Schnellansicht</value>
+  </data>
+  <data name="Debugger.Visualizer.Xml" xml:space="preserve">
+    <value>XML-Schnellansicht</value>
+  </data>
+  <data name="Debugger.Visualizer.OpenInBrowser" xml:space="preserve">
+    <value>Im Browser öffnen</value>
+  </data>
   <data name="Debugger.Visualizer.Image" xml:space="preserve">
     <value>Bild-Schnellansicht</value>
   </data>

@@ -10665,6 +10665,15 @@ Prima Esc para cancelar esta operação.</value>
   <data name="Debugger.Visualizer.Json" xml:space="preserve">
     <value>Visualizador de JSON</value>
   </data>
+  <data name="Debugger.Visualizer.Html" xml:space="preserve">
+    <value>Visualizador de HTML</value>
+  </data>
+  <data name="Debugger.Visualizer.Xml" xml:space="preserve">
+    <value>Visualizador de XML</value>
+  </data>
+  <data name="Debugger.Visualizer.OpenInBrowser" xml:space="preserve">
+    <value>Abrir no browser</value>
+  </data>
   <data name="Debugger.Visualizer.Image" xml:space="preserve">
     <value>Visualizador de imagens</value>
   </data>

@@ -10884,6 +10884,15 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
   <data name="Debugger.Visualizer.Json" xml:space="preserve">
     <value>Vizualizator JSON</value>
   </data>
+  <data name="Debugger.Visualizer.Html" xml:space="preserve">
+    <value>Vizualizator HTML</value>
+  </data>
+  <data name="Debugger.Visualizer.Xml" xml:space="preserve">
+    <value>Vizualizator XML</value>
+  </data>
+  <data name="Debugger.Visualizer.OpenInBrowser" xml:space="preserve">
+    <value>Deschide în browser</value>
+  </data>
   <data name="Debugger.Visualizer.Image" xml:space="preserve">
     <value>Vizualizator de imagini</value>
   </data>

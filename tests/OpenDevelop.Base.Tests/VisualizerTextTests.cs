@@ -29,4 +29,21 @@ public sealed class VisualizerTextTests
 	[InlineData("", false)]
 	public void IsJson_TakesObjectsAndArraysThatParse(string text, bool expected)
 		=> Assert.Equal(expected, JsonVisualizerWindow.IsJson(text));
+
+	[Theory]
+	[InlineData("<!DOCTYPE html><html></html>", true)]
+	[InlineData("\n<!-- page --> <DIV class='a'>x</DIV>", true)]
+	[InlineData("<br/>", true)]
+	[InlineData("<p>x</p>", true)]
+	[InlineData("<root><p>x</p></root>", false)]
+	[InlineData("<person>x</person>", false)]
+	[InlineData("<?xml version=\"1.0\"?><a/>", false)]
+	[InlineData("a <b>c</b>", false)]
+	[InlineData("", false)]
+	public void IsHtml_TakesTextThatStartsAsHtmlDoes(string text, bool expected)
+		=> Assert.Equal(expected, HtmlVisualizerDescriptor.IsHtml(text));
+
+	[Fact(Timeout = 10_000)]
+	public async System.Threading.Tasks.Task IsHtml_IsQuickAfterManyComments()
+		=> Assert.False(await System.Threading.Tasks.Task.Run(() => HtmlVisualizerDescriptor.IsHtml(string.Concat(System.Linq.Enumerable.Repeat("<!-- note -->\n", 500)) + "<root/>")));
 }

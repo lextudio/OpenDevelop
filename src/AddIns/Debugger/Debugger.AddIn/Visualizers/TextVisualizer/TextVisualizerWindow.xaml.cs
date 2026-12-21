@@ -17,6 +17,7 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
+using System.IO;
 using System.Windows;
 using ICSharpCode.AvalonEdit.Highlighting;
 
@@ -27,12 +28,14 @@ namespace Debugger.AddIn.Visualizers.TextVisualizer
 	/// </summary>
 	public partial class TextVisualizerWindow : Window
 	{
-		public TextVisualizerWindow(string title, string text, string highlighting = null)
+		public TextVisualizerWindow(string title, string text, string highlighting = null, bool canOpenInBrowser = false)
 		{
 			InitializeComponent();
 			
 			Title = title;
 			this.textEditor.Text = text;
+			if (canOpenInBrowser)
+				btnOpenInBrowser.Visibility = Visibility.Visible;
 			if (highlighting != null && ICSharpCode.SharpDevelop.SD.EditorControlService.ApplySyntaxHighlighting(this.textEditor, highlighting))
 				HighlightingName = highlighting.TrimStart('.');
 		}
@@ -53,6 +56,19 @@ namespace Debugger.AddIn.Visualizers.TextVisualizer
 			Clipboard.SetText(textEditor.Text);
 		}
 		
+		void BtnOpenInBrowser_Click(object sender, RoutedEventArgs e)
+		{
+			try {
+				// Not deleted: the browser reads it after this returns, and again when the page is reloaded
+				string file = Path.Combine(Path.GetTempPath(), "od-visualizer-" + Guid.NewGuid().ToString("N") + ".html");
+				// With the byte order mark: the page may not name its encoding
+				File.WriteAllText(file, textEditor.Text, System.Text.Encoding.UTF8);
+				ICSharpCode.SharpDevelop.Commands.LinkCommand.WebLauncher(new Uri(file).AbsoluteUri);
+			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or System.ComponentModel.Win32Exception) {
+				ICSharpCode.SharpDevelop.SD.MessageService.ShowError(ex.Message);
+			}
+		}
+
 		void BtnClose_Click(object sender, RoutedEventArgs e)
 		{
 			Close();

@@ -832,6 +832,16 @@ public sealed class DebuggerIntegrationTests
             Assert.Equal("say \"hi\"", text.GetProperty("text").GetString());
             Assert.DoesNotContain("JSON visualizer", Names(text));
 
+            // A string holding HTML: its text, highlighted, and the page for the browser (the action takes the address instead).
+            const string page = "<p class=\"é\">one</p>";
+            var html = await _app.InvokeAsync("od.debug.visualizer.inspect", "\"" + page.Replace("\"", "\\\"") + "\"", "HTML visualizer");
+            Assert.True(html.GetProperty("success").GetBoolean(), html.ToString());
+            Assert.Equal(page, html.GetProperty("text").GetString());
+            Assert.Equal("html", html.GetProperty("highlighting").GetString());
+            string opened = new Uri(html.GetProperty("openedInBrowser").GetString()!).LocalPath;
+            Assert.Equal(page, File.ReadAllText(opened));
+            File.Delete(opened);
+
             // A byte array: the picture it holds.
             var image = await _app.InvokeAsync("od.debug.visualizer.inspect", $"System.Convert.FromBase64String(\"{png}\")", "Image visualizer");
             Assert.True(image.GetProperty("success").GetBoolean(), image.ToString());

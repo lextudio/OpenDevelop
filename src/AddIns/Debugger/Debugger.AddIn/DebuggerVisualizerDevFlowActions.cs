@@ -266,6 +266,15 @@ namespace Debugger.AddIn
 				if (window == null)
 					return;
 				snapshot = Capture(window);
+				if (window.FindName("btnOpenInBrowser") is Button { IsVisible: true } open) {
+					var launcher = ICSharpCode.SharpDevelop.Commands.LinkCommand.WebLauncher;
+					ICSharpCode.SharpDevelop.Commands.LinkCommand.WebLauncher = address => snapshot.OpenedInBrowser = address;
+					try {
+						open.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+					} finally {
+						ICSharpCode.SharpDevelop.Commands.LinkCommand.WebLauncher = launcher;
+					}
+				}
 				timer.Stop();
 				window.Close();
 			};
@@ -287,7 +296,8 @@ namespace Debugger.AddIn
 					title = snapshot.Title,
 					text = snapshot.Text,
 					highlighting = snapshot.Highlighting,
-					rows = snapshot.Rows
+					rows = snapshot.Rows,
+					openedInBrowser = snapshot.OpenedInBrowser
 				};
 			return JsonSerializer.Serialize(result);
 		}
@@ -329,6 +339,7 @@ namespace Debugger.AddIn
 			public string Text { get; init; }
 			public string Highlighting { get; init; }
 			public object[] Rows { get; init; }
+			public string OpenedInBrowser { get; set; }
 		}
 	}
 }

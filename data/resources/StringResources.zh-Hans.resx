@@ -10542,6 +10542,15 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="Debugger.Visualizer.Json" xml:space="preserve">
     <value>JSON 可视化工具</value>
   </data>
+  <data name="Debugger.Visualizer.Html" xml:space="preserve">
+    <value>HTML 可视化工具</value>
+  </data>
+  <data name="Debugger.Visualizer.Xml" xml:space="preserve">
+    <value>XML 可视化工具</value>
+  </data>
+  <data name="Debugger.Visualizer.OpenInBrowser" xml:space="preserve">
+    <value>在浏览器中打开</value>
+  </data>
   <data name="Debugger.Visualizer.Image" xml:space="preserve">
     <value>图像可视化工具</value>
   </data>

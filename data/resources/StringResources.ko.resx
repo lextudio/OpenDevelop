@@ -10668,6 +10668,15 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="Debugger.Visualizer.Json" xml:space="preserve">
     <value>JSON 시각화 도우미</value>
   </data>
+  <data name="Debugger.Visualizer.Html" xml:space="preserve">
+    <value>HTML 시각화 도우미</value>
+  </data>
+  <data name="Debugger.Visualizer.Xml" xml:space="preserve">
+    <value>XML 시각화 도우미</value>
+  </data>
+  <data name="Debugger.Visualizer.OpenInBrowser" xml:space="preserve">
+    <value>브라우저에서 열기</value>
+  </data>
   <data name="Debugger.Visualizer.Image" xml:space="preserve">
     <value>이미지 시각화 도우미</value>
   </data>

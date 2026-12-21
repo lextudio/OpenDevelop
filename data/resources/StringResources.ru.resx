@@ -10665,6 +10665,15 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="Debugger.Visualizer.Json" xml:space="preserve">
     <value>Визуализатор JSON</value>
   </data>
+  <data name="Debugger.Visualizer.Html" xml:space="preserve">
+    <value>Визуализатор HTML</value>
+  </data>
+  <data name="Debugger.Visualizer.Xml" xml:space="preserve">
+    <value>Визуализатор XML</value>
+  </data>
+  <data name="Debugger.Visualizer.OpenInBrowser" xml:space="preserve">
+    <value>Открыть в браузере</value>
+  </data>
   <data name="Debugger.Visualizer.Image" xml:space="preserve">
     <value>Визуализатор изображений</value>
   </data>

@@ -32,7 +32,7 @@ namespace Debugger.AddIn.Visualizers
 		static IList<IVisualizerDescriptor> CreateAllDescriptors()
 		{
 			// The debugger's own visualizers, then the extensions' (DebuggerVisualizerProvider contributions).
-			var descriptors = new List<IVisualizerDescriptor> { new TextVisualizerDescriptor(), new XmlVisualizerDescriptor(), new GridVisualizerDescriptor(), new JsonVisualizerDescriptor(), new ImageVisualizerDescriptor() };
+			var descriptors = new List<IVisualizerDescriptor> { new TextVisualizerDescriptor(), new XmlVisualizerDescriptor(), new HtmlVisualizerDescriptor(), new GridVisualizerDescriptor(), new JsonVisualizerDescriptor(), new ImageVisualizerDescriptor() };
 			descriptors.AddRange(ICSharpCode.SharpDevelop.Extensibility.ExtensionDebuggerVisualizer.All().Select(v => new ExtensionVisualizerDescriptor(v)));
 			return descriptors;
 		}

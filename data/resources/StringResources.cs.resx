@@ -10656,6 +10656,15 @@ Esc tuto operaci zrušíte.</value>
   <data name="Debugger.Visualizer.Json" xml:space="preserve">
     <value>Vizualizér JSON</value>
   </data>
+  <data name="Debugger.Visualizer.Html" xml:space="preserve">
+    <value>Vizualizér HTML</value>
+  </data>
+  <data name="Debugger.Visualizer.Xml" xml:space="preserve">
+    <value>Vizualizér XML</value>
+  </data>
+  <data name="Debugger.Visualizer.OpenInBrowser" xml:space="preserve">
+    <value>Otevřít v prohlížeči</value>
+  </data>
   <data name="Debugger.Visualizer.Image" xml:space="preserve">
     <value>Vizualizér obrázků</value>
   </data>

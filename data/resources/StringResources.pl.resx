@@ -10670,6 +10670,15 @@ Naciśnij Esc, aby anulować tę operację.</value>
   <data name="Debugger.Visualizer.Json" xml:space="preserve">
     <value>Wizualizator JSON</value>
   </data>
+  <data name="Debugger.Visualizer.Html" xml:space="preserve">
+    <value>Wizualizator HTML</value>
+  </data>
+  <data name="Debugger.Visualizer.Xml" xml:space="preserve">
+    <value>Wizualizator XML</value>
+  </data>
+  <data name="Debugger.Visualizer.OpenInBrowser" xml:space="preserve">
+    <value>Otwórz w przeglądarce</value>
+  </data>
   <data name="Debugger.Visualizer.Image" xml:space="preserve">
     <value>Wizualizator obrazów</value>
   </data>

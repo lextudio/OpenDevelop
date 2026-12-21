@@ -46,7 +46,7 @@ namespace Debugger.AddIn.Visualizers
 
 		public override string ToString()
 		{
-			return "Text visualizer";
+			return ICSharpCode.Core.StringParser.Parse("${res:Debugger.Visualizer.Text}");
 		}
 
 		public override void Execute()
