@@ -8554,6 +8554,9 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="MainWindow.Windows.Debug.ParallelStacks" xml:space="preserve">
     <value>Stack in parallelo</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ParallelWatch" xml:space="preserve">
+    <value>Espressioni di controllo in parallelo</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Registers" xml:space="preserve">
     <value>Registri</value>
   </data>

@@ -8388,6 +8388,9 @@ Sie funktionieren nicht mehr, solange dieses AddIn angehalten ist! Möchten Sie 
   <data name="MainWindow.Windows.Debug.ParallelStacks" xml:space="preserve">
     <value>Parallele Stapel</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ParallelWatch" xml:space="preserve">
+    <value>Parallele Überwachung</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Registers" xml:space="preserve">
     <value>Register</value>
   </data>

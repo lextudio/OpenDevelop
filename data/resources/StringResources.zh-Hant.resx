@@ -5243,6 +5243,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.ParallelStacks" xml:space="preserve">
     <value>平行堆疊</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ParallelWatch" xml:space="preserve">
+    <value>平行監看式</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Registers" xml:space="preserve">
     <value>暫存器</value>
   </data>

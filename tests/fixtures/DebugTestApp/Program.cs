@@ -34,14 +34,14 @@ namespace DebugTestApp
         {
             using var started = new System.Threading.CountdownEvent(2);
             using var finish = new System.Threading.ManualResetEventSlim();
-            var workers = new[] { "worker 1", "worker 2" }.Select(name => new System.Threading.Thread(() => WaitFor(started, finish)) { Name = name }).ToArray();
+            var workers = new[] { 1, 2 }.Select(number => new System.Threading.Thread(() => WaitFor(started, finish, number)) { Name = "worker " + number }).ToArray();
             foreach (var worker in workers) worker.Start();
             started.Wait();
             finish.Set();
             foreach (var worker in workers) worker.Join();
         }
 
-        static void WaitFor(System.Threading.CountdownEvent started, System.Threading.ManualResetEventSlim finish)
+        static void WaitFor(System.Threading.CountdownEvent started, System.Threading.ManualResetEventSlim finish, int number)
         {
             started.Signal();
             finish.Wait();

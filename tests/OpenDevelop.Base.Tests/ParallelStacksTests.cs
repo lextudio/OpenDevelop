@@ -45,5 +45,16 @@ public class ParallelStacksTests
 	}
 
 	[Fact]
+	public void ParallelWatch_FindsEveryCallOfTheMethod()
+	{
+		var stacks = new[] { Thread(1, "Leaf", "Walk", "Walk", "Main"), Thread(2, "Walk", "Start"), Thread(3, "Wait") };
+		Assert.Equal(new[] { (1, 101), (1, 102), (2, 200) }, ParallelWatchCall.Find(stacks, stacks[1].Frames[0]).Select(c => (c.Thread.Id, c.Frame.Id)));
+
+		// A method of the same name in another file is another one.
+		stacks[1].Frames[0].FilePath = "Other.cs";
+		Assert.Equal(2, ParallelWatchCall.Find(stacks, stacks[0].Frames[1]).Count);
+	}
+
+	[Fact]
 	public void AThreadWithoutFramesIsLeftOut() => Assert.Equal("", Build(false, Thread(1)));
 }

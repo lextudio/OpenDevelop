@@ -196,11 +196,15 @@ namespace Debugger.AddIn
 		public static async Task<string> SwitchThreadAsync(int threadId, string frame = "")
 			=> JsonSerializer.Serialize(new { success = frame.Length == 0 ? await ThreadsPadViewModel.Instance.SwitchToAsync(threadId) : await ParallelStacksPadViewModel.Instance.OpenAsync(threadId, frame) });
 
+		[DevFlowAction("od.debug.parallel-watch", Description = "The Parallel Watch window. command: add (type an expression into its box and press Enter), remove (an expression's column), open (double-click the row at index)")]
+		public static async Task<string> ParallelWatchAsync(string command, string expression = "", int index = 0)
+			=> JsonSerializer.Serialize(new { success = await ParallelWatchPadViewModel.Instance.InvokeAsync(command, expression, index) });
+
 		[DevFlowAction("od.debug.memory", Description = "Enter an address or expression in the Memory window and, when bytes are given, replace those of the first row; returns the window's message")]
 		public static async Task<string> ShowMemoryAsync(string expression, string bytes = "")
 			=> JsonSerializer.Serialize(new { message = await MemoryPadViewModel.Instance.EnterAsync(expression, bytes) });
 
-		[DevFlowAction("od.debug.pad-snapshot", Description = "The current items of a debugger tool window (its class name: BreakPointsPad, CallStackPad, LoadedModulesPad, ThreadsPad, ParallelStacksPad, LocalVarPad, AutosPad, MemoryPad, RegistersPad, DisassemblyPad, SnapshotsPad or WatchPad), refreshed first; the window need not be shown")]
+		[DevFlowAction("od.debug.pad-snapshot", Description = "The current items of a debugger tool window (its class name: BreakPointsPad, CallStackPad, LoadedModulesPad, ThreadsPad, ParallelStacksPad, ParallelWatchPad, LocalVarPad, AutosPad, MemoryPad, RegistersPad, DisassemblyPad, SnapshotsPad or WatchPad), refreshed first; the window need not be shown")]
 		public static async Task<string> GetPadSnapshotAsync(string padName)
 		{
 			Task<IEnumerable<object>> snapshot = padName switch {
@@ -209,6 +213,7 @@ namespace Debugger.AddIn
 				nameof(LoadedModulesPad) => LoadedModulesPadViewModel.Instance.GetSnapshotAsync(),
 				nameof(ThreadsPad) => ThreadsPadViewModel.Instance.GetSnapshotAsync(),
 				nameof(ParallelStacksPad) => ParallelStacksPadViewModel.Instance.GetSnapshotAsync(),
+				nameof(ParallelWatchPad) => ParallelWatchPadViewModel.Instance.GetSnapshotAsync(),
 				nameof(ProcessesPad) => ProcessesPadViewModel.Instance.GetSnapshotAsync(),
 				nameof(LocalVarPad) => LocalVarPadViewModel.Instance.GetSnapshotAsync(),
 				nameof(MemoryPad) => MemoryPadViewModel.Instance.GetSnapshotAsync(),

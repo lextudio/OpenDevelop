@@ -159,6 +159,7 @@ namespace ICSharpCode.Core.Presentation
 			{ "PadIcons.LoadedModules", "Library" },
 			{ "PadIcons.Threads", "Thread" },
 			{ "PadIcons.ParallelStacks", "ParallelCallStack" },
+			{ "PadIcons.ParallelWatch", "Watch" },
 			{ "PadIcons.Memory", "MemoryWindow" },
 			{ "PadIcons.Registers", "RegistersWindow" },
 			{ "PadIcons.Snapshots", "Camera" },

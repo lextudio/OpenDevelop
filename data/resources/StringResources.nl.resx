@@ -8275,6 +8275,9 @@ Ze werken niet meer zolang deze invoegtoepassing is onderbroken! Weet u zeker da
   <data name="MainWindow.Windows.Debug.ParallelStacks" xml:space="preserve">
     <value>Parallelle stacks</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ParallelWatch" xml:space="preserve">
+    <value>Parallelle controle</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Registers" xml:space="preserve">
     <value>Registers</value>
   </data>

@@ -215,6 +215,8 @@ These use extensions of SharpDbg; the IDE offers each only when the adapter repo
 - **Parallel Stacks** (`ParallelStackNode.Build`) merges the stacks of all threads from the outermost call on; `ParallelStacksPanel` lays them
   out. It asks for every thread's stack, so it refreshes only while it is seen.
 
+- **Parallel Watch** (`Pads/ParallelWatchPad.cs`) evaluates its expressions in every call of the current method, on all threads, one after the other:
+  a row for each call, a column for each expression. The calls are matched as in Parallel Stacks, by name and file.
 - **Memory** (`Pads/MemoryPad.cs`) sends `readMemory` and `writeMemory`. An address (`0x...`) is used as it is; any other text is evaluated, and
   the result's `memoryReference` is where the object is. Rows that changed since the last stop are bold. An edit must keep the row's number of
   bytes, and only the changed ones are written.
@@ -236,7 +238,7 @@ These use extensions of SharpDbg; the IDE offers each only when the adapter repo
   there are no breakpoints on instructions.
 
 Tests: `ParallelStacksTests`, and `MemoryRowTests`, `MemoryAndRegisters_ShowTheProgramsState_AndMemoryCanBeChanged`, `ReturnValueAndObjectId_ShowInTheLocalsWindow`,
-`ParallelStacks_GroupThreads_AndAThreadCanBeFrozenAndSwitchedTo` and `VisualBasicProgram_EvaluatesVisualBasicExpressions` in the IDE.
+`ParallelStacks_GroupThreads_AndAThreadCanBeFrozenAndSwitchedTo`, `ParallelWatch_EvaluatesInEveryCallOfTheCurrentMethod` and `VisualBasicProgram_EvaluatesVisualBasicExpressions` in the IDE.
 
 ## SharpDbg visualizers and regression coverage
 

@@ -7974,6 +7974,9 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce jazyk
   <data name="MainWindow.Windows.Debug.ParallelStacks" xml:space="preserve">
     <value>Paralelní zásobníky</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ParallelWatch" xml:space="preserve">
+    <value>Paralelní kukátko</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Registers" xml:space="preserve">
     <value>Registry</value>
   </data>

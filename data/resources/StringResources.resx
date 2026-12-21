@@ -6123,6 +6123,9 @@ Shows the full callstack of the error.</comment>
   <data name="MainWindow.Windows.Debug.ParallelStacks" xml:space="preserve">
     <value>Parallel Stacks</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ParallelWatch" xml:space="preserve">
+    <value>Parallel Watch</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Registers" xml:space="preserve">
     <value>Registers</value>
   </data>

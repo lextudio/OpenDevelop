@@ -8520,6 +8520,9 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="MainWindow.Windows.Debug.ParallelStacks" xml:space="preserve">
     <value>Параллельные стеки</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ParallelWatch" xml:space="preserve">
+    <value>Параллельные контрольные значения</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Registers" xml:space="preserve">
     <value>Регистры</value>
   </data>

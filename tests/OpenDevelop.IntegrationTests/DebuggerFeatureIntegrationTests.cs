@@ -281,6 +281,55 @@ public sealed class DebuggerFeatureIntegrationTests
     }
 
     [Fact]
+    public async Task ParallelWatch_EvaluatesInEveryCallOfTheCurrentMethod()
+    {
+        const string pad = "ICSharpCode.SharpDevelop.Gui.Pads.ParallelWatchPad";
+        try
+        {
+            await StartAtAsync("finish.Set();");
+            await _app.InvokeAsync("od.show-pad", pad);
+            async Task<bool> RunAsync(string command, string expression, int index = 0)
+                => (await _app.InvokeAsync("od.debug.parallel-watch", command, expression, index)).GetProperty("success").GetBoolean();
+            static string[] Texts(System.Text.Json.JsonElement row, string property) => row.GetProperty(property).EnumerateArray().Select(v => v.GetString()!).ToArray();
+            await RunAsync("add", "number * 10");
+
+            // The main thread is the only one in RunWorkers, which has no "number".
+            var row = Assert.Single(await PadItemsAsync("ParallelWatchPad"));
+            Assert.True(row.GetProperty("IsCurrent").GetBoolean());
+            Assert.Equal(1, row.GetProperty("Errors").GetInt32());
+
+            // In a worker's WaitFor, both workers show their own value.
+            var stacks = await PadItemsAsync("ParallelStacksPad");
+            var shared = stacks.Single(b => Texts(b, "Frames").Any(f => f.Contains("WaitFor")));
+            int[] workers = shared.GetProperty("Threads").EnumerateArray().Select(t => t.GetInt32()).Order().ToArray();
+            string waitFor = Texts(shared, "Frames").Single(f => f.Contains("WaitFor") && !f.Contains("RunWorkers"));
+            Assert.True((await _app.InvokeAsync("od.debug.switch-thread", workers[0], waitFor)).GetProperty("success").GetBoolean());
+            var rows = await PadItemsAsync("ParallelWatchPad");
+            Assert.Equal(workers, rows.Select(r => r.GetProperty("ThreadId").GetInt32()).Order());
+            Assert.Equal(new[] { "10", "20" }, rows.Select(r => Texts(r, "Values").Single()).Order());
+            Assert.All(rows, r => Assert.Contains("worker " + Texts(r, "Values")[0][..1], r.GetProperty("Thread").GetString()));
+            Assert.Equal(workers[0], rows.Single(r => r.GetProperty("IsCurrent").GetBoolean()).GetProperty("ThreadId").GetInt32());
+
+            // A double click goes to the other worker's call; the columns stay.
+            int other = Array.FindIndex(rows.ToArray(), r => !r.GetProperty("IsCurrent").GetBoolean());
+            Assert.True(await RunAsync("open", "", other));
+            await RunAsync("add", "number > 1");
+            rows = await PadItemsAsync("ParallelWatchPad");
+            Assert.Equal(workers[1], rows.Single(r => r.GetProperty("IsCurrent").GetBoolean()).GetProperty("ThreadId").GetInt32());
+            Assert.All(rows, r => Assert.Equal(new[] { "number * 10", "number > 1" }, Texts(r, "Columns")));
+            Assert.Equal(new[] { "10 false", "20 true" }, rows.Select(r => string.Join(" ", Texts(r, "Values"))).Order());
+
+            Assert.True(await RunAsync("remove", "number * 10"));
+            Assert.All(await PadItemsAsync("ParallelWatchPad"), r => Assert.Equal(new[] { "number > 1" }, Texts(r, "Columns")));
+            Assert.True(await RunAsync("remove", "number > 1"));
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+        }
+    }
+
+    [Fact]
     public async Task ParallelStacks_GroupThreads_AndAThreadCanBeFrozenAndSwitchedTo()
     {
         try
@@ -328,7 +377,7 @@ public sealed class DebuggerFeatureIntegrationTests
             Assert.InRange(location.GetProperty("currentLine").GetInt32(), FindLine(ProgramPath, "started.Signal();"), FindLine(ProgramPath, "started.Signal();") + 1);
             current = (await PadItemsAsync("ParallelStacksPad")).Single(b => b.GetProperty("Current").GetString() != null);
             Assert.Equal(waitFor, current.GetProperty("Current").GetString());
-            Assert.Equal(new[] { "started", "finish" }, (await PadItemsAsync("LocalVarPad")).Select(l => l.GetProperty("Name").GetString()));
+            Assert.Equal(new[] { "started", "finish", "number" }, (await PadItemsAsync("LocalVarPad")).Select(l => l.GetProperty("Name").GetString()));
 
             // Back in the main thread from the Threads window, the step runs finish.Set().
             int main = threads.Select(t => t.GetProperty("ID").GetInt32()).Single(id => boxes.Single(b => b.GetProperty("Current").GetString() != null).GetProperty("Threads")[0].GetInt32() == id);
