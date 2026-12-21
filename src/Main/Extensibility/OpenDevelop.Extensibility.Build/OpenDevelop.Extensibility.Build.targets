@@ -54,6 +54,10 @@
            the same package's lib folder. A development build also finds those beside the extension, but a distribution build
            leaves the host-provided ones out of the output, so without this the extension's WPF types cannot be loaded. -->
       <_OpenDevelopExtensionReference Include="$([System.String]::Copy('%(ReferencePath.FullPath)').Replace('\','/').Replace('/ref/','/lib/'))" Condition="'%(ReferencePath.NuGetPackageId)' != '' and '%(ReferencePath.FrameworkReferenceName)' == '' and $([System.String]::Copy('%(ReferencePath.FullPath)').Replace('\','/').Contains('/ref/')) and Exists($([System.String]::Copy('%(ReferencePath.FullPath)').Replace('\','/').Replace('/ref/','/lib/')))" />
+      <!-- What those packages have in lib only (OpenAvalon.Runtime's System.Private.Windows.Core): no compile reference names it,
+           yet loading a type that derives from a Windows Forms control needs it. -->
+      <_OpenDevelopExtensionLibFolder Include="$([System.String]::Copy('%(ReferencePath.RootDir)%(ReferencePath.Directory)').Replace('\','/').Replace('/ref/','/lib/'))" Condition="'%(ReferencePath.NuGetPackageId)' != '' and '%(ReferencePath.FrameworkReferenceName)' == '' and $([System.String]::Copy('%(ReferencePath.FullPath)').Replace('\','/').Contains('/ref/'))" KeepDuplicates="false" />
+      <_OpenDevelopExtensionReference Include="%(_OpenDevelopExtensionLibFolder.Identity)*.dll" Exclude="@(_OpenDevelopExtensionReference)" />
       <!-- Assemblies referenced by file (a Reference with a HintPath, or one whose Include is the path itself, such as an installed IDE's assemblies). -->
       <_OpenDevelopExtensionReference Include="@(ReferencePath)" Condition="('%(ReferencePath.HintPath)' != '' or '%(ReferencePath.ResolvedFrom)' == '{RawFileName}') and '%(ReferencePath.NuGetPackageId)' == '' and '%(ReferencePath.FrameworkReferenceName)' == ''" />
     </ItemGroup>
