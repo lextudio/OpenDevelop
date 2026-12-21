@@ -3773,6 +3773,15 @@ Vá a 'Opções -&gt; Estilo Visual' e altere o ambiente de linguagem actual.</v
   <data name="MainWindow.Windows.Debug.LocalVariables.CopyToClipboard" xml:space="preserve">
     <value>Copiar valor para área de transferência</value>
   </data>
+  <data name="MainWindow.Windows.Debug.LocalVariables.Returned" xml:space="preserve">
+    <value>{0} devolveu</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LocalVariables.DeleteObjectID" xml:space="preserve">
+    <value>Eliminar ID de objeto</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LocalVariables.MakeObjectID" xml:space="preserve">
+    <value>Criar ID de objeto</value>
+  </data>
   <data name="MainWindow.Windows.Debug.LocalVariables.PrivateMembers" xml:space="preserve">
     <value>Membros Privados</value>
   </data>
@@ -3832,6 +3841,9 @@ Vá a 'Opções -&gt; Estilo Visual' e altere o ambiente de linguagem actual.</v
   </data>
   <data name="MainWindow.Windows.Debug.Threads.Frozen" xml:space="preserve">
     <value>Parado</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Threads.Thaw" xml:space="preserve">
+    <value>Retomar</value>
   </data>
   <data name="MainWindow.Windows.Debug.Threads.Priority" xml:space="preserve">
     <value>Prioridade</value>
@@ -5293,6 +5305,9 @@ Os ficheiros de recursos foram renomeados/movidos em conformidade.</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.RunWithoutDebug.Description" xml:space="preserve">
     <value>Executar o programa sem depurador associado.</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.StepIntoSpecific" xml:space="preserve">
+    <value>Entrar numa chamada específica</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StepInto" xml:space="preserve">
     <value>Ir até</value>
@@ -7680,6 +7695,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.Console" xml:space="preserve">
     <value>Consola</value>
   </data>
+  <data name="MainWindow.Windows.Debug.DebugMemoryDump" xml:space="preserve">
+    <value>Depurar imagem de memória...</value>
+  </data>
   <data name="MainWindow.Windows.Debug.DebugExecutable" xml:space="preserve">
     <value>Depurar executável</value>
   </data>
@@ -7742,6 +7760,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="MainWindow.Windows.Debug.MemoryPad" xml:space="preserve">
     <value>Memória</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.MemoryPad.BadBytes" xml:space="preserve">
+    <value>Introduza {0} bytes como pares de dígitos hexadecimais.</value>
   </data>
   <data name="MainWindow.Windows.Debug.MemoryPad.AddressNotFound" xml:space="preserve">
     <value>O endereço {0} não foi encontrado!</value>
@@ -7860,6 +7881,12 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="BreakpointEditor.Log.ToolTip" xml:space="preserve">
     <value>Registar uma mensagem em vez de parar</value>
   </data>
+  <data name="BreakpointEditor.Snapshot" xml:space="preserve">
+    <value>Instantâneo</value>
+  </data>
+  <data name="BreakpointEditor.Snapshot.ToolTip" xml:space="preserve">
+    <value>Registar as variáveis e a pilha de chamadas em vez de parar</value>
+  </data>
   <data name="MainWindow.Windows.Debug.CallStack.ShowExternalCode" xml:space="preserve">
     <value>Mostrar código externo</value>
   </data>
@@ -7880,6 +7907,21 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="MainWindow.Windows.Debug.Processes" xml:space="preserve">
     <value>Processos</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ParallelStacks" xml:space="preserve">
+    <value>Pilhas paralelas</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Registers" xml:space="preserve">
+    <value>Registos</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Disassembly" xml:space="preserve">
+    <value>Desassemblagem</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Snapshots" xml:space="preserve">
+    <value>Instantâneos</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.InsertSnapshotPoint" xml:space="preserve">
+    <value>Inserir ponto de instantâneo</value>
   </data>
   <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
     <value>Escolha o processo que as janelas do depurador mostram</value>

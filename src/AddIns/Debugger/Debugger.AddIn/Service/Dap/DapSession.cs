@@ -57,7 +57,10 @@ namespace Debugger.AddIn.Service.Dap
 		/// Attach to an already-running process by id (the extra argument on
 		/// <see cref="DapSession.StartAsync"/>). The session does not spawn or suspend the debuggee.
 		/// </summary>
-		AttachToProcess
+		AttachToProcess,
+
+		/// <summary>Open a dump, given as the target: a session that is stopped from the start and can neither run nor change anything.</summary>
+		OpenDump
 	}
 
 	/// <summary>
@@ -132,6 +135,13 @@ namespace Debugger.AddIn.Service.Dap
 		public bool IsRunning { get { return Volatile.Read(ref remoteConnected) != 0 || (adapterProcess != null && !adapterProcess.HasExited); } }
 		public bool IsPaused { get; private set; }
 		public int ActiveThreadId { get; private set; }
+
+		/// <summary>Makes the steps from here on those of another thread, while the program is stopped.</summary>
+		public void SelectThread(int threadId)
+		{
+			if (IsPaused)
+				ActiveThreadId = threadId;
+		}
 		public int ActiveFrameId { get; set; }
 
 		/// <summary>
@@ -154,6 +164,8 @@ namespace Debugger.AddIn.Service.Dap
 		/// <see cref="LoadSymbolsAsync"/>. Raised on the adapter's reader thread: do not block in a handler.
 		/// </summary>
 		public event Action<DapSession, DapSymbolsNeededEventArgs> SymbolsNeeded;
+		/// <summary>A breakpoint recorded a snapshot; the program runs on.</summary>
+		public event Action<DapSnapshot> SnapshotTaken;
 		/// <summary>
 		/// The adapter changed a breakpoint after answering <c>setBreakpoints</c>, typically binding it once its module
 		/// loaded. Raised on the adapter's reader thread.
@@ -245,7 +257,7 @@ namespace Debugger.AddIn.Service.Dap
 			this.launchMode = launchMode;
 			launchTarget = targetPath;
 			cancellationTokenSource = new CancellationTokenSource();
-			string debuggeeHost = launchMode == DapLaunchMode.AttachToProcess ? ResolveDotNetHost() : ResolveDebuggeeHost(targetPath);
+			string debuggeeHost = launchMode is DapLaunchMode.AttachToProcess or DapLaunchMode.OpenDump ? ResolveDotNetHost() : ResolveDebuggeeHost(targetPath);
 			// The adapter stays on debuggeeHost (it needs that root's runtime, and the dbgshim of its own
 			// architecture). The DEBUGGEE may need another root's runtime: a net11.0 program built with a
 			// pre-release SDK 11 runs only on the .NET 11 runtime in that SDK's root (see
@@ -307,6 +319,8 @@ namespace Debugger.AddIn.Service.Dap
 				foreach (var option in attachOptions ?? new JsonObject())
 					attachArguments[option.Key] = option.Value?.DeepClone();
 				await client.SendRequestAsync("attach", attachArguments, cancellationToken).ConfigureAwait(false);
+			} else if (launchMode == DapLaunchMode.OpenDump) {
+				await client.SendRequestAsync("launch", CreateDumpArguments(targetPath, DumpModuleFolders, JustMyCode), cancellationToken).ConfigureAwait(false);
 			} else if (launchMode == DapLaunchMode.AttachToSuspendedProcess) {
 				debuggeeProcess = LaunchDebuggeeSuspended(debuggeeLaunchHost, targetPath, workingDirectory, argumentList, launchEnvironment);
 				DebuggeeProcessId = debuggeeProcess.Id;
@@ -354,6 +368,19 @@ namespace Debugger.AddIn.Service.Dap
 			if (enableEditAndContinue)
 				result["enableEditAndContinue"] = true;
 			return result;
+		}
+
+		/// <summary>Where the assemblies of a dump may be when they are no longer where its process had them.</summary>
+		public IReadOnlyList<string> DumpModuleFolders { get; set; } = Array.Empty<string>();
+
+		internal static JsonObject CreateDumpArguments(string path, IEnumerable<string> moduleFolders, bool justMyCode)
+		{
+			return new JsonObject {
+				["dumpPath"] = path,
+				["moduleSearchPaths"] = new JsonArray(moduleFolders.Select(folder => (JsonNode)folder).ToArray()),
+				["justMyCode"] = justMyCode,
+				["decompileExternalCode"] = false
+			};
 		}
 
 		internal static JsonObject CreateSuspendedAttachArguments(int processId, bool enableEditAndContinue, bool justMyCode = true)
@@ -625,6 +652,39 @@ namespace Debugger.AddIn.Service.Dap
 			SendControlRequest("stepIn", StepOnlyCurrentThread);
 		}
 
+		/// <summary>Steps into the call <paramref name="stepInTargetId"/> of <see cref="GetStepInTargetsAsync"/>, over the ones made before it.</summary>
+		public void StepInto(int stepInTargetId)
+		{
+			SendControlRequest("stepIn", StepOnlyCurrentThread, stepInTargetId);
+		}
+
+		/// <summary>
+		/// The calls left to make in the statement the current thread is stopped at, in the order they are made. Empty when the adapter cannot
+		/// tell them. The targets are valid until the program runs.
+		/// </summary>
+		public async Task<IReadOnlyList<DapStepInTarget>> GetStepInTargetsAsync()
+		{
+			if (client == null || ActiveThreadId == 0 || !Capabilities.Supports("supportsStepInTargetsRequest")) {
+				return Array.Empty<DapStepInTarget>();
+			}
+			// Whatever frame the user looks at, a step goes on from the top one.
+			var frames = await GetStackFramesAsync(ActiveThreadId, 0, 1).ConfigureAwait(false);
+			if (frames.Count == 0) {
+				return Array.Empty<DapStepInTarget>();
+			}
+			JsonObject response = await client.SendRequestAsync("stepInTargets", new JsonObject { ["frameId"] = frames[0].Id }).ConfigureAwait(false);
+			return ParseStepInTargets(response);
+		}
+
+		internal static IReadOnlyList<DapStepInTarget> ParseStepInTargets(JsonObject response)
+		{
+			if ((response?["body"] as JsonObject)?["targets"] is not JsonArray targets) {
+				return Array.Empty<DapStepInTarget>();
+			}
+			return targets.OfType<JsonObject>().Where(target => target["id"] != null)
+				.Select(target => new DapStepInTarget(target["id"].GetValue<int>(), target["label"]?.GetValue<string>() ?? string.Empty)).ToList();
+		}
+
 		public void StepOver()
 		{
 			SendControlRequest("next", StepOnlyCurrentThread);
@@ -635,12 +695,15 @@ namespace Debugger.AddIn.Service.Dap
 			SendControlRequest("stepOut", StepOnlyCurrentThread);
 		}
 
-		/// <summary>The arguments of a step or continue request: the thread, and whether only that thread runs.</summary>
-		internal static JsonObject CreateControlArguments(int threadId, bool singleThread)
+		/// <summary>The arguments of a step or continue request: the thread, whether only that thread runs, and the call a step into is for.</summary>
+		internal static JsonObject CreateControlArguments(int threadId, bool singleThread, int? stepInTargetId = null)
 		{
 			var arguments = new JsonObject { ["threadId"] = threadId };
 			if (singleThread) {
 				arguments["singleThread"] = true;
+			}
+			if (stepInTargetId is int targetId) {
+				arguments["targetId"] = targetId;
 			}
 			return arguments;
 		}
@@ -651,21 +714,31 @@ namespace Debugger.AddIn.Service.Dap
 		/// <summary>The time from a resume at <paramref name="resumedAt"/> to now, or null without one (for PerfTips).</summary>
 		internal static TimeSpan? ElapsedSince(long resumedAt) => resumedAt == 0 ? null : Stopwatch.GetElapsedTime(resumedAt);
 
-		void SendControlRequest(string command, bool singleThread = false)
+		void SendControlRequest(string command, bool singleThread = false, int? stepInTargetId = null)
 		{
 			if (client == null || ActiveThreadId == 0) {
 				return;
 			}
 			Interlocked.Exchange(ref resumedAt, command == "pause" ? 0 : Stopwatch.GetTimestamp());
-			var arguments = CreateControlArguments(ActiveThreadId, singleThread && Capabilities.Supports("supportsSingleThreadExecutionRequests"));
+			var arguments = CreateControlArguments(ActiveThreadId, singleThread && Capabilities.Supports("supportsSingleThreadExecutionRequests"), stepInTargetId);
 			// Fire-and-forget: the caller (Break/Continue/StepInto/StepOver/StepOut) is a void method
 			// on this class's own public API, and the DAP "continued"/"stopped" event that actually
 			// follows is what callers observe, not this request's response. Not
 			// ICSharpCode.SharpDevelop.SharpDevelopExtensions.FireAndForget() - this class's Dap/
 			// subtree does not depend on that extension, so surface a fault the same way inline.
-			_ = client.SendRequestAsync(command, arguments)
-				.ContinueWith(t => log("Control request '" + command + "' failed: " + t.Exception), CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
+			_ = client.SendRequestAsync(command, arguments).ContinueWith(t => {
+				if (t.IsFaulted) {
+					log("Control request '" + command + "' failed: " + t.Exception);
+				} else if (t.IsCompletedSuccessfully && ErrorMessage(t.Result) is { } message) {
+					// Such as a step of a frozen thread: the program stays where it is, and only this says why.
+					OutputReceived?.Invoke(message + Environment.NewLine);
+				}
+			}, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
 		}
+
+		/// <summary>The message of an error answer; null for any other.</summary>
+		internal static string ErrorMessage(JsonObject response)
+			=> response?["success"] is { } success && !success.GetValue<bool>() ? response["message"]?.GetValue<string>() ?? "The debug adapter refused the request." : null;
 
 		/// <summary>
 		/// Replaces the full set of breakpoints for a single source file (DAP semantics: this is
@@ -700,6 +773,10 @@ namespace Debugger.AddIn.Service.Dap
 				OutputReceived?.Invoke("> Warning: the connected debug adapter does not support hit-count breakpoints; hit conditions will be ignored.\n");
 			}
 
+			if (breakpoints.Any(bp => bp.Snapshot) && !SupportsSnapshots) {
+				OutputReceived?.Invoke("> Warning: the connected debug adapter does not support snapshots; these breakpoints will stop.\n");
+			}
+
 			SourcePaths?.AddFile(fileName);
 			var breakpointsArray = new JsonArray();
 			foreach (var bp in breakpoints) {
@@ -715,6 +792,9 @@ namespace Debugger.AddIn.Service.Dap
 				}
 				if (!string.IsNullOrEmpty(bp.LogMessage)) {
 					entry["logMessage"] = bp.LogMessage;
+				}
+				if (bp.Snapshot && SupportsSnapshots) {
+					entry["snapshot"] = true;
 				}
 				breakpointsArray.Add(entry);
 			}
@@ -892,7 +972,12 @@ namespace Debugger.AddIn.Service.Dap
 				IsResolved = !(obj["isResolved"] is JsonValue r && r.TryGetValue<bool>(out var resolvedValue) && !resolvedValue),
 				InstructionPointerReference = obj["instructionPointerReference"] is JsonValue ip && ip.TryGetValue<string>(out var ipText) ? ipText : null
 			};
-			ParseInstructionPointer(frame);
+			if (obj["methodToken"] is JsonValue method && method.TryGetValue<int>(out int methodToken)) {
+				frame.MethodToken = methodToken;
+				frame.ILOffset = obj["ilOffset"] is JsonValue il && il.TryGetValue<int>(out int ilOffset) ? ilOffset : -1;
+			} else {
+				ParseInstructionPointer(frame);
+			}
 			// The adapter attaches the info with Newtonsoft's default (PascalCase) member names, nested
 			// under a camelCase "decompiledSourceInfo"; read both spellings.
 			if (GetIgnoreCase(obj, "decompiledSourceInfo") is JsonObject info) {
@@ -941,12 +1026,82 @@ namespace Debugger.AddIn.Service.Dap
 			}
 		}
 
-		public async Task<IReadOnlyList<DapScopeInfo>> GetScopesAsync(int frameId)
+		public Task<IReadOnlyList<DapScopeInfo>> GetScopesAsync(int frameId) => GetScopesAsync(new JsonObject { ["frameId"] = frameId });
+
+		/// <summary>A breakpoint can record a snapshot instead of stopping.</summary>
+		public bool SupportsSnapshots => Capabilities.Supports("supportsSnapshots");
+
+		void HandleSnapshotTakenEvent(JsonObject body)
+		{
+			SnapshotTaken?.Invoke(new DapSnapshot {
+				HitCount = body?["hitCount"]?.GetValue<int>() ?? 0,
+				ThreadId = body?["threadId"]?.GetValue<int>() ?? 0,
+				Frames = (body?["stackFrames"] as JsonArray ?? new JsonArray()).OfType<JsonObject>().Select(frame => new DapSnapshotFrame {
+					Name = frame["name"]?.GetValue<string>() ?? string.Empty,
+					Path = ToIdePath(frame["path"]?.GetValue<string>()),
+					Line = frame["line"]?.GetValue<int>() ?? 0
+				}).ToList(),
+				Variables = ReadVariables(body?["variables"])
+			});
+
+			static IReadOnlyList<DapSnapshotVariable> ReadVariables(JsonNode variables)
+				=> (variables as JsonArray ?? new JsonArray()).OfType<JsonObject>().Select(variable => new DapSnapshotVariable {
+					Name = variable["name"]?.GetValue<string>() ?? string.Empty,
+					Value = variable["value"]?.GetValue<string>() ?? string.Empty,
+					Type = variable["type"]?.GetValue<string>(),
+					Variables = ReadVariables(variable["variables"]),
+					IsIncomplete = variable["incomplete"]?.GetValue<bool>() ?? false
+				}).ToList();
+		}
+
+		/// <summary>The adapter gives a frame's registers to a client that asks.</summary>
+		public bool SupportsRegisters => Capabilities.Supports("supportsRegisters");
+
+		/// <summary>The registers of a frame, in SharpDbg's own scope for them.</summary>
+		public async Task<IReadOnlyList<DapVariableInfo>> GetRegistersAsync(int frameId)
+		{
+			var scopes = await GetScopesAsync(new JsonObject { ["frameId"] = frameId, ["registers"] = true }).ConfigureAwait(false);
+			return scopes.FirstOrDefault(s => s.IsRegisters) is { } registers ? await GetVariablesAsync(registers.VariablesReference).ConfigureAwait(false) : Array.Empty<DapVariableInfo>();
+		}
+
+		/// <summary>What can be read from the address on; it ends where the memory cannot be read.</summary>
+		public async Task<(ulong Address, byte[] Data)> ReadMemoryAsync(string memoryReference, long offset, int count)
+		{
+			if (!Capabilities.Supports("supportsReadMemoryRequest"))
+				throw new InvalidOperationException("The debug adapter does not support reading memory.");
+			var body = await SendCustomRequestAsync("readMemory", new JsonObject { ["memoryReference"] = memoryReference, ["offset"] = offset, ["count"] = count }).ConfigureAwait(false);
+			string address = body?["address"]?.GetValue<string>() ?? "0x0";
+			return (address.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? Convert.ToUInt64(address.Substring(2), 16) : ulong.Parse(address, System.Globalization.CultureInfo.InvariantCulture),
+				Convert.FromBase64String(body?["data"]?.GetValue<string>() ?? ""));
+		}
+
+		/// <summary>The instructions from <paramref name="instructionOffset"/> on before or after the one at a frame's address, without those outside its method.</summary>
+		public async Task<IReadOnlyList<DapInstruction>> DisassembleAsync(string memoryReference, int instructionOffset, int count)
+		{
+			if (!Capabilities.Supports("supportsDisassembleRequest"))
+				throw new InvalidOperationException("The debug adapter does not support disassembling.");
+			var body = await SendCustomRequestAsync("disassemble", new JsonObject { ["memoryReference"] = memoryReference, ["instructionOffset"] = instructionOffset, ["instructionCount"] = count }).ConfigureAwait(false);
+			return (body?["instructions"] as JsonArray ?? new JsonArray()).OfType<JsonObject>()
+				.Where(i => i["presentationHint"]?.GetValue<string>() != "invalid" || !string.IsNullOrEmpty(i["instructionBytes"]?.GetValue<string>()))
+				.Select(i => new DapInstruction {
+					Address = i["address"]?.GetValue<string>(),
+					Text = i["instruction"]?.GetValue<string>() is { Length: > 0 } text ? text : "?? " + i["instructionBytes"]?.GetValue<string>(),
+					Symbol = i["symbol"]?.GetValue<string>(),
+					FilePath = ToIdePath(i["location"]?["path"]?.GetValue<string>()),
+					Line = i["line"]?.GetValue<int>() ?? 0,
+					EndLine = i["endLine"]?.GetValue<int>() ?? 0,
+				}).ToList();
+		}
+
+		public Task WriteMemoryAsync(string memoryReference, long offset, byte[] data)
+			=> SendCustomRequestAsync("writeMemory", new JsonObject { ["memoryReference"] = memoryReference, ["offset"] = offset, ["data"] = Convert.ToBase64String(data) });
+
+		async Task<IReadOnlyList<DapScopeInfo>> GetScopesAsync(JsonObject arguments)
 		{
 			if (client == null) {
 				return Array.Empty<DapScopeInfo>();
 			}
-			JsonObject response = await client.SendRequestAsync("scopes", new JsonObject { ["frameId"] = frameId }).ConfigureAwait(false);
+			JsonObject response = await client.SendRequestAsync("scopes", arguments).ConfigureAwait(false);
 			var scopes = new List<DapScopeInfo>();
 			JsonArray items = response?["body"]?["scopes"] as JsonArray;
 			if (items != null) {
@@ -956,7 +1111,9 @@ namespace Debugger.AddIn.Service.Dap
 					scopes.Add(new DapScopeInfo {
 						Name = obj["name"] != null ? obj["name"].GetValue<string>() : string.Empty,
 						VariablesReference = obj["variablesReference"] != null ? obj["variablesReference"].GetValue<int>() : 0,
-						Expensive = obj["expensive"] != null && obj["expensive"].GetValue<bool>()
+						Expensive = obj["expensive"] != null && obj["expensive"].GetValue<bool>(),
+						IsReturnValue = obj["presentationHint"]?.GetValue<string>() == "returnValue",
+						IsRegisters = obj["presentationHint"]?.GetValue<string>() == "registers"
 					});
 				}
 			}
@@ -1014,6 +1171,51 @@ namespace Debugger.AddIn.Service.Dap
 			};
 		}
 
+		/// <summary>The adapter gives objects names such as <c>$1</c>, which expressions can use wherever the program stops.</summary>
+		public bool SupportsObjectIds => Capabilities.Supports("supportsObjectIds");
+
+		/// <summary>
+		/// SharpDbg's custom "createObjectId" and "deleteObjectId": gives the object behind <paramref name="variablesReference"/> a name, or
+		/// takes it away. Returns the name; null when there was none to take away.
+		/// </summary>
+		public async Task<string> SetObjectIdAsync(int variablesReference, bool create)
+		{
+			var body = await SendCustomRequestAsync(create ? "createObjectId" : "deleteObjectId", new JsonObject { ["variablesReference"] = variablesReference }).ConfigureAwait(false);
+			return body?["name"]?.GetValue<string>();
+		}
+
+		/// <summary>The adapter can keep threads suspended while the others run.</summary>
+		public bool SupportsFreezeThreads => Capabilities.Supports("supportsFreezeThreads");
+
+		/// <summary>The threads the user has frozen.</summary>
+		public IReadOnlyCollection<int> FrozenThreadIds { get; private set; } = Array.Empty<int>();
+
+		/// <summary>SharpDbg's custom "setThreadsFrozen": freezes or thaws threads, while the program is stopped.</summary>
+		public async Task SetThreadsFrozenAsync(IEnumerable<int> threadIds, bool frozen)
+		{
+			var body = await SendCustomRequestAsync("setThreadsFrozen", new JsonObject {
+				["threadIds"] = new JsonArray(threadIds.Select(id => (JsonNode)id).ToArray()),
+				["frozen"] = frozen
+			}).ConfigureAwait(false);
+			FrozenThreadIds = ParseFrozenThreads(body);
+		}
+
+		internal static IReadOnlyCollection<int> ParseFrozenThreads(JsonObject body)
+			=> body?["frozenThreadIds"] is JsonArray ids ? ids.Select(id => id.GetValue<int>()).ToHashSet() : Array.Empty<int>();
+
+		/// <summary>Sends a request and returns the body of its answer; an error answer throws its message.</summary>
+		async Task<JsonObject> SendCustomRequestAsync(string command, JsonObject arguments)
+		{
+			if (client == null) {
+				throw new InvalidOperationException("Not connected to a debug adapter.");
+			}
+			JsonObject response = await client.SendRequestAsync(command, arguments).ConfigureAwait(false);
+			if (ErrorMessage(response) is { } message) {
+				throw new InvalidOperationException(message);
+			}
+			return response?["body"] as JsonObject;
+		}
+
 		public async Task<DapEvaluateResult> EvaluateAsync(string expression, int? frameId, string context)
 		{
 			if (client == null) {
@@ -1035,6 +1237,7 @@ namespace Debugger.AddIn.Service.Dap
 			JsonObject body = response?["body"] as JsonObject;
 			return new DapEvaluateResult {
 				Value = body?["result"] != null ? body["result"].GetValue<string>() : string.Empty,
+				MemoryReference = body?["memoryReference"]?.GetValue<string>(),
 				Type = body?["type"] != null ? body["type"].GetValue<string>() : null,
 				VariablesReference = body?["variablesReference"] != null ? body["variablesReference"].GetValue<int>() : 0,
 				Failed = body?["presentationHint"]?["attributes"] is JsonArray attributes
@@ -1318,6 +1521,9 @@ namespace Debugger.AddIn.Service.Dap
 					if (body?["breakpoint"] is JsonObject changed && body["reason"]?.GetValue<string>() != "removed") {
 						BreakpointChanged?.Invoke(ReadBreakpoint(changed));
 					}
+					break;
+				case "snapshotTaken":
+					HandleSnapshotTakenEvent(body);
 					break;
 				case "symbolsNeeded":
 					HandleSymbolsNeededEvent(body);

@@ -5201,6 +5201,9 @@ Microsoft.Tools.WindowsInstallerXml.Extenties.NetFxCompiler, WixNetFxExtentie</v
   <data name="MainWindow.Windows.Debug.Console" xml:space="preserve">
     <value>Console</value>
   </data>
+  <data name="MainWindow.Windows.Debug.DebugMemoryDump" xml:space="preserve">
+    <value>Geheugendump debuggen...</value>
+  </data>
   <data name="MainWindow.Windows.Debug.DebugExecutable" xml:space="preserve">
     <value>Fout-opsporen in uitvoerend bestand</value>
   </data>
@@ -5291,6 +5294,15 @@ Microsoft.Tools.WindowsInstallerXml.Extenties.NetFxCompiler, WixNetFxExtentie</v
   <data name="MainWindow.Windows.Debug.LocalVariables.CopyToClipboard" xml:space="preserve">
     <value>Kopieer waarde naar klembord</value>
   </data>
+  <data name="MainWindow.Windows.Debug.LocalVariables.Returned" xml:space="preserve">
+    <value>{0} retourneerde</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LocalVariables.DeleteObjectID" xml:space="preserve">
+    <value>Object-id verwijderen</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LocalVariables.MakeObjectID" xml:space="preserve">
+    <value>Object-id maken</value>
+  </data>
   <data name="MainWindow.Windows.Debug.LocalVariables.NameColumn" xml:space="preserve">
     <value>Naam</value>
   </data>
@@ -5323,6 +5335,9 @@ Microsoft.Tools.WindowsInstallerXml.Extenties.NetFxCompiler, WixNetFxExtentie</v
   </data>
   <data name="MainWindow.Windows.Debug.MemoryPad" xml:space="preserve">
     <value>Geheugen</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.MemoryPad.BadBytes" xml:space="preserve">
+    <value>Voer {0} bytes in als paren van hexadecimale cijfers.</value>
   </data>
   <data name="MainWindow.Windows.Debug.MemoryPad.AddressNotFound" xml:space="preserve">
     <value>Adres {0} werd niet gevonden!</value>
@@ -5437,6 +5452,9 @@ Microsoft.Tools.WindowsInstallerXml.Extenties.NetFxCompiler, WixNetFxExtentie</v
   </data>
   <data name="MainWindow.Windows.Debug.Threads.Frozen" xml:space="preserve">
     <value>Bevroren</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Threads.Thaw" xml:space="preserve">
+    <value>Ontdooien</value>
   </data>
   <data name="MainWindow.Windows.Debug.Threads.Priority" xml:space="preserve">
     <value>Prioriteit</value>
@@ -7246,6 +7264,9 @@ De hulpbron bestanden zijn hernoemd/verplaatst op de beschreven wijze.</value>
   <data name="XML.MainMenu.DebugMenu.RunWithoutDebug.Description" xml:space="preserve">
     <value>Voer het programma uit zonder foutopsporing.</value>
   </data>
+  <data name="XML.MainMenu.DebugMenu.StepIntoSpecific" xml:space="preserve">
+    <value>Stap in specifieke aanroep</value>
+  </data>
   <data name="XML.MainMenu.DebugMenu.StepInto" xml:space="preserve">
     <value>Stap in</value>
   </data>
@@ -8230,6 +8251,12 @@ Ze werken niet meer zolang deze invoegtoepassing is onderbroken! Weet u zeker da
   <data name="BreakpointEditor.Log.ToolTip" xml:space="preserve">
     <value>Een bericht loggen in plaats van te stoppen</value>
   </data>
+  <data name="BreakpointEditor.Snapshot" xml:space="preserve">
+    <value>Momentopname</value>
+  </data>
+  <data name="BreakpointEditor.Snapshot.ToolTip" xml:space="preserve">
+    <value>Variabelen en aanroepstack vastleggen in plaats van te stoppen</value>
+  </data>
   <data name="MainWindow.Windows.Debug.CallStack.ShowExternalCode" xml:space="preserve">
     <value>Externe code tonen</value>
   </data>
@@ -8244,6 +8271,21 @@ Ze werken niet meer zolang deze invoegtoepassing is onderbroken! Weet u zeker da
   </data>
   <data name="MainWindow.Windows.Debug.Processes" xml:space="preserve">
     <value>Processen</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ParallelStacks" xml:space="preserve">
+    <value>Parallelle stacks</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Registers" xml:space="preserve">
+    <value>Registers</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Disassembly" xml:space="preserve">
+    <value>Disassembly</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Snapshots" xml:space="preserve">
+    <value>Momentopnamen</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.InsertSnapshotPoint" xml:space="preserve">
+    <value>Momentopnamepunt invoegen</value>
   </data>
   <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
     <value>Kies het proces dat de debuggervensters tonen</value>

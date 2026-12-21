@@ -3906,6 +3906,15 @@ Gå till 'Inställningar-&gt;Visuell stil' och ändra den nuvarande språkmiljö
   <data name="MainWindow.Windows.Debug.LocalVariables.CopyToClipboard" xml:space="preserve">
     <value>Kopiera värde till urklippshanteraren</value>
   </data>
+  <data name="MainWindow.Windows.Debug.LocalVariables.Returned" xml:space="preserve">
+    <value>{0} returnerade</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LocalVariables.DeleteObjectID" xml:space="preserve">
+    <value>Ta bort objekt-ID</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LocalVariables.MakeObjectID" xml:space="preserve">
+    <value>Skapa objekt-ID</value>
+  </data>
   <data name="MainWindow.Windows.Debug.LocalVariables.NonPublicMembers" xml:space="preserve">
     <value>Icke publika medlemmar</value>
   </data>
@@ -3923,6 +3932,9 @@ Gå till 'Inställningar-&gt;Visuell stil' och ändra den nuvarande språkmiljö
   </data>
   <data name="MainWindow.Windows.Debug.MemoryPad" xml:space="preserve">
     <value>Minne</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.MemoryPad.BadBytes" xml:space="preserve">
+    <value>Ange {0} byte som par av hexadecimala siffror.</value>
   </data>
   <data name="MainWindow.Windows.Debug.MemoryPad.AddressNotFound" xml:space="preserve">
     <value>Adressen {0} hittades inte!</value>
@@ -3995,6 +4007,9 @@ Gå till 'Inställningar-&gt;Visuell stil' och ändra den nuvarande språkmiljö
   </data>
   <data name="MainWindow.Windows.Debug.Threads.Frozen" xml:space="preserve">
     <value>Frusen</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Threads.Thaw" xml:space="preserve">
+    <value>Tina</value>
   </data>
   <data name="MainWindow.Windows.Debug.Threads.Priority" xml:space="preserve">
     <value>Prioritet</value>
@@ -5459,6 +5474,9 @@ Resursfilerna har därför bytt namn/flyttats enligt ovan.</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.RunWithoutDebug.Description" xml:space="preserve">
     <value>Kör programmet utan tillsatt debugger.</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.StepIntoSpecific" xml:space="preserve">
+    <value>Stega in i ett visst anrop</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StepInto" xml:space="preserve">
     <value>Stega in</value>
@@ -7716,6 +7734,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.Conditional.Breakpoints.ScriptingWindow.Title" xml:space="preserve">
     <value>Redigera debuggerskript</value>
   </data>
+  <data name="MainWindow.Windows.Debug.DebugMemoryDump" xml:space="preserve">
+    <value>Felsök minnesdump...</value>
+  </data>
   <data name="MainWindow.Windows.Debug.DebugExecutable" xml:space="preserve">
     <value>Felsök körbar fil</value>
   </data>
@@ -7842,6 +7863,12 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="BreakpointEditor.Log.ToolTip" xml:space="preserve">
     <value>Logga ett meddelande i stället för att stoppa</value>
   </data>
+  <data name="BreakpointEditor.Snapshot" xml:space="preserve">
+    <value>Ögonblicksbild</value>
+  </data>
+  <data name="BreakpointEditor.Snapshot.ToolTip" xml:space="preserve">
+    <value>Registrera variablerna och anropsstacken i stället för att stanna</value>
+  </data>
   <data name="MainWindow.Windows.Debug.CallStack.ShowExternalCode" xml:space="preserve">
     <value>Visa extern kod</value>
   </data>
@@ -7862,6 +7889,21 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="MainWindow.Windows.Debug.Processes" xml:space="preserve">
     <value>Processer</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ParallelStacks" xml:space="preserve">
+    <value>Parallella stackar</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Registers" xml:space="preserve">
+    <value>Register</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Disassembly" xml:space="preserve">
+    <value>Disassemblering</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Snapshots" xml:space="preserve">
+    <value>Ögonblicksbilder</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.InsertSnapshotPoint" xml:space="preserve">
+    <value>Infoga ögonblicksbildspunkt</value>
   </data>
   <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
     <value>Välj den process som debuggerfönstren visar</value>

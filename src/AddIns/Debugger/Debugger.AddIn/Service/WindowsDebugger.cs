@@ -387,6 +387,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			session.Continued += () => SessionContinued(target);
 			session.Exited += () => SessionExited(target);
 			session.SymbolsNeeded += SessionSymbolsNeeded;
+			session.SnapshotTaken += snapshot => SD.MainThread.InvokeAsyncAndForget(() => Snapshots.Add(snapshot));
 			session.BreakpointChanged += verification => SessionBreakpointChanged(target, verification);
 			session.OutputReceived += message => {
 				// The late words of a program that was restarted do not belong in the new one's output.
@@ -604,6 +605,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				TargetsChanged?.Invoke();
 				if (target.HasEnded || IsDebuggerStarted)
 					return;
+				Snapshots.All.Clear();
 				OnDebugStarted(EventArgs.Empty);
 				OnIsProcessRunningChanged(EventArgs.Empty);
 				// Surface the Output pad's Debug channel while the session is live, not just when
@@ -1199,6 +1201,29 @@ namespace ICSharpCode.SharpDevelop.Services
 			}
 		}
 
+		/// <summary>Debugs a dump: its session stops at the thread with the exception, and nothing in it can run.</summary>
+		public async Task OpenDumpAsync(string path)
+		{
+			DebugTarget target = null;
+			try {
+				if (focus.Current == null)
+					OnDebugStarting(EventArgs.Empty);
+				PrintDebugMessage("> Opening dump " + path + "...\n");
+				var session = CreateSession();
+				var solution = SD.ProjectService?.CurrentSolution;
+				session.DumpModuleFolders = (solution?.Projects.Select(p => p.OutputAssemblyFullPath?.ToString()) ?? [])
+					.Append(path).Where(file => !string.IsNullOrEmpty(file)).Select(Path.GetDirectoryName).Distinct().ToList();
+				target = AddTarget(session, Path.GetFileName(path));
+				await session.StartAsync(path, null, false, null, DapLaunchMode.OpenDump).ConfigureAwait(false);
+				await session.ConfigurationDoneAsync().ConfigureAwait(false);
+			} catch (Exception ex) {
+				if (target is { StopRequested: true })
+					return;
+				PrintDebugMessage("ERROR: " + ex.Message + "\n");
+				SessionFailed(target, ex);
+			}
+		}
+
 		static string GetProcessName(int processId)
 		{
 			try {
@@ -1288,6 +1313,21 @@ namespace ICSharpCode.SharpDevelop.Services
 				return;
 			focus.Stepping();
 			CurrentSession?.StepInto();
+		}
+
+		/// <summary>The calls Step Into Specific offers. Edits are applied first, as they can change the statement's calls.</summary>
+		internal async Task<IReadOnlyList<DapStepInTarget>> GetStepInTargetsAsync()
+		{
+			if (!ApplyPendingHotReloadBeforeResume() || CurrentSession is not { } session)
+				return null;
+			return await session.GetStepInTargetsAsync().ConfigureAwait(false);
+		}
+
+		/// <summary>Steps into a call of <see cref="GetStepInTargetsAsync"/>.</summary>
+		internal void StepInto(DapStepInTarget target)
+		{
+			focus.Stepping();
+			CurrentSession?.StepInto(target.Id);
 		}
 
 		public override void StepOver()
@@ -1676,7 +1716,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			var requested = SD.MainThread.InvokeIfRequired(() =>
 				bookmarks.Select(b => new DapSourceBreakpoint {
 					Line = b.LineNumber, Column = b.IsColumnBreakpoint ? b.ColumnNumber : 0,
-					Condition = b.Condition, HitCondition = b.HitCondition, LogMessage = b.LogMessage
+					Condition = b.Condition, HitCondition = b.HitCondition, LogMessage = b.LogMessage, Snapshot = b.TakesSnapshot
 				}).ToList());
 			var verified = await target.Session.SetBreakpointsAsync(fileName, requested).ConfigureAwait(false);
 
@@ -1739,6 +1779,35 @@ namespace ICSharpCode.SharpDevelop.Services
 			var frames = await session.GetStackFramesAsync(thread.Id).ConfigureAwait(true);
 			int start = current != null ? Math.Max(0, frames.ToList().FindIndex(f => f.Id == current.Id)) : 0;
 			return frames.Skip(start).FirstOrDefault(f => !f.IsExternalCode && !string.IsNullOrEmpty(f.FilePath));
+		}
+
+		/// <summary>
+		/// Makes <paramref name="thread"/> the one the windows show and the steps go on in. Shows <paramref name="frame"/>, or without
+		/// one the innermost frame that has source.
+		/// </summary>
+		public static async Task SwitchToThreadAsync(DapThreadInfo thread, DapStackFrameInfo frame = null)
+		{
+			var session = CurrentSession;
+			if (session is not { IsPaused: true })
+				return;
+			var opened = frame;
+			if (frame == null) {
+				var frames = await session.GetStackFramesAsync(thread.Id).ConfigureAwait(true);
+				if (!ReferenceEquals(session, CurrentSession) || !session.IsPaused)
+					return;
+				opened = frames.FirstOrDefault(f => !f.IsExternalCode && IsInUsersSource(f));
+				frame = opened ?? frames.FirstOrDefault();
+			}
+			CurrentThread = thread;
+			session.SelectThread(thread.Id);
+			if (opened != null) {
+				await OpenFrameAsync(opened).ConfigureAwait(true);
+				return;
+			}
+			// Nothing but framework code: no need to decompile it before the user asks to see it.
+			CurrentStackFrame = frame;
+			session.ActiveFrameId = frame?.Id ?? 0;
+			RefreshPads();
 		}
 
 		/// <summary>Outcome of <see cref="OpenFrameAsync"/>.</summary>

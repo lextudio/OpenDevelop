@@ -60,13 +60,44 @@ public class RemoteDapSessionTests
 	public void ControlArguments_AskForSingleThreadExecutionOnlyWhenWanted()
 	{
 		var build = typeof(DapSession).GetMethod("CreateControlArguments", BindingFlags.Static | BindingFlags.NonPublic)!;
-		var single = (JsonObject)build.Invoke(null, new object[] { 7, true })!;
-		var all = (JsonObject)build.Invoke(null, new object[] { 7, false })!;
+		var single = (JsonObject)build.Invoke(null, new object?[] { 7, true, null })!;
+		var all = (JsonObject)build.Invoke(null, new object?[] { 7, false, null })!;
 
 		Assert.Equal(7, single["threadId"]!.GetValue<int>());
 		Assert.True(single["singleThread"]!.GetValue<bool>());
 		Assert.Equal(7, all["threadId"]!.GetValue<int>());
 		Assert.False(all.ContainsKey("singleThread"));
+	}
+
+	[Fact]
+	public void StepIntoSpecific_ReadsTheTargetsAndNamesTheChosenOne()
+	{
+		var parse = typeof(DapSession).GetMethod("ParseStepInTargets", BindingFlags.Static | BindingFlags.NonPublic)!;
+		IReadOnlyList<DapStepInTarget> Parse(string? json) => (IReadOnlyList<DapStepInTarget>)parse.Invoke(null, new object?[] { json == null ? null : JsonNode.Parse(json) })!;
+
+		Assert.Equal(new[] { new DapStepInTarget(3, "Program.Twice"), new DapStepInTarget(4, "") },
+			Parse("""{"success":true,"body":{"targets":[{"id":3,"label":"Program.Twice"},{"id":4},{"label":"no id"}]}}"""));
+		Assert.Empty(Parse("""{"success":false,"message":"not stopped"}"""));
+		Assert.Empty(Parse(null));
+
+		var build = typeof(DapSession).GetMethod("CreateControlArguments", BindingFlags.Static | BindingFlags.NonPublic)!;
+		Assert.Equal(3, ((JsonObject)build.Invoke(null, new object?[] { 7, false, 3 })!)["targetId"]!.GetValue<int>());
+		Assert.False(((JsonObject)build.Invoke(null, new object?[] { 7, false, null })!).ContainsKey("targetId"));
+	}
+
+	[Fact]
+	public void FrozenThreadsAndErrorAnswers_AreRead()
+	{
+		object? Invoke(string name, string? json) => typeof(DapSession).GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic)!
+			.Invoke(null, new object?[] { json == null ? null : JsonNode.Parse(json) });
+
+		Assert.Equal(new[] { 3, 5 }, ((IReadOnlyCollection<int>)Invoke("ParseFrozenThreads", """{"frozenThreadIds":[3,5]}""")!).Order());
+		Assert.Empty((IReadOnlyCollection<int>)Invoke("ParseFrozenThreads", null)!);
+
+		Assert.Equal("frozen", Invoke("ErrorMessage", """{"success":false,"message":"frozen"}"""));
+		Assert.NotNull(Invoke("ErrorMessage", """{"success":false}"""));
+		Assert.Null(Invoke("ErrorMessage", """{"success":true,"message":"done"}"""));
+		Assert.Null(Invoke("ErrorMessage", null));
 	}
 
 	[Fact]

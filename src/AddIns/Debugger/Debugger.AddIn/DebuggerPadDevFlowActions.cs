@@ -25,6 +25,15 @@ namespace Debugger.AddIn
 			return JsonSerializer.Serialize(new { success = target != null, current = WindowsDebugger.CurrentTarget?.ProcessId });
 		}
 
+		[DevFlowAction("od.debug.open-dump", Description = "Debug > Debug Memory Dump with the file already chosen; returns once the session is stopped in the dump or has ended")]
+		public static async Task<string> OpenDumpAsync(string path)
+		{
+			await WindowsDebugger.Instance.OpenDumpAsync(path);
+			for (int i = 0; i < 100 && WindowsDebugger.CurrentTarget is { Frame: null }; i++)
+				await Task.Delay(200);
+			return JsonSerializer.Serialize(new { success = WindowsDebugger.CurrentTarget?.Frame != null });
+		}
+
 		[DevFlowAction("od.debug.process-list", Description = "The Debug toolbar's list of programs being debugged: whether it is visible, its entries and the selected one; with a process id, that entry is chosen first as a click does")]
 		public static string ProcessList(int processId = 0)
 		{
@@ -99,6 +108,20 @@ namespace Debugger.AddIn
 			});
 		}
 
+		[DevFlowAction("od.debug.step-into-menu", Description = "The list of calls Step Into Specific shows, a window outside the UI tree: whether it is open and its entries; with an index, that entry is chosen as a click does")]
+		public static string StepIntoMenu(int index = -1)
+		{
+			var menu = global::Debugger.AddIn.Service.StepIntoMenu.Current;
+			if (menu == null)
+				return JsonSerializer.Serialize(new { success = index < 0, open = false });
+			var items = menu.Items.OfType<System.Windows.Controls.MenuItem>().ToList();
+			if (index >= 0) {
+				menu.IsOpen = false;
+				items[index].RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.MenuItem.ClickEvent));
+			}
+			return JsonSerializer.Serialize(new { success = true, open = menu.IsOpen, items = items.Select(i => ((global::Debugger.AddIn.Service.Dap.DapStepInTarget)i.Tag).Label).ToArray() });
+		}
+
 		[DevFlowAction("od.debug.run-to-click", Description = "Run to Click's arrow in the active editor while paused. command: state, hover (show it on line, as the mouse over that line does), click (press it)")]
 		public static string RunToClick(string command = "state", int line = 0)
 		{
@@ -150,7 +173,34 @@ namespace Debugger.AddIn
 			});
 		}
 
-		[DevFlowAction("od.debug.pad-snapshot", Description = "The current items of a debugger tool window (its class name: BreakPointsPad, CallStackPad, LoadedModulesPad, ThreadsPad, LocalVarPad, AutosPad or WatchPad), refreshed first; the window need not be shown")]
+		[DevFlowAction("od.debug.context-menu", Description = "The context menu of an item of the ThreadsPad (its thread id) or the LocalVarPad (a local's name, \"local/member\" for a member), a window outside the UI tree: its entries; with an entry's text, that entry is chosen")]
+		public static async Task<string> ContextMenuAsync(string padName, string item, string choose = "")
+		{
+			object owner;
+			string path;
+			if (padName == nameof(ThreadsPad)) {
+				(owner, path) = await ThreadsPadViewModel.Instance.SelectForMenuAsync(int.Parse(item, System.Globalization.CultureInfo.InvariantCulture));
+			} else {
+				var node = await LocalVarPadViewModel.Instance.FindNodeAsync(item);
+				(owner, path) = (node, node?.ContextMenuAddInTreeEntry);
+			}
+			if (path == null)
+				return JsonSerializer.Serialize(new { success = false, items = Array.Empty<string>() });
+			var entries = ICSharpCode.Core.Presentation.MenuService.CreateMenuItems(null, owner, path, "ContextMenu").OfType<System.Windows.Controls.MenuItem>().ToList();
+			var chosen = entries.FirstOrDefault(e => e.Header?.ToString() == choose);
+			chosen?.Command.Execute(chosen.CommandParameter);
+			return JsonSerializer.Serialize(new { success = choose.Length == 0 || chosen != null, items = entries.Select(e => e.Header?.ToString()).ToArray() });
+		}
+
+		[DevFlowAction("od.debug.switch-thread", Description = "Double-click a thread in the Threads window; or, with a frame's text, that frame of the thread in the Parallel Stacks window")]
+		public static async Task<string> SwitchThreadAsync(int threadId, string frame = "")
+			=> JsonSerializer.Serialize(new { success = frame.Length == 0 ? await ThreadsPadViewModel.Instance.SwitchToAsync(threadId) : await ParallelStacksPadViewModel.Instance.OpenAsync(threadId, frame) });
+
+		[DevFlowAction("od.debug.memory", Description = "Enter an address or expression in the Memory window and, when bytes are given, replace those of the first row; returns the window's message")]
+		public static async Task<string> ShowMemoryAsync(string expression, string bytes = "")
+			=> JsonSerializer.Serialize(new { message = await MemoryPadViewModel.Instance.EnterAsync(expression, bytes) });
+
+		[DevFlowAction("od.debug.pad-snapshot", Description = "The current items of a debugger tool window (its class name: BreakPointsPad, CallStackPad, LoadedModulesPad, ThreadsPad, ParallelStacksPad, LocalVarPad, AutosPad, MemoryPad, RegistersPad, DisassemblyPad, SnapshotsPad or WatchPad), refreshed first; the window need not be shown")]
 		public static async Task<string> GetPadSnapshotAsync(string padName)
 		{
 			Task<IEnumerable<object>> snapshot = padName switch {
@@ -158,8 +208,13 @@ namespace Debugger.AddIn
 				nameof(CallStackPad) => CallStackPadViewModel.Instance.GetSnapshotAsync(),
 				nameof(LoadedModulesPad) => LoadedModulesPadViewModel.Instance.GetSnapshotAsync(),
 				nameof(ThreadsPad) => ThreadsPadViewModel.Instance.GetSnapshotAsync(),
+				nameof(ParallelStacksPad) => ParallelStacksPadViewModel.Instance.GetSnapshotAsync(),
 				nameof(ProcessesPad) => ProcessesPadViewModel.Instance.GetSnapshotAsync(),
 				nameof(LocalVarPad) => LocalVarPadViewModel.Instance.GetSnapshotAsync(),
+				nameof(MemoryPad) => MemoryPadViewModel.Instance.GetSnapshotAsync(),
+				nameof(RegistersPad) => RegistersPadViewModel.Instance.GetSnapshotAsync(),
+				nameof(DisassemblyPad) => DisassemblyPadViewModel.Instance.GetSnapshotAsync(),
+				nameof(SnapshotsPad) => SnapshotsPadViewModel.Instance.GetSnapshotAsync(),
 				nameof(AutosPad) => AutosPadViewModel.Instance.GetSnapshotAsync(),
 				nameof(WatchPad) => WatchPadViewModel.Instance.GetSnapshotAsync(),
 				_ => null,

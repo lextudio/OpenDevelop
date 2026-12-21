@@ -173,7 +173,7 @@ the migration was done in place instead: `Debugger.AddIn`'s `WindowsDebugger`
 now talks DAP directly (`Service/Dap/DapSession.cs`), `Debugger.Core` (ICorDebug)
 is no longer referenced, and the standalone `DapDebugger.AddIn` project has been
 removed - `OpenDevelop.Mvp.slnx` now builds `Debugger.AddIn.csproj` directly.
-Known gaps versus the old ICorDebug engine: thread freeze/priority, per-frame module/argument
+Known gaps versus the old ICorDebug engine: thread priority, per-frame module/argument
 display toggles, Class Browser integration for the debuggee's loaded modules,
 and the ObjectGraph visualizer (no live-object identity/cycle data over DAP).
 Attach to process, Set Next Statement (DAP `gotoTargets`/`goto`) and Run to Cursor (a temporary breakpoint,
@@ -200,6 +200,41 @@ checks and requests must go on.
 - **Hot Reload** follows one program, the one started with it.
 
 Tests: `DebugFocusTests`, and `TwoPrograms_AreDebuggedAtOnce_AndTheWindowsFollowOne` and `MultipleStartupProjectsIntegrationTests` in the IDE.
+
+## Return values, object IDs, threads
+
+These use extensions of SharpDbg; the IDE offers each only when the adapter reports the capability.
+
+- **Return values.** After a step the adapter adds a scope with the presentation hint `returnValue`: what the calls of the step returned. The
+  Locals window lists it first (`Program.Add returned`); `$ReturnValue` and `$ReturnValue1`... name the values in expressions.
+- **Object IDs** (`supportsObjectIds`). *Make Object ID* on a value sends `createObjectId`; the object is then `$1` in any expression wherever the
+  program stops, and its value ends in ` {$1}`, which is how the IDE knows to offer *Delete Object ID*. Only objects have an identity, not structs.
+- **Frozen threads** (`supportsFreezeThreads`). *Freeze* and *Thaw* in the Threads window send `setThreadsFrozen`; a frozen thread stays suspended
+  while the others run. A step of a frozen thread is refused, with the adapter's message in the Debug output.
+- **Switching threads.** `WindowsDebugger.SwitchToThreadAsync` makes a thread the one the windows show and the steps go on in.
+- **Parallel Stacks** (`ParallelStackNode.Build`) merges the stacks of all threads from the outermost call on; `ParallelStacksPanel` lays them
+  out. It asks for every thread's stack, so it refreshes only while it is seen.
+
+- **Memory** (`Pads/MemoryPad.cs`) sends `readMemory` and `writeMemory`. An address (`0x...`) is used as it is; any other text is evaluated, and
+  the result's `memoryReference` is where the object is. Rows that changed since the last stop are bold. An edit must keep the row's number of
+  bytes, and only the changed ones are written.
+- **Registers** (`Pads/RegistersPad.cs`) asks for the frame's `scopes` with `registers: true`, SharpDbg's own addition, so the Locals window and
+  other clients do not get that scope. General-purpose registers only.
+- **Snapshot points** (`supportsSnapshots`). A breakpoint with *Snapshot* set (`BreakpointBookmark.TakesSnapshot`, or *Insert Snapshot Point* in the
+  editor) is sent with `snapshot: true`. The adapter then answers a hit with a `snapshotTaken` event, holding the call stack and two levels of
+  variables, and the program runs on. `Snapshots` keeps the last 1000 until debugging is started again, `Pads/SnapshotsPad.cs` shows them.
+- **Dumps** (Debug > Debug Memory Dump, `WindowsDebugger.OpenDumpAsync`): `launch` with `dumpPath` instead of a program, and with
+  `moduleSearchPaths` (the open solution's output folders and the dump's own) for assemblies that are no longer where the process had
+  them. An assembly is only used when it is the very build of the dump. The session is stopped from the start, at the thread with the
+  exception; everything that reads works as for a live program, and what would run or change it (a step, a property, an edit) is refused
+  with a message. A dump can only be opened on the operating system and architecture it is from, with its runtime version installed or
+  beside the app, and needs the heap (`DOTNET_DbgMiniDumpType=2` or more) to show objects.
+- **Disassembly** (`Pads/DisassemblyPad.cs`) sends `disassemble` with the frame's `instructionPointerReference`. The adapter disassembles the
+  frame's method with Capstone, whose native library exists for Windows, macOS and glibc Linux. Steps still go by statement, not by instruction, and
+  there are no breakpoints on instructions.
+
+Tests: `ParallelStacksTests`, and `MemoryRowTests`, `MemoryAndRegisters_ShowTheProgramsState_AndMemoryCanBeChanged`, `ReturnValueAndObjectId_ShowInTheLocalsWindow` and
+`ParallelStacks_GroupThreads_AndAThreadCanBeFrozenAndSwitchedTo` in the IDE.
 
 ## SharpDbg visualizers and regression coverage
 

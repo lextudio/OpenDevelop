@@ -25,6 +25,36 @@ namespace DebugTestApp
             Console.WriteLine(doubled.Length);
             // Shows in the Debug output whether a debugger is attached.
             Console.WriteLine("Debugger.IsAttached=" + System.Diagnostics.Debugger.IsAttached);
+            Console.WriteLine(Add(Twice(1), Twice(2)));
+            RunWorkers();
+        }
+
+        // Two threads in the same call while the main thread is here.
+        static void RunWorkers()
+        {
+            using var started = new System.Threading.CountdownEvent(2);
+            using var finish = new System.Threading.ManualResetEventSlim();
+            var workers = new[] { "worker 1", "worker 2" }.Select(name => new System.Threading.Thread(() => WaitFor(started, finish)) { Name = name }).ToArray();
+            foreach (var worker in workers) worker.Start();
+            started.Wait();
+            finish.Set();
+            foreach (var worker in workers) worker.Join();
+        }
+
+        static void WaitFor(System.Threading.CountdownEvent started, System.Threading.ManualResetEventSlim finish)
+        {
+            started.Signal();
+            finish.Wait();
+        }
+
+        static int Add(int left, int right)
+        {
+            return left + right;
+        }
+
+        static int Twice(int value)
+        {
+            return value * 2;
         }
 
         static string ComputeGreeting(string name)

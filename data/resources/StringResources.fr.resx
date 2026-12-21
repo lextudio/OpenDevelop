@@ -5399,6 +5399,9 @@ Soit ils n'existent pas, soit le document Wix n'est pas pour WiX 3.0 et l'espace
   <data name="MainWindow.Windows.Debug.Console" xml:space="preserve">
     <value>Console</value>
   </data>
+  <data name="MainWindow.Windows.Debug.DebugMemoryDump" xml:space="preserve">
+    <value>Déboguer une image mémoire...</value>
+  </data>
   <data name="MainWindow.Windows.Debug.DebugExecutable" xml:space="preserve">
     <value>Débogguer l'executable</value>
   </data>
@@ -5492,6 +5495,15 @@ Soit ils n'existent pas, soit le document Wix n'est pas pour WiX 3.0 et l'espace
   <data name="MainWindow.Windows.Debug.LocalVariables.CopyToClipboard" xml:space="preserve">
     <value>Copier la valeur dans le presse-papier</value>
   </data>
+  <data name="MainWindow.Windows.Debug.LocalVariables.Returned" xml:space="preserve">
+    <value>{0} a retourné</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LocalVariables.DeleteObjectID" xml:space="preserve">
+    <value>Supprimer l'ID d'objet</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LocalVariables.MakeObjectID" xml:space="preserve">
+    <value>Créer un ID d'objet</value>
+  </data>
   <data name="MainWindow.Windows.Debug.LocalVariables.NameColumn" xml:space="preserve">
     <value>Nom</value>
   </data>
@@ -5524,6 +5536,9 @@ Soit ils n'existent pas, soit le document Wix n'est pas pour WiX 3.0 et l'espace
   </data>
   <data name="MainWindow.Windows.Debug.MemoryPad" xml:space="preserve">
     <value>Mémoire</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.MemoryPad.BadBytes" xml:space="preserve">
+    <value>Entrez {0} octets sous forme de paires de chiffres hexadécimaux.</value>
   </data>
   <data name="MainWindow.Windows.Debug.MemoryPad.AddressNotFound" xml:space="preserve">
     <value>Adresse {0} introuvable!</value>
@@ -5638,6 +5653,9 @@ Soit ils n'existent pas, soit le document Wix n'est pas pour WiX 3.0 et l'espace
   </data>
   <data name="MainWindow.Windows.Debug.Threads.Frozen" xml:space="preserve">
     <value>En pause</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Threads.Thaw" xml:space="preserve">
+    <value>Reprendre</value>
   </data>
   <data name="MainWindow.Windows.Debug.Threads.Priority" xml:space="preserve">
     <value>Priorité</value>
@@ -7503,6 +7521,9 @@ Les fichiers de resources ont été renommés/déplacés en conséquence.</value
   <data name="XML.MainMenu.DebugMenu.RunWithoutDebug.Description" xml:space="preserve">
     <value>Exécuter le programme sans le débogueur associé</value>
   </data>
+  <data name="XML.MainMenu.DebugMenu.StepIntoSpecific" xml:space="preserve">
+    <value>Pas à pas détaillé spécifique</value>
+  </data>
   <data name="XML.MainMenu.DebugMenu.StepInto" xml:space="preserve">
     <value>Pas-à-pas détaillé</value>
   </data>
@@ -8486,6 +8507,12 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
   <data name="BreakpointEditor.Log.ToolTip" xml:space="preserve">
     <value>Consigner un message au lieu de s'arrêter</value>
   </data>
+  <data name="BreakpointEditor.Snapshot" xml:space="preserve">
+    <value>Capture instantanée</value>
+  </data>
+  <data name="BreakpointEditor.Snapshot.ToolTip" xml:space="preserve">
+    <value>Enregistrer les variables et la pile des appels au lieu de s'arrêter</value>
+  </data>
   <data name="MainWindow.Windows.Debug.CallStack.ShowExternalCode" xml:space="preserve">
     <value>Afficher le code externe</value>
   </data>
@@ -8500,6 +8527,21 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
   </data>
   <data name="MainWindow.Windows.Debug.Processes" xml:space="preserve">
     <value>Processus</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ParallelStacks" xml:space="preserve">
+    <value>Piles parallèles</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Registers" xml:space="preserve">
+    <value>Registres</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Disassembly" xml:space="preserve">
+    <value>Code Machine</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Snapshots" xml:space="preserve">
+    <value>Captures instantanées</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.InsertSnapshotPoint" xml:space="preserve">
+    <value>Insérer un point de capture instantanée</value>
   </data>
   <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
     <value>Choisir le processus affiché par les fenêtres du débogueur</value>

@@ -180,7 +180,29 @@ namespace Debugger.AddIn
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 			=> DebuggerExtension.OnMainThread(Run);
 
-		static void Run()
+		static void Run() => BreakpointUtil.ChangeBreakpointAtCaret(bookmark => {
+			if (string.IsNullOrEmpty(bookmark.LogMessage))
+				bookmark.LogMessage = "logpoint hit";
+		});
+	}
+
+	/// <summary>Insert a snapshot point at the caret: a breakpoint that records the variables and continues.</summary>
+	[Contribution]
+	public sealed class InsertSnapshotPointCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.InsertSnapshotPoint}") {
+			Placements = [CommandPlacement.KnownPlacements.TextEditorContextMenu],
+			Order = 31,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> DebuggerExtension.OnMainThread(() => BreakpointUtil.ChangeBreakpointAtCaret(bookmark => bookmark.TakesSnapshot = true));
+	}
+
+	public static class BreakpointUtil
+	{
+		/// <summary>Changes the breakpoint on the caret's line, which gets one if it has none, also in a program being debugged.</summary>
+		internal static void ChangeBreakpointAtCaret(Action<BreakpointBookmark> change)
 		{
 			ITextEditor editor = SD.GetActiveViewContentService<ITextEditor>();
 			if (editor == null)
@@ -193,15 +215,11 @@ namespace Debugger.AddIn
 				bookmark = new BreakpointBookmark();
 				SD.BookmarkManager.AddMark(bookmark, editor.Document, editor.Caret.Line);
 			}
-			if (string.IsNullOrEmpty(bookmark.LogMessage))
-				bookmark.LogMessage = "logpoint hit";
+			change(bookmark);
 			if (SD.Debugger is ICSharpCode.SharpDevelop.Services.WindowsDebugger windowsDebugger && windowsDebugger.IsDebugging)
 				windowsDebugger.SyncBreakpointsForFileAsync(editor.FileName.ToString()).FireAndForget();
 		}
-	}
 
-	public static class BreakpointUtil
-	{
 		/// <summary>Enables or disables the breakpoints, also in a program being debugged.</summary>
 		public static void SetEnabled(IEnumerable<BreakpointBookmark> breakpoints, bool enabled)
 		{
@@ -411,6 +429,32 @@ namespace Debugger.AddIn
 		}
 	}
 	
+	/// <summary>Debug &gt; Debug Memory Dump: asks for a dump and opens it in the debugger.</summary>
+	[Contribution]
+	public sealed class DebugMemoryDumpCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.DebugMemoryDump}") {
+			Placements = [CommandPlacement.KnownPlacements.DebugMenu],
+			Order = 11,
+			EnabledWhen = DebuggerExtension.NotDebugging,
+			InsertBefore = "ExecutionControlSeparator",
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> DebuggerExtension.OnMainThread(Run);
+
+		static void Run()
+		{
+			// A core file of Linux or macOS often has no extension, or a number for one
+			var dialog = new OpenFileDialog {
+				Filter = StringParser.Parse("${res:AddIns.Profiler.FileFilter.Dump}|*.dmp;*.mdmp;*.hdmp|${res:SharpDevelop.FileFilter.AllFiles}|*.*"),
+				RestoreDirectory = true
+			};
+			if (dialog.ShowDialog() == true && SD.Debugger is WindowsDebugger debugger)
+				debugger.OpenDumpAsync(dialog.FileName).FireAndForget();
+		}
+	}
+
 	/// <summary>Debug &gt; Debug Executable: asks for an executable and debugs it.</summary>
 	[Contribution]
 	public sealed class DebugExecutableMenuCommand : Command

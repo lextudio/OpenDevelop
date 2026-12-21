@@ -21,6 +21,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 
 using Debugger.AddIn.Service.Dap;
+using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Debugging;
 using ICSharpCode.SharpDevelop.Services;
@@ -77,7 +78,7 @@ namespace Debugger.AddIn.TreeModel
 				&& WindowsDebugger.CurrentSession?.Capabilities?.SupportsSetVariable == true;
 			this.variablesReference = variable.VariablesReference;
 			this.evaluateExpression = !string.IsNullOrEmpty(variable.EvaluateName) ? variable.EvaluateName : variable.Name;
-			this.ContextMenuAddInTreeEntry = DebuggerExtension.ValueNodeMenu.AddInTreePath;
+			UpdateContextMenu();
 			if (variablesReference > 0) {
 				this.GetChildren = LoadChildren;
 			}
@@ -128,7 +129,7 @@ namespace Debugger.AddIn.TreeModel
 				this.GetChildren = variablesReference > 0 ? (System.Func<IEnumerable<TreeNode>>)LoadChildren : null;
 				this.ErrorMessage = null;
 				this.EvaluationFailed = result.Failed;
-				this.ContextMenuAddInTreeEntry = DebuggerExtension.ValueNodeMenu.AddInTreePath;
+				UpdateContextMenu();
 				UpdateVisualizerCommands();
 			} catch (System.Exception ex) {
 				this.ErrorMessage = ex.Message;
@@ -146,7 +147,7 @@ namespace Debugger.AddIn.TreeModel
 		/// </summary>
 		internal static bool IsAssignableName(string name)
 		{
-			return name != null && name != "this" && AssignableName.IsMatch(name);
+			return name is not (null or "this" or "Me") && AssignableName.IsMatch(name);
 		}
 
 		static readonly Regex AssignableName = new Regex(@"^(?:[\p{L}\p{Nl}_][\p{L}\p{Nl}\p{Nd}\p{Mn}\p{Mc}\p{Pc}]*|\[\d+(?:, ?\d+)*\])$", RegexOptions.CultureInvariant);
@@ -183,6 +184,7 @@ namespace Debugger.AddIn.TreeModel
 				}
 				this.variablesReference = result.VariablesReference;
 				this.GetChildren = variablesReference > 0 ? (System.Func<IEnumerable<TreeNode>>)LoadChildren : null;
+				UpdateContextMenu();
 				UpdateVisualizerCommands();
 				// Other windows may show the same value, or an expression that reads it.
 				WindowsDebugger.RefreshPads();
@@ -192,6 +194,36 @@ namespace Debugger.AddIn.TreeModel
 				SD.MessageService.ShowWarning(ex.Message);
 				return false;
 			}
+		}
+
+		/// <summary>An object is offered a name, or to give up the one it has, which the adapter puts after its value.</summary>
+		void UpdateContextMenu()
+		{
+			// A group such as "Raw View" has members but no type.
+			bool isObject = variablesReference > 0 && !string.IsNullOrEmpty(this.Type) && WindowsDebugger.CurrentSession?.SupportsObjectIds == true;
+			var menu = !isObject ? DebuggerExtension.ValueNodeMenu : HasObjectId(this.Value) ? DebuggerExtension.NamedObjectNodeMenu : DebuggerExtension.ObjectNodeMenu;
+			this.ContextMenuAddInTreeEntry = menu.AddInTreePath;
+		}
+
+		internal static bool HasObjectId(string value) => value != null && ObjectIdSuffix.IsMatch(value);
+
+		static readonly Regex ObjectIdSuffix = new Regex(@" \{\$\d+\}$", RegexOptions.CultureInvariant);
+
+		/// <summary>Make Object ID and Delete Object ID.</summary>
+		internal async System.Threading.Tasks.Task SetObjectIdAsync(bool create)
+		{
+			var session = WindowsDebugger.CurrentSession;
+			if (session is not { IsPaused: true } || variablesReference == 0) {
+				return;
+			}
+			try {
+				await session.SetObjectIdAsync(variablesReference, create).ConfigureAwait(true);
+			} catch (System.Exception ex) {
+				// A value of a value type has members as an object does, but no identity.
+				SD.MessageService.ShowWarning(ex.Message);
+				return;
+			}
+			WindowsDebugger.RefreshPads();
 		}
 
 		IEnumerable<DapVariableInfo> GetChildVariables()
@@ -225,6 +257,14 @@ namespace Debugger.AddIn.TreeModel
 				throw new GetValueException("No stack frame selected");
 		}
 
+		/// <summary>The adapter's "Program.Add returned" in the user's language.</summary>
+		static string ReturnValueName(string name)
+		{
+			const string suffix = " returned";
+			return name.EndsWith(suffix, System.StringComparison.Ordinal)
+				? StringParser.Format("${res:MainWindow.Windows.Debug.LocalVariables.Returned}", name.Substring(0, name.Length - suffix.Length)) : name;
+		}
+
 		public static IEnumerable<TreeNode> GetLocalVariables()
 		{
 			CheckCanEvaluate();
@@ -232,7 +272,8 @@ namespace Debugger.AddIn.TreeModel
 			var session = WindowsDebugger.CurrentSession;
 			var frame = WindowsDebugger.CurrentStackFrame;
 			var scopes = session.GetScopesAsync(frame.Id).GetAwaiter().GetResult();
-			foreach (var scope in scopes) {
+			// What the last step's calls returned comes first, as in Visual Studio.
+			foreach (var scope in scopes.OrderByDescending(s => s.IsReturnValue)) {
 				if (scope.Expensive) {
 					// e.g. "Globals" in some adapters - skip by default, matching the old
 					// "external methods" style behavior of hiding rarely-useful noise.
@@ -240,6 +281,11 @@ namespace Debugger.AddIn.TreeModel
 				}
 				var variables = session.GetVariablesAsync(scope.VariablesReference).GetAwaiter().GetResult();
 				foreach (var variable in variables) {
+					if (scope.IsReturnValue) {
+						variable.Name = ReturnValueName(variable.Name);
+						yield return new ValueNode(SD.ResourceService.GetImage("Icons.16x16.Method"), variable);
+						continue;
+					}
 					yield return new ValueNode(SD.ResourceService.GetImage("Icons.16x16.Local"), variable, scope.VariablesReference);
 				}
 			}

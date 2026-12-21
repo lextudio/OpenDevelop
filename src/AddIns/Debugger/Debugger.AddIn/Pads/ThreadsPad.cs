@@ -20,6 +20,7 @@ using System.Threading;
 using System.Threading.Tasks;
 
 using Debugger.AddIn.Service.Dap;
+using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Extensibility;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.ToolWindows;
@@ -43,13 +44,14 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		public int ID { get; private set; }
 		public string Name { get; private set; }
 
-		// DAP has no standard equivalent of ICorDebug's thread priority/suspend-count, so the
-		// "Priority"/"Frozen" columns (and the old Freeze context menu) are left blank. Known gap.
+		// DAP has no standard equivalent of ICorDebug's thread priority, so the "Priority" column is left blank. Known gap.
 		public string Priority { get { return string.Empty; } }
-		public string Frozen { get { return string.Empty; } }
+		public bool IsFrozen { get; }
+		public string Frozen => IsFrozen ? StringParser.Parse("${res:Global.Yes}") : string.Empty;
 
-		public ThreadItem(DapThreadInfo thread)
+		public ThreadItem(DapThreadInfo thread, bool isFrozen)
 		{
+			this.IsFrozen = isFrozen;
 			this.Thread = thread;
 			this.ID = thread.Id;
 			this.Name = thread.Name;

@@ -41,6 +41,7 @@ namespace Debugger.AddIn.Breakpoints
 		string condition;
 		string hitCondition;
 		string logMessage;
+		bool takesSnapshot;
 
 		public event EventHandler<EventArgs> ConditionChanged;
 		public event EventHandler<EventArgs> HitConditionChanged;
@@ -55,6 +56,18 @@ namespace Debugger.AddIn.Breakpoints
 					logMessage = value;
 					if (LogMessageChanged != null)
 						LogMessageChanged(this, EventArgs.Empty);
+					Redraw();
+				}
+			}
+		}
+
+		/// <summary>Records the call stack and the variables when hit, for the Snapshots window, and continues instead of stopping.</summary>
+		[DefaultValue(false)]
+		public bool TakesSnapshot {
+			get { return takesSnapshot; }
+			set {
+				if (takesSnapshot != value) {
+					takesSnapshot = value;
 					Redraw();
 				}
 			}
@@ -200,6 +213,7 @@ namespace Debugger.AddIn.Breakpoints
 				if (!string.IsNullOrEmpty(condition)) parts.Add(condition);
 				if (!string.IsNullOrEmpty(hitCondition)) parts.Add("#" + hitCondition);
 				if (!string.IsNullOrEmpty(logMessage)) parts.Add("\u00bb " + logMessage);
+				if (takesSnapshot) parts.Add(StringParser.Parse("${res:BreakpointEditor.Snapshot}"));
 				return string.Join("   ", parts);
 			}
 		}

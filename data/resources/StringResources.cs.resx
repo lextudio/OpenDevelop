@@ -4289,6 +4289,15 @@ Například: Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNe
   <data name="MainWindow.Windows.Debug.LocalVariables.CopyToClipboard" xml:space="preserve">
     <value>Kopírovat hodnotu do schránky</value>
   </data>
+  <data name="MainWindow.Windows.Debug.LocalVariables.Returned" xml:space="preserve">
+    <value>Vrácená hodnota: {0}</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LocalVariables.DeleteObjectID" xml:space="preserve">
+    <value>Odstranit ID objektu</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LocalVariables.MakeObjectID" xml:space="preserve">
+    <value>Vytvořit ID objektu</value>
+  </data>
   <data name="MainWindow.Windows.Debug.LocalVariables.NonPublicMembers" xml:space="preserve">
     <value>Neveřejné položky</value>
   </data>
@@ -4360,6 +4369,9 @@ Například: Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNe
   </data>
   <data name="MainWindow.Windows.Debug.Threads.Frozen" xml:space="preserve">
     <value>Zmraženo</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Threads.Thaw" xml:space="preserve">
+    <value>Rozmrazit</value>
   </data>
   <data name="MainWindow.Windows.Debug.Threads.Priority" xml:space="preserve">
     <value>Priorita</value>
@@ -5887,6 +5899,9 @@ Soubory resources byly přejmenovány/přesunuty, aby tomu odpovídaly.</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.RunWithoutDebug.Description" xml:space="preserve">
     <value>Spustí program bez ladění.</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.StepIntoSpecific" xml:space="preserve">
+    <value>Krok s vnořením do konkrétní metody</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StepInto" xml:space="preserve">
     <value>Krok (s vnořováním)</value>
@@ -7764,6 +7779,9 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce jazyk
   <data name="MainWindow.Windows.Debug.Console" xml:space="preserve">
     <value>Konzola</value>
   </data>
+  <data name="MainWindow.Windows.Debug.DebugMemoryDump" xml:space="preserve">
+    <value>Ladit výpis paměti...</value>
+  </data>
   <data name="MainWindow.Windows.Debug.DebugExecutable" xml:space="preserve">
     <value>Ladit spustitelný soubor</value>
   </data>
@@ -7808,6 +7826,9 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce jazyk
   </data>
   <data name="MainWindow.Windows.Debug.MemoryPad" xml:space="preserve">
     <value>Paměť</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.MemoryPad.BadBytes" xml:space="preserve">
+    <value>Zadejte {0} bajtů jako dvojice šestnáctkových číslic.</value>
   </data>
   <data name="MainWindow.Windows.Debug.MemoryPad.AddressNotFound" xml:space="preserve">
     <value>Adresa {0} nebyla nalezena!</value>
@@ -7923,6 +7944,12 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce jazyk
   <data name="BreakpointEditor.Log.ToolTip" xml:space="preserve">
     <value>Zapsat zprávu místo zastavení</value>
   </data>
+  <data name="BreakpointEditor.Snapshot" xml:space="preserve">
+    <value>Snímek</value>
+  </data>
+  <data name="BreakpointEditor.Snapshot.ToolTip" xml:space="preserve">
+    <value>Zaznamenat proměnné a zásobník volání místo zastavení</value>
+  </data>
   <data name="MainWindow.Windows.Debug.CallStack.ShowExternalCode" xml:space="preserve">
     <value>Zobrazit externí kód</value>
   </data>
@@ -7943,6 +7970,21 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce jazyk
   </data>
   <data name="MainWindow.Windows.Debug.Processes" xml:space="preserve">
     <value>Procesy</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ParallelStacks" xml:space="preserve">
+    <value>Paralelní zásobníky</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Registers" xml:space="preserve">
+    <value>Registry</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Disassembly" xml:space="preserve">
+    <value>Zpětný překlad</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Snapshots" xml:space="preserve">
+    <value>Snímky</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.InsertSnapshotPoint" xml:space="preserve">
+    <value>Vložit bod snímku</value>
   </data>
   <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
     <value>Vyberte proces, který zobrazují okna ladicího programu</value>

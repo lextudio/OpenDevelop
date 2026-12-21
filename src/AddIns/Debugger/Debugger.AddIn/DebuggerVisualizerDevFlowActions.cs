@@ -210,7 +210,7 @@ namespace Debugger.AddIn
 			return JsonSerializer.Serialize(new { popupShown = shown, selected });
 		}
 
-		[DevFlowAction("od.debug.add-logpoint", Description = "Add a logpoint (a breakpoint that logs a message with {expr} interpolation and continues) at file:line")]
+		[DevFlowAction("od.debug.add-logpoint", Description = "Add a logpoint (a breakpoint that logs a message with {expr} interpolation and continues) at file:line; or, without a message, one that takes a snapshot")]
 		public static string AddLogpoint(string filePath, int line, string message)
 		{
 			var fileName = FileName.Create(filePath);
@@ -226,7 +226,10 @@ namespace Debugger.AddIn
 				bookmark = new BreakpointBookmark();
 				SD.BookmarkManager.AddMark(bookmark, editor.Document, line);
 			}
-			bookmark.LogMessage = message;
+			if (string.IsNullOrEmpty(message))
+				bookmark.TakesSnapshot = true;
+			else
+				bookmark.LogMessage = message;
 			if (SD.Debugger is WindowsDebugger windowsDebugger && windowsDebugger.IsDebugging)
 				windowsDebugger.SyncBreakpointsForFileAsync(fileName.ToString()).FireAndForget();
 			return JsonSerializer.Serialize(new { success = true, file = filePath, line });

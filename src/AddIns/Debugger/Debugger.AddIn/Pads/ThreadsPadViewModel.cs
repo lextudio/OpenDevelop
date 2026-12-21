@@ -28,6 +28,7 @@ using Debugger.AddIn.Service.Dap;
 using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Services;
+using global::Debugger.AddIn;
 
 namespace ICSharpCode.SharpDevelop.Gui.Pads
 {
@@ -53,6 +54,12 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			listView = new ListView();
 			listView.View = (GridView)res["threadsGridView"];
 			listView.MouseDoubleClick += listView_MouseDoubleClick;
+			listView.MouseRightButtonUp += (_, e) => {
+				if (ContextMenuPath is { } path) {
+					MenuService.ShowContextMenu(listView, this, path);
+					e.Handled = true;
+				}
+			};
 			listView.SetValue(GridViewColumnAutoSize.AutoWidthProperty, "70;100%;75;75");
 			Control = listView;
 
@@ -76,17 +83,66 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			var threads = await session.GetThreadsAsync().ConfigureAwait(true);
 			var items = new List<ThreadItem>();
 			foreach (var thread in threads) {
-				items.Add(new ThreadItem(thread));
+				items.Add(new ThreadItem(thread, session.FrozenThreadIds.Contains(thread.Id)));
 			}
 			listView.ItemsSource = items;
 			return items;
+		}
+
+		IReadOnlyList<ThreadItem> SelectedThreads => listView.SelectedItems.OfType<ThreadItem>().ToList();
+
+		/// <summary>The menu for the selected threads; null when nothing can be done to them.</summary>
+		string ContextMenuPath {
+			get {
+				var selected = SelectedThreads;
+				if (selected.Count == 0 || WindowsDebugger.CurrentSession is not { SupportsFreezeThreads: true })
+					return null;
+				return (selected.All(t => t.IsFrozen) ? DebuggerExtension.FrozenThreadMenu : DebuggerExtension.ThreadMenu).AddInTreePath;
+			}
+		}
+
+		/// <summary>Keeps the selected threads suspended while the others run, or lets them run again.</summary>
+		public async Task SetSelectedThreadsFrozenAsync(bool frozen)
+		{
+			var session = WindowsDebugger.CurrentSession;
+			if (session is not { IsPaused: true }) {
+				SD.MessageService.ShowMessage("${res:MainWindow.Windows.Debug.Threads.CannotFreezeWhileRunning}");
+				return;
+			}
+			var selected = SelectedThreads.Select(t => t.ID).ToHashSet();
+			try {
+				await session.SetThreadsFrozenAsync(selected, frozen).ConfigureAwait(true);
+			} catch (Exception ex) {
+				SD.MessageService.ShowWarning(ex.Message);
+				return;
+			}
+			await RefreshPadAsync().ConfigureAwait(true);
+			foreach (var item in listView.Items.OfType<ThreadItem>().Where(t => selected.Contains(t.ID)))
+				listView.SelectedItems.Add(item);
+		}
+
+		/// <summary>Selects the thread as a click does and returns what its context menu is built from, for the "od.debug.context-menu" test action.</summary>
+		internal async Task<(object Owner, string Path)> SelectForMenuAsync(int threadId)
+		{
+			listView.SelectedItem = (await RefreshPadAsync().ConfigureAwait(true)).FirstOrDefault(t => t.ID == threadId);
+			return (this, ContextMenuPath);
+		}
+
+		/// <summary>What "od.debug.switch-thread" does: a double click on the thread.</summary>
+		internal async Task<bool> SwitchToAsync(int threadId)
+		{
+			var item = (await RefreshPadAsync().ConfigureAwait(true)).FirstOrDefault(t => t.ID == threadId);
+			if (item == null)
+				return false;
+			await WindowsDebugger.SwitchToThreadAsync(item.Thread).ConfigureAwait(true);
+			return true;
 		}
 
 		/// <summary>What "od.debug.pad-snapshot" reports.</summary>
 		public async Task<IEnumerable<object>> GetSnapshotAsync()
 		{
 			var items = await RefreshPadAsync().ConfigureAwait(true);
-			return items.Select(i => (object)new { i.ID, i.Name });
+			return items.Select(i => (object)new { i.ID, i.Name, i.IsFrozen });
 		}
 
 		void listView_MouseDoubleClick(object sender, MouseButtonEventArgs e)
@@ -98,9 +154,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			var session = WindowsDebugger.CurrentSession;
 			if (session != null) {
 				if (session.IsPaused) {
-					WindowsDebugger.CurrentThread = item.Thread;
-					WindowsDebugger.Instance.JumpToCurrentLine();
-					WindowsDebugger.RefreshPads();
+					WindowsDebugger.SwitchToThreadAsync(item.Thread).FireAndForget();
 				} else {
 					SD.MessageService.ShowMessage("${res:MainWindow.Windows.Debug.Threads.CannotSwitchWhileRunning}", "${res:MainWindow.Windows.Debug.Threads.ThreadSwitch}");
 				}

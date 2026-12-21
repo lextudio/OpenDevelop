@@ -92,6 +92,48 @@ public sealed class DebuggerFeatureIntegrationTests
         }
     }
 
+    [Fact]
+    public async Task StepIntoSpecific_EntersTheChosenCall()
+    {
+        var program = ProgramPath;
+        var breakpointLine = FindLine(program, "Console.WriteLine(Add(Twice(1), Twice(2)));");
+        async Task<System.Text.Json.JsonElement> OpenMenuAsync()
+        {
+            var ran = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Debug", "Debugger.AddIn.Service.StepIntoSpecificCommand");
+            Assert.True(ran.GetProperty("ran").GetBoolean(), ran.ToString());
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                (await _app.InvokeAsync("od.debug.step-into-menu")).GetProperty("open").GetBoolean(), TimeSpan.FromSeconds(10)),
+                "Step Into Specific does not list the statement's calls.");
+            return await _app.InvokeAsync("od.debug.step-into-menu");
+        }
+
+        await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+        await _app.InvokeAsync("od.open-file", program);
+        await _app.InvokeAsync("od.debug.clear-breakpoints");
+        await _app.InvokeAsync("od.debug.set-breakpoint", program, breakpointLine);
+
+        try
+        {
+            var start = await _app.InvokeAsync("od.debug.start", _app.DebugTestProjectPath, true, 45);
+            Assert.True(start.GetProperty("stopped").GetBoolean(), start.ToString());
+
+            var menu = await OpenMenuAsync();
+            Assert.Equal(new[] { "Program.Twice", "Program.Twice", "Program.Add" }, menu.GetProperty("items").EnumerateArray().Select(x => x.GetString()));
+
+            // The second of two calls to one method: only its argument tells which one the step entered.
+            await _app.InvokeAsync("od.debug.step-into-menu", 1);
+            var callee = FindLine(program, "static int Twice(int value)");
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                (await _app.InvokeAsync("od.debug.location")).GetProperty("currentLine").GetInt32() is var line && line > callee && line <= callee + 2,
+                TimeSpan.FromSeconds(10)), "The step did not end in Twice.");
+            Assert.Equal("2", (await _app.InvokeAsync("od.debug.evaluate", "value")).GetProperty("Value").GetString());
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+        }
+    }
+
     async Task StartAtAsync(string line)
     {
         await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
@@ -104,6 +146,204 @@ public sealed class DebuggerFeatureIntegrationTests
 
     async Task<System.Text.Json.JsonElement[]> PadItemsAsync(string pad)
         => (await _app.InvokeAsync("od.debug.pad-snapshot", pad)).GetProperty("items").EnumerateArray().ToArray();
+
+    [Fact]
+    public async Task Disassembly_ShowsTheMethodOfTheSelectedFrame_WithItsSource()
+    {
+        try
+        {
+            await StartAtAsync("return left + right;");
+            await _app.InvokeAsync("od.show-pad", "ICSharpCode.SharpDevelop.Gui.Pads.DisassemblyPad");
+            var rows = await PadItemsAsync("DisassemblyPad");
+            Assert.Contains("Add", rows[0].GetProperty("Text").GetString());
+            int current = Array.FindIndex(rows, r => r.GetProperty("IsCurrent").GetBoolean());
+            Assert.StartsWith("0x", rows[current].GetProperty("Address").GetString());
+            var source = rows.Take(current).Last(r => r.GetProperty("IsSource").GetBoolean()).GetProperty("Text").GetString();
+            Assert.EndsWith("return left + right;", source);
+            Assert.Contains(rows, r => r.GetProperty("Text").GetString()!.StartsWith("add", StringComparison.Ordinal));
+            Assert.Contains(rows, r => r.GetProperty("Text").GetString()!.StartsWith("ret", StringComparison.Ordinal));
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+        }
+    }
+
+    [Fact]
+    public async Task ASnapshotPoint_RecordsTheVariables_AndContinues()
+    {
+        try
+        {
+            await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+            await _app.InvokeAsync("od.open-file", ProgramPath);
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+            int line = FindLine(ProgramPath, "Console.WriteLine(answer);");
+            Assert.True((await _app.InvokeAsync("od.debug.add-logpoint", ProgramPath, line, "")).GetProperty("success").GetBoolean());
+            await _app.InvokeAsync("od.debug.set-breakpoint", ProgramPath, line + 1);
+            await _app.InvokeAsync("od.show-pad", "ICSharpCode.SharpDevelop.Gui.Pads.SnapshotsPad");
+            var stop = await _app.InvokeAsync("od.debug.start", _app.DebugTestProjectPath, true, 45);
+            Assert.Contains((line + 1).ToString(), stop.ToString());
+
+            var snapshot = Assert.Single(await PadItemsAsync("SnapshotsPad"));
+            Assert.Contains("Main", snapshot.GetProperty("Function").GetString());
+            Assert.Equal("Program.cs:" + line, snapshot.GetProperty("Location").GetString());
+            var variables = snapshot.GetProperty("Variables").EnumerateArray().ToDictionary(v => v.GetProperty("Name").GetString()!);
+            Assert.Equal("42", variables["answer"].GetProperty("Value").GetString());
+            Assert.Equal(2, variables["numbers"].GetProperty("Children").GetInt32());
+            // The last node is the call stack
+            Assert.True(snapshot.GetProperty("Variables").EnumerateArray().Last().GetProperty("Children").GetInt32() > 0);
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+        }
+    }
+
+    [Fact]
+    public async Task MemoryAndRegisters_ShowTheProgramsState_AndMemoryCanBeChanged()
+    {
+        try
+        {
+            await StartAtAsync("Console.WriteLine(numbers.Length);");
+            foreach (string pad in new[] { "MemoryPad", "RegistersPad" })
+                await _app.InvokeAsync("od.show-pad", "ICSharpCode.SharpDevelop.Gui.Pads." + pad);
+
+            // The array: its type, its length and the elements 7 and 11.
+            Assert.Equal("", (await _app.InvokeAsync("od.debug.memory", "numbers")).GetProperty("message").GetString());
+            var rows = await PadItemsAsync("MemoryPad");
+            Assert.Equal(256, rows.Length);
+            Assert.EndsWith("  02 00 00 00 00 00 00 00", rows[0].GetProperty("Hex").GetString());
+            Assert.StartsWith("07 00 00 00 0B 00 00 00", rows[1].GetProperty("Hex").GetString());
+
+            // Entered as an address, the elements are the first row. An edit reaches the program and its variables.
+            string address = rows[1].GetProperty("Address").GetString()!, hex = rows[1].GetProperty("Hex").GetString()!;
+            var changed = await _app.InvokeAsync("od.debug.memory", address, "2A" + hex[2..]);
+            Assert.Equal("", changed.GetProperty("message").GetString());
+            Assert.Equal("42", (await _app.InvokeAsync("od.debug.evaluate", "numbers[0]")).GetProperty("Value").GetString());
+            Assert.StartsWith("2A 00", (await PadItemsAsync("MemoryPad"))[0].GetProperty("Hex").GetString());
+
+            Assert.Contains("16", (await _app.InvokeAsync("od.debug.memory", address, "2A")).GetProperty("message").GetString());
+            Assert.Contains("0x10", (await _app.InvokeAsync("od.debug.memory", "0x10")).GetProperty("message").GetString());
+            Assert.NotEqual("", (await _app.InvokeAsync("od.debug.memory", "noSuchVariable")).GetProperty("message").GetString());
+            Assert.Empty(await PadItemsAsync("MemoryPad"));
+
+            var registers = (await PadItemsAsync("RegistersPad")).ToDictionary(r => r.GetProperty("Name").GetString()!, r => r.GetProperty("Value").GetString()!);
+            string instruction = registers.Keys.Single(name => name is "PC" or "RIP" or "EIP");
+            Assert.StartsWith("0x", registers[instruction]);
+            await _app.InvokeAsync("od.debug.step-over");
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                (await PadItemsAsync("RegistersPad")).FirstOrDefault(r => r.GetProperty("Name").GetString() == instruction) is { ValueKind: System.Text.Json.JsonValueKind.Object } r
+                    && r.GetProperty("Value").GetString() != registers[instruction], TimeSpan.FromSeconds(10)), "The step did not change " + instruction);
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+        }
+    }
+
+    [Fact]
+    public async Task ReturnValueAndObjectId_ShowInTheLocalsWindow()
+    {
+        try
+        {
+            await StartAtAsync("var message = ComputeGreeting(\"World\");");
+            await _app.InvokeAsync("od.debug.step-over");
+            System.Text.Json.JsonElement first = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                first = (await PadItemsAsync("LocalVarPad")).FirstOrDefault();
+                return first.ValueKind != System.Text.Json.JsonValueKind.Undefined && first.GetProperty("Name").GetString() == "Program.ComputeGreeting returned";
+            }, TimeSpan.FromSeconds(10)), "The step's return value is not the first local: " + first);
+            Assert.Contains("Hello, World!", first.GetProperty("Value").GetString());
+
+            async Task<string> ValueAsync() => (await PadItemsAsync("LocalVarPad")).Single(x => x.GetProperty("Name").GetString() == "numbers").GetProperty("Value").GetString()!;
+            async Task<string[]> MenuAsync(string item, string choose = "")
+            {
+                var menu = await _app.InvokeAsync("od.debug.context-menu", "LocalVarPad", item, choose);
+                Assert.True(menu.GetProperty("success").GetBoolean(), menu.ToString());
+                return menu.GetProperty("items").EnumerateArray().Select(x => x.GetString()!).ToArray();
+            }
+            // A number is not an object to name.
+            Assert.DoesNotContain("Make Object ID", await MenuAsync("answer"));
+
+            Assert.Contains("Make Object ID", await MenuAsync("numbers", "Make Object ID"));
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (await ValueAsync()).EndsWith(" {$1}"), TimeSpan.FromSeconds(10)), await ValueAsync());
+            Assert.Equal("11", (await _app.InvokeAsync("od.debug.evaluate", "$1[1]")).GetProperty("Value").GetString());
+
+            Assert.Contains("Delete Object ID", await MenuAsync("numbers", "Delete Object ID"));
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => !(await ValueAsync()).Contains('$'), TimeSpan.FromSeconds(10)), await ValueAsync());
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+        }
+    }
+
+    [Fact]
+    public async Task ParallelStacks_GroupThreads_AndAThreadCanBeFrozenAndSwitchedTo()
+    {
+        try
+        {
+            await StartAtAsync("finish.Set();");
+            var threads = await PadItemsAsync("ThreadsPad");
+            int[] workers = threads.Where(t => t.GetProperty("Name").GetString()!.StartsWith("worker ")).Select(t => t.GetProperty("ID").GetInt32()).ToArray();
+            Assert.Equal(2, workers.Length);
+
+            // The window lays the boxes out next to each other.
+            await _app.InvokeAsync("od.show-pad", "ICSharpCode.SharpDevelop.Gui.Pads.ParallelStacksPad");
+            double[][] bounds = [];
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                bounds = (await PadItemsAsync("ParallelStacksPad")).Select(b => b.GetProperty("Bounds").EnumerateArray().Select(n => n.GetDouble()).ToArray()).ToArray();
+                return bounds.Length >= 2 && bounds.All(b => b[2] > 20 && b[3] > 20);
+            }, TimeSpan.FromSeconds(10)), "The boxes have no size.");
+            foreach (var a in bounds)
+                Assert.DoesNotContain(bounds, b => b != a && a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3]);
+
+            // The threads in the same calls share a box; the box of the main thread has the current frame.
+            var boxes = await PadItemsAsync("ParallelStacksPad");
+            static string[] Frames(System.Text.Json.JsonElement box) => box.GetProperty("Frames").EnumerateArray().Select(f => f.GetString()!).ToArray();
+            var shared = boxes.Single(b => Frames(b).Any(f => f.Contains("WaitFor")));
+            Assert.Equal(workers.Order(), shared.GetProperty("Threads").EnumerateArray().Select(t => t.GetInt32()).Order());
+            Assert.Equal("Threads: 2", shared.GetProperty("Title").GetString());
+            var current = boxes.Single(b => b.GetProperty("Current").GetString() != null);
+            Assert.Contains("RunWorkers", current.GetProperty("Current").GetString());
+
+            async Task<bool> IsFrozenAsync() => (await PadItemsAsync("ThreadsPad")).Single(t => t.GetProperty("ID").GetInt32() == workers[1]).GetProperty("IsFrozen").GetBoolean();
+            async Task ChooseAsync(string entry)
+            {
+                var menu = await _app.InvokeAsync("od.debug.context-menu", "ThreadsPad", workers[1].ToString(), entry);
+                Assert.True(menu.GetProperty("success").GetBoolean(), menu.ToString());
+            }
+            await ChooseAsync("Freeze");
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(IsFrozenAsync, TimeSpan.FromSeconds(10)), "The thread is not frozen.");
+            await ChooseAsync("Thaw");
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => !await IsFrozenAsync(), TimeSpan.FromSeconds(10)), "The thread is still frozen.");
+
+            // A double click on a worker's frame goes there, and the next step is that thread's.
+            string waitFor = Frames(shared).Single(f => f.Contains("WaitFor") && !f.Contains("RunWorkers"));
+            Assert.True((await _app.InvokeAsync("od.debug.switch-thread", workers[0], waitFor)).GetProperty("success").GetBoolean());
+            var location = await _app.InvokeAsync("od.debug.location");
+            Assert.InRange(location.GetProperty("currentLine").GetInt32(), FindLine(ProgramPath, "started.Signal();"), FindLine(ProgramPath, "started.Signal();") + 1);
+            current = (await PadItemsAsync("ParallelStacksPad")).Single(b => b.GetProperty("Current").GetString() != null);
+            Assert.Equal(waitFor, current.GetProperty("Current").GetString());
+            Assert.Equal(new[] { "started", "finish" }, (await PadItemsAsync("LocalVarPad")).Select(l => l.GetProperty("Name").GetString()));
+
+            // Back in the main thread from the Threads window, the step runs finish.Set().
+            int main = threads.Select(t => t.GetProperty("ID").GetInt32()).Single(id => boxes.Single(b => b.GetProperty("Current").GetString() != null).GetProperty("Threads")[0].GetInt32() == id);
+            Assert.True((await _app.InvokeAsync("od.debug.switch-thread", main)).GetProperty("success").GetBoolean());
+            Assert.Equal(FindLine(ProgramPath, "finish.Set();"), (await _app.InvokeAsync("od.debug.location")).GetProperty("currentLine").GetInt32());
+            await _app.InvokeAsync("od.debug.step-over");
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                (await _app.InvokeAsync("od.debug.location")).GetProperty("currentLine").GetInt32() == FindLine(ProgramPath, "finish.Set();") + 1, TimeSpan.FromSeconds(10)),
+                "The step was not the main thread's.");
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+        }
+    }
 
     [Fact]
     public async Task Restart_KeepsTheSessionRunning()
@@ -676,6 +916,64 @@ public sealed class DebuggerFeatureIntegrationTests
             await _app.InvokeAsync("od.debug.stop");
             try { if (!process.HasExited) process.Kill(entireProcessTree: true); } catch { /* already gone */ }
             try { File.Delete(flag); } catch (IOException) { }
+        }
+    }
+
+    [Fact]
+    public async Task ADump_IsDebugged_ButDoesNotRun()
+    {
+        var dir = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(_app.DebugTestProjectPath)!, "..", "AttachFixture"));
+        var program = Path.Combine(dir, "Program.cs");
+        var dll = Path.Combine(dir, "bin", "Debug", "net10.0", "AttachFixture.dll");
+        Assert.True(File.Exists(dll), "AttachFixture was not built: " + dll);
+        var dump = Path.Combine(Path.GetTempPath(), "od-dump-" + Guid.NewGuid().ToString("N") + ".dmp");
+        try
+        {
+            var start = new ProcessStartInfo(OpenDevelopAppFixture.ResolveDotNetHost())
+            {
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                ArgumentList = { dll, "--crash" }
+            };
+            start.Environment["DOTNET_DbgEnableMiniDump"] = "1";
+            start.Environment["DOTNET_DbgMiniDumpType"] = "2"; // with the heap
+            start.Environment["DOTNET_DbgMiniDumpName"] = dump;
+            using (var process = Process.Start(start)!)
+            {
+                var output = await Task.WhenAll(process.StandardOutput.ReadToEndAsync(), process.StandardError.ReadToEndAsync());
+                Assert.True(File.Exists(dump), string.Concat(output));
+            }
+
+            var opened = await _app.InvokeAsync("od.debug.open-dump", dump);
+            Assert.True(opened.GetProperty("success").GetBoolean(), opened.ToString());
+            var location = await _app.InvokeAsync("od.debug.location");
+            Assert.Equal(FindLine(program, "// fixture-throw-line"), location.GetProperty("currentLine").GetInt32());
+            Assert.False(location.GetProperty("isProcessRunning").GetBoolean());
+            var card = await _app.InvokeAsync("od.debug.exception-card");
+            Assert.Equal("The fixture failed on purpose.", card.GetProperty("message").GetString());
+            Assert.True(card.GetProperty("IsUnhandled").GetBoolean());
+            Assert.Contains(await PadItemsAsync("CallStackPad"), f => f.ToString().Contains("Main"));
+            Assert.NotEmpty(await PadItemsAsync("ThreadsPad"));
+
+            // Nothing runs, and the session stays where it is.
+            var stepped = await _app.InvokeAsync("od.debug.continue", true, 3);
+            Assert.False(stepped.GetProperty("stopped").GetBoolean(), stepped.ToString());
+            location = await _app.InvokeAsync("od.debug.location");
+            Assert.True(location.GetProperty("isDebugging").GetBoolean(), location.ToString());
+            Assert.False(location.GetProperty("isProcessRunning").GetBoolean(), location.ToString());
+
+            await _app.InvokeAsync("od.debug.stop");
+            // A file that is no dump ends the session again.
+            opened = await _app.InvokeAsync("od.debug.open-dump", dll);
+            Assert.False(opened.GetProperty("success").GetBoolean(), opened.ToString());
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.exception-card", "close");
+            await _app.InvokeAsync("od.debug.stop");
+            File.Delete(dump);
         }
     }
 

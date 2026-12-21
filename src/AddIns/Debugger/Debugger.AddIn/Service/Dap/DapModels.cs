@@ -78,13 +78,14 @@ namespace Debugger.AddIn.Service.Dap
 		/// generated symbols for the module (see <c>resolveStackFrame</c>).</summary>
 		public bool IsResolved { get; set; } = true;
 
-		/// <summary>The adapter's "0x&lt;methodToken&gt;+0x&lt;ilOffset&gt;" reference (both numbers decimal).</summary>
+		/// <summary>The address of the frame's machine instruction; from the Android agent and older adapters
+		/// "0x&lt;methodToken&gt;+0x&lt;ilOffset&gt;" (both numbers decimal).</summary>
 		public string InstructionPointerReference { get; set; }
 
-		/// <summary>Method token parsed from <see cref="InstructionPointerReference"/>; 0 if absent.</summary>
+		/// <summary>The frame's method; 0 if absent.</summary>
 		public int MethodToken { get; set; }
 
-		/// <summary>IL offset parsed from <see cref="InstructionPointerReference"/>; -1 if absent.</summary>
+		/// <summary>The offset in the method's IL; -1 if absent.</summary>
 		public int ILOffset { get; set; } = -1;
 
 		/// <summary>Set by <c>resolveStackFrame</c> when the frame's code can only be shown decompiled.</summary>
@@ -109,6 +110,10 @@ namespace Debugger.AddIn.Service.Dap
 		public string Name { get; set; }
 		public int VariablesReference { get; set; }
 		public bool Expensive { get; set; }
+		/// <summary>The scope holds what the calls of the last step returned (presentation hint "returnValue").</summary>
+		public bool IsReturnValue { get; set; }
+		/// <summary>The scope holds the registers of the frame (presentation hint "registers").</summary>
+		public bool IsRegisters { get; set; }
 	}
 
 	public sealed class DapVariableInfo
@@ -130,6 +135,9 @@ namespace Debugger.AddIn.Service.Dap
 		public string SymbolStatus { get; set; }
 	}
 
+	/// <summary>A call the current statement makes, for Step Into Specific.</summary>
+	public sealed record DapStepInTarget(int Id, string Label);
+
 	public sealed class DapGotoTarget
 	{
 		public int Id { get; set; }
@@ -149,6 +157,9 @@ namespace Debugger.AddIn.Service.Dap
 	public sealed class DapEvaluateResult
 	{
 		public string Value { get; set; }
+
+		/// <summary>The address of the value or, for a reference, of the object; null when it has none.</summary>
+		public string MemoryReference { get; set; }
 		public string Type { get; set; }
 		public int VariablesReference { get; set; }
 
@@ -183,6 +194,54 @@ namespace Debugger.AddIn.Service.Dap
 		public string Condition { get; set; }
 		public string HitCondition { get; set; }
 		public string LogMessage { get; set; }
+		/// <summary>Record the call stack and the variables (<see cref="DapSnapshot"/>) and continue.</summary>
+		public bool Snapshot { get; set; }
+	}
+
+	/// <summary>SharpDbg's <c>snapshotTaken</c> event: the state of a thread when it came by a breakpoint, which did not stop it.</summary>
+	public sealed class DapSnapshot
+	{
+		public DateTime Time { get; init; } = DateTime.Now;
+		public int HitCount { get; init; }
+		public int ThreadId { get; init; }
+		public IReadOnlyList<DapSnapshotFrame> Frames { get; init; } = Array.Empty<DapSnapshotFrame>();
+		public IReadOnlyList<DapSnapshotVariable> Variables { get; init; } = Array.Empty<DapSnapshotVariable>();
+
+		public string TimeText => Time.ToString("HH:mm:ss.fff");
+		public string Function => Frames.Count > 0 ? Frames[0].Name : "";
+		public string FilePath => Frames.Count > 0 ? Frames[0].Path : null;
+		public int Line => Frames.Count > 0 ? Frames[0].Line : 0;
+		public string Location => FilePath == null ? "" : System.IO.Path.GetFileName(FilePath) + ":" + Line;
+	}
+
+	/// <summary>A machine instruction. The source is only given where another line of it begins, and the file where it is another.</summary>
+	public sealed class DapInstruction
+	{
+		public string Address { get; init; }
+		public string Text { get; init; }
+		/// <summary>The method that begins here.</summary>
+		public string Symbol { get; init; }
+		public string FilePath { get; init; }
+		public int Line { get; init; }
+		public int EndLine { get; init; }
+	}
+
+	public sealed class DapSnapshotFrame
+	{
+		public string Name { get; init; }
+		public string Path { get; init; }
+		public int Line { get; init; }
+	}
+
+	public sealed class DapSnapshotVariable
+	{
+		public string Name { get; init; }
+		public string Value { get; init; }
+		public string Type { get; init; }
+		/// <summary>The members, as far as they were recorded.</summary>
+		public IReadOnlyList<DapSnapshotVariable> Variables { get; init; } = Array.Empty<DapSnapshotVariable>();
+		/// <summary>There are members that were not recorded.</summary>
+		public bool IsIncomplete { get; init; }
 	}
 
 	public sealed class DapBreakpointVerification

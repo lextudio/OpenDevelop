@@ -52,6 +52,14 @@ namespace Debugger.AddIn
 		internal static CommandPlacement CallStackMenu { get; } = CommandPlacement.ContextMenu("Debugger.CallStack");
 		/// <summary>The context menu of a value in a debugger tooltip, the Locals pad or the Watch pad.</summary>
 		internal static CommandPlacement ValueNodeMenu { get; } = CommandPlacement.ContextMenu("Debugger.Tooltips.ValueNode");
+		/// <summary>The context menu of a value that is an object without an object ID, when the adapter supports them.</summary>
+		internal static CommandPlacement ObjectNodeMenu { get; } = CommandPlacement.ContextMenu("Debugger.Tooltips.ObjectNode");
+		/// <summary>The context menu of an object that has an object ID.</summary>
+		internal static CommandPlacement NamedObjectNodeMenu { get; } = CommandPlacement.ContextMenu("Debugger.Tooltips.NamedObjectNode");
+		/// <summary>The Threads pad's context menu when a selected thread can be frozen.</summary>
+		internal static CommandPlacement ThreadMenu { get; } = CommandPlacement.ContextMenu("Debugger.Threads.Thread");
+		/// <summary>The Threads pad's context menu when every selected thread is frozen.</summary>
+		internal static CommandPlacement FrozenThreadMenu { get; } = CommandPlacement.ContextMenu("Debugger.Threads.FrozenThread");
 		/// <summary>The context menu of a value whose evaluation failed.</summary>
 		internal static CommandPlacement ErrorNodeMenu { get; } = CommandPlacement.ContextMenu("Debugger.Tooltips.ErrorNode");
 		/// <summary>The Watch pad's toolbar.</summary>

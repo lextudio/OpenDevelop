@@ -11,6 +11,9 @@ public static class Program
 	{
 		if (args.Contains("--count"))
 			new Thread(() => { while (true) Interlocked.Increment(ref Counter); }) { IsBackground = true }.Start();
+		// With --crash, it ends with an exception nothing handles.
+		if (args.Contains("--crash"))
+			Fail();
 		// With --throw-when <file>, each pass throws and handles an exception once the file exists.
 		int flag = Array.IndexOf(args, "--throw-when");
 		string? throwWhen = flag >= 0 && flag + 1 < args.Length ? args[flag + 1] : null;

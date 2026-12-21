@@ -116,7 +116,11 @@ source was imported.
    per-entry results rather than their colour: a journey whose device or workload was missing skips and
    still reports a passing total.
 4. Remove or replace the desktop adapter's Microsoft debug-protocol dependency, if the product migrates.
-5. Physical iOS devices and signing remain future work.
+5. Physical iOS devices and signing remain future work. What a look at it in December 2026 found: the simulator's way does not
+   carry over, because the app is no process of the Mac there. The Android agent's could: a debugger agent compiled ahead of time
+   inside the app, reached through the USB connection, with the device runtime's own mscordbi and DAC, all signed with the app. To be
+   proved first: that iOS loads the agent early enough, that the runtime's debugger transport works within the app's sandbox, and
+   that breakpoints work where there is no JIT. It needs a developer identity and a provisioning profile for each app.
 
 Android startup temporarily sets the system's debug-app setting to avoid a startup ANR while waiting for
 attach. The code refuses to overwrite an existing setting and cleans up its own. A freshly booted device has

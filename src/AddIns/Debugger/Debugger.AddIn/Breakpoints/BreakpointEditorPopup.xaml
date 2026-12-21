@@ -33,6 +33,9 @@
 				          Unchecked="LogChecked"
 				          Content="{od:Localize BreakpointEditor.Log}"
 				          ToolTip="{od:Localize BreakpointEditor.Log.ToolTip}" />
+				<CheckBox Content="{od:Localize BreakpointEditor.Snapshot}"
+				          IsChecked="{Binding TakesSnapshot}"
+				          ToolTip="{od:Localize BreakpointEditor.Snapshot.ToolTip}" />
 				<Separator />
 				<CheckBox Content="{od:Localize BreakpointEditor.Enabled}"
 				          IsChecked="{Binding IsEnabled}"

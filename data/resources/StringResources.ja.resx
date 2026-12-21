@@ -3240,6 +3240,15 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.LocalVariables.CopyToClipboard" xml:space="preserve">
     <value>値をクリップボードにコピー</value>
   </data>
+  <data name="MainWindow.Windows.Debug.LocalVariables.Returned" xml:space="preserve">
+    <value>{0} の戻り値</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LocalVariables.DeleteObjectID" xml:space="preserve">
+    <value>オブジェクト ID の削除</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LocalVariables.MakeObjectID" xml:space="preserve">
+    <value>オブジェクト ID の作成</value>
+  </data>
   <data name="MainWindow.Windows.Debug.LocalVariables.NonPublicMembers" xml:space="preserve">
     <value>非パブリック メンバー</value>
   </data>
@@ -3260,6 +3269,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="MainWindow.Windows.Debug.MemoryPad" xml:space="preserve">
     <value>メモリ</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.MemoryPad.BadBytes" xml:space="preserve">
+    <value>{0} バイトを 16 進数 2 桁ずつで入力してください。</value>
   </data>
   <data name="MainWindow.Windows.Debug.MemoryPad.ByteSize" xml:space="preserve">
     <value>バイト サイズの表示:</value>
@@ -3332,6 +3344,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="MainWindow.Windows.Debug.Threads.Frozen" xml:space="preserve">
     <value>フリーズ済み</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Threads.Thaw" xml:space="preserve">
+    <value>フリーズ解除</value>
   </data>
   <data name="MainWindow.Windows.Debug.Threads.Priority" xml:space="preserve">
     <value>優先度</value>
@@ -4575,6 +4590,9 @@ SharpDevelop 2 ではリソースのコンパイル方法が異なり、リソ�
   </data>
   <data name="XML.MainMenu.DebugMenu.RunWithoutDebug.Description" xml:space="preserve">
     <value>デバッガーをアタッチせずにプログラムを実行します。</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.StepIntoSpecific" xml:space="preserve">
+    <value>特定の呼び出しにステップ イン</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.StepInto" xml:space="preserve">
     <value>ステップ イン</value>
@@ -7481,6 +7499,9 @@ SharpDevelop 2 ではリソースのコンパイル方法が異なり、リソ�
   <data name="MainWindow.Windows.Debug.Conditional.Breakpoints.Terminate" xml:space="preserve">
     <value>終了</value>
   </data>
+  <data name="MainWindow.Windows.Debug.DebugMemoryDump" xml:space="preserve">
+    <value>メモリ ダンプをデバッグ...</value>
+  </data>
   <data name="MainWindow.Windows.Debug.DebugExecutable" xml:space="preserve">
     <value>実行可能ファイルをデバッグ</value>
   </data>
@@ -7625,6 +7646,12 @@ SharpDevelop 2 ではリソースのコンパイル方法が異なり、リソ�
   <data name="BreakpointEditor.Log.ToolTip" xml:space="preserve">
     <value>停止せずにメッセージをログに記録</value>
   </data>
+  <data name="BreakpointEditor.Snapshot" xml:space="preserve">
+    <value>スナップショット</value>
+  </data>
+  <data name="BreakpointEditor.Snapshot.ToolTip" xml:space="preserve">
+    <value>停止せずに変数と呼び出し履歴を記録します</value>
+  </data>
   <data name="MainWindow.Windows.Debug.CallStack.ShowExternalCode" xml:space="preserve">
     <value>外部コードを表示</value>
   </data>
@@ -7645,6 +7672,21 @@ SharpDevelop 2 ではリソースのコンパイル方法が異なり、リソ�
   </data>
   <data name="MainWindow.Windows.Debug.Processes" xml:space="preserve">
     <value>プロセス</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.ParallelStacks" xml:space="preserve">
+    <value>並列スタック</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Registers" xml:space="preserve">
+    <value>レジスタ</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Disassembly" xml:space="preserve">
+    <value>逆アセンブル</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Snapshots" xml:space="preserve">
+    <value>スナップショット</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.InsertSnapshotPoint" xml:space="preserve">
+    <value>スナップショット ポイントの挿入</value>
   </data>
   <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
     <value>デバッガー ウィンドウに表示するプロセスを選択</value>

@@ -36,7 +36,7 @@ namespace Debugger.AddIn.TreeModel
 	public sealed class CopyCommand : Command
 	{
 		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.LocalVariables.CopyToClipboard}") {
-			Placements = [DebuggerExtension.ErrorNodeMenu, DebuggerExtension.ValueNodeMenu],
+			Placements = [DebuggerExtension.ErrorNodeMenu, DebuggerExtension.ValueNodeMenu, DebuggerExtension.ObjectNodeMenu, DebuggerExtension.NamedObjectNodeMenu],
 			Icon = "Icons.16x16.CopyIcon",
 			Order = 20,
 		};
@@ -50,6 +50,35 @@ namespace Debugger.AddIn.TreeModel
 			await DebuggerExtension.OnMainThread(() => text = node.FullText);
 			await Extensibility.Shell().SetClipboardTextAsync(text ?? string.Empty, cancellationToken);
 		}
+	}
+
+	/// <summary>Names an object <c>$1</c>, <c>$2</c>...: a watch of that name shows it wherever the program stops.</summary>
+	[Contribution]
+	public sealed class MakeObjectIdCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.LocalVariables.MakeObjectID}") {
+			Placements = [DebuggerExtension.ObjectNodeMenu],
+			Order = 30,
+			SeparatorBefore = true,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> SDExtensibilityHost.CallerOf(context) is ValueNode node
+				? DebuggerExtension.OnMainThread(() => node.SetObjectIdAsync(create: true).FireAndForget()) : Task.CompletedTask;
+	}
+
+	[Contribution]
+	public sealed class DeleteObjectIdCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.LocalVariables.DeleteObjectID}") {
+			Placements = [DebuggerExtension.NamedObjectNodeMenu],
+			Order = 30,
+			SeparatorBefore = true,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> SDExtensibilityHost.CallerOf(context) is ValueNode node
+				? DebuggerExtension.OnMainThread(() => node.SetObjectIdAsync(create: false).FireAndForget()) : Task.CompletedTask;
 	}
 
 	/// <summary>Shows the whole error of a value whose evaluation failed.</summary>
