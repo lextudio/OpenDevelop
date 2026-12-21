@@ -159,7 +159,8 @@ public sealed class ResxFormat : ITranslationFormat
 			else if (commentElement != null) SetValue(commentElement, comment);
 			else value.AddAfterSelf(new XText("\n    "), new XElement("comment", comment.Replace("\r\n", "\n")));
 		}
-		var text = root.ToString(SaveOptions.DisableFormatting);
+		// The writer behind ToString uses the line break of the OS.
+		var text = root.ToString(SaveOptions.DisableFormatting).Replace("\r\n", "\n");
 		var declaration = document.Declaration ?? new XDeclaration("1.0", "utf-8", null);
 		text = declaration + "\n" + text + (originalText.EndsWith("\n", StringComparison.Ordinal) ? "\n" : "");
 		// Reading XML turns every line break into "\n": give the file its own back, or the whole of it is a change.
