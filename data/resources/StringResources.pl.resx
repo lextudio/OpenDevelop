@@ -6593,6 +6593,12 @@ SharpDevelop może zbierać te informacje i wysyłać je automatycznie.</value>
   <data name="Dialog.Options.IDEOptions.Debugging.ShowPerfTips" xml:space="preserve">
     <value>Pokazuj PerfTip z upływem czasu podczas debugowania</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.ShowInlineValues" xml:space="preserve">
+    <value>Pokazuj wartości zmiennych na końcu wierszy podczas debugowania</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.FadeCodeThatWillNotRun" xml:space="preserve">
+    <value>Wyszarzaj podczas debugowania kod, którego to wywołanie już nie wykona</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverAllProperties" xml:space="preserve">
     <value>Pomijaj wszystkie właściwości</value>
   </data>

@@ -6254,6 +6254,12 @@ ActiveX/COM objektum létrehozásához/módosításához húzzon egy osztályt a
   <data name="Dialog.Options.IDEOptions.Debugging.ShowPerfTips" xml:space="preserve">
     <value>Eltelt idő PerfTip megjelenítése hibakereséskor</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.ShowInlineValues" xml:space="preserve">
+    <value>Változók értékének megjelenítése a sorok végén hibakereséskor</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.FadeCodeThatWillNotRun" xml:space="preserve">
+    <value>A hívásban már nem végrehajtódó kód halványítása hibakereséskor</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverAllProperties" xml:space="preserve">
     <value>Az összes tulajdonság átlépése</value>
   </data>

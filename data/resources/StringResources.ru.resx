@@ -2157,6 +2157,12 @@
   <data name="Dialog.Options.IDEOptions.Debugging.ShowPerfTips" xml:space="preserve">
     <value>Показывать подсказку PerfTip с затраченным временем при отладке</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.ShowInlineValues" xml:space="preserve">
+    <value>Показывать значения переменных в конце строк при отладке</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.FadeCodeThatWillNotRun" xml:space="preserve">
+    <value>Приглушать при отладке код, который этот вызов больше не выполнит</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverAllProperties" xml:space="preserve">
     <value>Перешагивать через все свойства</value>
   </data>

@@ -70,6 +70,18 @@ namespace ICSharpCode.SharpDevelop.Services
 			set { PS.Set<bool>(ShowPerfTipsProperty, value); }
 		}
 
+		/// <summary>Whether each line of the stopped method shows the values of its variables after its end.</summary>
+		public bool ShowInlineValues {
+			get { return PS.Get<bool>("Debugger.ShowInlineValues", true); }
+			set { PS.Set<bool>("Debugger.ShowInlineValues", value); }
+		}
+
+		/// <summary>Whether the lines of the stopped method that this call cannot reach any more are faded.</summary>
+		public bool FadeCodeThatWillNotRun {
+			get { return PS.Get<bool>("Debugger.FadeCodeThatWillNotRun", true); }
+			set { PS.Set<bool>("Debugger.FadeCodeThatWillNotRun", value); }
+		}
+
 		public bool StepOverDebuggerAttributes {
 			get { return PS.Get<bool>("Debugger.StepOverDebuggerAttributes", true); }
 			set { PS.Set<bool>("Debugger.StepOverDebuggerAttributes", value); }

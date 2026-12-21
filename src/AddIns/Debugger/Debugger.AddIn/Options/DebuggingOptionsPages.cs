@@ -42,6 +42,8 @@ namespace Debugger.AddIn.Options
 					InProcessSettings.Boolean("enableJustMyCode", "${res:Dialog.Options.IDEOptions.Debugging.Stepping.EnableJustMyCode}", () => Options.EnableJustMyCode, value => Options.EnableJustMyCode = value),
 					InProcessSettings.Boolean("stepOnlyCurrentThread", "${res:Dialog.Options.IDEOptions.Debugging.Stepping.StepOnlyCurrentThread}", () => Options.StepOnlyCurrentThread, value => Options.StepOnlyCurrentThread = value),
 					InProcessSettings.Boolean("showPerfTips", "${res:Dialog.Options.IDEOptions.Debugging.ShowPerfTips}", () => Options.ShowPerfTips, value => Options.ShowPerfTips = value),
+					InProcessSettings.Boolean("showInlineValues", "${res:Dialog.Options.IDEOptions.Debugging.ShowInlineValues}", () => Options.ShowInlineValues, value => Options.ShowInlineValues = value),
+					InProcessSettings.Boolean("fadeCodeThatWillNotRun", "${res:Dialog.Options.IDEOptions.Debugging.FadeCodeThatWillNotRun}", () => Options.FadeCodeThatWillNotRun, value => Options.FadeCodeThatWillNotRun = value),
 					InProcessSettings.Boolean("askForArguments", "${res:Dialog.Options.IDEOptions.Debugging.AskForArguments}", () => Options.AskForArguments, value => Options.AskForArguments = value),
 					InProcessSettings.Boolean("breakAtBeginning", "${res:Dialog.Options.IDEOptions.Debugging.BreakAtBeginning}", () => Options.BreakAtBeginning, value => Options.BreakAtBeginning = value),
 				}),

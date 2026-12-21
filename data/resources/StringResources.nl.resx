@@ -2098,6 +2098,12 @@ Wilt u het nieuwe bestand toevoegen aan project ${CurrentProjectName}?</value>
   <data name="Dialog.Options.IDEOptions.Debugging.ShowPerfTips" xml:space="preserve">
     <value>PerfTip met verstreken tijd tonen tijdens foutopsporing</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.ShowInlineValues" xml:space="preserve">
+    <value>Waarden van variabelen aan het regeleinde tonen tijdens foutopsporing</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.FadeCodeThatWillNotRun" xml:space="preserve">
+    <value>Code die deze aanroep niet meer uitvoert vervagen tijdens foutopsporing</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverAllProperties" xml:space="preserve">
     <value>Stap over alle eigenschappen</value>
   </data>

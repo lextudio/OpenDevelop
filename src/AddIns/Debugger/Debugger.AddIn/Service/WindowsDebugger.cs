@@ -723,6 +723,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			if (exceptionInfo == null && elapsed != null && HasSourceFile(target.Frame))
 				PerfTip.Show(target.Frame.FilePath, target.Frame.Line, elapsed.Value);
 			TargetsChanged?.Invoke();
+			InlineDebugInfo.EnsureHooks();
 			RefreshPads();
 			RunToClick.Update();
 			Debugger.AddIn.Tooltips.PinnedDataTipView.Update();

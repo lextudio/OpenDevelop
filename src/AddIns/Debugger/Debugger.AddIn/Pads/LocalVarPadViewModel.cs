@@ -168,7 +168,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			await RefreshPadAsync().ConfigureAwait(true);
 			IEnumerable<object> items = this.Items
 				.OfType<SharpTreeNodeAdapter>()
-				.Select(n => (object)new { n.Node.Name, n.Node.Value, n.Node.Type });
+				.Select(n => (object)new { n.Node.Name, n.Node.Value, n.Node.Type, n.Node.HasChanged });
 			return items.ToArray();
 		}
 	}

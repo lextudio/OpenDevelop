@@ -1231,6 +1231,92 @@ public sealed class DebuggerIntegrationTests
     }
 
     [Fact]
+    public async Task InlineInfo_ShowsTheValuesAfterTheLines_AndFadesWhatWillNotRun()
+    {
+        var program = ProgramPath;
+        var startLine = FindLine(program, "var answer = 42;");
+        const string options = "Debugger.AddIn.Options.DebuggingOptionsProvider";
+        await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+        await _app.InvokeAsync("od.open-file", program);
+        await _app.InvokeAsync("od.debug.clear-breakpoints");
+        await _app.InvokeAsync("od.debug.set-breakpoint", program, startLine);
+        try
+        {
+            async Task<JsonElement> InlineAsync(Func<JsonElement, bool> isReady)
+            {
+                JsonElement info = default;
+                for (int i = 0; i < 40; i++)
+                {
+                    info = await _app.InvokeAsync("od.debug.inline-info");
+                    if (isReady(info))
+                        break;
+                    await Task.Delay(250);
+                }
+                return info;
+            }
+            static string At(JsonElement info, int line) => info.GetProperty("values").EnumerateArray()
+                .Where(v => v.GetProperty("line").GetInt32() == line).Select(v => v.GetProperty("text").GetString()).FirstOrDefault();
+            static int[] Faded(JsonElement info) => info.GetProperty("faded").EnumerateArray().Select(l => l.GetInt32()).ToArray();
+
+            var start = await _app.InvokeAsync("od.debug.start", _app.DebugTestProjectPath, true, 45);
+            Assert.True(start.GetProperty("stopped").GetBoolean(), start.ToString());
+            int greeting = FindLine(program, "var greeting =");
+            var info = await InlineAsync(i => At(i, greeting) != null);
+            Assert.Equal("greeting = \"Hello, Debugger!\"", At(info, greeting));
+            // Not assigned yet, and what is after the stop.
+            Assert.Null(At(info, startLine));
+            Assert.Null(At(info, startLine + 1));
+            // What has run is faded in a method without a loop; what comes is not.
+            Assert.Contains(greeting, Faded(info));
+            Assert.DoesNotContain(startLine, Faded(info));
+            Assert.DoesNotContain(FindLine(program, "RunWorkers();"), Faded(info));
+
+            // The step assigned it, which the line and the Locals window mark as a change.
+            await _app.InvokeAsync("od.debug.step-over");
+            info = await InlineAsync(i => At(i, startLine) != null);
+            Assert.Equal("answer = 42", At(info, startLine));
+            Assert.True(info.GetProperty("values").EnumerateArray().Single(v => v.GetProperty("line").GetInt32() == startLine).GetProperty("changed").GetBoolean(), info.ToString());
+            Assert.False(info.GetProperty("values").EnumerateArray().Single(v => v.GetProperty("line").GetInt32() == greeting).GetProperty("changed").GetBoolean(), info.ToString());
+            Assert.Contains(startLine, Faded(info));
+            var locals = (await _app.InvokeAsync("od.debug.pad-snapshot", "LocalVarPad")).ToString();
+            Assert.Matches("\"Name\":\\s*\"answer\"[^}]*\"HasChanged\":\\s*true", locals);
+            Assert.Matches("\"Name\":\\s*\"greeting\"[^}]*\"HasChanged\":\\s*false", locals);
+
+            // Another editor in front, and back.
+            await _app.InvokeAsync("od.open-file", _app.DebugTestProjectPath);
+            info = await InlineAsync(i => i.GetProperty("values").GetArrayLength() == 0);
+            Assert.Equal(0, info.GetProperty("values").GetArrayLength());
+            Assert.Empty(Faded(info));
+            await _app.InvokeAsync("od.open-file", program);
+            info = await InlineAsync(i => At(i, startLine) != null);
+            Assert.Equal("answer = 42", At(info, startLine));
+
+            // Turned off in Tools > Options > Debugging, the next stop shows neither.
+            var saved = await _app.InvokeAsync("od.options.extension-page-save", options, "showInlineValues", "False");
+            Assert.True(saved.GetProperty("saved").GetBoolean(), saved.ToString());
+            await _app.InvokeAsync("od.options.extension-page-save", options, "fadeCodeThatWillNotRun", "False");
+            var stepped = await _app.InvokeAsync("od.debug.step-over");
+            int line = stepped.GetProperty("currentLine").GetInt32();
+            // The PerfTip comes once the editor shows the new stop, and the values soon after it.
+            for (int i = 0; i < 20 && (await _app.InvokeAsync("od.debug.perftip")).GetProperty("line").GetInt32() != line; i++)
+                await Task.Delay(250);
+            Assert.Equal(line, (await _app.InvokeAsync("od.debug.perftip")).GetProperty("line").GetInt32());
+            await Task.Delay(1000);
+            info = await _app.InvokeAsync("od.debug.inline-info");
+            Assert.Equal(0, info.GetProperty("values").GetArrayLength());
+            Assert.Empty(Faded(info));
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.options.extension-page-save", options, "showInlineValues", "True");
+            await _app.InvokeAsync("od.options.extension-page-save", options, "fadeCodeThatWillNotRun", "True");
+            await _app.InvokeAsync("od.debug.stop");
+        }
+        var after = await _app.InvokeAsync("od.debug.inline-info");
+        Assert.Equal(0, after.GetProperty("values").GetArrayLength());
+    }
+
+    [Fact]
     public async Task RunToClick_RunsToTheLineUnderTheMouse_AndLeavesNoBreakpoint()
     {
         var program = ProgramPath;

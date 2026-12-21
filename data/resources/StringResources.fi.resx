@@ -6585,6 +6585,12 @@ Luodaksesi/käsitelläksesi ActiveX/COM-objektia vedä luokka tyyppikirjastosta/
   <data name="Dialog.Options.IDEOptions.Debugging.ShowPerfTips" xml:space="preserve">
     <value>Näytä kulunut aika (PerfTip) virheenkorjauksen aikana</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.ShowInlineValues" xml:space="preserve">
+    <value>Näytä muuttujien arvot rivien lopussa virheenkorjauksen aikana</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.FadeCodeThatWillNotRun" xml:space="preserve">
+    <value>Himmennä virheenkorjauksen aikana koodi, jota tämä kutsu ei enää suorita</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverAllProperties" xml:space="preserve">
     <value>Ohita kaikki ominaisuudet askeltaessa</value>
   </data>

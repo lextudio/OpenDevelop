@@ -1352,6 +1352,12 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
   <data name="Dialog.Options.IDEOptions.Debugging.ShowPerfTips" xml:space="preserve">
     <value>디버깅하는 동안 경과 시간 PerfTip 표시</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.ShowInlineValues" xml:space="preserve">
+    <value>디버깅하는 동안 각 줄 끝에 변수 값 표시</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.FadeCodeThatWillNotRun" xml:space="preserve">
+    <value>디버깅하는 동안 이 호출에서 더 이상 실행되지 않는 코드를 흐리게 표시</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverAllProperties" xml:space="preserve">
     <value>모든 속성에 프로시저 단위 실행 사용</value>
   </data>

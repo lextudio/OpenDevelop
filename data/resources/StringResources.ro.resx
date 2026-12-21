@@ -5301,6 +5301,12 @@ Pentru a crea/manipula un obiect ActiveX/COM, trageți o clasă dintr-o bibliote
   <data name="Dialog.Options.IDEOptions.Debugging.ShowPerfTips" xml:space="preserve">
     <value>Afișează PerfTip cu timpul scurs în timpul depanării</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.ShowInlineValues" xml:space="preserve">
+    <value>Afișează valorile variabilelor la sfârșitul liniilor în timpul depanării</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.FadeCodeThatWillNotRun" xml:space="preserve">
+    <value>Estompează în timpul depanării codul pe care acest apel nu îl va mai executa</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverAllProperties" xml:space="preserve">
     <value>Treci peste toate proprietățile</value>
   </data>

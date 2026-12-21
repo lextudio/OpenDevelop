@@ -20,6 +20,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 
+using Debugger.AddIn.Service;
 using Debugger.AddIn.Service.Dap;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
@@ -46,6 +47,8 @@ namespace Debugger.AddIn.TreeModel
 		/// <summary>The scope or expanded value this variable was read from, for "setVariable"; 0 for anything that cannot be set.</summary>
 		readonly int containerReference;
 		readonly string variableName;
+		/// <summary>What <see cref="ValueHistory"/> knows the value by; null when it is not followed.</summary>
+		readonly string path;
 
 		/// <summary>The last value change sent to the debuggee, for tests to wait on; null before any.</summary>
 		public System.Threading.Tasks.Task<bool> LastCommit { get; private set; }
@@ -67,11 +70,12 @@ namespace Debugger.AddIn.TreeModel
 
 		/// <summary>
 		/// Wraps a variable read from the scope or the expanded value <paramref name="containerReference"/>, so that its value can be
-		/// edited when the adapter supports "setVariable".
+		/// edited when the adapter supports "setVariable". <paramref name="path"/>: the names on the way to it, to tell a changed value.
 		/// </summary>
-		public ValueNode(IImage image, DapVariableInfo variable, int containerReference)
+		public ValueNode(IImage image, DapVariableInfo variable, int containerReference, string path = null)
 			: base(image, variable.Name, variable.Value ?? string.Empty, variable.Type ?? string.Empty, null)
 		{
+			this.path = path;
 			this.containerReference = containerReference;
 			this.variableName = variable.Name;
 			this.CanSetValue = containerReference > 0 && IsAssignableName(variable.Name)
@@ -83,6 +87,7 @@ namespace Debugger.AddIn.TreeModel
 				this.GetChildren = LoadChildren;
 			}
 			UpdateVisualizerCommands();
+			this.HasChanged = ValueHistory.IsChangedHere(path, this.Value);
 		}
 
 		/// <summary>Evaluates an arbitrary expression against the current stack frame (Watch, tooltips).</summary>
@@ -90,6 +95,7 @@ namespace Debugger.AddIn.TreeModel
 			: base(image, name, string.Empty, string.Empty, null)
 		{
 			this.evaluateExpression = expression;
+			this.path = expression;
 			Refresh();
 		}
 
@@ -99,6 +105,7 @@ namespace Debugger.AddIn.TreeModel
 				this.Value = string.Empty;
 				this.Type = string.Empty;
 				this.GetChildren = null;
+				this.HasChanged = false;
 				return;
 			}
 
@@ -120,6 +127,7 @@ namespace Debugger.AddIn.TreeModel
 					this.ContextMenuAddInTreeEntry = DebuggerExtension.ValueNodeMenu.AddInTreePath;
 					// Visualizers read the managed adapter's variables; a browser value has none, and a node refreshed across pauses must not keep old ones.
 					this.VisualizerCommands = new List<IVisualizerCommand>();
+					this.HasChanged = false;
 					return;
 				}
 				var result = WindowsDebugger.EvaluateAsync(evaluateExpression, "watch").GetAwaiter().GetResult();
@@ -129,11 +137,14 @@ namespace Debugger.AddIn.TreeModel
 				this.GetChildren = variablesReference > 0 ? (System.Func<IEnumerable<TreeNode>>)LoadChildren : null;
 				this.ErrorMessage = null;
 				this.EvaluationFailed = result.Failed;
+				// The name of a watch can be edited, and its expression with it.
+				this.HasChanged = !result.Failed && ValueHistory.IsChangedHere(evaluateExpression, this.Value);
 				UpdateContextMenu();
 				UpdateVisualizerCommands();
 			} catch (System.Exception ex) {
 				this.ErrorMessage = ex.Message;
 				this.EvaluationFailed = false;
+				this.HasChanged = false;
 				this.Value = ex.Message;
 				this.Type = string.Empty;
 				this.GetChildren = null;
@@ -155,7 +166,7 @@ namespace Debugger.AddIn.TreeModel
 		IEnumerable<TreeNode> LoadChildren()
 		{
 			int container = variablesReference;
-			return GetChildVariables().Select(v => (TreeNode)new ValueNode(SD.ResourceService.GetImage("Icons.16x16.Field"), v, container));
+			return GetChildVariables().Select(v => (TreeNode)new ValueNode(SD.ResourceService.GetImage("Icons.16x16.Field"), v, container, path == null ? null : path + "/" + v.Name));
 		}
 
 		/// <summary>Sends a value typed into the value cell to the debuggee and shows what the variable then holds.</summary>
@@ -206,6 +217,8 @@ namespace Debugger.AddIn.TreeModel
 		}
 
 		internal static bool HasObjectId(string value) => value != null && ObjectIdSuffix.IsMatch(value);
+
+		internal static string WithoutObjectId(string value) => ObjectIdSuffix.Replace(value, string.Empty);
 
 		static readonly Regex ObjectIdSuffix = new Regex(@" \{\$\d+\}$", RegexOptions.CultureInvariant);
 
@@ -286,7 +299,7 @@ namespace Debugger.AddIn.TreeModel
 						yield return new ValueNode(SD.ResourceService.GetImage("Icons.16x16.Method"), variable);
 						continue;
 					}
-					yield return new ValueNode(SD.ResourceService.GetImage("Icons.16x16.Local"), variable, scope.VariablesReference);
+					yield return new ValueNode(SD.ResourceService.GetImage("Icons.16x16.Local"), variable, scope.VariablesReference, variable.Name);
 				}
 			}
 		}

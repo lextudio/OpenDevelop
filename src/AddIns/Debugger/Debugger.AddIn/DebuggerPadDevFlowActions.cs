@@ -141,6 +141,13 @@ namespace Debugger.AddIn
 			});
 		}
 
+		[DevFlowAction("od.debug.inline-info", Description = "What the editor shows in the stopped method: the values after its lines (line, text, whether one changed) and the lines faded because this call will not run them any more")]
+		public static string InlineInfo()
+			=> JsonSerializer.Serialize(new {
+				success = true, values = global::Debugger.AddIn.Service.InlineDebugInfo.Values.Select(v => new { line = v.Line, text = v.Text, changed = v.HasChanged }).ToArray(),
+				faded = global::Debugger.AddIn.Service.InlineDebugInfo.FadedLines.ToArray(),
+			});
+
 		[DevFlowAction("od.debug.perftip", Description = "The PerfTip at the end of the line the program stopped on: its text and line, or null and 0")]
 		public static string PerfTip()
 			=> JsonSerializer.Serialize(new { success = true, text = global::Debugger.AddIn.Service.PerfTip.Text, line = global::Debugger.AddIn.Service.PerfTip.Line });

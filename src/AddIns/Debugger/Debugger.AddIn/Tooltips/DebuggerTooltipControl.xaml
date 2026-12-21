@@ -284,6 +284,11 @@
 									</MultiBinding>
 								</TextBox.ContextMenu>
 							</TextBox>
+							<DataTemplate.Triggers>
+								<DataTrigger Binding="{Binding HasChanged}" Value="True">
+									<Setter TargetName="valueText" Property="Foreground" Value="#E03C31" />
+								</DataTrigger>
+							</DataTemplate.Triggers>
 						</DataTemplate>
 					</DataGridTemplateColumn.CellTemplate>
 				</DataGridTemplateColumn>

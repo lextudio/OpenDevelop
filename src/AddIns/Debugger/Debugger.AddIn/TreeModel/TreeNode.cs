@@ -85,6 +85,19 @@ namespace Debugger.AddIn.TreeModel
 		
 		public bool CanSetValue { get; set; }
 
+		bool hasChanged;
+
+		/// <summary>The value was another one when it was last shown at an earlier stop.</summary>
+		public bool HasChanged {
+			get { return this.hasChanged; }
+			protected set {
+				if (this.hasChanged != value) {
+					this.hasChanged = value;
+					OnPropertyChanged("HasChanged");
+				}
+			}
+		}
+
 		/// <summary>
 		/// What an editor of the value binds to: reads <see cref="Value"/>, and a change made there goes to <see cref="CommitValue"/>,
 		/// which a node whose value can be set in the debuggee overrides.

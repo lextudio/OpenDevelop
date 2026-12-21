@@ -165,6 +165,7 @@ namespace Debugger.AddIn.Tooltips
 			var tips = PinnedDataTips.All.Where(t => PinnedDataTips.SameFile(t.FileName, active.FileName.ToString())).ToList();
 			if (tips.Count == 0) {
 				Detach();
+				Debugger.AddIn.Service.InlineDebugInfo.Place();
 				return;
 			}
 			if (view == null) {
@@ -183,6 +184,7 @@ namespace Debugger.AddIn.Tooltips
 				layer.Children.Add(CreateVisual(tip));
 			}
 			Place();
+			Debugger.AddIn.Service.InlineDebugInfo.Place();
 		}
 
 		static void Evaluate(PinnedDataTip tip)
@@ -240,6 +242,17 @@ namespace Debugger.AddIn.Tooltips
 					border.Visibility = Visibility.Visible;
 				}
 			}
+		}
+
+		/// <summary>The room the tips take after the end of the line, with the gap to what follows them; 0 when it has none.</summary>
+		internal static double WidthAt(int line)
+		{
+			if (layer == null)
+				return 0;
+			var tips = layer.Children.OfType<Border>().Where(b => ((PinnedDataTip)b.Tag).Line == line).ToList();
+			foreach (var tip in tips)
+				tip.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+			return tips.Count == 0 ? 0 : tips.Max(t => t.DesiredSize.Width) + 24;
 		}
 
 		static void EnsureHooks()

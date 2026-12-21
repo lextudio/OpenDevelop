@@ -116,6 +116,16 @@ namespace Debugger.AddIn.Service
 			Canvas.SetLeft(label, end.X + 24);
 			Canvas.SetTop(label, end.Y);
 			label.Visibility = Visibility.Visible;
+			InlineDebugInfo.Place();
+		}
+
+		/// <summary>The room the tip takes after the end of the line, with the gap to what follows it; 0 on another line.</summary>
+		internal static double WidthAt(int lineNumber)
+		{
+			if (label == null || line != lineNumber)
+				return 0;
+			label.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+			return label.DesiredSize.Width + 24;
 		}
 
 		public static void Close()

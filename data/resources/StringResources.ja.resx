@@ -6062,6 +6062,12 @@ SharpDevelop 2 ではリソースのコンパイル方法が異なり、リソ�
   <data name="Dialog.Options.IDEOptions.Debugging.ShowPerfTips" xml:space="preserve">
     <value>デバッグ中に経過時間の PerfTip を表示する</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.ShowInlineValues" xml:space="preserve">
+    <value>デバッグ中に変数の値を各行の末尾に表示する</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.FadeCodeThatWillNotRun" xml:space="preserve">
+    <value>この呼び出しでもう実行されないコードをデバッグ中に淡色表示する</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverAllProperties" xml:space="preserve">
     <value>すべてのプロパティをステップ オーバーする</value>
   </data>

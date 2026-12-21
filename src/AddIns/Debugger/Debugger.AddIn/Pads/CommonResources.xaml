@@ -34,6 +34,9 @@
 		</Setter>
 	</Style>
 	
+	<!-- A value that differs from the last stop's, legible on light and dark -->
+	<SolidColorBrush x:Key="changedValueBrush" Color="#E03C31" />
+
 	<!-- Local Variables Pad and Watch Pad -->
 	<tv:SharpGridView x:Key="variableGridView" AllowsColumnReorder="False">
 		<GridView.Columns>
@@ -61,6 +64,15 @@
 							MinWidth="100"
 							Text="{Binding Node.EditableValue}"
 							IsEditable="{Binding Node.CanSetValue}">
+							<local:AutoCompleteTextBox.Style>
+								<Style TargetType="{x:Type local:AutoCompleteTextBox}">
+									<Style.Triggers>
+										<DataTrigger Binding="{Binding Node.HasChanged}" Value="True">
+											<Setter Property="Foreground" Value="{StaticResource changedValueBrush}" />
+										</DataTrigger>
+									</Style.Triggers>
+								</Style>
+							</local:AutoCompleteTextBox.Style>
 							<local:AutoCompleteTextBox.ContextMenu>
 								<MultiBinding Converter="{StaticResource menuBuilder}">
 									<Binding Path="Node.ContextMenuAddInTreeEntry" />

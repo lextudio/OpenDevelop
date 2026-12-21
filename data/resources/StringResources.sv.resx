@@ -6674,6 +6674,12 @@ För att skapa/manipulera ett ActiveX-/COM-objekt, dra en klass i ett typbibliot
   <data name="Dialog.Options.IDEOptions.Debugging.ShowPerfTips" xml:space="preserve">
     <value>Visa PerfTip med förfluten tid vid felsökning</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.ShowInlineValues" xml:space="preserve">
+    <value>Visa variablernas värden i slutet av raderna vid felsökning</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Debugging.FadeCodeThatWillNotRun" xml:space="preserve">
+    <value>Tona ned kod som det här anropet inte längre kör vid felsökning</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverAllProperties" xml:space="preserve">
     <value>Kliv över alla egenskaper</value>
   </data>

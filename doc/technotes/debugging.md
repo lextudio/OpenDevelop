@@ -244,6 +244,24 @@ Tests: `ParallelStacksTests`, and `MemoryRowTests`, `MemoryAndRegisters_ShowTheP
 `ParallelStacks_GroupThreads_AndAThreadCanBeFrozenAndSwitchedTo`, `ParallelWatch_EvaluatesInEveryCallOfTheCurrentMethod`,
 `Disassembly_ShowsTheMethodOfTheSelectedFrame_WithItsSource`, `Disassembly_StepsByInstruction_AndStopsAtABreakpointOnOne` and `VisualBasicProgram_EvaluatesVisualBasicExpressions` in the IDE.
 
+## Values and unreachable code in the editor
+
+While the program is stopped, `InlineDebugInfo` shows in the method of the selected frame:
+
+- after each line, up to the current statement, the values of the locals, parameters, fields and auto-properties it uses, orange when they
+  changed since the last stop;
+- in gray, the lines this call cannot reach any more: before the current statement unless a loop leads back, the other branches it did not take,
+  and what follows a `return` or a `throw`. `catch` and `finally` blocks, lambdas and local functions stay as they are.
+
+`StoppedMethod` works both out from the syntax alone (C# and Visual Basic; fading only in C#), because the IDE process has no Roslyn workspace and
+the answer must not wait for the language server. So a condition is never judged, except a literal `while (true)` or `for (;;)`. Members are looked up only
+in the type's part in that file, and a property with a body is never read. A method with `#if` is not faded. Both can be turned off in Tools > Options > Debugging.
+
+`ValueHistory` keeps what each value was at the last stop it was seen at. The Locals, Autos, Watch and QuickWatch windows and the data tips use the same
+history to show a changed value in red.
+
+Tests: `StoppedMethodTests`, `ValueHistoryTests`, `InlineInfo_ShowsTheValuesAfterTheLines_AndFadesWhatWillNotRun`.
+
 ## SharpDbg visualizers and regression coverage
 
 The WPF Debugger add-in has these DAP-backed visualizers:
