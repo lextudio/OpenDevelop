@@ -60,11 +60,13 @@ public class RemoteDapSessionTests
 	public void ControlArguments_AskForSingleThreadExecutionOnlyWhenWanted()
 	{
 		var build = typeof(DapSession).GetMethod("CreateControlArguments", BindingFlags.Static | BindingFlags.NonPublic)!;
-		var single = (JsonObject)build.Invoke(null, new object?[] { 7, true, null })!;
-		var all = (JsonObject)build.Invoke(null, new object?[] { 7, false, null })!;
+		var single = (JsonObject)build.Invoke(null, new object?[] { 7, true, null, true })!;
+		var all = (JsonObject)build.Invoke(null, new object?[] { 7, false, null, false })!;
 
 		Assert.Equal(7, single["threadId"]!.GetValue<int>());
 		Assert.True(single["singleThread"]!.GetValue<bool>());
+		Assert.Equal("instruction", single["granularity"]!.GetValue<string>());
+		Assert.False(all.ContainsKey("granularity"));
 		Assert.Equal(7, all["threadId"]!.GetValue<int>());
 		Assert.False(all.ContainsKey("singleThread"));
 	}
@@ -81,8 +83,8 @@ public class RemoteDapSessionTests
 		Assert.Empty(Parse(null));
 
 		var build = typeof(DapSession).GetMethod("CreateControlArguments", BindingFlags.Static | BindingFlags.NonPublic)!;
-		Assert.Equal(3, ((JsonObject)build.Invoke(null, new object?[] { 7, false, 3 })!)["targetId"]!.GetValue<int>());
-		Assert.False(((JsonObject)build.Invoke(null, new object?[] { 7, false, null })!).ContainsKey("targetId"));
+		Assert.Equal(3, ((JsonObject)build.Invoke(null, new object?[] { 7, false, 3, false })!)["targetId"]!.GetValue<int>());
+		Assert.False(((JsonObject)build.Invoke(null, new object?[] { 7, false, null, false })!).ContainsKey("targetId"));
 	}
 
 	[Fact]

@@ -234,11 +234,15 @@ These use extensions of SharpDbg; the IDE offers each only when the adapter repo
 - **Visual Basic.** In a frame of a Visual Basic module the adapter evaluates expressions as Visual Basic (`numbers(1)`, `name Is Nothing`), in every
   window that takes one. Values are still shown as in C# (`true`, `null`), and `Static` locals are not listed.
 - **Disassembly** (`Pads/DisassemblyPad.cs`) sends `disassemble` with the frame's `instructionPointerReference`. The adapter disassembles the
-  frame's method with Capstone, whose native library exists for Windows, macOS and glibc Linux. Steps still go by statement, not by instruction, and
-  there are no breakpoints on instructions.
+  frame's method with Capstone, whose native library exists for Windows, macOS and glibc Linux. While the window has the keyboard
+  focus, *Step Into* and *Step Over* send `granularity: "instruction"`, and a stop leaves the focus there. A click on the margin, or *Toggle Breakpoint*,
+  sets a breakpoint on an instruction (`setInstructionBreakpoints`). These breakpoints belong to one run: they are not saved, and Restart drops
+  them, because the addresses change. *Step Out* stays as it is. The key of
+  *Toggle Breakpoint* needs an open source editor, as the command does; the margin does not. An adapter without `supportsInstructionBreakpoints` offers no such breakpoints.
 
 Tests: `ParallelStacksTests`, and `MemoryRowTests`, `MemoryAndRegisters_ShowTheProgramsState_AndMemoryCanBeChanged`, `ReturnValueAndObjectId_ShowInTheLocalsWindow`,
-`ParallelStacks_GroupThreads_AndAThreadCanBeFrozenAndSwitchedTo`, `ParallelWatch_EvaluatesInEveryCallOfTheCurrentMethod` and `VisualBasicProgram_EvaluatesVisualBasicExpressions` in the IDE.
+`ParallelStacks_GroupThreads_AndAThreadCanBeFrozenAndSwitchedTo`, `ParallelWatch_EvaluatesInEveryCallOfTheCurrentMethod`,
+`Disassembly_ShowsTheMethodOfTheSelectedFrame_WithItsSource`, `Disassembly_StepsByInstruction_AndStopsAtABreakpointOnOne` and `VisualBasicProgram_EvaluatesVisualBasicExpressions` in the IDE.
 
 ## SharpDbg visualizers and regression coverage
 

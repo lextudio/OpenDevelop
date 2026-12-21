@@ -647,9 +647,10 @@ namespace Debugger.AddIn.Service.Dap
 			SendControlRequest("continue");
 		}
 
-		public void StepInto()
+		/// <param name="byInstruction">Whether to go to the next machine instruction instead of the next statement, when the adapter can.</param>
+		public void StepInto(bool byInstruction = false)
 		{
-			SendControlRequest("stepIn", StepOnlyCurrentThread);
+			SendControlRequest("stepIn", StepOnlyCurrentThread, byInstruction: byInstruction);
 		}
 
 		/// <summary>Steps into the call <paramref name="stepInTargetId"/> of <see cref="GetStepInTargetsAsync"/>, over the ones made before it.</summary>
@@ -685,9 +686,10 @@ namespace Debugger.AddIn.Service.Dap
 				.Select(target => new DapStepInTarget(target["id"].GetValue<int>(), target["label"]?.GetValue<string>() ?? string.Empty)).ToList();
 		}
 
-		public void StepOver()
+		/// <inheritdoc cref="StepInto(bool)"/>
+		public void StepOver(bool byInstruction = false)
 		{
-			SendControlRequest("next", StepOnlyCurrentThread);
+			SendControlRequest("next", StepOnlyCurrentThread, byInstruction: byInstruction);
 		}
 
 		public void StepOut()
@@ -695,8 +697,8 @@ namespace Debugger.AddIn.Service.Dap
 			SendControlRequest("stepOut", StepOnlyCurrentThread);
 		}
 
-		/// <summary>The arguments of a step or continue request: the thread, whether only that thread runs, and the call a step into is for.</summary>
-		internal static JsonObject CreateControlArguments(int threadId, bool singleThread, int? stepInTargetId = null)
+		/// <summary>The arguments of a step or continue request: the thread, whether only that thread runs, the call a step into is for, and whether a step goes to the next instruction.</summary>
+		internal static JsonObject CreateControlArguments(int threadId, bool singleThread, int? stepInTargetId = null, bool byInstruction = false)
 		{
 			var arguments = new JsonObject { ["threadId"] = threadId };
 			if (singleThread) {
@@ -704,6 +706,9 @@ namespace Debugger.AddIn.Service.Dap
 			}
 			if (stepInTargetId is int targetId) {
 				arguments["targetId"] = targetId;
+			}
+			if (byInstruction) {
+				arguments["granularity"] = "instruction";
 			}
 			return arguments;
 		}
@@ -714,13 +719,14 @@ namespace Debugger.AddIn.Service.Dap
 		/// <summary>The time from a resume at <paramref name="resumedAt"/> to now, or null without one (for PerfTips).</summary>
 		internal static TimeSpan? ElapsedSince(long resumedAt) => resumedAt == 0 ? null : Stopwatch.GetElapsedTime(resumedAt);
 
-		void SendControlRequest(string command, bool singleThread = false, int? stepInTargetId = null)
+		void SendControlRequest(string command, bool singleThread = false, int? stepInTargetId = null, bool byInstruction = false)
 		{
 			if (client == null || ActiveThreadId == 0) {
 				return;
 			}
 			Interlocked.Exchange(ref resumedAt, command == "pause" ? 0 : Stopwatch.GetTimestamp());
-			var arguments = CreateControlArguments(ActiveThreadId, singleThread && Capabilities.Supports("supportsSingleThreadExecutionRequests"), stepInTargetId);
+			var arguments = CreateControlArguments(ActiveThreadId, singleThread && Capabilities.Supports("supportsSingleThreadExecutionRequests"), stepInTargetId,
+				byInstruction && Capabilities.Supports("supportsSteppingGranularity"));
 			// Fire-and-forget: the caller (Break/Continue/StepInto/StepOver/StepOut) is a void method
 			// on this class's own public API, and the DAP "continued"/"stopped" event that actually
 			// follows is what callers observe, not this request's response. Not
@@ -841,6 +847,42 @@ namespace Debugger.AddIn.Service.Dap
 				}
 			}
 			return result;
+		}
+
+		readonly List<string> instructionBreakpoints = new();
+
+		/// <summary>The addresses of the instructions with a breakpoint, as <see cref="DisassembleAsync"/> gives them. They are only valid in this run of the program.</summary>
+		public IReadOnlyCollection<string> InstructionBreakpoints => instructionBreakpoints;
+
+		public bool SupportsInstructionBreakpoints => Capabilities.Supports("supportsInstructionBreakpoints");
+
+		/// <summary>Sets a breakpoint on the instruction at the address, or removes the one there. The program has to be stopped to set one.</summary>
+		/// <returns>Why it could not be set or removed; null when it was.</returns>
+		public async Task<string> ToggleInstructionBreakpointAsync(string address)
+		{
+			if (client == null || !SupportsInstructionBreakpoints)
+				return "The debug adapter does not support breakpoints on instructions.";
+			bool added = !instructionBreakpoints.Remove(address);
+			if (added)
+				instructionBreakpoints.Add(address);
+			int index = instructionBreakpoints.Count - 1;
+			string problem = null;
+			try {
+				var body = await SendCustomRequestAsync("setInstructionBreakpoints", new JsonObject {
+					["breakpoints"] = new JsonArray(instructionBreakpoints.Select(a => (JsonNode)new JsonObject { ["instructionReference"] = a }).ToArray())
+				}).ConfigureAwait(true);
+				if (added && ((body?["breakpoints"] as JsonArray)?.ElementAtOrDefault(index) is not JsonObject answer || !ReadBreakpoint(answer).Verified))
+					problem = ((body?["breakpoints"] as JsonArray)?.ElementAtOrDefault(index) as JsonObject)?["message"]?.GetValue<string>() ?? "The breakpoint could not be set.";
+			} catch (Exception ex) when (ex is InvalidOperationException or TimeoutException) {
+				problem = ex.Message;
+			}
+			if (problem != null) {
+				if (added)
+					instructionBreakpoints.Remove(address);
+				else
+					instructionBreakpoints.Add(address);
+			}
+			return problem;
 		}
 
 		static DapBreakpointVerification ReadBreakpoint(JsonObject obj)
@@ -1323,6 +1365,7 @@ namespace Debugger.AddIn.Service.Dap
 		public async Task RestartAsync()
 		{
 			if (client == null) return;
+			instructionBreakpoints.Clear();
 			await client.SendRequestAsync("restart", new JsonObject()).ConfigureAwait(false);
 		}
 

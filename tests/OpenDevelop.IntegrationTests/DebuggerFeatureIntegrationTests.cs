@@ -170,6 +170,72 @@ public sealed class DebuggerFeatureIntegrationTests
     }
 
     [Fact]
+    public async Task Disassembly_StepsByInstruction_AndStopsAtABreakpointOnOne()
+    {
+        async Task<string> CurrentAsync()
+        {
+            // The window follows the stop by itself; the snapshot refreshes it
+            return Assert.Single(await PadItemsAsync("DisassemblyPad"), r => r.GetProperty("IsCurrent").GetBoolean()).GetProperty("Address").GetString()!;
+        }
+
+        try
+        {
+            await StartAtAsync("return left + right;");
+            await _app.InvokeAsync("od.show-pad", "ICSharpCode.SharpDevelop.Gui.Pads.DisassemblyPad");
+            var code = (await PadItemsAsync("DisassemblyPad")).Where(r => !r.GetProperty("IsSource").GetBoolean()).ToArray();
+            string[] addresses = code.Select(r => r.GetProperty("Address").GetString()!).ToArray();
+            string first = await CurrentAsync();
+            Assert.True((await _app.InvokeAsync("od.debug.disassembly")).GetProperty("inUse").GetBoolean());
+
+            // Twice: the source shown at the first stop must not take the steps by instruction away
+            for (int i = 1; i <= 2; i++)
+            {
+                await _app.InvokeAsync("od.debug.step-over");
+                Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (await _app.InvokeAsync("od.debug.disassembly", "state")).GetProperty("inUse").GetBoolean(), TimeSpan.FromSeconds(5)), "after step " + i);
+                Assert.Equal(addresses[Array.IndexOf(addresses, first) + i], await CurrentAsync());
+            }
+
+            // The key of Toggle Breakpoint is for the selected instruction
+            string last = code.Last(r => r.GetProperty("Text").GetString()!.StartsWith("ret", StringComparison.Ordinal)).GetProperty("Address").GetString()!;
+            Assert.True((await _app.InvokeAsync("od.debug.disassembly", "focus", last)).GetProperty("inUse").GetBoolean());
+            Assert.True((await _app.InvokeAsync("od.keybindings.invoke", "F7")).GetProperty("executed").GetBoolean());
+            await WaitForBreakpointAsync(last);
+            await _app.InvokeAsync("od.debug.continue", true, 30);
+            Assert.Equal(last, await CurrentAsync());
+            await _app.InvokeAsync("od.debug.disassembly", "toggle-breakpoint", last);
+            await WaitForBreakpointAsync(null);
+
+            // Out of the window, a step goes by statement again
+            await _app.InvokeAsync("od.open-file", ProgramPath);
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => !(await _app.InvokeAsync("od.debug.disassembly", "state")).GetProperty("inUse").GetBoolean(), TimeSpan.FromSeconds(5)));
+            await _app.InvokeAsync("od.debug.step-over");
+            // In the caller, where the rest of the statement has more than one instruction
+            string returned = await CurrentAsync();
+            Assert.DoesNotContain(returned, addresses);
+            var caller = (await PadItemsAsync("DisassemblyPad")).Where(r => !r.GetProperty("IsSource").GetBoolean()).Select(r => r.GetProperty("Address").GetString()!).ToList();
+            await _app.InvokeAsync("od.debug.step-over");
+            string next = await CurrentAsync();
+            Assert.True(caller.IndexOf(next) > caller.IndexOf(returned) + 1, $"From {returned} to {next} in: {string.Join(", ", caller)}");
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+        }
+
+        async Task WaitForBreakpointAsync(string? address)
+        {
+            string?[] set = [];
+            for (int i = 0; i < 20; i++)
+            {
+                set = (await PadItemsAsync("DisassemblyPad")).Where(r => r.GetProperty("HasBreakpoint").GetBoolean()).Select(r => r.GetProperty("Address").GetString()).ToArray();
+                if (set.SequenceEqual(address == null ? [] : [address])) return;
+                await Task.Delay(100);
+            }
+            Assert.Fail("Breakpoints: " + string.Join(", ", set));
+        }
+    }
+
+    [Fact]
     public async Task ASnapshotPoint_RecordsTheVariables_AndContinues()
     {
         try

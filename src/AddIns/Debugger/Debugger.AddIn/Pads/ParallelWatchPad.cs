@@ -221,7 +221,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			try {
 				var value = await session.EvaluateAsync(expression, frameId, "watch").ConfigureAwait(true);
 				return new Cell { Text = value.Value, Type = value.Failed ? value.Value : value.Type, IsError = value.Failed };
-			} catch (Exception e) when (e is DapEvaluationException or InvalidOperationException) {
+			} catch (Exception e) when (e is DapEvaluationException or InvalidOperationException or TimeoutException) {
 				return new Cell { Text = e.Message, Type = e.Message, IsError = true };
 			}
 		}

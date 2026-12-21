@@ -703,6 +703,8 @@ namespace ICSharpCode.SharpDevelop.Services
 
 			var exceptionInfo = target.PendingException;
 			target.PendingException = null;
+			// Showing the source takes the focus, and with it the steps by instruction, from the Disassembly window.
+			bool isInDisassembly = ICSharpCode.SharpDevelop.Gui.Pads.DisassemblyPadViewModel.IsInUse;
 			if (ShouldShowFrameDecompiled(target.IsExceptionStop, target.Frame)) {
 				// No frame of the stack has source (the exception stayed inside framework code):
 				// show the throw site decompiled, as double-clicking the frame in the Call Stack does.
@@ -710,6 +712,8 @@ namespace ICSharpCode.SharpDevelop.Services
 			} else {
 				JumpToCurrentLine();
 			}
+			if (isInDisassembly)
+				ICSharpCode.SharpDevelop.Gui.Pads.DisassemblyPadViewModel.Activate();
 			// The program stays stopped at the exception; the card says what was thrown, as Visual Studio's exception helper.
 			if (exceptionInfo != null)
 				ExceptionHelperCard.Show(exceptionInfo, HasSourceFile(target.Frame) ? target.Frame.Line : 0, target.Frame?.Column ?? 0);
@@ -1312,7 +1316,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			if (!ApplyPendingHotReloadBeforeResume())
 				return;
 			focus.Stepping();
-			CurrentSession?.StepInto();
+			CurrentSession?.StepInto(ICSharpCode.SharpDevelop.Gui.Pads.DisassemblyPadViewModel.IsInUse);
 		}
 
 		/// <summary>The calls Step Into Specific offers. Edits are applied first, as they can change the statement's calls.</summary>
@@ -1335,7 +1339,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			if (!ApplyPendingHotReloadBeforeResume())
 				return;
 			focus.Stepping();
-			CurrentSession?.StepOver();
+			CurrentSession?.StepOver(ICSharpCode.SharpDevelop.Gui.Pads.DisassemblyPadViewModel.IsInUse);
 		}
 
 		public override void StepOut()
@@ -1409,6 +1413,11 @@ namespace ICSharpCode.SharpDevelop.Services
 		/// </summary>
 		public override void ToggleBreakpointAt(ITextEditor editor, int lineNumber, int column)
 		{
+			// The command's key, with the focus in the Disassembly window: the breakpoint is for the instruction selected there.
+			if (ICSharpCode.SharpDevelop.Gui.Pads.DisassemblyPadViewModel.IsInUse) {
+				ICSharpCode.SharpDevelop.Gui.Pads.DisassemblyPadViewModel.Instance.ToggleBreakpointAsync().FireAndForget();
+				return;
+			}
 			if (editor == null)
 				throw new ArgumentNullException("editor");
 			string fileName = editor.FileName != null ? editor.FileName.ToString() : null;
