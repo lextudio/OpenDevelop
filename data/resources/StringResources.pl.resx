@@ -11558,6 +11558,30 @@ Naciśnij Esc, aby anulować tę operację.</value>
   <data name="AddIns.Profiler.Port.Listen" xml:space="preserve">
     <value>Nasłuchuj</value>
   </data>
+  <data name="AddIns.Profiler.Menu.ProfileProgram" xml:space="preserve">
+    <value>Profiluj program...</value>
+  </data>
+  <data name="AddIns.Profiler.Launch.Title" xml:space="preserve">
+    <value>Profiluj program</value>
+  </data>
+  <data name="AddIns.Profiler.Launch.Program" xml:space="preserve">
+    <value>Program (plik wykonywalny lub biblioteka .dll .NET):</value>
+  </data>
+  <data name="AddIns.Profiler.Launch.Arguments" xml:space="preserve">
+    <value>Argumenty:</value>
+  </data>
+  <data name="AddIns.Profiler.Launch.WorkingDirectory" xml:space="preserve">
+    <value>Katalog roboczy:</value>
+  </data>
+  <data name="AddIns.Profiler.Launch.Start" xml:space="preserve">
+    <value>Uruchom</value>
+  </data>
+  <data name="AddIns.Profiler.FileFilter.Program" xml:space="preserve">
+    <value>Programy (*.exe, *.dll)</value>
+  </data>
+  <data name="AddIns.Profiler.Messages.ProgramNotFound" xml:space="preserve">
+    <value>{0} nie istnieje.</value>
+  </data>
   <data name="AddIns.Profiler.Capture.Waiting" xml:space="preserve">
     <value>Oczekiwanie na połączenie programu z {0}...</value>
   </data>

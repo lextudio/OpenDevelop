@@ -8,12 +8,15 @@ Status: **standard, draft 2 (2026-12-21), partly implemented**; "Keystone Shell"
 | Host: product file, branding, own folders, part filter | Done for the parts `options`, `themes`, `output`, `terminal`, `editor`, `folders`, `decompiler`, and for `workspace` `none` and `folder` |
 | Packing: `build/pack-shell-product.ps1` | Done for macOS arm64 (`.app` with its own .NET). Written for the other platforms, not tried there |
 | Addin SDK kind `ShellProduct`, `VerifyShellProduct`, host package | Not started |
+| `ActivationConstraint.ShellPart` (a command shows only where its part is) | Done |
 | `IsPartAvailableAsync`, the other parts | Not started |
 
 A Keystone Shell product is the OpenDevelop host with its own name, its own icon and only the parts it needs, running one or more
 Keystone extensions. It is what the Visual Studio isolated shell was to Visual Studio. The first product is OpenWharf, the container app: the
 same `ContainerManager` add-in that the IDE loads, for people who do not use the IDE. The second is OpenDecompile, the ILSpy
-add-in on its own, with ILSpy's own menus; its product folder is `src/AddIns/DisplayBindings/ILSpyAddIn/product`.
+add-in on its own, with ILSpy's own menus; its product folder is `src/AddIns/DisplayBindings/ILSpyAddIn/product`. The third is
+OpenProbe, the Profiler add-in on its own (`../opendevelop-addins/Profiler/product`): it starts a program, or attaches to a running
+one, to record it, and opens captures and dumps.
 
 ## Terms
 
@@ -95,13 +98,21 @@ A `layout.xml` beside it is the first window layout, in the format of `data/layo
 | `debugger` | Debug menu, breakpoints, debugger pads | `folder` |
 | `decompiler` | The ILSpy add-in: assembly tree, Search and Analyze, decompiled code in the editor, and ILSpy's own File, View and Window menu items. Needs the part `editor` | |
 
-A menu with no items is not shown. An extension's own menu items appear whenever the menu's top level exists.
+A menu with no items is not shown. An extension's own menu items appear whenever the menu's top level exists, and a top-level
+menu of the host (such as Analysis) shows in a product whose extension puts items in it.
 
 Files and folders on a product's command line open at start, a folder only with the part `folders`.
 
 **Capabilities.** An extension that uses an absent part gets `ExtensibilityUnavailableException` with the part's name, never a
 silent no-op. Keystone gains one query, `Extensibility.Shell().IsPartAvailableAsync(part)`, so that it can hide a button instead.
+A command does so today with `VisibleWhen = ActivationConstraint.ShellPart("projects")`: the constraint reads the client context
+key `Shell.AbsentParts` (the standard's parts the product leaves out), so it holds in the IDE and on a host older than the key.
 In the IDE every part is available.
+
+**Dependencies on the host's add-ins.** An extension may still declare one on an add-in that belongs to a part, as the Profiler
+does on Unit Testing for its Profile Selected Tests command. In a product without that part, the host loads the extension without
+it and leaves out the runtime imports that point at it (`ShellProduct.Waives`); the commands that need it must be hidden by
+`ShellPart`. In the IDE nothing changes.
 
 ## The SDK
 
@@ -173,12 +184,13 @@ pwsh build/pack-shell-product.ps1 -HostRoot <host> -Product ../opendevelop-addin
   -Runtime /usr/local/share/dotnet -Bundle
 ```
 
-OpenDecompile has no `-Extension`: `-Product src/AddIns/DisplayBindings/ILSpyAddIn/product`. The part `decompiler` copies the
+OpenProbe is packed the same way, with `-Product ../opendevelop-addins/Profiler/product -Extension
+../opendevelop-addins/Profiler/src/AddIn/bin/Release`. OpenDecompile has no `-Extension`: `-Product src/AddIns/DisplayBindings/ILSpyAddIn/product`. The part `decompiler` copies the
 decompiler add-in and keeps the assemblies it needs (ICSharpCode.Decompiler, ILSpyX, Humanizer, Mono.Cecil, NuGet.Frameworks).
 
 ## Size
 
-OpenWharf and OpenDecompile on macOS arm64. "Compressed" is `xz -6` of the whole folder; the products come from a Debug build of the host.
+OpenWharf, OpenDecompile and OpenProbe on macOS arm64. "Compressed" is `xz -6` of the whole folder; the products come from a Debug build of the host.
 
 | | Unpacked | Compressed | .NET runtime |
 |---|---|---|---|
@@ -187,6 +199,7 @@ OpenWharf and OpenDecompile on macOS arm64. "Compressed" is `xz -6` of the whole
 | **Keystone Shell product**, parts `terminal`, `options`, `themes` | **180 MB** | **47 MB** (DMG 58 MB) | included |
 | **The same with `editor` and `folders`** | **191 MB** | **49 MB** | included |
 | **OpenDecompile**, parts `decompiler`, `editor`, `options`, `themes` | **199 MB** | **51 MB** | included |
+| **OpenProbe**, parts `options`, `themes` and the Profiler (TraceEvent, ClrMD) | **180 MB** | **48 MB** | included |
 | A separate WPF app around the same view (prototype, since removed) | 168 MB | 42 MB | included |
 
 About 24 MB of the 47 is the .NET runtime. Nothing is trimmed inside an assembly: the host finds types by name from manifests and

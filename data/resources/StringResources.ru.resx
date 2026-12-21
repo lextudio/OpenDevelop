@@ -11553,6 +11553,30 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="AddIns.Profiler.Port.Listen" xml:space="preserve">
     <value>Слушать</value>
   </data>
+  <data name="AddIns.Profiler.Menu.ProfileProgram" xml:space="preserve">
+    <value>Профилировать программу...</value>
+  </data>
+  <data name="AddIns.Profiler.Launch.Title" xml:space="preserve">
+    <value>Профилировать программу</value>
+  </data>
+  <data name="AddIns.Profiler.Launch.Program" xml:space="preserve">
+    <value>Программа (исполняемый файл или .dll .NET):</value>
+  </data>
+  <data name="AddIns.Profiler.Launch.Arguments" xml:space="preserve">
+    <value>Аргументы:</value>
+  </data>
+  <data name="AddIns.Profiler.Launch.WorkingDirectory" xml:space="preserve">
+    <value>Рабочий каталог:</value>
+  </data>
+  <data name="AddIns.Profiler.Launch.Start" xml:space="preserve">
+    <value>Запустить</value>
+  </data>
+  <data name="AddIns.Profiler.FileFilter.Program" xml:space="preserve">
+    <value>Программы (*.exe, *.dll)</value>
+  </data>
+  <data name="AddIns.Profiler.Messages.ProgramNotFound" xml:space="preserve">
+    <value>{0} не существует.</value>
+  </data>
   <data name="AddIns.Profiler.Capture.Waiting" xml:space="preserve">
     <value>Ожидание подключения программы к {0}...</value>
   </data>

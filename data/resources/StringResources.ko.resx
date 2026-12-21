@@ -11556,6 +11556,30 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="AddIns.Profiler.Port.Listen" xml:space="preserve">
     <value>수신 대기</value>
   </data>
+  <data name="AddIns.Profiler.Menu.ProfileProgram" xml:space="preserve">
+    <value>프로그램 프로파일링...</value>
+  </data>
+  <data name="AddIns.Profiler.Launch.Title" xml:space="preserve">
+    <value>프로그램 프로파일링</value>
+  </data>
+  <data name="AddIns.Profiler.Launch.Program" xml:space="preserve">
+    <value>프로그램(실행 파일 또는 .NET .dll):</value>
+  </data>
+  <data name="AddIns.Profiler.Launch.Arguments" xml:space="preserve">
+    <value>인수:</value>
+  </data>
+  <data name="AddIns.Profiler.Launch.WorkingDirectory" xml:space="preserve">
+    <value>작업 디렉터리:</value>
+  </data>
+  <data name="AddIns.Profiler.Launch.Start" xml:space="preserve">
+    <value>시작</value>
+  </data>
+  <data name="AddIns.Profiler.FileFilter.Program" xml:space="preserve">
+    <value>프로그램 (*.exe, *.dll)</value>
+  </data>
+  <data name="AddIns.Profiler.Messages.ProgramNotFound" xml:space="preserve">
+    <value>{0}이(가) 없습니다.</value>
+  </data>
   <data name="AddIns.Profiler.Capture.Waiting" xml:space="preserve">
     <value>프로그램이 {0}에 연결하기를 기다리는 중...</value>
   </data>

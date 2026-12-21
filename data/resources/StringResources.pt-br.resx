@@ -11535,6 +11535,30 @@ Pressione Esc para cancelar esta operação.</value>
   <data name="AddIns.Profiler.Port.Listen" xml:space="preserve">
     <value>Escutar</value>
   </data>
+  <data name="AddIns.Profiler.Menu.ProfileProgram" xml:space="preserve">
+    <value>Criar perfil de programa...</value>
+  </data>
+  <data name="AddIns.Profiler.Launch.Title" xml:space="preserve">
+    <value>Criar perfil de programa</value>
+  </data>
+  <data name="AddIns.Profiler.Launch.Program" xml:space="preserve">
+    <value>Programa (executável ou .dll .NET):</value>
+  </data>
+  <data name="AddIns.Profiler.Launch.Arguments" xml:space="preserve">
+    <value>Argumentos:</value>
+  </data>
+  <data name="AddIns.Profiler.Launch.WorkingDirectory" xml:space="preserve">
+    <value>Diretório de trabalho:</value>
+  </data>
+  <data name="AddIns.Profiler.Launch.Start" xml:space="preserve">
+    <value>Iniciar</value>
+  </data>
+  <data name="AddIns.Profiler.FileFilter.Program" xml:space="preserve">
+    <value>Programas (*.exe, *.dll)</value>
+  </data>
+  <data name="AddIns.Profiler.Messages.ProgramNotFound" xml:space="preserve">
+    <value>{0} não existe.</value>
+  </data>
   <data name="AddIns.Profiler.Capture.Waiting" xml:space="preserve">
     <value>Aguardando um programa se conectar a {0}...</value>
   </data>

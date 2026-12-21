@@ -11558,6 +11558,30 @@ Peruuta toiminto painamalla Esc.</value>
   <data name="AddIns.Profiler.Port.Listen" xml:space="preserve">
     <value>Kuuntele</value>
   </data>
+  <data name="AddIns.Profiler.Menu.ProfileProgram" xml:space="preserve">
+    <value>Profiloi ohjelma...</value>
+  </data>
+  <data name="AddIns.Profiler.Launch.Title" xml:space="preserve">
+    <value>Profiloi ohjelma</value>
+  </data>
+  <data name="AddIns.Profiler.Launch.Program" xml:space="preserve">
+    <value>Ohjelma (suoritettava tiedosto tai .NET-.dll):</value>
+  </data>
+  <data name="AddIns.Profiler.Launch.Arguments" xml:space="preserve">
+    <value>Argumentit:</value>
+  </data>
+  <data name="AddIns.Profiler.Launch.WorkingDirectory" xml:space="preserve">
+    <value>Työhakemisto:</value>
+  </data>
+  <data name="AddIns.Profiler.Launch.Start" xml:space="preserve">
+    <value>Käynnistä</value>
+  </data>
+  <data name="AddIns.Profiler.FileFilter.Program" xml:space="preserve">
+    <value>Ohjelmat (*.exe, *.dll)</value>
+  </data>
+  <data name="AddIns.Profiler.Messages.ProgramNotFound" xml:space="preserve">
+    <value>{0} ei ole olemassa.</value>
+  </data>
   <data name="AddIns.Profiler.Capture.Waiting" xml:space="preserve">
     <value>Odotetaan ohjelman yhdistämistä osoitteeseen {0}...</value>
   </data>

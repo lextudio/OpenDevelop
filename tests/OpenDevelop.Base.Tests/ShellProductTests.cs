@@ -109,6 +109,64 @@ public class ShellProductTests
 		=> Assert.True(Product().Shows(AddInNamed("Example.Tool"), Menu + "/Build", "MyCommand"));
 
 	[Fact]
+	public void HostMenu_ShowsWhenAListedExtensionPutsItemsInIt()
+	{
+		ShellProduct product = Product();
+		AddIn host = AddInNamed("SharpDevelop");
+		Assert.False(product.Shows(host, Menu, "Analysis"));
+
+		using var reader = new StringReader($"<AddIn name='x' author='x'><Manifest><Identity name='Example.Tool' version='1.0'/></Manifest>"
+			+ $"<Path name='{Menu}/Analysis/Profiler'><MenuItem id='Run' label='Run' class='X'/></Path></AddIn>");
+		AddIn extension = AddIn.Load(new AddInTreeImpl(null), reader);
+		product.ShowMenusOf(new[] { extension, AddInNamed("Example.Other") });
+
+		Assert.True(product.Shows(host, Menu, "Analysis"));
+		// The host's own items in it stay hidden, and so do the menus nobody uses.
+		Assert.False(product.Shows(host, Menu + "/Analysis", "Separator1"));
+		Assert.False(product.Shows(host, Menu, "Build"));
+	}
+
+	[Fact]
+	public void AbsentParts_AreTheStandardsPartsTheProductLeavesOut()
+	{
+		var absent = Product(""", "parts": [ "editor", "options" ]""").AbsentParts;
+
+		Assert.Contains("projects", absent);
+		Assert.Contains("debugger", absent);
+		Assert.DoesNotContain("editor", absent);
+		Assert.DoesNotContain("options", absent);
+	}
+
+#pragma warning disable ODEXT003 // the part constraint is OpenDevelop's own
+	[Theory]
+	[InlineData("", true)]
+	[InlineData("projects", false)]
+	[InlineData("folders projects debugger", false)]
+	[InlineData("subprojects debugger", true)]
+	public void ShellPartConstraint_HoldsUnlessThePartIsAbsent(string absent, bool holds)
+	{
+		var constraint = OpenDevelop.Extensibility.ActivationConstraint.ShellPart("projects");
+		var key = Assert.Single(constraint.Operands);
+
+		Assert.Equal("Shell.AbsentParts", key.Key);
+		Assert.Equal(holds, !System.Text.RegularExpressions.Regex.IsMatch(absent, key.Pattern!));
+	}
+#pragma warning restore ODEXT003
+
+	[Fact]
+	public void ListedExtension_LoadsWithoutAnAddInTheProductDoesNotHave()
+	{
+		ShellProduct product = Product(""", "parts": [ "editor" ]""");
+
+		Assert.True(product.Waives(AddInNamed("Example.Tool"), "ICSharpCode.UnitTesting"));
+		// Only a listed extension, and never for what the product has: a part's add-in or a listed extension.
+		Assert.False(product.Waives(AddInNamed("Example.Other"), "ICSharpCode.UnitTesting"));
+		Assert.False(product.Waives(AddInNamed("Example.Tool"), "ICSharpCode.AvalonEdit"));
+		Assert.False(ShellProduct.Parse(Json().Replace("\"Example.Tool\" ]", "\"Example.Tool\", \"Example.Base\" ]"), "/app")
+			.Waives(AddInNamed("Example.Tool"), "Example.Base"));
+	}
+
+	[Fact]
 	public void OnlyHostPartsAndListedExtensions_Load()
 	{
 		ShellProduct bare = Product();

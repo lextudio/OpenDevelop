@@ -52,6 +52,15 @@ namespace ICSharpCode.Core
 			}
 		}
 		
+		/// <summary>Never loads this runtime's assembly: what it imports is not there.</summary>
+		internal void Deactivate()
+		{
+			lock (lockObj) {
+				conditions = null;
+				isActive = false;
+			}
+		}
+
 		public Runtime(IAddInTree addInTree, string assembly, string hintPath)
 		{
 			if (addInTree == null)

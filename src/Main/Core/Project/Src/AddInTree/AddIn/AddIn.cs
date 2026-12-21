@@ -143,6 +143,19 @@ namespace ICSharpCode.Core
 			}
 		}
 		
+		/// <summary>
+		/// Loads without the add-in <paramref name="identity"/>: drops the dependency and the imports of its assemblies
+		/// (<c>$identity/...</c>). Only a Keystone Shell product does this, for an add-in it does not have (<see cref="ShellProduct.Waives"/>).
+		/// </summary>
+		internal void LeaveOut(string identity)
+		{
+			manifest.RemoveDependency(identity);
+			foreach (Runtime runtime in runtimes) {
+				if (runtime.Assembly.StartsWith("$" + identity + "/", StringComparison.Ordinal))
+					runtime.Deactivate();
+			}
+		}
+
 		public override string ToString()
 		{
 			return "[AddIn: " + Name + "]";

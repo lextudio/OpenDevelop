@@ -389,8 +389,13 @@ namespace ICSharpCode.Core
 						goto checkDependencies; // after removing one addin, others could break
 					}
 				}
-				foreach (AddInReference reference in addIn.Manifest.Dependencies) {
+				foreach (AddInReference reference in addIn.Manifest.Dependencies.ToList()) {
 					if (!reference.Check(dict, out versionFound)) {
+						if (versionFound == null && ShellProduct.Current != null && ShellProduct.Current.Waives(addIn, reference.Name)) {
+							LoggingService.Info(addIn.Name + " loads without " + reference.Name + ", which " + ShellProduct.Current.Name + " does not have.");
+							addIn.LeaveOut(reference.Name);
+							continue;
+						}
 						if (versionFound != null) {
 							MessageService.ShowError(addIn.Name + " has not been loaded because it requires "
 							                         + reference.ToString() + ", but version "
@@ -404,6 +409,7 @@ namespace ICSharpCode.Core
 					}
 				}
 			}
+			ShellProduct.Current?.ShowMenusOf(list.Where(a => a.Enabled));
 			foreach (AddIn addIn in list) {
 				try {
 					InsertAddIn(addIn);

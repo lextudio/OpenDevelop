@@ -67,6 +67,8 @@ namespace ICSharpCode.Core
 			}
 		}
 		
+		internal void RemoveDependency(string name) => dependencies.RemoveAll(d => d.Name == name);
+
 		public ReadOnlyCollection<AddInReference> Conflicts {
 			get {
 				return conflicts.AsReadOnly();

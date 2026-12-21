@@ -70,6 +70,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					return Flag(SD.GetActiveViewContentService<ICSharpCode.SharpDevelop.Editor.ITextEditor>()?.SelectionLength > 0);
 				case var _ when key == ClientContextKey.Shell.OperatingSystem.Name:
 					return OperatingSystem.IsWindows() ? "windows" : OperatingSystem.IsMacOS() ? "macos" : "linux";
+				case var _ when key == ClientContextKey.Shell.AbsentParts.Name:
+					return string.Join(" ", ShellProduct.Current?.AbsentParts ?? Array.Empty<string>());
 				case var _ when key == ClientContextKey.Debugger.IsDebugging.Name:
 					return Flag(SD.Debugger.IsDebuggerLoaded && SD.Debugger.IsDebugging);
 				case var _ when key == ClientContextKey.Debugger.IsProcessRunning.Name:

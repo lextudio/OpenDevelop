@@ -147,6 +147,9 @@ namespace ICSharpCode.Core
 
 		public bool HasPart(string part) => Parts.Contains(part);
 
+		/// <summary>The parts of the standard this product leaves out, which an extension's <c>ShellPart</c> constraint reads.</summary>
+		public IReadOnlyList<string> AbsentParts => ShellProductParts.Standard.Where(part => !Parts.Contains(part)).ToList();
+
 		/// <summary>Whether an add-in found in the product's folders loads: the host's own, one behind an enabled part, or a listed one.</summary>
 		public bool Loads(AddIn addIn)
 			=> addIn.Manifest.Identities.Keys.Any(id => ShellProductParts.IsHost(id) || Extensions.Contains(id)
@@ -157,7 +160,34 @@ namespace ICSharpCode.Core
 		public bool Shows(AddIn addIn, string path, string id)
 			=> !ShellProductParts.NeedsProjects(id) && (!addIn.Manifest.Identities.Keys.Any(ShellProductParts.IsHost)
 				|| !ShellProductParts.IsHostUI(path)
-				|| ShellProductParts.Shows(Parts, path + "/" + id));
+				|| ShellProductParts.Shows(Parts, path + "/" + id)
+				|| extensionMenus.Contains(path + "/" + id));
+
+		/// <summary>
+		/// Whether a listed extension loads without an add-in it depends on that the product does not have at all: what it
+		/// uses that add-in for (Run with Profiler in the Unit Tests pad, say) has no place in the product. An add-in the
+		/// product lists is never waived, and neither is one that is there in another version.
+		/// </summary>
+		public bool Waives(AddIn addIn, string dependency)
+			=> addIn.Manifest.Identities.Keys.Any(Extensions.Contains) && !Extensions.Contains(dependency)
+				&& !Parts.Any(part => ShellProductParts.AddInsOf(part).Contains(dependency));
+
+		readonly HashSet<string> extensionMenus = new HashSet<string>(StringComparer.Ordinal);
+
+		/// <summary>
+		/// Shows the host's top-level menus that the listed extensions put items into, though no part lists them: an
+		/// extension's own items appear whenever their menu exists, and a menu of the host exists only for them. The host's
+		/// own items in such a menu stay hidden. Called with the add-ins that load, before any of them enters the tree.
+		/// </summary>
+		public void ShowMenusOf(IEnumerable<AddIn> addIns)
+		{
+			foreach (AddIn addIn in addIns.Where(a => a.Manifest.Identities.Keys.Any(Extensions.Contains))) {
+				foreach (string path in addIn.Paths.Keys) {
+					if (ShellProductParts.TopLevelMenu(path) is string menu)
+						extensionMenus.Add(menu);
+				}
+			}
+		}
 	}
 
 	/// <summary>What each part of the standard is in this host: the only place that maps part names to add-in tree paths.</summary>
@@ -234,6 +264,11 @@ namespace ICSharpCode.Core
 
 		public static bool IsKnown(string part) => parts.ContainsKey(part);
 
+		/// <summary>Every part the standard names, including those this host does not implement yet.</summary>
+		public static readonly string[] Standard = {
+			"options", "themes", "terminal", "output", "editor", "properties", "errors", "folders", "projects", "debugger", "decompiler",
+		};
+
 		/// <summary>Whether a part is a feature of its own, which a product can consist of without an extension.</summary>
 		public static bool IsFeature(string part) => part == "decompiler";
 
@@ -248,6 +283,15 @@ namespace ICSharpCode.Core
 			"decompiler" => new[] { "ICSharpCode.ILSpyAddIn" },
 			_ => Array.Empty<string>()
 		};
+
+		/// <summary>The top-level main menu a path lies in, such as ".../MainMenu/Analysis" for ".../MainMenu/Analysis/Profiler"; null outside the main menu.</summary>
+		public static string TopLevelMenu(string path)
+		{
+			if (!path.StartsWith(Menu + "/", StringComparison.Ordinal))
+				return null;
+			int end = path.IndexOf('/', Menu.Length + 1);
+			return end < 0 ? path : path.Substring(0, end);
+		}
 
 		public static bool IsHostUI(string path)
 			=> uiRoots.Any(root => path.StartsWith(root, StringComparison.Ordinal));

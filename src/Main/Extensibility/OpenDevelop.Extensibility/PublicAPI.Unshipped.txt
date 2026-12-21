@@ -3906,3 +3906,5 @@ abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineComple
 [ODEXT003]OpenDevelop.Extensibility.Workspaces.ISolutionEventsListener.FolderOpenedAsync(OpenDevelop.Extensibility.Workspaces.SolutionEventArgs! e, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 [ODEXT003]OpenDevelop.Extensibility.Workspaces.SolutionEventKind.FolderClosed = 8 -> OpenDevelop.Extensibility.Workspaces.SolutionEventKind
 [ODEXT003]OpenDevelop.Extensibility.Workspaces.SolutionEventKind.FolderOpened = 7 -> OpenDevelop.Extensibility.Workspaces.SolutionEventKind
+[ODEXT003]static OpenDevelop.Extensibility.ActivationConstraint.ShellPart(string! part) -> OpenDevelop.Extensibility.ActivationConstraint!
+[ODEXT003]static OpenDevelop.Extensibility.ClientContextKey.Shell.AbsentParts.get -> OpenDevelop.Extensibility.ClientContextKey

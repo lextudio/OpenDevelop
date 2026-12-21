@@ -128,6 +128,16 @@ namespace OpenDevelop.Extensibility
 		}
 
 		/// <summary>
+		/// True when the host has the Keystone Shell part <paramref name="part"/> (such as <c>projects</c> or <c>debugger</c>):
+		/// always in OpenDevelop, and in a standalone product only when it lists the part. A command that needs solutions shows
+		/// only where there are any with <c>VisibleWhen = ShellPart("projects")</c>. Written as "not absent", so a host older
+		/// than the key, which knows no absent parts, has every part too.
+		/// </summary>
+		[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
+		public static ActivationConstraint ShellPart(string part)
+			=> Not(ClientContext(ClientContextKey.Shell.AbsentParts, "(^| )" + System.Text.RegularExpressions.Regex.Escape(part) + "( |$)"));
+
+		/// <summary>
 		/// True while the feature flag <paramref name="flagName"/> is on, as VisualStudio.Extensibility's <c>FeatureFlag</c>
 		/// constraint. An extension declares its flags as <see cref="Settings.FeatureFlag"/>; a flag nobody declares is off.
 		/// </summary>
@@ -500,6 +510,13 @@ namespace OpenDevelop.Extensibility
 
 			/// <summary>The operating system the IDE runs on: <c>windows</c>, <c>macos</c> or <c>linux</c>.</summary>
 			public static ClientContextKey OperatingSystem => new("Shell.OperatingSystem");
+
+			/// <summary>
+			/// The Keystone Shell parts this host leaves out, separated by spaces, such as <c>projects debugger</c>; empty in
+			/// OpenDevelop, which has them all. Use <see cref="ActivationConstraint.ShellPart"/> rather than this key.
+			/// </summary>
+			[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
+			public static ClientContextKey AbsentParts => new("Shell.AbsentParts");
 		}
 
 		/// <summary>Keys of the debugger.</summary>
