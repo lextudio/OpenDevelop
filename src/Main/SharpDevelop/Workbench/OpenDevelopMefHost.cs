@@ -1,5 +1,9 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
+
+using ICSharpCode.Core;
 
 using Microsoft.Extensions.DependencyInjection;
 
@@ -33,7 +37,7 @@ internal static class OpenDevelopMefHost
         // ([Export]/[Shared]) - the same attributes ProjectBrowserViewModel already carries
         // (it was written against System.Composition from the start, so no attribute changes were
         // needed on that class for this migration).
-        services.BindExports(Assembly.GetExecutingAssembly());
+        services.BindExports(ShellProduct.SupportsProjects ? Assembly.GetExecutingAssembly() : new LoadableTypes(Assembly.GetExecutingAssembly()));
 
         IExportProvider exportProvider = null;
         // The export provider must be resolvable by parts that ask for it directly (mirrors
@@ -45,5 +49,26 @@ internal static class OpenDevelopMefHost
         exportProvider = new ExportProviderAdapter(serviceProvider);
 
         return exportProvider;
+    }
+
+    /// <summary>
+    /// The types of an assembly that load: a Keystone Shell product ships neither MSBuild nor Roslyn, and one type that needs
+    /// them would otherwise fail the whole scan.
+    /// </summary>
+    sealed class LoadableTypes(Assembly assembly) : Assembly
+    {
+        public override string FullName => assembly.FullName;
+
+        public override AssemblyName GetName() => assembly.GetName();
+
+        public override IEnumerable<TypeInfo> DefinedTypes {
+            get {
+                try {
+                    return assembly.DefinedTypes;
+                } catch (ReflectionTypeLoadException ex) {
+                    return ex.Types.Where(t => t != null).Select(t => t.GetTypeInfo());
+                }
+            }
+        }
     }
 }

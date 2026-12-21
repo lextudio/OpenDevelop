@@ -49,6 +49,8 @@ tests/fixtures/LocalNuGetFeed/
 !/build/make-branding-assets.sh
 # journeys shared by the macOS and Linux packaged-app checks
 !/build/verify-packaged-common.sh
+# packs a Keystone Shell product (doc/technotes/keystone-shell.md)
+!/build/pack-shell-product.ps1
 # VS Editor API gap configuration, consumed by the external vseditor-apigap tool
 # (doc/technotes/vs-editor-api-gap.md)
 !/build/apigap/

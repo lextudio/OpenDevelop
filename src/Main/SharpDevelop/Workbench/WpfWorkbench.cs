@@ -99,6 +99,11 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			SD.Services.AddService(typeof(IStatusBarService), new StatusBarService(statusBar));
 			SD.Services.AddService(typeof(ViewModels.INotificationHost), notificationBanner);
 			InitializeComponent();
+			if (ShellProduct.Current is ShellProduct product) {
+				Title = product.Name;
+				if (File.Exists(product.Icon))
+					Icon = System.Windows.Media.Imaging.BitmapFrame.Create(new Uri(product.Icon));
+			}
 			administratorBadge.Visibility = IsRunningAsAdministrator()
 				? Visibility.Visible : Visibility.Collapsed;
 			notificationBar.DataContext = notificationBanner;
@@ -202,7 +207,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			MacWindow.SetExtendsContentIntoTitleBar(this, enabled);
 			MacWindow.SetTitleBarHeight(this, enabled ? MacTitleBarHeight : double.NaN);
 			// The application menu is titled with this instead of the entry assembly's name.
-			MacMenu.ApplicationName = "OpenDevelop";
+			MacMenu.ApplicationName = ShellProduct.DisplayName;
 			if (enabled && !macMenuExpanded) {
 				// Submenus are built when they first open; the native bar has no WPF popup to open, so the
 				// whole tree has to exist before it is mapped or every menu would be empty. Once is enough:
@@ -515,12 +520,14 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			SetProjectTitle(e.NewProject);
 		}
 		
+		static string ProductTitle => ShellProduct.Current?.Name ?? ResourceService.GetString("MainWindow.DialogName");
+
 		void SetProjectTitle(IProject project)
 		{
 			if (project != null) {
-				Title = project.Name + " - " + ResourceService.GetString("MainWindow.DialogName");
+				Title = project.Name + " - " + ProductTitle;
 			} else {
-				Title = ResourceService.GetString("MainWindow.DialogName");
+				Title = ProductTitle;
 			}
 		}
 		

@@ -92,6 +92,8 @@ namespace ICSharpCode.SharpDevelop.Logging
 		static string BuildDetailsText(Exception exception)
 		{
 			var sb = new StringBuilder();
+			if (ICSharpCode.Core.ShellProduct.Current is ICSharpCode.Core.ShellProduct product)
+				sb.Append(product.Name).Append(' ').AppendLine(product.Version);
 			sb.Append("SharpDevelop ").AppendLine(RevisionClass.FullVersion);
 			sb.Append("Runtime: ").AppendLine(Environment.Version.ToString());
 			sb.Append("OS: ").AppendLine(Environment.OSVersion.ToString());

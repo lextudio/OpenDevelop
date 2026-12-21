@@ -230,8 +230,9 @@ namespace OpenDevelop.Extensibility.Editor
 			}
 			foreach (Type type in types) {
 				foreach (var property in type.GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.DeclaredOnly)) {
-					if (property.PropertyType != typeof(ClassificationTypeConfiguration) || property.GetIndexParameters().Length != 0
-					    || !property.IsDefined(typeof(ContributionAttribute), inherit: false))
+					// The attribute first: the type of an unrelated property may be in an assembly this application does not ship.
+					if (!property.IsDefined(typeof(ContributionAttribute), inherit: false)
+					    || property.PropertyType != typeof(ClassificationTypeConfiguration) || property.GetIndexParameters().Length != 0)
 						continue;
 					if (property.GetValue(null) is ClassificationTypeConfiguration configuration)
 						contributed.TryAdd(configuration.Name, configuration);

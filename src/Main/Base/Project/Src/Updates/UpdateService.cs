@@ -18,7 +18,9 @@ namespace ICSharpCode.SharpDevelop.Updates
 	internal static class UpdateService
 	{
 		// GitHub's latest-release endpoint for OpenDevelop's own repository.
-		static readonly Uri DefaultUpdateUrl = new Uri("https://api.github.com/repos/lextudio/OpenDevelop/releases/latest");
+		static readonly Uri DefaultUpdateUrl = ShellProduct.Current == null
+			? new Uri("https://api.github.com/repos/lextudio/OpenDevelop/releases/latest")
+			: ShellProduct.Current.Updates;
 
 #if DEBUG
 		// Tests may point the checker at a local/fixture endpoint; production builds always
@@ -91,7 +93,8 @@ namespace ICSharpCode.SharpDevelop.Updates
 		/// </summary>
 		public static async Task<string> CheckForUpdatesIfEnabledAsync(UpdateSettings settings, CancellationToken cancellationToken = default)
 		{
-			if (!settings.AutomaticUpdateCheckEnabled)
+			// A Keystone Shell product without its own feed never checks.
+			if (UpdateUrl == null || !settings.AutomaticUpdateCheckEnabled)
 				return null;
 
 			// perform update check if we never did one before; or if the last check wasn't in the
@@ -111,12 +114,15 @@ namespace ICSharpCode.SharpDevelop.Updates
 			return CheckForUpdateInternalAsync(settings, cancellationToken);
 		}
 
+		static Version CurrentVersion
+			=> ShellProduct.Current == null ? AppUpdateService.CurrentVersion : ParseVersion(ShellProduct.Current.Version);
+
 		static async Task<string> CheckForUpdateInternalAsync(UpdateSettings settings, CancellationToken cancellationToken)
 		{
 			try {
 				var v = await GetLatestVersionAsync(cancellationToken).ConfigureAwait(false);
 				settings.LastSuccessfulUpdateCheck = DateTime.UtcNow;
-				return v.Version > AppUpdateService.CurrentVersion ? v.DownloadUrl : null;
+				return v.Version > CurrentVersion ? v.DownloadUrl : null;
 			} catch (Exception ex) {
 				// ignore errors getting the version info (offline, GitHub rate limit, malformed tag...)
 				LoggingService.Debug("Update check failed: " + ex.Message);

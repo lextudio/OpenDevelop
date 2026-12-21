@@ -98,7 +98,7 @@ namespace ICSharpCode.SharpDevelop.Startup
 		static void HandleMainException(Exception ex)
 		{
 			LoggingService.Fatal(ex);
-			ExceptionBox.ShowErrorBox(ex, "Unhandled exception terminated SharpDevelop");
+			ExceptionBox.ShowErrorBox(ex, "Unhandled exception terminated " + ShellProduct.DisplayName);
 		}
 		
 		static void Run()
@@ -180,10 +180,16 @@ namespace ICSharpCode.SharpDevelop.Startup
 				// Before the splash warms the font collection: the bundled families must be in the
 				// default lookup before the first FontFamily is measured.
 				FontService.RegisterApplicationFonts(startup.ApplicationRootPath);
-				startup.AllowUserAddIns = true;
+				// A Keystone Shell product (product.json) decides its own name, settings folder and add-ins.
+				ShellProduct.Initialize(startup.ApplicationRootPath);
+				ShellProduct product = ShellProduct.Current;
+				startup.AllowUserAddIns = product == null || product.UserExtensions;
+				startup.AllowAddInConfigurationAndExternalAddIns = startup.AllowUserAddIns;
 				
 				string configDirectory = ConfigurationManager.AppSettings["settingsPath"];
-				if (String.IsNullOrEmpty(configDirectory)) {
+				if (product != null) {
+					startup.ConfigDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), product.Id);
+				} else if (String.IsNullOrEmpty(configDirectory)) {
 					startup.ConfigDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
 					                                       "ICSharpCode/SharpDevelop" + RevisionClass.Major);
 				} else {
@@ -199,6 +205,8 @@ namespace ICSharpCode.SharpDevelop.Startup
 				} else if (startup.DomPersistencePath == "none") {
 					startup.DomPersistencePath = null;
 				}
+				if (product != null)
+					startup.DomPersistencePath = null; // no projects, so nothing to cache
 				
 				// An experimental instance launched to test an in-development addin must not write
 				// into the developer's own settings, layout, recent files or code-completion cache
@@ -214,6 +222,12 @@ namespace ICSharpCode.SharpDevelop.Startup
 					}
 				}
 				
+				if (product != null) {
+					startup.PropertiesName = "Properties";
+					// In OpenDevelop the user add-in folders create it; without them nothing does before the settings are saved.
+					Directory.CreateDirectory(startup.ConfigDirectory);
+				}
+
 				string hostAddInDirectory = Path.Combine(startup.ApplicationRootPath, "AddIns");
 				startup.AddAddInsFromDirectory(hostAddInDirectory);
 				
@@ -247,7 +261,8 @@ namespace ICSharpCode.SharpDevelop.Startup
 				}
 				SDTraceListener.Install();
 
-				if (SplashScreenForm.IsLogoSuppressed()) {
+				// The splash shows OpenDevelop's artwork, so a product starts without one.
+				if (product != null || SplashScreenForm.IsLogoSuppressed()) {
 					// No splash (-nologo, or the integration-test harness with OD_TEST_MODE=1): keep
 					// the original single-pass startup - build the host and workbench here, then let
 					// RunWorkbench block in app.Run until shutdown.

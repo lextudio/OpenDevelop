@@ -92,7 +92,9 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
                 // Materializing into a local list first, and guarding each part, means one broken
                 // pane costs exactly that pane (logged, by type name) instead of the whole set.
                 var loaded = new List<ToolPaneModel>();
-                foreach (var export in OpenDevelopMefHost.ExportProvider.GetExports<ToolPaneModel, IMetadata>("ToolPane")) {
+                if (ShellProduct.Current != null)
+                    LoadProductPanes(loaded);
+                else foreach (var export in OpenDevelopMefHost.ExportProvider.GetExports<ToolPaneModel, IMetadata>("ToolPane")) {
                     try {
                         var pane = export.Value;
                         if (pane == null) {
@@ -113,6 +115,15 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
             }
             return toolPanesView;
         }
+    }
+
+    // A Keystone Shell product has none of the IDE's panes. The output pane is created even when the product does not show
+    // it: it registers the output service that extensions write their channels to.
+    static void LoadProductPanes(List<ToolPaneModel> loaded)
+    {
+        var output = OpenDevelopMefHost.ExportProvider.GetExportedValue<ICSharpCode.SharpDevelop.Gui.CompilerMessageViewViewModel>();
+        if (ShellProduct.Current.HasPart("output"))
+            loaded.Add(output);
     }
 
     /// <summary>

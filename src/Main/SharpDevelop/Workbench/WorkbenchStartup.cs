@@ -21,6 +21,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
@@ -82,6 +83,10 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			InitializeWorkbench(workbench, layout, messageService);
 		}
 		
+		// Separate, so that the Windows Forms types are looked up only when it runs.
+		[MethodImpl(MethodImplOptions.NoInlining)]
+		static void AddWinFormsService() => SD.Services.AddService(typeof(IWinFormsService), new WinFormsService());
+
 		static void InitializeWorkbench(WpfWorkbench workbench, IWorkbenchLayout layout, WpfMessageService messageService)
 		{
 			// Dispatcher.NativeInputPump (WindowsBase) lets a NESTED Dispatcher.PushFrame
@@ -101,7 +106,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			// Registers SD.WinForms - see IWinFormsService.cs's Compile Remove/re-include comment in
 			// ICSharpCode.SharpDevelop.csproj. Needed by FormsDesigner's DesignerViewContent to embed
 			// the WinForms designer surface inside a WPF-hosted view (SD.WinForms.CreateWindowsFormsHost).
-			SD.Services.AddService(typeof(IWinFormsService), new WinFormsService());
+			// A Keystone Shell product ships without Windows Forms (Startup/WindowsFormsStartup.cs).
+			if (ShellProduct.Current == null)
+				AddWinFormsService();
 			messageService.Attach(workbench.MainWindow.Dispatcher, workbench.MainWindow);
 			PerfTimeline.Mark(PerfTimeline.Startup, "wb-services-attached");
 			
@@ -134,12 +141,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			// separate out-of-process WinForms worker that's out of MVP scope (see that folder's
 			// <Compile Remove> in SharpDevelop.csproj) - MinimalMSBuildEngine gets real build/
 			// reference-resolution results without it, via Microsoft.Build.Execution directly.
-			SD.Services.AddService(typeof(IMSBuildEngine), new MinimalMSBuildEngine());
-			// Visual Studio-style design-time analysis needs a restored assets graph before Roslyn
-			// can load NuGet analyzers. This service does that separately from an explicit build.
-			var restoreService = new BackgroundWorkspaceRestoreService();
-			SD.Services.AddService(typeof(BackgroundWorkspaceRestoreService), restoreService);
-			SD.Services.AddService(typeof(IWorkspaceRestoreService), restoreService);
+			// Without projects (a Keystone Shell product) nothing here runs, so that the method never loads MSBuild.
+			if (ShellProduct.SupportsProjects)
+				AddProjectServices();
 			
 			var applicationStateInfoService = SD.GetService<ApplicationStateInfoService>();
 			if (applicationStateInfoService != null) {
@@ -167,6 +171,16 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			};
 		}
 		
+		static void AddProjectServices()
+		{
+			SD.Services.AddService(typeof(IMSBuildEngine), new MinimalMSBuildEngine());
+			// Visual Studio-style design-time analysis needs a restored assets graph before Roslyn
+			// can load NuGet analyzers. This service does that separately from an explicit build.
+			var restoreService = new BackgroundWorkspaceRestoreService();
+			SD.Services.AddService(typeof(BackgroundWorkspaceRestoreService), restoreService);
+			SD.Services.AddService(typeof(IWorkspaceRestoreService), restoreService);
+		}
+
 #if LIBREWPF_CUSTOM_EXTENSIONS
 		static void PumpActiveWindowHosts()
 		{
@@ -229,13 +243,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		/// </summary>
 		static void RunExtensionStartup()
 		{
-			// C# is built in: its service is up before any extension starts, so they find .cs served.
-			try {
-				csharpLanguageService ??= StartCSharpLanguageService();
-				projectFilesMonitor ??= new ICSharpCode.SharpDevelop.Project.ProjectFilesMonitor();
-			} catch (Exception ex) {
-				SD.MessageService.ShowException(ex);
-			}
+			if (ShellProduct.SupportsProjects)
+				StartProjectSupport();
 			foreach (ICommand command in AddInTree.BuildItems<ICommand>("/OpenDevelop/Extensibility/Startup", null, false)) {
 				try {
 					command.Execute(null);
@@ -245,13 +254,25 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			}
 		}
 
+		static void StartProjectSupport()
+		{
+			// C# is built in: its service is up before any extension starts, so they find .cs served.
+			try {
+				csharpLanguageService ??= StartCSharpLanguageService();
+				projectFilesMonitor ??= new ICSharpCode.SharpDevelop.Project.ProjectFilesMonitor();
+			} catch (Exception ex) {
+				SD.MessageService.ShowException(ex);
+			}
+		}
+
 		/// <summary>The /SharpDevelop/Workbench/AutostartNothingLoaded commands (the start page) and the preload.</summary>
 		void RunNothingLoadedAutostart()
 		{
 			// Most integration tests open their own documents and turn the start page off.
 			if (!(TestMode.IsActive && Environment.GetEnvironmentVariable("OD_TEST_NO_START_PAGE") == "1"))
 				RunNothingLoadedCommands();
-			StartPreloadThread();
+			if (ShellProduct.SupportsProjects)
+				StartPreloadThread();
 		}
 
 		/// <summary>
@@ -327,7 +348,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			// otherwise shows up only as SDK-style projects that load with no children/items, and
 			// the message belongs next to the build output the user will be looking at anyway.
 			// Once per session, and a no-op on a healthy machine.
-			SD.ProjectService.ReportSdkAvailability();
+			if (ShellProduct.SupportsProjects)
+				SD.ProjectService.ReportSdkAvailability();
 
 			// What to open is decided now (it also decides whether the "nothing loaded" autostart runs);
 			// the opening itself happens once the window is up (OpenStartupFilesAsync, on first render), so
@@ -356,7 +378,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					var url = await ICSharpCode.SharpDevelop.Updates.UpdateService
 						.CheckForUpdatesIfEnabledAsync(new ICSharpCode.SharpDevelop.Updates.UpdateSettings());
 					if (url != null) {
-						LoggingService.Info("An OpenDevelop update is available: " + url);
+						LoggingService.Info("An update is available: " + url);
 						SD.MainThread.InvokeAsyncAndForget(() =>
 							SD.StatusBar.SetMessage(
 								"${res:Updates.StatusBar.UpdateAvailable}",
@@ -388,9 +410,11 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				// follow-up). Say it once, now that there is a visible window to own the dialog, and
 				// let the user carry on to Tools > Options > .NET SDK. Idle priority so the startup
 				// splash is gone first.
-				SD.MainThread.InvokeAsyncAndForget(
-					SD.ProjectService.ReportMissingSdkAtStartup,
-					System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+				if (ShellProduct.SupportsProjects) {
+					SD.MainThread.InvokeAsyncAndForget(
+						SD.ProjectService.ReportMissingSdkAtStartup,
+						System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+				}
 			};
 			SD.Workbench.MainWindow.ContentRendered += onFirstRender;
 			SD.Workbench.MainWindow.ContentRendered += OnMainWindowFirstRender;

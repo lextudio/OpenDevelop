@@ -19,6 +19,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace ICSharpCode.Core
 {
@@ -58,11 +59,18 @@ namespace ICSharpCode.Core
 			string item = codon.Properties["item"];
 			string path = codon.Properties["path"];
 			if (item != null && item.Length > 0) {
+				// A Keystone Shell product leaves out items of the host's UI, and with them what includes them.
+				int slash = item.LastIndexOf('/');
+				if (ShellProduct.Current != null && slash >= 0
+				    && args.AddInTree.GetTreeNode(item.Substring(0, slash), false)?.Codons.Any(c => c.Id == item.Substring(slash + 1)) != true)
+					return null;
 				// include item
 				return args.AddInTree.BuildItem(item, args.Parameter, args.Conditions);
 			} else if (path != null && path.Length > 0) {
 				// include path (=multiple items)
-				AddInTreeNode node = args.AddInTree.GetTreeNode(path);
+				AddInTreeNode node = args.AddInTree.GetTreeNode(path, ShellProduct.Current == null);
+				if (node == null)
+					return null;
 				return new IncludeReturnItem(node, args.Parameter, args.Conditions);
 			} else {
 				throw new CoreException("<Include> requires the attribute 'item' (to include one item) or the attribute 'path' (to include multiple items)");

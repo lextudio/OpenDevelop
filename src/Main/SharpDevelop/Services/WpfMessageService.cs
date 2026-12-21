@@ -28,7 +28,7 @@ sealed class WpfMessageService : IMessageService
 
 	public Window DialogOwner { get; set; }
 	public string DefaultMessageBoxTitle => ProductName;
-	public string ProductName => "OpenDevelop";
+	public string ProductName => ICSharpCode.Core.ShellProduct.DisplayName;
 
 	T Invoke<T>(Func<T> action) => dispatcher == null || dispatcher.CheckAccess() ? action() : dispatcher.Invoke(action);
 	void Invoke(Action action)

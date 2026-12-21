@@ -1461,7 +1461,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public Task<ProductInfo> GetProductInfoAsync(CancellationToken cancellationToken)
 		{
 			cancellationToken.ThrowIfCancellationRequested();
-			return Task.FromResult(new ProductInfo("OpenDevelop", RevisionClass.FullVersion, ProductCopyright.Notice));
+			ShellProduct product = ShellProduct.Current;
+			return Task.FromResult(product == null
+				? new ProductInfo("OpenDevelop", RevisionClass.FullVersion, ProductCopyright.Notice)
+				: new ProductInfo(product.Name, product.Version, product.Publisher));
 		}
 
 		public Task ShowToolWindowAsync(string toolWindowType, bool activate, CancellationToken cancellationToken)

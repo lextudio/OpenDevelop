@@ -114,7 +114,8 @@ namespace ICSharpCode.SharpDevelop.Sda
 			// .targets was not found" at .../SharpDevelop/bin/.../, which starves Roslyn parse info for
 			// every file, which is why the class/member dropdown bar above the code editor never
 			// appears.
-			MSBuildInternals.InitializeMSBuildEnvironment();
+			if (ShellProduct.SupportsProjects)
+				MSBuildInternals.InitializeMSBuildEnvironment();
 
 			Assembly exe = Assembly.Load(properties.ResourceAssemblyName);
 			// RegisterStrings, not RegisterNeutralStrings: only the former creates the ResourceAssembly
@@ -239,7 +240,8 @@ namespace ICSharpCode.SharpDevelop.Sda
 			ICSharpCode.Core.StartupProgress.Report("Loading add-in tree\u2026");
 			startup.RunInitialization();
 			// Before any solution opens: MSBuild SDKs the add-ins ship (Sdks/<Name>/Sdk beside a manifest).
-			ICSharpCode.SharpDevelop.Project.AddInMSBuildSdks.Publish(SD.AddInTree.AddIns);
+			if (ShellProduct.SupportsProjects)
+				ICSharpCode.SharpDevelop.Project.AddInMSBuildSdks.Publish(SD.AddInTree.AddIns);
 
 			if (SD.Services.GetService(typeof(IParserService)) == null) {
 				SD.Services.AddService(typeof(IParserService), new LanguageServiceParserAdapter());
@@ -285,7 +287,7 @@ namespace ICSharpCode.SharpDevelop.Sda
 			
 			LoggingService.Info("InitSharpDevelop finished");
 			PerfTimeline.Mark(PerfTimeline.Startup, "core-initialized");
-			ICSharpCode.Core.StartupProgress.Report("OpenDevelop core ready");
+			ICSharpCode.Core.StartupProgress.Report(ShellProduct.DisplayName + " core ready");
 		}
 		#endregion
 		

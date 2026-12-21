@@ -174,7 +174,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 
 		void HookWorkspaceTrust()
 		{
-			if (trustService != null)
+			// A Keystone Shell product opens no workspace to trust.
+			if (trustService != null || ShellProduct.Current != null)
 				return;
 			trustService = SD.GetService<IWorkspaceTrustService>();
 			if (trustService == null)

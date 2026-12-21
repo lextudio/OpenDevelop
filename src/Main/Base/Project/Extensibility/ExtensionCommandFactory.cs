@@ -910,16 +910,30 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		(Command Command, AsyncLazy<bool> Initialization) InProcessCommand(Type type)
 			=> inProcessCommands.GetOrAdd(type, t => new Lazy<(Command, AsyncLazy<bool>)>(() => CreateInProcessCommand(t))).Value;
 
+		/// <summary>
+		/// The types of an extension assembly that load. A type that needs an assembly the application does not ship (a Keystone
+		/// Shell product leaves out Roslyn and MSBuild) must not keep the extension's other types from being found.
+		/// </summary>
+		static Type[] LoadableTypes(Assembly assembly) => loadableTypes.GetValue(assembly, FindLoadableTypes);
+
+		// Weak, for add-ins that are unloaded: the host's own assemblies are asked for many times.
+		static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Assembly, Type[]> loadableTypes = new();
+
+		static Type[] FindLoadableTypes(Assembly assembly)
+		{
+			try {
+				return assembly.GetTypes();
+			} catch (ReflectionTypeLoadException ex) {
+				ICSharpCode.Core.LoggingService.Info("Some types of " + assembly.GetName().Name + " do not load: "
+					+ string.Join(" ", ex.LoaderExceptions.Where(e => e != null).Select(e => e.Message).Distinct().Take(3)));
+				return ex.Types.Where(t => t != null).ToArray();
+			}
+		}
+
 		/// <summary>The [Contribution] commands of an extension assembly.</summary>
 		static IEnumerable<Type> ContributedCommands(Assembly assembly)
 		{
-			Type[] types;
-			try {
-				types = assembly.GetTypes();
-			} catch (ReflectionTypeLoadException ex) {
-				types = ex.Types.Where(t => t != null).ToArray();
-			}
-			return types.Where(t => IsCommand(t) && t.IsDefined(typeof(ContributionAttribute), false));
+			return LoadableTypes(assembly).Where(t => IsCommand(t) && t.IsDefined(typeof(ContributionAttribute), false));
 		}
 
 		/// <summary>
@@ -945,7 +959,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		static Type ExtensionType(Assembly assembly)
 		{
-			var extensionTypes = assembly.GetTypes().Where(t => typeof(Extension).IsAssignableFrom(t) && !t.IsAbstract).ToArray();
+			var extensionTypes = LoadableTypes(assembly).Where(t => typeof(Extension).IsAssignableFrom(t) && !t.IsAbstract).ToArray();
 			if (extensionTypes.Length != 1)
 				throw new InvalidOperationException($"Extension assembly '{assembly.GetName().Name}' must contain exactly one class deriving from {typeof(Extension).FullName}; found {extensionTypes.Length}.");
 			return extensionTypes[0];

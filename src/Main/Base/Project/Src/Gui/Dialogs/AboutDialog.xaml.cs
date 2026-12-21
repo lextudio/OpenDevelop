@@ -47,6 +47,13 @@ namespace ICSharpCode.SharpDevelop.Gui
 			// restated here. The English clauses also sit in the assembly attribute, which is what
 			// ProductCopyrightTests hold against ProductCopyright.AssemblyNotice.
 			CopyrightText.Text = ProductCopyright.Notice;
+			if (ShellProduct.Current is ShellProduct product) {
+				// The product first, then the host it is built on with the host's own notice.
+				Title = product.Name;
+				aboutImage.Text = product.Name;
+				DescriptionText.Text = product.Name + " " + product.Version + "\n" + product.Publisher;
+				VersionText.Text = "Built on OpenDevelop " + RevisionClass.FullVersion;
+			}
 
 			VersionInfoBox.Text = BuildVersionInformation(assembly, fileVersion);
 			AssemblyList.ItemsSource = LoadAssemblyList();

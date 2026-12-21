@@ -216,8 +216,11 @@ namespace ICSharpCode.Core
 		void AddExtensionPath(ExtensionPath path)
 		{
 			AddInTreeNode treePath = CreatePath(rootNode, path.Name);
-			foreach (IEnumerable<Codon> innerCodons in path.GroupedCodons)
-				treePath.AddCodons(innerCodons);
+			ShellProduct product = ShellProduct.Current;
+			foreach (IEnumerable<Codon> innerCodons in path.GroupedCodons) {
+				treePath.AddCodons(product == null ? innerCodons
+					: innerCodons.Where(codon => product.Shows(codon.AddIn, path.Name, codon.Id)).ToList());
+			}
 		}
 		
 		/// <summary>
@@ -340,6 +343,10 @@ namespace ICSharpCode.Core
 				}
 				if (addIn.Action == AddInAction.CustomError) {
 					list.Add(addIn);
+					continue;
+				}
+				if (ShellProduct.Current != null && !ShellProduct.Current.Loads(addIn)) {
+					LoggingService.Info("Not loading " + fileName + ": it is not part of " + ShellProduct.Current.Name + ".");
 					continue;
 				}
 				addIn.Enabled = true;

@@ -29,6 +29,13 @@
          macOS still keeps its apphost: it is the .app bundle's Contents/MacOS launcher today, and
          replacing it with an architecture-neutral launcher script is tracked separately. -->
     <UseAppHost Condition="!$([MSBuild]::IsOSPlatform('OSX'))">false</UseAppHost>
+    <!-- A Keystone Shell product may carry its own .NET (build/pack-shell-product.ps1), in Contents/Resources of its bundle:
+         codesign takes a folder named Microsoft.NETCore.App for a bundle in Contents/MacOS. The SDK applies this on publish.
+         OpenDevelop has no such folder and finds the installed .NET as before. -->
+    <AppHostDotNetSearch>AppRelative;EnvironmentVariable;Global</AppHostDotNetSearch>
+    <AppHostRelativeDotNet>../Resources/dotnet</AppHostRelativeDotNet>
+    <!-- Startup/WindowsFormsStartup.cs registers Windows Forms instead: a Keystone Shell product goes without it. -->
+    <OpenAvalonWinFormsBootstrap>false</OpenAvalonWinFormsBootstrap>
     <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
     <NoWarn>$(NoWarn);436;1591;CA1416;WFO1000</NoWarn>
     <SignAssembly>true</SignAssembly>
