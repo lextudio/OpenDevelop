@@ -1939,7 +1939,7 @@ public sealed class DebuggerFeatureIntegrationTests
             JsonElement targets = default;
             Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
                 (targets = (await _app.InvokeAsync("od.debug.targets")).GetProperty("targets")).EnumerateArray().Any(t => t.GetProperty("processId") is { ValueKind: JsonValueKind.Number } id && id.GetInt32() == second.Id), TimeSpan.FromSeconds(30)),
-                "Reattach did not attach to the program run again: " + targets);
+                "Reattach did not attach to the program run again: " + targets + "\n" + await _app.InvokeAsync("od.debug.output"));
         }
         finally
         {

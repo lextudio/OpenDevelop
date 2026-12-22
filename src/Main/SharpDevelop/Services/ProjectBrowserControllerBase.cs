@@ -655,7 +655,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             Host?.CloseViewsForPath(target.FullPath);
             if (!string.IsNullOrEmpty(directory) && Directory.Exists(directory))
             {
-                Directory.Delete(directory, recursive: true);
+                DeleteDirectoryOnceReleased(directory);
             }
             Host?.RefreshSolutionTree();
         }, "Failed to delete project.");
@@ -1459,6 +1459,30 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
         catch (Exception ex)
         {
             ServiceSingleton.GetRequiredService<IMessageService>().ShowException(ex, failureMessage);
+        }
+    }
+
+    /// <summary>
+    /// The removed project's file watchers end on a background thread, and until then Windows keeps their folder: its contents go,
+    /// the folder itself does not. So it tries again for a moment before it reports the failure.
+    /// </summary>
+    private static void DeleteDirectoryOnceReleased(string directory)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                Directory.Delete(directory, recursive: true);
+                return;
+            }
+            catch (DirectoryNotFoundException) when (attempt > 1)
+            {
+                return;
+            }
+            catch (IOException) when (attempt < 20 && OperatingSystem.IsWindows())
+            {
+                Thread.Sleep(100);
+            }
         }
     }
 
