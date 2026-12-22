@@ -24,6 +24,14 @@ public static class DesignCanvasDevFlowActions
 		return JsonSerializer.Serialize(new { accepted, selectedKey = canvas.SelectedKey });
 	}
 
+	[DevFlowAction("od.design-canvas.drag", Description = "Drag whatever is under a point of the visible design canvas by a distance (design units, snapping applies), as a press and drag there does; an element of a multi-selection takes its group along. accepted is false when the press would draw a rubber band")]
+	public static string Drag(double fromX, double fromY, double dx, double dy)
+	{
+		var canvas = Require();
+		var dragged = canvas.DragElement(new Point(fromX, fromY), dx, dy);
+		return JsonSerializer.Serialize(new { accepted = dragged != null, dragged, selectedKey = canvas.SelectedKey });
+	}
+
 	[DevFlowAction("od.design-canvas.rubber-band", Description = "Draw a rubber band on the visible design canvas from one point to another (design units), as a press and drag there does; when the press would drag an element instead, accepted is false and drags names it")]
 	public static string RubberBand(double fromX, double fromY, double toX, double toY)
 	{

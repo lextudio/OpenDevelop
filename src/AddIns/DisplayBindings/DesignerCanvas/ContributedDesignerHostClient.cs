@@ -111,6 +111,19 @@ public sealed class ContributedDesignerHostClient : RecoverableDesignerDocumentH
 	public Task<DesignerSessionState> SetEventAsync(long v, string id, string eventName, string handler, CancellationToken t = default) => TrackMutationAsync(Document.SetEventAsync(v, id, eventName, handler, t), t);
 	public Task<DesignerSessionState> AddElementAsync(long v, string parent, DesignerToolboxItemInfo item, string name, double x, double y, DesignerDropTarget? dropTarget = null, CancellationToken t = default) => TrackMutationAsync(Document.AddElementAsync(v, parent, item, name, x, y, dropTarget, t), t);
 	public Task<DesignerSessionState> SetBoundsAsync(long v, string id, double x, double y, double width, double height, CancellationToken t = default) => TrackMutationAsync(Document.SetBoundsAsync(v, id, x, y, width, height, t), t);
+
+	/// <summary>Moves or resizes several elements as one undoable edit (<c>design/set-bounds-batch</c>); a width and height of
+	/// -1 only moves. Optional for a host: null when it does not implement the call.</summary>
+	public async Task<DesignerSessionState?> SetBoundsBatchAsync(long v, DesignerBoundsEdit[] edits, CancellationToken t = default)
+	{
+		try {
+			return await TrackMutationAsync(InvokeHostAsync<DesignerSessionState>("design/set-bounds-batch",
+				new Dictionary<string, object?> { ["baseVersion"] = v, ["edits"] = edits }, t), t).ConfigureAwait(false);
+		} catch (StreamJsonRpc.RemoteMethodNotFoundException) {
+			return null;
+		}
+	}
+
 	public Task<DesignerSessionState> DeleteElementsAsync(long v, string[] ids, CancellationToken t = default) => TrackMutationAsync(Document.DeleteElementsAsync(v, ids, t), t);
 	public Task<DesignerSessionState> RenameAsync(long v, string id, string name, CancellationToken t = default) => TrackMutationAsync(Document.RenameAsync(v, id, name, t), t);
 	public Task<DesignerSessionState> UndoAsync(long v, CancellationToken t = default) => TrackMutationAsync(Document.UndoAsync(v, t), t);

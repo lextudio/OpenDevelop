@@ -537,6 +537,21 @@ public class DesignSurface : DesignerCanvas
 		return null;
 	}
 
+	/// <summary>For automation: what a press at <paramref name="from"/> dragged by the distance (design units) does when it
+	/// moves an element: the drag's own events, with its snapping. Returns the element pressed, or null when the press would
+	/// draw a rubber band.</summary>
+	public string? DragElement(Point from, double dx, double dy)
+	{
+		var press = scroller.TranslatePoint(DesignToSurfacePoint(from.X, from.Y), this);
+		if (ElementResolver?.Invoke(new Vector2((float)press.X, (float)press.Y)) is not { } name)
+			return null;
+		var delta = (dx * ViewportScale, dy * ViewportScale);
+		SurfaceElementDragStarted?.Invoke(this, (name, ""));
+		SurfaceElementDragDelta?.Invoke(this, delta);
+		SurfaceElementDragCommitted?.Invoke(this, delta);
+		return name;
+	}
+
 	/// <summary>For automation: raises a key press and release on the canvas, so its own key handling runs without the
 	/// operating system's keyboard focus. Returns whether the press was handled.</summary>
 	public bool PressKey(Key key)

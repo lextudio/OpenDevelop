@@ -244,10 +244,32 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		=> AbsoluteElement(id) is { } node && double.IsFinite(dx) && double.IsFinite(dy)
 			&& CommitCanvasDrag(Drag(node, node.X + dx, node.Y + dy, node.Width, node.Height));
 
-	/// <summary>An arrow key moves the selected element where its container lays it out absolutely. Elsewhere the container
-	/// decides the position; a multi-selection stays put, as in a drag, because the host has no edit that moves several at once.</summary>
-	bool NudgeSelected(double dx, double dy)
-		=> selection.SelectedIds.Count == 1 && MoveElement(selection.SelectedIds[0], dx, dy);
+	/// <summary>An arrow key moves the selected elements where their containers lay them out absolutely. If a container
+	/// decides the position of one of them, none moves.</summary>
+	bool NudgeSelected(double dx, double dy) => MoveElements(selection.SelectedIds, dx, dy);
+
+	/// <summary>Moves absolutely laid out elements by the same distance, as one undo step. An element inside another one of
+	/// the list moves with it.</summary>
+	bool MoveElements(IReadOnlyList<string> ids, double dx, double dy)
+	{
+		if (state.Tree == null || host == null || !double.IsFinite(dx) || !double.IsFinite(dy)) return false;
+		var moves = new List<(DesignerElementNode Node, DesignerElementNode Parent)>();
+		if (!Collect(state.Tree, null) || moves.Count == 0) return false;
+		if (moves.Count == 1) return MoveElement(moves[0].Node.Id, dx, dy);
+		var edits = moves.Select(move => new DesignerBoundsEdit {
+			ElementId = move.Node.Id, X = move.Node.X + dx - move.Parent.X, Y = move.Node.Y + dy - move.Parent.Y, Width = -1, Height = -1,
+		}).ToArray();
+		return Mutate(() => host.SetBoundsBatchAsync(state.Version, edits).GetAwaiter().GetResult()
+			?? throw new NotSupportedException("This designer cannot move several elements at once."));
+
+		bool Collect(DesignerElementNode node, DesignerElementNode? parent)
+		{
+			if (!ids.Contains(node.Id)) return node.Children.All(child => Collect(child, node));
+			if (parent == null || node.LayoutMode != DesignerLayoutMode.Absolute) return false;
+			moves.Add((node, parent));
+			return true;
+		}
+	}
 
 	/// <summary>Resizes an absolutely laid out element, through the same bounds edit a committed resize makes.</summary>
 	public bool ResizeElement(string id, double width, double height)
@@ -717,7 +739,11 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		canvasController.SelectionChanged += (_, ids) => { if (!ids.SequenceEqual(selection.SelectedIds)) pads.CommitSelection(ids); };
 		canvasController.ElementPicked += (_, id) => { if (!selection.SelectedIds.Contains(id)) SelectById(id); };
 		canvasController.ElementDragCommitted += (_, drag) => CommitCanvasDrag(drag);
-		canvasController.ElementGroupDragCommitted += (_, _) => canvasController.RestoreSelection(selection.SelectedIds);
+		canvasController.ElementGroupDragCommitted += (_, moves) => {
+			// Every element of a group drag moves by the same distance.
+			if (moves.Count == 0 || !MoveElements(moves.Select(move => move.Name).ToArray(), moves[0].DX, moves[0].DY))
+				canvasController.RestoreSelection(selection.SelectedIds);
+		};
 		canvasController.ContextCommandRequested += (_, command) => {
 			switch (command.Command) {
 				case "delete": DeleteSelected(); break;
