@@ -7986,6 +7986,12 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
     <value>Wybierz proces, który pokazują okna debugera</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Threads.Choose" xml:space="preserve">
+    <value>Wybierz wątek, który pokazują okna debugera</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.CallStack.Choose" xml:space="preserve">
+    <value>Wybierz ramkę stosu, którą pokazują okna debugera</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>Uruchomiony</value>
   </data>

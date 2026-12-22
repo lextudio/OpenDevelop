@@ -96,6 +96,11 @@ namespace Debugger.AddIn
 
 		[Contribution]
 		public static HostContribution Processes { get; } = HostContribution.ToolBarControl(typeof(ProcessComboBox), CommandPlacement.ToolBar("Debug"), order: 200);
+		// Visual Studio's Debug Location toolbar: the thread and the stack frame the debugger windows show.
+		[Contribution]
+		public static HostContribution Threads { get; } = HostContribution.ToolBarControl(typeof(ThreadComboBox), CommandPlacement.ToolBar("Debug"), order: 201);
+		[Contribution]
+		public static HostContribution StackFrames { get; } = HostContribution.ToolBarControl(typeof(StackFrameComboBox), CommandPlacement.ToolBar("Debug"), order: 202);
 
 		// The text editor's context menu.
 		[Contribution]

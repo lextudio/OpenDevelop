@@ -7915,6 +7915,12 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
     <value>A nyomkövetői ablakokban megjelenített folyamat kiválasztása</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Threads.Choose" xml:space="preserve">
+    <value>A nyomkövetői ablakokban megjelenített szál kiválasztása</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.CallStack.Choose" xml:space="preserve">
+    <value>A nyomkövetői ablakokban megjelenített veremkeret kiválasztása</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>Fut</value>
   </data>

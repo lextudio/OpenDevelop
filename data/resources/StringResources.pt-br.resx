@@ -7974,6 +7974,12 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
     <value>Escolha o processo que as janelas do depurador mostram</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Threads.Choose" xml:space="preserve">
+    <value>Escolha o thread que as janelas do depurador mostram</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.CallStack.Choose" xml:space="preserve">
+    <value>Escolha o quadro de pilha que as janelas do depurador mostram</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>Em execução</value>
   </data>

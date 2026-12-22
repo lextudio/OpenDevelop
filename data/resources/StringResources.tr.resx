@@ -8541,6 +8541,12 @@ Bu eklenti askıdayken çalışmayı durduracaklar! Devam etmek istediğinizden 
   <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
     <value>Hata ayıklayıcı pencerelerinin göstereceği işlemi seçin</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Threads.Choose" xml:space="preserve">
+    <value>Hata ayıklayıcı pencerelerinin göstereceği iş parçacığını seçin</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.CallStack.Choose" xml:space="preserve">
+    <value>Hata ayıklayıcı pencerelerinin göstereceği yığın çerçevesini seçin</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>Çalışıyor</value>
   </data>

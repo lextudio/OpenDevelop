@@ -8651,6 +8651,12 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
   <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
     <value>Choisir le processus affiché par les fenêtres du débogueur</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Threads.Choose" xml:space="preserve">
+    <value>Choisir le thread affiché par les fenêtres du débogueur</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.CallStack.Choose" xml:space="preserve">
+    <value>Choisir le frame de pile affiché par les fenêtres du débogueur</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>En cours d'exécution</value>
   </data>

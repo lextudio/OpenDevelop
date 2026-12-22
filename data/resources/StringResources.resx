@@ -6222,6 +6222,12 @@ Shows the full callstack of the error.</comment>
   <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
     <value>Choose the process the debugger windows show</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Threads.Choose" xml:space="preserve">
+    <value>Choose the thread the debugger windows show</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.CallStack.Choose" xml:space="preserve">
+    <value>Choose the stack frame the debugger windows show</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>Running</value>
   </data>

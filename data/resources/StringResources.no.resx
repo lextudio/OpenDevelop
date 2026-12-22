@@ -8216,6 +8216,12 @@ Prosjektet kan ikke åpnes uten oppgradering.</value>
   <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
     <value>Velg prosessen som feilsøkingsvinduene viser</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Threads.Choose" xml:space="preserve">
+    <value>Velg tråden som feilsøkingsvinduene viser</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.CallStack.Choose" xml:space="preserve">
+    <value>Velg stakkrammen som feilsøkingsvinduene viser</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>Kjører</value>
   </data>

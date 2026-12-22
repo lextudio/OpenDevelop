@@ -114,6 +114,38 @@ namespace Debugger.AddIn
 			});
 		}
 
+		[DevFlowAction("od.debug.location-bar", Description = "The Debug toolbar's thread and stack frame lists (Visual Studio's Debug Location): whether each is shown (on the tool bar or in its overflow), its entries and the selected one, read again first; with a thread id or a frame index (0 the innermost; -1 leaves it), that entry is chosen as a click does, and the lists are read once the choice has taken effect")]
+		public static async Task<string> LocationBarAsync(int threadId = 0, int frameIndex = -1)
+		{
+			if (ThreadComboBox.Shown is not { } threads || StackFrameComboBox.Shown is not { } frames)
+				return JsonSerializer.Serialize(new { found = false });
+			await threads.RefreshAsync();
+			await frames.RefreshAsync();
+			if (threadId != 0) {
+				threads.SelectedItem = threads.Items.OfType<ThreadChoice>().FirstOrDefault(i => i.Thread.Id == threadId);
+				for (int i = 0; i < 50 && WindowsDebugger.CurrentThread?.Id != threadId; i++)
+					await Task.Delay(100);
+				await frames.RefreshAsync();
+			}
+			if (frameIndex >= 0 && frameIndex < frames.Items.Count) {
+				var frame = ((FrameChoice)frames.Items[frameIndex]).Frame;
+				frames.SelectedIndex = frameIndex;
+				for (int i = 0; i < 50 && WindowsDebugger.CurrentStackFrame?.Id != frame.Id; i++)
+					await Task.Delay(100);
+			}
+			await threads.RefreshAsync();
+			await frames.RefreshAsync();
+			return JsonSerializer.Serialize(new {
+				found = true,
+				threadsVisible = threads.Visibility == System.Windows.Visibility.Visible, threads = threads.Items.OfType<ThreadChoice>().Select(i => i.Label).ToArray(),
+				selectedThread = (threads.SelectedItem as ThreadChoice)?.Thread.Id ?? 0,
+				framesVisible = frames.Visibility == System.Windows.Visibility.Visible, frames = frames.Items.OfType<FrameChoice>().Select(i => i.Label).ToArray(),
+				selectedFrame = frames.SelectedIndex,
+				currentThread = WindowsDebugger.CurrentThread?.Id ?? 0,
+				currentFile = WindowsDebugger.CurrentStackFrame?.FilePath, currentLine = WindowsDebugger.CurrentStackFrame?.Line ?? 0,
+			});
+		}
+
 		[DevFlowAction("od.debug.locals-pad.set-value", Description = "Type a new value into the Locals window's value cell of a local (its name), as the user does; returns success and the value the debuggee then shows")]
 		public static async Task<string> SetLocalValueAsync(string name, string value)
 			=> JsonSerializer.Serialize(await LocalVarPadViewModel.Instance.SetValueAsync(name, value));

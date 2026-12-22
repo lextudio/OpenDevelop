@@ -7621,6 +7621,12 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
     <value>Alegeți procesul afișat de ferestrele depanatorului</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Threads.Choose" xml:space="preserve">
+    <value>Alegeți firul afișat de ferestrele depanatorului</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.CallStack.Choose" xml:space="preserve">
+    <value>Alegeți cadrul de stivă afișat de ferestrele depanatorului</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>Rulează</value>
   </data>

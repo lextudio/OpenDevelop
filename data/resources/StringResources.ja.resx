@@ -7793,6 +7793,12 @@ SharpDevelop 2 ではリソースのコンパイル方法が異なり、リソ�
   <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
     <value>デバッガー ウィンドウに表示するプロセスを選択</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Threads.Choose" xml:space="preserve">
+    <value>デバッガー ウィンドウに表示するスレッドを選択</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.CallStack.Choose" xml:space="preserve">
+    <value>デバッガー ウィンドウに表示するスタック フレームを選択</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>実行中</value>
   </data>

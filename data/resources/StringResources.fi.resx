@@ -7999,6 +7999,12 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
     <value>Valitse prosessi, jota debugger-ikkunat näyttävät</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Threads.Choose" xml:space="preserve">
+    <value>Valitse säie, jota debugger-ikkunat näyttävät</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.CallStack.Choose" xml:space="preserve">
+    <value>Valitse pinokehys, jota debugger-ikkunat näyttävät</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>Käynnissä</value>
   </data>

@@ -8508,6 +8508,12 @@ Sie funktionieren nicht mehr, solange dieses AddIn angehalten ist! Möchten Sie 
   <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
     <value>Prozess auswählen, den die Debuggerfenster anzeigen</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Threads.Choose" xml:space="preserve">
+    <value>Thread auswählen, den die Debuggerfenster anzeigen</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.CallStack.Choose" xml:space="preserve">
+    <value>Stapelrahmen auswählen, den die Debuggerfenster anzeigen</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>Wird ausgeführt</value>
   </data>

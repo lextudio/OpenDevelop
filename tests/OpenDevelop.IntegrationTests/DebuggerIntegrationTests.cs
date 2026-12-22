@@ -1526,6 +1526,57 @@ public sealed class DebuggerIntegrationTests
     }
 
     [Fact]
+    public async Task DebugLocationLists_ShowTheThreadsAndFrames_AndSwitchTheFrame()
+    {
+        var program = ProgramPath;
+        var stopLine = FindLine(program, "return result;");
+        var callLine = FindLine(program, "var message = ComputeGreeting(\"World\");");
+        await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+        await _app.InvokeAsync("od.open-file", program);
+        await _app.InvokeAsync("od.debug.clear-breakpoints");
+        await _app.InvokeAsync("od.debug.set-breakpoint", program, stopLine);
+        try
+        {
+            var start = await _app.InvokeAsync("od.debug.start", _app.DebugTestProjectPath, true, 45);
+            Assert.True(start.GetProperty("stopped").GetBoolean(), start.ToString());
+            Assert.Equal(stopLine, start.GetProperty("currentLine").GetInt32());
+
+            // Paused in ComputeGreeting: the lists show the program's threads with the current one chosen, and the frames of
+            // that thread, innermost first and chosen.
+            var bar = await _app.InvokeAsync("od.debug.location-bar");
+            Assert.True(bar.GetProperty("found").GetBoolean(), bar.ToString());
+            Assert.True(bar.GetProperty("threadsVisible").GetBoolean(), bar.ToString());
+            Assert.True(bar.GetProperty("framesVisible").GetBoolean(), bar.ToString());
+            Assert.NotEqual(0, bar.GetProperty("selectedThread").GetInt32());
+            Assert.Equal(bar.GetProperty("currentThread").GetInt32(), bar.GetProperty("selectedThread").GetInt32());
+            var frames = bar.GetProperty("frames").EnumerateArray().Select(f => f.GetString()).ToList();
+            Assert.True(frames.Count >= 2, bar.ToString());
+            Assert.Contains("ComputeGreeting", frames[0]);
+            Assert.Contains("Main", frames[1]);
+            Assert.Equal(0, bar.GetProperty("selectedFrame").GetInt32());
+
+            // Choosing the caller's frame shows its line, as a double click in the Call Stack window does.
+            bar = await _app.InvokeAsync("od.debug.location-bar", 0, 1);
+            Assert.Equal(1, bar.GetProperty("selectedFrame").GetInt32());
+            Assert.Equal(callLine, bar.GetProperty("currentLine").GetInt32());
+
+            // While the program runs, neither list is shown.
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+            await _app.InvokeAsync("od.debug.continue");
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                bar = await _app.InvokeAsync("od.debug.location-bar");
+                return !bar.GetProperty("framesVisible").GetBoolean() && !bar.GetProperty("threadsVisible").GetBoolean();
+            }, TimeSpan.FromSeconds(15)), bar.ToString());
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+        }
+    }
+
+    [Fact]
     public async Task AutosPad_ShowsTheVariablesOfTheCurrentAndPreviousStatements()
     {
         var program = ProgramPath;

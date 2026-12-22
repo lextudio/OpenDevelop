@@ -8091,6 +8091,12 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce jazyk
   <data name="MainWindow.Windows.Debug.Processes.Choose" xml:space="preserve">
     <value>Vyberte proces, který zobrazují okna ladicího programu</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Threads.Choose" xml:space="preserve">
+    <value>Vyberte vlákno, které zobrazují okna ladicího programu</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.CallStack.Choose" xml:space="preserve">
+    <value>Vyberte rámec zásobníku, který zobrazují okna ladicího programu</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>Běží</value>
   </data>
