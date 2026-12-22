@@ -523,6 +523,31 @@ public class DesignSurface : DesignerCanvas
 	/// <summary>A marquee drag finished: the rectangle it covered, in design units.</summary>
 	public event EventHandler<Rect>? MarqueeSelectionCommitted;
 
+	void CommitMarquee(Rect design) => MarqueeSelectionCommitted?.Invoke(this, design);
+
+	/// <summary>For automation: what a press at <paramref name="from"/> dragged to <paramref name="to"/> (design units) does
+	/// when it draws a rubber band. Returns the element such a press would drag instead, or null when the band was drawn.</summary>
+	public string? DrawRubberBand(Point from, Point to)
+	{
+		// A press is relative to this control, which has the toolbar above the design area.
+		var press = scroller.TranslatePoint(DesignToSurfacePoint(from.X, from.Y), this);
+		if (ElementResolver?.Invoke(new Vector2((float)press.X, (float)press.Y)) is { } dragged)
+			return dragged;
+		CommitMarquee(new Rect(from, to));
+		return null;
+	}
+
+	/// <summary>For automation: raises a key press and release on the canvas, so its own key handling runs without the
+	/// operating system's keyboard focus. Returns whether the press was handled.</summary>
+	public bool PressKey(Key key)
+	{
+		var source = PresentationSource.FromVisual(this) ?? throw new InvalidOperationException("The design canvas is not on screen.");
+		var down = new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, key) { RoutedEvent = Keyboard.KeyDownEvent };
+		RaiseEvent(down);
+		RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, key) { RoutedEvent = Keyboard.KeyUpEvent });
+		return down.Handled;
+	}
+
 	/// <summary>Replaces the context menu's commands ("-" as the header adds a separator, and
 	/// "Group/Item" places an item in a "Group" submenu). The canvas raises
 	/// <see cref="ContextCommandRequested"/> with the chosen command; a backend lists only what it
@@ -2219,7 +2244,7 @@ public class DesignSurface : DesignerCanvas
 			var viewportNow = CurrentViewport();
 			var (x0, y0) = viewportNow.SurfaceToDesign(marqueeStartContent.X, marqueeStartContent.Y);
 			var (x1, y1) = viewportNow.SurfaceToDesign(end.X, end.Y);
-			MarqueeSelectionCommitted?.Invoke(this, new Rect(new Point(x0, y0), new Point(x1, y1)));
+			CommitMarquee(new Rect(new Point(x0, y0), new Point(x1, y1)));
 			e.Handled = true;
 			return;
 		}

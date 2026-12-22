@@ -39,6 +39,7 @@ public static class ContributedDesignerDevFlowActions
 			hasFrame = view.HasFrame,
 			windowFrame = view.WindowFrame is { } frame ? new { title = frame.Title, style = frame.WindowStyle.ToString() } : null,
 			selectedIds = view.SelectedIds,
+			outlineSelectedId = view.OutlineSelectedId,
 			verbs = view.Verbs.Select(verb => new { verb.Index, verb.Text, verb.Enabled }),
 			designThemes = view.DesignThemes,
 			toolbox = view.ToolboxItems.Select(item => item.TypeName),
@@ -97,13 +98,6 @@ public static class ContributedDesignerDevFlowActions
 	{
 		var view = Require();
 		return Result(view, view.PasteHereAt(x, y));
-	}
-
-	[DevFlowAction("od.designer.press-key", Description = "Press and release a key (a WPF Key name such as Tab, Left or Delete) on the design canvas in process, without needing the keyboard focus; accepted says whether the press was handled")]
-	public static string PressKey(string key)
-	{
-		var view = Require();
-		return Result(view, Enum.TryParse<System.Windows.Input.Key>(key, ignoreCase: true, out var parsed) && view.PressCanvasKey(parsed));
 	}
 
 	[DevFlowAction("od.designer.delete-selected", Description = "Delete the selected elements of the active extension-declared designer")]

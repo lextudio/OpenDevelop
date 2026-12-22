@@ -53,8 +53,10 @@ public sealed class DesignSurfaceController : IDisposable
 		dispatcher = surface.Dispatcher;
 		surface.SurfacePointerPressed += OnSurfacePointerPressed;
 		// What a drag picks up: the element under the pointer, but never the design root - dragging
-		// the page itself means nothing, so a drag there draws a selection marquee instead.
-		surface.ElementResolver = point => ResolveNameAt(point) is { } key && !IsRootKey(key) ? key : null;
+		// the page itself means nothing, so a drag there draws a selection marquee instead. So does a drag on
+		// a layout container that fills the page, unless it is selected: else such a page has no room for one.
+		surface.ElementResolver = point => ResolveNameAt(point) is { } key && !IsRootKey(key)
+			&& (SelectedNames.Contains(key) || !FillsRoot(key)) ? key : null;
 		surface.MarqueeSelectionCommitted += OnMarqueeSelectionCommitted;
 		surface.SurfaceElementDragStarted += OnSurfaceElementDragStarted;
 		surface.SurfaceElementDragDelta += OnSurfaceElementDragDelta;
@@ -552,9 +554,15 @@ public sealed class DesignSurfaceController : IDisposable
 	bool IsRootKey(string key) =>
 		LastSnapshot?.Tree is { } root && string.Equals(KeyOf(root, keying), key, StringComparison.Ordinal);
 
+	bool FillsRoot(string key) =>
+		LastSnapshot?.Tree is { } root && nodesByName.TryGetValue(key, out var node) && node.Children.Count > 0
+			&& node.X <= root.X + 1 && node.Y <= root.Y + 1
+			&& node.X + node.Width >= root.X + root.Width - 1 && node.Y + node.Height >= root.Y + root.Height - 1;
+
 	/// <summary>
 	/// A rubber-band selection: every selectable element (the root excepted) whose bounds intersect
-	/// the marquee, in document order, the first becoming the primary. Resolved against the tree the
+	/// the marquee, in document order, the first becoming the primary. A container the whole marquee
+	/// lies in is where it was drawn, not what it selects. Resolved against the tree the
 	/// canvas already holds - no backend round trip. An empty marquee clears the selection.
 	/// </summary>
 	void OnMarqueeSelectionCommitted(object? sender, Rect marquee)
@@ -566,7 +574,8 @@ public sealed class DesignSurfaceController : IDisposable
 			{
 				if (!ReferenceEquals(node, root) && node.IsVisible && KeyOf(node, keying) is { Length: > 0 } key
 					&& IsSelectable(key) && !matches.Contains(key)
-					&& marquee.IntersectsWith(new Rect(node.X, node.Y, Math.Max(0, node.Width), Math.Max(0, node.Height))))
+					&& new Rect(node.X, node.Y, Math.Max(0, node.Width), Math.Max(0, node.Height)) is var bounds
+					&& marquee.IntersectsWith(bounds) && !bounds.Contains(marquee))
 					matches.Add(key);
 				foreach (var child in node.Children)
 					Walk(child);

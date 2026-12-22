@@ -99,7 +99,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 			() => host?.IsAlive == true && state.CanRedo, RedoCoreAsync,
 			() => selection.SelectedIds.Count > 0 && host?.IsAlive == true, DeleteSelectedCoreAsync);
 		pads = new DesignerPadController(selection, outline.SetRoots, value => properties.SelectedObject = value!, outline.SelectNodeById,
-			node => { selected = node; canvasController?.RestoreSelection(selection.SelectedIds); });
+			node => { selected = node; canvasController?.RestoreSelection(selection.SelectedIds); if (node == null) outline.ClearSelection(); });
 		canvasController = new DesignSurfaceController(canvas, DesignSurfaceKeying.Id);
 		ConfigureCanvas();
 		var grid = new Grid();
@@ -131,6 +131,8 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	// Inspection and driving surface for the od.designer.* DevFlow actions (ContributedDesignerDevFlowActions).
 	public DesignerElementNode? Tree => state.Tree;
 	public IReadOnlyList<string> SelectedIds => selection.SelectedIds;
+	/// <summary>The row the Document Outline shows selected, or null.</summary>
+	public string? OutlineSelectedId => outline.Snapshot().SelectedId;
 	public IReadOnlyList<DesignerVerbInfo> Verbs => verbs;
 	public IReadOnlyList<string> DesignThemes => state.SupportsThemeSwitch ? state.DesignThemes ?? Array.Empty<string>() : Array.Empty<string>();
 	public long Version => state.Version;
@@ -246,17 +248,6 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	/// decides the position; a multi-selection stays put, as in a drag, because the host has no edit that moves several at once.</summary>
 	bool NudgeSelected(double dx, double dy)
 		=> selection.SelectedIds.Count == 1 && MoveElement(selection.SelectedIds[0], dx, dy);
-
-	/// <summary>Raises a key press and release on the canvas, for automation: the canvas's own key handling runs, without
-	/// the operating system's keyboard focus. Returns whether the press was handled.</summary>
-	public bool PressCanvasKey(Key key)
-	{
-		var source = PresentationSource.FromVisual(canvas) ?? throw new InvalidOperationException("The design canvas is not on screen.");
-		var down = new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, key) { RoutedEvent = Keyboard.KeyDownEvent };
-		canvas.RaiseEvent(down);
-		canvas.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, key) { RoutedEvent = Keyboard.KeyUpEvent });
-		return down.Handled;
-	}
 
 	/// <summary>Resizes an absolutely laid out element, through the same bounds edit a committed resize makes.</summary>
 	public bool ResizeElement(string id, double width, double height)
