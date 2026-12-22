@@ -39,6 +39,104 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 		await app.InvokeAsync("od.close-active-view");
 	}
 
+	/// <summary>A rubber band inside a panel that fills the form selects the controls it touches, and Tab, the arrow keys and
+	/// a drag act on that selection. The canvas's own handling runs in process, without the mouse or the keyboard focus.</summary>
+	[Fact]
+	[Trait(RuntimeCell.TraitName, RuntimeCell.LibreWinForms)]
+	public Task CanvasRubberBandAndKeys_ActOnTheControlsInAFullFormPanel_LibreWinForms()
+		=> CanvasRubberBandAndKeysAsync(RuntimeCell.LibreWinForms);
+
+	[Fact(Skip = "The Microsoft designer backends are Windows-only; see AddInTests.MicrosoftDesignerBackendsAvailable.", SkipUnless = nameof(AddInTests.MicrosoftDesignerBackendsAvailable), SkipType = typeof(AddInTests))]
+	[Trait("DesignerBackend", "Microsoft")]
+	[Trait(RuntimeCell.TraitName, RuntimeCell.MicrosoftWinForms)]
+	public Task CanvasRubberBandAndKeys_ActOnTheControlsInAFullFormPanel_MicrosoftWinForms()
+		=> CanvasRubberBandAndKeysAsync(RuntimeCell.MicrosoftWinForms);
+
+	async Task CanvasRubberBandAndKeysAsync(string cell)
+	{
+		static string Button(string name, int x, int y, int tab) => $"""
+			        this.{name} = new System.Windows.Forms.Button();
+			        this.{name}.Location = new System.Drawing.Point({x}, {y});
+			        this.{name}.Name = "{name}";
+			        this.{name}.Size = new System.Drawing.Size(100, 32);
+			        this.{name}.TabIndex = {tab};
+			        this.board.Controls.Add(this.{name});
+
+			""";
+		var directory = await OpenFixture(cell, $$$"""
+			namespace WinFormsSample {
+			partial class Form1 {
+			    private System.Windows.Forms.Panel board;
+			    private System.Windows.Forms.Button first, second, third;
+			    private void InitializeComponent() {
+			        this.board = new System.Windows.Forms.Panel();
+			        this.board.Dock = System.Windows.Forms.DockStyle.Fill;
+			        this.board.Name = "board";
+			        this.board.TabIndex = 0;
+			{{{Button("first", 20, 20, 1)}}}{{{Button("second", 160, 20, 2)}}}{{{Button("third", 20, 120, 3)}}}        this.Controls.Add(this.board);
+			        this.ClientSize = new System.Drawing.Size(420, 260);
+			        this.Name = "Form1";
+			    }
+			}}
+			""");
+		async Task<string> SelectedAsync() => (await app.InvokeAsync("od.forms-designer.status")).GetProperty("selectedComponent").GetString()!;
+		async Task PressAsync(string key)
+		{
+			var pressed = await app.InvokeAsync("od.design-canvas.press-key", key);
+			Assert.True(pressed.GetProperty("accepted").GetBoolean(), key + ": " + pressed);
+		}
+		async Task<(int, int)[]> PositionsAsync()
+		{
+			await app.InvokeAsync("od.file.save", Path.Combine(directory, "Form1.Designer.cs"));
+			await app.InvokeAsync("od.file.save", Path.Combine(directory, "Form1.cs"));
+			var code = await File.ReadAllTextAsync(Path.Combine(directory, "Form1.Designer.cs"));
+			return new[] { "first", "second", "third" }.Select(name => {
+				var match = System.Text.RegularExpressions.Regex.Match(code, name + @"\.Location = new (?:System\.Drawing\.)?Point\((\d+), (\d+)\)");
+				Assert.True(match.Success, code);
+				return (int.Parse(match.Groups[1].Value), int.Parse(match.Groups[2].Value));
+			}).ToArray();
+		}
+
+		// Design units, from the screen bounds the designer reports: "first" is 100 units wide.
+		async Task<(double X, double Y, double Width)> ScreenAsync(string name)
+		{
+			var bounds = await app.InvokeAsync("od.forms-designer.query-control-screen-bounds", name);
+			return (bounds.GetProperty("x").GetDouble(), bounds.GetProperty("y").GetDouble(), bounds.GetProperty("width").GetDouble());
+		}
+		var (form, button) = (await ScreenAsync("Form1"), await ScreenAsync("first"));
+		var scale = button.Width / 100;
+		var (x, y) = ((button.X - form.X) / scale, (button.Y - form.Y) / scale);
+
+		var band = await app.InvokeAsync("od.design-canvas.rubber-band", x - 8, y - 8, x + 250, y + 40);
+		Assert.True(band.GetProperty("accepted").GetBoolean(), band.ToString());
+		Assert.Equal("first", await SelectedAsync());
+		await PressAsync("Right");
+		Assert.Equal(new[] { (21, 20), (161, 20), (20, 120) }, await PositionsAsync());
+
+		// A drag of one of them takes the other along. Snapping may change the distance, not make it differ.
+		var drag = await app.InvokeAsync("od.design-canvas.drag", x + 10, y + 10, 33, 47);
+		Assert.Equal("first", drag.GetProperty("dragged").GetString());
+		var moved = await PositionsAsync();
+		var (dx, dy) = (moved[0].Item1 - 21, moved[0].Item2 - 20);
+		Assert.InRange(dx, 20, 46);
+		Assert.InRange(dy, 34, 60);
+		Assert.Equal(new[] { (21 + dx, 20 + dy), (161 + dx, 20 + dy), (20, 120) }, moved);
+
+		// Tab walks the controls in tab order and selects one of them, however often it is pressed.
+		foreach (var next in new[] { "second", "third", "board", "first" }) {
+			await PressAsync("Tab");
+			Assert.Equal(next, await SelectedAsync());
+		}
+
+		// An edit is saved when the source pane was the active one, too.
+		var shown = await app.InvokeAsync("od.design-canvas.show-source");
+		Assert.DoesNotContain("Designer", shown.GetProperty("activeView").GetString()!);
+		await PressAsync("Right");
+		moved[0].Item1++;
+		Assert.Equal(moved, await PositionsAsync());
+		await app.InvokeAsync("od.close-active-view");
+	}
+
     // The two popup kinds must exercise the same pointer -> focused editor -> key ->
     // property transaction path. Calling set-property here would miss the original bug.
     [Theory]
@@ -179,7 +277,8 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
         finally { Assert.True((await app.ReleasePointerAsync(x, y)).GetProperty("ok").GetBoolean()); }
     }
 
-    async Task OpenFixture(string cell)
+    /// <summary>Opens a copy of the sample with this designer code (null: the menu form) and returns its folder.</summary>
+    async Task<string> OpenFixture(string cell, string? designerCode = null)
     {
         var microsoft = cell == RuntimeCell.MicrosoftWinForms;
         // Never edit the user's Jexus solution or the tracked sample: each test designs a unique
@@ -194,7 +293,7 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
         var sample = Path.GetDirectoryName(app.WinFormsSampleSolutionPath)!;
         foreach (var file in Directory.GetFiles(sample))
             File.Copy(file, Path.Combine(directory, Path.GetFileName(file)));
-        await File.WriteAllTextAsync(Path.Combine(directory, "Form1.Designer.cs"), """
+        await File.WriteAllTextAsync(Path.Combine(directory, "Form1.Designer.cs"), designerCode ?? """
             namespace WinFormsSample {
             partial class Form1 {
                 private System.ComponentModel.IContainer components;
@@ -250,5 +349,6 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
             return status.GetProperty("designerLoaded").GetBoolean();
         }, TimeSpan.FromSeconds(120)), status.ToString());
         RuntimeCell.AssertWinFormsBackend(status, cell);
+        return directory;
     }
 }

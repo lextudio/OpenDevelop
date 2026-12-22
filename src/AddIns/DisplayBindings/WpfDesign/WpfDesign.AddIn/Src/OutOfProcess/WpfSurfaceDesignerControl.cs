@@ -570,6 +570,10 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		/// dirty: every mutation RPC echoes back the caller's own version unchanged.</summary>
 		public event EventHandler<DesignerSessionState>? DocumentChanged;
 
+		/// <summary>Asked on the dispatcher thread before every edit: makes the designer the view that saves the file and
+		/// returns null, or returns why the edit must not be made now.</summary>
+		internal Func<string?>? PrepareEdit { get; set; }
+
 		/// <summary>Raises <see cref="DocumentChanged"/> for a mutation committed by a blocking
 		/// caller outside this class (<c>WpfDesignDevFlowActions.DropToolboxItem</c>).</summary>
 		internal void NotifyDocumentChanged(DesignerSessionState newState) => DocumentChanged?.Invoke(this, newState);
@@ -1773,6 +1777,8 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 				// A notification observer must not poison the serialized tail. Every queue item
 				// reduces its own failures to an outcome so a later edit can always continue.
 				await previous.ConfigureAwait(true);
+				if (PrepareEdit?.Invoke() is { } refusal)
+					throw new InvalidOperationException(refusal);
 				var version = await GetQueuedMutationVersionAsync().ConfigureAwait(true);
 				Interlocked.Increment(ref propertyEditRpcInFlight);
 				DesignerSessionState result;
@@ -1913,6 +1919,9 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		{
 			if (state == null)
 				throw new InvalidOperationException("No document is open - call OpenAsync first.");
+			// An impossible version, as below: the host rejects the edit and nothing changes.
+			if (PrepareEdit?.Invoke() != null)
+				return -1;
 			// Legacy gesture/drop commands are still synchronous. Never send one at the old
 			// version while a Properties-pad request is in flight; the caller can retry after
 			// the queued edit has completed instead of producing a stale host rejection.

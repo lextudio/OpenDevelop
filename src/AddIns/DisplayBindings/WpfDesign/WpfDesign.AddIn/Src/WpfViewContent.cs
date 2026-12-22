@@ -88,6 +88,9 @@ namespace ICSharpCode.WpfDesign.AddIn
 		// side-by-side workbench that is simply focus moving between the panes - and must wait for it
 		// rather than restart it.
 		string? inFlightSourceText;
+		// Whether the host has been given that text: from then on an edit applies to it (see
+		// WpfSurfaceDesignerControl.RequireVersion), before that it would apply to the replaced document.
+		bool inFlightTextSent;
 
 		// Undo/redo: whole-document XAML text snapshot stacks, mirroring
 		// DesignerViewContent's own remoteUndo/remoteRedo pattern for the WinForms designer -
@@ -165,12 +168,12 @@ namespace ICSharpCode.WpfDesign.AddIn
 			_stream.Position = 0;
 
 			if (surfaceControl != null && hasLoadedOnce
-				&& (String.Equals(sourceText, lastLoadedSourceText, StringComparison.Ordinal)
-					// The text the designer itself last produced (what Save wrote) is not an outside
-					// change either: the session already is that document. Reloading it threw away
-					// the undo history, so leaving for the code-behind after a double-click and
-					// coming back lost the very edit the user wanted to undo.
-					|| (wasChangedInDesigner && String.Equals(sourceText, lastKnownGoodXaml, StringComparison.Ordinal))))
+				// The text the designer itself last produced (what Save wrote) is not an outside
+				// change either: the session already is that document. Reloading it threw away
+				// the undo history, so leaving for the code-behind after a double-click and
+				// coming back lost the very edit the user wanted to undo. After an edit the text
+				// first loaded is an outside change, though: the session no longer is that document.
+				&& String.Equals(sourceText, wasChangedInDesigner ? lastKnownGoodXaml : lastLoadedSourceText, StringComparison.Ordinal))
 			{
 				// Nothing changed since the last successful load (e.g. Source -> Design -> Source
 				// without editing) - reuse the live session instead of paying another RPC
@@ -216,6 +219,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			canvas.SetLoading(true, string.Format(ResourceService.GetString("WpfDesign.Status.StartingHost"), WpfSurfaceHostClient.GetBackendName(backend)));
 
 			inFlightSourceText = sourceText;
+			inFlightTextSent = false;
 			_ = LoadDesignerAsync(myGeneration, sourceText, backend);
 		}
 
@@ -291,6 +295,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 					surfaceControl.SelectionChanged += OnSelectionChanged;
 					surfaceControl.RenameRequestedByUser += OnRenameRequested;
 					surfaceControl.DocumentChanged += OnDocumentChanged;
+					surfaceControl.PrepareEdit = TakeOverFile;
 					surfaceControl.EventHandlerBound += OnEventHandlerBound;
 					surfaceControl.UndoRedoRequested += OnUndoRedoRequested;
 					surfaceControl.ImageSourceCandidates = ProjectImageSources;
@@ -299,6 +304,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 
 				var snapshot = CreateSnapshot(++documentVersion);
 				AddInLog.Log.Info($"WPF designer: opening document version={snapshot.Version}");
+				inFlightTextSent = true;
 				var state = hasLoadedOnce
 					? await surfaceControl.UpdateAsync(snapshot)
 					: await surfaceControl.OpenAsync(snapshot);
@@ -703,6 +709,24 @@ namespace ICSharpCode.WpfDesign.AddIn
 			});
 		}
 
+		/// <summary>Makes this the view that saves the file, before an edit. In a split document the source pane may have been
+		/// activated last; it would then save its own text and drop the edit without a word. Returns null, or why the edit must
+		/// not be made: the source had changes, which are being loaded, or the window cannot activate this view.</summary>
+		string? TakeOverFile()
+		{
+			var generation = loadGeneration;
+			if (PrimaryFile.CurrentView is { } current && current != this && WorkbenchWindow is { } window)
+				window.SwitchView(window.ViewContents.IndexOf(this));
+			string? refusal = null;
+			if (PrimaryFile.CurrentView is { } active && active != this)
+				refusal = "The source view is the active one. Activate the designer before editing in it.";
+			else if (generation != loadGeneration || (inFlightSourceText != null && !inFlightTextSent))
+				refusal = "The designer has taken over changes from the source. Please repeat the edit.";
+			if (refusal != null)
+				SD.StatusBar.SetMessage(refusal);
+			return refusal;
+		}
+
 		string FlushCurrentXaml()
 		{
 			var edit = client!.FlushAsync(documentVersion).GetAwaiter().GetResult();
@@ -725,6 +749,8 @@ namespace ICSharpCode.WpfDesign.AddIn
 			public void Undo() => commands.Execute("Undo");
 			bool UndoCore()
 			{
+				if (TakeOverFile() != null)
+					return false;
 				var entry = undoStack.Pop();
 				redoStack.Push(new UndoEntry(lastKnownGoodXaml ?? FlushCurrentXaml(), entry.Companion));
 				RestoreXaml(entry.Xaml);
@@ -735,6 +761,8 @@ namespace ICSharpCode.WpfDesign.AddIn
 			public void Redo() => commands.Execute("Redo");
 			bool RedoCore()
 			{
+				if (TakeOverFile() != null)
+					return false;
 				var entry = redoStack.Pop();
 				undoStack.Push(new UndoEntry(lastKnownGoodXaml ?? FlushCurrentXaml(), entry.Companion));
 				RestoreXaml(entry.Xaml);

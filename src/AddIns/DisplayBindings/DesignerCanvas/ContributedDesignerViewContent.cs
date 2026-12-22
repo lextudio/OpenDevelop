@@ -680,11 +680,28 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		catch (Exception exception) { diagnostic.Text = exception.GetBaseException().Message; commands.Invalidate(); }
 	}
 
+	/// <summary>Makes this the view that saves the file. In a split document the source pane may have been activated last;
+	/// it would then save its own text and drop the designer's edit without a word. False when the edit cannot go ahead:
+	/// the source had changes, which the designer has only now taken over, or the window cannot activate this view.</summary>
+	bool TakeOverFile()
+	{
+		if (designedFile.CurrentView is not { } current || current == this) return true;
+		var version = state.Version;
+		if (WorkbenchWindow is { } window) window.SwitchView(window.ViewContents.IndexOf(this));
+		if (designedFile.CurrentView == this && state.Version == version) return true;
+		diagnostic.Text = designedFile.CurrentView == this
+			? "The designer has taken over changes from the source. Please repeat the edit."
+			: "The source view is the active one. Activate the designer before editing in it.";
+		commands.Invalidate();
+		return false;
+	}
+
 	bool Mutate(Func<DesignerSessionState> action, bool edit = true, string? boundHandler = null)
 	{
 		// Property and canvas callbacks are synchronous. Do not block the dispatcher on a history RPC; reject the
 		// overlapping edit and keep the accepted state.
 		if (commands.IsExecuting) { diagnostic.Text = "A designer command is still running."; return false; }
+		if (edit && !TakeOverFile()) return false;
 		DesignerSessionState result;
 		try { result = action(); }
 		catch (Exception ex) { diagnostic.Text = ex.GetBaseException().Message; commands.Invalidate(); return false; }
@@ -693,6 +710,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 
 	async Task<bool> MutateAsync(Func<Task<DesignerSessionState>> action)
 	{
+		if (!TakeOverFile()) return false;
 		var baseVersion = state.Version;
 		var result = await action().ConfigureAwait(true);
 		// The local state moved while the call was in flight: adopt the host's state only when it is ahead.

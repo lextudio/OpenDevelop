@@ -557,8 +557,13 @@ public class DesignSurface : DesignerCanvas
 	public bool PressKey(Key key)
 	{
 		var source = PresentationSource.FromVisual(this) ?? throw new InvalidOperationException("The design canvas is not on screen.");
-		var down = new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, key) { RoutedEvent = Keyboard.KeyDownEvent };
+		// As for a real key, a preview handler comes first: the WinForms designer handles its keys there.
+		var down = new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, key) { RoutedEvent = Keyboard.PreviewKeyDownEvent };
 		RaiseEvent(down);
+		if (!down.Handled) {
+			down.RoutedEvent = Keyboard.KeyDownEvent;
+			RaiseEvent(down);
+		}
 		RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, key) { RoutedEvent = Keyboard.KeyUpEvent });
 		return down.Handled;
 	}

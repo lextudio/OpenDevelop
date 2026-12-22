@@ -40,6 +40,22 @@ public static class DesignCanvasDevFlowActions
 		return JsonSerializer.Serialize(new { accepted = drags == null, drags, selectedKey = canvas.SelectedKey });
 	}
 
+	[DevFlowAction("od.design-canvas.show-source", Description = "Make the source pane the active view of the active designer document, as a click into it does; when find is given, also replace its first occurrence in the source editor, as typing would")]
+	public static string ShowSource(string find = "", string replace = "")
+	{
+		Require();
+		var window = SD.Workbench.ActiveWorkbenchWindow ?? throw new InvalidOperationException("No document is active.");
+		window.SwitchView(0);
+		if (find.Length > 0) {
+			var document = window.ViewContents[0].GetService<ICSharpCode.SharpDevelop.Editor.ITextEditor>()?.Document
+				?? throw new InvalidOperationException("The document has no source editor.");
+			var offset = document.Text.IndexOf(find, StringComparison.Ordinal);
+			if (offset < 0) throw new InvalidOperationException("Not in the source: " + find);
+			document.Replace(offset, find.Length, replace);
+		}
+		return JsonSerializer.Serialize(new { success = true, activeView = window.ActiveViewContent?.GetType().Name });
+	}
+
 	static DesignSurface Require()
 	{
 		var visible = Application.Current.Windows.OfType<Window>().SelectMany(Surfaces).Where(surface => surface.IsVisible).ToArray();

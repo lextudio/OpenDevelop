@@ -76,6 +76,65 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
 	[Fact]
 	public Task PropertiesPad_EditsExplicitToolBarAndStatusBarItems() => EditExplicitToolBarAndStatusBarItemsThroughPropertiesPad();
 
+	/// <summary>An edit on the canvas is saved when the source pane was the active one, and never overwrites what was typed there.</summary>
+	[Fact]
+	public async Task CanvasEditWhileTheSourcePaneIsActive_IsSavedAndKeepsTypedSource()
+	{
+		var xamlPath = Path.Combine(Path.GetDirectoryName(SampleSolutionPath)!, "MainWindow.xaml");
+		var originalXaml = await File.ReadAllTextAsync(xamlPath);
+		try {
+			await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, """
+			<Window x:Class="sample.MainWindow"
+			        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+			        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			        Width="420" Height="260" Title="Source pane">
+			  <Canvas x:Name="board">
+			    <Button x:Name="first" Canvas.Left="20" Canvas.Top="20" Width="100" Height="32" Content="First" />
+			  </Canvas>
+			</Window>
+			""");
+			Assert.True((await app.ReopenSolutionAsync(SampleSolutionPath)).GetProperty("success").GetBoolean());
+			Assert.True((await app.InvokeAsync("od.open-file", xamlPath)).GetProperty("opened").GetBoolean());
+			async Task SelectFirstAsync()
+			{
+				JsonElement status = default;
+				Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+					status = await app.InvokeAsync("od.wpf-designer.status");
+					return status.GetProperty("active").GetBoolean() && status.GetProperty("designerLoaded").GetBoolean();
+				}, TimeSpan.FromSeconds(90)), status.ToString());
+				var band = await app.InvokeAsync("od.design-canvas.rubber-band", 5, 5, 280, 60);
+				Assert.True(band.GetProperty("accepted").GetBoolean(), band.ToString());
+			}
+			async Task ShowSourceAsync(params object[] change)
+			{
+				var shown = await app.InvokeAsync("od.design-canvas.show-source", change);
+				Assert.NotEqual("WpfViewContent", shown.GetProperty("activeView").GetString());
+			}
+			async Task<string?> LeftAfterRightAsync()
+			{
+				await app.InvokeAsync("od.design-canvas.press-key", "Right");
+				Assert.True((await app.InvokeAsync("od.file.save", xamlPath)).GetProperty("success").GetBoolean());
+				return (string?)System.Xml.Linq.XDocument.Load(xamlPath).Descendants().Single(e => e.Name.LocalName == "Button").Attribute("Canvas.Left");
+			}
+
+			await SelectFirstAsync();
+			await ShowSourceAsync();
+			Assert.Equal("21", await LeftAfterRightAsync());
+
+			// Typed source the designer has not seen: the first key only takes it over, the next one edits it.
+			await ShowSourceAsync("Canvas.Left=\"21\"", "Canvas.Left=\"60\"");
+			Assert.Equal("60", await LeftAfterRightAsync());
+			await SelectFirstAsync();
+			Assert.Equal("61", await LeftAfterRightAsync());
+
+			// Typed back to the text the designer was first loaded with, which is not what it shows now.
+			await ShowSourceAsync("Canvas.Left=\"61\"", "Canvas.Left=\"20\"");
+			Assert.Equal("20", await LeftAfterRightAsync());
+		} finally {
+			await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, originalXaml);
+		}
+	}
+
 	/// <summary>A rubber band over a container that fills the window selects what it touches, and Tab and the arrow keys act on
 	/// that selection. The canvas's own handling runs in process, so neither the mouse nor the keyboard focus is needed.</summary>
 	[Fact]
