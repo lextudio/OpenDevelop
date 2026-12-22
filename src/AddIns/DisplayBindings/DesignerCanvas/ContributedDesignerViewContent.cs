@@ -222,10 +222,11 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	public Task<bool> RedoAsync() => commands.ExecuteAsync(DesignerCommandNames.Redo);
 	public Task<bool> DeleteSelectedAsync() => commands.ExecuteAsync(DesignerCommandNames.Delete);
 
-	/// <summary>Runs a context-menu edit command on the selection: copy, cut, paste, paste-here, duplicate or a move.</summary>
+	/// <summary>Runs a context-menu edit command on the selection: copy, cut, paste, paste-here, duplicate or a move.
+	/// The delete of a cut is only started, as from the menu: waiting for it here would block the dispatcher it completes on.</summary>
 	public bool RunEditCommand(string command) => command switch {
 		"copy" => CopySelection(),
-		"cut" => CopySelection() && commands.ExecuteAsync(DesignerCommandNames.Delete).GetAwaiter().GetResult(),
+		"cut" => CopySelection() && DeleteSelected(),
 		"paste" => PasteIntoSelection(),
 		"paste-here" => PasteHere(),
 		"duplicate" => DuplicateSelection(),
