@@ -50,6 +50,20 @@ public sealed class ThemeControlTemplateTests
 		Assert.Empty(light.Except(dark).OrderBy(k => k));
 	}
 
+	[Theory]
+	[MemberData(nameof(Themes))]
+	public void ASelectionWithoutTheFocusSetsItsTextColorWithItsBackground(string theme)
+	{
+		// The selected row's text is white on the accent colour. The row turns pale when its list loses the focus, and
+		// kept the white text: unreadable in the light theme.
+		XNamespace presentation = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+		var inactive = XDocument.Load(ThemePath(theme)).Descendants(presentation + "MultiTrigger")
+			.Where(t => t.Descendants(presentation + "Condition").Any(c => (string?)c.Attribute("Property") == "Selector.IsSelectionActive")).ToList();
+		Assert.NotEmpty(inactive);
+		Assert.All(inactive, t => Assert.Contains(t.Elements(presentation + "Setter"),
+			setter => (string?)setter.Attribute("Property") == "Foreground" && setter.Attribute("TargetName") == null));
+	}
+
 	static string ThemePath(string theme) =>
 		Path.Combine(ProductCopyrightTests.RepositoryRoot(), "src", "Main", "SharpDevelop", "Themes", $"Theme.{theme}.xaml");
 

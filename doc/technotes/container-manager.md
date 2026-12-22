@@ -38,7 +38,10 @@ daemon over a private protocol.
 5. Build: `container build` for a Containerfile or Dockerfile chosen from the project tree (Project Browser
    context-menu entry is a follow-up; v1 has the pad button and the DevFlow action), output streamed to
    the Output pad category.
-6. Surfaces: the Containers tool window (bottom) and a `Tools > Container Manager...` menu item that shows it.
+6. Surfaces: a tool window each for containers, images, volumes and networks (bottom, as tabs), the container engine (version,
+   service, host, disk usage) and the details of the selection (right), all over one shared `ContainersData`.
+   `Tools > Container Manager...` shows them; until then the IDE only opens Containers. In OpenWharf's layout the engine is in
+   the center, beside the open Dockerfiles and Compose files, and the others are around it.
    The integration suite drives it with the generic `od.extension-tool-window.*` actions; the in-process
    `od.containers.*` DevFlow actions went away with the move to the add-in host.
 
@@ -97,7 +100,7 @@ Open items, all needing a Windows machine:
 ## Layering
 
 ```
-ContainersToolWindow (Remote UI: ContainersData + Views/ContainersView.xaml)      Tools menu command
+ContainerToolWindow, one subclass per window (Remote UI: ContainersData + Views/*View.xaml)      Tools menu command
         |                                                                          |
         +--------------- ContainerService (UI-neutral facade, snapshot + change events)
                                 |

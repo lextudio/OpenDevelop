@@ -378,12 +378,24 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
                     pane.IsVisible = visibleWhenAbsent(pane);
             };
         }
+        // Showing a pane that was hidden puts its tab in front, so what the layout has in front is selected again afterwards.
+        HashSet<string> selected = null;
+        serializer.SelectionRead += contentIds => selected = contentIds;
         serializer.LayoutSerializationCallback += LayoutSerializationCallback;
         try {
             serializer.Deserialize(fileName);
         } finally {
             serializer.LayoutSerializationCallback -= LayoutSerializationCallback;
         }
+        SelectTabs(selected);
+    }
+
+    void SelectTabs(HashSet<string> contentIds)
+    {
+        if (contentIds == null)
+            return;
+        foreach (var anchorable in dockingManager.Layout.Descendents().OfType<LayoutAnchorable>().Where(a => contentIds.Contains(a.ContentId) && !a.IsHidden).ToList())
+            anchorable.IsSelected = true;
     }
 
     /// <summary>
@@ -394,10 +406,14 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
     {
         public event Action<HashSet<string>> LayoutRead;
 
+        /// <summary>The panes that are the selected tab of their group.</summary>
+        public event Action<HashSet<string>> SelectionRead;
+
         protected override void FixupLayout(ISerializableLayoutRoot layout)
         {
             base.FixupLayout(layout);
             LayoutRead?.Invoke(layout.Descendents().OfType<ISerializableLayoutAnchorable>().Select(anchorable => anchorable.ContentId).ToHashSet());
+            SelectionRead?.Invoke(layout.Descendents().OfType<LayoutAnchorable>().Where(anchorable => anchorable.IsSelected).Select(anchorable => anchorable.ContentId).ToHashSet());
         }
     }
 
