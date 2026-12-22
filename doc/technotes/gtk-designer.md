@@ -747,6 +747,12 @@ object-reference, translatable and CSS-related values. Reset removes the XML pro
 default applies. Values are parsed by type before source mutation; invalid text never enters the
 document.
 
+A property whose value is an object is edited as that object's id. The pad suggests the ids of the file that fit the
+property's type (`GtkReferenceTargets`): a property that points at a widget (`mnemonic-widget`) takes widgets of the same
+window, one that places it (`child`, `titlebar`) only top-level widgets, since GTK refuses a widget that has a parent.
+A property that holds its object inline is read-only in the pad. Rename and paste update every such property the
+catalogue knows, not a fixed list.
+
 Signals get a dedicated category. Creating a handler is a Roslyn workspace operation in the user
 class. The `.ui` signal entry is committed only if the handler edit succeeds. BuilderScope/binding
 support varies, so signal hookup must have a Gir.Core fixture proving the exact supported pattern.
