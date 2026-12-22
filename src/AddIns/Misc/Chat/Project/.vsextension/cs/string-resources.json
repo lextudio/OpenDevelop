@@ -123,5 +123,19 @@
   "OpenDevelop.Chat.Options.NoSuggestion": "{0} odpověděl za {1:0.0} s bez návrhu.",
   "OpenDevelop.Chat.Options.Answered": "{0} odpověděl za {1:0.0} s: {2}",
   "OpenDevelop.Chat.Options.Cancelled": "Zrušeno.",
-  "OpenDevelop.Chat.Options.Failed": "{0} selhal po {1:0.0} s: {2}"
+  "OpenDevelop.Chat.Options.Failed": "{0} selhal po {1:0.0} s: {2}",
+
+  "OpenDevelop.Chat.Mcp.Title": "Servery MCP",
+  "OpenDevelop.Chat.Mcp.Hint": "Servery MCP dávají agentům v okně Chat další nástroje. Každý agent dostane servery uvedené zde. Tajný údaj zapište jako ${NAME}, aby se načetl z proměnné prostředí.",
+  "OpenDevelop.Chat.Mcp.Add": "Přidat",
+  "OpenDevelop.Chat.Mcp.Remove": "Odebrat",
+  "OpenDevelop.Chat.Mcp.Enabled": "Povoleno",
+  "OpenDevelop.Chat.Mcp.Name": "Název:",
+  "OpenDevelop.Chat.Mcp.Target": "Příkazový řádek nebo adresa URL:",
+  "OpenDevelop.Chat.Mcp.Variables": "Proměnné prostředí nebo hlavičky HTTP, na každém řádku jedna NAME=value:",
+  "OpenDevelop.Chat.Mcp.BadName": "Použijte jedinečný název z písmen, číslic, - a _. Tato položka se neuloží.",
+  "OpenDevelop.Chat.Mcp.NoTarget": "Zadejte příkazový řádek nebo adresu URL. Tato položka se neuloží.",
+  "OpenDevelop.Chat.Mcp.NoRepositoryFile": "Otevřené řešení nemá soubor .mcp.json. Úložiště v něm může uvést vlastní servery.",
+  "OpenDevelop.Chat.Mcp.Repository": "{0} přidává: {1}",
+  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "{0} se nepoužije, dokud tomuto pracovnímu prostoru neudělíte důvěru."
 }

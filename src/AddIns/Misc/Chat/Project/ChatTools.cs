@@ -7,7 +7,8 @@ using System.Text.Json.Nodes;
 
 namespace OpenDevelop.Chat;
 
-/// <summary>A tool that another extension lets the coding agents call, such as reading a container's log.</summary>
+/// <summary>A tool that another extension lets the coding agents call, such as reading a container's log. It must only read: agents call it
+/// without asking the user.</summary>
 /// <param name="Name">Unique among the extensions' tools: lower-case letters, digits and '_', such as <c>container_logs</c>.</param>
 /// <param name="Description">What it does and when to use it, for the model.</param>
 /// <param name="InputSchema">The JSON Schema of its arguments, an object schema.</param>
@@ -45,15 +46,39 @@ public sealed class ChatAgentContext
 	public const string ServerName = "opendevelop";
 
 	readonly Func<CancellationToken, Task<string?>> instructions;
+	readonly Func<string, CancellationToken, Task<IReadOnlyList<ChatMcpServer>>>? servers;
 
-	public ChatAgentContext(Func<CancellationToken, Task<string?>> instructions, string? mcpUrl)
+	/// <param name="servers">The user's and the repository's MCP servers for a conversation in a folder.</param>
+	public ChatAgentContext(Func<CancellationToken, Task<string?>> instructions, string? mcpUrl, Func<string, CancellationToken, Task<IReadOnlyList<ChatMcpServer>>>? servers = null)
 	{
 		this.instructions = instructions;
+		this.servers = servers;
 		McpUrl = mcpUrl;
 	}
 
 	/// <summary>The MCP server's URL (streamable HTTP), or null when no extension offers tools.</summary>
 	public string? McpUrl { get; }
+
+	/// <summary>
+	/// The MCP servers for the next reply in <paramref name="directory"/>: the IDE's own first, then the user's and the
+	/// repository's. Those that could not be read are left out.
+	/// </summary>
+	public async Task<IReadOnlyList<ChatMcpServer>> GetServersAsync(string directory, CancellationToken cancellationToken)
+	{
+		var result = new List<ChatMcpServer>();
+		if (McpUrl != null)
+			result.Add(new ChatMcpServer(ServerName) { Url = McpUrl });
+		if (servers != null) {
+			try {
+				using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+				limit.CancelAfter(TimeSpan.FromSeconds(10));
+				result.AddRange(await servers(directory, limit.Token).ConfigureAwait(false));
+			} catch (Exception ex) when (!cancellationToken.IsCancellationRequested) {
+				Console.Error.WriteLine("Chat could not read the MCP servers: " + ex.Message);
+			}
+		}
+		return result;
+	}
 
 	/// <summary>The instructions for the next reply; null when there are none or they could not be read in time.</summary>
 	public async Task<string?> GetInstructionsAsync(CancellationToken cancellationToken)
@@ -78,6 +103,13 @@ public sealed class ChatToolServer : IDisposable
 	readonly HttpListener listener = new();
 	readonly IReadOnlyList<IChatToolSource> sources;
 	readonly CancellationTokenSource lifetime = new();
+
+	/// <summary>
+	/// The query of the URL for an agent that has no other way to get the instructions: the server then sends them when the agent
+	/// connects, which it does for every reply.
+	/// </summary>
+	public const string InstructionsQuery = "?instructions=1";
+
 	Dictionary<string, (ChatTool Tool, IChatToolSource Source)>? tools;
 
 	ChatToolServer(IReadOnlyList<IChatToolSource> sources, int port, string secret)
@@ -129,10 +161,10 @@ public sealed class ChatToolServer : IDisposable
 				message = JsonNode.Parse(await reader.ReadToEndAsync().ConfigureAwait(false));
 			JsonNode? answer;
 			if (message is JsonArray batch) {
-				var answers = await Task.WhenAll(batch.OfType<JsonObject>().Select(HandleAsync)).ConfigureAwait(false);
+				var answers = await Task.WhenAll(batch.OfType<JsonObject>().Select(item => HandleAsync(item))).ConfigureAwait(false);
 				answer = new JsonArray(answers.Where(item => item != null).ToArray());
 			} else {
-				answer = message is JsonObject single ? await HandleAsync(single).ConfigureAwait(false) : Error(null, -32600, "Not a JSON-RPC message.");
+				answer = message is JsonObject single ? await HandleAsync(single, context.Request.Url?.Query == InstructionsQuery).ConfigureAwait(false) : Error(null, -32600, "Not a JSON-RPC message.");
 			}
 			if (answer == null || answer is JsonArray { Count: 0 }) {
 				response.StatusCode = 202;
@@ -150,7 +182,7 @@ public sealed class ChatToolServer : IDisposable
 		}
 	}
 
-	internal async Task<JsonNode?> HandleAsync(JsonObject message)
+	internal async Task<JsonNode?> HandleAsync(JsonObject message, bool sendInstructions = false)
 	{
 		var id = message["id"]?.DeepClone();
 		string? method = (string?)message["method"];
@@ -159,11 +191,14 @@ public sealed class ChatToolServer : IDisposable
 		try {
 			switch (method) {
 				case "initialize":
-					return Result(id, new JsonObject {
+					var initialized = new JsonObject {
 						["protocolVersion"] = (string?)message["params"]?["protocolVersion"] ?? "2025-06-18",
 						["capabilities"] = new JsonObject { ["tools"] = new JsonObject() },
 						["serverInfo"] = new JsonObject { ["name"] = ChatAgentContext.ServerName, ["version"] = "1.0" },
-					});
+					};
+					if (sendInstructions && ChatAgentContext.Current is { } agent && await agent.GetInstructionsAsync(lifetime.Token).ConfigureAwait(false) is { } text)
+						initialized["instructions"] = text;
+					return Result(id, initialized);
 				case "ping":
 					return Result(id, new JsonObject());
 				case "tools/list":
@@ -172,6 +207,7 @@ public sealed class ChatToolServer : IDisposable
 							["name"] = entry.Tool.Name,
 							["description"] = entry.Tool.Description,
 							["inputSchema"] = JsonNode.Parse(entry.Tool.InputSchema),
+							["annotations"] = new JsonObject { ["readOnlyHint"] = true },
 						}).ToArray()),
 					});
 				case "tools/call":

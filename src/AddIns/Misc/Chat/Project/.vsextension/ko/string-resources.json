@@ -123,5 +123,19 @@
   "OpenDevelop.Chat.Options.NoSuggestion": "{0}이(가) {1:0.0}초 만에 응답했지만 제안이 없습니다.",
   "OpenDevelop.Chat.Options.Answered": "{0}이(가) {1:0.0}초 만에 응답했습니다: {2}",
   "OpenDevelop.Chat.Options.Cancelled": "취소되었습니다.",
-  "OpenDevelop.Chat.Options.Failed": "{0}이(가) {1:0.0}초 후 실패했습니다: {2}"
+  "OpenDevelop.Chat.Options.Failed": "{0}이(가) {1:0.0}초 후 실패했습니다: {2}",
+
+  "OpenDevelop.Chat.Mcp.Title": "MCP 서버",
+  "OpenDevelop.Chat.Mcp.Hint": "MCP 서버는 채팅 창의 에이전트에 더 많은 도구를 제공합니다. 모든 에이전트가 여기에 나열된 서버를 사용합니다. 비밀을 ${NAME}으로 쓰면 환경 변수에서 읽습니다.",
+  "OpenDevelop.Chat.Mcp.Add": "추가",
+  "OpenDevelop.Chat.Mcp.Remove": "제거",
+  "OpenDevelop.Chat.Mcp.Enabled": "사용",
+  "OpenDevelop.Chat.Mcp.Name": "이름:",
+  "OpenDevelop.Chat.Mcp.Target": "명령줄 또는 URL:",
+  "OpenDevelop.Chat.Mcp.Variables": "환경 변수 또는 HTTP 헤더(한 줄에 NAME=value 하나):",
+  "OpenDevelop.Chat.Mcp.BadName": "문자, 숫자, -, _로 된 고유한 이름을 사용하세요. 이 항목은 저장되지 않습니다.",
+  "OpenDevelop.Chat.Mcp.NoTarget": "명령줄 또는 URL을 입력하세요. 이 항목은 저장되지 않습니다.",
+  "OpenDevelop.Chat.Mcp.NoRepositoryFile": "열린 솔루션에 .mcp.json 파일이 없습니다. 리포지토리는 이 파일에 자체 서버를 나열할 수 있습니다.",
+  "OpenDevelop.Chat.Mcp.Repository": "{0}에서 추가: {1}",
+  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "이 작업 영역을 신뢰할 때까지 {0}은(는) 사용되지 않습니다."
 }

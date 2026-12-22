@@ -123,5 +123,19 @@
   "OpenDevelop.Chat.Options.NoSuggestion": "{0} ответил за {1:0.0} с без подсказки.",
   "OpenDevelop.Chat.Options.Answered": "{0} ответил за {1:0.0} с: {2}",
   "OpenDevelop.Chat.Options.Cancelled": "Отменено.",
-  "OpenDevelop.Chat.Options.Failed": "{0}: ошибка через {1:0.0} с: {2}"
+  "OpenDevelop.Chat.Options.Failed": "{0}: ошибка через {1:0.0} с: {2}",
+
+  "OpenDevelop.Chat.Mcp.Title": "Серверы MCP",
+  "OpenDevelop.Chat.Mcp.Hint": "Серверы MCP дают агентам в окне чата дополнительные инструменты. Каждый агент получает серверы из этого списка. Запишите секрет как ${NAME}, чтобы прочитать его из переменной среды.",
+  "OpenDevelop.Chat.Mcp.Add": "Добавить",
+  "OpenDevelop.Chat.Mcp.Remove": "Удалить",
+  "OpenDevelop.Chat.Mcp.Enabled": "Включен",
+  "OpenDevelop.Chat.Mcp.Name": "Имя:",
+  "OpenDevelop.Chat.Mcp.Target": "Командная строка или URL-адрес:",
+  "OpenDevelop.Chat.Mcp.Variables": "Переменные среды или заголовки HTTP, по одному NAME=value в строке:",
+  "OpenDevelop.Chat.Mcp.BadName": "Используйте уникальное имя из букв, цифр, - и _. Эта запись не сохраняется.",
+  "OpenDevelop.Chat.Mcp.NoTarget": "Введите командную строку или URL-адрес. Эта запись не сохраняется.",
+  "OpenDevelop.Chat.Mcp.NoRepositoryFile": "В открытом решении нет файла .mcp.json. Репозиторий может перечислить в нем собственные серверы.",
+  "OpenDevelop.Chat.Mcp.Repository": "{0} добавляет: {1}",
+  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "{0} не используется, пока вы не доверяете этой рабочей области."
 }

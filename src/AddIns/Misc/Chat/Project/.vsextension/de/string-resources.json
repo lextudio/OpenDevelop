@@ -123,5 +123,19 @@
   "OpenDevelop.Chat.Options.NoSuggestion": "{0} hat in {1:0.0} s ohne Vorschlag geantwortet.",
   "OpenDevelop.Chat.Options.Answered": "{0} hat in {1:0.0} s geantwortet: {2}",
   "OpenDevelop.Chat.Options.Cancelled": "Abgebrochen.",
-  "OpenDevelop.Chat.Options.Failed": "{0} ist nach {1:0.0} s fehlgeschlagen: {2}"
+  "OpenDevelop.Chat.Options.Failed": "{0} ist nach {1:0.0} s fehlgeschlagen: {2}",
+
+  "OpenDevelop.Chat.Mcp.Title": "MCP-Server",
+  "OpenDevelop.Chat.Mcp.Hint": "MCP-Server geben den Agenten im Chatfenster weitere Werkzeuge. Jeder Agent erhält die hier aufgeführten Server. Schreiben Sie ein Geheimnis als ${NAME}, um es aus einer Umgebungsvariablen zu lesen.",
+  "OpenDevelop.Chat.Mcp.Add": "Hinzufügen",
+  "OpenDevelop.Chat.Mcp.Remove": "Entfernen",
+  "OpenDevelop.Chat.Mcp.Enabled": "Aktiviert",
+  "OpenDevelop.Chat.Mcp.Name": "Name:",
+  "OpenDevelop.Chat.Mcp.Target": "Befehlszeile oder URL:",
+  "OpenDevelop.Chat.Mcp.Variables": "Umgebungsvariablen oder HTTP-Header, ein NAME=value pro Zeile:",
+  "OpenDevelop.Chat.Mcp.BadName": "Verwenden Sie einen eindeutigen Namen aus Buchstaben, Ziffern, - und _. Dieser Eintrag wird nicht gespeichert.",
+  "OpenDevelop.Chat.Mcp.NoTarget": "Geben Sie eine Befehlszeile oder URL ein. Dieser Eintrag wird nicht gespeichert.",
+  "OpenDevelop.Chat.Mcp.NoRepositoryFile": "Die geöffnete Projektmappe hat keine .mcp.json-Datei. Ein Repository kann darin eigene Server aufführen.",
+  "OpenDevelop.Chat.Mcp.Repository": "{0} fügt hinzu: {1}",
+  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "{0} wird erst verwendet, wenn Sie diesem Arbeitsbereich vertrauen."
 }

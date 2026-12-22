@@ -123,5 +123,19 @@
   "OpenDevelop.Chat.Options.NoSuggestion": "{0} odpowiedział w {1:0.0} s bez sugestii.",
   "OpenDevelop.Chat.Options.Answered": "{0} odpowiedział w {1:0.0} s: {2}",
   "OpenDevelop.Chat.Options.Cancelled": "Anulowano.",
-  "OpenDevelop.Chat.Options.Failed": "{0} zakończył się błędem po {1:0.0} s: {2}"
+  "OpenDevelop.Chat.Options.Failed": "{0} zakończył się błędem po {1:0.0} s: {2}",
+
+  "OpenDevelop.Chat.Mcp.Title": "Serwery MCP",
+  "OpenDevelop.Chat.Mcp.Hint": "Serwery MCP dają agentom w oknie czatu więcej narzędzi. Każdy agent otrzymuje serwery z tej listy. Zapisz wpis tajny jako ${NAME}, aby odczytać go ze zmiennej środowiskowej.",
+  "OpenDevelop.Chat.Mcp.Add": "Dodaj",
+  "OpenDevelop.Chat.Mcp.Remove": "Usuń",
+  "OpenDevelop.Chat.Mcp.Enabled": "Włączony",
+  "OpenDevelop.Chat.Mcp.Name": "Nazwa:",
+  "OpenDevelop.Chat.Mcp.Target": "Wiersz polecenia lub adres URL:",
+  "OpenDevelop.Chat.Mcp.Variables": "Zmienne środowiskowe lub nagłówki HTTP, po jednym NAME=value w wierszu:",
+  "OpenDevelop.Chat.Mcp.BadName": "Użyj unikatowej nazwy z liter, cyfr, - i _. Ten wpis nie zostanie zapisany.",
+  "OpenDevelop.Chat.Mcp.NoTarget": "Wprowadź wiersz polecenia lub adres URL. Ten wpis nie zostanie zapisany.",
+  "OpenDevelop.Chat.Mcp.NoRepositoryFile": "Otwarte rozwiązanie nie ma pliku .mcp.json. Repozytorium może w nim podać własne serwery.",
+  "OpenDevelop.Chat.Mcp.Repository": "{0} dodaje: {1}",
+  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "Plik {0} nie jest używany, dopóki nie zaufasz temu obszarowi roboczemu."
 }

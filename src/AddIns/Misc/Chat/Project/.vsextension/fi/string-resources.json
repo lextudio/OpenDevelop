@@ -123,5 +123,19 @@
   "OpenDevelop.Chat.Options.NoSuggestion": "{0} vastasi {1:0.0} sekunnissa ilman ehdotusta.",
   "OpenDevelop.Chat.Options.Answered": "{0} vastasi {1:0.0} sekunnissa: {2}",
   "OpenDevelop.Chat.Options.Cancelled": "Peruutettu.",
-  "OpenDevelop.Chat.Options.Failed": "{0} epäonnistui {1:0.0} sekunnin jälkeen: {2}"
+  "OpenDevelop.Chat.Options.Failed": "{0} epäonnistui {1:0.0} sekunnin jälkeen: {2}",
+
+  "OpenDevelop.Chat.Mcp.Title": "MCP-palvelimet",
+  "OpenDevelop.Chat.Mcp.Hint": "MCP-palvelimet antavat keskusteluikkunan agenteille lisää työkaluja. Jokainen agentti saa tässä luetellut palvelimet. Kirjoita salaisuus muodossa ${NAME}, niin se luetaan ympäristömuuttujasta.",
+  "OpenDevelop.Chat.Mcp.Add": "Lisää",
+  "OpenDevelop.Chat.Mcp.Remove": "Poista",
+  "OpenDevelop.Chat.Mcp.Enabled": "Käytössä",
+  "OpenDevelop.Chat.Mcp.Name": "Nimi:",
+  "OpenDevelop.Chat.Mcp.Target": "Komentorivi tai URL-osoite:",
+  "OpenDevelop.Chat.Mcp.Variables": "Ympäristömuuttujat tai HTTP-otsikot, yksi NAME=value riviä kohden:",
+  "OpenDevelop.Chat.Mcp.BadName": "Käytä yksilöllistä nimeä, jossa on kirjaimia, numeroita, - ja _. Tätä kohtaa ei tallenneta.",
+  "OpenDevelop.Chat.Mcp.NoTarget": "Anna komentorivi tai URL-osoite. Tätä kohtaa ei tallenneta.",
+  "OpenDevelop.Chat.Mcp.NoRepositoryFile": "Avoimessa ratkaisussa ei ole .mcp.json-tiedostoa. Säilö voi luetella siinä omat palvelimensa.",
+  "OpenDevelop.Chat.Mcp.Repository": "{0} lisää: {1}",
+  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "Tiedostoa {0} ei käytetä, ennen kuin luotat tähän työtilaan."
 }

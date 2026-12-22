@@ -123,5 +123,19 @@
   "OpenDevelop.Chat.Options.NoSuggestion": "{0} a răspuns în {1:0.0} s fără nicio sugestie.",
   "OpenDevelop.Chat.Options.Answered": "{0} a răspuns în {1:0.0} s: {2}",
   "OpenDevelop.Chat.Options.Cancelled": "Anulat.",
-  "OpenDevelop.Chat.Options.Failed": "{0} a eșuat după {1:0.0} s: {2}"
+  "OpenDevelop.Chat.Options.Failed": "{0} a eșuat după {1:0.0} s: {2}",
+
+  "OpenDevelop.Chat.Mcp.Title": "Servere MCP",
+  "OpenDevelop.Chat.Mcp.Hint": "Serverele MCP oferă mai multe instrumente agenților din fereastra Chat. Fiecare agent primește serverele listate aici. Scrieți un secret ca ${NAME} pentru a-l citi dintr-o variabilă de mediu.",
+  "OpenDevelop.Chat.Mcp.Add": "Adăugare",
+  "OpenDevelop.Chat.Mcp.Remove": "Eliminare",
+  "OpenDevelop.Chat.Mcp.Enabled": "Activat",
+  "OpenDevelop.Chat.Mcp.Name": "Nume:",
+  "OpenDevelop.Chat.Mcp.Target": "Linie de comandă sau URL:",
+  "OpenDevelop.Chat.Mcp.Variables": "Variabile de mediu sau anteturi HTTP, câte un NAME=value pe linie:",
+  "OpenDevelop.Chat.Mcp.BadName": "Folosiți un nume unic din litere, cifre, - și _. Această intrare nu este salvată.",
+  "OpenDevelop.Chat.Mcp.NoTarget": "Introduceți o linie de comandă sau un URL. Această intrare nu este salvată.",
+  "OpenDevelop.Chat.Mcp.NoRepositoryFile": "Soluția deschisă nu are un fișier .mcp.json. Un depozit își poate lista în el propriile servere.",
+  "OpenDevelop.Chat.Mcp.Repository": "{0} adaugă: {1}",
+  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "{0} nu este folosit până când nu acordați încredere acestui spațiu de lucru."
 }

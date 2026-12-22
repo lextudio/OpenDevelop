@@ -123,5 +123,19 @@
   "OpenDevelop.Chat.Options.NoSuggestion": "{0} {1:0.0} mp alatt válaszolt, javaslat nélkül.",
   "OpenDevelop.Chat.Options.Answered": "{0} {1:0.0} mp alatt válaszolt: {2}",
   "OpenDevelop.Chat.Options.Cancelled": "Megszakítva.",
-  "OpenDevelop.Chat.Options.Failed": "{0} sikertelen {1:0.0} mp után: {2}"
+  "OpenDevelop.Chat.Options.Failed": "{0} sikertelen {1:0.0} mp után: {2}",
+
+  "OpenDevelop.Chat.Mcp.Title": "MCP-kiszolgálók",
+  "OpenDevelop.Chat.Mcp.Hint": "Az MCP-kiszolgálók további eszközöket adnak a csevegőablak ügynökeinek. Minden ügynök megkapja az itt felsorolt kiszolgálókat. A titkos adatot ${NAME} alakban írja be, hogy környezeti változóból legyen beolvasva.",
+  "OpenDevelop.Chat.Mcp.Add": "Hozzáadás",
+  "OpenDevelop.Chat.Mcp.Remove": "Eltávolítás",
+  "OpenDevelop.Chat.Mcp.Enabled": "Engedélyezve",
+  "OpenDevelop.Chat.Mcp.Name": "Név:",
+  "OpenDevelop.Chat.Mcp.Target": "Parancssor vagy URL-cím:",
+  "OpenDevelop.Chat.Mcp.Variables": "Környezeti változók vagy HTTP-fejlécek, soronként egy NAME=value:",
+  "OpenDevelop.Chat.Mcp.BadName": "Egyedi nevet használjon betűkből, számjegyekből, - és _ jelekből. Ez a bejegyzés nem lesz mentve.",
+  "OpenDevelop.Chat.Mcp.NoTarget": "Adjon meg egy parancssort vagy URL-címet. Ez a bejegyzés nem lesz mentve.",
+  "OpenDevelop.Chat.Mcp.NoRepositoryFile": "A megnyitott megoldásnak nincs .mcp.json fájlja. Egy adattár ebben sorolhatja fel a saját kiszolgálóit.",
+  "OpenDevelop.Chat.Mcp.Repository": "{0} hozzáadja: {1}",
+  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "A(z) {0} nincs használatban, amíg meg nem bízik ebben a munkaterületben."
 }

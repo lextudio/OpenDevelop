@@ -123,5 +123,19 @@
   "OpenDevelop.Chat.Options.NoSuggestion": "{0} svarte på {1:0.0} s uten forslag.",
   "OpenDevelop.Chat.Options.Answered": "{0} svarte på {1:0.0} s: {2}",
   "OpenDevelop.Chat.Options.Cancelled": "Avbrutt.",
-  "OpenDevelop.Chat.Options.Failed": "{0} mislyktes etter {1:0.0} s: {2}"
+  "OpenDevelop.Chat.Options.Failed": "{0} mislyktes etter {1:0.0} s: {2}",
+
+  "OpenDevelop.Chat.Mcp.Title": "MCP-servere",
+  "OpenDevelop.Chat.Mcp.Hint": "MCP-servere gir agentene i chattevinduet flere verktøy. Alle agenter får serverne i denne listen. Skriv en hemmelighet som ${NAME} for å lese den fra en miljøvariabel.",
+  "OpenDevelop.Chat.Mcp.Add": "Legg til",
+  "OpenDevelop.Chat.Mcp.Remove": "Fjern",
+  "OpenDevelop.Chat.Mcp.Enabled": "Aktivert",
+  "OpenDevelop.Chat.Mcp.Name": "Navn:",
+  "OpenDevelop.Chat.Mcp.Target": "Kommandolinje eller URL:",
+  "OpenDevelop.Chat.Mcp.Variables": "Miljøvariabler eller HTTP-hoder, én NAME=value per linje:",
+  "OpenDevelop.Chat.Mcp.BadName": "Bruk et unikt navn med bokstaver, sifre, - og _. Oppføringen lagres ikke.",
+  "OpenDevelop.Chat.Mcp.NoTarget": "Skriv inn en kommandolinje eller URL. Oppføringen lagres ikke.",
+  "OpenDevelop.Chat.Mcp.NoRepositoryFile": "Den åpne løsningen har ingen .mcp.json-fil. Et repositorium kan føre opp egne servere i den.",
+  "OpenDevelop.Chat.Mcp.Repository": "{0} legger til: {1}",
+  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "{0} brukes ikke før du stoler på dette arbeidsområdet."
 }

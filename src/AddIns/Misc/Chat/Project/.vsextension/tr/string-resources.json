@@ -123,5 +123,19 @@
   "OpenDevelop.Chat.Options.NoSuggestion": "{0}, {1:0.0} sn içinde öneri olmadan yanıt verdi.",
   "OpenDevelop.Chat.Options.Answered": "{0}, {1:0.0} sn içinde yanıt verdi: {2}",
   "OpenDevelop.Chat.Options.Cancelled": "İptal edildi.",
-  "OpenDevelop.Chat.Options.Failed": "{0}, {1:0.0} sn sonra başarısız oldu: {2}"
+  "OpenDevelop.Chat.Options.Failed": "{0}, {1:0.0} sn sonra başarısız oldu: {2}",
+
+  "OpenDevelop.Chat.Mcp.Title": "MCP Sunucuları",
+  "OpenDevelop.Chat.Mcp.Hint": "MCP sunucuları, Sohbet penceresindeki aracılara daha fazla araç sağlar. Her aracı burada listelenen sunucuları alır. Gizli bir değeri ortam değişkeninden okumak için ${NAME} olarak yazın.",
+  "OpenDevelop.Chat.Mcp.Add": "Ekle",
+  "OpenDevelop.Chat.Mcp.Remove": "Kaldır",
+  "OpenDevelop.Chat.Mcp.Enabled": "Etkin",
+  "OpenDevelop.Chat.Mcp.Name": "Ad:",
+  "OpenDevelop.Chat.Mcp.Target": "Komut satırı veya URL:",
+  "OpenDevelop.Chat.Mcp.Variables": "Ortam değişkenleri veya HTTP üst bilgileri, her satırda bir NAME=value:",
+  "OpenDevelop.Chat.Mcp.BadName": "Harf, rakam, - ve _ içeren benzersiz bir ad kullanın. Bu giriş kaydedilmez.",
+  "OpenDevelop.Chat.Mcp.NoTarget": "Bir komut satırı veya URL girin. Bu giriş kaydedilmez.",
+  "OpenDevelop.Chat.Mcp.NoRepositoryFile": "Açık çözümde .mcp.json dosyası yok. Bir depo kendi sunucularını bu dosyada listeleyebilir.",
+  "OpenDevelop.Chat.Mcp.Repository": "{0} şunları ekliyor: {1}",
+  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "Bu çalışma alanına güvenene kadar {0} kullanılmaz."
 }

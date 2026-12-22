@@ -123,5 +123,19 @@
   "OpenDevelop.Chat.Options.NoSuggestion": "{0} respondeu em {1:0.0} s sem sugestão.",
   "OpenDevelop.Chat.Options.Answered": "{0} respondeu em {1:0.0} s: {2}",
   "OpenDevelop.Chat.Options.Cancelled": "Cancelado.",
-  "OpenDevelop.Chat.Options.Failed": "{0} falhou após {1:0.0} s: {2}"
+  "OpenDevelop.Chat.Options.Failed": "{0} falhou após {1:0.0} s: {2}",
+
+  "OpenDevelop.Chat.Mcp.Title": "Servidores MCP",
+  "OpenDevelop.Chat.Mcp.Hint": "Os servidores MCP dão mais ferramentas aos agentes da janela Chat. Todos os agentes recebem os servidores listados aqui. Escreva um segredo como ${NAME} para lê-lo de uma variável de ambiente.",
+  "OpenDevelop.Chat.Mcp.Add": "Adicionar",
+  "OpenDevelop.Chat.Mcp.Remove": "Remover",
+  "OpenDevelop.Chat.Mcp.Enabled": "Habilitado",
+  "OpenDevelop.Chat.Mcp.Name": "Nome:",
+  "OpenDevelop.Chat.Mcp.Target": "Linha de comando ou URL:",
+  "OpenDevelop.Chat.Mcp.Variables": "Variáveis de ambiente ou cabeçalhos HTTP, um NAME=value por linha:",
+  "OpenDevelop.Chat.Mcp.BadName": "Use um nome exclusivo com letras, dígitos, - e _. Esta entrada não é salva.",
+  "OpenDevelop.Chat.Mcp.NoTarget": "Insira uma linha de comando ou uma URL. Esta entrada não é salva.",
+  "OpenDevelop.Chat.Mcp.NoRepositoryFile": "A solução aberta não tem um arquivo .mcp.json. Um repositório pode listar nele seus próprios servidores.",
+  "OpenDevelop.Chat.Mcp.Repository": "{0} adiciona: {1}",
+  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "{0} não é usado até que você confie neste workspace."
 }

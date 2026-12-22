@@ -61,19 +61,32 @@ internal sealed class AcpClient : AgentRpcClient
 		return RequestAsync("session/list", parameters, cancellationToken);
 	}
 
+	/// <summary>The MCP servers the next opened session gets; an agent that has no HTTP transport gets only the programs.</summary>
+	public IReadOnlyList<ChatMcpServer> McpServers { get; set; } = Array.Empty<ChatMcpServer>();
+
+	object[] McpServerList()
+	{
+		bool http = IsTrue(Property(Property(capabilities, "mcpCapabilities"), "http"));
+		return McpServers.Where(server => server.Url == null || http).Select(server => server.Url != null
+			? (object)new { type = "http", name = server.Name, url = server.Url, headers = Pairs(server.Headers) }
+			: new { name = server.Name, command = server.Command, args = server.Arguments, env = Pairs(server.Environment) }).ToArray();
+
+		static object[] Pairs(IReadOnlyDictionary<string, string> pairs) => pairs.Select(pair => (object)new { name = pair.Key, value = pair.Value }).ToArray();
+	}
+
 	public Task<JsonElement> NewSessionAsync(string workingDirectory, CancellationToken cancellationToken)
-		=> RequestAsync("session/new", new { cwd = Path.GetFullPath(workingDirectory), mcpServers = Array.Empty<object>() }, cancellationToken);
+		=> RequestAsync("session/new", new { cwd = Path.GetFullPath(workingDirectory), mcpServers = McpServerList() }, cancellationToken);
 
 	/// <summary>Opens a session; its whole conversation comes as updates before this returns.</summary>
 	public Task<JsonElement> LoadSessionAsync(string sessionId, string workingDirectory, CancellationToken cancellationToken)
 		=> IsTrue(Property(capabilities, "loadSession"))
-			? RequestAsync("session/load", new { sessionId, cwd = Path.GetFullPath(workingDirectory), mcpServers = Array.Empty<object>() }, cancellationToken)
+			? RequestAsync("session/load", new { sessionId, cwd = Path.GetFullPath(workingDirectory), mcpServers = McpServerList() }, cancellationToken)
 			: throw new NotSupportedException(name + " cannot open an earlier session.");
 
 	/// <summary>Opens a session without its conversation, when the agent can.</summary>
 	public Task<JsonElement> ResumeSessionAsync(string sessionId, string workingDirectory, CancellationToken cancellationToken)
 		=> Has("resume")
-			? RequestAsync("session/resume", new { sessionId, cwd = Path.GetFullPath(workingDirectory), mcpServers = Array.Empty<object>() }, cancellationToken)
+			? RequestAsync("session/resume", new { sessionId, cwd = Path.GetFullPath(workingDirectory), mcpServers = McpServerList() }, cancellationToken)
 			: LoadSessionAsync(sessionId, workingDirectory, cancellationToken);
 
 	public Task<JsonElement> SetOptionAsync(string sessionId, string configId, string value, CancellationToken cancellationToken)

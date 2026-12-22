@@ -10,7 +10,7 @@ using OpenDevelop.Chat.Sessions;
 
 namespace OpenDevelop.Chat.Providers;
 
-public sealed class ClaudeCodeSessionProvider : IChatSessionProvider, IChatStreamingSessionProvider, IChatInlineCompletionProvider, IChatTextProvider, IChatSteeringProvider, IChatModelProvider
+public sealed class ClaudeCodeSessionProvider : IChatSessionProvider, IChatStreamingSessionProvider, IChatInlineCompletionProvider, IChatTextProvider, IChatSteeringProvider, IChatModelProvider, IChatSessionCreator
 {
 	/// <summary>The aliases <c>--model</c> documents, for a CLI that does not answer <see cref="ListModelsAsync"/>'s question.</summary>
 	static readonly IReadOnlyList<ChatModelChoice> ModelAliases = new[] {
@@ -205,7 +205,7 @@ public sealed class ClaudeCodeSessionProvider : IChatSessionProvider, IChatStrea
 		ArgumentNullException.ThrowIfNull(query);
 		var projectsRoot = Path.Combine(configDirectory, "projects");
 		if (!Directory.Exists(projectsRoot))
-			return Task.FromResult<IReadOnlyList<ChatSessionSummary>>(Array.Empty<ChatSessionSummary>());
+			return Task.FromResult(drafts.With(Array.Empty<ChatSessionSummary>(), query));
 
 		var workspace = Path.GetFullPath(query.WorkspaceDirectory);
 		var sessions = new List<ChatSessionSummary>();
@@ -220,15 +220,17 @@ public sealed class ClaudeCodeSessionProvider : IChatSessionProvider, IChatStrea
 				sessions.Add(summary);
 			}
 		}
-		return Task.FromResult<IReadOnlyList<ChatSessionSummary>>(
-			sessions.OrderByDescending(session => session.UpdatedAt).ToArray());
+		return Task.FromResult(drafts.With(sessions.OrderByDescending(session => session.UpdatedAt).ToArray(), query));
 	}
 
 	public Task<ChatTranscript> LoadTranscriptAsync(ChatSessionReference session, CancellationToken cancellationToken = default)
 	{
 		ValidateSession(session);
-		var file = FindSessionFile(session.SessionId)
-			?? throw new FileNotFoundException($"Claude Code session '{session.SessionId}' was not found.");
+		var file = FindSessionFile(session.SessionId);
+		if (file == null && drafts.Transcript(session.SessionId) is { } empty)
+			return Task.FromResult(empty);
+		if (file == null)
+			throw new FileNotFoundException($"Claude Code session '{session.SessionId}' was not found.");
 		return Task.FromResult(ParseTranscript(file, session));
 	}
 
@@ -239,7 +241,7 @@ public sealed class ClaudeCodeSessionProvider : IChatSessionProvider, IChatStrea
 			throw new ArgumentException("A prompt is required.", nameof(prompt));
 		await ChatProcessRunner.RunAsync(
 			executable,
-			WithModel("--print", "--resume", session.SessionId, "--output-format", "json", prompt),
+			WithModel("--print", SessionOption(session.SessionId), session.SessionId, "--output-format", "json", prompt),
 			session.WorkspaceDirectory,
 			TimeSpan.FromMinutes(10),
 			cancellationToken).ConfigureAwait(false);
@@ -255,31 +257,42 @@ public sealed class ClaudeCodeSessionProvider : IChatSessionProvider, IChatStrea
 		if (string.IsNullOrWhiteSpace(prompt))
 			throw new ArgumentException("A prompt is required.", nameof(prompt));
 
-		// Claude Code's print mode has no interactive approval prompt; the CLI applies its own
-		// permission mode, so this provider never asks the pad for a decision.
-		_ = permissionHandler;
 		var state = new ClaudeStreamState();
 		var completed = false;
 		var reply = new RunningReply(session.SessionId);
+		var asking = new List<Task>();
+		var questions = new Dictionary<string, CancellationTokenSource>(StringComparer.Ordinal);
+		using var configuration = await ClaudeRunConfiguration.CreateAsync(session.WorkspaceDirectory, SupportsPromptSnapshotAsync, cancellationToken).ConfigureAwait(false);
 		running = reply;
+		using var asked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 		try {
 			// With its messages on stdin, the CLI takes more of them while it works.
 			await foreach (var line in ChatStreamingProcess.StreamLinesAsync(
 				executable,
 				WithModel(
 					"--print",
-					"--resume", session.SessionId,
+					SessionOption(session.SessionId), session.SessionId,
 					"--input-format", "stream-json",
 					"--output-format", "stream-json",
 					"--replay-user-messages",
 					"--include-partial-messages",
-					"--verbose"),
+					"--verbose",
+					// What its permission mode does not settle, it asks here instead of refusing it.
+					"--permission-prompt-tool", "stdio").Concat(configuration.Arguments),
 				session.WorkspaceDirectory,
 				TimeSpan.FromMinutes(10),
 				cancellationToken,
 				reply.Input,
 				UserMessage(prompt, Guid.NewGuid().ToString("D"))).ConfigureAwait(false)) {
 				reply.Acknowledge(line);
+				if (ParsePermissionRequest(line) is { } request) {
+					// Not awaited: the CLI goes on writing, and may withdraw the request, while the user decides.
+					var question = questions[request.Request.RequestId] = CancellationTokenSource.CreateLinkedTokenSource(asked.Token);
+					asking.Add(AnswerPermissionAsync(reply.Input, request, permissionHandler, question.Token));
+					continue;
+				}
+				if (ParseWithdrawnRequest(line) is { } withdrawn && questions.TryGetValue(withdrawn, out var open))
+					open.Cancel();
 				foreach (var item in ParseStreamLine(line, state)) {
 					if (item.Kind == ChatStreamEventKind.Completed) {
 						// A message sent just before the end is not in this answer: the CLI goes on with it by itself.
@@ -293,13 +306,156 @@ public sealed class ClaudeCodeSessionProvider : IChatSessionProvider, IChatStrea
 				}
 			}
 		} finally {
+			asked.Cancel();
 			reply.End();
 			Interlocked.CompareExchange(ref running, null, reply);
+			await Task.WhenAll(asking).ConfigureAwait(false);
+			foreach (var question in questions.Values)
+				question.Dispose();
 		}
 		// The final result event is the normal terminator; synthesizing it here keeps the
 		// stream contract when a CLI build truncates the last line.
 		if (!completed)
 			yield return new ChatStreamEvent(ChatStreamEventKind.Completed);
+	}
+
+	readonly ChatDrafts drafts = new();
+
+	/// <inheritdoc/>
+	public Task<ChatSessionSummary> CreateSessionAsync(string workspaceDirectory, CancellationToken cancellationToken = default)
+		=> Task.FromResult(drafts.Add(ProviderId, Guid.NewGuid().ToString("D"), workspaceDirectory));
+
+	/// <summary>Goes on with a session, or starts the one a draft stands for: Claude Code saves it with its first message.</summary>
+	string SessionOption(string sessionId) => drafts.Contains(sessionId) && FindSessionFile(sessionId) == null ? "--session-id" : "--resume";
+
+	bool? supportsPromptSnapshot;
+
+	/// <summary>
+	/// Whether this CLI records a conversation's system prompt and has the option not to. With the record, a later message would
+	/// still tell the agent what was open in the IDE at the first one.
+	/// </summary>
+	async Task<bool> SupportsPromptSnapshotAsync(CancellationToken cancellationToken)
+	{
+		if (supportsPromptSnapshot is { } known)
+			return known;
+		try {
+			string help = await ChatProcessRunner.RunAsync(executable, new[] { "--help" }, Environment.CurrentDirectory, TimeSpan.FromSeconds(10), cancellationToken).ConfigureAwait(false);
+			supportsPromptSnapshot = help.Contains("--system-prompt-snapshot", StringComparison.Ordinal);
+			return supportsPromptSnapshot.Value;
+		} catch (Exception ex) when (ex is InvalidOperationException or TimeoutException) {
+			return false;
+		}
+	}
+
+	/// <summary>
+	/// The options that give a run the IDE's instructions and the MCP servers. The servers go through a file only the user can
+	/// read, as a command line is visible to every user of the machine and the servers have secrets.
+	/// </summary>
+	sealed class ClaudeRunConfiguration : IDisposable
+	{
+		DirectoryInfo? directory;
+
+		public IReadOnlyList<string> Arguments { get; private set; } = Array.Empty<string>();
+
+		public static async Task<ClaudeRunConfiguration> CreateAsync(string workspaceDirectory, Func<CancellationToken, Task<bool>> supportsPromptSnapshot, CancellationToken cancellationToken)
+		{
+			var result = new ClaudeRunConfiguration();
+			if (ChatAgentContext.Current is not { } context)
+				return result;
+			var arguments = new List<string>();
+			// Claude Code reads the repository's file itself, and knows which of its servers the user has turned off.
+			var servers = (await context.GetServersAsync(workspaceDirectory, cancellationToken).ConfigureAwait(false)).Where(server => !server.IsFromRepository).ToArray();
+			if (await context.GetInstructionsAsync(cancellationToken).ConfigureAwait(false) is { } instructions) {
+				arguments.AddRange(new[] { "--append-system-prompt", instructions });
+				if (await supportsPromptSnapshot(cancellationToken).ConfigureAwait(false))
+					arguments.AddRange(new[] { "--system-prompt-snapshot", "off" });
+			}
+			if (servers.Length > 0) {
+				result.directory = Directory.CreateTempSubdirectory("od-chat-"); // 0700 on Unix
+				try {
+					string file = Path.Combine(result.directory.FullName, "mcp.json");
+					await File.WriteAllTextAsync(file, ChatMcpServers.Write(servers), cancellationToken).ConfigureAwait(false);
+					arguments.AddRange(new[] { "--mcp-config", file });
+				} catch {
+					result.Dispose();
+					throw;
+				}
+				// The IDE's tools only read. Those of the other servers ask, unless the user's settings allow them.
+				if (servers.Any(server => server.Name == ChatAgentContext.ServerName))
+					arguments.AddRange(new[] { "--allowedTools", "mcp__" + ChatAgentContext.ServerName });
+			}
+			result.Arguments = arguments;
+			return result;
+		}
+
+		public void Dispose()
+		{
+			try {
+				directory?.Delete(recursive: true);
+			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+			}
+			directory = null;
+		}
+	}
+
+	/// <summary>A tool that Claude Code asks the user about, with the input to give back when it may run.</summary>
+	internal sealed record ClaudePermissionRequest(ChatPermissionRequest Request, string Input);
+
+	internal static ClaudePermissionRequest? ParsePermissionRequest(string line)
+	{
+		if (!line.Contains("\"can_use_tool\"", StringComparison.Ordinal))
+			return null;
+		using var document = ParseLine(line);
+		if (document == null || GetString(document.RootElement, "type") != "control_request" || GetString(document.RootElement, "request_id") is not { } id)
+			return null;
+		var request = GetProperty(document.RootElement, "request");
+		if (GetString(request, "subtype") != "can_use_tool")
+			return null;
+		string tool = GetString(request, "tool_name") ?? "tool";
+		var input = GetProperty(request, "input");
+		string raw = input.ValueKind == JsonValueKind.Object ? input.GetRawText() : "{}";
+		return new ClaudePermissionRequest(new ChatPermissionRequest(
+			id,
+			tool is "Edit" or "MultiEdit" or "Write" or "NotebookEdit" ? ChatPermissionKind.FileChange : ChatPermissionKind.Command,
+			tool,
+			// All of it: the user decides on what is shown.
+			tool == "Bash" ? GetString(input, "command") ?? raw : raw,
+			GetString(request, "description")), raw);
+	}
+
+	/// <summary>The id of a request that Claude Code no longer needs an answer to.</summary>
+	static string? ParseWithdrawnRequest(string line)
+	{
+		if (!line.Contains("\"control_cancel_request\"", StringComparison.Ordinal))
+			return null;
+		using var document = ParseLine(line);
+		return document != null && GetString(document.RootElement, "type") == "control_cancel_request" ? GetString(document.RootElement, "request_id") : null;
+	}
+
+	static async Task AnswerPermissionAsync(
+		ChatProcessInput output,
+		ClaudePermissionRequest request,
+		Func<ChatPermissionRequest, CancellationToken, Task<ChatPermissionDecision>>? handler,
+		CancellationToken cancellationToken)
+	{
+		var decision = ChatPermissionDecision.Deny;
+		try {
+			if (handler != null)
+				decision = await handler(request.Request, cancellationToken).ConfigureAwait(false);
+		} catch (Exception ex) {
+			Console.Error.WriteLine("Chat permission request: " + ex.Message);
+		}
+		if (!cancellationToken.IsCancellationRequested)
+			await output.WriteLineAsync(PermissionAnswer(request, decision)).ConfigureAwait(false);
+	}
+
+	internal static string PermissionAnswer(ClaudePermissionRequest request, ChatPermissionDecision decision)
+	{
+		using var input = JsonDocument.Parse(request.Input);
+		object answer = decision == ChatPermissionDecision.Allow
+			? new { behavior = "allow", updatedInput = input.RootElement }
+			: new { behavior = "deny", message = "The user did not allow this." };
+		return JsonSerializer.Serialize(new { type = "control_response", response = new { subtype = "success", request_id = request.Request.RequestId, response = answer } });
 	}
 
 	RunningReply? running;

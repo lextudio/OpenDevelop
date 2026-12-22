@@ -40,7 +40,7 @@ and the provider project id.
 - Sends a prompt to the selected session through the provider's non-interactive CLI and
   shows the reply as it arrives, then refreshes the session list and transcript. Ctrl+Enter sends from the prompt box.
 - Takes messages while the agent works (see "Messages while the agent works").
-- Surfaces Codex command and file-change approval requests in the live panel and waits for
+- Surfaces the approval requests of Codex and Claude Code in the live panel and waits for
   Allow or Deny; a request the pad cannot show is refused, never granted silently.
 - Copies the complete transcript as Markdown, including tool inputs and outputs.
 - Copies a single message as Markdown from its Copy button.
@@ -51,15 +51,16 @@ Streaming uses each provider's own event output: Claude Code's
 `run --format json` parts, and Codex app-server `turn/start` notifications
 (`item/agentMessage/delta`). The pad shows a live reply panel until the turn finishes,
 with a collapsible Thinking section for reasoning deltas and a compact tool-activity list;
-the final formatted transcript is reloaded from the provider. New conversations still
-start the provider's own interactive CLI in the integrated Terminal.
+the final formatted transcript is reloaded from the provider. A new conversation starts in the
+window.
 
 Codex app-server can pause a turn on `item/commandExecution/requestApproval` or
 `item/fileChange/requestApproval`. The provider forwards the command (or grant root) and
 reason to the pad, which shows Allow and Deny and returns the user's decision to the
 server; with no handler, or for an unknown request method, the answer is always a denial.
-Claude Code print mode and `opencode run` apply their own permission policy, so they do
-not raise these requests.
+Claude Code asks the same way through `--permission-prompt-tool stdio`: what the user's own permission settings neither
+allow nor deny comes as a `can_use_tool` control request on stdout, and the answer goes to its stdin. `opencode run`
+applies its own permission policy and raises no requests.
 
 ## Text generation for other add-ins
 
@@ -191,9 +192,49 @@ that throws or takes over two minutes is answered as an error. The instructions 
 solution's, or else the process's working folder unless that is a filesystem root or inside the application, or else
 `<local application data>/<product>/Chat`.
 
-Only Codex receives them so far (`developerInstructions` and `config.mcp_servers` of `thread/start` and `thread/resume`).
-Codex saves a thread with its first turn, so New starts a draft conversation in the window, under an id of its own; its first
-message starts the thread, and the window keeps the draft's id for this run of the IDE.
+A tool must only read: Claude Code gets the IDE's tools as allowed, so it calls them without asking.
+
+In the IDE itself, these tools are offered:
+
+| Add-in | Tools |
+|---|---|
+| Shell | `active_document`, `open_documents` (with unsaved changes), `error_list`, `solution_info` |
+| Debugger | `debug_state`, `debug_variables` |
+| Unit Testing | `test_results` |
+
+## MCP servers
+
+The agents also get the user's own MCP servers and the repository's:
+
+- **Tools > Options > Tools > MCP Servers** has the user's list, once for all agents. A server is a command line or an
+  HTTP(S) URL, with environment variables or headers.
+- **`.mcp.json`** in the solution's folder or above it, up to the repository's root, is the file Claude Code and other tools
+  share. It is used only when the user trusts the workspace, as its servers are programs, and only for conversations in the
+  solution's folder. The nearest file wins for a name used twice, and a repository's server wins over the user's.
+
+`${NAME}` and `${NAME:-default}` are replaced from the IDE's environment, so a secret need not be in either place. A server
+whose variable is not set is left out. Names have letters, digits, `-` and `_`; `opendevelop` is the IDE's own. The `sse`
+transport is not supported.
+
+Each CLI reads its own per-repository file besides, by its own rules: Codex `.codex/config.toml`, OpenCode `opencode.json`.
+Claude Code starts the servers of `.mcp.json` by itself, so it is not given them again. In print mode it does so without
+asking; the window therefore starts no agent for a workspace that is not trusted.
+
+How the instructions and servers reach each agent:
+
+| Agent | Instructions | Servers |
+|---|---|---|
+| Codex | `developerInstructions` of `thread/start` and `thread/resume` | `config.mcp_servers` of the same |
+| Claude Code | `--append-system-prompt`, with `--system-prompt-snapshot off` where the CLI has it | `--mcp-config`, a file only the user can read, deleted after the reply |
+| OpenCode | the session's instruction entry `opendevelop` | added to OpenCode's server for the session's folder, removed after the reply |
+| ACP agents | the MCP server's own `instructions` | `mcpServers` of the session; URLs only if the agent supports them |
+
+No CLI's configuration files are changed. OpenCode's server is shared with the user's other OpenCode windows, which can see the
+added servers in the same folder while a reply runs; a server the user already has there under the same name is left alone.
+
+A new conversation is a draft in the window until its first message. Codex gives a thread its own id, and the window keeps the
+draft's id for it for this run of the IDE; Claude Code takes the draft's id. OpenCode creates its session at once, as its free
+models refuse a session with an id of ours; New gives a session without a message again instead of a second one.
 
 ## OpenCode executable
 

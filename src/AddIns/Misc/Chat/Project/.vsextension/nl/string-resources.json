@@ -123,5 +123,19 @@
   "OpenDevelop.Chat.Options.NoSuggestion": "{0} antwoordde in {1:0.0} s zonder suggestie.",
   "OpenDevelop.Chat.Options.Answered": "{0} antwoordde in {1:0.0} s: {2}",
   "OpenDevelop.Chat.Options.Cancelled": "Geannuleerd.",
-  "OpenDevelop.Chat.Options.Failed": "{0} is mislukt na {1:0.0} s: {2}"
+  "OpenDevelop.Chat.Options.Failed": "{0} is mislukt na {1:0.0} s: {2}",
+
+  "OpenDevelop.Chat.Mcp.Title": "MCP-servers",
+  "OpenDevelop.Chat.Mcp.Hint": "MCP-servers geven de agents in het chatvenster meer hulpmiddelen. Elke agent krijgt de servers in deze lijst. Schrijf een geheim als ${NAME} om het uit een omgevingsvariabele te lezen.",
+  "OpenDevelop.Chat.Mcp.Add": "Toevoegen",
+  "OpenDevelop.Chat.Mcp.Remove": "Verwijderen",
+  "OpenDevelop.Chat.Mcp.Enabled": "Ingeschakeld",
+  "OpenDevelop.Chat.Mcp.Name": "Naam:",
+  "OpenDevelop.Chat.Mcp.Target": "Opdrachtregel of URL:",
+  "OpenDevelop.Chat.Mcp.Variables": "Omgevingsvariabelen of HTTP-headers, één NAME=value per regel:",
+  "OpenDevelop.Chat.Mcp.BadName": "Gebruik een unieke naam met letters, cijfers, - en _. Dit item wordt niet opgeslagen.",
+  "OpenDevelop.Chat.Mcp.NoTarget": "Voer een opdrachtregel of URL in. Dit item wordt niet opgeslagen.",
+  "OpenDevelop.Chat.Mcp.NoRepositoryFile": "De geopende oplossing heeft geen .mcp.json-bestand. Een opslagplaats kan daarin eigen servers vermelden.",
+  "OpenDevelop.Chat.Mcp.Repository": "{0} voegt toe: {1}",
+  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "{0} wordt pas gebruikt als u deze werkruimte vertrouwt."
 }

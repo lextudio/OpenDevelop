@@ -100,7 +100,7 @@ public sealed class ChatToolsTests
 	{
 		var parameters = new Dictionary<string, object>();
 
-		new ChatAgentSettingsForCodex("Be brief.", "http://127.0.0.1:1/mcp/x/").AddTo(parameters);
+		new ChatAgentSettingsForCodex("Be brief.", new[] { new ChatMcpServer(ChatAgentContext.ServerName) { Url = "http://127.0.0.1:1/mcp/x/" } }).AddTo(parameters);
 
 		var json = JsonNode.Parse(JsonSerializer.Serialize(parameters))!;
 		Assert.Equal("Be brief.", (string?)json["developerInstructions"]);

@@ -425,10 +425,39 @@ static class ChatAgentContexts
 			var product = await extensibility.Shell().GetProductInfoAsync(cancellationToken).ConfigureAwait(false);
 			ChatAgentContext.Current = new ChatAgentContext(
 				token => InstructionsAsync(product.Name, sources, server != null, workspace, token),
-				server?.Url);
+				server?.Url,
+				(directory, token) => GetServersAsync(extensibility, directory, token));
 		} finally {
 			gate.Release();
 		}
+	}
+
+	/// <summary>
+	/// The user's servers from Options and, for a conversation in the open solution's folder, those of the repository's
+	/// <c>.mcp.json</c>.
+	/// </summary>
+	static async Task<IReadOnlyList<ChatMcpServer>> GetServersAsync(OpenDevelopExtensibility extensibility, string directory, CancellationToken cancellationToken)
+	{
+		string user = await extensibility.Settings().ReadEffectiveValueAsync(ChatMcpOptionsPage.ServersSetting, cancellationToken).ConfigureAwait(false);
+		var (solution, isTrusted) = await GetSolutionFolderAsync(extensibility, cancellationToken).ConfigureAwait(false);
+		bool includeRepository = isTrusted && solution != null && IsSameFolder(solution, directory);
+		return ChatMcpServers.Resolve(user, directory, includeRepository, message => Console.Error.WriteLine("Chat MCP servers: " + message));
+	}
+
+	static bool IsSameFolder(string one, string other)
+		=> string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(one)), Path.TrimEndingDirectorySeparator(Path.GetFullPath(other)),
+			OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase);
+
+	/// <summary>
+	/// The open solution's folder, and whether the user lets it run programs. Without a solution there is no answer to the
+	/// second question (the IDE says yes when nothing is open), so nothing counts as trusted then.
+	/// </summary>
+	internal static async Task<(string? Directory, bool IsTrusted)> GetSolutionFolderAsync(OpenDevelopExtensibility extensibility, CancellationToken cancellationToken)
+	{
+		var solution = await extensibility.Workspaces().GetSolutionAsync(cancellationToken).ConfigureAwait(false);
+		string? directory = solution == null ? null : Path.GetDirectoryName(solution.Path);
+		return string.IsNullOrWhiteSpace(directory) ? (null, false)
+			: (directory, await extensibility.Workspaces().IsTrustedForAsync(WorkspaceCapability.RunProgram, cancellationToken).ConfigureAwait(false));
 	}
 
 	static async Task<string?> InstructionsAsync(string product, IReadOnlyList<IChatToolSource> sources, bool tools, Func<CancellationToken, Task<string>> workspace, CancellationToken cancellationToken)

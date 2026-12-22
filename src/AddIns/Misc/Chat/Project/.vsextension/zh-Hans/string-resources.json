@@ -123,5 +123,19 @@
   "OpenDevelop.Chat.Options.NoSuggestion": "{0} 在 {1:0.0} 秒内回答，没有建议。",
   "OpenDevelop.Chat.Options.Answered": "{0} 在 {1:0.0} 秒内回答: {2}",
   "OpenDevelop.Chat.Options.Cancelled": "已取消。",
-  "OpenDevelop.Chat.Options.Failed": "{0} 在 {1:0.0} 秒后失败: {2}"
+  "OpenDevelop.Chat.Options.Failed": "{0} 在 {1:0.0} 秒后失败: {2}",
+
+  "OpenDevelop.Chat.Mcp.Title": "MCP 服务器",
+  "OpenDevelop.Chat.Mcp.Hint": "MCP 服务器为聊天窗口中的代理提供更多工具。每个代理都会获得此处列出的服务器。将机密写为 ${NAME}，即可从环境变量中读取。",
+  "OpenDevelop.Chat.Mcp.Add": "添加",
+  "OpenDevelop.Chat.Mcp.Remove": "移除",
+  "OpenDevelop.Chat.Mcp.Enabled": "启用",
+  "OpenDevelop.Chat.Mcp.Name": "名称:",
+  "OpenDevelop.Chat.Mcp.Target": "命令行或 URL:",
+  "OpenDevelop.Chat.Mcp.Variables": "环境变量或 HTTP 标头，每行一个 NAME=value:",
+  "OpenDevelop.Chat.Mcp.BadName": "请使用由字母、数字、- 和 _ 组成的唯一名称。此条目不会保存。",
+  "OpenDevelop.Chat.Mcp.NoTarget": "请输入命令行或 URL。此条目不会保存。",
+  "OpenDevelop.Chat.Mcp.NoRepositoryFile": "打开的解决方案没有 .mcp.json 文件。存储库可以在该文件中列出自己的服务器。",
+  "OpenDevelop.Chat.Mcp.Repository": "{0} 添加了: {1}",
+  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "在你信任此工作区之前，不会使用 {0}。"
 }

@@ -127,5 +127,19 @@
   "OpenDevelop.Chat.Options.NoSuggestion": "{0} answered in {1:0.0} s with no suggestion.",
   "OpenDevelop.Chat.Options.Answered": "{0} answered in {1:0.0} s: {2}",
   "OpenDevelop.Chat.Options.Cancelled": "Cancelled.",
-  "OpenDevelop.Chat.Options.Failed": "{0} failed after {1:0.0} s: {2}"
+  "OpenDevelop.Chat.Options.Failed": "{0} failed after {1:0.0} s: {2}",
+
+  "OpenDevelop.Chat.Mcp.Title": "MCP Servers",
+  "OpenDevelop.Chat.Mcp.Hint": "MCP servers give the agents in the Chat window more tools. Every agent gets the servers listed here. Write a secret as ${NAME} to take it from an environment variable.",
+  "OpenDevelop.Chat.Mcp.Add": "Add",
+  "OpenDevelop.Chat.Mcp.Remove": "Remove",
+  "OpenDevelop.Chat.Mcp.Enabled": "Enabled",
+  "OpenDevelop.Chat.Mcp.Name": "Name:",
+  "OpenDevelop.Chat.Mcp.Target": "Command line or URL:",
+  "OpenDevelop.Chat.Mcp.Variables": "Environment variables or HTTP headers, one NAME=value per line:",
+  "OpenDevelop.Chat.Mcp.BadName": "Use a unique name of letters, digits, - and _. This entry is not saved.",
+  "OpenDevelop.Chat.Mcp.NoTarget": "Enter a command line or a URL. This entry is not saved.",
+  "OpenDevelop.Chat.Mcp.NoRepositoryFile": "The open solution has no .mcp.json file. A repository can list its own servers in one.",
+  "OpenDevelop.Chat.Mcp.Repository": "{0} adds: {1}",
+  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "{0} is not used until you trust this workspace."
 }

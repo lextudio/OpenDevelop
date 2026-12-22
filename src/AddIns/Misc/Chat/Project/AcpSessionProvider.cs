@@ -130,6 +130,10 @@ public sealed class AcpSessionProvider : IChatSessionProvider, IChatStreamingSes
 			throw new ArgumentException("A prompt is required.", nameof(prompt));
 
 		await using var client = await StartAsync(session.WorkspaceDirectory, cancellationToken).ConfigureAwait(false);
+		// The protocol has no instructions of its own: the IDE's server sends them.
+		if (ChatAgentContext.Current is { } context)
+			client.McpServers = (await context.GetServersAsync(session.WorkspaceDirectory, cancellationToken).ConfigureAwait(false))
+				.Select(server => server.Name == ChatAgentContext.ServerName ? server with { Url = server.Url + ChatToolServer.InstructionsQuery } : server).ToArray();
 		var opened = await client.ResumeSessionAsync(session.SessionId, session.WorkspaceDirectory, cancellationToken).ConfigureAwait(false);
 		await SetModelAsync(client, session.SessionId, opened, Model, Effort, cancellationToken).ConfigureAwait(false);
 		var reply = new RunningReply(client, session.SessionId);

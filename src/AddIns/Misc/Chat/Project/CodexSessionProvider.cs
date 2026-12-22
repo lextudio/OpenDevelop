@@ -297,7 +297,7 @@ public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingS
 		RunningTurn? turnRunning = null;
 		try {
 			try {
-				var agent = await ChatAgentSettingsForCodex.ReadAsync(lifetime.Token).ConfigureAwait(false);
+				var agent = await ChatAgentSettingsForCodex.ReadAsync(session.WorkspaceDirectory, lifetime.Token).ConfigureAwait(false);
 				if (threadId == null) {
 					var thread = await client.StartThreadAsync(session.WorkspaceDirectory, lifetime.Token, agent).ConfigureAwait(false);
 					var id = GetString(GetProperty(thread, "thread"), "id") ?? throw new InvalidOperationException("Codex started no thread.");

@@ -126,25 +126,38 @@ internal sealed class CodexAppServerClient : AgentRpcClient
 /// What a thread gets from <see cref="ChatAgentContext"/>: developer instructions, and the IDE's MCP server in the thread's
 /// configuration. Both are given again on every resume, because the server's port changes from one run to the next.
 /// </summary>
-public sealed record ChatAgentSettingsForCodex(string? Instructions, string? McpUrl)
+public sealed record ChatAgentSettingsForCodex(string? Instructions, IReadOnlyList<ChatMcpServer> Servers)
 {
 	internal void AddTo(Dictionary<string, object> parameters)
 	{
 		if (!string.IsNullOrWhiteSpace(Instructions))
 			parameters["developerInstructions"] = Instructions;
-		if (McpUrl != null)
-			parameters["config"] = new Dictionary<string, object> {
-				["mcp_servers"] = new Dictionary<string, object> {
-					[ChatAgentContext.ServerName] = new Dictionary<string, object> { ["url"] = McpUrl },
-				},
-			};
+		if (Servers.Count > 0)
+			parameters["config"] = new Dictionary<string, object> { ["mcp_servers"] = Servers.ToDictionary(server => server.Name, Configuration) };
 	}
 
-	public static async Task<ChatAgentSettingsForCodex?> ReadAsync(CancellationToken cancellationToken)
+	static object Configuration(ChatMcpServer server)
+	{
+		var entry = new Dictionary<string, object>();
+		if (server.Url != null) {
+			entry["url"] = server.Url;
+			if (server.Headers.Count > 0)
+				entry["http_headers"] = server.Headers;
+		} else {
+			entry["command"] = server.Command!;
+			entry["args"] = server.Arguments;
+			if (server.Environment.Count > 0)
+				entry["env"] = server.Environment;
+		}
+		return entry;
+	}
+
+	public static async Task<ChatAgentSettingsForCodex?> ReadAsync(string directory, CancellationToken cancellationToken)
 	{
 		if (ChatAgentContext.Current is not { } context)
 			return null;
 		var instructions = await context.GetInstructionsAsync(cancellationToken).ConfigureAwait(false);
-		return instructions == null && context.McpUrl == null ? null : new ChatAgentSettingsForCodex(instructions, context.McpUrl);
+		var servers = await context.GetServersAsync(directory, cancellationToken).ConfigureAwait(false);
+		return instructions == null && servers.Count == 0 ? null : new ChatAgentSettingsForCodex(instructions, servers);
 	}
 }

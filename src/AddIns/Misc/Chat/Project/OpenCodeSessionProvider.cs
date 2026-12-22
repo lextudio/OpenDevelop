@@ -10,7 +10,7 @@ using OpenDevelop.Chat.Sessions;
 
 namespace OpenDevelop.Chat.Providers;
 
-public sealed class OpenCodeSessionProvider : IChatSessionProvider, IChatStreamingSessionProvider, IChatInlineCompletionProvider, IChatTextProvider, IChatSteeringProvider, IChatModelProvider
+public sealed class OpenCodeSessionProvider : IChatSessionProvider, IChatStreamingSessionProvider, IChatInlineCompletionProvider, IChatTextProvider, IChatSteeringProvider, IChatModelProvider, IChatSessionCreator
 {
 	string? model;
 
@@ -263,7 +263,7 @@ public sealed class OpenCodeSessionProvider : IChatSessionProvider, IChatStreami
 				query.WorkspaceDirectory,
 				processTimeout,
 				cancellationToken).ConfigureAwait(false);
-			return ParseApiSessionList(apiJson, query.WorkspaceDirectory);
+			return WithDrafts(ParseApiSessionList(apiJson, query.WorkspaceDirectory), query);
 		}
 		var json = await ChatProcessRunner.RunToFileAsync(
 			executable,
@@ -271,12 +271,14 @@ public sealed class OpenCodeSessionProvider : IChatSessionProvider, IChatStreami
 			query.WorkspaceDirectory,
 			processTimeout,
 			cancellationToken).ConfigureAwait(false);
-		return ParseSessionList(json, Id, query.WorkspaceDirectory);
+		return WithDrafts(ParseSessionList(json, Id, query.WorkspaceDirectory), query);
 	}
 
 	public async Task<ChatTranscript> LoadTranscriptAsync(ChatSessionReference session, CancellationToken cancellationToken = default)
 	{
 		ValidateSession(session);
+		if (drafts.Transcript(session.SessionId) is { } empty)
+			return empty;
 		var json = await ChatProcessRunner.RunToFileAsync(
 			executable,
 			new[] { "session", "export", session.SessionId },
@@ -299,6 +301,85 @@ public sealed class OpenCodeSessionProvider : IChatSessionProvider, IChatStreami
 			cancellationToken).ConfigureAwait(false);
 	}
 
+	readonly ChatDrafts drafts = new();
+
+	// OpenCode lists an empty session as well; until its first message it is the window's.
+	IReadOnlyList<ChatSessionSummary> WithDrafts(IReadOnlyList<ChatSessionSummary> listed, ChatSessionQuery query)
+		=> drafts.With(listed.Where(item => !drafts.Contains(item.Reference.SessionId)).ToArray(), query);
+
+	/// <summary>
+	/// OpenCode creates the session, and names it: its free models refuse a session with an id made here. One without a message
+	/// yet is given again, so that New does not fill the user's history with empty sessions.
+	/// </summary>
+	public async Task<ChatSessionSummary> CreateSessionAsync(string workspaceDirectory, CancellationToken cancellationToken = default)
+	{
+		if (drafts.Find(workspaceDirectory) is { } unused)
+			return unused;
+		string directory = Path.GetFullPath(workspaceDirectory);
+		string created = await ChatProcessRunner.RunAsync(
+			executable,
+			new[] { "api", "post", "/api/session", "--data", JsonSerializer.Serialize(new { location = new { directory } }) },
+			directory,
+			processTimeout,
+			cancellationToken).ConfigureAwait(false);
+		return ParseCreatedSession(created).Id is { Length: > 0 } id
+			? drafts.Add(ProviderId, id, directory)
+			: throw new InvalidOperationException("OpenCode did not start a session.");
+	}
+
+	/// <summary>
+	/// Gives the session the IDE's instructions, and OpenCode's server the MCP servers for the session's folder. That server is
+	/// shared with the user's other OpenCode windows, so the MCP servers are removed after the reply; its configuration files stay
+	/// as they are, and a server the user has there under the same name is left alone.
+	/// </summary>
+	/// <returns>The names of the added servers.</returns>
+	async Task<IReadOnlyList<string>> AddContextAsync(ChatSessionReference session, CancellationToken cancellationToken)
+	{
+		var added = new List<string>();
+		if (ChatAgentContext.Current is not { } context)
+			return added;
+		string directory = session.WorkspaceDirectory;
+		if (await context.GetInstructionsAsync(cancellationToken).ConfigureAwait(false) is { } instructions)
+			await TryRunAsync(new[] { "api", "put", $"/api/experimental/session/{session.SessionId}/instructions/entries/{ChatAgentContext.ServerName}", "--data", JsonSerializer.Serialize(new { value = instructions }) }, directory).ConfigureAwait(false);
+		var servers = await context.GetServersAsync(directory, cancellationToken).ConfigureAwait(false);
+		if (servers.Count == 0)
+			return added;
+		// An OpenCode that cannot say what it has, or cannot take servers while it runs, answers without them.
+		if (await TryRunAsync(new[] { "api", "get", "/api/mcp" + Location(directory) }, directory).ConfigureAwait(false) is not { } listed)
+			return added;
+		var present = ParseMcpNames(listed);
+		// Together: a program that has to be downloaded first takes its time.
+		var results = await Task.WhenAll(servers
+			.Where(server => server.Name == ChatAgentContext.ServerName || !present.Contains(server.Name))
+			.Select(async server => (server.Name, Answer: await TryRunAsync(new[] { "api", "put", McpPath(server.Name, directory), "--data", McpConfiguration(server) }, directory).ConfigureAwait(false)))).ConfigureAwait(false);
+		foreach (var (name, answer) in results) {
+			// One that did not answer in time may be there all the same.
+			added.Add(name);
+			if (answer == null)
+				Console.Error.WriteLine("OpenCode did not take the MCP server " + name + ".");
+		}
+		return added;
+	}
+
+	static string Location(string directory) => "?location%5Bdirectory%5D=" + Uri.EscapeDataString(directory);
+
+	static string McpPath(string name, string directory) => "/api/experimental/mcp/" + name + Location(directory);
+
+	internal static IReadOnlySet<string> ParseMcpNames(string json)
+	{
+		using var document = ParseLine(json);
+		return document != null && GetProperty(document.RootElement, "data") is { ValueKind: JsonValueKind.Array } data
+			? data.EnumerateArray().Select(entry => GetString(entry, "name")).OfType<string>().ToHashSet(StringComparer.Ordinal)
+			: new HashSet<string>();
+	}
+
+	internal static string McpConfiguration(ChatMcpServer server)
+		=> JsonSerializer.Serialize(new {
+			config = server.Url != null
+				? new Dictionary<string, object> { ["type"] = "remote", ["url"] = server.Url, ["headers"] = server.Headers }
+				: new Dictionary<string, object> { ["type"] = "local", ["command"] = server.Arguments.Prepend(server.Command!).ToArray(), ["environment"] = server.Environment },
+		});
+
 	public async IAsyncEnumerable<ChatStreamEvent> StreamPromptAsync(
 		ChatSessionReference session,
 		string prompt,
@@ -316,7 +397,10 @@ public sealed class OpenCodeSessionProvider : IChatSessionProvider, IChatStreami
 		var reply = new RunningReply(session.SessionId);
 		running = reply;
 		var completed = false;
+		IReadOnlyList<string> added = Array.Empty<string>();
 		try {
+			drafts.Started(session.SessionId);
+			added = await AddContextAsync(session, cancellationToken).ConfigureAwait(false);
 			await foreach (var line in ChatStreamingProcess.StreamLinesAsync(
 				executable,
 				WithModel(new[] { "run" }, new[] { "--session", session.SessionId, "--format", "json", prompt }),
@@ -339,6 +423,8 @@ public sealed class OpenCodeSessionProvider : IChatSessionProvider, IChatStreami
 			// The agent works in OpenCode's server: it would go on without the run that was stopped.
 			if (!completed)
 				await InterruptAsync(session).ConfigureAwait(false);
+			foreach (string name in added)
+				await TryRunAsync(new[] { "api", "delete", McpPath(name, session.WorkspaceDirectory) }, session.WorkspaceDirectory).ConfigureAwait(false);
 		}
 		yield return new ChatStreamEvent(ChatStreamEventKind.Completed);
 	}

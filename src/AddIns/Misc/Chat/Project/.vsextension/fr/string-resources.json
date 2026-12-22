@@ -123,5 +123,19 @@
   "OpenDevelop.Chat.Options.NoSuggestion": "{0} a répondu en {1:0.0} s sans suggestion.",
   "OpenDevelop.Chat.Options.Answered": "{0} a répondu en {1:0.0} s : {2}",
   "OpenDevelop.Chat.Options.Cancelled": "Annulé.",
-  "OpenDevelop.Chat.Options.Failed": "{0} a échoué après {1:0.0} s : {2}"
+  "OpenDevelop.Chat.Options.Failed": "{0} a échoué après {1:0.0} s : {2}",
+
+  "OpenDevelop.Chat.Mcp.Title": "Serveurs MCP",
+  "OpenDevelop.Chat.Mcp.Hint": "Les serveurs MCP donnent davantage d'outils aux agents de la fenêtre Chat. Chaque agent reçoit les serveurs listés ici. Écrivez un secret sous la forme ${NAME} pour le lire dans une variable d'environnement.",
+  "OpenDevelop.Chat.Mcp.Add": "Ajouter",
+  "OpenDevelop.Chat.Mcp.Remove": "Supprimer",
+  "OpenDevelop.Chat.Mcp.Enabled": "Activé",
+  "OpenDevelop.Chat.Mcp.Name": "Nom :",
+  "OpenDevelop.Chat.Mcp.Target": "Ligne de commande ou URL :",
+  "OpenDevelop.Chat.Mcp.Variables": "Variables d'environnement ou en-têtes HTTP, un NAME=value par ligne :",
+  "OpenDevelop.Chat.Mcp.BadName": "Utilisez un nom unique composé de lettres, de chiffres, de - et de _. Cette entrée n'est pas enregistrée.",
+  "OpenDevelop.Chat.Mcp.NoTarget": "Entrez une ligne de commande ou une URL. Cette entrée n'est pas enregistrée.",
+  "OpenDevelop.Chat.Mcp.NoRepositoryFile": "La solution ouverte n'a pas de fichier .mcp.json. Un dépôt peut y lister ses propres serveurs.",
+  "OpenDevelop.Chat.Mcp.Repository": "{0} ajoute : {1}",
+  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "{0} n'est pas utilisé tant que vous n'approuvez pas cet espace de travail."
 }

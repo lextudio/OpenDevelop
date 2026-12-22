@@ -123,5 +123,19 @@
   "OpenDevelop.Chat.Options.NoSuggestion": "{0} は {1:0.0} 秒で応答しましたが、候補はありませんでした。",
   "OpenDevelop.Chat.Options.Answered": "{0} は {1:0.0} 秒で応答しました: {2}",
   "OpenDevelop.Chat.Options.Cancelled": "キャンセルしました。",
-  "OpenDevelop.Chat.Options.Failed": "{0} は {1:0.0} 秒後に失敗しました: {2}"
+  "OpenDevelop.Chat.Options.Failed": "{0} は {1:0.0} 秒後に失敗しました: {2}",
+
+  "OpenDevelop.Chat.Mcp.Title": "MCP サーバー",
+  "OpenDevelop.Chat.Mcp.Hint": "MCP サーバーは、チャット ウィンドウのエージェントにツールを追加します。ここに登録したサーバーはすべてのエージェントで使用されます。シークレットを ${NAME} と書くと、環境変数から読み取ります。",
+  "OpenDevelop.Chat.Mcp.Add": "追加",
+  "OpenDevelop.Chat.Mcp.Remove": "削除",
+  "OpenDevelop.Chat.Mcp.Enabled": "有効",
+  "OpenDevelop.Chat.Mcp.Name": "名前:",
+  "OpenDevelop.Chat.Mcp.Target": "コマンド ラインまたは URL:",
+  "OpenDevelop.Chat.Mcp.Variables": "環境変数または HTTP ヘッダー (1 行に 1 つの NAME=value):",
+  "OpenDevelop.Chat.Mcp.BadName": "英数字、-、_ からなる一意の名前を使用してください。この項目は保存されません。",
+  "OpenDevelop.Chat.Mcp.NoTarget": "コマンド ラインまたは URL を入力してください。この項目は保存されません。",
+  "OpenDevelop.Chat.Mcp.NoRepositoryFile": "開いているソリューションには .mcp.json ファイルがありません。リポジトリはこのファイルに独自のサーバーを記載できます。",
+  "OpenDevelop.Chat.Mcp.Repository": "{0} による追加: {1}",
+  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "このワークスペースを信頼するまで {0} は使用されません。"
 }

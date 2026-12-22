@@ -123,5 +123,19 @@
   "OpenDevelop.Chat.Options.NoSuggestion": "{0} svarade på {1:0.0} s utan förslag.",
   "OpenDevelop.Chat.Options.Answered": "{0} svarade på {1:0.0} s: {2}",
   "OpenDevelop.Chat.Options.Cancelled": "Avbrutet.",
-  "OpenDevelop.Chat.Options.Failed": "{0} misslyckades efter {1:0.0} s: {2}"
+  "OpenDevelop.Chat.Options.Failed": "{0} misslyckades efter {1:0.0} s: {2}",
+
+  "OpenDevelop.Chat.Mcp.Title": "MCP-servrar",
+  "OpenDevelop.Chat.Mcp.Hint": "MCP-servrar ger agenterna i chattfönstret fler verktyg. Varje agent får servrarna i listan. Skriv en hemlighet som ${NAME} för att läsa den från en miljövariabel.",
+  "OpenDevelop.Chat.Mcp.Add": "Lägg till",
+  "OpenDevelop.Chat.Mcp.Remove": "Ta bort",
+  "OpenDevelop.Chat.Mcp.Enabled": "Aktiverad",
+  "OpenDevelop.Chat.Mcp.Name": "Namn:",
+  "OpenDevelop.Chat.Mcp.Target": "Kommandorad eller URL:",
+  "OpenDevelop.Chat.Mcp.Variables": "Miljövariabler eller HTTP-huvuden, ett NAME=value per rad:",
+  "OpenDevelop.Chat.Mcp.BadName": "Använd ett unikt namn med bokstäver, siffror, - och _. Posten sparas inte.",
+  "OpenDevelop.Chat.Mcp.NoTarget": "Ange en kommandorad eller URL. Posten sparas inte.",
+  "OpenDevelop.Chat.Mcp.NoRepositoryFile": "Den öppna lösningen har ingen .mcp.json-fil. En lagringsplats kan lista egna servrar i den.",
+  "OpenDevelop.Chat.Mcp.Repository": "{0} lägger till: {1}",
+  "OpenDevelop.Chat.Mcp.RepositoryNotTrusted": "{0} används inte förrän du litar på den här arbetsytan."
 }
