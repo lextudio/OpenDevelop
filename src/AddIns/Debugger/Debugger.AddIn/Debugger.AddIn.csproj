@@ -97,8 +97,8 @@
     </ItemGroup>
     <Delete Files="@(StaleSharpDbgFiles)" />
     <ItemGroup>
-      <!-- SharpDbg is a net11-only debugger payload. Keep this path aligned with the package
-           target framework so a rebuilt IDE never retains an earlier adapter from AddIns/Debugger. -->
+      <!-- The package's one folder is lib/net11.0, although the adapter in it runs on .NET 10 and later. Keep this path
+           aligned with it so a rebuilt IDE never retains an earlier adapter from AddIns/Debugger. -->
       <SharpDbgFiles Include="$(PkgLeXtudio_SharpDbg_Cli)\lib\net11.0\**\*.*" />
       <!-- SharpDbg.Cli is an OUT-OF-PROCESS program that happens to be deployed inside an
            in-process addin's folder. It resolves its dependencies through its own deps.json, from
