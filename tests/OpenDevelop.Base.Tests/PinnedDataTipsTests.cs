@@ -8,7 +8,7 @@ namespace OpenDevelop.Base.Tests;
 public sealed class PinnedDataTipsTests
 {
 	static object? Call(string name, params object?[] args)
-		=> typeof(PinnedDataTips).GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, args);
+		=> typeof(PinnedDataTips).GetMethod(name, BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)!.Invoke(null, args);
 
 	[Fact]
 	public void Entries_RoundTrip_FilesAndExpressionsWithSeparators()

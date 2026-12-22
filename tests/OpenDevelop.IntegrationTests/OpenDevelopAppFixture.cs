@@ -969,7 +969,8 @@ public sealed class OpenDevelopAppFixture : IAsyncLifetime
 		var maximized = await InvokeAsync("od.window.maximize");
 		if (!maximized.GetProperty("success").GetBoolean())
 			throw new InvalidOperationException("The main window could not be maximized: " + maximized);
-		var hidden = await InvokeAsync("od.layout.hide-tool-panes");
+		// Floating ones too: on the Windows runner a floating tool window sat over the Icon Bar and took the click.
+		var hidden = await InvokeAsync("od.layout.hide-tool-panes", true);
 		var panes = string.Join(",", hidden.GetProperty("hidden").EnumerateArray().Select(pane => pane.GetString()));
 		return new ToolPanesShownAgain(this, panes);
 	}

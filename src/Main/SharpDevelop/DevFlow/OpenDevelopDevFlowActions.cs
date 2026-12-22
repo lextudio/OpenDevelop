@@ -4291,12 +4291,12 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			return JsonSerializer.Serialize(new { count = items.Length, items });
 		}
 
-		[DevFlowAction("od.layout.hide-tool-panes", Description = "Hide every tool pane that is currently visible and return their ContentIds, so a viewport-dependent designer journey gets the whole editor area on a small display (a CI runner is 1024x768 and left the design canvas 435x99); pass the returned ids to od.layout.show-tool-panes to put them back")]
-		public static string HideToolPanes()
+		[DevFlowAction("od.layout.hide-tool-panes", Description = "Hide every tool pane that is currently visible and return their ContentIds, so a viewport-dependent designer journey gets the whole editor area on a small display (a CI runner is 1024x768 and left the design canvas 435x99); pass the returned ids to od.layout.show-tool-panes to put them back. includeFloating also hides floating tool windows, which can cover the editor where a pointer journey clicks")]
+		public static string HideToolPanes(bool includeFloating = false)
 		{
 			return System.Windows.Application.Current.Dispatcher.Invoke(() => {
 				var hidden = new List<string>();
-				foreach (var anchorable in DockWorkspace.Current.Layout.Descendents().OfType<LayoutAnchorable>().Where(a => a.IsVisible && !a.IsFloating).ToList())
+				foreach (var anchorable in DockWorkspace.Current.Layout.Descendents().OfType<LayoutAnchorable>().Where(a => a.IsVisible && (includeFloating || !a.IsFloating)).ToList())
 				{
 					if (string.IsNullOrEmpty(anchorable.ContentId)) continue;
 					anchorable.Hide();
