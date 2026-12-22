@@ -10826,6 +10826,9 @@ Drücken Sie Esc, um den Vorgang abzubrechen.</value>
   <data name="Debugger.Tooltip.Unpin" xml:space="preserve">
     <value>Lösen</value>
   </data>
+  <data name="Debugger.Tooltip.EditComment" xml:space="preserve">
+    <value>Kommentar bearbeiten</value>
+  </data>
   <data name="AspNetMvc.AddController.Title" xml:space="preserve">
     <value>Controller hinzufügen</value>
   </data>

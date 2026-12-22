@@ -10794,6 +10794,9 @@ Pressione Esc para cancelar esta operação.</value>
   <data name="Debugger.Tooltip.Unpin" xml:space="preserve">
     <value>Desafixar</value>
   </data>
+  <data name="Debugger.Tooltip.EditComment" xml:space="preserve">
+    <value>Editar comentário</value>
+  </data>
   <data name="AspNetMvc.AddController.Title" xml:space="preserve">
     <value>Adicionar Controller</value>
   </data>

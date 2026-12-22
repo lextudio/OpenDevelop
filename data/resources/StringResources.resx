@@ -11343,6 +11343,9 @@ Every translation is marked to be checked by you.</value>
   <data name="Debugger.Tooltip.Unpin" xml:space="preserve">
     <value>Unpin</value>
   </data>
+  <data name="Debugger.Tooltip.EditComment" xml:space="preserve">
+    <value>Edit comment</value>
+  </data>
   <data name="AspNetMvc.AddController.Title" xml:space="preserve">
     <value>Add Controller</value>
   </data>

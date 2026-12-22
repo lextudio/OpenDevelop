@@ -10815,6 +10815,9 @@ Druk op Esc om deze bewerking te annuleren.</value>
   <data name="Debugger.Tooltip.Unpin" xml:space="preserve">
     <value>Losmaken</value>
   </data>
+  <data name="Debugger.Tooltip.EditComment" xml:space="preserve">
+    <value>Opmerking bewerken</value>
+  </data>
   <data name="AspNetMvc.AddController.Title" xml:space="preserve">
     <value>Controller toevoegen</value>
   </data>

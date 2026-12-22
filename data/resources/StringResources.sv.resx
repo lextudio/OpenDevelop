@@ -10819,6 +10819,9 @@ Tryck på Esc för att avbryta åtgärden.</value>
   <data name="Debugger.Tooltip.Unpin" xml:space="preserve">
     <value>Lossa</value>
   </data>
+  <data name="Debugger.Tooltip.EditComment" xml:space="preserve">
+    <value>Redigera kommentar</value>
+  </data>
   <data name="AspNetMvc.AddController.Title" xml:space="preserve">
     <value>Lägg till styrenhet</value>
   </data>

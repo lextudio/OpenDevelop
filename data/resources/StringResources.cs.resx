@@ -10803,6 +10803,9 @@ Esc tuto operaci zrušíte.</value>
   <data name="Debugger.Tooltip.Unpin" xml:space="preserve">
     <value>Odepnout</value>
   </data>
+  <data name="Debugger.Tooltip.EditComment" xml:space="preserve">
+    <value>Upravit komentář</value>
+  </data>
   <data name="AspNetMvc.AddController.Title" xml:space="preserve">
     <value>Přidat kontroler</value>
   </data>

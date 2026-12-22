@@ -10822,6 +10822,9 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="Debugger.Tooltip.Unpin" xml:space="preserve">
     <value>ピン留めを外す</value>
   </data>
+  <data name="Debugger.Tooltip.EditComment" xml:space="preserve">
+    <value>コメントを編集</value>
+  </data>
   <data name="AspNetMvc.AddController.Title" xml:space="preserve">
     <value>コントローラーの追加</value>
   </data>

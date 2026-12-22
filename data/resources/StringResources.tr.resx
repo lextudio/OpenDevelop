@@ -10817,6 +10817,9 @@ Bu işlemi iptal etmek için Esc'ye basın.</value>
   <data name="Debugger.Tooltip.Unpin" xml:space="preserve">
     <value>Sabitlemeyi kaldır</value>
   </data>
+  <data name="Debugger.Tooltip.EditComment" xml:space="preserve">
+    <value>Yorumu düzenle</value>
+  </data>
   <data name="AspNetMvc.AddController.Title" xml:space="preserve">
     <value>Denetleyici Ekle</value>
   </data>

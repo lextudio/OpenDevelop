@@ -10817,6 +10817,9 @@ Peruuta toiminto painamalla Esc.</value>
   <data name="Debugger.Tooltip.Unpin" xml:space="preserve">
     <value>Irrota</value>
   </data>
+  <data name="Debugger.Tooltip.EditComment" xml:space="preserve">
+    <value>Muokkaa kommenttia</value>
+  </data>
   <data name="AspNetMvc.AddController.Title" xml:space="preserve">
     <value>Lisää ohjain</value>
   </data>

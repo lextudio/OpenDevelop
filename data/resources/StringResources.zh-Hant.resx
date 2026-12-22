@@ -10607,6 +10607,9 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="Debugger.Tooltip.Unpin" xml:space="preserve">
     <value>取消釘選</value>
   </data>
+  <data name="Debugger.Tooltip.EditComment" xml:space="preserve">
+    <value>編輯註解</value>
+  </data>
   <data name="AspNetMvc.AddController.Title" xml:space="preserve">
     <value>新增控制器</value>
   </data>

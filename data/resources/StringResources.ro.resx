@@ -11031,6 +11031,9 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
   <data name="Debugger.Tooltip.Unpin" xml:space="preserve">
     <value>Anulează fixarea</value>
   </data>
+  <data name="Debugger.Tooltip.EditComment" xml:space="preserve">
+    <value>Editează comentariul</value>
+  </data>
   <data name="AspNetMvc.AddController.Title" xml:space="preserve">
     <value>Adaugă controller</value>
   </data>

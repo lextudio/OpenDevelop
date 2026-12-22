@@ -10816,6 +10816,9 @@ Az Esc megnyomásával megszakítja a műveletet.</value>
   <data name="Debugger.Tooltip.Unpin" xml:space="preserve">
     <value>Rögzítés feloldása</value>
   </data>
+  <data name="Debugger.Tooltip.EditComment" xml:space="preserve">
+    <value>Megjegyzés szerkesztése</value>
+  </data>
   <data name="AspNetMvc.AddController.Title" xml:space="preserve">
     <value>Vezérlő hozzáadása</value>
   </data>

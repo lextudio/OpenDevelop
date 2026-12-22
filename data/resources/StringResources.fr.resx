@@ -10802,6 +10802,9 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
   <data name="Debugger.Tooltip.Unpin" xml:space="preserve">
     <value>Désépingler</value>
   </data>
+  <data name="Debugger.Tooltip.EditComment" xml:space="preserve">
+    <value>Modifier le commentaire</value>
+  </data>
   <data name="AspNetMvc.AddController.Title" xml:space="preserve">
     <value>Ajouter un contrôleur</value>
   </data>
