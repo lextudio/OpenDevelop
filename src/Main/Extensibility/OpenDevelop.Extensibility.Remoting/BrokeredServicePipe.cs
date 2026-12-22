@@ -24,7 +24,8 @@ namespace OpenDevelop.Extensibility.Remoting
 		{
 			ArgumentNullException.ThrowIfNull(contract);
 			ArgumentNullException.ThrowIfNull(service);
-			string name = "od-svc-" + Guid.NewGuid().ToString("N");
+			// Short: on Unix the name becomes a socket path in the temporary folder, limited to about 100 characters.
+			string name = "od-svc-" + Guid.NewGuid().ToString("N")[..16];
 			var pipe = new NamedPipeServerStream(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
 			_ = ServeAsync(pipe, contract, service);
 			return name;

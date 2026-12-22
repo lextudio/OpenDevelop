@@ -77,7 +77,11 @@ namespace ICSharpCode.ILSpy.AssemblyTree
 				typeof(System.Windows.FrameworkElement).Assembly
 			};
 			foreach (System.Reflection.Assembly asm in initialAssemblies)
-				assemblyList.OpenAssembly(asm.Location);
+			{
+				// Assemblies in an Android package are not files.
+				if (asm.Location.Length > 0)
+					assemblyList.OpenAssembly(asm.Location);
+			}
 		}
 	}
 }

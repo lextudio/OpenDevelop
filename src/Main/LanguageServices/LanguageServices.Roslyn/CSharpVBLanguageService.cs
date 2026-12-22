@@ -2425,15 +2425,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
         static IEnumerable<MetadataReference> CreateDefaultMetadataReferences() => s_frameworkAssemblies.Value.Select(GetMetadataReference);
 
         static readonly Lazy<string[]> s_frameworkAssemblies = new(() =>
-            Directory.GetFiles(Path.GetDirectoryName(typeof(object).Assembly.Location)!, "*.dll").Where(IsManagedAssembly).ToArray());
-
-        // On Windows the folder also holds native DLLs, which the compiler rejects (CS0009).
-        static bool IsManagedAssembly(string path)
-        {
-            using var stream = File.OpenRead(path);
-            using var reader = new System.Reflection.PortableExecutable.PEReader(stream);
-            return reader.HasMetadata;
-        }
+            DefaultFrameworkAssemblies.Find(typeof(object).Assembly.Location, Environment.GetEnvironmentVariable("DOTNET_ROOT")));
 
         // One MetadataReference per file for the whole host, not one per project that references
         // it: 89 projects referencing the same framework and package assemblies read each of them

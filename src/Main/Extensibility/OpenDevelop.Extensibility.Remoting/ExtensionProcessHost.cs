@@ -46,7 +46,8 @@ namespace OpenDevelop.Extensibility.Remoting
 			ArgumentException.ThrowIfNullOrEmpty(hostAssembly);
 			ArgumentException.ThrowIfNullOrEmpty(extensionAssembly);
 			ArgumentNullException.ThrowIfNull(host);
-			string pipeName = "od-ext-" + Guid.NewGuid().ToString("N");
+			// Short: on Unix the name becomes a socket path in the temporary folder, limited to about 100 characters.
+			string pipeName = "od-ext-" + Guid.NewGuid().ToString("N")[..16];
 			var pipe = new NamedPipeServerStream(pipeName, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
 			Process? process = null;
 			try {

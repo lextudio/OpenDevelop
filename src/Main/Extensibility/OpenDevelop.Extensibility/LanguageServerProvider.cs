@@ -108,7 +108,7 @@ namespace OpenDevelop.Extensibility.Languages
 				throw new InvalidOperationException(provider.GetType().FullName + ": its document filters name no file name extensions.");
 			string languageId = string.IsNullOrWhiteSpace(configuration.LanguageId) ? extensions[0].TrimStart('.').ToLowerInvariant() : configuration.LanguageId;
 			// Short: on Unix the name becomes a socket path, which is limited to about 100 characters.
-			var relay = new Relay(provider, "odlsp" + Guid.NewGuid().ToString("N"));
+			var relay = new Relay(provider, "odlsp" + Guid.NewGuid().ToString("N")[..16]);
 			try {
 				var registration = new LanguageServerRegistration(languageId, extensions, string.Empty, Array.Empty<string>()) { PipeName = relay.PipeName };
 				registration.Validate();
