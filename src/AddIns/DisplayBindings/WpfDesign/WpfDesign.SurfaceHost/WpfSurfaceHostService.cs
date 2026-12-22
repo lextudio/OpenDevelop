@@ -668,8 +668,9 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			// the BAML's owning assembly.  This flattened loose-XAML document has no such owner, so
 			// the runtime reader otherwise asks the host assembly for NullToVisibilityConverter and
 			// rejects the ENTIRE dictionary before it reaches the pack URI entries below.
-			RewriteProjectClrNamespaces(dictionaryDocument, projectAssembly?.GetName().Name);
+			// The converters go first: they are found by the namespace as the project wrote it.
 			ReplaceKnownDesignTimeOnlyConverters(dictionaryDocument);
+			ImplicitXamlNamespaceReader.QualifyProjectNamespaces(dictionaryDocument, projectAssembly?.GetName().Name ?? "");
 			RewriteApplicationRelativePackUris(dictionaryDocument, projectAssembly?.GetName().Name);
 
 			// Any remaining Source (e.g. the framework Fluent theme) is self-contained: normalise
@@ -789,28 +790,6 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		static bool IsAbsoluteSource(string source)
 			=> Uri.TryCreate(source, UriKind.Absolute, out var uri)
 				&& (uri.Scheme == "pack" || uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
-
-		/// <summary>Makes the assembly that a project-local <c>clr-namespace:</c> declaration
-		/// normally inherits from compiled BAML explicit before the flattened app dictionary is
-		/// handed to the loose runtime reader. Explicit external-library declarations are left
-		/// untouched.</summary>
-		static void RewriteProjectClrNamespaces(XmlDocument document, string? assemblyName)
-		{
-			if (string.IsNullOrEmpty(assemblyName))
-				return;
-			const string prefix = "clr-namespace:";
-			foreach (var element in document.SelectNodes("//*")!.Cast<XmlElement>())
-			{
-				foreach (var attribute in element.Attributes.Cast<XmlAttribute>())
-				{
-					if (!attribute.Name.StartsWith("xmlns", StringComparison.Ordinal)
-						|| !attribute.Value.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
-						|| attribute.Value.IndexOf(";assembly=", StringComparison.OrdinalIgnoreCase) >= 0)
-						continue;
-					attribute.Value += ";assembly=" + assemblyName;
-				}
-			}
-		}
 
 		/// <summary>Compiled WPF BAML can instantiate an app's internal converter types; loose
 		/// <see cref="System.Windows.Markup.XamlReader"/> cannot. Replace known visibility-only

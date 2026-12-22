@@ -1,5 +1,8 @@
+using System;
 using System.IO;
+using System.Linq;
 using System.Xml;
+using System.Xml.Linq;
 
 namespace ICSharpCode.WpfDesign.SurfaceHost
 {
@@ -47,6 +50,29 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					root.SetAttribute("xmlns:x", XamlNamespace);
 			}
 			return document;
+		}
+
+		/// <summary>Makes the assembly that a project-local <c>clr-namespace:</c> normally inherits from compiled BAML
+		/// explicit, before the flattened app dictionary goes to a reader that does not know the project. Namespaces that
+		/// name an assembly are left as they are.</summary>
+		public static void QualifyProjectNamespaces(XmlDocument document, string assemblyName)
+		{
+			if (string.IsNullOrEmpty(assemblyName) || document.DocumentElement == null)
+				return;
+			string Qualify(string ns) => ns.StartsWith("clr-namespace:", StringComparison.OrdinalIgnoreCase)
+				&& ns.IndexOf(";assembly=", StringComparison.OrdinalIgnoreCase) < 0 ? ns + ";assembly=" + assemblyName : ns;
+			XName QualifyName(XName name) => XName.Get(name.LocalName, Qualify(name.NamespaceName));
+			// An XmlDocument node keeps the namespace it was created with: with only the xmlns attributes changed, OuterXml
+			// declares the old namespace again on every element that uses the prefix. So the names change too.
+			var root = XElement.Parse(document.OuterXml, LoadOptions.PreserveWhitespace);
+			foreach (var element in root.DescendantsAndSelf())
+			{
+				element.Name = QualifyName(element.Name);
+				element.ReplaceAttributes(element.Attributes().Select(attribute => attribute.IsNamespaceDeclaration
+					? new XAttribute(attribute.Name, Qualify(attribute.Value))
+					: new XAttribute(QualifyName(attribute.Name), attribute.Value)).ToList());
+			}
+			document.LoadXml(root.ToString(SaveOptions.DisableFormatting));
 		}
 	}
 }

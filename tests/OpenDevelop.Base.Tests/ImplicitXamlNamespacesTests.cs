@@ -185,6 +185,24 @@ public sealed class ImplicitXamlNamespacesTests
 		Assert.True(dictionary.Contains("B"));
 	}
 
+	[UIFact]
+	public void TheProjectsOwnTypesInAnAppDictionary_LoadOnceTheirNamespaceNamesTheAssembly()
+	{
+		var document = new System.Xml.XmlDocument();
+		document.LoadXml("<ResourceDictionary xmlns=\"" + Presentation + "\" xmlns:x=\"" + Xaml + "\" xmlns:local=\"clr-namespace:OpenDevelop.Base.Tests\" xmlns:s=\"clr-namespace:System;assembly=System.Runtime\">"
+			+ "<local:ProjectModel x:Key=\"A\" Text=\"a  b\" /><s:String x:Key=\"B\">c</s:String>"
+			+ "<TextBlock x:Key=\"C\" local:ProjectModel.Note=\"n\" /></ResourceDictionary>");
+
+		ImplicitXamlNamespaceReader.QualifyProjectNamespaces(document, typeof(ProjectModel).Assembly.GetName().Name);
+
+		Assert.DoesNotContain("\"clr-namespace:OpenDevelop.Base.Tests\"", document.OuterXml);
+		Assert.Contains("\"clr-namespace:System;assembly=System.Runtime\"", document.OuterXml);
+		var dictionary = Assert.IsType<System.Windows.ResourceDictionary>(XamlReader.Parse(document.OuterXml));
+		Assert.Equal("a  b", Assert.IsType<ProjectModel>(dictionary["A"]).Text);
+		Assert.Equal("c", dictionary["B"]);
+		Assert.Equal("n", ProjectModel.GetNote(Assert.IsType<TextBlock>(dictionary["C"])));
+	}
+
 	[Fact]
 	public void AnOldStyleAppDocument_IsLeftAsItIs()
 	{
@@ -256,4 +274,13 @@ public sealed class ImplicitXamlNamespacesTests
 		// A file that is not XAML never reaches the project lookup.
 		Assert.Null(XsgStatusBarIndicator.Describe(ICSharpCode.Core.FileName.Create("/work/Program.cs")));
 	}
+}
+
+/// <summary>A type of "the project", which App.xaml names without its assembly.</summary>
+public sealed class ProjectModel
+{
+	public string Text { get; set; } = "";
+	public static string GetNote(System.Windows.DependencyObject target) => (string)target.GetValue(NoteProperty);
+	public static void SetNote(System.Windows.DependencyObject target, string value) => target.SetValue(NoteProperty, value);
+	public static readonly System.Windows.DependencyProperty NoteProperty = System.Windows.DependencyProperty.RegisterAttached("Note", typeof(string), typeof(ProjectModel));
 }
