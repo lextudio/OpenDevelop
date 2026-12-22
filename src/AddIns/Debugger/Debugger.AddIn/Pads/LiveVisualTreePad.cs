@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
@@ -11,6 +12,8 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Threading;
 
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Extensibility;
@@ -26,7 +29,8 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 	/// The running WPF program's visual tree, as Visual Studio's Live Visual Tree shows it: its windows and their elements, with
 	/// Just My XAML keeping only the elements the program's own XAML made. Selecting an element outlines it in the program and
 	/// shows its properties in the <see cref="LivePropertyExplorerPad"/>; a double click goes to its XAML. The WPF Hot Reload
-	/// agent reads the tree, so the program must run with Hot Reload, and not be paused by the debugger.
+	/// agent reads the tree, so the program must run with Hot Reload, and not be paused by the debugger. While one of the two
+	/// windows is shown, the tree follows the program's changes.
 	/// </summary>
 	[Contribution]
 	public sealed class LiveVisualTreePad : ToolWindow
@@ -49,40 +53,15 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			=> WpfControlWrapper.CreateAsync(() => LiveVisualTreeViewModel.Instance.PropertiesControl, cancellationToken);
 	}
 
-	/// <summary>An element of the live visual tree, with the elements under it that the current filter shows.</summary>
-	public sealed class LiveElement
-	{
-		public int Id { get; init; }
-		public string Type { get; init; }
-		public string FullType { get; init; }
-		public string Name { get; init; }
-		/// <summary>The XAML that made it: a file path, or a pack URI when the build recorded no path; null when not known.</summary>
-		public string File { get; init; }
-		public int Line { get; init; }
-		public List<LiveElement> Children { get; } = new List<LiveElement>();
-		public string Text => string.IsNullOrEmpty(Name) ? Type : Type + " \"" + Name + "\"";
-	}
-
-	/// <summary>A property of the selected element, as the Live Property Explorer lists it.</summary>
-	public sealed class LiveProperty
-	{
-		public string Name { get; init; }
-		public string Owner { get; init; }
-		public string Type { get; init; }
-		public string Value { get; set; }
-		public string Source { get; init; }
-		public bool ReadOnly { get; init; }
-		public bool Attached { get; init; }
-		public string DisplayName => Attached ? Owner + "." + Name : Name;
-		public bool CanEdit => !ReadOnly;
-	}
-
 	/// <summary>
 	/// What both tool windows show. There is one, created on the UI thread when it is first needed.
 	/// </summary>
 	sealed class LiveVisualTreeViewModel
 	{
 		static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(10);
+		/// <summary>How often a shown window asks whether the tree changed, and how long it waits after no answer.</summary>
+		static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(1);
+		static readonly TimeSpan PollRetryDelay = TimeSpan.FromSeconds(5);
 		const string JustMyXamlProperty = "Debugger.LiveVisualTree.JustMyXaml";
 
 		static LiveVisualTreeViewModel instance;
@@ -94,8 +73,22 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		readonly TextBlock treeMessage = new TextBlock { Margin = new Thickness(6), TextWrapping = TextWrapping.Wrap };
 		readonly ListView properties = new ListView();
 		readonly TextBlock propertiesMessage = new TextBlock { Margin = new Thickness(6), TextWrapping = TextWrapping.Wrap };
-		IReadOnlyList<LiveElement> windows = Array.Empty<LiveElement>();
+		readonly ObservableCollection<LiveElement> windows = new ObservableCollection<LiveElement>();
+		readonly ObservableCollection<LiveProperty> shownProperties = new ObservableCollection<LiveProperty>();
+		readonly DispatcherTimer pollTimer;
 		LiveElement selected;
+		/// <summary>The element whose properties are listed.</summary>
+		LiveElement propertiesElement;
+		/// <summary>The program the shown tree is from: another one numbers its elements anew.</summary>
+		AgentPipeHotReloadSession treeSession;
+		/// <summary>The agent's version of the shown tree; null when it could not be read, or by an agent that counts none.</summary>
+		int? treeVersion;
+		bool treeFailed;
+		bool merging;
+		bool polling;
+		DateTime nextPoll;
+		Task refreshing;
+		bool refreshAgain;
 
 		/// <summary>The content of the Live Visual Tree.</summary>
 		public FrameworkElement TreeControl { get; }
@@ -125,7 +118,16 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			text.SetBinding(TextBlock.TextProperty, new Binding(nameof(LiveElement.Text)));
 			item.VisualTree = text;
 			tree.ItemTemplate = item;
-			tree.SelectedItemChanged += (_, _) => SelectAsync(tree.SelectedItem as LiveElement).FireAndForget();
+			var row = new Style(typeof(TreeViewItem));
+			row.Setters.Add(new Setter(TreeViewItem.IsExpandedProperty, new Binding(nameof(LiveElement.IsExpanded)) { Mode = BindingMode.TwoWay }));
+			row.Setters.Add(new Setter(TreeViewItem.IsSelectedProperty, new Binding(nameof(LiveElement.IsSelected)) { Mode = BindingMode.TwoWay }));
+			tree.ItemContainerStyle = row;
+			tree.ItemsSource = windows;
+			tree.SelectedItemChanged += (_, _) => {
+				// Not the row of an element that is selected already: one made again, or one selected from here
+				if (!merging && tree.SelectedItem != selected)
+					SelectAsync(tree.SelectedItem as LiveElement).FireAndForget();
+			};
 			tree.MouseDoubleClick += (_, e) => {
 				if (tree.SelectedItem is LiveElement element) {
 					OpenXaml(element);
@@ -152,6 +154,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			view.Columns.Add(new GridViewColumn { Header = StringParser.Parse("${res:MainWindow.Windows.Debug.LivePropertyExplorer.Value}"), CellTemplate = ValueTemplate(), Width = 200 });
 			view.Columns.Add(new GridViewColumn { Header = StringParser.Parse("${res:MainWindow.Windows.Debug.LivePropertyExplorer.Source}"), DisplayMemberBinding = new Binding(nameof(LiveProperty.Source)), Width = 90 });
 			properties.View = view;
+			properties.ItemsSource = shownProperties;
 			var propertiesPanel = new DockPanel();
 			DockPanel.SetDock(propertiesMessage, Dock.Top);
 			propertiesPanel.Children.Add(propertiesMessage);
@@ -168,6 +171,17 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 				SD.MainThread.InvokeAsyncAndForget(() => RefreshAsync().FireAndForget());
 			};
 			WindowsDebugger.RefreshingPads += () => RefreshAsync().FireAndForget();
+
+			pollTimer = new DispatcherTimer { Interval = PollInterval };
+			pollTimer.Tick += (_, _) => PollAsync().FireAndForget();
+			void FollowWhileShown()
+			{
+				pollTimer.IsEnabled = TreeControl.IsVisible || PropertiesControl.IsVisible;
+				if (pollTimer.IsEnabled)
+					PollAsync().FireAndForget();
+			}
+			TreeControl.IsVisibleChanged += (_, _) => FollowWhileShown();
+			PropertiesControl.IsVisibleChanged += (_, _) => FollowWhileShown();
 			RefreshAsync().FireAndForget();
 		}
 
@@ -175,20 +189,20 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		DataTemplate ValueTemplate()
 		{
 			var box = new FrameworkElementFactory(typeof(TextBox));
-			box.SetBinding(TextBox.TextProperty, new Binding(nameof(LiveProperty.Value)) { Mode = BindingMode.OneWay });
-			box.SetBinding(TextBoxBase.IsReadOnlyProperty, new Binding(nameof(LiveProperty.ReadOnly)));
+			box.SetBinding(TextBox.TextProperty, new Binding(nameof(LiveProperty.Text)) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
+			box.SetBinding(TextBoxBase.IsReadOnlyProperty, new Binding(nameof(LiveProperty.ReadOnly)) { Mode = BindingMode.OneWay });
 			box.SetValue(Control.BorderThicknessProperty, new Thickness(0));
-			box.SetValue(Control.BackgroundProperty, System.Windows.Media.Brushes.Transparent);
+			box.SetValue(Control.BackgroundProperty, Brushes.Transparent);
 			box.SetValue(FrameworkElement.MinWidthProperty, 180.0);
 			box.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler((sender, e) => {
-				if (e.Key == Key.Enter && sender is TextBox { DataContext: LiveProperty property } textBox) {
-					SetPropertyAsync(property, textBox.Text).FireAndForget();
+				if (e.Key == Key.Enter && sender is TextBox { DataContext: LiveProperty { ReadOnly: false } property }) {
+					SetPropertyAsync(property, property.Text).FireAndForget();
 					e.Handled = true;
 				}
 			}));
 			box.AddHandler(UIElement.LostKeyboardFocusEvent, new KeyboardFocusChangedEventHandler((sender, _) => {
-				if (sender is TextBox { DataContext: LiveProperty { ReadOnly: false } property } textBox && textBox.Text != property.Value)
-					SetPropertyAsync(property, textBox.Text).FireAndForget();
+				if (sender is TextBox { DataContext: LiveProperty { ReadOnly: false, IsBeingTyped: true } property })
+					SetPropertyAsync(property, property.Text).FireAndForget();
 			}));
 			return new DataTemplate { VisualTree = box };
 		}
@@ -223,39 +237,104 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			propertiesMessage.Visibility = string.IsNullOrEmpty(message) ? Visibility.Collapsed : Visibility.Visible;
 		}
 
-		/// <summary>Reads the tree again and keeps the selection when its element is still there.</summary>
-		public async Task<IReadOnlyList<LiveElement>> RefreshAsync()
+		/// <summary>
+		/// Reads the tree again; expansion, selection and scroll position stay. One read runs at a time: when one is asked for
+		/// during another, the running one reads once more before it ends.
+		/// </summary>
+		public Task RefreshAsync()
 		{
+			if (refreshing is { IsCompleted: false }) {
+				refreshAgain = true;
+				return refreshing;
+			}
+			return refreshing = RefreshUntilCurrentAsync();
+		}
+
+		async Task RefreshUntilCurrentAsync()
+		{
+			do {
+				refreshAgain = false;
+				await ReadTreeAsync().ConfigureAwait(true);
+			} while (refreshAgain);
+		}
+
+		async Task ReadTreeAsync()
+		{
+			// Another program, or none: the pause of a program keeps its last tree
+			if (HotReloadService.CurrentSession != treeSession) {
+				ShowElements(Array.Empty<LiveElement>());
+				treeSession = null;
+				treeVersion = null;
+			}
 			var session = Session(out var reason);
 			if (session == null) {
-				// A pause keeps the last tree; with no program there is none
-				if (HotReloadService.CurrentSession == null) {
-					windows = Array.Empty<LiveElement>();
-					tree.ItemsSource = null;
-					properties.ItemsSource = null;
-					selected = null;
-				}
 				ShowTreeMessage(reason);
 				ShowPropertiesMessage(reason);
-				return windows;
+				return;
 			}
 			try {
 				var json = JsonNode.Parse(await session.SendLiveTreeAsync("tree", null, null, null, RequestTimeout, CancellationToken.None).ConfigureAwait(true));
+				if (session != HotReloadService.CurrentSession)
+					return;
 				var filter = justMyXaml.IsChecked == true;
-				windows = (json?["windows"] as JsonArray ?? new JsonArray()).OfType<JsonObject>()
-					.Select(window => Read(window, filter, isRoot: true).Single()).ToList();
-				var keep = selected?.Id;
-				tree.ItemsSource = windows;
+				treeSession = session;
+				treeVersion = json?["version"]?.GetValue<int>();
+				treeFailed = false;
+				ShowElements((json?["windows"] as JsonArray ?? new JsonArray()).OfType<JsonObject>()
+					.Select(window => Read(window, filter, isRoot: true).Single()).ToList());
 				ShowTreeMessage(null);
-				selected = keep is { } id ? Flatten(windows).FirstOrDefault(e => e.Id == id) : null;
 				if (selected != null)
 					await LoadPropertiesAsync(selected).ConfigureAwait(true);
 				else
 					ShowPropertiesMessage(StringParser.Parse("${res:MainWindow.Windows.Debug.LivePropertyExplorer.NoSelection}"));
 			} catch (Exception ex) {
+				treeVersion = null;
+				treeFailed = true;
 				ShowTreeMessage(Unavailable(ex));
 			}
-			return windows;
+		}
+
+		void ShowElements(IReadOnlyList<LiveElement> elements)
+		{
+			merging = true;
+			try {
+				LiveElement.Merge(windows, elements);
+			} finally {
+				merging = false;
+			}
+			selected = selected == null ? null : LiveElement.Flatten(windows).FirstOrDefault(e => e.Id == selected.Id);
+			if (selected == null) {
+				propertiesElement = null;
+				shownProperties.Clear();
+			}
+		}
+
+		/// <summary>
+		/// Asks the agent whether the tree changed since it was read, and only then reads it again. An agent from before this
+		/// gave the tree no version: with it, only Refresh reads the tree again.
+		/// </summary>
+		async Task PollAsync()
+		{
+			if (polling || DateTime.UtcNow < nextPoll || Session(out _) is not { } session)
+				return;
+			polling = true;
+			try {
+				if (treeVersion is { } version && session == treeSession) {
+					var json = JsonNode.Parse(await session.SendLiveTreeAsync("poll", null, null, null, RequestTimeout, CancellationToken.None).ConfigureAwait(true));
+					if (json?["version"]?.GetValue<int>() != version && session == HotReloadService.CurrentSession)
+						await RefreshAsync().ConfigureAwait(true);
+				} else if (treeFailed) {
+					await RefreshAsync().ConfigureAwait(true);
+				}
+			} catch (Exception ex) {
+				// The program was paused meanwhile, is busy or has ended: the tree it had stays
+				LoggingService.Debug("Live Visual Tree: no answer: " + ex.Message);
+				nextPoll = DateTime.UtcNow + PollRetryDelay;
+			} finally {
+				polling = false;
+			}
+			if (treeFailed)
+				nextPoll = DateTime.UtcNow + PollRetryDelay;
 		}
 
 		/// <summary>The element, or with Just My XAML, when no XAML of the program made it, the elements under it that one did.</summary>
@@ -273,7 +352,8 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 				File = file,
 				Line = node["line"]?.GetValue<int>() ?? 0,
 			};
-			element.Children.AddRange(children);
+			foreach (var child in children)
+				element.Children.Add(child);
 			return new[] { element };
 		}
 
@@ -295,8 +375,17 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			return files.FirstOrDefault(f => f.EndsWith(Path.DirectorySeparatorChar + relative, StringComparison.OrdinalIgnoreCase));
 		}
 
-		static IEnumerable<LiveElement> Flatten(IEnumerable<LiveElement> elements)
-			=> elements.SelectMany(e => new[] { e }.Concat(Flatten(e.Children)));
+		/// <summary>Selects the element's row, with the rows above it expanded.</summary>
+		Task RevealAsync(LiveElement element)
+		{
+			foreach (var other in LiveElement.Flatten(windows).Where(e => e.IsSelected && e != element))
+				other.IsSelected = false;
+			selected = element;
+			for (var parent = element.Parent; parent != null; parent = parent.Parent)
+				parent.IsExpanded = true;
+			element.IsSelected = true;
+			return SelectAsync(element);
+		}
 
 		async Task SelectAsync(LiveElement element)
 		{
@@ -313,45 +402,53 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			await LoadPropertiesAsync(element).ConfigureAwait(true);
 		}
 
-		async Task<IReadOnlyList<LiveProperty>> LoadPropertiesAsync(LiveElement element)
+		async Task LoadPropertiesAsync(LiveElement element)
 		{
 			var session = Session(out var reason);
 			if (session == null) {
 				ShowPropertiesMessage(reason);
-				return Array.Empty<LiveProperty>();
+				return;
 			}
 			try {
 				var json = JsonNode.Parse(await session.SendLiveTreeAsync("properties", element.Id.ToString(), null, null, RequestTimeout, CancellationToken.None).ConfigureAwait(true));
-				var list = (json?["properties"] as JsonArray ?? new JsonArray()).OfType<JsonObject>().Select(p => new LiveProperty {
+				var list = (json?["properties"] as JsonArray ?? new JsonArray()).OfType<JsonObject>().Select(p => new LiveProperty(p["value"]?.GetValue<string>(), p["source"]?.GetValue<string>()) {
 					Name = p["name"]?.GetValue<string>(),
 					Owner = p["owner"]?.GetValue<string>(),
 					Type = p["type"]?.GetValue<string>(),
-					Value = p["value"]?.GetValue<string>(),
-					Source = p["source"]?.GetValue<string>(),
 					ReadOnly = p["readOnly"]?.GetValue<bool>() ?? true,
 					Attached = p["attached"]?.GetValue<bool>() ?? false,
 				})
 				// Those set on the element first, as Visual Studio lists them, then the rest by name
 				.OrderBy(p => p.Source == "Local" || p.Source == "Binding" ? 0 : 1).ThenBy(p => p.DisplayName, StringComparer.Ordinal).ToList();
-				properties.ItemsSource = list;
+				// Another element was selected meanwhile
+				if (selected?.Id != element.Id || session != HotReloadService.CurrentSession)
+					return;
+				if (propertiesElement?.Id != element.Id)
+					shownProperties.Clear();
+				propertiesElement = element;
+				LiveProperty.Merge(shownProperties, list);
 				ShowPropertiesMessage(element.Text);
-				return list;
 			} catch (Exception ex) {
-				properties.ItemsSource = null;
+				if (selected?.Id != element.Id)
+					return;
+				propertiesElement = null;
+				shownProperties.Clear();
 				ShowPropertiesMessage(Unavailable(ex));
-				return Array.Empty<LiveProperty>();
 			}
 		}
 
 		async Task<string> SetPropertyAsync(LiveProperty property, string text)
 		{
-			var element = selected;
+			// The one listed, which a click on another row can have left while the box still had the focus
+			var element = propertiesElement;
 			if (element == null || Session(out _) is not { } session)
 				return null;
 			try {
 				var json = JsonNode.Parse(await session.SendLiveTreeAsync("setProperty", element.Id.ToString(), property.Attached ? property.Owner + "." + property.Name : property.Name, text, RequestTimeout, CancellationToken.None).ConfigureAwait(true));
+				var taken = json?["value"]?.GetValue<string>();
+				property.Set(taken);
 				await LoadPropertiesAsync(element).ConfigureAwait(true);
-				return json?["value"]?.GetValue<string>();
+				return taken;
 			} catch (Exception ex) {
 				ShowPropertiesMessage(Unavailable(ex));
 				return null;
@@ -375,7 +472,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 				justMyXaml.IsChecked = filter;
 				SD.PropertyService.Set(JustMyXamlProperty, filter);
 			}
-			var elements = await RefreshAsync().ConfigureAwait(true);
+			await RefreshAsync().ConfigureAwait(true);
 			var rows = new List<object>();
 			void Add(LiveElement element, int depth)
 			{
@@ -383,7 +480,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 				foreach (var child in element.Children)
 					Add(child, depth + 1);
 			}
-			foreach (var window in elements)
+			foreach (var window in windows)
 				Add(window, 0);
 			return new { Message = treeMessage.Visibility == Visibility.Visible ? treeMessage.Text : null, JustMyXaml = justMyXaml.IsChecked == true, Elements = rows };
 		}
@@ -391,24 +488,63 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		/// <summary>What "od.debug.live-tree-select" does: selects the first element with the x:Name and reports its properties.</summary>
 		internal async Task<object> SelectByNameAsync(string name)
 		{
-			var element = Flatten(windows).FirstOrDefault(e => e.Name == name)
-				?? Flatten(await RefreshAsync().ConfigureAwait(true)).FirstOrDefault(e => e.Name == name);
+			LiveElement Find() => LiveElement.Flatten(windows).FirstOrDefault(e => e.Name == name);
+			var element = Find();
+			if (element == null) {
+				await RefreshAsync().ConfigureAwait(true);
+				element = Find();
+			}
 			if (element == null)
 				return new { Success = false };
-			selected = element;
-			await SelectAsync(element).ConfigureAwait(true);
-			var list = properties.ItemsSource as IReadOnlyList<LiveProperty> ?? Array.Empty<LiveProperty>();
-			return new { Success = true, Properties = list.Select(p => new { p.Name, p.DisplayName, p.Value, p.Source, p.ReadOnly }) };
+			await RevealAsync(element).ConfigureAwait(true);
+			return new { Success = true, Properties = shownProperties.Select(p => new { p.Name, p.DisplayName, p.Value, p.Source, p.ReadOnly }) };
 		}
 
 		/// <summary>What "od.debug.live-tree-set" does: sets a property of the selected element as its value box does.</summary>
 		internal async Task<object> SetSelectedPropertyAsync(string name, string value)
 		{
-			var property = (properties.ItemsSource as IReadOnlyList<LiveProperty>)?.FirstOrDefault(p => p.DisplayName == name);
+			var property = shownProperties.FirstOrDefault(p => p.DisplayName == name);
 			if (property == null || property.ReadOnly)
 				return new { Success = false };
 			var taken = await SetPropertyAsync(property, value).ConfigureAwait(true);
 			return new { Success = taken != null, Value = taken };
+		}
+
+		/// <summary>What "od.debug.live-tree-type" does: types into a property's value box, without Enter and without leaving it.</summary>
+		internal object TypeProperty(string name, string text)
+		{
+			var property = shownProperties.FirstOrDefault(p => p.DisplayName == name);
+			if (property == null || property.ReadOnly)
+				return new { Success = false };
+			property.Text = text;
+			return new { Success = true };
+		}
+
+		/// <summary>What "od.debug.live-tree-shown" reports: the windows as they are now, without reading the program's tree.</summary>
+		internal object GetShown(double? scrollTo)
+		{
+			var scroll = Descendants(tree).OfType<ScrollViewer>().FirstOrDefault();
+			if (scrollTo is { } offset && scroll != null) {
+				scroll.ScrollToVerticalOffset(offset);
+				scroll.UpdateLayout();
+			}
+			return new {
+				Following = pollTimer.IsEnabled && treeVersion != null,
+				ScrollOffset = scroll?.VerticalOffset,
+				SelectedRow = (tree.SelectedItem as LiveElement)?.Id,
+				Elements = LiveElement.Flatten(windows).Select(e => new { e.Id, e.Type, e.Name, e.IsExpanded, e.IsSelected }),
+				Properties = shownProperties.Select(p => new { p.DisplayName, p.Value, p.Text }),
+			};
+		}
+
+		static IEnumerable<DependencyObject> Descendants(DependencyObject parent)
+		{
+			for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++) {
+				var child = VisualTreeHelper.GetChild(parent, i);
+				yield return child;
+				foreach (var inside in Descendants(child))
+					yield return inside;
+			}
 		}
 
 		/// <summary>What "od.debug.live-tree-open" does: a double click on the selected element.</summary>

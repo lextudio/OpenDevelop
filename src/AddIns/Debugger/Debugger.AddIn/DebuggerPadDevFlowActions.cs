@@ -384,6 +384,14 @@ namespace Debugger.AddIn
 		public static async Task<string> LiveTreeSetAsync(string property, string value)
 			=> JsonSerializer.Serialize(await LiveVisualTreeViewModel.Instance.SetSelectedPropertyAsync(property, value));
 
+		[DevFlowAction("od.debug.live-tree-type", Description = "Type a text into the value box of a property in the Live Property Explorer, without Enter and without leaving the box")]
+		public static string LiveTreeType(string property, string text)
+			=> JsonSerializer.Serialize(LiveVisualTreeViewModel.Instance.TypeProperty(property, text));
+
+		[DevFlowAction("od.debug.live-tree-shown", Description = "What the Live Visual Tree and the Live Property Explorer show now, without reading the program's tree: rows with their expansion and selection, the scroll offset (scrollTo: scrolls there first), values and what is typed in their boxes")]
+		public static string LiveTreeShown(string scrollTo = "")
+			=> JsonSerializer.Serialize(LiveVisualTreeViewModel.Instance.GetShown(double.TryParse(scrollTo, System.Globalization.CultureInfo.InvariantCulture, out var offset) ? offset : null));
+
 		[DevFlowAction("od.debug.live-tree-open", Description = "Double-click the element selected in the Live Visual Tree: its XAML is shown in the editor")]
 		public static string LiveTreeOpen()
 			=> JsonSerializer.Serialize(LiveVisualTreeViewModel.Instance.OpenSelected());

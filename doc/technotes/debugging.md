@@ -749,6 +749,26 @@ Container Manager is the first user ([container-manager.md](container-manager.md
   not offered. Among several startup projects only the one the IDE chose gets it (`StartupRun.GetsHotReload`).
 - Not there: attaching to a program in a running container.
 
+### The live visual tree (WPF)
+
+`Pads/LiveVisualTreePad.cs` holds two windows with one view model: the Live Visual Tree (the running program's windows and their
+elements, Just My XAML keeping those its own XAML made) and the Live Property Explorer. They read the program through the WPF Hot
+Reload agent (`kind: "liveTree"` on its pipe, `AgentPipeHotReloadSession.SendLiveTreeAsync`), so they need a Hot Reload session, and
+a program that is not paused. The agent's side is `WpfHotReloadAgent.LiveTree.cs` in the sibling repository `../WpfHotReload.Runtime`,
+which OpenDevelop consumes as a source package; `OD_WPF_HOTRELOAD_AGENT` names a local build of the agent for a try.
+
+- The agent numbers an element when it first meets it; the number is good for as long as the element and the program live.
+- **Following the program.** The pipe only answers, it cannot notify. While one of the two windows is shown and the program runs, the
+  IDE asks `poll` once a second, which gives a version number, and reads the tree again only when that differs from the version of the tree it
+  shows. For the version the agent walks the tree only after a WPF layout (`LayoutUpdated` of one element fires for every layout of the
+  thread) or when a window opened or closed. A change without a layout is not seen, nor is a property's new value alone:
+  Refresh, or selecting the element, reads those. The agent does not log polls.
+- `VisualDiagnostics.VisualTreeChanged` is not used: it needs an environment variable or Windows' developer mode.
+- `LiveElement.Merge` changes the shown tree by element number, so expansion, selection and scroll position stay. The selected row
+  is deselected before it is removed, because WPF selects the parent of a selected row that goes. `LiveProperty.Merge` does the
+  same for the properties; a value that is typed and not yet set stays in its box.
+- An agent from before this gives the tree no version. The IDE then does not poll, and Refresh works as before.
+
 ## Open gaps
 
 What other .NET debuggers offer and this one does not yet, with the reason, so the next round starts from here.
