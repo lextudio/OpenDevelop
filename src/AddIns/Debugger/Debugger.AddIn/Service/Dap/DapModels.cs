@@ -74,6 +74,15 @@ namespace Debugger.AddIn.Service.Dap
 		/// <summary>Where an active task runs or an async method waits; null and 0 when not known.</summary>
 		public string FilePath { get; set; }
 		public int Line { get; set; }
+
+		/// <summary>
+		/// An awaiting async method's logical stack, the innermost first: the method at its await, then the async methods that wait
+		/// for it. These frames have no adapter frame (Id 0). Empty for other tasks: an active task's stack is its thread's.
+		/// </summary>
+		public IReadOnlyList<DapStackFrameInfo> Frames { get; set; } = Array.Empty<DapStackFrameInfo>();
+
+		/// <summary>Another task's stack already shows this one's method, as one of the async methods that wait for it.</summary>
+		public bool Awaited { get; set; }
 	}
 
 	public sealed class DapStackFrameInfo

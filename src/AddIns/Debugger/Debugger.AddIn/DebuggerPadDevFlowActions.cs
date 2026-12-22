@@ -376,6 +376,14 @@ namespace Debugger.AddIn
 		public static async Task<string> OpenTaskAsync(string name)
 			=> JsonSerializer.Serialize(new { success = await TasksPadViewModel.Instance.OpenAsync(name) });
 
+		[DevFlowAction("od.debug.parallel-stacks-view", Description = "Choose the Threads or the Tasks view of the Parallel Stacks window (view: threads, tasks, or empty to only read it); reports the view")]
+		public static async Task<string> ParallelStacksViewAsync(string view = "")
+			=> JsonSerializer.Serialize(new { view = await ParallelStacksPadViewModel.Instance.SetViewAsync(view) });
+
+		[DevFlowAction("od.debug.parallel-stacks-open", Description = "Double-click the line with the given text in the first box of the Parallel Stacks window that shows it")]
+		public static async Task<string> ParallelStacksOpenAsync(string text)
+			=> JsonSerializer.Serialize(new { success = await ParallelStacksPadViewModel.Instance.OpenLineAsync(text) });
+
 		[DevFlowAction("od.debug.parallel-watch", Description = "The Parallel Watch window. command: add (type an expression into its box and press Enter), remove (an expression's column), open (double-click the row at index)")]
 		public static async Task<string> ParallelWatchAsync(string command, string expression = "", int index = 0)
 			=> JsonSerializer.Serialize(new { success = await ParallelWatchPadViewModel.Instance.InvokeAsync(command, expression, index) });

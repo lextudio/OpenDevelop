@@ -427,9 +427,27 @@ public sealed class DebuggerFeatureIntegrationTests
             Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
                 (await _app.InvokeAsync("od.debug.location")).GetProperty("currentLine").GetInt32() == FindLine(ProgramPath, "release.Wait();"), TimeSpan.FromSeconds(10)),
                 "The double click did not go to the task's thread.");
+
+            // Parallel Stacks by task: InnerAsync with OuterAsync, which waits for it, in one chain (OuterAsync has no box of its own),
+            // and the running task with its thread's stack
+            Assert.Equal("tasks", (await _app.InvokeAsync("od.debug.parallel-stacks-view", "tasks")).GetProperty("view").GetString());
+            var boxes = await PadItemsAsync("ParallelStacksPad");
+            static string[] Frames(System.Text.Json.JsonElement box) => box.GetProperty("Frames").EnumerateArray().Select(f => f.GetString()!).ToArray();
+            var chain = boxes.Single(b => Frames(b).Any(f => f.Contains("Program.InnerAsync")));
+            var chainFrames = Frames(chain);
+            Assert.True(Array.FindIndex(chainFrames, f => f.Contains("Program.InnerAsync")) < Array.FindIndex(chainFrames, f => f.Contains("Program.OuterAsync")), string.Join(" | ", chainFrames));
+            Assert.Single(boxes, b => Frames(b).Any(f => f.Contains("Program.OuterAsync")));
+            Assert.Contains(boxes, b => Frames(b).Any(f => f.Contains("Program.Spin")));
+            Assert.StartsWith("Task", chain.GetProperty("Title").GetString());
+
+            // A double click on the awaiting method goes to its await
+            Assert.True((await _app.InvokeAsync("od.debug.parallel-stacks-open", chainFrames.First(f => f.Contains("Program.InnerAsync")))).GetProperty("success").GetBoolean());
+            Assert.Equal("threads", (await _app.InvokeAsync("od.debug.parallel-stacks-view", "threads")).GetProperty("view").GetString());
+            Assert.DoesNotContain(await PadItemsAsync("ParallelStacksPad"), b => Frames(b).Any(f => f.Contains("Program.InnerAsync")));
         }
         finally
         {
+            await _app.InvokeAsync("od.debug.parallel-stacks-view", "threads");
             await _app.InvokeAsync("od.debug.stop");
         }
     }

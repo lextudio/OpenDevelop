@@ -47,6 +47,9 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 
 		/// <summary>The thread's own frame of this line; null when the thread is not in it.</summary>
 		public DapStackFrameInfo FrameOf(int threadId) => frames.TryGetValue(threadId, out var frame) ? frame : null;
+
+		/// <summary>Every thread's frame of this line.</summary>
+		public IEnumerable<DapStackFrameInfo> Frames => frames.Values;
 	}
 
 	/// <summary>

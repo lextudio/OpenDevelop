@@ -1427,6 +1427,15 @@ namespace Debugger.AddIn.Service.Dap
 					ThreadId = task["threadId"]?.GetValue<int>(),
 					FilePath = task["source"]?["path"]?.GetValue<string>(),
 					Line = task["line"]?.GetValue<int>() ?? 0,
+					Frames = task["frames"] is JsonArray frames
+						? frames.OfType<JsonObject>().Select(frame => new DapStackFrameInfo {
+							Name = frame["name"]?.GetValue<string>() ?? string.Empty,
+							FilePath = frame["source"]?["path"]?.GetValue<string>(),
+							Line = frame["line"]?.GetValue<int>() ?? 0,
+							Column = frame["column"]?.GetValue<int>() ?? 0,
+						}).ToList()
+						: Array.Empty<DapStackFrameInfo>(),
+					Awaited = task["awaited"]?.GetValue<bool>() ?? false,
 				}).ToList()
 				: Array.Empty<DapTaskInfo>();
 

@@ -36,7 +36,11 @@ using OpenDevelop.Extensibility.ToolWindows;
 
 namespace ICSharpCode.SharpDevelop.Gui.Pads
 {
-	/// <summary>The call stacks of all threads in one picture: threads in the same calls share a box. A double click goes to a frame.</summary>
+	/// <summary>
+	/// The call stacks of all threads in one picture: threads in the same calls share a box. Its Tasks view shows the tasks instead, as
+	/// Visual Studio's does: a running task with its thread's stack, an awaiting async method with the async methods that wait for it.
+	/// A double click goes to a frame.
+	/// </summary>
 	[Contribution]
 	public sealed class ParallelStacksPad : ToolWindow
 	{
@@ -52,9 +56,15 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 	/// </summary>
 	sealed class ParallelStacksPadViewModel
 	{
+		const string ViewProperty = "Debugger.ParallelStacks.View";
+
 		readonly ParallelStacksPanel panel = new ParallelStacksPanel();
+		readonly ComboBox viewBox;
 		IReadOnlyList<ParallelStackNode> roots = Array.Empty<ParallelStackNode>();
 		int refreshVersion;
+
+		/// <summary>The boxes are the tasks', not the threads'.</summary>
+		bool TasksView => viewBox.SelectedIndex == 1;
 
 		static ParallelStacksPadViewModel instance;
 
@@ -74,7 +84,19 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 				MenuService.ShowContextMenu(scrollViewer, this, DebuggerExtension.CallStackMenu.AddInTreePath);
 				e.Handled = true;
 			};
-			Control = scrollViewer;
+			viewBox = new ComboBox { Margin = new Thickness(4, 2, 4, 2), MinWidth = 100, HorizontalAlignment = HorizontalAlignment.Left };
+			viewBox.Items.Add(StringParser.Parse("${res:MainWindow.Windows.Debug.Threads}"));
+			viewBox.Items.Add(StringParser.Parse("${res:MainWindow.Windows.Debug.Tasks}"));
+			viewBox.SelectedIndex = SD.PropertyService.Get(ViewProperty, "Threads") == "Tasks" ? 1 : 0;
+			viewBox.SelectionChanged += (_, _) => {
+				SD.PropertyService.Set(ViewProperty, TasksView ? "Tasks" : "Threads");
+				RefreshPad();
+			};
+			var content = new DockPanel();
+			DockPanel.SetDock(viewBox, Dock.Top);
+			content.Children.Add(viewBox);
+			content.Children.Add(scrollViewer);
+			Control = content;
 
 			// Reading every thread's stack is only worth it for a window that is seen.
 			WindowsDebugger.RefreshingPads += () => {
@@ -106,8 +128,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 				Clear();
 				return;
 			}
-			var threads = await session.GetThreadsAsync().ConfigureAwait(true);
-			var stacks = await Task.WhenAll(threads.Select(async thread => new ThreadStack(thread, await session.GetStackFramesAsync(thread.Id).ConfigureAwait(false)))).ConfigureAwait(true);
+			var stacks = TasksView ? await TaskStacksAsync(session).ConfigureAwait(true) : await ThreadStacksAsync(session).ConfigureAwait(true);
 			if (version != refreshVersion)
 				return;
 			if (!session.IsPaused || !ReferenceEquals(session, WindowsDebugger.CurrentSession)) {
@@ -117,6 +138,35 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			roots = ParallelStackNode.Build(stacks, CallStackPadViewModel.ShowExternalCode, StringParser.Parse("${res:MainWindow.Windows.Debug.CallStack.ExternalMethods}"));
 			panel.Show(roots, CreateBox);
 		}
+
+		static async Task<IReadOnlyList<ThreadStack>> ThreadStacksAsync(DapSession session)
+		{
+			var threads = await session.GetThreadsAsync().ConfigureAwait(true);
+			return await Task.WhenAll(threads.Select(async thread => new ThreadStack(thread, await session.GetStackFramesAsync(thread.Id).ConfigureAwait(false)))).ConfigureAwait(true);
+		}
+
+		/// <summary>
+		/// The stacks of the Tasks view. Each task stands in a <see cref="DapThreadInfo"/> of its own, with a negative ID, so the boxes can merge
+		/// them as they merge threads. A task that another one's chain already shows, and one that has not started, has no stack of its own.
+		/// </summary>
+		static async Task<IReadOnlyList<ThreadStack>> TaskStacksAsync(DapSession session)
+		{
+			var stacks = new List<ThreadStack>();
+			foreach (var task in await session.GetTasksAsync().ConfigureAwait(true)) {
+				if (task.Awaited || task.Status is not ("active" or "awaiting"))
+					continue;
+				var frames = task.Status == "active" && task.ThreadId is { } threadId
+					? await session.GetStackFramesAsync(threadId).ConfigureAwait(true)
+					: task.Frames;
+				stacks.Add(new ThreadStack(new DapThreadInfo { Id = -(stacks.Count + 1), Name = TaskTitle(task) }, frames));
+			}
+			return stacks;
+		}
+
+		static string TaskTitle(DapTaskInfo task)
+			=> StringParser.Parse("${res:MainWindow.Windows.Debug.Tasks.Task}") + (task.Id is { } id ? " " + id : string.Empty) + " - "
+				+ StringParser.Parse(task.Status == "active" ? "${res:MainWindow.Windows.Debug.Tasks.Active}" : "${res:MainWindow.Windows.Debug.Tasks.Awaiting}")
+				+ (task.ThreadId is { } threadId ? " (" + threadId + ")" : string.Empty);
 
 		/// <summary>A line of a box, for the list that shows it.</summary>
 		sealed class Row
@@ -131,15 +181,16 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		static bool IsCurrent(ParallelStackFrame frame)
 		{
 			var current = WindowsDebugger.CurrentStackFrame;
-			return current != null && WindowsDebugger.CurrentThread is { } thread && frame.FrameOf(thread.Id)?.Id == current.Id;
+			// A task's frames are its thread's own, or have no adapter frame (Id 0)
+			return current != null && WindowsDebugger.CurrentThread is { } thread && frame.Frames.Any(f => f.Id != 0 && f.Id == current.Id && f.ThreadId == thread.Id);
 		}
 
 		static string Title(ParallelStackNode node)
 			=> node.Threads.Count == 1 ? Describe(node.Threads[0])
-				: StringParser.Parse("${res:MainWindow.Windows.Debug.Threads}") + ": " + node.Threads.Count;
+				: StringParser.Parse(node.Threads[0].Id < 0 ? "${res:MainWindow.Windows.Debug.Tasks}" : "${res:MainWindow.Windows.Debug.Threads}") + ": " + node.Threads.Count;
 
 		static string Describe(DapThreadInfo thread)
-			=> string.IsNullOrEmpty(thread.Name) ? thread.Id.ToString() : thread.Name + " (" + thread.Id + ")";
+			=> thread.Id < 0 || string.IsNullOrEmpty(thread.Name) ? thread.Name ?? thread.Id.ToString() : thread.Name + " (" + thread.Id + ")";
 
 		UIElement CreateBox(ParallelStackNode node)
 		{
@@ -182,10 +233,29 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		}
 
 		/// <summary>Goes to the row's frame: of the current thread when that is in the box, or else of its first thread.</summary>
-		static void Open(Row row)
+		static void Open(Row row) => OpenAsync(row).FireAndForget();
+
+		static async Task<bool> OpenAsync(Row row)
 		{
-			var thread = row.Node.Threads.FirstOrDefault(t => t.Id == WindowsDebugger.CurrentThread?.Id) ?? row.Node.Threads[0];
-			WindowsDebugger.SwitchToThreadAsync(thread, row.Frame.FrameOf(thread.Id)).FireAndForget();
+			if (row.Node.Threads[0].Id >= 0) {
+				var thread = row.Node.Threads.FirstOrDefault(t => t.Id == WindowsDebugger.CurrentThread?.Id) ?? row.Node.Threads[0];
+				await WindowsDebugger.SwitchToThreadAsync(thread, row.Frame.FrameOf(thread.Id)).ConfigureAwait(true);
+				return true;
+			}
+			// A task: a running one's frame is its thread's; an awaiting one's is where it waits
+			var frame = row.Frame.FrameOf(row.Node.Threads[0].Id);
+			if (frame is { Id: not 0 } && WindowsDebugger.CurrentSession is { IsPaused: true } session) {
+				var thread = (await session.GetThreadsAsync().ConfigureAwait(true)).FirstOrDefault(t => t.Id == frame.ThreadId);
+				if (thread != null) {
+					await WindowsDebugger.SwitchToThreadAsync(thread, frame).ConfigureAwait(true);
+					return true;
+				}
+			}
+			if (!string.IsNullOrEmpty(frame?.FilePath) && System.IO.File.Exists(frame.FilePath) && frame.Line > 0) {
+				SD.FileService.JumpToFilePosition(FileName.Create(frame.FilePath), frame.Line, 1);
+				return true;
+			}
+			return false;
 		}
 
 		static IEnumerable<(ParallelStackNode Node, int Parent)> Flatten(IEnumerable<ParallelStackNode> nodes)
@@ -212,6 +282,26 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 					await WindowsDebugger.SwitchToThreadAsync(thread, frame.FrameOf(threadId)).ConfigureAwait(true);
 					return true;
 				}
+			}
+			return false;
+		}
+
+		/// <summary>What "od.debug.parallel-stacks-view" does: chooses the Threads or the Tasks view as the list at the top does.</summary>
+		internal async Task<string> SetViewAsync(string view)
+		{
+			if (view is "threads" or "tasks")
+				viewBox.SelectedIndex = view == "tasks" ? 1 : 0;
+			await RefreshPadAsync().ConfigureAwait(true);
+			return TasksView ? "tasks" : "threads";
+		}
+
+		/// <summary>What "od.debug.parallel-stacks-open" does: a double click on the line of the first box that shows it.</summary>
+		internal async Task<bool> OpenLineAsync(string text)
+		{
+			await RefreshPadAsync().ConfigureAwait(true);
+			foreach (var (node, _) in Flatten(roots)) {
+				if (node.Frames.FirstOrDefault(f => f.Text == text) is { } frame)
+					return await OpenAsync(new Row { Node = node, Frame = frame }).ConfigureAwait(true);
 			}
 			return false;
 		}
