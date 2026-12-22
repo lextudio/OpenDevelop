@@ -104,21 +104,38 @@ It has no call that lists containers (only images and networks).
 Design, implemented in `WslcRuntime` over the `IWslcSdk` seam:
 
 - The SDK does lifecycle (start, stop, kill, delete, inspect), run, pull, delete image and list images.
-- The CLI, pointed at the SDK's session with `--session <name>`, lists containers, builds images, and provides the shell and log
-  commands the Terminal pad runs (the SDK cannot hand the Terminal an executable).
+- The CLI, pointed at the SDK's session with `wslc --session <name> <command>`, lists containers, builds images, and provides the
+  shell and log commands the Terminal pad runs (the SDK cannot hand the Terminal an executable). `--session` is a global option
+  of `wslc`: it goes before the first command word, and `wslc` rejects it after a subcommand.
+- `wslc --session` only finds a session that exists, so the SDK creates its session before the first CLI command that names it.
 - `wslc` also works alone: with no SDK binding supplied, every operation goes through the CLI.
 - CPU and memory are session settings in the SDK, so New Container rejects them rather than ignoring them.
-- `wslc`'s own default session is named `wslc-cli`; containers in it appear only if the IDE's session is set to that name
-  (not wired yet, see open items).
+- Sessions: the SDK can only create one, never attach. The session is named `opendevelop`; when that name is already live (a
+  second IDE, or a CLI process still holding the session of one that exited) creation fails with `ERROR_ALREADY_EXISTS`, and the
+  IDE uses `opendevelop-<pid>` instead. Each name keeps its storage in `%LOCALAPPDATA%\OpenDevelop\wslc\<name>`. The session is
+  not persistent: it ends when the last process holding it lets go. Stop terminates it through the SDK, and the status then
+  reports it stopped (a refresh does not reopen it) until Start.
+- `wslc`'s own default session (`wslc-cli-<user>`, reserved: `WslcCreateSession` refuses it with `WSLC_E_SESSION_RESERVED`) is
+  not shown; the CLI-only mode (no SDK binding) works in it.
 
-Open items, all needing a Windows machine:
+What was checked against microsoft/WSL's source and the 3.0.5 package, without a running WSL:
 
-1. The real binding is `WslcSdkBinding` over `WslcNative` (source-generated `LibraryImport`, so it is AOT friendly, in the main assembly; the C#/WinRT projection is not
-   used, so no separate `net11.0-windows10.0.19041.0` assembly is needed). `wslcsdk.dll` ships as `x64\` and `arm64\` beside the add-in and a
-   `DllImportResolver` picks the architecture. It is written from `wslcsdk.h` and has never run against a real WSL: the settings-struct
-   sizes, the `key_value` environment format and init-process behaviour need a Windows check. Port and volume parsing is unit-tested.
-2. Whether `WslcCreateSession` with the name and storage of `wslc`'s default session attaches to it or fails because it exists.
-3. The CLI JSON samples are shaped from microsoft/WSL's sources (`ToContainerOutput`, `ToImageOutput`), not captured live.
+- `WslcNative` matches `wslcsdk.h` 3.0.5 (and 3.1.0): settings sizes 80/152/72 with 8-byte alignment, the port, volume, pull
+  and image-info layouts, enum values and signatures. `WslcNativeLayoutTests` pins the sizes.
+- The SDK keeps the caller's pointers (strings, port, volume and argv/env arrays, the init process settings) until
+  `WslcCreateSession`/`WslcCreateContainer` returns, so they are allocated in unmanaged memory that lives across that call.
+- `errorMessage`, the inspect string and the image array are `CoTaskMemAlloc`ed and freed by the add-in.
+- Environment variables are `KEY=VALUE` strings; a container with no command runs the image's own entry point.
+- The CLI verbs and flags, and the JSON Lines output of the list commands (`ContainerModel.h`, `ImageModel.h`, `VolumeModel.h`,
+  `NetworkModel.h`); `container prune` and `network prune` take no `--all`.
+
+Still open, needing a Windows machine with WSL Containers:
+
+1. One end-to-end run: status, pull, run (ports, volume, environment), list, shell and logs in the Terminal, stop, delete, build.
+2. The CLI JSON samples in the tests are shaped from the sources, not captured live.
+3. A session ended from outside (for example `wslc --session opendevelop session terminate`) leaves the add-in holding a dead
+   handle until Stop or a restart; whether the SDK reports that with a specific HRESULT the add-in could recover from is not
+   known.
 
 ## Layering
 
