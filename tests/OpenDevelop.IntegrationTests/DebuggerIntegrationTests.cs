@@ -1483,6 +1483,8 @@ public sealed class DebuggerIntegrationTests
             Assert.True(start.GetProperty("stopped").GetBoolean(), start.ToString());
             Assert.Equal(startLine, start.GetProperty("currentLine").GetInt32());
             await _app.InvokeAsync("od.debug.clear-breakpoints");
+            // Before the debug session ends, so the Debug layout it saves keeps the panes.
+            await using var editorArea = await _app.GiveTheEditorTheWindowAsync();
 
             // No arrow on the line the program is on, nor on a line without code.
             var hover = await _app.InvokeAsync("od.debug.run-to-click", "hover", startLine);
@@ -1497,7 +1499,7 @@ public sealed class DebuggerIntegrationTests
                 hover = await _app.InvokeAsync("od.debug.run-to-click", "hover", targetLine);
                 return hover.GetProperty("shown").GetBoolean();
             }, TimeSpan.FromSeconds(10));
-            Assert.True(hover.GetProperty("shown").GetBoolean(), hover.ToString());
+            Assert.True(hover.GetProperty("shown").GetBoolean(), hover.ToString() + " " + await _app.InvokeAsync("od.debug.location"));
             Assert.Equal(targetLine, hover.GetProperty("line").GetInt32());
             var pressed = await _app.InvokeAsync("od.debug.run-to-click", "click");
             Assert.True(pressed.GetProperty("success").GetBoolean(), pressed.ToString());

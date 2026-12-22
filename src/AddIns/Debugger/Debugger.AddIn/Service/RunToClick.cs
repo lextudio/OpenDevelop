@@ -152,6 +152,27 @@ namespace Debugger.AddIn.Service
 			return true;
 		}
 
+		/// <summary>
+		/// What the mouse over <paramref name="lineNumber"/> does, for tests: the mouse can only be over a line on screen, so the
+		/// editor first scrolls it there, as the user would (on a small screen it may be below the editor's bottom edge).
+		/// Gives why no arrow is shown, or null when it is.
+		/// </summary>
+		internal static string Hover(int lineNumber)
+		{
+			if (!IsPaused)
+				return "the program is not paused";
+			if (view == null || editor == null)
+				return "no editor follows the stop";
+			if (editor is AvalonEditTextEditorAdapter adapter && lineNumber >= 1 && lineNumber <= editor.Document.LineCount) {
+				adapter.TextEditor.ScrollToLine(lineNumber);
+				// The scroll takes effect at the next layout pass, which also hides the arrow (ScrollOffsetChanged): run it first.
+				adapter.TextEditor.UpdateLayout();
+			}
+			if (ShowAt(lineNumber))
+				return null;
+			return view.GetVisualLine(lineNumber) == null ? "the line is not on screen" : "the program cannot be run to that line";
+		}
+
 		/// <summary>Presses the arrow, as a click on it does.</summary>
 		internal static void Press() => glyph?.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
 

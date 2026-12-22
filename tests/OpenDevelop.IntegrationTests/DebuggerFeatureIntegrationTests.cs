@@ -1607,6 +1607,7 @@ public sealed class DebuggerFeatureIntegrationTests
         await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
         await _app.InvokeAsync("od.open-file", program);
         await _app.InvokeAsync("od.debug.clear-breakpoints");
+        await using var editorArea = await _app.GiveTheEditorTheWindowAsync();
         try
         {
             async Task<bool> HasBreakpointAsync()
@@ -1660,8 +1661,12 @@ public sealed class DebuggerFeatureIntegrationTests
 				$"The Icon Bar press at ({x},{y}) never reached the main window: {delivery}");
 			var released = await _app.ReleasePointerAsync(x, y);
 			Assert.True(released.GetProperty("ok").GetBoolean(), released.ToString());
-            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(HasBreakpointAsync, TimeSpan.FromSeconds(10)),
-                $"A click on the empty Icon Bar at line {line} ({x},{y}) did not add a breakpoint. The window got: {delivery}");
+            if (!await OpenDevelopAppFixture.PollUntilAsync(HasBreakpointAsync, TimeSpan.FromSeconds(10)))
+            {
+                // What lay over the Icon Bar there (the Windows runners got a Border, on a 1024x768 screen).
+                var under = await _app.InvokeAsync("od.ui.hit-test-screen", x, y);
+                Assert.Fail($"A click on the empty Icon Bar at line {line} ({x},{y}) did not add a breakpoint. The window got: {delivery}; under the point: {under}");
+            }
 
             // Stay on the breakpoint long enough for its popup, then leave the gutter: both used to throw.
             await Task.Delay(TimeSpan.FromSeconds(2));
@@ -1745,7 +1750,10 @@ public sealed class DebuggerFeatureIntegrationTests
         Process Run()
         {
             var info = new ProcessStartInfo(exe) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true };
-            info.Environment["DOTNET_ROOT"] = Path.GetDirectoryName(OpenDevelopAppFixture.ResolveDotNetHost());
+            // On Windows the program file finds the runtime of its own architecture by itself. The test host's DOTNET_ROOT is
+            // an ARM64 one on the ARM64 runner, where the x64 program file of the shared x64 build then failed to load hostfxr.
+            if (!OperatingSystem.IsWindows())
+                info.Environment["DOTNET_ROOT"] = Path.GetDirectoryName(OpenDevelopAppFixture.ResolveDotNetHost());
             return Process.Start(info)!;
         }
         async Task<JsonElement> StateAsync() => await _app.InvokeAsync("od.debug.reattach", "state");
@@ -1862,10 +1870,15 @@ public sealed class DebuggerFeatureIntegrationTests
             await _app.InvokeAsync("od.debug.continue", false, 5);
             await _app.InvokeAsync("od.terminal.send", "typed in the terminal\r");
             string screen = "";
-            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            if (!await OpenDevelopAppFixture.PollUntilAsync(async () =>
                     (screen = (await _app.InvokeAsync("od.terminal.text")).GetProperty("text").GetString() ?? "").Contains("echo: typed in the terminal", StringComparison.Ordinal),
-                    TimeSpan.FromSeconds(20)),
-                "The program in the terminal did not answer its input: " + screen);
+                    TimeSpan.FromSeconds(20)))
+            {
+                // Whether the program was running or stopped again, and in which thread, tells an input problem from a debugger one.
+                var location = await _app.InvokeAsync("od.debug.location");
+                var threads = await _app.InvokeAsync("od.debug.threads");
+                Assert.Fail($"The program in the terminal did not answer its input: {screen}\nDebugger: {location}\nThreads: {threads}");
+            }
         }
         finally
         {

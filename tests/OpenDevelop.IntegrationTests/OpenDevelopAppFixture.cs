@@ -958,6 +958,31 @@ public sealed class OpenDevelopAppFixture : IAsyncLifetime
 		try { await InvokeAsync("od.ilspy.hide-all-panes"); } catch (Exception) { }
 	}
 
+	/// <summary>
+	/// Gives the editor the whole window for a test that aims at editor lines: maximizes the main window and hides the tool
+	/// panes. The CI runners have a 1024x768 screen, where the default layout left the editor 390x392 and a line of the test
+	/// program below its bottom edge. Disposing shows the panes again, so the layout a debug session saves keeps them; call
+	/// it after a debug session has started, whose layout switch would show them again.
+	/// </summary>
+	public async Task<IAsyncDisposable> GiveTheEditorTheWindowAsync()
+	{
+		var maximized = await InvokeAsync("od.window.maximize");
+		if (!maximized.GetProperty("success").GetBoolean())
+			throw new InvalidOperationException("The main window could not be maximized: " + maximized);
+		var hidden = await InvokeAsync("od.layout.hide-tool-panes");
+		var panes = string.Join(",", hidden.GetProperty("hidden").EnumerateArray().Select(pane => pane.GetString()));
+		return new ToolPanesShownAgain(this, panes);
+	}
+
+	sealed class ToolPanesShownAgain(OpenDevelopAppFixture app, string panes) : IAsyncDisposable
+	{
+		public async ValueTask DisposeAsync()
+		{
+			if (panes.Length > 0)
+				await app.InvokeAsync("od.layout.show-tool-panes", panes);
+		}
+	}
+
 	public async Task<JsonElement> InvokeAsync(string action, params object[] args)
 	{
 		var sw = Stopwatch.StartNew();

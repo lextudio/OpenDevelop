@@ -193,13 +193,13 @@ namespace Debugger.AddIn
 			return JsonSerializer.Serialize(new { success = true, open = menu.IsOpen, items = items.Select(i => ((global::Debugger.AddIn.Service.Dap.DapStepInTarget)i.Tag).Label).ToArray() });
 		}
 
-		[DevFlowAction("od.debug.run-to-click", Description = "Run to Click's arrow in the active editor while paused. command: state, hover (show it on line, as the mouse over that line does), click (press it)")]
+		[DevFlowAction("od.debug.run-to-click", Description = "Run to Click's arrow in the active editor while paused. command: state, hover (show it on line, as the mouse over that line does, scrolling the line on screen first; reason says why none shows), click (press it)")]
 		public static string RunToClick(string command = "state", int line = 0)
 		{
 			switch (command) {
 				case "hover":
-					bool shown = global::Debugger.AddIn.Service.RunToClick.ShowAt(line);
-					return JsonSerializer.Serialize(new { success = true, shown, line = global::Debugger.AddIn.Service.RunToClick.GlyphLine });
+					string reason = global::Debugger.AddIn.Service.RunToClick.Hover(line);
+					return JsonSerializer.Serialize(new { success = true, shown = reason == null, reason, line = global::Debugger.AddIn.Service.RunToClick.GlyphLine });
 				case "click":
 					if (global::Debugger.AddIn.Service.RunToClick.GlyphLine == 0)
 						return JsonSerializer.Serialize(new { success = false, error = "No Run to Click arrow is shown." });
