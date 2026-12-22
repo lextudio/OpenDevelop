@@ -8108,6 +8108,27 @@ Prosjektet kan ikke åpnes uten oppgradering.</value>
   <data name="MainWindow.Windows.Debug.Breakpoints.Search" xml:space="preserve">
     <value>Søk i plasseringer, betingelser og etiketter</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.GroupBy" xml:space="preserve">
+    <value>Grupper stoppunktene</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.GroupBy.None" xml:space="preserve">
+    <value>Ingen grupper</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.GroupBy.Label" xml:space="preserve">
+    <value>Grupper etter etikett</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.GroupBy.File" xml:space="preserve">
+    <value>Grupper etter fil</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.NoLabel" xml:space="preserve">
+    <value>(ingen etikett)</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.FunctionBreakpoints" xml:space="preserve">
+    <value>Funksjonsstoppunkter</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.GroupToggle" xml:space="preserve">
+    <value>Aktiver eller deaktiver stoppunktene i gruppen</value>
+  </data>
   <data name="MainWindow.Windows.Debug.QuickWatch" xml:space="preserve">
     <value>Hurtigovervåking…</value>
   </data>

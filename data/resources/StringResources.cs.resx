@@ -7980,6 +7980,27 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce jazyk
   <data name="MainWindow.Windows.Debug.Breakpoints.Search" xml:space="preserve">
     <value>Hledat v umístěních, podmínkách a popiscích</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.GroupBy" xml:space="preserve">
+    <value>Seskupit zarážky</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.GroupBy.None" xml:space="preserve">
+    <value>Bez skupin</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.GroupBy.Label" xml:space="preserve">
+    <value>Seskupit podle popisku</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.GroupBy.File" xml:space="preserve">
+    <value>Seskupit podle souboru</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.NoLabel" xml:space="preserve">
+    <value>(bez popisku)</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.FunctionBreakpoints" xml:space="preserve">
+    <value>Zarážky funkcí</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.GroupToggle" xml:space="preserve">
+    <value>Povolit nebo zakázat zarážky skupiny</value>
+  </data>
   <data name="MainWindow.Windows.Debug.QuickWatch" xml:space="preserve">
     <value>Rychlé kukátko…</value>
   </data>

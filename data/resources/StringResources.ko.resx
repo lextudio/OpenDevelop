@@ -8031,6 +8031,27 @@ SharpDevelop이 이 정보를 수집하여 자동으로 업로드할 수 있습�
   <data name="MainWindow.Windows.Debug.Breakpoints.Search" xml:space="preserve">
     <value>위치, 조건, 레이블 검색</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.GroupBy" xml:space="preserve">
+    <value>중단점 그룹화</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.GroupBy.None" xml:space="preserve">
+    <value>그룹 없음</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.GroupBy.Label" xml:space="preserve">
+    <value>레이블별로 그룹화</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.GroupBy.File" xml:space="preserve">
+    <value>파일별로 그룹화</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.NoLabel" xml:space="preserve">
+    <value>(레이블 없음)</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.FunctionBreakpoints" xml:space="preserve">
+    <value>함수 중단점</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.GroupToggle" xml:space="preserve">
+    <value>그룹의 중단점 사용 또는 사용 안 함</value>
+  </data>
   <data name="MainWindow.Windows.Debug.QuickWatch" xml:space="preserve">
     <value>간략한 조사식…</value>
   </data>

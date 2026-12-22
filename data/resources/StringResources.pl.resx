@@ -7875,6 +7875,27 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.Breakpoints.Search" xml:space="preserve">
     <value>Szukaj w lokalizacjach, warunkach i etykietach</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.GroupBy" xml:space="preserve">
+    <value>Grupuj punkty przerwania</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.GroupBy.None" xml:space="preserve">
+    <value>Bez grup</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.GroupBy.Label" xml:space="preserve">
+    <value>Grupuj według etykiety</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.GroupBy.File" xml:space="preserve">
+    <value>Grupuj według pliku</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.NoLabel" xml:space="preserve">
+    <value>(bez etykiety)</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.FunctionBreakpoints" xml:space="preserve">
+    <value>Punkty przerwania funkcji</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.GroupToggle" xml:space="preserve">
+    <value>Włącz lub wyłącz punkty przerwania grupy</value>
+  </data>
   <data name="MainWindow.Windows.Debug.QuickWatch" xml:space="preserve">
     <value>Szybki podgląd…</value>
   </data>

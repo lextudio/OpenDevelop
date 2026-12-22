@@ -7504,6 +7504,27 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.Breakpoints.Search" xml:space="preserve">
     <value>Caută în locații, condiții și etichete</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.GroupBy" xml:space="preserve">
+    <value>Grupați punctele de întrerupere</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.GroupBy.None" xml:space="preserve">
+    <value>Fără grupuri</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.GroupBy.Label" xml:space="preserve">
+    <value>Grupați după etichetă</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.GroupBy.File" xml:space="preserve">
+    <value>Grupați după fișier</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.NoLabel" xml:space="preserve">
+    <value>(fără etichetă)</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.FunctionBreakpoints" xml:space="preserve">
+    <value>Puncte de întrerupere de funcție</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.GroupToggle" xml:space="preserve">
+    <value>Activați sau dezactivați punctele de întrerupere ale grupului</value>
+  </data>
   <data name="MainWindow.Windows.Debug.QuickWatch" xml:space="preserve">
     <value>Urmărire rapidă…</value>
   </data>

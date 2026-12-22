@@ -8461,6 +8461,27 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   <data name="MainWindow.Windows.Debug.Breakpoints.Search" xml:space="preserve">
     <value>Buscar en las ubicaciones, condiciones y etiquetas</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.GroupBy" xml:space="preserve">
+    <value>Agrupar los puntos de interrupción</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.GroupBy.None" xml:space="preserve">
+    <value>Sin grupos</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.GroupBy.Label" xml:space="preserve">
+    <value>Agrupar por etiqueta</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.GroupBy.File" xml:space="preserve">
+    <value>Agrupar por archivo</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.NoLabel" xml:space="preserve">
+    <value>(sin etiqueta)</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.FunctionBreakpoints" xml:space="preserve">
+    <value>Puntos de interrupción de función</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Breakpoints.GroupToggle" xml:space="preserve">
+    <value>Habilitar o deshabilitar los puntos de interrupción del grupo</value>
+  </data>
   <data name="MainWindow.Windows.Debug.QuickWatch" xml:space="preserve">
     <value>Inspección rápida…</value>
   </data>

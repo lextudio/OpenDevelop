@@ -42,12 +42,18 @@ namespace ICSharpCode.SharpDevelop.Editor.Bookmarks
 		{
 			control = new BookmarkPadContent();
 			control.InitializeComponent();
+			// Bound rather than added to the list view: only a bound list can be grouped (the Breakpoints window's groups).
+			control.listView.ItemsSource = Rows;
 			Content = control;
 		}
 
 		public ListView ListView => control.listView;
 
+		/// <summary>The rows as the list view shows them: filtered, sorted and grouped. Add and remove rows through <see cref="Rows"/>.</summary>
 		public ItemCollection Items => control.listView.Items;
+
+		/// <summary>The rows of the list.</summary>
+		protected System.Collections.ObjectModel.ObservableCollection<object> Rows { get; } = new();
 
 		// The Breakpoints window also lists function breakpoints, which are no bookmarks.
 		public SDBookmark SelectedItem => control.listView.SelectedItem as SDBookmark;
@@ -79,7 +85,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Bookmarks
 
 			foreach (SDBookmark bookmark in SD.BookmarkManager.Bookmarks) {
 				if (ShowBookmarkInThisPad(bookmark)) {
-					this.Items.Add(bookmark);
+					this.Rows.Add(bookmark);
 				}
 			}
 
@@ -137,13 +143,13 @@ namespace ICSharpCode.SharpDevelop.Editor.Bookmarks
 		void BookmarkManagerAdded(object sender, BookmarkEventArgs e)
 		{
 			if (ShowBookmarkInThisPad(e.Bookmark)) {
-				this.Items.Add(e.Bookmark);
+				this.Rows.Add(e.Bookmark);
 			}
 		}
 
 		void BookmarkManagerRemoved(object sender, BookmarkEventArgs e)
 		{
-			this.Items.Remove(e.Bookmark);
+			this.Rows.Remove(e.Bookmark);
 		}
 	}
 }

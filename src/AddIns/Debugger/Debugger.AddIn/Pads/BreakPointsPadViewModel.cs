@@ -56,9 +56,24 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			search = new TextBox { Width = 160, Margin = new System.Windows.Thickness(4, 2, 2, 2), VerticalContentAlignment = System.Windows.VerticalAlignment.Center,
 				ToolTip = StringParser.Parse("${res:MainWindow.Windows.Debug.Breakpoints.Search}") };
 			search.TextChanged += (_, _) => Search(search.Text);
+			// Breakpoint groups, as in Visual Studio: by label or by file, each with a check box for the whole group
+			groupBy = new ComboBox { Margin = new System.Windows.Thickness(4, 2, 2, 2), VerticalContentAlignment = System.Windows.VerticalAlignment.Center,
+				ToolTip = StringParser.Parse("${res:MainWindow.Windows.Debug.Breakpoints.GroupBy}") };
+			foreach (var grouping in new[] { BreakpointGrouping.None, BreakpointGrouping.Label, BreakpointGrouping.File })
+				groupBy.Items.Add(new ComboBoxItem { Tag = grouping, Content = StringParser.Parse("${res:MainWindow.Windows.Debug.Breakpoints.GroupBy." + grouping + "}") });
+			control.listView.GroupStyle.Add(new GroupStyle {
+				HeaderTemplate = new System.Windows.DataTemplate { VisualTree = new System.Windows.FrameworkElementFactory(typeof(BreakpointGroupHeader)) }
+			});
+			groupBy.SelectionChanged += (_, _) => {
+				if (groupBy.SelectedItem is ComboBoxItem { Tag: BreakpointGrouping grouping })
+					ApplyGrouping(grouping);
+			};
+			GroupBy(SD.PropertyService.Get(GroupingProperty, BreakpointGrouping.None));
 			var bar = new DockPanel();
 			DockPanel.SetDock(search, Dock.Right);
+			DockPanel.SetDock(groupBy, Dock.Right);
 			bar.Children.Add(search);
+			bar.Children.Add(groupBy);
 			bar.Children.Add(toolbar);
 			control.Children.Add(bar);
 
@@ -68,16 +83,46 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			// Function breakpoints belong to no file, so they are no bookmarks: the list shows them after the line breakpoints.
 			FunctionBreakpoints.EnsureLoaded();
 			foreach (var breakpoint in FunctionBreakpoints.All)
-				Items.Add(breakpoint);
+				Rows.Add(breakpoint);
 			FunctionBreakpoints.All.CollectionChanged += (_, _) => {
-				foreach (var shown in Items.OfType<FunctionBreakpoint>().ToList())
-					Items.Remove(shown);
+				foreach (var shown in Rows.OfType<FunctionBreakpoint>().ToList())
+					Rows.Remove(shown);
 				foreach (var breakpoint in FunctionBreakpoints.All)
-					Items.Add(breakpoint);
+					Rows.Add(breakpoint);
 			};
 		}
 
 		TextBox search;
+		ComboBox groupBy;
+		const string GroupingProperty = "Debugger.BreakpointsPad.GroupBy";
+
+		/// <summary>How the window groups the breakpoints, kept between sessions.</summary>
+		internal BreakpointGrouping Grouping { get; private set; }
+
+		/// <summary>Groups the breakpoints as the "Group by" box does.</summary>
+		internal void GroupBy(BreakpointGrouping grouping)
+		{
+			var item = groupBy?.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (BreakpointGrouping)i.Tag == grouping);
+			if (item != null && !ReferenceEquals(groupBy.SelectedItem, item))
+				groupBy.SelectedItem = item; // applies it through SelectionChanged
+			else
+				ApplyGrouping(grouping);
+		}
+
+		void ApplyGrouping(BreakpointGrouping grouping)
+		{
+			Grouping = grouping;
+			SD.PropertyService.Set(GroupingProperty, grouping);
+			Items.GroupDescriptions.Clear();
+			if (grouping != BreakpointGrouping.None)
+				Items.GroupDescriptions.Add(new BreakpointGroupDescription(grouping));
+		}
+
+		/// <summary>The groups as the window shows them (the search applied): name, breakpoints, and whether they are enabled.</summary>
+		internal IReadOnlyList<(string Name, IReadOnlyList<object> Items)> Groups
+			=> Items.Groups?.OfType<System.Windows.Data.CollectionViewGroup>()
+				.Select(g => (g.Name as string ?? string.Empty, (IReadOnlyList<object>)g.Items.Cast<object>().ToList())).ToList()
+				?? new List<(string, IReadOnlyList<object>)>();
 
 		/// <summary>Shows only the breakpoints whose location, statement, condition, message, filter or labels hold all the words.</summary>
 		internal void Search(string text)

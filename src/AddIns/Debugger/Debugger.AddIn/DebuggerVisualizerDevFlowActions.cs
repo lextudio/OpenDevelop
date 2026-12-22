@@ -147,6 +147,34 @@ namespace Debugger.AddIn
 			return JsonSerializer.Serialize(new { success = true });
 		}
 
+		[DevFlowAction("od.debug.breakpoint-groups", Description = "Group the Breakpoints window (groupBy: None, Label or File; empty keeps it) and, with toggle, click the check box of that group; reports each group's name, breakpoint lines and state (true: all enabled, false: none, null: some)")]
+		public static string BreakpointGroupsAction(string groupBy = null, string toggle = null)
+		{
+			var pad = ICSharpCode.SharpDevelop.Gui.Pads.BreakPointsPadViewModel.Instance;
+			_ = pad.Control; // the window's content, made when first needed
+			if (!string.IsNullOrEmpty(groupBy)) {
+				if (!Enum.TryParse<ICSharpCode.SharpDevelop.Gui.Pads.BreakpointGrouping>(groupBy, true, out var grouping))
+					return JsonSerializer.Serialize(new { success = false, error = "Unknown grouping " + groupBy });
+				pad.GroupBy(grouping);
+			}
+			if (!string.IsNullOrEmpty(toggle)) {
+				var group = pad.Groups.FirstOrDefault(g => g.Name == toggle || System.IO.Path.GetFileName(g.Name) == toggle);
+				if (group.Items == null)
+					return JsonSerializer.Serialize(new { success = false, error = "No group " + toggle, groups = pad.Groups.Select(g => g.Name).ToArray() });
+				ICSharpCode.SharpDevelop.Gui.Pads.BreakpointGroups.SetEnabled(group.Items, ICSharpCode.SharpDevelop.Gui.Pads.BreakpointGroups.State(group.Items) != true);
+			}
+			return JsonSerializer.Serialize(new {
+				success = true,
+				grouping = pad.Grouping.ToString(),
+				groups = pad.Groups.Select(g => new {
+					name = g.Name,
+					lines = g.Items.OfType<BreakpointBookmark>().Select(b => b.LineNumber).ToArray(),
+					count = g.Items.Count,
+					enabled = ICSharpCode.SharpDevelop.Gui.Pads.BreakpointGroups.State(g.Items),
+				}).ToArray(),
+			});
+		}
+
 		[DevFlowAction("od.debug.add-watch", Description = "Add an expression to the Watch pad")]
 		public static string AddWatch(string expression)
 		{

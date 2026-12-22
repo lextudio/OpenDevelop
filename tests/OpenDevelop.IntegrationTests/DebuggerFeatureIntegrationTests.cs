@@ -1397,6 +1397,57 @@ public sealed class DebuggerFeatureIntegrationTests
         Assert.Equal(0, pad.GetProperty("items").GetArrayLength());
     }
 
+    // Breakpoint groups, as in Visual Studio: the Breakpoints window groups the breakpoints by label or by file, and a group's check
+    // box enables or disables all of its breakpoints.
+    [Fact]
+    public async Task BreakpointGroups_GroupByLabelOrFile_AndToggleAGroup()
+    {
+        var program = ProgramPath;
+        var lambda = FindLine(program, "var twice = n * 2;");
+        var twice = FindLine(program, "return value * 2;");
+        var add = FindLine(program, "return left + right;");
+        await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+        await _app.InvokeAsync("od.open-file", program);
+        await _app.InvokeAsync("od.debug.clear-breakpoints");
+        foreach (var line in new[] { lambda, twice, add })
+            await _app.InvokeAsync("od.debug.set-breakpoint", program, line);
+        await _app.InvokeAsync("od.debug.breakpoint-rules", program, add, "labels", "sum, first");
+        await _app.InvokeAsync("od.debug.breakpoint-rules", program, twice, "labels", "sum");
+        static JsonElement Group(JsonElement result, string name)
+            => result.GetProperty("groups").EnumerateArray().Single(g => g.GetProperty("name").GetString() == name);
+        static int[] Lines(JsonElement group) => group.GetProperty("lines").EnumerateArray().Select(l => l.GetInt32()).Order().ToArray();
+        try
+        {
+            var byLabel = await _app.InvokeAsync("od.debug.breakpoint-groups", "Label");
+            Assert.True(byLabel.GetProperty("success").GetBoolean(), byLabel.ToString());
+            Assert.Equal(3, byLabel.GetProperty("groups").GetArrayLength());
+            Assert.Equal(new[] { twice, add }.Order(), Lines(Group(byLabel, "sum")));
+            Assert.Equal(new[] { add }, Lines(Group(byLabel, "first")));
+            Assert.Equal(new[] { lambda }, Lines(Group(byLabel, "(no label)")));
+            Assert.True(Group(byLabel, "sum").GetProperty("enabled").GetBoolean());
+
+            // The group's check box disables both of its breakpoints; "first" shares one of them.
+            var toggled = await _app.InvokeAsync("od.debug.breakpoint-groups", "", "sum");
+            Assert.False(Group(toggled, "sum").GetProperty("enabled").GetBoolean());
+            Assert.False(Group(toggled, "first").GetProperty("enabled").GetBoolean());
+            Assert.True(Group(toggled, "(no label)").GetProperty("enabled").GetBoolean());
+
+            // By file: one group, partly enabled.
+            var byFile = await _app.InvokeAsync("od.debug.breakpoint-groups", "File");
+            var file = byFile.GetProperty("groups").EnumerateArray().Single();
+            Assert.Equal(program, file.GetProperty("name").GetString());
+            Assert.Equal(JsonValueKind.Null, file.GetProperty("enabled").ValueKind);
+            // Clicking a partly enabled group enables all of it.
+            var enabled = await _app.InvokeAsync("od.debug.breakpoint-groups", "", "Program.cs");
+            Assert.True(enabled.GetProperty("groups")[0].GetProperty("enabled").GetBoolean());
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.breakpoint-groups", "None");
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+        }
+    }
+
     // A temporary breakpoint goes after its stop, one that waits for another is passed until that one is hit, and a filter limits
     // one to a thread. All of it survives an export and an import; the window's search finds a breakpoint by its label.
     [Fact]
