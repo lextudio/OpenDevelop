@@ -1853,9 +1853,12 @@ public sealed class DebuggerFeatureIntegrationTests
         Process Run()
         {
             var info = new ProcessStartInfo(exe) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true };
-            // On Windows the program file finds the runtime of its own architecture by itself. The test host's DOTNET_ROOT is
-            // an ARM64 one on the ARM64 runner, where the x64 program file of the shared x64 build then failed to load hostfxr.
-            if (!OperatingSystem.IsWindows())
+            // On Windows the program file finds the runtime of its own architecture by itself, unless a DOTNET_ROOT sends it to
+            // another one: the ARM64 runner's names the ARM64 install, whose hostfxr the shared x64 build's program file cannot load
+            if (OperatingSystem.IsWindows())
+                foreach (var name in new[] { "DOTNET_ROOT", "DOTNET_ROOT(x86)", "DOTNET_ROOT_X86", "DOTNET_ROOT_X64", "DOTNET_ROOT_ARM64" })
+                    info.Environment.Remove(name);
+            else
                 info.Environment["DOTNET_ROOT"] = Path.GetDirectoryName(OpenDevelopAppFixture.ResolveDotNetHost());
             return Process.Start(info)!;
         }
@@ -1866,6 +1869,7 @@ public sealed class DebuggerFeatureIntegrationTests
         Process? second = null;
         try
         {
+            Assert.False(first.WaitForExit(1000), "AttachFixture ended at once" + (first.HasExited ? ", exit code " + first.ExitCode : string.Empty));
             await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
             var attach = await _app.InvokeAsync("od.debug.attach", first.Id);
             Assert.True(attach.GetProperty("attached").GetBoolean(), attach.ToString());

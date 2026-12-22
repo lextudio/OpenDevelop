@@ -167,20 +167,11 @@ jobs:
           # hosting OpenDevelop itself (which remains pinned by global.json below).
           dotnet-version: 10.0.x
           architecture: ${{ matrix.dotnet_architecture }}
-      - name: Install .NET 10 x86 compatibility runtime
+      # The debugger journeys run programs of every architecture the machine can execute (x64 and x86 under emulation on ARM64)
+      - name: Install the .NET runtimes of the other architectures
         if: startsWith(matrix.platform, 'windows-')
-        uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: 10.0.x
-          architecture: x86
-      - name: Install .NET 11 x86 runtime for the debug adapter
-        if: startsWith(matrix.platform, 'windows-')
-        uses: actions/setup-dotnet@v6
-        with:
-          # SharpDbg.Cli is a net11 program and runs under the debuggee's architecture, so the
-          # x86 debugger journeys need an x86 net11 host as well as the net10 fixture runtime.
-          global-json-file: global.json
-          architecture: x86
+        shell: pwsh
+        run: ./.github/ci/install-windows-runtimes.ps1
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json

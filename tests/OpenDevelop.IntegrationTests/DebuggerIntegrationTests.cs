@@ -112,7 +112,7 @@ public sealed class DebuggerIntegrationTests
         var architecture = ArchitectureFor(platformTarget);
         Assert.SkipWhen(architecture == Architecture.Arm64 && RuntimeInformation.OSArchitecture != Architecture.Arm64,
             "An ARM64 program cannot run on this machine");
-        Assert.SkipWhen(FindDotNetRoot(architecture) == null, SkipMessageForMissingRuntime(architecture));
+        SkipOrFailWithoutRuntime(architecture, FindDotNetRoot(architecture));
         var directory = Path.Combine(Path.GetTempPath(), "opendevelop-platform-debug-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
         var projectPath = Path.Combine(directory, "PlatformApp.csproj");
@@ -183,7 +183,7 @@ public sealed class DebuggerIntegrationTests
                 "An x64 native host needs Rosetta 2 on Apple Silicon");
         }
         var dotnetRoot = FindDotNetRoot(architecture);
-        Assert.SkipWhen(dotnetRoot == null, SkipMessageForMissingRuntime(architecture));
+        SkipOrFailWithoutRuntime(architecture, dotnetRoot);
         var directory = Path.Combine(Path.GetTempPath(), "opendevelop-native-host-debug-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
         // The host resolves "NativeHostedLibrary.AddIn, NativeHostedLibrary" -> Run(int).
@@ -496,6 +496,16 @@ public sealed class DebuggerIntegrationTests
             return MacDotNetRootCandidates().FirstOrDefault(root => MacHostFxrPaths(root).Any(path => IsMachOFor(path, architecture)));
         var machine = MachineFor(architecture);
         return DotNetRootCandidates(architecture).FirstOrDefault(root => IsPeFor(Path.Combine(root, "dotnet.exe"), machine));
+    }
+
+    // A developer's machine may lack an architecture's runtime. The CI workflow installs them all on Windows, so there a
+    // missing one is a broken setup, which a skip would hide.
+    static void SkipOrFailWithoutRuntime(Architecture architecture, string? dotnetRoot)
+    {
+        if (dotnetRoot != null)
+            return;
+        Assert.False(OperatingSystem.IsWindows() && Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true", SkipMessageForMissingRuntime(architecture));
+        Assert.Skip(SkipMessageForMissingRuntime(architecture));
     }
 
     static string SkipMessageForMissingRuntime(Architecture architecture) => OperatingSystem.IsMacOS()
