@@ -25,5 +25,15 @@
     <local:SamplePane x:Name="MainPane"
                       Margin="49,140,49,49"
                       VerticalAlignment="Stretch" />
+    <ComboBox x:Name="FixtureChoice"
+              Width="120"
+              Margin="0,45,49,0"
+              HorizontalAlignment="Right"
+              VerticalAlignment="Top">
+      <TextBlock x:Name="FixtureChoiceOne"
+                 Text="First choice" />
+      <TextBlock x:Name="FixtureChoiceTwo"
+                 Text="Second choice" />
+    </ComboBox>
   </Grid>
 </Window>

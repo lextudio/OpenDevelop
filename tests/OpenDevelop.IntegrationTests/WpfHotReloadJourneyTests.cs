@@ -154,6 +154,192 @@ public sealed class WpfHotReloadJourneyTests
 	}
 
 	/// <summary>
+	/// While its window is shown, the Live Visual Tree follows the program without Refresh, and what the user did in it stays: the
+	/// expanded and the selected row, the scroll position, and a value typed but not yet set.
+	/// </summary>
+	[Fact]
+	public async Task LiveVisualTree_FollowsTheProgram_AndKeepsWhatTheUserDid()
+	{
+		var opened = await _app.ReopenSolutionAsync(_app.WpfHotReloadFixturePath);
+		Assert.True(opened.GetProperty("success").GetBoolean(), opened.ToString());
+		await OpenAsActiveDocumentAsync(Path.Combine(RepositoryRoot(), "tests", "fixtures", "WpfHotReloadFixture", "SamplePane.xaml"));
+
+		const string treePad = "ICSharpCode.SharpDevelop.Gui.Pads.LiveVisualTreePad";
+		try {
+			await StartHotReloadAsync();
+			var session = await WaitForSessionAsync("Ready", TimeSpan.FromSeconds(90));
+			var endpoint = session.GetProperty("diagnostics").GetProperty("endpoint").GetString()!;
+			Assert.True((await _app.InvokeAsync("od.show-pad", treePad)).GetProperty("found").GetBoolean());
+
+			// The whole tree: it has the text that a button's template makes of its content
+			var all = (await _app.InvokeAsync("od.debug.live-tree", "false")).GetProperty("Elements").EnumerateArray().ToList();
+			var button = all.Single(e => e.GetProperty("Name").GetString() == "PrimaryButton").GetProperty("Id").GetInt32();
+			Assert.True((await _app.InvokeAsync("od.debug.live-tree-select", "PaneTitle")).GetProperty("Success").GetBoolean());
+			Assert.True((await _app.InvokeAsync("od.debug.live-tree-type", "Text", "half ty")).GetProperty("Success").GetBoolean());
+
+			var before = default(JsonElement);
+			Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+				before = await _app.InvokeAsync("od.debug.live-tree-shown", "30");
+				return before.GetProperty("Following").GetBoolean() && before.GetProperty("SelectedRow").ValueKind == JsonValueKind.Number
+					&& before.GetProperty("ScrollOffset").GetDouble() == 30;
+			}, TimeSpan.FromSeconds(10)), "The tree is not shown, scrolled and following: " + before);
+			var title = Row(before, "PaneTitle");
+			Assert.Equal(title.GetProperty("Id").GetInt32(), before.GetProperty("SelectedRow").GetInt32());
+			Assert.True(Row(before, "PaneStack").GetProperty("IsExpanded").GetBoolean());
+
+			// The program loses an element, then gets a new one. This test asks the agent for it itself, so the IDE is not told.
+			foreach (var content in new[] { null, "Back" }) {
+				var count = before.GetProperty("Elements").GetArrayLength();
+				await SetInProgramAsync(endpoint, button, "Content", content);
+				var after = default(JsonElement);
+				Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+					after = await _app.InvokeAsync("od.debug.live-tree-shown");
+					return after.GetProperty("Elements").GetArrayLength() == count + (content == null ? -1 : 1);
+				}, TimeSpan.FromSeconds(15)), $"The tree did not follow the program (Content = {content ?? "null"}): " + after);
+
+				Assert.Equal(title.GetProperty("Id").GetInt32(), after.GetProperty("SelectedRow").GetInt32());
+				Assert.Equal(Expanded(before), Expanded(after));
+				Assert.Equal(30, after.GetProperty("ScrollOffset").GetDouble());
+				var text = after.GetProperty("Properties").EnumerateArray().Single(p => p.GetProperty("DisplayName").GetString() == "Text");
+				Assert.Equal("half ty", text.GetProperty("Text").GetString());
+				Assert.Equal("Sample pane", text.GetProperty("Value").GetString());
+				before = after;
+			}
+		} finally {
+			await _app.InvokeAsync("od.debug.live-tree", "true");
+			await _app.InvokeAsync("od.hide-pad", treePad);
+			await _app.InvokeAsync("od.hot-reload.stop-command");
+			var status = await _app.InvokeAsync("od.debug.service-info");
+			if (status.TryGetProperty("isDebugging", out var debugging) && debugging.GetBoolean())
+				await _app.InvokeAsync("od.debug.stop");
+			await _app.InvokeAsync("od.stop-project");
+			await WaitForSessionInactiveAsync();
+		}
+
+		static JsonElement Row(JsonElement shown, string name)
+			=> shown.GetProperty("Elements").EnumerateArray().Single(e => e.GetProperty("Name").GetString() == name);
+
+		static List<int> Expanded(JsonElement shown)
+			=> shown.GetProperty("Elements").EnumerateArray().Where(e => e.GetProperty("IsExpanded").GetBoolean()).Select(e => e.GetProperty("Id").GetInt32()).ToList();
+	}
+
+	/// <summary>
+	/// "Select Element" picks an element in the running program: the tree shows it, also when it is in a popup or when Just My XAML
+	/// hides it. It ends with the click, with the button and with a pause. The click is made in the program by the agent's pickAt,
+	/// which starts at the hit test; the mouse is not used.
+	/// </summary>
+	[Fact]
+	public async Task LiveVisualTree_PicksAnElementInTheProgram()
+	{
+		var opened = await _app.ReopenSolutionAsync(_app.WpfHotReloadFixturePath);
+		Assert.True(opened.GetProperty("success").GetBoolean(), opened.ToString());
+		await OpenAsActiveDocumentAsync(Path.Combine(RepositoryRoot(), "tests", "fixtures", "WpfHotReloadFixture", "SamplePane.xaml"));
+
+		const string treePad = "ICSharpCode.SharpDevelop.Gui.Pads.LiveVisualTreePad";
+		try {
+			await StartHotReloadAsync();
+			var session = await WaitForSessionAsync("Ready", TimeSpan.FromSeconds(90));
+			var endpoint = session.GetProperty("diagnostics").GetProperty("endpoint").GetString()!;
+			Assert.True((await _app.InvokeAsync("od.show-pad", treePad)).GetProperty("found").GetBoolean());
+			var tree = (await _app.InvokeAsync("od.debug.live-tree", "true")).GetProperty("Elements").EnumerateArray().ToList();
+			int Id(string name) => tree.Single(e => e.GetProperty("Name").GetString() == name).GetProperty("Id").GetInt32();
+			var (title, combo) = (Id("PaneTitle"), Id("FixtureChoice"));
+
+			async Task ClickInProgramAsync(int element)
+			{
+				var answer = await AskAgentAsync(endpoint, new { kind = "liveTree", action = "pickAt", query = element.ToString(System.Globalization.CultureInfo.InvariantCulture), value = "4,8" });
+				Assert.StartsWith("ok", answer.GetProperty("result").GetString());
+			}
+			async Task<JsonElement> WaitForShownAsync(string what, Func<JsonElement, bool> condition)
+			{
+				var shown = default(JsonElement);
+				Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => condition(shown = await _app.InvokeAsync("od.debug.live-tree-shown")), TimeSpan.FromSeconds(15)), what + ": " + shown);
+				return shown;
+			}
+			static JsonElement SelectedRow(JsonElement shown)
+				=> shown.GetProperty("Elements").EnumerateArray().Single(e => e.GetProperty("Id").GetInt32() == shown.GetProperty("SelectedRow").GetInt32());
+			static bool Picked(JsonElement shown)
+				=> !shown.GetProperty("Picking").GetBoolean() && shown.GetProperty("SelectedRow").ValueKind == JsonValueKind.Number;
+
+			// A click: the element's row is selected and seen, though the rows above it were not expanded
+			Assert.True((await _app.InvokeAsync("od.debug.live-tree-pick")).GetProperty("Picking").GetBoolean());
+			await ClickInProgramAsync(title);
+			var after = await WaitForShownAsync("The picked element is not selected", s => Picked(s) && s.GetProperty("SelectedRowInView").ValueKind == JsonValueKind.True);
+			Assert.Equal("PaneTitle", SelectedRow(after).GetProperty("Name").GetString());
+			Assert.False(after.GetProperty("PickPressed").GetBoolean());
+			await WaitForShownAsync("The picked element's properties are not listed",
+				s => s.GetProperty("Properties").EnumerateArray().Any(p => p.GetProperty("DisplayName").GetString() == "Text" && p.GetProperty("Value").GetString() == "Sample pane"));
+
+			// What is clicked on a combo box is a part of its template, which Just My XAML hides: the element above it is selected
+			Assert.True((await _app.InvokeAsync("od.debug.live-tree-pick")).GetProperty("Picking").GetBoolean());
+			await ClickInProgramAsync(combo);
+			await WaitForShownAsync("The combo box is not selected", s => Picked(s) && SelectedRow(s).GetProperty("Name").GetString() == "FixtureChoice");
+
+			// An open drop-down is in the tree while it is open
+			await SetInProgramAsync(endpoint, combo, "IsDropDownOpen", "True");
+			await WaitForShownAsync("The drop-down is not in the tree", s => s.GetProperty("Elements").EnumerateArray().Any(e => e.GetProperty("Name").GetString() == "FixtureChoiceTwo"));
+			tree = (await _app.InvokeAsync("od.debug.live-tree-shown")).GetProperty("Elements").EnumerateArray().ToList();
+			Assert.Single(tree, e => e.GetProperty("Type").GetString() == "PopupRoot");
+			Assert.True((await _app.InvokeAsync("od.debug.live-tree-pick")).GetProperty("Picking").GetBoolean());
+			await ClickInProgramAsync(Id("FixtureChoiceTwo"));
+			await WaitForShownAsync("The element in the drop-down is not selected", s => Picked(s) && SelectedRow(s).GetProperty("Name").GetString() == "FixtureChoiceTwo");
+			await SetInProgramAsync(endpoint, combo, "IsDropDownOpen", "False");
+			await WaitForShownAsync("The closed drop-down is still in the tree", s => s.GetProperty("Elements").EnumerateArray().All(e => e.GetProperty("Type").GetString() != "PopupRoot"));
+
+			async Task ProgramHasItsClicksBackAsync()
+			{
+				JsonElement answer = default;
+				Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+					answer = await AskAgentAsync(endpoint, new { kind = "liveTree", action = "pickAt", query = title.ToString(System.Globalization.CultureInfo.InvariantCulture), value = "10000,10000" });
+					return answer.GetProperty("value").GetString() == "{\"picking\":false}";
+				}, TimeSpan.FromSeconds(10)), "The program still picks: " + answer);
+			}
+
+			// The button ends it
+			Assert.True((await _app.InvokeAsync("od.debug.live-tree-pick")).GetProperty("Picking").GetBoolean());
+			Assert.False((await _app.InvokeAsync("od.debug.live-tree-pick")).GetProperty("Picking").GetBoolean());
+			await ProgramHasItsClicksBackAsync();
+
+			// So does the end of the program
+			static bool Ended(JsonElement shown) => !shown.GetProperty("Picking").GetBoolean() && !shown.GetProperty("PickPressed").GetBoolean();
+			Assert.True((await _app.InvokeAsync("od.debug.live-tree-pick")).GetProperty("Picking").GetBoolean());
+			await _app.InvokeAsync("od.hot-reload.stop-command");
+			await _app.InvokeAsync("od.stop-project");
+			await WaitForSessionInactiveAsync();
+			await WaitForShownAsync("The end of the program did not end it", Ended);
+
+			// And a pause of the debugger; the program hears of it when it goes on
+			const string debugMenu = "/SharpDevelop/Workbench/MainMenu/Debug";
+			var started = await _app.InvokeAsync("od.menu.invoke-path", debugMenu, "Run");
+			Assert.True(started.GetProperty("ran").GetBoolean(), started.ToString());
+			session = await WaitForSessionAsync("Ready", TimeSpan.FromSeconds(90));
+			endpoint = session.GetProperty("diagnostics").GetProperty("endpoint").GetString()!;
+			tree = (await _app.InvokeAsync("od.debug.live-tree", "true")).GetProperty("Elements").EnumerateArray().ToList();
+			title = Id("PaneTitle");
+			Assert.True((await _app.InvokeAsync("od.debug.live-tree-pick")).GetProperty("Picking").GetBoolean());
+			Assert.True((await _app.InvokeAsync("od.menu.invoke-path", debugMenu, "Break")).GetProperty("ran").GetBoolean());
+			await WaitForShownAsync("The pause did not end it", Ended);
+			await _app.InvokeAsync("od.debug.continue", false);
+			await ProgramHasItsClicksBackAsync();
+		} finally {
+			await _app.InvokeAsync("od.hide-pad", treePad);
+			await _app.InvokeAsync("od.hot-reload.stop-command");
+			var status = await _app.InvokeAsync("od.debug.service-info");
+			if (status.TryGetProperty("isDebugging", out var debugging) && debugging.GetBoolean())
+				await _app.InvokeAsync("od.debug.stop");
+			await _app.InvokeAsync("od.stop-project");
+			await WaitForSessionInactiveAsync();
+		}
+	}
+
+	/// <summary>Sets a property of an element of the program through the agent, as another client than the IDE.</summary>
+	static async Task SetInProgramAsync(string endpoint, int element, string property, string? value)
+	{
+		var answer = await AskAgentAsync(endpoint, new { kind = "liveTree", action = "setProperty", query = element.ToString(System.Globalization.CultureInfo.InvariantCulture), property, value });
+		Assert.StartsWith("ok", answer.GetProperty("result").GetString());
+	}
+
+	/// <summary>
 	/// The designer on the XSG path. The fixture project enables the generator, so Simpler XAML is on: an
 	/// old-style document (MainWindow, every namespace declared) and a new-style one (ThirdWindow, none)
 	/// both load in the WPF designer, and neither file is rewritten by loading. The BAML case (old-style XAML in a
@@ -1253,7 +1439,17 @@ public sealed class WpfHotReloadJourneyTests
 
 	static System.Diagnostics.Process[] FixtureProcesses() =>
 		System.Diagnostics.Process.GetProcessesByName("WpfHotReloadFixture")
-			.Concat(System.Diagnostics.Process.GetProcessesByName("HotReloadClassLibHost")).ToArray();
+			.Concat(System.Diagnostics.Process.GetProcessesByName("HotReloadClassLibHost")).Where(IsOfThisCheckout).ToArray();
+
+	/// <summary>A run from another copy of the repository has programs of the same names, which must not be ended here.</summary>
+	static bool IsOfThisCheckout(System.Diagnostics.Process process)
+	{
+		try {
+			return process.MainModule?.FileName is { } file && file.StartsWith(RepositoryRoot() + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+		} catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) {
+			return false; // It has just ended
+		}
+	}
 
 	static string RepositoryRoot()
 	{
@@ -1308,6 +1504,13 @@ public sealed class WpfHotReloadJourneyTests
 	/// </summary>
 	static async Task<string?> QueryAgentAsync(string endpoint, string query)
 	{
+		var answer = await AskAgentAsync(endpoint, new { kind = "query", query });
+		return answer.TryGetProperty("value", out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+	}
+
+	/// <summary>One request to the agent, which serves one per connection and is briefly gone between two.</summary>
+	static async Task<JsonElement> AskAgentAsync(string endpoint, object request)
+	{
 		var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(30);
 		Exception? last = null;
 		while (DateTime.UtcNow < deadline) {
@@ -1315,20 +1518,18 @@ public sealed class WpfHotReloadJourneyTests
 				using var pipe = new NamedPipeClientStream(".", endpoint, PipeDirection.InOut, PipeOptions.Asynchronous);
 				await pipe.ConnectAsync(2000);
 				var writer = new StreamWriter(pipe, new UTF8Encoding(false)) { AutoFlush = true };
-				await writer.WriteLineAsync(JsonSerializer.Serialize(new { kind = "query", query }));
+				await writer.WriteLineAsync(JsonSerializer.Serialize(request));
 				var reader = new StreamReader(pipe, new UTF8Encoding(false));
 				var line = await reader.ReadLineAsync();
 				if (string.IsNullOrWhiteSpace(line))
 					throw new IOException("empty response");
 				using var document = JsonDocument.Parse(line);
-				return document.RootElement.TryGetProperty("value", out var value) && value.ValueKind == JsonValueKind.String
-					? value.GetString()
-					: null;
+				return document.RootElement.Clone();
 			} catch (Exception ex) when (ex is not Xunit.Sdk.XunitException) {
 				last = ex;
 				await Task.Delay(200);
 			}
 		}
-		throw new TimeoutException($"The agent did not answer '{query}' in time.", last);
+		throw new TimeoutException($"The agent did not answer '{JsonSerializer.Serialize(request)}' in time.", last);
 	}
 }
