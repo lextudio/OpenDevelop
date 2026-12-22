@@ -53,10 +53,45 @@ namespace ICSharpCode.SharpDevelop.Debugging
 		}
 	}
 
+	/// <summary>
+	/// A .NET program to debug where <see cref="Executable"/> runs commands, such as in a container, as an extension asks for it
+	/// (<c>Shell().StartDotNetDebuggingAsync</c>). Its paths other than <see cref="Executable"/> are those of that environment.
+	/// </summary>
+	public sealed record DotNetDebugRequest(string Name, string Executable, IReadOnlyList<string> Arguments, string AdapterFolder, string Program)
+	{
+		public string DotNetHost { get; init; } = "dotnet";
+		public IReadOnlyList<string> ProgramArguments { get; init; }
+		public string WorkingDirectory { get; init; }
+		public IReadOnlyDictionary<string, string> Environment { get; init; }
+
+		/// <summary>The host's own checks of what an extension sent (ArgumentException), as <see cref="DebugAdapterRequest.Validate"/>.</summary>
+		public void Validate()
+		{
+			if (string.IsNullOrWhiteSpace(Name))
+				throw new ArgumentException("A debug session needs a name.");
+			if (string.IsNullOrWhiteSpace(Executable) || !Path.IsPathFullyQualified(Executable))
+				throw new ArgumentException("The program that runs the debug adapter must be a full path: " + Executable);
+			if (Arguments == null || Arguments.Any(a => a == null) || ProgramArguments?.Any(a => a == null) == true)
+				throw new ArgumentException("Arguments cannot be null.");
+			if (string.IsNullOrWhiteSpace(AdapterFolder) || string.IsNullOrWhiteSpace(Program) || string.IsNullOrWhiteSpace(DotNetHost))
+				throw new ArgumentException("A .NET debug session needs the adapter's folder, the program and the dotnet command of its environment.");
+			if (Environment != null && Environment.Any(e => string.IsNullOrEmpty(e.Key) || e.Value == null))
+				throw new ArgumentException("A program's environment has an empty name or a null value.");
+		}
+
+		/// <summary>The whole command line that runs the adapter, whose files are in <paramref name="adapterFolder"/> on this machine.</summary>
+		public IReadOnlyList<string> AdapterCommand(string adapterFolder, string adapterAssembly)
+			=> Arguments.Select(a => a.Replace(OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.AdapterFolderVariable, adapterFolder, StringComparison.Ordinal))
+				.Concat(new[] { DotNetHost, AdapterFolder.TrimEnd('/') + "/" + adapterAssembly, "--interpreter=vscode" }).ToArray();
+	}
+
 	/// <summary>Starts a debug adapter session; set by the debugger add-in, null without one.</summary>
 	public static class DebugAdapters
 	{
 		/// <summary>Completes once the adapter accepted the configuration; it runs as the current <see cref="ExternalDebugSessions"/> session.</summary>
 		public static Func<DebugAdapterRequest, Task> Starter { get; set; }
+
+		/// <summary>Debugs a .NET program in another environment with the IDE's .NET debugger; completes once the program runs.</summary>
+		public static Func<DotNetDebugRequest, Task> DotNetStarter { get; set; }
 	}
 }

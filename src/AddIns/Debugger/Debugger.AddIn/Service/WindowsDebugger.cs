@@ -230,6 +230,7 @@ namespace ICSharpCode.SharpDevelop.Services
 		{
 			Instance = this;
 			DebugAdapters.Starter = ExtensionDebugAdapterSession.StartAsync;
+			DebugAdapters.DotNetStarter = StartElsewhereAsync;
 			HotReloadService.DebuggerDeltaApplierFactory = () => new SharpDbgDeltaApplier(() => Targets.FirstOrDefault(t => t.Session.EnableEditAndContinue)?.Session ?? CurrentSession);
 			if (SD.GetService<IPropertyService>() is { } properties)
 				properties.PropertyChanged += OnPropertyChanged;
@@ -909,6 +910,15 @@ namespace ICSharpCode.SharpDevelop.Services
 
 		async Task AnswerSymbolsNeededAsync(DapSession session, DapSymbolsNeededEventArgs e)
 		{
+			if (session.RunsElsewhere) {
+				// The module's file is not on this machine to be read, nor could the adapter read a PDB that is.
+				try {
+					await session.LoadSymbolsAsync(e.Mvid, null).ConfigureAwait(false);
+				} catch (Exception ex) {
+					AddInLog.Log.Warn("Debugger: could not answer symbolsNeeded for " + e.ModuleName, ex);
+				}
+				return;
+			}
 			string pdbPath = null;
 			try {
 				string original = await FindOriginalSymbolsAsync(e).ConfigureAwait(false);
@@ -1168,6 +1178,41 @@ namespace ICSharpCode.SharpDevelop.Services
 					ReleaseAndroidSession();
 				}
 				SessionFailed(target, ex);
+			}
+		}
+
+		/// <summary>
+		/// Debugs a program where a command runs the adapter, such as in a container, also beside programs that are being debugged
+		/// already. Fails with the reason when it does not come to run.
+		/// </summary>
+		async Task StartElsewhereAsync(DotNetDebugRequest request)
+		{
+			ArgumentNullException.ThrowIfNull(request);
+			SD.MainThread.VerifyAccess();
+			request.Validate();
+			WorkspaceTrust.ThrowIfDenied(TrustCapability.RunProgram);
+			if (focus.Current == null)
+				OnDebugStarting(EventArgs.Empty);
+			DebugTarget target = null;
+			try {
+				PrintDebugMessage("> Starting debug adapter for " + request.Name + "...\n");
+				bool breakAtBeginning = BreakAtBeginning;
+				BreakAtBeginning = false;
+				var session = CreateSession();
+				target = AddTarget(session, request.Name);
+				await session.StartElsewhereAsync(request.Executable, request.AdapterCommand, request.DotNetHost, request.Program,
+					request.ProgramArguments, request.WorkingDirectory, request.Environment, breakAtBeginning).ConfigureAwait(false);
+				await SyncAllBreakpointsBeforeLaunchAsync(target).ConfigureAwait(false);
+				await SendExceptionSettingsAsync(session).ConfigureAwait(false);
+				await session.ConfigurationDoneAsync().ConfigureAwait(false);
+				PrintDebugMessage("> Debugging: " + request.Name + "\n");
+			} catch (Exception ex) {
+				// Stopped by the user while it was starting: not a failure to tell about.
+				if (target is { StopRequested: true })
+					return;
+				PrintDebugMessage("ERROR: " + request.Name + " could not be debugged: " + ex.Message + "\n");
+				SessionFailed(target, ex);
+				throw new InvalidOperationException(ex.Message, ex);
 			}
 		}
 

@@ -354,6 +354,55 @@ namespace OpenDevelop.Extensibility.Shell
 		}
 	}
 
+	/// <summary>
+	/// A .NET program to debug in another environment than the IDE's, such as a Linux container, for
+	/// <see cref="ShellExtensibility.StartDotNetDebuggingAsync"/>. The IDE's .NET debug adapter runs in that environment, on its
+	/// .NET 11 or later runtime, and starts the program there. The program must have been built on this machine: its symbols name
+	/// the source files the IDE has open.
+	/// </summary>
+	/// <param name="Name">The program's name in the Processes pad and the Output pad.</param>
+	/// <param name="Executable">The full path, on this machine, of the program that runs a command in the environment, such as <c>container</c>.</param>
+	/// <param name="Arguments">
+	/// Its arguments up to the command to run, such as <c>run -i --rm -v ... image</c>. The IDE adds the adapter's command
+	/// (<see cref="DotNetHost"/> and its arguments) and speaks with the adapter over the standard input and output, so the
+	/// program must pass both on unchanged. <see cref="AdapterFolderVariable"/> in an argument stands for the adapter's folder
+	/// on this machine.
+	/// </param>
+	/// <param name="AdapterFolder">Where the environment sees the adapter's folder, such as <c>/opt/opendevelop/debugger</c>.</param>
+	/// <param name="Program">The path, in the environment, of the program's managed assembly.</param>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
+	public sealed record DotNetDebugLaunch(string Name, string Executable, IReadOnlyList<string> Arguments, string AdapterFolder, string Program)
+	{
+		/// <summary>In <see cref="Arguments"/>, the full path of the debug adapter's folder on this machine.</summary>
+		public const string AdapterFolderVariable = "${adapterFolder}";
+
+		/// <summary>The <c>dotnet</c> command of the environment, which runs the adapter and the program.</summary>
+		public string DotNetHost { get; init; } = "dotnet";
+
+		/// <summary>The program's arguments; null or empty for none.</summary>
+		public IReadOnlyList<string>? ProgramArguments { get; init; }
+
+		/// <summary>The program's working directory in the environment; null for the folder of <see cref="Program"/>.</summary>
+		public string? WorkingDirectory { get; init; }
+
+		/// <summary>Variables set for the program on top of the environment's own; null or empty for none.</summary>
+		public IReadOnlyDictionary<string, string>? Environment { get; init; }
+
+		internal void Validate()
+		{
+			if (string.IsNullOrWhiteSpace(Name))
+				throw new ArgumentException("A debug session needs a name.");
+			if (string.IsNullOrWhiteSpace(Executable) || !System.IO.Path.IsPathFullyQualified(Executable))
+				throw new ArgumentException("The program that runs the debug adapter must be a full path: " + Executable);
+			if (Arguments == null || Arguments.Any(a => a == null) || ProgramArguments?.Any(a => a == null) == true)
+				throw new ArgumentException("Arguments cannot be null.");
+			if (string.IsNullOrWhiteSpace(AdapterFolder) || string.IsNullOrWhiteSpace(Program) || string.IsNullOrWhiteSpace(DotNetHost))
+				throw new ArgumentException("A .NET debug session needs the adapter's folder, the program and the dotnet command of its environment.");
+			if (Environment != null && Environment.Any(e => string.IsNullOrEmpty(e.Key) || e.Value == null))
+				throw new ArgumentException("A program's environment has an empty name or a null value.");
+		}
+	}
+
 	/// <summary>The IDE's name, version (as About shows it) and copyright notice.</summary>
 	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed record ProductInfo(string Name, string Version, string Copyright);
@@ -740,6 +789,22 @@ namespace OpenDevelop.Extensibility.Shell
 			launch.Validate();
 			cancellationToken.ThrowIfCancellationRequested();
 			return extensibility.Host.StartDebugAdapterAsync(launch, cancellationToken);
+		}
+
+		/// <summary>
+		/// Debugs a .NET program in another environment, such as a Linux container, with the IDE's own .NET debugger: every
+		/// debugger window, breakpoint kind and step works as for a program on this machine, except what needs its process or
+		/// its files here (Hot Reload, dumps, symbols found or decompiled by the IDE). A program that is started while others
+		/// are debugged joins them. Returns once the program runs. <see cref="InvalidOperationException"/> when it could not be
+		/// started; the message says why, with what the command wrote to its standard error.
+		/// </summary>
+		[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
+		public Task StartDotNetDebuggingAsync(DotNetDebugLaunch launch, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(launch);
+			launch.Validate();
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.StartDotNetDebuggingAsync(launch, cancellationToken);
 		}
 
 		/// <summary>Asks the user for an existing file; null when they cancel. Mirrors VisualStudio.Extensibility's ShowOpenFileDialogAsync.</summary>

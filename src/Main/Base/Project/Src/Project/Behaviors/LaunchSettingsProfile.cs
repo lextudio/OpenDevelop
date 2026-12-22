@@ -38,7 +38,14 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// <summary>The <c>commandName</c> of a profile that debugs a source generator or analyzer inside the compiler.</summary>
 		public const string RoslynComponentCommandName = "DebugRoslynComponent";
 
+		/// <summary>The <c>commandName</c> of the profiles that start the project itself, as <c>dotnet run</c> does.</summary>
+		public const string ProjectCommandName = "Project";
+
 		public string Name { get; private set; }
+		/// <summary>The profile's kind.</summary>
+		public string CommandName { get; private set; }
+		/// <summary>Whether the IDE starts it itself; another kind is started by an extension's project launcher.</summary>
+		public bool IsProject => string.Equals(CommandName, ProjectCommandName, StringComparison.OrdinalIgnoreCase);
 		/// <summary>The project a <see cref="RoslynComponentCommandName"/> profile compiles (<c>targetProject</c>); empty for other kinds.</summary>
 		public string TargetProject { get; private set; }
 		public string CommandLineArgs { get; private set; }
@@ -95,7 +102,19 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// </summary>
 		public static IReadOnlyList<LaunchSettingsProfile> LoadAll(string projectDirectory)
 		{
-			return LoadOfKind(projectDirectory, "Project");
+			return LoadOfKind(projectDirectory, ProjectCommandName);
+		}
+
+		/// <summary>
+		/// As <see cref="LoadAll(string)"/>, followed by the profiles of <paramref name="otherKinds"/>, which extensions start:
+		/// after the others, so that a project starts on this machine until the user selects one of them.
+		/// </summary>
+		public static IReadOnlyList<LaunchSettingsProfile> LoadAll(string projectDirectory, IEnumerable<string> otherKinds)
+		{
+			var result = new List<LaunchSettingsProfile>(LoadAll(projectDirectory));
+			foreach (string kind in otherKinds)
+				result.AddRange(LoadOfKind(projectDirectory, kind));
+			return result;
 		}
 
 		/// <summary>
@@ -147,6 +166,7 @@ namespace ICSharpCode.SharpDevelop.Project
 					}
 					result.Add(new LaunchSettingsProfile {
 						Name = profile.Name,
+						CommandName = commandName,
 						TargetProject = ReadString(profile.Value, "targetProject"),
 						CommandLineArgs = ReadString(profile.Value, "commandLineArgs"),
 						WorkingDirectory = ReadString(profile.Value, "workingDirectory"),

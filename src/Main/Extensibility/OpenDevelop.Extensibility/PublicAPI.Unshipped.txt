@@ -3908,3 +3908,39 @@ abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineComple
 [ODEXT003]OpenDevelop.Extensibility.Workspaces.SolutionEventKind.FolderOpened = 7 -> OpenDevelop.Extensibility.Workspaces.SolutionEventKind
 [ODEXT003]static OpenDevelop.Extensibility.ActivationConstraint.ShellPart(string! part) -> OpenDevelop.Extensibility.ActivationConstraint!
 [ODEXT003]static OpenDevelop.Extensibility.ClientContextKey.Shell.AbsentParts.get -> OpenDevelop.Extensibility.ClientContextKey
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.<Clone>$() -> OpenDevelop.Extensibility.Shell.DotNetDebugLaunch!
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.AdapterFolder.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.AdapterFolder.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.Arguments.get -> System.Collections.Generic.IReadOnlyList<string!>!
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.Arguments.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.Deconstruct(out string! Name, out string! Executable, out System.Collections.Generic.IReadOnlyList<string!>! Arguments, out string! AdapterFolder, out string! Program) -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.DotNetDebugLaunch(string! Name, string! Executable, System.Collections.Generic.IReadOnlyList<string!>! Arguments, string! AdapterFolder, string! Program) -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.DotNetHost.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.DotNetHost.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.Environment.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.Environment.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.Equals(OpenDevelop.Extensibility.Shell.DotNetDebugLaunch? other) -> bool
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.Executable.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.Executable.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.Name.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.Name.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.Program.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.Program.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.ProgramArguments.get -> System.Collections.Generic.IReadOnlyList<string!>?
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.ProgramArguments.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.WorkingDirectory.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.WorkingDirectory.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.ShellExtensibility.StartDotNetDebuggingAsync(OpenDevelop.Extensibility.Shell.DotNetDebugLaunch! launch, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext.LaunchProfile.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext.LaunchProfile.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext.OutputAssemblyPath.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext.OutputAssemblyPath.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectLauncherConfiguration.LaunchProfileCommandNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+[ODEXT003]const OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.AdapterFolderVariable = "${adapterFolder}" -> string!
+[ODEXT003]override OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.Equals(object? obj) -> bool
+[ODEXT003]override OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.GetHashCode() -> int
+[ODEXT003]override OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.ToString() -> string!
+[ODEXT003]static OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.operator !=(OpenDevelop.Extensibility.Shell.DotNetDebugLaunch? left, OpenDevelop.Extensibility.Shell.DotNetDebugLaunch? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.operator ==(OpenDevelop.Extensibility.Shell.DotNetDebugLaunch? left, OpenDevelop.Extensibility.Shell.DotNetDebugLaunch? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Workspaces.ProjectLauncherConfiguration.ForLaunchProfiles(params string![]! commandNames) -> OpenDevelop.Extensibility.Workspaces.ProjectLauncherConfiguration!

@@ -35,5 +35,20 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				BreakpointExtensions = launch.BreakpointExtensions,
 			}).WaitAsync(cancellationToken);
 		}
+
+		public async Task StartDotNetDebuggingAsync(OpenDevelop.Extensibility.Shell.DotNetDebugLaunch launch, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(launch);
+			await SD.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
+			_ = SD.Debugger;
+			var starter = ICSharpCode.SharpDevelop.Debugging.DebugAdapters.DotNetStarter
+				?? throw new InvalidOperationException("The IDE has no .NET debugger.");
+			await starter(new ICSharpCode.SharpDevelop.Debugging.DotNetDebugRequest(launch.Name, launch.Executable, launch.Arguments, launch.AdapterFolder, launch.Program) {
+				DotNetHost = launch.DotNetHost,
+				ProgramArguments = launch.ProgramArguments,
+				WorkingDirectory = launch.WorkingDirectory,
+				Environment = launch.Environment,
+			}).WaitAsync(cancellationToken);
+		}
 	}
 }

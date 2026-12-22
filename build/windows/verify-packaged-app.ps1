@@ -229,6 +229,11 @@ try {
         $shim = Join-Path $payload "AddIns/Debugger/runtimes/$rid/native/dbgshim.dll"
         if (-not (Test-Path -LiteralPath $shim)) { Fail "the payload has no $rid debugger shim: $shim" }
     }
+    # The same for the adapter inside a Linux container (dist.ps1, $containerDebuggerFile).
+    foreach ($rid in 'linux-x64', 'linux-arm64', 'linux-musl-x64', 'linux-musl-arm64') {
+        $shim = Join-Path $payload "AddIns/Debugger/runtimes/$rid/native/libdbgshim.so"
+        if (-not (Test-Path -LiteralPath $shim)) { Fail "the payload has no $rid debugger shim for containers: $shim" }
+    }
 
     Write-Host '==> Checking debugger launch and breakpoint stop...'
     if (-not (Test-Path -LiteralPath (Join-Path $payload 'AddIns/Debugger/SharpDbg.Cli.dll'))) { Fail 'the debugger add-in is missing SharpDbg.Cli.dll' }

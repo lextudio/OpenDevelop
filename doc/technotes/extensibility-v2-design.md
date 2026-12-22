@@ -228,6 +228,13 @@ asks for each project it starts; *Start Hot Reload* does not ask. The generator 
 `ExtensionProjectLauncher`; `LaunchFactory` (set at startup) runs the class in process or in the add-in host
 (`IExtensionProcessRpc.LaunchProjectWithAsync`).
 
+A launcher can name kinds of launch profile instead (`ProjectLauncherConfiguration.ForLaunchProfiles("Docker")`, the profile's
+`commandName`; attribute `launchProfiles` of the codon). The launch-target drop-down then lists such profiles beside the
+`Project` ones, and only a start with one selected asks the launcher, ahead of those that go by package or SDK;
+`ProjectLaunchContext.LaunchProfile` is its name and `OutputAssemblyPath` the built assembly. `Project` cannot be claimed. A
+launcher that runs a .NET program in a container or another environment debugs it with `Shell().StartDotNetDebuggingAsync`
+(`debugging.md`, "Programs in another environment"). Both are for evaluation (`ODEXT003`).
+
 `Workspaces().StartProjectSessionAsync(ProjectSessionRequest, IProgress<ProjectSessionOutput>, ct)` starts a project of the
 solution as it was built, with a launch profile, arguments and an environment (which wins over the profile's), under the
 debugger or not. The `ProjectSession` has the process id, a `Completion` with the exit code, and `StopAsync`. It needs trust to

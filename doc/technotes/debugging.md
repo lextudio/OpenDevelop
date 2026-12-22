@@ -726,6 +726,25 @@ legacy Project Upgrade behavior.
 These should be feature-gated. The UI must not advertise old SharpDevelop
 commands until the DAP backend actually supports them.
 
+### Programs in another environment (containers)
+
+`DapSession.StartElsewhereAsync` debugs a program where a command runs the adapter: it starts the command, such as
+`container run -i --rm -v <adapter folder>:/opt/opendevelop/debugger:ro ... <image>`, with
+`dotnet <adapter folder>/SharpDbg.Cli.dll --interpreter=vscode` added, and speaks DAP over its standard streams. The adapter then
+launches the program itself. An extension asks for it with `Shell().StartDotNetDebuggingAsync(DotNetDebugLaunch)`; the IDE fills
+in `${adapterFolder}`, so an extension never learns or picks the adapter. The call goes
+`ShellExtensibility` -> `IExtensibilityHost` (over `IExtensibilityRpc` from the add-in host) -> `DebugAdapters.DotNetStarter` ->
+`WindowsDebugger.StartElsewhereAsync`, which adds a target like any other, so pads, stepping and Restart are the same. The
+Container Manager is the first user ([container-manager.md](container-manager.md)).
+
+- Process ids and module paths belong to the other environment (`DapSession.RunsElsewhere`): `DebuggeeProcessId` stays null, and
+  the adapter's question for symbols is answered with none. Source paths are the build's, so the PDBs' paths match the editor's.
+- Stop waits up to three seconds for the command to end after the disconnect, so that the container is removed.
+- The adapter loads `libdbgshim.so` (and `libcapstone.so` for disassembly) from its `runtimes/linux-*` folders. The macOS and
+  Windows distributions drop everything for Linux but these files (`CopyContainerDebuggerFiles`, `$containerDebuggerFile` in
+  `dist.ps1`, `container_debugger_args` in `build-application-bundle.sh`); the packaged-app checks look for them.
+- Not there: attaching to a program in a running container, Edit and Continue, and Hot Reload.
+
 ## Open gaps
 
 What other .NET debuggers offer and this one does not yet, with the reason, so the next round starts from here.

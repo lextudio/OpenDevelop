@@ -113,8 +113,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					.Select(folder => new ProjectFolderSnapshot(folder) { SharedProjectPath = SharedProjectOf(folder, files) }).ToArray(),
 				Folders = !items ? Array.Empty<string>() : FoldersOf(project.Directory, project.Items.Where(i => i.ItemType == ItemType.Folder && i.FileName != null).Select(i => i.FileName.ToString()), files.Select(f => f.FilePath)),
 				LaunchProfiles = !items ? Array.Empty<LaunchProfileSnapshot>() : ReadLaunchProfiles(LaunchSettingsProfile.GetPath(project.Directory)),
-				// The IDE starts only the profiles whose commandName is Project (LaunchSettingsProfile.LoadAll).
-				LaunchProfileTypes = loaded && project.IsStartable ? new[] { new LaunchProfileTypeSnapshot("Project", "Project") } : Array.Empty<LaunchProfileTypeSnapshot>(),
+				// The IDE starts the profiles whose commandName is Project (LaunchSettingsProfile.LoadAll), extensions those of other kinds.
+				LaunchProfileTypes = loaded && project.IsStartable ? ExtensionProjectLauncher.LaunchProfileKinds.Prepend(LaunchSettingsProfile.ProjectCommandName)
+					.Select(kind => new LaunchProfileTypeSnapshot(kind, kind)).ToArray() : Array.Empty<LaunchProfileTypeSnapshot>(),
 				PropertyPages = !items ? Array.Empty<PropertyPageSnapshot>() : PropertyPageRules.For(project),
 				ExternalFiles = files.Select(f => f.FilePath).Where(f => !FileUtility.IsBaseDirectory(project.Directory.ToString(), f)).ToArray(),
 				OutputGroups = !items ? Array.Empty<OutputGroupSnapshot>() : OutputGroupsOf(project, files),
@@ -246,7 +247,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		}
 
 		/// <summary>The assembly, where <see cref="IProject.OutputAssemblyFullPath"/> is what starts (a .NET program's native launcher).</summary>
-		static string OutputAssemblyOf(IProject project)
+		internal static string OutputAssemblyOf(IProject project)
 		{
 			if (project is MSBuildBasedProject msbuild) {
 				string framework = ProjectTargetFrameworkService.GetActiveTargetFramework(project);

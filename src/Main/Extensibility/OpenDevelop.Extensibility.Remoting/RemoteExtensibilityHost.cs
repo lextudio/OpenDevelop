@@ -459,6 +459,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task StartDebugAdapterAsync(Shell.DebugAdapterLaunch launch, CancellationToken cancellationToken)
 			=> Call(() => server.StartDebugAdapterAsync(launch, cancellationToken));
 
+		public Task StartDotNetDebuggingAsync(Shell.DotNetDebugLaunch launch, CancellationToken cancellationToken)
+			=> Call(() => server.StartDotNetDebuggingAsync(launch, cancellationToken));
+
 		public Task<string?> ShowFolderPickerAsync(string title, string? initialDirectory, CancellationToken cancellationToken)
 			=> Call(() => server.ShowFolderPickerAsync(title, initialDirectory, cancellationToken));
 

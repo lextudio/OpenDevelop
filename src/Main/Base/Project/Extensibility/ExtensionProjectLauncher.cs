@@ -21,9 +21,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		readonly Func<Type> findType;
 		readonly string[] packagesOrSdks;
+		readonly string[] launchProfiles;
 
-		public ExtensionProjectLauncher(Func<Type> findType, string packagesOrSdks)
+		public ExtensionProjectLauncher(Func<Type> findType, string packagesOrSdks, string launchProfiles = null)
 		{
+			this.launchProfiles = (launchProfiles ?? string.Empty).Split(';', StringSplitOptions.RemoveEmptyEntries);
 			this.findType = findType ?? throw new ArgumentNullException(nameof(findType));
 			this.packagesOrSdks = (packagesOrSdks ?? string.Empty).Split(';', StringSplitOptions.RemoveEmptyEntries);
 		}
@@ -32,6 +34,24 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public bool AppliesTo(ProjectFileFacts project)
 			=> project.PackageReferences.Split(';').Concat(project.Sdks.Split(';').Select(sdk => sdk.Split('/')[0]))
 				.Any(name => packagesOrSdks.Contains(name, StringComparer.OrdinalIgnoreCase));
+
+		/// <summary>Whether the launcher starts projects with a launch profile of this kind (its <c>commandName</c>).</summary>
+		public bool StartsProfile(LaunchSettingsProfile profile)
+			=> profile is { IsProject: false } && launchProfiles.Contains(profile.CommandName, StringComparer.OrdinalIgnoreCase);
+
+		/// <summary>The kinds of launch profile (<c>commandName</c>) that extensions start.</summary>
+		public static IReadOnlyCollection<string> LaunchProfileKinds
+			=> AddInTree.BuildItems<ExtensionProjectLauncher>(AddInPath, null, false).SelectMany(l => l.launchProfiles).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+
+		/// <summary>The profile selected for the project; null when it has none, or a file the start itself reports as invalid.</summary>
+		static LaunchSettingsProfile GetProfile(IProject project)
+		{
+			try {
+				return LaunchTargetService.GetLaunchProfile(project);
+			} catch (Exception ex) when (ex is ProjectStartException or System.IO.IOException or UnauthorizedAccessException) {
+				return null;
+			}
+		}
 
 		/// <summary>Whether an extension's launcher starts <paramref name="project"/>.</summary>
 		public static bool HasLauncher(IProject project)
@@ -55,16 +75,22 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			if (launchers.Count == 0 || LaunchFactory == null || project.FileName == null)
 				return false;
 			var facts = ProjectFileFacts.Read(project.FileName.ToString());
-			if (launchers.FirstOrDefault(l => l.AppliesTo(facts)) is not { } launcher)
+			var profile = GetProfile(project);
+			// The profile is what the user chose, so its launcher comes first.
+			if ((launchers.FirstOrDefault(l => l.StartsProfile(profile)) ?? launchers.FirstOrDefault(l => l.AppliesTo(facts))) is not { } launcher)
 				return false;
-			launcher.LaunchAsync(project, debug, start).FireAndForget();
+			launcher.LaunchAsync(project, profile?.Name, debug, start).FireAndForget();
 			return true;
 		}
 
-		async Task LaunchAsync(IProject project, bool debug, Action start)
+		async Task LaunchAsync(IProject project, string profile, bool debug, Action start)
 		{
 			try {
-				var context = new ProjectLaunchContext(project.FileName.ToString(), debug) { ProjectsWithBreakpoints = GetProjectsWithBreakpoints() };
+				var context = new ProjectLaunchContext(project.FileName.ToString(), debug) {
+					ProjectsWithBreakpoints = GetProjectsWithBreakpoints(),
+					OutputAssemblyPath = SDExtensibilityHost.OutputAssemblyOf(project),
+					LaunchProfile = profile,
+				};
 				if (!await LaunchFactory(findType(), context, CancellationToken.None))
 					start();
 			} catch (Exception ex) {
@@ -81,7 +107,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 	/// <summary>Creates the IDE's view of an extension's project launcher.</summary>
 	/// <attribute name="class" use="required">Name of the ProjectLauncher class.</attribute>
-	/// <attribute name="packagesOrSdks" use="required">Semicolon-separated NuGet packages or SDKs, one of which a project must name.</attribute>
+	/// <attribute name="packagesOrSdks">Semicolon-separated NuGet packages or SDKs, one of which a project must name.</attribute>
+	/// <attribute name="launchProfiles">Semicolon-separated kinds of launch profile (commandName) it starts any project with.</attribute>
 	/// <usage>Only in /SharpDevelop/Workbench/ProjectLaunchers</usage>
 	/// <returns>An ExtensionProjectLauncher.</returns>
 #pragma warning disable OD0001 // The IDE's own codon, written by the manifest generator.
@@ -95,7 +122,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			Codon codon = args.Codon;
 			return new ExtensionProjectLauncher(
 				() => codon.AddIn.FindType(codon["class"]) ?? throw new InvalidOperationException("Cannot find the class of project launcher " + codon.Id),
-				codon.Properties["packagesOrSdks"]);
+				codon.Properties["packagesOrSdks"], codon.Properties["launchProfiles"]);
 		}
 	}
 }

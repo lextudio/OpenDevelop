@@ -42,4 +42,34 @@ public sealed class DebugAdapterRequestTests
 		};
 		Assert.Throws<ArgumentException>(request.Validate);
 	}
+
+	static DotNetDebugRequest Elsewhere() => new("App", Python, new[] { "run", "-v", "${adapterFolder}:/dbg:ro", "image" }, "/dbg/", "/app/App.dll");
+
+	[Fact]
+	public void ADotNetProgramElsewhere_GetsTheAdapterAtTheEndOfTheCommand()
+	{
+		Elsewhere().Validate();
+		Assert.Equal(new[] { "run", "-v", "/ide/Debugger:/dbg:ro", "image", "dotnet", "/dbg/SharpDbg.Cli.dll", "--interpreter=vscode" },
+			Elsewhere().AdapterCommand("/ide/Debugger", "SharpDbg.Cli.dll"));
+	}
+
+	[Theory]
+	[InlineData("name")]
+	[InlineData("relative")]
+	[InlineData("args")]
+	[InlineData("folder")]
+	[InlineData("program")]
+	[InlineData("env")]
+	public void InvalidDotNetLaunch_IsRefused(string what)
+	{
+		var request = what switch {
+			"name" => Elsewhere() with { Name = "" },
+			"relative" => Elsewhere() with { Executable = "container" },
+			"args" => Elsewhere() with { ProgramArguments = new string[] { null } },
+			"folder" => Elsewhere() with { AdapterFolder = "" },
+			"program" => Elsewhere() with { Program = " " },
+			_ => Elsewhere() with { Environment = new Dictionary<string, string> { ["A"] = null } },
+		};
+		Assert.Throws<ArgumentException>(request.Validate);
+	}
 }

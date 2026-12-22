@@ -90,6 +90,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task InvalidateTestsAsync(string projectPath, CancellationToken cancellationToken);
 		Task AttachDebuggerAsync(int processId, CancellationToken cancellationToken);
 		Task StartDebugAdapterAsync(Shell.DebugAdapterLaunch launch, CancellationToken cancellationToken);
+		Task StartDotNetDebuggingAsync(Shell.DotNetDebugLaunch launch, CancellationToken cancellationToken);
 		Task<string?> ShowFolderPickerAsync(string title, string? initialDirectory, CancellationToken cancellationToken);
 		Task<IReadOnlyList<string>?> ShowFileDialogAsync(FileDialogRequest request, CancellationToken cancellationToken);
 		Task SetCommandStateAsync(string commandType, CommandState state, bool? value, CancellationToken cancellationToken);

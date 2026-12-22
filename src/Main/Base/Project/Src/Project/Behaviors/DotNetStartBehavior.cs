@@ -102,7 +102,7 @@ namespace ICSharpCode.SharpDevelop.Project
 					var psi = CreateStartInfo(Project.OutputAssemblyFullPath, Project.Directory, StartWorkingDirectory, StartArguments);
 					UseRuntimeOfProjectSdk(Project, psi);
 					// dotnet run applies the project's launch profile; so does starting it here (the one the launch-target drop-down shows as selected).
-					LaunchTargetService.GetLaunchProfile(Project)?.ApplyTo(psi, Project.Directory,
+					LaunchTargetService.GetProjectLaunchProfile(Project)?.ApplyTo(psi, Project.Directory,
 						argumentsConfigured: StartArguments.Length > 0,
 						workingDirectoryConfigured: StartWorkingDirectory.Length > 0);
 					return psi;
@@ -167,7 +167,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			psi.WorkingDirectory = directory;
 			UseRuntimeOfProjectSdk(project, psi);
 			LaunchSettingsProfile profile = !request.UseLaunchProfile ? null
-				: request.LaunchProfile == null ? LaunchTargetService.GetLaunchProfile(project)
+				: request.LaunchProfile == null ? LaunchTargetService.GetProjectLaunchProfile(project)
 				: LaunchSettingsProfile.LoadAll(directory).FirstOrDefault(p => p.Name == request.LaunchProfile);
 			ApplySession(psi, directory, profile, request);
 			return psi;

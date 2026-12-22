@@ -26,6 +26,23 @@ public class RemoteDapSessionTests
 	}
 
 	[Fact]
+	public async Task AnAdapterElsewhere_ThatDoesNotStart_FailsWithWhatItsCommandSaid()
+	{
+		Assert.SkipWhen(OperatingSystem.IsWindows(), "The command is a shell script.");
+		using var session = new DapSession();
+		string? folder = null, file = null;
+		var error = await Assert.ThrowsAnyAsync<Exception>(() => session.StartElsewhereAsync("/bin/sh", (f, a) => {
+			(folder, file) = (f, a);
+			return new[] { "-c", "echo no such image >&2; exit 125" };
+		}, "dotnet", "/app/App.dll", null, null, null, false, TestContext.Current.CancellationToken).WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken));
+		Assert.Contains("no such image", error.Message);
+		Assert.Contains("125", error.Message);
+		Assert.Equal("SharpDbg.Cli.dll", file);
+		Assert.True(File.Exists(Path.Combine(folder!, file!)));
+		Assert.True(session.RunsElsewhere);
+	}
+
+	[Fact]
 	public void LaunchAndAttachArguments_CarryTheJustMyCodeOption()
 	{
 		var launch = typeof(DapSession).GetMethod("CreateLaunchArguments", BindingFlags.Static | BindingFlags.NonPublic)!;

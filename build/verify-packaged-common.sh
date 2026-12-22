@@ -205,6 +205,13 @@ verify_debugger() {
   for retired in 'OmniSharp.Extensions.*.dll' 'System.Reactive.dll'; do
     [[ -z "$(find "$debugger_addin" -name "$retired" -print -quit)" ]] || fail "debugger add-in ships a retired DAP transport file: $retired"
   done
+  # What the adapter needs to debug inside a Linux container; everything else for Linux is pruned on the other platforms.
+  if [[ "$(uname -s)" == Darwin ]]; then
+    for rid in linux-arm64 linux-musl-arm64; do
+      [[ -f "$debugger_addin/runtimes/$rid/native/libdbgshim.so" ]] || fail "debugger add-in is missing the $rid debugger shim (debugging in a container)"
+    done
+    [[ ! -e "$debugger_addin/runtimes/linux-arm64/native/libprogpu_native.so" ]] || fail 'debugger add-in ships Linux files that are not the debugger'"'"'s'
+  fi
   for abi in arm64-v8a x86_64 armeabi-v7a; do
     [[ -f "$debugger_addin/android/$abi/libSharpDbg.AndroidAgent.so" ]] || fail "debugger add-in is missing the Android agent for $abi"
     for runtime in dotnet android; do

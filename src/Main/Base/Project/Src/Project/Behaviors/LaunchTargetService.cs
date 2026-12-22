@@ -47,7 +47,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				return Hidden;
 			IReadOnlyList<LaunchSettingsProfile> profiles;
 			try {
-				profiles = LaunchSettingsProfile.LoadAll(project.Directory);
+				profiles = LaunchSettingsProfile.LoadAll(project.Directory, Extensibility.ExtensionProjectLauncher.LaunchProfileKinds);
 			} catch (Exception ex) when (ex is ProjectStartException || ex is IOException || ex is UnauthorizedAccessException) {
 				return Hidden;
 			}
@@ -63,7 +63,8 @@ namespace ICSharpCode.SharpDevelop.Project
 				entries.AddRange(LaunchTargetModel.BuildDevices(platform, source.GetDevices(project)));
 			// Several frameworks but nothing to choose or add (net10.0;netstandard2.0 without profiles): no empty drop-down.
 			// A lone profile with no devices to pick (a desktop-only Uno project) is nothing to choose: F5 can only start it.
-			if (entries.Count == 1 && entries[0].Kind == LaunchTargetEntryKind.Profile)
+			// One that starts it elsewhere is shown, so that the user sees where it will run.
+			if (entries.Count == 1 && entries[0].Kind == LaunchTargetEntryKind.Profile && profiles.Any(p => p.IsProject && p.Name == entries[0].ProfileName))
 				return Hidden;
 			return entries.Count == 0 ? Hidden : new State(true, active, entries);
 		}
@@ -74,11 +75,21 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// the stored profile, else dotnet run's pick. Throws <see cref="ProjectStartException"/> for invalid JSON.
 		/// </summary>
 		public static LaunchSettingsProfile GetLaunchProfile(IProject project)
+			=> GetLaunchProfile(project, () => LaunchSettingsProfile.LoadAll(project.Directory, Extensibility.ExtensionProjectLauncher.LaunchProfileKinds));
+
+		/// <summary>
+		/// The profile to start the project itself with, on this machine: <see cref="GetLaunchProfile(IProject)"/>, but another
+		/// one when that is for an extension to start.
+		/// </summary>
+		public static LaunchSettingsProfile GetProjectLaunchProfile(IProject project)
+			=> GetLaunchProfile(project, () => LaunchSettingsProfile.LoadAll(project.Directory));
+
+		static LaunchSettingsProfile GetLaunchProfile(IProject project, Func<IReadOnlyList<LaunchSettingsProfile>> load)
 		{
 			var targetFrameworks = ProjectTargetFrameworkService.GetTargetFrameworks(project);
 			if (targetFrameworks.Count == 0)
 				return LaunchSettingsProfile.LoadSelected(project.Directory, project.Preferences);
-			return LaunchTargetModel.SelectProfile(targetFrameworks, LaunchSettingsProfile.LoadAll(project.Directory),
+			return LaunchTargetModel.SelectProfile(targetFrameworks, load(),
 				ProjectTargetFrameworkService.GetActiveTargetFramework(project),
 				project.Preferences.Get(LaunchSettingsProfile.SelectedProfilePreferenceKey, string.Empty));
 		}

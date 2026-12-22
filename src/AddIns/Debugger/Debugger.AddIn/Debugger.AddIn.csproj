@@ -122,6 +122,22 @@
           SkipUnchangedFiles="true" />
   </Target>
 
+  <!-- What the adapter needs to run inside a Linux container (DapSession.StartElsewhereAsync). A distribution build has just
+       removed every Linux file from the output as foreign; the payload scripts let exactly these pass
+       ($containerDebuggerFile in dist.ps1, container_debugger_args in build/macos/build-application-bundle.sh). -->
+  <Target Name="CopyContainerDebuggerFiles" AfterTargets="OpenDevelopPruneAddinDeploymentAssets"
+          Condition="Exists('$(PkgLeXtudio_SharpDbg_Cli)') And ('$(OpenDevelopDistributionRidFamily)' == 'win' Or '$(OpenDevelopDistributionRidFamily)' == 'osx')">
+    <ItemGroup>
+      <ContainerDebuggerRid Include="linux-arm64;linux-musl-arm64" />
+      <ContainerDebuggerRid Include="linux-x64;linux-musl-x64" Condition="'$(OpenDevelopDistributionRidFamily)' == 'win'" />
+      <ContainerDebuggerFile Include="@(ContainerDebuggerRid->'runtimes/%(Identity)/native/libdbgshim.so');@(ContainerDebuggerRid->'runtimes/%(Identity)/native/libcapstone.so')" />
+      <ContainerDebuggerFile Remove="@(ContainerDebuggerFile)" Condition="!Exists('$(PkgLeXtudio_SharpDbg_Cli)/lib/net11.0/%(Identity)')" />
+    </ItemGroup>
+    <Copy SourceFiles="@(ContainerDebuggerFile->'$(PkgLeXtudio_SharpDbg_Cli)/lib/net11.0/%(Identity)')"
+          DestinationFiles="@(ContainerDebuggerFile->'$(OutputPath)%(Identity)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+
   <!-- Android agents are native, per-device-ABI payloads carried by LeXtudio.SharpDbg.AndroidAgent.
        They are copied, not referenced, so ExcludeAssets="all" keeps the package's content out of this
        project's own closure. -->

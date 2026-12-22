@@ -741,10 +741,12 @@ namespace OpenDevelop.Extensibility.Build
 				foreach (Type type in projectLaunchers) {
 					Workspaces.ProjectLauncherConfiguration configuration = ((Workspaces.ProjectLauncher)RuntimeHelpers.GetUninitializedObject(type)).ProjectLauncherConfiguration
 						?? throw new InvalidOperationException($"{type.FullName}.ProjectLauncherConfiguration returned null.");
-					launchers.Add(new XElement("ProjectLauncher",
-						new XAttribute("id", type.FullName!),
-						new XAttribute("class", type.FullName!),
-						new XAttribute("packagesOrSdks", string.Join(";", configuration.PackagesOrSdks))));
+					var launcher = new XElement("ProjectLauncher", new XAttribute("id", type.FullName!), new XAttribute("class", type.FullName!));
+					if (configuration.PackagesOrSdks.Count > 0)
+						launcher.Add(new XAttribute("packagesOrSdks", string.Join(";", configuration.PackagesOrSdks)));
+					if (configuration.LaunchProfileCommandNames.Count > 0)
+						launcher.Add(new XAttribute("launchProfiles", string.Join(";", configuration.LaunchProfileCommandNames)));
+					launchers.Add(launcher);
 				}
 				paths.Add((ProjectLaunchersPath, launchers));
 			}

@@ -260,6 +260,10 @@ namespace OpenDevelop.Extensibility.Hosting
 		/// <summary>Starts a debug session through a Debug Adapter Protocol adapter.</summary>
 		Task StartDebugAdapterAsync(OpenDevelop.Extensibility.Shell.DebugAdapterLaunch launch, CancellationToken cancellationToken)
 			=> throw new NotSupportedException("This host has no debugger for debug adapters.");
+
+		/// <summary>Debugs a .NET program in another environment, where the IDE's .NET debug adapter runs too.</summary>
+		Task StartDotNetDebuggingAsync(OpenDevelop.Extensibility.Shell.DotNetDebugLaunch launch, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host has no .NET debugger.");
 		Task<string?> ShowFolderPickerAsync(string title, string? initialDirectory, CancellationToken cancellationToken);
 
 		/// <summary>Shows an open or save file dialog; the chosen full paths, or null when the user cancels.</summary>

@@ -835,11 +835,51 @@ public class AddInManifestGeneratorTests
 			=> throw new NotSupportedException();
 	}
 
+	[Contribution]
+	public sealed class TestProfileLauncher : OpenDevelop.Extensibility.Workspaces.ProjectLauncher
+	{
+		public override OpenDevelop.Extensibility.Workspaces.ProjectLauncherConfiguration ProjectLauncherConfiguration
+			=> OpenDevelop.Extensibility.Workspaces.ProjectLauncherConfiguration.ForLaunchProfiles("Docker", "Other");
+
+		public override Task<bool> LaunchAsync(OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext context, CancellationToken cancellationToken)
+			=> throw new NotSupportedException();
+	}
+
+	[Fact]
+	public void ProjectLaunchers_OfLaunchProfiles_BecomeCodons_ForThoseKinds()
+	{
+		XElement codon = Assert.Single(Generate().Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.ProjectLaunchersPath).Elements("ProjectLauncher"),
+			c => (string?)c.Attribute("class") == typeof(TestProfileLauncher).FullName);
+		Assert.Equal((null, "Docker;Other"), ((string?)codon.Attribute("packagesOrSdks"), (string?)codon.Attribute("launchProfiles")));
+
+		string directory = Directory.CreateTempSubdirectory("launch-profiles").FullName;
+		try {
+			Directory.CreateDirectory(Path.Combine(directory, "Properties"));
+			File.WriteAllText(ICSharpCode.SharpDevelop.Project.LaunchSettingsProfile.GetPath(directory),
+				"""{"profiles":{"In a container":{"commandName":"docker"},"IIS":{"commandName":"IISExpress"},"App":{"commandName":"Project"}}}""");
+			var profiles = ICSharpCode.SharpDevelop.Project.LaunchSettingsProfile.LoadAll(directory, new[] { "Docker", "Other" });
+			// The IDE's own first, so that a project starts here until the user chooses otherwise.
+			Assert.Equal(new[] { ("App", true), ("In a container", false) }, profiles.Select(p => (p.Name, p.IsProject)));
+			var launcher = new ExtensionProjectLauncher(() => typeof(TestProfileLauncher), null, (string?)codon.Attribute("launchProfiles"));
+			Assert.False(launcher.StartsProfile(profiles[0]));
+			Assert.True(launcher.StartsProfile(profiles[1]));
+			Assert.False(launcher.StartsProfile(null));
+			Assert.False(launcher.AppliesTo(ProjectFileFacts.Parse(XDocument.Parse("<Project Sdk='Docker' />"))));
+			Assert.True(ICSharpCode.SharpDevelop.Project.LaunchTargetModel.ShouldShow(new[] { "net11.0" }, profiles));
+			Assert.False(ICSharpCode.SharpDevelop.Project.LaunchTargetModel.ShouldShow(new[] { "net11.0" }, profiles.Take(1).ToArray()));
+		} finally {
+			Directory.Delete(directory, true);
+		}
+		Assert.Throws<ArgumentException>(() => OpenDevelop.Extensibility.Workspaces.ProjectLauncherConfiguration.ForLaunchProfiles("project"));
+		Assert.Throws<ArgumentException>(() => OpenDevelop.Extensibility.Workspaces.ProjectLauncherConfiguration.ForLaunchProfiles());
+	}
+
 	[Fact]
 	public void ProjectLaunchers_BecomeCodons_ForTheProjectsWithTheirPackagesOrSdks()
 	{
 		Assert.Equal(ExtensionProjectLauncher.AddInPath, AddInManifestGenerator.ProjectLaunchersPath);
-		XElement codon = Assert.Single(Generate().Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.ProjectLaunchersPath).Elements("ProjectLauncher"));
+		XElement codon = Assert.Single(Generate().Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.ProjectLaunchersPath).Elements("ProjectLauncher"),
+			c => (string?)c.Attribute("class") == typeof(TestProjectLauncher).FullName);
 		Assert.Equal((typeof(TestProjectLauncher).FullName, "Some.Package;Some.Sdk"), ((string?)codon.Attribute("class"), (string?)codon.Attribute("packagesOrSdks")));
 
 		var launcher = new ExtensionProjectLauncher(() => typeof(TestProjectLauncher), (string?)codon.Attribute("packagesOrSdks"));

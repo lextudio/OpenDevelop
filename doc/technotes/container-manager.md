@@ -57,10 +57,22 @@ daemon over a private protocol.
 - The standalone product also has the editor and Open Folder, so the files can be changed where the lenses are
   ([Keystone Shell](keystone-shell.md)).
 
+- **.NET projects in a container** (`ContainerProjectLauncher`). A launch profile with `"commandName": "Docker"`, the one Visual
+  Studio writes, starts the project in a new Linux container that is removed when it ends: F5 debugs it, Ctrl+F5 runs it in the
+  Terminal. **Add Container Launch Profile** in the project's context menu writes one.
+  - No image is built. The IDE's own build output runs in Microsoft's `runtime` or `aspnet` image of the version in the
+    program's `runtimeconfig.json`, or in the profile's `"image"`. A missing image is downloaded after a question.
+  - The project folder, the output and the static web asset folders are mounted at their own paths on macOS, so what the build
+    wrote down holds in the container. A Windows path gets the form `/c/...` (not tested yet, nor are static web assets there).
+  - A web project's port is published to 127.0.0.1 only: `"httpPort"`, or a free one, which the session's name shows.
+    `"ports"` publishes more; `"launchBrowser"` and `"launchUrl"` work as in Visual Studio.
+  - The debugger is the IDE's own adapter, mounted read-only ([debugging.md](debugging.md), "Programs in another environment").
+    It needs the .NET it is built for in the image; an older target is refused with that reason before anything starts.
+  - Refused: self-contained programs and frameworks other than .NET and ASP.NET Core.
+
 ### Later, in this order
 
-1. Project integration: a "Run in container" launch profile for ASP.NET Core and Node projects, and port
-   discovery that feeds the Blazor and script debuggers.
+1. Node projects in a container, and port discovery that feeds the Blazor and script debuggers.
 2. Dev containers: read `.devcontainer/devcontainer.json` and open the solution's tools in the container.
 3. `container builder` management, registry login, push and tag.
 4. A Docker/Podman `IContainerRuntime` for Windows and Linux.

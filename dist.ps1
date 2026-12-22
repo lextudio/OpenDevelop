@@ -98,6 +98,9 @@ $nugetGlobalPackages = $null
 # unix* only for the 'osx' family; on Windows those win* assets are exactly what the payload needs.
 $distributionPlatform = if ($IsWindows) { 'windows' } elseif ($IsMacOS) { 'macos' } elseif ($IsLinux) { 'linux' } else { throw "dist.ps1: unsupported host OS." }
 $linuxRid = if ($distributionPlatform -eq 'linux') { switch ([System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture) { ([System.Runtime.InteropServices.Architecture]::X64) { 'linux-x64' } ([System.Runtime.InteropServices.Architecture]::Arm64) { 'linux-arm64' } default { throw "dist.ps1: Linux distributions require a native x64 or ARM64 host." } } } else { $null }
+# The debug adapter also runs inside a Linux container, mounted from here, so these few ELF files ship on Windows too
+# (Debugger.AddIn.csproj, CopyContainerDebuggerFiles). Matched against paths with forward slashes.
+$containerDebuggerFile = '(^|/)addins/debugger/runtimes/linux-(musl-)?(x64|arm64)/native/lib(dbgshim|capstone)\.so$'
 $ridFamily = switch ($distributionPlatform) { 'windows' { 'win' } 'macos' { 'osx' } 'linux' { 'linux' } }
 
 # ONE platform-neutral payload: the app is AnyCPU and apphost-free, and every architecture's
@@ -896,6 +899,7 @@ function Test-WindowsDistributionPayload {
         $isNotice = $relative -match '(^|/)third-party-notices/'
         # The device-side Android debug agents are ELF files that ship by design (verify-android-debug-agent.ps1 checks them).
         $isAndroidDebugAgent = $relative -match '^/addins/debugger/android/'
+        if ($relative -match $containerDebuggerFile) { return $false }
         ($_.Extension -in '.pdb', '.dylib', '.so', '.lib', '.exp' -and -not ($isAndroidDebugAgent -and $_.Extension -eq '.so')) -or
         $relative -match '/ref/' -or
         # Only the host mirror's own 32-bit tree is dead weight: the one inside an add-in is what
@@ -998,6 +1002,7 @@ function Test-WindowsDistributionArchive {
         $isNotice = $name -match '(^|/)third-party-notices/'
         # Same exemption as the staged payload: the device-side Android debug agents are shipped ELF files.
         $isAndroidDebugAgent = $name -match '/addins/debugger/android/'
+        if ($name -match $containerDebuggerFile) { return $false }
         $name.EndsWith('.pdb') -or $name.EndsWith('.dylib') -or ($name.EndsWith('.so') -and -not $isAndroidDebugAgent) -or
         $name.EndsWith('.lib') -or $name.EndsWith('.exp') -or
         $name -match '/ref/' -or
@@ -1767,9 +1772,10 @@ function Invoke-WindowsPayload {
         # A copy of an SDK the host itself carries (Sdks/OpenDevelop.Addin.Sdk) is still deduplicated.
         $isOwnSdk = $relative -match '(^|[\\/])Sdks[\\/]([^\\/]+)[\\/]' -and
             -not (Test-Path -LiteralPath (Join-Path $payloadRoot "Sdks/$($Matches[2])"))
-        if ($name -like '*.pdb' -or $name -like '*.dylib' -or ($name -like '*.so' -and -not $isAndroidDebugAgent) -or
+        $isContainerDebuggerFile = ('addins/' + $relative.Replace('\', '/')) -match $containerDebuggerFile
+        if ($name -like '*.pdb' -or $name -like '*.dylib' -or ($name -like '*.so' -and -not $isAndroidDebugAgent -and -not $isContainerDebuggerFile) -or
             $name -like 'LeXtudio.DevFlow.*' -or $name -like 'CliclickSharp*') { continue }
-        if ($relative -match '(^|[\\/])(ref|runtimes[\\/](linux|unix|osx))([\\/]|$)') { continue }
+        if (-not $isContainerDebuggerFile -and $relative -match '(^|[\\/])(ref|runtimes[\\/](linux|unix|osx))([\\/]|$)') { continue }
         if ($file.Extension -eq '.xml' -and $addInDllPaths.Contains([System.IO.Path]::ChangeExtension($file.FullName, '.dll'))) { continue }
 
         $relativeDir = Split-Path -Parent $relative

@@ -78,6 +78,12 @@ namespace Debugger.AddIn.Service.Dap
 		/// <summary>The operating system id of the program being debugged, once known; null before that.</summary>
 		public int? DebuggeeProcessId { get; private set; }
 
+		/// <summary>
+		/// Whether the adapter and the program run in another environment (<see cref="StartElsewhereAsync"/>): process ids and
+		/// module paths it reports are not this machine's, so <see cref="DebuggeeProcessId"/> stays null.
+		/// </summary>
+		public bool RunsElsewhere { get; private set; }
+
 		/// <summary>Requests SharpDbg's opt-in Edit-and-Continue module flags for a launch.</summary>
 		public bool EnableEditAndContinue { get; set; }
 
@@ -117,6 +123,7 @@ namespace Debugger.AddIn.Service.Dap
 		// Last few stderr lines of the adapter, quoted when it dies so the failure names its cause
 		readonly Queue<string> adapterStderrTail = new Queue<string>();
 		const int AdapterStderrTailLines = 20;
+		readonly TaskCompletionSource adapterStderrEnded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		// SharpDbg's own diagnostics, requested per session with --engineLogging. It writes nothing
 		// unless asked, which is why a session that hangs can otherwise only report "the request
@@ -271,38 +278,7 @@ namespace Debugger.AddIn.Service.Dap
 			}
 			adapterLogPath = CreateAdapterLogPath();
 			adapterProcess = LaunchAdapter(adapterDll, debuggeeHost, adapterLogPath, adapterEnvironment);
-			// Surface the adapter's (and, since the debuggee inherits it, the debuggee's) stderr to
-			// the caller so it can be shown in the Debug output channel. Without this an adapter
-			// crash or a debuggee launch failure (e.g. "the specified framework was not found")
-			// was completely invisible - the session just died and the UI kept stale markers.
-			adapterProcess.ErrorDataReceived += (s, e) => {
-				if (string.IsNullOrEmpty(e.Data))
-					return;
-				lock (adapterStderrTail) {
-					adapterStderrTail.Enqueue(e.Data);
-					while (adapterStderrTail.Count > AdapterStderrTailLines)
-						adapterStderrTail.Dequeue();
-				}
-				OutputReceived?.Invoke(e.Data + Environment.NewLine);
-			};
-			adapterProcess.BeginErrorReadLine();
-			client = new DapClient(adapterProcess.StandardOutput.BaseStream, adapterProcess.StandardInput.BaseStream, log);
-			client.EventReceived += OnDapEvent;
-			var adapter = adapterProcess;
-			var connection = client;
-			client.Disconnected += () => connection.FailPendingRequests(DescribeAdapterExit(adapter));
-			client.Start();
-			adapterProcess.Exited += AdapterProcessExited;
-
-			JsonObject initializeResponse = await client.SendRequestAsync("initialize", new JsonObject {
-				["clientID"] = clientId,
-				["clientName"] = clientId,
-				["adapterID"] = "sharpdbg",
-				["linesStartAt1"] = true,
-				["columnsStartAt1"] = true,
-				["supportsRunInTerminalRequest"] = false
-			}, cancellationToken).ConfigureAwait(false);
-			Capabilities = ParseCapabilities(initializeResponse);
+			await ConnectAdapterProcessAsync(cancellationToken).ConfigureAwait(false);
 
 			if (launchMode == DapLaunchMode.AttachToProcess) {
 				DebuggeeProcessId = attachProcessId;
@@ -351,6 +327,87 @@ namespace Debugger.AddIn.Service.Dap
 				await client.SendRequestAsync("launch", CreateLaunchArguments(program, args, workingDirectory ?? Path.GetDirectoryName(targetPath),
 					env, breakAtBeginning, noDebug, EnableEditAndContinue, JustMyCode), cancellationToken).ConfigureAwait(false);
 			}
+		}
+
+		/// <summary>Connects to the started <see cref="adapterProcess"/> and initializes it.</summary>
+		async Task ConnectAdapterProcessAsync(CancellationToken cancellationToken)
+		{
+			// Surface the adapter's (and, since the debuggee inherits it, the debuggee's) stderr to
+			// the caller so it can be shown in the Debug output channel. Without this an adapter
+			// crash or a debuggee launch failure (e.g. "the specified framework was not found")
+			// was completely invisible - the session just died and the UI kept stale markers.
+			adapterProcess.ErrorDataReceived += (s, e) => {
+				if (e.Data == null)
+					adapterStderrEnded.TrySetResult();
+				if (string.IsNullOrEmpty(e.Data))
+					return;
+				lock (adapterStderrTail) {
+					adapterStderrTail.Enqueue(e.Data);
+					while (adapterStderrTail.Count > AdapterStderrTailLines)
+						adapterStderrTail.Dequeue();
+				}
+				OutputReceived?.Invoke(e.Data + Environment.NewLine);
+			};
+			adapterProcess.BeginErrorReadLine();
+			client = new DapClient(adapterProcess.StandardOutput.BaseStream, adapterProcess.StandardInput.BaseStream, log);
+			client.EventReceived += OnDapEvent;
+			var adapter = adapterProcess;
+			var connection = client;
+			client.Disconnected += () => connection.FailPendingRequests(DescribeAdapterExit(adapter));
+			client.Start();
+			adapterProcess.Exited += AdapterProcessExited;
+
+			JsonObject initializeResponse = await client.SendRequestAsync("initialize", new JsonObject {
+				["clientID"] = clientId,
+				["clientName"] = clientId,
+				["adapterID"] = "sharpdbg",
+				["linesStartAt1"] = true,
+				["columnsStartAt1"] = true,
+				["supportsRunInTerminalRequest"] = false
+			}, cancellationToken).ConfigureAwait(false);
+			Capabilities = ParseCapabilities(initializeResponse);
+		}
+
+		/// <summary>
+		/// Debugs a program in another environment, such as a container: <paramref name="command"/> (the program, then its arguments)
+		/// runs this machine's adapter there and passes its standard streams on, and the adapter starts <paramref name="program"/>
+		/// itself. Every path but the command's own is the other environment's.
+		/// </summary>
+		/// <param name="command">What to run for a given folder of the adapter and file name of its assembly.</param>
+		public async Task StartElsewhereAsync(string executable, Func<string, string, IReadOnlyList<string>> command, string dotnetHost, string program,
+			IEnumerable<string> arguments, string workingDirectory, IEnumerable<KeyValuePair<string, string>> environment, bool breakAtBeginning, CancellationToken cancellationToken = default)
+		{
+			if (client != null || adapterProcess != null || remoteAdapter != null)
+				throw new InvalidOperationException("The debug session has already started.");
+			string adapterDll = ResolveAdapterDll()
+				?? throw new FileNotFoundException("SharpDbg.Cli.dll was not found beside the debugger add-in.");
+			launchMode = DapLaunchMode.Launch;
+			RunsElsewhere = true;
+			launchTarget = program;
+			cancellationTokenSource = new CancellationTokenSource();
+			var start = new ProcessStartInfo(executable) {
+				RedirectStandardInput = true,
+				RedirectStandardOutput = true,
+				RedirectStandardError = true,
+				UseShellExecute = false,
+				CreateNoWindow = true
+			};
+			foreach (string argument in command(Path.GetDirectoryName(adapterDll), Path.GetFileName(adapterDll)))
+				start.ArgumentList.Add(argument);
+			adapterProcess = new Process { StartInfo = start, EnableRaisingEvents = true };
+			adapterProcess.Start();
+			await ConnectAdapterProcessAsync(cancellationToken).ConfigureAwait(false);
+
+			var args = new JsonArray { program };
+			foreach (string argument in arguments ?? Enumerable.Empty<string>())
+				args.Add(argument);
+			var env = new JsonObject();
+			foreach (var variable in environment ?? Enumerable.Empty<KeyValuePair<string, string>>())
+				env[variable.Key] = variable.Value;
+			int slash = program.LastIndexOf('/');
+			await client.SendRequestAsync("launch", CreateLaunchArguments(dotnetHost, args,
+				string.IsNullOrEmpty(workingDirectory) ? (slash > 0 ? program.Substring(0, slash) : "/") : workingDirectory,
+				env, breakAtBeginning, noDebug: false, enableEditAndContinue: false, JustMyCode), cancellationToken).ConfigureAwait(false);
 		}
 
 		internal static JsonObject CreateLaunchArguments(string program, JsonArray args, string workingDirectory, JsonObject env,
@@ -654,6 +711,7 @@ namespace Debugger.AddIn.Service.Dap
 
 		/// <summary>How long <see cref="Stop"/> waits for the teardown before it hands it to the pool and returns.</summary>
 		static readonly TimeSpan StopTeardownTimeout = TimeSpan.FromSeconds(5);
+		static readonly TimeSpan ElsewhereExitTimeout = TimeSpan.FromSeconds(3);
 
 		public void Stop()
 		{
@@ -670,7 +728,9 @@ namespace Debugger.AddIn.Service.Dap
 			// bounded time; whatever is left unfinished is only handle cleanup, not session state.
 			var teardown = Task.Run(() => {
 				try {
-					if (adapterProcess != null && !adapterProcess.HasExited) {
+					// Killing the command that runs it elsewhere may leave the environment behind, so the adapter, which was
+					// asked to disconnect, gets the time to end it.
+					if (adapterProcess != null && !(RunsElsewhere && adapterProcess.WaitForExit(ElsewhereExitTimeout)) && !adapterProcess.HasExited) {
 						adapterProcess.Kill(true);
 					}
 				} catch {
@@ -1666,7 +1726,7 @@ namespace Debugger.AddIn.Service.Dap
 					break;
 				case "process":
 					// The adapter reports the program it launched; the attach modes already know theirs.
-					if (body?["systemProcessId"] != null) {
+					if (body?["systemProcessId"] != null && !RunsElsewhere) {
 						DebuggeeProcessId = body["systemProcessId"].GetValue<int>();
 					}
 					break;
@@ -1680,6 +1740,11 @@ namespace Debugger.AddIn.Service.Dap
 
 		void AdapterProcessExited(object sender, EventArgs e)
 		{
+			// The exit may be seen before the end of the adapter's output; the cleanup would then fail the request that waits
+			// for it with "the session ended" instead of what the adapter, or the command that runs it, said.
+			var connection = client;
+			if (connection?.HasPendingRequests == true && sender is Process adapter && cancellationTokenSource?.IsCancellationRequested == false)
+				connection.FailPendingRequests(DescribeAdapterExit(adapter));
 			CleanupSession();
 			Exited?.Invoke();
 		}
@@ -1808,6 +1873,8 @@ namespace Debugger.AddIn.Service.Dap
 			} catch (InvalidOperationException) {
 			} catch (System.ComponentModel.Win32Exception) {
 			}
+			// Its last lines may still be on their way; bounded for the same reason.
+			adapterStderrEnded.Task.Wait(500);
 			string[] stderr;
 			lock (adapterStderrTail) {
 				stderr = adapterStderrTail.ToArray();

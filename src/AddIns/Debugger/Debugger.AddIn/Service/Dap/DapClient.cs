@@ -112,6 +112,9 @@ namespace Debugger.AddIn.Service.Dap
 			return SendRequestCoreAsync(command, arguments, cancellationToken, timeout ?? RequestTimeout);
 		}
 
+		/// <summary>Whether a request still waits for its answer.</summary>
+		public bool HasPendingRequests => !pending.IsEmpty;
+
 		/// <summary>Fails every request still awaiting a response with <paramref name="error"/>.</summary>
 		public void FailPendingRequests(Exception error)
 		{
@@ -139,7 +142,17 @@ namespace Debugger.AddIn.Service.Dap
 				message["arguments"] = arguments;
 			}
 
-			await WriteMessageAsync(message).ConfigureAwait(false);
+			try {
+				await WriteMessageAsync(message).ConfigureAwait(false);
+			} catch (IOException) {
+				// The adapter has ended. The read loop sees that too and fails this request with the reason (exit code, stderr),
+				// which "Broken pipe" would hide; the write's own error is for an adapter that only closed its input.
+				if (await Task.WhenAny(completionSource.Task, Task.Delay(BrokenPipeReasonTimeout, cancellationToken)).ConfigureAwait(false) != completionSource.Task) {
+					pending.TryRemove(sequence, out _);
+					cancellationToken.ThrowIfCancellationRequested();
+					throw;
+				}
+			}
 			// The connection may have dropped between the check above and registering in pending
 			if (connectionError != null && pending.TryRemove(sequence, out _))
 				completionSource.TrySetException(connectionError);
@@ -166,6 +179,8 @@ namespace Debugger.AddIn.Service.Dap
 		}
 
 		static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(30);
+		// Longer than DapSession waits for the adapter's exit code and last lines
+		static readonly TimeSpan BrokenPipeReasonTimeout = TimeSpan.FromSeconds(5);
 
 		async Task WriteMessageAsync(JsonObject message)
 		{

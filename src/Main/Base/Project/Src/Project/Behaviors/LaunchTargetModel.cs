@@ -49,11 +49,12 @@ namespace ICSharpCode.SharpDevelop.Project
 	{
 		/// <summary>
 		/// The drop-down is only worth showing for a project that has several target frameworks or whose
-		/// profiles name one; a plain single-target project keeps its toolbar as it is.
+		/// profiles name one, or that has a profile an extension starts (a container); a plain single-target project keeps its
+		/// toolbar as it is.
 		/// </summary>
 		public static bool ShouldShow(IReadOnlyList<string> targetFrameworks, IReadOnlyList<LaunchSettingsProfile> profiles)
 		{
-			return targetFrameworks.Count > 1 || profiles.Any(p => !string.IsNullOrWhiteSpace(p.CompatibleTargetFramework));
+			return targetFrameworks.Count > 1 || profiles.Any(p => !string.IsNullOrWhiteSpace(p.CompatibleTargetFramework) || !p.IsProject);
 		}
 
 		/// <summary>

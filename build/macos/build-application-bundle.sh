@@ -132,9 +132,18 @@ populate_repo_payload() {
   # bundle (notably the 34 MiB ICU archive replicated across the AddIns tree).
   # The debugger's full-folder inclusion also contains a PE helper. Exclude it before the
   # full-folder includes so --delete-excluded removes stale copies during incremental macOS builds.
+  # The debug adapter also runs inside a Linux container, mounted from here, and needs these there; nothing else for Linux
+  # ships (see CopyContainerDebuggerFiles in Debugger.AddIn.csproj). Containers on this Mac are ARM64.
+  local container_rid container_debugger_args=()
+  for container_rid in linux-arm64 linux-musl-arm64; do
+    container_debugger_args+=(
+      --include="/Debugger/runtimes/$container_rid/" --include="/Debugger/runtimes/$container_rid/native/"
+      --include="/Debugger/runtimes/$container_rid/native/libdbgshim.so" --include="/Debugger/runtimes/$container_rid/native/libcapstone.so")
+  done
   rsync -a \
     --delete \
     --delete-excluded \
+    "${container_debugger_args[@]}" \
     --exclude '*.pdb' \
     --exclude '**/ref/***' \
     --exclude '**/runtimes/win*/***' \
