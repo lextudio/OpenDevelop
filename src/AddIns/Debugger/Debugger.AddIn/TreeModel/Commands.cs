@@ -97,4 +97,38 @@ namespace Debugger.AddIn.TreeModel
 				: Extensibility.Shell().ShowPromptAsync(node.ErrorMessage, PromptOptions.ErrorConfirm, cancellationToken);
 		}
 	}
+
+	/// <summary>
+	/// "Hexadecimal Display" in the context menu of a value in the Locals, Autos and Watch windows and the data tips, as in
+	/// Visual Studio: integers are shown in hexadecimal until it is turned off. A single expression can ask for either with the
+	/// ",h" and ",d" format specifiers.
+	/// </summary>
+	[Contribution]
+	public sealed class ToggleHexadecimalDisplayCommand : ToggleCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.LocalVariables.ShowInHexadecimal}") {
+			Placements = [DebuggerExtension.ValueNodeMenu, DebuggerExtension.ObjectNodeMenu, DebuggerExtension.NamedObjectNodeMenu],
+			Order = 40,
+			SeparatorBefore = true,
+		};
+
+		public override Task InitializeAsync(CancellationToken cancellationToken)
+		{
+			Service.Dap.DebuggerValueFormat.HexChanged += OnHexChanged;
+			IsChecked = Service.Dap.DebuggerValueFormat.Hex;
+			return Task.CompletedTask;
+		}
+
+		void OnHexChanged(object sender, EventArgs e) => IsChecked = Service.Dap.DebuggerValueFormat.Hex;
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> DebuggerExtension.OnMainThread(() => Service.Dap.DebuggerValueFormat.SetHex(!Service.Dap.DebuggerValueFormat.Hex));
+
+		protected override void Dispose(bool isDisposing)
+		{
+			if (isDisposing)
+				Service.Dap.DebuggerValueFormat.HexChanged -= OnHexChanged;
+			base.Dispose(isDisposing);
+		}
+	}
 }

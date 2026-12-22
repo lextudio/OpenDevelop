@@ -801,6 +801,54 @@ public sealed class DebuggerIntegrationTests
         }
     }
 
+    // Visual Studio's format specifiers in an expression, and Hexadecimal Display for the variable windows.
+    [Fact]
+    public async Task FormatSpecifiers_AndHexadecimalDisplay_FormatTheValues()
+    {
+        var program = ProgramPath;
+        var breakpointLine = FindLine(program, "Console.WriteLine(many.Length + odd.Count());");
+        await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+        await _app.InvokeAsync("od.open-file", program);
+        await _app.InvokeAsync("od.debug.clear-breakpoints");
+        await _app.InvokeAsync("od.debug.set-breakpoint", program, breakpointLine);
+        await _app.InvokeAsync("od.debug.hex-display", "off");
+        async Task<string> EvaluateAsync(string expression)
+            => (await _app.InvokeAsync("od.debug.evaluate", expression)).GetProperty("Value").GetString()!;
+        async Task<string> SecondItemAsync()
+        {
+            var range = await _app.InvokeAsync("od.debug.locals-pad.children", "many/[0..99]");
+            Assert.True(range.GetProperty("success").GetBoolean(), range.ToString());
+            return range.GetProperty("children")[1].GetProperty("Value").GetString()!;
+        }
+        try
+        {
+            var start = await _app.InvokeAsync("od.debug.start", _app.DebugTestProjectPath, true, 45);
+            Assert.True(start.GetProperty("stopped").GetBoolean(), start.ToString());
+
+            Assert.Equal("0x000000fa", await EvaluateAsync("many.Length,h"));
+            Assert.Equal("0x000000FA", await EvaluateAsync("many.Length,X"));
+            Assert.Equal("Ada", await EvaluateAsync("people[0].Key,nq"));
+            Assert.Equal("\"Ada\"", await EvaluateAsync("people[0].Key"));
+            Assert.Equal("1", await SecondItemAsync());
+
+            // Hexadecimal Display: the variable windows and the expressions, unless one asks for decimal
+            Assert.True((await _app.InvokeAsync("od.debug.hex-display", "on")).GetProperty("hex").GetBoolean());
+            Assert.Equal("0x000000fa", await EvaluateAsync("many.Length"));
+            Assert.Equal("250", await EvaluateAsync("many.Length,d"));
+            Assert.Equal("0x00000001", await SecondItemAsync());
+
+            Assert.False((await _app.InvokeAsync("od.debug.hex-display", "off")).GetProperty("hex").GetBoolean());
+            Assert.Equal("250", await EvaluateAsync("many.Length"));
+            Assert.Equal("1", await SecondItemAsync());
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.hex-display", "off");
+            await _app.InvokeAsync("od.debug.stop");
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+        }
+    }
+
     [Fact]
     public async Task CollectionVisualizer_TablesTheMembersOfTheItems_AndFiltersAndExportsThem()
     {

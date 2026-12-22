@@ -1314,12 +1314,21 @@ namespace Debugger.AddIn.Service.Dap
 			return scopes;
 		}
 
+		/// <summary>Asks for integers in hexadecimal while "Hexadecimal Display" is on, if the adapter can format them.</summary>
+		void AddValueFormat(JsonObject arguments)
+		{
+			if (DebuggerValueFormat.Hex && Capabilities?.Raw?["supportsValueFormattingOptions"]?.GetValue<bool>() == true)
+				arguments["format"] = new JsonObject { ["hex"] = true };
+		}
+
 		public async Task<IReadOnlyList<DapVariableInfo>> GetVariablesAsync(int variablesReference)
 		{
 			if (client == null || variablesReference == 0) {
 				return Array.Empty<DapVariableInfo>();
 			}
-			JsonObject response = await client.SendRequestAsync("variables", new JsonObject { ["variablesReference"] = variablesReference }).ConfigureAwait(false);
+			var variablesArguments = new JsonObject { ["variablesReference"] = variablesReference };
+			AddValueFormat(variablesArguments);
+			JsonObject response = await client.SendRequestAsync("variables", variablesArguments).ConfigureAwait(false);
 			var variables = new List<DapVariableInfo>();
 			JsonArray items = response?["body"]?["variables"] as JsonArray;
 			if (items != null) {
@@ -1422,6 +1431,7 @@ namespace Debugger.AddIn.Service.Dap
 			if (frameId.HasValue) {
 				arguments["frameId"] = frameId.Value;
 			}
+			AddValueFormat(arguments);
 			JsonObject response = await client.SendRequestAsync("evaluate", arguments).ConfigureAwait(false);
 			bool success = response?["success"] == null || response["success"].GetValue<bool>();
 			if (!success) {

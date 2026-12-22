@@ -175,6 +175,14 @@ namespace Debugger.AddIn
 			});
 		}
 
+		[DevFlowAction("od.debug.hex-display", Description = "Turn Hexadecimal Display on or off as its context menu command does (state: on, off, or empty to only read it); reports whether it is on")]
+		public static string HexDisplay(string state = "")
+		{
+			if (state is "on" or "off")
+				Service.Dap.DebuggerValueFormat.SetHex(state == "on");
+			return JsonSerializer.Serialize(new { success = true, hex = Service.Dap.DebuggerValueFormat.Hex });
+		}
+
 		[DevFlowAction("od.debug.add-watch", Description = "Add an expression to the Watch pad")]
 		public static string AddWatch(string expression)
 		{
