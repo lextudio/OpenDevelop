@@ -414,23 +414,29 @@ static class ChatAgentContexts
 			} catch (Exception ex) {
 				Console.Error.WriteLine("Chat tools of other extensions: " + ex.Message);
 			}
-			if (sources.Count > 0)
-				server = ChatToolServer.Start(sources);
+			if (sources.Count > 0) {
+				// Without the server the window still works: the agents only miss the extensions' tools.
+				try {
+					server = ChatToolServer.Start(sources);
+				} catch (Exception ex) when (ex is System.Net.HttpListenerException or System.Net.Sockets.SocketException or InvalidOperationException) {
+					Console.Error.WriteLine("Chat tool server: " + ex.Message);
+				}
+			}
 			var product = await extensibility.Shell().GetProductInfoAsync(cancellationToken).ConfigureAwait(false);
 			ChatAgentContext.Current = new ChatAgentContext(
-				token => InstructionsAsync(product.Name, sources, workspace, token),
+				token => InstructionsAsync(product.Name, sources, server != null, workspace, token),
 				server?.Url);
 		} finally {
 			gate.Release();
 		}
 	}
 
-	static async Task<string?> InstructionsAsync(string product, IReadOnlyList<IChatToolSource> sources, Func<CancellationToken, Task<string>> workspace, CancellationToken cancellationToken)
+	static async Task<string?> InstructionsAsync(string product, IReadOnlyList<IChatToolSource> sources, bool tools, Func<CancellationToken, Task<string>> workspace, CancellationToken cancellationToken)
 	{
 		var text = new System.Text.StringBuilder();
 		text.Append("You are running inside ").Append(product).Append(", and the user talks to you from its Chat window. ")
 			.Append("Your working folder is ").Append(await workspace(cancellationToken).ConfigureAwait(false)).Append('.');
-		if (sources.Count > 0)
+		if (tools)
 			text.Append(" The MCP server '").Append(ChatAgentContext.ServerName).Append("' has tools that act on what ").Append(product)
 				.Append(" shows; use them for questions about it before anything else.");
 		foreach (var source in sources) {
