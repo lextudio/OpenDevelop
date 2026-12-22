@@ -8080,6 +8080,39 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.Tasks.Scheduled" xml:space="preserve">
     <value>Ajoitettu</value>
   </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree" xml:space="preserve">
+    <value>Live-visuaalipuu</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LivePropertyExplorer" xml:space="preserve">
+    <value>Live-ominaisuusselain</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.JustMyXaml" xml:space="preserve">
+    <value>Vain oma XAML</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.Refresh" xml:space="preserve">
+    <value>Päivitä</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.NoSession" xml:space="preserve">
+    <value>Käynnistä WPF-ohjelma Hot Reloadin kanssa nähdäksesi sen live-visuaalipuun.</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.Paused" xml:space="preserve">
+    <value>Ohjelma on keskeytetty. Sen live-visuaalipuu voidaan lukea, kun se on käynnissä.</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.Unavailable" xml:space="preserve">
+    <value>Ohjelman live-visuaalipuuta ei voitu lukea:</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LivePropertyExplorer.Property" xml:space="preserve">
+    <value>Ominaisuus</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LivePropertyExplorer.Value" xml:space="preserve">
+    <value>Arvo</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LivePropertyExplorer.Source" xml:space="preserve">
+    <value>Lähde</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LivePropertyExplorer.NoSelection" xml:space="preserve">
+    <value>Valitse elementti live-visuaalipuusta nähdäksesi sen ominaisuudet.</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>Käynnissä</value>
   </data>

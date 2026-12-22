@@ -7874,6 +7874,39 @@ SharpDevelop 2 ではリソースのコンパイル方法が異なり、リソ�
   <data name="MainWindow.Windows.Debug.Tasks.Scheduled" xml:space="preserve">
     <value>スケジュール済み</value>
   </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree" xml:space="preserve">
+    <value>ライブ ビジュアル ツリー</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LivePropertyExplorer" xml:space="preserve">
+    <value>ライブ プロパティ エクスプローラー</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.JustMyXaml" xml:space="preserve">
+    <value>マイ XAML のみ</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.Refresh" xml:space="preserve">
+    <value>最新の情報に更新</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.NoSession" xml:space="preserve">
+    <value>ライブ ビジュアル ツリーを表示するには、ホット リロードを有効にして WPF プログラムを起動してください。</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.Paused" xml:space="preserve">
+    <value>プログラムは一時停止しています。ライブ ビジュアル ツリーは実行中に読み取れます。</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.Unavailable" xml:space="preserve">
+    <value>プログラムのライブ ビジュアル ツリーを読み取れませんでした:</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LivePropertyExplorer.Property" xml:space="preserve">
+    <value>プロパティ</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LivePropertyExplorer.Value" xml:space="preserve">
+    <value>値</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LivePropertyExplorer.Source" xml:space="preserve">
+    <value>ソース</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LivePropertyExplorer.NoSelection" xml:space="preserve">
+    <value>プロパティを表示するには、ライブ ビジュアル ツリーで要素を選択してください。</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>実行中</value>
   </data>

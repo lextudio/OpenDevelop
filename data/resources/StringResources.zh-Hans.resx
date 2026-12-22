@@ -5476,6 +5476,39 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.Tasks.Scheduled" xml:space="preserve">
     <value>已计划</value>
   </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree" xml:space="preserve">
+    <value>实时可视化树</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LivePropertyExplorer" xml:space="preserve">
+    <value>实时属性资源管理器</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.JustMyXaml" xml:space="preserve">
+    <value>仅我的 XAML</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.Refresh" xml:space="preserve">
+    <value>刷新</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.NoSession" xml:space="preserve">
+    <value>请启用热重载启动 WPF 程序，以查看其实时可视化树。</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.Paused" xml:space="preserve">
+    <value>程序已暂停。程序运行时才能读取其实时可视化树。</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.Unavailable" xml:space="preserve">
+    <value>无法读取程序的实时可视化树：</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LivePropertyExplorer.Property" xml:space="preserve">
+    <value>属性</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LivePropertyExplorer.Value" xml:space="preserve">
+    <value>值</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LivePropertyExplorer.Source" xml:space="preserve">
+    <value>来源</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LivePropertyExplorer.NoSelection" xml:space="preserve">
+    <value>在实时可视化树中选择一个元素以查看其属性。</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>正在运行</value>
   </data>

@@ -8589,6 +8589,39 @@ Sie funktionieren nicht mehr, solange dieses AddIn angehalten ist! Möchten Sie 
   <data name="MainWindow.Windows.Debug.Tasks.Scheduled" xml:space="preserve">
     <value>Geplant</value>
   </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree" xml:space="preserve">
+    <value>Live-Struktur der visuellen Elemente</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LivePropertyExplorer" xml:space="preserve">
+    <value>Live-Eigenschaften-Explorer</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.JustMyXaml" xml:space="preserve">
+    <value>Nur mein XAML</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.Refresh" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.NoSession" xml:space="preserve">
+    <value>Starten Sie ein WPF-Programm mit Hot Reload, um seine Live-Struktur zu sehen.</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.Paused" xml:space="preserve">
+    <value>Das Programm ist angehalten. Seine Live-Struktur kann gelesen werden, während es läuft.</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.Unavailable" xml:space="preserve">
+    <value>Die Live-Struktur des Programms konnte nicht gelesen werden:</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LivePropertyExplorer.Property" xml:space="preserve">
+    <value>Eigenschaft</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LivePropertyExplorer.Value" xml:space="preserve">
+    <value>Wert</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LivePropertyExplorer.Source" xml:space="preserve">
+    <value>Quelle</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LivePropertyExplorer.NoSelection" xml:space="preserve">
+    <value>Wählen Sie ein Element in der Live-Struktur aus, um seine Eigenschaften zu sehen.</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>Wird ausgeführt</value>
   </data>

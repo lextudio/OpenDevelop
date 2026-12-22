@@ -8755,6 +8755,39 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="MainWindow.Windows.Debug.Tasks.Scheduled" xml:space="preserve">
     <value>Pianificata</value>
   </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree" xml:space="preserve">
+    <value>Struttura ad albero visuale attiva</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LivePropertyExplorer" xml:space="preserve">
+    <value>Esplora proprietà attive</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.JustMyXaml" xml:space="preserve">
+    <value>Solo XAML personale</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.Refresh" xml:space="preserve">
+    <value>Aggiorna</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.NoSession" xml:space="preserve">
+    <value>Avviare un programma WPF con il Ricaricamento rapido per visualizzarne la struttura ad albero visuale attiva.</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.Paused" xml:space="preserve">
+    <value>Il programma è in pausa. La struttura ad albero visuale attiva può essere letta mentre è in esecuzione.</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.Unavailable" xml:space="preserve">
+    <value>Impossibile leggere la struttura ad albero visuale attiva del programma:</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LivePropertyExplorer.Property" xml:space="preserve">
+    <value>Proprietà</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LivePropertyExplorer.Value" xml:space="preserve">
+    <value>Valore</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LivePropertyExplorer.Source" xml:space="preserve">
+    <value>Origine</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LivePropertyExplorer.NoSelection" xml:space="preserve">
+    <value>Selezionare un elemento nella struttura ad albero visuale attiva per visualizzarne le proprietà.</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>In esecuzione</value>
   </data>

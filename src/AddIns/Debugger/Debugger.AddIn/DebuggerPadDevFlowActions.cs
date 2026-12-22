@@ -372,6 +372,22 @@ namespace Debugger.AddIn
 		public static async Task<string> SwitchThreadAsync(int threadId, string frame = "")
 			=> JsonSerializer.Serialize(new { success = frame.Length == 0 ? await ThreadsPadViewModel.Instance.SwitchToAsync(threadId) : await ParallelStacksPadViewModel.Instance.OpenAsync(threadId, frame) });
 
+		[DevFlowAction("od.debug.live-tree", Description = "The Live Visual Tree's elements, each with its depth (justMyXaml: true or false sets that filter first, empty keeps it); the window need not be shown")]
+		public static async Task<string> LiveTreeAsync(string justMyXaml = "")
+			=> JsonSerializer.Serialize(await LiveVisualTreeViewModel.Instance.GetSnapshotAsync(bool.TryParse(justMyXaml, out var filter) ? filter : null));
+
+		[DevFlowAction("od.debug.live-tree-select", Description = "Select the first element of the Live Visual Tree with the given x:Name; reports its properties as the Live Property Explorer lists them")]
+		public static async Task<string> LiveTreeSelectAsync(string name)
+			=> JsonSerializer.Serialize(await LiveVisualTreeViewModel.Instance.SelectByNameAsync(name));
+
+		[DevFlowAction("od.debug.live-tree-set", Description = "Set a property of the element selected in the Live Visual Tree, as typing its value in the Live Property Explorer does")]
+		public static async Task<string> LiveTreeSetAsync(string property, string value)
+			=> JsonSerializer.Serialize(await LiveVisualTreeViewModel.Instance.SetSelectedPropertyAsync(property, value));
+
+		[DevFlowAction("od.debug.live-tree-open", Description = "Double-click the element selected in the Live Visual Tree: its XAML is shown in the editor")]
+		public static string LiveTreeOpen()
+			=> JsonSerializer.Serialize(LiveVisualTreeViewModel.Instance.OpenSelected());
+
 		[DevFlowAction("od.debug.task-open", Description = "Double-click the first task in the Tasks window whose method name ends in the given text: an active task's thread becomes the current one, an awaiting task's await is shown in the editor")]
 		public static async Task<string> OpenTaskAsync(string name)
 			=> JsonSerializer.Serialize(new { success = await TasksPadViewModel.Instance.OpenAsync(name) });

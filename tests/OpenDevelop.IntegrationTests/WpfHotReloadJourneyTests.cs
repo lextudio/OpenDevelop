@@ -83,6 +83,77 @@ public sealed class WpfHotReloadJourneyTests
 	}
 
 	/// <summary>
+	/// The Live Visual Tree and the Live Property Explorer read the running program through the Hot Reload agent. Just My XAML keeps
+	/// the elements the program's own XAML made; a property set in the explorer changes the program; a double click goes to the XAML.
+	/// </summary>
+	[Fact]
+	public async Task LiveVisualTree_ShowsTheProgramsXaml_AndSetsAPropertyInIt()
+	{
+		var solution = _app.WpfHotReloadFixturePath;
+		var fixture = Path.Combine(RepositoryRoot(), "tests", "fixtures", "WpfHotReloadFixture");
+		var xaml = Path.Combine(fixture, "SamplePane.xaml");
+		var opened = await _app.ReopenSolutionAsync(solution);
+		Assert.True(opened.GetProperty("success").GetBoolean(), opened.ToString());
+		await OpenAsActiveDocumentAsync(xaml);
+
+		try {
+			await StartHotReloadAsync();
+			var session = await WaitForSessionAsync("Ready", TimeSpan.FromSeconds(90));
+			var endpoint = session.GetProperty("diagnostics").GetProperty("endpoint").GetString()!;
+			Assert.Equal("Sample pane", await QueryAgentAsync(endpoint, "PaneTitle.Text"));
+
+			// Just My XAML: the window, then only elements of the program's XAML, each with its file
+			var mine = await _app.InvokeAsync("od.debug.live-tree", "true");
+			var elements = mine.GetProperty("Elements").EnumerateArray().ToList();
+			Assert.True(elements.Count > 0, mine.ToString());
+			Assert.Equal(0, elements[0].GetProperty("Depth").GetInt32());
+			var title = Assert.Single(elements, e => e.GetProperty("Name").GetString() == "PaneTitle");
+			Assert.Equal(xaml, title.GetProperty("File").GetString());
+			Assert.Equal(12, title.GetProperty("Line").GetInt32());
+			Assert.All(elements.Where(e => e.GetProperty("Depth").GetInt32() > 0),
+				e => Assert.False(string.IsNullOrEmpty(e.GetProperty("File").GetString()), e.ToString()));
+			var border = Assert.Single(elements, e => e.GetProperty("Name").GetString() == "PaneBorder");
+			Assert.True(title.GetProperty("Depth").GetInt32() > border.GetProperty("Depth").GetInt32());
+
+			// The whole tree also has the parts the controls' templates made
+			var all = (await _app.InvokeAsync("od.debug.live-tree", "false")).GetProperty("Elements").EnumerateArray().ToList();
+			Assert.True(all.Count > elements.Count, $"{all.Count} elements in all, {elements.Count} of the program's XAML");
+			Assert.Contains(all, e => e.GetProperty("Type").GetString() == "ContentPresenter");
+			await _app.InvokeAsync("od.debug.live-tree", "true");
+
+			// The explorer lists the element's properties, its own value first
+			var selected = await _app.InvokeAsync("od.debug.live-tree-select", "PaneTitle");
+			Assert.True(selected.GetProperty("Success").GetBoolean(), selected.ToString());
+			var text = Assert.Single(selected.GetProperty("Properties").EnumerateArray(), p => p.GetProperty("Name").GetString() == "Text");
+			Assert.Equal("Sample pane", text.GetProperty("Value").GetString());
+			Assert.Equal("Local", text.GetProperty("Source").GetString());
+			Assert.False(text.GetProperty("ReadOnly").GetBoolean());
+			Assert.Contains(selected.GetProperty("Properties").EnumerateArray(), p => p.GetProperty("Name").GetString() == "ActualWidth" && p.GetProperty("ReadOnly").GetBoolean());
+
+			var set = await _app.InvokeAsync("od.debug.live-tree-set", "Text", "Set in the explorer");
+			Assert.True(set.GetProperty("Success").GetBoolean(), set.ToString());
+			Assert.Equal("Set in the explorer", await QueryAgentAsync(endpoint, "PaneTitle.Text"));
+			var fontSize = await _app.InvokeAsync("od.debug.live-tree-set", "FontSize", "24");
+			Assert.Equal("24", fontSize.GetProperty("Value").GetString());
+
+			// A double click goes to the element's XAML
+			await OpenAsActiveDocumentAsync(Path.Combine(fixture, "MainWindow.xaml"));
+			Assert.True((await _app.InvokeAsync("od.debug.live-tree-open")).GetProperty("Success").GetBoolean());
+			Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+				var view = await _app.InvokeAsync("od.active-view");
+				return view.GetProperty("fileName").GetString() == xaml && view.GetProperty("caretLine").GetInt32() == 12;
+			}, TimeSpan.FromSeconds(10)), "The double click did not go to PaneTitle's XAML.");
+		} finally {
+			await _app.InvokeAsync("od.hot-reload.stop-command");
+			var status = await _app.InvokeAsync("od.debug.service-info");
+			if (status.TryGetProperty("isDebugging", out var debugging) && debugging.GetBoolean())
+				await _app.InvokeAsync("od.debug.stop");
+			await _app.InvokeAsync("od.stop-project");
+			await WaitForSessionInactiveAsync();
+		}
+	}
+
+	/// <summary>
 	/// The designer on the XSG path. The fixture project enables the generator, so Simpler XAML is on: an
 	/// old-style document (MainWindow, every namespace declared) and a new-style one (ThirdWindow, none)
 	/// both load in the WPF designer, and neither file is rewritten by loading. The BAML case (old-style XAML in a

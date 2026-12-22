@@ -57,6 +57,22 @@ namespace ICSharpCode.SharpDevelop.Project.HotReload
 
 		public int? ProcessId { get; internal set; }
 
+		/// <summary>
+		/// A request of the Live Visual Tree and the Live Property Explorer to the agent (action: tree, properties, setProperty or
+		/// highlight), which answers with JSON. A program the debugger has paused does not answer, so ask only while it runs.
+		/// </summary>
+		/// <exception cref="InvalidOperationException">The agent could not do it; the message is its answer.</exception>
+		public async Task<string> SendLiveTreeAsync(string action, string elementId, string property, string value, TimeSpan timeout,
+			CancellationToken token)
+		{
+			var response = await client.SendAsync(new AgentPipeClient.AgentRequest {
+				Kind = "liveTree", Action = action, Query = elementId, Property = property, Value = value,
+			}, timeout, token).ConfigureAwait(false);
+			if (!response.IsOk)
+				throw new InvalidOperationException(response.Result);
+			return response.Value;
+		}
+
 		/// <summary>Why the last readiness or apply attempt failed, for the status surface and tests.</summary>
 		public string LastError { get; private set; }
 
