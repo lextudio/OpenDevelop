@@ -76,6 +76,80 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
 	[Fact]
 	public Task PropertiesPad_EditsExplicitToolBarAndStatusBarItems() => EditExplicitToolBarAndStatusBarItemsThroughPropertiesPad();
 
+	/// <summary>A rubber band over a container that fills the window selects what it touches, and Tab and the arrow keys act on
+	/// that selection. The canvas's own handling runs in process, so neither the mouse nor the keyboard focus is needed.</summary>
+	[Fact]
+	public async Task CanvasRubberBandAndKeys_ActOnTheElementsInAFullWindowContainer()
+	{
+		var xamlPath = Path.Combine(Path.GetDirectoryName(SampleSolutionPath)!, "MainWindow.xaml");
+		var originalXaml = await File.ReadAllTextAsync(xamlPath);
+		try {
+			await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, """
+			<Window x:Class="sample.MainWindow"
+			        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+			        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			        Width="420" Height="260" Title="Canvas keys">
+			  <Canvas x:Name="board">
+			    <Button x:Name="first" Canvas.Left="20" Canvas.Top="20" Width="100" Height="32" Content="First" />
+			    <Button x:Name="second" Canvas.Left="160" Canvas.Top="20" Width="100" Height="32" Content="Second" />
+			    <Button x:Name="third" Canvas.Left="20" Canvas.Top="120" Width="100" Height="32" Content="Third" />
+			  </Canvas>
+			</Window>
+			""");
+			Assert.True((await app.ReopenSolutionAsync(SampleSolutionPath)).GetProperty("success").GetBoolean());
+			Assert.True((await app.InvokeAsync("od.open-file", xamlPath)).GetProperty("opened").GetBoolean());
+			JsonElement status = default;
+			Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+				status = await app.InvokeAsync("od.wpf-designer.status");
+				return status.GetProperty("active").GetBoolean() && status.GetProperty("designerLoaded").GetBoolean();
+			}, TimeSpan.FromSeconds(90)), status.ToString());
+
+			async Task<string?> PressAsync(string key)
+			{
+				var pressed = await app.InvokeAsync("od.design-canvas.press-key", key);
+				Assert.True(pressed.GetProperty("accepted").GetBoolean(), key + ": " + pressed);
+				return pressed.GetProperty("selectedKey").GetString();
+			}
+			async Task<Dictionary<string, (string?, string?)>> SavedPositionsAsync()
+			{
+				Assert.True((await app.InvokeAsync("od.file.save", xamlPath)).GetProperty("success").GetBoolean());
+				return System.Xml.Linq.XDocument.Load(xamlPath).Descendants().Where(e => e.Name.LocalName == "Button").ToDictionary(
+					e => (string)e.Attribute(System.Xml.Linq.XName.Get("Name", "http://schemas.microsoft.com/winfx/2006/xaml"))!,
+					e => ((string?)e.Attribute("Canvas.Left"), (string?)e.Attribute("Canvas.Top")));
+			}
+
+			// The arrow key moves both elements of the band, but not the container or the third one.
+			var band = await app.InvokeAsync("od.design-canvas.rubber-band", 5, 5, 280, 60);
+			Assert.True(band.GetProperty("accepted").GetBoolean(), band.ToString());
+			var firstKey = band.GetProperty("selectedKey").GetString();
+			await PressAsync("Right");
+			var positions = await SavedPositionsAsync();
+			Assert.Equal(("21", "20"), positions["first"]);
+			Assert.Equal(("161", "20"), positions["second"]);
+			Assert.Equal(("20", "120"), positions["third"]);
+
+			// Tab reduces the band to one element, the next in document order, however often it is pressed.
+			var secondKey = await PressAsync("Tab");
+			Assert.NotEqual(firstKey, secondKey);
+			await PressAsync("Down");
+			var thirdKey = await PressAsync("Tab");
+			Assert.DoesNotContain(thirdKey, new[] { firstKey, secondKey });
+			await PressAsync("Left");
+			positions = await SavedPositionsAsync();
+			Assert.Equal(("21", "20"), positions["first"]);
+			Assert.Equal(("161", "21"), positions["second"]);
+			Assert.Equal(("19", "120"), positions["third"]);
+
+			// An empty band deselects.
+			band = await app.InvokeAsync("od.design-canvas.rubber-band", 180, 100, 280, 160);
+			Assert.True(band.GetProperty("accepted").GetBoolean(), band.ToString());
+			Assert.Equal(JsonValueKind.Null, band.GetProperty("selectedKey").ValueKind);
+		} finally {
+			await app.InvokeAsync("od.close-all-document-views");
+			await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, originalXaml);
+		}
+	}
+
 	[Fact]
 	public async Task CtrlPointerGestures_DistinguishClickCollapseFromGroupDrag()
 	{
