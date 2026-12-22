@@ -431,7 +431,16 @@ jobs:
           yes | "$sdkmanager" --licenses > /dev/null || true
           # android-35 x86_64 google_apis is the image whose ABI the archive's AddIns/Debugger/android/x86_64 agent and
           # the fixture's SupportedOSPlatformVersion (24) match. sdkmanager only downloads what the image lacks.
-          "$sdkmanager" --install 'platform-tools' 'platforms;android-35' 'build-tools;35.0.0' 'emulator' 'system-images;android-35;google_apis;x86_64'
+          # The download can break off ("Error reading Zip content", run 51171769522); what is installed is not fetched again.
+          for attempt in 1 2 3; do
+            "$sdkmanager" --install 'platform-tools' 'platforms;android-35' 'build-tools;35.0.0' 'emulator' \
+              'system-images;android-35;google_apis;x86_64' && break
+            if [ "$attempt" = 3 ]; then
+              echo '::error::The Android SDK packages could not be installed in 3 attempts.'
+              exit 1
+            fi
+            sleep $((attempt * 15))
+          done
           echo no | "$avdmanager" create avd -n opendevelop-ci -p "$ANDROID_AVD_HOME/opendevelop-ci.avd" \
             -k 'system-images;android-35;google_apis;x86_64' -d pixel_6 --force
           # Confirm from the emulator's own view, then fail here, naming the paths, instead of 5 minutes later in the

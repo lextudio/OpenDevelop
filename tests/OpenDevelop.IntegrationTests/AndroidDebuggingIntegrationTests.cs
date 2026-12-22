@@ -188,10 +188,12 @@ public sealed class AndroidDebuggingIntegrationTests
 				Assert.Skip(skipReason!); // not SkipWhen: it rejects the null reason of the case where a source exists
 			await File.WriteAllTextAsync(Path.Combine(app, "NuGet.config"), nugetConfig);
 			string project = Path.Combine(app, "OpenAvalonAndroidApp.csproj");
+			// The plural: with TargetFramework, OpenAvalon.Sdk (up to 206) does not see Android at the restore and leaves OpenAvalon.Android,
+			// with the native graphics library, out. The app then builds, and ends with a DllNotFoundException before its own code runs.
 			await File.WriteAllTextAsync(project, $$"""
 				<Project Sdk="OpenAvalon.Sdk/{{packageVersion}}">
 				  <PropertyGroup>
-				    <TargetFramework>net11.0-android</TargetFramework>
+				    <TargetFrameworks>net11.0-android</TargetFrameworks>
 				    <SupportedOSPlatformVersion>30.0</SupportedOSPlatformVersion>
 				    <OutputType>Exe</OutputType>
 				    <ApplicationId>com.opendevelop.openavalontest</ApplicationId>
