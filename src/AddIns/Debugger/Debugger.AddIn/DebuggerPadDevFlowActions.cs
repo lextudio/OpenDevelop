@@ -118,6 +118,10 @@ namespace Debugger.AddIn
 		public static async Task<string> SetLocalValueAsync(string name, string value)
 			=> JsonSerializer.Serialize(await LocalVarPadViewModel.Instance.SetValueAsync(name, value));
 
+		[DevFlowAction("od.debug.locals-pad.children", Description = "Expand a row of the Locals window (path: the names it shows, joined by /, such as many/[0..99]) as the user does, and list the rows under it")]
+		public static async Task<string> GetLocalChildrenAsync(string path)
+			=> JsonSerializer.Serialize(await LocalVarPadViewModel.Instance.GetChildrenAsync(path));
+
 		[DevFlowAction("od.debug.quickwatch", Description = "The QuickWatch window, a window outside the UI tree. command: state (the expression and the value), set (type value as the expression and press Reevaluate), add-watch (press Add Watch), close")]
 		public static string QuickWatch(string command = "state", string value = "")
 		{

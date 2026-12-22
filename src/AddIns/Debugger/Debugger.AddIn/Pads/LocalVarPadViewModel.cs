@@ -127,14 +127,16 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 
 		/// <summary>The local <paramref name="name"/> of the refreshed window; "local/member" expands the local first. Null when there is none.</summary>
 		internal async Task<TreeNode> FindNodeAsync(string name)
+			=> (await FindAdapterAsync(name).ConfigureAwait(true))?.Node;
+
+		async Task<SharpTreeNodeAdapter> FindAdapterAsync(string name)
 		{
 			await RefreshPadAsync().ConfigureAwait(true);
-			TreeNode node = null;
+			SharpTreeNodeAdapter found = null;
 			IEnumerable<SharpTreeNode> level = this.Items;
 			string[] path = name.Split('/');
 			for (int i = 0; i < path.Length; i++) {
-				var found = level.OfType<SharpTreeNodeAdapter>().FirstOrDefault(n => n.Node.Name == path[i]);
-				node = found?.Node;
+				found = level.OfType<SharpTreeNodeAdapter>().FirstOrDefault(n => n.Node.Name == path[i]);
 				if (found == null)
 					break;
 				if (i < path.Length - 1) {
@@ -142,7 +144,22 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 					level = found.Children;
 				}
 			}
-			return node;
+			return found;
+		}
+
+		/// <summary>
+		/// What "od.debug.locals-pad.children" does: expands the node at <paramref name="path"/> ("local/child/...", the names the
+		/// window shows) as the user does, and lists the rows that appear under it.
+		/// </summary>
+		public async Task<object> GetChildrenAsync(string path)
+		{
+			SharpTreeNodeAdapter found = await FindAdapterAsync(path).ConfigureAwait(true);
+			if (found == null)
+				return new { success = false, error = "No row " + path };
+			found.IsExpanded = true;
+			var children = found.Children.OfType<SharpTreeNodeAdapter>()
+				.Select(n => new { n.Node.Name, n.Node.Value, n.Node.Type, n.Node.HasChildren }).ToArray();
+			return new { success = true, count = children.Length, children };
 		}
 
 		/// <summary>

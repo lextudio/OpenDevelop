@@ -27,6 +27,15 @@ namespace DebugTestApp
             Console.WriteLine("Debugger.IsAttached=" + System.Diagnostics.Debugger.IsAttached);
             Console.WriteLine(Add(Twice(1), Twice(2)));
             RunWorkers();
+            ShowCollections();
+        }
+
+        // A long array and a query, for the ranges and the Results row of the Locals window.
+        static void ShowCollections()
+        {
+            var many = Enumerable.Range(0, 250).ToArray();
+            var odd = many.Where(n => n % 2 == 1);
+            Console.WriteLine(many.Length + odd.Count());
         }
 
         // Two threads in the same call while the main thread is here.

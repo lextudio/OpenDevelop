@@ -802,6 +802,51 @@ public sealed class DebuggerIntegrationTests
     }
 
     [Fact]
+    public async Task LocalsWindow_SplitsALongArrayIntoRanges_AndEnumeratesAQueryInResults()
+    {
+        var program = ProgramPath;
+        var breakpointLine = FindLine(program, "Console.WriteLine(many.Length + odd.Count());");
+        await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+        await _app.InvokeAsync("od.open-file", program);
+        await _app.InvokeAsync("od.debug.clear-breakpoints");
+        await _app.InvokeAsync("od.debug.set-breakpoint", program, breakpointLine);
+        try
+        {
+            var start = await _app.InvokeAsync("od.debug.start", _app.DebugTestProjectPath, true, 45);
+            Assert.True(start.GetProperty("stopped").GetBoolean(), start.ToString());
+            Assert.Equal(breakpointLine, start.GetProperty("currentLine").GetInt32());
+            static string[] Names(JsonElement result) => result.GetProperty("children").EnumerateArray().Select(c => c.GetProperty("Name").GetString()!).ToArray();
+
+            // 250 elements: three ranges, of 100, 100 and 50.
+            var many = await _app.InvokeAsync("od.debug.locals-pad.children", "many");
+            Assert.True(many.GetProperty("success").GetBoolean(), many.ToString());
+            Assert.Equal(new[] { "[0..99]", "[100..199]", "[200..249]" }, Names(many));
+            var last = await _app.InvokeAsync("od.debug.locals-pad.children", "many/[200..249]");
+            Assert.True(last.GetProperty("success").GetBoolean(), last.ToString());
+            Assert.Equal(50, last.GetProperty("count").GetInt32());
+            Assert.Equal("[249]", Names(last)[^1]);
+            Assert.Equal("249", last.GetProperty("children")[49].GetProperty("Value").GetString());
+
+            // A query: its fields in Raw View, and its items once Results is expanded.
+            var odd = await _app.InvokeAsync("od.debug.locals-pad.children", "odd");
+            Assert.True(odd.GetProperty("success").GetBoolean(), odd.ToString());
+            Assert.Contains("Raw View", Names(odd));
+            Assert.Contains("Results", Names(odd));
+            var results = await _app.InvokeAsync("od.debug.locals-pad.children", "odd/Results");
+            Assert.True(results.GetProperty("success").GetBoolean(), results.ToString());
+            // The odd numbers below 250: 125 of them, in two ranges (the view's Items array is shown in place of itself).
+            Assert.Equal(new[] { "[0..99]", "[100..124]" }, Names(results));
+            var tail = await _app.InvokeAsync("od.debug.locals-pad.children", "odd/Results/[100..124]");
+            Assert.True(tail.GetProperty("success").GetBoolean(), tail.ToString());
+            Assert.Equal("249", tail.GetProperty("children")[24].GetProperty("Value").GetString());
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+        }
+    }
+
+    [Fact]
     public async Task JsonAndImageVisualizers_ShowAJsonStringAndTheImageABytesArrayHolds()
     {
         var program = ProgramPath;
