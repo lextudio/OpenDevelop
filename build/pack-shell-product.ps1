@@ -102,8 +102,10 @@ $satellite = '^([^/]+)/([^/]+)\.resources\.dll$'
 
 function Copy-AddIn([string] $source, [string] $relative) {
 	$source = (Resolve-Path $source).Path
-	foreach ($file in Get-ChildItem $source -Recurse -File) {
+	# -Force: .vsextension (an extension's string resources) is hidden on macOS and Linux.
+	foreach ($file in Get-ChildItem $source -Recurse -File -Force) {
 		$path = [IO.Path]::GetRelativePath($source, $file.FullName).Replace('\', '/')
+		if ($path -match '(^|/)\.DS_Store$') { continue }
 		if ($path -match $foreign -or $path -match '\.(pdb|xml)$' -or $path -match '^CliclickSharp' -or $path -match '(^|/)LibreWPF/') { continue }
 		# wslcsdk and its like: a folder per Windows architecture.
 		if ($path -match '^(x64|arm64|x86)/' -and "win-$($Matches[1])" -ne $Rid) { continue }
@@ -112,6 +114,15 @@ function Copy-AddIn([string] $source, [string] $relative) {
 		if (Test-Path (Join-Path $HostRoot $path) -PathType Leaf) { continue }
 		if ($path -match $satellite -and -not (Test-Path (Join-Path $source "$($Matches[2]).dll"))) { continue }
 		if ($path -match '\.dll$' -and [IO.Path]::GetFileNameWithoutExtension($path) -match $excluded) { continue }
+		# A Keystone extension's .vsextension folder: codesign takes a folder with a dot in its name for a bundle and refuses
+		# to sign the app, so it goes in as vsextension, and the manifest's StringResources points there.
+		if ($path -match '^\.vsextension/') { $path = $path.Substring(1) }
+		if ($path -match '\.addin$') {
+			$target = Join-Path $Output "$relative/$path"
+			New-Item (Split-Path $target) -ItemType Directory -Force | Out-Null
+			[IO.File]::WriteAllText($target, [IO.File]::ReadAllText($file.FullName).Replace('file=".vsextension/', 'file="vsextension/'))
+			continue
+		}
 		Copy-Into $file.FullName "$relative/$path"
 	}
 }

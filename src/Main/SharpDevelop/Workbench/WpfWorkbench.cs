@@ -386,7 +386,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			}
 			ApplyMacWindowIntegration();
 			
-			toolBars = ToolBarService.CreateToolBars(this, this, "/SharpDevelop/Workbench/ToolBar");
+			// A strip whose items a Keystone Shell product leaves all out would show as a bare drag grip.
+			toolBars = ToolBarService.CreateToolBars(this, this, "/SharpDevelop/Workbench/ToolBar").Where(tb => tb.Items.Count > 0).ToArray();
 			// VS-style: several category strips (Standard/Edit/Build/Debug/...), each contributed
 			// as its own /SharpDevelop/Workbench/ToolBar/<Category> path, stacked in a ToolBarTray
 			// under the main menu. The tray carries a right-click menu to show/hide strips, and
