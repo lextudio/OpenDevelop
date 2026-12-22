@@ -726,6 +726,21 @@ legacy Project Upgrade behavior.
 These should be feature-gated. The UI must not advertise old SharpDevelop
 commands until the DAP backend actually supports them.
 
+## Open gaps
+
+What other .NET debuggers offer and this one does not yet, with the reason, so the next round starts from here.
+
+- **WSL launch profile** (`commandName: "WSL2"`, Windows only). Not started. It needs SharpDbg running inside the WSL
+  distribution (a linux-x64 or linux-arm64 adapter started through `wsl.exe -d <distro> --`, speaking DAP over stdio),
+  the project built for and run on the distribution's .NET, and every path mapped both ways between Windows (`C:\...`) and
+  the distribution (`/mnt/c/...`): program, working directory, breakpoints, stack frames and loaded sources. It can only be
+  tested on Windows with a WSL distribution installed; neither this repository's macOS development machine nor the CI
+  runners have one, so it waits until such a machine is available. Until then `LaunchSettingsProfile` leaves `WSL2`
+  profiles out, and the project starts on Windows as before.
+- **Data breakpoints** (break when a value changes) and **time-travel debugging**: planned for 6.2. Both need runtime
+  support SharpDbg does not have yet.
+- Not planned: stepping back (historical debugging) and debugging .NET Framework programs.
+
 ## Things to avoid
 
 - Do not port `Debugger.Core` as the main backend.
