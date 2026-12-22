@@ -136,7 +136,8 @@ sealed class ContributedDesignerPropertyDescriptor : PropertyDescriptor, IItemsC
 		type = info.Kind switch {
 			"Boolean" => typeof(bool),
 			"Color" => typeof(System.Windows.Media.Color),
-			"Number" => NumberType(info.TypeName),
+			// A number without a value (an automatic width) is an empty field, not a zero.
+			"Number" => NumberType(info.TypeName) is var number && number == typeof(double) ? typeof(double?) : number,
 			_ => typeof(string)
 		};
 	}
@@ -225,10 +226,10 @@ sealed class ContributedDesignerPropertyDescriptor : PropertyDescriptor, IItemsC
 
 	public override object? GetValue(object? component)
 	{
-		if (info.IsNull && type == typeof(string)) return null;
+		if (info.IsNull && (type == typeof(string) || type == typeof(double?))) return null;
 		var text = info.Value ?? "";
 		if (type == typeof(bool)) return text.Equals("true", StringComparison.OrdinalIgnoreCase) || text == "1" || text.Equals("yes", StringComparison.OrdinalIgnoreCase);
-		if (type == typeof(double)) return double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : 0d;
+		if (type == typeof(double?)) return double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : 0d;
 		if (type == typeof(long)) return long.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var l) ? l : 0L;
 		if (type == typeof(ulong)) return ulong.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var u) ? u : 0UL;
 		if (type == typeof(System.Windows.Media.Color)) return CssColorText.Parse(text) ?? System.Windows.Media.Colors.Transparent;
@@ -238,6 +239,8 @@ sealed class ContributedDesignerPropertyDescriptor : PropertyDescriptor, IItemsC
 	public override void SetValue(object? component, object? value)
 	{
 		if (IsReadOnly) return;
+		// An emptied number field takes the value out of the source again.
+		if (value == null && type == typeof(double?)) { ResetValue(component!); return; }
 		var text = value switch {
 			bool b => b ? "True" : "False",
 			System.Windows.Media.Color c => CssColorText.Format(c),
