@@ -12,7 +12,6 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
-    <PackageReference Include="Anthropic" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\Project\ChatSession.cs" Link="Chat\ChatSession.cs" />
@@ -36,8 +35,6 @@
     <Compile Include="..\Project\ClaudeCodeSessionProvider.cs" Link="Chat\ClaudeCodeSessionProvider.cs" />
     <Compile Include="..\Project\ChatSessionBrowserViewModel.cs" Link="Chat\ChatSessionBrowserViewModel.cs" />
     <Compile Include="..\Project\ChatStrings.cs" Link="Chat\ChatStrings.cs" />
-    <Compile Include="..\Project\ClaudeApiSessionProvider.cs" Link="Chat\ClaudeApiSessionProvider.cs" />
-    <Compile Include="..\Project\Harness\*.cs" Link="Chat\Harness\%(Filename)%(Extension)" />
     <!-- The English texts ChatStrings answers with until the IDE gives its language. -->
     <EmbeddedResource Include="..\Project\.vsextension\string-resources.json" LogicalName="OpenDevelop.Chat.string-resources.json" Link="Chat\string-resources.json" />
   </ItemGroup>

@@ -101,8 +101,6 @@
     <PackageVersion Include="LeXtudio.DevFlow.Agent.Wpf.OpenAvalon" Version="0.3.2-preview.22" />
     <PackageVersion Include="WpfHotReload.Runtime" Version="0.1.0-ci.3" />
     <!-- <PackageVersion Include="LeXtudio.DevFlow.Agent.Wpf" Version="0.3.0" /> -->
-    <!-- The official Anthropic SDK (Apache-2.0): the Chat add-in's built-in agent calls the Claude API with it. -->
-    <PackageVersion Include="Anthropic" Version="13.24.0" />
     <PackageVersion Include="McMaster.Extensions.CommandLineUtils" Version="5.1.0" />
     <PackageVersion Include="MessagePack" Version="3.1.12" />
     <!-- Transitive via Uno; 0.21.2 is flagged NU1903. -->

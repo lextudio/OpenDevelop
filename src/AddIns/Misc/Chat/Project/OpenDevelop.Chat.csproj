@@ -24,10 +24,6 @@
     <ProjectReference Include="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
   <ItemGroup>
-    <!-- The built-in agent (ClaudeApiSessionProvider) talks to the Claude API through the official SDK. -->
-    <PackageReference Include="Anthropic" />
-  </ItemGroup>
-  <ItemGroup>
     <!-- Remote UI: the XAML is sent to the IDE as text, not compiled here. -->
     <EmbeddedResource Include="ChatSessionBrowserView.xaml" LogicalName="OpenDevelop.Chat.ChatSessionBrowserView.xaml" />
     <!-- The English texts, so the view model has them before it asks the IDE for its language (ChatStrings). The build
@@ -35,12 +31,4 @@
     <EmbeddedResource Include=".vsextension/string-resources.json" LogicalName="OpenDevelop.Chat.string-resources.json" />
   </ItemGroup>
   <Import Project="..\..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
-  <!-- A library copies no package assemblies, and the IDE does not ship these two: put the SDK and its one non-framework
-       dependency beside the add-in, where the add-in host resolves an extension's own dependencies. Only these, so that
-       no second copy of an assembly the host provides lands here. -->
-  <Target Name="_CopyChatAgentPackages" AfterTargets="ResolvePackageAssets">
-    <ItemGroup>
-      <ReferenceCopyLocalPaths Include="@(RuntimeCopyLocalItems)" Condition="'%(RuntimeCopyLocalItems.NuGetPackageId)' == 'Anthropic' or '%(RuntimeCopyLocalItems.NuGetPackageId)' == 'Microsoft.Extensions.AI.Abstractions'" />
-    </ItemGroup>
-  </Target>
 </Project>

@@ -93,7 +93,6 @@ internal static class ChatAgents
 		("opencode", "OpenCode", () => new OpenCodeSessionProvider()),
 		("codex", "Codex", () => new CodexSessionProvider()),
 		("claude-code", "Claude Code", () => new ClaudeCodeSessionProvider()),
-		(ClaudeApiSessionProvider.ProviderId, "Claude API", () => new ClaudeApiSessionProvider()),
 	};
 	static IReadOnlyList<ChatAgentDescription> added = Array.Empty<ChatAgentDescription>();
 	static Task? loading;
@@ -187,7 +186,6 @@ internal static class ChatAgentSettings
 		"opencode" => "OpenCode",
 		"codex" => "Codex",
 		"claude-code" => "ClaudeCode",
-		ClaudeApiSessionProvider.ProviderId => "ClaudeApi",
 		_ => id,
 	};
 

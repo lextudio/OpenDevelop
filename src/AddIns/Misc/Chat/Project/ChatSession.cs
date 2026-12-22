@@ -115,13 +115,6 @@ public interface IChatSteeringProvider
 	Task<bool> SteerAsync(ChatSessionReference session, string prompt, CancellationToken cancellationToken = default);
 }
 
-/// <summary>An agent whose conversations start in the Chat window rather than in a terminal.</summary>
-public interface IChatSessionCreator
-{
-	/// <summary>Starts an empty conversation in the folder; the first prompt sent to it begins the work.</summary>
-	Task<ChatSessionSummary> CreateSessionAsync(string workspaceDirectory, CancellationToken cancellationToken = default);
-}
-
 public interface IChatSessionProvider
 {
 	string Id { get; }

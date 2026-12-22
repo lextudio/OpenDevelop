@@ -2,8 +2,7 @@
 
 This AddIn hosts local coding-agent sessions in a provider-neutral tool window.
 
-OpenCode, Codex and Claude Code are built in, so is an agent of the add-in's own that calls the
-Claude API directly ("The built-in agent"), and other add-ins can add more agents (see
+OpenCode, Codex and Claude Code are built in, and other add-ins can add more agents (see
 "Agents of other add-ins"). All use the same `IChatSessionProvider` boundary, so the pad and
 its view models do not branch per tool.
 
@@ -192,33 +191,10 @@ transcripts and resumes with `claude --resume <session-id>` in the session direc
 The CLI must be on the IDE's `PATH`; set `OD_CLAUDE_BIN` to an absolute path otherwise.
 On macOS the provider also checks `~/.local/bin/claude`.
 
-## The built-in agent
-
-"Claude API" needs no coding-agent CLI: the add-in runs the agent loop itself
-(`Harness/HarnessAgent.cs`), in the add-in host process like the rest of Chat, and talks to the
-Claude API through the official Anthropic SDK (`Anthropic` on nuget.org, Apache-2.0).
-
-- Credentials are the SDK's: `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN` or the profile that
-  `ant auth login` saves under `~/.config/anthropic`. The add-in never reads, stores or asks for a key.
-- Each request streams with adaptive thinking (its summary shows as the reply's reasoning), the
-  effort picked in the window, server-side refusal fallbacks, server-side compaction of a long
-  history and prompt caching of the history so far. The history is only ever appended to and is
-  sent back as the API returned it, thinking blocks included.
-- Tools (`Harness/HarnessTools.cs`) work inside the conversation's folder only; a path that
-  leads out of it, also through a link, is refused. `read_file`, `list_directory`, `find_files`
-  and `search_text` run at once; `write_file`, `edit_file` and `run_command` wait for Allow in the
-  window, and without a window to ask in they do not run. Every input is checked against the
-  tool's schema before it runs, and a call cut off at the output limit is not run.
-- A message sent while a reply runs goes to the model with the next tool results.
-- Conversations start in the window (`IChatSessionCreator`), not in a terminal, and are kept as
-  one JSON file each under the local application data folder (`OpenDevelop/Chat/Agent`), saved
-  after every step, so a stopped reply leaves a history the next prompt continues.
-
+## Safety
 
 - Session listing is disabled when the workspace is in Restricted Mode.
 - Resuming goes through `ITerminalHost`, which enforces `LaunchTerminal` trust.
 - The providers never read OpenCode's database, `auth.json`, or service password, nor
   Codex's SQLite databases or `auth.json`.
-- Transcripts are displayed only in the IDE; they are not logged or uploaded. The built-in
-  agent sends its conversation, and the files and command output its tools read, to the Claude
-  API: that is how it works, and the user picks it in the window.
+- Transcripts are displayed only in the IDE; they are not logged or uploaded.
