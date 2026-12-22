@@ -10805,6 +10805,21 @@ Naciśnij Esc, aby anulować tę operację.</value>
   <data name="Debugger.Visualizer.Collection" xml:space="preserve">
     <value>Wizualizator kolekcji</value>
   </data>
+  <data name="Debugger.Visualizer.Collection.Filter" xml:space="preserve">
+    <value>Filtr: pokaż tylko wiersze z komórką zawierającą ten tekst</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.ExportCsv" xml:space="preserve">
+    <value>Eksportuj do CSV...</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Items" xml:space="preserve">
+    <value>Elementy: {0}</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Truncated" xml:space="preserve">
+    <value>odczytywanych jest tylko pierwszych {0}</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.CsvFiles" xml:space="preserve">
+    <value>Pliki CSV</value>
+  </data>
   <data name="Debugger.Visualizer.Text" xml:space="preserve">
     <value>Wizualizator tekstu</value>
   </data>

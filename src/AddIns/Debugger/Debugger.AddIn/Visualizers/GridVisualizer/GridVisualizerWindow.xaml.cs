@@ -18,23 +18,30 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
-using ICSharpCode.SharpDevelop;
 
 using Debugger.AddIn.Service.Dap;
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Services;
 
 namespace Debugger.AddIn.Visualizers.GridVisualizer
 {
 	/// <summary>
-	/// Interaction logic for GridVisualizerWindow.xaml
+	/// The collection visualizer: a row per item and a column per member (<see cref="GridTable"/>), which the user can filter,
+	/// sort by a column header click and export to CSV, as in Visual Studio's IEnumerable visualizer.
 	/// </summary>
 	public partial class GridVisualizerWindow : Window
 	{
-		Func<IEnumerable<DapVariableInfo>> getChildren;
+		readonly Func<IEnumerable<DapVariableInfo>> getChildren;
+		GridTable table;
+		int sortColumn = -1;
+		bool sortDescending;
 
 		public GridVisualizerWindow(string valueName, Func<IEnumerable<DapVariableInfo>> getChildren)
 		{
@@ -42,31 +49,119 @@ namespace Debugger.AddIn.Visualizers.GridVisualizer
 
 			this.Title = valueName;
 			this.getChildren = getChildren;
-			this.cmbColumns.Visibility = Visibility.Collapsed;
 
 			Refresh();
 		}
 
+		/// <summary>The table; for tests.</summary>
+		internal GridTable Table => table;
+
+		/// <summary>The filter text; for tests.</summary>
+		internal string Filter {
+			get => filterBox.Text;
+			set => filterBox.Text = value;
+		}
+
+		/// <summary>The column headers as shown.</summary>
+		internal IReadOnlyList<string> Headers => table?.Columns.Select(Header).ToList() ?? new List<string>();
+
+		/// <summary>The rows as shown: filtered and sorted.</summary>
+		internal IReadOnlyList<string[]> ShownRows => listView.Items.OfType<string[]>().ToList();
+
+		/// <summary>What the bar says about the rows.</summary>
+		internal string Status => status.Text;
+
 		public void Refresh()
 		{
 			listView.ItemsSource = null;
-
 			try {
-				var rows = getChildren().ToList();
-				InitializeColumns((GridView)this.listView.View);
-				this.listView.ItemsSource = rows;
+				table = GridTable.Build(getChildren(), ChildrenOf);
 			} catch (Exception ex) {
 				SD.MessageService.ShowMessage(ex.Message);
+				return;
 			}
+			var gridView = (GridView)listView.View;
+			gridView.Columns.Clear();
+			for (int i = 0; i < table.Columns.Count; i++) {
+				int index = i;
+				var header = new GridViewColumnHeader { Content = Header(table.Columns[i]) };
+				header.Click += (_, _) => SortBy(index);
+				gridView.Columns.Add(new GridViewColumn {
+					Header = header,
+					Width = table.Columns[i].Kind == GridColumnKind.Index ? 80 : 160,
+					DisplayMemberBinding = new Binding("[" + i + "]"),
+				});
+			}
+			ShowRows();
 		}
 
-		void InitializeColumns(GridView gridView)
+		static IEnumerable<DapVariableInfo> ChildrenOf(int reference)
 		{
-			gridView.Columns.Clear();
+			var session = WindowsDebugger.CurrentSession;
+			if (session == null || !session.IsPaused)
+				return Enumerable.Empty<DapVariableInfo>();
+			return session.GetVariablesAsync(reference).GetAwaiter().GetResult();
+		}
 
-			gridView.Columns.Add(new GridViewColumn { Header = "Name", Width = 140, DisplayMemberBinding = new Binding("Name") });
-			gridView.Columns.Add(new GridViewColumn { Header = "Value", Width = 260, DisplayMemberBinding = new Binding("Value") });
-			gridView.Columns.Add(new GridViewColumn { Header = "Type", Width = 140, DisplayMemberBinding = new Binding("Type") });
+		static string Header(GridColumn column) => column.Kind switch {
+			GridColumnKind.Index => StringParser.Parse("${res:MainWindow.Windows.Debug.LocalVariables.NameColumn}"),
+			GridColumnKind.Value => StringParser.Parse("${res:MainWindow.Windows.Debug.LocalVariables.ValueColumn}"),
+			GridColumnKind.Type => StringParser.Parse("${res:MainWindow.Windows.Debug.LocalVariables.TypeColumn}"),
+			_ => column.Key,
+		};
+
+		void SortBy(int column)
+		{
+			sortDescending = column == sortColumn && !sortDescending;
+			sortColumn = column;
+			ShowRows();
+		}
+
+		void ShowRows()
+		{
+			if (table == null)
+				return;
+			IEnumerable<string[]> rows = table.Rows.Where(row => GridTable.RowMatches(row, filterBox.Text));
+			if (sortColumn >= 0) {
+				var comparer = Comparer<string>.Create(GridTable.CompareCells);
+				rows = sortDescending ? rows.OrderByDescending(row => row[sortColumn], comparer) : rows.OrderBy(row => row[sortColumn], comparer);
+			}
+			var shown = rows.ToList();
+			listView.ItemsSource = shown;
+			string count = string.Format(StringParser.Parse("${res:Debugger.Visualizer.Collection.Items}"), shown.Count);
+			status.Text = table.Truncated
+				? count + " (" + string.Format(StringParser.Parse("${res:Debugger.Visualizer.Collection.Truncated}"), GridTable.MaxRows) + ")"
+				: count;
+		}
+
+		void FilterBox_TextChanged(object sender, TextChangedEventArgs e) => ShowRows();
+
+		void ExportButton_Click(object sender, RoutedEventArgs e)
+		{
+			var dialog = new Microsoft.Win32.SaveFileDialog {
+				Filter = StringParser.Parse("${res:Debugger.Visualizer.Collection.CsvFiles}") + " (*.csv)|*.csv",
+				DefaultExt = ".csv",
+				FileName = MakeFileName(Title) + ".csv",
+			};
+			if (dialog.ShowDialog(this) == true)
+				ExportCsv(dialog.FileName);
+		}
+
+		static string MakeFileName(string title)
+		{
+			var invalid = Path.GetInvalidFileNameChars();
+			string name = new string((title ?? string.Empty).Select(c => invalid.Contains(c) ? '_' : c).ToArray()).Trim();
+			return name.Length > 0 ? name : "items";
+		}
+
+		/// <summary>Writes the rows as shown (filtered and sorted) to a CSV file, UTF-8 with a byte order mark for spreadsheets.</summary>
+		internal void ExportCsv(string path)
+		{
+			try {
+				File.WriteAllText(path, GridTable.ToCsv(Headers, ShownRows), new UTF8Encoding(true));
+			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+				SD.MessageService.ShowError(ex.Message);
+			}
 		}
 	}
 }

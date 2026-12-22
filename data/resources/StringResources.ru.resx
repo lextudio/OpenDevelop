@@ -10800,6 +10800,21 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="Debugger.Visualizer.Collection" xml:space="preserve">
     <value>Визуализатор коллекций</value>
   </data>
+  <data name="Debugger.Visualizer.Collection.Filter" xml:space="preserve">
+    <value>Фильтр: показывать только строки, в ячейке которых есть этот текст</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.ExportCsv" xml:space="preserve">
+    <value>Экспорт в CSV...</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Items" xml:space="preserve">
+    <value>Элементов: {0}</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Truncated" xml:space="preserve">
+    <value>читаются только первые {0}</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.CsvFiles" xml:space="preserve">
+    <value>Файлы CSV</value>
+  </data>
   <data name="Debugger.Visualizer.Text" xml:space="preserve">
     <value>Текстовый визуализатор</value>
   </data>

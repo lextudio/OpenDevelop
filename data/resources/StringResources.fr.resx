@@ -10790,6 +10790,21 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
   <data name="Debugger.Visualizer.Collection" xml:space="preserve">
     <value>Visualiseur de collection</value>
   </data>
+  <data name="Debugger.Visualizer.Collection.Filter" xml:space="preserve">
+    <value>Filtre : n'afficher que les lignes dont une cellule contient ce texte</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.ExportCsv" xml:space="preserve">
+    <value>Exporter au format CSV...</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Items" xml:space="preserve">
+    <value>{0} éléments</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Truncated" xml:space="preserve">
+    <value>seuls les {0} premiers sont lus</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.CsvFiles" xml:space="preserve">
+    <value>Fichiers CSV</value>
+  </data>
   <data name="Debugger.Visualizer.Text" xml:space="preserve">
     <value>Visualiseur de texte</value>
   </data>

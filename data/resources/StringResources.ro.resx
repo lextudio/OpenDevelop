@@ -11019,6 +11019,21 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
   <data name="Debugger.Visualizer.Collection" xml:space="preserve">
     <value>Vizualizator de colecții</value>
   </data>
+  <data name="Debugger.Visualizer.Collection.Filter" xml:space="preserve">
+    <value>Filtru: afișați doar rândurile cu o celulă care conține acest text</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.ExportCsv" xml:space="preserve">
+    <value>Exportați în CSV...</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Items" xml:space="preserve">
+    <value>{0} elemente</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Truncated" xml:space="preserve">
+    <value>se citesc doar primele {0}</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.CsvFiles" xml:space="preserve">
+    <value>Fișiere CSV</value>
+  </data>
   <data name="Debugger.Visualizer.Text" xml:space="preserve">
     <value>Vizualizator de text</value>
   </data>

@@ -10805,6 +10805,21 @@ Bu işlemi iptal etmek için Esc'ye basın.</value>
   <data name="Debugger.Visualizer.Collection" xml:space="preserve">
     <value>Koleksiyon görselleştiricisi</value>
   </data>
+  <data name="Debugger.Visualizer.Collection.Filter" xml:space="preserve">
+    <value>Filtre: yalnızca bu metni içeren bir hücresi olan satırları göster</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.ExportCsv" xml:space="preserve">
+    <value>CSV'ye aktar...</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Items" xml:space="preserve">
+    <value>{0} öğe</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Truncated" xml:space="preserve">
+    <value>yalnızca ilk {0} öğe okunur</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.CsvFiles" xml:space="preserve">
+    <value>CSV dosyaları</value>
+  </data>
   <data name="Debugger.Visualizer.Text" xml:space="preserve">
     <value>Metin görselleştiricisi</value>
   </data>

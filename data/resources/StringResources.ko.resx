@@ -10803,6 +10803,21 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="Debugger.Visualizer.Collection" xml:space="preserve">
     <value>컬렉션 시각화 도우미</value>
   </data>
+  <data name="Debugger.Visualizer.Collection.Filter" xml:space="preserve">
+    <value>필터: 이 텍스트가 포함된 셀이 있는 행만 표시</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.ExportCsv" xml:space="preserve">
+    <value>CSV로 내보내기...</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Items" xml:space="preserve">
+    <value>항목 {0}개</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Truncated" xml:space="preserve">
+    <value>처음 {0}개만 읽습니다</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.CsvFiles" xml:space="preserve">
+    <value>CSV 파일</value>
+  </data>
   <data name="Debugger.Visualizer.Text" xml:space="preserve">
     <value>텍스트 시각화 도우미</value>
   </data>

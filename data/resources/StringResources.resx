@@ -11331,6 +11331,21 @@ Every translation is marked to be checked by you.</value>
   <data name="Debugger.Visualizer.Collection" xml:space="preserve">
     <value>Collection visualizer</value>
   </data>
+  <data name="Debugger.Visualizer.Collection.Filter" xml:space="preserve">
+    <value>Filter: show only the rows with a cell that contains this text</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.ExportCsv" xml:space="preserve">
+    <value>Export to CSV...</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Items" xml:space="preserve">
+    <value>{0} items</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Truncated" xml:space="preserve">
+    <value>only the first {0} are read</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.CsvFiles" xml:space="preserve">
+    <value>CSV files</value>
+  </data>
   <data name="Debugger.Visualizer.Text" xml:space="preserve">
     <value>Text visualizer</value>
   </data>

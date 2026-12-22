@@ -10807,6 +10807,21 @@ Tryck på Esc för att avbryta åtgärden.</value>
   <data name="Debugger.Visualizer.Collection" xml:space="preserve">
     <value>Samlingsvisualiserare</value>
   </data>
+  <data name="Debugger.Visualizer.Collection.Filter" xml:space="preserve">
+    <value>Filter: visa bara rader med en cell som innehåller den här texten</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.ExportCsv" xml:space="preserve">
+    <value>Exportera till CSV...</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Items" xml:space="preserve">
+    <value>{0} objekt</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Truncated" xml:space="preserve">
+    <value>bara de första {0} läses</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.CsvFiles" xml:space="preserve">
+    <value>CSV-filer</value>
+  </data>
   <data name="Debugger.Visualizer.Text" xml:space="preserve">
     <value>Textvisualiserare</value>
   </data>

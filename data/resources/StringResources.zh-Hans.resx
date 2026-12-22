@@ -10677,6 +10677,21 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="Debugger.Visualizer.Collection" xml:space="preserve">
     <value>集合可视化工具</value>
   </data>
+  <data name="Debugger.Visualizer.Collection.Filter" xml:space="preserve">
+    <value>筛选: 只显示有单元格包含此文本的行</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.ExportCsv" xml:space="preserve">
+    <value>导出为 CSV...</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Items" xml:space="preserve">
+    <value>{0} 项</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Truncated" xml:space="preserve">
+    <value>只读取前 {0} 项</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.CsvFiles" xml:space="preserve">
+    <value>CSV 文件</value>
+  </data>
   <data name="Debugger.Visualizer.Text" xml:space="preserve">
     <value>文本可视化工具</value>
   </data>

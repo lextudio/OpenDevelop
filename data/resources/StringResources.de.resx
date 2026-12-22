@@ -10814,6 +10814,21 @@ Drücken Sie Esc, um den Vorgang abzubrechen.</value>
   <data name="Debugger.Visualizer.Collection" xml:space="preserve">
     <value>Sammlungsvisualisierer</value>
   </data>
+  <data name="Debugger.Visualizer.Collection.Filter" xml:space="preserve">
+    <value>Filter: nur Zeilen mit einer Zelle anzeigen, die diesen Text enthält</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.ExportCsv" xml:space="preserve">
+    <value>In CSV exportieren...</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Items" xml:space="preserve">
+    <value>{0} Elemente</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Truncated" xml:space="preserve">
+    <value>nur die ersten {0} werden gelesen</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.CsvFiles" xml:space="preserve">
+    <value>CSV-Dateien</value>
+  </data>
   <data name="Debugger.Visualizer.Text" xml:space="preserve">
     <value>Textvisualisierer</value>
   </data>

@@ -10791,6 +10791,21 @@ Esc tuto operaci zrušíte.</value>
   <data name="Debugger.Visualizer.Collection" xml:space="preserve">
     <value>Vizualizér kolekcí</value>
   </data>
+  <data name="Debugger.Visualizer.Collection.Filter" xml:space="preserve">
+    <value>Filtr: zobrazí jen řádky s buňkou, která obsahuje tento text</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.ExportCsv" xml:space="preserve">
+    <value>Exportovat do CSV...</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Items" xml:space="preserve">
+    <value>Položek: {0}</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Truncated" xml:space="preserve">
+    <value>načte se jen prvních {0}</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.CsvFiles" xml:space="preserve">
+    <value>Soubory CSV</value>
+  </data>
   <data name="Debugger.Visualizer.Text" xml:space="preserve">
     <value>Vizualizér textu</value>
   </data>

@@ -35,6 +35,7 @@ namespace DebugTestApp
         {
             var many = Enumerable.Range(0, 250).ToArray();
             var odd = many.Where(n => n % 2 == 1);
+            var people = new[] { System.Collections.Generic.KeyValuePair.Create("Ada", 36), System.Collections.Generic.KeyValuePair.Create("Linus, Jr.", 54) };
             Console.WriteLine(many.Length + odd.Count());
         }
 

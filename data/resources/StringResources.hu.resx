@@ -10804,6 +10804,21 @@ Az Esc megnyomásával megszakítja a műveletet.</value>
   <data name="Debugger.Visualizer.Collection" xml:space="preserve">
     <value>Gyűjteményvizualizáló</value>
   </data>
+  <data name="Debugger.Visualizer.Collection.Filter" xml:space="preserve">
+    <value>Szűrő: csak azok a sorok jelennek meg, amelyek valamelyik cellája tartalmazza ezt a szöveget</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.ExportCsv" xml:space="preserve">
+    <value>Exportálás CSV-be...</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Items" xml:space="preserve">
+    <value>{0} elem</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Truncated" xml:space="preserve">
+    <value>csak az első {0} kerül beolvasásra</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.CsvFiles" xml:space="preserve">
+    <value>CSV-fájlok</value>
+  </data>
   <data name="Debugger.Visualizer.Text" xml:space="preserve">
     <value>Szövegvizualizáló</value>
   </data>

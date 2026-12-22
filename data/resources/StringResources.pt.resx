@@ -10800,6 +10800,21 @@ Prima Esc para cancelar esta operação.</value>
   <data name="Debugger.Visualizer.Collection" xml:space="preserve">
     <value>Visualizador de colecções</value>
   </data>
+  <data name="Debugger.Visualizer.Collection.Filter" xml:space="preserve">
+    <value>Filtro: mostrar apenas as linhas com uma célula que contenha este texto</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.ExportCsv" xml:space="preserve">
+    <value>Exportar para CSV...</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Items" xml:space="preserve">
+    <value>{0} itens</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Truncated" xml:space="preserve">
+    <value>apenas os primeiros {0} são lidos</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.CsvFiles" xml:space="preserve">
+    <value>Ficheiros CSV</value>
+  </data>
   <data name="Debugger.Visualizer.Text" xml:space="preserve">
     <value>Visualizador de texto</value>
   </data>

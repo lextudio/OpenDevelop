@@ -285,8 +285,8 @@ namespace Debugger.AddIn
 			return JsonSerializer.Serialize(new { success = true, file = filePath, line });
 		}
 
-		[DevFlowAction("od.debug.visualizer.inspect", Description = "Execute a real paused-local visualizer, inspect its modal WPF window while displayed, and close it for SharpDbg integration testing. variableName: a local, or else an expression evaluated in the current frame as the Watch window does")]
-		public static string InspectVisualizer(string variableName, string visualizerName)
+		[DevFlowAction("od.debug.visualizer.inspect", Description = "Execute a real paused-local visualizer, inspect its modal WPF window while displayed, and close it for SharpDbg integration testing. variableName: a local, or else an expression evaluated in the current frame as the Watch window does. For the collection visualizer, filter is typed into its filter box and exportPath gets its CSV export (as the Export button writes it) before the rows are read")]
+		public static string InspectVisualizer(string variableName, string visualizerName, string filter = null, string exportPath = null)
 		{
 			var node = ValueNode.GetLocalVariables().OfType<ValueNode>()
 				.FirstOrDefault(candidate => string.Equals(candidate.Name, variableName, StringComparison.Ordinal));
@@ -315,6 +315,12 @@ namespace Debugger.AddIn
 					.FirstOrDefault(candidate => !preexistingWindows.Contains(candidate) && candidate.IsVisible);
 				if (window == null)
 					return;
+				if (window is Visualizers.GridVisualizer.GridVisualizerWindow grid) {
+					if (filter != null)
+						grid.Filter = filter;
+					if (!string.IsNullOrEmpty(exportPath))
+						grid.ExportCsv(exportPath);
+				}
 				snapshot = Capture(window);
 				if (window.FindName("btnOpenInBrowser") is Button { IsVisible: true } open) {
 					var launcher = ICSharpCode.SharpDevelop.Commands.LinkCommand.WebLauncher;
@@ -347,6 +353,8 @@ namespace Debugger.AddIn
 					text = snapshot.Text,
 					highlighting = snapshot.Highlighting,
 					rows = snapshot.Rows,
+					columns = snapshot.Columns,
+					status = snapshot.Status,
 					openedInBrowser = snapshot.OpenedInBrowser
 				};
 			return JsonSerializer.Serialize(result);
@@ -363,6 +371,13 @@ namespace Debugger.AddIn
 				return new VisualizerWindowSnapshot {
 					Title = window.Title, Text = image.Description, Highlighting = string.Empty,
 					Rows = new object[] { new { Width = image.PixelWidth, Height = image.PixelHeight } }
+				};
+			if (window is Visualizers.GridVisualizer.GridVisualizerWindow gridWindow)
+				return new VisualizerWindowSnapshot {
+					Title = window.Title, Text = string.Empty, Highlighting = string.Empty,
+					Columns = gridWindow.Table?.Columns.Select(column => column.Key).ToArray() ?? Array.Empty<string>(),
+					Rows = gridWindow.ShownRows.Cast<object>().ToArray(),
+					Status = gridWindow.Status,
 				};
 			var editor = window.FindName("textEditor") as ICSharpCode.AvalonEdit.TextEditor;
 			if (editor != null)
@@ -389,6 +404,8 @@ namespace Debugger.AddIn
 			public string Text { get; init; }
 			public string Highlighting { get; init; }
 			public object[] Rows { get; init; }
+			public string[] Columns { get; init; } = Array.Empty<string>();
+			public string Status { get; init; }
 			public string OpenedInBrowser { get; set; }
 		}
 	}

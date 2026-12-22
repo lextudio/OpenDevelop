@@ -10810,6 +10810,21 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="Debugger.Visualizer.Collection" xml:space="preserve">
     <value>コレクション ビジュアライザー</value>
   </data>
+  <data name="Debugger.Visualizer.Collection.Filter" xml:space="preserve">
+    <value>フィルター: この文字列を含むセルがある行だけを表示</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.ExportCsv" xml:space="preserve">
+    <value>CSV にエクスポート...</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Items" xml:space="preserve">
+    <value>{0} 個の項目</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Truncated" xml:space="preserve">
+    <value>最初の {0} 個のみ読み取ります</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.CsvFiles" xml:space="preserve">
+    <value>CSV ファイル</value>
+  </data>
   <data name="Debugger.Visualizer.Text" xml:space="preserve">
     <value>テキスト ビジュアライザー</value>
   </data>

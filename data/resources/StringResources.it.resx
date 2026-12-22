@@ -10813,6 +10813,21 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="Debugger.Visualizer.Collection" xml:space="preserve">
     <value>Visualizzatore di raccolte</value>
   </data>
+  <data name="Debugger.Visualizer.Collection.Filter" xml:space="preserve">
+    <value>Filtro: mostra solo le righe con una cella che contiene questo testo</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.ExportCsv" xml:space="preserve">
+    <value>Esporta in CSV...</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Items" xml:space="preserve">
+    <value>{0} elementi</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Truncated" xml:space="preserve">
+    <value>vengono letti solo i primi {0}</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.CsvFiles" xml:space="preserve">
+    <value>File CSV</value>
+  </data>
   <data name="Debugger.Visualizer.Text" xml:space="preserve">
     <value>Visualizzatore di testo</value>
   </data>

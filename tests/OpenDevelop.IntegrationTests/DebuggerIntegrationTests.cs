@@ -802,6 +802,62 @@ public sealed class DebuggerIntegrationTests
     }
 
     [Fact]
+    public async Task CollectionVisualizer_TablesTheMembersOfTheItems_AndFiltersAndExportsThem()
+    {
+        var program = ProgramPath;
+        var breakpointLine = FindLine(program, "Console.WriteLine(many.Length + odd.Count());");
+        await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+        await _app.InvokeAsync("od.open-file", program);
+        await _app.InvokeAsync("od.debug.clear-breakpoints");
+        await _app.InvokeAsync("od.debug.set-breakpoint", program, breakpointLine);
+        var csv = Path.Combine(Path.GetTempPath(), "od-collection-" + Guid.NewGuid().ToString("N") + ".csv");
+        try
+        {
+            var start = await _app.InvokeAsync("od.debug.start", _app.DebugTestProjectPath, true, 45);
+            Assert.True(start.GetProperty("stopped").GetBoolean(), start.ToString());
+            static string[][] Rows(JsonElement grid) => grid.GetProperty("rows").EnumerateArray()
+                .Select(row => row.EnumerateArray().Select(cell => cell.GetString()!).ToArray()).ToArray();
+
+            // Items with members: a column per member.
+            var people = await _app.InvokeAsync("od.debug.visualizer.inspect", "people", "Collection visualizer");
+            Assert.True(people.GetProperty("success").GetBoolean(), people.ToString());
+            var columns = people.GetProperty("columns").EnumerateArray().Select(x => x.GetString()).ToList();
+            Assert.Equal("Index", columns[0]);
+            int key = columns.IndexOf("Key"), value = columns.IndexOf("Value");
+            Assert.True(key > 0 && value > 0, people.ToString());
+            var rows = Rows(people);
+            Assert.Equal(2, rows.Length);
+            Assert.Equal("[0]", rows[0][0]);
+            Assert.Contains("Ada", rows[0][key]);
+            Assert.Equal("36", rows[0][value]);
+
+            // Filtered, and exported as filtered.
+            var filtered = await _app.InvokeAsync("od.debug.visualizer.inspect", "people", "Collection visualizer", "linus", csv);
+            rows = Rows(filtered);
+            Assert.Single(rows);
+            Assert.Contains("Linus, Jr.", rows[0][key]);
+            var lines = File.ReadAllLines(csv);
+            Assert.Equal(2, lines.Length);
+            Assert.Contains("Key", lines[0]);
+            // The comma and the quotes of the value are quoted as CSV does.
+            Assert.Contains("\"\"Linus, Jr.\"\"", lines[1]);
+
+            // A long array through its ranges, and a query through its Results.
+            var many = await _app.InvokeAsync("od.debug.visualizer.inspect", "many", "Collection visualizer");
+            Assert.Equal(250, Rows(many).Length);
+            Assert.Equal(new[] { "[249]", "249" }, Rows(many)[249]);
+            var odd = await _app.InvokeAsync("od.debug.visualizer.inspect", "odd", "Collection visualizer");
+            Assert.Equal(125, Rows(odd).Length);
+        }
+        finally
+        {
+            File.Delete(csv);
+            await _app.InvokeAsync("od.debug.stop");
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+        }
+    }
+
+    [Fact]
     public async Task LocalsWindow_SplitsALongArrayIntoRanges_AndEnumeratesAQueryInResults()
     {
         var program = ProgramPath;
@@ -942,10 +998,11 @@ public sealed class DebuggerIntegrationTests
             Assert.True(grid.GetProperty("success").GetBoolean(), grid.ToString());
             Assert.Equal(new[] { "Collection visualizer" }, grid.GetProperty("availableVisualizers").EnumerateArray().Select(x => x.GetString()));
             Assert.Equal("numbers", grid.GetProperty("title").GetString());
+            Assert.Equal(new[] { "Index", "Value" }, grid.GetProperty("columns").EnumerateArray().Select(x => x.GetString()));
             Assert.Contains(grid.GetProperty("rows").EnumerateArray(), row =>
-                row.GetProperty("Name").GetString() == "[0]" && row.GetProperty("Value").GetString()!.Contains("7"));
+                row[0].GetString() == "[0]" && row[1].GetString()!.Contains("7"));
             Assert.Contains(grid.GetProperty("rows").EnumerateArray(), row =>
-                row.GetProperty("Name").GetString() == "[1]" && row.GetProperty("Value").GetString()!.Contains("11"));
+                row[0].GetString() == "[1]" && row[1].GetString()!.Contains("11"));
         }
         finally
         {

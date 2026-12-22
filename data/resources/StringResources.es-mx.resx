@@ -10807,6 +10807,21 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   <data name="Debugger.Visualizer.Collection" xml:space="preserve">
     <value>Visualizador de colecciones</value>
   </data>
+  <data name="Debugger.Visualizer.Collection.Filter" xml:space="preserve">
+    <value>Filtro: mostrar solo las filas con una celda que contenga este texto</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.ExportCsv" xml:space="preserve">
+    <value>Exportar a CSV...</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Items" xml:space="preserve">
+    <value>{0} elementos</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Truncated" xml:space="preserve">
+    <value>solo se leen los primeros {0}</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.CsvFiles" xml:space="preserve">
+    <value>Archivos CSV</value>
+  </data>
   <data name="Debugger.Visualizer.Text" xml:space="preserve">
     <value>Visualizador de texto</value>
   </data>

@@ -10799,6 +10799,21 @@ Trykk Esc for å avbryte denne operasjonen.</value>
   <data name="Debugger.Visualizer.Collection" xml:space="preserve">
     <value>Samlingsvisualiserer</value>
   </data>
+  <data name="Debugger.Visualizer.Collection.Filter" xml:space="preserve">
+    <value>Filter: vis bare radene med en celle som inneholder denne teksten</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.ExportCsv" xml:space="preserve">
+    <value>Eksporter til CSV...</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Items" xml:space="preserve">
+    <value>{0} elementer</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.Truncated" xml:space="preserve">
+    <value>bare de første {0} leses</value>
+  </data>
+  <data name="Debugger.Visualizer.Collection.CsvFiles" xml:space="preserve">
+    <value>CSV-filer</value>
+  </data>
   <data name="Debugger.Visualizer.Text" xml:space="preserve">
     <value>Tekstvisualiserer</value>
   </data>
