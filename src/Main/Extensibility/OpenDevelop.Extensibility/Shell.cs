@@ -411,6 +411,47 @@ namespace OpenDevelop.Extensibility.Shell
 		}
 	}
 
+	/// <summary>
+	/// A .NET program that already runs in another environment than the IDE's, such as a Linux container, for
+	/// <see cref="ShellExtensibility.AttachDotNetDebuggerAsync"/>. The IDE's .NET debug adapter runs in that environment, on its .NET 10
+	/// or later runtime, from a copy of <see cref="ShellExtensibility.PrepareDotNetDebugAdapterAsync"/>'s folder.
+	/// </summary>
+	/// <param name="Name">The program's name in the Processes pad and the Output pad.</param>
+	/// <param name="Executable">The full path, on this machine, of the program that runs a command in the environment, such as <c>container</c>.</param>
+	/// <param name="Arguments">
+	/// Its arguments up to the command to run, such as <c>exec -i -u 1654 app</c>. The command must run as the program's user, or the
+	/// program's runtime does not answer the debugger. The IDE adds the adapter's command and speaks with the adapter over the standard
+	/// input and output, so the program must pass both on unchanged.
+	/// </param>
+	/// <param name="AdapterFolder">The folder in the environment that has the adapter's files.</param>
+	/// <param name="ProcessId">The program's process id in the environment.</param>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
+	public sealed record DotNetDebugAttach(string Name, string Executable, IReadOnlyList<string> Arguments, string AdapterFolder, int ProcessId)
+	{
+		/// <summary>The <c>dotnet</c> command of the environment, which runs the adapter.</summary>
+		public string DotNetHost { get; init; } = "dotnet";
+
+		internal void Validate()
+		{
+			if (string.IsNullOrWhiteSpace(Name))
+				throw new ArgumentException("A debug session needs a name.");
+			if (string.IsNullOrWhiteSpace(Executable) || !System.IO.Path.IsPathFullyQualified(Executable))
+				throw new ArgumentException("The program that runs the debug adapter must be a full path: " + Executable);
+			if (Arguments == null || Arguments.Any(a => a == null))
+				throw new ArgumentException("Arguments cannot be null.");
+			if (string.IsNullOrWhiteSpace(AdapterFolder) || string.IsNullOrWhiteSpace(DotNetHost))
+				throw new ArgumentException("A .NET debug session needs the adapter's folder and the dotnet command of its environment.");
+			if (ProcessId <= 0)
+				throw new ArgumentException("Not a process id: " + ProcessId);
+		}
+	}
+
+	/// <summary>The files of the IDE's .NET debug adapter for another environment.</summary>
+	/// <param name="Folder">The full path, on this machine, of a folder that has these files and nothing else.</param>
+	/// <param name="Version">Letters and digits that change with the files, to tell whether an environment already has them.</param>
+	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
+	public sealed record DotNetDebugAdapter(string Folder, string Version);
+
 	/// <summary>The IDE's name, version (as About shows it) and copyright notice.</summary>
 	[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
 	public sealed record ProductInfo(string Name, string Version, string Copyright);
@@ -813,6 +854,34 @@ namespace OpenDevelop.Extensibility.Shell
 			launch.Validate();
 			cancellationToken.ThrowIfCancellationRequested();
 			return extensibility.Host.StartDotNetDebuggingAsync(launch, cancellationToken);
+		}
+
+		/// <summary>
+		/// Attaches the IDE's .NET debugger to a program that runs in another environment. Stopping the session, or closing the IDE, leaves
+		/// the program running. Source files are found in the open solution, also when the program was built elsewhere, as by a Dockerfile.
+		/// Completes once the program's runtime has answered; fails with the reason when it does not.
+		/// </summary>
+		[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
+		public Task AttachDotNetDebuggerAsync(DotNetDebugAttach attach, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(attach);
+			attach.Validate();
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.AttachDotNetDebuggerAsync(attach, cancellationToken);
+		}
+
+		/// <summary>
+		/// The IDE's .NET debug adapter for Linux on an architecture, in a folder to copy into a running container before
+		/// <see cref="AttachDotNetDebuggerAsync"/>. It has what images with either C library (glibc, musl) need.
+		/// </summary>
+		/// <param name="architecture"><c>arm64</c> or <c>x64</c>.</param>
+		[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
+		public Task<DotNetDebugAdapter> PrepareDotNetDebugAdapterAsync(string architecture, CancellationToken cancellationToken)
+		{
+			if (architecture is not ("arm64" or "x64"))
+				throw new ArgumentException("There is no debug adapter for the architecture '" + architecture + "'.", nameof(architecture));
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.PrepareDotNetDebugAdapterAsync(architecture, cancellationToken);
 		}
 
 		/// <summary>Asks the user for an existing file; null when they cancel. Mirrors VisualStudio.Extensibility's ShowOpenFileDialogAsync.</summary>

@@ -264,6 +264,14 @@ namespace OpenDevelop.Extensibility.Hosting
 		/// <summary>Debugs a .NET program in another environment, where the IDE's .NET debug adapter runs too.</summary>
 		Task StartDotNetDebuggingAsync(OpenDevelop.Extensibility.Shell.DotNetDebugLaunch launch, CancellationToken cancellationToken)
 			=> throw new NotSupportedException("This host has no .NET debugger.");
+
+		/// <summary>Attaches to a .NET program in another environment, where the IDE's .NET debug adapter runs too.</summary>
+		Task AttachDotNetDebuggerAsync(OpenDevelop.Extensibility.Shell.DotNetDebugAttach attach, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host has no .NET debugger.");
+
+		/// <summary>Makes a folder with the .NET debug adapter's files for Linux.</summary>
+		Task<OpenDevelop.Extensibility.Shell.DotNetDebugAdapter> PrepareDotNetDebugAdapterAsync(string architecture, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host has no .NET debugger.");
 		Task<string?> ShowFolderPickerAsync(string title, string? initialDirectory, CancellationToken cancellationToken);
 
 		/// <summary>Shows an open or save file dialog; the chosen full paths, or null when the user cancels.</summary>

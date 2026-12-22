@@ -104,6 +104,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public Task AttachDebuggerAsync(int processId, CancellationToken cancellationToken) => Run(() => inner.AttachDebuggerAsync(processId, cancellationToken));
 		public Task StartDebugAdapterAsync(OpenDevelop.Extensibility.Shell.DebugAdapterLaunch launch, CancellationToken cancellationToken) => Run(() => inner.StartDebugAdapterAsync(launch, cancellationToken));
 		public Task StartDotNetDebuggingAsync(OpenDevelop.Extensibility.Shell.DotNetDebugLaunch launch, CancellationToken cancellationToken) => Run(() => inner.StartDotNetDebuggingAsync(launch, cancellationToken));
+		public Task AttachDotNetDebuggerAsync(OpenDevelop.Extensibility.Shell.DotNetDebugAttach attach, CancellationToken cancellationToken) => Run(() => inner.AttachDotNetDebuggerAsync(attach, cancellationToken));
+		public Task<OpenDevelop.Extensibility.Shell.DotNetDebugAdapter> PrepareDotNetDebugAdapterAsync(string architecture, CancellationToken cancellationToken) => Run(() => inner.PrepareDotNetDebugAdapterAsync(architecture, cancellationToken));
 		public Task<string> ShowFolderPickerAsync(string title, string initialDirectory, CancellationToken cancellationToken) => Run(() => inner.ShowFolderPickerAsync(title, initialDirectory, cancellationToken));
 		public Task<IProgressSink> StartProgressAsync(string workDisplayName, bool cancellable, Action onCanceled, CancellationToken cancellationToken) => Run(() => inner.StartProgressAsync(workDisplayName, cancellable, onCanceled, cancellationToken));
 		public Task<IReadOnlyList<string>> ShowFileDialogAsync(FileDialogRequest request, CancellationToken cancellationToken) => Run(() => inner.ShowFileDialogAsync(request, cancellationToken));

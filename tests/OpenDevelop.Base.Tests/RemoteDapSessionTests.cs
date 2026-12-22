@@ -43,6 +43,26 @@ public class RemoteDapSessionTests
 	}
 
 	[Fact]
+	public void AttachingElsewhere_AsksToLeaveTheProgramRunningWhenTheIdeIsLost()
+	{
+		var build = typeof(DapSession).GetMethod("CreateElsewhereAttachArguments", BindingFlags.Static | BindingFlags.NonPublic)!;
+		var arguments = (JsonObject)build.Invoke(null, new object[] { 7, true })!;
+		Assert.Equal(7, arguments["processId"]!.GetValue<int>());
+		Assert.True(arguments["detachOnClientLoss"]!.GetValue<bool>());
+	}
+
+	[Fact]
+	public async Task AttachingElsewhere_ThatDoesNotStart_FailsWithWhatItsCommandSaid()
+	{
+		Assert.SkipWhen(OperatingSystem.IsWindows(), "The command is a shell script.");
+		using var session = new DapSession();
+		var error = await Assert.ThrowsAnyAsync<Exception>(() => session.AttachElsewhereAsync("/bin/sh", (_, _) => new[] { "-c", "echo container is not running >&2; exit 1" },
+			7, TestContext.Current.CancellationToken).WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken));
+		Assert.Contains("container is not running", error.Message);
+		Assert.True(session.RunsElsewhere && session.DetachesOnStop);
+	}
+
+	[Fact]
 	public void LaunchAndAttachArguments_CarryTheJustMyCodeOption()
 	{
 		var launch = typeof(DapSession).GetMethod("CreateLaunchArguments", BindingFlags.Static | BindingFlags.NonPublic)!;

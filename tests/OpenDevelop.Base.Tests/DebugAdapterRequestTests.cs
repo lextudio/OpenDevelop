@@ -74,4 +74,32 @@ public sealed class DebugAdapterRequestTests
 		};
 		Assert.Throws<ArgumentException>(request.Validate);
 	}
+
+	static DotNetAttachRequest Running() => new("App", Python, new[] { "exec", "-i", "-u", "1654", "app" }, "/opt/dbg/", 7);
+
+	[Fact]
+	public void ARunningDotNetProgramElsewhere_GetsTheAdapterAtTheEndOfTheCommand()
+	{
+		Running().Validate();
+		Assert.Equal(new[] { "exec", "-i", "-u", "1654", "app", "dotnet", "/opt/dbg/SharpDbg.Cli.dll", "--interpreter=vscode" },
+			Running().AdapterCommand("/ide/Debugger", "SharpDbg.Cli.dll"));
+	}
+
+	[Theory]
+	[InlineData("name")]
+	[InlineData("relative")]
+	[InlineData("args")]
+	[InlineData("folder")]
+	[InlineData("process")]
+	public void InvalidDotNetAttach_IsRefused(string what)
+	{
+		var request = what switch {
+			"name" => Running() with { Name = "" },
+			"relative" => Running() with { Executable = "container" },
+			"args" => Running() with { Arguments = new string[] { null } },
+			"folder" => Running() with { AdapterFolder = "" },
+			_ => Running() with { ProcessId = 0 },
+		};
+		Assert.Throws<ArgumentException>(request.Validate);
+	}
 }

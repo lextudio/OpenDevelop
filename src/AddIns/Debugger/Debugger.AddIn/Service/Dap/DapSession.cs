@@ -79,10 +79,19 @@ namespace Debugger.AddIn.Service.Dap
 		public int? DebuggeeProcessId { get; private set; }
 
 		/// <summary>
-		/// Whether the adapter and the program run in another environment (<see cref="StartElsewhereAsync"/>): process ids and
+		/// Whether the adapter and the program run in another environment (<see cref="StartElsewhereAsync"/>, <see cref="AttachElsewhereAsync"/>): process ids and
 		/// module paths it reports are not this machine's, so <see cref="DebuggeeProcessId"/> stays null.
 		/// </summary>
 		public bool RunsElsewhere { get; private set; }
+
+		/// <summary>Whether <see cref="Stop"/> leaves the program running: another environment's, that this session did not start.</summary>
+		public bool DetachesOnStop { get; private set; }
+
+		/// <summary>The program loaded or unloaded a module, or its symbols changed. Raised on the thread that reads the adapter's messages.</summary>
+		public event Action ModulesChanged;
+
+		/// <summary>Relates the source paths of a program built elsewhere to the IDE's; null when it was built on this machine.</summary>
+		public ElsewhereSourceMap ElsewhereSources { get; set; }
 
 		/// <summary>Requests SharpDbg's opt-in Edit-and-Continue module flags for a launch.</summary>
 		public bool EnableEditAndContinue { get; set; }
@@ -188,7 +197,32 @@ namespace Debugger.AddIn.Service.Dap
 		/// <summary>Turns reported source paths into the IDE's own; null leaves them as the adapter sends them.</summary>
 		public SourcePathMap SourcePaths { get; set; }
 
-		string ToIdePath(string reportedPath) => SourcePaths != null ? SourcePaths.ToIdePath(reportedPath) : reportedPath;
+		string ToIdePath(string reportedPath) => ElsewhereSources?.ToHere(reportedPath) ?? (SourcePaths != null ? SourcePaths.ToIdePath(reportedPath) : reportedPath);
+
+		readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> breakpointsSentAsHere = new();
+		int modulesGeneration, learnedGeneration;
+
+		/// <summary>
+		/// Reads the source paths of a program built elsewhere if it loaded modules since; else a stop before that would show its paths.
+		/// Does nothing for a program of this machine.
+		/// </summary>
+		async Task LearnElsewhereSourcesAsync()
+		{
+			int generation = Volatile.Read(ref modulesGeneration);
+			if (ElsewhereSources == null || generation == Volatile.Read(ref learnedGeneration))
+				return;
+			ElsewhereSources.Learn(await GetProgramSourcesAsync().ConfigureAwait(false));
+			Volatile.Write(ref learnedGeneration, generation);
+		}
+
+		/// <summary>As <see cref="LearnElsewhereSourcesAsync"/>; whether breakpoints were sent under this machine's path of a file whose own is known now.</summary>
+		internal async Task<bool> MustResendBreakpointsAsync()
+		{
+			await LearnElsewhereSourcesAsync().ConfigureAwait(false);
+			return ElsewhereSources != null && breakpointsSentAsHere.Keys.Any(f => ElsewhereSources.ToThere(f) != null);
+		}
+
+		string ToAdapterPath(string fileName) => ElsewhereSources?.ToThere(fileName) ?? fileName;
 
 		/// <param name="clientId">Sent as the DAP "clientID"/"clientName" - purely informational
 		/// (shows up in adapter logs), but distinguishes which host started the session.</param>
@@ -384,13 +418,76 @@ namespace Debugger.AddIn.Service.Dap
 		public async Task StartElsewhereAsync(string executable, Func<string, string, IReadOnlyList<string>> command, string dotnetHost, string program,
 			IEnumerable<string> arguments, string workingDirectory, IEnumerable<KeyValuePair<string, string>> environment, bool breakAtBeginning, CancellationToken cancellationToken = default)
 		{
+			launchMode = DapLaunchMode.Launch;
+			launchTarget = program;
+			await StartAdapterElsewhereAsync(executable, command, cancellationToken).ConfigureAwait(false);
+
+			var args = new JsonArray { program };
+			foreach (string argument in arguments ?? Enumerable.Empty<string>())
+				args.Add(argument);
+			var env = new JsonObject();
+			foreach (var variable in environment ?? Enumerable.Empty<KeyValuePair<string, string>>())
+				env[variable.Key] = variable.Value;
+			int slash = program.LastIndexOf('/');
+			await client.SendRequestAsync("launch", WithJitOptimization(CreateLaunchArguments(dotnetHost, args,
+				string.IsNullOrEmpty(workingDirectory) ? (slash > 0 ? program.Substring(0, slash) : "/") : workingDirectory,
+				env, breakAtBeginning, noDebug: false, EnableEditAndContinue, JustMyCode)), cancellationToken).ConfigureAwait(false);
+		}
+
+		/// <summary>How long a program attached to elsewhere may take to answer.</summary>
+		static readonly TimeSpan ElsewhereAttachTimeout = TimeSpan.FromSeconds(15);
+
+		/// <summary>
+		/// Debugs a program that already runs in another environment; <see cref="Stop"/>, and the loss of this IDE, leave it running.
+		/// Call <see cref="WaitForAttachedProgramAsync"/> after <see cref="ConfigurationDoneAsync"/>.
+		/// </summary>
+		/// <param name="processId">The program's process id there.</param>
+		public async Task AttachElsewhereAsync(string executable, Func<string, string, IReadOnlyList<string>> command, int processId, CancellationToken cancellationToken = default)
+		{
+			launchMode = DapLaunchMode.AttachToProcess;
+			DetachesOnStop = true;
+			await StartAdapterElsewhereAsync(executable, command, cancellationToken).ConfigureAwait(false);
+			await client.SendRequestAsync("attach", WithJitOptimization(CreateElsewhereAttachArguments(processId, JustMyCode)), cancellationToken).ConfigureAwait(false);
+		}
+
+		internal static JsonObject CreateElsewhereAttachArguments(int processId, bool justMyCode)
+		{
+			return new JsonObject {
+				["processId"] = processId,
+				["console"] = "internalConsole",
+				["justMyCode"] = justMyCode,
+				["decompileExternalCode"] = false,
+				// Ending the program with a lost client would freeze it for good when it is process 1 of a container, which
+				// cannot be killed from inside.
+				["detachOnClientLoss"] = true
+			};
+		}
+
+		/// <summary>
+		/// Waits until the program's runtime has answered. The adapter says nothing when it never does: the adapter has to run as the
+		/// program's user, and the program must not have turned its diagnostics off.
+		/// </summary>
+		public async Task WaitForAttachedProgramAsync(CancellationToken cancellationToken = default)
+		{
+			for (var waited = Stopwatch.StartNew(); ; await Task.Delay(100, cancellationToken).ConfigureAwait(false)) {
+				lock (modulesLock) {
+					if (modules.Count > 0)
+						return;
+				}
+				if (client == null)
+					throw new InvalidOperationException("The debug session ended before the program answered.");
+				if (waited.Elapsed > ElsewhereAttachTimeout)
+					throw new InvalidOperationException("The program's .NET runtime does not answer. The debugger must run as the program's user, and the program must have its diagnostics on (DOTNET_EnableDiagnostics) and a temporary folder it can write to.");
+			}
+		}
+
+		async Task StartAdapterElsewhereAsync(string executable, Func<string, string, IReadOnlyList<string>> command, CancellationToken cancellationToken)
+		{
 			if (client != null || adapterProcess != null || remoteAdapter != null)
 				throw new InvalidOperationException("The debug session has already started.");
 			string adapterDll = ResolveAdapterDll()
 				?? throw new FileNotFoundException("SharpDbg.Cli.dll was not found beside the debugger add-in.");
-			launchMode = DapLaunchMode.Launch;
 			RunsElsewhere = true;
-			launchTarget = program;
 			cancellationTokenSource = new CancellationTokenSource();
 			var start = new ProcessStartInfo(executable) {
 				RedirectStandardInput = true,
@@ -404,18 +501,10 @@ namespace Debugger.AddIn.Service.Dap
 			adapterProcess = new Process { StartInfo = start, EnableRaisingEvents = true };
 			adapterProcess.Start();
 			await ConnectAdapterProcessAsync(cancellationToken).ConfigureAwait(false);
-
-			var args = new JsonArray { program };
-			foreach (string argument in arguments ?? Enumerable.Empty<string>())
-				args.Add(argument);
-			var env = new JsonObject();
-			foreach (var variable in environment ?? Enumerable.Empty<KeyValuePair<string, string>>())
-				env[variable.Key] = variable.Value;
-			int slash = program.LastIndexOf('/');
-			await client.SendRequestAsync("launch", WithJitOptimization(CreateLaunchArguments(dotnetHost, args,
-				string.IsNullOrEmpty(workingDirectory) ? (slash > 0 ? program.Substring(0, slash) : "/") : workingDirectory,
-				env, breakAtBeginning, noDebug: false, EnableEditAndContinue, JustMyCode)), cancellationToken).ConfigureAwait(false);
 		}
+
+		/// <summary>The debug adapter this machine has; null when none was found.</summary>
+		public static string FindAdapter() => new DapSession().ResolveAdapterDll();
 
 		JsonObject WithJitOptimization(JsonObject arguments)
 		{
@@ -731,7 +820,7 @@ namespace Debugger.AddIn.Service.Dap
 			Interlocked.Exchange(ref remoteConnected, 0);
 			cancellationTokenSource?.Cancel();
 			try {
-				client?.SendRequestAsync("disconnect", new JsonObject { ["terminateDebuggee"] = remoteAdapter == null }).Wait(1000);
+				client?.SendRequestAsync("disconnect", new JsonObject { ["terminateDebuggee"] = remoteAdapter == null && !DetachesOnStop }).Wait(1000);
 			} catch {
 			}
 			// Stop runs on the UI thread (the Stop command, od.debug.stop), and the teardown can block without bound:
@@ -935,6 +1024,16 @@ namespace Debugger.AddIn.Service.Dap
 			}
 
 			SourcePaths?.AddFile(fileName);
+			string adapterPath = ToAdapterPath(fileName);
+			// Sent before the program's own path was known: the adapter would keep those beside the new ones.
+			if (adapterPath != fileName && breakpointsSentAsHere.TryRemove(fileName, out _)) {
+				await client.SendRequestAsync("setBreakpoints", new JsonObject {
+					["source"] = new JsonObject { ["path"] = fileName },
+					["breakpoints"] = new JsonArray()
+				}).ConfigureAwait(false);
+			} else if (adapterPath == fileName && ElsewhereSources != null) {
+				breakpointsSentAsHere[fileName] = true;
+			}
 			var breakpointsArray = new JsonArray();
 			foreach (var bp in breakpoints) {
 				var entry = new JsonObject { ["line"] = bp.Line };
@@ -966,7 +1065,7 @@ namespace Debugger.AddIn.Service.Dap
 			}
 
 			JsonObject response = await client.SendRequestAsync("setBreakpoints", new JsonObject {
-				["source"] = new JsonObject { ["path"] = fileName },
+				["source"] = new JsonObject { ["path"] = adapterPath },
 				["breakpoints"] = breakpointsArray
 			}).ConfigureAwait(false);
 
@@ -1084,6 +1183,7 @@ namespace Debugger.AddIn.Service.Dap
 			if (client == null || threadId == 0) {
 				return Array.Empty<DapStackFrameInfo>();
 			}
+			await LearnElsewhereSourcesAsync().ConfigureAwait(false);
 			JsonObject response = await client.SendRequestAsync("stackTrace", new JsonObject {
 				["threadId"] = threadId,
 				["startFrame"] = startFrame,
@@ -1428,22 +1528,25 @@ namespace Debugger.AddIn.Service.Dap
 			if (!SupportsTasks)
 				return Array.Empty<DapTaskInfo>();
 			var body = await SendCustomRequestAsync("tasks", new JsonObject()).ConfigureAwait(false);
-			return ParseTasks(body);
+			await LearnElsewhereSourcesAsync().ConfigureAwait(false);
+			return ParseTasks(body, ElsewhereSources);
 		}
 
-		internal static IReadOnlyList<DapTaskInfo> ParseTasks(JsonObject body)
+		static string Here(string path, ElsewhereSourceMap elsewhere) => elsewhere?.ToHere(path) ?? path;
+
+		internal static IReadOnlyList<DapTaskInfo> ParseTasks(JsonObject body, ElsewhereSourceMap elsewhere = null)
 			=> body?["tasks"] is JsonArray tasks
 				? tasks.OfType<JsonObject>().Select(task => new DapTaskInfo {
 					Id = task["id"]?.GetValue<int>(),
 					Status = task["status"]?.GetValue<string>() ?? string.Empty,
 					Name = task["name"]?.GetValue<string>() ?? string.Empty,
 					ThreadId = task["threadId"]?.GetValue<int>(),
-					FilePath = task["source"]?["path"]?.GetValue<string>(),
+					FilePath = Here(task["source"]?["path"]?.GetValue<string>(), elsewhere),
 					Line = task["line"]?.GetValue<int>() ?? 0,
 					Frames = task["frames"] is JsonArray frames
 						? frames.OfType<JsonObject>().Select(frame => new DapStackFrameInfo {
 							Name = frame["name"]?.GetValue<string>() ?? string.Empty,
-							FilePath = frame["source"]?["path"]?.GetValue<string>(),
+							FilePath = Here(frame["source"]?["path"]?.GetValue<string>(), elsewhere),
 							Line = frame["line"]?.GetValue<int>() ?? 0,
 							Column = frame["column"]?.GetValue<int>() ?? 0,
 						}).ToList()
@@ -1581,7 +1684,7 @@ namespace Debugger.AddIn.Service.Dap
 		public async Task<IReadOnlyList<DapGotoTarget>> GetGotoTargetsAsync(string fileName, int line, int? column = null)
 		{
 			if (client == null) return Array.Empty<DapGotoTarget>();
-			var args = new JsonObject { ["source"] = new JsonObject { ["path"] = fileName }, ["line"] = line };
+			var args = new JsonObject { ["source"] = new JsonObject { ["path"] = ToAdapterPath(fileName) }, ["line"] = line };
 			if (column is int c) args["column"] = c;
 			JsonObject response = await client.SendRequestAsync("gotoTargets", args).ConfigureAwait(false);
 			var body = response?["body"] as JsonObject;
@@ -1609,6 +1712,10 @@ namespace Debugger.AddIn.Service.Dap
 
 		/// <summary>Source files known to the debuggee (from loaded symbols).</summary>
 		public async Task<IReadOnlyList<string>> GetLoadedSourcesAsync()
+			=> (await GetProgramSourcesAsync().ConfigureAwait(false)).Select(ToIdePath).ToList();
+
+		/// <summary>The same files under the paths the program's symbols have for them.</summary>
+		internal async Task<IReadOnlyList<string>> GetProgramSourcesAsync()
 		{
 			if (client == null) return Array.Empty<string>();
 			JsonObject response = await client.SendRequestAsync("loadedSources", new JsonObject()).ConfigureAwait(false);
@@ -1618,7 +1725,7 @@ namespace Debugger.AddIn.Service.Dap
 			if (sources != null) {
 				foreach (var s in sources.OfType<JsonObject>()) {
 					var path = s["path"] != null ? s["path"].GetValue<string>() : null;
-					if (!string.IsNullOrEmpty(path)) result.Add(ToIdePath(path));
+					if (!string.IsNullOrEmpty(path)) result.Add(path);
 				}
 			}
 			return result;
@@ -1628,7 +1735,7 @@ namespace Debugger.AddIn.Service.Dap
 		public async Task<IReadOnlyList<DapBreakpointLocation>> GetBreakpointLocationsAsync(string fileName, int line, int? endLine = null)
 		{
 			if (client == null) return Array.Empty<DapBreakpointLocation>();
-			var args = new JsonObject { ["source"] = new JsonObject { ["path"] = fileName }, ["line"] = line };
+			var args = new JsonObject { ["source"] = new JsonObject { ["path"] = ToAdapterPath(fileName) }, ["line"] = line };
 			if (endLine is int el) args["endLine"] = el;
 			JsonObject response = await client.SendRequestAsync("breakpointLocations", args).ConfigureAwait(false);
 			var body = response?["body"] as JsonObject;
@@ -1768,6 +1875,8 @@ namespace Debugger.AddIn.Service.Dap
 					break;
 				case "module":
 					HandleModuleEvent(body);
+					Interlocked.Increment(ref modulesGeneration);
+					ModulesChanged?.Invoke();
 					break;
 				case "breakpoint":
 					if (body?["breakpoint"] is JsonObject changed && body["reason"]?.GetValue<string>() != "removed") {

@@ -21,6 +21,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Debugger.AddIn;
 using Debugger.AddIn.Breakpoints;
@@ -231,6 +232,8 @@ namespace ICSharpCode.SharpDevelop.Services
 			Instance = this;
 			DebugAdapters.Starter = ExtensionDebugAdapterSession.StartAsync;
 			DebugAdapters.DotNetStarter = StartElsewhereAsync;
+			DebugAdapters.DotNetAttacher = AttachElsewhereAsync;
+			DebugAdapters.DotNetAdapterPreparer = PrepareAdapterForLinuxAsync;
 			HotReloadService.DebuggerDeltaApplierFactory = () => new SharpDbgDeltaApplier(() => Targets.FirstOrDefault(t => t.Session.EnableEditAndContinue)?.Session ?? CurrentSession);
 			if (SD.GetService<IPropertyService>() is { } properties)
 				properties.PropertyChanged += OnPropertyChanged;
@@ -1245,6 +1248,72 @@ namespace ICSharpCode.SharpDevelop.Services
 				if (target is { StopRequested: true })
 					return;
 				PrintDebugMessage("ERROR: " + request.Name + " could not be debugged: " + ex.Message + "\n");
+				SessionFailed(target, ex);
+				throw new InvalidOperationException(ex.Message, ex);
+			}
+		}
+
+		/// <summary>
+		/// Reads the program's own source paths once the modules it loads have settled, at first and whenever it loads more. A breakpoint
+		/// sent under this machine's path bound to nothing in a project whose folder was not known, so they are sent again.
+		/// </summary>
+		void FollowElsewhereSources(DebugTarget target)
+		{
+			int generation = 0;
+			target.Session.ModulesChanged += async () => {
+				int current = Interlocked.Increment(ref generation);
+				await Task.Delay(ModulesSettleTime).ConfigureAwait(false);
+				if (current != Volatile.Read(ref generation) || target.HasEnded)
+					return;
+				try {
+					if (await target.Session.MustResendBreakpointsAsync().ConfigureAwait(false))
+						await SyncAllBreakpointsBeforeLaunchAsync(target).ConfigureAwait(false);
+				} catch (Exception ex) {
+					if (!target.HasEnded)
+						LoggingService.Warn("The source paths of " + target.Name + " could not be read", ex);
+				}
+			};
+		}
+
+		static readonly TimeSpan ModulesSettleTime = TimeSpan.FromMilliseconds(200);
+
+		static Task<(string Folder, string Version)> PrepareAdapterForLinuxAsync(string architecture)
+		{
+			string adapter = DapSession.FindAdapter() ?? throw new FileNotFoundException("SharpDbg.Cli.dll was not found beside the debugger add-in.");
+			string root = Path.Combine(SD.PropertyService.ConfigDirectory, "LinuxDebugAdapter");
+			return Task.Run(() => LinuxAdapterFiles.Prepare(adapter, architecture, root));
+		}
+
+		/// <summary>
+		/// Attaches to a program where a command runs the adapter, such as in a running container. Stop leaves the program running.
+		/// Fails with the reason when the program does not answer.
+		/// </summary>
+		async Task AttachElsewhereAsync(DotNetAttachRequest request)
+		{
+			ArgumentNullException.ThrowIfNull(request);
+			SD.MainThread.VerifyAccess();
+			request.Validate();
+			WorkspaceTrust.ThrowIfDenied(TrustCapability.RunProgram);
+			if (focus.Current == null)
+				OnDebugStarting(EventArgs.Empty);
+			DebugTarget target = null;
+			try {
+				PrintDebugMessage("> Attaching to " + request.Name + "...\n");
+				var session = CreateSession();
+				var projects = SD.ProjectService?.CurrentSolution?.Projects.Select(p => p.FileName.ToString()).ToList() ?? new List<string>();
+				session.ElsewhereSources = new ElsewhereSourceMap(projects);
+				target = AddTarget(session, request.Name);
+				FollowElsewhereSources(target);
+				await session.AttachElsewhereAsync(request.Executable, request.AdapterCommand, request.ProcessId).ConfigureAwait(false);
+				await SyncAllBreakpointsBeforeLaunchAsync(target).ConfigureAwait(false);
+				await SendExceptionSettingsAsync(session).ConfigureAwait(false);
+				await session.ConfigurationDoneAsync().ConfigureAwait(false);
+				await session.WaitForAttachedProgramAsync().ConfigureAwait(false);
+				PrintDebugMessage("> Attached to " + request.Name + ". Stop leaves it running.\n");
+			} catch (Exception ex) {
+				if (target is { StopRequested: true })
+					return;
+				PrintDebugMessage("ERROR: " + request.Name + " could not be attached to: " + ex.Message + "\n");
 				SessionFailed(target, ex);
 				throw new InvalidOperationException(ex.Message, ex);
 			}

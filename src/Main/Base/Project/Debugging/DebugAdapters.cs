@@ -89,6 +89,34 @@ namespace ICSharpCode.SharpDevelop.Debugging
 				.Concat(new[] { DotNetHost, AdapterFolder.TrimEnd('/') + "/" + adapterAssembly, "--interpreter=vscode" }).ToArray();
 	}
 
+	/// <summary>
+	/// A running .NET program to attach to where <see cref="Executable"/> runs commands, such as in a container, as an extension asks
+	/// for it (<c>Shell().AttachDotNetDebuggerAsync</c>). Its paths other than <see cref="Executable"/> are those of that environment.
+	/// </summary>
+	public sealed record DotNetAttachRequest(string Name, string Executable, IReadOnlyList<string> Arguments, string AdapterFolder, int ProcessId)
+	{
+		public string DotNetHost { get; init; } = "dotnet";
+
+		/// <summary>The host's own checks of what an extension sent (ArgumentException), as <see cref="DebugAdapterRequest.Validate"/>.</summary>
+		public void Validate()
+		{
+			if (string.IsNullOrWhiteSpace(Name))
+				throw new ArgumentException("A debug session needs a name.");
+			if (string.IsNullOrWhiteSpace(Executable) || !Path.IsPathFullyQualified(Executable))
+				throw new ArgumentException("The program that runs the debug adapter must be a full path: " + Executable);
+			if (Arguments == null || Arguments.Any(a => a == null))
+				throw new ArgumentException("Arguments cannot be null.");
+			if (string.IsNullOrWhiteSpace(AdapterFolder) || string.IsNullOrWhiteSpace(DotNetHost))
+				throw new ArgumentException("A .NET debug session needs the adapter's folder and the dotnet command of its environment.");
+			if (ProcessId <= 0)
+				throw new ArgumentException("Not a process id: " + ProcessId);
+		}
+
+		/// <summary>The whole command line that runs the adapter.</summary>
+		public IReadOnlyList<string> AdapterCommand(string adapterFolder, string adapterAssembly)
+			=> Arguments.Concat(new[] { DotNetHost, AdapterFolder.TrimEnd('/') + "/" + adapterAssembly, "--interpreter=vscode" }).ToArray();
+	}
+
 	/// <summary>Starts a debug adapter session; set by the debugger add-in, null without one.</summary>
 	public static class DebugAdapters
 	{
@@ -97,5 +125,11 @@ namespace ICSharpCode.SharpDevelop.Debugging
 
 		/// <summary>Debugs a .NET program in another environment with the IDE's .NET debugger; completes once the program runs.</summary>
 		public static Func<DotNetDebugRequest, Task> DotNetStarter { get; set; }
+
+		/// <summary>Attaches the IDE's .NET debugger to a program in another environment; completes once the program has answered.</summary>
+		public static Func<DotNetAttachRequest, Task> DotNetAttacher { get; set; }
+
+		/// <summary>Makes a folder with the .NET debug adapter's files for Linux on an architecture (<c>arm64</c>, <c>x64</c>), and names its content.</summary>
+		public static Func<string, Task<(string Folder, string Version)>> DotNetAdapterPreparer { get; set; }
 	}
 }

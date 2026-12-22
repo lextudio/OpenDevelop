@@ -70,6 +70,14 @@ daemon over a private protocol.
     It runs on .NET 10 and later; an older target is refused with that reason before anything starts. C# edits are applied to the
     running program as in a local session (Hot Reload).
   - Refused: self-contained programs and frameworks other than .NET and ASP.NET Core.
+- **Attach Debugger** on a running container (`ContainerAttach.cs`; toolbar and context menu of the container list). A script run by
+  the container's `sh` finds its .NET programs, by the debugger pipes the runtime opens in `/tmp`; with several, the user gives the
+  process id. The first time the debug adapter (some 34 MB) is copied to `/opt/opendevelop/debugger-<version>-<random>`, not to `/tmp`:
+  a `tmpfs` there would hide the copied files. It then runs in the container as the program's user
+  ([debugging.md](debugging.md), "Programs in another environment").
+  - Refused, with the reason: an image without a shell or without .NET 10 or later, and a program whose diagnostics are off
+    (`DOTNET_EnableDiagnostics=0`) or whose `/tmp` is not writable.
+  - Not with `wslc`: no command of it that copies into a container has been tried yet.
 
 ### Later, in this order
 
@@ -153,6 +161,7 @@ Terminal launch use that same id; images are addressed by their full reference
 | inspect | `container inspect <id>` |
 | logs (follow) | `container logs -f <id>` (Terminal tab) |
 | shell | `container exec -it <id> sh` (Terminal tab) |
+| attach the debugger | `container exec <id> sh -c <script>`, `container copy <folder> <id>:<folder>`, `container exec -i -u <uid> <id> dotnet ...` |
 | list / pull / delete images | `container image list --format json` / `image pull <ref>` / `image delete <ref>` |
 | run | `container run -d [--name n] [-p h:c]... [-e K=V]... [-v h:c]... [-c cpus] [-m mem] <image> [cmd...]` |
 | build | `container build -t <tag> -f <file> <context>` |

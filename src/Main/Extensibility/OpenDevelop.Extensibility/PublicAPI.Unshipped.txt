@@ -3946,3 +3946,41 @@ abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineComple
 [ODEXT003]static OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.operator !=(OpenDevelop.Extensibility.Shell.DotNetDebugLaunch? left, OpenDevelop.Extensibility.Shell.DotNetDebugLaunch? right) -> bool
 [ODEXT003]static OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.operator ==(OpenDevelop.Extensibility.Shell.DotNetDebugLaunch? left, OpenDevelop.Extensibility.Shell.DotNetDebugLaunch? right) -> bool
 [ODEXT003]static OpenDevelop.Extensibility.Workspaces.ProjectLauncherConfiguration.ForLaunchProfiles(params string![]! commandNames) -> OpenDevelop.Extensibility.Workspaces.ProjectLauncherConfiguration!
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugAdapter
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugAdapter.<Clone>$() -> OpenDevelop.Extensibility.Shell.DotNetDebugAdapter!
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugAdapter.Deconstruct(out string! Folder, out string! Version) -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugAdapter.DotNetDebugAdapter(string! Folder, string! Version) -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugAdapter.Equals(OpenDevelop.Extensibility.Shell.DotNetDebugAdapter? other) -> bool
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugAdapter.Folder.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugAdapter.Folder.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugAdapter.Version.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugAdapter.Version.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugAttach
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugAttach.<Clone>$() -> OpenDevelop.Extensibility.Shell.DotNetDebugAttach!
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugAttach.AdapterFolder.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugAttach.AdapterFolder.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugAttach.Arguments.get -> System.Collections.Generic.IReadOnlyList<string!>!
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugAttach.Arguments.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugAttach.Deconstruct(out string! Name, out string! Executable, out System.Collections.Generic.IReadOnlyList<string!>! Arguments, out string! AdapterFolder, out int ProcessId) -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugAttach.DotNetDebugAttach(string! Name, string! Executable, System.Collections.Generic.IReadOnlyList<string!>! Arguments, string! AdapterFolder, int ProcessId) -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugAttach.DotNetHost.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugAttach.DotNetHost.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugAttach.Equals(OpenDevelop.Extensibility.Shell.DotNetDebugAttach? other) -> bool
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugAttach.Executable.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugAttach.Executable.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugAttach.Name.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugAttach.Name.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugAttach.ProcessId.get -> int
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugAttach.ProcessId.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.ShellExtensibility.AttachDotNetDebuggerAsync(OpenDevelop.Extensibility.Shell.DotNetDebugAttach! attach, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+[ODEXT003]OpenDevelop.Extensibility.Shell.ShellExtensibility.PrepareDotNetDebugAdapterAsync(string! architecture, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Shell.DotNetDebugAdapter!>!
+[ODEXT003]override OpenDevelop.Extensibility.Shell.DotNetDebugAdapter.Equals(object? obj) -> bool
+[ODEXT003]override OpenDevelop.Extensibility.Shell.DotNetDebugAdapter.GetHashCode() -> int
+[ODEXT003]override OpenDevelop.Extensibility.Shell.DotNetDebugAdapter.ToString() -> string!
+[ODEXT003]override OpenDevelop.Extensibility.Shell.DotNetDebugAttach.Equals(object? obj) -> bool
+[ODEXT003]override OpenDevelop.Extensibility.Shell.DotNetDebugAttach.GetHashCode() -> int
+[ODEXT003]override OpenDevelop.Extensibility.Shell.DotNetDebugAttach.ToString() -> string!
+[ODEXT003]static OpenDevelop.Extensibility.Shell.DotNetDebugAdapter.operator !=(OpenDevelop.Extensibility.Shell.DotNetDebugAdapter? left, OpenDevelop.Extensibility.Shell.DotNetDebugAdapter? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Shell.DotNetDebugAdapter.operator ==(OpenDevelop.Extensibility.Shell.DotNetDebugAdapter? left, OpenDevelop.Extensibility.Shell.DotNetDebugAdapter? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Shell.DotNetDebugAttach.operator !=(OpenDevelop.Extensibility.Shell.DotNetDebugAttach? left, OpenDevelop.Extensibility.Shell.DotNetDebugAttach? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Shell.DotNetDebugAttach.operator ==(OpenDevelop.Extensibility.Shell.DotNetDebugAttach? left, OpenDevelop.Extensibility.Shell.DotNetDebugAttach? right) -> bool

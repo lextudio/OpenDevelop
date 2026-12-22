@@ -747,7 +747,21 @@ Container Manager is the first user ([container-manager.md](container-manager.md
   Continue session as a local start (`WindowsDebugger.TryStartHotReloadElsewhere`). The baseline and the deltas are made on this
   machine from its assembly and PDB; the adapter applies them by module id. XAML adapters need an agent in the program and are
   not offered. Among several startup projects only the one the IDE chose gets it (`StartupRun.GetsHotReload`).
-- Not there: attaching to a program in a running container.
+
+**A program that already runs there** (`Shell().AttachDotNetDebuggerAsync(DotNetDebugAttach)`, `DebugAdapters.DotNetAttacher`,
+`WindowsDebugger.AttachElsewhereAsync`, `DapSession.AttachElsewhereAsync`). The adapter cannot be mounted into a running container,
+so `Shell().PrepareDotNetDebugAdapterAsync` makes a folder with only what it needs on Linux (`LinuxAdapterFiles`, some 45 files of
+the add-in's folder, kept in the settings folder by content) for the extension to copy.
+
+- The adapter must run as the program's user. The runtime opens its debugger pipes in `/tmp` for that user only; the adapter waits
+  silently when it cannot use them, so the IDE gives up after 15 seconds without a module and says why that may be.
+- Stop disconnects with `terminateDebuggee: false`, and the attach request asks for `detachOnClientLoss`, so the program also goes on
+  when the IDE is gone. Ending process 1 of a container from inside freezes it for good. An adapter older than that option ignores it.
+- A program built by a Dockerfile has that build's source paths. Its symbols list `obj/.../<project>.AssemblyInfo.cs`, which names the
+  project and shows where its folder was; `ElsewhereSourceMap` relates that folder, and those above it as far as their names agree, to
+  the open solution's, both for what the adapter reports and for breakpoints. The paths are read when modules load, and breakpoints are sent again when a folder became known. Two
+  projects of the same name, and code of no open project, are not guessed.
+- No Hot Reload: the program was not started for it.
 
 ### The live visual tree (WPF)
 

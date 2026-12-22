@@ -51,5 +51,27 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				ProjectPath = launch.ProjectPath,
 			}).WaitAsync(cancellationToken);
 		}
+
+		public async Task AttachDotNetDebuggerAsync(OpenDevelop.Extensibility.Shell.DotNetDebugAttach attach, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(attach);
+			await SD.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
+			_ = SD.Debugger;
+			var attacher = ICSharpCode.SharpDevelop.Debugging.DebugAdapters.DotNetAttacher
+				?? throw new InvalidOperationException("The IDE has no .NET debugger.");
+			await attacher(new ICSharpCode.SharpDevelop.Debugging.DotNetAttachRequest(attach.Name, attach.Executable, attach.Arguments, attach.AdapterFolder, attach.ProcessId) {
+				DotNetHost = attach.DotNetHost,
+			}).WaitAsync(cancellationToken);
+		}
+
+		public async Task<OpenDevelop.Extensibility.Shell.DotNetDebugAdapter> PrepareDotNetDebugAdapterAsync(string architecture, CancellationToken cancellationToken)
+		{
+			await SD.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
+			_ = SD.Debugger;
+			var preparer = ICSharpCode.SharpDevelop.Debugging.DebugAdapters.DotNetAdapterPreparer
+				?? throw new InvalidOperationException("The IDE has no .NET debugger.");
+			var (folder, version) = await preparer(architecture).WaitAsync(cancellationToken);
+			return new OpenDevelop.Extensibility.Shell.DotNetDebugAdapter(folder, version);
+		}
 	}
 }

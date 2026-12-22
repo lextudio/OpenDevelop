@@ -358,6 +358,14 @@ public class ExtensibilityRemotingTests
 			DotNetLaunch = launch;
 			return launch.Program == "/app/missing.dll" ? throw new InvalidOperationException("It did not start.") : Task.CompletedTask;
 		}
+		public OpenDevelop.Extensibility.Shell.DotNetDebugAttach? DotNetAttach;
+		public Task AttachDotNetDebuggerAsync(OpenDevelop.Extensibility.Shell.DotNetDebugAttach attach, CancellationToken cancellationToken)
+		{
+			DotNetAttach = attach;
+			return attach.ProcessId == 404 ? throw new InvalidOperationException("It does not answer.") : Task.CompletedTask;
+		}
+		public Task<OpenDevelop.Extensibility.Shell.DotNetDebugAdapter> PrepareDotNetDebugAdapterAsync(string architecture, CancellationToken cancellationToken)
+			=> Task.FromResult(new OpenDevelop.Extensibility.Shell.DotNetDebugAdapter("/ide/" + architecture, "v1"));
 		public Task OpenTerminalAsync(OpenDevelop.Extensibility.Shell.TerminalRequest request, CancellationToken cancellationToken)
 		{
 			lock (IdeCalls) IdeCalls.Add($"terminal {request.Executable} {string.Join(",", request.Arguments)} {request.WorkingDirectory} {request.Title} {request.SessionKey} {string.Join(",", (request.Environment ?? new Dictionary<string, string>()).Select(e => e.Key + "=" + e.Value))}");
@@ -1489,6 +1497,16 @@ public class ExtensibilityRemotingTests
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().StartDotNetDebuggingAsync(elsewhere with { Program = "" }, ct); });
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().StartDotNetDebuggingAsync(elsewhere with { ProjectPath = "App.csproj" }, ct); });
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().StartDotNetDebuggingAsync(elsewhere with { Environment = new Dictionary<string, string> { [""] = "1" } }, ct); });
+		var running = new OpenDevelop.Extensibility.Shell.DotNetDebugAttach("App", Full("bin") + "/container", new[] { "exec", "-i", "-u", "1654", "app" }, "/opt/dbg", 7) { DotNetHost = "/usr/bin/dotnet" };
+		await extensibility.Shell().AttachDotNetDebuggerAsync(running, ct);
+		Assert.Equal((running.Name, running.Executable, "/opt/dbg", 7, "/usr/bin/dotnet"),
+			(host.DotNetAttach!.Name, host.DotNetAttach.Executable, host.DotNetAttach.AdapterFolder, host.DotNetAttach.ProcessId, host.DotNetAttach.DotNetHost));
+		Assert.Equal(running.Arguments, host.DotNetAttach.Arguments);
+		Assert.Contains("It does not answer.", (await Assert.ThrowsAnyAsync<Exception>(() => extensibility.Shell().AttachDotNetDebuggerAsync(running with { ProcessId = 404 }, ct))).Message);
+		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().AttachDotNetDebuggerAsync(running with { ProcessId = 0 }, ct); });
+		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().AttachDotNetDebuggerAsync(running with { Executable = "container" }, ct); });
+		Assert.Equal(new OpenDevelop.Extensibility.Shell.DotNetDebugAdapter("/ide/arm64", "v1"), await extensibility.Shell().PrepareDotNetDebugAdapterAsync("arm64", ct));
+		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().PrepareDotNetDebugAdapterAsync("mips", ct); });
 		await extensibility.Shell().OpenTerminalAsync(new OpenDevelop.Extensibility.Shell.TerminalRequest("agent", new[] { "--resume", "s1" }, Full("work"), "Agent", "agent:s1") { Environment = new Dictionary<string, string> { ["A"] = "1" } }, ct);
 		Assert.Equal(Full("work") + "/picked", await extensibility.Shell().ShowOpenFolderDialogAsync(new OpenDevelop.Extensibility.Shell.FolderDialogOptions { Title = "New Project", InitialDirectory = Full("work") }, ct));
 		Assert.Null(await extensibility.Shell().ShowOpenFolderDialogAsync(new OpenDevelop.Extensibility.Shell.FolderDialogOptions { Title = "cancel" }, ct));
