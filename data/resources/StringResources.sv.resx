@@ -8070,6 +8070,27 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.StackTraceExplorer.NotFound" xml:space="preserve">
     <value>Koden för den här ramen hittades inte i lösningen</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Tasks" xml:space="preserve">
+    <value>Uppgifter</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Tasks.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Tasks.Task" xml:space="preserve">
+    <value>Uppgift</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Tasks.Thread" xml:space="preserve">
+    <value>Tråd</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Tasks.Active" xml:space="preserve">
+    <value>Aktiv</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Tasks.Awaiting" xml:space="preserve">
+    <value>Väntar</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Tasks.Scheduled" xml:space="preserve">
+    <value>Schemalagd</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>Körs</value>
   </data>

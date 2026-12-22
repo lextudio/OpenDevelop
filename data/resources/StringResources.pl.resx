@@ -8046,6 +8046,27 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.StackTraceExplorer.NotFound" xml:space="preserve">
     <value>Nie znaleziono kodu tej ramki w rozwiązaniu</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Tasks" xml:space="preserve">
+    <value>Zadania</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Tasks.Status" xml:space="preserve">
+    <value>Stan</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Tasks.Task" xml:space="preserve">
+    <value>Zadanie</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Tasks.Thread" xml:space="preserve">
+    <value>Wątek</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Tasks.Active" xml:space="preserve">
+    <value>Aktywne</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Tasks.Awaiting" xml:space="preserve">
+    <value>Oczekuje</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Tasks.Scheduled" xml:space="preserve">
+    <value>Zaplanowane</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>Uruchomiony</value>
   </data>

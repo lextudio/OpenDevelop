@@ -8059,6 +8059,27 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.StackTraceExplorer.NotFound" xml:space="preserve">
     <value>Tämän kehyksen koodia ei löytynyt ratkaisusta</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Tasks" xml:space="preserve">
+    <value>Tehtävät</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Tasks.Status" xml:space="preserve">
+    <value>Tila</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Tasks.Task" xml:space="preserve">
+    <value>Tehtävä</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Tasks.Thread" xml:space="preserve">
+    <value>Säie</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Tasks.Active" xml:space="preserve">
+    <value>Aktiivinen</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Tasks.Awaiting" xml:space="preserve">
+    <value>Odottaa</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Tasks.Scheduled" xml:space="preserve">
+    <value>Ajoitettu</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>Käynnissä</value>
   </data>

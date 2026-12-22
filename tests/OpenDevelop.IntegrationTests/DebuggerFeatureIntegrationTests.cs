@@ -400,6 +400,40 @@ public sealed class DebuggerFeatureIntegrationTests
         }
     }
 
+    // The Tasks window: the async methods that wait at their awaits, and the task a pool thread runs, which a double click goes to.
+    [Fact]
+    public async Task Tasks_ListTheAwaitingAsyncMethods_AndTheRunningTask()
+    {
+        try
+        {
+            await StartAtAsync("Console.WriteLine(\"Tasks started\");");
+            var tasks = await PadItemsAsync("TasksPad");
+            System.Text.Json.JsonElement Named(string name) => tasks.Single(t => t.GetProperty("Name").GetString()!.EndsWith(name));
+
+            var outer = Named("Program.OuterAsync");
+            Assert.Equal(("awaiting", FindLine(ProgramPath, "await InnerAsync(gate);")), (outer.GetProperty("Status").GetString(), outer.GetProperty("Line").GetInt32()));
+            Assert.Equal("Program.cs:" + FindLine(ProgramPath, "await InnerAsync(gate);"), outer.GetProperty("Location").GetString());
+            var inner = Named("Program.InnerAsync");
+            Assert.Equal(("awaiting", FindLine(ProgramPath, "await gate;")), (inner.GetProperty("Status").GetString(), inner.GetProperty("Line").GetInt32()));
+
+            // Task.Run's task, on a pool thread in Spin
+            var running = tasks.Single(t => t.GetProperty("Status").GetString() == "active");
+            Assert.Equal(FindLine(ProgramPath, "release.Wait();"), running.GetProperty("Line").GetInt32());
+            var threadId = running.GetProperty("ThreadId").GetInt32();
+            Assert.StartsWith(threadId.ToString(), running.GetProperty("Thread").GetString());
+            Assert.Contains((await PadItemsAsync("ThreadsPad")), t => t.GetProperty("ID").GetInt32() == threadId);
+
+            Assert.True((await _app.InvokeAsync("od.debug.task-open", running.GetProperty("Name").GetString()!)).GetProperty("success").GetBoolean());
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                (await _app.InvokeAsync("od.debug.location")).GetProperty("currentLine").GetInt32() == FindLine(ProgramPath, "release.Wait();"), TimeSpan.FromSeconds(10)),
+                "The double click did not go to the task's thread.");
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+        }
+    }
+
     [Fact]
     public async Task ParallelStacks_GroupThreads_AndAThreadCanBeFrozenAndSwitchedTo()
     {

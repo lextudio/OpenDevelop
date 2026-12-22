@@ -7853,6 +7853,27 @@ SharpDevelop 2 ではリソースのコンパイル方法が異なり、リソ�
   <data name="MainWindow.Windows.Debug.StackTraceExplorer.NotFound" xml:space="preserve">
     <value>このフレームのコードがソリューションに見つかりませんでした</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Tasks" xml:space="preserve">
+    <value>タスク</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Tasks.Status" xml:space="preserve">
+    <value>状態</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Tasks.Task" xml:space="preserve">
+    <value>タスク</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Tasks.Thread" xml:space="preserve">
+    <value>スレッド</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Tasks.Active" xml:space="preserve">
+    <value>アクティブ</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Tasks.Awaiting" xml:space="preserve">
+    <value>待機中</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Tasks.Scheduled" xml:space="preserve">
+    <value>スケジュール済み</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>実行中</value>
   </data>

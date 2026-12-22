@@ -8711,6 +8711,27 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
   <data name="MainWindow.Windows.Debug.StackTraceExplorer.NotFound" xml:space="preserve">
     <value>Le code de ce frame est introuvable dans la solution</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Tasks" xml:space="preserve">
+    <value>Tâches</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Tasks.Status" xml:space="preserve">
+    <value>État</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Tasks.Task" xml:space="preserve">
+    <value>Tâche</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Tasks.Thread" xml:space="preserve">
+    <value>Thread</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Tasks.Active" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Tasks.Awaiting" xml:space="preserve">
+    <value>En attente</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Tasks.Scheduled" xml:space="preserve">
+    <value>Planifiée</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>En cours d'exécution</value>
   </data>

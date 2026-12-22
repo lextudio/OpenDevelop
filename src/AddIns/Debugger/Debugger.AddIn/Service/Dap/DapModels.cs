@@ -56,6 +56,26 @@ namespace Debugger.AddIn.Service.Dap
 		public string Name { get; set; }
 	}
 
+	/// <summary>A task of the program that has not finished, from SharpDbg's custom "tasks" request.</summary>
+	public sealed class DapTaskInfo
+	{
+		/// <summary>The task's Task.Id; null while the program has not asked for it.</summary>
+		public int? Id { get; set; }
+
+		/// <summary>active (a thread runs it), awaiting (an async method waits at an await) or scheduled.</summary>
+		public string Status { get; set; }
+
+		/// <summary>The async method, or the method of the task's delegate.</summary>
+		public string Name { get; set; }
+
+		/// <summary>The thread that runs an active task.</summary>
+		public int? ThreadId { get; set; }
+
+		/// <summary>Where an active task runs or an async method waits; null and 0 when not known.</summary>
+		public string FilePath { get; set; }
+		public int Line { get; set; }
+	}
+
 	public sealed class DapStackFrameInfo
 	{
 		public int Id { get; set; }

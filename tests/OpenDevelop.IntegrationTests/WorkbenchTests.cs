@@ -698,6 +698,7 @@ public sealed class WorkbenchTests
             ("ICSharpCode.SharpDevelop.Gui.Pads.LoadedModulesPad", "ListView"),
             ("ICSharpCode.SharpDevelop.Gui.Pads.ThreadsPad", "DockPanel"),
             ("ICSharpCode.SharpDevelop.Gui.Pads.ProcessesPad", "ListView"),
+            ("ICSharpCode.SharpDevelop.Gui.Pads.TasksPad", "ListView"),
             ("ICSharpCode.SharpDevelop.Gui.Pads.ParallelStacksPad", "ScrollViewer"),
             ("ICSharpCode.SharpDevelop.Gui.Pads.ParallelWatchPad", "DockPanel"),
             ("ICSharpCode.SharpDevelop.Gui.Pads.MemoryPad", "DockPanel"),

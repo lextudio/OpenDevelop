@@ -161,6 +161,14 @@
 		<GridViewColumn Header="{od:Localize MainWindow.Windows.Debug.Processes.State}" Width="200" DisplayMemberBinding="{Binding State}"/>
 	</GridView>
 
+	<GridView x:Key="tasksGridView" AllowsColumnReorder="False">
+		<GridViewColumn Header="{od:Localize Global.ID}" DisplayMemberBinding="{Binding ID}"/>
+		<GridViewColumn Header="{od:Localize MainWindow.Windows.Debug.Tasks.Status}" DisplayMemberBinding="{Binding StatusText}"/>
+		<GridViewColumn Header="{od:Localize MainWindow.Windows.Debug.Tasks.Task}" DisplayMemberBinding="{Binding Name}"/>
+		<GridViewColumn Header="{od:Localize Global.Location}" DisplayMemberBinding="{Binding Location}"/>
+		<GridViewColumn Header="{od:Localize MainWindow.Windows.Debug.Tasks.Thread}" DisplayMemberBinding="{Binding Thread}"/>
+	</GridView>
+
 	<GridView x:Key="snapshotsGridView" AllowsColumnReorder="False">
 		<GridViewColumn Header="{od:Localize MainWindow.Windows.Debug.ExceptionHistory.Time}" DisplayMemberBinding="{Binding TimeText}"/>
 		<GridViewColumn Header="{od:Localize Global.Name}" DisplayMemberBinding="{Binding Function}"/>

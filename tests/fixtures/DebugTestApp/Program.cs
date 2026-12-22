@@ -28,6 +28,38 @@ namespace DebugTestApp
             Console.WriteLine(Add(Twice(1), Twice(2)));
             RunWorkers();
             ShowCollections();
+            RunTasks();
+        }
+
+        // Async methods that wait for one another, and a task that runs on a pool thread, for the Tasks window.
+        static void RunTasks()
+        {
+            var gate = new System.Threading.Tasks.TaskCompletionSource();
+            using var running = new System.Threading.ManualResetEventSlim();
+            using var release = new System.Threading.ManualResetEventSlim();
+            var chain = OuterAsync(gate.Task);
+            var busy = System.Threading.Tasks.Task.Run(() => Spin(running, release));
+            running.Wait();
+            Console.WriteLine("Tasks started");
+            release.Set();
+            gate.SetResult();
+            System.Threading.Tasks.Task.WaitAll(chain, busy);
+        }
+
+        static async System.Threading.Tasks.Task OuterAsync(System.Threading.Tasks.Task gate)
+        {
+            await InnerAsync(gate);
+        }
+
+        static async System.Threading.Tasks.Task InnerAsync(System.Threading.Tasks.Task gate)
+        {
+            await gate;
+        }
+
+        static void Spin(System.Threading.ManualResetEventSlim running, System.Threading.ManualResetEventSlim release)
+        {
+            running.Set();
+            release.Wait();
         }
 
         // A long array and a query, for the ranges and the Results row of the Locals window.

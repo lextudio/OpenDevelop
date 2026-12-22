@@ -1406,6 +1406,30 @@ namespace Debugger.AddIn.Service.Dap
 		internal static IReadOnlyCollection<int> ParseFrozenThreads(JsonObject body)
 			=> body?["frozenThreadIds"] is JsonArray ids ? ids.Select(id => id.GetValue<int>()).ToHashSet() : Array.Empty<int>();
 
+		/// <summary>The adapter can list the program's tasks.</summary>
+		public bool SupportsTasks => Capabilities.Supports("supportsTasks");
+
+		/// <summary>SharpDbg's custom "tasks": the program's tasks that have not finished, while it is stopped.</summary>
+		public async Task<IReadOnlyList<DapTaskInfo>> GetTasksAsync()
+		{
+			if (!SupportsTasks)
+				return Array.Empty<DapTaskInfo>();
+			var body = await SendCustomRequestAsync("tasks", new JsonObject()).ConfigureAwait(false);
+			return ParseTasks(body);
+		}
+
+		internal static IReadOnlyList<DapTaskInfo> ParseTasks(JsonObject body)
+			=> body?["tasks"] is JsonArray tasks
+				? tasks.OfType<JsonObject>().Select(task => new DapTaskInfo {
+					Id = task["id"]?.GetValue<int>(),
+					Status = task["status"]?.GetValue<string>() ?? string.Empty,
+					Name = task["name"]?.GetValue<string>() ?? string.Empty,
+					ThreadId = task["threadId"]?.GetValue<int>(),
+					FilePath = task["source"]?["path"]?.GetValue<string>(),
+					Line = task["line"]?.GetValue<int>() ?? 0,
+				}).ToList()
+				: Array.Empty<DapTaskInfo>();
+
 		/// <summary>Sends a request and returns the body of its answer; an error answer throws its message.</summary>
 		async Task<JsonObject> SendCustomRequestAsync(string command, JsonObject arguments)
 		{
