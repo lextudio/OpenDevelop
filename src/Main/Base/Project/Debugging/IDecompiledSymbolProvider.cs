@@ -24,5 +24,8 @@ namespace ICSharpCode.SharpDevelop.Debugging
 		/// <param name="cancellationToken">Ends this caller's wait only; a generation that is under way is shared and finishes, so the next request finds it.</param>
 		/// <returns>The path of the portable PDB, whose documents are the decompiled files on disk; null when none could be produced.</returns>
 		Task<string> GetSymbolsAsync(string assemblyPath, Guid mvid, IProgress<string> progress, CancellationToken cancellationToken);
+
+		/// <summary>The module and the PDB that a decompiled file belongs to; null for any other file. Generates nothing.</summary>
+		(Guid Mvid, string PdbPath)? FindSymbolsOfSource(string sourcePath) => null;
 	}
 }

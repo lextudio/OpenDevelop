@@ -44,7 +44,7 @@ public sealed class DecompiledSymbolProviderTests : IDisposable
 		Assert.NotNull(pdbPath);
 		var moduleDirectory = DecompiledSymbolProvider.GetModuleDirectory(cacheRoot, LinqPath, mvid);
 		Assert.Equal(Path.Combine(moduleDirectory, "System.Linq.pdb"), pdbPath);
-		Assert.True(File.Exists(Path.Combine(moduleDirectory, ".complete")));
+		Assert.True(File.Exists(Path.Combine(moduleDirectory, ".complete2")));
 
 		using var pdbProvider = MetadataReaderProvider.FromPortablePdbStream(File.OpenRead(pdbPath));
 		var pdb = pdbProvider.GetMetadataReader();
@@ -62,6 +62,49 @@ public sealed class DecompiledSymbolProviderTests : IDisposable
 			Assert.True(new FileInfo(name).Attributes.HasFlag(FileAttributes.ReadOnly), "decompiled sources are read-only: " + name);
 		}
 		Assert.Contains(pdb.MethodDebugInformation.Select(pdb.GetMethodDebugInformation), m => !m.SequencePointsBlob.IsNil);
+	}
+
+	[Fact]
+	public async Task ADecompiledFile_LeadsBackToItsModuleAndPdb()
+	{
+		var mvid = ReadMvid(LinqPath);
+		var provider = new DecompiledSymbolProvider(cacheRoot);
+		var pdbPath = await provider.GetSymbolsAsync(LinqPath, mvid, null, TestContext.Current.CancellationToken);
+		var source = Path.Combine(DecompiledSymbolProvider.GetModuleDirectory(cacheRoot, LinqPath, mvid), "src", "System.Linq", "Enumerable.cs");
+
+		Assert.Equal((mvid, pdbPath), provider.FindSymbolsOfSource(source));
+		Assert.Null(provider.FindSymbolsOfSource(LinqPath));
+		Assert.Null(provider.FindSymbolsOfSource("ilspy://System.Linq.dll/System.Linq.Enumerable.cs"));
+		Assert.Null(provider.FindSymbolsOfSource(source.Replace(mvid.ToString("N"), Guid.NewGuid().ToString("N"))));
+	}
+
+	[Fact]
+	public async Task TheBranchThatEntersALoop_IsNotPartOfTheLoopsFirstStatement()
+	{
+		var mvid = ReadMvid(LinqPath);
+		var pdbPath = await new DecompiledSymbolProvider(cacheRoot).GetSymbolsAsync(LinqPath, mvid, null, TestContext.Current.CancellationToken);
+		using var peReader = new PEReader(File.OpenRead(LinqPath));
+		using var pdbProvider = MetadataReaderProvider.FromPortablePdbStream(File.OpenRead(pdbPath!));
+		var (metadata, pdb) = (peReader.GetMetadataReader(), pdbProvider.GetMetadataReader());
+
+		int statements = 0;
+		foreach (var handle in metadata.MethodDefinitions) {
+			var method = metadata.GetMethodDefinition(handle);
+			if (method.RelativeVirtualAddress == 0)
+				continue;
+			var il = peReader.GetMethodBody(method.RelativeVirtualAddress).GetILBytes()!;
+			var points = pdb.GetMethodDebugInformation(handle).GetSequencePoints().ToList();
+			for (int i = 0; i < points.Count; i++) {
+				int end = i + 1 < points.Count ? points[i + 1].Offset : il.Length;
+				// br.s (two bytes) to a place after a statement that has more than the branch
+				if (points[i].IsHidden || il[points[i].Offset] != 0x2B)
+					continue;
+				int after = points[i].Offset + 2;
+				Assert.False(after < end && after + (sbyte)il[after - 1] >= end, metadata.GetString(method.Name) + " IL_" + points[i].Offset.ToString("X4"));
+			}
+			statements += points.Count;
+		}
+		Assert.True(statements > 0);
 	}
 
 	[Fact]
@@ -114,7 +157,7 @@ public sealed class DecompiledSymbolProviderTests : IDisposable
 		var pdbPath = await new DecompiledSymbolProvider(cacheRoot).GetSymbolsAsync(LinqPath, mvid, null, TestContext.Current.CancellationToken);
 
 		Assert.False(File.Exists(stale), "the half-written sources are thrown away");
-		Assert.True(File.Exists(Path.Combine(moduleDirectory, ".complete")));
+		Assert.True(File.Exists(Path.Combine(moduleDirectory, ".complete2")));
 		using var pdbProvider = MetadataReaderProvider.FromPortablePdbStream(File.OpenRead(pdbPath!));
 		Assert.NotEmpty(pdbProvider.GetMetadataReader().Documents);
 		Assert.True(File.Exists(neighbour), "only this module's directory is deleted");
@@ -253,7 +296,7 @@ public sealed class DecompiledSymbolProviderTests : IDisposable
 		Directory.CreateDirectory(moduleDirectory);
 		var pdb = Path.Combine(moduleDirectory, "System.Linq.pdb");
 		File.WriteAllText(pdb, "written by the other instance");
-		File.WriteAllText(Path.Combine(moduleDirectory, ".complete"), "");
+		File.WriteAllText(Path.Combine(moduleDirectory, ".complete2"), "");
 		var written = File.GetLastWriteTimeUtc(pdb);
 
 		var result = await new DecompiledSymbolProvider(cacheRoot).GetSymbolsAsync(LinqPath, mvid, null, TestContext.Current.CancellationToken);
@@ -270,7 +313,7 @@ public sealed class DecompiledSymbolProviderTests : IDisposable
 		var moduleDirectory = DecompiledSymbolProvider.GetModuleDirectory(cacheRoot, LinqPath, mvid);
 		// What a partly failed delete of an earlier directory can leave: the marker is there, the PDB is not
 		Directory.CreateDirectory(moduleDirectory);
-		File.WriteAllText(Path.Combine(moduleDirectory, ".complete"), "");
+		File.WriteAllText(Path.Combine(moduleDirectory, ".complete2"), "");
 
 		var pdbPath = await new DecompiledSymbolProvider(cacheRoot).GetSymbolsAsync(LinqPath, mvid, null, TestContext.Current.CancellationToken);
 
@@ -294,7 +337,7 @@ public sealed class DecompiledSymbolProviderTests : IDisposable
 			// The decompiling is not serialised: wait until this instance has finished its private directory and is waiting to publish it
 			var parent = Path.GetDirectoryName(moduleDirectory)!;
 			var deadline = DateTime.UtcNow.AddMinutes(3);
-			while (!Directory.GetDirectories(parent, "*.tmp-*").Any(d => File.Exists(Path.Combine(d, ".complete")))) {
+			while (!Directory.GetDirectories(parent, "*.tmp-*").Any(d => File.Exists(Path.Combine(d, ".complete2")))) {
 				Assert.True(DateTime.UtcNow < deadline, "the generation never finished its private directory");
 				await Task.Delay(50, TestContext.Current.CancellationToken);
 			}

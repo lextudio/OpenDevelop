@@ -56,4 +56,12 @@ public sealed class DebuggeeEnvironmentTests : IDisposable
 		psi.Environment[Inherited] = "changed";
 		Assert.Equal("changed", WindowsDebugger.GetExplicitEnvironment(psi).Single(v => v.Key == Inherited).Value);
 	}
+
+	[Fact]
+	public void PrecompiledCodeIsTurnedOff_UnlessTheProgramSaysOtherwise()
+	{
+		KeyValuePair<string, string>[] own = [new("DOTNET_ReadyToRun", "1")];
+		Assert.Equal([new("A", "b"), new("DOTNET_ReadyToRun", "0")], WindowsDebugger.WithoutPrecompiledCode([new("A", "b")]));
+		Assert.Same(own, WindowsDebugger.WithoutPrecompiledCode(own));
+	}
 }

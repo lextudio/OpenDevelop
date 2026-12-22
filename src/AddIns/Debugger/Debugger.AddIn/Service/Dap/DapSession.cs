@@ -94,6 +94,12 @@ namespace Debugger.AddIn.Service.Dap
 		public bool JustMyCode { get; set; } = true;
 
 		/// <summary>
+		/// Tools > Options > Debugging "Suppress JIT optimization": sent as <c>suppressJitOptimization</c> with launch and attach. Without it
+		/// a statement of a library may have no place for a breakpoint, and variables are gone. Does not reach code compiled ahead of time.
+		/// </summary>
+		public bool SuppressJitOptimization { get; set; }
+
+		/// <summary>
 		/// Whether a step keeps the program's other threads suspended (DAP "singleThread"), so they do not run on and hit
 		/// breakpoints while one thread is stepped. Sent only to an adapter that supports single-thread execution.
 		/// </summary>
@@ -289,7 +295,8 @@ namespace Debugger.AddIn.Service.Dap
 					["enableEditAndContinue"] = EnableEditAndContinue,
 					// The IDE (its decompiler add-in) decides whether and how a module without a PDB gets symbols; with no provider nothing is
 					// decompiled. An adapter that does not know the argument keeps decompiling by itself.
-					["decompileExternalCode"] = false
+					["decompileExternalCode"] = false,
+					["suppressJitOptimization"] = SuppressJitOptimization
 				};
 				// Adapter-specific attach settings, e.g. where an iOS simulator target's debugger libraries are
 				foreach (var option in attachOptions ?? new JsonObject())
@@ -302,7 +309,7 @@ namespace Debugger.AddIn.Service.Dap
 					? await LaunchDebuggeeInTerminalAsync(debuggeeLaunchHost, targetPath, workingDirectory, argumentList, launchEnvironment).ConfigureAwait(false)
 					: LaunchDebuggeeSuspended(debuggeeLaunchHost, targetPath, workingDirectory, argumentList, launchEnvironment);
 				DebuggeeProcessId = debuggeeProcess.Id;
-				await client.SendRequestAsync("attach", CreateSuspendedAttachArguments(debuggeeProcess.Id, EnableEditAndContinue, JustMyCode, breakAtBeginning), cancellationToken).ConfigureAwait(false);
+				await client.SendRequestAsync("attach", WithJitOptimization(CreateSuspendedAttachArguments(debuggeeProcess.Id, EnableEditAndContinue, JustMyCode, breakAtBeginning)), cancellationToken).ConfigureAwait(false);
 			} else {
 				string program = targetPath;
 				var args = new JsonArray();
@@ -324,8 +331,8 @@ namespace Debugger.AddIn.Service.Dap
 				foreach (var variable in launchEnvironment ?? Enumerable.Empty<KeyValuePair<string, string>>()) {
 					env[variable.Key] = variable.Value;
 				}
-				await client.SendRequestAsync("launch", CreateLaunchArguments(program, args, workingDirectory ?? Path.GetDirectoryName(targetPath),
-					env, breakAtBeginning, noDebug, EnableEditAndContinue, JustMyCode), cancellationToken).ConfigureAwait(false);
+				await client.SendRequestAsync("launch", WithJitOptimization(CreateLaunchArguments(program, args, workingDirectory ?? Path.GetDirectoryName(targetPath),
+					env, breakAtBeginning, noDebug, EnableEditAndContinue, JustMyCode)), cancellationToken).ConfigureAwait(false);
 			}
 		}
 
@@ -405,9 +412,15 @@ namespace Debugger.AddIn.Service.Dap
 			foreach (var variable in environment ?? Enumerable.Empty<KeyValuePair<string, string>>())
 				env[variable.Key] = variable.Value;
 			int slash = program.LastIndexOf('/');
-			await client.SendRequestAsync("launch", CreateLaunchArguments(dotnetHost, args,
+			await client.SendRequestAsync("launch", WithJitOptimization(CreateLaunchArguments(dotnetHost, args,
 				string.IsNullOrEmpty(workingDirectory) ? (slash > 0 ? program.Substring(0, slash) : "/") : workingDirectory,
-				env, breakAtBeginning, noDebug: false, enableEditAndContinue: false, JustMyCode), cancellationToken).ConfigureAwait(false);
+				env, breakAtBeginning, noDebug: false, enableEditAndContinue: false, JustMyCode)), cancellationToken).ConfigureAwait(false);
+		}
+
+		JsonObject WithJitOptimization(JsonObject arguments)
+		{
+			arguments["suppressJitOptimization"] = SuppressJitOptimization;
+			return arguments;
 		}
 
 		internal static JsonObject CreateLaunchArguments(string program, JsonArray args, string workingDirectory, JsonObject env,

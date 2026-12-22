@@ -61,8 +61,9 @@ namespace ICSharpCode.SharpDevelop.Services
 			set { PS.Set<bool>("Debugger.SuppressJITOptimization", value); }
 		}
 
+		/// <summary>Off unless chosen: every start then compiles the framework code it uses, which takes a large program about a second more.</summary>
 		public bool SuppressNGENOptimization {
-			get { return PS.Get<bool>("Debugger.SuppressNGENOptimization", true); }
+			get { return PS.Get<bool>("Debugger.SuppressNGENOptimization", false); }
 			set { PS.Set<bool>("Debugger.SuppressNGENOptimization", value); }
 		}
 

@@ -374,6 +374,7 @@ namespace ICSharpCode.SharpDevelop.Services
 					: solution.Projects.Select(p => p.Directory.ToString()).Prepend(solution.Directory.ToString()).ToList();
 			});
 			return new DapSession { SourcePaths = new SourcePathMap(folders), JustMyCode = DebuggingOptions.Instance.EnableJustMyCode,
+				SuppressJitOptimization = DebuggingOptions.Instance.SuppressJITOptimization,
 				StepOnlyCurrentThread = DebuggingOptions.Instance.StepOnlyCurrentThread };
 		}
 
@@ -470,6 +471,8 @@ namespace ICSharpCode.SharpDevelop.Services
 					// app) and Hot Reload's (UNO_DEV_SERVER_*, DOTNET_STARTUP_HOOKS, WPF_HOTRELOAD_*...).
 					// The IDE's own environment is not repeated: the debuggee inherits it anyway.
 					var hotReloadEnvironment = GetExplicitEnvironment(processStartInfo);
+					if (!noDebug && DebuggingOptions.Instance.SuppressNGENOptimization)
+						hotReloadEnvironment = WithoutPrecompiledCode(hotReloadEnvironment);
 					// A start program that is not a managed assembly is a native host (e.g. EXCEL.EXE
 					// loading a class library add-in via Excel-DNA). `dotnet <exe>` cannot run it, so
 					// let SharpDbg launch it directly; it attaches once the host loads the .NET runtime.
@@ -612,6 +615,17 @@ namespace ICSharpCode.SharpDevelop.Services
 					&& !string.Equals(Environment.GetEnvironmentVariable(variable.Key), variable.Value, StringComparison.Ordinal))
 				.Select(variable => new KeyValuePair<string, string>(variable.Key, variable.Value))
 				.ToArray();
+		}
+
+		/// <summary>
+		/// Makes the runtime compile the framework's methods itself instead of using their optimized code that was compiled ahead of
+		/// time (ReadyToRun, once NGEN), which <see cref="DapSession.SuppressJitOptimization"/> does not reach. A program that sets the variable keeps its value.
+		/// </summary>
+		public static KeyValuePair<string, string>[] WithoutPrecompiledCode(KeyValuePair<string, string>[] environment)
+		{
+			const string variable = "DOTNET_ReadyToRun";
+			return environment.Any(v => string.Equals(v.Key, variable, StringComparison.OrdinalIgnoreCase)) ? environment
+				: [.. environment, new KeyValuePair<string, string>(variable, "0")];
 		}
 
 		static IReadOnlyList<string> GetDebuggeeArguments(ProcessStartInfo processStartInfo)
@@ -863,16 +877,16 @@ namespace ICSharpCode.SharpDevelop.Services
 		/// True when the frame's <see cref="DapStackFrameInfo.FilePath"/> is a file on disk. A frame the
 		/// adapter has already decompiled keeps reporting its virtual "decompiled/..." path (with
 		/// <see cref="DapStackFrameInfo.IsResolved"/> true and no <see cref="DapStackFrameInfo.DecompiledSource"/>),
-		/// which must never be opened as a file.
+		/// which must never be opened as a file. The file the decompiler AddIn wrote for the debugger is a real one.
 		/// </summary>
 		public static bool HasSourceFile(DapStackFrameInfo frame)
 		{
 			return frame != null && !string.IsNullOrEmpty(frame.FilePath)
-				&& frame.DecompiledSource == null && !IsDecompiledPath(frame.FilePath);
+				&& !IsDecompiledPath(frame.FilePath) && (frame.DecompiledSource == null || File.Exists(frame.FilePath));
 		}
 
-		/// <summary>A library whose symbols came from a folder or server has source too, but is not where the user is taken to.</summary>
-		static bool IsInUsersSource(DapStackFrameInfo frame) => HasSourceFile(frame) && frame.OriginalPdb == null;
+		/// <summary>A library whose symbols came from a folder, a server or the decompiler has source too, but is not where the user is taken to.</summary>
+		static bool IsInUsersSource(DapStackFrameInfo frame) => HasSourceFile(frame) && frame.OriginalPdb == null && frame.DecompiledSource == null;
 
 		/// <summary>
 		/// A frame in a package built elsewhere reports a source path from the build machine, which does not exist here.
@@ -1984,6 +1998,8 @@ namespace ICSharpCode.SharpDevelop.Services
 					Filter = b.Filter, Key = b.EnsureKey(), WaitFor = b.WaitForBreakpoint?.EnsureKey(),
 					SnapshotLimit = b.SnapshotLimit, SnapshotExpressions = b.SnapshotExpressionList
 				}).ToList());
+			if (requested.Count > 0 && !target.Session.RunsElsewhere)
+				await ProvideDecompiledSymbolsAsync(target.Session, fileName).ConfigureAwait(false);
 			var verified = await target.Session.SetBreakpointsAsync(fileName, requested).ConfigureAwait(false);
 
 			SD.MainThread.InvokeAsyncAndForget(() => {
@@ -2006,6 +2022,22 @@ namespace ICSharpCode.SharpDevelop.Services
 				if (Targets.Count == 1 || HasBound(target, FileName.Create(fileName)))
 					RefreshBreakpointCandidatesAsync(target, FileName.Create(fileName)).FireAndForget();
 			});
+		}
+
+		/// <summary>
+		/// A breakpoint in a file the decompiler wrote binds only once its module has the symbols that name the file, and nothing asks for
+		/// them before the program stops in that module: hand them over with the breakpoint.
+		/// </summary>
+		static async Task ProvideDecompiledSymbolsAsync(DapSession session, string fileName)
+		{
+			var provider = AddInTree.BuildItems<IDecompiledSymbolProvider>(IDecompiledSymbolProvider.AddInTreePath, null, false).FirstOrDefault();
+			if (provider?.FindSymbolsOfSource(fileName) is not { } symbols)
+				return;
+			try {
+				await session.LoadSymbolsAsync(symbols.Mvid, symbols.PdbPath).ConfigureAwait(false);
+			} catch (Exception ex) {
+				AddInLog.Log.Warn("Debugger: could not provide the symbols of " + fileName, ex);
+			}
 		}
 
 		public event EventHandler Initialize;
@@ -2116,12 +2148,11 @@ namespace ICSharpCode.SharpDevelop.Services
 			CurrentStackFrame = frame;
 			session.ActiveFrameId = frame.Id;
 
-			// A decompiled frame also carries the adapter's virtual "decompiled/..." path, so test for
-			// the decompiled source first.
-			if (frame.DecompiledSource == null) {
-				if (HasSourceFile(frame))
-					Instance.JumpToCurrentLine();
-			} else {
+			// The file the decompiler wrote for the debugger comes first: breakpoints and the current statement are in it. A decompiled
+			// frame can also carry the adapter's virtual "decompiled/..." path, which only the decompiler's own view can show.
+			if (HasSourceFile(frame)) {
+				Instance.JumpToCurrentLine();
+			} else if (frame.DecompiledSource != null) {
 				var navigator = AddInTree.BuildItems<IDecompiledSourceNavigator>(IDecompiledSourceNavigator.AddInTreePath, null, false).FirstOrDefault();
 				if (navigator != null) {
 					try {

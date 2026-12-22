@@ -365,7 +365,7 @@ public class DecompiledPdbWriter
 			if (!sequencePointBlobs.ContainsKey(method))
 			{
 				if (sequencePoints?.Count > 0)
-					sequencePointBlobs.Add(method, (document, EncodeSequencePoints(metadata, localSignatureRowId, sequencePoints)));
+					sequencePointBlobs.Add(method, (document, EncodeSequencePoints(metadata, localSignatureRowId, LeaveOutLoopEntryBranches(sequencePoints, methodBody))));
 				else
 					sequencePointBlobs.Add(method, (default, default));
 			}
@@ -409,6 +409,32 @@ public class DecompiledPdbWriter
 		}
 
 		return metadata.GetOrAddBlob(builder);
+	}
+
+	/// <summary>
+	/// A loop whose condition is compiled below its body is entered by a branch to that condition, and the decompiler counts the branch
+	/// as part of the body's first statement. A breakpoint on that statement would then sit on the branch, which runs once, and not
+	/// stop in any iteration. So the statement starts after the branch, which goes with the statement before the loop.
+	/// </summary>
+	static List<SequencePoint> LeaveOutLoopEntryBranches(List<SequencePoint> sequencePoints, MethodBodyBlock methodBody)
+	{
+		if (methodBody == null)
+			return sequencePoints;
+		var il = methodBody.GetILReader();
+		foreach (var point in sequencePoints)
+		{
+			if (point.IsHidden || point.Offset >= il.Length)
+				continue;
+			il.Offset = point.Offset;
+			var opCode = (ILOpCode)il.ReadByte();
+			if (opCode is not (ILOpCode.Br or ILOpCode.Br_s))
+				continue;
+			int distance = opCode == ILOpCode.Br ? il.ReadInt32() : il.ReadSByte();
+			// A statement that is nothing but the branch (break, continue, goto) keeps it
+			if (il.Offset < point.EndOffset && il.Offset + distance >= point.EndOffset)
+				point.Offset = il.Offset;
+		}
+		return sequencePoints;
 	}
 
 	static BlobHandle EncodeSequencePoints(MetadataBuilder metadata, int localSignatureRowId, List<SequencePoint> sequencePoints)

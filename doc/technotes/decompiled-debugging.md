@@ -128,6 +128,10 @@ ordinary source-file paths. The line numbers are the PDB's own because the PDB a
   `GenerateAssemblyInfo=false`, so the attribute was silently missing and the first run threw `MethodAccessException`. The attribute is
   now written explicitly in `DecompiledPdbWriter.cs`.
 - Measured on macOS: `System.Private.CoreLib` (1744 files, a 2 MB PDB) takes about 20 s, `System.Linq` (21 files) a few seconds.
+- **Loop entry** (2026-12-22): a loop whose condition is compiled below its body is entered by a branch, which the decompiler counts as part of
+  the body's first statement. A breakpoint there sat on the branch and stopped once instead of in every iteration (228 of the 1033 methods of
+  `System.Linq`). Both PDB writers now start the statement after the branch (`LeaveOutLoopEntryBranches`). The marker is now `.complete2`, so
+  caches written before are generated again; raise its number whenever the generated files change.
 - *Open*: a partial PDB for only the requested type, an option to turn the feature off while keeping the add-in, a size limit for the cache,
   and the decompiler settings (the writer uses `new DecompilerSettings()`, not the document view's).
 
@@ -148,6 +152,30 @@ ordinary source-file paths. The line numbers are the PDB's own because the PDB a
   adapter that decompiles by itself.
 - Stepping into external code needs Just My Code off, as before; the IDE currently starts sessions with it on, so what this changes today is
   the explicit "open external frame" and the exception Break path (issue #27), not stepping by default. *Open*: an option to enable it.
+
+### 4. Breakpoints in decompiled source (implemented 2026-12-22)
+
+Until then a breakpoint in a decompiled file was accepted by the editor and never hit. What it takes:
+
+- **Unoptimized library code.** In optimized code some statements have no place for a breakpoint (`0x80131345`), and variables are gone. Two
+  options of Tools > Options > Debugging existed but did nothing, and now cover the two kinds of code:
+  - *Suppress JIT optimization* (on by default) sends `suppressJitOptimization` with launch and attach. The adapter sets
+    `CORDEBUG_JIT_DISABLE_OPTIMIZATION` on every module that is not the user's while it loads. It reaches what the runtime compiles: NuGet
+    packages, and the framework's generics over the program's types. It does not reach code compiled ahead of time: the native code of
+    `Enumerable.Range` is the same with and without the flag.
+  - *Suppress NGEN optimization* starts the program with `DOTNET_ReadyToRun=0`, so the framework is compiled at run time too. Now off by
+    default, because every start pays for it (MSBuild evaluating a project: 0.6 s to 1.4 s). It cannot work for attach.
+
+  A breakpoint that has no place reports this reason in the adapter's answer.
+- **Late binding.** A module that gets symbols after it was loaded now binds the breakpoints that waited for them (`LoadMissingSymbols`).
+- **The next session.** Nothing asks for a module's symbols before the program stops in it. Before the breakpoints of a decompiled file are sent,
+  the IDE therefore finds the file's module and PDB (`IDecompiledSymbolProvider.FindSymbolsOfSource`, from the cache only) and sends
+  `loadSymbols`; the adapter uses what it was given as the module loads.
+- **One document.** `WindowsDebugger.HasSourceFile` accepts the decompiled file on disk, so a frame, a stop and a step are shown in it. They used to
+  open the `ilspy://` view, where a breakpoint has no effect, or, for a stop and a step, nothing. `ilspy://` remains the fallback.
+
+*Open*: breakpoints set in the `ilspy://` view itself; symbols for a module on demand from the Modules window; modules without a file (loaded from
+memory, single-file apps) and those without a CodeView entry; programs in a container and on Android, which get no decompiled source.
 
 ## Compatibility and rollout
 
@@ -176,6 +204,8 @@ build of `Debugger.AddIn` (and building the integration project) puts the packag
 - **Integration** (one method at a time): `DebuggerFeatureIntegrationTests.ExternalFrame_OpensDecompiledSource` accepts either route (the
   `ilspy://` document of an adapter that decompiles by itself, or the `.cs` file ILSpy wrote) and passes with the pinned adapter and with the new one;
   with the new one the run's config directory holds `cache/DecompiledSymbols/System.Linq/<mvid>/System.Linq.pdb` and 21 files.
+- **Breakpoints**: `DecompiledBreakpointTests` (sharpdbg), `DecompiledSymbolProviderTests`, and the journey
+  `DebuggerFeatureIntegrationTests.DecompiledSource_BreakpointIsHit_NowAndInTheNextSession`.
 - **Live, by hand** (macOS, DevFlow with a mutation lease): a thread whose whole stack is framework code (`Monitor.Exit`), the case
   `decompiledSourceInfo` could not handle. `od.debug.open-frame` resolved the `Exit_Slowpath` frame in about 24 s including the decompile of
   `System.Private.CoreLib`, the active document was the cached `Monitor.cs`, caret on line 122, the statement the frame executes.
@@ -201,8 +231,7 @@ build of `Debugger.AddIn` (and building the integration project) puts the packag
 ## Open questions
 
 1. ~~Can the stepper be held while the client supplies symbols?~~ Yes: it already blocked on decompilation (part 1).
-2. Do breakpoints set in a decompiled file bind after `loadSymbols`? They are ordinary source breakpoints, but the module has no symbols
-   until the adapter asks, so they must be re-sent. Not tested.
+2. ~~Do breakpoints set in a decompiled file bind after `loadSymbols`?~~ They did not; see part 4.
 3. Whole-module versus per-type PDB generation for very large modules, and a cache size limit.
 4. Should stepping into external code be an explicit opt-in, as in Visual Studio, and how does it interact with the Just My Code option?
 5. Whether a user can switch the feature off without disabling the whole ILSpy add-in.

@@ -59,6 +59,16 @@ public class ExceptionStopFrameTests
 	}
 
 	[Fact]
+	public void DecompiledFileOnDisk_IsShown_ButIsNotTheUsersSource()
+	{
+		// Without this a stop or step in decompiled code showed nothing
+		var library = Frame(1, typeof(ExceptionStopFrameTests).Assembly.Location, token: 7);
+		library.DecompiledSource = new DapDecompiledSourceInfo { AssemblyPath = "/lib/System.Linq.dll", TypeFullName = "System.Linq.Enumerable" };
+		Assert.True(WindowsDebugger.HasSourceFile(library));
+		Assert.Equal(2, WindowsDebugger.SelectExceptionStopFrame([library, Frame(2, "/src/Program.cs")])!.Id);
+	}
+
+	[Fact]
 	public void VirtualDecompiledPath_IsSkippedForARealSourceFrameBelow()
 	{
 		var frames = new[] { Frame(1, null), Frame(2, "decompiled/System.Private.CoreLib/abc/Int32.cs", token: 7), Frame(3, "/src/Program.cs") };

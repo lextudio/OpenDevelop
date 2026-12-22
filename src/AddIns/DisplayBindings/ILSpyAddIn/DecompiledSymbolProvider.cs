@@ -24,7 +24,8 @@ namespace ICSharpCode.ILSpyAddIn
 	/// </summary>
 	public sealed class DecompiledSymbolProvider : IDecompiledSymbolProvider
 	{
-		const string CompleteMarker = ".complete";
+		// Its number goes up when the generated files change, so that a cache an older version wrote is generated again
+		const string CompleteMarker = ".complete2";
 
 		// One generation per module directory at a time: a stop and a step can ask for the same module together. Keyed by the directory
 		// (cache root + name + MVID), not the MVID alone, so providers with different cache roots never share a generation. Checked and
@@ -89,6 +90,19 @@ namespace ICSharpCode.ILSpyAddIn
 		{
 			string name = Path.GetFileNameWithoutExtension(assemblyPath);
 			return Path.Combine(cacheRoot, name, mvid.ToString("N"));
+		}
+
+		public (Guid Mvid, string PdbPath)? FindSymbolsOfSource(string sourcePath)
+		{
+			// <root>/<assembly name>/<mvid>/src/...
+			if (string.IsNullOrEmpty(sourcePath) || !Path.IsPathRooted(sourcePath))
+				return null;
+			var parts = Path.GetRelativePath(CacheRoot, sourcePath).Split(Path.DirectorySeparatorChar);
+			if (parts.Length < 4 || parts[2] != "src" || !Guid.TryParseExact(parts[1], "N", out var mvid))
+				return null;
+			string moduleDirectory = Path.Combine(CacheRoot, parts[0], parts[1]);
+			string pdbName = parts[0] + ".pdb";
+			return IsComplete(moduleDirectory, pdbName) ? (mvid, Path.Combine(moduleDirectory, pdbName)) : null;
 		}
 
 		static string Generate(string cacheRoot, string assemblyPath, Guid mvid, IProgress<string> progress)

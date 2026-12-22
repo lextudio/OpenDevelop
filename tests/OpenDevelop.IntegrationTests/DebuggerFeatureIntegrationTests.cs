@@ -747,6 +747,55 @@ public sealed class DebuggerFeatureIntegrationTests
         }
     }
 
+    // A breakpoint in the .cs file ILSpy wrote for the debugger stops in each iteration of its loop, and again in the next session, where nothing has
+    // asked for the module's symbols yet; the stop is shown in that file, with the variables of the frame.
+    [Fact]
+    public async Task DecompiledSource_BreakpointIsHit_NowAndInTheNextSession()
+    {
+        var program = ProgramPath;
+        var line = FindLine(program, "var twice = n * 2;");
+        await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+        await _app.InvokeAsync("od.open-file", program);
+        await _app.InvokeAsync("od.debug.clear-breakpoints");
+        await _app.InvokeAsync("od.debug.set-breakpoint", program, line);
+        try
+        {
+            var start = await _app.InvokeAsync("od.debug.start", _app.DebugTestProjectPath, true, 45);
+            Assert.True(start.GetProperty("stopped").GetBoolean(), start.ToString());
+            var opened = await _app.InvokeAsync("od.debug.open-frame", "external");
+            var document = opened.GetProperty("activeDocument").GetString()!;
+            Assert.Contains("DecompiledSymbols", document, StringComparison.Ordinal);
+            Assert.Contains("func(", opened.GetProperty("caretLineText").GetString()!, StringComparison.Ordinal);
+            var loopLine = opened.GetProperty("caretLine").GetInt32();
+            await _app.InvokeAsync("od.debug.set-breakpoint", document, loopLine);
+            // It is sent to the adapter in the background
+            await Task.Delay(2000);
+            await _app.InvokeAsync("od.debug.continue");
+            await AssertStoppedInTheLoopAsync(document, loopLine);
+            await _app.InvokeAsync("od.debug.stop");
+
+            var restarted = await _app.InvokeAsync("od.debug.start", _app.DebugTestProjectPath, true, 45);
+            Assert.True(restarted.GetProperty("stopped").GetBoolean(), restarted.ToString());
+            await AssertStoppedInTheLoopAsync(document, loopLine);
+            var locals = (await _app.InvokeAsync("od.debug.locals")).EnumerateArray().Select(l => l.GetProperty("Name").GetString()).ToArray();
+            Assert.Contains("source", locals);
+            Assert.Contains("func", locals);
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+        }
+    }
+
+    async Task AssertStoppedInTheLoopAsync(string document, int line)
+    {
+        var location = await _app.InvokeAsync("od.debug.location");
+        Assert.True(location.GetProperty("stopped").GetBoolean(), location.ToString());
+        Assert.Equal(Normalize(document), Normalize(location.GetProperty("currentFile").GetString()!), ignoreCase: true);
+        Assert.Equal(line, location.GetProperty("currentLine").GetInt32());
+    }
+
     // Tools > Options > Debugging > Symbols: a server on this machine has the PDB of System.Linq and, by its SourceLink, the source.
     [Fact]
     public async Task ExternalFrame_OpensTheOriginalSource_WithSymbolsFromAServer()
