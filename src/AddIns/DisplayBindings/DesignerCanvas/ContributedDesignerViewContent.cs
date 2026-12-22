@@ -242,6 +242,22 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		=> AbsoluteElement(id) is { } node && double.IsFinite(dx) && double.IsFinite(dy)
 			&& CommitCanvasDrag(Drag(node, node.X + dx, node.Y + dy, node.Width, node.Height));
 
+	/// <summary>An arrow key moves the selected element where its container lays it out absolutely. Elsewhere the container
+	/// decides the position; a multi-selection stays put, as in a drag, because the host has no edit that moves several at once.</summary>
+	bool NudgeSelected(double dx, double dy)
+		=> selection.SelectedIds.Count == 1 && MoveElement(selection.SelectedIds[0], dx, dy);
+
+	/// <summary>Raises a key press and release on the canvas, for automation: the canvas's own key handling runs, without
+	/// the operating system's keyboard focus. Returns whether the press was handled.</summary>
+	public bool PressCanvasKey(Key key)
+	{
+		var source = PresentationSource.FromVisual(canvas) ?? throw new InvalidOperationException("The design canvas is not on screen.");
+		var down = new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, key) { RoutedEvent = Keyboard.KeyDownEvent };
+		canvas.RaiseEvent(down);
+		canvas.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, key) { RoutedEvent = Keyboard.KeyUpEvent });
+		return down.Handled;
+	}
+
 	/// <summary>Resizes an absolutely laid out element, through the same bounds edit a committed resize makes.</summary>
 	public bool ResizeElement(string id, double width, double height)
 		=> AbsoluteElement(id) is { } node && double.IsFinite(width) && double.IsFinite(height) && width > 0 && height > 0
@@ -724,6 +740,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 			}
 		};
 		canvas.RenameRequested += (_, _) => RequestRename();
+		canvasController.NudgeRequested += (_, delta) => NudgeSelected(delta.DX, delta.DY);
 		canvasController.UndoRedoRequested += (_, undo) => { if (undo) Undo(); else Redo(); };
 		canvas.AllowDrop = true;
 		canvas.DragOver += (_, e) => {
