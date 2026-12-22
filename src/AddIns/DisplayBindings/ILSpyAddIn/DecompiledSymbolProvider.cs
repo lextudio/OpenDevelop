@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Reflection.PortableExecutable;
 using System.Text;
 using System.Threading;
@@ -82,6 +83,10 @@ namespace ICSharpCode.ILSpyAddIn
 				task.ContinueWith(t => { lock (inFlightLock) inFlight.Remove(moduleDirectory); }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
 				}
 			}
+			if (Interlocked.Exchange(ref trimmed, 1) == 0) {
+				string root = CacheRoot;
+				task.ContinueWith(_ => Trim(root, DateTime.UtcNow, MaxCacheSize), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
+			}
 			return task.WaitAsync(cancellationToken);
 		}
 
@@ -102,7 +107,10 @@ namespace ICSharpCode.ILSpyAddIn
 				return null;
 			string moduleDirectory = Path.Combine(CacheRoot, parts[0], parts[1]);
 			string pdbName = parts[0] + ".pdb";
-			return IsComplete(moduleDirectory, pdbName) ? (mvid, Path.Combine(moduleDirectory, pdbName)) : null;
+			if (!IsComplete(moduleDirectory, pdbName))
+				return null;
+			MarkUsed(moduleDirectory);
+			return (mvid, Path.Combine(moduleDirectory, pdbName));
 		}
 
 		static string Generate(string cacheRoot, string assemblyPath, Guid mvid, IProgress<string> progress)
@@ -112,8 +120,10 @@ namespace ICSharpCode.ILSpyAddIn
 			string pdbName = name + ".pdb";
 
 			// A directory that is complete is never modified again, so it can be read without the publish lock
-			if (IsComplete(moduleDirectory, pdbName))
+			if (IsComplete(moduleDirectory, pdbName)) {
+				MarkUsed(moduleDirectory);
 				return Path.Combine(moduleDirectory, pdbName);
+			}
 
 			// The cache is shared by every IDE instance of the user, and a directory that carries the marker is never modified again, so
 			// each generation happens in a private directory next to it and is renamed into place at the end (atomic on one volume).
@@ -183,7 +193,7 @@ namespace ICSharpCode.ILSpyAddIn
 		/// <summary>
 		/// Moves the finished private directory to its place, or discards it when another instance got there first. The check, the removal of
 		/// a leftover and the rename happen under an exclusive lock file shared by every instance of the user, so a directory another
-		/// instance has just put in place can never be deleted or replaced here: a finished directory is never touched again. Only this short step is
+		/// instance has just put in place can never be deleted or replaced here: only <see cref="Trim"/> removes a finished one. Only this short step is
 		/// serialised; the decompiling is not.
 		/// </summary>
 		static void Publish(string tempDirectory, string moduleDirectory, string pdbName)
@@ -227,6 +237,78 @@ namespace ICSharpCode.ILSpyAddIn
 		}
 
 		static readonly TimeSpan StaleTempAge = TimeSpan.FromHours(6);
+
+		/// <summary>What the cache may hold; <see cref="MaxUnusedAge"/> and <see cref="KeepAge"/> go before it.</summary>
+		const long MaxCacheSize = 1L << 30;
+		static readonly TimeSpan MaxUnusedAge = TimeSpan.FromDays(30);
+		// A debug session, here or in another IDE instance, shows the files of a module it asked for: those stay, however large the cache is
+		static readonly TimeSpan KeepAge = TimeSpan.FromDays(7);
+		static int trimmed;
+
+		/// <summary>The marker's time says when the module was last used.</summary>
+		static void MarkUsed(string moduleDirectory)
+		{
+			string marker = Path.Combine(moduleDirectory, CompleteMarker);
+			try {
+				if (DateTime.UtcNow - File.GetLastWriteTimeUtc(marker) > TimeSpan.FromHours(1))
+					File.SetLastWriteTimeUtc(marker, DateTime.UtcNow);
+			} catch (IOException) { } catch (UnauthorizedAccessException) { }
+		}
+
+		static DateTime LastUsed(string moduleDirectory)
+		{
+			string marker = Path.Combine(moduleDirectory, CompleteMarker);
+			return File.Exists(marker) ? File.GetLastWriteTimeUtc(marker) : Directory.GetLastWriteTimeUtc(moduleDirectory);
+		}
+
+		/// <summary>
+		/// Deletes the modules nobody used for <see cref="MaxUnusedAge"/>, then the longest unused ones until the rest fits into
+		/// <paramref name="maxSize"/>, but none that was used within <see cref="KeepAge"/>. Runs once per process, after the first request.
+		/// The lock files stay: another instance may be about to open one.
+		/// </summary>
+		public static void Trim(string cacheRoot, DateTime now, long maxSize)
+		{
+			try {
+				if (!Directory.Exists(cacheRoot))
+					return;
+				var modules = new List<(string Directory, DateTime Used, long Size)>();
+				foreach (var directory in Directory.EnumerateDirectories(cacheRoot).SelectMany(Directory.EnumerateDirectories).ToList()) {
+					if (Path.GetFileName(directory).Contains(TempSuffix)) {
+						if (now - Directory.GetLastWriteTimeUtc(directory) > StaleTempAge)
+							ResetDirectory(directory);
+					} else if (Guid.TryParseExact(Path.GetFileName(directory), "N", out _)) {
+						modules.Add((directory, LastUsed(directory), new DirectoryInfo(directory).EnumerateFiles("*", SearchOption.AllDirectories).Sum(f => f.Length)));
+					}
+				}
+				long size = modules.Sum(m => m.Size);
+				foreach (var module in modules.OrderBy(m => m.Used)) {
+					if (now - module.Used <= KeepAge || (now - module.Used <= MaxUnusedAge && size <= maxSize))
+						break;
+					if (TryEvict(module.Directory, module.Used))
+						size -= module.Size;
+				}
+			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+				AddInLog.Log.Warn("Decompiled debugging: could not trim " + cacheRoot, ex);
+			}
+		}
+
+		/// <summary>Renames the directory first, so that nobody ever sees a half deleted module as a finished one.</summary>
+		static bool TryEvict(string moduleDirectory, DateTime used)
+		{
+			string discarded = moduleDirectory + TempSuffix + Environment.ProcessId + "-" + Guid.NewGuid().ToString("N").Substring(0, 8);
+			try {
+				using (new FileStream(moduleDirectory + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None)) {
+					if (LastUsed(moduleDirectory) != used)
+						return false;
+					Directory.Move(moduleDirectory, discarded);
+				}
+			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+				// Another instance publishes it, or (Windows) one of its files is open
+				return false;
+			}
+			ResetDirectory(discarded);
+			return true;
+		}
 
 		static void ResetDirectory(string directory)
 		{

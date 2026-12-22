@@ -114,6 +114,8 @@ ordinary source-file paths. The line numbers are the PDB's own because the PDB a
   last), the files read-only and UTF-8 without BOM, because the PDB holds each document's SHA-256 of those exact bytes. A module with a
   `.complete` marker is not decompiled again; a half-written directory (killed IDE) is thrown away. One generation per MVID at a time.
   The constructor takes an optional cache root for tests.
+  Once per process, after the first request, `Trim` deletes modules unused for 30 days and then the longest unused ones until the cache fits
+  into 1 GB, but never one used in the last 7 days, whose files a session may show. The marker's time is the last use.
   Requests for the same module directory (cache root + name + MVID) share one generation, started under a single lock so two can never
   write into the same directory; a caller's `CancellationToken` ends only that caller's wait, the generation finishes and the next request
   finds it. A module with **no CodeView debug-directory entry** (a PDB must carry the PE's id) is refused before anything is decompiled, and
@@ -132,7 +134,7 @@ ordinary source-file paths. The line numbers are the PDB's own because the PDB a
   the body's first statement. A breakpoint there sat on the branch and stopped once instead of in every iteration (228 of the 1033 methods of
   `System.Linq`). Both PDB writers now start the statement after the branch (`LeaveOutLoopEntryBranches`). The marker is now `.complete2`, so
   caches written before are generated again; raise its number whenever the generated files change.
-- *Open*: a partial PDB for only the requested type, an option to turn the feature off while keeping the add-in, a size limit for the cache,
+- *Open*: a partial PDB for only the requested type, an option to turn the feature off while keeping the add-in,
   and the decompiler settings (the writer uses `new DecompilerSettings()`, not the document view's).
 
 ### 3. Debugger add-in: wiring (implemented)
@@ -232,6 +234,6 @@ build of `Debugger.AddIn` (and building the integration project) puts the packag
 
 1. ~~Can the stepper be held while the client supplies symbols?~~ Yes: it already blocked on decompilation (part 1).
 2. ~~Do breakpoints set in a decompiled file bind after `loadSymbols`?~~ They did not; see part 4.
-3. Whole-module versus per-type PDB generation for very large modules, and a cache size limit.
+3. Whole-module versus per-type PDB generation for very large modules.
 4. Should stepping into external code be an explicit opt-in, as in Visual Studio, and how does it interact with the Just My Code option?
 5. Whether a user can switch the feature off without disabling the whole ILSpy add-in.

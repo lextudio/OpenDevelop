@@ -235,6 +235,58 @@ public sealed class DecompiledSymbolProviderTests : IDisposable
 		Assert.Contains("no debug directory entry", messages[0]);
 	}
 
+	string AddModule(string name, int daysUnused, int size, bool complete = true)
+	{
+		var directory = Path.Combine(cacheRoot, name, Guid.NewGuid().ToString("N"));
+		Directory.CreateDirectory(Path.Combine(directory, "src"));
+		File.WriteAllBytes(Path.Combine(directory, "src", "A.cs"), new byte[size]);
+		File.SetAttributes(Path.Combine(directory, "src", "A.cs"), FileAttributes.ReadOnly);
+		File.WriteAllText(Path.Combine(directory, name + ".pdb"), "");
+		var used = DateTime.UtcNow.AddDays(-daysUnused);
+		if (complete) {
+			File.WriteAllText(Path.Combine(directory, ".complete2"), "");
+			File.SetLastWriteTimeUtc(Path.Combine(directory, ".complete2"), used);
+		}
+		Directory.SetLastWriteTimeUtc(directory, used);
+		return directory;
+	}
+
+	[Fact]
+	public void Trim_DeletesWhatIsUnusedForLong_AndThenTheOldestDownToTheSize()
+	{
+		string unused = AddModule("Unused", 40, 10), leftover = AddModule("Leftover", 40, 10, complete: false);
+		string oldest = AddModule("Oldest", 25, 1000), older = AddModule("Older", 15, 1000), recent = AddModule("Recent", 2, 5000);
+		var temporary = Path.Combine(cacheRoot, "Oldest", Guid.NewGuid().ToString("N") + ".tmp-1-abc");
+		Directory.CreateDirectory(temporary);
+		Directory.SetLastWriteTimeUtc(temporary, DateTime.UtcNow.AddHours(-7));
+
+		DecompiledSymbolProvider.Trim(cacheRoot, DateTime.UtcNow, 100_000);
+		Assert.Equal([false, false, true, true, true, false], new[] { unused, leftover, oldest, older, recent, temporary }.Select(Directory.Exists));
+
+		DecompiledSymbolProvider.Trim(cacheRoot, DateTime.UtcNow, 6500);
+		Assert.Equal([false, true, true], new[] { oldest, older, recent }.Select(Directory.Exists));
+
+		// What was used in the last days stays, however little the cache may hold
+		DecompiledSymbolProvider.Trim(cacheRoot, DateTime.UtcNow, 0);
+		Assert.Equal([false, true], new[] { older, recent }.Select(Directory.Exists));
+	}
+
+	[Fact]
+	public void Trim_KeepsAModuleThatIsUsedAgainOrBeingPublished()
+	{
+		string used = AddModule("Used", 40, 10), locked = AddModule("Locked", 40, 10);
+		Assert.NotNull(new DecompiledSymbolProvider(cacheRoot).FindSymbolsOfSource(Path.Combine(used, "src", "A.cs")));
+
+		using (new FileStream(locked + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
+			DecompiledSymbolProvider.Trim(cacheRoot, DateTime.UtcNow, 0);
+		Assert.True(Directory.Exists(used));
+		Assert.True(Directory.Exists(locked));
+
+		DecompiledSymbolProvider.Trim(cacheRoot, DateTime.UtcNow, 0);
+		Assert.True(Directory.Exists(used));
+		Assert.False(Directory.Exists(locked));
+	}
+
 	sealed class SynchronousProgress(Action<string> report) : IProgress<string>
 	{
 		public void Report(string value) => report(value);
