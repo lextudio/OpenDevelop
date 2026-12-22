@@ -25,11 +25,7 @@ namespace Debugger.AddIn.Ios
 		/// <returns>The connection, or null when nothing on the device listens on the port.</returns>
 		public static async Task<Stream> ConnectAsync(string udid, int port, CancellationToken cancellationToken)
 		{
-			int device;
-			await using (var stream = await OpenAsync(cancellationToken).ConfigureAwait(false)) {
-				var answer = await AskAsync(stream, new Dictionary<string, object> { ["MessageType"] = "ListDevices" }, cancellationToken).ConfigureAwait(false);
-				device = FindUsbDevice(answer, udid) ?? throw new InvalidOperationException("The iOS device is not connected with a USB cable.");
-			}
+			int device = await FindUsbDeviceAsync(udid, cancellationToken).ConfigureAwait(false) ?? throw new InvalidOperationException("The iOS device is not connected with a USB cable.");
 			var connection = await OpenAsync(cancellationToken).ConfigureAwait(false);
 			try {
 				// The port number is in network byte order
@@ -45,6 +41,13 @@ namespace Debugger.AddIn.Ios
 				await connection.DisposeAsync().ConfigureAwait(false);
 				throw;
 			}
+		}
+
+		/// <summary>usbmuxd's number for a device, or null when it is not connected by USB.</summary>
+		public static async Task<int?> FindUsbDeviceAsync(string udid, CancellationToken cancellationToken)
+		{
+			await using var stream = await OpenAsync(cancellationToken).ConfigureAwait(false);
+			return FindUsbDevice(await AskAsync(stream, new Dictionary<string, object> { ["MessageType"] = "ListDevices" }, cancellationToken).ConfigureAwait(false), udid);
 		}
 
 		/// <summary>usbmuxd's number for a device that is connected by USB, in its answer to ListDevices.</summary>

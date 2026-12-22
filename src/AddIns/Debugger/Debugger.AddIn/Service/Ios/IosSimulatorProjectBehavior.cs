@@ -152,6 +152,9 @@ namespace Debugger.AddIn.Ios
 			var device = (await IosDevices.RefreshAsync(cancellationToken).ConfigureAwait(false)).FirstOrDefault(d => string.Equals(d.Udid, udid, StringComparison.OrdinalIgnoreCase));
 			if (device is not { IsConnected: true })
 				throw new InvalidOperationException((device?.Name ?? "The chosen iOS device") + " is not connected. Connect it with a USB cable and unlock it, or choose another one in the Debug menu.");
+			// It can be connected over the network, which is enough to run an app but not to reach the debug agent
+			if (withDebugging && await UsbMux.FindUsbDeviceAsync(udid, cancellationToken).ConfigureAwait(false) == null)
+				throw new InvalidOperationException(device.Name + " is not connected with a USB cable, which debugging needs. Connect it, or start without debugging.");
 			string temporary = Path.Combine(Path.GetTempPath(), "opendevelop-ios-" + Guid.NewGuid().ToString("N"));
 			try {
 				string injection = null;

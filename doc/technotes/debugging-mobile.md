@@ -144,7 +144,7 @@ source was imported.
    still reports a passing total.
 4. Remove or replace the desktop adapter's Microsoft debug-protocol dependency, if the product migrates.
 5. Physical iOS devices: only an iPad with iOS 17.7 on a cable was tested. Not tested: an iPhone, newer iOS versions, and Release builds.
-   Not supported: a connection over Wi-Fi, and attaching to an app that already runs.
+   Not supported: a connection over Wi-Fi (F5 says so before it builds; starting without debugging works), and attaching to an app that already runs.
 
 Android startup temporarily sets the system's debug-app setting to avoid a startup ANR while waiting for
 attach. The code refuses to overwrite an existing setting and cleans up its own. A freshly booted device has
