@@ -1070,6 +1070,99 @@ public sealed class DebuggerIntegrationTests
     }
 
     [Fact]
+    public async Task RoslynComponentProfile_StopsInTheSourceGenerator_WhileTheCompilerRunsIt()
+    {
+        // A source generator, the app that uses it, and the generator's DebugRoslynComponent launch profile, as Visual Studio's
+        // "Roslyn Component" template writes them.
+        var directory = Path.Combine(Path.GetTempPath(), "opendevelop-roslyn-component-" + Guid.NewGuid().ToString("N"));
+        var generatorProject = Path.Combine(directory, "Gen", "Gen.csproj");
+        var generator = Path.Combine(directory, "Gen", "HelloGenerator.cs");
+        var appProject = Path.Combine(directory, "App", "App.csproj");
+        Directory.CreateDirectory(Path.Combine(directory, "Gen", "Properties"));
+        Directory.CreateDirectory(Path.Combine(directory, "App"));
+        File.WriteAllText(generatorProject, """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup><TargetFramework>netstandard2.0</TargetFramework><IsRoslynComponent>true</IsRoslynComponent><EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules><LangVersion>latest</LangVersion></PropertyGroup>
+              <ItemGroup><PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" PrivateAssets="all" /></ItemGroup>
+            </Project>
+            """);
+        File.WriteAllText(generator, """
+            using Microsoft.CodeAnalysis;
+
+            namespace Gen
+            {
+                [Generator]
+                public sealed class HelloGenerator : IIncrementalGenerator
+                {
+                    public void Initialize(IncrementalGeneratorInitializationContext context)
+                    {
+                        context.RegisterPostInitializationOutput(output =>
+                        {
+                            var source = "namespace Generated { public static class Hello { public const string Text = \"from the generator\"; } }";
+                            output.AddSource("Hello.g.cs", source);
+                        });
+                    }
+                }
+            }
+            """);
+        File.WriteAllText(Path.Combine(directory, "Gen", "Properties", "launchSettings.json"),
+            """{ "profiles": { "Gen": { "commandName": "DebugRoslynComponent", "targetProject": "../App/App.csproj" } } }""");
+        File.WriteAllText(appProject, """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net11.0</TargetFramework></PropertyGroup>
+              <ItemGroup><ProjectReference Include="../Gen/Gen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" /></ItemGroup>
+            </Project>
+            """);
+        File.WriteAllText(Path.Combine(directory, "App", "Program.cs"), "System.Console.WriteLine(Generated.Hello.Text);\n");
+        try
+        {
+            using (var build = Process.Start(new ProcessStartInfo("dotnet") {
+                ArgumentList = { "build", appProject, "-c", "Debug", "--nologo" },
+                WorkingDirectory = directory,
+                RedirectStandardOutput = true
+            })!)
+            {
+                var output = await build.StandardOutput.ReadToEndAsync();
+                await build.WaitForExitAsync();
+                Assert.True(build.ExitCode == 0, output);
+            }
+
+            var opened = await _app.ReopenSolutionAsync(generatorProject);
+            Assert.True(opened.GetProperty("success").GetBoolean(), opened.ToString());
+            await _app.InvokeAsync("od.open-file", generator);
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+            var line = FindLine(generator, "output.AddSource(\"Hello.g.cs\", source);");
+            await _app.InvokeAsync("od.debug.set-breakpoint", generator, line);
+
+            // F5 on the generator project: the compiler of the selected SDK compiles App with the generator loaded, and stops in it.
+            var start = await _app.InvokeAsync("od.debug.start", generatorProject, true, 120);
+            Assert.True(start.GetProperty("stopped").GetBoolean(), start.ToString());
+            Assert.Equal(line, start.GetProperty("currentLine").GetInt32());
+            Assert.EndsWith("HelloGenerator.cs", start.GetProperty("currentFile").GetString());
+            var value = await _app.InvokeAsync("od.debug.evaluate", "source.Contains(\"from the generator\")");
+            Assert.True(value.TryGetProperty("Value", out var text) && text.GetString() == "true", value.ToString());
+
+            // Going on, the compiler finishes and the session ends.
+            await _app.InvokeAsync("od.debug.continue");
+            JsonElement state = default;
+            for (int i = 0; i < 120; i++)
+            {
+                state = await _app.InvokeAsync("od.debug.service-info");
+                if (!state.GetProperty("isDebugging").GetBoolean())
+                    break;
+                await Task.Delay(500);
+            }
+            Assert.False(state.GetProperty("isDebugging").GetBoolean(), state.ToString());
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+            try { Directory.Delete(directory, recursive: true); } catch (IOException) { }
+        }
+    }
+
+    [Fact]
     public async Task FunctionBreakpoint_StopsWhenTheMethodIsEntered()
     {
         var program = ProgramPath;

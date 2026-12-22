@@ -53,7 +53,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			get {
 				switch (StartAction) {
 					case StartAction.Project:
-						return Project.OutputType == OutputType.Exe || Project.OutputType == OutputType.WinExe;
+						return Project.OutputType == OutputType.Exe || Project.OutputType == OutputType.WinExe || RoslynComponentProfile != null;
 					case StartAction.Program:
 						return StartProgram.Length > 0;
 					case StartAction.StartURL:
@@ -64,10 +64,41 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 		}
 		
+		/// <summary>
+		/// A library's <see cref="LaunchSettingsProfile.RoslynComponentCommandName"/> profile: starting the source generator or
+		/// analyzer project then runs the compiler on the profile's target project, with the component loaded into it.
+		/// Null for a program (it starts itself) and when the profile file is missing or not valid JSON.
+		/// </summary>
+		LaunchSettingsProfile RoslynComponentProfile {
+			get {
+				if (StartAction != StartAction.Project || Project.OutputType == OutputType.Exe || Project.OutputType == OutputType.WinExe)
+					return null;
+				try {
+					return LaunchSettingsProfile.LoadRoslynComponent(Project.Directory, Project.Preferences);
+				} catch (Exception ex) when (ex is ProjectStartException || ex is IOException || ex is UnauthorizedAccessException) {
+					return null;
+				}
+			}
+		}
+
+		/// <summary>
+		/// A Roslyn component asks MSBuild for its target project's compiler command line, which takes seconds: that runs off the
+		/// UI thread, and the compiler starts once it is known. Every other project starts as before.
+		/// </summary>
+		public override void Start(bool withDebugging)
+		{
+			if (RoslynComponentProfile is { } profile)
+				RoslynComponentLaunch.Start(Project, profile, withDebugging);
+			else
+				base.Start(withDebugging);
+		}
+
 		public override ProcessStartInfo CreateStartInfo()
 		{
 			switch (StartAction) {
 				case StartAction.Project:
+					if (RoslynComponentProfile is { } component)
+						return RoslynComponentLaunch.CreateStartInfoAsync(Project, component).GetAwaiter().GetResult();
 					var psi = CreateStartInfo(Project.OutputAssemblyFullPath, Project.Directory, StartWorkingDirectory, StartArguments);
 					UseRuntimeOfProjectSdk(Project, psi);
 					// dotnet run applies the project's launch profile; so does starting it here (the one the launch-target drop-down shows as selected).

@@ -637,6 +637,20 @@ Then query `TargetPath` again. Launch DAP with:
 Later, launch profiles should come from `launchSettings.json`, project
 properties, and CPS data, not from old `.csproj.user` Debug tab assumptions.
 
+
+### Source generators and analyzers (`DebugRoslynComponent`)
+
+A library whose `Properties/launchSettings.json` has a `DebugRoslynComponent` profile (Visual Studio's Roslyn Component
+template writes one) is startable: F5 compiles the profile's `targetProject` with the component loaded and stops at its
+breakpoints. `RoslynComponentLaunch` asks the selected SDK's MSBuild for the compiler command line
+(`-t:Compile -p:SkipCompilerExecution=true -p:ProvideCommandLineArgs=true -getItem:CscCommandLineArgs,VbcCommandLineArgs`,
+with `NonExistentFile` set so an up-to-date project still runs the compile target), writes it to
+`obj/opendevelop-roslyn-component.rsp` beside the target project, and starts that SDK's `Roslyn/bincore/csc.dll` (or
+`vbc.dll`) with `/noconfig @<rsp>` under its own dotnet. The query runs off the UI thread; a failure is printed to the Debug
+output. The compiler writes the target's `obj` output as a build would. `Project` profiles are read apart from these, so
+the launch-target drop-down and `dotnet run`'s choice are unchanged. `RoslynComponentLaunchTests` and
+`RoslynComponentProfile_StopsInTheSourceGenerator_WhileTheCompilerRunsIt` cover it.
+
 ## Migration phases
 
 ### Phase 1: backend skeleton

@@ -35,7 +35,12 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// <summary>The per-project preference naming the profile Run and Debug use.</summary>
 		public const string SelectedProfilePreferenceKey = "LaunchProfile";
 
+		/// <summary>The <c>commandName</c> of a profile that debugs a source generator or analyzer inside the compiler.</summary>
+		public const string RoslynComponentCommandName = "DebugRoslynComponent";
+
 		public string Name { get; private set; }
+		/// <summary>The project a <see cref="RoslynComponentCommandName"/> profile compiles (<c>targetProject</c>); empty for other kinds.</summary>
+		public string TargetProject { get; private set; }
 		public string CommandLineArgs { get; private set; }
 		public string WorkingDirectory { get; private set; }
 		public string ApplicationUrl { get; private set; }
@@ -90,6 +95,26 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// </summary>
 		public static IReadOnlyList<LaunchSettingsProfile> LoadAll(string projectDirectory)
 		{
+			return LoadOfKind(projectDirectory, "Project");
+		}
+
+		/// <summary>
+		/// The <see cref="RoslynComponentCommandName"/> profile Run and Debug use for a source generator or analyzer project: the one
+		/// the project's preferences select when it is of that kind, else the first; null when the file has none.
+		/// </summary>
+		public static LaunchSettingsProfile LoadRoslynComponent(string projectDirectory, ICSharpCode.Core.Properties preferences)
+		{
+			var profiles = LoadOfKind(projectDirectory, RoslynComponentCommandName);
+			string selected = preferences?.Get(SelectedProfilePreferenceKey, string.Empty);
+			foreach (var profile in profiles) {
+				if (string.Equals(profile.Name, selected, StringComparison.Ordinal))
+					return profile;
+			}
+			return profiles.Count > 0 ? profiles[0] : null;
+		}
+
+		static IReadOnlyList<LaunchSettingsProfile> LoadOfKind(string projectDirectory, string commandName)
+		{
 			var result = new List<LaunchSettingsProfile>();
 			string path = GetPath(projectDirectory);
 			if (!File.Exists(path))
@@ -111,7 +136,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				foreach (var profile in profiles.EnumerateObject()) {
 					if (profile.Value.ValueKind != JsonValueKind.Object)
 						continue;
-					if (!string.Equals(ReadString(profile.Value, "commandName"), "Project", StringComparison.OrdinalIgnoreCase))
+					if (!string.Equals(ReadString(profile.Value, "commandName"), commandName, StringComparison.OrdinalIgnoreCase))
 						continue;
 					var variables = new List<KeyValuePair<string, string>>();
 					if (profile.Value.TryGetProperty("environmentVariables", out var env) && env.ValueKind == JsonValueKind.Object) {
@@ -122,6 +147,7 @@ namespace ICSharpCode.SharpDevelop.Project
 					}
 					result.Add(new LaunchSettingsProfile {
 						Name = profile.Name,
+						TargetProject = ReadString(profile.Value, "targetProject"),
 						CommandLineArgs = ReadString(profile.Value, "commandLineArgs"),
 						WorkingDirectory = ReadString(profile.Value, "workingDirectory"),
 						ApplicationUrl = ReadString(profile.Value, "applicationUrl"),
