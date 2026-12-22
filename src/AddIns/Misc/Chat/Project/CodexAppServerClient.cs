@@ -50,13 +50,23 @@ internal sealed class CodexAppServerClient : AgentRpcClient
 		return RequestAsync("thread/read", new { threadId, includeTurns = true }, cancellationToken);
 	}
 
-	public Task<JsonElement> ResumeThreadAsync(string threadId, CancellationToken cancellationToken)
+	public Task<JsonElement> ResumeThreadAsync(string threadId, CancellationToken cancellationToken, ChatAgentSettingsForCodex? agent = null)
 	{
 		if (string.IsNullOrWhiteSpace(threadId))
 			throw new ArgumentException("A thread id is required.", nameof(threadId));
 		// Only thread metadata is needed before starting a turn; hydrating every historical
 		// turn would make resume of a long session needlessly slow.
-		return RequestAsync("thread/resume", new { threadId, excludeTurns = true }, cancellationToken);
+		var parameters = new Dictionary<string, object> { ["threadId"] = threadId, ["excludeTurns"] = true };
+		agent?.AddTo(parameters);
+		return RequestAsync("thread/resume", parameters, cancellationToken);
+	}
+
+	/// <summary>Starts a thread that is kept, in <paramref name="workingDirectory"/>. Codex saves it with its first turn.</summary>
+	public Task<JsonElement> StartThreadAsync(string workingDirectory, CancellationToken cancellationToken, ChatAgentSettingsForCodex? agent = null)
+	{
+		var parameters = new Dictionary<string, object> { ["cwd"] = workingDirectory };
+		agent?.AddTo(parameters);
+		return RequestAsync("thread/start", parameters, cancellationToken);
 	}
 
 	/// <param name="model">The model for this turn (and the thread's next ones); null to leave the thread's own.</param>
@@ -110,4 +120,31 @@ internal sealed class CodexAppServerClient : AgentRpcClient
 	/// <summary>Adds a message to the running turn; an error when that turn is not the active one any more.</summary>
 	public Task<JsonElement> SteerTurnAsync(string threadId, string turnId, string prompt, CancellationToken cancellationToken)
 		=> RequestAsync("turn/steer", new { threadId, input = new[] { new { type = "text", text = prompt } }, expectedTurnId = turnId }, cancellationToken);
+}
+
+/// <summary>
+/// What a thread gets from <see cref="ChatAgentContext"/>: developer instructions, and the IDE's MCP server in the thread's
+/// configuration. Both are given again on every resume, because the server's port changes from one run to the next.
+/// </summary>
+public sealed record ChatAgentSettingsForCodex(string? Instructions, string? McpUrl)
+{
+	internal void AddTo(Dictionary<string, object> parameters)
+	{
+		if (!string.IsNullOrWhiteSpace(Instructions))
+			parameters["developerInstructions"] = Instructions;
+		if (McpUrl != null)
+			parameters["config"] = new Dictionary<string, object> {
+				["mcp_servers"] = new Dictionary<string, object> {
+					[ChatAgentContext.ServerName] = new Dictionary<string, object> { ["url"] = McpUrl },
+				},
+			};
+	}
+
+	public static async Task<ChatAgentSettingsForCodex?> ReadAsync(CancellationToken cancellationToken)
+	{
+		if (ChatAgentContext.Current is not { } context)
+			return null;
+		var instructions = await context.GetInstructionsAsync(cancellationToken).ConfigureAwait(false);
+		return instructions == null && context.McpUrl == null ? null : new ChatAgentSettingsForCodex(instructions, context.McpUrl);
+	}
 }

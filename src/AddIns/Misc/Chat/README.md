@@ -163,6 +163,38 @@ in `~/.copilot/session-state`, which Copilot does not list.
 
 Permissions are only ever answered for the one request, never with an agent's "always allow".
 
+## Tools of other add-ins
+
+The window never calls a model itself: every agent is one of the CLIs. What the IDE or a Keystone Shell product knows reaches
+the agent in two ways, both offered by other add-ins through the brokered service `OpenDevelop.Chat.Tools` 1.0:
+
+- instructions, a few sentences on what the product does and what it shows now (the open capture, the selected container),
+  given to the agent when a conversation starts or goes on;
+- tools, served to the agent as the MCP server `opendevelop` over streamable HTTP on `127.0.0.1`, at a path with a random
+  secret, for as long as the IDE runs.
+
+```csharp
+public sealed record ChatTool(string Name, string Description, string InputSchema); // InputSchema: a JSON Schema object
+public sealed record ChatToolResult(string Text, bool IsError = false);
+
+public interface IChatToolSource
+{
+	Task<string?> GetInstructionsAsync(CancellationToken cancellationToken);
+	Task<IReadOnlyList<ChatTool>> GetToolsAsync(CancellationToken cancellationToken);
+	Task<ChatToolResult> CallToolAsync(string name, string arguments, CancellationToken cancellationToken); // arguments: JSON
+}
+```
+
+As with agents, the add-in has its own copy of the contract. ContainerManager and Profiler in opendevelop-addins offer it. The
+sources are read once, when the Chat window first opens; a tool name taken by an earlier source stays with it. A tool call
+that throws or takes over two minutes is answered as an error. The instructions also say which folder the agent works in: the
+solution's, or else the process's working folder unless that is a filesystem root or inside the application, or else
+`<local application data>/<product>/Chat`.
+
+Only Codex receives them so far (`developerInstructions` and `config.mcp_servers` of `thread/start` and `thread/resume`).
+Codex saves a thread with its first turn, so New starts a draft conversation in the window, under an id of its own; its first
+message starts the thread, and the window keeps the draft's id for this run of the IDE.
+
 ## OpenCode executable
 
 The provider uses `opencode session list --format json` and

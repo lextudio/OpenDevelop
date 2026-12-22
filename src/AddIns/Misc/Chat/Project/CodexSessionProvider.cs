@@ -11,9 +11,66 @@ using OpenDevelop.Chat.Sessions;
 
 namespace OpenDevelop.Chat.Providers;
 
-public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingSessionProvider, IChatInlineCompletionProvider, IChatTextProvider, IChatSteeringProvider, IChatModelProvider
+public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingSessionProvider, IChatInlineCompletionProvider, IChatTextProvider, IChatSteeringProvider, IChatModelProvider, IChatSessionCreator
 {
 	string? model;
+
+	// Codex saves a thread with its first turn, so a conversation started in the window has an id of its own until its first
+	// message starts the thread. The window keeps using that id; these map it to the thread for this process's lifetime.
+	const string DraftPrefix = "draft-";
+	readonly object draftGate = new();
+	readonly Dictionary<string, ChatSessionSummary> drafts = new(StringComparer.Ordinal);
+	readonly Dictionary<string, string> threads = new(StringComparer.Ordinal);
+
+	/// <summary>The thread a conversation of the window is; null for a draft whose first message has not been sent.</summary>
+	internal string? ThreadOf(string sessionId)
+	{
+		lock (draftGate) {
+			if (threads.TryGetValue(sessionId, out var thread))
+				return thread;
+			return drafts.ContainsKey(sessionId) ? null : sessionId;
+		}
+	}
+
+	/// <inheritdoc/>
+	public Task<ChatSessionSummary> CreateSessionAsync(string workspaceDirectory, CancellationToken cancellationToken = default)
+	{
+		if (string.IsNullOrWhiteSpace(workspaceDirectory))
+			throw new ArgumentException("A workspace directory is required.", nameof(workspaceDirectory));
+		var now = DateTimeOffset.Now;
+		var summary = new ChatSessionSummary(
+			new ChatSessionReference(ProviderId, DraftPrefix + Guid.NewGuid().ToString("N"), Path.GetFullPath(workspaceDirectory)),
+			"New conversation", now, now);
+		lock (draftGate)
+			drafts[summary.Reference.SessionId] = summary;
+		return Task.FromResult(summary);
+	}
+
+	/// <summary>The threads as the window knows them: a started draft under its own id, an unstarted one as it is.</summary>
+	internal IReadOnlyList<ChatSessionSummary> WithDrafts(IReadOnlyList<ChatSessionSummary> listed, ChatSessionQuery query)
+	{
+		lock (draftGate) {
+			if (drafts.Count == 0)
+				return listed;
+			var byThread = threads.ToDictionary(pair => pair.Value, pair => pair.Key, StringComparer.Ordinal);
+			var result = listed.Select(item => byThread.TryGetValue(item.Reference.SessionId, out var draft)
+				? item with { Reference = item.Reference with { SessionId = draft } }
+				: item).ToList();
+			string workspace = Path.GetFullPath(query.WorkspaceDirectory);
+			foreach (var (id, draft) in drafts) {
+				if (!threads.ContainsKey(id) && (query.AllProjects || string.Equals(draft.Reference.WorkspaceDirectory, workspace, StringComparison.Ordinal)))
+					result.Insert(0, draft);
+			}
+			return result;
+		}
+	}
+
+	/// <summary>Records that the draft <paramref name="draftId"/> is now the thread <paramref name="threadId"/>.</summary>
+	internal void Started(string draftId, string threadId)
+	{
+		lock (draftGate)
+			threads[draftId] = threadId;
+	}
 
 	/// <inheritdoc/>
 	public string? Model {
@@ -153,16 +210,21 @@ public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingS
 		await using var client = CodexAppServerClient.Start(executable, query.WorkspaceDirectory, processTimeout);
 		await client.InitializeAsync(cancellationToken).ConfigureAwait(false);
 		var result = await client.ListThreadsAsync(query, cancellationToken).ConfigureAwait(false);
-		return ParseThreadList(result, query.WorkspaceDirectory);
+		return WithDrafts(ParseThreadList(result, query.WorkspaceDirectory), query);
 	}
 
 	public async Task<ChatTranscript> LoadTranscriptAsync(ChatSessionReference session, CancellationToken cancellationToken = default)
 	{
 		ValidateSession(session);
+		if (ThreadOf(session.SessionId) is not { } thread) {
+			lock (draftGate)
+				return new ChatTranscript(drafts[session.SessionId], Array.Empty<ChatTranscriptMessage>());
+		}
 		await using var client = CodexAppServerClient.Start(executable, session.WorkspaceDirectory, processTimeout);
 		await client.InitializeAsync(cancellationToken).ConfigureAwait(false);
-		var result = await client.ReadThreadAsync(session.SessionId, cancellationToken).ConfigureAwait(false);
-		return ParseTranscript(result, session);
+		var result = await client.ReadThreadAsync(thread, cancellationToken).ConfigureAwait(false);
+		var transcript = ParseTranscript(result, session);
+		return thread == session.SessionId ? transcript : transcript with { Session = transcript.Session with { Reference = session } };
 	}
 
 	public async Task SendPromptAsync(ChatSessionReference session, string prompt, CancellationToken cancellationToken = default)
@@ -170,9 +232,10 @@ public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingS
 		ValidateSession(session);
 		if (string.IsNullOrWhiteSpace(prompt))
 			throw new ArgumentException("A prompt is required.", nameof(prompt));
+		string thread = ThreadOf(session.SessionId) ?? throw new NotSupportedException("A new conversation starts with a streamed reply.");
 		await ChatProcessRunner.RunAsync(
 			executable,
-			WithModel(new[] { "exec", "resume" }, new[] { "--json", session.SessionId, prompt }),
+			WithModel(new[] { "exec", "resume" }, new[] { "--json", thread, prompt }),
 			session.WorkspaceDirectory,
 			TimeSpan.FromMinutes(10),
 			cancellationToken).ConfigureAwait(false);
@@ -190,6 +253,8 @@ public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingS
 
 		await using var client = CodexAppServerClient.Start(executable, session.WorkspaceDirectory, processTimeout);
 		await client.InitializeAsync(cancellationToken).ConfigureAwait(false);
+		// Null until a draft's thread has been started below; notifications before that are not this conversation's.
+		string? threadId = ThreadOf(session.SessionId);
 
 		var channel = Channel.CreateUnbounded<ChatStreamEvent>(new UnboundedChannelOptions {
 			SingleReader = true,
@@ -197,7 +262,7 @@ public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingS
 		string? turnError = null;
 		void Handler(string method, JsonElement payload)
 		{
-			if (!MatchesThread(payload, session.SessionId))
+			if (threadId == null || !MatchesThread(payload, threadId))
 				return;
 			if (method == "turn/completed") {
 				if (payload.TryGetProperty("turn", out var turn) && GetProperty(turn, "error") is { ValueKind: JsonValueKind.Object } error)
@@ -217,7 +282,7 @@ public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingS
 
 		async Task<JsonElement> HandleServerRequestAsync(string method, JsonElement payload)
 		{
-			if (!MatchesThread(payload, session.SessionId))
+			if (threadId == null || !MatchesThread(payload, threadId))
 				throw new NotSupportedException("Codex requested an approval for another thread.");
 			var request = ParsePermissionRequest(method, payload);
 			if (request == null)
@@ -232,10 +297,18 @@ public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingS
 		RunningTurn? turnRunning = null;
 		try {
 			try {
-				await client.ResumeThreadAsync(session.SessionId, lifetime.Token).ConfigureAwait(false);
-				var started = await client.StartTurnAsync(session.SessionId, prompt, lifetime.Token, Model, Effort, Fast).ConfigureAwait(false);
+				var agent = await ChatAgentSettingsForCodex.ReadAsync(lifetime.Token).ConfigureAwait(false);
+				if (threadId == null) {
+					var thread = await client.StartThreadAsync(session.WorkspaceDirectory, lifetime.Token, agent).ConfigureAwait(false);
+					var id = GetString(GetProperty(thread, "thread"), "id") ?? throw new InvalidOperationException("Codex started no thread.");
+					Started(session.SessionId, id);
+					threadId = id;
+				} else {
+					await client.ResumeThreadAsync(threadId, lifetime.Token, agent).ConfigureAwait(false);
+				}
+				var started = await client.StartTurnAsync(threadId, prompt, lifetime.Token, Model, Effort, Fast).ConfigureAwait(false);
 				if (GetString(GetProperty(started, "turn"), "id") is { } turnId)
-					running = turnRunning = new RunningTurn(client, session.SessionId, turnId);
+					running = turnRunning = new RunningTurn(client, threadId, turnId);
 			} catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) {
 				throw new TimeoutException("Codex did not start the turn within 10 minutes.");
 			}
@@ -293,7 +366,7 @@ public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingS
 	public async Task<bool> SteerAsync(ChatSessionReference session, string prompt, CancellationToken cancellationToken = default)
 	{
 		ValidateSession(session);
-		if (Volatile.Read(ref running) is not { } turn || turn.ThreadId != session.SessionId)
+		if (Volatile.Read(ref running) is not { } turn || turn.ThreadId != ThreadOf(session.SessionId))
 			return false;
 		try {
 			await turn.Client.SteerTurnAsync(turn.ThreadId, turn.TurnId, prompt, cancellationToken).ConfigureAwait(false);
@@ -307,12 +380,13 @@ public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingS
 	public ChatSessionLaunchInfo CreateLaunchInfo(ChatSessionReference session)
 	{
 		ValidateSession(session);
+		string thread = ThreadOf(session.SessionId) ?? throw new InvalidOperationException("Send the conversation's first message before opening it in a terminal.");
 		return new ChatSessionLaunchInfo(
 			executable,
-			WithModel(new[] { "resume" }, new[] { "-C", session.WorkspaceDirectory, session.SessionId }),
+			WithModel(new[] { "resume" }, new[] { "-C", session.WorkspaceDirectory, thread }),
 			session.WorkspaceDirectory,
-			"Codex — " + session.SessionId,
-			"codex:" + session.SessionId);
+			"Codex — " + thread,
+			"codex:" + thread);
 	}
 
 	public ChatSessionLaunchInfo CreateNewSessionLaunchInfo(string workspaceDirectory)

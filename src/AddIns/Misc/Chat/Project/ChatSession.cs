@@ -115,6 +115,15 @@ public interface IChatSteeringProvider
 	Task<bool> SteerAsync(ChatSessionReference session, string prompt, CancellationToken cancellationToken = default);
 }
 
+/// <summary>
+/// A provider whose new conversations start in the Chat window rather than in a terminal: the window lists the new
+/// conversation at once, and its first message starts it.
+/// </summary>
+public interface IChatSessionCreator
+{
+	Task<ChatSessionSummary> CreateSessionAsync(string workspaceDirectory, CancellationToken cancellationToken = default);
+}
+
 public interface IChatSessionProvider
 {
 	string Id { get; }

@@ -239,6 +239,7 @@ public sealed class ChatToolWindow : ToolWindow, ISolutionEventsListener
 		await ChatAgents.LoadAsync(Extensibility, cancellationToken);
 		foreach (var (id, _) in ChatAgents.All)
 			registry.Register(ChatAgents.Create(id)!);
+		await ChatAgentContexts.EnsureAsync(Extensibility, GetWorkspaceDirectoryAsync, cancellationToken);
 		var model = new ChatSessionBrowserViewModel(
 			registry,
 			text => _ = Extensibility.Shell().SetClipboardTextAsync(text, CancellationToken.None),
@@ -310,12 +311,40 @@ public sealed class ChatToolWindow : ToolWindow, ISolutionEventsListener
 		return folder;
 	}
 
-	/// <summary>The open solution's folder, else the add-in host's current directory.</summary>
+	/// <summary>
+	/// The open solution's folder, else the add-in host's current directory. A host started from the Finder or a desktop
+	/// shortcut runs in the file system's root, which is no place for an agent: then the product's own folder for Chat
+	/// (<c>~/Library/Application Support/&lt;product&gt;/Chat</c> on macOS) takes its place.
+	/// </summary>
 	async Task<string> GetWorkspaceDirectoryAsync(CancellationToken cancellationToken)
 	{
 		var solution = await Extensibility.Workspaces().GetSolutionAsync(cancellationToken);
 		var directory = solution == null ? null : Path.GetDirectoryName(solution.Path);
-		return string.IsNullOrWhiteSpace(directory) ? Environment.CurrentDirectory : directory;
+		if (!string.IsNullOrWhiteSpace(directory))
+			return directory;
+		string current = Environment.CurrentDirectory;
+		if (!string.Equals(Path.GetPathRoot(current), current, StringComparison.Ordinal) && !IsInsideApplication(current))
+			return current;
+		var product = await Extensibility.Shell().GetProductInfoAsync(cancellationToken);
+		string own = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), product.Name, "Chat");
+		Directory.CreateDirectory(own);
+		return own;
+	}
+
+	/// <summary>
+	/// Whether <paramref name="directory"/> is in the installed application: its macOS bundle (where a packaged product starts in
+	/// <c>Contents/Resources</c>), or the folder above the add-in host's own.
+	/// </summary>
+	static bool IsInsideApplication(string directory)
+	{
+		string host = AppContext.BaseDirectory;
+		int bundle = host.IndexOf(".app" + Path.DirectorySeparatorChar, StringComparison.Ordinal);
+		string application = bundle > 0
+			? host[..(bundle + 4)]
+			: Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(host)) ?? host;
+		string full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory));
+		return full.Equals(application, StringComparison.Ordinal)
+			|| full.StartsWith(application + Path.DirectorySeparatorChar, StringComparison.Ordinal);
 	}
 
 	Task ISolutionEventsListener.OpenedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => FollowSolutionAsync(cancellationToken);
@@ -363,5 +392,55 @@ public sealed class ChatToolWindow : ToolWindow, ISolutionEventsListener
 			?? throw new InvalidOperationException("The Chat view's XAML is not embedded.");
 		using var reader = new StreamReader(stream);
 		return reader.ReadToEnd();
+	}
+}
+
+/// <summary>Sets <see cref="ChatAgentContext.Current"/> once for the add-in host: the product's name and the extensions' tools.</summary>
+static class ChatAgentContexts
+{
+	static readonly SemaphoreSlim gate = new(1, 1);
+	static ChatToolServer? server;
+
+	public static async Task EnsureAsync(OpenDevelopExtensibility extensibility, Func<CancellationToken, Task<string>> workspace, CancellationToken cancellationToken)
+	{
+		await gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+		try {
+			if (ChatAgentContext.Current != null)
+				return;
+			IReadOnlyList<IChatToolSource> sources = Array.Empty<IChatToolSource>();
+			try {
+				sources = (await extensibility.Services().GetServicesAsync<IChatToolSource>(
+					ChatToolSources.ServiceName, ChatToolSources.ServiceVersion, cancellationToken).ConfigureAwait(false)).ToList();
+			} catch (Exception ex) {
+				Console.Error.WriteLine("Chat tools of other extensions: " + ex.Message);
+			}
+			if (sources.Count > 0)
+				server = ChatToolServer.Start(sources);
+			var product = await extensibility.Shell().GetProductInfoAsync(cancellationToken).ConfigureAwait(false);
+			ChatAgentContext.Current = new ChatAgentContext(
+				token => InstructionsAsync(product.Name, sources, workspace, token),
+				server?.Url);
+		} finally {
+			gate.Release();
+		}
+	}
+
+	static async Task<string?> InstructionsAsync(string product, IReadOnlyList<IChatToolSource> sources, Func<CancellationToken, Task<string>> workspace, CancellationToken cancellationToken)
+	{
+		var text = new System.Text.StringBuilder();
+		text.Append("You are running inside ").Append(product).Append(", and the user talks to you from its Chat window. ")
+			.Append("Your working folder is ").Append(await workspace(cancellationToken).ConfigureAwait(false)).Append('.');
+		if (sources.Count > 0)
+			text.Append(" The MCP server '").Append(ChatAgentContext.ServerName).Append("' has tools that act on what ").Append(product)
+				.Append(" shows; use them for questions about it before anything else.");
+		foreach (var source in sources) {
+			try {
+				if (await source.GetInstructionsAsync(cancellationToken).ConfigureAwait(false) is { Length: > 0 } more)
+					text.AppendLine().AppendLine().Append(more);
+			} catch (Exception ex) when (!cancellationToken.IsCancellationRequested) {
+				Console.Error.WriteLine("Chat instructions of an extension: " + ex.Message);
+			}
+		}
+		return text.ToString();
 	}
 }

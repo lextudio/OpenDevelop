@@ -26,6 +26,7 @@
     <Compile Include="..\Project\AcpClient.cs" Link="Chat\AcpClient.cs" />
     <Compile Include="..\Project\AcpSessionProvider.cs" Link="Chat\AcpSessionProvider.cs" />
     <Compile Include="..\Project\ChatAgentSource.cs" Link="Chat\ChatAgentSource.cs" />
+    <Compile Include="..\Project\ChatTools.cs" Link="Chat\ChatTools.cs" />
     <Compile Include="..\Project\CodexSessionProvider.cs" Link="Chat\CodexSessionProvider.cs" />
     <Compile Include="..\Project\InlineCompletionPrompt.cs" Link="Chat\InlineCompletionPrompt.cs" />
     <Compile Include="..\Project\ChatExecutableLocator.cs" Link="Chat\ChatExecutableLocator.cs" />
