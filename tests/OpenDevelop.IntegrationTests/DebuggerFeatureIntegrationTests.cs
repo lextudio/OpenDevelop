@@ -466,6 +466,57 @@ public sealed class DebuggerFeatureIntegrationTests
     }
 
     [Fact]
+    public async Task FlaggedThreads_StayFlagged_AndCanBeShownAlone()
+    {
+        try
+        {
+            await StartAtAsync("finish.Set();");
+            var threads = await PadItemsAsync("ThreadsPad");
+            int[] workers = threads.Where(t => t.GetProperty("Name").GetString()!.StartsWith("worker ")).Select(t => t.GetProperty("ID").GetInt32()).Order().ToArray();
+            Assert.Equal(2, workers.Length);
+            Assert.All(threads, t => Assert.False(t.GetProperty("IsFlagged").GetBoolean()));
+
+            async Task ChooseAsync(int thread, string entry)
+            {
+                var menu = await _app.InvokeAsync("od.debug.context-menu", "ThreadsPad", thread.ToString(), entry);
+                Assert.True(menu.GetProperty("success").GetBoolean(), menu.ToString());
+            }
+            async Task<int[]> FlaggedAsync() => (await PadItemsAsync("ThreadsPad")).Where(t => t.GetProperty("IsFlagged").GetBoolean()).Select(t => t.GetProperty("ID").GetInt32()).Order().ToArray();
+            static int[] Ids(System.Text.Json.JsonElement result) => result.GetProperty("items").EnumerateArray().Select(t => t.GetProperty("ID").GetInt32()).Order().ToArray();
+
+            // Flag both workers from the context menu, then take one flag away again.
+            await ChooseAsync(workers[0], "Flag");
+            await ChooseAsync(workers[1], "Flag");
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (await FlaggedAsync()).SequenceEqual(workers), TimeSpan.FromSeconds(10)), "The workers are not flagged.");
+            await ChooseAsync(workers[1], "Unflag");
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (await FlaggedAsync()).SequenceEqual(new[] { workers[0] }), TimeSpan.FromSeconds(10)), "The flag stayed.");
+
+            // Show Flagged Threads Only lists the flagged worker alone, and every thread again once it is cleared.
+            var only = await _app.InvokeAsync("od.debug.threads-pad.flagged-only", true);
+            Assert.Equal(new[] { workers[0] }, Ids(only));
+            var all = await _app.InvokeAsync("od.debug.threads-pad.flagged-only", false);
+            Assert.Equal(threads.Length, Ids(all).Length);
+
+            // A flag stays when the program stops again: the main thread's, which goes on after the step.
+            int main = (await PadItemsAsync("ParallelStacksPad")).Single(b => b.GetProperty("Current").GetString() != null).GetProperty("Threads")[0].GetInt32();
+            await ChooseAsync(main, "Flag");
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (await FlaggedAsync()).Contains(main), TimeSpan.FromSeconds(10)), "The main thread is not flagged.");
+            await _app.InvokeAsync("od.debug.step-over");
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                (await _app.InvokeAsync("od.debug.location")).GetProperty("currentLine").GetInt32() == FindLine(ProgramPath, "finish.Set();") + 1, TimeSpan.FromSeconds(10)),
+                "The step did not stop.");
+            var flagged = await FlaggedAsync();
+            Assert.Contains(main, flagged);
+            Assert.DoesNotContain(workers[1], flagged);
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.threads-pad.flagged-only", false);
+            await _app.InvokeAsync("od.debug.stop");
+        }
+    }
+
+    [Fact]
     public async Task Restart_KeepsTheSessionRunning()
     {
         var program = ProgramPath;

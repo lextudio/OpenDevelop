@@ -60,6 +60,8 @@ namespace Debugger.AddIn
 		internal static CommandPlacement ThreadMenu { get; } = CommandPlacement.ContextMenu("Debugger.Threads.Thread");
 		/// <summary>The Threads pad's context menu when every selected thread is frozen.</summary>
 		internal static CommandPlacement FrozenThreadMenu { get; } = CommandPlacement.ContextMenu("Debugger.Threads.FrozenThread");
+		/// <summary>The Threads pad's context menu when the adapter cannot freeze threads.</summary>
+		internal static CommandPlacement UnfreezableThreadMenu { get; } = CommandPlacement.ContextMenu("Debugger.Threads.UnfreezableThread");
 		/// <summary>The context menu of a value whose evaluation failed.</summary>
 		internal static CommandPlacement ErrorNodeMenu { get; } = CommandPlacement.ContextMenu("Debugger.Tooltips.ErrorNode");
 		/// <summary>The Watch pad's toolbar.</summary>

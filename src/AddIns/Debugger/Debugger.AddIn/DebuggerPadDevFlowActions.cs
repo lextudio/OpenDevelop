@@ -270,6 +270,10 @@ namespace Debugger.AddIn
 			return JsonSerializer.Serialize(new { success = choose.Length == 0 || chosen != null, items = entries.Select(e => e.Header?.ToString()).ToArray() });
 		}
 
+		[DevFlowAction("od.debug.threads-pad.flagged-only", Description = "Check or clear Show Flagged Threads Only in the Threads window, as a click does; returns the threads it then lists")]
+		public static async Task<string> ShowFlaggedThreadsOnlyAsync(bool flaggedOnly)
+			=> JsonSerializer.Serialize(new { success = true, items = await ThreadsPadViewModel.Instance.ShowFlaggedOnlyAsync(flaggedOnly) });
+
 		[DevFlowAction("od.debug.switch-thread", Description = "Double-click a thread in the Threads window; or, with a frame's text, that frame of the thread in the Parallel Stacks window")]
 		public static async Task<string> SwitchThreadAsync(int threadId, string frame = "")
 			=> JsonSerializer.Serialize(new { success = frame.Length == 0 ? await ThreadsPadViewModel.Instance.SwitchToAsync(threadId) : await ParallelStacksPadViewModel.Instance.OpenAsync(threadId, frame) });

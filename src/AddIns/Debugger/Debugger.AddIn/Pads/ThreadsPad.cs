@@ -16,6 +16,7 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -49,9 +50,25 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		public bool IsFrozen { get; }
 		public string Frozen => IsFrozen ? StringParser.Parse("${res:Global.Yes}") : string.Empty;
 
-		public ThreadItem(DapThreadInfo thread, bool isFrozen)
+		readonly Action<ThreadItem, bool> flagChanged;
+		bool isFlagged;
+
+		/// <summary>Whether the user flagged the thread, to find it again; the Flag column's check box.</summary>
+		public bool IsFlagged {
+			get => isFlagged;
+			set {
+				if (isFlagged == value)
+					return;
+				isFlagged = value;
+				flagChanged?.Invoke(this, value);
+			}
+		}
+
+		public ThreadItem(DapThreadInfo thread, bool isFrozen, bool isFlagged = false, Action<ThreadItem, bool> flagChanged = null)
 		{
 			this.IsFrozen = isFrozen;
+			this.isFlagged = isFlagged;
+			this.flagChanged = flagChanged;
 			this.Thread = thread;
 			this.ID = thread.Id;
 			this.Name = thread.Name;

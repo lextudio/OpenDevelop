@@ -236,6 +236,9 @@ These use extensions of SharpDbg; the IDE offers each only when the adapter repo
   program stops, and its value ends in ` {$1}`, which is how the IDE knows to offer *Delete Object ID*. Only objects have an identity, not structs.
 - **Frozen threads** (`supportsFreezeThreads`). *Freeze* and *Thaw* in the Threads window send `setThreadsFrozen`; a frozen thread stays suspended
   while the others run. A step of a frozen thread is refused, with the adapter's message in the Debug output.
+- **Flagged threads** (IDE-only, no adapter request). The Flag column's check box, or *Flag* and *Unflag* in the Threads window's context
+  menu, marks threads to find them again; *Show Flagged Threads Only* lists only those. Flags belong to the session (a new one starts with
+  none) and stay across stops while the thread lives. Adapters without `supportsFreezeThreads` get a menu with only *Flag* and *Unflag*.
 - **Switching threads.** `WindowsDebugger.SwitchToThreadAsync` makes a thread the one the windows show and the steps go on in.
 - **Parallel Stacks** (`ParallelStackNode.Build`) merges the stacks of all threads from the outermost call on; `ParallelStacksPanel` lays them
   out. It asks for every thread's stack, so it refreshes only while it is seen.
@@ -278,7 +281,7 @@ These use extensions of SharpDbg; the IDE offers each only when the adapter repo
   *Toggle Breakpoint* needs an open source editor, as the command does; the margin does not. An adapter without `supportsInstructionBreakpoints` offers no such breakpoints.
 
 Tests: `ParallelStacksTests`, and `MemoryRowTests`, `MemoryAndRegisters_ShowTheProgramsState_AndMemoryCanBeChanged`, `ReturnValueAndObjectId_ShowInTheLocalsWindow`,
-`ParallelStacks_GroupThreads_AndAThreadCanBeFrozenAndSwitchedTo`, `ParallelWatch_EvaluatesInEveryCallOfTheCurrentMethod`,
+`ParallelStacks_GroupThreads_AndAThreadCanBeFrozenAndSwitchedTo`, `FlaggedThreads_StayFlagged_AndCanBeShownAlone`, `ParallelWatch_EvaluatesInEveryCallOfTheCurrentMethod`,
 `Disassembly_ShowsTheMethodOfTheSelectedFrame_WithItsSource`, `Disassembly_StepsByInstruction_AndStopsAtABreakpointOnOne` and `VisualBasicProgram_EvaluatesVisualBasicExpressions` in the IDE.
 
 ## Values and unreachable code in the editor

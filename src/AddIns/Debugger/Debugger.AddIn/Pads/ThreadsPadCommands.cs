@@ -40,6 +40,34 @@ namespace Debugger.AddIn
 				? DebuggerExtension.OnMainThread(() => pad.SetSelectedThreadsFrozenAsync(true).FireAndForget()) : Task.CompletedTask;
 	}
 
+	/// <summary>Flags the threads selected in the Threads pad, to find them again.</summary>
+	[Contribution]
+	public sealed class FlagThreadsCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.Threads.Flag}") {
+			Placements = [DebuggerExtension.ThreadMenu, DebuggerExtension.FrozenThreadMenu, DebuggerExtension.UnfreezableThreadMenu],
+			Order = 20,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> SDExtensibilityHost.CallerOf(context) is ThreadsPadViewModel pad
+				? DebuggerExtension.OnMainThread(() => pad.SetSelectedThreadsFlaggedAsync(true).FireAndForget()) : Task.CompletedTask;
+	}
+
+	/// <summary>Takes the flags of the threads selected in the Threads pad away.</summary>
+	[Contribution]
+	public sealed class UnflagThreadsCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.Threads.Unflag}") {
+			Placements = [DebuggerExtension.ThreadMenu, DebuggerExtension.FrozenThreadMenu, DebuggerExtension.UnfreezableThreadMenu],
+			Order = 30,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> SDExtensibilityHost.CallerOf(context) is ThreadsPadViewModel pad
+				? DebuggerExtension.OnMainThread(() => pad.SetSelectedThreadsFlaggedAsync(false).FireAndForget()) : Task.CompletedTask;
+	}
+
 	/// <summary>Lets the frozen threads selected in the Threads pad run again.</summary>
 	[Contribution]
 	public sealed class ThawThreadsCommand : Command

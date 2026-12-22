@@ -168,6 +168,13 @@
 	</GridView>
 
 	<GridView x:Key="threadsGridView" AllowsColumnReorder="False">
+		<GridViewColumn Header="{od:Localize MainWindow.Windows.Debug.Threads.Flagged}" Width="50">
+			<GridViewColumn.CellTemplate>
+				<DataTemplate>
+					<CheckBox IsChecked="{Binding IsFlagged, Mode=TwoWay}" HorizontalAlignment="Center"/>
+				</DataTemplate>
+			</GridViewColumn.CellTemplate>
+		</GridViewColumn>
 		<GridViewColumn Header="{od:Localize Global.ID}" Width="100" DisplayMemberBinding="{Binding ID}"/>
 		<GridViewColumn Header="{od:Localize Global.Name}" Width="300" DisplayMemberBinding="{Binding Name}"/>
 		<GridViewColumn Header="{od:Localize MainWindow.Windows.Debug.Threads.Priority}" Width="120" DisplayMemberBinding="{Binding Priority}"/>
