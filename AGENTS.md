@@ -325,7 +325,7 @@ One workflow, `.github/workflows/ci.yml`, driven by `.github/ci/test-plan.json`;
 unit (`windows` = windows-x64 with ARM64, `macos`, `linux-x64`, `linux-arm64`), so a unit's lanes wait only for its own build;
 the UI prefixes their names with the unit (`Windows / Build (windows-x64)`). `doc/technotes/ci-test-plan.md` explains the shape. Job names: `Plan`, `Build (<platform>)`, `microsoft-designer (windows-x64)` (the WPF Gallery corpus on the Microsoft WPF host; the WinUI lanes moved with the WinUI designer to `../opendevelop-addins`),
 `Release grade`, and per platform the test jobs its lanes are grouped into: `fast (<platform>)` (unit and unstable lanes), `stable (<platform>)` and `stable-2 (<platform>)` (the two halves of `integration-stable`) and
-`designer (<platform>)` on Windows, Linux and macOS (plus `designer-2`, the web debugging lane, on Windows only; a lane's `jobOn` picks a different job per platform), `mobile-android (linux-x64)`, and `mobile-ios (macos-arm64)` on its
+`designer (<platform>)` on Windows, Linux and macOS (plus `designer-2`, the web and debugger journeys, on Windows only; a lane's `jobOn` picks a different job per platform), `mobile-android (linux-x64)`, and `mobile-ios (macos-arm64)` on its
 own. macOS once ran every lane in one `singleJob` job, which timed out, so it is split like the others. The Simulator lane is
 `standalone` because its xcode-27 image, SDK 11 and booted simulator must not share the GUI lanes' machine.
 A lane's `job` in `test-plan.json` decides the grouping; do not add a lane as a job of its own just to parallelise

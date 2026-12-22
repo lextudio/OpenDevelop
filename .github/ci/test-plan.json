@@ -116,13 +116,21 @@
       "needsNuGetCache": true,
       "note": "The script and web debugging journeys (Node, TypeScript, browser page, Blazor), moved out of integration-stable on 2026-12-05: on Windows the stable job was among the longest of the run (about 50 minutes of tests), and these entries took 9.5 and 7.7 minutes there on Windows ARM64 (run 47501451095, both failing, observe). They join the job with the most room on each platform: 'designer-2' on Windows, which held the GTK journeys until they moved to the opendevelop-addins repository, and 'designer' on macOS and Linux (about 10). The lane runs after the designer lanes of that job, so a leftover browser or IDE window cannot sit in front of a designer drag."
     },
+    "integration-debugger": {
+      "job": "fast",
+      "jobOn": { "windows-x64": "designer-2", "windows-arm64": "designer-2" },
+      "timeoutMinutes": 60,
+      "entryTimeoutMinutes": 30,
+      "needsNuGetCache": true,
+      "note": "The two debugger journey classes, moved out of integration-unstable (job 'fast') on 2026-12-22. Both had grown (37 and 43 cases at 20-30 s each, on this Mac too) beyond the 80 and 309 seconds the plan still recorded: on Windows they took 777-797 s and 1165-1166 s in runs 50932179255 and 50954897236, inside their 15- and 20-minute budgets by little, and runs 50977446898 and 50995110671 killed both at those budgets while their journeys were still finishing one after another (the app log shows no stall). The fast job took 55 minutes there, while 'designer-2' (the web debugging journeys) took 10-12, so on Windows the lane joins 'designer-2', after integration-web; elsewhere it stays in 'fast'. Its entries keep their own statuses."
+    },
     "integration-unstable": {
       "job": "fast",
       "timeoutMinutes": 60,
       "entryTimeoutMinutes": 5,
       "needsNuGetCache": true,
       "allowAllFailures": true,
-      "note": "Entries with known hosted failures or under investigation: macOS Terminal pointer input and debugger-journeys on Windows ARM64 (one flaky stop, fixed in c7497292df, awaiting a second green run). base-tests-arm, add-reference-journey and debugger-feature-journeys are required on every platform since 2026-10-28 but stay here for now: moving them into integration-stable would lengthen a lane with a 55-minute timeout that nobody has re-measured, and a full run is not due yet. Plan order runs the required entries first, then Hot Reload; keep any entry that can hang for tens of minutes after the required ones. It is the last lane of the shared fast job, so its pointer journeys run after the other lanes of that job: a leftover IDE window from an observe entry must not sit in front of a designer drag."
+      "note": "Entries with known hosted failures or under investigation: macOS Terminal pointer input. The debugger journeys moved to integration-debugger on 2026-12-22. base-tests-arm and add-reference-journey are required on every platform since 2026-10-28 but stay here for now: moving them into integration-stable would lengthen a lane with a 55-minute timeout that nobody has re-measured, and a full run is not due yet. Plan order runs the required entries first, then Hot Reload; keep any entry that can hang for tens of minutes after the required ones. It is the last lane of the shared fast job, so its pointer journeys run after the other lanes of that job: a leftover IDE window from an observe entry must not sit in front of a designer drag."
     },
     "integration-microsoft-designer": {
       "job": "microsoft-designer",
@@ -1112,9 +1120,9 @@
     {
       "id": "debugger-journeys",
       "batch": 4,
-      "lane": "integration-unstable",
-      "measuredSeconds": 80,
-      "timeoutMinutes": 15,
+      "lane": "integration-debugger",
+      "measuredSeconds": 900,
+      "timeoutMinutes": 25,
       "kind": "xunit-exe",
       "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
       "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
@@ -1127,9 +1135,9 @@
     {
       "id": "debugger-feature-journeys",
       "batch": 4,
-      "lane": "integration-unstable",
-      "measuredSeconds": 309,
-      "timeoutMinutes": 20,
+      "lane": "integration-debugger",
+      "measuredSeconds": 1300,
+      "timeoutMinutes": 30,
       "kind": "xunit-exe",
       "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
       "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",

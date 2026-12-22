@@ -543,13 +543,18 @@ available, but no platform names it.
   the results are recorded above), and the lane has no `allowAllFailures`. `new-project-dialog-macos` joined later: it
   failed on the hosted runner until `cc569fd5a8` and moved here after two green runs. `add-reference-journey` is `required` on
   all three platforms since 2026-10-28 but still runs in `integration-unstable` (see below and "Focus mode").
-* `integration-unstable` holds entries with known hosted failures or under investigation: the macOS Terminal pad (pointer
-  input) and `debugger-journeys` on Windows ARM64. Some of its entries are `required` where they pass: the debugger
-  classes and WPF Hot Reload on macOS ARM64 and Windows x64, and `base-tests-arm`, `add-reference-journey` and
-  `debugger-feature-journeys` on every platform. Those last three would belong in `integration-stable` under the rule below,
-  but stay until a full run has re-measured that lane (55-minute timeout) with them added.
+* `integration-unstable` holds entries with known hosted failures or under investigation, such as the macOS Terminal pad
+  (pointer input). Some of its entries are `required` where they pass: WPF Hot Reload on macOS ARM64 and Windows x64, and
+  `base-tests-arm` and `add-reference-journey` on every platform. Those last two would belong in `integration-stable` under
+  the rule below, but stay until a full run has re-measured that lane (55-minute timeout) with them added.
   Entries run in plan order, and Hot Reload is last so a hang there cannot hide the others. Move an entry to
   `integration-stable` under the same two-run rule.
+* `integration-debugger` holds the two debugger journey classes (`debugger-journeys`, `debugger-feature-journeys`). They
+  left `integration-unstable` on 2026-12-22 when both outgrew their 15- and 20-minute budgets on Windows: the classes had
+  grown to 37 and 43 cases at 20-30 s each, and runs 50977446898 and 50995110671 killed them while they were still
+  finishing journeys. Their budgets are now 25 and 30 minutes, and on Windows the lane runs in `designer-2` (after
+  `integration-web`, about 10 minutes there) instead of lengthening `fast`, which already took 55 minutes; elsewhere it
+  stays in `fast`.
 * `integration-designer` holds every designer journey (LibreWPF editing and property editors, LibreWinForms, MewUI and
   both GTK entries) and installs the GTK runtime (`needsGtk`, 3.5 minutes on Windows). Entries in a lane run one after
   another, so the LibreWPF journeys that edit `src/Samples` in place still never share the sample with a running test.
