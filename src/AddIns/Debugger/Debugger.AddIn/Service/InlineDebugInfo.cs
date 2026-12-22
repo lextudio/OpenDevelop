@@ -1,5 +1,6 @@
 // Copyright (c) 2026 LeXtudio Inc.
 // SPDX-License-Identifier: MIT
+using ICSharpCode.Core.Presentation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -177,7 +178,7 @@ namespace Debugger.AddIn.Service
 			view = target;
 			var document = view.Document;
 			foreach (var line in texts.GroupBy(t => t.Line)) {
-				var label = new TextBlock { FontStyle = FontStyles.Italic, Foreground = SystemColors.GrayTextBrush, IsHitTestVisible = false, TextTrimming = TextTrimming.CharacterEllipsis };
+				var label = new TextBlock { FontStyle = FontStyles.Italic, Foreground = ThemeBrush.Get(SystemColors.GrayTextBrushKey), IsHitTestVisible = false, TextTrimming = TextTrimming.CharacterEllipsis };
 				var item = new LineValues { Label = label, Anchor = document.CreateAnchor(document.GetLineByNumber(line.Key).Offset) };
 				foreach (var (_, text, hasChanged) in line) {
 					if (label.Inlines.Count > 0)

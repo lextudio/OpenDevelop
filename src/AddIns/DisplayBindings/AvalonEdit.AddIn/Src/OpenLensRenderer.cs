@@ -733,21 +733,25 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				}
 
 				var item = items[i];
-				// A provider that knows an icon for its item (e.g. the test lens's pass/fail status)
-				// renders icon-only, with the title as tooltip; others keep the plain title text.
+				string tooltip = string.IsNullOrEmpty(item.Presentation.Tooltip) ? null : item.Presentation.Tooltip;
+				// The icon goes before the title. An item without a title (the test lens's pass/fail status) shows the
+				// icon alone, and its tooltip says what it means.
 				if (item.Presentation.IconKey != null) {
 					var icon = LoadIcon(item.Presentation.IconKey);
 					if (icon != null) {
-						icon.ToolTip = item.Presentation.Title;
+						bool hasTitle = !string.IsNullOrWhiteSpace(item.Presentation.Title);
+						icon.ToolTip = tooltip ?? item.Presentation.Title;
 						System.Windows.Automation.AutomationProperties.SetAutomationId(icon, OpenLensRowAutomationId(fileName));
-						System.Windows.Automation.AutomationProperties.SetName(icon, item.Presentation.Title);
+						System.Windows.Automation.AutomationProperties.SetName(icon, hasTitle ? item.Presentation.Title : tooltip ?? string.Empty);
 						if (item.Command != null) {
 							icon.Cursor = Cursors.Hand;
 							var command = item.Command;
 							RunOnClick(icon, () => ExecuteCommand(command, panel));
 						}
 						panel.Children.Add(icon);
-						continue;
+						if (!hasTitle)
+							continue;
+						icon.Margin = new Thickness(0, 0, 3, 0);
 					}
 				}
 
@@ -765,6 +769,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				// where some earlier test had left another C# file open.
 				var block = new TextBlock {
 					Text = item.Presentation.Title,
+					ToolTip = tooltip,
 					FontSize = ((double)textView.GetValue(TextBlock.FontSizeProperty)) * 0.85,
 					Foreground = Brushes.Gray,
 					VerticalAlignment = VerticalAlignment.Center,

@@ -19,16 +19,11 @@
 		
 		<!-- Header -->
 		<Border x:Name="Header" Grid.Row="0" Grid.Column="0" Padding="4" BorderThickness="1 1 1 0"
-		        BorderBrush="{StaticResource OuterBorderBrush}" HorizontalAlignment="Left">
-			<Border.Background>
-				<LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-					<GradientStop Color="#D6E9FF" Offset="0"/>
-					<GradientStop Color="#A3CEFF" Offset="0.5"/>
-				</LinearGradientBrush>
-			</Border.Background>
+		        BorderBrush="{StaticResource OuterBorderBrush}" HorizontalAlignment="Left"
+		        Background="{DynamicResource InfoBarBackground}">
 			<StackPanel Orientation="Horizontal">
 				<Image Source="{Binding Image}"></Image>
-				<TextBlock Text="{Binding Title}"></TextBlock>
+				<TextBlock Text="{Binding Title}" Foreground="{DynamicResource Foreground}"></TextBlock>
 			</StackPanel>
 		</Border>
 		
@@ -41,7 +36,7 @@
 							<HierarchicalDataTemplate ItemsSource="{Binding ChildActions}">
 								<DockPanel HorizontalAlignment="Stretch" LastChildFill="True">
 									<Image Source="{Binding Image}" Margin="3 2 4 2" DockPanel.Dock="Left" />
-									<TextBlock Text="{Binding Comment}" Foreground="Gray" TextAlignment="Right" DockPanel.Dock="Right"/>
+									<TextBlock Text="{Binding Comment}" Foreground="{DynamicResource MutedForeground}" TextAlignment="Right" DockPanel.Dock="Right"/>
 									<TextBlock Text="{Binding Name}" Margin="0 2 20 2" />
 								</DockPanel>
 							</HierarchicalDataTemplate>

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 LeXtudio Inc.
 // SPDX-License-Identifier: MIT
+using ICSharpCode.Core.Presentation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -104,8 +105,8 @@ namespace Debugger.AddIn.Service
 			var popup = new Popup {
 				StaysOpen = true, AllowsTransparency = false,
 				Child = new Border {
-					BorderBrush = SystemColors.ActiveBorderBrush, BorderThickness = new Thickness(1),
-					Background = SystemColors.WindowBrush, Child = panel,
+					BorderBrush = ThemeBrush.Get(SystemColors.ActiveBorderBrushKey), BorderThickness = new Thickness(1),
+					Background = ThemeBrush.Get(SystemColors.WindowBrushKey), Child = panel,
 				},
 			};
 			popup.KeyDown += (_, e) => { if (e.Key == Key.Escape) Close(); };

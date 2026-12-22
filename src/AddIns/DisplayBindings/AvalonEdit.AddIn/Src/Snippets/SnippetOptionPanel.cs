@@ -16,6 +16,7 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
+using ICSharpCode.Core.Presentation;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -106,11 +107,11 @@ namespace ICSharpCode.AvalonEdit.AddIn.Snippets
 			if (snippet != null) {
 				snippetTextBox.Text = snippet.Text;
 				snippetTextBox.IsReadOnly = false;
-				snippetTextBox.Background = SystemColors.WindowBrush;
+				snippetTextBox.Background = ThemeBrush.Get(SystemColors.WindowBrushKey);
 			} else {
 				snippetTextBox.Text = null;
 				snippetTextBox.IsReadOnly = true;
-				snippetTextBox.Background = SystemColors.ControlBrush;
+				snippetTextBox.Background = ThemeBrush.Get(SystemColors.ControlBrushKey);
 			}
 		}
 		

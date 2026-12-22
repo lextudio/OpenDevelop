@@ -64,6 +64,60 @@ public sealed class ThemeControlTemplateTests
 			setter => (string?)setter.Attribute("Property") == "Foreground" && setter.Attribute("TargetName") == null));
 	}
 
+	[Theory]
+	[InlineData("Light")]
+	[InlineData("Dark")]
+	public void ToolBarComboBoxesUseTheThemesComboBox(string theme)
+	{
+		Assert.Matches(@"x:Key=""\{x:Static ToolBar\.ComboBoxStyleKey\}""[^>]*BasedOn=""\{StaticResource \{x:Type ComboBox\}\}""",
+			File.ReadAllText(ThemePath(theme)));
+	}
+
+	[Fact]
+	public void XamlTakesSystemColorsFromTheTheme()
+	{
+		// {x:Static SystemColors.WindowBrush} is the operating system's brush; the theme replaces the one behind WindowBrushKey.
+		string source = Path.Combine(ProductCopyrightTests.RepositoryRoot(), "src");
+		char separator = Path.DirectorySeparatorChar;
+		var offenders = new[] { "Main", "AddIns" }
+			.SelectMany(folder => Directory.EnumerateFiles(Path.Combine(source, folder), "*.xaml", SearchOption.AllDirectories))
+			.Where(file => !file.Contains($"{separator}obj{separator}") && !file.Contains($"{separator}bin{separator}"))
+			.Where(file => System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText(file), @"\{x:Static SystemColors\.\w+Brush\}"))
+			.Select(file => Path.GetRelativePath(source, file));
+
+		Assert.Empty(offenders);
+	}
+
+	[Fact]
+	public void ListRowStylesOfTheIdeAreBasedOnTheTheme()
+	{
+		// A keyed or local style replaces the theme's implicit one. Without BasedOn (or a template of its own) the rows
+		// silently fall back to the framework's look. The ILSpy folder is upstream code.
+		XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
+		XNamespace presentation = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+		string source = Path.Combine(ProductCopyrightTests.RepositoryRoot(), "src");
+		char s = Path.DirectorySeparatorChar;
+		int found = 0;
+		var bare = new List<string>();
+		foreach (string file in new[] { "Main", "AddIns" }.SelectMany(d => Directory.EnumerateFiles(Path.Combine(source, d), "*.xaml", SearchOption.AllDirectories))) {
+			if (file.Contains($"{s}obj{s}") || file.Contains($"{s}bin{s}") || file.Contains($"{s}ILSpy{s}") || Path.GetFileName(file).StartsWith("Theme.", StringComparison.Ordinal))
+				continue;
+			string text = File.ReadAllText(file);
+			if (!text.Contains("ListViewItem", StringComparison.Ordinal) && !text.Contains("ListBoxItem", StringComparison.Ordinal))
+				continue;
+			foreach (XElement style in XDocument.Parse(text).Descendants(presentation + "Style")) {
+				string target = ((string?)style.Attribute("TargetType") ?? "").Replace("{x:Type ", "").TrimEnd('}');
+				if (target is not ("ListViewItem" or "ListBoxItem"))
+					continue;
+				found++;
+				if (style.Attribute("BasedOn") == null && !style.Elements(presentation + "Setter").Any(e => (string?)e.Attribute("Property") == "Template"))
+					bare.Add(Path.GetRelativePath(source, file) + ": " + ((string?)style.Attribute(x + "Key") ?? target));
+			}
+		}
+		Assert.True(found > 5, "The scan found too few styles to mean anything.");
+		Assert.Empty(bare);
+	}
+
 	static string ThemePath(string theme) =>
 		Path.Combine(ProductCopyrightTests.RepositoryRoot(), "src", "Main", "SharpDevelop", "Themes", $"Theme.{theme}.xaml");
 

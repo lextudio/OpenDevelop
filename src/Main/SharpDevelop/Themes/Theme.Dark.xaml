@@ -1254,6 +1254,10 @@
         </Setter>
     </Style>
 
+    <!-- A ToolBar gives its combo boxes the style behind this key instead of the implicit one; without this entry that is
+         the framework's own, light in every theme. -->
+    <Style x:Key="{x:Static ToolBar.ComboBoxStyleKey}" TargetType="{x:Type ComboBox}" BasedOn="{StaticResource {x:Type ComboBox}}" />
+
     <Style x:Key="SharpDevelopGridViewColumnHeaderGripperStyle" TargetType="{x:Type Thumb}">
         <Setter Property="Canvas.Right" Value="-9" />
         <Setter Property="Width" Value="18" />

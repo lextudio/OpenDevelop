@@ -1,3 +1,4 @@
+using ICSharpCode.Core.Presentation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -103,7 +104,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			var brush = SemanticTokenPalette.ParseBrush(text.Length == 0 ? row.ThemeColour : text);
 			row.Swatch.Background = brush ?? Brushes.Transparent;
 			row.Colour.ToolTip = text.Length == 0 && row.ThemeColour != null ? row.ThemeColour : null;
-			row.Colour.BorderBrush = text.Length == 0 || brush != null ? SystemColors.ControlDarkBrush : Brushes.Red;
+			row.Colour.BorderBrush = text.Length == 0 || brush != null ? ThemeBrush.Get(SystemColors.ControlDarkBrushKey) : Brushes.Red;
 		}
 
 		void Save()

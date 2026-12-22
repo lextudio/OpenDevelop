@@ -14,7 +14,7 @@
     <Style x:Key="FieldLabel" TargetType="Label">
       <Setter Property="Padding" Value="0,10,0,3" />
     </Style>
-    <Style x:Key="CategoryItem" TargetType="ListBoxItem">
+    <Style x:Key="CategoryItem" TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
       <Setter Property="Padding" Value="8,5" />
       <Style.Triggers>
         <!-- A group heading: not selectable, smaller and muted, with room above it. -->
@@ -27,7 +27,7 @@
         </DataTrigger>
       </Style.Triggers>
     </Style>
-    <Style x:Key="TemplateCard" TargetType="ListViewItem">
+    <Style x:Key="TemplateCard" TargetType="ListViewItem" BasedOn="{StaticResource {x:Type ListViewItem}}">
       <Setter Property="Padding" Value="8" />
       <Setter Property="Margin" Value="0,0,0,2" />
       <Setter Property="HorizontalContentAlignment" Value="Stretch" />

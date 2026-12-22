@@ -16,6 +16,7 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
+using ICSharpCode.Core.Presentation;
 using System;
 using System.Windows;
 using System.Windows.Controls;
@@ -57,7 +58,7 @@ namespace ICSharpCode.SharpDevelop.Gui
 				picker.border.Background = new SolidColorBrush(color);
 				// find a foreground color that is visible on the background
 				if (color.A < 128)
-					picker.textBlock.Foreground = SystemColors.WindowTextBrush;
+					picker.textBlock.Foreground = ThemeBrush.Get(SystemColors.WindowTextBrushKey);
 				else if (0.299f * color.R + 0.587f * color.G + 0.114f * color.B > 128)
 					picker.textBlock.Foreground = Brushes.Black;
 				else
@@ -75,7 +76,7 @@ namespace ICSharpCode.SharpDevelop.Gui
 		void ButtonClick(object sender, RoutedEventArgs e)
 		{
 			var control = new Widgets.ColorPicker() {
-				Background = SystemColors.ControlBrush
+				Background = ThemeBrush.Get(SystemColors.ControlBrushKey)
 			};
 			Popup popup = new Popup() {
 				Child = control,

@@ -16,6 +16,7 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
+using ICSharpCode.Core.Presentation;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -140,7 +141,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			if (errorTextBox == null) {
 				errorTextBox = new TextBox();
 				errorTextBox.IsReadOnly = true;
-				errorTextBox.Background = SystemColors.WindowBrush;
+				errorTextBox.Background = ThemeBrush.Get(SystemColors.WindowBrushKey);
 			}
 			errorTextBox.Text = String.Concat(this.LoadErrorHeaderText, ex.ToString());
 			contentControl.Content = errorTextBox;

@@ -18,6 +18,7 @@
 
 // Backend-neutral tooltip provider. Roslyn and LSP both supply QuickInfo through ILanguageService.
 
+using ICSharpCode.Core.Presentation;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -134,14 +135,14 @@ namespace ICSharpCode.AvalonEdit.AddIn.XmlDoc
 				viewer = new FlowDocumentScrollViewer();
 				viewer.Document = document;
 				Border border = new Border {
-					Background = SystemColors.InfoBrush,
-					BorderBrush = SystemColors.InfoTextBrush,
+					Background = ThemeBrush.Get(SystemColors.InfoBrushKey),
+					BorderBrush = ThemeBrush.Get(SystemColors.InfoTextBrushKey),
 					BorderThickness = new Thickness(1),
 					MaxHeight = 400,
 					Child = viewer
 				};
 				this.Child = border;
-				viewer.Foreground = SystemColors.InfoTextBrush;
+				viewer.Foreground = ThemeBrush.Get(SystemColors.InfoTextBrushKey);
 				document.FontSize = CodeEditorOptions.Instance.FontSize;
 			}
 

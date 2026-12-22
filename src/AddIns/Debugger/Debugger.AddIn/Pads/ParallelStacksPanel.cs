@@ -16,6 +16,7 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
+using ICSharpCode.Core.Presentation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -122,7 +123,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		protected override void OnRender(DrawingContext drawingContext)
 		{
 			base.OnRender(drawingContext);
-			var pen = new Pen(SystemColors.GrayTextBrush, 1);
+			var pen = new Pen(ThemeBrush.Get(SystemColors.GrayTextBrushKey), 1);
 			foreach (var branch in all.Where(b => b.Parent != null)) {
 				double childX = Center(branch.Bounds), parentX = Center(branch.Parent.Bounds);
 				double top = branch.Bounds.Bottom, bottom = branch.Parent.Bounds.Top, middle = Math.Round((top + bottom) / 2);

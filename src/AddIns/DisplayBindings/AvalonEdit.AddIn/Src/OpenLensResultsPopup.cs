@@ -1,3 +1,4 @@
+using ICSharpCode.Core.Presentation;
 using System;
 using System.Collections.Generic;
 using System.Windows;
@@ -67,7 +68,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			};
 
 			var panel = new DockPanel {
-				Background = SystemColors.ControlBrush,
+				Background = ThemeBrush.Get(SystemColors.ControlBrushKey),
 			};
 			DockPanel.SetDock(header, Dock.Top);
 			DockPanel.SetDock(promoteButton, Dock.Bottom);
@@ -76,7 +77,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			panel.Children.Add(listBox);
 
 			Child = new Border {
-				BorderBrush = SystemColors.ActiveBorderBrush,
+				BorderBrush = ThemeBrush.Get(SystemColors.ActiveBorderBrushKey),
 				BorderThickness = new Thickness(1),
 				Child = panel,
 			};

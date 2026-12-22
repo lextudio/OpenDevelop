@@ -1,3 +1,4 @@
+using ICSharpCode.Core.Presentation;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -531,7 +532,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						Foreground = message.Severity switch {
 							"error" => System.Windows.Media.Brushes.Firebrick,
 							"warning" => System.Windows.Media.Brushes.DarkOrange,
-							_ => System.Windows.SystemColors.GrayTextBrush,
+							_ => ThemeBrush.Get(System.Windows.SystemColors.GrayTextBrushKey),
 						},
 						Tag = message.Severity ?? "info",
 					};

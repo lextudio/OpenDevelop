@@ -1,5 +1,6 @@
 // Copyright (c) 2026 LeXtudio Inc.
 // SPDX-License-Identifier: MIT
+using ICSharpCode.Core.Presentation;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -256,10 +257,10 @@ namespace Debugger.AddIn.Tooltips
 			edit.Click += (_, _) => OpenCommentBox(tip, content);
 			var border = new Border {
 				Tag = tip, Child = content, Padding = new Thickness(4, 0, 2, 0), CornerRadius = new CornerRadius(2),
-				Background = SystemColors.InfoBrush, BorderBrush = SystemColors.ActiveBorderBrush, BorderThickness = new Thickness(1),
+				Background = ThemeBrush.Get(SystemColors.InfoBrushKey), BorderBrush = ThemeBrush.Get(SystemColors.ActiveBorderBrushKey), BorderThickness = new Thickness(1),
 				Opacity = tip.IsCurrent ? 1 : 0.6,
 			};
-			System.Windows.Documents.TextElement.SetForeground(border, SystemColors.InfoTextBrush);
+			System.Windows.Documents.TextElement.SetForeground(border, ThemeBrush.Get(SystemColors.InfoTextBrushKey));
 			return border;
 		}
 

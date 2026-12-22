@@ -16,6 +16,7 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
+using ICSharpCode.Core.Presentation;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -1491,8 +1492,8 @@ namespace ICSharpCode.FormsDesigner
 				StaysOpen = false,
 				AllowsTransparency = true,
 				Child = new System.Windows.Controls.Border {
-					Background = System.Windows.SystemColors.WindowBrush,
-					BorderBrush = System.Windows.SystemColors.ActiveBorderBrush,
+					Background = ThemeBrush.Get(System.Windows.SystemColors.WindowBrushKey),
+					BorderBrush = ThemeBrush.Get(System.Windows.SystemColors.ActiveBorderBrushKey),
 					BorderThickness = new Thickness(1),
 					Child = panel
 				}
@@ -1961,8 +1962,8 @@ namespace ICSharpCode.FormsDesigner
 					StaysOpen = false,
 					AllowsTransparency = true,
 					Child = new System.Windows.Controls.Border {
-						Background = System.Windows.SystemColors.WindowBrush,
-						BorderBrush = System.Windows.SystemColors.ActiveBorderBrush,
+						Background = ThemeBrush.Get(System.Windows.SystemColors.WindowBrushKey),
+						BorderBrush = ThemeBrush.Get(System.Windows.SystemColors.ActiveBorderBrushKey),
 						BorderThickness = new Thickness(1),
 						Child = panel
 					}

@@ -4,10 +4,10 @@
              xmlns:widgets="http://icsharpcode.net/sharpdevelop/widgets"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 	<UserControl.Resources>
-		<Style TargetType="{x:Type ListBoxItem}">
+		<Style TargetType="{x:Type ListBoxItem}" BasedOn="{StaticResource {x:Type ListBoxItem}}">
 			<Style.Triggers>
 				<DataTrigger Binding="{Binding ReadOnly}" Value="True">
-					<Setter Property="Foreground" Value="Gray" />
+					<Setter Property="Foreground" Value="{DynamicResource MutedForeground}" />
 				</DataTrigger>
 			</Style.Triggers>
 		</Style>

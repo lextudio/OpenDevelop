@@ -89,7 +89,7 @@
 			</Style.Triggers>
 		</Style>
 		
-		<Style x:Key="packageListBoxItemContainerStyle" TargetType="{x:Type ListBoxItem}">
+		<Style x:Key="packageListBoxItemContainerStyle" TargetType="{x:Type ListBoxItem}" BasedOn="{StaticResource {x:Type ListBoxItem}}">
 			<Setter Property="IsSelected" Value="{Binding Mode=TwoWay, Path=IsSelected}"/>
 		</Style>
 		
@@ -570,8 +570,8 @@
 						Text="{Binding Path=ErrorMessage}"
 						TextWrapping="Wrap"
 						Padding="6,4"
-						Background="{x:Static SystemColors.InfoBrush}"
-						Foreground="{x:Static SystemColors.InfoTextBrush}"
+						Background="{DynamicResource {x:Static SystemColors.InfoBrushKey}}"
+						Foreground="{DynamicResource {x:Static SystemColors.InfoTextBrushKey}}"
 						HorizontalAlignment="Stretch"
 						VerticalAlignment="Bottom"/>
 					<ProgressBar

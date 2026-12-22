@@ -38,7 +38,7 @@ namespace Debugger.AddIn.Visualizers.ImageVisualizer
 			RenderOptions.SetBitmapScalingMode(picture, BitmapScalingMode.NearestNeighbor);
 			var scroller = new ScrollViewer {
 				Content = picture, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-				Background = SystemColors.ControlBrush, Margin = new Thickness(2),
+				Background = ThemeBrush.Get(SystemColors.ControlBrushKey), Margin = new Thickness(2),
 			};
 			var close = new Button { Content = StringParser.Parse("${res:Global.Close}"), Margin = new Thickness(4), Style = GlobalStyles.ButtonStyle, IsCancel = true };
 			close.Click += (_, _) => Close();

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 LeXtudio Inc.
 // SPDX-License-Identifier: MIT
+using ICSharpCode.Core.Presentation;
 using System;
 using System.Globalization;
 using System.Windows;
@@ -65,7 +66,7 @@ namespace Debugger.AddIn.Service
 				view = activeView;
 				label = new TextBlock {
 					// The editor's font, inherited through the layer.
-					Text = text, Foreground = SystemColors.GrayTextBrush, IsHitTestVisible = false,
+					Text = text, Foreground = ThemeBrush.Get(SystemColors.GrayTextBrushKey), IsHitTestVisible = false,
 				};
 				layer = new Canvas { IsHitTestVisible = false, Children = { label } };
 				view.InsertLayer(layer, KnownLayer.Caret, LayerInsertionPosition.Above);

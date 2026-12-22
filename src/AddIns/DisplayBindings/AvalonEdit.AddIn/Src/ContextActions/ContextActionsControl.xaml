@@ -10,6 +10,7 @@
 	
 	<UserControl.Resources>
 		<Style x:Key="ClearButton" TargetType="Button">
+			<Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
 			<Setter Property="FocusVisualStyle" Value="{x:Null}"></Setter>	<!-- Disable the dashed focus rectangle -->
 			<Setter Property="Template">
 				<Setter.Value>
@@ -26,22 +27,11 @@
 						</Border>
 						<ControlTemplate.Triggers>
 							<Trigger Property="IsMouseOver" Value="True">
-								<Setter Property="Background" TargetName="Border" Value="#E8F2FF">
-								</Setter>
+								<Setter Property="Background" TargetName="Border" Value="{DynamicResource HoverBackground}" />
 							</Trigger>
 							<Trigger Property="IsFocused" Value="True">
-								<Setter Property="Background" TargetName="Border">
-									<Setter.Value>
-										<LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-											<GradientStop Color="#E5F1FF" Offset="0"/>
-											<GradientStop Color="#D6E9FF" Offset="0.5"/>
-										</LinearGradientBrush>
-									</Setter.Value>
-									<!--<Setter.Value #A3CEFF darker>
-										<DynamicResource ResourceKey="{x:Static SystemColors.HighlightTextBrushKey}" />
-									</Setter.Value>-->
-								</Setter>
-								<Setter Property="BorderBrush" TargetName="Border" Value="#4F7AA8" />
+								<Setter Property="Background" TargetName="Border" Value="{DynamicResource InfoBarBackground}" />
+								<Setter Property="BorderBrush" TargetName="Border" Value="{DynamicResource Selection}" />
 							</Trigger>
 						</ControlTemplate.Triggers>
 					</ControlTemplate>
@@ -52,13 +42,9 @@
 	
 	
 	<TreeView x:Name="TreeView" ItemsSource="{Binding}" BorderThickness="0"
+	          Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}" Foreground="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}"
 	          Loaded="TreeViewLoaded"
 	          ItemTemplate="{Binding Path=ItemTemplate, RelativeSource={RelativeSource AncestorType={x:Type local:ContextActionsControl}}}">
-		<TreeView.Background>
-			<LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-				<GradientStop Color="White"/>
-			</LinearGradientBrush>
-		</TreeView.Background>
 		<TreeView.ItemContainerStyle>
 			<Style TargetType="{x:Type TreeViewItem}">
 				<Setter Property="Template">

@@ -91,6 +91,7 @@
 			
 			<Style TargetType="{x:Type TextBox}" x:Key="TextStyle">
 				<Setter Property="OverridesDefaultStyle" Value="True" />
+				<Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
 				<Setter Property="VerticalAlignment" Value="Center" />
 				<Setter Property="FontFamily" Value="Khmer UI" />
 				<Setter Property="FontSize" Value="12" />
@@ -135,22 +136,16 @@
 			ScrollViewer.ScrollChanged="DataGrid_ScrollChanged"
 			CanUserAddRows="False"
 			HeadersVisibility="None"
-			BorderBrush="Gray"
+			Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}"
+			Foreground="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}"
+			BorderBrush="{DynamicResource Border}"
 			BorderThickness="1">
-			<DataGrid.Background>
-				<LinearGradientBrush StartPoint="0,-0.03" EndPoint="0,1">
-					<GradientStop Color="White"/>
-					<GradientStop Color="#FFFAFCFE" Offset="0.983"/>
-					<GradientStop Color="#FFECF7FC" Offset="0.07"/>
-					<GradientStop Color="#FFEEF7FA" Offset="0.436"/>
-				</LinearGradientBrush>
-			</DataGrid.Background>
 			<DataGrid.RowStyle>
 				<Style TargetType="{x:Type DataGridRow}">
 					<Setter Property="Background" Value="Transparent"></Setter>
 					<Style.Triggers>
 						<Trigger Property="IsMouseOver" Value="True">
-							<Setter Property="Background" Value="#FFE2F6FE" />
+							<Setter Property="Background" Value="{DynamicResource HoverBackground}" />
 						</Trigger>
 					</Style.Triggers>
 				</Style>
@@ -163,7 +158,7 @@
 					<Style.Triggers>
 						<Trigger Property="IsSelected" Value="True">
 							<!-- disable selection highlight -->
-							<Setter Property="Foreground" Value="Black" />
+							<Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
 							<Setter Property="Background" Value="{x:Null}" />
 						</Trigger>
 					</Style.Triggers>
@@ -174,7 +169,7 @@
 				<DataGridTemplateColumn>
 					<DataGridTemplateColumn.CellTemplate>
 						<DataTemplate>
-							<Grid Background="White">
+							<Grid Background="Transparent">
 								<StackPanel VerticalAlignment="Center">
 									<ToggleButton
 										x:Name="btnExpander"
@@ -238,7 +233,7 @@
 				<DataGridTemplateColumn MinWidth="20" Header="Name">
 					<DataGridTemplateColumn.CellTemplate>
 						<DataTemplate>
-							<Border BorderBrush="#FFDDDDDD"  BorderThickness="0 0 1 0">
+							<Border BorderBrush="{DynamicResource Border}"  BorderThickness="0 0 1 0">
 								<TextBlock Margin="6 0" Text="{Binding Path=Name, Mode=OneWay}" VerticalAlignment="Top"></TextBlock>
 							</Border>
 						</DataTemplate>
@@ -248,7 +243,7 @@
 				<DataGridTemplateColumn MinWidth="20" Header="Type">
 					<DataGridTemplateColumn.CellTemplate>
 						<DataTemplate>
-							<Border BorderBrush="#FFDDDDDD"  BorderThickness="0 0 1 0">
+							<Border BorderBrush="{DynamicResource Border}"  BorderThickness="0 0 1 0">
 								<TextBlock Margin="6 0" Text="{Binding Path=Type, Mode=OneWay}" VerticalAlignment="Top"></TextBlock>
 							</Border>
 						</DataTemplate>

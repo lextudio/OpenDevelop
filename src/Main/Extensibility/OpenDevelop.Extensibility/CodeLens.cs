@@ -174,7 +174,7 @@ namespace OpenDevelop.Extensibility.Editor
 
 		public string? Tooltip { get; init; }
 
-		/// <summary>The image shown before the text (VS's Image), for example <see cref="ImageMoniker.KnownValues"/>' FindSymbol; null for none.</summary>
+		/// <summary>The image shown before the text (VS's Image), for example <see cref="ImageMoniker.KnownValues"/>' FindSymbol; null for none. With an empty text the image stands alone.</summary>
 		public ImageMoniker? Image { get; init; }
 	}
 

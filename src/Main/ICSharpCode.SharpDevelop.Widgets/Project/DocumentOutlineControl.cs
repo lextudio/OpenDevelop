@@ -459,8 +459,8 @@ namespace ICSharpCode.SharpDevelop.Widgets
 			// Foreground, and every row's TextBlock then drew no text - only the icons were left - after the
 			// first selection change.
 			if (isSecondary) {
-				item.Background = SystemColors.HighlightBrush;
-				item.Foreground = SystemColors.HighlightTextBrush;
+				item.Background = ThemeBrush.Get(SystemColors.HighlightBrushKey);
+				item.Foreground = ThemeBrush.Get(SystemColors.HighlightTextBrushKey);
 			} else {
 				item.ClearValue(Control.BackgroundProperty);
 				item.ClearValue(Control.ForegroundProperty);

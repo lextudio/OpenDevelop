@@ -1,3 +1,4 @@
+using ICSharpCode.Core.Presentation;
 using System;
 using System.Linq;
 using System.Windows;
@@ -23,8 +24,8 @@ namespace Debugger.AddIn.Breakpoints
 			var popup = new Popup { StaysOpen = false, Placement = PlacementMode.MousePoint, PlacementTarget = target, AllowsTransparency = false };
 			var rows = new StackPanel { Orientation = Orientation.Vertical, Margin = new Thickness(2) };
 			popup.Child = new Border {
-				BorderBrush = SystemColors.ActiveBorderBrush, BorderThickness = new Thickness(1),
-				Background = SystemColors.WindowBrush, Child = rows, MinWidth = 260
+				BorderBrush = ThemeBrush.Get(SystemColors.ActiveBorderBrushKey), BorderThickness = new Thickness(1),
+				Background = ThemeBrush.Get(SystemColors.WindowBrushKey), Child = rows, MinWidth = 260
 			};
 			foreach (var breakpoint in any.Neighbours.Concat(new[] { any }).OrderBy(b => b.ColumnNumber)) {
 				rows.Children.Add(CreateRow(breakpoint, popup));
@@ -76,7 +77,7 @@ namespace Debugger.AddIn.Breakpoints
 			string behaviour = breakpoint.BehaviourText;
 			var text = new TextBlock {
 				Text = breakpoint.ColumnNumber + "   " + breakpoint.StatementText + (behaviour.Length > 0 ? "   [" + behaviour + "]" : string.Empty),
-				Foreground = SystemColors.WindowTextBrush,
+				Foreground = ThemeBrush.Get(SystemColors.WindowTextBrushKey),
 				VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis,
 				MaxWidth = 480, Margin = new Thickness(0, 0, 8, 0), Cursor = Cursors.Hand
 			};

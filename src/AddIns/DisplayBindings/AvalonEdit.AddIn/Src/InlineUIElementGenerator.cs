@@ -16,6 +16,7 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
+using ICSharpCode.Core.Presentation;
 using System;
 using System.Windows;
 using System.Windows.Controls;
@@ -71,8 +72,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				throw new ArgumentNullException("codeEditor");
 			this.codeEditor = codeEditor;
 			
-			Background = SystemColors.WindowBrush;
-			Foreground = SystemColors.WindowTextBrush;
+			Background = ThemeBrush.Get(SystemColors.WindowBrushKey);
+			Foreground = ThemeBrush.Get(SystemColors.WindowTextBrushKey);
 			HorizontalAlignment = HorizontalAlignment.Right;
 			VerticalAlignment = VerticalAlignment.Bottom;
 			MaxWidth = 300;

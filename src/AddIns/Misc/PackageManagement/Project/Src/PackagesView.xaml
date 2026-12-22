@@ -303,7 +303,7 @@
 				HorizontalContentAlignment="Stretch"
 				ScrollViewer.HorizontalScrollBarVisibility="Disabled">
 				<ListBox.ItemContainerStyle>
-					<Style TargetType="ListBoxItem">
+					<Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
 						<Setter Property="automation:AutomationProperties.AutomationId" Value="{Binding Path=Id, StringFormat=PackageRow_{0}}"/>
 					</Style>
 				</ListBox.ItemContainerStyle>

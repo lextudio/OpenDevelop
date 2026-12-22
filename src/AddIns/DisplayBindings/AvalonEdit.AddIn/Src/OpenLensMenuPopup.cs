@@ -30,7 +30,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			PopupAnimation = PopupAnimation.Fade;
 
 			var panel = new StackPanel {
-				Background = SystemColors.ControlBrush,
+				Background = ThemeBrush.Get(SystemColors.ControlBrushKey),
 				MinWidth = 180,
 			};
 			foreach (var item in menu.Items) {
@@ -43,7 +43,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 
 			// A theory with many cases scrolls instead of running off the screen.
 			Child = new Border {
-				BorderBrush = SystemColors.ActiveBorderBrush,
+				BorderBrush = ThemeBrush.Get(SystemColors.ActiveBorderBrushKey),
 				BorderThickness = new Thickness(1),
 				Child = new ScrollViewer {
 					MaxHeight = 360,
@@ -119,7 +119,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				var divider = new Border {
 					Width = 1,
 					Margin = new Thickness(2, 4, 2, 4),
-					Background = SystemColors.ActiveBorderBrush,
+					Background = ThemeBrush.Get(SystemColors.ActiveBorderBrushKey),
 				};
 				Grid.SetColumn(divider, 1);
 				row.Children.Add(divider);

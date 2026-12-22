@@ -66,13 +66,13 @@ namespace ICSharpCode.UnitTesting
 
 		sealed class TestCodeLens(ITestService testService, TestKey key) : MenuCodeLens
 		{
-			// The lens row shows the icon only (the text becomes its tooltip), using the same "UnitTesting.Status.*" icons
+			// The lens row shows the icon only (what it means is its tooltip), using the same "UnitTesting.Status.*" icons
 			// as the Unit Tests pad. A theory shows the summary of its cases: failed if any failed, passed only if all passed.
 			public override async Task<CodeLensLabel> GetLabelAsync(CodeElementContext codeElementContext, CancellationToken cancellationToken)
 			{
 				var (text, icon) = await SD.MainThread.InvokeAsync(() => ResolveCases(testService, key) is { Count: > 0 } cases
 					? (FormatSummary(cases), IconKeyFor(Summary(cases))) : (string.Empty, null)).ConfigureAwait(false);
-				return new CodeLensLabel { Text = text, Image = icon };
+				return new CodeLensLabel { Tooltip = text, Image = icon };
 			}
 
 			public override async Task<IReadOnlyList<DynamicMenuItem>> GetMenuItemsAsync(CodeElementContext codeElementContext, CancellationToken cancellationToken)

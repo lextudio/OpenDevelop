@@ -20,14 +20,8 @@
 					<ControlTemplate TargetType="{x:Type ToggleButton}">
 						<Border Padding="{TemplateBinding Control.Padding}">
 							<Grid>
-								<Border Name="headerBorder" Height="8" >
+								<Border Name="headerBorder" Height="8" Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}">
 									<Path Name="arrow" Data="M1,1.5L4.5,5 8,1.5" Stroke="#888" StrokeThickness="2"  HorizontalAlignment="Center" VerticalAlignment="Center" SnapsToDevicePixels="False" />
-									<Border.Background>
-										<LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-											<GradientStop Color="White" Offset="0.5"></GradientStop>
-											<GradientStop Color="#FFE9E9E9" Offset="1"></GradientStop>
-										</LinearGradientBrush>
-									</Border.Background>
 								</Border>
 							</Grid>
 						</Border>
@@ -41,16 +35,10 @@
 							<Trigger Property="IsMouseOver"
 							         Value="true">
 								<Setter Property="Background"
-								        TargetName="headerBorder">
-									<Setter.Value>
-										<LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-											<GradientStop Color="White" Offset="0.2"></GradientStop>
-											<GradientStop Color="#CCEBFF" Offset="1"></GradientStop>
-										</LinearGradientBrush>
-									</Setter.Value>
-								</Setter>
+								        Value="{DynamicResource HoverBackground}"
+								        TargetName="headerBorder"/>
 								<Setter Property="Stroke"
-								        Value="#304760"
+								        Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}"
 								        TargetName="arrow"/>
 							</Trigger>
 							<Trigger Property="IsPressed"
@@ -222,7 +210,7 @@
 		<!-- Content -->
 		<Border x:Name="ContentBorder" Padding="0 0 8 8" Grid.Row="1" Grid.Column="0" MinWidth="200">
 			<aero:SystemDropShadowChrome>
-				<Border BorderThickness="1" Padding="0" Margin="0" Background="White" BorderBrush="{StaticResource OuterBorderBrush}">
+				<Border BorderThickness="1" Padding="0" Margin="0" Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}" BorderBrush="{StaticResource OuterBorderBrush}">
 					<StackPanel Orientation="Vertical">
 						<local:ContextActionsControl x:Name="ActionsTreeView"
 							DataContext="{Binding Actions}">
