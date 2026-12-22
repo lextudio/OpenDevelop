@@ -127,6 +127,19 @@ $interopPkgId = 'LibreWPF.Interop'
 
 $deps = Get-Content -Raw -Path $DepsPath | ConvertFrom-Json -AsHashtable
 
+# An OpenAvalon app declares its own WPF and WinForms assemblies; none of the LibreWPF/LibreWinForms
+# packages below belongs to it. Without this check, the package-cache fallback in
+# Resolve-PackageVersion finds a LibreWPF.Transport left over from an earlier LibreWPF build on the
+# same machine and overlays its PresentationCore/WindowsFormsIntegration/ProGPU.* onto the
+# OpenAvalon publish, which then dies at startup (FileNotFoundException: ProGPU.Wpf.Interop). A
+# clean machine (CI) has no such cache entry and skipped the patch anyway; this makes every machine
+# behave like that.
+$openAvalonPackage = @($deps['libraries'].Keys) | Where-Object { $_ -like 'OpenAvalon.*/*' } | Select-Object -First 1
+if ($openAvalonPackage) {
+    Write-Host "patch-librewinforms-deps.ps1: $DepsPath uses OpenAvalon ($openAvalonPackage), skipping the LibreWPF/LibreWinForms patch"
+    return
+}
+
 # Prefer the version the build actually resolved (recorded in deps.json) over the newest folder in
 # the global package cache: a stale older version whose folder mtime got bumped would otherwise be
 # copied over the correct assembly (e.g. preview.45's v0.1.0.0 WindowsFormsIntegration.dll replacing
