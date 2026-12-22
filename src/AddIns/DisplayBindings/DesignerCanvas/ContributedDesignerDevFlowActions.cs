@@ -85,6 +85,20 @@ public static class ContributedDesignerDevFlowActions
 		return Result(view, view.AddByType(typeName));
 	}
 
+	[DevFlowAction("od.designer.drop-at", Description = "Drop a toolbox item (by type name) at a point in design coordinates through the host's planned insertion, as a real drag-and-drop does")]
+	public static string DropAt(string typeName, double x, double y)
+	{
+		var view = Require();
+		return Result(view, view.DropAt(typeName, x, y));
+	}
+
+	[DevFlowAction("od.designer.paste-here", Description = "Paste the clipboard at a point in design coordinates, as the canvas context menu's Paste Here does at the right-clicked point")]
+	public static string PasteHere(double x, double y)
+	{
+		var view = Require();
+		return Result(view, view.PasteHereAt(x, y));
+	}
+
 	[DevFlowAction("od.designer.delete-selected", Description = "Delete the selected elements of the active extension-declared designer")]
 	public static string DeleteSelected()
 	{

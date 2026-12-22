@@ -515,6 +515,8 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	// snippets; other text on the clipboard pastes as one snippet.
 	static string[] clipboardSnippets = Array.Empty<string>();
 	static string? clipboardText;
+	// The element type of the first copied element, so Paste Here can ask the host where such an element would go.
+	static string? clipboardType;
 
 	bool CopySelection()
 	{
@@ -523,6 +525,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		if (!copied.Accepted) { diagnostic.Text = copied.Error; return false; }
 		clipboardSnippets = copied.Snippets.ToArray();
 		clipboardText = string.Join(Environment.NewLine, clipboardSnippets);
+		clipboardType = selection.Flatten().FirstOrDefault(node => node.Id == selection.SelectedIds.First())?.Type;
 		try { Clipboard.SetText(clipboardText); } catch (Exception) { /* the designer's own copy still pastes */ }
 		return true;
 	}
@@ -541,12 +544,39 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		return target != null && Paste(target, ClipboardSnippets(), null);
 	}
 
-	bool PasteHere()
+	bool PasteHere() => canvas.ContextMenuDesignPoint is { } point && PasteHereAt(point.X, point.Y);
+
+	/// <summary>Paste Here at a design point: where the host would put a dropped element of the copied type, else into
+	/// the element under the point.</summary>
+	public bool PasteHereAt(double x, double y)
 	{
-		if (canvas.ContextMenuDesignPoint is not { } point || state.Tree == null || ClipboardSnippets() is not { Length: > 0 } snippets) return false;
-		var over = NodeAt(state.Tree, new Point(point.X, point.Y));
+		if (state.Tree == null || ClipboardSnippets() is not { Length: > 0 } snippets) return false;
+		if (PlanPasteAt(snippets, x, y) is { } planned) return Paste(planned.TargetId, snippets, planned.AfterId);
+		var over = NodeAt(state.Tree, new Point(x, y));
 		return Paste(over?.Id ?? state.Tree.Id, snippets, null);
 	}
+
+	/// <summary>Pass as a paste's <c>afterId</c> to insert before the container's first child (the GTK and MewUI
+	/// hosts take it; a host that does not know it finds no such child and appends).</summary>
+	public const string PasteFirst = "$first";
+
+	/// <summary>Where Paste Here puts the designer's own copy: the container and slot the host would give a dropped
+	/// element of the copied type at that point, as the paste's target and the sibling to follow. Null when the clipboard
+	/// holds other text, the host plans no drops, or the plan has no index (the paste then targets the element under
+	/// the point and appends, as before).</summary>
+	(string TargetId, string AfterId)? PlanPasteAt(string[] snippets, double x, double y)
+	{
+		if (clipboardType == null || !ReferenceEquals(snippets, clipboardSnippets) || state.Tree == null) return null;
+		var plan = PlanDropAt(clipboardType, x, y);
+		if (plan?.Index is not { } index || string.IsNullOrEmpty(plan.ContainerId)) return null;
+		var container = Flatten(state.Tree).FirstOrDefault(node => node.Id == plan.ContainerId);
+		return container == null ? null : PasteSlot(container, index);
+	}
+
+	/// <summary>The paste arguments for inserting at <paramref name="index"/> among a container's children.</summary>
+	public static (string TargetId, string AfterId) PasteSlot(DesignerElementNode container, int index)
+		=> index <= 0 || container.Children.Count == 0 ? (container.Id, PasteFirst)
+			: (container.Id, container.Children[Math.Min(index, container.Children.Count) - 1].Id);
 
 	bool Paste(string targetId, string[] snippets, string? afterId)
 	{
