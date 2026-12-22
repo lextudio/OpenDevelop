@@ -8055,6 +8055,18 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.Search.Position" xml:space="preserve">
     <value>{0} de {1}</value>
   </data>
+  <data name="MainWindow.Windows.Debug.StackTraceExplorer" xml:space="preserve">
+    <value>Explorador de rastreio de pilha</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.StackTraceExplorer.Paste" xml:space="preserve">
+    <value>Colar</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.StackTraceExplorer.Input" xml:space="preserve">
+    <value>Cole aqui um rastreio de pilha; faça duplo clique num quadro abaixo para ir para o código</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.StackTraceExplorer.NotFound" xml:space="preserve">
+    <value>O código deste quadro não foi encontrado na solução</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>Em execução</value>
   </data>

@@ -5422,6 +5422,18 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.Search.Position" xml:space="preserve">
     <value>第 {0} 个，共 {1} 个</value>
   </data>
+  <data name="MainWindow.Windows.Debug.StackTraceExplorer" xml:space="preserve">
+    <value>堆栈跟踪资源管理器</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.StackTraceExplorer.Paste" xml:space="preserve">
+    <value>粘贴</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.StackTraceExplorer.Input" xml:space="preserve">
+    <value>在此粘贴堆栈跟踪；双击下方的帧可转到其代码</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.StackTraceExplorer.NotFound" xml:space="preserve">
+    <value>在解决方案中找不到此帧的代码</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>正在运行</value>
   </data>

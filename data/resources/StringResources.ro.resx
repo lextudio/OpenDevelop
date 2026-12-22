@@ -7648,6 +7648,18 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.Search.Position" xml:space="preserve">
     <value>{0} din {1}</value>
   </data>
+  <data name="MainWindow.Windows.Debug.StackTraceExplorer" xml:space="preserve">
+    <value>Explorator de urmărire a stivei</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.StackTraceExplorer.Paste" xml:space="preserve">
+    <value>Lipire</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.StackTraceExplorer.Input" xml:space="preserve">
+    <value>Lipiți aici o urmărire a stivei; faceți dublu clic pe un cadru de mai jos pentru a merge la codul său</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.StackTraceExplorer.NotFound" xml:space="preserve">
+    <value>Codul acestui cadru nu a fost găsit în soluție</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>Rulează</value>
   </data>

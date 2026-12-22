@@ -8593,6 +8593,18 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   <data name="MainWindow.Windows.Debug.Search.Position" xml:space="preserve">
     <value>{0} de {1}</value>
   </data>
+  <data name="MainWindow.Windows.Debug.StackTraceExplorer" xml:space="preserve">
+    <value>Explorador de seguimiento de pila</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.StackTraceExplorer.Paste" xml:space="preserve">
+    <value>Pegar</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.StackTraceExplorer.Input" xml:space="preserve">
+    <value>Pegue aquí un seguimiento de pila; haga doble clic en un marco de abajo para ir a su código</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.StackTraceExplorer.NotFound" xml:space="preserve">
+    <value>No se encontró el código de este marco en la solución</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>En ejecución</value>
   </data>

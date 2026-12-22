@@ -8118,6 +8118,18 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce jazyk
   <data name="MainWindow.Windows.Debug.Search.Position" xml:space="preserve">
     <value>{0} z {1}</value>
   </data>
+  <data name="MainWindow.Windows.Debug.StackTraceExplorer" xml:space="preserve">
+    <value>Průzkumník trasování zásobníku</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.StackTraceExplorer.Paste" xml:space="preserve">
+    <value>Vložit</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.StackTraceExplorer.Input" xml:space="preserve">
+    <value>Sem vložte trasování zásobníku; poklikáním na rámec níže přejdete na jeho kód</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.StackTraceExplorer.NotFound" xml:space="preserve">
+    <value>Kód tohoto rámce nebyl v řešení nalezen</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>Běží</value>
   </data>

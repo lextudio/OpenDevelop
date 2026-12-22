@@ -8678,6 +8678,18 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
   <data name="MainWindow.Windows.Debug.Search.Position" xml:space="preserve">
     <value>{0} sur {1}</value>
   </data>
+  <data name="MainWindow.Windows.Debug.StackTraceExplorer" xml:space="preserve">
+    <value>Explorateur de trace de pile</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.StackTraceExplorer.Paste" xml:space="preserve">
+    <value>Coller</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.StackTraceExplorer.Input" xml:space="preserve">
+    <value>Collez une trace de pile ici ; double-cliquez sur un frame ci-dessous pour accéder à son code</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.StackTraceExplorer.NotFound" xml:space="preserve">
+    <value>Le code de ce frame est introuvable dans la solution</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>En cours d'exécution</value>
   </data>

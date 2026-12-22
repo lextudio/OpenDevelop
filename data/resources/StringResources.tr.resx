@@ -8568,6 +8568,18 @@ Bu eklenti askıdayken çalışmayı durduracaklar! Devam etmek istediğinizden 
   <data name="MainWindow.Windows.Debug.Search.Position" xml:space="preserve">
     <value>{0}/{1}</value>
   </data>
+  <data name="MainWindow.Windows.Debug.StackTraceExplorer" xml:space="preserve">
+    <value>Yığın İzleme Gezgini</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.StackTraceExplorer.Paste" xml:space="preserve">
+    <value>Yapıştır</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.StackTraceExplorer.Input" xml:space="preserve">
+    <value>Buraya bir yığın izlemesi yapıştırın; koduna gitmek için aşağıdaki bir çerçeveye çift tıklayın</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.StackTraceExplorer.NotFound" xml:space="preserve">
+    <value>Bu çerçevenin kodu çözümde bulunamadı</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>Çalışıyor</value>
   </data>

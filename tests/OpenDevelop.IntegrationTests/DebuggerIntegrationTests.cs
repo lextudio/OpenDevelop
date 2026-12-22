@@ -1655,6 +1655,51 @@ public sealed class DebuggerIntegrationTests
     }
 
     [Fact]
+    public async Task StackTraceExplorer_GoesFromAPastedTraceToTheCode()
+    {
+        var program = ProgramPath;
+        var greetingLine = FindLine(program, "return result;");
+        var twiceLine = FindLine(program, "static int Twice(int value)");
+        await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+        var trace = string.Join("\n",
+            "System.Exception: boom",
+            $"   at DebugTestApp.Program.Main() in {program}:line 10",
+            $"   at DebugTestApp.Program.ComputeGreeting(String name) in /build/agent/work/DebugTestApp/Program.cs:line {greetingLine}",
+            "   at DebugTestApp.Program.Twice(Int32 value)",
+            "   at Nowhere.Missing.Method()");
+        var read = await _app.InvokeAsync("od.debug.stack-trace-explorer", trace);
+        var lines = read.GetProperty("lines").EnumerateArray().ToList();
+        Assert.Equal(5, lines.Count);
+        Assert.False(lines[0].GetProperty("IsFrame").GetBoolean());
+
+        static bool SameFile(string a, string b) => string.Equals(Path.GetFullPath(a), Path.GetFullPath(b), StringComparison.OrdinalIgnoreCase);
+
+        // Its own file, on this machine.
+        var opened = await _app.InvokeAsync("od.debug.stack-trace-explorer", null!, 1);
+        Assert.True(opened.GetProperty("opened").GetBoolean(), opened.ToString());
+        Assert.True(SameFile(program, opened.GetProperty("file").GetString()!), opened.ToString());
+        Assert.Equal(10, opened.GetProperty("line").GetInt32());
+
+        // A build server's path: the solution's file of that name.
+        opened = await _app.InvokeAsync("od.debug.stack-trace-explorer", null!, 2);
+        Assert.True(opened.GetProperty("opened").GetBoolean(), opened.ToString());
+        Assert.True(SameFile(program, opened.GetProperty("file").GetString()!), opened.ToString());
+        Assert.Equal(greetingLine, opened.GetProperty("line").GetInt32());
+
+        // No file: the method the language services find (they may still be loading the solution).
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            (opened = await _app.InvokeAsync("od.debug.stack-trace-explorer", null!, 3)).GetProperty("opened").GetBoolean(),
+            TimeSpan.FromSeconds(60)), opened.ToString());
+        Assert.True(SameFile(program, opened.GetProperty("file").GetString()!), opened.ToString());
+        Assert.Equal(twiceLine, opened.GetProperty("line").GetInt32());
+
+        // Nothing to go to: the window says so.
+        opened = await _app.InvokeAsync("od.debug.stack-trace-explorer", null!, 4);
+        Assert.False(opened.GetProperty("opened").GetBoolean(), opened.ToString());
+        Assert.False(string.IsNullOrEmpty(opened.GetProperty("status").GetString()), opened.ToString());
+    }
+
+    [Fact]
     public async Task AutosPad_ShowsTheVariablesOfTheCurrentAndPreviousStatements()
     {
         var program = ProgramPath;

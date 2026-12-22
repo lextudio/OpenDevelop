@@ -172,6 +172,31 @@ namespace Debugger.AddIn
 			});
 		}
 
+		[DevFlowAction("od.debug.stack-trace-explorer", Description = "The Stack Trace Explorer window: with text, pastes it as the user does; with open >= 0, opens that line as a double click does and returns whether code was found and the active editor's file and caret line afterwards; always lists the lines it read (frame or not, method, type, file, line)")]
+		public static async Task<string> StackTraceExplorerAsync(string text = null, int open = -1)
+		{
+			var explorer = StackTraceExplorerViewModel.Instance;
+			if (text != null)
+				explorer.Text = text;
+			var lines = explorer.Lines;
+			bool? opened = null;
+			string file = null;
+			int line = 0;
+			if (open >= 0 && open < lines.Count) {
+				opened = await explorer.OpenAsync(lines[open]);
+				// The editor takes the jump a moment later.
+				await Task.Delay(500);
+				if (SD.GetActiveViewContentService<ICSharpCode.SharpDevelop.Editor.ITextEditor>() is { } editor) {
+					file = editor.FileName?.ToString();
+					line = editor.Caret.Line;
+				}
+			}
+			return JsonSerializer.Serialize(new {
+				success = true, opened, file, line, status = explorer.Status,
+				lines = lines.Select(l => new { l.IsFrame, l.Method, l.TypeName, l.MethodName, l.File, l.Line }).ToArray(),
+			});
+		}
+
 		[DevFlowAction("od.debug.locals-pad.set-value", Description = "Type a new value into the Locals window's value cell of a local (its name), as the user does; returns success and the value the debuggee then shows")]
 		public static async Task<string> SetLocalValueAsync(string name, string value)
 			=> JsonSerializer.Serialize(await LocalVarPadViewModel.Instance.SetValueAsync(name, value));
