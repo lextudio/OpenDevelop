@@ -6189,6 +6189,9 @@ Shows the full callstack of the error.</comment>
   <data name="MainWindow.Windows.Debug.SetCurrentStatement" xml:space="preserve">
     <value>Set current statement</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ShowNextStatement" xml:space="preserve">
+    <value>Show Next Statement</value>
+  </data>
   <data name="MainWindow.Windows.Debug.StopDebugging.Message" xml:space="preserve">
     <value>Do you want to stop debugging?</value>
   </data>

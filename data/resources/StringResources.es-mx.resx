@@ -5569,6 +5569,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.SetCurrentStatement" xml:space="preserve">
     <value>Establecer la instrucción actual</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ShowNextStatement" xml:space="preserve">
+    <value>Mostrar la instrucción siguiente</value>
+  </data>
   <data name="MainWindow.Windows.Debug.StopDebugging.Message" xml:space="preserve">
     <value>¿Quiere detener la depuración?</value>
   </data>

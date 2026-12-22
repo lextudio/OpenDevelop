@@ -5559,6 +5559,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.SetCurrentStatement" xml:space="preserve">
     <value>Установить текущий оператор</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ShowNextStatement" xml:space="preserve">
+    <value>Показать следующий оператор</value>
+  </data>
   <data name="MainWindow.Windows.Debug.StopDebugging.Message" xml:space="preserve">
     <value>Вы действительно хотите остановить отладку?</value>
   </data>

@@ -5362,6 +5362,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.SetCurrentStatement" xml:space="preserve">
     <value>设置当前语句</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ShowNextStatement" xml:space="preserve">
+    <value>显示下一语句</value>
+  </data>
   <data name="MainWindow.Windows.Debug.StopDebugging.Message" xml:space="preserve">
     <value>你要停止调试？</value>
   </data>

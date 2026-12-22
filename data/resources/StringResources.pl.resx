@@ -3697,6 +3697,9 @@ Idź do 'Opcje-&gt;Styl wizualny' i zmień atmosferę bieżącego języka.</valu
   <data name="MainWindow.Windows.Debug.SetCurrentStatement" xml:space="preserve">
     <value>Ustaw bieżącą deklarację</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ShowNextStatement" xml:space="preserve">
+    <value>Pokaż następną instrukcję</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Threads" xml:space="preserve">
     <value>Wątki</value>
   </data>

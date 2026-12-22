@@ -4358,6 +4358,9 @@ Například: Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNe
   <data name="MainWindow.Windows.Debug.SetCurrentStatement" xml:space="preserve">
     <value>Pokračuj od tohoto místa</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ShowNextStatement" xml:space="preserve">
+    <value>Zobrazit další příkaz</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Threads" xml:space="preserve">
     <value>Vlákna</value>
   </data>

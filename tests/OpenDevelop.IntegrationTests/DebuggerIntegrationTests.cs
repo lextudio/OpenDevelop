@@ -1577,6 +1577,42 @@ public sealed class DebuggerIntegrationTests
     }
 
     [Fact]
+    public async Task ShowNextStatement_GoesBackToTheStatementTheProgramRunsNext()
+    {
+        var program = ProgramPath;
+        var stopLine = FindLine(program, "return result;");
+        var callLine = FindLine(program, "var message = ComputeGreeting(\"World\");");
+        await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+        await _app.InvokeAsync("od.open-file", program);
+        await _app.InvokeAsync("od.debug.clear-breakpoints");
+        await _app.InvokeAsync("od.debug.set-breakpoint", program, stopLine);
+        try
+        {
+            var start = await _app.InvokeAsync("od.debug.start", _app.DebugTestProjectPath, true, 45);
+            Assert.True(start.GetProperty("stopped").GetBoolean(), start.ToString());
+            Assert.Equal(stopLine, start.GetProperty("currentLine").GetInt32());
+
+            // Look at the caller, as a double click in the Call Stack window does.
+            var opened = await _app.InvokeAsync("od.debug.open-frame", "1");
+            JsonElement location = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                (location = await _app.InvokeAsync("od.debug.location")).GetProperty("currentLine").GetInt32() == callLine,
+                TimeSpan.FromSeconds(10)), opened + " " + location);
+
+            var ran = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Debug", "Debugger.AddIn.ShowNextStatementCommand");
+            Assert.True(ran.GetProperty("ran").GetBoolean(), ran.ToString());
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                (location = await _app.InvokeAsync("od.debug.location")).GetProperty("currentLine").GetInt32() == stopLine,
+                TimeSpan.FromSeconds(10)), "Show Next Statement did not go back to the stop: " + location);
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+        }
+    }
+
+    [Fact]
     public async Task AutosPad_ShowsTheVariablesOfTheCurrentAndPreviousStatements()
     {
         var program = ProgramPath;

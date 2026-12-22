@@ -62,6 +62,29 @@ namespace Debugger.AddIn
 		}
 	}
 
+	/// <summary>
+	/// Show Next Statement: back to the statement the current thread runs next, from another frame, thread view or document, as
+	/// when the program stopped (the innermost frame in the user's code).
+	/// </summary>
+	[Contribution]
+	public sealed class ShowNextStatementCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:MainWindow.Windows.Debug.ShowNextStatement}") {
+			Placements = [
+				CommandPlacement.KnownPlacements.DebugMenu.WithPriority(156),
+				CommandPlacement.KnownPlacements.TextEditorContextMenu,
+			],
+			Order = 9,
+			VisibleWhen = DebuggerExtension.Paused,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> DebuggerExtension.OnMainThread(() => {
+				if (WindowsDebugger.CurrentSession is { IsPaused: true } && WindowsDebugger.CurrentThread is { } thread)
+					WindowsDebugger.SwitchToThreadAsync(thread).FireAndForget();
+			});
+	}
+
 	/// <summary>Restart the current debug session (relaunch or re-attach), like VS's Ctrl+Shift+F5.</summary>
 	[Contribution]
 	public sealed class RestartDebuggerCommand : Command

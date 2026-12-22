@@ -4257,6 +4257,9 @@ Use somente letras, dígitos, espaço, "." ou "_" são permitidos.</value>
   <data name="MainWindow.Windows.Debug.SetCurrentStatement" xml:space="preserve">
     <value>Setar a linha de comando corrente</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ShowNextStatement" xml:space="preserve">
+    <value>Mostrar a próxima instrução</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Threads" xml:space="preserve">
     <value>Threads</value>
   </data>

@@ -4176,6 +4176,9 @@ Windows Forms 구성 요소가 아무 것도 사용가능하지 않습니다. �
   <data name="MainWindow.Windows.Debug.SetCurrentStatement" xml:space="preserve">
     <value>현재 문장에 설정</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ShowNextStatement" xml:space="preserve">
+    <value>다음 문 표시</value>
+  </data>
   <data name="MainWindow.Windows.Debug.StopProcessDialog.Message" xml:space="preserve">
     <value>연결되어 있는 프로세스를 떼시겠습니까, 아니면 그 프로세스를 종료하시겠습니까?</value>
   </data>

@@ -7763,6 +7763,9 @@ SharpDevelop 2 ではリソースのコンパイル方法が異なり、リソ�
   <data name="MainWindow.Windows.Debug.SetCurrentStatement" xml:space="preserve">
     <value>現在のステートメントの設定</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ShowNextStatement" xml:space="preserve">
+    <value>次のステートメントの表示</value>
+  </data>
   <data name="MainWindow.Windows.Debug.StopProcessDialog.Message" xml:space="preserve">
     <value>プロセスからデタッチしますか、それとも終了しますか?</value>
   </data>

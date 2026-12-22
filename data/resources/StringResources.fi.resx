@@ -3703,6 +3703,9 @@ Siirry Asetukset-&gt; UI-Kieli ja vaihda kieli ympäristöä</value>
   <data name="MainWindow.Windows.Debug.SetCurrentStatement" xml:space="preserve">
     <value>Aseta nykytilanne</value>
   </data>
+  <data name="MainWindow.Windows.Debug.ShowNextStatement" xml:space="preserve">
+    <value>Näytä seuraava lause</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Threads" xml:space="preserve">
     <value>Kierteet</value>
   </data>
