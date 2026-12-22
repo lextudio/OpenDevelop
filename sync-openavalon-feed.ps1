@@ -107,6 +107,12 @@ $wpfHotReloadPackages = @('WpfHotReload.Runtime') | ForEach-Object { [pscustomob
 $sharpDbgPackages = @(
     'LeXtudio.SharpDbg.Cli', 'LeXtudio.SharpDbg.AndroidAgent'
 ) | ForEach-Object { [pscustomobject]@{ Id = $_; Version = Get-CentralPackageVersion (Join-Path $PSScriptRoot 'Directory.Packages.props') $_ } }
+# SharpDbg's agent for physical iOS devices. Skipped while its central pin is empty.
+[xml]$sharpDbgProps = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'Directory.Packages.props') -Raw
+$iosAgentNode = $sharpDbgProps.SelectSingleNode("//*[local-name()='SharpDbgIosAgentVersion']")
+if ($null -ne $iosAgentNode -and -not [string]::IsNullOrWhiteSpace($iosAgentNode.InnerText)) {
+    $sharpDbgPackages += [pscustomobject]@{ Id = 'LeXtudio.SharpDbg.IosAgent'; Version = $iosAgentNode.InnerText.Trim() }
+}
 # lextudio's open-source Roslyn language server, one package per shipped RID. Skipped while the central pin is empty
 # (not published yet), so a checkout without the pin keeps syncing.
 [xml]$packagesProps = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'Directory.Packages.props') -Raw

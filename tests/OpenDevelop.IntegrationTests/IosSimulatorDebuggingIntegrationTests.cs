@@ -111,6 +111,87 @@ public sealed class IosSimulatorDebuggingIntegrationTests
     }
 
     /// <summary>
+    /// The same app on an iPhone or iPad on a USB cable. It replaces the app with that bundle ID on the device, so it runs only when OD_IOS_DEVICE_BUNDLE_ID
+    /// names one that a provisioning profile on this Mac covers (a run from Xcode makes the profile).
+    /// </summary>
+    [Fact]
+    public async Task IosApp_DebugsOnAPhysicalDevice_AndStoppingEndsTheApp()
+    {
+        string? bundleId = Environment.GetEnvironmentVariable("OD_IOS_DEVICE_BUNDLE_ID");
+        Assert.SkipWhen(string.IsNullOrEmpty(bundleId), "Set OD_IOS_DEVICE_BUNDLE_ID to a bundle ID that may be replaced on the connected device.");
+
+        using var work = new IsolatedWorkspace("od-ios-device");
+        using var ide = await IsolatedIde.StartAsync(work.Config);
+        foreach (var candidate in SdkRootCandidates.WithSdk11())
+            await ide.InvokeAsync("od.sdk.add-custom-root", candidate);
+        var (sdkRoot, sdkVersion) = FindSdk11WithIosWorkload(await ide.InvokeAsync("od.sdk.list"));
+        Assert.SkipWhen(sdkRoot == null, "No SDK 11 root with the .NET 11 iOS workload is installed (packs/Microsoft.iOS.Sdk.net11.0_*).");
+        await SdkRootCandidates.SelectAsync(ide, sdkRoot!);
+
+        var (solution, appDelegate, breakLine) = await CreateIosAppAsync(work.Root, sdkRoot!, sdkVersion!);
+        string project = Path.Combine(work.Root, "IosApp", "IosApp.csproj");
+        string infoPlist = Path.Combine(work.Root, "IosApp", "Info.plist");
+        string info = await File.ReadAllTextAsync(infoPlist);
+        Assert.Contains("com.companyname.IosApp", info, StringComparison.Ordinal);
+        await File.WriteAllTextAsync(infoPlist, info.Replace("com.companyname.IosApp", bundleId, StringComparison.Ordinal));
+        await ide.InvokeAsync("od.open-solution", solution);
+        await WaitForProjectItemsAsync(ide, "IosApp");
+
+        // A simulator's UDID is a GUID, a device's is not
+        var choices = await ide.InvokeAsync("od.ios-simulator.choices");
+        var device = choices.GetProperty("choices").EnumerateArray().Where(c => c.GetProperty("label").GetString()!.EndsWith('\u2022'))
+            .Select(c => c.GetProperty("udid").GetString()).FirstOrDefault(udid => udid != null && !Guid.TryParse(udid, out _));
+        Assert.True(device != null, "No physical iOS device is connected.");
+        await ide.InvokeAsync("od.ios-simulator.select", device!);
+
+        // Without debugging first: the debugged run then has to replace a running app
+        Assert.False(await IsRunningOnDeviceAsync(device!, "IosApp"), "The app already runs on the device.");
+        await ide.InvokeAsync("od.workbench.invoke-shortcut", "ctrl+f5");
+        await WaitUntilRunningOnDeviceAsync(ide, device!, expected: true, TimeSpan.FromMinutes(4));
+
+        await ide.InvokeAsync("od.debug.set-breakpoint", appDelegate, breakLine);
+        var start = await ide.InvokeAsync(DebugStartBudget, "od.debug.start", project, true, 420);
+        try
+        {
+            Assert.True(start.GetProperty("stopped").GetBoolean(), start + "\n" + await ide.InvokeAsync("od.debug.output"));
+            Assert.EndsWith(Path.Combine("IosApp", "AppDelegate.cs"), start.GetProperty("currentFile").GetString());
+            Assert.Equal(breakLine, start.GetProperty("currentLine").GetInt32());
+            Assert.Contains("application", (await ide.InvokeAsync("od.debug.locals")).ToString(), StringComparison.Ordinal);
+        }
+        finally
+        {
+            await ide.InvokeAsync("od.debug.stop");
+        }
+        Assert.False((await ide.InvokeAsync("od.debug.service-info")).GetProperty("isDebugging").GetBoolean());
+
+        await WaitUntilRunningOnDeviceAsync(ide, device!, expected: false, TimeSpan.FromSeconds(30));
+    }
+
+    static async Task WaitUntilRunningOnDeviceAsync(IsolatedIde ide, string device, bool expected, TimeSpan budget)
+    {
+        var deadline = DateTime.UtcNow + budget;
+        while (await IsRunningOnDeviceAsync(device, "IosApp") != expected)
+        {
+            string output = (await ide.InvokeAsync("od.debug.output")).ToString();
+            Assert.True(DateTime.UtcNow < deadline && !output.Contains("ERROR:", StringComparison.Ordinal),
+                "The app " + (expected ? "never ran on the device" : "still runs on the device after debugging was stopped") + ": " + output);
+            await Task.Delay(1000, TestContext.Current.CancellationToken);
+        }
+    }
+
+    static async Task<bool> IsRunningOnDeviceAsync(string device, string executable)
+    {
+        var list = new ProcessStartInfo("/usr/bin/xcrun") { UseShellExecute = false, RedirectStandardOutput = true };
+        foreach (var argument in new[] { "devicectl", "device", "info", "processes", "--device", device })
+            list.ArgumentList.Add(argument);
+        using var process = Process.Start(list)!;
+        string output = await process.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);
+        await process.WaitForExitAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(0, process.ExitCode);
+        return output.Contains("/" + executable + ".app/" + executable, StringComparison.Ordinal);
+    }
+
+    /// <summary>
     /// Debugs an OpenAvalon WPF application on its iOS head: OpenAvalon.Sdk generates the entry point, and the breakpoint is
     /// in the application's own startup code, called from the framework in the package. This does not start a Designer
     /// device-preview host; the project restores into a private package cache.
@@ -252,6 +333,15 @@ public sealed class IosSimulatorDebuggingIntegrationTests
             Assert.True(process.ExitCode == 0, "dotnet new ios failed: " + await output + await error);
         }
 
+        // Each version of .NET for iOS wants one version of Xcode, and the newest installed one may want a newer Xcode than this Mac has
+        if (await XcodeVersionAsync() is { } xcode && Directory.Exists(Path.Combine(sdkRoot, "packs", "Microsoft.iOS.Sdk.net11.0_" + xcode)))
+        {
+            string project = Path.Combine(work, "IosApp", "IosApp.csproj");
+            string text = await File.ReadAllTextAsync(project);
+            Assert.Contains("<TargetFramework>net11.0-ios</TargetFramework>", text, StringComparison.Ordinal);
+            await File.WriteAllTextAsync(project, text.Replace("net11.0-ios<", "net11.0-ios" + xcode + "<", StringComparison.Ordinal));
+        }
+
         string appDelegate = Path.Combine(work, "IosApp", "AppDelegate.cs");
         var lines = await File.ReadAllLinesAsync(appDelegate);
         int finishedLaunching = Array.FindIndex(lines, line => line.Contains("FinishedLaunching", StringComparison.Ordinal));
@@ -261,6 +351,18 @@ public sealed class IosSimulatorDebuggingIntegrationTests
         string solution = Path.Combine(work, "IosApp", "IosApp.slnx");
         await File.WriteAllTextAsync(solution, "<Solution>\n  <Project Path=\"IosApp.csproj\" />\n</Solution>\n");
         return (solution, appDelegate, returnTrue + 1);
+    }
+
+    /// <summary>The selected Xcode's version as major.minor, or null.</summary>
+    static async Task<string?> XcodeVersionAsync()
+    {
+        using var process = Process.Start(new ProcessStartInfo("/usr/bin/xcodebuild", "-version") { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true })!;
+        var error = process.StandardError.ReadToEndAsync();
+        string output = await process.StandardOutput.ReadToEndAsync();
+        await error;
+        await process.WaitForExitAsync();
+        var match = System.Text.RegularExpressions.Regex.Match(output, @"^Xcode (\d+\.\d+)");
+        return match.Success ? match.Groups[1].Value : null;
     }
 
     static async Task WaitForProjectItemsAsync(IsolatedIde ide, string name)

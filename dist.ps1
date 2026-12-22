@@ -208,6 +208,17 @@ function Write-DistributionLegalFiles {
     # dependencies' license metadata, because this host restores none of them.
     $fsAutoCompleteVersion = ([string]$packageVersions.Project.PropertyGroup.FsAutoCompleteVersion).Trim()
     $fallbackPackageRoots = @(Join-Path $sharpDbgAgentRoot 'spdx/packages')
+    $iosAgentAssets = @()
+    # The agent for physical iOS devices ships in the macOS payload only (CopyIosDebugAgent), once its pin is set
+    if (Test-Path -LiteralPath (Join-Path $Destination 'AddIns/Debugger/ios')) {
+        $iosAgentVersion = ([string]$packageVersions.Project.PropertyGroup.SharpDbgIosAgentVersion).Trim()
+        $iosAgentSpdx = Join-Path $nugetRoot "lextudio.sharpdbg.iosagent/$($iosAgentVersion.ToLowerInvariant())/spdx"
+        if (-not $iosAgentVersion -or -not (Test-Path -LiteralPath (Join-Path $iosAgentSpdx 'assets'))) {
+            throw 'The payload has an iOS debug agent, but the LeXtudio.SharpDbg.IosAgent package it should come from is not restored.'
+        }
+        $iosAgentAssets = @(Get-ChildItem -LiteralPath (Join-Path $iosAgentSpdx 'assets') -Recurse -File -Filter 'project.assets.json' | ForEach-Object FullName)
+        $fallbackPackageRoots += Join-Path $iosAgentSpdx 'packages'
+    }
     $fsAutoCompleteAssets = @()
     if ($fsAutoCompleteVersion) {
         $fsAutoCompleteRoot = Join-Path (Join-Path $nugetRoot 'lextudio.fsautocomplete') $fsAutoCompleteVersion.ToLowerInvariant()
@@ -223,7 +234,7 @@ function Write-DistributionLegalFiles {
     $assetsFiles = @(
         (Join-Path $repoRoot 'src/Main/SharpDevelop/obj/project.assets.json'),
         (Join-Path $sharpDbgCliRoot 'spdx/project.assets.json')
-    ) + $fsAutoCompleteAssets + @(Get-ChildItem -LiteralPath (Join-Path $repoRoot 'src/AddIns') -Recurse -File -Filter 'project.assets.json' | ForEach-Object FullName) + @(
+    ) + $iosAgentAssets + $fsAutoCompleteAssets + @(Get-ChildItem -LiteralPath (Join-Path $repoRoot 'src/AddIns') -Recurse -File -Filter 'project.assets.json' | ForEach-Object FullName) + @(
         Get-ChildItem -LiteralPath (Join-Path $sharpDbgAgentRoot 'spdx/assets') -Recurse -File -Filter 'project.assets.json' | ForEach-Object FullName
     )
     $missingAssets = @($assetsFiles | Where-Object { -not (Test-Path -LiteralPath $_) })

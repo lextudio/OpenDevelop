@@ -30,14 +30,18 @@ public sealed class AndroidDebuggingIntegrationTests
 
 	static string OpenAvalonSdkVersion(string repositoryRoot) => System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(repositoryRoot, "global.json"))).RootElement.GetProperty("msbuild-sdks").GetProperty("OpenAvalon.Sdk").GetString()!;
 
+	/// <summary>With several devices connected, adb's own variable names the one to use.</summary>
+	static bool IsChosenDevice(string line) =>
+		Environment.GetEnvironmentVariable("ANDROID_SERIAL") is not { Length: > 0 } serial || line.StartsWith(serial + "\t", StringComparison.Ordinal);
+
 	[Fact]
 	public async Task AndroidApp_F5StopsStepsEvaluatesAndStopsCleanly()
 	{
 		string? located = FindAdb();
 		Assert.SkipUnless(located != null, "The Android SDK platform tools (adb) are not installed; set ANDROID_HOME/ANDROID_SDK_ROOT or put adb on PATH.");
 		string adb = located!;
-		var devices = (await CommandAsync(adb, "devices")).Split('\n').Select(line => line.TrimEnd()).Where(line => line.EndsWith("\tdevice", StringComparison.Ordinal)).ToArray();
-		Assert.SkipUnless(devices.Length == 1, "Exactly one Android device must be connected.");
+		var devices = (await CommandAsync(adb, "devices")).Split('\n').Select(line => line.TrimEnd()).Where(line => line.EndsWith("\tdevice", StringComparison.Ordinal)).Where(IsChosenDevice).ToArray();
+		Assert.SkipUnless(devices.Length == 1, "Exactly one Android device must be connected, or ANDROID_SERIAL must name one.");
 		string serial = devices[0].Split('\t')[0];
 		string work = Path.Combine(Path.GetTempPath(), "opendevelop-android-it-" + Guid.NewGuid().ToString("N"));
 		Directory.CreateDirectory(work);
@@ -125,8 +129,8 @@ public sealed class AndroidDebuggingIntegrationTests
 		string? located = FindAdb();
 		Assert.SkipUnless(located != null, "The Android SDK platform tools (adb) are not installed; set ANDROID_HOME/ANDROID_SDK_ROOT or put adb on PATH.");
 		string adb = located!;
-		var devices = (await CommandAsync(adb, "devices")).Split('\n').Select(line => line.TrimEnd()).Where(line => line.EndsWith("\tdevice", StringComparison.Ordinal)).ToArray();
-		Assert.SkipUnless(devices.Length == 1, "Exactly one Android device must be connected.");
+		var devices = (await CommandAsync(adb, "devices")).Split('\n').Select(line => line.TrimEnd()).Where(line => line.EndsWith("\tdevice", StringComparison.Ordinal)).Where(IsChosenDevice).ToArray();
+		Assert.SkipUnless(devices.Length == 1, "Exactly one Android device must be connected, or ANDROID_SERIAL must name one.");
 		string serial = devices[0].Split('\t')[0];
 
 		using var work = new IsolatedWorkspace("od-android-run");
@@ -162,8 +166,8 @@ public sealed class AndroidDebuggingIntegrationTests
 		string? located = FindAdb();
 		Assert.SkipUnless(located != null, "The Android SDK platform tools (adb) are not installed; set ANDROID_HOME/ANDROID_SDK_ROOT or put adb on PATH.");
 		string adb = located!;
-		var devices = (await CommandAsync(adb, "devices")).Split('\n').Select(line => line.TrimEnd()).Where(line => line.EndsWith("\tdevice", StringComparison.Ordinal)).ToArray();
-		Assert.SkipUnless(devices.Length == 1, "Exactly one Android device must be connected.");
+		var devices = (await CommandAsync(adb, "devices")).Split('\n').Select(line => line.TrimEnd()).Where(line => line.EndsWith("\tdevice", StringComparison.Ordinal)).Where(IsChosenDevice).ToArray();
+		Assert.SkipUnless(devices.Length == 1, "Exactly one Android device must be connected, or ANDROID_SERIAL must name one.");
 		string serial = devices[0].Split('\t')[0];
 		string work = Path.Combine(Path.GetTempPath(), "opendevelop-openavalon-android-it-" + Guid.NewGuid().ToString("N"));
 		Directory.CreateDirectory(work);

@@ -7875,8 +7875,8 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.AndroidDevice.Automatic" xml:space="preserve">
     <value>Automático</value>
   </data>
-  <data name="MainWindow.Windows.Debug.IosSimulator" xml:space="preserve">
-    <value>Simulador iOS</value>
+  <data name="MainWindow.Windows.Debug.IosDevice" xml:space="preserve">
+    <value>Dispositivo iOS</value>
   </data>
   <data name="MainWindow.Windows.Debug.IosSimulator.Automatic" xml:space="preserve">
     <value>Automático (iPhone iniciado ou mais recente)</value>

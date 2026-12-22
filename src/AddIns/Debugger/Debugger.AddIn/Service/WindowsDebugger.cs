@@ -73,7 +73,7 @@ namespace ICSharpCode.SharpDevelop.Services
 		}
 
 		static int currentStopSequence;
-		Debugger.AddIn.Android.AndroidDebugSession androidSession;
+		Debugger.AddIn.IDeviceDebugSession deviceSessionInUse;
 
 		public static Action RefreshingPads;
 
@@ -1064,7 +1064,7 @@ namespace ICSharpCode.SharpDevelop.Services
 		/// <summary>The last program ended.</summary>
 		void DebuggingEnded()
 		{
-			ReleaseAndroidSession();
+			ReleaseDeviceSession();
 			SD.MainThread.InvokeAsyncAndForget(() => {
 				// Another project of the same run was started meanwhile: the debugging goes on.
 				if (StartupRun.IsActive && focus.Current != null) {
@@ -1165,22 +1165,22 @@ namespace ICSharpCode.SharpDevelop.Services
 			return true;
 		}
 
-		/// <summary>Attaches the IDE to a target-side Android DAP adapter.</summary>
-		public bool StartAndroidDebugging(Debugger.AddIn.Android.AndroidDebugSession deviceSession)
+		/// <summary>Attaches the IDE to the DAP adapter inside an app on an Android or iOS device.</summary>
+		public bool StartDeviceDebugging(Debugger.AddIn.IDeviceDebugSession deviceSession)
 		{
 			ArgumentNullException.ThrowIfNull(deviceSession);
-			if (androidSession != null || !AnnounceStart()) return false;
-			androidSession = deviceSession;
-			AttachAndroidAsync(deviceSession).FireAndForget();
+			if (deviceSessionInUse != null || !AnnounceStart()) return false;
+			deviceSessionInUse = deviceSession;
+			AttachDeviceAsync(deviceSession).FireAndForget();
 			return true;
 		}
 
-		async Task AttachAndroidAsync(Debugger.AddIn.Android.AndroidDebugSession deviceSession)
+		async Task AttachDeviceAsync(Debugger.AddIn.IDeviceDebugSession deviceSession)
 		{
 			DapSession session = null;
 			DebugTarget target = null;
 			try {
-				PrintDebugMessage("> Connecting to Android debug adapter...\n");
+				PrintDebugMessage("> Connecting to " + deviceSession.Platform + " debug adapter...\n");
 				using (var timeout = new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(20))) {
 					while (true) {
 						session = CreateSession();
@@ -1195,20 +1195,20 @@ namespace ICSharpCode.SharpDevelop.Services
 						}
 					}
 				}
-				target = AddTarget(session, "Android");
+				target = AddTarget(session, deviceSession.Platform);
 				// The other programs of the run may go on without it.
-				target.Completion.ContinueWith(_ => ReleaseAndroidSession(), TaskScheduler.Default).FireAndForget();
-				if (!session.IsRunning) throw new IOException("The Android debug adapter disconnected during startup.");
+				target.Completion.ContinueWith(_ => ReleaseDeviceSession(), TaskScheduler.Default).FireAndForget();
+				if (!session.IsRunning) throw new IOException("The " + deviceSession.Platform + " debug adapter disconnected during startup.");
 				await SyncAllBreakpointsBeforeLaunchAsync(target).ConfigureAwait(false);
 				await SendExceptionSettingsAsync(session).ConfigureAwait(false);
 				await session.ConfigurationDoneAsync().ConfigureAwait(false);
-				PrintDebugMessage("> Connected to Android debug adapter.\n");
+				PrintDebugMessage("> Connected to " + deviceSession.Platform + " debug adapter.\n");
 			} catch (Exception ex) {
 				if (target is { StopRequested: true }) return;
-				PrintDebugMessage("ERROR: Android debugging could not start: " + ex.Message + "\n");
+				PrintDebugMessage("ERROR: " + deviceSession.Platform + " debugging could not start: " + ex.Message + "\n");
 				if (target == null) {
 					session?.Stop();
-					ReleaseAndroidSession();
+					ReleaseDeviceSession();
 				}
 				SessionFailed(target, ex);
 			}
@@ -1249,11 +1249,11 @@ namespace ICSharpCode.SharpDevelop.Services
 			}
 		}
 
-		void ReleaseAndroidSession()
+		void ReleaseDeviceSession()
 		{
-			var android = System.Threading.Interlocked.Exchange(ref androidSession, null);
-			if (android != null)
-				_ = Task.Run(async () => await android.DisposeAsync().ConfigureAwait(false));
+			var device = System.Threading.Interlocked.Exchange(ref deviceSessionInUse, null);
+			if (device != null)
+				_ = Task.Run(async () => await device.DisposeAsync().ConfigureAwait(false));
 		}
 
 		/// <summary>

@@ -15,6 +15,9 @@
          metadata OpenDevelop redistributes with them. Built once by the same sharpdbg workflow, so
          no OpenDevelop job needs the .NET 11 preview SDK, the Android workload or an NDK. -->
     <SharpDbgAndroidAgentVersion>1.0.0-lextudio.51013903269.1</SharpDbgAndroidAgentVersion>
+    <!-- The agent for apps on iPhones and iPads. It is built on macOS by a workflow of its own (publish-opendevelop-ios-agent.yml)
+         that only runs when asked to. Empty means not published yet: the add-in then ships without it. -->
+    <SharpDbgIosAgentVersion></SharpDbgIosAgentVersion>
     <!-- lextudio's open-source Roslyn language server (Razor/C# LSP payload), one package per RID, published by the
          lextudio/roslyn fork's publish-opendevelop-language-server.yml. The fork replaces the closed-source
          Microsoft.VisualStudio.* assemblies with source-built shims and audits the package closure. Empty means
@@ -88,6 +91,7 @@
     <!-- Published by the sharpdbg repository's publish-opendevelop-packages.yml to GitHub Packages. -->
     <PackageVersion Include="LeXtudio.SharpDbg.Cli" Version="$(SharpDbgCliVersion)" />
     <PackageVersion Include="LeXtudio.SharpDbg.AndroidAgent" Version="$(SharpDbgAndroidAgentVersion)" />
+    <PackageVersion Include="LeXtudio.SharpDbg.IosAgent" Version="$(SharpDbgIosAgentVersion)" Condition="'$(SharpDbgIosAgentVersion)' != ''" />
     <PackageVersion Include="LeXtudio.Roslyn.LanguageServer.win-x64" Version="$(RoslynLanguageServerVersion)" Condition="'$(RoslynLanguageServerVersion)' != ''" />
     <PackageVersion Include="LeXtudio.Roslyn.LanguageServer.win-arm64" Version="$(RoslynLanguageServerVersion)" Condition="'$(RoslynLanguageServerVersion)' != ''" />
     <PackageVersion Include="LeXtudio.Roslyn.LanguageServer.osx-arm64" Version="$(RoslynLanguageServerVersion)" Condition="'$(RoslynLanguageServerVersion)' != ''" />

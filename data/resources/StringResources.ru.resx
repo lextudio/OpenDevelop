@@ -8493,8 +8493,8 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="MainWindow.Windows.Debug.AndroidDevice.Automatic" xml:space="preserve">
     <value>Автоматически</value>
   </data>
-  <data name="MainWindow.Windows.Debug.IosSimulator" xml:space="preserve">
-    <value>Симулятор iOS</value>
+  <data name="MainWindow.Windows.Debug.IosDevice" xml:space="preserve">
+    <value>Устройство iOS</value>
   </data>
   <data name="MainWindow.Windows.Debug.IosSimulator.Automatic" xml:space="preserve">
     <value>Автоматически (запущенный или новейший iPhone)</value>

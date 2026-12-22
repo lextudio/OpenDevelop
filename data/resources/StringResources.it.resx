@@ -8527,8 +8527,8 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="MainWindow.Windows.Debug.AndroidDevice.Automatic" xml:space="preserve">
     <value>Automatico</value>
   </data>
-  <data name="MainWindow.Windows.Debug.IosSimulator" xml:space="preserve">
-    <value>Simulatore iOS</value>
+  <data name="MainWindow.Windows.Debug.IosDevice" xml:space="preserve">
+    <value>Dispositivo iOS</value>
   </data>
   <data name="MainWindow.Windows.Debug.IosSimulator.Automatic" xml:space="preserve">
     <value>Automatico (avviato o iPhone più recente)</value>

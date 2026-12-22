@@ -7938,8 +7938,8 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce jazyk
   <data name="MainWindow.Windows.Debug.AndroidDevice.Automatic" xml:space="preserve">
     <value>Automaticky</value>
   </data>
-  <data name="MainWindow.Windows.Debug.IosSimulator" xml:space="preserve">
-    <value>Simulátor iOS</value>
+  <data name="MainWindow.Windows.Debug.IosDevice" xml:space="preserve">
+    <value>Zařízení iOS</value>
   </data>
   <data name="MainWindow.Windows.Debug.IosSimulator.Automatic" xml:space="preserve">
     <value>Automaticky (spuštěný nebo nejnovější iPhone)</value>

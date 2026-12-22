@@ -10,13 +10,14 @@ using System.Threading.Tasks;
 namespace Debugger.AddIn.Android
 {
 	/// <summary>Owns the device files, adb forwarding and debug-app setting for one launch.</summary>
-	public sealed class AndroidDebugSession : IAsyncDisposable
+	public sealed class AndroidDebugSession : IDeviceDebugSession
 	{
 		readonly string adb, serial, package, id, temporaryDirectory, privateDirectory;
 		bool markedDebugApp;
 		bool ownsApp;
 		bool wroteConfiguration;
 		int disposed;
+		public string Platform => "Android";
 		public string Token { get; }
 		public int HostPort { get; private set; }
 		public int DevicePort { get; }

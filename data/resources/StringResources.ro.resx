@@ -7462,8 +7462,8 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.AndroidDevice.Automatic" xml:space="preserve">
     <value>Automată</value>
   </data>
-  <data name="MainWindow.Windows.Debug.IosSimulator" xml:space="preserve">
-    <value>Simulator iOS</value>
+  <data name="MainWindow.Windows.Debug.IosDevice" xml:space="preserve">
+    <value>Dispozitiv iOS</value>
   </data>
   <data name="MainWindow.Windows.Debug.IosSimulator.Automatic" xml:space="preserve">
     <value>Automat (iPhone pornit sau cel mai nou)</value>

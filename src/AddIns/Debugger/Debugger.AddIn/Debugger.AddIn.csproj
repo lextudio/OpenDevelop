@@ -71,6 +71,7 @@
          workflow: building them here required the .NET 11 preview SDK, the Android workload and an NDK
          in every job, for content that only changes when the SharpDbg repository does. -->
     <PackageReference Include="LeXtudio.SharpDbg.AndroidAgent" ExcludeAssets="all" GeneratePathProperty="true" />
+    <PackageReference Include="LeXtudio.SharpDbg.IosAgent" ExcludeAssets="all" GeneratePathProperty="true" Condition="'$(SharpDbgIosAgentVersion)' != ''" />
   </ItemGroup>
 
   <!-- BeforeTargets is load-bearing: OpenDevelop.Addin.Sdk's OpenDevelopTrimAddinOutput also runs
@@ -148,6 +149,16 @@
     </ItemGroup>
     <Copy SourceFiles="@(AndroidDebugAgentFiles)"
           DestinationFiles="@(AndroidDebugAgentFiles->'$(OutputPath)android\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+  <!-- The agent for physical iOS devices. Only macOS can build and sign apps for them, so no other output carries its 50 MB. -->
+  <Target Name="CopyIosDebugAgent" AfterTargets="Build" BeforeTargets="OpenDevelopTrimAddinOutput"
+          Condition="$([MSBuild]::IsOSPlatform('OSX')) And '$(PkgLeXtudio_SharpDbg_IosAgent)' != ''">
+    <ItemGroup>
+      <IosDebugAgentFiles Include="$(PkgLeXtudio_SharpDbg_IosAgent)\agent\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(IosDebugAgentFiles)"
+          DestinationFiles="@(IosDebugAgentFiles->'$(OutputPath)ios\%(RecursiveDir)%(Filename)%(Extension)')"
           SkipUnchangedFiles="true" />
   </Target>
   <Import Project="..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />

@@ -7989,8 +7989,8 @@ SharpDevelop이 이 정보를 수집하여 자동으로 업로드할 수 있습�
   <data name="MainWindow.Windows.Debug.AndroidDevice.Automatic" xml:space="preserve">
     <value>자동</value>
   </data>
-  <data name="MainWindow.Windows.Debug.IosSimulator" xml:space="preserve">
-    <value>iOS 시뮬레이터</value>
+  <data name="MainWindow.Windows.Debug.IosDevice" xml:space="preserve">
+    <value>iOS 장치</value>
   </data>
   <data name="MainWindow.Windows.Debug.IosSimulator.Automatic" xml:space="preserve">
     <value>자동(부팅된 또는 최신 iPhone)</value>

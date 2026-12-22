@@ -1,9 +1,9 @@
 # Mobile debugging: status and remaining work
 
 **Status: work in progress, updated 2026-11-05.** iOS Simulator debugging works in the IDE for the tested
-.NET 11 CoreCLR configuration. Android debugging works end to end on an API 35 ARM64 emulator with the
+.NET 11 CoreCLR configuration. Physical iOS devices work on a USB cable (tested on one iPad, December 2026). Android debugging works end to end on an API 35 ARM64 emulator with the
 NativeAOT agent hosted on SharpDbg's own MIT `SharpDbg.DapProtocol`, restored from the published agent
-package. Other ABIs, physical devices, CI/release packaging and several failure paths are not yet
+package. Other ABIs, physical Android devices, CI/release packaging and several failure paths are not yet
 exercised.
 
 This note is the current status for mobile debugging. The experiments and
@@ -14,13 +14,13 @@ below.
 
 ## Scope and architecture
 
-The tested mobile runtime is .NET 11 CoreCLR. Mono and physical iOS devices are
-not covered. This is a C# NativeAOT agent, not a C++ debugger agent. DAP is the
+The tested mobile runtime is .NET 11 CoreCLR. Mono is not covered. This is a C# NativeAOT agent, not a C++ debugger agent. DAP is the
 transport between the IDE and the device-side debugger; SharpDbg and ICorDebug
 perform the actual managed debugging in the target process.
 
 ```text
 iOS simulator:  OpenDevelop -> host SharpDbg -> dbgshim/ICorDebug -> app
+iOS device:     OpenDevelop -> usbmuxd -> target-side DAP -> SharpDbg/ICorDebug -> app
 Android:        OpenDevelop -> adb forward -> target-side DAP -> SharpDbg/ICorDebug -> app
 ```
 
@@ -28,7 +28,7 @@ On the iOS Simulator, OpenDevelop launches the app stopped, supplies the app
 container's `tmp` directory to the host-side adapter, and attaches using
 retargeted copies of the target runtime's simulator DBI/DAC libraries. The
 implementation and device-selection details are in section 4c of the linked
-note. A physical-device path and signing remain future work.
+note. Physical devices have [a section of their own](#physical-ios-devices).
 
 On Android, a C# NativeAOT shared library is loaded into the app as a CoreCLR
 profiler and hosts SharpDbg in its own NativeAOT runtime. A session token and
@@ -38,11 +38,38 @@ bind startup breakpoints before application code runs. The implementation uses
 Silhouette's profiler callbacks and a C# class factory with the correct native
 `int` ABI for `IClassFactory.LockServer`.
 
+## Physical iOS devices
+
+The app is no process of the Mac there, so the way is Android's: a NativeAOT agent (`SharpDbg.IosAgent`, which shares its DAP server
+with the Android agent) runs inside the app.
+
+- **Choice.** Debug > iOS Device and the launch-target drop-down list the paired devices that `devicectl` knows beside the simulators; a dot marks
+  a connected one. The choice is stored with the project. "Automatic" always means a simulator, and a chosen device that is not
+  connected is an error, never replaced by another one. The menu is built from what was known, and asks again each time it opens.
+- **Build.** `dotnet build -r ios-arm64` with an MSBuild import that adds the agent as a dynamic library to publish. The iOS SDK then puts it into
+  the bundle and signs it with the app, so OpenDevelop handles no certificate. The project's own signing must work: a
+  developer identity and a provisioning profile that covers its bundle ID (a first run from Xcode makes one).
+- **Launch.** `devicectl device process launch --console` starts the app with `CORECLR_PROFILER` naming the agent, which the runtime therefore loads before
+  managed code. The variables go through devicectl's own environment (`DEVICECTL_CHILD_*`), because a command line would show the session token to every
+  user of the Mac. The app's output reaches the Debug pad. SIGTERM to devicectl ends the app with it; SIGKILL leaves it running.
+- **Connection.** The agent listens on the device's loopback only. `UsbMux` reaches the port through macOS's usbmuxd, and a loopback
+  listener of the IDE joins that to the debug session. The app waits up to 15 seconds for it, because iOS ends an app that takes too long to launch.
+- **ICorDebug.** mscordbi looks for the DAC beside itself, but iOS wants each native library in a framework of its own; the agent finds the DAC and
+  passes its path to `CoreCLRCreateCordbObject3` (without it, attaching fails with 0x80131C3C).
+- **Package.** `LeXtudio.SharpDbg.IosAgent`, from the sharpdbg workflow `publish-opendevelop-ios-agent.yml`. It needs a macOS runner and therefore only
+  runs when started by hand. `SharpDbgIosAgentVersion` pins it here; while that is empty the add-in ships without the agent, and only starting without
+  debugging works. The agent is copied to macOS outputs only.
+- **Test.** `IosApp_DebugsOnAPhysicalDevice_AndStoppingEndsTheApp` replaces the app with the bundle ID in `OD_IOS_DEVICE_BUNDLE_ID` on the connected device, and
+  skips without that variable.
+
 ## Verified results
 
 - **iOS:** on macOS ARM64, F5 on a .NET 11 Uno iOS Simulator app hit a
   `MainPage` constructor breakpoint; the stack resolved and Stop terminated the
   app. The plain iOS integration test also hit a `FinishedLaunching` breakpoint.
+- **iOS device:** on an iPad (iOS 17.7.11, USB), F5 from the IDE hit a `FinishedLaunching` breakpoint, showed the locals, and Stop ended the app. Starting without debugging works too.
+  Driving the agent directly also covered evaluation with method calls and assignment, stepping over, in and out, pausing, and binding a
+  breakpoint that is added while the app runs.
 - **Android agent:** on macOS ARM64 with an API 35 ARM64 emulator,
   .NET SDK `11.0.100-rc.3.26522.148`, and Android workload
   `37.2.0-rc.2.84`, `AndroidDebuggingIntegrationTests.AndroidApp_F5StopsStepsEvaluatesAndStopsCleanly`
@@ -116,11 +143,8 @@ source was imported.
    per-entry results rather than their colour: a journey whose device or workload was missing skips and
    still reports a passing total.
 4. Remove or replace the desktop adapter's Microsoft debug-protocol dependency, if the product migrates.
-5. Physical iOS devices and signing remain future work. What a look at it in December 2026 found: the simulator's way does not
-   carry over, because the app is no process of the Mac there. The Android agent's could: a debugger agent compiled ahead of time
-   inside the app, reached through the USB connection, with the device runtime's own mscordbi and DAC, all signed with the app. To be
-   proved first: that iOS loads the agent early enough, that the runtime's debugger transport works within the app's sandbox, and
-   that breakpoints work where there is no JIT. It needs a developer identity and a provisioning profile for each app.
+5. Physical iOS devices: only an iPad with iOS 17.7 on a cable was tested. Not tested: an iPhone, newer iOS versions, and Release builds.
+   Not supported: a connection over Wi-Fi, and attaching to an app that already runs.
 
 Android startup temporarily sets the system's debug-app setting to avoid a startup ANR while waiting for
 attach. The code refuses to overwrite an existing setting and cleans up its own. A freshly booted device has

@@ -18,12 +18,13 @@ namespace Debugger.AddIn.Ios
 	/// <summary>
 	/// Runs and debugs a project whose active target framework is net11.0-ios or later in the iOS
 	/// Simulator: builds that framework for the simulator, installs it, starts it (stopped, when
-	/// debugging) and hands the process to the DAP debugger. Any other active framework keeps the
+	/// debugging) and hands the process to the DAP debugger. When the project's choice is a physical device, the app is built
+	/// for it with SharpDbg's agent inside (<see cref="IosDeviceDebugSession"/>). Any other active framework keeps the
 	/// project's normal start behavior.
 	/// </summary>
 	public sealed class IosSimulatorProjectBehavior : ProjectBehavior
 	{
-		/// <summary>Project preference naming the simulator to use (a simctl UDID).</summary>
+		/// <summary>Project preference naming the simulator (a simctl UDID) or the physical device to use.</summary>
 		public const string SimulatorPreferenceKey = "IosSimulatorUdid";
 
 		static int starting;
@@ -77,7 +78,7 @@ namespace Debugger.AddIn.Ios
 				return;
 			}
 			if (Interlocked.Exchange(ref starting, 1) == 1) {
-				BaseDebuggerService.PrintDebugMessage("> An iOS Simulator launch is already in progress.\n");
+				BaseDebuggerService.PrintDebugMessage("> An iOS launch is already in progress.\n");
 				return;
 			}
 			BaseDebuggerService.ActivateDebugCategory();
@@ -95,13 +96,18 @@ namespace Debugger.AddIn.Ios
 			var assemblyName = (Project as MSBuildBasedProject)?.GetEvaluatedProperty("AssemblyName") ?? Path.GetFileNameWithoutExtension(Project.FileName.ToString());
 
 			var projectDirectory = Project.Directory.ToString();
+			var chosen = Project.Preferences.Get(SimulatorPreferenceKey, string.Empty);
+			if (IosDevice.IsDeviceUdid(chosen)) {
+				await StartOnDeviceAsync(chosen, targetFramework, configuration, assemblyName, withDebugging, cancellationToken).ConfigureAwait(false);
+				return;
+			}
 			var builtBundle = IosSimulatorDebugSupport.FindAppBundle(projectDirectory, configuration, targetFramework, assemblyName);
 			if (successfulBuilds.TryGetValue(Project.FileName.ToString(), out var build)
 				&& IosSimulatorDebugSupport.IsFreshBuild(builtBundle, build.Started, build.Finished, DateTime.UtcNow, RecentBuild)) {
 				BaseDebuggerService.PrintDebugMessage("> Using the simulator bundle the IDE just built for " + Project.Name + ".\n");
 			} else {
 				BaseDebuggerService.PrintDebugMessage("> Building " + Project.Name + " (" + targetFramework + ", " + IosSimulatorDebugSupport.RuntimeIdentifier + ")...\n");
-				await BuildAsync(targetFramework, configuration, cancellationToken).ConfigureAwait(false);
+				await BuildAsync(targetFramework, IosSimulatorDebugSupport.RuntimeIdentifier, configuration, null, cancellationToken).ConfigureAwait(false);
 			}
 			var appBundle = IosSimulatorDebugSupport.FindAppBundle(projectDirectory, configuration, targetFramework, assemblyName)
 				?? throw new FileNotFoundException("The build produced no .app bundle for " + targetFramework + ".");
@@ -140,6 +146,44 @@ namespace Debugger.AddIn.Ios
 			});
 		}
 
+		/// <summary>Never falls back to a simulator: the user chose a device, which may only have to be plugged in.</summary>
+		async Task StartOnDeviceAsync(string udid, string targetFramework, string configuration, string assemblyName, bool withDebugging, CancellationToken cancellationToken)
+		{
+			var device = (await IosDevices.RefreshAsync(cancellationToken).ConfigureAwait(false)).FirstOrDefault(d => string.Equals(d.Udid, udid, StringComparison.OrdinalIgnoreCase));
+			if (device is not { IsConnected: true })
+				throw new InvalidOperationException((device?.Name ?? "The chosen iOS device") + " is not connected. Connect it with a USB cable and unlock it, or choose another one in the Debug menu.");
+			string temporary = Path.Combine(Path.GetTempPath(), "opendevelop-ios-" + Guid.NewGuid().ToString("N"));
+			try {
+				string injection = null;
+				if (withDebugging) {
+					string agent = Path.Combine(Path.GetDirectoryName(typeof(IosSimulatorProjectBehavior).Assembly.Location), "ios", IosDeviceDebugSession.AgentFileName);
+					string existing = (Project as MSBuildBasedProject)?.GetEvaluatedProperty("CustomAfterMicrosoftCommonTargets");
+					if (!string.IsNullOrWhiteSpace(existing))
+						existing = Path.GetFullPath(existing, Project.Directory.ToString());
+					injection = IosDeviceDebugSession.WriteBuildInjection(temporary, agent, existing);
+				}
+				BaseDebuggerService.PrintDebugMessage("> Building " + Project.Name + " (" + targetFramework + ", " + IosDeviceDebugSession.RuntimeIdentifier + ")...\n");
+				await BuildAsync(targetFramework, IosDeviceDebugSession.RuntimeIdentifier, configuration, injection, cancellationToken).ConfigureAwait(false);
+			} finally {
+				try { Directory.Delete(temporary, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+			}
+			var appBundle = IosSimulatorDebugSupport.FindAppBundle(Project.Directory.ToString(), configuration, targetFramework, assemblyName, IosDeviceDebugSession.RuntimeIdentifier)
+				?? throw new FileNotFoundException("The build produced no .app bundle for " + targetFramework + ".");
+			var bundleId = await IosSimulatorDebugSupport.ReadBundleIdAsync(appBundle, cancellationToken).ConfigureAwait(false);
+
+			BaseDebuggerService.PrintDebugMessage("> Installing on " + device.Name + " (iOS " + device.OSVersion + ")...\n");
+			if (!withDebugging) {
+				await IosDeviceDebugSession.RunAsync(udid, appBundle, bundleId, cancellationToken).ConfigureAwait(false);
+				BaseDebuggerService.PrintDebugMessage("> Started " + bundleId + ".\n");
+				return;
+			}
+			var session = await IosDeviceDebugSession.StartAsync(udid, appBundle, bundleId, line => BaseDebuggerService.PrintDebugMessage(line + "\n"), cancellationToken).ConfigureAwait(false);
+			SD.MainThread.InvokeAsyncAndForget(() => {
+				if (SD.Debugger is not WindowsDebugger debugger || !debugger.StartDeviceDebugging(session))
+					Task.Run(async () => await session.DisposeAsync().ConfigureAwait(false)).FireAndForget();
+			});
+		}
+
 		async Task<Device> SelectSimulatorAsync(CancellationToken cancellationToken)
 		{
 			var devices = await DeviceService.Default.RefreshAsync(cancellationToken).ConfigureAwait(false);
@@ -165,10 +209,11 @@ namespace Debugger.AddIn.Ios
 			device.Id.StartsWith("ios:", StringComparison.Ordinal) ? device.Id.Substring(4) : device.Id;
 
 		/// <summary>
-		/// The simulator build goes through the CLI of the SDK this project resolves to (a pre-release
+		/// The build goes through the CLI of the SDK this project resolves to (a pre-release
 		/// SDK 11 for net11.0), not the IDE's in-process MSBuild, which builds no device RID.
 		/// </summary>
-		async Task BuildAsync(string targetFramework, string configuration, CancellationToken cancellationToken)
+		/// <param name="injection">An MSBuild file to import after the project, or null.</param>
+		async Task BuildAsync(string targetFramework, string runtimeIdentifier, string configuration, string injection, CancellationToken cancellationToken)
 		{
 			var sdk = DotNetSdkService.ResolveSdkForProject(Project)?.Sdk;
 			var dotnet = sdk?.DotnetExecutablePath;
@@ -180,9 +225,11 @@ namespace Debugger.AddIn.Ios
 				RedirectStandardError = true,
 				WorkingDirectory = Project.Directory.ToString(),
 			};
-			foreach (var argument in new[] { "build", Project.FileName.ToString(), "-f", targetFramework, "-r", IosSimulatorDebugSupport.RuntimeIdentifier,
+			foreach (var argument in new[] { "build", Project.FileName.ToString(), "-f", targetFramework, "-r", runtimeIdentifier,
 				"-c", configuration, "-nologo", "-v:minimal" })
 				startInfo.ArgumentList.Add(argument);
+			if (injection != null)
+				startInfo.ArgumentList.Add("-p:CustomAfterMicrosoftCommonTargets=" + injection);
 			// The IDE's in-process MSBuild settings point at its own SDK and break a child build on another one
 			foreach (var name in new[] { "DOTNET_ROOT", "DOTNET_HOST_PATH", "MSBuildSDKsPath", "MSBuildExtensionsPath",
 				"MSBUILDADDITIONALSDKRESOLVERSFOLDER_NET", "MSBUILD_NUGET_PATH", "MSBuildEnableWorkloadResolver", "MSBUILD_EXE_PATH" })
@@ -207,7 +254,7 @@ namespace Debugger.AddIn.Ios
 				process.BeginErrorReadLine();
 				await process.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
 				if (process.ExitCode != 0)
-					throw new InvalidOperationException("The iOS Simulator build failed (exit " + process.ExitCode + ")" +
+					throw new InvalidOperationException("The iOS build failed (exit " + process.ExitCode + ")" +
 						(errors.Count > 0 ? ": " + errors[0] : "."));
 			}
 		}

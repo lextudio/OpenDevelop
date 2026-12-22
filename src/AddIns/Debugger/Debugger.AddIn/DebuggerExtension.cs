@@ -71,7 +71,7 @@ namespace Debugger.AddIn
 			"${res:MainWindow.Windows.Debug.AndroidDevice}", insertBefore: "ExecutionControlSeparator",
 			visibleWhen: AndroidProject(ClientContextKey.Solution.StartupProjectTargetFrameworks));
 		internal static CommandPlacement IosSimulatorMenu { get; } = CommandPlacement.Submenu(CommandPlacement.KnownPlacements.DebugMenu, "IosSimulator",
-			"${res:MainWindow.Windows.Debug.IosSimulator}", insertBefore: "ExecutionControlSeparator",
+			"${res:MainWindow.Windows.Debug.IosDevice}", insertBefore: "ExecutionControlSeparator",
 			visibleWhen: IosProject(ClientContextKey.Solution.StartupProjectTargetFrameworks));
 
 		// The IDE's debugger service, and what the debugger adds to projects and the launch target drop-down.

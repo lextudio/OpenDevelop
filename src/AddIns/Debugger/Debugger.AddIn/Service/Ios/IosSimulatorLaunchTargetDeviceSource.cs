@@ -27,26 +27,30 @@ using ICSharpCode.SharpDevelop.Project;
 
 namespace Debugger.AddIn.Ios
 {
-	/// <summary>The iOS Simulators in the launch-target drop-down: the same choice as Debug &gt; iOS Simulator.</summary>
+	/// <summary>The iOS Simulators and physical devices in the launch-target drop-down: the same choice as Debug &gt; iOS Device.</summary>
 	public sealed class IosSimulatorLaunchTargetDeviceSource : ILaunchTargetDeviceSource
 	{
 		public string Platform => "ios";
 
 		public event EventHandler DevicesChanged {
-			add => DeviceService.Default.Changed += value;
-			remove => DeviceService.Default.Changed -= value;
+			add { DeviceService.Default.Changed += value; IosDevices.Changed += value; }
+			remove { DeviceService.Default.Changed -= value; IosDevices.Changed -= value; }
 		}
 
 		public IReadOnlyList<LaunchTargetDevice> GetDevices(IProject project)
 		{
 			string preferred = project.Preferences.Get(IosSimulatorProjectBehavior.SimulatorPreferenceKey, string.Empty);
 			return IosSimulatorAnchor.BuildChoices(DeviceService.Default.Devices, preferred,
-					StringParser.Parse("${res:MainWindow.Windows.Debug.IosSimulator.Automatic}"))
+					StringParser.Parse("${res:MainWindow.Windows.Debug.IosSimulator.Automatic}"), IosDevices.Known)
 				.Select(c => new LaunchTargetDevice(c.Udid, c.Label, c.IsChecked)).ToList();
 		}
 
 		public void Select(IProject project, string deviceId) => IosSimulatorAnchor.Select(project, deviceId);
 
-		public void RequestRefresh() => DeviceService.Default.RefreshAsync().FireAndForget();
+		public void RequestRefresh()
+		{
+			DeviceService.Default.RefreshAsync().FireAndForget();
+			IosDevices.RefreshAsync().FireAndForget();
+		}
 	}
 }

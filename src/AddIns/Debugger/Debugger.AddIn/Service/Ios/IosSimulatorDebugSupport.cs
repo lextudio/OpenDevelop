@@ -29,10 +29,10 @@ namespace Debugger.AddIn.Ios
 			return match.Success && int.Parse(match.Groups[1].Value) >= 11;
 		}
 
-		/// <summary>The bundle a simulator build produces: bin/&lt;Configuration&gt;/&lt;tfm&gt;/iossimulator-arm64/&lt;name&gt;.app.</summary>
-		public static string FindAppBundle(string projectDirectory, string configuration, string targetFramework, string assemblyName)
+		/// <summary>The bundle a build produces: bin/&lt;Configuration&gt;/&lt;tfm&gt;/&lt;rid&gt;/&lt;name&gt;.app, for the simulator unless another RID is given.</summary>
+		public static string FindAppBundle(string projectDirectory, string configuration, string targetFramework, string assemblyName, string runtimeIdentifier = RuntimeIdentifier)
 		{
-			var outputDirectory = Path.Combine(projectDirectory, "bin", configuration, targetFramework, RuntimeIdentifier);
+			var outputDirectory = Path.Combine(projectDirectory, "bin", configuration, targetFramework, runtimeIdentifier);
 			var expected = Path.Combine(outputDirectory, assemblyName + ".app");
 			if (Directory.Exists(expected))
 				return expected;
@@ -161,7 +161,7 @@ namespace Debugger.AddIn.Ios
 			return RunAsync("/usr/bin/xcrun", new[] { "simctl" }.Concat(arguments).ToArray(), cancellationToken);
 		}
 
-		static async Task<string> RunAsync(string fileName, string[] arguments, CancellationToken cancellationToken)
+		internal static async Task<string> RunAsync(string fileName, string[] arguments, CancellationToken cancellationToken)
 		{
 			var startInfo = new ProcessStartInfo(fileName) {
 				UseShellExecute = false,

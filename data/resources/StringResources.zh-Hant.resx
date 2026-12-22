@@ -5177,8 +5177,8 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="MainWindow.Windows.Debug.AndroidDevice" xml:space="preserve"><value>Android 裝置</value></data>
   <data name="MainWindow.Windows.Debug.AndroidDevice.Automatic" xml:space="preserve"><value>自動</value></data>
-  <data name="MainWindow.Windows.Debug.IosSimulator" xml:space="preserve">
-    <value>iOS 模擬器</value>
+  <data name="MainWindow.Windows.Debug.IosDevice" xml:space="preserve">
+    <value>iOS 裝置</value>
   </data>
   <data name="MainWindow.Windows.Debug.IosSimulator.Automatic" xml:space="preserve">
     <value>自動（已啟動的或最新的 iPhone）</value>
