@@ -7886,6 +7886,12 @@ SharpDevelop 2 ではリソースのコンパイル方法が異なり、リソ�
   <data name="MainWindow.Windows.Debug.LiveVisualTree.Refresh" xml:space="preserve">
     <value>最新の情報に更新</value>
   </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.SelectElement" xml:space="preserve">
+    <value>要素の選択</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.SelectElement.ToolTip" xml:space="preserve">
+    <value>実行中のプログラムの要素をクリックすると、ここで選択されます。Esc キーで終了します。</value>
+  </data>
   <data name="MainWindow.Windows.Debug.LiveVisualTree.NoSession" xml:space="preserve">
     <value>ライブ ビジュアル ツリーを表示するには、ホット リロードを有効にして WPF プログラムを起動してください。</value>
   </data>

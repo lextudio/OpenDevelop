@@ -8079,6 +8079,12 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.LiveVisualTree.Refresh" xml:space="preserve">
     <value>Odśwież</value>
   </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.SelectElement" xml:space="preserve">
+    <value>Wybierz element</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.SelectElement.ToolTip" xml:space="preserve">
+    <value>Kliknij element w działającym programie, aby zaznaczyć go tutaj. Klawisz Esc kończy wybór.</value>
+  </data>
   <data name="MainWindow.Windows.Debug.LiveVisualTree.NoSession" xml:space="preserve">
     <value>Uruchom program WPF z funkcją Hot Reload, aby zobaczyć jego drzewo wizualne na żywo.</value>
   </data>

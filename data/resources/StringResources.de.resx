@@ -8601,6 +8601,12 @@ Sie funktionieren nicht mehr, solange dieses AddIn angehalten ist! Möchten Sie 
   <data name="MainWindow.Windows.Debug.LiveVisualTree.Refresh" xml:space="preserve">
     <value>Aktualisieren</value>
   </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.SelectElement" xml:space="preserve">
+    <value>Element auswählen</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.SelectElement.ToolTip" xml:space="preserve">
+    <value>Klicken Sie im laufenden Programm auf ein Element, um es hier auszuwählen. Esc beendet die Auswahl.</value>
+  </data>
   <data name="MainWindow.Windows.Debug.LiveVisualTree.NoSession" xml:space="preserve">
     <value>Starten Sie ein WPF-Programm mit Hot Reload, um seine Live-Struktur zu sehen.</value>
   </data>

@@ -8485,6 +8485,12 @@ Ze werken niet meer zolang deze invoegtoepassing is onderbroken! Weet u zeker da
   <data name="MainWindow.Windows.Debug.LiveVisualTree.Refresh" xml:space="preserve">
     <value>Vernieuwen</value>
   </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.SelectElement" xml:space="preserve">
+    <value>Element selecteren</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.SelectElement.ToolTip" xml:space="preserve">
+    <value>Klik op een element in het actieve programma om het hier te selecteren. Esc beëindigt de selectie.</value>
+  </data>
   <data name="MainWindow.Windows.Debug.LiveVisualTree.NoSession" xml:space="preserve">
     <value>Start een WPF-programma met Hot Reload om de live visuele structuur te zien.</value>
   </data>

@@ -5429,6 +5429,12 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.LiveVisualTree.Refresh" xml:space="preserve">
     <value>重新整理</value>
   </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.SelectElement" xml:space="preserve">
+    <value>選取元素</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.SelectElement.ToolTip" xml:space="preserve">
+    <value>在執行中的程式按一下元素，即可在此處選取它。按 Esc 結束。</value>
+  </data>
   <data name="MainWindow.Windows.Debug.LiveVisualTree.NoSession" xml:space="preserve">
     <value>請啟用熱重新載入來啟動 WPF 程式，以檢視其即時視覺化樹狀結構。</value>
   </data>

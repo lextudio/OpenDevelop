@@ -8634,6 +8634,12 @@ Bu eklenti askıdayken çalışmayı durduracaklar! Devam etmek istediğinizden 
   <data name="MainWindow.Windows.Debug.LiveVisualTree.Refresh" xml:space="preserve">
     <value>Yenile</value>
   </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.SelectElement" xml:space="preserve">
+    <value>Öğe seç</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.SelectElement.ToolTip" xml:space="preserve">
+    <value>Burada seçmek için çalışan programdaki bir öğeye tıklayın. Esc seçimi sonlandırır.</value>
+  </data>
   <data name="MainWindow.Windows.Debug.LiveVisualTree.NoSession" xml:space="preserve">
     <value>Canlı görsel ağacını görmek için bir WPF programını Çalışırken Yeniden Yükleme ile başlatın.</value>
   </data>

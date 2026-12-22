@@ -62,6 +62,8 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		/// <summary>How often a shown window asks whether the tree changed, and how long it waits after no answer.</summary>
 		static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(1);
 		static readonly TimeSpan PollRetryDelay = TimeSpan.FromSeconds(5);
+		/// <summary>How often it asks while the user picks an element in the program.</summary>
+		static readonly TimeSpan PickPollInterval = TimeSpan.FromMilliseconds(200);
 		const string JustMyXamlProperty = "Debugger.LiveVisualTree.JustMyXaml";
 
 		static LiveVisualTreeViewModel instance;
@@ -70,6 +72,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 
 		readonly TreeView tree = new TreeView();
 		readonly CheckBox justMyXaml;
+		readonly ToggleButton pick;
 		readonly TextBlock treeMessage = new TextBlock { Margin = new Thickness(6), TextWrapping = TextWrapping.Wrap };
 		readonly ListView properties = new ListView();
 		readonly TextBlock propertiesMessage = new TextBlock { Margin = new Thickness(6), TextWrapping = TextWrapping.Wrap };
@@ -82,11 +85,23 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		/// <summary>The program the shown tree is from: another one numbers its elements anew.</summary>
 		AgentPipeHotReloadSession treeSession;
 		/// <summary>The agent's version of the shown tree; null when it could not be read, or by an agent that counts none.</summary>
+		int? TreeVersion {
+			get => treeVersion;
+			set {
+				treeVersion = value;
+				// An agent without versions cannot pick either, and its refusal would be an exception in the program
+				pick.IsEnabled = value != null;
+				if (value == null)
+					StopPick();
+			}
+		}
 		int? treeVersion;
 		bool treeFailed;
 		bool merging;
 		bool polling;
 		DateTime nextPoll;
+		/// <summary>The program in which the user picks an element; null when none is picked.</summary>
+		AgentPipeHotReloadSession picking;
 		Task refreshing;
 		bool refreshAgain;
 
@@ -110,7 +125,19 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 				RefreshAsync().FireAndForget();
 			};
 			var toolbar = new StackPanel { Orientation = Orientation.Horizontal };
+			pick = new ToggleButton {
+				Content = StringParser.Parse("${res:MainWindow.Windows.Debug.LiveVisualTree.SelectElement}"),
+				ToolTip = StringParser.Parse("${res:MainWindow.Windows.Debug.LiveVisualTree.SelectElement.ToolTip}"),
+				Margin = new Thickness(4, 2, 4, 2), Padding = new Thickness(6, 0, 6, 0), IsEnabled = false,
+			};
+			pick.Click += (_, _) => {
+				if (pick.IsChecked == true)
+					StartPickAsync().FireAndForget();
+				else
+					StopPick();
+			};
 			toolbar.Children.Add(refresh);
+			toolbar.Children.Add(pick);
 			toolbar.Children.Add(justMyXaml);
 
 			var item = new HierarchicalDataTemplate(typeof(LiveElement)) { ItemsSource = new Binding(nameof(LiveElement.Children)) };
@@ -176,7 +203,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			pollTimer.Tick += (_, _) => PollAsync().FireAndForget();
 			void FollowWhileShown()
 			{
-				pollTimer.IsEnabled = TreeControl.IsVisible || PropertiesControl.IsVisible;
+				UpdatePollTimer();
 				if (pollTimer.IsEnabled)
 					PollAsync().FireAndForget();
 			}
@@ -264,7 +291,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			if (HotReloadService.CurrentSession != treeSession) {
 				ShowElements(Array.Empty<LiveElement>());
 				treeSession = null;
-				treeVersion = null;
+				TreeVersion = null;
 			}
 			var session = Session(out var reason);
 			if (session == null) {
@@ -278,20 +305,100 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 					return;
 				var filter = justMyXaml.IsChecked == true;
 				treeSession = session;
-				treeVersion = json?["version"]?.GetValue<int>();
+				TreeVersion = json?["version"]?.GetValue<int>();
 				treeFailed = false;
 				ShowElements((json?["windows"] as JsonArray ?? new JsonArray()).OfType<JsonObject>()
-					.Select(window => Read(window, filter, isRoot: true).Single()).ToList());
+					.SelectMany(window => Read(window, filter, isRoot: true)).ToList());
 				ShowTreeMessage(null);
 				if (selected != null)
 					await LoadPropertiesAsync(selected).ConfigureAwait(true);
 				else
 					ShowPropertiesMessage(StringParser.Parse("${res:MainWindow.Windows.Debug.LivePropertyExplorer.NoSelection}"));
 			} catch (Exception ex) {
-				treeVersion = null;
+				TreeVersion = null;
 				treeFailed = true;
 				ShowTreeMessage(Unavailable(ex));
 			}
+		}
+
+		/// <summary>
+		/// Lets the user pick an element in the program: it outlines the one under the pointer, and a click selects it here. It ends
+		/// with that click, with Esc in the program or here, with the button, with a pause and with the program.
+		/// </summary>
+		async Task StartPickAsync()
+		{
+			if (Session(out var reason) is not { } session) {
+				StopPick();
+				ShowTreeMessage(reason);
+				return;
+			}
+			try {
+				// A poll on its way says that nothing is picked, and would end what is started now
+				while (polling)
+					await Task.Delay(50).ConfigureAwait(true);
+				if (pick.IsChecked != true)
+					return;
+				polling = true;
+				try {
+					await session.SendLiveTreeAsync("pickStart", null, null, null, RequestTimeout, CancellationToken.None).ConfigureAwait(true);
+				} finally {
+					polling = false;
+				}
+				// The button was pressed again meanwhile: the next poll ends it
+				if (pick.IsChecked != true)
+					return;
+				picking = session;
+				InputManager.Current.PreNotifyInput += StopPickOnEscape;
+				UpdatePollTimer();
+			} catch (Exception ex) {
+				StopPick();
+				ShowTreeMessage(Unavailable(ex));
+			}
+		}
+
+		/// <summary>Ends it here; the program ends it with the next poll, which no longer says that an element is picked.</summary>
+		void StopPick()
+		{
+			pick.IsChecked = false;
+			if (picking == null)
+				return;
+			picking = null;
+			InputManager.Current.PreNotifyInput -= StopPickOnEscape;
+			UpdatePollTimer();
+			PollAsync().FireAndForget();
+		}
+
+		void StopPickOnEscape(object sender, NotifyInputEventArgs e)
+		{
+			if (e.StagingItem.Input is KeyEventArgs { Key: Key.Escape } key && key.RoutedEvent == Keyboard.PreviewKeyDownEvent)
+				StopPick();
+		}
+
+		/// <summary>An auto-hidden window goes away when the program is activated, so a pick goes on without it.</summary>
+		void UpdatePollTimer()
+		{
+			pollTimer.Interval = picking != null ? PickPollInterval : PollInterval;
+			pollTimer.IsEnabled = picking != null || TreeControl.IsVisible || PropertiesControl.IsVisible;
+		}
+
+		/// <summary>Selects the picked element, or, when Just My XAML hides it, the nearest one above it that is shown.</summary>
+		async Task RevealPickedAsync(IReadOnlyList<int> path)
+		{
+			LiveElement Find()
+			{
+				var shown = LiveElement.Flatten(windows).ToLookup(e => e.Id);
+				return path.Reverse().Select(id => shown[id].FirstOrDefault()).FirstOrDefault(e => e != null);
+			}
+			var element = Find();
+			if (element == null) {
+				await RefreshAsync().ConfigureAwait(true);
+				element = Find();
+			}
+			if (element == null)
+				return;
+			if (!TreeControl.IsVisible)
+				SD.Workbench.GetPad(typeof(LiveVisualTreePad))?.BringPadToFront();
+			await RevealAsync(element).ConfigureAwait(true);
 		}
 
 		void ShowElements(IReadOnlyList<LiveElement> elements)
@@ -315,14 +422,24 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		/// </summary>
 		async Task PollAsync()
 		{
+			// A pause and the end of the session end a pick; a paused program hears of it with the first poll after it goes on
+			if (picking != null && Session(out _) != picking)
+				StopPick();
 			if (polling || DateTime.UtcNow < nextPoll || Session(out _) is not { } session)
 				return;
 			polling = true;
 			try {
 				if (treeVersion is { } version && session == treeSession) {
-					var json = JsonNode.Parse(await session.SendLiveTreeAsync("poll", null, null, null, RequestTimeout, CancellationToken.None).ConfigureAwait(true));
+					// Each poll says whether the user still picks, so the program gets its clicks back whatever happened here
+					var json = JsonNode.Parse(await session.SendLiveTreeAsync("poll", picking == session ? "picking" : null, null, null, RequestTimeout, CancellationToken.None).ConfigureAwait(true));
 					if (json?["version"]?.GetValue<int>() != version && session == HotReloadService.CurrentSession)
 						await RefreshAsync().ConfigureAwait(true);
+					if (picking == session && json?["picking"]?.GetValue<bool>() != true) {
+						// A click in the program ended it, or Esc there
+						StopPick();
+						if (json?["picked"] is JsonArray path)
+							await RevealPickedAsync(path.Select(id => id.GetValue<int>()).ToList()).ConfigureAwait(true);
+					}
 				} else if (treeFailed) {
 					await RefreshAsync().ConfigureAwait(true);
 				}
@@ -343,6 +460,9 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			var children = (node["children"] as JsonArray ?? new JsonArray()).OfType<JsonObject>().SelectMany(child => Read(child, justMyXaml)).ToList();
 			var file = node["file"]?.GetValue<string>();
 			if (justMyXaml && !isRoot && !IsProgramXaml(file))
+				return children;
+			// A tooltip, for one, that no XAML of the program made
+			if (justMyXaml && children.Count == 0 && node["popup"]?.GetValue<bool>() == true && !IsProgramXaml(file))
 				return children;
 			var element = new LiveElement {
 				Id = node["id"]!.GetValue<int>(),
@@ -375,7 +495,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			return files.FirstOrDefault(f => f.EndsWith(Path.DirectorySeparatorChar + relative, StringComparison.OrdinalIgnoreCase));
 		}
 
-		/// <summary>Selects the element's row, with the rows above it expanded.</summary>
+		/// <summary>Selects the element's row, with the rows above it expanded, and scrolls to it.</summary>
 		Task RevealAsync(LiveElement element)
 		{
 			foreach (var other in LiveElement.Flatten(windows).Where(e => e.IsSelected && e != element))
@@ -384,7 +504,25 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			for (var parent = element.Parent; parent != null; parent = parent.Parent)
 				parent.IsExpanded = true;
 			element.IsSelected = true;
+			ScrollTo(element);
 			return SelectAsync(element);
+		}
+
+		void ScrollTo(LiveElement element)
+		{
+			var path = new Stack<LiveElement>();
+			for (var at = element; at != null; at = at.Parent)
+				path.Push(at);
+			ItemsControl container = tree;
+			foreach (var step in path) {
+				// The rows under one that was just expanded are made by the layout
+				container.UpdateLayout();
+				container = container.ItemContainerGenerator.ContainerFromItem(step) as ItemsControl;
+				if (container == null)
+					return;
+			}
+			// Its own line, not all that is expanded under it
+			container.BringIntoView(new Rect(0, 0, 1, container.FontSize * 1.5));
 		}
 
 		async Task SelectAsync(LiveElement element)
@@ -530,11 +668,38 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			}
 			return new {
 				Following = pollTimer.IsEnabled && treeVersion != null,
+				Picking = picking != null,
+				PickPressed = pick.IsChecked == true,
+				Message = treeMessage.Visibility == Visibility.Visible ? treeMessage.Text : null,
+				SelectedRowInView = IsInView(scroll),
 				ScrollOffset = scroll?.VerticalOffset,
 				SelectedRow = (tree.SelectedItem as LiveElement)?.Id,
 				Elements = LiveElement.Flatten(windows).Select(e => new { e.Id, e.Type, e.Name, e.IsExpanded, e.IsSelected }),
 				Properties = shownProperties.Select(p => new { p.DisplayName, p.Value, p.Text }),
 			};
+		}
+
+		/// <summary>Whether the user sees the selected row's line; null when none is selected.</summary>
+		bool? IsInView(ScrollViewer scroll)
+		{
+			var row = Descendants(tree).OfType<TreeViewItem>().FirstOrDefault(item => item.IsSelected);
+			if (row == null || scroll == null)
+				return null;
+			var top = row.TranslatePoint(new Point(), scroll).Y;
+			return top >= -1 && top < scroll.ViewportHeight;
+		}
+
+		/// <summary>What "od.debug.live-tree-pick" does: a click on the button that lets the user pick an element in the program.</summary>
+		internal async Task<object> TogglePickAsync()
+		{
+			if (!pick.IsEnabled)
+				return new { Picking = false };
+			pick.IsChecked = pick.IsChecked != true;
+			if (pick.IsChecked == true)
+				await StartPickAsync().ConfigureAwait(true);
+			else
+				StopPick();
+			return new { Picking = picking != null };
 		}
 
 		static IEnumerable<DependencyObject> Descendants(DependencyObject parent)

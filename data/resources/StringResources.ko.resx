@@ -8232,6 +8232,12 @@ SharpDevelop이 이 정보를 수집하여 자동으로 업로드할 수 있습�
   <data name="MainWindow.Windows.Debug.LiveVisualTree.Refresh" xml:space="preserve">
     <value>새로 고침</value>
   </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.SelectElement" xml:space="preserve">
+    <value>요소 선택</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.SelectElement.ToolTip" xml:space="preserve">
+    <value>실행 중인 프로그램의 요소를 클릭하면 여기에서 선택됩니다. Esc 키를 누르면 끝납니다.</value>
+  </data>
   <data name="MainWindow.Windows.Debug.LiveVisualTree.NoSession" xml:space="preserve">
     <value>라이브 시각적 트리를 보려면 핫 다시 로드로 WPF 프로그램을 시작하세요.</value>
   </data>

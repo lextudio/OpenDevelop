@@ -8184,6 +8184,12 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce jazyk
   <data name="MainWindow.Windows.Debug.LiveVisualTree.Refresh" xml:space="preserve">
     <value>Aktualizovat</value>
   </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.SelectElement" xml:space="preserve">
+    <value>Vybrat prvek</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.SelectElement.ToolTip" xml:space="preserve">
+    <value>Kliknutím na prvek ve spuštěném programu ho vyberete zde. Klávesa Esc výběr ukončí.</value>
+  </data>
   <data name="MainWindow.Windows.Debug.LiveVisualTree.NoSession" xml:space="preserve">
     <value>Spusťte program WPF s funkcí Hot Reload, abyste viděli jeho živý vizuální strom.</value>
   </data>

@@ -392,6 +392,10 @@ namespace Debugger.AddIn
 		public static string LiveTreeShown(string scrollTo = "")
 			=> JsonSerializer.Serialize(LiveVisualTreeViewModel.Instance.GetShown(double.TryParse(scrollTo, System.Globalization.CultureInfo.InvariantCulture, out var offset) ? offset : null));
 
+		[DevFlowAction("od.debug.live-tree-pick", Description = "Click the Live Visual Tree's button that lets the user pick an element in the running program; reports whether it picks now")]
+		public static async Task<string> LiveTreePickAsync()
+			=> JsonSerializer.Serialize(await LiveVisualTreeViewModel.Instance.TogglePickAsync());
+
 		[DevFlowAction("od.debug.live-tree-open", Description = "Double-click the element selected in the Live Visual Tree: its XAML is shown in the editor")]
 		public static string LiveTreeOpen()
 			=> JsonSerializer.Serialize(LiveVisualTreeViewModel.Instance.OpenSelected());

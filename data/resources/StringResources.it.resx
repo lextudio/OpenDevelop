@@ -8767,6 +8767,12 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="MainWindow.Windows.Debug.LiveVisualTree.Refresh" xml:space="preserve">
     <value>Aggiorna</value>
   </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.SelectElement" xml:space="preserve">
+    <value>Seleziona elemento</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.SelectElement.ToolTip" xml:space="preserve">
+    <value>Fare clic su un elemento del programma in esecuzione per selezionarlo qui. Esc termina la selezione.</value>
+  </data>
   <data name="MainWindow.Windows.Debug.LiveVisualTree.NoSession" xml:space="preserve">
     <value>Avviare un programma WPF con il Ricaricamento rapido per visualizzarne la struttura ad albero visuale attiva.</value>
   </data>

@@ -58,8 +58,8 @@ namespace ICSharpCode.SharpDevelop.Project.HotReload
 		public int? ProcessId { get; internal set; }
 
 		/// <summary>
-		/// A request of the Live Visual Tree and the Live Property Explorer to the agent (action: tree, poll, properties, setProperty or
-		/// highlight), which answers with JSON. A program the debugger has paused does not answer, so ask only while it runs.
+		/// A request of the Live Visual Tree and the Live Property Explorer to the agent (action: tree, poll, properties, setProperty,
+		/// highlight or pickStart), which answers with JSON. A program the debugger has paused does not answer, so ask only while it runs.
 		/// </summary>
 		/// <exception cref="InvalidOperationException">The agent could not do it; the message is its answer.</exception>
 		public async Task<string> SendLiveTreeAsync(string action, string elementId, string property, string value, TimeSpan timeout,

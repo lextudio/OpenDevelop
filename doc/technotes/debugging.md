@@ -781,7 +781,18 @@ which OpenDevelop consumes as a source package; `OD_WPF_HOTRELOAD_AGENT` names a
 - `LiveElement.Merge` changes the shown tree by element number, so expansion, selection and scroll position stay. The selected row
   is deselected before it is removed, because WPF selects the parent of a selected row that goes. `LiveProperty.Merge` does the
   same for the properties; a value that is typed and not yet set stays in its box.
-- An agent from before this gives the tree no version. The IDE then does not poll, and Refresh works as before.
+- **Select Element** picks an element in the running program. `pickStart` makes the agent hook the program's `InputManager`: the
+  element under the pointer is outlined, and the left click that picks it, press and release, does not reach the program. The right
+  button and the keyboard still do, so a menu or a drop-down can be opened during a pick (`Shift+F10`, `Alt+Down`).
+  - Meanwhile the IDE polls every 200 ms and says `picking` each time; the answer has the picked element's number and those
+    above it. The tree selects the element, or the nearest one above it that Just My XAML shows.
+  - It ends with the click, Esc in the program or in the IDE, the button, a pause, and the end of the session. A poll without
+    `picking` ends it in the program (so does the first one after a pause), and so do 5 seconds without a poll.
+  - Open popups are roots of the tree, after the windows (`PresentationSource.CurrentSources`). An open menu captures the mouse, so
+    its window can report a click in the popup: the agent asks the popups at that screen position first.
+  - `pickAt` is a click for tests, which starts at the hit test.
+- An agent from before this gives the tree no version. The IDE then does not poll, Refresh works as before, and Select Element is
+  disabled. Nothing is asked that such an agent does not know: it refuses with an exception, at which a debugger can stop the program.
 
 ## Open gaps
 

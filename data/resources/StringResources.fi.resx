@@ -8092,6 +8092,12 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.LiveVisualTree.Refresh" xml:space="preserve">
     <value>Päivitä</value>
   </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.SelectElement" xml:space="preserve">
+    <value>Valitse elementti</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.LiveVisualTree.SelectElement.ToolTip" xml:space="preserve">
+    <value>Valitse elementti tässä napsauttamalla sitä käynnissä olevassa ohjelmassa. Esc lopettaa valinnan.</value>
+  </data>
   <data name="MainWindow.Windows.Debug.LiveVisualTree.NoSession" xml:space="preserve">
     <value>Käynnistä WPF-ohjelma Hot Reloadin kanssa nähdäksesi sen live-visuaalipuun.</value>
   </data>
