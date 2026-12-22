@@ -304,7 +304,12 @@ namespace Debugger.AddIn.Service.Dap
 			this.launchMode = launchMode;
 			launchTarget = targetPath;
 			cancellationTokenSource = new CancellationTokenSource();
-			string debuggeeHost = launchMode is DapLaunchMode.AttachToProcess or DapLaunchMode.OpenDump ? ResolveDotNetHost() : ResolveDebuggeeHost(targetPath);
+			string debuggeeHost = launchMode switch {
+				DapLaunchMode.OpenDump => ResolveDotNetHost(),
+				// Its program file is native: the application's launcher or a dotnet host, of the architecture the process runs as
+				DapLaunchMode.AttachToProcess => ResolveDebuggeeHost(attachProcessId is { } id ? GetProgramFile(id) : null),
+				_ => ResolveDebuggeeHost(targetPath)
+			};
 			// The adapter stays on debuggeeHost (it needs that root's runtime, and the dbgshim of its own
 			// architecture). The DEBUGGEE may need another root's runtime: a net11.0 program built with a
 			// pre-release SDK 11 runs only on the .NET 11 runtime in that SDK's root (see
@@ -2131,6 +2136,17 @@ namespace Debugger.AddIn.Service.Dap
 			throw new InvalidOperationException(
 				Path.GetFileName(target) + " is a " + archName + " program, but no " + archName +
 				" .NET runtime is installed. Install the " + archName + " .NET runtime to debug it.");
+		}
+
+		/// <summary>The program file of a running process, or null where it cannot be read (it has ended, or belongs to another user).</summary>
+		static string GetProgramFile(int processId)
+		{
+			try {
+				using (var process = Process.GetProcessById(processId))
+					return process.MainModule?.FileName;
+			} catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException) {
+				return null;
+			}
 		}
 
 		/// <summary>

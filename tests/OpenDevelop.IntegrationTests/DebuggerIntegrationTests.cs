@@ -154,6 +154,53 @@ public sealed class DebuggerIntegrationTests
         }
     }
 
+    // The adapter must be of the process's architecture, not the IDE's: on Windows ARM64 most programs still run as x64
+    [Theory]
+    [InlineData("x86")]
+    [InlineData("x64")]
+    [InlineData("arm64")]
+    public async Task Attach_ToAProgramOfAnyArchitecture_HitsABreakpoint(string programArchitecture)
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows() || OperatingSystem.IsMacOS(), "Only Windows and macOS run programs of another architecture");
+        var architecture = ArchitectureFor(programArchitecture);
+        Assert.SkipWhen(architecture == Architecture.Arm64 && RuntimeInformation.OSArchitecture != Architecture.Arm64, "An ARM64 program cannot run on this machine");
+        if (OperatingSystem.IsMacOS())
+        {
+            Assert.SkipWhen(architecture == Architecture.X86, "macOS has no 32-bit processes");
+            Assert.SkipWhen(architecture == Architecture.X64 && RuntimeInformation.OSArchitecture == Architecture.Arm64 && !RosettaInstalled(), "An x64 program needs Rosetta 2 on Apple Silicon");
+        }
+        var dotnetRoot = FindDotNetRoot(architecture);
+        SkipOrFailWithoutRuntime(architecture, dotnetRoot);
+        var fixture = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(_app.DebugTestProjectPath)!, "..", "AttachFixture"));
+        var source = Path.Combine(fixture, "Program.cs");
+        var line = FindLine(source, "var attachMarker = 7;");
+        using var program = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Path.Combine(dotnetRoot!, OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet"))
+        {
+            UseShellExecute = false, CreateNoWindow = true, ArgumentList = { Path.Combine(fixture, "bin", "Debug", "net10.0", "AttachFixture.dll") }
+        })!;
+        try
+        {
+            Assert.False(program.WaitForExit(2000), "AttachFixture ended at once");
+            await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+            await _app.InvokeAsync("od.open-file", source);
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+            await _app.InvokeAsync("od.debug.set-breakpoint", source, line);
+            var attach = await _app.InvokeAsync("od.debug.attach", program.Id);
+            Assert.True(attach.GetProperty("attached").GetBoolean(), attach.ToString());
+            JsonElement location = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (location = await _app.InvokeAsync("od.debug.location")).GetProperty("stopped").GetBoolean(), TimeSpan.FromSeconds(30)),
+                "The breakpoint was not hit: " + location + "\n" + await _app.InvokeAsync("od.debug.output"));
+            Assert.Equal(line, location.GetProperty("currentLine").GetInt32());
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+            await _app.InvokeAsync("od.debug.stop");
+            if (!program.HasExited)
+                program.Kill();
+        }
+    }
+
     // Issue #14: a class library whose start program is a native host (EXCEL.EXE loading an
     // Excel-DNA add-in) was launched as `dotnet EXCEL.EXE`. NativeHost.exe stands in for Excel: it
     // starts with no CLR, then loads the library late through hostfxr.

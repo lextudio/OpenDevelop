@@ -1379,10 +1379,13 @@ public sealed class DebuggerFeatureIntegrationTests
             Assert.True(stopped, "Both programs should have stopped: " + string.Join(", ", await ProcessesAsync()));
         }
 
+        const string options = "Debugger.AddIn.Options.DebuggingOptionsProvider";
         using var first = Start();
         using var second = Start();
         try
         {
+            // Otherwise the first to stop pauses the other one wherever it is, also between two breakpoints
+            await _app.InvokeAsync("od.options.extension-page-save", options, "breakAllProcesses", "False");
             await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
             await _app.InvokeAsync("od.open-file", program);
             await _app.InvokeAsync("od.debug.clear-breakpoints");
@@ -1434,6 +1437,7 @@ public sealed class DebuggerFeatureIntegrationTests
         }
         finally
         {
+            await _app.InvokeAsync("od.options.extension-page-save", options, "breakAllProcesses", "True");
             await _app.InvokeAsync("od.debug.clear-breakpoints");
             await _app.InvokeAsync("od.debug.stop");
             foreach (var process in new[] { first, second })
