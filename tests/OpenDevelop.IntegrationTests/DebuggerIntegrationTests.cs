@@ -1698,6 +1698,36 @@ public sealed class DebuggerIntegrationTests
         }
     }
 
+    /// <summary>Only the bookmark manager is told here, as by the Breakpoints window and by deleting a breakpoint's line.</summary>
+    [Fact]
+    public async Task RemovingBreakpointsWhileStopped_LetsTheProgramRunPastThem()
+    {
+        var program = ProgramPath;
+        var firstLine = FindLine(program, "var message = ComputeGreeting(\"World\");");
+        var secondLine = FindLine(program, "Console.WriteLine(message);");
+
+        await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+        await _app.InvokeAsync("od.open-file", program);
+        await _app.InvokeAsync("od.debug.clear-breakpoints");
+        await _app.InvokeAsync("od.debug.set-breakpoint", program, firstLine);
+        await _app.InvokeAsync("od.debug.set-breakpoint", program, secondLine);
+
+        try
+        {
+            var start = await _app.InvokeAsync("od.debug.start", _app.DebugTestProjectPath, true, 45);
+            Assert.True(start.GetProperty("stopped").GetBoolean(), start.ToString());
+            Assert.Equal(firstLine, start.GetProperty("currentLine").GetInt32());
+
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+            var cont = await _app.InvokeAsync("od.debug.continue", true, 10);
+            Assert.False(cont.GetProperty("stopped").GetBoolean(), cont.ToString());
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+        }
+    }
+
     [Fact]
     public async Task DebugStart_SwitchesToDebugLayout_AndStopRestoresDefault_KeepingPadsOpen()
     {

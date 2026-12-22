@@ -236,13 +236,32 @@ namespace ICSharpCode.SharpDevelop.Services
 				properties.PropertyChanged += OnPropertyChanged;
 			// A change of the function breakpoints reaches the running programs at once.
 			FunctionBreakpoints.Changed += (_, _) => SyncFunctionBreakpointsAsync().FireAndForget();
-			// Those that waited for a removed breakpoint do not any more.
+			// However a breakpoint was removed (a pad, its line deleted, ...), the running programs must not stop at it any more, and
+			// those that waited for it do not any more.
 			if (SD.GetService<ICSharpCode.SharpDevelop.Editor.Bookmarks.IBookmarkManager>() is { } bookmarks)
 				bookmarks.BookmarkRemoved += (_, e) => {
-					if (e.Bookmark is not BreakpointBookmark { Key: { } key } || !IsDebugging) return;
-					foreach (var file in bookmarks.Bookmarks.OfType<BreakpointBookmark>().Where(b => b.WaitFor == key && b.FileName != null).Select(b => b.FileName).Distinct())
-						SyncBreakpointsForFileAsync(file.ToString()).FireAndForget();
+					if (e.Bookmark is not BreakpointBookmark removed || !IsDebugging) return;
+					SyncBreakpointsSoon(removed.FileName);
+					if (removed.Key is { } key) {
+						foreach (var waiting in bookmarks.Bookmarks.OfType<BreakpointBookmark>().Where(b => b.WaitFor == key))
+							SyncBreakpointsSoon(waiting.FileName);
+					}
 				};
+		}
+
+		// Of the main thread
+		readonly HashSet<string> filesToSync = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+		/// <summary>Sends the breakpoints of a file once, however many of them the current action removes.</summary>
+		void SyncBreakpointsSoon(FileName fileName)
+		{
+			if (fileName == null || !filesToSync.Add(fileName.ToString()) || filesToSync.Count > 1) return;
+			SD.MainThread.InvokeAsyncAndForget(() => {
+				var files = filesToSync.ToList();
+				filesToSync.Clear();
+				foreach (string file in files)
+					SyncBreakpointsForFileAsync(file).FireAndForget();
+			});
 		}
 
 		/// <summary>A change of the exception or stepping settings reaches the running programs at once.</summary>
