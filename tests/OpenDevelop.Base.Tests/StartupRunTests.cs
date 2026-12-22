@@ -61,6 +61,22 @@ public class StartupRunTests
 	}
 
 	[Fact]
+	public void AProjectAnExtensionStarts_GetsHotReloadOnlyAsTheRunsChoice()
+	{
+		IProject chosen = Project(), other = Project();
+		StartupRun.End();
+		Assert.Null(StartupRun.GetsHotReload(chosen));
+		using (StartupRun.Begin(chosen)) { }
+		// Also after the start itself: a launcher may take a while.
+		Assert.True(StartupRun.GetsHotReload(chosen));
+		Assert.False(StartupRun.GetsHotReload(other));
+		using (StartupRun.Begin()) { }
+		Assert.False(StartupRun.GetsHotReload(chosen));
+		StartupRun.End();
+		Assert.Null(StartupRun.GetsHotReload(chosen));
+	}
+
+	[Fact]
 	public async Task OnlyWhatTheRunStartsBelongsToIt()
 	{
 		StartupRun.End();

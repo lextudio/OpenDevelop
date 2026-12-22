@@ -743,7 +743,11 @@ Container Manager is the first user ([container-manager.md](container-manager.md
 - The adapter loads `libdbgshim.so` (and `libcapstone.so` for disassembly) from its `runtimes/linux-*` folders. The macOS and
   Windows distributions drop everything for Linux but these files (`CopyContainerDebuggerFiles`, `$containerDebuggerFile` in
   `dist.ps1`, `container_debugger_args` in `build-application-bundle.sh`); the packaged-app checks look for them.
-- Not there: attaching to a program in a running container, Edit and Continue, and Hot Reload.
+- Hot Reload: with `DotNetDebugLaunch.ProjectPath`, the project whose output the program is, a C# project gets the same Edit and
+  Continue session as a local start (`WindowsDebugger.TryStartHotReloadElsewhere`). The baseline and the deltas are made on this
+  machine from its assembly and PDB; the adapter applies them by module id. XAML adapters need an agent in the program and are
+  not offered. Among several startup projects only the one the IDE chose gets it (`StartupRun.GetsHotReload`).
+- Not there: attaching to a program in a running container.
 
 ## Open gaps
 

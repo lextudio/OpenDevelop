@@ -48,6 +48,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				ProgramArguments = launch.ProgramArguments,
 				WorkingDirectory = launch.WorkingDirectory,
 				Environment = launch.Environment,
+				ProjectPath = launch.ProjectPath,
 			}).WaitAsync(cancellationToken);
 		}
 	}

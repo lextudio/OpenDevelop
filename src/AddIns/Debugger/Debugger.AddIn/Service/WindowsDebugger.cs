@@ -1232,6 +1232,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				bool breakAtBeginning = BreakAtBeginning;
 				BreakAtBeginning = false;
 				var session = CreateSession();
+				session.EnableEditAndContinue = TryStartHotReloadElsewhere(request.ProjectPath);
 				target = AddTarget(session, request.Name);
 				await session.StartElsewhereAsync(request.Executable, request.AdapterCommand, request.DotNetHost, request.Program,
 					request.ProgramArguments, request.WorkingDirectory, request.Environment, breakAtBeginning).ConfigureAwait(false);
@@ -1247,6 +1248,22 @@ namespace ICSharpCode.SharpDevelop.Services
 				SessionFailed(target, ex);
 				throw new InvalidOperationException(ex.Message, ex);
 			}
+		}
+
+		/// <summary>
+		/// Starts Hot Reload for a program that runs elsewhere from this machine's build of <paramref name="projectPath"/>: the edits come
+		/// from the files here, and only the debug adapter is there to apply them. A framework's own agent cannot be reached there.
+		/// </summary>
+		bool TryStartHotReloadElsewhere(string projectPath)
+		{
+			var project = projectPath == null ? null : SD.ProjectService.CurrentSolution?.Projects.FirstOrDefault(p => p.FileName == FileName.Create(projectPath));
+			// Hot Reload follows one program.
+			if (project?.OutputAssemblyFullPath == null || !(StartupRun.GetsHotReload(project) ?? Targets.Count == 0)
+				|| HotReloadService.FindAdapter(project, withDebugger: true, out _) is not CSharpApplicationHotReloadAdapter)
+				return false;
+			// Never started: it names the assembly for the baseline and takes the adapter's marker.
+			var launch = new ProcessStartInfo(project.OutputAssemblyFullPath);
+			return HotReloadService.TryConfigureLaunch(project, launch, withDebugger: true) && ShouldEnableEditAndContinue(launch);
 		}
 
 		void ReleaseDeviceSession()

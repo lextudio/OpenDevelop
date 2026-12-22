@@ -388,6 +388,12 @@ namespace OpenDevelop.Extensibility.Shell
 		/// <summary>Variables set for the program on top of the environment's own; null or empty for none.</summary>
 		public IReadOnlyDictionary<string, string>? Environment { get; init; }
 
+		/// <summary>
+		/// The full path, on this machine, of the open solution's project whose current build output <see cref="Program"/> is; null for
+		/// none. With it, code edits can be applied to the running program (Hot Reload), where the project and the user's options allow it.
+		/// </summary>
+		public string? ProjectPath { get; init; }
+
 		internal void Validate()
 		{
 			if (string.IsNullOrWhiteSpace(Name))
@@ -398,6 +404,8 @@ namespace OpenDevelop.Extensibility.Shell
 				throw new ArgumentException("Arguments cannot be null.");
 			if (string.IsNullOrWhiteSpace(AdapterFolder) || string.IsNullOrWhiteSpace(Program) || string.IsNullOrWhiteSpace(DotNetHost))
 				throw new ArgumentException("A .NET debug session needs the adapter's folder, the program and the dotnet command of its environment.");
+			if (ProjectPath != null && !System.IO.Path.IsPathFullyQualified(ProjectPath))
+				throw new ArgumentException("A project must be a full path: " + ProjectPath);
 			if (Environment != null && Environment.Any(e => string.IsNullOrEmpty(e.Key) || e.Value == null))
 				throw new ArgumentException("A program's environment has an empty name or a null value.");
 		}

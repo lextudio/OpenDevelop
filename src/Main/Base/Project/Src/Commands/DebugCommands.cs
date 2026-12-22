@@ -112,7 +112,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 				hotReloadProject ??= steps[0].Project;
 			// Once, so that a project's failure to start is not wiped out by the start of the next one.
 			BaseDebuggerService.ClearDebugMessages();
-			using var run = StartupRun.Begin();
+			using var run = StartupRun.Begin(hotReloadProject);
 			foreach (var step in steps) {
 				try {
 					bool isHotReloadProject = ReferenceEquals(step.Project, hotReloadProject);

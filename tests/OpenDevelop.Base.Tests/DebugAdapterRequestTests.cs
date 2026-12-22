@@ -59,6 +59,7 @@ public sealed class DebugAdapterRequestTests
 	[InlineData("args")]
 	[InlineData("folder")]
 	[InlineData("program")]
+	[InlineData("project")]
 	[InlineData("env")]
 	public void InvalidDotNetLaunch_IsRefused(string what)
 	{
@@ -68,6 +69,7 @@ public sealed class DebugAdapterRequestTests
 			"args" => Elsewhere() with { ProgramArguments = new string[] { null } },
 			"folder" => Elsewhere() with { AdapterFolder = "" },
 			"program" => Elsewhere() with { Program = " " },
+			"project" => Elsewhere() with { ProjectPath = "App.csproj" },
 			_ => Elsewhere() with { Environment = new Dictionary<string, string> { ["A"] = null } },
 		};
 		Assert.Throws<ArgumentException>(request.Validate);

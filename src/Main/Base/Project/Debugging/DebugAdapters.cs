@@ -63,6 +63,8 @@ namespace ICSharpCode.SharpDevelop.Debugging
 		public IReadOnlyList<string> ProgramArguments { get; init; }
 		public string WorkingDirectory { get; init; }
 		public IReadOnlyDictionary<string, string> Environment { get; init; }
+		/// <summary>The project, on this machine, whose build output <see cref="Program"/> is, for Hot Reload; null for none.</summary>
+		public string ProjectPath { get; init; }
 
 		/// <summary>The host's own checks of what an extension sent (ArgumentException), as <see cref="DebugAdapterRequest.Validate"/>.</summary>
 		public void Validate()
@@ -75,6 +77,8 @@ namespace ICSharpCode.SharpDevelop.Debugging
 				throw new ArgumentException("Arguments cannot be null.");
 			if (string.IsNullOrWhiteSpace(AdapterFolder) || string.IsNullOrWhiteSpace(Program) || string.IsNullOrWhiteSpace(DotNetHost))
 				throw new ArgumentException("A .NET debug session needs the adapter's folder, the program and the dotnet command of its environment.");
+			if (ProjectPath != null && !Path.IsPathFullyQualified(ProjectPath))
+				throw new ArgumentException("A project must be a full path: " + ProjectPath);
 			if (Environment != null && Environment.Any(e => string.IsNullOrEmpty(e.Key) || e.Value == null))
 				throw new ArgumentException("A program's environment has an empty name or a null value.");
 		}

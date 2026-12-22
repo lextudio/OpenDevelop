@@ -414,7 +414,7 @@ namespace Debugger.AddIn.Service.Dap
 			int slash = program.LastIndexOf('/');
 			await client.SendRequestAsync("launch", WithJitOptimization(CreateLaunchArguments(dotnetHost, args,
 				string.IsNullOrEmpty(workingDirectory) ? (slash > 0 ? program.Substring(0, slash) : "/") : workingDirectory,
-				env, breakAtBeginning, noDebug: false, enableEditAndContinue: false, JustMyCode)), cancellationToken).ConfigureAwait(false);
+				env, breakAtBeginning, noDebug: false, EnableEditAndContinue, JustMyCode)), cancellationToken).ConfigureAwait(false);
 		}
 
 		JsonObject WithJitOptimization(JsonObject arguments)

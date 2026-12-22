@@ -48,6 +48,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		{
 			public int PageDebuggerTaken;
 			public int Joined;
+			public IProject HotReloadProject;
 		}
 
 		static Run currentRun;
@@ -96,10 +97,18 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 		}
 
+		/// <summary>
+		/// Whether <paramref name="project"/> is the one of the current run that gets Hot Reload; null outside a run. For a project an
+		/// extension starts, which the IDE does not start with Hot Reload itself.
+		/// </summary>
+		public static bool? GetsHotReload(IProject project)
+			=> Volatile.Read(ref currentRun) is { } run ? ReferenceEquals(run.HotReloadProject, project) : null;
+
 		/// <summary>Begins a run. What is started until the result is disposed, also later on behalf of it, belongs to the run.</summary>
-		public static IDisposable Begin()
+		/// <param name="hotReloadProject">The project of <see cref="ChooseHotReloadProject"/>.</param>
+		public static IDisposable Begin(IProject hotReloadProject = null)
 		{
-			var run = new Run();
+			var run = new Run { HotReloadProject = hotReloadProject };
 			lock (gate) {
 				active = true;
 				processes.RemoveAll(HasExited);

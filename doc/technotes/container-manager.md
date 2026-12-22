@@ -67,7 +67,8 @@ daemon over a private protocol.
   - A web project's port is published to 127.0.0.1 only: `"httpPort"`, or a free one, which the session's name shows.
     `"ports"` publishes more; `"launchBrowser"` and `"launchUrl"` work as in Visual Studio.
   - The debugger is the IDE's own adapter, mounted read-only ([debugging.md](debugging.md), "Programs in another environment").
-    It runs on .NET 10 and later; an older target is refused with that reason before anything starts.
+    It runs on .NET 10 and later; an older target is refused with that reason before anything starts. C# edits are applied to the
+    running program as in a local session (Hot Reload).
   - Refused: self-contained programs and frameworks other than .NET and ASP.NET Core.
 
 ### Later, in this order

@@ -1476,16 +1476,18 @@ public class ExtensibilityRemotingTests
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().StartDebugAdapterAsync(python with { BreakpointExtensions = new[] { "py" } }, ct); });
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().StartDebugAdapterAsync(python with { WorkingDirectory = "relative" }, ct); });
 		var elsewhere = new OpenDevelop.Extensibility.Shell.DotNetDebugLaunch("App", Full("bin") + "/container", new[] { "run", "-i", "image" }, "/dbg", "/app/App.dll") {
-			ProgramArguments = new[] { "a b" }, WorkingDirectory = "/work", Environment = new Dictionary<string, string> { ["A"] = "1" } };
+			ProgramArguments = new[] { "a b" }, WorkingDirectory = "/work", Environment = new Dictionary<string, string> { ["A"] = "1" }, ProjectPath = Full("App.csproj") };
 		await extensibility.Shell().StartDotNetDebuggingAsync(elsewhere, ct);
 		var sent = host.DotNetLaunch!;
 		Assert.Equal((elsewhere.Name, elsewhere.Executable, "/dbg", "/app/App.dll", "dotnet", "/work"), (sent.Name, sent.Executable, sent.AdapterFolder, sent.Program, sent.DotNetHost, sent.WorkingDirectory));
 		Assert.Equal(elsewhere.Arguments, sent.Arguments);
 		Assert.Equal(elsewhere.ProgramArguments, sent.ProgramArguments);
 		Assert.Equal("1", sent.Environment!["A"]);
+		Assert.Equal(elsewhere.ProjectPath, sent.ProjectPath);
 		Assert.Contains("It did not start.", (await Assert.ThrowsAnyAsync<Exception>(() => extensibility.Shell().StartDotNetDebuggingAsync(elsewhere with { Program = "/app/missing.dll" }, ct))).Message);
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().StartDotNetDebuggingAsync(elsewhere with { Executable = "container" }, ct); });
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().StartDotNetDebuggingAsync(elsewhere with { Program = "" }, ct); });
+		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().StartDotNetDebuggingAsync(elsewhere with { ProjectPath = "App.csproj" }, ct); });
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().StartDotNetDebuggingAsync(elsewhere with { Environment = new Dictionary<string, string> { [""] = "1" } }, ct); });
 		await extensibility.Shell().OpenTerminalAsync(new OpenDevelop.Extensibility.Shell.TerminalRequest("agent", new[] { "--resume", "s1" }, Full("work"), "Agent", "agent:s1") { Environment = new Dictionary<string, string> { ["A"] = "1" } }, ct);
 		Assert.Equal(Full("work") + "/picked", await extensibility.Shell().ShowOpenFolderDialogAsync(new OpenDevelop.Extensibility.Shell.FolderDialogOptions { Title = "New Project", InitialDirectory = Full("work") }, ct));

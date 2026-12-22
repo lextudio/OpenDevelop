@@ -3926,7 +3926,9 @@ abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineComple
 [ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.Name.get -> string!
 [ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.Name.init -> void
 [ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.Program.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.ProjectPath.get -> string?
 [ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.Program.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.ProjectPath.init -> void
 [ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.ProgramArguments.get -> System.Collections.Generic.IReadOnlyList<string!>?
 [ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.ProgramArguments.init -> void
 [ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.WorkingDirectory.get -> string?
