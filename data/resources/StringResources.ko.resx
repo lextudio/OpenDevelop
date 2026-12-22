@@ -8148,6 +8148,24 @@ SharpDevelop이 이 정보를 수집하여 자동으로 업로드할 수 있습�
   <data name="MainWindow.Windows.Debug.CallStack.Choose" xml:space="preserve">
     <value>디버거 창에 표시할 스택 프레임 선택</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Search.ToolTip" xml:space="preserve">
+    <value>이름, 값 및 형식 검색 (Enter: 다음 일치 항목, Shift+Enter: 이전 일치 항목)</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Previous" xml:space="preserve">
+    <value>이전 찾기</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Next" xml:space="preserve">
+    <value>다음 찾기</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Depth" xml:space="preserve">
+    <value>검색 깊이: 검색에서 확장할 행 수준 수</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.NoResults" xml:space="preserve">
+    <value>결과 없음</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Position" xml:space="preserve">
+    <value>{0}/{1}</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>실행 중</value>
   </data>

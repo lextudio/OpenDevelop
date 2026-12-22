@@ -8401,6 +8401,24 @@ Ze werken niet meer zolang deze invoegtoepassing is onderbroken! Weet u zeker da
   <data name="MainWindow.Windows.Debug.CallStack.Choose" xml:space="preserve">
     <value>Kies het stackframe dat de debuggervensters tonen</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Search.ToolTip" xml:space="preserve">
+    <value>Zoeken in namen, waarden en typen (Enter: volgende overeenkomst, Shift+Enter: vorige overeenkomst)</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Previous" xml:space="preserve">
+    <value>Vorige zoeken</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Next" xml:space="preserve">
+    <value>Volgende zoeken</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Depth" xml:space="preserve">
+    <value>Zoekdiepte: hoeveel niveaus van rijen de zoekopdracht uitvouwt</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.NoResults" xml:space="preserve">
+    <value>Geen resultaten</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Position" xml:space="preserve">
+    <value>{0} van {1}</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>Actief</value>
   </data>

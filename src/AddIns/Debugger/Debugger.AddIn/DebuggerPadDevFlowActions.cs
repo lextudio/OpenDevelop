@@ -146,6 +146,32 @@ namespace Debugger.AddIn
 			});
 		}
 
+		[DevFlowAction("od.debug.variable-search", Description = "The search box of a variable window (pad: locals, autos or watch): types text, sets the search depth when depth > 0, and presses Enter (forward) or Shift+Enter, as the user does; returns the selected row's name, value and path, and what the bar then says")]
+		public static async Task<string> VariableSearchAsync(string pad, string text, bool forward = true, int depth = 0)
+		{
+			VariableSearchBar bar = pad switch {
+				"locals" => LocalVarPadViewModel.Instance.SearchBar,
+				"autos" => AutosPadViewModel.Instance.SearchBar,
+				"watch" => WatchPadViewModel.Instance.SearchBar,
+				_ => null,
+			};
+			if (bar == null)
+				return JsonSerializer.Serialize(new { success = false, error = "No variable window " + pad });
+			// The rows come in after a stop; give them a moment, as the user would.
+			await Task.Delay(300);
+			if (depth > 0)
+				bar.Depth = depth;
+			bar.Text = text;
+			var row = bar.Find(forward);
+			var path = new List<string>();
+			for (var node = row as ICSharpCode.ILSpyX.TreeView.SharpTreeNode; node is global::Debugger.AddIn.Pads.Controls.SharpTreeNodeAdapter adapter; node = node.Parent)
+				path.Insert(0, adapter.Node.Name);
+			return JsonSerializer.Serialize(new {
+				success = true, found = row != null, name = row?.Node.Name, value = row?.Node.Value, path = string.Join("/", path),
+				result = bar.Result, depth = bar.Depth,
+			});
+		}
+
 		[DevFlowAction("od.debug.locals-pad.set-value", Description = "Type a new value into the Locals window's value cell of a local (its name), as the user does; returns success and the value the debuggee then shows")]
 		public static async Task<string> SetLocalValueAsync(string name, string value)
 			=> JsonSerializer.Serialize(await LocalVarPadViewModel.Instance.SetValueAsync(name, value));

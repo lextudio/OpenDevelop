@@ -5345,6 +5345,24 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.CallStack.Choose" xml:space="preserve">
     <value>選擇偵錯視窗顯示的堆疊框架</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Search.ToolTip" xml:space="preserve">
+    <value>搜尋名稱、值和型別 (Enter: 下一個相符項目，Shift+Enter: 上一個相符項目)</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Previous" xml:space="preserve">
+    <value>尋找上一個</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Next" xml:space="preserve">
+    <value>尋找下一個</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Depth" xml:space="preserve">
+    <value>搜尋深度: 搜尋展開的列層數</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.NoResults" xml:space="preserve">
+    <value>沒有結果</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Position" xml:space="preserve">
+    <value>第 {0} 個，共 {1} 個</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>執行中</value>
   </data>

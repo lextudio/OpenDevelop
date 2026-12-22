@@ -62,6 +62,9 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		/// <summary>The content of the tool window.</summary>
 		public FrameworkElement Control { get; }
 
+		/// <summary>The search box over the rows.</summary>
+		internal VariableSearchBar SearchBar { get; }
+
 		WatchPadViewModel()
 		{
 			var res = new CommonResources();
@@ -82,12 +85,14 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 					AddWatch(focus: true);
 				}
 			};
-			panel.Children.Add(tree);
+			var searched = VariableSearchBar.Wrap(tree, out var searchBar);
+			SearchBar = searchBar;
+			panel.Children.Add(searched);
 
 			panel.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 			panel.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
-			Grid.SetRow(tree, 1);
+			Grid.SetRow(searched, 1);
 			Control = panel;
 
 			WindowsDebugger.RefreshingPads += RefreshPad;

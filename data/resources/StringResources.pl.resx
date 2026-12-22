@@ -7995,6 +7995,24 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.CallStack.Choose" xml:space="preserve">
     <value>Wybierz ramkę stosu, którą pokazują okna debugera</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Search.ToolTip" xml:space="preserve">
+    <value>Szukaj w nazwach, wartościach i typach (Enter: następne dopasowanie, Shift+Enter: poprzednie dopasowanie)</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Previous" xml:space="preserve">
+    <value>Znajdź poprzedni</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Next" xml:space="preserve">
+    <value>Znajdź następny</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Depth" xml:space="preserve">
+    <value>Głębokość wyszukiwania: ile poziomów wierszy rozwija wyszukiwanie</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.NoResults" xml:space="preserve">
+    <value>Brak wyników</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Position" xml:space="preserve">
+    <value>{0} z {1}</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>Uruchomiony</value>
   </data>

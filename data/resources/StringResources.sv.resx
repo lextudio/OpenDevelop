@@ -8019,6 +8019,24 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.CallStack.Choose" xml:space="preserve">
     <value>Välj den stackram som debuggerfönstren visar</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Search.ToolTip" xml:space="preserve">
+    <value>Sök i namn, värden och typer (Retur: nästa träff, Skift+Retur: föregående träff)</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Previous" xml:space="preserve">
+    <value>Sök föregående</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Next" xml:space="preserve">
+    <value>Sök nästa</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Depth" xml:space="preserve">
+    <value>Sökdjup: hur många radnivåer sökningen expanderar</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.NoResults" xml:space="preserve">
+    <value>Inga resultat</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Position" xml:space="preserve">
+    <value>{0} av {1}</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>Körs</value>
   </data>

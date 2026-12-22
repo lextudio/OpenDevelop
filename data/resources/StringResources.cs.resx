@@ -8100,6 +8100,24 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce jazyk
   <data name="MainWindow.Windows.Debug.CallStack.Choose" xml:space="preserve">
     <value>Vyberte rámec zásobníku, který zobrazují okna ladicího programu</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Search.ToolTip" xml:space="preserve">
+    <value>Hledat v názvech, hodnotách a typech (Enter: další shoda, Shift+Enter: předchozí shoda)</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Previous" xml:space="preserve">
+    <value>Najít předchozí</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Next" xml:space="preserve">
+    <value>Najít další</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Depth" xml:space="preserve">
+    <value>Hloubka hledání: kolik úrovní řádků hledání rozbalí</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.NoResults" xml:space="preserve">
+    <value>Žádné výsledky</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Position" xml:space="preserve">
+    <value>{0} z {1}</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>Běží</value>
   </data>

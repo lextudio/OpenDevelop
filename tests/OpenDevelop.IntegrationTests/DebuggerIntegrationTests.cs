@@ -1613,6 +1613,48 @@ public sealed class DebuggerIntegrationTests
     }
 
     [Fact]
+    public async Task LocalsSearch_FindsRowsDownToTheSearchDepth()
+    {
+        var program = ProgramPath;
+        var stopLine = FindLine(program, "Console.WriteLine(numbers.Length);");
+        await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+        await _app.InvokeAsync("od.open-file", program);
+        await _app.InvokeAsync("od.debug.clear-breakpoints");
+        await _app.InvokeAsync("od.debug.set-breakpoint", program, stopLine);
+        try
+        {
+            var start = await _app.InvokeAsync("od.debug.start", _app.DebugTestProjectPath, true, 45);
+            Assert.True(start.GetProperty("stopped").GetBoolean(), start.ToString());
+            Assert.Equal(stopLine, start.GetProperty("currentLine").GetInt32());
+
+            // A local by its value.
+            JsonElement search = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                (search = await _app.InvokeAsync("od.debug.variable-search", "locals", "Hello, Debugger")).GetProperty("found").GetBoolean(),
+                TimeSpan.FromSeconds(15)), search.ToString());
+            Assert.Equal("greeting", search.GetProperty("name").GetString());
+
+            // 11 is an element of numbers: below the first level only.
+            search = await _app.InvokeAsync("od.debug.variable-search", "locals", "11", true, 1);
+            Assert.False(search.GetProperty("found").GetBoolean(), search.ToString());
+            Assert.False(string.IsNullOrEmpty(search.GetProperty("result").GetString()), search.ToString());
+            search = await _app.InvokeAsync("od.debug.variable-search", "locals", "11", true, 2);
+            Assert.True(search.GetProperty("found").GetBoolean(), search.ToString());
+            Assert.Equal("numbers/[1]", search.GetProperty("path").GetString());
+            Assert.Equal("11", search.GetProperty("value").GetString());
+
+            // Next goes round to the same row when it is the only match.
+            search = await _app.InvokeAsync("od.debug.variable-search", "locals", "11", true, 2);
+            Assert.Equal("numbers/[1]", search.GetProperty("path").GetString());
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+        }
+    }
+
+    [Fact]
     public async Task AutosPad_ShowsTheVariablesOfTheCurrentAndPreviousStatements()
     {
         var program = ProgramPath;

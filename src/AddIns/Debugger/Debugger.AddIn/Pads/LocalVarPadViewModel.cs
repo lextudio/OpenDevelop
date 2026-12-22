@@ -76,6 +76,9 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		/// <summary>The content of the tool window.</summary>
 		public FrameworkElement Control { get; }
 
+		/// <summary>The search box over the rows.</summary>
+		internal VariableSearchBar SearchBar { get; }
+
 		LocalVarPadViewModel()
 		{
 			var res = new CommonResources();
@@ -87,7 +90,8 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			tree.View = (GridView)res["variableGridView"];
 			tree.ItemContainerStyle = (Style)res["itemContainerStyle"];
 			tree.SetValue(GridViewColumnAutoSize.AutoWidthProperty, "50%;25%;25%");
-			Control = tree;
+			Control = VariableSearchBar.Wrap(tree, out var searchBar);
+			SearchBar = searchBar;
 
 			WindowsDebugger.RefreshingPads += RefreshPad;
 			// Raised from any thread (session start and stop); the pads touch WPF collections.

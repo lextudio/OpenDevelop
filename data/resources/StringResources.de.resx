@@ -8517,6 +8517,24 @@ Sie funktionieren nicht mehr, solange dieses AddIn angehalten ist! Möchten Sie 
   <data name="MainWindow.Windows.Debug.CallStack.Choose" xml:space="preserve">
     <value>Stapelrahmen auswählen, den die Debuggerfenster anzeigen</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Search.ToolTip" xml:space="preserve">
+    <value>Namen, Werte und Typen durchsuchen (Eingabe: nächster Treffer, Umschalt+Eingabe: vorheriger Treffer)</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Previous" xml:space="preserve">
+    <value>Vorheriges suchen</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Next" xml:space="preserve">
+    <value>Weitersuchen</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Depth" xml:space="preserve">
+    <value>Suchtiefe: wie viele Zeilenebenen die Suche erweitert</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.NoResults" xml:space="preserve">
+    <value>Keine Ergebnisse</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Position" xml:space="preserve">
+    <value>{0} von {1}</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>Wird ausgeführt</value>
   </data>

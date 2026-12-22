@@ -8649,6 +8649,24 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="MainWindow.Windows.Debug.CallStack.Choose" xml:space="preserve">
     <value>Выберите кадр стека, который показывают окна отладчика</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Search.ToolTip" xml:space="preserve">
+    <value>Поиск по именам, значениям и типам (Enter: следующее совпадение, Shift+Enter: предыдущее совпадение)</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Previous" xml:space="preserve">
+    <value>Найти предыдущее</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Next" xml:space="preserve">
+    <value>Найти далее</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Depth" xml:space="preserve">
+    <value>Глубина поиска: сколько уровней строк раскрывает поиск</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.NoResults" xml:space="preserve">
+    <value>Нет результатов</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Position" xml:space="preserve">
+    <value>{0} из {1}</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>Выполняется</value>
   </data>

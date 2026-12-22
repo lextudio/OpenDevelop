@@ -45,6 +45,9 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		/// <summary>The content of the tool window.</summary>
 		public FrameworkElement Control { get; }
 
+		/// <summary>The search box over the rows.</summary>
+		internal VariableSearchBar SearchBar { get; }
+
 		AutosPadViewModel()
 		{
 			var res = new CommonResources();
@@ -57,7 +60,8 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 				ItemContainerStyle = (Style)res["itemContainerStyle"],
 			};
 			tree.SetValue(GridViewColumnAutoSize.AutoWidthProperty, "50%;25%;25%");
-			Control = tree;
+			Control = VariableSearchBar.Wrap(tree, out var searchBar);
+			SearchBar = searchBar;
 
 			WindowsDebugger.RefreshingPads += RefreshPad;
 			RefreshPad();

@@ -8550,6 +8550,24 @@ Bu eklenti askıdayken çalışmayı durduracaklar! Devam etmek istediğinizden 
   <data name="MainWindow.Windows.Debug.CallStack.Choose" xml:space="preserve">
     <value>Hata ayıklayıcı pencerelerinin göstereceği yığın çerçevesini seçin</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Search.ToolTip" xml:space="preserve">
+    <value>Adlarda, değerlerde ve türlerde ara (Enter: sonraki eşleşme, Shift+Enter: önceki eşleşme)</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Previous" xml:space="preserve">
+    <value>Öncekini bul</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Next" xml:space="preserve">
+    <value>Sonrakini bul</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Depth" xml:space="preserve">
+    <value>Arama derinliği: aramanın genişlettiği satır düzeyi sayısı</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.NoResults" xml:space="preserve">
+    <value>Sonuç yok</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Search.Position" xml:space="preserve">
+    <value>{0}/{1}</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Processes.Running" xml:space="preserve">
     <value>Çalışıyor</value>
   </data>
