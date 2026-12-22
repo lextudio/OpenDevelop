@@ -5703,6 +5703,18 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.Threads.Freeze" xml:space="preserve">
     <value>Blocca</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Threads.Flag" xml:space="preserve">
+    <value>Contrassegna</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Threads.Unflag" xml:space="preserve">
+    <value>Rimuovi contrassegno</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Threads.Flagged" xml:space="preserve">
+    <value>Contrassegno</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Threads.ShowFlaggedOnly" xml:space="preserve">
+    <value>Mostra solo i thread contrassegnati</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Threads.Frozen" xml:space="preserve">
     <value>Bloccato</value>
   </data>

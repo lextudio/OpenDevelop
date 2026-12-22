@@ -4272,6 +4272,18 @@ Use somente letras, dígitos, espaço, "." ou "_" são permitidos.</value>
   <data name="MainWindow.Windows.Debug.Threads.Freeze" xml:space="preserve">
     <value>Congelar</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Threads.Flag" xml:space="preserve">
+    <value>Sinalizar</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Threads.Unflag" xml:space="preserve">
+    <value>Remover sinalizador</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Threads.Flagged" xml:space="preserve">
+    <value>Sinalizador</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Threads.ShowFlaggedOnly" xml:space="preserve">
+    <value>Mostrar somente threads sinalizados</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Threads.Frozen" xml:space="preserve">
     <value>Congelada</value>
   </data>

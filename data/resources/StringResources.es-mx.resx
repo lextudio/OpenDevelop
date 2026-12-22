@@ -5596,6 +5596,18 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.Threads.Freeze" xml:space="preserve">
     <value>Congelar</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Threads.Flag" xml:space="preserve">
+    <value>Marcar</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Threads.Unflag" xml:space="preserve">
+    <value>Quitar marca</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Threads.Flagged" xml:space="preserve">
+    <value>Marca</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Threads.ShowFlaggedOnly" xml:space="preserve">
+    <value>Mostrar solo los subprocesos marcados</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Threads.Frozen" xml:space="preserve">
     <value>Congelado</value>
   </data>

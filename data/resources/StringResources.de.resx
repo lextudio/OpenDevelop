@@ -5551,6 +5551,18 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.Threads.Freeze" xml:space="preserve">
     <value>Einfrieren</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Threads.Flag" xml:space="preserve">
+    <value>Markieren</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Threads.Unflag" xml:space="preserve">
+    <value>Markierung aufheben</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Threads.Flagged" xml:space="preserve">
+    <value>Markierung</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Threads.ShowFlaggedOnly" xml:space="preserve">
+    <value>Nur markierte Threads anzeigen</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Threads.Frozen" xml:space="preserve">
     <value>Eingefroren</value>
   </data>

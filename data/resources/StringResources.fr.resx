@@ -5681,6 +5681,18 @@ Soit ils n'existent pas, soit le document Wix n'est pas pour WiX 3.0 et l'espace
   <data name="MainWindow.Windows.Debug.Threads.Freeze" xml:space="preserve">
     <value>Pause</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Threads.Flag" xml:space="preserve">
+    <value>Marquer</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Threads.Unflag" xml:space="preserve">
+    <value>Retirer la marque</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Threads.Flagged" xml:space="preserve">
+    <value>Marque</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Threads.ShowFlaggedOnly" xml:space="preserve">
+    <value>Afficher uniquement les threads marqués</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Threads.Frozen" xml:space="preserve">
     <value>En pause</value>
   </data>

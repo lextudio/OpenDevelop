@@ -4194,6 +4194,18 @@ Windows Forms 구성 요소가 아무 것도 사용가능하지 않습니다. �
   <data name="MainWindow.Windows.Debug.Threads.Freeze" xml:space="preserve">
     <value>정지</value>
   </data>
+  <data name="MainWindow.Windows.Debug.Threads.Flag" xml:space="preserve">
+    <value>플래그 지정</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Threads.Unflag" xml:space="preserve">
+    <value>플래그 해제</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Threads.Flagged" xml:space="preserve">
+    <value>플래그</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.Threads.ShowFlaggedOnly" xml:space="preserve">
+    <value>플래그가 지정된 스레드만 표시</value>
+  </data>
   <data name="MainWindow.Windows.Debug.Threads.Frozen" xml:space="preserve">
     <value>정지됨</value>
   </data>
