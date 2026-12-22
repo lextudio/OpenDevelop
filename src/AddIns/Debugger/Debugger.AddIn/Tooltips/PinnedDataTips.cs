@@ -37,6 +37,9 @@ namespace Debugger.AddIn.Tooltips
 
 		/// <summary>Whether <see cref="LastValue"/> was read at the current stop.</summary>
 		public bool IsCurrent { get; internal set; }
+
+		/// <summary>The user's note shown under the tip; empty when there is none.</summary>
+		public string Comment { get; internal set; } = string.Empty;
 	}
 
 	/// <summary>The solution's pinned data tips, kept in its preferences, as Visual Studio keeps them with the solution.</summary>
@@ -81,6 +84,17 @@ namespace Debugger.AddIn.Tooltips
 				OnChanged();
 		}
 
+		/// <summary>Sets the note shown under <paramref name="tip"/>; an empty one takes it away.</summary>
+		public static void SetComment(PinnedDataTip tip, string comment)
+		{
+			comment = comment?.Trim() ?? string.Empty;
+			if (tip.Comment == comment)
+				return;
+			tip.Comment = comment;
+			if (All.Contains(tip))
+				OnChanged();
+		}
+
 		public static void RemoveAll()
 		{
 			// Before the first stop the solution's pins may not be read yet; they would come back then.
@@ -99,17 +113,24 @@ namespace Debugger.AddIn.Tooltips
 			Changed?.Invoke(null, EventArgs.Empty);
 		}
 
-		/// <summary>One preference entry: "line|file|expression", the file and the expression escaped.</summary>
-		internal static string Format(PinnedDataTip tip) => tip.Line + "|" + Uri.EscapeDataString(tip.FileName) + "|" + Uri.EscapeDataString(tip.Expression);
+		/// <summary>
+		/// One preference entry: "line|file|expression", then "|comment" when the tip has one; all but the line escaped. Entries
+		/// written before comments existed have three parts and read as tips without one.
+		/// </summary>
+		public static string Format(PinnedDataTip tip)
+			=> tip.Line + "|" + Uri.EscapeDataString(tip.FileName) + "|" + Uri.EscapeDataString(tip.Expression)
+				+ (tip.Comment.Length == 0 ? string.Empty : "|" + Uri.EscapeDataString(tip.Comment));
 
-		internal static PinnedDataTip Parse(string entry)
+		public static PinnedDataTip Parse(string entry)
 		{
 			string[] parts = entry?.Split('|') ?? Array.Empty<string>();
-			if (parts.Length != 3 || !int.TryParse(parts[0], out int line) || line < 1)
+			if (parts.Length is not (3 or 4) || !int.TryParse(parts[0], out int line) || line < 1)
 				return null;
 			string file = Uri.UnescapeDataString(parts[1]);
 			string expression = Uri.UnescapeDataString(parts[2]);
-			return file.Length == 0 || expression.Length == 0 ? null : new PinnedDataTip(file, line, expression);
+			if (file.Length == 0 || expression.Length == 0)
+				return null;
+			return new PinnedDataTip(file, line, expression) { Comment = parts.Length == 4 ? Uri.UnescapeDataString(parts[3]) : string.Empty };
 		}
 
 		static void Load(ISolution solution)
@@ -134,7 +155,7 @@ namespace Debugger.AddIn.Tooltips
 	/// <summary>
 	/// Shows the pinned data tips of the active editor's file at the end of their lines while debugging, as Visual Studio
 	/// does: "expression = value", read again at each stop, faded while the program runs (the last value read), with a
-	/// button that unpins it.
+	/// button that unpins it and one that edits the comment shown under it.
 	/// </summary>
 	static class PinnedDataTipView
 	{
@@ -142,14 +163,27 @@ namespace Debugger.AddIn.Tooltips
 		static Canvas layer;
 		static bool hooksInstalled;
 
-		/// <summary>The tips shown now, with the text they show (for tests).</summary>
-		internal static IEnumerable<(PinnedDataTip Tip, string Text, Button Unpin)> Shown
-			=> layer?.Children.OfType<Border>().Where(b => b.Tag is PinnedDataTip).Select(b => ((PinnedDataTip)b.Tag, Text(b), UnpinButton(b)))
-			   ?? Enumerable.Empty<(PinnedDataTip, string, Button)>();
+		/// <summary>The tips shown now, with the text they show and the comment under it (for tests).</summary>
+		internal static IEnumerable<(PinnedDataTip Tip, string Text, string Comment, Button Unpin, Button Edit)> Shown
+			=> layer?.Children.OfType<Border>().Where(b => b.Tag is PinnedDataTip).Select(b => ((PinnedDataTip)b.Tag, Text(b), CommentText(b), Buttons(b)[1], Buttons(b)[0]))
+			   ?? Enumerable.Empty<(PinnedDataTip, string, string, Button, Button)>();
 
-		static string Text(Border border) => string.Concat(((StackPanel)border.Child).Children.OfType<TextBlock>().Select(t => t.Text));
+		static StackPanel Header(Border border) => (StackPanel)((StackPanel)border.Child).Children[0];
 
-		static Button UnpinButton(Border border) => ((StackPanel)border.Child).Children.OfType<Button>().First();
+		static string Text(Border border) => string.Concat(Header(border).Children.OfType<TextBlock>().Select(t => t.Text));
+
+		static string CommentText(Border border) => ((StackPanel)border.Child).Children.OfType<TextBlock>().FirstOrDefault()?.Text ?? string.Empty;
+
+		/// <summary>The comment button, then the unpin button.</summary>
+		static Button[] Buttons(Border border) => Header(border).Children.OfType<Button>().ToArray();
+
+		/// <summary>The box the comment of the shown tip is typed into, once its comment button was pressed; null when none is open.</summary>
+		internal static TextBox CommentBox(PinnedDataTip tip)
+			=> layer?.Children.OfType<Border>().FirstOrDefault(b => b.Tag == tip) is { } border
+				? ((StackPanel)border.Child).Children.OfType<TextBox>().FirstOrDefault() : null;
+
+		/// <summary>What Enter in the comment box does: keeps the text as the tip's comment.</summary>
+		internal static void CommitComment(PinnedDataTip tip, TextBox box) => PinnedDataTips.SetComment(tip, box.Text);
 
 		/// <summary>Reads the values again (when the program is paused) and redraws the active editor's tips.</summary>
 		public static void Update()
@@ -206,10 +240,20 @@ namespace Debugger.AddIn.Tooltips
 				ToolTip = StringParser.Parse("${res:Debugger.Tooltip.Unpin}"), VerticalAlignment = VerticalAlignment.Center,
 			};
 			unpin.Click += (_, _) => PinnedDataTips.Remove(tip);
-			var content = new StackPanel { Orientation = Orientation.Horizontal };
-			content.Children.Add(new TextBlock { Text = tip.Expression, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
-			content.Children.Add(new TextBlock { Text = " = " + (tip.LastValue ?? "?"), VerticalAlignment = VerticalAlignment.Center });
-			content.Children.Add(unpin);
+			var edit = new Button {
+				Content = "✎", Padding = new Thickness(3, 0, 3, 0), Margin = new Thickness(4, 0, 0, 0), Focusable = false,
+				ToolTip = StringParser.Parse("${res:Debugger.Tooltip.EditComment}"), VerticalAlignment = VerticalAlignment.Center,
+			};
+			var header = new StackPanel { Orientation = Orientation.Horizontal };
+			header.Children.Add(new TextBlock { Text = tip.Expression, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
+			header.Children.Add(new TextBlock { Text = " = " + (tip.LastValue ?? "?"), VerticalAlignment = VerticalAlignment.Center });
+			header.Children.Add(edit);
+			header.Children.Add(unpin);
+			var content = new StackPanel();
+			content.Children.Add(header);
+			if (tip.Comment.Length > 0)
+				content.Children.Add(new TextBlock { Text = tip.Comment, FontStyle = FontStyles.Italic, TextWrapping = TextWrapping.Wrap, MaxWidth = 400 });
+			edit.Click += (_, _) => OpenCommentBox(tip, content);
 			var border = new Border {
 				Tag = tip, Child = content, Padding = new Thickness(4, 0, 2, 0), CornerRadius = new CornerRadius(2),
 				Background = SystemColors.InfoBrush, BorderBrush = SystemColors.ActiveBorderBrush, BorderThickness = new Thickness(1),
@@ -217,6 +261,42 @@ namespace Debugger.AddIn.Tooltips
 			};
 			System.Windows.Documents.TextElement.SetForeground(border, SystemColors.InfoTextBrush);
 			return border;
+		}
+
+		/// <summary>Puts a box for the comment under the tip: Enter keeps what it holds, Escape leaves the comment as it was.</summary>
+		static void OpenCommentBox(PinnedDataTip tip, StackPanel content)
+		{
+			if (content.Children.OfType<TextBox>().FirstOrDefault() is { } open) {
+				open.Focus();
+				return;
+			}
+			foreach (var shown in content.Children.OfType<TextBlock>().ToList())
+				content.Children.Remove(shown);
+			var box = new TextBox { Text = tip.Comment, MinWidth = 160, MaxWidth = 400, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 2) };
+			bool done = false;
+			box.KeyDown += (_, e) => {
+				if (e.Key == System.Windows.Input.Key.Enter) {
+					done = true;
+					e.Handled = true;
+					CommitComment(tip, box);
+					Update();
+				} else if (e.Key == System.Windows.Input.Key.Escape) {
+					done = true;
+					e.Handled = true;
+					Update();
+				}
+			};
+			box.LostKeyboardFocus += (_, _) => {
+				if (done)
+					return;
+				done = true;
+				CommitComment(tip, box);
+				SD.MainThread.InvokeAsyncAndForget(Update);
+			};
+			content.Children.Add(box);
+			Place();
+			box.Focus();
+			box.SelectAll();
 		}
 
 		static void ViewVisualLinesChanged(object sender, EventArgs e) => Place();
@@ -230,7 +310,7 @@ namespace Debugger.AddIn.Tooltips
 			foreach (var group in layer.Children.OfType<Border>().GroupBy(b => ((PinnedDataTip)b.Tag).Line)) {
 				int line = group.Key;
 				var visualLine = line <= document.LineCount ? view.GetVisualLine(line) : null;
-				int index = 0;
+				double below = 0;
 				foreach (var border in group) {
 					if (visualLine == null) {
 						border.Visibility = Visibility.Hidden;
@@ -238,8 +318,11 @@ namespace Debugger.AddIn.Tooltips
 					}
 					var end = view.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(line, document.GetLineByNumber(line).Length + 1), VisualYPosition.LineTop) - view.ScrollOffset;
 					Canvas.SetLeft(border, end.X + 24);
-					Canvas.SetTop(border, end.Y + index++ * (visualLine.Height + 2));
+					Canvas.SetTop(border, end.Y + below);
 					border.Visibility = Visibility.Visible;
+					// A tip with a comment is taller than a line: the next one goes under all of it.
+					border.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+					below += Math.Max(visualLine.Height, border.DesiredSize.Height) + 2;
 				}
 			}
 		}

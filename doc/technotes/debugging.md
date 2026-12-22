@@ -302,6 +302,11 @@ history to show a changed value in red.
 
 Tests: `StoppedMethodTests`, `ValueHistoryTests`, `InlineInfo_ShowsTheValuesAfterTheLines_AndFadesWhatWillNotRun`.
 
+Pinned data tips (`Tooltips/PinnedDataTips.cs`) stay at the end of their lines and are read again at each stop. Each has a comment button
+(✎): the text typed under it is kept with the tip in the solution's preferences (a fourth, escaped part of the entry; entries without one still
+read) and shown under the tip in italics; an empty comment takes it away. `PinnedDataTips_StayOnTheirLines_AndFollowEachStop` and
+`PinnedDataTipFormatTests` cover them.
+
 ## SharpDbg visualizers and regression coverage
 
 The WPF Debugger add-in has these DAP-backed visualizers:

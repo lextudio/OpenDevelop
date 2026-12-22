@@ -223,10 +223,21 @@ namespace Debugger.AddIn
 		public static string PerfTip()
 			=> JsonSerializer.Serialize(new { success = true, text = global::Debugger.AddIn.Service.PerfTip.Text, line = global::Debugger.AddIn.Service.PerfTip.Line });
 
-		[DevFlowAction("od.debug.pinned-datatips", Description = "Pinned data tips. command: list (every pin, and what the active editor shows), pin-from-tooltip (build the data tip for expression at file:line as hovering it does, and press its pin button), unpin (press the shown tip's unpin button for expression), clear (Debug > Clear All DataTips)")]
-		public static string PinnedDataTips(string command = "list", string file = "", int line = 0, string expression = "")
+		[DevFlowAction("od.debug.pinned-datatips", Description = "Pinned data tips. command: list (every pin, and what the active editor shows), pin-from-tooltip (build the data tip for expression at file:line as hovering it does, and press its pin button), unpin (press the shown tip's unpin button for expression), comment (press the shown tip's comment button for expression, type comment and press Enter; an empty one takes it away), clear (Debug > Clear All DataTips)")]
+		public static string PinnedDataTips(string command = "list", string file = "", int line = 0, string expression = "", string comment = "")
 		{
 			switch (command) {
+				case "comment":
+					var commented = global::Debugger.AddIn.Tooltips.PinnedDataTipView.Shown.FirstOrDefault(t => t.Tip.Expression == expression);
+					if (commented.Edit == null)
+						return JsonSerializer.Serialize(new { success = false, error = "No pinned data tip is shown for " + expression });
+					commented.Edit.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+					var box = global::Debugger.AddIn.Tooltips.PinnedDataTipView.CommentBox(commented.Tip);
+					if (box == null)
+						return JsonSerializer.Serialize(new { success = false, error = "The comment button opened no box." });
+					box.Text = comment;
+					global::Debugger.AddIn.Tooltips.PinnedDataTipView.CommitComment(commented.Tip, box);
+					break;
 				case "pin-from-tooltip":
 					var tooltip = new global::Debugger.AddIn.Tooltips.DebuggerTooltipControl(new global::Debugger.AddIn.TreeModel.ValueNode(null, expression, expression)) {
 						PinTarget = (file, line, expression),
@@ -246,8 +257,8 @@ namespace Debugger.AddIn
 			global::Debugger.AddIn.Tooltips.PinnedDataTipView.Update();
 			return JsonSerializer.Serialize(new {
 				success = true,
-				pins = global::Debugger.AddIn.Tooltips.PinnedDataTips.All.Select(t => new { file = t.FileName, t.Line, t.Expression, value = t.LastValue, current = t.IsCurrent }).ToArray(),
-				shown = global::Debugger.AddIn.Tooltips.PinnedDataTipView.Shown.Select(t => new { t.Tip.Expression, t.Tip.Line, t.Text }).ToArray(),
+				pins = global::Debugger.AddIn.Tooltips.PinnedDataTips.All.Select(t => new { file = t.FileName, t.Line, t.Expression, value = t.LastValue, current = t.IsCurrent, t.Comment }).ToArray(),
+				shown = global::Debugger.AddIn.Tooltips.PinnedDataTipView.Shown.Select(t => new { t.Tip.Expression, t.Tip.Line, t.Text, t.Comment }).ToArray(),
 			});
 		}
 

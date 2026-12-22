@@ -1187,7 +1187,14 @@ public sealed class DebuggerIntegrationTests
             }
             Assert.Equal(new[] { "answer = 42", "message = \"Hello, World!\"" }, Shown(after));
 
-            // Its button unpins one; the others stay for the next debugging session.
+            // A comment, typed after pressing the tip's comment button, shows under it.
+            static string[] Comments(JsonElement r) => r.GetProperty("shown").EnumerateArray().Select(t => t.GetProperty("Comment").GetString()!).ToArray();
+            pins = await _app.InvokeAsync("od.debug.pinned-datatips", "comment", "", 0, "message", "the greeting | to check");
+            Assert.True(pins.GetProperty("success").GetBoolean(), pins.ToString());
+            Assert.Equal(new[] { "", "the greeting | to check" }, Comments(pins));
+            Assert.Equal(new[] { "answer = 42", "message = \"Hello, World!\"" }, Shown(pins));
+
+            // Its button unpins one; the others stay for the next debugging session, with their comments.
             pins = await _app.InvokeAsync("od.debug.pinned-datatips", "unpin", "", 0, "answer");
             Assert.Equal(new[] { "message" }, pins.GetProperty("pins").EnumerateArray().Select(p => p.GetProperty("Expression").GetString()).ToArray());
             await _app.InvokeAsync("od.debug.stop");
@@ -1197,6 +1204,12 @@ public sealed class DebuggerIntegrationTests
             Assert.True(start.GetProperty("stopped").GetBoolean(), start.ToString());
             pins = await _app.InvokeAsync("od.debug.pinned-datatips");
             Assert.Equal(new[] { "message = null" }, Shown(pins));
+            Assert.Equal(new[] { "the greeting | to check" }, Comments(pins));
+
+            // An empty comment takes it away.
+            pins = await _app.InvokeAsync("od.debug.pinned-datatips", "comment", "", 0, "message", "");
+            Assert.Equal(new[] { "" }, Comments(pins));
+            Assert.Equal("", pins.GetProperty("pins")[0].GetProperty("Comment").GetString());
 
             // Debug > Clear All DataTips.
             var cleared = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Debug", "Debugger.AddIn.ClearAllDataTipsCommand");
