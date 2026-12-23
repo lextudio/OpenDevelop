@@ -99,15 +99,16 @@ Every executing operation --> WorkspaceTrust.Demand(capability)  (static helper)
     `LoadProjectAssemblies`;
   - the snapshot builder drops analyzers, and its cache fingerprint includes the trust state so a
     restricted (reference-less) snapshot is never reused after trusting, and the reverse;
-  - `DefaultProjectBehavior`, `WebBehavior`: no `SD.Debugger.Start*`; the debugger itself (`WindowsDebugger.StartAsync`,
-    the base `StartWithoutDebugging`) also refuses, so a behavior that forgot its own check (Android, iOS, Blazor,
+  - `DefaultProjectBehavior`, `WebBehavior`: no `SD.Debugger.Start*`; the debugger itself (`WindowsDebugger.StartAsync`
+    and `StartWithoutDebugging`, also the base class's) also refuses, so a behavior that forgot its own check (Android, iOS, Blazor,
     DevFlow) still cannot launch;
   - `NuGetProjectPackageOperationService` edits the project file but skips the restore, `SdkStylePackageReferenceService.RunRestore`
     returns the denial text, `AspNetCorePublishToFolderCommand` and `AspNetCoreScaffoldCommand` demand `ExecuteBuild`
     (the scaffolder also `LaunchTerminal`), `UnoHotReloadService` and `CodeCoverageProcessRunner` require `RunProgram`;
   - `MtpServerProcess.StartAsync` (test discovery and test runs both execute the test assembly)
     requires `RunProgram`;
-  - `TerminalPaneModel` refuses to start a session;
+  - `TerminalPaneModel` refuses to start a session: `NewSessionAsync` and `SplitActiveAsync` throw for callers that handle it, the
+    commands and the pad itself (which starts a terminal when it shows) use `StartSession`/`StartSplit`, which only tell the status bar;
   - every git the IDE starts passes `-c core.fsmonitor=false`: `GitStatusService.RunGit`, `GitBlame` and
     `Git.RunGitAsync` (add / remove). `ls-tree` and `cat-file` in `GitVersionProvider` do not consult it.
 - **Symbolic links are resolved.** A path is compared by its real location (`WorkspaceTrustService.Canonical`

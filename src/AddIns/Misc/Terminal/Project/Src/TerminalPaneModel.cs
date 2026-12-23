@@ -184,6 +184,23 @@ namespace OpenDevelop.Terminal
 			ActivateIndex(((current + delta) % panes.Count + panes.Count) % panes.Count);
 		}
 
+		/// <summary>
+		/// Starts a terminal for the user. Does nothing but say so in the status bar when the workspace may not start one,
+		/// where <see cref="NewSessionAsync"/> throws.
+		/// </summary>
+		public void StartSession(string shell = null)
+		{
+			if (WorkspaceTrust.Demand(TrustCapability.LaunchTerminal))
+				NewSessionAsync(shell).FireAndForget();
+		}
+
+		/// <summary>As <see cref="StartSession"/>, beside the active terminal.</summary>
+		public void StartSplit(TerminalSplitOrientation orientation = TerminalSplitOrientation.Horizontal)
+		{
+			if (WorkspaceTrust.Demand(TrustCapability.LaunchTerminal))
+				SplitActiveAsync(orientation).FireAndForget();
+		}
+
 		public Task<TerminalPane> NewSessionAsync(string shell = null, string workingDirectory = null, IReadOnlyList<string> arguments = null, IReadOnlyDictionary<string, string> environment = null, string title = null, string sessionKey = null, ITerminalProcessStarter starter = null)
 		{
 			var group = new TerminalGroup();
@@ -369,7 +386,7 @@ namespace OpenDevelop.Terminal
 					activePane.View.Focus();
 				} else {
 					RaiseChanged();
-					NewSessionAsync().FireAndForget();
+					StartSession();
 				}
 			}
 		}
@@ -377,7 +394,7 @@ namespace OpenDevelop.Terminal
 		public void EnsureSession()
 		{
 			if (activePane == null && groups.Count == 0)
-				NewSessionAsync().FireAndForget();
+				StartSession();
 		}
 
 		public void ClearActive() => Active?.Clear();

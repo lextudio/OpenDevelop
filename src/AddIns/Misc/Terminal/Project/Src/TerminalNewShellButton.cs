@@ -47,7 +47,7 @@ namespace OpenDevelop.Terminal
 			foreach (var shell in TerminalShells.Detect()) {
 				var path = shell;
 				var open = new MenuItem { Header = TerminalShells.DisplayName(path) + (string.Equals(path, defaultShell, StringComparison.OrdinalIgnoreCase) ? "  (default)" : "") };
-				open.Click += (_, _) => model?.NewSessionAsync(path).FireAndForget();
+				open.Click += (_, _) => model?.StartSession(path);
 				menu.Items.Add(open);
 				var choose = new MenuItem { Header = TerminalShells.DisplayName(path), IsCheckable = true, IsChecked = string.Equals(path, defaultShell, StringComparison.OrdinalIgnoreCase) };
 				choose.Click += (_, _) => TerminalShells.Default = path;

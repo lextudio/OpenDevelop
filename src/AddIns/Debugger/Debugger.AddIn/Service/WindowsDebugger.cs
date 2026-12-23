@@ -1656,6 +1656,11 @@ namespace ICSharpCode.SharpDevelop.Services
 			// workbench never enters the debugging state for a program the user did not ask to
 			// debug, and closing the program leaves nothing behind to tear down.
 			LastProcessStartedWithoutDebugging = null;
+			// The lowest launch point, as in StartAsync: a caller may have forgotten to ask.
+			if (!WorkspaceTrust.Demand(TrustCapability.RunProgram)) {
+				SD.MessageService.ShowWarning(WorkspaceTrust.DescribeDenial(TrustCapability.RunProgram));
+				return;
+			}
 			try {
 				var start = CreateStartWithoutDebuggingInfo(processStartInfo);
 				if (!start.UseShellExecute && SD.GetService<IProgramProcessStarter>() is { } starter) {

@@ -28,8 +28,11 @@ namespace OpenDevelop.Terminal
 				return null;
 			await TerminalWorkspace.ShowAsync();
 			TerminalPaneModel pad = TerminalPaneModel.Instance;
-			if (pad.Active == null)
+			if (pad.Active == null) {
+				if (!WorkspaceTrust.Demand(TrustCapability.LaunchTerminal))
+					return null;
 				await pad.NewSessionAsync();
+			}
 			var session = pad.Active;
 			if (session == null)
 				return null;

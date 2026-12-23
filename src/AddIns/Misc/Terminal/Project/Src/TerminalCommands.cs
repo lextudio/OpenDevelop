@@ -28,7 +28,7 @@ namespace OpenDevelop.Terminal
 			Order = 1,
 		};
 
-		private protected override void Run(TerminalPaneModel pad) => pad.NewSessionAsync().FireAndForget();
+		private protected override void Run(TerminalPaneModel pad) => pad.StartSession();
 	}
 
 	[Contribution]
@@ -40,7 +40,7 @@ namespace OpenDevelop.Terminal
 			Order = 2,
 		};
 
-		private protected override void Run(TerminalPaneModel pad) => pad.SplitActiveAsync().FireAndForget();
+		private protected override void Run(TerminalPaneModel pad) => pad.StartSplit();
 	}
 
 	[Contribution]
@@ -52,7 +52,7 @@ namespace OpenDevelop.Terminal
 			Order = 3,
 		};
 
-		private protected override void Run(TerminalPaneModel pad) => pad.SplitActiveAsync(TerminalSplitOrientation.Vertical).FireAndForget();
+		private protected override void Run(TerminalPaneModel pad) => pad.StartSplit(TerminalSplitOrientation.Vertical);
 	}
 
 	[Contribution]
@@ -177,7 +177,11 @@ namespace OpenDevelop.Terminal
 
 		protected override void Run()
 		{
-			TerminalWorkspace.ShowAsync().ContinueWith(_ => TerminalPaneModel.Current?.View?.Focus(), TaskScheduler.FromCurrentSynchronizationContext()).FireAndForget();
+			TerminalWorkspace.ShowAsync().ContinueWith(_ => {
+				// The window stays empty when it was first shown in Restricted Mode.
+				TerminalPaneModel.Current?.EnsureSession();
+				TerminalPaneModel.Current?.View?.Focus();
+			}, TaskScheduler.FromCurrentSynchronizationContext()).FireAndForget();
 		}
 	}
 
@@ -192,7 +196,7 @@ namespace OpenDevelop.Terminal
 		protected override void Run()
 		{
 			TerminalWorkspace.ShowAsync().FireAndForget();
-			TerminalPaneModel.Instance.NewSessionAsync().FireAndForget();
+			TerminalPaneModel.Instance.StartSession();
 		}
 	}
 
