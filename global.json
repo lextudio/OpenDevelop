@@ -4,7 +4,7 @@
 		"rollForward": "latestMinor"
 	},
 	"msbuild-sdks": {
-		"OpenAvalon.Sdk": "12.0.0-preview.199"
+		"OpenAvalon.Sdk": "12.0.0-preview.206"
 	},
 	"test": {
 		"runner": "Microsoft.Testing.Platform"

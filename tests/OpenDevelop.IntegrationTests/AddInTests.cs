@@ -6723,10 +6723,8 @@ EndGlobal
         if (!afterClick.GetProperty("fileName").GetString()!.EndsWith("DebugTestApp.Program.cs", StringComparison.Ordinal))
             Assert.Fail($"click={click}; afterClick={afterClick};");
         Assert.EndsWith("DebugTestApp.Program.cs", afterClick.GetProperty("fileName").GetString());
-        // ComputeGreeting's declaration in the decompiled type. It moved from 17 to 21 when the
-        // fixture's Main gained four locals for the debug visualizer tests, and from 21 to 26 when
-        // Main gained the lambda, the extra Console.WriteLine calls and the Debugger.IsAttached line.
-        Assert.Equal(26, afterClick.GetProperty("caretLine").GetInt32());
+        // The caret goes to the declaration in the decompiled type, wherever the fixture's growing Main has moved it.
+        Assert.Contains("static string ComputeGreeting(", afterClick.GetProperty("caretLineText").GetString(), StringComparison.Ordinal);
 
         // (6) Multi-select decompilation: several Assemblies-tree nodes selected together must
         // decompile into ONE combined document, not just whichever was selected last. This was, at

@@ -1705,6 +1705,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				fileName = viewContent.PrimaryFileName != null ? viewContent.PrimaryFileName.ToString() : null,
 				caretLine = editor != null ? editor.Caret.Line : (int?)null,
 				caretColumn = editor != null ? editor.Caret.Column : (int?)null,
+				caretLineText = editor != null ? editor.Document.GetText(editor.Document.GetLineByNumber(editor.Caret.Line)) : null,
 				textLength = text?.Length,
 				textPreview = text != null ? text.Substring(0, Math.Min(200, text.Length)) : null,
 				syntaxHighlighting
@@ -4340,6 +4341,53 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				isSelected = anchorable.IsSelected,
 				isFloating = anchorable.IsFloating,
 				isHidden = anchorable.IsHidden,
+			});
+		}
+
+		[DevFlowAction("od.layout.float", Description = "Float the pad with this ContentId in a window of its own, or dock it again (floating = false); its position then comes from od.layout.pane-position")]
+		public static string FloatPad(string contentId, bool floating = true)
+		{
+			return System.Windows.Application.Current.Dispatcher.Invoke(() => {
+				var anchorable = DockWorkspace.Current.Layout.Descendents().OfType<LayoutAnchorable>()
+					.FirstOrDefault(a => string.Equals(a.ContentId, contentId, StringComparison.Ordinal));
+				if (anchorable == null)
+					return JsonSerializer.Serialize(new { success = false, error = "No pad '" + contentId + "'." });
+				if (floating) {
+					anchorable.FloatingWidth = 400;
+					anchorable.FloatingHeight = 300;
+					anchorable.Float();
+				} else {
+					anchorable.Dock();
+				}
+				return JsonSerializer.Serialize(new { success = true, floating = anchorable.IsFloating });
+			});
+		}
+
+		[DevFlowAction("od.layout.query-command", Description = "TEST-ONLY: give the pad with this ContentId the focus of its window, ask its list for a command that nobody handles, as a menu or toolbar does on every requery, and report how often the question reached the list: more than once is a loop between a floating window and its content, which is cut here and otherwise ends the process with a stack overflow")]
+		public static string QueryCommandFromPad(string contentId)
+		{
+			return System.Windows.Application.Current.Dispatcher.Invoke(() => {
+				var anchorable = DockWorkspace.Current.Layout.Descendents().OfType<LayoutAnchorable>()
+					.FirstOrDefault(a => string.Equals(a.ContentId, contentId, StringComparison.Ordinal));
+				var view = anchorable == null ? null : anchorable.Root.Manager.GetLayoutItemFromModel(anchorable)?.View;
+				var list = view == null ? null : FindVisualDescendant<ListView>(view);
+				if (list == null)
+					return JsonSerializer.Serialize(new { success = false, error = "The pad '" + contentId + "' shows no list." });
+				var scope = System.Windows.Input.FocusManager.GetFocusScope(list);
+				System.Windows.Input.FocusManager.SetFocusedElement(scope, list);
+				var command = new System.Windows.Input.RoutedCommand("OpenDevelopTestQuery", typeof(OpenDevelopDevFlowActions));
+				int asked = 0;
+				System.Windows.Input.CanExecuteRoutedEventHandler count = (_, e) => {
+					if (e.Command == command && ++asked > 20)
+						e.Handled = true;
+				};
+				System.Windows.Input.CommandManager.AddPreviewCanExecuteHandler(list, count);
+				try {
+					command.CanExecute(null, list);
+				} finally {
+					System.Windows.Input.CommandManager.RemovePreviewCanExecuteHandler(list, count);
+				}
+				return JsonSerializer.Serialize(new { success = true, asked, focusScope = scope?.GetType().Name });
 			});
 		}
 

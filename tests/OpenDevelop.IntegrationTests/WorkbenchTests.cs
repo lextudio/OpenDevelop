@@ -40,6 +40,39 @@ public sealed class WorkbenchTests
         _app = app;
     }
 
+    // The main window remembers the focused element of a floating pad. Where all windows share one surface (Android, a
+    // browser page), that element got its own commands back from there until the stack overflowed (fixed by OpenAvalon 205);
+    // the desktop never looped. A command that nobody handles must reach the pad's list once.
+    [Fact]
+    public async Task FloatingPad_IsAskedOnceForACommandNobodyHandles()
+    {
+        await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
+        await _app.InvokeAsync("od.show-pad", "ErrorListPad");
+        try
+        {
+            var floated = await _app.InvokeAsync("od.layout.float", "ErrorList", true);
+            Assert.True(floated.GetProperty("success").GetBoolean() && floated.GetProperty("floating").GetBoolean(), "The Error List did not float: " + floated);
+
+            // The window of the floated pad is shown asynchronously, and the pad has no list before that.
+            JsonElement answer = default;
+            for (int i = 0; i < 50; i++)
+            {
+                answer = await _app.InvokeAsync("od.layout.query-command", "ErrorList");
+                if (answer.GetProperty("success").GetBoolean())
+                    break;
+                await Task.Delay(100);
+            }
+            Assert.True(answer.GetProperty("success").GetBoolean(), "The pad was not asked: " + answer);
+            Assert.True(answer.GetProperty("asked").GetInt32() == 1, "The list should be asked once: " + answer);
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.layout.float", "ErrorList", false);
+        }
+        var position = await _app.InvokeAsync("od.layout.pane-position", "ErrorList");
+        Assert.False(position.GetProperty("isFloating").GetBoolean(), "The Error List did not dock again: " + position);
+    }
+
     // The host's JoinableTaskContext (doc/technotes/extensibility-v2-design.md, phase 0): on the real WPF
     // dispatcher, a synchronous JoinableTaskFactory.Run on the UI thread waits for work that goes to the thread
     // pool and back to the UI thread through SD.MainThread.InvokeAsync and SD.FileService.GetFileContentAsync.
