@@ -322,7 +322,7 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 
 		static string FindDotnetHost()
 		{
-			var current = Process.GetCurrentProcess().MainModule?.FileName;
+			var current = Environment.ProcessPath; // null where there are no processes
 			if (!String.IsNullOrEmpty(current) && Path.GetFileName(current).StartsWith("dotnet", StringComparison.OrdinalIgnoreCase))
 				return current;
 			var root = Environment.GetEnvironmentVariable("DOTNET_ROOT");

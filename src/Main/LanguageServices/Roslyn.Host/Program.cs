@@ -38,7 +38,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Host
 	/// (doc/technotes/roslyn-host-process.md §4, §7a). A host that evaluated projects itself would
 	/// duplicate the IDE's project model and the two would drift.
 	/// </summary>
-	static class Program
+	public static class Program
 	{
 		static readonly ManualResetEventSlim shutdown = new(false);
 
@@ -52,6 +52,20 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Host
 				registerMethods: RegisterMethods,
 				waitForShutdown: () => shutdown.Wait(),
 				onParentDisconnected: () => shutdown.Set());
+		}
+
+		/// <summary>
+		/// Serves the IDE over a stream, for a platform that cannot start this host as a program: its
+		/// <see cref="IDesignerHostStarter"/> runs this wherever it can and hands the other end of the stream to the IDE.
+		/// Returns when the stream ends; each call has a language service of its own.
+		/// </summary>
+		public static async Task RunAsync(Stream stream)
+		{
+			using var rpc = new JsonRpc(new HeaderDelimitedMessageHandler(stream, stream, DesignerJsonRpc.CreateFormatter())) { ExceptionStrategy = ExceptionProcessing.CommonErrorData };
+			DesignerJsonRpc.AttachDiagnosticTracing(rpc);
+			RegisterMethods(rpc, "");
+			rpc.StartListening();
+			await rpc.Completion.ConfigureAwait(false);
 		}
 
 		/// <summary>

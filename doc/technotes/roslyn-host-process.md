@@ -76,6 +76,9 @@ invent a second pattern. From `Designer.Remote/DesignerHostProcessClient.cs`:
 - **Death and recovery**: `HostExited` from `Process.Exited`, `SharedDesignerHostPool` with lease
   counting and a per-key `Generation`, and `RecoverableDesignerDocumentHostClient`, which reopens
   each document from **parent-owned source** after a restart.
+- **Without processes** (a browser, Android): the application sets `DesignerHostProcessClient.DefaultStarter` before the
+  first host starts. Its starter also gets the C# host, recognisable by the assembly `ICSharpCode.Roslyn.Host.dll`; it runs
+  `Program.RunAsync(stream)` of that assembly in a worker, a service or the same process and returns the other end of the stream.
 
 Two of its rules matter directly here:
 
