@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using NuGet.Configuration;
@@ -18,7 +18,7 @@ namespace ICSharpCode.SharpDevelop.NuGet
 		readonly NuGetPackageConflictResolutionService conflictResolutionService;
 
 		public NuGetProjectPackageOperationService()
-			: this(RunDotNetRestoreAsync)
+			: this((projectFileName, cancellationToken) => RunDotNetRestoreAsync(ChildProcessStarter.Current, projectFileName, cancellationToken))
 		{
 		}
 
@@ -129,25 +129,19 @@ namespace ICSharpCode.SharpDevelop.NuGet
 				restoreResult.Error);
 		}
 
-		static async Task<RestoreResult> RunDotNetRestoreAsync(string projectFileName, CancellationToken cancellationToken)
+		/// <summary>Runs <c>dotnet restore</c> through <paramref name="starter"/>. Cancelling ends it.</summary>
+		public static async Task<RestoreResult> RunDotNetRestoreAsync(IProgramProcessStarter starter, string projectFileName, CancellationToken cancellationToken)
 		{
-			var startInfo = new ProcessStartInfo("dotnet") {
-				UseShellExecute = false,
-				RedirectStandardOutput = true,
-				RedirectStandardError = true,
-				WorkingDirectory = Path.GetDirectoryName(projectFileName) ?? AppContext.BaseDirectory
-			};
-			startInfo.ArgumentList.Add("restore");
-			startInfo.ArgumentList.Add(projectFileName);
-
-			using (var process = new Process { StartInfo = startInfo }) {
-				process.Start();
-				var outputTask = process.StandardOutput.ReadToEndAsync(cancellationToken);
-				var errorTask = process.StandardError.ReadToEndAsync(cancellationToken);
-				await process.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
-				var output = await outputTask.ConfigureAwait(false);
-				var error = await errorTask.ConfigureAwait(false);
-				return new RestoreResult(process.ExitCode, output, error);
+			using (IProgramProcess process = starter.Start(new ProgramProcessStart {
+				Executable = "dotnet",
+				Arguments = new[] { "restore", projectFileName },
+				WorkingDirectory = Path.GetDirectoryName(projectFileName) ?? AppContext.BaseDirectory,
+				Output = ProgramOutput.Separate,
+			})) {
+				var output = new StringBuilder();
+				var error = new StringBuilder();
+				int exitCode = await process.ReadLinesAsync(line => output.AppendLine(line), line => error.AppendLine(line), cancellationToken).ConfigureAwait(false);
+				return new RestoreResult(exitCode, output.ToString(), error.ToString());
 			}
 		}
 

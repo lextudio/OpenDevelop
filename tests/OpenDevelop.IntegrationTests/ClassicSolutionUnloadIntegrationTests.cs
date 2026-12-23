@@ -12,6 +12,32 @@ namespace OpenDevelop.IntegrationTests;
 [Collection("90 SDK selected at startup (isolated IDE)")]
 public sealed class ClassicSolutionUnloadIntegrationTests
 {
+    /// <summary>The other side: a trusted classic solution is converted by "dotnet sln migrate" and opens as .slnx.</summary>
+    [Fact]
+    public async Task ATrustedClassicSolution_IsMigrated()
+    {
+        string work = Path.Combine(Path.GetTempPath(), "opendevelop-sln-migrate-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(work);
+        try
+        {
+            string fixture = LocateFixtureSolution();
+            string solution = Path.Combine(work, Path.GetFileName(fixture));
+            File.Copy(fixture, solution);
+            CopyDirectory(Path.Combine(Path.GetDirectoryName(fixture)!, "SampleApp"), Path.Combine(work, "SampleApp"));
+            string configDir = Path.Combine(work, "config");
+            Directory.CreateDirectory(configDir);
+            using IsolatedIde ide = await IsolatedIde.StartAsync(configDir, new Dictionary<string, string?>());
+
+            Assert.True((await ide.InvokeAsync("od.open-solution", solution)).GetProperty("success").GetBoolean());
+            Assert.EndsWith(".slnx", (await ide.InvokeAsync("od.solution.status")).GetProperty("path").GetString());
+            Assert.Contains("SampleApp.csproj", File.ReadAllText(Path.ChangeExtension(solution, ".slnx")));
+        }
+        finally
+        {
+            try { Directory.Delete(work, recursive: true); } catch (IOException) { }
+        }
+    }
+
     [Fact]
     public async Task UnloadingInAClassicSolution_KeepsItsProjectEntryAndConfigurations()
     {

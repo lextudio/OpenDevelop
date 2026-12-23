@@ -575,30 +575,21 @@ namespace ICSharpCode.SharpDevelop.Project
 				return fileName;
 
 			try {
-				var startInfo = new ProcessStartInfo(dotnetPath) {
+				using (IProgramProcess process = ChildProcessStarter.Current.Start(new ProgramProcessStart {
+					Executable = dotnetPath,
+					Arguments = new[] { "sln", fileName.ToString(), "migrate" },
 					WorkingDirectory = Path.GetDirectoryName(fileName),
-					UseShellExecute = false,
-					RedirectStandardOutput = true,
-					RedirectStandardError = true,
-					CreateNoWindow = true
-				};
-				foreach (string argument in new[] { "sln", fileName.ToString(), "migrate" })
-					startInfo.ArgumentList.Add(argument);
-
-				using (var process = Process.Start(startInfo)) {
-					if (process == null)
-						return fileName;
+					Output = ProgramOutput.Separate,
+				})) {
 					// Bounded: this runs on the solution-load path, so a dotnet that hangs must not
 					// take the whole open with it.
-					string error = process.StandardError.ReadToEnd();
-					process.StandardOutput.ReadToEnd();
-					if (!process.WaitForExit(30000)) {
-						try { process.Kill(true); } catch { }
+					if (!process.TryReadToEnd(30000, out _, out string error)) {
 						LoggingService.Warn("Timed out migrating " + fileName + " to .slnx.");
 						return fileName;
 					}
-					if (process.ExitCode != 0) {
-						LoggingService.Warn("dotnet sln migrate failed for " + fileName + " (exit code " + process.ExitCode + "): " + error);
+					int exitCode = process.Exit.Result;
+					if (exitCode != 0) {
+						LoggingService.Warn("dotnet sln migrate failed for " + fileName + " (exit code " + exitCode + "): " + error);
 						return fileName;
 					}
 				}
