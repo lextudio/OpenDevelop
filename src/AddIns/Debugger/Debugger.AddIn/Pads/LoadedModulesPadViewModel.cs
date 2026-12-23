@@ -69,10 +69,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			e.Handled = true;
 		}
 
-		async void RefreshPad()
-		{
-			await RefreshPadAsync().ConfigureAwait(true);
-		}
+		void RefreshPad() => _ = PadRefresh.LogFailureAsync(RefreshPadAsync(), "Modules");
 
 		async Task<IReadOnlyList<ModuleItem>> RefreshPadAsync()
 		{

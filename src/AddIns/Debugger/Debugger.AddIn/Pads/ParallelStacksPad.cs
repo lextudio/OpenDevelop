@@ -111,7 +111,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			};
 		}
 
-		void RefreshPad() => RefreshPadAsync().FireAndForget();
+		void RefreshPad() => _ = PadRefresh.LogFailureAsync(RefreshPadAsync(), "Parallel Stacks");
 
 		void Clear()
 		{

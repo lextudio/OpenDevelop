@@ -82,10 +82,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			RefreshPad();
 		}
 
-		async void RefreshPad()
-		{
-			await RefreshPadAsync().ConfigureAwait(true);
-		}
+		void RefreshPad() => _ = PadRefresh.LogFailureAsync(RefreshPadAsync(), "Threads");
 
 		async Task<IReadOnlyList<ThreadItem>> RefreshPadAsync()
 		{

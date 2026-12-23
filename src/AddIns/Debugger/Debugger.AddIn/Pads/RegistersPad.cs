@@ -80,11 +80,11 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 
 			WindowsDebugger.RefreshingPads += () => {
 				if (list.IsVisible)
-					RefreshAsync().FireAndForget();
+					_ = PadRefresh.LogFailureAsync(RefreshAsync(), "Registers");
 			};
 			list.IsVisibleChanged += (_, _) => {
 				if (list.IsVisible)
-					RefreshAsync().FireAndForget();
+					_ = PadRefresh.LogFailureAsync(RefreshAsync(), "Registers");
 			};
 		}
 

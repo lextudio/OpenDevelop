@@ -122,13 +122,13 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			// Reading every thread's stack is only worth it for a window that is seen.
 			WindowsDebugger.RefreshingPads += () => {
 				if (Control.IsVisible)
-					RefreshAsync().FireAndForget();
+					_ = PadRefresh.LogFailureAsync(RefreshAsync(), "Parallel Watch");
 				else
 					Clear();
 			};
 			Control.IsVisibleChanged += (_, _) => {
 				if (Control.IsVisible)
-					RefreshAsync().FireAndForget();
+					_ = PadRefresh.LogFailureAsync(RefreshAsync(), "Parallel Watch");
 			};
 		}
 

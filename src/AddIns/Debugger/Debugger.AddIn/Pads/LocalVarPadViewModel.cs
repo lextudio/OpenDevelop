@@ -99,7 +99,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			RefreshPad();
 		}
 
-		async void RefreshPad() => await RefreshPadAsync().ConfigureAwait(true);
+		void RefreshPad() => _ = PadRefresh.LogFailureAsync(RefreshPadAsync(), "Locals");
 
 		async Task RefreshPadAsync()
 		{

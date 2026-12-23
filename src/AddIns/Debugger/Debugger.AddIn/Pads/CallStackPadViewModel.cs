@@ -115,10 +115,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			}
 		}
 
-		async void RefreshPad()
-		{
-			await RefreshPadAsync().ConfigureAwait(true);
-		}
+		void RefreshPad() => _ = PadRefresh.LogFailureAsync(RefreshPadAsync(), "Call Stack");
 
 		async Task<IReadOnlyList<CallStackItem>> RefreshPadAsync()
 		{
