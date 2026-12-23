@@ -4,6 +4,7 @@ import { build } from './build.js';
 import { files } from './files.js';
 import { folders } from './folders.js';
 import { csharpService } from './csharp-service.js';
+import { testActions } from './test-actions.js';
 
 const option = name => new URLSearchParams(location.search).get(name) ?? '';
 
@@ -27,6 +28,7 @@ globalThis.shell = {
 	files,
 	folders,
 	roslyn: csharpService,
+	testActions,
 };
 // OpenAvalon's file dialogs ask here for folders, and for files that are in one of them.
 globalThis.openAvalonFolders = folders;

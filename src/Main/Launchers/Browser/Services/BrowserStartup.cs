@@ -31,6 +31,7 @@ public static class BrowserStartup
 				startup.StartCore();
 				log("core started");
 				startup.ShowWorkbench();
+				TestActions.ConnectIfWanted();
 				log("workbench shown");
 			} catch (Exception e) {
 				log("start failed: " + e);

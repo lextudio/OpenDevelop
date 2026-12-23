@@ -1,0 +1,145 @@
+// A headless Chrome or Edge with a profile of its own, driven over the DevTools protocol. Needs nothing but Node.
+import { spawn } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const usualPlaces = [
+	'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+	'/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+	'/usr/bin/google-chrome', '/usr/bin/microsoft-edge', '/usr/bin/chromium',
+	'C:/Program Files/Google/Chrome/Application/chrome.exe',
+	'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+];
+
+const keyCodes = { Backspace: 8, Tab: 9, Enter: 13, Escape: 27, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, F5: 116, F10: 121 };
+const modifiers = { Alt: 1, Ctrl: 2, Meta: 4, Shift: 8 };
+
+export const sleep = milliseconds => new Promise(done => setTimeout(done, milliseconds));
+
+/** Asks until the answer is truthy, and gives it. */
+export async function until(what, ask, seconds = 30) {
+	const end = Date.now() + seconds * 1000;
+	while (true) {
+		const answer = await ask();
+		if (answer)
+			return answer;
+		if (Date.now() > end)
+			throw new Error(`Not within ${seconds} s: ${what}`);
+		await sleep(200);
+	}
+}
+
+export class Browser {
+	/** What the page and .NET wrote to the console. */
+	lines = [];
+	#calls = new Map();
+	#lastId = 0;
+
+	static async start() {
+		const program = process.env.BROWSER_PATH ?? usualPlaces.find(existsSync);
+		if (!program)
+			throw new Error('No Chrome or Edge found. Set BROWSER_PATH to the program.');
+		const browser = new Browser();
+		browser.profile = mkdtempSync(join(tmpdir(), 'opendevelop-browser-'));
+		browser.process = spawn(program, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${browser.profile}`, '--no-first-run',
+			'--enable-gpu', ...(process.platform === 'darwin' ? ['--use-angle=metal'] : []), '--window-size=1280,860', 'about:blank'], { stdio: 'ignore' });
+		browser.exited = new Promise(done => browser.process.on('exit', done).on('error', done)); // 'error': it did not start.
+		try {
+			await browser.#connect();
+		} catch (e) {
+			await browser.stop();
+			throw e;
+		}
+		return browser;
+	}
+
+	async #connect() {
+		const portFile = join(this.profile, 'DevToolsActivePort');
+		const port = await until('the browser starts', () => existsSync(portFile) && readFileSync(portFile, 'utf8').split('\n')[0]);
+		const page = await until('the browser has a page', async () => {
+			const list = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
+			return list.find(target => target.type === 'page');
+		});
+		this.socket = new WebSocket(page.webSocketDebuggerUrl);
+		await new Promise((done, fail) => { this.socket.onopen = done; this.socket.onerror = fail; });
+		this.socket.onmessage = event => this.#receive(JSON.parse(event.data));
+		await this.call('Page.enable');
+		await this.call('Runtime.enable');
+	}
+
+	#receive(message) {
+		if (message.id) {
+			this.#calls.get(message.id)(message);
+			this.#calls.delete(message.id);
+		} else if (message.method === 'Runtime.consoleAPICalled')
+			this.lines.push(message.params.args.map(value => value.value ?? value.description).join(' '));
+		else if (message.method === 'Runtime.exceptionThrown')
+			this.lines.push('[uncaught] ' + (message.params.exceptionDetails.exception?.description ?? message.params.exceptionDetails.text));
+		else if (message.method === 'Page.javascriptDialogOpening') // Leaving a page with unsaved files.
+			this.call('Page.handleJavaScriptDialog', { accept: true });
+	}
+
+	call(method, parameters = {}) {
+		return new Promise((done, fail) => {
+			this.#calls.set(++this.#lastId, message => message.error ? fail(new Error(`${method}: ${message.error.message}`)) : done(message.result));
+			this.socket.send(JSON.stringify({ id: this.#lastId, method, params: parameters }));
+		});
+	}
+
+	async evaluate(expression) {
+		const { result, exceptionDetails } = await this.call('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+		if (exceptionDetails)
+			throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
+		return result.value;
+	}
+
+	async open(address) {
+		this.lines.length = 0;
+		await this.call('Page.navigate', { url: address });
+	}
+
+	/** One of the IDE's named actions (od.*), see Page/wwwroot/test-actions.js. */
+	async action(name, ...values) {
+		const text = await this.evaluate(`shell.testActions.run(${[name, ...values].map(value => JSON.stringify(value)).join(', ')})`);
+		const result = text ? JSON.parse(text) : null;
+		if (result?.success === false)
+			throw new Error(`${name}: ${result.error ?? text}`);
+		return result;
+	}
+
+	/** A key by its name, such as F5, Ctrl+S or Enter. */
+	async press(keys) {
+		const parts = keys.split('+'), key = parts.pop();
+		const held = parts.reduce((sum, name) => sum | modifiers[name], 0);
+		const letter = key.length === 1;
+		const parameters = {
+			key: letter && !(held & modifiers.Shift) ? key.toLowerCase() : key, code: letter ? 'Key' + key : key,
+			windowsVirtualKeyCode: keyCodes[key] ?? key.charCodeAt(0), modifiers: held,
+		};
+		await this.call('Input.dispatchKeyEvent', { type: 'keyDown', ...parameters, ...(key === 'Enter' ? { text: '\r' } : {}) });
+		await this.call('Input.dispatchKeyEvent', { type: 'keyUp', ...parameters });
+	}
+
+	/** Text as an input method commits it. */
+	async type(text) {
+		await this.call('Input.insertText', { text });
+	}
+
+	async click(x, y) {
+		for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased'])
+			await this.call('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: 1 });
+	}
+
+	async screenshot(file) {
+		const { data } = await this.call('Page.captureScreenshot', { format: 'png' });
+		writeFileSync(file, Buffer.from(data, 'base64'));
+	}
+
+	async stop() {
+		this.socket?.close();
+		this.process.kill();
+		await this.exited;
+		rmSync(this.profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+	}
+}

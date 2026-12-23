@@ -18,7 +18,15 @@ static class InProcessCompiler
 			File.WriteAllText(response, commands.Replace("/utf8output", ""));
 			var compiler = Assembly.LoadFrom(Path.Combine(Path.GetDirectoryName(typeof(InProcessCompiler).Assembly.Location)!, "bincore", program));
 			Console.SetOut(output);
-			return (int)compiler.EntryPoint!.Invoke(null, [new[] { "/noconfig", "/nologo", "@" + response }])!;
+			int Compile() => (int)compiler.EntryPoint!.Invoke(null, [new[] { "/noconfig", "/nologo", "@" + response }])!;
+			try {
+				return Compile();
+			} catch (TargetInvocationException) {
+				// .NET 11.0.1's interpreter, with threads, now and then gets a method wrong while it optimizes it: about one new worker of
+				// the browser in 30 failed once so, always in reading references. An error of the compiler itself comes again.
+				output.GetStringBuilder().Clear();
+				return Compile();
+			}
 		} finally {
 			Console.SetOut(console);
 			File.Delete(response);

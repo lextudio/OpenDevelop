@@ -1,7 +1,16 @@
 # The browser launcher
 
-Runs the IDE in a web page (WebAssembly, Chrome and Edge). It comes into the repository in parts and is not complete yet; it is
-not part of the solution, of `build.ps1` or of CI.
+Runs the IDE in a web page (WebAssembly, Chrome and Edge). It is not part of the solution, of `build.ps1` or of CI.
+
+```
+./build.ps1                          # the desktop build, in the repository's folder
+python3 build_site.py                # the site, Page/out/wwwroot; --aot compiles it ahead of time
+python3 serve.py                     # http://localhost:5320/
+node Tests/run.mjs                   # the tests
+```
+
+`build_site.py` runs the steps that the sections below describe one by one. `serve.py` is for this computer only. In the page, `/ide/samples` has
+small programs to start with (`Samples`).
 
 ## Runtime
 
@@ -72,7 +81,7 @@ The web page: .NET, OpenAvalon's WPF, fonts and the terminal's engine. The IDE i
 files, because the IDE loads its add-ins by path.
 
 ```
-dotnet publish Page/Page.csproj -c Release -o Page/out
+dotnet publish Page/Page.csproj -c Release -f net11.0-browser -o Page/out
 ```
 
 `Page/out/wwwroot` is the site. The page needs more files beside it:
@@ -91,6 +100,7 @@ the SDK's memory with its workers.
 |---|---|
 | `?open=/a/b.sln;/c.cs` | opens these files |
 | `?reset=1` | forgets the files that the browser kept |
+| `?test=1` | lets scripts call the IDE's named actions, see Tests |
 
 Files that change in the page stay in the browser (IndexedDB) and are there again after a reload. A folder of the computer, chosen in
 a dialog or dropped on the page, is `/folders/<name>`: changes go both ways, and a file that changed on both sides stays as it is
@@ -107,8 +117,8 @@ dotnet build Patcher/Patcher.csproj -c Release
 python3 pack_ide.py Page/out/wwwroot/ide.tar                    # after the page's publish, which replaces its folder
 ```
 
-`pack_ide.py` collects the managed files of the desktop build in `artifacts/browser/ide` (`../Shared/stage_ide.py`), adds `Services`,
-runs the Patcher and packs them, without the assemblies that the page's runtime has itself.
+`pack_ide.py` collects the managed files of the desktop build in `artifacts/browser/ide` (`../Shared/stage_ide.py`), adds `Services`
+and `Samples`, runs the Patcher and packs them, without the assemblies that the page's runtime has itself.
 
 The Patcher (`Patcher ide`) changes copies of some assemblies in one respect: a call that blocks its thread until a task ends goes to `BlockingCalls`,
 which waits in a nested dispatcher frame. `Patcher/blocking-calls.txt` names the assemblies, and with a reason the methods for which
@@ -130,7 +140,7 @@ changed in the worker (`Page/wwwroot/changes.js`, which the worker loads from th
 
 .NET 11.0.1's interpreter fails now and then in the first build of a worker ("NIY encountered in method", in about one worker of eight),
 and ends the worker's runtime. So a worker builds a small project before it takes runs, and the page starts another one when that
-fails. A build that is interrupted later starts again once.
+fails. A build that is interrupted later starts again once, and so does a compiler that throws (`../Shared/InProcessCsc`).
 
 `dotnet Program.dll` runs a console program: arguments, environment, input, exit code, unhandled exceptions, threads and files work. It
 ends with its worker, so it can be stopped at any time. It differs from a program on the desktop:
@@ -170,3 +180,16 @@ needs. `Sdk/Browser.props` makes it start the C#, VB and F# compilers in its own
 the reasons, and the Patcher fails when one is gone. Nothing depends on the SDK's version except that list.
 
 NuGet's packages come from the feeds, through the browser, so a feed has to allow requests of other pages (CORS), as nuget.org does.
+
+## Tests
+
+`node Tests/run.mjs` starts a server and a headless browser of its own and goes through the IDE as a user does: open, build with an error, cancel a build,
+run with input, stop at a breakpoint and step, save and reload. It takes about three minutes; `node Tests/run.mjs breakpoint` runs the tests with that word in
+their name. It needs Node 22 or later, and Chrome or Edge (`BROWSER_PATH`, if it is not in a usual place). A failed test leaves a screenshot and the page's log in `Tests/out`.
+
+Keys and clicks are real ones of the browser. What a test reads, and some of what it does, goes through the named actions (`od.*`) that a Debug build of the
+IDE has for DevFlow: `shell.testActions.run("od.solution.status")` in the page's console, with `?test=1`.
+
+The Pause key does not reach the IDE (`openavalon-input.js` of OpenAvalon 210 does not know it): cancel a build in the Build menu.
+
+Not covered: folders of the computer, the decompiler, package updates, input methods, touch, and a page that is compiled ahead of time.
