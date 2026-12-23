@@ -2,7 +2,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Xaml;
 
 /// <summary>Maps evaluated project runtime identity to a deployed child host. The result is
 /// deliberately a file name only: no UI-framework assembly crosses into the IDE process.</summary>
-public static class XamlDesignerHostSelector
+internal static class XamlDesignerHostSelector
 {
 	/// <summary>
 	/// The host that serves <paramref name="context"/>. A dialect registered with

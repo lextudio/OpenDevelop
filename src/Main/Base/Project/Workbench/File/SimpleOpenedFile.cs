@@ -27,7 +27,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 	/// <summary>
 	/// Minimal opened-file implementation for hosts/view contents that only need file identity and view registration.
 	/// </summary>
-	public class SimpleOpenedFile : OpenedFile
+	internal class SimpleOpenedFile : OpenedFile
 	{
 		readonly List<IViewContent> registeredViewContents = new List<IViewContent>();
 		

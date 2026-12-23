@@ -18,6 +18,9 @@
     <IsPackable>false</IsPackable>
     <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
     <IsTestProject>true</IsTestProject>
+    <!-- Base is signed, and a signed assembly shows its internal types only to signed ones. -->
+    <SignAssembly>true</SignAssembly>
+    <AssemblyOriginatorKeyFile>..\..\src\Main\ICSharpCode.SharpDevelop.snk</AssemblyOriginatorKeyFile>
   </PropertyGroup>
 
   <!-- UI tests leave STA dispatchers that nobody shuts down, each with a thread-static WeakEventTable
@@ -50,8 +53,6 @@
     <Compile Include="..\..\src\AddIns\DisplayBindings\XmlEditor\Project\Src\XmlTextFormatter.cs" Link="Xml\XmlTextFormatter.cs" />
     <Compile Include="..\..\src\AddIns\Misc\SearchAndReplace\Project\Engine\FileTypeFilter.cs" Link="Search\FileTypeFilter.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\DesignerCanvas\DesignerShortcuts.cs" Link="Designer\DesignerShortcuts.cs" />
-    <!-- Internal to ICSharpCode.SharpDevelop, which shows its internals to the shell only. -->
-    <Compile Include="..\..\src\Main\Base\Project\Util\ProgramOutputReading.cs" Link="Util\ProgramOutputReading.cs" />
     <!-- Custom syntax themes: the merge onto a built-in TextMate theme (doc: manual/appearance.md in opendevelop-docs). -->
     <Compile Include="..\..\src\AddIns\DisplayBindings\AvalonEdit.AddIn\Src\CustomSyntaxThemes.cs" Link="Editor\CustomSyntaxThemes.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\AvalonEdit.AddIn\Src\VSSettingsThemeImporter.cs" Link="Editor\VSSettingsThemeImporter.cs" />
