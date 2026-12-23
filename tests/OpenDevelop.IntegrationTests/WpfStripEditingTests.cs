@@ -2108,6 +2108,73 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
     }
 
     [Fact]
+    public async Task PropertiesPad_OffersTheNamedValuesOfAFontWeightAndANullableBoolean()
+    {
+        var xamlPath = Path.Combine(Path.GetDirectoryName(SampleSolutionPath)!, "MainWindow.xaml");
+        var originalXaml = await File.ReadAllBytesAsync(xamlPath);
+        try {
+            await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, """
+            <Window x:Class="sample.MainWindow"
+                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    Width="420" Height="220" Title="Named values">
+              <Grid>
+                <CheckBox x:Name="check" Content="Check" />
+              </Grid>
+            </Window>
+            """);
+            await app.InvokeAsync("od.close-all-document-views");
+            Assert.True((await app.ReopenSolutionAsync(SampleSolutionPath)).GetProperty("success").GetBoolean());
+            Assert.True((await app.InvokeAsync("od.open-file", xamlPath)).GetProperty("opened").GetBoolean());
+            JsonElement status = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                status = await app.InvokeAsync("od.wpf-designer.status");
+                return status.GetProperty("active").GetBoolean() && status.GetProperty("designerLoaded").GetBoolean();
+            }, TimeSpan.FromSeconds(90)), status.ToString());
+            // The rows get their editors only in a visible pad.
+            await app.InvokeAsync("od.show-pad", "ICSharpCode.SharpDevelop.Gui.PropertyPad");
+            foreach (var (property, value, count) in new[] { ("FontWeight", "Bold", 9), ("IsChecked", "True", 2), ("Cursor", "Hand", 20) }) {
+                JsonElement picked = default;
+                Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                    await app.InvokeAsync("od.wpf-designer.select", "check");
+                    picked = await app.InvokeAsync("od.wpf-designer.properties-pad.suggestions", property, "");
+                    return picked.GetProperty("success").GetBoolean();
+                }, TimeSpan.FromSeconds(15), initialDelayMs: 50, maxDelayMs: 250), picked.ToString());
+                Assert.True(picked.GetProperty("items").GetArrayLength() >= count, picked.ToString());
+                picked = await app.InvokeAsync("od.wpf-designer.properties-pad.suggestions", property, value);
+                Assert.True(picked.GetProperty("success").GetBoolean(), picked.ToString());
+            }
+            // Each font entry is written in itself: a weight in bold, a family in its own face.
+            JsonElement font = default;
+            async Task<JsonElement> PickAsync(string property, string value)
+            {
+                Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                    await app.InvokeAsync("od.wpf-designer.select", "check");
+                    font = await app.InvokeAsync("od.wpf-designer.properties-pad.suggestions", property, value);
+                    return font.GetProperty("success").GetBoolean();
+                }, TimeSpan.FromSeconds(30), initialDelayMs: 50, maxDelayMs: 250), font.ToString());
+                return font;
+            }
+            Assert.Contains("|Light|", (await PickAsync("FontWeight", "Light")).GetProperty("preview").GetString());
+            Assert.EndsWith("|Italic", (await PickAsync("FontStyle", "Italic")).GetProperty("preview").GetString());
+            var family = (await PickAsync("FontFamily", "")).GetProperty("items")[0].GetString()!;
+            Assert.StartsWith(family + "|", (await PickAsync("FontFamily", family)).GetProperty("preview").GetString());
+            // Text that is not in the list is still taken.
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                await app.InvokeAsync("od.wpf-designer.select", "check");
+                return (await app.InvokeAsync("od.wpf-designer.properties-pad.edit", "FontWeight", "450")).GetProperty("success").GetBoolean();
+            }, TimeSpan.FromSeconds(15), initialDelayMs: 50, maxDelayMs: 250));
+            Assert.True((await app.InvokeAsync("od.file.save", xamlPath)).GetProperty("success").GetBoolean());
+            var saved = await File.ReadAllTextAsync(xamlPath);
+            foreach (var attribute in new[] { $"FontFamily=\"{family}\"", "FontStyle=\"Italic\"", "FontWeight=\"450\"", "IsChecked=\"True\"", "Cursor=\"Hand\"" })
+                Assert.Contains(attribute, saved, StringComparison.Ordinal);
+        } finally {
+            await app.InvokeAsync("od.close-all-document-views");
+            await File.WriteAllBytesAsync(xamlPath, originalXaml);
+        }
+    }
+
+    [Fact]
     public async Task PropertiesPad_EditsAndResetsTheParentGridsAttachedRow()
     {
         // The in-process Properties pad lists the parent panel's attached layout properties.

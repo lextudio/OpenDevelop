@@ -14,6 +14,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -1027,6 +1028,12 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					// text into the live value with the document's context.
 					if (property.ReturnType != null && typeof(ImageSource).IsAssignableFrom(property.ReturnType) && !string.IsNullOrWhiteSpace(value))
 						property.SetValue(value.Trim());
+					// Text decorations have no text form of their own, so the names are checked here and written as typed.
+					else if (property.ReturnType == typeof(TextDecorationCollection))
+					{
+						_ = TextDecorationCollectionConverter.ConvertFromString(value);
+						property.SetValue(value.Trim());
+					}
 					// A C# expression ({Count + 1}, {= Foo}) is written as the attribute text as typed, not converted to the property's type.
 					else if (ICSharpCode.WpfDesign.XamlDom.XamlExpressionSyntax.IsExpression(value) || ICSharpCode.WpfDesign.XamlDom.XamlExpressionSyntax.IsXBind(value))
 						property.SetValue(new ICSharpCode.WpfDesign.XamlDom.XamlExpressionSyntax.Text(value.Trim()));
@@ -3810,7 +3817,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 						}
 					}
 				}
-				result.Add(MarkResourceReference(MarkImageSource(ToPropertyInfo(property), property), property));
+				result.Add(AddSuggestions(MarkResourceReference(MarkImageSource(ToPropertyInfo(property), property), property), property.ReturnType));
 			}
 			// The in-process grid lists the attached layout properties the parent panel defines,
 			// named as XAML spells them so design/set-property and reset-property accept them.
@@ -4363,6 +4370,41 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			return info;
 		}
 
+		/// <summary>The text of plain decorations ("Underline, Strikethrough"), or null when one has its own pen or offset.</summary>
+		static string? TextDecorationNames(TextDecorationCollection decorations)
+			=> decorations.Count == 0 ? "None"
+				: decorations.Any(item => item.Pen != null || item.PenOffset != 0) ? null
+				: string.Join(", ", decorations.Select(item => item.Location.ToString()));
+
+		/// <summary>Known values of a type that is no enum but has a class of named ones, and of a nullable Boolean or enum.
+		/// The text stays free: a weight may be 450, a cursor a file, and an empty text is null.</summary>
+		static DesignerPropertyInfo AddSuggestions(DesignerPropertyInfo info, Type? type)
+		{
+			if (type != null && info.EditorKind.Length == 0 && info.Kind is "String" or "Null" && !DesignerPropertySemantics.IsReadOnly(info))
+				info.SuggestedValues.AddRange(suggestedValues.GetOrAdd(type, SuggestedValuesOf));
+			return info;
+		}
+
+		static readonly System.Collections.Concurrent.ConcurrentDictionary<Type, string[]> suggestedValues = new();
+
+		static string[] SuggestedValuesOf(Type type)
+		{
+			if (Nullable.GetUnderlyingType(type) is { } nullable)
+				return nullable == typeof(bool) ? new[] { "True", "False" } : nullable.IsEnum ? Enum.GetNames(nullable) : Array.Empty<string>();
+			if (type == typeof(TextDecorationCollection))
+				return new[] { "None", "Underline", "Strikethrough", "OverLine", "Baseline" };
+			// The converter's text, so a value with two names (Normal, Regular) is offered once and as the row shows it.
+			string[] Named<T>(Type names, Func<T, int> order)
+				=> names.GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
+					.Select(property => property.GetValue(null)).OfType<T>().OrderBy(order)
+					.Select(value => TypeDescriptor.GetConverter(type).ConvertToInvariantString(value) ?? "").Where(text => text.Length > 0).Distinct().ToArray();
+			return type == typeof(FontWeight) ? Named<FontWeight>(typeof(FontWeights), weight => weight.ToOpenTypeWeight())
+				: type == typeof(FontStretch) ? Named<FontStretch>(typeof(FontStretches), stretch => stretch.ToOpenTypeStretch())
+				: type == typeof(FontStyle) ? Named<FontStyle>(typeof(FontStyles), _ => 0)
+				: type == typeof(Cursor) ? Named<Cursor>(typeof(Cursors), _ => 0).Order(StringComparer.Ordinal).ToArray()
+				: Array.Empty<string>();
+		}
+
 		/// <summary>Converts one <see cref="DesignItemProperty"/> to the wire shape the
 		/// Properties pad reads (designer-common.md "Property and event values"). Deliberately
 		/// conservative: only properties with a symmetric string <see cref="TypeConverter"/>
@@ -4563,6 +4605,12 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					info.Kind = "Reference";
 					info.IsReadOnly = true;
 					info.Value = value.ToString() ?? "";
+					return info;
+				}
+				if (value is TextDecorationCollection decorations && TextDecorationNames(decorations) is { } names)
+				{
+					info.Kind = "String";
+					info.Value = names;
 					return info;
 				}
 				var converter = property.ReturnType != null ? TypeDescriptor.GetConverter(property.ReturnType) : null;

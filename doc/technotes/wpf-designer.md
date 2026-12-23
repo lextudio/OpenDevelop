@@ -2561,3 +2561,17 @@ Incidental support stacks or private Visual Studio class names are not treated a
 32. [`XamlDesigner/App.xaml.cs`](https://github.com/lextudio/WpfDesigner/blob/ffe6073f04ecaa0e84f7e4e4261d91a3d019ae6b/XamlDesigner/App.xaml.cs)
     is prior art for a standalone WpfDesigner process and command channel; OpenDevelop still uses
     its own unified lifecycle/protocol rather than adding a second permanent IPC stack.
+
+## Known values in the Properties pad (2026-12-22)
+
+`FontWeight`, `FontStyle`, `FontStretch`, `Cursor`, `TextDecorations` and nullable Booleans and enums (`IsChecked`) are no
+enums, so their rows were plain text, and `TextDecorations` could not be edited at all. The host now sends their named
+values as `DesignerPropertyInfo.SuggestedValues` (`WpfSurfaceHostService.AddSuggestions`), and the row is the shared
+`ContributedSuggestionEditor`: a drop-down that still takes typed text, because a weight may be `450` and an empty
+`IsChecked` is null. A descriptor joins that editor by implementing `ISuggestedValuesProperty`.
+
+`FontFamily` has the same row, but the IDE lists the installed fonts itself when the drop-down opens. Font entries are
+written in themselves, as in UnoPropertyGrid: "Bold" in bold, a family in its own face (with the name as tooltip, since a
+symbol font cannot write it), and the closed row shows the current value the same way
+(`ISuggestedValuesProperty.PreviewProperty`). The names of decorations are checked with the framework converter and
+written as typed; decorations with their own pen or offset stay read-only.

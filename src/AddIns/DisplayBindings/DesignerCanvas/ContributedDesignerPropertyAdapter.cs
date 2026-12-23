@@ -129,7 +129,7 @@ public sealed class ContributedDesignerPropertyAdapter : ICustomTypeDescriptor, 
 /// color text on the wire), a drop-down for Enum, a text box with a drop-down for a text with suggestions, the shared list
 /// editor for an ItemsCollection row.
 /// </summary>
-sealed class ContributedDesignerPropertyDescriptor : PropertyDescriptor, IItemsCollectionProperty, IItemsCollectionPropertyName
+sealed class ContributedDesignerPropertyDescriptor : PropertyDescriptor, IItemsCollectionProperty, IItemsCollectionPropertyName, ISuggestedValuesProperty
 {
 	readonly ContributedDesignerPropertyAdapter owner;
 	readonly DesignerPropertyInfo info;
@@ -219,7 +219,7 @@ sealed class ContributedDesignerPropertyDescriptor : PropertyDescriptor, IItemsC
 	const string SuggestionsEditorKind = "Suggestions";
 	static bool HasSuggestions(DesignerPropertyInfo info)
 		=> info.Kind == "String" && (info.EditorKind == SuggestionsEditorKind || info.SuggestedValues.Count > 0);
-	internal Task<IReadOnlyList<string>> LoadSuggestionsAsync()
+	public Task<IReadOnlyList<string>> LoadSuggestionsAsync()
 		=> info.EditorKind == SuggestionsEditorKind ? owner.LoadSuggestionsAsync(info.Name) : Task.FromResult(SuggestedValues);
 	/// <summary>An enum is one of its values; flags (Kind Enum, not IsEnum) combine them, so their text stays free.</summary>
 	internal bool IsExclusiveChoice => info.IsEnum && info.AllowedValues.Count > 0;

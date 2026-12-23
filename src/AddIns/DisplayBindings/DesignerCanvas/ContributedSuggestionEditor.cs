@@ -1,10 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Documents;
 using System.Windows.Input;
 
 using ICSharpCode.SharpDevelop.Designer.Shell;
@@ -14,6 +17,16 @@ using Xceed.Wpf.Toolkit.PropertyGrid.Editors;
 using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.SharpDevelop.Designer.Surface;
+
+/// <summary>A property descriptor whose text has known values, for a <see cref="ContributedSuggestionEditor"/> row.</summary>
+public interface ISuggestedValuesProperty
+{
+	Task<IReadOnlyList<string>> LoadSuggestionsAsync();
+
+	/// <summary>The property an entry shows itself in: <see cref="TextElement.FontWeightProperty"/> writes "Bold" in bold.
+	/// Null for plain text.</summary>
+	DependencyProperty? PreviewProperty => null;
+}
 
 /// <summary>
 /// Properties-pad row for a text property with suggestions: a text box with a drop-down, where any other text may still
@@ -27,11 +40,11 @@ public sealed class ContributedSuggestionEditor : ITypeEditor
 	public FrameworkElement ResolveEditor(PropertyItem propertyItem) => new SuggestionComboBox(propertyItem);
 }
 
-/// <summary>The drop-down of a <see cref="ContributedSuggestionEditor"/> row.</summary>
-sealed class SuggestionComboBox : PropertyGridEditorComboBox
+/// <summary>The drop-down of a <see cref="ContributedSuggestionEditor"/> row; public for the automation of other designers.</summary>
+public sealed class SuggestionComboBox : PropertyGridEditorComboBox
 {
 	readonly PropertyItem item;
-	readonly ContributedDesignerPropertyDescriptor? descriptor;
+	readonly ISuggestedValuesProperty? descriptor;
 
 	public SuggestionComboBox(PropertyItem item)
 	{
@@ -45,19 +58,52 @@ sealed class SuggestionComboBox : PropertyGridEditorComboBox
 		ItemsPanel = new ItemsPanelTemplate(new FrameworkElementFactory(typeof(VirtualizingStackPanel)));
 		VirtualizingPanel.SetIsVirtualizing(this, true);
 		ScrollViewer.SetCanContentScroll(this, true);
+		if (descriptor?.PreviewProperty is { } preview) {
+			ItemTemplate = PreviewTemplate(preview);
+			// The closed row shows the committed value in itself too, not what is being typed.
+			SetBinding(preview, new Binding("Value") { Source = item, Converter = new PreviewConverter(preview.PropertyType) });
+		}
 		SetBinding(TextProperty, new Binding("Value") { Source = item, Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.Explicit });
+	}
+
+	// The idea is UnoPropertyGrid's font editors: a list of weights is read faster when each one is written in itself.
+	static DataTemplate PreviewTemplate(DependencyProperty preview)
+	{
+		var text = new FrameworkElementFactory(typeof(TextBlock));
+		text.SetBinding(TextBlock.TextProperty, new Binding());
+		// A symbol font cannot write its own name.
+		text.SetBinding(ToolTipProperty, new Binding());
+		text.SetBinding(preview, new Binding { Converter = new PreviewConverter(preview.PropertyType) });
+		return new DataTemplate { VisualTree = text };
+	}
+
+	internal sealed class PreviewConverter(Type type) : IValueConverter
+	{
+		public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+		{
+			if (value is not string { Length: > 0 }) return DependencyProperty.UnsetValue;
+			try {
+				return TypeDescriptor.GetConverter(type).ConvertFromInvariantString((string)value);
+			} catch (Exception exception) when (exception is FormatException or NotSupportedException or ArgumentException) {
+				return DependencyProperty.UnsetValue;
+			}
+		}
+
+		public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
 	}
 
 	/// <summary>The latest list request, which automation awaits.</summary>
 	public Task Loading { get; private set; } = Task.CompletedTask;
 
 	string Committed => item.Value as string ?? "";
+	// The text of an unset value is null.
+	string Typed => Text ?? "";
 
 	// A multi-selection shows the first element's suggestions; the value goes to all of them.
-	static ContributedDesignerPropertyDescriptor? DescriptorOf(PropertyItem item)
-		=> item.PropertyDescriptor as ContributedDesignerPropertyDescriptor
-			?? ((item.Instance as DesignerMultiPropertyAdapter)?.Targets.FirstOrDefault() as ContributedDesignerPropertyAdapter)
-				?.GetProperties().Find(item.PropertyDescriptor.Name, false) as ContributedDesignerPropertyDescriptor;
+	static ISuggestedValuesProperty? DescriptorOf(PropertyItem item)
+		=> item.PropertyDescriptor as ISuggestedValuesProperty
+			?? ((item.Instance as DesignerMultiPropertyAdapter)?.Targets.FirstOrDefault() as ICustomTypeDescriptor)
+				?.GetProperties().Find(item.PropertyDescriptor.Name, false) as ISuggestedValuesProperty;
 
 	protected override void OnDropDownOpened(EventArgs e)
 	{
@@ -75,7 +121,7 @@ sealed class SuggestionComboBox : PropertyGridEditorComboBox
 			values = Array.Empty<string>();
 		}
 		if (!IsDropDownOpen) return;
-		var text = Text;
+		var text = Typed;
 		var shown = Matching(values, text, Committed);
 		// Replacing the list clears the selection, and with it the text.
 		ItemsSource = shown;
@@ -102,7 +148,7 @@ sealed class SuggestionComboBox : PropertyGridEditorComboBox
 		if (!IsDropDownOpen && e.Key == Key.Enter) {
 			Commit();
 			e.Handled = true;
-		} else if (!IsDropDownOpen && e.Key == Key.Escape && Text != Committed) {
+		} else if (!IsDropDownOpen && e.Key == Key.Escape && Typed != Committed) {
 			Revert();
 			e.Handled = true;
 		}
@@ -117,10 +163,10 @@ sealed class SuggestionComboBox : PropertyGridEditorComboBox
 
 	void Commit()
 	{
-		if (Text == Committed) return;
+		if (Typed == Committed) return;
 		GetBindingExpression(TextProperty)?.UpdateSource();
 		// A value the host refused leaves the old one.
-		if (Text != Committed) Revert();
+		if (Typed != Committed) Revert();
 	}
 
 	void Revert() => GetBindingExpression(TextProperty)?.UpdateTarget();

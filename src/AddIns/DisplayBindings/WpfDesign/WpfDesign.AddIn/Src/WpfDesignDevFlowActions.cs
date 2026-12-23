@@ -926,6 +926,57 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 			return JsonSerializer.Serialize(new { success = true, items, selected = combo.SelectedItem as string });
 		}
 
+		[DevFlowAction("od.wpf-designer.properties-pad.suggestions", Description = "Open the drop-down of a text property with known values (FontWeight, Cursor) and list it; <pick> selects an entry as a user pick does and waits for the host")]
+		public static async Task<string> SuggestionsOfPropertiesPad(string propertyName, string pick = "")
+		{
+			if (PropertyPadGrid is not { SelectedObject: WpfSurfaceElementPropertyAdapter } grid)
+				return JsonSerializer.Serialize(new { success = false, error = "Properties pad has no selected WPF design item" });
+			// The grid makes an editor only for a row in view, so the row is searched for, as in the pad's search box.
+			var filter = grid.Filter;
+			grid.Filter = propertyName;
+			try {
+				PropertyItem? item = null;
+				for (var attempt = 0; attempt < 40 && item?.Editor == null; attempt++) {
+					await Task.Delay(50);
+					item = grid.Properties?.OfType<PropertyItem>().FirstOrDefault(candidate => IsPropertyItem(candidate, propertyName));
+				}
+				if (item?.Editor is not SuggestionComboBox combo)
+					return JsonSerializer.Serialize(new { success = false, error = "Properties pad did not render suggestions: " + propertyName, row = item != null, editor = item?.Editor?.GetType().Name,
+						grid.IsVisible, grid.IsLoaded, grid.ActualWidth, grid.ActualHeight, type = item?.PropertyDescriptor?.GetType().Name, category = item?.Category });
+				var surface = FindWpfViewContent()?.SurfaceControl;
+				var sequence = surface?.PropertyEditSequence ?? 0;
+				combo.IsDropDownOpen = true;
+				await combo.Loading;
+				var items = combo.Items.OfType<string>().ToArray();
+				var found = items.Contains(pick);
+				// What an entry looks like: the preview is in the entry's own text block.
+				combo.UpdateLayout();
+				var shown = combo.ItemContainerGenerator.ContainerFromItem(pick) is ComboBoxItem entry ? FindTextBlock(entry) : null;
+				var preview = shown == null ? null : $"{shown.FontFamily.Source}|{shown.FontWeight}|{shown.FontStyle}";
+				if (found)
+					combo.SelectedItem = pick;
+				// The pick is committed when the popup has closed.
+				var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+				combo.DropDownClosed += (_, _) => closed.TrySetResult();
+				combo.IsDropDownOpen = false;
+				await Task.WhenAny(closed.Task, Task.Delay(TimeSpan.FromSeconds(5)));
+				if (!found || surface == null)
+					return JsonSerializer.Serialize(new { success = pick.Length == 0, items, value = item.Value as string });
+				var outcome = await surface.WaitForPropertyEditsAsync(sequence);
+				return JsonSerializer.Serialize(new { success = outcome is { Accepted: true }, error = outcome?.Error, items, preview });
+			} finally {
+				grid.Filter = filter;
+			}
+		}
+
+		static TextBlock? FindTextBlock(DependencyObject root)
+		{
+			if (root is TextBlock text) return text;
+			for (var i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); i++)
+				if (FindTextBlock(System.Windows.Media.VisualTreeHelper.GetChild(root, i)) is { } found) return found;
+			return null;
+		}
+
 		[DevFlowAction("od.wpf-designer.properties-pad.pick-image", Description = "List an ImageSource row's real project-image drop-down, and when <path> is given select that item as a user pick does")]
 		public static async Task<string> PickImageThroughPropertiesPad(string propertyName, string path = "")
 		{

@@ -10,6 +10,7 @@ using System.Windows.Media;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Designer.Presentation;
 using ICSharpCode.SharpDevelop.Designer.Remote;
+using ICSharpCode.SharpDevelop.Designer.Surface;
 using ICSharpCode.WpfDesign.SurfaceHost;
 
 using Xceed.Wpf.Toolkit.PropertyGrid;
@@ -296,7 +297,7 @@ sealed class WpfSurfaceEventDescriptor : EventDescriptor, IPropertyGridEventType
 	}
 }
 
-sealed class WpfSurfacePropertyDescriptor : PropertyDescriptor, IItemsCollectionProperty, IItemsCollectionPropertyName, ITreeItemsProperty, IBrushProperty, ITransformProperty
+sealed class WpfSurfacePropertyDescriptor : PropertyDescriptor, IItemsCollectionProperty, IItemsCollectionPropertyName, ITreeItemsProperty, IBrushProperty, ITransformProperty, ISuggestedValuesProperty
 	{
 		readonly WpfSurfaceElementPropertyAdapter owner;
 		readonly DesignerPropertyInfo property;
@@ -364,6 +365,8 @@ sealed class WpfSurfacePropertyDescriptor : PropertyDescriptor, IItemsCollection
 				attributes.Add(new EditorAttribute(typeof(WpfTransformEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
 			else if (property.EditorKind == "ImageSource")
 				attributes.Add(new EditorAttribute(typeof(WpfImageSourceEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
+			else if ((property.SuggestedValues.Count > 0 || IsFontFamily(property)) && !IsProtocolReadOnly(property))
+				attributes.Add(new EditorAttribute(typeof(ContributedSuggestionEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
 			return attributes.ToArray();
 		}
 
@@ -374,6 +377,23 @@ sealed class WpfSurfacePropertyDescriptor : PropertyDescriptor, IItemsCollection
 			=> DesignerPropertySemantics.IsReadOnly(property);
 
 		internal System.Collections.Generic.IReadOnlyList<string> AllowedValues => property.AllowedValues;
+		Task<System.Collections.Generic.IReadOnlyList<string>> ISuggestedValuesProperty.LoadSuggestionsAsync()
+			=> IsFontFamily(property) ? Task.Run(() => systemFonts.Value) : Task.FromResult<System.Collections.Generic.IReadOnlyList<string>>(property.SuggestedValues);
+
+		// The installed fonts are this machine's, so the IDE lists them itself instead of getting hundreds of names with
+		// every element.
+		static bool IsFontFamily(DesignerPropertyInfo property)
+			=> property.TypeName == "System.Windows.Media.FontFamily" && property.EditorKind.Length == 0 && property.Kind is "String" or "Null";
+		static readonly Lazy<System.Collections.Generic.IReadOnlyList<string>> systemFonts = new(() => Fonts.SystemFontFamilies
+			.Select(family => family.Source).Where(name => !name.StartsWith('.')).Distinct().Order(StringComparer.CurrentCultureIgnoreCase).ToArray());
+
+		DependencyProperty? ISuggestedValuesProperty.PreviewProperty => property.TypeName switch {
+			"System.Windows.Media.FontFamily" => System.Windows.Documents.TextElement.FontFamilyProperty,
+			"System.Windows.FontWeight" => System.Windows.Documents.TextElement.FontWeightProperty,
+			"System.Windows.FontStyle" => System.Windows.Documents.TextElement.FontStyleProperty,
+			"System.Windows.FontStretch" => System.Windows.Documents.TextElement.FontStretchProperty,
+			_ => null
+		};
 		internal System.Collections.Generic.IReadOnlyList<DesignerRichTextRun> RichTextRuns => property.RichTextRuns is { } runs ? runs : Array.Empty<DesignerRichTextRun>();
 
 		System.Collections.Generic.IReadOnlyList<string> IItemsCollectionProperty.CollectionItems => property.CollectionItems;
