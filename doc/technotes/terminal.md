@@ -144,7 +144,8 @@ Verified live (the journey above, plus the UI tree):
   node opens the integrated terminal in the project folder (`echo $PWD` shows it).
 - Mouse reporting: after a program enables it (DECSET 1000 + SGR 1006) press/release/wheel arrive as
   `ESC[<0;6;3M`, `...m`, `ESC[<64;6;3M` for the cell (1-based); before that the event goes nowhere. While a
-  program tracks the mouse the view neither selects nor scrolls (hold Shift to select, as in xterm).
+  program tracks the mouse the view neither selects nor scrolls (hold Shift to select, as in xterm). The middle and
+  the right button are reported the same way (`ESC[<1;...` and `ESC[<2;...`), so the right-click menu needs Shift then.
 - Scrollback paging: Shift+PageUp/PageDown scroll by a screen less one row, Shift+Home/End jump to the top/bottom of the scrollback (not on the alternate screen, where the program gets the key).
 - Alternate screen: the wheel sends arrow keys (xterm "alternate scroll"; `less` moves 3 lines per
   notch). Double click selects a word, triple click the line.

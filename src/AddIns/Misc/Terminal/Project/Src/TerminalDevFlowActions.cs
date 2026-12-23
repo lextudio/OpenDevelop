@@ -281,7 +281,11 @@ namespace OpenDevelop.Terminal
 				return JsonSerializer.Serialize(new { success = false, error = "Unknown action or button" });
 			if (!TryParseModifiers(modifiers, out var mods, out var modifierError))
 				return JsonSerializer.Serialize(new { success = false, error = modifierError });
-			return JsonSerializer.Serialize(new { success = true, sent = view.ReportMouse(ghosttyAction, ghosttyButton, view.CellCenter(column, row), mods) });
+			var position = view.CellCenter(column, row);
+			bool sent = ghosttyAction == G.MouseEventActionPress ? view.PressButton(ghosttyButton, position, mods)
+				: ghosttyAction == G.MouseEventActionRelease ? view.ReleaseButton(ghosttyButton, position, mods)
+				: view.ReportMouse(ghosttyAction, ghosttyButton, position, mods);
+			return JsonSerializer.Serialize(new { success = true, sent });
 		}
 
 		[DevFlowAction("od.terminal.wheel", Description = "Turn the mouse wheel over a cell of the active terminal (positive delta = up, 120 per notch; optional modifiers such as ctrl, which zooms the font): reported to a mouse-aware program, arrow keys on the alternate screen, else scrollback")]

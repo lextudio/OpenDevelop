@@ -258,8 +258,8 @@ namespace OpenDevelop.Terminal
 		protected override void OnMouseRightButtonUp(MouseButtonEventArgs e)
 		{
 			base.OnMouseRightButtonUp(e);
-			// A program that tracks the mouse owns the right button too (Shift gives it back to us, as for selection).
-			if (session == null || (session.MouseTrackingEnabled && (Keyboard.Modifiers & ModifierKeys.Shift) == 0))
+			// Already reported (OnMouseUp), or a program that tracks the mouse and has not seen the press: no menu.
+			if (e.Handled || session == null || ProgramOwnsMouse(Keyboard.Modifiers))
 				return;
 			var menu = new ContextMenu { PlacementTarget = this };
 			var items = ContextMenuItems(e.GetPosition(this));
@@ -568,6 +568,26 @@ namespace OpenDevelop.Terminal
 		{
 			base.OnMouseDown(e);
 			Focus();
+			// The left button also selects and follows links: HandleLeftDown.
+			if (e.ChangedButton is MouseButton.Right or MouseButton.Middle
+			    && PressButton(GhosttyButton(e.ChangedButton), e.GetPosition(this), Keyboard.Modifiers))
+				e.Handled = true;
+		}
+
+		protected override void OnMouseUp(MouseButtonEventArgs e)
+		{
+			base.OnMouseUp(e);
+			if (e.ChangedButton is MouseButton.Right or MouseButton.Middle
+			    && ReleaseButton(GhosttyButton(e.ChangedButton), e.GetPosition(this), Keyboard.Modifiers))
+				e.Handled = true;
+		}
+
+		protected override void OnLostMouseCapture(MouseEventArgs e)
+		{
+			base.OnLostMouseCapture(e);
+			// The buttons go up elsewhere now; without a release the program would see them held for ever.
+			while (reportedButtons.Count > 0)
+				ReleaseButton(reportedButtons[^1], e.GetPosition(this), Keyboard.Modifiers);
 		}
 
 		(int column, int row) CellAt(Point p)
@@ -619,7 +639,8 @@ namespace OpenDevelop.Terminal
 			}
 		}
 
-		int reportedButton = G.MouseButtonNone;
+		/// <summary>The buttons whose press the program was told and whose release it still has to get, in the order of their presses.</summary>
+		readonly List<int> reportedButtons = new List<int>();
 		int wheelRemainder;
 
 		public Point CellCenter(int column, int row) => new Point((column + 0.5) * cellWidth, (row + 0.5) * cellHeight);
@@ -633,6 +654,41 @@ namespace OpenDevelop.Terminal
 			return mods;
 		}
 
+		static int GhosttyButton(MouseButton button) => button switch {
+			MouseButton.Left => G.MouseButtonLeft,
+			MouseButton.Right => G.MouseButtonRight,
+			MouseButton.Middle => G.MouseButtonMiddle,
+			_ => G.MouseButtonNone
+		};
+
+		/// <summary>True while a program tracks the mouse; Shift gives it back to the view, as in xterm.</summary>
+		bool ProgramOwnsMouse(ModifierKeys modifiers)
+			=> session != null && session.MouseTrackingEnabled && (modifiers & ModifierKeys.Shift) == 0;
+
+		/// <summary>Reports a pressed button to a program that tracks the mouse; false when the view keeps it.</summary>
+		public bool PressButton(int button, Point position, ModifierKeys modifiers)
+		{
+			if (!ProgramOwnsMouse(modifiers))
+				return false;
+			reportedButtons.Remove(button);
+			reportedButtons.Add(button);
+			ReportMouse(G.MouseEventActionPress, button, position, modifiers);
+			CaptureMouse(); // the release belongs to the program too, wherever it happens
+			return true;
+		}
+
+		/// <summary>Reports the release of a button whose press was reported; false for any other.</summary>
+		public bool ReleaseButton(int button, Point position, ModifierKeys modifiers)
+		{
+			if (!reportedButtons.Contains(button))
+				return false;
+			ReportMouse(G.MouseEventActionRelease, button, position, modifiers);
+			reportedButtons.Remove(button);
+			if (reportedButtons.Count == 0 && !selecting)
+				ReleaseMouseCapture();
+			return true;
+		}
+
 		/// <summary>Sends a mouse event to the program (position in view pixels); false when the terminal's mode wants none.</summary>
 		public bool ReportMouse(int action, int button, Point position, ModifierKeys modifiers)
 		{
@@ -643,7 +699,7 @@ namespace OpenDevelop.Terminal
 			int cw = Math.Max(1, (int)Math.Round(cellWidth)), ch = Math.Max(1, (int)Math.Round(cellHeight));
 			double fx = Math.Max(0, position.X) / cellWidth, fy = Math.Max(0, position.Y) / cellHeight;
 			var bytes = session.EncodeMouse(action, button, GhosttyMods(modifiers), (float)(fx * cw), (float)(fy * ch),
-				cw, ch, reportedButton != G.MouseButtonNone);
+				cw, ch, reportedButtons.Count > 0);
 			if (bytes == null || bytes.Length == 0)
 				return false;
 			session.WriteBytes(bytes);
@@ -680,12 +736,8 @@ namespace OpenDevelop.Terminal
 				if (OpenLinkAt(linkCell.column, linkCell.row, launchUrls: true) != null)
 					return true; // Ctrl/Cmd+click on a link follows it instead of selecting
 			}
-			if (session.MouseTrackingEnabled && (modifiers & ModifierKeys.Shift) == 0) { // Shift keeps selection available, as in xterm.
-				reportedButton = G.MouseButtonLeft;
-				ReportMouse(G.MouseEventActionPress, G.MouseButtonLeft, position, modifiers);
-				CaptureMouse();
+			if (PressButton(G.MouseButtonLeft, position, modifiers))
 				return true;
-			}
 			var cell = CellAt(position);
 			if (clickCount >= 3 && snapshot != null && cell.row < snapshot.Rows) {
 				SelectRange(0, cell.row, snapshot.Columns - 1, cell.row);
@@ -712,8 +764,8 @@ namespace OpenDevelop.Terminal
 		{
 			base.OnMouseMove(e);
 			UpdateHoveredLink(e.GetPosition(this));
-			if (session != null && session.MouseTrackingEnabled && (reportedButton != G.MouseButtonNone || Mouse.LeftButton != MouseButtonState.Pressed)) {
-				ReportMouse(G.MouseEventActionMotion, reportedButton, e.GetPosition(this), Keyboard.Modifiers);
+			if (session != null && session.MouseTrackingEnabled && (reportedButtons.Count > 0 || Mouse.LeftButton != MouseButtonState.Pressed)) {
+				ReportMouse(G.MouseEventActionMotion, reportedButtons.Count > 0 ? reportedButtons[^1] : G.MouseButtonNone, e.GetPosition(this), Keyboard.Modifiers);
 				return;
 			}
 			if (!selecting)
@@ -734,16 +786,13 @@ namespace OpenDevelop.Terminal
 
 		public bool HandleLeftUp(Point position, ModifierKeys modifiers)
 		{
-			if (reportedButton != G.MouseButtonNone) {
-				ReportMouse(G.MouseEventActionRelease, reportedButton, position, modifiers);
-				reportedButton = G.MouseButtonNone;
-				ReleaseMouseCapture();
+			if (ReleaseButton(G.MouseButtonLeft, position, modifiers))
 				return true;
-			}
 			if (!selecting)
 				return false;
 			selecting = false;
-			ReleaseMouseCapture();
+			if (reportedButtons.Count == 0)
+				ReleaseMouseCapture();
 			if (!HasSelection)
 				ClearSelection(); // a plain click
 			return false;

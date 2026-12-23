@@ -408,6 +408,12 @@ public sealed class TerminalPadTests
 		await app.InvokeAsync("od.terminal.wheel", 120, 5, 2);
 		await SendAsync("\r");
 		await WaitForAsync("^[[<0;6;3M^[[<0;6;3m^[[<64;6;3M");
+		// The other buttons too, also two at once; a release without a press is not reported.
+		foreach (var (action, button) in new[] { ("press", "right"), ("press", "middle"), ("release", "right"), ("release", "middle") })
+			Assert.True((await app.InvokeAsync("od.terminal.mouse", action, button, 5, 2)).GetProperty("sent").GetBoolean(), action + " " + button);
+		Assert.False((await app.InvokeAsync("od.terminal.mouse", "release", "right", 5, 2)).GetProperty("sent").GetBoolean());
+		await SendAsync("\r");
+		await WaitForAsync("^[[<2;6;3M^[[<1;6;3M^[[<2;6;3m^[[<1;6;3m");
 		await SendAsync("\u0004printf '\\033[?1000l\\033[?1006l'\r");
 		await WaitForMouseTrackingAsync(false);
 
@@ -1327,6 +1333,28 @@ public sealed class TerminalPadTests
 		Assert.Equal(new[] { "Copy", "Paste", "Select All", "Clear", "Find..." }, state.GetProperty("headers").EnumerateArray().Select(h => h.GetString()).ToArray());
 		Assert.NotEmpty(((await app.InvokeAsync("od.terminal.menu-state", true)).GetProperty("headers")).EnumerateArray());
 		Assert.False((await app.InvokeAsync("od.terminal.menu-state")).GetProperty("open").GetBoolean());
+	}
+
+	/// <summary>A program that tracks the mouse gets a real right click, and the menu stays away.</summary>
+	[Fact]
+	public async Task TerminalPad_GivesARealRightClickToAProgramThatTracksTheMouse()
+	{
+		await ShowPadAsync();
+		await app.InvokeAsync("od.activate");
+		await Task.Delay(300);
+		Assert.True((await app.InvokeAsync("od.terminal.new", "/bin/sh")).GetProperty("success").GetBoolean());
+		await SendAsync("clear; printf '\\033[?1000h\\033[?1006h'; cat -v\r");
+		await WaitForMouseTrackingAsync(true);
+		var point = await app.InvokeAsync("od.terminal.screen-point", 4, 2);
+		var (x, y) = (point.GetProperty("x").GetDouble(), point.GetProperty("y").GetDouble());
+		await app.PressPointerAsync(x, y, button: "right");
+		await app.ReleasePointerAsync(x, y, button: "right");
+		await SendAsync("\r");
+		await WaitForAsync("^[[<2;5;3M^[[<2;5;3m");
+		Assert.False((await app.InvokeAsync("od.terminal.menu-state")).GetProperty("open").GetBoolean());
+		await SendAsync("\u0004printf '\\033[?1000l\\033[?1006l'\r");
+		await WaitForMouseTrackingAsync(false);
+		await app.InvokeAsync("od.terminal.kill");
 	}
 
 	/// <summary>
