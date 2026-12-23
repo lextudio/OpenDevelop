@@ -10,7 +10,7 @@ public static class Program
 	public static void Main(string[] args)
 	{
 		// What it reads it writes back, so a test can tell that its input reaches it (a terminal); without input it ends at once.
-		new Thread(() => { string? line; while ((line = Console.ReadLine()) != null) Console.WriteLine("echo: " + line); }) { IsBackground = true }.Start();
+		new Thread(() => { string? line; while ((line = Console.ReadLine()) != null) Console.WriteLine(Echo(line)); }) { IsBackground = true }.Start();
 		if (args.Contains("--count"))
 			new Thread(() => { while (true) Interlocked.Increment(ref Counter); }) { IsBackground = true }.Start();
 		// With --crash, it ends with an exception nothing handles.
@@ -30,6 +30,9 @@ public static class Program
 			Thread.Sleep(200);
 		}
 	}
+
+	// A test changes this text while the program runs.
+	static string Echo(string line) => "echo: " + line;
 
 	static void Fail() => throw new InvalidOperationException("The fixture failed on purpose."); // fixture-throw-line
 

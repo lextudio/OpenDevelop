@@ -1411,6 +1411,64 @@ public sealed class DebuggerFeatureIntegrationTests
         }
     }
 
+    /// <summary>
+    /// A program of the open solution, started by itself with the runtime's switch for changed code: attached to, it takes an edit
+    /// that is not saved. It is started through its own executable, which is also what the project names as its output.
+    /// </summary>
+    [Fact]
+    public async Task Attach_ToAProgramStartedForHotReload_AppliesAnEdit()
+    {
+        var dir = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(_app.DebugTestProjectPath)!, "..", "AttachFixture"));
+        var source = Path.Combine(dir, "Program.cs");
+        const string before = "\"echo: \"";
+        var token = TestContext.Current.CancellationToken;
+        Assert.True((await _app.InvokeAsync("od.open-solution", Path.Combine(dir, "AttachFixture.csproj"))).GetProperty("success").GetBoolean());
+        var built = await _app.InvokeAsync("od.build-solution");
+        Assert.True(built.GetProperty("success").GetBoolean(), built.ToString());
+
+        using var process = Process.Start(new ProcessStartInfo(Path.Combine(dir, "bin", "Debug", "net10.0", "AttachFixture" + (OperatingSystem.IsWindows() ? ".exe" : "")))
+        {
+            RedirectStandardInput = true,
+            RedirectStandardOutput = true,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            Environment = {
+                ["DOTNET_MODIFIABLE_ASSEMBLIES"] = "debug",
+                ["DOTNET_ROOT"] = Path.GetDirectoryName(OpenDevelopAppFixture.ResolveDotNetHost())
+            }
+        })!;
+        async Task<string?> AskAsync()
+        {
+            await process.StandardInput.WriteLineAsync("hello");
+            await process.StandardInput.FlushAsync(token);
+            return await process.StandardOutput.ReadLineAsync(token).AsTask().WaitAsync(TimeSpan.FromSeconds(30), token);
+        }
+        try
+        {
+            Assert.Equal("echo: hello", await AskAsync());
+            var attach = await _app.InvokeAsync("od.debug.attach", process.Id);
+            Assert.True(attach.GetProperty("attached").GetBoolean(), attach.ToString());
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                var session = await _app.InvokeAsync("od.hot-reload.session");
+                return session.GetProperty("active").GetBoolean() && session.GetProperty("state").GetString() == "Ready";
+            }, TimeSpan.FromSeconds(60)), "No Hot Reload: " + await _app.InvokeAsync("od.hot-reload.session") + await _app.InvokeAsync("od.debug.output"));
+
+            await _app.InvokeAsync("od.open-file", source);
+            await _app.InvokeAsync("od.file.replace-text", source, before, "\"changed: \"");
+            // Refused, to be tried again, until the project's references are known.
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                await _app.InvokeAsync("od.hot-reload.apply-command");
+                return await AskAsync() == "changed: hello";
+            }, TimeSpan.FromSeconds(90)), "The edit was not applied: " + await _app.InvokeAsync("od.hot-reload.session"));
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+            await _app.InvokeAsync("od.close-all-document-views");
+            try { if (!process.HasExited) process.Kill(entireProcessTree: true); } catch { /* already gone */ }
+        }
+    }
+
     /// <summary>Each program has an adapter of its own: both stop, the pads follow one, and Continue moves on to the other.</summary>
     [Fact]
     public async Task TwoPrograms_AreDebuggedAtOnce_AndTheWindowsFollowOne()
