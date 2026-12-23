@@ -1487,12 +1487,14 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// joinable tasks on the thread pool, and their exceptions are shown to the user. Extensions that do not require
 		/// in-process hosting run in the add-in host deployed next to the IDE (ExtensibilityHost/), started with the
 		/// running runtime's dotnet; when it was not deployed they run in process, with a warning in the log.
+		/// An <see cref="OpenDevelop.Extensibility.Remoting.IExtensionProcessStarter"/> among the services replaces that host.
 		/// </summary>
 		public static ExtensionCommandFactory CreateCommandFactory()
 		{
 			OpenDevelop.Extensibility.ExtensionLog.Listener = new LoggingServiceTraceListener();
-			string hostAssembly = TryResolveAddInHostPath();
-			if (hostAssembly == null)
+			var starter = SD.GetService<OpenDevelop.Extensibility.Remoting.IExtensionProcessStarter>() ?? new DeployedAddInHost();
+			bool canStart = starter.CanStart;
+			if (!canStart)
 				LoggingService.Warn("OpenDevelop.Extensibility add-in host not deployed next to the IDE; extensions run in process.");
 			var remoteHost = new JoinedExtensibilityHost(new SDExtensibilityHost(), SD.MainThread.JoinableTaskContext);
 			var ideHost = new SDExtensibilityHost();
@@ -1505,12 +1507,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					await work();
 				}).Task,
 				ex => SD.MessageService.ShowException(ex),
-				hostAssembly == null ? null : async (assembly, host, cancellationToken) => {
+				!canStart ? null : async (assembly, host, cancellationToken) => {
 					LoggingService.Info("Starting the add-in host for " + assembly.Location);
 					if (TestMode.IsActive && int.TryParse(Environment.GetEnvironmentVariable("OD_TEST_EXTENSION_HOST_DELAY"), out int delay))
 						await Task.Delay(delay, cancellationToken).ConfigureAwait(false); // a slow machine, for tests
-					return await OpenDevelop.Extensibility.Remoting.ExtensionProcessHost.StartAsync(
-						OpenDevelop.Extensibility.Remoting.ExtensionProcessHost.DotnetOfRunningRuntime(), hostAssembly, assembly.Location, remoteHost, cancellationToken).ConfigureAwait(false);
+					return await starter.StartAsync(assembly, remoteHost, cancellationToken).ConfigureAwait(false);
 				},
 				() => remoteHost.Collection.Join(),
 				action => SD.MainThread.InvokeAsyncAndForget(action));
@@ -1519,6 +1520,17 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			// A provider's Notify* call refreshes its open options pages.
 			factory.ExternalSettingsChanged += type => SD.MainThread.InvokeAsyncAndForget(() => { _ = ExternalSettingsPage.Refresh(type); });
 			return factory;
+		}
+
+		sealed class DeployedAddInHost : OpenDevelop.Extensibility.Remoting.IExtensionProcessStarter
+		{
+			readonly string hostAssembly = TryResolveAddInHostPath();
+
+			public bool CanStart => hostAssembly != null;
+
+			public Task<OpenDevelop.Extensibility.Remoting.ExtensionProcessHost> StartAsync(System.Reflection.Assembly extension, IExtensibilityHost host, CancellationToken cancellationToken)
+				=> OpenDevelop.Extensibility.Remoting.ExtensionProcessHost.StartAsync(
+					OpenDevelop.Extensibility.Remoting.ExtensionProcessHost.DotnetOfRunningRuntime(), hostAssembly, extension.Location, host, cancellationToken);
 		}
 
 		/// <summary>The add-in host deployed by SharpDevelop.csproj (DeployExtensibilityHostRuntime), or null.</summary>

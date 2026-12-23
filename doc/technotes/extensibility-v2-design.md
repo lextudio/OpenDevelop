@@ -586,6 +586,11 @@ initialized before its first run, and a client context of the values the IDE cap
 `Completion` and fails pending calls without touching the IDE. `ExtensionProcessHostTests` starts the real process on
 the sample extension.
 
+A platform that cannot start processes registers an `IExtensionProcessStarter` among the IDE's services before the
+command factory is created. It starts a host its own way, for example `ExtensionProcess.RunAsync` in a web worker, and
+returns `ExtensionProcessHost.Connect(stream, host, owner)`. Its `CanStart` replaces the check that the add-in host is
+deployed next to the IDE.
+
 Activation: like VisualStudio.Extensibility, an extension runs out of process unless its
 `ExtensionConfiguration.RequiresInProcessHosting` is true (read from an uninitialized instance, so deciding runs none
 of its code). The IDE still resolves the command's type from the generated manifest, but `ExtensionCommandFactory`

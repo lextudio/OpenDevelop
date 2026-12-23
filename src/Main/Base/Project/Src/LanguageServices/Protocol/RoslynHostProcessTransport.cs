@@ -49,17 +49,15 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 		protected override string GetChildDllPath() => hostDllPath;
 
 		/// <summary>
-		/// The host next to the running IDE. Returns null when it was not deployed, which callers
+		/// The host next to the running IDE. Returns null when it was not deployed (the starter decides that), which callers
 		/// must treat as "stay in-process" rather than as an error: an IDE whose language features
 		/// stop working because an optional child process is missing would be a bad trade.
 		/// </summary>
 		public static string? TryResolveDefaultHostPath()
 		{
 			var directory = Path.GetDirectoryName(typeof(RoslynHostProcessTransport).Assembly.Location);
-			if (string.IsNullOrEmpty(directory))
-				return null;
-			var candidate = Path.Combine(directory, "RoslynHost", "ICSharpCode.Roslyn.Host.dll");
-			return File.Exists(candidate) ? candidate : null;
+			var candidate = Path.Combine(directory ?? "", "RoslynHost", "ICSharpCode.Roslyn.Host.dll");
+			return DefaultStarter.CanStart(candidate) ? candidate : null;
 		}
 
 		/// <summary>

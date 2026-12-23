@@ -13,17 +13,26 @@ namespace OpenDevelop.Extensibility.Remoting
 	/// The IDE's handle on one add-in host process: starts it for an extension assembly, connects it to the IDE's
 	/// <see cref="IExtensibilityHost"/> over a named pipe, and runs the extension's commands there. A crash of the
 	/// process ends <see cref="Completion"/> and fails pending calls; it does not take the IDE with it.
+	/// A platform that cannot start processes connects a host of its own with <see cref="Connect"/>.
 	/// </summary>
 	public sealed class ExtensionProcessHost : IDisposable
 	{
-		readonly Process process;
+		readonly IDisposable? owner;
 		readonly ExtensibilityHostServer server;
 
-		ExtensionProcessHost(Process process, ExtensibilityHostServer server)
+		ExtensionProcessHost(ExtensibilityHostServer server, IDisposable? owner, int processId)
 		{
-			this.process = process;
 			this.server = server;
+			this.owner = owner;
+			ProcessId = processId;
 		}
+
+		/// <summary>Uses a host that is already running and speaks the protocol of <see cref="ExtensionProcess.RunAsync"/>.</summary>
+		/// <param name="stream">The channel to the host, in both directions; closed when this is disposed.</param>
+		/// <param name="owner">Ends the host; disposed after the channel was closed. The host may also end by itself then.</param>
+		/// <param name="processId">The host's process, or 0 when it is not one.</param>
+		public static ExtensionProcessHost Connect(Stream stream, IExtensibilityHost host, IDisposable? owner = null, int processId = 0)
+			=> new ExtensionProcessHost(ExtensibilityHostServer.Start(host, stream), owner, processId);
 
 		/// <summary>The <c>dotnet</c> muxer of the runtime this process runs on, which starts the add-in host.</summary>
 		public static string DotnetOfRunningRuntime()
@@ -77,7 +86,7 @@ namespace OpenDevelop.Extensibility.Remoting
 				} finally {
 					started.Exited -= onExited;
 				}
-				return new ExtensionProcessHost(started, ExtensibilityHostServer.Start(host, pipe));
+				return Connect(pipe, host, new ProcessOwner(started), started.Id);
 			} catch {
 				pipe.Dispose();
 				if (process is { HasExited: false })
@@ -87,7 +96,8 @@ namespace OpenDevelop.Extensibility.Remoting
 			}
 		}
 
-		public int ProcessId => process.Id;
+		/// <summary>The host's process, or 0 when it is not one.</summary>
+		public int ProcessId { get; }
 
 		/// <summary>Completes when the process disconnects (it exited, crashed, or was disposed).</summary>
 		public Task Completion => server.Completion;
@@ -259,12 +269,21 @@ namespace OpenDevelop.Extensibility.Remoting
 			if (!server.Completion.IsCompleted)
 				Interlocked.Exchange(ref endedOnPurpose, 1);
 			server.Dispose();
-			try {
-				if (!process.HasExited && !process.WaitForExit(TimeSpan.FromSeconds(5)))
-					process.Kill(entireProcessTree: true);
-			} catch (InvalidOperationException) {
+			owner?.Dispose();
+		}
+
+		/// <summary>The host ends by itself when the pipe closes; one that does not is killed.</summary>
+		sealed class ProcessOwner(Process process) : IDisposable
+		{
+			public void Dispose()
+			{
+				try {
+					if (!process.HasExited && !process.WaitForExit(TimeSpan.FromSeconds(5)))
+						process.Kill(entireProcessTree: true);
+				} catch (InvalidOperationException) {
+				}
+				process.Dispose();
 			}
-			process.Dispose();
 		}
 	}
 }

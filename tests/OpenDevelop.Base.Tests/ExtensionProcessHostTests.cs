@@ -234,6 +234,51 @@ public class ExtensionProcessHostTests
 		}
 	}
 
+	sealed class Owner(Action dispose) : IDisposable
+	{
+		public void Dispose() => dispose();
+	}
+
+	// A platform without processes: the same factory, with a host that is reached over a stream.
+	[Fact]
+	public async Task Factory_RunsOutOfProcessExtensions_InAHostThatIsNoProcess()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var (_, _, sample) = Paths();
+		var host = new Host();
+		var errors = new List<Exception>();
+		Task? served = null;
+		bool channelClosedFirst = false;
+		int ended = 0;
+		ExtensionProcessHost? connected = null;
+		var factory = new ICSharpCode.SharpDevelop.Extensibility.ExtensionCommandFactory(host,
+			_ => new Context(Full("Program.cs")), work => Task.Run(work), ex => { lock (errors) errors.Add(ex); },
+			(assembly, ideHost, token) => {
+				var (ide, extension) = Nerdbank.Streams.FullDuplexStream.CreatePair();
+				served = ExtensionProcess.RunAsync(extension, assembly);
+				connected = ExtensionProcessHost.Connect(ide, ideHost, new Owner(() => {
+					ended++;
+					channelClosedFirst = served.Wait(TimeSpan.FromSeconds(10));
+				}));
+				return Task.FromResult(connected);
+			});
+		var assembly = System.Reflection.Assembly.LoadFrom(sample);
+		var adapter = factory.Create(assembly.GetType("OpenDevelop.ExtensibilitySample.SampleCommand", throwOnError: true)!)!;
+		Assert.True(adapter.IsOutOfProcess);
+
+		await adapter.ExecuteAsync().WaitAsync(TimeSpan.FromSeconds(60), ct);
+		Assert.Empty(errors);
+		lock (host.Prompts)
+			Assert.Contains("Hello from an OpenDevelop.Extensibility command; active document: " + Full("Program.cs"), host.Prompts);
+		Assert.Equal(0, connected!.ProcessId);
+		Assert.False(connected.Completion.IsCompleted);
+
+		connected.Dispose();
+		Assert.Equal(1, ended);
+		Assert.True(channelClosedFirst, "The host did not end when its channel was closed.");
+		Assert.True(connected.EndedOnPurpose);
+	}
+
 	// A text view listener runs in the add-in host; when that process is lost, the factory starts a new one at once and
 	// activates the listener again (it is told about the open views again), without waiting for a command.
 	[Fact]
