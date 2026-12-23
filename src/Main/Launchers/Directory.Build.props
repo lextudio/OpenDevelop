@@ -1,0 +1,4 @@
+<Project>
+  <!-- The launchers of the IDE for platforms without a desktop. They are built by their own scripts, so nothing of the repository's build
+       settings applies to them. Package versions still come from the repository's Directory.Packages.props, the SDKs from its global.json. -->
+</Project>
