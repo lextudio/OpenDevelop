@@ -56,6 +56,16 @@ def main(output, dotnet, version, compiler, assets, openavalon_sdk):
     shutil.copytree(os.path.join(references, newest), os.path.join(output, "packs", "Microsoft.NETCore.App.Ref", newest),
                     ignore=lambda folder, names: [name for name in names if name.endswith(".xml") and "/ref/" in folder.replace(os.sep, "/") + "/"])
 
+    # The templates of console programs, libraries and tests; those for the web and for Windows need what is not packed.
+    common = f"microsoft.dotnet.common.itemtemplates.{version}.nupkg"
+    templates = next((folder for folder, _, files in os.walk(os.path.join(dotnet, "templates")) if common in files), None)
+    if templates is None:
+        sys.exit(f"{dotnet} has no templates of the SDK {version}")
+    target = os.path.join(output, "templates", os.path.basename(templates))
+    os.makedirs(target)
+    for name in fnmatch.filter(os.listdir(templates), "microsoft.dotnet.common.*.nupkg"):
+        shutil.copy2(os.path.join(templates, name), target)
+
     with open(assets, encoding="utf-8") as file:
         restored = json.load(file)
     folders = list(restored["packageFolders"])
