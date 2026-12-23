@@ -729,11 +729,24 @@ writes, placed after the child the drop is on, or before it when the drop is on 
 line. Outside every container, for example on `<requires>`, the drop is refused. See
 designer-common.md, "One stable toolbox in the Design/Source split".
 
+### What the toolbox offers (2026-12-23)
+
+`GtkToolbox.ToolNames` lists the 49 GTK 4 widgets a `.ui` file places in a window. Windows and dialogs are left out (they
+are documents of their own), as are a `GtkPopover` (a property of its button) and the classes GTK deprecated.
+`GtkUiDocumentEditor.StarterProperties` gives a new widget what it needs to show and work: starter text, a 0-100
+range for a `GtkScale`, a height for a `GtkTextView` (GTK gives an empty one none), the dialog object of a colour or font button, an open expander, revealer and search bar whose
+child can be seen, and for a `GtkStackSwitcher` or `GtkStackSidebar` the first `GtkStack` of the document.
+Containers with named slots write them: `start`, `end` and `title` or `center` in a header bar, a `GtkActionBar` and a
+`GtkCenterBox` (one widget per slot; GTK does not lay out a child without one), and `overlay` for every child of a
+`GtkOverlay` after its main one. `GtkInscription` needs GTK 4.8, the two dialog buttons need 4.10.
+A paste into one of these containers does not choose a slot yet.
+
 ### Drop placement (2026-10-01)
 
 `GtkDropPlanner.cs` (pure; linked into the IDE, host and tests) resolves a toolbox drop by the
 receiving container's child policy: the deepest container under the point that can still take a
-child - a full `GtkPaned` and a full single-child widget (`GtkFrame`, `GtkScrolledWindow`,
+child - a full `GtkPaned` or `GtkCenterBox` and a full single-child widget (`GtkFrame`, `GtkAspectFrame`,
+`GtkExpander`, `GtkRevealer`, `GtkSearchBar`, `GtkScrolledWindow`,
 `GtkWindow`, `GtkApplicationWindow`, `AdwClamp`) are skipped, so the drop lands in the container
 around them. A `GtkBox` gets an insertion index along its orientation (horizontal by default) and
 an insertion line midway in that gap; a `GtkGrid` gets the cell under the point from its tracks'
