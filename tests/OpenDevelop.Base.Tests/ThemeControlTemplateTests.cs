@@ -25,7 +25,7 @@ public sealed class ThemeControlTemplateTests
 
 	[Theory]
 	[MemberData(nameof(Themes))]
-	public void ComboBox_HasAnEditableTextBoxThatOnlyAnEditableComboBoxShows(string theme)
+	public void ComboBox_ShowsItsTextBoxOnlyWhenEditable_AndLimitsItsDropDown(string theme)
 		=> WpfTestChild.Run("-method", "*ThemeControlTemplateChildTests.ComboBox_Child", ("LIBREWPF_THEME", theme));
 
 	[Theory]
@@ -160,6 +160,18 @@ public sealed class ThemeControlTemplateChildTests
 		Assert.Equal(Visibility.Visible, editableBox.Visibility);
 		Assert.Equal(Visibility.Collapsed,
 			Assert.IsType<ContentPresenter>(editable.Template.FindName("contentPresenter", editable)).Visibility);
+
+		// A long list scrolls inside the drop-down instead of making it as high as the screen.
+		var longList = new ComboBox { Style = style, MaxDropDownHeight = 150, ItemsSource = Enumerable.Range(0, 200).ToArray() };
+		longList.Resources.MergedDictionaries.Add(dictionary);
+		longList.ApplyTemplate();
+		var dropDown = Assert.IsType<Border>(longList.Template.FindName("DropDownBorder", longList));
+		dropDown.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+		Assert.Equal(150, dropDown.DesiredSize.Height);
+
+		// "Auto" means no limit.
+		longList.MaxDropDownHeight = double.NaN;
+		Assert.Equal(double.PositiveInfinity, dropDown.MaxHeight);
 	}
 
 	[UIFact]

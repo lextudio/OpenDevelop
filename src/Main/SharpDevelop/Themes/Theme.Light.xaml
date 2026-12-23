@@ -1156,6 +1156,7 @@
                                IsOpen="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
                                PopupAnimation="{DynamicResource {x:Static SystemParameters.ComboBoxPopupAnimationKey}}">
                             <Border x:Name="DropDownBorder"
+                                    MaxHeight="{TemplateBinding MaxDropDownHeight}"
                                     BorderBrush="{DynamicResource Border}"
                                     Background="{DynamicResource PopupBackground}"
                                     BorderThickness="1">
