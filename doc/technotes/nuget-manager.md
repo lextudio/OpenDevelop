@@ -76,12 +76,11 @@ remote and LSP language-service implementations.
 **Measured 2026-11-08 before the work** (a restored SDK-style project that references a package, dialog opened from
 the project node): the Installed tab and the Updates tab were both **empty**, so for such a project only
 "install" worked; uninstall and update could not even be started, and their code went to the packages.config
-engine. (Base also holds `NuGetProjectPackageOperationService`, `NuGetPackageUpdateService`,
-`NuGetPackageConflictResolutionService`, `NuGetPackageDependencyPreviewService`, `SdkStylePackageReferenceEditor` and
-`PackageConsoleCommandProcessor`; nothing in the repository calls them. The editor rewrites the project file on disk,
+engine. (Base held another engine that nothing called: `NuGetProjectPackageOperationService`, `SdkStylePackageReferenceEditor`,
+`PackageConsoleCommandProcessor` and the services for conflicts and dependencies. It rewrote the project file on disk,
 which the IDE's live project model would overwrite and which does not know Central Package Management, so the
-SDK-style engine is built on the add-in's `SdkStylePackageReferenceService` instead; `NuGetPackageUpdateService`
-is the one piece worth reusing.)
+SDK-style engine is built on the add-in's `SdkStylePackageReferenceService` instead. Only `NuGetPackageUpdateService`
+was reused; the rest was removed before 6.0.)
 
 For an SDK-style project the engine is now NuGet.Protocol/NuGet.Packaging for data, the project model for edits and
 `dotnet restore` for resolving (the same split Visual Studio uses for PackageReference):

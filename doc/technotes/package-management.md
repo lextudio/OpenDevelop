@@ -32,6 +32,11 @@ The Package Manager Console derives its session key from the selected project's 
 no-project key). The visible title can therefore stay concise while Terminal reuses only the session that has the
 same project working directory and `OPENDEVELOP_PACKAGE_PROJECT`; projects with equal file names never share state.
 
+> Sections 1 and 3 and the build notes under "Verification" are history. The console language and the conflict check
+> (`PackageConsoleCommandProcessor`, `NuGetPackageConflictResolutionService`, `NuGetProjectPackageOperationService`,
+> `NuGetPackageDependencyPreviewService`, `SdkStylePackageReferenceEditor`) had no user left and were removed from Base
+> before 6.0. What replaced them: the console direction above and `nuget-manager.md`.
+
 ## 1. Transitive dependency resolution / version-conflict detection
 
 `NuGetPackageDependencyPreviewService` (pre-existing) only shows the *direct* dependency group of
