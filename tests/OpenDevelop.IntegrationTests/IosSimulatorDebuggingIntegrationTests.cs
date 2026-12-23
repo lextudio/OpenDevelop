@@ -59,6 +59,10 @@ public sealed class IosSimulatorDebuggingIntegrationTests
             Assert.True(open.GetProperty("success").GetBoolean(), open.ToString());
             await WaitForProjectItemsAsync(ide, "IosApp");
 
+            // On a machine where others use the booted simulator, OD_IOS_SIMULATOR holds the UDID of another one
+            if (Environment.GetEnvironmentVariable("OD_IOS_SIMULATOR") is { Length: > 0 } simulator)
+                await ide.InvokeAsync("od.ios-simulator.select", simulator);
+
             var breakpoint = await ide.InvokeAsync("od.debug.set-breakpoint", appDelegate, breakLine);
             Assert.True(breakpoint.GetProperty("success").GetBoolean(), breakpoint.ToString());
 
@@ -74,6 +78,11 @@ public sealed class IosSimulatorDebuggingIntegrationTests
                 var stack = await ide.InvokeAsync("od.debug.call-stack");
                 Assert.Contains(stack.EnumerateArray(), frame =>
                     (frame.GetProperty("Name").GetString() ?? "").Contains("AppDelegate.FinishedLaunching", StringComparison.Ordinal));
+
+                // The adapter did not start the app, so Restart ends it and starts the project again
+                var restart = await ide.InvokeAsync(DebugStartBudget, "od.debug.restart", 420);
+                Assert.True(restart.GetProperty("stopped").GetBoolean(), restart + "\n" + await ide.InvokeAsync("od.debug.output"));
+                Assert.Equal(breakLine, (await ide.InvokeAsync("od.debug.location")).GetProperty("currentLine").GetInt32());
             }
             finally
             {

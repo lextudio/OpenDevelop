@@ -10,14 +10,14 @@
          the sharpdbg repository's own workflow (publish-opendevelop-packages.yml). The debugger add-in used
          to build that project from source on every build; it now restores this package and copies the
          adapter out, like the other lextudio packages below. -->
-    <SharpDbgCliVersion>1.0.0-lextudio.51169591491.1</SharpDbgCliVersion>
+    <SharpDbgCliVersion>1.0.0-lextudio.51246623925.1</SharpDbgCliVersion>
     <!-- lextudio's SharpDbg Android debug agents (three NativeAOT ABIs) plus the license and SBOM
          metadata OpenDevelop redistributes with them. Built once by the same sharpdbg workflow, so
          no OpenDevelop job needs the .NET 11 preview SDK, the Android workload or an NDK. -->
-    <SharpDbgAndroidAgentVersion>1.0.0-lextudio.51169591491.1</SharpDbgAndroidAgentVersion>
+    <SharpDbgAndroidAgentVersion>1.0.0-lextudio.51246623925.1</SharpDbgAndroidAgentVersion>
     <!-- The agent for apps on iPhones and iPads. It is built on macOS by a workflow of its own (publish-opendevelop-ios-agent.yml)
          that only runs when asked to. Empty means not published yet: the add-in then ships without it. -->
-    <SharpDbgIosAgentVersion></SharpDbgIosAgentVersion>
+    <SharpDbgIosAgentVersion>1.0.0-lextudio.51246661652.1</SharpDbgIosAgentVersion>
     <!-- lextudio's open-source Roslyn language server (Razor/C# LSP payload), one package per RID, published by the
          lextudio/roslyn fork's publish-opendevelop-language-server.yml. The fork replaces the closed-source
          Microsoft.VisualStudio.* assemblies with source-built shims and audits the package closure. Empty means
@@ -74,7 +74,7 @@
     <!-- lextudio/clrmd, the ClrMD fork with fixes for macOS dumps. The Profiler add-in in opendevelop-addins restores it from
          this checkout's local feed, so this pin too only tells sync-openavalon-feed.ps1 which version to fetch. Move it with
          that add-in's OpenDevelop.Profiler.Core. -->
-    <PackageVersion Include="LeXtudio.Diagnostics.Runtime" Version="4.2.0-lextudio.50858897247.1" />
+    <PackageVersion Include="LeXtudio.Diagnostics.Runtime" Version="4.2.0-lextudio.51245909980.1" />
     <!-- ILSpy's decompiler and its non-UI service layer, taken from the published packages instead
          of from the externals/ilspy submodule. The two OpenDevelop patches that used to force a
          source build now live on this side of the boundary: see Dom/ITreeNodeModelOwner.cs

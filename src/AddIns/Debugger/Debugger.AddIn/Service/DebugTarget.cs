@@ -201,6 +201,9 @@ namespace Debugger.AddIn.Service
 		/// <summary>One of several startup projects, which are restarted together.</summary>
 		public bool IsInStartupRun { get; init; }
 
+		/// <summary>Builds and starts it again, for a program that its adapter did not start: an app on a device or in the iOS Simulator.</summary>
+		public Action StartAgain { get; set; }
+
 		/// <summary>The adapter refused a breakpointLocations request. Asked once instead of trusting the
 		/// capability: SharpDbg answers the request without declaring supportsBreakpointLocationsRequest.</summary>
 		public volatile bool RefusesBreakpointLocations;

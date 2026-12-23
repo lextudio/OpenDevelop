@@ -76,6 +76,9 @@ namespace ICSharpCode.SharpDevelop.Services
 		static int currentStopSequence;
 		Debugger.AddIn.IDeviceDebugSession deviceSessionInUse;
 
+		/// <summary>Ends once the app of the last device session is stopped.</summary>
+		volatile Task deviceReleased = Task.CompletedTask;
+
 		public static Action RefreshingPads;
 
 		// Instance-level inspection surface used by DevFlow test actions (tests/OpenDevelop.IntegrationTests,
@@ -175,6 +178,14 @@ namespace ICSharpCode.SharpDevelop.Services
 			if (target.IsOwned || target.IsInStartupRun) {
 				// Started for an extension, which knows what else belongs to the run, or one of several startup projects.
 				await ProjectSessions.RestartAsync();
+				return;
+			}
+			if (target.StartAgain is { } startAgain) {
+				StopTarget(target);
+				ReleaseDeviceSession();
+				// The app has to be gone from the device before the next one starts, or ending the old one ends the new one.
+				await deviceReleased;
+				await SD.MainThread.InvokeAsync(startAgain);
 				return;
 			}
 			var start = currentSessionStart;
@@ -1153,7 +1164,7 @@ namespace ICSharpCode.SharpDevelop.Services
 		/// adapter registers for its runtime start-up, then lets the process continue.
 		/// </summary>
 		/// <returns>False when a session is already running; the caller then owns the stopped app.</returns>
-		public bool StartIosSimulatorDebugging(int processId, string debuggerLibraryDirectory, string containerTempDirectory)
+		public bool StartIosSimulatorDebugging(int processId, string debuggerLibraryDirectory, string containerTempDirectory, Action startAgain)
 		{
 			if (!AnnounceStart())
 				return false;
@@ -1164,21 +1175,22 @@ namespace ICSharpCode.SharpDevelop.Services
 			var adapterEnvironment = new[] {
 				new KeyValuePair<string, string>("TMPDIR", containerTempDirectory.EndsWith("/", StringComparison.Ordinal) ? containerTempDirectory : containerTempDirectory + "/")
 			};
-			AttachWithOptionsAsync(processId, attachOptions, adapterEnvironment).FireAndForget();
+			AttachWithOptionsAsync(processId, attachOptions, adapterEnvironment, startAgain).FireAndForget();
 			return true;
 		}
 
 		/// <summary>Attaches the IDE to the DAP adapter inside an app on an Android or iOS device.</summary>
-		public bool StartDeviceDebugging(Debugger.AddIn.IDeviceDebugSession deviceSession)
+		/// <param name="startAgain">Builds and starts the app once more, for Restart; called on the main thread.</param>
+		public bool StartDeviceDebugging(Debugger.AddIn.IDeviceDebugSession deviceSession, Action startAgain)
 		{
 			ArgumentNullException.ThrowIfNull(deviceSession);
 			if (deviceSessionInUse != null || !AnnounceStart()) return false;
 			deviceSessionInUse = deviceSession;
-			AttachDeviceAsync(deviceSession).FireAndForget();
+			AttachDeviceAsync(deviceSession, startAgain).FireAndForget();
 			return true;
 		}
 
-		async Task AttachDeviceAsync(Debugger.AddIn.IDeviceDebugSession deviceSession)
+		async Task AttachDeviceAsync(Debugger.AddIn.IDeviceDebugSession deviceSession, Action startAgain)
 		{
 			DapSession session = null;
 			DebugTarget target = null;
@@ -1199,6 +1211,7 @@ namespace ICSharpCode.SharpDevelop.Services
 					}
 				}
 				target = AddTarget(session, deviceSession.Platform);
+				target.StartAgain = startAgain;
 				// The other programs of the run may go on without it.
 				target.Completion.ContinueWith(_ => ReleaseDeviceSession(), TaskScheduler.Default).FireAndForget();
 				if (!session.IsRunning) throw new IOException("The " + deviceSession.Platform + " debug adapter disconnected during startup.");
@@ -1339,7 +1352,16 @@ namespace ICSharpCode.SharpDevelop.Services
 		{
 			var device = System.Threading.Interlocked.Exchange(ref deviceSessionInUse, null);
 			if (device != null)
-				_ = Task.Run(async () => await device.DisposeAsync().ConfigureAwait(false));
+				deviceReleased = ReleaseAsync();
+
+			async Task ReleaseAsync()
+			{
+				try {
+					await Task.Run(async () => await device.DisposeAsync().ConfigureAwait(false)).ConfigureAwait(false);
+				} catch (Exception ex) {
+					AddInLog.Log.Warn("The app on the " + device.Platform + " device could not be ended", ex);
+				}
+			}
 		}
 
 		/// <summary>
@@ -1478,7 +1500,7 @@ namespace ICSharpCode.SharpDevelop.Services
 		}
 
 		async Task AttachWithOptionsAsync(int processId, System.Text.Json.Nodes.JsonObject attachOptions,
-			IEnumerable<KeyValuePair<string, string>> adapterEnvironment)
+			IEnumerable<KeyValuePair<string, string>> adapterEnvironment, Action startAgain = null)
 		{
 			DebugTarget target = null;
 			try {
@@ -1493,6 +1515,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				var session = CreateSession();
 				session.EnableEditAndContinue = enableAttachHotReload;
 				target = AddTarget(session, attachHotReload.Project?.Name ?? GetProcessName(processId));
+				target.StartAgain = startAgain;
 
 				await session.StartAsync(null, null, false, null, DapLaunchMode.AttachToProcess, default, null, false, processId,
 					attachOptions: attachOptions, adapterEnvironment: adapterEnvironment).ConfigureAwait(false);

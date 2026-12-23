@@ -140,7 +140,7 @@ namespace Debugger.AddIn.Ios
 				if (SD.Debugger is not WindowsDebugger debugger) {
 					BaseDebuggerService.PrintDebugMessage("ERROR: The active debugger cannot debug iOS Simulator apps.\n");
 					IosSimulatorDebugSupport.TerminateAsync(udid, bundleId).FireAndForget();
-				} else if (!debugger.StartIosSimulatorDebugging(processId, debuggerLibraries, containerTemp)) {
+				} else if (!debugger.StartIosSimulatorDebugging(processId, debuggerLibraries, containerTemp, () => Start(true))) {
 					IosSimulatorDebugSupport.TerminateAsync(udid, bundleId).FireAndForget();
 				}
 			});
@@ -182,7 +182,7 @@ namespace Debugger.AddIn.Ios
 			}
 			var session = await IosDeviceDebugSession.StartAsync(udid, appBundle, bundleId, line => BaseDebuggerService.PrintDebugMessage(line + "\n"), cancellationToken).ConfigureAwait(false);
 			SD.MainThread.InvokeAsyncAndForget(() => {
-				if (SD.Debugger is not WindowsDebugger debugger || !debugger.StartDeviceDebugging(session))
+				if (SD.Debugger is not WindowsDebugger debugger || !debugger.StartDeviceDebugging(session, () => Start(true)))
 					Task.Run(async () => await session.DisposeAsync().ConfigureAwait(false)).FireAndForget();
 			});
 		}

@@ -1899,6 +1899,10 @@ public sealed class DebuggerFeatureIntegrationTests
             Assert.True(target.GetProperty("stopped").GetBoolean(), target.ToString());
             var step = await _app.InvokeAsync("od.debug.step-over", 30);
             Assert.True(step.GetProperty("stopped").GetBoolean(), "The program no longer stepped after the dump: " + step);
+
+            await _app.InvokeAsync("od.debug.stop");
+            var opened = await _app.InvokeAsync("od.debug.open-dump", dump);
+            Assert.True(opened.GetProperty("success").GetBoolean(), opened + "\n" + await _app.InvokeAsync("od.debug.output"));
         }
         finally
         {

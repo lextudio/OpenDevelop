@@ -84,7 +84,7 @@ namespace Debugger.AddIn.Android
 				BaseDebuggerService.PrintDebugMessage("> Installing Android app on " + serial + "...\n");
 				var session = await AndroidDebugSession.StartAsync(adb, serial, package, apk, assets).ConfigureAwait(false);
 				SD.MainThread.InvokeAsyncAndForget(() => {
-					if (SD.Debugger is not WindowsDebugger debugger || !debugger.StartDeviceDebugging(session))
+					if (SD.Debugger is not WindowsDebugger debugger || !debugger.StartDeviceDebugging(session, () => Start(true)))
 						_ = Task.Run(async () => await session.DisposeAsync().ConfigureAwait(false));
 				});
 			} finally {
