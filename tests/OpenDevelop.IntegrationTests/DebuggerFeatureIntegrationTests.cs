@@ -1104,11 +1104,17 @@ public sealed class DebuggerFeatureIntegrationTests
             long afterSingle = await CountAsync();
             Assert.Equal(before, afterSingle);
 
-            // With it off, the other threads run during the step as before.
+            // With it off, the other threads run during a step as before. One step can end before a busy machine gives
+            // the counting thread a processor, so step on, at most one pass of the loop: that includes its 200 ms sleep.
             saved = await _app.InvokeAsync("od.options.extension-page-save", options, "stepOnlyCurrentThread", "False");
             Assert.True(saved.GetProperty("saved").GetBoolean(), saved.ToString());
-            await _app.InvokeAsync("od.debug.step-over");
-            Assert.True(await CountAsync() > afterSingle, "The other thread did not run during an ordinary step.");
+            bool counted = false;
+            for (int step = 0; step < 10 && !counted; step++)
+            {
+                await _app.InvokeAsync("od.debug.step-over");
+                counted = await CountAsync() > afterSingle;
+            }
+            Assert.True(counted, "The other thread did not run during ordinary steps.");
         }
         finally
         {
