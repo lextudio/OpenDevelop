@@ -217,16 +217,16 @@ public sealed class HotReloadDeltaProducer
 	}
 
 	/// <summary>
-	/// False while the project is analysed against the host's own .NET, because its references are not resolved yet: its errors and
-	/// its delta would be those of another framework, and the delta would be refused as if the application had to be restarted.
+	/// False while the project is analysed against the host's own .NET, because its references are not resolved yet: then the core library
+	/// is not the one the launch module was compiled against. No delta may be made from that, not even one that is thrown away:
+	/// EmitBaseline keeps the launch module's symbols as the first compilation saw them, and all later deltas would fail.
 	/// </summary>
 	static bool HasReferencesOf(ModuleMetadata module, Compilation compilation)
 	{
-		const string framework = "System.Runtime";
+		var core = compilation.ObjectType.ContainingAssembly?.Identity;
 		var reader = module.GetMetadataReader();
-		var used = reader.AssemblyReferences.Select(reader.GetAssemblyReference).Where(r => reader.StringComparer.Equals(r.Name, framework)).Select(r => r.Version).FirstOrDefault();
-		var found = compilation.ReferencedAssemblyNames.FirstOrDefault(r => r.Name == framework)?.Version;
-		return used == null || found == null || used == found;
+		return core != null && reader.AssemblyReferences.Select(reader.GetAssemblyReference)
+			.Any(r => reader.StringComparer.Equals(r.Name, core.Name) && r.Version == core.Version);
 	}
 
 	/// <summary>

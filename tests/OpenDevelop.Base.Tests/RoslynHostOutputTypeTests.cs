@@ -148,9 +148,13 @@ public sealed class RoslynHostOutputTypeTests : IDisposable
 	public async Task HotReload_ProducesADelta_WhenTheReferencesWereResolvedAfterTheBaseline()
 	{
 		const string text = "public class View { public string Text() { return \"v1\"; } }";
-		// A core library of its own, of another version than that of the .NET the host falls back to.
+		// A core library of its own, of the same name and version as the one a project for the host's .NET has.
 		var coreLibrary = Path.Combine(directory.FullName, "System.Runtime.dll");
-		var core = CSharpCompilation.Create("System.Runtime", [CSharpSyntaxTree.ParseText("""
+		var core = CSharpCompilation.Create("System.Runtime", [CSharpSyntaxTree.ParseText($$"""
+			[assembly: System.Reflection.AssemblyVersion("{{typeof(object).Assembly.GetName().Version}}")]
+			namespace System.Reflection {
+				public class AssemblyVersionAttribute : Attribute { public AssemblyVersionAttribute(string version) { } }
+			}
 			namespace System {
 				public class Object { }
 				public abstract class ValueType { }
