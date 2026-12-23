@@ -4,6 +4,7 @@ using System.Text;
 using System.Threading.Channels;
 using OpenDevelop.Launchers.Browser;
 using OpenDevelop.Launchers.Browser.Build;
+using OpenDevelop.Launchers.Browser.Build.Debugging;
 
 /// <summary>The page's `dotnet`, in a web worker: takes command lines and answers with their output and exit code.</summary>
 static partial class Worker
@@ -11,12 +12,13 @@ static partial class Worker
 	/// <summary>MSBuild and Roslyn go deeper than the 1 MB that a thread gets by default.</summary>
 	const int StackSize = 16 << 20;
 	const int LongestAnswer = 1 << 16;
-	/// <summary>A program may print without end: the page gets at most 20 answers a second.</summary>
-	static readonly TimeSpan pause = TimeSpan.FromMilliseconds(50);
 
 	static readonly Channel<(int Run, RunMessage Kind, string Text)> answers = Channel.CreateBounded<(int, RunMessage, string)>(4096);
 	/// <summary>MSBuild has state for the whole process, such as the current folder: one run at a time.</summary>
 	static readonly Lock turn = new();
+
+	/// <summary>A program may print without end: the page gets at most 20 answers a second.</summary>
+	public static TimeSpan PauseOfAnswers { get; set; } = TimeSpan.FromMilliseconds(50);
 
 	[JSImport("answer", "worker")]
 	private static partial void Answer(int run, int kind, string text);
@@ -30,12 +32,17 @@ static partial class Worker
 		return Task.CompletedTask; // The multithreaded runtime lets JavaScript call only asynchronous methods.
 	}
 
-	static void StartThread(ThreadStart run) => new Thread(run, StackSize) { IsBackground = true }.Start();
+	public static void StartThread(ThreadStart run) => new Thread(run, StackSize) { IsBackground = true }.Start();
 
 	static void RunOnThread(int id, string folder, string[] arguments, string[] environment)
 	{
 		if (arguments is [var program, .. var rest] && program.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)) {
-			ProgramRun.Run(id, Path.GetFullPath(program, folder), rest, folder, environment);
+			if (Path.GetFileName(program) == DebugAdapter.FileName) {
+				DebugAdapter.Run(id);
+			} else {
+				ProgramRun.Connect(id);
+				ProgramRun.Run(Path.GetFullPath(program, folder), rest, folder, environment);
+			}
 			return;
 		}
 		int exitCode = 1;
@@ -99,6 +106,14 @@ static partial class Worker
 		return Task.CompletedTask;
 	}
 
+	/// <summary>A request to the debug adapter.</summary>
+	[JSExport]
+	internal static Task Debug(string message)
+	{
+		DebugAdapter.Receive(message);
+		return Task.CompletedTask;
+	}
+
 	/// <summary>Called on threads of runs; waits while the page does not keep up.</summary>
 	public static void Send(int run, RunMessage kind, string text)
 	{
@@ -116,7 +131,7 @@ static partial class Worker
 		Answer(0, (int)RunMessage.Ready, "");
 		while (await answers.Reader.WaitToReadAsync()) {
 			SendWaitingAnswers();
-			await Task.Delay(pause);
+			await Task.Delay(PauseOfAnswers);
 		}
 	}
 

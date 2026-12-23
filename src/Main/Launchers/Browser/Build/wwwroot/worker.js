@@ -1,6 +1,7 @@
-// The web worker of builds and programs. Page/wwwroot/build.js starts it, sends { sdk } once (the shared memory of sdk.tar; not with ?program, as
-// a program needs none) and then runs, { id, folder, args, env, files }, or { input } for a program that asked for a line or a key. It gets lines for its log (text), or { id, kind, text, files }: kind is
-// a RunMessage, and files come with the exit code.
+// The web worker of builds and programs, which Page/wwwroot/build.js starts. It gets { sdk } once, the shared memory of sdk.tar (not with
+// ?program, as a program needs none), and then runs, { id, folder, args, env, files }; also { input }, the line or key that a program asked for,
+// and { debug }, a message for the debug adapter. It sends lines for the log (text) and { id, kind, text, files }: kind is a RunMessage, and files
+// come with the exit code.
 import { applyChanges, remember, takeChanges } from '../changes.js';
 import { SdkFolder, writeArchive } from '../filesystem.js';
 
@@ -56,6 +57,10 @@ const { Worker } = await getAssemblyExports('BuildWorker.dll');
 receive = async message => {
 	if ('input' in message) {
 		await Worker.Input(message.input);
+		return;
+	}
+	if ('debug' in message) {
+		await Worker.Debug(message.debug);
 		return;
 	}
 	const { id, folder, args, env, files } = message;

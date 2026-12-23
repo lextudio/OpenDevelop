@@ -22,7 +22,10 @@
     <NoWarn>$(NoWarn);CA1416</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="*.cs;../Port/RunMessage.cs" />
+    <Compile Include="*.cs;Debugging/*.cs;../Port/RunMessage.cs" />
+    <!-- The debugger changes the program with it. -->
+    <PackageVersion Include="Mono.Cecil" Version="0.11.6" />
+    <PackageReference Include="Mono.Cecil" />
   </ItemGroup>
   <Import Project="../Runtime.targets" />
 </Project>

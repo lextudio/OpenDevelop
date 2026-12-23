@@ -118,7 +118,7 @@ nothing. It reports every method that it changed. A method that awaits needs no 
 ## Build
 
 The worker of `dotnet build`, `restore`, `clean` and `msbuild`: the command line of the SDK's MSBuild, on .NET's multithreaded runtime.
-The same files make the workers of programs, one for each run. The debugger comes in a later part.
+The same files make the workers of programs and of the debugger, one for each run.
 
 ```
 dotnet build Runtime/Console -c Release                         # and the three others
@@ -139,6 +139,23 @@ ends with its worker, so it can be stopped at any time. It differs from a progra
 - `Console.KeyAvailable` is false until the program waits for a key, so a loop that only asks for it gets none.
 - `Environment.GetCommandLineArgs` has no arguments; those of `Main` are right.
 - The program ends when `Main` returns, also if a foreground thread still runs. `Console.CancelKeyPress` is never raised.
+
+### The debugger
+
+A browser's .NET has no debugger that a page can use, so the program debugs itself. The IDE's debugger add-in is unchanged: it starts
+`dotnet SharpDbg.Cli.dll` and speaks the debug adapter protocol, and the worker answers as that process (`Build/Debugging`).
+
+- `Weaver` changes the assemblies that have a `.pdb` when they are loaded (Mono.Cecil): a method hands over the addresses of its variables at its
+  start, and says before each statement where it is. The files on disk stay as they were.
+- `Execution` stops the program: the thread that stops answers the IDE's requests itself, the others wait at their next statement.
+- `Expression` evaluates C# with the operators and overloads of C#'s run-time binder, also private members, assignments and extension methods.
+
+Breakpoints (condition, hit count, log message, function, column), steps (also through `await`, iterators, lambdas), pause, threads, variables,
+`DebuggerDisplay` and type proxies, changing values and exceptions work, for C#, VB and F#. It differs from the desktop:
+
+- Code without a `.pdb`, such as the framework, is not in the call stack and cannot be stepped into. "Step out" stops at the caller's next statement.
+- No Set Next Statement, Edit and Continue, Hot Reload, memory, disassembly, attaching or dumps; no lambdas, queries or patterns in expressions.
+- An exception in a task counts as unhandled only when it reaches the code that waits for it.
 
 ## The .NET SDK
 

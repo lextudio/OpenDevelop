@@ -5,6 +5,16 @@ using System.Text.Json;
 
 namespace OpenDevelop.Launchers.Browser.Build;
 
+/// <summary>What the debugger does otherwise than a plain run.</summary>
+interface IProgramHost
+{
+	Assembly Load(string file);
+	void Print(bool isError, string text);
+	/// <summary>The program waits for input.</summary>
+	void BeforeRead();
+	void End(int exitCode);
+}
+
 /// <summary>`dotnet Program.dll`: a console program in a worker of its own, which ends with it.</summary>
 static class ProgramRun
 {
@@ -14,28 +24,47 @@ static class ProgramRun
 	const BindingFlags Any = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
 	static readonly BlockingCollection<string?> answers = [];
+	static readonly Lock ending = new();
 	static int run;
+	static IProgramHost host = null!;
+
+	public static bool HasTerminal { get; private set; }
 
 	public static void Answer(string? text) => answers.Add(text);
 
-	public static void Run(int id, string file, string[] arguments, string folder, string[] environment)
+	/// <summary>Comes before anything else here.</summary>
+	/// <param name="host">Null for a run without the debugger.</param>
+	public static void Connect(int id, IProgramHost? host = null)
 	{
 		run = id;
+		ProgramRun.host = host ?? new PlainHost();
+	}
+
+	sealed class PlainHost : IProgramHost
+	{
+		public Assembly Load(string file) => AssemblyLoadContext.Default.LoadFromAssemblyPath(file);
+		public void Print(bool isError, string text) => Worker.Send(run, isError ? RunMessage.Error : RunMessage.Output, text);
+		public void BeforeRead() { }
+		public void End(int exitCode) { }
+	}
+
+	public static void Run(string file, string[] arguments, string folder, string[] environment)
+	{
 		int exitCode;
 		try {
 			exitCode = Start(file, arguments, folder, environment);
 		} catch (Exception e) {
-			Write(isError: true, e.Message + "\n");
+			host.Print(isError: true, e.Message + "\n");
 			exitCode = Aborted;
 		}
 		End(exitCode);
 	}
 
-	static void Write(bool isError, string text) => Worker.Send(run, isError ? RunMessage.Error : RunMessage.Output, text);
-
 	/// <summary>Tells the page the exit code, after everything that was printed. The page ends this worker then.</summary>
-	static void End(int exitCode)
+	public static void End(int exitCode)
 	{
+		ending.Enter(); // For the first of several threads, and for good.
+		host.End(exitCode);
 		Worker.Send(run, RunMessage.Exit, exitCode.ToString());
 		// Nothing of the program may run on, nor the runtime end before the message is through.
 		Thread.Sleep(Timeout.Infinite);
@@ -44,25 +73,25 @@ static class ProgramRun
 	static int Start(string file, string[] arguments, string folder, string[] environment)
 	{
 		if (!File.Exists(file)) {
-			Write(isError: true, $"{file} does not exist.\n");
+			host.Print(isError: true, $"{file} does not exist.\n");
 			return 1;
 		}
 		if (ReadRuntimeConfig(Path.ChangeExtension(file, ".runtimeconfig.json")) is { } missing) {
-			Write(isError: true, $"{Path.GetFileName(file)} needs {missing}, which a browser does not have. Only console programs run here.\n");
+			host.Print(isError: true, $"{Path.GetFileName(file)} needs {missing}, which a browser does not have. Only console programs run here.\n");
 			return MissingFramework;
 		}
 		string home = Path.GetDirectoryName(file)!;
 		AppContext.SetData("APP_CONTEXT_BASE_DIRECTORY", home + "/");
-		AssemblyLoadContext.Default.Resolving += (context, name) => {
+		AssemblyLoadContext.Default.Resolving += (_, name) => {
 			string path = Path.Combine(home, name.CultureName ?? "", name.Name + ".dll");
-			return File.Exists(path) ? context.LoadFromAssemblyPath(path) : null;
+			return File.Exists(path) ? host.Load(path) : null;
 		};
 		SetEnvironment(environment);
 		Directory.CreateDirectory(folder);
 		Directory.SetCurrentDirectory(folder);
 		ConnectConsole();
 
-		Assembly program = AssemblyLoadContext.Default.LoadFromAssemblyPath(file);
+		Assembly program = host.Load(file);
 		Assembly.SetEntryAssembly(program);
 		AppDomain.CurrentDomain.UnhandledException += (_, e) => Abort(e.ExceptionObject);
 		AppDomain.CurrentDomain.ProcessExit += (_, _) => End(Environment.ExitCode); // Environment.Exit
@@ -105,13 +134,15 @@ static class ProgramRun
 		if (Environment.GetEnvironmentVariable(TerminalSize)?.Split('x') is [var width, var height]) {
 			(columns, rows) = (int.Parse(width), int.Parse(height));
 			Environment.SetEnvironmentVariable(TerminalSize, null);
+			HasTerminal = true;
 		}
 		Func<bool, string?> read = isKey => {
+			host.BeforeRead();
 			Worker.Send(run, isKey ? RunMessage.ReadsKey : RunMessage.ReadsLine, "");
 			return answers.Take();
 		};
 		typeof(Console).Assembly.GetType("OpenDevelop.Launchers.Browser.ConsoleHost", throwOnError: true)!
-			.GetMethod("Connect")!.Invoke(null, [(Action<bool, string>)Write, read, columns, rows]);
+			.GetMethod("Connect")!.Invoke(null, [(Action<bool, string>)host.Print, read, columns, rows]);
 	}
 
 	static MethodInfo FindMain(Assembly program)
@@ -141,8 +172,9 @@ static class ProgramRun
 	static void Abort(object exception)
 	{
 		// Without the lines of the call above.
-		IEnumerable<string> lines = exception.ToString()!.Split('\n').TakeWhile(line => !line.Contains(" System.Reflection.MethodBaseInvoker."));
-		Write(isError: true, $"Unhandled exception. {string.Join('\n', lines)}\n");
+		IEnumerable<string> lines = exception.ToString()!.Split('\n')
+			.TakeWhile(line => !line.Contains(" System.Reflection.MethodBaseInvoker.") && !line.Contains($" {typeof(ProgramRun).FullName}."));
+		host.Print(isError: true, $"Unhandled exception. {string.Join('\n', lines)}\n");
 		End(Aborted);
 	}
 }
