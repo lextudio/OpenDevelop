@@ -221,6 +221,45 @@ public sealed class NewProjectDialogIntegrationTests
         }
     }
 
+    // File > New > Solution > "WPF Application (OpenAvalon)": a project on the OpenAvalon SDK of this IDE, which builds here.
+    [Fact]
+    public async Task OpenAvalonWpfTemplate_CreatesAProjectThatBuilds()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "opendevelop-new-wpf-" + Guid.NewGuid().ToString("N"));
+        const string solutionName = "CreatedWpfSolution";
+        const string projectName = "CreatedWpf";
+        try
+        {
+            // The pinned OpenAvalon can be newer than the one on nuget.org.
+            Directory.CreateDirectory(root);
+            var feed = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(OpenDevelopAppFixture.LocateOpenDevelopProject())!, "..", "..", "..", "artifacts", "openavalon-feed"));
+            await File.WriteAllTextAsync(Path.Combine(root, "NuGet.config"),
+                "<configuration><packageSources><add key=\"feed\" value=\"" + feed + "\" /></packageSources></configuration>");
+
+            Assert.True((await _app.InvokeAsync("od.new-solution-dialog")).GetProperty("started").GetBoolean());
+            await WaitForWindowAsync("NewProjectWindow");
+            await WaitForTemplatesAsync("project");
+            var submitted = await _app.InvokeAsync("od.new-solution-dialog.create", "WPF Application (OpenAvalon)", projectName, root, solutionName);
+            Assert.True(submitted.GetProperty("submitted").GetBoolean(), submitted.ToString());
+
+            var solutionRoot = Path.Combine(root, solutionName);
+            var projectFile = Path.Combine(solutionRoot, projectName, projectName + ".csproj");
+            await WaitForFileAsync(projectFile);
+            Assert.Matches("Sdk=\"OpenAvalon\\.Sdk/[0-9]+\\.", await File.ReadAllTextAsync(projectFile));
+            Assert.Contains("x:Class=\"" + projectName + ".MainWindow\"", await File.ReadAllTextAsync(Path.Combine(solutionRoot, projectName, "MainWindow.xaml")));
+            await WaitForProjectInSolutionAsync(Path.Combine(solutionRoot, solutionName + ".slnx"), projectFile);
+
+            var build = await _app.InvokeAsync("od.build-solution", projectName);
+            Assert.True(build.GetProperty("success").GetBoolean(), build.ToString());
+            Assert.True(build.GetProperty("result").GetString() == "Success", build.ToString());
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.new-solution-dialog.close");
+            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+        }
+    }
+
     // File > New > Solution > "Node Project" (the TypeScript add-in's template): a .nodeproj on OpenDevelop.Node.Sdk with a
     // package.json named after the project, added to the new solution with its project type and loaded as a Node project.
     // Building it needs npm and is covered by ScriptDebuggingIntegrationTests.NodeProject_InASolution_*.

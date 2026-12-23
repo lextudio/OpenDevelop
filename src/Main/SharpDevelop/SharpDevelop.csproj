@@ -118,7 +118,10 @@
   <ItemGroup>
     <!-- dotnet new templates, installed from the output by TemplateDiscoveryService; their sources are not this project's. -->
     <Compile Remove="Templates\Bundled\**" />
-    <None Include="Templates\Bundled\**\*">
+    <Page Remove="Templates\Bundled\**" />
+    <!-- The project of the OpenAvalon template names a version: PlaceOpenAvalonTemplate writes it. -->
+    <None Remove="Templates\Bundled\WpfApplication\*.csproj" />
+    <None Include="Templates\Bundled\**\*" Exclude="Templates\Bundled\WpfApplication\*.csproj">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <!-- The Addin SDK where an installed IDE carries it, so a development build can also create and build extensions. -->
@@ -140,6 +143,18 @@
          in ICSharpCode.Core.Presentation/PresentationResourceService.cs, which
          resolves icons via pack: URIs from Resources/VS2026/*.png -->
   </ItemGroup>
+  <!-- A new WPF project gets the OpenAvalon that this IDE is built with. -->
+  <Target Name="PlaceOpenAvalonTemplate" BeforeTargets="AssignTargetPaths">
+    <Error Condition="'$(OpenAvalonSdkVersion)' == ''" Text="OpenAvalon.Sdk did not say its version; the template for WPF applications needs it." />
+    <PropertyGroup>
+      <_OpenAvalonTemplateName>Company.WpfApplication1.csproj</_OpenAvalonTemplateName>
+      <_OpenAvalonTemplateText>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/Templates/Bundled/WpfApplication/$(_OpenAvalonTemplateName)').Replace('OPENAVALON_VERSION', '$(OpenAvalonSdkVersion)'))</_OpenAvalonTemplateText>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(IntermediateOutputPath)$(_OpenAvalonTemplateName)" Lines="$([MSBuild]::Escape('$(_OpenAvalonTemplateText)'))" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <None Include="$(IntermediateOutputPath)$(_OpenAvalonTemplateName)" Link="Templates\Bundled\WpfApplication\$(_OpenAvalonTemplateName)" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
   <!-- SharpDevelopMain.FindApplicationRootPath walks UP from the exe's own output
        directory looking for data\resources\languages\LanguageDefinition.xml, and
        sets ApplicationRootPath to whatever directory it finds it in - NOT the exe's
