@@ -29,6 +29,7 @@ namespace OpenDevelop.Terminal
 		double cellWidth, cellHeight;
 		(int column, int row)? selectionStart, selectionEnd;
 		bool selecting;
+		((int column, int row) start, (int column, int row) end)? replacedSelection; // what the last left press took away
 		static readonly Brush SelectionBrush = MakeSelectionBrush();
 
 		static Brush MakeSelectionBrush()
@@ -44,6 +45,7 @@ namespace OpenDevelop.Terminal
 			AllowDrop = true;
 			FocusVisualStyle = null;
 			ClipToBounds = true;
+			ContextMenu = new ContextMenu();
 			MeasureCell();
 			TerminalSettings.Changed += OnSettingsChanged;
 			// Coalesce redraws: the PTY thread only sets `dirty`; the UI thread repaints at most every 16 ms.
@@ -258,31 +260,35 @@ namespace OpenDevelop.Terminal
 		protected override void OnMouseRightButtonUp(MouseButtonEventArgs e)
 		{
 			base.OnMouseRightButtonUp(e);
-			// Already reported (OnMouseUp), or a program that tracks the mouse and has not seen the press: no menu.
-			if (e.Handled || session == null || ProgramOwnsMouse(Keyboard.Modifiers))
+			if (ProgramOwnsMouse(Keyboard.Modifiers))
+				e.Handled = true; // no menu, also when the program has not seen the press
+		}
+
+		// The menu is the view's ContextMenu, also while it is empty: hosts with a touch screen turn a long press into a right click
+		// only where they find one.
+		protected override void OnContextMenuOpening(ContextMenuEventArgs e)
+		{
+			base.OnContextMenuOpening(e);
+			if (session == null) {
+				e.Handled = true;
 				return;
-			var menu = new ContextMenu { PlacementTarget = this };
-			var items = ContextMenuItems(e.GetPosition(this));
+			}
+			ContextMenu.Items.Clear();
+			var items = ContextMenuItems(Mouse.GetPosition(this));
 			for (int i = 0; i < items.Count; i++) {
 				if (i == 1 || i == 3 || i == 5)
-					menu.Items.Add(new Separator());
+					ContextMenu.Items.Add(new Separator());
 				var item = items[i];
 				var entry = new MenuItem { Header = item.Header, IsEnabled = item.Enabled };
 				entry.Click += (_, _) => item.Run();
-				menu.Items.Add(entry);
+				ContextMenu.Items.Add(entry);
 			}
-			menu.Closed += (_, _) => { if (ReferenceEquals(openMenu, menu)) openMenu = null; };
-			openMenu = menu;
-			menu.IsOpen = true;
-			e.Handled = true;
 		}
-
-		ContextMenu openMenu;
 
 		/// <summary>The headers of the right-click menu while it is open (empty when it is not): what a pointer test can observe of a popup.</summary>
 		public IReadOnlyList<string> OpenContextMenuHeaders()
 		{
-			var menu = openMenu;
+			var menu = ContextMenu;
 			if (menu == null || !menu.IsOpen)
 				return Array.Empty<string>();
 			var headers = new List<string>();
@@ -294,8 +300,7 @@ namespace OpenDevelop.Terminal
 
 		public void CloseContextMenu()
 		{
-			if (openMenu != null)
-				openMenu.IsOpen = false;
+			ContextMenu.IsOpen = false;
 		}
 
 		static bool IsLinkModifier(ModifierKeys modifiers) => (modifiers & (ModifierKeys.Control | ModifierKeys.Windows)) != 0;
@@ -585,9 +590,22 @@ namespace OpenDevelop.Terminal
 		protected override void OnLostMouseCapture(MouseEventArgs e)
 		{
 			base.OnLostMouseCapture(e);
+			if (Mouse.LeftButton == MouseButtonState.Pressed && (selecting || reportedButtons.Contains(G.MouseButtonLeft))) {
+				// A host with a touch screen makes a right click of a long press: it takes the capture away and sends the right
+				// button in the same call, before anything else runs here.
+				longPress = true;
+				Dispatcher.BeginInvoke(new Action(() => longPress = false));
+			}
 			// The buttons go up elsewhere now; without a release the program would see them held for ever.
 			while (reportedButtons.Count > 0)
 				ReleaseButton(reportedButtons[^1], e.GetPosition(this), Keyboard.Modifiers);
+			if (longPress) {
+				// The press was no selection of its own, and the menu's Copy needs the one it took away.
+				selecting = false;
+				selectionStart = replacedSelection?.start;
+				selectionEnd = replacedSelection?.end;
+				InvalidateVisual();
+			}
 		}
 
 		(int column, int row) CellAt(Point p)
@@ -661,13 +679,18 @@ namespace OpenDevelop.Terminal
 			_ => G.MouseButtonNone
 		};
 
-		/// <summary>True while a program tracks the mouse; Shift gives it back to the view, as in xterm.</summary>
+		bool longPress;
+
+		/// <summary>True while a program tracks the mouse; Shift gives it back to the view, as in xterm, and so does a long press,
+		/// because a finger has no Shift.</summary>
 		bool ProgramOwnsMouse(ModifierKeys modifiers)
-			=> session != null && session.MouseTrackingEnabled && (modifiers & ModifierKeys.Shift) == 0;
+			=> !longPress && session != null && session.MouseTrackingEnabled && (modifiers & ModifierKeys.Shift) == 0;
 
 		/// <summary>Reports a pressed button to a program that tracks the mouse; false when the view keeps it.</summary>
 		public bool PressButton(int button, Point position, ModifierKeys modifiers)
 		{
+			if (button == G.MouseButtonLeft) // every left press comes here first, whoever gets it
+				replacedSelection = HasSelection ? (selectionStart.Value, selectionEnd.Value) : null;
 			if (!ProgramOwnsMouse(modifiers))
 				return false;
 			reportedButtons.Remove(button);

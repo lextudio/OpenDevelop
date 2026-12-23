@@ -272,7 +272,8 @@ text is not sent.
 
 Right-click menu: Copy (disabled without a selection), Paste, Select All (the visible screen), Clear, Find...,
 and Open Link / Open File when the click is on a link. It is not shown while a program tracks the mouse
-unless Shift is held (then the program does not get the click, as for selection).
+unless Shift is held (then the program does not get the click, as for selection). On a touch screen a long press opens
+it, also while a program tracks the mouse; that program has seen a left click by then.
 
 Links: holding Ctrl (Cmd on macOS) over a URL or a file reference underlines it and shows a hand;
 Ctrl/Cmd+click follows it. Recognised: `https://...` (trailing punctuation and unbalanced `)` dropped),

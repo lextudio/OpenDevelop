@@ -1306,6 +1306,25 @@ public sealed class TerminalPadTests
 		Assert.Equal(bottom, await OffsetAsync());
 	}
 
+	/// <summary>A real right click that must have reached the terminal. On a busy Mac a press can get lost before it reaches the window
+	/// (none is recorded then), so it is sent again; a press that was recorded is never repeated.</summary>
+	async Task RightClickAsync(double x, double y)
+	{
+		JsonElement seen = default;
+		await app.InvokeAsync("od.pointer-events", true);
+		for (int attempt = 0; attempt < 3 && (attempt == 0 || seen.GetProperty("count").GetInt32() == 0); attempt++) {
+			await app.PressPointerAsync(x, y, button: "right");
+			await app.ReleasePointerAsync(x, y, button: "right");
+			await OpenDevelopAppFixture.PollUntilAsync(async () =>
+			{
+				seen = await app.InvokeAsync("od.pointer-events", false);
+				return seen.GetProperty("count").GetInt32() > 0;
+			}, TimeSpan.FromSeconds(3));
+		}
+		Assert.True(seen.ToString().Contains("TerminalView", StringComparison.Ordinal),
+			$"The right press at {x},{y} did not reach the terminal: {seen}; target: {await app.InvokeAsync("od.pointer-target", x, y)}");
+	}
+
 	/// <summary>A real right-button press and release over the terminal opens its context menu.</summary>
 	[Fact]
 	public async Task TerminalPad_OpensItsMenuOnARealRightClick()
@@ -1321,8 +1340,7 @@ public sealed class TerminalPadTests
 		var point = await app.InvokeAsync("od.terminal.screen-point", 4, 1);
 		var (x, y) = (point.GetProperty("x").GetDouble(), point.GetProperty("y").GetDouble());
 		Assert.False((await app.InvokeAsync("od.terminal.menu-state")).GetProperty("open").GetBoolean());
-		await app.PressPointerAsync(x, y, button: "right");
-		await app.ReleasePointerAsync(x, y, button: "right");
+		await RightClickAsync(x, y);
 		JsonElement state = default;
 		await OpenDevelopAppFixture.PollUntilAsync(async () =>
 		{
@@ -1347,8 +1365,7 @@ public sealed class TerminalPadTests
 		await WaitForMouseTrackingAsync(true);
 		var point = await app.InvokeAsync("od.terminal.screen-point", 4, 2);
 		var (x, y) = (point.GetProperty("x").GetDouble(), point.GetProperty("y").GetDouble());
-		await app.PressPointerAsync(x, y, button: "right");
-		await app.ReleasePointerAsync(x, y, button: "right");
+		await RightClickAsync(x, y);
 		await SendAsync("\r");
 		await WaitForAsync("^[[<2;5;3M^[[<2;5;3m");
 		Assert.False((await app.InvokeAsync("od.terminal.menu-state")).GetProperty("open").GetBoolean());
