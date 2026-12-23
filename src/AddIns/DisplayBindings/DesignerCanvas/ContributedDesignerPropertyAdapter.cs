@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
+using System.Threading.Tasks;
 using ICSharpCode.SharpDevelop.Designer.Presentation;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 using Xceed.Wpf.Toolkit.PropertyGrid;
@@ -21,10 +22,12 @@ public sealed class ContributedDesignerPropertyAdapter : ICustomTypeDescriptor, 
 	readonly Func<string, bool>? reset;
 	readonly Func<string, IReadOnlyList<DesignerCollectionItemEdit>, bool>? setItems;
 	readonly Action<string>? goToHandler;
+	readonly Func<string, Task<IReadOnlyList<string>>>? loadSuggestions;
 	PropertyDescriptorCollection? properties;
 
 	public ContributedDesignerPropertyAdapter(DesignerElementNode node, Func<string, string, bool> set, Func<string, string, bool> setEvent, Func<string, bool>? reset,
-		Func<string, IReadOnlyList<DesignerCollectionItemEdit>, bool>? setItems = null, Action<string>? goToHandler = null)
+		Func<string, IReadOnlyList<DesignerCollectionItemEdit>, bool>? setItems = null, Action<string>? goToHandler = null,
+		Func<string, Task<IReadOnlyList<string>>>? loadSuggestions = null)
 	{
 		this.node = node ?? throw new ArgumentNullException(nameof(node));
 		this.set = set ?? throw new ArgumentNullException(nameof(set));
@@ -32,12 +35,15 @@ public sealed class ContributedDesignerPropertyAdapter : ICustomTypeDescriptor, 
 		this.reset = reset;
 		this.setItems = setItems;
 		this.goToHandler = goToHandler;
+		this.loadSuggestions = loadSuggestions;
 	}
 
 	internal DesignerElementNode Node => node;
 	internal bool Set(string name, string value) => set(name, value);
 	internal bool Reset(string name) => reset != null && reset(name);
 	internal bool CanReset => reset != null;
+	internal Task<IReadOnlyList<string>> LoadSuggestionsAsync(string name)
+		=> loadSuggestions?.Invoke(name) ?? Task.FromResult<IReadOnlyList<string>>(Array.Empty<string>());
 
 	/// <summary>The element's class, read-only; a host that lists "$id" makes the identity editable as "Id".</summary>
 	[Category("Identity"), ReadOnly(true)] public string Class => node.Type;
@@ -120,7 +126,8 @@ public sealed class ContributedDesignerPropertyAdapter : ICustomTypeDescriptor, 
 /// One host-described property. The value travels as text the host has type-checked and canonicalised; the descriptor
 /// gives the grid a native editor by <see cref="DesignerPropertyInfo.Kind"/>: a check box for Boolean, a numeric editor
 /// for Number (integer or floating point by <see cref="DesignerPropertyInfo.TypeName"/>), a color picker for Color (CSS
-/// color text on the wire), a drop-down for Enum, the shared list editor for an ItemsCollection row.
+/// color text on the wire), a drop-down for Enum, a text box with a drop-down for a text with suggestions, the shared list
+/// editor for an ItemsCollection row.
 /// </summary>
 sealed class ContributedDesignerPropertyDescriptor : PropertyDescriptor, IItemsCollectionProperty, IItemsCollectionPropertyName
 {
@@ -196,6 +203,8 @@ sealed class ContributedDesignerPropertyDescriptor : PropertyDescriptor, IItemsC
 			attributes.Add(new TypeConverterAttribute(typeof(ContributedDesignerEnumConverter)));
 		else if (info.SuggestedValues.Count > 0)
 			attributes.Add(new TypeConverterAttribute(typeof(ContributedDesignerSuggestionConverter)));
+		if (HasSuggestions(info) && !DesignerPropertySemantics.IsReadOnly(info))
+			attributes.Add(new EditorAttribute(typeof(ContributedSuggestionEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
 		// Read-only to generic editing; the "..." editor commits the whole list.
 		if (info.EditorKind == "ItemsCollection")
 			attributes.Add(new EditorAttribute(typeof(ContributedItemsCollectionEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
@@ -204,6 +213,14 @@ sealed class ContributedDesignerPropertyDescriptor : PropertyDescriptor, IItemsC
 
 	internal IReadOnlyList<string> AllowedValues => info.AllowedValues;
 	internal IReadOnlyList<string> SuggestedValues => info.SuggestedValues;
+
+	/// <summary>The <see cref="DesignerPropertyInfo.EditorKind"/> of a text whose suggestions the host gives on request
+	/// (<c>design/list-suggestions</c>) instead of sending them with every element.</summary>
+	const string SuggestionsEditorKind = "Suggestions";
+	static bool HasSuggestions(DesignerPropertyInfo info)
+		=> info.Kind == "String" && (info.EditorKind == SuggestionsEditorKind || info.SuggestedValues.Count > 0);
+	internal Task<IReadOnlyList<string>> LoadSuggestionsAsync()
+		=> info.EditorKind == SuggestionsEditorKind ? owner.LoadSuggestionsAsync(info.Name) : Task.FromResult(SuggestedValues);
 	/// <summary>An enum is one of its values; flags (Kind Enum, not IsEnum) combine them, so their text stays free.</summary>
 	internal bool IsExclusiveChoice => info.IsEnum && info.AllowedValues.Count > 0;
 	IReadOnlyList<string> IItemsCollectionProperty.CollectionItems => info.CollectionItems;

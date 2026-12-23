@@ -753,6 +753,12 @@ window, one that places it (`child`, `titlebar`) only top-level widgets, since G
 A property that holds its object inline is read-only in the pad. Rename and paste update every such property the
 catalogue knows, not a fixed list.
 
+Image files, resource paths and icon names are suggested too, but listed only when the row's drop-down opens
+(`design/list-suggestions`, `GtkFileSuggestions`): the files change, and an icon theme has thousands of names. Images come
+from the project's folder (the nearest one above the `.ui` with a project file; build output and hidden folders are
+skipped), written relative to the `.ui`; resource paths from the manifests beside it; icons from the theme the preview
+draws with, so an icon of another machine's theme has to be typed.
+
 Signals get a dedicated category. Creating a handler is a Roslyn workspace operation in the user
 class. The `.ui` signal entry is committed only if the handler edit succeeds. BuilderScope/binding
 support varies, so signal hookup must have a Gir.Core fixture proving the exact supported pattern.

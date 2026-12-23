@@ -207,11 +207,15 @@ integration suite has been run through the new bindings.
   element and appends the visible verbs to the canvas context menu (`verb:<index>`, enabled per `Enabled`);
   `design/invoke-verb` runs one as a tracked mutation. The call is optional: a host that answers "method not found" is
   not asked again until it is restarted.
+- Suggestions: a `String` row with `SuggestedValues` is a text box with a drop-down (`ContributedSuggestionEditor`); other
+  text may still be typed. A row whose `EditorKind` is `Suggestions` carries no values: the view asks
+  `design/list-suggestions` (`elementId`, `propertyName`, answering a list of strings) each time the drop-down opens. Use
+  it for long lists and for ones that change without a document edit. Typed text narrows the list.
 - Theme switching: when the session reports `SupportsThemeSwitch` with a non-empty `DesignThemes`, the canvas shows its
   theme combo with exactly those names; a choice calls `design/set-theme` and is not a document edit (the file is not
   marked dirty).
 - `ContributedDesignerDevFlowActions`: `od.designer.status`, `.tree`, `.select`, `.set-property`, `.reset-property`,
-  `.add`, `.delete-selected`, `.invoke-verb`, `.set-theme`, `.restart-host`, all on the active contributed designer
+  `.suggestions`, `.add`, `.delete-selected`, `.invoke-verb`, `.set-theme`, `.restart-host`, all on the active contributed designer
   (or the only one open).
 
 - Protocol v72 (all optional for a host): `DesignerSessionState.RenderPending` (the view then asks `design/render`),

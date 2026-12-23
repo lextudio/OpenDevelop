@@ -196,6 +196,10 @@ public sealed class ContributedDesignerHostClient : RecoverableDesignerDocumentH
 		}
 	}
 
+	/// <summary>The suggestions for a property row whose <c>EditorKind</c> is "Suggestions", as they are now.</summary>
+	public async Task<IReadOnlyList<string>> ListSuggestionsAsync(string elementId, string propertyName, CancellationToken t = default)
+		=> await InvokeHostAsync<List<string>>("design/list-suggestions", new Dictionary<string, object?> { ["elementId"] = elementId, ["propertyName"] = propertyName }, t).ConfigureAwait(false);
+
 	/// <summary>Any method of the host for this document: the session and document ids are added to the arguments.
 	/// Extension code (a designer's code-behind provider) reaches its own host-specific calls through this.</summary>
 	public Task<T> InvokeHostAsync<T>(string method, IReadOnlyDictionary<string, object?> arguments, CancellationToken t = default)

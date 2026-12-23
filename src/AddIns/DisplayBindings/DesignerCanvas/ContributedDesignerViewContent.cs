@@ -76,6 +76,9 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	readonly List<DesignerEventInfo> mergedEvents = new();
 	long verbsRequest;
 	bool verbsUnsupported;
+	// A late frame is of the version the Properties pad already shows. Binding the pad again would replace the row the
+	// user has started to type in.
+	bool applyingFrame;
 
 	const DesignerCanvasCapabilities BaseCapabilities = DesignerCanvasCapabilities.Zoom | DesignerCanvasCapabilities.Fit
 		| DesignerCanvasCapabilities.Gridlines | DesignerCanvasCapabilities.ShowNames;
@@ -98,7 +101,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		commands.RegisterStandardAsync(() => host?.IsAlive == true && state.CanUndo, UndoCoreAsync,
 			() => host?.IsAlive == true && state.CanRedo, RedoCoreAsync,
 			() => selection.SelectedIds.Count > 0 && host?.IsAlive == true, DeleteSelectedCoreAsync);
-		pads = new DesignerPadController(selection, outline.SetRoots, value => properties.SelectedObject = value!, outline.SelectNodeById,
+		pads = new DesignerPadController(selection, outline.SetRoots, value => { if (!applyingFrame) properties.SelectedObject = value!; }, outline.SelectNodeById,
 			node => { selected = node; canvasController?.RestoreSelection(selection.SelectedIds); if (node == null) outline.ClearSelection(); });
 		canvasController = new DesignSurfaceController(canvas, DesignSurfaceKeying.Id);
 		ConfigureCanvas();
@@ -425,7 +428,8 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		(name, handler) => SetEvent(node.Id, name, handler),
 		name => ResetProperty(node.Id, name),
 		(name, items) => host != null && Mutate(() => host.SetItemsAsync(state.Version, node.Id, items, name).GetAwaiter().GetResult()) && selection.Find(node.Id) != null,
-		handler => NotifyCodeBehind(DesignerCodeBehindChange.EventBound, handler));
+		handler => NotifyCodeBehind(DesignerCodeBehindChange.EventBound, handler),
+		name => host?.ListSuggestionsAsync(node.Id, name) ?? Task.FromResult<IReadOnlyList<string>>(Array.Empty<string>()));
 
 	/// <summary>Sets a property; "$id" is the element's identity (a rename), so the renamed element stays selected.</summary>
 	bool SetProperty(string id, string name, string value)
@@ -1044,7 +1048,8 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 			if (token.IsCancellationRequested || disposed || host != renderingHost || state.Version != version || rendered.Version != version) return;
 			rendered.RenderPending = false;
 			state = rendered;
-			Rebuild();
+			applyingFrame = true;
+			try { Rebuild(); } finally { applyingFrame = false; }
 		} catch (OperationCanceledException) {
 		} catch (StreamJsonRpc.RemoteMethodNotFoundException) {
 			renderUnsupported = true;

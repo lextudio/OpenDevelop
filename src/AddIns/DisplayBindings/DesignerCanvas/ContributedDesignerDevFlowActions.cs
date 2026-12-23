@@ -9,6 +9,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using ICSharpCode.SharpDevelop.Designer.Remote;
+using ICSharpCode.SharpDevelop.Gui;
 using LeXtudio.DevFlow.Agent.Core;
 using Microsoft.Maui.DevFlow.Agent.Core;
 
@@ -77,6 +78,29 @@ public static class ContributedDesignerDevFlowActions
 	{
 		var view = Require();
 		return Result(view, view.ResetElementProperty(id, name));
+	}
+
+	[DevFlowAction("od.designer.suggestions", Description = "Open the drop-down of a Properties pad row that has suggestions, after typing the given text into it, and list what it shows; with pick, take that entry as a click does. Arguments: the row's property name, text to type (optional), entry to pick (optional)")]
+	public static async Task<string> Suggestions(string propertyName, string text = "", string pick = "")
+	{
+		var view = Require();
+		var grid = (SD.Services.GetService(typeof(IPropertyPadHost)) as IPropertyPadHost)?.Grid;
+		var row = grid?.Properties?.OfType<Xceed.Wpf.Toolkit.PropertyGrid.PropertyItem>().FirstOrDefault(p => string.Equals(p.PropertyName, propertyName, StringComparison.OrdinalIgnoreCase));
+		if (row?.Editor is not SuggestionComboBox combo)
+			return JsonSerializer.Serialize(new { success = false, error = row == null ? "No row '" + propertyName + "'." : "The row '" + propertyName + "' has no suggestions.", editor = row?.Editor?.GetType().Name });
+		if (text.Length > 0) combo.SetCurrentValue(System.Windows.Controls.ComboBox.TextProperty, text);
+		combo.IsDropDownOpen = true;
+		await combo.Loading;
+		var shown = combo.Items.OfType<string>().ToArray();
+		var found = pick.Length > 0 && shown.Contains(pick);
+		if (found) combo.SelectedItem = pick;
+		else combo.SetCurrentValue(System.Windows.Controls.ComboBox.TextProperty, row.Value as string ?? "");
+		// The pick is committed when the popup has closed, which is later than this property change.
+		var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		combo.DropDownClosed += (_, _) => closed.TrySetResult();
+		combo.IsDropDownOpen = false;
+		await Task.WhenAny(closed.Task, Task.Delay(TimeSpan.FromSeconds(5)));
+		return JsonSerializer.Serialize(new { success = pick.Length == 0 || found, count = shown.Length, items = shown.Take(200), value = row.Value as string, diagnostic = view.DiagnosticText });
 	}
 
 	[DevFlowAction("od.designer.add", Description = "Add a control from the host's toolbox catalogue (by type name or item name) into the selected container, as a toolbox double-click would")]
