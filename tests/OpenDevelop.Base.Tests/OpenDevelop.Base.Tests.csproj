@@ -51,7 +51,7 @@
     <Compile Include="..\..\src\AddIns\Misc\SearchAndReplace\Project\Engine\FileTypeFilter.cs" Link="Search\FileTypeFilter.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\DesignerCanvas\DesignerShortcuts.cs" Link="Designer\DesignerShortcuts.cs" />
     <!-- Internal to ICSharpCode.SharpDevelop, which shows its internals to the shell only. -->
-    <Compile Include="..\..\src\Main\Base\Project\Util\ProcessCancellation.cs" Link="Util\ProcessCancellation.cs" />
+    <Compile Include="..\..\src\Main\Base\Project\Util\ProgramOutputReading.cs" Link="Util\ProgramOutputReading.cs" />
     <!-- Custom syntax themes: the merge onto a built-in TextMate theme (doc: manual/appearance.md in opendevelop-docs). -->
     <Compile Include="..\..\src\AddIns\DisplayBindings\AvalonEdit.AddIn\Src\CustomSyntaxThemes.cs" Link="Editor\CustomSyntaxThemes.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\AvalonEdit.AddIn\Src\VSSettingsThemeImporter.cs" Link="Editor\VSSettingsThemeImporter.cs" />

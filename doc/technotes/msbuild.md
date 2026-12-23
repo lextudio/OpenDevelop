@@ -228,7 +228,7 @@ Two independent defects:
 - **The timeout could never fire**, because `WaitForExit` was only reached after both reads had
   already returned. It guarded the one part of the operation that was never at risk.
 
-Both pipes are now drained concurrently with `ReadToEndAsync`, and `Task.WaitAll(..., timeout)` -
+Both pipes are now drained concurrently with `ReadToEndAsync` (`ProgramOutputReading.TryReadToEnd`), and `Task.WaitAll(..., timeout)` -
 rather than awaiting each task in turn - is what makes the timeout actually bound the reads.
 `Task.WaitAll` is safe to block on even from the UI thread, despite the general warning about
 `GetAwaiter().GetResult()` in `CLAUDE.md`: `StreamReader`'s async path uses `ConfigureAwait(false)`

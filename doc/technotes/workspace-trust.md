@@ -88,7 +88,7 @@ Every executing operation --> WorkspaceTrust.Demand(capability)  (static helper)
   (unit tests, tools) it allows everything, so only the IDE host enforces.
 - Gates sit at the **lowest** point that executes, not at the menu command, so DevFlow actions, the
   designer's own builds and any future caller get the same answer:
-  - `MinimalMSBuildEngine.CreateDotnetChildStartInfo` throws `WorkspaceNotTrustedException` (backstop
+  - `MinimalMSBuildEngine.CreateDotnetCommand` throws `WorkspaceNotTrustedException` (backstop
     for every child `dotnet` run), and `RunResolveReferences` and `ResolveAnalyzers` return empty first;
   - `BuildService.BuildAsync` returns a failed result with an explanatory error;
   - `LanguageServiceRegistry.TryGetService/TryGetProtocol` return nothing without `SemanticAnalysis`

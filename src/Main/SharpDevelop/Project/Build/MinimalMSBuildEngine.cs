@@ -96,7 +96,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 		}
 
-		/// <summary>The SDK that <see cref="CreateDotnetChildStartInfo"/> uses when given no choice.</summary>
+		/// <summary>The SDK that <see cref="CreateDotnetCommand"/> uses when given no choice.</summary>
 		static DotNetSdkService.SdkChoice DefaultChoice()
 		{
 			return DotNetSdkService.ResolveSdkForProject(null);
@@ -111,6 +111,38 @@ namespace ICSharpCode.SharpDevelop.Project
 		}
 
 		/// <summary>
+		/// A run of `dotnet` that is being put together. Its output is read through <see cref="ProgramOutputReading"/>, as UTF-8, which
+		/// is what dotnet and MSBuild write: decoded with the console's OEM code page (CP936/GBK on a Chinese Windows), localized
+		/// output turned into mojibake (issue #17).
+		/// </summary>
+		sealed class DotnetCommand
+		{
+			readonly string executable;
+
+			public DotnetCommand(string executable)
+			{
+				this.executable = executable;
+				foreach (System.Collections.DictionaryEntry variable in System.Environment.GetEnvironmentVariables())
+					Environment[(string)variable.Key] = (string)variable.Value;
+			}
+
+			public string WorkingDirectory { get; set; }
+			public List<string> Arguments { get; } = new List<string>();
+
+			/// <summary>The complete environment: at first that of the IDE.</summary>
+			public Dictionary<string, string> Environment { get; } =
+				new Dictionary<string, string>(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+
+			public IProgramProcess Start() => ChildProcessStarter.Current.Start(new ProgramProcessStart {
+				Executable = executable,
+				Arguments = Arguments,
+				WorkingDirectory = WorkingDirectory,
+				Environment = Environment,
+				Output = ProgramOutput.Separate
+			});
+		}
+
+		/// <summary>
 		/// The child-process setup shared by <see cref="BuildAsync"/> and
 		/// <see cref="ResolveAssemblyReferences"/>: selected SDK, scrubbed environment, pinned
 		/// locale, and a working directory outside this repo. Both paths need exactly the same
@@ -118,7 +150,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// </summary>
 		/// <param name="choice">The SDK for the project being built (<see cref="DotNetSdkService.ResolveSdkForProject"/>);
 		/// null means the IDE's effective SDK, as before.</param>
-		static ProcessStartInfo CreateDotnetChildStartInfo(DotNetSdkService.SdkChoice choice = null)
+		static DotnetCommand CreateDotnetCommand(DotNetSdkService.SdkChoice choice = null)
 		{
 			// Backstop for every child `dotnet` run (restore, build, reference resolution): a Restricted
 			// workspace must not execute its own targets. Callers that can degrade check first.
@@ -134,24 +166,15 @@ namespace ICSharpCode.SharpDevelop.Project
 					+ " Tools > Options > .NET SDK, then build again.");
 			var sdk = choice.Sdk;
 			LoggingService.Info("Build child process: " + sdk.DotnetExecutablePath + " (SDK " + choice.Version + ")");
-			var psi = new ProcessStartInfo(sdk.DotnetExecutablePath) {
+			var command = new DotnetCommand(sdk.DotnetExecutablePath) {
 				// Deliberately NOT project.Directory: dotnet's SDK resolution walks up from the
 				// current working directory looking for global.json, and OpenDevelop's own repo
 				// root pins an SDK version (librewpf's local preview install) that this build
 				// process is specifically trying to avoid (see the type-level comment). Running
 				// from outside the repo tree - with an absolute project path as the build target -
 				// sidesteps that pin entirely.
-				WorkingDirectory = Path.GetTempPath(),
-				UseShellExecute = false,
-				RedirectStandardOutput = true,
-				RedirectStandardError = true,
-				CreateNoWindow = true
+				WorkingDirectory = Path.GetTempPath()
 			};
-			// The dotnet/MSBuild child writes UTF-8, but a redirected process is decoded with
-			// the console OEM code page by default - CP936/GBK on a Chinese Windows - which turned
-			// its localized output into mojibake (issue #17). Decode the captured streams as UTF-8.
-			psi.StandardOutputEncoding = Encoding.UTF8;
-			psi.StandardErrorEncoding = Encoding.UTF8;
 			// This app's own process is launched with DOTNET_ROOT/DOTNET_HOST_PATH/MSBuildSDKsPath-
 			// family variables pointing at whatever SDK launch.sh pinned it to; a child process
 			// inherits them by default, which would make the dotnet muxer resolve right back to
@@ -164,13 +187,13 @@ namespace ICSharpCode.SharpDevelop.Project
 				"MSBuildToolsPath", "MSBuildToolsVersion", "MSBuildEnableWorkloadResolver",
 				"MSBUILDADDITIONALSDKRESOLVERSFOLDER_NET", "MSBUILD_NUGET_PATH", "MSBUILD_EXE_PATH"
 			}) {
-				psi.EnvironmentVariables.Remove(name);
+				command.Environment.Remove(name);
 			}
 			if (choice.IsPreview || choice.PinnedByGlobalJson) {
 				// The muxer picks an SDK by itself from the working directory's global.json (or the
 				// newest in its root). Pin the exact pre-release chosen for this project, from a folder
 				// of its own, so a root with several SDKs cannot hand the build a different one.
-				psi.WorkingDirectory = PinnedSdkDirectory(choice.Version);
+				command.WorkingDirectory = PinnedSdkDirectory(choice.Version);
 			}
 			foreach (var kv in DotNetSdkService.GetEnvironmentVariablesFor(sdk, choice.Version)) {
 				// Only propagate variables the dotnet muxer itself requires. The remaining
@@ -180,7 +203,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				if (string.Equals(kv.Key, "DOTNET_ROOT", StringComparison.OrdinalIgnoreCase)
 					|| string.Equals(kv.Key, "DOTNET_HOST_PATH", StringComparison.OrdinalIgnoreCase)
 					|| string.Equals(kv.Key, "MSBuildSDKsPath", StringComparison.OrdinalIgnoreCase))
-					psi.EnvironmentVariables[kv.Key] = kv.Value;
+					command.Environment[kv.Key] = kv.Value;
 			}
 			// This app's own process may be running under a non-invariant/non-English OS locale
 			// (LANG/LC_ALL inherited from the desktop session), and some MSBuild tasks parse
@@ -195,21 +218,21 @@ namespace ICSharpCode.SharpDevelop.Project
 			//   error FS0193 : internal error : Only the invariant culture is supported in
 			//   globalization-invariant mode ... 'en-US' is an invalid culture identifier
 			// Determinism is already achieved by the explicit locale, without disabling ICU.
-			psi.EnvironmentVariables["LANG"] = "en_US.UTF-8";
-			psi.EnvironmentVariables["LC_ALL"] = "en_US.UTF-8";
+			command.Environment["LANG"] = "en_US.UTF-8";
+			command.Environment["LC_ALL"] = "en_US.UTF-8";
 			// MSBuild SDKs that add-ins ship (Sdk="OpenDevelop.Python.Sdk"): OpenDevelop's resolver alone, which is AnyCPU, finds
 			// them through OPENDEVELOP_ADDIN_SDKS, inherited from this process.
 			if (ICSharpCode.SharpDevelop.Project.AddInMSBuildSdks.ChildResolversFolder is { } addInResolvers)
-				psi.EnvironmentVariables["MSBUILDADDITIONALSDKRESOLVERSFOLDER_NET"] = addInResolvers;
+				command.Environment["MSBUILDADDITIONALSDKRESOLVERSFOLDER_NET"] = addInResolvers;
 			// The Android SDK the IDE debugs with; on its own the Android workload takes the folder its own configuration file names,
 			// which may hold no platform (XA5207).
-			AndroidSdkLocator.AddTo(psi.Environment);
+			AndroidSdkLocator.AddTo(command.Environment);
 			// No MSBuild server for anything the IDE starts (issue #38). The server (/nodemode:8) is built to
 			// outlive its client and keeps the evaluation caches of everything it built; started from the IDE
 			// it outlived the IDE too (4 GB after dotnet/aspire). Builds keep reusable worker nodes, which make
 			// the next build faster and exit on their own once idle; reference resolution also drops those
 			// (MakeEphemeral). An inherited "1" from the IDE's own environment must not turn it back on.
-			psi.EnvironmentVariables["DOTNET_CLI_USE_MSBUILD_SERVER"] = "0";
+			command.Environment["DOTNET_CLI_USE_MSBUILD_SERVER"] = "0";
 			// Keep LANG/LC_ALL at en_US for the deterministic internal parsing above, but let
 			// MSBuild's own messages follow the IDE language, so the Output pad is not a mix of
 			// localized IDE lines and English MSBuild/SDK lines. The per-diagnostic lines keep
@@ -227,7 +250,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				} catch (Exception) {
 					// Keep the original language if it is not a resolvable culture.
 				}
-				psi.EnvironmentVariables["DOTNET_CLI_UI_LANGUAGE"] = compilerLanguage;
+				command.Environment["DOTNET_CLI_UI_LANGUAGE"] = compilerLanguage;
 			}
 			// The LibreWPF SDK compiles a tiny native Win32-compat shim with `cc` on macOS. With no
 			// SDKROOT, clang falls back to its own SDK search order and picks the CommandLineTools
@@ -238,12 +261,12 @@ namespace ICSharpCode.SharpDevelop.Project
 			// same one `xcrun --sdk macosx --show-sdk-path` reports, so an in-IDE build matches a
 			// shell `dotnet build` with SDKROOT exported. Only when the caller hasn't chosen one.
 			if (OperatingSystem.IsMacOS()
-				&& !(psi.Environment.TryGetValue("SDKROOT", out var existingSdkRoot) && !string.IsNullOrEmpty(existingSdkRoot))) {
+				&& !(command.Environment.TryGetValue("SDKROOT", out var existingSdkRoot) && !string.IsNullOrEmpty(existingSdkRoot))) {
 				var xcodeSdkRoot = MacOsSdkRoot.Value;
 				if (!string.IsNullOrEmpty(xcodeSdkRoot))
-					psi.Environment["SDKROOT"] = xcodeSdkRoot;
+					command.Environment["SDKROOT"] = xcodeSdkRoot;
 			}
-			return psi;
+			return command;
 		}
 
 		static readonly Lazy<string> MacOsSdkRoot = new(TryGetMacOsSdkRoot);
@@ -391,31 +414,25 @@ namespace ICSharpCode.SharpDevelop.Project
 					requests.Select(r => DesignTimeConfiguration(r.Project)).ToList(),
 					solution == null ? null : SolutionConfigurationContents.For(solution, solution.ActiveConfiguration)));
 
-				var psi = CreateDotnetChildStartInfo();
-				psi.ArgumentList.Add("msbuild");
-				psi.ArgumentList.Add(traversal);
-				psi.ArgumentList.Add("--nologo");
-				psi.ArgumentList.Add("-m:" + ResolveNodeCount());
-				psi.ArgumentList.Add("-t:Resolve");
-				psi.ArgumentList.Add("-getItem:ODReferencePath");
+				var command = CreateDotnetCommand();
+				command.Arguments.Add("msbuild");
+				command.Arguments.Add(traversal);
+				command.Arguments.Add("--nologo");
+				command.Arguments.Add("-m:" + ResolveNodeCount());
+				command.Arguments.Add("-t:Resolve");
+				command.Arguments.Add("-getItem:ODReferencePath");
 				if (ResolvedAnalyzerPaths.Enabled)
-					psi.ArgumentList.Add("-getItem:ODAnalyzerPath");
-				MakeEphemeral(psi);
-				using var process = Process.Start(psi);
-				if (process == null)
-					return null;
-				var stdoutTask = process.StandardOutput.ReadToEndAsync();
-				var stderrTask = process.StandardError.ReadToEndAsync();
+					command.Arguments.Add("-getItem:ODAnalyzerPath");
+				MakeEphemeral(command);
+				using var process = command.Start();
 				int timeout = Math.Min(600_000, ResolveReferencesTimeoutMilliseconds + 2_000 * projects.Count);
-				if (!Task.WaitAll(new Task[] { stdoutTask, stderrTask }, timeout) || !process.WaitForExit(timeout)) {
-					try { process.Kill(entireProcessTree: true); } catch { }
+				if (!process.TryReadToEnd(timeout, out string stdout, out string stderr)) {
 					LoggingService.Warn("Batched ResolveReferences timed out for " + projects.Count + " projects; resolving them one by one.");
 					return null;
 				}
-				string stdout = stdoutTask.Result, stderr = stderrTask.Result;
 				var items = ReferenceResolutionBatch.ParseLabelledReferencePaths(stdout);
 				if (items == null) {
-					LoggingService.Warn("Batched ResolveReferences produced no item list (exit " + process.ExitCode + "); resolving one by one. "
+					LoggingService.Warn("Batched ResolveReferences produced no item list (exit " + process.Exit.Result + "); resolving one by one. "
 						+ FirstLine(stderr.Length > 0 ? stderr : stdout));
 					return null;
 				}
@@ -481,11 +498,11 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// closed, which on a 7 GB machine ended in the kernel's OOM killer. User builds keep node reuse,
 		/// which makes the next build faster.
 		/// </summary>
-		static void MakeEphemeral(ProcessStartInfo psi)
+		static void MakeEphemeral(DotnetCommand command)
 		{
-			psi.ArgumentList.Add("-nodeReuse:false");
-			psi.EnvironmentVariables["MSBUILDDISABLENODEREUSE"] = "1";
-			psi.EnvironmentVariables["DOTNET_CLI_USE_MSBUILD_SERVER"] = "0";
+			command.Arguments.Add("-nodeReuse:false");
+			command.Environment["MSBUILDDISABLENODEREUSE"] = "1";
+			command.Environment["DOTNET_CLI_USE_MSBUILD_SERVER"] = "0";
 		}
 
 		static int ResolveNodeCount() =>
@@ -550,80 +567,47 @@ namespace ICSharpCode.SharpDevelop.Project
 			notRestoredForRuntime = false;
 			if (!WorkspaceTrust.IsAllowed(TrustCapability.ExecuteBuild))
 				return Array.Empty<string>();
-			var psi = CreateDotnetChildStartInfo(sdk);
-			psi.ArgumentList.Add("msbuild");
-			psi.ArgumentList.Add(projectFileName);
-			psi.ArgumentList.Add("--nologo");
-			psi.ArgumentList.Add("-m:1");
-			psi.ArgumentList.Add("-p:BuildingInsideVisualStudio=true");
-			psi.ArgumentList.Add("-t:ResolveReferences");
+			var command = CreateDotnetCommand(sdk);
+			command.Arguments.Add("msbuild");
+			command.Arguments.Add(projectFileName);
+			command.Arguments.Add("--nologo");
+			command.Arguments.Add("-m:1");
+			command.Arguments.Add("-p:BuildingInsideVisualStudio=true");
+			command.Arguments.Add("-t:ResolveReferences");
 			if (!string.IsNullOrEmpty(targetFramework))
-				psi.ArgumentList.Add("-p:TargetFramework=" + targetFramework);
+				command.Arguments.Add("-p:TargetFramework=" + targetFramework);
 			if (!string.IsNullOrEmpty(runtimeIdentifier))
-				psi.ArgumentList.Add("-p:RuntimeIdentifier=" + runtimeIdentifier);
+				command.Arguments.Add("-p:RuntimeIdentifier=" + runtimeIdentifier);
 			foreach (var argument in configurationArguments)
-				psi.ArgumentList.Add(argument);
+				command.Arguments.Add(argument);
 			// -getItem makes MSBuild print the requested item list as JSON on stdout and suppresses
 			// normal build output, so no log parsing is involved.
-			psi.ArgumentList.Add("-getItem:ReferencePath");
+			command.Arguments.Add("-getItem:ReferencePath");
 			// The same run resolves the analyzers and source generators (ResolvePackageAssets,
 			// ResolveTargetingPackAssets); evaluation never has them. Recorded for the language service.
 			if (ResolvedAnalyzerPaths.Enabled)
-				psi.ArgumentList.Add("-getItem:Analyzer");
+				command.Arguments.Add("-getItem:Analyzer");
 			if (workload) {
-				psi.ArgumentList.Add("-getItem:" + string.Join(",", WorkloadEvaluation.ItemTypes));
-				psi.ArgumentList.Add("-getProperty:" + string.Join(",", WorkloadEvaluation.PropertyNames));
+				command.Arguments.Add("-getItem:" + string.Join(",", WorkloadEvaluation.ItemTypes));
+				command.Arguments.Add("-getProperty:" + string.Join(",", WorkloadEvaluation.PropertyNames));
 			}
-			MakeEphemeral(psi);
+			MakeEphemeral(command);
 
-			using var process = Process.Start(psi);
-			if (process == null)
-				return Array.Empty<string>();
-
-			// Both redirected pipes have to be drained CONCURRENTLY, and the timeout has to cover
-			// the draining - not just the exit.
-			//
-			// This used to read stdout to EOF, then stderr to EOF, and only then call
-			// WaitForExit(timeout). Both halves of that are wrong:
-			//
-			//  - Sequential ReadToEnd() on two pipes is the textbook child-process deadlock. The
-			//    pipe buffer is finite (64 KB), so a child that writes more than that to stderr
-			//    while this side is still blocked draining stdout gets stuck in write(); this side
-			//    stays stuck in read(); neither ever moves. A failing SDK target is exactly the
-			//    case that produces a large stderr - see doc/technotes/msbuild.md.
-			//  - The timeout could never fire, because WaitForExit was only reached AFTER both
-			//    reads had already returned. Whatever it was protecting against, it was protecting
-			//    against it only once the danger had passed.
-			//
-			// ReadToEndAsync starts both reads on the thread pool. Task.WaitAll - rather than
-			// awaiting each task in turn with GetAwaiter().GetResult() - is what makes the timeout
-			// bound the reads. That is safe to block on even from the UI thread despite the warning
-			// in CLAUDE.md, because StreamReader's async path uses ConfigureAwait(false) internally
-			// and so posts no continuation back to the dispatcher; it is still slow, which is why
-			// callers on the UI thread are a bug in their own right (see the doc technote).
-			// One deadline covers both waits, so the total stays the documented timeout rather than
-			// twice it. Once both pipes reach EOF the child has all but exited, so the second wait
-			// normally returns immediately; the remaining budget is only there to keep it bounded.
-			var deadline = Stopwatch.StartNew();
-			int Remaining() => Math.Max(0, ResolveReferencesTimeoutMilliseconds - (int)deadline.ElapsedMilliseconds);
-
-			var stdoutTask = process.StandardOutput.ReadToEndAsync();
-			var stderrTask = process.StandardError.ReadToEndAsync();
-			if (!Task.WaitAll(new Task[] { stdoutTask, stderrTask }, Remaining())
-				|| !process.WaitForExit(Remaining())) {
-				try { process.Kill(entireProcessTree: true); } catch { }
+			// Blocking here is safe even on the UI thread (no continuation is posted back to the dispatcher), but slow: callers on the
+			// UI thread are a bug in their own right (doc/technotes/msbuild.md).
+			using var process = command.Start();
+			if (!process.TryReadToEnd(ResolveReferencesTimeoutMilliseconds, out string stdout, out string stderr)) {
 				LoggingService.Warn("ResolveAssemblyReferences timed out for " + projectFileName);
 				ReferenceResolutionDiagnostics.Failed(projectFileName, "error MSB0000: timed out after " + ResolveReferencesTimeoutMilliseconds / 1000 + " s");
 				return Array.Empty<string>();
 			}
-			string stdout = stdoutTask.Result;
-			string stderr = stderrTask.Result;
-			if (process.ExitCode != 0) {
+			int exitCode = process.Exit.Result;
+			if (exitCode != 0) {
 				notRestoredForRuntime = stdout.Contains("NETSDK1047", StringComparison.Ordinal) || stderr.Contains("NETSDK1047", StringComparison.Ordinal);
 				// A project that has never been restored legitimately fails here. Warn rather than
 				// throw, and keep the message in the log where a "why are there no references"
 				// investigation will find it.
-				LoggingService.Warn("ResolveAssemblyReferences exited " + process.ExitCode + " for "
+				LoggingService.Warn("ResolveAssemblyReferences exited " + exitCode + " for "
 					+ projectFileName + ". " + FirstLine(stderr.Length > 0 ? stderr : stdout));
 				ReferenceResolutionDiagnostics.Failed(projectFileName, stdout + "\n" + stderr);
 				return Array.Empty<string>();
@@ -659,9 +643,9 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// </summary>
 		internal static string GlobalPropertiesKey(ProjectBuildOptions options)
 		{
-			var psi = new ProcessStartInfo();
-			AddGlobalProperties(psi, options);
-			return string.Join("\n", psi.ArgumentList);
+			var arguments = new List<string>();
+			AddGlobalProperties(arguments, options);
+			return string.Join("\n", arguments);
 		}
 
 		/// <summary>
@@ -679,24 +663,19 @@ namespace ICSharpCode.SharpDevelop.Project
 				// Before the child-process setup: with no usable SDK that throws, and that is the
 				// build whose output most needs to say what was (not) found.
 				feedbackSink?.ReportMessage(new RichText(DotNetSdkService.DescribeChoiceForOutput(choice)));
-				var psi = CreateDotnetChildStartInfo(choice);
-				psi.ArgumentList.Add("restore");
-				psi.ArgumentList.Add(solutionOrProject);
-				psi.ArgumentList.Add("--nologo");
-				AddGlobalProperties(psi, options);
-				using var process = new Process { StartInfo = psi };
+				var command = CreateDotnetCommand(choice);
+				command.Arguments.Add("restore");
+				command.Arguments.Add(solutionOrProject);
+				command.Arguments.Add("--nologo");
+				AddGlobalProperties(command.Arguments, options);
+				using var process = command.Start();
 				// IBuildFeedbackSink is explicitly thread-safe. Report each line when the child
 				// emits it so the Restore output channel is useful while a slow NuGet restore is
 				// still running, not only after the process has exited.
-				process.OutputDataReceived += (sender, e) => { if (e.Data != null) feedbackSink?.ReportMessage(new RichText(e.Data)); };
-				process.ErrorDataReceived += (sender, e) => { if (e.Data != null) feedbackSink?.ReportMessage(new RichText(e.Data)); };
-				process.Start();
-				process.BeginOutputReadLine();
-				process.BeginErrorReadLine();
+				void Report(string line) => feedbackSink?.ReportMessage(new RichText(line));
 				// A superseding restore must not run concurrently with this process and race it
 				// while both write the same obj/project.assets.json graph.
-				await process.WaitForExitOrKillAsync(cancellationToken);
-				return process.ExitCode == 0;
+				return await process.ReadLinesAsync(Report, Report, cancellationToken) == 0;
 			} catch (OperationCanceledException) {
 				throw;
 			} catch (Exception ex) {
@@ -705,27 +684,27 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 		}
 
-		static void AddGlobalProperties(ProcessStartInfo psi, ProjectBuildOptions options)
+		static void AddGlobalProperties(List<string> arguments, ProjectBuildOptions options)
 		{
 			// The IDE builds one project at a time, in dependency order. BuildingInsideVisualStudio
 			// makes MSBuild only ask ProjectReferences for their output path instead of building
 			// them. It also drops their Configuration and Platform unless they are listed in
 			// CurrentSolutionConfigurationContents, so that property has to be passed too.
-			psi.ArgumentList.Add("-p:BuildingInsideVisualStudio=true");
+			arguments.Add("-p:BuildingInsideVisualStudio=true");
 			// ...but BuildingInsideVisualStudio also makes _ComputeNonExistentFileProperty add a
 			// nonexistent output to CoreCompile (Visual Studio's host compiler does its own change
 			// detection), so every build recompiled and rewrote the assembly, and every dependent
 			// then rebuilt too. The legacy in-process engine overrode that target with an empty one
 			// (MSBuildEngineWorker); its condition also requires UseHostCompilerIfAvailable, so
 			// turning that off restores MSBuild's incremental compile the same way.
-			psi.ArgumentList.Add("-p:UseHostCompilerIfAvailable=false");
+			arguments.Add("-p:UseHostCompilerIfAvailable=false");
 			// -p:Configuration rather than -c: `dotnet restore` rejects -c, and both verbs must pass
 			// identical global properties for the up-front restore to stand in for a build's own.
 			if (!string.IsNullOrEmpty(options.Configuration)) {
-				psi.ArgumentList.Add("-p:Configuration=" + options.Configuration);
+				arguments.Add("-p:Configuration=" + options.Configuration);
 			}
 			if (!string.IsNullOrEmpty(options.Platform) && options.Platform != "AnyCPU") {
-				psi.ArgumentList.Add("-p:Platform=" + options.Platform);
+				arguments.Add("-p:Platform=" + options.Platform);
 			}
 			if (options.Properties != null) {
 				foreach (var kv in options.Properties.OrderBy(kv => kv.Key, StringComparer.Ordinal)) {
@@ -733,10 +712,10 @@ namespace ICSharpCode.SharpDevelop.Project
 						continue;
 					// XML: it has to be escaped, and it can be longer than a command line.
 					if (kv.Key == SolutionConfigurationContents.PropertyName) {
-						psi.ArgumentList.Add(SolutionConfigurationContents.ToArgument(kv.Value));
+						arguments.Add(SolutionConfigurationContents.ToArgument(kv.Value));
 						continue;
 					}
-					psi.ArgumentList.Add($"-p:{kv.Key}={kv.Value}");
+					arguments.Add($"-p:{kv.Key}={kv.Value}");
 				}
 			}
 		}
@@ -823,18 +802,18 @@ namespace ICSharpCode.SharpDevelop.Project
 				File.WriteAllText(traversal, CreateBuildTraversal(includedWaves.Select(wave => (IReadOnlyList<string>)wave.Select(project => realPathOf[project]).ToList()).ToList()));
 				var choice = DefaultChoice();
 				reportLine(DotNetSdkService.DescribeChoiceForOutput(choice));
-				var psi = CreateDotnetChildStartInfo(choice);
-				psi.ArgumentList.Add("msbuild");
-				psi.ArgumentList.Add(traversal);
-				psi.ArgumentList.Add("--nologo");
-				psi.ArgumentList.Add("-m:" + Environment.ProcessorCount);
-				psi.ArgumentList.Add("-t:BuildAll");
-				psi.ArgumentList.Add("-v:m");
-				psi.ArgumentList.Add("-clp:NoSummary");
-				psi.ArgumentList.Add("-p:ODResultFile=" + resultFile);
+				var command = CreateDotnetCommand(choice);
+				command.Arguments.Add("msbuild");
+				command.Arguments.Add(traversal);
+				command.Arguments.Add("--nologo");
+				command.Arguments.Add("-m:" + Environment.ProcessorCount);
+				command.Arguments.Add("-t:BuildAll");
+				command.Arguments.Add("-v:m");
+				command.Arguments.Add("-clp:NoSummary");
+				command.Arguments.Add("-p:ODResultFile=" + resultFile);
 				// Restore is a separate step here (BuildEngine restores up front, or each project
 				// restores in its own build); a traversal has nothing of its own to restore.
-				AddGlobalProperties(psi, options);
+				AddGlobalProperties(command.Arguments, options);
 				var started = Stopwatch.StartNew();
 				var stdout = new StringBuilder();
 				var stderr = new StringBuilder();
@@ -865,34 +844,29 @@ namespace ICSharpCode.SharpDevelop.Project
 						reportError(project, error);
 					}
 				}
-				using var process = new Process { StartInfo = psi };
-				process.OutputDataReceived += (sender, e) => { if (e.Data != null) pending.Enqueue((e.Data, stdout)); };
-				process.ErrorDataReceived += (sender, e) => { if (e.Data != null) pending.Enqueue((e.Data, stderr)); };
 				void Drain()
 				{
 					while (pending.TryDequeue(out var item))
 						OnLine(item.Line, item.Buffer);
 				}
-				process.Start();
-				process.BeginOutputReadLine();
-				process.BeginErrorReadLine();
-				var exited = process.WaitForExitOrKillAsync(cancellationToken);
+				using var process = command.Start();
+				var exited = process.ReadLinesAsync(line => pending.Enqueue((line, stdout)), line => pending.Enqueue((line, stderr)), cancellationToken);
 				// No token for the delay: a cancelled one ends at once, and this would spin until the process has ended.
 				while (await Task.WhenAny(exited, Task.Delay(200)) != exited)
 					Drain();
-				await exited;
+				int exitCode = await exited;
 				Drain();
 				var results = ParseBuildResults(resultFile);
 				var trace = Environment.GetEnvironmentVariable("OD_ONE_PROCESS_TRACE");
 				if (!string.IsNullOrEmpty(trace)) {
-					File.AppendAllText(trace, "== " + DateTime.Now + " exit " + process.ExitCode + " stdout lines " + stdout.ToString().Split('\n').Length
+					File.AppendAllText(trace, "== " + DateTime.Now + " exit " + exitCode + " stdout lines " + stdout.ToString().Split('\n').Length
 						+ "\nresults:\n" + (File.Exists(resultFile) ? File.ReadAllText(resultFile) : "(none)")
 						+ "\nwithErrors: " + string.Join(", ", withErrors.Select(p => p.Name))
 						+ "\nincluded: " + string.Join(", ", included.Select(p => p.FileName.ToString())) + "\n"
 						+ "stdout head:\n" + string.Join("\n", stdout.ToString().Split('\n').Take(40)) + "\n");
 				}
 				if (results == null) {
-					LoggingService.Warn("One-process build produced no result list (exit " + process.ExitCode + "); building one by one. " + FirstLine(stderr.Length > 0 ? stderr.ToString() : stdout.ToString()));
+					LoggingService.Warn("One-process build produced no result list (exit " + exitCode + "); building one by one. " + FirstLine(stderr.Length > 0 ? stderr.ToString() : stdout.ToString()));
 					return nothing;
 				}
 				foreach (var project in included) {
@@ -1037,51 +1011,38 @@ namespace ICSharpCode.SharpDevelop.Project
 			// default SDK once, and a project built under a different one says so itself.
 			if (sdkChoice is { IsDefault: false })
 				feedbackSink.ReportMessage(new RichText(project.Name + ": " + DotNetSdkService.DescribeChoiceForOutput(sdkChoice)));
-			ProcessStartInfo psi;
+			DotnetCommand command;
 			try {
-				psi = CreateDotnetChildStartInfo(sdkChoice);
+				command = CreateDotnetCommand(sdkChoice);
 			} catch (InvalidOperationException ex) {
 				// No supported SDK: report through the sink. The caller (BuildEngine.DoStartBuild) is
 				// async void and would take the whole process down on an unhandled exception.
 				feedbackSink.ReportError(new BuildError(project.FileName.ToString(), ex.Message));
 				return false;
 			}
-			psi.ArgumentList.Add(TargetToVerb(options.Target));
-			psi.ArgumentList.Add(project.FileName.ToString());
-			psi.ArgumentList.Add("--nologo");
+			command.Arguments.Add(TargetToVerb(options.Target));
+			command.Arguments.Add(project.FileName.ToString());
+			command.Arguments.Add("--nologo");
 			// Keep the child MSBuild graph inside a single node. The IDE already orchestrates builds
 			// at the project level, and .NET SDK 10.0.301 on macOS can crash ResolvePackageFileConflicts
 			// while parallelizing multi-target SDK projects that include net462.
-			psi.ArgumentList.Add("-m:1");
+			command.Arguments.Add("-m:1");
 			if (options.Properties != null && options.Properties.ContainsKey(RestoredUpFrontProperty)
 			    && options.Target != BuildTarget.Clean)
-				psi.ArgumentList.Add("--no-restore");
-			AddGlobalProperties(psi, options);
+				command.Arguments.Add("--no-restore");
+			AddGlobalProperties(command.Arguments, options);
 
 			var outputLines = new List<string>();
 			bool success;
 			try {
-				using (var process = new Process { StartInfo = psi, EnableRaisingEvents = true }) {
-					process.OutputDataReceived += (sender, e) => {
-						if (e.Data == null)
-							return;
-						lock (outputLines)
-							outputLines.Add(e.Data);
-					};
-					process.ErrorDataReceived += (sender, e) => {
-						if (e.Data == null)
-							return;
-						lock (outputLines)
-							outputLines.Add(e.Data);
-					};
-
-					var started = Stopwatch.StartNew();
-					process.Start();
-					process.BeginOutputReadLine();
-					process.BeginErrorReadLine();
-
-					await process.WaitForExitOrKillAsync(cancellationToken);
-					success = process.ExitCode == 0;
+				void Collect(string line)
+				{
+					lock (outputLines)
+						outputLines.Add(line);
+				}
+				var started = Stopwatch.StartNew();
+				using (var process = command.Start()) {
+					success = await process.ReadLinesAsync(Collect, Collect, cancellationToken) == 0;
 					PerfTimeline.Mark(PerfTimeline.Build, "project-built",
 						project.Name + " " + started.ElapsedMilliseconds + "ms " + (success ? "ok" : "failed"));
 				}
