@@ -136,9 +136,9 @@ Some designer features act on the IDE's other documents, not on the design surfa
 These use the ordinary extension API: `FileType.UsesLanguageServer` for language servers, startup commands for the
 rest, and two optional in-process parts a `Designer` names by type:
 
-- `CodeBehind`, a `DesignerCodeBehindProvider` the generic view calls when an event is bound (`TryBindEvent`, for
+- `CodeBehind`, a `DesignerCodeBehindProvider` the generic view calls when an event is bound (`TryBindEventAsync`, for
   handlers that live outside the document, such as GTK composite templates), after every accepted change, undo, redo
-  and save (`DocumentChanged`), and when it rebuilds the pads (`ReadBoundEvents`). Its context gives the file name, the
+  and save (`DocumentChangedAsync`), and when it rebuilds the pads (`ReadBoundEvents`). Its context gives the file name, the
   document text, the host's own methods, a message line under the surface and "open this file at this line".
 - `HostLauncher`, a `DesignerHostLauncher` that checks the machine before the host starts and sets up the child's
   environment (GTK's native library paths).
@@ -225,6 +225,29 @@ integration suite has been run through the new bindings.
   host's indicator and passes the plan to `design/add-element`); `design/plan-source-drop` (toolbox drops onto the
   source pane); `DesignerCapabilities.ControlConcepts` (type to shared concept, so Toolbox categories and Outline glyphs
   need no IDE-side mapper). The generic view also duplicates, and treats a non-designable root as a wrapper.
+
+### The UI thread never waits for the design host (2026-12-23)
+
+Loads, edits, undo steps and clipboard commands of `ContributedDesignerViewContent` run one after another in its
+`DesignerOperationQueue`; the UI stays free meanwhile. The rules are those of the WPF designer (see `wpf-designer.md`), with these
+points of its own:
+
+- `EditAsync` is the one way to make an edit. In its turn it takes over the file, calls the host, takes the new text, brings the
+  code behind in step, and then shows the result. What depends on the design (bounds, selection, `state.Version`) belongs inside
+  the callback, because an earlier edit can change it.
+- A save writes the text that the last edit or load left, and asks the host for nothing. When the host failed before it returned
+  that text, saving throws instead of writing an older one.
+- `LoadInternal` returns at once. A later failure is shown with `ReportLoadError`, which also keeps the file's data for a save.
+- The Properties grid is synchronous: a row shows the new value at once and the old one again when the host refuses it. While the
+  user types in another row, the pad is bound again only when that row loses the focus.
+- `DesignerCodeBehindProvider` and its context are asynchronous (`TryBindEventAsync`, `DocumentChangedAsync`, `InvokeHostAsync`),
+  and so are the view's members that a designer's own DevFlow actions call. An add-in built for the older members must be updated
+  and rebuilt. Actions await `WhenIdleAsync` before they read a result.
+- `IToolboxSourceDropHandler` and `IToolboxDropTarget` are asynchronous too. When the source changes while the host plans the
+  drop, the drop is planned again.
+
+`od.designer.set-property-then` edits and does the next step (`undo`, `save`, `close`) in one UI turn, to test what comes before
+the answer.
 
 ### GTK 4 port (step 1 of the migration)
 

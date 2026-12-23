@@ -348,9 +348,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		{
 			if (ToolboxDropHandler(e.Data) != null) {
 				XamlDropLog("Drop", (TextArea)sender, e);
-				var dropOffset = GetDropOffset((TextArea)sender, e);
-				var dropped = ((IToolboxDropTarget)this).DropToolboxItem(e.Data, dropOffset);
-				XamlDropLog($"Dropped offset={dropOffset} inserted={dropped}", (TextArea)sender, e);
+				_ = ((IToolboxDropTarget)this).DropToolboxItemAsync(e.Data, GetDropOffset((TextArea)sender, e));
 				// Handled even when the designer refused the spot: falling through would let
 				// AvalonEdit insert the dragged type name as plain text.
 				e.Handled = true;
@@ -416,18 +414,28 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				: codeEditor.Document.TextLength;
 		}
 
-		bool IToolboxDropTarget.DropToolboxItem(IDataObject data, int offset)
+		async System.Threading.Tasks.Task<bool> IToolboxDropTarget.DropToolboxItemAsync(IDataObject data, int offset)
 		{
 			if (ToolboxDropHandler(data) is not { } handler)
 				return false;
-			// The designer plans against this editor's text, not its own copy, so an edit typed here
-			// and not yet handed to the designer is neither lost nor overwritten.
-			var edit = handler.PlanToolboxDrop(data, codeEditor.Document.Text, Math.Max(0, Math.Min(offset, codeEditor.Document.TextLength)));
-			if (edit == null)
-				return false;
-			codeEditor.Document.Replace(edit.Offset, edit.RemovalLength, edit.Text);
-			codeEditor.PrimaryTextEditor.CaretOffset = Math.Min(edit.CaretOffset, codeEditor.Document.TextLength);
-			return true;
+			var document = codeEditor.Document;
+			// Follows the drop point through what is typed while the designer plans.
+			var anchor = document.CreateAnchor(Math.Max(0, Math.Min(offset, document.TextLength)));
+			anchor.SurviveDeletion = true;
+			for (var attempt = 0; attempt < 3; attempt++) {
+				// The designer plans against this editor's text, not its own copy, so an edit typed here
+				// and not yet handed to the designer is neither lost nor overwritten.
+				var planned = document.Version;
+				var edit = await handler.PlanToolboxDropAsync(data, document.Text, anchor.Offset);
+				if (edit == null || IsDisposed || !ReferenceEquals(codeEditor.Document, document))
+					return false;
+				if (planned.CompareAge(document.Version) != 0)
+					continue;
+				document.Replace(edit.Offset, edit.RemovalLength, edit.Text);
+				codeEditor.PrimaryTextEditor.CaretOffset = Math.Min(edit.CaretOffset, document.TextLength);
+				return true;
+			}
+			return false;
 		}
 
 		object IToolsHost.ToolsContent {

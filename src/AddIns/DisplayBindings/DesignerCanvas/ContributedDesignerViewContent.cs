@@ -29,7 +29,7 @@ using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.SharpDevelop.Designer.Surface;
 
-public sealed class ContributedDesignerViewContent : AbstractViewContentHandlingLoadErrors, IOutlineContentHost, IToolsHost, IHasPropertyContainer, IUndoHandler, IFilterableToolbox, IToolboxSourceDropHandler
+public sealed class ContributedDesignerViewContent : AbstractViewContentHandlingLoadErrors, IOutlineContentHost, IToolsHost, IHasPropertyContainer, IUndoHandler, IFilterableToolbox, IToolboxSourceDropHandler, IPendingEdits
 {
 	readonly ContributedDesignerDescriptor descriptor;
 	readonly OpenedFile designedFile;
@@ -46,7 +46,25 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	ContributedDesignerHostClient? host;
 	DesignerSessionState state = new();
 	DesignerElementNode? selected;
-	string loadedText = "";
+	// What the source view handed over or a save wrote last.
+	string? loadedText = "";
+	// The document as the last edit left it, or why its text is missing.
+	string documentText = "";
+	string? missingTextError;
+	// The host orders nothing itself, and an edit is made against the version the one before it led to. So everything runs one
+	// after another in this queue, on the dispatcher, which stays free meanwhile.
+	readonly DesignerOperationQueue operations = new();
+	readonly DesignerElementTracker elements = new();
+	string? failedEdit;
+	// Raised by every new source text; answers for the older one are dropped.
+	int loadGeneration;
+	bool loading;
+	// Counts what the user chose, not what an edit selects.
+	int selectionRevision;
+	DesignerElementReference[] chosenSelection = Array.Empty<DesignerElementReference>();
+	// Copies whose snippets are not on the clipboard yet: a paste asked for now runs after them.
+	int copying;
+	TextBox? typingIn;
 	// The host's verbs for the single selected element, refreshed after every selection or document change.
 	DesignerVerbInfo[] verbs = Array.Empty<DesignerVerbInfo>();
 	string[] verbsElementIds = Array.Empty<string>();
@@ -57,6 +75,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	string toolboxScope = "";
 	// The host's drop plan for the toolbox item being dragged, and the indicator drawn from it.
 	DesignerDropTarget? dropPlan;
+	long dropPlanVersion;
 	(string Type, double X, double Y)? dropPlanKey;
 	long dropPlanRequest;
 	readonly Border dropIndicator = new() {
@@ -75,6 +94,8 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	string? codeBehindNotice;
 	readonly List<DesignerEventInfo> mergedEvents = new();
 	long verbsRequest;
+	Task verbsRefresh = Task.CompletedTask;
+	long verbsVersion;
 	bool verbsUnsupported;
 	// A late frame is of the version the Properties pad already shows. Binding the pad again would replace the row the
 	// user has started to type in.
@@ -94,14 +115,15 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		mapper = new HostControlMapper(descriptor.Title);
 		outline.IconMapper = mapper;
 		tools = new DesignerToolboxScope(this, mapper);
-		tools.ItemInvoked += (_, item) => Add(item);
+		tools.ItemInvoked += (_, item) => _ = AddAsync(item);
 		selection = new DesignerSelectionController(node => Adapter(node),
 			nodes => new DesignerMultiPropertyAdapter(nodes.Select(node => (object)Adapter(node))));
 		selection.SelectionChanged += (_, _) => { UpdateResizeHandles(); _ = RefreshVerbsAsync(); };
-		commands.RegisterStandardAsync(() => host?.IsAlive == true && state.CanUndo, UndoCoreAsync,
-			() => host?.IsAlive == true && state.CanRedo, RedoCoreAsync,
-			() => selection.SelectedIds.Count > 0 && host?.IsAlive == true, DeleteSelectedCoreAsync);
-		pads = new DesignerPadController(selection, outline.SetRoots, value => { if (!applyingFrame) properties.SelectedObject = value!; }, outline.SelectNodeById,
+		// Undo and Redo also while an edit is under way: the step waits for it, and then there is something to undo.
+		commands.RegisterStandard(() => host?.IsAlive == true && (state.CanUndo || operations.PendingEdits > 0), () => Start(StepAsync(undo: true)),
+			() => host?.IsAlive == true && (state.CanRedo || operations.PendingEdits > 0), () => Start(StepAsync(undo: false)),
+			() => selection.SelectedIds.Count > 0 && host?.IsAlive == true, () => Start(DeleteElementsAsync()));
+		pads = new DesignerPadController(selection, outline.SetRoots, value => { if (!applyingFrame) ShowProperties(value); }, outline.SelectNodeById,
 			node => { selected = node; canvasController?.RestoreSelection(selection.SelectedIds); if (node == null) outline.ClearSelection(); });
 		canvasController = new DesignSurfaceController(canvas, DesignSurfaceKeying.Id);
 		ConfigureCanvas();
@@ -112,7 +134,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		Grid.SetRow(diagnostic, 1);
 		grid.Children.Add(diagnostic);
 		UserContent = grid;
-		outline.SelectionCommitted += (_, _) => pads.CommitOutlineSelection(outline.SelectedNode?.Id);
+		outline.SelectionCommitted += (_, _) => { if (pads.CommitOutlineSelection(outline.SelectedNode?.Id)) MarkChosenSelection(); };
 		grid.CommandBindings.Add(new CommandBinding(ApplicationCommands.Undo, (_, _) => Undo(), (_, e) => e.CanExecute = commands.CanExecute(DesignerCommandNames.Undo)));
 		grid.CommandBindings.Add(new CommandBinding(ApplicationCommands.Redo, (_, _) => Redo(), (_, e) => e.CanExecute = commands.CanExecute(DesignerCommandNames.Redo)));
 		grid.CommandBindings.Add(new CommandBinding(ApplicationCommands.Delete, (_, _) => DeleteSelected(), (_, e) => e.CanExecute = commands.CanExecute(DesignerCommandNames.Delete)));
@@ -142,33 +164,38 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	public string HostRuntime => host?.Runtime ?? "";
 	public IReadOnlyList<DesignerToolboxItemInfo> ToolboxItems => (IReadOnlyList<DesignerToolboxItemInfo>?)state.Toolbox ?? host?.Toolbox ?? Array.Empty<DesignerToolboxItemInfo>();
 
-	public bool SelectElement(string id) => SelectById(id);
-	public bool SetElementProperty(string id, string name, string value) => SetProperty(id, name, value);
-	public bool ResetElementProperty(string id, string name) => ResetProperty(id, name);
+	public bool SelectElement(string id) => Chosen(SelectById(id));
+	public Task<bool> SetElementPropertyAsync(string id, string name, string value) => SetPropertyAsync(elements.Take(id), name, value);
+	public Task<bool> ResetElementPropertyAsync(string id, string name) => ResetPropertyAsync(elements.Take(id), name);
 
-	public bool AddByType(string typeName)
-		=> ToolboxItems.FirstOrDefault(item => item.TypeName == typeName || item.Name == typeName) is { } item && Add(item);
+	public async Task<bool> AddByTypeAsync(string typeName)
+		=> ToolboxItems.FirstOrDefault(item => item.TypeName == typeName || item.Name == typeName) is { } item && await AddAsync(item);
 
 	/// <summary>Lists the selected element's verbs afresh, then runs the one with this text.</summary>
 	public async Task<bool> InvokeVerbByTextAsync(string text)
 	{
 		await RefreshVerbsAsync().ConfigureAwait(true);
 		var verb = verbs.FirstOrDefault(v => string.Equals(v.Text.Replace("&", ""), text, StringComparison.OrdinalIgnoreCase));
-		return verb != null && InvokeVerb(VerbCommandPrefix + verb.Index.ToString(System.Globalization.CultureInfo.InvariantCulture));
+		return verb != null && await InvokeVerbAsync(VerbCommandPrefix + verb.Index.ToString(System.Globalization.CultureInfo.InvariantCulture));
 	}
 
-	public bool RequestTheme(string theme)
-		=> host != null && state.Accepted && Mutate(() => host.SetThemeAsync(state.Version, theme).GetAwaiter().GetResult(), edit: false);
+	public Task<bool> RequestThemeAsync(string theme)
+		=> EditAsync(async target => state.Accepted ? await target.SetThemeAsync(state.Version, theme) : null, edit: false);
 
 	/// <summary>Replaces the host process of this designer's pool, as a crash would, and reopens its documents.</summary>
 	public async Task<bool> RestartHostAsync()
 	{
-		if (host == null) return false;
-		var recovered = await host.RestartPoolAsync().ConfigureAwait(true);
-		state = recovered;
-		Rebuild();
+		// In its turn: an edit under way must not lose its host.
+		var restarted = await operations.Run(async () => {
+			if (host == null || disposed) return false;
+			var recovered = await host.RestartPoolAsync();
+			if (disposed) return false;
+			state = recovered;
+			Rebuild();
+			return state.Accepted;
+		});
 		await RefreshVerbsAsync().ConfigureAwait(true);
-		return state.Accepted;
+		return restarted;
 	}
 
 	/// <summary>Kills the host process, as a crash would: the client recovers every document the host served on its own
@@ -184,7 +211,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	public string RootId => DrawnRoot?.Id ?? "";
 	public string[] ElementIds => state.Tree == null ? Array.Empty<string>() : Flatten(state.Tree).Where(n => n.IsDesignable).Select(n => n.Id).ToArray();
 	public DesignerElementNode? FindById(string id) => selection.Find(id);
-	public bool SelectElements(IEnumerable<string> ids) => SelectByIds(ids);
+	public bool SelectElements(IEnumerable<string> ids) => Chosen(SelectByIds(ids));
 	public string[] Diagnostics => state.Diagnostics.Select(d => d.Message).ToArray();
 	public string LoadError => HasLoadError && Control is ContentPresenter { Content: TextBox error } ? error.Text : "";
 	public string DesignTheme => state.DesignTheme ?? "";
@@ -223,47 +250,63 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	public FrameworkElement? ToolboxRow(string type, out string error) => tools.SettledRow(type, out error);
 	public bool IsToolboxType(string? type) => type != null && ToolboxItems.Any(item => item.TypeName == type);
 
-	public Task<bool> UndoAsync() => commands.ExecuteAsync(DesignerCommandNames.Undo);
-	public Task<bool> RedoAsync() => commands.ExecuteAsync(DesignerCommandNames.Redo);
-	public Task<bool> DeleteSelectedAsync() => commands.ExecuteAsync(DesignerCommandNames.Delete);
+	/// <summary>Completes when the document has loaded, everything asked for so far has ended and the context menu shows the
+	/// commands for the result. Never fails.</summary>
+	public async Task WhenIdleAsync()
+	{
+		await operations.WhenIdle();
+		// A newer request replaces the one that is waited for.
+		while (!verbsRefresh.IsCompleted)
+			await verbsRefresh;
+	}
 
-	/// <summary>Runs a context-menu edit command on the selection: copy, cut, paste, paste-here, duplicate or a move.
-	/// The delete of a cut is only started, as from the menu: waiting for it here would block the dispatcher it completes on.</summary>
-	public bool RunEditCommand(string command) => command switch {
-		"copy" => CopySelection(),
-		"cut" => CopySelection() && DeleteSelected(),
-		"paste" => PasteIntoSelection(),
-		"paste-here" => PasteHere(),
-		"duplicate" => DuplicateSelection(),
-		_ when DesignerStandardCommands.IsMoveCommand(command) => MoveSelected(command),
-		_ => false,
+	public Task<bool> UndoAsync() => commands.CanExecute(DesignerCommandNames.Undo) ? StepAsync(undo: true) : Task.FromResult(false);
+	public Task<bool> RedoAsync() => commands.CanExecute(DesignerCommandNames.Redo) ? StepAsync(undo: false) : Task.FromResult(false);
+	public Task<bool> DeleteSelectedAsync() => commands.CanExecute(DesignerCommandNames.Delete) ? DeleteElementsAsync() : Task.FromResult(false);
+
+	/// <summary>Runs a context-menu edit command on the selection: copy, cut, paste, paste-here, duplicate or a move.</summary>
+	public Task<bool> RunEditCommandAsync(string command) => command switch {
+		"copy" => CopySelectionAsync(),
+		"cut" => CutSelectionAsync(),
+		"paste" => PasteIntoSelectionAsync(),
+		"paste-here" => canvas.ContextMenuDesignPoint is { } point ? PasteHereAtAsync(point.X, point.Y) : Task.FromResult(false),
+		"duplicate" => DuplicateSelectionAsync(),
+		_ when DesignerStandardCommands.IsMoveCommand(command) => ReorderSelectedAsync(id =>
+			DesignerStandardCommands.SiblingPosition(state.Tree, new[] { id }) is { } position ? DesignerStandardCommands.MoveDelta(command, position.Index, position.Count) : 0),
+		_ => Task.FromResult(false),
 	};
 
-	public bool ReorderSelection(int delta) => ReorderSelected(delta);
+	public Task<bool> ReorderSelectionAsync(int delta) => ReorderSelectedAsync(_ => delta);
 
 	/// <summary>Moves an absolutely laid out element (a Canvas child, say) by design units, through the same bounds edit a
 	/// committed pointer drag makes.</summary>
-	public bool MoveElement(string id, double dx, double dy)
-		=> AbsoluteElement(id) is { } node && double.IsFinite(dx) && double.IsFinite(dy)
-			&& CommitCanvasDrag(Drag(node, node.X + dx, node.Y + dy, node.Width, node.Height));
-
-	/// <summary>An arrow key moves the selected elements where their containers lay them out absolutely. If a container
-	/// decides the position of one of them, none moves.</summary>
-	bool NudgeSelected(double dx, double dy) => MoveElements(selection.SelectedIds, dx, dy);
+	public Task<bool> MoveElementAsync(string id, double dx, double dy) => MoveElementsAsync(new[] { id }, dx, dy);
 
 	/// <summary>Moves absolutely laid out elements by the same distance, as one undo step. An element inside another one of
-	/// the list moves with it.</summary>
-	bool MoveElements(IReadOnlyList<string> ids, double dx, double dy)
+	/// the list moves with it. If a container decides the position of one of them, none moves.</summary>
+	Task<bool> MoveElementsAsync(IReadOnlyList<string> ids, double dx, double dy)
 	{
-		if (state.Tree == null || host == null || !double.IsFinite(dx) || !double.IsFinite(dy)) return false;
+		var moved = ids.Select(elements.Take).ToArray();
+		return EditAsync(target => MoveAsync(target, moved.Select(IdOf).ToArray(), dx, dy));
+	}
+
+	/// <summary>An arrow key moves the selected elements where their containers lay them out absolutely.</summary>
+	Task<bool> NudgeSelectedAsync(double dx, double dy)
+	{
+		var chosen = TakeSelection();
+		return EditAsync(target => MoveAsync(target, SelectionNow(chosen), dx, dy));
+	}
+
+	async Task<DesignerSessionState?> MoveAsync(ContributedDesignerHostClient target, IReadOnlyList<string> ids, double dx, double dy)
+	{
+		if (state.Tree == null || !double.IsFinite(dx) || !double.IsFinite(dy)) return null;
 		var moves = new List<(DesignerElementNode Node, DesignerElementNode Parent)>();
-		if (!Collect(state.Tree, null) || moves.Count == 0) return false;
-		if (moves.Count == 1) return MoveElement(moves[0].Node.Id, dx, dy);
-		var edits = moves.Select(move => new DesignerBoundsEdit {
+		if (!Collect(state.Tree, null) || moves.Count == 0) return null;
+		if (moves.Count == 1)
+			return await target.SetBoundsAsync(state.Version, moves[0].Node.Id, moves[0].Node.X + dx - moves[0].Parent.X, moves[0].Node.Y + dy - moves[0].Parent.Y, -1, -1);
+		return await target.SetBoundsBatchAsync(state.Version, moves.Select(move => new DesignerBoundsEdit {
 			ElementId = move.Node.Id, X = move.Node.X + dx - move.Parent.X, Y = move.Node.Y + dy - move.Parent.Y, Width = -1, Height = -1,
-		}).ToArray();
-		return Mutate(() => host.SetBoundsBatchAsync(state.Version, edits).GetAwaiter().GetResult()
-			?? throw new NotSupportedException("This designer cannot move several elements at once."));
+		}).ToArray()) ?? throw new NotSupportedException("This designer cannot move several elements at once.");
 
 		bool Collect(DesignerElementNode node, DesignerElementNode? parent)
 		{
@@ -275,9 +318,9 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	}
 
 	/// <summary>Resizes an absolutely laid out element, through the same bounds edit a committed resize makes.</summary>
-	public bool ResizeElement(string id, double width, double height)
+	public async Task<bool> ResizeElementAsync(string id, double width, double height)
 		=> AbsoluteElement(id) is { } node && double.IsFinite(width) && double.IsFinite(height) && width > 0 && height > 0
-			&& CommitCanvasDrag(Drag(node, node.X, node.Y, width, height));
+			&& await CommitCanvasDragAsync(Drag(node, node.X, node.Y, width, height));
 
 	DesignerElementNode? AbsoluteElement(string id)
 		=> state.Tree == null ? null : Flatten(state.Tree).FirstOrDefault(n => n.Id == id && n.LayoutMode == DesignerLayoutMode.Absolute);
@@ -304,21 +347,15 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 
 	/// <summary>Moves <paramref name="sourceId"/> to <paramref name="targetId"/>'s place among their siblings, as a
 	/// pointer drag between them does.</summary>
-	public bool ReorderTo(string sourceId, string targetId)
-	{
-		if (state.Tree == null || FindById(sourceId) is not { } source || FindById(targetId) is not { } target) return false;
-		var delta = DesignerStandardCommands.ReorderDelta(state.Tree, source, target);
-		if (delta == 0) return false;
-		Select(source);
-		return ReorderSelected(delta);
-	}
+	public async Task<bool> ReorderToAsync(string sourceId, string targetId)
+		=> FindById(sourceId) != null && FindById(targetId) != null && await ReorderBetweenAsync(elements.Take(sourceId), elements.Take(targetId));
 
 	public IReadOnlyList<(string Header, string Command, bool Enabled)> DescribeContextCommands() => canvas.DescribeContextCommands();
 	public DesignerSurfaceGeometry SurfaceGeometry() => canvasController.SurfaceGeometry();
 
 	/// <summary>Selects the element under a design point.</summary>
 	public bool HitTest(double x, double y)
-		=> state.Tree != null && NodeAt(state.Tree, new Point(x, y)) is { } hit && SelectById(hit.Id);
+		=> state.Tree != null && NodeAt(state.Tree, new Point(x, y)) is { } hit && Chosen(SelectById(hit.Id));
 
 	/// <summary>A rendered element's bounds in screen coordinates (null when it has none, or nothing is rendered).</summary>
 	public Rect? ScreenBoundsOf(string id)
@@ -328,37 +365,36 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	}
 
 	/// <summary>The host's plan for dropping <paramref name="typeName"/> at a design point, as dragging over it asks.</summary>
-	public DesignerDropTarget? PlanDropAt(string typeName, double x, double y)
-		=> host == null || !state.Accepted ? null : host.PlanDropAsync(state.Version, typeName, x, y).GetAwaiter().GetResult();
+	public Task<DesignerDropTarget?> PlanDropAtAsync(string typeName, double x, double y)
+		=> operations.Run(async () => host == null || disposed || !state.Accepted ? null : await host.PlanDropAsync(state.Version, typeName, x, y));
 
 	/// <summary>Drops a toolbox item at a design point through the planned insertion a real drop performs.</summary>
-	public bool DropAt(string typeName, double x, double y)
-	{
-		if (ToolboxItems.FirstOrDefault(item => item.TypeName == typeName) is not { } item) return false;
-		var plan = PlanDropAt(typeName, x, y);
-		if (plan != null && !string.IsNullOrEmpty(plan.ContainerId)) return AddTo(plan.ContainerId, item, x, y, plan);
-		if (state.Tree != null && NodeAt(state.Tree, new Point(x, y)) is { } over) Select(over);
-		return Add(item);
-	}
+	public async Task<bool> DropAtAsync(string typeName, double x, double y)
+		=> ToolboxItems.FirstOrDefault(item => item.TypeName == typeName) is { } item && await DropAsync(item, x, y, null);
+
+	/// <summary>Adds a dropped item where the host plans it, asking again when <paramref name="plan"/> is for an older document.</summary>
+	Task<bool> DropAsync(DesignerToolboxItemInfo item, double x, double y, (DesignerDropTarget Target, long Version)? plan)
+		=> AddToAsync(async target => {
+			var planned = plan is { } shown && shown.Version == state.Version ? shown.Target : await target.PlanDropAsync(state.Version, item.TypeName, x, y);
+			if (planned != null && !string.IsNullOrEmpty(planned.ContainerId))
+				return await target.AddElementAsync(state.Version, planned.ContainerId, item, "", x, y, planned);
+			var over = state.Tree == null ? null : NodeAt(state.Tree, new Point(x, y));
+			return await target.AddElementAsync(state.Version, ContainerFor(over ?? selected).Id, item, "", -1, -1);
+		});
 
 	/// <summary>Binds (or clears) an event of an element through the same path as the Events pad.</summary>
-	public bool SetElementEvent(string id, string eventName, string handler) => SetEvent(id, eventName, handler);
+	public Task<bool> SetElementEventAsync(string id, string eventName, string handler) => SetEventAsync(elements.Take(id), eventName, handler);
 
 	/// <summary>Reads something from the host with one of its own methods; the session and document ids are added.</summary>
-	public T? QueryHost<T>(string method, IReadOnlyDictionary<string, object?> arguments)
-		=> host == null ? default : host.InvokeHostAsync<T>(method, arguments).GetAwaiter().GetResult();
+	public Task<T?> QueryHostAsync<T>(string method, IReadOnlyDictionary<string, object?> arguments)
+		=> operations.Run(async () => host == null || disposed ? default : (T?)await host.InvokeHostAsync<T>(method, arguments));
 
 	/// <summary>Edits the document with one of the host's own methods, which takes <c>baseVersion</c> (added here) and
 	/// answers a session state: an accepted edit is one undo step, like any other. An element the host reports created
 	/// is selected.</summary>
-	public bool MutateHost(string method, IReadOnlyDictionary<string, object?> arguments)
-	{
-		if (host == null) return false;
-		var withVersion = new Dictionary<string, object?>(arguments) { ["baseVersion"] = state.Version };
-		if (!Mutate(() => host.InvokeHostAsync<DesignerSessionState>(method, withVersion).GetAwaiter().GetResult())) return false;
-		if (state.CreatedElementId is { } created) SelectById(created);
-		return true;
-	}
+	public Task<bool> MutateHostAsync(string method, IReadOnlyDictionary<string, object?> arguments)
+		=> EditAsync(async target => await target.InvokeHostAsync<DesignerSessionState>(method, new Dictionary<string, object?>(arguments) { ["baseVersion"] = state.Version }),
+			movesElements: true, select: () => { if (state.CreatedElementId is { } created) SelectById(created); });
 
 	/// <summary>Draws the current document again without changing its history.</summary>
 	public void RefreshDesign() => QueueRender();
@@ -391,96 +427,115 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	int IFilterableToolbox.VisibleItemCount => tools.VisibleItemCount;
 	string IFilterableToolbox.FilterText => tools.FilterText;
 
-	public void Undo() => _ = ExecuteStandardCommandAsync(DesignerCommandNames.Undo);
-	public void Redo() => _ = ExecuteStandardCommandAsync(DesignerCommandNames.Redo);
-	public bool DeleteSelected()
+	public void Undo() => commands.Execute(DesignerCommandNames.Undo);
+	public void Redo() => commands.Execute(DesignerCommandNames.Redo);
+	public bool DeleteSelected() => commands.Execute(DesignerCommandNames.Delete);
+
+	/// <summary>Leaves an edit to the queue: a failure is shown where it happens.</summary>
+	static bool Start(Task<bool> edit)
 	{
-		var accepted = commands.CanExecute(DesignerCommandNames.Delete);
-		if (accepted) _ = ExecuteStandardCommandAsync(DesignerCommandNames.Delete);
-		return accepted;
+		_ = edit;
+		return true;
 	}
 
 	#region Editing
 
-	public bool Add(DesignerToolboxItemInfo item)
+	Task<bool> AddAsync(DesignerToolboxItemInfo item)
+		=> AddToAsync(target => target.AddElementAsync(state.Version, ContainerFor(selected).Id, item, "", -1, -1));
+
+	/// <summary>The container a new element goes to when no drop plan names one; inside a turn of the queue.</summary>
+	DesignerElementNode ContainerFor(DesignerElementNode? node)
+		=> (node != null ? NearestContainer(node) : null) ?? Flatten(state.Tree!).FirstOrDefault(IsContainer) ?? state.Tree!;
+
+	/// <summary>Adds an element and selects it. False when the host accepted the edit but no new element appeared.</summary>
+	async Task<bool> AddToAsync(Func<ContributedDesignerHostClient, Task<DesignerSessionState>> add)
 	{
-		if (host == null || state.Tree == null) return false;
-		var parent = (selected != null ? NearestContainer(selected) : null) ?? Flatten(state.Tree).FirstOrDefault(IsContainer) ?? state.Tree;
-		var before = Flatten(state.Tree).Select(n => n.Id).ToHashSet(StringComparer.Ordinal);
-		return AddTo(parent.Id, item, -1, -1, null, before);
+		HashSet<string> before = new(StringComparer.Ordinal);
+		DesignerElementNode? added = null;
+		var accepted = await EditAsync(async target => {
+			if (state.Tree == null) return null;
+			before = Flatten(state.Tree).Select(n => n.Id).ToHashSet(StringComparer.Ordinal);
+			return await add(target);
+		}, movesElements: true, accepted: () => added = (state.CreatedElementId is { } created ? selection.Find(created) : null)
+			?? (state.Tree == null ? null : Flatten(state.Tree).FirstOrDefault(n => !before.Contains(n.Id))),
+			select: () => { if (added != null) Select(added); });
+		return accepted && added != null;
 	}
 
-	/// <summary>Adds <paramref name="item"/> to <paramref name="parentId"/>; a drop passes its design point and the
-	/// host's plan for it, a toolbox click passes (-1, -1) to append.</summary>
-	bool AddTo(string parentId, DesignerToolboxItemInfo item, double x, double y, DesignerDropTarget? target, HashSet<string>? before = null)
+	ContributedDesignerPropertyAdapter Adapter(DesignerElementNode node)
 	{
-		if (host == null || state.Tree == null) return false;
-		before ??= Flatten(state.Tree).Select(n => n.Id).ToHashSet(StringComparer.Ordinal);
-		if (!Mutate(() => host.AddElementAsync(state.Version, parentId, item, "", x, y, target).GetAwaiter().GetResult())) return false;
-		var added = state.CreatedElementId is { } created ? selection.Find(created) : null;
-		added ??= state.Tree == null ? null : Flatten(state.Tree).FirstOrDefault(n => !before.Contains(n.Id));
-		if (added != null) Select(added);
-		return added != null;
+		// The pad keeps this adapter while edits change the document: it means the element, not whatever has its id later.
+		var element = elements.Take(node.Id);
+		return new(node,
+			(name, value) => SetPropertyAsync(element, name, value),
+			(name, handler) => SetEventAsync(element, name, handler),
+			name => ResetPropertyAsync(element, name),
+			(name, items) => EditAsync(async target => await target.SetItemsAsync(state.Version, IdOf(element), items, name)),
+			handler => _ = GoToHandlerAsync(handler),
+			name => host?.ListSuggestionsAsync(node.Id, name) ?? Task.FromResult<IReadOnlyList<string>>(Array.Empty<string>()),
+			() => { if (!disposed) ShowProperties(NewPropertyObject()); });
 	}
-
-	ContributedDesignerPropertyAdapter Adapter(DesignerElementNode node) => new(node,
-		(name, value) => SetProperty(node.Id, name, value),
-		(name, handler) => SetEvent(node.Id, name, handler),
-		name => ResetProperty(node.Id, name),
-		(name, items) => host != null && Mutate(() => host.SetItemsAsync(state.Version, node.Id, items, name).GetAwaiter().GetResult()) && selection.Find(node.Id) != null,
-		handler => NotifyCodeBehind(DesignerCodeBehindChange.EventBound, handler),
-		name => host?.ListSuggestionsAsync(node.Id, name) ?? Task.FromResult<IReadOnlyList<string>>(Array.Empty<string>()));
 
 	/// <summary>Sets a property; "$id" is the element's identity (a rename), so the renamed element stays selected.</summary>
-	bool SetProperty(string id, string name, string value)
-	{
-		if (host == null || !Mutate(() => host.SetPropertyAsync(state.Version, id, name, value).GetAwaiter().GetResult())) return false;
-		return name == "$id" ? SelectById(value) : selection.Find(id) != null;
-	}
+	Task<bool> SetPropertyAsync(DesignerElementReference element, string name, string value)
+		=> EditAsync(async target => await target.SetPropertyAsync(state.Version, IdOf(element), name, value),
+			select: name == "$id" ? () => SelectById(value) : null);
 
-	bool ResetProperty(string id, string name)
-		=> host != null && Mutate(() => host.ResetPropertyAsync(state.Version, id, name).GetAwaiter().GetResult()) && selection.Find(id) != null;
+	Task<bool> ResetPropertyAsync(DesignerElementReference element, string name)
+		=> EditAsync(async target => await target.ResetPropertyAsync(state.Version, IdOf(element), name));
 
 	/// <summary>Binds (or, with an empty handler, clears) an event. A code-behind provider may bind it itself; otherwise
 	/// the host writes it into the document and the provider then brings the handler code in step.</summary>
-	bool SetEvent(string id, string name, string handler)
+	async Task<bool> SetEventAsync(DesignerElementReference element, string name, string handler)
 	{
-		if (host == null) return false;
-		if (codeBehind != null && selection.Find(id) is { } element) {
-			bool handled;
-			try { handled = codeBehind.TryBindEvent(NewCodeBehindContext(null), element, name, handler); }
-			catch (Exception exception) { diagnostic.Text = exception.GetBaseException().Message; return false; }
-			if (handled) { Rebuild(); return true; }
-		}
-		var bound = string.IsNullOrEmpty(handler) ? null : handler;
-		return Mutate(() => host.SetEventAsync(state.Version, id, name, handler).GetAwaiter().GetResult(), boundHandler: bound) && selection.Find(id) != null;
+		var handled = false;
+		var accepted = await EditAsync(async target => {
+			var id = IdOf(element);
+			if (codeBehind != null && missingTextError == null && selection.Find(id) is { } node
+				&& await codeBehind.TryBindEventAsync(NewCodeBehindContext(null), node, name, handler)) {
+				handled = true;
+				if (!disposed) Rebuild();
+				return null;
+			}
+			return await target.SetEventAsync(state.Version, id, name, handler);
+		}, boundHandler: string.IsNullOrEmpty(handler) ? null : handler);
+		return accepted || handled;
 	}
+
+	/// <summary>Goes to the handler an event already has.</summary>
+	Task<bool> GoToHandlerAsync(string handler)
+		=> operations.Run(async () => { await NotifyCodeBehindAsync(DesignerCodeBehindChange.EventBound, handler); return true; });
 
 	CodeBehindContext NewCodeBehindContext(string? boundHandler) => new(this, boundHandler);
 
-	// The host's text for the current version, asked once per version: every rebuild reads it for the provider.
-	(long Version, string Text)? currentText;
-
-	string CurrentText()
+	/// <summary>Takes the text the host holds now, inside a turn. Until it is here, a save says that the text is missing.</summary>
+	async Task TakeTextAsync(ContributedDesignerHostClient target)
 	{
-		if (host == null) return loadedText;
-		if (currentText is { } cached && cached.Version == state.Version) return cached.Text;
-		var text = host.CurrentTextOrRecovery(state.Version, loadedText);
-		currentText = (state.Version, text);
-		return text;
+		missingTextError = "The design host has not returned it.";
+		var generation = loadGeneration;
+		try {
+			// No fallback: an older text must not pass for this one.
+			var text = await target.GetCurrentTextOrRecoveryAsync(state.Version, null!) ?? throw new InvalidOperationException("The design host returned no text.");
+			if (generation != loadGeneration) return;
+			documentText = text;
+			missingTextError = null;
+		} catch (Exception exception) when (generation == loadGeneration) {
+			missingTextError = exception.GetBaseException().Message;
+			throw;
+		}
 	}
 
 	/// <summary>Runs the provider after a change; a failure is reported, never thrown into the edit that caused it.</summary>
-	void NotifyCodeBehind(DesignerCodeBehindChange change, string? boundHandler = null)
+	async Task NotifyCodeBehindAsync(DesignerCodeBehindChange change, string? boundHandler = null)
 	{
-		if (codeBehind == null || host?.IsAlive != true) return;
+		if (codeBehind == null || host?.IsAlive != true || missingTextError != null) return;
 		var context = NewCodeBehindContext(boundHandler);
-		try { codeBehind.DocumentChanged(context, change); }
+		try { await codeBehind.DocumentChangedAsync(context, change); }
 		catch (Exception exception) {
 			AddInLog.Log.Warn($"Designer {descriptor.Id}: code-behind update failed: {exception}");
 			context.Report("The code behind could not be updated: " + exception.GetBaseException().Message);
 		}
-		if (context.Reported) diagnostic.Text = Status + Environment.NewLine + codeBehindNotice;
+		if (context.Reported && !disposed) diagnostic.Text = Status + Environment.NewLine + codeBehindNotice;
 	}
 
 	/// <summary>Copies the handlers the provider binds outside the document into the tree the pads show.</summary>
@@ -488,7 +543,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	{
 		foreach (var merged in mergedEvents) merged.Handler = "";
 		mergedEvents.Clear();
-		if (codeBehind == null || state.Tree == null || host?.IsAlive != true) return;
+		if (codeBehind == null || state.Tree == null || host?.IsAlive != true || missingTextError != null) return;
 		try {
 			var nodes = Flatten(state.Tree).ToDictionary(n => n.Id, StringComparer.Ordinal);
 			foreach (var (elementId, eventName, handler) in codeBehind.ReadBoundEvents(NewCodeBehindContext(null), state.Tree))
@@ -504,21 +559,21 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	sealed class CodeBehindContext : DesignerCodeBehindContext
 	{
 		readonly ContributedDesignerViewContent view;
-		string? text;
 
 		public CodeBehindContext(ContributedDesignerViewContent view, string? boundHandler)
 		{
 			this.view = view;
 			BoundHandler = boundHandler;
+			Text = view.documentText;
 		}
 
 		public bool Reported { get; private set; }
 		public override string FileName => view.designedFile.FileName.ToString();
-		public override string Text => text ??= view.CurrentText();
+		public override string Text { get; }
 		public override string? BoundHandler { get; }
 
-		public override T InvokeHost<T>(string method, IReadOnlyDictionary<string, object?> arguments)
-			=> (view.host ?? throw new InvalidOperationException("The design host is not running.")).InvokeHostAsync<T>(method, arguments).GetAwaiter().GetResult();
+		public override Task<T> InvokeHostAsync<T>(string method, IReadOnlyDictionary<string, object?> arguments)
+			=> (view.host ?? throw new InvalidOperationException("The design host is not running.")).InvokeHostAsync<T>(method, arguments);
 
 		public override void Report(string message)
 		{
@@ -552,16 +607,42 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	// The element type of the first copied element, so Paste Here can ask the host where such an element would go.
 	static string? clipboardType;
 
-	bool CopySelection()
+	async Task<bool> CopySelectionAsync()
 	{
 		if (host == null || selection.SelectedIds.Count == 0) return false;
-		var copied = host.CopyElementsAsync(state.Version, selection.SelectedIds.ToArray()).GetAwaiter().GetResult();
-		if (!copied.Accepted) { diagnostic.Text = copied.Error; return false; }
+		var chosen = TakeSelection();
+		var copied = false;
+		copying++;
+		try {
+			// Counts as an edit: closing the document must not lose the copy. It leaves the document as it is.
+			await EditAsync(async target => { await CopyToClipboardAsync(target, SelectionNow(chosen)); copied = true; return null; }, takeOver: false);
+		} finally {
+			copying--;
+		}
+		return copied;
+	}
+
+	/// <summary>Copies, then deletes, the selection. The delete is the one undo step.</summary>
+	Task<bool> CutSelectionAsync()
+	{
+		if (host == null || selection.SelectedIds.Count == 0) return Task.FromResult(false);
+		var chosen = TakeSelection();
+		return EditAsync(async target => {
+			var ids = SelectionNow(chosen);
+			await CopyToClipboardAsync(target, ids);
+			return await target.DeleteElementsAsync(state.Version, ids);
+		}, movesElements: true);
+	}
+
+	async Task CopyToClipboardAsync(ContributedDesignerHostClient target, string[] ids)
+	{
+		if (ids.Length == 0) throw new InvalidOperationException("Nothing is selected.");
+		var copied = await target.CopyElementsAsync(state.Version, ids);
+		if (!copied.Accepted) throw new InvalidOperationException(copied.Error);
 		clipboardSnippets = copied.Snippets.ToArray();
 		clipboardText = string.Join(Environment.NewLine, clipboardSnippets);
-		clipboardType = selection.Flatten().FirstOrDefault(node => node.Id == selection.SelectedIds.First())?.Type;
+		clipboardType = selection.Flatten().FirstOrDefault(node => node.Id == ids[0])?.Type;
 		try { Clipboard.SetText(clipboardText); } catch (Exception) { /* the designer's own copy still pastes */ }
-		return true;
 	}
 
 	static string[] ClipboardSnippets()
@@ -572,23 +653,25 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		return text.Length > 0 ? new[] { text } : Array.Empty<string>();
 	}
 
-	bool PasteIntoSelection()
+	Task<bool> PasteIntoSelectionAsync()
 	{
-		var target = selection.SelectedIds.FirstOrDefault() ?? state.Tree?.Id;
-		return target != null && Paste(target, ClipboardSnippets(), null);
+		var chosen = TakeSelection();
+		return PasteAsync(async target => (SelectionNow(chosen).FirstOrDefault() ?? state.Tree?.Id) is { } id && ClipboardSnippets() is { Length: > 0 } snippets
+			? await target.PasteElementsAsync(state.Version, id, snippets) : null);
 	}
-
-	bool PasteHere() => canvas.ContextMenuDesignPoint is { } point && PasteHereAt(point.X, point.Y);
 
 	/// <summary>Paste Here at a design point: where the host would put a dropped element of the copied type, else into
 	/// the element under the point.</summary>
-	public bool PasteHereAt(double x, double y)
-	{
-		if (state.Tree == null || ClipboardSnippets() is not { Length: > 0 } snippets) return false;
-		if (PlanPasteAt(snippets, x, y) is { } planned) return Paste(planned.TargetId, snippets, planned.AfterId);
-		var over = NodeAt(state.Tree, new Point(x, y));
-		return Paste(over?.Id ?? state.Tree.Id, snippets, null);
-	}
+	public Task<bool> PasteHereAtAsync(double x, double y)
+		=> PasteAsync(async target => {
+			if (state.Tree == null || ClipboardSnippets() is not { Length: > 0 } snippets) return null;
+			if (await PlanPasteAtAsync(target, snippets, x, y) is { } planned)
+				return await target.PasteElementsAsync(state.Version, planned.TargetId, snippets, planned.AfterId);
+			return await target.PasteElementsAsync(state.Version, (NodeAt(state.Tree, new Point(x, y)) ?? state.Tree).Id, snippets);
+		});
+
+	Task<bool> PasteAsync(Func<ContributedDesignerHostClient, Task<DesignerSessionState?>> paste)
+		=> EditAsync(paste, movesElements: true, select: () => { if (state.CreatedElementIds.Count > 0) SelectByIds(state.CreatedElementIds); });
 
 	/// <summary>Pass as a paste's <c>afterId</c> to insert before the container's first child (the GTK and MewUI
 	/// hosts take it; a host that does not know it finds no such child and appends).</summary>
@@ -598,10 +681,10 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	/// element of the copied type at that point, as the paste's target and the sibling to follow. Null when the clipboard
 	/// holds other text, the host plans no drops, or the plan has no index (the paste then targets the element under
 	/// the point and appends, as before).</summary>
-	(string TargetId, string AfterId)? PlanPasteAt(string[] snippets, double x, double y)
+	async Task<(string TargetId, string AfterId)?> PlanPasteAtAsync(ContributedDesignerHostClient target, string[] snippets, double x, double y)
 	{
 		if (clipboardType == null || !ReferenceEquals(snippets, clipboardSnippets) || state.Tree == null) return null;
-		var plan = PlanDropAt(clipboardType, x, y);
+		var plan = await target.PlanDropAsync(state.Version, clipboardType, x, y);
 		if (plan?.Index is not { } index || string.IsNullOrEmpty(plan.ContainerId)) return null;
 		var container = Flatten(state.Tree).FirstOrDefault(node => node.Id == plan.ContainerId);
 		return container == null ? null : PasteSlot(container, index);
@@ -612,76 +695,57 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		=> index <= 0 || container.Children.Count == 0 ? (container.Id, PasteFirst)
 			: (container.Id, container.Children[Math.Min(index, container.Children.Count) - 1].Id);
 
-	bool Paste(string targetId, string[] snippets, string? afterId)
-	{
-		if (host == null || snippets.Length == 0) return false;
-		try {
-			if (!Mutate(() => host.PasteElementsAsync(state.Version, targetId, snippets, afterId).GetAwaiter().GetResult())) return false;
-		} catch (Exception ex) { diagnostic.Text = ex.GetBaseException().Message; return false; }
-		if (state.CreatedElementIds.Count > 0) SelectByIds(state.CreatedElementIds);
-		return true;
-	}
-
 	/// <summary>Copies the selection and pastes it right after itself in the same container, without touching the
 	/// clipboard.</summary>
-	public bool DuplicateSelection()
+	public Task<bool> DuplicateSelectionAsync()
 	{
-		if (host == null || selection.SelectedIds.Count == 0 || state.Tree == null) return false;
-		var ids = selection.SelectedIds.ToArray();
-		DesignerElementNode? ParentOf(string id) => Flatten(state.Tree).FirstOrDefault(node => node.Children.Any(child => child.Id == id));
-		var parent = ParentOf(ids[^1]);
-		// A duplicate is a sibling: a selection spanning containers has no single place to go.
-		if (parent == null || ids.Any(id => ParentOf(id) != parent)) { diagnostic.Text = "Duplicate needs elements that share one container."; return false; }
-		var copied = host.CopyElementsAsync(state.Version, ids).GetAwaiter().GetResult();
-		if (!copied.Accepted) { diagnostic.Text = copied.Error; return false; }
-		return Paste(parent.Id, copied.Snippets.ToArray(), ids[^1]);
+		if (host == null || selection.SelectedIds.Count == 0) return Task.FromResult(false);
+		var chosen = TakeSelection();
+		return PasteAsync(async target => {
+			var ids = SelectionNow(chosen);
+			if (state.Tree == null || ids.Length == 0) return null;
+			DesignerElementNode? ParentOf(string id) => Flatten(state.Tree).FirstOrDefault(node => node.Children.Any(child => child.Id == id));
+			var parent = ParentOf(ids[^1]);
+			// A duplicate is a sibling: a selection spanning containers has no single place to go.
+			if (parent == null || ids.Any(id => ParentOf(id) != parent)) throw new InvalidOperationException("Duplicate needs elements that share one container.");
+			var copied = await target.CopyElementsAsync(state.Version, ids);
+			if (!copied.Accepted) throw new InvalidOperationException(copied.Error);
+			return await target.PasteElementsAsync(state.Version, parent.Id, copied.Snippets.ToArray(), ids[^1]);
+		});
 	}
 
-	bool MoveSelected(string command)
+	/// <summary>Moves the primary selected element among its siblings by what <paramref name="delta"/> says for its id.</summary>
+	Task<bool> ReorderSelectedAsync(Func<string, int> delta)
 	{
-		if (DesignerStandardCommands.SiblingPosition(state.Tree, selection.SelectedIds) is not { } position) return false;
-		var delta = DesignerStandardCommands.MoveDelta(command, position.Index, position.Count);
-		if (delta == 0) return false;
-		try { return ReorderSelected(delta); }
-		catch (Exception ex) { diagnostic.Text = ex.GetBaseException().Message; return false; }
+		if (selected == null) return Task.FromResult(false);
+		return ReorderAsync(elements.Take(selected.Id), delta);
 	}
 
-	bool ReorderSelected(int delta)
+	Task<bool> ReorderAsync(DesignerElementReference element, Func<string, int> delta)
 	{
-		if (selected == null || host == null) return false;
-		var id = selected.Id;
-		return Mutate(() => host.ReorderAsync(state.Version, id, delta).GetAwaiter().GetResult()) && SelectById(id);
+		var id = "";
+		return EditAsync(async target => delta(id = IdOf(element)) is not 0 and var by ? await target.ReorderAsync(state.Version, id, by) : null,
+			movesElements: true, select: () => SelectById(id));
 	}
 
-	bool RenameSelected(string newName)
-	{
-		if (selected == null || host == null) return false;
-		var oldId = selected.Id;
-		return Mutate(() => host.RenameAsync(state.Version, oldId, newName).GetAwaiter().GetResult()) && SelectById(newName);
-	}
-
-	void RequestRename()
+	async void RequestRename()
 	{
 		if (selected == null) return;
-		var newName = SD.MessageService.ShowInputBox("Rename", "Enter a new element name:", selected.Name ?? selected.Id)?.Trim();
-		if (!string.IsNullOrEmpty(newName) && !string.Equals(newName, selected.Name ?? selected.Id, StringComparison.Ordinal) && !RenameSelected(newName))
-			SD.MessageService.ShowError(state.Error);
+		var (element, oldName) = (elements.Take(selected.Id), selected.Name ?? selected.Id);
+		var newName = SD.MessageService.ShowInputBox("Rename", "Enter a new element name:", oldName)?.Trim();
+		if (string.IsNullOrEmpty(newName) || string.Equals(newName, oldName, StringComparison.Ordinal)) return;
+		if (!await EditAsync(async target => await target.RenameAsync(state.Version, IdOf(element), newName), select: () => SelectById(newName)) && !disposed)
+			SD.MessageService.ShowError(diagnostic.Text);
 	}
 
-	async Task<bool> UndoCoreAsync() => await MutateAsync(() => host!.UndoAsync(state.Version)).ConfigureAwait(true);
-	async Task<bool> RedoCoreAsync() => await MutateAsync(() => host!.RedoAsync(state.Version)).ConfigureAwait(true);
+	Task<bool> StepAsync(bool undo)
+		=> EditAsync(async target => undo ? (state.CanUndo ? await target.UndoAsync(state.Version) : null) : state.CanRedo ? await target.RedoAsync(state.Version) : null,
+			movesElements: true);
 
-	async Task<bool> DeleteSelectedCoreAsync()
+	Task<bool> DeleteElementsAsync()
 	{
-		if (selection.SelectedIds.Count == 0 || host == null) return false;
-		var ids = selection.SelectedIds.ToArray();
-		return await MutateAsync(() => host.DeleteElementsAsync(state.Version, ids)).ConfigureAwait(true);
-	}
-
-	async Task ExecuteStandardCommandAsync(string name)
-	{
-		try { await commands.ExecuteAsync(name).ConfigureAwait(true); }
-		catch (Exception exception) { diagnostic.Text = exception.GetBaseException().Message; commands.Invalidate(); }
+		var chosen = TakeSelection();
+		return EditAsync(async target => SelectionNow(chosen) is { Length: > 0 } ids ? await target.DeleteElementsAsync(state.Version, ids) : null, movesElements: true);
 	}
 
 	/// <summary>Makes this the view that saves the file. In a split document the source pane may have been activated last;
@@ -689,10 +753,15 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	/// the source had changes, which the designer has only now taken over, or the window cannot activate this view.</summary>
 	bool TakeOverFile()
 	{
+		if (loading) {
+			// The load is behind this edit in the queue.
+			diagnostic.Text = "The designer has taken over changes from the source. Please repeat the edit.";
+			return false;
+		}
 		if (designedFile.CurrentView is not { } current || current == this) return true;
-		var version = state.Version;
+		var generation = loadGeneration;
 		if (WorkbenchWindow is { } window) window.SwitchView(window.ViewContents.IndexOf(this));
-		if (designedFile.CurrentView == this && state.Version == version) return true;
+		if (designedFile.CurrentView == this && generation == loadGeneration) return true;
 		diagnostic.Text = designedFile.CurrentView == this
 			? "The designer has taken over changes from the source. Please repeat the edit."
 			: "The source view is the active one. Activate the designer before editing in it.";
@@ -700,44 +769,151 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		return false;
 	}
 
-	bool Mutate(Func<DesignerSessionState> action, bool edit = true, string? boundHandler = null)
+	/// <summary>Makes one edit in its turn: takes over the file, calls the host, takes the new text, brings the code behind in
+	/// step and shows the result. Never fails: false when the edit was not made, and the reason is shown.</summary>
+	/// <param name="call">Everything that depends on the design (selection, bounds, <see cref="Version"/>) belongs in here, because
+	/// an earlier edit can change it between the user's request and the turn. Null means there was nothing to do.</param>
+	/// <param name="edit">False for a call that leaves the document as it is.</param>
+	/// <param name="movesElements">The edit can give an element's id to another element.</param>
+	/// <param name="accepted">Runs once the new tree is shown.</param>
+	/// <param name="select">Selects what the edit made, unless the user has chosen something else meanwhile.</param>
+	Task<bool> EditAsync(Func<ContributedDesignerHostClient, Task<DesignerSessionState?>> call, bool edit = true, string? boundHandler = null,
+		bool movesElements = false, Action? select = null, Action? accepted = null, bool takeOver = true)
 	{
-		// Property and canvas callbacks are synchronous. Do not block the dispatcher on a history RPC; reject the
-		// overlapping edit and keep the accepted state.
-		if (commands.IsExecuting) { diagnostic.Text = "A designer command is still running."; return false; }
-		if (edit && !TakeOverFile()) return false;
-		DesignerSessionState result;
-		try { result = action(); }
-		catch (Exception ex) { diagnostic.Text = ex.GetBaseException().Message; commands.Invalidate(); return false; }
-		return Accept(result, state.Version, edit, boundHandler);
-	}
+		if (edit && operations.PendingEdits == 0) failedEdit = null;
+		var requested = selectionRevision;
+		return operations.Run(async () => {
+			if (disposed || host is not { } target) return false;
+			if (edit && takeOver && !TakeOverFile()) { failedEdit ??= diagnostic.Text; return false; }
+			var (generation, baseVersion) = (loadGeneration, state.Version);
+			// A closed designer shows nothing, and a newer source text is about to replace this document.
+			bool Stale() => disposed || generation != loadGeneration;
+			try {
+				var result = await call(target);
+				if (result == null || disposed) return false;
+				if (generation != loadGeneration) {
+					// The update with the newer text must follow this version.
+					if (result.Accepted && result.Version > state.Version) state = result;
+					return false;
+				}
+				// The state moved while the call was in flight (a recovered host): adopt the answer only when it is ahead.
+				if (state.Version != baseVersion && !(result.Accepted && result.Version > state.Version)) { commands.Invalidate(); return false; }
+				// A refused edit leaves the document as it was (same version, not accepted, with the reason): show the reason
+				// and keep the last good state.
+				if (!result.Accepted && state.Accepted && result.Version == baseVersion) {
+					if (edit) failedEdit ??= result.Error;
+					diagnostic.Text = result.Error;
+					commands.Invalidate();
+					return false;
+				}
+				state = result;
+				if (state.Accepted && edit) {
+					designedFile.MakeDirty();
+					// A new edit starts a new message: the provider reports again if it still applies.
+					codeBehindNotice = null;
+					try {
+						await TakeTextAsync(target);
+						if (Stale()) return false;
+						await NotifyCodeBehindAsync(boundHandler != null ? DesignerCodeBehindChange.EventBound : DesignerCodeBehindChange.Edited, boundHandler);
+					} finally {
+						// The edit is made, whatever became of its text.
+						if (!Stale()) ShowEdited();
+					}
+				} else
+					ShowEdited();
+				return !Stale() && state.Accepted;
+			} catch (Exception exception) {
+				var reason = exception.GetBaseException().Message;
+				if (edit) failedEdit ??= reason;
+				if (!disposed) {
+					diagnostic.Text = reason;
+					commands.Invalidate();
+				}
+				return false;
+			}
+		}, edit);
 
-	async Task<bool> MutateAsync(Func<Task<DesignerSessionState>> action)
-	{
-		if (!TakeOverFile()) return false;
-		var baseVersion = state.Version;
-		var result = await action().ConfigureAwait(true);
-		// The local state moved while the call was in flight: adopt the host's state only when it is ahead.
-		if (state.Version != baseVersion && !(result.Accepted && result.Version > state.Version)) { commands.Invalidate(); return false; }
-		return Accept(result, baseVersion);
-	}
-
-	bool Accept(DesignerSessionState result, long baseVersion, bool edit = true, string? boundHandler = null)
-	{
-		// A refused edit leaves the document as it was (same version, not accepted, with the reason): show the reason
-		// and keep the last good state.
-		if (!result.Accepted && state.Accepted && result.Version == baseVersion) { diagnostic.Text = result.Error; commands.Invalidate(); return false; }
-		state = result;
-		if (state.Accepted && edit) {
-			designedFile.MakeDirty();
-			// A new edit starts a new message: the provider reports again if it still applies.
-			codeBehindNotice = null;
-			NotifyCodeBehind(boundHandler != null ? DesignerCodeBehindChange.EventBound : DesignerCodeBehindChange.Edited, boundHandler);
+		void ShowEdited()
+		{
+			Rebuild(movesElements);
+			accepted?.Invoke();
+			if (selectionRevision == requested)
+				select?.Invoke();
+			else if (chosenSelection.Select(elements.Resolve).OfType<string>().ToArray() is var ids && !ids.SequenceEqual(selection.SelectedIds))
+				pads.CommitSelection(ids);
+			commands.Invalidate();
+			_ = RefreshVerbsAsync();
 		}
-		Rebuild();
-		commands.Invalidate();
-		_ = RefreshVerbsAsync();
-		return state.Accepted;
+	}
+
+	/// <summary>The id the element has in this turn. An edit of an element that cannot be found any more is not made.</summary>
+	string IdOf(DesignerElementReference element)
+		=> elements.Resolve(element) ?? throw new InvalidOperationException("The design changed before this edit could be made. Please repeat the edit.");
+
+	void MarkChosenSelection()
+	{
+		selectionRevision++;
+		chosenSelection = selection.SelectedIds.Select(elements.Take).ToArray();
+	}
+
+	bool Chosen(bool changed)
+	{
+		if (changed) MarkChosenSelection();
+		return changed;
+	}
+
+	(int Revision, DesignerElementReference[] Elements) TakeSelection() => (selectionRevision, selection.SelectedIds.Select(elements.Take).ToArray());
+
+	/// <summary>What a selection command works on in its turn: the selection that the edits before it left, or the one the user
+	/// saw if the user has chosen something else since.</summary>
+	string[] SelectionNow((int Revision, DesignerElementReference[] Elements) taken)
+		=> taken.Revision == selectionRevision ? selection.SelectedIds.ToArray() : taken.Elements.Select(IdOf).ToArray();
+
+	bool IPendingEdits.HasPendingEdits => operations.PendingEdits > 0;
+
+	async Task IPendingEdits.WhenEditsLandedAsync()
+	{
+		await operations.WhenIdle();
+		if (failedEdit != null) throw new InvalidOperationException(failedEdit);
+	}
+
+	/// <summary>Binds the Properties pad, which replaces its rows. An answer of the host can come while the user types in the next
+	/// row: then the pad is bound when the user leaves it, so that what is typed is not lost.</summary>
+	void ShowProperties(object? value)
+	{
+		var sameElement = value != null && selection.SelectedIds.Count == 1 && properties.SelectedObject is ContributedDesignerPropertyAdapter bound
+			&& bound.Node.Id == selection.SelectedIds[0];
+		if (typingIn is { } typing) {
+			if (sameElement) return;
+			typing.LostKeyboardFocus -= TypingEnded;
+			typingIn = null;
+		}
+		if (sameElement && Keyboard.FocusedElement is TextBox { IsReadOnly: false } box && box.GetBindingExpression(TextBox.TextProperty)?.IsDirty == true
+			&& (SD.Services.GetService(typeof(IPropertyPadHost)) as IPropertyPadHost)?.Grid is { SelectedObject: ContributedDesignerPropertyAdapter shown } grid
+			&& grid.IsAncestorOf(box) && ReferenceEquals(properties.SelectedObject, shown)) {
+			typingIn = box;
+			box.LostKeyboardFocus += TypingEnded;
+			return;
+		}
+		properties.SelectedObject = value!;
+	}
+
+	/// <summary>The grid reads its rows again only for another object.</summary>
+	object? NewPropertyObject()
+	{
+		var nodes = selection.SelectedIds.Select(selection.Find).OfType<DesignerElementNode>().ToArray();
+		return nodes.Length switch { 0 => null, 1 => Adapter(nodes[0]), _ => new DesignerMultiPropertyAdapter(nodes.Select(node => (object)Adapter(node))) };
+	}
+
+	void TypingEnded(object sender, KeyboardFocusChangedEventArgs e)
+	{
+		((TextBox)sender).LostKeyboardFocus -= TypingEnded;
+		// After the row has committed what was typed.
+		canvas.Dispatcher.BeginInvoke(new Action(() => {
+			if (!ReferenceEquals(typingIn, sender)) return;
+			typingIn = null;
+			if (!disposed) ShowProperties(NewPropertyObject());
+		}), DispatcherPriority.Background);
 	}
 
 	#endregion
@@ -750,36 +926,25 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		canvas.ResizeHandlesEnabled = false;
 		UpdateContextCommands();
 		canvas.ContextCommandCanExecute = command => command.StartsWith(VerbCommandPrefix, StringComparison.Ordinal)
-			? VerbFor(command) is { Enabled: true } && host?.IsAlive == true && !commands.IsExecuting
+			? VerbFor(command) is { Enabled: true } && host?.IsAlive == true
 			: DesignerStandardCommands.CanExecute(command, CommandContext(), Array.Empty<string>(), _ => false);
 		// A theme preview is not an edit: the host re-renders, the document text stays as it is.
-		canvas.DesignThemeRequested += (_, theme) => {
-			if (host != null && state.Accepted)
-				Mutate(() => host.SetThemeAsync(state.Version, theme).GetAwaiter().GetResult(), edit: false);
-		};
+		canvas.DesignThemeRequested += (_, theme) => _ = RequestThemeAsync(theme);
 		canvasController.ClearsSelectionOnEmptyClick = true;
-		canvasController.SelectionChanged += (_, ids) => { if (!ids.SequenceEqual(selection.SelectedIds)) pads.CommitSelection(ids); };
-		canvasController.ElementPicked += (_, id) => { if (!selection.SelectedIds.Contains(id)) SelectById(id); };
-		canvasController.ElementDragCommitted += (_, drag) => CommitCanvasDrag(drag);
+		canvasController.SelectionChanged += (_, ids) => { if (!ids.SequenceEqual(selection.SelectedIds)) { pads.CommitSelection(ids); MarkChosenSelection(); } };
+		canvasController.ElementPicked += (_, id) => { if (!selection.SelectedIds.Contains(id)) Chosen(SelectById(id)); };
+		canvasController.ElementDragCommitted += (_, drag) => _ = CommitCanvasDragAsync(drag);
 		canvasController.ElementGroupDragCommitted += (_, moves) => {
 			// Every element of a group drag moves by the same distance.
-			if (moves.Count == 0 || !MoveElements(moves.Select(move => move.Name).ToArray(), moves[0].DX, moves[0].DY))
-				canvasController.RestoreSelection(selection.SelectedIds);
+			_ = OrRestoreAsync(moves.Count == 0 ? Task.FromResult(false) : MoveElementsAsync(moves.Select(move => move.Name).ToArray(), moves[0].DX, moves[0].DY));
 		};
 		canvasController.ContextCommandRequested += (_, command) => {
-			switch (command.Command) {
-				case "delete": DeleteSelected(); break;
-				case "copy": CopySelection(); break;
-				case "cut": if (CopySelection()) DeleteSelected(); break;
-				case "paste": PasteIntoSelection(); break;
-				case "paste-here": PasteHere(); break;
-				case "duplicate": DuplicateSelection(); break;
-				case var move when DesignerStandardCommands.IsMoveCommand(move): MoveSelected(move); break;
-				case var verb when verb.StartsWith(VerbCommandPrefix, StringComparison.Ordinal): InvokeVerb(verb); break;
-			}
+			if (command.Command == "delete") DeleteSelected();
+			else if (command.Command.StartsWith(VerbCommandPrefix, StringComparison.Ordinal)) _ = InvokeVerbAsync(command.Command);
+			else _ = RunEditCommandAsync(command.Command);
 		};
 		canvas.RenameRequested += (_, _) => RequestRename();
-		canvasController.NudgeRequested += (_, delta) => NudgeSelected(delta.DX, delta.DY);
+		canvasController.NudgeRequested += (_, delta) => _ = NudgeSelectedAsync(delta.DX, delta.DY);
 		canvasController.UndoRedoRequested += (_, undo) => { if (undo) Undo(); else Redo(); };
 		canvas.AllowDrop = true;
 		canvas.DragOver += (_, e) => {
@@ -793,18 +958,14 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		};
 		canvas.DragLeave += (_, _) => ShowDropIndicator(null);
 		canvas.Drop += (_, e) => {
-			var plan = dropPlan;
+			var (plan, plannedType) = (dropPlan, dropPlanKey?.Type);
 			ShowDropIndicator(null);
 			if (ToolboxItemFor(e.Data) is not { } item) return;
 			var design = canvas.ToDesignPoint(e.GetPosition(canvas));
-			// The container and position the indicator showed; the host re-plans from its own measured bounds.
-			if (plan != null && !string.IsNullOrEmpty(plan.ContainerId) && dropPlanKey is { } key && key.Type == item.TypeName)
-				AddTo(plan.ContainerId, item, design.X, design.Y, plan);
-			// No answer yet for this drag (the drop came before the host answered a DragOver): plan the drop point
-			// now rather than adding to the first container, which may be one that takes no more children (a
-			// GTK window holds a single child).
-			else
-				DropAt(item.TypeName, design.X, design.Y);
+			// The container and position the indicator showed; the host re-plans from its own measured bounds. Without an answer
+			// yet for this drag, the drop point is planned now rather than adding to the first container, which may be one that
+			// takes no more children (a GTK window holds a single child).
+			_ = DropAsync(item, design.X, design.Y, plan != null && plannedType == item.TypeName ? (plan, dropPlanVersion) : null);
 			e.Handled = true;
 		};
 	}
@@ -820,24 +981,37 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 
 	/// <summary>Asks the host for the selection's verbs. A host without <c>design/list-verbs</c> is asked once. Only the
 	/// newest request applies, so a slow answer for an earlier selection is dropped.</summary>
-	async Task RefreshVerbsAsync()
+	Task RefreshVerbsAsync() => verbsRefresh = AskForVerbsAsync();
+
+	async Task AskForVerbsAsync()
 	{
 		var request = ++verbsRequest;
 		var ids = selection.SelectedIds.ToArray();
+		var version = state.Version;
 		var found = Array.Empty<DesignerVerbInfo>();
+		var tooOld = false;
 		if (ids.Length > 0 && host?.IsAlive == true && !verbsUnsupported && state.Accepted) {
 			try {
 				var listed = await host.ListVerbsAsync(state.Version, ids).ConfigureAwait(true);
 				if (listed == null) verbsUnsupported = true;
-				else if (listed.Accepted) found = listed.Items.Where(verb => verb.Visible && !string.IsNullOrEmpty(verb.Text)).ToArray();
+				else if (!listed.Accepted) tooOld = operations.PendingEdits > 0 || version != state.Version;
+				else found = listed.Items.Where(verb => verb.Visible && !string.IsNullOrEmpty(verb.Text)).ToArray();
 			} catch (Exception exception) {
 				AddInLog.Log.Debug($"Designer {descriptor.Id}: list-verbs failed: {exception.GetBaseException().Message}");
+				tooOld = operations.PendingEdits > 0 || version != state.Version;
 			}
 		}
-		if (request != verbsRequest) return;
+		if (request != verbsRequest || disposed) return;
+		if (tooOld) {
+			// An edit was under way. The menu keeps what it has until the edit has ended, and is then asked for again.
+			await operations.WhenIdle();
+			if (request == verbsRequest && !disposed) await RefreshVerbsAsync();
+			return;
+		}
 		var changed = found.Length > 0 || verbs.Length > 0;
 		verbs = found;
 		verbsElementIds = ids;
+		verbsVersion = version;
 		if (changed) UpdateContextCommands();
 	}
 
@@ -845,24 +1019,32 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		=> int.TryParse(command.AsSpan(VerbCommandPrefix.Length), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var index)
 			? verbs.FirstOrDefault(verb => verb.Index == index) : null;
 
-	bool InvokeVerb(string command)
+	async Task<bool> InvokeVerbAsync(string command)
 	{
 		if (host == null || verbsElementIds.Length == 0 || VerbFor(command) is not { Enabled: true } verb) return false;
+		var targets = verbsElementIds.Select(elements.Take).ToArray();
+		var version = verbsVersion;
 		string? argument = null;
 		if (verb.Input is { } input) {
 			argument = input.Multiline ? AskForBlock(input) : SD.MessageService.ShowInputBox(input.Title, input.Prompt, input.Default);
 			if (argument == null) return false;
 		}
-		var ids = verbsElementIds;
-		if (!Mutate(() => host.InvokeVerbAsync(state.Version, ids, verb.Index, argument).GetAwaiter().GetResult())) {
-			if (verb.Input != null) SD.MessageService.ShowError(state.Accepted ? diagnostic.Text : state.Error);
-			return false;
-		}
 		// A verb that created something (a wrapper, an action button) selects it; otherwise the selection stays.
-		if (state.CreatedElementIds.Count > 0) SelectByIds(state.CreatedElementIds);
-		else if (state.CreatedElementId is { } created) SelectById(created);
-		else SelectByIds(ids.Where(id => selection.Find(id) != null));
-		return true;
+		var invoked = await EditAsync(async target => {
+			var ids = targets.Select(IdOf).ToArray();
+			var index = verb.Index;
+			// The index is that of the list for the version it was asked for.
+			if (version != state.Version && await target.ListVerbsAsync(state.Version, ids) is { } listed)
+				index = listed.Items.FirstOrDefault(item => item.Text == verb.Text && item.Enabled)?.Index
+					?? throw new InvalidOperationException("\"" + verb.Text.Replace("&", "") + "\" is not available any more.");
+			return await target.InvokeVerbAsync(state.Version, ids, index, argument);
+		}, movesElements: true, select: () => {
+			if (state.CreatedElementIds.Count > 0) SelectByIds(state.CreatedElementIds);
+			else if (state.CreatedElementId is { } created) SelectById(created);
+			else SelectByIds(targets.Select(target => target.Id).Where(id => selection.Find(id) != null).ToArray());
+		});
+		if (!invoked && verb.Input != null && !disposed) SD.MessageService.ShowError(state.Accepted ? diagnostic.Text : state.Error);
+		return invoked;
 	}
 
 	/// <summary>A plain multi-line editor for a verb that edits a block of text, until verbs can bring their own dialog.</summary>
@@ -908,10 +1090,11 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		if (dropPlanKey is { } last && last.Type == typeName && Math.Abs(last.X - x) < 1 && Math.Abs(last.Y - y) < 1) return;
 		dropPlanKey = (typeName, x, y);
 		var request = ++dropPlanRequest;
+		var version = state.Version;
 		DesignerDropTarget? plan = null;
 		try { plan = await host.PlanDropAsync(state.Version, typeName, x, y).ConfigureAwait(true); }
 		catch (Exception exception) { AddInLog.Log.Debug($"Designer {descriptor.Id}: plan-drop failed: {exception.GetBaseException().Message}"); }
-		if (request == dropPlanRequest && dropPlanKey != null) ShowDropIndicator(plan);
+		if (request == dropPlanRequest && dropPlanKey != null) { dropPlanVersion = version; ShowDropIndicator(plan); }
 	}
 
 	void ShowDropIndicator(DesignerDropTarget? plan)
@@ -930,11 +1113,11 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 
 	bool IToolboxSourceDropHandler.CanAcceptToolboxDrop(IDataObject data) => ToolboxItemFor(data) != null;
 
-	ToolboxSourceEdit? IToolboxSourceDropHandler.PlanToolboxDrop(IDataObject data, string sourceText, int offset)
+	async Task<ToolboxSourceEdit?> IToolboxSourceDropHandler.PlanToolboxDropAsync(IDataObject data, string sourceText, int offset)
 	{
 		if (host?.IsAlive != true || ToolboxItemFor(data) is not { } item) return null;
 		try {
-			return host.PlanSourceDropAsync(sourceText, offset, item.TypeName).GetAwaiter().GetResult() is { } edited
+			return await host.PlanSourceDropAsync(sourceText, offset, item.TypeName) is { } edited
 				? ToolboxSourceEdit.FromDifference(sourceText, edited) : null;
 		} catch (Exception exception) {
 			AddInLog.Log.Debug($"Designer {descriptor.Id}: plan-source-drop failed: {exception.GetBaseException().Message}");
@@ -942,36 +1125,41 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		}
 	}
 
-	DesignerStandardCommands.Context CommandContext() => new(host?.IsAlive == true, selection.SelectedIds.Count, ClipboardSnippets().Length > 0,
+	DesignerStandardCommands.Context CommandContext() => new(host?.IsAlive == true, selection.SelectedIds.Count, copying > 0 || ClipboardSnippets().Length > 0,
 		canvas.ContextMenuDesignPoint != null, DesignerStandardCommands.SiblingPosition(state.Tree, selection.SelectedIds),
 		DesignerStandardCommands.SharesOneParent(state.Tree, selection.SelectedIds),
 		DesignerStandardCommands.SelectedHasChildren(state.Tree, selection.SelectedIds));
 
 	/// <summary>A drag positions an element whose container lays it out absolutely; otherwise it reorders siblings.</summary>
-	bool CommitCanvasDrag(ElementDragInfo drag)
+	Task<bool> CommitCanvasDragAsync(ElementDragInfo drag)
 	{
-		var source = state.Tree == null ? null : Flatten(state.Tree).FirstOrDefault(n => n.Id == drag.Name);
-		var parent = source == null || state.Tree == null ? null : Flatten(state.Tree).FirstOrDefault(n => n.Children.Contains(source));
-		if (source != null && parent != null && host != null && source.LayoutMode == DesignerLayoutMode.Absolute) {
-			var resized = !NearlyEqual(drag.StartWidth, drag.EndWidth) || !NearlyEqual(drag.StartHeight, drag.EndHeight);
-			var changed = Mutate(() => host.SetBoundsAsync(state.Version, source.Id, drag.EndX - parent.X, drag.EndY - parent.Y,
-				resized ? drag.EndWidth : -1, resized ? drag.EndHeight : -1).GetAwaiter().GetResult());
-			if (!changed) canvasController.RestoreSelection(selection.SelectedIds);
-			return changed;
-		}
-		var over = state.Tree == null ? null : NodeAt(state.Tree, new Point(drag.EndX + drag.EndWidth / 2, drag.EndY + drag.EndHeight / 2), source);
-		var reordered = state.Tree != null && source != null && over != null && ReorderBetween(state.Tree, source, over);
-		if (!reordered) canvasController.RestoreSelection(selection.SelectedIds);
-		return reordered;
+		var element = elements.Take(drag.Name);
+		var id = "";
+		return OrRestoreAsync(EditAsync(async target => {
+			id = IdOf(element);
+			if (state.Tree == null || Flatten(state.Tree).FirstOrDefault(n => n.Id == id) is not { } source) return null;
+			var parent = Flatten(state.Tree).FirstOrDefault(n => n.Children.Contains(source));
+			if (parent != null && source.LayoutMode == DesignerLayoutMode.Absolute) {
+				var resized = !NearlyEqual(drag.StartWidth, drag.EndWidth) || !NearlyEqual(drag.StartHeight, drag.EndHeight);
+				return await target.SetBoundsAsync(state.Version, source.Id, drag.EndX - parent.X, drag.EndY - parent.Y,
+					resized ? drag.EndWidth : -1, resized ? drag.EndHeight : -1);
+			}
+			return NodeAt(state.Tree, new Point(drag.EndX + drag.EndWidth / 2, drag.EndY + drag.EndHeight / 2), source) is { } over
+				&& DesignerStandardCommands.ReorderDelta(state.Tree, source, over) is not 0 and var delta ? await target.ReorderAsync(state.Version, id, delta) : null;
+		}, movesElements: true, select: () => SelectById(id)));
 	}
 
-	bool ReorderBetween(DesignerElementNode root, DesignerElementNode source, DesignerElementNode target)
+	/// <summary>Puts the outline of a dragged element back when it did not move.</summary>
+	async Task<bool> OrRestoreAsync(Task<bool> edit)
 	{
-		var delta = DesignerStandardCommands.ReorderDelta(root, source, target);
-		if (delta == 0) return false;
-		Select(source);
-		return ReorderSelected(delta);
+		var made = await edit;
+		if (!made && !disposed) canvasController.RestoreSelection(selection.SelectedIds);
+		return made;
 	}
+
+	Task<bool> ReorderBetweenAsync(DesignerElementReference source, DesignerElementReference over)
+		=> ReorderAsync(source, id => state.Tree != null && selection.Find(id) is { } from && selection.Find(IdOf(over)) is { } to
+			? DesignerStandardCommands.ReorderDelta(state.Tree, from, to) : 0);
 
 	void UpdateResizeHandles()
 		=> canvas.ResizeHandlesEnabled = selection.PrimarySelectedNode?.LayoutMode == DesignerLayoutMode.Absolute;
@@ -979,8 +1167,10 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	void Select(DesignerElementNode? node)
 		=> selection.Select(node == null ? Array.Empty<DesignerElementNode>() : new[] { node }, DesignerSelectionOperation.Replace);
 
-	void Rebuild()
+	/// <summary>Shows <see cref="state"/>. <paramref name="idsMoved"/>: see <see cref="DesignerElementTracker.Update"/>.</summary>
+	void Rebuild(bool idsMoved = false)
 	{
+		elements.Update(state.Tree, idsMoved);
 		diagnostic.Text = state.Accepted && !HasFrame && !state.RenderPending ? Status + " - the design host sent no frame for this document." : Status;
 		if (state.Diagnostics.Count > 0)
 			diagnostic.Text += Environment.NewLine + string.Join(Environment.NewLine, state.Diagnostics.Select(d => d.Message).Distinct());
@@ -1181,36 +1371,87 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	// the host document for text it produced itself would reset its undo history, so only a real source change does.
 	protected override void LoadInternal(OpenedFile file, Stream stream)
 	{
-		using var reader = new StreamReader(stream, leaveOpen: true);
+		var data = new MemoryStream();
+		stream.CopyTo(data);
+		data.Position = 0;
+		using var reader = new StreamReader(data, leaveOpen: true);
 		var text = reader.ReadToEnd();
-		if (host != null && host.IsAlive && state.Accepted && string.Equals(text, loadedText, StringComparison.Ordinal))
+		if ((loading || host != null && host.IsAlive && state.Accepted) && string.Equals(text, loadedText, StringComparison.Ordinal))
 			return;
-		loadedText = text;
-		if (host == null) {
-			host = ContributedDesignerHostClient.CreateAsync(descriptor.ResolveLaunch(designedFile.FileName)).GetAwaiter().GetResult();
-			host.Recovered += HostRecovered;
-			host.RecoveryFailed += HostRecoveryFailed;
-			mapper.Update(host.ControlConcepts);
-			AddInLog.Log.Info($"Designer {descriptor.Id}: host started (PID {host.ProcessId}, runtime {host.Runtime}) for {designedFile.FileName}");
+		loadedText = documentText = text;
+		missingTextError = null;
+		loading = true;
+		if (host == null) canvas.SetLoading(true, "Starting the design host of the " + descriptor.Title + "…");
+		_ = LoadAsync(++loadGeneration, text, data.ToArray());
+	}
+
+	/// <summary>Starts the host for the first text, and hands it the text. An error replaces the design as one in
+	/// <see cref="LoadInternal"/> does.</summary>
+	async Task LoadAsync(int generation, string text, byte[] data)
+	{
+		bool Stale() => disposed || generation != loadGeneration;
+		try {
+			await operations.Run(async () => {
+				if (Stale()) return false;
+				if (host == null) {
+					var started = await ContributedDesignerHostClient.CreateAsync(descriptor.ResolveLaunch(designedFile.FileName));
+					if (disposed) { started.Dispose(); return false; }
+					host = started;
+					host.Recovered += HostRecovered;
+					host.RecoveryFailed += HostRecoveryFailed;
+					mapper.Update(host.ControlConcepts);
+					AddInLog.Log.Info($"Designer {descriptor.Id}: host started (PID {host.ProcessId}, runtime {host.Runtime}) for {designedFile.FileName}");
+					if (Stale()) return false;
+				}
+				var loaded = state.Accepted && host.IsAlive
+					? await host.UpdateAsync(Snapshot(text, state.Version + 1))
+					: await host.OpenAsync(Snapshot(text, 1));
+				if (disposed) return false;
+				// Also when a newer text is waiting: its update must follow this version.
+				state = loaded;
+				if (Stale()) return false;
+				if (state.Accepted) await TakeTextAsync(host);
+				if (Stale()) return false;
+				// In this turn: an edit that waits for the next one must find the load finished.
+				loading = false;
+				Rebuild(idsMoved: true);
+				commands.Invalidate();
+				_ = RefreshVerbsAsync();
+				return true;
+			});
+		} catch (Exception exception) {
+			if (Stale()) return;
+			AddInLog.Log.Warn($"Designer {descriptor.Id}: could not load {designedFile.FileName}: {exception}");
+			// The design does not show this text: the same text again is worth another try.
+			loadedText = null;
+			ReportLoadError(designedFile, exception, data);
+		} finally {
+			if (!Stale()) {
+				loading = false;
+				canvas.SetLoading(false);
+			}
 		}
-		state = state.Accepted && host.IsAlive
-			? host.UpdateAsync(Snapshot(loadedText, state.Version + 1)).GetAwaiter().GetResult()
-			: host.OpenAsync(Snapshot(loadedText, 1)).GetAwaiter().GetResult();
-		Rebuild();
-		_ = RefreshVerbsAsync();
 	}
 
 	protected override void SaveInternal(OpenedFile file, Stream stream)
 	{
-		// The host's text is the document; it may be down here, when a restart moved focus into the source view.
-		var text = host == null ? loadedText : host.CurrentTextOrRecovery(state.Version, loadedText);
+		// The save commands have waited already. Switching to the source view also comes here.
+		if (operations.PendingEdits > 0) PendingEdits.Finish(new IViewContent[] { this });
+		// Every edit brings this text up to date before it counts as done, so there is nothing to ask the host for.
+		var text = missingTextError == null ? documentText
+			: throw new InvalidOperationException("The designer does not have the text of the last change. " + missingTextError);
 		using var writer = new StreamWriter(stream, new UTF8Encoding(false), leaveOpen: true);
 		writer.Write(text);
 		writer.Flush();
 		loadedText = text;
 		// Signals may have changed in ways the provider has not seen (typed in the source pane); a save brings the code
 		// behind in step whatever it cached.
-		NotifyCodeBehind(DesignerCodeBehindChange.Saved);
+		if (codeBehind == null || host?.IsAlive != true) return;
+		// Waited for already, and reported.
+		failedEdit = null;
+		// As an edit, and waited for as one: a build that saves first must find the code behind in step.
+		_ = operations.Run(async () => { if (!disposed) await NotifyCodeBehindAsync(DesignerCodeBehindChange.Saved); return true; }, isEdit: true);
+		PendingEdits.Finish(new IViewContent[] { this });
 	}
 
 	void HostRecovered(object? sender, DesignerSessionState recovered)
@@ -1218,7 +1459,13 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		// Recovery runs on the broker's worker thread while a command may be waiting on the UI thread.
 		SD.MainThread.InvokeAsyncAndForget(() => {
 			AddInLog.Log.Info($"Designer {descriptor.Id}: host recovered (new PID {host?.ProcessId})");
+			if (disposed) return;
 			state = recovered;
+			// The new host was opened with the text of the last edit that the old one accepted.
+			if (missingTextError != null && host?.RecoveryText is { } text) {
+				documentText = text;
+				missingTextError = null;
+			}
 			Rebuild();
 			verbsUnsupported = false;
 			_ = RefreshVerbsAsync();

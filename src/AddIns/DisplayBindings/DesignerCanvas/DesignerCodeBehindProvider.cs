@@ -5,11 +5,12 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 
 namespace ICSharpCode.SharpDevelop.Designer.Surface;
 
-/// <summary>Why <see cref="DesignerCodeBehindProvider.DocumentChanged"/> runs.</summary>
+/// <summary>Why <see cref="DesignerCodeBehindProvider.DocumentChangedAsync"/> runs.</summary>
 public enum DesignerCodeBehindChange
 {
 	/// <summary>An accepted edit, undo or redo changed the document.</summary>
@@ -34,7 +35,7 @@ public abstract class DesignerCodeBehindContext
 	public abstract string? BoundHandler { get; }
 
 	/// <summary>Calls one of the host's own methods for this document; the session and document ids are added.</summary>
-	public abstract T InvokeHost<T>(string method, IReadOnlyDictionary<string, object?> arguments);
+	public abstract Task<T> InvokeHostAsync<T>(string method, IReadOnlyDictionary<string, object?> arguments);
 
 	/// <summary>Shows a message under the design surface until the provider's next call replaces it.</summary>
 	public abstract void Report(string message);
@@ -43,7 +44,8 @@ public abstract class DesignerCodeBehindContext
 	public abstract void OpenFile(string fileName, int line);
 }
 
-/// <summary>An extension's code-behind support for one design file type. Every member has a do-nothing default.</summary>
+/// <summary>An extension's code-behind support for one design file type. Every member has a do-nothing default. The members run
+/// on the UI thread, one at a time, and must not block it: await the host.</summary>
 public abstract class DesignerCodeBehindProvider
 {
 	/// <summary>
@@ -51,12 +53,12 @@ public abstract class DesignerCodeBehindProvider
 	/// templates connect signals in their C# class, never in the .ui). True means bound (or cleared, for an empty
 	/// handler); false means the host binds it as usual.
 	/// </summary>
-	public virtual bool TryBindEvent(DesignerCodeBehindContext context, DesignerElementNode element, string eventName, string handler) => false;
+	public virtual Task<bool> TryBindEventAsync(DesignerCodeBehindContext context, DesignerElementNode element, string eventName, string handler) => Task.FromResult(false);
 
 	/// <summary>Keeps the code behind in step after the document changed, and goes to a newly bound handler.</summary>
-	public virtual void DocumentChanged(DesignerCodeBehindContext context, DesignerCodeBehindChange change) { }
+	public virtual Task DocumentChangedAsync(DesignerCodeBehindContext context, DesignerCodeBehindChange change) => Task.CompletedTask;
 
-	/// <summary>Handlers bound outside the document (see <see cref="TryBindEvent"/>), shown in the Events pad as if the
+	/// <summary>Handlers bound outside the document (see <see cref="TryBindEventAsync"/>), shown in the Events pad as if the
 	/// document named them: (element id, event name, handler).</summary>
 	public virtual IEnumerable<(string ElementId, string EventName, string Handler)> ReadBoundEvents(DesignerCodeBehindContext context, DesignerElementNode root)
 		=> Array.Empty<(string, string, string)>();

@@ -17,17 +17,18 @@ namespace ICSharpCode.SharpDevelop.Designer.Surface;
 public sealed class ContributedDesignerPropertyAdapter : ICustomTypeDescriptor, IPropertyGridEventSource, IEventBindingHost, IItemsCollectionEditorHost
 {
 	readonly DesignerElementNode node;
-	readonly Func<string, string, bool> set;
-	readonly Func<string, string, bool> setEvent;
-	readonly Func<string, bool>? reset;
-	readonly Func<string, IReadOnlyList<DesignerCollectionItemEdit>, bool>? setItems;
+	readonly Func<string, string, Task<bool>> set;
+	readonly Func<string, string, Task<bool>> setEvent;
+	readonly Func<string, Task<bool>>? reset;
+	readonly Func<string, IReadOnlyList<DesignerCollectionItemEdit>, Task<bool>>? setItems;
+	readonly Action? refused;
 	readonly Action<string>? goToHandler;
 	readonly Func<string, Task<IReadOnlyList<string>>>? loadSuggestions;
 	PropertyDescriptorCollection? properties;
 
-	public ContributedDesignerPropertyAdapter(DesignerElementNode node, Func<string, string, bool> set, Func<string, string, bool> setEvent, Func<string, bool>? reset,
-		Func<string, IReadOnlyList<DesignerCollectionItemEdit>, bool>? setItems = null, Action<string>? goToHandler = null,
-		Func<string, Task<IReadOnlyList<string>>>? loadSuggestions = null)
+	public ContributedDesignerPropertyAdapter(DesignerElementNode node, Func<string, string, Task<bool>> set, Func<string, string, Task<bool>> setEvent, Func<string, Task<bool>>? reset,
+		Func<string, IReadOnlyList<DesignerCollectionItemEdit>, Task<bool>>? setItems = null, Action<string>? goToHandler = null,
+		Func<string, Task<IReadOnlyList<string>>>? loadSuggestions = null, Action? refused = null)
 	{
 		this.node = node ?? throw new ArgumentNullException(nameof(node));
 		this.set = set ?? throw new ArgumentNullException(nameof(set));
@@ -36,11 +37,32 @@ public sealed class ContributedDesignerPropertyAdapter : ICustomTypeDescriptor, 
 		this.setItems = setItems;
 		this.goToHandler = goToHandler;
 		this.loadSuggestions = loadSuggestions;
+		this.refused = refused;
 	}
 
 	internal DesignerElementNode Node => node;
-	internal bool Set(string name, string value) => set(name, value);
-	internal bool Reset(string name) => reset != null && reset(name);
+	internal void Set(DesignerPropertyInfo info, string value)
+	{
+		var before = (info.Value, info.IsNull, info.ShouldSerialize);
+		Submit(set(info.Name, value), () => (info.Value, info.IsNull, info.ShouldSerialize) = (value, false, true),
+			() => (info.Value, info.IsNull, info.ShouldSerialize) = before);
+	}
+	internal void Reset(DesignerPropertyInfo info)
+	{
+		var before = info.ShouldSerialize;
+		Submit(reset!(info.Name), () => info.ShouldSerialize = false, () => info.ShouldSerialize = before);
+	}
+
+	/// <summary>The grid's callbacks are synchronous and read the value again at once, before the host has answered. So the row
+	/// shows the new value from now on, and the old one again when the host refuses it.</summary>
+	async void Submit(Task<bool> edit, Action show, Action takeBack)
+	{
+		// The view reports why an edit failed; its task does not.
+		if (!edit.IsCompleted || await edit) show();
+		if (await edit) return;
+		takeBack();
+		refused?.Invoke();
+	}
 	internal bool CanReset => reset != null;
 	internal Task<IReadOnlyList<string>> LoadSuggestionsAsync(string name)
 		=> loadSuggestions?.Invoke(name) ?? Task.FromResult<IReadOnlyList<string>>(Array.Empty<string>());
@@ -53,8 +75,7 @@ public sealed class ContributedDesignerPropertyAdapter : ICustomTypeDescriptor, 
 	{
 		if (setItems == null || !node.Properties.Any(p => p.EditorKind == "ItemsCollection" && p.Name == propertyName))
 			throw new InvalidOperationException("This element has no editable items.");
-		if (!setItems(propertyName, items))
-			throw new InvalidOperationException("The designer rejected the items edit.");
+		Submit(setItems(propertyName, items), () => { }, () => { });
 	}
 
 	public PropertyDescriptorCollection GetProperties()
@@ -83,7 +104,7 @@ public sealed class ContributedDesignerPropertyAdapter : ICustomTypeDescriptor, 
 		var before = item.Handler;
 		// A provider that binds events outside the document re-reads them while the view rebuilds (clearing one can
 		// reveal another subscriber); only write back when that did not touch the row.
-		if (setEvent(item.Name, handlerName) && item.Handler == before) item.Handler = handlerName;
+		Submit(setEvent(item.Name, handlerName), () => { if (item.Handler == before) item.Handler = handlerName; }, () => item.Handler = before);
 	}
 
 	/// <summary>A double-click on an event: binds a default handler (element_event) when none is bound.</summary>
@@ -236,8 +257,8 @@ sealed class ContributedDesignerPropertyDescriptor : PropertyDescriptor, IItemsC
 
 	public override void ResetValue(object component)
 	{
-		if (!CanResetValue(component) || !owner.Reset(info.Name)) return;
-		info.ShouldSerialize = false;
+		if (!CanResetValue(component)) return;
+		owner.Reset(info);
 		OnValueChanged(component, EventArgs.Empty);
 	}
 
@@ -267,11 +288,8 @@ sealed class ContributedDesignerPropertyDescriptor : PropertyDescriptor, IItemsC
 			IFormattable f => f.ToString(null, CultureInfo.InvariantCulture),
 			_ => Convert.ToString(value, CultureInfo.InvariantCulture) ?? ""
 		};
-		if (!owner.Set(info.Name, text)) return;
-		// The grid re-reads right after commit, from the snapshot taken at selection time: reflect the accepted edit.
-		info.Value = text;
-		info.IsNull = false;
-		info.ShouldSerialize = true;
+		// The grid re-reads right after commit, from the snapshot taken at selection time.
+		owner.Set(info, text);
 		OnValueChanged(component, EventArgs.Empty);
 	}
 }

@@ -160,9 +160,12 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		public override sealed void Load(OpenedFile file, Stream stream)
 		{
 			try {
+				errorList.TryGetValue(file, out var earlier);
 				LoadInternal(file, new UnclosableStream(stream));
 				if (errorList.Count > 0) {
-					errorList.Remove(file);
+					// Not an error that this load has just reported itself (see ReportLoadError).
+					if (errorList.TryGetValue(file, out var current) && ReferenceEquals(current, earlier))
+						errorList.Remove(file);
 					if (errorList.Count == 0) {
 						contentControl.Content = userContent;
 					} else {
@@ -175,6 +178,14 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			}
 		}
 		
+		/// <summary>For a view that goes on loading after <see cref="LoadInternal"/> has returned: shows the error as if that had
+		/// thrown it, and keeps <paramref name="fileData"/>, the data it was given, for a save. The next load clears it.</summary>
+		protected void ReportLoadError(OpenedFile file, Exception exception, byte[] fileData)
+		{
+			errorList[file] = new LoadError(exception, new MemoryStream(fileData));
+			ShowError(exception);
+		}
+
 		public override sealed void Save(OpenedFile file, Stream stream)
 		{
 			if (errorList.ContainsKey(file)) {

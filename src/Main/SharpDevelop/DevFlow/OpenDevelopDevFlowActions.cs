@@ -4812,7 +4812,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		}
 
 		[DevFlowAction("od.file.drop-toolbox-item", Description = "Drop a Toolbox item onto an open file's source view at a document offset, through the same path a real drop takes once it has resolved the offset under the pointer (IToolboxDropTarget). Activates the Source view first, so the Tools pad shows what a user dragging onto it would see. Returns the resulting text so a test can assert where the markup landed.")]
-		public static string DropToolboxItem(string path, int offset, string typeName)
+		public static async Task<string> DropToolboxItem(string path, int offset, string typeName)
 		{
 			var editor = ActivateTextEditorView(path);
 			var window = SD.FileService.GetOpenFile(FileName.Create(path))?.WorkbenchWindow;
@@ -4821,7 +4821,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				return JsonSerializer.Serialize(new { success = false, error = "No source view accepting toolbox drops for " + path });
 			var data = new DataObject();
 			ToolboxDragData.Pack(data, typeName);
-			var inserted = target.DropToolboxItem(data, offset);
+			var inserted = await target.DropToolboxItemAsync(data, offset);
 			return JsonSerializer.Serialize(new { success = true, inserted, text = editor.Document.Text, caretOffset = editor.Caret.Offset });
 		}
 

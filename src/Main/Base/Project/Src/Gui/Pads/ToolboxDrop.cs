@@ -7,6 +7,7 @@
 // not a XAML <Button />), so the source view hands it the text and applies the edit it plans.
 
 using System;
+using System.Threading.Tasks;
 using System.Windows;
 
 namespace ICSharpCode.SharpDevelop.Gui
@@ -96,7 +97,7 @@ namespace ICSharpCode.SharpDevelop.Gui
 		/// <summary>The edit that inserts the dragged item at <paramref name="offset"/> of
 		/// <paramref name="sourceText"/> - the source view's current text, which may hold edits the
 		/// designer has not seen yet - or null when it cannot go there.</summary>
-		ToolboxSourceEdit PlanToolboxDrop(IDataObject data, string sourceText, int offset);
+		Task<ToolboxSourceEdit> PlanToolboxDropAsync(IDataObject data, string sourceText, int offset);
 	}
 
 	/// <summary>
@@ -107,6 +108,6 @@ namespace ICSharpCode.SharpDevelop.Gui
 	public interface IToolboxDropTarget
 	{
 		/// <summary>Inserts the dragged item at <paramref name="offset"/>; false when nothing accepts it there.</summary>
-		bool DropToolboxItem(IDataObject data, int offset);
+		Task<bool> DropToolboxItemAsync(IDataObject data, int offset);
 	}
 }

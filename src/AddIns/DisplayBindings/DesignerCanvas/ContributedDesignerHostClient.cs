@@ -243,8 +243,15 @@ public sealed class ContributedDesignerHostClient : RecoverableDesignerDocumentH
 		connection.HostExited -= OnHostExited;
 		DetachHostConnection();
 		lock (clientsGate) clients.Remove(this);
-		try { ShutdownAsync(CancellationToken.None).Wait(TimeSpan.FromSeconds(3)); } catch { }
-		pool.Broker.Release(connection);
+		_ = EndSessionAsync(connection);
+	}
+
+	/// <summary>Tells the host to forget the document, then gives the connection back. Nobody waits for it: the view is gone, and
+	/// a host that does not answer is given up after a moment.</summary>
+	async Task EndSessionAsync(Connection ending)
+	{
+		try { await ShutdownAsync(CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(3)).ConfigureAwait(false); } catch { }
+		pool.Broker.Release(ending);
 	}
 
 	sealed class Connection : DesignerHostProcessClient
