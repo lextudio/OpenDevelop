@@ -295,10 +295,14 @@ namespace Debugger.AddIn
 			});
 		}
 
-		[DevFlowAction("od.debug.inline-info", Description = "What the editor shows in the stopped method: the values after its lines (line, text, whether one changed) and the lines faded because this call will not run them any more")]
+		[DevFlowAction("od.debug.inline-info", Description = "What the editor shows in the stopped method: the values after its lines (line, text, whether one changed), the bubbles they are drawn in, with their colours, and the lines faded because this call will not run them any more")]
 		public static string InlineInfo()
 			=> JsonSerializer.Serialize(new {
 				success = true, values = global::Debugger.AddIn.Service.InlineDebugInfo.Values.Select(v => new { line = v.Line, text = v.Text, changed = v.HasChanged }).ToArray(),
+				bubbles = global::Debugger.AddIn.Service.InlineDebugInfo.Bubbles.Select(b => new {
+					line = b.Line, text = b.Bubble.Text, kind = b.Bubble.Kind.ToString(), shown = b.Bubble.IsVisible, width = b.Bubble.ActualWidth, height = b.Bubble.ActualHeight,
+					left = System.Windows.Controls.Canvas.GetLeft(b.Bubble), textColor = b.Bubble.Colors.Text.ToString(), background = b.Bubble.Colors.Background.ToString(),
+				}).ToArray(),
 				faded = global::Debugger.AddIn.Service.InlineDebugInfo.FadedLines.ToArray(),
 			});
 

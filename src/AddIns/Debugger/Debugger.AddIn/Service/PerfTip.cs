@@ -1,6 +1,5 @@
 // Copyright (c) 2026 LeXtudio Inc.
 // SPDX-License-Identifier: MIT
-using ICSharpCode.Core.Presentation;
 using System;
 using System.Globalization;
 using System.Windows;
@@ -16,14 +15,14 @@ using ICSharpCode.SharpDevelop.Editor;
 namespace Debugger.AddIn.Service
 {
 	/// <summary>
-	/// The PerfTip, as in Visual Studio: after a step or a run to a breakpoint, the time the program ran is shown in grey at
-	/// the end of the line it stopped on ("≤ 12ms elapsed"). It goes when the program runs on or debugging ends.
+	/// The PerfTip, as in Visual Studio: after a step or a run to a breakpoint, the time the program ran is shown in a
+	/// bubble at the end of the line it stopped on ("≤ 12ms elapsed"). It goes when the program runs on or debugging ends.
 	/// </summary>
 	static class PerfTip
 	{
 		static TextView view;
 		static Canvas layer;
-		static TextBlock label;
+		static InlineBubble label;
 		static string fileName;
 		static int line;
 		static int generation;
@@ -64,10 +63,7 @@ namespace Debugger.AddIn.Service
 				if (activeView == null || !string.Equals(editor.FileName?.ToString(), file, StringComparison.OrdinalIgnoreCase))
 					return;
 				view = activeView;
-				label = new TextBlock {
-					// The editor's font, inherited through the layer.
-					Text = text, Foreground = ThemeBrush.Get(SystemColors.GrayTextBrushKey), IsHitTestVisible = false,
-				};
+				label = new InlineBubble(editor.TextEditor, InlineBubbleKind.Time, text);
 				layer = new Canvas { IsHitTestVisible = false, Children = { label } };
 				view.InsertLayer(layer, KnownLayer.Caret, LayerInsertionPosition.Above);
 				view.VisualLinesChanged += ViewVisualLinesChanged;
@@ -114,8 +110,7 @@ namespace Debugger.AddIn.Service
 				return;
 			}
 			var end = view.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(line, document.GetLineByNumber(line).Length + 1), VisualYPosition.LineTop) - view.ScrollOffset;
-			Canvas.SetLeft(label, end.X + 24);
-			Canvas.SetTop(label, end.Y);
+			label.Place(view, new Point(end.X + 24, end.Y), double.PositiveInfinity);
 			label.Visibility = Visibility.Visible;
 			InlineDebugInfo.Place();
 		}
@@ -126,7 +121,7 @@ namespace Debugger.AddIn.Service
 			if (label == null || line != lineNumber)
 				return 0;
 			label.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-			return label.DesiredSize.Width + 24;
+			return label.DesiredSize.Width + InlineDebugInfo.Gap;
 		}
 
 		public static void Close()

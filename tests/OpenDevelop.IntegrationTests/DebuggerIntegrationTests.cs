@@ -1591,6 +1591,28 @@ public sealed class DebuggerIntegrationTests
             Assert.True(info.GetProperty("values").EnumerateArray().Single(v => v.GetProperty("line").GetInt32() == startLine).GetProperty("changed").GetBoolean(), info.ToString());
             Assert.False(info.GetProperty("values").EnumerateArray().Single(v => v.GetProperty("line").GetInt32() == greeting).GetProperty("changed").GetBoolean(), info.ToString());
             Assert.Contains(startLine, Faded(info));
+
+            // Each value is in a bubble of its own; the text is legible in both themes, and a change has another colour.
+            var theme = (await _app.InvokeAsync("od.workbench.get-theme")).GetProperty("theme").GetString() ?? "Light";
+            try
+            {
+                foreach (var name in new[] { "Dark", "Light" })
+                {
+                    await _app.InvokeAsync("od.workbench.set-theme", name);
+                    info = await _app.InvokeAsync("od.debug.inline-info");
+                    var bubbles = info.GetProperty("bubbles").EnumerateArray().ToList();
+                    var value = bubbles.Single(b => b.GetProperty("line").GetInt32() == greeting);
+                    var change = bubbles.Single(b => b.GetProperty("line").GetInt32() == startLine);
+                    Assert.Equal("Value", value.GetProperty("kind").GetString());
+                    Assert.Equal("Changed", change.GetProperty("kind").GetString());
+                    Assert.NotEqual(value.GetProperty("background").GetString(), change.GetProperty("background").GetString());
+                    Assert.All(bubbles, b => Assert.True(Contrast(b.GetProperty("textColor").GetString()!, b.GetProperty("background").GetString()!) >= 4.5, name + ": " + b));
+                }
+            }
+            finally
+            {
+                await _app.InvokeAsync("od.workbench.set-theme", theme);
+            }
             var locals = (await _app.InvokeAsync("od.debug.pad-snapshot", "LocalVarPad")).ToString();
             Assert.Matches("\"Name\":\\s*\"answer\"[^}]*\"HasChanged\":\\s*true", locals);
             Assert.Matches("\"Name\":\\s*\"greeting\"[^}]*\"HasChanged\":\\s*false", locals);
@@ -1627,6 +1649,22 @@ public sealed class DebuggerIntegrationTests
         }
         var after = await _app.InvokeAsync("od.debug.inline-info");
         Assert.Equal(0, after.GetProperty("values").GetArrayLength());
+    }
+
+    /// <summary>The contrast ratio of two #AARRGGBB colours as WCAG defines it; 4.5 is enough for text.</summary>
+    static double Contrast(string first, string second)
+    {
+        static double Luminance(string color)
+        {
+            double Channel(int at)
+            {
+                double value = Convert.ToInt32(color.Substring(at, 2), 16) / 255.0;
+                return value <= 0.03928 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4);
+            }
+            return 0.2126 * Channel(3) + 0.7152 * Channel(5) + 0.0722 * Channel(7);
+        }
+        double a = Luminance(first), b = Luminance(second);
+        return (Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05);
     }
 
     [Fact]

@@ -1,13 +1,11 @@
 // Copyright (c) 2026 LeXtudio Inc.
 // SPDX-License-Identifier: MIT
-using ICSharpCode.Core.Presentation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Threading;
 
@@ -24,7 +22,7 @@ namespace Debugger.AddIn.Service
 {
 	/// <summary>
 	/// What the editor shows in the method of the selected frame while the program is stopped: after each line the values of the
-	/// variables it uses, and faded the lines this call will not run any more. Reading them runs none of the program's code beyond
+	/// variables it uses, each in a bubble, and faded the lines this call will not run any more. Reading them runs none of the program's code beyond
 	/// what the Locals window runs to print a value.
 	/// </summary>
 	static class InlineDebugInfo
@@ -36,29 +34,25 @@ namespace Debugger.AddIn.Service
 		sealed class LineValues
 		{
 			public TextAnchor Anchor;
-			public TextBlock Label;
-			public bool HasChanged;
+			public List<InlineBubble> Bubbles;
 		}
 
 		static readonly List<LineValues> values = new List<LineValues>();
 		static readonly List<ITextMarker> faded = new List<ITextMarker>();
-		static readonly Brush changedBrush = CreateChangedBrush();
+		/// <summary>Between two bubbles.</summary>
+		internal const double Gap = 6;
 		static TextView view;
 		static Canvas layer;
 		static int generation;
 		static bool hooksInstalled;
 
-		static Brush CreateChangedBrush()
-		{
-			// Legible on a light and on a dark editor
-			var brush = new SolidColorBrush(Color.FromRgb(0xD8, 0x6B, 0x00));
-			brush.Freeze();
-			return brush;
-		}
-
 		/// <summary>The values shown, for tests: line, text and whether one of them changed since the last stop.</summary>
 		internal static IEnumerable<(int Line, string Text, bool HasChanged)> Values
-			=> values.Where(v => !v.Anchor.IsDeleted).Select(v => (v.Anchor.Line, string.Concat(v.Label.Inlines.OfType<Run>().Select(r => r.Text)), v.HasChanged));
+			=> values.Where(v => !v.Anchor.IsDeleted).Select(v => (v.Anchor.Line, string.Join(", ", v.Bubbles.Select(b => b.Text)), v.Bubbles.Any(b => b.Kind == InlineBubbleKind.Changed)));
+
+		/// <summary>The bubbles shown, for tests.</summary>
+		internal static IEnumerable<(int Line, InlineBubble Bubble)> Bubbles
+			=> values.Where(v => !v.Anchor.IsDeleted).SelectMany(v => v.Bubbles.Select(b => (v.Anchor.Line, b)));
 
 		/// <summary>The lines shown faded, for tests.</summary>
 		internal static IEnumerable<int> FadedLines
@@ -140,7 +134,7 @@ namespace Debugger.AddIn.Service
 			// All of them, also one no line shows yet: at the next stop it can be told from what it was. The keys are the Locals window's.
 			var changedLocals = locals.Where(v => ValueHistory.IsChangedHere(v.Key, v.Value)).Select(v => v.Key).ToHashSet(locals.Comparer);
 			var changedMembers = members.Where(v => ValueHistory.IsChangedHere("this/" + v.Key, v.Value)).Select(v => v.Key).ToHashSet(members.Comparer);
-			Show(target, editor, names.Where(n => !string.IsNullOrEmpty((n.IsMember ? members : locals).GetValueOrDefault(n.Name)))
+			Show(target, editor, editor.TextEditor, names.Where(n => !string.IsNullOrEmpty((n.IsMember ? members : locals).GetValueOrDefault(n.Name)))
 				.Select(n => (n.Line, n.Name + " = " + Shorten((n.IsMember ? members : locals)[n.Name]), (n.IsMember ? changedMembers : changedLocals).Contains(n.Name))), unreachable);
 		}
 
@@ -173,29 +167,20 @@ namespace Debugger.AddIn.Service
 			return (locals, members);
 		}
 
-		static void Show(TextView target, ITextEditor editor, IEnumerable<(int Line, string Text, bool HasChanged)> texts, IReadOnlyList<int> unreachable)
+		static void Show(TextView target, ITextEditor editor, ICSharpCode.AvalonEdit.TextEditor control, IEnumerable<(int Line, string Text, bool HasChanged)> texts, IReadOnlyList<int> unreachable)
 		{
 			view = target;
 			var document = view.Document;
 			foreach (var line in texts.GroupBy(t => t.Line)) {
-				var label = new TextBlock { FontStyle = FontStyles.Italic, Foreground = ThemeBrush.Get(SystemColors.GrayTextBrushKey), IsHitTestVisible = false, TextTrimming = TextTrimming.CharacterEllipsis };
-				var item = new LineValues { Label = label, Anchor = document.CreateAnchor(document.GetLineByNumber(line.Key).Offset) };
-				foreach (var (_, text, hasChanged) in line) {
-					if (label.Inlines.Count > 0)
-						label.Inlines.Add(new Run(", "));
-					var run = new Run(text);
-					if (hasChanged) {
-						run.Foreground = changedBrush;
-						item.HasChanged = true;
-					}
-					label.Inlines.Add(run);
-				}
-				values.Add(item);
+				values.Add(new LineValues {
+					Anchor = document.CreateAnchor(document.GetLineByNumber(line.Key).Offset),
+					Bubbles = line.Select(v => new InlineBubble(control, v.HasChanged ? InlineBubbleKind.Changed : InlineBubbleKind.Value, v.Text)).ToList(),
+				});
 			}
 			if (values.Count > 0) {
 				layer = new Canvas { IsHitTestVisible = false };
-				foreach (var item in values)
-					layer.Children.Add(item.Label);
+				foreach (var bubble in values.SelectMany(v => v.Bubbles))
+					layer.Children.Add(bubble);
 				view.InsertLayer(layer, KnownLayer.Caret, LayerInsertionPosition.Above);
 				view.VisualLinesChanged += ViewVisualLinesChanged;
 				Place();
@@ -232,17 +217,18 @@ namespace Debugger.AddIn.Service
 				var visualLine = item.Anchor.IsDeleted ? null : view.GetVisualLine(item.Anchor.Line);
 				// In a collapsed folding several lines are one, without room after each.
 				if (visualLine == null || visualLine.FirstDocumentLine != visualLine.LastDocumentLine) {
-					item.Label.Visibility = Visibility.Hidden;
+					foreach (var bubble in item.Bubbles)
+						bubble.Visibility = Visibility.Hidden;
 					continue;
 				}
 				int line = item.Anchor.Line;
 				var end = view.GetVisualPosition(new ICSharpCode.AvalonEdit.TextViewPosition(line, document.GetLineByNumber(line).Length + 1), VisualYPosition.LineTop) - view.ScrollOffset;
 				double left = end.X + 24 + Math.Max(PerfTip.WidthAt(line), Debugger.AddIn.Tooltips.PinnedDataTipView.WidthAt(line));
-				double width = view.ActualWidth - left - 4;
-				item.Label.Visibility = width >= 30 ? Visibility.Visible : Visibility.Hidden;
-				item.Label.MaxWidth = Math.Max(0, width);
-				Canvas.SetLeft(item.Label, left);
-				Canvas.SetTop(item.Label, end.Y);
+				foreach (var bubble in item.Bubbles) {
+					double width = view.ActualWidth - left - 4;
+					bubble.Visibility = width >= 40 ? Visibility.Visible : Visibility.Hidden;
+					left += bubble.Place(view, new Point(left, end.Y), width) + Gap;
+				}
 			}
 		}
 
