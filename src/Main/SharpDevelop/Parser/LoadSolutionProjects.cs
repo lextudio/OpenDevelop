@@ -21,6 +21,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Threading;
 using ICSharpCode.Core;
 using ICSharpCode.TypeSystem;
@@ -151,10 +152,8 @@ namespace ICSharpCode.SharpDevelop.Parser
 						progressMonitor = SD.StatusBar.CreateProgressMonitor(cancellationSource.Token);
 						progressMonitor.TaskName = this.actions.Peek().name;
 						
-						Thread thread = new Thread(new ThreadStart(RunThread));
-						thread.Name = "LoadSolutionProjects";
-						thread.IsBackground = true;
-						thread.Start();
+						// A thread of its own, or the thread pool where the platform starts no threads (a browser).
+						Task.Factory.StartNew(RunThread, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
 					}
 				}
 			}

@@ -51,9 +51,8 @@ namespace ICSharpCode.SharpDevelop
 		
 		protected virtual void StartThread(ThreadStart start)
 		{
-			var t = new Thread(start);
-			t.IsBackground = true;
-			t.Start();
+			// A thread of its own, or the thread pool where the platform starts no threads (a browser).
+			Task.Factory.StartNew(() => start(), CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
 		}
 		
 		bool IncrementThreadCount()

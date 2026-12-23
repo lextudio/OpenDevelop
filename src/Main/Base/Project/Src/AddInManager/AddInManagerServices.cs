@@ -89,10 +89,10 @@ namespace ICSharpCode.AddInManager2
 				}
 			}
 			// The timeout covers a list request; a download reads its body after the headers, outside it.
-			var http = new System.Net.Http.HttpClient(new System.Net.Http.SocketsHttpHandler
-			{
-				AutomaticDecompression = System.Net.DecompressionMethods.All
-			})
+			var handler = new System.Net.Http.HttpClientHandler();
+			if (handler.SupportsAutomaticDecompression) // a browser decompresses by itself and does not let the program choose
+				handler.AutomaticDecompression = System.Net.DecompressionMethods.All;
+			var http = new System.Net.Http.HttpClient(handler)
 			{
 				Timeout = TimeSpan.FromSeconds(30)
 			};

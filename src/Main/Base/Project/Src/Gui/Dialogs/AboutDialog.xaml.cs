@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using ICSharpCode.Core;
-using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
@@ -36,7 +35,6 @@ namespace ICSharpCode.SharpDevelop.Gui
 			InitializeComponent();
 
 			var assembly = typeof(AboutDialog).Assembly;
-			var fileVersion = FileVersionInfo.GetVersionInfo(assembly.Location);
 
 			// The full Semantic Version (6.0.0-rc2), so a pre-release is named as such; the numeric
 			// AssemblyVersion has no room for the label.
@@ -55,7 +53,7 @@ namespace ICSharpCode.SharpDevelop.Gui
 				VersionText.Text = "Built on OpenDevelop " + RevisionClass.FullVersion;
 			}
 
-			VersionInfoBox.Text = BuildVersionInformation(assembly, fileVersion);
+			VersionInfoBox.Text = BuildVersionInformation(assembly);
 			AssemblyList.ItemsSource = LoadAssemblyList();
 
 			// Shuffle quotes
@@ -123,7 +121,7 @@ namespace ICSharpCode.SharpDevelop.Gui
 			quoteCanvas.Children.Add(tb);
 		}
 
-		static string BuildVersionInformation(Assembly assembly, FileVersionInfo fileVersion)
+		static string BuildVersionInformation(Assembly assembly)
 		{
 			var rows = new List<KeyValuePair<string, string>>();
 

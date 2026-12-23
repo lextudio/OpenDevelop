@@ -47,7 +47,11 @@ namespace ICSharpCode.Core
 			Assembly entryAssembly = Assembly.GetEntryAssembly();
 			if (entryAssembly != null) {
 				string exeName = entryAssembly.Location;
-				dict["exe"] = new PropertyObjectTagProvider(FileVersionInfo.GetVersionInfo(exeName));
+				try {
+					dict["exe"] = new PropertyObjectTagProvider(FileVersionInfo.GetVersionInfo(exeName));
+				} catch (PlatformNotSupportedException) {
+					// Without file versions (a browser) there are no ${exe:...} tags; throwing here would break every other tag.
+				}
 			}
 			
 			return dict;

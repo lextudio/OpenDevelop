@@ -20,6 +20,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Reflection;
 
 namespace ICSharpCode.Core
 {
@@ -140,6 +141,9 @@ namespace ICSharpCode.Core
 					try {
 						FileVersionInfo info = FileVersionInfo.GetVersionInfo(fileName);
 						return new Version(info.FileMajorPart, info.FileMinorPart, info.FileBuildPart, info.FilePrivatePart);
+					} catch (PlatformNotSupportedException) {
+						// A browser reads no file versions; the assembly's own version is the nearest one.
+						return AssemblyName.GetAssemblyName(fileName).Version;
 					} catch (FileNotFoundException ex) {
 						throw new AddInLoadException("Cannot get version '" + version + "': " + ex.Message);
 					}

@@ -452,7 +452,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			// (and parallelism doesn't really help here; we're mostly waiting for the disk to load the code)
 			// So we do our work in the background while the user decides which project to open.
 			SD.MainThread.InvokeAsyncAndForget(
-				() => new Thread(PreloadThread) { IsBackground = true, Priority = ThreadPriority.BelowNormal }.Start(),
+				// A thread of its own, or the thread pool where the platform starts no threads (a browser).
+				() => Task.Factory.StartNew(PreloadThread, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default),
 				DispatcherPriority.ApplicationIdle
 			);
 		}
@@ -460,6 +461,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		void PreloadThread()
 		{
 			// Pre-load some stuff to make SharpDevelop more responsive once it is started.
+			if (!Thread.CurrentThread.IsThreadPoolThread)
+				Thread.CurrentThread.Priority = ThreadPriority.BelowNormal;
 			LoggingService.Debug("Preload-Thread started.");
 
 			// Warm up MSBuild. This is a pure JIT/responsiveness optimization (not required for
