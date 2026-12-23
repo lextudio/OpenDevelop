@@ -82,6 +82,12 @@ NumericUpDown, ToggleSwitch, DatePicker, Calendar, ProgressRing and Expander. An
 offers no `Password`, which would put it into the source. A unit test compares every offered property, its type and its
 default with the Aprillz.MewUI runtime.
 
+**Common properties (2026-12-22).** Every control that draws or holds text, and the Window, takes FontFamily, FontSize,
+FontWeight and FontStyle; Label and TextBlock take TextAlignment, VerticalTextAlignment, TextWrapping and TextTrimming. Also
+new: Orientation on Slider and Separator, IsThreeState, GroupName, a TextBox's Placeholder, IsReadOnly and MaxLength, an
+Image's StretchMode, TabPlacement, a ScrollViewer's scroll modes and FirstDayOfWeek. Where an enum type is not named after its
+property (`StretchMode` is a `Stretch`), `MewUIControlCatalog.EnumTypeOf` names it for the generator.
+
 **MewUI 0.22.0 (2026-10-14).** The fixture (`tests/fixtures/MewUIFixture`) now pins Aprillz.MewUI.Core
 0.22.0, the designer host's version, and the registry targets it (writable public properties, checked
 by reflection):
