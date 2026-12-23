@@ -115,4 +115,31 @@ public sealed class StartWithoutDebuggingInfoTests : IDisposable
 		Assert.Equal("http://localhost:5000", result.FileName);
 		Assert.True(result.UseShellExecute, "a URL opens in the browser through the shell");
 	}
+
+	/// <summary>Where the IDE starts no processes, a registered starter gets the same program, arguments and environment.</summary>
+	[Fact]
+	public void AStarter_GetsTheSameStart()
+	{
+		string exe = Touch("Tool.bin");
+		var psi = new ProcessStartInfo(exe) { Arguments = "\"a \\\"b\\\"\" plain", WorkingDirectory = _directory };
+		psi.Environment["OD_PROFILE"] = "value";
+		var start = WindowsDebugger.CreateProgramStart(WindowsDebugger.CreateStartWithoutDebuggingInfo(psi));
+		Assert.Equal(exe, start.Executable);
+		Assert.Equal(new[] { "a \"b\"", "plain" }, start.Arguments);
+		Assert.Equal(psi.Arguments, start.WindowsArguments);
+		Assert.Equal(_directory, start.WorkingDirectory);
+		Assert.Contains(start.Environment!, pair => pair.Key == "OD_PROFILE" && pair.Value == "value");
+		Assert.Equal(psi.Environment.Count, System.Linq.Enumerable.Count(start.Environment!));
+		Assert.Equal(ICSharpCode.SharpDevelop.ProgramOutput.None, start.Output);
+		Assert.False(start.RedirectInput);
+	}
+
+	[Fact]
+	public void AStarter_GetsAnArgumentListAsItIs()
+	{
+		var psi = new ProcessStartInfo(Touch("Tool.bin")) { ArgumentList = { "two words", "" } };
+		var start = WindowsDebugger.CreateProgramStart(psi);
+		Assert.Equal(new[] { "two words", "" }, start.Arguments);
+		Assert.Null(start.WindowsArguments);
+	}
 }

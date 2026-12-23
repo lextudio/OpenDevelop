@@ -1619,7 +1619,12 @@ namespace ICSharpCode.SharpDevelop.Services
 			// debug, and closing the program leaves nothing behind to tear down.
 			LastProcessStartedWithoutDebugging = null;
 			try {
-				LastProcessStartedWithoutDebugging = Process.Start(CreateStartWithoutDebuggingInfo(processStartInfo));
+				var start = CreateStartWithoutDebuggingInfo(processStartInfo);
+				if (!start.UseShellExecute && SD.GetService<IProgramProcessStarter>() is { } starter) {
+					StartupRun.Track(starter.Start(CreateProgramStart(start)));
+					return;
+				}
+				LastProcessStartedWithoutDebugging = Process.Start(start);
 				StartupRun.Track(LastProcessStartedWithoutDebugging);
 			} catch (Exception ex) when (ex is System.ComponentModel.Win32Exception || ex is InvalidOperationException || ex is FileNotFoundException) {
 				SD.MessageService.ShowError("Could not start " + processStartInfo.FileName + ": " + ex.Message);
@@ -1629,8 +1634,25 @@ namespace ICSharpCode.SharpDevelop.Services
 		/// <summary>
 		/// The program Run Without Debugging started last. The IDE does not track it; this is only
 		/// for DevFlow callers (od.debug.run-without-debugging), which need to see it exit.
+		/// Null when a registered <see cref="IProgramProcessStarter"/> started it.
 		/// </summary>
 		public Process LastProcessStartedWithoutDebugging { get; private set; }
+
+		/// <summary>The same start for a registered <see cref="IProgramProcessStarter"/>; nothing is redirected, the program's output is its own.</summary>
+		public static ProgramProcessStart CreateProgramStart(ProcessStartInfo start)
+		{
+			// Only one of the two can be set (Process refuses both).
+			bool isList = start.ArgumentList.Count > 0;
+			return new ProgramProcessStart {
+				Executable = start.FileName,
+				// Windows reads the first word of a command line by other rules than its arguments, so give it one.
+				Arguments = isList ? start.ArgumentList.ToArray() : ProcessRunner.CommandLineToArgumentArray("program " + start.Arguments).Skip(1).ToArray(),
+				WindowsArguments = isList ? null : start.Arguments,
+				WorkingDirectory = start.WorkingDirectory,
+				Environment = start.Environment,
+				CreateNoWindow = start.CreateNoWindow
+			};
+		}
 
 		/// <summary>
 		/// A project's start info names its output assembly, which for an SDK-style project is the

@@ -142,4 +142,44 @@ public class StartupRunTests
 		Assert.False(StartupRun.IsActive);
 		try { ignored.Kill(); } catch { }
 	}
+
+	/// <summary>A program that is no process of the operating system.</summary>
+	sealed class PageProgram : ICSharpCode.SharpDevelop.IProgramProcess
+	{
+		readonly TaskCompletionSource<int> exit = new();
+		public bool? KilledTree;
+		public bool Disposed;
+		public int? ProcessId => null;
+		public Task<int> Exit => exit.Task;
+		public bool WaitForExit(int millisecondsTimeout) => exit.Task.IsCompleted;
+		public void Kill(bool entireProcessTree) { KilledTree = entireProcessTree; End(); }
+		public void End() => exit.TrySetResult(0);
+		public Stream? StandardInput => null;
+		public Stream? StandardOutput => null;
+		public Stream? StandardError => null;
+		public void Dispose() => Disposed = true;
+	}
+
+	[Fact]
+	public void StopAll_EndsAProgramThatAStarterStarted()
+	{
+		StartupRun.End();
+		var untracked = new PageProgram();
+		StartupRun.Track(untracked);
+		Assert.False(StartupRun.HasRunningProcesses); // no run active
+
+		using var run = StartupRun.Begin();
+		PageProgram ended = new(), running = new();
+		StartupRun.Track(ended);
+		ended.End();
+		Assert.False(StartupRun.HasRunningProcesses);
+		StartupRun.Track(running);
+		Assert.True(StartupRun.HasRunningProcesses);
+		StartupRun.StopAll();
+		Assert.True(running.KilledTree);
+		Assert.True(running.Disposed);
+		Assert.Null(ended.KilledTree);
+		Assert.Null(untracked.KilledTree);
+		Assert.False(StartupRun.HasRunningProcesses);
+	}
 }

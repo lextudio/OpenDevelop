@@ -80,7 +80,10 @@ namespace ICSharpCode.SharpDevelop.Project
 			=> !IsStarting || Interlocked.Exchange(ref starting.Value.PageDebuggerTaken, 1) == 0;
 
 		static readonly object gate = new object();
-		static readonly List<Process> processes = new List<Process>();
+		static readonly List<TrackedProgram> processes = new List<TrackedProgram>();
+
+		sealed record TrackedProgram(IDisposable Program, Func<bool> HasExited, Action KillTree);
+
 		static bool active;
 
 		/// <summary>True from the start of a multi-project run until it is stopped; processes started without debugging are then tracked for Stop.</summary>
@@ -126,11 +129,22 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// <summary>Called by the debugger service for a process it started without debugging.</summary>
 		public static void Track(Process process)
 		{
-			if (process == null)
-				return;
+			if (process != null)
+				Track(new TrackedProgram(process, () => process.HasExited, () => process.Kill(entireProcessTree: true)));
+		}
+
+		/// <summary>As <see cref="Track(Process)"/>, for a program that an <see cref="IProgramProcessStarter"/> started.</summary>
+		public static void Track(IProgramProcess program)
+		{
+			if (program != null)
+				Track(new TrackedProgram(program, () => program.WaitForExit(0), () => program.Kill(entireProcessTree: true)));
+		}
+
+		static void Track(TrackedProgram program)
+		{
 			lock (gate) {
 				if (active)
-					processes.Add(process);
+					processes.Add(program);
 			}
 		}
 
@@ -146,7 +160,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// <summary>Kills every tracked process tree and ends the run. Stopping something already stopped is success.</summary>
 		public static void StopAll()
 		{
-			Process[] toStop;
+			TrackedProgram[] toStop;
 			lock (gate) {
 				toStop = processes.ToArray();
 				processes.Clear();
@@ -154,16 +168,16 @@ namespace ICSharpCode.SharpDevelop.Project
 				Volatile.Write(ref currentRun, null);
 			}
 			foreach (var p in toStop) {
-				try { p.Kill(entireProcessTree: true); }
+				try { p.KillTree(); }
 				catch (InvalidOperationException) { }
 				catch (System.ComponentModel.Win32Exception) { }
-				finally { p.Dispose(); }
+				finally { p.Program.Dispose(); }
 			}
 		}
 
-		static bool HasExited(Process p)
+		static bool HasExited(TrackedProgram p)
 		{
-			try { return p.HasExited; } catch (InvalidOperationException) { return true; }
+			try { return p.HasExited(); } catch (InvalidOperationException) { return true; }
 		}
 	}
 }
