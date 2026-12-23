@@ -17,6 +17,26 @@ replaces. `Runtime` has small sources of these three assemblies:
 
 Programs, terminals and file changes come from the launcher's services, not from here.
 
-Build one with `dotnet build Runtime/<folder> -c Release`; all go to `Runtime/bin`. The page, a later part, uses them in place of
-the files of the same name in the runtime pack. They have its assembly version but no public key;
-the runtime of a browser accepted that when the page was tried.
+Build one with `dotnet build Runtime/<folder> -c Release`; all go to `Runtime/bin`. `Runtime.targets` puts them in place of the files
+of the same name in the runtime pack, for the page (a later part) and its workers. They have its assembly version but no public key;
+the runtime of a browser accepted that, interpreted and compiled ahead of time.
+
+## CSharp
+
+The C# and VB service (`Roslyn.Host`, a process of its own on the desktop) in a web worker. It uses the assemblies in the `RoslynHost`
+folder of the last desktop build unchanged; only the connection differs: `Port/PortStream.cs` makes a stream of the messages between
+the page and the worker.
+
+```
+./build.ps1                                                     # the desktop build, in the repository's folder
+dotnet build Runtime/Process -c Release                         # likewise Runtime/FileVersion and Runtime/Watcher
+dotnet publish CSharp/CSharpWorker.csproj -c Release -o CSharp/out
+```
+
+The page starts `CSharp/out/wwwroot/worker.js` as a module worker. The worker's first message is empty and says that the service
+listens; after that every message of bytes is a piece of the JSON-RPC stream, and every text a line for the page's log.
+`-p:RunAOTCompilation=true` compiles it ahead of time, which takes about five minutes.
+
+Nothing starts the worker yet: the page does, which is a later part. With a page that is interpreted too, opening a C# file keeps
+the page busy for longer than the 30 seconds that the IDE waits for the service, which is then started again. That page is for
+development only; one compiled ahead of time is idle again after one to three seconds.

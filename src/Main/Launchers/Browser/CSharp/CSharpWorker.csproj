@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <!-- The IDE's C# service for a web worker. It uses the RoslynHost folder of the last desktop build as it is. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0-browser</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <CompressionEnabled>false</CompressionEnabled>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- Leaves the culture data out, which only a runtime that is linked again can do. -->
+    <InvariantGlobalization Condition="'$(RunAOTCompilation)' == 'true'">true</InvariantGlobalization>
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <!-- Interpreted unless it is published with RunAOTCompilation, which needs trimming. -->
+    <PublishTrimmed>$(RunAOTCompilation)</PublishTrimmed>
+    <PublishTrimmed Condition="'$(PublishTrimmed)' == ''">false</PublishTrimmed>
+    <WasmBuildNative Condition="'$(RunAOTCompilation)' != 'true'">false</WasmBuildNative>
+    <!-- Roslyn is not written for trimming; nothing of it is trimmed. Its System.* packages are older than the framework's, and the
+         desktop build marks its assemblies as made for Windows. -->
+    <NoWarn>$(NoWarn);IL2026;IL2104;IL3050;MSB3277;CA1416</NoWarn>
+    <IdeConfiguration Condition="'$(IdeConfiguration)' == ''">Debug</IdeConfiguration>
+    <RoslynHostFolder>$(MSBuildThisFileDirectory)../../../SharpDevelop/bin/$(IdeConfiguration)/net11.0-windows/RoslynHost/</RoslynHostFolder>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Worker.cs;../Port/PortStream.cs" />
+    <HostAssembly Include="$(RoslynHostFolder)*.dll" />
+    <Reference Include="@(HostAssembly)" />
+    <TrimmerRootAssembly Include="@(HostAssembly->'%(Filename)')" />
+  </ItemGroup>
+  <Target Name="RequireDesktopBuild" BeforeTargets="ResolveAssemblyReferences">
+    <Error Text="$(RoslynHostFolder) is empty. Build the IDE for the desktop first: ./build.ps1" Condition="'@(HostAssembly)' == ''" />
+  </Target>
+  <!-- What a file is compiled against before its project's references are known. The worker unpacks it (Worker.cs). -->
+  <Target Name="PackReferenceAssemblies" BeforeTargets="AssignTargetPaths" DependsOnTargets="ResolveTargetingPackAssets">
+    <PropertyGroup>
+      <ReferenceFolder>$(MSBuildProjectDirectory)/$(IntermediateOutputPath)reference/</ReferenceFolder>
+    </PropertyGroup>
+    <ItemGroup>
+      <FrameworkReferenceAssembly Include="@(Reference)" Condition="'%(Reference.FrameworkReferenceName)' == 'Microsoft.NETCore.App'" />
+    </ItemGroup>
+    <Copy SourceFiles="@(FrameworkReferenceAssembly)" DestinationFolder="$(ReferenceFolder)" SkipUnchangedFiles="true" />
+    <ZipDirectory SourceDirectory="$(ReferenceFolder)" DestinationFile="$(MSBuildProjectDirectory)/wwwroot/reference.zip" Overwrite="true" />
+    <ItemGroup>
+      <Content Remove="wwwroot/reference.zip" />
+      <Content Include="wwwroot/reference.zip" />
+    </ItemGroup>
+  </Target>
+  <Import Project="../Runtime.targets" />
+</Project>

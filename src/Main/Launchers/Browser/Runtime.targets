@@ -1,0 +1,15 @@
+<Project>
+  <!-- For the page and its workers: the assemblies of Runtime/bin take the place of the files of the same name in the runtime pack. -->
+  <!-- With the condition: the SDK's target may be skipped at first, which starts this one all the same, and run later. -->
+  <Target Name="ReplaceRuntimeAssemblies" AfterTargets="ResolveRuntimePackAssets" Condition="'@(RuntimePackAsset)' != ''">
+    <ItemGroup>
+      <ReplacedAsset Include="@(RuntimePackAsset)" Condition="'%(Filename)' != '' and Exists('$(MSBuildThisFileDirectory)Runtime/bin/%(Filename).dll')" />
+      <RuntimePackAsset Remove="@(ReplacedAsset)" />
+      <RuntimePackAsset Include="@(ReplacedAsset->'$(MSBuildThisFileDirectory)Runtime/bin/%(Filename).dll')" />
+      <!-- The same target of the SDK has already put them into the output. -->
+      <ReferenceCopyLocalPaths Remove="@(ReplacedAsset)" />
+      <ReferenceCopyLocalPaths Include="@(ReplacedAsset->'$(MSBuildThisFileDirectory)Runtime/bin/%(Filename).dll')" />
+    </ItemGroup>
+    <Error Text="Only @(ReplacedAsset->Count()) of the 3 runtime assemblies were replaced. Build the projects in $(MSBuildThisFileDirectory)Runtime first." Condition="'@(ReplacedAsset->Count())' != '3'" />
+  </Target>
+</Project>
