@@ -184,6 +184,8 @@
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
     <PackageVersion Include="System.Security.Cryptography.Xml" Version="11.0.1" />
     <PackageVersion Include="System.Net.Http.Json" Version="11.0.1" />
+    <!-- Not referenced by any project here: Microsoft.PowerShell.SDK (PackageManagement) brings 10.0.5, which trips NU1902. -->
+    <PackageVersion Include="System.Net.Http.WinHttpHandler" Version="10.0.16" />
     <PackageVersion Include="System.Windows.Extensions" Version="11.0.1" />
     <PackageVersion Include="TomsToolbox.Composition.Analyzer" Version="2.24.0" />
     <!-- ICSharpCode.Core references this directly for MessageBus<T>'s WeakEventSource<T> (moved
