@@ -106,7 +106,8 @@ Files that change in the page stay in the browser (IndexedDB) and are there agai
 a dialog or dropped on the page, is `/folders/<name>`: changes go both ways, and a file that changed on both sides stays as it is
 until the user has chosen. `bin`, `obj` and folders such as `.git` are not exchanged.
 
-After a move to another OpenAvalon, delete `Page/obj`: a publish has kept assemblies of the version before (seen from 206 to 208).
+Delete `Page/obj` after a move to another OpenAvalon, and between an interpreted page and one compiled ahead of time: a publish keeps files of
+the one before, and such a page may not start. `build_site.py` does it.
 
 ## The IDE's files
 
@@ -190,6 +191,7 @@ their name. It needs Node 22 or later, and Chrome or Edge (`BROWSER_PATH`, if it
 Keys and clicks are real ones of the browser. What a test reads, and some of what it does, goes through the named actions (`od.*`) that a Debug build of the
 IDE has for DevFlow: `shell.testActions.run("od.solution.status")` in the page's console, with `?test=1`.
 
-The Pause key does not reach the IDE (`openavalon-input.js` of OpenAvalon 210 does not know it): cancel a build in the Build menu.
+The Pause key does not reach the IDE (`openavalon-input.js` of OpenAvalon 211 does not know it): cancel a build in the Build menu.
 
-Not covered: folders of the computer, the decompiler, package updates, input methods, touch, and a page that is compiled ahead of time.
+The tests run on an interpreted page and on one compiled ahead of time. Not covered: folders of the computer, the decompiler, package updates,
+input methods and touch.

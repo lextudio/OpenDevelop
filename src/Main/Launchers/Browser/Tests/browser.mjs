@@ -80,9 +80,17 @@ export class Browser {
 			this.call('Page.handleJavaScriptDialog', { accept: true });
 	}
 
-	call(method, parameters = {}) {
+	/** A page that hangs does not answer. */
+	call(method, parameters = {}, seconds = 120) {
 		return new Promise((done, fail) => {
-			this.#calls.set(++this.#lastId, message => message.error ? fail(new Error(`${method}: ${message.error.message}`)) : done(message.result));
+			const timer = setTimeout(() => fail(new Error(`${method}: the page has not answered for ${seconds} s`)), seconds * 1000);
+			this.#calls.set(++this.#lastId, message => {
+				clearTimeout(timer);
+				if (message.error)
+					fail(new Error(`${method}: ${message.error.message}`));
+				else
+					done(message.result);
+			});
 			this.socket.send(JSON.stringify({ id: this.#lastId, method, params: parameters }));
 		});
 	}
@@ -132,7 +140,7 @@ export class Browser {
 	}
 
 	async screenshot(file) {
-		const { data } = await this.call('Page.captureScreenshot', { format: 'png' });
+		const { data } = await this.call('Page.captureScreenshot', { format: 'png' }, 10);
 		writeFileSync(file, Buffer.from(data, 'base64'));
 	}
 

@@ -29,9 +29,10 @@ def main(aot, source):
     compiled = ["-p:RunAOTCompilation=true"] if aot else []
     for name in ("Console", "FileVersion", "Process", "Watcher"):
         dotnet("build", "Runtime/" + name)
-    # Files of an earlier publish would stay.
+    # Files of an earlier publish would stay. A page mixed with those of another OpenAvalon, or of the other way to compile, does not start.
     for name in ("Page", "CSharp", "Build"):
-        shutil.rmtree(os.path.join(BROWSER, name, "out"), ignore_errors=True)
+        for folder in ("obj", "out"):
+            shutil.rmtree(os.path.join(BROWSER, name, folder), ignore_errors=True)
     dotnet("publish", "Page/Page.csproj", "-f", "net11.0-browser", "-o", "Page/out", *compiled)
     dotnet("publish", "CSharp/CSharpWorker.csproj", "-o", "CSharp/out", *compiled)
     dotnet("publish", "Build/BuildWorker.csproj", "-o", "Build/out")

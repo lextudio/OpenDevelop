@@ -38,9 +38,9 @@ const { dotnet } = await import('./_framework/dotnet.js');
 dotnet
 	.withEnvironmentVariable('DOTNET_ROOT', SdkFolder)
 	.withEnvironmentVariable('MSBuildEnableWorkloadResolver', 'false')
-	// .NET 11.0.1 compiles hot interpreted code to WebAssembly, and gets vector code wrong: with it OpenAvalon 210's text layout
-	// fails after a while ("A style boundary cannot split a UTF-16 scalar").
-	.withRuntimeOptions(['--no-jiterpreter-simd-enabled']);
+	// .NET 11.0.1's garbage collector follows the interpreter's frames to learn which values are references, and now and then the chain
+	// has a loop: the page stops for good, mostly in the first build. Without this it takes every value for a possible reference.
+	.withEnvironmentVariable('MONO_INTERPRETER_OPTIONS', '-precise');
 await import('./main.js');
 
 async function download(name) {
