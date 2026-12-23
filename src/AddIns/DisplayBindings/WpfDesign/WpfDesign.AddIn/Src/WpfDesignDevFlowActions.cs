@@ -215,6 +215,8 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 				// host. Report that real command state so this general status action agrees with
 				// od.wpf-designer.undo/redo and with the visible Edit commands.
 				canUndo = viewContent.CanUndo,
+				// What the Edit menu and the toolbar ask.
+				undoCommandEnabled = System.Windows.Input.ApplicationCommands.Undo.CanExecute(null, SD.Workbench.MainWindow),
 				canRedo = viewContent.CanRedo,
 				selectedIds = viewContent.SurfaceControl?.SelectedElementIds ?? Array.Empty<string>(),
 				// The controller's actual drag settings, not the toolbar's display state.

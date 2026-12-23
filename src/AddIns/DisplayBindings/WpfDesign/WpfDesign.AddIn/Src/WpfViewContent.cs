@@ -58,7 +58,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 	/// resolution, live in the child (matches designer-common.md's "no target-type knowledge in
 	/// the host" red line the in-process version could not honor).
 	/// </summary>
-	public class WpfViewContent : AbstractViewContentHandlingLoadErrors, IToolsHost, IOutlineContentHost, IHasPropertyContainer, ICSharpCode.SharpDevelop.Workbench.IPendingEdits
+	public class WpfViewContent : AbstractViewContentHandlingLoadErrors, IToolsHost, IOutlineContentHost, IHasPropertyContainer, ICSharpCode.SharpDevelop.WinForms.IUndoHandler, ICSharpCode.SharpDevelop.Workbench.IPendingEdits
 	{
 		const string OutputChannelName = "WPF Designer";
 
@@ -120,6 +120,9 @@ namespace ICSharpCode.WpfDesign.AddIn
 
 			public bool CanUndo => commands.CanExecute("Undo");
 			public bool CanRedo => commands.CanExecute("Redo");
+		// For Undo and Redo of the Edit menu and the toolbar.
+		public bool EnableUndo => CanUndo;
+		public bool EnableRedo => CanRedo;
 
 		/// <summary>The current out-of-process surface, or null before the first successful load.
 		/// Exposed for DevFlow probes (<c>WpfDesignDevFlowActions</c>) - real UI code should go

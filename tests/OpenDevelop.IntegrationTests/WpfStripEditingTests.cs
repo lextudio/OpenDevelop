@@ -126,6 +126,9 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
 			Assert.Equal("60", await LeftAfterRightAsync());
 			await SelectFirstAsync();
 			Assert.Equal("61", await LeftAfterRightAsync());
+			// The Properties pad shows the new position as well.
+			var left = await app.InvokeAsync("od.wpf-designer.properties-pad.get", "Canvas.Left");
+			Assert.True(left.GetProperty("success").GetBoolean() && left.GetProperty("value").GetString() == "61", left.ToString());
 
 			// Typed back to the text the designer was first loaded with, which is not what it shows now.
 			await ShowSourceAsync("Canvas.Left=\"61\"", "Canvas.Left=\"20\"");

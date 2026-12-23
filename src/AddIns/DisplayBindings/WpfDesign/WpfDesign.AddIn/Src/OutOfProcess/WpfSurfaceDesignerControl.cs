@@ -466,6 +466,9 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 					RestoreChosenSelection();
 				else if (select?.Invoke(result) is { } ids)
 					SelectAfterEdit(ids);
+				else if (commit && shown == null)
+					// The Properties pad reads a snapshot: show it the values that a drag has changed.
+					SelectionChanged?.Invoke(this, EventArgs.Empty);
 				if (committed != null)
 					await committed;
 				return result;

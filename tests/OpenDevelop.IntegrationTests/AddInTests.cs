@@ -4342,6 +4342,8 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
             Assert.True(deleted.GetProperty("success").GetBoolean(), deleted.ToString());
             var namesAfter = deleted.GetProperty("outlineNames").EnumerateArray().Select(n => n.GetString()).ToArray();
             Assert.DoesNotContain("PaneListItemTwo", namesAfter);
+            var afterDelete = await _app.InvokeAsync("od.wpf-designer.status");
+            Assert.True(afterDelete.GetProperty("undoCommandEnabled").GetBoolean(), afterDelete.ToString());
 
             // Undo/redo are implemented over whole-document session snapshots (matching the
             // WinForms designer), so the delete above must be undoable - and redo re-applies it.
