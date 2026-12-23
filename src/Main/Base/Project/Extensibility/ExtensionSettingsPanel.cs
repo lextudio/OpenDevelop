@@ -17,7 +17,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	/// stored text as <c>Settings()</c> (<see cref="SDExtensibilityHost.SettingKey"/>), formatted the same way, and needs
 	/// none of the extension's code.
 	/// </summary>
-	public sealed class ExtensionSettingsPanel : IOptionPanel
+	public sealed class ExtensionSettingsPanel : IAsyncOptionPanel, IAsyncSaveOptionPanel
 	{
 		/// <summary>
 		/// The text of a label, its string resources resolved. A resource shared with a menu or a former dialog may mark an
@@ -275,7 +275,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		readonly Action<string, string> write;
 		readonly Action<string> warn;
 		// An external settings provider's page: changed values are handed over together; it returns why any was refused.
-		readonly Func<IReadOnlyDictionary<string, string>, string[]> writeBatch;
+		readonly Func<IReadOnlyDictionary<string, string>, Task<string[]>> writeBatch;
 		// Shown and enabled as an external provider reported it.
 		readonly Dictionary<string, (bool Visible, bool Enabled)> availability = new Dictionary<string, (bool, bool)>(StringComparer.Ordinal);
 		readonly Grid grid = new Grid { Margin = new Thickness(8) };
@@ -309,7 +309,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// values the user changed are handed to <paramref name="writeBatch"/> together on save, which returns why any of
 		/// them was refused (none when all were stored).
 		/// </summary>
-		public ExtensionSettingsPanel(string settingsJson, Func<string, string> read, Func<IReadOnlyDictionary<string, string>, string[]> writeBatch, Action<string> warn)
+		public ExtensionSettingsPanel(string settingsJson, Func<string, string> read, Func<IReadOnlyDictionary<string, string>, Task<string[]>> writeBatch, Action<string> warn)
 			: this(settingsJson, read, (_, _) => throw new InvalidOperationException("An external settings page writes in batches."), warn)
 		{
 			this.writeBatch = writeBatch ?? throw new ArgumentNullException(nameof(writeBatch));
@@ -1137,7 +1137,30 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public IReadOnlyList<Button> CategoryActionButtons(string heading)
 			=> ActionButtons(CategoryKey(heading));
 
+		/// <summary>
+		/// Reads an external provider's values and then calls <see cref="ShowValues"/>; null when the values are at hand.
+		/// </summary>
+		public Func<CancellationToken, Task> ReadExternalValues { get; set; }
+
+		public Task LoadOptionsAsync(CancellationToken cancellationToken)
+		{
+			if (ReadExternalValues != null)
+				return ReadExternalValues(cancellationToken);
+			ShowValues();
+			return Task.CompletedTask;
+		}
+
+		/// <summary>Holds the caller while an external provider reads; <see cref="LoadOptionsAsync"/> does not.</summary>
 		public void LoadOptions()
+		{
+			if (ReadExternalValues != null)
+				SD.JoinableTaskFactory.Run(() => LoadOptionsAsync(CancellationToken.None));
+			else
+				ShowValues();
+		}
+
+		/// <summary>Shows the values <c>read</c> gives now, in place of any edits.</summary>
+		public void ShowValues()
 		{
 			loading = true;
 			try {
@@ -1509,8 +1532,44 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		static bool InRange(SettingDescription setting, decimal value) => !(value < setting.DecimalMinimum) && !(value > setting.DecimalMaximum);
 
-		/// <summary>Writes every setting; refuses (and writes nothing) while an integer field holds no integer in its range.</summary>
+		/// <summary>
+		/// Writes every setting; refuses (and writes nothing) while an integer field holds no integer in its range. Holds
+		/// the caller while an external provider writes; <see cref="SaveOptionsAsync"/> does not.
+		/// </summary>
 		public bool SaveOptions()
+		{
+			if (writeBatch != null)
+				return SD.JoinableTaskFactory.Run(SaveOptionsAsync);
+			if (EnteredValues() is not { } values)
+				return false;
+			Write(values);
+			return true;
+		}
+
+		public async Task<bool> SaveOptionsAsync()
+		{
+			if (writeBatch == null)
+				return SaveOptions();
+			if (EnteredValues() is not { } values)
+				return false;
+			// An external provider stores only what changed from what it reported.
+			var changed = new Dictionary<string, string>(StringComparer.Ordinal);
+			foreach (var (id, value) in values) {
+				if ((!availability.TryGetValue(id, out var reported) || reported.Enabled) && value != read(id))
+					changed[id] = value;
+			}
+			if (changed.Count == 0)
+				return true;
+			string[] refused = await writeBatch(changed) ?? Array.Empty<string>();
+			if (refused.Length > 0) {
+				warn(string.Join(Environment.NewLine, refused));
+				return false;
+			}
+			return true;
+		}
+
+		/// <summary>The stored text of every setting as entered; null, after a warning, when one of them is not valid.</summary>
+		List<(string Id, string Value)> EnteredValues()
 		{
 			var values = new List<(string Id, string Value)>();
 			foreach (var (setting, editor) in editors.Values) {
@@ -1521,12 +1580,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					case TextBox text when setting.Kind == IntegerKind:
 						if (!int.TryParse(text.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int number)) {
 							warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": \"" + text.Text + "\" is not a whole number.");
-							return false;
+							return null;
 						}
 						if (!InRange(setting, number)) {
 							warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": " + number.ToString(CultureInfo.InvariantCulture)
 								+ " is outside " + (setting.Minimum?.ToString(CultureInfo.InvariantCulture) ?? "...") + " to " + (setting.Maximum?.ToString(CultureInfo.InvariantCulture) ?? "...") + ".");
-							return false;
+							return null;
 						}
 						values.Add((setting.Id, number.ToString(CultureInfo.InvariantCulture)));
 						break;
@@ -1535,12 +1594,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						if (!decimal.TryParse(text.Text.Trim(), DecimalStyle, CultureInfo.InvariantCulture, out decimal amount)
 							&& !decimal.TryParse(text.Text.Trim(), DecimalStyle, CultureInfo.CurrentCulture, out amount)) {
 							warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": \"" + text.Text + "\" is not a number.");
-							return false;
+							return null;
 						}
 						if (!InRange(setting, amount)) {
 							warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": " + amount.ToString(CultureInfo.InvariantCulture)
 								+ " is outside " + (setting.DecimalMinimum?.ToString(CultureInfo.InvariantCulture) ?? "...") + " to " + (setting.DecimalMaximum?.ToString(CultureInfo.InvariantCulture) ?? "...") + ".");
-							return false;
+							return null;
 						}
 						values.Add((setting.Id, amount.ToString(CultureInfo.InvariantCulture)));
 						break;
@@ -1550,11 +1609,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						string[] lines = text.Text.Split('\n').Select(l => l.TrimEnd('\r')).Where(l => l.Length > 0).ToArray();
 						if ((ItemProblem(setting, lines) ?? ChangeProblem(setting, loaded, lines)) is { } problem) {
 							warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": " + problem + ".");
-							return false;
+							return null;
 						}
 						if (lines.Except(loaded).Select(line => PathProblem(setting.Format, line)).FirstOrDefault(p => p != null) is { } itemPathProblem) {
 							warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": " + itemPathProblem + ".");
-							return false;
+							return null;
 						}
 						values.Add((setting.Id, JsonSerializer.Serialize(lines)));
 						break;
@@ -1569,7 +1628,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 								if (Cell(property, cell is System.DBNull ? (property.Kind == BooleanKind ? (object)(property.Default == "True") : property.Default) : cell) is not { } typed) {
 									warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": " + ICSharpCode.Core.StringParser.Parse(property.DisplayName ?? property.Id)
 										+ " \"" + cell + "\" is not a valid value.");
-									return false;
+									return null;
 								}
 								row[c] = typed;
 							}
@@ -1577,7 +1636,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						}
 						if (ObjectsProblem(setting, rows) is { } objectsProblem) {
 							warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": " + objectsProblem + ".");
-							return false;
+							return null;
 						}
 						values.Add((setting.Id, WriteObjects(setting, rows)));
 						break;
@@ -1586,7 +1645,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						string[] chosen = list.Items.Cast<ListBoxItem>().Where(i => i.IsSelected).Select(i => (string)i.Tag).ToArray();
 						if (LengthProblem(setting, chosen.Length) is { } chosenProblem) {
 							warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": " + chosenProblem + ".");
-							return false;
+							return null;
 						}
 						values.Add((setting.Id, JsonSerializer.Serialize(chosen)));
 						break;
@@ -1595,11 +1654,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						break;
 					case TextBox text when Format(setting) is { } format && !format.Accepts(text.Text):
 						warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": \"" + text.Text + "\" is not in the " + format.Name + " format.");
-						return false;
+						return null;
 					case TextBox text when PathProblem(setting.Format, text.Text) is { } pathProblem && text.Text != read(setting.Id):
 						// Only a path typed now: one that has gone missing since must not keep the other settings from being saved.
 						warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": " + pathProblem + ".");
-						return false;
+						return null;
 					case TextBox text:
 						values.Add((setting.Id, text.Text));
 						break;
@@ -1608,22 +1667,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						break;
 				}
 			}
-			if (writeBatch != null) {
-				// An external provider stores only what changed from what it reported.
-				var changed = new Dictionary<string, string>(StringComparer.Ordinal);
-				foreach (var (id, value) in values) {
-					if ((!availability.TryGetValue(id, out var reported) || reported.Enabled) && value != read(id))
-						changed[id] = value;
-				}
-				if (changed.Count == 0)
-					return true;
-				string[] refused = writeBatch(changed) ?? Array.Empty<string>();
-				if (refused.Length > 0) {
-					warn(string.Join(Environment.NewLine, refused));
-					return false;
-				}
-				return true;
-			}
+			return values;
+		}
+
+		void Write(List<(string Id, string Value)> values)
+		{
 			// Unchanged values are not written, so an untouched setting keeps following its default.
 			foreach (var (id, value) in values) {
 				if (value != Effective(editors[id].Setting, read(id)) || read(id) != null)
@@ -1634,7 +1682,6 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				if (picked != read(key))
 					write(key, picked);
 			}
-			return true;
 		}
 	}
 }

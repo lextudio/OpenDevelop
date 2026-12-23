@@ -47,4 +47,13 @@ namespace ICSharpCode.SharpDevelop
 	{
 		Task LoadOptionsAsync(CancellationToken cancellationToken);
 	}
+
+	/// <summary>
+	/// Optional extension for option panels that store their options without blocking the UI thread. Called and awaited
+	/// on the UI thread instead of <see cref="IOptionPanel.SaveOptions"/>, with the same meaning of the result.
+	/// </summary>
+	public interface IAsyncSaveOptionPanel : IOptionPanel
+	{
+		Task<bool> SaveOptionsAsync();
+	}
 }

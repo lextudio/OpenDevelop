@@ -25,6 +25,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using ICSharpCode.Core;
 using ICSharpCode.TypeSystem;
 using ICSharpCode.SharpDevelop.Gui;
@@ -81,17 +82,28 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// </summary>
 		public void Run(Action action)
 		{
+			RunAsync(() => {
+				action();
+				return Task.CompletedTask;
+			});
+		}
+
+		/// <summary>
+		/// Like <see cref="Run"/> for a method that awaits: no thread is held while it does. Another CustomTool
+		/// invocation on the same file waits until its task has finished.
+		/// </summary>
+		public void RunAsync(Func<Task> action)
+		{
 			RunningSeparateThread = true;
-			System.Threading.ThreadPool.QueueUserWorkItem(
-				delegate {
-					try {
-						action();
-					} catch (Exception ex) {
-						SD.MessageService.ShowException(ex);
-					} finally {
-						CustomToolsService.NotifyAsyncFinish(this);
-					}
-				});
+			Task.Run(async () => {
+				try {
+					await action().ConfigureAwait(false);
+				} catch (Exception ex) {
+					SD.MessageService.ShowException(ex);
+				} finally {
+					CustomToolsService.NotifyAsyncFinish(this);
+				}
+			}).FireAndForget();
 		}
 		
 		static MessageViewCategory customToolMessageView;

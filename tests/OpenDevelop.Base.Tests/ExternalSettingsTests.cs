@@ -153,7 +153,7 @@ public class ExternalSettingsTests
 	}
 
 	[Xunit.UIFactAttribute]
-	public void Page_ShowsTheProvidersValues_AndSavesOnlyChangedOnes()
+	public async Task Page_ShowsTheProvidersValues_AndSavesOnlyChangedOnes()
 	{
 		Store.Clear();
 		var host = new ExternalSettingsHost(new Provider());
@@ -164,7 +164,8 @@ public class ExternalSettingsTests
 			s is ExternalSetting.Boolean ? "Boolean" : s is ExternalSetting.Integer ? "Integer" : "Enum", s.DisplayName, s is ExternalSetting.Boolean ? "False" : s is ExternalSetting.Integer ? "40" : "k",
 			Choices: s is ExternalSetting.Enum ? new[] { new ExtensionSettingsPanel.SettingChoice("k", "K&R"), new ExtensionSettingsPanel.SettingChoice("a", "Allman") } : null)));
 		var warnings = new List<string>();
-		ExtensionSettingsPanel panel = ExternalSettingsPage.Create(json, typeof(Provider), run => run().GetAwaiter().GetResult(), warnings.Add);
+		ExtensionSettingsPanel panel = ExternalSettingsPage.Create(json, typeof(Provider), warnings.Add);
+		await panel.LoadOptionsAsync(CancellationToken.None);
 
 		var width = (TextBox)panel.Editor("width");
 		Assert.Equal("80", width.Text);
@@ -174,28 +175,29 @@ public class ExternalSettingsTests
 		Assert.False(panel.Editor("style").IsEnabled);
 		Assert.Contains("The store is offline.", (string)panel.Editor("style").ToolTip);
 
-		Assert.True(panel.SaveOptions());
+		Assert.True(await panel.SaveOptionsAsync());
 		Assert.Empty(written); // nothing changed
 
 		width.Text = "121";
-		Assert.False(panel.SaveOptions());
+		Assert.False(await panel.SaveOptionsAsync());
 		Assert.Equal("Line width: Use an even width.", Assert.Single(warnings));
 		width.Text = "120";
-		Assert.True(panel.SaveOptions());
+		Assert.True(await panel.SaveOptionsAsync());
 		Assert.Equal("120", Store["width"]);
 		Assert.Equal(new[] { "width" }, written.Last().Keys);
-		Assert.True(panel.SaveOptions());
+		Assert.True(await panel.SaveOptionsAsync());
 		Assert.Equal(2, written.Count); // 120 is now what the provider holds: nothing to write
 	}
 
 	[Xunit.UIFactAttribute]
-	public void Page_ShowsTheProvidersDynamicMessages_AboveTheSettings()
+	public async Task Page_ShowsTheProvidersDynamicMessages_AboveTheSettings()
 	{
 		var host = new ExternalSettingsHost(new ExternalSettingCategoryTests.GroupedSettings());
 		ExternalSettingsPage.ReadFactory = async (type, ct) => await host.ReadAsync(ct);
 		ExternalSettingsPage.WriteFactory = async (type, values, ct) => await host.WriteAsync(values, ct);
 		string json = System.Text.Json.JsonSerializer.Serialize(new[] { new ExtensionSettingsPanel.SettingDescription("name", "String", "Name", "") });
-		ExtensionSettingsPanel panel = ExternalSettingsPage.Create(json, typeof(ExternalSettingCategoryTests.GroupedSettings), run => run().GetAwaiter().GetResult(), _ => { });
+		ExtensionSettingsPanel panel = ExternalSettingsPage.Create(json, typeof(ExternalSettingCategoryTests.GroupedSettings), _ => { });
+		await panel.LoadOptionsAsync(CancellationToken.None);
 		Assert.Equal(new[] { "Read from the store." }, panel.Notes);
 		Assert.Equal("name", ((TextBox)panel.Editor("name")).Text);
 		var root = Assert.IsType<System.Windows.Controls.DockPanel>(panel.Control);
@@ -250,7 +252,7 @@ public class ExternalSettingsTests
 	}
 
 	[Xunit.UIFactAttribute]
-	public void Page_ListsTheEntriesGetEnumValuesGave()
+	public async Task Page_ListsTheEntriesGetEnumValuesGave()
 	{
 		DynamicEnumProvider.Values.Clear();
 		DynamicEnumProvider.Fonts = new EnumSettingEntry[] { new("mono", "Mono"), new("serif", "Serif") };
@@ -261,7 +263,8 @@ public class ExternalSettingsTests
 		ExternalSettingsPage.WriteFactory = async (type, values, ct) => await host.WriteAsync(values, ct);
 		XElement addIn = OpenDevelop.Extensibility.Build.AddInManifestGenerator.Generate(typeof(ExternalSettingsTests).Assembly).Root!;
 		XElement page = Assert.Single(addIn.Descendants("OptionPanel"), p => (string?)p.Attribute("externalSettingsProvider") == typeof(DynamicEnumProvider).FullName);
-		ExtensionSettingsPanel panel = ExternalSettingsPage.Create((string)page.Attribute("extensionSettings")!, typeof(DynamicEnumProvider), run => run().GetAwaiter().GetResult(), _ => { });
+		ExtensionSettingsPanel panel = ExternalSettingsPage.Create((string)page.Attribute("extensionSettings")!, typeof(DynamicEnumProvider), _ => { });
+		await panel.LoadOptionsAsync(CancellationToken.None);
 
 		var combo = (ComboBox)panel.Editor("font");
 		Assert.Equal(new[] { "mono", "serif" }, combo.Items.OfType<ComboBoxItem>().Select(i => (string)i.Tag));
@@ -271,7 +274,7 @@ public class ExternalSettingsTests
 		Assert.Equal(new[] { "mono" }, list.SelectedItems.OfType<ListBoxItem>().Select(i => (string)i.Tag));
 
 		list.Items.OfType<ListBoxItem>().Last().IsSelected = true;
-		Assert.True(panel.SaveOptions());
+		Assert.True(await panel.SaveOptionsAsync());
 		Assert.Equal(new[] { "mono", "serif" }, (string[])DynamicEnumProvider.Values["fallbacks"]);
 	}
 

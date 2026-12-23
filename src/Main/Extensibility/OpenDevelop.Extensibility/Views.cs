@@ -83,8 +83,10 @@ namespace OpenDevelop.Extensibility.Views
 					if (disposed)
 						throw new ObjectDisposedException(nameof(OutputChannel));
 					if (pipe == null) {
-						pipe = new Pipe();
-						pump = Task.Run(() => PumpAsync(pipe.Reader));
+						// The reader runs inside the writer's flush, so what was flushed has reached the pad when the
+						// flush returns, and closing the channel does not have to wait for another thread.
+						pipe = new Pipe(new PipeOptions(readerScheduler: PipeScheduler.Inline, useSynchronizationContext: false));
+						pump = PumpAsync(pipe.Reader);
 					}
 					return pipe.Writer;
 				}
@@ -118,14 +120,17 @@ namespace OpenDevelop.Extensibility.Views
 		public void Dispose()
 		{
 			Task? running;
+			Pipe? closing;
 			lock (pipeGate) {
 				if (disposed)
 					return;
 				disposed = true;
 				running = pump;
-				pipe?.Writer.Complete();
+				closing = pipe;
 			}
-			// Bytes already written reach the pad before the text writer closes.
+			// Bytes already written reach the pad before the text writer closes. There is something to wait for only
+			// while another thread is inside a flush.
+			closing?.Writer.Complete();
 			running?.GetAwaiter().GetResult();
 			writer.Dispose();
 		}

@@ -222,6 +222,7 @@ public class ExtensibilityAreasTests
 		await pipe.WriteAsync(bytes.AsMemory(0, 4));
 		await pipe.WriteAsync(bytes.AsMemory(4, 3));
 		await pipe.WriteAsync(bytes.AsMemory(7));
+		Assert.Equal("caf\u00e9 \u20ac!", string.Concat(host.Written)); // there when the write returns: closing has nothing to wait for
 		channel.Dispose();
 		Assert.Equal("caf\u00e9 \u20ac!", string.Concat(host.Written));
 

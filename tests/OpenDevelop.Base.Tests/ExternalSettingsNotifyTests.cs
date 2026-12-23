@@ -64,7 +64,8 @@ public class ExternalSettingsNotifyTests
 		ExternalSettingsPage.ReadFactory = async (type, ct) => await host.ReadAsync(ct);
 		ExternalSettingsPage.WriteFactory = async (type, values, ct) => await host.WriteAsync(values, ct);
 		string json = System.Text.Json.JsonSerializer.Serialize(new[] { new ExtensionSettingsPanel.SettingDescription("name", "String", "Name", "") });
-		ExtensionSettingsPanel panel = ExternalSettingsPage.Create(json, typeof(Live), run => run().GetAwaiter().GetResult(), _ => { });
+		ExtensionSettingsPanel panel = ExternalSettingsPage.Create(json, typeof(Live), _ => { });
+		await panel.LoadOptionsAsync(CancellationToken.None);
 		var name = (TextBox)panel.Editor("name");
 		Assert.Equal("one", name.Text);
 		Assert.False(panel.HasUserChanges);
@@ -78,7 +79,7 @@ public class ExternalSettingsNotifyTests
 		Live.Name = "three";
 		await ExternalSettingsPage.Refresh(typeof(Live));
 		Assert.Equal("mine", name.Text); // a pending edit is never discarded
-		Assert.True(panel.SaveOptions());
+		Assert.True(await panel.SaveOptionsAsync());
 		Assert.Equal("mine", Live.Name);
 	}
 }

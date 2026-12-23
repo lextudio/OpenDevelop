@@ -64,14 +64,45 @@ namespace ICSharpCode.SharpDevelop.Gui
 			treeView.ItemsSource = list;
 		}
 		
-		void okButtonClick(object sender, RoutedEventArgs e)
+		async void okButtonClick(object sender, RoutedEventArgs e)
 		{
-			foreach (IOptionPanel op in optionPanels) {
-				if (!op.SaveOptions())
+			IInputElement focused = Keyboard.FocusedElement;
+			Task<bool> saving = SaveAsync(optionPanels.ToArray(), lifetimeCancellation.Token);
+			bool waits = !saving.IsCompleted;
+			// Nothing may be edited or opened while a panel is being saved.
+			if (waits)
+				SetEnabled(false);
+			try {
+				if (!await saving)
 					return;
+			} finally {
+				if (waits) {
+					SetEnabled(true);
+					focused?.Focus();
+				}
 			}
+			// Cancel closes the dialog while a panel is still being saved.
+			if (lifetimeCancellation.IsCancellationRequested)
+				return;
 			this.DialogResult = true;
 			Close();
+
+			void SetEnabled(bool value) => treeView.IsEnabled = optionPanelScrollViewer.IsEnabled = okButton.IsEnabled = value;
+		}
+
+		/// <summary>
+		/// Saves the panels one after another; false when one refuses, which keeps the dialog open, or when
+		/// <paramref name="closed"/> is cancelled before all of them were asked.
+		/// </summary>
+		public static async Task<bool> SaveAsync(IReadOnlyList<IOptionPanel> panels, CancellationToken closed)
+		{
+			foreach (IOptionPanel op in panels) {
+				if (closed.IsCancellationRequested)
+					return false;
+				if (!(op is IAsyncSaveOptionPanel asyncPanel ? await asyncPanel.SaveOptionsAsync() : op.SaveOptions()))
+					return false;
+			}
+			return true;
 		}
 		
 		void cancelButtonClick(object sender, RoutedEventArgs e)

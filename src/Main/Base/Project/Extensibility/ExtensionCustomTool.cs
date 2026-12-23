@@ -42,10 +42,10 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				SolutionFilePath = context.Project.ParentSolution?.FileName?.ToString() ?? string.Empty,
 			};
 			ClearReportedErrors(item.FileName);
-			context.Run(() => {
+			context.RunAsync(async () => {
 				CustomToolOutput output;
 				try {
-					output = run(toolType, input, CancellationToken.None).GetAwaiter().GetResult();
+					output = await run(toolType, input, CancellationToken.None).ConfigureAwait(false);
 				} catch (Exception ex) {
 					// A tool fails by throwing; from the add-in host it arrives as a remote invocation exception whose
 					// message is the tool's. Report it where a build error would be, not only in the log.

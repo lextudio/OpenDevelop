@@ -30,7 +30,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>The page of the provider <paramref name="providerType"/>, its settings described by <paramref name="settingsJson"/>.</summary>
 		public static ExtensionSettingsPanel Create(string settingsJson, Type providerType, string backingStore = null)
 		{
-			ExtensionSettingsPanel panel = Create(settingsJson, providerType, run => SD.JoinableTaskFactory.Run(run), message => SD.MessageService.ShowWarning(message));
+			ExtensionSettingsPanel panel = Create(settingsJson, providerType, message => SD.MessageService.ShowWarning(message));
 			OfferBackingStore(panel, providerType, backingStore, message => SD.MessageService.ShowWarning(message));
 			return panel;
 		}
@@ -54,38 +54,24 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			});
 		}
 
-		/// <param name="run">Waits for an asynchronous call from the page (the options dialog loads and saves synchronously).</param>
-		public static ExtensionSettingsPanel Create(string settingsJson, Type providerType, Action<Func<Task>> run, Action<string> warn)
+		/// <summary>A page that asks the provider when it is loaded and when it is saved, without blocking the UI thread.</summary>
+		public static ExtensionSettingsPanel Create(string settingsJson, Type providerType, Action<string> warn)
 		{
 			if (providerType == null)
 				throw new ArgumentNullException(nameof(providerType));
 			var read = ReadFactory ?? throw new InvalidOperationException("No external settings read factory is installed.");
 			var write = WriteFactory ?? throw new InvalidOperationException("No external settings write factory is installed.");
 			var values = new Dictionary<string, ExternalSettingValue>(StringComparer.Ordinal);
-			string providerError = null;
-			run(async () => {
-				try {
-					foreach (ExternalSettingValue value in await read(providerType, CancellationToken.None).ConfigureAwait(false) ?? Array.Empty<ExternalSettingValue>())
-						values[value.Id] = value;
-				} catch (Exception ex) when (ex is not OperationCanceledException) {
-					providerError = ex.Message;
-				}
-			});
 			ExtensionSettingsPanel panel = null;
 			panel = new ExtensionSettingsPanel(settingsJson,
 				id => values.TryGetValue(id, out var value) ? value.Value : null,
-				changed => {
-					IReadOnlyList<ExternalSettingWriteResult> refused = null;
-					string failure = null;
-					run(async () => {
-						try {
-							refused = await write(providerType, changed, CancellationToken.None).ConfigureAwait(false);
-						} catch (Exception ex) when (ex is not OperationCanceledException) {
-							failure = ex.Message;
-						}
-					});
-					if (failure != null)
-						return new[] { failure };
+				async changed => {
+					IReadOnlyList<ExternalSettingWriteResult> refused;
+					try {
+						refused = await write(providerType, changed, CancellationToken.None);
+					} catch (Exception ex) when (ex is not OperationCanceledException) {
+						return new[] { ex.Message };
+					}
 					var problems = (refused ?? Array.Empty<ExternalSettingWriteResult>()).Where(r => r != null).ToList();
 					// What was stored is what the provider now holds.
 					foreach (var pair in changed) {
@@ -95,17 +81,37 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					return problems.Select(p => Describe(panel, p)).ToArray();
 				},
 				warn);
-			SetChoices(panel, values);
-			panel.LoadOptions();
 			if (ItemActionFactory is { } itemAction)
 				panel.RunItemAction = (settingId, index, item) => itemAction(providerType, settingId, index, item);
 			if (ItemActionEnabledFactory is { } itemActionEnabled)
 				panel.ItemActionEnabled = (settingId, index, item) => itemActionEnabled(providerType, settingId, index, item);
-			ShowState(panel, values, providerError);
 			var page = new OpenPage(providerType, new WeakReference<ExtensionSettingsPanel>(panel), values);
 			lock (openPages)
 				openPages.Add(page);
+			panel.ReadExternalValues = cancellationToken => Load(page, panel, read, cancellationToken);
 			return panel;
+		}
+
+		static async Task Load(OpenPage page, ExtensionSettingsPanel panel, Func<Type, CancellationToken, Task<IReadOnlyList<ExternalSettingValue>>> read, CancellationToken cancellationToken)
+		{
+			page.Loaded = false;
+			page.ChangedWhileLoading = false;
+			IReadOnlyList<ExternalSettingValue> fresh = null;
+			string providerError = null;
+			try {
+				fresh = await read(page.ProviderType, cancellationToken);
+			} catch (Exception ex) when (ex is not OperationCanceledException) {
+				providerError = ex.Message;
+			}
+			page.Values.Clear();
+			foreach (ExternalSettingValue value in fresh ?? Array.Empty<ExternalSettingValue>())
+				page.Values[value.Id] = value;
+			SetChoices(panel, page.Values);
+			panel.ShowValues();
+			ShowState(panel, page.Values, providerError);
+			page.Loaded = true;
+			if (page.ChangedWhileLoading)
+				Refresh(page.ProviderType).FireAndForget();
 		}
 
 		/// <summary>The entries each enum setting's GetEnumValues callback gave.</summary>
@@ -125,7 +131,14 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				panel.SetAvailability(item.Id, item.Visible, item.Enabled, item.Note);
 		}
 
-		sealed record OpenPage(Type ProviderType, WeakReference<ExtensionSettingsPanel> Panel, Dictionary<string, ExternalSettingValue> Values);
+		sealed record OpenPage(Type ProviderType, WeakReference<ExtensionSettingsPanel> Panel, Dictionary<string, ExternalSettingValue> Values)
+		{
+			/// <summary>False until the page shows the provider's values.</summary>
+			public bool Loaded { get; set; }
+
+			/// <summary>The provider reported a change while the page read its values, which may be the old ones.</summary>
+			public bool ChangedWhileLoading { get; set; }
+		}
 
 		static readonly List<OpenPage> openPages = new List<OpenPage>();
 
@@ -139,7 +152,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			List<(OpenPage Page, ExtensionSettingsPanel Panel)> pages;
 			lock (openPages) {
 				openPages.RemoveAll(p => !p.Panel.TryGetTarget(out _));
-				pages = openPages.Where(p => p.ProviderType == providerType)
+				foreach (OpenPage page in openPages.Where(p => p.ProviderType == providerType && !p.Loaded))
+					page.ChangedWhileLoading = true;
+				pages = openPages.Where(p => p.ProviderType == providerType && p.Loaded)
 					.Select(p => (p, p.Panel.TryGetTarget(out var panel) ? panel : null)).Where(p => p.Item2 != null).ToList();
 			}
 			if (pages.Count == 0 || ReadFactory is not { } read)
@@ -158,7 +173,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						page.Values[value.Id] = value;
 					if (!panel.HasUserChanges) {
 						SetChoices(panel, page.Values);
-						panel.LoadOptions();
+						panel.ShowValues();
 					}
 				}
 				ShowState(panel, page.Values, providerError);

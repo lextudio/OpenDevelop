@@ -5,6 +5,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Extensibility;
@@ -258,14 +260,14 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		}
 
 		// Builds the Tools > Options page with this id from the AddInTree, as the options dialog does, and loads it.
-		static ExtensionSettingsPanel LoadSettingsPage(string panelId)
+		static async Task<ExtensionSettingsPanel> LoadSettingsPage(string panelId)
 		{
 			var descriptors = SD.AddInTree.BuildItems<IOptionPanelDescriptor>("/SharpDevelop/Dialogs/OptionsDialog", null, false);
 			IOptionPanelDescriptor descriptor = FindOptionsPage(descriptors, panelId)
 				?? throw new ArgumentException("No options page " + panelId);
 			var panel = descriptor.OptionPanel as ExtensionSettingsPanel
 				?? throw new InvalidOperationException(panelId + " is not an extension settings page.");
-			panel.LoadOptions();
+			await panel.LoadOptionsAsync(CancellationToken.None);
 			return panel;
 		}
 
@@ -332,10 +334,10 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		}
 
 		[DevFlowAction("od.options.extension-page", Description = "Build the Tools > Options page with this id from the AddInTree as the options dialog does (an OpenDevelop.Extensibility extension's generated settings page), load it, and return each setting's label, kind, choices and shown value and the page's category headings and descriptions (captions), without showing the dialog")]
-		public static string ReadSettingsPage(string panelId)
+		public static async Task<string> ReadSettingsPage(string panelId)
 		{
 			try {
-				ExtensionSettingsPanel panel = LoadSettingsPage(panelId);
+				ExtensionSettingsPanel panel = await LoadSettingsPage(panelId);
 				return JsonSerializer.Serialize(new {
 					success = true, settings = panel.Settings.Select(s => new {
 						s.Id, s.Kind, s.DisplayName,
@@ -350,10 +352,10 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		}
 
 		[DevFlowAction("od.options.extension-page-save", Description = "Load the extension settings page with this id (see od.options.extension-page), enter this text for one setting (True/False for a check box, an entry id for a list) and save the page as its OK button would; returns saved=false when the page refuses the input")]
-		public static string SaveSettingsPage(string panelId, string settingId, string value)
+		public static async Task<string> SaveSettingsPage(string panelId, string settingId, string value)
 		{
 			try {
-				ExtensionSettingsPanel panel = LoadSettingsPage(panelId);
+				ExtensionSettingsPanel panel = await LoadSettingsPage(panelId);
 				switch (panel.Editor(settingId)) {
 					case System.Windows.Controls.CheckBox box:
 						box.IsChecked = bool.Parse(value);
@@ -366,8 +368,8 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 							?? throw new ArgumentException(settingId + " has no entry " + value);
 						break;
 				}
-				bool saved = panel.SaveOptions();
-				return JsonSerializer.Serialize(new { success = true, saved, values = PageValues(LoadSettingsPage(panelId)) });
+				bool saved = await panel.SaveOptionsAsync();
+				return JsonSerializer.Serialize(new { success = true, saved, values = PageValues(await LoadSettingsPage(panelId)) });
 			} catch (Exception ex) {
 				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
 			}
