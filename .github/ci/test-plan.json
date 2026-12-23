@@ -470,6 +470,19 @@
       "note": "The IDE under a head that owns the application and its loop (HostedStartup), as on a tablet or in a web page: tests/fixtures/HostedStartupHead runs as a startup hook in the IDE's process. Run on macOS arm64 only so far. Starts as observe."
     },
     {
+      "id": "save-state-tests",
+      "batch": 5,
+      "lane": "integration-stable",
+      "measuredSeconds": 75,
+      "kind": "xunit-exe",
+      "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
+      "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
+      "args": ["-class", "OpenDevelop.IntegrationTests.SaveStateTests", "-parallel", "none"],
+      "buildArgs": ["-p:BuildIntegrationFixtures=false"],
+      "platforms": { "windows-x64": "observe", "windows-arm64": "observe", "macos-arm64": "observe", "linux-x64": "observe", "linux-arm64": "observe" },
+      "note": "What a killed IDE leaves behind: changed settings are written by themselves, the rest of the session by IShutdownService.SaveState; the next start finds it. Run on macOS arm64 only so far. Starts as observe."
+    },
+    {
       "id": "mac-window-integration-tests",
       "batch": 5,
       "lane": "integration-stable",

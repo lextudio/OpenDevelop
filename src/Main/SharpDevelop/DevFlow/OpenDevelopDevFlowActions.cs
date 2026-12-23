@@ -942,6 +942,15 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			return JsonSerializer.Serialize(new { success = true });
 		}
 
+		[DevFlowAction("od.save-state", Description = "Write settings, recent files, solution preferences, layout and window place now, as a platform does that may end the IDE without asking (IShutdownService.SaveState)")]
+		public static string SaveState()
+		{
+			return SD.MainThread.InvokeIfRequired(() => {
+				SD.ShutdownService.SaveState();
+				return JsonSerializer.Serialize(new { success = true, configDirectory = SD.PropertyService.ConfigDirectory.ToString() });
+			});
+		}
+
 		[DevFlowAction("od.test.solution-publish-delay", Description = "Test only: delay (ms) between a finished background solution build and its publication on the UI thread; 0 turns it off")]
 		public static string SetSolutionPublishDelay(int milliseconds)
 		{

@@ -227,6 +227,7 @@ namespace ICSharpCode.Core
 						return;
 					HandleOldValue(oldValue);
 				}
+				MakeDirty();
 				dict[key] = serializedValue;
 			}
 			OnPropertyChanged(key);
@@ -600,7 +601,10 @@ namespace ICSharpCode.Core
 		
 		public void Save(FileName fileName)
 		{
-			new XDocument(Save()).Save(fileName);
+			// Not into the file itself: a crash or a full disk half way would cost all of its settings.
+			string temporary = fileName + ".tmp";
+			new XDocument(Save()).Save(temporary);
+			System.IO.File.Move(temporary, fileName, overwrite: true);
 		}
 		
 		public XElement Save()

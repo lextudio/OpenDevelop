@@ -434,14 +434,11 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			} else {
 				app.Run(SD.Workbench.MainWindow);
 			}
-			
-			// save the workbench memento in the ide properties
-			try {
-				SD.PropertyService.SetNestedProperties(workbenchMemento, ((WpfWorkbench)SD.Workbench).CreateMemento());
-			} catch (Exception e) {
-				SD.MessageService.ShowException(e, "Exception while saving workbench state.");
-			}
 		}
+
+		/// <summary>Puts the place and state of the main window into the settings.</summary>
+		internal static void StoreWindowPlace(WpfWorkbench workbench)
+			=> SD.PropertyService.SetNestedProperties(workbenchMemento, workbench.CreateMemento());
 		
 		#region Preload-Thread
 		void StartPreloadThread()

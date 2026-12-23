@@ -644,7 +644,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			return result.ToArray();
 		}
 
-		void SaveToolBarLayout()
+		internal void SaveToolBarLayout()
 		{
 			try {
 				string fileName = ToolBarLayoutFileName;
@@ -1115,7 +1115,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			prop.Set("WindowState", lastNonMinimizedWindowState);
 			var bounds = this.RestoreBounds;
 			if (bounds.IsEmpty) bounds = restoreBoundsBeforeClosing;
-			if (!bounds.IsEmpty) {
+			if (bounds.Width > 0 && bounds.Height > 0) { // a platform without windows of a size of their own reports none
 				prop.Set("Bounds", bounds);
 			}
 			return prop;

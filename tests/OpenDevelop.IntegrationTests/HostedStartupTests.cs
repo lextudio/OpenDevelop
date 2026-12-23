@@ -40,10 +40,11 @@ public class HostedStartupTests
             }
             Assert.Contains("note.txt", view);
 
-            // Closing the window ends the loop, and the IDE writes its settings on the way.
+            // Closing the window ends the loop, and the IDE writes its settings on the way, with the window as it was at the end.
+            Assert.True((await ide.InvokeAsync("od.window.maximize")).GetProperty("success").GetBoolean());
             await ide.CloseAsync();
             Assert.Contains("head: loop ended", ide.Output);
-            Assert.True(File.Exists(Path.Combine(config, "OpenDevelopProperties.xml")), ide.Output);
+            Assert.Contains("<Property key=\"WindowState\">Maximized</Property>", File.ReadAllText(Path.Combine(config, "OpenDevelopProperties.xml")));
         }
         finally
         {

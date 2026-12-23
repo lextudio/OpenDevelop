@@ -41,6 +41,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		
 		internal void SignalShutdownToken()
 		{
+			settingsTimer?.Stop();
 			shutdownCTS.Cancel();
 			delayedShutdownCTS.CancelAfter(2000);
 		}
@@ -51,6 +52,52 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			return ((WpfWorkbench)SD.Workbench).WorkbenchLayout == null;
 		}
 		
+		public void SaveState()
+		{
+			SD.MainThread.VerifyAccess();
+			// Without a layout the window is not there yet, or it is closing and has written this already.
+			if (SD.GetService<IWorkbench>() is not WpfWorkbench { WorkbenchLayout: { } layout } workbench)
+				return;
+			Try(() => {
+				if (SD.ProjectService.CurrentSolution is { } solution) {
+					foreach (var project in solution.Projects)
+						project.SavePreferences();
+					solution.SavePreferences();
+				}
+			});
+			Try(workbench.SaveToolBarLayout);
+			Try(layout.StoreConfiguration);
+			Try(() => WorkbenchStartup.StoreWindowPlace(workbench));
+			Try(SD.PropertyService.Save);
+
+			static void Try(Action save)
+			{
+				try {
+					save();
+				} catch (Exception ex) {
+					SD.Log.Warn("Could not save a part of the IDE's state.", ex);
+				}
+			}
+		}
+
+		System.Windows.Threading.DispatcherTimer settingsTimer;
+
+		/// <summary>From now on changed settings are written after a while, so that a crash does not lose them.</summary>
+		internal void WatchSettings()
+		{
+			if (settingsTimer != null || SD.PropertyService is not PropertyService settings)
+				return;
+			settingsTimer = new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(30) };
+			settingsTimer.Tick += (_, _) => {
+				try {
+					settings.SaveChanges();
+				} catch (Exception ex) { // a full disk, or a value that cannot be written: no dialog every 30 seconds
+					SD.Log.Warn("Could not save the changed settings.", ex);
+				}
+			};
+			settingsTimer.Start();
+		}
+
 		#region PreventShutdown
 		List<string> reasonsPreventingShutdown = new List<string>();
 		

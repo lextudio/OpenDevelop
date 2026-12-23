@@ -49,6 +49,15 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		bool Shutdown();
 		
 		/// <summary>
+		/// Writes what the IDE otherwise writes when it ends, and goes on: the settings with the recent files, the preferences of the
+		/// open solution and its projects (open files, breakpoints, active configuration), the arrangement of the pads and tool bars and
+		/// the place of the window. For a platform that can end the application without asking, such as a phone when it is in the
+		/// background. Unsaved text in the editors is not written. Problems go to the log.
+		/// </summary>
+		/// <remarks>This method must be called on the main thread. It does nothing while the IDE is closing.</remarks>
+		void SaveState();
+
+		/// <summary>
 		/// Prevents shutdown with the following reason.
 		/// Dispose the returned value to allow shutdown again.
 		/// </summary>

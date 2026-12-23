@@ -70,8 +70,23 @@ namespace ICSharpCode.SharpDevelop
 		public override void Save()
 		{
 			using (LockPropertyFile()) {
-				this.MainPropertiesContainer.Save(propertiesFileName);
+				// Before writing: a change made meanwhile must be found by the next SaveChanges.
+				this.MainPropertiesContainer.IsDirty = false;
+				try {
+					Directory.CreateDirectory(configDirectory); // in a new profile nobody may have made it yet
+					this.MainPropertiesContainer.Save(propertiesFileName);
+				} catch {
+					this.MainPropertiesContainer.IsDirty = true;
+					throw;
+				}
 			}
+		}
+
+		/// <summary>Writes the settings when one was changed since they were loaded or written.</summary>
+		internal void SaveChanges()
+		{
+			if (this.MainPropertiesContainer.IsDirty)
+				Save();
 		}
 		
 		/// <summary>

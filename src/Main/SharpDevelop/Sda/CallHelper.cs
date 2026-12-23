@@ -337,6 +337,12 @@ namespace ICSharpCode.SharpDevelop.Sda
 				unloaded = true;
 				LoggingService.Info("Unloading services...");
 				try {
+					// Here, after the window has closed: with a loop that somebody else owns, WorkbenchStartup.Run returned long ago.
+					WorkbenchStartup.StoreWindowPlace((WpfWorkbench)SD.Workbench);
+				} catch (Exception ex) {
+					LoggingService.Warn("Could not store the place of the main window.", ex);
+				}
+				try {
 					// see IShutdownService.Shutdown for a description of the shut down procedure
 					WorkbenchSingleton.OnWorkbenchUnloaded();
 					var propertyService = SD.PropertyService;
@@ -354,6 +360,7 @@ namespace ICSharpCode.SharpDevelop.Sda
 			// finally start the workbench.
 			try {
 				callback.BeforeRunWorkbench();
+				((ShutdownService)SD.ShutdownService).WatchSettings();
 				if (WorkbenchStartup.ExternalRunLoop) {
 					// The startup splash owns the run loop: WorkbenchStartup.Run only reveals the
 					// workbench window and returns (app.Run can only be called once), so the unload
