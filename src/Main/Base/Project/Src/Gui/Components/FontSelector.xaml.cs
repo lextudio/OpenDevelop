@@ -17,12 +17,14 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -54,8 +56,13 @@ namespace ICSharpCode.SharpDevelop.Gui
 				.Select(ff => new FontFamilyInfo(ff))
 				.ToArray();
 			InitializeComponent();
+			// Each font shown is loaded, to tell whether it is monospaced, so the open list creates only those in view.
+			ICSharpCode.SharpDevelop.Designer.Presentation.LongDropDown.Prepare(fontList);
 		}
 		
+		/// <summary>How many fonts all selectors together have measured so far.</summary>
+		public static int MeasuredFontCount => FontFamilyInfo.MeasuredCount;
+
 		public static int[] FontSizes {
 			get {
 				return fontSizes;
@@ -114,7 +121,6 @@ namespace ICSharpCode.SharpDevelop.Gui
 				if (fontFamily == null)
 					throw new ArgumentNullException("fontFamily");
 				this.FontFamily = fontFamily;
-				DetectMonospaced();
 			}
 			
 			async void DetectMonospaced()
@@ -122,14 +128,30 @@ namespace ICSharpCode.SharpDevelop.Gui
 				var window = Application.Current != null ? Application.Current.MainWindow : null;
 				double pixelsPerDip = window != null ? VisualTreeHelper.GetDpi(window).PixelsPerDip : 1.0;
 				try {
-					this.IsMonospaced = await Task.Run(() => DetectMonospaced(this.FontFamily, pixelsPerDip));
+					this.IsMonospaced = await monospaced.GetOrAdd(FontName, _ => MeasureAsync(this.FontFamily, pixelsPerDip));
 				} catch (Exception ex) {
 					// A font the text engine cannot measure (a broken or bitmap-only file) is just not shown as monospaced.
 					ICSharpCode.Core.LoggingService.Debug("Cannot measure the font " + FontName + ": " + ex.Message);
 				}
 			}
 
-			bool DetectMonospaced(FontFamily fontFamily, double pixelsPerDip)
+			// Measuring loads the font, and all fonts of a system together take gigabytes: only a font the list shows is
+			// measured, once for all selectors, and one after another.
+			static readonly ConcurrentDictionary<string, Task<bool>> monospaced = new ConcurrentDictionary<string, Task<bool>>();
+			internal static int MeasuredCount => monospaced.Count;
+			static readonly SemaphoreSlim measuring = new SemaphoreSlim(1);
+
+			static async Task<bool> MeasureAsync(FontFamily fontFamily, double pixelsPerDip)
+			{
+				await measuring.WaitAsync().ConfigureAwait(false);
+				try {
+					return await Task.Run(() => DetectMonospaced(fontFamily, pixelsPerDip)).ConfigureAwait(false);
+				} finally {
+					measuring.Release();
+				}
+			}
+
+			static bool DetectMonospaced(FontFamily fontFamily, double pixelsPerDip)
 			{
 				var tf = fontFamily.GetTypefaces().FirstOrDefault(t => t.Style == FontStyles.Normal);
 				if (tf == null)
@@ -149,9 +171,17 @@ namespace ICSharpCode.SharpDevelop.Gui
 			}
 			
 			bool isMonospaced;
+			bool detecting;
 			
+			/// <summary>False until the font has been measured, which the first read starts.</summary>
 			public bool IsMonospaced {
-				get { return isMonospaced; }
+				get {
+					if (!detecting) {
+						detecting = true;
+						DetectMonospaced();
+					}
+					return isMonospaced;
+				}
 				private set {
 					if (isMonospaced != value) {
 						isMonospaced = value;

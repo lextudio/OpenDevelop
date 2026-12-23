@@ -19,7 +19,7 @@
 		</Grid.RowDefinitions>
 		<Label Content="{sd:Localize Dialog.Options.IDEOptions.TextEditor.General.TextfontLabel}" />
 		<Label Grid.Column="1" Content="{sd:Localize Dialog.Options.IDEOptions.TextEditor.General.FontSizeLabel}" />
-		<ComboBox Grid.Row="1" Margin="3"  SelectedValuePath="FontFamily" SelectedValue="{Binding SelectedFontFamily, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:FontSelector}}}" ItemsSource="{Binding}">
+		<ComboBox x:Name="fontList" Grid.Row="1" Margin="3"  SelectedValuePath="FontFamily" SelectedValue="{Binding SelectedFontFamily, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type local:FontSelector}}}" ItemsSource="{Binding}">
 			<ComboBox.ItemTemplate>
 				<DataTemplate>
 					<TextBlock FontWeight="{Binding IsMonospaced, Converter={StaticResource fwConv}}" Text="{Binding FontName}"/>
