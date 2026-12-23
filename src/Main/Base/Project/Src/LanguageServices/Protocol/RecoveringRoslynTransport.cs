@@ -23,6 +23,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
         readonly Dictionary<(string, string?), RemoteRoslynLanguageProtocol.ProjectUpdate> projects = new();
         readonly Dictionary<string, RemoteRoslynLanguageProtocol.DocumentUpdate> documents = new();
 		IRecoveringRoslynHost? host;
+		/// <summary>The start of <see cref="host"/> and the replay into it. It belongs to the host, not to the request
+		/// that caused it, and a host whose start failed has been disposed by it.</summary>
+		Task starting = Task.CompletedTask;
+		CancellationTokenSource? hostLifetime;
         bool disposed;
 
 		public RecoveringRoslynTransport(Func<IRecoveringRoslynHost> createHost) =>
@@ -40,21 +44,22 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 				ObjectDisposedException.ThrowIf(disposed, this);
                 // Updates are parent intent, even if the child dies before acknowledging them.
                 // A later replay therefore restores the latest buffer instead of the last reply.
-                if (arguments is RemoteRoslynLanguageProtocol.ProjectUpdate project)
-                    projects[(project.snapshot.ProjectFileName, project.snapshot.TargetFramework)] = project;
-                // A batch is replayed as single loads, like the loads it stands for.
-                if (arguments is RemoteRoslynLanguageProtocol.ProjectsUpdate batch)
-                    foreach (var snapshot in batch.snapshots)
-                        projects[(snapshot.ProjectFileName, snapshot.TargetFramework)] = new RemoteRoslynLanguageProtocol.ProjectUpdate(snapshot);
-                if (arguments is RemoteRoslynLanguageProtocol.DocumentUpdate document)
-                    documents[document.document.Uri] = document;
+                // The lock is for a replay that is still running, see StartAndReplayAsync.
+                lock (projects) {
+                    if (arguments is RemoteRoslynLanguageProtocol.ProjectUpdate project)
+                        projects[(project.snapshot.ProjectFileName, project.snapshot.TargetFramework)] = project;
+                    // A batch is replayed as single loads, like the loads it stands for.
+                    if (arguments is RemoteRoslynLanguageProtocol.ProjectsUpdate batch)
+                        foreach (var snapshot in batch.snapshots)
+                            projects[(snapshot.ProjectFileName, snapshot.TargetFramework)] = new RemoteRoslynLanguageProtocol.ProjectUpdate(snapshot);
+                    if (arguments is RemoteRoslynLanguageProtocol.DocumentUpdate document)
+                        documents[document.document.Uri] = document;
+                }
                 if (method == RoslynProtocolMethods.SolutionClosed)
                 {
-                    projects.Clear();
-                    documents.Clear();
                     // Closing a solution ends this child lifetime, including loose buffers.
-					host?.Dispose();
-					host = null;
+					EndHost();
+					ForgetState();
 					return default!;
 				}
 				activeHost = await EnsureHostAndReplayAsync(cancellationToken).ConfigureAwait(false);
@@ -71,21 +76,63 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 
 		async Task<IRecoveringRoslynHost> EnsureHostAndReplayAsync(CancellationToken cancellationToken)
 		{
-			if (host != null && host.IsAlive)
-				return host;
-			host?.Dispose();
-			host = createHost();
+			if (host == null || starting.IsCompleted && !(starting.IsCompletedSuccessfully && host.IsAlive)) {
+				EndHost();
+				host = createHost();
+				hostLifetime = new CancellationTokenSource();
+				starting = StartAndReplayAsync(host, hostLifetime.Token);
+				// Every request may have been given up when the start fails; the next one starts another host.
+				_ = starting.ContinueWith(static start => _ = start.Exception, CancellationToken.None,
+					TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+			}
+			// Only the waiting is cancelled. Typing cancels requests all the time; when that ended the host,
+			// a machine that needs longer to start it than the pause between two keys never got one.
+			await starting.WaitAsync(cancellationToken).ConfigureAwait(false);
+			return host;
+		}
+
+		async Task StartAndReplayAsync(IRecoveringRoslynHost newHost, CancellationToken lifetime)
+		{
 			try {
-				await host.EnsureStartedAsync(cancellationToken).ConfigureAwait(false);
-				foreach (var snapshot in projects.Values)
-					await host.InvokeAsync<object?>(RoslynProtocolMethods.ProjectLoad, snapshot, cancellationToken).ConfigureAwait(false);
-				foreach (var buffer in documents.Values)
-					await host.InvokeAsync<object?>(RoslynProtocolMethods.DidChange, buffer, cancellationToken).ConfigureAwait(false);
-				return host;
+				await newHost.EnsureStartedAsync(lifetime).ConfigureAwait(false);
+				var sent = new HashSet<object>(ReferenceEqualityComparer.Instance);
+				// Looked up one by one: an update that arrives meanwhile is replayed too, even if its request is cancelled.
+				while (NextToReplay(sent) is { } update)
+					await newHost.InvokeAsync<object?>(update is RemoteRoslynLanguageProtocol.ProjectUpdate ? RoslynProtocolMethods.ProjectLoad : RoslynProtocolMethods.DidChange,
+						update, lifetime).ConfigureAwait(false);
 			} catch {
-				host.Dispose();
-				host = null;
+				if (!lifetime.IsCancellationRequested) // otherwise EndHost disposes it
+					newHost.Dispose();
 				throw;
+			}
+		}
+
+		object? NextToReplay(HashSet<object> sent)
+		{
+			lock (projects) {
+				foreach (var project in projects.Values)
+					if (sent.Add(project))
+						return project;
+				foreach (var document in documents.Values)
+					if (sent.Add(document))
+						return document;
+				return null;
+			}
+		}
+
+		void EndHost()
+		{
+			hostLifetime?.Cancel();
+			host?.Dispose();
+			host = null;
+			hostLifetime = null;
+		}
+
+		void ForgetState()
+		{
+			lock (projects) {
+				projects.Clear();
+				documents.Clear();
 			}
 		}
 
@@ -111,10 +158,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 					if (!stateGateAlreadyHeld)
 						await gate.WaitAsync(CancellationToken.None).ConfigureAwait(false);
 					try {
-						if (ReferenceEquals(host, activeHost)) {
-							host.Dispose();
-							host = null;
-						}
+						if (ReferenceEquals(host, activeHost))
+							EndHost();
 					} finally {
 						if (!stateGateAlreadyHeld) gate.Release();
 					}
@@ -129,10 +174,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
             {
                 if (disposed) return;
                 disposed = true;
-                host?.Dispose();
-                host = null;
-                projects.Clear();
-                documents.Clear();
+                EndHost();
+                ForgetState();
             }
             finally { gate.Release(); }
         }

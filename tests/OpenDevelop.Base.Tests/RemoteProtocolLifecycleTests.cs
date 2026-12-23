@@ -92,6 +92,113 @@ public class RemoteProtocolLifecycleTests
 		Assert.Equal(new[] { "/tmp/A.csproj", "/tmp/B.csproj" }, replayed);
 	}
 
+	/// <summary>A host that takes its time to start and to load a project, as on a tablet.</summary>
+	sealed class SlowStartHost : IRecoveringRoslynHost
+	{
+		public readonly TaskCompletionSource StartEntered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		public readonly TaskCompletionSource ReleaseStart = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		public readonly TaskCompletionSource LoadEntered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		public readonly TaskCompletionSource ReleaseLoad = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		public readonly List<(string Method, object Arguments)> Calls = new();
+		public int Disposals;
+		public bool IsAlive => Disposals == 0;
+		public async Task EnsureStartedAsync(CancellationToken cancellationToken)
+		{
+			StartEntered.TrySetResult();
+			await ReleaseStart.Task.WaitAsync(cancellationToken);
+		}
+		public async Task<T> InvokeAsync<T>(string method, object arguments, CancellationToken cancellationToken)
+		{
+			lock (Calls)
+				Calls.Add((method, arguments));
+			if (method == RoslynProtocolMethods.ProjectLoad) {
+				LoadEntered.TrySetResult();
+				await ReleaseLoad.Task.WaitAsync(cancellationToken);
+			}
+			return default!;
+		}
+		public void Dispose() => Disposals++;
+	}
+
+	static async Task<(RecoveringRoslynTransport, List<SlowStartHost>, Task, CancellationTokenSource)> StartSlowlyAsync(bool untilLoad)
+	{
+		var hosts = new List<SlowStartHost>();
+		var transport = new RecoveringRoslynTransport(() => { var host = new SlowStartHost(); hosts.Add(host); return host; });
+		var typing = new CancellationTokenSource();
+		var token = TestContext.Current.CancellationToken;
+		var pending = transport.InvokeAsync<object?>(RoslynProtocolMethods.ProjectLoad, new RemoteRoslynLanguageProtocol.ProjectUpdate(Project("A")), typing.Token);
+		await hosts[0].StartEntered.Task.WaitAsync(TimeSpan.FromSeconds(5), token);
+		if (untilLoad) {
+			hosts[0].ReleaseStart.TrySetResult();
+			await hosts[0].LoadEntered.Task.WaitAsync(TimeSpan.FromSeconds(5), token);
+		}
+		return (transport, hosts, pending, typing);
+	}
+
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task RecoveryTransport_KeepsAStartingHostWhenARequestIsCancelled(bool whileLoading)
+	{
+		var (transport, hosts, pending, typing) = await StartSlowlyAsync(whileLoading);
+		using var _ = transport;
+		typing.Cancel();
+		await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending);
+		Assert.Equal(0, hosts[0].Disposals);
+
+		var token = TestContext.Current.CancellationToken;
+		// The text that arrives while the host still starts reaches it, also when that request is given up too.
+		using var again = new CancellationTokenSource();
+		var update = new RemoteRoslynLanguageProtocol.DocumentUpdate(new TextDocumentIdentifier("A.cs"), "class A {}");
+		var change = transport.InvokeAsync<object?>(RoslynProtocolMethods.DidChange, update, again.Token);
+		again.Cancel();
+		await Assert.ThrowsAnyAsync<OperationCanceledException>(() => change);
+
+		var query = transport.InvokeAsync<string>("query", new object(), token);
+		hosts[0].ReleaseStart.TrySetResult();
+		hosts[0].ReleaseLoad.TrySetResult();
+		await query.WaitAsync(TimeSpan.FromSeconds(5), token);
+		Assert.Single(hosts);
+		Assert.Equal(new[] { RoslynProtocolMethods.ProjectLoad, RoslynProtocolMethods.DidChange, "query" }, hosts[0].Calls.Select(call => call.Method));
+	}
+
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task RecoveryTransport_ReplacesAHostThatFailsToStart(bool whileLoading)
+	{
+		var (transport, hosts, pending, typing) = await StartSlowlyAsync(whileLoading);
+		using var _ = transport;
+		using var __ = typing;
+		(whileLoading ? hosts[0].ReleaseLoad : hosts[0].ReleaseStart).TrySetException(new InvalidOperationException("simulated crash"));
+		await Assert.ThrowsAsync<InvalidOperationException>(() => pending);
+		Assert.Equal(1, hosts[0].Disposals);
+
+		var token = TestContext.Current.CancellationToken;
+		var query = transport.InvokeAsync<string>("query", new object(), token);
+		Assert.Equal(2, hosts.Count);
+		hosts[1].ReleaseStart.TrySetResult();
+		hosts[1].ReleaseLoad.TrySetResult();
+		await query.WaitAsync(TimeSpan.FromSeconds(5), token);
+		Assert.Equal(new[] { RoslynProtocolMethods.ProjectLoad, "query" }, hosts[1].Calls.Select(call => call.Method));
+	}
+
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task RecoveryTransport_EndsAStartingHostWithTheSolutionOrTheIde(bool closeSolution)
+	{
+		var (transport, hosts, pending, typing) = await StartSlowlyAsync(untilLoad: false);
+		using var _ = transport;
+		typing.Cancel();
+		await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending);
+		if (closeSolution)
+			await transport.InvokeAsync<object?>(RoslynProtocolMethods.SolutionClosed, new object(), TestContext.Current.CancellationToken);
+		else
+			transport.Dispose();
+		Assert.Equal(1, hosts[0].Disposals);
+	}
+
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
     static WeakReference RegisterAndRelease(LanguageServiceRegistry registry)
     {
