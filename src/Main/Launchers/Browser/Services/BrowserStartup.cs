@@ -1,4 +1,5 @@
 using System.ComponentModel.Design;
+using System.IO;
 using System.Windows;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Designer.Remote;
@@ -18,6 +19,7 @@ public static class BrowserStartup
 	public static Application Create(string ide, string configuration, string[] files, Action<string> log)
 	{
 		PageEvents.Connect();
+		FileDialogs.Register(Path.Combine(ide, "samples"));
 		HostedStartup startup = HostedStartup.Create(new() {
 			ApplicationRootPath = ide,
 			ConfigDirectory = configuration,

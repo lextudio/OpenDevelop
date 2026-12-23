@@ -59,6 +59,10 @@ call that has to wait for a result uses a nested dispatcher frame (`PageWait`).
 
 The command line has no pipes, no input files and no background commands.
 
+`FileDialogs` are the IDE's file dialogs, over the files in the page, with a button that opens a folder of the computer.
+
+`BlockingCalls` stand for calls that block their thread, see Patcher.
+
 ## Page
 
 The web page: .NET, OpenAvalon's WPF, fonts and the terminal's engine. The IDE itself is not compiled into it but arrives as
@@ -68,11 +72,11 @@ files, because the IDE loads its add-ins by path.
 dotnet publish Page/Page.csproj -c Release -o Page/out
 ```
 
-`Page/out/wwwroot` is the site. The page does not start with these alone; the scripts that make them come in later parts:
+`Page/out/wwwroot` is the site. The page does not start with this alone. `sdk.tar`, `build/` and samples come in later parts:
 
 | File in the site | Contents |
 |---|---|
-| `ide.tar` | the last desktop build with `Services`, patched where the IDE needs what a page does not have; samples in `samples` |
+| `ide.tar` | the IDE, see below |
 | `sdk.tar` | the .NET SDK, unpacked to `/usr/local/share/dotnet` |
 | `csharp/` | `CSharp/out/wwwroot` |
 | `build/` | the worker for builds, programs and the debugger |
@@ -90,3 +94,20 @@ a dialog or dropped on the page, is `/folders/<name>`: changes go both ways, and
 until the user has chosen. `bin`, `obj` and folders such as `.git` are not exchanged.
 
 After a move to another OpenAvalon, delete `Page/obj`: a publish has kept assemblies of the version before (seen from 206 to 208).
+
+## The IDE's files
+
+```
+./build.ps1                                                     # the desktop build, in the repository's folder
+dotnet build Services/Services.csproj -c Release
+dotnet build Patcher/Patcher.csproj -c Release
+python3 pack_ide.py Page/out/wwwroot/ide.tar                    # after the page's publish, which replaces its folder
+```
+
+`pack_ide.py` collects the managed files of the desktop build in `artifacts/browser/ide` (`../Shared/stage_ide.py`), adds `Services`,
+runs the Patcher and packs them, without the assemblies that the page's runtime has itself.
+
+The Patcher changes copies of some assemblies in one respect: a call that blocks its thread until a task ends goes to `BlockingCalls`,
+which waits in a nested dispatcher frame. `Patcher/blocking-calls.txt` names the assemblies, and with a reason the methods for which
+the page is known to need this. When one of them is gone or does not block any more, the Patcher ends with an error and changes
+nothing. It reports every method that it changed. A method that awaits needs no patch, so the list should get shorter.

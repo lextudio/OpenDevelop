@@ -17,7 +17,7 @@
     <Compile Include="../Port/PortStream.cs" />
     <Reference Include="$(IdeFolder)OpenDevelop.dll;$(IdeFolder)OpenDevelop.Extensibility*.dll" Private="false" />
     <Reference Include="$(IdeFolder)ICSharpCode.SharpDevelop.dll;$(IdeFolder)ICSharpCode.Core.dll;$(IdeFolder)ICSharpCode.Designer.Remote.dll" Private="false" />
-    <Reference Include="$(IdeFolder)WindowsBase.dll;$(IdeFolder)PresentationCore.dll;$(IdeFolder)PresentationFramework.dll;$(IdeFolder)System.Xaml.dll" Private="false" />
+    <Reference Include="$(IdeFolder)WindowsBase.dll;$(IdeFolder)PresentationCore.dll;$(IdeFolder)PresentationFramework.dll;$(IdeFolder)System.Xaml.dll;$(IdeFolder)OpenAvalon.Abstractions.dll" Private="false" />
     <Reference Include="$(IdeFolder)Nerdbank.Streams.dll;$(IdeFolder)StreamJsonRpc.dll;$(IdeFolder)Microsoft.VisualStudio.Validation.dll;$(IdeFolder)Microsoft.VisualStudio.Threading.dll" Private="false" />
   </ItemGroup>
   <Target Name="RequireDesktopBuild" BeforeTargets="ResolveAssemblyReferences">

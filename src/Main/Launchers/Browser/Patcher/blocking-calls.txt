@@ -1,0 +1,23 @@
+# assembly | method | why it waits
+#
+# The Patcher changes every method of these assemblies that blocks its thread until a task ends (Task.Wait, WaitAll, Result,
+# GetAwaiter().GetResult()). The page's one thread cannot block: such a call throws, or never ends. The methods named here are those
+# that the page is known to need. The Patcher ends with an error when one has no such call any more: look then whether it was renamed,
+# or awaits now and its line can go. Its output lists all changed methods.
+
+ICSharpCode.SharpDevelop.dll | ICSharpCode.SharpDevelop.LanguageServices.LanguageServerCompletionItem::Complete | accepting a completion asks the C# service for the change
+ICSharpCode.SharpDevelop.dll | ICSharpCode.SharpDevelop.Roslyn.RoslynParser::Parse | the syntax tree of an open file
+ICSharpCode.SharpDevelop.dll | ICSharpCode.SharpDevelop.Refactoring.EditorRefactoringContext::GetCompilation | context actions in the editor
+ICSharpCode.SharpDevelop.dll | ICSharpCode.SharpDevelop.ProcessRunner::WaitForExit | commands of dotnet with a result
+ICSharpCode.SharpDevelop.dll | ICSharpCode.SharpDevelop.Project.DotNetStartBehavior::CreateStartInfo | F5 and Ctrl+F5
+OpenDevelop.dll | ICSharpCode.SharpDevelop.Project.MinimalMSBuildEngine::RunResolveReferences | the references of a project that is opened
+ICSharpCode.LanguageServices.Roslyn.dll | ICSharpCode.SharpDevelop.LanguageServices.Roslyn.CSharpVBLanguageService::OnTextChanged | typing in a C# or VB file
+OpenDevelop.Extensibility.dll | OpenDevelop.Extensibility.Commands.IClientContext::TryGetValue | commands of extensions
+OpenDevelop.Extensibility.Remoting.dll | OpenDevelop.Extensibility.Remoting.ExtensionProcess::DisposeCreated | what extensions leave behind
+AddIns/Debugger/Debugger.AddIn.dll | Debugger.AddIn.Service.Dap.DapSession::Stop | the end of a debug session
+AddIns/Debugger/Debugger.AddIn.dll | ICSharpCode.SharpDevelop.Services.WindowsDebugger::SetInstructionPointer | Set Next Statement
+AddIns/Misc/PackageManagement/PackageManagement.dll | ICSharpCode.PackageManagement.SdkStylePackageReferenceService::Restore | a restore after a package was added
+AddIns/Misc/PackageManagement/PackageManagement.dll | ICSharpCode.PackageManagement.SdkStyleUpdates::Get | updates of packages
+ICSharpCode.Decompiler.dll | ICSharpCode.Decompiler.TypeSystem.DecompilerTypeSystem::.ctor | the decompiler
+ICSharpCode.ILSpyX.dll | ICSharpCode.ILSpyX.LoadedAssembly::GetMetadataFileOrNull | the decompiler's list of assemblies
+AddIns/DisplayBindings/Decompiler/ILSpyAddIn.dll | ICSharpCode.ILSpy.TreeNodes.ThreadingSupport::LoadChildren | the decompiler's tree

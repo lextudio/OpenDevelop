@@ -1,0 +1,72 @@
+"""Makes ide.tar for the page: the IDE's files of the last desktop build, with Services, changed by the Patcher.
+
+    pack_ide.py <ide.tar> [--ide-source <another checkout whose desktop build is used>]
+
+Needs the page (Page/out), as its runtime has some of the assemblies already, and Services and Patcher, built for Release.
+"""
+import argparse
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+BROWSER = os.path.dirname(os.path.abspath(__file__))
+LAUNCHERS = os.path.dirname(BROWSER)
+REPOSITORY = os.path.dirname(os.path.dirname(os.path.dirname(LAUNCHERS)))
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.join(LAUNCHERS, "Shared"))
+import archive  # noqa: E402
+import il_only  # noqa: E402
+import stage_ide  # noqa: E402
+
+SERVICES = "OpenDevelop.Launchers.Browser.Services.dll"
+# Chat runs other programs. The page's fonts are part of the page.
+LEFT_OUT = ["AddIns/Misc/Chat", "data/fonts"]
+# Its other half, native code, is linked into the page's runtime, and only the page's own copy finds it.
+IN_THE_PAGE = ["AddIns/Misc/Terminal/LibGhostty.Net.dll"]
+
+
+def existing(path, hint):
+    if not os.path.exists(path):
+        sys.exit(f"{path} is missing: {hint}")
+    return path
+
+
+def assemblies_of_page():
+    """The names of the assemblies in the page's runtime, which asks for a file of the IDE only when it has none itself."""
+    framework = existing(os.path.join(BROWSER, "Page/out/wwwroot/_framework"), "dotnet publish Page/Page.csproj -c Release -o Page/out")
+    found = (re.fullmatch(r"(.+?)(\.[a-z0-9]{10})?\.wasm", name) for name in os.listdir(framework))
+    return {match[1].lower() + ".dll" for match in found if match}
+
+
+def main(output, source):
+    services = existing(os.path.join(BROWSER, "Services/bin/Release/net11.0", SERVICES), "dotnet build Services/Services.csproj -c Release")
+    patcher = existing(os.path.join(BROWSER, "Patcher/bin/Release/net11.0/Patcher.dll"), "dotnet build Patcher/Patcher.csproj -c Release")
+    in_page = assemblies_of_page()
+    ide = os.path.join(REPOSITORY, "artifacts/browser/ide")
+    stage_ide.stage(source, ide, without=LEFT_OUT)
+    # Before the Patcher, which would keep the desktop's precompiled code of what it changes.
+    print(il_only.strip_folder(ide), "assemblies made IL only", flush=True)
+    shutil.copy2(services, ide)
+    result = subprocess.run([os.environ.get("DOTNET", "dotnet"), patcher, ide, services, os.path.join(BROWSER, "Patcher/blocking-calls.txt")])
+    if result.returncode != 0:
+        sys.exit("The IDE's assemblies were not changed.")
+    # After the Patcher, which follows references to them.
+    for name in os.listdir(ide):
+        if name.lower() in in_page:
+            os.remove(os.path.join(ide, name))
+    for path in IN_THE_PAGE:
+        os.remove(existing(os.path.join(ide, path), "is the Terminal add-in built?"))
+    os.remove(os.path.join(ide, ".staged"))
+    size, saved = archive.pack(ide, output)
+    open(os.path.join(ide, ".staged"), "w").close()
+    print(f"{output}: {size >> 20} MB, and {saved >> 20} MB as links")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("output")
+    parser.add_argument("--ide-source", default=REPOSITORY)
+    arguments = parser.parse_args()
+    main(os.path.abspath(arguments.output), os.path.abspath(arguments.ide_source))
