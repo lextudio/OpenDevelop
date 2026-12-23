@@ -11,6 +11,8 @@ namespace ICSharpCode.PackageManagement
 	/// <summary>How the package manager launches <c>dotnet restore</c>: only with the SDK selected for the project.</summary>
 	static class RestoreStartInfo
 	{
+		public const string NoSdk = "No usable .NET SDK is selected for restore. Select one in Tools > Options > .NET SDK.";
+
 		/// <summary>Environment variables a child restore must not inherit from the IDE process or the user's shell.</summary>
 		static readonly string[] InheritedToolsetVariables = {
 			"DOTNET_ROOT", "DOTNET_ROOT(x86)", "DOTNET_ROOT_X86", "DOTNET_ROOT_X64", "DOTNET_ROOT_ARM64", "DOTNET_HOST_PATH", "DOTNET_MULTILEVEL_LOOKUP",

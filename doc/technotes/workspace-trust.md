@@ -15,7 +15,7 @@ service before it runs.
 | Restore, build, clean | `BuildService.BuildAsync`, `MinimalMSBuildEngine.RestoreAsync/BuildAsync/BuildInOneProcessAsync` | `Exec`, Pre/PostBuildEvent, custom tasks, `Directory.Build.targets` |
 | `.sln` to `.slnx` migration | `SDProjectService.MigrateToSlnxIfPossible` | Runs `dotnet sln migrate` in the folder on open |
 | Run / debug / test | `DefaultProjectBehavior`, `WebBehavior`, `WindowsDebugger.StartAsync` / `DebuggerBase.StartWithoutDebugging` (every project behavior ends there) | Launches the project's own output |
-| Package restore after a NuGet edit | `NuGetProjectPackageOperationService.RunAsync`, `SdkStylePackageReferenceService.RunRestore` | `dotnet restore` runs the project's targets |
+| Package restore after a NuGet edit, and Restore Packages | `NuGetProjectPackageOperationService.RunAsync`, `SdkStylePackageReferenceService.RunRestore`, `RestorePackagesCommand` | `dotnet restore` runs the project's targets |
 | ASP.NET Core publish and scaffolding | `AspNetCorePublishToFolderCommand`, `AspNetCoreScaffoldCommand` | `dotnet publish` builds; the scaffolder builds and runs from a shell |
 | Uno Hot Reload dev server | `UnoHotReloadService` | Starts the project's DevServer host |
 | Code coverage | `CodeCoverageProcessRunner.RunAsync` | Runs the test program under the coverage tool |
@@ -103,7 +103,7 @@ Every executing operation --> WorkspaceTrust.Demand(capability)  (static helper)
     and `StartWithoutDebugging`, also the base class's) also refuses, so a behavior that forgot its own check (Android, iOS, Blazor,
     DevFlow) still cannot launch;
   - `NuGetProjectPackageOperationService` edits the project file but skips the restore, `SdkStylePackageReferenceService.RunRestore`
-    returns the denial text, `AspNetCorePublishToFolderCommand` and `AspNetCoreScaffoldCommand` demand `ExecuteBuild`
+    returns the denial text, `RestorePackagesCommand` writes it to the Output pad, `AspNetCorePublishToFolderCommand` and `AspNetCoreScaffoldCommand` demand `ExecuteBuild`
     (the scaffolder also `LaunchTerminal`), `UnoHotReloadService` and `CodeCoverageProcessRunner` require `RunProgram`;
   - `MtpServerProcess.StartAsync` (test discovery and test runs both execute the test assembly)
     requires `RunProgram`;

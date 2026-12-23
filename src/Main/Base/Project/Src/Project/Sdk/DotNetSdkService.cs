@@ -1081,9 +1081,19 @@ namespace ICSharpCode.SharpDevelop.Project.Sdk
 
 		/// <summary><see cref="ResolveSdkForTargetFrameworks"/> for a loaded project (its TargetFramework / TargetFrameworks).</summary>
 		public static SdkChoice ResolveSdkForProject(IProject project)
+			=> ResolveSdkFor(project == null ? Array.Empty<IProject>() : new[] { project }, project?.FileName);
+
+		/// <summary>
+		/// The SDK for one <c>dotnet</c> command over a whole solution: one that is new enough for every project, at the version that
+		/// the global.json of the solution's folder names.
+		/// </summary>
+		public static SdkChoice ResolveSdkForSolution(ISolution solution)
+			=> ResolveSdkFor(solution?.Projects ?? Enumerable.Empty<IProject>(), solution?.FileName);
+
+		static SdkChoice ResolveSdkFor(IEnumerable<IProject> projects, FileName file)
 		{
 			var frameworks = new List<string>();
-			if (project is MSBuildBasedProject msbuild) {
+			foreach (var msbuild in projects.OfType<MSBuildBasedProject>()) {
 				string single = msbuild.GetEvaluatedProperty("TargetFramework");
 				if (!string.IsNullOrWhiteSpace(single))
 					frameworks.Add(single);
@@ -1098,8 +1108,8 @@ namespace ICSharpCode.SharpDevelop.Project.Sdk
 			var choice = ResolveSdkForTargetFrameworks(discovered, sdk.RootPath, frameworks);
 			// Honour a global.json exact SDK version only inside the already chosen root. It must never
 			// make a selected 10.0.200 root switch to a separate 10.0.100 installation.
-			string projectDirectory = project?.FileName == null ? null : Path.GetDirectoryName(project.FileName.ToString());
-			return ApplyGlobalJsonPin(choice, discovered, ReadGlobalJsonSdkVersion(projectDirectory));
+			string directory = file == null ? null : Path.GetDirectoryName(file.ToString());
+			return ApplyGlobalJsonPin(choice, discovered, ReadGlobalJsonSdkVersion(directory));
 		}
 
 		/// <summary>

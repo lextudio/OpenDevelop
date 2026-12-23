@@ -88,9 +88,10 @@ disconnected — were both fixed this session. Details below.
    `PackageManagementProject.cs`. Package content is fetched by that `dotnet restore` process
    (modern, correct protocol handling), never by the legacy in-process engine — this is why install
    already worked even before this session's search fix.
-4. **Restore command already uses `dotnet restore`** — `RestorePackagesCommand.cs` +
-   `NuGetPackageRestoreCommandLine.cs`, not the legacy `NuGet.exe`/`NuGet.Core` restore path this
-   doc's old slice 7 was written to replace.
+4. **Restore command uses `dotnet restore`** — `RestorePackagesCommand.cs`, not the legacy
+   `NuGet.exe`/`NuGet.Core` restore path this doc's old slice 7 was written to replace. It starts the
+   `dotnet` of the SDK chosen in Options (`RestoreStartInfo`, as after an edit), never the one on `PATH`,
+   and refuses in Restricted Mode.
 
 ## How search was fixed (this session)
 

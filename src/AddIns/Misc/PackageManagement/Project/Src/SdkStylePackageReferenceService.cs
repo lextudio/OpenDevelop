@@ -150,9 +150,8 @@ namespace ICSharpCode.PackageManagement
 		{
 			try {
 				if (choice?.Sdk == null || string.IsNullOrEmpty(choice.Version)) {
-					const string noSdk = "No usable .NET SDK is selected for restore. Select one in Tools > Options > .NET SDK.";
-					logger?.Log(MessageLevel.Warning, noSdk);
-					return noSdk;
+					logger?.Log(MessageLevel.Warning, RestoreStartInfo.NoSdk);
+					return RestoreStartInfo.NoSdk;
 				}
 				if (!ICSharpCode.SharpDevelop.WorkspaceTrust.Demand(ICSharpCode.SharpDevelop.TrustCapability.ExecuteBuild))
 					return ICSharpCode.SharpDevelop.WorkspaceTrust.DescribeDenial(ICSharpCode.SharpDevelop.TrustCapability.ExecuteBuild);

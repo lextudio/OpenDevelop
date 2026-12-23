@@ -17,40 +17,60 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
-using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Gui;
+using ICSharpCode.SharpDevelop.Project.Sdk;
 using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.PackageManagement
 {
+	/// <summary>
+	/// Restores the packages of the open solution with the .NET SDK chosen in Tools &gt; Options, and only in a trusted workspace,
+	/// because a restore runs the projects' MSBuild code.
+	/// </summary>
 	public class RestorePackagesCommand
 	{
 		IPackageManagementOutputMessagesView outputMessagesView;
 		IPackageManagementSolution solution;
+		readonly Func<DotNetSdkService.SdkChoice> resolveSdk;
+		readonly IProgramProcessStarter starter;
 		
 		public RestorePackagesCommand()
-			: this(PackageManagementServices.OutputMessagesView, PackageManagementServices.Solution)
+			: this(PackageManagementServices.OutputMessagesView, PackageManagementServices.Solution,
+				() => DotNetSdkService.ResolveSdkForSolution(SD.ProjectService.CurrentSolution), null)
 		{
 		}
 		
+		/// <param name="resolveSdk">The SDK that restores, or null when none is usable.</param>
+		/// <param name="starter">Starts <c>dotnet</c> instead of the IDE's starter; null for that one.</param>
 		public RestorePackagesCommand(
 			IPackageManagementOutputMessagesView outputMessagesView,
-			IPackageManagementSolution solution)
+			IPackageManagementSolution solution,
+			Func<DotNetSdkService.SdkChoice> resolveSdk,
+			IProgramProcessStarter starter)
 		{
 			this.outputMessagesView = outputMessagesView;
 			this.solution = solution;
+			this.resolveSdk = resolveSdk;
+			this.starter = starter;
 		}
 		
 		public void Run()
 		{
+			_ = RunAsync();
+		}
+
+		/// <summary>Completes when the restore has ended. Every problem goes to the output window.</summary>
+		public async Task RunAsync()
+		{
 			try {
 				ClearOutputWindow();
 				BringOutputWindowToFront();
-				RunRestore();
+				await RunRestoreAsync();
 			} catch (Exception ex) {
 				AddInLog.Log.Debug(ex.ToString());
 				outputMessagesView.AppendLine(ex.Message);
@@ -71,23 +91,25 @@ namespace ICSharpCode.PackageManagement
 			SD.OutputPad.BringToFront();
 		}
 		
-		void RunRestore()
+		async Task RunRestoreAsync()
 		{
-			var commandLine = new NuGetPackageRestoreCommandLine(solution);
-			commandLine.Command = "dotnet";
-			
-			var runner = new ProcessRunner();
-			runner.WorkingDirectory = Path.GetDirectoryName(solution.FileName);
-			_ = runner.RunInOutputPadAsync(outputMessagesView.OutputCategory, commandLine.Command, commandLine.Arguments)
-				.ContinueWith(task => OnNuGetPackageRestoreComplete(task), TaskScheduler.FromCurrentSynchronizationContext());
-		}
-		
-		void OnNuGetPackageRestoreComplete(Task<int> task)
-		{
-			if (task.Exception != null) {
-				AddInLog.Log.Debug(task.Exception.ToString());
-				outputMessagesView.AppendLine(task.Exception.Message);
+			if (!WorkspaceTrust.Demand(TrustCapability.ExecuteBuild)) {
+				outputMessagesView.AppendLine(WorkspaceTrust.DescribeDenial(TrustCapability.ExecuteBuild));
+				return;
 			}
+			DotNetSdkService.SdkChoice choice = resolveSdk();
+			if (choice?.Sdk == null || string.IsNullOrEmpty(choice.Version)) {
+				outputMessagesView.AppendLine(RestoreStartInfo.NoSdk);
+				return;
+			}
+			var startInfo = RestoreStartInfo.Create(choice, solution.FileName);
+
+			var runner = new ProcessRunner(starter);
+			runner.WorkingDirectory = startInfo.WorkingDirectory;
+			runner.EnvironmentVariables.Clear();
+			foreach (var variable in startInfo.Environment)
+				runner.EnvironmentVariables[variable.Key] = variable.Value;
+			await runner.RunInOutputPadAsync(outputMessagesView.OutputCategory, startInfo.FileName, startInfo.ArgumentList.ToArray());
 		}
 	}
 }
