@@ -17,6 +17,7 @@
 
 using System;
 using System.IO;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -29,20 +30,22 @@ namespace ICSharpCode.SharpDevelop.Workbench
 	/// The arrow beside the Start button of the Debug toolbar, the way Visual Studio does it: a pop-up menu with the
 	/// startup project's launch profiles (the selected one ticked), the devices of its platform and an entry that opens
 	/// launchSettings.json (see <see cref="LaunchTargetService"/>). Hidden unless there is something to choose, and
-	/// disabled while a debug session runs.
+	/// disabled while a debug session runs. Where devices are listed it also names the one Start uses.
 	/// </summary>
 	class LaunchTargetDropDownButton : Button
 	{
 		readonly ContextMenu menu = new ContextMenu();
 		ISolution solution;
 		int deviceStart = -1;
+		IProject deviceProject;
+		readonly TextBlock text = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 200 };
 
 		public LaunchTargetDropDownButton()
 		{
-			Content = "\u25BE";
+			Content = text;
+			ShowDevice(null);
 			Padding = new Thickness(2, 0, 2, 0);
 			Visibility = Visibility.Collapsed;
-			ToolTip = StringParser.Parse("${res:MainWindow.Windows.Debug.LaunchTarget.ToolTip}");
 			menu.PlacementTarget = this;
 			menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
 			menu.Opened += (_, _) => {
@@ -83,6 +86,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				solution.StartupProjectChanged += OnStartupProjectChanged;
 		}
 
+		void OnPreferenceChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e) => RefreshDevicesOnUIThread();
+
 		void OnStartupProjectChanged(object sender, EventArgs e) => RefreshOnUIThread();
 
 		void UpdateEnabled()
@@ -109,7 +114,20 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				RefreshMultiple(currentSolution);
 				return;
 			}
-			var state = LaunchTargetService.GetState(SD.ProjectService.CurrentSolution?.StartupProject);
+			var project = currentSolution?.StartupProject;
+			var state = LaunchTargetService.GetState(project);
+			ShowDevice(state);
+			// The names are known only after a first look at the machine.
+			if (project != deviceProject) {
+				// The device can also be chosen in the Debug menu, which stores the same preference.
+				if (deviceProject != null)
+					deviceProject.Preferences.PropertyChanged -= OnPreferenceChanged;
+				deviceProject = project;
+				if (project != null)
+					project.Preferences.PropertyChanged += OnPreferenceChanged;
+				var platform = state.Entries.FirstOrDefault(entry => entry.Kind == LaunchTargetEntryKind.Device)?.Platform;
+				LaunchTargetDeviceSources.ForPlatform(platform)?.RequestRefresh();
+			}
 			menu.Items.Clear();
 			deviceStart = -1;
 			Visibility = state.Visible ? Visibility.Visible : Visibility.Collapsed;
@@ -140,6 +158,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		/// </summary>
 		void RefreshMultiple(ISolution multipleSolution)
 		{
+			ShowDevice(null);
 			menu.Items.Clear();
 			deviceStart = -1;
 			Visibility = Visibility.Visible;
@@ -171,6 +190,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				return;
 			}
 			var state = LaunchTargetService.GetState(SD.ProjectService.CurrentSolution?.StartupProject);
+			ShowDevice(state);
 			if (deviceStart >= 0) {
 				// the device section runs from deviceStart up to the trailing separator + edit item
 				while (menu.Items.Count > deviceStart)
@@ -186,6 +206,14 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			var edit = new MenuItem { Header = StringParser.Parse("${res:MainWindow.Windows.Debug.LaunchTarget.EditLaunchSettings}") };
 			edit.Click += (_, _) => OpenLaunchSettings();
 			menu.Items.Add(edit);
+		}
+
+		void ShowDevice(LaunchTargetService.State state)
+		{
+			string device = LaunchTargetModel.DeviceName(state?.Entries);
+			text.Text = device == null ? "\u25BE" : device + " \u25BE";
+			string toolTip = StringParser.Parse("${res:MainWindow.Windows.Debug.LaunchTarget.ToolTip}");
+			ToolTip = device == null ? toolTip : device + Environment.NewLine + toolTip;
 		}
 
 		void AddDeviceItems(LaunchTargetService.State state)

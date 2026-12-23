@@ -46,6 +46,8 @@ with the Android agent) runs inside the app.
 - **Choice.** Debug > iOS Device and the launch-target drop-down list the paired devices that `devicectl` knows beside the simulators; a dot marks
   a connected one. The choice is stored with the project. "Automatic" always means a simulator, and a chosen device that is not
   connected is an error, never replaced by another one. The menu is built from what was known, and asks again each time it opens.
+- **Drop-down.** It also shows for a project with one target framework and no launch profile when that platform has a device source
+  (`LaunchTargetDeviceSources`); no profile is offered there. The button names the device Start uses.
 - **Build.** `dotnet build -r ios-arm64` with an MSBuild import that adds the agent as a dynamic library to publish. The iOS SDK then puts it into
   the bundle and signs it with the app, so OpenDevelop handles no certificate. The project's own signing must work: a
   developer identity and a provisioning profile that covers its bundle ID (a first run from Xcode makes one).

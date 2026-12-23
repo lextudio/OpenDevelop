@@ -35,7 +35,7 @@ namespace ICSharpCode.SharpDevelop.Project
 
 		/// <summary>
 		/// The entries to show for <paramref name="project"/>, or a hidden state for a project that is not
-		/// multi-target and names no platform in its profiles, or has nothing to list or add. A launchSettings.json
+		/// multi-target, names no platform in its profiles and runs on no device, or has nothing to list or add. A launchSettings.json
 		/// that is not valid JSON or cannot be read shows nothing here; starting the project reports the error.
 		/// </summary>
 		public static State GetState(IProject project)
@@ -51,13 +51,15 @@ namespace ICSharpCode.SharpDevelop.Project
 			} catch (Exception ex) when (ex is ProjectStartException || ex is IOException || ex is UnauthorizedAccessException) {
 				return Hidden;
 			}
-			if (!LaunchTargetModel.ShouldShow(targetFrameworks, profiles))
-				return Hidden;
 			string active = ProjectTargetFrameworkService.GetActiveTargetFramework(project);
+			string activePlatform = LaunchSettingsProfile.GetPlatform(active ?? string.Empty);
+			if (!LaunchTargetModel.ShouldShow(targetFrameworks, profiles, LaunchTargetDeviceSources.ForPlatform(activePlatform) != null))
+				return Hidden;
 			string selected = project.Preferences.Get(LaunchSettingsProfile.SelectedProfilePreferenceKey, string.Empty);
 			var entries = LaunchTargetModel.Build(project.Name, targetFrameworks, profiles, active, selected).ToList();
 			var chosen = entries.FirstOrDefault(e => e.Kind == LaunchTargetEntryKind.Profile && e.IsSelected);
-			string platform = chosen == null ? null : LaunchSettingsProfile.GetPlatform(chosen.TargetFramework ?? string.Empty);
+			// Without a profile F5 runs the active framework, and a profile that names no framework leaves it as it is.
+			string platform = chosen?.TargetFramework == null ? activePlatform : LaunchSettingsProfile.GetPlatform(chosen.TargetFramework);
 			var source = LaunchTargetDeviceSources.ForPlatform(platform);
 			if (source != null)
 				entries.AddRange(LaunchTargetModel.BuildDevices(platform, source.GetDevices(project)));

@@ -182,6 +182,29 @@ public sealed class LaunchTargetModelTests : IDisposable
 			e => { Assert.Equal("UDID-1", e.DeviceId); Assert.Equal("iPhone 16", e.Label); Assert.False(e.IsSelected); });
 	}
 
+	[Fact]
+	public void OneFrameworkThatRunsOnDevices_ShowsTheDropDown_WithoutOfferingAProfile()
+	{
+		var none = Array.Empty<LaunchSettingsProfile>();
+		string[] ios = { "net11.0-ios27.2" };
+
+		Assert.True(LaunchTargetModel.ShouldShow(ios, none, hasDevices: true));
+		Assert.False(LaunchTargetModel.ShouldShow(ios, none));
+		Assert.Empty(LaunchTargetModel.Build("App", ios, none, ios[0], null));
+	}
+
+	[Fact]
+	public void TheButtonNamesTheSelectedDevice()
+	{
+		var entries = LaunchTargetModel.BuildDevices("ios", new[] {
+			new LaunchTargetDevice(null, "Automatic", false),
+			new LaunchTargetDevice("UDID-1", "iPad (iOS 27.2) \u2022", true)
+		});
+
+		Assert.Equal("iPad (iOS 27.2)", LaunchTargetModel.DeviceName(entries));
+		Assert.Null(LaunchTargetModel.DeviceName(null));
+	}
+
 	[Theory]
 	[InlineData(null)]
 	[InlineData("")]

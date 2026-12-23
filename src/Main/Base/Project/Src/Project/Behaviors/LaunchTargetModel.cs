@@ -49,12 +49,12 @@ namespace ICSharpCode.SharpDevelop.Project
 	{
 		/// <summary>
 		/// The drop-down is only worth showing for a project that has several target frameworks or whose
-		/// profiles name one, or that has a profile an extension starts (a container); a plain single-target project keeps its
-		/// toolbar as it is.
+		/// profiles name one, that has a profile an extension starts (a container), or that runs on a device to choose
+		/// (<paramref name="hasDevices"/>); a plain single-target project keeps its toolbar as it is.
 		/// </summary>
-		public static bool ShouldShow(IReadOnlyList<string> targetFrameworks, IReadOnlyList<LaunchSettingsProfile> profiles)
+		public static bool ShouldShow(IReadOnlyList<string> targetFrameworks, IReadOnlyList<LaunchSettingsProfile> profiles, bool hasDevices = false)
 		{
-			return targetFrameworks.Count > 1 || profiles.Any(p => !string.IsNullOrWhiteSpace(p.CompatibleTargetFramework) || !p.IsProject);
+			return targetFrameworks.Count > 1 || hasDevices || profiles.Any(p => !string.IsNullOrWhiteSpace(p.CompatibleTargetFramework) || !p.IsProject);
 		}
 
 		/// <summary>
@@ -123,6 +123,10 @@ namespace ICSharpCode.SharpDevelop.Project
 					profile.CompatibleTargetFramework, i == selected));
 			}
 
+			// One framework and no profile: nothing to choose between, so a profile would add nothing.
+			if (targetFrameworks.Count == 1 && profiles.Count == 0)
+				return result;
+
 			var existingNames = profiles.Select(p => p.Name).ToList();
 			var offeredPlatforms = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 			foreach (string tfm in targetFrameworks) {
@@ -147,6 +151,10 @@ namespace ICSharpCode.SharpDevelop.Project
 				return Array.Empty<LaunchTargetEntry>();
 			return devices.Select(d => new LaunchTargetEntry(LaunchTargetEntryKind.Device, d.Label, null, null, platform, d.IsSelected, d.Id)).ToList();
 		}
+
+		/// <summary>The device Run and Debug use, as the button shows it (without the mark of a booted or connected one), or null.</summary>
+		public static string DeviceName(IEnumerable<LaunchTargetEntry> entries)
+			=> entries?.FirstOrDefault(e => e.Kind == LaunchTargetEntryKind.Device && e.IsSelected)?.Label.TrimEnd('\u2022', ' ');
 
 		/// <summary>Uno's naming, <c>App (Desktop)</c>; a name already in use gets <c>(2)</c>, <c>(3)</c>, ... after it.</summary>
 		public static string SuggestProfileName(string projectName, string platform, IEnumerable<string> existingNames)
