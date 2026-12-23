@@ -29,6 +29,9 @@ namespace Debugger.AddIn.Service
 		/// <summary>The open card, or null.</summary>
 		internal static Popup Current { get; private set; }
 
+		/// <summary>Whether the card has its window, not only that it was asked to open.</summary>
+		internal static bool IsShown => Current is { IsOpen: true, Child: { } child } && PresentationSource.FromVisual(child) != null;
+
 		/// <summary>The exception the open card shows.</summary>
 		internal static DapExceptionInfo Exception { get; private set; }
 
@@ -118,6 +121,9 @@ namespace Debugger.AddIn.Service
 			Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => {
 				if (Current != popup)
 					return;
+				// Also for a screen position: without a target the popup belongs to the active window, and the IDE has none
+				// when the program that threw is in front.
+				popup.PlacementTarget = SD.Workbench?.MainWindow;
 				var editor = SD.GetActiveViewContentService<ITextEditor>();
 				var ui = editor?.GetService(typeof(IEditorUIService)) as IEditorUIService;
 				if (ui != null && line > 0) {
@@ -127,7 +133,6 @@ namespace Debugger.AddIn.Service
 					popup.VerticalOffset = at.Y + 2;
 				} else {
 					popup.Placement = PlacementMode.Center;
-					popup.PlacementTarget = SD.Workbench?.MainWindow;
 				}
 				popup.IsOpen = true;
 			}));

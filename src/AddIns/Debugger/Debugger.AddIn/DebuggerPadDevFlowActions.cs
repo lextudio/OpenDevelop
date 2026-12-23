@@ -254,7 +254,7 @@ namespace Debugger.AddIn
 			}
 			var exception = global::Debugger.AddIn.Service.ExceptionHelperCard.Exception;
 			return JsonSerializer.Serialize(new {
-				success = true, open = true, type = global::Debugger.AddIn.Service.ExceptionHelperCard.TypeName(exception), message = exception.Message ?? exception.Description, exception.IsUnhandled, inner = exception.InnerExceptions,
+				success = true, open = global::Debugger.AddIn.Service.ExceptionHelperCard.IsShown, type = global::Debugger.AddIn.Service.ExceptionHelperCard.TypeName(exception), message = exception.Message ?? exception.Description, exception.IsUnhandled, inner = exception.InnerExceptions,
 				detailsShown = global::Debugger.AddIn.Service.ExceptionHelperCard.DetailsView?.Visibility == System.Windows.Visibility.Visible,
 				copyText = global::Debugger.AddIn.Service.ExceptionHelperCard.Details(exception),
 				breakOnHandled = box == null ? (bool?)null : box.IsChecked == true,

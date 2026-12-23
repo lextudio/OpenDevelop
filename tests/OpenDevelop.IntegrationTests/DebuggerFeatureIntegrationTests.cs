@@ -1231,6 +1231,12 @@ public sealed class DebuggerFeatureIntegrationTests
             Assert.Equal(FindLine(program, "// fixture-throw-line"), location.GetProperty("currentLine").GetInt32());
             Assert.False(location.GetProperty("isProcessRunning").GetBoolean());
             var card = await _app.InvokeAsync("od.debug.exception-card");
+            for (int i = 0; i < 20 && !card.GetProperty("open").GetBoolean(); i++)
+            {
+                await Task.Delay(250);
+                card = await _app.InvokeAsync("od.debug.exception-card");
+            }
+            Assert.True(card.GetProperty("open").GetBoolean(), card.ToString());
             Assert.Equal("The fixture failed on purpose.", card.GetProperty("message").GetString());
             Assert.True(card.GetProperty("IsUnhandled").GetBoolean());
             Assert.Contains(await PadItemsAsync("CallStackPad"), f => f.ToString().Contains("Main"));
