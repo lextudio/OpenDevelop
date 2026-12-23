@@ -85,7 +85,6 @@ static class DotnetCommand
 		Console.SetError(error);
 		try {
 			if (msbuild == null) {
-				WorkerConsole.Prepare();
 				msbuild = Assembly.LoadFrom(SdkFolder.Path + "/MSBuild.dll").GetType("Microsoft.Build.CommandLine.MSBuildApp", throwOnError: true)!;
 			} else {
 				msbuild.GetMethod("ResetBuildState", Any)!.Invoke(null, null);

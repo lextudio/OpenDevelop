@@ -1,5 +1,5 @@
 // The web worker of builds and programs. Page/wwwroot/build.js starts it, sends { sdk } once (the shared memory of sdk.tar; not with ?program, as
-// a program needs none) and then runs, { id, folder, args, env, files }. It gets lines for its log (text), or { id, kind, text, files }: kind is
+// a program needs none) and then runs, { id, folder, args, env, files }, or { input } for a program that asked for a line or a key. It gets lines for its log (text), or { id, kind, text, files }: kind is
 // a RunMessage, and files come with the exit code.
 import { applyChanges, remember, takeChanges } from '../changes.js';
 import { SdkFolder, writeArchive } from '../filesystem.js';
@@ -53,7 +53,12 @@ setModuleImports('worker', {
 	},
 });
 const { Worker } = await getAssemblyExports('BuildWorker.dll');
-receive = async ({ id, folder, args, env, files }) => {
+receive = async message => {
+	if ('input' in message) {
+		await Worker.Input(message.input);
+		return;
+	}
+	const { id, folder, args, env, files } = message;
 	applyChanges(files, known);
 	await Worker.Run(id, folder, args, env);
 };

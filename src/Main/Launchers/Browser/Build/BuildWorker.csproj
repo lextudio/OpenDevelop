@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk.WebAssembly">
-  <!-- MSBuild for a web worker, on the multithreaded runtime: its threads wait for each other. MSBuild itself is in sdk.tar. -->
+  <!-- Builds and console programs for web workers, on the multithreaded runtime: their threads wait for each other. MSBuild itself is in sdk.tar. -->
   <PropertyGroup>
     <TargetFramework>net11.0-browser</TargetFramework>
     <OutputType>Exe</OutputType>
@@ -8,7 +8,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <WasmEnableThreads>true</WasmEnableThreads>
-    <!-- MSBuild, its tasks and the compilers come at run time and may use every part of the framework. -->
+    <ReplaceConsole>true</ReplaceConsole>
+    <!-- MSBuild, its tasks, the compilers and the user's programs come at run time and may use every part of the framework. -->
     <PublishTrimmed>false</PublishTrimmed>
     <CompressionEnabled>false</CompressionEnabled>
     <InvariantGlobalization>true</InvariantGlobalization>

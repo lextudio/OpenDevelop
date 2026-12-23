@@ -34,6 +34,10 @@ static partial class Worker
 
 	static void RunOnThread(int id, string folder, string[] arguments, string[] environment)
 	{
+		if (arguments is [var program, .. var rest] && program.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)) {
+			ProgramRun.Run(id, Path.GetFullPath(program, folder), rest, folder, environment);
+			return;
+		}
 		int exitCode = 1;
 		var clock = Stopwatch.StartNew();
 		var output = new LineWriter(text => Send(id, RunMessage.Output, text));
@@ -87,8 +91,16 @@ static partial class Worker
 		return done.Task;
 	}
 
+	/// <summary>A line, or a key, that the program asked for. Null is the end of its input.</summary>
+	[JSExport]
+	internal static Task Input(string? text)
+	{
+		ProgramRun.Answer(text);
+		return Task.CompletedTask;
+	}
+
 	/// <summary>Called on threads of runs; waits while the page does not keep up.</summary>
-	static void Send(int run, RunMessage kind, string text)
+	public static void Send(int run, RunMessage kind, string text)
 	{
 		if (!answers.Writer.TryWrite((run, kind, text)))
 			answers.Writer.WriteAsync((run, kind, text)).AsTask().Wait();
@@ -111,10 +123,10 @@ static partial class Worker
 	/// <summary>Pieces of the same output go as one.</summary>
 	static void SendWaitingAnswers()
 	{
-		(int Run, RunMessage Kind) current = default;
+		(int Run, RunMessage Kind)? current = null;
 		var text = new StringBuilder();
 		while (text.Length < LongestAnswer && answers.Reader.TryRead(out var next)) {
-			if (current != (next.Run, next.Kind)) {
+			if (current != (next.Run, next.Kind) || next.Text == "") { // Every question is one of its own.
 				SendCurrent();
 				current = (next.Run, next.Kind);
 			}
@@ -124,8 +136,8 @@ static partial class Worker
 
 		void SendCurrent()
 		{
-			if (text.Length > 0)
-				Answer(current.Run, (int)current.Kind, text.ToString());
+			if (current is var (run, kind))
+				Answer(run, (int)kind, text.ToString());
 			text.Clear();
 		}
 	}

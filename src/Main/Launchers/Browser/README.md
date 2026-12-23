@@ -17,8 +17,11 @@ replaces. `Runtime` has small sources of these three assemblies:
 
 Programs, terminals and file changes come from the launcher's services, not from here.
 
+The worker that runs programs also gets a `System.Console` (`Runtime/Console`), as the browser's own one refuses colors, positions,
+keys and lines. It sends a terminal's escape sequences and reads its keys. What .NET supports only on Windows throws here too.
+
 Build one with `dotnet build Runtime/<folder> -c Release`; all go to `Runtime/bin`. `Runtime.targets` puts them in place of the files
-of the same name in the runtime pack, for the page and its workers. They have its assembly version but no public key;
+of the same name in the runtime pack, for the page and its workers. They have the version of the original assembly but no public key;
 the runtime of a browser accepted that, interpreted and compiled ahead of time.
 
 ## CSharp
@@ -115,10 +118,11 @@ nothing. It reports every method that it changed. A method that awaits needs no 
 ## Build
 
 The worker of `dotnet build`, `restore`, `clean` and `msbuild`: the command line of the SDK's MSBuild, on .NET's multithreaded runtime.
-Programs and the debugger come in later parts; until then the worker answers them with an error.
+The same files make the workers of programs, one for each run. The debugger comes in a later part.
 
 ```
-dotnet publish Build/BuildWorker.csproj -c Release -o Build/out # needs Runtime, like the page
+dotnet build Runtime/Console -c Release                         # and the three others
+dotnet publish Build/BuildWorker.csproj -c Release -o Build/out
 ```
 
 The page and the worker have a file system each. A run brings the files that changed in the page, and its end the files that
@@ -127,6 +131,14 @@ changed in the worker (`Page/wwwroot/changes.js`, which the worker loads from th
 .NET 11.0.1's interpreter fails now and then in the first build of a worker ("NIY encountered in method", in about one worker of eight),
 and ends the worker's runtime. So a worker builds a small project before it takes runs, and the page starts another one when that
 fails. A build that is interrupted later starts again once.
+
+`dotnet Program.dll` runs a console program: arguments, environment, input, exit code, unhandled exceptions, threads and files work. It
+ends with its worker, so it can be stopped at any time. It differs from a program on the desktop:
+
+- No other frameworks (Windows Desktop, ASP.NET), processes, sockets or culture data.
+- `Console.KeyAvailable` is false until the program waits for a key, so a loop that only asks for it gets none.
+- `Environment.GetCommandLineArgs` has no arguments; those of `Main` are right.
+- The program ends when `Main` returns, also if a foreground thread still runs. `Console.CancelKeyPress` is never raised.
 
 ## The .NET SDK
 

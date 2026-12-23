@@ -1,15 +1,20 @@
 <Project>
   <!-- For the page and its workers: the assemblies of Runtime/bin take the place of the files of the same name in the runtime pack. -->
+  <!-- System.Console only with ReplaceConsole, for the worker that runs programs. -->
   <!-- With the condition: the SDK's target may be skipped at first, which starts this one all the same, and run later. -->
   <Target Name="ReplaceRuntimeAssemblies" AfterTargets="ResolveRuntimePackAssets" Condition="'@(RuntimePackAsset)' != ''">
+    <PropertyGroup>
+      <ReplacedAssetCount>3</ReplacedAssetCount>
+      <ReplacedAssetCount Condition="'$(ReplaceConsole)' == 'true'">4</ReplacedAssetCount>
+    </PropertyGroup>
     <ItemGroup>
-      <ReplacedAsset Include="@(RuntimePackAsset)" Condition="'%(Filename)' != '' and Exists('$(MSBuildThisFileDirectory)Runtime/bin/%(Filename).dll')" />
+      <ReplacedAsset Include="@(RuntimePackAsset)" Condition="'%(Filename)' != '' and Exists('$(MSBuildThisFileDirectory)Runtime/bin/%(Filename).dll') and ('%(Filename)' != 'System.Console' or '$(ReplaceConsole)' == 'true')" />
       <RuntimePackAsset Remove="@(ReplacedAsset)" />
       <RuntimePackAsset Include="@(ReplacedAsset->'$(MSBuildThisFileDirectory)Runtime/bin/%(Filename).dll')" />
       <!-- The same target of the SDK has already put them into the output. -->
       <ReferenceCopyLocalPaths Remove="@(ReplacedAsset)" />
       <ReferenceCopyLocalPaths Include="@(ReplacedAsset->'$(MSBuildThisFileDirectory)Runtime/bin/%(Filename).dll')" />
     </ItemGroup>
-    <Error Text="Only @(ReplacedAsset->Count()) of the 3 runtime assemblies were replaced. Build the projects in $(MSBuildThisFileDirectory)Runtime first." Condition="'@(ReplacedAsset->Count())' != '3'" />
+    <Error Text="Only @(ReplacedAsset->Count()) of the $(ReplacedAssetCount) runtime assemblies were replaced. Build the projects in $(MSBuildThisFileDirectory)Runtime first." Condition="'@(ReplacedAsset->Count())' != '$(ReplacedAssetCount)'" />
   </Target>
 </Project>
