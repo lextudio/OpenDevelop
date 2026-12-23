@@ -53,7 +53,7 @@ public sealed class CSharpHotReloadSessionTests
 	{
 		var session = new CSharpHotReloadSession(new FakeAdapter(), Capabilities());
 
-		Assert.False(await HotReloadService.StartAttachedSessionAsync(session, null, null));
+		Assert.False(await HotReloadService.StartAttachedSessionAsync(session, null, null, Task.CompletedTask));
 	}
 
 	[Fact]

@@ -88,9 +88,13 @@ namespace Debugger.AddIn.Service.Dap
 				program = lines.Skip(4).FirstOrDefault(a => a.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)) ?? throw new IOException("The program's assembly is not on its command line.");
 			else
 				program += ".dll";
-			// The runtime compares the value without regard to case
-			return (lines[0].Equals("debug", StringComparison.OrdinalIgnoreCase), program.StartsWith('/') ? program : lines[2].TrimEnd('/') + "/" + program);
+			return (AreEditsAllowed(lines[0]), program.StartsWith('/') ? program : lines[2].TrimEnd('/') + "/" + program);
 		}
+
+		public const string NotStartedForEdits = "the program was not started with DOTNET_MODIFIABLE_ASSEMBLIES=debug in its environment.";
+
+		/// <param name="modifiableAssemblies">The value of DOTNET_MODIFIABLE_ASSEMBLIES; the runtime compares it without regard to case.</param>
+		public static bool AreEditsAllowed(string? modifiableAssemblies) => string.Equals(modifiableAssemblies, "debug", StringComparison.OrdinalIgnoreCase);
 
 		static Guid ReadMvid(Stream assembly)
 		{
@@ -108,7 +112,7 @@ namespace Debugger.AddIn.Service.Dap
 			if (built.Count == 0)
 				reason = $"no project of the open solution builds {name}.";
 			else if (!AcceptsEdits)
-				reason = "the program was not started with DOTNET_MODIFIABLE_ASSEMBLIES=debug in its environment.";
+				reason = NotStartedForEdits;
 			else if (Mvid == null)
 				reason = $"{Assembly} could not be read there.";
 			else if (built.FirstOrDefault(IsSameBuild) is { } output)

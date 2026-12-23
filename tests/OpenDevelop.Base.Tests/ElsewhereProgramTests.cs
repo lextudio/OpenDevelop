@@ -35,6 +35,13 @@ public sealed class ElsewhereProgramTests : IDisposable
 		Assert.Equal((acceptsEdits, assembly), ElsewhereProgram.Parse(output));
 	}
 
+	[Fact]
+	public void ARefusedEdit_IsExplained()
+	{
+		Assert.Contains("DOTNET_MODIFIABLE_ASSEMBLIES=debug", SharpDbgDeltaApplier.Explain("ApplyChanges failed with HRESULT 0x80131332 (jitFlags=x)"));
+		Assert.Equal("Another failure", SharpDbgDeltaApplier.Explain("Another failure"));
+	}
+
 	[Theory]
 	[InlineData("")]
 	[InlineData("debug\n/usr/bin/dotnet\n/\ndotnet\nrun\n")]

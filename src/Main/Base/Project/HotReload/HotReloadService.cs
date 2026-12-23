@@ -197,12 +197,16 @@ namespace ICSharpCode.SharpDevelop.Project.HotReload
 			}
 		}
 
+		/// <summary>How long an attached program waits for its project to be loaded.</summary>
+		static readonly TimeSpan LoadTime = TimeSpan.FromSeconds(30);
+
 		/// <summary>
 		/// Starts a Hot Reload session for an already attached process. There is no launch snapshot:
 		/// the caller supplies the loaded module path and the matching project, and the baseline is
-		/// captured from those files. Returns false when the baseline inputs are unavailable.
+		/// captured from those files. Returns false when the baseline inputs are unavailable, or when
+		/// <paramref name="ended"/>, the end of the program, comes first.
 		/// </summary>
-		public static async Task<bool> StartAttachedSessionAsync(IHotReloadSession session, IProject project, string modulePath)
+		public static async Task<bool> StartAttachedSessionAsync(IHotReloadSession session, IProject project, string modulePath, Task ended)
 		{
 			if (!IsEnabled || session == null || project == null || string.IsNullOrEmpty(modulePath))
 				return false;
@@ -217,11 +221,18 @@ namespace ICSharpCode.SharpDevelop.Project.HotReload
 				// prove the baseline before exposing the session, so a normal attach is never blocked by
 				// a Hot Reload apply that can only fail.
 				var baseline = await HotReloadLaunchBaseline.SendAsync(protocol!, request!, CancellationToken.None).ConfigureAwait(false);
+				// A project that was opened just now is not loaded yet, or lacks its references
+				for (var waited = Stopwatch.StartNew(); baseline.Status != ProtocolHotReloadDeltaStatus.Applied && waited.Elapsed < LoadTime && !ended.IsCompleted;) {
+					await Task.Delay(1000).ConfigureAwait(false);
+					baseline = await HotReloadLaunchBaseline.SendAsync(protocol!, request!, CancellationToken.None).ConfigureAwait(false);
+				}
 				if (baseline.Status != ProtocolHotReloadDeltaStatus.Applied) {
 					HotReloadOutput.Write(session.Framework, "Code changes cannot be applied in this session: " + baseline.Diagnostic);
 					(session as ICodeDeltaHotReloadSession)?.NotifyBaselineCaptured(false, baseline.Diagnostic);
 					return false;
 				}
+				if (ended.IsCompleted)
+					return false;
 				DisposeCurrentSession();
 				CurrentSession = session;
 				CurrentSessionStartedUtc = DateTime.UtcNow;

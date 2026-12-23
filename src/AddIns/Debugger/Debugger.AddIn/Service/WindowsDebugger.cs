@@ -1345,7 +1345,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				await session.ConfigurationDoneAsync().ConfigureAwait(false);
 				await session.WaitForAttachedProgramAsync().ConfigureAwait(false);
 				if (hotReloadProject != null)
-					await StartAttachedHotReloadAsync(hotReloadProject, hotReloadOutput).ConfigureAwait(false);
+					await StartAttachedHotReloadAsync(hotReloadProject, hotReloadOutput, target).ConfigureAwait(false);
 				PrintDebugMessage("> Attached to " + request.Name + ". Stop leaves it running.\n");
 			} catch (Exception ex) {
 				if (target is { StopRequested: true })
@@ -1381,11 +1381,11 @@ namespace ICSharpCode.SharpDevelop.Services
 			return default;
 		}
 
-		static async Task StartAttachedHotReloadAsync(IProject project, string modulePath)
+		static async Task StartAttachedHotReloadAsync(IProject project, string modulePath, DebugTarget target)
 		{
 			var adapter = new CSharpApplicationHotReloadAdapter();
 			var session = new CSharpHotReloadSession(adapter, adapter.GetCapabilities(new HotReloadLaunchContext(project, withDebugger: true)));
-			if (await HotReloadService.StartAttachedSessionAsync(session, project, modulePath).ConfigureAwait(false))
+			if (await HotReloadService.StartAttachedSessionAsync(session, project, modulePath, target.Completion).ConfigureAwait(false))
 				PrintDebugMessage("> Hot Reload enabled for " + project.Name + ".\n");
 			else
 				await session.DisposeAsync().ConfigureAwait(false);
@@ -1577,6 +1577,11 @@ namespace ICSharpCode.SharpDevelop.Services
 				session.EnableEditAndContinue = enableAttachHotReload;
 				target = AddTarget(session, attachHotReload.Project?.Name ?? GetProcessName(processId));
 				target.StartAgain = startAgain;
+				// An app that waits for the debugger has no runtime yet that could answer
+				if (enableAttachHotReload && attachOptions?["continueStoppedProcess"] == null && !await AcceptsEditsAsync(processId).ConfigureAwait(false)) {
+					session.EnableEditAndContinue = enableAttachHotReload = false;
+					PrintDebugMessage("> No Hot Reload: " + ElsewhereProgram.NotStartedForEdits + "\n");
+				}
 
 				await session.StartAsync(null, null, false, null, DapLaunchMode.AttachToProcess, default, null, false, processId,
 					attachOptions: attachOptions, adapterEnvironment: adapterEnvironment).ConfigureAwait(false);
@@ -1584,13 +1589,27 @@ namespace ICSharpCode.SharpDevelop.Services
 				await SendExceptionSettingsAsync(session).ConfigureAwait(false);
 				await session.ConfigurationDoneAsync().ConfigureAwait(false);
 				if (enableAttachHotReload)
-					await StartAttachedHotReloadAsync(attachHotReload.Project, attachHotReload.ModulePath).ConfigureAwait(false);
+					await StartAttachedHotReloadAsync(attachHotReload.Project, attachHotReload.ModulePath, target).ConfigureAwait(false);
 				PrintDebugMessage("> Attached to process " + processId + "\n");
 			} catch (Exception ex) {
 				if (target is { StopRequested: true })
 					return;
 				PrintDebugMessage("ERROR: " + ex + "\n");
 				SessionFailed(target, ex);
+			}
+		}
+
+		/// <summary>Whether a program on this machine was started for changed code, as far as its runtime tells: true when it does not answer.</summary>
+		static async Task<bool> AcceptsEditsAsync(int processId)
+		{
+			try {
+				var client = new Microsoft.Diagnostics.NETCore.Client.DiagnosticsClient(processId);
+				var environment = await Task.Run(client.GetProcessEnvironment).WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
+				return ElsewhereProgram.AreEditsAllowed(environment.GetValueOrDefault("DOTNET_MODIFIABLE_ASSEMBLIES"));
+			} catch (Exception ex) when (ex is TimeoutException or IOException or InvalidOperationException or UnauthorizedAccessException
+				or Microsoft.Diagnostics.NETCore.Client.DiagnosticsClientException) {
+				AddInLog.Log.Info("Hot Reload: the attached program's environment could not be read: " + ex.Message);
+				return true;
 			}
 		}
 

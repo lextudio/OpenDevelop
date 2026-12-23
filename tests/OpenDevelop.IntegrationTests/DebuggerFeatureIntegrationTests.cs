@@ -1446,6 +1446,8 @@ public sealed class DebuggerFeatureIntegrationTests
         try
         {
             Assert.Equal("echo: hello", await AskAsync());
+            // Attached to at once, before the project is loaded
+            Assert.True((await _app.InvokeAsync("od.open-solution", Path.Combine(dir, "AttachFixture.csproj"))).GetProperty("success").GetBoolean());
             var attach = await _app.InvokeAsync("od.debug.attach", process.Id);
             Assert.True(attach.GetProperty("attached").GetBoolean(), attach.ToString());
             Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
@@ -1465,6 +1467,45 @@ public sealed class DebuggerFeatureIntegrationTests
         {
             await _app.InvokeAsync("od.debug.stop");
             await _app.InvokeAsync("od.close-all-document-views");
+            try { if (!process.HasExited) process.Kill(entireProcessTree: true); } catch { /* already gone */ }
+        }
+    }
+
+    /// <summary>The same program without the switch cannot take edits, and the IDE says so when it attaches.</summary>
+    [Fact]
+    public async Task Attach_ToAProgramNotStartedForHotReload_SaysSo()
+    {
+        var dir = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(_app.DebugTestProjectPath)!, "..", "AttachFixture"));
+        Assert.True((await _app.InvokeAsync("od.open-solution", Path.Combine(dir, "AttachFixture.csproj"))).GetProperty("success").GetBoolean());
+        var built = await _app.InvokeAsync("od.build-solution");
+        Assert.True(built.GetProperty("success").GetBoolean(), built.ToString());
+        var start = new ProcessStartInfo(Path.Combine(dir, "bin", "Debug", "net10.0", "AttachFixture" + (OperatingSystem.IsWindows() ? ".exe" : "")))
+        {
+            RedirectStandardInput = true,
+            RedirectStandardOutput = true,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            Environment = { ["DOTNET_ROOT"] = Path.GetDirectoryName(OpenDevelopAppFixture.ResolveDotNetHost()) }
+        };
+        start.Environment.Remove("DOTNET_MODIFIABLE_ASSEMBLIES");
+        using var process = Process.Start(start)!;
+        try
+        {
+            await process.StandardInput.WriteLineAsync("hello");
+            await process.StandardInput.FlushAsync(TestContext.Current.CancellationToken);
+            Assert.Equal("echo: hello", await process.StandardOutput.ReadLineAsync(TestContext.Current.CancellationToken).AsTask().WaitAsync(TimeSpan.FromSeconds(30)));
+            var attach = await _app.InvokeAsync("od.debug.attach", process.Id);
+            Assert.True(attach.GetProperty("attached").GetBoolean(), attach.ToString());
+            string output = "";
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                (output = (await _app.InvokeAsync("od.debug.output")).ToString()).Contains("Attached to process " + process.Id), TimeSpan.FromSeconds(60)), output);
+            Assert.Contains("No Hot Reload: the program was not started with DOTNET_MODIFIABLE_ASSEMBLIES=debug", output);
+            Assert.DoesNotContain("Hot Reload enabled for", output);
+            Assert.False((await _app.InvokeAsync("od.hot-reload.session")).GetProperty("active").GetBoolean());
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
             try { if (!process.HasExited) process.Kill(entireProcessTree: true); } catch { /* already gone */ }
         }
     }

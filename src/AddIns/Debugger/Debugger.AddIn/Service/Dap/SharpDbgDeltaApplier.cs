@@ -45,9 +45,14 @@ namespace Debugger.AddIn.Service.Dap
 				await RunMetadataUpdateHandlersAsync(current, delta, token).ConfigureAwait(false);
 				return new HotReloadApplyResult(HotReloadOutcome.Applied, "Applied through SharpDbg.");
 			} catch (Exception ex) {
-				return new HotReloadApplyResult(HotReloadOutcome.Failed, ex.Message, ex.ToString());
+				return new HotReloadApplyResult(HotReloadOutcome.Failed, Explain(ex.Message), ex.ToString());
 			}
 		}
+
+		/// <summary>CORDBG_E_ENC_MODULE_NOT_ENC_ENABLED in words; any other message as it is.</summary>
+		public static string Explain(string message) => message.Contains("0x80131332", StringComparison.OrdinalIgnoreCase)
+			? "The program takes no edits: " + ElsewhereProgram.NotStartedForEdits + " (0x80131332)" : message;
+
 		/// <summary>
 		/// A debugger-applied EnC delta does not run the runtime's MetadataUpdater notification path.
 		/// While the debuggee is paused, invoke the assembly's MetadataUpdateHandler methods through
