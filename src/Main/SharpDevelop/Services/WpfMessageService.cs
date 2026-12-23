@@ -243,6 +243,10 @@ sealed class WpfMessageService : IMessageService
 		ok.Click += (_, _) => CloseDialog(window);
 		buttons.Children.Add(ok);
 		buttons.Children.Add(cancel);
+		textBox.Loaded += (_, _) => {
+			textBox.Focus();
+			textBox.SelectAll();
+		};
 		return window.ShowDialog() == true ? textBox.Text : null;
 		});
 	}
