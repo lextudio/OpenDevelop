@@ -456,6 +456,20 @@
       "note": "The empty-startup journey and the Start Page's behaviour at startup: it is the active view, it does not cover a file opened while its process starts, and it closes when a solution starts to load. Each test starts an IDE of its own with the Start Page on; the shared fixture turns it off (OD_TEST_NO_START_PAGE). Starts as observe."
     },
     {
+      "id": "hosted-startup-tests",
+      "batch": 5,
+      "lane": "integration-stable",
+      "measuredSeconds": 45,
+      "kind": "xunit-exe",
+      "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
+      "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
+      "args": ["-class", "OpenDevelop.IntegrationTests.HostedStartupTests", "-parallel", "none"],
+      "buildArgs": ["-p:BuildIntegrationFixtures=false"],
+      "additionalProjects": [{ "project": "tests/fixtures/HostedStartupHead/HostedStartupHead.csproj" }],
+      "platforms": { "windows-x64": "observe", "windows-arm64": "observe", "macos-arm64": "observe", "linux-x64": "observe", "linux-arm64": "observe" },
+      "note": "The IDE under a head that owns the application and its loop (HostedStartup), as on a tablet or in a web page: tests/fixtures/HostedStartupHead runs as a startup hook in the IDE's process. Run on macOS arm64 only so far. Starts as observe."
+    },
+    {
       "id": "mac-window-integration-tests",
       "batch": 5,
       "lane": "integration-stable",

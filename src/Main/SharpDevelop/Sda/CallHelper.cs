@@ -219,6 +219,8 @@ namespace ICSharpCode.SharpDevelop.Sda
 				SD.Services.AddService(typeof(IFontService), new FontService());
 			}
 
+			properties.RegisterServices?.Invoke(SD.Services);
+
 			LoggingService.Info("Looking for AddIns...");
 			ICSharpCode.Core.StartupProgress.Report("Looking for add-ins\u2026");
 			foreach (string file in properties.addInFiles) {

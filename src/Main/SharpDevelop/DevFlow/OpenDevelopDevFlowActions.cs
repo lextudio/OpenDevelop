@@ -935,6 +935,13 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 		}
 
+		[DevFlowAction("od.shutdown", Description = "Close the main window as the user does (File > Exit); the IDE saves its state and ends after this has answered. In test mode questions about unsaved files are answered without a dialog")]
+		public static string Shutdown()
+		{
+			SD.MainThread.InvokeAsyncAndForget(() => { SD.ShutdownService.Shutdown(); }, System.Windows.Threading.DispatcherPriority.Background);
+			return JsonSerializer.Serialize(new { success = true });
+		}
+
 		[DevFlowAction("od.test.solution-publish-delay", Description = "Test only: delay (ms) between a finished background solution build and its publication on the UI thread; 0 turns it off")]
 		public static string SetSolutionPublishDelay(int milliseconds)
 		{

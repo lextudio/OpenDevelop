@@ -143,6 +143,14 @@ namespace ICSharpCode.SharpDevelop.Startup
 			Environment.SetEnvironmentVariable("DOTNET_CLI_USE_MSBUILD_SERVER", "0");
 			return true;
 		}
+
+		/// <summary>What <see cref="HostedStartup"/> needs of the desktop's start: no command line, the same process environment.</summary>
+		internal static void PrepareHosted()
+		{
+			commandLineArgs = Array.Empty<string>();
+			SplashScreenForm.SetCommandLineArgs(commandLineArgs);
+			CheckEnvironment();
+		}
 		
 		static long mainEnteredTimestamp;
 		static long mainEnteredSinceProcessStart = -1;

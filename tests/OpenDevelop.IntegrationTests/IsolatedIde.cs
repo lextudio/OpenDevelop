@@ -315,6 +315,21 @@ internal sealed class IsolatedIde : IDisposable
         return JsonDocument.Parse(raw!).RootElement.Clone();
     }
 
+    /// <summary>Closes the main window as the user does and waits until the process has ended by itself.</summary>
+    public async Task CloseAsync()
+    {
+        await InvokeAsync("od.shutdown");
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+        try
+        {
+            await _process.WaitForExitAsync(cts.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            Assert.Fail($"The IDE did not end within a minute after its window was closed.\n{Output}");
+        }
+    }
+
     public void Dispose()
     {
         try

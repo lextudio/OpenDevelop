@@ -249,6 +249,8 @@
     <!-- Attached to like AttachFixture; its PDB embeds the source under a path that does not exist. -->
     <_FixtureProject Include="../fixtures/EmbeddedSourceFixture/EmbeddedSourceFixture.csproj" />
     <_FixtureProject Include="../fixtures/SampleTestProject/SampleTestProject.csproj" />
+    <!-- References the built IDE (SharpDevelop.csproj), like the add-ins. -->
+    <_FixtureProject Include="../fixtures/HostedStartupHead/HostedStartupHead.csproj" />
     <!-- The WPF Hot Reload journey launches this fixture for real and hot-reloads it, so the test
          needs its built output, not just its source. -->
     <_FixtureProject Include="../fixtures/WpfHotReloadFixture/WpfHotReloadFixture.csproj" />

@@ -39,6 +39,9 @@ namespace ICSharpCode.SharpDevelop.Sda
 		string resourceAssemblyName = "OpenDevelop";
 		internal List<string> addInDirectories = new List<string>();
 		internal List<string> addInFiles = new List<string>();
+
+		/// <summary>Adds services of the platform before the add-ins run.</summary>
+		internal Action<System.ComponentModel.Design.IServiceContainer> RegisterServices { get; set; }
 		
 		/// <summary>
 		/// Gets/Sets the name of the assembly to load the BitmapResources

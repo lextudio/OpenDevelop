@@ -1,0 +1,13 @@
+<!-- A minimal head for HostedStartupTests: it owns the application and starts the IDE through HostedStartup, as a tablet's or web page's does. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Ide>$(MSBuildThisFileDirectory)../../../src/Main/SharpDevelop/bin/$(Configuration)/net11.0-windows/</Ide>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The IDE's folder has everything at run time. -->
+    <Reference Include="$(Ide)OpenDevelop.dll;$(Ide)ICSharpCode.SharpDevelop.dll;$(Ide)ICSharpCode.Core.dll;$(Ide)PresentationFramework.dll;$(Ide)PresentationCore.dll;$(Ide)WindowsBase.dll;$(Ide)System.Xaml.dll" Private="false" />
+  </ItemGroup>
+</Project>
