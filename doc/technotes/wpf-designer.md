@@ -2594,6 +2594,13 @@ symbol font cannot write it), and the closed row shows the current value the sam
 (`ISuggestedValuesProperty.PreviewProperty`). The names of decorations are checked with the framework converter and
 written as typed; decorations with their own pen or offset stay read-only.
 
+The `RowDefinitions` and `ColumnDefinitions` of a Grid are one row each (`Designer.Presentation/GridTracksEditing.cs`): the
+lengths as text, `40, *, Auto`, and a button that unfolds a line per track with number, unit, present size, insert and delete.
+`design/set-grid-tracks` takes the whole list, and each length names the track it belongs to, so that a track keeps its other
+settings and children keep their cells (`Grid.Row`, `Grid.RowSpan`); text alone could not say which of three `*` rows is gone.
+The method is optional and only between the IDE and its own WPF host, so the protocol version did not change. A bound length,
+or definitions written as one attribute (`RowDefinitions="40,*"`), leave the row read-only.
+
 A `Thickness` (`Margin`, `Padding`, `BorderThickness`) and a `CornerRadius` keep their text box and have a button that
 unfolds one box per side around a diagram, or per corner on a rounded preview, inside the row
 (`Designer.Presentation/BoxValueEditing.cs`, also after UnoPropertyGrid). The preview follows the typing; the four boxes

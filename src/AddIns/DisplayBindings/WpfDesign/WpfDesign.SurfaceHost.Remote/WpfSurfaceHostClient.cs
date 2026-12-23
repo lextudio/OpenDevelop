@@ -327,6 +327,12 @@ public sealed class WpfSurfaceHostClient : RecoverableDesignerDocumentHostClient
 		=> TrackMutationAsync(HostConnection.InvokeAsync<DesignerSessionState>("design/set-grid-view-columns",
 			new { sessionId = SessionId, documentId = DocumentId, baseVersion, elementId, items }, cancellationToken), cancellationToken);
 
+	/// <summary>Replaces the row heights or column widths of a Grid (<c>design/set-grid-tracks</c>). A SourceIndex is the track a
+	/// length belongs to, -1 for a new one; the tracks that are left keep their order, and the children move with their tracks.</summary>
+	public Task<DesignerSessionState> SetGridTracksAsync(long baseVersion, string elementId, bool isRow, IReadOnlyList<DesignerCollectionItemEdit> tracks, CancellationToken cancellationToken = default)
+		=> TrackMutationAsync(HostConnection.InvokeAsync<DesignerSessionState>("design/set-grid-tracks",
+			new { sessionId = SessionId, documentId = DocumentId, baseVersion, elementId, isRow, tracks }, cancellationToken), cancellationToken);
+
 	/// <summary>Replaces a proven explicit WPF TreeViewItem hierarchy in one source-model change.
 	/// Source indices are local to each sibling list; the host rejects arbitrary data items, bindings
 	/// and a cross-parent move rather than attempting a lossy rewrite.</summary>

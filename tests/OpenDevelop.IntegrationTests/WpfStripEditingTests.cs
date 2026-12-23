@@ -2317,6 +2317,80 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
     }
 
     [Fact]
+    public async Task PropertiesPad_EditsTheRowsAndColumnsOfAGrid()
+    {
+        var xamlPath = Path.Combine(Path.GetDirectoryName(SampleSolutionPath)!, "MainWindow.xaml");
+        var originalXaml = await File.ReadAllBytesAsync(xamlPath);
+        try {
+            await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, """
+            <Window x:Class="sample.MainWindow"
+                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    Width="420" Height="260" Title="Rows">
+              <Grid x:Name="layout">
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="40" />
+                  <RowDefinition MinHeight="12" />
+                </Grid.RowDefinitions>
+                <TextBlock x:Name="text" Grid.Row="1" Text="Text" />
+              </Grid>
+            </Window>
+            """);
+            await app.InvokeAsync("od.close-all-document-views");
+            Assert.True((await app.ReopenSolutionAsync(SampleSolutionPath)).GetProperty("success").GetBoolean());
+            Assert.True((await app.InvokeAsync("od.open-file", xamlPath)).GetProperty("opened").GetBoolean());
+            JsonElement status = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                status = await app.InvokeAsync("od.wpf-designer.status");
+                return status.GetProperty("active").GetBoolean() && status.GetProperty("designerLoaded").GetBoolean();
+            }, TimeSpan.FromSeconds(90)), status.ToString());
+            await app.InvokeAsync("od.show-pad", "ICSharpCode.SharpDevelop.Gui.PropertyPad");
+
+            JsonElement row = default;
+            // Waits until the row shows the text of the last edit, then makes the next one.
+            async Task EditAsync(string property, string shown, string operation = "", int index = -1, string value = "")
+            {
+                Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                    await app.InvokeAsync("od.wpf-designer.select", "layout");
+                    row = await app.InvokeAsync("od.wpf-designer.properties-pad.edit-grid-tracks", property);
+                    return row.GetProperty("success").GetBoolean() && row.GetProperty("text").GetString() == shown;
+                }, TimeSpan.FromSeconds(20), initialDelayMs: 50, maxDelayMs: 250), row.ToString());
+                if (operation.Length == 0) return;
+                row = await app.InvokeAsync("od.wpf-designer.properties-pad.edit-grid-tracks", property, operation, index, value);
+                Assert.True(row.GetProperty("success").GetBoolean(), row.ToString());
+            }
+
+            await EditAsync("RowDefinitions", "40, *", "insert", 0);
+            Assert.Equal("40", row.GetProperty("lines")[0].GetProperty("size").GetString());
+            Assert.True(row.GetProperty("lines")[0].GetProperty("width").GetDouble() > 20, row.ToString());
+            await EditAsync("RowDefinitions", "40, *, *", "unit", 1, "Auto");
+            await EditAsync("RowDefinitions", "40, Auto, *", "number", 2, "3");
+            await EditAsync("RowDefinitions", "40, Auto, 3*", "delete", 0);
+            // One undo brings back the row and the cell of the text.
+            await EditAsync("RowDefinitions", "Auto, 3*", "delete", 0);
+            await EditAsync("RowDefinitions", "3*");
+            Assert.True((await app.InvokeAsync("od.wpf-designer.undo")).GetProperty("success").GetBoolean());
+            await EditAsync("RowDefinitions", "Auto, 3*");
+            await EditAsync("ColumnDefinitions", "", "insert");
+            await EditAsync("ColumnDefinitions", "*", "text", -1, "2*, 90");
+            await EditAsync("ColumnDefinitions", "2*, 90");
+
+            Assert.True((await app.InvokeAsync("od.file.save", xamlPath)).GetProperty("success").GetBoolean());
+            var grid = System.Xml.Linq.XDocument.Load(xamlPath).Root!.Elements().Single();
+            string[] Lengths(string definitions, string length) => grid.Elements().Single(element => element.Name.LocalName == "Grid." + definitions)
+                .Elements().Select(element => (string?)element.Attribute(length) ?? "").ToArray();
+            Assert.Equal(new[] { "Auto", "3*" }, Lengths("RowDefinitions", "Height"));
+            // The row that stayed kept its other setting, and the text is still in it.
+            Assert.Equal(new[] { "", "12" }, Lengths("RowDefinitions", "MinHeight"));
+            Assert.Equal(new[] { "2*", "90" }, Lengths("ColumnDefinitions", "Width"));
+            Assert.Equal("1", (string?)grid.Elements().Single(element => element.Name.LocalName == "TextBlock").Attribute("Grid.Row"));
+        } finally {
+            await app.InvokeAsync("od.close-all-document-views");
+            await File.WriteAllBytesAsync(xamlPath, originalXaml);
+        }
+    }
+
+    [Fact]
     public async Task PropertiesPad_EditsAndResetsTheParentGridsAttachedRow()
     {
         // The in-process Properties pad lists the parent panel's attached layout properties.

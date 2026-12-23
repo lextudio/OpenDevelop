@@ -167,6 +167,8 @@ sealed class MultiDocumentWpfSurfaceHostService : IDesignerChildService
 	public DesignerSessionState SetResourceReference(string sessionId, string documentId, long baseVersion, string elementId, string propertyName, string kind, string key) => Checked(sessionId, documentId).SetResourceReference(baseVersion, elementId, propertyName, kind, key);
 	[JsonRpcMethod("design/set-grid-track-unit")]
 	public DesignerSessionState SetGridTrackUnit(string sessionId, string documentId, long baseVersion, string elementId, bool isRow, int index, string unit) => Checked(sessionId, documentId).SetGridTrackUnit(baseVersion, elementId, isRow, index, unit);
+	[JsonRpcMethod("design/set-grid-tracks")]
+	public DesignerSessionState SetGridTracks(string sessionId, string documentId, long baseVersion, string elementId, bool isRow, DesignerCollectionItemEdit[] tracks) => Checked(sessionId, documentId).SetGridTracks(baseVersion, elementId, isRow, tracks);
 	[JsonRpcMethod("design/split-grid-track")]
 	public DesignerSessionState SplitGridTrack(string sessionId, string documentId, long baseVersion, string elementId, bool isRow, double position) => Checked(sessionId, documentId).SplitGridTrack(baseVersion, elementId, isRow, position);
 	[JsonRpcMethod("design/delete-elements")]

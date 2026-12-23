@@ -1029,6 +1029,55 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 			}
 		}
 
+		[DevFlowAction("od.wpf-designer.properties-pad.edit-grid-tracks", Description = "Unfold a Grid's RowDefinitions or ColumnDefinitions row and use its controls: <operation> text (<value>: all lengths), number or unit (<index>, <value>), insert (after <index>, -1: the add button) or delete (<index>); empty: only read. Waits for the host")]
+		public static async Task<string> EditGridTracksThroughPropertiesPad(string propertyName, string operation = "", int index = -1, string value = "")
+		{
+			if (PropertyPadGrid is not { SelectedObject: WpfSurfaceElementPropertyAdapter } grid)
+				return JsonSerializer.Serialize(new { success = false, error = "Properties pad has no selected WPF design item" });
+			// As for the suggestions: only a row in view has an editor.
+			var filter = grid.Filter;
+			grid.Filter = propertyName;
+			try {
+				PropertyItem? item = null;
+				for (var attempt = 0; attempt < 40 && item?.Editor == null; attempt++) {
+					await Task.Delay(50);
+					item = grid.Properties?.OfType<PropertyItem>().FirstOrDefault(candidate => IsPropertyItem(candidate, propertyName));
+				}
+				if (item?.Editor is not GridTracksEditor editor)
+					return JsonSerializer.Serialize(new { success = false, error = "Properties pad did not render grid tracks: " + propertyName, row = item != null, editor = item?.Editor?.GetType().Name });
+				var wasUnfolded = editor.Toggle.IsChecked == true;
+				if (!wasUnfolded) {
+					editor.Toggle.IsChecked = true;
+					Click(editor.Toggle);
+				}
+				await Task.Delay(100);
+				var text = editor.Text.Text;
+				var lines = editor.Lines.Select(line => new { number = line.Number.Text, unit = line.Unit.SelectedItem as string, size = line.Size.Text, width = line.Number.ActualWidth }).ToArray();
+				string? error = null;
+				if (operation.Length > 0) {
+					if (operation != "text" && !(operation == "insert" && index == -1) && (index < 0 || index >= editor.Lines.Count))
+						return JsonSerializer.Serialize(new { success = false, error = "No such track: " + index });
+					var surface = FindWpfViewContent()?.SurfaceControl;
+					var sequence = surface?.PropertyEditSequence ?? 0;
+					switch (operation) {
+						case "text": editor.Text.Text = value; editor.CommitText(); break;
+						case "number": editor.Lines[index].Number.Text = value; editor.Commit(); break;
+						case "unit": editor.Lines[index].Unit.SelectedItem = value; break;
+						case "insert": Click(index < 0 ? editor.Add : editor.Lines[index].Insert); break;
+						case "delete": Click(editor.Lines[index].Delete); break;
+						default: return JsonSerializer.Serialize(new { success = false, error = "Unknown operation: " + operation });
+					}
+					var outcome = surface == null ? null : await surface.WaitForPropertyEditsAsync(sequence);
+					error = outcome is { Accepted: true } ? null : outcome?.Error ?? "No edit was sent";
+				}
+				return JsonSerializer.Serialize(new { success = error == null, error, wasUnfolded, text, lines });
+			} finally {
+				grid.Filter = filter;
+			}
+
+			static void Click(System.Windows.Controls.Primitives.ButtonBase button) => button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+		}
+
 		[DevFlowAction("od.wpf-designer.properties-pad.pick-image", Description = "List an ImageSource row's real project-image drop-down, and when <path> is given select that item as a user pick does")]
 		public static async Task<string> PickImageThroughPropertiesPad(string propertyName, string path = "")
 		{

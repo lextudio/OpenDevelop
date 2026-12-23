@@ -183,6 +183,14 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			QueueEdit(version => client.SetTransformAsync(version, node.Id, propertyName, ops));
 		}
 
+		/// <summary>The measured heights of the Grid's rows or widths of its columns.</summary>
+		internal System.Collections.Generic.IReadOnlyList<double> GridTrackSizes(bool isRow)
+			=> ((isRow ? node.GridTracks?.RowTracks : node.GridTracks?.ColumnTracks) ?? new()).Select(track => track.Size).ToArray();
+
+		/// <summary>Commits an edited list of row heights or column widths (<c>design/set-grid-tracks</c>).</summary>
+		internal void SetGridTracks(bool isRow, System.Collections.Generic.IReadOnlyList<DesignerCollectionItemEdit> tracks)
+			=> QueueEdit(version => client.SetGridTracksAsync(version, node.Id, isRow, tracks));
+
 		internal void SetBindingConverter(string propertyName, string resourceKey)
 			=> QueueEdit(version => client.SetBindingConverterAsync(version, node.Id, propertyName, resourceKey));
 
@@ -358,6 +366,8 @@ sealed class WpfSurfacePropertyDescriptor : PropertyDescriptor, IItemsCollection
 				attributes.Add(new EditorAttribute(typeof(WpfItemsCollectionEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
 			else if (property.EditorKind is "TreeItems" or "MenuItems")
 				attributes.Add(new EditorAttribute(typeof(WpfTreeItemsEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
+			else if (property.EditorKind == "GridTracks")
+				attributes.Add(new EditorAttribute(typeof(WpfGridTracksEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
 			else if (property.EditorKind == "RichText")
 				attributes.Add(new EditorAttribute(typeof(WpfRichTextEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
 			// The brush editor replaces Xceed's own: it reaches gradients and "No brush", which a

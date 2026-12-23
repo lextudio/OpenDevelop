@@ -3248,6 +3248,100 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				return null;
 			});
 
+		static GridLength TrackLength(DesignItem track, bool isRow)
+			=> isRow ? ((RowDefinition)track.Component).Height : ((ColumnDefinition)track.Component).Width;
+
+		/// <summary>The definitions of a Grid when each has a plain length; a bound length or one from a resource would be lost.</summary>
+		static bool TryGetEditableGridTracks(DesignItem item, bool isRow, out DesignItemProperty? tracks)
+		{
+			tracks = null;
+			if (item.Component is not Grid grid)
+				return false;
+			var candidate = item.Properties[isRow ? "RowDefinitions" : "ColumnDefinitions"];
+			var count = isRow ? grid.RowDefinitions.Count : grid.ColumnDefinitions.Count;
+			// Definitions written as one attribute (RowDefinitions="40,*") have no elements to edit.
+			if (candidate?.IsCollection != true || candidate.CollectionElements.Count != count
+				|| !candidate.CollectionElements.All(track => track.Component?.GetType() == (isRow ? typeof(RowDefinition) : typeof(ColumnDefinition))
+					&& track.Properties[isRow ? RowDefinition.HeightProperty : ColumnDefinition.WidthProperty].Value == null))
+				return false;
+			tracks = candidate;
+			return true;
+		}
+
+		/// <summary>Replaces the lengths of a Grid's rows or columns in one change, inserting and deleting tracks. A track that stays
+		/// keeps its other settings (MinHeight, a name), and each child stays in the tracks it was in; a child whose track
+		/// is deleted goes to the one that takes its place.</summary>
+		[JsonRpcMethod("design/set-grid-tracks")]
+		public DesignerSessionState SetGridTracks(long baseVersion, string elementId, bool isRow, DesignerCollectionItemEdit[] tracks)
+			=> Edit(baseVersion, state => {
+				if (!pathToItem.TryGetValue(elementId, out var item) || !TryGetEditableGridTracks(item, isRow, out var property) || property == null)
+					return NotFound(state, "The Grid's " + (isRow ? "rows" : "columns") + " are not safely editable.");
+				tracks ??= Array.Empty<DesignerCollectionItemEdit>();
+				var existing = property.CollectionElements.ToList();
+				var sources = tracks.Where(track => track.SourceIndex >= 0).Select(track => track.SourceIndex).ToList();
+				if (tracks.Any(track => track.SourceIndex < -1) || sources.Any(index => index >= existing.Count) || sources.Zip(sources.Skip(1)).Any(pair => pair.First >= pair.Second))
+					return NotFound(state, "Invalid row/column source index.");
+				try
+				{
+					var converter = TypeDescriptor.GetConverter(typeof(GridLength));
+					var lengths = tracks.Select(track => (GridLength)converter.ConvertFromInvariantString(track.Text)!).ToArray();
+					// The converter takes a negative number, the definition does not.
+					if (lengths.Any(length => length.Value < 0))
+						return NotFound(state, "A row or column cannot have a negative size.");
+					using var changeGroup = item.OpenGroup(isRow ? "Edit grid rows" : "Edit grid columns");
+					for (var index = 0; index < existing.Count; index++)
+						if (!sources.Contains(index))
+							property.CollectionElements.Remove(existing[index]);
+					for (var index = 0; index < tracks.Length; index++)
+					{
+						var isNew = tracks[index].SourceIndex < 0;
+						var definition = isNew
+							? item.Services.Component.RegisterComponentForDesigner(isRow ? new RowDefinition() : new ColumnDefinition())
+							: existing[tracks[index].SourceIndex];
+						if (isNew)
+							property.CollectionElements.Insert(index, definition);
+						if (isNew || TrackLength(definition, isRow) != lengths[index])
+							definition.Properties[isRow ? RowDefinition.HeightProperty : ColumnDefinition.WidthProperty].SetValue(lengths[index]);
+					}
+					MoveGridChildrenWithTracks(item, existing.Count, tracks.Select(track => track.SourceIndex).ToList(),
+						isRow ? Grid.RowProperty : Grid.ColumnProperty, isRow ? Grid.RowSpanProperty : Grid.ColumnSpanProperty);
+					changeGroup.Commit();
+				}
+				catch (Exception e) { return NotFound(state, e.GetBaseException().Message); }
+				return null;
+			});
+
+		/// <summary>Rewrites the cells of a Grid's children after its tracks changed. <paramref name="sources"/> gives the former index of
+		/// each track that is there now, or -1.</summary>
+		static void MoveGridChildrenWithTracks(DesignItem gridItem, int oldCount, List<int> sources, DependencyProperty indexProperty, DependencyProperty spanProperty)
+		{
+			if (oldCount == 0)
+				return;
+			foreach (var child in gridItem.Properties["Children"].CollectionElements)
+			{
+				var index = child.Properties.GetAttachedProperty(indexProperty);
+				var span = child.Properties.GetAttachedProperty(spanProperty);
+				if (index.Value != null || span.Value != null)
+					continue;
+				// As the Grid does it, a cell beyond the last track is the last one.
+				var start = Math.Min(index.GetConvertedValueOnInstance<int>(), oldCount - 1);
+				var end = Math.Min(start + Math.Max(1, span.GetConvertedValueOnInstance<int>()), oldCount);
+				var first = sources.FindIndex(source => source >= start && source < end);
+				var last = sources.FindLastIndex(source => source >= start && source < end);
+				if (first < 0)
+					first = last = Math.Clamp(sources.FindLastIndex(source => source >= 0 && source < start) + 1, 0, Math.Max(0, sources.Count - 1));
+				if (first != start)
+					Write(index, first, 0);
+				if (last + 1 - first != end - start)
+					Write(span, last + 1 - first, 1);
+			}
+
+			static void Write(DesignItemProperty property, int value, int defaultValue)
+			{
+				if (value == defaultValue) property.Reset(); else property.SetValue(value);
+			}
+		}
+
 		/// <summary>Splits one measured Grid track at its local pixel <paramref name="position"/>.
 		/// The definition insertion and every affected attached Row/Column/Span update share one
 		/// design-model change group, so a rejected request cannot leave child indices half-shifted.
@@ -3885,6 +3979,16 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					TypeName = typeof(GridViewColumn).FullName ?? "", Kind = "Collection", EditorKind = "GridViewColumns", IsReadOnly = true,
 					Value = "(" + texts.Count + (texts.Count == 1 ? " column)" : " columns)"), CollectionItems = texts, ShouldSerialize = texts.Count > 0 });
 			}
+			foreach (var isRow in new[] { true, false })
+				if (TryGetEditableGridTracks(item, isRow, out var tracksProperty) && tracksProperty != null)
+				{
+					var name = isRow ? "RowDefinitions" : "ColumnDefinitions";
+					result.RemoveAll(info => info.Name == name);
+					var lengths = tracksProperty.CollectionElements.Select(track => TypeDescriptor.GetConverter(typeof(GridLength)).ConvertToInvariantString(TrackLength(track, isRow)) ?? "").ToList();
+					result.Add(new DesignerPropertyInfo { Name = name, DisplayName = name, Category = "Layout",
+						TypeName = (isRow ? typeof(RowDefinition) : typeof(ColumnDefinition)).FullName ?? "", Kind = "Collection", EditorKind = "GridTracks", IsReadOnly = true,
+						Value = string.Join(", ", lengths), CollectionItems = lengths, ShouldSerialize = lengths.Count > 0 });
+				}
 			if (TryGetEditableRichText(item, out var runs))
 			{
 				result.RemoveAll(info => info.Name == "Inlines");
