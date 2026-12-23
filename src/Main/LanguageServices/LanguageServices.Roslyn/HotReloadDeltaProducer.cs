@@ -174,6 +174,10 @@ public sealed class HotReloadDeltaProducer
 			request.Project.TargetFramework, cancellationToken).ConfigureAwait(false);
 		if (compilation is null)
 			return Failed("The Roslyn project is no longer loaded.");
+		lock (sync) {
+			if (baselines.TryGetValue(request.Project, out var launched) && !HasReferencesOf(launched.Module, compilation))
+				return Failed("The project's references are not loaded yet. Apply the change again in a moment.");
+		}
 		var errors = Errors(compilation);
 		if (errors.Length != 0)
 			return new HotReloadDeltaResponse(HotReloadDeltaStatus.CompilationError, null, errors);
@@ -186,7 +190,8 @@ public sealed class HotReloadDeltaProducer
 			// baseline while EmitDifference evaluates its lazy debug-information callbacks.
 			if (!baselines.TryGetValue(request.Project, out var baseline))
 				return Failed("No launch baseline exists for this project.");
-			var edits = GetEdits(baseline.Compilation, compilation, out var updatedTypes, out var addedSymbols, out var rudeEdit);
+			var previous = WithReferencesOf(baseline.Compilation, compilation);
+			var edits = GetEdits(previous, compilation, out var updatedTypes, out var addedSymbols, out var rudeEdit);
 			if (rudeEdit is not null)
 				return new HotReloadDeltaResponse(HotReloadDeltaStatus.RudeEdit, null, rudeEdit);
 			if (edits.Count == 0)
@@ -210,6 +215,28 @@ public sealed class HotReloadDeltaProducer
 				$"Produced a delta for {difference.UpdatedMethods.Length} method(s).");
 		}
 	}
+
+	/// <summary>
+	/// False while the project is analysed against the host's own .NET, because its references are not resolved yet: its errors and
+	/// its delta would be those of another framework, and the delta would be refused as if the application had to be restarted.
+	/// </summary>
+	static bool HasReferencesOf(ModuleMetadata module, Compilation compilation)
+	{
+		const string framework = "System.Runtime";
+		var reader = module.GetMetadataReader();
+		var used = reader.AssemblyReferences.Select(reader.GetAssemblyReference).Where(r => reader.StringComparer.Equals(r.Name, framework)).Select(r => r.Version).FirstOrDefault();
+		var found = compilation.ReferencedAssemblyNames.FirstOrDefault(r => r.Name == framework)?.Version;
+		return used == null || found == null || used == found;
+	}
+
+	/// <summary>
+	/// The running generation, bound to the references of the new one. A baseline taken right after the project was opened may
+	/// have been compiled before its references were resolved, against the host's own .NET. EmitDifference looks the edited
+	/// methods up in the launch module as the new compilation sees it, finds none whose types come from another core library,
+	/// and fails with a NullReferenceException.
+	/// </summary>
+	static Compilation WithReferencesOf(Compilation running, Compilation current) =>
+		running.References.SequenceEqual(current.References) ? running : running.WithReferences(current.References);
 
 	/// <summary>
 	/// Types in this compilation that opt into Hot Reload callbacks through the assembly-level

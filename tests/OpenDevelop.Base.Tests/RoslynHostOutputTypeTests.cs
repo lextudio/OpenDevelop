@@ -143,6 +143,69 @@ public sealed class RoslynHostOutputTypeTests : IDisposable
 		static SyntaxTree Parse(string code) => CSharpSyntaxTree.ParseText(SourceText.From(code, System.Text.Encoding.UTF8));
 	}
 
+	/// <summary>F5 right after opening a project: its references become known only after the baseline was taken.</summary>
+	[Fact]
+	public async Task HotReload_ProducesADelta_WhenTheReferencesWereResolvedAfterTheBaseline()
+	{
+		const string text = "public class View { public string Text() { return \"v1\"; } }";
+		// A core library of its own, of another version than that of the .NET the host falls back to.
+		var coreLibrary = Path.Combine(directory.FullName, "System.Runtime.dll");
+		var core = CSharpCompilation.Create("System.Runtime", [CSharpSyntaxTree.ParseText("""
+			namespace System {
+				public class Object { }
+				public abstract class ValueType { }
+				public abstract class Enum : ValueType { }
+				public class Attribute { }
+				public enum AttributeTargets { All = 32767 }
+				public class AttributeUsageAttribute : Attribute {
+					public AttributeUsageAttribute(AttributeTargets targets) { }
+					public bool AllowMultiple { get { return false; } set { } }
+					public bool Inherited { get { return false; } set { } }
+				}
+				public class Exception { public Exception(string message) { } }
+				public abstract class Delegate { }
+				public abstract class MulticastDelegate : Delegate { }
+				public delegate void Action<T>(T argument);
+				public struct IntPtr { }
+				public struct Void { }
+				public struct Boolean { }
+				public struct Int32 { }
+				public sealed class String { }
+			}
+			""", cancellationToken: token)], options: new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)).Emit(coreLibrary, cancellationToken: token);
+		Assert.True(core.Success, string.Join(Environment.NewLine, core.Diagnostics));
+		using var image = new MemoryStream();
+		using var symbols = new MemoryStream();
+		var emitted = CSharpCompilation.Create("App", [CSharpSyntaxTree.ParseText(SourceText.From(text, System.Text.Encoding.UTF8), cancellationToken: token)],
+			[MetadataReference.CreateFromFile(coreLibrary)], new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary))
+			.Emit(image, symbols, options: new EmitOptions(debugInformationFormat: DebugInformationFormat.PortablePdb), cancellationToken: token);
+		Assert.True(emitted.Success, string.Join(Environment.NewLine, emitted.Diagnostics));
+
+		var projectPath = ProjectPath("App", "C#");
+		var source = Path.ChangeExtension(projectPath, ".cs");
+		Directory.CreateDirectory(Path.GetDirectoryName(projectPath)!);
+		await File.WriteAllTextAsync(source, text, token);
+		Task LoadWithAsync(params string[] references) => protocol.RoslynProjectLoadAsync(
+			new LanguageServiceProjectSnapshot(projectPath, "C#", [source], references, [], [], null, null) { OutputType = "Library" }, token);
+		var project = new HotReloadProjectId(projectPath, null);
+		await LoadWithAsync();
+		var captured = await protocol.RoslynHotReloadCaptureBaselineAsync(new HotReloadBaselineRequest(project, image.ToArray(), symbols.ToArray()), token);
+		Assert.True(captured.Status == HotReloadDeltaStatus.Applied, captured.Status + ": " + captured.Diagnostic);
+
+		// Still without references: a reason to try again, not to restart the application
+		await protocol.TextDocumentDidChangeAsync(new TextDocumentIdentifier(source), text.Replace("v1", "v2"), token);
+		var early = await protocol.RoslynHotReloadProduceDeltaAsync(new HotReloadDeltaRequest(project, null, PreviousDeltaApplied: false), token);
+		Assert.Equal(HotReloadDeltaStatus.Failed, early.Status);
+		Assert.Contains("references are not loaded yet", early.Diagnostic);
+
+		await LoadWithAsync(coreLibrary);
+		foreach (var version in new[] { "v2", "v3" }) {
+			await protocol.TextDocumentDidChangeAsync(new TextDocumentIdentifier(source), text.Replace("v1", version), token);
+			var delta = await protocol.RoslynHotReloadProduceDeltaAsync(new HotReloadDeltaRequest(project, null, PreviousDeltaApplied: version == "v3"), token);
+			Assert.True(delta.Status == HotReloadDeltaStatus.Applied, delta.Status + ": " + delta.Diagnostic);
+		}
+	}
+
 	[Fact]
 	public void WithSolutionDirectory_KeepsTheOutputType()
 	{
