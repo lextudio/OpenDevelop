@@ -152,13 +152,15 @@ internal sealed class ErrorListViewModel : ToolPaneModel
         // the not-yet-created toolbar (circular). Entering the visual tree is the real
         // "workbench is showing this pane" moment, so use it as the startup trigger.
         contentPanel.Loaded += (_, _) => EnsureSubscribed();
+        // Not in EnsureSubscribed: a build that fails has to show the pad also when nobody has looked at it yet.
+        WorkbenchSingleton.WorkbenchCreated += (_, _) => SD.BuildService.BuildFinished += ProjectServiceEndBuild;
         Content = contentPanel;
     }
 
     Properties EnsureProperties() => properties ??= SD.PropertyService.NestedProperties("ErrorListPad");
 
     /// <summary>
-    /// Builds the toolbar/list content and subscribes to <c>TaskService</c>/<c>SD.BuildService</c>/
+    /// Builds the toolbar/list content and subscribes to <c>TaskService</c>/
     /// <c>SD.ProjectService</c> on first real use rather than in the constructor - same
     /// early-startup hazard already found and fixed for <see cref="TaskListViewModel"/> et al.
     /// Deferred to every externally-reachable entry point, not only <see cref="Show"/>, since this
@@ -179,7 +181,6 @@ internal sealed class ErrorListViewModel : ToolPaneModel
                 InternalShowResults();
         };
 
-        SD.BuildService.BuildFinished += ProjectServiceEndBuild;
         MessageBus<SolutionOpenedMessageEventArgs>.Subscribers += OnSolutionOpen;
         MessageBus<SolutionClosedMessageEventArgs>.Subscribers += OnSolutionClosed;
         Filter.Scope = (ErrorListScope)EnsureProperties().Get("Scope", 0);

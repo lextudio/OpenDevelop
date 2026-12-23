@@ -3174,6 +3174,8 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				count = tasks.Length,
 				errorCount = tasks.Count(t => t.type == "Error"),
 				warningCount = tasks.Count(t => t.type == "Warning"),
+				// Whether the pad is the selected tab of its group.
+				isSelected = OpenDevelopMefHost.ExportProvider.GetExportedValue<ErrorListViewModel>().IsSelected,
 				tasks
 			});
 		}

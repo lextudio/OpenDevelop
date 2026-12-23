@@ -29,8 +29,12 @@ public sealed class ErrorListFilterIntegrationTests
         // the scopes must still see one file (RC3 matched neither OpenDocuments nor CurrentDocument).
         string openedAs = OperatingSystem.IsMacOS() && open.StartsWith("/private/var/", StringComparison.Ordinal) ? open["/private".Length..] : open;
         Assert.True((await ide.InvokeAsync("od.open-file", openedAs)).GetProperty("opened").GetBoolean());
+        // Another tab is in front, and nobody has looked at the Error List yet: the build that fails brings it to the front.
+        await ide.InvokeAsync("od.show-pad", "Output");
+        Assert.False((await ide.InvokeAsync("od.error-list")).GetProperty("isSelected").GetBoolean());
         var build = await ide.InvokeAsync("od.build-solution");
         Assert.Equal("Error", build.GetProperty("result").GetString());
+        await IsolatedWorkspace.WaitAsync(() => ide.InvokeAsync("od.error-list"), l => l.GetProperty("isSelected").GetBoolean());
 
         open = Path.GetFileName(open);
         closed = Path.GetFileName(closed);
