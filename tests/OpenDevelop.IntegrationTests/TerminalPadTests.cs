@@ -720,7 +720,7 @@ public sealed class TerminalPadTests
 		for (var attempt = 0; attempt < 50; attempt++)
 		{
 			settled = await app.InvokeAsync("od.terminal.find-bar");
-			if (settled.GetProperty("status").GetString() == "1 of 2")
+			if (settled.GetProperty("searches").GetInt32() > searchesBefore) // the status may be the same for "x": a prompt can have one in the user's name
 				break;
 			await Task.Delay(100);
 		}
