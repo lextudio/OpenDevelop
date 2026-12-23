@@ -44,11 +44,12 @@ namespace ICSharpCode.ILSpy
 	/// </remarks>
 	public abstract class Language : ILanguage
 	{
-		protected static SettingsService SettingsService { get; } = App.ExportProvider.GetExportedValue<SettingsService>();
+		// Not in initializers: a runtime may run those with the first language, which is made while the AssemblyTreeModel is.
+		protected static SettingsService SettingsService => App.ExportProvider.GetExportedValue<SettingsService>();
 
-		protected static AssemblyTreeModel AssemblyTreeModel { get; } = App.ExportProvider.GetExportedValue<AssemblyTreeModel>();
+		protected static AssemblyTreeModel AssemblyTreeModel => App.ExportProvider.GetExportedValue<AssemblyTreeModel>();
 
-		protected static ICollection<IResourceFileHandler> ResourceFileHandlers { get; } = App.ExportProvider.GetExportedValues<IResourceFileHandler>().ToArray();
+		protected static ICollection<IResourceFileHandler> ResourceFileHandlers => App.ExportProvider.GetExportedValues<IResourceFileHandler>().ToArray();
 
 		/// <summary>
 		/// Gets the name of the language (as shown in the UI)
