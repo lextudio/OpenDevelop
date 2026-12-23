@@ -118,6 +118,25 @@ The implementation uses the project `Document`/`Workspace`, compilation, Simplif
 
 The core backend does not use `System.CodeDom` as its document model; the integration test also asserts that the runtime loader is not a `CodeDomDesignerLoader`. The old loader is not a runtime fallback. For compatibility with the third-party WinForms control ecosystem, explicitly declared custom `CodeDomSerializer`s are allowed to run inside a `LegacyCodeDomSerializerAdapter` boundary; their short-lived output is immediately converted into Roslyn statements and discarded, with the final write-back still done by the Roslyn formatter / project document. Return shapes that cannot be converted block saving and report the serializer/control type — properties are never silently dropped.
 
+## Property values in the source (2026-12-22)
+
+`SnapshotDesignerLoader.Evaluate` reads and `DesignerHostService.SerializeValue` (`SerializeValueVisualBasic`) writes a
+value; `DesignerSourceValueTests` runs both against the child host in C# and Visual Basic. Until this date the reader took
+several forms that Visual Studio writes for nothing, so the property kept its default and nothing said so, and a form with
+the five-argument `Font` constructor did not open at all.
+
+| Value | Read | Written |
+|---|---|---|
+| Colours, cursors | `SystemColors.X`, `Color.X`, `Cursors.X` (public static properties) and `FromArgb` | the name for a system or known colour and for a cursor, else `FromArgb` |
+| Enums | names, `A \| B` (`Or`), casts, nested types such as `System.Environment.SpecialFolder.X` | a cast of the number |
+| Numbers | literals, `new decimal(new int[] {...})`, casts | `F`, `D`, `M` in C#; `!`, `R`, `D` in Visual Basic |
+| Font | all of Visual Studio's constructors | unit left out for points; the pad shows and takes `Arial, 12px, Bold, Italic` |
+| Strings | also one split over lines with `+` or `&` | one literal |
+| Other types | constructor calls | what the type converter's `InstanceDescriptor` names: a public static member or a constructor; anything else is refused before the live component changes |
+
+Still not read: a value from the project's own generated `Properties.Resources` or `Properties.Settings` classes (they are
+internal), and any other static method call.
+
 ## Known Gaps
 
 - Native-surface optimization beyond the portable frame adapter.

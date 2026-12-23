@@ -422,7 +422,9 @@ sealed class SnapshotDesignerLoader : BasicDesignerLoader
 		MemberAccessExpressionSyntax access when access.Expression is ThisExpressionSyntax => ResolveObject(access.Name.Identifier.ValueText),
 		MemberAccessExpressionSyntax access => EvaluateMember(access),
 		ObjectCreationExpressionSyntax creation => CreateValue(creation),
-		CastExpressionSyntax cast => Evaluate(cast.Expression),
+		CastExpressionSyntax cast => Cast(Evaluate(cast.Expression), cast.Type.ToString()),
+		BinaryExpressionSyntax binary when binary.IsKind(SyntaxKind.BitwiseOrExpression) || binary.IsKind(SyntaxKind.AddExpression)
+			=> Combine(Evaluate(binary.Left), Evaluate(binary.Right)),
 		ParenthesizedExpressionSyntax parenthesized => Evaluate(parenthesized.Expression),
 		TypeOfExpressionSyntax typeOf => ResolveType(typeOf.Type.ToString()),
 		// "new string[] { ... }" (TextBox.Lines); other element types are not designer values here.
@@ -452,7 +454,9 @@ sealed class SnapshotDesignerLoader : BasicDesignerLoader
 		VbSyntax.MemberAccessExpressionSyntax access when access.Expression is VbSyntax.MeExpressionSyntax => ResolveObject(access.Name.Identifier.ValueText),
 		VbSyntax.MemberAccessExpressionSyntax access => EvaluateMemberVisualBasic(access),
 		VbSyntax.ObjectCreationExpressionSyntax creation => CreateValueVisualBasic(creation),
-		VbSyntax.CTypeExpressionSyntax cast => EvaluateVisualBasic(cast.Expression),
+		VbSyntax.CTypeExpressionSyntax cast => Cast(EvaluateVisualBasic(cast.Expression), cast.Type.ToString()),
+		VbSyntax.BinaryExpressionSyntax binary when binary.IsKind(Vb.SyntaxKind.OrExpression) || binary.IsKind(Vb.SyntaxKind.ConcatenateExpression) || binary.IsKind(Vb.SyntaxKind.AddExpression)
+			=> Combine(EvaluateVisualBasic(binary.Left), EvaluateVisualBasic(binary.Right)),
 		VbSyntax.ParenthesizedExpressionSyntax parenthesized => EvaluateVisualBasic(parenthesized.Expression),
 		VbSyntax.ArrayCreationExpressionSyntax array when array.Type.ToString() is "String" or "System.String"
 			=> array.Initializer?.Initializers.Select(item => EvaluateVisualBasic(item) as string ?? "").ToArray() ?? Array.Empty<string>(),
@@ -507,15 +511,41 @@ sealed class SnapshotDesignerLoader : BasicDesignerLoader
 	{
 		var owner = ResolveType(access.Expression.ToString()) ?? Evaluate(access.Expression);
 		if (owner is Type type)
-			return type.IsEnum ? Enum.Parse(type, access.Name.Identifier.ValueText) : type.GetField(access.Name.Identifier.ValueText)?.GetValue(null);
+			return StaticMember(type, access.Name.Identifier.ValueText);
 		return owner == null ? null : TypeDescriptor.GetProperties(owner)[access.Name.Identifier.ValueText]?.GetValue(owner);
 	}
+
+	/// <summary>An enum member, or a public static field or property: <c>SystemColors.Control</c>, <c>Color.Red</c> and
+	/// <c>Cursors.Hand</c> are properties. A project's getter that throws gives no value rather than failing the load.</summary>
+	static object? StaticMember(Type type, string name)
+	{
+		if (type.IsEnum) return Enum.Parse(type, name);
+		const BindingFlags flags = BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy;
+		try { return type.GetField(name, flags)?.GetValue(null) ?? type.GetProperty(name, flags)?.GetValue(null); }
+		catch (TargetInvocationException) { return null; }
+	}
+
+	/// <summary>A cast to a number or an enum converts, as <c>((byte)(0))</c> picks Font's constructor; any other cast keeps the value.</summary>
+	object? Cast(object? value, string typeName)
+	{
+		if (value is not (IConvertible and not string) || ResolveType(typeName) is not { } type || !type.IsPrimitive && !type.IsEnum && type != typeof(decimal))
+			return value;
+		try { return ConvertValue(value, type); }
+		catch (Exception e) when (e is OverflowException or InvalidCastException or ArgumentException) { return value; }
+	}
+
+	/// <summary>Combined flags (<c>Top | Left</c>), or a long string that was split over lines.</summary>
+	static object? Combine(object? left, object? right) => (left, right) switch {
+		(string first, string second) => first + second,
+		(Enum first, Enum second) => Enum.ToObject(first.GetType(), Convert.ToInt64(first, CultureInfo.InvariantCulture) | Convert.ToInt64(second, CultureInfo.InvariantCulture)),
+		_ => null
+	};
 
 	object? EvaluateMemberVisualBasic(VbSyntax.MemberAccessExpressionSyntax access)
 	{
 		var owner = ResolveType(access.Expression.ToString()) ?? EvaluateVisualBasic(access.Expression);
 		if (owner is Type type)
-			return type.IsEnum ? Enum.Parse(type, access.Name.Identifier.ValueText) : type.GetField(access.Name.Identifier.ValueText)?.GetValue(null);
+			return StaticMember(type, access.Name.Identifier.ValueText);
 		return owner == null ? null : TypeDescriptor.GetProperties(owner)[access.Name.Identifier.ValueText]?.GetValue(owner);
 	}
 
@@ -720,19 +750,33 @@ sealed class SnapshotDesignerLoader : BasicDesignerLoader
 	internal Type? ResolveType(string name)
 	{
 		name = name.Replace("global::", "", StringComparison.Ordinal);
-		var aliases = new Dictionary<string, Type>(StringComparer.Ordinal) {
-			["Form"] = typeof(Form), ["Button"] = typeof(Button), ["Label"] = typeof(Label),
-			["Panel"] = typeof(Panel), ["TextBox"] = typeof(TextBox),
-			["System.Drawing.Point"] = typeof(System.Drawing.Point), ["Point"] = typeof(System.Drawing.Point),
-			["System.Drawing.Size"] = typeof(System.Drawing.Size), ["Size"] = typeof(System.Drawing.Size),
-			["System.Drawing.SizeF"] = typeof(System.Drawing.SizeF), ["SizeF"] = typeof(System.Drawing.SizeF),
-			["System.Drawing.Font"] = typeof(System.Drawing.Font), ["Font"] = typeof(System.Drawing.Font),
-			["System.Windows.Forms.Padding"] = typeof(System.Windows.Forms.Padding), ["Padding"] = typeof(System.Windows.Forms.Padding)
-		};
-		if (aliases.TryGetValue(name, out var alias)) return alias;
-		if (!name.Contains('.')) name = "System.Windows.Forms." + name;
-		return projectTypeResolver(name) ?? AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType(name, false)).FirstOrDefault(t => t != null);
+		if (typeAliases.TryGetValue(name, out var alias)) return alias;
+		var fullName = name.Contains('.') ? name : "System.Windows.Forms." + name;
+		return projectTypeResolver(fullName) ?? AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType(fullName, false)).FirstOrDefault(t => t != null)
+			?? ResolveNestedType(name);
 	}
+
+	/// <summary>Source separates a nested type with a dot too: <c>System.Environment.SpecialFolder</c>.</summary>
+	Type? ResolveNestedType(string name)
+	{
+		var separator = name.LastIndexOf('.');
+		if (separator < 0 || StripMe(name).Length != name.Length || !name.AsSpan(0, separator).Contains('.')) return null;
+		return ResolveType(name[..separator])?.GetNestedType(name[(separator + 1)..], BindingFlags.Public);
+	}
+
+	static readonly Dictionary<string, Type> typeAliases = new(StringComparer.Ordinal) {
+		["byte"] = typeof(byte), ["Byte"] = typeof(byte), ["short"] = typeof(short), ["Short"] = typeof(short),
+		["int"] = typeof(int), ["Integer"] = typeof(int), ["long"] = typeof(long), ["Long"] = typeof(long),
+		["float"] = typeof(float), ["Single"] = typeof(float), ["double"] = typeof(double), ["Double"] = typeof(double),
+		["decimal"] = typeof(decimal), ["Decimal"] = typeof(decimal), ["char"] = typeof(char), ["Char"] = typeof(char),
+		["Form"] = typeof(Form), ["Button"] = typeof(Button), ["Label"] = typeof(Label),
+		["Panel"] = typeof(Panel), ["TextBox"] = typeof(TextBox),
+		["System.Drawing.Point"] = typeof(System.Drawing.Point), ["Point"] = typeof(System.Drawing.Point),
+		["System.Drawing.Size"] = typeof(System.Drawing.Size), ["Size"] = typeof(System.Drawing.Size),
+		["System.Drawing.SizeF"] = typeof(System.Drawing.SizeF), ["SizeF"] = typeof(System.Drawing.SizeF),
+		["System.Drawing.Font"] = typeof(System.Drawing.Font), ["Font"] = typeof(System.Drawing.Font),
+		["System.Windows.Forms.Padding"] = typeof(System.Windows.Forms.Padding), ["Padding"] = typeof(System.Windows.Forms.Padding)
+	};
 
 	// Enum.ToObject(Type, object) only accepts the underlying integral primitive (Int32, Byte, ...);
 	// a boxed value that is itself an Enum of a different (but same-named) Type - the
@@ -743,7 +787,7 @@ sealed class SnapshotDesignerLoader : BasicDesignerLoader
 	static object? ConvertValue(object value, Type target) => target.IsInstanceOfType(value) ? value
 		: target.IsEnum ? Enum.ToObject(target, value is Enum enumValue ? Convert.ToInt64(enumValue, CultureInfo.InvariantCulture) : value)
 		: Convert.ChangeType(value, target, CultureInfo.InvariantCulture);
-	static object? Negate(object? value) => value switch { int n => -n, long n => -n, float n => -n, double n => -n, _ => value };
+	static object? Negate(object? value) => value switch { int n => -n, long n => -n, float n => -n, double n => -n, decimal n => -n, _ => value };
 	static string StripThis(string value) => value.StartsWith("this.", StringComparison.Ordinal) ? value[5..] : value;
 	static string StripMe(string value) => value.StartsWith("Me.", StringComparison.Ordinal) ? value[3..]
 		: value.StartsWith("this.", StringComparison.Ordinal) ? value[5..] : value;

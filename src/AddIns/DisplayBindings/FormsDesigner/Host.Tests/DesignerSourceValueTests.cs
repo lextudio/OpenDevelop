@@ -1,0 +1,120 @@
+using ICSharpCode.FormsDesigner.OutOfProcess;
+using ICSharpCode.SharpDevelop.Designer.Remote;
+using Xunit;
+
+namespace ICSharpCode.FormsDesigner.Host.Tests;
+
+/// <summary>Property values between the designer source and the child host: what Visual Studio writes must load, and what the
+/// Properties pad sets must be written as source that compiles, keeps its meaning and loads again.</summary>
+public sealed class DesignerSourceValueTests
+{
+	const string Controls = "button1:Button upDown1:NumericUpDown folder1:FolderBrowserDialog bar1:TrackBar";
+
+	static DesignerDocumentSnapshot Snapshot(bool vb, params string[] statements)
+	{
+		var (me, end, create) = vb ? ("Me", "", "New") : ("this", ";", "new");
+		var controls = Controls.Split(' ').Select(item => item.Split(':')).ToArray();
+		var body = string.Join("\n", controls.Select(c => $"{me}.{c[0]} = {create} System.Windows.Forms.{c[1]}(){end}")
+			.Concat(statements.Select(statement => $"{me}.{statement}{end}"))
+			.Concat(controls.Where(c => c[0] != "folder1").Select(c => $"{me}.Controls.Add({me}.{c[0]}){end}")));
+		var text = vb
+			? "Partial Class Form1\nInherits System.Windows.Forms.Form\nPrivate Sub InitializeComponent()\n" + body + "\nEnd Sub\n"
+				+ string.Join("\n", controls.Select(c => $"Friend WithEvents {c[0]} As System.Windows.Forms.{c[1]}")) + "\nEnd Class\n"
+			: "namespace Sample;\npartial class Form1\n{\nprivate void InitializeComponent()\n{\n" + body + "\n}\n"
+				+ string.Join("\n", controls.Select(c => $"private System.Windows.Forms.{c[1]} {c[0]};")) + "\n}\n";
+		var extension = vb ? ".vb" : ".cs";
+		return new() {
+			Version = 1, PrimaryFileName = "/project/Form1" + extension, DesignerFileName = "/project/Form1.Designer" + extension,
+			Files = {
+				new DesignerSourceFileSnapshot { FileName = "/project/Form1" + extension, Kind = "Source",
+					Text = vb ? "Public Class Form1\nEnd Class\n" : "namespace Sample; partial class Form1 : System.Windows.Forms.Form { }" },
+				new DesignerSourceFileSnapshot { FileName = "/project/Form1.Designer" + extension, Kind = "Designer", Text = text }
+			}
+		};
+	}
+
+	static async Task<FormsDesignerHostClient> StartAsync(CancellationToken cancellation)
+		=> await FormsDesignerHostClient.StartAsync("", "", cancellation, FormsDesignerHostClientTests.HostDll());
+
+	static string Value(DesignerSessionState state, string element, string property)
+		=> state.Components.Single(component => component.Name == element).Properties.Single(item => item.Name == property).Value;
+
+	/// <summary>The statements Visual Studio generates, and what the pad must then show.</summary>
+	static readonly (string Statement, string Element, string Property, string Shown)[] VisualStudioCSharp = {
+		("button1.BackColor = System.Drawing.SystemColors.Highlight", "button1", "BackColor", "Highlight"),
+		("button1.ForeColor = System.Drawing.Color.Red", "button1", "ForeColor", "Red"),
+		("button1.Cursor = System.Windows.Forms.Cursors.Hand", "button1", "Cursor", "Hand"),
+		("button1.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)))", "button1", "Anchor", "Bottom, Right"),
+		("button1.Font = new System.Drawing.Font(\"Arial\", 12F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))), System.Drawing.GraphicsUnit.Pixel, ((byte)(0)))", "button1", "Font", "Arial, 12px, Bold, Italic"),
+		("upDown1.Increment = new decimal(new int[] { 5, 0, 0, 65536 })", "upDown1", "Increment", "0.5"),
+		("folder1.RootFolder = System.Environment.SpecialFolder.MyDocuments", "folder1", "RootFolder", "MyDocuments"),
+		("button1.Text = \"one \" +\n    \"two\"", "button1", "Text", "one two"),
+	};
+	static readonly (string Statement, string Element, string Property, string Shown)[] VisualStudioVisualBasic = {
+		("button1.Text = \"one \" & _\n    \"two\"", "button1", "Text", "one two"),
+		("button1.BackColor = System.Drawing.SystemColors.Highlight", "button1", "BackColor", "Highlight"),
+		("button1.ForeColor = System.Drawing.Color.Red", "button1", "ForeColor", "Red"),
+		("button1.Cursor = System.Windows.Forms.Cursors.Hand", "button1", "Cursor", "Hand"),
+		("button1.Anchor = CType((System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)", "button1", "Anchor", "Bottom, Right"),
+		("button1.Font = New System.Drawing.Font(\"Arial\", 12.0!, CType((System.Drawing.FontStyle.Bold Or System.Drawing.FontStyle.Italic), System.Drawing.FontStyle), System.Drawing.GraphicsUnit.Pixel, CType(0, Byte))", "button1", "Font", "Arial, 12px, Bold, Italic"),
+		("upDown1.Increment = New Decimal(New Integer() {5, 0, 0, 65536})", "upDown1", "Increment", "0.5"),
+		("folder1.RootFolder = System.Environment.SpecialFolder.MyDocuments", "folder1", "RootFolder", "MyDocuments"),
+	};
+
+	[Theory, InlineData(false), InlineData(true)]
+	public async Task TheStatementsOfVisualStudio_AreLoaded(bool vb)
+	{
+		var statements = vb ? VisualStudioVisualBasic : VisualStudioCSharp;
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await StartAsync(timeout.Token);
+		var opened = await client.OpenAsync(Snapshot(vb, statements.Select(item => item.Statement).ToArray()), timeout.Token);
+		Assert.True(opened.Accepted, opened.Error);
+		Assert.Equal(statements.Select(item => (item.Property, item.Shown)), statements.Select(item => (item.Property, Value(opened, item.Element, item.Property))));
+	}
+
+	static readonly (string Element, string Property, string Value, string CSharp, string VisualBasic)[] Edits = {
+		("upDown1", "DecimalPlaces", "1", "1", "1"),
+		("upDown1", "Increment", "0.5", "0.5M", "0.5D"),
+		("upDown1", "Minimum", "-2.5", "-2.5M", "-2.5D"),
+		("button1", "BackColor", "Highlight", "System.Drawing.SystemColors.Highlight", "System.Drawing.SystemColors.Highlight"),
+		("button1", "ForeColor", "Red", "System.Drawing.Color.Red", "System.Drawing.Color.Red"),
+		("upDown1", "ForeColor", "1, 2, 3", "System.Drawing.Color.FromArgb(255, 1, 2, 3)", "System.Drawing.Color.FromArgb(255, 1, 2, 3)"),
+		("button1", "Cursor", "Hand", "System.Windows.Forms.Cursors.Hand", "System.Windows.Forms.Cursors.Hand"),
+		("button1", "Font", "Arial, 12px, Bold, Italic", "new System.Drawing.Font(\"Arial\", 12F, (System.Drawing.FontStyle)3, System.Drawing.GraphicsUnit.Pixel)",
+			"New System.Drawing.Font(\"Arial\", 12!, CType(3, System.Drawing.FontStyle), System.Drawing.GraphicsUnit.Pixel)"),
+		("upDown1", "Font", "Arial, 9.5", "new System.Drawing.Font(\"Arial\", 9.5F, (System.Drawing.FontStyle)0)", "New System.Drawing.Font(\"Arial\", 9.5!, CType(0, System.Drawing.FontStyle))"),
+		("folder1", "RootFolder", "MyDocuments", "(System.Environment.SpecialFolder)5", "CType(5, System.Environment.SpecialFolder)"),
+	};
+
+	[Theory, InlineData(false), InlineData(true)]
+	public async Task AnEditedValue_IsWrittenAsSourceThatKeepsItAndLoadsAgain(bool vb)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		var expected = new List<string>();
+		var failures = new List<string>();
+		var shown = new Dictionary<string, string>();
+		string text;
+		using (var client = await StartAsync(timeout.Token)) {
+			Assert.True((await client.OpenAsync(Snapshot(vb), timeout.Token)).Accepted);
+			foreach (var (element, property, value, csharp, visualBasic) in Edits) {
+				try {
+					var state = await client.SetPropertyAsync(1, element, property, value, timeout.Token);
+					shown[element + "." + property] = Value(state, element, property);
+				} catch (Exception e) when (e is not OperationCanceledException) { failures.Add($"{element}.{property}: {e.Message}"); }
+				expected.Add($"{element}.{property} = {(vb ? visualBasic : csharp)}{(vb ? "" : ";")}");
+			}
+			text = (await client.FlushAsync(1, timeout.Token)).Files.Single(file => file.Kind == "Designer").Text;
+		}
+		var lines = text.ReplaceLineEndings("\n").Split('\n');
+		failures.AddRange(expected.Where(line => !lines.Any(actual => actual.Trim().EndsWith(line, StringComparison.Ordinal))).Select(line => "not written: " + line));
+		Assert.True(failures.Count == 0, string.Join("\n", failures) + "\n" + text);
+
+		var snapshot = Snapshot(vb);
+		snapshot.Files.Single(file => file.Kind == "Designer").Text = text;
+		using var reopened = await StartAsync(timeout.Token);
+		var loaded = await reopened.OpenAsync(snapshot, timeout.Token);
+		Assert.True(loaded.Accepted, loaded.Error);
+		foreach (var (element, property, _, _, _) in Edits)
+			Assert.Equal((property, shown[element + "." + property]), (property, Value(loaded, element, property)));
+	}
+}

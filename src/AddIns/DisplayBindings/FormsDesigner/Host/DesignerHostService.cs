@@ -1944,6 +1944,15 @@ sealed class DesignerHostService : IDesignerChildService
 			&& !ReferenceEquals(component, GetHost().RootComponent);
 #endif
 
+	/// <summary>The size suffixes of System.Drawing's own FontConverter; a size without one is in points.</summary>
+	static readonly (string Suffix, GraphicsUnit Unit)[] FontUnits = {
+		("world", GraphicsUnit.World), ("display", GraphicsUnit.Display), ("doc", GraphicsUnit.Document), ("px", GraphicsUnit.Pixel),
+		("pt", GraphicsUnit.Point), ("in", GraphicsUnit.Inch), ("mm", GraphicsUnit.Millimeter)
+	};
+
+	static string FontText(Font font)
+		=> $"{font.Name}, {font.Size.ToString(CultureInfo.InvariantCulture)}{(font.Unit == GraphicsUnit.Point ? "" : FontUnits.First(item => item.Unit == font.Unit).Suffix)}, {font.Style}";
+
 	static object ConvertPropertyValue(PropertyDescriptor property, string value)
 	{
 		if (property.PropertyType == typeof(Padding)) {
@@ -1953,10 +1962,13 @@ sealed class DesignerHostService : IDesignerChildService
 			throw new FormatException("Padding requires one or four comma-separated integers.");
 		}
 		if (property.PropertyType == typeof(Font)) {
-			var parts = value.Split(',').Select(item => item.Trim()).ToArray();
-			if (parts.Length < 2) throw new FormatException("Font requires 'family, size[, style]'.");
+			// The style can be several names ("Bold, Italic"), so everything after the size belongs to it.
+			var parts = value.Split(',', 3).Select(item => item.Trim()).ToArray();
+			if (parts.Length < 2) throw new FormatException("Font requires 'family, size[unit][, style]'.");
 			var style = parts.Length > 2 ? Enum.Parse<FontStyle>(parts[2], true) : FontStyle.Regular;
-			return new Font(parts[0], Single.Parse(parts[1], CultureInfo.InvariantCulture), style);
+			var unit = FontUnits.FirstOrDefault(item => parts[1].EndsWith(item.Suffix, StringComparison.OrdinalIgnoreCase));
+			var size = Single.Parse(unit.Suffix == null ? parts[1] : parts[1][..^unit.Suffix.Length].Trim(), CultureInfo.InvariantCulture);
+			return unit.Suffix == null || unit.Unit == GraphicsUnit.Point ? new Font(parts[0], size, style) : new Font(parts[0], size, style, unit.Unit);
 		}
 		if (property.PropertyType == typeof(SizeF)) {
 			var parts = value.Split(',').Select(item => Single.Parse(item.Trim(), CultureInfo.InvariantCulture)).ToArray();
@@ -3030,19 +3042,59 @@ sealed class DesignerHostService : IDesignerChildService
 		bool boolean => SyntaxFactory.LiteralExpression(boolean ? SyntaxKind.TrueLiteralExpression : SyntaxKind.FalseLiteralExpression),
 		char character => SyntaxFactory.LiteralExpression(SyntaxKind.CharacterLiteralExpression, SyntaxFactory.Literal(character)),
 		DateTime dateTime => SyntaxFactory.ParseExpression($"new System.DateTime({dateTime.Ticks}L)"),
-		byte or sbyte or short or ushort or int or uint or long or ulong or float or double or decimal
+		float number => SyntaxFactory.ParseExpression(NonFinite(number, "System.Single") ?? number.ToString(CultureInfo.InvariantCulture) + "F"),
+		double number => SyntaxFactory.ParseExpression(NonFinite(number, "System.Double") ?? number.ToString(CultureInfo.InvariantCulture) + "D"),
+		decimal number => SyntaxFactory.ParseExpression(number.ToString(CultureInfo.InvariantCulture) + "M"),
+		byte or sbyte or short or ushort or int or uint or long or ulong
 			=> SyntaxFactory.ParseExpression(Convert.ToString(value, CultureInfo.InvariantCulture)!),
-		Enum enumeration => SyntaxFactory.ParseExpression($"({enumeration.GetType().FullName ?? enumeration.GetType().Name}){Convert.ToInt64(enumeration, CultureInfo.InvariantCulture)}"),
+		Enum enumeration => SyntaxFactory.ParseExpression(EnumSource(enumeration)),
 		Point point => SyntaxFactory.ParseExpression($"new System.Drawing.Point({point.X}, {point.Y})"),
 		Size size => SyntaxFactory.ParseExpression($"new System.Drawing.Size({size.Width}, {size.Height})"),
 		SizeF size => SyntaxFactory.ParseExpression($"new System.Drawing.SizeF({size.Width.ToString(CultureInfo.InvariantCulture)}F, {size.Height.ToString(CultureInfo.InvariantCulture)}F)"),
 		Rectangle rectangle => SyntaxFactory.ParseExpression($"new System.Drawing.Rectangle({rectangle.X}, {rectangle.Y}, {rectangle.Width}, {rectangle.Height})"),
 		RectangleF rectangle => SyntaxFactory.ParseExpression($"new System.Drawing.RectangleF({rectangle.X.ToString(CultureInfo.InvariantCulture)}F, {rectangle.Y.ToString(CultureInfo.InvariantCulture)}F, {rectangle.Width.ToString(CultureInfo.InvariantCulture)}F, {rectangle.Height.ToString(CultureInfo.InvariantCulture)}F)"),
 		Padding padding => SyntaxFactory.ParseExpression($"new System.Windows.Forms.Padding({padding.Left}, {padding.Top}, {padding.Right}, {padding.Bottom})"),
-		Font font => SyntaxFactory.ParseExpression($"new System.Drawing.Font({SyntaxFactory.Literal(font.Name)}, {font.Size.ToString(CultureInfo.InvariantCulture)}F, (System.Drawing.FontStyle){Convert.ToInt32(font.Style, CultureInfo.InvariantCulture)})"),
-		Color color => SyntaxFactory.ParseExpression($"System.Drawing.Color.FromArgb({color.A}, {color.R}, {color.G}, {color.B})"),
-		_ => throw new NotSupportedException($"Serializing property values of type {value.GetType().FullName} is not supported yet.")
+		Font font => SyntaxFactory.ParseExpression($"new System.Drawing.Font({SyntaxFactory.Literal(font.Name)}, {font.Size.ToString(CultureInfo.InvariantCulture)}F, (System.Drawing.FontStyle){Convert.ToInt32(font.Style, CultureInfo.InvariantCulture)}{FontUnitSource(font)})"),
+		Color color => SyntaxFactory.ParseExpression(ColorSource(color)),
+		_ => SyntaxFactory.ParseExpression(InstanceSource(value, "new", item => SerializeValue(item).ToString()))
 	};
+
+	static string EnumSource(Enum enumeration)
+	{
+		// "(Type)-1" reads as a subtraction.
+		var number = Convert.ToInt64(enumeration, CultureInfo.InvariantCulture);
+		return $"({TypeSourceName(enumeration.GetType())}){(number < 0 ? $"({number})" : number)}";
+	}
+
+	/// <summary>A value without a literal; both languages write it the same way.</summary>
+	static string? NonFinite(double value, string type)
+		=> double.IsNaN(value) ? type + ".NaN" : double.IsPositiveInfinity(value) ? type + ".PositiveInfinity" : double.IsNegativeInfinity(value) ? type + ".NegativeInfinity" : null;
+
+	/// <summary>A system or named colour keeps its name: it follows the user's theme, which its numbers do not.</summary>
+	static string ColorSource(Color color)
+		=> color.IsEmpty ? "System.Drawing.Color.Empty"
+			: color.IsKnownColor ? (color.IsSystemColor ? "System.Drawing.SystemColors." : "System.Drawing.Color.") + color.Name
+			: $"System.Drawing.Color.FromArgb({color.A}, {color.R}, {color.G}, {color.B})";
+
+	static string FontUnitSource(Font font) => font.Unit == GraphicsUnit.Point ? "" : ", System.Drawing.GraphicsUnit." + font.Unit;
+
+	/// <summary>The source of a value whose type converter tells how to create it: a public static member
+	/// (<c>Cursors.Hand</c>) or a constructor call. Everything else is refused before the live component changes.</summary>
+	static string InstanceSource(object value, string newKeyword, Func<object?, string> serialize)
+	{
+		if (value is TimeSpan time) return $"{newKeyword} System.TimeSpan({time.Ticks}L)";
+		if (value is Cursor && typeof(Cursors).GetProperties(BindingFlags.Public | BindingFlags.Static)
+				.FirstOrDefault(property => Equals(property.GetValue(null), value)) is { } cursor)
+			return "System.Windows.Forms.Cursors." + cursor.Name;
+		var converter = TypeDescriptor.GetConverter(value);
+		if (converter.CanConvertTo(typeof(InstanceDescriptor))
+			&& converter.ConvertTo(null, CultureInfo.InvariantCulture, value, typeof(InstanceDescriptor)) is InstanceDescriptor { IsComplete: true, MemberInfo.DeclaringType: { IsVisible: true } type } descriptor)
+			switch (descriptor.MemberInfo) {
+				case PropertyInfo or FieldInfo: return TypeSourceName(type) + "." + descriptor.MemberInfo.Name;
+				case ConstructorInfo: return $"{newKeyword} {TypeSourceName(type)}({string.Join(", ", descriptor.Arguments.Cast<object?>().Select(serialize))})";
+			}
+		throw new NotSupportedException($"Serializing property values of type {value.GetType().FullName} is not supported yet.");
+	}
 
 	/// <summary>VB expression form: literals use True/False/Nothing and the character/float
 	/// suffixes ("c, !, R), casts are CType, and struct values use New.</summary>
@@ -3060,19 +3112,19 @@ sealed class DesignerHostService : IDesignerChildService
 		int integer => Vb.SyntaxFactory.ParseExpression(integer.ToString(CultureInfo.InvariantCulture)),
 		short or ushort or long or ulong or byte or sbyte or uint
 			=> Vb.SyntaxFactory.ParseExpression(Convert.ToString(value, CultureInfo.InvariantCulture)!),
-		float single => Vb.SyntaxFactory.ParseExpression(single.ToString(CultureInfo.InvariantCulture) + "!"),
-		double number => Vb.SyntaxFactory.ParseExpression(number.ToString(CultureInfo.InvariantCulture) + "R"),
+		float single => Vb.SyntaxFactory.ParseExpression(NonFinite(single, "System.Single") ?? single.ToString(CultureInfo.InvariantCulture) + "!"),
+		double number => Vb.SyntaxFactory.ParseExpression(NonFinite(number, "System.Double") ?? number.ToString(CultureInfo.InvariantCulture) + "R"),
 		decimal money => Vb.SyntaxFactory.ParseExpression(money.ToString(CultureInfo.InvariantCulture) + "D"),
-		Enum enumeration => Vb.SyntaxFactory.ParseExpression($"CType({Convert.ToInt64(enumeration, CultureInfo.InvariantCulture)}, {enumeration.GetType().FullName ?? enumeration.GetType().Name})"),
+		Enum enumeration => Vb.SyntaxFactory.ParseExpression($"CType({Convert.ToInt64(enumeration, CultureInfo.InvariantCulture)}, {TypeSourceName(enumeration.GetType())})"),
 		Point point => Vb.SyntaxFactory.ParseExpression($"New System.Drawing.Point({point.X}, {point.Y})"),
 		Size size => Vb.SyntaxFactory.ParseExpression($"New System.Drawing.Size({size.Width}, {size.Height})"),
 		SizeF size => Vb.SyntaxFactory.ParseExpression($"New System.Drawing.SizeF({size.Width.ToString(CultureInfo.InvariantCulture)}!, {size.Height.ToString(CultureInfo.InvariantCulture)}!)"),
 		Rectangle rectangle => Vb.SyntaxFactory.ParseExpression($"New System.Drawing.Rectangle({rectangle.X}, {rectangle.Y}, {rectangle.Width}, {rectangle.Height})"),
 		RectangleF rectangle => Vb.SyntaxFactory.ParseExpression($"New System.Drawing.RectangleF({rectangle.X.ToString(CultureInfo.InvariantCulture)}!, {rectangle.Y.ToString(CultureInfo.InvariantCulture)}!, {rectangle.Width.ToString(CultureInfo.InvariantCulture)}!, {rectangle.Height.ToString(CultureInfo.InvariantCulture)}!)"),
 		Padding padding => Vb.SyntaxFactory.ParseExpression($"New System.Windows.Forms.Padding({padding.Left}, {padding.Top}, {padding.Right}, {padding.Bottom})"),
-		Font font => Vb.SyntaxFactory.ParseExpression($"New System.Drawing.Font(\"{font.Name}\", {font.Size.ToString(CultureInfo.InvariantCulture)}!, CType({Convert.ToInt32(font.Style, CultureInfo.InvariantCulture)}, System.Drawing.FontStyle))"),
-		Color color => Vb.SyntaxFactory.ParseExpression($"System.Drawing.Color.FromArgb({color.A}, {color.R}, {color.G}, {color.B})"),
-		_ => throw new NotSupportedException($"Serializing property values of type {value.GetType().FullName} is not supported yet.")
+		Font font => Vb.SyntaxFactory.ParseExpression($"New System.Drawing.Font(\"{font.Name}\", {font.Size.ToString(CultureInfo.InvariantCulture)}!, CType({Convert.ToInt32(font.Style, CultureInfo.InvariantCulture)}, System.Drawing.FontStyle){FontUnitSource(font)})"),
+		Color color => Vb.SyntaxFactory.ParseExpression(ColorSource(color)),
+		_ => Vb.SyntaxFactory.ParseExpression(InstanceSource(value, "New", item => SerializeValueVisualBasic(item).ToString()))
 	};
 
 	void RewriteEvent(string elementId, EventDescriptor descriptor, string handlerName)
@@ -4409,7 +4461,7 @@ sealed class DesignerHostService : IDesignerChildService
 				else if (value is Image || isImageProperty) serialized = "[binary]";
 				else if (value is Type typeValue) serialized = typeValue.FullName ?? typeValue.Name;
 				else if (value is Padding padding) serialized = $"{padding.Left}, {padding.Top}, {padding.Right}, {padding.Bottom}";
-				else if (value is Font font) serialized = $"{font.Name}, {font.Size.ToString(CultureInfo.InvariantCulture)}, {font.Style}";
+				else if (value is Font font) serialized = FontText(font);
 				else if (value is SizeF size) serialized = $"{size.Width.ToString(CultureInfo.InvariantCulture)}, {size.Height.ToString(CultureInfo.InvariantCulture)}";
 				else if (property.Converter.CanConvertTo(typeof(string))) serialized = property.Converter.ConvertToInvariantString(value) ?? "";
 				else serialized = "[binary]";
