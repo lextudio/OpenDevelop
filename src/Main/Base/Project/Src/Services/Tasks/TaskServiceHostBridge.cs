@@ -36,31 +36,4 @@ namespace ICSharpCode.SharpDevelop.Gui
 		bool HasCriticalErrors(bool treatWarningsAsErrors);
 	}
 
-	public static class HostTaskService
-	{
-		static ITaskListService Service
-			=> ServiceSingleton.ServiceProvider.GetService(typeof(ITaskListService)) as ITaskListService;
-
-		public static void Add(HostTask task)
-		{
-			Service?.Add(task);
-		}
-
-		public static void ClearExceptCommentTasks()
-		{
-			Service?.ClearExceptCommentTasks();
-		}
-
-		public static bool SomethingWentWrong => Service?.SomethingWentWrong ?? false;
-
-		public static bool HasCriticalErrors(bool treatWarningsAsErrors)
-			=> Service?.HasCriticalErrors(treatWarningsAsErrors) ?? false;
-
-		public static IOutputCategory BuildMessageViewCategory {
-			get {
-				IOutputPad outputPad = ServiceSingleton.ServiceProvider.GetService(typeof(IOutputPad)) as IOutputPad;
-				return outputPad?.GetOrCreateCategory("Build");
-			}
-		}
-	}
 }

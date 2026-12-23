@@ -19,7 +19,6 @@
 using System;
 using System.Collections.Generic;
 using ICSharpCode.TypeSystem;
-using ICSharpCode.SharpDevelop.Util;
 
 namespace ICSharpCode.SharpDevelop
 {
@@ -46,22 +45,29 @@ namespace ICSharpCode.SharpDevelop
 		
 		public static IComparer<TElement> ThenBy<TElement, TKey>(this IComparer<TElement> primaryComparer, Func<TElement, TKey> keySelector)
 		{
-			return primaryComparer.Then(KeyComparer.Create(keySelector));
+			return primaryComparer.Then(ByKey(keySelector, Comparer<TKey>.Default));
 		}
 		
 		public static IComparer<TElement> ThenBy<TElement, TKey>(this IComparer<TElement> primaryComparer, Func<TElement, TKey> keySelector, IComparer<TKey> keyComparer)
 		{
-			return primaryComparer.Then(KeyComparer.Create(keySelector, keyComparer));
+			return primaryComparer.Then(ByKey(keySelector, keyComparer));
 		}
 		
 		public static IComparer<TElement> ThenByDescending<TElement, TKey>(this IComparer<TElement> primaryComparer, Func<TElement, TKey> keySelector)
 		{
-			return primaryComparer.Then(KeyComparer.Create(keySelector).Descending());
+			return primaryComparer.Then(ByKey(keySelector, Comparer<TKey>.Default).Descending());
 		}
 		
 		public static IComparer<TElement> ThenByDescending<TElement, TKey>(this IComparer<TElement> primaryComparer, Func<TElement, TKey> keySelector, IComparer<TKey> keyComparer)
 		{
-			return primaryComparer.Then(KeyComparer.Create(keySelector, keyComparer).Descending());
+			return primaryComparer.Then(ByKey(keySelector, keyComparer).Descending());
+		}
+
+		static IComparer<TElement> ByKey<TElement, TKey>(Func<TElement, TKey> keySelector, IComparer<TKey> keyComparer)
+		{
+			ArgumentNullException.ThrowIfNull(keySelector);
+			ArgumentNullException.ThrowIfNull(keyComparer);
+			return Comparer<TElement>.Create((x, y) => keyComparer.Compare(keySelector(x), keySelector(y)));
 		}
 	}
 	

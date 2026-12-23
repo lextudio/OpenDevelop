@@ -281,7 +281,7 @@ namespace ICSharpCode.SharpDevelop
 		
 		public static IEnumerable<T> DistinctBy<T, K>(this IEnumerable<T> source, Func<T, K> keySelector) where K : IEquatable<K>
 		{
-			// Don't just use .Distinct(KeyComparer.Create(keySelector)) - that would evaluate the keySelector multiple times.
+			// Don't compare by key with .Distinct(comparer) - that would evaluate the keySelector multiple times.
 			var hashSet = new HashSet<K>();
 			foreach (var element in source) {
 				if (hashSet.Add(keySelector(element))) {

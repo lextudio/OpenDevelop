@@ -75,7 +75,7 @@ The framework-neutral contracts should be extracted from the designer provider p
 - `IDesignerOutlineProvider`: the element/control tree and source locations;
 - `IDesignerDocumentSynchronizer`: bidirectional synchronization of text versions, parse results, selection, and mutations.
 
-Concrete types from the three UI frameworks must not appear in the contracts; use opaque handles, descriptors, and text edits. When existing contracts such as `IToolboxProvider` and `IOutlineContentHost` can satisfy a need, extend or adapt them instead of creating parallel synonymous interfaces.
+Concrete types from the three UI frameworks must not appear in the contracts; use opaque handles, descriptors, and text edits. When existing contracts such as `IOutlineContentHost` can satisfy a need, extend or adapt them instead of creating parallel synonymous interfaces.
 
 ## Framework Detection and Routing
 
