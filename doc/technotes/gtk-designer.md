@@ -882,8 +882,9 @@ each container shape also has an end-to-end journey that saves and validates the
 
 ### List-model items (2026-11-01)
 
-A `GtkDropDown` that holds its strings in its own `<items><item>…</item></items>` (the GtkBuilder
-shorthand that creates its `GtkStringList` model) shows an **Items** row in the Properties pad. Its "…"
+A `GtkDropDown` shows an **Items** row in the Properties pad. Without a model, its first items create an inline
+`GtkStringList` in its `model` property: GTK refuses `<items>` in the drop-down itself ("Unhandled tag"), a form the
+designer wrote until 2026-12-22, still reads, and moves into the model when the list is edited. The row's "…"
 button opens the same shared list dialog as WPF's and WinForms' Items rows (`CollectionItemsEditing`),
 and the host commits the result through `design/set-items` in one undo step
 (`GtkUiDocumentEditor.SetItems`). A kept item keeps its `translatable`/`context`/`comments` attributes
