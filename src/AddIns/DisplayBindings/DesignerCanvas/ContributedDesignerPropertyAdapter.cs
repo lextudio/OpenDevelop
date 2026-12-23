@@ -19,12 +19,12 @@ public sealed class ContributedDesignerPropertyAdapter : ICustomTypeDescriptor, 
 	readonly Func<string, string, bool> set;
 	readonly Func<string, string, bool> setEvent;
 	readonly Func<string, bool>? reset;
-	readonly Func<IReadOnlyList<DesignerCollectionItemEdit>, bool>? setItems;
+	readonly Func<string, IReadOnlyList<DesignerCollectionItemEdit>, bool>? setItems;
 	readonly Action<string>? goToHandler;
 	PropertyDescriptorCollection? properties;
 
 	public ContributedDesignerPropertyAdapter(DesignerElementNode node, Func<string, string, bool> set, Func<string, string, bool> setEvent, Func<string, bool>? reset,
-		Func<IReadOnlyList<DesignerCollectionItemEdit>, bool>? setItems = null, Action<string>? goToHandler = null)
+		Func<string, IReadOnlyList<DesignerCollectionItemEdit>, bool>? setItems = null, Action<string>? goToHandler = null)
 	{
 		this.node = node ?? throw new ArgumentNullException(nameof(node));
 		this.set = set ?? throw new ArgumentNullException(nameof(set));
@@ -45,9 +45,9 @@ public sealed class ContributedDesignerPropertyAdapter : ICustomTypeDescriptor, 
 	/// <summary>The shared list editor's commit for an <c>ItemsCollection</c> row (design/set-items).</summary>
 	void IItemsCollectionEditorHost.SetItems(string propertyName, IReadOnlyList<DesignerCollectionItemEdit> items)
 	{
-		if (setItems == null || !node.Properties.Any(p => p.EditorKind == "ItemsCollection"))
+		if (setItems == null || !node.Properties.Any(p => p.EditorKind == "ItemsCollection" && p.Name == propertyName))
 			throw new InvalidOperationException("This element has no editable items.");
-		if (!setItems(items))
+		if (!setItems(propertyName, items))
 			throw new InvalidOperationException("The designer rejected the items edit.");
 	}
 

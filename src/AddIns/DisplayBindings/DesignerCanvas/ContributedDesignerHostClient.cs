@@ -131,7 +131,11 @@ public sealed class ContributedDesignerHostClient : RecoverableDesignerDocumentH
 	public Task<DesignerSessionState> ReorderAsync(long v, string id, int delta, CancellationToken t = default) => TrackMutationAsync(Document.ReorderAsync(v, id, delta, t), t);
 	public Task<DesignerCopyResult> CopyElementsAsync(long v, string[] ids, CancellationToken t = default) => Document.CopyElementsAsync(v, ids, t);
 	public Task<DesignerSessionState> PasteElementsAsync(long v, string targetId, string[] snippets, string? afterId = null, CancellationToken t = default) => TrackMutationAsync(Document.PasteElementsAsync(v, targetId, snippets, afterId, t), t);
-	public Task<DesignerSessionState> SetItemsAsync(long v, string id, IReadOnlyList<DesignerCollectionItemEdit> items, CancellationToken t = default) => TrackMutationAsync(Document.SetItemsAsync(v, id, items, t), t);
+	/// <summary>Commits an edited list. "$items" is the element's one list and is not named, so a host with no other list
+	/// needs no <c>propertyName</c> parameter; any other list row is.</summary>
+	public Task<DesignerSessionState> SetItemsAsync(long v, string id, IReadOnlyList<DesignerCollectionItemEdit> items, string propertyName = "$items", CancellationToken t = default)
+		=> TrackMutationAsync(propertyName == "$items" ? Document.SetItemsAsync(v, id, items, t)
+			: InvokeHostAsync<DesignerSessionState>("design/set-items", new Dictionary<string, object?> { ["baseVersion"] = v, ["elementId"] = id, ["items"] = items, ["propertyName"] = propertyName }, t), t);
 	public async Task<DesignerSessionState> SetThemeAsync(long v, string theme, CancellationToken t = default)
 	{
 		var state = await TrackMutationAsync(Document.SetThemeAsync(v, theme, t), t).ConfigureAwait(false);

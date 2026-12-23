@@ -902,6 +902,12 @@ such as a `GListStore`, has no Items row). The row's category is the model class
 model is a separate object or not a string list; factories, column definitions and other model
 classes are still edited in the source.
 
+**Style classes** use the same dialog: every widget has a `$styleClasses` row whose list is the object's
+`<style><class name="…"/></style>`. The shared client names the row in `design/set-items` (`propertyName`); the Items
+row stays unnamed. `GtkUiDocumentEditor.SetStyleClasses` keeps the elements and comments that are there, refuses an empty
+or repeated name and one with a space or a dot (GTK takes `card`, not `.card`), and removes `<style>` with its last class.
+A `css-classes` property is separate: GTK's own list, which the row does not touch.
+
 A list/grid/column view inserted from the toolbox starts usable: it gets a `GtkSingleSelection`
 (`selectionN`) around an inline `GtkStringList` (`listModelN`, two translatable items) - `GtkListView`,
 `GtkGridView` and `GtkColumnView` take a `GtkSelectionModel`, which a bare string list is not, so an unwrapped

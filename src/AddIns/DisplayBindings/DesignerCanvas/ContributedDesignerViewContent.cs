@@ -424,7 +424,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		(name, value) => SetProperty(node.Id, name, value),
 		(name, handler) => SetEvent(node.Id, name, handler),
 		name => ResetProperty(node.Id, name),
-		items => host != null && Mutate(() => host.SetItemsAsync(state.Version, node.Id, items).GetAwaiter().GetResult()) && selection.Find(node.Id) != null,
+		(name, items) => host != null && Mutate(() => host.SetItemsAsync(state.Version, node.Id, items, name).GetAwaiter().GetResult()) && selection.Find(node.Id) != null,
 		handler => NotifyCodeBehind(DesignerCodeBehindChange.EventBound, handler));
 
 	/// <summary>Sets a property; "$id" is the element's identity (a rename), so the renamed element stays selected.</summary>
