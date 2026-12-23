@@ -948,47 +948,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             return;
         }
 
-        OpenTerminalIn(directory);
-    }
-
-    /// <summary>Opens a terminal in <paramref name="directory"/>: the integrated Terminal pad when the Terminal add-in is loaded, else the platform's terminal application.</summary>
-    void OpenTerminalIn(string directory)
-    {
-        if (!WorkspaceTrust.Demand(TrustCapability.LaunchTerminal))
-            return;
-        if (SD.Services.GetService(typeof(ICSharpCode.SharpDevelop.Gui.ITerminalHost)) is ICSharpCode.SharpDevelop.Gui.ITerminalHost integrated)
-        {
-            integrated.OpenTerminalAsync(directory).FireAndForget();
-            return;
-        }
-
-        try
-        {
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-            {
-                try
-                {
-                    // Windows Terminal when installed; the App Execution Alias throws when it is not.
-                    Process.Start(new ProcessStartInfo("wt.exe", "-d \"" + directory + "\"") { UseShellExecute = true });
-                }
-                catch (System.ComponentModel.Win32Exception)
-                {
-                    Process.Start(new ProcessStartInfo("cmd.exe") { WorkingDirectory = directory, UseShellExecute = true });
-                }
-            }
-            else if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
-            {
-                Process.Start(new ProcessStartInfo("open", "-a Terminal \"" + directory + "\"") { UseShellExecute = false });
-            }
-            else
-            {
-                Process.Start(new ProcessStartInfo("x-terminal-emulator") { WorkingDirectory = directory, UseShellExecute = false });
-            }
-        }
-        catch (Exception ex)
-        {
-            ServiceSingleton.GetRequiredService<IMessageService>().ShowException(ex, "Failed to open a terminal.");
-        }
+        ICSharpCode.SharpDevelop.Gui.TerminalOpener.OpenIn(directory);
     }
 
     public async void AddReference(ProjectBrowserNodeContext? node = null)

@@ -17,7 +17,6 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 
@@ -150,7 +149,7 @@ namespace ICSharpCode.SharpDevelop.Commands.TabStrip
 	}
 
 	/// <summary>
-	/// Opens a command prompt at the file's location.
+	/// Opens a terminal at the file's location.
 	/// </summary>
 	[Contribution]
 	public class OpenCommandPromptHere : MainThreadCommand
@@ -171,7 +170,7 @@ namespace ICSharpCode.SharpDevelop.Commands.TabStrip
 				fileName = Path.GetDirectoryName(fileName);
 			else if (!Directory.Exists(fileName))
 				return;
-			Process.Start(new ProcessStartInfo("cmd.exe") { WorkingDirectory = fileName });
+			TerminalOpener.OpenIn(fileName);
 		}
 	}
 }
