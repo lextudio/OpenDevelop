@@ -168,8 +168,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				}
 				watcher.Path = Path.GetDirectoryName(fileName);
 				watcher.Filter = Path.GetFileName(fileName);
+				watchedWriteTimeUtc = GetWriteTimeUtc(fileName); // first: a change right after the start must differ
 				watcher.EnableRaisingEvents = true;
-				watchedWriteTimeUtc = GetWriteTimeUtc(fileName);
 			} catch (PlatformNotSupportedException) {
 				if (watcher != null) {
 					watcher.Dispose();
@@ -197,8 +197,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			}
 		}
 		
-		/// <summary>The file's write time when watching started or a change was last reported; the
-		/// error path compares it to tell whether a change was missed.</summary>
+		/// <summary>The file's write time when watching started or a change was last reported. An event that finds the same time
+		/// is no news; the error path compares it to tell whether a change was missed.</summary>
 		DateTime watchedWriteTimeUtc;
 
 		static DateTime GetWriteTimeUtc(string fileName)
@@ -232,7 +232,11 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		{
 			if (file == null)
 				return;
-			watchedWriteTimeUtc = GetWriteTimeUtc(file.FileName);
+			// macOS also reports what was written shortly before the watcher started, such as the IDE's own save.
+			DateTime writeTimeUtc = GetWriteTimeUtc(file.FileName);
+			if (writeTimeUtc == watchedWriteTimeUtc)
+				return;
+			watchedWriteTimeUtc = writeTimeUtc;
 			LoggingService.Debug("File " + file.FileName + " was changed externally: " + e.ChangeType);
 			if (!wasChangedExternally) {
 				wasChangedExternally = true;

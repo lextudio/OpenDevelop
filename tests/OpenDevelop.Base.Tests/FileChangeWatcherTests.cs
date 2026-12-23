@@ -30,16 +30,7 @@ public sealed class FileChangeWatcherTests : IDisposable
 	{
 		var asked = new List<string>();
 		TestFile? first = null, second = null;
-		var mainWindow = new System.Windows.Window();
-		SD.InitializeForUnitTests();
-		SD.Services.AddService(typeof(IMessageLoop), Activator.CreateInstance(Assembly.Load("OpenDevelop").GetType("ICSharpCode.SharpDevelop.DispatcherMessageLoop", throwOnError: true)!,
-			Dispatcher.CurrentDispatcher, new DispatcherSynchronizationContext())!);
-		SD.Services.AddService(typeof(IWorkbench), Answering<IWorkbench>.Create((name, _) => name switch {
-			"get_MainWindow" => mainWindow,
-			"get_IsActiveWindow" => true,
-			_ => null
-		}));
-		SD.Services.AddService(typeof(IProjectService), Answering<IProjectService>.Create((_, _) => null)); // no solution
+		StartIdeWithAnActiveWindow();
 		SD.Services.AddService(typeof(IMessageService), Answering<IMessageService>.Create((name, arguments) => {
 			if (name != "AskQuestion")
 				return null;
@@ -67,6 +58,64 @@ public sealed class FileChangeWatcherTests : IDisposable
 		Assert.True(second.IsDirty);
 	}
 
+	[UIFact]
+	public void AnEventWithoutANewWriteTimeIsNotAskedAbout()
+	{
+		int asked = 0;
+		var system = new ReportingSource();
+		StartIdeWithAnActiveWindow();
+		SD.Services.AddService(typeof(IFileWatcherSource), system);
+		SD.Services.AddService(typeof(IMessageService), Answering<IMessageService>.Create((name, _) => {
+			if (name == "AskQuestion")
+				asked++;
+			return null;
+		}));
+		var file = new TestFile(Path.Combine(folder, "Saved.txt"));
+		using (new FileChangeWatcher(file)) {
+			system.Report(file.FileName); // late news of what was written before
+			Pump(TimeSpan.FromSeconds(1));
+			Assert.Equal(0, asked);
+
+			File.WriteAllText(file.FileName, "changed");
+			system.Report(file.FileName);
+			for (int i = 0; i < 150 && asked == 0; i++)
+				Pump(TimeSpan.FromMilliseconds(100));
+			system.Report(file.FileName); // the same change once more
+			Pump(TimeSpan.FromSeconds(1));
+			Assert.Equal(1, asked);
+		}
+	}
+
+	static void StartIdeWithAnActiveWindow()
+	{
+		var mainWindow = new System.Windows.Window();
+		SD.InitializeForUnitTests();
+		SD.Services.AddService(typeof(IMessageLoop), Activator.CreateInstance(Assembly.Load("OpenDevelop").GetType("ICSharpCode.SharpDevelop.DispatcherMessageLoop", throwOnError: true)!,
+			Dispatcher.CurrentDispatcher, new DispatcherSynchronizationContext())!);
+		SD.Services.AddService(typeof(IWorkbench), Answering<IWorkbench>.Create((name, _) => name switch {
+			"get_MainWindow" => mainWindow,
+			"get_IsActiveWindow" => true,
+			_ => null
+		}));
+		SD.Services.AddService(typeof(IProjectService), Answering<IProjectService>.Create((_, _) => null)); // no solution
+	}
+
+	sealed class ReportingSource : IFileWatcherSource
+	{
+		Watcher? watcher;
+
+		public IFileWatcher CreateWatcher() => watcher = new Watcher();
+		public void Report(string fileName) => watcher!.Report(fileName);
+
+		/// <summary>The system's watcher that is never started, so that only <see cref="Report"/> raises events.</summary>
+		sealed class Watcher : FileSystemWatcher, IFileWatcher
+		{
+			bool IFileWatcher.EnableRaisingEvents { get; set; }
+			public void Report(string fileName)
+				=> OnChanged(new FileSystemEventArgs(WatcherChangeTypes.Changed, System.IO.Path.GetDirectoryName(fileName)!, System.IO.Path.GetFileName(fileName)));
+		}
+	}
+
 	static void Pump(TimeSpan time)
 	{
 		var frame = new DispatcherFrame();
@@ -81,6 +130,7 @@ public sealed class FileChangeWatcherTests : IDisposable
 		public TestFile(string path)
 		{
 			File.WriteAllText(path, "original");
+			File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddMinutes(-1)); // a clock tick can be longer than the time to the next write
 			FileName = ICSharpCode.Core.FileName.Create(path);
 			IsDirty = true;
 		}
