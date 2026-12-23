@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using ICSharpCode.SharpDevelop;
@@ -106,5 +108,98 @@ public class ProcessRunnerTests
 		runner.Kill();
 		await runner.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
 		Assert.NotEqual(0, runner.ExitCode);
+	}
+
+	/// <summary>A program that is no process: it answers what it was started with and ends when it is told to.</summary>
+	sealed class Page : IProgramProcessStarter, IProgramProcess
+	{
+		readonly TaskCompletionSource<int> exit = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		public ProgramProcessStart? Started;
+		public IProgramProcess Start(ProgramProcessStart start)
+		{
+			Started = start;
+			StandardOutput = new MemoryStream(Encoding.UTF8.GetBytes(string.Join("|", start.Arguments)));
+			return this;
+		}
+		public int? ProcessId => null;
+		public Stream? StandardInput => null;
+		public Stream? StandardOutput { get; private set; }
+		public Stream? StandardError => null;
+		public Task<int> Exit => exit.Task;
+		public bool WaitForExit(int millisecondsTimeout) => exit.Task.Wait(millisecondsTimeout);
+		public void Kill(bool entireProcessTree) => End(137);
+		public void End(int code) => exit.TrySetResult(code);
+		public void Dispose() { }
+	}
+
+	[Fact]
+	public async Task AStarter_ReplacesTheProcess()
+	{
+		var page = new Page();
+		using var runner = new ProcessRunner(page) { WorkingDirectory = "/work", RedirectStandardOutputAndErrorToSingleStream = true };
+		runner.EnvironmentVariables.Clear();
+		runner.EnvironmentVariables["OD_ONLY"] = "value";
+		runner.Start("some program", "two words", "", "plain");
+
+		Assert.Equal("some program", page.Started!.Executable);
+		Assert.Equal(new[] { "two words", "", "plain" }, page.Started.Arguments);
+		Assert.Equal("/work", page.Started.WorkingDirectory);
+		Assert.Equal(new[] { KeyValuePair.Create("OD_ONLY", "value") }, page.Started.Environment);
+		Assert.Equal(ProgramOutput.Combined, page.Started.Output);
+		Assert.Equal("two words||plain", await runner.OpenStandardOutputReader().ReadToEndAsync(TestContext.Current.CancellationToken));
+		Assert.Same(runner.StandardOutput, runner.StandardError);
+
+		Assert.False(runner.HasExited);
+		page.End(5);
+		await runner.WaitForExitAsync();
+		Assert.Equal(5, runner.ExitCode);
+	}
+
+	[Theory]
+	[InlineData(false, false, ProgramOutput.None)]
+	[InlineData(true, false, ProgramOutput.OutputOnly)]
+	[InlineData(false, true, ProgramOutput.ErrorOnly)]
+	[InlineData(true, true, ProgramOutput.Separate)]
+	public void TheStarter_IsAskedForTheStreamsThatAreRead(bool output, bool error, ProgramOutput expected)
+	{
+		var page = new Page();
+		using var runner = new ProcessRunner(page) { RedirectStandardOutput = output, RedirectStandardError = error };
+		runner.Start("program");
+		Assert.Equal(expected, page.Started!.Output);
+		Assert.Null(page.Started.Environment); // that of the IDE, untouched
+	}
+
+	[Fact]
+	public async Task AChildProcess_ReadsItsInput_AndIsEndedWithItsChildren()
+	{
+		Assert.SkipWhen(windows, "needs a Unix shell");
+		using var program = ChildProcessStarter.Instance.Start(new ProgramProcessStart {
+			Executable = "/bin/sh",
+			Arguments = new[] { "-c", "read name; sleep 60 & echo \"$name $!\"; wait" },
+			RedirectInput = true,
+			Output = ProgramOutput.OutputOnly,
+		});
+		Assert.NotNull(program.ProcessId);
+		Assert.Null(program.StandardError);
+		program.StandardInput!.Write("Lex\n"u8);
+		program.StandardInput.Flush();
+		using var reader = new StreamReader(program.StandardOutput!);
+		string[] answer = (await reader.ReadLineAsync(TestContext.Current.CancellationToken))!.Split(' ');
+		Assert.Equal("Lex", answer[0]);
+		using var child = Process.GetProcessById(int.Parse(answer[1]));
+
+		Assert.False(program.WaitForExit(0));
+		program.Kill(entireProcessTree: true);
+		Assert.True(program.WaitForExit(10000));
+		Assert.True(program.Exit.IsCompletedSuccessfully);
+		Assert.NotEqual(0, await program.Exit);
+		Assert.True(child.WaitForExit(10000), "What the program had started is still running.");
+	}
+
+	[Fact]
+	public void AProgramThatDoesNotExist_ThrowsAsBefore()
+	{
+		using var runner = new ProcessRunner { RedirectStandardOutputAndErrorToSingleStream = true };
+		Assert.Throws<System.ComponentModel.Win32Exception>(() => runner.Start("no-such-program-od"));
 	}
 }

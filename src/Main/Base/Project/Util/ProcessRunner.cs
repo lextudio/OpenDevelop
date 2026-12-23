@@ -20,7 +20,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -29,7 +28,6 @@ using System.Threading;
 
 using System.Threading.Tasks;
 using ICSharpCode.Core;
-using Microsoft.Win32.SafeHandles;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Util;
 using ICSharpCode.SharpDevelop.Workbench;
@@ -73,7 +71,7 @@ namespace ICSharpCode.SharpDevelop
 	
 	/// <summary>
 	/// Class for starting external processes.
-	/// Very similar to System.Diagnostics.Process, but supports binary stdout/stderr (not only text),
+	/// Very similar to <see cref="System.Diagnostics.Process"/>, but supports binary stdout/stderr (not only text),
 	/// and allows using the same pipe for both stdout and stderr.
 	/// 
 	/// Also, implements an interface to support mocking in unit tests.
@@ -316,8 +314,17 @@ namespace ICSharpCode.SharpDevelop
 		
 	#region Start
 	bool wasStarted;
-	Process process;
-	
+	readonly IProgramProcessStarter starter;
+	IProgramProcess process;
+
+	public ProcessRunner() { }
+
+	/// <param name="starter">Starts this program instead of the IDE's starter.</param>
+	public ProcessRunner(IProgramProcessStarter starter)
+	{
+		this.starter = starter;
+	}
+
 	public void Start(string program, params string[] arguments)
 		{
 			StringBuilder commandLine = new StringBuilder();
@@ -340,74 +347,49 @@ namespace ICSharpCode.SharpDevelop
 			}
 		}
 		
-		/// <summary>
-		/// Starts the process through <see cref="Process"/> on every platform. A handle of our own pipe must never be
-		/// inheritable while some other process may start: that process would inherit it, and the reader would wait for the
-		/// end of the output until that unrelated process ended too. <see cref="Process"/> makes the handles inheritable
-		/// only inside the lock that all its starts share, so nothing else started here can pick them up.
-		/// </summary>
+		/// <summary>Starts the program through the <see cref="IProgramProcessStarter"/>, by default as a child process.</summary>
 		protected virtual void DoStart(string commandLine)
 		{
 			this.CommandLine = commandLine;
 
-			var startInfo = new ProcessStartInfo {
-				UseShellExecute = false,
-				// A GUI process has no console to share, so a console program gets a window of its own without this flag.
+			var (executable, arguments, windowsArguments) = SplitCommand(commandLine);
+			process = (starter ?? ChildProcessStarter.Current).Start(new ProgramProcessStart {
+				Executable = executable,
+				Arguments = arguments,
+				WindowsArguments = windowsArguments,
 				CreateNoWindow = (this.CreationFlags & ProcessCreationFlags.CreateNoWindow) == ProcessCreationFlags.CreateNoWindow,
 				WorkingDirectory = this.WorkingDirectory,
-			};
-			SetCommand(startInfo, commandLine);
-			if (environmentVariables != null) {
-				// The dictionary is the whole environment, so a variable the caller removed stays removed.
-				startInfo.Environment.Clear();
-				foreach (var pair in environmentVariables)
-					startInfo.Environment[pair.Key] = pair.Value;
-			}
-
-			if (!RedirectStandardOutputAndErrorToSingleStream) {
-				startInfo.RedirectStandardOutput = this.RedirectStandardOutput;
-				startInfo.RedirectStandardError = this.RedirectStandardError;
-				process = Process.Start(startInfo);
-				if (RedirectStandardOutput)
-					standardOutput = process.StandardOutput.BaseStream;
-				if (RedirectStandardError)
-					standardError = process.StandardError.BaseStream;
-			} else {
-				SafeFileHandle.CreateAnonymousPipe(out SafeFileHandle read, out SafeFileHandle write);
-				try {
-					startInfo.StandardOutputHandle = write;
-					startInfo.StandardErrorHandle = write;
-					process = Process.Start(startInfo);
-				} catch {
-					read.Dispose();
-					throw;
-				} finally {
-					// The process has its own copies; the reader sees the end only when ours is closed too.
-					write.Dispose();
-				}
-				standardOutput = standardError = new FileStream(read, FileAccess.Read);
-			}
+				Environment = environmentVariables,
+				Output = RedirectStandardOutputAndErrorToSingleStream ? ProgramOutput.Combined
+					: RedirectStandardOutput ? (RedirectStandardError ? ProgramOutput.Separate : ProgramOutput.OutputOnly)
+					: RedirectStandardError ? ProgramOutput.ErrorOnly : ProgramOutput.None,
+			});
+			standardOutput = process.StandardOutput;
+			standardError = RedirectStandardOutputAndErrorToSingleStream ? standardOutput : process.StandardError;
 			wasStarted = true;
 		}
 
-		static void SetCommand(ProcessStartInfo startInfo, string commandLine)
+		static (string executable, string[] arguments, string windowsArguments) SplitCommand(string commandLine)
 		{
+			string executable, windowsArguments = null;
+			string[] arguments;
 			if (IsWindowsPlatform) {
 				// A Windows program parses its command line itself, so it gets the text as it was given.
 				string text = commandLine.TrimStart();
 				int end = text.StartsWith('"') ? text.IndexOf('"', 1) : text.IndexOfAny(new[] { ' ', '\t' }) - 1;
 				if (end < 0)
 					end = text.Length - 1;
-				startInfo.FileName = text.Substring(0, end + 1).Trim('"');
-				startInfo.Arguments = text.Substring(end + 1).TrimStart();
+				executable = text.Substring(0, end + 1).Trim('"');
+				windowsArguments = text.Substring(end + 1).TrimStart();
+				arguments = CommandLineToArgumentArray(commandLine).Skip(1).ToArray();
 			} else {
 				string[] args = CommandLineToArgumentArray(commandLine);
-				startInfo.FileName = args.FirstOrDefault();
-				foreach (string argument in args.Skip(1))
-					startInfo.ArgumentList.Add(argument);
+				executable = args.FirstOrDefault();
+				arguments = args.Skip(1).ToArray();
 			}
-			if (string.IsNullOrEmpty(startInfo.FileName))
+			if (string.IsNullOrEmpty(executable))
 				throw new InvalidOperationException("No program specified");
+			return (executable, arguments, windowsArguments);
 		}
 		#endregion
 		
@@ -442,7 +424,7 @@ namespace ICSharpCode.SharpDevelop
 		{
 			if (!wasStarted)
 				throw new InvalidOperationException("Process was not started");
-			process.Kill();
+			process.Kill(entireProcessTree: false);
 		}
 		#endregion
 		
@@ -462,7 +444,7 @@ namespace ICSharpCode.SharpDevelop
 			if (!wasStarted)
 				throw new InvalidOperationException("Process was not yet started");
 			if (process.WaitForExit(millisecondsTimeout)) {
-				exitCode = process.ExitCode;
+				exitCode = process.Exit.GetAwaiter().GetResult();
 				hasExited = true;
 			}
 			return hasExited;
@@ -479,8 +461,7 @@ namespace ICSharpCode.SharpDevelop
 				return;
 			if (!wasStarted)
 				throw new InvalidOperationException("Process was not yet started");
-			await process.WaitForExitAsync().ConfigureAwait(false);
-			exitCode = process.ExitCode;
+			exitCode = await process.Exit.ConfigureAwait(false);
 			hasExited = true;
 		}
 		#endregion
