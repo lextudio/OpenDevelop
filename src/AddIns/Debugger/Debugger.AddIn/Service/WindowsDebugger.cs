@@ -1445,6 +1445,8 @@ namespace ICSharpCode.SharpDevelop.Services
 					var output = project.OutputAssemblyFullPath?.ToString();
 					if (string.IsNullOrEmpty(output))
 						continue;
+					// The output of a program is its executable; the assembly is beside it.
+					output = HotReloadLaunchBaseline.ManagedModuleFor(output) ?? output;
 					if (string.Equals(Path.GetFullPath(output), Path.GetFullPath(modulePath), StringComparison.OrdinalIgnoreCase))
 						return (project, modulePath);
 				}
