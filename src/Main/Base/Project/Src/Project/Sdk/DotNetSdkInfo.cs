@@ -11,6 +11,19 @@ namespace ICSharpCode.SharpDevelop.Project.Sdk
 	}
 
 	/// <summary>
+	/// The .NET SDK that comes with an IDE without a native "dotnet", as in a browser. The program that starts the IDE registers it with
+	/// <c>SD.Services.AddService(typeof(BundledDotNetSdk), ...)</c> before the first project is opened. It is then the SDK this session
+	/// started with, needs no "dotnet" file, and counts as fitting this process, so its files must be portable or built for it.
+	/// </summary>
+	public sealed class BundledDotNetSdk
+	{
+		public BundledDotNetSdk(string rootPath) => RootPath = rootPath ?? throw new System.ArgumentNullException(nameof(rootPath));
+
+		/// <summary>The folder with "sdk/", like <see cref="DotNetSdkInfo.RootPath"/>.</summary>
+		public string RootPath { get; }
+	}
+
+	/// <summary>
 	/// One discovered ".NET SDK root" - a DOTNET_ROOT-style folder containing a "dotnet" host
 	/// executable and an "sdk/" subfolder with one or more installed SDK versions.
 	/// </summary>
@@ -42,6 +55,7 @@ namespace ICSharpCode.SharpDevelop.Project.Sdk
 		/// the OS loader outright ("Format of the executable (.exe) or library (.dll) is invalid"),
 		/// so any in-process consumer (this IDE's own embedded MSBuild engine) must only ever pick
 		/// an SDK whose Architecture matches <see cref="RuntimeInformation.ProcessArchitecture"/>.
+		/// A registered <see cref="BundledDotNetSdk"/> always has this process's architecture.
 		/// </summary>
 		public Architecture? Architecture { get; set; }
 	}

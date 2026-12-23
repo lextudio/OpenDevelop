@@ -72,6 +72,23 @@ public class DotNetSdkServiceTests : IDisposable
 	}
 
 	[Fact]
+	public void ARegisteredBundledSdk_NeedsNoDotnetExecutable()
+	{
+		using var root = new TemporaryDirectory();
+		Directory.CreateDirectory(System.IO.Path.Combine(root.Path, "sdk", "11.0.101"));
+		Assert.False(DotNetSdkService.TryDescribeCustomRoot(root.Path, out _, out _));
+
+		SD.Services.AddService(typeof(BundledDotNetSdk), new BundledDotNetSdk(root.Path));
+
+		var sdk = DotNetSdkService.ResolveStartupSdkForInProcessHosting();
+		Assert.NotNull(sdk);
+		Assert.Equal((root.Path, "11.0.101", RuntimeInformation.ProcessArchitecture), (sdk.RootPath, sdk.HighestSdkVersion, sdk.Architecture));
+		Assert.Equal(root.Path, DotNetSdkService.ResolveEffectiveSdk()?.RootPath);
+		var discovered = DotNetSdkService.DiscoverSdks([]).First();
+		Assert.Equal((root.Path, DotNetSdkOrigin.Bundled), (discovered.RootPath, discovered.Origin));
+	}
+
+	[Fact]
 	public void TryDescribeCustomRoot_ReturnsHighestStableSdk()
 	{
 		using var root = new TemporaryDirectory();

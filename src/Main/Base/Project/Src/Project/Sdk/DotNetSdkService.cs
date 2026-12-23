@@ -39,6 +39,11 @@ namespace ICSharpCode.SharpDevelop.Project.Sdk
 		// select another installation because it happens to rank higher on this machine.
 		static readonly string StartupSdkRootPath = ResolveStartupSdkRoot();
 
+		/// <summary>The root of the registered <see cref="BundledDotNetSdk"/>, or the one captured when the IDE started.</summary>
+		static string SessionSdkRootPath => SD.GetService<BundledDotNetSdk>()?.RootPath ?? StartupSdkRootPath;
+
+		static bool IsBundledRoot(string rootPath) => SD.GetService<BundledDotNetSdk>() is { } bundled && SameRoot(bundled.RootPath, rootPath);
+
 		static string ResolveStartupSdkRoot()
 		{
 			// RuntimeEnvironment identifies the runtime which actually loaded this process, including
@@ -108,7 +113,7 @@ namespace ICSharpCode.SharpDevelop.Project.Sdk
 				error = $"The folder does not exist:\n{rootPath}";
 				return false;
 			}
-			if (!File.Exists(Path.Combine(normalized, DotnetExeFileName))) {
+			if (!File.Exists(Path.Combine(normalized, DotnetExeFileName)) && !IsBundledRoot(normalized)) {
 				error = $"The selected folder is not a .NET SDK root because it does not contain the dotnet executable:\n{normalized}";
 				return false;
 			}
@@ -187,6 +192,8 @@ namespace ICSharpCode.SharpDevelop.Project.Sdk
 				if (info != null)
 					results.Add(info);
 			}
+
+			TryAdd(SD.GetService<BundledDotNetSdk>()?.RootPath, "OpenDevelop Bundled SDK", DotNetSdkOrigin.Bundled);
 
 			// Bundled: the SDK this OpenDevelop process itself is running under (launch.sh sets
 			// DOTNET_ROOT before "dotnet run" starts the app), so it's always discoverable even
@@ -297,7 +304,7 @@ namespace ICSharpCode.SharpDevelop.Project.Sdk
 
 		/// <summary>
 		/// Describes one SDK root for discovery. Returns null when the folder is not a root (no
-		/// "dotnet" host or no "sdk" folder) or holds no version this <paramref name="origin"/> may
+		/// "dotnet" host, unless it is the registered <see cref="BundledDotNetSdk"/>, or no "sdk" folder) or holds no version this <paramref name="origin"/> may
 		/// use. Automatic origins keep only
 		/// <see cref="HighestAutomaticallyDiscoveredSdkMajor"/> and older; a Custom root (added
 		/// under Tools &gt; Options &gt; .NET SDK) keeps every installed version, including
@@ -307,7 +314,8 @@ namespace ICSharpCode.SharpDevelop.Project.Sdk
 		{
 			string dotnetExe = Path.Combine(rootPath, DotnetExeFileName);
 			string sdkDir = Path.Combine(rootPath, "sdk");
-			if (!File.Exists(dotnetExe) || !Directory.Exists(sdkDir))
+			bool bundled = IsBundledRoot(rootPath);
+			if (!bundled && !File.Exists(dotnetExe) || !Directory.Exists(sdkDir))
 				return null;
 
 			// Order by numeric version (stable releases only, like ResolveEffectiveSdk's version
@@ -345,7 +353,7 @@ namespace ICSharpCode.SharpDevelop.Project.Sdk
 				PreviewSdkVersions = previews,
 				HighestSdkVersion = highest,
 				Origin = origin,
-				Architecture = DetectHostArchitecture(dotnetExe)
+				Architecture = bundled ? RuntimeInformation.ProcessArchitecture : DetectHostArchitecture(dotnetExe)
 			};
 		}
 
@@ -503,7 +511,7 @@ namespace ICSharpCode.SharpDevelop.Project.Sdk
 			// Do not turn a missing/invalid Options selection into a machine-wide search: that makes
 			// builds non-deterministic and can splice a task host from a different SDK into this IDE.
 			// The only fallback is the root captured at IDE startup for this session.
-			string root = string.IsNullOrWhiteSpace(selected) ? StartupSdkRootPath : selected;
+			string root = string.IsNullOrWhiteSpace(selected) ? SessionSdkRootPath : selected;
 			return TryDescribeCustomRoot(root, out var sdk, out _) && IsSupportedSdk(sdk) ? sdk : null;
 		}
 
@@ -586,7 +594,7 @@ namespace ICSharpCode.SharpDevelop.Project.Sdk
 		/// </summary>
 		public static DotNetSdkInfo ResolveStartupSdkForInProcessHosting()
 		{
-			if (!TryDescribeCustomRoot(StartupSdkRootPath, out var sdk, out _)
+			if (!TryDescribeCustomRoot(SessionSdkRootPath, out var sdk, out _)
 				|| !IsSupportedSdk(sdk)
 				|| sdk.Architecture != RuntimeInformation.ProcessArchitecture)
 				return null;
