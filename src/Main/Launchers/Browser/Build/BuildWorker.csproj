@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <!-- MSBuild for a web worker, on the multithreaded runtime: its threads wait for each other. MSBuild itself is in sdk.tar. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0-browser</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <WasmEnableThreads>true</WasmEnableThreads>
+    <!-- MSBuild, its tasks and the compilers come at run time and may use every part of the framework. -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <CompressionEnabled>false</CompressionEnabled>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Otherwise the .NET SDK warns of the language of every satellite assembly in a package. -->
+    <PredefinedCulturesOnly>false</PredefinedCulturesOnly>
+    <EventSourceSupport>false</EventSourceSupport>
+    <!-- The texts of exceptions are part of a build's output. -->
+    <UseSystemResourceKeys>false</UseSystemResourceKeys>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs;../Port/RunMessage.cs" />
+  </ItemGroup>
+  <Import Project="../Runtime.targets" />
+</Project>

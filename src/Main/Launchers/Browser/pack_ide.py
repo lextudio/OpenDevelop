@@ -15,7 +15,7 @@ BROWSER = os.path.dirname(os.path.abspath(__file__))
 LAUNCHERS = os.path.dirname(BROWSER)
 REPOSITORY = os.path.dirname(os.path.dirname(os.path.dirname(LAUNCHERS)))
 sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.join(LAUNCHERS, "Shared"))
+sys.path.insert(1, os.path.join(LAUNCHERS, "Shared"))
 import archive  # noqa: E402
 import il_only  # noqa: E402
 import stage_ide  # noqa: E402
@@ -49,7 +49,7 @@ def main(output, source):
     # Before the Patcher, which would keep the desktop's precompiled code of what it changes.
     print(il_only.strip_folder(ide), "assemblies made IL only", flush=True)
     shutil.copy2(services, ide)
-    result = subprocess.run([os.environ.get("DOTNET", "dotnet"), patcher, ide, services, os.path.join(BROWSER, "Patcher/blocking-calls.txt")])
+    result = subprocess.run([os.environ.get("DOTNET", "dotnet"), patcher, "ide", ide, services, os.path.join(BROWSER, "Patcher/blocking-calls.txt")])
     if result.returncode != 0:
         sys.exit("The IDE's assemblies were not changed.")
     # After the Patcher, which follows references to them.
@@ -58,9 +58,7 @@ def main(output, source):
             os.remove(os.path.join(ide, name))
     for path in IN_THE_PAGE:
         os.remove(existing(os.path.join(ide, path), "is the Terminal add-in built?"))
-    os.remove(os.path.join(ide, ".staged"))
     size, saved = archive.pack(ide, output)
-    open(os.path.join(ide, ".staged"), "w").close()
     print(f"{output}: {size >> 20} MB, and {saved >> 20} MB as links")
 
 

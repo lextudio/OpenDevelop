@@ -1,0 +1,24 @@
+<Project>
+  <!-- Imported before Microsoft.Common.props of every project (the packed SDK's Current/Imports/Microsoft.Common.props/ImportBefore). -->
+  <!-- The first UsingTask of a name wins: the compilers without a process. -->
+  <UsingTask TaskName="Csc" AssemblyFile="$(MSBuildExtensionsPath)Roslyn/InProcessCsc.dll" />
+  <UsingTask TaskName="Microsoft.CodeAnalysis.BuildTasks.Csc" AssemblyFile="$(MSBuildExtensionsPath)Roslyn/InProcessCsc.dll" />
+  <UsingTask TaskName="Vbc" AssemblyFile="$(MSBuildExtensionsPath)Roslyn/InProcessCsc.dll" />
+  <UsingTask TaskName="Microsoft.CodeAnalysis.BuildTasks.Vbc" AssemblyFile="$(MSBuildExtensionsPath)Roslyn/InProcessCsc.dll" />
+  <UsingTask TaskName="Fsc" AssemblyFile="$(MSBuildExtensionsPath)FSharp/InProcessFsc.dll" />
+  <PropertyGroup>
+    <UseSharedCompilation>false</UseSharedCompilation>
+    <UseAppHost>false</UseAppHost>
+    <!-- A runtime without culture data writes zh-Hans as zh-HANS, and the .NET SDK warns of it for FSharp.Core's translations. -->
+    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);NETSDK1187</MSBuildWarningsAsMessages>
+    <!-- The packs of ASP.NET and Windows Desktop are not here; only a project that names them needs them. -->
+    <DisableTransitiveFrameworkReferenceDownloads>true</DisableTransitiveFrameworkReferenceDownloads>
+  </PropertyGroup>
+  <!-- The IDE starts a program through its launcher (Demo beside Demo.dll), and looks for the file. This one stands for it; the page runs Demo.dll. -->
+  <Target Name="WritePageLauncher" AfterTargets="CopyFilesToOutputDirectory" Condition="'$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe'">
+    <WriteLinesToFile File="$(OutDir)$(AssemblyName)" Lines="$(AssemblyName).dll runs in a web page" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <FileWrites Include="$(OutDir)$(AssemblyName)" />
+    </ItemGroup>
+  </Target>
+</Project>

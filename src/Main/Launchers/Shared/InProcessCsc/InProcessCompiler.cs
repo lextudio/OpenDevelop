@@ -22,8 +22,9 @@ static class InProcessCompiler
 		} finally {
 			Console.SetOut(console);
 			File.Delete(response);
-			// Empty lines too: Vbc reads a message that spans several.
-			foreach (string line in output.ToString().Split('\n'))
+			// Empty lines between others too: Vbc reads a message that spans several.
+			string text = output.ToString().TrimEnd('\r', '\n');
+			foreach (string line in text.Length > 0 ? text.Split('\n') : [])
 				log(line.TrimEnd('\r'));
 		}
 	}

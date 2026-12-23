@@ -14,7 +14,7 @@
     <IdeFolder>$(MSBuildThisFileDirectory)../../../SharpDevelop/bin/$(IdeConfiguration)/net11.0-windows/</IdeFolder>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../Port/PortStream.cs" />
+    <Compile Include="../Port/*.cs" />
     <Reference Include="$(IdeFolder)OpenDevelop.dll;$(IdeFolder)OpenDevelop.Extensibility*.dll" Private="false" />
     <Reference Include="$(IdeFolder)ICSharpCode.SharpDevelop.dll;$(IdeFolder)ICSharpCode.Core.dll;$(IdeFolder)ICSharpCode.Designer.Remote.dll" Private="false" />
     <Reference Include="$(IdeFolder)WindowsBase.dll;$(IdeFolder)PresentationCore.dll;$(IdeFolder)PresentationFramework.dll;$(IdeFolder)System.Xaml.dll;$(IdeFolder)OpenAvalon.Abstractions.dll" Private="false" />

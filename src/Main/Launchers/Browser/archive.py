@@ -2,9 +2,22 @@
 unpacks it."""
 import hashlib
 import os
+import shutil
+import sys
 import tarfile
 
 LONGEST_LINK = 100  # characters of a link's target
+MARKER = ".staged"  # in a folder that a script filled and may replace
+
+
+def clear(folder):
+    """Makes an empty folder. One that no script made is left alone."""
+    marker = os.path.join(folder, MARKER)
+    if os.path.isdir(folder) and os.listdir(folder) and not os.path.exists(marker):
+        sys.exit(f"{folder} is not a folder of this script; it is not replaced.")
+    shutil.rmtree(folder, ignore_errors=True)
+    os.makedirs(folder)
+    open(marker, "w").close()
 
 
 def pack(folder, archive):
@@ -14,6 +27,7 @@ def pack(folder, archive):
         relative = os.path.relpath(root, folder)
         folders += [os.path.normpath(os.path.join(relative, name)) for name in names]
         files += [os.path.normpath(os.path.join(relative, name)) for name in contents]
+    files = [name for name in files if name != MARKER]
     first, saved = {}, 0
     new = archive + ".new"  # never half an archive
     with tarfile.open(new, "w", format=tarfile.USTAR_FORMAT) as tar:

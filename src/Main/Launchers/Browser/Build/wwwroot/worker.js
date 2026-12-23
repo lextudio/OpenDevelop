@@ -1,0 +1,63 @@
+// The web worker of builds and programs. Page/wwwroot/build.js starts it, sends { sdk } once (the shared memory of sdk.tar; not with ?program, as
+// a program needs none) and then runs, { id, folder, args, env, files }. It gets lines for its log (text), or { id, kind, text, files }: kind is
+// a RunMessage, and files come with the exit code.
+import { applyChanges, remember, takeChanges } from '../changes.js';
+import { SdkFolder, writeArchive } from '../filesystem.js';
+
+for (const kind of ['log', 'info', 'warn', 'error', 'debug'])
+	console[kind] = (...values) => postMessage('[MSBuild] ' + values.join(' '));
+addEventListener('unhandledrejection', e => console.error('ended: ' + (e.reason?.stack ?? e.reason)));
+addEventListener('error', e => console.error('error: ' + e.message));
+
+/** RunMessage */
+const Ready = 0, Exit = 3;
+
+// Messages that come before .NET runs wait.
+const early = [];
+let receive = message => early.push(message);
+const sdk = Promise.withResolvers();
+addEventListener('message', e => {
+	if (e.data?.sdk)
+		sdk.resolve(e.data.sdk);
+	else
+		receive(e.data);
+});
+
+// .NET takes a worker for one of its own threads, and its switch for this case (dotnetSidecar) fails: tell it that this is a window.
+globalThis.importScripts = globalThis.WorkerGlobalScope = undefined;
+globalThis.window = globalThis;
+const { dotnet } = await import('./_framework/dotnet.js');
+const { getAssemblyExports, setModuleImports, runMain } = await dotnet
+	// All threads are there from the start: a thread that waits for another one would keep the browser from starting it.
+	.withConfig({ pthreadPoolInitialSize: 64, pthreadPoolUnusedSize: 0, exitOnUnhandledError: true })
+	// .NET 11.0.1 compiles hot interpreted code to WebAssembly and patches it while other threads run it ("Failed to patch opcode"), and some
+	// builds die of that.
+	.withRuntimeOptions(['--no-jiterpreter-traces-enabled'])
+	.withModuleConfig({
+		onAbort: reason => postMessage({ kind: 'ended', text: String(reason) }),
+		onExit: code => postMessage({ kind: 'ended', text: 'exit ' + code }),
+	})
+	.create();
+
+if (!new URLSearchParams(location.search).has('program'))
+	writeArchive(SdkFolder, new Uint8Array(await sdk.promise));
+
+const known = new Map();
+// NuGet's cache of downloads stays here.
+const isForPage = path => !path.startsWith('/home/.local/');
+setModuleImports('worker', {
+	answer(id, kind, text) {
+		if (kind === Ready)
+			remember(known, isForPage);
+		postMessage({ id, kind, text, files: kind === Exit ? takeChanges(known, isForPage) : undefined });
+	},
+});
+const { Worker } = await getAssemblyExports('BuildWorker.dll');
+receive = async ({ id, folder, args, env, files }) => {
+	applyChanges(files, known);
+	await Worker.Run(id, folder, args, env);
+};
+const running = runMain();
+for (const message of early.splice(0))
+	receive(message);
+await running;

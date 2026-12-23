@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- For the packed .NET SDK, like ../../../Shared/InProcessCsc. It is compiled against the SDK that builds it, which has to be the packed one. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>OpenDevelop.Launchers.Build</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(MSBuildToolsPath)/Microsoft.Build.Framework.dll;$(MSBuildToolsPath)/Microsoft.Build.Utilities.Core.dll" Private="false" />
+    <Reference Include="$(MSBuildToolsPath)/FSharp/FSharp.Build.dll;$(MSBuildToolsPath)/FSharp/FSharp.Core.dll;$(MSBuildToolsPath)/FSharp/FSharp.Compiler.Service.dll" Private="false" />
+  </ItemGroup>
+</Project>

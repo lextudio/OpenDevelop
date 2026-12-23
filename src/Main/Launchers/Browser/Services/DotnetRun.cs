@@ -1,19 +1,5 @@
 namespace OpenDevelop.Launchers.Browser;
 
-/// <summary>What a worker tells about a run. The numbers are those of the worker's messages.</summary>
-enum RunMessage
-{
-	Output = 1,
-	Error = 2,
-	/// <summary>The text is the exit code.</summary>
-	Exit = 3,
-	ReadsLine = 4,
-	ReadsKey = 5,
-	/// <summary>Of the program that a debug adapter runs; <see cref="Output"/> is the adapter's own then.</summary>
-	ProgramOutput = 6,
-	ProgramError = 7,
-}
-
 /// <summary>One run of `dotnet` in a worker of the page: a build, the debug adapter or a program of the user.</summary>
 sealed class DotnetRun
 {

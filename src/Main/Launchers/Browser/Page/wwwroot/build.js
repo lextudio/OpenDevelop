@@ -1,47 +1,17 @@
 // `dotnet` in workers, for Dotnet.cs. One worker runs MSBuild, one command after the other; every program and the debugger get a worker of
 // their own. A worker has a file system of its own, so what changed goes along with each run and comes back at its end.
-import { deleteFile, fs, modified, stampOf, walk, writeFile } from './filesystem.js';
+import { applyChanges, remember, takeChanges } from './changes.js';
 
-/** What a worker sends, and what the IDE gets; RunMessage in DotnetRun.cs has the others. */
+/** What a worker sends, and what the IDE gets; Port/RunMessage.cs has the others. */
 const Ready = 0, ErrorText = 2, Exit = 3;
 /** Every build leaves a thread or two behind, and a worker has 64. */
 const RunsOfAWorker = 20;
+const MostStarts = 5;
 
 let sdk = null;
 /** The IDE's own files, which no build needs: path -> stamp. */
 const baseline = new Map();
 let listen = null;
-
-/** Takes what changed since `known` (path -> stamp) was brought up to date: [path, bytes or null, time]. */
-function takeChanges(known) {
-	const changes = [], seen = new Set();
-	walk((path, node) => {
-		seen.add(path);
-		const stamp = stampOf(node);
-		if (known.get(path) === stamp)
-			return;
-		known.set(path, stamp);
-		changes.push([path, fs().readFile(path), modified(node)]);
-	});
-	for (const path of [...known.keys()]) {
-		if (!seen.has(path)) {
-			known.delete(path);
-			changes.push([path, null]);
-		}
-	}
-	return changes;
-}
-
-function applyChanges(changes, known) {
-	for (const [path, bytes, time] of changes) {
-		if (bytes) {
-			known.set(path, writeFile(path, bytes, time));
-		} else {
-			deleteFile(path);
-			known.delete(path);
-		}
-	}
-}
 
 /** Sends a run with the files it needs. The copies move to the worker. */
 function postRun(worker, run, known) {
@@ -56,16 +26,15 @@ const queue = [];
 let msbuild = null;
 /** The run that the worker does now. */
 let current = null;
+/** Workers in a row that ended before they were ready. */
+let failedStarts = 0;
 
 function startMSBuild() {
-	const started = msbuild = { worker: new Worker('build/worker.js?shared', { type: 'module', name: 'MSBuild' }), known: new Map(baseline), isReady: false, runs: 0 };
+	const started = msbuild = { worker: new Worker('build/worker.js', { type: 'module', name: 'MSBuild' }), known: new Map(baseline), isReady: false, runs: 0 };
 	started.worker.postMessage({ sdk });
 	started.worker.onerror = e => {
-		console.error('[MSBuild] ' + (e.message ?? 'did not load'));
-		if (msbuild === started) {
-			stopMSBuild();
-			endCurrent(1);
-		}
+		if (msbuild === started)
+			restartMSBuild(e.message ?? 'it did not load');
 	};
 	started.worker.onmessage = ({ data }) => {
 		if (msbuild === started)
@@ -80,6 +49,7 @@ function receiveFromMSBuild(message) {
 		restartMSBuild(message.text);
 	} else if (message.kind === Ready) {
 		msbuild.isReady = true;
+		failedStarts = 0;
 		startNext();
 	} else if (message.kind === Exit) {
 		applyChanges(message.files, msbuild.known);
@@ -89,11 +59,21 @@ function receiveFromMSBuild(message) {
 	}
 }
 
-/** The worker's .NET itself failed, which the interpreter does now and then. Nothing of the run has reached the page, so it can run again, once. */
+/** The worker's .NET itself failed, which the interpreter does now and then, mostly in the build that a worker does for itself at its start
+ * (WarmUp in Build/Worker.cs). No file of the run has reached the page, so it can run again, once. */
 function restartMSBuild(reason) {
 	console.error('[MSBuild] the runtime ended: ' + reason);
+	const wasReady = msbuild.isReady;
 	stopMSBuild();
-	if (current && !current.isSecondTry) {
+	if (!wasReady && ++failedStarts < MostStarts) {
+		startMSBuild();
+	} else if (!wasReady) {
+		failedStarts = 0;
+		current = queue.shift() ?? null;
+		if (current)
+			listen(current.id, ErrorText, `MSBuild's worker does not start: ${reason}\n`);
+		endCurrent(1);
+	} else if (current && !current.isSecondTry) {
 		listen(current.id, 1, "(MSBuild's worker ended, and the build starts again.)\n");
 		queue.unshift({ ...current, isSecondTry: true });
 		current = null;
@@ -108,8 +88,10 @@ function restartMSBuild(reason) {
 function endCurrent(code) {
 	const ended = current;
 	current = null;
-	if (msbuild && ++msbuild.runs >= RunsOfAWorker)
+	if (msbuild && ++msbuild.runs >= RunsOfAWorker) {
 		stopMSBuild();
+		startMSBuild(); // Ready when the next build comes.
+	}
 	if (ended)
 		listen(ended.id, Exit, String(code));
 	startNext();
@@ -212,10 +194,7 @@ export const build = {
 	/** Once, when the archives are unpacked and nothing else. The worker starts now, so that the first build finds it ready. */
 	prepare(sharedSdk, ideFolder) {
 		sdk = sharedSdk;
-		walk((path, node) => {
-			if (!path.startsWith(ideFolder + '/samples/'))
-				baseline.set(path, stampOf(node));
-		});
+		remember(baseline, path => !path.startsWith(ideFolder + '/samples/'));
 		startMSBuild();
 	},
 
@@ -263,7 +242,7 @@ export const build = {
 		} else if (current?.id === id) {
 			current = null;
 			stopMSBuild();
-			startNext();
+			startMSBuild();
 		}
 	},
 };

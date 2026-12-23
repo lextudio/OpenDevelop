@@ -1,42 +1,23 @@
 using Mono.Cecil;
-using Mono.Cecil.Cil;
 using OpenDevelop.Launchers.Browser.Patcher;
 
-// Patcher <folder with the IDE's files> <Services assembly> <list>
+// Patcher ide <folder with the IDE's files> <Services assembly> <list, as blocking-calls.txt>
+// Patcher sdk <folder with the .NET SDK's files> <list, as sdk-changes.txt>
 // Changes the assemblies of the list in place, and reports every changed method. Ends with an error, and changes nothing, when the
-// list names an assembly or a method that is gone.
-if (args is not [string ide, string services, string list]) {
-	Console.Error.WriteLine("Patcher <folder with the IDE's files> <Services assembly> <list>");
-	return 2;
-}
-
-using var standIns = ModuleDefinition.ReadModule(services);
-var patch = new BlockingCallPatch(standIns);
+// list names an assembly, a method or a call that is gone.
 var errors = new List<string>();
 var changed = new List<(string Path, byte[] Image)>();
 
-foreach (var group in ReadList(list).GroupBy(entry => entry.Assembly)) {
-	string path = Path.Combine(ide, group.Key);
-	if (!File.Exists(path)) {
-		errors.Add($"{group.Key} is not there");
-		continue;
-	}
-	using var resolver = new DefaultAssemblyResolver();
-	foreach (string folder in new[] { Path.GetDirectoryName(path)!, ide, Path.GetDirectoryName(typeof(object).Assembly.Location)! })
-		resolver.AddSearchDirectory(folder);
-	using var module = ModuleDefinition.ReadModule(path, new ReaderParameters { InMemory = true, AssemblyResolver = resolver });
-	if (module.AssemblyReferences.Any(reference => reference.Name == standIns.Assembly.Name.Name)) {
-		errors.Add($"{group.Key} is changed already: collect the files again");
-		continue;
-	}
-	HashSet<string> methods = patch.Apply(module);
-	Console.WriteLine($"{group.Key}: {methods.Count} methods");
-	foreach (string method in methods.Order())
-		Console.WriteLine("  " + method);
-	errors.AddRange(group.Where(entry => !methods.Contains(entry.Method)).Select(entry => $"{group.Key} has no blocking call in {entry.Method} ({entry.Reason})"));
-	using var image = new MemoryStream();
-	module.Write(image);
-	changed.Add((path, image.ToArray()));
+switch (args) {
+	case ["ide", string ide, string services, string list]:
+		PatchIde(ide, services, list);
+		break;
+	case ["sdk", string sdk, string list]:
+		PatchSdk(sdk, list);
+		break;
+	default:
+		Console.Error.WriteLine("Patcher ide <folder with the IDE's files> <Services assembly> <list> | Patcher sdk <folder with the .NET SDK's files> <list>");
+		return 2;
 }
 
 foreach (string error in errors)
@@ -47,13 +28,72 @@ foreach (var (path, image) in changed)
 	File.WriteAllBytes(path, image);
 return 0;
 
-static IEnumerable<(string Assembly, string Method, string Reason)> ReadList(string path)
+void PatchIde(string ide, string services, string list)
+{
+	using var standIns = ModuleDefinition.ReadModule(services);
+	var patch = new BlockingCallPatch(standIns);
+	foreach (var group in ReadList(list, 3).GroupBy(entry => entry[0])) {
+		string path = Path.Combine(ide, group.Key);
+		if (!File.Exists(path)) {
+			errors.Add($"{group.Key} is not there");
+			continue;
+		}
+		using ModuleDefinition module = Read(path, ide);
+		if (module.AssemblyReferences.Any(reference => reference.Name == standIns.Assembly.Name.Name)) {
+			errors.Add($"{group.Key} is changed already: collect the files again");
+			continue;
+		}
+		HashSet<string> methods = patch.Apply(module);
+		Console.WriteLine($"{group.Key}: {methods.Count} methods");
+		foreach (string method in methods.Order())
+			Console.WriteLine("  " + method);
+		errors.AddRange(group.Where(entry => !methods.Contains(entry[1])).Select(entry => $"{group.Key} has no blocking call in {entry[1]} ({entry[2]})"));
+		Keep(path, module);
+	}
+}
+
+void PatchSdk(string sdk, string list)
+{
+	foreach (var group in ReadList(list, 4).GroupBy(entry => entry[0])) {
+		string[] paths = Directory.GetFiles(sdk, group.Key, SearchOption.AllDirectories);
+		if (paths.Length == 0)
+			errors.Add($"{group.Key} is not there");
+		foreach (string path in paths) {
+			using ModuleDefinition module = Read(path, sdk);
+			foreach (string[] entry in group) {
+				if (SdkPatch.Apply(module, entry[1], entry[2]) is { } error)
+					errors.Add($"{Path.GetRelativePath(sdk, path)} {error} ({entry[3]})");
+				else
+					Console.WriteLine($"{Path.GetRelativePath(sdk, path)}: {entry[1]}, {entry[2]}");
+			}
+			Keep(path, module);
+		}
+	}
+}
+
+static ModuleDefinition Read(string path, string folder)
+{
+	var resolver = new DefaultAssemblyResolver();
+	foreach (string searched in new[] { Path.GetDirectoryName(path)!, folder, Path.GetDirectoryName(typeof(object).Assembly.Location)! })
+		resolver.AddSearchDirectory(searched);
+	return ModuleDefinition.ReadModule(path, new ReaderParameters { InMemory = true, AssemblyResolver = resolver });
+}
+
+void Keep(string path, ModuleDefinition module)
+{
+	using var image = new MemoryStream();
+	module.Write(image);
+	changed.Add((path, image.ToArray()));
+}
+
+static IEnumerable<string[]> ReadList(string path, int columns)
 {
 	foreach (string line in File.ReadLines(path)) {
 		if (line.Length == 0 || line.StartsWith('#'))
 			continue;
-		if (line.Split('|', StringSplitOptions.TrimEntries) is not [string assembly, string method, string reason])
-			throw new FormatException($"{path}: not \"assembly | method | reason\": {line}");
-		yield return (assembly, method, reason);
+		string[] entry = line.Split('|', StringSplitOptions.TrimEntries);
+		if (entry.Length != columns)
+			throw new FormatException($"{path}: not {columns} columns: {line}");
+		yield return entry;
 	}
 }

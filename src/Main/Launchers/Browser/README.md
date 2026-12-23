@@ -72,14 +72,14 @@ files, because the IDE loads its add-ins by path.
 dotnet publish Page/Page.csproj -c Release -o Page/out
 ```
 
-`Page/out/wwwroot` is the site. The page does not start with this alone. `sdk.tar`, `build/` and samples come in later parts:
+`Page/out/wwwroot` is the site. The page needs more files beside it:
 
 | File in the site | Contents |
 |---|---|
 | `ide.tar` | the IDE, see below |
-| `sdk.tar` | the .NET SDK, unpacked to `/usr/local/share/dotnet` |
+| `sdk.tar` | the .NET SDK, unpacked to `/usr/local/share/dotnet`, see below |
 | `csharp/` | `CSharp/out/wwwroot` |
-| `build/` | the worker for builds, programs and the debugger |
+| `build/` | `Build/out/wwwroot` |
 
 The server has to send `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`, as the page shares
 the SDK's memory with its workers.
@@ -107,7 +107,37 @@ python3 pack_ide.py Page/out/wwwroot/ide.tar                    # after the page
 `pack_ide.py` collects the managed files of the desktop build in `artifacts/browser/ide` (`../Shared/stage_ide.py`), adds `Services`,
 runs the Patcher and packs them, without the assemblies that the page's runtime has itself.
 
-The Patcher changes copies of some assemblies in one respect: a call that blocks its thread until a task ends goes to `BlockingCalls`,
+The Patcher (`Patcher ide`) changes copies of some assemblies in one respect: a call that blocks its thread until a task ends goes to `BlockingCalls`,
 which waits in a nested dispatcher frame. `Patcher/blocking-calls.txt` names the assemblies, and with a reason the methods for which
 the page is known to need this. When one of them is gone or does not block any more, the Patcher ends with an error and changes
 nothing. It reports every method that it changed. A method that awaits needs no patch, so the list should get shorter.
+
+## Build
+
+The worker of `dotnet build`, `restore`, `clean` and `msbuild`: the command line of the SDK's MSBuild, on .NET's multithreaded runtime.
+Programs and the debugger come in later parts; until then the worker answers them with an error.
+
+```
+dotnet publish Build/BuildWorker.csproj -c Release -o Build/out # needs Runtime, like the page
+```
+
+The page and the worker have a file system each. A run brings the files that changed in the page, and its end the files that
+changed in the worker (`Page/wwwroot/changes.js`, which the worker loads from the page's folder, as `filesystem.js`).
+
+.NET 11.0.1's interpreter fails now and then in the first build of a worker ("NIY encountered in method", in about one worker of eight),
+and ends the worker's runtime. So a worker builds a small project before it takes runs, and the page starts another one when that
+fails. A build that is interrupted later starts again once.
+
+## The .NET SDK
+
+```
+dotnet build Patcher/Patcher.csproj -c Release
+python3 pack_sdk.py Page/out/wwwroot/sdk.tar
+```
+
+`pack_sdk.py` collects the managed files of the SDK that the repository uses in `artifacts/browser/sdk`, without those that a build never
+needs. `Sdk/Browser.props` makes it start the C#, VB and F# compilers in its own process (`../Shared/InProcessCsc`, `Sdk/InProcessFsc`).
+`Patcher sdk` then changes what calls the C library or sets what a browser decides itself; `Patcher/sdk-changes.txt` lists the methods with
+the reasons, and the Patcher fails when one is gone. Nothing depends on the SDK's version except that list.
+
+NuGet's packages come from the feeds, through the browser, so a feed has to allow requests of other pages (CORS), as nuget.org does.
