@@ -60,7 +60,7 @@ namespace Debugger.AddIn
 				return JsonSerializer.Serialize(new { success = false, error = "No editor is active." });
 			if (WindowsDebugger.CurrentTarget is not { } started)
 				return JsonSerializer.Serialize(new { success = false, error = "Nothing is being debugged." });
-			// The stop it reports must come after the program went on: until then it still stands where it was
+			// The stop it reports must come after the program went on, and its place be known: until then the target shows the last one
 			bool resumed = false;
 			Action onContinued = () => resumed = true;
 			started.Session.Continued += onContinued;
@@ -70,7 +70,7 @@ namespace Debugger.AddIn
 				// Forced, it may stop and go on again on the way
 				while (waited.Elapsed < TimeSpan.FromSeconds(timeoutSeconds)) {
 					await Task.Delay(200);
-					if (resumed && WindowsDebugger.CurrentTarget is { } target && target.Session.IsPaused && target.Frame != null
+					if (resumed && WindowsDebugger.CurrentTarget is { IsStopped: true } target && target.Session.IsPaused && target.Frame != null
 						&& (!force || target.Frame.Line == line || target.StopReason?.Contains("breakpoint", StringComparison.OrdinalIgnoreCase) != true))
 						return JsonSerializer.Serialize(new { success = true, line = target.Frame.Line, reason = target.StopReason });
 					if (!SD.Debugger.IsDebugging)

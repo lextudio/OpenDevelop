@@ -181,6 +181,10 @@ namespace Debugger.AddIn
 		{
 			if (SD.Debugger == null || SD.Debugger.IsProcessRunning)
 				return;
+			// The program can stop again before the notice that it went on is handled. Where it stopped is not known then, and
+			// taking that for another breakpoint would send it on past the cursor; the stop is announced once its place is known.
+			if (SD.Debugger.IsDebugging && WindowsDebugger.CurrentTarget is { IsStopped: false })
+				return;
 			if (runToCursorForced && WindowsDebugger.CurrentTarget is { } target && IsOtherBreakpoint(target)) {
 				// Not yet there: on, once this change is over
 				SD.MainThread.InvokeAsyncAndForget(() => {
