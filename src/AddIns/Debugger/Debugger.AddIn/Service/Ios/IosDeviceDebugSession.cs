@@ -81,20 +81,30 @@ namespace Debugger.AddIn.Ios
 			IosSimulatorDebugSupport.RunAsync("/usr/bin/xcrun", arguments.Prepend("devicectl").ToArray(), cancellationToken);
 
 		/// <summary>What the app's environment needs, with the prefix that makes devicectl pass it on: a command line would show the token to every user of this computer.</summary>
-		public static IReadOnlyDictionary<string, string> GetLaunchEnvironment(int port, string token) => new Dictionary<string, string> {
-			["DEVICECTL_CHILD_CORECLR_ENABLE_PROFILING"] = "1",
-			["DEVICECTL_CHILD_CORECLR_PROFILER"] = ProfilerId,
-			["DEVICECTL_CHILD_CORECLR_PROFILER_PATH"] = AgentFileName,
-			["DEVICECTL_CHILD_OD_IOS_DEBUG_PORT"] = port.ToString(System.Globalization.CultureInfo.InvariantCulture),
-			["DEVICECTL_CHILD_OD_IOS_DEBUG_TOKEN"] = token
-		};
+		/// <param name="tunnelAddress">Where the agent listens when there is no cable; null for the device's loopback address.</param>
+		public static IReadOnlyDictionary<string, string> GetLaunchEnvironment(int port, string token, IPAddress tunnelAddress)
+		{
+			var environment = new Dictionary<string, string> {
+				["DEVICECTL_CHILD_CORECLR_ENABLE_PROFILING"] = "1",
+				["DEVICECTL_CHILD_CORECLR_PROFILER"] = ProfilerId,
+				["DEVICECTL_CHILD_CORECLR_PROFILER_PATH"] = AgentFileName,
+				["DEVICECTL_CHILD_OD_IOS_DEBUG_PORT"] = port.ToString(System.Globalization.CultureInfo.InvariantCulture),
+				["DEVICECTL_CHILD_OD_IOS_DEBUG_TOKEN"] = token
+			};
+			if (tunnelAddress != null)
+				environment["DEVICECTL_CHILD_OD_IOS_DEBUG_ADDRESS"] = tunnelAddress.ToString();
+			return environment;
+		}
 
 		async Task StartCoreAsync(string udid, string bundleId, Action<string> output, CancellationToken cancellationToken)
 		{
+			// Asked for last: the launch below keeps the tunnel open, which otherwise closes and gets another address
+			var tunnelAddress = await UsbMux.FindUsbDeviceAsync(udid, cancellationToken).ConfigureAwait(false) != null
+				? null : await IosDevices.GetTunnelAddressAsync(udid, cancellationToken).ConfigureAwait(false);
 			var info = new ProcessStartInfo("/usr/bin/xcrun") { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
 			foreach (string argument in new[] { "devicectl", "device", "process", "launch", "--console", "--terminate-existing", "--device", udid, bundleId })
 				info.ArgumentList.Add(argument);
-			foreach (var variable in GetLaunchEnvironment(devicePort, Token))
+			foreach (var variable in GetLaunchEnvironment(devicePort, Token, tunnelAddress))
 				info.Environment[variable.Key] = variable.Value;
 			launcher = new Process { StartInfo = info };
 			void Received(object sender, DataReceivedEventArgs e)
@@ -122,7 +132,8 @@ namespace Debugger.AddIn.Ios
 					while (true) {
 						if (launcher.HasExited)
 							throw new InvalidOperationException("The app could not be started on the device: " + LastOutput());
-						device = await UsbMux.ConnectAsync(udid, devicePort, timeout.Token).ConfigureAwait(false);
+						device = tunnelAddress == null ? await UsbMux.ConnectAsync(udid, devicePort, timeout.Token).ConfigureAwait(false)
+							: await ConnectAsync(tunnelAddress, devicePort, timeout.Token).ConfigureAwait(false);
 						if (device != null)
 							break;
 						await Task.Delay(200, timeout.Token).ConfigureAwait(false);
@@ -135,6 +146,22 @@ namespace Debugger.AddIn.Ios
 			listener.Start(1);
 			HostPort = ((IPEndPoint)listener.LocalEndpoint).Port;
 			ForwardAsync().ContinueWith(_ => { }, TaskScheduler.Default);
+		}
+
+		/// <summary>Null while nothing listens there.</summary>
+		static async Task<Stream> ConnectAsync(IPAddress address, int port, CancellationToken cancellationToken)
+		{
+			var client = new TcpClient(address.AddressFamily) { NoDelay = true };
+			try {
+				await client.ConnectAsync(address, port, cancellationToken).ConfigureAwait(false);
+				return client.GetStream(); // closes the connection when it is disposed
+			} catch (SocketException) {
+				client.Dispose();
+				return null;
+			} catch {
+				client.Dispose();
+				throw;
+			}
 		}
 
 		string LastOutput()

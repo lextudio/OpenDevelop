@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -10,6 +11,7 @@ using System.Threading.Tasks;
 namespace Debugger.AddIn.Ios
 {
 	/// <summary>A physical iPhone or iPad that is paired with this Mac.</summary>
+	/// <param name="IsConnected">Whether it is on a cable or in the same network, where devicectl connects to it on demand.</param>
 	public sealed record IosDevice(string Udid, string Name, string OSVersion, bool IsConnected)
 	{
 		/// <summary>
@@ -34,9 +36,25 @@ namespace Debugger.AddIn.Ios
 				if (string.IsNullOrEmpty(udid) || Text(properties, "connection", "pairingState") != "paired")
 					continue;
 				devices.Add(new IosDevice(udid, Text(properties, "state", "name") ?? Text(properties, "hardware", "marketingName") ?? udid,
-					Text(properties, "software", "osVersionNumber", "stringValue") ?? string.Empty, Text(properties, "connection", "state") == "connected"));
+					Text(properties, "software", "osVersionNumber", "stringValue") ?? string.Empty, IsReachable(properties)));
 			}
 			return devices.OrderBy(d => d.Name, StringComparer.OrdinalIgnoreCase).ToList();
+		}
+
+		// Over Wi-Fi the state is "disconnected" whenever no command has used the device for some seconds
+		static bool IsReachable(JsonElement properties) => Text(properties, "connection", "state") switch {
+			"connected" => true,
+			"disconnected" => Text(properties, "connection", "transportType") is "wired" or "localNetwork",
+			_ => false
+		};
+
+		/// <summary>The device's address in the tunnel to this Mac, in what <c>devicectl device info details --json-output</c> wrote.</summary>
+		public static IPAddress ParseTunnelAddress(string json)
+		{
+			using var document = JsonDocument.Parse(json);
+			return Find(document.RootElement, "result") is { } result
+				&& IPAddress.TryParse(Text(result, "properties", "connection", "tunnelIPAddressString") ?? Text(result, "connectionProperties", "tunnelIPAddress"), out var address)
+				&& address.IsIPv6UniqueLocal ? address : null;
 		}
 
 		static JsonElement? Find(JsonElement element, params string[] path)
@@ -74,20 +92,36 @@ namespace Debugger.AddIn.Ios
 			}
 		}
 
-		static async Task<IReadOnlyList<IosDevice>> AskAsync()
+		/// <summary>
+		/// Connects to the device when that has not been done yet, and returns its address in the encrypted tunnel to this Mac. The tunnel closes
+		/// some seconds after its last use, and the next one has another address.
+		/// </summary>
+		public static async Task<IPAddress> GetTunnelAddressAsync(string udid, CancellationToken cancellationToken) =>
+			IosDevice.ParseTunnelAddress(await DeviceCtlJsonAsync(cancellationToken, "device", "info", "details", "--device", udid).ConfigureAwait(false))
+				?? throw new InvalidOperationException("The device cannot be reached over the network for debugging. Connect it with a USB cable.");
+
+		/// <summary>Runs devicectl, which writes its JSON to a file only.</summary>
+		static async Task<string> DeviceCtlJsonAsync(CancellationToken cancellationToken, params string[] arguments)
 		{
 			string file = Path.Combine(Path.GetTempPath(), "opendevelop-ios-devices-" + Guid.NewGuid().ToString("N") + ".json");
 			try {
-				await IosSimulatorDebugSupport.RunAsync("/usr/bin/xcrun", new[] { "devicectl", "list", "devices", "--quiet", "--timeout", "15", "--json-output", file }, CancellationToken.None).ConfigureAwait(false);
-				var devices = IosDevice.Parse(await File.ReadAllTextAsync(file).ConfigureAwait(false));
+				await IosSimulatorDebugSupport.RunAsync("/usr/bin/xcrun", arguments.Prepend("devicectl").Concat(new[] { "--quiet", "--timeout", "15", "--json-output", file }).ToArray(), cancellationToken).ConfigureAwait(false);
+				return await File.ReadAllTextAsync(file, cancellationToken).ConfigureAwait(false);
+			} finally {
+				try { File.Delete(file); } catch (IOException) { }
+			}
+		}
+
+		static async Task<IReadOnlyList<IosDevice>> AskAsync()
+		{
+			try {
+				var devices = IosDevice.Parse(await DeviceCtlJsonAsync(CancellationToken.None, "list", "devices").ConfigureAwait(false));
 				bool changed = !devices.SequenceEqual(Known);
 				Known = devices;
 				if (changed)
 					Changed?.Invoke(null, EventArgs.Empty);
 			} catch (Exception ex) {
 				ICSharpCode.Core.LoggingService.Info("iOS devices are not available: " + ex.Message);
-			} finally {
-				try { File.Delete(file); } catch (IOException) { }
 			}
 			return Known;
 		}

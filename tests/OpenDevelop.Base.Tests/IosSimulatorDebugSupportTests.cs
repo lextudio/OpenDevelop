@@ -106,6 +106,22 @@ public class IosSimulatorDebugSupportTests
 			""";
 		Assert.Equal([new IosDevice(OldUdid, "My iPad", "17.7.11", true), new IosDevice(NewUdid, "Work phone", "26.1", false)], IosDevice.Parse(json));
 		Assert.Empty(IosDevice.Parse("{}"));
+		// Over Wi-Fi an idle device is not connected but connects on demand
+		Assert.Equal([true, false], IosDevice.Parse(json.Replace("\"state\": \"disconnected\"", "\"state\": \"disconnected\", \"transportType\": \"localNetwork\"")
+			.Replace("\"state\": \"connected\"", "\"state\": \"unavailable\", \"transportType\": \"localNetwork\"")).OrderByDescending(d => d.Name).Select(d => d.IsConnected));
+	}
+
+	[Theory]
+	[InlineData("fd12:3456:789a::1", true)]
+	[InlineData("2001:db8::1", false)]
+	[InlineData("192.168.1.20", false)]
+	[InlineData("", false)]
+	public void TunnelAddress_IsAUniqueLocalOne(string address, bool accepted)
+	{
+		var expected = accepted ? System.Net.IPAddress.Parse(address) : null;
+		Assert.Equal(expected, IosDevice.ParseTunnelAddress($$"""{ "result": { "properties": { "connection": { "tunnelIPAddressString": "{{address}}" } } } }"""));
+		Assert.Equal(expected, IosDevice.ParseTunnelAddress($$"""{ "result": { "connectionProperties": { "tunnelIPAddress": "{{address}}" } } }"""));
+		Assert.Null(IosDevice.ParseTunnelAddress("{}"));
 	}
 
 	[Fact]
@@ -156,8 +172,10 @@ public class IosSimulatorDebugSupportTests
 		} finally {
 			Directory.Delete(directory, true);
 		}
-		var environment = IosDeviceDebugSession.GetLaunchEnvironment(41000, "secret");
+		var environment = IosDeviceDebugSession.GetLaunchEnvironment(41000, "secret", null);
 		Assert.All(environment.Keys, key => Assert.StartsWith("DEVICECTL_CHILD_", key));
 		Assert.Equal("secret", environment["DEVICECTL_CHILD_OD_IOS_DEBUG_TOKEN"]);
+		Assert.DoesNotContain("DEVICECTL_CHILD_OD_IOS_DEBUG_ADDRESS", environment.Keys);
+		Assert.Equal("fd12::1", IosDeviceDebugSession.GetLaunchEnvironment(41000, "secret", System.Net.IPAddress.Parse("fd12::1"))["DEVICECTL_CHILD_OD_IOS_DEBUG_ADDRESS"]);
 	}
 }

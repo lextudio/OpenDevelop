@@ -1,7 +1,7 @@
 # Mobile debugging: status and remaining work
 
 **Status: work in progress, updated 2026-11-05.** iOS Simulator debugging works in the IDE for the tested
-.NET 11 CoreCLR configuration. Physical iOS devices work on a USB cable (tested on one iPad, December 2026). Android debugging works end to end on an API 35 ARM64 emulator with the
+.NET 11 CoreCLR configuration. Physical iOS devices work on a USB cable and over Wi-Fi (tested on one iPad, December 2026). Android debugging works end to end on an API 35 ARM64 emulator with the
 NativeAOT agent hosted on SharpDbg's own MIT `SharpDbg.DapProtocol`, restored from the published agent
 package. Other ABIs, physical Android devices, CI/release packaging and several failure paths are not yet
 exercised.
@@ -20,7 +20,7 @@ perform the actual managed debugging in the target process.
 
 ```text
 iOS simulator:  OpenDevelop -> host SharpDbg -> dbgshim/ICorDebug -> app
-iOS device:     OpenDevelop -> usbmuxd -> target-side DAP -> SharpDbg/ICorDebug -> app
+iOS device:     OpenDevelop -> usbmuxd or CoreDevice tunnel -> target-side DAP -> SharpDbg/ICorDebug -> app
 Android:        OpenDevelop -> adb forward -> target-side DAP -> SharpDbg/ICorDebug -> app
 ```
 
@@ -54,8 +54,10 @@ with the Android agent) runs inside the app.
 - **Launch.** `devicectl device process launch --console` starts the app with `CORECLR_PROFILER` naming the agent, which the runtime therefore loads before
   managed code. The variables go through devicectl's own environment (`DEVICECTL_CHILD_*`), because a command line would show the session token to every
   user of the Mac. The app's output reaches the Debug pad. SIGTERM to devicectl ends the app with it; SIGKILL leaves it running.
-- **Connection.** The agent listens on the device's loopback only. `UsbMux` reaches the port through macOS's usbmuxd, and a loopback
-  listener of the IDE joins that to the debug session. The app waits up to 15 seconds for it, because iOS ends an app that takes too long to launch.
+- **Connection.** On a cable the agent listens on the device's loopback only, and `UsbMux` reaches the port through macOS's usbmuxd. Without one it
+  listens on the device's address in the encrypted tunnel that CoreDevice keeps between the Mac and a paired device, and nowhere else
+  (`OD_IOS_DEBUG_ADDRESS`). That tunnel closes some seconds after its last use and the next one has another address, so the IDE asks for it
+  (`devicectl device info details`) right before the launch, which then keeps it open. A loopback listener of the IDE joins either to the debug session. The app waits up to 15 seconds for it, because iOS ends an app that takes too long to launch.
 - **ICorDebug.** mscordbi looks for the DAC beside itself, but iOS wants each native library in a framework of its own; the agent finds the DAC and
   passes its path to `CoreCLRCreateCordbObject3` (without it, attaching fails with 0x80131C3C).
 - **Package.** `LeXtudio.SharpDbg.IosAgent`, from the sharpdbg workflow `publish-opendevelop-ios-agent.yml`. It needs a macOS runner and therefore only
@@ -145,8 +147,8 @@ source was imported.
    per-entry results rather than their colour: a journey whose device or workload was missing skips and
    still reports a passing total.
 4. Remove or replace the desktop adapter's Microsoft debug-protocol dependency, if the product migrates.
-5. Physical iOS devices: only an iPad with iOS 17.7 on a cable was tested. Not tested: an iPhone, newer iOS versions, and Release builds.
-   Not supported: a connection over Wi-Fi (F5 says so before it builds; starting without debugging works), and attaching to an app that already runs.
+5. Physical iOS devices: only an iPad with iOS 17.7 on a cable and over Wi-Fi was tested. Not tested: an iPhone, newer iOS versions, and Release builds.
+   Not supported: attaching to an app that already runs.
 
 Android startup temporarily sets the system's debug-app setting to avoid a startup ANR while waiting for
 attach. The code refuses to overwrite an existing setting and cleans up its own. A freshly booted device has

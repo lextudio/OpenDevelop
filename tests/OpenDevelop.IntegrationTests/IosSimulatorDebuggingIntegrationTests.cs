@@ -120,7 +120,7 @@ public sealed class IosSimulatorDebuggingIntegrationTests
     }
 
     /// <summary>
-    /// The same app on an iPhone or iPad on a USB cable. It replaces the app with that bundle ID on the device, so it runs only when OD_IOS_DEVICE_BUNDLE_ID
+    /// The same app on an iPhone or iPad, on a USB cable or in the same Wi-Fi network. It replaces the app with that bundle ID on the device, so it runs only when OD_IOS_DEVICE_BUNDLE_ID
     /// names one that a provisioning profile on this Mac covers (a run from Xcode makes the profile).
     /// </summary>
     [Fact]
