@@ -138,6 +138,11 @@ public sealed class IosSimulatorDebuggingIntegrationTests
         await SdkRootCandidates.SelectAsync(ide, sdkRoot!);
 
         var (solution, appDelegate, breakLine) = await CreateIosAppAsync(work.Root, sdkRoot!, sdkVersion!);
+        var code = (await File.ReadAllLinesAsync(appDelegate)).ToList();
+        code.InsertRange(breakLine - 1, ["        int answer = 42;", "        System.GC.KeepAlive(answer);"]);
+        await File.WriteAllLinesAsync(appDelegate, code);
+        int logLine = breakLine + 1;
+        breakLine += 2;
         string project = Path.Combine(work.Root, "IosApp", "IosApp.csproj");
         string infoPlist = Path.Combine(work.Root, "IosApp", "Info.plist");
         string info = await File.ReadAllTextAsync(infoPlist);
@@ -159,6 +164,7 @@ public sealed class IosSimulatorDebuggingIntegrationTests
         await WaitUntilRunningOnDeviceAsync(ide, device!, expected: true, TimeSpan.FromMinutes(4));
 
         await ide.InvokeAsync("od.debug.set-breakpoint", appDelegate, breakLine);
+        Assert.True((await ide.InvokeAsync("od.debug.add-logpoint", appDelegate, logLine, "logpoint {answer}")).GetProperty("success").GetBoolean());
         var start = await ide.InvokeAsync(DebugStartBudget, "od.debug.start", project, true, 420);
         try
         {
@@ -166,6 +172,11 @@ public sealed class IosSimulatorDebuggingIntegrationTests
             Assert.EndsWith(Path.Combine("IosApp", "AppDelegate.cs"), start.GetProperty("currentFile").GetString());
             Assert.Equal(breakLine, start.GetProperty("currentLine").GetInt32());
             Assert.Contains("application", (await ide.InvokeAsync("od.debug.locals")).ToString(), StringComparison.Ordinal);
+            Assert.Contains("logpoint 42", (await ide.InvokeAsync("od.debug.output")).ToString(), StringComparison.Ordinal);
+
+            var restart = await ide.InvokeAsync(DebugStartBudget, "od.debug.restart", 420);
+            Assert.True(restart.GetProperty("stopped").GetBoolean(), restart + "\n" + await ide.InvokeAsync("od.debug.output"));
+            Assert.Equal(breakLine, (await ide.InvokeAsync("od.debug.location")).GetProperty("currentLine").GetInt32());
         }
         finally
         {
