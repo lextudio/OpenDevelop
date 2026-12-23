@@ -69,9 +69,10 @@ namespace Debugger.AddIn.Service.Dap
 	/// </summary>
 	public sealed class DapSession : IDisposable
 	{
-		Process adapterProcess;
+		IProgramProcess adapterProcess;
 		Process debuggeeProcess;
 		TcpClient remoteAdapter;
+		CancellationTokenSource adapterStderrReading;
 		int remoteConnected;
 		readonly object cleanupLock = new object();
 
@@ -83,6 +84,9 @@ namespace Debugger.AddIn.Service.Dap
 		/// module paths it reports are not this machine's, so <see cref="DebuggeeProcessId"/> stays null.
 		/// </summary>
 		public bool RunsElsewhere { get; private set; }
+
+		/// <summary>Starts the adapter; the IDE's starter unless set.</summary>
+		public IProgramProcessStarter AdapterStarter { get; set; }
 
 		/// <summary>Whether <see cref="Stop"/> leaves the program running: another environment's, that this session did not start.</summary>
 		public bool DetachesOnStop { get; private set; }
@@ -154,7 +158,7 @@ namespace Debugger.AddIn.Service.Dap
 		static readonly string TestLogDirectory = Environment.GetEnvironmentVariable("OD_TEST_LOG_DIR");
 		const int AdapterLogTailLines = 30;
 
-		public bool IsRunning { get { return Volatile.Read(ref remoteConnected) != 0 || (adapterProcess != null && !adapterProcess.HasExited); } }
+		public bool IsRunning { get { return Volatile.Read(ref remoteConnected) != 0 || (adapterProcess is { } adapter && !adapter.WaitForExit(0)); } }
 		public bool IsPaused { get; private set; }
 		public int ActiveThreadId { get; private set; }
 
@@ -375,6 +379,29 @@ namespace Debugger.AddIn.Service.Dap
 			}
 		}
 
+		async Task ReadAdapterStderrAsync(Stream stderr, CancellationToken cancellationToken)
+		{
+			await Task.Yield();
+			try {
+				// On Windows a program writes in the code page of the console; elsewhere in UTF-8.
+				using var reader = new StreamReader(stderr, OperatingSystem.IsWindows() ? Console.OutputEncoding : System.Text.Encoding.UTF8);
+				while (await reader.ReadLineAsync(cancellationToken).ConfigureAwait(false) is { } line) {
+					if (line.Length == 0)
+						continue;
+					lock (adapterStderrTail) {
+						adapterStderrTail.Enqueue(line);
+						while (adapterStderrTail.Count > AdapterStderrTailLines)
+							adapterStderrTail.Dequeue();
+					}
+					OutputReceived?.Invoke(line + Environment.NewLine);
+				}
+			} catch (Exception ex) when (ex is OperationCanceledException or IOException or ObjectDisposedException) {
+				// The session is being cleaned up; a program that has the adapter's stderr may still hold it open.
+			} finally {
+				adapterStderrEnded.TrySetResult();
+			}
+		}
+
 		/// <summary>Connects to the started <see cref="adapterProcess"/> and initializes it.</summary>
 		async Task ConnectAdapterProcessAsync(CancellationToken cancellationToken)
 		{
@@ -382,35 +409,26 @@ namespace Debugger.AddIn.Service.Dap
 			// the caller so it can be shown in the Debug output channel. Without this an adapter
 			// crash or a debuggee launch failure (e.g. "the specified framework was not found")
 			// was completely invisible - the session just died and the UI kept stale markers.
-			adapterProcess.ErrorDataReceived += (s, e) => {
-				if (e.Data == null)
-					adapterStderrEnded.TrySetResult();
-				if (string.IsNullOrEmpty(e.Data))
-					return;
-				lock (adapterStderrTail) {
-					adapterStderrTail.Enqueue(e.Data);
-					while (adapterStderrTail.Count > AdapterStderrTailLines)
-						adapterStderrTail.Dequeue();
-				}
-				OutputReceived?.Invoke(e.Data + Environment.NewLine);
-			};
-			adapterProcess.BeginErrorReadLine();
-			client = new DapClient(adapterProcess.StandardOutput.BaseStream, adapterProcess.StandardInput.BaseStream, log);
-			client.EventReceived += OnDapEvent;
 			var adapter = adapterProcess;
-			var connection = client;
-			client.Disconnected += () => connection.FailPendingRequests(DescribeAdapterExit(adapter));
-			client.Start();
-			adapterProcess.Exited += AdapterProcessExited;
+			adapterStderrReading = new CancellationTokenSource();
+			_ = ReadAdapterStderrAsync(adapter.StandardError, adapterStderrReading.Token);
+			var connection = new DapClient(adapter.StandardOutput, adapter.StandardInput, log);
+			client = connection;
+			connection.EventReceived += OnDapEvent;
+			connection.Disconnected += () => connection.FailPendingRequests(DescribeAdapterExit(adapter));
+			connection.Start();
 
-			JsonObject initializeResponse = await client.SendRequestAsync("initialize", new JsonObject {
+			var initialize = connection.SendRequestAsync("initialize", new JsonObject {
 				["clientID"] = clientId,
 				["clientName"] = clientId,
 				["adapterID"] = "sharpdbg",
 				["linesStartAt1"] = true,
 				["columnsStartAt1"] = true,
 				["supportsRunInTerminalRequest"] = false
-			}, cancellationToken).ConfigureAwait(false);
+			}, cancellationToken);
+			// After the request was sent: this also sees an adapter that has ended already, and fails the request with what it said.
+			_ = adapter.Exit.ContinueWith(_ => AdapterProcessExited(adapter), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
+			JsonObject initializeResponse = await initialize.ConfigureAwait(false);
 			Capabilities = ParseCapabilities(initializeResponse);
 		}
 
@@ -494,17 +512,7 @@ namespace Debugger.AddIn.Service.Dap
 				?? throw new FileNotFoundException("SharpDbg.Cli.dll was not found beside the debugger add-in.");
 			RunsElsewhere = true;
 			cancellationTokenSource = new CancellationTokenSource();
-			var start = new ProcessStartInfo(executable) {
-				RedirectStandardInput = true,
-				RedirectStandardOutput = true,
-				RedirectStandardError = true,
-				UseShellExecute = false,
-				CreateNoWindow = true
-			};
-			foreach (string argument in command(Path.GetDirectoryName(adapterDll), Path.GetFileName(adapterDll)))
-				start.ArgumentList.Add(argument);
-			adapterProcess = new Process { StartInfo = start, EnableRaisingEvents = true };
-			adapterProcess.Start();
+			adapterProcess = StartAdapter(executable, command(Path.GetDirectoryName(adapterDll), Path.GetFileName(adapterDll)), null);
 			await ConnectAdapterProcessAsync(cancellationToken).ConfigureAwait(false);
 		}
 
@@ -787,7 +795,7 @@ namespace Debugger.AddIn.Service.Dap
 			// can attach and land breakpoints before any debuggee code executes; resumed by
 			// ConfigurationDoneAsync above once the DAP configuration window closes.
 			processStartInfo.Environment["DOTNET_DefaultDiagnosticPortSuspend"] = "1";
-			UseDotNetHost(processStartInfo, dotnetHost);
+			UseDotNetHost(processStartInfo.Environment, dotnetHost);
 			// Diagnostic/telemetry env vars that can interfere with a suspended-attach session
 			// (forced tiering/GC modes, ReadyToRun disabling) if inherited from the IDE's own process.
 			foreach (string envVar in new[] {
@@ -837,8 +845,8 @@ namespace Debugger.AddIn.Service.Dap
 				try {
 					// Killing the command that runs it elsewhere may leave the environment behind, so the adapter, which was
 					// asked to disconnect, gets the time to end it.
-					if (adapterProcess != null && !(RunsElsewhere && adapterProcess.WaitForExit(ElsewhereExitTimeout)) && !adapterProcess.HasExited) {
-						adapterProcess.Kill(true);
+					if (adapterProcess is { } adapter && !adapter.WaitForExit(RunsElsewhere ? (int)ElsewhereExitTimeout.TotalMilliseconds : 0)) {
+						adapter.Kill(entireProcessTree: true);
 					}
 				} catch {
 				}
@@ -1908,12 +1916,14 @@ namespace Debugger.AddIn.Service.Dap
 			}
 		}
 
-		void AdapterProcessExited(object sender, EventArgs e)
+		void AdapterProcessExited(IProgramProcess adapter)
 		{
+			if (!ReferenceEquals(adapterProcess, adapter))
+				return; // cleaned up already
 			// The exit may be seen before the end of the adapter's output; the cleanup would then fail the request that waits
 			// for it with "the session ended" instead of what the adapter, or the command that runs it, said.
 			var connection = client;
-			if (connection?.HasPendingRequests == true && sender is Process adapter && cancellationTokenSource?.IsCancellationRequested == false)
+			if (connection?.HasPendingRequests == true && cancellationTokenSource?.IsCancellationRequested == false)
 				connection.FailPendingRequests(DescribeAdapterExit(adapter));
 			CleanupSession();
 			Exited?.Invoke();
@@ -1929,15 +1939,15 @@ namespace Debugger.AddIn.Service.Dap
 				lock (modulesLock) {
 					modules.Clear();
 				}
-				if (adapterProcess != null) {
-					adapterProcess.Exited -= AdapterProcessExited;
-				}
 				client?.Dispose();
 				client = null;
 				remoteAdapter?.Dispose();
 				remoteAdapter = null;
 				cancellationTokenSource?.Dispose();
 				cancellationTokenSource = null;
+				adapterStderrReading?.Cancel();
+				adapterStderrReading?.Dispose();
+				adapterStderrReading = null;
 				adapterProcess?.Dispose();
 				adapterProcess = null;
 				debuggeeProcess?.Dispose();
@@ -1960,29 +1970,28 @@ namespace Debugger.AddIn.Service.Dap
 		/// <param name="logPath">Where to ask SharpDbg to write its own diagnostics. It logs nothing
 		/// unless told to, so this is the only record of what the adapter was doing while a session
 		/// was making no progress.</param>
-		static Process LaunchAdapter(string adapterDll, string debuggeeHost, string logPath,
+		IProgramProcess LaunchAdapter(string adapterDll, string debuggeeHost, string logPath,
 			IEnumerable<KeyValuePair<string, string>> adapterEnvironment)
 		{
-			var processStartInfo = new ProcessStartInfo {
-				FileName = debuggeeHost,
-				Arguments = "\"" + adapterDll + "\" --interpreter=vscode --engineLogging=\"" + logPath + "\"",
-				RedirectStandardInput = true,
-				RedirectStandardOutput = true,
-				RedirectStandardError = true,
-				UseShellExecute = false,
-				CreateNoWindow = true
-			};
-			UseDotNetHost(processStartInfo, debuggeeHost);
+			var environment = new Dictionary<string, string>(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+			foreach (System.Collections.DictionaryEntry variable in Environment.GetEnvironmentVariables())
+				environment[(string)variable.Key] = (string)variable.Value;
+			UseDotNetHost(environment, debuggeeHost);
 			// mscordbi finds the debuggee's transport pipes under TMPDIR, which an iOS simulator app has in its container
 			foreach (var variable in adapterEnvironment ?? Enumerable.Empty<KeyValuePair<string, string>>())
-				processStartInfo.Environment[variable.Key] = variable.Value;
-			var process = new Process {
-				StartInfo = processStartInfo,
-				EnableRaisingEvents = true
-			};
-			process.Start();
-			return process;
+				environment[variable.Key] = variable.Value;
+			return StartAdapter(debuggeeHost, new[] { adapterDll, "--interpreter=vscode", "--engineLogging=" + logPath }, environment);
 		}
+
+		/// <param name="environment">The complete environment; null: that of the IDE.</param>
+		IProgramProcess StartAdapter(string executable, IReadOnlyList<string> arguments, IReadOnlyDictionary<string, string> environment)
+			=> (AdapterStarter ?? ChildProcessStarter.Current).Start(new ProgramProcessStart {
+				Executable = executable,
+				Arguments = arguments,
+				Environment = environment,
+				RedirectInput = true,
+				Output = ProgramOutput.Separate
+			});
 
 		static string CreateAdapterLogPath()
 		{
@@ -2031,15 +2040,15 @@ namespace Debugger.AddIn.Service.Dap
 			return string.Join(Environment.NewLine, lines, Math.Max(0, lines.Length - AdapterLogTailLines), Math.Min(lines.Length, AdapterLogTailLines));
 		}
 
-		Exception DescribeAdapterExit(Process adapter)
+		Exception DescribeAdapterExit(IProgramProcess adapter)
 		{
 			string message = "The debug adapter (SharpDbg) closed the connection";
 			try {
 				// stdout ends slightly before the process is reaped; give it a moment for the exit code.
 				// Bounded only: a debuggee that inherited the adapter's stderr pipe keeps it open, so an
 				// unbounded WaitForExit() (which waits for that stream's EOF) could never return.
-				if (adapter.WaitForExit(2000) && adapter.HasExited)
-					message += " and exited with code " + adapter.ExitCode;
+				if (adapter.WaitForExit(2000))
+					message += " and exited with code " + adapter.Exit.Result;
 			} catch (InvalidOperationException) {
 			} catch (System.ComponentModel.Win32Exception) {
 			}
@@ -2087,14 +2096,14 @@ namespace Debugger.AddIn.Service.Dap
 		/// environment, and a DOTNET_ROOT left pointing at the IDE's install would make a debuggee's
 		/// runtime resolve from the IDE's architecture instead of its own.
 		/// </summary>
-		static void UseDotNetHost(ProcessStartInfo startInfo, string host)
+		static void UseDotNetHost(IDictionary<string, string> environment, string host)
 		{
 			if (!Path.IsPathRooted(host))
 				return;
 			foreach (string name in new[] { "DOTNET_ROOT", "DOTNET_ROOT(x86)", "DOTNET_ROOT_X86", "DOTNET_ROOT_X64", "DOTNET_ROOT_ARM64" })
-				startInfo.Environment.Remove(name);
-			startInfo.Environment["DOTNET_ROOT"] = Path.GetDirectoryName(host);
-			startInfo.Environment["DOTNET_HOST_PATH"] = host;
+				environment.Remove(name);
+			environment["DOTNET_ROOT"] = Path.GetDirectoryName(host);
+			environment["DOTNET_HOST_PATH"] = host;
 		}
 
 		/// <summary>

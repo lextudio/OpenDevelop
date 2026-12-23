@@ -1,0 +1,121 @@
+using System.IO.Pipelines;
+using System.Text;
+using System.Text.Json.Nodes;
+using Debugger.AddIn.Service.Dap;
+using ICSharpCode.SharpDevelop;
+using Xunit;
+
+namespace OpenDevelop.Base.Tests;
+
+/// <summary>The debug adapter where the IDE starts no processes: a registered starter runs it, and the session cannot tell.</summary>
+public class DapAdapterStarterTests
+{
+	/// <summary>Answers every request, over streams in memory.</summary>
+	sealed class PageAdapter : IProgramProcessStarter, IProgramProcess
+	{
+		readonly Pipe input = new(), output = new(), error = new();
+		readonly TaskCompletionSource<int> exit = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		public ProgramProcessStart? Started;
+		public readonly List<string> Commands = new();
+		public bool Killed, Disposed;
+
+		public IProgramProcess Start(ProgramProcessStart start)
+		{
+			Started = start;
+			_ = Task.Run(ServeAsync);
+			return this;
+		}
+
+		async Task ServeAsync()
+		{
+			using var reader = new StreamReader(input.Reader.AsStream(), Encoding.UTF8);
+			while (await reader.ReadLineAsync() is { } header) {
+				await reader.ReadLineAsync();
+				var text = new char[int.Parse(header["Content-Length:".Length..])];
+				await reader.ReadBlockAsync(text, 0, text.Length);
+				var request = JsonNode.Parse(new string(text))!;
+				lock (Commands)
+					Commands.Add((string)request["command"]!);
+				byte[] body = Encoding.UTF8.GetBytes(new JsonObject {
+					["seq"] = 1, ["type"] = "response", ["request_seq"] = (int)request["seq"]!, ["success"] = true,
+					["command"] = (string)request["command"]!, ["body"] = new JsonObject()
+				}.ToJsonString());
+				await output.Writer.WriteAsync(Encoding.ASCII.GetBytes($"Content-Length: {body.Length}\r\n\r\n"));
+				await output.Writer.WriteAsync(body);
+			}
+		}
+
+		public async Task SayAsync(string line) => await error.Writer.WriteAsync(Encoding.UTF8.GetBytes(line + "\n"));
+
+		public void End(int code)
+		{
+			output.Writer.Complete();
+			error.Writer.Complete();
+			exit.TrySetResult(code);
+		}
+
+		public int? ProcessId => null;
+		public Task<int> Exit => exit.Task;
+		public bool WaitForExit(int millisecondsTimeout) => exit.Task.Wait(millisecondsTimeout);
+		public void Kill(bool entireProcessTree) { Killed = true; End(137); }
+		public Stream StandardInput => input.Writer.AsStream();
+		public Stream StandardOutput => output.Reader.AsStream();
+		public Stream StandardError => error.Reader.AsStream();
+		public void Dispose() => Disposed = true;
+	}
+
+	static Task StartAsync(DapSession session) => session.StartElsewhereAsync("some-host", (folder, file) => new[] { "run", file }, "dotnet", "/app/App.dll",
+		null, null, null, false, TestContext.Current.CancellationToken).WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+
+	[Fact]
+	public async Task TheSessionTalksToWhatTheStarterStarted()
+	{
+		var adapter = new PageAdapter();
+		using var session = new DapSession { AdapterStarter = adapter };
+		var said = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var exited = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		session.OutputReceived += text => said.TrySetResult(text);
+		session.Exited += () => exited.TrySetResult();
+		await StartAsync(session);
+
+		Assert.Equal("some-host", adapter.Started!.Executable);
+		Assert.Equal(new[] { "run", "SharpDbg.Cli.dll" }, adapter.Started.Arguments);
+		Assert.True(adapter.Started.RedirectInput);
+		Assert.Equal(ProgramOutput.Separate, adapter.Started.Output);
+		Assert.Equal(new[] { "initialize", "launch" }, adapter.Commands);
+		Assert.True(session.IsRunning);
+
+		await adapter.SayAsync("a word");
+		Assert.Equal("a word" + Environment.NewLine, await said.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
+
+		adapter.End(0);
+		await exited.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+		Assert.False(session.IsRunning);
+		Assert.True(adapter.Disposed);
+	}
+
+	/// <summary>Stop ends an adapter that stays, and the end it caused is not reported as one of the adapter's own.</summary>
+	[Fact]
+	public async Task StopEndsTheAdapter()
+	{
+		var adapter = new PageAdapter();
+		using var session = new DapSession { AdapterStarter = adapter };
+		await StartAsync(session);
+		session.Stop();
+		Assert.True(adapter.Killed);
+		Assert.Contains("disconnect", adapter.Commands);
+		Assert.False(session.IsRunning);
+	}
+
+	[Fact]
+	public async Task AnAdapterThatHasEndedBeforeTheSessionConnects_IsReportedWithWhatItSaid()
+	{
+		var adapter = new PageAdapter();
+		await adapter.SayAsync("no runtime here");
+		adapter.End(131);
+		using var session = new DapSession { AdapterStarter = adapter };
+		var error = await Assert.ThrowsAnyAsync<Exception>(() => StartAsync(session));
+		Assert.Contains("no runtime here", error.Message);
+		Assert.Contains("131", error.Message);
+	}
+}
