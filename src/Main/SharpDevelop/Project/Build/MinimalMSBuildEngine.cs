@@ -693,21 +693,9 @@ namespace ICSharpCode.SharpDevelop.Project
 				process.Start();
 				process.BeginOutputReadLine();
 				process.BeginErrorReadLine();
-				try {
-					await process.WaitForExitAsync(cancellationToken);
-				} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
-					// WaitForExitAsync cancellation only stops waiting; it does not stop the child.
-					// A superseding restore must not run concurrently with this process and race it
-					// while both write the same obj/project.assets.json graph.
-					try {
-						if (!process.HasExited)
-							process.Kill(entireProcessTree: true);
-					} catch (InvalidOperationException) {
-						// It exited between HasExited and Kill.
-					}
-					await process.WaitForExitAsync().ConfigureAwait(false);
-					throw;
-				}
+				// A superseding restore must not run concurrently with this process and race it
+				// while both write the same obj/project.assets.json graph.
+				await process.WaitForExitOrKillAsync(cancellationToken);
 				return process.ExitCode == 0;
 			} catch (OperationCanceledException) {
 				throw;
@@ -888,8 +876,9 @@ namespace ICSharpCode.SharpDevelop.Project
 				process.Start();
 				process.BeginOutputReadLine();
 				process.BeginErrorReadLine();
-				var exited = process.WaitForExitAsync(cancellationToken);
-				while (await Task.WhenAny(exited, Task.Delay(200, cancellationToken)) != exited)
+				var exited = process.WaitForExitOrKillAsync(cancellationToken);
+				// No token for the delay: a cancelled one ends at once, and this would spin until the process has ended.
+				while (await Task.WhenAny(exited, Task.Delay(200)) != exited)
 					Drain();
 				await exited;
 				Drain();
@@ -1091,7 +1080,7 @@ namespace ICSharpCode.SharpDevelop.Project
 					process.BeginOutputReadLine();
 					process.BeginErrorReadLine();
 
-					await process.WaitForExitAsync(cancellationToken);
+					await process.WaitForExitOrKillAsync(cancellationToken);
 					success = process.ExitCode == 0;
 					PerfTimeline.Mark(PerfTimeline.Build, "project-built",
 						project.Name + " " + started.ElapsedMilliseconds + "ms " + (success ? "ok" : "failed"));
