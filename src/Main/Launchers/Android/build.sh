@@ -38,8 +38,8 @@ mkdir -p obj/native/arm64-v8a
 "$clang" -O2 -s -Wall -Wextra -fPIE -pie -Wl,-z,max-page-size=16384 -o obj/native/arm64-v8a/libdotnet.so Native/dotnet.c
 
 echo "The IDE's files"
-# Chat is an extension with a process of its own and runs other programs.
-python3 "$launchers/Shared/stage_ide.py" "$ide_source" "$files/ide" --without AddIns/Misc/Chat
+# Chat and the Start Page are extensions with a process of their own, which the tablet cannot start; Chat also runs other programs.
+python3 "$launchers/Shared/stage_ide.py" "$ide_source" "$files/ide" --without AddIns/Misc/Chat AddIns/Misc/StartPage
 built=$ide_source/src/Main/SharpDevelop/bin/Debug/net11.0-windows
 # The C# host, which runs in the IDE's process here, and the one library of it that the IDE does not have.
 mkdir -p "$files/ide/RoslynHost"

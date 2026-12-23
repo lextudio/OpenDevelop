@@ -47,7 +47,8 @@ Android lets an application start only programs that were installed with its pac
 ## Limits
 
 - No program that was built can be run or debugged on the tablet; no Git, no language servers that are programs, no other design hosts.
-- No extensions that run in a process of their own; Chat is left out for that reason.
+- No extensions that run in a process of their own; Chat and the Start Page are left out for that reason. The IDE opens the Start
+  Page at a normal start, but not with `OD_TEST_MODE=1`, so an error there shows only in a start without test mode.
 - A device without `adb root` needs another way to receive `files`; there is none yet.
 - `Precompile.targets` uses item lists of the Android SDK that are not public. It fails the build when they are empty.
 - `BuildHost.PrepareConsole` fills private fields of `System.Console`; a new runtime may need another look. It writes a line to the log
