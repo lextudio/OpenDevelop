@@ -1129,7 +1129,36 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			SetBounds(bounds);
 		}
 		
+		/// <summary>True while <see cref="OnClosing"/> runs. It may wait for a designer or ask the user, in a nested dispatcher frame.</summary>
+		internal bool IsClosing { get; private set; }
+
 		protected override void OnClosing(CancelEventArgs e)
+		{
+			if (IsClosing) {
+				e.Cancel = true; // the first request is still under way and closes the window, or not
+				return;
+			}
+			IsClosing = true;
+			try {
+				CloseWorkbench(e);
+			} finally {
+				IsClosing = false;
+			}
+		}
+
+		/// <summary>
+		/// Closes the documents that no solution has closed, asking about unsaved changes. False when one stays open.
+		/// </summary>
+		bool CloseRemainingWindows()
+		{
+			foreach (IWorkbenchWindow window in this.WorkbenchWindowCollection.ToArray()) {
+				if (!window.CloseWindow(false))
+					return false;
+			}
+			return true;
+		}
+
+		void CloseWorkbench(CancelEventArgs e)
 		{
 			base.OnClosing(e);
 			if (!e.Cancel) {
@@ -1142,7 +1171,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					return;
 				}
 				
-				if (!SD.ProjectService.CloseSolution()) {
+				if (!SD.ProjectService.CloseSolution() || !CloseRemainingWindows()) {
 					e.Cancel = true;
 					return;
 				}

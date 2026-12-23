@@ -48,8 +48,11 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		
 		public bool Shutdown()
 		{
-			SD.Workbench.MainWindow.Close();
-			return ((WpfWorkbench)SD.Workbench).WorkbenchLayout == null;
+			var workbench = (WpfWorkbench)SD.Workbench;
+			if (workbench.IsClosing)
+				return false; // WPF throws for a second Close while the first one waits or asks
+			workbench.Close();
+			return workbench.WorkbenchLayout == null;
 		}
 		
 		public void SaveState()

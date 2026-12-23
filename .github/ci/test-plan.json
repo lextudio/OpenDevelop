@@ -483,6 +483,19 @@
       "note": "What a killed IDE leaves behind: changed settings are written by themselves, the rest of the session by IShutdownService.SaveState; the next start finds it. Run on macOS arm64 only so far. Starts as observe."
     },
     {
+      "id": "exit-with-unsaved-files-tests",
+      "batch": 5,
+      "lane": "integration-stable",
+      "measuredSeconds": 84,
+      "kind": "xunit-exe",
+      "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
+      "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
+      "args": ["-class", "OpenDevelop.IntegrationTests.ExitWithUnsavedFilesTests", "-parallel", "none"],
+      "buildArgs": ["-p:BuildIntegrationFixtures=false"],
+      "platforms": { "windows-x64": "observe", "windows-arm64": "observe", "macos-arm64": "observe", "linux-x64": "observe", "linux-arm64": "observe" },
+      "note": "Closing the IDE without a solution asks for each changed file, stays when cancelled and saves on request. Run on macOS arm64 only so far. Starts as observe."
+    },
+    {
       "id": "mac-window-integration-tests",
       "batch": 5,
       "lane": "integration-stable",
