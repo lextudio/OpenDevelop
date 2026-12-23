@@ -921,18 +921,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
 
         try
         {
-            if (ShellOpener.Registered is { } opener)
-            {
-                opener.OpenFolder(directory);
-                return;
-            }
-
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = "explorer.exe",
-                Arguments = "\"" + directory + "\"",
-                UseShellExecute = true
-            });
+            ShellOpener.Current.OpenFolder(directory);
         }
         catch (Exception ex)
         {

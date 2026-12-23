@@ -55,6 +55,18 @@ namespace ICSharpCode.ILSpy.Util
 			}
 		}
 
+		static void ShowInFolder(string path)
+		{
+			try
+			{
+				ICSharpCode.SharpDevelop.ShellOpener.Current.ShowInFolder(path);
+			}
+			catch (Exception)
+			{
+				// As in OpenFolder.
+			}
+		}
+
 		public static void OpenFolderAndSelectItem(string path)
 		{
 			// Reuse the multi-item implementation for single item selection to avoid duplication.
@@ -90,9 +102,10 @@ namespace ICSharpCode.ILSpy.Util
 				if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder))
 					continue;
 
-				if (ICSharpCode.SharpDevelop.ShellOpener.Registered != null)
+				// Only the shell of Windows selects several files at once; elsewhere the first of them shows the folder.
+				if (ICSharpCode.SharpDevelop.ShellOpener.Registered != null || !OperatingSystem.IsWindows())
 				{
-					OpenFolder(folder);
+					ShowInFolder(group.First());
 					continue;
 				}
 

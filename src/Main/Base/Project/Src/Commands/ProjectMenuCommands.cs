@@ -92,7 +92,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			}
 			
 			if (project.Directory != null && Directory.Exists(project.Directory))
-				Process.Start("explorer.exe", "\"" + project.Directory + "\"");
+				ShellOpener.OpenOrTell(opener => opener.OpenFolder(project.Directory));
 		}
 	}
 	
@@ -114,14 +114,13 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 				return;
 			}
 			
-			// Explorer does not handle relative paths as a command line argument properly
 			string outputFolder =  project.OutputFullPath;
 			if (!Directory.Exists(outputFolder)) {
 				Directory.CreateDirectory(outputFolder);
 			}
 			
 			if (Directory.Exists(outputFolder))
-				Process.Start("explorer.exe", "\"" + outputFolder + "\"");
+				ShellOpener.OpenOrTell(opener => opener.OpenFolder(outputFolder));
 		}
 	}
 }

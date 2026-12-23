@@ -127,7 +127,7 @@ namespace ICSharpCode.SharpDevelop.Commands.TabStrip
 	}
 	
 	/// <summary>
-	/// Opens the folder containing this file in the windows explorer.
+	/// Shows this file in the file manager of the system.
 	/// </summary>
 	[Contribution]
 	public class OpenFolderContainingFile : MainThreadCommand
@@ -144,7 +144,7 @@ namespace ICSharpCode.SharpDevelop.Commands.TabStrip
 			IWorkbenchWindow window = SDExtensibilityHost.CallerOf(context) as IWorkbenchWindow;
 			string fileName = window.ActiveViewContent.PrimaryFileName;
 			if (fileName != null && File.Exists(fileName)) {
-				Process.Start("explorer", "/select,\"" + fileName + "\"");
+				ShellOpener.OpenOrTell(opener => opener.ShowInFolder(fileName));
 			}
 		}
 	}

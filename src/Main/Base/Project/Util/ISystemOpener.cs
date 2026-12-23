@@ -1,5 +1,8 @@
 #nullable enable
+using System;
+using System.ComponentModel;
 using System.Diagnostics;
+using System.IO;
 
 namespace ICSharpCode.SharpDevelop;
 
@@ -22,6 +25,9 @@ public interface ISystemOpener
 
 	/// <summary>Shows a folder in the file manager.</summary>
 	void OpenFolder(string path);
+
+	/// <summary>Shows a file in its folder, selected where the file manager can do that. By default opens the folder.</summary>
+	void ShowInFolder(string path) => OpenFolder(Path.GetDirectoryName(Path.GetFullPath(path))!);
 }
 
 /// <summary>Lets the shell of the desktop open everything: ShellExecute on Windows, open on macOS, xdg-open on Linux.</summary>
@@ -42,6 +48,29 @@ public sealed class ShellOpener : ISystemOpener
 	public void OpenFile(string path) => Open(path);
 
 	public void OpenFolder(string path) => Open(path);
+
+	public void ShowInFolder(string path) => Process.Start(ShowCommand(Path.GetFullPath(path), OperatingSystem.IsWindows(), OperatingSystem.IsMacOS()))?.Dispose();
+
+	/// <summary>Explorer and Finder select the file. The file managers of Linux have no common way to, so its folder is opened.</summary>
+	static ProcessStartInfo ShowCommand(string path, bool windows, bool macOS)
+	{
+		// Explorer parses its command line itself: the switch and the quoted path are one argument, which ArgumentList would quote as a whole.
+		if (windows)
+			return new ProcessStartInfo("explorer.exe", "/select,\"" + path + "\"");
+		if (macOS)
+			return new ProcessStartInfo("open") { ArgumentList = { "-R", path } };
+		return new ProcessStartInfo(Path.GetDirectoryName(path)!) { UseShellExecute = true };
+	}
+
+	/// <summary>Opens something for a command of the user, who is told when it does not open.</summary>
+	internal static void OpenOrTell(Action<ISystemOpener> open)
+	{
+		try {
+			open(Current);
+		} catch (Exception ex) when (ex is InvalidOperationException or Win32Exception) {
+			SD.MessageService.ShowError(ex.Message);
+		}
+	}
 
 	static void Open(string target) => Process.Start(new ProcessStartInfo(target) { UseShellExecute = true })?.Dispose();
 }
