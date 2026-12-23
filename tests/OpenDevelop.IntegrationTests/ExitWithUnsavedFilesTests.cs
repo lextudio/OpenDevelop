@@ -46,7 +46,8 @@ public class ExitWithUnsavedFilesTests
             Assert.Equal("old", File.ReadAllText(unchanged));
 
             // The window layout and the settings are still written after the documents have closed.
-            Assert.Contains("ToolWindow", string.Concat(Directory.EnumerateFiles(Path.Combine(config, "layouts"), "*.xml").Select(File.ReadAllText)));
+            string layout = File.ReadAllText(Path.Combine(config, "layouts", "Default.xml"));
+            Assert.True(layout.Contains("ContentId=\"ProjectBrowser\""), "The layout does not name the Projects pad:\n" + layout);
             Assert.Contains("first.txt", File.ReadAllText(Path.Combine(config, "OpenDevelopProperties.xml")));
         }
         finally
