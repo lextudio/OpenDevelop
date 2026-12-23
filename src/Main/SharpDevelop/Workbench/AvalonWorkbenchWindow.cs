@@ -1002,12 +1002,31 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			RefreshTabPageTexts();
 		}
 
-		bool forceClose;
+		bool forceClose, finishingEdits;
 
 		public bool CloseWindow(bool force)
 		{
 			SD.MainThread.VerifyAccess();
 
+			if (!force) {
+				// The first call is still waiting below and closes the window, or says why it cannot.
+				if (finishingEdits)
+					return false;
+				string error;
+				finishingEdits = true;
+				try {
+					// Before IsDirty is read: a pending edit may be what makes the file dirty.
+					error = PendingEdits.Finish(this.ViewContents);
+				} finally {
+					finishingEdits = false;
+				}
+				if (this.ViewContents.Count == 0)
+					return true; // closed by force while this waited
+				if (error != null) {
+					SD.MessageService.ShowWarning("\"" + Title + "\" stays open, because its last change could not be applied. " + error);
+					return false;
+				}
+			}
 			forceClose = force;
 			var args = new CancelEventArgs();
 			OnClosingEvent(this, args);
@@ -1028,9 +1047,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				// once its DiscardChanges AskQuestion starts auto-answering No in test mode.
 				MessageBoxResult dr;
 				if (TestMode.IsActive) {
-					dr = TestDialogAnswers.TryDequeue(TestDialogAnswers.SaveChanges, out var answers)
-						&& answers.Length > 0 && string.Equals(answers[0], "cancel", StringComparison.OrdinalIgnoreCase)
-						? MessageBoxResult.Cancel : MessageBoxResult.No;
+					string answer = TestDialogAnswers.TryDequeue(TestDialogAnswers.SaveChanges, out var answers) ? answers.FirstOrDefault() : null;
+					dr = string.Equals(answer, "cancel", StringComparison.OrdinalIgnoreCase) ? MessageBoxResult.Cancel
+						: string.Equals(answer, "save", StringComparison.OrdinalIgnoreCase) ? MessageBoxResult.Yes : MessageBoxResult.No;
 					LoggingService.Info("OD_TEST_MODE: suppressed \"save changes?\" prompt for " + Title + ", answered " + dr);
 				} else {
 					dr = MessageBox.Show(

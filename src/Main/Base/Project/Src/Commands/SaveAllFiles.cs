@@ -25,6 +25,7 @@ public class SaveAllFiles : MainThreadCommand
 
 	public static void SaveAll()
 	{
+		PendingEdits.FinishBeforeSave(SD.Workbench.ViewContentCollection);
 		foreach (IViewContent content in SD.Workbench.ViewContentCollection) {
 			var customizedCommands = content.GetService<ICustomizedCommands>();
 			if (customizedCommands != null && content.IsDirty) {

@@ -119,12 +119,15 @@ namespace ICSharpCode.SharpDevelop.Commands
 		
 		internal static void Save(IWorkbenchWindow window)
 		{
+			PendingEdits.FinishBeforeSave(window.ViewContents);
 			foreach (var vc in window.ViewContents)
 				Save(vc);
 		}
 		
 		internal static void Save(IViewContent content)
 		{
+			if (content != null)
+				PendingEdits.FinishBeforeSave([content]);
 			if (content != null && content.IsDirty) {
 				var customizedCommands = content.GetService<ICustomizedCommands>();
 				if (customizedCommands != null && customizedCommands.SaveCommand()) {
@@ -143,6 +146,7 @@ namespace ICSharpCode.SharpDevelop.Commands
 		
 		public static void Save(OpenedFile file)
 		{
+			PendingEdits.FinishBeforeSave(file);
 			if (file.IsUntitled) {
 				SaveFileAs.Save(file);
 			} else {
@@ -206,6 +210,7 @@ namespace ICSharpCode.SharpDevelop.Commands
 		
 		internal static void Save(IWorkbenchWindow window)
 		{
+			PendingEdits.FinishBeforeSave(window.ViewContents);
 			List<IViewContent> remainingViewContents = new List<IViewContent>();
 			
 			foreach (IViewContent content in window.ViewContents) {

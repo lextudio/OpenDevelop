@@ -24,7 +24,7 @@ namespace ICSharpCode.SharpDevelop
 		public const string Input = "input";
 		/// <summary>A yes/no question: the answer is "yes" or "no".</summary>
 		public const string Question = "question";
-		/// <summary>A dirty-document close prompt: "cancel" keeps it open; the default is discard.</summary>
+		/// <summary>A dirty-document close prompt: "cancel" keeps it open, "save" saves it; the default is discard.</summary>
 		public const string SaveChanges = "save-changes";
 
 		static readonly object gate = new object();

@@ -13,7 +13,11 @@ namespace ICSharpCode.SharpDevelop.Commands
 	{
 		public static void Save(IViewContent content)
 		{
-			if (content == null || !content.IsDirty)
+			if (content == null)
+				return;
+			// First: a pending edit may be what makes the view dirty.
+			PendingEdits.FinishBeforeSave(content.WorkbenchWindow?.ViewContents ?? [content]);
+			if (!content.IsDirty)
 				return;
 			var customizedCommands = content.GetService<ICustomizedCommands>();
 			if (customizedCommands != null && customizedCommands.SaveCommand())
