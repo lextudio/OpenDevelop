@@ -766,7 +766,11 @@ the add-in's folder, kept in the settings folder by content) for the extension t
   project and shows where its folder was; `ElsewhereSourceMap` relates that folder, and those above it as far as their names agree, to
   the open solution's, both for what the adapter reports and for breakpoints. The paths are read when modules load, and breakpoints are sent again when a folder became known. Two
   projects of the same name, and code of no open project, are not guessed.
-- No Hot Reload: the program was not started for it.
+- Hot Reload works when the program was started with `DOTNET_MODIFIABLE_ASSEMBLIES=debug`, which cannot be set later, and its assembly
+  is the build in an open project's output folder (same module id). Before it attaches, the IDE runs `sh` and `cat` through the
+  extension's own command to read both (`ElsewhereProgram`); of the environment only that variable leaves the container. Otherwise the
+  Debug output says why not (`No Hot Reload: ...`), and debugging goes on without it. The file there may have been replaced after the
+  program started; the adapter then finds no module with that id and refuses the edit.
 
 ### The live visual tree (WPF)
 

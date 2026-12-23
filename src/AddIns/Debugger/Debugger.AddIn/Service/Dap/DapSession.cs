@@ -480,14 +480,15 @@ namespace Debugger.AddIn.Service.Dap
 			launchMode = DapLaunchMode.AttachToProcess;
 			DetachesOnStop = true;
 			await StartAdapterElsewhereAsync(executable, command, cancellationToken).ConfigureAwait(false);
-			await client.SendRequestAsync("attach", WithJitOptimization(CreateElsewhereAttachArguments(processId, JustMyCode)), cancellationToken).ConfigureAwait(false);
+			await client.SendRequestAsync("attach", WithJitOptimization(CreateElsewhereAttachArguments(processId, EnableEditAndContinue, JustMyCode)), cancellationToken).ConfigureAwait(false);
 		}
 
-		internal static JsonObject CreateElsewhereAttachArguments(int processId, bool justMyCode)
+		internal static JsonObject CreateElsewhereAttachArguments(int processId, bool enableEditAndContinue, bool justMyCode)
 		{
 			return new JsonObject {
 				["processId"] = processId,
 				["console"] = "internalConsole",
+				["enableEditAndContinue"] = enableEditAndContinue,
 				["justMyCode"] = justMyCode,
 				["decompileExternalCode"] = false,
 				// Ending the program with a lost client would freeze it for good when it is process 1 of a container, which

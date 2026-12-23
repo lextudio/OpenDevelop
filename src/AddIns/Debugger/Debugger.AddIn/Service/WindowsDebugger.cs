@@ -1330,13 +1330,22 @@ namespace ICSharpCode.SharpDevelop.Services
 				var session = CreateSession();
 				var projects = SD.ProjectService?.CurrentSolution?.Projects.Select(p => p.FileName.ToString()).ToList() ?? new List<string>();
 				session.ElsewhereSources = new ElsewhereSourceMap(projects);
+				// Hot Reload follows one program.
+				var outputs = !HotReloadService.IsEnabled || Targets.Count > 0 ? null : SD.ProjectService?.CurrentSolution?.Projects
+					.Select(p => (Project: p, Output: p.OutputAssemblyFullPath?.ToString())).Where(p => !string.IsNullOrEmpty(p.Output)).ToList();
 				target = AddTarget(session, request.Name);
 				FollowElsewhereSources(target);
+				var (hotReloadProject, hotReloadOutput) = await FindHotReloadProjectElsewhereAsync(request, outputs).ConfigureAwait(false);
+				if (target.StopRequested)
+					return;
+				session.EnableEditAndContinue = hotReloadProject != null;
 				await session.AttachElsewhereAsync(request.Executable, request.AdapterCommand, request.ProcessId).ConfigureAwait(false);
 				await SyncAllBreakpointsBeforeLaunchAsync(target).ConfigureAwait(false);
 				await SendExceptionSettingsAsync(session).ConfigureAwait(false);
 				await session.ConfigurationDoneAsync().ConfigureAwait(false);
 				await session.WaitForAttachedProgramAsync().ConfigureAwait(false);
+				if (hotReloadProject != null)
+					await StartAttachedHotReloadAsync(hotReloadProject, hotReloadOutput).ConfigureAwait(false);
 				PrintDebugMessage("> Attached to " + request.Name + ". Stop leaves it running.\n");
 			} catch (Exception ex) {
 				if (target is { StopRequested: true })
@@ -1345,6 +1354,41 @@ namespace ICSharpCode.SharpDevelop.Services
 				SessionFailed(target, ex);
 				throw new InvalidOperationException(ex.Message, ex);
 			}
+		}
+
+		/// <summary>The project whose build the program is, when edits can be applied to it; otherwise says why not. Never fails the attach.</summary>
+		async Task<(IProject Project, string Output)> FindHotReloadProjectElsewhereAsync(DotNetAttachRequest request, List<(IProject Project, string Output)> outputs)
+		{
+			if (outputs == null)
+				return default;
+			string reason;
+			try {
+				var program = await ElsewhereProgram.ReadAsync(ChildProcessStarter.Current, request.Executable, request.Arguments, request.ProcessId).ConfigureAwait(false);
+				// The output of a program is its executable; the assembly is beside it.
+				var assemblies = outputs.Select(o => (o.Project, Output: HotReloadLaunchBaseline.ManagedModuleFor(o.Output) ?? o.Output)).ToList();
+				if (program.FindOutput(assemblies.Select(a => a.Output), out reason) is { } output) {
+					var project = assemblies.First(a => a.Output == output).Project;
+					reason = await SD.MainThread.InvokeAsync(() => new CSharpApplicationHotReloadAdapter().CanHandle(
+						new HotReloadLaunchContext(project, withDebugger: true), out string refusal) ? null : refusal);
+					if (reason == null)
+						return (project, output);
+				}
+			} catch (Exception ex) {
+				AddInLog.Log.Info("Hot Reload: the attached program's state could not be read: " + ex);
+				reason = "the program's state there could not be read (" + ex.Message.TrimEnd('.') + ").";
+			}
+			PrintDebugMessage("> No Hot Reload: " + reason + "\n");
+			return default;
+		}
+
+		static async Task StartAttachedHotReloadAsync(IProject project, string modulePath)
+		{
+			var adapter = new CSharpApplicationHotReloadAdapter();
+			var session = new CSharpHotReloadSession(adapter, adapter.GetCapabilities(new HotReloadLaunchContext(project, withDebugger: true)));
+			if (await HotReloadService.StartAttachedSessionAsync(session, project, modulePath).ConfigureAwait(false))
+				PrintDebugMessage("> Hot Reload enabled for " + project.Name + ".\n");
+			else
+				await session.DisposeAsync().ConfigureAwait(false);
 		}
 
 		/// <summary>
@@ -1537,15 +1581,8 @@ namespace ICSharpCode.SharpDevelop.Services
 				await SyncAllBreakpointsBeforeLaunchAsync(target);
 				await SendExceptionSettingsAsync(session).ConfigureAwait(false);
 				await session.ConfigurationDoneAsync().ConfigureAwait(false);
-				if (enableAttachHotReload) {
-					var adapter = new CSharpApplicationHotReloadAdapter();
-					var context = new HotReloadLaunchContext(attachHotReload.Project, withDebugger: true);
-					var hotReloadSession = new CSharpHotReloadSession(adapter, adapter.GetCapabilities(context));
-					if (await HotReloadService.StartAttachedSessionAsync(hotReloadSession, attachHotReload.Project, attachHotReload.ModulePath).ConfigureAwait(false))
-						PrintDebugMessage("> Hot Reload enabled for " + attachHotReload.Project.Name + ".\n");
-					else
-						await hotReloadSession.DisposeAsync().ConfigureAwait(false);
-				}
+				if (enableAttachHotReload)
+					await StartAttachedHotReloadAsync(attachHotReload.Project, attachHotReload.ModulePath).ConfigureAwait(false);
 				PrintDebugMessage("> Attached to process " + processId + "\n");
 			} catch (Exception ex) {
 				if (target is { StopRequested: true })

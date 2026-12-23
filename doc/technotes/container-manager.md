@@ -77,6 +77,8 @@ daemon over a private protocol.
   ([debugging.md](debugging.md), "Programs in another environment").
   - Refused, with the reason: an image without a shell or without .NET 10 or later, and a program whose diagnostics are off
     (`DOTNET_EnableDiagnostics=0`) or whose `/tmp` is not writable.
+  - Hot Reload for a C# project: start the container with `-e DOTNET_MODIFIABLE_ASSEMBLIES=debug` and the build that is in the project's
+    output folder here. Without one of them the Debug output says so, and only debugging works.
   - Not with `wslc`: no command of it that copies into a container has been tried yet.
 
 ### Later, in this order

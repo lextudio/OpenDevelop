@@ -46,9 +46,11 @@ public class RemoteDapSessionTests
 	public void AttachingElsewhere_AsksToLeaveTheProgramRunningWhenTheIdeIsLost()
 	{
 		var build = typeof(DapSession).GetMethod("CreateElsewhereAttachArguments", BindingFlags.Static | BindingFlags.NonPublic)!;
-		var arguments = (JsonObject)build.Invoke(null, new object[] { 7, true })!;
+		var arguments = (JsonObject)build.Invoke(null, new object[] { 7, true, false })!;
 		Assert.Equal(7, arguments["processId"]!.GetValue<int>());
 		Assert.True(arguments["detachOnClientLoss"]!.GetValue<bool>());
+		Assert.True(arguments["enableEditAndContinue"]!.GetValue<bool>());
+		Assert.False(arguments["justMyCode"]!.GetValue<bool>());
 	}
 
 	[Fact]
