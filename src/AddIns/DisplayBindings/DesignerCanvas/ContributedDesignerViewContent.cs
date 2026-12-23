@@ -181,7 +181,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	// Each goes through the same path as the UI gesture it stands for.
 
 	public string SelectedId => selected?.Id ?? "";
-	public string RootId => Roots().FirstOrDefault()?.Id ?? "";
+	public string RootId => DrawnRoot?.Id ?? "";
 	public string[] ElementIds => state.Tree == null ? Array.Empty<string>() : Flatten(state.Tree).Where(n => n.IsDesignable).Select(n => n.Id).ToArray();
 	public DesignerElementNode? FindById(string id) => selection.Find(id);
 	public bool SelectElements(IEnumerable<string> ids) => SelectByIds(ids);
@@ -1009,6 +1009,10 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		=> state.Tree == null ? Array.Empty<DesignerElementNode>()
 			: state.Tree.IsDesignable ? new[] { state.Tree } : state.Tree.Children;
 
+	/// <summary>The root the frame shows, which is the one with bounds: a GTK file may put objects that are not widgets
+	/// before its window.</summary>
+	DesignerElementNode? DrawnRoot => Roots().FirstOrDefault(root => root.Width > 0 && root.Height > 0) ?? Roots().FirstOrDefault();
+
 	/// <summary>Registers the toolbox the session offers: the handshake catalogue, or the document's own one. Each
 	/// distinct catalogue is its own scope, since the shared Toolbox registers a scope once.</summary>
 	void UpdateToolbox()
@@ -1144,7 +1148,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		}
 		return new DesignerSessionState {
 			Accepted = true, Version = state.Version, Render = HasFrame ? state.Render : null,
-			Tree = Roots().FirstOrDefault() is { } root ? Copy(root, "") : null, WindowChrome = state.WindowChrome,
+			Tree = DrawnRoot is { } root ? Copy(root, "") : null, WindowChrome = state.WindowChrome,
 		};
 	}
 

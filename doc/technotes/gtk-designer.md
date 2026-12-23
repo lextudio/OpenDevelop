@@ -656,6 +656,10 @@ beside the user's `.ui`), and `GtkPreviewSanitizer.PreviewPath` rewrites `Gio.Fi
 `Gdk.Texture` values (a new `GirValueKind.Path`) and `file`/`filename` strings - resolved against
 the `.ui`'s folder - relative to it. Resource paths and other URIs are left alone.
 
+**Which object is drawn.** The preview shows the first top-level object that can be a widget (`PreviewRoot`), since files
+often put adjustments, models and size groups before the window. The others stay in the outline and are editable there;
+only the drawn one has bounds, which is how the shared canvas finds it.
+
 **External edits** to an open, unmodified `.ui` (another tool, a checkout) are reloaded by the IDE's
 file watcher into the designer on the same host.
 
