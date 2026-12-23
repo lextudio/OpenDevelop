@@ -167,7 +167,14 @@ namespace ICSharpCode.SharpDevelop.Project.HotReload
 			var line = string.IsNullOrEmpty(framework) ? message : $"[{framework}] {message}";
 			LoggingService.Info($"{CategoryName}: {line}");
 			try {
-				SD.GetService<IOutputPad>()?.GetOrCreateCategory(CategoryName)?.AppendLine(line);
+				// Never waits for the main thread: that one may be waiting for the session to end, and with it for the apply that writes this.
+				SD.MainThread.InvokeAsyncAndForget(() => {
+					try {
+						SD.GetService<IOutputPad>()?.GetOrCreateCategory(CategoryName)?.AppendLine(line);
+					} catch (Exception ex) {
+						LoggingService.Warn("Hot Reload: could not write to the output pad: " + ex.Message);
+					}
+				});
 			} catch (Exception ex) {
 				// Output is diagnostics, never a reason to fail an apply.
 				LoggingService.Warn("Hot Reload: could not write to the output pad: " + ex.Message);

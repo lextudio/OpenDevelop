@@ -9,9 +9,11 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
+using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Project.HotReload;
 using ICSharpCode.SharpDevelop.LanguageServices.Protocol;
+using ICSharpCode.SharpDevelop.Workbench;
 
 using Xunit;
 
@@ -25,6 +27,33 @@ namespace OpenDevelop.Base.Tests;
 public sealed class HotReloadServiceTests : IDisposable
 {
 	public void Dispose() => HotReloadService.SetAdaptersForTesting(Array.Empty<IApplicationHotReloadAdapter>());
+
+	/// <summary>The main thread waits for a session to end, and that for an apply that is being written about: writing must not wait too.</summary>
+	[Fact]
+	public void Output_IsWrittenByTheMainThread_WithoutWaitingForIt()
+	{
+		var posted = new List<Action>();
+		var lines = new List<string>();
+		SD.InitializeForUnitTests();
+		try {
+			SD.Services.AddService(typeof(IMessageLoop), FileChangeWatcherTests.Answering<IMessageLoop>.Create((name, arguments) => {
+				Assert.Equal(nameof(IMessageLoop.InvokeAsyncAndForget), name);
+				posted.Add((Action)arguments[0]!);
+				return null;
+			}));
+			var category = FileChangeWatcherTests.Answering<IOutputCategory>.Create((_, arguments) => { lines.Add(((ICSharpCode.AvalonEdit.Highlighting.RichText)arguments[0]!).Text); return null; });
+			SD.Services.AddService(typeof(IOutputPad), FileChangeWatcherTests.Answering<IOutputPad>.Create((_, _) => category));
+
+			HotReloadOutput.Write("C#", "one");
+			HotReloadOutput.Write("C#", "two");
+
+			Assert.Empty(lines);
+			posted.ForEach(write => write());
+			Assert.Equal(["[C#] one", "[C#] two"], lines);
+		} finally {
+			SD.TearDownForUnitTests();
+		}
+	}
 
 	[Fact]
 	public void FindAdapter_WithoutStartupProject_ExplainsWhyRatherThanThrowing()
