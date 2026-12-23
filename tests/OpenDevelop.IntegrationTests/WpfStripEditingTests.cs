@@ -337,9 +337,11 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
 
 			// Clicking a member of a two-element selection collapses to that member. Poll because
 			// the selection owner refreshes the exposed status on the next UI dispatch turn.
-			// The surface also recognizes a double-click within 500 ms for inline edit, so make
-			// this an independent Ctrl-click rather than accidentally taking that gesture path.
-			await Task.Delay(550);
+			// The surface also takes two presses within the system's double-click interval (a user setting, up to
+			// 5 s on macOS) for inline edit, so make this an independent Ctrl-click.
+			System.Runtime.InteropServices.NativeLibrary.Load("/System/Library/Frameworks/AppKit.framework/AppKit");
+			var notADoubleClick = ICSharpCode.SharpDevelop.Designer.Surface.SystemDoubleClickTime.Interval + TimeSpan.FromMilliseconds(100);
+			await Task.Delay(notADoubleClick);
 			await HoldCtrlAsync();
 			Exception? collapseFailure = null;
 			try {
@@ -355,11 +357,14 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
 				if (collapseFailure is null)
 					Assert.True(released.GetProperty("ok").GetBoolean(), released.ToString());
 			}
-			var collapsed = await app.InvokeAsync("od.wpf-designer.status");
-			Assert.Equal(new[] { idSecond }, collapsed.GetProperty("selectedIds").EnumerateArray().Select(id => id.GetString()).ToArray());
+			JsonElement collapsed = default;
+			Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+				collapsed = await app.InvokeAsync("od.wpf-designer.status");
+				return collapsed.GetProperty("selectedIds").EnumerateArray().Select(id => id.GetString()).SequenceEqual(new[] { idSecond });
+			}, TimeSpan.FromSeconds(5)), collapsed.ToString());
 
 			// A lone selection keeps the established Ctrl-toggle semantics.
-			await Task.Delay(550);
+			await Task.Delay(notADoubleClick);
 			await HoldCtrlAsync();
 			Exception? deselectFailure = null;
 			try {

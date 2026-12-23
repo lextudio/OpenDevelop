@@ -419,4 +419,9 @@
 
   <Import Project="AltCover.Mtp.targets" />
 
+  <ItemGroup>
+    <!-- The interval the design surface pairs presses with; a journey with two single clicks waits for it. -->
+    <Compile Include="../../src/AddIns/DisplayBindings/DesignerCanvas/SystemDoubleClickTime.cs" Link="SystemDoubleClickTime.cs" />
+  </ItemGroup>
+
 </Project>
