@@ -134,6 +134,12 @@ the five-argument `Font` constructor did not open at all.
 | Strings | also one split over lines with `+` or `&` | one literal |
 | Other types | constructor calls | what the type converter's `InstanceDescriptor` names: a public static member or a constructor; anything else is refused before the live component changes |
 
+In the Properties pad a `Font` row unfolds (`FontValueEditor`, "Aa") into the installed families, each written in itself, the size and
+its unit, the four styles and a sample; a pick or a style is written at once, typed text on Enter or when the focus leaves the
+row. `FontValue` reads and writes the text above, so typing it still works. `Padding` and `Margin` unfold into a box per side
+(`BoxValueEditor`, shared with the WPF designer) and take whole numbers only. Both are chosen by the property's type name in
+`RemotePropertyDescriptor`.
+
 Still not read: a value from the project's own generated `Properties.Resources` or `Properties.Settings` classes (they are
 internal), and any other static method call.
 

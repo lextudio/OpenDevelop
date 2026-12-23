@@ -54,7 +54,7 @@ public sealed class BoxValueEditor : DockPanel
 {
 	static readonly HashSet<string> unfolded = new(StringComparer.Ordinal);
 
-	readonly bool corners;
+	readonly bool corners, wholeNumbers;
 	readonly Func<string?> read;
 	readonly Action<string> commit;
 	readonly TextBox[] boxes;
@@ -64,9 +64,10 @@ public sealed class BoxValueEditor : DockPanel
 
 	/// <param name="read">The committed text; null when several selected objects differ.</param>
 	/// <param name="commit">Writes a changed text.</param>
-	public BoxValueEditor(string propertyName, bool corners, FrameworkElement textEditor, Func<string?> read, Action<string> commit)
+	/// <param name="wholeNumbers">Takes no fractions, as a Windows Forms <c>Padding</c>.</param>
+	public BoxValueEditor(string propertyName, bool corners, FrameworkElement textEditor, Func<string?> read, Action<string> commit, bool wholeNumbers = false)
 	{
-		(this.corners, this.read, this.commit) = (corners, read, commit);
+		(this.corners, this.wholeNumbers, this.read, this.commit) = (corners, wholeNumbers, read, commit);
 		LastChildFill = true;
 		Toggle = new ToggleButton {
 			Content = corners ? "◰" : "▣", MinWidth = 22, Padding = new Thickness(3, 0, 3, 0), VerticalAlignment = VerticalAlignment.Top,
@@ -138,7 +139,7 @@ public sealed class BoxValueEditor : DockPanel
 	{
 		var values = new double[boxes.Length];
 		for (var i = 0; i < boxes.Length; i++)
-			if (!BoxValueText.TryParseNumber(boxes[i].Text, corners, out values[i])) return null;
+			if (!BoxValueText.TryParseNumber(boxes[i].Text, corners, out values[i]) || wholeNumbers && values[i] != Math.Truncate(values[i])) return null;
 		return values;
 	}
 

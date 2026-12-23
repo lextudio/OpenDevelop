@@ -39,6 +39,94 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 		await app.InvokeAsync("od.close-active-view");
 	}
 
+	/// <summary>The Properties pad's rows for a font (family, size, unit and styles to choose from) and for a padding (a box per side).</summary>
+	[Fact]
+	[Trait(RuntimeCell.TraitName, RuntimeCell.LibreWinForms)]
+	public Task PropertiesPad_ChoosesAFontAndEditsEachSideOfAPadding_LibreWinForms()
+		=> PropertiesPadFontAndPaddingAsync(RuntimeCell.LibreWinForms);
+
+	[Fact(Skip = "The Microsoft designer backends are Windows-only; see AddInTests.MicrosoftDesignerBackendsAvailable.", SkipUnless = nameof(AddInTests.MicrosoftDesignerBackendsAvailable), SkipType = typeof(AddInTests))]
+	[Trait("DesignerBackend", "Microsoft")]
+	[Trait(RuntimeCell.TraitName, RuntimeCell.MicrosoftWinForms)]
+	public Task PropertiesPad_ChoosesAFontAndEditsEachSideOfAPadding_MicrosoftWinForms()
+		=> PropertiesPadFontAndPaddingAsync(RuntimeCell.MicrosoftWinForms);
+
+	async Task PropertiesPadFontAndPaddingAsync(string cell)
+	{
+		var directory = await OpenFixture(cell, """
+			namespace WinFormsSample {
+			partial class Form1 {
+			    private System.Windows.Forms.Button ok;
+			    private void InitializeComponent() {
+			        this.ok = new System.Windows.Forms.Button();
+			        this.ok.Font = new System.Drawing.Font("Arial", 12F);
+			        this.ok.Location = new System.Drawing.Point(20, 20);
+			        this.ok.Name = "ok";
+			        this.ok.Padding = new System.Windows.Forms.Padding(1, 2, 3, 4);
+			        this.ok.Size = new System.Drawing.Size(160, 60);
+			        this.ok.Text = "OK";
+			        this.Controls.Add(this.ok);
+			        this.ClientSize = new System.Drawing.Size(420, 260);
+			        this.Name = "Form1";
+			    }
+			}}
+			""");
+		await app.InvokeAsync("od.show-pad", "ICSharpCode.SharpDevelop.Gui.PropertyPad");
+		await app.InvokeAsync("od.forms-designer.select", "ok");
+		// An accepted edit replaces the pad's rows, so an action can meet the pad between two states.
+		async Task<JsonElement> RowAsync(string action, params object[] arguments)
+		{
+			JsonElement result = default;
+			Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+				result = await app.InvokeAsync("od.forms-designer.properties-pad." + action, arguments);
+				return result.GetProperty("success").GetBoolean();
+			}, TimeSpan.FromSeconds(20)), action + " " + string.Join(" ", arguments) + ": " + result);
+			return result;
+		}
+
+		var row = await RowAsync("edit-font", "Font");
+		var font = row.GetProperty("before");
+		Assert.Equal(("Arial", "12", "pt", ""), (font.GetProperty("family").GetString(), font.GetProperty("size").GetString(), font.GetProperty("unit").GetString(), font.GetProperty("styles").GetString()));
+		Assert.Equal("Arial", font.GetProperty("sampleFamily").GetString());
+		Assert.Equal(16, font.GetProperty("sampleSize").GetDouble(), 3);
+		Assert.True(row.GetProperty("families").GetInt32() > 5, row.ToString());
+		// Only the families in view are loaded, of hundreds.
+		Assert.InRange(row.GetProperty("rendered").GetInt32(), 1, 60);
+		// Each listed family is written in itself.
+		Assert.False(string.IsNullOrEmpty(row.GetProperty("firstFamily").GetString()), row.ToString());
+		Assert.Equal(row.GetProperty("firstFamily").GetString(), row.GetProperty("firstTypeface").GetString());
+
+		// LibreWPF up to OpenAvalon 12.0.0-preview.208 cannot lay out text in this macOS font: the list still shows its name.
+		if (OperatingSystem.IsMacOS()) {
+			var scrolled = await RowAsync("edit-font", "Font", "", "Noto Sans Avestan");
+			Assert.False(string.IsNullOrEmpty(scrolled.GetProperty("scrolledTypeface").GetString()), scrolled.ToString());
+		}
+
+		await RowAsync("edit-font", "Font", "family", "Courier New");
+		await RowAsync("edit-font", "Font", "size", "14.5");
+		await RowAsync("edit-font", "Font", "unit", "px");
+		await RowAsync("edit-font", "Font", "Bold", "True");
+		await RowAsync("edit-font", "Font", "Underline", "True");
+		var shown = (await RowAsync("edit-font", "Font")).GetProperty("before");
+		Assert.Equal(("Courier New", "14.5", "px", "Bold, Underline"), (shown.GetProperty("family").GetString(), shown.GetProperty("size").GetString(), shown.GetProperty("unit").GetString(), shown.GetProperty("styles").GetString()));
+		Assert.Equal("Bold", shown.GetProperty("sampleWeight").GetString());
+
+		var boxes = await RowAsync("edit-boxes", "Padding");
+		Assert.Equal(new[] { "1", "2", "3", "4" }, boxes.GetProperty("before").EnumerateArray().Select(box => box.GetString()));
+		// A padding has no fractions: nothing is sent and the row shows the old value again.
+		var fraction = await app.InvokeAsync("od.forms-designer.properties-pad.edit-boxes", "Padding", "1|2.5|3|4");
+		Assert.False(fraction.GetProperty("success").GetBoolean(), fraction.ToString());
+		Assert.Equal(new[] { "1", "2", "3", "4" }, fraction.GetProperty("after").EnumerateArray().Select(box => box.GetString()));
+		await RowAsync("edit-boxes", "Padding", "8|4|8|4");
+
+		await app.InvokeAsync("od.file.save", Path.Combine(directory, "Form1.Designer.cs"));
+		await app.InvokeAsync("od.file.save", Path.Combine(directory, "Form1.cs"));
+		var code = await File.ReadAllTextAsync(Path.Combine(directory, "Form1.Designer.cs"));
+		Assert.Matches(@"ok\.Font = new System\.Drawing\.Font\(""Courier New"", 14\.5F, \(System\.Drawing\.FontStyle\)\(?5\)?, System\.Drawing\.GraphicsUnit\.Pixel\)", code);
+		Assert.Matches(@"ok\.Padding = new System\.Windows\.Forms\.Padding\(8, 4, 8, 4\)", code);
+		await app.InvokeAsync("od.close-active-view");
+	}
+
 	/// <summary>A rubber band inside a panel that fills the form selects the controls it touches, and Tab, the arrow keys and
 	/// a drag act on that selection. The canvas's own handling runs in process, without the mouse or the keyboard focus.</summary>
 	[Fact]

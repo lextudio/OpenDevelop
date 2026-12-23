@@ -606,6 +606,123 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 			});
 		}
 
+		/// <summary>Runs <paramref name="use"/> on the editor a row really renders. The grid makes editors only for rows in view, so the
+		/// property is filtered for meanwhile.</summary>
+		static async System.Threading.Tasks.Task<string> WithRowEditorAsync<T>(string propertyName, Func<T, FormsDesignerViewContent, System.Threading.Tasks.Task<string>> use) where T : FrameworkElement
+		{
+			var viewContent = FindFormsDesignerViewContent();
+			if (viewContent?.IsRemoteDesignerLoaded != true)
+				return Failure("The out-of-process WinForms designer is not loaded");
+			if (PropertyPadGrid is not { SelectedObject: not null } grid)
+				return Failure("Properties pad has no selected WinForms design item");
+			var filter = grid.Filter;
+			grid.Filter = propertyName;
+			try {
+				PropertyItem item = null;
+				for (var attempt = 0; attempt < 40 && item?.Editor == null; attempt++) {
+					await System.Threading.Tasks.Task.Delay(50);
+					item = grid.Properties?.OfType<PropertyItem>().FirstOrDefault(candidate => candidate.PropertyName == propertyName);
+				}
+				return item?.Editor is T editor ? await use(editor, viewContent)
+					: Failure($"Properties pad did not render a {typeof(T).Name}: {propertyName}, {item?.Editor?.GetType().Name ?? "no editor"}");
+			} finally {
+				grid.Filter = filter;
+			}
+		}
+
+		static bool Unfold(System.Windows.Controls.Primitives.ToggleButton toggle)
+		{
+			if (toggle.IsChecked == true) return true;
+			toggle.IsChecked = true;
+			toggle.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+			return false;
+		}
+
+		[DevFlowAction("od.forms-designer.properties-pad.edit-boxes", Description = "Unfold a Padding row's boxes and type <values> (four, '|'-separated: left|top|right|bottom), then commit them as leaving the row does; without values only reports the boxes")]
+		public static System.Threading.Tasks.Task<string> EditBoxesThroughPropertiesPad(string propertyName, string values = "")
+			=> WithRowEditorAsync<BoxValueEditor>(propertyName, async (editor, viewContent) => {
+				var wasUnfolded = Unfold(editor.Toggle);
+				var before = editor.Boxes.Select(box => box.Text).ToArray();
+				var typed = values.Split('|');
+				string error = null;
+				if (typed.Length == editor.Boxes.Count) {
+					var sequence = viewContent.RemotePropertyEditSequence;
+					for (var i = 0; i < typed.Length; i++)
+						editor.Boxes[i].Text = typed[i];
+					editor.Commit();
+					error = await EditErrorAsync(viewContent, sequence);
+				}
+				return JsonSerializer.Serialize(new { success = error == null, error, wasUnfolded, before, after = editor.Boxes.Select(box => box.Text).ToArray() });
+			});
+
+		/// <summary>Null when an edit was sent since <paramref name="sequence"/> and the host took it.</summary>
+		static async System.Threading.Tasks.Task<string> EditErrorAsync(FormsDesignerViewContent viewContent, long sequence)
+		{
+			if (viewContent.RemotePropertyEditSequence == sequence) return "No edit was sent";
+			var outcome = await viewContent.WaitForRemotePropertyEditsAsync(sequence);
+			return outcome is { Accepted: true } ? null : outcome?.Error ?? "The edit was refused";
+		}
+
+		sealed record FontRow(string family, string size, string unit, string styles, string sampleFamily, double sampleSize, string sampleWeight);
+
+		static TextBlock TextBlockIn(DependencyObject parent)
+		{
+			for (var i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent); i++) {
+				var child = System.Windows.Media.VisualTreeHelper.GetChild(parent, i);
+				if ((child as TextBlock ?? TextBlockIn(child)) is { } found) return found;
+			}
+			return null;
+		}
+
+		[DevFlowAction("od.forms-designer.properties-pad.edit-font", Description = "Unfold a Font row and set one <part> (family, size, unit, or a style: Bold, Italic, Underline, Strikeout) to <value> (a style: True/False) as the user does; without a part only reports the row and the families it lists, after scrolling the list to the family <value> when given")]
+		public static System.Threading.Tasks.Task<string> EditFontThroughPropertiesPad(string propertyName, string part = "", string value = "")
+			=> WithRowEditorAsync<FontValueEditor>(propertyName, async (editor, viewContent) => {
+				var wasUnfolded = Unfold(editor.Toggle);
+				await System.Threading.Tasks.Task.Delay(100);
+				var before = Describe();
+				string error = null, firstFamily = null, firstTypeface = null, scrolledTypeface = null;
+				int families = 0, rendered = 0;
+				var sequence = viewContent.RemotePropertyEditSequence;
+				switch (part) {
+					case "":
+						editor.Family.IsDropDownOpen = true;
+						await System.Threading.Tasks.Task.Delay(300);
+						families = editor.Family.Items.Count;
+						// Only the entries in view have a container; each must be written in the family it names.
+						var containers = editor.Family.Items.Cast<string>().Select(name => editor.Family.ItemContainerGenerator.ContainerFromItem(name) as ComboBoxItem)
+							.Where(container => container != null).ToArray();
+						rendered = containers.Length;
+						var shown = containers.FirstOrDefault();
+						firstFamily = shown?.Content as string;
+						firstTypeface = shown == null ? null : TextBlockIn(shown)?.FontFamily.Source;
+						var index = editor.Family.Items.IndexOf(value);
+						if (index >= 0 && shown != null && System.Windows.Media.VisualTreeHelper.GetParent(shown) is VirtualizingPanel list) {
+							list.BringIndexIntoViewPublic(index);
+							await System.Threading.Tasks.Task.Delay(300);
+							scrolledTypeface = editor.Family.ItemContainerGenerator.ContainerFromIndex(index) is ComboBoxItem target ? TextBlockIn(target)?.FontFamily.Source : null;
+						}
+						editor.Family.SelectedItem = null;
+						editor.Family.IsDropDownOpen = false;
+						editor.Family.Text = before.family;
+						break;
+					case "family": editor.Family.Text = value; editor.Commit(); break;
+					case "size": editor.Size.Text = value; editor.Commit(); break;
+					case "unit": editor.Unit.SelectedItem = value; editor.Commit(); break;
+					default:
+						var button = editor.Styles.FirstOrDefault(candidate => candidate.Tag.ToString() == part);
+						if (button == null) return Failure("No such font part: " + part);
+						button.IsChecked = value == "True";
+						button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+						break;
+				}
+				if (part.Length > 0) error = await EditErrorAsync(viewContent, sequence);
+				return JsonSerializer.Serialize(new { success = error == null, error, wasUnfolded, before, after = Describe(), families, rendered, firstFamily, firstTypeface, scrolledTypeface, height = editor.ActualHeight });
+
+				FontRow Describe() => new(editor.Family.Text, editor.Size.Text, editor.Unit.SelectedItem as string,
+					string.Join(", ", editor.Styles.Where(style => style.IsChecked == true).Select(style => style.Tag)),
+					editor.Sample.FontFamily.Source, editor.Sample.FontSize, editor.Sample.FontWeight.ToString());
+			});
+
 		[DevFlowAction("od.forms-designer.properties-pad.reset", Description = "Reset a serializable WinForms property through the live shared Properties pad descriptor")]
 		public static async System.Threading.Tasks.Task<string> ResetPropertyThroughPropertiesPad(string propertyName)
 		{

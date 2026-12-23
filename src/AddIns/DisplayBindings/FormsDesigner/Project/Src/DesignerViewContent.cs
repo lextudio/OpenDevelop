@@ -2521,6 +2521,10 @@ namespace ICSharpCode.FormsDesigner
 					attributes.Add(new EditorAttribute(typeof(FormsRichTextEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
 				else if (String.Equals(property.EditorKind, "ImageListImages", StringComparison.Ordinal))
 					attributes.Add(new EditorAttribute(typeof(FormsImageListEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
+				else if (!IsProtocolReadOnly(property) && property.TypeName == "System.Drawing.Font")
+					attributes.Add(new EditorAttribute(typeof(FormsFontEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
+				else if (!IsProtocolReadOnly(property) && property.TypeName == "System.Windows.Forms.Padding")
+					attributes.Add(new EditorAttribute(typeof(FormsPaddingEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
 				return attributes.ToArray();
 			}
 

@@ -10,6 +10,7 @@ using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Input;
 
+using ICSharpCode.SharpDevelop.Designer.Presentation;
 using ICSharpCode.SharpDevelop.Designer.Shell;
 
 using Xceed.Wpf.Toolkit.PropertyGrid;
@@ -55,9 +56,7 @@ public sealed class SuggestionComboBox : PropertyGridEditorComboBox
 		IsTextSearchEnabled = false;
 		MaxDropDownHeight = 320;
 		// An icon theme has thousands of names.
-		ItemsPanel = new ItemsPanelTemplate(new FrameworkElementFactory(typeof(VirtualizingStackPanel)));
-		VirtualizingPanel.SetIsVirtualizing(this, true);
-		ScrollViewer.SetCanContentScroll(this, true);
+		LongDropDown.Prepare(this);
 		if (descriptor?.PreviewProperty is { } preview) {
 			ItemTemplate = PreviewTemplate(preview);
 			// The closed row shows the committed value in itself too, not what is being typed.
@@ -82,6 +81,7 @@ public sealed class SuggestionComboBox : PropertyGridEditorComboBox
 		public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
 		{
 			if (value is not string { Length: > 0 }) return DependencyProperty.UnsetValue;
+			if (type == typeof(System.Windows.Media.FontFamily)) return FontSamples.NameToFamily.Convert(value, targetType, parameter, culture);
 			try {
 				return TypeDescriptor.GetConverter(type).ConvertFromInvariantString((string)value);
 			} catch (Exception exception) when (exception is FormatException or NotSupportedException or ArgumentException) {
