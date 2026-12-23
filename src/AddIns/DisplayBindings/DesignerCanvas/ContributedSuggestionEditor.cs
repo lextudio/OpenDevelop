@@ -65,6 +65,14 @@ public sealed class SuggestionComboBox : PropertyGridEditorComboBox
 		SetBinding(TextProperty, new Binding("Value") { Source = item, Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.Explicit });
 	}
 
+	public override void OnApplyTemplate()
+	{
+		base.OnApplyTemplate();
+		// The text box inherits a font from the row, but not decorations.
+		if (descriptor?.PreviewProperty == TextBlock.TextDecorationsProperty && GetTemplateChild("PART_EditableTextBox") is TextBox box)
+			box.SetBinding(TextBox.TextDecorationsProperty, new Binding { Source = this, Path = new PropertyPath(TextBlock.TextDecorationsProperty) });
+	}
+
 	// The idea is UnoPropertyGrid's font editors: a list of weights is read faster when each one is written in itself.
 	static DataTemplate PreviewTemplate(DependencyProperty preview)
 	{

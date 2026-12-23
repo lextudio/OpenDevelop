@@ -955,7 +955,9 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 				// What an entry looks like: the preview is in the entry's own text block.
 				combo.UpdateLayout();
 				var shown = combo.ItemContainerGenerator.ContainerFromItem(pick) is ComboBoxItem entry ? FindTextBlock(entry) : null;
-				var preview = shown == null ? null : $"{shown.FontFamily.Source}|{shown.FontWeight}|{shown.FontStyle}";
+				var preview = shown == null ? null : $"{shown.FontFamily.Source}|{shown.FontWeight}|{shown.FontStyle}|{Decorations(shown.TextDecorations)}";
+				// The closed row shows the committed value, so this is the one before the pick.
+				var row = Decorations((combo.Template?.FindName("PART_EditableTextBox", combo) as TextBox)?.TextDecorations);
 				if (found)
 					combo.SelectedItem = pick;
 				// The pick is committed when the popup has closed.
@@ -964,13 +966,15 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 				combo.IsDropDownOpen = false;
 				await Task.WhenAny(closed.Task, Task.Delay(TimeSpan.FromSeconds(5)));
 				if (!found || surface == null)
-					return JsonSerializer.Serialize(new { success = pick.Length == 0, items, value = item.Value as string });
+					return JsonSerializer.Serialize(new { success = pick.Length == 0, items, row, value = item.Value as string });
 				var outcome = await surface.WaitForPropertyEditsAsync(sequence);
 				return JsonSerializer.Serialize(new { success = outcome is { Accepted: true }, error = outcome?.Error, items, preview });
 			} finally {
 				grid.Filter = filter;
 			}
 		}
+
+		static string Decorations(TextDecorationCollection? decorations) => string.Join(",", (decorations ?? new TextDecorationCollection()).Select(line => line.Location));
 
 		static TextBlock? FindTextBlock(DependencyObject root)
 		{

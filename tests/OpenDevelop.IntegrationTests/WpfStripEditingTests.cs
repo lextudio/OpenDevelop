@@ -2183,6 +2183,7 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
                     Width="420" Height="220" Title="Named values">
               <Grid>
                 <CheckBox x:Name="check" Content="Check" />
+                <TextBlock x:Name="text" Text="Text" VerticalAlignment="Bottom" />
               </Grid>
             </Window>
             """);
@@ -2209,19 +2210,25 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
             }
             // Each font entry is written in itself: a weight in bold, a family in its own face.
             JsonElement font = default;
-            async Task<JsonElement> PickAsync(string property, string value)
+            async Task<JsonElement> PickAsync(string property, string value, string element = "check")
             {
                 Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
-                    await app.InvokeAsync("od.wpf-designer.select", "check");
+                    await app.InvokeAsync("od.wpf-designer.select", element);
                     font = await app.InvokeAsync("od.wpf-designer.properties-pad.suggestions", property, value);
                     return font.GetProperty("success").GetBoolean();
                 }, TimeSpan.FromSeconds(30), initialDelayMs: 50, maxDelayMs: 250), font.ToString());
                 return font;
             }
             Assert.Contains("|Light|", (await PickAsync("FontWeight", "Light")).GetProperty("preview").GetString());
-            Assert.EndsWith("|Italic", (await PickAsync("FontStyle", "Italic")).GetProperty("preview").GetString());
+            Assert.Contains("|Italic|", (await PickAsync("FontStyle", "Italic")).GetProperty("preview").GetString());
             var family = (await PickAsync("FontFamily", "")).GetProperty("items")[0].GetString()!;
             Assert.StartsWith(family + "|", (await PickAsync("FontFamily", family)).GetProperty("preview").GetString());
+            // A decoration is drawn on its entry, and afterwards on the closed row.
+            Assert.EndsWith("|Strikethrough", (await PickAsync("TextDecorations", "Strikethrough", "text")).GetProperty("preview").GetString());
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                font = await PickAsync("TextDecorations", "", "text");
+                return font.GetProperty("row").GetString() == "Strikethrough";
+            }, TimeSpan.FromSeconds(15), initialDelayMs: 50, maxDelayMs: 250), font.ToString());
             // Text that is not in the list is still taken.
             Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
                 await app.InvokeAsync("od.wpf-designer.select", "check");
@@ -2229,7 +2236,7 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
             }, TimeSpan.FromSeconds(15), initialDelayMs: 50, maxDelayMs: 250));
             Assert.True((await app.InvokeAsync("od.file.save", xamlPath)).GetProperty("success").GetBoolean());
             var saved = await File.ReadAllTextAsync(xamlPath);
-            foreach (var attribute in new[] { $"FontFamily=\"{family}\"", "FontStyle=\"Italic\"", "FontWeight=\"450\"", "IsChecked=\"True\"", "Cursor=\"Hand\"" })
+            foreach (var attribute in new[] { $"FontFamily=\"{family}\"", "FontStyle=\"Italic\"", "FontWeight=\"450\"", "IsChecked=\"True\"", "Cursor=\"Hand\"", "TextDecorations=\"Strikethrough\"" })
                 Assert.Contains(attribute, saved, StringComparison.Ordinal);
         } finally {
             await app.InvokeAsync("od.close-all-document-views");

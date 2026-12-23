@@ -401,6 +401,7 @@ sealed class WpfSurfacePropertyDescriptor : PropertyDescriptor, IItemsCollection
 			"System.Windows.FontWeight" => System.Windows.Documents.TextElement.FontWeightProperty,
 			"System.Windows.FontStyle" => System.Windows.Documents.TextElement.FontStyleProperty,
 			"System.Windows.FontStretch" => System.Windows.Documents.TextElement.FontStretchProperty,
+			"System.Windows.TextDecorationCollection" => System.Windows.Controls.TextBlock.TextDecorationsProperty,
 			_ => null
 		};
 		internal System.Collections.Generic.IReadOnlyList<DesignerRichTextRun> RichTextRuns => property.RichTextRuns is { } runs ? runs : Array.Empty<DesignerRichTextRun>();

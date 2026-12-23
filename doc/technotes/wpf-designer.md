@@ -2589,7 +2589,7 @@ values as `DesignerPropertyInfo.SuggestedValues` (`WpfSurfaceHostService.AddSugg
 `IsChecked` is null. A descriptor joins that editor by implementing `ISuggestedValuesProperty`.
 
 `FontFamily` has the same row, but the IDE lists the installed fonts itself when the drop-down opens. Font entries are
-written in themselves, as in UnoPropertyGrid: "Bold" in bold, a family in its own face (with the name as tooltip, since a
+written in themselves, as in UnoPropertyGrid: "Bold" in bold, "Underline" underlined, a family in its own face (with the name as tooltip, since a
 symbol font cannot write it), and the closed row shows the current value the same way
 (`ISuggestedValuesProperty.PreviewProperty`). The names of decorations are checked with the framework converter and
 written as typed; decorations with their own pen or offset stay read-only.
