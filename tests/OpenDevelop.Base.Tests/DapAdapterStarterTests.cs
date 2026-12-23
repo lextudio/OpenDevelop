@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using Debugger.AddIn.Service.Dap;
 using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Gui;
 using Xunit;
 
 namespace OpenDevelop.Base.Tests;
@@ -10,13 +11,16 @@ namespace OpenDevelop.Base.Tests;
 /// <summary>The debug adapter where the IDE starts no processes: a registered starter runs it, and the session cannot tell.</summary>
 public class DapAdapterStarterTests
 {
+	public DapAdapterStarterTests() => SD.InitializeForUnitTests(); // the session asks the settings for the SDK
+
 	/// <summary>Answers every request, over streams in memory.</summary>
-	sealed class PageAdapter : IProgramProcessStarter, IProgramProcess
+	class PageAdapter : IProgramProcessStarter, IProgramProcess
 	{
 		readonly Pipe input = new(), output = new(), error = new();
 		readonly TaskCompletionSource<int> exit = new(TaskCreationOptions.RunContinuationsAsynchronously);
 		public ProgramProcessStart? Started;
 		public readonly List<string> Commands = new();
+		public JsonNode? Launch;
 		public bool Killed, Disposed;
 
 		public IProgramProcess Start(ProgramProcessStart start)
@@ -36,6 +40,8 @@ public class DapAdapterStarterTests
 				var request = JsonNode.Parse(new string(text))!;
 				lock (Commands)
 					Commands.Add((string)request["command"]!);
+				if ((string?)request["command"] == "launch")
+					Launch = request["arguments"];
 				byte[] body = Encoding.UTF8.GetBytes(new JsonObject {
 					["seq"] = 1, ["type"] = "response", ["request_seq"] = (int)request["seq"]!, ["success"] = true,
 					["command"] = (string)request["command"]!, ["body"] = new JsonObject()
@@ -62,6 +68,51 @@ public class DapAdapterStarterTests
 		public Stream StandardOutput => output.Reader.AsStream();
 		public Stream StandardError => error.Reader.AsStream();
 		public void Dispose() => Disposed = true;
+	}
+
+	/// <summary>Also gives the program that it runs a terminal.</summary>
+	sealed class PageAdapterWithTerminal : PageAdapter, ITerminalProcessStarter
+	{
+		public IReadOnlyList<string> Shells => [];
+		public Task<ITerminalProcess> StartAsync(TerminalProcessStart start, CancellationToken cancellationToken) => throw new NotSupportedException();
+	}
+
+	/// <summary>F5: the IDE would start the program suspended and attach to it.</summary>
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public async Task AnAdapterThatIsNoProcess_LaunchesTheProgramItself_InItsOwnTerminalWhenItHasOne(bool hasTerminal)
+	{
+		var adapter = hasTerminal ? new PageAdapterWithTerminal() : new PageAdapter();
+		string program = typeof(DapAdapterStarterTests).Assembly.Location;
+		ITerminalProcessStarter? offered = null;
+		IReadOnlyList<string>? inTerminal = null;
+		IReadOnlyDictionary<string, string>? variables = null;
+		string[]? before = null;
+		using var session = new DapSession { AdapterStarter = adapter };
+		session.TerminalLauncher = (executable, arguments, folder, environment, starter) => {
+			(offered, inTerminal, variables) = (starter, arguments, environment);
+			lock (adapter.Commands)
+				before = adapter.Commands.ToArray();
+			return Task.FromResult<int?>(null);
+		};
+		await session.StartAsync(program, "/work", false, ["one", "two words"], DapLaunchMode.AttachToSuspendedProcess,
+			TestContext.Current.CancellationToken, [new("NAME", "value")]).WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+
+		Assert.Equal(new[] { "initialize", "launch" }, adapter.Commands);
+		Assert.Equal(program, (string?)adapter.Launch!["program"]);
+		Assert.Equal(new[] { "one", "two words" }, adapter.Launch["args"]!.AsArray().Select(argument => (string?)argument));
+		Assert.Equal("value", (string?)adapter.Launch["env"]!["NAME"]);
+		Assert.False(session.OwnsDebuggeeProcess); // Restart is the adapter's business
+		Assert.Equal(hasTerminal, session.TerminalLauncher != null);
+		if (!hasTerminal) {
+			Assert.Null(inTerminal);
+			return;
+		}
+		Assert.Same(adapter, offered);
+		Assert.Equal(new[] { "initialize" }, before);
+		Assert.Equal(new[] { program, "one", "two words" }, inTerminal);
+		Assert.Equal("value", variables!["NAME"]);
 	}
 
 	static Task StartAsync(DapSession session) => session.StartElsewhereAsync("some-host", (folder, file) => new[] { "run", file }, "dotnet", "/app/App.dll",

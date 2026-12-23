@@ -27,6 +27,7 @@ using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.LanguageServices.Protocol;
 using Microsoft.Diagnostics.NETCore.Client;
 using OpenDevelop.Extensibility;
@@ -328,6 +329,15 @@ namespace Debugger.AddIn.Service.Dap
 			adapterLogPath = CreateAdapterLogPath();
 			adapterProcess = LaunchAdapter(adapterDll, debuggeeHost, adapterLogPath, adapterEnvironment);
 			await ConnectAdapterProcessAsync(cancellationToken).ConfigureAwait(false);
+			if (launchMode == DapLaunchMode.AttachToSuspendedProcess && adapterProcess.ProcessId == null) {
+				// Without processes there is nothing to start here and to attach to: the adapter runs the program itself.
+				this.launchMode = launchMode = DapLaunchMode.Launch;
+				if (adapterProcess is not ITerminalProcessStarter terminal)
+					TerminalLauncher = null;
+				else if (TerminalLauncher != null)
+					await TerminalLauncher(debuggeeLaunchHost, argumentList.Prepend(targetPath).ToList(), workingDirectory ?? Path.GetDirectoryName(targetPath),
+						(launchEnvironment ?? []).ToDictionary(variable => variable.Key, variable => variable.Value), terminal).ConfigureAwait(false);
+			}
 
 			if (launchMode == DapLaunchMode.AttachToProcess) {
 				DebuggeeProcessId = attachProcessId;
@@ -719,8 +729,11 @@ namespace Debugger.AddIn.Service.Dap
 		/// Starts the debuggee in a terminal of the IDE, where the user can type its input, instead of with its output in the Debug
 		/// window: the program, its arguments, its folder and the variables to set (an empty value unsets one), and the answer is
 		/// the started program's process id. Null starts it as before.
+		/// An adapter that is no process of the operating system runs the program itself. When its <see cref="IProgramProcess"/> is also an
+		/// <see cref="ITerminalProcessStarter"/>, that one is passed on and gives the terminal its end of the program, which the
+		/// "launch" request that follows then starts; the answer is not used.
 		/// </summary>
-		public Func<string, IReadOnlyList<string>, string, IReadOnlyDictionary<string, string>, Task<int>> TerminalLauncher { get; set; }
+		public Func<string, IReadOnlyList<string>, string, IReadOnlyDictionary<string, string>, ITerminalProcessStarter, Task<int?>> TerminalLauncher { get; set; }
 
 		/// <summary>As <see cref="LaunchDebuggeeSuspended"/>, but in the terminal of <see cref="TerminalLauncher"/>.</summary>
 		async Task<Process> LaunchDebuggeeInTerminalAsync(string dotnetHost, string targetDll, string workingDirectory, IEnumerable<string> arguments,
@@ -728,7 +741,8 @@ namespace Debugger.AddIn.Service.Dap
 		{
 			var startInfo = CreateSuspendedStartInfo(dotnetHost, targetDll, workingDirectory, arguments, launchEnvironment);
 			var processId = await TerminalLauncher(startInfo.FileName, startInfo.ArgumentList.ToList(), startInfo.WorkingDirectory,
-				TerminalEnvironment(startInfo.Environment, Environment.GetEnvironmentVariables())).ConfigureAwait(false);
+				TerminalEnvironment(startInfo.Environment, Environment.GetEnvironmentVariables()), null).ConfigureAwait(false)
+				?? throw new InvalidOperationException("The Terminal window did not tell the process id of the program it started.");
 			var process = Process.GetProcessById(processId);
 			process.EnableRaisingEvents = true;
 			OutputReceived?.Invoke("> " + Path.GetFileName(targetDll) + " runs in the Terminal window, which takes its input." + Environment.NewLine);

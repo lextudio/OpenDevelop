@@ -547,17 +547,16 @@ namespace ICSharpCode.SharpDevelop.Services
 		}
 
 		/// <summary>Starts a debuggee in a new tab of the Terminal window, named after the program; null without a terminal.</summary>
-		static Func<string, IReadOnlyList<string>, string, IReadOnlyDictionary<string, string>, Task<int>> TerminalLauncherFor(string name)
+		static Func<string, IReadOnlyList<string>, string, IReadOnlyDictionary<string, string>, ICSharpCode.SharpDevelop.Gui.ITerminalProcessStarter, Task<int?>> TerminalLauncherFor(string name)
 		{
 			if (SD.Services.GetService(typeof(ICSharpCode.SharpDevelop.Gui.ITerminalHost)) is not ICSharpCode.SharpDevelop.Gui.ITerminalHost terminal)
 				return null;
-			return async (program, arguments, folder, environment) => {
+			return async (program, arguments, folder, environment, starter) => {
 				await SD.JoinableTaskFactory.SwitchToMainThreadAsync();
-				var processId = await terminal.StartProgramAsync(new ICSharpCode.SharpDevelop.Gui.TerminalLaunchRequest {
+				return await terminal.StartProgramAsync(new ICSharpCode.SharpDevelop.Gui.TerminalLaunchRequest {
 					Executable = program, Arguments = arguments, WorkingDirectory = folder, Environment = environment,
-					Title = name + " [Debug]", SessionKey = "debuggee:" + Guid.NewGuid().ToString("N"),
+					Title = name + " [Debug]", SessionKey = "debuggee:" + Guid.NewGuid().ToString("N"), Starter = starter,
 				});
-				return processId ?? throw new InvalidOperationException("The Terminal window did not tell the process id of the program it started.");
 			};
 		}
 

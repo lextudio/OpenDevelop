@@ -221,6 +221,10 @@ Tests: `DebugFocusTests`, and `TwoPrograms_AreDebuggedAtOnce_AndTheWindowsFollow
   suspended there as usual (`DOTNET_DefaultDiagnosticPortSuspend`) and the session attaches to the process id the terminal reports. The
   terminal starts with the IDE's environment, so `DapSession.TerminalEnvironment` passes what differs, and an empty value for variables the
   program must not have.
+- **Without processes** (a browser): a registered `IProgramProcessStarter` runs the adapter. Its `IProgramProcess.ProcessId` is null, so F5
+  sends `launch` instead of attaching to a program started suspended. If that object is an `ITerminalProcessStarter` too, a console program
+  gets its Terminal window first (`TerminalLaunchRequest.Starter`), then `launch` is sent. Such an application turns the options on or off
+  that make no sense there (`Debugger.HotReload.Enabled`, `Debugger.RunConsoleProgramsInTerminal`).
 
 Tests: `ForceRunToCursor_PassesTheBreakpointsOnTheWay`, `SaveDump_WritesTheStoppedProgram_WhichStaysStopped`,
 `Reattach_FindsTheProgramAgain_OnceItRunsAgain`, `AConsoleProgram_RunsInTheTerminal_WhichTakesItsInput`; `TerminalEnvironment_*` in
