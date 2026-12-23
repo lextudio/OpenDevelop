@@ -58,9 +58,13 @@ namespace ICSharpCode.FormsDesigner.Commands
 
 		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		{
-			Exception failure = await SD.MainThread.InvokeAsync(() => {
+			Exception failure = await await SD.MainThread.InvokeAsync(async () => {
 				try {
-					Run();
+					await RunAsync();
+					return (Exception)null;
+				} catch (OperationCanceledException e) {
+					// The designer was closed or reloaded before its host answered.
+					AddInLog.Log.Debug("Forms designer: " + e.Message);
 					return null;
 				} catch (Exception e) {
 					return e;
@@ -73,22 +77,22 @@ namespace ICSharpCode.FormsDesigner.Commands
 		}
 
 		/// <summary>Runs the command on the main thread.</summary>
-		protected virtual void Run()
+		protected virtual async Task RunAsync()
 		{
 			FormsDesignerViewContent formDesigner = ActiveDesigner;
 			if (formDesigner?.IsRemoteDesignerLoaded == true && CommandID.Equals(StandardCommands.BringToFront)) {
-				formDesigner.SetRemoteZOrder(true);
+				await formDesigner.SetRemoteZOrderAsync(true);
 				return;
 			}
 			if (formDesigner?.IsRemoteDesignerLoaded == true && CommandID.Equals(StandardCommands.SendToBack)) {
-				formDesigner.SetRemoteZOrder(false);
+				await formDesigner.SetRemoteZOrderAsync(false);
 				return;
 			}
 			if (formDesigner?.IsRemoteDesignerLoaded == true && CommandID.Equals(StandardCommands.LockControls)) {
 				formDesigner.ToggleRemoteLock();
 				return;
 			}
-			if (formDesigner?.TryExecuteRemoteLayout(CommandID) == true)
+			if (formDesigner != null && await formDesigner.TryExecuteRemoteLayoutAsync(CommandID))
 				return;
 			// Generic route for every CommandID with no purpose-built RPC above: hand it to the
 			// child designer's own IMenuCommandService. This is what the out-of-process designer
@@ -98,7 +102,7 @@ namespace ICSharpCode.FormsDesigner.Commands
 			// (ShowTabOrder, SizeToGrid, a third-party ControlDesigner's own commands) therefore
 			// works without adding a branch here or a new RPC; before this, such a command
 			// either did nothing or dereferenced the null Host into an exception dialog.
-			if (formDesigner?.TryInvokeRemoteMenuCommand(CommandID) == true)
+			if (formDesigner != null && await formDesigner.TryInvokeRemoteMenuCommandAsync(CommandID))
 				return;
 			if (formDesigner != null && formDesigner.Host == null) {
 				AddInLog.Log.Warn("Forms designer: the child designer does not handle command "
@@ -124,7 +128,11 @@ namespace ICSharpCode.FormsDesigner.Commands
 
 		protected override CommandID CommandID => StandardCommands.ViewCode;
 
-		protected override void Run() => ActiveDesigner?.ShowSourceCode();
+		protected override Task RunAsync()
+		{
+			ActiveDesigner?.ShowSourceCode();
+			return Task.CompletedTask;
+		}
 	}
 
 	/// <summary>Brings the Properties pad to the front.</summary>
@@ -140,7 +148,7 @@ namespace ICSharpCode.FormsDesigner.Commands
 
 		protected override CommandID CommandID => StandardCommands.PropertiesWindow;
 
-		protected override void Run()
+		protected override Task RunAsync()
 		{
 			// Looked up by class name, not typeof(...): PropertyPad's real implementation lives
 			// in the App project (doc/technotes/ilspy.md "Docking and layout replacement"), not
@@ -149,6 +157,7 @@ namespace ICSharpCode.FormsDesigner.Commands
 			if (padContent != null) {
 				padContent.BringPadToFront();
 			}
+			return Task.CompletedTask;
 		}
 	}
 

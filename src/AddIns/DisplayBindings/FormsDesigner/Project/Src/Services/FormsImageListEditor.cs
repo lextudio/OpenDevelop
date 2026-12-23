@@ -29,11 +29,11 @@ namespace ICSharpCode.FormsDesigner.Services
 				MinWidth = 22,
 				Padding = new Thickness(3, 0, 3, 0)
 			};
-			button.Click += (_, _) => ImageListEditing.Edit(propertyItem.Instance, propertyItem.PropertyDescriptor,
+			button.Click += (_, _) => ImageListEditing.Track(button, ImageListEditing.EditAsync(propertyItem.Instance, propertyItem.PropertyDescriptor,
 				Window.GetWindow(button), exception => {
 					AddInLog.Log.Error(exception.Message, exception);
 					SD.MessageService.ShowError(exception.Message);
-				});
+				}));
 			DockPanel.SetDock(button, Dock.Right);
 			panel.Children.Add(button);
 			var value = new TextBlock {

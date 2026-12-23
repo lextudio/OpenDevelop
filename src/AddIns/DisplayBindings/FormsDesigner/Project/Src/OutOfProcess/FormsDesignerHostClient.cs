@@ -341,7 +341,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 		/// Cached client-side per type name (in addition to the host's own per-session cache) so
 		/// popups with many rows of the same handful of types (Button/Label/Separator/...) make
 		/// one round trip per type, not one per row. Read-only - never goes through
-		/// TrackMutationAsync/ExecuteRemoteEdit.</summary>
+		/// TrackMutationAsync/ExecuteRemoteEditAsync.</summary>
 		public async Task<string> GetTypeIconAsync(string typeName, CancellationToken cancellationToken)
 		{
 			if (typeIconCache.TryGetValue(typeName, out var cached)) return cached;
@@ -406,8 +406,15 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 				DetachHostConnection();
 				lock (clientsGate) clients.Remove(this);
 			}
-			try { ShutdownAsync(CancellationToken.None).Wait(TimeSpan.FromSeconds(3)); } catch { }
-			if (shared) sharedPool.Release(poolKey, connection); else connection.Dispose();
+			_ = EndSessionAsync(connection);
+		}
+
+		/// <summary>Tells the host to forget the document, then gives the connection back. Nobody waits for it: the view is
+		/// gone, and a host that does not answer is given up after a moment.</summary>
+		async Task EndSessionAsync(Connection ending)
+		{
+			try { await ShutdownAsync(CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(3)).ConfigureAwait(false); } catch { }
+			if (shared) sharedPool.Release(poolKey, ending); else ending.Dispose();
 		}
 
 		sealed record CompatibilityKey(string RuntimeConfigPath, string DepsFilePath,

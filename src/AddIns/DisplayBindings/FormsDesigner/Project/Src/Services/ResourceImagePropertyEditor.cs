@@ -14,6 +14,14 @@ using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.FormsDesigner.Services
 {
+	/// <summary>The Properties pad's selected object, whose resource-backed image the IDE replaces. The task ends when the
+	/// design host has accepted the changed resource, and fails when it refuses it.</summary>
+	interface IAsyncResourceImageEditorHost
+	{
+		System.Threading.Tasks.Task ReplaceResourceImageAsync(string propertyName, byte[] imageBytes);
+		System.Threading.Tasks.Task CreateResourceImageAsync(string propertyName, byte[] imageBytes);
+	}
+
 	/// <summary>
 	/// Provides the explicit IDE-side picker for a resource-backed image property.
 	/// The designer host deliberately keeps the corresponding scalar value read-only: only the
@@ -28,6 +36,8 @@ namespace ICSharpCode.FormsDesigner.Services
 		// sets this and always follows the OpenFileDialog path below.
 		internal static Func<string> TestFileNameSelector;
 		internal static Exception TestException;
+		/// <summary>The edit that the last click started; it ends when the design host has answered.</summary>
+		internal static System.Threading.Tasks.Task LastEdit = System.Threading.Tasks.Task.CompletedTask;
 		internal static string FileFilterFor(PropertyItem propertyItem)
 			=> propertyItem?.PropertyDescriptor is IResourceImageProperty { TypeName: "System.Drawing.Icon" }
 				? "Icon files|*.ico|All files|*.*"
@@ -43,7 +53,7 @@ namespace ICSharpCode.FormsDesigner.Services
 				MinWidth = 22,
 				Padding = new Thickness(3, 0, 3, 0)
 			};
-			button.Click += (_, _) => ReplaceResourceImage(button, propertyItem);
+			button.Click += (_, _) => LastEdit = ReplaceResourceImageAsync(button, propertyItem);
 			DockPanel.SetDock(button, Dock.Right);
 			panel.Children.Add(button);
 
@@ -60,10 +70,10 @@ namespace ICSharpCode.FormsDesigner.Services
 			return panel;
 		}
 
-		static void ReplaceResourceImage(FrameworkElement source, PropertyItem propertyItem)
+		static async System.Threading.Tasks.Task ReplaceResourceImageAsync(FrameworkElement source, PropertyItem propertyItem)
 		{
 			var grid = FindAncestor<PropertyGrid>(source);
-			if (grid?.SelectedObject is not IResourceImageEditorHost host) {
+			if (grid?.SelectedObject is not IAsyncResourceImageEditorHost host) {
 				ReportFailure(new InvalidOperationException("The resource-image editor is not hosted by a WinForms Properties pad."));
 				return;
 			}
@@ -84,9 +94,11 @@ namespace ICSharpCode.FormsDesigner.Services
 				if (file.Length > MaxResourceImageBytes)
 					throw new InvalidOperationException("The replacement image is larger than 20 MiB.");
 				if (propertyItem.PropertyDescriptor is IResourceImageProperty { ResourceFileName: { Length: > 0 } })
-					host.ReplaceResourceImage(propertyItem.PropertyDescriptor.Name, File.ReadAllBytes(fileName));
+					await host.ReplaceResourceImageAsync(propertyItem.PropertyDescriptor.Name, File.ReadAllBytes(fileName));
 				else
-					host.CreateResourceImage(propertyItem.PropertyDescriptor.Name, File.ReadAllBytes(fileName));
+					await host.CreateResourceImageAsync(propertyItem.PropertyDescriptor.Name, File.ReadAllBytes(fileName));
+			} catch (OperationCanceledException exception) when (TestFileNameSelector == null) {
+				AddInLog.Log.Debug(exception.Message);
 			} catch (Exception exception) {
 				if (TestFileNameSelector != null) {
 					TestException = exception;

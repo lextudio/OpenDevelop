@@ -48,7 +48,7 @@ namespace ICSharpCode.FormsDesigner
 {
 	internal sealed record FormsPropertyEditOutcome(bool Accepted, string? Error);
 
-	public class FormsDesignerViewContent : AbstractViewContentHandlingLoadErrors, IClipboardHandler, IUndoHandler, IHasPropertyContainer, IContextHelpProvider, IToolsHost, IFileDocumentProvider, IOutlineContentHost
+	public class FormsDesignerViewContent : AbstractViewContentHandlingLoadErrors, IClipboardHandler, IUndoHandler, IHasPropertyContainer, IContextHelpProvider, IToolsHost, IFileDocumentProvider, IOutlineContentHost, IPendingEdits
 	{
 		// The SideBar-backed drag-from-toolbox panel (ToolboxProvider.FormsDesignerSideBar) stays
 		// unused - Services.ToolboxService (the real System.Drawing.Design.IToolboxService the
@@ -89,11 +89,14 @@ namespace ICSharpCode.FormsDesigner
 		bool pendingCustomToolboxRefresh;
 		readonly Stack<RemoteDocumentSet> remoteUndo = new Stack<RemoteDocumentSet>();
 		readonly Stack<RemoteDocumentSet> remoteRedo = new Stack<RemoteDocumentSet>();
-		// PropertyGrid callbacks are synchronous framework APIs. Keep their remote mutations on
-		// one view-owned tail instead of blocking the WPF dispatcher for each host round-trip.
-		readonly object remotePropertyEditGate = new object();
-		System.Threading.Tasks.Task<FormsPropertyEditOutcome> remotePropertyEditTail = System.Threading.Tasks.Task.FromResult(new FormsPropertyEditOutcome(true, null));
-		long remotePropertyEditSequence;
+		// Every call that reads or changes the hosted document goes through this queue: the dispatcher never waits for the
+		// host, and an operation sees the document as the ones before it left it.
+		DesignerOperationQueue remoteOperations = new DesignerOperationQueue();
+		System.Threading.Tasks.Task<FormsPropertyEditOutcome> lastRemoteEdit = System.Threading.Tasks.Task.FromResult(new FormsPropertyEditOutcome(true, null));
+		long remoteEditSequence;
+		// Why one of the pending edits was not made; forgotten with the first edit after an idle time.
+		string failedRemoteEdit;
+		bool loadWhenIdle, forceLoadWhenIdle;
 		readonly DesignerCommandController commands = new DesignerCommandController();
 		List<DesignerComponentInfo> remoteClipboard;
 		
@@ -198,62 +201,67 @@ namespace ICSharpCode.FormsDesigner
 				throw new InvalidOperationException("The out-of-process WinForms designer is not loaded.");
 			if (!remoteControl.Dispatcher.CheckAccess())
 				return System.Threading.Tasks.TaskExtensions.Unwrap(remoteControl.Dispatcher.InvokeAsync(() => QueueRemotePropertyEdit(edit)).Task);
-			lock (remotePropertyEditGate) {
-				remotePropertyEditSequence++;
-				remotePropertyEditTail = RunRemotePropertyEditAsync(remotePropertyEditTail, edit);
-				return remotePropertyEditTail;
-			}
+			_ = ExecuteRemoteEditAsync(() => edit(remoteDocumentVersion));
+			return ReportPropertyEditAsync(lastRemoteEdit);
 		}
 
-		async System.Threading.Tasks.Task<FormsPropertyEditOutcome> RunRemotePropertyEditAsync(System.Threading.Tasks.Task<FormsPropertyEditOutcome> previous, Func<long, System.Threading.Tasks.Task<DesignerSessionState>> edit)
+		async System.Threading.Tasks.Task<FormsPropertyEditOutcome> ReportPropertyEditAsync(System.Threading.Tasks.Task<FormsPropertyEditOutcome> edit)
 		{
-			try { await previous; } catch (Exception exception) { AddInLog.Log.Error(exception.Message, exception); }
-			if (!IsRemoteDesignerLoaded)
-				return new FormsPropertyEditOutcome(false, "The out-of-process WinForms designer is not loaded.");
+			var outcome = await edit;
+			if (!outcome.Accepted) {
+				AddInLog.Log.Warn("WinForms designer property edit rejected: " + outcome.Error);
+				QueuePropertyPadRefresh();
+			}
+			return outcome;
+		}
+
+		async System.Threading.Tasks.Task<FormsPropertyEditOutcome> OutcomeOf(System.Threading.Tasks.Task edit)
+		{
 			try {
-				var before = CaptureRemoteDocuments();
-				var state = await edit(remoteDocumentVersion);
-				if (!state.Accepted) {
-					AddInLog.Log.Warn("WinForms designer property edit rejected: " + state.Error);
-					QueuePropertyPadRefresh();
-					return new FormsPropertyEditOutcome(false, state.Error);
-				}
-				remoteUndo.Push(before);
-				remoteRedo.Clear();
-				ApplyRemoteEdit(state);
+				await edit;
 				return new FormsPropertyEditOutcome(true, null);
 			} catch (Exception exception) {
-				AddInLog.Log.Error(exception.Message, exception);
-				QueuePropertyPadRefresh();
+				failedRemoteEdit ??= exception.Message;
 				return new FormsPropertyEditOutcome(false, exception.Message);
 			}
 		}
 
-		bool IsRemotePropertyEditPending
+		bool IPendingEdits.HasPendingEdits => remoteOperations.PendingEdits > 0;
+
+		async System.Threading.Tasks.Task IPendingEdits.WhenEditsLandedAsync()
 		{
-			get { lock (remotePropertyEditGate) return !remotePropertyEditTail.IsCompleted; }
+			await remoteOperations.WhenIdle();
+			await lastRemoteEdit;
+			if (failedRemoteEdit != null)
+				throw new InvalidOperationException(failedRemoteEdit);
 		}
 
-		internal long RemotePropertyEditSequence
-		{
-			get { lock (remotePropertyEditGate) return remotePropertyEditSequence; }
-		}
+		internal long RemotePropertyEditSequence => remoteEditSequence;
 
 		internal async System.Threading.Tasks.Task<FormsPropertyEditOutcome> WaitForRemotePropertyEditsAsync(long observedSequence)
+			=> remoteEditSequence == observedSequence ? new FormsPropertyEditOutcome(true, null) : await lastRemoteEdit;
+
+		/// <summary>Completes when the host has answered everything asked for so far.</summary>
+		internal System.Threading.Tasks.Task WhenRemoteIdleAsync() => remoteOperations.WhenIdle();
+
+		/// <summary>Shows the error of an operation that a gesture or menu command started and nobody waits for. An answer
+		/// for a designer that has been closed or reloaded meanwhile is no error.</summary>
+		static async void ReportRemoteErrors(System.Threading.Tasks.Task operation)
 		{
-			System.Threading.Tasks.Task<FormsPropertyEditOutcome> tail;
-			lock (remotePropertyEditGate) {
-				if (remotePropertyEditSequence == observedSequence)
-					return new FormsPropertyEditOutcome(true, null);
-				tail = remotePropertyEditTail;
+			try {
+				await operation;
+			} catch (OperationCanceledException exception) {
+				AddInLog.Log.Debug("Forms designer: " + exception.Message);
+			} catch (Exception exception) {
+				AddInLog.Log.Error(exception.Message, exception);
+				SD.MessageService.ShowError(exception.Message);
 			}
-			return await tail;
 		}
 
 		/// <summary>Replaces the bytes of a proven, existing resource-backed image as one IDE-owned
 		/// document transaction. The child only receives the completed resource snapshot; it never
 		/// receives a resource-writing RPC or filesystem authority.</summary>
-		internal void ReplaceRemoteResourceImage(string componentName, DesignerPropertyInfo property, byte[] imageBytes)
+		internal System.Threading.Tasks.Task ReplaceRemoteResourceImageAsync(string componentName, DesignerPropertyInfo property, byte[] imageBytes)
 		{
 			EnsureRemoteDesignerLoaded();
 			if (property == null || !String.Equals(property.EditorKind, "ResourceImage", StringComparison.Ordinal)
@@ -272,19 +280,28 @@ namespace ICSharpCode.FormsDesigner
 			if (resource == null)
 				throw new InvalidOperationException("The image resource is not part of this designer document.");
 
-			var before = CaptureRemoteDocuments();
-			var target = CaptureRemoteDocuments();
-			target.ResourceBytes[resource.FileName.ToString()] = resourceStore.CreateExistingImageReplacement(resource, property.ResourceKey, imageBytes);
-			var state = RestoreRemoteDocuments(target);
-			remoteUndo.Push(before);
-			remoteRedo.Clear();
-			// The child has already accepted a complete document snapshot. Use the same post-commit
-			// presentation path as undo/redo: a flush here could fail after acceptance and falsely
-			// report this committed resource edit as rejected.
-			ApplyRestoredRemoteState(state);
+			return ReplaceRemoteDocumentsAsync(target =>
+				target.ResourceBytes[resource.FileName.ToString()] = resourceStore.CreateExistingImageReplacement(resource, property.ResourceKey, imageBytes));
 		}
 
-		internal void CreateRemoteResourceImage(string componentName, DesignerPropertyInfo property, byte[] imageBytes)
+		/// <summary>Changes the IDE's own copy of the documents and hands the host the result, as one undoable edit.</summary>
+		System.Threading.Tasks.Task ReplaceRemoteDocumentsAsync(Action<RemoteDocumentSet> change)
+			=> RunRemoteEditAsync(async () => {
+				EnsureRemoteDesignerLoaded();
+				var before = CaptureRemoteDocuments();
+				var target = CaptureRemoteDocuments();
+				change(target);
+				var state = await RestoreRemoteDocumentsAsync(target);
+				remoteUndo.Push(before);
+				remoteRedo.Clear();
+				// The child has already accepted a complete document snapshot. Use the same post-commit
+				// presentation path as undo/redo: a flush here could fail after acceptance and falsely
+				// report this committed resource edit as rejected.
+				ApplyRestoredRemoteState(state);
+				return state;
+			});
+
+		internal System.Threading.Tasks.Task CreateRemoteResourceImageAsync(string componentName, DesignerPropertyInfo property, byte[] imageBytes)
 		{
 			EnsureRemoteDesignerLoaded();
 			if (property == null || !String.IsNullOrEmpty(property.ResourceFileName)
@@ -296,26 +313,23 @@ namespace ICSharpCode.FormsDesigner
 				&& component.IsControl && !component.IsTrayComponent)?.Name;
 			var targetExpression = componentName == rootName ? "$this" : componentName;
 			var key = targetExpression + "." + property.Name;
-			var sourceDocuments = CaptureRemoteDocuments();
-			var bind = sourceName.EndsWith(".vb", StringComparison.OrdinalIgnoreCase)
-				? ResourceImageSourceBinding.TryAddVisualBasicBinding(sourceDocuments.SourceTexts[sourceName], targetExpression, property.Name, property.TypeName, key, out var text, out var error)
-				: ResourceImageSourceBinding.TryAddCSharpBinding(sourceDocuments.SourceTexts[sourceName], targetExpression, property.Name, property.TypeName, key, out text, out error);
-			if (!bind) throw new InvalidOperationException(error);
-			var resource = Files.FirstOrDefault(file => !sourceCodeStorage.ContainsFile(file)
-				&& String.Equals(Path.GetExtension(file.FileName), ".resx", StringComparison.OrdinalIgnoreCase))
-				?? resourceStore.GetOrCreateNeutralResource();
-			var before = CaptureRemoteDocuments();
-			var target = CaptureRemoteDocuments();
-			target.SourceTexts[sourceName] = text;
-			target.ResourceBytes[resource.FileName.ToString()] = resourceStore.CreateImageEntry(resource, key, type, imageBytes);
-			var state = RestoreRemoteDocuments(target);
-			remoteUndo.Push(before); remoteRedo.Clear(); ApplyRestoredRemoteState(state);
+			return ReplaceRemoteDocumentsAsync(target => {
+				var bind = sourceName.EndsWith(".vb", StringComparison.OrdinalIgnoreCase)
+					? ResourceImageSourceBinding.TryAddVisualBasicBinding(target.SourceTexts[sourceName], targetExpression, property.Name, property.TypeName, key, out var text, out var error)
+					: ResourceImageSourceBinding.TryAddCSharpBinding(target.SourceTexts[sourceName], targetExpression, property.Name, property.TypeName, key, out text, out error);
+				if (!bind) throw new InvalidOperationException(error);
+				var resource = Files.FirstOrDefault(file => !sourceCodeStorage.ContainsFile(file)
+					&& String.Equals(Path.GetExtension(file.FileName), ".resx", StringComparison.OrdinalIgnoreCase))
+					?? resourceStore.GetOrCreateNeutralResource();
+				target.SourceTexts[sourceName] = text;
+				target.ResourceBytes[resource.FileName.ToString()] = resourceStore.CreateImageEntry(resource, key, type, imageBytes);
+			});
 		}
 
 		/// <summary>Replaces an ImageList's images as one IDE-owned document transaction: the host builds the <c>ImageStream</c> resx entry (it only
 		/// returns it), and the IDE writes that entry into the form's .resx and rewrites the stream binding and <c>SetKeyName</c> keys in the designer
 		/// source, then hands the child the completed snapshot. An empty list removes the binding and the entry.</summary>
-		internal void SetRemoteImageList(string componentName, DesignerPropertyInfo property, IReadOnlyList<DesignerImageListEntry> images, string imageSize, string colorDepth)
+		internal async System.Threading.Tasks.Task SetRemoteImageListAsync(string componentName, DesignerPropertyInfo property, IReadOnlyList<DesignerImageListEntry> images, string imageSize, string colorDepth)
 		{
 			EnsureRemoteDesignerLoaded();
 			if (property == null || !String.Equals(property.EditorKind, "ImageListImages", StringComparison.Ordinal))
@@ -338,66 +352,64 @@ namespace ICSharpCode.FormsDesigner
 			var colorDepthChanged = !String.Equals(property.ImageListColorDepth, colorDepth, StringComparison.Ordinal);
 			DesignerImageListResource built = null;
 			if (images.Count > 0) {
-				built = remoteClient.BuildImageListResourceAsync(images, width, height, colorDepth,
-					System.Threading.CancellationToken.None).GetAwaiter().GetResult();
+				built = await remoteClient.BuildImageListResourceAsync(images, width, height, colorDepth,
+					System.Threading.CancellationToken.None);
 				if (!built.Accepted)
 					throw new InvalidOperationException(built.Error);
 				if (!String.Equals(built.MimeType, ResxImageResourceEditor.BinaryObjectMimeType, StringComparison.OrdinalIgnoreCase))
 					throw new InvalidOperationException("The designer host returned an unexpected resource type: " + built.MimeType);
 			}
 
-			var sourceDocuments = CaptureRemoteDocuments();
-			var sourceName = DesignerCodeFile.FileName.ToString();
-			var keys = images.Select(image => image.Key ?? "").ToList();
-			var visualBasic = sourceName.EndsWith(".vb", StringComparison.OrdinalIgnoreCase);
-			var rewritten = visualBasic
-				? ImageListSourceEditing.TryRewriteVisualBasic(sourceDocuments.SourceTexts[sourceName], componentName, streamKey, keys, out var text, out var error)
-				: ImageListSourceEditing.TryRewriteCSharp(sourceDocuments.SourceTexts[sourceName], componentName, streamKey, keys, out text, out error);
-			if (rewritten && (sizeChanged || colorDepthChanged))
-				rewritten = visualBasic
-					? ImageListSourceEditing.TryRewriteVisualBasicSettings(text, componentName, sizeChanged ? width : null, sizeChanged ? height : null,
-						colorDepthChanged ? colorDepth : null, out text, out error)
-					: ImageListSourceEditing.TryRewriteCSharpSettings(text, componentName, sizeChanged ? width : null, sizeChanged ? height : null,
-						colorDepthChanged ? colorDepth : null, out text, out error);
-			if (!rewritten)
-				throw new InvalidOperationException(error);
-			if (resource == null && images.Count > 0)
-				resource = resourceStore.GetOrCreateNeutralResource();
-			var before = CaptureRemoteDocuments();
-			var target = CaptureRemoteDocuments();
-			target.SourceTexts[sourceName] = text;
-			if (resource != null)
-				target.ResourceBytes[resource.FileName.ToString()] = built != null
-					? resourceStore.CreateBinaryObjectEntry(resource, streamKey, built.Value)
-					: resourceStore.RemoveBinaryObjectEntry(resource, streamKey);
-			var state = RestoreRemoteDocuments(target);
-			remoteUndo.Push(before);
-			remoteRedo.Clear();
-			ApplyRestoredRemoteState(state);
+			await ReplaceRemoteDocumentsAsync(target => {
+				var sourceName = DesignerCodeFile.FileName.ToString();
+				var keys = images.Select(image => image.Key ?? "").ToList();
+				var visualBasic = sourceName.EndsWith(".vb", StringComparison.OrdinalIgnoreCase);
+				var rewritten = visualBasic
+					? ImageListSourceEditing.TryRewriteVisualBasic(target.SourceTexts[sourceName], componentName, streamKey, keys, out var text, out var error)
+					: ImageListSourceEditing.TryRewriteCSharp(target.SourceTexts[sourceName], componentName, streamKey, keys, out text, out error);
+				if (rewritten && (sizeChanged || colorDepthChanged))
+					rewritten = visualBasic
+						? ImageListSourceEditing.TryRewriteVisualBasicSettings(text, componentName, sizeChanged ? width : null, sizeChanged ? height : null,
+							colorDepthChanged ? colorDepth : null, out text, out error)
+						: ImageListSourceEditing.TryRewriteCSharpSettings(text, componentName, sizeChanged ? width : null, sizeChanged ? height : null,
+							colorDepthChanged ? colorDepth : null, out text, out error);
+				if (!rewritten)
+					throw new InvalidOperationException(error);
+				if (resource == null && images.Count > 0)
+					resource = resourceStore.GetOrCreateNeutralResource();
+				target.SourceTexts[sourceName] = text;
+				if (resource != null)
+					target.ResourceBytes[resource.FileName.ToString()] = built != null
+						? resourceStore.CreateBinaryObjectEntry(resource, streamKey, built.Value)
+						: resourceStore.RemoveBinaryObjectEntry(resource, streamKey);
+			});
 		}
 
 		bool CanCreateRemoteResourceImage(DesignerPropertyInfo property) => property != null && String.IsNullOrEmpty(property.ResourceFileName)
 			&& property.TypeName is "System.Drawing.Image" or "System.Drawing.Bitmap" or "System.Drawing.Icon";
 
-		internal void RenameRemoteComponent(string componentName, string newName)
+		internal System.Threading.Tasks.Task RenameRemoteComponentAsync(string componentName, string newName)
 		{
-			EnsureRemoteDesignerLoaded();
-			if (componentName == newName) return;
-			remoteControl.RenameSelection(componentName, newName);
-			try {
-				ExecuteRemoteEdit(() => remoteClient.RenameAsync(remoteDocumentVersion, componentName, newName,
-					System.Threading.CancellationToken.None).GetAwaiter().GetResult());
-			} catch {
-				remoteControl.RenameSelection(newName, componentName);
-				throw;
-			}
+			if (componentName == newName) return System.Threading.Tasks.Task.CompletedTask;
+			return ExecuteRemoteEditAsync(async () => {
+				var control = remoteControl;
+				// Before the call: the new state must find the selection under the new name.
+				control.RenameSelection(componentName, newName);
+				try {
+					var state = await remoteClient.RenameAsync(remoteDocumentVersion, componentName, newName, System.Threading.CancellationToken.None);
+					if (!state.Accepted) control.RenameSelection(newName, componentName);
+					return state;
+				} catch {
+					control.RenameSelection(newName, componentName);
+					throw;
+				}
+			});
 		}
 
-		internal void SetRemoteEvent(string componentName, string eventName, string handlerName)
+		internal async System.Threading.Tasks.Task SetRemoteEventAsync(string componentName, string eventName, string handlerName)
 		{
-			EnsureRemoteDesignerLoaded();
-			ExecuteRemoteEdit(() => remoteClient.SetEventAsync(remoteDocumentVersion, componentName, eventName, handlerName,
-				System.Threading.CancellationToken.None).GetAwaiter().GetResult());
+			await ExecuteRemoteEditAsync(() => remoteClient.SetEventAsync(remoteDocumentVersion, componentName, eventName, handlerName,
+				System.Threading.CancellationToken.None));
 			// VS-style: after creating/binding a handler, open the primary source and jump to it.
 			if (!String.IsNullOrEmpty(handlerName))
 				JumpToHandler(handlerName);
@@ -427,73 +439,66 @@ namespace ICSharpCode.FormsDesigner
 		/// unreliable to hit blindly via synthetic screen coordinates (see the 2026-09-05 TabControl
 		/// technote entries). This gives tests and manual DevFlow sessions a direct way to exercise
 		/// Add Tab/Remove Tab (and any other smart-tag/verb feature) without any of that.</summary>
-		internal DesignerSmartTagActions ListRemoteSmartTagActions(string componentName)
+		internal System.Threading.Tasks.Task<DesignerSmartTagActions> ListRemoteSmartTagActionsAsync(string componentName)
 		{
 			if (!IsRemoteDesignerLoaded)
 				throw new InvalidOperationException("The out-of-process WinForms designer is not loaded.");
 			return remoteClient.ListSmartTagActionsAsync(remoteDocumentVersion, componentName,
-				System.Threading.CancellationToken.None).GetAwaiter().GetResult();
+				System.Threading.CancellationToken.None);
 		}
 
-		internal void InvokeRemoteSmartTagMethod(string componentName, int listIndex, int itemIndex)
+		internal System.Threading.Tasks.Task InvokeRemoteSmartTagMethodAsync(string componentName, int listIndex, int itemIndex)
 		{
 			if (!IsRemoteDesignerLoaded)
 				throw new InvalidOperationException("The out-of-process WinForms designer is not loaded.");
-			ExecuteRemoteEdit(() => remoteClient.InvokeSmartTagMethodAsync(remoteDocumentVersion, componentName,
-				listIndex, itemIndex, System.Threading.CancellationToken.None).GetAwaiter().GetResult());
+			return ExecuteRemoteEditAsync(() => remoteClient.InvokeSmartTagMethodAsync(remoteDocumentVersion, componentName,
+				listIndex, itemIndex, System.Threading.CancellationToken.None));
 		}
 
-		internal DesignerVerbs ListRemoteVerbs(string componentName)
+		internal System.Threading.Tasks.Task<DesignerVerbs> ListRemoteVerbsAsync(string componentName)
 		{
 			if (!IsRemoteDesignerLoaded)
 				throw new InvalidOperationException("The out-of-process WinForms designer is not loaded.");
 			return remoteClient.ListVerbsAsync(remoteDocumentVersion, componentName,
-				System.Threading.CancellationToken.None).GetAwaiter().GetResult();
+				System.Threading.CancellationToken.None);
 		}
 
-		internal void InvokeRemoteVerb(string componentName, int verbIndex)
+		internal System.Threading.Tasks.Task InvokeRemoteVerbAsync(string componentName, int verbIndex)
 		{
 			if (!IsRemoteDesignerLoaded)
 				throw new InvalidOperationException("The out-of-process WinForms designer is not loaded.");
-			ExecuteRemoteEdit(() => remoteClient.InvokeVerbAsync(remoteDocumentVersion, componentName,
-				verbIndex, System.Threading.CancellationToken.None).GetAwaiter().GetResult());
+			return ExecuteRemoteEditAsync(() => remoteClient.InvokeVerbAsync(remoteDocumentVersion, componentName,
+				verbIndex, System.Threading.CancellationToken.None));
 		}
 
-		internal void AddRemoteControl(string parentName, string controlType, string componentName, int x, int y, bool constrainToContainer = false)
+		internal System.Threading.Tasks.Task AddRemoteControlAsync(string parentName, string controlType, string componentName, int x, int y)
 		{
 			if (!IsRemoteDesignerLoaded)
 				throw new InvalidOperationException("The out-of-process WinForms designer is not loaded.");
-			ExecuteRemoteEdit(() => remoteClient.AddElementAsync(remoteDocumentVersion, parentName,
-				new DesignerToolboxItemInfo { TypeName = controlType }, componentName, x, y,
-				constrainToContainer ? new DesignerDropTarget { ConstrainToContainer = true } : null,
-				System.Threading.CancellationToken.None).GetAwaiter().GetResult());
+			return ExecuteRemoteEditAsync(() => remoteClient.AddElementAsync(remoteDocumentVersion, parentName,
+				new DesignerToolboxItemInfo { TypeName = controlType }, componentName, x, y, null,
+				System.Threading.CancellationToken.None));
 		}
 
-		internal void SetRemoteBounds(string componentName, int x, int y, int width, int height)
+		internal System.Threading.Tasks.Task SetRemoteBoundsAsync(string componentName, int x, int y, int width, int height)
 		{
-			EnsureRemoteDesignerLoaded();
-			ExecuteRemoteEdit(() => {
-				var result = remoteClient.SetBoundsAsync(remoteDocumentVersion, componentName, x, y, width, height,
-					System.Threading.CancellationToken.None).GetAwaiter().GetResult();
-				var rootComp = result.Components?.FirstOrDefault(c => c.Name == componentName);
-				return result;
-			});
+			return ExecuteRemoteEditAsync(() => remoteClient.SetBoundsAsync(remoteDocumentVersion, componentName, x, y, width, height,
+				System.Threading.CancellationToken.None));
 		}
 
-		internal void DeleteRemoteComponent(string componentName)
+		internal System.Threading.Tasks.Task DeleteRemoteComponentAsync(string componentName)
 		{
-			EnsureRemoteDesignerLoaded();
-			ExecuteRemoteEdit(() => remoteClient.DeleteElementsAsync(remoteDocumentVersion, new[] { componentName },
-				System.Threading.CancellationToken.None).GetAwaiter().GetResult());
+			return ExecuteRemoteEditAsync(() => remoteClient.DeleteElementsAsync(remoteDocumentVersion, new[] { componentName },
+				System.Threading.CancellationToken.None));
 		}
 
-		internal void SetRemoteZOrder(bool bringToFront)
+		internal System.Threading.Tasks.Task SetRemoteZOrderAsync(bool bringToFront)
 		{
-			EnsureRemoteDesignerLoaded();
+			if (!IsRemoteDesignerLoaded) return System.Threading.Tasks.Task.CompletedTask;
 			var component = SelectedRemoteComponent();
-			if (component == null || String.IsNullOrEmpty(component.Parent)) return;
-			ExecuteRemoteEdit(() => remoteClient.SetZOrderAsync(remoteDocumentVersion, component.Name, bringToFront,
-				System.Threading.CancellationToken.None).GetAwaiter().GetResult());
+			if (component == null || String.IsNullOrEmpty(component.Parent)) return System.Threading.Tasks.Task.CompletedTask;
+			return ExecuteRemoteEditAsync(() => remoteClient.SetZOrderAsync(remoteDocumentVersion, component.Name, bringToFront,
+				System.Threading.CancellationToken.None));
 		}
 
 		/// <summary>Last-resort route for a <see cref="CommandID"/> with no purpose-built RPC: hands
@@ -508,12 +513,12 @@ namespace ICSharpCode.FormsDesigner
 		/// Returns false rather than throwing when the child reports the command unroutable, so the
 		/// caller can tell "this designer does not implement that" from a genuine RPC failure.
 		/// </remarks>
-		internal bool TryInvokeRemoteMenuCommand(CommandID command)
+		internal async System.Threading.Tasks.Task<bool> TryInvokeRemoteMenuCommandAsync(CommandID command)
 		{
 			if (!IsRemoteDesignerLoaded || command == null) return false;
 			try {
-				ExecuteRemoteEdit(() => remoteClient.InvokeMenuCommandAsync(remoteDocumentVersion,
-					command.Guid, command.ID, System.Threading.CancellationToken.None).GetAwaiter().GetResult());
+				await ExecuteRemoteEditAsync(() => remoteClient.InvokeMenuCommandAsync(remoteDocumentVersion,
+					command.Guid, command.ID, System.Threading.CancellationToken.None));
 				return true;
 			} catch (NotSupportedException exception) {
 				AddInLog.Log.Debug("Forms designer: the child designer does not handle " + command + ": " + exception.Message);
@@ -521,7 +526,7 @@ namespace ICSharpCode.FormsDesigner
 			}
 		}
 
-		internal bool TryExecuteRemoteLayout(CommandID command)
+		internal async System.Threading.Tasks.Task<bool> TryExecuteRemoteLayoutAsync(CommandID command)
 		{
 			if (!IsRemoteDesignerLoaded) return false;
 			string operation = null;
@@ -553,8 +558,8 @@ namespace ICSharpCode.FormsDesigner
 				: remoteControl.State.Components.First(item => item.Name == candidates[0]).Parent;
 			var names = candidates.Where(name => remoteControl.State.Components.First(item => item.Name == name).Parent == primaryParent).ToArray();
 			if (names.Length == 0) return true;
-			ExecuteRemoteEdit(() => remoteClient.ApplyLayoutAsync(remoteDocumentVersion, operation, names, 0, 0,
-				System.Threading.CancellationToken.None).GetAwaiter().GetResult());
+			await ExecuteRemoteEditAsync(() => remoteClient.ApplyLayoutAsync(remoteDocumentVersion, operation, names, 0, 0,
+				System.Threading.CancellationToken.None));
 			return true;
 		}
 
@@ -579,49 +584,76 @@ namespace ICSharpCode.FormsDesigner
 		internal void RefreshRemotePropertyPad() => RefreshPropertyPadFromSelection();
 
 		/// <summary>Moves the current multi-selection by (deltaX, deltaY) design units.</summary>
-		internal bool TryNudgeRemoteSelection(int deltaX, int deltaY)
+		internal async System.Threading.Tasks.Task<bool> TryNudgeRemoteSelectionAsync(int deltaX, int deltaY)
 		{
 			if (!IsRemoteDesignerLoaded || (deltaX == 0 && deltaY == 0))
 				return false;
-			MoveRemoteSelection(deltaX, deltaY);
+			await MoveRemoteSelectionAsync(deltaX, deltaY);
 			return true;
 		}
 
-		void MoveRemoteSelection(int deltaX, int deltaY)
+		System.Threading.Tasks.Task MoveRemoteSelectionAsync(int deltaX, int deltaY)
 		{
-			if (deltaX == 0 && deltaY == 0) return;
+			if ((deltaX == 0 && deltaY == 0) || remoteControl?.State == null) return System.Threading.Tasks.Task.CompletedTask;
 			var state = remoteControl.State;
 			var candidates = remoteControl.SelectedComponentNames
 				.Where(name => !remoteControl.IsLocked(name))
 				.Select(name => state.Components.FirstOrDefault(item => item.Name == name))
 				.Where(item => item != null && !String.IsNullOrEmpty(item.Parent)).ToArray();
-			if (candidates.Length == 0) return;
+			if (candidates.Length == 0) return System.Threading.Tasks.Task.CompletedTask;
 			var selected = new HashSet<string>(candidates.Select(item => item.Name), StringComparer.Ordinal);
 			var roots = candidates.Where(item => !selected.Contains(item.Parent)).ToArray();
 			var parent = roots[0].Parent;
 			var names = roots.Where(item => item.Parent == parent).Select(item => item.Name).ToArray();
-			ExecuteRemoteEdit(() => remoteClient.ApplyLayoutAsync(remoteDocumentVersion, "move", names, deltaX, deltaY,
-				System.Threading.CancellationToken.None).GetAwaiter().GetResult());
+			return ExecuteRemoteEditAsync(() => remoteClient.ApplyLayoutAsync(remoteDocumentVersion, "move", names, deltaX, deltaY,
+				System.Threading.CancellationToken.None));
 		}
 
-		void ExecuteRemoteEdit(Func<DesignerSessionState> edit)
+		/// <summary>Runs one edit of the hosted document after the ones asked for before it, and shows what the host made of
+		/// it. The task fails when the host refuses the edit, and is cancelled when the designer has been closed or reloaded.</summary>
+		System.Threading.Tasks.Task<DesignerSessionState> ExecuteRemoteEditAsync(Func<System.Threading.Tasks.Task<DesignerSessionState>> edit)
+			=> RunRemoteEditAsync(() => ApplyRemoteEditAsync(edit));
+
+		System.Threading.Tasks.Task<DesignerSessionState> RunRemoteEditAsync(Func<System.Threading.Tasks.Task<DesignerSessionState>> operation)
 		{
-			if (IsRemotePropertyEditPending)
-				throw new FormsDesignerLoadException("A Properties-pad edit is still being applied. Retry the designer command after it completes.");
+			if (remoteOperations.PendingEdits == 0)
+				failedRemoteEdit = null;
+			remoteEditSequence++;
+			var running = remoteOperations.Run(operation, isEdit: true);
+			lastRemoteEdit = OutcomeOf(running);
+			return running;
+		}
+
+		async System.Threading.Tasks.Task<DesignerSessionState> ApplyRemoteEditAsync(Func<System.Threading.Tasks.Task<DesignerSessionState>> edit)
+		{
+			EnsureRemoteDesignerLoaded();
+			var client = remoteClient;
+			var control = remoteControl;
 			var before = CaptureRemoteDocuments();
-			var state = edit();
+			var editorTexts = LiveSourceTexts();
+			var state = await edit();
+			EnsureStillShown(client, control);
 			if (!state.Accepted)
 				throw new FormsDesignerLoadException(state.Error);
+			DesignerEditSet edits;
+			try {
+				edits = await client.FlushAsync(remoteDocumentVersion, System.Threading.CancellationToken.None);
+				EnsureStillShown(client, control);
+				if (edits.BaseVersion != remoteDocumentVersion)
+					throw new InvalidOperationException("The WinForms designer host returned edits for a stale document version.");
+				// The user kept the IDE while the host worked. Text typed meanwhile wins over the host's older text.
+				if (!RemoteDocumentsUnchanged(CaptureRemoteDocuments(), before) || !LiveSourceTexts().SequenceEqual(editorTexts))
+					throw new FormsDesignerLoadException("The source changed while the designer applied an edit. The edit was not applied.");
+			} catch {
+				// The host has the edit and the source has not: open the source again, so that both agree.
+				if (IsStillShown(client, control) && client.IsAlive) {
+					lastLoadedDocuments = null;
+					LoadRemoteDesigner(force: true);
+				}
+				throw;
+			}
 			remoteUndo.Push(before);
 			remoteRedo.Clear();
-			ApplyRemoteEdit(state);
-		}
-
-		void ApplyRemoteEdit(DesignerSessionState state)
-		{
-			if (!state.Accepted)
-				throw new FormsDesignerLoadException(state.Error);
-			var rootComp = state.Components?.FirstOrDefault(c => c.Name == remoteControl.SelectedComponentName);
 			remoteControl.Show(state);
 			// Show replaces the component metadata, but keeps the existing selection and therefore
 			// does not raise SelectionChanged. Refresh the proxy so Properties-pad descriptors see
@@ -630,9 +662,28 @@ namespace ICSharpCode.FormsDesigner
 			// SelectedObject synchronously from inside that descriptor call can re-enter the grid.
 			QueuePropertyPadRefresh();
 			UpdateOutline(state);
-			SynchronizeRemoteEdits();
+			ApplyRemoteSourceEdits(edits);
 			MakeDirty();
+			return state;
 		}
+
+		bool IsStillShown(FormsDesignerHostClient client, RemoteFormsDesignerControl control)
+			=> !disposing && ReferenceEquals(remoteClient, client) && ReferenceEquals(remoteControl, control);
+
+		/// <summary>An answer must not reach a designer that was closed, or that shows another session by now.</summary>
+		void EnsureStillShown(FormsDesignerHostClient client, RemoteFormsDesignerControl control)
+		{
+			if (!IsStillShown(client, control))
+				throw new OperationCanceledException("The WinForms designer was closed or reloaded before its host answered.");
+		}
+
+		/// <summary>The texts of the open source editors, which the user may change while the host works.</summary>
+		List<string> LiveSourceTexts() => SourceFiles.Select(source => LiveEditor(source.Key)?.Document.Text).ToList();
+
+		ITextEditor LiveEditor(OpenedFile file) => file == primaryViewContent.PrimaryFile
+			? primaryViewContent.GetService<ITextEditor>()
+			: file.CurrentView?.GetService<ITextEditor>();
+
 
 		void EnsureRemoteDesignerLoaded()
 		{
@@ -672,19 +723,28 @@ namespace ICSharpCode.FormsDesigner
 				throw new InvalidOperationException("Cannot use a designer resource while it is open in another editor: " + resource.FileName);
 		}
 
-		DesignerSessionState RestoreRemoteDocuments(RemoteDocumentSet documents)
+		/// <summary>Part of an operation of <see cref="remoteOperations"/>: puts <paramref name="documents"/> in place of the
+		/// current ones, here and in the host.</summary>
+		async System.Threading.Tasks.Task<DesignerSessionState> RestoreRemoteDocumentsAsync(RemoteDocumentSet documents)
 		{
+			var client = remoteClient;
+			var control = remoteControl;
 			var before = CaptureRemoteDocuments();
+			RemoteDocumentSet applied = null;
 			DesignerSessionState state;
 			try {
 				ApplyRemoteDocumentsLocally(documents);
+				applied = CaptureRemoteDocuments();
 				var snapshot = CreateRemoteSnapshot(++remoteDocumentVersion);
-				state = remoteClient.UpdateAsync(snapshot, System.Threading.CancellationToken.None).GetAwaiter().GetResult();
+				state = await client.UpdateAsync(snapshot, System.Threading.CancellationToken.None);
+				EnsureStillShown(client, control);
 				if (!state.Accepted) throw new FormsDesignerLoadException(state.Error);
 			} catch {
 				// A rejected update has not changed the child. Restore the local source/resource
-				// pair before letting the caller retain its original undo/redo stacks.
-				ApplyRemoteDocumentsLocally(before);
+				// pair before letting the caller retain its original undo/redo stacks. A newer text
+				// that was loaded meanwhile stays.
+				if (IsStillShown(client, control) && (applied == null || RemoteDocumentsUnchanged(CaptureRemoteDocuments(), applied)))
+					ApplyRemoteDocumentsLocally(before);
 				throw;
 			}
 			// Once the child accepted, local source/resource state is authoritative. Keep
@@ -703,7 +763,7 @@ namespace ICSharpCode.FormsDesigner
 					EnsureResourceIsNotOwnedByAnotherEditor(resource);
 			// Neither setting a source document's text nor OpenedFile.SetData marks the file dirty, and
 			// SaveInternal writes Form1.Designer.cs and a .resx only when they are dirty: an undo/redo
-			// that changed them must say so, as SynchronizeRemoteEdits does for host edits. Without it a
+			// that changed them must say so, as ApplyRemoteSourceEdits does for host edits. Without it a
 			// save after undo kept the undone text on disk unless something else happened to dirty it.
 			foreach (var source in SourceFiles)
 				if (documents.SourceTexts.TryGetValue(source.Key.FileName.ToString(), out var text)
@@ -767,14 +827,22 @@ namespace ICSharpCode.FormsDesigner
 			get { return StringParser.Parse("${res:ICSharpCode.SharpDevelop.FormDesigner.LoadErrorCheckSourceCodeForErrors}") + Environment.NewLine + Environment.NewLine; }
 		}
 		
+		static bool Start(System.Threading.Tasks.Task operation)
+		{
+			ReportRemoteErrors(operation);
+			return true;
+		}
+
 		// testable distinguishes this from the constructor the IDE creates the view with.
 		FormsDesignerViewContent(IViewContent primaryViewContent, bool testable)
 			: base()
 			{
 				CustomToolboxCatalog.SelectionsChanged += CustomToolboxSelectionsChanged;
-				commands.RegisterStandard(() => IsRemoteDesignerLoaded && !IsRemotePropertyEditPending && remoteUndo.Count > 0, UndoCore,
-					() => IsRemoteDesignerLoaded && !IsRemotePropertyEditPending && remoteRedo.Count > 0, RedoCore,
-					() => !IsRemotePropertyEditPending && SelectedRemoteComponents().Count > 0, DeleteCore);
+				// The commands only start their operation: one asked for while another runs waits for it in the queue. An edit
+				// under way counts for Undo and Redo, since it will have changed their stacks by then.
+				commands.RegisterStandard(() => IsRemoteDesignerLoaded && (remoteUndo.Count > 0 || remoteOperations.PendingEdits > 0), () => Start(UndoRemoteAsync()),
+					() => IsRemoteDesignerLoaded && (remoteRedo.Count > 0 || remoteOperations.PendingEdits > 0), () => Start(RedoRemoteAsync()),
+					() => SelectedRemoteComponents().Count > 0, () => Start(DeleteRemoteComponentsAsync(SelectedRemoteComponents())));
 				this.TabPageText = "${res:FormsDesigner.DesignTabPages.DesignTabPage}";
 			
 			this.primaryViewContent = primaryViewContent;
@@ -1019,10 +1087,17 @@ namespace ICSharpCode.FormsDesigner
 				base.UserContent = remoteControl;
 				return;
 			}
+			// The host is at work for the session that is still shown: let it finish, or its answer would be lost.
+			if (IsRemoteDesignerLoaded && remoteOperations.Pending > 0) {
+				loadWhenIdle = true;
+				forceLoadWhenIdle |= force;
+				return;
+			}
 			if (inFlightDocuments != null && RemoteDocumentsUnchanged(currentTexts, inFlightDocuments))
 				return;
 
 			var myGeneration = ++loadGeneration;
+			StartNewRemoteOperations();
 			inFlightDocuments = currentTexts;
 			// Keep showing the last-rendered canvas (dimmed by the loading overlay) across a
 			// reload when one already exists; only fall back to a bare placeholder on this view's
@@ -1058,6 +1133,27 @@ namespace ICSharpCode.FormsDesigner
 						}
 					}
 				}), System.Threading.Tasks.TaskScheduler.Default);
+		}
+
+		/// <summary>Leaves the operations of the previous session behind: they end by themselves and their answers are dropped.</summary>
+		void StartNewRemoteOperations()
+		{
+			remoteOperations.BecameIdle -= RemoteOperationsBecameIdle;
+			remoteOperations = new DesignerOperationQueue();
+			remoteOperations.BecameIdle += RemoteOperationsBecameIdle;
+			loadWhenIdle = forceLoadWhenIdle = false;
+			remoteControl?.DropSelectionFrame();
+		}
+
+		void RemoteOperationsBecameIdle(object sender, EventArgs e)
+		{
+			if (!loadWhenIdle || disposing) return;
+			var force = forceLoadWhenIdle;
+			loadWhenIdle = forceLoadWhenIdle = false;
+			// After the operation's own answer has been dealt with.
+			SD.MainThread.InvokeAsyncAndForget(() => {
+				if (!disposing) LoadRemoteDesigner(force);
+			});
 		}
 
 		void CustomToolboxSelectionsChanged()
@@ -1155,18 +1251,14 @@ namespace ICSharpCode.FormsDesigner
 					finally { remoteControl?.UpdateTableLayoutGuides(); }
 				};
 				remoteControl.SelectionMoveRequested += (sender, e) => {
-					try { MoveRemoteSelection(e.DeltaX, e.DeltaY); }
-					catch (Exception exception) { AddInLog.Log.Error(exception.Message, exception); SD.MessageService.ShowError(exception.Message); }
+					ReportRemoteErrors(MoveRemoteSelectionAsync(e.DeltaX, e.DeltaY));
 				};
 				remoteControl.ReorderRequested += (sender, e) => {
-					try {
-						ExecuteRemoteEdit(() => remoteClient.ReorderToolStripItemAsync(remoteDocumentVersion, e.ComponentName, e.TargetIndex,
-							System.Threading.CancellationToken.None).GetAwaiter().GetResult());
-					} catch (Exception exception) { AddInLog.Log.Error(exception.Message, exception); SD.MessageService.ShowError(exception.Message); }
+					ReportRemoteErrors(ExecuteRemoteEditAsync(() => remoteClient.ReorderToolStripItemAsync(remoteDocumentVersion, e.ComponentName, e.TargetIndex,
+						System.Threading.CancellationToken.None)));
 				};
 				remoteControl.RenameRequested += (sender, e) => {
-					try { RenameRemoteComponent(e.ComponentName, e.NewName); }
-					catch (Exception exception) { AddInLog.Log.Error(exception.Message, exception); SD.MessageService.ShowError(exception.Message); }
+					ReportRemoteErrors(RenameRemoteComponentAsync(e.ComponentName, e.NewName));
 				};
 				remoteControl.DeleteRequested += RemoteDeleteRequested;
 				remoteControl.DefaultEventRequested += RemoteDefaultEventRequested;
@@ -1311,6 +1403,7 @@ namespace ICSharpCode.FormsDesigner
 			OutputChannel.WriteResource("WinForms", "Output.WinForms.HostDisposed", "Design host disposed");
 			remoteClient?.Dispose();
 			remoteClient = null;
+			StartNewRemoteOperations();
 			inFlightDocuments = null;
 			pendingCustomToolboxRefresh = false;
 		}
@@ -1357,33 +1450,32 @@ namespace ICSharpCode.FormsDesigner
 
 		void RemoteToolboxDrop(object sender, RemoteToolboxDropEventArgs e)
 		{
-			var state = RemoteDesignerState;
-			var root = state?.Components.FirstOrDefault(component => String.IsNullOrEmpty(component.Parent));
-			if (root == null)
+			ReportRemoteErrors(DropToolboxItemAsync(e));
+		}
+
+		async System.Threading.Tasks.Task DropToolboxItemAsync(RemoteToolboxDropEventArgs e)
+		{
+			if (RemoteDesignerState?.Components.Any(component => String.IsNullOrEmpty(component.Parent)) != true)
 				return;
-			var shortType = e.ControlType[(e.ControlType.LastIndexOf('.') + 1)..];
-			var prefix = Char.ToLowerInvariant(shortType[0]) + shortType.Substring(1);
-			var suffix = 1;
-			while (state.Components.Any(component => component.Name == prefix + suffix)) suffix++;
-			try {
-				var name = prefix + suffix;
-				AddRemoteControl(String.IsNullOrEmpty(e.ParentName) ? root.Name : e.ParentName, e.ControlType, name, e.X, e.Y, constrainToContainer: true);
-				SelectRemoteComponents(name);
-			} catch (Exception exception) {
-				AddInLog.Log.Error(exception.Message, exception);
-				SD.MessageService.ShowError(exception.Message);
-			}
+			string name = null;
+			await ExecuteRemoteEditAsync(() => {
+				// The name is chosen when the edit's turn comes: the one before it may have added a component.
+				var state = RemoteDesignerState;
+				var root = state.Components.First(component => String.IsNullOrEmpty(component.Parent));
+				var shortType = e.ControlType[(e.ControlType.LastIndexOf('.') + 1)..];
+				var prefix = Char.ToLowerInvariant(shortType[0]) + shortType.Substring(1);
+				var suffix = 1;
+				while (state.Components.Any(component => component.Name == prefix + suffix)) suffix++;
+				name = prefix + suffix;
+				return remoteClient.AddElementAsync(remoteDocumentVersion, String.IsNullOrEmpty(e.ParentName) ? root.Name : e.ParentName,
+					new DesignerToolboxItemInfo { TypeName = e.ControlType }, name, e.X, e.Y,
+					new DesignerDropTarget { ConstrainToContainer = true }, System.Threading.CancellationToken.None);
+			});
+			SelectRemoteComponents(name);
 		}
 
 		void RemoteBoundsChanged(object sender, RemoteBoundsChangedEventArgs e)
-		{
-			try {
-				SetRemoteBounds(e.ComponentName, e.X, e.Y, e.Width, e.Height);
-			} catch (Exception exception) {
-				AddInLog.Log.Error(exception.Message, exception);
-				SD.MessageService.ShowError(exception.Message);
-			}
-		}
+			=> ReportRemoteErrors(SetRemoteBoundsAsync(e.ComponentName, e.X, e.Y, e.Width, e.Height));
 
 		void RemoteDeleteRequested(object sender, RemoteComponentEventArgs e)
 		{
@@ -1397,32 +1489,22 @@ namespace ICSharpCode.FormsDesigner
 
 		void RemoteDefaultEventRequested(object sender, RemoteComponentEventArgs e)
 		{
-			try {
-				DesignerSessionState activated = null;
-				ExecuteRemoteEdit(() => activated = remoteClient.ActivateDefaultEventAsync(remoteDocumentVersion, e.ComponentName,
-					System.Threading.CancellationToken.None).GetAwaiter().GetResult());
-				var handler = activated.Components.FirstOrDefault(item => item.Name == e.ComponentName)?.Events
-					.FirstOrDefault(item => !String.IsNullOrEmpty(item.Handler))?.Handler;
-				if (!String.IsNullOrEmpty(handler)) {
-					var primary = SourceFiles.FirstOrDefault(item => item.Key != DesignerCodeFile);
-					var offset = primary.Value?.Text.IndexOf(handler + "(", StringComparison.Ordinal) ?? -1;
-					if (offset >= 0) {
-						var line = 1 + primary.Value.Text.Take(offset).Count(character => character == '\n');
-						if (primary.Key == primaryViewContent.PrimaryFile)
-							ShowSourceCode(line);
-						else
-							SD.FileService.JumpToFilePosition(FileName.Create(primary.Key.FileName), line, 1);
-					}
-				}
-			} catch (Exception exception) {
-				AddInLog.Log.Error(exception.Message, exception);
-				SD.MessageService.ShowError(exception.Message);
-			}
+			ReportRemoteErrors(ActivateDefaultEventAsync(e.ComponentName));
+		}
+
+		async System.Threading.Tasks.Task ActivateDefaultEventAsync(string componentName)
+		{
+			var activated = await ExecuteRemoteEditAsync(() => remoteClient.ActivateDefaultEventAsync(remoteDocumentVersion, componentName,
+				System.Threading.CancellationToken.None));
+			var handler = activated.Components.FirstOrDefault(item => item.Name == componentName)?.Events
+				.FirstOrDefault(item => !String.IsNullOrEmpty(item.Handler))?.Handler;
+			if (!String.IsNullOrEmpty(handler))
+				JumpToHandler(handler);
 		}
 
 		/// <summary>Smart-tag chevron clicked: fetch the component's DesignerActionList items
 		/// AND its designer verbs (both read-only fetches - not an edit, so neither goes through
-		/// <see cref="ExecuteRemoteEdit"/>) and show them together in a small popup anchored on the
+		/// <see cref="ExecuteRemoteEditAsync"/>) and show them together in a small popup anchored on the
 		/// chevron glyph. Verbs (e.g. TabControlDesigner's "Add Tab"/"Remove Tab") are real VS's
 		/// right-click context-menu items, not smart-tag content - this client has no separate
 		/// right-click menu of its own, so they are folded into the same popup rather than building
@@ -1576,9 +1658,10 @@ namespace ICSharpCode.FormsDesigner
 		async System.Threading.Tasks.Task InvokeSmartTagMethodAsync(string componentName, DesignerSmartTagActionInfo item)
 		{
 			try {
-				DesignerSessionState result = null;
-				ExecuteRemoteEdit(() => result = remoteClient.InvokeSmartTagMethodAsync(remoteDocumentVersion, componentName,
-					item.ListIndex, item.ItemIndex, System.Threading.CancellationToken.None).GetAwaiter().GetResult());
+				await ExecuteRemoteEditAsync(() => remoteClient.InvokeSmartTagMethodAsync(remoteDocumentVersion, componentName,
+					item.ListIndex, item.ItemIndex, System.Threading.CancellationToken.None));
+			} catch (OperationCanceledException exception) {
+				AddInLog.Log.Debug("Forms designer: " + exception.Message);
 			} catch (Exception exception) {
 				AddInLog.Log.Error(exception.Message, exception);
 				SD.MessageService.ShowError(exception.Message);
@@ -1752,22 +1835,12 @@ namespace ICSharpCode.FormsDesigner
 		/// feature is split at the popup boundary: this builds the menu through exactly the same
 		/// path the right-click uses, minus the opening, and returns what a viewer would read.
 		/// </remarks>
-		/// <remarks>
-		/// Synchronous on purpose. DevFlow dispatches actions ON the UI thread, so an action that
-		/// awaited the verb RPC and then blocked for the result would deadlock: the continuation
-		/// would be posted back to the very thread waiting on it. The RPC is therefore pushed to the
-		/// thread pool - where it has no SynchronizationContext to return to - and only the menu
-		/// construction, which must be on the UI thread, runs here. The right-click path keeps its
-		/// plain await instead, because there the continuation belongs on the UI thread and nothing
-		/// blocks it.
-		/// </remarks>
-		internal IReadOnlyList<string> DescribeContextMenu(string componentName, bool tray = false)
+		internal async System.Threading.Tasks.Task<IReadOnlyList<string>> DescribeContextMenuAsync(string componentName, bool tray = false)
 		{
 			var components = RemoteDesignerState?.Components?.ToList();
 			var entries = String.IsNullOrEmpty(componentName)
 				? null
-				: System.Threading.Tasks.Task.Run(
-					() => GatherVerbMenuEntriesAsync(componentName, components)).GetAwaiter().GetResult();
+				: await GatherVerbMenuEntriesAsync(componentName, components);
 			PendingVerbMenuEntries = entries;
 			var path = MenuPathFor(componentName, components, tray);
 			var labels = new List<string>();
@@ -1860,69 +1933,74 @@ namespace ICSharpCode.FormsDesigner
 		/// through the host; the host refuses an unprovable track list or an occupied last track.</summary>
 		IEnumerable<VerbMenuEntry> TableLayoutTrackMenuEntries(string componentName)
 		{
-			VerbMenuEntry Entry(string text, Func<DesignerSessionState> edit) => new() {
+			VerbMenuEntry Entry(string text, Func<System.Threading.Tasks.Task<DesignerSessionState>> edit) => new() {
 				Text = text, Enabled = true,
-				Invoke = () => {
-					try { ExecuteRemoteEdit(edit); }
-					catch (Exception exception) { AddInLog.Log.Error(exception.Message, exception); SD.MessageService.ShowError(exception.Message); }
-				}
+				Invoke = () => ReportRemoteErrors(ExecuteRemoteEditAsync(edit))
 			};
 			var none = System.Threading.CancellationToken.None;
 			yield return new VerbMenuEntry {
 				Text = "Edit Rows and Columns...", Enabled = true,
-				Invoke = () => {
-					try {
-						var source = remoteClient.GetTableLayoutTracksAsync(remoteDocumentVersion, componentName, none).GetAwaiter().GetResult();
-						if (!source.Accepted) { SD.MessageService.ShowError(source.Error); return; }
-						if (TableLayoutTracksDialog.Show(Application.Current?.MainWindow, source, out var rows, out var columns))
-							ExecuteRemoteEdit(() => remoteClient.ApplyTableLayoutTracksAsync(remoteDocumentVersion, componentName, rows, columns, none).GetAwaiter().GetResult());
-					} catch (Exception exception) { AddInLog.Log.Error(exception.Message, exception); SD.MessageService.ShowError(exception.Message); }
-				}
+				Invoke = () => ReportRemoteErrors(EditTableLayoutTracksAsync(componentName))
 			};
-			yield return Entry("Add Column", () => remoteClient.AddTableLayoutTrackAsync(remoteDocumentVersion, componentName, false, none).GetAwaiter().GetResult());
-			yield return Entry("Add Row", () => remoteClient.AddTableLayoutTrackAsync(remoteDocumentVersion, componentName, true, none).GetAwaiter().GetResult());
-			yield return Entry("Remove Last Column", () => remoteClient.RemoveTableLayoutTrackAsync(remoteDocumentVersion, componentName, false, none).GetAwaiter().GetResult());
-			yield return Entry("Remove Last Row", () => remoteClient.RemoveTableLayoutTrackAsync(remoteDocumentVersion, componentName, true, none).GetAwaiter().GetResult());
+			yield return Entry("Add Column", () => remoteClient.AddTableLayoutTrackAsync(remoteDocumentVersion, componentName, false, none));
+			yield return Entry("Add Row", () => remoteClient.AddTableLayoutTrackAsync(remoteDocumentVersion, componentName, true, none));
+			yield return Entry("Remove Last Column", () => remoteClient.RemoveTableLayoutTrackAsync(remoteDocumentVersion, componentName, false, none));
+			yield return Entry("Remove Last Row", () => remoteClient.RemoveTableLayoutTrackAsync(remoteDocumentVersion, componentName, true, none));
 			// The row/column under the right-click point; the host moves the children or refuses.
 			if (remoteControl?.TableLayoutTrackAtContextPoint(componentName, false) is { } column) {
-				yield return Entry("Insert Column Before", () => remoteClient.InsertTableLayoutTrackAsync(remoteDocumentVersion, componentName, false, column, none).GetAwaiter().GetResult());
-				yield return Entry("Remove This Column", () => remoteClient.RemoveTableLayoutTrackAtAsync(remoteDocumentVersion, componentName, false, column, none).GetAwaiter().GetResult());
+				yield return Entry("Insert Column Before", () => remoteClient.InsertTableLayoutTrackAsync(remoteDocumentVersion, componentName, false, column, none));
+				yield return Entry("Remove This Column", () => remoteClient.RemoveTableLayoutTrackAtAsync(remoteDocumentVersion, componentName, false, column, none));
 			}
 			if (remoteControl?.TableLayoutTrackAtContextPoint(componentName, true) is { } row) {
-				yield return Entry("Insert Row Before", () => remoteClient.InsertTableLayoutTrackAsync(remoteDocumentVersion, componentName, true, row, none).GetAwaiter().GetResult());
-				yield return Entry("Remove This Row", () => remoteClient.RemoveTableLayoutTrackAtAsync(remoteDocumentVersion, componentName, true, row, none).GetAwaiter().GetResult());
+				yield return Entry("Insert Row Before", () => remoteClient.InsertTableLayoutTrackAsync(remoteDocumentVersion, componentName, true, row, none));
+				yield return Entry("Remove This Row", () => remoteClient.RemoveTableLayoutTrackAtAsync(remoteDocumentVersion, componentName, true, row, none));
 			}
 			// The "Edit Rows and Columns" dialog's Size Type, for the track under the pointer.
 			foreach (var sizeType in new[] { "Absolute", "Percent", "AutoSize" }) {
 				var captured = sizeType;
 				if (remoteControl?.TableLayoutTrackAtContextPoint(componentName, false) is { } sizedColumn)
-					yield return Entry("Column Size: " + captured, () => remoteClient.SetTableLayoutTrackUnitAsync(remoteDocumentVersion, componentName, false, sizedColumn, captured, none).GetAwaiter().GetResult());
+					yield return Entry("Column Size: " + captured, () => remoteClient.SetTableLayoutTrackUnitAsync(remoteDocumentVersion, componentName, false, sizedColumn, captured, none));
 			}
 			foreach (var sizeType in new[] { "Absolute", "Percent", "AutoSize" }) {
 				var captured = sizeType;
 				if (remoteControl?.TableLayoutTrackAtContextPoint(componentName, true) is { } sizedRow)
-					yield return Entry("Row Size: " + captured, () => remoteClient.SetTableLayoutTrackUnitAsync(remoteDocumentVersion, componentName, true, sizedRow, captured, none).GetAwaiter().GetResult());
+					yield return Entry("Row Size: " + captured, () => remoteClient.SetTableLayoutTrackUnitAsync(remoteDocumentVersion, componentName, true, sizedRow, captured, none));
 			}
+		}
+
+		async System.Threading.Tasks.Task EditTableLayoutTracksAsync(string componentName)
+		{
+			var none = System.Threading.CancellationToken.None;
+			var client = remoteClient;
+			var control = remoteControl;
+			var source = await remoteOperations.Run(() => client.GetTableLayoutTracksAsync(remoteDocumentVersion, componentName, none));
+			EnsureStillShown(client, control);
+			if (!source.Accepted)
+				throw new FormsDesignerLoadException(source.Error);
+			if (TableLayoutTracksDialog.Show(Application.Current?.MainWindow, source, out var rows, out var columns))
+				await ExecuteRemoteEditAsync(() => remoteClient.ApplyTableLayoutTracksAsync(remoteDocumentVersion, componentName, rows, columns, none));
 		}
 
 		/// <summary>Builds the context menu's verb entries for a component and runs the one with the
 		/// given label, as clicking it would (automation seam).</summary>
-		internal bool InvokeContextMenuEntry(string componentName, string label)
+		internal async System.Threading.Tasks.Task<bool> InvokeContextMenuEntryAsync(string componentName, string label)
 		{
-			DescribeContextMenu(componentName);
+			await DescribeContextMenuAsync(componentName);
 			var entry = PendingVerbMenuEntries?.FirstOrDefault(item => item.Text == label);
 			if (entry == null || !entry.Enabled)
 				return false;
 			entry.Invoke();
+			await WhenRemoteIdleAsync();
 			return true;
 		}
 
 		async System.Threading.Tasks.Task InvokeVerbAsync(string componentName, DesignerVerbInfo verb)
 		{
 			try {
-				DesignerSessionState result = null;
-				ExecuteRemoteEdit(() => result = remoteClient.InvokeVerbAsync(remoteDocumentVersion, componentName,
-					verb.Index, System.Threading.CancellationToken.None).GetAwaiter().GetResult());
+				await ExecuteRemoteEditAsync(() => remoteClient.InvokeVerbAsync(remoteDocumentVersion, componentName,
+					verb.Index, System.Threading.CancellationToken.None));
+			} catch (OperationCanceledException exception) {
+				AddInLog.Log.Debug("Forms designer: " + exception.Message);
 			} catch (Exception exception) {
 				AddInLog.Log.Error(exception.Message, exception);
 				SD.MessageService.ShowError(exception.Message);
@@ -1932,13 +2010,14 @@ namespace ICSharpCode.FormsDesigner
 		async System.Threading.Tasks.Task CommitSmartTagPropertyAsync(string ownerElementId, string propertyName, string value)
 		{
 			try {
-				ExecuteRemoteEdit(() => remoteClient.SetPropertyAsync(remoteDocumentVersion, ownerElementId, propertyName, value,
-					System.Threading.CancellationToken.None).GetAwaiter().GetResult());
+				await ExecuteRemoteEditAsync(() => remoteClient.SetPropertyAsync(remoteDocumentVersion, ownerElementId, propertyName, value,
+					System.Threading.CancellationToken.None));
+			} catch (OperationCanceledException exception) {
+				AddInLog.Log.Debug("Forms designer: " + exception.Message);
 			} catch (Exception exception) {
 				AddInLog.Log.Error(exception.Message, exception);
 				SD.MessageService.ShowError(exception.Message);
 			}
-			await System.Threading.Tasks.Task.CompletedTask;
 		}
 
 		/// <summary>ToolStrip/StatusStrip/MenuStrip "insert new item" chevron clicked: show a small
@@ -2047,40 +2126,29 @@ namespace ICSharpCode.FormsDesigner
 		}
 
 		void AddRemoteToolStripItem(string stripName, string itemType)
-		{
-			try {
+			=> ReportRemoteErrors(ExecuteRemoteEditAsync(() => {
 				var existing = new HashSet<string>((RemoteDesignerState?.Components ?? new List<DesignerComponentInfo>())
 					.Select(item => item.Name), StringComparer.Ordinal);
 				var baseName = Char.ToLowerInvariant(itemType[0]) + itemType.Substring(1);
 				var newItemId = baseName;
 				for (var index = 1; existing.Contains(newItemId); index++)
 					newItemId = baseName + index;
-				ExecuteRemoteEdit(() => remoteClient.AddToolStripItemAsync(remoteDocumentVersion, stripName, itemType, "", newItemId,
-					System.Threading.CancellationToken.None).GetAwaiter().GetResult());
-			} catch (Exception exception) {
-				AddInLog.Log.Error(exception.Message, exception);
-				SD.MessageService.ShowError(exception.Message);
-			}
-		}
+				return remoteClient.AddToolStripItemAsync(remoteDocumentVersion, stripName, itemType, "", newItemId,
+					System.Threading.CancellationToken.None);
+			}));
 
 		/// <summary>A name typed into a MenuStrip's "Type Here" cell: create the item and give it
-		/// that text. Both RPCs run inside ONE ExecuteRemoteEdit so the pair is a single undo step,
+		/// that text. Both RPCs run inside one edit so the pair is a single undo step,
 		/// the way committing the real template node is.</summary>
 		void RemoteToolStripTypeHereCommitted(object sender, RemoteToolStripTypeHereEventArgs e)
-		{
-			try {
+			=> ReportRemoteErrors(ExecuteRemoteEditAsync(async () => {
+				var client = remoteClient;
 				var newItemId = NextRemoteComponentName(e.ItemTypeName);
-				ExecuteRemoteEdit(() => {
-					remoteClient.AddToolStripItemAsync(remoteDocumentVersion, e.ComponentName, e.ItemTypeName, e.ParentItemId,
-						newItemId, System.Threading.CancellationToken.None).GetAwaiter().GetResult();
-					return remoteClient.SetPropertyAsync(remoteDocumentVersion, newItemId, "Text", e.Text,
-						System.Threading.CancellationToken.None).GetAwaiter().GetResult();
-				});
-			} catch (Exception exception) {
-				AddInLog.Log.Error(exception.Message, exception);
-				SD.MessageService.ShowError(exception.Message);
-			}
-		}
+				await client.AddToolStripItemAsync(remoteDocumentVersion, e.ComponentName, e.ItemTypeName, e.ParentItemId,
+					newItemId, System.Threading.CancellationToken.None);
+				return await client.SetPropertyAsync(remoteDocumentVersion, newItemId, "Text", e.Text,
+					System.Threading.CancellationToken.None);
+			}));
 
 		/// <summary>An unused component name derived from the type's short name, matching the
 		/// designer's own "button1, button2, ..." convention.</summary>
@@ -2098,17 +2166,29 @@ namespace ICSharpCode.FormsDesigner
 
 		/// <summary>Mirrors the selection into the child's real ISelectionService so the genuine
 		/// design-time chrome renders into the next frame (see
-		/// DesignerHostService.SetSelection). Deliberately NOT routed through ExecuteRemoteEdit:
-		/// selecting something is not a document edit and must not push an undo entry.</summary>
+		/// DesignerHostService.SetSelection). It waits for the edits before it, but is none itself:
+		/// selecting something must not push an undo entry. Only the newest selection is sent, and a
+		/// frame that comes while the user drags is shown when the drag has ended.</summary>
 		void SyncRemoteSelection(string[] elementIds)
 		{
-			if (!IsRemoteDesignerLoaded)
-				return;
+			if (IsRemoteDesignerLoaded)
+				_ = SyncRemoteSelectionAsync(elementIds, ++selectionMirror);
+		}
+
+		long selectionMirror;
+
+		async System.Threading.Tasks.Task SyncRemoteSelectionAsync(string[] elementIds, long mirror)
+		{
 			try {
-				var state = remoteClient.SetSelectionAsync(remoteDocumentVersion, elementIds,
-					System.Threading.CancellationToken.None).GetAwaiter().GetResult();
-				if (state.Accepted)
-					remoteControl.Show(state);
+				await remoteOperations.Run(async () => {
+					if (mirror != selectionMirror || !IsRemoteDesignerLoaded) return false;
+					var client = remoteClient;
+					var control = remoteControl;
+					var state = await client.SetSelectionAsync(remoteDocumentVersion, elementIds, System.Threading.CancellationToken.None);
+					if (state.Accepted && mirror == selectionMirror && IsStillShown(client, control))
+						control.ShowSelectionFrame(state);
+					return true;
+				});
 			} catch (Exception exception) {
 				// A failed selection mirror must not break selecting things in the IDE.
 				AddInLog.Log.Warn("Forms designer: could not mirror selection into the child: " + exception.Message);
@@ -2138,22 +2218,13 @@ namespace ICSharpCode.FormsDesigner
 			} else if (this.DesignerCodeFile == null) {
 				throw new InvalidOperationException("Cannot merge form changes without a designer code file.");
 			}
-			MergeRemoteFormChanges();
-		}
-
-		void MergeRemoteFormChanges()
-		{
-			if (DesignerCodeFile == null)
-				throw new InvalidOperationException("Cannot merge form changes without a designer code file.");
-			SynchronizeRemoteEdits();
+			// Every edit brings the documents up to date before it counts as done, and a save waits for the edits under way
+			// (IPendingEdits), so there is nothing to fetch here.
 			hasUnmergedChanges = false;
 		}
 
-		DesignerEditSet SynchronizeRemoteEdits()
+		void ApplyRemoteSourceEdits(DesignerEditSet edits)
 		{
-			var edits = remoteClient.FlushAsync(remoteDocumentVersion, System.Threading.CancellationToken.None).GetAwaiter().GetResult();
-			if (edits.BaseVersion != remoteDocumentVersion)
-				throw new InvalidOperationException("The WinForms designer host returned edits for a stale document version.");
 			foreach (var edit in edits.Files) {
 				if (edit.Kind.Equals("Resource", StringComparison.OrdinalIgnoreCase)) continue;
 				var source = SourceFiles.FirstOrDefault(item => FileUtility.IsEqualFileName(item.Key.FileName, edit.FileName));
@@ -2165,9 +2236,7 @@ namespace ICSharpCode.FormsDesigner
 					// code tab owns a separate AvalonEdit document. Keep the live editor in
 					// sync too; otherwise saving Form1.cs after an event-handler generation
 					// serializes its stale editor text and silently loses the new method.
-					var editor = source.Key == primaryViewContent.PrimaryFile
-						? primaryViewContent.GetService<ITextEditor>()
-						: source.Key.CurrentView?.GetService<ITextEditor>();
+					var editor = LiveEditor(source.Key);
 					if (editor != null && !String.Equals(editor.Document.Text, edit.Text, StringComparison.Ordinal))
 						editor.Document.Text = edit.Text;
 					// A host edit can modify both Form1.Designer.cs and the primary
@@ -2177,7 +2246,6 @@ namespace ICSharpCode.FormsDesigner
 					source.Key.MakeDirty();
 				}
 			}
-			return edits;
 		}
 
 		/// <remarks>if lineNumber = 0 no jump is performed, but the active view content changes.</remarks>
@@ -2279,7 +2347,31 @@ namespace ICSharpCode.FormsDesigner
 			return component;
 		}
 
-		sealed class RemoteComponentPropertyProxy : ICustomTypeDescriptor, IPropertyGridEventSource, IEventBindingHost, IResourceImageEditorHost, IItemsCollectionEditorHost, IAsyncItemsCollectionEditorHost, IImageListEditorHost
+		void CommitFromPropertyPad(System.Threading.Tasks.Task edit, Action undo)
+		{
+			ReportRemoteErrors(CommitAsync());
+
+			async System.Threading.Tasks.Task CommitAsync()
+			{
+				try {
+					await edit;
+				} catch {
+					undo();
+					QueuePropertyPadRefresh();
+					throw;
+				}
+			}
+		}
+
+		void BindEventFromPropertyPad(string componentName, DesignerEventInfo remoteEvent, string handlerName)
+		{
+			var old = remoteEvent.Handler;
+			var edit = SetRemoteEventAsync(componentName, remoteEvent.Name, handlerName);
+			remoteEvent.Handler = handlerName;
+			CommitFromPropertyPad(edit, () => remoteEvent.Handler = old);
+		}
+
+		sealed class RemoteComponentPropertyProxy : ICustomTypeDescriptor, IPropertyGridEventSource, IEventBindingHost, IAsyncResourceImageEditorHost, IItemsCollectionEditorHost, IAsyncItemsCollectionEditorHost, IImageListEditorHost
 		{
 			readonly FormsDesignerViewContent owner;
 			string name;
@@ -2309,7 +2401,8 @@ namespace ICSharpCode.FormsDesigner
 			public string Name {
 				get => name;
 				set {
-					owner.RenameRemoteComponent(name, value);
+					var oldName = name;
+					Commit(owner.RenameRemoteComponentAsync(name, value), () => name = oldName);
 					name = value;
 				}
 			}
@@ -2327,16 +2420,19 @@ namespace ICSharpCode.FormsDesigner
 			}
 
 			[Category("Layout")]
-			public int X { get => x; set { owner.SetRemoteBounds(name, value, y, width, height); x = value; } }
+			public int X { get => x; set { var old = x; Commit(owner.SetRemoteBoundsAsync(name, value, y, width, height), () => x = old); x = value; } }
 
 			[Category("Layout")]
-			public int Y { get => y; set { owner.SetRemoteBounds(name, x, value, width, height); y = value; } }
+			public int Y { get => y; set { var old = y; Commit(owner.SetRemoteBoundsAsync(name, x, value, width, height), () => y = old); y = value; } }
 
 			[Category("Layout")]
-			public int Width { get => width; set { owner.SetRemoteBounds(name, x, y, value, height); width = value; } }
+			public int Width { get => width; set { var old = width; Commit(owner.SetRemoteBoundsAsync(name, x, y, value, height), () => width = old); width = value; } }
 
 			[Category("Layout")]
-			public int Height { get => height; set { owner.SetRemoteBounds(name, x, y, width, value); height = value; } }
+			public int Height { get => height; set { var old = height; Commit(owner.SetRemoteBoundsAsync(name, x, y, width, value), () => height = old); height = value; } }
+
+			/// <summary>The grid shows the new value at once; a refused edit takes it back and is reported.</summary>
+			void Commit(System.Threading.Tasks.Task edit, Action undo) => owner.CommitFromPropertyPad(edit, undo);
 
 			AttributeCollection ICustomTypeDescriptor.GetAttributes() => AttributeCollection.Empty;
 			string ICustomTypeDescriptor.GetClassName() => ComponentType;
@@ -2360,8 +2456,7 @@ namespace ICSharpCode.FormsDesigner
 			{
 				var remoteEvent = remoteEvents.FirstOrDefault(item => item.Name == eventName);
 				if (remoteEvent == null) return;
-				owner.SetRemoteEvent(name, remoteEvent.Name, handlerName ?? "");
-				remoteEvent.Handler = handlerName ?? "";
+				owner.BindEventFromPropertyPad(name, remoteEvent, handlerName ?? "");
 			}
 
 			// IEventBindingHost: VS-style double-click on an Events row creates the conventional
@@ -2372,8 +2467,7 @@ namespace ICSharpCode.FormsDesigner
 				if (remoteEvent == null || !String.IsNullOrEmpty(remoteEvent.Handler))
 					return; // unknown event, or already bound (a second double-click is a no-op)
 				var handlerName = name + "_" + eventName;
-				owner.SetRemoteEvent(name, remoteEvent.Name, handlerName);
-				remoteEvent.Handler = handlerName;
+				owner.BindEventFromPropertyPad(name, remoteEvent, handlerName);
 			}
 
 			void IItemsCollectionEditorHost.SetItems(string propertyName, IReadOnlyList<DesignerCollectionItemEdit> items)
@@ -2395,30 +2489,30 @@ namespace ICSharpCode.FormsDesigner
 					throw new FormsDesignerLoadException(outcome.Error ?? "The WinForms designer rejected the items edit.");
 			}
 
-			void IImageListEditorHost.SetImageList(string propertyName, IReadOnlyList<DesignerImageListEntry> images, string imageSize, string colorDepth)
+			System.Threading.Tasks.Task IImageListEditorHost.SetImageListAsync(string propertyName, IReadOnlyList<DesignerImageListEntry> images, string imageSize, string colorDepth)
 			{
 				var imageListProperty = remoteProperties.SingleOrDefault(item => String.Equals(item.Name, propertyName, StringComparison.Ordinal)
 					&& String.Equals(item.EditorKind, "ImageListImages", StringComparison.Ordinal));
 				if (imageListProperty == null)
 					throw new InvalidOperationException("This property is not an editable image list.");
-				owner.SetRemoteImageList(name, imageListProperty, images, imageSize, colorDepth);
+				return owner.SetRemoteImageListAsync(name, imageListProperty, images, imageSize, colorDepth);
 			}
 
-			void IResourceImageEditorHost.ReplaceResourceImage(string propertyName, byte[] imageBytes)
+			System.Threading.Tasks.Task IAsyncResourceImageEditorHost.ReplaceResourceImageAsync(string propertyName, byte[] imageBytes)
 			{
 				var imageProperty = remoteProperties.SingleOrDefault(item => String.Equals(item.Name, propertyName, StringComparison.Ordinal)
 					&& String.Equals(item.EditorKind, "ResourceImage", StringComparison.Ordinal));
 				if (imageProperty == null)
 					throw new InvalidOperationException("This property is not an editable resource image.");
-				owner.ReplaceRemoteResourceImage(name, imageProperty, imageBytes);
+				return owner.ReplaceRemoteResourceImageAsync(name, imageProperty, imageBytes);
 			}
 
-			void IResourceImageEditorHost.CreateResourceImage(string propertyName, byte[] imageBytes)
+			System.Threading.Tasks.Task IAsyncResourceImageEditorHost.CreateResourceImageAsync(string propertyName, byte[] imageBytes)
 			{
 				var imageProperty = remoteProperties.SingleOrDefault(item => String.Equals(item.Name, propertyName, StringComparison.Ordinal)
 					&& String.IsNullOrEmpty(item.ResourceFileName) && item.TypeName is "System.Drawing.Image" or "System.Drawing.Bitmap" or "System.Drawing.Icon");
 				if (imageProperty == null) throw new InvalidOperationException("This property cannot create a resource image.");
-				owner.CreateRemoteResourceImage(name, imageProperty, imageBytes);
+				return owner.CreateRemoteResourceImageAsync(name, imageProperty, imageBytes);
 			}
 
 			PropertyDescriptorCollection GetRemotePropertyDescriptors()
@@ -2479,8 +2573,7 @@ namespace ICSharpCode.FormsDesigner
 
 			void SetHandlerName(string handlerName)
 			{
-				owner.SetRemoteEvent(componentName, remoteEvent.Name, handlerName);
-				remoteEvent.Handler = handlerName;
+				owner.BindEventFromPropertyPad(componentName, remoteEvent, handlerName);
 			}
 		}
 
@@ -2613,33 +2706,28 @@ namespace ICSharpCode.FormsDesigner
 			public virtual void Undo() => commands.Execute("Undo");
 			/// <summary>Whether the command actually ran. It does not while the designer is (re)loading or has
 			/// nothing to undo; <see cref="Undo"/> ignores that, as a menu command is simply disabled then.</summary>
-			public bool TryUndo() => commands.Execute("Undo");
-			bool UndoCore()
-			{
-				if (IsRemotePropertyEditPending)
-					return false;
-				var before = CaptureRemoteDocuments();
-				var target = remoteUndo.Peek();
-				var state = RestoreRemoteDocuments(target);
-				remoteUndo.Pop();
-				remoteRedo.Push(before);
-				ApplyRestoredRemoteState(state);
-				return true;
-			}
+			public async System.Threading.Tasks.Task<bool> TryUndoAsync() => commands.CanExecute("Undo") && await UndoRemoteAsync();
+			System.Threading.Tasks.Task<bool> UndoRemoteAsync() => StepHistoryAsync(remoteUndo, remoteRedo);
 
 			public virtual void Redo() => commands.Execute("Redo");
-			public bool TryRedo() => commands.Execute("Redo");
-			bool RedoCore()
+			public async System.Threading.Tasks.Task<bool> TryRedoAsync() => commands.CanExecute("Redo") && await RedoRemoteAsync();
+			System.Threading.Tasks.Task<bool> RedoRemoteAsync() => StepHistoryAsync(remoteRedo, remoteUndo);
+
+			async System.Threading.Tasks.Task<bool> StepHistoryAsync(Stack<RemoteDocumentSet> from, Stack<RemoteDocumentSet> to)
 			{
-				if (IsRemotePropertyEditPending)
-					return false;
-				var before = CaptureRemoteDocuments();
-				var target = remoteRedo.Peek();
-				var state = RestoreRemoteDocuments(target);
-				remoteRedo.Pop();
-				remoteUndo.Push(before);
-				ApplyRestoredRemoteState(state);
-				return true;
+				var done = false;
+				await RunRemoteEditAsync(async () => {
+					// The step before this one may have taken the last entry.
+					if (!IsRemoteDesignerLoaded || from.Count == 0) return RemoteDesignerState;
+					var before = CaptureRemoteDocuments();
+					var state = await RestoreRemoteDocumentsAsync(from.Peek());
+					from.Pop();
+					to.Push(before);
+					ApplyRestoredRemoteState(state);
+					done = true;
+					return state;
+				});
+				return done;
 			}
 
 			void ApplyRestoredRemoteState(DesignerSessionState state)
@@ -2700,7 +2788,7 @@ namespace ICSharpCode.FormsDesigner
 		{
 			remoteClipboard = SelectedRemoteComponents();
 			if (remoteClipboard.Count == 0) return;
-			DeleteRemoteComponents(remoteClipboard);
+			ReportRemoteErrors(DeleteRemoteComponentsAsync(remoteClipboard));
 		}
 
 		public void Copy()
@@ -2711,42 +2799,38 @@ namespace ICSharpCode.FormsDesigner
 
 		public void Paste()
 		{
-			if (remoteClipboard?.Count > 0) {
+			if (remoteClipboard?.Count > 0)
+				ReportRemoteErrors(PasteRemoteComponentsAsync(remoteClipboard));
+		}
+
+		System.Threading.Tasks.Task PasteRemoteComponentsAsync(List<DesignerComponentInfo> clipboard)
+			=> ExecuteRemoteEditAsync(async () => {
+				var client = remoteClient;
 				var state = RemoteDesignerState;
 				var root = state.Components.First(component => String.IsNullOrEmpty(component.Parent)).Name;
 				var nameMap = new Dictionary<string, string>(StringComparer.Ordinal);
-				foreach (var component in remoteClipboard) {
+				foreach (var component in clipboard) {
 					var shortType = component.Type[(component.Type.LastIndexOf('.') + 1)..];
 					var prefix = Char.ToLowerInvariant(shortType[0]) + shortType.Substring(1);
 					var suffix = 1;
 					while (state.Components.Any(item => item.Name == prefix + suffix) || nameMap.Values.Contains(prefix + suffix)) suffix++;
 					nameMap[component.Name] = prefix + suffix;
 				}
-				ExecuteRemoteEdit(() => {
-					DesignerSessionState latest = state;
-					foreach (var component in remoteClipboard.OrderBy(item => ClipboardDepth(item, remoteClipboard))) {
-						var parent = nameMap.TryGetValue(component.Parent, out var copiedParent) ? copiedParent
-							: state.Components.Any(item => item.Name == component.Parent) ? component.Parent : root;
-						latest = remoteClient.AddElementAsync(remoteDocumentVersion, parent,
-							new DesignerToolboxItemInfo { TypeName = component.Type }, nameMap[component.Name],
-							component.X + 10, component.Y + 10, null, System.Threading.CancellationToken.None).GetAwaiter().GetResult();
-						foreach (var property in component.Properties.Where(CanCopyRemoteProperty))
-							latest = remoteClient.SetPropertyAsync(remoteDocumentVersion, nameMap[component.Name], property.Name, property.Value,
-								System.Threading.CancellationToken.None).GetAwaiter().GetResult();
-					}
-					return latest;
-				});
-			}
-		}
+				DesignerSessionState latest = state;
+				foreach (var component in clipboard.OrderBy(item => ClipboardDepth(item, clipboard))) {
+					var parent = nameMap.TryGetValue(component.Parent, out var copiedParent) ? copiedParent
+						: state.Components.Any(item => item.Name == component.Parent) ? component.Parent : root;
+					latest = await client.AddElementAsync(remoteDocumentVersion, parent,
+						new DesignerToolboxItemInfo { TypeName = component.Type }, nameMap[component.Name],
+						component.X + 10, component.Y + 10, null, System.Threading.CancellationToken.None);
+					foreach (var property in component.Properties.Where(CanCopyRemoteProperty))
+						latest = await client.SetPropertyAsync(remoteDocumentVersion, nameMap[component.Name], property.Name, property.Value,
+							System.Threading.CancellationToken.None);
+				}
+				return latest;
+			});
 
-			public void Delete()
-			{
-			if (IsRemotePropertyEditPending)
-				throw new FormsDesignerLoadException("A Properties-pad edit is still being applied. Retry Delete after it completes.");
-				commands.Execute("Delete");
-			}
-
-			bool DeleteCore() { DeleteRemoteComponents(SelectedRemoteComponents()); return true; }
+		public void Delete() => commands.Execute("Delete");
 
 		DesignerComponentInfo SelectedRemoteComponent()
 		{
@@ -2765,15 +2849,17 @@ namespace ICSharpCode.FormsDesigner
 				&& DesignerContextMenuPolicy.IsRemovable(component.IsTrayComponent, component.Parent)).ToList()
 			?? new List<DesignerComponentInfo>();
 
-		void DeleteRemoteComponents(List<DesignerComponentInfo> components)
+		async System.Threading.Tasks.Task DeleteRemoteComponentsAsync(List<DesignerComponentInfo> components)
 		{
-			if (components.Count == 0) return;
 			var selectedNames = new HashSet<string>(components.Select(item => item.Name), StringComparer.Ordinal);
-			var roots = components.Where(item => !selectedNames.Contains(item.Parent)).ToArray();
-			ExecuteRemoteEdit(() => {
-				if (roots.Length == 0) return RemoteDesignerState;
-				return remoteClient.DeleteElementsAsync(remoteDocumentVersion, roots.Select(item => item.Name).ToArray(),
-					System.Threading.CancellationToken.None).GetAwaiter().GetResult();
+			var roots = components.Where(item => !selectedNames.Contains(item.Parent)).Select(item => item.Name).ToArray();
+			if (roots.Length == 0) return;
+			await RunRemoteEditAsync(() => {
+				EnsureRemoteDesignerLoaded();
+				// The edit before this one may have deleted them already (Delete pressed twice).
+				var present = roots.Where(name => RemoteDesignerState.Components.Any(item => item.Name == name)).ToArray();
+				return present.Length == 0 ? System.Threading.Tasks.Task.FromResult(RemoteDesignerState)
+					: ApplyRemoteEditAsync(() => remoteClient.DeleteElementsAsync(remoteDocumentVersion, present, System.Threading.CancellationToken.None));
 			});
 		}
 

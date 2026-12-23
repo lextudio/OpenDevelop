@@ -117,7 +117,7 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 		}
 
 		[DevFlowAction("od.forms-designer.item-editor-input", Description = "Replace text in the already focused inline editor and route Enter or Escape through its actual key handler; fails unless pointer input opened and focused the editor")]
-		public static string InputItemEditor(string text, bool cancel = false)
+		public static async System.Threading.Tasks.Task<string> InputItemEditor(string text, bool cancel = false)
 		{
 			var view = FindFormsDesignerViewContent();
 			if (view?.RemoteDesignSurface is not RemoteFormsDesignerControl surface
@@ -131,6 +131,7 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 				cancel ? System.Windows.Input.Key.Escape : System.Windows.Input.Key.Enter) {
 				RoutedEvent = System.Windows.Input.Keyboard.KeyDownEvent
 			});
+			await view.WhenRemoteIdleAsync();
 			return JsonSerializer.Serialize(new { success = true });
 		}
 
@@ -141,9 +142,11 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 		}
 
 		[DevFlowAction("od.forms-designer.popup-type-here-input", Description = "Replace text in the pointer-focused popup Type Here editor and route Enter or Escape through that editor's actual key handler")]
-		public static string InputPopupTypeHere(string text, bool cancel = false)
+		public static async System.Threading.Tasks.Task<string> InputPopupTypeHere(string text, bool cancel = false)
 		{
-			var success = (FindFormsDesignerViewContent()?.RemoteDesignSurface as RemoteFormsDesignerControl)?.InputPopupTypeHere(text, cancel) == true;
+			var view = FindFormsDesignerViewContent();
+			var success = (view?.RemoteDesignSurface as RemoteFormsDesignerControl)?.InputPopupTypeHere(text, cancel) == true;
+			if (success) await view.WhenRemoteIdleAsync();
 			return JsonSerializer.Serialize(new { success });
 		}
 
@@ -246,7 +249,7 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 		}
 
 		[DevFlowAction("od.forms-designer.routed-command", Description = "Run cut/copy/paste/delete/selectall/undo/redo/help on the design surface through the WPF routed command, exactly as the menu item and the keyboard shortcut do - which is what exercises the surface's CommandBinding rather than calling IClipboardHandler/IUndoHandler directly. Reports whether the command was enabled; a keystroke cannot be used for this under OD_TEST_MODE, where the window does not take focus and the key goes to another window")]
-		public static string RoutedCommand(string commandName)
+		public static async System.Threading.Tasks.Task<string> RoutedCommand(string commandName)
 		{
 			var viewContent = FindFormsDesignerViewContent();
 			if (viewContent?.IsRemoteDesignerLoaded != true)
@@ -269,6 +272,7 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 				var canExecute = command.CanExecute(null, target);
 				if (canExecute)
 					command.Execute(null, target);
+				await viewContent.WhenRemoteIdleAsync();
 				return JsonSerializer.Serialize(new { success = true, canExecute, executed = canExecute });
 			} catch (Exception exception) {
 				return JsonSerializer.Serialize(new { success = false, error = exception.Message });
@@ -276,13 +280,13 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 		}
 
 		[DevFlowAction("od.forms-designer.describe-context-menu", Description = "Build the designer right-click menu for a component and report its item labels and enabled state WITHOUT opening it (pass tray=true for the component tray's own two menus) - the only way to assert the menu's content, since a WPF ContextMenu is its own top-level window and appears in neither a screenshot nor the ui/tree")]
-		public static string DescribeContextMenu(string componentName, bool tray = false)
+		public static async System.Threading.Tasks.Task<string> DescribeContextMenu(string componentName, bool tray = false)
 		{
 			var viewContent = FindFormsDesignerViewContent();
 			if (viewContent?.IsRemoteDesignerLoaded != true)
 				return JsonSerializer.Serialize(new { success = false, error = "The out-of-process WinForms designer is not loaded" });
 			try {
-				var labels = viewContent.DescribeContextMenu(componentName, tray);
+				var labels = await viewContent.DescribeContextMenuAsync(componentName, tray);
 				return JsonSerializer.Serialize(new { success = true, items = labels });
 			} catch (Exception exception) {
 				return JsonSerializer.Serialize(new { success = false, error = exception.Message });
@@ -321,19 +325,19 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 		}
 
 		[DevFlowAction("od.forms-designer.set-event", Description = "Bind a component event in the out-of-process WinForms designer and generate a missing handler")]
-		public static string SetEvent(string componentName, string eventName, string handlerName)
+		public static async System.Threading.Tasks.Task<string> SetEvent(string componentName, string eventName, string handlerName)
 		{
-			return InvokeRemote(view => view.SetRemoteEvent(componentName, eventName, handlerName));
+			return await InvokeRemoteAsync(view => view.SetRemoteEventAsync(componentName, eventName, handlerName));
 		}
 
 		[DevFlowAction("od.forms-designer.add-control", Description = "Create a standard control in the active out-of-process WinForms designer and generate its designer source")]
-		public static string AddControl(string parentName, string controlType, string componentName, int x, int y)
+		public static async System.Threading.Tasks.Task<string> AddControl(string parentName, string controlType, string componentName, int x, int y)
 		{
 			var viewContent = FindFormsDesignerViewContent();
 			if (viewContent?.IsRemoteDesignerLoaded != true)
 				return JsonSerializer.Serialize(new { success = false, error = "The out-of-process WinForms designer is not loaded" });
 			try {
-				viewContent.AddRemoteControl(parentName, controlType, componentName, x, y);
+				await viewContent.AddRemoteControlAsync(parentName, controlType, componentName, x, y);
 				return JsonSerializer.Serialize(new { success = true });
 			} catch (Exception exception) {
 				// A host-side failure arrives wrapped ("Exception has been thrown by the target of an
@@ -343,15 +347,40 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 		}
 
 		[DevFlowAction("od.forms-designer.set-bounds", Description = "Move and resize a control in the active out-of-process WinForms designer")]
-		public static string SetBounds(string componentName, int x, int y, int width, int height)
+		public static async System.Threading.Tasks.Task<string> SetBounds(string componentName, int x, int y, int width, int height)
 		{
-			return InvokeRemote(view => view.SetRemoteBounds(componentName, x, y, width, height));
+			return await InvokeRemoteAsync(view => view.SetRemoteBoundsAsync(componentName, x, y, width, height));
+		}
+
+		[DevFlowAction("od.forms-designer.set-bounds-then", Description = "Move and resize a control and, before the design host has answered, do what the user could do next: undo, save or close")]
+		public static async System.Threading.Tasks.Task<string> SetBoundsThen(string componentName, int x, int y, int width, int height, string next)
+		{
+			var viewContent = FindFormsDesignerViewContent();
+			if (viewContent?.IsRemoteDesignerLoaded != true)
+				return Failure("The out-of-process WinForms designer is not loaded");
+			var window = viewContent.WorkbenchWindow;
+			var edit = viewContent.SetRemoteBoundsAsync(componentName, x, y, width, height);
+			var pending = ((ICSharpCode.SharpDevelop.Workbench.IPendingEdits)viewContent).HasPendingEdits;
+			bool? closed = null;
+			switch (next) {
+				case "undo": viewContent.Undo(); break;
+				case "save": ICSharpCode.SharpDevelop.Commands.SaveAllFiles.SaveAll(); break;
+				case "close": closed = window.CloseWindow(false); break;
+				default: return Failure("Unknown next step: " + next);
+			}
+			try {
+				await edit;
+			} catch (Exception exception) {
+				return Failure(exception.Message);
+			}
+			await viewContent.WhenRemoteIdleAsync();
+			return JsonSerializer.Serialize(new { success = true, pending, closed });
 		}
 
 		[DevFlowAction("od.forms-designer.delete-component", Description = "Delete a component in the active out-of-process WinForms designer")]
-		public static string DeleteComponent(string componentName)
+		public static async System.Threading.Tasks.Task<string> DeleteComponent(string componentName)
 		{
-			return InvokeRemote(view => view.DeleteRemoteComponent(componentName));
+			return await InvokeRemoteAsync(view => view.DeleteRemoteComponentAsync(componentName));
 		}
 
 		static string Failure(string error) => JsonSerializer.Serialize(new { success = false, error });
@@ -362,7 +391,7 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 		}
 
 		[DevFlowAction("od.forms-designer.select", Description = "Select a named component in the active out-of-process WinForms designer (routes through the Document Outline selection path, mirroring od.winui-designer.select)")]
-		public static string Select(string componentName)
+		public static async System.Threading.Tasks.Task<string> Select(string componentName)
 		{
 			var viewContent = FindFormsDesignerViewContent();
 			if (viewContent == null)
@@ -372,6 +401,7 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 				return Failure("no outline control");
 			viewContent.SelectRemoteComponents(componentName);
 			outline.SelectNodeById(componentName);
+			await viewContent.WhenRemoteIdleAsync();
 			viewContent.RefreshRemotePropertyPad();
 			return JsonSerializer.Serialize(new {
 				success = true,
@@ -380,7 +410,7 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 		}
 
 		[DevFlowAction("od.forms-designer.multi-select", Description = "Set the design-surface selection to the named components (first is primary), for align/distribute/match-size operations - mirrors od.winui-designer.multi-select")]
-		public static string MultiSelect(string names)
+		public static async System.Threading.Tasks.Task<string> MultiSelect(string names)
 		{
 			var viewContent = LoadedViewOr();
 			if (viewContent == null)
@@ -389,22 +419,23 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 				.Distinct(StringComparer.Ordinal)
 				.ToArray();
 			viewContent.SelectRemoteComponents(list);
+			await viewContent.WhenRemoteIdleAsync();
 			return DesignerDevFlowResults.Selection(true, viewContent.RemoteSelectedComponentNames);
 		}
 
 		[DevFlowAction("od.forms-designer.undo", Description = "Undo the last WinForms designer edit - mirrors od.winui-designer.undo")]
-		public static string Undo()
+		public static async System.Threading.Tasks.Task<string> Undo()
 		{
-			return History("Undo", view => view.TryUndo());
+			return await HistoryAsync("Undo", view => view.TryUndoAsync());
 		}
 
 		[DevFlowAction("od.forms-designer.redo", Description = "Redo the last undone WinForms designer edit - mirrors od.winui-designer.redo")]
-		public static string Redo()
+		public static async System.Threading.Tasks.Task<string> Redo()
 		{
-			return History("Redo", view => view.TryRedo());
+			return await HistoryAsync("Redo", view => view.TryRedoAsync());
 		}
 
-		static string History(string name, Func<FormsDesignerViewContent, bool> operation)
+		static async System.Threading.Tasks.Task<string> HistoryAsync(string name, Func<FormsDesignerViewContent, System.Threading.Tasks.Task<bool>> operation)
 		{
 			var viewContent = LoadedViewOr();
 			if (viewContent == null)
@@ -412,7 +443,13 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 			// LoadedViewOr switches to the designer tab when another one is active (saving the form
 			// leaves the source tab active), which starts a reload; the command is disabled until it has
 			// finished. Say so, rather than report a history step that never happened: the caller retries.
-			if (!operation(viewContent))
+			bool done;
+			try {
+				done = await operation(viewContent);
+			} catch (Exception exception) {
+				return Failure(exception.Message);
+			}
+			if (!done)
 				return JsonSerializer.Serialize(new {
 					success = false,
 					error = name + " did not run: loaded=" + viewContent.IsRemoteDesignerLoaded
@@ -429,13 +466,17 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 		}
 
 		[DevFlowAction("od.forms-designer.delete", Description = "Delete the currently selected components in the active out-of-process WinForms designer - mirrors od.winui-designer.delete")]
-		public static string Delete()
+		public static async System.Threading.Tasks.Task<string> Delete()
 		{
 			var viewContent = LoadedViewOr();
 			if (viewContent == null)
 				return Failure("The out-of-process WinForms designer is not loaded");
 			try {
+				var sequence = viewContent.RemotePropertyEditSequence;
 				viewContent.Delete();
+				var outcome = await viewContent.WaitForRemotePropertyEditsAsync(sequence);
+				if (!outcome.Accepted)
+					return Failure(outcome.Error);
 				return JsonSerializer.Serialize(new { success = true, controlNames = viewContent.RemoteDesignerState?.Components.Select(component => component.Name).ToArray() });
 			} catch (Exception exception) {
 				return Failure(exception.Message);
@@ -453,27 +494,27 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 		};
 
 		[DevFlowAction("od.forms-designer.align", Description = "Align the selected components against the primary selection: left/center/right (horizontal) or top/middle/bottom (vertical), routed through the real layout commands - mirrors od.winui-designer.align")]
-		public static string Align(string mode)
+		public static async System.Threading.Tasks.Task<string> Align(string mode)
 		{
 			var command = AlignCommand(mode);
 			if (command == null)
 				return Failure("Expected left/center/right/top/middle/bottom, got: " + mode);
-			return RunLayout(command, mode);
+			return await RunLayoutAsync(command, mode);
 		}
 
 		[DevFlowAction("od.forms-designer.distribute", Description = "Distribute the selected components evenly across their bounding box: horizontal or vertical - mirrors od.winui-designer.distribute")]
-		public static string Distribute(string axis)
+		public static async System.Threading.Tasks.Task<string> Distribute(string axis)
 		{
 			var command = axis == "horizontal" ? StandardCommands.HorizSpaceMakeEqual
 				: axis == "vertical" ? StandardCommands.VertSpaceMakeEqual
 				: null;
 			if (command == null)
 				return Failure("Expected horizontal or vertical, got: " + axis);
-			return RunLayout(command, axis);
+			return await RunLayoutAsync(command, axis);
 		}
 
 		[DevFlowAction("od.forms-designer.match-size", Description = "Match the selected components' size to the primary selection: width/height/both - mirrors od.winui-designer.match-size")]
-		public static string MatchSize(string mode)
+		public static async System.Threading.Tasks.Task<string> MatchSize(string mode)
 		{
 			var command = mode switch {
 				"width" => StandardCommands.SizeToControlWidth,
@@ -483,16 +524,16 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 			};
 			if (command == null)
 				return Failure("Expected width/height/both, got: " + mode);
-			return RunLayout(command, mode);
+			return await RunLayoutAsync(command, mode);
 		}
 
-		static string RunLayout(CommandID command, string mode)
+		static async System.Threading.Tasks.Task<string> RunLayoutAsync(CommandID command, string mode)
 		{
 			var viewContent = LoadedViewOr();
 			if (viewContent == null)
 				return Failure("The out-of-process WinForms designer is not loaded");
 			var before = viewContent.RemoteSelectedComponentNames;
-			var applied = viewContent.TryExecuteRemoteLayout(command);
+			var applied = await viewContent.TryExecuteRemoteLayoutAsync(command);
 			return JsonSerializer.Serialize(new {
 				success = applied,
 				mode,
@@ -503,12 +544,12 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 		}
 
 		[DevFlowAction("od.forms-designer.nudge", Description = "Nudge the selected components by dx,dy design units - mirrors od.winui-designer.nudge")]
-		public static string Nudge(double dx, double dy)
+		public static async System.Threading.Tasks.Task<string> Nudge(double dx, double dy)
 		{
 			var viewContent = LoadedViewOr();
 			if (viewContent == null)
 				return Failure("The out-of-process WinForms designer is not loaded");
-			var moved = viewContent.TryNudgeRemoteSelection((int)dx, (int)dy);
+			var moved = await viewContent.TryNudgeRemoteSelectionAsync((int)dx, (int)dy);
 			return JsonSerializer.Serialize(new {
 				success = moved,
 				dx = (int)dx,
@@ -766,12 +807,12 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 		}
 
 		[DevFlowAction("od.forms-designer.context-menu-entry", Description = "Build the right-click verb entries for a component and invoke the one with the given label, as a menu click would")]
-		public static string InvokeContextMenuEntry(string componentName, string label)
+		public static async System.Threading.Tasks.Task<string> InvokeContextMenuEntry(string componentName, string label)
 		{
 			var viewContent = FindFormsDesignerViewContent();
 			if (viewContent?.IsRemoteDesignerLoaded != true)
 				return Failure("The out-of-process WinForms designer is not loaded");
-			return viewContent.InvokeContextMenuEntry(componentName, label)
+			return await viewContent.InvokeContextMenuEntryAsync(componentName, label)
 				? JsonSerializer.Serialize(new { success = true })
 				: Failure("No enabled context-menu entry: " + label);
 		}
@@ -787,12 +828,15 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 		}
 
 		[DevFlowAction("od.forms-designer.table-layout-divider", Description = "Release the shown TableLayoutPanel divider after track <index> ('row'|'col') where that track is <size> units long, through the canvas divider-drag commit path")]
-		public static string ReleaseTableLayoutDivider(string axis, int index, double size)
+		public static async System.Threading.Tasks.Task<string> ReleaseTableLayoutDivider(string axis, int index, double size)
 		{
-			var control = FindFormsDesignerViewContent()?.RemoteDesignerControl;
+			var viewContent = FindFormsDesignerViewContent();
+			var control = viewContent?.RemoteDesignerControl;
 			if (control == null)
 				return Failure("The out-of-process WinForms designer is not loaded");
-			return control.ReleaseTableLayoutDivider(axis == "row", index, size)
+			var released = control.ReleaseTableLayoutDivider(axis == "row", index, size);
+			await viewContent.WhenRemoteIdleAsync();
+			return released
 				? JsonSerializer.Serialize(new { success = true })
 				: Failure("No shown TableLayoutPanel divider after " + axis + " " + index);
 		}
@@ -818,7 +862,7 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 		}
 
 		[DevFlowAction("od.forms-designer.properties-pad.edit-image-list", Description = "Click an ImageList Images row's real \"…\" button and apply an edit script to the image list dialog's model instead of the modal dialog: ';'-separated add:<image file path>, remove:<i>, up:<i>, down:<i>, rename:<i>:<key>, or 'cancel'. A committed edit is the IDE-owned source-and-resource transaction, not a child-host write RPC")]
-		public static string EditImageListThroughPropertiesPad(string propertyName, string script)
+		public static async System.Threading.Tasks.Task<string> EditImageListThroughPropertiesPad(string propertyName, string script)
 		{
 			var viewContent = FindFormsDesignerViewContent();
 			if (viewContent?.IsRemoteDesignerLoaded != true)
@@ -831,20 +875,20 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 				.FirstOrDefault(candidate => candidate.Name == FormsImageListEditor.EditButtonName);
 			if (button == null || !button.IsEnabled)
 				return Failure("Properties pad did not render an enabled image list editor button: " + propertyName);
-			var result = ImageListEditing.RunScriptedEdit(button, script);
+			var result = await ImageListEditing.RunScriptedEditAsync(button, script);
 			return result.Success
 				? JsonSerializer.Serialize(new { success = true, selectedName = viewContent.RemoteDesignerSelectedComponent, before = result.Before, after = result.After, committed = result.Committed })
 				: Failure(result.Error ?? "Image list edit failed");
 		}
 
 		[DevFlowAction("od.forms-designer.properties-pad.replace-resource-image", Description = "Replace a supported image resource through the selected real Properties-pad descriptor; this drives the IDE-owned resource transaction, not a child-host write RPC")]
-		public static string ReplaceResourceImageThroughPropertiesPad(string propertyName, string base64ImageBytes)
+		public static async System.Threading.Tasks.Task<string> ReplaceResourceImageThroughPropertiesPad(string propertyName, string base64ImageBytes)
 		{
 			var viewContent = FindFormsDesignerViewContent();
 			if (viewContent?.IsRemoteDesignerLoaded != true)
 				return Failure("The out-of-process WinForms designer is not loaded");
 			var grid = PropertyPadGrid;
-			if (grid?.SelectedObject is not IResourceImageEditorHost)
+			if (grid?.SelectedObject is not IAsyncResourceImageEditorHost)
 				return Failure("Properties pad has no editable WinForms resource image selection");
 			var item = grid.Properties?.OfType<PropertyItem>()
 				.FirstOrDefault(candidate => candidate.PropertyName == propertyName);
@@ -864,6 +908,7 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 				ResourceImagePropertyEditor.TestException = null;
 				ResourceImagePropertyEditor.TestFileNameSelector = () => temporaryFileName;
 				replaceButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+				await ResourceImagePropertyEditor.LastEdit;
 				if (ResourceImagePropertyEditor.TestException != null)
 					return Failure(ResourceImagePropertyEditor.TestException.Message);
 				return JsonSerializer.Serialize(new {
@@ -890,7 +935,7 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 		}
 
 		[DevFlowAction("od.forms-designer.pad-view-mode", Description = "Switch the shared Properties pad grid between its Properties and Events views; optionally set a Click handler name and report the events - mirrors od.winui-designer.pad-view-mode")]
-		public static string PadViewMode(string mode, string handlerName = null)
+		public static async System.Threading.Tasks.Task<string> PadViewMode(string mode, string handlerName = null)
 		{
 			var grid = PropertyPadGrid;
 			if (grid == null)
@@ -904,6 +949,8 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 					.FirstOrDefault(e => e.Name == "Click");
 				if (click != null)
 					click.HandlerName = handlerName;
+				if (FindFormsDesignerViewContent() is { } viewContent)
+					await viewContent.WhenRemoteIdleAsync();
 			}
 			return JsonSerializer.Serialize(new {
 				success = true,
@@ -949,13 +996,13 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 			return Failure("This document has no non-designer view to switch to");
 		}
 
-		static string InvokeRemote(Action<FormsDesignerViewContent> action)
+		static async System.Threading.Tasks.Task<string> InvokeRemoteAsync(Func<FormsDesignerViewContent, System.Threading.Tasks.Task> action)
 		{
 			var viewContent = FindFormsDesignerViewContent();
 			if (viewContent?.IsRemoteDesignerLoaded != true)
 				return JsonSerializer.Serialize(new { success = false, error = "The out-of-process WinForms designer is not loaded" });
 			try {
-				action(viewContent);
+				await action(viewContent);
 				return JsonSerializer.Serialize(new { success = true });
 			} catch (Exception exception) {
 				return JsonSerializer.Serialize(new { success = false, error = exception.Message });
@@ -970,13 +1017,13 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 		// feature, e.g. ToolStrip's "Insert Standard Items") without any of that.
 
 		[DevFlowAction("od.forms-designer.list-smart-tag-actions", Description = "List the smart-tag (DesignerActionList) items for a named component in the active out-of-process WinForms designer - Microsoft backend only")]
-		public static string ListSmartTagActions(string componentName)
+		public static async System.Threading.Tasks.Task<string> ListSmartTagActions(string componentName)
 		{
 			var viewContent = FindFormsDesignerViewContent();
 			if (viewContent?.IsRemoteDesignerLoaded != true)
 				return Failure("The out-of-process WinForms designer is not loaded");
 			try {
-				var actions = viewContent.ListRemoteSmartTagActions(componentName);
+				var actions = await viewContent.ListRemoteSmartTagActionsAsync(componentName);
 				return JsonSerializer.Serialize(new {
 					success = actions.Accepted, error = actions.Error,
 					items = actions.Items.Select(item => new {
@@ -990,19 +1037,19 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 		}
 
 		[DevFlowAction("od.forms-designer.invoke-smart-tag-method", Description = "Invoke a smart-tag method item (by listIndex/itemIndex from od.forms-designer.list-smart-tag-actions) for a named component - Microsoft backend only")]
-		public static string InvokeSmartTagMethod(string componentName, int listIndex, int itemIndex)
+		public static async System.Threading.Tasks.Task<string> InvokeSmartTagMethod(string componentName, int listIndex, int itemIndex)
 		{
-			return InvokeRemote(view => view.InvokeRemoteSmartTagMethod(componentName, listIndex, itemIndex));
+			return await InvokeRemoteAsync(view => view.InvokeRemoteSmartTagMethodAsync(componentName, listIndex, itemIndex));
 		}
 
 		[DevFlowAction("od.forms-designer.list-verbs", Description = "List the designer verbs (right-click context-menu items, e.g. TabControlDesigner's Add Tab/Remove Tab) for a named component in the active out-of-process WinForms designer - Microsoft backend only")]
-		public static string ListVerbs(string componentName)
+		public static async System.Threading.Tasks.Task<string> ListVerbs(string componentName)
 		{
 			var viewContent = FindFormsDesignerViewContent();
 			if (viewContent?.IsRemoteDesignerLoaded != true)
 				return Failure("The out-of-process WinForms designer is not loaded");
 			try {
-				var verbs = viewContent.ListRemoteVerbs(componentName);
+				var verbs = await viewContent.ListRemoteVerbsAsync(componentName);
 				return JsonSerializer.Serialize(new {
 					success = verbs.Accepted, error = verbs.Error,
 					items = verbs.Items.Select(item => new { item.Index, item.Text, item.Description, item.Enabled, item.Visible }).ToArray()
@@ -1013,9 +1060,9 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 		}
 
 		[DevFlowAction("od.forms-designer.invoke-verb", Description = "Invoke a designer verb (by index from od.forms-designer.list-verbs) for a named component - Microsoft backend only")]
-		public static string InvokeVerb(string componentName, int verbIndex)
+		public static async System.Threading.Tasks.Task<string> InvokeVerb(string componentName, int verbIndex)
 		{
-			return InvokeRemote(view => view.InvokeRemoteVerb(componentName, verbIndex));
+			return await InvokeRemoteAsync(view => view.InvokeRemoteVerbAsync(componentName, verbIndex));
 		}
 	}
 }

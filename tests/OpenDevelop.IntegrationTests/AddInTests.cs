@@ -3949,6 +3949,8 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
             }, TimeSpan.FromSeconds(60), initialDelayMs: 100, maxDelayMs: 1000);
             Assert.True(loaded, "The WinForms designer did not load: " + status);
 
+            // The replace button acts only inside the pad that hosts it, and another pad may be in front in the default layout.
+            await _app.InvokeAsync("od.show-pad", "ICSharpCode.SharpDevelop.Gui.PropertyPad");
             Assert.True((await _app.InvokeAsync("od.forms-designer.select", "dropPanel")).GetProperty("success").GetBoolean());
             JsonElement replaced = default;
             var replacedOk = await OpenDevelopAppFixture.PollUntilAsync(async () => {

@@ -315,10 +315,10 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		public static string FormsDesignerOutlineSelect(string name) => InvokeFormsDesignerDevFlowAction("OutlineSelect", name);
 
 		[DevFlowAction("od.forms-designer.routed-command", Description = "Run cut/copy/paste/delete/selectall/undo/redo/help on the design surface")]
-		public static string FormsDesignerRoutedCommand(string commandName) => InvokeFormsDesignerDevFlowAction("RoutedCommand", commandName);
+		public static System.Threading.Tasks.Task<string> FormsDesignerRoutedCommand(string commandName) => InvokeFormsDesignerDevFlowActionAsync("RoutedCommand", commandName);
 
 		[DevFlowAction("od.forms-designer.describe-context-menu", Description = "Build the designer right-click menu for a component and report its items")]
-		public static string FormsDesignerDescribeContextMenu(string componentName, bool tray = false) => InvokeFormsDesignerDevFlowAction("DescribeContextMenu", componentName, tray);
+		public static System.Threading.Tasks.Task<string> FormsDesignerDescribeContextMenu(string componentName, bool tray = false) => InvokeFormsDesignerDevFlowActionAsync("DescribeContextMenu", componentName, tray);
 
 		[DevFlowAction("od.forms-designer.query-tab-header-screen-bounds", Description = "Get a tab header's on-screen bounds in the designer")]
 		public static string FormsDesignerQueryTabHeaderScreenBounds(string tabControlName, int tabIndex) => InvokeFormsDesignerDevFlowAction("QueryTabHeaderScreenBounds", tabControlName, tabIndex);
@@ -327,43 +327,43 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		public static System.Threading.Tasks.Task<string> FormsDesignerSetProperty(string componentName, string propertyName, string value) => InvokeFormsDesignerDevFlowActionAsync("SetProperty", componentName, propertyName, value);
 
 		[DevFlowAction("od.forms-designer.set-event", Description = "Bind a component event in the WinForms designer")]
-		public static string FormsDesignerSetEvent(string componentName, string eventName, string handlerName) => InvokeFormsDesignerDevFlowAction("SetEvent", componentName, eventName, handlerName);
+		public static System.Threading.Tasks.Task<string> FormsDesignerSetEvent(string componentName, string eventName, string handlerName) => InvokeFormsDesignerDevFlowActionAsync("SetEvent", componentName, eventName, handlerName);
 
 		[DevFlowAction("od.forms-designer.add-control", Description = "Create a standard control in the WinForms designer")]
-		public static string FormsDesignerAddControl(string parentName, string controlType, string componentName, int x, int y) => InvokeFormsDesignerDevFlowAction("AddControl", parentName, controlType, componentName, x, y);
+		public static System.Threading.Tasks.Task<string> FormsDesignerAddControl(string parentName, string controlType, string componentName, int x, int y) => InvokeFormsDesignerDevFlowActionAsync("AddControl", parentName, controlType, componentName, x, y);
 
 		[DevFlowAction("od.forms-designer.set-bounds", Description = "Move and resize a control in the WinForms designer")]
-		public static string FormsDesignerSetBounds(string componentName, int x, int y, int width, int height) => InvokeFormsDesignerDevFlowAction("SetBounds", componentName, x, y, width, height);
+		public static System.Threading.Tasks.Task<string> FormsDesignerSetBounds(string componentName, int x, int y, int width, int height) => InvokeFormsDesignerDevFlowActionAsync("SetBounds", componentName, x, y, width, height);
 
 		[DevFlowAction("od.forms-designer.delete-component", Description = "Delete a component in the WinForms designer")]
-		public static string FormsDesignerDeleteComponent(string componentName) => InvokeFormsDesignerDevFlowAction("DeleteComponent", componentName);
+		public static System.Threading.Tasks.Task<string> FormsDesignerDeleteComponent(string componentName) => InvokeFormsDesignerDevFlowActionAsync("DeleteComponent", componentName);
 
 		[DevFlowAction("od.forms-designer.select", Description = "Select a named component in the WinForms designer")]
-		public static string FormsDesignerSelect(string componentName) => InvokeFormsDesignerDevFlowAction("Select", componentName);
+		public static System.Threading.Tasks.Task<string> FormsDesignerSelect(string componentName) => InvokeFormsDesignerDevFlowActionAsync("Select", componentName);
 
 		[DevFlowAction("od.forms-designer.multi-select", Description = "Set the design-surface selection to the named components")]
-		public static string FormsDesignerMultiSelect(string names) => InvokeFormsDesignerDevFlowAction("MultiSelect", names);
+		public static System.Threading.Tasks.Task<string> FormsDesignerMultiSelect(string names) => InvokeFormsDesignerDevFlowActionAsync("MultiSelect", names);
 
 		[DevFlowAction("od.forms-designer.undo", Description = "Undo the last WinForms designer edit")]
-		public static string FormsDesignerUndo() => InvokeFormsDesignerDevFlowAction("Undo");
+		public static System.Threading.Tasks.Task<string> FormsDesignerUndo() => InvokeFormsDesignerDevFlowActionAsync("Undo");
 
 		[DevFlowAction("od.forms-designer.redo", Description = "Redo the last undone WinForms designer edit")]
-		public static string FormsDesignerRedo() => InvokeFormsDesignerDevFlowAction("Redo");
+		public static System.Threading.Tasks.Task<string> FormsDesignerRedo() => InvokeFormsDesignerDevFlowActionAsync("Redo");
 
 		[DevFlowAction("od.forms-designer.delete", Description = "Delete the currently selected components in the WinForms designer")]
-		public static string FormsDesignerDelete() => InvokeFormsDesignerDevFlowAction("Delete");
+		public static System.Threading.Tasks.Task<string> FormsDesignerDelete() => InvokeFormsDesignerDevFlowActionAsync("Delete");
 
 		[DevFlowAction("od.forms-designer.align", Description = "Align the selected components in the WinForms designer")]
-		public static string FormsDesignerAlign(string mode) => InvokeFormsDesignerDevFlowAction("Align", mode);
+		public static System.Threading.Tasks.Task<string> FormsDesignerAlign(string mode) => InvokeFormsDesignerDevFlowActionAsync("Align", mode);
 
 		[DevFlowAction("od.forms-designer.distribute", Description = "Distribute the selected components evenly in the WinForms designer")]
-		public static string FormsDesignerDistribute(string axis) => InvokeFormsDesignerDevFlowAction("Distribute", axis);
+		public static System.Threading.Tasks.Task<string> FormsDesignerDistribute(string axis) => InvokeFormsDesignerDevFlowActionAsync("Distribute", axis);
 
 		[DevFlowAction("od.forms-designer.match-size", Description = "Match the selected components' size to the primary selection")]
-		public static string FormsDesignerMatchSize(string mode) => InvokeFormsDesignerDevFlowAction("MatchSize", mode);
+		public static System.Threading.Tasks.Task<string> FormsDesignerMatchSize(string mode) => InvokeFormsDesignerDevFlowActionAsync("MatchSize", mode);
 
 		[DevFlowAction("od.forms-designer.nudge", Description = "Nudge the selected components by dx,dy design units")]
-		public static string FormsDesignerNudge(double dx, double dy) => InvokeFormsDesignerDevFlowAction("Nudge", dx, dy);
+		public static System.Threading.Tasks.Task<string> FormsDesignerNudge(double dx, double dy) => InvokeFormsDesignerDevFlowActionAsync("Nudge", dx, dy);
 
 		[DevFlowAction("od.forms-designer.toolbox.query-item-bounds", Description = "Get the on-screen bounds of a Toolbox row in the shared toolbox")]
 		public static string FormsDesignerQueryToolboxItemBounds(string typeName) => InvokeFormsDesignerDevFlowAction("QueryToolboxItemBounds", typeName);
@@ -375,7 +375,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		public static System.Threading.Tasks.Task<string> FormsDesignerEditItemsThroughPropertiesPad(string propertyName, string script) => InvokeFormsDesignerDevFlowActionAsync("EditItemsThroughPropertiesPad", propertyName, script);
 
 		[DevFlowAction("od.forms-designer.pad-view-mode", Description = "Switch the shared Properties pad grid between Properties and Events views")]
-		public static string FormsDesignerPadViewMode(string mode, string handlerName = null) => InvokeFormsDesignerDevFlowAction("PadViewMode", mode, handlerName);
+		public static System.Threading.Tasks.Task<string> FormsDesignerPadViewMode(string mode, string handlerName = null) => InvokeFormsDesignerDevFlowActionAsync("PadViewMode", mode, handlerName);
 
 		[DevFlowAction("od.forms-designer.activate-design", Description = "Switch the active document to its WinForms Design view")]
 		public static string FormsDesignerActivateDesign() => InvokeFormsDesignerDevFlowAction("ActivateDesign");
@@ -384,16 +384,16 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		public static string FormsDesignerSwitchToSource() => InvokeFormsDesignerDevFlowAction("SwitchToSource");
 
 		[DevFlowAction("od.forms-designer.list-smart-tag-actions", Description = "List the smart-tag items for a component in the WinForms designer")]
-		public static string FormsDesignerListSmartTagActions(string componentName) => InvokeFormsDesignerDevFlowAction("ListSmartTagActions", componentName);
+		public static System.Threading.Tasks.Task<string> FormsDesignerListSmartTagActions(string componentName) => InvokeFormsDesignerDevFlowActionAsync("ListSmartTagActions", componentName);
 
 		[DevFlowAction("od.forms-designer.invoke-smart-tag-method", Description = "Invoke a smart-tag method item for a component")]
-		public static string FormsDesignerInvokeSmartTagMethod(string componentName, int listIndex, int itemIndex) => InvokeFormsDesignerDevFlowAction("InvokeSmartTagMethod", componentName, listIndex, itemIndex);
+		public static System.Threading.Tasks.Task<string> FormsDesignerInvokeSmartTagMethod(string componentName, int listIndex, int itemIndex) => InvokeFormsDesignerDevFlowActionAsync("InvokeSmartTagMethod", componentName, listIndex, itemIndex);
 
 		[DevFlowAction("od.forms-designer.list-verbs", Description = "List the designer verbs for a component in the WinForms designer")]
-		public static string FormsDesignerListVerbs(string componentName) => InvokeFormsDesignerDevFlowAction("ListVerbs", componentName);
+		public static System.Threading.Tasks.Task<string> FormsDesignerListVerbs(string componentName) => InvokeFormsDesignerDevFlowActionAsync("ListVerbs", componentName);
 
 		[DevFlowAction("od.forms-designer.invoke-verb", Description = "Invoke a designer verb for a component in the WinForms designer")]
-		public static string FormsDesignerInvokeVerb(string componentName, int verbIndex) => InvokeFormsDesignerDevFlowAction("InvokeVerb", componentName, verbIndex);
+		public static System.Threading.Tasks.Task<string> FormsDesignerInvokeVerb(string componentName, int verbIndex) => InvokeFormsDesignerDevFlowActionAsync("InvokeVerb", componentName, verbIndex);
 
 		// ── WPF Designer forwarding stubs ─────────────────────────────────────────────
 		// Same reason as the FormsDesigner stubs: WpfDesignDevFlowActions lives in

@@ -1030,8 +1030,37 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 
 		protected override AutomationPeer OnCreateAutomationPeer() => new RemoteDesignerAutomationPeer(this);
 
+		DesignerSessionState waitingSelectionFrame;
+
+		/// <summary>Shows the frame that the host drew for a new selection. While the user drags it waits for the end of the
+		/// drag, because showing it moves the dragged outline back; an edit's newer state replaces it.</summary>
+		internal void ShowSelectionFrame(DesignerSessionState state)
+		{
+			if (!controller.Surface.IsMouseCaptured) {
+				Show(state);
+				return;
+			}
+			if (waitingSelectionFrame == null)
+				controller.Surface.LostMouseCapture += ShowWaitingSelectionFrame;
+			waitingSelectionFrame = state;
+		}
+
+		internal void DropSelectionFrame()
+		{
+			if (waitingSelectionFrame == null) return;
+			waitingSelectionFrame = null;
+			controller.Surface.LostMouseCapture -= ShowWaitingSelectionFrame;
+		}
+
+		void ShowWaitingSelectionFrame(object sender, MouseEventArgs e)
+			// After the drag has committed its edit, whose state is the newer one.
+			=> Dispatcher.BeginInvoke(new Action(() => {
+				if (waitingSelectionFrame is { } state) Show(state);
+			}), System.Windows.Threading.DispatcherPriority.Background);
+
 		public void Show(DesignerSessionState state)
 		{
+			DropSelectionFrame();
 			disconnectedOverlay.Visibility = Visibility.Collapsed;
 			this.state = state;
 			version = state.Version;

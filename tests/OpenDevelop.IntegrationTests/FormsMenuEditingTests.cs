@@ -51,6 +51,58 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 	public Task PropertiesPad_ChoosesAFontAndEditsEachSideOfAPadding_MicrosoftWinForms()
 		=> PropertiesPadFontAndPaddingAsync(RuntimeCell.MicrosoftWinForms);
 
+	[Fact]
+	[Trait(RuntimeCell.TraitName, RuntimeCell.LibreWinForms)]
+	public Task UndoSaveAndClose_RightAfterAnEdit_WaitForIt_LibreWinForms()
+		=> UndoSaveAndCloseRightAfterAnEditAsync(RuntimeCell.LibreWinForms);
+
+	[Fact(Skip = "The Microsoft designer backends are Windows-only; see AddInTests.MicrosoftDesignerBackendsAvailable.", SkipUnless = nameof(AddInTests.MicrosoftDesignerBackendsAvailable), SkipType = typeof(AddInTests))]
+	[Trait("DesignerBackend", "Microsoft")]
+	[Trait(RuntimeCell.TraitName, RuntimeCell.MicrosoftWinForms)]
+	public Task UndoSaveAndClose_RightAfterAnEdit_WaitForIt_MicrosoftWinForms()
+		=> UndoSaveAndCloseRightAfterAnEditAsync(RuntimeCell.MicrosoftWinForms);
+
+	/// <summary>The design host answers a moment after the edit. What the user does in that moment must still see the edit.</summary>
+	async Task UndoSaveAndCloseRightAfterAnEditAsync(string cell)
+	{
+		var directory = await OpenFixture(cell, """
+			namespace WinFormsSample {
+			partial class Form1 {
+			    private System.Windows.Forms.Button ok;
+			    private void InitializeComponent() {
+			        this.ok = new System.Windows.Forms.Button();
+			        this.ok.Location = new System.Drawing.Point(20, 20);
+			        this.ok.Name = "ok";
+			        this.ok.Size = new System.Drawing.Size(160, 60);
+			        this.Controls.Add(this.ok);
+			        this.ClientSize = new System.Drawing.Size(420, 260);
+			        this.Name = "Form1";
+			    }
+			}}
+			""");
+		var designerFile = Path.Combine(directory, "Form1.Designer.cs");
+		async Task<JsonElement> MoveThenAsync(int x, string next)
+		{
+			var result = await app.InvokeAsync("od.forms-designer.set-bounds-then", "ok", x, 40, 160, 60, next);
+			Assert.True(result.GetProperty("success").GetBoolean(), next + ": " + result);
+			Assert.True(result.GetProperty("pending").GetBoolean(), next + " did not come before the host's answer: " + result);
+			return result;
+		}
+
+		// The very first edit: there is nothing to undo yet when Undo is asked for.
+		await MoveThenAsync(48, "undo");
+		await app.InvokeAsync("od.file.save-all");
+		Assert.Contains("Point(20, 20)", await File.ReadAllTextAsync(designerFile));
+
+		await MoveThenAsync(64, "save");
+		Assert.Contains("Point(64, 40)", await File.ReadAllTextAsync(designerFile));
+
+		await app.InvokeAsync("od.test.queue-dialog-answer", "save-changes", "[\"save\"]");
+		var closed = await MoveThenAsync(80, "close");
+		Assert.True(closed.GetProperty("closed").GetBoolean(), closed.ToString());
+		Assert.Contains("Point(80, 40)", await File.ReadAllTextAsync(designerFile));
+	}
+
 	async Task PropertiesPadFontAndPaddingAsync(string cell)
 	{
 		var directory = await OpenFixture(cell, """

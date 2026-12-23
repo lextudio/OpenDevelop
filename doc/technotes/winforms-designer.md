@@ -252,6 +252,18 @@ document snapshots and the WPF frame/input adapter. `FormsDesignerViewContent` s
 by default; set `OPENDEVELOP_WINFORMS_OOP=0` only to diagnose the legacy in-process fallback.
 Transport awaits do not capture the WPF synchronization context, preventing the UI-thread startup
 deadlock that otherwise occurs when the synchronous secondary-view lifecycle launches the child.
+
+The UI thread never waits for the child. Edits, selections, menu commands and undo steps run one after another in the
+view's `DesignerOperationQueue` (`Designer.Shell`), and what the user does next waits for its turn there:
+
+- an answer for a designer that was closed or reloaded meanwhile is dropped (`EnsureStillShown`), and so is the answer to a
+  selection that a later selection replaced;
+- source text that changed while the child was working wins over the child's answer;
+- `FormsDesignerViewContent` implements `IPendingEdits`, so Save, Save All, a build and closing the tab first let the edits
+  under way land (`PendingEdits.Finish`: input is blocked, up to 40 s). The DevFlow action
+  `od.forms-designer.set-bounds-then` does the edit and the next step in one UI turn, to test exactly that.
+
+A new operation belongs in the queue (`ExecuteRemoteEditAsync` for an edit) and must not use `GetResult`, `Result` or `Wait`.
 LibreWinForms controls whose native-style implementation reports
 `SupportsPortablePainting=false` are rendered by a child-side standard-control theme renderer;
 Button, TextBox, CheckBox, RadioButton, ComboBox, NumericUpDown, GroupBox, Panel, ListBox,
@@ -963,7 +975,7 @@ itself only ever lays out a ToolStrip/StatusStrip/MenuStrip's own top-level item
   reported `SurfaceX`/`Width` - both fields are populated for ToolStripItems too, not just
   Controls, so no new protocol field was needed) - the target index is how many siblings now sit
   to its left. Raises `ReorderRequested`, wired in `DesignerViewContent.cs` to
-  `remoteClient.ReorderToolStripItemAsync` through the existing `ExecuteRemoteEdit` (so it is one
+  `remoteClient.ReorderToolStripItemAsync` through the existing `ExecuteRemoteEditAsync` (so it is one
   undo step, same as every other edit).
 - **Verified end-to-end via DevFlow**: selecting `toolStripButton1` on `tsTop` (screen bounds
   x=385) and a real mouse-down-move-up drag (`SetCursorPos`/`mouse_event`, stepped in 5px

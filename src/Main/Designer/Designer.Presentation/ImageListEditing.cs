@@ -8,6 +8,7 @@ using System.Security.Cryptography;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
+using System.Threading.Tasks;
 
 using ICSharpCode.SharpDevelop.Designer.Remote;
 
@@ -25,7 +26,7 @@ public interface IImageListProperty
 /// <summary>The Properties pad's selected object, which commits an edited image list.</summary>
 public interface IImageListEditorHost
 {
-	void SetImageList(string propertyName, IReadOnlyList<DesignerImageListEntry> images, string imageSize, string colorDepth);
+	Task SetImageListAsync(string propertyName, IReadOnlyList<DesignerImageListEntry> images, string imageSize, string colorDepth);
 }
 
 /// <summary>
@@ -221,7 +222,7 @@ public static class ImageListEditing
 	public sealed record ScriptedEditResult(bool Success, string? Error, string[]? Before, string[]? After, bool Committed);
 
 	/// <summary>Clicks a rendered image-list "…" button with <paramref name="script"/> applied in place of the modal dialog (DevFlow seam).</summary>
-	public static ScriptedEditResult RunScriptedEdit(System.Windows.Controls.Primitives.ButtonBase button, string script)
+	public static async Task<ScriptedEditResult> RunScriptedEditAsync(System.Windows.Controls.Primitives.ButtonBase button, string script)
 	{
 		string[]? before = null, after = null;
 		var committed = false;
@@ -236,6 +237,9 @@ public static class ImageListEditing
 		};
 		try {
 			button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+			// The commit goes to the design host: its refusal is the result, not the closing of the dialog.
+			if (editTasks.TryGetValue(button, out var edit))
+				await edit;
 		} finally {
 			TestEdit = null;
 		}
@@ -244,9 +248,14 @@ public static class ImageListEditing
 			: new ScriptedEditResult(true, null, before, after, committed);
 	}
 
+	static readonly System.Runtime.CompilerServices.ConditionalWeakTable<System.Windows.Controls.Primitives.ButtonBase, Task> editTasks = new();
+
+	/// <summary>Remembers the edit that a row's button started, for <see cref="RunScriptedEditAsync"/>.</summary>
+	public static void Track(System.Windows.Controls.Primitives.ButtonBase button, Task edit) => editTasks.AddOrUpdate(button, edit);
+
 	/// <summary>Runs the editor for <paramref name="descriptor"/> on <paramref name="instance"/> (the row's own selected object). Failures go to
 	/// <paramref name="reportError"/>, or to <see cref="TestException"/> while a test edit is active.</summary>
-	public static void Edit(object? instance, PropertyDescriptor? descriptor, Window? owner, Action<Exception> reportError)
+	public static async Task EditAsync(object? instance, PropertyDescriptor? descriptor, Window? owner, Action<Exception> reportError)
 	{
 		try {
 			if (instance is not IImageListEditorHost host || descriptor is not IImageListProperty property)
@@ -256,7 +265,7 @@ public static class ImageListEditing
 				? TestEdit(model)
 				: new ImageListEditorDialog(model, descriptor.DisplayName) { Owner = owner }.ShowDialog() == true;
 			if (accepted && model.IsChanged)
-				host.SetImageList(descriptor.Name, model.ToEntries(), model.Width + "," + model.Height, model.ColorDepth);
+				await host.SetImageListAsync(descriptor.Name, model.ToEntries(), model.Width + "," + model.Height, model.ColorDepth);
 		} catch (Exception exception) {
 			if (TestEdit != null) {
 				TestException = exception;
