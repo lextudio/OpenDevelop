@@ -2175,6 +2175,75 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
     }
 
     [Fact]
+    public async Task PropertiesPad_EditsEachSideOfAMarginAndEachCornerOfABorder()
+    {
+        var xamlPath = Path.Combine(Path.GetDirectoryName(SampleSolutionPath)!, "MainWindow.xaml");
+        var originalXaml = await File.ReadAllBytesAsync(xamlPath);
+        try {
+            await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, """
+            <Window x:Class="sample.MainWindow"
+                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    Width="420" Height="220" Title="Boxes">
+              <Grid>
+                <Border x:Name="card" Margin="8,4" CornerRadius="6" />
+              </Grid>
+            </Window>
+            """);
+            await app.InvokeAsync("od.close-all-document-views");
+            Assert.True((await app.ReopenSolutionAsync(SampleSolutionPath)).GetProperty("success").GetBoolean());
+            Assert.True((await app.InvokeAsync("od.open-file", xamlPath)).GetProperty("opened").GetBoolean());
+            JsonElement status = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                status = await app.InvokeAsync("od.wpf-designer.status");
+                return status.GetProperty("active").GetBoolean() && status.GetProperty("designerLoaded").GetBoolean();
+            }, TimeSpan.FromSeconds(90)), status.ToString());
+            // The rows get their editors only in a visible pad.
+            await app.InvokeAsync("od.show-pad", "ICSharpCode.SharpDevelop.Gui.PropertyPad");
+            async Task<JsonElement> BoxesAsync(string property, string values)
+            {
+                JsonElement result = default;
+                Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                    await app.InvokeAsync("od.wpf-designer.select", "card");
+                    result = await app.InvokeAsync("od.wpf-designer.properties-pad.edit-boxes", property, values);
+                    return result.GetProperty("success").GetBoolean();
+                }, TimeSpan.FromSeconds(30), initialDelayMs: 50, maxDelayMs: 250), result.ToString());
+                return result;
+            }
+            static string[] Before(JsonElement result) => result.GetProperty("before").EnumerateArray().Select(box => box.GetString()!).ToArray();
+            static double[][] Bounds(JsonElement result) => result.GetProperty("bounds").EnumerateArray()
+                .Select(box => box.EnumerateArray().Select(number => number.GetDouble()).ToArray()).ToArray();
+
+            var margin = await BoxesAsync("Margin", "");
+            Assert.Equal(new[] { "8", "4", "8", "4" }, Before(margin));
+            // Left, top, right and bottom lie around the diagram, inside the row and without covering each other.
+            var sides = Bounds(margin);
+            Assert.True(sides.All(box => box[2] > 20 && box[3] > 10 && box[0] >= 0 && box[0] + box[2] <= margin.GetProperty("width").GetDouble() + 0.5
+                && box[1] + box[3] <= margin.GetProperty("height").GetDouble() + 0.5), margin.ToString());
+            Assert.True(sides[0][0] + sides[0][2] <= sides[1][0] && sides[1][0] + sides[1][2] <= sides[2][0], margin.ToString());
+            Assert.True(sides[1][1] + sides[1][3] <= sides[0][1] && sides[0][1] + sides[0][3] <= sides[3][1], margin.ToString());
+            await BoxesAsync("Margin", "1|2|3|4");
+            // The commit replaces the row, which stays unfolded and shows the new value.
+            margin = await BoxesAsync("Margin", "");
+            Assert.True(margin.GetProperty("wasUnfolded").GetBoolean(), margin.ToString());
+            Assert.Equal(new[] { "1", "2", "3", "4" }, Before(margin));
+
+            Assert.Equal(new[] { "6", "6", "6", "6" }, Before(await BoxesAsync("CornerRadius", "")));
+            var corners = await BoxesAsync("CornerRadius", "10|10|0|2");
+            Assert.Equal("10,10,0,2", corners.GetProperty("radius").GetString()!.Replace(';', ','));
+            // The text of the row still works.
+            Assert.True((await app.InvokeAsync("od.wpf-designer.properties-pad.edit", "Padding", "5")).GetProperty("success").GetBoolean());
+            Assert.True((await app.InvokeAsync("od.file.save", xamlPath)).GetProperty("success").GetBoolean());
+            var saved = await File.ReadAllTextAsync(xamlPath);
+            foreach (var attribute in new[] { "Margin=\"1,2,3,4\"", "CornerRadius=\"10,10,0,2\"", "Padding=\"5" })
+                Assert.Contains(attribute, saved, StringComparison.Ordinal);
+        } finally {
+            await app.InvokeAsync("od.close-all-document-views");
+            await File.WriteAllBytesAsync(xamlPath, originalXaml);
+        }
+    }
+
+    [Fact]
     public async Task PropertiesPad_EditsAndResetsTheParentGridsAttachedRow()
     {
         // The in-process Properties pad lists the parent panel's attached layout properties.

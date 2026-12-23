@@ -2575,3 +2575,11 @@ written in themselves, as in UnoPropertyGrid: "Bold" in bold, a family in its ow
 symbol font cannot write it), and the closed row shows the current value the same way
 (`ISuggestedValuesProperty.PreviewProperty`). The names of decorations are checked with the framework converter and
 written as typed; decorations with their own pen or offset stay read-only.
+
+A `Thickness` (`Margin`, `Padding`, `BorderThickness`) and a `CornerRadius` keep their text box and have a button that
+unfolds one box per side around a diagram, or per corner on a rounded preview, inside the row
+(`Designer.Presentation/BoxValueEditing.cs`, also after UnoPropertyGrid). The preview follows the typing; the four boxes
+are committed together, on Enter or when the focus leaves them, because each commit replaces the grid's rows. For the
+same reason the unfolded rows are remembered by property name. `GridLength` has no such editor: the rows and columns of a
+`Grid` are not selectable elements, their sizes are edited on the canvas. The grid creates editors only for rows in view
+in a visible pad, so a test shows the pad and filters for the row first.

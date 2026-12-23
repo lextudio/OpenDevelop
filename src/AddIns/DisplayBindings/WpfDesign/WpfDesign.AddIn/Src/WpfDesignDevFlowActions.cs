@@ -977,6 +977,49 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 			return null;
 		}
 
+		[DevFlowAction("od.wpf-designer.properties-pad.edit-boxes", Description = "Unfold a Thickness or CornerRadius row's boxes and type <values> (four, '|'-separated: left|top|right|bottom or clockwise from the top left; empty: only read), commit as Enter does and wait for the host")]
+		public static async Task<string> EditBoxesThroughPropertiesPad(string propertyName, string values = "")
+		{
+			if (PropertyPadGrid is not { SelectedObject: WpfSurfaceElementPropertyAdapter } grid)
+				return JsonSerializer.Serialize(new { success = false, error = "Properties pad has no selected WPF design item" });
+			// As for the suggestions: only a row in view has an editor.
+			var filter = grid.Filter;
+			grid.Filter = propertyName;
+			try {
+				PropertyItem? item = null;
+				for (var attempt = 0; attempt < 40 && item?.Editor == null; attempt++) {
+					await Task.Delay(50);
+					item = grid.Properties?.OfType<PropertyItem>().FirstOrDefault(candidate => IsPropertyItem(candidate, propertyName));
+				}
+				if (item?.Editor is not BoxValueEditor editor)
+					return JsonSerializer.Serialize(new { success = false, error = "Properties pad did not render boxes: " + propertyName, row = item != null, editor = item?.Editor?.GetType().Name });
+				var wasUnfolded = editor.Toggle.IsChecked == true;
+				if (!wasUnfolded) {
+					editor.Toggle.IsChecked = true;
+					editor.Toggle.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+				}
+				await Task.Delay(100);
+				var before = editor.Boxes.Select(box => box.Text).ToArray();
+				var bounds = editor.Boxes.Select(box => box.TransformToAncestor(editor).TransformBounds(new Rect(box.RenderSize)))
+					.Select(box => new[] { box.X, box.Y, box.Width, box.Height }).ToArray();
+				string? error = null;
+				var typed = values.Split('|');
+				if (typed.Length == editor.Boxes.Count) {
+					var surface = FindWpfViewContent()?.SurfaceControl;
+					var sequence = surface?.PropertyEditSequence ?? 0;
+					for (var i = 0; i < typed.Length; i++)
+						editor.Boxes[i].Text = typed[i];
+					editor.Commit();
+					var outcome = surface == null ? null : await surface.WaitForPropertyEditsAsync(sequence);
+					error = outcome is { Accepted: true } ? null : outcome?.Error ?? "No edit was sent";
+				}
+				return JsonSerializer.Serialize(new { success = error == null, error, wasUnfolded, before, bounds, width = editor.ActualWidth, height = editor.ActualHeight,
+					radius = editor.Preview.CornerRadius.ToString(), inset = editor.Preview.Padding.ToString() });
+			} finally {
+				grid.Filter = filter;
+			}
+		}
+
 		[DevFlowAction("od.wpf-designer.properties-pad.pick-image", Description = "List an ImageSource row's real project-image drop-down, and when <path> is given select that item as a user pick does")]
 		public static async Task<string> PickImageThroughPropertiesPad(string propertyName, string path = "")
 		{

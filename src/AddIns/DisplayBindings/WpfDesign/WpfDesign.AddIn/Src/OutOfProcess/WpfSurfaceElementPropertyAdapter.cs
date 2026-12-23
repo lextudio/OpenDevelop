@@ -365,6 +365,10 @@ sealed class WpfSurfacePropertyDescriptor : PropertyDescriptor, IItemsCollection
 				attributes.Add(new EditorAttribute(typeof(WpfTransformEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
 			else if (property.EditorKind == "ImageSource")
 				attributes.Add(new EditorAttribute(typeof(WpfImageSourceEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
+			else if (property.EditorKind.Length == 0 && !IsProtocolReadOnly(property) && property.Kind == "Thickness")
+				attributes.Add(new EditorAttribute(typeof(WpfThicknessEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
+			else if (property.EditorKind.Length == 0 && !IsProtocolReadOnly(property) && property.Kind == "String" && property.TypeName == "System.Windows.CornerRadius")
+				attributes.Add(new EditorAttribute(typeof(WpfCornerRadiusEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
 			else if ((property.SuggestedValues.Count > 0 || IsFontFamily(property)) && !IsProtocolReadOnly(property))
 				attributes.Add(new EditorAttribute(typeof(ContributedSuggestionEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
 			return attributes.ToArray();
