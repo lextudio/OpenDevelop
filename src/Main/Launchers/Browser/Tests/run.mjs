@@ -46,11 +46,35 @@ const tests = {
 		await openProject();
 		await browser.evaluate(`globalThis.build = shell.testActions.run('od.build-solution', '', 'rebuild'); 0`);
 		await until('the build runs', async () => (await browser.action('od.output-text')).text.includes('Build started'));
-		await browser.click(127, 9); // Build
-		await sleep(500);
-		await browser.click(183, 110); // Abort build
+		await browser.press('Pause');
 		expect(JSON.parse(await browser.evaluate('build')).result, 'Cancelled');
 		expect((await browser.action('od.build-solution', '', 'rebuild')).result, 'Success');
+	},
+
+	async 'takes text from an input method'() {
+		const firstLine = async () => (await browser.action('od.active-view')).textPreview.split('\n')[0];
+		await start();
+		await openProject();
+		await openProgram();
+		const before = await firstLine();
+		await browser.click(357, 129); // Before the first character of the program.
+		await browser.compose('zhong');
+		await until('the editor shows the letters', async () => await firstLine() === 'zhong' + before);
+		await browser.type('中');
+		await until('the character is in their place', async () => await firstLine() === '中' + before);
+		await browser.compose('wen');
+		await until('the editor shows the next letters', async () => await firstLine() === '中wen' + before);
+		await browser.dropComposition();
+		await until('the letters are gone', async () => await firstLine() === '中' + before);
+
+		await browser.action('od.show-pad', 'TerminalPad');
+		await terminalShows('Menu $');
+		await browser.click(500, 640);
+		await browser.type('echo ');
+		await browser.compose('nihao');
+		await browser.type('你好');
+		await browser.press('Enter');
+		await terminalShows('echo 你好\n你好');
 	},
 
 	async 'runs a program with input in the terminal'() {

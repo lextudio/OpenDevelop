@@ -190,16 +190,17 @@ NuGet's packages come from the feeds, through the browser, so a feed has to allo
 ## Tests
 
 `node Tests/run.mjs` starts a server and a headless browser of its own and goes through the IDE as a user does: open, build with an error, cancel a build,
-run with input, stop at a breakpoint and step, save and reload, work in a folder of the computer, decompile, update a package. It takes about six minutes, and
+type with an input method, run with input, stop at a breakpoint and step, save and reload, work in a folder of the computer, decompile, update a package. It takes about six minutes, and
 the last one needs nuget.org; `node Tests/run.mjs breakpoint` runs the tests with that word in
 their name. It needs Node 22 or later, and Chrome or Edge (`BROWSER_PATH`, if it is not in a usual place). A failed test leaves a screenshot and the page's log in `Tests/out`.
 
 Keys and clicks are real ones of the browser. What a test reads, and some of what it does, goes through the named actions (`od.*`) that a Debug build of the
 IDE has for DevFlow: `shell.testActions.run("od.solution.status")` in the page's console, with `?test=1`.
 
-The Pause key does not reach the IDE (`openavalon-input.js` of OpenAvalon 211 does not know it): cancel a build in the Build menu.
-
 The folder is not one of the disk but one that the browser keeps itself (OPFS), dropped on the page: nothing can answer a headless browser's question
-whether a page may write to the disk. So this question, and the disk's own behavior, are left to a test by hand, and so are input methods and touch.
+whether a page may write to the disk. So this question, and the disk's own behavior, are left to a test by hand, and so is touch.
+
+The browser itself plays the input method, with the events of a real one but without its window of candidates. Undo in the editor goes back through every
+letter that was composed: each is a change of its own there.
 
 The tests run on an interpreted page and on one compiled ahead of time.

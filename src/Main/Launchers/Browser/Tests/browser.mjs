@@ -12,7 +12,7 @@ const usualPlaces = [
 	'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
 ];
 
-const keyCodes = { Backspace: 8, Tab: 9, Enter: 13, Escape: 27, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, F5: 116, F10: 121 };
+const keyCodes = { Backspace: 8, Tab: 9, Enter: 13, Pause: 19, Escape: 27, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, F5: 116, F10: 121 };
 const modifiers = { Alt: 1, Ctrl: 2, Meta: 4, Shift: 8 };
 
 export const sleep = milliseconds => new Promise(done => setTimeout(done, milliseconds));
@@ -132,6 +132,21 @@ export class Browser {
 	/** Text as an input method commits it. */
 	async type(text) {
 		await this.call('Input.insertText', { text });
+	}
+
+	/** Lowercase letters that an input method takes and shows until `type` commits something in their place. */
+	async compose(letters) {
+		for (let length = 1; length <= letters.length; length++) {
+			const letter = letters[length - 1], code = 'Key' + letter.toUpperCase();
+			await this.call('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Process', code, windowsVirtualKeyCode: 229 });
+			await this.call('Input.imeSetComposition', { text: letters.slice(0, length), selectionStart: length, selectionEnd: length });
+			await this.call('Input.dispatchKeyEvent', { type: 'keyUp', key: letter, code, windowsVirtualKeyCode: letter.toUpperCase().charCodeAt(0) });
+		}
+	}
+
+	/** The input method drops what it has composed. */
+	async dropComposition() {
+		await this.call('Input.imeSetComposition', { text: '', selectionStart: 0, selectionEnd: 0 });
 	}
 
 	async click(x, y) {
