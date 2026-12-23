@@ -2055,6 +2055,16 @@ public sealed class DebuggerFeatureIntegrationTests
                 var threads = await _app.InvokeAsync("od.debug.threads");
                 Assert.Fail($"The program in the terminal did not answer its input: {screen}\nDebugger: {location}\nThreads: {threads}");
             }
+
+            // The program's own output stays in view, not the Debug output: while it runs and, in the layout from before, once it ended.
+            Assert.True(await IsInFrontAsync("TerminalPad"), "The Terminal is not in front while the program runs.");
+            await _app.InvokeAsync("od.debug.stop");
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                (await _app.InvokeAsync("od.layout.current-name")).ToString().Contains("Default", StringComparison.Ordinal) && await IsInFrontAsync("TerminalPad"),
+                TimeSpan.FromSeconds(10)), "The Terminal is not in front after the program ended.");
+            await Task.Delay(500);
+            Assert.True(await IsInFrontAsync("TerminalPad"), "Another window came over the Terminal after the program ended.");
+            Assert.Contains("echo: typed in the terminal", (await _app.InvokeAsync("od.terminal.text")).GetProperty("text").GetString());
         }
         finally
         {
@@ -2064,6 +2074,12 @@ public sealed class DebuggerFeatureIntegrationTests
             await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
         }
     }
+
+    /// <summary>Whether the pad with this class is shown and the selected one of its group.</summary>
+    async Task<bool> IsInFrontAsync(string padClass) =>
+        (await _app.InvokeAsync("od.layout.anchorables")).GetProperty("items").EnumerateArray().Any(item =>
+            (item.GetProperty("ContentId").GetString() ?? "").EndsWith(padClass, StringComparison.Ordinal)
+            && item.GetProperty("visible").GetBoolean() && item.GetProperty("selected").GetBoolean());
 
     string ProgramPath => Path.Combine(Path.GetDirectoryName(_app.DebugTestProjectPath)!, "Program.cs");
     static int FindLine(string path, string marker)

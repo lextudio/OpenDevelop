@@ -698,7 +698,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				// it ends (SessionExited). The debugger's text output (PrintDebugMessage) is only
 				// visible to the user if the pad is actually showing, and the DAP session's stdout/
 				// stderr is the primary way to see what the debuggee is doing.
-				ActivateDebugCategory();
+				ShowOutputOf(target);
 			});
 		}
 
@@ -1056,7 +1056,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				return;
 			var (wasCurrent, wasLast) = focus.Remove(target);
 			if (wasLast) {
-				DebuggingEnded();
+				DebuggingEnded(target);
 			} else {
 				SD.MainThread.InvokeAsyncAndForget(() => {
 					PrintDebugMessage("> Debugging of " + target.Name + " stopped.\n");
@@ -1075,8 +1075,23 @@ namespace ICSharpCode.SharpDevelop.Services
 			target.CompleteEnd();
 		}
 
+		/// <summary>
+		/// Brings the window with the program's own output to the front: the Terminal for one that runs there, or else the Debug
+		/// output, where also the reason is when it could not be started.
+		/// </summary>
+		static void ShowOutputOf(DebugTarget target)
+		{
+			if (target is { Session.TerminalLauncher: not null, Failure: null } && SD.Workbench.GetPad(TerminalPadClass) is { } terminal)
+				terminal.BringPadToFront();
+			else
+				ActivateDebugCategory();
+		}
+
+		const string TerminalPadClass = "OpenDevelop.Terminal.TerminalPad";
+
 		/// <summary>The last program ended.</summary>
-		void DebuggingEnded()
+		/// <param name="target">The program; null when it never came to a session.</param>
+		void DebuggingEnded(DebugTarget target = null)
 		{
 			ReleaseDeviceSession();
 			SD.MainThread.InvokeAsyncAndForget(() => {
@@ -1096,8 +1111,9 @@ namespace ICSharpCode.SharpDevelop.Services
 				// Make sure the reason is visible. If the adapter/debuggee died unexpectedly its
 				// stderr was already routed here via OutputReceived; surface the channel so the
 				// user sees it instead of the session silently vanishing.
+				// The Terminal, which another layout than Debug may not show, is opened again: its program's last words are there.
 				PrintDebugMessage("> Debugging stopped.\n");
-				ActivateDebugCategory();
+				ShowOutputOf(target);
 			});
 		}
 
