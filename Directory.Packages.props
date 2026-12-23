@@ -198,7 +198,7 @@
     <PackageVersion Include="TextMateSharp" Version="3.0.0-preview.1" />
     <PackageVersion Include="TextMateSharp.Grammars" Version="3.0.0-preview.1" />
     <PackageVersion Include="UiPath.Workflow" Version="6.0.3" />
-    <PackageVersion Include="log4net" Version="3.3.2" />
+    <PackageVersion Include="log4net" Version="3.6.0" />
     <!-- The EditorConfig team's managed core (MIT; globs, precedence, unset), used by OpenDevelop.EditorConfigResolver. -->
     <PackageVersion Include="editorconfig" Version="0.18.0" />
     <PackageVersion Include="System.IO.Abstractions.TestingHelpers" Version="22.1.1" />
