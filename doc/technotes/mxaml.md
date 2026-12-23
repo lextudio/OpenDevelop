@@ -76,6 +76,12 @@ properties on a known control produce a warning and generate a comment; they are
 treated as strings. This lets a hand-authored extension survive a designer open while making the
 unsupported part visible before build time.
 
+**Form inputs (2026-12-22).** The registry and the toolbox also hold TextBlock, PasswordBox, MultiLineTextBox,
+NumericUpDown, ToggleSwitch, DatePicker, Calendar, ProgressRing and Expander. An Expander's and a GroupBox's `Header` is the
+`HeaderText` kind, generated as `.Header("text")`; unlike a caption it leaves the content free for a child. A PasswordBox
+offers no `Password`, which would put it into the source. A unit test compares every offered property, its type and its
+default with the Aprillz.MewUI runtime.
+
 **MewUI 0.22.0 (2026-10-14).** The fixture (`tests/fixtures/MewUIFixture`) now pins Aprillz.MewUI.Core
 0.22.0, the designer host's version, and the registry targets it (writable public properties, checked
 by reflection):
