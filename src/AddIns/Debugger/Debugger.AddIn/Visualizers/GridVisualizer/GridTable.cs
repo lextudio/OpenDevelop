@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -46,23 +47,24 @@ namespace Debugger.AddIn.Visualizers.GridVisualizer
 		/// The table of a value whose children are <paramref name="children"/>; <paramref name="childrenOf"/> reads the children of a
 		/// variables reference (an item's members, a range's items).
 		/// </summary>
-		public static GridTable Build(IEnumerable<DapVariableInfo> children, Func<int, IEnumerable<DapVariableInfo>> childrenOf, int maxRows = MaxRows)
+		public static async Task<GridTable> BuildAsync(IEnumerable<DapVariableInfo> children, Func<int, Task<IEnumerable<DapVariableInfo>>> childrenOf, int maxRows = MaxRows)
 		{
 			var list = children.ToList();
-			var items = Items(list, childrenOf);
 			if (!list.Any(v => IsItem(v.Name)) && !list.Any(IsResults))
 				return Members(list);
 
 			var columns = new List<GridColumn> { new("Index", GridColumnKind.Index) };
 			var cells = new List<Dictionary<GridColumn, string>>();
 			bool truncated = false;
-			foreach (var item in items.Where(v => IsItem(v.Name))) {
+			await foreach (var item in ItemsAsync(list, childrenOf).ConfigureAwait(true)) {
+				if (!IsItem(item.Name))
+					continue;
 				if (cells.Count == maxRows) {
 					truncated = true;
 					break;
 				}
 				var row = new Dictionary<GridColumn, string> { [columns[0]] = item.Name };
-				var members = item.VariablesReference > 0 ? TryRead(childrenOf, item.VariablesReference) : null;
+				var members = item.VariablesReference > 0 ? await TryReadAsync(childrenOf, item.VariablesReference).ConfigureAwait(true) : null;
 				if (members == null || members.Count == 0) {
 					row[Column(columns, "Value", GridColumnKind.Value)] = item.Value;
 				} else {
@@ -93,16 +95,16 @@ namespace Debugger.AddIn.Visualizers.GridVisualizer
 		}
 
 		/// <summary>The rows of the value, read only as far as they are needed: ranges and Results are opened in place.</summary>
-		static IEnumerable<DapVariableInfo> Items(List<DapVariableInfo> list, Func<int, IEnumerable<DapVariableInfo>> childrenOf)
+		static async IAsyncEnumerable<DapVariableInfo> ItemsAsync(List<DapVariableInfo> list, Func<int, Task<IEnumerable<DapVariableInfo>>> childrenOf)
 		{
 			if (!list.Any(v => IsItem(v.Name)) && list.FirstOrDefault(IsResults) is { } results) {
-				foreach (var item in Items(TryRead(childrenOf, results.VariablesReference) ?? new List<DapVariableInfo>(), childrenOf))
+				await foreach (var item in ItemsAsync(await TryReadAsync(childrenOf, results.VariablesReference).ConfigureAwait(true) ?? new List<DapVariableInfo>(), childrenOf).ConfigureAwait(true))
 					yield return item;
 				yield break;
 			}
 			foreach (var variable in list) {
 				if (Range.IsMatch(variable.Name ?? string.Empty) && variable.VariablesReference > 0) {
-					foreach (var item in Items(TryRead(childrenOf, variable.VariablesReference) ?? new List<DapVariableInfo>(), childrenOf))
+					await foreach (var item in ItemsAsync(await TryReadAsync(childrenOf, variable.VariablesReference).ConfigureAwait(true) ?? new List<DapVariableInfo>(), childrenOf).ConfigureAwait(true))
 						yield return item;
 				} else {
 					yield return variable;
@@ -110,10 +112,10 @@ namespace Debugger.AddIn.Visualizers.GridVisualizer
 			}
 		}
 
-		static List<DapVariableInfo> TryRead(Func<int, IEnumerable<DapVariableInfo>> childrenOf, int reference)
+		static async Task<List<DapVariableInfo>> TryReadAsync(Func<int, Task<IEnumerable<DapVariableInfo>>> childrenOf, int reference)
 		{
 			try {
-				return childrenOf(reference)?.ToList();
+				return (await childrenOf(reference).ConfigureAwait(true))?.ToList();
 			} catch (Exception) {
 				// The program could not give the value (it threw or timed out): the row shows the item's own value.
 				return null;

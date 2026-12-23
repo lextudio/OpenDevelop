@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -186,9 +187,22 @@ namespace Debugger.AddIn.Tooltips
 		/// <summary>What Enter in the comment box does: keeps the text as the tip's comment.</summary>
 		internal static void CommitComment(PinnedDataTip tip, TextBox box) => PinnedDataTips.SetComment(tip, box.Text);
 
+		static int update;
+		static Task updating = Task.CompletedTask;
+
 		/// <summary>Reads the values again (when the program is paused) and redraws the active editor's tips.</summary>
-		public static void Update()
+		public static void Update() => _ = global::ICSharpCode.SharpDevelop.Gui.Pads.PadRefresh.LogFailureAsync(updating = RedrawAsync(), "pinned data tips");
+
+		/// <summary>Does what <see cref="Update"/> does and waits for the values.</summary>
+		internal static Task UpdateAsync()
 		{
+			Update();
+			return global::ICSharpCode.SharpDevelop.Gui.Pads.PadRefresh.LatestAsync(() => updating);
+		}
+
+		static async Task RedrawAsync()
+		{
+			int version = ++update;
 			SD.MainThread.VerifyAccess();
 			EnsureHooks();
 			var active = SD.Workbench?.ActiveViewContent?.GetService<ITextEditor>() as AvalonEditTextEditorAdapter;
@@ -203,35 +217,36 @@ namespace Debugger.AddIn.Tooltips
 				Debugger.AddIn.Service.InlineDebugInfo.Place();
 				return;
 			}
+			bool paused = SD.Debugger is { IsDebugging: true, IsProcessRunning: false };
+			foreach (var tip in tips) {
+				if (paused)
+					await EvaluateAsync(tip).ConfigureAwait(true);
+				else
+					tip.IsCurrent = false;
+				// Another stop, another editor or a changed tip: that update draws them.
+				if (version != update)
+					return;
+			}
 			if (view == null) {
 				view = activeView;
 				layer = new Canvas();
 				view.InsertLayer(layer, KnownLayer.Caret, LayerInsertionPosition.Above);
 				view.VisualLinesChanged += ViewVisualLinesChanged;
 			}
-			bool paused = SD.Debugger is { IsDebugging: true, IsProcessRunning: false };
 			layer.Children.Clear();
-			foreach (var tip in tips) {
-				if (paused)
-					Evaluate(tip);
-				else
-					tip.IsCurrent = false;
+			foreach (var tip in tips)
 				layer.Children.Add(CreateVisual(tip));
-			}
 			Place();
 			Debugger.AddIn.Service.InlineDebugInfo.Place();
 		}
 
-		static void Evaluate(PinnedDataTip tip)
+		static async Task EvaluateAsync(PinnedDataTip tip)
 		{
-			try {
-				var node = new ValueNode(null, tip.Expression, tip.Expression);
+			var node = new ValueNode(null, tip.Expression, tip.Expression);
+			bool read = await node.Evaluated.ConfigureAwait(true);
+			if (read)
 				tip.LastValue = node.Value;
-				tip.IsCurrent = node.ErrorMessage == null && !node.EvaluationFailed;
-			} catch (Exception ex) {
-				tip.LastValue = ex.Message;
-				tip.IsCurrent = false;
-			}
+			tip.IsCurrent = read && node.ErrorMessage == null && !node.EvaluationFailed;
 		}
 
 		static Border CreateVisual(PinnedDataTip tip)

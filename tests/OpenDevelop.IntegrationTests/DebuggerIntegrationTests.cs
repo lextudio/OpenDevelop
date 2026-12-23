@@ -1424,6 +1424,10 @@ public sealed class DebuggerIntegrationTests
             Assert.True(start.GetProperty("stopped").GetBoolean(), start.ToString());
             static string[] Shown(JsonElement r) => r.GetProperty("shown").EnumerateArray().Select(t => t.GetProperty("Text").GetString()!).ToArray();
 
+            // Hovering a variable shows its data tip.
+            var tip = await _app.InvokeAsync("od.editor.tooltip", (await File.ReadAllTextAsync(program)).IndexOf("answer = 42", StringComparison.Ordinal) + 1);
+            Assert.Equal("DebuggerTooltipControl", tip.GetProperty("type").GetString());
+
             // The data tip of "answer", pinned: it stays at the end of its line with the value.
             var pins = await _app.InvokeAsync("od.debug.pinned-datatips", "pin-from-tooltip", program, answerLine, "answer");
             Assert.Equal(new[] { "answer = 42" }, Shown(pins));

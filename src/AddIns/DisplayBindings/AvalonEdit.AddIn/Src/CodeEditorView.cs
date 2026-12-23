@@ -310,7 +310,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			if (args.ContentToShow != null) {
 				ShowToolTip(args.ContentToShow, () => GetPopupPosition(e));
 				e.Handled = true;
-			} else if (!args.Handled && args.AsyncContent.Count > 0) {
+			} else if (args.AsyncContent.Count > 0) {
 				// The mouse's position is read now: by the time the content is there, the event is over.
 				Point position = GetPopupPosition(e);
 				ShowAsyncToolTip(args, position).FireAndForget();

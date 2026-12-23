@@ -18,6 +18,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Debugger.AddIn.Service.Dap;
 using ICSharpCode.SharpDevelop.Debugging;
 
@@ -32,9 +33,9 @@ namespace Debugger.AddIn.Visualizers
 		public string ValueName { get; private set; }
 		public string TypeName { get; private set; }
 		public string Value { get; private set; }
-		public Func<IEnumerable<DapVariableInfo>> GetChildren { get; private set; }
+		public Func<Task<IEnumerable<DapVariableInfo>>> GetChildren { get; private set; }
 
-		protected ExpressionVisualizerCommand(string valueName, string typeName, string value, Func<IEnumerable<DapVariableInfo>> getChildren)
+		protected ExpressionVisualizerCommand(string valueName, string typeName, string value, Func<Task<IEnumerable<DapVariableInfo>>> getChildren)
 		{
 			this.ValueName = valueName;
 			this.TypeName = typeName;

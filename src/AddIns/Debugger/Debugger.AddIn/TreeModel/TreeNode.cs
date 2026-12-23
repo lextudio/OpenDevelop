@@ -20,6 +20,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using System.Threading.Tasks;
 
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Debugging;
@@ -140,13 +141,35 @@ namespace Debugger.AddIn.TreeModel
 			}
 		}
 		
-		public Func<IEnumerable<TreeNode>> GetChildren { get; protected set; }
+		Func<Task<IEnumerable<TreeNode>>> getChildren;
+
+		/// <summary>Reads the nodes under this one, which can take a request to the program; null when there are none.</summary>
+		public Func<Task<IEnumerable<TreeNode>>> GetChildren {
+			get { return getChildren; }
+			protected set {
+				if (this.getChildren != value) {
+					this.getChildren = value;
+					OnPropertyChanged("HasChildren");
+				}
+			}
+		}
 		
 		public bool HasChildren {
 			get { return GetChildren != null; }
 		}
 		
-		public IEnumerable<IVisualizerCommand> VisualizerCommands { get; protected set; }
+		IEnumerable<IVisualizerCommand> visualizerCommands;
+
+		public IEnumerable<IVisualizerCommand> VisualizerCommands {
+			get { return visualizerCommands; }
+			protected set {
+				if (this.visualizerCommands != value) {
+					this.visualizerCommands = value;
+					OnPropertyChanged("VisualizerCommands");
+					OnPropertyChanged("HasVisualizerCommands");
+				}
+			}
+		}
 		
 		public bool HasVisualizerCommands {
 			get {
@@ -157,7 +180,7 @@ namespace Debugger.AddIn.TreeModel
 		public TreeNode(string name, Func<IEnumerable<TreeNode>> getChildren)
 		{
 			this.Name = name;
-			this.GetChildren = getChildren;
+			this.GetChildren = Known(getChildren);
 		}
 		
 		public TreeNode(IImage image, string name, string value, string type, Func<IEnumerable<TreeNode>> getChildren)
@@ -166,8 +189,12 @@ namespace Debugger.AddIn.TreeModel
 			this.Name = name;
 			this.Value = value;
 			this.Type = type;
-			this.GetChildren = getChildren;
+			this.GetChildren = Known(getChildren);
 		}
+
+		/// <summary>Nodes that need no request.</summary>
+		static Func<Task<IEnumerable<TreeNode>>> Known(Func<IEnumerable<TreeNode>> getChildren)
+			=> getChildren == null ? null : () => Task.FromResult(getChildren());
 		
 		protected virtual void OnPropertyRead(string name)
 		{

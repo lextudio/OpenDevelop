@@ -67,22 +67,35 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			RefreshPad();
 		}
 
-		void RefreshPad()
+		int refreshVersion;
+		Task refresh = Task.CompletedTask;
+
+		void RefreshPad() => _ = PadRefresh.LogFailureAsync(refresh = RefreshPadAsync(), "Autos");
+
+		async Task RefreshPadAsync()
 		{
+			int version = ++refreshVersion;
+			var nodes = FindExpressions().Select(expression => new ValueNode(null, expression, expression)).ToList();
+			await Task.WhenAll(nodes.Select(node => node.Evaluated)).ConfigureAwait(true);
+			if (version != refreshVersion)
+				return;
 			tree.Root.Children.Clear();
+			// A name that is no variable here (a type, a namespace, a method group) is left out.
+			foreach (var node in nodes.Where(node => node.ErrorMessage == null && !node.EvaluationFailed))
+				tree.Root.Children.Add(node.ToSharpTreeNode());
+		}
+
+		/// <summary>The expressions of the statement the program stopped at and of the one before.</summary>
+		static IReadOnlyList<string> FindExpressions()
+		{
 			var session = WindowsDebugger.CurrentSession;
 			var frame = WindowsDebugger.CurrentStackFrame;
 			if (session == null || !session.IsPaused || frame == null || frame.Line <= 0 || !WindowsDebugger.HasSourceFile(frame))
-				return;
+				return Array.Empty<string>();
 			var lines = ReadLines(frame.FilePath);
 			if (lines == null || frame.Line > lines.Count)
-				return;
-			foreach (string expression in FindExpressions(PreviousStatementLine(lines, frame.Line - 1), lines[frame.Line - 1])) {
-				var node = new ValueNode(null, expression, expression);
-				// A name that is no variable here (a type, a namespace, a method group) is left out.
-				if (node.ErrorMessage == null && !node.EvaluationFailed)
-					tree.Root.Children.Add(node.ToSharpTreeNode());
-			}
+				return Array.Empty<string>();
+			return FindExpressions(PreviousStatementLine(lines, frame.Line - 1), lines[frame.Line - 1]);
 		}
 
 		/// <summary>The text of the file, as its open editor has it when it is open.</summary>
@@ -169,11 +182,12 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		}
 
 		/// <summary>What "od.debug.pad-snapshot" reports.</summary>
-		public Task<IEnumerable<object>> GetSnapshotAsync()
+		public async Task<IEnumerable<object>> GetSnapshotAsync()
 		{
 			RefreshPad();
-			return Task.FromResult<IEnumerable<object>>(tree.Root.Children.OfType<SharpTreeNodeAdapter>()
-				.Select(n => (object)new { n.Node.Name, n.Node.Value, n.Node.Type }).ToArray());
+			await PadRefresh.LatestAsync(() => refresh).ConfigureAwait(true);
+			return tree.Root.Children.OfType<SharpTreeNodeAdapter>()
+				.Select(n => (object)new { n.Node.Name, n.Node.Value, n.Node.Type }).ToArray();
 		}
 	}
 }

@@ -29,6 +29,7 @@ using System.Windows.Input;
 using Debugger.AddIn.TreeModel;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
+using OpenDevelop.Extensibility;
 
 namespace Debugger.AddIn.Tooltips
 {
@@ -60,14 +61,30 @@ namespace Debugger.AddIn.Tooltips
 		{
 		}
 		
-		private void Expand_Click(object sender, RoutedEventArgs e)
+		private async void Expand_Click(object sender, RoutedEventArgs e)
 		{
 			var clickedButton = (ToggleButton)e.OriginalSource;
 			var clickedNode = (TreeNode)clickedButton.DataContext;
 			
 			if (clickedButton.IsChecked == true && clickedNode.GetChildren != null) {
+				IEnumerable<TreeNode> children;
+				try {
+					children = await clickedNode.GetChildren().ConfigureAwait(true);
+				} catch (Exception ex) {
+					AddInLog.Log.Warn("The members of " + clickedNode.Name + " could not be read: " + ex.Message);
+					clickedButton.IsChecked = false;
+					return;
+				}
+				// Closed, collapsed again, or another row expanded while they were read.
+				if (!this.IsOpen || clickedButton.IsChecked != true || this.ChildTooltip is { IsOpen: true })
+					return;
+				// None: the program has gone on meanwhile.
+				if (!children.Any()) {
+					clickedButton.IsChecked = false;
+					return;
+				}
 				Point popupPos = clickedButton.PointToScreenInDeviceIndependentUnits(ChildPopupOffset);
-				this.ChildTooltip = new DebuggerTooltipControl(clickedNode.GetChildren()) {
+				this.ChildTooltip = new DebuggerTooltipControl(children) {
 					// We can not use placement target otherwise we would get too deep logical tree
 					Placement = PlacementMode.Absolute,
 					HorizontalOffset = popupPos.X,

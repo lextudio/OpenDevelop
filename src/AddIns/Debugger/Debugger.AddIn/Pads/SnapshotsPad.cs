@@ -102,17 +102,20 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		}
 
 		/// <summary>What "od.debug.pad-snapshot" reports: every snapshot with the first level of what selecting it shows.</summary>
-		public Task<IEnumerable<object>> GetSnapshotAsync()
+		public async Task<IEnumerable<object>> GetSnapshotAsync()
 		{
 			var result = new List<object>();
 			foreach (var snapshot in Snapshots.All.ToList()) {
 				list.SelectedItem = snapshot;
+				var variables = new List<object>();
+				foreach (var node in tree.Root.Children.OfType<SharpTreeNodeAdapter>().Select(n => n.Node).ToList())
+					variables.Add(new { node.Name, node.Value, node.Type, Children = node.GetChildren == null ? 0 : (await node.GetChildren().ConfigureAwait(true)).Count() });
 				result.Add(new {
 					snapshot.Time, snapshot.Function, snapshot.Location, snapshot.HitCount,
-					Variables = tree.Root.Children.OfType<SharpTreeNodeAdapter>().Select(n => new { n.Node.Name, n.Node.Value, n.Node.Type, Children = n.Node.GetChildren?.Invoke().Count() ?? 0 }).ToArray(),
+					Variables = variables,
 				});
 			}
-			return Task.FromResult<IEnumerable<object>>(result);
+			return result;
 		}
 	}
 }

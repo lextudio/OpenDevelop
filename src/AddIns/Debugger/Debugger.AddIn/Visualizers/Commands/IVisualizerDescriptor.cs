@@ -29,6 +29,6 @@ namespace Debugger.AddIn.Visualizers
 	public interface IVisualizerDescriptor
 	{
 		bool IsVisualizerAvailable(string typeName, string value, bool hasChildren);
-		IVisualizerCommand CreateVisualizerCommand(string valueName, string typeName, string value, System.Func<System.Collections.Generic.IEnumerable<Debugger.AddIn.Service.Dap.DapVariableInfo>> getChildren);
+		IVisualizerCommand CreateVisualizerCommand(string valueName, string typeName, string value, System.Func<System.Threading.Tasks.Task<System.Collections.Generic.IEnumerable<Debugger.AddIn.Service.Dap.DapVariableInfo>>> getChildren);
 	}
 }

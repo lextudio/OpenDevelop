@@ -21,7 +21,7 @@ namespace Debugger.AddIn.Visualizers
 
 		public bool IsVisualizerAvailable(string typeName, string value, bool hasChildren) => visualizer.AppliesTo(typeName);
 
-		public IVisualizerCommand CreateVisualizerCommand(string valueName, string typeName, string value, Func<IEnumerable<DapVariableInfo>> getChildren)
+		public IVisualizerCommand CreateVisualizerCommand(string valueName, string typeName, string value, Func<Task<IEnumerable<DapVariableInfo>>> getChildren)
 			=> new ExtensionVisualizerCommand(visualizer, valueName, typeName, value, getChildren);
 	}
 
@@ -29,7 +29,7 @@ namespace Debugger.AddIn.Visualizers
 	{
 		readonly ExtensionDebuggerVisualizer visualizer;
 
-		public ExtensionVisualizerCommand(ExtensionDebuggerVisualizer visualizer, string valueName, string typeName, string value, Func<IEnumerable<DapVariableInfo>> getChildren)
+		public ExtensionVisualizerCommand(ExtensionDebuggerVisualizer visualizer, string valueName, string typeName, string value, Func<Task<IEnumerable<DapVariableInfo>>> getChildren)
 			: base(valueName, typeName, value, getChildren)
 		{
 			this.visualizer = visualizer;

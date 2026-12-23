@@ -162,7 +162,7 @@ namespace Debugger.AddIn
 			if (depth > 0)
 				bar.Depth = depth;
 			bar.Text = text;
-			var row = bar.Find(forward);
+			var row = await bar.FindAsync(forward);
 			var path = new List<string>();
 			for (var node = row as ICSharpCode.ILSpyX.TreeView.SharpTreeNode; node is global::Debugger.AddIn.Pads.Controls.SharpTreeNodeAdapter adapter; node = node.Parent)
 				path.Insert(0, adapter.Node.Name);
@@ -206,7 +206,7 @@ namespace Debugger.AddIn
 			=> JsonSerializer.Serialize(await LocalVarPadViewModel.Instance.GetChildrenAsync(path));
 
 		[DevFlowAction("od.debug.quickwatch", Description = "The QuickWatch window, a window outside the UI tree. command: state (the expression and the value), set (type value as the expression and press Reevaluate), add-watch (press Add Watch), close")]
-		public static string QuickWatch(string command = "state", string value = "")
+		public static async Task<string> QuickWatch(string command = "state", string value = "")
 		{
 			var window = QuickWatchWindow.Current;
 			if (window == null)
@@ -224,6 +224,8 @@ namespace Debugger.AddIn
 					return JsonSerializer.Serialize(new { success = true, open = false });
 			}
 			var node = window.Value;
+			if (node is global::Debugger.AddIn.TreeModel.ValueNode evaluated)
+				await evaluated.Evaluated;
 			return JsonSerializer.Serialize(new {
 				success = true, open = true, expression = window.Expression,
 				value = node == null ? null : new { node.Name, node.Value, node.Type, HasChildren = node.HasChildren }
@@ -311,7 +313,7 @@ namespace Debugger.AddIn
 			=> JsonSerializer.Serialize(new { success = true, text = global::Debugger.AddIn.Service.PerfTip.Text, line = global::Debugger.AddIn.Service.PerfTip.Line });
 
 		[DevFlowAction("od.debug.pinned-datatips", Description = "Pinned data tips. command: list (every pin, and what the active editor shows), pin-from-tooltip (build the data tip for expression at file:line as hovering it does, and press its pin button), unpin (press the shown tip's unpin button for expression), comment (press the shown tip's comment button for expression, type comment and press Enter; an empty one takes it away), clear (Debug > Clear All DataTips)")]
-		public static string PinnedDataTips(string command = "list", string file = "", int line = 0, string expression = "", string comment = "")
+		public static async Task<string> PinnedDataTips(string command = "list", string file = "", int line = 0, string expression = "", string comment = "")
 		{
 			switch (command) {
 				case "comment":
@@ -341,7 +343,7 @@ namespace Debugger.AddIn
 					global::Debugger.AddIn.Tooltips.PinnedDataTips.RemoveAll();
 					break;
 			}
-			global::Debugger.AddIn.Tooltips.PinnedDataTipView.Update();
+			await global::Debugger.AddIn.Tooltips.PinnedDataTipView.UpdateAsync();
 			return JsonSerializer.Serialize(new {
 				success = true,
 				pins = global::Debugger.AddIn.Tooltips.PinnedDataTips.All.Select(t => new { file = t.FileName, t.Line, t.Expression, value = t.LastValue, current = t.IsCurrent, t.Comment }).ToArray(),

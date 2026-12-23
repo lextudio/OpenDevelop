@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Debugger.AddIn.Service.Dap;
 using Debugger.AddIn.Visualizers.ImageVisualizer;
 using Debugger.AddIn.Visualizers.JsonVisualizer;
@@ -16,13 +17,13 @@ namespace Debugger.AddIn.Visualizers
 		public bool IsVisualizerAvailable(string typeName, string value, bool hasChildren)
 			=> !hasChildren && typeName == "string" && JsonVisualizerWindow.IsJson(CSharpLiteral.Unquote(value));
 
-		public IVisualizerCommand CreateVisualizerCommand(string valueName, string typeName, string value, Func<IEnumerable<DapVariableInfo>> getChildren)
+		public IVisualizerCommand CreateVisualizerCommand(string valueName, string typeName, string value, Func<Task<IEnumerable<DapVariableInfo>>> getChildren)
 			=> new JsonVisualizerCommand(valueName, typeName, value, getChildren);
 	}
 
 	public class JsonVisualizerCommand : ExpressionVisualizerCommand
 	{
-		public JsonVisualizerCommand(string valueName, string typeName, string value, Func<IEnumerable<DapVariableInfo>> getChildren)
+		public JsonVisualizerCommand(string valueName, string typeName, string value, Func<Task<IEnumerable<DapVariableInfo>>> getChildren)
 			: base(valueName, typeName, value, getChildren)
 		{
 		}
@@ -38,13 +39,13 @@ namespace Debugger.AddIn.Visualizers
 		public bool IsVisualizerAvailable(string typeName, string value, bool hasChildren)
 			=> typeName == "byte[]" && !string.IsNullOrEmpty(value) && value != "null";
 
-		public IVisualizerCommand CreateVisualizerCommand(string valueName, string typeName, string value, Func<IEnumerable<DapVariableInfo>> getChildren)
+		public IVisualizerCommand CreateVisualizerCommand(string valueName, string typeName, string value, Func<Task<IEnumerable<DapVariableInfo>>> getChildren)
 			=> new ImageVisualizerCommand(valueName, typeName, value, getChildren);
 	}
 
 	public class ImageVisualizerCommand : ExpressionVisualizerCommand
 	{
-		public ImageVisualizerCommand(string valueName, string typeName, string value, Func<IEnumerable<DapVariableInfo>> getChildren)
+		public ImageVisualizerCommand(string valueName, string typeName, string value, Func<Task<IEnumerable<DapVariableInfo>>> getChildren)
 			: base(valueName, typeName, value, getChildren)
 		{
 		}
@@ -54,12 +55,12 @@ namespace Debugger.AddIn.Visualizers
 		/// <summary>The expression that brings the array's bytes over, as base64 text.</summary>
 		internal static string BytesExpression(string expression) => "System.Convert.ToBase64String(" + expression + ")";
 
-		public override void Execute()
+		public override async void Execute()
 		{
 			byte[] bytes = null;
 			string error = null;
 			try {
-				var result = ICSharpCode.SharpDevelop.Services.WindowsDebugger.EvaluateAsync(BytesExpression(ValueName)).GetAwaiter().GetResult();
+				var result = await ICSharpCode.SharpDevelop.Services.WindowsDebugger.EvaluateAsync(BytesExpression(ValueName)).ConfigureAwait(true);
 				bytes = result.Failed ? null : Convert.FromBase64String(CSharpLiteral.Unquote(result.Value));
 				if (result.Failed)
 					error = result.Value;

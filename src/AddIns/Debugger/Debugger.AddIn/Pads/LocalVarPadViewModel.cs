@@ -62,8 +62,8 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		}
 		readonly SharpTreeView tree;
 		int refreshVersion;
-		/// <summary>What was expanded when the tree last showed variables: it is empty while the program runs.</summary>
-		IReadOnlySet<string> expandedPaths = new HashSet<string>();
+		Task refresh = Task.CompletedTask;
+		readonly TreeExpansion expansion = new TreeExpansion();
 
 		SharpTreeNodeCollection Items {
 			get { return tree.Root.Children; }
@@ -99,16 +99,22 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			RefreshPad();
 		}
 
-		void RefreshPad() => _ = PadRefresh.LogFailureAsync(RefreshPadAsync(), "Locals");
+		void RefreshPad() => _ = PadRefresh.LogFailureAsync(refresh = RefreshPadAsync(), "Locals");
+
+		/// <summary>Reads the variables again and waits until the window shows them.</summary>
+		Task RefreshAndWaitAsync()
+		{
+			RefreshPad();
+			return PadRefresh.LatestAsync(() => refresh);
+		}
 
 		async Task RefreshPadAsync()
 		{
 			var version = ++refreshVersion;
 			var session = WindowsDebugger.CurrentSession;
-			if (this.Items.Count > 0)
-				expandedPaths = TreeExpansion.Capture(this.Items);
-			this.Items.Clear();
+			expansion.Keep(this.Items);
 			if (ExternalDebugSessions.BrowserFocused && ExternalDebugSessions.Current is IExternalDebugSession { IsPaused: true } external && external is IExternalDebugInspection inspection) {
+				this.Items.Clear();
 				var frame = ExternalDebugSessions.SelectedFrameId ?? inspection.GetStackFrames().FirstOrDefault()?.Id;
 				if (frame == null) return;
 				var pauseVersion = inspection.PauseVersion;
@@ -122,11 +128,23 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 				return;
 			}
 			if (session != null && session.IsPaused && WindowsDebugger.CurrentStackFrame != null) {
-				foreach (var node in ValueNode.GetLocalVariables().ToList()) {
-					this.Items.Add(node.ToSharpTreeNode());
+				IReadOnlyList<TreeNode> nodes = Array.Empty<TreeNode>();
+				try {
+					nodes = await ValueNode.GetLocalVariablesAsync().ConfigureAwait(true);
+				} finally {
+					// The rows of the last stop stay until the new ones are there, so that the window does not flicker.
+					if (version == refreshVersion) {
+						expansion.Keep(this.Items);
+						this.Items.Clear();
+						foreach (var node in nodes)
+							this.Items.Add(node.ToSharpTreeNode());
+					}
 				}
-				TreeExpansion.Restore(this.Items, expandedPaths);
+				if (version == refreshVersion)
+					await expansion.RestoreAsync(this.Items).ConfigureAwait(true);
+				return;
 			}
+			this.Items.Clear();
 		}
 
 		/// <summary>The local <paramref name="name"/> of the refreshed window; "local/member" expands the local first. Null when there is none.</summary>
@@ -135,7 +153,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 
 		async Task<SharpTreeNodeAdapter> FindAdapterAsync(string name)
 		{
-			await RefreshPadAsync().ConfigureAwait(true);
+			await RefreshAndWaitAsync().ConfigureAwait(true);
 			SharpTreeNodeAdapter found = null;
 			IEnumerable<SharpTreeNode> level = this.Items;
 			string[] path = name.Split('/');
@@ -145,6 +163,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 					break;
 				if (i < path.Length - 1) {
 					found.IsExpanded = true;
+					await found.LoadAsync().ConfigureAwait(true);
 					level = found.Children;
 				}
 			}
@@ -161,6 +180,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			if (found == null)
 				return new { success = false, error = "No row " + path };
 			found.IsExpanded = true;
+			await found.LoadAsync().ConfigureAwait(true);
 			var children = found.Children.OfType<SharpTreeNodeAdapter>()
 				.Select(n => new { n.Node.Name, n.Node.Value, n.Node.Type, n.Node.HasChildren }).ToArray();
 			return new { success = true, count = children.Length, children };
@@ -179,6 +199,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 				return new { success = false, error = name + " cannot be edited", node.Value };
 			node.EditableValue = value;
 			bool committed = node is ValueNode valueNode && valueNode.LastCommit != null && await valueNode.LastCommit.ConfigureAwait(true);
+			await PadRefresh.LatestAsync(() => refresh).ConfigureAwait(true);
 			// EditableValue is what the value cell shows.
 			return new { success = committed, node.Value, node.EditableValue, node.Type, expanded = TreeExpansion.Capture(this.Items) };
 		}
@@ -186,7 +207,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		/// <summary>What "od.debug.pad-snapshot" reports.</summary>
 		public async Task<IEnumerable<object>> GetSnapshotAsync()
 		{
-			await RefreshPadAsync().ConfigureAwait(true);
+			await RefreshAndWaitAsync().ConfigureAwait(true);
 			IEnumerable<object> items = this.Items
 				.OfType<SharpTreeNodeAdapter>()
 				.Select(n => (object)new { n.Node.Name, n.Node.Value, n.Node.Type, n.Node.HasChanged });

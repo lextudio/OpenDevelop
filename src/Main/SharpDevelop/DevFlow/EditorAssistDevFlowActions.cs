@@ -73,7 +73,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				var request = new ToolTipRequestEventArgs(editor) { LogicalPosition = editor.Document.GetLocation(offset) };
 				ToolTipRequestService.RequestToolTip(request);
 				object content = request.ContentToShow;
-				if (content == null && !request.Handled) {
+				if (content == null) {
 					foreach (var getContent in request.AsyncContent) {
 						content = await getContent(CancellationToken.None);
 						if (content != null)

@@ -18,6 +18,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Debugger.AddIn.Pads.Controls;
 using ICSharpCode.ILSpyX.TreeView;
 
@@ -27,8 +28,27 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 	/// The variable windows build their trees anew at every stop and after every edit. This keeps what the user had expanded: a node is known
 	/// by the names on the way to it.
 	/// </summary>
-	static class TreeExpansion
+	sealed class TreeExpansion
 	{
+		IReadOnlySet<string> paths = new HashSet<string>();
+		Task restoring = Task.CompletedTask;
+
+		/// <summary>
+		/// Notes what is expanded, before the rows are replaced. No rows say nothing: a window is empty while the program runs. Rows that
+		/// are still being expanded again do not take away from what was noted before.
+		/// </summary>
+		public void Keep(IEnumerable<SharpTreeNode> nodes)
+		{
+			if (!nodes.Any())
+				return;
+			var shown = Capture(nodes);
+			paths = restoring.IsCompleted ? shown : new HashSet<string>(shown.Concat(paths));
+		}
+
+		/// <summary>Expands the new rows that were expanded before and still have something to show.</summary>
+		public Task RestoreAsync(IEnumerable<SharpTreeNode> nodes)
+			=> restoring = paths.Count > 0 ? RestoreAsync(nodes, string.Empty, paths) : Task.CompletedTask;
+
 		const char Separator = '/';
 
 		public static IReadOnlySet<string> Capture(IEnumerable<SharpTreeNode> nodes)
@@ -47,21 +67,21 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			}
 		}
 
-		/// <summary>Expands the nodes of <paramref name="paths"/> that are still there and still have something to show.</summary>
-		public static void Restore(IEnumerable<SharpTreeNode> nodes, IReadOnlySet<string> paths)
+		static async Task RestoreAsync(IEnumerable<SharpTreeNode> nodes, string prefix, IReadOnlySet<string> paths)
 		{
-			if (paths.Count > 0)
-				Restore(nodes, string.Empty, paths);
-		}
-
-		static void Restore(IEnumerable<SharpTreeNode> nodes, string prefix, IReadOnlySet<string> paths)
-		{
-			foreach (var node in nodes.OfType<SharpTreeNodeAdapter>()) {
+			foreach (var node in nodes.OfType<SharpTreeNodeAdapter>().ToList()) {
 				string path = prefix + node.Node.Name;
-				if (!paths.Contains(path) || !node.ShowExpander)
+				if (!paths.Contains(path))
+					continue;
+				await node.Evaluated.ConfigureAwait(true);
+				// Taken out of the window meanwhile: newer rows are there.
+				if (node.Parent == null)
+					return;
+				if (!node.ShowExpander)
 					continue;
 				node.IsExpanded = true;
-				Restore(node.Children, path + Separator, paths);
+				await node.LoadAsync().ConfigureAwait(true);
+				await RestoreAsync(node.Children, path + Separator, paths).ConfigureAwait(true);
 			}
 		}
 	}

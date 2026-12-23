@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
@@ -322,12 +323,13 @@ namespace Debugger.AddIn
 		}
 
 		[DevFlowAction("od.debug.visualizer.inspect", Description = "Execute a real paused-local visualizer, inspect its modal WPF window while displayed, and close it for SharpDbg integration testing. variableName: a local, or else an expression evaluated in the current frame as the Watch window does. For the collection visualizer, filter is typed into its filter box and exportPath gets its CSV export (as the Export button writes it) before the rows are read")]
-		public static string InspectVisualizer(string variableName, string visualizerName, string filter = null, string exportPath = null)
+		public static async Task<string> InspectVisualizer(string variableName, string visualizerName, string filter = null, string exportPath = null)
 		{
-			var node = ValueNode.GetLocalVariables().OfType<ValueNode>()
+			var node = (await ValueNode.GetLocalVariablesAsync()).OfType<ValueNode>()
 				.FirstOrDefault(candidate => string.Equals(candidate.Name, variableName, StringComparison.Ordinal));
 			if (node == null) {
 				node = new ValueNode(null, variableName, variableName);
+				await node.Evaluated;
 				if (node.ErrorMessage != null || node.EvaluationFailed)
 					return JsonSerializer.Serialize(new { success = false, error = "Neither a local nor an expression that evaluates: " + variableName + " (" + (node.ErrorMessage ?? node.Value) + ")" });
 			}
@@ -352,6 +354,8 @@ namespace Debugger.AddIn
 				if (window == null)
 					return;
 				if (window is Visualizers.GridVisualizer.GridVisualizerWindow grid) {
+					if (!grid.Reading.IsCompleted)
+						return;
 					if (filter != null)
 						grid.Filter = filter;
 					if (!string.IsNullOrEmpty(exportPath))
@@ -376,6 +380,9 @@ namespace Debugger.AddIn
 				// Must be the real command: each currently uses ShowDialog(), whose nested dispatcher
 				// loop lets the timer observe the rendered window before closing it.
 				command.Execute();
+				// One that asks the program first opens its window later.
+				for (int i = 0; i < 250 && snapshot == null; i++)
+					await Task.Delay(20);
 			} finally {
 				timer.Stop();
 			}

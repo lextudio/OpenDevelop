@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -26,23 +27,23 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		/// The rows that match, in the order the window shows them: <paramref name="roots"/> are depth 1, and the rows under a row
 		/// are read (expanding it) while its depth is below <paramref name="depth"/>.
 		/// </summary>
-		public static IReadOnlyList<T> FindAll<T>(IEnumerable<T> roots, Func<T, IEnumerable<T>> children, Func<T, bool> matches, int depth)
+		public static async Task<IReadOnlyList<T>> FindAllAsync<T>(IEnumerable<T> roots, Func<T, Task<IEnumerable<T>>> children, Func<T, bool> matches, int depth)
 		{
 			var found = new List<T>();
 			int read = 0;
-			bool Walk(IEnumerable<T> level, int levelDepth)
+			async Task<bool> WalkAsync(IEnumerable<T> level, int levelDepth)
 			{
 				foreach (var row in level) {
 					if (++read > MaxRows)
 						return false;
 					if (matches(row))
 						found.Add(row);
-					if (levelDepth < depth && children(row) is { } below && !Walk(below, levelDepth + 1))
+					if (levelDepth < depth && await children(row).ConfigureAwait(true) is { } below && !await WalkAsync(below, levelDepth + 1).ConfigureAwait(true))
 						return false;
 				}
 				return true;
 			}
-			Walk(roots, 1);
+			await WalkAsync(roots, 1).ConfigureAwait(true);
 			return found;
 		}
 
@@ -110,18 +111,21 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			};
 			box = new TextBox { ToolTip = StringParser.Parse("${res:MainWindow.Windows.Debug.Search.ToolTip}") };
 
-			previous.Click += (_, _) => Find(false);
-			next.Click += (_, _) => Find(true);
+			previous.Click += (_, _) => FindAsync(false).FireAndForget();
+			next.Click += (_, _) => FindAsync(true).FireAndForget();
 			box.KeyDown += (_, e) => {
 				if (e.Key == Key.Enter) {
-					Find((Keyboard.Modifiers & ModifierKeys.Shift) == 0);
+					FindAsync((Keyboard.Modifiers & ModifierKeys.Shift) == 0).FireAndForget();
 					e.Handled = true;
 				} else if (e.Key == Key.Escape) {
 					box.Clear();
 					e.Handled = true;
 				}
 			};
-			box.TextChanged += (_, _) => result.Text = string.Empty;
+			box.TextChanged += (_, _) => {
+				search++;
+				result.Text = string.Empty;
+			};
 
 			foreach (var element in new FrameworkElement[] { result, depth, next, previous }) {
 				DockPanel.SetDock(element, Dock.Right);
@@ -145,19 +149,27 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		/// <summary>What the bar says after a search ("2 of 5", "No results").</summary>
 		internal string Result => result.Text;
 
+		/// <summary>Counts the searches, and the texts typed: one that takes long does not answer for a later one.</summary>
+		int search;
+
 		/// <summary>Selects the next (or previous) row that matches, as Enter (Shift+Enter) in the box does. Null when none does.</summary>
-		internal SharpTreeNodeAdapter Find(bool forward)
+		internal async Task<SharpTreeNodeAdapter> FindAsync(bool forward)
 		{
+			int started = ++search;
 			string text = box.Text.Trim();
 			if (text.Length == 0) {
 				result.Text = string.Empty;
 				return null;
 			}
-			var matches = VariableSearch.FindAll(
-				tree.Root.Children.OfType<SharpTreeNodeAdapter>(),
-				RowsUnder,
+			var matches = await VariableSearch.FindAllAsync(
+				tree.Root.Children.OfType<SharpTreeNodeAdapter>().ToList(),
+				RowsUnderAsync,
 				row => VariableSearch.Matches(text, row.Node.Name, row.Node.Value, row.Node.Type),
-				Depth);
+				Depth).ConfigureAwait(true);
+			if (started != search)
+				return null;
+			// Without those the window replaced while they were searched.
+			matches = matches.Where(IsShown).ToList();
 			int index = VariableSearch.Next(matches.Count, matches.ToList().IndexOf(tree.SelectedItem as SharpTreeNodeAdapter), forward);
 			if (index < 0) {
 				result.Text = StringParser.Parse("${res:MainWindow.Windows.Debug.Search.NoResults}");
@@ -172,18 +184,21 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			return row;
 		}
 
-		/// <summary>The rows under a row, read now if it has not shown them yet.</summary>
-		static IEnumerable<SharpTreeNodeAdapter> RowsUnder(SharpTreeNodeAdapter row)
+		bool IsShown(ICSharpCode.ILSpyX.TreeView.SharpTreeNode row)
 		{
+			while (row.Parent != null)
+				row = row.Parent;
+			return row == tree.Root;
+		}
+
+		/// <summary>The rows under a row, read now if it has not shown them yet.</summary>
+		static async Task<IEnumerable<SharpTreeNodeAdapter>> RowsUnderAsync(SharpTreeNodeAdapter row)
+		{
+			await row.Evaluated.ConfigureAwait(true);
 			if (!row.ShowExpander)
 				return null;
-			try {
-				row.EnsureLazyChildren();
-			} catch (Exception ex) {
-				// A value the program cannot give now (it threw, or timed out): search the rest.
-				global::Debugger.AddIn.AddInLog.Log.Warn("Variable search: " + ex.Message);
-				return null;
-			}
+			// A value the program cannot give now (it threw, or timed out) has no rows: the rest is searched.
+			await row.LoadAsync().ConfigureAwait(true);
 			return row.Children.OfType<SharpTreeNodeAdapter>().ToList();
 		}
 	}

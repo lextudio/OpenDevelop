@@ -91,6 +91,18 @@ namespace ICSharpCode.SharpDevelop.Editor
 		}
 
 		/// <summary>
+		/// Handles the request with content that takes time to get: no other provider is asked, also when it turns out to be null.
+		/// </summary>
+		public void SetAsyncToolTip(Func<CancellationToken, Task<object>> getContent)
+		{
+			if (getContent == null)
+				throw new ArgumentNullException(nameof(getContent));
+			this.Handled = true;
+			asyncContent.Clear();
+			asyncContent.Add(getContent);
+		}
+
+		/// <summary>
 		/// Sets the tooltip to be shown.
 		/// </summary>
 		public void SetToolTip(object content)

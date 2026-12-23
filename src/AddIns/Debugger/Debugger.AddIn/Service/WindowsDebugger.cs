@@ -2385,16 +2385,14 @@ namespace ICSharpCode.SharpDevelop.Services
 			if (string.IsNullOrEmpty(word))
 				return;
 
-			try {
+			e.SetAsyncToolTip(async cancellationToken => {
 				var node = new Debugger.AddIn.TreeModel.ValueNode(null, word, word);
-				if (node.ErrorMessage != null)
-					return;
-				e.SetToolTip(new Debugger.AddIn.Tooltips.DebuggerTooltipControl(node) {
+				if (!await node.Evaluated.ConfigureAwait(true) || cancellationToken.IsCancellationRequested || node.ErrorMessage != null)
+					return null;
+				return new Debugger.AddIn.Tooltips.DebuggerTooltipControl(node) {
 					PinTarget = e.Editor.FileName == null ? null : (e.Editor.FileName.ToString(), e.LogicalPosition.Line, word),
-				});
-			} catch (Exception ex) {
-				AddInLog.Log.Warn("HandleToolTipRequest failed", ex);
-			}
+				};
+			});
 		}
 
 		public override void RemoveCurrentLineMarker()

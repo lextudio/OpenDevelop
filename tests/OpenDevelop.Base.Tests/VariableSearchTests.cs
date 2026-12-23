@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using ICSharpCode.SharpDevelop.Gui.Pads;
 using Xunit;
 
@@ -15,30 +16,30 @@ public class VariableSearchTests
         new("answer"),
     ];
 
-    static List<string> Find(string text, int depth)
-        => VariableSearch.FindAll(Rows, row => row.Children, row => VariableSearch.Matches(text, row.Name), depth).Select(row => row.Name).ToList();
+    static async Task<List<string>> Find(string text, int depth)
+        => (await VariableSearch.FindAllAsync(Rows, row => Task.FromResult<IEnumerable<Row>>(row.Children), row => VariableSearch.Matches(text, row.Name), depth)).Select(row => row.Name).ToList();
 
     [Fact]
-    public void FindAll_ReadsTheRowsUnderARow_OnlyAboveTheSearchDepth()
+    public async Task FindAll_ReadsTheRowsUnderARow_OnlyAboveTheSearchDepth()
     {
-        Assert.Empty(Find("[1]", 1));
-        Assert.Equal(["[1]"], Find("[1]", 2));
-        Assert.Empty(Find("deep", 2));
-        Assert.Equal(["deep"], Find("deep", 3));
+        Assert.Empty(await Find("[1]", 1));
+        Assert.Equal(["[1]"], await Find("[1]", 2));
+        Assert.Empty(await Find("deep", 2));
+        Assert.Equal(["deep"], await Find("deep", 3));
     }
 
     [Fact]
-    public void FindAll_GivesTheMatchesInTheOrderTheWindowShowsThem()
+    public async Task FindAll_GivesTheMatchesInTheOrderTheWindowShowsThem()
     {
-        var all = VariableSearch.FindAll(Rows, row => row.Children, row => true, 3).Select(row => row.Name);
+        var all = (await VariableSearch.FindAllAsync(Rows, row => Task.FromResult<IEnumerable<Row>>(row.Children), row => true, 3)).Select(row => row.Name);
         Assert.Equal(["greeting", "numbers", "[0]", "[1]", "deep", "answer"], all);
     }
 
     [Fact]
-    public void FindAll_StopsAfterTheMostRowsOneSearchReads()
+    public async Task FindAll_StopsAfterTheMostRowsOneSearchReads()
     {
         var many = Enumerable.Range(0, VariableSearch.MaxRows + 10).Select(i => new Row("row" + i)).ToArray();
-        var found = VariableSearch.FindAll(many, row => row.Children, row => true, 1);
+        var found = await VariableSearch.FindAllAsync(many, row => Task.FromResult<IEnumerable<Row>>(row.Children), row => true, 1);
         Assert.Equal(VariableSearch.MaxRows, found.Count);
     }
 

@@ -18,6 +18,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Debugger.AddIn.Service.Dap;
 using Debugger.AddIn.Visualizers.GridVisualizer;
 using ICSharpCode.SharpDevelop.Debugging;
@@ -35,7 +36,7 @@ namespace Debugger.AddIn.Visualizers
 			return hasChildren;
 		}
 
-		public IVisualizerCommand CreateVisualizerCommand(string valueName, string typeName, string value, Func<IEnumerable<DapVariableInfo>> getChildren)
+		public IVisualizerCommand CreateVisualizerCommand(string valueName, string typeName, string value, Func<Task<IEnumerable<DapVariableInfo>>> getChildren)
 		{
 			return new GridVisualizerCommand(valueName, typeName, value, getChildren);
 		}
@@ -48,7 +49,7 @@ namespace Debugger.AddIn.Visualizers
 	/// </summary>
 	public class GridVisualizerCommand : ExpressionVisualizerCommand
 	{
-		public GridVisualizerCommand(string valueName, string typeName, string value, Func<IEnumerable<DapVariableInfo>> getChildren)
+		public GridVisualizerCommand(string valueName, string typeName, string value, Func<Task<IEnumerable<DapVariableInfo>>> getChildren)
 			: base(valueName, typeName, value, getChildren)
 		{
 		}

@@ -18,6 +18,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Debugger.AddIn.Service.Dap;
 using Debugger.AddIn.Visualizers.TextVisualizer;
 using ICSharpCode.SharpDevelop.Debugging;
@@ -34,7 +35,7 @@ namespace Debugger.AddIn.Visualizers
 			return trimmed.StartsWith("<", StringComparison.Ordinal);
 		}
 
-		public IVisualizerCommand CreateVisualizerCommand(string valueName, string typeName, string value, Func<IEnumerable<DapVariableInfo>> getChildren)
+		public IVisualizerCommand CreateVisualizerCommand(string valueName, string typeName, string value, Func<Task<IEnumerable<DapVariableInfo>>> getChildren)
 		{
 			return new XmlVisualizerCommand(valueName, typeName, value, getChildren);
 		}
@@ -42,7 +43,7 @@ namespace Debugger.AddIn.Visualizers
 
 	public class XmlVisualizerCommand : ExpressionVisualizerCommand
 	{
-		public XmlVisualizerCommand(string valueName, string typeName, string value, Func<IEnumerable<DapVariableInfo>> getChildren)
+		public XmlVisualizerCommand(string valueName, string typeName, string value, Func<Task<IEnumerable<DapVariableInfo>>> getChildren)
 			: base(valueName, typeName, value, getChildren)
 		{
 		}

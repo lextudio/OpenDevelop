@@ -18,6 +18,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Debugger.AddIn.Service.Dap;
 using Debugger.AddIn.Visualizers.TextVisualizer;
 using ICSharpCode.SharpDevelop.Debugging;
@@ -31,7 +32,7 @@ namespace Debugger.AddIn.Visualizers
 			return !hasChildren && !string.IsNullOrEmpty(value);
 		}
 
-		public IVisualizerCommand CreateVisualizerCommand(string valueName, string typeName, string value, Func<IEnumerable<DapVariableInfo>> getChildren)
+		public IVisualizerCommand CreateVisualizerCommand(string valueName, string typeName, string value, Func<Task<IEnumerable<DapVariableInfo>>> getChildren)
 		{
 			return new TextVisualizerCommand(valueName, typeName, value, getChildren);
 		}
@@ -39,7 +40,7 @@ namespace Debugger.AddIn.Visualizers
 
 	public class TextVisualizerCommand : ExpressionVisualizerCommand
 	{
-		public TextVisualizerCommand(string valueName, string typeName, string value, Func<IEnumerable<DapVariableInfo>> getChildren)
+		public TextVisualizerCommand(string valueName, string typeName, string value, Func<Task<IEnumerable<DapVariableInfo>>> getChildren)
 			: base(valueName, typeName, value, getChildren)
 		{
 		}

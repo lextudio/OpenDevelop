@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Debugger.AddIn.Service.Dap;
 using Debugger.AddIn.Visualizers.GridVisualizer;
 using Xunit;
@@ -11,13 +12,13 @@ public class GridTableTests
     static DapVariableInfo V(string name, string value, int reference = 0) => new() { Name = name, Value = value, Type = "T", VariablesReference = reference };
 
     [Fact]
-    public void Build_GivesARowPerItemAndAColumnPerMember()
+    public async Task Build_GivesARowPerItemAndAColumnPerMember()
     {
         var children = new Dictionary<int, DapVariableInfo[]> {
             [1] = [V("Name", "\"Ada\""), V("Age", "36"), V("Raw View", "", 9)],
             [2] = [V("Name", "\"Linus\""), V("Email", "\"l@x\"")],
         };
-        var table = GridTable.Build([V("[0]", "{Person}", 1), V("[1]", "{Person}", 2), V("Raw View", "", 9)], r => children[r]);
+        var table = await GridTable.BuildAsync([V("[0]", "{Person}", 1), V("[1]", "{Person}", 2), V("Raw View", "", 9)], r => Task.FromResult<IEnumerable<DapVariableInfo>>(children[r]));
 
         Assert.True(table.IsCollection);
         Assert.Equal(["Index", "Name", "Age", "Email"], table.Columns.Select(c => c.Key));
@@ -26,27 +27,27 @@ public class GridTableTests
     }
 
     [Fact]
-    public void Build_ReadsRangesAndResultsInPlace_AndStopsAtTheMostRows()
+    public async Task Build_ReadsRangesAndResultsInPlace_AndStopsAtTheMostRows()
     {
         var children = new Dictionary<int, DapVariableInfo[]> {
             [5] = [V("[0..1]", "", 6), V("[2..2]", "", 7)],
             [6] = [V("[0]", "1"), V("[1]", "3")],
             [7] = [V("[2]", "5")],
         };
-        var table = GridTable.Build([V("Raw View", "", 9), V("Results", "", 5)], r => children[r]);
+        var table = await GridTable.BuildAsync([V("Raw View", "", 9), V("Results", "", 5)], r => Task.FromResult<IEnumerable<DapVariableInfo>>(children[r]));
         Assert.Equal(["Index", "Value"], table.Columns.Select(c => c.Key));
         Assert.Equal(["1", "3", "5"], table.Rows.Select(row => row[1]));
         Assert.False(table.Truncated);
 
-        var cut = GridTable.Build([V("Results", "", 5)], r => children[r], maxRows: 2);
+        var cut = await GridTable.BuildAsync([V("Results", "", 5)], r => Task.FromResult<IEnumerable<DapVariableInfo>>(children[r]), maxRows: 2);
         Assert.Equal(2, cut.Rows.Count);
         Assert.True(cut.Truncated);
     }
 
     [Fact]
-    public void Build_ListsTheMembersOfAValueThatIsNoCollection()
+    public async Task Build_ListsTheMembersOfAValueThatIsNoCollection()
     {
-        var table = GridTable.Build([V("Key", "\"a\""), V("Value", "1")], _ => []);
+        var table = await GridTable.BuildAsync([V("Key", "\"a\""), V("Value", "1")], _ => Task.FromResult<IEnumerable<DapVariableInfo>>([]));
         Assert.False(table.IsCollection);
         Assert.Equal(["Name", "Value", "Type"], table.Columns.Select(c => c.Key));
         Assert.Equal(["Key", "\"a\"", "T"], table.Rows[0]);

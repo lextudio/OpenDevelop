@@ -22,6 +22,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Windows;
+using System.Threading.Tasks;
 using System.Windows.Controls;
 using System.Windows.Data;
 
@@ -38,20 +39,23 @@ namespace Debugger.AddIn.Visualizers.GridVisualizer
 	/// </summary>
 	public partial class GridVisualizerWindow : Window
 	{
-		readonly Func<IEnumerable<DapVariableInfo>> getChildren;
+		readonly Func<Task<IEnumerable<DapVariableInfo>>> getChildren;
 		GridTable table;
 		int sortColumn = -1;
 		bool sortDescending;
 
-		public GridVisualizerWindow(string valueName, Func<IEnumerable<DapVariableInfo>> getChildren)
+		public GridVisualizerWindow(string valueName, Func<Task<IEnumerable<DapVariableInfo>>> getChildren)
 		{
 			InitializeComponent();
 
 			this.Title = valueName;
 			this.getChildren = getChildren;
 
-			Refresh();
+			Reading = ReadAsync();
 		}
+
+		/// <summary>Ends when the rows are there; for tests.</summary>
+		internal Task Reading { get; }
 
 		/// <summary>The table; for tests.</summary>
 		internal GridTable Table => table;
@@ -71,11 +75,10 @@ namespace Debugger.AddIn.Visualizers.GridVisualizer
 		/// <summary>What the bar says about the rows.</summary>
 		internal string Status => status.Text;
 
-		public void Refresh()
+		async Task ReadAsync()
 		{
-			listView.ItemsSource = null;
 			try {
-				table = GridTable.Build(getChildren(), ChildrenOf);
+				table = await GridTable.BuildAsync(await getChildren().ConfigureAwait(true), ChildrenOfAsync).ConfigureAwait(true);
 			} catch (Exception ex) {
 				SD.MessageService.ShowMessage(ex.Message);
 				return;
@@ -95,12 +98,12 @@ namespace Debugger.AddIn.Visualizers.GridVisualizer
 			ShowRows();
 		}
 
-		static IEnumerable<DapVariableInfo> ChildrenOf(int reference)
+		static async Task<IEnumerable<DapVariableInfo>> ChildrenOfAsync(int reference)
 		{
 			var session = WindowsDebugger.CurrentSession;
 			if (session == null || !session.IsPaused)
 				return Enumerable.Empty<DapVariableInfo>();
-			return session.GetVariablesAsync(reference).GetAwaiter().GetResult();
+			return await session.GetVariablesAsync(reference).ConfigureAwait(true);
 		}
 
 		static string Header(GridColumn column) => column.Kind switch {

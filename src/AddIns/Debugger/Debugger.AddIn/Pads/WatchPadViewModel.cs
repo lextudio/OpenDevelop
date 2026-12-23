@@ -46,6 +46,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		readonly Grid panel;
 		readonly ToolBar toolBar;
 		readonly SharpTreeView tree;
+		readonly TreeExpansion expansion = new TreeExpansion();
 
 		public SharpTreeView Tree {
 			get { return tree; }
@@ -120,19 +121,25 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		}
 
 		/// <summary>The watched expressions as "od.debug.pad-snapshot" reports them.</summary>
-		public Task<IEnumerable<object>> GetSnapshotAsync()
-			=> Task.FromResult<IEnumerable<object>>(Items.OfType<SharpTreeNodeAdapter>()
-				.Select(n => (object)new { n.Node.Name, n.Node.Value, n.Node.Type }).ToArray());
+		public async Task<IEnumerable<object>> GetSnapshotAsync()
+		{
+			while (Items.OfType<SharpTreeNodeAdapter>().FirstOrDefault(n => !n.Evaluated.IsCompleted) is { } waiting)
+				await waiting.Evaluated.ConfigureAwait(true);
+			return Items.OfType<SharpTreeNodeAdapter>()
+				.Select(n => (object)new { n.Node.Name, n.Node.Value, n.Node.Type }).ToArray();
+		}
 
-		SharpTreeNodeAdapter MakeNode(string name)
+		SharpTreeNodeAdapter MakeNode(string name, TreeNode previous = null)
 		{
 			AddInLog.Log.Info("Evaluating watch: " + name);
-			TreeNode node = new ValueNode(null, name, name);
+			var node = new ValueNode(null, name, name);
+			if (previous != null)
+				node.ShowMeanwhile(previous);
 			node.CanDelete = true;
 			node.CanSetName = true;
 			node.PropertyChanged += (s, e) => {
 				if (e.PropertyName == "Name") {
-					((ValueNode)node).Refresh();
+					node.Refresh();
 					WindowsDebugger.RefreshPads();
 				}
 			};
@@ -144,15 +151,15 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			var session = WindowsDebugger.CurrentSession;
 			bool browserPaused = ExternalDebugSessions.BrowserFocused && ExternalDebugSessions.Current is IExternalDebugSession { IsPaused: true };
 			if ((session != null && session.IsPaused) || browserPaused) {
-				var expressions = this.Items.OfType<SharpTreeNodeAdapter>()
-					.Select(n => n.Node.Name)
+				var watched = this.Items.OfType<SharpTreeNodeAdapter>()
+					.Select(n => n.Node)
 					.ToList();
-				var expanded = TreeExpansion.Capture(this.Items);
+				expansion.Keep(this.Items);
 				this.Items.Clear();
-				foreach (var expr in expressions) {
-					this.Items.Add(MakeNode(expr));
+				foreach (var node in watched) {
+					this.Items.Add(MakeNode(node.Name, node));
 				}
-				TreeExpansion.Restore(this.Items, expanded);
+				_ = PadRefresh.LogFailureAsync(expansion.RestoreAsync(this.Items), "Watch");
 			}
 		}
 	}

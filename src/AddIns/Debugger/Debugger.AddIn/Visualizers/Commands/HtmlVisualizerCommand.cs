@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using System.Text.RegularExpressions;
 using Debugger.AddIn.Service.Dap;
 using Debugger.AddIn.Visualizers.TextVisualizer;
@@ -16,7 +17,7 @@ namespace Debugger.AddIn.Visualizers
 		public bool IsVisualizerAvailable(string typeName, string value, bool hasChildren)
 			=> !hasChildren && typeName == "string" && IsHtml(CSharpLiteral.Unquote(value));
 
-		public IVisualizerCommand CreateVisualizerCommand(string valueName, string typeName, string value, Func<IEnumerable<DapVariableInfo>> getChildren)
+		public IVisualizerCommand CreateVisualizerCommand(string valueName, string typeName, string value, Func<Task<IEnumerable<DapVariableInfo>>> getChildren)
 			=> new HtmlVisualizerCommand(valueName, typeName, value, getChildren);
 
 		/// <summary>Whether the text begins with an HTML doctype or element, after white space and comments.</summary>
@@ -31,7 +32,7 @@ namespace Debugger.AddIn.Visualizers
 	/// <summary>Shows the HTML's text, from where the page can be opened in the browser: the IDE has no browser of its own.</summary>
 	public class HtmlVisualizerCommand : ExpressionVisualizerCommand
 	{
-		public HtmlVisualizerCommand(string valueName, string typeName, string value, Func<IEnumerable<DapVariableInfo>> getChildren)
+		public HtmlVisualizerCommand(string valueName, string typeName, string value, Func<Task<IEnumerable<DapVariableInfo>>> getChildren)
 			: base(valueName, typeName, value, getChildren)
 		{
 		}

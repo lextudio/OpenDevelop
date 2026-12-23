@@ -18,8 +18,10 @@
 
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 using Debugger.AddIn.TreeModel;
 using ICSharpCode.ILSpyX.TreeView;
+using OpenDevelop.Extensibility;
 
 namespace Debugger.AddIn.Pads.Controls
 {
@@ -31,6 +33,23 @@ namespace Debugger.AddIn.Pads.Controls
 				throw new ArgumentNullException("node");
 			this.Node = node;
 			this.LazyLoading = true;
+			// An expression is known to have members only once it is evaluated.
+			node.PropertyChanged += (_, e) => {
+				if (e.PropertyName == "HasChildren")
+					RaisePropertyChanged(nameof(ShowExpander));
+			};
+		}
+
+		/// <summary>Ends once the node's own value is there.</summary>
+		public Task Evaluated => (Node as ValueNode)?.Evaluated ?? Task.CompletedTask;
+
+		Task loading = Task.CompletedTask;
+
+		/// <summary>Reads the rows under this one, unless they were read, and waits for them.</summary>
+		public Task LoadAsync()
+		{
+			EnsureLazyChildren();
+			return loading;
 		}
 		
 		public TreeNode Node { get; private set; }
@@ -59,8 +78,19 @@ namespace Debugger.AddIn.Pads.Controls
 		
 		protected override void LoadChildren()
 		{
-			if (this.Node.GetChildren != null) {
-				Children.AddRange(this.Node.GetChildren().Select(node => node.ToSharpTreeNode()));
+			loading = LoadChildrenAsync();
+		}
+
+		async Task LoadChildrenAsync()
+		{
+			if (this.Node.GetChildren == null)
+				return;
+			try {
+				var nodes = await this.Node.GetChildren().ConfigureAwait(true);
+				Children.AddRange(nodes.Select(node => node.ToSharpTreeNode()));
+			} catch (Exception ex) {
+				// The program could not give them (it threw, went on or ended): the row stays without.
+				AddInLog.Log.Warn("The members of " + this.Node.Name + " could not be read: " + ex.Message);
 			}
 		}
 	}

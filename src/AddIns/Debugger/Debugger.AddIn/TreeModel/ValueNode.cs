@@ -19,6 +19,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 
 using Debugger.AddIn.Service;
 using Debugger.AddIn.Service.Dap;
@@ -84,7 +85,7 @@ namespace Debugger.AddIn.TreeModel
 			this.evaluateExpression = !string.IsNullOrEmpty(variable.EvaluateName) ? variable.EvaluateName : variable.Name;
 			UpdateContextMenu();
 			if (variablesReference > 0) {
-				this.GetChildren = LoadChildren;
+				this.GetChildren = LoadChildrenAsync;
 			}
 			UpdateVisualizerCommands();
 			this.HasChanged = ValueHistory.IsChangedHere(path, this.Value);
@@ -99,23 +100,54 @@ namespace Debugger.AddIn.TreeModel
 			Refresh();
 		}
 
-		public void Refresh()
+		int evaluation;
+
+		/// <summary>
+		/// Ends with the latest <see cref="Refresh"/>: true when the value (or why there is none) is there, false when the program went on
+		/// first. It never fails.
+		/// </summary>
+		public Task<bool> Evaluated { get; private set; } = Task.FromResult(true);
+
+		/// <summary>Evaluates the expression again; the node shows what it had until the answer is there.</summary>
+		public void Refresh() => Evaluated = EvaluateAsync();
+
+		/// <summary>Shows the value <paramref name="previous"/> has while this node waits for its own.</summary>
+		internal void ShowMeanwhile(TreeNode previous)
 		{
+			if (Evaluated.IsCompleted)
+				return;
+			this.Value = previous.Value;
+			this.Type = previous.Type;
+		}
+
+		async Task<bool> EvaluateAsync()
+		{
+			int version = ++evaluation;
 			if (string.IsNullOrWhiteSpace(evaluateExpression)) {
 				this.Value = string.Empty;
 				this.Type = string.Empty;
 				this.GetChildren = null;
 				this.HasChanged = false;
-				return;
+				return true;
 			}
+
+			var session = WindowsDebugger.CurrentSession;
+			var stackFrame = WindowsDebugger.CurrentStackFrame?.Id;
+			int? stop = WindowsDebugger.Instance?.CurrentStopSequence;
+			bool paused = session is { IsPaused: true };
+			// Another request, or the program has gone on: the answer is about something that is no longer shown.
+			bool IsOutdated() => version != evaluation || !ReferenceEquals(session, WindowsDebugger.CurrentSession) || stop != WindowsDebugger.Instance?.CurrentStopSequence
+				|| stackFrame != WindowsDebugger.CurrentStackFrame?.Id || paused && !session.IsPaused;
 
 			try {
 				if (ExternalDebugSessions.BrowserFocused && ExternalDebugSessions.Current is IExternalDebugSession { IsPaused: true } external
 					&& external is IExternalDebugInspection inspection) {
-					// A paused browser session: evaluate on the selected browser frame (off the UI thread, so the wait cannot deadlock).
+					// A paused browser session: evaluate on the selected browser frame.
 					var frame = ExternalDebugSessions.SelectedFrameId ?? inspection.GetStackFrames().FirstOrDefault()?.Id;
 					var pauseVersion = inspection.PauseVersion;
-					var browserValue = frame == null ? null : System.Threading.Tasks.Task.Run(() => inspection.EvaluateAsync(frame, evaluateExpression, default)).GetAwaiter().GetResult();
+					var browserValue = frame == null ? null : await inspection.EvaluateAsync(frame, evaluateExpression, default).ConfigureAwait(true);
+					if (version != evaluation)
+						return false;
 					// Resumed or replaced while evaluating: the value belongs to a pause that is gone, so show none.
 					bool stale = !ReferenceEquals(ExternalDebugSessions.Current, external) || !external.IsPaused || inspection.PauseVersion != pauseVersion;
 					this.Value = stale ? string.Empty : browserValue?.Value ?? string.Empty;
@@ -128,13 +160,15 @@ namespace Debugger.AddIn.TreeModel
 					// Visualizers read the managed adapter's variables; a browser value has none, and a node refreshed across pauses must not keep old ones.
 					this.VisualizerCommands = new List<IVisualizerCommand>();
 					this.HasChanged = false;
-					return;
+					return true;
 				}
-				var result = WindowsDebugger.EvaluateAsync(evaluateExpression, "watch").GetAwaiter().GetResult();
+				var result = await WindowsDebugger.EvaluateAsync(evaluateExpression, "watch").ConfigureAwait(true);
+				if (IsOutdated())
+					return false;
 				this.Value = result.Value ?? string.Empty;
 				this.Type = result.Type ?? string.Empty;
 				this.variablesReference = result.VariablesReference;
-				this.GetChildren = variablesReference > 0 ? (System.Func<IEnumerable<TreeNode>>)LoadChildren : null;
+				this.GetChildren = variablesReference > 0 ? LoadChildrenAsync : null;
 				this.ErrorMessage = null;
 				this.EvaluationFailed = result.Failed;
 				// The name of a watch can be edited, and its expression with it.
@@ -142,6 +176,8 @@ namespace Debugger.AddIn.TreeModel
 				UpdateContextMenu();
 				UpdateVisualizerCommands();
 			} catch (System.Exception ex) {
+				if (IsOutdated())
+					return false;
 				this.ErrorMessage = ex.Message;
 				this.EvaluationFailed = false;
 				this.HasChanged = false;
@@ -150,6 +186,7 @@ namespace Debugger.AddIn.TreeModel
 				this.GetChildren = null;
 				this.ContextMenuAddInTreeEntry = DebuggerExtension.ErrorNodeMenu.AddInTreePath;
 			}
+			return true;
 		}
 
 		/// <summary>
@@ -163,10 +200,16 @@ namespace Debugger.AddIn.TreeModel
 
 		static readonly Regex AssignableName = new Regex(@"^(?:[\p{L}\p{Nl}_][\p{L}\p{Nl}\p{Nd}\p{Mn}\p{Mc}\p{Pc}]*|\[\d+(?:, ?\d+)*\])$", RegexOptions.CultureInvariant);
 
-		IEnumerable<TreeNode> LoadChildren()
+		async Task<IEnumerable<TreeNode>> LoadChildrenAsync()
 		{
 			int container = variablesReference;
-			return GetChildVariables().Select(v => (TreeNode)new ValueNode(SD.ResourceService.GetImage("Icons.16x16.Field"), v, container, path == null ? null : path + "/" + v.Name));
+			var session = WindowsDebugger.CurrentSession;
+			int? stop = WindowsDebugger.Instance?.CurrentStopSequence;
+			var variables = await GetChildVariablesAsync().ConfigureAwait(true);
+			// The program has gone on: they are nothing to show, nor to compare later values with.
+			if (session is not { IsPaused: true } || !ReferenceEquals(session, WindowsDebugger.CurrentSession) || stop != WindowsDebugger.Instance?.CurrentStopSequence)
+				return Enumerable.Empty<TreeNode>();
+			return variables.Select(v => (TreeNode)new ValueNode(SD.ResourceService.GetImage("Icons.16x16.Field"), v, container, path == null ? null : path + "/" + v.Name)).ToList();
 		}
 
 		/// <summary>Sends a value typed into the value cell to the debuggee and shows what the variable then holds.</summary>
@@ -194,7 +237,7 @@ namespace Debugger.AddIn.TreeModel
 					this.Type = result.Type;
 				}
 				this.variablesReference = result.VariablesReference;
-				this.GetChildren = variablesReference > 0 ? (System.Func<IEnumerable<TreeNode>>)LoadChildren : null;
+				this.GetChildren = variablesReference > 0 ? LoadChildrenAsync : null;
 				UpdateContextMenu();
 				UpdateVisualizerCommands();
 				// Other windows may show the same value, or an expression that reads it.
@@ -239,13 +282,13 @@ namespace Debugger.AddIn.TreeModel
 			WindowsDebugger.RefreshPads();
 		}
 
-		IEnumerable<DapVariableInfo> GetChildVariables()
+		async Task<IEnumerable<DapVariableInfo>> GetChildVariablesAsync()
 		{
 			var session = WindowsDebugger.CurrentSession;
 			if (session == null || variablesReference == 0) {
 				return Enumerable.Empty<DapVariableInfo>();
 			}
-			return session.GetVariablesAsync(variablesReference).GetAwaiter().GetResult();
+			return await session.GetVariablesAsync(variablesReference).ConfigureAwait(true);
 		}
 
 		void UpdateVisualizerCommands()
@@ -253,7 +296,7 @@ namespace Debugger.AddIn.TreeModel
 			bool hasChildren = variablesReference > 0;
 			this.VisualizerCommands = Debugger.AddIn.Visualizers.VisualizerDescriptors.GetAllDescriptors()
 				.Where(d => d.IsVisualizerAvailable(this.Type, this.Value, hasChildren))
-				.Select(d => d.CreateVisualizerCommand(this.Name, this.Type, this.Value, GetChildVariables))
+				.Select(d => d.CreateVisualizerCommand(this.Name, this.Type, this.Value, GetChildVariablesAsync))
 				.ToList();
 		}
 
@@ -278,13 +321,15 @@ namespace Debugger.AddIn.TreeModel
 				? StringParser.Format("${res:MainWindow.Windows.Debug.LocalVariables.Returned}", name.Substring(0, name.Length - suffix.Length)) : name;
 		}
 
-		public static IEnumerable<TreeNode> GetLocalVariables()
+		public static async Task<IReadOnlyList<TreeNode>> GetLocalVariablesAsync()
 		{
 			CheckCanEvaluate();
 
 			var session = WindowsDebugger.CurrentSession;
 			var frame = WindowsDebugger.CurrentStackFrame;
-			var scopes = session.GetScopesAsync(frame.Id).GetAwaiter().GetResult();
+			int? stop = WindowsDebugger.Instance?.CurrentStopSequence;
+			var nodes = new List<TreeNode>();
+			var scopes = await session.GetScopesAsync(frame.Id).ConfigureAwait(true);
 			// What the last step's calls returned comes first, as in Visual Studio.
 			foreach (var scope in scopes.OrderByDescending(s => s.IsReturnValue)) {
 				if (scope.Expensive) {
@@ -292,16 +337,21 @@ namespace Debugger.AddIn.TreeModel
 					// "external methods" style behavior of hiding rarely-useful noise.
 					continue;
 				}
-				var variables = session.GetVariablesAsync(scope.VariablesReference).GetAwaiter().GetResult();
+				var variables = await session.GetVariablesAsync(scope.VariablesReference).ConfigureAwait(true);
+				// The program has gone on, or another frame was chosen: these are not the variables to show, nor to compare later ones with.
+				if (!ReferenceEquals(session, WindowsDebugger.CurrentSession) || !session.IsPaused || stop != WindowsDebugger.Instance?.CurrentStopSequence
+					|| frame.Id != WindowsDebugger.CurrentStackFrame?.Id)
+					return System.Array.Empty<TreeNode>();
 				foreach (var variable in variables) {
 					if (scope.IsReturnValue) {
 						variable.Name = ReturnValueName(variable.Name);
-						yield return new ValueNode(SD.ResourceService.GetImage("Icons.16x16.Method"), variable);
+						nodes.Add(new ValueNode(SD.ResourceService.GetImage("Icons.16x16.Method"), variable));
 						continue;
 					}
-					yield return new ValueNode(SD.ResourceService.GetImage("Icons.16x16.Local"), variable, scope.VariablesReference, variable.Name);
+					nodes.Add(new ValueNode(SD.ResourceService.GetImage("Icons.16x16.Local"), variable, scope.VariablesReference, variable.Name));
 				}
 			}
+			return nodes;
 		}
 	}
 }
