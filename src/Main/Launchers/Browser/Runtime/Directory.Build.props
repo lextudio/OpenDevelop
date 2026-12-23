@@ -1,0 +1,16 @@
+<Project>
+  <!-- Assemblies that take the place of the browser's own, which only throw. They have the same name and version, so that nothing
+       else is compiled again: the page puts them where the runtime's would go. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyVersion>11.0.0.0</AssemblyVersion>
+    <OutputPath>$(MSBuildThisFileDirectory)bin/</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <!-- The types are also in the framework that the compiler refers to (CS0436): those of this project win. Events of a process or a
+         watcher are declared for the callers and never raised (CS0067). -->
+    <NoWarn>$(NoWarn);CS0436;CS0067;CA1416</NoWarn>
+  </PropertyGroup>
+</Project>
