@@ -97,6 +97,9 @@ namespace ICSharpCode.SharpDevelop.Sda
 			
 			startup.StartCoreServices(propertyService);
 
+			// Before MSBuild is set up below: the platform may bring the .NET SDK (BundledDotNetSdk).
+			properties.RegisterServices?.Invoke(SD.Services);
+
 			// MUST run here: before startup.RunInitialization() below (which runs every addin's
 			// Autostart command - Git, Package Management, etc - any of which could touch project
 			// loading), but after StartCoreServices so PropertyService (which DotNetSdkService reads)
@@ -218,8 +221,6 @@ namespace ICSharpCode.SharpDevelop.Sda
 			if (SD.Services.GetService(typeof(IFontService)) == null) {
 				SD.Services.AddService(typeof(IFontService), new FontService());
 			}
-
-			properties.RegisterServices?.Invoke(SD.Services);
 
 			LoggingService.Info("Looking for AddIns...");
 			ICSharpCode.Core.StartupProgress.Report("Looking for add-ins\u2026");

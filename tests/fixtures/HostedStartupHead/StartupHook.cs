@@ -18,6 +18,7 @@ internal static class StartupHook
     static void Run()
     {
         bool registered = false;
+        Environment.SetEnvironmentVariable("MSBuildToolsPath", null); // the IDE sets it when it has chosen its .NET SDK
         var start = HostedStartup.Create(new HostedStartupOptions
         {
             ApplicationRootPath = Environment.GetEnvironmentVariable("HEAD_ROOT")!,
@@ -28,6 +29,7 @@ internal static class StartupHook
                 registered = true;
                 services.AddService(typeof(HeadService), new HeadService());
                 Console.WriteLine("head: add-ins before the services: " + ICSharpCode.SharpDevelop.SD.AddInTree.AddIns.Count);
+                Console.WriteLine("head: SDK chosen before the services: " + (Environment.GetEnvironmentVariable("MSBuildToolsPath") != null));
             },
         });
         start.Application.Startup += (_, _) =>

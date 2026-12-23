@@ -28,6 +28,7 @@ public class HostedStartupTests
                 ["HEAD_FILE"] = file,
             });
             Assert.Contains("head: add-ins before the services: 0", ide.Output);
+            Assert.Contains("head: SDK chosen before the services: False", ide.Output); // so that a head can bring it
             Assert.Contains("head: core started, services registered: True", ide.Output);
             Assert.Contains("head: workbench shown, ends with OnMainWindowClose", ide.Output);
 
