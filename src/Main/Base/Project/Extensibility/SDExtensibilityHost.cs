@@ -1217,7 +1217,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		public Task SetCommandStateAsync(string commandType, CommandState state, bool? value, CancellationToken cancellationToken)
 		{
-			ExtensionCommandStates.Set(commandType, state, value);
+			// Commands report whenever something they depend on changes, mostly the state they already have.
+			if (!ExtensionCommandStates.Set(commandType, state, value))
+				return Task.CompletedTask;
 			return SD.MainThread.InvokeAsync(() => ExtensionCommandStates.RaiseChanged(commandType), System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
 		}
 

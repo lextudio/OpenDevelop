@@ -22,15 +22,24 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public static bool? Get(string commandType, CommandState state)
 			=> values.TryGetValue((commandType, state), out bool value) ? value : null;
 
-		/// <summary>Records a state; null removes it. Call <see cref="RaiseChanged"/> afterwards, on the main thread.</summary>
-		public static void Set(string commandType, CommandState state, bool? value)
+		/// <summary>
+		/// Records a state; null removes it. True asks the caller to call <see cref="RaiseChanged"/> afterwards, on the main
+		/// thread; false means that nothing changed. <see cref="CommandState.Checked"/> always gives true: a check box has
+		/// already changed its own mark when it was clicked, and a <see cref="MainThreadToggleCommand"/> may have another
+		/// state for each owner, so the same value can still be news.
+		/// </summary>
+		public static bool Set(string commandType, CommandState state, bool? value)
 		{
 			if (commandType == null)
 				throw new ArgumentNullException(nameof(commandType));
-			if (value is bool set)
-				values[(commandType, state)] = set;
-			else
-				values.TryRemove((commandType, state), out _);
+			lock (values) {
+				bool changed = Get(commandType, state) != value;
+				if (value is bool set)
+					values[(commandType, state)] = set;
+				else
+					values.TryRemove((commandType, state), out _);
+				return changed || state == CommandState.Checked;
+			}
 		}
 
 		/// <summary>
