@@ -1,0 +1,12 @@
+<Project>
+  <!-- Imported before Microsoft.Common.props of every project (the packed SDK's Current/Imports/Microsoft.Common.props/ImportBefore). -->
+  <!-- The first UsingTask of a name wins: the compilers without a process. -->
+  <UsingTask TaskName="Csc" AssemblyFile="$(MSBuildExtensionsPath)Roslyn/InProcessCsc.dll" />
+  <UsingTask TaskName="Microsoft.CodeAnalysis.BuildTasks.Csc" AssemblyFile="$(MSBuildExtensionsPath)Roslyn/InProcessCsc.dll" />
+  <UsingTask TaskName="Vbc" AssemblyFile="$(MSBuildExtensionsPath)Roslyn/InProcessCsc.dll" />
+  <UsingTask TaskName="Microsoft.CodeAnalysis.BuildTasks.Vbc" AssemblyFile="$(MSBuildExtensionsPath)Roslyn/InProcessCsc.dll" />
+  <PropertyGroup>
+    <UseSharedCompilation>false</UseSharedCompilation>
+    <UseAppHost>false</UseAppHost>
+  </PropertyGroup>
+</Project>

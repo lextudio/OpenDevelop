@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The launcher's half that uses the IDE's own assemblies. It is a file beside them on the device and not part of the package. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>OpenDevelop.Launchers.Android.Ide</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- The IDE's files as Shared/stage_ide.py collects them. -->
+    <IdeFolder Condition="'$(IdeFolder)' == ''">$(MSBuildThisFileDirectory)../../../../../artifacts/android/ide/</IdeFolder>
+    <NoWarn>$(NoWarn);MSB3277;CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(IdeFolder)PresentationFramework.dll;$(IdeFolder)PresentationCore.dll;$(IdeFolder)WindowsBase.dll;$(IdeFolder)System.Xaml.dll" Private="false" />
+    <Reference Include="$(IdeFolder)OpenDevelop.dll;$(IdeFolder)ICSharpCode.*.dll;$(IdeFolder)Nerdbank.Streams.dll" Private="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The Terminal add-in's copy is loaded; only the tablet's libraries, which it does not have, come from here. -->
+    <PackageReference Include="LibGhostty.Net" ExcludeAssets="runtime;native;build;buildTransitive" GeneratePathProperty="true" />
+    <None Include="$(PkgLibGhostty_Net)/runtimes/android-arm64/native/*.so" LinkBase="runtimes/android-arm64/native" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="CheckIdeFolder" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(IdeFolder)OpenDevelop.dll')" Text="$(IdeFolder) has no IDE. Build the launcher with build.sh." />
+  </Target>
+</Project>

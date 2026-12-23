@@ -1,0 +1,40 @@
+<Project>
+  <!--
+    Precompiles WPF. The Android SDK does it only for a trimmed package, and an IDE that loads its add-ins from files cannot be trimmed;
+    compiling WPF at each start kept the UI thread busy for seconds. The item lists with an underscore are the Android SDK's own.
+  -->
+  <PropertyGroup>
+    <CrossgenPackage>microsoft.netcore.app.crossgen2.$(NETCoreSdkPortableRuntimeIdentifier)</CrossgenPackage>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageDownload Include="$(CrossgenPackage)" Version="[$(BundledNETCoreAppPackageVersion)]" />
+  </ItemGroup>
+  <Target Name="CollectWpfToPrecompile" AfterTargets="_GenerateJavaStubs">
+    <PropertyGroup>
+      <Crossgen>$([MSBuild]::EnsureTrailingSlash($(NuGetPackageRoot)))$(CrossgenPackage)/$(BundledNETCoreAppPackageVersion)/tools/crossgen2</Crossgen>
+      <PrecompiledFolder>$(IntermediateOutputPath)precompiled/</PrecompiledFolder>
+    </PropertyGroup>
+    <ItemGroup>
+      <WpfIL Include="@(_ShrunkUserAssemblies)" Condition="'%(Extension)' == '.dll' and $([System.Text.RegularExpressions.Regex]::IsMatch('%(Filename)', '^(Presentation|WindowsBase|System\.Xaml|OpenAvalon\.|ReachFramework|UIAutomation|Silk\.NET\.(Core|WebGPU|Maths))'))" />
+    </ItemGroup>
+    <Error Condition="'@(WpfIL)' == ''" Text="No WPF assembly was found to precompile: the Android SDK has changed its item lists." />
+    <MakeDir Directories="$(PrecompiledFolder)" />
+  </Target>
+  <Target Name="PrecompileWpf" AfterTargets="CollectWpfToPrecompile" Inputs="@(WpfIL)" Outputs="$(PrecompiledFolder)%(Filename)%(Extension)">
+    <Exec Command="&quot;$(Crossgen)&quot; &quot;%(WpfIL.FullPath)&quot; -o &quot;$(PrecompiledFolder)%(WpfIL.Filename)%(WpfIL.Extension)&quot; --targetos:android --targetarch:arm64 -O -r &quot;%(WpfIL.RootDir)%(WpfIL.Directory)*.dll&quot;" StandardOutputImportance="low" />
+  </Target>
+  <Target Name="UsePrecompiledWpf" AfterTargets="PrecompileWpf">
+    <ItemGroup>
+      <Precompiled Include="@(WpfIL->'$(PrecompiledFolder)%(Filename)%(Extension)')" />
+      <!-- All the lists: the package also records each assembly's size. -->
+      <_ResolvedAssemblies Remove="@(WpfIL)" />
+      <_ResolvedAssemblies Include="@(Precompiled)" />
+      <_ResolvedUserAssemblies Remove="@(WpfIL)" />
+      <_ResolvedUserAssemblies Include="@(Precompiled)" />
+      <_ShrunkAssemblies Remove="@(WpfIL)" />
+      <_ShrunkAssemblies Include="@(Precompiled)" />
+      <_ShrunkUserAssemblies Remove="@(WpfIL)" />
+      <_ShrunkUserAssemblies Include="@(Precompiled)" />
+    </ItemGroup>
+  </Target>
+</Project>

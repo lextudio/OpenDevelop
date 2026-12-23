@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Starts the IDE's WPF design host, whose assembly is used as the desktop build made it. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>OpenDevelop.Launchers.Android.DesignHost</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <HostFolder Condition="'$(HostFolder)' == ''">$(MSBuildThisFileDirectory)../../../../../AddIns/DisplayBindings/WpfDesign/Host/</HostFolder>
+    <NoWarn>$(NoWarn);MSB3277;CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- ProGPU.*: leftovers of an older package version in a folder that was built more than once. -->
+    <Reference Include="$(HostFolder)*.dll" Exclude="$(HostFolder)ProGPU.*.dll" Private="false" />
+  </ItemGroup>
+</Project>

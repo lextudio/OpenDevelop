@@ -1,0 +1,74 @@
+#!/bin/sh
+# Builds the Android launcher and collects the IDE's files, from the last desktop build (./build.ps1), into artifacts/android:
+#   OpenDevelop.apk  the package
+#   files/           what run.sh puts into the application's folder: ide/, dotnet/ and OpenDevelop.Android.Ide.dll
+# Needs the Android workload of the .NET SDK, the Android SDK with an NDK (ANDROID_HOME), a JDK (JAVA_HOME) and Python 3.
+#
+#   ./build.sh [--no-sdk]     --no-sdk: without the packed .NET SDK; the IDE then cannot build or show the WPF designer
+#   IDE_SOURCE=<folder>       another checkout whose desktop build is used
+set -eu
+cd "$(dirname "$0")"
+launchers=$(cd .. && pwd)
+repository=$(cd ../../../.. && pwd)
+ide_source=${IDE_SOURCE:-$repository}
+output=$repository/artifacts/android
+files=$output/files
+dotnet=${DOTNET:-dotnet}
+export NUGET_PACKAGES="${NUGET_PACKAGES:-$repository/artifacts/nuget-packages}"
+
+with_sdk=true
+for argument; do
+	case $argument in
+		--no-sdk) with_sdk=false ;;
+		*) echo "Unknown argument $argument" >&2; exit 1 ;;
+	esac
+done
+
+android_sdk=${ANDROID_HOME:-$HOME/Library/Android/sdk}
+clang=$(find "$android_sdk/ndk" -path '*/bin/aarch64-linux-android30-clang' 2>/dev/null | sort | tail -1)
+[ -n "$clang" ] || { echo "No NDK with an Android 30 compiler in $android_sdk; set ANDROID_HOME." >&2; exit 1; }
+
+build() {
+	"$dotnet" build "$@" -c Release -v:q -nologo "-clp:ErrorsOnly;NoSummary"
+}
+
+echo "The program that stands for dotnet"
+mkdir -p obj/native/arm64-v8a
+# 16384: devices with pages of 16 KB refuse anything smaller.
+"$clang" -O2 -s -Wall -Wextra -fPIE -pie -Wl,-z,max-page-size=16384 -o obj/native/arm64-v8a/libdotnet.so Native/dotnet.c
+
+echo "The IDE's files"
+# Chat is an extension with a process of its own and runs other programs.
+python3 "$launchers/Shared/stage_ide.py" "$ide_source" "$files/ide" --without AddIns/Misc/Chat
+built=$ide_source/src/Main/SharpDevelop/bin/Debug/net11.0-windows
+# The C# host, which runs in the IDE's process here, and the one library of it that the IDE does not have.
+mkdir -p "$files/ide/RoslynHost"
+cp "$built/RoslynHost/ICSharpCode.Roslyn.Host.dll" "$files/ide/RoslynHost/"
+cp "$built/RoslynHost/ICSharpCode.Designer.Server.dll" "$files/ide/"
+build Ide/OpenDevelop.Android.Ide.csproj "-p:IdeFolder=$files/ide/"
+cp Ide/bin/Release/net11.0/OpenDevelop.Android.Ide.dll "$files/"
+# The terminal's libraries for the tablet.
+cp -R Ide/bin/Release/net11.0/runtimes "$files/ide/AddIns/Misc/Terminal/"
+
+if $with_sdk; then
+	echo "The packed .NET SDK"
+	build "$launchers/Shared/InProcessCsc/InProcessCsc.csproj"
+	"$dotnet" restore Sdk/WpfPackages.csproj -v:q -nologo
+	version=$("$dotnet" --version)
+	sdks=$("$dotnet" --list-sdks | sed -n "s/^$version \[\(.*\)\]\$/\1/p")
+	openavalon=$(sed -n 's/.*"OpenAvalon.Sdk": "\([^"]*\)".*/\1/p' "$repository/global.json")
+	python3 pack_sdk.py "$files/dotnet" "$(dirname "$sdks")" "$version" "$launchers/Shared/InProcessCsc/bin/Release/net11.0/InProcessCsc.dll" Sdk/obj/project.assets.json "$openavalon"
+
+	echo "The WPF design host"
+	design=$ide_source/AddIns/DisplayBindings/WpfDesign/Host
+	build DesignHost/OpenDevelop.Android.DesignHost.csproj "-p:HostFolder=$design/"
+	python3 stage_design_host.py "$design" "$files/ide/AddIns/DisplayBindings/WpfDesign/Host"
+	cp DesignHost/bin/Release/net11.0/OpenDevelop.Android.DesignHost.dll "$files/ide/AddIns/DisplayBindings/WpfDesign/Host/"
+else
+	rm -rf "$files/dotnet"
+fi
+
+echo "The package"
+build OpenDevelop.Android.csproj -f net11.0-android "-p:AndroidSdkDirectory=$android_sdk" ${JAVA_HOME:+"-p:JavaSdkDirectory=$JAVA_HOME"}
+cp bin/Release/net11.0-android/android-arm64/com.lextudio.opendevelop-Signed.apk "$output/OpenDevelop.apk"
+du -sh "$output/OpenDevelop.apk" "$files"/*

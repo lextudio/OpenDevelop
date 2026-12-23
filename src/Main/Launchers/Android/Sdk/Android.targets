@@ -1,0 +1,10 @@
+<Project>
+  <!-- Imported before Microsoft.Common.targets (Current/Microsoft.Common.targets/ImportBefore). What MSBuild would look up among installed
+       Windows SDKs; without a "program files" folder the search throws. -->
+  <PropertyGroup Condition="'$(TargetPlatformIdentifier)' == 'Windows'">
+    <TargetPlatformVersion Condition="'$(TargetPlatformVersion)' == ''">7.0</TargetPlatformVersion>
+    <TargetPlatformSdkPath Condition="'$(TargetPlatformSdkPath)' == ''">$(MSBuildExtensionsPath)no-windows-sdk/</TargetPlatformSdkPath>
+    <TargetPlatformMoniker>Windows,Version=$(TargetPlatformVersion)</TargetPlatformMoniker>
+    <TargetPlatformDisplayName>Windows $(TargetPlatformVersion)</TargetPlatformDisplayName>
+  </PropertyGroup>
+</Project>
