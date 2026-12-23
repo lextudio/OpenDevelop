@@ -511,7 +511,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					var link = new System.Windows.Documents.Hyperlink(new System.Windows.Documents.Run("Learn more")) { NavigateUri = helpUri, ToolTip = helpUri.ToString() };
 					link.RequestNavigate += (_, e) => {
 						try {
-							System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(e.Uri.ToString()) { UseShellExecute = true })?.Dispose();
+							ShellOpener.Current.OpenLink(e.Uri.ToString());
 						} catch (Exception ex) when (ex is System.ComponentModel.Win32Exception || ex is InvalidOperationException) {
 							warn?.Invoke(ex.Message);
 						}

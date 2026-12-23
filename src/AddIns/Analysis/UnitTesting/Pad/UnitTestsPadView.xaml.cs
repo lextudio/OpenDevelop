@@ -1,9 +1,9 @@
 using System;
-using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using ICSharpCode.Core;
 using OpenDevelop.Extensibility;
+using ICSharpCode.SharpDevelop;
 
 namespace ICSharpCode.UnitTesting
 {
@@ -18,7 +18,7 @@ namespace ICSharpCode.UnitTesting
 		void VsTestHelpClick(object sender, RoutedEventArgs e)
 		{
 			try {
-				Process.Start(new ProcessStartInfo(VsTestNotice.HelpUrl) { UseShellExecute = true })?.Dispose();
+				ShellOpener.Current.OpenLink(VsTestNotice.HelpUrl);
 			} catch (Exception ex) {
 				AddInLog.Log.Warn("Could not open " + VsTestNotice.HelpUrl, ex);
 			}

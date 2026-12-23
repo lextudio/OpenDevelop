@@ -390,8 +390,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 								"${res:Updates.StatusBar.UpdateAvailable}",
 								highlighted: true,
 								actionText: "${res:Updates.StatusBar.Download}",
-								action: () => System.Diagnostics.Process.Start(
-									new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true })));
+								action: () => ShellOpener.Current.OpenLink(url)));
 					}
 				} catch (Exception ex) {
 					LoggingService.Warn("Update check failed: " + ex.Message);

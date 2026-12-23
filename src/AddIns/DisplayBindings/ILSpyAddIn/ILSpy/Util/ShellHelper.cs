@@ -46,7 +46,7 @@ namespace ICSharpCode.ILSpy.Util
 		{
 			try
 			{
-				Process.Start(new ProcessStartInfo { FileName = folderPath, UseShellExecute = true });
+				ICSharpCode.SharpDevelop.ShellOpener.Current.OpenFolder(folderPath);
 			}
 			catch (Exception)
 			{
@@ -89,6 +89,12 @@ namespace ICSharpCode.ILSpy.Util
 				string folder = group.Key;
 				if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder))
 					continue;
+
+				if (ICSharpCode.SharpDevelop.ShellOpener.Registered != null)
+				{
+					OpenFolder(folder);
+					continue;
+				}
 
 				IntPtr folderPidl = IntPtr.Zero;
 

@@ -1,6 +1,5 @@
 #nullable enable
 using System;
-using System.Diagnostics;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -294,7 +293,7 @@ public static class MarkdownRenderer
 	static void OnRequestNavigate(object sender, RequestNavigateEventArgs e)
 	{
 		try {
-			Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true });
+			ShellOpener.Current.OpenLink(e.Uri.AbsoluteUri);
 		} catch (Exception) {
 			// A malformed or unsupported link must not break the transcript.
 		}

@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 
@@ -74,7 +73,7 @@ namespace OpenDevelop.Terminal
 				LastOpen = TerminalWorkspace.OpenAtAsync(hit.Target, Math.Max(1, hit.Candidate.Line), Math.Max(1, hit.Candidate.Column));
 				LastOpen.FireAndForget();
 			} else if (launchUrls) {
-				Process.Start(new ProcessStartInfo(hit.Target) { UseShellExecute = true });
+				ShellOpener.Current.OpenLink(hit.Target);
 			}
 		}
 	}

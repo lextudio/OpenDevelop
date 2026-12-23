@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics;
 using System.Windows;
 
 using ICSharpCode.Core;
@@ -63,7 +62,7 @@ namespace ICSharpCode.SharpDevelop.Commands
 					"${res:Updates.StatusBar.UpdateAvailable}",
 					highlighted: true,
 					actionText: "${res:Updates.StatusBar.Download}",
-					action: () => Process.Start(new ProcessStartInfo(downloadUrl) { UseShellExecute = true }));
+					action: () => ShellOpener.Current.OpenLink(downloadUrl));
 			} else {
 				SD.StatusBar.SetMessage("${res:Updates.StatusBar.LatestVersion}");
 			}

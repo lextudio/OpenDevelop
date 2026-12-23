@@ -1662,6 +1662,10 @@ namespace ICSharpCode.SharpDevelop.Services
 					StartupRun.Track(starter.Start(CreateProgramStart(start)));
 					return;
 				}
+				if (start.UseShellExecute && ShellOpener.Registered is { } opener && Uri.TryCreate(start.FileName, UriKind.Absolute, out var url) && !url.IsFile) {
+					opener.OpenLink(start.FileName);
+					return;
+				}
 				LastProcessStartedWithoutDebugging = Process.Start(start);
 				StartupRun.Track(LastProcessStartedWithoutDebugging);
 			} catch (Exception ex) when (ex is System.ComponentModel.Win32Exception || ex is InvalidOperationException || ex is FileNotFoundException) {

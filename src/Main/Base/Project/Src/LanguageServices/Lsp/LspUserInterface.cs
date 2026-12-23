@@ -28,7 +28,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 		{
 			try {
 				if (Uri.TryCreate(fileNameOrUri, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https") {
-					System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true })?.Dispose();
+					ShellOpener.Current.OpenLink(uri.AbsoluteUri);
 					return true;
 				}
 				if (external || !File.Exists(fileNameOrUri))

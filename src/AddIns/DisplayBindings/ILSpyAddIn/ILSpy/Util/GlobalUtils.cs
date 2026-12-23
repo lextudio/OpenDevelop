@@ -27,7 +27,7 @@ namespace ICSharpCode.ILSpy.Util
 		{
 			try
 			{
-				Process.Start(new ProcessStartInfo { FileName = link, UseShellExecute = true });
+				ICSharpCode.SharpDevelop.ShellOpener.Current.OpenLink(link);
 			}
 			catch (Exception)
 			{

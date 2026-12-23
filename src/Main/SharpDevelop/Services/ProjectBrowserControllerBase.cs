@@ -871,7 +871,8 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
 
         try
         {
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            // Windows asks which program to use; the other systems open the file in the one they have for it.
+            if (ShellOpener.Registered is null && RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
             {
                 Process.Start(new ProcessStartInfo
                 {
@@ -882,11 +883,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             }
             else
             {
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = target.FullPath,
-                    UseShellExecute = true
-                });
+                ShellOpener.Current.OpenFile(target.FullPath);
             }
         }
         catch (Exception ex)
@@ -924,6 +921,12 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
 
         try
         {
+            if (ShellOpener.Registered is { } opener)
+            {
+                opener.OpenFolder(directory);
+                return;
+            }
+
             Process.Start(new ProcessStartInfo
             {
                 FileName = "explorer.exe",

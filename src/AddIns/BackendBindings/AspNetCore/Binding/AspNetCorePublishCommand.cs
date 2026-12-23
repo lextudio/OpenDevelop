@@ -52,7 +52,7 @@ namespace ICSharpCode.AspNetCore.AddIn
 				if (exitCode == 0) {
 					var output = AspNetCorePublishCommand.GetOutputDirectory(project.Path, profile.Profile);
 					Directory.CreateDirectory(output);
-					System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(output) { UseShellExecute = true });
+					ShellOpener.Current.OpenFolder(output);
 				} else {
 					await shell.ShowPromptAsync("dotnet publish exited with code " + exitCode + ". See Build output for details.", PromptOptions.ErrorConfirm, cancellationToken);
 				}

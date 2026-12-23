@@ -14,7 +14,7 @@ namespace ICSharpCode.SharpDevelop.Commands
 
 		/// <summary>Opens a web address in the system browser. Replaceable so tests need not start one.</summary>
 		public static Action<string> WebLauncher { get; set; } =
-			url => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+			url => ShellOpener.Current.OpenLink(url);
 
 		public LinkCommand(string site)
 		{

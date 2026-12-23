@@ -381,7 +381,7 @@ namespace ICSharpCode.AspNetCore.AddIn
 				try
 				{
 					using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false);
-					Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+					ShellOpener.Current.OpenLink(url);
 					return;
 				}
 				catch (HttpRequestException) { }

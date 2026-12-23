@@ -598,7 +598,7 @@ internal sealed class ViewInBrowserProjectBrowserCommand : ProjectBrowserCommand
             return;
         }
 
-        Process.Start(new ProcessStartInfo { FileName = node.FullPath, UseShellExecute = true });
+        ShellOpener.Current.OpenFile(node.FullPath);
     }
 }
 

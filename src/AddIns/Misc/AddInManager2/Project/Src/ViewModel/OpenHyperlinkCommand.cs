@@ -17,8 +17,8 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
-using System.Diagnostics;
 using System.Windows.Input;
+using ICSharpCode.SharpDevelop;
 
 namespace ICSharpCode.AddInManager2.ViewModel
 {
@@ -56,8 +56,10 @@ namespace ICSharpCode.AddInManager2.ViewModel
 		{
 			try
 			{
-				// .NET starts only executables unless the shell is asked to open the address or document.
-				Process.Start(new ProcessStartInfo(fileName) { UseShellExecute = true })?.Dispose();
+				if (Uri.TryCreate(fileName, UriKind.Absolute, out Uri uri) && !uri.IsFile)
+					ShellOpener.Current.OpenLink(fileName);
+				else
+					ShellOpener.Current.OpenFile(fileName);
 			}
 			catch (Exception)
 			{
