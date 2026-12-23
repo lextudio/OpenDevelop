@@ -1,0 +1,269 @@
+// `dotnet` in workers, for Dotnet.cs. One worker runs MSBuild, one command after the other; every program and the debugger get a worker of
+// their own. A worker has a file system of its own, so what changed goes along with each run and comes back at its end.
+import { deleteFile, fs, modified, stampOf, walk, writeFile } from './filesystem.js';
+
+/** What a worker sends, and what the IDE gets; RunMessage in DotnetRun.cs has the others. */
+const Ready = 0, ErrorText = 2, Exit = 3;
+/** Every build leaves a thread or two behind, and a worker has 64. */
+const RunsOfAWorker = 20;
+
+let sdk = null;
+/** The IDE's own files, which no build needs: path -> stamp. */
+const baseline = new Map();
+let listen = null;
+
+/** Takes what changed since `known` (path -> stamp) was brought up to date: [path, bytes or null, time]. */
+function takeChanges(known) {
+	const changes = [], seen = new Set();
+	walk((path, node) => {
+		seen.add(path);
+		const stamp = stampOf(node);
+		if (known.get(path) === stamp)
+			return;
+		known.set(path, stamp);
+		changes.push([path, fs().readFile(path), modified(node)]);
+	});
+	for (const path of [...known.keys()]) {
+		if (!seen.has(path)) {
+			known.delete(path);
+			changes.push([path, null]);
+		}
+	}
+	return changes;
+}
+
+function applyChanges(changes, known) {
+	for (const [path, bytes, time] of changes) {
+		if (bytes) {
+			known.set(path, writeFile(path, bytes, time));
+		} else {
+			deleteFile(path);
+			known.delete(path);
+		}
+	}
+}
+
+/** Sends a run with the files it needs. The copies move to the worker. */
+function postRun(worker, run, known) {
+	const files = takeChanges(known);
+	worker.postMessage({ ...run, files }, files.filter(([, bytes]) => bytes).map(([, bytes]) => bytes.buffer));
+}
+
+// ---- MSBuild
+
+const queue = [];
+/** The worker, what it knows, and its number of runs. */
+let msbuild = null;
+/** The run that the worker does now. */
+let current = null;
+
+function startMSBuild() {
+	const started = msbuild = { worker: new Worker('build/worker.js?shared', { type: 'module', name: 'MSBuild' }), known: new Map(baseline), isReady: false, runs: 0 };
+	started.worker.postMessage({ sdk });
+	started.worker.onerror = e => {
+		console.error('[MSBuild] ' + (e.message ?? 'did not load'));
+		if (msbuild === started) {
+			stopMSBuild();
+			endCurrent(1);
+		}
+	};
+	started.worker.onmessage = ({ data }) => {
+		if (msbuild === started)
+			receiveFromMSBuild(data);
+	};
+}
+
+function receiveFromMSBuild(message) {
+	if (typeof message === 'string') {
+		console.log(message);
+	} else if (message.kind === 'ended') {
+		restartMSBuild(message.text);
+	} else if (message.kind === Ready) {
+		msbuild.isReady = true;
+		startNext();
+	} else if (message.kind === Exit) {
+		applyChanges(message.files, msbuild.known);
+		endCurrent(+message.text);
+	} else {
+		listen(message.id, message.kind, message.text);
+	}
+}
+
+/** The worker's .NET itself failed, which the interpreter does now and then. Nothing of the run has reached the page, so it can run again, once. */
+function restartMSBuild(reason) {
+	console.error('[MSBuild] the runtime ended: ' + reason);
+	stopMSBuild();
+	if (current && !current.isSecondTry) {
+		listen(current.id, 1, "(MSBuild's worker ended, and the build starts again.)\n");
+		queue.unshift({ ...current, isSecondTry: true });
+		current = null;
+		startNext();
+	} else {
+		if (current)
+			listen(current.id, ErrorText, `MSBuild's worker ended: ${reason}\n`);
+		endCurrent(1);
+	}
+}
+
+function endCurrent(code) {
+	const ended = current;
+	current = null;
+	if (msbuild && ++msbuild.runs >= RunsOfAWorker)
+		stopMSBuild();
+	if (ended)
+		listen(ended.id, Exit, String(code));
+	startNext();
+}
+
+function stopMSBuild() {
+	msbuild?.worker.terminate();
+	msbuild = null;
+}
+
+function startNext() {
+	if (current || queue.length === 0)
+		return;
+	if (!msbuild)
+		startMSBuild();
+	if (!msbuild.isReady)
+		return; // It asks again when it is.
+	current = queue.shift();
+	postRun(msbuild.worker, current, msbuild.known);
+}
+
+// ---- Programs and the debugger
+
+/** id -> the program */
+const programs = new Map();
+
+function startProgram(id, name, folder, args, env) {
+	const isDebugger = args[0].endsWith('/SharpDbg.Cli.dll'); // It is part of the worker.
+	if (baseline.has(args[0]) && !isDebugger)
+		return false; // A tool of the IDE's own.
+	const program = {
+		worker: new Worker('build/worker.js?program', { type: 'module', name }),
+		known: new Map(baseline),
+		isReady: false,
+		/** Messages of the debugger that came before it was ready. */
+		early: [],
+		/** The IDE's own buttons stop the debugger. */
+		sign: isDebugger ? null : showRunning(name, () => {
+			listen(id, ErrorText, '\nStopped.\n');
+			endProgram(id, 137);
+		}),
+	};
+	programs.set(id, program);
+	program.worker.onerror = e => {
+		listen(id, ErrorText, (e.message ?? 'The worker did not load') + '\n');
+		endProgram(id, 1);
+	};
+	program.worker.onmessage = ({ data }) => {
+		if (!programs.has(id))
+			return;
+		if (typeof data === 'string') {
+			console.log(data.replace('[MSBuild]', `[${name}]`));
+		} else if (data.kind === 'ended') {
+			listen(id, ErrorText, `The runtime ended: ${data.text}\n`);
+			endProgram(id, 134);
+		} else if (data.kind === Ready) {
+			postRun(program.worker, { id, folder, args, env }, program.known);
+			program.isReady = true;
+			for (const message of program.early.splice(0))
+				program.worker.postMessage({ debug: message });
+		} else if (data.kind === Exit) {
+			applyChanges(data.files, program.known);
+			endProgram(id, data.text);
+		} else {
+			listen(id, data.kind, data.text);
+		}
+	};
+	return true;
+}
+
+/** Without a code the IDE learns nothing. */
+function endProgram(id, code) {
+	const program = programs.get(id);
+	if (!program)
+		return;
+	programs.delete(id);
+	program.worker.terminate();
+	program.sign?.remove();
+	if (code !== undefined)
+		listen(id, Exit, String(code));
+}
+
+/** A program has no window that could be closed: a small sign offers to stop it. */
+function showRunning(name, stop) {
+	let list = document.getElementById('programs');
+	if (!list) {
+		list = document.createElement('div');
+		list.id = 'programs';
+		document.body.append(list);
+	}
+	const sign = document.createElement('div'), button = document.createElement('button');
+	button.textContent = 'Stop';
+	button.onclick = stop;
+	sign.append(`${name} is running `, button);
+	list.append(sign);
+	return sign;
+}
+
+export const build = {
+	/** Once, when the archives are unpacked and nothing else. The worker starts now, so that the first build finds it ready. */
+	prepare(sharedSdk, ideFolder) {
+		sdk = sharedSdk;
+		walk((path, node) => {
+			if (!path.startsWith(ideFolder + '/samples/'))
+				baseline.set(path, stampOf(node));
+		});
+		startMSBuild();
+	},
+
+	listen(receive) {
+		listen = receive;
+	},
+
+	run(id, folder, args, env) {
+		if (args[0] === 'tool') {
+			// Asked for with every request of an F# editor: not worth waking the worker.
+			setTimeout(() => {
+				listen(id, ErrorText, 'dotnet tool: not available in a browser\n');
+				listen(id, Exit, '1');
+			});
+			return;
+		}
+		queue.push({ id, folder, args, env });
+		startNext();
+	},
+
+	program: startProgram,
+
+	/** A line or a key that the program asked for; null is the end of its input. */
+	input(id, text) {
+		programs.get(id)?.worker.postMessage({ input: text });
+	},
+
+	/** A message for the debugger. */
+	debug(id, message) {
+		const program = programs.get(id);
+		if (program?.isReady)
+			program.worker.postMessage({ debug: message });
+		else
+			program?.early.push(message);
+	},
+
+	kill(id) {
+		if (programs.has(id)) {
+			endProgram(id);
+			return;
+		}
+		const position = queue.findIndex(run => run.id === id);
+		if (position >= 0) {
+			queue.splice(position, 1);
+		} else if (current?.id === id) {
+			current = null;
+			stopMSBuild();
+			startNext();
+		}
+	},
+};

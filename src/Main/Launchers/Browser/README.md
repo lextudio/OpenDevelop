@@ -18,7 +18,7 @@ replaces. `Runtime` has small sources of these three assemblies:
 Programs, terminals and file changes come from the launcher's services, not from here.
 
 Build one with `dotnet build Runtime/<folder> -c Release`; all go to `Runtime/bin`. `Runtime.targets` puts them in place of the files
-of the same name in the runtime pack, for the page (a later part) and its workers. They have its assembly version but no public key;
+of the same name in the runtime pack, for the page and its workers. They have its assembly version but no public key;
 the runtime of a browser accepted that, interpreted and compiled ahead of time.
 
 ## CSharp
@@ -37,9 +37,9 @@ The page starts `CSharp/out/wwwroot/worker.js` as a module worker. The worker's 
 listens; after that every message of bytes is a piece of the JSON-RPC stream, and every text a line for the page's log.
 `-p:RunAOTCompilation=true` compiles it ahead of time, which takes about five minutes.
 
-Nothing starts the worker yet: the page does, which is a later part. With a page that is interpreted too, opening a C# file keeps
-the page busy for longer than the 30 seconds that the IDE waits for the service, which is then started again. That page is for
-development only; one compiled ahead of time is idle again after one to three seconds.
+With a page that is interpreted too, opening a C# file can keep the page busy for longer than the 30 seconds that the IDE waits for
+the service, which is then started again. That page is for development only; one compiled ahead of time is idle again after one to
+three seconds.
 
 ## Services
 
@@ -54,7 +54,39 @@ assemblies of the last desktop build: `dotnet build Services/Services.csproj -c 
 | `IExtensionProcessStarter` | extensions in the page itself, over streams in memory |
 | `IFileWatcherSource` | changes in folders of the computer that the user opened, reported by the page |
 
-They call functions of the page's `globalThis.shell`, which comes with the page in a later part. The page has one thread, so a
+They call functions of the page's `globalThis.shell`, see `Page/wwwroot/start.js`. The page has one thread, so a
 call that has to wait for a result uses a nested dispatcher frame (`PageWait`).
 
 The command line has no pipes, no input files and no background commands.
+
+## Page
+
+The web page: .NET, OpenAvalon's WPF, fonts and the terminal's engine. The IDE itself is not compiled into it but arrives as
+files, because the IDE loads its add-ins by path.
+
+```
+dotnet publish Page/Page.csproj -c Release -o Page/out
+```
+
+`Page/out/wwwroot` is the site. The page does not start with these alone; the scripts that make them come in later parts:
+
+| File in the site | Contents |
+|---|---|
+| `ide.tar` | the last desktop build with `Services`, patched where the IDE needs what a page does not have; samples in `samples` |
+| `sdk.tar` | the .NET SDK, unpacked to `/usr/local/share/dotnet` |
+| `csharp/` | `CSharp/out/wwwroot` |
+| `build/` | the worker for builds, programs and the debugger |
+
+The server has to send `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`, as the page shares
+the SDK's memory with its workers.
+
+| Address | |
+|---|---|
+| `?open=/a/b.sln;/c.cs` | opens these files |
+| `?reset=1` | forgets the files that the browser kept |
+
+Files that change in the page stay in the browser (IndexedDB) and are there again after a reload. A folder of the computer, chosen in
+a dialog or dropped on the page, is `/folders/<name>`: changes go both ways, and a file that changed on both sides stays as it is
+until the user has chosen. `bin`, `obj` and folders such as `.git` are not exchanged.
+
+After a move to another OpenAvalon, delete `Page/obj`: a publish has kept assemblies of the version before (seen from 206 to 208).

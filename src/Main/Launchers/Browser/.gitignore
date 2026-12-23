@@ -1,0 +1,3 @@
+# What `dotnet publish` writes, see README.md.
+out/
+aot/

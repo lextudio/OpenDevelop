@@ -1,0 +1,48 @@
+<Project Sdk="OpenAvalon.Sdk">
+  <!-- The page. It holds .NET, WPF and the start; the IDE's own assemblies arrive as files, in ide.tar, because the IDE loads its add-ins
+       by path. No reference to any of them here. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net11.0-browser</TargetFrameworks>
+    <AssemblyName>OpenDevelop.Launchers.Browser</AssemblyName>
+    <RootNamespace>OpenDevelop.Launchers.Browser</RootNamespace>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <OpenAvalonApplication>OpenDevelop.Launchers.Browser.IdeLauncher</OpenAvalonApplication>
+    <WasmBuildNative>true</WasmBuildNative>
+    <CompressionEnabled>false</CompressionEnabled>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <LeXtudioFontsCopyToOutput>false</LeXtudioFontsCopyToOutput>
+    <!-- What trimming would switch off, although the IDE uses it. -->
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <UseSystemResourceKeys>false</UseSystemResourceKeys>
+    <!-- Compiling ahead of time needs trimming, see KeepEverything. -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <PublishTrimmed Condition="'$(RunAOTCompilation)' == 'true'">true</PublishTrimmed>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- A browser gives a page no fonts of the system. WPF takes Roboto for Segoe UI; Maple Mono is for
+         text that no other font has. -->
+    <PackageVersion Include="Uno.Fonts.Roboto" Version="2.10.1" />
+    <PackageReference Include="Uno.Fonts.Roboto" GeneratePathProperty="true" ExcludeAssets="all" />
+    <PackageReference Include="LeXtudio.Fonts.OpenMono" GeneratePathProperty="true" ExcludeAssets="build;buildTransitive" />
+    <PackageReference Include="LeXtudio.Fonts.MapleMonoCN" GeneratePathProperty="true" ExcludeAssets="build;buildTransitive" />
+    <OpenAvalonFont Include="$(PkgUno_Fonts_Roboto)/lib/netstandard2.0/Uno.Fonts.Roboto/Fonts/Roboto-Regular.ttf" />
+    <OpenAvalonFont Include="$(PkgUno_Fonts_Roboto)/lib/netstandard2.0/Uno.Fonts.Roboto/Fonts/Roboto-Bold.ttf" />
+    <OpenAvalonFont Include="$(PkgUno_Fonts_Roboto)/lib/netstandard2.0/Uno.Fonts.Roboto/Fonts/Roboto-Italic.ttf" />
+    <OpenAvalonFont Include="$(PkgLeXtudio_Fonts_OpenMono)/fonts/OpenMono/OpenMono-Regular.ttf" />
+    <OpenAvalonFont Include="$(PkgLeXtudio_Fonts_MapleMonoCN)/fonts/MapleMonoCN/MapleMono-CN-Regular.ttf" />
+    <!-- The engine of the Terminal pad is native code, which only the page's own build can link into its runtime. -->
+    <PackageReference Include="LibGhostty.Net" />
+  </ItemGroup>
+  <!-- The IDE's assemblies come later and use anything, so every assembly stays whole. -->
+  <Target Name="KeepEverything" AfterTargets="_ComputeManagedAssemblyToLink">
+    <ItemGroup>
+      <TrimmerRootAssembly Include="@(ManagedAssemblyToLink->'%(Filename)')" RootMode="All" />
+    </ItemGroup>
+  </Target>
+  <Import Project="../Runtime.targets" />
+</Project>

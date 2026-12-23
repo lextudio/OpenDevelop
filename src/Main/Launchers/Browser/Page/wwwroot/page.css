@@ -1,0 +1,14 @@
+html, body { overflow: hidden; margin: 0; height: 100%; background: #fff; }
+#progpu-canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
+#loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font: 15px system-ui, sans-serif; color: #555; background: #fff; }
+#loading.failed { color: #a00; }
+#status { position: fixed; bottom: 0; left: 0; font: 12px monospace; white-space: pre-wrap; color: #a00; }
+
+/* What the page itself has to say or to ask (notices.js). */
+#notices { position: fixed; left: 50%; top: 4px; transform: translateX(-50%); z-index: 11; font: 12px system-ui, sans-serif; color: #222; }
+#notices > div { margin: 2px; padding: 4px 10px; background: #fff3cd; border: 1px solid #b58900; border-radius: 4px; }
+#notices button { margin-left: 8px; }
+
+/* The programs that run (build.js). */
+#programs { position: fixed; right: 12px; bottom: 26px; z-index: 10; font: 12px system-ui, sans-serif; color: #222; }
+#programs > div { margin-top: 4px; padding: 4px 6px 4px 10px; background: #fff; border: 1px solid #888; border-radius: 4px; box-shadow: 0 1px 4px #0004; }

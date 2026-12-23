@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<title>OpenDevelop</title>
+	<link rel="stylesheet" href="page.css">
+</head>
+<body>
+	<canvas id="progpu-canvas"></canvas>
+	<!-- Until the first frame, when OpenAvalon removes it. -->
+	<div id="loading">Loading…</div>
+	<!-- OpenAvalon's script writes to these. -->
+	<pre id="status"></pre>
+	<aside id="diagnostics" hidden>
+		<h1 id="status-title"></h1><pre id="status-detail"></pre>
+		<dd id="counter-frames"></dd><dd id="counter-dispatches"></dd><dd id="counter-bytes"></dd>
+	</aside>
+	<!-- Before .NET starts: it lets Window.ShowDialog wait. -->
+	<script type="module" src="openavalon-dialogs.js"></script>
+	<script type="module" src="start.js"></script>
+</body>
+</html>
