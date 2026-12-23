@@ -278,8 +278,8 @@ MewUI events now use the same Properties-pad event contract as WinForms, WinUI a
 publishes the catalogued events and existing handlers in `DesignerElementNode.Events`, implements
 versioned `design/set-event` with `MxamlDocument.SetEvent`, and flushes the resulting event
 attribute to canonical MXAML. `MewUIPropertyAdapter` supplies `IPropertyGridEventSource` and
-`IEventBindingHost`; integration binds `Loaded` through the real Properties-pad selected object and
-asserts the saved `Loaded="heading_Loaded"` source.
+`IEventBindingHost`; integration binds `MouseDown` through the real Properties-pad selected object and
+asserts the saved `MouseDown="heading_MouseDown"` source.
 
 *(Updated 2026-10-14; this paragraph previously described an earlier state.)* The preview is real
 MewUI: `MewUIRenderer` instantiates the built-in controls and renders them offscreen through the
@@ -300,12 +300,14 @@ attribute (as before) and then creates or opens the handler in the user's `<file
 class the root `Class` names (else the file's first class), as the WPF designer does. The IDE does
 this with Roslyn (`MewUICodeBehindHandlers`); the host never touches project code. An open editor's
 buffer is edited (its own undo stack), otherwise the file is rewritten keeping its BOM, and only the
-inserted method is formatted. MewUI events are `Action`/`Action<T>` delegates, so the parameter list
-comes from a table measured against Aprillz.MewUI: `Click` and Window `Loaded`/`Closed`/`Activated`/
-`Deactivated` take none, `CheckBox.CheckedChanged` takes `bool?`, `RadioButton.CheckedChanged` `bool`,
-and `ComboBox`/`ListBox`/`TabControl.SelectionChanged` `object?`. Any other pair (a Label's
-`Loaded`, which MewUI does not declare, or `ItemActivated`) binds the attribute but creates no
-method, rather than a signature that would not compile.
+inserted method is formatted. MewUI events are `Action`/`Action<T>` delegates whose parameters depend on the control.
+
+**Events per control (2026-12-22).** `MewUIEventCatalog` lists each control's own events and those every control has, with
+the handler's parameters. The host offers and accepts only these, and the add-in compiles the same file for the method it
+creates; a unit test compares the list with the Aprillz.MewUI runtime. Before this, every element offered the same eight
+names, so `Click` on a Label produced code that did not compile. Such an attribute in an older file is kept, reported and
+generated as a comment. The Window's own events used to be lost: they were not generated, and an edit in the designer
+removed them from the file.
 
 ## Clipboard and Duplicate (2026-10-14)
 

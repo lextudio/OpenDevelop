@@ -55,7 +55,9 @@ Rules:
 2. Control elements are named by their MewUI type; each carries a required `Name`.
 3. Attributes are properties; values are always STRINGS in the XML — the property registry
    decides how the generator emits them.
-4. Events are attributes matching a control event name; value = method identifier.
+4. Events are attributes matching an event of that control (`MewUIEventCatalog`, checked against the runtime by a unit
+   test); value = method identifier. An event the control does not have is kept, reported and generated as a comment.
+   Handlers are attached after the element's properties are set; the Window's own events are generated too.
 5. Children nest as elements; containers only (registry-checked).
 6. Canonical form: 4-space indent, comments dropped.
 
