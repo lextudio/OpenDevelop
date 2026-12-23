@@ -88,4 +88,15 @@ public sealed class DotNetStartBehaviorEnvironmentTests : IDisposable
 		Assert.True(psi.Environment.ContainsKey("PATH") || psi.Environment.ContainsKey("Path"),
 			"PATH must still be inherited by the launched application.");
 	}
+
+	/// <summary>The SDK's UseAppHost=false leaves only the .dll of a program; a .NET Framework program is an .exe whatever that says.</summary>
+	[Theory]
+	[InlineData("false", ".NETCoreApp", true)]
+	[InlineData("False", ".NETCoreApp", true)]
+	[InlineData("true", ".NETCoreApp", false)]
+	[InlineData("", ".NETCoreApp", false)]
+	[InlineData(null, null, false)]
+	[InlineData("false", ".NETFramework", false)]
+	public void AProgramHasNoLauncher_OnlyWhenTheSdkIsToldSo(string? useAppHost, string? framework, bool expected)
+		=> Assert.Equal(expected, CompilableProject.HasNoLauncher(useAppHost!, framework!));
 }

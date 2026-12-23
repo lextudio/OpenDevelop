@@ -680,6 +680,42 @@ public sealed class DebuggerFeatureIntegrationTests
         Assert.False(info.GetProperty("isDebugging").GetBoolean(), info.ToString());
     }
 
+    /// <summary>With UseAppHost=false the SDK writes no launcher: the program is its .dll, which starts with "dotnet".</summary>
+    [Fact]
+    public async Task RunWithoutDebugging_StartsAProjectWithoutALauncher()
+    {
+        var work = Path.Combine(Path.GetTempPath(), "od-no-launcher-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(work);
+        try
+        {
+            var project = Path.Combine(work, "NoLauncher.csproj");
+            await File.WriteAllTextAsync(project, "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>Exe</OutputType>\n"
+                + "    <TargetFramework>net11.0</TargetFramework>\n    <UseAppHost>false</UseAppHost>\n  </PropertyGroup>\n</Project>\n");
+            await File.WriteAllTextAsync(Path.Combine(work, "Program.cs"), "return 7;\n");
+            using var build = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("dotnet")
+            {
+                ArgumentList = { "build", project, "-c", "Debug" },
+                RedirectStandardOutput = true,
+                UseShellExecute = false,
+            })!;
+            var output = await build.StandardOutput.ReadToEndAsync();
+            await build.WaitForExitAsync();
+            Assert.True(build.ExitCode == 0, output);
+            Assert.False(File.Exists(Path.Combine(work, "bin", "Debug", "net11.0", OperatingSystem.IsWindows() ? "NoLauncher.exe" : "NoLauncher")));
+
+            await _app.InvokeAsync("od.open-solution", project);
+            var result = await _app.InvokeAsync("od.debug.run-without-debugging", project, 45);
+
+            Assert.True(result.GetProperty("success").GetBoolean(), result.ToString());
+            Assert.Equal(7, result.GetProperty("exitCode").GetInt32());
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath); // let go of the folder
+            try { Directory.Delete(work, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
+    }
+
     [Fact]
     public async Task Logpoint_LogsItsMessageAndContinues()
     {

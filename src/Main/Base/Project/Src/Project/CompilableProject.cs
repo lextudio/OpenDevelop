@@ -204,9 +204,19 @@ namespace ICSharpCode.SharpDevelop.Project
 		public override FileName OutputAssemblyFullPath {
 			get {
 				string outputPath = GetActiveTargetFrameworkProperty("OutputPath") ?? "";
-				return Directory.CombineDirectory(outputPath).CombineFile(AssemblyName + GetExtension(OutputType));
+				string extension = HasNoLauncher(GetActiveTargetFrameworkProperty("UseAppHost"), GetActiveTargetFrameworkProperty("TargetFrameworkIdentifier"))
+					? ".dll" : GetExtension(OutputType);
+				return Directory.CombineDirectory(outputPath).CombineFile(AssemblyName + extension);
 			}
 		}
+
+		/// <summary>
+		/// Whether a program of the project is its .dll only, started with <c>dotnet</c>: the SDK writes no launcher with
+		/// <c>UseAppHost=false</c>. A .NET Framework program is always an .exe.
+		/// </summary>
+		public static bool HasNoLauncher(string useAppHost, string targetFrameworkIdentifier)
+			=> string.Equals(useAppHost, "false", StringComparison.OrdinalIgnoreCase)
+				&& string.Equals(targetFrameworkIdentifier, ".NETCoreApp", StringComparison.OrdinalIgnoreCase);
 
 		string GetActiveTargetFrameworkProperty(string propertyName)
 		{
