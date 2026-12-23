@@ -54,6 +54,9 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 
 		protected override string DotnetHostPath => "/bin/sh";
 
+		// The app runs on the device; what is started here is always its watcher script, a child process.
+		protected override IDesignerHostStarter Starter => ProcessDesignerHostStarter.Instance;
+
 		protected override TimeSpan HandshakeTimeout => TimeSpan.FromSeconds(120);
 
 		protected override TimeSpan ConnectTimeout => TimeSpan.FromSeconds(90);

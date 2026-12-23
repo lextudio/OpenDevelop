@@ -7,8 +7,6 @@
 using System;
 using System.Diagnostics;
 using System.IO;
-using System.Net;
-using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
@@ -26,8 +24,10 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 	{
 		readonly StringBuilder childLog = new StringBuilder();
 		readonly TimeSpan operationTimeout;
-		Process process = null!;
-		TcpClient tcp = null!;
+		// Null until the host has connected, and again after a start that failed in the handshake.
+		volatile IDesignerHostConnection? connection;
+		// Non-null while a start is under way: ending this client then ends the host that is being started.
+		volatile CancellationTokenSource? starting;
 		JsonRpc rpc = null!;
 		/// <summary>The authenticated common handshake for the current child connection. Runtime
 		/// adapters may read its optional capabilities, but must not replace the common validation.
@@ -38,15 +38,25 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		/// For callers that only hold a <see cref="DesignerHostProcessClient"/>.</summary>
 		public DesignerCapabilities? HandshakeCapabilities => Handshake?.Capabilities;
 		volatile bool disposing;
-		bool started;
+		IDesignerHostConnection? reportedHost;
 
 		protected DesignerHostProcessClient(TimeSpan? operationTimeout = null)
 		{
 			this.operationTimeout = operationTimeout ?? TimeSpan.FromSeconds(30);
 		}
 
-		public int ProcessId { get { try { return started ? process.Id : 0; } catch (InvalidOperationException) { return 0; } } }
-		public bool IsAlive { get { try { return !disposing && started && !process.HasExited; } catch (InvalidOperationException) { return false; } } }
+		/// <summary>
+		/// Starts every host whose client does not name a starter of its own. A child process, unless the application
+		/// replaces it before the first host starts, because its platform cannot start programs.
+		/// </summary>
+		public static IDesignerHostStarter DefaultStarter { get; set; } = ProcessDesignerHostStarter.Instance;
+
+		/// <summary>What starts this client's host.</summary>
+		protected virtual IDesignerHostStarter Starter => DefaultStarter;
+
+		/// <summary>The host's process id; 0 before it has connected, or when the starter does not know it.</summary>
+		public int ProcessId => connection?.ProcessId ?? 0;
+		public bool IsAlive => !disposing && connection is { HasExited: false };
 		public string ChildLog { get { lock (childLog) return childLog.ToString(); } }
 		public event EventHandler? HostExited;
 
@@ -126,116 +136,66 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 			var handshake = await rpc.InvokeWithParameterObjectAsync<HostHandshake>("initialize",
 				new { token, protocolVersion = DesignerProtocol.Version, sessionId = SessionId }, cancellationToken)
 				.WaitAsync(HandshakeTimeout, cancellationToken).ConfigureAwait(false);
-			if (handshake.ProtocolVersion != DesignerProtocol.Version || handshake.ProcessId != process.Id)
+			if (handshake.ProtocolVersion != DesignerProtocol.Version || connection?.ProcessId is int processId && handshake.ProcessId != processId)
 				throw new InvalidDataException("The designer host returned an incompatible handshake.");
 			if (handshake.SessionId != SessionId)
 				throw new InvalidDataException("The designer host did not echo the expected session id.");
 			Handshake = handshake;
 		}
 
-		/// <summary>Spawns the child and completes the authenticated handshake.</summary>
+		/// <summary>Starts the host and completes the authenticated handshake.</summary>
 		protected async Task StartAsync(CancellationToken cancellationToken)
 		{
 			// A (re)start owns a fresh set of releasable resources: a failed earlier attempt has already released its own.
 			Interlocked.Exchange(ref released, 0);
 			var childDll = GetChildDllPath();
-			if (String.IsNullOrEmpty(childDll) || !File.Exists(childDll))
-				throw new FileNotFoundException("The out-of-process designer host is not deployed.", childDll);
-
 			var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
-			using var listener = new TcpListener(IPAddress.Loopback, 0);
-			listener.Start();
-			var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-
-			var startInfo = new ProcessStartInfo(DotnetHostPath ?? FindDotnetHost(), BuildCommandLine(childDll, port, token)) {
-				UseShellExecute = false,
-				RedirectStandardOutput = true,
-				RedirectStandardError = true,
-				CreateNoWindow = true
+			var start = new DesignerHostStart(childDll, token, OnOutputLine) {
+				ConnectTimeout = ConnectTimeout,
+				Program = DotnetHostPath ?? FindDotnetHost(),
+				CommandLine = port => BuildCommandLine(childDll, port, token),
+				Configure = ConfigureChildProcess
 			};
-			ConfigureChildProcess(startInfo);
-			process = new Process { StartInfo = startInfo, EnableRaisingEvents = true };
-			process.Exited += (sender, args) => {
-				// Raised off the calling thread on purpose: Process.HasExited (read by IsAlive) runs this
-				// handler inline on whoever asked, and a subscriber that re-enters the shared host broker
-				// (FormsDesignerHostClient.OnConnectionExited -> Invalidate) then waits on the semaphore that
-				// same caller - SharedDesignerHostBroker.AcquireAsync checking IsAlive - already holds. That
-				// self-deadlocked the UI thread.
-				if (disposing) return;
-				// The host's own output rarely says why it died (a native crash writes nothing), so the exit
-				// code goes into the child log: it is attached to every error shown for this host and is
-				// what tells a crash (0xC0000005, 0xC000027B ...) from a kill (-1) when it is diagnosed.
-				// It is also raised as an output line, because the designers' output channels outlive the
-				// host: after a recovery the child log belongs to the replacement host, and the dead one's
-				// exit code would otherwise be gone.
-				string? exitLine = null;
-				try {
-					exitLine = $"[designer host exited, exit code {unchecked((uint)process.ExitCode):X8} ({process.ExitCode})]";
-					lock (childLog) childLog.AppendLine(exitLine);
-				} catch (InvalidOperationException) {
-					// Disposed between the check and the read: the code is gone, the exit still reported below.
-				}
-				Task.Run(() => {
-					if (exitLine != null) {
-						try {
-							OutputLineReceived?.Invoke(this, exitLine);
-						} catch {
-							// Same rule as the output pump: a subscriber's failure must not stop the exit report.
-						}
-					}
-					HostExited?.Invoke(this, EventArgs.Empty);
-				});
-			};
-			process.Start();
-			started = true;
-			// Drain stdout/stderr immediately, before waiting on the TCP accept below - the child's
-			// pipes are redirected from the moment Start() returns, and their OS buffer is finite.
-			// If the child writes enough startup output (WPF/LibreWPF banners, warnings) before it
-			// gets around to connecting, and nothing is reading those pipes yet, the child blocks
-			// on its own Console.Write and never connects - while this host sits waiting on
-			// AcceptTcpClientAsync below. Starting the pumps here, rather than only after a
-			// successful handshake, removes that deadlock window entirely.
-			_ = PumpAsync(process.StandardOutput);
-			_ = PumpAsync(process.StandardError);
+			ConfigureStart(start);
 
-			TcpClient? tcp = null;
+			using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+			starting = stop;
+			IDesignerHostConnection? host = null;
 			JsonRpc? rpc = null;
-			// Fail fast if the child process exits before connecting — don't wait the
-			// full 30 seconds on TCP accept when the child has already crashed.
-			using var childExitCts = new CancellationTokenSource();
-			process.Exited += (_, _) => {
-				try { childExitCts.Cancel(); } catch (ObjectDisposedException) { }
-			};
-			if (process.HasExited)
-				childExitCts.Cancel();
 			try {
-				using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, childExitCts.Token);
-				tcp = await listener.AcceptTcpClientAsync(linkedCts.Token).AsTask()
-					.WaitAsync(ConnectTimeout, linkedCts.Token).ConfigureAwait(false);
-				var stream = tcp.GetStream();
-				var handler = new HeaderDelimitedMessageHandler(stream, stream, DesignerJsonRpc.CreateFormatter());
+				if (disposing)
+					stop.Cancel();
+				host = await Starter.StartAsync(start, stop.Token).ConfigureAwait(false);
+				var handler = new HeaderDelimitedMessageHandler(host.Stream, host.Stream, DesignerJsonRpc.CreateFormatter());
 				rpc = new JsonRpc(handler);
 				DesignerJsonRpc.AttachDiagnosticTracing(rpc);
 				rpc.StartListening();
-				this.tcp = tcp;
 				this.rpc = rpc;
-				await OnConnectedAsync(rpc, token, cancellationToken).ConfigureAwait(false);
+				connection = host;
+				_ = ReportExitAsync(host);
+				await OnConnectedAsync(rpc, token, stop.Token).ConfigureAwait(false);
 			} catch (Exception ex) {
 				rpc?.Dispose();
-				tcp?.Dispose();
-				var childExited = process.HasExited;
-				var exitCode = childExited ? process.ExitCode : -1;
-				if (!childExited)
-					process.Kill(entireProcessTree: true);
+				var childExited = ex is DesignerHostExitedException || host is { HasExited: true };
+				var exitCode = (ex as DesignerHostExitedException)?.ExitCode;
+				if (host != null) {
+					if (childExited) {
+						exitCode = await host.Exited.ConfigureAwait(false);
+						ReportExit(host, exitCode);
+					}
+					connection = null; // from here on it is ended by this method, which is nothing to report
+					host.Kill();
+					host.Dispose();
+				} else if (childExited) {
+					ReportExit(null, exitCode);
+				}
 				var childLog = ChildLog;
-				process.Dispose();
-				started = false;
 				// A start that failed leaves nothing for Dispose to clean up (the child is gone), so
 				// release what the child did not own (a device app, a temp script) here as well.
 				ReleaseOnce();
-				if (childExitCts.IsCancellationRequested && childExited)
+				if (childExited)
 					throw new InvalidOperationException(
-						$"The designer host process exited before connecting (exit code {exitCode})." +
+						$"The designer host process exited before connecting (exit code {exitCode?.ToString() ?? "unknown"})." +
 						(string.IsNullOrEmpty(childLog) ? "" : $" Child log:{Environment.NewLine}{childLog}"), ex);
 				// A child that is still running but never connects used to surface as a bare
 				// TimeoutException, with the one thing that explains it - the child's own output -
@@ -243,15 +203,59 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 				// stalls, both look exactly like this from outside.
 				if (ex is TimeoutException || (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested)) {
 					throw new InvalidOperationException(
-						"The designer host did not complete its handshake before the timeout." +
+						(stop.IsCancellationRequested ? "The designer host was ended while it was starting." : "The designer host did not complete its handshake before the timeout.") +
 						(string.IsNullOrEmpty(childLog) ? "" : $" Child log:{Environment.NewLine}{childLog}"), ex);
 				}
 				throw;
+			} finally {
+				starting = null;
 			}
 		}
 
-		/// <summary>Allows a designer to supply runtime-specific child environment settings.</summary>
+		/// <summary>Allows a designer to supply runtime-specific settings that every starter has to pass on:
+		/// the host's own arguments, its working directory and environment variables.</summary>
+		protected virtual void ConfigureStart(DesignerHostStart start) { }
+
+		/// <summary>Allows a designer to change the child process that is about to start. Not called when the host is
+		/// not a child process; what the host needs in any case belongs in <see cref="ConfigureStart"/>.</summary>
 		protected virtual void ConfigureChildProcess(ProcessStartInfo startInfo) { }
+
+		void OnOutputLine(string line)
+		{
+			lock (childLog) childLog.AppendLine(line);
+			RaiseOutputLine(line);
+		}
+
+		async Task ReportExitAsync(IDesignerHostConnection host)
+		{
+			var exitCode = await host.Exited.ConfigureAwait(false);
+			if (connection == host)
+				ReportExit(host, exitCode);
+		}
+
+		/// <param name="host">Null when the host ended before it connected.</param>
+		void ReportExit(IDesignerHostConnection? host, int? exitCode)
+		{
+			// A host that ends during the handshake is noticed twice: by the failed call and by ReportExitAsync.
+			if (disposing || host != null && Interlocked.Exchange(ref reportedHost, host) == host) return;
+			// The host's own output rarely says why it died (a native crash writes nothing), so the exit
+			// code goes into the child log: it is attached to every error shown for this host and is
+			// what tells a crash (0xC0000005, 0xC000027B ...) from a kill (-1) when it is diagnosed.
+			// It is also raised as an output line, because the designers' output channels outlive the
+			// host: after a recovery the child log belongs to the replacement host, and the dead one's
+			// exit code would otherwise be gone.
+			var exitLine = exitCode is int code
+				? $"[designer host exited, exit code {unchecked((uint)code):X8} ({code})]"
+				: "[designer host exited]";
+			lock (childLog) childLog.AppendLine(exitLine);
+			// Raised off the calling thread on purpose: a subscriber that re-enters the shared host broker
+			// (FormsDesignerHostClient.OnConnectionExited -> Invalidate) waits on a semaphore that
+			// the caller may hold. That self-deadlocked the UI thread.
+			Task.Run(() => {
+				RaiseOutputLine(exitLine);
+				HostExited?.Invoke(this, EventArgs.Empty);
+			});
+		}
 
 		/// <summary>Invokes a JSON-RPC method on the child with the shared timeout; by default a timeout
 		/// terminates the host (it can no longer be trusted to be responsive).</summary>
@@ -298,36 +302,22 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		/// <summary>Kills the child process tree.</summary>
 		public void TerminateHost()
 		{
-			try {
-				if (!process.HasExited)
-					process.Kill(entireProcessTree: true);
-			} catch (InvalidOperationException) {
-				// The child exited, or this client was disposed, between the check and the kill (a Process whose
-				// handle is gone reports "No process is associated with this object"). Either way it is gone, and
-				// letting this escape replaced the TimeoutException - with the child's log - that InvokeCoreAsync is
-				// about to throw with an error that says nothing about why the host was being terminated.
-			} catch (System.ComponentModel.Win32Exception) {
-				// Access denied or already terminating: the same race, seen from the OS.
-			}
+			CancelStart();
+			connection?.Kill();
 			// Killing the child does not take down what it left on a device (an app, a port bridge);
 			// a terminated host is dead for good, so release now rather than waiting for a Dispose
 			// some callers never make.
 			ReleaseOnce();
 		}
 
-		async Task PumpAsync(StreamReader reader)
+		/// <summary>Ends a start that is still waiting for its host; the starter ends the host.</summary>
+		void CancelStart()
 		{
 			try {
-				while (await reader.ReadLineAsync().ConfigureAwait(false) is { } line) {
-					lock (childLog) childLog.AppendLine(line);
-					try {
-						OutputLineReceived?.Invoke(this, line);
-					} catch {
-						// A subscriber's failure must not stop draining the child's pipes: that buffer
-						// is finite, and a full one blocks the child on its own Console.Write.
-					}
-				}
-			} catch { }
+				starting?.Cancel();
+			} catch (ObjectDisposedException) {
+				// The start finished in between.
+			}
 		}
 
 		static string FindDotnetHost()
@@ -343,16 +333,15 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		{
 			if (disposing) return;
 			disposing = true;
+			CancelStart();
+			var host = connection;
 			try {
-				if (started && !process.HasExited)
+				if (host is { HasExited: false })
 					rpc.InvokeAsync("shutdown").Wait(TimeSpan.FromSeconds(3));
 			} catch { }
 			try { rpc?.Dispose(); } catch { }
-			try { tcp?.Dispose(); } catch { }
-			try {
-				if (started && !process.WaitForExit(3000)) process.Kill(entireProcessTree: true);
-			} catch { }
-			try { process?.Dispose(); } catch { }
+			// Closes the channel, waits a moment for the host to end by itself, and ends it otherwise.
+			try { host?.Dispose(); } catch { }
 			ReleaseOnce();
 		}
 

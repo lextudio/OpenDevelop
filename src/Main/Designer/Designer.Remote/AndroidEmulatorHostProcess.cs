@@ -69,6 +69,9 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 
 		protected override string DotnetHostPath => "/bin/sh";
 
+		// The app runs on the device; what is started here is always its watcher script, a child process.
+		protected override IDesignerHostStarter Starter => ProcessDesignerHostStarter.Instance;
+
 		protected override TimeSpan HandshakeTimeout => TimeSpan.FromSeconds(180);
 
 		// A cold emulator needs minutes to start a Mono app (measured: over 30 s on a 1.5 GB AVD).

@@ -1,0 +1,177 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
+using ICSharpCode.SharpDevelop.Designer.Remote;
+using Nerdbank.Streams;
+using StreamJsonRpc;
+using Xunit;
+
+namespace OpenDevelop.Base.Tests;
+
+/// <summary>Hosts that are no child process, and what the desktop's child process must keep doing.</summary>
+public class DesignerHostStarterTests
+{
+	sealed class Client : DesignerHostProcessClient
+	{
+		readonly IDesignerHostStarter? starter;
+		readonly string script;
+		public Client(IDesignerHostStarter? starter, string script = "") => (this.starter, this.script) = (starter, script);
+		public Task StartAsync() => StartAsync(TestContext.Current.CancellationToken);
+		public new Task StartAsync(CancellationToken cancellationToken) => base.StartAsync(cancellationToken);
+		protected override IDesignerHostStarter Starter => starter ?? base.Starter;
+		// Any file that exists: the shell below does not look at it.
+		protected override string GetChildDllPath() => typeof(Client).Assembly.Location;
+		protected override string DotnetHostPath => "/bin/sh";
+		protected override string BuildCommandLine(string childDll, int port, string token) => $"-c \"{script}\"";
+		protected override void ConfigureStart(DesignerHostStart start)
+		{
+			start.Arguments.Add("--own");
+			start.Environment["OD_STARTER_TEST"] = "from the start";
+		}
+	}
+
+	/// <summary>A host in this process that answers the handshake.</summary>
+	sealed class InProcessStarter : IDesignerHostStarter, IDesignerHostConnection
+	{
+		readonly TaskCompletionSource<int?> exited = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		string token = "";
+		public DesignerHostStart? Start;
+		public int? ProcessId { get; init; }
+		public int ReportedProcessId { get; init; }
+		public Stream Stream { get; private set; } = Stream.Null;
+		public bool HasExited => exited.Task.IsCompleted;
+		public Task<int?> Exited => exited.Task;
+		public int Kills, Disposals;
+		public void Kill() { Kills++; End(null); }
+		public void Dispose() { Disposals++; End(null); }
+		public void End(int? code) => exited.TrySetResult(code);
+
+		public bool CanStart(string hostAssembly) => true;
+
+		public Task<IDesignerHostConnection> StartAsync(DesignerHostStart start, CancellationToken cancellationToken)
+		{
+			Start = start;
+			token = start.Token;
+			start.Output("before the connection");
+			var (ide, host) = FullDuplexStream.CreatePair();
+			var rpc = new JsonRpc(new HeaderDelimitedMessageHandler(host, host, DesignerJsonRpc.CreateFormatter()));
+			rpc.AddLocalRpcMethod("initialize", (string token, int protocolVersion, string sessionId) => {
+				Assert.Equal(this.token, token);
+				return new HostHandshake { ProtocolVersion = protocolVersion, ProcessId = ReportedProcessId, SessionId = sessionId };
+			});
+			rpc.StartListening();
+			Stream = ide;
+			return Task.FromResult<IDesignerHostConnection>(this);
+		}
+	}
+
+	[Fact]
+	public async Task A_host_without_a_process_connects_over_the_starters_stream()
+	{
+		var starter = new InProcessStarter { ProcessId = null, ReportedProcessId = 4711 };
+		using var client = new Client(starter);
+		var lines = new List<string>();
+		client.OutputLineReceived += (_, line) => { lock (lines) lines.Add(line); };
+		await client.StartAsync();
+
+		Assert.True(client.IsAlive);
+		Assert.Equal(0, client.ProcessId);
+		Assert.Contains("--own", starter.Start!.Arguments);
+		Assert.Contains("before the connection", client.ChildLog);
+		lock (lines) Assert.Contains("before the connection", lines);
+	}
+
+	[Fact]
+	public void The_process_starter_has_only_the_hosts_that_are_deployed()
+	{
+		string deployed = typeof(Client).Assembly.Location;
+		Assert.True(ProcessDesignerHostStarter.Instance.CanStart(deployed));
+		Assert.False(ProcessDesignerHostStarter.Instance.CanStart(deployed + ".missing"));
+		// Without a location the path is relative; the current directory must not decide.
+		Assert.False(ProcessDesignerHostStarter.Instance.CanStart(Path.GetRelativePath(Environment.CurrentDirectory, deployed)));
+	}
+
+	[Fact]
+	public async Task A_process_id_that_the_starter_knows_must_match_the_handshake()
+	{
+		var starter = new InProcessStarter { ProcessId = 1, ReportedProcessId = 2 };
+		using var client = new Client(starter);
+		await Assert.ThrowsAsync<InvalidDataException>(client.StartAsync);
+		Assert.False(client.IsAlive);
+		Assert.Equal(1, starter.Kills);
+		Assert.Equal(1, starter.Disposals);
+	}
+
+	[Fact]
+	public async Task The_end_of_the_host_is_announced_once_with_its_exit_code()
+	{
+		var starter = new InProcessStarter();
+		using var client = new Client(starter);
+		int announced = 0;
+		var ended = new TaskCompletionSource();
+		client.HostExited += (_, _) => { Interlocked.Increment(ref announced); ended.TrySetResult(); };
+		await client.StartAsync();
+		starter.End(9);
+		await ended.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+		await Task.Delay(100, TestContext.Current.CancellationToken);
+		Assert.Equal(1, announced);
+		Assert.False(client.IsAlive);
+		Assert.Contains("exit code 00000009 (9)", client.ChildLog);
+	}
+
+	[Fact]
+	public async Task Disposing_the_client_is_not_announced_as_the_end_of_the_host()
+	{
+		var starter = new InProcessStarter();
+		var client = new Client(starter);
+		bool announced = false;
+		client.HostExited += (_, _) => announced = true;
+		await client.StartAsync();
+		client.Dispose();
+		await Task.Delay(100, TestContext.Current.CancellationToken);
+		Assert.False(announced);
+		Assert.Equal(1, starter.Disposals);
+	}
+
+	[Fact]
+	public async Task A_child_that_dies_before_it_connects_reports_its_log_and_exit_code()
+	{
+		Assert.SkipWhen(OperatingSystem.IsWindows(), "needs a Unix shell");
+		using var client = new Client(null, "echo $OD_STARTER_TEST; echo why >&2; sleep 0.3; exit 3");
+		var ended = new TaskCompletionSource();
+		client.HostExited += (_, _) => ended.TrySetResult();
+		var started = Stopwatch.StartNew();
+		var error = await Assert.ThrowsAsync<InvalidOperationException>(client.StartAsync);
+		Assert.True(started.Elapsed < TimeSpan.FromSeconds(10), "It waited for the connection of a dead child.");
+		Assert.Contains("exited before connecting (exit code 3)", error.Message);
+		Assert.Contains("from the start", error.Message);
+		Assert.Contains("why", error.Message);
+		await ended.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+	}
+
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public async Task A_child_that_is_still_starting_does_not_outlive_its_client(bool dispose)
+	{
+		Assert.SkipWhen(OperatingSystem.IsWindows(), "needs a Unix shell");
+		using var client = new Client(null, "echo pid $$; exec sleep 60");
+		var pid = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+		client.OutputLineReceived += (_, line) => { if (line.StartsWith("pid ")) pid.TrySetResult(int.Parse(line[4..])); };
+		using var cancellation = new CancellationTokenSource();
+		var start = client.StartAsync(cancellation.Token);
+		using var child = Process.GetProcessById(await pid.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
+		if (dispose)
+			client.Dispose();
+		else
+			cancellation.Cancel();
+		if (dispose)
+			await Assert.ThrowsAsync<InvalidOperationException>(() => start);
+		else
+			await Assert.ThrowsAnyAsync<OperationCanceledException>(() => start);
+		Assert.True(child.WaitForExit(5000), "The child is still running.");
+	}
+}

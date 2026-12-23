@@ -549,7 +549,7 @@ public sealed class WpfSurfaceHostClient : RecoverableDesignerDocumentHostClient
 		protected override string GetChildDllPath() => hostDllPath;
 		protected override string BuildCommandLine(string childDll, int port, string token)
 			=> new DesignerHostLaunchSpec().BuildCommandLine(childDll, port, token);
-		protected override void ConfigureChildProcess(System.Diagnostics.ProcessStartInfo startInfo)
+		protected override void ConfigureStart(DesignerHostStart start)
 		{
 			// The two WPF implementations must never probe each other's payload.  dotnet resolves
 			// managed assemblies from this host's deps/runtimeconfig, while this working directory
@@ -557,8 +557,8 @@ public sealed class WpfSurfaceHostClient : RecoverableDesignerDocumentHostClient
 			// MicrosoftHost and Host are deliberately disjoint sibling directories.
 			var hostDirectory = Path.GetDirectoryName(hostDllPath);
 			if (!string.IsNullOrEmpty(hostDirectory) && Directory.Exists(hostDirectory))
-				startInfo.WorkingDirectory = hostDirectory;
-			startInfo.Environment["OPENDEVELOP_WPF_HOST_RUNTIME"] = hostDllPath.Contains(
+				start.WorkingDirectory = hostDirectory;
+			start.Environment["OPENDEVELOP_WPF_HOST_RUNTIME"] = hostDllPath.Contains(
 				Path.DirectorySeparatorChar + "MicrosoftHost" + Path.DirectorySeparatorChar,
 				StringComparison.OrdinalIgnoreCase) ? "microsoft" : "librewpf";
 		}
