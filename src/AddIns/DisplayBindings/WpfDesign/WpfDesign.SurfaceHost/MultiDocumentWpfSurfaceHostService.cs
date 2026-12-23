@@ -9,6 +9,14 @@ sealed class MultiDocumentWpfSurfaceHostService : IDesignerChildService
 {
 	readonly string expectedToken;
 	readonly WpfHeadlessDispatcher dispatcher;
+
+	/// <summary>The process id the IDE is told; WpfSurfaceHost.Run may set another one.</summary>
+	internal int ProcessId { get; init; } = Environment.ProcessId;
+	#if !MICROSOFT_WPF
+	/// <summary>Makes the GPU target of a document; null: a headless one of the desktop.</summary>
+	internal Func<System.Windows.Media.ProGPU.ProGpuWpfCompositionTarget>? CreateRenderTarget { get; init; }
+	#endif
+
 	readonly ManualResetEventSlim shutdown = new(false);
 	readonly DesignerDocumentRegistry<WpfSurfaceHostService> documents = new();
 
@@ -23,13 +31,18 @@ sealed class MultiDocumentWpfSurfaceHostService : IDesignerChildService
 	{
 		DesignerHostHandshakeValidator.Validate(expectedToken, token, protocolVersion);
 		documents.Initialize(sessionId);
-		return new HostHandshake { ProtocolVersion = DesignerProtocol.Version, Runtime = RuntimeInformation.FrameworkDescription, ProcessId = Environment.ProcessId, SessionId = sessionId };
+		return new HostHandshake { ProtocolVersion = DesignerProtocol.Version, Runtime = RuntimeInformation.FrameworkDescription, ProcessId = ProcessId, SessionId = sessionId };
 	}
 
 	WpfSurfaceHostService Get(string requestSessionId, string documentId)
 	{
 		return documents.GetOrAdd(requestSessionId, documentId, () => {
-			var service = new WpfSurfaceHostService(expectedToken, dispatcher);
+			var service = new WpfSurfaceHostService(expectedToken, dispatcher) {
+				ProcessId = ProcessId,
+				#if !MICROSOFT_WPF
+				CreateRenderTarget = CreateRenderTarget,
+				#endif
+			};
 			service.Initialize(expectedToken, DesignerProtocol.Version, requestSessionId);
 			return service;
 		});

@@ -112,6 +112,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		/// CreateHeadless() target and reuse it across frames rather than recreating the GPU
 		/// context per render.</summary>
 		GpuCompositionTarget? renderTarget;
+		internal Func<GpuCompositionTarget>? CreateRenderTarget { get; init; }
 		// The ProGPU compositor can block inside composition (before its ReadPixels call) on
 		// a headless/unsupported adapter. That work executes on the WPF dispatcher and cannot
 		// be cancelled safely, so a timeout around ReadPixels alone cannot protect session/open.
@@ -153,6 +154,8 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		// What this document last installed there, so Close removes it only while it is still current.
 		ResourceDictionary? ownAppResources;
 
+		internal int ProcessId { get; init; } = Environment.ProcessId;
+
 		public WpfSurfaceHostService(string expectedToken, WpfHeadlessDispatcher dispatcher)
 		{
 			this.expectedToken = expectedToken;
@@ -175,7 +178,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			return new HostHandshake {
 				ProtocolVersion = DesignerProtocol.Version,
 				Runtime = RuntimeInformation.FrameworkDescription,
-				ProcessId = Environment.ProcessId,
+				ProcessId = ProcessId,
 				SessionId = sessionId
 			};
 		}
@@ -5615,7 +5618,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				// OpenDevelop's Output pad, GPU composition is what stalled - restart with
 				// OPENDEVELOP_WPF_GPU_RENDER=0 to use the bounded software fallback instead.
 				Console.Error.WriteLine($"WpfDesign.SurfaceHost: GPU composition starting ({width}x{height}); if this is the last Output-pad line, composition is blocking.");
-				renderTarget ??= GpuCompositionTarget.CreateHeadless();
+				renderTarget ??= CreateRenderTarget?.Invoke() ?? GpuCompositionTarget.CreateHeadless();
 				var texture = new GpuTexture(renderTarget.Context, width, height,
 					TextureFormat.Rgba8Unorm, TextureUsage.RenderAttachment | TextureUsage.CopySrc,
 					"WpfDesign.SurfaceHost render target");
