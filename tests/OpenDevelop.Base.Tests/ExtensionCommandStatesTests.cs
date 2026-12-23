@@ -7,6 +7,7 @@ using Xunit;
 namespace OpenDevelop.Base.Tests;
 
 /// <summary>What a command reports about itself reaches the menus only when they have something to do.</summary>
+[Collection(ProcessWideStateCollection.Name)]
 public sealed class ExtensionCommandStatesTests : IDisposable
 {
 	const string Command = "Tests.ReportingCommand";

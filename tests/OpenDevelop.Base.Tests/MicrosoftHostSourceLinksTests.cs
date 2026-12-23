@@ -12,6 +12,9 @@ namespace OpenDevelop.Base.Tests;
 /// </summary>
 public sealed class MicrosoftHostSourceLinksTests
 {
+	/// <summary>Files that the Microsoft host does without: they draw with ProGPU, for a platform that cannot start the host as a program.</summary>
+	static readonly string[] OnlyForOpenAvalon = ["WpfSurfaceHost.cs"];
+
 	[Fact]
 	public void EverySourceFileOfTheSharedSurfaceHost_IsLinkedIntoTheMicrosoftHost()
 	{
@@ -32,7 +35,8 @@ public sealed class MicrosoftHostSourceLinksTests
 			.ToList();
 
 		Assert.NotEmpty(sources);
-		Assert.Empty(sources.Where(file => !linked.Contains(file)));
+		Assert.Empty(OnlyForOpenAvalon.Except(sources));
+		Assert.Empty(sources.Except(OnlyForOpenAvalon).Where(file => !linked.Contains(file)));
 	}
 
 	[Fact]

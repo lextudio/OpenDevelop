@@ -7,6 +7,7 @@ using Xunit;
 namespace OpenDevelop.Base.Tests;
 
 /// <summary>The debug commands drive a registered external (browser) debug session instead of SD.Debugger.</summary>
+[Collection(ProcessWideStateCollection.Name)]
 public sealed class ExternalDebugSessionCommandTests : System.IDisposable
 {
 	sealed class FakeSession : IExternalDebugSession

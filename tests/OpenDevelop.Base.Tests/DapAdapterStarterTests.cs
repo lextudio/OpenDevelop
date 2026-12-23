@@ -9,9 +9,18 @@ using Xunit;
 namespace OpenDevelop.Base.Tests;
 
 /// <summary>The debug adapter where the IDE starts no processes: a registered starter runs it, and the session cannot tell.</summary>
-public class DapAdapterStarterTests
+[Collection(ProcessWideStateCollection.Name)]
+public sealed class DapAdapterStarterTests : IDisposable
 {
+	readonly AdapterFileFolder adapterFile = new();
+
 	public DapAdapterStarterTests() => SD.InitializeForUnitTests(); // the session asks the settings for the SDK
+
+	public void Dispose()
+	{
+		SD.TearDownForUnitTests();
+		adapterFile.Dispose();
+	}
 
 	/// <summary>Answers every request, over streams in memory.</summary>
 	class PageAdapter : IProgramProcessStarter, IProgramProcess
@@ -89,7 +98,7 @@ public class DapAdapterStarterTests
 		IReadOnlyList<string>? inTerminal = null;
 		IReadOnlyDictionary<string, string>? variables = null;
 		string[]? before = null;
-		using var session = new DapSession { AdapterStarter = adapter };
+		using var session = new DapSession(sharpDbgArtifactsPathFromRepoRoot: adapterFile.Path) { AdapterStarter = adapter };
 		session.TerminalLauncher = (executable, arguments, folder, environment, starter) => {
 			(offered, inTerminal, variables) = (starter, arguments, environment);
 			lock (adapter.Commands)
@@ -122,7 +131,7 @@ public class DapAdapterStarterTests
 	public async Task TheSessionTalksToWhatTheStarterStarted()
 	{
 		var adapter = new PageAdapter();
-		using var session = new DapSession { AdapterStarter = adapter };
+		using var session = new DapSession(sharpDbgArtifactsPathFromRepoRoot: adapterFile.Path) { AdapterStarter = adapter };
 		var said = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var exited = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		session.OutputReceived += text => said.TrySetResult(text);
@@ -150,7 +159,7 @@ public class DapAdapterStarterTests
 	public async Task StopEndsTheAdapter()
 	{
 		var adapter = new PageAdapter();
-		using var session = new DapSession { AdapterStarter = adapter };
+		using var session = new DapSession(sharpDbgArtifactsPathFromRepoRoot: adapterFile.Path) { AdapterStarter = adapter };
 		await StartAsync(session);
 		session.Stop();
 		Assert.True(adapter.Killed);
@@ -164,7 +173,7 @@ public class DapAdapterStarterTests
 		var adapter = new PageAdapter();
 		await adapter.SayAsync("no runtime here");
 		adapter.End(131);
-		using var session = new DapSession { AdapterStarter = adapter };
+		using var session = new DapSession(sharpDbgArtifactsPathFromRepoRoot: adapterFile.Path) { AdapterStarter = adapter };
 		var error = await Assert.ThrowsAnyAsync<Exception>(() => StartAsync(session));
 		Assert.Contains("no runtime here", error.Message);
 		Assert.Contains("131", error.Message);

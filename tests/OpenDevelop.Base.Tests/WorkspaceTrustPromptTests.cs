@@ -9,6 +9,7 @@ using Xunit;
 namespace OpenDevelop.Base.Tests;
 
 /// <summary>The open-time decision and the revoke rule of Workspace Trust (WorkspaceTrustPrompt).</summary>
+[Collection(ProcessWideStateCollection.Name)]
 public sealed class WorkspaceTrustPromptTests : IDisposable
 {
 	readonly string temp = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "WorkspaceTrustPrompt-" + Guid.NewGuid().ToString("N")));

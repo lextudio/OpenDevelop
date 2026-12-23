@@ -10,6 +10,7 @@ using Xunit;
 namespace OpenDevelop.Base.Tests;
 
 /// <summary>"Open in Terminal" of the Project Browser and "Open Command Prompt Here" of a file tab; the latter started cmd.exe on every system.</summary>
+[Collection(ProcessWideStateCollection.Name)]
 public sealed class TerminalOpenerTests : IDisposable
 {
 	sealed class Pad : ITerminalHost

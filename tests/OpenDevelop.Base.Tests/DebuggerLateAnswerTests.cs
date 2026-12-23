@@ -16,6 +16,7 @@ using Xunit;
 namespace OpenDevelop.Base.Tests;
 
 /// <summary>What the debug adapter answers after the program has gone on is about a stop that is no longer shown.</summary>
+[Collection(ProcessWideStateCollection.Name)]
 public sealed class DebuggerLateAnswerTests : IDisposable
 {
 	/// <summary>What happens between a request and its answer.</summary>

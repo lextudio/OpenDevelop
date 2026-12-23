@@ -9,6 +9,7 @@ namespace OpenDevelop.Base.Tests;
 // The deprecation and vulnerability data of a package version, read through NuGet.Protocol's metadata resource
 // from a feed. The feed here is a small in-process NuGet v3 server that serves a service index and registration
 // pages, so NuGet.Protocol's own parsing is what is under test, not a mock of it.
+[Collection(ProcessWideStateCollection.Name)] // the texts are the English ones only without a resource service
 public sealed class NuGetPackageHealthServiceTests : IDisposable
 {
 	readonly HttpListener listener = new HttpListener();

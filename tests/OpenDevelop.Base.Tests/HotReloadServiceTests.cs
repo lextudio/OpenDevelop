@@ -24,6 +24,7 @@ namespace OpenDevelop.Base.Tests;
 /// real framework. The point is that the workbench never has to know which framework it has: an
 /// adapter that only watches files must be expressible without the service special-casing it.
 /// </summary>
+[Collection(ProcessWideStateCollection.Name)]
 public sealed class HotReloadServiceTests : IDisposable
 {
 	public void Dispose() => HotReloadService.SetAdaptersForTesting(Array.Empty<IApplicationHotReloadAdapter>());

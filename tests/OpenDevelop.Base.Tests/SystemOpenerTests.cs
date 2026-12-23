@@ -14,6 +14,7 @@ using Xunit;
 namespace OpenDevelop.Base.Tests;
 
 /// <summary>Where the system opens nothing through a process, links go to the registered service.</summary>
+[Collection(ProcessWideStateCollection.Name)]
 public sealed class SystemOpenerTests : IDisposable
 {
 	sealed class Tablet : ISystemOpener

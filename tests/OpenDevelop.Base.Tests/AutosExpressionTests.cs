@@ -11,7 +11,7 @@ public sealed class AutosExpressionTests
 	static IReadOnlyList<string> Find(string previous, string current)
 	{
 		var type = typeof(ICSharpCode.SharpDevelop.Gui.Pads.AutosPad).Assembly.GetType("ICSharpCode.SharpDevelop.Gui.Pads.AutosPadViewModel")!;
-		var method = type.GetMethod("FindExpressions", BindingFlags.Static | BindingFlags.NonPublic)!;
+		var method = type.GetMethod("FindExpressions", BindingFlags.Static | BindingFlags.NonPublic, [typeof(string), typeof(string)])!;
 		return (IReadOnlyList<string>)method.Invoke(null, new object?[] { previous, current })!;
 	}
 

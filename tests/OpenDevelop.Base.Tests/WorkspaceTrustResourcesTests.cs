@@ -15,6 +15,7 @@ namespace OpenDevelop.Base.Tests;
 /// Every string the Workspace Trust UI shows comes from StringResources*.resx. English is the neutral file;
 /// Simplified and Traditional Chinese are maintained next to it.
 /// </summary>
+[Collection(ProcessWideStateCollection.Name)]
 public sealed class WorkspaceTrustResourcesTests
 {
 	static readonly string[] Languages = {

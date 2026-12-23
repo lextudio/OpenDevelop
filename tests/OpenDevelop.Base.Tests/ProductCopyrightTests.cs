@@ -6,6 +6,7 @@ using Xunit;
 
 namespace OpenDevelop.Base.Tests;
 
+[Collection(ProcessWideStateCollection.Name)]
 public sealed class ProductCopyrightTests
 {
 	static readonly string[] Languages = {
@@ -42,9 +43,12 @@ public sealed class ProductCopyrightTests
 	{
 		// Unit-test hosts have no ResourceService, which is also the app's degraded path: the notice
 		// must still name all three clauses rather than throw or blank out.
-		Assert.Contains(ProductCopyright.SharpDevelopYears, ProductCopyright.Notice);
-		Assert.Contains(ProductCopyright.ILSpyYears, ProductCopyright.Notice);
-		Assert.Contains(ProductCopyright.LeXtudioYears, ProductCopyright.Notice);
+		SD.InitializeForUnitTests();
+		string notice = ProductCopyright.Notice;
+		SD.TearDownForUnitTests();
+		Assert.Contains(ProductCopyright.SharpDevelopYears, notice);
+		Assert.Contains(ProductCopyright.ILSpyYears, notice);
+		Assert.Contains(ProductCopyright.LeXtudioYears, notice);
 	}
 
 	[Fact]

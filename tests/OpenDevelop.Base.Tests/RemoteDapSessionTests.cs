@@ -29,7 +29,8 @@ public class RemoteDapSessionTests
 	public async Task AnAdapterElsewhere_ThatDoesNotStart_FailsWithWhatItsCommandSaid()
 	{
 		Assert.SkipWhen(OperatingSystem.IsWindows(), "The command is a shell script.");
-		using var session = new DapSession();
+		using var adapterFile = new AdapterFileFolder();
+		using var session = new DapSession(sharpDbgArtifactsPathFromRepoRoot: adapterFile.Path);
 		string? folder = null, file = null;
 		var error = await Assert.ThrowsAnyAsync<Exception>(() => session.StartElsewhereAsync("/bin/sh", (f, a) => {
 			(folder, file) = (f, a);
@@ -57,7 +58,8 @@ public class RemoteDapSessionTests
 	public async Task AttachingElsewhere_ThatDoesNotStart_FailsWithWhatItsCommandSaid()
 	{
 		Assert.SkipWhen(OperatingSystem.IsWindows(), "The command is a shell script.");
-		using var session = new DapSession();
+		using var adapterFile = new AdapterFileFolder();
+		using var session = new DapSession(sharpDbgArtifactsPathFromRepoRoot: adapterFile.Path);
 		var error = await Assert.ThrowsAnyAsync<Exception>(() => session.AttachElsewhereAsync("/bin/sh", (_, _) => new[] { "-c", "echo container is not running >&2; exit 1" },
 			7, TestContext.Current.CancellationToken).WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken));
 		Assert.Contains("container is not running", error.Message);
