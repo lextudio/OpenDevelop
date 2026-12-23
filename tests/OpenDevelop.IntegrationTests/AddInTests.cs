@@ -6362,6 +6362,15 @@ EndGlobal
         Assert.True(System.IO.File.Exists(assemblyPath),
             $"Expected the DebugTestApp fixture to already be built at {assemblyPath} (see prerequisites)");
 
+        // A test before this one may have left the IDE in the ILSpy layout with its pads hidden (HideIlSpyPanesAsync).
+        // Opening an assembly there rightly keeps the pads hidden that were closed, so start from the shipped layout.
+        if ((await _app.InvokeAsync("od.ilspy.is-initialized")).GetProperty("initialized").GetBoolean())
+        {
+            await _app.InvokeAsync("od.workbench.switch-layout", "ILSpy");
+            await _app.InvokeAsync("od.layout.saved", "reset");
+            await _app.InvokeAsync("od.workbench.switch-layout", "Default");
+        }
+
         var openResult = await _app.InvokeAsync("od.ilspy.open-assembly", assemblyPath);
         Assert.True(openResult.GetProperty("opened").GetBoolean(), $"Failed to open {assemblyPath} in ILSpy");
 
