@@ -376,7 +376,7 @@ namespace ICSharpCode.SharpDevelop.Project
 					// delay reloading message a bit, prevents showing two messages
 					// when the file changes twice in quick succession; and prevents
 					// trying to reload the file while it is still being written
-					SD.MainThread.CallLater(TimeSpan.FromSeconds(0.5), delegate { MainFormActivated(); });
+					SD.MainThread.CallLater(TimeSpan.FromSeconds(0.5), delegate { AskAboutExternalChanges(); });
 				}
 			}
 		}
@@ -455,10 +455,11 @@ namespace ICSharpCode.SharpDevelop.Project
 		static void MainFormActivated(object sender, EventArgs e)
 		{
 			// delay the event so that we don't interrupt the user if he's trying to close SharpDevelop
-			SD.MainThread.InvokeAsyncAndForget(MainFormActivated, DispatcherPriority.Background);
+			SD.MainThread.InvokeAsyncAndForget(AskAboutExternalChanges, DispatcherPriority.Background);
 		}
 		
-		static async void MainFormActivated()
+		/// <summary>Asks whether to reload the solution when it changed on the disk, and else about each file that waits for its question.</summary>
+		internal static async void AskAboutExternalChanges()
 		{
 			if (wasChangedExternally) {
 				if (!showingMessageBox) {

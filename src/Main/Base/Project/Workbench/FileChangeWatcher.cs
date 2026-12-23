@@ -265,6 +265,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					}
 				} else {
 					QueueFileForReloadDialog(file);
+					// Nobody else asks when the window is active already or no solution is open. Later, as after an activation:
+					// the question about a changed solution comes first, and other files that changed too are in the queue by then.
+					SD.MainThread.InvokeAsyncAndForget(Project.ProjectChangeWatcher.AskAboutExternalChanges, System.Windows.Threading.DispatcherPriority.Background);
 				}
 			}
 		}
@@ -282,29 +285,37 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			}
 		}
 		
+		static OpenedFile TakeQueuedFile()
+		{
+			lock (queue) {
+				var file = queue.FirstOrDefault();
+				if (file != null)
+					queue.Remove(file);
+				return file;
+			}
+		}
+
 		public static void AskForReload()
 		{
 			if (currentlyReloading) return;
 			currentlyReloading = true;
 			try {
-				lock (queue) {
-					foreach (var file in queue) {
-						string fileName = file.FileName;
-						if (!File.Exists(fileName))
-							continue;
-						string message = StringParser.Parse(
-							"${res:ICSharpCode.SharpDevelop.DefaultEditor.Gui.Editor.TextEditorDisplayBinding.FileAlteredMessage}",
-							new StringTagPair("File", Path.GetFullPath(fileName))
-						);
-						if (SD.MessageService.AskQuestion(message, StringParser.Parse("${res:MainWindow.DialogName}"))) {
-							if (File.Exists(fileName)) {
-								file.ReloadFromDisk();
-							}
-						} else {
-							file.MakeDirty();
+				// One at a time: the queue can grow while a question is on the screen.
+				while (TakeQueuedFile() is { } file) {
+					string fileName = file.FileName;
+					if (!File.Exists(fileName))
+						continue;
+					string message = StringParser.Parse(
+						"${res:ICSharpCode.SharpDevelop.DefaultEditor.Gui.Editor.TextEditorDisplayBinding.FileAlteredMessage}",
+						new StringTagPair("File", Path.GetFullPath(fileName))
+					);
+					if (SD.MessageService.AskQuestion(message, StringParser.Parse("${res:MainWindow.DialogName}"))) {
+						if (File.Exists(fileName)) {
+							file.ReloadFromDisk();
 						}
+					} else {
+						file.MakeDirty();
 					}
-					queue.Clear();
 				}
 			} finally {
 				currentlyReloading = false;
