@@ -102,8 +102,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			var document = context.Editor.Document;
 			var item = this.item;
 			int? replacementStart = this.replacementStart;
-			if (item.ResolveId != null && TryResolveNow() is { } whole) {
-				// Roslyn tells only now what the item writes: a whole override, or a type with its using directive. The range
+			if (item.ResolveId != null && resolving is { IsCompletedSuccessfully: true, Result: var whole }) {
+				// Roslyn tells only when asked what the item writes: a whole override, or a type with its using directive. The range
 				// starts in front of the typed word, so its start is where it was.
 				item = whole;
 				if (item.ReplacementSpan is { } span)
@@ -117,36 +117,62 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			using (document.OpenUndoGroup()) {
 				start += ApplyAdditionalEdits(document, resolved, start, end);
 				end = Math.Min(document.TextLength, start + (end - before.Length));
-				if (item.IsSnippet && context.Editor.GetService(typeof(TextArea)) is TextArea textArea) {
-					document.Replace(start, end - start, string.Empty);
-					textArea.Caret.Offset = start;
-					LspSnippet.Create(item.InsertionText).Insert(textArea);
-					context.EndOffset = textArea.Caret.Offset;
-				} else {
-					string text = item.IsSnippet ? string.Concat(LspSnippet.Parse(item.InsertionText).Select(part => part.Text)) : item.InsertionText;
-					document.Replace(start, end - start, text);
-					context.EndOffset = start + text.Length;
-					if (item.CaretOffset is { } caret)
-						context.Editor.Caret.Offset = start + caret;
-				}
+				context.EndOffset = Insert(context.Editor, document, item, start, end, takesCaret: true);
 			}
-			// The server may name the additional edits (an import) only when asked for the whole item.
-			if (resolved == item && item.AdditionalEdits == null && item.ResolveData != null)
+			// Selecting the item has usually fetched it already. A fast typist gets the plain text now and the rest a moment later.
+			if (item == this.item && item.ResolveId != null && CanResolve)
+				CompleteLateAsync(context.Editor, document, start, document.GetText(start, context.EndOffset - start));
+			// The server may name the additional edits (an import) only when asked for the whole item, which brings them itself.
+			else if (resolved == item && item.AdditionalEdits == null && item.ResolveData != null)
 				AddLateEditsAsync(context.Editor, document, before);
 		}
 
-		/// <summary>Selecting the item has usually fetched it already; a fast typist waits a moment for it here. The request
-		/// does not come back to this thread. Null when there is no answer in time: the plain text is inserted then.</summary>
-		CompletionItem? TryResolveNow()
+		/// <summary>Puts what the item writes in the place of a text. Returns the offset behind it, or the caret's in a snippet with
+		/// tab stops. Without the caret, because the user types elsewhere by now, a snippet is only its text.</summary>
+		static int Insert(ITextEditor editor, IDocument document, CompletionItem item, int start, int end, bool takesCaret)
+		{
+			if (item.IsSnippet && takesCaret && editor.GetService(typeof(TextArea)) is TextArea textArea) {
+				document.Replace(start, end - start, string.Empty);
+				textArea.Caret.Offset = start;
+				LspSnippet.Create(item.InsertionText).Insert(textArea);
+				return textArea.Caret.Offset;
+			}
+			string text = item.IsSnippet ? string.Concat(LspSnippet.Parse(item.InsertionText).Select(part => part.Text)) : item.InsertionText;
+			if (text != document.GetText(start, end - start))
+				document.Replace(start, end - start, text);
+			if (takesCaret && item.CaretOffset is { } caret)
+				editor.Caret.Offset = start + caret;
+			return start + text.Length;
+		}
+
+		/// <summary>Puts what the whole item writes in the place of its plain text, unless that was changed in the meantime. Text
+		/// typed behind it stays.</summary>
+		async void CompleteLateAsync(ITextEditor editor, IDocument document, int start, string plain)
 		{
 			try {
-				var task = Task.Run(ResolveAsync);
-				return task.Wait(TimeSpan.FromSeconds(1)) ? task.Result : null;
-			} catch (AggregateException ex) {
-				LoggingService.Warn("Completing '" + item.DisplayText + "' failed. " + ex.GetBaseException().Message);
-				return null;
+				string before = document.GetText(0, start);
+				bool goesOn = ContinuesAt(document, start + plain.Length);
+				var whole = await ResolveAsync();
+				int end = start + plain.Length;
+				if (whole == item || editor.Document != document || document.TextLength < end || document.GetText(start, plain.Length) != plain
+					|| document.GetText(0, start) != before || ContinuesAt(document, end) != goesOn)
+					return;
+				bool caretAtEnd = editor.Caret.Offset == end;
+				int wholeStart = whole.ReplacementSpan is { } span ? Math.Min(start, ToOffset(document, span.Start)) : start;
+				using (document.OpenUndoGroup()) {
+					int moved = ApplyAdditionalEdits(document, whole, wholeStart, end);
+					int behind = Insert(editor, document, whole, wholeStart + moved, end + moved, takesCaret: caretAtEnd);
+					if (caretAtEnd && whole.CaretOffset == null)
+						editor.Caret.Offset = behind;
+				}
+			} catch (Exception ex) {
+				LoggingService.Warn("Completing '" + item.DisplayText + "' failed. " + ex.Message);
 			}
 		}
+
+		/// <summary>Whether the word in front of the offset goes on behind it.</summary>
+		static bool ContinuesAt(IDocument document, int offset)
+			=> offset < document.TextLength && (char.IsLetterOrDigit(document.GetCharAt(offset)) || document.GetCharAt(offset) == '_');
 
 		/// <summary>Applies the edits that do not touch the replaced text. Returns how far they move it.</summary>
 		static int ApplyAdditionalEdits(IDocument document, CompletionItem item, int start, int end)

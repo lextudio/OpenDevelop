@@ -62,6 +62,20 @@ public sealed class RoslynLanguageFeatureIntegrationTests
     static async Task<string> TextAsync(IsolatedIde ide, string file)
         => (await ide.InvokeAsync("od.file.query-vs-text-buffer", file)).GetProperty("text").GetString()!.Replace("\r", "");
 
+    static async Task<string> WaitForTextAsync(IsolatedIde ide, string file, string part)
+    {
+        string text = "";
+        for (int i = 0; i < 100; i++)
+        {
+            text = await TextAsync(ide, file);
+            if (text.Contains(part, StringComparison.Ordinal))
+                return text;
+            await Task.Delay(100);
+        }
+        Assert.Fail(text);
+        return text;
+    }
+
     static async Task OpenAsync(IsolatedIde ide, string file)
         => Assert.True((await ide.InvokeAsync("od.open-file", file)).GetProperty("opened").GetBoolean());
 
@@ -147,8 +161,8 @@ public sealed class RoslynLanguageFeatureIntegrationTests
         await TypeAsync(ide, " Gadgetr");
         await WaitForSelectionAsync(ide, "Gadgetron");
         Assert.True((await ide.InvokeAsync("od.editor.complete", true)).GetProperty("success").GetBoolean());
-        var text = await TextAsync(ide, file);
-        Assert.True(text.Contains("using Shop.Parts;", StringComparison.Ordinal), text);
+        // What the service tells only when asked may come a moment after the plain text.
+        var text = await WaitForTextAsync(ide, file, "using Shop.Parts;");
         Assert.Contains("\t\t\tClose(2, \"x\"); Gadgetron\n", text);
 
         // An override is written whole.
@@ -157,8 +171,7 @@ public sealed class RoslynLanguageFeatureIntegrationTests
         await TypeAsync(ide, "ToStr");
         await WaitForSelectionAsync(ide, "ToString");
         Assert.True((await ide.InvokeAsync("od.editor.complete", true)).GetProperty("success").GetBoolean());
-        text = await TextAsync(ide, file);
-        Assert.True(text.Contains("\t\tpublic override string ToString()\n\t\t{\n\t\t\treturn base.ToString();\n\t\t}\n", StringComparison.Ordinal), text);
+        await WaitForTextAsync(ide, file, "\t\tpublic override string ToString()\n\t\t{\n\t\t\treturn base.ToString();\n\t\t}\n");
     });
 
     [Fact]
