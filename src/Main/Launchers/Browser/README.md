@@ -40,3 +40,21 @@ listens; after that every message of bytes is a piece of the JSON-RPC stream, an
 Nothing starts the worker yet: the page does, which is a later part. With a page that is interpreted too, opening a C# file keeps
 the page busy for longer than the 30 seconds that the IDE waits for the service, which is then started again. That page is for
 development only; one compiled ahead of time is idle again after one to three seconds.
+
+## Services
+
+The services that the IDE asks for instead of starting processes itself, and its start (`BrowserStartup`). Compiled against the
+assemblies of the last desktop build: `dotnet build Services/Services.csproj -c Release`.
+
+| Interface | In the page |
+|---|---|
+| `IProgramProcessStarter` | `dotnet` and what it built, in workers: builds, the debug adapter, the user's programs. Anything else is "not found" |
+| `ITerminalProcessStarter` | a small command line (`help` lists its commands) and the terminals of programs |
+| `IDesignerHostStarter` | only the C# service; the designers' hosts do not run in a page |
+| `IExtensionProcessStarter` | extensions in the page itself, over streams in memory |
+| `IFileWatcherSource` | changes in folders of the computer that the user opened, reported by the page |
+
+They call functions of the page's `globalThis.shell`, which comes with the page in a later part. The page has one thread, so a
+call that has to wait for a result uses a nested dispatcher frame (`PageWait`).
+
+The command line has no pipes, no input files and no background commands.

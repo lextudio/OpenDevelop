@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- What the page gives the IDE in place of processes, terminals and file events. Compiled against the last desktop build, whose
+       assemblies the page loads as files. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <AssemblyName>OpenDevelop.Launchers.Browser.Services</AssemblyName>
+    <RootNamespace>OpenDevelop.Launchers.Browser</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- The desktop build marks its assemblies as made for Windows (CA1416) and refers to other versions of some packages (MSB3277). -->
+    <NoWarn>$(NoWarn);CA1416;MSB3277;ODEXT001;ODEXT002;ODEXT003</NoWarn>
+    <IdeConfiguration Condition="'$(IdeConfiguration)' == ''">Debug</IdeConfiguration>
+    <IdeFolder>$(MSBuildThisFileDirectory)../../../SharpDevelop/bin/$(IdeConfiguration)/net11.0-windows/</IdeFolder>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Port/PortStream.cs" />
+    <Reference Include="$(IdeFolder)OpenDevelop.dll;$(IdeFolder)OpenDevelop.Extensibility*.dll" Private="false" />
+    <Reference Include="$(IdeFolder)ICSharpCode.SharpDevelop.dll;$(IdeFolder)ICSharpCode.Core.dll;$(IdeFolder)ICSharpCode.Designer.Remote.dll" Private="false" />
+    <Reference Include="$(IdeFolder)WindowsBase.dll;$(IdeFolder)PresentationCore.dll;$(IdeFolder)PresentationFramework.dll;$(IdeFolder)System.Xaml.dll" Private="false" />
+    <Reference Include="$(IdeFolder)Nerdbank.Streams.dll;$(IdeFolder)StreamJsonRpc.dll;$(IdeFolder)Microsoft.VisualStudio.Validation.dll;$(IdeFolder)Microsoft.VisualStudio.Threading.dll" Private="false" />
+  </ItemGroup>
+  <Target Name="RequireDesktopBuild" BeforeTargets="ResolveAssemblyReferences">
+    <Error Text="$(IdeFolder) has no build of the IDE. Build it for the desktop first: ./build.ps1" Condition="!Exists('$(IdeFolder)OpenDevelop.dll')" />
+  </Target>
+</Project>
