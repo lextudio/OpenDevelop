@@ -9,6 +9,8 @@
 
   <PropertyGroup>
     <TargetFramework>net11.0-windows</TargetFramework>
+    <!-- As in Terminal.csproj, which the tests reference: Porta.Pty would look for a console host that LibGhostty.Net does not have. -->
+    <PortaPtyStageConPtyHost>false</PortaPtyStageConPtyHost>
     <OutputType>Exe</OutputType>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -47,9 +49,6 @@
     <!-- The terminal's shortcut matching is pure; linking the source avoids the Terminal project's native libghostty payload. -->
     <Compile Include="..\..\src\AddIns\DisplayBindings\XmlEditor\Project\Src\XmlTextFormatter.cs" Link="Xml\XmlTextFormatter.cs" />
     <Compile Include="..\..\src\AddIns\Misc\SearchAndReplace\Project\Engine\FileTypeFilter.cs" Link="Search\FileTypeFilter.cs" />
-    <Compile Include="..\..\src\AddIns\Misc\Terminal\Project\Src\TerminalShortcuts.cs" Link="Terminal\TerminalShortcuts.cs" />
-    <Compile Include="..\..\src\AddIns\Misc\Terminal\Project\Src\TerminalSnapshot.cs" Link="Terminal\TerminalSnapshot.cs" />
-    <Compile Include="..\..\src\AddIns\Misc\Terminal\Project\Src\TerminalTextRenderer.cs" Link="Terminal\TerminalTextRenderer.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\DesignerCanvas\DesignerShortcuts.cs" Link="Designer\DesignerShortcuts.cs" />
     <!-- Custom syntax themes: the merge onto a built-in TextMate theme (doc: manual/appearance.md in opendevelop-docs). -->
     <Compile Include="..\..\src\AddIns\DisplayBindings\AvalonEdit.AddIn\Src\CustomSyntaxThemes.cs" Link="Editor\CustomSyntaxThemes.cs" />
@@ -130,6 +129,7 @@
     <ProjectReference Include="..\..\src\AddIns\Misc\AddInManager2\Project\AddInManager2.csproj" />
     <!-- AndroidDeviceProvider maps parsed AVDs to the shared Device model. -->
     <ProjectReference Include="..\..\src\AddIns\Misc\DeviceManager\DeviceManager.csproj" />
+    <ProjectReference Include="..\..\src\AddIns\Misc\Terminal\Project\Terminal.csproj" />
     <ProjectReference Include="..\..\src\AddIns\DisplayBindings\SettingsEditor\Project\SettingsEditor.csproj" />
     <ProjectReference Include="..\..\src\AddIns\Misc\TextTemplating\Project\TextTemplating.csproj" />
     <ProjectReference Include="..\..\src\AddIns\Misc\AndroidSdkManager\Project\AndroidSdkManager.csproj" />

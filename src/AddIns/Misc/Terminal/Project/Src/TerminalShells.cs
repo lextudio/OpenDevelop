@@ -1,16 +1,25 @@
+using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Gui;
 
 namespace OpenDevelop.Terminal
 {
 	/// <summary>The shells a new terminal can run and the user's default.</summary>
 	static class TerminalShells
 	{
+		static ITerminalProcessStarter Registered => SD.Services.GetService(typeof(ITerminalProcessStarter)) as ITerminalProcessStarter;
+
+		/// <summary>What starts a terminal's program: the registered starter, or processes of this machine.</summary>
+		public static ITerminalProcessStarter Starter => Registered ?? PortaPtyStarter.Instance;
+
+		public static bool Exists(string shell) => Registered is { } starter ? starter.Shells.Contains(shell) : File.Exists(shell);
+
 		/// <summary>The explicitly chosen shell, or "" for the login shell.</summary>
 		public static string Stored => TerminalSettings.DefaultShell;
 
 		public static string Default {
 			get {
 				var chosen = TerminalSettings.DefaultShell;
-				return !string.IsNullOrEmpty(chosen) && File.Exists(chosen) ? chosen : Detect().FirstOrDefault() ?? FallbackShell();
+				return !string.IsNullOrEmpty(chosen) && Exists(chosen) ? chosen : Detect().FirstOrDefault() ?? FallbackShell();
 			}
 			set => TerminalSettings.DefaultShell = value;
 		}
@@ -18,8 +27,11 @@ namespace OpenDevelop.Terminal
 		static string FallbackShell()
 			=> OperatingSystem.IsWindows() ? Environment.GetEnvironmentVariable("ComSpec") ?? "cmd.exe" : "/bin/sh";
 
-		/// <summary>Full paths of installed shells, the login shell ($SHELL / ComSpec) first.</summary>
-		public static IReadOnlyList<string> Detect()
+		/// <summary>The shells to offer, the default one first.</summary>
+		public static IReadOnlyList<string> Detect() => Starter.Shells;
+
+		/// <summary>Full paths of the shells installed on this machine, the login shell ($SHELL / ComSpec) first.</summary>
+		internal static IReadOnlyList<string> DetectInstalled()
 		{
 			var found = new List<string>();
 			void Add(string path)

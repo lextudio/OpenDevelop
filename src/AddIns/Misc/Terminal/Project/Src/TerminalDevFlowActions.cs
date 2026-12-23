@@ -87,7 +87,7 @@ namespace OpenDevelop.Terminal
 			var pad = Pad();
 			if (pad == null)
 				return JsonSerializer.Serialize(new { success = false, error = "Terminal pad is not available" });
-			if (!string.IsNullOrEmpty(shell) && !File.Exists(shell))
+			if (!string.IsNullOrEmpty(shell) && !TerminalShells.Exists(shell))
 				return JsonSerializer.Serialize(new { success = false, error = "No such shell: " + shell });
 			try {
 				return Describe(pad, await pad.NewSessionAsync(string.IsNullOrEmpty(shell) ? null : shell));

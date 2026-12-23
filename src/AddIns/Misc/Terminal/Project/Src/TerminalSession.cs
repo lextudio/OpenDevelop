@@ -1,12 +1,12 @@
 using System.Runtime.InteropServices;
 using System.Text;
-using Porta.Pty;
+using ICSharpCode.SharpDevelop.Gui;
 using G = LibGhostty.GhosttyNativeLibrary;
 
 namespace OpenDevelop.Terminal
 {
 	/// <summary>
-	/// One shell in one PTY, fed through a libghostty-vt terminal. The PTY reader runs on a
+	/// One program in one terminal process, fed through a libghostty-vt terminal. The PTY reader runs on a
 	/// background task; every touch of the native terminal/render state happens under <see cref="gate"/>.
 	/// </summary>
 	sealed class TerminalSession : IDisposable
@@ -18,7 +18,7 @@ namespace OpenDevelop.Terminal
 		// thread) and user input (UI thread, deliberately not under `gate`) share one stream. Never taken while holding it.
 		readonly object writeLock = new object();
 		readonly G native;
-		readonly IPtyConnection pty;
+		readonly ITerminalProcess process;
 		readonly IntPtr terminal;
 		readonly IntPtr renderState;
 		readonly IntPtr rowIterator;
@@ -32,12 +32,13 @@ namespace OpenDevelop.Terminal
 		byte[] modeTail = Array.Empty<byte>();
 		// Completed when the PTY output has been read to its end: the exit notice must not overtake the last output.
 		readonly TaskCompletionSource readFinished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		long lastOutput; // Environment.TickCount64
 		bool disposed;
 
-		TerminalSession(G native, IPtyConnection pty, int columns, int rows)
+		TerminalSession(G native, ITerminalProcess process, int columns, int rows)
 		{
 			this.native = native;
-			this.pty = pty;
+			this.process = process;
 			Columns = columns;
 			Rows = rows;
 			Check(native.TerminalNew(new G.TerminalOptions { Columns = (ushort)columns, Rows = (ushort)rows, MaxScrollback = ScrollbackBytes(TerminalSettings.ScrollbackLines, columns) }, out terminal), "TerminalNew");
@@ -81,8 +82,9 @@ namespace OpenDevelop.Terminal
 		/// Where the shell is now (asked of the operating system, so it works whatever the shell does), or the start folder
 		/// when that cannot be read (an ended process, or Windows).
 		/// </summary>
-		public string CurrentDirectory => (HasExited ? null : TerminalProcessInfo.GetWorkingDirectory(Pid)) ?? InitialDirectory;
-		public int Pid => pty.Pid;
+		public string CurrentDirectory => (HasExited ? null : process.CurrentDirectory) ?? InitialDirectory;
+		/// <summary>The process id, or null when the program is not a process of the operating system.</summary>
+		public int? Pid => process.ProcessId;
 		/// <summary>The program asked for bracketed paste (DECSET 2004).</summary>
 		public bool BracketedPaste { get; private set; }
 		public bool HasExited { get; private set; }
@@ -106,7 +108,9 @@ namespace OpenDevelop.Terminal
 		public event Action Changed;
 
 		/// <param name="colors">Taken by the caller on the UI thread (theme resources are not readable here).</param>
-		public static async Task<TerminalSession> StartAsync(string shell, string workingDirectory, int columns, int rows, TerminalColors colors, IReadOnlyList<string> arguments = null, IReadOnlyDictionary<string, string> additionalEnvironment = null)
+		/// <param name="arguments">Null for a shell the user opens, see <see cref="TerminalProcessStart.Arguments"/>.</param>
+		/// <param name="starter">What starts the program; null for <see cref="TerminalShells.Starter"/>.</param>
+		public static async Task<TerminalSession> StartAsync(string shell, string workingDirectory, int columns, int rows, TerminalColors colors, IReadOnlyList<string> arguments = null, IReadOnlyDictionary<string, string> additionalEnvironment = null, ITerminalProcessStarter starter = null)
 		{
 			var started = System.Diagnostics.Stopwatch.StartNew();
 			var native = new G(FindNativeLibrary());
@@ -123,44 +127,27 @@ namespace OpenDevelop.Terminal
 			if (!OperatingSystem.IsWindows() && !environment.ContainsKey("LANG"))
 				environment["LANG"] = "en_US.UTF-8";
 
-			var options = new PtyOptions {
-				Name = "OpenDevelop",
-				Cols = columns,
-				Rows = rows,
-				Cwd = workingDirectory,
-				App = shell,
-				CommandLine = arguments?.ToArray() ?? (OperatingSystem.IsWindows() ? Array.Empty<string>() : new[] { "-l" }),
-				Environment = environment,
-			};
-			IPtyConnection pty;
+			var start = new TerminalProcessStart { Executable = shell, Arguments = arguments, WorkingDirectory = workingDirectory, Environment = environment, Columns = columns, Rows = rows };
+			ITerminalProcess process;
 			try {
-				pty = await PtyProvider.SpawnAsync(options, CancellationToken.None).ConfigureAwait(false);
+				process = await (starter ?? TerminalShells.Starter).StartAsync(start, CancellationToken.None).ConfigureAwait(false);
 			} catch {
 				native.Dispose();
 				throw;
 			}
 			TerminalSession session;
 			try {
-				session = new TerminalSession(native, pty, columns, rows) { ShellName = Path.GetFileName(shell), ShellPath = shell, InitialDirectory = workingDirectory ?? "" };
+				session = new TerminalSession(native, process, columns, rows) { ShellName = Path.GetFileName(shell), ShellPath = shell, InitialDirectory = workingDirectory ?? "" };
 			} catch {
-				try {
-					pty.Kill();
-				} catch (Exception ex) when (ex is InvalidOperationException or IOException) {
-				}
-				(pty as IDisposable)?.Dispose();
+				process.Dispose();
 				native.Dispose();
 				throw;
 			}
-			pty.ProcessExited += (_, e) => {
-				session.ExitCode = e.ExitCode;
-				session.HasExited = true;
-				session.Changed?.Invoke();
-				_ = session.AnnounceExitAsync(e.ExitCode);
-			};
 			session.ApplyColors(colors);
 			session.SpawnTime = started.Elapsed;
 			session.sinceStart.Restart(); // measured from here, so the first-output time is the shell's own start-up
 			_ = Task.Run(session.ReadLoop);
+			_ = session.WatchExitAsync();
 			return session;
 		}
 
@@ -169,26 +156,9 @@ namespace OpenDevelop.Terminal
 			return TerminalShells.Default;
 		}
 
-		static TerminalSession()
-		{
-			// Porta.Pty installs its own resolver for conpty.dll on Windows. Registering a second
-			// resolver for the same assembly makes PseudoConsole's static constructor fail.
-			if (OperatingSystem.IsWindows())
-				return;
-			// Porta.Pty imports its helper with DllImportSearchPath.AssemblyDirectory, i.e. next to
-			// the add-in DLL, but NuGet leaves it under runtimes/<rid>/native/.
-			NativeLibrary.SetDllImportResolver(typeof(PtyProvider).Assembly, (name, assembly, searchPath) => {
-				if (!name.Contains("porta_pty", StringComparison.Ordinal))
-					return IntPtr.Zero;
-				string file = OperatingSystem.IsMacOS() ? "libporta_pty.dylib" : "libporta_pty.so";
-				string candidate = Path.Combine(AddInDirectory, "runtimes", RuntimeId, "native", file);
-				return File.Exists(candidate) ? NativeLibrary.Load(candidate) : IntPtr.Zero;
-			});
-		}
+		internal static string AddInDirectory => Path.GetDirectoryName(typeof(TerminalSession).Assembly.Location);
 
-		static string AddInDirectory => Path.GetDirectoryName(typeof(TerminalSession).Assembly.Location);
-
-		static string RuntimeId => (OperatingSystem.IsWindows() ? "win-" : OperatingSystem.IsMacOS() ? "osx-" : "linux-")
+		internal static string RuntimeId => (OperatingSystem.IsWindows() ? "win-" : OperatingSystem.IsMacOS() ? "osx-" : OperatingSystem.IsAndroid() ? "android-" : "linux-")
 			+ (RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "x64");
 
 		static string FindNativeLibrary()
@@ -220,12 +190,13 @@ namespace OpenDevelop.Terminal
 			while (!disposed) {
 				int n;
 				try {
-					n = await pty.ReaderStream.ReadAsync(buffer).ConfigureAwait(false);
+					n = await process.ReadAsync(buffer, CancellationToken.None).ConfigureAwait(false);
 				} catch (Exception ex) when (ex is IOException or ObjectDisposedException) {
 					break;
 				}
 				if (n <= 0)
 					break;
+				Interlocked.Exchange(ref lastOutput, Environment.TickCount64);
 				Interlocked.CompareExchange(ref firstOutputTicks, sinceStart.Elapsed.Ticks, -1);
 				lock (gate) {
 					if (disposed)
@@ -492,10 +463,8 @@ namespace OpenDevelop.Terminal
 			if (disposed || HasExited)
 				return;
 			try {
-				lock (writeLock) {
-					pty.WriterStream.Write(bytes, 0, bytes.Length);
-					pty.WriterStream.Flush();
-				}
+				lock (writeLock)
+					process.Write(bytes);
 			} catch (Exception ex) when (ex is IOException or ObjectDisposedException) {
 			}
 		}
@@ -521,16 +490,25 @@ namespace OpenDevelop.Terminal
 			if (!gridChanged)
 				return;
 			try {
-				pty.Resize(columns, rows);
+				process.Resize(columns, rows);
 			} catch (Exception ex) when (ex is IOException or InvalidOperationException) {
 			}
 		}
 
-		async Task AnnounceExitAsync(int exitCode)
+		async Task WatchExitAsync()
 		{
-			// Normally the output ends right after the process does; if something else still holds the PTY open, do not wait for it forever.
-			await Task.WhenAny(readFinished.Task, Task.Delay(1000)).ConfigureAwait(false);
-			WriteLocal($"\r\n[Process exited with code {exitCode}]\r\n");
+			ExitCode = await process.Exit.ConfigureAwait(false);
+			HasExited = true;
+			Changed?.Invoke();
+			// Normally the output ends right after the process does. If something else still holds the PTY open, do not wait for it forever:
+			// one second without output, counted from the last output, so that a slow reader still shows all of it before the notice.
+			for (long quietSince = Environment.TickCount64; !readFinished.Task.IsCompleted;) {
+				long left = Math.Max(quietSince, Interlocked.Read(ref lastOutput)) + 1000 - Environment.TickCount64;
+				if (left <= 0)
+					break;
+				await Task.WhenAny(readFinished.Task, Task.Delay((int)left)).ConfigureAwait(false);
+			}
+			WriteLocal($"\r\n[Process exited with code {ExitCode}]\r\n");
 			Changed?.Invoke();
 		}
 
@@ -566,7 +544,7 @@ namespace OpenDevelop.Terminal
 		public void Kill()
 		{
 			try {
-				pty.Kill();
+				process.Kill();
 			} catch (Exception ex) when (ex is InvalidOperationException or IOException) {
 			}
 		}
@@ -684,7 +662,7 @@ namespace OpenDevelop.Terminal
 				native.RenderStateFree(renderState);
 				native.TerminalFree(terminal);
 			}
-			(pty as IDisposable)?.Dispose();
+			process.Dispose();
 			native.Dispose();
 		}
 	}

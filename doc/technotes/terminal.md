@@ -33,11 +33,17 @@ TerminalPad (AvalonDock tool pad, Bottom)
            TerminalView      draws an immutable TerminalSnapshot, turns keys/mouse/wheel into PTY input
            TerminalSession   one shell:
              ├─ libghostty-vt terminal   (LibGhostty.Net) VT state, scrollback, key/mouse encoders
-             └─ Porta.Pty pseudo-terminal   the shell's PTY (Unix helper; ConPTY on Windows)
+             └─ ITerminalProcess        the program and its terminal, from an ITerminalProcessStarter; the default one is
+                                        PortaPtyStarter: Porta.Pty (Unix helper; ConPTY on Windows)
 ```
 
 The VT state and the PTY are separate libraries behind `TerminalSession`; nothing outside that class
 touches native handles.
+
+`ITerminalProcessStarter` and `ITerminalProcess` (`src/Main/Base/Project/Src/Gui/ITerminalProcess.cs`) exist for places where the desktop's PTY is not
+available. Whoever starts the IDE there registers a starter in `SD.Services`; its `Shells` then replace the detected ones. One request can bring its own
+(`TerminalLaunchRequest.Starter`), for a program that something else runs, such as a debug adapter; it need not be a process, so `ProcessId` may be null.
+`TerminalSessionTests` covers this with a program that is not a process.
 
 ### Build vs. reuse
 
@@ -161,7 +167,7 @@ Pitfalls found (keep):
   are): the C header's option 14 (`GHOSTTY_TERMINAL_OPT_COLOR_PALETTE`, 256 RGB triples) was found to work
   by setting entry 1 and reading back what SGR 31 resolved to. Options 11 and 12 take one RGB triple.
 - Porta.Pty loads `libporta_pty` from the add-in DLL's directory only, but NuGet leaves it under
-  `runtimes/<rid>/native/`; `TerminalSession` installs a `NativeLibrary.SetDllImportResolver` on
+  `runtimes/<rid>/native/`; `PortaPtyStarter` installs a `NativeLibrary.SetDllImportResolver` on
   Unix only. On Windows Porta.Pty owns that resolver for `conpty.dll`; a second registration makes
   `PseudoConsole`'s static constructor fail.
 - Porta.Pty's transitive staging target cannot distinguish LibGhostty.Net's `conpty.dll` from the

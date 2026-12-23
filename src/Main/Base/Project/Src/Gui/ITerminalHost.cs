@@ -48,4 +48,6 @@ public sealed class TerminalLaunchRequest
 	/// <summary>Stable identity for reusing an IDE-owned terminal; distinct from its user-visible title.</summary>
 	public string SessionKey { get; init; }
 	public IReadOnlyDictionary<string, string> Environment { get; init; } = new Dictionary<string, string>();
+	/// <summary>Starts the program instead of the registered starter: for one that something else runs, such as a debug adapter.</summary>
+	public ITerminalProcessStarter Starter { get; init; }
 }

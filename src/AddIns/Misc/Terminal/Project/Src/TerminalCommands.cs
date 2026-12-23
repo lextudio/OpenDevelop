@@ -256,7 +256,7 @@ namespace OpenDevelop.Terminal
 			TerminalPaneModel pad = TerminalPaneModel.Instance;
 			if (!string.IsNullOrWhiteSpace(request.SessionKey) && pad.ActivateSession(request.SessionKey))
 				return;
-			await pad.NewSessionAsync(request.Executable, request.WorkingDirectory, request.Arguments, request.Environment, request.Title, request.SessionKey);
+			await pad.NewSessionAsync(request.Executable, request.WorkingDirectory, request.Arguments, request.Environment, request.Title, request.SessionKey, request.Starter);
 		}
 
 		public bool SendText(string sessionKey, string text) => TerminalPaneModel.Current?.SendToSession(sessionKey, text) == true;
@@ -267,7 +267,7 @@ namespace OpenDevelop.Terminal
 			if (string.IsNullOrWhiteSpace(request.Executable))
 				throw new ArgumentException("A terminal launch request requires an executable.", nameof(request));
 			await TerminalWorkspace.ShowAsync();
-			var pane = await TerminalPaneModel.Instance.NewSessionAsync(request.Executable, request.WorkingDirectory, request.Arguments, request.Environment, request.Title, request.SessionKey);
+			var pane = await TerminalPaneModel.Instance.NewSessionAsync(request.Executable, request.WorkingDirectory, request.Arguments, request.Environment, request.Title, request.SessionKey, request.Starter);
 			return pane?.Session?.Pid;
 		}
 	}
