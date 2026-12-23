@@ -17,7 +17,10 @@ using Xunit;
 /// </summary>
 public class ExtensionPageWaitTests
 {
+	// A page stays registered under its provider until it is collected, and each test has a UI thread of its own, so a
+	// provider shared by two tests would let one refresh the other's page.
 	sealed class Held { }
+	sealed class Changing { }
 
 	static readonly string json = System.Text.Json.JsonSerializer.Serialize(new[] { new ExtensionSettingsPanel.SettingDescription("name", "String", "Name", "") });
 
@@ -61,9 +64,9 @@ public class ExtensionPageWaitTests
 		int reads = 0;
 		ExternalSettingsPage.ReadFactory = (_, _) => ++reads == 1 ? first.Task : Task.FromResult(Name("new"));
 		ExternalSettingsPage.WriteFactory = (_, _, _) => throw new InvalidOperationException();
-		ExtensionSettingsPanel panel = ExternalSettingsPage.Create(json, typeof(Held), _ => { });
+		ExtensionSettingsPanel panel = ExternalSettingsPage.Create(json, typeof(Changing), _ => { });
 		Task loading = panel.LoadOptionsAsync(CancellationToken.None);
-		await ExternalSettingsPage.Refresh(typeof(Held));
+		await ExternalSettingsPage.Refresh(typeof(Changing));
 		first.SetResult(Name("old"));
 		await loading;
 		Assert.Equal("new", ((TextBox)panel.Editor("name")).Text);
