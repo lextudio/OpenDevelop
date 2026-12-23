@@ -535,6 +535,7 @@ public sealed class DesignSurfaceController : IDisposable
 	{
 		SelectedElementName = name;
 		RefreshSelectionOverlay();
+		ShowSelection(name);
 		SelectionChanged?.Invoke(this, multiSelectionNames.Count > 0 ? multiSelectionNames.ToArray() : new[] { name });
 	}
 
@@ -590,7 +591,6 @@ public sealed class DesignSurfaceController : IDisposable
 		}
 		multiSelectionNames.AddRange(matches);
 		SelectElementInternal(matches[0]);
-		ShowSelection(matches[0]);
 	}
 
 	#region Drag (move, resize, group move, snapping)

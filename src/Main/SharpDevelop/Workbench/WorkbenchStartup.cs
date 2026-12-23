@@ -100,7 +100,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			// minimal WPF-shaped stub (external/ProGPU/src/WindowsBase) that has no
 			// System.Windows.Threading namespace at all - this project references the real one.
 #if LIBREWPF_CUSTOM_EXTENSIONS
-			Dispatcher.NativeInputPump = PumpActiveWindowHosts;
+			// Only where the platform has none of its own: on Android the input comes from the platform's
+			// loop, and with this one in its place a nested frame (a drag from the toolbox) never ends.
+			Dispatcher.NativeInputPump ??= PumpActiveWindowHosts;
 #endif
 			SD.Services.AddService(typeof(IWorkbench), workbench);
 			// Registers SD.WinForms - see IWinFormsService.cs's Compile Remove/re-include comment in

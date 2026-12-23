@@ -2069,6 +2069,43 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
         Assert.Contains("PaneListItemTwo", outlineNames);
     }
 
+    // Every key used to commit; the designer answered with a new selected object, which replaced the editor being typed
+    // in, so "260" became "2".
+    [Fact]
+    [Trait(RuntimeCell.TraitName, RuntimeCell.LibreWpf)]
+    public async Task LibreWpf_PropertiesPad_KeepsEveryDigitTypedIntoANumber()
+    {
+        var xamlPath = Path.Combine(Path.GetDirectoryName(_app.LibreWpfSampleSolutionPath)!, "MainWindow.xaml");
+        var originalXaml = await File.ReadAllTextAsync(xamlPath);
+        try
+        {
+            var opened = await _app.ReopenSolutionAsync(_app.LibreWpfSampleSolutionPath);
+            Assert.True(opened.GetProperty("success").GetBoolean());
+            await _app.InvokeAsync("od.open-file", xamlPath);
+            var status = await WaitForWpfDesignerStatusAsync(expectedRootItemType: "Window", timeoutSeconds: 120, reactivatePath: xamlPath, expectedCell: RuntimeCell.LibreWpf);
+            Assert.True(status.GetProperty("designerLoaded").GetBoolean(), status.ToString());
+
+            await _app.InvokeAsync("od.show-pad", "PropertyPad");
+            JsonElement typed = default;
+            await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                await _app.InvokeAsync("od.wpf-designer.select", "PrimaryButton");
+                typed = await _app.InvokeAsync("od.property-pad.type", "Width", "260");
+                return typed.GetProperty("success").GetBoolean();
+            }, TimeSpan.FromSeconds(15), initialDelayMs: 250, maxDelayMs: 500);
+            Assert.True(typed.GetProperty("success").GetBoolean(), typed.ToString());
+            Assert.True(typed.GetProperty("lost").GetString() == "" && typed.GetProperty("value").GetString() == "260", typed.ToString());
+
+            var saved = await _app.InvokeAsync("od.file.save", xamlPath);
+            Assert.True(saved.GetProperty("success").GetBoolean(), saved.ToString());
+            Assert.Equal(originalXaml.Replace("Width=\"239\"", "Width=\"260\""), await File.ReadAllTextAsync(xamlPath));
+        }
+        finally
+        {
+            await File.WriteAllTextAsync(xamlPath, originalXaml);
+        }
+    }
+
     [Fact]
     [Trait(RuntimeCell.TraitName, RuntimeCell.LibreWpf)]
     public async Task LibreWpf_PropertiesPadEditAndSave_ChangesOnlyTheEditedAttribute()

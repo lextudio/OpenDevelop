@@ -95,6 +95,7 @@ internal sealed class PropertyPadViewModel : ToolPaneModel, IPropertyPadHost, ID
         // LibreWPF's ClickCount/MouseDoubleClick delivery is not reliable across control types.
         propertyGrid.MouseDoubleClick += OnGridMouseDoubleClick;
         propertyGrid.PreviewMouseLeftButtonDown += OnGridPreviewMouseLeftButtonDown;
+        propertyGrid.GotKeyboardFocus += (_, e) => PropertyPadNumberEditor.CommitWhenDone(e.NewFocus as DependencyObject);
 
         SD.Services.AddService(typeof(IPropertyPadHost), this);
     }
