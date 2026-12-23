@@ -3,7 +3,7 @@
 Runs the IDE in a web page (WebAssembly, Chrome and Edge). It is not part of the solution, of `build.ps1` or of CI.
 
 ```
-./build.ps1                          # the desktop build, in the repository's folder
+./build.ps1 all                      # the desktop build, in the repository's folder
 python3 build_site.py                # the site, Page/out/wwwroot; --aot compiles it ahead of time
 python3 serve.py                     # http://localhost:5320/
 node Tests/run.mjs                   # the tests
@@ -40,7 +40,7 @@ folder of the last desktop build unchanged; only the connection differs: `Port/P
 the page and the worker.
 
 ```
-./build.ps1                                                     # the desktop build, in the repository's folder
+./build.ps1 all                                                 # the desktop build, in the repository's folder
 dotnet build Runtime/Process -c Release                         # likewise Runtime/FileVersion and Runtime/Watcher
 dotnet publish CSharp/CSharpWorker.csproj -c Release -o CSharp/out
 ```
@@ -116,7 +116,7 @@ the one before, and such a page may not start. `build_site.py` does it.
 ## The IDE's files
 
 ```
-./build.ps1                                                     # the desktop build, in the repository's folder
+./build.ps1 all                                                 # the desktop build, in the repository's folder
 dotnet build Services/Services.csproj -c Release
 dotnet build Patcher/Patcher.csproj -c Release
 python3 pack_ide.py Page/out/wwwroot/ide.tar                    # after the page's publish, which replaces its folder
