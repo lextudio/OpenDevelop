@@ -106,6 +106,10 @@ Files that change in the page stay in the browser (IndexedDB) and are there agai
 a dialog or dropped on the page, is `/folders/<name>`: changes go both ways, and a file that changed on both sides stays as it is
 until the user has chosen. `bin`, `obj` and folders such as `.git` are not exchanged.
 
+`start.js` sets `MONO_INTERPRETER_OPTIONS=-precise`, as .NET 11.0.1's garbage collector can hang without it: about one page in four that was compiled ahead of
+time stopped for good in its first build. It costs no measurable speed: decompiling a class of 87,000 characters took 1.2 s with and without it. Take it out again
+when a servicing release of .NET has fixed the hang; to see whether it has, open a project in some thirty new pages and press Ctrl+F5 at once.
+
 Delete `Page/obj` after a move to another OpenAvalon, and between an interpreted page and one compiled ahead of time: a publish keeps files of
 the one before, and such a page may not start. `build_site.py` does it.
 
@@ -177,15 +181,17 @@ python3 pack_sdk.py Page/out/wwwroot/sdk.tar
 
 `pack_sdk.py` collects the managed files of the SDK that the repository uses in `artifacts/browser/sdk`, without those that a build never
 needs. `Sdk/Browser.props` makes it start the C#, VB and F# compilers in its own process (`../Shared/InProcessCsc`, `Sdk/InProcessFsc`).
-`Patcher sdk` then changes what calls the C library or sets what a browser decides itself; `Patcher/sdk-changes.txt` lists the methods with
-the reasons, and the Patcher fails when one is gone. Nothing depends on the SDK's version except that list.
+`Patcher methods` then changes what calls the C library or sets what a browser decides itself. `Patcher/sdk-changes.txt` and
+`Patcher/nuget-changes.txt` list the methods with the reasons, and the Patcher fails when one is gone. Nothing depends on the SDK's version
+except these lists. The IDE has a NuGet of its own, for the package dialog: `pack_ide.py` makes the changes of `nuget-changes.txt` there too.
 
 NuGet's packages come from the feeds, through the browser, so a feed has to allow requests of other pages (CORS), as nuget.org does.
 
 ## Tests
 
 `node Tests/run.mjs` starts a server and a headless browser of its own and goes through the IDE as a user does: open, build with an error, cancel a build,
-run with input, stop at a breakpoint and step, save and reload. It takes about three minutes; `node Tests/run.mjs breakpoint` runs the tests with that word in
+run with input, stop at a breakpoint and step, save and reload, work in a folder of the computer, decompile, update a package. It takes about six minutes, and
+the last one needs nuget.org; `node Tests/run.mjs breakpoint` runs the tests with that word in
 their name. It needs Node 22 or later, and Chrome or Edge (`BROWSER_PATH`, if it is not in a usual place). A failed test leaves a screenshot and the page's log in `Tests/out`.
 
 Keys and clicks are real ones of the browser. What a test reads, and some of what it does, goes through the named actions (`od.*`) that a Debug build of the
@@ -193,5 +199,7 @@ IDE has for DevFlow: `shell.testActions.run("od.solution.status")` in the page's
 
 The Pause key does not reach the IDE (`openavalon-input.js` of OpenAvalon 211 does not know it): cancel a build in the Build menu.
 
-The tests run on an interpreted page and on one compiled ahead of time. Not covered: folders of the computer, the decompiler, package updates,
-input methods and touch.
+The folder is not one of the disk but one that the browser keeps itself (OPFS), dropped on the page: nothing can answer a headless browser's question
+whether a page may write to the disk. So this question, and the disk's own behavior, are left to a test by hand, and so are input methods and touch.
+
+The tests run on an interpreted page and on one compiled ahead of time.

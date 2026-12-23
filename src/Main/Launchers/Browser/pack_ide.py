@@ -50,9 +50,10 @@ def main(output, source):
     print(il_only.strip_folder(ide), "assemblies made IL only", flush=True)
     shutil.copy2(services, ide)
     shutil.copytree(os.path.join(BROWSER, "Samples"), os.path.join(ide, "samples"), ignore=shutil.ignore_patterns("bin", "obj"))
-    result = subprocess.run([os.environ.get("DOTNET", "dotnet"), patcher, "ide", ide, services, os.path.join(BROWSER, "Patcher/blocking-calls.txt")])
-    if result.returncode != 0:
-        sys.exit("The IDE's assemblies were not changed.")
+    for arguments in (["ide", ide, services, "blocking-calls.txt"], ["methods", ide, "nuget-changes.txt"]):
+        arguments[-1] = os.path.join(BROWSER, "Patcher", arguments[-1])
+        if subprocess.run([os.environ.get("DOTNET", "dotnet"), patcher, *arguments]).returncode != 0:
+            sys.exit("The IDE's assemblies were not changed.")
     # After the Patcher, which follows references to them.
     for name in os.listdir(ide):
         if name.lower() in in_page:

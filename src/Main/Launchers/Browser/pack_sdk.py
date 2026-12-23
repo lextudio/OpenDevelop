@@ -84,7 +84,8 @@ def main(output):
 
     # Before the Patcher, which would keep the desktop's precompiled code of what it changes.
     print(il_only.strip_folder(dotnet), "assemblies made IL only", flush=True)
-    if subprocess.run([DOTNET, patcher, "sdk", sdk, os.path.join(BROWSER, "Patcher/sdk-changes.txt")]).returncode != 0:
+    lists = [os.path.join(BROWSER, "Patcher", name) for name in ("sdk-changes.txt", "nuget-changes.txt")]
+    if subprocess.run([DOTNET, patcher, "methods", sdk, *lists]).returncode != 0:
         sys.exit("The SDK's assemblies were not changed.")
     size, saved = archive.pack(dotnet, output)
     print(f"{output}: {size >> 20} MB, and {saved >> 20} MB as links")

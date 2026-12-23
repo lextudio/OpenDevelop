@@ -103,6 +103,65 @@ const tests = {
 		await openProgram();
 		await browser.action('od.file.replace-text', program, 'Who are you', 'Your name'); // Fails when it is not there.
 	},
+
+	async 'keeps a folder of the computer and the page the same'() {
+		const file = '/folders/Hello/Program.cs';
+		await start();
+		await dropFolder('Hello', { 'Hello.csproj': projectFile(), 'Program.cs': 'System.Console.WriteLine("one");\n' });
+		await openProject('/folders/Hello/Hello.csproj');
+		await openProgram(file);
+		await browser.action('od.file.replace-text', file, 'one', 'two');
+		await browser.press('Ctrl+S');
+		await until('the folder has what was saved', async () => (await readInFolder('Hello', 'Program.cs')).includes('two'));
+		expect((await browser.action('od.build-solution')).result, 'Success');
+		expect((await browser.evaluate('listFolder("Hello")')).join(), 'Hello.csproj,Hello.sln,Program.cs');
+
+		await writeInFolder('Hello', 'Program.cs', 'System.Console.WriteLine("three");\n');
+		await until('the editor has what another program wrote', () => browser.action('od.file.replace-text', file, 'three', 'four').catch(() => null));
+		await writeInFolder('Hello', 'Program.cs', 'System.Console.WriteLine("five");\n');
+		await browser.press('Ctrl+S');
+		await until('the page asks', () => browser.evaluate('document.getElementById("folder-conflict")?.innerText'));
+		expect((await readInFolder('Hello', 'Program.cs')).includes('five'), true);
+		await browser.evaluate('[...document.querySelectorAll("#folder-conflict button")].find(button => button.innerText === "Keep mine").click()');
+		await until('the folder has the page\'s file', async () => (await readInFolder('Hello', 'Program.cs')).includes('four'));
+
+		await start({ reset: false });
+		await openProject('/folders/Hello/Hello.csproj');
+		await openProgram(file);
+		await browser.action('od.file.replace-text', file, 'four', 'six'); // Fails when it is not there.
+	},
+
+	async 'decompiles an assembly'() {
+		await start();
+		await openFile('/ide/ICSharpCode.AvalonEdit.dll');
+		await decompiled('ICSharpCode.AvalonEdit.dll/');
+		await browser.action('od.ilspy.navigate-to-type', 'ICSharpCode.AvalonEdit', 'ICSharpCode.AvalonEdit.TextEditor');
+		await decompiled('TextEditor');
+	},
+
+	/** From nuget.org. */
+	async 'updates a package'() {
+		await start();
+		await dropFolder('Json', {
+			'Json.csproj': projectFile('<PackageReference Include="Newtonsoft.Json" Version="12.0.1" />'),
+			'Program.cs': 'System.Console.WriteLine(Newtonsoft.Json.JsonConvert.SerializeObject(new[] { 1, 2 }));\n',
+		});
+		await openProject('/folders/Json/Json.csproj');
+		await browser.action('od.nuget.open-dialog');
+		await browser.action('od.nuget.tab-read', 'updates');
+		await until('the update is offered', async () => {
+			const { hasError, errorMessage, packages } = await browser.action('od.nuget.tab-status', 'updates');
+			if (hasError)
+				throw new Error(errorMessage);
+			return packages.some(item => item.id === 'Newtonsoft.Json');
+		}, 60);
+		await browser.action('od.nuget.tab-command', 'updates', 'Newtonsoft.Json', 'add');
+		await until('the project names a newer version', async () => /Newtonsoft\.Json" Version="1[3-9]\./.test(await readInFolder('Json', 'Json.csproj')), 60);
+		await until('the update ends', async () => !(await browser.action('od.nuget.dialog-state')).busy, 60);
+		await browser.action('od.nuget.close-dialog');
+		const { result, diagnostics } = await browser.action('od.build-solution');
+		expect(result, 'Success', JSON.stringify(diagnostics));
+	},
 };
 
 async function start({ reset = true } = {}) {
@@ -116,27 +175,76 @@ async function start({ reset = true } = {}) {
 	await browser.action('od.window.title');
 }
 
-/** With the keyboard: the command, the file dialog and the question whether to trust the folder. */
-async function openProject() {
+/** With the keyboard: the command and the file dialog. */
+async function openFile(path, command = 'Ctrl+O') {
 	await sleep(3000); // The Start Page takes the focus once.
-	await browser.press('Ctrl+Shift+O');
+	await browser.press(command);
 	await sleep(1500);
-	await browser.type(project);
+	await browser.type(path);
 	await sleep(500);
 	await browser.press('Enter');
+}
+
+/** With the keyboard: the command, the file dialog and the question whether to trust the folder. */
+async function openProject(path = project) {
+	await openFile(path, 'Ctrl+Shift+O');
 	await sleep(2500);
 	await browser.press('Tab'); // From Restricted Mode, the default, to Trust Folder.
 	await browser.press('Enter');
 	await until('the project is open', async () => {
-		const { path, loading } = await browser.action('od.solution.status');
-		return path?.startsWith('/ide/samples/Menu/') && !loading;
+		const status = await browser.action('od.solution.status');
+		return status.path?.startsWith(dirname(path) + '/') && !status.loading;
 	});
 }
 
-async function openProgram() {
-	const { viewContentType } = await browser.action('od.open-file', program);
+async function openProgram(file = program) {
+	const { viewContentType } = await browser.action('od.open-file', file);
 	if (!viewContentType)
 		throw new Error('The program did not open.');
+}
+
+const projectFile = (items = '') => `<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>${items}</ItemGroup>
+</Project>
+`;
+
+/**
+ * Makes a folder and drops it on the page. It is one of the browser's own (OPFS), as nothing can answer a headless browser's question
+ * whether the page may write to a folder of the disk. The page gets the same kind of handle.
+ */
+async function dropFolder(name, files) {
+	await browser.evaluate(`
+		globalThis.folderOf = async name => (await navigator.storage.getDirectory()).getDirectoryHandle(name, { create: true });
+		globalThis.writeInFolder = async (folder, name, text) => {
+			const writer = await (await (await folderOf(folder)).getFileHandle(name, { create: true })).createWritable();
+			await writer.write(text);
+			await writer.close();
+		};
+		globalThis.listFolder = async name => (await Array.fromAsync((await folderOf(name)).keys())).sort();
+		DataTransferItem.prototype.getAsFileSystemHandle = () => folderOf(${JSON.stringify(name)});
+		0`);
+	for (const [file, text] of Object.entries(files))
+		await writeInFolder(name, file, text);
+	for (const type of ['dragEnter', 'dragOver', 'drop'])
+		await browser.call('Input.dispatchDragEvent', { type, x: 600, y: 300, data: { items: [], files: [here], dragOperationsMask: 1 } });
+	await until('the page has the folder', () => browser.evaluate('document.getElementById("folder-dropped")?.innerText'));
+	await browser.evaluate('document.querySelector("#folder-dropped button").click()');
+}
+
+const writeInFolder = (folder, name, text) => browser.evaluate(`writeInFolder(${[folder, name, text].map(value => JSON.stringify(value)).join(', ')})`);
+
+const readInFolder = (folder, name) => browser.evaluate(
+	`folderOf(${JSON.stringify(folder)}).then(folder => folder.getFileHandle(${JSON.stringify(name)})).then(handle => handle.getFile()).then(file => file.text())`);
+
+function decompiled(name) {
+	return until(`${name} is decompiled`, async () => {
+		const { fileName, textPreview } = await browser.action('od.active-view');
+		return fileName?.startsWith('ilspy://') && fileName.includes(name) && textPreview.startsWith('using System;');
+	}, 60);
 }
 
 function terminalShows(text, seconds = 30) {
@@ -150,9 +258,9 @@ function stopsAt(line) {
 	return until(`the program stops at line ${line}`, async () => (await browser.action('od.debug.location')).currentLine === line);
 }
 
-function expect(actual, expected) {
+function expect(actual, expected, details = '') {
 	if (actual !== expected)
-		throw new Error(`Expected ${JSON.stringify(expected)}, but got ${JSON.stringify(actual)}`);
+		throw new Error(`Expected ${JSON.stringify(expected)}, but got ${JSON.stringify(actual)} ${details}`);
 }
 
 async function serve() {

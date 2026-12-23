@@ -2,7 +2,7 @@ using Mono.Cecil;
 using OpenDevelop.Launchers.Browser.Patcher;
 
 // Patcher ide <folder with the IDE's files> <Services assembly> <list, as blocking-calls.txt>
-// Patcher sdk <folder with the .NET SDK's files> <list, as sdk-changes.txt>
+// Patcher methods <folder with assemblies> <list, as sdk-changes.txt>...
 // Changes the assemblies of the list in place, and reports every changed method. Ends with an error, and changes nothing, when the
 // list names an assembly, a method or a call that is gone.
 var errors = new List<string>();
@@ -12,11 +12,11 @@ switch (args) {
 	case ["ide", string ide, string services, string list]:
 		PatchIde(ide, services, list);
 		break;
-	case ["sdk", string sdk, string list]:
-		PatchSdk(sdk, list);
+	case ["methods", string folder, .. { Length: > 0 } lists]:
+		PatchMethods(folder, lists);
 		break;
 	default:
-		Console.Error.WriteLine("Patcher ide <folder with the IDE's files> <Services assembly> <list> | Patcher sdk <folder with the .NET SDK's files> <list>");
+		Console.Error.WriteLine("Patcher ide <folder with the IDE's files> <Services assembly> <list> | Patcher methods <folder with assemblies> <list>...");
 		return 2;
 }
 
@@ -52,19 +52,19 @@ void PatchIde(string ide, string services, string list)
 	}
 }
 
-void PatchSdk(string sdk, string list)
+void PatchMethods(string folder, string[] lists)
 {
-	foreach (var group in ReadList(list, 4).GroupBy(entry => entry[0])) {
-		string[] paths = Directory.GetFiles(sdk, group.Key, SearchOption.AllDirectories);
+	foreach (var group in lists.SelectMany(list => ReadList(list, 4)).GroupBy(entry => entry[0])) {
+		string[] paths = Directory.GetFiles(folder, group.Key, SearchOption.AllDirectories);
 		if (paths.Length == 0)
 			errors.Add($"{group.Key} is not there");
 		foreach (string path in paths) {
-			using ModuleDefinition module = Read(path, sdk);
+			using ModuleDefinition module = Read(path, folder);
 			foreach (string[] entry in group) {
-				if (SdkPatch.Apply(module, entry[1], entry[2]) is { } error)
-					errors.Add($"{Path.GetRelativePath(sdk, path)} {error} ({entry[3]})");
+				if (MethodPatch.Apply(module, entry[1], entry[2]) is { } error)
+					errors.Add($"{Path.GetRelativePath(folder, path)} {error} ({entry[3]})");
 				else
-					Console.WriteLine($"{Path.GetRelativePath(sdk, path)}: {entry[1]}, {entry[2]}");
+					Console.WriteLine($"{Path.GetRelativePath(folder, path)}: {entry[1]}, {entry[2]}");
 			}
 			Keep(path, module);
 		}

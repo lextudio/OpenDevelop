@@ -3,8 +3,8 @@ using Mono.Cecil.Cil;
 
 namespace OpenDevelop.Launchers.Browser.Patcher;
 
-/// <summary>Makes one change of sdk-changes.txt.</summary>
-static class SdkPatch
+/// <summary>Makes one change of sdk-changes.txt or nuget-changes.txt.</summary>
+static class MethodPatch
 {
 	/// <returns>What is wrong, or null.</returns>
 	public static string? Apply(ModuleDefinition module, string name, string change)

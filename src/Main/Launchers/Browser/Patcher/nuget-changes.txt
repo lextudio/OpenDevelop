@@ -1,0 +1,13 @@
+# Methods of NuGet that call what a browser does not have. The .NET SDK has a copy of NuGet, and the IDE another one. Patcher changes both,
+# and fails when a method or a call is gone.
+# assembly | method | change | reason
+#   return 0: the method does nothing but return 0 or false
+#   without <type>::<method>: the call of a property's setter is left out
+
+NuGet.Common.dll | NuGet.Common.NuGetEnvironment::chmod | return 0 | no C library; the page's files have no permissions
+NuGet.Configuration.dll | NuGet.Configuration.FileSystemUtility::chmod | return 0 | no C library; the page's files have no permissions
+NuGet.Packaging.dll | NuGet.Packaging.PackageArchiveReader::CanVerifySignedPackages | return 0 | no X.509 certificates; NuGet does not verify signatures on macOS and Linux either, by default
+NuGet.Protocol.dll | NuGet.Protocol.HttpHandlerResourceV3Provider::CreateResource | without System.Net.Http.HttpClientHandler::set_Proxy | the browser has its own proxy settings
+NuGet.Protocol.dll | NuGet.Protocol.HttpHandlerResourceV3Provider::CreateResource | without System.Net.Http.HttpClientHandler::set_AutomaticDecompression | the browser unpacks answers itself
+NuGet.Protocol.dll | NuGet.Protocol.HttpSourceAuthenticationHandler::.ctor | without System.Net.Http.HttpClientHandler::set_Credentials | the browser sends no passwords for a page's request
+NuGet.Protocol.dll | NuGet.Protocol.HttpSourceAuthenticationHandler::.ctor | without System.Net.Http.HttpClientHandler::set_UseDefaultCredentials | the browser sends no passwords for a page's request
