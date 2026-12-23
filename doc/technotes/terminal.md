@@ -75,6 +75,9 @@ PTY, fed the bytes into a Ghostty terminal and read the grid back through the re
   the write-back callback (`TerminalOptionWritePty`, needed for device-attribute replies), wide
   characters, rendering speed.
 
+The IDE uses `LibGhostty.Net` 1.1.0 of the lextudio fork: the official `libghostty-vt` 1.1.0 for win-x64, win-arm64, osx-arm64,
+linux-x64, linux-arm64, android-arm64 and android-x64. A new version also needs its SHA-512 in `.github/ci/verify-terminal-assets.ps1`.
+
 Known gaps in the package (1.0.2):
 - The upstream 1.0.2 had no `win-arm64` native assets. Resolved: the lextudio fork of `LibGhostty.Net` 1.0.2 (GitHub
   Packages, `941c5a00e6`) carries win-x64, win-arm64 and osx-arm64 natives, so one version serves every RID and no
@@ -163,9 +166,10 @@ Pitfalls found (keep):
 - A big `dotnet run` of the integration project can look hung: the first test that opens a solution runs
   msbuild for a while, and a fixture start can stall once ("DevFlow agent did not respond within 2
   minutes"); one retry passed. Run it in the background and wait for the summary.
-- libghostty's palette setter is not named in the managed binding (only the foreground/background options
-  are): the C header's option 14 (`GHOSTTY_TERMINAL_OPT_COLOR_PALETTE`, 256 RGB triples) was found to work
-  by setting entry 1 and reading back what SGR 31 resolved to. Options 11 and 12 take one RGB triple.
+- libghostty renumbers and reshapes its options between versions, and an old number or value type is not refused: it does something
+  else or crashes. Take the numbers from the binding (`G.TerminalOptionBell`, `G.TerminalOptionColorPalette`), never literals. The
+  palette option takes 256 RGB triples. In 1.1.0 the code points of a cell come through `RowCellsGetGraphemes`; the raw-pointer
+  call of 1.0.3 crashes.
 - Porta.Pty loads `libporta_pty` from the add-in DLL's directory only, but NuGet leaves it under
   `runtimes/<rid>/native/`; `PortaPtyStarter` installs a `NativeLibrary.SetDllImportResolver` on
   Unix only. On Windows Porta.Pty owns that resolver for `conpty.dll`; a second registration makes

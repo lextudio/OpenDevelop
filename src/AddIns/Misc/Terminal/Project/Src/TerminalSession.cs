@@ -271,14 +271,14 @@ namespace OpenDevelop.Terminal
 		}
 
 		// GHOSTTY_TERMINAL_OPT_BELL: called for a BEL in the output, not for the BEL that ends an OSC sequence (checked in a spike).
-		const int TerminalOptionBell = 2;
+		const int TerminalOptionBell = G.TerminalOptionBell;
 
 		/// <summary>How many times a program has rung the bell (BEL) in this terminal.</summary>
 		public int BellCount => Volatile.Read(ref bellCount);
 
 		// GHOSTTY_TERMINAL_OPT_COLOR_PALETTE: the C API takes 256 RGB triples (found by testing: setting entry 1
 		// to 123456 made SGR 31 resolve to 123456). The managed binding only names the foreground/background options.
-		const int TerminalOptionColorPalette = 14;
+		const int TerminalOptionColorPalette = G.TerminalOptionColorPalette;
 
 		/// <summary>Sets the default foreground/background and the 256-colour palette; cells already on screen pick them up on the next snapshot.</summary>
 		public void ApplyColors(TerminalColors colors)
@@ -559,24 +559,19 @@ namespace OpenDevelop.Terminal
 				native.RenderStateGetU16(renderState, G.RenderStateDataRows, out var rows);
 				var cells = new TerminalCell[cols * rows];
 				var continues = new bool[rows];
-				var scratch = Marshal.AllocHGlobal(16 * sizeof(int));
-				try {
-					var iterator = rowIterator;
-					Check(native.RenderStateGetHandle(renderState, G.RenderStateDataRowIterator, ref iterator), "row iterator");
-					var rowCellsHandle = rowCells;
-					int y = 0;
-					while (y < rows && native.RowIteratorNext(iterator)) {
-						if (native.RowGetRaw(iterator, out var rawRow) == G.Success && native.RowGetWrapContinuation(rawRow, out var wrap) == G.Success)
-							continues[y] = wrap != 0;
-						Check(native.RowGetCells(iterator, ref rowCellsHandle), "RowGetCells");
-						for (ushort x = 0; x < cols; x++) {
-							native.RowCellsSelect(rowCellsHandle, x);
-							cells[y * cols + x] = ReadCell(rowCellsHandle, scratch);
-						}
-						y++;
+				var iterator = rowIterator;
+				Check(native.RenderStateGetHandle(renderState, G.RenderStateDataRowIterator, ref iterator), "row iterator");
+				var rowCellsHandle = rowCells;
+				int y = 0;
+				while (y < rows && native.RowIteratorNext(iterator)) {
+					if (native.RowGetRaw(iterator, out var rawRow) == G.Success && native.RowGetWrapContinuation(rawRow, out var wrap) == G.Success)
+						continues[y] = wrap != 0;
+					Check(native.RowGetCells(iterator, ref rowCellsHandle), "RowGetCells");
+					for (ushort x = 0; x < cols; x++) {
+						native.RowCellsSelect(rowCellsHandle, x);
+						cells[y * cols + x] = ReadCell(rowCellsHandle);
 					}
-				} finally {
-					Marshal.FreeHGlobal(scratch);
+					y++;
 				}
 				native.RenderStateGetColor(renderState, G.RenderStateDataColorForeground, out var fg);
 				native.RenderStateGetColor(renderState, G.RenderStateDataColorBackground, out var bg);
@@ -595,7 +590,7 @@ namespace OpenDevelop.Terminal
 			}
 		}
 
-		TerminalCell ReadCell(IntPtr cell, IntPtr scratch)
+		TerminalCell ReadCell(IntPtr cell)
 		{
 			var shape = CellFlags.None;
 			if (native.RowCellsGetRaw(cell, out var raw) == G.Success && native.CellGetWide(raw, out var wide) == G.Success) {
@@ -606,14 +601,11 @@ namespace OpenDevelop.Terminal
 			}
 
 			string text = null;
-			native.RowCellsGetU32(cell, G.RenderStateRowCellsDataGraphemesLength, out var length);
-			if (length > 0 && length <= 16) {
-				native.RowCellsGetBuffer(cell, G.RenderStateRowCellsDataGraphemesBuffer, scratch);
-				var codePoints = new int[length];
-				Marshal.Copy(scratch, codePoints, 0, (int)length);
+			Span<uint> codePoints = stackalloc uint[16];
+			if (native.RowCellsGetGraphemes(cell, codePoints, out int length) == G.Success && length > 0) {
 				var sb = new StringBuilder();
-				foreach (var cp in codePoints)
-					sb.Append(char.ConvertFromUtf32(cp));
+				foreach (uint cp in codePoints[..length])
+					sb.Append(char.ConvertFromUtf32((int)cp));
 				text = sb.ToString();
 			}
 
