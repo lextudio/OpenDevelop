@@ -214,7 +214,7 @@ namespace ICSharpCode.SharpDevelop.Dom
 				foreach (T item in items) {
 					// Add each item before validating the next,
 					// this is necessary because ValidateItem() might be checking
-					// for duplicates (e.g. KeyedModelCollection<,>)
+					// for duplicates
 					ValidateItem(item);
 					OnAdd(item);
 					list.Add(item);

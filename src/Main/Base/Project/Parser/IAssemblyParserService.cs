@@ -93,11 +93,6 @@ namespace ICSharpCode.SharpDevelop.Parser
 		IAssemblyModel GetAssemblyModelSafe(FileName fileName, bool includeInternalMembers = false);
 	}
 	
-	public interface IAssemblySearcher
-	{
-		FileName FindAssembly(DomAssemblyName fullName);
-	}
-	
 	public class RefreshAssemblyEventArgs : EventArgs
 	{
 		readonly FileName fileName;

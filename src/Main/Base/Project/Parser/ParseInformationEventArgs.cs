@@ -95,47 +95,4 @@ namespace ICSharpCode.SharpDevelop.Parser
 		}
 	}
 	
-	public class ParserUpdateStepEventArgs : EventArgs
-	{
-		FileName fileName;
-		ITextSource content;
-		ParseInformation parseInformation;
-		
-		public ParserUpdateStepEventArgs(FileName fileName, ITextSource content, ParseInformation parseInformation)
-		{
-			if (fileName == null)
-				throw new ArgumentNullException("fileName");
-			if (content == null)
-				throw new ArgumentNullException("content");
-			if (parseInformation == null)
-				throw new ArgumentNullException("parseInformation");
-			this.fileName = fileName;
-			this.content = content;
-			this.parseInformation = parseInformation;
-		}
-		
-		public FileName FileName {
-			get {
-				return fileName;
-			}
-		}
-		
-		public ITextSource Content {
-			get {
-				return content;
-			}
-		}
-		
-		public ParseInformation ParseInformation {
-			get {
-				return parseInformation;
-			}
-		}
-		
-		public IUnresolvedFile UnresolvedFile {
-			get {
-				return parseInformation.UnresolvedFile;
-			}
-		}
-	}
 }
