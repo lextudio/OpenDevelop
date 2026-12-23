@@ -168,7 +168,7 @@
     <PackageVersion Include="NuGet.ProjectModel" Version="7.6.0" />
     <PackageVersion Include="NuGet.Versioning" Version="7.6.0" />
     <!-- OpenAvalon's text input (input methods through TextCore) depends on this; it restores from nuget.org. -->
-    <PackageVersion Include="LeXtudio.UI.Text.Core" Version="1.4.0" />
+    <PackageVersion Include="LeXtudio.UI.Text.Core" Version="1.4.1" />
     <PackageVersion Include="StreamJsonRpc" Version="2.25.29" />
     <PackageVersion Include="System.CodeDom" Version="10.0.11" />
     <!-- Must match what the ILSpy addin binds to. Transitive pinning is off, so ILSpyAddIn's
