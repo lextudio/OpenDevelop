@@ -9,6 +9,10 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="OpenDevelop.Base.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="StreamJsonRpc" />
   </ItemGroup>
 

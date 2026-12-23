@@ -414,7 +414,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 		async Task EndSessionAsync(Connection ending)
 		{
 			try { await ShutdownAsync(CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(3)).ConfigureAwait(false); } catch { }
-			if (shared) sharedPool.Release(poolKey, ending); else ending.Dispose();
+			if (shared) sharedPool.Release(poolKey, ending); else await ending.DisposeAsync().ConfigureAwait(false);
 		}
 
 		sealed record CompatibilityKey(string RuntimeConfigPath, string DepsFilePath,

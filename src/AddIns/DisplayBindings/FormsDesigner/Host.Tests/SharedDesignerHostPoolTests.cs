@@ -156,6 +156,57 @@ public sealed class SharedDesignerHostPoolTests
 		broker.Release(healthy.Connection);
 	}
 
+	[Fact]
+	public async Task NobodyWaitsForAStartExceptThoseWhoNeedTheConnection()
+	{
+		var token = TestContext.Current.CancellationToken;
+		var starts = new Queue<TaskCompletionSource<FakeConnection>>();
+		var broker = new SharedDesignerHostBroker<FakeConnection>(connection => connection.Alive, _ => {
+			var start = new TaskCompletionSource<FakeConnection>();
+			starts.Enqueue(start);
+			return start.Task;
+		});
+		var first = broker.AcquireAsync(token);
+		var second = broker.AcquireAsync(token);
+		// Each of these would hang here if the start held the broker's lock.
+		await Task.Run(() => {
+			var stranger = new FakeConnection();
+			broker.Release(stranger);
+			broker.Invalidate(stranger);
+			Assert.Equal(0, broker.ActiveLeaseCount);
+		}, token).WaitAsync(TimeSpan.FromSeconds(5), token);
+
+		// A failed start is the first caller's error; the second tries for itself.
+		starts.Dequeue().SetException(new InvalidOperationException("no host"));
+		await Assert.ThrowsAsync<InvalidOperationException>(() => first);
+		await WaitUntilAsync(() => starts.Count == 1, token);
+		var connection = new FakeConnection();
+		starts.Dequeue().SetResult(connection);
+		Assert.Same(connection, await second);
+		Assert.Equal(1, broker.ActiveLeaseCount);
+		Assert.Equal(1, broker.Generation);
+	}
+
+	[Fact]
+	public async Task AnInvalidatedConnectionIsReplacedWhileItIsStillEnding()
+	{
+		var token = TestContext.Current.CancellationToken;
+		var broker = new SharedDesignerHostBroker<SlowConnection>(_ => true, _ => Task.FromResult(new SlowConnection()));
+		var first = await broker.AcquireAsync(token);
+		var ending = broker.InvalidateAsync(first);
+		Assert.False(ending.IsCompleted);
+		Assert.NotSame(first, await broker.AcquireAsync(token));
+		first.Ended.SetResult();
+		await ending;
+	}
+
+	sealed class SlowConnection : IDisposable, IAsyncDisposable
+	{
+		public readonly TaskCompletionSource Ended = new();
+		public void Dispose() => throw new InvalidOperationException("The asynchronous way has to be taken.");
+		public ValueTask DisposeAsync() => new(Ended.Task);
+	}
+
 	static async Task WaitUntilAsync(Func<bool> condition, CancellationToken cancellationToken)
 	{
 		using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);

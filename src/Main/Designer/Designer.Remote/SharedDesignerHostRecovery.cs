@@ -53,7 +53,7 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 						catch { }
 					}
 				}
-				broker.Invalidate(failed);
+				await broker.InvalidateAsync(failed).ConfigureAwait(false);
 				foreach (var client in clients) {
 					if (!canRecover(client)) continue;
 					try {

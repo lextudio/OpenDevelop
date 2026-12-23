@@ -38,6 +38,10 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		public void Invalidate(TKey key, TConnection connection)
 			=> GetOrCreateBroker(key).Invalidate(connection);
 
+		/// <inheritdoc cref="SharedDesignerHostBroker{TConnection}.InvalidateAsync"/>
+		public Task InvalidateAsync(TKey key, TConnection connection)
+			=> GetOrCreateBroker(key).InvalidateAsync(connection);
+
 		/// <summary>Returns the compatibility partition's broker so document-recovery coordination
 		/// can invalidate and reacquire the exact same shared lease set.</summary>
 		public SharedDesignerHostBroker<TConnection> GetBroker(TKey key) => GetOrCreateBroker(key);

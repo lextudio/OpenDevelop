@@ -45,6 +45,8 @@ public class DesignerHostStarterTests
 		public bool HasExited => exited.Task.IsCompleted;
 		public Task<int?> Exited => exited.Task;
 		public int Kills, Disposals;
+		/// <summary>Answers "session/flush" when set.</summary>
+		public Func<Task<DesignerEditSet>>? Flush;
 		public void Kill() { Kills++; End(null); }
 		public void Dispose() { Disposals++; End(null); }
 		public void End(int? code) => exited.TrySetResult(code);
@@ -62,6 +64,7 @@ public class DesignerHostStarterTests
 				Assert.Equal(this.token, token);
 				return new HostHandshake { ProtocolVersion = protocolVersion, ProcessId = ReportedProcessId, SessionId = sessionId };
 			});
+			rpc.AddLocalRpcMethod("session/flush", new Func<string, string, long, Task<DesignerEditSet>>((sessionId, documentId, baseVersion) => Flush!()));
 			rpc.StartListening();
 			Stream = ide;
 			return Task.FromResult<IDesignerHostConnection>(this);
@@ -173,5 +176,82 @@ public class DesignerHostStarterTests
 		else
 			await Assert.ThrowsAnyAsync<OperationCanceledException>(() => start);
 		Assert.True(child.WaitForExit(5000), "The child is still running.");
+	}
+
+	/// <summary>A child that connects and then neither answers nor ends when its channel closes.</summary>
+	sealed class HungChild : DesignerHostProcessClient
+	{
+		public int Released;
+		public Task StartAsync() => StartAsync(TestContext.Current.CancellationToken);
+		protected override string GetChildDllPath() => typeof(Client).Assembly.Location;
+		protected override string DotnetHostPath => "/bin/bash";
+		protected override string BuildCommandLine(string childDll, int port, string token) => $"-c \"exec 3<>/dev/tcp/127.0.0.1/{port}; exec sleep 60\"";
+		protected override Task OnConnectedAsync(JsonRpc rpc, string token, CancellationToken cancellationToken) => Task.CompletedTask;
+		protected override void OnDisposed() => Released++;
+	}
+
+	[Fact]
+	public async Task Ending_a_hung_host_does_not_keep_the_caller_and_leaves_no_child()
+	{
+		Assert.SkipWhen(OperatingSystem.IsWindows(), "needs a Unix shell");
+		var client = new HungChild();
+		await client.StartAsync();
+		using var child = Process.GetProcessById(client.ProcessId);
+		var watch = Stopwatch.StartNew();
+		var ending = client.DisposeAsync().AsTask();
+		Assert.True(watch.Elapsed < TimeSpan.FromSeconds(1), "The caller waited for the host.");
+		Assert.False(client.IsAlive);
+		Assert.False(ending.IsCompleted);
+		await ending.WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
+		Assert.True(child.WaitForExit(1000), "The child is still running.");
+		Assert.Equal(1, client.Released);
+		client.Dispose();
+		await client.DisposeAsync();
+		Assert.Equal(1, client.Released);
+	}
+
+	[Fact]
+	public async Task A_host_that_is_still_being_ended_does_not_outlive_the_application()
+	{
+		Assert.SkipWhen(OperatingSystem.IsWindows(), "needs a Unix shell");
+		var client = new HungChild();
+		await client.StartAsync();
+		using var child = Process.GetProcessById(client.ProcessId);
+		var ending = client.DisposeAsync().AsTask();
+		DesignerHostProcessClient.EndRemaining();
+		Assert.True(child.WaitForExit(1000), "The child is still running.");
+		Assert.Equal(1, client.Released);
+		await ending.WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
+		Assert.Equal(1, client.Released);
+	}
+
+	sealed class Document : RecoverableDesignerDocumentHostClient
+	{
+		public Document(DesignerHostProcessClient connection, string accepted) : base(connection)
+			=> SetRecoverySnapshot(new DesignerDocumentSnapshot { Files = { new DesignerSourceFileSnapshot { FileName = "a.xaml", Text = accepted } } });
+	}
+
+	[Fact]
+	public async Task The_text_to_save_is_the_hosts_answer_however_late_it_comes()
+	{
+		var answer = new TaskCompletionSource<DesignerEditSet>();
+		var starter = new InProcessStarter { Flush = () => answer.Task };
+		using var client = new Client(starter);
+		await client.StartAsync();
+		var text = new Document(client, "accepted before").GetCurrentTextOrRecoveryAsync(3, "loaded", TestContext.Current.CancellationToken);
+		await Task.Delay(200, TestContext.Current.CancellationToken);
+		Assert.False(text.IsCompleted, "An older text was offered while the answer was on its way.");
+		answer.SetResult(new DesignerEditSet { Files = { new DesignerSourceFileSnapshot { FileName = "a.xaml", Text = "newest" } } });
+		Assert.Equal("newest", await text.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
+	}
+
+	[Fact]
+	public async Task The_text_to_save_is_the_last_accepted_one_when_the_host_is_gone()
+	{
+		var starter = new InProcessStarter();
+		using var client = new Client(starter);
+		await client.StartAsync();
+		starter.End(1);
+		Assert.Equal("accepted before", await new Document(client, "accepted before").GetCurrentTextOrRecoveryAsync(3, "loaded", TestContext.Current.CancellationToken));
 	}
 }

@@ -5,8 +5,10 @@
 // (e.g. the designed project's runtimeconfig/depsfile) and the per-runtime method mapping.
 
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
@@ -20,7 +22,7 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 	/// Owns one isolated designer child process. See doc/technotes/designer-common.md for the
 	/// protocol this implements on the host side.
 	/// </summary>
-	public abstract class DesignerHostProcessClient : IDisposable
+	public abstract class DesignerHostProcessClient : IDisposable, IAsyncDisposable
 	{
 		readonly StringBuilder childLog = new StringBuilder();
 		readonly TimeSpan operationTimeout;
@@ -329,6 +331,8 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 			return !String.IsNullOrEmpty(root) ? Path.Combine(root, "dotnet") : "dotnet";
 		}
 
+		/// <summary>Ends the host and returns when it is gone, which can take seconds when it hangs. On a UI thread use
+		/// <see cref="DisposeAsync"/>.</summary>
 		public void Dispose()
 		{
 			if (disposing) return;
@@ -344,6 +348,55 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 			try { host?.Dispose(); } catch { }
 			ReleaseOnce();
 		}
+
+		/// <summary>Ends the host like <see cref="Dispose"/>, without keeping the caller's thread. The client counts as ended
+		/// at once; the task completes when the host is gone. When the application ends before that, the rest is done then.</summary>
+		public async ValueTask DisposeAsync()
+		{
+			if (disposing) return;
+			disposing = true;
+			CancelStart();
+			ClientsBeingEnded.Add(this);
+			try {
+				var host = connection;
+				try {
+					if (host is { HasExited: false })
+						await rpc.InvokeAsync("shutdown").WaitAsync(TimeSpan.FromSeconds(3)).ConfigureAwait(false);
+				} catch { }
+				try { rpc?.Dispose(); } catch { }
+				// The host's Dispose waits for its end.
+				try { if (host != null) await Task.Run(host.Dispose).ConfigureAwait(false); } catch { }
+				ReleaseOnce();
+			} finally {
+				ClientsBeingEnded.Remove(this);
+			}
+		}
+
+		/// <summary>The clients whose <see cref="DisposeAsync"/> is under way. What they own outside their host (an app on a
+		/// device) must not stay behind when the application ends first.</summary>
+		static class ClientsBeingEnded
+		{
+			static readonly HashSet<DesignerHostProcessClient> clients = new HashSet<DesignerHostProcessClient>();
+
+			static ClientsBeingEnded() => AppDomain.CurrentDomain.ProcessExit += (_, _) => ReleaseAll();
+
+			public static void Add(DesignerHostProcessClient client) { lock (clients) clients.Add(client); }
+			public static void Remove(DesignerHostProcessClient client) { lock (clients) clients.Remove(client); }
+
+			public static void ReleaseAll()
+			{
+				DesignerHostProcessClient[] remaining;
+				lock (clients) remaining = clients.ToArray();
+				// They have been asked to end; a moment for those that do.
+				var hosts = remaining.Select(client => client.connection).OfType<IDesignerHostConnection>().ToArray();
+				Task.WaitAll(hosts.Select(host => host.Exited).ToArray<Task>(), TimeSpan.FromSeconds(1));
+				foreach (var host in hosts) host.Kill();
+				foreach (var client in remaining) client.ReleaseOnce();
+			}
+		}
+
+		/// <summary>What the end of the application does with the clients that are still being ended.</summary>
+		internal static void EndRemaining() => ClientsBeingEnded.ReleaseAll();
 
 		int released;
 
