@@ -264,7 +264,20 @@ namespace ICSharpCode.FormsDesigner
 		internal System.Threading.Tasks.Task ReplaceRemoteResourceImageAsync(string componentName, DesignerPropertyInfo property, byte[] imageBytes)
 		{
 			EnsureRemoteDesignerLoaded();
-			if (property == null || !String.Equals(property.EditorKind, "ResourceImage", StringComparison.Ordinal)
+			return ReplaceRemoteDocumentsAsync(target =>
+				ReplaceResourceImage(target, componentName, CurrentRemoteProperty(componentName, property.Name), imageBytes));
+		}
+
+		/// <summary>What the host said last about a property. An edit asks when its turn comes: what the Properties pad showed when
+		/// the user started it can be older than the edits that ran before.</summary>
+		DesignerPropertyInfo CurrentRemoteProperty(string componentName, string propertyName)
+			=> RemoteDesignerState?.Components.FirstOrDefault(component => component.Name == componentName)
+				?.Properties.FirstOrDefault(item => String.Equals(item.Name, propertyName, StringComparison.Ordinal))
+				?? throw new InvalidOperationException("The property no longer exists: " + componentName + "." + propertyName);
+
+		void ReplaceResourceImage(RemoteDocumentSet target, string componentName, DesignerPropertyInfo property, byte[] imageBytes)
+		{
+			if (!String.Equals(property.EditorKind, "ResourceImage", StringComparison.Ordinal)
 				|| String.IsNullOrEmpty(property.ResourceFileName) || String.IsNullOrEmpty(property.ResourceKey))
 				throw new InvalidOperationException("This property is not an editable resource image.");
 			// Resource provenance originates in the child, but it is not a write capability. Limit
@@ -280,14 +293,22 @@ namespace ICSharpCode.FormsDesigner
 			if (resource == null)
 				throw new InvalidOperationException("The image resource is not part of this designer document.");
 
-			return ReplaceRemoteDocumentsAsync(target =>
-				target.ResourceBytes[resource.FileName.ToString()] = resourceStore.CreateExistingImageReplacement(resource, property.ResourceKey, imageBytes));
+			target.ResourceBytes[resource.FileName.ToString()] = resourceStore.CreateExistingImageReplacement(resource, property.ResourceKey, imageBytes);
 		}
 
 		/// <summary>Changes the IDE's own copy of the documents and hands the host the result, as one undoable edit.</summary>
 		System.Threading.Tasks.Task ReplaceRemoteDocumentsAsync(Action<RemoteDocumentSet> change)
+			=> ReplaceRemoteDocumentsAsync(() => System.Threading.Tasks.Task.FromResult(change));
+
+		/// <summary>The same for a change that the host helps to prepare. The documents are read after that, so that a text typed
+		/// meanwhile is part of them.</summary>
+		System.Threading.Tasks.Task ReplaceRemoteDocumentsAsync(Func<System.Threading.Tasks.Task<Action<RemoteDocumentSet>>> prepare)
 			=> RunRemoteEditAsync(async () => {
 				EnsureRemoteDesignerLoaded();
+				var client = remoteClient;
+				var control = remoteControl;
+				var change = await prepare();
+				EnsureStillShown(client, control);
 				var before = CaptureRemoteDocuments();
 				var target = CaptureRemoteDocuments();
 				change(target);
@@ -304,8 +325,19 @@ namespace ICSharpCode.FormsDesigner
 		internal System.Threading.Tasks.Task CreateRemoteResourceImageAsync(string componentName, DesignerPropertyInfo property, byte[] imageBytes)
 		{
 			EnsureRemoteDesignerLoaded();
-			if (property == null || !String.IsNullOrEmpty(property.ResourceFileName)
-				|| property.TypeName is not ("System.Drawing.Image" or "System.Drawing.Bitmap" or "System.Drawing.Icon"))
+			return ReplaceRemoteDocumentsAsync(target => {
+				var current = CurrentRemoteProperty(componentName, property.Name);
+				// An edit that ran before this one can have given the property its resource.
+				if (String.IsNullOrEmpty(current.ResourceFileName))
+					CreateResourceImage(target, componentName, current, imageBytes);
+				else
+					ReplaceResourceImage(target, componentName, current, imageBytes);
+			});
+		}
+
+		void CreateResourceImage(RemoteDocumentSet target, string componentName, DesignerPropertyInfo property, byte[] imageBytes)
+		{
+			if (property.TypeName is not ("System.Drawing.Image" or "System.Drawing.Bitmap" or "System.Drawing.Icon"))
 				throw new InvalidOperationException("This property cannot create a resource image.");
 			var type = property.TypeName + ", System.Drawing.Common";
 			var sourceName = DesignerCodeFile.FileName.ToString();
@@ -313,26 +345,34 @@ namespace ICSharpCode.FormsDesigner
 				&& component.IsControl && !component.IsTrayComponent)?.Name;
 			var targetExpression = componentName == rootName ? "$this" : componentName;
 			var key = targetExpression + "." + property.Name;
-			return ReplaceRemoteDocumentsAsync(target => {
-				var bind = sourceName.EndsWith(".vb", StringComparison.OrdinalIgnoreCase)
-					? ResourceImageSourceBinding.TryAddVisualBasicBinding(target.SourceTexts[sourceName], targetExpression, property.Name, property.TypeName, key, out var text, out var error)
-					: ResourceImageSourceBinding.TryAddCSharpBinding(target.SourceTexts[sourceName], targetExpression, property.Name, property.TypeName, key, out text, out error);
-				if (!bind) throw new InvalidOperationException(error);
-				var resource = Files.FirstOrDefault(file => !sourceCodeStorage.ContainsFile(file)
-					&& String.Equals(Path.GetExtension(file.FileName), ".resx", StringComparison.OrdinalIgnoreCase))
-					?? resourceStore.GetOrCreateNeutralResource();
-				target.SourceTexts[sourceName] = text;
-				target.ResourceBytes[resource.FileName.ToString()] = resourceStore.CreateImageEntry(resource, key, type, imageBytes);
-			});
+			var bind = sourceName.EndsWith(".vb", StringComparison.OrdinalIgnoreCase)
+				? ResourceImageSourceBinding.TryAddVisualBasicBinding(target.SourceTexts[sourceName], targetExpression, property.Name, property.TypeName, key, out var text, out var error)
+				: ResourceImageSourceBinding.TryAddCSharpBinding(target.SourceTexts[sourceName], targetExpression, property.Name, property.TypeName, key, out text, out error);
+			if (!bind) throw new InvalidOperationException(error);
+			var resource = Files.FirstOrDefault(file => !sourceCodeStorage.ContainsFile(file)
+				&& String.Equals(Path.GetExtension(file.FileName), ".resx", StringComparison.OrdinalIgnoreCase))
+				?? resourceStore.GetOrCreateNeutralResource();
+			target.SourceTexts[sourceName] = text;
+			target.ResourceBytes[resource.FileName.ToString()] = resourceStore.CreateImageEntry(resource, key, type, imageBytes);
 		}
 
 		/// <summary>Replaces an ImageList's images as one IDE-owned document transaction: the host builds the <c>ImageStream</c> resx entry (it only
 		/// returns it), and the IDE writes that entry into the form's .resx and rewrites the stream binding and <c>SetKeyName</c> keys in the designer
 		/// source, then hands the child the completed snapshot. An empty list removes the binding and the entry.</summary>
-		internal async System.Threading.Tasks.Task SetRemoteImageListAsync(string componentName, DesignerPropertyInfo property, IReadOnlyList<DesignerImageListEntry> images, string imageSize, string colorDepth)
+		internal System.Threading.Tasks.Task SetRemoteImageListAsync(string componentName, string propertyName, IReadOnlyList<DesignerImageListEntry> images, string imageSize, string colorDepth)
+			=> ReplaceRemoteDocumentsAsync(() => PrepareImageListAsync(componentName, CurrentRemoteProperty(componentName, propertyName), images, imageSize, colorDepth));
+
+		/// <summary>The image list as the host shows it when every edit asked for so far has ended.</summary>
+		internal async System.Threading.Tasks.Task<IImageListProperty> GetRemoteImageListAsync(string componentName, string propertyName)
 		{
+			await WhenRemoteIdleAsync();
 			EnsureRemoteDesignerLoaded();
-			if (property == null || !String.Equals(property.EditorKind, "ImageListImages", StringComparison.Ordinal))
+			return new RemotePropertyDescriptor(this, componentName, CurrentRemoteProperty(componentName, propertyName));
+		}
+
+		async System.Threading.Tasks.Task<Action<RemoteDocumentSet>> PrepareImageListAsync(string componentName, DesignerPropertyInfo property, IReadOnlyList<DesignerImageListEntry> images, string imageSize, string colorDepth)
+		{
+			if (!String.Equals(property.EditorKind, "ImageListImages", StringComparison.Ordinal))
 				throw new InvalidOperationException("This property is not an editable image list.");
 			var streamKey = componentName + ".ImageStream";
 			if (!String.IsNullOrEmpty(property.ResourceKey) && !String.Equals(property.ResourceKey, streamKey, StringComparison.Ordinal))
@@ -360,7 +400,7 @@ namespace ICSharpCode.FormsDesigner
 					throw new InvalidOperationException("The designer host returned an unexpected resource type: " + built.MimeType);
 			}
 
-			await ReplaceRemoteDocumentsAsync(target => {
+			return target => {
 				var sourceName = DesignerCodeFile.FileName.ToString();
 				var keys = images.Select(image => image.Key ?? "").ToList();
 				var visualBasic = sourceName.EndsWith(".vb", StringComparison.OrdinalIgnoreCase);
@@ -382,7 +422,7 @@ namespace ICSharpCode.FormsDesigner
 					target.ResourceBytes[resource.FileName.ToString()] = built != null
 						? resourceStore.CreateBinaryObjectEntry(resource, streamKey, built.Value)
 						: resourceStore.RemoveBinaryObjectEntry(resource, streamKey);
-			});
+			};
 		}
 
 		bool CanCreateRemoteResourceImage(DesignerPropertyInfo property) => property != null && String.IsNullOrEmpty(property.ResourceFileName)
@@ -2495,8 +2535,11 @@ namespace ICSharpCode.FormsDesigner
 					&& String.Equals(item.EditorKind, "ImageListImages", StringComparison.Ordinal));
 				if (imageListProperty == null)
 					throw new InvalidOperationException("This property is not an editable image list.");
-				return owner.SetRemoteImageListAsync(name, imageListProperty, images, imageSize, colorDepth);
+				return owner.SetRemoteImageListAsync(name, propertyName, images, imageSize, colorDepth);
 			}
+
+			async System.Threading.Tasks.Task<IImageListProperty> IImageListEditorHost.GetCurrentImageListAsync(string propertyName)
+				=> await owner.GetRemoteImageListAsync(name, propertyName);
 
 			System.Threading.Tasks.Task IAsyncResourceImageEditorHost.ReplaceResourceImageAsync(string propertyName, byte[] imageBytes)
 			{

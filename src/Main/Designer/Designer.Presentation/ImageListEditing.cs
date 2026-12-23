@@ -26,6 +26,9 @@ public interface IImageListProperty
 /// <summary>The Properties pad's selected object, which commits an edited image list.</summary>
 public interface IImageListEditorHost
 {
+	/// <summary>The list as it is once the edits under way have ended, or null when the row's own list is the current one.</summary>
+	Task<IImageListProperty?> GetCurrentImageListAsync(string propertyName) => Task.FromResult<IImageListProperty?>(null);
+
 	Task SetImageListAsync(string propertyName, IReadOnlyList<DesignerImageListEntry> images, string imageSize, string colorDepth);
 }
 
@@ -255,11 +258,27 @@ public static class ImageListEditing
 
 	/// <summary>Runs the editor for <paramref name="descriptor"/> on <paramref name="instance"/> (the row's own selected object). Failures go to
 	/// <paramref name="reportError"/>, or to <see cref="TestException"/> while a test edit is active.</summary>
-	public static async Task EditAsync(object? instance, PropertyDescriptor? descriptor, Window? owner, Action<Exception> reportError)
+	/// <remarks>The editor hands back a whole list, so it must start from the newest one: it opens when the edits before it have
+	/// ended, or it would take away what they added.</remarks>
+	public static Task EditAsync(object? instance, PropertyDescriptor? descriptor, Window? owner, Action<Exception> reportError)
 	{
+		var previous = instance != null && lastEdits.TryGetValue(instance, out var last) ? last : Task.CompletedTask;
+		var edit = EditAfterAsync(previous, instance, descriptor, owner, reportError);
+		if (instance != null)
+			lastEdits.AddOrUpdate(instance, edit);
+		return edit;
+	}
+
+	static readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, Task> lastEdits = new();
+
+	static async Task EditAfterAsync(Task previous, object? instance, PropertyDescriptor? descriptor, Window? owner, Action<Exception> reportError)
+	{
+		// Reports its own errors.
+		await previous;
 		try {
 			if (instance is not IImageListEditorHost host || descriptor is not IImageListProperty property)
 				throw new InvalidOperationException("The image list editor is not hosted by a designer Properties pad.");
+			property = await host.GetCurrentImageListAsync(descriptor.Name) ?? property;
 			var model = new ImageListEditModel(property.Images, property.ImageSize, property.ColorDepth);
 			var accepted = TestEdit != null
 				? TestEdit(model)

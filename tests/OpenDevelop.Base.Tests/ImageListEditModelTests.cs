@@ -1,4 +1,7 @@
+using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
+using System.Threading.Tasks;
 using ICSharpCode.SharpDevelop.Designer.Presentation;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 using Xunit;
@@ -103,5 +106,77 @@ public sealed class ImageListEditModelTests
 		Assert.False(model.SetImageSize(0, 32));
 		Assert.False(model.SetColorDepth("Depth3Bit"));
 		Assert.Throws<System.ArgumentException>(() => ImageListEditing.ApplyScript(model, "size:24x0"));
+	}
+
+	/// <summary>The second edit is asked for from the same row while the design host still works on the first one.</summary>
+	[Fact]
+	public async Task AnEditDuringAnotherStartsFromTheListThatOneLeaves()
+	{
+		var host = new SlowHost(Image("a"));
+		var row = new ImageListRow(host.Current);
+		System.Exception? error = null;
+		try {
+			ImageListEditing.TestEdit = model => model.Add("b", RedPixel) >= 0;
+			var first = ImageListEditing.EditAsync(host, row, null, exception => error = exception);
+			Assert.Equal(1, host.Asked);
+
+			string[]? start = null;
+			ImageListEditing.TestEdit = model => {
+				start = model.Entries.Select(entry => entry.Key).ToArray();
+				return model.Add("c", RedPixel) >= 0;
+			};
+			var second = ImageListEditing.EditAsync(host, row, null, exception => error = exception);
+			Assert.Null(start);
+
+			host.Answer.SetResult();
+			await first;
+			await second;
+			Assert.Null(error);
+			Assert.Null(ImageListEditing.TestException);
+			Assert.Equal(new[] { "a", "b" }, start);
+			Assert.Equal(new[] { "a", "b", "c" }, host.Current.Images.Select(image => image.Key));
+		} finally {
+			ImageListEditing.TestEdit = null;
+			ImageListEditing.TestException = null;
+		}
+	}
+
+	sealed record ImageList(IReadOnlyList<DesignerImageListEntry> Images) : IImageListProperty
+	{
+		public string ImageSize => "16,16";
+		public string ColorDepth => "Depth32Bit";
+	}
+
+	/// <summary>Applies a list only when <see cref="Answer"/> is there, as a design host does.</summary>
+	sealed class SlowHost(params DesignerImageListEntry[] images) : IImageListEditorHost
+	{
+		public IImageListProperty Current { get; private set; } = new ImageList(images);
+		public TaskCompletionSource Answer { get; } = new();
+		public int Asked { get; private set; }
+
+		public Task<IImageListProperty?> GetCurrentImageListAsync(string propertyName) => Task.FromResult<IImageListProperty?>(Current);
+
+		public async Task SetImageListAsync(string propertyName, IReadOnlyList<DesignerImageListEntry> images, string imageSize, string colorDepth)
+		{
+			Asked++;
+			await Answer.Task;
+			Current = new ImageList(images);
+		}
+	}
+
+	/// <summary>The Properties pad's row, which keeps the list it was made with.</summary>
+	sealed class ImageListRow(IImageListProperty list) : PropertyDescriptor("Images", null), IImageListProperty
+	{
+		public IReadOnlyList<DesignerImageListEntry> Images => list.Images;
+		public string ImageSize => list.ImageSize;
+		string IImageListProperty.ColorDepth => list.ColorDepth;
+		public override System.Type ComponentType => typeof(object);
+		public override bool IsReadOnly => true;
+		public override System.Type PropertyType => typeof(object);
+		public override bool CanResetValue(object component) => false;
+		public override object? GetValue(object? component) => null;
+		public override void ResetValue(object component) { }
+		public override void SetValue(object? component, object? value) { }
+		public override bool ShouldSerializeValue(object component) => false;
 	}
 }
