@@ -71,12 +71,15 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				SetFocus(() => vc.InitiallyFocusedControl as IInputElement);
 		}
 
-		internal static void SetFocus(Func<IInputElement> activeChildFunc)
+		void SetFocus(Func<IInputElement> activeChildFunc)
 		{
-			_ = Application.Current?.Dispatcher.BeginInvoke(
+			_ = Dispatcher.CurrentDispatcher.BeginInvoke(
 				DispatcherPriority.Loaded,
 				new Action(
 					delegate {
+						// The user may have gone on to a pad or another document meanwhile.
+						if (!IsActive)
+							return;
 						IInputElement activeChild = activeChildFunc();
 						if (activeChild != null) {
 							Keyboard.Focus(activeChild);

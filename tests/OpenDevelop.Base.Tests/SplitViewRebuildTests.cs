@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Windows.Controls;
+using System.Windows.Threading;
 using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop;
@@ -99,6 +100,51 @@ public sealed class SplitViewRebuildTests : IDisposable
 		Assert.Null(window.Content);
 	}
 
+	[UITheory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public void ActivatedWindow_TakesTheFocusOnlyIfItIsStillActiveLater(bool staysActive)
+	{
+		var window = new Window();
+		var view = new FakeView("view", () => new TextBlock());
+		window.Views.Add(view);
+
+		window.IsActive = true;
+		Assert.Equal(0, view.FocusRequests);
+		window.IsActive = staysActive;   // a pad or another document became the active one
+		RunQueuedActions();
+
+		Assert.Equal(staysActive ? 1 : 0, view.FocusRequests);
+	}
+
+	[UITheory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public void SwitchedView_TakesTheFocusOnlyIfTheWindowIsStillActiveLater(bool staysActive)
+	{
+		var window = new Window();
+		var primary = new FakeView("primary", () => new TextBlock());
+		var secondary = new FakeView("secondary", () => new TextBlock());
+		window.Views.Add(primary);
+		window.Views.Add(secondary);
+		window.IsActive = true;
+		RunQueuedActions();
+		Assert.Equal(0, secondary.FocusRequests);
+
+		window.SwitchView(1);
+		window.IsActive = staysActive;
+		RunQueuedActions();
+
+		Assert.Equal(staysActive ? 1 : 0, secondary.FocusRequests);
+	}
+
+	static void RunQueuedActions()
+	{
+		var frame = new DispatcherFrame();
+		_ = Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => frame.Continue = false));
+		Dispatcher.PushFrame(frame);
+	}
+
 	/// <summary>The internal AvalonWorkbenchWindow, over a layout and workbench that only have to exist.</summary>
 	sealed class Window
 	{
@@ -116,6 +162,11 @@ public sealed class SplitViewRebuildTests : IDisposable
 		}
 
 		public IList<IViewContent> Views => ((IWorkbenchWindow)instance).ViewContents;
+		public bool IsActive {
+			get => (bool)instance.GetType().GetProperty("IsActive", Any)!.GetValue(instance)!;
+			set => instance.GetType().GetProperty("IsActive", Any)!.SetValue(instance, value);
+		}
+		public void SwitchView(int number) => ((IWorkbenchWindow)instance).SwitchView(number);
 		public object? Content => instance.GetType().GetProperty("Content", Any)!.GetValue(instance);
 		public ContentControl? Pane(string field) => (ContentControl?)instance.GetType().GetField(field, Any)!.GetValue(instance);
 
@@ -133,6 +184,14 @@ public sealed class SplitViewRebuildTests : IDisposable
 	{
 		object? control;
 		public override object Control => control ??= Create();
+		/// <summary>How often the window asked for the control that gets the focus.</summary>
+		public int FocusRequests { get; private set; }
+		public override object InitiallyFocusedControl {
+			get {
+				FocusRequests++;
+				return Control;
+			}
+		}
 		public override string ToString() => name;
 
 		object Create()
