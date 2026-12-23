@@ -98,7 +98,13 @@ namespace Debugger.AddIn
 			await WindowsDebugger.Instance.OpenDumpAsync(path);
 			for (int i = 0; i < 100 && WindowsDebugger.CurrentTarget is { Frame: null }; i++)
 				await Task.Delay(200);
-			return JsonSerializer.Serialize(new { success = WindowsDebugger.CurrentTarget?.Frame != null });
+			if (WindowsDebugger.CurrentTarget is not { Frame: null } target)
+				return JsonSerializer.Serialize(new { success = WindowsDebugger.CurrentTarget != null });
+			// Says whether the wrong thread was shown or no stack could be read
+			var threads = new List<object>();
+			foreach (var thread in await target.Session.GetThreadsAsync())
+				threads.Add(new { thread.Id, thread.Name, shown = thread.Id == target.Thread?.Id, frames = (await target.Session.GetStackFramesAsync(thread.Id)).Select(f => f.Name).ToArray() });
+			return JsonSerializer.Serialize(new { success = false, stopped = target.IsStopped, threads });
 		}
 
 		[DevFlowAction("od.debug.process-list", Description = "The Debug toolbar's list of programs being debugged: whether it is visible, its entries and the selected one; with a process id, that entry is chosen first as a click does")]

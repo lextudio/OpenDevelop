@@ -1925,7 +1925,13 @@ public sealed class DebuggerFeatureIntegrationTests
 			Assert.True(reset.GetProperty("success").GetBoolean(), reset.ToString());
 			var pressed = await _app.PressPointerAsync(x, y);
 			Assert.True(pressed.GetProperty("ok").GetBoolean(), pressed.ToString());
+			// The system delivers the press after the call has returned, on a busy machine noticeably later
 			var delivery = await _app.InvokeAsync("od.pointer-events", false);
+			for (int i = 0; i < 25 && delivery.GetProperty("count").GetInt32() == 0; i++)
+			{
+				await Task.Delay(200);
+				delivery = await _app.InvokeAsync("od.pointer-events", false);
+			}
 			Assert.True(delivery.GetProperty("count").GetInt32() > 0,
 				$"The Icon Bar press at ({x},{y}) never reached the main window: {delivery}");
 			var released = await _app.ReleasePointerAsync(x, y);
