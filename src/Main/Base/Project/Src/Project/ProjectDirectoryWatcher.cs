@@ -23,7 +23,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		readonly Func<string, string, bool> isIgnored;
 		readonly TimeSpan delay;
 		readonly Timer timer;
-		readonly List<FileSystemWatcher> watchers = new List<FileSystemWatcher>();
+		readonly List<IFileWatcher> watchers = new List<IFileWatcher>();
 		HashSet<string> pending = new HashSet<string>();
 		DateTime pendingSince;
 		bool disposed;
@@ -68,11 +68,13 @@ namespace ICSharpCode.SharpDevelop.Project
 
 		void Start(string root)
 		{
-			FileSystemWatcher watcher = null;
+			IFileWatcher watcher = null;
 			try {
 				if (disposed || !Directory.Exists(root))
 					return;
-				watcher = new FileSystemWatcher(root) { IncludeSubdirectories = true, NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName };
+				watcher = FileWatchers.Create(root);
+				watcher.IncludeSubdirectories = true;
+				watcher.NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName;
 				watcher.Created += (_, e) => Add(root, e.FullPath);
 				watcher.Deleted += (_, e) => Add(root, e.FullPath);
 				watcher.Renamed += (_, e) => { Add(root, e.OldFullPath); Add(root, e.FullPath); };
@@ -125,7 +127,7 @@ namespace ICSharpCode.SharpDevelop.Project
 
 		public void Dispose()
 		{
-			FileSystemWatcher[] started;
+			IFileWatcher[] started;
 			lock (gate) {
 				disposed = true;
 				started = watchers.ToArray();

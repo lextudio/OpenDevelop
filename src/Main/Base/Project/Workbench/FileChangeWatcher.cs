@@ -89,7 +89,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				w.MainForm_Activated(null, EventArgs.Empty);
 		}
 		
-		FileSystemWatcher watcher;
+		IFileWatcher watcher;
 		bool wasChangedExternally = false;
 		OpenedFile file;
 		
@@ -159,7 +159,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			
 			try {
 				if (watcher == null) {
-					watcher = new FileSystemWatcher();
+					watcher = FileWatchers.Create();
 					watcher.SynchronizingObject = SD.MainThread.SynchronizingObject;
 					watcher.Changed += OnFileChangedEvent;
 					watcher.Created += OnFileChangedEvent;
@@ -216,7 +216,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		/// </summary>
 		void OnWatcherError(object sender, ErrorEventArgs e)
 		{
-			var failed = (FileSystemWatcher)sender;
+			var failed = (IFileWatcher)sender;
 			if (file == null || failed != watcher)
 				return;
 			string fileName = file.FileName;

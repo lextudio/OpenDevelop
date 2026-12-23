@@ -111,7 +111,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		bool resyncAfterStart;
 
 		/// <summary>The FileSystemWatcher to start in the background, or null if there is none to start.</summary>
-		FileSystemWatcher BeginDeferredStart()
+		IFileWatcher BeginDeferredStart()
 		{
 			// Disposed, disabled, or already started again by a later SetWatcher in the meantime.
 			if (disposed || !enabled || watcher == null || watcher.EnableRaisingEvents)
@@ -129,7 +129,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			return watcher;
 		}
 
-		void CompleteDeferredStart(FileSystemWatcher started, Exception error)
+		void CompleteDeferredStart(IFileWatcher started, Exception error)
 		{
 			startingInBackground = false;
 			if (disposed) {
@@ -163,7 +163,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				watcher.SetWatcher();
 		}
 		
-		FileSystemWatcher watcher;
+		IFileWatcher watcher;
 		string fileName;
 		bool enabled = true;
 		DateTime lastWriteTime;
@@ -254,7 +254,7 @@ namespace ICSharpCode.SharpDevelop.Project
 
 			try {
 				if (watcher == null) {
-					watcher = new FileSystemWatcher();
+					watcher = FileWatchers.Create();
 					watcher.SynchronizingObject = SD.MainThread.SynchronizingObject;
 					watcher.Changed += OnFileChangedEvent;
 					watcher.Created += OnFileChangedEvent;
@@ -298,7 +298,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// </summary>
 		void OnWatcherError(object sender, ErrorEventArgs e)
 		{
-			var failed = (FileSystemWatcher)sender;
+			var failed = (IFileWatcher)sender;
 			if (disposed || startingInBackground || failed != watcher)
 				return;
 			if (enabled && LastWriteTimeHasChanged())

@@ -5,7 +5,7 @@ using ICSharpCode.Core;
 namespace ICSharpCode.SharpDevelop
 {
 	/// <summary>
-	/// What every <see cref="FileSystemWatcher"/> in the IDE does when it raises <see cref="FileSystemWatcher.Error"/>.
+	/// What every <see cref="IFileWatcher"/> in the IDE does when it raises <see cref="IFileWatcher.Error"/>.
 	/// The error means changes may have been lost: the internal buffer overflowed because many files changed at once
 	/// (<see cref="InternalBufferOverflowException"/>), or the watcher stopped (its directory was removed, the system
 	/// stream failed). The owner first rechecks what it covers, because no event will report those changes, and then
@@ -17,7 +17,7 @@ namespace ICSharpCode.SharpDevelop
 		/// Logs the error and starts <paramref name="watcher"/> again. Returns false, leaving it stopped, when its
 		/// directory is gone or it cannot start; the owner then treats it as having no watcher. Never throws.
 		/// </summary>
-		public static bool Restart(FileSystemWatcher watcher, ErrorEventArgs error, string owner)
+		public static bool Restart(IFileWatcher watcher, ErrorEventArgs error, string owner)
 		{
 			if (watcher == null)
 				return false;
@@ -39,7 +39,7 @@ namespace ICSharpCode.SharpDevelop
 			}
 		}
 
-		static string SafePath(FileSystemWatcher watcher)
+		static string SafePath(IFileWatcher watcher)
 		{
 			try {
 				return Path.Combine(watcher.Path, watcher.Filter ?? string.Empty);

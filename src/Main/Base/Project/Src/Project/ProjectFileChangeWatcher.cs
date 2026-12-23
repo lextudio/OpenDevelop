@@ -8,7 +8,7 @@ namespace ICSharpCode.SharpDevelop.Project
 	public sealed class ProjectFileChangeWatcher : IProjectChangeWatcher
 	{
 		readonly IMessageLoop messageLoop;
-		FileSystemWatcher watcher;
+		IFileWatcher watcher;
 		string fileName;
 		bool enabled = true;
 		DateTime lastWriteTimeUtc;
@@ -67,7 +67,7 @@ namespace ICSharpCode.SharpDevelop.Project
 
 			try {
 				if (watcher == null)
-					watcher = new FileSystemWatcher();
+					watcher = FileWatchers.Create();
 
 				if (messageLoop?.SynchronizingObject != null)
 					watcher.SynchronizingObject = messageLoop.SynchronizingObject;
@@ -120,7 +120,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// </summary>
 		void OnWatcherError(object sender, ErrorEventArgs e)
 		{
-			var failed = (FileSystemWatcher)sender;
+			var failed = (IFileWatcher)sender;
 			if (failed != watcher)
 				return;
 			if (enabled && HasMeaningfulWriteTimeChange())

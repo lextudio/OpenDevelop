@@ -31,7 +31,7 @@ namespace ICSharpCode.SharpDevelop.Editor
 	/// The action is called only once if there were multiple changes,
 	/// and the call may wait until SharpDevelop gets the focus.
 	/// If multiple actions are registered for the same directory, the underlying
-	/// FileSystemWatcher will be reused.
+	/// <see cref="IFileWatcher"/> will be reused.
 	/// This class is usually used to watch a .svn or .git directory.
 	/// </summary>
 	public class RepoChangeWatcher
@@ -40,11 +40,11 @@ namespace ICSharpCode.SharpDevelop.Editor
 			= new Dictionary<string, RepoChangeWatcher>(StringComparer.OrdinalIgnoreCase);
 		
 		Action actions;
-		FileSystemWatcher watcher;
+		IFileWatcher watcher;
 		
 		RepoChangeWatcher(string repositoryRoot)
 		{
-			this.watcher = new FileSystemWatcher(repositoryRoot);
+			this.watcher = FileWatchers.Create(repositoryRoot);
 			
 			watcher.SynchronizingObject = SD.MainThread.SynchronizingObject;
 			

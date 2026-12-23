@@ -197,6 +197,9 @@ A count of non-test sources under `src` (2026-12-15, matching files, not call si
 | MSBuild evaluation | 12 | Base 6, NuGet 3 |
 | `FileSystemWatcher` | 6 | Base 4, Git 1, DesignerCanvas 1 |
 
+The watchers have a seam since: `FileWatchers.Create` takes them from a registered `IFileWatcherSource`, by default from the
+system.
+
 Not all of these touch the workspace. They are sorted into *workspace* (must move), *local IDE file* (stays) and
 *UI only* (stays). An analyzer then reports new `System.IO` and `Process` use in workspace code, as `ODEXT100` does for
 `SD.*`. Nobody converts 237 files in one go: a milestone converts what it makes work remotely.

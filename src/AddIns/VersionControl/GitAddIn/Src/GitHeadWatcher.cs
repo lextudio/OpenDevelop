@@ -20,6 +20,7 @@ using System;
 using System.IO;
 using System.Threading;
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop;
 
 namespace ICSharpCode.GitAddIn
 {
@@ -38,7 +39,7 @@ namespace ICSharpCode.GitAddIn
 	/// </summary>
 	public sealed class GitHeadWatcher : IDisposable
 	{
-		readonly FileSystemWatcher watcher;
+		readonly IFileWatcher watcher;
 		readonly System.Threading.Timer debounceTimer;
 
 		public event EventHandler Changed;
@@ -48,14 +49,12 @@ namespace ICSharpCode.GitAddIn
 			string gitDir = Path.Combine(workingCopyRoot, ".git");
 			debounceTimer = new System.Threading.Timer(_ => Changed?.Invoke(this, EventArgs.Empty), null, Timeout.Infinite, Timeout.Infinite);
 
-			watcher = new FileSystemWatcher(gitDir) {
-				// A plain ".git" directory contains HEAD/index directly; a submodule/worktree's
-				// ".git" is a *file*, not a directory - the FileSystemWatcher constructor above
-				// would already have thrown for that case, so this class simply isn't usable for
-				// submodules/linked worktrees (a known, narrower-than-Git.FindWorkingCopyRoot
-				// limitation, not attempted here).
-				NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.CreationTime,
-			};
+			// A plain ".git" directory contains HEAD/index directly; a submodule/worktree's
+			// ".git" is a *file*, not a directory - Create throws for that case, so this class
+			// simply isn't usable for submodules/linked worktrees (a known,
+			// narrower-than-Git.FindWorkingCopyRoot limitation, not attempted here).
+			watcher = FileWatchers.Create(gitDir);
+			watcher.NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.CreationTime;
 			watcher.Changed += OnFileSystemEvent;
 			watcher.Created += OnFileSystemEvent;
 			watcher.Renamed += OnFileSystemEvent;
@@ -72,7 +71,7 @@ namespace ICSharpCode.GitAddIn
 			if (disposed)
 				return;
 			debounceTimer.Change(400, Timeout.Infinite);
-			ICSharpCode.SharpDevelop.FileSystemWatcherRecovery.Restart(watcher, e, "Git HEAD");
+			FileSystemWatcherRecovery.Restart(watcher, e, "Git HEAD");
 		}
 
 		bool disposed;

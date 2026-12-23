@@ -6,6 +6,7 @@ using Xunit;
 
 namespace OpenDevelop.Base.Tests;
 
+[Collection(ProcessWideStateCollection.Name)]
 public sealed class FileSystemWatcherRecoveryTests : IDisposable
 {
 	readonly string directory = Path.Combine(Path.GetTempPath(), "od-watcher-recovery-" + Guid.NewGuid().ToString("N"));
@@ -22,7 +23,7 @@ public sealed class FileSystemWatcherRecoveryTests : IDisposable
 	[Fact]
 	public void Restart_AfterAnOverflow_WatchesAgain()
 	{
-		using var watcher = new FileSystemWatcher(directory);
+		using var watcher = FileWatchers.Create(directory);
 		watcher.EnableRaisingEvents = true;
 		using var created = new ManualResetEventSlim();
 		watcher.Created += (_, _) => created.Set();
@@ -37,7 +38,7 @@ public sealed class FileSystemWatcherRecoveryTests : IDisposable
 	[Fact]
 	public void Restart_WhenTheDirectoryIsGone_LeavesItStoppedWithoutThrowing()
 	{
-		using var watcher = new FileSystemWatcher(directory);
+		using var watcher = FileWatchers.Create(directory);
 		watcher.EnableRaisingEvents = true;
 		watcher.EnableRaisingEvents = false;
 		Directory.Delete(directory, recursive: true);
@@ -49,7 +50,7 @@ public sealed class FileSystemWatcherRecoveryTests : IDisposable
 	[Fact]
 	public void Restart_ADisposedWatcher_ReturnsFalse()
 	{
-		var watcher = new FileSystemWatcher(directory);
+		var watcher = FileWatchers.Create(directory);
 		watcher.Dispose();
 
 		Assert.False(FileSystemWatcherRecovery.Restart(watcher, Overflow(), "test"));

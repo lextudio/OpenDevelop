@@ -64,7 +64,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		BorderBrush = new SolidColorBrush(Color.FromRgb(0x00, 0x78, 0xD4)), Background = new SolidColorBrush(Color.FromArgb(0x30, 0x00, 0x78, 0xD4)),
 	};
 	// Files the preview reads besides the document (DesignerSessionState.PreviewInputs).
-	readonly List<FileSystemWatcher> previewWatchers = new();
+	readonly List<IFileWatcher> previewWatchers = new();
 	string previewInputsKey = "";
 	DispatcherTimer? previewTimer;
 	bool previewRestartPending;
@@ -1079,7 +1079,8 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		foreach (var directory in byPath.Keys.Select(Path.GetDirectoryName).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase)) {
 			if (!Directory.Exists(directory)) continue;
 			try {
-				var watcher = new FileSystemWatcher(directory, "*") { NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite | NotifyFilters.Size };
+				var watcher = FileWatchers.Create(directory);
+				watcher.NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite | NotifyFilters.Size;
 				void Changed(string path) { if (byPath.TryGetValue(Path.GetFullPath(path), out var restart)) SchedulePreviewRefresh(restart); }
 				watcher.Changed += (_, e) => Changed(e.FullPath);
 				watcher.Created += (_, e) => Changed(e.FullPath);

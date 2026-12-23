@@ -13,6 +13,7 @@ using Xunit;
 namespace OpenDevelop.Base.Tests;
 
 /// <summary>Files created, deleted or renamed outside the IDE show in the Projects pad by themselves.</summary>
+[Collection(ProcessWideStateCollection.Name)]
 public sealed class ProjectFilesChangedTests : IDisposable
 {
     readonly string directory = Directory.CreateTempSubdirectory("od-files-").FullName;
