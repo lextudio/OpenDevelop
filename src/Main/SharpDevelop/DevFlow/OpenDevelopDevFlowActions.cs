@@ -436,10 +436,10 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		public static string WpfToolboxQueryItemBounds(string typeName) => InvokeWpfDesignerDevFlowAction("QueryToolboxItemBoundsWithoutActivatingDesigner", typeName);
 
 		[DevFlowAction("od.wpf-designer.select", Description = "Select a named element in the WPF designer")]
-		public static string WpfDesignerSelect(string elementName) => InvokeWpfDesignerDevFlowAction("SelectElement", elementName);
+		public static Task<string> WpfDesignerSelect(string elementName) => InvokeWpfDesignerDevFlowActionAsync("SelectElement", elementName);
 
 		[DevFlowAction("od.wpf-designer.outline-select", Description = "Select a named WPF element through Document Outline")]
-		public static string WpfDesignerOutlineSelect(string elementName) => InvokeWpfDesignerDevFlowAction("SelectOutlineElement", elementName);
+		public static Task<string> WpfDesignerOutlineSelect(string elementName) => InvokeWpfDesignerDevFlowActionAsync("SelectOutlineElement", elementName);
 
 		[DevFlowAction("od.wpf-designer.query-element-screen-bounds", Description = "Get the on-screen bounds of a named element in the WPF designer")]
 		public static string WpfDesignerQueryElementScreenBounds(string elementName) => InvokeWpfDesignerDevFlowAction("QueryElementScreenBounds", elementName);
@@ -463,25 +463,28 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		public static string WpfDesignerSwitchToSource() => InvokeWpfDesignerDevFlowAction("SwitchToSource");
 
 		[DevFlowAction("od.wpf-designer.undo", Description = "Undo the last WPF designer edit")]
-		public static string WpfDesignerUndo() => InvokeWpfDesignerDevFlowAction("Undo");
+		public static Task<string> WpfDesignerUndo() => InvokeWpfDesignerDevFlowActionAsync("Undo");
 
 		[DevFlowAction("od.wpf-designer.redo", Description = "Redo the last undone WPF designer edit")]
-		public static string WpfDesignerRedo() => InvokeWpfDesignerDevFlowAction("Redo");
+		public static Task<string> WpfDesignerRedo() => InvokeWpfDesignerDevFlowActionAsync("Redo");
 
 		[DevFlowAction("od.wpf-designer.multi-select", Description = "Set the selection to the named elements")]
-		public static string WpfDesignerMultiSelect(string names) => InvokeWpfDesignerDevFlowAction("MultiSelect", names);
+		public static Task<string> WpfDesignerMultiSelect(string names) => InvokeWpfDesignerDevFlowActionAsync("MultiSelect", names);
 
 		[DevFlowAction("od.wpf-designer.align", Description = "Align selected elements in the WPF designer")]
-		public static string WpfDesignerAlign(string mode) => InvokeWpfDesignerDevFlowAction("Align", mode);
+		public static Task<string> WpfDesignerAlign(string mode) => InvokeWpfDesignerDevFlowActionAsync("Align", mode);
 
 		[DevFlowAction("od.wpf-designer.distribute", Description = "Distribute selected elements in the WPF designer")]
-		public static string WpfDesignerDistribute(string axis) => InvokeWpfDesignerDevFlowAction("Distribute", axis);
+		public static Task<string> WpfDesignerDistribute(string axis) => InvokeWpfDesignerDevFlowActionAsync("Distribute", axis);
 
 		[DevFlowAction("od.wpf-designer.match-size", Description = "Match selected elements' size to primary selection")]
-		public static string WpfDesignerMatchSize(string mode) => InvokeWpfDesignerDevFlowAction("MatchSize", mode);
+		public static Task<string> WpfDesignerMatchSize(string mode) => InvokeWpfDesignerDevFlowActionAsync("MatchSize", mode);
 
 		[DevFlowAction("od.wpf-designer.nudge", Description = "Nudge selected elements in the WPF designer")]
-		public static string WpfDesignerNudge(double dx, double dy) => InvokeWpfDesignerDevFlowAction("Nudge", dx, dy);
+		public static Task<string> WpfDesignerNudge(double dx, double dy) => InvokeWpfDesignerDevFlowActionAsync("Nudge", dx, dy);
+
+		[DevFlowAction("od.wpf-designer.nudge-then", Description = "Nudge selected elements in the WPF designer and undo, delete, save or close before the design host has answered")]
+		public static Task<string> WpfDesignerNudgeThen(double dx, double dy, string next) => InvokeWpfDesignerDevFlowActionAsync("NudgeThen", dx, dy, next);
 
 		[DevFlowAction("od.wpf-designer.set-theme", Description = "Switch the WPF designer between Light/Dark theme")]
 		public static Task<string> WpfDesignerSetTheme(string theme) => InvokeWpfDesignerDevFlowActionAsync("SetTheme", theme);

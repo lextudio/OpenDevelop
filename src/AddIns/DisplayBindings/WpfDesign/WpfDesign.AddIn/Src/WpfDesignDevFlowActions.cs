@@ -94,10 +94,13 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 		}
 
 		[DevFlowAction("od.wpf-designer.inline-editor-input", Description = "Replace text in the already pointer-opened WPF inline editor and route Enter or Escape through its real key handler")]
-		public static string InputInlineEditor(string text, bool cancel = false)
+		public static async Task<string> InputInlineEditor(string text, bool cancel = false)
 		{
 			var surface = FindWpfViewContent()?.SurfaceControl;
-			return JsonSerializer.Serialize(new { success = surface?.InputInlineEditor(text, cancel) == true });
+			var success = surface?.InputInlineEditor(text, cancel) == true;
+			if (success)
+				await surface.WhenIdleAsync();
+			return JsonSerializer.Serialize(new { success });
 		}
 
 		[DevFlowAction("od.wpf-designer.context-menu-tray-status", Description = "Inspect the selected WPF ContextMenu design tray and its pointer targets without changing the document")]
@@ -260,7 +263,7 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 		}
 
 		[DevFlowAction("od.wpf-designer.select", Description = "Select a named element in the active WPF designer so the real Properties pad is populated")]
-		public static string SelectElement(string elementName)
+		public static async Task<string> SelectElement(string elementName)
 		{
 			var viewContent = FindWpfViewContent();
 			var surface = viewContent?.SurfaceControl;
@@ -272,6 +275,8 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 				return JsonSerializer.Serialize(new { success = false, error = "Designer element not found: " + elementName });
 
 			surface.SelectElementId(node.Id);
+			// The host may draw a new frame for the selection, such as an expanded Expander.
+			await surface.WhenIdleAsync();
 			var source = viewContent.NavigateSelectionToSource();
 			var outline = viewContent.OutlineContent as ICSharpCode.SharpDevelop.Widgets.DocumentOutlineControl;
 
@@ -301,7 +306,7 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 		}
 
 		[DevFlowAction("od.wpf-designer.outline-select", Description = "Select a named WPF element through the live Document Outline control and report the resulting canvas selection")]
-		public static string SelectOutlineElement(string elementName)
+		public static async Task<string> SelectOutlineElement(string elementName)
 		{
 			var viewContent = FindWpfViewContent();
 			var surface = viewContent?.SurfaceControl;
@@ -327,6 +332,7 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 			if (row.IsSelected)
 				row.IsSelected = false;
 			row.IsSelected = true;
+			await surface.WhenIdleAsync();
 			var selected = surface.SelectedElementId;
 			return JsonSerializer.Serialize(new {
 				success = StringComparer.Ordinal.Equals(selected, node.Id),
@@ -337,7 +343,7 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 		}
 
 		[DevFlowAction("od.wpf-designer.outline-move", Description = "Move one or comma-separated selected named elements into a named container through the live Document Outline's drop path, after the named child (empty = first)")]
-		public static string MoveInOutline(string elementName, string targetName, string afterName)
+		public static async Task<string> MoveInOutline(string elementName, string targetName, string afterName)
 		{
 			var viewContent = FindWpfViewContent();
 			var surface = viewContent?.SurfaceControl;
@@ -352,7 +358,8 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 				return Failure("Element, target or Document Outline not found");
 			if (!outline.AllowElementMoves || !outline.RequestMove(nodes.Select(node => node!.Id), target.Id, after?.Id))
 				return Failure("The Document Outline did not accept the move");
-			// The drop path is synchronous: report what the host decided, not merely that it was asked.
+			// Report what the host decided, not merely that it was asked.
+			await surface.WhenIdleAsync();
 			var result = surface.LastMoveResult;
 			return JsonSerializer.Serialize(new {
 				success = result?.Accepted == true,
@@ -365,7 +372,7 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 		}
 
 		[DevFlowAction("od.wpf-designer.outline-copy", Description = "Copy a named element into a named container through the live Document Outline's Ctrl-drop path, after the named child (empty = first)")]
-		public static string CopyInOutline(string elementName, string targetName, string afterName)
+		public static async Task<string> CopyInOutline(string elementName, string targetName, string afterName)
 		{
 			var viewContent = FindWpfViewContent();
 			var surface = viewContent?.SurfaceControl;
@@ -379,7 +386,8 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 				return Failure("Element, target or Document Outline not found");
 			if (!outline.AllowElementCopies || !outline.RequestCopy(node.Id, target.Id, after?.Id))
 				return Failure("The Document Outline did not accept the copy");
-			// The Ctrl-drop path is synchronous: report the host result, not merely that it was asked.
+			// Report the host result, not merely that it was asked.
+			await surface.WhenIdleAsync();
 			var result = surface.LastCopyResult;
 			return JsonSerializer.Serialize(new {
 				success = result?.Accepted == true,
@@ -392,7 +400,7 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 		}
 
 		[DevFlowAction("od.wpf-designer.outline-toggle", Description = "Click a named element's design-time Hidden or Locked toggle in the live Document Outline (flag: Hidden|Locked) and report the element's flags afterwards")]
-		public static string ToggleOutlineFlag(string elementName, string flag)
+		public static async Task<string> ToggleOutlineFlag(string elementName, string flag)
 		{
 			var viewContent = FindWpfViewContent();
 			var surface = viewContent?.SurfaceControl;
@@ -424,6 +432,7 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 			// The toggle's own click path, as a user click: flip, then raise Click.
 			toggle.IsChecked = toggle.IsChecked != true;
 			toggle.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+			await surface.WhenIdleAsync();
 			var after = surface.FindNodeByName(elementName);
 			return JsonSerializer.Serialize(new {
 				success = after != null,
@@ -451,7 +460,9 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 			if (surface?.State?.Accepted != true)
 				return JsonSerializer.Serialize(new { success = false, error = "WPF designer is not loaded" });
 
-			var result = await surface.SetThemeAsync(theme);
+			var result = await surface.SetThemeAsync(theme, commit: false);
+			if (result == null)
+				return Failure("WPF designer is not loaded");
 			return JsonSerializer.Serialize(new {
 				success = result.Accepted,
 				error = result.Error,
@@ -644,17 +655,9 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 			} catch (Exception ex) {
 				return JsonSerializer.Serialize(new { success = false, error = ex.Message });
 			}
-			// AddElementAsync deliberately does not render internally (see
-			// WpfSurfaceDesignerControl.Show's remarks). DevFlowUIThread preserves the UI
-			// context across this await, so applying the accepted state remains on the dispatcher.
-			surface.Show(state);
-			surface.NotifyDocumentChanged(state);
-			if (!state.Accepted)
-				return JsonSerializer.Serialize(new { success = false, error = state.Error });
-			// Matches what a real toolbox drag-drop does (WpfSurfaceDesignerControl.DropAsync) -
-			// select the element this action just created.
-			if (state.CreatedElementId != null)
-				surface.SelectElementId(state.CreatedElementId);
+			if (state?.Accepted != true)
+				return JsonSerializer.Serialize(new { success = false, error = state?.Error });
+			await surface.WhenIdleAsync();
 
 			var createdName = string.IsNullOrEmpty(elementName) ? null : elementName;
 			var created = createdName != null ? surface.FindNodeByName(createdName) : null;
@@ -1219,10 +1222,9 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 			} catch (Exception ex) {
 				return Failure(ex.Message);
 			}
-			surface.Show(state);
-			surface.NotifyDocumentChanged(state);
 			if (!state.Accepted)
 				return Failure(state.Error);
+			await surface.WhenIdleAsync();
 			var names = new List<string>();
 			if (state.Tree != null)
 				CollectOutlineNames(state.Tree, names);
@@ -1274,7 +1276,7 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 			=> JsonSerializer.Serialize(new { success = false, supported = false, error = "Not supported by the out-of-process WPF design host: " + capability });
 
 		[DevFlowAction("od.wpf-designer.undo", Description = "Undo the last WPF designer edit - restores the whole document's XAML text as of just before that edit via session/update, matching the WinForms designer's own whole-document undo")]
-		public static string Undo()
+		public static async Task<string> Undo()
 		{
 			var viewContent = FindWpfViewContent();
 			if (viewContent?.SurfaceControl?.State?.Accepted != true)
@@ -1282,11 +1284,12 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 			if (!viewContent.CanUndo)
 				return JsonSerializer.Serialize(new { success = false, error = "Nothing to undo" });
 			viewContent.Undo();
+			await viewContent.SurfaceControl.WhenIdleAsync();
 			return JsonSerializer.Serialize(new { success = true, canUndo = viewContent.CanUndo, canRedo = viewContent.CanRedo });
 		}
 
 		[DevFlowAction("od.wpf-designer.redo", Description = "Redo the last undone WPF designer edit - restores the whole document's XAML text as of just after that edit via session/update, matching the WinForms designer's own whole-document undo")]
-		public static string Redo()
+		public static async Task<string> Redo()
 		{
 			var viewContent = FindWpfViewContent();
 			if (viewContent?.SurfaceControl?.State?.Accepted != true)
@@ -1294,11 +1297,12 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 			if (!viewContent.CanRedo)
 				return JsonSerializer.Serialize(new { success = false, error = "Nothing to redo" });
 			viewContent.Redo();
+			await viewContent.SurfaceControl.WhenIdleAsync();
 			return JsonSerializer.Serialize(new { success = true, canUndo = viewContent.CanUndo, canRedo = viewContent.CanRedo });
 		}
 
 		[DevFlowAction("od.wpf-designer.multi-select", Description = "Set the design-surface selection to the named elements (comma-separated), driving the same Ctrl-click/marquee multi-selection state a real user gesture would")]
-		public static string MultiSelect(string names)
+		public static async Task<string> MultiSelect(string names)
 		{
 			var surface = FindWpfViewContent()?.SurfaceControl;
 			if (surface?.State?.Accepted != true)
@@ -1306,6 +1310,7 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 
 			var requested = names.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 			surface.SetMultiSelection(requested);
+			await surface.WhenIdleAsync();
 			return DesignerDevFlowResults.Selection(true, surface.SelectedElementIds);
 		}
 
@@ -1334,7 +1339,7 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 		}
 
 		[DevFlowAction("od.wpf-designer.clipboard", Description = "Run the design surface's Edit command (cut|copy|paste) or its designer-local duplicate operation, and report the selection afterwards")]
-		public static string RunClipboardCommand(string command)
+		public static async Task<string> RunClipboardCommand(string command)
 		{
 			var surface = FindWpfViewContent()?.SurfaceControl;
 			if (surface?.State?.Accepted != true)
@@ -1349,7 +1354,7 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 				return Failure("Unknown clipboard command: " + command);
 			try {
 				if (command == "duplicate") {
-					var duplicate = surface.DuplicateSelection();
+					var duplicate = await surface.DuplicateSelectionAsync();
 					return JsonSerializer.Serialize(new {
 						success = duplicate?.Accepted == true,
 						error = duplicate?.Accepted == true ? null : duplicate?.Error ?? "duplicate is not available",
@@ -1358,7 +1363,7 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 					});
 				}
 				if (command == "paste-here") {
-					var pasted = surface.PasteAtContextPoint();
+					var pasted = await surface.PasteAtContextPointAsync();
 					return JsonSerializer.Serialize(new {
 						success = pasted?.Accepted == true,
 						error = pasted?.Accepted == true ? null : pasted?.Error ?? "Paste Here is not available",
@@ -1370,6 +1375,7 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 					return JsonSerializer.Serialize(new { success = false, error = command + " is not available" });
 				var lastPaste = surface.LastPasteResult;
 				routed.Execute(null, surface);
+				await surface.WhenIdleAsync();
 				// A copy, cut or paste the host refused is a failure, not a silent no-op.
 				var refused = command == "paste"
 					? surface.LastPasteResult == lastPaste || surface.LastPasteResult?.Accepted != true
@@ -1386,56 +1392,91 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 		}
 
 		[DevFlowAction("od.wpf-designer.context-command", Description = "Run a design surface context menu command through the same path as clicking it; fails when the menu does not offer it or it is disabled")]
-		public static string InvokeContextCommand(string command)
+		public static async Task<string> InvokeContextCommand(string command)
 		{
 			var surface = FindWpfViewContent()?.SurfaceControl;
 			if (surface?.State?.Accepted != true)
 				return Failure("WPF designer is not loaded");
-			return JsonSerializer.Serialize(new { success = surface.InvokeContextCommand(command), status = surface.StatusText });
+			var success = surface.InvokeContextCommand(command);
+			await surface.WhenIdleAsync();
+			return JsonSerializer.Serialize(new { success, status = surface.StatusText });
 		}
 
 		[DevFlowAction("od.wpf-designer.align", Description = "Align every other selected element's edge/center to the primary selection's - mode: left/center/right/top/middle/bottom")]
-		public static string Align(string mode)
+		public static async Task<string> Align(string mode)
 		{
 			var surface = FindWpfViewContent()?.SurfaceControl;
 			if (surface?.State?.Accepted != true)
 				return Failure("WPF designer is not loaded");
 			surface.AlignSelection(mode);
+			await surface.WhenIdleAsync();
 			return JsonSerializer.Serialize(new { success = true });
 		}
 
 		[DevFlowAction("od.wpf-designer.distribute", Description = "Distribute the selected elements with equal center-to-center spacing (requires 3+ selected) - axis: horizontal/vertical")]
-		public static string Distribute(string axis)
+		public static async Task<string> Distribute(string axis)
 		{
 			var surface = FindWpfViewContent()?.SurfaceControl;
 			if (surface?.State?.Accepted != true)
 				return Failure("WPF designer is not loaded");
 			surface.DistributeSelection(axis);
+			await surface.WhenIdleAsync();
 			return JsonSerializer.Serialize(new { success = true });
 		}
 
 		[DevFlowAction("od.wpf-designer.match-size", Description = "Resize every other selected element to match the primary selection's size, keeping its own position - mode: width/height/both")]
-		public static string MatchSize(string mode)
+		public static async Task<string> MatchSize(string mode)
 		{
 			var surface = FindWpfViewContent()?.SurfaceControl;
 			if (surface?.State?.Accepted != true)
 				return Failure("WPF designer is not loaded");
 			surface.MatchSizeSelection(mode);
+			await surface.WhenIdleAsync();
 			return JsonSerializer.Serialize(new { success = true });
 		}
 
 		[DevFlowAction("od.wpf-designer.nudge", Description = "Nudge the selected elements by a design-space delta, using the same atomic placement path as the arrow-key gesture")]
-		public static string Nudge(double dx, double dy)
+		public static async Task<string> Nudge(double dx, double dy)
 		{
 			var surface = FindWpfViewContent()?.SurfaceControl;
 			if (surface?.State?.Accepted != true)
 				return Failure("WPF designer is not loaded");
-			var state = surface.NudgeSelection(dx, dy);
+			var state = await surface.NudgeSelectionAsync(dx, dy);
 			return JsonSerializer.Serialize(new {
 				success = state?.Accepted == true,
 				error = state?.Error ?? (state == null ? "No movable WPF designer selection" : ""),
 				selectedIds = surface.SelectedElementIds
 			});
+		}
+
+		[DevFlowAction("od.wpf-designer.nudge-then", Description = "Nudge the selected elements and, before the design host has answered, do what the user could do next: undo, delete, save or close")]
+		public static async Task<string> NudgeThen(double dx, double dy, string next)
+		{
+			var viewContent = FindWpfViewContent();
+			var surface = viewContent?.SurfaceControl;
+			if (viewContent == null || surface?.State?.Accepted != true)
+				return Failure("WPF designer is not loaded");
+			var window = viewContent.WorkbenchWindow;
+			var edit = surface.NudgeSelectionAsync(dx, dy);
+			var pending = ((ICSharpCode.SharpDevelop.Workbench.IPendingEdits)viewContent).HasPendingEdits;
+			bool? closed = null;
+			Task? following = null;
+			switch (next) {
+				case "undo": viewContent.Undo(); break;
+				case "delete": following = surface.DeleteSelectedAsync(); break;
+				case "save": ICSharpCode.SharpDevelop.Commands.SaveAllFiles.SaveAll(); break;
+				case "close": closed = window.CloseWindow(false); break;
+				default: return Failure("Unknown next step: " + next);
+			}
+			try {
+				await edit;
+				if (following != null)
+					await following;
+			} catch (Exception exception) {
+				return Failure(exception.Message);
+			}
+			await surface.WhenIdleAsync();
+			return JsonSerializer.Serialize(new { success = true, pending, closed });
 		}
 	}
 }

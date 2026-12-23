@@ -534,8 +534,15 @@ public sealed class WpfSurfaceHostClient : RecoverableDesignerDocumentHostClient
 			DetachHostConnection();
 			lock (clientsGate) clients.Remove(this);
 		}
-		try { ShutdownAsync().Wait(TimeSpan.FromSeconds(3)); } catch { }
-		if (poolKey != null) sharedPool.Release(poolKey, connection); else connection.Dispose();
+		_ = EndSessionAsync(connection);
+	}
+
+	/// <summary>Tells the host to forget the document, then gives the connection back. Nobody waits for it: the view is gone, and
+	/// a host that does not answer is given up after a moment.</summary>
+	async Task EndSessionAsync(Connection ending)
+	{
+		try { await ShutdownAsync().WaitAsync(TimeSpan.FromSeconds(3)).ConfigureAwait(false); } catch { }
+		if (poolKey != null) sharedPool.Release(poolKey, ending); else await ending.DisposeAsync().ConfigureAwait(false);
 	}
 
 	// The protocol belongs in the pool partition: an already-running v27 child may otherwise be

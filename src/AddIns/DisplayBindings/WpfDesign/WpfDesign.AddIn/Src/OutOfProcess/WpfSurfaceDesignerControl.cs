@@ -18,10 +18,12 @@ using ICSharpCode.SharpDevelop.Designer.Surface;
 using ICSharpCode.SharpDevelop.Widgets;
 using ICSharpCode.WpfDesign.SurfaceHost;
 using LeXtudio.DevFlow.Agent.Core;
+using ICSharpCode.SharpDevelop.Designer.Shell;
 
 namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 {
-	internal sealed record WpfPropertyEditOutcome(bool Accepted, string? Error);
+	/// <summary>How a Properties-pad edit ended, with the state it led to.</summary>
+	internal sealed record WpfPropertyEditOutcome(bool Accepted, string? Error, DesignerSessionState? State = null);
 
 	/// <summary>
 	/// The WPF designer's surface: the shared design canvas (<see cref="DesignSurface"/> plus a
@@ -37,8 +39,8 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 	/// Menu/StatusBar/ToolBar "Type Here" hotspot and the inline editor they share).
 	///
 	/// Elements are keyed by their DDP <see cref="DesignerElementNode.Id"/> (the tree path; the
-	/// document root is "", so "no selection" is null, never ""). Legacy canvas gestures still have
-	/// synchronous paths, but Properties-pad edits are serialized asynchronously on this dispatcher.
+	/// document root is "", so "no selection" is null, never ""). Every call to
+	/// the host runs in one queue (<see cref="EditAsync"/>), so nothing here waits for an answer on the UI thread.
 	/// </summary>
 	public sealed class WpfSurfaceDesignerControl : DesignSurface
 	{
@@ -46,9 +48,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		readonly DesignSurfaceController controller;
 
 		DesignerSessionState? state;
-		readonly object propertyEditGate = new();
 		Task<WpfPropertyEditOutcome> propertyEditTail = Task.FromResult(new WpfPropertyEditOutcome(true, null));
-		int propertyEditRpcInFlight;
 		long propertyEditSequence;
 
 		/// <summary>The document root's tree path/id (<c>WpfSurfaceHostService.BuildNode</c>).</summary>
@@ -100,12 +100,17 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		bool richTextEditing;
 		Rect richTextEditRect;
 		string? richTextElementId;
+		DesignerElementReference richTextTarget;
 		bool textEditing;
 		/// <summary>Whether the open edit is multi-line text (a TextBlock's Text), where
 		/// Shift+Enter inserts a newline instead of committing.</summary>
 		bool textEditAcceptsNewlines;
 		Rect textEditRect;
 		string? textEditElementId;
+		/// <summary>The edited element, or the container of a new item, as it was when the editor opened.</summary>
+		DesignerElementReference textEditTarget;
+		/// <summary>Changes when the editor opens or closes, so that a late answer does not touch another edit.</summary>
+		int textEditSession;
 		string? textEditPropertyName;
 		/// <summary>True when <see cref="anchoredTextEditRect"/> (extension-layer coordinates of a
 		/// tray row or hotspot) places the editor, rather than a design rect.</summary>
@@ -291,19 +296,23 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 				=> CommandBindings.Add(new System.Windows.Input.CommandBinding(command,
 					(_, args) => { execute(); args.Handled = true; },
 					(_, args) => { args.CanExecute = canExecute(); args.Handled = true; }));
-			Bind(System.Windows.Input.ApplicationCommands.Cut, CutSelection, () => CanCopySelection);
-			Bind(System.Windows.Input.ApplicationCommands.Copy, () => CopySelection(), () => CanCopySelection);
-			Bind(System.Windows.Input.ApplicationCommands.Paste, () => PasteIntoSelection(), () => CanPaste);
-			Bind(duplicateCommand, () => DuplicateSelection(), () => CanDuplicateSelection);
+			Bind(System.Windows.Input.ApplicationCommands.Cut, () => Report(CutSelectionAsync()), () => CanCopySelection);
+			Bind(System.Windows.Input.ApplicationCommands.Copy, () => Report(CopySelectionAsync()), () => CanCopySelection);
+			Bind(System.Windows.Input.ApplicationCommands.Paste, () => Report(PasteIntoSelectionAsync()), () => CanPaste);
+			Bind(duplicateCommand, () => Report(DuplicateSelectionAsync()), () => CanDuplicateSelection);
 			InputBindings.Add(new System.Windows.Input.KeyBinding(duplicateCommand, System.Windows.Input.Key.D, System.Windows.Input.ModifierKeys.Control));
 
-			controller.SelectionChanged += (_, _) => OnCanvasSelectionChanged();
+			controller.SelectionChanged += (_, _) => {
+				MarkChosenSelection();
+				OnCanvasSelectionChanged();
+			};
 			controller.ElementPicked += (_, id) => {
 				// A drag started on an element that is not selected yet selects it first, so the
 				// Properties pad and outline follow the element being dragged.
 				if (!controller.SelectedNames.Contains(id))
 				{
 					controller.RestoreSelection(new[] { id });
+					MarkChosenSelection();
 					OnCanvasSelectionChanged();
 				}
 			};
@@ -312,28 +321,29 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			controller.LayoutInsetEditCommitted += (_, edit) => CommitLayoutInset(edit);
 			controller.BrushHandleEditCommitted += (_, edit) => CommitBrushHandle(edit);
 			controller.LayoutInsetAnchorToggleRequested += (_, toggle) => CommitLayoutInsetAnchorToggle(toggle);
-			controller.ElementGroupDragCommitted += (_, moves) => CommitBoundsForEach(moves
-				.Select(move => (Node: NodeById(move.Name), move.DX, move.DY))
-				.Where(move => move.Node != null)
-				.Select(move => (move.Node!.Id, new Rect(move.Node.X + move.DX, move.Node.Y + move.DY, move.Node.Width, move.Node.Height)))
-				.ToList());
-			controller.NudgeRequested += (_, delta) => NudgeSelection(delta.DX, delta.DY);
+			controller.ElementGroupDragCommitted += (_, moves) => Report(EditElementsAsync(moves.Select(move => move.Name),
+				async (version, ids) => await SetBoundsForEachAsync(version, ids
+					.Select((id, index) => (Node: NodeById(id), moves[index].DX, moves[index].DY))
+					.Where(move => move.Node != null)
+					.Select(move => (move.Node!.Id, new Rect(move.Node.X + move.DX, move.Node.Y + move.DY, move.Node.Width, move.Node.Height)))
+					.ToList())));
+			controller.NudgeRequested += (_, delta) => Report(NudgeSelectionAsync(delta.DX, delta.DY));
 			controller.ElementDoubleClicked += (_, info) => OnElementDoubleClicked(info);
 			controller.GridGuideDragCommitted += (_, guide) => CommitGridGuide(guide.IsRow, guide.Index, guide.Position);
 			controller.GridTrackSplitRequested += (_, split) => CommitGridTrackSplit(split.IsRow, split.Position);
 			controller.ContextCommandRequested += (_, command) => {
 				if (command.Command == "delete")
-					CommitDelete();
+					Report(DeleteSelectedAsync());
 				else if (command.Command == "copy")
-					CopySelection();
+					Report(CopySelectionAsync());
 				else if (command.Command == "cut")
-					CutSelection();
+					Report(CutSelectionAsync());
 				else if (command.Command == "paste")
-					PasteIntoSelection();
+					Report(PasteIntoSelectionAsync());
 				else if (command.Command == "paste-here")
-					PasteAtContextPoint();
+					Report(PasteAtContextPointAsync());
 				else if (command.Command == "duplicate")
-					DuplicateSelection();
+					Report(DuplicateSelectionAsync());
 				else if (command.Command.StartsWith("align-", StringComparison.Ordinal))
 					AlignSelection(command.Command.Substring("align-".Length));
 				else if (command.Command.StartsWith("order-", StringComparison.Ordinal))
@@ -355,8 +365,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 				else if (ParseGridUnitCommand(command.Command) is { } unitCommand)
 					CommitGridTrackUnit(unitCommand.IsRow, unitCommand.Unit);
 			};
-			// ThemeRequested carries the chosen theme name; CommitTheme blocks like every mutation.
-			DesignThemeRequested += (_, theme) => CommitTheme(theme);
+			DesignThemeRequested += (_, theme) => Report(SetThemeAsync(theme));
 			ComponentTraySelectionRequested += (_, id) => SelectElementId(id);
 
 			AllowDrop = true;
@@ -366,24 +375,215 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 
 		public DesignerSessionState? State => state;
 
-		/// <summary>Opens a document from a host-owned snapshot. Does NOT render the returned
-		/// frame itself - see the note on <see cref="Show"/> for why every caller of this and the
-		/// mutation methods below must call it explicitly instead.</summary>
-		public async Task<DesignerSessionState> OpenAsync(DesignerDocumentSnapshot snapshot, CancellationToken cancellationToken = default)
+		#region Calls to the host
+
+		// The host orders nothing itself, and an edit is made against the version the one before it led to. So everything runs one
+		// after another in this queue, on the dispatcher, which stays free meanwhile.
+		readonly DesignerOperationQueue operations = new();
+		readonly DesignerElementTracker elements = new();
+		bool closed;
+		string? failedEdit;
+		long lastAcceptedUpdateVersion;
+
+		const string DesignChanged = "The design changed before this edit could be made. Please repeat the edit.";
+
+		/// <summary>Edits that are not part of the document yet.</summary>
+		internal bool HasPendingEdits => operations.PendingEdits > 0;
+
+		/// <summary>Completes when the host has answered everything asked for so far. Never fails.</summary>
+		internal Task WhenIdleAsync() => operations.WhenIdle();
+
+		/// <summary>The same, but fails when one of the edits did.</summary>
+		internal async Task WhenEditsLandedAsync()
 		{
-			state = await client.OpenAsync(snapshot, cancellationToken).ConfigureAwait(false);
-			return state;
+			await operations.WhenIdle();
+			if (failedEdit != null)
+				throw new InvalidOperationException(failedEdit);
 		}
 
-		/// <summary>Delivers newer source (a host-side edit or external change). Does NOT render -
-		/// see <see cref="Show"/>.</summary>
-		public async Task<DesignerSessionState> UpdateAsync(DesignerDocumentSnapshot snapshot, CancellationToken cancellationToken = default)
+		/// <summary>The view has been closed: no late answer may reach this surface any more.</summary>
+		internal void Close() => closed = true;
+
+		internal bool IsClosed => closed;
+
+		void EnsureOpen()
 		{
-			var request = client.UpdateAsync(snapshot, cancellationToken);
-			pendingUpdate = request;
-			var updated = await request.ConfigureAwait(false);
+			if (closed)
+				throw new OperationCanceledException("The WPF designer was closed before its host answered.");
+		}
+
+		/// <summary>The base version of the next call, inside a turn of the queue.</summary>
+		long Version => state == null
+			? throw new InvalidOperationException("No document is open - call OpenAsync first.")
+			: Math.Max(state.Version, lastAcceptedUpdateVersion);
+
+		/// <summary>Runs <paramref name="operation"/> when everything asked for before it has ended.</summary>
+		internal Task<T> RunInTurnAsync<T>(Func<Task<T>> operation, bool isEdit = false)
+		{
+			if (isEdit && operations.PendingEdits == 0)
+				failedEdit = null;
+			return operations.Run(async () => {
+				EnsureOpen();
+				try {
+					return await operation();
+				} catch (Exception exception) when (isEdit) {
+					failedEdit ??= exception.Message;
+					throw;
+				}
+			}, isEdit);
+		}
+
+		/// <summary>Makes one edit in its turn: takes over the file, calls the host, shows the result and lets the view take the
+		/// new text. The task has null when there was nothing to do, and a state that is not accepted when the edit was refused.</summary>
+		/// <param name="call">Gets the version to edit. Everything that depends on the design (selection, bounds) belongs in here,
+		/// because an earlier edit can change it between the user's request and the turn.</param>
+		/// <param name="movesElements">The edit can give an element's id to another element.</param>
+		/// <param name="select">What is selected afterwards, unless the user has chosen something else meanwhile.</param>
+		/// <param name="commit">False when the document stays as it is.</param>
+		Task<DesignerSessionState?> EditAsync(Func<long, Task<DesignerSessionState?>> call, bool movesElements = false,
+			Func<DesignerSessionState, IReadOnlyList<string>?>? select = null, Action? beforeShow = null, Action? shown = null, bool commit = true)
+		{
+			var requested = selectionRevision;
+			return RunInTurnAsync(async () => {
+				if (state == null)
+					return null;
+				var result = PrepareEdit?.Invoke() is { } refusal ? Refused(refusal) : await call(Version);
+				EnsureOpen();
+				if (result == null)
+					return null;
+				if (!result.Accepted) {
+					failedEdit ??= string.IsNullOrEmpty(result.Error) ? ResourceService.GetString("WpfDesign.Status.OperationRejected") : result.Error;
+					Show(result);
+					return result;
+				}
+				beforeShow?.Invoke();
+				Show(result, movesElements);
+				shown?.Invoke();
+				var userChose = selectionRevision != requested;
+				// Its first part, up to the outline, runs at once: the selection below is announced to the new tree.
+				var committed = commit ? DocumentCommitted?.Invoke(result) : null;
+				if (userChose)
+					RestoreChosenSelection();
+				else if (select?.Invoke(result) is { } ids)
+					SelectAfterEdit(ids);
+				if (committed != null)
+					await committed;
+				return result;
+			}, isEdit: true);
+		}
+
+		/// <summary>An edit of elements that the user pointed at. It is refused when they cannot be found any more.</summary>
+		Task<DesignerSessionState?> EditElementsAsync(IEnumerable<string> elementIds, Func<long, string[], Task<DesignerSessionState?>> call,
+			bool movesElements = false, Func<DesignerSessionState, IReadOnlyList<string>?>? select = null, Action? beforeShow = null)
+			=> EditElementsAsync(elementIds.Select(elements.Take).ToArray(), call, movesElements, select, beforeShow);
+
+		Task<DesignerSessionState?> EditElementsAsync(DesignerElementReference[] targets, Func<long, string[], Task<DesignerSessionState?>> call,
+			bool movesElements = false, Func<DesignerSessionState, IReadOnlyList<string>?>? select = null, Action? beforeShow = null)
+			=> EditAsync(async version => Resolve(targets) is { } ids ? await call(version, ids) : Refused(DesignChanged), movesElements, select, beforeShow);
+
+		/// <summary>An edit of the selection: the one that the edits before it left, or the one the user saw if the user has
+		/// chosen something else since.</summary>
+		Task<DesignerSessionState?> EditSelectionAsync(Func<long, string[], Task<DesignerSessionState?>> call,
+			bool movesElements = false, Func<DesignerSessionState, IReadOnlyList<string>?>? select = null)
+		{
+			var selection = TakeSelection();
+			return EditAsync(async version => SelectionNow(selection) is { } ids ? await call(version, ids) : Refused(DesignChanged), movesElements, select);
+		}
+
+		DesignerSessionState Refused(string reason) => new() { Version = state?.Version ?? 0, Accepted = false, Error = reason };
+
+		string[]? Resolve(IEnumerable<DesignerElementReference> references)
+		{
+			var ids = references.Select(elements.Resolve).ToArray();
+			return ids.Contains(null) ? null : ids!;
+		}
+
+		// Counts what the user chose, not what an edit selects.
+		int selectionRevision;
+		DesignerElementReference[] chosenSelection = Array.Empty<DesignerElementReference>();
+
+		void MarkChosenSelection()
+		{
+			selectionRevision++;
+			chosenSelection = controller.SelectedNames.Select(elements.Take).ToArray();
+		}
+
+		(int Revision, DesignerElementReference[] Elements) TakeSelection()
+			=> (selectionRevision, controller.SelectedNames.Select(elements.Take).ToArray());
+
+		string[]? SelectionNow((int Revision, DesignerElementReference[] Elements) selection)
+			=> selection.Revision == selectionRevision ? controller.SelectedNames.ToArray() : Resolve(selection.Elements);
+
+		/// <summary>The user chose elements of the design that an edit has just replaced: keeps them selected under their new ids.</summary>
+		void RestoreChosenSelection()
+		{
+			var ids = chosenSelection.Select(elements.Resolve).Where(id => id != null).Select(id => id!).ToArray();
+			if (!ids.SequenceEqual(controller.SelectedNames))
+				SelectAfterEdit(ids);
+		}
+
+		void SelectAfterEdit(IReadOnlyList<string> ids)
+		{
+			controller.RestoreSelection(ids);
+			NotifySelectionChanged();
+			UpdateSelectionChrome();
+		}
+
+		/// <summary>Shows the failure of an operation that a gesture or command started and nobody waits for.</summary>
+		async void Report(Task operation)
+		{
+			try {
+				await operation;
+			} catch (Exception exception) {
+				if (!closed)
+					ShowFailure(exception.Message);
+			}
+		}
+
+		void ShowFailure(string error)
+		{
+			StatusText = string.Format(ResourceService.GetString("WpfDesign.Status.HostError"), BackendName, error);
+			ICSharpCode.SharpDevelop.Designer.DesignerOutput.AppendLine(ICSharpCode.SharpDevelop.Designer.DesignerOutput.Channel("WPF Designer"),
+				BackendName + " designer operation failed: " + error);
+		}
+
+		/// <summary>Runs <paramref name="action"/> now, or when the mouse is released: a new frame would move the outline that
+		/// the user is dragging.</summary>
+		void RunAfterDrag(Action action)
+		{
+			if (!IsMouseCaptured) {
+				action();
+				return;
+			}
+			void Released(object sender, MouseEventArgs e)
+			{
+				LostMouseCapture -= Released;
+				// After the drag has asked for its edit.
+				Dispatcher.BeginInvoke(new Action(() => {
+					if (!closed)
+						action();
+				}), System.Windows.Threading.DispatcherPriority.Background);
+			}
+			LostMouseCapture += Released;
+		}
+
+		/// <summary>Opens a document from a host-owned snapshot. Call it in a turn (<see cref="RunInTurnAsync"/>). Does NOT render
+		/// the returned frame: call <see cref="Show"/>.</summary>
+		internal async Task<DesignerSessionState> OpenAsync(DesignerDocumentSnapshot snapshot, CancellationToken cancellationToken = default)
+		{
+			var opened = await client.OpenAsync(snapshot, cancellationToken);
+			EnsureOpen();
+			return state = opened;
+		}
+
+		/// <summary>Delivers newer source (undo, or an external change). Call it in a turn (<see cref="RunInTurnAsync"/>). Does NOT
+		/// render: call <see cref="Show"/>.</summary>
+		internal async Task<DesignerSessionState> UpdateAsync(DesignerDocumentSnapshot snapshot, CancellationToken cancellationToken = default)
+		{
+			var updated = await client.UpdateAsync(snapshot, cancellationToken);
+			EnsureOpen();
 			if (updated.Accepted)
-				Interlocked.Exchange(ref lastAcceptedUpdateVersion, updated.Version);
+				lastAcceptedUpdateVersion = updated.Version;
 			// session/update is allowed to be incremental just like design/select.  Do not assign it
 			// to state here: callers deliberately hand the result to Show(), and overwriting state
 			// first loses the last complete tree before Show() has a chance to merge it.  That was
@@ -393,16 +593,11 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			return updated;
 		}
 
+		#endregion
+
 		/// <summary>Renders <paramref name="newState"/>'s frame and re-places the selection.
-		/// Deliberately a separate step the caller invokes explicitly, rather than a continuation
-		/// this class's own async RPC wrappers run after their own await.
-		///
-		/// Gesture and toolbox paths currently call this directly after their legacy synchronous
-		/// RPCs. Properties-pad edits use <see cref="QueuePropertyEdit"/>, whose continuation is
-		/// deliberately marshalled through this dispatcher before it reaches <see cref="Show"/>.
-		/// This keeps WPF object access and <see cref="DocumentChanged"/> delivery on the UI thread
-		/// without making a <see cref="PropertyDescriptor"/> callback wait for the remote host.</summary>
-		internal void Show(DesignerSessionState newState)
+		/// Runs on the dispatcher. <paramref name="idsMoved"/>: see <see cref="DesignerElementTracker.Update"/>.</summary>
+		internal void Show(DesignerSessionState newState, bool idsMoved = false)
 		{
 			// Every host rejection or load failure also goes to the Output pad (the status line shows only the
 			// latest and is replaced by the next render), so a failed open or edit can be diagnosed afterwards.
@@ -417,6 +612,8 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 				return;
 			}
 			state = newState;
+			shownFrames++;
+			elements.Update(newState.Tree, idsMoved);
 			// The theme combo lists exactly the themes the project's assembly embeds (its
 			// themes/*.xaml resources); a project without any embedded theme hides the combo.
 			Capabilities = BaseCapabilities |
@@ -526,57 +723,74 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		/// re-render it may trigger goes through <see cref="Show"/>, which restores the selection
 		/// without raising it again, so there is no recursion.
 		///
-		/// Blocking, like every other call here. A no-op response (no <c>Render</c> payload - most
-		/// selections touch no Expander) is deliberately NOT passed to <see cref="Show"/>. Any
-		/// failure is swallowed - this is a design-time convenience affordance, never something a
-		/// selection change should be blocked or broken by.</summary>
+		/// Nobody waits for the answer. A no-op response (no <c>Render</c> payload - most selections touch no
+		/// Expander) is deliberately NOT passed to <see cref="Show"/>. Any failure is swallowed - this is a
+		/// design-time convenience affordance, never something a selection change should be broken by.</summary>
 		void NotifySelectionChanged()
 		{
 			SelectionChanged?.Invoke(this, EventArgs.Empty);
-			// A dead or still-reopening child cannot expand anything, and the blocking round-trip would hold
-			// the UI thread until the replacement answers; the selection itself is already resolved from the IDE's tree.
-			if (state == null || !client.IsAlive || client.IsRecovering)
-				return;
-			try
-			{
-				var newState = client.SelectAsync(RequireVersion(), controller.SelectedElementName).GetAwaiter().GetResult();
-				if (newState.Render != null)
-				{
-					// design/select is normally an incremental response.  When selecting inside a
-					// collapsed Expander it includes a new frame, but the host need not repeat
-					// the unchanged design tree.  Replacing the full state with that frame-only
-					// response made Show() index an empty tree and drop the very selection that
-					// initiated the call (notably after undo/redo, when a render is common).
-					newState.Tree ??= state.Tree;
-					Show(newState);
-					// Show() reapplies the controller selection against the newly committed tree.
-					// The first notification above occurred before this incremental frame arrived;
-					// it can therefore give Properties an adapter from the pre-update controller (or
-					// none at all after undo/redo). Notify again only after Show has made the new
-					// tree and selection authoritative.
-					SelectionChanged?.Invoke(this, EventArgs.Empty);
-				}
-			}
-			catch (Exception)
-			{
-				// Best-effort design-time affordance - see this method's own doc comment.
+			// A dead or still-reopening child cannot expand anything; the selection itself is already resolved
+			// from the IDE's tree.
+			if (state != null && client.IsAlive && !client.IsRecovering)
+				_ = SelectInHostAsync(++selectRequest);
+		}
+
+		int selectRequest;
+		// Frames shown so far: a frame that had to wait is dropped when a newer one came first.
+		int shownFrames;
+
+		async Task SelectInHostAsync(int request)
+		{
+			try {
+				await RunInTurnAsync(async () => {
+					// Only the last of several quick selections matters.
+					if (request != selectRequest || state == null || !client.IsAlive || client.IsRecovering)
+						return false;
+					var newState = await client.SelectAsync(Version, controller.SelectedElementName);
+					EnsureOpen();
+					if (newState.Render == null)
+						return false;
+					var frame = shownFrames;
+					RunAfterDrag(() => {
+						if (frame == shownFrames)
+							ShowSelectionFrame(newState);
+					});
+					return true;
+				});
+			} catch (Exception) {
+				// Best-effort design-time affordance - see NotifySelectionChanged.
 			}
 		}
 
-		/// <summary>Raised after an actual accepted mutation (bounds/add/delete/rename/property
+		void ShowSelectionFrame(DesignerSessionState newState)
+		{
+			// design/select is normally an incremental response.  When selecting inside a
+			// collapsed Expander it includes a new frame, but the host need not repeat
+			// the unchanged design tree.  Replacing the full state with that frame-only
+			// response made Show() index an empty tree and drop the very selection that
+			// initiated the call (notably after undo/redo, when a render is common).
+			newState.Tree ??= state?.Tree;
+			Show(newState);
+			// Show() reapplies the controller selection against the newly committed tree.
+			// The first notification occurred before this incremental frame arrived;
+			// it can therefore have given Properties an adapter from the pre-update controller (or
+			// none at all after undo/redo). Notify again only after Show has made the new
+			// tree and selection authoritative.
+			SelectionChanged?.Invoke(this, EventArgs.Empty);
+		}
+
+		/// <summary>Called after an actual accepted mutation (bounds/add/delete/rename/property
 		/// edit) commits and renders - distinct from <see cref="SelectionChanged"/>, which also
 		/// fires for a plain selection. <c>WpfViewContent</c> uses this, not
 		/// <see cref="DesignerSessionState.Version"/> comparisons, to decide when to mark the file
-		/// dirty: every mutation RPC echoes back the caller's own version unchanged.</summary>
-		public event EventHandler<DesignerSessionState>? DocumentChanged;
+		/// dirty: every mutation RPC echoes back the caller's own version unchanged.
+		/// The view's task completes when it has the new text; the next edit waits for it. It must do its synchronous part, such as
+		/// the outline, before the first await.</summary>
+		internal Func<DesignerSessionState, Task>? DocumentCommitted { get; set; }
 
 		/// <summary>Asked on the dispatcher thread before every edit: makes the designer the view that saves the file and
 		/// returns null, or returns why the edit must not be made now.</summary>
 		internal Func<string?>? PrepareEdit { get; set; }
-
-		/// <summary>Raises <see cref="DocumentChanged"/> for a mutation committed by a blocking
-		/// caller outside this class (<c>WpfDesignDevFlowActions.DropToolboxItem</c>).</summary>
-		internal void NotifyDocumentChanged(DesignerSessionState newState) => DocumentChanged?.Invoke(this, newState);
 
 		/// <summary>Raised after a Properties-pad double-click bound (or found) an event handler; the
 		/// view creates or opens the method in the code-behind.</summary>
@@ -608,6 +822,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			if (state != null)
 				controller.ApplySnapshot(state);
 			controller.RestoreSelection(id == null ? Array.Empty<string>() : new[] { NodeById(id)?.Id ?? id });
+			MarkChosenSelection();
 			NotifySelectionChanged();
 			UpdateSelectionChrome();
 		}
@@ -622,6 +837,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 				.Where(node => node != null)
 				.Select(node => node!.Id)
 				.ToList());
+			MarkChosenSelection();
 			NotifySelectionChanged();
 			UpdateSelectionChrome();
 		}
@@ -635,6 +851,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 				.Where(node => node != null)
 				.Select(node => node!.Id)
 				.ToArray());
+			MarkChosenSelection();
 			NotifySelectionChanged();
 			UpdateSelectionChrome();
 		}
@@ -754,21 +971,35 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		/// when nothing/a non-Grid is selected.</summary>
 		void RefreshGridGuides(DesignerElementNode? node)
 		{
-			if (node == null || node.Type != "Grid" || state == null)
-			{
+			var request = ++gridGuideRequest;
+			// The guides of the same Grid stay until the answer is there; those of another one would be wrong.
+			if (node == null || node.Type != "Grid" || state == null || gridGuideElementId != node.Id)
 				SetGridGuideOverlay(null, default, Array.Empty<double>(), Array.Empty<double>());
-				return;
-			}
-			var guides = client.QueryGridGuidesAsync(RequireVersion(), node.Id).GetAwaiter().GetResult();
-			if (!guides.Accepted)
-			{
-				SetGridGuideOverlay(null, default, Array.Empty<double>(), Array.Empty<double>());
-				return;
-			}
-			SetGridGuideOverlay(node.Id, new Rect(node.X, node.Y, node.Width, node.Height),
-				guides.RowTracks.Select(t => t.Offset).ToArray(),
-				guides.ColumnTracks.Select(t => t.Offset).ToArray());
+			if (node is { Type: "Grid" } && state != null)
+				Report(QueryGridGuidesAsync(request, node));
 		}
+
+		// Raised by every refresh, that is by every selection and frame: an older answer is dropped.
+		int gridGuideRequest;
+
+		async Task QueryGridGuidesAsync(int request, DesignerElementNode node)
+			=> await RunInTurnAsync(async () => {
+				if (request != gridGuideRequest)
+					return false;
+				var guides = await client.QueryGridGuidesAsync(Version, node.Id);
+				EnsureOpen();
+				RunAfterDrag(() => {
+					if (request != gridGuideRequest)
+						return;
+					if (!guides.Accepted)
+						SetGridGuideOverlay(null, default, Array.Empty<double>(), Array.Empty<double>());
+					else
+						SetGridGuideOverlay(node.Id, new Rect(node.X, node.Y, node.Width, node.Height),
+							guides.RowTracks.Select(t => t.Offset).ToArray(),
+							guides.ColumnTracks.Select(t => t.Offset).ToArray());
+				});
+				return true;
+			});
 
 		/// <summary>Shows the dividers between the given track start offsets. The canvas takes
 		/// boundary offsets (every track's start plus the far edge), so the Grid's own size is
@@ -800,10 +1031,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 				return;
 			var trackStart = (isRow ? gridGuideRect.Y : gridGuideRect.X) + offsets[index];
 			var newSize = Math.Max(1, position - trackStart);
-			var result = client.SetGridTrackSizeAsync(RequireVersion(), elementId, isRow, index, newSize).GetAwaiter().GetResult();
-			if (!result.Accepted) { Show(result); return; }
-			Show(result);
-			DocumentChanged?.Invoke(this, result);
+			Report(EditElementsAsync(new[] { elementId }, async (version, ids) => await client.SetGridTrackSizeAsync(version, ids[0], isRow, index, newSize)));
 		}
 
 		/// <summary>Ctrl-clicking a highlighted insertion rail atomically splits its measured row;
@@ -813,10 +1041,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		{
 			if (gridGuideElementId is not { } elementId || state == null)
 				return;
-			var result = client.SplitGridTrackAsync(RequireVersion(), elementId, isRow, localPosition).GetAwaiter().GetResult();
-			if (!result.Accepted) { Show(result); return; }
-			Show(result);
-			DocumentChanged?.Invoke(this, result);
+			Report(EditElementsAsync(new[] { elementId }, async (version, ids) => await client.SplitGridTrackAsync(version, ids[0], isRow, localPosition)));
 		}
 
 		/// <summary>The host's answer to the last Outline move, for automation; null before one.</summary>
@@ -834,16 +1059,12 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			LastMoveResult = null;
 			if (state == null || elementIds == null || elementIds.Count == 0)
 				return;
-			var result = client.MoveIntoAsync(RequireVersion(), elementIds.ToArray(), targetId, afterId).GetAwaiter().GetResult();
-			LastMoveResult = result;
-			Show(result);
-			if (!result.Accepted)
-				return;
-			DocumentChanged?.Invoke(this, result);
-			// After the tree refresh, and notified: the Outline kept the pre-move path id, which now
-			// names another element (or none).
-			if (result.MovedElementId != null)
-				SelectElementId(result.MovedElementId);
+			var count = elementIds.Count;
+			var named = elementIds.Append(targetId);
+			// The Outline keeps the id from before the move, which now names another element (or none): select the new one.
+			Report(EditElementsAsync(afterId == null ? named : named.Append(afterId),
+				async (version, ids) => LastMoveResult = await client.MoveIntoAsync(version, ids.Take(count).ToArray(), ids[count], ids.ElementAtOrDefault(count + 1)),
+				movesElements: true, select: result => result.MovedElementId == null ? null : new[] { result.MovedElementId }));
 		}
 
 		/// <summary>The host's answer to the last Outline Ctrl-drag copy, for automation; null before one.</summary>
@@ -856,14 +1077,10 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			LastCopyResult = null;
 			if (state == null)
 				return;
-			var result = client.CloneIntoAsync(RequireVersion(), elementId, targetId, afterId).GetAwaiter().GetResult();
-			LastCopyResult = result;
-			Show(result);
-			if (!result.Accepted)
-				return;
-			DocumentChanged?.Invoke(this, result);
-			if (result.CreatedElementIds.FirstOrDefault() is { } createdId)
-				SelectElementId(createdId);
+			var named = new[] { elementId, targetId };
+			Report(EditElementsAsync(afterId == null ? named : named.Append(afterId),
+				async (version, ids) => LastCopyResult = await client.CloneIntoAsync(version, ids[0], ids[1], ids.ElementAtOrDefault(2)),
+				movesElements: true, select: result => result.CreatedElementIds.Count == 0 ? null : result.CreatedElementIds.Take(1).ToArray()));
 		}
 
 		/// <summary>The Outline's eye/lock toggles: sets or clears <c>d:IsHidden</c>/<c>d:IsLocked</c>.</summary>
@@ -871,10 +1088,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		{
 			if (state == null)
 				return;
-			var result = client.SetDesignTimeFlagAsync(RequireVersion(), elementId, flag, value).GetAwaiter().GetResult();
-			Show(result);
-			if (result.Accepted)
-				DocumentChanged?.Invoke(this, result);
+			Report(EditElementsAsync(new[] { elementId }, async (version, ids) => await client.SetDesignTimeFlagAsync(version, ids[0], flag, value)));
 		}
 
 		static (bool IsRow, string Unit)? ParseGridUnitCommand(string command) => DesignerStandardCommands.GridUnit(command);
@@ -898,10 +1112,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		{
 			if (GridTrackAtContextPoint(isRow) is not { } track || state == null)
 				return;
-			var result = client.SetGridTrackUnitAsync(RequireVersion(), track.GridId, isRow, track.Index, unit).GetAwaiter().GetResult();
-			Show(result);
-			if (result.Accepted)
-				DocumentChanged?.Invoke(this, result);
+			Report(EditElementsAsync(new[] { track.GridId }, async (version, ids) => await client.SetGridTrackUnitAsync(version, ids[0], isRow, track.Index, unit)));
 		}
 
 		#endregion
@@ -956,7 +1167,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			// if unbound, then create or find the code-behind method through the same path the
 			// Properties pad's Events view uses.
 			if (hitNode != null && ReferenceEquals(hitNode, state?.Tree) && hitNode.Events.Any(@event => @event.Name == "Loaded"))
-				new WpfSurfaceElementPropertyAdapter(client, hitNode, QueuePropertyEdit, OnEventHandlerBound).BindEvent("Loaded");
+				new WpfSurfaceElementPropertyAdapter(client, hitNode, PropertyEditQueueOf(hitNode), OnEventHandlerBound).BindEvent("Loaded");
 		}
 
 		Button RichTextTool(string text, string toolTip, Action action)
@@ -991,6 +1202,8 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		void OpenTextEditor(string? text)
 		{
 			textEditing = true;
+			textEditSession++;
+			textEditTarget = elements.Take(textEditNewItemParentId ?? textEditElementId ?? RootElementId);
 			textEditor.Text = text ?? "";
 			textEditor.Visibility = Visibility.Visible;
 			LayoutTextEditor();
@@ -1004,6 +1217,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 				EndInlineEdit(commit: true);
 			richTextEditing = true;
 			richTextElementId = elementId;
+			richTextTarget = elements.Take(elementId);
 			richTextEditRect = designRect;
 			richTextEditor.Document = new FlowDocument { PagePadding = new Thickness(4) };
 			var paragraph = new Paragraph { Margin = new Thickness(0) };
@@ -1091,6 +1305,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			if (!richTextEditing)
 				return;
 			var elementId = richTextElementId;
+			var target = richTextTarget;
 			var runs = commit ? ExtractRichTextRuns() : null;
 			if (commit && runs == null) {
 				// Pasting an inline graph (for example a Hyperlink) must never turn into a
@@ -1104,10 +1319,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			richTextOverlay.Visibility = Visibility.Collapsed;
 			if (!commit || state == null || elementId == null || runs == null)
 				return;
-			var result = client.SetRichTextAsync(RequireVersion(), elementId, runs).GetAwaiter().GetResult();
-			Show(result);
-			if (result.Accepted)
-				DocumentChanged?.Invoke(this, result);
+			Report(EditElementsAsync(new[] { target }, async (version, ids) => await client.SetRichTextAsync(version, ids[0], runs)));
 		}
 
 		List<DesignerRichTextRun>? ExtractRichTextRuns()
@@ -1268,12 +1480,23 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			if (!textEditing)
 				return;
 			var text = textEditor.Text;
-			var elementId = textEditElementId;
+			var target = textEditTarget;
 			var propertyName = textEditPropertyName!;
 			var newItemParentId = textEditNewItemParentId;
 			var newItemContainerType = textEditNewItemContainerType;
 			var refreshContextMenuTray = textEditIsAnchored;
+			// Empty/whitespace text is a no-op, matching WinForms' CommitTypeHere.
+			var newText = commit && newItemParentId != null ? StripTypeHereCommit.Resolve(text, cancelled: false) : null;
+			Action? beforeShow = refreshContextMenuTray ? () => contextMenuTrayRootId = null : null;
+			if (newText != null && newItemContainerType != null && reopenIfNewItem && state != null)
+			{
+				// The editor stays for the next item, so that what the user types before the host has answered is not lost.
+				textEditor.Text = "";
+				Report(AddItemAndContinueAsync(textEditSession, AddNewItemAsync(target, newItemContainerType, newText, beforeShow)));
+				return;
+			}
 			textEditing = false;
+			textEditSession++;
 			textEditAcceptsNewlines = false;
 			textEditor.ToolTip = null;
 			textEditIsAnchored = false;
@@ -1284,33 +1507,40 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			textEditor.Visibility = Visibility.Collapsed;
 			if (!commit || state == null)
 				return;
-			DesignerSessionState result;
-			if (newItemParentId != null)
-			{
-				// Empty/whitespace text is a no-op, matching WinForms' CommitTypeHere.
-				var newText = StripTypeHereCommit.Resolve(text, cancelled: false);
-				if (newText == null)
-					return;
-				result = newItemContainerType is "StatusBar" or "ToolBar"
-					? client.AddStripItemAsync(RequireVersion(), newItemParentId, newText).GetAwaiter().GetResult()
-					: client.AddMenuItemAsync(RequireVersion(), newItemParentId, newText).GetAwaiter().GetResult();
-			}
-			else
-			{
-				result = client.SetPropertyAsync(RequireVersion(), elementId!, propertyName, text).GetAwaiter().GetResult();
-			}
-			if (!result.Accepted) { Show(result); return; }
-			if (refreshContextMenuTray)
-				contextMenuTrayRootId = null;
-			Show(result);
-			DocumentChanged?.Invoke(this, result);
-			if (reopenIfNewItem && newItemParentId != null && newItemContainerType != null && result.Accepted)
-			{
-				// Show() just rebuilt the tray/hotspot - re-derive the trailing slot's new visual.
-				if (contextMenuTrayContextMenuNode?.Id == newItemParentId && contextMenuTrayNewItemVisual != null)
-					BeginNewMenuItemEdit(newItemParentId, newItemContainerType, contextMenuTrayNewItemVisual);
-				else if (menuTypeHereHotspotMenuId == newItemParentId && menuTypeHereHotspot.Visibility == Visibility.Visible)
-					BeginNewMenuItemEdit(newItemParentId, newItemContainerType, menuTypeHereHotspot);
+			if (newItemParentId == null)
+				Report(EditElementsAsync(new[] { target }, async (version, ids) => await client.SetPropertyAsync(version, ids[0], propertyName, text), beforeShow: beforeShow));
+			else if (newText != null)
+				Report(AddNewItemAsync(target, newItemContainerType, newText, beforeShow));
+		}
+
+		Task<DesignerSessionState?> AddNewItemAsync(DesignerElementReference container, string? containerType, string text, Action? beforeShow)
+			=> EditElementsAsync(new[] { container }, async (version, ids) => containerType is "StatusBar" or "ToolBar"
+				? await client.AddStripItemAsync(version, ids[0], text)
+				: await client.AddMenuItemAsync(version, ids[0], text), beforeShow: beforeShow);
+
+		/// <summary>Moves the still open "Type Here" editor to the slot behind the item that was just added.</summary>
+		async Task AddItemAndContinueAsync(int session, Task<DesignerSessionState?> adding)
+		{
+			var accepted = false;
+			try {
+				accepted = await adding is { Accepted: true };
+			} finally {
+				if (!closed && textEditing && session == textEditSession)
+				{
+					// The tray/hotspot was just rebuilt - re-derive the trailing slot's new visual.
+					var slot = !accepted ? null
+						: contextMenuTrayContextMenuNode?.Id == textEditNewItemParentId && contextMenuTrayNewItemVisual != null ? contextMenuTrayNewItemVisual
+						: menuTypeHereHotspotMenuId == textEditNewItemParentId && menuTypeHereHotspot.Visibility == Visibility.Visible ? menuTypeHereHotspot
+						: null;
+					if (slot != null)
+					{
+						AnchorTextEditor(slot);
+						LayoutTextEditor();
+					}
+					// Refused, or no slot any more. Text typed meanwhile stays where the user can see it.
+					else if (string.IsNullOrWhiteSpace(textEditor.Text))
+						EndInlineEdit(commit: false);
+				}
 			}
 		}
 
@@ -1513,11 +1743,8 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		{
 			if (state == null)
 				return;
-			var result = client.MoveElementAsync(RequireVersion(), elementId, delta).GetAwaiter().GetResult();
-			if (!result.Accepted) { Show(result); return; }
-			contextMenuTrayRootId = null;
-			Show(result);
-			DocumentChanged?.Invoke(this, result);
+			Report(EditElementsAsync(new[] { elementId }, async (version, ids) => await client.MoveElementAsync(version, ids[0], delta),
+				movesElements: true, beforeShow: () => contextMenuTrayRootId = null));
 		}
 
 		/// <summary>Moves the single selected element to the front/back or one step
@@ -1526,14 +1753,9 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		{
 			if (state == null || controller.SelectedNames.Count != 1)
 				return;
-			var result = client.SetZOrderAsync(RequireVersion(), controller.SelectedNames[0], placement).GetAwaiter().GetResult();
-			Show(result);
-			if (!result.Accepted)
-				return;
 			// Ids are tree paths: keep the moved element selected under its new id.
-			if (result.MovedElementId != null)
-				controller.RestoreSelection(new[] { result.MovedElementId });
-			DocumentChanged?.Invoke(this, result);
+			Report(EditSelectionAsync(async (version, ids) => ids.Length != 1 ? null : await client.SetZOrderAsync(version, ids[0], placement),
+				movesElements: true, select: result => result.MovedElementId == null ? null : new[] { result.MovedElementId }));
 		}
 
 		static (string Property, string Value)? ParseQuickPropertyCommand(string command)
@@ -1565,10 +1787,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		{
 			if (state == null || !CanSetQuickProperty(property, value))
 				return;
-			var result = client.SetPropertyAsync(RequireVersion(), controller.SelectedNames[0], property, value).GetAwaiter().GetResult();
-			Show(result);
-			if (result.Accepted)
-				DocumentChanged?.Invoke(this, result);
+			Report(EditSelectionAsync(async (version, ids) => ids.Length != 1 ? null : await client.SetPropertyAsync(version, ids[0], property, value)));
 		}
 
 		/// <summary>Wraps the selected siblings in a new Canvas/Grid/Viewbox and selects it.</summary>
@@ -1576,13 +1795,8 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		{
 			if (state == null || controller.SelectedNames.Count == 0)
 				return;
-			var result = client.WrapElementsAsync(RequireVersion(), controller.SelectedNames.ToArray(), containerType).GetAwaiter().GetResult();
-			Show(result);
-			if (!result.Accepted)
-				return;
-			if (result.CreatedElementId != null)
-				controller.RestoreSelection(new[] { result.CreatedElementId });
-			DocumentChanged?.Invoke(this, result);
+			Report(EditSelectionAsync(async (version, ids) => ids.Length == 0 ? null : await client.WrapElementsAsync(version, ids, containerType),
+				movesElements: true, select: result => result.CreatedElementId == null ? null : new[] { result.CreatedElementId }));
 		}
 
 		/// <summary>Removes the selected Grid/Canvas, keeping its children in place.</summary>
@@ -1590,24 +1804,17 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		{
 			if (state == null || controller.SelectedNames.Count != 1)
 				return;
-			var result = client.UnwrapElementAsync(RequireVersion(), controller.SelectedNames[0]).GetAwaiter().GetResult();
-			Show(result);
-			if (!result.Accepted)
-				return;
 			// The container is gone and its children's path ids changed; select nothing rather
 			// than a neighbour that now occupies the old path.
-			controller.RestoreSelection(Array.Empty<string>());
-			DocumentChanged?.Invoke(this, result);
+			Report(EditSelectionAsync(async (version, ids) => ids.Length != 1 ? null : await client.UnwrapElementAsync(version, ids[0]),
+				movesElements: true, select: _ => Array.Empty<string>()));
 		}
 
 		void CommitCreateEmpty(Func<long, string, CancellationToken, Task<DesignerSessionState>> create)
 		{
 			if (state == null || controller.SelectedNames.Count != 1)
 				return;
-			var result = create(RequireVersion(), controller.SelectedNames[0], default).GetAwaiter().GetResult();
-			Show(result);
-			if (result.Accepted)
-				DocumentChanged?.Invoke(this, result);
+			Report(EditSelectionAsync(async (version, ids) => ids.Length != 1 ? null : await create(version, ids[0], default)));
 		}
 
 		static bool IsHotspotContainerType(string? type) => type is "Menu" or "StatusBar" or "ToolBar";
@@ -1712,7 +1919,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		/// this surface's queue, rather than a per-adapter queue, so a refresh cannot reorder them.</summary>
 		public WpfSurfaceElementPropertyAdapter? SelectedPropertyAdapter =>
 			SelectedNode is { } node
-				? new WpfSurfaceElementPropertyAdapter(client, node, QueuePropertyEdit, OnEventHandlerBound) { ImageSourceCandidates = ImageSourceCandidates, DesignFrameProvider = () => CurrentFrame }
+				? new WpfSurfaceElementPropertyAdapter(client, node, PropertyEditQueueOf(node), OnEventHandlerBound) { ImageSourceCandidates = ImageSourceCandidates, DesignFrameProvider = () => CurrentFrame }
 				: null;
 
 		/// <summary>The project images, relative to the designed file, for ImageSource rows.</summary>
@@ -1721,90 +1928,53 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		public object[] SelectedPropertyAdapters => state?.Tree == null ? Array.Empty<object>() : SelectedElementIds
 			.Select(NodeById)
 			.Where(node => node != null)
-			.Select(node => (object)new WpfSurfaceElementPropertyAdapter(client, node!, QueuePropertyEdit, OnEventHandlerBound) { ImageSourceCandidates = ImageSourceCandidates, DesignFrameProvider = () => CurrentFrame })
+			.Select(node => (object)new WpfSurfaceElementPropertyAdapter(client, node!, PropertyEditQueueOf(node!), OnEventHandlerBound) { ImageSourceCandidates = ImageSourceCandidates, DesignFrameProvider = () => CurrentFrame })
 			.ToArray();
 
-		/// <summary>Renders a property edit's result, then raises <see cref="SelectionChanged"/>
-		/// and <see cref="DocumentChanged"/> so the Properties pad refreshes and the file is marked
-		/// dirty, like every other mutation path.</summary>
-		void OnPropertyEdited(DesignerSessionState newState)
+		Func<Func<long, Task<DesignerSessionState>>, Task<WpfPropertyEditOutcome>> PropertyEditQueueOf(DesignerElementNode node)
 		{
-			Show(newState);
-			// The property edit did not change selection. Raising the local event refreshes the
-			// pad from the accepted snapshot without routing design/select back to the child;
-			// NotifySelectionChanged performs that legacy synchronous RPC and must not run from
-			// this asynchronous Properties-pad completion path.
-			SelectionChanged?.Invoke(this, EventArgs.Empty);
-			DocumentChanged?.Invoke(this, newState);
+			var element = elements.Take(node.Id);
+			return edit => QueuePropertyEdit(element, edit);
 		}
 
 		// PropertyDescriptor and the custom PropertyGrid editors are synchronous WPF callbacks.
-		// They submit here and return immediately; executing in this one surface-owned queue means
-		// every operation reads the version after its predecessor was accepted, even though each
-		// refreshed descriptor is a new object.
-		internal Task<WpfPropertyEditOutcome> QueuePropertyEdit(Func<long, Task<DesignerSessionState>> edit)
+		// They submit here and return immediately. The edit names the element by the id it had when the pad showed it.
+		Task<WpfPropertyEditOutcome> QueuePropertyEdit(DesignerElementReference element, Func<long, Task<DesignerSessionState>> edit)
 		{
-			if (!Dispatcher.CheckAccess()) {
-				return Dispatcher.InvokeAsync(() => QueuePropertyEdit(edit)).Task.Unwrap();
-			}
-			lock (propertyEditGate) {
-				propertyEditSequence++;
-				propertyEditTail = RunQueuedPropertyEditAsync(propertyEditTail, edit);
-				return propertyEditTail;
-			}
+			if (!Dispatcher.CheckAccess())
+				return Dispatcher.InvokeAsync(() => QueuePropertyEdit(element, edit)).Task.Unwrap();
+			propertyEditSequence++;
+			return propertyEditTail = RunPropertyEditAsync(element, edit);
 		}
 
 		/// <summary>Waits for all PropertyGrid edits submitted before this call. Used by DevFlow's
 		/// automation seam; framework PropertyDescriptor callbacks deliberately do not await it.</summary>
-		internal long PropertyEditSequence
-		{
-			get { lock (propertyEditGate) return propertyEditSequence; }
-		}
+		internal long PropertyEditSequence => propertyEditSequence;
 
 		internal async Task<WpfPropertyEditOutcome?> WaitForPropertyEditsAsync(long observedSequence)
-		{
-			Task<WpfPropertyEditOutcome> tail;
-			lock (propertyEditGate)
-				if (propertyEditSequence == observedSequence)
-					return null;
-				else tail = propertyEditTail;
-			return await tail.ConfigureAwait(true);
-		}
+			=> propertyEditSequence == observedSequence ? null : await propertyEditTail;
 
-		async Task<WpfPropertyEditOutcome> RunQueuedPropertyEditAsync(Task<WpfPropertyEditOutcome> previous, Func<long, Task<DesignerSessionState>> edit)
+		async Task<WpfPropertyEditOutcome> RunPropertyEditAsync(DesignerElementReference element, Func<long, Task<DesignerSessionState>> edit)
 		{
+			string error;
 			try {
-				// A notification observer must not poison the serialized tail. Every queue item
-				// reduces its own failures to an outcome so a later edit can always continue.
-				await previous.ConfigureAwait(true);
-				if (PrepareEdit?.Invoke() is { } refusal)
-					throw new InvalidOperationException(refusal);
-				var version = await GetQueuedMutationVersionAsync().ConfigureAwait(true);
-				Interlocked.Increment(ref propertyEditRpcInFlight);
-				DesignerSessionState result;
-				try { result = await edit(version).ConfigureAwait(true); }
-				finally { Interlocked.Decrement(ref propertyEditRpcInFlight); }
-				if (result.Accepted) {
-					OnPropertyEdited(result);
-					return new WpfPropertyEditOutcome(true, null);
-				}
-				else {
-					var error = result.Error ?? ResourceService.GetString("WpfDesign.Status.OperationRejected");
-					StatusText = string.Format(ResourceService.GetString("WpfDesign.Status.HostError"), BackendName, error);
-					ICSharpCode.SharpDevelop.Designer.DesignerOutput.AppendLine(ICSharpCode.SharpDevelop.Designer.DesignerOutput.Channel("WPF Designer"),
-						BackendName + " property edit rejected: " + error);
-					// Rebind the pad to discard the optimistic value that the synchronous descriptor
-					// callback returned before the host rejected it.
-					NotifyPropertiesPadSelectionChanged();
-					return new WpfPropertyEditOutcome(false, error);
-				}
+				// The edit did not change the selection. Raising the event refreshes the pad from the accepted
+				// snapshot without routing design/select back to the child.
+				var result = await EditAsync(async version => elements.Resolve(element) == element.Id ? await edit(version) : Refused(DesignChanged),
+					shown: () => SelectionChanged?.Invoke(this, EventArgs.Empty));
+				if (result is { Accepted: true })
+					return new WpfPropertyEditOutcome(true, null, result);
+				error = result?.Error is { Length: > 0 } reason ? reason : ResourceService.GetString("WpfDesign.Status.OperationRejected");
 			} catch (Exception exception) {
-				StatusText = string.Format(ResourceService.GetString("WpfDesign.Status.HostError"), BackendName, exception.Message);
-				ICSharpCode.SharpDevelop.Designer.DesignerOutput.AppendLine(ICSharpCode.SharpDevelop.Designer.DesignerOutput.Channel("WPF Designer"),
-					BackendName + " property edit failed: " + exception.Message);
-				NotifyPropertiesPadSelectionChanged();
-				return new WpfPropertyEditOutcome(false, exception.Message);
+				error = exception.Message;
+				if (!closed)
+					ShowFailure(error);
 			}
+			// Rebind the pad to discard the optimistic value that the synchronous descriptor
+			// callback returned before the host rejected it.
+			if (!closed)
+				NotifyPropertiesPadSelectionChanged();
+			return new WpfPropertyEditOutcome(false, error);
 		}
 
 		void NotifyPropertiesPadSelectionChanged()
@@ -1821,222 +1991,73 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 
 		#region Mutations (design/set-bounds, design/add-element, design/delete-elements, design/rename, design/theme)
 
-		/// <summary>Moves/resizes the given element (<c>design/set-bounds</c>). Coordinates are
-		/// design units. Does NOT render the result - see <see cref="Show"/>.</summary>
-		public async Task<DesignerSessionState> SetBoundsAsync(string elementId, double x, double y, double width, double height, CancellationToken cancellationToken = default)
-		{
-			var result = await client.SetBoundsAsync(RequireVersion(), elementId, x, y, width, height, cancellationToken).ConfigureAwait(false);
-			// A stale/rejected mutation describes no new design frame.  Keep the last accepted
-			// state as the authority for following gestures instead of poisoning it with the
-			// rejection's caller version.
-			if (result.Accepted)
-				state = result;
-			return result;
-		}
+		/// <summary>Inserts a new element under <paramref name="parentId"/> (<c>design/add-element</c>) and selects it.</summary>
+		internal Task<DesignerSessionState?> AddElementAsync(string parentId, DesignerToolboxItemInfo item, string proposedName, double x, double y)
+			=> EditElementsAsync(new[] { parentId }, async (version, ids) => await client.AddElementAsync(version, ids[0], item, proposedName, x, y, null, default),
+				movesElements: true, select: SelectCreated);
 
-		/// <summary>Commits one Margin/Canvas edge edit without allowing a rejected response to
-		/// replace the current render state.</summary>
-		public async Task<DesignerSessionState> SetLayoutInsetAsync(string elementId, string kind, string edge, double value, CancellationToken cancellationToken = default)
-		{
-			var result = await client.SetLayoutInsetAsync(RequireVersion(), elementId, kind, edge, value, cancellationToken).ConfigureAwait(false);
-			if (result.Accepted)
-				state = result;
-			return result;
-		}
+		static IReadOnlyList<string>? SelectCreated(DesignerSessionState result)
+			=> result.CreatedElementIds.Count > 0 ? result.CreatedElementIds : result.CreatedElementId == null ? null : new[] { result.CreatedElementId };
 
-		public async Task<DesignerSessionState> ToggleLayoutInsetAnchorAsync(string elementId, string edge, CancellationToken cancellationToken = default)
-		{
-			var result = await client.ToggleLayoutInsetAnchorAsync(RequireVersion(), elementId, edge, cancellationToken).ConfigureAwait(false);
-			if (result.Accepted)
-				state = result;
-			return result;
-		}
+		/// <summary>Removes the whole selection (<c>design/delete-elements</c>) and selects nothing: the deleted elements' paths
+		/// are meaningless once the tree is rebuilt.</summary>
+		internal Task<DesignerSessionState?> DeleteSelectedAsync()
+			=> EditSelectionAsync(async (version, ids) => ids.Length == 0 ? null : await client.DeleteElementsAsync(version, ids),
+				movesElements: true, select: _ => Array.Empty<string>());
 
-		/// <summary>Inserts a new element under <paramref name="parentId"/> (<c>design/add-element</c>).
-		/// Does not change the selection. Does NOT render the result - see <see cref="Show"/>.</summary>
-		public async Task<DesignerSessionState> AddElementAsync(string parentId, DesignerToolboxItemInfo item, string proposedName, double x, double y, CancellationToken cancellationToken = default, DesignerDropTarget? dropTarget = null)
-		{
-			var result = await client.AddElementAsync(RequireVersion(), parentId, item, proposedName, x, y, dropTarget, cancellationToken).ConfigureAwait(false);
-			if (result.Accepted) state = result;
-			return result;
-		}
+		/// <summary>The selected element, to rename it after the user has typed a name.</summary>
+		internal DesignerElementReference? TakeSelectedElement()
+			=> controller.SelectedElementName is { } id ? elements.Take(id) : null;
 
-		/// <summary>Removes the whole selection (<c>design/delete-elements</c>). Clears the
-		/// selection first - the deleted elements' paths are meaningless once the tree is rebuilt.
-		/// Does NOT raise <see cref="SelectionChanged"/> or render - see <see cref="Show"/>. Call on
-		/// the dispatcher thread (the selection is read and cleared before the first await).</summary>
-		public async Task<DesignerSessionState?> DeleteSelectedAsync(CancellationToken cancellationToken = default)
-		{
-			var ids = controller.SelectedNames.ToArray();
-			if (ids.Length == 0)
-				return null;
-			controller.RestoreSelection(Array.Empty<string>());
-			var result = await client.DeleteElementsAsync(RequireVersion(), ids, cancellationToken).ConfigureAwait(false);
-			if (result.Accepted) state = result;
-			else controller.RestoreSelection(ids);
-			return result;
-		}
-
-		/// <summary>Renames the selected element (<c>design/rename</c>), keeping the selection.
-		/// Does NOT render - see <see cref="Show"/>.</summary>
-		public async Task<DesignerSessionState?> RenameSelectedAsync(string newName, CancellationToken cancellationToken = default)
-		{
-			if (controller.SelectedElementName is not { } id)
-				return null;
-			var result = await client.RenameAsync(RequireVersion(), id, newName, cancellationToken).ConfigureAwait(false);
-			if (result.Accepted) state = result;
-			return result;
-		}
+		/// <summary>Renames the element (<c>design/rename</c>), keeping the selection.</summary>
+		internal Task<DesignerSessionState?> RenameAsync(DesignerElementReference element, string newName)
+			=> EditElementsAsync(new[] { element }, async (version, ids) => await client.RenameAsync(version, ids[0], newName));
 
 		/// <summary>Moves every selected non-root element by the requested design-space delta.
 		/// Keyboard input and automation intentionally share this path so a multi-selection is
 		/// committed through the host's single atomic bounds transaction, never as one RPC per
 		/// element.</summary>
-		public DesignerSessionState? NudgeSelection(double dx, double dy)
-		{
-			return CommitBoundsForEach(SelectedBoundsForLayout()
+		internal Task<DesignerSessionState?> NudgeSelectionAsync(double dx, double dy)
+			=> EditSelectedBoundsAsync(selected => selected
 				.Where(item => item.Path != RootElementId)
 				.Select(item => (item.Path, new Rect(item.Bounds.X + dx, item.Bounds.Y + dy, item.Bounds.Width, item.Bounds.Height)))
 				.ToList());
-		}
 
 		/// <summary>Switches the design-time theme by name (<c>design/theme</c>) - rejected when the
-		/// project embeds no such theme. Does NOT render - see <see cref="Show"/>.</summary>
-		public async Task<DesignerSessionState> SetThemeAsync(string theme, CancellationToken cancellationToken = default)
-		{
-			var result = await client.SetThemeAsync(RequireVersion(), theme, cancellationToken).ConfigureAwait(false);
-			if (result.Accepted) state = result;
-			return result;
-		}
+		/// project embeds no such theme.</summary>
+		internal Task<DesignerSessionState?> SetThemeAsync(string theme, bool commit = true)
+			=> EditAsync(async version => await client.SetThemeAsync(version, theme), commit: commit);
 
-		/// <summary>The base version for the next mutation. A <c>session/update</c> still in flight
-		/// (the IDE pushes the source after a save or a text edit) moves the host to a newer version
-		/// before <see cref="state"/> hears of it, and the host does not order concurrent requests, so
-		/// a mutation sent meanwhile was rejected as stale and the user's edit silently dropped. Wait
-		/// (briefly) for that update - its reply completes off the dispatcher, so blocking here cannot
-		/// deadlock - and use the newest version the host accepted.</summary>
-		long RequireVersion()
-		{
-			if (state == null)
-				throw new InvalidOperationException("No document is open - call OpenAsync first.");
-			// An impossible version, as below: the host rejects the edit and nothing changes.
-			if (PrepareEdit?.Invoke() != null)
-				return -1;
-			// Legacy gesture/drop commands are still synchronous. Never send one at the old
-			// version while a Properties-pad request is in flight; the caller can retry after
-			// the queued edit has completed instead of producing a stale host rejection.
-			if (Volatile.Read(ref propertyEditRpcInFlight) != 0) {
-				// Legacy synchronous gesture paths all pass this value to a host mutation and
-				// already handle its rejected DesignerSessionState.  Returning an impossible
-				// version keeps the rejection on that established result path instead of
-				// throwing from a WPF dispatcher callback while a Properties-pad RPC is active.
-				StatusText = "A Properties-pad edit is still being applied.";
-				return -1;
-			}
-			var version = Math.Max(state.Version, Interlocked.Read(ref lastAcceptedUpdateVersion));
-			if (pendingUpdate is { } update)
-			{
-				// Bounded: a hung or restarting child must not freeze the UI. Past the bound the
-				// mutation goes out at the known version - at worst it is refused with a visible
-				// error, as before this wait existed.
-				if (!update.IsCompleted)
-				{
-					try { update.Wait(TimeSpan.FromSeconds(5)); }
-					catch (AggregateException) { /* the update's own caller reports its failure */ }
-				}
-				// Read the reply itself: the continuation that records lastAcceptedUpdateVersion
-				// may not have run yet when the request task completes.
-				if (update.IsCompletedSuccessfully && update.Result.Accepted)
-					version = Math.Max(version, update.Result.Version);
-			}
-			return version;
-		}
-
-		/// <summary>Asynchronous counterpart for the Properties-pad queue. Unlike
-		/// <see cref="RequireVersion"/>, this never blocks the dispatcher while a source update is
-		/// completing; it simply awaits the update and then uses its accepted version.</summary>
-		async Task<long> GetQueuedMutationVersionAsync()
-		{
-			if (state == null)
-				throw new InvalidOperationException("No document is open - call OpenAsync first.");
-			var version = Math.Max(state.Version, Interlocked.Read(ref lastAcceptedUpdateVersion));
-			if (pendingUpdate is { } update) {
-				try {
-					var updated = await update.ConfigureAwait(true);
-					if (updated.Accepted)
-						version = Math.Max(version, updated.Version);
-				} catch {
-					// The update initiator reports its own error. Use the last accepted document state.
-				}
-			}
-			return version;
-		}
-
-		Task<DesignerSessionState>? pendingUpdate;
-		long lastAcceptedUpdateVersion;
-
-		/// <summary>Commits one move/resize. Blocking, on the dispatcher thread - see <see cref="Show"/>.</summary>
+		/// <summary>Commits one move/resize.</summary>
 		void CommitBounds(string elementId, Rect bounds)
-		{
-			if (state == null)
-				return;
-			var result = SetBoundsAsync(elementId, bounds.X, bounds.Y, bounds.Width, bounds.Height).GetAwaiter().GetResult();
-			if (!result.Accepted) { Show(result); return; }
-			Show(result);
-			DocumentChanged?.Invoke(this, result);
-		}
+			=> Report(EditElementsAsync(new[] { elementId }, async (version, ids) => await client.SetBoundsAsync(version, ids[0], bounds.X, bounds.Y, bounds.Width, bounds.Height)));
 
+		/// <summary>Commits one Margin/Canvas edge edit.</summary>
 		void CommitLayoutInset(LayoutInsetEditInfo edit)
-		{
-			if (state == null)
-				return;
-			var result = SetLayoutInsetAsync(edit.Name, edit.Kind, edit.Edge, edit.Value).GetAwaiter().GetResult();
-			if (!result.Accepted) { Show(result); return; }
-			Show(result);
-			DocumentChanged?.Invoke(this, result);
-		}
+			=> Report(EditElementsAsync(new[] { edit.Name }, async (version, ids) => await client.SetLayoutInsetAsync(version, ids[0], edit.Kind, edit.Edge, edit.Value)));
 
 		/// <summary>Writes a gradient whose handle the user dragged on the canvas back through the same
 		/// <c>design/set-brush</c> the Properties-pad brush editor uses (one undoable change).</summary>
 		void CommitBrushHandle(BrushHandleEditInfo edit)
-		{
-			if (state == null)
-				return;
-			var result = client.SetBrushAsync(RequireVersion(), edit.Name, edit.PropertyName, edit.Brush).GetAwaiter().GetResult();
-			if (result.Accepted)
-				state = result;
-			Show(result);
-			if (result.Accepted)
-				DocumentChanged?.Invoke(this, result);
-		}
+			=> Report(EditElementsAsync(new[] { edit.Name }, async (version, ids) => await client.SetBrushAsync(version, ids[0], edit.PropertyName, edit.Brush)));
 
 		void CommitLayoutInsetAnchorToggle(LayoutInsetAnchorToggleInfo toggle)
-		{
-			if (state == null)
-				return;
-			var result = ToggleLayoutInsetAnchorAsync(toggle.Name, toggle.Edge).GetAwaiter().GetResult();
-			if (!result.Accepted) { Show(result); return; }
-			Show(result);
-			DocumentChanged?.Invoke(this, result);
-		}
+			=> Report(EditElementsAsync(new[] { toggle.Name }, async (version, ids) => await client.ToggleLayoutInsetAnchorAsync(version, ids[0], toggle.Edge)));
 
-		/// <summary>Commits a batch of bounds edits with a single re-render at the end - safe to
-		/// compute every target up front: a bounds-only edit changes no element's tree path.</summary>
-		DesignerSessionState? CommitBoundsForEach(IReadOnlyList<(string Path, Rect NewBounds)> edits)
-		{
-			if (edits.Count == 0 || state == null)
-				return null;
-			var result = edits.Count == 1
-				? SetBoundsAsync(edits[0].Path, edits[0].NewBounds.X, edits[0].NewBounds.Y, edits[0].NewBounds.Width, edits[0].NewBounds.Height).GetAwaiter().GetResult()
-				: client.SetBoundsBatchAsync(RequireVersion(), edits.Select(edit => new DesignerBoundsEdit {
+		/// <summary>An edit of the selected elements' bounds, computed from what they are when its turn comes.</summary>
+		Task<DesignerSessionState?> EditSelectedBoundsAsync(Func<List<(string Path, Rect Bounds)>, List<(string, Rect)>> compute)
+			=> EditSelectionAsync(async (version, ids) => await SetBoundsForEachAsync(version, compute(BoundsForLayout(ids))));
+
+		/// <summary>One call for a batch of bounds edits - safe to compute every target up front: a bounds-only edit changes no
+		/// element's tree path.</summary>
+		async Task<DesignerSessionState?> SetBoundsForEachAsync(long version, IReadOnlyList<(string Path, Rect NewBounds)> edits)
+			=> edits.Count == 0 ? null
+				: edits.Count == 1
+				? await client.SetBoundsAsync(version, edits[0].Path, edits[0].NewBounds.X, edits[0].NewBounds.Y, edits[0].NewBounds.Width, edits[0].NewBounds.Height)
+				: await client.SetBoundsBatchAsync(version, edits.Select(edit => new DesignerBoundsEdit {
 					ElementId = edit.Path, X = edit.NewBounds.X, Y = edit.NewBounds.Y,
 					Width = edit.NewBounds.Width, Height = edit.NewBounds.Height
-				}).ToArray()).GetAwaiter().GetResult();
-			if (!result.Accepted) { Show(result); return result; }
-			Show(result);
-			DocumentChanged?.Invoke(this, result);
-			return result;
-		}
+				}).ToArray());
 
 		#region Clipboard
 
@@ -2054,7 +2075,10 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		internal bool CanCopySelection => state?.Accepted == true && controller.SelectedNames.Count > 0
 			&& !controller.SelectedNames.Contains(RootElementId);
 
-		internal bool CanPaste => state?.Accepted == true && ClipboardSnippets().Length > 0;
+		internal bool CanPaste => state?.Accepted == true && (copying > 0 || ClipboardSnippets().Length > 0);
+
+		// Copies whose snippets are not on the clipboard yet: a paste asked for now runs after them.
+		int copying;
 
 		/// <summary>Paste Here needs a container whose placement a point actually defines: a Canvas
 		/// (its local coordinate) or a Grid (the measured cell under it). A StackPanel/DockPanel/Wrap
@@ -2065,14 +2089,14 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		/// collection parent. This prevents duplicating a selected Panel into its own child collection,
 		/// and prevents ordinary paste's ancestor fallback from moving a duplicate out of a full
 		/// single-content container.</summary>
-		internal bool CanDuplicateSelection => TryGetDuplicateTarget(out _);
+		internal bool CanDuplicateSelection => !textEditing && CanCopySelection && TryGetDuplicateTarget(controller.SelectedNames, out _);
 
-		bool TryGetDuplicateTarget(out string targetId)
+		bool TryGetDuplicateTarget(IReadOnlyList<string> ids, out string targetId)
 		{
 			targetId = "";
-			if (textEditing || !CanCopySelection || state?.Tree is not { } tree)
+			if (!IsCopyable(ids) || state?.Tree is not { } tree)
 				return false;
-			var selected = controller.SelectedNames.Select(NodeById).ToArray();
+			var selected = ids.Select(NodeById).ToArray();
 			if (selected.Any(node => node == null))
 				return false;
 			var parent = FindParent(tree, selected[0]!);
@@ -2099,13 +2123,31 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		/// <summary>The host's answer to the last paste, for automation.</summary>
 		internal DesignerSessionState? LastPasteResult { get; private set; }
 
+		static bool IsCopyable(IReadOnlyList<string> ids) => ids.Count > 0 && !ids.Contains(RootElementId);
+
 		/// <summary>Copies the selection; false when there is nothing copyable.</summary>
-		internal bool CopySelection()
+		internal async Task<bool> CopySelectionAsync()
 		{
 			LastCopySucceeded = false;
 			if (!CanCopySelection)
 				return false;
-			var result = client.CopyElementsAsync(RequireVersion(), controller.SelectedNames.ToArray()).GetAwaiter().GetResult();
+			var selection = TakeSelection();
+			copying++;
+			try {
+				// Counts as an edit: closing the document must not lose the copy.
+				return await RunInTurnAsync(async () => SelectionNow(selection) is { } ids && await CopyToClipboardAsync(ids), isEdit: true);
+			} finally {
+				copying--;
+				CommandManager.InvalidateRequerySuggested();
+			}
+		}
+
+		async Task<bool> CopyToClipboardAsync(string[] ids)
+		{
+			if (!IsCopyable(ids))
+				return false;
+			var result = await client.CopyElementsAsync(Version, ids);
+			EnsureOpen();
 			if (!result.Accepted)
 			{
 				StatusText = result.Error;
@@ -2128,58 +2170,34 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		}
 
 		/// <summary>Copies, then deletes, the selection (the delete is the one undo step).</summary>
-		internal void CutSelection()
+		internal Task<DesignerSessionState?> CutSelectionAsync()
 		{
-			if (CopySelection())
-				CommitDelete();
+			LastCopySucceeded = false;
+			return !CanCopySelection ? Task.FromResult<DesignerSessionState?>(null)
+				: EditSelectionAsync(async (version, ids) => await CopyToClipboardAsync(ids) ? await client.DeleteElementsAsync(version, ids) : null,
+					movesElements: true, select: _ => Array.Empty<string>());
 		}
 
 		/// <summary>Pastes into the selected element, or the nearest container above it that can
 		/// take the clipboard, and selects what was pasted.</summary>
-		internal DesignerSessionState? PasteIntoSelection()
-		{
-			var snippets = ClipboardSnippets();
-			if (state?.Accepted != true || snippets.Length == 0)
-				return null;
-			var target = controller.SelectedNames.Count > 0 ? controller.SelectedNames[0] : RootElementId;
-			var result = client.PasteElementsAsync(RequireVersion(), target, snippets).GetAwaiter().GetResult();
-			LastPasteResult = result;
-			Show(result);
-			if (!result.Accepted)
-				return result;
-			DocumentChanged?.Invoke(this, result);
-			if (result.CreatedElementIds.Count > 0)
-			{
-				controller.RestoreSelection(result.CreatedElementIds);
-				NotifySelectionChanged();
-				UpdateSelectionChrome();
-			}
-			return result;
-		}
+		internal Task<DesignerSessionState?> PasteIntoSelectionAsync()
+			=> EditSelectionAsync(async (version, ids) => ClipboardSnippets() is { Length: > 0 } snippets
+					? LastPasteResult = await client.PasteElementsAsync(version, ids.Length > 0 ? ids[0] : RootElementId, snippets) : null,
+				movesElements: true, select: SelectCreated);
 
 		/// <summary>Pastes at the context menu's actual design point into its containing Canvas. The
 		/// host receives Canvas-local coordinates and preserves a multi-item clipboard's offsets.</summary>
-		internal DesignerSessionState? PasteAtContextPoint()
+		internal Task<DesignerSessionState?> PasteAtContextPointAsync()
 		{
-			var snippets = ClipboardSnippets();
-			var target = PlacementTargetAtContextPoint();
-			if (state?.Accepted != true || snippets.Length == 0 || target == null || ContextMenuDesignPoint is not { } point)
-				return null;
-			var result = (target.Type == "Grid"
-				? client.PasteElementsIntoCellAsync(RequireVersion(), target.Id, snippets, point.X - target.X, point.Y - target.Y)
-				: client.PasteElementsAtAsync(RequireVersion(), target.Id, snippets, point.X - target.X, point.Y - target.Y)).GetAwaiter().GetResult();
-			LastPasteResult = result;
-			Show(result);
-			if (!result.Accepted)
-				return result;
-			DocumentChanged?.Invoke(this, result);
-			if (result.CreatedElementIds.Count > 0)
-			{
-				controller.RestoreSelection(result.CreatedElementIds);
-				NotifySelectionChanged();
-				UpdateSelectionChrome();
-			}
-			return result;
+			if (state?.Accepted != true || PlacementTargetAtContextPoint() is not { } container || ContextMenuDesignPoint is not { } point)
+				return Task.FromResult<DesignerSessionState?>(null);
+			return EditElementsAsync(new[] { container.Id }, async (version, ids) => {
+				if (ClipboardSnippets() is not { Length: > 0 } snippets || NodeById(ids[0]) is not { } target)
+					return null;
+				return LastPasteResult = target.Type == "Grid"
+					? await client.PasteElementsIntoCellAsync(version, target.Id, snippets, point.X - target.X, point.Y - target.Y)
+					: await client.PasteElementsAtAsync(version, target.Id, snippets, point.X - target.X, point.Y - target.Y);
+			}, movesElements: true, select: SelectCreated);
 		}
 
 		DesignerElementNode? PlacementTargetAtContextPoint()
@@ -2202,51 +2220,17 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 
 		/// <summary>Duplicates the same-parent selection without touching the system clipboard. Copy
 		/// is read-only and paste is one host undo group, so no intermediate document state exists.</summary>
-		internal DesignerSessionState? DuplicateSelection()
-		{
-			if (!TryGetDuplicateTarget(out var targetId))
-				return null;
-			var copied = client.CopyElementsAsync(RequireVersion(), controller.SelectedNames.ToArray()).GetAwaiter().GetResult();
-			if (!copied.Accepted)
-			{
-				StatusText = copied.Error;
-				return null;
-			}
-			var result = client.PasteElementsAsync(RequireVersion(), targetId, copied.Snippets.ToArray()).GetAwaiter().GetResult();
-			LastPasteResult = result;
-			Show(result);
-			if (!result.Accepted)
-				return result;
-			DocumentChanged?.Invoke(this, result);
-			if (result.CreatedElementIds.Count > 0)
-			{
-				controller.RestoreSelection(result.CreatedElementIds);
-				NotifySelectionChanged();
-				UpdateSelectionChrome();
-			}
-			return result;
-		}
+		internal Task<DesignerSessionState?> DuplicateSelectionAsync()
+			=> !CanDuplicateSelection ? Task.FromResult<DesignerSessionState?>(null)
+				: EditSelectionAsync(async (version, ids) => {
+					if (!TryGetDuplicateTarget(ids, out var targetId))
+						return null;
+					var copied = await client.CopyElementsAsync(version, ids);
+					EnsureOpen();
+					return copied.Accepted ? LastPasteResult = await client.PasteElementsAsync(version, targetId, copied.Snippets.ToArray()) : Refused(copied.Error);
+				}, movesElements: true, select: SelectCreated);
 
 		#endregion
-
-		void CommitDelete()
-		{
-			var result = DeleteSelectedAsync().GetAwaiter().GetResult();
-			if (result is not { Accepted: true }) { if (result != null) Show(result); return; }
-			NotifySelectionChanged();
-			Show(result);
-			DocumentChanged?.Invoke(this, result);
-		}
-
-		void CommitTheme(string theme)
-		{
-			if (state == null)
-				return;
-			var result = SetThemeAsync(theme).GetAwaiter().GetResult();
-			if (!result.Accepted) { Show(result); return; }
-			Show(result);
-			DocumentChanged?.Invoke(this, result);
-		}
 
 		#endregion
 
@@ -2271,6 +2255,9 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		/// ancestors to the document root - the child decides whether each candidate accepts the
 		/// new child (PlacementOperation), so no container knowledge is duplicated here.</summary>
 		void CommitDrop(DesignerToolboxItemInfo item, double designX, double designY)
+			=> Report(EditAsync(version => AddAtPointAsync(version, item, designX, designY), movesElements: true, select: SelectCreated));
+
+		async Task<DesignerSessionState?> AddAtPointAsync(long version, DesignerToolboxItemInfo item, double designX, double designY)
 		{
 			var hit = controller.FindNodeAtDesignPoint(designX, designY);
 			var initialParentId = String.IsNullOrEmpty(hit?.Path) ? OutlineRoot?.Id ?? "" : hit.Path;
@@ -2304,23 +2291,12 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 					var index = panel.Children.FindIndex(child => position < (horizontal ? child.X + child.Width / 2 : child.Y + child.Height / 2));
 					target = new DesignerDropTarget { Index = index < 0 ? panel.Children.Count : index };
 				}
-				result = AddElementAsync(parentId, item, proposedName: "", designX, designY, dropTarget: target).GetAwaiter().GetResult();
+				result = await client.AddElementAsync(version, parentId, item, "", designX, designY, target, default);
+				EnsureOpen();
 				if (result.Accepted)
 					break;
 			}
-			if (result == null || !result.Accepted)
-			{
-				StatusText = string.Format(ResourceService.GetString("WpfDesign.Status.HostError"), BackendName, result?.Error ?? ResourceService.GetString("WpfDesign.Status.DropRejected"));
-				return;
-			}
-			Show(result);
-			// A toolbox drop selects the element it just created. CreatedElementId is only
-			// meaningful on this exact response (WPF cannot look the element up by name afterward).
-			if (result.CreatedElementId != null)
-				controller.RestoreSelection(new[] { result.CreatedElementId });
-			NotifySelectionChanged();
-			UpdateSelectionChrome();
-			DocumentChanged?.Invoke(this, result);
+			return result is null or { Accepted: false, Error: null or "" } ? Refused(ResourceService.GetString("WpfDesign.Status.DropRejected")) : result;
 		}
 
 		static void AppendLayoutDropCandidates(DesignerElementNode? node, double x, double y, List<string> candidates)
@@ -2343,9 +2319,9 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 
 		#region Align / distribute / match-size (od.wpf-designer.align/.distribute/.match-size)
 
-		/// <summary>The selection's ids and CURRENT bounds, primary first.</summary>
-		List<(string Path, Rect Bounds)> SelectedBoundsForLayout()
-			=> controller.SelectedNames
+		/// <summary>The ids and CURRENT bounds, primary first.</summary>
+		List<(string Path, Rect Bounds)> BoundsForLayout(IEnumerable<string> ids)
+			=> ids
 				.Select(NodeById)
 				.Where(node => node != null)
 				.Select(node => (node!.Id, new Rect(node.X, node.Y, node.Width, node.Height)))
@@ -2354,12 +2330,11 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		/// <summary>Aligns every other selected element's edge/center to the PRIMARY selection's.
 		/// mode: "left"/"center"/"right" (horizontal) or "top"/"middle"/"bottom" (vertical).</summary>
 		public void AlignSelection(string mode)
-		{
-			var selected = SelectedBoundsForLayout();
-			if (selected.Count < 2)
-				return;
-			var anchor = selected[0].Bounds;
+			=> Report(EditSelectedBoundsAsync(selected => {
 			var edits = new List<(string, Rect)>();
+			if (selected.Count < 2)
+				return edits;
+			var anchor = selected[0].Bounds;
 			foreach (var (path, bounds) in selected.Skip(1))
 			{
 				var rect = bounds;
@@ -2375,16 +2350,16 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 				}
 				edits.Add((path, rect));
 			}
-			CommitBoundsForEach(edits);
-		}
+			return edits;
+		}));
 
 		/// <summary>Equal-CENTER spacing along <paramref name="axis"/> ("horizontal"/"vertical"):
 		/// moves only the interior elements - requires at least 3 selected elements.</summary>
 		public void DistributeSelection(string axis)
-		{
-			var selected = SelectedBoundsForLayout();
+			=> Report(EditSelectedBoundsAsync(selected => {
+			var edits = new List<(string, Rect)>();
 			if (selected.Count < 3)
-				return;
+				return edits;
 			var horizontal = axis == "horizontal";
 			var ordered = selected
 				.Select(item => (item.Path, item.Bounds,
@@ -2394,7 +2369,6 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			var min = ordered[0].Center;
 			var max = ordered[^1].Center;
 			var step = (max - min) / (ordered.Count - 1);
-			var edits = new List<(string, Rect)>();
 			for (var i = 1; i < ordered.Count - 1; i++)
 			{
 				var target = min + step * i;
@@ -2405,18 +2379,17 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 					rect.Y = target - rect.Height / 2;
 				edits.Add((ordered[i].Path, rect));
 			}
-			CommitBoundsForEach(edits);
-		}
+			return edits;
+		}));
 
 		/// <summary>Resizes every other selected element to match the PRIMARY selection's
 		/// width/height/both. mode: "width"/"height"/"both".</summary>
 		public void MatchSizeSelection(string mode)
-		{
-			var selected = SelectedBoundsForLayout();
-			if (selected.Count < 2)
-				return;
-			var anchor = selected[0].Bounds;
+			=> Report(EditSelectedBoundsAsync(selected => {
 			var edits = new List<(string, Rect)>();
+			if (selected.Count < 2)
+				return edits;
+			var anchor = selected[0].Bounds;
 			foreach (var (path, bounds) in selected.Skip(1))
 			{
 				var rect = bounds;
@@ -2426,8 +2399,8 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 					rect.Height = anchor.Height;
 				edits.Add((path, rect));
 			}
-			CommitBoundsForEach(edits);
-		}
+			return edits;
+		}));
 
 		#endregion
 	}

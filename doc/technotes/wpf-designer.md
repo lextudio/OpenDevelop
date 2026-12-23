@@ -34,6 +34,27 @@ the real-render SurfaceHost RPC test cover these fixes without a text-losing hea
 Current status: the WPF designer is the official WPF backend, added to the main solution and
 built on `LibreWPF.Sdk`.
 
+### The UI thread never waits for the design host (2026-12-23)
+
+Opens, updates, edits, clipboard commands, undo steps and selection notices run one after another in the
+`DesignerOperationQueue` of `WpfSurfaceDesignerControl`, and the UI stays free meanwhile. This replaces the blocking calls that
+older sections of this note describe.
+
+- `EditAsync` is the one way to make an edit. In its turn it takes over the file, calls the host, shows the frame, lets
+  `WpfViewContent.OnDocumentCommittedAsync` take the new text, and only then lets the next edit start.
+- Element ids are index paths, so an earlier edit can give an id to another element. A gesture keeps a
+  `DesignerElementReference` (`DesignerElementTracker`, `Designer.Shell`); when it cannot be resolved in its turn, the edit is
+  refused instead of changing the wrong element. Pass `movesElements: true` for every edit that adds, removes or moves elements.
+- Selection commands work on the selection that the earlier edits left, or on the user's newer one (`selectionRevision`). An
+  edit does not replace a selection that the user made while it ran.
+- `WpfViewContent` implements `IPendingEdits`: Save, a build and closing the tab let the edits land first. When the host fails
+  before it returns the text, its recovery text is used; without one, saving throws and does not write the older text.
+- A new source text raises `loadGeneration`; answers for the older one are dropped.
+- After Enter in "Type Here" the editor stays open and empty, so what is typed before the answer goes into the next item.
+
+A new operation belongs in the queue and must not use `GetResult`, `Result` or `Wait`. The DevFlow action
+`od.wpf-designer.nudge-then` edits and does the next step in one UI turn, to test what comes before the answer.
+
 ### Two real LibreWPF inline-editing regressions, found and fixed by running `WpfStripEditingTests` (2026-09-13)
 
 Prompted by a status check across the three "Libre" (open-source) designer backends - LibreWPF,
@@ -1478,11 +1499,9 @@ runs.
 
 The addin-side consumer, `WpfSurfaceElementPropertyAdapter`/`WpfSurfacePropertyDescriptor`
 (`WpfDesign.AddIn/Src/OutOfProcess/WpfSurfaceElementPropertyAdapter.cs`), mirrors
-`RemoteComponentPropertyProxy`/`RemotePropertyDescriptor` structurally: `SetValue` blocks on
-`SetPropertyAsync` (`PropertyDescriptor.SetValue` is inherently synchronous - matches
-`FormsDesignerViewContent.ExecuteRemoteEdit`'s already-established blocking-edit pattern in this
-codebase, not a new risk) and hands the returned `DesignerSessionState` back through a callback so
-the caller can refresh. `WpfSurfaceDesignerControl.SelectedPropertyAdapter` exposes a fresh
+`RemoteComponentPropertyProxy`/`RemotePropertyDescriptor` structurally: `SetValue` submits the edit
+to the surface's queue and returns at once (`PropertyDescriptor.SetValue` is inherently synchronous);
+the pad is refreshed from the accepted state, or rebound to the old value when the edit was refused. `WpfSurfaceDesignerControl.SelectedPropertyAdapter` exposes a fresh
 adapter for whatever's currently selected, wired to `Show` as the refresh callback so an edit
 re-renders and re-positions the selection outline through the exact same path a hit-test-driven
 selection change already uses.
@@ -2182,9 +2201,8 @@ Client-side, every existing `SelectionChanged` raise site (marquee-select, Ctrl-
 `HitTestAndSelect`, toolbox-drop, the Outline pad, `SetMultiSelection`, property-pad edits,
 `CommitDelete` - eight sites total in `WpfSurfaceDesignerControl.cs`) now funnels through one new
 `NotifySelectionChanged()` instead of invoking the event directly, which raises it as before and
-then blocking-round-trips the new selection to `design/select` (matching `CommitBounds`/
-`HitTestAndSelect`'s own established reasoning for why a blocking call, not an awaited
-continuation, is required from a WPF dispatcher-thread caller here - see their doc comments).
+then sends the new selection to `design/select` in the surface's queue (only the last of several
+quick selections is sent, and nobody waits for the answer).
 Deliberately NOT hooked into `RestoreSelection` itself: `Show()` calls that after every render for
 reasons unrelated to a selection change (a bounds drag, a property edit), so hooking there would
 round-trip needlessly on every one of those, and `Select`'s own re-render would re-enter `Show`,

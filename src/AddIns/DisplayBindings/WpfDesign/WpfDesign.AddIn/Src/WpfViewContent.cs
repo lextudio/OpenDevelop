@@ -58,14 +58,15 @@ namespace ICSharpCode.WpfDesign.AddIn
 	/// resolution, live in the child (matches designer-common.md's "no target-type knowledge in
 	/// the host" red line the in-process version could not honor).
 	/// </summary>
-	public class WpfViewContent : AbstractViewContentHandlingLoadErrors, IToolsHost, IOutlineContentHost, IHasPropertyContainer
+	public class WpfViewContent : AbstractViewContentHandlingLoadErrors, IToolsHost, IOutlineContentHost, IHasPropertyContainer, ICSharpCode.SharpDevelop.Workbench.IPendingEdits
 	{
 		const string OutputChannelName = "WPF Designer";
 
 		public WpfViewContent(OpenedFile file) : base(file)
 		{
-			commands.RegisterStandard(() => undoStack.Count > 0 && client != null && surfaceControl != null, UndoCore,
-				() => redoStack.Count > 0 && client != null && surfaceControl != null, RedoCore);
+			// Also while an edit is under way: the step waits for it, and then there is something to undo.
+			commands.RegisterStandard(() => client != null && surfaceControl != null && (undoStack.Count > 0 || surfaceControl.HasPendingEdits), () => StartUndoRedo(undo: true),
+				() => client != null && surfaceControl != null && (redoStack.Count > 0 || surfaceControl.HasPendingEdits), () => StartUndoRedo(undo: false));
 			this.TabPageText = "${res:FormsDesigner.DesignTabPages.DesignTabPage}";
 			Application.Current.DispatcherUnhandledException += OnDispatcherUnhandledException;
 		}
@@ -103,12 +104,17 @@ namespace ICSharpCode.WpfDesign.AddIn
 		// An entry is the XAML text to restore plus, when that mutation also generated a code-behind
 		// handler, the means to take the method back (Undo) and add it again (Redo), so one Undo or
 		// Redo covers the XAML binding and the method it names.
-		sealed record UndoEntry(string Xaml, WpfCodeBehindHandlers.GeneratedHandler? Companion = null);
+		// Edited is the state the mutation led to, which identifies the entry.
+		sealed record UndoEntry(string Xaml, WpfCodeBehindHandlers.GeneratedHandler? Companion = null, DesignerSessionState? Edited = null);
 
 		readonly Stack<UndoEntry> undoStack = new();
 			readonly Stack<UndoEntry> redoStack = new();
 			readonly DesignerCommandController commands = new();
 		string? lastKnownGoodXaml;
+		// Why lastKnownGoodXaml lacks the last edit, or null when it is the current text.
+		string? missingTextError;
+		// The load that the running edit belongs to.
+		long editGeneration;
 		string? sourceLocationCacheText;
 		readonly Dictionary<string, (int Line, int Column)?> sourceLocationCache = new();
 
@@ -189,6 +195,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			undoStack.Clear();
 			redoStack.Clear();
 			lastKnownGoodXaml = null;
+			missingTextError = null;
 
 			var myGeneration = ++loadGeneration;
 			inFlightSourceText = null;
@@ -294,7 +301,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 					surfaceControl = new WpfSurfaceDesignerControl(client, WpfSurfaceHostClient.GetBackendName(selectedBackend));
 					surfaceControl.SelectionChanged += OnSelectionChanged;
 					surfaceControl.RenameRequestedByUser += OnRenameRequested;
-					surfaceControl.DocumentChanged += OnDocumentChanged;
+					surfaceControl.DocumentCommitted = OnDocumentCommittedAsync;
 					surfaceControl.PrepareEdit = TakeOverFile;
 					surfaceControl.EventHandlerBound += OnEventHandlerBound;
 					surfaceControl.UndoRedoRequested += OnUndoRedoRequested;
@@ -302,46 +309,57 @@ namespace ICSharpCode.WpfDesign.AddIn
 					InitWpfToolbox();
 				}
 
-				var snapshot = CreateSnapshot(++documentVersion);
-				AddInLog.Log.Info($"WPF designer: opening document version={snapshot.Version}");
-				inFlightTextSent = true;
-				var state = hasLoadedOnce
-					? await surfaceControl.UpdateAsync(snapshot)
-					: await surfaceControl.OpenAsync(snapshot);
-				AddInLog.Log.Info($"WPF designer: document response accepted={state.Accepted}");
+				var control = surfaceControl;
+				await control.RunInTurnAsync(async () => {
+					if (generation != loadGeneration || IsDisposed)
+						return false;
+					var snapshot = CreateSnapshot(++documentVersion);
+					AddInLog.Log.Info($"WPF designer: opening document version={snapshot.Version}");
+					inFlightTextSent = true;
+					var state = hasLoadedOnce
+						? await control.UpdateAsync(snapshot)
+						: await control.OpenAsync(snapshot);
+					AddInLog.Log.Info($"WPF designer: document response accepted={state.Accepted}");
 
-				if (generation != loadGeneration || IsDisposed)
-					return; // a newer load (or Dispose) superseded this one while in flight
+					if (generation != loadGeneration || IsDisposed)
+						return false; // a newer load (or Dispose) superseded this one while in flight
 
-				// Baseline for Undo/Redo: the first mutation's OnDocumentChanged pushes THIS text
-				// (not the not-yet-fetched post-mutation text) onto undoStack. Taken before Show:
-				// the surface is editable as soon as it shows, and an edit made before the baseline
-				// existed was not undoable.
-				if (state.Accepted)
-				{
-					AddInLog.Log.Info("WPF designer: flushing initial document baseline");
-					lastKnownGoodXaml = FlushCurrentXaml();
-				}
+					// Baseline for Undo/Redo: the first mutation's OnDocumentChanged pushes THIS text
+					// (not the not-yet-fetched post-mutation text) onto undoStack. Taken before Show:
+					// the surface is editable as soon as it shows, and an edit made before the baseline
+					// existed was not undoable.
+					if (state.Accepted)
+					{
+						AddInLog.Log.Info("WPF designer: flushing initial document baseline");
+						var baseline = await FlushCurrentXamlAsync(client!);
+						if (generation != loadGeneration || IsDisposed)
+							return false;
+						lastKnownGoodXaml = baseline;
+					}
 
-				// OpenAsync/UpdateAsync deliberately do not render internally (see
-				// WpfSurfaceDesignerControl.Show's remarks) - resuming here without
-				// ConfigureAwait(false) means this is still the dispatcher thread, so calling
-				// Show() directly, synchronously, right here is correct and safe.
-				surfaceControl.Show(state);
-				if (!state.Accepted)
-					throw new WpfDesignerLoadException(state.Error);
-				hasLoadedOnce = true;
-				UpdateTasks(state.Diagnostics);
-				UpdateOutline(state);
-				// A Source/Design focus change can finish this asynchronous load after the user has
-				// already reselected an element.  Clearing unconditionally here races that selection
-				// and leaves the document-owned Properties pad empty even though the surface still
-				// has a valid selected adapter.  Synchronize from the committed surface instead; an
-				// initial load naturally produces an empty container because it has no selection.
-				OnSelectionChanged(surfaceControl, EventArgs.Empty);
-				lastLoadedSourceText = sourceText;
-				this.UserContent = surfaceControl;
-				AddInLog.Log.Info("WPF designer: initial document baseline ready");
+					// OpenAsync/UpdateAsync deliberately do not render internally (see
+					// WpfSurfaceDesignerControl.Show's remarks) - resuming here without
+					// ConfigureAwait(false) means this is still the dispatcher thread, so calling
+					// Show() directly, synchronously, right here is correct and safe.
+					control.Show(state, idsMoved: true);
+					if (!state.Accepted)
+						throw new WpfDesignerLoadException(state.Error);
+					hasLoadedOnce = true;
+					UpdateTasks(state.Diagnostics);
+					UpdateOutline(state);
+					// A Source/Design focus change can finish this asynchronous load after the user has
+					// already reselected an element.  Clearing unconditionally here races that selection
+					// and leaves the document-owned Properties pad empty even though the surface still
+					// has a valid selected adapter.  Synchronize from the committed surface instead; an
+					// initial load naturally produces an empty container because it has no selection.
+					OnSelectionChanged(surfaceControl, EventArgs.Empty);
+					lastLoadedSourceText = sourceText;
+					this.UserContent = surfaceControl;
+					AddInLog.Log.Info("WPF designer: initial document baseline ready");
+					// In this turn: an edit that waits for the next one must find the load finished.
+					inFlightSourceText = null;
+					return true;
+				});
 			}
 			catch (Exception e)
 			{
@@ -461,12 +479,15 @@ namespace ICSharpCode.WpfDesign.AddIn
 
 		protected override void SaveInternal(OpenedFile file, Stream stream)
 		{
-			if (wasChangedInDesigner && client != null)
+			// The save commands have waited already. Switching to the source view also comes here.
+			if (surfaceControl?.HasPendingEdits == true)
+				ICSharpCode.SharpDevelop.Workbench.PendingEdits.Finish(new IViewContent[] { this });
+			if (wasChangedInDesigner)
 			{
 				SD.AnalyticsMonitor.TrackFeature(typeof(WpfViewContent), "Save");
-				var edit = client.FlushAsync(documentVersion).GetAwaiter().GetResult();
-				var text = edit.Files.FirstOrDefault(f => f.FileName == PrimaryFile.FileName.ToString())?.Text
-					?? edit.Files.FirstOrDefault()?.Text ?? "";
+				// Every edit brings this text up to date before it counts as done, so there is nothing to ask the host for.
+				var text = missingTextError == null && lastKnownGoodXaml != null ? lastKnownGoodXaml
+					: throw new InvalidOperationException("The WPF designer does not have the text of the last change. " + missingTextError);
 				using var writer = new StreamWriter(stream, leaveOpen: true);
 				writer.Write(text);
 			}
@@ -478,6 +499,11 @@ namespace ICSharpCode.WpfDesign.AddIn
 				writer.Write(reader.ReadToEnd());
 			}
 		}
+
+		bool ICSharpCode.SharpDevelop.Workbench.IPendingEdits.HasPendingEdits => surfaceControl?.HasPendingEdits == true;
+
+		System.Threading.Tasks.Task ICSharpCode.SharpDevelop.Workbench.IPendingEdits.WhenEditsLandedAsync()
+			=> surfaceControl?.WhenEditsLandedAsync() ?? System.Threading.Tasks.Task.CompletedTask;
 
 		public static List<SDTask> DllLoadErrors = new List<SDTask>();
 		List<SDTask> tasks = new List<SDTask>();
@@ -612,25 +638,27 @@ namespace ICSharpCode.WpfDesign.AddIn
 		/// <summary>F2 uses the same <c>design/rename</c> mutation as Properties, then asks Roslyn
 		/// to rename a matching code-behind field. Keeping the dialog in the view makes the canvas
 		/// reusable by non-WPF backends, which may use a different identity or no rename at all.</summary>
-		void OnRenameRequested(object? sender, EventArgs e)
+		async void OnRenameRequested(object? sender, EventArgs e)
 		{
-			if (surfaceControl?.SelectedNode?.Name is not { Length: > 0 } oldName)
+			if (surfaceControl?.SelectedNode?.Name is not { Length: > 0 } oldName || surfaceControl.TakeSelectedElement() is not { } element)
 				return;
 			var newName = SD.MessageService.ShowInputBox("Rename", "Enter a new element name:", oldName)?.Trim();
 			if (string.IsNullOrEmpty(newName) || string.Equals(oldName, newName, StringComparison.Ordinal))
 				return;
 			try
 			{
-				var changed = surfaceControl.RenameSelectedAsync(newName).GetAwaiter().GetResult();
+				var changed = await surfaceControl.RenameAsync(element, newName);
 				if (changed == null || !changed.Accepted)
 				{
 					if (changed != null && !string.IsNullOrWhiteSpace(changed.Error))
 						SD.MessageService.ShowError(changed.Error);
 					return;
 				}
-				surfaceControl.Show(changed);
-				surfaceControl.NotifyDocumentChanged(changed);
 				WpfControlRenameSync.RenameAsync(PrimaryFile.FileName, oldName, newName).FireAndForget();
+			}
+			catch (Exception) when (IsDisposed)
+			{
+				// Closed before the host answered.
 			}
 			catch (Exception exception)
 			{
@@ -654,28 +682,37 @@ namespace ICSharpCode.WpfDesign.AddIn
 			if (result == null)
 				throw new InvalidOperationException("The WPF event handler could not be created or located: " + binding.Event.Handler);
 			// Only the entry this very double-click pushed may carry the method: a binding that was
-			// already in the XAML pushed nothing, and the top entry then belongs to an older edit.
-			if (result?.Generated is { } generated && binding.XamlChanged && undoStack.Count > 0)
+			// already in the XAML pushed nothing, and a later edit can have pushed another entry since.
+			if (result.Generated is { } generated && binding.XamlChanged && binding.EditedState is { } edited)
 			{
-				var top = undoStack.Pop();
-				undoStack.Push(top with { Companion = generated });
+				var entries = undoStack.ToArray();
+				var index = Array.FindIndex(entries, entry => ReferenceEquals(entry.Edited, edited));
+				if (index >= 0)
+				{
+					entries[index] = entries[index] with { Companion = generated };
+					undoStack.Clear();
+					foreach (var entry in entries.Reverse())
+						undoStack.Push(entry);
+				}
 			}
 		}
 
 		/// <summary>Marks the file dirty after any accepted mutation (bounds/add/delete/rename/
-		/// property edit) - <see cref="WpfSurfaceDesignerControl.DocumentChanged"/>'s only
-		/// subscriber. NOT wired off <see cref="DesignerSessionState.Version"/> comparisons: the
+		/// property edit) and takes the new text - <see cref="WpfSurfaceDesignerControl.DocumentCommitted"/>. NOT wired off <see cref="DesignerSessionState.Version"/> comparisons: the
 		/// DDP's <c>state.Version</c> is never actually bumped by a mutation RPC on this backend
 		/// (see the event's own doc comment on <c>WpfSurfaceDesignerControl</c>), so a version-diff
 		/// check silently never fires - this was a real bug, caught by
 		/// <c>SelectControl_EditingContentInPropertiesPad_UpdatesAndSavesXaml</c> asserting
 		/// <c>od.file.is-dirty</c> after a Properties-pad edit.</summary>
-		void OnDocumentChanged(object? sender, DesignerSessionState state)
+		async System.Threading.Tasks.Task OnDocumentCommittedAsync(DesignerSessionState state)
 		{
 			Console.Error.WriteLine("DIAG5 OnDocumentChanged accepted=" + state.Accepted + " file=" + PrimaryFile.FileName + " isDirtyBefore=" + PrimaryFile.IsDirty);
 			if (!state.Accepted)
 				return;
-			// Update structural UI before any persistence work. Flush can involve a child RPC and
+			// A newer source text has been handed over while the host worked. It is about to replace this document.
+			if (editGeneration != loadGeneration)
+				return;
+			// Update structural UI before any persistence work. Flush involves a child RPC and
 			// must never leave the Outline stale when a Toolbox drop already returned a new tree.
 			UpdateTasks(state.Diagnostics);
 			UpdateOutline(state);
@@ -685,16 +722,35 @@ namespace ICSharpCode.WpfDesign.AddIn
 			// before LoadInternal's own post-load flush completes.
 			if (lastKnownGoodXaml != null)
 			{
-				undoStack.Push(new UndoEntry(lastKnownGoodXaml));
+				undoStack.Push(new UndoEntry(lastKnownGoodXaml, Edited: state));
 				redoStack.Clear();
 			}
-			lastKnownGoodXaml = FlushCurrentXaml();
+			// Until the text is here the edit counts as pending, and a save waits for it.
+			missingTextError = "The design host has not returned it.";
 			wasChangedInDesigner = true;
 			this.PrimaryFile.MakeDirty();
 			// Structural mutations (notably a Toolbox Menu drop) return a fresh DDP tree.
 			// Keeping the old Outline here made the canvas and Outline disagree until a complete
 			// reload, even though the drop had already committed successfully.
 			Console.Error.WriteLine("DIAG5 after MakeDirty isDirty=" + PrimaryFile.IsDirty);
+			var generation = loadGeneration;
+			try
+			{
+				var text = await FlushCurrentXamlAsync(client!);
+				if (generation != loadGeneration || IsDisposed)
+					return;
+				lastKnownGoodXaml = text;
+				missingTextError = null;
+			}
+			catch (Exception exception) when (generation == loadGeneration && !IsDisposed)
+			{
+				missingTextError = exception.Message;
+				throw;
+			}
+			finally
+			{
+				CommandManager.InvalidateRequerySuggested();
+			}
 		}
 
 		void OnHostRecovered(object? sender, DesignerSessionState state)
@@ -705,6 +761,11 @@ namespace ICSharpCode.WpfDesign.AddIn
 				if (state.Accepted) {
 					UpdateTasks(state.Diagnostics);
 					UpdateOutline(state);
+					// The new host was opened with the text of the last edit that the old one accepted.
+					if (missingTextError != null && client.RecoveryText is { } text) {
+						lastKnownGoodXaml = text;
+						missingTextError = null;
+					}
 				}
 			});
 		}
@@ -724,14 +785,25 @@ namespace ICSharpCode.WpfDesign.AddIn
 				refusal = "The designer has taken over changes from the source. Please repeat the edit.";
 			if (refusal != null)
 				SD.StatusBar.SetMessage(refusal);
+			editGeneration = loadGeneration;
 			return refusal;
 		}
 
-		string FlushCurrentXaml()
+		/// <summary>The current text, inside a turn of the surface's queue. When the host went down after an edit it had accepted,
+		/// the recovery text has that edit.</summary>
+		async System.Threading.Tasks.Task<string> FlushCurrentXamlAsync(WpfSurfaceHostClient host)
 		{
-			var edit = client!.FlushAsync(documentVersion).GetAwaiter().GetResult();
-			return edit.Files.FirstOrDefault(f => f.FileName == PrimaryFile.FileName.ToString())?.Text
-				?? edit.Files.FirstOrDefault()?.Text ?? "";
+			try
+			{
+				var edit = await host.FlushAsync(documentVersion);
+				if ((edit.Files.FirstOrDefault(f => f.FileName == PrimaryFile.FileName.ToString()) ?? edit.Files.FirstOrDefault()) is { } file)
+					return file.Text;
+			}
+			catch (Exception exception) when (!host.IsAlive && host.RecoveryText != null)
+			{
+				AddInLog.Log.Warn("WPF designer: the host ended before it returned the text; using the recovery text. " + exception.Message);
+			}
+			return host.RecoveryText ?? throw new InvalidOperationException("The WPF design host returned no text.");
 		}
 
 		/// <summary>Restores a previously-flushed whole-document XAML text via
@@ -746,46 +818,65 @@ namespace ICSharpCode.WpfDesign.AddIn
 				Redo();
 		}
 
-			public void Undo() => commands.Execute("Undo");
-			bool UndoCore()
-			{
-				if (TakeOverFile() != null)
-					return false;
-				var entry = undoStack.Pop();
-				redoStack.Push(new UndoEntry(lastKnownGoodXaml ?? FlushCurrentXaml(), entry.Companion));
-				RestoreXaml(entry.Xaml);
-				entry.Companion?.Undo();
-				return true;
-			}
+		public void Undo() => commands.Execute("Undo");
+		public void Redo() => commands.Execute("Redo");
 
-			public void Redo() => commands.Execute("Redo");
-			bool RedoCore()
-			{
-				if (TakeOverFile() != null)
-					return false;
-				var entry = redoStack.Pop();
-				undoStack.Push(new UndoEntry(lastKnownGoodXaml ?? FlushCurrentXaml(), entry.Companion));
-				RestoreXaml(entry.Xaml);
-				entry.Companion?.Redo();
-				return true;
-			}
-
-		void RestoreXaml(string text)
+		bool StartUndoRedo(bool undo)
 		{
+			ReportUndoRedo(UndoRedoAsync(undo));
+			return true;
+		}
+
+		async void ReportUndoRedo(System.Threading.Tasks.Task step)
+		{
+			try
+			{
+				await step;
+			}
+			catch (Exception exception)
+			{
+				if (IsDisposed || exception is OperationCanceledException)
+					return;
+				AddInLog.Log.Error(exception.Message, exception);
+				SD.MessageService.ShowError(exception.Message);
+			}
+		}
+
+		System.Threading.Tasks.Task UndoRedoAsync(bool undo) => surfaceControl!.RunInTurnAsync(async () => {
+			var (from, to) = undo ? (undoStack, redoStack) : (redoStack, undoStack);
+			if (from.Count == 0 || TakeOverFile() != null)
+				return false;
+			var generation = loadGeneration;
+			var control = surfaceControl!;
+			// The step back must have the text it leaves.
+			if (missingTextError != null || lastKnownGoodXaml == null)
+				throw new InvalidOperationException("The WPF designer does not have the text of the last change. " + missingTextError);
+			var entry = from.Peek();
 			var snapshot = CreateSnapshot(++documentVersion);
 			var primary = snapshot.Files.FirstOrDefault(f => f.FileName == snapshot.PrimaryFileName);
 			if (primary != null)
-				primary.Text = text;
-			var state = surfaceControl!.UpdateAsync(snapshot).GetAwaiter().GetResult();
-			surfaceControl.Show(state);
+				primary.Text = entry.Xaml;
+			var state = await control.UpdateAsync(snapshot);
+			// A newer source text has been handed over meanwhile, and the stacks belong to it.
+			if (generation != loadGeneration)
+				return false;
+			control.Show(state, idsMoved: true);
 			if (!state.Accepted)
 				throw new WpfDesignerLoadException(state.Error);
-			lastKnownGoodXaml = text;
+			from.Pop();
+			to.Push(new UndoEntry(lastKnownGoodXaml, entry.Companion));
+			lastKnownGoodXaml = entry.Xaml;
 			wasChangedInDesigner = true;
 			UpdateTasks(state.Diagnostics);
 			UpdateOutline(state);
 			PrimaryFile.MakeDirty();
-		}
+			CommandManager.InvalidateRequerySuggested();
+			if (undo)
+				entry.Companion?.Undo();
+			else
+				entry.Companion?.Redo();
+			return true;
+		}, isEdit: true);
 
 		#region Property editor / Outline
 
@@ -821,8 +912,8 @@ namespace ICSharpCode.WpfDesign.AddIn
 			{
 				surfaceControl.SelectionChanged -= OnSelectionChanged;
 				surfaceControl.RenameRequestedByUser -= OnRenameRequested;
-				surfaceControl.DocumentChanged -= OnDocumentChanged;
 				surfaceControl.UndoRedoRequested -= OnUndoRedoRequested;
+				surfaceControl.Close();
 			}
 			if (client != null)
 				client.Recovered -= OnHostRecovered;

@@ -926,6 +926,64 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
         }
     }
 
+    /// <summary>The design host answers a moment after the edit. What the user does in that moment must still see the edit.</summary>
+    [Fact]
+    public async Task UndoDeleteSaveAndClose_RightAfterAnEdit_WaitForIt()
+    {
+        var xamlPath = Path.Combine(Path.GetDirectoryName(SampleSolutionPath)!, "MainWindow.xaml");
+        var originalXaml = await File.ReadAllTextAsync(xamlPath);
+        async Task<JsonElement> NudgeThenAsync(double dx, string next)
+        {
+            var result = await app.InvokeAsync("od.wpf-designer.nudge-then", dx, 0, next);
+            Assert.True(result.GetProperty("success").GetBoolean(), next + ": " + result);
+            Assert.True(result.GetProperty("pending").GetBoolean(), next + " did not come before the host's answer: " + result);
+            return result;
+        }
+        async Task<string> SaveAndReadAsync()
+        {
+            await app.InvokeAsync("od.file.save-all");
+            return await File.ReadAllTextAsync(xamlPath);
+        }
+        try {
+            await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, """
+            <Window x:Class="sample.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="420" Height="260">
+              <Canvas><Button x:Name="ok" Canvas.Left="20" Canvas.Top="20" Width="120" Height="40" Content="OK" /><Button x:Name="other" Canvas.Left="20" Canvas.Top="100" Width="120" Height="40" Content="Other" /></Canvas>
+            </Window>
+            """);
+            await app.InvokeAsync("od.close-all-document-views");
+            Assert.True((await app.ReopenSolutionAsync(SampleSolutionPath)).GetProperty("success").GetBoolean());
+            Assert.True((await app.InvokeAsync("od.open-file", xamlPath)).GetProperty("opened").GetBoolean());
+            JsonElement status = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => { status = await app.InvokeAsync("od.wpf-designer.status"); return status.GetProperty("active").GetBoolean() && status.GetProperty("designerLoaded").GetBoolean(); }, TimeSpan.FromSeconds(90)), status.ToString());
+            Assert.True((await app.InvokeAsync("od.wpf-designer.select", "ok")).GetProperty("success").GetBoolean());
+
+            // The very first edit: there is nothing to undo yet when Undo is asked for.
+            await NudgeThenAsync(13, "undo");
+            Assert.Contains("Canvas.Left=\"20\" Canvas.Top=\"20\"", await SaveAndReadAsync(), StringComparison.Ordinal);
+
+            await NudgeThenAsync(17, "save");
+            Assert.Contains("Canvas.Left=\"37\"", await File.ReadAllTextAsync(xamlPath), StringComparison.Ordinal);
+
+            await app.InvokeAsync("od.test.queue-dialog-answer", "save-changes", "[\"save\"]");
+            var closed = await NudgeThenAsync(5, "close");
+            Assert.True(closed.GetProperty("closed").GetBoolean(), closed.ToString());
+            Assert.Contains("Canvas.Left=\"42\"", await File.ReadAllTextAsync(xamlPath), StringComparison.Ordinal);
+
+            // Two edits: the second runs on what the first one left, and each is an undo step of its own.
+            Assert.True((await app.InvokeAsync("od.open-file", xamlPath)).GetProperty("opened").GetBoolean());
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => { status = await app.InvokeAsync("od.wpf-designer.status"); return status.GetProperty("active").GetBoolean() && status.GetProperty("designerLoaded").GetBoolean(); }, TimeSpan.FromSeconds(90)), status.ToString());
+            Assert.True((await app.InvokeAsync("od.wpf-designer.select", "ok")).GetProperty("success").GetBoolean());
+            await NudgeThenAsync(8, "delete");
+            var deleted = await SaveAndReadAsync();
+            Assert.DoesNotContain("x:Name=\"ok\"", deleted, StringComparison.Ordinal);
+            Assert.Contains("x:Name=\"other\"", deleted, StringComparison.Ordinal);
+            Assert.True((await app.InvokeAsync("od.wpf-designer.undo")).GetProperty("success").GetBoolean());
+            Assert.Contains("Canvas.Left=\"50\"", await SaveAndReadAsync(), StringComparison.Ordinal);
+            Assert.True((await app.InvokeAsync("od.wpf-designer.undo")).GetProperty("success").GetBoolean());
+            Assert.Contains("Canvas.Left=\"42\"", await SaveAndReadAsync(), StringComparison.Ordinal);
+        } finally { await app.InvokeAsync("od.close-active-view"); await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, originalXaml); }
+    }
+
     [Fact]
     public async Task PropertiesPad_TreeEditorEditsAMenusHierarchy()
     {

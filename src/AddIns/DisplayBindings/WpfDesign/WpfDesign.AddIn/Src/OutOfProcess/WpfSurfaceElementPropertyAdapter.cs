@@ -31,7 +31,11 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 	/// <summary>A double-clicked event that now names a handler. <see cref="XamlChanged"/> is true when
 	/// this double-click wrote the attribute (and so pushed a designer undo entry) and false when it
 	/// found the event already bound.</summary>
-	public sealed record WpfEventBinding(DesignerEventInfo Event, bool XamlChanged);
+	public sealed record WpfEventBinding(DesignerEventInfo Event, bool XamlChanged)
+	{
+		/// <summary>The state that the edit of the XAML led to, which tells its undo entry from those of later edits.</summary>
+		internal DesignerSessionState? EditedState { get; init; }
+	}
 
 	public sealed class WpfSurfaceElementPropertyAdapter : ICustomTypeDescriptor, IPropertyGridEventSource, IEventBindingHost, IItemsCollectionEditorHost, ITreeItemsEditorHost, IBrushEditorHost, ITransformEditorHost, IDesignFrameSource, IImageSourceCandidates
 	{
@@ -238,6 +242,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 					AddInLog.Log.Warn("WPF designer event binding rejected: " + (outcome.Error ?? "Unknown host error."));
 					return;
 				}
+				binding = binding with { EditedState = outcome.State };
 			}
 			onEventHandlerBound?.Invoke(binding);
 		}
