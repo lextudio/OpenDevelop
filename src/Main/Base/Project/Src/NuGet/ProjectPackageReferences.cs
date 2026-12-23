@@ -105,8 +105,10 @@ namespace ICSharpCode.SharpDevelop.NuGet
 
 		public static ProjectItemElement? Find(MSBuildBasedProject project, string packageId)
 		{
-			return project.MSBuildProjectFile.Items
-				.FirstOrDefault(item => IsPackageReference(item) && string.Equals(item.Include, packageId, StringComparison.OrdinalIgnoreCase));
+			lock (project.SyncRoot) {
+				return project.MSBuildProjectFile.Items
+					.FirstOrDefault(item => IsPackageReference(item) && string.Equals(item.Include, packageId, StringComparison.OrdinalIgnoreCase));
+			}
 		}
 
 		/// <summary>

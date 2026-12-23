@@ -56,11 +56,13 @@ namespace ICSharpCode.PackageManagement
 		/// <summary>The ids of the packages <paramref name="project"/> itself references (ignoring case).</summary>
 		public static HashSet<string> ReferencedBy(MSBuildBasedProject project)
 		{
-			return new HashSet<string>(
-				project.MSBuildProjectFile.Items
-					.Where(i => string.Equals(i.ItemType, "PackageReference", StringComparison.OrdinalIgnoreCase))
-					.Select(i => i.Include),
-				StringComparer.OrdinalIgnoreCase);
+			lock (project.SyncRoot) {
+				return new HashSet<string>(
+					project.MSBuildProjectFile.Items
+						.Where(i => string.Equals(i.ItemType, "PackageReference", StringComparison.OrdinalIgnoreCase))
+						.Select(i => i.Include),
+					StringComparer.OrdinalIgnoreCase);
+			}
 		}
 
 		// MSBuild metadata names are case-insensitive but EvaluatedProjectItem.Metadata compares ordinally.
