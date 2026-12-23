@@ -112,6 +112,7 @@ namespace OpenDevelop.Terminal
 		readonly List<TerminalGroup> groups = new List<TerminalGroup>();
 		readonly Border host = new Border();
 		readonly TerminalFindBar findBar;
+		public TerminalKeyBar KeyBar { get; }
 		TerminalPane activePane;
 		string lastLabels = "";
 
@@ -141,6 +142,9 @@ namespace OpenDevelop.Terminal
 			findBar = new TerminalFindBar(() => View, HideFind);
 			DockPanel.SetDock(findBar, Dock.Top);
 			panel.Children.Add(findBar);
+			KeyBar = new TerminalKeyBar(() => View);
+			DockPanel.SetDock(KeyBar, Dock.Bottom);
+			panel.Children.Add(KeyBar);
 			panel.Children.Add(host);
 			Control = panel;
 		}
@@ -220,7 +224,7 @@ namespace OpenDevelop.Terminal
 					groups.Remove(group);
 				throw;
 			}
-			var view = new TerminalView();
+			var view = new TerminalView { TakeLatchedModifiers = KeyBar.TakeLatched };
 			var pane = new TerminalPane { Session = session, View = view, Group = group, CustomName = title, SessionKey = sessionKey };
 			view.Session = session;
 			view.GotKeyboardFocus += (_, _) => SetActive(pane);

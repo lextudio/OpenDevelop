@@ -789,18 +789,49 @@ namespace OpenDevelop.Terminal
 		protected override void OnTextInput(TextCompositionEventArgs e)
 		{
 			base.OnTextInput(e);
-			if (session != null && !string.IsNullOrEmpty(e.Text)) {
-				session.ScrollToBottom();
-				ClearSelection();
-				session.Send(e.Text);
+			if (TypeText(e.Text))
 				e.Handled = true;
-			}
 		}
+
+		char pendingSurrogate;
+
+		/// <summary>The key row's waiting Ctrl and Alt, for the key that is pressed now; null without a key row.</summary>
+		public Func<ModifierKeys> TakeLatchedModifiers { get; set; }
+
+		/// <summary>Sends typed text to the program. False when there is none to send.</summary>
+		public bool TypeText(string text)
+		{
+			if (session == null || string.IsNullOrEmpty(text))
+				return false;
+			// On-screen keyboards type an emoji as two events; half of it cannot be sent.
+			if (pendingSurrogate != 0) {
+				text = pendingSurrogate + text;
+				pendingSurrogate = '\0';
+			}
+			if (char.IsHighSurrogate(text[^1])) {
+				pendingSurrogate = text[^1];
+				text = text[..^1];
+				if (text.Length == 0)
+					return true;
+			}
+			session.ScrollToBottom();
+			ClearSelection();
+			session.Send(TerminalKeyBar.Apply(TakeLatchedModifiers?.Invoke() ?? ModifierKeys.None, text));
+			return true;
+		}
+
+		/// <summary>The text on the screen.</summary>
+		public string ScreenText => snapshot?.GetText() ?? "";
+
+		protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() => new TerminalAutomationPeer(this);
 
 		protected override void OnKeyDown(KeyEventArgs e)
 		{
 			base.OnKeyDown(e);
-			if (HandleKey(e.Key == Key.System ? e.SystemKey : e.Key, Keyboard.Modifiers))
+			var key = e.Key == Key.System ? e.SystemKey : e.Key;
+			// A key without a character (Enter, Backspace); a character takes the waiting modifiers when its text arrives.
+			var latched = TerminalKeys.TryMap(key, out _, out _, out bool isText) && !isText ? TakeLatchedModifiers?.Invoke() ?? ModifierKeys.None : ModifierKeys.None;
+			if (HandleKey(key, Keyboard.Modifiers | latched))
 				e.Handled = true;
 		}
 

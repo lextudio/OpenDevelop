@@ -45,6 +45,15 @@ available. Whoever starts the IDE there registers a starter in `SD.Services`; it
 (`TerminalLaunchRequest.Starter`), for a program that something else runs, such as a debug adapter; it need not be a process, so `ProcessId` may be null.
 `TerminalSessionTests` covers this with a program that is not a process.
 
+### On-screen keyboards
+
+- OpenAvalon opens the keyboard of a phone or tablet for a text box, and for an element whose automation peer has a text and a value that is not
+  read-only. `TerminalAutomationPeer` is that for `TerminalView`; screen readers get the text on the screen through it too.
+- The keyboard types through `OnTextInput`, one UTF-16 unit at a time, so `TypeText` joins the halves of an emoji. (Android's own shell, mksh, drops
+  emoji at its prompt; other programs show them.) An input method such as pinyin sends the text once it is chosen.
+- `TerminalKeyBar` has the keys such a keyboard lacks. It is shown on Android and iOS only. Ctrl and Alt wait for the next key, from the row or the
+  keyboard. Its keys must not take the focus: the keyboard would close. `od.terminal.key-bar` drives it on every platform.
+
 ### Build vs. reuse
 
 Decision: do not write a VT emulator, and do not write a PTY layer.

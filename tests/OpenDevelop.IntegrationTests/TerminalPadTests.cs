@@ -633,6 +633,45 @@ public sealed class TerminalPadTests
 	}
 
 	[Fact]
+	public async Task TerminalPad_TakesTheKeyRowOfPhonesAndTablets()
+	{
+		await ShowPadAsync();
+		Assert.True((await app.InvokeAsync("od.terminal.new", "/bin/sh")).GetProperty("success").GetBoolean());
+		var bar = await app.InvokeAsync("od.terminal.key-bar");
+		Assert.False(bar.GetProperty("visible").GetBoolean()); // not on a desktop
+		Assert.Equal("None", bar.GetProperty("latched").GetString());
+
+		// An emoji comes as two events; the shell must get one character.
+		await app.InvokeAsync("od.terminal.key-bar", "", "echo got-\ud83d\udc4d");
+		Assert.True((await app.InvokeAsync("od.terminal.key", "Enter")).GetProperty("handled").GetBoolean());
+		await WaitForLineAsync("got-\ud83d\udc4d");
+
+		// Ctrl waits for the next character of the keyboard, once.
+		await app.InvokeAsync("od.terminal.key-bar", "", "sleep 100");
+		await app.InvokeAsync("od.terminal.key", "Enter");
+		await Task.Delay(500);
+		Assert.Equal("Control", (await app.InvokeAsync("od.terminal.key-bar", "LeftCtrl")).GetProperty("latched").GetString());
+		Assert.Equal("None", (await app.InvokeAsync("od.terminal.key-bar", "", "c")).GetProperty("latched").GetString());
+		await app.InvokeAsync("od.terminal.key-bar", "", "echo code $?");
+		await app.InvokeAsync("od.terminal.key", "Enter");
+		await WaitForLineAsync("code 130");
+
+		// A second tap takes Ctrl back; the arrows go to the program.
+		await app.InvokeAsync("od.terminal.key-bar", "LeftCtrl");
+		Assert.Equal("None", (await app.InvokeAsync("od.terminal.key-bar", "LeftCtrl")).GetProperty("latched").GetString());
+		await app.InvokeAsync("od.terminal.key-bar", "", "cat -v");
+		await app.InvokeAsync("od.terminal.key", "Enter");
+		await Task.Delay(500);
+		foreach (var key in new[] { "Up", "Escape", "Left" })
+			await app.InvokeAsync("od.terminal.key-bar", key);
+		await app.InvokeAsync("od.terminal.key", "Enter");
+		await WaitForAsync("^[[A^[^[[D");
+		await app.InvokeAsync("od.terminal.key-bar", "LeftCtrl");
+		await app.InvokeAsync("od.terminal.key-bar", "", "c");
+		Assert.False((await app.InvokeAsync("od.terminal.key-bar", "F5")).GetProperty("success").GetBoolean());
+	}
+
+	[Fact]
 	public async Task TerminalPad_FindsTextInTheScrollback()
 	{
 		await ShowPadAsync();

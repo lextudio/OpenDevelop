@@ -197,6 +197,19 @@ namespace OpenDevelop.Terminal
 			return JsonSerializer.Serialize(new { success = true, handled = pad.View?.HandleKey(parsed, mods) ?? false });
 		}
 
+		[DevFlowAction("od.terminal.key-bar", Description = "The row of keys for on-screen keyboards (shown on phones and tablets only, usable here everywhere): taps the key with that WPF Key name (Escape, LeftCtrl, Left...; empty taps none), then types text as the keyboard would; returns whether the row is shown and which modifiers wait for the next key")]
+		public static string PressKeyBar(string key = "", string text = "")
+		{
+			var pad = Pad();
+			if (pad?.View == null)
+				return JsonSerializer.Serialize(new { success = false, error = "No active terminal" });
+			if (!string.IsNullOrEmpty(key) && !(Enum.TryParse<System.Windows.Input.Key>(key, true, out var parsed) && pad.KeyBar.Press(parsed)))
+				return JsonSerializer.Serialize(new { success = false, error = "Not in the row: " + key });
+			foreach (char c in text) // one event for each UTF-16 unit, as OpenAvalon sends an on-screen keyboard's text
+				pad.View.TypeText(c.ToString());
+			return JsonSerializer.Serialize(new { success = true, visible = pad.KeyBar.IsVisible, latched = pad.KeyBar.Latched.ToString() });
+		}
+
 		[DevFlowAction("od.terminal.scroll", Description = "Scroll the active terminal's viewport by lines (negative = back into the scrollback, positive = towards the prompt); scrolling to the bottom happens on any key")]
 		public static string Scroll(int lines)
 		{
