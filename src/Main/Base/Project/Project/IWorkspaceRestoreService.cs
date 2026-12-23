@@ -1,5 +1,8 @@
 // Copyright (c) 2026 LeXtudio. MIT-licensed (see repository root LICENSE).
 
+using System.Threading;
+using System.Threading.Tasks;
+
 namespace ICSharpCode.SharpDevelop.Project
 {
 	/// <summary>Restores the packages of the open solution's projects in the background.</summary>
@@ -7,5 +10,11 @@ namespace ICSharpCode.SharpDevelop.Project
 	{
 		/// <summary>Queues a restore of the project; nothing happens in a workspace that is not trusted to build.</summary>
 		void RestoreProject(IProject project);
+
+		/// <summary>
+		/// Completes when no restore is running or queued. A build in a process of its own, for another runtime identifier, waits
+		/// for this: both write project.assets.json, and a restore that ends in between makes the build fail with NETSDK1047.
+		/// </summary>
+		Task WaitForRestoreAsync(CancellationToken cancellationToken);
 	}
 }

@@ -304,8 +304,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				return results;
 
 			try {
-				foreach (var path in RunResolveReferences(baseProject.FileName.ToString(), InnerBuildTargetFramework(baseProject), logErrorsToOutputPad,
-				             DotNetSdkService.ResolveSdkForProject(baseProject), configurationArguments: DesignTimeArguments(baseProject))) {
+				foreach (var path in RunResolveReferences(baseProject, InnerBuildTargetFramework(baseProject), recordTargetFramework: null)) {
 					// Include is the assembly's simple name, matching what a hand-written
 					// <Reference Include="..."/> would carry; the resolved path goes in HintPath,
 					// which is what RoslynWorkspaceHelper.GetMetadataReferences reads.
@@ -512,8 +511,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				return Array.Empty<string>();
 			var file = project.FileName.ToString();
 			try {
-				return RunResolveReferences(file, targetFramework, logErrorsToOutputPad: false, DotNetSdkService.ResolveSdkForProject(project),
-					recordTargetFramework: targetFramework, configurationArguments: DesignTimeArguments(project)).ToArray();
+				return RunResolveReferences(project, targetFramework, recordTargetFramework: targetFramework).ToArray();
 			} catch (Exception ex) {
 				LoggingService.Warn("Reference resolution failed for " + file + " (" + targetFramework + "): " + ex.Message);
 			}
@@ -522,9 +520,34 @@ namespace ICSharpCode.SharpDevelop.Project
 
 		/// <param name="recordTargetFramework">The slice the resolved analyzers are recorded for: null when the
 		/// caller asked for the project as a whole (whatever inner TFM <paramref name="targetFramework"/> pins).</param>
-		static IEnumerable<string> RunResolveReferences(string projectFileName, string targetFramework, bool logErrorsToOutputPad, DotNetSdkService.SdkChoice sdk = null,
-			string recordTargetFramework = null, IReadOnlyList<string> configurationArguments = null)
+		static IEnumerable<string> RunResolveReferences(MSBuildBasedProject project, string targetFramework, string recordTargetFramework)
 		{
+			string file = project.FileName.ToString();
+			string framework = targetFramework ?? project.GetEvaluatedProperty("TargetFramework");
+			var sdk = DotNetSdkService.ResolveSdkForProject(project);
+			var arguments = DesignTimeArguments(project);
+			bool workload = WorkloadEvaluation.AppliesTo(project, framework);
+			var references = RunResolveReferences(file, targetFramework, sdk, recordTargetFramework, arguments, workload, null, out bool notRestoredForRuntime);
+			// A build for an iOS device restores for ios-arm64 only, while the project's default is the simulator. Resolving for
+			// what was restored gives the same references; without it the project has none until something restores it again.
+			if (notRestoredForRuntime && WorkloadEvaluation.IsWorkloadFramework(framework)
+			    && WorkloadEvaluation.RestoredRuntimeIdentifier(AssetsFile(project), framework) is { } runtimeIdentifier) {
+				LoggingService.Info("Resolving the references of " + file + " for " + runtimeIdentifier + ", which it was restored for.");
+				references = RunResolveReferences(file, targetFramework, sdk, recordTargetFramework, arguments, workload, runtimeIdentifier, out notRestoredForRuntime);
+				// A restore has written the default back in between.
+				if (notRestoredForRuntime)
+					references = RunResolveReferences(file, targetFramework, sdk, recordTargetFramework, arguments, workload, null, out _);
+			}
+			return references;
+		}
+
+		static string AssetsFile(MSBuildBasedProject project)
+			=> project.GetEvaluatedProperty("ProjectAssetsFile") is { Length: > 0 } file ? Path.Combine(project.Directory.ToString(), file) : null;
+
+		static IEnumerable<string> RunResolveReferences(string projectFileName, string targetFramework, DotNetSdkService.SdkChoice sdk,
+			string recordTargetFramework, IReadOnlyList<string> configurationArguments, bool workload, string runtimeIdentifier, out bool notRestoredForRuntime)
+		{
+			notRestoredForRuntime = false;
 			if (!WorkspaceTrust.IsAllowed(TrustCapability.ExecuteBuild))
 				return Array.Empty<string>();
 			var psi = CreateDotnetChildStartInfo(sdk);
@@ -536,7 +559,9 @@ namespace ICSharpCode.SharpDevelop.Project
 			psi.ArgumentList.Add("-t:ResolveReferences");
 			if (!string.IsNullOrEmpty(targetFramework))
 				psi.ArgumentList.Add("-p:TargetFramework=" + targetFramework);
-			foreach (var argument in configurationArguments ?? Array.Empty<string>())
+			if (!string.IsNullOrEmpty(runtimeIdentifier))
+				psi.ArgumentList.Add("-p:RuntimeIdentifier=" + runtimeIdentifier);
+			foreach (var argument in configurationArguments)
 				psi.ArgumentList.Add(argument);
 			// -getItem makes MSBuild print the requested item list as JSON on stdout and suppresses
 			// normal build output, so no log parsing is involved.
@@ -545,6 +570,10 @@ namespace ICSharpCode.SharpDevelop.Project
 			// ResolveTargetingPackAssets); evaluation never has them. Recorded for the language service.
 			if (ResolvedAnalyzerPaths.Enabled)
 				psi.ArgumentList.Add("-getItem:Analyzer");
+			if (workload) {
+				psi.ArgumentList.Add("-getItem:" + string.Join(",", WorkloadEvaluation.ItemTypes));
+				psi.ArgumentList.Add("-getProperty:" + string.Join(",", WorkloadEvaluation.PropertyNames));
+			}
 			MakeEphemeral(psi);
 
 			using var process = Process.Start(psi);
@@ -590,6 +619,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			string stdout = stdoutTask.Result;
 			string stderr = stderrTask.Result;
 			if (process.ExitCode != 0) {
+				notRestoredForRuntime = stdout.Contains("NETSDK1047", StringComparison.Ordinal) || stderr.Contains("NETSDK1047", StringComparison.Ordinal);
 				// A project that has never been restored legitimately fails here. Warn rather than
 				// throw, and keep the message in the log where a "why are there no references"
 				// investigation will find it.
@@ -599,8 +629,11 @@ namespace ICSharpCode.SharpDevelop.Project
 				return Array.Empty<string>();
 			}
 			ReferenceResolutionDiagnostics.Succeeded(projectFileName);
+			WorkloadEvaluation.Record(projectFileName, recordTargetFramework, workload ? WorkloadEvaluation.Parse(stdout) : null);
 			ResolvedAnalyzerPaths.Record(projectFileName, recordTargetFramework, MSBuildGetItemOutput.ParseItemIdentities(stdout, "Analyzer"));
-			return MSBuildGetItemOutput.ParseItemIdentities(stdout, "ReferencePath");
+			// Android's resource assembly comes relative to the project.
+			string directory = Path.GetDirectoryName(projectFileName);
+			return MSBuildGetItemOutput.ParseItemIdentities(stdout, "ReferencePath").Select(path => Path.GetFullPath(path, directory)).ToArray();
 		}
 
 		static string FirstLine(string text)

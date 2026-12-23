@@ -57,7 +57,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			service = new RemoteLanguageService(protocol, async (document, token) => {
 				var project = projectService.FindProjectContainingFile(FileName.Create(document.FileName));
 				if (project != null)
-					foreach (var snapshot in LanguageServiceProjectSnapshotFactory.FromProjectAllTargetFrameworks(project))
+					// The class browser asks on the UI thread, and resolving references waits for a dotnet process.
+					foreach (var snapshot in await Task.Run(() => LanguageServiceProjectSnapshotFactory.FromProjectAllTargetFrameworks(project).ToArray(), token))
 						await ((RemoteLanguageService)service).LoadProjectAsync(snapshot, token);
 			});
 			registration = registry.RegisterExtension(".cs", service);

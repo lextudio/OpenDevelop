@@ -30,6 +30,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		readonly IWorkspaceTrustService workspaceTrust;
 		CancellationTokenSource restoreCancellation;
 		long generation;
+		volatile Task lastRestore = Task.CompletedTask;
 		bool disposed;
 
 		public BackgroundWorkspaceRestoreService()
@@ -78,7 +79,19 @@ namespace ICSharpCode.SharpDevelop.Project
 			var cancellation = new CancellationTokenSource();
 			restoreCancellation = cancellation;
 			long requestGeneration = ++generation;
-			RestoreAsync(solution, project, automatic, requestGeneration, cancellation).FireAndForget();
+			// Requests replace each other and run one at a time, so the last one ends after those before it.
+			var restore = RestoreAsync(solution, project, automatic, requestGeneration, cancellation);
+			lastRestore = Task.WhenAll(lastRestore, restore);
+			restore.FireAndForget();
+		}
+
+		public async Task WaitForRestoreAsync(CancellationToken cancellationToken)
+		{
+			Task current;
+			do {
+				current = lastRestore;
+				await current.WaitAsync(cancellationToken).ConfigureAwait(false);
+			} while (current != lastRestore);
 		}
 
 		void CancelRestore()

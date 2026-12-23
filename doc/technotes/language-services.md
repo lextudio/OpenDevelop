@@ -279,6 +279,17 @@ diagnostic actions. They must not be migrated by exposing Roslyn symbols through
 This section describes current wiring. The steady state below remains the target, not a claim that
 all callers have already migrated.
 
+## iOS, Android, Mac and MAUI projects
+
+The IDE's own evaluation runs without the workload resolver, so it never imports the platform
+SDK's props: no `UIKit` or `Android.App` implicit usings, no `__IOS__`. The dotnet process that resolves the references has them and
+reports `Using`, the symbols, `NoWarn` and the platform versions in the same run (`WorkloadEvaluation`), and the snapshot prefers them.
+These projects are resolved one by one, not in the batch. The reference cache keeps the values and also depends on the installed packs.
+
+- A build for an iOS device restores for `ios-arm64` only; resolving for the default, the simulator, then fails with NETSDK1047. The
+  engine resolves again for the runtime identifier that `project.assets.json` has.
+- Android's `Resource` class is a generated file (`GeneratedFileNames`); its resource assembly comes from the resolution.
+
 ## Analyzers in the Roslyn Backend: StyleCop.Analyzers
 
 OpenDevelop has no StyleCop feature of its own, and does not pursue one. The old `src/AddIns/Analysis/SourceAnalysis` add-in

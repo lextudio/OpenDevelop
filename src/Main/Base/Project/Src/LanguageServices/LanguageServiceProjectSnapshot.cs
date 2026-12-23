@@ -65,6 +65,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
             var misses = projects
                 .OfType<MSBuildBasedProject>()
                 .Where(project => GetTargetFrameworks(project).Count <= 1)
+                // These are asked for more than references, one by one (WorkloadEvaluation).
+                .Where(project => !WorkloadEvaluation.AppliesTo(project, null))
                 .Where(project => ReferenceResolutionCache.Fingerprint(project) is not { } fingerprint
                                   || ReferenceResolutionCache.Peek(project, fingerprint) is null)
                 .ToList();
@@ -285,8 +287,13 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 || Xaml.XamlFrameworkDetector.DetectProjectFile(projectFileName).Kind == Xaml.XamlFrameworkKind.WinUI);
 
             var evaluatedItems = msbuildProject?.GetEvaluatedProjectItems().ToLookup(item => item.ItemType, StringComparer.OrdinalIgnoreCase);
-            var implicitDefines = msbuildProject is null ? Array.Empty<string>() : ImplicitDefineConstants.Get(msbuildProject.GetEvaluatedProperty,
-                type => evaluatedItems![type].Select(item => (item.EvaluatedInclude, (Func<string, string?>)item.GetMetadata)));
+            Func<string, string?> platformProperty = name => msbuildProject?.GetEvaluatedProperty(name);
+            Func<string, IEnumerable<(string Include, Func<string, string?> Metadata)>> platformItems = type => evaluatedItems is null
+                ? Enumerable.Empty<(string, Func<string, string?>)>() : evaluatedItems[type].Select(item => (item.EvaluatedInclude, (Func<string, string?>)item.GetMetadata));
+            // Recorded by the reference resolution above.
+            if (WorkloadEvaluation.TryGet(projectFileName, null) is { } workload)
+                (platformProperty, platformItems) = (workload.Over(platformProperty), workload.Over(platformItems));
+            var implicitDefines = msbuildProject is null ? Array.Empty<string>() : ImplicitDefineConstants.Get(platformProperty, platformItems);
 
             return new LanguageServiceProjectSnapshot(
                 projectFileName,
@@ -294,7 +301,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 documents,
                 references,
                 projectReferences,
-                SplitProperty(msbuildProject?.GetEvaluatedProperty("DefineConstants")).Union(implicitDefines).ToArray(),
+                SplitProperty(platformProperty("DefineConstants")).Union(implicitDefines).ToArray(),
                 NullIfEmpty(msbuildProject?.GetEvaluatedProperty("LangVersion")),
                 NullIfEmpty(msbuildProject?.GetEvaluatedProperty("Nullable")),
                 NullIfEmpty(targetFramework),
@@ -310,22 +317,19 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                     msbuildProject.GetEvaluatedProjectItems().Where(item => string.Equals(item.ItemType, "Import", StringComparison.OrdinalIgnoreCase)).Select(item => item.EvaluatedInclude), implicitDefines),
                 IntermediateAssemblyFileName = msbuildProject is null ? null : IntermediateAssembly(projectFileName, msbuildProject.GetEvaluatedProperty),
                 OutputType = msbuildProject?.GetEvaluatedProperty("OutputType"),
-                NoWarn = msbuildProject?.GetEvaluatedProperty("NoWarn"),
+                NoWarn = platformProperty("NoWarn"),
                 WarningsAsErrors = msbuildProject?.GetEvaluatedProperty("WarningsAsErrors"),
                 WarningsNotAsErrors = msbuildProject?.GetEvaluatedProperty("WarningsNotAsErrors"),
                 TreatWarningsAsErrors = string.Equals(msbuildProject?.GetEvaluatedProperty("TreatWarningsAsErrors"), "true", StringComparison.OrdinalIgnoreCase),
-                GlobalUsings = msbuildProject is null ? Array.Empty<string>()
-                    : GlobalUsingDirectives(msbuildProject.GetEvaluatedProjectItems()
-                        .Where(item => string.Equals(item.ItemType, "Using", StringComparison.OrdinalIgnoreCase))
-                        .Select(item => (item.EvaluatedInclude, item.GetMetadata("Alias"), item.GetMetadata("Static")))),
+                GlobalUsings = GlobalUsingDirectives(platformItems("Using").Select(item => (item.Include, item.Metadata("Alias"), item.Metadata("Static")))),
                 GeneratedFileNames = msbuildProject is null || usesXamlSourceGenerator
                     ? Array.Empty<string>()
-                    : XamlGeneratedFileNames(project.Directory.ToString(), msbuildProject.GetEvaluatedProperty("IntermediateOutputPath"), language,
+                    : AndroidResourceFile(projectFileName, msbuildProject.GetEvaluatedProperty).Concat(XamlGeneratedFileNames(project.Directory.ToString(), msbuildProject.GetEvaluatedProperty("IntermediateOutputPath"), language,
                         msbuildProject.GetEvaluatedProjectItems()
                             .Where(item => string.Equals(item.ItemType, "ApplicationDefinition", StringComparison.OrdinalIgnoreCase)
                                 || string.Equals(item.ItemType, "Page", StringComparison.OrdinalIgnoreCase))
                             .Select(item => item.EvaluatedInclude),
-                        winUI),
+                        winUI)).ToArray(),
             };
         }
 
@@ -444,6 +448,13 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
             => property("IntermediateOutputPath") is { } output && !string.IsNullOrWhiteSpace(output)
                 ? ResolveFullPath(Path.GetDirectoryName(projectFileName)!, Path.Combine(output.Trim().Replace('\\', Path.DirectorySeparatorChar), fileName)) : null;
 
+        // .NET for Android writes the project's Resource class, which refers to the resource assembly, before it compiles. The file
+        // need not exist yet.
+        static IEnumerable<string> AndroidResourceFile(string projectFileName, Func<string, string?> property)
+            => string.Equals(property("TargetPlatformIdentifier")?.Trim(), "android", StringComparison.OrdinalIgnoreCase)
+                && IntermediateFile(projectFileName, property, "__Microsoft.Android.Resource.Designer.cs") is { } path
+                ? new[] { path } : Array.Empty<string>();
+
         /// <summary>The compiler features of the evaluated project, as the Csc task passes them.</summary>
         public static IReadOnlyDictionary<string, string> CompilerFeatures(Func<string, string?>? property)
         {
@@ -552,11 +563,13 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .ToArray();
 
-                var globalUsings = GlobalUsingDirectives(evaluated.GetItems("Using")
-                    .Select(item => (item.EvaluatedInclude, (string?)item.GetMetadataValue("Alias"), (string?)item.GetMetadataValue("Static"))));
-
-                var implicitDefines = ImplicitDefineConstants.Get(evaluated.GetPropertyValue,
-                    type => evaluated.GetItems(type).Select(item => (item.EvaluatedInclude, (Func<string, string?>)item.GetMetadataValue)));
+                Func<string, string?> platformProperty = evaluated.GetPropertyValue;
+                Func<string, IEnumerable<(string Include, Func<string, string?> Metadata)>> platformItems =
+                    type => evaluated.GetItems(type).Select(item => (item.EvaluatedInclude, (Func<string, string?>)item.GetMetadataValue));
+                if (WorkloadEvaluation.TryGet(projectFileName, targetFramework) is { } workload)
+                    (platformProperty, platformItems) = (workload.Over(platformProperty), workload.Over(platformItems));
+                var globalUsings = GlobalUsingDirectives(platformItems("Using").Select(item => (item.Include, item.Metadata("Alias"), item.Metadata("Static"))));
+                var implicitDefines = ImplicitDefineConstants.Get(platformProperty, platformItems);
 
                 var snapshot = new LanguageServiceProjectSnapshot(
                     projectFileName,
@@ -564,7 +577,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                     documents,
                     references,
                     projectReferences,
-                    SplitProperty(evaluated.GetPropertyValue("DefineConstants")).Union(implicitDefines).ToArray(),
+                    SplitProperty(platformProperty("DefineConstants")).Union(implicitDefines).ToArray(),
                     NullIfEmpty(evaluated.GetPropertyValue("LangVersion")),
                     NullIfEmpty(evaluated.GetPropertyValue("Nullable")),
                     targetFramework,
@@ -578,16 +591,16 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                     VisualBasicOptions = VisualBasicOptions(language, evaluated.GetPropertyValue, evaluated.GetItems("Import").Select(item => item.EvaluatedInclude), implicitDefines),
                     IntermediateAssemblyFileName = IntermediateAssembly(projectFileName, evaluated.GetPropertyValue),
                     OutputType = evaluated.GetPropertyValue("OutputType"),
-                    NoWarn = evaluated.GetPropertyValue("NoWarn"),
+                    NoWarn = platformProperty("NoWarn"),
                     WarningsAsErrors = evaluated.GetPropertyValue("WarningsAsErrors"),
                     WarningsNotAsErrors = evaluated.GetPropertyValue("WarningsNotAsErrors"),
                     TreatWarningsAsErrors = string.Equals(evaluated.GetPropertyValue("TreatWarningsAsErrors"), "true", StringComparison.OrdinalIgnoreCase),
                     GlobalUsings = globalUsings,
                     GeneratedFileNames = UsesXamlSourceGenerator(evaluated.GetPropertyValue(XamlSourceGeneratorProperty))
                         ? Array.Empty<string>()
-                        : XamlGeneratedFileNames(projectDirectory, evaluated.GetPropertyValue("IntermediateOutputPath"), language,
+                        : AndroidResourceFile(projectFileName, evaluated.GetPropertyValue).Concat(XamlGeneratedFileNames(projectDirectory, evaluated.GetPropertyValue("IntermediateOutputPath"), language,
                             evaluated.GetItems("ApplicationDefinition").Concat(evaluated.GetItems("Page")).Select(item => item.EvaluatedInclude),
-                            IsTrue(evaluated.GetPropertyValue("UseWinUI"))),
+                            IsTrue(evaluated.GetPropertyValue("UseWinUI")))).ToArray(),
                 };
 
                 if (sliceResolved)
@@ -752,6 +765,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 // Null in an entry written before analyzers were recorded: resolve again rather than
                 // serve references whose source generators would be missing.
                 public string[]? AnalyzerPaths { get; set; }
+                public WorkloadEvaluation? Workload { get; set; }
             }
 
             public static string? Fingerprint(MSBuildBasedProject project)
@@ -776,6 +790,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                     // v2 stores the complete resolved list, including SDK analyzers; older entries
                     // were filtered before being cached and cannot satisfy the new option.
                     text.Append(ResolvedAnalyzerPaths.Enabled ? "v2|" : "v2-noanalyzers|").Append(WorkspaceTrust.FingerprintToken()).Append('|').Append(sdk?.Sdk?.DotnetExecutablePath ?? string.Empty).Append('|').Append(sdk?.Version ?? string.Empty).Append('\n');
+                    // The IDE's evaluation does not read the workloads' files, so an installed or updated one shows only here.
+                    // "workload1": entries from before the workload's evaluation was recorded have no platform usings.
+                    if (WorkloadEvaluation.AppliesTo(project, null))
+                        text.Append("workload1|").Append(InstalledPacks(sdk?.Sdk?.DotnetExecutablePath)).Append('\n');
                     // Project references resolve to the output folder of the configuration they build with.
                     text.Append(project.ActiveConfiguration).Append('|');
                     if (project.ParentSolution is { } solution)
@@ -801,6 +819,14 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                         $"LanguageServiceProjectSnapshot: cannot fingerprint '{project.FileName}', resolving references without the cache. {ex.Message}");
                     return null;
                 }
+            }
+
+            static string InstalledPacks(string? dotnet)
+            {
+                var packs = dotnet is null ? null : Path.Combine(Path.GetDirectoryName(dotnet)!, "packs");
+                return packs is null || !Directory.Exists(packs) ? string.Empty
+                    : string.Join(";", Directory.GetDirectories(packs).SelectMany(Directory.GetDirectories)
+                        .Select(path => Path.GetRelativePath(packs, path)).OrderBy(path => path, StringComparer.Ordinal));
             }
 
             /// <summary>Like <see cref="TryLoad"/>, without counting a hit or a miss.</summary>
@@ -832,6 +858,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                         {
                             System.Threading.Interlocked.Increment(ref Hits);
                             ResolvedAnalyzerPaths.Record(project.FileName.ToString(), entry.AnalyzerPaths);
+                            WorkloadEvaluation.Record(project.FileName.ToString(), null, entry.Workload);
                             return entry.ReferencePaths;
                         }
                     }
@@ -867,6 +894,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                         Fingerprint = fingerprint,
                         ReferencePaths = referencePaths,
                         AnalyzerPaths = analyzers.ToArray(),
+                        Workload = WorkloadEvaluation.TryGet(project.FileName.ToString(), null),
                     }));
                     File.Move(temporary, path, overwrite: true);
                 }
