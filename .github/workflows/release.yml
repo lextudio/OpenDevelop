@@ -86,6 +86,9 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      # Users restore a new WPF project from nuget.org, not from this repository's package feed.
+      - name: nuget.org has the OpenAvalon version of the WPF template
+        run: bash .github/ci/template-version-published.sh
       - name: The tag is a release version, on master, with a release-grade CI run, and not released yet
         if: github.event_name == 'push'
         shell: bash

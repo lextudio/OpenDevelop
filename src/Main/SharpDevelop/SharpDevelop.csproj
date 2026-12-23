@@ -143,12 +143,16 @@
          in ICSharpCode.Core.Presentation/PresentationResourceService.cs, which
          resolves icons via pack: URIs from Resources/VS2026/*.png -->
   </ItemGroup>
-  <!-- A new WPF project gets the OpenAvalon that this IDE is built with. -->
+  <PropertyGroup>
+    <!-- The OpenAvalon of a new WPF project: the newest one on nuget.org, where users restore from. Move it when a newer one
+         is published there. The IDE's own version (global.json) may be ahead of nuget.org, so it does not serve here.
+         release.yml checks this version with .github/ci/template-version-published.sh. -->
+    <OpenAvalonTemplateVersion>12.0.0-preview.210</OpenAvalonTemplateVersion>
+  </PropertyGroup>
   <Target Name="PlaceOpenAvalonTemplate" BeforeTargets="AssignTargetPaths">
-    <Error Condition="'$(OpenAvalonSdkVersion)' == ''" Text="OpenAvalon.Sdk did not say its version; the template for WPF applications needs it." />
     <PropertyGroup>
       <_OpenAvalonTemplateName>Company.WpfApplication1.csproj</_OpenAvalonTemplateName>
-      <_OpenAvalonTemplateText>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/Templates/Bundled/WpfApplication/$(_OpenAvalonTemplateName)').Replace('OPENAVALON_VERSION', '$(OpenAvalonSdkVersion)'))</_OpenAvalonTemplateText>
+      <_OpenAvalonTemplateText>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/Templates/Bundled/WpfApplication/$(_OpenAvalonTemplateName)').Replace('OPENAVALON_VERSION', '$(OpenAvalonTemplateVersion)'))</_OpenAvalonTemplateText>
     </PropertyGroup>
     <WriteLinesToFile File="$(IntermediateOutputPath)$(_OpenAvalonTemplateName)" Lines="$([MSBuild]::Escape('$(_OpenAvalonTemplateText)'))" Overwrite="true" WriteOnlyWhenDifferent="true" />
     <ItemGroup>

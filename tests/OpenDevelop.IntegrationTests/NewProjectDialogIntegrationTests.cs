@@ -221,7 +221,7 @@ public sealed class NewProjectDialogIntegrationTests
         }
     }
 
-    // File > New > Solution > "WPF Application (OpenAvalon)": a project on the OpenAvalon SDK of this IDE, which builds here.
+    // File > New > Solution > "WPF Application (OpenAvalon)": a project on the OpenAvalon SDK that builds with nuget.org alone.
     [Fact]
     public async Task OpenAvalonWpfTemplate_CreatesAProjectThatBuilds()
     {
@@ -230,11 +230,12 @@ public sealed class NewProjectDialogIntegrationTests
         const string projectName = "CreatedWpf";
         try
         {
-            // The pinned OpenAvalon can be newer than the one on nuget.org.
+            // As on a user's machine: only nuget.org, and none of the packages that this repository has restored.
             Directory.CreateDirectory(root);
-            var feed = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(OpenDevelopAppFixture.LocateOpenDevelopProject())!, "..", "..", "..", "artifacts", "openavalon-feed"));
             await File.WriteAllTextAsync(Path.Combine(root, "NuGet.config"),
-                "<configuration><packageSources><add key=\"feed\" value=\"" + feed + "\" /></packageSources></configuration>");
+                "<configuration><packageSources><clear /><add key=\"nuget.org\" value=\"https://api.nuget.org/v3/index.json\" /></packageSources></configuration>");
+            await File.WriteAllTextAsync(Path.Combine(root, "Directory.Build.props"),
+                "<Project><PropertyGroup><RestorePackagesPath>" + Path.Combine(root, "packages") + "</RestorePackagesPath></PropertyGroup></Project>");
 
             Assert.True((await _app.InvokeAsync("od.new-solution-dialog")).GetProperty("started").GetBoolean());
             await WaitForWindowAsync("NewProjectWindow");
@@ -252,6 +253,7 @@ public sealed class NewProjectDialogIntegrationTests
             var build = await _app.InvokeAsync("od.build-solution", projectName);
             Assert.True(build.GetProperty("success").GetBoolean(), build.ToString());
             Assert.True(build.GetProperty("result").GetString() == "Success", build.ToString());
+            Assert.True(Directory.Exists(Path.Combine(root, "packages", "openavalon.wpf")), "The packages did not come from nuget.org.");
         }
         finally
         {
