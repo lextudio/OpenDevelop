@@ -301,6 +301,13 @@ public sealed class DebuggerFeatureIntegrationTests
 
             var registers = (await PadItemsAsync("RegistersPad")).ToDictionary(r => r.GetProperty("Name").GetString()!, r => r.GetProperty("Value").GetString()!);
             string instruction = registers.Keys.Single(name => name is "PC" or "RIP" or "EIP");
+            // The vector registers too, as numbers in the tooltip
+            if (instruction is not "EIP")
+            {
+                var vector = (await PadItemsAsync("RegistersPad")).Single(r => r.GetProperty("Name").GetString() is "V0" or "XMM0");
+                Assert.Equal(34, vector.GetProperty("Value").GetString()!.Length);
+                Assert.StartsWith("double: ", vector.GetProperty("Numbers").GetString());
+            }
             Assert.StartsWith("0x", registers[instruction]);
             await _app.InvokeAsync("od.debug.step-over");
             Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>

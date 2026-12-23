@@ -249,7 +249,8 @@ These use extensions of SharpDbg; the IDE offers each only when the adapter repo
   the result's `memoryReference` is where the object is. Rows that changed since the last stop are bold. An edit must keep the row's number of
   bytes, and only the changed ones are written.
 - **Registers** (`Pads/RegistersPad.cs`) asks for the frame's `scopes` with `registers: true`, SharpDbg's own addition, so the Locals window and
-  other clients do not get that scope. General-purpose registers only.
+  other clients do not get that scope. The top frame also has the vector and floating point control registers (`V0`-`V31` on ARM64,
+  `XMM0`-`XMM15` on x64, none on x86); a vector's tooltip has it as doubles, floats and integers.
 - **Snapshot points** (`supportsSnapshots`). A breakpoint with *Snapshot* set (`BreakpointBookmark.TakesSnapshot`, or *Insert Snapshot Point* in the
   editor) is sent with `snapshot: true`. The adapter then answers a hit with a `snapshotTaken` event, holding the call stack and two levels of
   variables, and the program runs on. `Snapshots` keeps the last 1000 until debugging is started again, `Pads/SnapshotsPad.cs` shows them.

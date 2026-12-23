@@ -38,6 +38,8 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			public string Name { get; init; }
 			public string Value { get; init; }
 			public bool IsChanged { get; init; }
+			/// <summary>A vector register's value as numbers, for the tooltip; null for another register.</summary>
+			public string Numbers => VectorRegister.Describe(Value);
 		}
 
 		static RegistersPadViewModel instance;
@@ -66,10 +68,11 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			row.SetValue(StackPanel.OrientationProperty, Orientation.Horizontal);
 			var name = new FrameworkElementFactory(typeof(TextBlock));
 			name.SetBinding(TextBlock.TextProperty, new Binding(nameof(Register.Name)));
-			name.SetValue(FrameworkElement.WidthProperty, 40.0);
+			name.SetValue(FrameworkElement.WidthProperty, 48.0);
 			var value = new FrameworkElementFactory(typeof(TextBlock), "value");
 			value.SetBinding(TextBlock.TextProperty, new Binding(nameof(Register.Value)));
 			value.SetValue(FrameworkElement.MarginProperty, new Thickness(0, 0, 16, 0));
+			row.SetBinding(FrameworkElement.ToolTipProperty, new Binding(nameof(Register.Numbers)));
 			row.AppendChild(name);
 			row.AppendChild(value);
 			var template = new DataTemplate(typeof(Register)) { VisualTree = row };
@@ -111,7 +114,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		public async Task<IEnumerable<object>> GetSnapshotAsync()
 		{
 			await RefreshAsync().ConfigureAwait(true);
-			return list.ItemsSource.Cast<Register>().Select(r => (object)new { r.Name, r.Value, r.IsChanged }).ToArray();
+			return list.ItemsSource.Cast<Register>().Select(r => (object)new { r.Name, r.Value, r.IsChanged, r.Numbers }).ToArray();
 		}
 	}
 }
