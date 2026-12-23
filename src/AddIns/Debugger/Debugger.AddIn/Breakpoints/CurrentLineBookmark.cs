@@ -23,6 +23,7 @@ using ICSharpCode.Core;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Editor.Bookmarks;
+using ICSharpCode.SharpDevelop.Services;
 using ICSharpCode.SharpDevelop.Workbench;
 
 namespace ICSharpCode.SharpDevelop.Debugging
@@ -132,7 +133,7 @@ namespace ICSharpCode.SharpDevelop.Debugging
 			// call async because the Debugger seems to use Application.DoEvents(), but we don't want to process events
 			// because Drag'N'Drop operation has finished
 			SD.MainThread.InvokeAsyncAndForget(delegate {
-				SD.Debugger.SetInstructionPointer(this.FileName, lineNumber, 1, false);
+				WindowsDebugger.Instance?.SetInstructionPointerAsync(this.FileName, lineNumber, 1, false).FireAndForget();
 			});
 		}
 	}

@@ -1821,19 +1821,22 @@ namespace ICSharpCode.SharpDevelop.Services
 			return !blocking;
 		}
 
+		/// <summary>Waits for the answer. The IDE's own commands use <see cref="SetInstructionPointerAsync"/>, which does not.</summary>
 		public override bool SetInstructionPointer(string filename, int line, int column, bool dryRun)
+			=> SetInstructionPointerAsync(filename, line, column, dryRun).GetAwaiter().GetResult();
+
+		internal Task<bool> SetInstructionPointerAsync(string filename, int line, int column, bool dryRun)
 		{
-			if (CurrentSession == null) return false;
+			if (CurrentSession == null) return Task.FromResult(false);
 			int? targetColumn = column > 0 ? column : (int?)null;
-			// The DAP round trip must not block the UI thread (menu commands run on it), so run it
-			// on the thread pool where there is no synchronization context to return to.
+			// On the thread pool, where there is no synchronization context to return to: a caller of the method above blocks its thread.
 			return Task.Run(async () => {
 				if (!dryRun && !ApplyPendingHotReloadBeforeResume())
 					return false;
 				return dryRun
 					? await CanSetNextStatementAsync(filename, line, targetColumn).ConfigureAwait(false)
 					: await SetNextStatementAsync(filename, line, targetColumn).ConfigureAwait(false);
-			}).GetAwaiter().GetResult();
+			});
 		}
 
 		/// <summary>Whether "Set Next Statement" has a target on the given line (used for the menu's dry run).</summary>

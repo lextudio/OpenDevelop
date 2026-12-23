@@ -49,16 +49,16 @@ namespace Debugger.AddIn
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> DebuggerExtension.OnMainThread(Run);
+			=> SD.MainThread.InvokeAsync<Task>(RunAsync).Unwrap();
 
-		static void Run()
+		static Task RunAsync()
 		{
 			ITextEditor textEditor = SD.GetActiveViewContentService<ITextEditor>();
 			
-			if (textEditor == null || SD.Debugger == null)
-				return;
+			if (textEditor == null || WindowsDebugger.Instance is not { } debugger)
+				return Task.CompletedTask;
 			
-			SD.Debugger.SetInstructionPointer(textEditor.FileName, textEditor.Caret.Line, textEditor.Caret.Column, false);
+			return debugger.SetInstructionPointerAsync(textEditor.FileName, textEditor.Caret.Line, textEditor.Caret.Column, false);
 		}
 	}
 
