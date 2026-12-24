@@ -238,6 +238,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 		Task<ProtocolResult<string?>> RoslynHelpKeywordAsync(
 			TextDocumentIdentifier document, int offset, CancellationToken cancellationToken);
 
+		/// <summary><c>roslyn/metadataSymbol</c>: what Go To Definition shows decompiled, as textDocument/definition only knows source files.</summary>
+		Task<ProtocolResult<MetadataSymbol?>> RoslynMetadataSymbolAsync(
+			TextDocumentIdentifier document, int offset, CancellationToken cancellationToken);
+
 		/// <summary><c>roslyn/containingType</c>: one string, where documentSymbol would be a whole-document round trip.</summary>
 		Task<ProtocolResult<string?>> RoslynContainingTypeAsync(
 			TextDocumentIdentifier document, int offset, CancellationToken cancellationToken);

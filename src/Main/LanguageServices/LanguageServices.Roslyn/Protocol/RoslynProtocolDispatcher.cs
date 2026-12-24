@@ -90,6 +90,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 			RoslynProtocolMethods.LensDocument,
 			RoslynProtocolMethods.FindMember,
 			RoslynProtocolMethods.HelpKeyword,
+			RoslynProtocolMethods.MetadataSymbol,
 			RoslynProtocolMethods.ContainingType,
 			RoslynProtocolMethods.ExtractInterfaceInfo,
 			RoslynProtocolMethods.ExtractInterfaceApply,
@@ -192,6 +193,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 					return await protocol.RoslynFindMemberAsync(arguments.TypeFullName(), arguments.MethodName(), arguments.ParameterCount(), cancellationToken).ConfigureAwait(false);
 				case RoslynProtocolMethods.HelpKeyword:
 					return await protocol.RoslynHelpKeywordAsync(arguments.Document(), arguments.Offset(), cancellationToken).ConfigureAwait(false);
+				case RoslynProtocolMethods.MetadataSymbol:
+					return await protocol.RoslynMetadataSymbolAsync(arguments.Document(), arguments.Offset(), cancellationToken).ConfigureAwait(false);
 				case RoslynProtocolMethods.ContainingType:
 					return await protocol.RoslynContainingTypeAsync(arguments.Document(), arguments.Offset(), cancellationToken).ConfigureAwait(false);
 				case RoslynProtocolMethods.ExtractInterfaceInfo:

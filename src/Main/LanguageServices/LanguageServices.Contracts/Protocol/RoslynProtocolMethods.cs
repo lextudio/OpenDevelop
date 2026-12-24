@@ -65,6 +65,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 		public const string LensDocument = "roslyn/lens/document";
 		public const string FindMember = "roslyn/findMember";
 		public const string HelpKeyword = "roslyn/helpKeyword";
+		public const string MetadataSymbol = "roslyn/metadataSymbol";
 		public const string ContainingType = "roslyn/containingType";
 		public const string ExtractInterfaceInfo = "roslyn/extractInterface/info";
 		public const string ExtractInterfaceApply = "roslyn/extractInterface/apply";

@@ -286,6 +286,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         Task<SymbolHierarchyResult?> GetBaseSymbolsAsync(DocumentId documentId, int offset, CancellationToken cancellationToken);
         Task<SymbolHierarchyResult?> GetDerivedSymbolsAsync(DocumentId documentId, int offset, CancellationToken cancellationToken);
         Task<string?> GetHelpKeywordAsync(DocumentId documentId, int offset, CancellationToken cancellationToken);
+        /// <summary>The type or member at the offset when it comes from an assembly and has no source in the solution; null otherwise.</summary>
+        Task<MetadataSymbol?> GetMetadataSymbolAsync(DocumentId documentId, int offset, CancellationToken cancellationToken) => Task.FromResult<MetadataSymbol?>(null);
         Task<string?> GetContainingTypeNameAsync(DocumentId documentId, int offset, CancellationToken cancellationToken);
         Task RefreshProjectAsync(DocumentId documentId, CancellationToken cancellationToken);
     }
@@ -578,6 +580,11 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         Warning,
         Error
     }
+
+    /// <summary>A type or member of an assembly the project references.</summary>
+    /// <param name="AssemblyFile">The file the compiler reads, often a reference assembly without code.</param>
+    /// <param name="DocumentationId">The symbol as documentation files name it, such as M:System.Console.WriteLine(System.String).</param>
+    public sealed record MetadataSymbol(string AssemblyFile, string DocumentationId);
 
     public sealed class NavigationTarget
     {

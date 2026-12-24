@@ -234,6 +234,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 			TextDocumentIdentifier document, int offset, CancellationToken cancellationToken) =>
 			WithReadiness(document, await service.GetHelpKeywordAsync(document.ToDocumentId(), offset, cancellationToken).ConfigureAwait(false));
 
+		public async Task<ProtocolResult<MetadataSymbol?>> RoslynMetadataSymbolAsync(
+			TextDocumentIdentifier document, int offset, CancellationToken cancellationToken) =>
+			WithReadiness(document, await service.GetMetadataSymbolAsync(document.ToDocumentId(), offset, cancellationToken).ConfigureAwait(false));
+
 		public async Task<ProtocolResult<string?>> RoslynContainingTypeAsync(
 			TextDocumentIdentifier document, int offset, CancellationToken cancellationToken) =>
 			WithReadiness(document, await service.GetContainingTypeNameAsync(document.ToDocumentId(), offset, cancellationToken).ConfigureAwait(false));

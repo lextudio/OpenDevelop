@@ -1103,6 +1103,25 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             return symbol.ToDisplayString(HelpKeywordFormat);
         }
 
+        public async Task<MetadataSymbol?> GetMetadataSymbolAsync(DocumentId documentId, int offset, CancellationToken cancellationToken)
+        {
+            var document = await GetOrLoadDocumentAsync(documentId, cancellationToken);
+            if (document is null || offset < 0 || offset > (await document.GetTextAsync(cancellationToken)).Length
+                || await document.GetSemanticModelAsync(cancellationToken) is not { } model)
+                return null;
+            var symbol = await SymbolFinder.FindSymbolAtPositionAsync(model, offset, _workspace, cancellationToken);
+            if (symbol is IAliasSymbol alias)
+                symbol = alias.Target;
+            if (symbol is IMethodSymbol { ReducedFrom: { } extensionMethod })
+                symbol = extensionMethod;
+            symbol = symbol?.OriginalDefinition;
+            if (symbol is not (INamedTypeSymbol or IMethodSymbol or IPropertySymbol or IFieldSymbol or IEventSymbol) || symbol.Locations.Any(location => location.IsInSource)
+                || symbol.ContainingAssembly is not { } assembly
+                || model.Compilation.GetMetadataReference(assembly) is not PortableExecutableReference { FilePath: { Length: > 0 } file })
+                return null;
+            return symbol.GetDocumentationCommentId() is { } id ? new MetadataSymbol(file, id) : null;
+        }
+
         public async Task<string?> GetContainingTypeNameAsync(DocumentId documentId, int offset, CancellationToken cancellationToken)
         {
             var document = await GetOrLoadDocumentAsync(documentId, cancellationToken);

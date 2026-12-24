@@ -44,8 +44,12 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 
 			var document = new ICSharpCode.SharpDevelop.LanguageServices.Protocol.TextDocumentIdentifier(editor.FileName);
 			await protocol.TextDocumentDidChangeAsync(document, editor.Document.Text, CancellationToken.None);
-			var targets = (await protocol.TextDocumentDefinitionAsync(document, editor.Caret.Offset, CancellationToken.None)).Value;
-			Show(targets, "${res:SharpDevelop.Refactoring.PartsOfClass}");
+			int offset = editor.Caret.Offset;
+			var targets = (await protocol.TextDocumentDefinitionAsync(document, offset, CancellationToken.None)).Value;
+			if (targets.Count > 0)
+				Show(targets, "${res:SharpDevelop.Refactoring.PartsOfClass}");
+			else
+				await ICSharpCode.SharpDevelop.Debugging.DecompiledSourceNavigation.GoToDefinitionAsync(protocol, document, offset);
 		}
 
 		/// <summary>Goes to the only target, or lets the user pick one at the caret.</summary>

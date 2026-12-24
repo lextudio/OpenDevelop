@@ -193,6 +193,43 @@ public class RoslynHostProcessTests
         Assert.Equal(expected, result.Value);
     }
 
+    /// <summary>What Go To Definition asks for when a symbol has no source: its assembly, and its name in the form of documentation files.</summary>
+    [Theory]
+    [InlineData("Console", "T:System.Console")]
+    [InlineData("WriteLine", "M:System.Console.WriteLine(System.String)")]
+    [InlineData("Add", "M:System.Collections.Generic.List`1.Add(`0)")]
+    [InlineData("Count", "P:System.Collections.Generic.List`1.Count")]
+    // An extension method called like a member, by its definition
+    [InlineData("First", "M:System.Linq.Enumerable.First``1(System.Collections.Generic.IEnumerable{``0})")]
+    [InlineData("Own", null)]
+    [InlineData("list.", null)]
+    [InlineData("Linq", null)]
+    public async Task MetadataSymbol_NamesOnlyWhatHasNoSource(string at, string? expected)
+    {
+        var token = TestContext.Current.CancellationToken;
+        using var transport = new RoslynHostProcessTransport(TryLocateHost(), TimeSpan.FromSeconds(60));
+        var protocol = new RemoteRoslynLanguageProtocol(transport);
+        var directory = Directory.CreateTempSubdirectory("RoslynMetadata-");
+        try
+        {
+            string file = Path.Combine(directory.FullName, "Code.cs");
+            const string source = "using System.Linq; class Own { void Run() { var list = new System.Collections.Generic.List<string>(); list.Add(\"\"); System.Console.WriteLine(list.First()); _ = list.Count; } }";
+            await File.WriteAllTextAsync(file, source, token);
+            var references = new[] { typeof(object).Assembly.Location, typeof(Console).Assembly.Location, typeof(Enumerable).Assembly.Location,
+                System.Reflection.Assembly.Load("System.Runtime").Location };
+            await protocol.RoslynProjectLoadAsync(new LanguageServiceProjectSnapshot(Path.Combine(directory.FullName, "Code.csproj"), "C#",
+                new[] { file }, references, Array.Empty<string>(), Array.Empty<string>(), null, null), token);
+            var result = await protocol.RoslynMetadataSymbolAsync(new TextDocumentIdentifier(file), source.IndexOf(at, StringComparison.Ordinal), token);
+            Assert.Equal(expected, result.Value?.DocumentationId);
+            if (expected != null)
+                Assert.Contains(result.Value!.AssemblyFile, references);
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
     [Fact]
     public async Task ProjectGraph_ReconcilesReferencesLoadedLaterAndReportsIncompleteDependencies()
     {

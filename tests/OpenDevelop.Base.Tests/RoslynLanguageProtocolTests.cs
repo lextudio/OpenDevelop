@@ -57,6 +57,7 @@ public class RoslynLanguageProtocolTests
         Assert.Equal(DocumentReadiness.Unknown, (await protocol.TextDocumentSymbolAsync(Document, token)).Readiness);
         Assert.Equal(DocumentReadiness.Unknown, (await protocol.TextDocumentDiagnosticsAsync(Document, token)).Readiness);
         Assert.Equal(DocumentReadiness.Unknown, (await protocol.RoslynHelpKeywordAsync(Document, 0, token)).Readiness);
+        Assert.Equal(DocumentReadiness.Unknown, (await protocol.RoslynMetadataSymbolAsync(Document, 0, token)).Readiness);
         Assert.Equal(DocumentReadiness.Unknown, (await protocol.RoslynContainingTypeAsync(Document, 0, token)).Readiness);
     }
 

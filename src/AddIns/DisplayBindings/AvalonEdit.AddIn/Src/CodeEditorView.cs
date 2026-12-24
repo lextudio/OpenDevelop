@@ -536,10 +536,13 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			var document = new ICSharpCode.SharpDevelop.LanguageServices.Protocol.TextDocumentIdentifier(Adapter.FileName);
 			try {
 				await protocol.TextDocumentDidChangeAsync(document, Adapter.Document.Text, CancellationToken.None);
-				var targets = (await protocol.TextDocumentDefinitionAsync(document, Adapter.Document.GetOffset(location), CancellationToken.None)).Value;
+				int offset = Adapter.Document.GetOffset(location);
+				var targets = (await protocol.TextDocumentDefinitionAsync(document, offset, CancellationToken.None)).Value;
 				var target = targets.FirstOrDefault();
 				if (target != null)
 					SD.FileService.PreviewFilePosition(ICSharpCode.Core.FileName.Create(target.FileName), target.Position.Line, target.Position.Column);
+				else
+					await ICSharpCode.SharpDevelop.Debugging.DecompiledSourceNavigation.GoToDefinitionAsync(protocol, document, offset);
 			} catch (Exception ex) {
 				AddInLog.Log.Warn("Go to definition failed for '" + Adapter.FileName + "'. " + ex.Message);
 			}

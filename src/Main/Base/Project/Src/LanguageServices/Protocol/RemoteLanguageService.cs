@@ -341,6 +341,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
         public Task<SymbolHierarchyResult?> GetBaseSymbolsAsync(DocumentId id, int offset, CancellationToken token) => Query(id, () => Protocol.TypeHierarchySupertypesAsync(Document(id), offset, token));
         public Task<SymbolHierarchyResult?> GetDerivedSymbolsAsync(DocumentId id, int offset, CancellationToken token) => SolutionQuery(id, () => Protocol.TypeHierarchySubtypesAsync(Document(id), offset, token), token);
         public Task<string?> GetHelpKeywordAsync(DocumentId id, int offset, CancellationToken token) => Query(id, () => Protocol.RoslynHelpKeywordAsync(Document(id), offset, token));
+        public Task<MetadataSymbol?> GetMetadataSymbolAsync(DocumentId id, int offset, CancellationToken token) => Query(id, () => Protocol.RoslynMetadataSymbolAsync(Document(id), offset, token));
         public Task<string?> GetContainingTypeNameAsync(DocumentId id, int offset, CancellationToken token) => Query(id, () => Protocol.RoslynContainingTypeAsync(Document(id), offset, token));
 
         #region ILanguageServerFeatures

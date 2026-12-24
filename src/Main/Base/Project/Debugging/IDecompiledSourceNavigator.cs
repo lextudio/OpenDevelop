@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace ICSharpCode.SharpDevelop.Debugging
@@ -22,5 +23,11 @@ namespace ICSharpCode.SharpDevelop.Debugging
 		/// <param name="ilOffset">IL offset of the frame, or -1 when unknown (caret goes to the method start).</param>
 		/// <returns>The path of the document that was opened, or null when the frame could not be shown.</returns>
 		Task<string> NavigateAsync(string assemblyPath, string typeFullName, int methodToken, int ilOffset);
+
+		/// <summary>Opens the decompiled code of a type or member (Go To Definition of a symbol without source).</summary>
+		/// <param name="assemblyFile">The assembly the project references; it may be a reference assembly without code.</param>
+		/// <param name="documentationId">The symbol as documentation files name it, such as M:System.Console.WriteLine(System.String).</param>
+		/// <returns>False when the symbol could not be shown.</returns>
+		Task<bool> NavigateToSymbolAsync(string assemblyFile, string documentationId, CancellationToken cancellationToken) => Task.FromResult(false);
 	}
 }

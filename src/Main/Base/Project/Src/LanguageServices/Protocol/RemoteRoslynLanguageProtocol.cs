@@ -223,6 +223,11 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 			InvokeAsync<ProtocolResult<string?>>(
 				RoslynProtocolMethods.HelpKeyword, new { document, offset }, cancellationToken);
 
+		public Task<ProtocolResult<MetadataSymbol?>> RoslynMetadataSymbolAsync(
+			TextDocumentIdentifier document, int offset, CancellationToken cancellationToken) =>
+			InvokeAsync<ProtocolResult<MetadataSymbol?>>(
+				RoslynProtocolMethods.MetadataSymbol, new { document, offset }, cancellationToken);
+
 		public Task<ProtocolResult<string?>> RoslynContainingTypeAsync(
 			TextDocumentIdentifier document, int offset, CancellationToken cancellationToken) =>
 			InvokeAsync<ProtocolResult<string?>>(
