@@ -207,6 +207,12 @@ namespace ICSharpCode.SharpDevelop.Project
 		public async Task<bool> OpenSolutionOrProjectAsync(FileName fileName, CancellationToken cancellationToken = default)
 		{
 			SD.MainThread.VerifyAccess();
+			try {
+				await BundledDotNetSdk.WhenLoaded();
+			} catch (IOException ex) {
+				SD.MessageService.ShowError(ex.Message);
+				return false;
+			}
 			if (!SolutionLoadOptions.AsyncLoad || !IsSolutionFile(fileName))
 				return OpenSynchronouslyReportingAllErrors(fileName);
 			if (!CloseSolution(allowCancel: true))
@@ -361,6 +367,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		void OpenSolutionInternal(FileName fileName)
 		{
 			WorkspaceTrustPrompt.Establish(SD.GetService<IWorkspaceTrustService>(), fileName);
+			BundledDotNetSdk.WhenLoaded().GetAwaiter().GetResult();
 			BeginSolutionOpen();
 			Solution solution;
 			using (var progress = SD.StatusBar.CreateProgressMonitor()) {
@@ -1069,6 +1076,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		#region LoadSolutionFile + CreateEmptySolutionFile
 		public ISolution LoadSolutionFile(FileName fileName, IProgressMonitor progress)
 		{
+			BundledDotNetSdk.WhenLoaded().GetAwaiter().GetResult();
 			return LoadSolution(fileName, progress);
 		}
 
@@ -1120,6 +1128,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				throw new ArgumentNullException("fileName");
 			if (fileName.IsRelative)
 				throw new ArgumentException("Path must be rooted!");
+			BundledDotNetSdk.WhenLoaded().GetAwaiter().GetResult(); // For the projects that are added to it.
 			Solution solution = new Solution(fileName, new ProjectChangeWatcher(fileName), SD.FileService);
 			solution.LoadPreferences();
 			return solution;

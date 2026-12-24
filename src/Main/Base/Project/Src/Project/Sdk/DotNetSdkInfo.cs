@@ -1,5 +1,8 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 
 namespace ICSharpCode.SharpDevelop.Project.Sdk
 {
@@ -17,10 +20,21 @@ namespace ICSharpCode.SharpDevelop.Project.Sdk
 	/// </summary>
 	public sealed class BundledDotNetSdk
 	{
-		public BundledDotNetSdk(string rootPath) => RootPath = rootPath ?? throw new System.ArgumentNullException(nameof(rootPath));
+		readonly Func<Task> load;
+
+		/// <param name="load">For an SDK whose files come later: ends when they are there, and throws <see cref="IOException"/> when they
+		/// cannot come. Called whenever the files are needed. Until then the folder has only names, enough to list the SDK.</param>
+		public BundledDotNetSdk(string rootPath, Func<Task> load = null)
+		{
+			RootPath = rootPath ?? throw new ArgumentNullException(nameof(rootPath));
+			this.load = load;
+		}
 
 		/// <summary>The folder with "sdk/", like <see cref="DotNetSdkInfo.RootPath"/>.</summary>
 		public string RootPath { get; }
+
+		/// <summary>Ends when the files of the registered SDK are there; at once if they always are, or if none is registered.</summary>
+		public static Task WhenLoaded() => SD.GetService<BundledDotNetSdk>()?.load?.Invoke() ?? Task.CompletedTask;
 	}
 
 	/// <summary>

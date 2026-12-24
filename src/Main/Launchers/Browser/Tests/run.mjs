@@ -37,6 +37,34 @@ const tests = {
 		await openProgram();
 	},
 
+	async 'loads the SDK for a project, and again after a failure'() {
+		await browser.call('Network.enable');
+		await browser.call('Network.setBlockedURLs', { urls: ['*/sdk.tar'] });
+		try {
+			await start();
+			expect(await hasSdk(), false);
+			await openFile(project, 'Ctrl+Shift+O');
+			await until('the download has failed', () => browser.lines.some(line => line.includes('could not be downloaded')));
+			await sleep(1000);
+			await browser.press('Enter'); // The message.
+			expect((await browser.action('od.solution.status')).path ?? null, null);
+		} finally {
+			await browser.call('Network.setBlockedURLs', { urls: [] });
+		}
+		await openProject();
+		expect(await hasSdk(), true);
+	},
+
+	async 'loads the SDK for a command in the terminal'() {
+		await start();
+		await browser.action('od.show-pad', 'TerminalPad');
+		await terminalShows('$');
+		await browser.click(500, 640);
+		await browser.type('dotnet --version');
+		await browser.press('Enter');
+		await terminalShows('dotnet --version\n11.', 90);
+	},
+
 	async 'reports a build error, and builds again without it'() {
 		await start();
 		await openProject();
@@ -227,6 +255,7 @@ async function openFile(path, command = 'Ctrl+O') {
 /** With the keyboard: the command, the file dialog and the question whether to trust the folder. */
 async function openProject(path = project) {
 	await openFile(path, 'Ctrl+Shift+O');
+	await until('the SDK is there', hasSdk, 60);
 	await sleep(2500);
 	await browser.press('Tab'); // From Restricted Mode, the default, to Trust Folder.
 	await browser.press('Enter');
@@ -235,6 +264,9 @@ async function openProject(path = project) {
 		return status.path?.startsWith(dirname(path) + '/') && !status.loading;
 	});
 }
+
+/** Not only its outline. */
+const hasSdk = () => browser.evaluate(`getDotnetRuntime(0).Module.FS.analyzePath('/usr/local/share/dotnet/packs').exists && !document.getElementById('sdk-notice')`);
 
 async function openProgram(file = program) {
 	const { viewContentType } = await browser.action('od.open-file', file);

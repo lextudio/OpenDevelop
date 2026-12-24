@@ -89,7 +89,8 @@ dotnet publish Page/Page.csproj -c Release -f net11.0-browser -o Page/out
 | File in the site | Contents |
 |---|---|
 | `ide.tar` | the IDE, see below |
-| `sdk.tar` | the .NET SDK, unpacked to `/usr/local/share/dotnet`, see below |
+| `sdk.tar` | the .NET SDK, unpacked to `/usr/local/share/dotnet`, see below. It is downloaded when a project opens or `dotnet` runs |
+| `sdk-outline.tar` | the names in the SDK's folder that the IDE asks for when it starts, a few KB |
 | `csharp/` | `CSharp/out/wwwroot` |
 | `build/` | `Build/out/wwwroot` |
 

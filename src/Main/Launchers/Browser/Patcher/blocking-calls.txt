@@ -10,6 +10,7 @@ ICSharpCode.SharpDevelop.dll | ICSharpCode.SharpDevelop.Roslyn.RoslynParser::Par
 ICSharpCode.SharpDevelop.dll | ICSharpCode.SharpDevelop.Refactoring.EditorRefactoringContext::GetCompilation | context actions in the editor
 ICSharpCode.SharpDevelop.dll | ICSharpCode.SharpDevelop.ProcessRunner::WaitForExit | commands of dotnet with a result
 ICSharpCode.SharpDevelop.dll | ICSharpCode.SharpDevelop.Project.DotNetStartBehavior::CreateStartInfo | F5 and Ctrl+F5
+OpenDevelop.dll | ICSharpCode.SharpDevelop.Project.SDProjectService::CreateEmptySolutionFile | a new project, whose SDK is loaded only now
 OpenDevelop.dll | ICSharpCode.SharpDevelop.Project.MinimalMSBuildEngine::RunResolveReferences | the references of a project that is opened
 ICSharpCode.LanguageServices.Roslyn.dll | ICSharpCode.SharpDevelop.LanguageServices.Roslyn.CSharpVBLanguageService::OnTextChanged | typing in a C# or VB file
 OpenDevelop.Extensibility.dll | OpenDevelop.Extensibility.Commands.IClientContext::TryGetValue | commands of extensions

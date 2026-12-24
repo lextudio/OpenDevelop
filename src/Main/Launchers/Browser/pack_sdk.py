@@ -1,4 +1,5 @@
-"""Makes sdk.tar for the page: the managed part of the .NET SDK, with compilers that need no process, changed by the Patcher.
+"""Makes sdk.tar for the page: the managed part of the .NET SDK, with compilers that need no process, changed by the Patcher. Beside it comes
+sdk-outline.tar, which stands for it until a project opens.
 
     pack_sdk.py <sdk.tar>
 
@@ -55,6 +56,18 @@ def copy_sdk(source, target):
     shutil.copytree(source, target, ignore=ignore)
 
 
+def pack_outline(dotnet, runtime, version, output):
+    """The names that the IDE asks for when it starts. It does not read these files."""
+    outline = os.path.join(REPOSITORY, "artifacts/browser/sdk-outline")
+    archive.clear(outline)
+    for name in ("dotnet", f"shared/Microsoft.NETCore.App/{runtime}/.version", f"sdk/{version}/Microsoft.Build.NuGetSdkResolver.dll"):
+        if not os.path.exists(os.path.join(dotnet, name)):
+            sys.exit(f"The SDK has no {name}")
+        os.makedirs(os.path.dirname(os.path.join(outline, name)), exist_ok=True)
+        open(os.path.join(outline, name), "w").close()
+    archive.pack(outline, output)
+
+
 def main(output):
     patcher = os.path.join(BROWSER, "Patcher/bin/Release/net11.0/Patcher.dll")
     if not os.path.exists(patcher):
@@ -87,6 +100,7 @@ def main(output):
     lists = [os.path.join(BROWSER, "Patcher", name) for name in ("sdk-changes.txt", "nuget-changes.txt")]
     if subprocess.run([DOTNET, patcher, "methods", sdk, *lists]).returncode != 0:
         sys.exit("The SDK's assemblies were not changed.")
+    pack_outline(dotnet, runtime, os.path.basename(source), os.path.join(os.path.dirname(output), "sdk-outline.tar"))
     size, saved = archive.pack(dotnet, output)
     print(f"{output}: {size >> 20} MB, and {saved >> 20} MB as links")
 

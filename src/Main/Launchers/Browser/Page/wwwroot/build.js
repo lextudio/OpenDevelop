@@ -8,7 +8,8 @@ const Ready = 0, ErrorText = 2, Exit = 3;
 const RunsOfAWorker = 20;
 const MostStarts = 5;
 
-let sdk = null;
+/** The memory of sdk.tar, once it is there, and the function that asks for it. */
+let sdk = null, loadSdk = null;
 /** The IDE's own files, which no build needs: path -> stamp. */
 const baseline = new Map();
 let listen = null;
@@ -105,12 +106,23 @@ function stopMSBuild() {
 function startNext() {
 	if (current || queue.length === 0)
 		return;
+	if (!sdk) {
+		loadSdk().catch(failQueue); // It calls `start`.
+		return;
+	}
 	if (!msbuild)
 		startMSBuild();
 	if (!msbuild.isReady)
 		return; // It asks again when it is.
 	current = queue.shift();
 	postRun(msbuild.worker, current, msbuild.known);
+}
+
+function failQueue(error) {
+	for (const { id } of queue.splice(0)) {
+		listen(id, ErrorText, error.message + '\n');
+		listen(id, Exit, '1');
+	}
 }
 
 // ---- Programs and the debugger
@@ -191,10 +203,15 @@ function showRunning(name, stop) {
 }
 
 export const build = {
-	/** Once, when the archives are unpacked and nothing else. The worker starts now, so that the first build finds it ready. */
-	prepare(sharedSdk, ideFolder) {
-		sdk = sharedSdk;
+	/** Once, when the IDE's files are unpacked and nothing else. */
+	prepare(ideFolder, askForSdk) {
+		loadSdk = askForSdk;
 		remember(baseline, path => !path.startsWith(ideFolder + '/samples/'));
+	},
+
+	/** Once, when the SDK is there. The worker starts now, so that the first build finds it ready. */
+	start(sharedSdk) {
+		sdk = sharedSdk;
 		startMSBuild();
 	},
 

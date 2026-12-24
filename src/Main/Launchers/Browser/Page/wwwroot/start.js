@@ -1,5 +1,7 @@
-// Downloads the IDE and the .NET SDK, and starts .NET. `globalThis.shell` is what IdeLauncher.cs and Services call.
+// Downloads the IDE and starts .NET. `globalThis.shell` is what IdeLauncher.cs and Services call.
 import { writeArchive, SdkFolder } from './filesystem.js';
+import { download, megabytes } from './download.js';
+import { loadSdk } from './sdk.js';
 import { build } from './build.js';
 import { files } from './files.js';
 import { folders } from './folders.js';
@@ -17,22 +19,25 @@ if (missing) {
 	throw new Error(missing); // Nothing is downloaded.
 }
 
+let state = 'Downloading OpenDevelop…';
 showProgress();
 const kept = files.load({ discard: option('reset') !== '' }); // Asks for the user's folders, which can take as long as the downloads.
-const [ide, sdk] = await Promise.all([download('ide.tar'), download('sdk.tar')]);
-// The page and the build workers read the same memory.
-const sharedSdk = new Uint8Array(new SharedArrayBuffer(sdk.length));
-sharedSdk.set(sdk);
+const [ide, sdkOutline] = await Promise.all([
+	download('ide.tar', { onProgress: size => state = `Downloading OpenDevelop… ${megabytes(size)}` }),
+	download('sdk-outline.tar'),
+]);
 await kept;
+state = 'Starting OpenDevelop…';
 
 globalThis.shell = {
 	option,
 	unpack(folder) {
 		writeArchive(folder, ide);
-		writeArchive(SdkFolder, sharedSdk);
-		build.prepare(sharedSdk.buffer, folder);
+		writeArchive(SdkFolder, sdkOutline);
+		build.prepare(folder, loadSdk);
 		files.restore();
 	},
+	loadSdk,
 	build,
 	files,
 	folders,
@@ -52,23 +57,10 @@ dotnet
 	.withEnvironmentVariable('MONO_INTERPRETER_OPTIONS', '-precise');
 await import('./main.js');
 
-async function download(name) {
-	const response = await fetch(name);
-	if (!response.ok)
-		throw new Error(`${name}: ${response.status}`);
-	return new Uint8Array(await response.arrayBuffer());
-}
-
-/** Until the first frame: downloads come first, and starting .NET takes seconds more. */
+/** Until the first frame: the IDE's files come first, then those of .NET, which take seconds more to start. */
 function showProgress() {
 	const start = performance.now();
-	let count = 0, bytes = 0, failure = null;
-	new PerformanceObserver(list => {
-		for (const entry of list.getEntries()) {
-			count++;
-			bytes += entry.transferSize || entry.encodedBodySize || 0;
-		}
-	}).observe({ type: 'resource', buffered: true });
+	let failure = null;
 	addEventListener('error', e => failure ??= e.message);
 	addEventListener('unhandledrejection', e => failure ??= String(e.reason));
 	const timer = setInterval(() => {
@@ -80,6 +72,6 @@ function showProgress() {
 		element.classList.toggle('failed', failure !== null);
 		element.textContent = failure !== null
 			? 'Failed to load: ' + failure
-			: `Loading… ${Math.round((performance.now() - start) / 1000)} s · ${count} files · ${(bytes / 1048576).toFixed(1)} MB`;
+			: `${state} · ${Math.round((performance.now() - start) / 1000)} s`;
 	}, 250);
 }
