@@ -1338,9 +1338,11 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		// as delivered while the intended element never sees it - is then a simple subtraction
 		// rather than a guess, and two entries are enough to separate a translation from a scale.
 		static readonly List<string> pointerEvents = new();
+		// The mouse-ups, apart from the mouse-downs that callers count: a click needs both, and the release can get lost too.
+		static readonly List<string> pointerReleases = new();
 		static bool pointerEventHookInstalled;
 
-		[DevFlowAction("od.pointer-events", Description = "Every mouse-down the main window has received since the last reset, as 'windowX,windowY element' - the point WPF actually saw, recorded synchronously in a PreviewMouseDown handler. Pass reset=true to clear the log first (do that before each injection so a reading can never be a stale one). Use with a known injected SCREEN point to measure the screen-to-window mapping directly: if an injection produces no entry at all it never reached the window, and if it produces an entry at an unexpected point the coordinate conversion is wrong rather than the input path.")]
+		[DevFlowAction("od.pointer-events", Description = "Every mouse-down the main window has received since the last reset, as 'windowX,windowY element' - the point WPF actually saw, recorded synchronously in a PreviewMouseDown handler. The mouse-ups are listed apart as 'releases' (count and events are the mouse-downs only), so a lost release can be told from a click at the wrong place. Pass reset=true to clear both lists first (do that before each injection so a reading can never be a stale one). Use with a known injected SCREEN point to measure the screen-to-window mapping directly: if an injection produces no entry at all it never reached the window, and if it produces an entry at an unexpected point the coordinate conversion is wrong rather than the input path.")]
 		public static string PointerEvents(bool reset)
 		{
 			var mainWindow = System.Windows.Application.Current?.MainWindow;
@@ -1348,17 +1350,21 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				return JsonSerializer.Serialize(new { success = false, error = "No main window" });
 
 			if (!pointerEventHookInstalled) {
-				mainWindow.PreviewMouseDown += (_, e) => {
+				void Record(List<string> log, System.Windows.Input.MouseButtonEventArgs e)
+				{
 					var point = e.GetPosition(mainWindow);
-					pointerEvents.Add($"{point.X:F1},{point.Y:F1} {(e.OriginalSource as System.Windows.DependencyObject)?.GetType().Name ?? "<none>"}");
-					while (pointerEvents.Count > 64)
-						pointerEvents.RemoveAt(0);
-				};
+					log.Add($"{point.X:F1},{point.Y:F1} {(e.OriginalSource as System.Windows.DependencyObject)?.GetType().Name ?? "<none>"}");
+					while (log.Count > 64)
+						log.RemoveAt(0);
+				}
+				mainWindow.PreviewMouseDown += (_, e) => Record(pointerEvents, e);
+				mainWindow.PreviewMouseUp += (_, e) => Record(pointerReleases, e);
 				pointerEventHookInstalled = true;
 			}
 
 			if (reset) {
 				pointerEvents.Clear();
+				pointerReleases.Clear();
 				return JsonSerializer.Serialize(new { success = true, reset = true, events = Array.Empty<string>() });
 			}
 			// PointToScreen(0,0) IS the client origin the screen<->window conversion applies. Reported
@@ -1372,7 +1378,8 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				count = pointerEvents.Count,
 				clientOrigin = new { origin.X, origin.Y },
 				windowLeftTop = new { mainWindow.Left, mainWindow.Top },
-				events = pointerEvents.ToArray()
+				events = pointerEvents.ToArray(),
+				releases = pointerReleases.ToArray()
 			});
 		}
 
