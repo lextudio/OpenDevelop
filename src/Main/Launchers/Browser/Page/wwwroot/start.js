@@ -18,7 +18,7 @@ const missing = await missingRequirement();
 if (missing) {
 	const element = document.getElementById('loading');
 	element.classList.add('failed');
-	element.textContent = missing;
+	element.querySelector('p').textContent = missing;
 	throw new Error(missing); // Nothing is downloaded.
 }
 
@@ -64,21 +64,33 @@ dotnet
 watchRuntime(dotnet);
 await import('./main.js');
 
-/** Until the first frame: the IDE's files come first, then those of .NET, which take seconds more to start. */
+/** Until the first frame: the IDE's files come first, then those of .NET, which take seconds more to start. Offers another try when nothing moves. */
 function showProgress() {
-	const start = performance.now();
-	let failure = null;
-	addEventListener('error', e => failure ??= e.message);
-	addEventListener('unhandledrejection', e => failure ??= String(e.reason));
+	const element = document.getElementById('loading'), text = element.querySelector('p');
+	const start = performance.now(), LongTime = 60000, TimeWithoutSeconds = 10000;
+	let failure = null, lastState = state, lastChange = start;
+	addEventListener('error', e => failure ??= e.error?.message ?? e.message);
+	addEventListener('unhandledrejection', e => failure ??= String(e.reason?.message ?? e.reason));
 	const timer = setInterval(() => {
-		const element = document.getElementById('loading');
-		if (!element || failure)
+		if (!element.isConnected || failure)
 			clearInterval(timer);
-		if (!element)
-			return;
+		const now = performance.now();
+		if (state !== lastState)
+			[lastState, lastChange] = [state, now];
 		element.classList.toggle('failed', failure !== null);
-		element.textContent = failure !== null
-			? 'Failed to load: ' + failure
-			: `${state} · ${Math.round((performance.now() - start) / 1000)} s`;
+		element.classList.toggle('slow', now - lastChange > LongTime);
+		text.textContent = failure !== null ? 'OpenDevelop could not start: ' + failure
+			: now - start < TimeWithoutSeconds ? state : `${state} · ${Math.round((now - start) / 1000)} s`;
 	}, 250);
+
+	// OpenAvalon removes the element with the first frame, which it then uncovers slowly.
+	new MutationObserver((_, observer) => {
+		if (element.isConnected)
+			return;
+		observer.disconnect();
+		element.removeAttribute('id');
+		element.className = 'leaving';
+		element.onanimationend = () => element.remove();
+		document.body.append(element);
+	}).observe(document.body, { childList: true });
 }

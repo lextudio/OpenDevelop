@@ -9,7 +9,40 @@
 <body>
 	<canvas id="progpu-canvas"></canvas>
 	<!-- Until the first frame, when OpenAvalon removes it. -->
-	<div id="loading">Loading…</div>
+	<div id="loading">
+		<!-- The logo, put together piece by piece. Each piece is an element of its own, so the browser moves it also while .NET starts and blocks the page. -->
+		<div class="logo" aria-hidden="true">
+			<svg width="0" height="0"><defs>
+				<linearGradient id="top" x2="0" y2="1"><stop stop-color="#fbfaff"/><stop offset="1" stop-color="#cfc9ff"/></linearGradient>
+				<linearGradient id="west" x2="0" y2="1"><stop stop-color="#c3bcff"/><stop offset="1" stop-color="#8d82f7"/></linearGradient>
+				<linearGradient id="east" x2="0" y2="1"><stop stop-color="#8f86f3"/><stop offset="1" stop-color="#4a3fd0"/></linearGradient>
+			</defs></svg>
+			<svg class="cube" style="--at:0s" viewBox="0 0 240 240"><path class="top" d="M120 55.4L168.5 83.4L120 111.4L71.5 83.4z"/><path class="west" d="M71.5 83.4L120 111.4L120 167.4L71.5 139.4z"/><path class="east" d="M168.5 83.4L120 111.4L120 167.4L168.5 139.4z"/></svg>
+			<svg class="pillar" style="--at:0.45s" viewBox="0 0 240 240"><path class="top" d="M120 66.6L133.6 74.4L120 82.3L106.4 74.4z"/><path class="west" d="M106.4 74.4L120 82.3L120 91.2L106.4 83.4z"/><path class="east" d="M133.6 74.4L120 82.3L120 91.2L133.6 83.4z"/><path class="top" d="M120 19.6L127.8 24L120 28.5L112.2 24z"/><path class="west" d="M112.2 24L120 28.5L120 78.9L112.2 74.4z"/><path class="east" d="M127.8 24L120 28.5L120 78.9L127.8 74.4z"/></svg>
+			<svg class="cube" style="--at:0.12s" viewBox="0 0 240 240"><path class="top" d="M61.8 89L110.3 117L61.8 145L13.3 117z"/><path class="west" d="M13.3 117L61.8 145L61.8 201L13.3 173z"/><path class="east" d="M110.3 117L61.8 145L61.8 201L110.3 173z"/></svg>
+			<svg class="cube" style="--at:0.12s" viewBox="0 0 240 240"><path class="top" d="M178.2 89L226.7 117L178.2 145L129.7 117z"/><path class="west" d="M129.7 117L178.2 145L178.2 201L129.7 173z"/><path class="east" d="M226.7 117L178.2 145L178.2 201L226.7 173z"/></svg>
+			<svg class="pillar" style="--at:0.55s" viewBox="0 0 240 240"><path class="top" d="M61.8 100.2L75.4 108L61.8 115.9L48.2 108z"/><path class="west" d="M48.2 108L61.8 115.9L61.8 124.8L48.2 117z"/><path class="east" d="M75.4 108L61.8 115.9L61.8 124.8L75.4 117z"/><path class="top" d="M61.8 53.2L69.6 57.6L61.8 62.1L54 57.6z"/><path class="west" d="M54 57.6L61.8 62.1L61.8 112.5L54 108z"/><path class="east" d="M69.6 57.6L61.8 62.1L61.8 112.5L69.6 108z"/></svg>
+			<svg class="pillar" style="--at:0.55s" viewBox="0 0 240 240"><path class="top" d="M178.2 100.2L191.8 108L178.2 115.9L164.6 108z"/><path class="west" d="M164.6 108L178.2 115.9L178.2 124.8L164.6 117z"/><path class="east" d="M191.8 108L178.2 115.9L178.2 124.8L191.8 117z"/><path class="top" d="M178.2 53.2L186 57.6L178.2 62.1L170.4 57.6z"/><path class="west" d="M170.4 57.6L178.2 62.1L178.2 112.5L170.4 108z"/><path class="east" d="M186 57.6L178.2 62.1L178.2 112.5L186 108z"/></svg>
+			<svg class="joint" style="--at:0.8s" viewBox="0 0 240 240"><path class="top" d="M120 3.9L133.6 11.7L120 19.6L106.4 11.7z"/><path class="west" d="M106.4 11.7L120 19.6L120 34.1L106.4 26.3z"/><path class="east" d="M133.6 11.7L120 19.6L120 34.1L133.6 26.3z"/></svg>
+			<svg class="beam" style="--at:1s" viewBox="0 0 240 240"><path class="top" d="M109.8 17L116.6 21L72 46.7L65.2 42.8z"/><path class="west" d="M65.2 42.8L72 46.7L72 54.6L65.2 50.6z"/><path class="east" d="M116.6 21L72 46.7L72 54.6L116.6 28.8z"/></svg>
+			<svg class="beam" style="--at:1s" viewBox="0 0 240 240"><path class="top" d="M130.2 17L174.8 42.8L168 46.7L123.4 21z"/><path class="west" d="M123.4 21L168 46.7L168 54.6L123.4 28.8z"/><path class="east" d="M174.8 42.8L168 46.7L168 54.6L174.8 50.6z"/></svg>
+			<svg class="joint" style="--at:0.88s" viewBox="0 0 240 240"><path class="top" d="M61.8 37.5L75.4 45.3L61.8 53.2L48.2 45.3z"/><path class="west" d="M48.2 45.3L61.8 53.2L61.8 67.7L48.2 59.9z"/><path class="east" d="M75.4 45.3L61.8 53.2L61.8 67.7L75.4 59.9z"/></svg>
+			<svg class="joint" style="--at:0.88s" viewBox="0 0 240 240"><path class="top" d="M178.2 37.5L191.8 45.3L178.2 53.2L164.6 45.3z"/><path class="west" d="M164.6 45.3L178.2 53.2L178.2 67.7L164.6 59.9z"/><path class="east" d="M191.8 45.3L178.2 53.2L178.2 67.7L191.8 59.9z"/></svg>
+			<svg class="cube" style="--at:0.24s" viewBox="0 0 240 240"><path class="top" d="M120 122.6L168.5 150.6L120 178.6L71.5 150.6z"/><path class="west" d="M71.5 150.6L120 178.6L120 234.6L71.5 206.6z"/><path class="east" d="M168.5 150.6L120 178.6L120 234.6L168.5 206.6z"/></svg>
+			<svg class="pillar" style="--at:0.65s" viewBox="0 0 240 240"><path class="top" d="M120 133.8L133.6 141.6L120 149.5L106.4 141.6z"/><path class="west" d="M106.4 141.6L120 149.5L120 158.4L106.4 150.6z"/><path class="east" d="M133.6 141.6L120 149.5L120 158.4L133.6 150.6z"/><path class="top" d="M120 86.8L127.8 91.2L120 95.7L112.2 91.2z"/><path class="west" d="M112.2 91.2L120 95.7L120 146.1L112.2 141.6z"/><path class="east" d="M127.8 91.2L120 95.7L120 146.1L127.8 141.6z"/></svg>
+			<svg class="beam" style="--at:1.12s" viewBox="0 0 240 240"><path class="top" d="M72 50.6L116.6 76.4L109.8 80.3L65.2 54.6z"/><path class="west" d="M65.2 54.6L109.8 80.3L109.8 88.2L65.2 62.4z"/><path class="east" d="M116.6 76.4L109.8 80.3L109.8 88.2L116.6 84.2z"/></svg>
+			<svg class="beam" style="--at:1.12s" viewBox="0 0 240 240"><path class="top" d="M168 50.6L174.8 54.6L130.2 80.3L123.4 76.4z"/><path class="west" d="M123.4 76.4L130.2 80.3L130.2 88.2L123.4 84.2z"/><path class="east" d="M174.8 54.6L130.2 80.3L130.2 88.2L174.8 62.4z"/></svg>
+			<svg class="joint" style="--at:0.95s" viewBox="0 0 240 240"><path class="top" d="M120 71.1L133.6 78.9L120 86.8L106.4 78.9z"/><path class="west" d="M106.4 78.9L120 86.8L120 101.3L106.4 93.5z"/><path class="east" d="M133.6 78.9L120 86.8L120 101.3L133.6 93.5z"/></svg>
+			<i style="left:50.0%;top:4.9%;--at:0s"></i>
+			<i style="left:74.2%;top:18.9%;--at:0.6s"></i>
+			<i style="left:50.0%;top:32.9%;--at:1.2s"></i>
+			<i style="left:25.8%;top:18.9%;--at:1.8s"></i>
+		</div>
+		<h1>Open<b>Develop</b></h1>
+		<div class="bar"></div>
+		<p role="status">Loading…</p>
+		<button onclick="location.reload()">Try again</button>
+	</div>
 	<!-- Shown as long as #loading is there. From the root of the site: stamp_site.py leaves licenses/ there. -->
 	<a id="licenses" href="/licenses/" target="_blank" rel="noopener">Licenses</a>
 	<!-- OpenAvalon's script writes to these. -->
@@ -20,6 +53,6 @@
 	</aside>
 	<!-- Before .NET starts: it lets Window.ShowDialog wait. -->
 	<script type="module" src="openavalon-dialogs.js"></script>
-	<script type="module" src="start.js"></script>
+	<script type="module" src="start.js" onerror="const e = document.getElementById('loading'); e.classList.add('failed'); e.querySelector('p').textContent = 'OpenDevelop could not be downloaded.'"></script>
 </body>
 </html>

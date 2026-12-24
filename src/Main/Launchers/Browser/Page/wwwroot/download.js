@@ -2,17 +2,31 @@
 import { fetchFile } from './parts.js';
 import { lookForUpdate } from './release.js';
 
+const Attempts = 4, FirstPauseInMilliseconds = 500;
+
 /**
- * Downloads a file of the site.
+ * Downloads a file of the site, again from its start when the connection breaks.
  * @param onProgress gets the number of bytes so far, unpacked
  * @param Buffer SharedArrayBuffer for memory that workers can read too
  */
-export async function download(name, { onProgress, Buffer = ArrayBuffer } = {}) {
+export async function download(name, options) {
+	for (let attempt = 1; ; attempt++)
+		try {
+			return await downloadOnce(name, options);
+		} catch (e) {
+			if (attempt === Attempts || e.isAnswer)
+				throw e instanceof TypeError ? new Error(`${name}: ${e.message}`) : e;
+			console.warn(`[page] ${name}: ${e.message}, attempt ${attempt} of ${Attempts}`);
+			await new Promise(resolve => setTimeout(resolve, FirstPauseInMilliseconds * 2 ** attempt));
+		}
+}
+
+async function downloadOnce(name, { onProgress, Buffer = ArrayBuffer } = {}) {
 	const response = await fetchFile(name);
 	if (response.status === 404)
 		lookForUpdate(); // This tab may be older than the site.
 	if (!response.ok)
-		throw new Error(`${name}: ${response.status}`);
+		throw Object.assign(new Error(`${name}: ${response.status}`), { isAnswer: response.status < 500 }); // The server says no.
 	const pieces = [];
 	let size = 0;
 	for await (const piece of response.body) {

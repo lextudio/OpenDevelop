@@ -1,9 +1,40 @@
 html, body { overflow: hidden; margin: 0; height: 100%; background: #fff; }
 #progpu-canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
-#loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 10vw; text-align: center; font: 15px system-ui, sans-serif; color: #555; background: #fff; }
-#loading.failed { color: #a00; }
+/* Until the first frame. Only transform and opacity move: the browser does that without the page's thread, which .NET's start blocks for seconds. */
+#loading, .leaving { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 10vw; text-align: center; font: 13px system-ui, sans-serif; color: #b9b6d6; background: radial-gradient(circle at 50% 38%, #2f2791, #1a1559 45%, #0f0c38); }
+.logo { position: relative; width: 200px; height: 200px; animation: float 5s 1.8s ease-in-out infinite alternate; }
+.logo svg { position: absolute; inset: 0; animation: .5s var(--at) cubic-bezier(.2, .9, .3, 1.15) backwards; }
+.logo .cube { animation-name: drop; }
+.logo .pillar { animation-name: rise; }
+.logo .joint { animation-name: drop; }
+.logo .beam { animation-name: join; }
+.logo .top { fill: url(#top); }
+.logo .west { fill: url(#west); }
+.logo .east { fill: url(#east); }
+.logo i { position: absolute; width: 36px; height: 36px; margin: -18px; border-radius: 50%; opacity: 0; background: radial-gradient(#fff, #b9b0ff80 30%, transparent 70%); animation: spark 2.4s calc(1.8s + var(--at)) infinite; }
+#loading h1 { margin: 22px 0 20px; font-size: 34px; font-weight: 700; letter-spacing: -.5px; color: #fff; }
+#loading h1 b { color: transparent; background: linear-gradient(90deg, #d8d3ff, #8d82ff); background-clip: text; }
+.bar { position: relative; overflow: hidden; width: 220px; height: 3px; border-radius: 2px; background: #ffffff1f; }
+.bar::after { content: ''; position: absolute; inset: 0; width: 40%; border-radius: 2px; background: linear-gradient(90deg, transparent, #a79eff, transparent); animation: pass 1.5s linear infinite; }
+#loading p { min-height: 1.4em; margin: 14px 0; line-height: 1.4; font-variant-numeric: tabular-nums; }
+#loading button { visibility: hidden; padding: 6px 18px; font: inherit; color: #fff; background: #5b50e0; border: 0; border-radius: 6px; cursor: pointer; }
+#loading button:hover { background: #6d62f0; }
+#loading.slow button, #loading.failed button { visibility: visible; }
+#loading.failed p { color: #ffb9b9; }
+#loading.failed .bar, #loading.failed .logo i { visibility: hidden; }
+#loading.failed .logo { animation: none; }
+.leaving { z-index: 13; pointer-events: none; animation: leave .4s forwards; }
+.leaving * { animation: none !important; }
+@keyframes drop { from { transform: translateY(-34px); opacity: 0; } }
+@keyframes rise { from { transform: translateY(22px); opacity: 0; } }
+@keyframes join { from { transform: scale(1.18); opacity: 0; } }
+@keyframes float { to { transform: translateY(-7px); } }
+@keyframes spark { 15% { opacity: .9; } 45% { opacity: 0; } }
+@keyframes pass { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@keyframes leave { to { opacity: 0; } }
+@media (prefers-reduced-motion) { .logo, .logo svg, .logo i { animation: none; } .bar::after { animation-duration: 6s; } }
 #licenses { display: none; }
-#loading + #licenses { display: block; position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); font: 12px system-ui, sans-serif; color: #555; }
+#loading + #licenses { display: block; position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); font: 12px system-ui, sans-serif; color: #8f8abf; }
 #status { position: fixed; bottom: 0; left: 0; font: 12px monospace; white-space: pre-wrap; color: #a00; }
 
 /* What the page itself has to say or to ask (notices.js). */
