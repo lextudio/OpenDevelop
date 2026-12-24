@@ -1461,7 +1461,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>설정</value>
   </data>
   <data name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.ShowErrorListPadCheckBox" xml:space="preserve">
-    <value>빌드가 오류로 끝나면 오류 목록판을 보이기</value>
+    <value>빌드가 오류로 끝나면 오류 목록 패널을 보이기</value>
   </data>
   <data name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.WhenRunning" xml:space="preserve">
     <value>실행할 때:</value>
@@ -1491,7 +1491,7 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
     <value>마음에 드는 분위기를 선택하십시오(&amp;A):</value>
   </data>
   <data name="Dialog.Options.IDEOptions.SelectStyle.ShowExtensionsCheckBox" xml:space="preserve">
-    <value>프로젝트 정보판에 파일 확장자 보이기(&amp;E)</value>
+    <value>프로젝트 패널에 파일 확장자 보이기(&amp;E)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.SelectStyle.ShowStatusBarCheckBox" xml:space="preserve">
     <value>상태표시줄 막대 보이기(&amp;S)</value>
@@ -3037,7 +3037,7 @@ SharpDevelop의 옵션에서 NAnt 실행 파일의 위치를 지정하십시오.
     <value>격자 옵션</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.PropertyGridGroupBox" xml:space="preserve">
-    <value>속성판 설정</value>
+    <value>속성 패널 설정</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.GridOptionsPanel.PropertyGridSortCheckBox" xml:space="preserve">
     <value>속성을 글자 순서대로 정렬하기</value>
@@ -3409,7 +3409,7 @@ Windows Forms 구성 요소가 아무 것도 사용가능하지 않습니다. �
     <value>테스트를 불러오는 중…</value>
   </data>
   <data name="ICSharpCode.UnitTesting.RunInTestPad" xml:space="preserve">
-    <value>단위 시험판에서 실행</value>
+    <value>단위 시험 패널에서 실행</value>
   </data>
   <data name="ICSharpCode.UnitTesting.RunWithCoverage" xml:space="preserve">
     <value>코드 커버리지와 함께 실행</value>
@@ -5443,10 +5443,10 @@ SharpDevelop 2는 리소스를 다른 방법으로 컴파일합니다: 리소스
     <value>간단한 명령</value>
   </data>
   <data name="Templates.File.SharpDevelop.SimplePad.Description" xml:space="preserve">
-    <value>#D 판 내용입니다. (예를 들어 #D 정보판)</value>
+    <value>#D 패널 내용입니다. (예를 들어 #D 정보 패널)</value>
   </data>
   <data name="Templates.File.SharpDevelop.SimplePad.Name" xml:space="preserve">
-    <value>빈 판</value>
+    <value>빈 패널</value>
   </data>
   <data name="Templates.File.SharpDevelop.View.Description" xml:space="preserve">
     <value>#D 내용 뷰입니다. (예를 들어 텍스트 편집기나 리소스 편집기)</value>
@@ -7257,7 +7257,7 @@ SharpDevelop이 이 정보를 수집하여 자동으로 업로드할 수 있습�
     <value>탭 목록을 프로젝트별로 그룹화(왼쪽 또는 오른쪽 탭)(&amp;G)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.SelectStyle.PreviewSelectedFilesCheckBox" xml:space="preserve">
-    <value>프로젝트판에서 클릭한 파일 미리 보기(&amp;V)</value>
+    <value>프로젝트 패널에서 클릭한 파일 미리 보기(&amp;V)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.CtrlClickGotoDefinition" xml:space="preserve">
     <value>"정의로 이동"에 Ctrl+클릭 사용</value>
@@ -7677,7 +7677,7 @@ SharpDevelop이 이 정보를 수집하여 자동으로 업로드할 수 있습�
     <value>전환 방법</value>
   </data>
   <data name="ICSharpCode.UnitTesting.VsTestNotSupported" xml:space="preserve">
-    <value>{0}: VSTest 프로젝트는 여기서 실행할 수 없습니다. 단위 시험판에는 Microsoft.Testing.Platform이 필요합니다.</value>
+    <value>{0}: VSTest 프로젝트는 여기서 실행할 수 없습니다. 단위 시험 패널에는 Microsoft.Testing.Platform이 필요합니다.</value>
   </data>
   <data name="ICSharpCode.WebProjectOptionsPanel" xml:space="preserve">
     <value>웹</value>
@@ -11437,7 +11437,7 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
     <value>보고서를 계산하는 중…</value>
   </data>
   <data name="AddIns.Profiler.Report.ComputingSizes" xml:space="preserve">
-    <value>보존 크기를 계산하는 중…</value>
+    <value>보유 크기를 계산하는 중…</value>
   </data>
   <data name="AddIns.Profiler.Attach.StartSampling" xml:space="preserve">
     <value>샘플링 시작</value>
@@ -11956,7 +11956,7 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
     <value>인스턴스</value>
   </data>
   <data name="AddIns.Profiler.Report.RetainedSize" xml:space="preserve">
-    <value>보존 크기</value>
+    <value>보유 크기</value>
   </data>
   <data name="AddIns.Profiler.Report.Address" xml:space="preserve">
     <value>주소</value>
@@ -11965,13 +11965,13 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
     <value>인사이트</value>
   </data>
   <data name="AddIns.Profiler.Report.LargestRetainers" xml:space="preserve">
-    <value>가장 큰 보존자</value>
+    <value>가장 큰 보유자</value>
   </data>
   <data name="AddIns.Profiler.Report.HandlerTargets" xml:space="preserve">
     <value>이벤트 처리기 대상</value>
   </data>
   <data name="AddIns.Profiler.Report.HandlersNote" xml:space="preserve">
-    <value>대리자(이벤트 처리기와 콜백)가 유지하고 있는 개체입니다. 많은 것을 보존하는 형식에 처리기가 많다면 제거되지 않은 구독을 찾아봐야 합니다. 대리자는 형식 이름으로 인식됩니다.</value>
+    <value>대리자(이벤트 처리기와 콜백)가 유지하고 있는 개체입니다. 많은 것을 보유하는 형식에 처리기가 많다면 제거되지 않은 구독을 찾아봐야 합니다. 대리자는 형식 이름으로 인식됩니다.</value>
   </data>
   <data name="AddIns.Profiler.Report.InsightsNote" xml:space="preserve">
     <value>중복 문자열과 희소 배열은 보고되지 않습니다. 힙 스냅샷은 개체와 개체 간 참조를 나열할 뿐 내용은 나열하지 않습니다.</value>
@@ -12064,7 +12064,7 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
     <value>도구 모음</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Keyboard.Group.Pads" xml:space="preserve">
-    <value>판</value>
+    <value>패널</value>
   </data>
   <data name="Dialog.Options.IDEOptions.Keyboard.Group.Tools" xml:space="preserve">
     <value>도구</value>
