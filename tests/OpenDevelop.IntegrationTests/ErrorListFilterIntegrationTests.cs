@@ -68,6 +68,30 @@ public sealed class ErrorListFilterIntegrationTests
         Assert.All(current, r => Assert.Equal(open, r.File));
     }
 
+    /// <summary>A build without errors and warnings leaves the Output pad in front, also when the code has a TODO comment.</summary>
+    [Fact]
+    public async Task CleanBuild_LeavesTheErrorListInTheBack()
+    {
+        using var work = new IsolatedWorkspace("od-error-list-clean-build");
+        string folder = Path.Combine(work.Root, "project");
+        work.Write("project/Clean.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>");
+        work.Write("project/Clean.cs", "// TODO: write more\nstatic class Clean { }\n");
+        string solution = work.Write("project/Clean.slnx", "<Solution><Project Path=\"Clean.csproj\" /></Solution>");
+        work.Trust(folder);
+
+        using var ide = await work.StartIdeAsync();
+        Assert.True((await ide.InvokeAsync("od.open-solution", solution)).GetProperty("success").GetBoolean());
+        await IsolatedWorkspace.WaitAsync(() => ide.InvokeAsync("od.solution.status"), s => s.GetProperty("path").GetString() == solution, 120);
+        await ide.InvokeAsync("od.task-list.reparse");
+        Assert.Equal(1, (await ide.InvokeAsync("od.task-list.entries")).GetProperty("count").GetInt32());
+
+        await ide.InvokeAsync("od.show-pad", "Output");
+        var build = await ide.InvokeAsync("od.build-solution");
+        Assert.True(build.GetProperty("result").GetString() == "Success", build.ToString());
+        Assert.True((await ide.InvokeAsync("od.output-pad.status")).GetProperty("isSelected").GetBoolean(), "The Output pad is not in front after a clean build");
+        Assert.False((await ide.InvokeAsync("od.error-list")).GetProperty("isSelected").GetBoolean());
+    }
+
     /// <summary>
     /// The Error List toolbar reads Scope, Errors, Warnings, Messages, Source left to right, and stays so while the counts
     /// change (0 errors, 1 error, 0 again). RC3 drew the Errors button last: the generated manifest's item order and

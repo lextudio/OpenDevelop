@@ -237,9 +237,10 @@ internal sealed class ErrorListViewModel : ToolPaneModel
         MenuService.UpdateText(toolBar.Items);
     }
 
-    void ProjectServiceEndBuild(object sender, EventArgs e)
+    // The build's own results, not the task list: that also has TODO comments and warnings which the build did not report.
+    void ProjectServiceEndBuild(object sender, BuildEventArgs e)
     {
-        if (TaskService.Tasks.Any(t => !t.IsLive) && Project.BuildOptions.ShowErrorListAfterBuild) {
+        if (e.Results.Errors.Count > 0 && Project.BuildOptions.ShowErrorListAfterBuild) {
             SD.MainThread.InvokeIfRequired(() => {
                 SD.Workbench.GetPad(typeof(ErrorListPad)).BringPadToFront();
             });
