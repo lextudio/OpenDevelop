@@ -96,7 +96,7 @@ public sealed class NewProjectDialogIntegrationTests
         {
             await _app.InvokeAsync("od.new-item-dialog.close");
             await _app.InvokeAsync("od.close-all-document-views");
-            Directory.Delete(directory, recursive: true);
+            await TestFolder.TryDeleteAsync(directory);
         }
     }
 
@@ -165,7 +165,7 @@ public sealed class NewProjectDialogIntegrationTests
                 // A different spelling than the one added: removal must match by directory, so a
                 // regression to raw string comparison leaves the root behind and fails below.
                 removed = await _app.InvokeAsync("od.sdk.remove-custom-root", customRoot + Path.DirectorySeparatorChar);
-            if (Directory.Exists(fakeRoot)) Directory.Delete(fakeRoot, recursive: true);
+            await TestFolder.TryDeleteAsync(fakeRoot);
         }
 
         // Checked after the cleanup so a failure above is not masked, and a leaked root is not silent.
@@ -221,7 +221,7 @@ public sealed class NewProjectDialogIntegrationTests
         finally
         {
             await _app.InvokeAsync("od.new-solution-dialog.close");
-            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+            await TestFolder.TryDeleteAsync(root);
         }
     }
 
@@ -263,7 +263,7 @@ public sealed class NewProjectDialogIntegrationTests
         finally
         {
             await _app.InvokeAsync("od.new-solution-dialog.close");
-            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+            await TestFolder.TryDeleteAsync(root);
         }
     }
 
@@ -309,7 +309,7 @@ public sealed class NewProjectDialogIntegrationTests
         finally
         {
             await _app.InvokeAsync("od.new-solution-dialog.close");
-            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+            await TestFolder.TryDeleteAsync(root);
         }
     }
 
@@ -361,7 +361,7 @@ public sealed class NewProjectDialogIntegrationTests
         finally
         {
             await _app.InvokeAsync("od.new-solution-dialog.close");
-            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+            await TestFolder.TryDeleteAsync(root);
         }
     }
 
@@ -423,7 +423,7 @@ public sealed class NewProjectDialogIntegrationTests
             await _app.InvokeAsync("od.new-solution-dialog.close");
             await _app.InvokeAsync("od.new-item-dialog.close");
             await _app.InvokeAsync("od.close-all-document-views");
-            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+            await TestFolder.TryDeleteAsync(root);
         }
     }
 
@@ -450,7 +450,7 @@ public sealed class NewProjectDialogIntegrationTests
         finally
         {
             await _app.InvokeAsync("od.new-item-dialog.close");
-            if (Directory.Exists(targetDirectory)) Directory.Delete(targetDirectory, recursive: true);
+            await TestFolder.TryDeleteAsync(targetDirectory);
         }
     }
 

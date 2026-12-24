@@ -521,22 +521,12 @@ namespace ICSharpCode.SharpDevelop.Project
 		{
 			try {
 				SuspendChangeWatcher();
-				if (fileName.HasExtension(".slnx")) {
-					// SolutionWriter only knows the classic text format; writing it into a .slnx
-					// destroys the file (and everything the model does not carry, e.g. per-project
-					// configuration rules).
-					SlnxSolutionWriter.Write(this);
+				try {
+					// A program that reads the solution at this moment, such as a build, must not lose the change.
+					SharingViolationRetry.Run(Write);
+				} finally {
 					ResumeChangeWatcher();
-					return;
 				}
-				using (var solutionWriter = new SolutionWriter(fileName)) {
-					var version = ComputeSolutionVersion();
-					solutionWriter.WriteFormatHeader(version);
-					solutionWriter.WriteSolutionVersionProperties(version, currVSVersion ?? DefaultVSVersion, minVSVersion ?? DefaultMinVSVersion);
-					solutionWriter.WriteSolutionItems(this);
-					solutionWriter.WriteGlobalSections(this);
-				}
-				ResumeChangeWatcher();
 			} catch (IOException ex) {
 				SD.MessageService.ShowErrorFormatted("${res:SharpDevelop.Solution.CannotSave.IOException}", fileName, ex.Message);
 			} catch (UnauthorizedAccessException ex) {
@@ -552,6 +542,24 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 		}
 		
+		void Write()
+		{
+			if (fileName.HasExtension(".slnx")) {
+				// SolutionWriter only knows the classic text format; writing it into a .slnx
+				// destroys the file (and everything the model does not carry, e.g. per-project
+				// configuration rules).
+				SlnxSolutionWriter.Write(this);
+				return;
+			}
+			using (var solutionWriter = new SolutionWriter(fileName)) {
+				var version = ComputeSolutionVersion();
+				solutionWriter.WriteFormatHeader(version);
+				solutionWriter.WriteSolutionVersionProperties(version, currVSVersion ?? DefaultVSVersion, minVSVersion ?? DefaultMinVSVersion);
+				solutionWriter.WriteSolutionItems(this);
+				solutionWriter.WriteGlobalSections(this);
+			}
+		}
+
 		SolutionFormatVersion ComputeSolutionVersion()
 		{
 			SolutionFormatVersion version = SolutionFormatVersion.VS2005;

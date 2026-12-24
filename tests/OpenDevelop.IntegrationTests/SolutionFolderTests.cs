@@ -131,6 +131,26 @@ public sealed class SolutionFolderTests : IAsyncDisposable
         Assert.True(File.Exists(Path.Combine(_dir, "Lib", "Lib.csproj")));
     }
 
+    // A program that reads the .slnx at the moment of the change, as a build does, delays the save and does not lose it.
+    [Fact]
+    public async Task OpenSlnx_FileInUseForAMoment_IsStillSaved()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows refuses to write a file that another program reads.");
+        await OpenAsync();
+        await SelectAsync("SolutionFolder", "docs");
+        await QueueAsync("input", "drafts");
+
+        var reader = new FileStream(_slnx, FileMode.Open, FileAccess.Read, FileShare.Read);
+        var release = Task.Run(async () =>
+        {
+            await Task.Delay(700);
+            reader.Dispose();
+        });
+        await RunAsync("NewSolutionFolderProjectBrowserCommand");
+        await release;
+        Assert.Contains("/docs/drafts/", FolderNames());
+    }
+
     async Task OpenAsync()
     {
         var result = await _app.ReopenSolutionAsync(_slnx);
