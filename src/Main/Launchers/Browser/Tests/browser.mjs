@@ -15,7 +15,7 @@ const usualPlaces = [
 	'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
 ];
 
-const keyCodes = { Backspace: 8, Tab: 9, Enter: 13, Pause: 19, Escape: 27, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, F1: 112, F5: 116, F10: 121 };
+const keyCodes = { Backspace: 8, Tab: 9, Enter: 13, Pause: 19, Escape: 27, Home: 36, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, F1: 112, F5: 116, F10: 121 };
 const modifiers = { Alt: 1, Ctrl: 2, Meta: 4, Shift: 8 };
 
 /** A window that something covers would otherwise draw nothing and slow its timers. */
@@ -87,10 +87,10 @@ export class Browser {
 		this.socket.onmessage = event => this.#receive(JSON.parse(event.data));
 		await this.call('Page.enable');
 		await this.call('Runtime.enable');
-		if (visible) { // The size that the page has without a window, and the focus also while the user works elsewhere.
-			await this.call('Emulation.setDeviceMetricsOverride', { width: 1280, height: 717, deviceScaleFactor: 0, mobile: false });
+		// The same size everywhere, on a usual screen: without a window the screen has only 800 x 600, less with a scale. 0 keeps the browser's scale.
+		await this.call('Emulation.setDeviceMetricsOverride', { width: 1280, height: 717, deviceScaleFactor: 0, mobile: false, screenWidth: 1920, screenHeight: 1080 });
+		if (visible) // The focus also while the user works elsewhere.
 			await this.call('Emulation.setFocusEmulationEnabled', { enabled: true });
-		}
 	}
 
 	#receive(message) {
