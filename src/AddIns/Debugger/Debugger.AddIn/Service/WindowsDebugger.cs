@@ -344,12 +344,7 @@ namespace ICSharpCode.SharpDevelop.Services
 
 		public override bool Supports(DebuggerFeatures feature)
 		{
-			switch (feature) {
-				case DebuggerFeatures.Detaching:
-					return false;
-				default:
-					return true;
-			}
+			return true;
 		}
 
 		public override void Start(ProcessStartInfo processStartInfo)
@@ -1116,12 +1111,17 @@ namespace ICSharpCode.SharpDevelop.Services
 			});
 		}
 
-		void StopTarget(DebugTarget target)
+		void StopTarget(DebugTarget target) => StopTarget(target, detach: false);
+
+		void StopTarget(DebugTarget target, bool detach)
 		{
 			target.StopRequested = true;
 			if (target.HasEnded)
 				return;
-			target.Session.Stop();
+			if (detach)
+				target.Session.Detach();
+			else
+				target.Session.Stop();
 			// DapSession.Stop() tears the session down via CleanupSession(), which never raises
 			// Exited (Exited only fires from the DAP "terminated"/"exited" events or the adapter
 			// process exiting) - an explicit user stop would otherwise skip SessionExited entirely
@@ -1463,7 +1463,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			if (Targets.Any(t => t.ProcessId == processId))
 				throw new InvalidOperationException("Process " + processId + " is already being debugged.");
 			RememberAttach(processId);
-			return AttachWithOptionsAsync(processId, null, null);
+			return AttachWithOptionsAsync(processId, null, null, detachesOnStop: true);
 		}
 
 		const string LastAttachProperty = "Debugger.LastAttachedProcess";
@@ -1560,8 +1560,9 @@ namespace ICSharpCode.SharpDevelop.Services
 			AttachAsync(candidates[0]).FireAndForget();
 		}
 
+		/// <param name="detachesOnStop">For a program that somebody else started: Stop lets it go on. One that the IDE started in order to debug it ends.</param>
 		async Task AttachWithOptionsAsync(int processId, System.Text.Json.Nodes.JsonObject attachOptions,
-			IEnumerable<KeyValuePair<string, string>> adapterEnvironment, Action startAgain = null)
+			IEnumerable<KeyValuePair<string, string>> adapterEnvironment, Action startAgain = null, bool detachesOnStop = false)
 		{
 			DebugTarget target = null;
 			try {
@@ -1575,6 +1576,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				enableAttachHotReload &= Targets.Count == 0;
 				var session = CreateSession();
 				session.EnableEditAndContinue = enableAttachHotReload;
+				session.DetachesOnStop = detachesOnStop;
 				target = AddTarget(session, attachHotReload.Project?.Name ?? GetProcessName(processId));
 				target.StartAgain = startAgain;
 				// An app that waits for the debugger has no runtime yet that could answer
@@ -1660,9 +1662,16 @@ namespace ICSharpCode.SharpDevelop.Services
 			}
 		}
 
+		/// <summary>Debug &gt; Detach: stops debugging every program and lets them all go on, also those that the IDE started.</summary>
 		public override void Detach()
 		{
-			throw new NotSupportedException("Attach/detach is not supported by the DAP debugger.");
+			var debugged = Targets.Where(t => !t.IsNoDebug).ToArray();
+			if (debugged.Length == 0) {
+				SD.MessageService.ShowMessage(errorNotDebugging, "${res:XML.MainMenu.DebugMenu.Detach}");
+				return;
+			}
+			foreach (var target in debugged)
+				StopTarget(target, detach: true);
 		}
 
 		public override void StartWithoutDebugging(ProcessStartInfo processStartInfo)

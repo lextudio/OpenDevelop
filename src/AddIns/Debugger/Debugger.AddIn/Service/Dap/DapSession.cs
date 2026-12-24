@@ -89,8 +89,8 @@ namespace Debugger.AddIn.Service.Dap
 		/// <summary>Starts the adapter; the IDE's starter unless set.</summary>
 		public IProgramProcessStarter AdapterStarter { get; set; }
 
-		/// <summary>Whether <see cref="Stop"/> leaves the program running: another environment's, that this session did not start.</summary>
-		public bool DetachesOnStop { get; private set; }
+		/// <summary>Whether <see cref="Stop"/>, and the loss of this IDE, leave the program running: one that the IDE did not start. Set before the session starts.</summary>
+		public bool DetachesOnStop { get; set; }
 
 		/// <summary>The program loaded or unloaded a module, or its symbols changed. Raised on the thread that reads the adapter's messages.</summary>
 		public event Action ModulesChanged;
@@ -351,6 +351,8 @@ namespace Debugger.AddIn.Service.Dap
 					["decompileExternalCode"] = false,
 					["suppressJitOptimization"] = SuppressJitOptimization
 				};
+				if (DetachesOnStop)
+					attachArguments["detachOnClientLoss"] = true;
 				// Adapter-specific attach settings, e.g. where an iOS simulator target's debugger libraries are
 				foreach (var option in attachOptions ?? new JsonObject())
 					attachArguments[option.Key] = option.Value?.DeepClone();
@@ -843,12 +845,18 @@ namespace Debugger.AddIn.Service.Dap
 		static readonly TimeSpan StopTeardownTimeout = TimeSpan.FromSeconds(5);
 		static readonly TimeSpan ElsewhereExitTimeout = TimeSpan.FromSeconds(3);
 
-		public void Stop()
+		/// <summary>Ends the session and the program, which goes on when <see cref="DetachesOnStop"/> is set.</summary>
+		public void Stop() => End(terminate: !DetachesOnStop);
+
+		/// <summary>Ends the session and lets the program go on, also one that the IDE started.</summary>
+		public void Detach() => End(terminate: false);
+
+		void End(bool terminate)
 		{
 			Interlocked.Exchange(ref remoteConnected, 0);
 			cancellationTokenSource?.Cancel();
 			try {
-				client?.SendRequestAsync("disconnect", new JsonObject { ["terminateDebuggee"] = remoteAdapter == null && !DetachesOnStop }).Wait(1000);
+				client?.SendRequestAsync("disconnect", new JsonObject { ["terminateDebuggee"] = remoteAdapter == null && terminate }).Wait(1000);
 			} catch {
 			}
 			// Stop runs on the UI thread (the Stop command, od.debug.stop), and the teardown can block without bound:
@@ -859,9 +867,11 @@ namespace Debugger.AddIn.Service.Dap
 			var teardown = Task.Run(() => {
 				try {
 					// Killing the command that runs it elsewhere may leave the environment behind, so the adapter, which was
-					// asked to disconnect, gets the time to end it.
-					if (adapterProcess is { } adapter && !adapter.WaitForExit(RunsElsewhere ? (int)ElsewhereExitTimeout.TotalMilliseconds : 0)) {
-						adapter.Kill(entireProcessTree: true);
+					// asked to disconnect, gets the time to end it. So does one that lets the program go: killed before that, it takes
+					// the program along or leaves it suspended.
+					if (adapterProcess is { } adapter && !adapter.WaitForExit(RunsElsewhere || !terminate ? (int)ElsewhereExitTimeout.TotalMilliseconds : 0)) {
+						// A program that the adapter started is its child.
+						adapter.Kill(entireProcessTree: RunsElsewhere || terminate);
 					}
 				} catch {
 				}
@@ -871,7 +881,11 @@ namespace Debugger.AddIn.Service.Dap
 					// reaches a process the adapter itself launched via "launch", so it must be killed
 					// here too or a stopped/paused debuggee is orphaned running forever.
 					if (debuggeeProcess != null && !debuggeeProcess.HasExited) {
-						debuggeeProcess.Kill(true);
+						if (terminate)
+							debuggeeProcess.Kill(true);
+						else
+							// Let go before the configuration was done, its runtime still waits to be resumed; one that runs ignores it.
+							new DiagnosticsClient(debuggeeProcess.Id).ResumeRuntime();
 					}
 				} catch {
 				}

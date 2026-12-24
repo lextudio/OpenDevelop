@@ -2133,6 +2133,79 @@ public sealed class DebuggerFeatureIntegrationTests
         }
     }
 
+    /// <summary>
+    /// Stop lets a program go on that was only attached to, and Debug &gt; Detach one that the IDE started too, each from a
+    /// stop at a breakpoint: the breakpoint must be out of its code again.
+    /// </summary>
+    [Fact]
+    public async Task StopAfterAttach_AndDetach_LetTheProgramGoOn()
+    {
+        var dir = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(_app.DebugTestProjectPath)!, "..", "AttachFixture"));
+        var source = Path.Combine(dir, "Program.cs");
+        var line = FindLine(source, "var attachMarker = 7;");
+        var token = TestContext.Current.CancellationToken;
+        async Task DetachAsync()
+        {
+            var detach = await _app.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Debug", "Detach");
+            Assert.True(detach.TryGetProperty("ran", out var ran) && ran.GetBoolean(), detach.ToString());
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => !(await _app.InvokeAsync("od.debug.location")).GetProperty("isDebugging").GetBoolean(),
+                TimeSpan.FromSeconds(20)), "Detach did not end debugging.");
+        }
+
+        using var running = Process.Start(new ProcessStartInfo(OpenDevelopAppFixture.ResolveDotNetHost())
+        {
+            UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true,
+            ArgumentList = { Path.Combine(dir, "bin", "Debug", "net10.0", "AttachFixture.dll") }
+        })!;
+        async Task AttachAndStopAtTheBreakpointAsync()
+        {
+            var attach = await _app.InvokeAsync("od.debug.attach", running.Id, true, 30);
+            Assert.True(attach.GetProperty("stopped").GetBoolean(), attach + "\n" + await _app.InvokeAsync("od.debug.output"));
+        }
+        // It passes the line of the breakpoint several times a second.
+        async Task AssertGoesOnAsync(string after)
+        {
+            Assert.False(running.WaitForExit(2000), "The program ended after " + after + (running.HasExited ? ", exit code " + running.ExitCode : string.Empty));
+            await running.StandardInput.WriteLineAsync(after);
+            await running.StandardInput.FlushAsync(token);
+            Assert.Equal("echo: " + after, await running.StandardOutput.ReadLineAsync(token).AsTask().WaitAsync(TimeSpan.FromSeconds(20), token));
+        }
+
+        Process? started = null;
+        try
+        {
+            await _app.InvokeAsync("od.open-solution", Path.Combine(dir, "AttachFixture.csproj"));
+            await _app.InvokeAsync("od.open-file", source);
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+            await _app.InvokeAsync("od.debug.set-breakpoint", source, line);
+
+            await AttachAndStopAtTheBreakpointAsync();
+            await _app.InvokeAsync("od.debug.stop");
+            await AssertGoesOnAsync("Stop");
+
+            await AttachAndStopAtTheBreakpointAsync();
+            await DetachAsync();
+            await AssertGoesOnAsync("Detach");
+
+            var start = await _app.InvokeAsync("od.debug.start", Path.Combine(dir, "AttachFixture.csproj"), true, 90);
+            Assert.True(start.GetProperty("stopped").GetBoolean(), start.ToString());
+            var target = (await _app.InvokeAsync("od.debug.targets")).GetProperty("targets").EnumerateArray().Single();
+            started = Process.GetProcessById(target.GetProperty("processId").GetInt32());
+            await DetachAsync();
+            Assert.False(started.WaitForExit(3000), "The program that the IDE started ended after Detach.");
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.debug.stop");
+            await _app.InvokeAsync("od.debug.clear-breakpoints");
+            foreach (var process in new[] { running, started })
+                if (process is { HasExited: false })
+                    process.Kill();
+            started?.Dispose();
+            await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
+        }
+    }
+
     [Fact]
     public async Task StepIntoNewInstance_StopsAtItsEntry_AndPausesTheOtherProgram()
     {
