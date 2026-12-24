@@ -90,7 +90,7 @@ internal sealed class CompilerMessageViewViewModel : ToolPaneModel, IOutputPad, 
         var displayCategory = displayName == "Restore"
             ? "${res:MainWindow.Windows.OutputWindow.RestoreCategory}"
             : displayName;
-        var newcat = new MessageViewCategory(displayName, displayCategory);
+        var newcat = new MessageViewCategory(displayName, displayCategory) { IsBackground = displayName == "Restore" };
         AddCategory(newcat);
         return newcat;
     }
@@ -352,7 +352,7 @@ internal sealed class CompilerMessageViewViewModel : ToolPaneModel, IOutputPad, 
         EnqueueAppend(new AppendCall((MessageViewCategory)sender, e.Text, true));
     }
 
-    struct AppendCall
+    sealed class AppendCall
     {
         internal readonly MessageViewCategory Category;
         internal readonly string Text;
@@ -406,8 +406,16 @@ internal sealed class CompilerMessageViewViewModel : ToolPaneModel, IOutputPad, 
         if (appendCalls.Count == 0)
             return;
 
-        MessageViewCategory newCategory = appendCalls[appendCalls.Count - 1].Category;
-        if (messageCategories[SelectedCategoryIndex] != newCategory) {
+        MessageViewCategory selected = messageCategories[SelectedCategoryIndex];
+        if (selected.HasText) {
+            // The category keeps the text, for when the user selects it.
+            appendCalls.RemoveAll(call => call.Category.IsBackground && call.Category != selected);
+            if (appendCalls.Count == 0)
+                return;
+        }
+
+        MessageViewCategory newCategory = (appendCalls.FindLast(call => !call.Category.IsBackground) ?? appendCalls[appendCalls.Count - 1]).Category;
+        if (selected != newCategory) {
             SelectCategory(newCategory.Category);
             return;
         }

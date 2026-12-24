@@ -120,6 +120,20 @@ namespace ICSharpCode.SharpDevelop.Gui
 			}
 		}
 		
+		/// <summary>
+		/// Its text comes from work that the user did not start, such as the restore after a solution was opened: new text does not
+		/// take the output pad from a category that has something to read.
+		/// </summary>
+		public bool IsBackground { get; set; }
+
+		internal bool HasText {
+			get {
+				lock (textBuilder) {
+					return textBuilder.Length > 0;
+				}
+			}
+		}
+
 		public MessageViewCategory(string category) : this(category, category)
 		{
 		}

@@ -112,6 +112,23 @@ public sealed class WorkbenchTests
             && others.Append("PropertyPad").Contains(pad.GetProperty("ContentId").GetString()));
     }
 
+    // The restore that starts by itself after a solution was opened may end while the user debugs or reads the build's output:
+    // each of its lines selected its own category in the Output pad.
+    [Fact]
+    public async Task OutputPad_KeepsWhatTheUserReads_WhenABackgroundRestoreWrites()
+    {
+        await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
+        await _app.InvokeAsync("od.show-pad", "CompilerMessageView");
+        Assert.Equal("Debug", await AppendAsync("Debug", "from the program"));
+        Assert.Equal("Debug", await AppendAsync("Restore", "a late line"));
+        Assert.Contains("a late line", (await _app.InvokeAsync("od.output-text", "Restore")).GetProperty("text").GetString());
+        // What the user started still shows itself.
+        Assert.Equal("Build", await AppendAsync("Build", "a line of the build"));
+
+        async Task<string?> AppendAsync(string category, string text)
+            => (await _app.InvokeAsync("od.output-append", category, text)).GetProperty("selectedCategory").GetString();
+    }
+
     // The host's JoinableTaskContext (doc/technotes/extensibility-v2-design.md, phase 0): on the real WPF
     // dispatcher, a synchronous JoinableTaskFactory.Run on the UI thread waits for work that goes to the thread
     // pool and back to the UI thread through SD.MainThread.InvokeAsync and SD.FileService.GetFileContentAsync.

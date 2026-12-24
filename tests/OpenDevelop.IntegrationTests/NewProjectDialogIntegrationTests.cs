@@ -250,9 +250,10 @@ public sealed class NewProjectDialogIntegrationTests
             var solutionRoot = Path.Combine(root, solutionName);
             var projectFile = Path.Combine(solutionRoot, projectName, projectName + ".csproj");
             await WaitForFileAsync(projectFile);
+            // The file is there before the template engine has written and closed it, and on Windows nobody else can read it until then.
+            await WaitForProjectInSolutionAsync(Path.Combine(solutionRoot, solutionName + ".slnx"), projectFile);
             Assert.Matches("Sdk=\"OpenAvalon\\.Sdk/[0-9]+\\.", await File.ReadAllTextAsync(projectFile));
             Assert.Contains("x:Class=\"" + projectName + ".MainWindow\"", await File.ReadAllTextAsync(Path.Combine(solutionRoot, projectName, "MainWindow.xaml")));
-            await WaitForProjectInSolutionAsync(Path.Combine(solutionRoot, solutionName + ".slnx"), projectFile);
 
             var build = await _app.InvokeAsync("od.build-solution", projectName);
             Assert.True(build.GetProperty("success").GetBoolean(), build.ToString());

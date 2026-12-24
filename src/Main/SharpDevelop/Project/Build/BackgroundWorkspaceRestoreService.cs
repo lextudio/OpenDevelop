@@ -124,7 +124,10 @@ namespace ICSharpCode.SharpDevelop.Project
 					return;
 				string target = (project?.FileName ?? solution.FileName).ToString();
 				OutputChannel.WriteResource(OutputChannelName, automatic ? "Output.Restore.BackgroundStarted" : "Output.Restore.RequestedStarted", (automatic ? "Background" : "Requested") + " restore started: {0}", target);
-				var feedback = new RestoreFeedbackSink(SD.OutputPad.GetOrCreateCategory(OutputChannelName));
+				IOutputCategory output = SD.OutputPad.GetOrCreateCategory(OutputChannelName);
+				if (!automatic)
+					await SD.MainThread.InvokeAsync(() => output.Activate(false)).ConfigureAwait(false);
+				var feedback = new RestoreFeedbackSink(output);
 				bool restored = await engine.RestoreAsync(target, new ProjectBuildOptions(BuildTarget.Build), feedback, cancellationToken).ConfigureAwait(false);
 				if (!restored || !IsCurrent(solution, requestGeneration) || !WorkspaceTrust.IsAllowed(TrustCapability.ExecuteBuild)) {
 					if (!cancellationToken.IsCancellationRequested)
