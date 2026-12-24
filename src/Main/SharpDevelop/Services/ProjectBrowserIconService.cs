@@ -26,7 +26,7 @@ internal static class ProjectBrowserIconService
             // told apart by their display Name, not by Kind alone.
             ProjectBrowserNodeKind.DependenciesFolder
                 or ProjectBrowserNodeKind.ReferencesFolder => GetDependencyGroupIconKey(node.Name),
-            ProjectBrowserNodeKind.Reference => "Icons.16x16.Reference",
+            ProjectBrowserNodeKind.Reference or ProjectBrowserNodeKind.ReadOnlyProject => "Icons.16x16.Reference",
             ProjectBrowserNodeKind.PackagesFolder
                 or ProjectBrowserNodeKind.PackageReference => "Icons.16x16.Library",
             ProjectBrowserNodeKind.Folder or ProjectBrowserNodeKind.GhostFolder => "Icons.16x16.ClosedFolderBitmap",
@@ -35,7 +35,7 @@ internal static class ProjectBrowserIconService
                 or ProjectBrowserNodeKind.MissingFile
                 or ProjectBrowserNodeKind.GhostFile
                 or ProjectBrowserNodeKind.SolutionItem => GetFileIconKey(node.FullPath),
-            ProjectBrowserNodeKind.WorkspaceFile => GetFileIconKey(node.FullPath),
+            ProjectBrowserNodeKind.WorkspaceFile or ProjectBrowserNodeKind.ReadOnlyFile => GetFileIconKey(node.FullPath),
             ProjectBrowserNodeKind.SolutionFolder => "Icons.16x16.ClosedFolderBitmap",
             _ => node.IsDirectory ? "Icons.16x16.ClosedFolderBitmap" : "Icons.16x16.MiscFiles"
         };

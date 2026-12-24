@@ -253,6 +253,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
                     states[id] = state;
         }
 
+        /// <summary>A file of a project to read: nobody can act on an error or a fix in it.</summary>
+        static bool IsToReadOnly(DocumentId id) => Project.ReadOnlyProjects.Find(id.FileName) != null;
+
         async Task<T> Query<T>(DocumentId id, Func<Task<ProtocolResult<T>>> request) => (await QueryResult(id, request).ConfigureAwait(false)).Value;
 
         async Task<ProtocolResult<T>> QueryResult<T>(DocumentId id, Func<Task<ProtocolResult<T>>> request)
@@ -311,6 +314,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
         /// </summary>
         public async Task<IReadOnlyList<LanguageDiagnostic>> GetDiagnosticsAsync(DocumentId id, CancellationToken token)
         {
+            if (IsToReadOnly(id))
+                return Array.Empty<LanguageDiagnostic>();
             bool projectsArrive;
             lock (sync) projectsArrive = !solutionProjects.IsCompleted; // Before the request, whose answer may be older than the last project.
             var result = await QueryResult(id, () => Protocol.TextDocumentDiagnosticsAsync(Document(id), token)).ConfigureAwait(false);
@@ -327,7 +332,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
         public Task<SymbolKindInfo?> GetSymbolKindAsync(DocumentId id, int offset, CancellationToken token) => Query(id, () => Protocol.RoslynSymbolKindAsync(Document(id), offset, token));
         public Task<IReadOnlyList<SemanticToken>> GetSemanticTokensAsync(DocumentId id, CancellationToken token) => Query(id, () => Protocol.TextDocumentSemanticTokensAsync(Document(id), token));
         public Task<bool> IsValidIdentifierAsync(DocumentId id, string name, CancellationToken token) => Protocol.RoslynValidIdentifierAsync(Document(id), name, token);
-        public Task<IReadOnlyList<CodeActionInfo>> GetCodeActionsAsync(DocumentId id, TextSpan span, CancellationToken token) => Query(id, () => Protocol.TextDocumentCodeActionAsync(Document(id), span, token));
+        public Task<IReadOnlyList<CodeActionInfo>> GetCodeActionsAsync(DocumentId id, TextSpan span, CancellationToken token) => IsToReadOnly(id)
+            ? Task.FromResult<IReadOnlyList<CodeActionInfo>>(Array.Empty<CodeActionInfo>())
+            : Query(id, () => Protocol.TextDocumentCodeActionAsync(Document(id), span, token));
         public Task<IReadOnlyDictionary<string, IReadOnlyList<TextEdit>>> ApplyCodeActionAsync(DocumentId id, string actionId, CancellationToken token) => Query(id, () => Protocol.CodeActionApplyAsync(Document(id), actionId, token));
         public Task<ExtractInterfaceInfo?> GetExtractInterfaceInfoAsync(DocumentId id, int offset, CancellationToken token) => Query(id, () => Protocol.RoslynExtractInterfaceInfoAsync(Document(id), offset, token));
         public Task<ExtractInterfaceResult?> ExtractInterfaceAsync(DocumentId id, int offset, string interfaceName, IReadOnlyList<string> memberIds, bool addInterfaceToClass, bool includeComments, CancellationToken token) => Query(id, () => Protocol.RoslynExtractInterfaceApplyAsync(Document(id), offset, interfaceName, memberIds, addInterfaceToClass, includeComments, token));

@@ -79,6 +79,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 				if (projects.Length > 0 && e.Solution == projectService.CurrentSolution)
 					PushProjects(projects, onlyChanged: true);
 			});
+			ReadOnlyProjects.Loaded += OnReadOnlyProjectLoaded;
+			ReadOnlyProjects.Closed += OnReadOnlyProjectClosed;
 			buildService = SD.GetService<IBuildService>();
 			if (buildService != null)
 				buildService.BuildFinished += OnBuildFinished;
@@ -403,8 +405,33 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 				// epoch the push recorded. The next push still waits for the previous one to wind down.
 				var closing = remote.CloseSolutionAsync(CancellationToken.None);
 				solutionSync = AfterCloseAsync(solutionSync, closing);
+				// The close empties the whole workspace; the projects to read do not belong to the solution.
+				foreach (var project in ReadOnlyProjects.Items)
+					OnReadOnlyProjectLoaded(project);
 			} else
 				solutionSync = CloseSolutionAsync(solutionSync, e.Solution?.Directory.ToString());
+		}
+
+		void OnReadOnlyProjectLoaded(ReadOnlyProject project)
+		{
+			if (project.Snapshot != null)
+				LoadReadOnly(project.Snapshot);
+		}
+
+		// A snapshot without files takes the old ones out of the workspace.
+		void OnReadOnlyProjectClosed(ReadOnlyProject project)
+		{
+			if (project.Snapshot is { } snapshot)
+				LoadReadOnly(new LanguageServiceProjectSnapshot(snapshot.ProjectFileName, snapshot.Language, Array.Empty<string>(), Array.Empty<string>(),
+					Array.Empty<string>(), Array.Empty<string>(), snapshot.LanguageVersion, snapshot.NullableContext, snapshot.TargetFramework));
+		}
+
+		void LoadReadOnly(LanguageServiceProjectSnapshot snapshot)
+		{
+			if (service is RemoteLanguageService remote)
+				_ = remote.LoadProjectAsync(snapshot, CancellationToken.None).ContinueWith(
+					load => LoggingService.Warn("Could not load " + snapshot.ProjectFileName + " into the language service", load.Exception),
+					CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
 		}
 
 		static async Task AfterCloseAsync(Task previous, Task closing)
@@ -444,6 +471,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			outputTypeChangedSubscription?.Dispose();
 			filesChangedSubscription?.Dispose();
 			configurationChangedSubscription?.Dispose();
+			ReadOnlyProjects.Loaded -= OnReadOnlyProjectLoaded;
+			ReadOnlyProjects.Closed -= OnReadOnlyProjectClosed;
 			if (buildService != null)
 				buildService.BuildFinished -= OnBuildFinished;
 			registration?.Dispose();

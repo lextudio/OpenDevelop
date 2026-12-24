@@ -106,7 +106,7 @@ internal sealed record ProjectBrowserNodeContext(
             or ProjectBrowserNodeKind.GhostFile;
 
     /// <summary>Nodes that stand for one file on disk, including solution items (which are not project items).</summary>
-    public bool IsFileNode => IsFileLike || Kind is ProjectBrowserNodeKind.SolutionItem or ProjectBrowserNodeKind.WorkspaceFile;
+    public bool IsFileNode => IsFileLike || Kind is ProjectBrowserNodeKind.SolutionItem or ProjectBrowserNodeKind.WorkspaceFile or ProjectBrowserNodeKind.ReadOnlyFile;
 
     public bool IsProjectItemLike =>
         IsFileLike
@@ -137,6 +137,7 @@ internal sealed record ProjectBrowserNodeContext(
             ProjectBrowserNodeKind.SolutionFolder => ProjectBrowserNodeState.CreateChild | ProjectBrowserNodeState.Renameable | ProjectBrowserNodeState.RemovableFromSolution,
             ProjectBrowserNodeKind.SolutionItem => ProjectBrowserNodeState.File | ProjectBrowserNodeState.Openable | ProjectBrowserNodeState.OpenWith | ProjectBrowserNodeState.RemovableFromSolution,
             ProjectBrowserNodeKind.WorkspaceFile => ProjectBrowserNodeState.File | ProjectBrowserNodeState.Openable | ProjectBrowserNodeState.Renameable | ProjectBrowserNodeState.Deletable | ProjectBrowserNodeState.OpenWith,
+            ProjectBrowserNodeKind.ReadOnlyFile => ProjectBrowserNodeState.File | ProjectBrowserNodeState.Openable,
             _ => ProjectBrowserNodeState.NoState
         });
 

@@ -63,6 +63,9 @@
   <Folder Name="/src/AddIns/DisplayBindings/AvalonEdit.AddIn/">
     <Project Path="src/AddIns/DisplayBindings/AvalonEdit.AddIn/AvalonEdit.AddIn.csproj" />
   </Folder>
+  <Folder Name="/src/AddIns/DisplayBindings/AssemblyProjects/">
+    <Project Path="src/AddIns/DisplayBindings/AssemblyProjects/AssemblyProjects.csproj" />
+  </Folder>
   <Folder Name="/src/AddIns/DisplayBindings/ILSpyAddIn/">
     <Project Path="src/AddIns/DisplayBindings/ILSpyAddIn/ILSpyAddIn.csproj" />
   </Folder>

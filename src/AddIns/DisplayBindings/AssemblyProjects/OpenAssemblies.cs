@@ -1,0 +1,158 @@
+#nullable enable
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection.Metadata;
+using System.Reflection.PortableExecutable;
+using System.Threading;
+using System.Threading.Tasks;
+using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.LanguageServices;
+using ICSharpCode.SharpDevelop.Project;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Shell;
+
+namespace OpenDevelop.AssemblyProjects
+{
+	/// <summary>The assemblies open as projects, and the background work of each.</summary>
+	static class OpenAssemblies
+	{
+		internal sealed class Entry
+		{
+			public required DecompiledAssembly Assembly { get; init; }
+			public required ReadOnlyProject Project { get; init; }
+			public CancellationTokenSource Closing { get; } = new();
+			public Task Decompiling { get; set; } = Task.CompletedTask;
+			public DecompileProgress Progress { get; set; }
+			public IReadOnlyDictionary<string, string> Failures { get; set; } = new Dictionary<string, string>();
+			public TimeSpan Elapsed { get; set; }
+		}
+
+		static readonly ConcurrentDictionary<string, Entry> entries = new(StringComparer.OrdinalIgnoreCase);
+		/// <summary>Held while an assembly is added, loaded or removed, so that none of them sees another half done.</summary>
+		static readonly SemaphoreSlim changing = new(1, 1);
+		static readonly DecompiledCache cache = new(DecompiledCache.DefaultRoot);
+
+		internal static OpenDevelopExtensibility? Extensibility { get; set; }
+		internal static IReadOnlyCollection<Entry> Items => entries.Values.ToArray();
+
+		internal static bool IsAssembly(string fileName)
+		{
+			try {
+				using var stream = File.OpenRead(fileName);
+				using var reader = new PEReader(stream);
+				return reader.HasMetadata && reader.GetMetadataReader().IsAssembly;
+			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or BadImageFormatException or InvalidOperationException) {
+				return false;
+			}
+		}
+
+		/// <summary>Shows the assembly in the Projects pad and starts decompiling it in the background.</summary>
+		internal static async Task<Entry> OpenAsync(string assemblyFile)
+		{
+			var assembly = await Task.Run(() => new DecompiledAssembly(assemblyFile, cache)).ConfigureAwait(false);
+			var entry = new Entry {
+				Assembly = assembly,
+				Project = new ReadOnlyProject(assembly.Name + " " + assembly.DisplayVersion, assembly.Folder, assembly.Files.Select(file => file.RelativePath).ToArray()) {
+					DecompiledFrom = new DecompiledFrom(assembly.Name, assembly.DisplayVersion, assembly.Version, assembly.AssemblyFile),
+					EnsureFileAsync = (path, token) => assembly.FindFile(path) is { } file ? assembly.EnsureFileAsync(file, token) : Task.CompletedTask,
+				},
+			};
+			await changing.WaitAsync().ConfigureAwait(false);
+			try {
+				if (entries.TryGetValue(assembly.Folder, out var open)) {
+					assembly.Dispose();
+					return open;
+				}
+				entries[assembly.Folder] = entry;
+				ReadOnlyProjects.Open(entry.Project);
+			} finally {
+				changing.Release();
+			}
+			entry.Decompiling = Task.Run(() => DecompileAsync(entry));
+			return entry;
+		}
+
+		/// <summary>
+		/// Shows a type or member of an assembly by its metadata token, or the statement of a method at an IL offset. The assembly is opened if it
+		/// is not yet; the file is decompiled now, without waiting for the rest. False when the token names nothing with source.
+		/// </summary>
+		internal static async Task<bool> NavigateToAsync(string assemblyFile, int metadataToken, int? ilOffset = null, CancellationToken cancellationToken = default)
+		{
+			var entry = await OpenAsync(assemblyFile).ConfigureAwait(false);
+			if (await entry.Assembly.FindPositionAsync(metadataToken, ilOffset, cancellationToken).ConfigureAwait(false) is not { } position)
+				return false;
+			return await SD.MainThread.InvokeAsync(() => SD.FileService.JumpToFilePosition(FileName.Create(position.FileName), position.Line, position.Column) != null);
+		}
+
+		static async Task DecompileAsync(Entry entry)
+		{
+			var assembly = entry.Assembly;
+			var watch = System.Diagnostics.Stopwatch.StartNew();
+			try {
+				using var reporter = Extensibility == null ? null
+					: await Extensibility.Shell().StartProgressReportingAsync("Decompiling " + assembly.Name, new ProgressReporterOptions(isWorkCancellable: true), entry.Closing.Token);
+				using var linked = CancellationTokenSource.CreateLinkedTokenSource(entry.Closing.Token, reporter?.CancellationToken ?? default);
+				int percent = -1;
+				// Not Progress<T>: that posts every one of the thousands of reports to the thread pool, in any order.
+				var progress = new ProgressSink(value => {
+					entry.Progress = value;
+					int now = (int)(100L * value.Done / Math.Max(1, value.Total));
+					if (Interlocked.Exchange(ref percent, now) != now)
+						reporter?.Report(new ProgressStatus(now, $"{value.Done} / {value.Total}"));
+				});
+				entry.Failures = await assembly.DecompileAllAsync(Threads, progress, linked.Token);
+				foreach (var (file, message) in entry.Failures)
+					LoggingService.Warn($"Could not decompile {file} of {assembly.AssemblyFile}: {message}");
+				await LoadAsync(entry);
+				entry.Elapsed = watch.Elapsed;
+				LoggingService.Info($"Decompiled {assembly.Name} {assembly.Version}: {assembly.Files.Count} files in {watch.ElapsedMilliseconds} ms, {entry.Failures.Count} failed.");
+				cache.Trim(DecompiledCache.DefaultLimit);
+			} catch (OperationCanceledException) {
+				// Canceled or closed: a file is still decompiled when it is opened.
+			} catch (Exception ex) {
+				LoggingService.Error("Could not decompile " + assembly.AssemblyFile, ex);
+			}
+		}
+
+		static int Threads => Math.Clamp(Environment.ProcessorCount / 2, 1, 4);
+
+		static async Task LoadAsync(Entry entry)
+		{
+			var assembly = entry.Assembly;
+			// Only text to parse and references to read: no analyzers, generators, additional files or configuration, whatever the assembly holds.
+			entry.Project.Snapshot = new LanguageServiceProjectSnapshot(assembly.ProjectFile, "C#",
+				assembly.Files.Select(assembly.FullPath).Where(File.Exists).ToArray(), assembly.ResolveReferences(), Array.Empty<string>(), Array.Empty<string>(),
+				"preview", "annotations");
+			await changing.WaitAsync(entry.Closing.Token);
+			try {
+				ReadOnlyProjects.NotifyLoaded(entry.Project);
+			} finally {
+				changing.Release();
+			}
+		}
+
+		internal static async Task<bool> CloseAsync(Entry entry)
+		{
+			await changing.WaitAsync().ConfigureAwait(false);
+			try {
+				if (!entries.TryRemove(entry.Assembly.Folder, out _))
+					return false;
+				entry.Closing.Cancel();
+				ReadOnlyProjects.Close(entry.Project);
+			} finally {
+				changing.Release();
+			}
+			entry.Assembly.Dispose();
+			return true;
+		}
+
+		sealed class ProgressSink(Action<DecompileProgress> report) : IProgress<DecompileProgress>
+		{
+			public void Report(DecompileProgress value) => report(value);
+		}
+	}
+}

@@ -84,6 +84,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         solutionClosedSubscription = MessageBus<SolutionClosedMessageEventArgs>.Subscribe(ProjectServiceChanged);
         filesChangedSubscription = MessageBus<ProjectFilesChangedMessageEventArgs>.Subscribe(ProjectFilesChanged);
         FolderWorkspace.Changed += ProjectServiceChanged;
+        ReadOnlyProjects.Changed += ProjectServiceChanged;
         SD.ProjectService.ProjectItemAdded += ProjectServiceChanged;
         SD.ProjectService.LoadingSolutionChanged += ProjectServiceLoadingSolutionChanged;
         SD.ProjectService.ProjectItemRemoved += ProjectServiceChanged;
@@ -251,8 +252,33 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
 
     public void OpenSelected()
     {
-        if (SelectedNode != null) {
+        if (SelectedNode != null && !OpensLater(SelectedNode, OpenSelected)) {
             controller.Open(SelectedNode.ToContext());
+        }
+    }
+
+    /// <summary>A file of a project to read may not be written yet: writes it, then runs <paramref name="open"/> if it is still selected.</summary>
+    private bool OpensLater(ProjectBrowserNodeModel node, Action open)
+    {
+        if (node.Kind != ProjectBrowserNodeKind.ReadOnlyFile || File.Exists(node.FullPath))
+            return false;
+        WriteAndOpenAsync().FireAndForget();
+        return true;
+
+        async Task WriteAndOpenAsync()
+        {
+            try {
+                await ReadOnlyProjects.EnsureFileAsync(node.FullPath, CancellationToken.None).ConfigureAwait(false);
+            } catch (OperationCanceledException) {
+                return; // the project was closed
+            } catch (Exception ex) {
+                MessageService.ShowException(ex, node.Name);
+                return;
+            }
+            await SD.MainThread.InvokeAsync(() => {
+                if (SelectedNode == node && File.Exists(node.FullPath))
+                    open();
+            });
         }
     }
 
@@ -261,7 +287,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     {
         return SelectedNode != null
             && ICSharpCode.SharpDevelop.Gui.DocumentTabOptions.PreviewSelectedFiles
-            && controller.Preview(SelectedNode.ToContext());
+            && (OpensLater(SelectedNode, () => PreviewSelected()) || controller.Preview(SelectedNode.ToContext()));
     }
     
     public void ShowProperties()
@@ -289,6 +315,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         solutionClosedSubscription.Dispose();
         filesChangedSubscription.Dispose();
         FolderWorkspace.Changed -= ProjectServiceChanged;
+        ReadOnlyProjects.Changed -= ProjectServiceChanged;
         SD.ProjectService.ProjectItemAdded -= ProjectServiceChanged;
         SD.ProjectService.ProjectItemRemoved -= ProjectServiceChanged;
         SD.ProjectService.LoadingSolutionChanged -= ProjectServiceLoadingSolutionChanged;
@@ -493,7 +520,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
                 // MSBuildBasedProject.GetEvaluatedProjectItems() all lock the project), and the node
                 // models create their images lazily when bound. Walking 471 projects on the UI thread
                 // froze it for ~11 s after opening dotnet/aspire.
-                var root = await Task.Run(() => {
+                var roots = await Task.Run(() => {
                     if (solution != null)
                         ProjectBrowserTreeBuilder.RefreshGitStatus(gitStatusRoots);
                     if (refreshVersion != Volatile.Read(ref treeRefreshVersion) || disposed)
@@ -501,8 +528,10 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
                     bool showUnloaded = solution == null
                         || solution.FilterFileName == null
                         || ShowUnloadedProjects;
-                    return folder != null ? folder.Scan(closed => ProjectBrowserTreeBuilder.BuildFolderTree(folder.Root, () => closed() || refreshVersion != Volatile.Read(ref treeRefreshVersion) || disposed))
+                    var root = folder != null ? folder.Scan(closed => ProjectBrowserTreeBuilder.BuildFolderTree(folder.Root, () => closed() || refreshVersion != Volatile.Read(ref treeRefreshVersion) || disposed))
                         : ProjectBrowserTreeBuilder.BuildSolutionTree(solution, includeAllFiles, showUnloaded, refreshGitStatus: false);
+                    // The projects to read stand below the solution or folder, each as a root of its own.
+                    return ReadOnlyProjects.Items.Select(ProjectBrowserTreeBuilder.BuildReadOnlyTree).Prepend(root).Where(node => node != null).ToArray();
                 });
 
                 // LibreWPF does not install a SynchronizationContext that guarantees an await
@@ -512,14 +541,19 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
                     if (refreshVersion != Volatile.Read(ref treeRefreshVersion) || disposed) {
                         return;
                     }
-                    if (root != null) {
-                        if (RootNodes.Count == 1 && RootNodes[0].IsSameNode(root)) {
-                            RootNodes[0].MergeFrom(root);
-                            RefreshOverlayRecursive(RootNodes[0]);
-                        } else {
-                            RootNodes.Clear();
-                            RootNodes.Add(root);
+                    if (roots != null) {
+                        for (int i = 0; i < roots.Length; i++) {
+                            while (i < RootNodes.Count && !RootNodes[i].IsSameNode(roots[i]))
+                                RootNodes.RemoveAt(i);
+                            if (i == RootNodes.Count) {
+                                RootNodes.Add(roots[i]);
+                            } else {
+                                RootNodes[i].MergeFrom(roots[i]);
+                                RefreshOverlayRecursive(RootNodes[i]);
+                            }
                         }
+                        while (RootNodes.Count > roots.Length)
+                            RootNodes.RemoveAt(RootNodes.Count - 1);
                     }
                     IsLoading = false;
                 });

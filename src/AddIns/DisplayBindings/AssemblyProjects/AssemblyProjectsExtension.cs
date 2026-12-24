@@ -1,0 +1,63 @@
+#nullable enable
+using System;
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
+using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Workbench;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
+
+namespace OpenDevelop.AssemblyProjects
+{
+	/// <summary>
+	/// Opens an assembly as a project to read, one C# file per type, beside the open solution or without one.
+	/// </summary>
+	[Contribution]
+	public sealed class AssemblyProjectsExtension : Extension
+	{
+		public override ExtensionConfiguration ExtensionConfiguration => new() {
+			Metadata = new ExtensionMetadata("OpenDevelop.AssemblyProjects", new Version(1, 0), "LeXtudio Inc.", "Assemblies as projects",
+				"Opens a .NET assembly as a read-only project with one C# file per type (experimental)."),
+			RequiresInProcessHosting = true,
+		};
+
+#pragma warning disable OD0001 // Not an editor: the assembly opens in the Projects pad.
+		[Contribution]
+		public static HostContribution AssemblyView { get; } = HostContribution.DisplayBinding(typeof(AssemblyProjectDisplayBinding),
+			@"\.(dll|exe|winmd)$", secondary: false, "Assembly as a project");
+#pragma warning restore OD0001
+	}
+
+	/// <summary>
+	/// Makes the assembly loaded at startup, as DevFlow looks for od.assembly-project.* only in loaded assemblies, and hands the
+	/// extension's services to the display binding, which the IDE creates.
+	/// </summary>
+	[Contribution]
+	public sealed class AssemblyProjectsStartupCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("Load assembly projects") { RunAtStartup = true };
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		{
+			OpenAssemblies.Extensibility = Extensibility;
+			return Task.CompletedTask;
+		}
+	}
+
+	public sealed class AssemblyProjectDisplayBinding : IDisplayBinding
+	{
+		public bool IsPreferredBindingForFile(FileName fileName) => CanCreateContentForFile(fileName);
+		/// <summary>Only managed assemblies: a native library is left to the other bindings.</summary>
+		public bool CanCreateContentForFile(FileName fileName) => OpenAssemblies.IsAssembly(fileName);
+		public double AutoDetectFileContent(FileName fileName, Stream fileContent, string detectedMimeType) => CanCreateContentForFile(fileName) ? 1 : 0;
+
+		public IViewContent CreateContentForFile(OpenedFile file)
+		{
+			// The assembly opens in the Projects pad, not in a tab; the caller accepts null.
+			OpenAssemblies.OpenAsync(file.FileName).FireAndForget();
+			return null!;
+		}
+	}
+}

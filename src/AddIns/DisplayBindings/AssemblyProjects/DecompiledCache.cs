@@ -1,0 +1,123 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+
+using ICSharpCode.Decompiler.CSharp;
+
+namespace OpenDevelop.AssemblyProjects
+{
+	/// <summary>
+	/// The folders of decompiled assemblies: one per assembly file, by content, and decompiler version. Everything in it can be made
+	/// again, so it lies in the user's cache folder and is limited in size.
+	/// </summary>
+	public sealed class DecompiledCache
+	{
+		/// <summary>Raise it when the files are written differently, so that older folders are not used any more.</summary>
+		const int FormatVersion = 2;
+		/// <summary>Held open while a folder is in use, by any OpenDevelop; its time says when the folder was last opened.</summary>
+		const string UseFileName = ".in-use";
+		public const long DefaultLimit = 1L << 30;
+
+		public DecompiledCache(string root) => Root = Path.GetFullPath(root);
+
+		public string Root { get; }
+
+		public static string DefaultRoot {
+			get {
+				string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile, Environment.SpecialFolderOption.DoNotVerify);
+				string? caches = OperatingSystem.IsWindows() ? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify)
+					: OperatingSystem.IsMacOS() ? Path.Combine(home, "Library", "Caches")
+					: Environment.GetEnvironmentVariable("XDG_CACHE_HOME");
+				if (string.IsNullOrEmpty(caches) || !Path.IsPathRooted(caches))
+					caches = Path.Combine(home, ".cache");
+				return Path.Combine(caches, "OpenDevelop", "Decompiled");
+			}
+		}
+
+		/// <summary>The folder for this assembly, created if needed, and a handle that keeps <see cref="Trim"/> from removing it.</summary>
+		internal (string Folder, IDisposable Use) Use(string assemblyFile, string name, Version version, Guid moduleVersionId)
+		{
+			string folder = Path.Combine(Root, FolderName(assemblyFile, name, version, moduleVersionId));
+			SafePaths.DemandInside(Root, folder);
+			Directory.CreateDirectory(folder);
+			string useFile = Path.Combine(folder, UseFileName);
+			if (!File.Exists(useFile)) {
+				try { File.WriteAllText(useFile, assemblyFile); } catch (IOException) when (File.Exists(useFile)) { }
+			}
+			var use = new FileStream(useFile, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+			try { File.SetLastWriteTimeUtc(useFile, DateTime.UtcNow); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+			return (folder, use);
+		}
+
+		// The module version id alone is not enough: a tool that rewrites an assembly can keep it.
+		static string FolderName(string assemblyFile, string name, Version version, Guid moduleVersionId)
+		{
+			using var stream = File.OpenRead(assemblyFile);
+			string content = Convert.ToHexString(SHA256.HashData(stream));
+			string key = $"{FormatVersion}|{typeof(CSharpDecompiler).Assembly.GetName().Version}|{moduleVersionId}|{content}";
+			string safeName = string.Concat(name.Select(c => char.IsLetterOrDigit(c) || c is '.' or '-' or '_' ? c : '_'));
+			if (safeName.Length > 60)
+				safeName = safeName.Substring(0, 60);
+			return $"{safeName}-{version}-{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(key))).Substring(0, 16).ToLowerInvariant()}";
+		}
+
+		/// <summary>Removes the folders opened longest ago until the rest fits in <paramref name="limit"/> bytes. A folder in use stays.</summary>
+		public void Trim(long limit)
+		{
+			if (!Directory.Exists(Root))
+				return;
+			// A link is not ours; what it leads to even less.
+			var folders = new DirectoryInfo(Root).GetDirectories().Where(folder => !SafePaths.IsLink(folder.FullName))
+				.Select(folder => (Folder: folder, Opened: File.GetLastWriteTimeUtc(Path.Combine(folder.FullName, UseFileName)), Size: Size(folder)))
+				.OrderByDescending(item => item.Opened).ToArray();
+			long total = 0;
+			foreach (var item in folders) {
+				total += item.Size;
+				if (total > limit && TryRemove(item.Folder))
+					total -= item.Size;
+			}
+		}
+
+		static readonly EnumerationOptions WithoutLinks = new() { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint };
+
+		static long Size(DirectoryInfo folder)
+		{
+			try {
+				return folder.EnumerateFiles("*", WithoutLinks).Sum(file => file.Length);
+			} catch (IOException) {
+				return 0; // another OpenDevelop is removing it
+			}
+		}
+
+		static bool TryRemove(DirectoryInfo folder)
+		{
+			string useFile = Path.Combine(folder.FullName, UseFileName);
+			try {
+				if (File.Exists(useFile)) {
+					// Fails while anybody holds the file open for reading.
+					using (new FileStream(useFile, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
+				}
+				foreach (var file in folder.EnumerateFiles("*", WithoutLinks))
+					file.Attributes = FileAttributes.Normal; // Windows does not delete a read-only file
+				folder.Delete(recursive: true);
+				return true;
+			} catch (IOException) {
+				return false;
+			} catch (UnauthorizedAccessException) {
+				return false;
+			}
+		}
+
+		internal static void DeleteFile(string path)
+		{
+			if (!File.Exists(path))
+				return;
+			File.SetAttributes(path, FileAttributes.Normal);
+			File.Delete(path);
+		}
+	}
+}

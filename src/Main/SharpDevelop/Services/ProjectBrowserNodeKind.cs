@@ -27,5 +27,9 @@ internal enum ProjectBrowserNodeKind
     /// <summary>The "npm scripts" group of a Node folder workspace (virtual; lists package.json "scripts").</summary>
     NpmScriptsFolder,
     /// <summary>One package.json script. FullPath is the package.json that declares it.</summary>
-    NpmScript
+    NpmScript,
+    /// <summary>A project to read beside the solution (<see cref="ICSharpCode.SharpDevelop.Project.ReadOnlyProject"/>), its folders and its files.</summary>
+    ReadOnlyProject,
+    ReadOnlyFolder,
+    ReadOnlyFile
 }
