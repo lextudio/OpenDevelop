@@ -260,6 +260,24 @@ const tests = {
 		expect((await browser.action('od.solution.status')).path ?? null, null); // Nothing was unsaved.
 	},
 
+	async 'brings back a solution whose project file is open too'() {
+		const solution = '/home/Two/Two.slnx', projectText = projectFile();
+		await start();
+		await browser.evaluate(`(() => {
+			const { FS } = getDotnetRuntime(0).Module;
+			FS.mkdirTree('/home/Two/Two');
+			FS.writeFile(${JSON.stringify(solution)}, '<Solution><Project Path="Two/Two.csproj" /></Solution>');
+			FS.writeFile('/home/Two/Two/Two.csproj', ${JSON.stringify(projectText)});
+		})()`);
+		await openProject(solution);
+		await openProgram('/home/Two/Two/Two.csproj');
+		await browser.action('od.file.edit-text', '/home/Two/Two/Two.csproj', '<!-- not saved -->');
+		await sleep(2500);
+		await start({ reset: false });
+		await until('the unsaved text is back', async () => (await browser.action('od.file.is-dirty', '/home/Two/Two/Two.csproj')).isDirty, 90);
+		expect((await browser.action('od.solution.status')).path, solution);
+	},
+
 	async 'keeps both texts when a file has changed under unsaved text'() {
 		await start();
 		await openProject();

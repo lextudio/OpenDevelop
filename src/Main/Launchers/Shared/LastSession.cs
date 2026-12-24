@@ -79,9 +79,8 @@ sealed class LastSession
 				lastCopy = Math.Max(lastCopy, number);
 	}
 
-	/// <summary>For the IDE to open at its start.</summary>
-	public string[] InitialFiles => last == null ? [] : [.. new[] { last.Solution }.Concat(last.Documents.Where(document => document is { IsUntitled: false, Copy: null }).Select(document => document.File))
-		.OfType<string>().Where(Path.Exists)];
+	/// <summary>For the IDE to open at its start: the solution. A project file that was open as text would replace it here.</summary>
+	public string[] InitialFiles => last?.Solution is { } solution && Path.Exists(solution) ? [solution] : [];
 
 	/// <summary>Once the workbench is shown.</summary>
 	public void Start()
