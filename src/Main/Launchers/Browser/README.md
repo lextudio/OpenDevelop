@@ -200,7 +200,6 @@ IDE has for DevFlow: `shell.testActions.run("od.solution.status")` in the page's
 The folder is not one of the disk but one that the browser keeps itself (OPFS), dropped on the page: nothing can answer a headless browser's question
 whether a page may write to the disk. So this question, and the disk's own behavior, are left to a test by hand, and so is touch.
 
-The browser itself plays the input method, with the events of a real one but without its window of candidates. Undo in the editor goes back through every
-letter that was composed: each is a change of its own there.
+The browser itself plays the input method, with the events of a real one but without its window of candidates.
 
 The tests run on an interpreted page and on one compiled ahead of time.
