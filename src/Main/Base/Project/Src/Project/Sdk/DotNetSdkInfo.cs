@@ -20,11 +20,12 @@ namespace ICSharpCode.SharpDevelop.Project.Sdk
 	/// </summary>
 	public sealed class BundledDotNetSdk
 	{
-		readonly Func<Task> load;
+		readonly Func<string, Task> load;
 
 		/// <param name="load">For an SDK whose files come later: ends when they are there, and throws <see cref="IOException"/> when they
-		/// cannot come. Called whenever the files are needed. Until then the folder has only names, enough to list the SDK.</param>
-		public BundledDotNetSdk(string rootPath, Func<Task> load = null)
+		/// cannot come. Called whenever the files are needed. Until then the folder has only names, enough to list the SDK. Gets the solution or
+		/// project that is about to open, or null, so that it can fetch what MSBuild would have to wait for.</param>
+		public BundledDotNetSdk(string rootPath, Func<string, Task> load = null)
 		{
 			RootPath = rootPath ?? throw new ArgumentNullException(nameof(rootPath));
 			this.load = load;
@@ -34,7 +35,8 @@ namespace ICSharpCode.SharpDevelop.Project.Sdk
 		public string RootPath { get; }
 
 		/// <summary>Ends when the files of the registered SDK are there; at once if they always are, or if none is registered.</summary>
-		public static Task WhenLoaded() => SD.GetService<BundledDotNetSdk>()?.load?.Invoke() ?? Task.CompletedTask;
+		/// <param name="solutionOrProject">What is about to open, if anything is.</param>
+		public static Task WhenLoaded(string solutionOrProject = null) => SD.GetService<BundledDotNetSdk>()?.load?.Invoke(solutionOrProject) ?? Task.CompletedTask;
 	}
 
 	/// <summary>

@@ -1,9 +1,10 @@
-# Methods of NuGet that call what a browser does not have. The .NET SDK has a copy of NuGet, and the IDE another one. Patcher changes both,
+# Methods that call what a browser does not have, in libraries of which the .NET SDK has one copy and the IDE another. Patcher changes both,
 # and fails when a method or a call is gone.
 # assembly | method | change | reason
-#   return 0: the method does nothing but return 0 or false
+#   return 0: the method does nothing but return 0 or false, if it returns anything
 #   without <type>::<method>: the call of a property's setter is left out
 
+Microsoft.Build.Utilities.Core.dll | Microsoft.Build.Utilities.ToolLocationHelper::GetDefaultSDKDiskRoots | return 0 | adds an empty path, as there is no folder of the framework; asked for in every project for Windows
 NuGet.Common.dll | NuGet.Common.NuGetEnvironment::chmod | return 0 | no C library; the page's files have no permissions
 NuGet.Configuration.dll | NuGet.Configuration.FileSystemUtility::chmod | return 0 | no C library; the page's files have no permissions
 NuGet.Packaging.dll | NuGet.Packaging.PackageArchiveReader::CanVerifySignedPackages | return 0 | no X.509 certificates; NuGet does not verify signatures on macOS and Linux either, by default

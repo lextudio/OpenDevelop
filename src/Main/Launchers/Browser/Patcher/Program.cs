@@ -60,6 +60,8 @@ void PatchMethods(string folder, string[] lists)
 			errors.Add($"{group.Key} is not there");
 		foreach (string path in paths) {
 			using ModuleDefinition module = Read(path, folder);
+			if (module.Assembly.CustomAttributes.Any(attribute => attribute.AttributeType.Name == "ReferenceAssemblyAttribute"))
+				continue; // It never runs, and may lack private methods.
 			foreach (string[] entry in group) {
 				if (MethodPatch.Apply(module, entry[1], entry[2]) is { } error)
 					errors.Add($"{Path.GetRelativePath(folder, path)} {error} ({entry[3]})");

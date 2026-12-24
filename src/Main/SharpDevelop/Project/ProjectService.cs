@@ -208,7 +208,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		{
 			SD.MainThread.VerifyAccess();
 			try {
-				await BundledDotNetSdk.WhenLoaded();
+				await BundledDotNetSdk.WhenLoaded(fileName);
 			} catch (IOException ex) {
 				SD.MessageService.ShowError(ex.Message);
 				return false;
@@ -367,7 +367,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		void OpenSolutionInternal(FileName fileName)
 		{
 			WorkspaceTrustPrompt.Establish(SD.GetService<IWorkspaceTrustService>(), fileName);
-			BundledDotNetSdk.WhenLoaded().GetAwaiter().GetResult();
+			BundledDotNetSdk.WhenLoaded(fileName).GetAwaiter().GetResult();
 			BeginSolutionOpen();
 			Solution solution;
 			using (var progress = SD.StatusBar.CreateProgressMonitor()) {
@@ -1076,7 +1076,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		#region LoadSolutionFile + CreateEmptySolutionFile
 		public ISolution LoadSolutionFile(FileName fileName, IProgressMonitor progress)
 		{
-			BundledDotNetSdk.WhenLoaded().GetAwaiter().GetResult();
+			BundledDotNetSdk.WhenLoaded(fileName).GetAwaiter().GetResult();
 			return LoadSolution(fileName, progress);
 		}
 

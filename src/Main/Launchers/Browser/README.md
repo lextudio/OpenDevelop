@@ -207,8 +207,8 @@ python3 pack_sdk.py Page/out/wwwroot/sdk.tar
 `pack_sdk.py` collects the managed files of the SDK that the repository uses in `artifacts/browser/sdk`, without those that a build never
 needs. `Sdk/Browser.props` makes it start the C#, VB and F# compilers in its own process (`../Shared/InProcessCsc`, `Sdk/InProcessFsc`).
 `Patcher methods` then changes what calls the C library or sets what a browser decides itself. `Patcher/sdk-changes.txt` and
-`Patcher/nuget-changes.txt` list the methods with the reasons, and the Patcher fails when one is gone. Nothing depends on the SDK's version
-except these lists. The IDE has a NuGet of its own, for the package dialog: `pack_ide.py` makes the changes of `nuget-changes.txt` there too.
+`Patcher/shared-changes.txt` list the methods with the reasons, and the Patcher fails when one is gone. Nothing depends on the SDK's version
+except these lists. The IDE has a NuGet of its own, for the package dialog: `pack_ide.py` makes the changes of `shared-changes.txt` there too.
 
 NuGet's packages come from the feeds, through the browser, so a feed has to allow requests of other pages (CORS), as nuget.org does.
 

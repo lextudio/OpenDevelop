@@ -57,7 +57,7 @@ def copy_sdk(source, target):
 
 
 def pack_outline(dotnet, runtime, version, output):
-    """The names that the IDE asks for when it starts. It does not read these files."""
+    """The names that the IDE asks for when it starts, as empty files, and the templates of new projects and files."""
     outline = os.path.join(REPOSITORY, "artifacts/browser/sdk-outline")
     archive.clear(outline)
     for name in ("dotnet", f"shared/Microsoft.NETCore.App/{runtime}/.version", f"sdk/{version}/Microsoft.Build.NuGetSdkResolver.dll"):
@@ -65,6 +65,8 @@ def pack_outline(dotnet, runtime, version, output):
             sys.exit(f"The SDK has no {name}")
         os.makedirs(os.path.dirname(os.path.join(outline, name)), exist_ok=True)
         open(os.path.join(outline, name), "w").close()
+    # File > New reads these, before a project needs the SDK.
+    shutil.copytree(os.path.join(dotnet, "templates"), os.path.join(outline, "templates"))
     archive.pack(outline, output)
 
 
@@ -92,12 +94,18 @@ def main(output):
     # The IDE takes a folder for an SDK's when it has these. They are never run.
     os.makedirs(os.path.join(dotnet, "shared/Microsoft.NETCore.App", runtime))
     open(os.path.join(dotnet, "shared/Microsoft.NETCore.App", runtime, ".version"), "w").close()
+    # The templates of console programs, libraries and tests. Those for the web and for Windows make projects that a page cannot build or run.
+    templates = os.path.join("templates", runtime)
+    shutil.copytree(os.path.join(os.path.dirname(os.path.dirname(source)), templates), os.path.join(dotnet, templates),
+                    ignore=lambda folder, names: [name for name in names if not name.lower().startswith("microsoft.dotnet.common.")])
+    if len(os.listdir(os.path.join(dotnet, templates))) < 2:
+        sys.exit("The SDK has not both packages microsoft.dotnet.common.*templates")
     with open(os.path.join(dotnet, "dotnet"), "w", encoding="utf-8") as file:
         file.write("#!/bin/sh\n")
 
     # Before the Patcher, which would keep the desktop's precompiled code of what it changes.
     print(il_only.strip_folder(dotnet), "assemblies made IL only", flush=True)
-    lists = [os.path.join(BROWSER, "Patcher", name) for name in ("sdk-changes.txt", "nuget-changes.txt")]
+    lists = [os.path.join(BROWSER, "Patcher", name) for name in ("sdk-changes.txt", "shared-changes.txt")]
     if subprocess.run([DOTNET, patcher, "methods", sdk, *lists]).returncode != 0:
         sys.exit("The SDK's assemblies were not changed.")
     pack_outline(dotnet, runtime, os.path.basename(source), os.path.join(os.path.dirname(output), "sdk-outline.tar"))

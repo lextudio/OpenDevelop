@@ -3,7 +3,7 @@ using Mono.Cecil.Cil;
 
 namespace OpenDevelop.Launchers.Browser.Patcher;
 
-/// <summary>Makes one change of sdk-changes.txt or nuget-changes.txt.</summary>
+/// <summary>Makes one change of sdk-changes.txt or shared-changes.txt.</summary>
 static class MethodPatch
 {
 	/// <returns>What is wrong, or null.</returns>
@@ -32,7 +32,8 @@ static class MethodPatch
 		}
 		method.Body = new MethodBody(method);
 		ILProcessor code = method.Body.GetILProcessor();
-		code.Emit(OpCodes.Ldc_I4_0);
+		if (method.ReturnType.MetadataType != MetadataType.Void)
+			code.Emit(OpCodes.Ldc_I4_0);
 		code.Emit(OpCodes.Ret);
 	}
 

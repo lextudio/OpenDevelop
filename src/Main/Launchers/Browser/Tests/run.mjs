@@ -293,6 +293,22 @@ const tests = {
 		await browser.action('od.file.replace-text', file, 'four', 'six'); // Fails when it is not there.
 	},
 
+	async 'opens a project for Windows, and its form as text'() {
+		const form = '/folders/Forms/Form1.cs';
+		await start();
+		await dropFolder('Forms', {
+			'Forms.csproj': projectFile().replace('net11.0</TargetFramework>', `net11.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>`),
+			'Form1.cs': 'namespace Forms;\npublic partial class Form1 : System.Windows.Forms.Form { public Form1() => InitializeComponent(); static void Main() { } }\n',
+			'Form1.Designer.cs': 'namespace Forms;\npartial class Form1 { void InitializeComponent() { Text = "one"; } }\n',
+		});
+		await openProject('/folders/Forms/Forms.csproj');
+		expect(browser.lines.find(line => line.includes('GetPlatformSDKDisplayName')) ?? null, null);
+		await openProgram(form);
+		await browser.action('od.file.replace-text', form, 'static void Main', 'internal static void Main');
+	},
+
 	async 'decompiles an assembly'() {
 		await start();
 		await openFile('/ide/ICSharpCode.AvalonEdit.dll');

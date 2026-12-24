@@ -1,7 +1,7 @@
-# Methods of the .NET SDK that call what a browser does not have, besides those of nuget-changes.txt. Patcher changes copies of these
+# Methods of the .NET SDK that call what a browser does not have, besides those of shared-changes.txt. Patcher changes copies of these
 # assemblies, wherever they lie in the SDK, and fails when a method or a call is gone.
 # assembly | method | change | reason
-#   return 0: the method does nothing but return 0 or false
+#   return 0: the method does nothing but return 0 or false, if it returns anything
 #   without <type>::<method>: the call of a property's setter is left out
 
 Microsoft.Build.Framework.dll | Microsoft.Build.Framework.NativeMethods::chmod | return 0 | no C library; the page's files have no permissions

@@ -60,13 +60,15 @@ public static partial class BrowserStartup
 		SetDefault("Debugger.HotReload.Enabled", false);
 	}
 
-	static async Task WaitForSdk()
+	static async Task WaitForSdk(string? solutionOrProject)
 	{
 		try {
 			await LoadSdk();
 		} catch (JSException e) {
 			throw new IOException(e.Message);
 		}
+		if (solutionOrProject != null)
+			await ProjectSdks.Download(solutionOrProject);
 	}
 
 	/// <summary>Only until the user decides.</summary>
