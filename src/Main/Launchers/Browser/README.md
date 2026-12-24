@@ -190,6 +190,20 @@ except these lists. The IDE has a NuGet of its own, for the package dialog: `pac
 
 NuGet's packages come from the feeds, through the browser, so a feed has to allow requests of other pages (CORS), as nuget.org does.
 
+## Licenses
+
+```bash
+python3 pack_licenses.py Page/out/wwwroot    # last, when the site is complete; needs pwsh
+```
+
+`pack_licenses.py` writes `licenses/` into the site: an `index.html` with every part of the site, and the texts. The NuGet packages go through
+`build/export-spdx-sbom.ps1`, as in the desktop's payload. It starts from the assemblies and fonts that are in the site, and fails when it does not
+know where one comes from or finds no text of its license. A site without `licenses/` must not be published. The usual causes:
+
+- An assembly is left over in `AddIns/` or `bin/` from an earlier build. Remove it and pack the IDE again.
+- A new package does not name its license. Look for it, and add it to `KNOWN_LICENSES`.
+- A new font is not in `FONTS`.
+
 ## Tests
 
 `node Tests/run.mjs` starts a server and a headless browser of its own and goes through the IDE as a user does: open, build with an error, cancel a build,

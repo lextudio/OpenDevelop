@@ -42,6 +42,7 @@ def main(aot, source):
     dotnet("build", "Patcher/Patcher.csproj")
     run(sys.executable, "pack_ide.py", os.path.join(SITE, "ide.tar"), *(["--ide-source", source] if source else []))
     run(sys.executable, "pack_sdk.py", os.path.join(SITE, "sdk.tar"))
+    run(sys.executable, "pack_licenses.py", SITE, *(["--ide-source", source] if source else []))
 
 
 if __name__ == "__main__":
