@@ -12,3 +12,8 @@ html, body { overflow: hidden; margin: 0; height: 100%; background: #fff; }
 /* The programs that run (build.js). */
 #programs { position: fixed; right: 12px; bottom: 26px; z-index: 10; font: 12px system-ui, sans-serif; color: #222; }
 #programs > div { margin-top: 4px; padding: 4px 6px 4px 10px; background: #fff; border: 1px solid #888; border-radius: 4px; box-shadow: 0 1px 4px #0004; }
+
+/* When .NET has ended (release.js). */
+#ended { position: fixed; inset: 0; z-index: 12; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 0 10vw; text-align: center; font: 15px system-ui, sans-serif; color: #222; background: #fffffff2; }
+#ended p { margin: 0; }
+#ended small { color: #777; }

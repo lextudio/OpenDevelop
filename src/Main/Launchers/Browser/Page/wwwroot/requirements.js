@@ -4,8 +4,8 @@ const Browsers = 'Use a current Chrome or Edge on a computer.';
 
 /** One sentence on what is missing and what helps, or null. */
 export async function missingRequirement() {
-	// The shorter side in CSS pixels: phones have less than 500, small tablets about 750.
-	if (Math.min(screen.width, screen.height) < 600)
+	// The shorter side in CSS pixels: phones have less than 500; a small computer screen scaled to 200 % has 540.
+	if (Math.min(screen.width, screen.height) < 500)
 		return `OpenDevelop needs a larger screen. ${Browsers}`;
 	if (!isSecureContext)
 		return 'OpenDevelop runs only at an address that starts with https://.';

@@ -1,4 +1,5 @@
 // The site's large files.
+import { lookForUpdate } from './release.js';
 
 /**
  * Downloads a file of the site.
@@ -7,6 +8,8 @@
  */
 export async function download(name, { onProgress, Buffer = ArrayBuffer } = {}) {
 	const response = await fetch(name);
+	if (response.status === 404)
+		lookForUpdate(); // This tab may be older than the site.
 	if (!response.ok)
 		throw new Error(`${name}: ${response.status}`);
 	const pieces = [];

@@ -117,6 +117,17 @@ when a servicing release of .NET has fixed the hang; to see whether it has, open
 Delete `Page/obj` after a move to another OpenAvalon, and between an interpreted page and one compiled ahead of time: a publish keeps files of
 the one before, and such a page may not start. `build_site.py` does it.
 
+### Versions, and the end of .NET
+
+`python3 stamp_site.py Page/out/wwwroot`, the last step before a site is published, moves everything but `index.html` into a folder named after the content.
+A page never mixes files of two versions that way, and browsers may keep that folder for good; `index.html` has to be asked for each time. Leave the folders
+of earlier versions on the server for a while, for the tabs that still use them. The page looks for a newer version when it is shown again after an hour, and
+says so (`release.js`). With a new version the browser's copies of changed files in `/ide` and in the SDK are dropped, but not those of the samples, projects and settings.
+
+When .NET ends, the page saves what the IDE has written, says so and offers to start again. OpenAvalon loads the page again when the graphics device is lost;
+the next page says why. While .NET holds the page's thread, nothing in the page can say anything: the browser then offers to leave it.
+A private window cannot be told from others; its files are gone when it closes.
+
 ## The IDE's files
 
 ```

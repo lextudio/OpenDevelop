@@ -3,14 +3,17 @@
 //     node Tests/run.mjs [part of a test's name]...
 //
 // Needs the site (build_site.py) with a Debug build of the IDE, and Chrome or Edge (BROWSER_PATH, if it is not in a usual place).
+// SITE is another folder with the site.
 // Starts its own server and browser. The exit code is the number of failed tests; a failed one leaves a screenshot and the log.
 import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Browser, sleep, until } from './browser.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
+const site = process.env.SITE ?? join(here, '../Page/out/wwwroot');
 const results = join(here, 'out');
 const project = '/ide/samples/Menu/Menu.csproj', program = '/ide/samples/Menu/Program.cs';
 let browser, address;
@@ -159,16 +162,73 @@ const tests = {
 
 	async 'keeps a saved file after a reload'() {
 		await start();
-		await openProject();
-		await openProgram();
-		await browser.action('od.file.replace-text', program, 'Your name', 'Who are you');
-		await browser.press('Ctrl+S');
-		await until('the file is saved', async () => !(await browser.action('od.file.is-dirty', program)).isDirty);
+		await changeQuestion();
 		await sleep(2000); // The browser stores it a moment later.
 		await start({ reset: false });
-		await openProject();
-		await openProgram();
-		await browser.action('od.file.replace-text', program, 'Who are you', 'Your name'); // Fails when it is not there.
+		await changeQuestionBack();
+	},
+
+	async 'says that .NET has ended, and starts again with the saved file'() {
+		await start();
+		await changeQuestion();
+		await browser.evaluate(`setTimeout(() => getDotnetRuntime(0).Module.abort('a test')); 0`);
+		const text = await until('the page says so', () => browser.evaluate(`document.getElementById('ended')?.innerText`));
+		expect(text.includes('Saved files are kept'), true, text);
+		await startsAgain(() => browser.evaluate(`document.querySelector('#ended button').click()`));
+		await changeQuestionBack();
+	},
+
+	async 'starts again when the graphics device is lost, and says so'() {
+		await start();
+		await startsAgain(() => browser.call('Browser.crashGpuProcess').catch(() => { }));
+		await until('the page says so', () => browser.evaluate(`document.getElementById('device-notice')?.innerText`));
+	},
+
+	async 'takes a new version of the site as a whole, and keeps the user\'s files'() {
+		// Two versions with the same files, under two names.
+		const folder = mkdtempSync(join(tmpdir(), 'opendevelop-site-')), index = readFileSync(join(site, 'index.html'), 'utf8');
+		const current = index.match(/<base href="(.+)">/)?.[1] ?? '.';
+		const publish = version => {
+			symlinkSync(join(site, current), join(folder, version), 'junction');
+			writeFileSync(join(folder, 'index.html'), index.replace(/<base.+>/, '').replace('<link', `<base href="${version}/"><link`));
+		};
+		const lookForUpdate = () => browser.evaluate(`import(document.baseURI + 'release.js').then(release => release.lookForUpdate()).then(() => document.getElementById('update-notice')?.innerText ?? null)`);
+		publish('v-000000000001');
+		const { server, address: versions } = await serve(folder), usual = address;
+		address = versions;
+		try {
+			await start();
+			await changeQuestion();
+			await browser.evaluate(`getDotnetRuntime(0).Module.FS.writeFile('/ide/changed.txt', 'by version 1'); 0`);
+			await sleep(2000); // The browser stores it a moment later.
+			await start({ reset: false });
+			expect(await browser.evaluate(`getDotnetRuntime(0).Module.FS.analyzePath('/ide/changed.txt').exists`), true);
+			expect(await lookForUpdate(), null);
+			publish('v-000000000002');
+			expect((await lookForUpdate())?.includes('new version'), true);
+			await startsAgain(() => browser.evaluate(`document.querySelector('#update-notice button').click()`));
+			const files = await browser.evaluate(`performance.getEntriesByType('resource').map(entry => entry.name).filter(name => name.includes('/v-') && !name.includes('/v-000000000002/')).join()`);
+			expect(files, '');
+			expect(await browser.evaluate(`getDotnetRuntime(0).Module.FS.analyzePath('/ide/changed.txt').exists`), false);
+			await changeQuestionBack();
+		} finally {
+			address = usual;
+			server.kill();
+			rmSync(folder, { recursive: true, force: true });
+		}
+	},
+
+	async 'says when the browser cannot keep files'() {
+		await start();
+		await browser.call('Storage.overrideQuotaForOrigin', { origin: new URL(address).origin, quotaSize: 1 });
+		await openProject(); // Which writes files.
+		await until('the page says that the storage is full', () => browser.evaluate(`document.getElementById('files-notice')?.innerText.includes('storage is full')`));
+		await browser.call('Storage.overrideQuotaForOrigin', { origin: new URL(address).origin });
+		await until('it saves again', () => browser.evaluate(`!document.getElementById('files-notice')`));
+
+		await browser.call('Page.addScriptToEvaluateOnNewDocument', { source: `IDBFactory.prototype.open = () => { throw new DOMException('no', 'SecurityError'); }` });
+		await start({ reset: false });
+		await until('the page says that it keeps nothing', () => browser.evaluate(`document.getElementById('files-notice')?.innerText.includes('changes are lost')`));
 	},
 
 	async 'keeps a folder of the computer and the page the same'() {
@@ -233,6 +293,18 @@ const tests = {
 
 async function start({ reset = true } = {}) {
 	await browser.open(`${address}?test=1${reset ? '&reset=1' : ''}`);
+	await started();
+}
+
+/** The page loads itself again, and must not forget the files a second time. */
+async function startsAgain(cause) {
+	await browser.evaluate(`history.replaceState(null, '', location.pathname + '?test=1'); 0`);
+	browser.lines.length = 0;
+	await cause();
+	await started();
+}
+
+async function started() {
 	await until('the workbench', () => {
 		const failure = browser.lines.find(line => line.includes('start failed') || line.startsWith('[uncaught]'));
 		if (failure)
@@ -240,6 +312,22 @@ async function start({ reset = true } = {}) {
 		return browser.lines.some(line => line.includes('workbench shown'));
 	}, 90);
 	await browser.action('od.window.title');
+}
+
+/** Saves another text in the sample program. */
+async function changeQuestion() {
+	await openProject();
+	await openProgram();
+	await browser.action('od.file.replace-text', program, 'Your name', 'Who are you');
+	await browser.press('Ctrl+S');
+	await until('the file is saved', async () => !(await browser.action('od.file.is-dirty', program)).isDirty);
+}
+
+/** In a later page. Fails when the text is not there. */
+async function changeQuestionBack() {
+	await openProject();
+	await openProgram();
+	await browser.action('od.file.replace-text', program, 'Who are you', 'Your name');
 }
 
 /** With the keyboard: the command and the file dialog. */
@@ -334,20 +422,21 @@ function expect(actual, expected, details = '') {
 		throw new Error(`Expected ${JSON.stringify(expected)}, but got ${JSON.stringify(actual)} ${details}`);
 }
 
-async function serve() {
+async function serve(folder) {
 	const python = process.platform === 'win32' ? 'python' : 'python3';
-	const server = spawn(python, [join(here, '../serve.py'), '--port', '0'], { stdio: ['ignore', 'pipe', 'inherit'] });
-	address = await new Promise((done, fail) => {
+	const server = spawn(python, [join(here, '../serve.py'), '--port', '0', '--site', folder], { stdio: ['ignore', 'pipe', 'inherit'] });
+	const address = await new Promise((done, fail) => {
 		server.stdout.once('data', text => done(String(text).trim()));
 		server.once('error', fail);
 		server.once('exit', () => fail(new Error('The server ended.')));
 	});
-	return server;
+	return { server, address };
 }
 
 mkdirSync(results, { recursive: true });
 const wanted = process.argv.slice(2);
-const server = await serve();
+let server;
+({ server, address } = await serve(site));
 let failures = 0;
 try {
 	for (const [name, test] of Object.entries(tests)) {

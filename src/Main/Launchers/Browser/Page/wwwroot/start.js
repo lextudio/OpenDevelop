@@ -7,6 +7,7 @@ import { files } from './files.js';
 import { folders } from './folders.js';
 import { csharpService } from './csharp-service.js';
 import { testActions } from './test-actions.js';
+import { watchRuntime } from './release.js';
 import { missingRequirement } from './requirements.js';
 
 const option = name => new URLSearchParams(location.search).get(name) ?? '';
@@ -55,6 +56,7 @@ dotnet
 	// .NET 11.0.1's garbage collector follows the interpreter's frames to learn which values are references, and now and then the chain
 	// has a loop: the page stops for good, mostly in the first build. Without this it takes every value for a possible reference.
 	.withEnvironmentVariable('MONO_INTERPRETER_OPTIONS', '-precise');
+watchRuntime(dotnet);
 await import('./main.js');
 
 /** Until the first frame: the IDE's files come first, then those of .NET, which take seconds more to start. */

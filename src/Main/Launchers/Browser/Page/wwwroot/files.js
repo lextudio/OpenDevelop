@@ -3,9 +3,12 @@
 import { deleteFile, fs, modified, stampOf, walk, writeFile } from './filesystem.js';
 import { hideNotice, showNotice } from './notices.js';
 import { folders } from './folders.js';
+import { version } from './version.js';
 
-const FileStore = 'files', FolderStore = 'folders', NoticeId = 'files-notice';
+const FileStore = 'files', FolderStore = 'folders', NoticeId = 'files-notice', VersionKey = 'opendevelop-version';
 const isTemporary = path => /^\/(tmp|dev|proc)\/|^\/home\/\.local\//.test(path);
+/** The IDE and the SDK. A change there belongs to one version of the site; the samples are the user's. */
+const isOfVersion = path => /^\/(usr|ide(?!\/samples))\//.test(path);
 const isKeptHere = path => !isTemporary(path) && !folders.owns(path);
 
 let database = null;
@@ -58,6 +61,8 @@ async function load({ discard }) {
 		await folders.load(mode => database.transaction(FolderStore, mode).objectStore(FolderStore));
 		const [paths, contents] = await reading;
 		stored = paths.map((path, i) => [path, contents[i]]);
+		if (localStorage.getItem(VersionKey) !== version)
+			await forgetOldVersion();
 		if (canSave)
 			navigator.storage?.persist?.(); // Asks the browser not to drop them when the disk is full.
 	} catch (e) {
@@ -65,6 +70,23 @@ async function load({ discard }) {
 		isStorageMissing = true;
 		console.error('[files] not kept: ' + e);
 	}
+}
+
+/** The site has another version than on the last visit. Its own files replace what was changed in the old ones. */
+async function forgetOldVersion() {
+	const old = stored.filter(([path]) => isOfVersion(path));
+	stored = stored.filter(([path]) => !isOfVersion(path));
+	if (!canSave)
+		return; // The tab that saves may still have the old version.
+	const transaction = database.transaction(FileStore, 'readwrite');
+	for (const [path] of old)
+		transaction.objectStore(FileStore).delete(path);
+	await new Promise((resolve, reject) => {
+		transaction.oncomplete = resolve;
+		transaction.onabort = () => reject(transaction.error);
+	});
+	localStorage.setItem(VersionKey, version);
+	console.log(`[files] ${version}, ${old.length} files of the last version dropped`);
 }
 
 /** After the archives are unpacked. */
@@ -179,5 +201,12 @@ export const files = {
 	watch(askUnsaved, writeSettings) {
 		hasUnsavedFiles = askUnsaved;
 		saveSettings = writeSettings;
+	},
+	/** .NET cannot be asked any more. Saves what it has written; false if this page keeps no files. */
+	runtimeEnded() {
+		hasUnsavedFiles = saveSettings = null;
+		if (canSave && shipped)
+			save();
+		return canSave && !hasFailed;
 	},
 };
