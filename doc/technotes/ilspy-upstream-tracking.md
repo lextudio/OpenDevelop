@@ -49,7 +49,7 @@ confirmed when it is worked on.
 | (own gap) | Views of a tree node are not shown in the IDE: metadata tables, heaps, headers, images, text resources, string tables | run | open |
 | `c8661c9ad` | BAML is shown as XAML and exported as XAML. We never took over the BAML plug-in; the package `ICSharpCode.BamlDecompiler` 11.3.0.10298 has it; the user agreed to add it on 2026-12-24 | run | open |
 | `fa1670458`, `ed2bb5aac` | An assembly name cannot lead a solution export out of its folder (`SolutionWriter`) | tested | done, "Keep the projects of an exported solution inside its folder" |
-| `dcdf95252`, `bc0bb4b9b`, `f729f62d8` | Files extracted from a package cannot act as Git or MSBuild files | read | open |
+| `dcdf95252`, `bc0bb4b9b`, `f729f62d8` | Files extracted from a package cannot act as Git or MSBuild files | tested | done, "Extract package entries under harmless names" |
 | `08167f8bc`, `3be83bbad` | Open Command Line Here works outside Windows and starts no program from an untrusted path | read | open |
 | `bf3beea96` | A type without fields or methods does not point to row 0 (#2879) | read | open |
 | `79ad0a187` | The icon of a reference node does not load the assembly on the interface thread | read | open |

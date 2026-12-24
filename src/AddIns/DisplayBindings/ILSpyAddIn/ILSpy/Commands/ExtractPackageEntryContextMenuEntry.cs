@@ -98,22 +98,7 @@ namespace ICSharpCode.ILSpy
 			dockWorkspace.RunWithCancellation(ct => Task<AvalonEditTextOutput>.Factory.StartNew(() => {
 				AvalonEditTextOutput output = new AvalonEditTextOutput();
 				Stopwatch stopwatch = Stopwatch.StartNew();
-				Dictionary<string, int> fileNameCounts = new Dictionary<string, int>(Platform.FileNameComparer);
-				foreach (var (entry, fileName) in CollectAllFiles(nodes))
-				{
-					string actualFileName = WholeProjectDecompiler.SanitizeFileName(fileName);
-					while (fileNameCounts.TryGetValue(actualFileName, out int index))
-					{
-						index++;
-						fileNameCounts[actualFileName] = index;
-						actualFileName = Path.ChangeExtension(actualFileName, index + Path.GetExtension(actualFileName));
-					}
-					if (!fileNameCounts.ContainsKey(actualFileName))
-					{
-						fileNameCounts[actualFileName] = 1;
-					}
-					SaveEntry(output, entry, Path.Combine(path, actualFileName));
-				}
+				Extract(output, CollectAllFiles(nodes), path, isFile);
 				stopwatch.Stop();
 				output.WriteLine(Resources.GenerationCompleteInSeconds, stopwatch.Elapsed.TotalSeconds.ToString("F1"));
 				output.WriteLine();
@@ -168,6 +153,30 @@ namespace ICSharpCode.ILSpy
 			}
 		}
 
+		/// <summary>Writes the entries below the folder <paramref name="path"/>, or a single one to the file of that name.</summary>
+		internal static void Extract(ITextOutput output, IEnumerable<(PackageEntry Entry, string TargetFileName)> entries, string path, bool isFile)
+		{
+			Dictionary<string, int> fileNameCounts = new Dictionary<string, int>(Platform.FileNameComparer);
+			foreach (var (entry, fileName) in entries)
+			{
+				if (isFile)
+				{
+					SaveEntry(output, entry, path);
+					continue;
+				}
+				// Under their own names the entries could make the folder a Git repository, or be read by the next build in it.
+				string actualFileName = PathUtilities.SanitizeProjectResourcePath(fileName);
+				while (fileNameCounts.TryGetValue(actualFileName, out int index))
+				{
+					index++;
+					fileNameCounts[actualFileName] = index;
+					actualFileName = PathUtilities.AppendFileNameSuffix(actualFileName, index);
+				}
+				fileNameCounts[actualFileName] = 1;
+				SaveEntry(output, entry, Path.Combine(path, actualFileName));
+			}
+		}
+
 		static void SaveEntry(ITextOutput output, PackageEntry entry, string targetFileName)
 		{
 			output.Write(entry.Name + ": ");
@@ -181,7 +190,7 @@ namespace ICSharpCode.ILSpy
 			Directory.CreateDirectory(Path.GetDirectoryName(targetFileName));
 
 			stream.Position = 0;
-			using FileStream fileStream = new FileStream(targetFileName, FileMode.OpenOrCreate);
+			using FileStream fileStream = new FileStream(targetFileName, FileMode.Create);
 			stream.CopyTo(fileStream);
 			output.WriteLine("Written to " + targetFileName);
 		}
