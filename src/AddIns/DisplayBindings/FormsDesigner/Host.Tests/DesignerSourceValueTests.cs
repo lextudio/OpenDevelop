@@ -72,6 +72,26 @@ public sealed class DesignerSourceValueTests
 		Assert.Equal(statements.Select(item => (item.Property, item.Shown)), statements.Select(item => (item.Property, Value(opened, item.Element, item.Property))));
 	}
 
+	/// <summary>A form often names a font that this machine lacks. The pad shows that name, not the substitute's, and changing
+	/// another part of the font keeps it in the source.</summary>
+	[Theory, InlineData(false), InlineData(true)]
+	public async Task AFontThatIsNotInstalled_KeepsItsName(bool vb)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await StartAsync(timeout.Token);
+		var opened = await client.OpenAsync(Snapshot(vb, vb ? "button1.Font = New System.Drawing.Font(\"No Such Family\", 12.0!)"
+			: "button1.Font = new System.Drawing.Font(\"No Such Family\", 12F)"), timeout.Token);
+		Assert.True(opened.Accepted, opened.Error);
+		var shown = Value(opened, "button1", "Font");
+
+		// As the pad does: the shown value with one part changed.
+		var edited = await client.SetPropertyAsync(1, "button1", "Font", shown.Replace("Regular", "Bold"), timeout.Token);
+		var text = (await client.FlushAsync(1, timeout.Token)).Files.Single(file => file.Kind == "Designer").Text;
+		Assert.Contains("System.Drawing.Font(\"No Such Family\", 12", text);
+		Assert.Equal("No Such Family, 12, Regular", shown);
+		Assert.Equal("No Such Family, 12, Bold", Value(edited, "button1", "Font"));
+	}
+
 	static readonly (string Element, string Property, string Value, string CSharp, string VisualBasic)[] Edits = {
 		("upDown1", "DecimalPlaces", "1", "1", "1"),
 		("upDown1", "Increment", "0.5", "0.5M", "0.5D"),

@@ -1950,8 +1950,12 @@ sealed class DesignerHostService : IDesignerChildService
 		("pt", GraphicsUnit.Point), ("in", GraphicsUnit.Inch), ("mm", GraphicsUnit.Millimeter)
 	};
 
+	/// <summary>The family the source or the user named. Font.Name is the substitute's when this machine does not have that
+	/// family, and showing or writing it would change the form for everyone who does.</summary>
+	static string FontFamilyName(Font font) => String.IsNullOrEmpty(font.OriginalFontName) ? font.Name : font.OriginalFontName;
+
 	static string FontText(Font font)
-		=> $"{font.Name}, {font.Size.ToString(CultureInfo.InvariantCulture)}{(font.Unit == GraphicsUnit.Point ? "" : FontUnits.First(item => item.Unit == font.Unit).Suffix)}, {font.Style}";
+		=> $"{FontFamilyName(font)}, {font.Size.ToString(CultureInfo.InvariantCulture)}{(font.Unit == GraphicsUnit.Point ? "" : FontUnits.First(item => item.Unit == font.Unit).Suffix)}, {font.Style}";
 
 	static object ConvertPropertyValue(PropertyDescriptor property, string value)
 	{
@@ -3054,7 +3058,7 @@ sealed class DesignerHostService : IDesignerChildService
 		Rectangle rectangle => SyntaxFactory.ParseExpression($"new System.Drawing.Rectangle({rectangle.X}, {rectangle.Y}, {rectangle.Width}, {rectangle.Height})"),
 		RectangleF rectangle => SyntaxFactory.ParseExpression($"new System.Drawing.RectangleF({rectangle.X.ToString(CultureInfo.InvariantCulture)}F, {rectangle.Y.ToString(CultureInfo.InvariantCulture)}F, {rectangle.Width.ToString(CultureInfo.InvariantCulture)}F, {rectangle.Height.ToString(CultureInfo.InvariantCulture)}F)"),
 		Padding padding => SyntaxFactory.ParseExpression($"new System.Windows.Forms.Padding({padding.Left}, {padding.Top}, {padding.Right}, {padding.Bottom})"),
-		Font font => SyntaxFactory.ParseExpression($"new System.Drawing.Font({SyntaxFactory.Literal(font.Name)}, {font.Size.ToString(CultureInfo.InvariantCulture)}F, (System.Drawing.FontStyle){Convert.ToInt32(font.Style, CultureInfo.InvariantCulture)}{FontUnitSource(font)})"),
+		Font font => SyntaxFactory.ParseExpression($"new System.Drawing.Font({SyntaxFactory.Literal(FontFamilyName(font))}, {font.Size.ToString(CultureInfo.InvariantCulture)}F, (System.Drawing.FontStyle){Convert.ToInt32(font.Style, CultureInfo.InvariantCulture)}{FontUnitSource(font)})"),
 		Color color => SyntaxFactory.ParseExpression(ColorSource(color)),
 		_ => SyntaxFactory.ParseExpression(InstanceSource(value, "new", item => SerializeValue(item).ToString()))
 	};
@@ -3122,7 +3126,7 @@ sealed class DesignerHostService : IDesignerChildService
 		Rectangle rectangle => Vb.SyntaxFactory.ParseExpression($"New System.Drawing.Rectangle({rectangle.X}, {rectangle.Y}, {rectangle.Width}, {rectangle.Height})"),
 		RectangleF rectangle => Vb.SyntaxFactory.ParseExpression($"New System.Drawing.RectangleF({rectangle.X.ToString(CultureInfo.InvariantCulture)}!, {rectangle.Y.ToString(CultureInfo.InvariantCulture)}!, {rectangle.Width.ToString(CultureInfo.InvariantCulture)}!, {rectangle.Height.ToString(CultureInfo.InvariantCulture)}!)"),
 		Padding padding => Vb.SyntaxFactory.ParseExpression($"New System.Windows.Forms.Padding({padding.Left}, {padding.Top}, {padding.Right}, {padding.Bottom})"),
-		Font font => Vb.SyntaxFactory.ParseExpression($"New System.Drawing.Font(\"{font.Name}\", {font.Size.ToString(CultureInfo.InvariantCulture)}!, CType({Convert.ToInt32(font.Style, CultureInfo.InvariantCulture)}, System.Drawing.FontStyle){FontUnitSource(font)})"),
+		Font font => Vb.SyntaxFactory.ParseExpression($"New System.Drawing.Font(\"{FontFamilyName(font)}\", {font.Size.ToString(CultureInfo.InvariantCulture)}!, CType({Convert.ToInt32(font.Style, CultureInfo.InvariantCulture)}, System.Drawing.FontStyle){FontUnitSource(font)})"),
 		Color color => Vb.SyntaxFactory.ParseExpression(ColorSource(color)),
 		_ => Vb.SyntaxFactory.ParseExpression(InstanceSource(value, "New", item => SerializeValueVisualBasic(item).ToString()))
 	};
