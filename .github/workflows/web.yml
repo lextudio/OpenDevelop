@@ -1,0 +1,121 @@
+name: Web
+
+# The browser launcher (src/Main/Launchers/Browser): builds the site from a commit, runs its tests in Chrome and Edge, and keeps the
+# site as an artifact. It publishes nothing. By hand only: it compiles ahead of time, which takes long, and no push needs it yet.
+#
+# Two sites come from one commit. The tests drive the IDE through the named actions that only a Debug build has, so they run on the
+# site of the Debug build; the site to publish has the files of the Release build. The page and its workers are the same in both.
+on:
+  workflow_dispatch:
+    inputs:
+      release_site:
+        description: Also build the site to publish, from the Release build of the IDE.
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NUGET_PACKAGES: ${{ github.workspace }}/artifacts/nuget-packages
+  NuGetPackageSourceCredentials_lextudio_github: Username=${{ github.actor }};Password=${{ secrets.GITHUB_TOKEN }};ValidAuthenticationTypes=Basic
+
+jobs:
+  build:
+    name: Build the site (${{ matrix.configuration }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        configuration: ${{ fromJSON(inputs.release_site && '["Debug","Release"]' || '["Debug"]') }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Initialize the submodules the build needs
+        shell: bash
+        run: bash .github/ci/init-submodules.sh
+      - name: Reclaim disk space
+        shell: bash
+        run: bash .github/ci/install-linux-prerequisites.sh --reclaim-disk
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Install the WebAssembly workload
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: dotnet workload install wasm-tools --source https://api.nuget.org/v3/index.json
+      - name: Build the IDE
+        shell: bash
+        run: |
+          # GitVersion's GitHub Actions integration races on the runner's env file when projects build in parallel.
+          unset GITHUB_ACTIONS
+          pwsh ./build.ps1 all -Configuration ${{ matrix.configuration }} -SkipFeedSync
+      - name: Build the site
+        shell: bash
+        run: |
+          unset GITHUB_ACTIONS
+          python3 src/Main/Launchers/Browser/build_site.py --aot --configuration ${{ matrix.configuration }}
+      - name: Make it ready for the server
+        shell: bash
+        working-directory: src/Main/Launchers/Browser
+        run: |
+          {
+            echo '```'
+            python3 split_site.py Page/out/wwwroot
+            python3 stamp_site.py Page/out/wwwroot
+            du -sm Page/out/wwwroot/v-*/* | sort -rn | head -12
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          find Page/out/wwwroot -size +25M -print -quit | (! grep .)  # Cloudflare's limit
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site-${{ matrix.configuration }}
+          path: src/Main/Launchers/Browser/Page/out/wwwroot/
+          retention-days: ${{ matrix.configuration == 'Release' && 7 || 1 }}
+          if-no-files-found: error
+
+  test:
+    name: Test in ${{ matrix.browser }}, ${{ matrix.runner }}
+    needs: build
+    # The site of the Release build may fail without keeping the tests from the other one.
+    if: ${{ !cancelled() }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The scale of the screen: 1.25 is usual on Windows laptops, 2 on Macs.
+          - { browser: Chrome, runner: ubuntu-latest, scale: 1, program: /usr/bin/google-chrome }
+          - { browser: Edge, runner: ubuntu-latest, scale: 2, program: /usr/bin/microsoft-edge }
+          - { browser: Chrome, runner: windows-latest, scale: 1.25, program: 'C:\Program Files\Google\Chrome\Application\chrome.exe' }
+          - { browser: Edge, runner: windows-latest, scale: 1, program: 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe' }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: src/Main/Launchers/Browser
+      - uses: actions/download-artifact@v8
+        with:
+          name: site-Debug
+          path: src/Main/Launchers/Browser/Page/out/wwwroot
+      - name: Run the tests
+        shell: bash
+        env:
+          BROWSER_PATH: ${{ matrix.program }}
+          # The machine has no graphics card: WebGPU on the processor.
+          BROWSER_ARGUMENTS: --enable-unsafe-webgpu --use-webgpu-adapter=swiftshader --enable-unsafe-swiftshader --force-device-scale-factor=${{ matrix.scale }}
+        run: node src/Main/Launchers/Browser/Tests/run.mjs
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: test-output-${{ matrix.browser }}-${{ matrix.runner }}
+          path: src/Main/Launchers/Browser/Tests/out/
+          retention-days: 7

@@ -1,6 +1,6 @@
 """Makes ide.tar for the page: the IDE's files of the last desktop build, with Services and Samples, changed by the Patcher.
 
-    pack_ide.py <ide.tar> [--ide-source <another checkout whose desktop build is used>]
+    pack_ide.py <ide.tar> [--configuration Release] [--ide-source <another checkout whose desktop build is used>]
 
 Needs the page (Page/out), as its runtime has some of the assemblies already, and Services and Patcher, built for Release.
 """
@@ -40,12 +40,12 @@ def assemblies_of_page():
     return {match[1].lower() + ".dll" for match in found if match}
 
 
-def main(output, source):
+def main(output, source, configuration):
     services = existing(os.path.join(BROWSER, "Services/bin/Release/net11.0", SERVICES), "dotnet build Services/Services.csproj -c Release")
     patcher = existing(os.path.join(BROWSER, "Patcher/bin/Release/net11.0/Patcher.dll"), "dotnet build Patcher/Patcher.csproj -c Release")
     in_page = assemblies_of_page()
     ide = os.path.join(REPOSITORY, "artifacts/browser/ide")
-    stage_ide.stage(source, ide, without=LEFT_OUT)
+    stage_ide.stage(source, ide, configuration, without=LEFT_OUT)
     # Before the Patcher, which would keep the desktop's precompiled code of what it changes.
     print(il_only.strip_folder(ide), "assemblies made IL only", flush=True)
     shutil.copy2(services, ide)
@@ -68,5 +68,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("output")
     parser.add_argument("--ide-source", default=REPOSITORY)
+    parser.add_argument("--configuration", default="Debug")
     arguments = parser.parse_args()
-    main(os.path.abspath(arguments.output), os.path.abspath(arguments.ide_source))
+    main(os.path.abspath(arguments.output), os.path.abspath(arguments.ide_source), arguments.configuration)

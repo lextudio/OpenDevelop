@@ -1,4 +1,5 @@
-"""Puts the files of a site into a folder that is named after their content, all but index.html, which names the folder.
+"""Puts the files of a site into a folder that is named after their content, all but index.html, which names the folder, and licenses/,
+which has an address that stays. It is the last step for a site to publish, and adds Site/_headers for its server.
 
     stamp_site.py <site>
 
@@ -7,7 +8,11 @@ be asked for each time. A tab with an earlier version goes on working while the 
 """
 import hashlib
 import os
+import shutil
 import sys
+
+BROWSER = os.path.dirname(os.path.abspath(__file__))
+STAY = ("index.html", "licenses")
 
 
 def stamp(site):
@@ -27,12 +32,13 @@ def stamp(site):
     first = '<link rel="stylesheet"'  # A base address counts from where it stands.
     if text.count(first) != 1 or "<base" in text:
         sys.exit(f"{index} is stamped already, or has no place for the version")
-    entries = [name for name in os.listdir(site) if name != "index.html"]
+    entries = [name for name in os.listdir(site) if name not in STAY]
     os.mkdir(os.path.join(site, version))
     for name in entries:
         os.rename(os.path.join(site, name), os.path.join(site, version, name))
     with open(index, "w", encoding="utf-8", newline="") as file:
         file.write(text.replace(first, f'<base href="{version}/">\n\t{first}'))
+    shutil.copy(os.path.join(BROWSER, "Site/_headers"), site)
     print(version)
 
 

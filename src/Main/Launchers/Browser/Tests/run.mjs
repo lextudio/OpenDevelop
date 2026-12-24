@@ -2,8 +2,8 @@
 //
 //     node Tests/run.mjs [part of a test's name]...
 //
-// Needs the site (build_site.py) with a Debug build of the IDE, and Chrome or Edge (BROWSER_PATH, if it is not in a usual place).
-// SITE is another folder with the site.
+// Needs the site (build_site.py) with a Debug build of the IDE, and Chrome or Edge (BROWSER_PATH, if it is not in a usual place;
+// BROWSER_ARGUMENTS, more options for it, separated by spaces). SITE is another folder with the site.
 // Starts its own server and browser. The exit code is the number of failed tests; a failed one leaves a screenshot and the log.
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -24,7 +24,7 @@ const tests = {
 			const { identifier } = await browser.call('Page.addScriptToEvaluateOnNewDocument', { source: change });
 			await browser.open(address);
 			await until(`the page says "${part}"`, () => browser.evaluate(`document.querySelector('#loading.failed')?.textContent.includes(${JSON.stringify(part)})`), 10);
-			expect(await browser.evaluate(`performance.getEntriesByType('resource').filter(entry => entry.name.endsWith('.tar')).length`), 0);
+			expect(await browser.evaluate(`performance.getEntriesByType('resource').filter(entry => /\\.tar$|\\/parts\\//.test(entry.name)).length`), 0);
 			await browser.call('Page.removeScriptToEvaluateOnNewDocument', { identifier });
 		};
 		await says('a larger screen', `Object.defineProperty(screen, 'width', { value: 412 })`);
@@ -42,7 +42,7 @@ const tests = {
 
 	async 'loads the SDK for a project, and again after a failure'() {
 		await browser.call('Network.enable');
-		await browser.call('Network.setBlockedURLs', { urls: ['*/sdk.tar'] });
+		await browser.call('Network.setBlockedURLs', { urls: addressesOf('sdk.tar') });
 		try {
 			await start();
 			expect(await hasSdk(), false);
@@ -95,6 +95,14 @@ const tests = {
 		await browser.press('Pause');
 		expect(JSON.parse(await browser.evaluate('build')).result, 'Cancelled');
 		expect((await browser.action('od.build-solution', '', 'rebuild')).result, 'Success');
+	},
+
+	async 'completes C# code'() {
+		await start();
+		await openProject();
+		await openProgram();
+		await until('the C# service knows the members of Console', async () =>
+			(await browser.action('od.completions', program, 4, 9)).items?.some(item => item.displayText === 'ResetColor'), 90);
 	},
 
 	async 'takes text from an input method'() {
@@ -347,27 +355,35 @@ async function changeQuestionBack() {
 	await browser.action('od.file.replace-text', program, 'Who are you', 'Your name');
 }
 
+/** The dialog with the keyboard focus, once there is one that `accepts`. A machine without a graphics card takes seconds to show it. */
+function dialog(what, accepts) {
+	return until(what, async () => (await browser.action('od.windows')).windows.find(window => !window.isMain && window.focus && accepts(window)));
+}
+
 /** With the keyboard: the command and the file dialog. */
 async function openFile(path, command = 'Ctrl+O') {
 	await sleep(3000); // The Start Page takes the focus once.
 	await browser.press(command);
-	await sleep(1500);
+	await dialog('the file dialog', window => window.focus === 'TextBox');
 	await browser.type(path);
 	await sleep(500);
 	await browser.press('Enter');
 }
 
-/** With the keyboard: the command, the file dialog and the question whether to trust the folder. */
+/** With the keyboard: the command, the file dialog and, for a folder that is not trusted yet, the question. */
 async function openProject(path = project) {
-	await openFile(path, 'Ctrl+Shift+O');
-	await until('the SDK is there', hasSdk, 60);
-	await sleep(2500);
-	await browser.press('Tab'); // From Restricted Mode, the default, to Trust Folder.
-	await browser.press('Enter');
-	await until('the project is open', async () => {
+	const isOpen = async () => {
 		const status = await browser.action('od.solution.status');
 		return status.path?.startsWith(dirname(path) + '/') && !status.loading;
-	});
+	};
+	await openFile(path, 'Ctrl+Shift+O');
+	const asks = window => !window.isMain && window.focus && window.title.includes('trust');
+	await until('the question of trust, or the project', async () => (await browser.action('od.windows')).windows.some(asks) || await isOpen());
+	if ((await browser.action('od.windows')).windows.some(asks)) {
+		await browser.press('Tab'); // From Restricted Mode, the default, to Trust Folder.
+		await browser.press('Enter');
+	}
+	await until('the project is open', isOpen);
 }
 
 /** Not only its outline. */
@@ -437,6 +453,13 @@ function stopsAt(line) {
 function expect(actual, expected, details = '') {
 	if (actual !== expected)
 		throw new Error(`Expected ${JSON.stringify(expected)}, but got ${JSON.stringify(actual)} ${details}`);
+}
+
+/** The patterns that block a file of the site, or the parts that split_site.py made of it. */
+function addressesOf(file) {
+	const version = readFileSync(join(site, 'index.html'), 'utf8').match(/<base href="(.+)">/)?.[1] ?? '.';
+	const { parts } = JSON.parse(readFileSync(join(site, version, 'parts.js'), 'utf8').match(/^const parts = (\{[^]*?^\}|\{.*\});$/m)[1].replace(/\/\*.*\*\//, ''))[file] ?? { parts: [file] };
+	return parts.map(part => '*/' + part);
 }
 
 async function serve(folder) {

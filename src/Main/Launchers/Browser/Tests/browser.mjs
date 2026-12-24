@@ -43,7 +43,7 @@ export class Browser {
 		const browser = new Browser();
 		browser.profile = mkdtempSync(join(tmpdir(), 'opendevelop-browser-'));
 		browser.process = spawn(program, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${browser.profile}`, '--no-first-run',
-			'--enable-gpu', ...(process.platform === 'darwin' ? ['--use-angle=metal'] : []), '--window-size=1280,860', 'about:blank'], { stdio: 'ignore' });
+			'--enable-gpu', ...(process.env.BROWSER_ARGUMENTS?.split(' ') ?? []), ...(process.platform === 'darwin' ? ['--use-angle=metal'] : []), '--window-size=1280,860', 'about:blank'], { stdio: 'ignore' });
 		browser.exited = new Promise(done => browser.process.on('exit', done).on('error', done)); // 'error': it did not start.
 		try {
 			await browser.#connect();

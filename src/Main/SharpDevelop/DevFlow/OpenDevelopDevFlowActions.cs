@@ -1678,6 +1678,21 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			});
 		}
 
+		[DevFlowAction("od.windows", Description = "The visible windows by type and title, and which of them has the keyboard focus on which kind of element - lets a test that types with real keys wait for a dialog instead of a fixed time")]
+		public static string GetWindows()
+		{
+			var focused = System.Windows.Input.Keyboard.FocusedElement as System.Windows.DependencyObject;
+			var focusedWindow = focused == null ? null : System.Windows.Window.GetWindow(focused);
+			return JsonSerializer.Serialize(new {
+				windows = System.Windows.Application.Current.Windows.OfType<System.Windows.Window>().Where(window => window.IsVisible).Select(window => new {
+					type = window.GetType().Name,
+					title = window.Title,
+					isMain = window == System.Windows.Application.Current.MainWindow,
+					focus = window == focusedWindow ? focused.GetType().Name : null
+				})
+			});
+		}
+
 		[DevFlowAction("od.window.maximize", Description = "Maximize the main workbench window so viewport-dependent designer assertions such as Fit scale get the largest area the display offers, whatever the runner's default window size")]
 		public static string MaximizeMainWindow()
 		{

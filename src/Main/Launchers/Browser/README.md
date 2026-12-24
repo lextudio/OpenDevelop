@@ -126,8 +126,10 @@ visit takes about 7 s with parts and without them.
 
 ### Versions, and the end of .NET
 
-`python3 stamp_site.py Page/out/wwwroot`, the last step before a site is published, moves everything but `index.html` into a folder named after the content.
-A page never mixes files of two versions that way, and browsers may keep that folder for good; `index.html` has to be asked for each time. Leave the folders
+`python3 stamp_site.py Page/out/wwwroot`, the last step before a site is published, moves everything but `index.html` and `licenses` into a folder named after the content,
+and adds `Site/_headers`, which tells Cloudflare's server the headers and what browsers may keep.
+A page never mixes files of two versions that way, and browsers may keep that folder for good; `index.html` has to be asked for each time. Publish
+the new folder first, with the old `index.html`, and the new one after it: a browser would keep the answer that a file is missing, too. Leave the folders
 of earlier versions on the server for a while, for the tabs that still use them. The page looks for a newer version when it is shown again after an hour, and
 says so (`release.js`). With a new version the browser's copies of changed files in `/ide` and in the SDK are dropped, but not those of the samples, projects and settings.
 
