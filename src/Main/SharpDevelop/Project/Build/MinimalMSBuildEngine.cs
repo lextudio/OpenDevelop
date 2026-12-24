@@ -572,7 +572,8 @@ namespace ICSharpCode.SharpDevelop.Project
 			command.Arguments.Add(projectFileName);
 			command.Arguments.Add("--nologo");
 			command.Arguments.Add("-m:1");
-			command.Arguments.Add("-p:BuildingInsideVisualStudio=true");
+			foreach (var property in ReferenceResolutionBatch.GlobalProperties)
+				command.Arguments.Add("-p:" + property);
 			command.Arguments.Add("-t:ResolveReferences");
 			if (!string.IsNullOrEmpty(targetFramework))
 				command.Arguments.Add("-p:TargetFramework=" + targetFramework);

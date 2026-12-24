@@ -54,8 +54,8 @@ public class ReferenceResolutionBatchTests
     {
         var xml = ReferenceResolutionBatch.CreateResolveReferencesTraversal(new[] { ("/src/Lib/Lib.csproj", (string?)null), ("/src/Multi/Multi.csproj", "net9.0") });
 
-        Assert.Contains("<ODProject Include=\"/src/Lib/Lib.csproj\" Properties=\"BuildingInsideVisualStudio=true\" />", xml);
-        Assert.Contains("Properties=\"BuildingInsideVisualStudio=true;TargetFramework=net9.0\"", xml);
+        Assert.Contains("<ODProject Include=\"/src/Lib/Lib.csproj\" Properties=\"BuildingInsideVisualStudio=true;DisablePackageAssetsCache=true\" />", xml);
+        Assert.Contains("Properties=\"BuildingInsideVisualStudio=true;DisablePackageAssetsCache=true;TargetFramework=net9.0\"", xml);
         Assert.Contains("<ODReferencePath Include=\"@(_R0)\" ODProject=\"/src/Lib/Lib.csproj\" />", xml);
         Assert.Contains("<ODReferencePath Include=\"@(_R1)\" ODProject=\"/src/Multi/Multi.csproj\" />", xml);
         Assert.Contains("Targets=\"R0;R1\"", xml);
@@ -194,6 +194,8 @@ public class ReferenceResolutionBatchTests
         Assert.DoesNotContain("Humanizer.dll", libReferences);
         Assert.Contains("Humanizer.dll", appReferences);
         Assert.Contains("Lib.dll", appReferences); // the project reference's output, attributed to App
+        // Written beside a build's own restore, this cache made the build use the packages of the restore before it.
+        Assert.Empty(Directory.EnumerateFiles(tree.Root, "*.assets.cache", SearchOption.AllDirectories));
     }
 
     [Fact]

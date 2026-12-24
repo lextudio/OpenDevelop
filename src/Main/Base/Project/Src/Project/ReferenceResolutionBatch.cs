@@ -109,6 +109,14 @@ namespace ICSharpCode.SharpDevelop.Project
 			=> CreateResolveReferencesTraversal(projects.Select(project => (project.File, project.TargetFramework, (string)null)).ToList(), null);
 
 		/// <summary>
+		/// The global properties of every reference resolution. It reads the restored packages without the SDK's cache of them
+		/// (obj/.../&lt;project&gt;.assets.cache), because it can run beside a build of the same project: it then reads what the last
+		/// restore left, the build restores, and the cache written after that looks newer than the new restore. That build and every
+		/// later one took the old packages from it, until something changed the restore again.
+		/// </summary>
+		public static readonly IReadOnlyList<string> GlobalProperties = new[] { "BuildingInsideVisualStudio=true", "DisablePackageAssetsCache=true" };
+
+		/// <summary>
 		/// The target file <see cref="CreateResolveReferencesTraversal(IReadOnlyList{ValueTuple{string, string, string}}, string)"/>
 		/// injects through <c>CustomAfterMicrosoftCommonTargets</c> to read each project's resolved
 		/// <c>Analyzer</c> items (package analyzers and source generators only exist after
@@ -135,7 +143,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		{
 			string Escape(string value) => System.Security.SecurityElement.Escape(value);
 			string PropertiesFor(string targetFramework, string originalCustomAfter) =>
-				"BuildingInsideVisualStudio=true" + (string.IsNullOrEmpty(targetFramework) ? "" : ";TargetFramework=" + targetFramework)
+				string.Join(";", GlobalProperties) + (string.IsNullOrEmpty(targetFramework) ? "" : ";TargetFramework=" + targetFramework)
 				+ (analyzersTargetsFile == null ? "" : ";CustomAfterMicrosoftCommonTargets=" + analyzersTargetsFile
 					+ ";ODOriginalCustomAfterMicrosoftCommonTargets=" + originalCustomAfter);
 			string ConfigurationProperties(int index)
