@@ -10,6 +10,9 @@ using ICSharpCode.Decompiler.CSharp;
 
 namespace OpenDevelop.AssemblyProjects
 {
+	/// <summary>The assembly and the settings (<see cref="DecompilerChoices.Fingerprint"/>) a folder of decompiled files was made from.</summary>
+	sealed record DecompiledOrigin(string Folder, string AssemblyFile, Guid ModuleVersionId, string Settings);
+
 	/// <summary>
 	/// The folders of decompiled assemblies: one per assembly file, by content, documentation, decompiler version and settings. Everything in it can be made
 	/// again, so it lies in the user's cache folder and is limited in size.
@@ -17,12 +20,15 @@ namespace OpenDevelop.AssemblyProjects
 	public sealed class DecompiledCache
 	{
 		/// <summary>Raise it when the files are written differently, so that older folders are not used any more.</summary>
-		const int FormatVersion = 2;
-		/// <summary>Held open while a folder is in use, by any OpenDevelop; its time says when the folder was last opened.</summary>
+		const int FormatVersion = 3;
+		/// <summary>
+		/// Held open while a folder is in use, by any OpenDevelop; its time says when the folder was last opened. It holds the settings, the module version id and,
+		/// last because it can hold anything, the path of the assembly.
+		/// </summary>
 		const string UseFileName = ".in-use";
 		public const long DefaultLimit = 1L << 30;
 
-		public DecompiledCache(string root) => Root = Path.GetFullPath(root);
+		public DecompiledCache(string root) => Root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
 
 		public string Root { get; }
 
@@ -46,12 +52,44 @@ namespace OpenDevelop.AssemblyProjects
 			SafePaths.DemandInside(Root, folder);
 			Directory.CreateDirectory(folder);
 			string useFile = Path.Combine(folder, UseFileName);
-			if (!File.Exists(useFile)) {
-				try { File.WriteAllText(useFile, assemblyFile); } catch (IOException) when (File.Exists(useFile)) { }
+			// The same assembly can have moved since.
+			if (!File.Exists(useFile) || ReadOrigin(folder) is not { } origin || !File.Exists(origin.AssemblyFile)) {
+				try { File.WriteAllText(useFile, settings + "\n" + moduleVersionId.ToString("N") + "\n" + assemblyFile); } catch (IOException) when (File.Exists(useFile)) { }
 			}
+			return (folder, Hold(folder));
+		}
+
+		/// <summary>Keeps <see cref="Trim"/> from removing the folder, and says that it is used now.</summary>
+		internal static IDisposable Hold(string folder)
+		{
+			string useFile = Path.Combine(folder, UseFileName);
 			var use = new FileStream(useFile, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
 			try { File.SetLastWriteTimeUtc(useFile, DateTime.UtcNow); } catch (IOException) { } catch (UnauthorizedAccessException) { }
-			return (folder, use);
+			return use;
+		}
+
+		/// <summary>What the folder that holds a decompiled file was made from; null for a file that is not in this cache.</summary>
+		internal DecompiledOrigin? FindOrigin(string? fileName)
+		{
+			if (string.IsNullOrEmpty(fileName) || !Path.IsPathFullyQualified(fileName))
+				return null;
+			fileName = Path.GetFullPath(fileName);
+			var comparison = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+			if (!fileName.StartsWith(Root + Path.DirectorySeparatorChar, comparison))
+				return null;
+			string relative = fileName.Substring(Root.Length + 1);
+			int end = relative.IndexOf(Path.DirectorySeparatorChar);
+			return end > 0 ? ReadOrigin(Path.Combine(Root, relative.Substring(0, end))) : null;
+		}
+
+		static DecompiledOrigin? ReadOrigin(string folder)
+		{
+			try {
+				return File.ReadAllText(Path.Combine(folder, UseFileName)).Split('\n', 3) is [var settings, var id, { Length: > 0 } assemblyFile] && Guid.TryParseExact(id, "N", out var moduleVersionId)
+					? new DecompiledOrigin(folder, assemblyFile, moduleVersionId, settings) : null;
+			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+				return null;
+			}
 		}
 
 		// The module version id alone is not enough: a tool that rewrites an assembly can keep it.

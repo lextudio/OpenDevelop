@@ -4026,6 +4026,9 @@ Windows Forms 구성 요소가 아무 것도 사용가능하지 않습니다. �
   <data name="MainWindow.Windows.Debug.CallStack.CannotSwitchWithoutSymbols" xml:space="preserve">
     <value>기호(symbol)가 없으면 함수를 변경할 수 없습니다.</value>
   </data>
+  <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
+    <value>이 스택 프레임의 소스가 없습니다. 여기에서 디컴파일된 코드를 보려면 "Decompiled symbols" 확장을 사용하도록 설정하세요.</value>
+  </data>
   <data name="MainWindow.Windows.Debug.CallStack.ExternalMethods" xml:space="preserve">
     <value>[외부 메서드]</value>
   </data>

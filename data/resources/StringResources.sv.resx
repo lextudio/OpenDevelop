@@ -3873,6 +3873,9 @@ Gå till 'Inställningar-&gt;Visuell stil' och ändra den nuvarande språkmiljö
   <data name="MainWindow.Windows.Debug.CallStack" xml:space="preserve">
     <value>Anropsstacken</value>
   </data>
+  <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
+    <value>Det finns ingen källkod för den här stackramen. Aktivera tillägget ”Decompiled symbols” för att se dekompilerad kod här.</value>
+  </data>
   <data name="MainWindow.Windows.Debug.CallStack.Language" xml:space="preserve">
     <value>Språk</value>
   </data>

@@ -112,21 +112,26 @@ ordinary source-file paths. The line numbers are the PDB's own because the PDB a
   `Task<string> GetSymbolsAsync(assemblyPath, mvid, progress, ct)` returning the PDB path or null. **No implementation registered
   (the add-in disabled) means nothing is decompiled while debugging.** `DecompiledSymbolsExtension` registers
   `DecompiledSymbolProvider` there.
-- **`DecompiledSymbolProvider`**: decompiles the whole module, writes the PDB and the `.cs` files to
-  `<config dir>/cache/DecompiledSymbols/<assembly>/<mvid>/` (`<assembly>.pdb`, `src/<namespace>/<Type>.cs`, a `.complete` marker written
-  last), the files read-only and UTF-8 without BOM, because the PDB holds each document's SHA-256 of those exact bytes. A module with a
-  `.complete` marker is not decompiled again; a half-written directory (killed IDE) is thrown away. One generation per MVID at a time.
-  The constructor takes an optional cache root for tests.
-  Once per process, after the first request, `Trim` deletes modules unused for 30 days and then the longest unused ones until the cache fits
-  into 1 GB, but never one used in the last 7 days, whose files a session may show. The marker's time is the last use.
-  Requests for the same module directory (cache root + name + MVID) share one generation, started under a single lock so two can never
-  write into the same directory; a caller's `CancellationToken` ends only that caller's wait, the generation finishes and the next request
-  finds it. A module with **no CodeView debug-directory entry** (a PDB must carry the PE's id) is refused before anything is decompiled, and
-  any module for which generation failed is remembered for the process, because the adapter asks again at every stop and a whole-module
-  decompile is expensive; restarting the IDE retries.
+- **`DecompiledSymbolProvider`**: decompiles the whole module and writes `symbols-1.pdb` beside its files. Since 2026-12-24 the files are those the
+  IDE shows for an open assembly (`src/AddIns/DisplayBindings/AssemblyProjects`), not a second set: one folder per assembly in the user's cache folder
+  (`DecompiledCache.DefaultRoot`: `~/Library/Caches`, `%LOCALAPPDATA%` or `$XDG_CACHE_HOME`, then `OpenDevelop/Decompiled/<name>-<version>-<hash>`), where
+  the hash is of the assembly's content, the decompiler and its settings. The core files (`DecompiledAssembly`, `DecompiledCache`, `SourceIndex`,
+  `SafePaths`, `DecompilerChoices`, `DecompilerOptions`) are **linked** into `DecompiledSymbols.csproj`, so neither add-in needs the other and disabling this one
+  still switches decompiled debugging off. The document hash is of the bytes on disk; a file whose text differs from what the decompiler gives now is
+  left out of the PDB and logged.
+  - `.in-use` in each folder records the settings, the module version id and the path of the assembly, so a file leads back to its assembly
+    (`DecompiledCache.FindOrigin`) and can be decompiled again with the same settings (`DecompilerChoices.FromFingerprint`).
+  - An assembly that is open in the IDE keeps its folder and settings, also when the program loads a copy of it or the options were changed since.
+  - The folders the debugger was given are held until the IDE ends, so `Trim` cannot remove them. The former cache
+    (`<config dir>/cache/DecompiledSymbols`) is deleted unless something in it was used in the last 7 days.
+  - Requests for the same assembly and settings share one generation; a caller's `CancellationToken` ends only that caller's wait. A module with **no
+    CodeView debug-directory entry** (a PDB must carry the PE's id) is refused before anything is decompiled; any other failure is retried twice.
+  - When the debugger, a breakpoint, a bookmark or the last session opens a decompiled file, `OpenAssemblies.OpenAssemblyOfAsync` opens its assembly
+    (`IWorkbench.ViewOpened`), which gives the tab its mark and the file its language service.
+  - With the add-in off, a double-click on a frame without source says so in the status bar.
 - **`DecompiledPdbWriter`**: derived from ICSharpCode.Decompiler's `PortablePdbWriter` through SharpDbg's `PortablePdbWriter2`
-  (both MIT; the file header credits them). Differences from the stock writer: a `SourceRoot` makes each document's name the absolute path of
-  its file (the stock names are relative and cannot be told apart between assemblies), and the source is not embedded. It needs
+  (both MIT; the file header credits them). Differences from the stock writer: it takes the trees the files were written from instead of decompiling, names each document by the
+  absolute path of its file (the stock names are relative and cannot be told apart between assemblies), and does not embed the source. It needs
   ICSharpCode.Decompiler's internal `DebugInfo` types, so `DecompiledSymbols.csproj` references **Krafs.Publicizer 2.3.0** (build time only,
   MIT, version added to `Directory.Packages.props`) with the same `Publicize` item sharpdbg uses.
   **Trap:** Publicizer applies `[assembly: IgnoresAccessChecksTo]` through the SDK's generated assembly attributes, and this project sets
@@ -135,10 +140,9 @@ ordinary source-file paths. The line numbers are the PDB's own because the PDB a
 - Measured on macOS: `System.Private.CoreLib` (1744 files, a 2 MB PDB) takes about 20 s, `System.Linq` (21 files) a few seconds.
 - **Loop entry** (2026-12-22): a loop whose condition is compiled below its body is entered by a branch, which the decompiler counts as part of
   the body's first statement. A breakpoint there sat on the branch and stopped once instead of in every iteration (228 of the 1033 methods of
-  `System.Linq`). Both PDB writers now start the statement after the branch (`LeaveOutLoopEntryBranches`). The marker is now `.complete2`, so
-  caches written before are generated again; raise its number whenever the generated files change.
-- *Open*: a partial PDB for only the requested type, an option to turn the feature off while keeping the add-in,
-  and the decompiler settings (the writer uses `new DecompilerSettings()`, not the document view's).
+  `System.Linq`). Both PDB writers now start the statement after the branch (`LeaveOutLoopEntryBranches`). Raise the number in
+  `DecompiledSymbolProvider.PdbName` whenever the PDB is written differently, and `DecompiledCache.FormatVersion` whenever the files are.
+- *Open*: a partial PDB for only the requested type, and an option to turn the feature off while keeping the add-in.
 
 ### 3. Debugger add-in: wiring (implemented)
 
@@ -174,7 +178,7 @@ Until then a breakpoint in a decompiled file was accepted by the editor and neve
   A breakpoint that has no place reports this reason in the adapter's answer.
 - **Late binding.** A module that gets symbols after it was loaded now binds the breakpoints that waited for them (`LoadMissingSymbols`).
 - **The next session.** Nothing asks for a module's symbols before the program stops in it. Before the breakpoints of a decompiled file are sent,
-  the IDE therefore finds the file's module and PDB (`IDecompiledSymbolProvider.FindSymbolsOfSource`, from the cache only) and sends
+  the IDE therefore asks for the file's module and PDB (`IDecompiledSymbolProvider.GetSymbolsOfSourceAsync`, which generates the PDB if there is none) and sends
   `loadSymbols`; the adapter uses what it was given as the module loads.
 - **One document.** `WindowsDebugger.HasSourceFile` accepts the decompiled file on disk, so a frame, a stop and a step are shown in it. They used to
   open the `ilspy://` view, where a breakpoint has no effect, or, for a stop and a step, nothing. `ilspy://` remains the fallback.
@@ -201,14 +205,12 @@ build of `Debugger.AddIn` (and building the integration project) puts the packag
 - **sharpdbg** (`tests/SharpDbg.Cli.Tests/ClientSymbolsTests.cs`, 6 tests): decline, supply, supply up front, timeout, disconnect while
   waiting, and a step that reaches external code. The whole suite (146) passes.
 - **Unit** (`tests/OpenDevelop.Base.Tests`):
-  `DecompiledSymbolProviderTests` (the PDB's documents are the files on disk and their hashes match the bytes, read-only files, no second
-  decompile of a complete module, per-MVID directories, a missing assembly, a half-written directory is deleted and regenerated without touching
-  its neighbours, different cache roots do not share a generation, a cancelled wait does not cancel the generation, a module without a CodeView
-  entry is refused once and not retried) and `DapSymbolsNeededTests` (with a fake adapter: no subscriber
+  `DecompiledSymbolProviderTests` (the PDB's documents are the files the IDE shows and their hashes match the bytes, a statement has the same place in
+  both, a breakpoint's file gets its symbols unasked, an open assembly keeps its files after a changed option, held folders survive `Trim`, a missing
+  assembly, a cancelled wait, a module without a CodeView entry, retries) and `DapSymbolsNeededTests` (with a fake adapter: no subscriber
   means an immediate empty answer; the answer is not queued behind the request waiting for it).
 - **Integration** (one method at a time): `DebuggerFeatureIntegrationTests.ExternalFrame_OpensDecompiledSource` accepts either route (the
-  `ilspy://` document of an adapter that decompiles by itself, or the `.cs` file ILSpy wrote) and passes with the pinned adapter and with the new one;
-  with the new one the run's config directory holds `cache/DecompiledSymbols/System.Linq/<mvid>/System.Linq.pdb` and 21 files.
+  `ilspy://` document of an adapter that decompiles by itself, or the file in the folder of decompiled assemblies).
 - **Breakpoints**: `DecompiledBreakpointTests` (sharpdbg), `DecompiledSymbolProviderTests`, and the journey
   `DebuggerFeatureIntegrationTests.DecompiledSource_BreakpointIsHit_NowAndInTheNextSession`.
 - **Live, by hand** (macOS, DevFlow with a mutation lease): a thread whose whole stack is framework code (`Monitor.Exit`), the case
@@ -225,8 +227,8 @@ build of `Debugger.AddIn` (and building the integration project) puts the packag
   `od.addin.suspend identity [suspended]`; `od.addins` reports `suspended`. The **AddIn manager** (AddInManager2) shows it: an installed, loaded AddIn that is suspended gets a
   "Suspended" label and its Suspend button reads "Resume" (`OfflineAddInsViewModel.IsSuspended`/`SwitchSuspension`, `IAddInSetup.SwitchAddInSuspension`); the manager itself, an AddIn
   without identity and one that is not loaded cannot be suspended, as for disabling, and suspending one that others depend on asks first. The list shows the state as it is when it
-  is opened and after its own button; a change made elsewhere (DevFlow) appears when the manager is reopened. The test suspends the add-in, opens the first external frame and asserts that no file was resolved (an
-  adapter that decompiles by itself would have returned its virtual `decompiled/...` path), the active document is unchanged, nothing new was written to the add-in's cache,
+  is opened and after its own button; a change made elsewhere (DevFlow) appears when the manager is reopened. The test suspends the add-in, opens the first external frame and asserts that no file was resolved, that the status bar says why (an
+  adapter that decompiles by itself would have returned its virtual `decompiled/...` path), the active document is unchanged, no symbols of the module were written to the cache,
   and the adapter's own `SharpIdeSymbolCache` was not written; it resumes the add-in in a `finally`. It skips when the SharpDbg the application loads does not support
   `decompileExternalCode`. Unit tests: `AddInSuspensionTests` (the tree) and `AddInSuspensionPersistenceTests` (remembered, still suspended after a simulated restart,
   `Resume` forgets it, enabling or disabling another add-in keeps it, resuming one leaves the others).

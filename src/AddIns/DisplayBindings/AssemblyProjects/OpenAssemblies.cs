@@ -55,8 +55,32 @@ namespace OpenDevelop.AssemblyProjects
 		/// decompiled with other settings, the new one takes its place.
 		/// </summary>
 		internal static async Task<Entry> OpenAsync(string assemblyFile)
+			=> await OpenAsync(await Task.Run(() => new DecompiledAssembly(assemblyFile, cache, choices: DecompilerOptions.Current)).ConfigureAwait(false)).ConfigureAwait(false);
+
+		/// <summary>
+		/// Opens the assembly that a decompiled file belongs to, with the settings it was decompiled with. For a file shown without its assembly: one the debugger
+		/// stopped in, one of an earlier session, one with a breakpoint or bookmark. Nothing happens for any other file, or when the assembly was built
+		/// again or is open with other settings.
+		/// </summary>
+		internal static async Task OpenAssemblyOfAsync(string fileName)
 		{
-			var assembly = await Task.Run(() => new DecompiledAssembly(assemblyFile, cache, choices: DecompilerOptions.Current)).ConfigureAwait(false);
+			if (ReadOnlyProjects.Find(fileName) != null)
+				return;
+			var assembly = await Task.Run(() => {
+				if (cache.FindOrigin(fileName) is not { } origin || !IsAssembly(origin.AssemblyFile) || DecompilerChoices.FromFingerprint(origin.Settings) is not { } choices)
+					return null;
+				var found = new DecompiledAssembly(origin.AssemblyFile, cache, choices: choices);
+				if (string.Equals(found.Folder, origin.Folder, StringComparison.OrdinalIgnoreCase) && !Items.Any(open => string.Equals(open.Assembly.AssemblyFile, found.AssemblyFile, StringComparison.OrdinalIgnoreCase)))
+					return found;
+				found.Dispose();
+				return null;
+			}).ConfigureAwait(false);
+			if (assembly != null)
+				await OpenAsync(assembly).ConfigureAwait(false);
+		}
+
+		static async Task<Entry> OpenAsync(DecompiledAssembly assembly)
+		{
 			var entry = new Entry {
 				Assembly = assembly,
 				Project = new ReadOnlyProject(assembly.Name + " " + assembly.DisplayVersion, assembly.Folder, assembly.Files.Select(file => file.RelativePath).ToArray()) {

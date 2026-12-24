@@ -3649,6 +3649,9 @@ Idź do 'Opcje-&gt;Styl wizualny' i zmień atmosferę bieżącego języka.</valu
   <data name="MainWindow.Windows.Debug.CallStack.CannotSwitchWithoutSymbols" xml:space="preserve">
     <value>Nie możesz przełączyć do funkcji bez symboli.</value>
   </data>
+  <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
+    <value>Brak kodu źródłowego dla tej ramki stosu. Aby zobaczyć tutaj zdekompilowany kod, włącz rozszerzenie „Decompiled symbols”.</value>
+  </data>
   <data name="MainWindow.Windows.Debug.CallStack.ExternalMethods" xml:space="preserve">
     <value>[Metody Zewnętrzne]</value>
   </data>

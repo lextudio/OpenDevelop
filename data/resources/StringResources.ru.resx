@@ -5328,6 +5328,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.CallStack.CannotSwitchWithoutSymbolsOrDecompiledCodeOptions" xml:space="preserve">
     <value>Вы не можете переключиться на функцию, отладочная информация которой не доступна. Либо перекомпилируйте её с отладочной информацией, либо включите опцию "Декомпилировать код, если символы не доступны" в настройках.</value>
   </data>
+  <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
+    <value>Для этого кадра стека нет исходного кода. Чтобы видеть здесь декомпилированный код, включите расширение «Decompiled symbols».</value>
+  </data>
   <data name="MainWindow.Windows.Debug.CallStack.ExternalMethods" xml:space="preserve">
     <value>[Внешние методы]</value>
   </data>

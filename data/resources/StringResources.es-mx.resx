@@ -5335,6 +5335,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.CallStack.CannotSwitchWithoutSymbolsOrDecompiledCodeOptions" xml:space="preserve">
     <value>No puede cambiar a una función sin símbolos de depuración. Recompile con símbolos o habilite "Decompilar código sin símbolos" en las opciones.</value>
   </data>
+  <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
+    <value>No hay código fuente para este marco de pila. Para ver aquí código descompilado, habilite la extensión "Decompiled symbols".</value>
+  </data>
   <data name="MainWindow.Windows.Debug.CallStack.ExternalMethods" xml:space="preserve">
     <value>[Métodos Externos]</value>
   </data>

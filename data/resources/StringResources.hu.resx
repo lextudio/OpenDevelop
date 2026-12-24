@@ -3168,6 +3168,9 @@ Válassza a 'Beállítások-&gt;Látványstílus' menüpontot és változtasson 
   <data name="MainWindow.Windows.Debug.CallStack.CannotSwitchWithoutSymbols" xml:space="preserve">
     <value>Nem válthat a funkcióra szimbólumok nélkül.</value>
   </data>
+  <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
+    <value>Ehhez a veremkerethez nincs forráskód. A visszafejtett kód megtekintéséhez engedélyezze a „Decompiled symbols” bővítményt.</value>
+  </data>
   <data name="MainWindow.Windows.Debug.CallStack.FunctionSwitch" xml:space="preserve">
     <value>Funkció váltás</value>
   </data>

@@ -25,7 +25,11 @@ namespace ICSharpCode.SharpDevelop.Debugging
 		/// <returns>The path of the portable PDB, whose documents are the decompiled files on disk; null when none could be produced.</returns>
 		Task<string> GetSymbolsAsync(string assemblyPath, Guid mvid, IProgress<string> progress, CancellationToken cancellationToken);
 
-		/// <summary>The module and the PDB that a decompiled file belongs to; null for any other file. Generates nothing.</summary>
-		(Guid Mvid, string PdbPath)? FindSymbolsOfSource(string sourcePath) => null;
+		/// <summary>
+		/// The module that a decompiled file belongs to and its symbols, generated if there are none yet, so that a breakpoint in the file can bind. Null for any
+		/// other file, at once.
+		/// </summary>
+		Task<(Guid Mvid, string PdbPath)?> GetSymbolsOfSourceAsync(string sourcePath, IProgress<string> progress, CancellationToken cancellationToken)
+			=> Task.FromResult<(Guid Mvid, string PdbPath)?>(null);
 	}
 }

@@ -3225,6 +3225,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.Windows.Debug.CallStack.CannotSwitchWithoutSymbolsOrDecompiledCodeOptions" xml:space="preserve">
     <value>デバッグ シンボルのない関数に切り替えることはできません。シンボル付きで再コンパイルするか、オプションで [シンボルのないコードを逆コンパイルする] を有効にしてください。</value>
   </data>
+  <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
+    <value>このスタック フレームのソースはありません。ここで逆コンパイルされたコードを表示するには、拡張機能「Decompiled symbols」を有効にしてください。</value>
+  </data>
   <data name="MainWindow.Windows.Debug.CallStack.ExternalMethods" xml:space="preserve">
     <value>[外部メソッド]</value>
   </data>

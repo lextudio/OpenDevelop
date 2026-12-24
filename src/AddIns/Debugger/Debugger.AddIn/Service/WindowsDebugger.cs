@@ -2256,9 +2256,12 @@ namespace ICSharpCode.SharpDevelop.Services
 		static async Task ProvideDecompiledSymbolsAsync(DapSession session, string fileName)
 		{
 			var provider = AddInTree.BuildItems<IDecompiledSymbolProvider>(IDecompiledSymbolProvider.AddInTreePath, null, false).FirstOrDefault();
-			if (provider?.FindSymbolsOfSource(fileName) is not { } symbols)
+			if (provider == null)
 				return;
 			try {
+				var progress = new Progress<string>(message => PrintDebugMessage("> " + message + "\n"));
+				if (await provider.GetSymbolsOfSourceAsync(fileName, progress, System.Threading.CancellationToken.None).ConfigureAwait(false) is not { } symbols)
+					return;
 				await session.LoadSymbolsAsync(symbols.Mvid, symbols.PdbPath).ConfigureAwait(false);
 			} catch (Exception ex) {
 				AddInLog.Log.Warn("Debugger: could not provide the symbols of " + fileName, ex);
@@ -2389,6 +2392,10 @@ namespace ICSharpCode.SharpDevelop.Services
 					}
 				}
 			}
+			// The adapter names no assembly then, so nobody can show the code; a click that does nothing would look like a defect.
+			if (!HasSourceFile(frame) && result.DecompiledDocument == null && frame.MethodToken != 0
+				&& AddInTree.BuildItems<IDecompiledSymbolProvider>(IDecompiledSymbolProvider.AddInTreePath, null, false).Count == 0)
+				SD.StatusBar.SetMessage(StringParser.Parse("${res:MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff}"), highlighted: true);
 			RefreshPads();
 			return result;
 		}

@@ -4304,6 +4304,9 @@ Například: Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNe
   <data name="MainWindow.Windows.Debug.CallStack.CannotSwitchWithoutSymbols" xml:space="preserve">
     <value>Nelze se přepnout do funkce bez symbolů.</value>
   </data>
+  <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
+    <value>Pro tento rámec zásobníku není k dispozici zdrojový kód. Chcete-li zde vidět dekompilovaný kód, povolte rozšíření „Decompiled symbols“.</value>
+  </data>
   <data name="MainWindow.Windows.Debug.CallStack.ExternalMethods" xml:space="preserve">
     <value>[Externí metody]</value>
   </data>

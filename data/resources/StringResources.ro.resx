@@ -2252,6 +2252,9 @@ Toate modificările se vor pierde.</value>
   <data name="MainWindow.Windows.Debug.CallStack" xml:space="preserve">
     <value>Callstack</value>
   </data>
+  <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
+    <value>Nu există cod sursă pentru acest cadru de stivă. Pentru a vedea aici cod decompilat, activați extensia „Decompiled symbols”.</value>
+  </data>
   <data name="MainWindow.Windows.Debug.CallStack.Language" xml:space="preserve">
     <value>Limbă</value>
   </data>

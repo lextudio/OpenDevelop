@@ -744,6 +744,13 @@ public sealed class DebuggerFeatureIntegrationTests
         }
     }
 
+    /// <summary>Where the IDE keeps decompiled assemblies: DecompiledCache.DefaultRoot, which needs the decompiler to be compiled here.</summary>
+    static string DecompiledFolder => Path.Combine(
+        OperatingSystem.IsWindows() ? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
+        : OperatingSystem.IsMacOS() ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library", "Caches")
+        : Environment.GetEnvironmentVariable("XDG_CACHE_HOME") is { Length: > 0 } caches && Path.IsPathRooted(caches) ? caches
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".cache"), "OpenDevelop", "Decompiled");
+
     // doc/technotes/debugging.md, "Opening an external (decompiled) stack frame".
     [Fact]
     public async Task ExternalFrame_OpensDecompiledSource()
@@ -769,11 +776,11 @@ public sealed class DebuggerFeatureIntegrationTests
             Assert.True(opened.GetProperty("resolved").GetBoolean(), opened.ToString());
             var document = opened.GetProperty("activeDocument").GetString()!;
             // An adapter that decompiles by itself (the pinned SharpDbg before decompileExternalCode) is shown through the ILSpy
-            // document; an adapter that takes the IDE's symbols (doc/technotes/decompiled-debugging.md) opens the .cs file ILSpy
-            // wrote for the module. Either way it is the System.Linq code, read-only, with the caret on the paused statement.
+            // document; an adapter that takes the IDE's symbols (doc/technotes/decompiled-debugging.md) opens the file in the
+            // folder of decompiled assemblies. Either way it is the System.Linq code, read-only, with the caret on the paused statement.
             var viaIlspyDocument = document.StartsWith("ilspy:", StringComparison.OrdinalIgnoreCase);
             var viaSymbolFile = document.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)
-                && document.Contains("DecompiledSymbols", StringComparison.OrdinalIgnoreCase);
+                && Path.GetFullPath(document).StartsWith(Path.Combine(DecompiledFolder, "System.Linq-"), StringComparison.OrdinalIgnoreCase);
             Assert.True(viaIlspyDocument || viaSymbolFile, opened.ToString());
             Assert.Contains("System.Linq", document, StringComparison.OrdinalIgnoreCase);
             var caretLine = opened.GetProperty("caretLine").GetInt32();
@@ -790,7 +797,7 @@ public sealed class DebuggerFeatureIntegrationTests
         }
     }
 
-    // A breakpoint in the .cs file ILSpy wrote for the debugger stops in each iteration of its loop, and again in the next session, where nothing has
+    // A breakpoint in a decompiled file stops in each iteration of its loop, and again in the next session, where nothing has
     // asked for the module's symbols yet; the stop is shown in that file, with the variables of the frame.
     [Fact]
     public async Task DecompiledSource_BreakpointIsHit_NowAndInTheNextSession()
@@ -807,7 +814,7 @@ public sealed class DebuggerFeatureIntegrationTests
             Assert.True(start.GetProperty("stopped").GetBoolean(), start.ToString());
             var opened = await _app.InvokeAsync("od.debug.open-frame", "external");
             var document = opened.GetProperty("activeDocument").GetString()!;
-            Assert.Contains("DecompiledSymbols", document, StringComparison.Ordinal);
+            Assert.StartsWith(DecompiledFolder, Path.GetFullPath(document), StringComparison.OrdinalIgnoreCase);
             Assert.Contains("func(", opened.GetProperty("caretLineText").GetString()!, StringComparison.Ordinal);
             var loopLine = opened.GetProperty("caretLine").GetInt32();
             await _app.InvokeAsync("od.debug.set-breakpoint", document, loopLine);
@@ -966,6 +973,8 @@ public sealed class DebuggerFeatureIntegrationTests
 			// The test runner and the unpacked IDE workspace may live on different Windows drives.
 			// The active source must still be the ordinary DebugTestApp Program.cs, not a virtual
 			// decompiled document; its absolute checkout prefix is intentionally not an invariant.
+            var status = await _app.InvokeAsync("od.status-bar.message");
+            Assert.Contains("Decompiled symbols", status.GetProperty("message").GetString());
 			Assert.EndsWith("/tests/fixtures/DebugTestApp/Program.cs", Normalize(document), StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain("ilspy:", document, StringComparison.OrdinalIgnoreCase);
         }
@@ -974,10 +983,10 @@ public sealed class DebuggerFeatureIntegrationTests
             await _app.InvokeAsync("od.debug.stop");
         }
 
-        // The add-in wrote nothing during this test (other tests of the run may have filled the cache before)
-        var cache = Path.Combine(_app.ConfigDirectory, "cache", "DecompiledSymbols");
+        // The add-in wrote no symbols for the module during this test. The folder is the user's, so an earlier run may have written some.
+        var cache = DecompiledFolder;
         if (Directory.Exists(cache))
-            Assert.DoesNotContain(Directory.EnumerateFiles(cache, "*", SearchOption.AllDirectories), f => File.GetLastWriteTimeUtc(f) >= started);
+            Assert.DoesNotContain(Directory.EnumerateDirectories(cache, "System.Linq-*").SelectMany(folder => Directory.EnumerateFiles(folder, "symbols-*")), f => File.GetLastWriteTimeUtc(f) >= started);
         // ...and the adapter did not write to its own cache either. The path is the adapter's own formula (sharpdbg ManagedDebugger_FrameSourceInfo.cs:
         // LocalApplicationData/Temp/SharpIdeSymbolCache; on macOS ~/Library/Application Support/Temp/...), computed here with the same call by the same user.
         // Not existing at all also means nothing was written, so the guard is not a way to skip the claim.

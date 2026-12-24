@@ -47,10 +47,22 @@ namespace OpenDevelop.AssemblyProjects
 	{
 		public override CommandConfiguration CommandConfiguration => new("Load assembly projects") { RunAtStartup = true };
 
-		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		{
 			OpenAssemblies.Extensibility = Extensibility;
-			return Task.CompletedTask;
+			await SD.MainThread.InvokeAsync(() => {
+				// A decompiled file is opened without its assembly by the debugger, a bookmark, a breakpoint or the documents of the last session. Only when it
+				// is opened: the user may close the assembly and keep a tab.
+				SD.Workbench.ViewOpened += (_, e) => OpenAssemblyOf(e.Content);
+				foreach (var view in SD.Workbench.ViewContentCollection)
+					OpenAssemblyOf(view);
+			});
+		}
+
+		static void OpenAssemblyOf(IViewContent view)
+		{
+			if (view.PrimaryFileName is { } fileName)
+				OpenAssemblies.OpenAssemblyOfAsync(fileName).FireAndForget();
 		}
 	}
 

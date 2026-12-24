@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -26,6 +27,10 @@ namespace OpenDevelop.AssemblyProjects
 	{
 		internal IReadOnlyList<TypeDefinitionHandle> Types { get; init; } = Array.Empty<TypeDefinitionHandle>();
 	}
+
+	/// <summary>A decompiled file with the tree it was written from, whose nodes know their places in the file.</summary>
+	/// <param name="Hash">SHA-256 of the file's bytes.</param>
+	sealed record DecompiledTree(string FileName, byte[] Hash, SyntaxTree Tree, CSharpDecompiler Decompiler);
 
 	/// <summary>How far <see cref="DecompiledAssembly.DecompileAllAsync"/> is.</summary>
 	public readonly record struct DecompileProgress(int Done, int Total);
@@ -291,7 +296,26 @@ namespace OpenDevelop.AssemblyProjects
 				return typeSystem ??= Task.Run(() => DecompilerTypeSystem.CreateAsync(module, Resolver, settings));
 		}
 
-		async Task DecompileAsync(DecompiledFile file, string path)
+		/// <summary>
+		/// Decompiles the file, also when it is in the folder already, for whoever needs more than its text: the debugger's symbols. Null when the file in the
+		/// folder has another text, so that no place in the tree is one in the file. Dispose this assembly only after the last call has ended.
+		/// </summary>
+		internal async Task<DecompiledTree?> DecompileTreeAsync(DecompiledFile file)
+		{
+			string path = FullPath(file);
+			SafePaths.DemandInside(cacheRoot, path);
+			SafePaths.DemandInside(cacheRoot, SourceIndex.FileNameFor(path));
+			var tree = await DecompileAsync(file, path).ConfigureAwait(false);
+			return tree.Hash.AsSpan().SequenceEqual(HashFile(path)) ? tree : null;
+		}
+
+		static byte[] HashFile(string path)
+		{
+			using var stream = File.OpenRead(path);
+			return SHA256.HashData(stream);
+		}
+
+		async Task<DecompiledTree> DecompileAsync(DecompiledFile file, string path)
 		{
 			var types = await GetTypeSystemAsync().ConfigureAwait(false);
 			var decompiler = new CSharpDecompiler(types, settings) { CancellationToken = disposing.Token };
@@ -303,6 +327,7 @@ namespace OpenDevelop.AssemblyProjects
 			try {
 				using (var writer = new StreamWriter(temporary, append: false, Encoding.UTF8))
 					tree.AcceptVisitor(new CSharpOutputVisitor(TokenWriter.WrapInWriterThatSetsLocationsInAST(new TextWriterTokenWriter(writer)), settings.CSharpFormattingOptions));
+				var result = new DecompiledTree(path, HashFile(temporary), tree, decompiler);
 				// The index first: where the source file is, everything is.
 				string temporaryIndex = temporary + ".map";
 				try {
@@ -316,8 +341,9 @@ namespace OpenDevelop.AssemblyProjects
 				try {
 					File.Move(temporary, path);
 				} catch (IOException) when (File.Exists(path)) {
-					// Another OpenDevelop wrote the same text first.
+					// Another OpenDevelop, or its debugger, wrote the same text first.
 				}
+				return result;
 			} finally {
 				DecompiledCache.DeleteFile(temporary);
 			}

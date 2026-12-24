@@ -65,6 +65,16 @@ namespace OpenDevelop.AssemblyProjects
 			}
 		}
 
+		/// <summary>The choices a <see cref="Fingerprint"/> stands for; null when it was not made by this version of the decompiler.</summary>
+		public static DecompilerChoices? FromFingerprint(string fingerprint)
+		{
+			var parts = fingerprint.Split(';');
+			if (!int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out int version) || Enum.GetName((LanguageVersion)version) is not { } name)
+				return null;
+			var choices = Parse(name, parts.Skip(1).Select(part => part.EndsWith("=1", StringComparison.Ordinal) ? part[..^1] + "True" : part.EndsWith("=0", StringComparison.Ordinal) ? part[..^1] + "False" : part));
+			return choices.Fingerprint == fingerprint ? choices : null;
+		}
+
 		public bool Get(string name) => (bool)Property(name).GetValue(CreateSettings())!;
 
 		/// <summary>The same choices with one switch changed. A switch that is as its version has it is not kept.</summary>

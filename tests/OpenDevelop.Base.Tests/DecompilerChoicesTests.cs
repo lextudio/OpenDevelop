@@ -13,6 +13,18 @@ public class DecompilerChoicesTests
 	static readonly string[] none = [];
 
 	[Fact]
+	public void AFingerprintGivesTheChoicesBack()
+	{
+		var changed = DecompilerChoices.Default.With(nameof(DecompilerSettings.AlwaysUseBraces), !DecompilerChoices.Default.Get(nameof(DecompilerSettings.AlwaysUseBraces)))
+			.With(nameof(DecompilerSettings.AggressiveInlining), true);
+		foreach (var choices in new[] { DecompilerChoices.Default, changed, DecompilerChoices.Parse("CSharp7_3", ["AlwaysUseGlobal=True"]) })
+			Assert.Equal(choices.Fingerprint, DecompilerChoices.FromFingerprint(choices.Fingerprint)?.Fingerprint);
+		Assert.Null(DecompilerChoices.FromFingerprint(""));
+		Assert.Null(DecompilerChoices.FromFingerprint("99"));
+		Assert.Null(DecompilerChoices.FromFingerprint(changed.Fingerprint + ";NoSuchSwitch=1"));
+	}
+
+	[Fact]
 	public void TheVersionSetsTheSwitches_AndTheUsersOwnComeAfterIt()
 	{
 		var old = DecompilerChoices.Parse("CSharp5", none);
