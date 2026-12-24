@@ -120,6 +120,9 @@
   <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
     <value>Sestavení, která se mají otevřít:</value>
   </data>
+  <data name="AssemblyProjects.Decompiling" xml:space="preserve">
+    <value>Dekompilace: ${Name}</value>
+  </data>
   <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
     <value>V souboru ${Path} nebylo nalezeno žádné sestavení .NET.</value>
   </data>
@@ -4312,6 +4315,9 @@ Například: Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNe
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
     <value>Pro tento rámec zásobníku není k dispozici zdrojový kód. Chcete-li zde vidět dekompilovaný kód, povolte rozšíření „Decompiled symbols“.</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
+    <value>Kód tohoto rámce zásobníku nelze zobrazit: jeho modul se nepodařilo dekompilovat. Důvod najdete v panelu Výstup v části „${Category}“.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.ExternalMethods" xml:space="preserve">
     <value>[Externí metody]</value>

@@ -120,6 +120,9 @@
   <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
     <value>Assemblies to open:</value>
   </data>
+  <data name="AssemblyProjects.Decompiling" xml:space="preserve">
+    <value>Decompiling ${Name}</value>
+  </data>
   <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
     <value>No .NET assembly was found in ${Path}.</value>
   </data>
@@ -5814,6 +5817,9 @@ Unable to find 'WelcomeDialogId' in Dialogs.wxs</comment>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
     <value>There is no source for this stack frame. To see decompiled code here, enable the extension "Decompiled symbols".</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
+    <value>The code of this stack frame cannot be shown: its module could not be decompiled. The reason is in the Output pad, under "${Category}".</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.ExternalMethods" xml:space="preserve">
     <value>[External methods]</value>

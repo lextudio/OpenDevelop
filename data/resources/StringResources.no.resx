@@ -120,6 +120,9 @@
   <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
     <value>Samlinger som skal åpnes:</value>
   </data>
+  <data name="AssemblyProjects.Decompiling" xml:space="preserve">
+    <value>Dekompilerer ${Name}</value>
+  </data>
   <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
     <value>Fant ingen .NET-samling i ${Path}.</value>
   </data>
@@ -4738,6 +4741,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
     <value>Det finnes ingen kildekode for denne stakkrammen. Aktiver utvidelsen «Decompiled symbols» for å se dekompilert kode her.</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
+    <value>Koden for denne stakkrammen kan ikke vises: modulen kunne ikke dekompileres. Årsaken står i Resultat-panelet, under «${Category}».</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.ExternalMethods" xml:space="preserve">
     <value>[Eksterne metoder]</value>

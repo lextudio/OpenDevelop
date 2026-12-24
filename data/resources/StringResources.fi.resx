@@ -120,6 +120,9 @@
   <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
     <value>Avattavat kokoonpanot:</value>
   </data>
+  <data name="AssemblyProjects.Decompiling" xml:space="preserve">
+    <value>Takaisinkäännetään: ${Name}</value>
+  </data>
   <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
     <value>Tiedostosta ${Path} ei löytynyt .NET-kokoonpanoa.</value>
   </data>
@@ -3570,6 +3573,9 @@ Siirry Asetukset-&gt; UI-Kieli ja vaihda kieli ympäristöä</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
     <value>Tälle pinokehykselle ei ole lähdekoodia. Jos haluat nähdä tässä takaisinkäännetyn koodin, ota käyttöön laajennus ”Decompiled symbols”.</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
+    <value>Tämän pinokehyksen koodia ei voi näyttää: sen moduulia ei voitu takaisinkääntää. Syy näkyy Ulostulo-paneelissa kohdassa ”${Category}”.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.Language" xml:space="preserve">
     <value>Kieli</value>

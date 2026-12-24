@@ -120,6 +120,9 @@
   <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
     <value>Zestawy do otwarcia:</value>
   </data>
+  <data name="AssemblyProjects.Decompiling" xml:space="preserve">
+    <value>Dekompilowanie: ${Name}</value>
+  </data>
   <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
     <value>Nie znaleziono zestawu .NET w ${Path}.</value>
   </data>
@@ -3657,6 +3660,9 @@ Idź do 'Opcje-&gt;Styl wizualny' i zmień atmosferę bieżącego języka.</valu
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
     <value>Brak kodu źródłowego dla tej ramki stosu. Aby zobaczyć tutaj zdekompilowany kod, włącz rozszerzenie „Decompiled symbols”.</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
+    <value>Nie można pokazać kodu tej ramki stosu: nie udało się zdekompilować jej modułu. Przyczynę podano w panelu Wyniki, w kategorii „${Category}”.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.ExternalMethods" xml:space="preserve">
     <value>[Metody Zewnętrzne]</value>

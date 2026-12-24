@@ -2393,9 +2393,13 @@ namespace ICSharpCode.SharpDevelop.Services
 				}
 			}
 			// The adapter names no assembly then, so nobody can show the code; a click that does nothing would look like a defect.
-			if (!HasSourceFile(frame) && result.DecompiledDocument == null && frame.MethodToken != 0
-				&& AddInTree.BuildItems<IDecompiledSymbolProvider>(IDecompiledSymbolProvider.AddInTreePath, null, false).Count == 0)
-				SD.StatusBar.SetMessage(StringParser.Parse("${res:MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff}"), highlighted: true);
+			if (!HasSourceFile(frame) && result.DecompiledDocument == null && frame.MethodToken != 0) {
+				if (AddInTree.BuildItems<IDecompiledSymbolProvider>(IDecompiledSymbolProvider.AddInTreePath, null, false).Count == 0)
+					SD.StatusBar.SetMessage(StringParser.Parse("${res:MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff}"), highlighted: true);
+				else if (!session.RunsElsewhere) // nothing is decompiled for a program on another machine
+					SD.StatusBar.SetMessage(StringParser.Parse("${res:MainWindow.Windows.Debug.CallStack.NotDecompiled}",
+						new StringTagPair("Category", StringParser.Parse("${res:MainWindow.Windows.OutputWindow.DebugCategory}"))), highlighted: true);
+			}
 			RefreshPads();
 			return result;
 		}

@@ -32,7 +32,7 @@ namespace OpenDevelop.AssemblyProjects
 					// A native library has the extension of an assembly too.
 					var managed = files.Where(OpenAssemblies.IsAssembly).ToArray();
 					foreach (string file in managed)
-						await OpenAssemblies.OpenAsync(file).ConfigureAwait(false);
+						await OpenAssemblies.OpenAsync(file, remember: true).ConfigureAwait(false);
 					if (managed.Length > 0)
 						return;
 				}

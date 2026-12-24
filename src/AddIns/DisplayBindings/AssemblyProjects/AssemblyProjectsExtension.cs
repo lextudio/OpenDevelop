@@ -54,7 +54,7 @@ namespace OpenDevelop.AssemblyProjects
 
 		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		{
-			OpenAssemblies.Extensibility = Extensibility;
+			OpenAssemblies.SetExtensibility(Extensibility);
 			await SD.MainThread.InvokeAsync(() => {
 				// A decompiled file is opened without its assembly by the debugger, a bookmark, a breakpoint or the documents of the last session. Only when it
 				// is opened: the user may close the assembly and keep a tab.
@@ -62,6 +62,7 @@ namespace OpenDevelop.AssemblyProjects
 				foreach (var view in SD.Workbench.ViewContentCollection)
 					OpenAssemblyOf(view);
 			});
+			OpenAssemblies.RestoreAsync().FireAndForget();
 		}
 
 		static void OpenAssemblyOf(IViewContent view)
@@ -81,7 +82,7 @@ namespace OpenDevelop.AssemblyProjects
 		public IViewContent CreateContentForFile(OpenedFile file)
 		{
 			// The assembly opens in the Projects pad, not in a tab; the caller accepts null.
-			(NuGetPackage.IsPackage(file.FileName) ? OpenAssemblies.OpenPackageAsync(file.FileName) : OpenAssemblies.OpenAsync(file.FileName)).FireAndForget();
+			(NuGetPackage.IsPackage(file.FileName) ? OpenAssemblies.OpenPackageAsync(file.FileName) : OpenAssemblies.OpenAsync(file.FileName, remember: true)).FireAndForget();
 			return null!;
 		}
 	}

@@ -120,6 +120,9 @@
   <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
     <value>Ansambluri de deschis:</value>
   </data>
+  <data name="AssemblyProjects.Decompiling" xml:space="preserve">
+    <value>Se decompilează ${Name}</value>
+  </data>
   <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
     <value>Nu s-a găsit niciun ansamblu .NET în ${Path}.</value>
   </data>
@@ -2260,6 +2263,9 @@ Toate modificările se vor pierde.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
     <value>Nu există cod sursă pentru acest cadru de stivă. Pentru a vedea aici cod decompilat, activați extensia „Decompiled symbols”.</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
+    <value>Codul acestui cadru de stivă nu poate fi afișat: modulul său nu a putut fi decompilat. Motivul se află în panoul Jurnal Ieşiri, la „${Category}”.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.Language" xml:space="preserve">
     <value>Limbă</value>

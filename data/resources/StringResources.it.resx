@@ -120,6 +120,9 @@
   <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
     <value>Assembly da aprire:</value>
   </data>
+  <data name="AssemblyProjects.Decompiling" xml:space="preserve">
+    <value>Decompilazione di ${Name}</value>
+  </data>
   <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
     <value>Nessun assembly .NET trovato in ${Path}.</value>
   </data>
@@ -5447,6 +5450,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
     <value>Non è disponibile codice sorgente per questo stack frame. Per vedere qui il codice decompilato, abilitare l’estensione "Decompiled symbols".</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
+    <value>Impossibile mostrare il codice di questo stack frame: non è stato possibile decompilare il modulo. Il motivo è indicato nel riquadro Uscita, in "${Category}".</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.ExternalMethods" xml:space="preserve">
     <value>[Metodi esterni]</value>

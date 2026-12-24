@@ -82,9 +82,9 @@ namespace OpenDevelop.DecompiledSymbols
 			this.showProgress = showProgress;
 		}
 
-		static Task<IProgressMonitor?> ShowInStatusBarAsync(string text, CancellationTokenSource stop) => SD.MainThread.InvokeAsync<IProgressMonitor?>(() => {
+		static Task<IProgressMonitor?> ShowInStatusBarAsync(string module, CancellationTokenSource stop) => SD.MainThread.InvokeAsync<IProgressMonitor?>(() => {
 			var monitor = SD.StatusBar.CreateCancellableProgressMonitor(stop);
-			monitor.TaskName = text;
+			monitor.TaskName = StringParser.Parse("${res:AssemblyProjects.Decompiling}", new StringTagPair("Name", module));
 			return monitor;
 		});
 
@@ -197,7 +197,7 @@ namespace OpenDevelop.DecompiledSymbols
 					progress?.Report("Decompiling " + name + " for debugging...");
 					var writer = new DecompiledPdbWriter();
 					int missing = 0, done = 0;
-					shown = showProgress?.Invoke("Decompiling " + name, stop);
+					shown = showProgress?.Invoke(name, stop);
 					await Parallel.ForEachAsync(assembly.Files, stop.Token, async (file, _) => {
 						if (shown is { IsCompletedSuccessfully: true, Result: { } monitor })
 							monitor.Progress = (double)Interlocked.Increment(ref done) / assembly.Files.Count;

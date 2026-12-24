@@ -1,6 +1,8 @@
 #nullable enable
 using System.Threading;
 using System.Threading.Tasks;
+using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
 using OpenDevelop.Extensibility.Shell;
@@ -38,8 +40,11 @@ namespace OpenDevelop.AssemblyProjects
 		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		{
 			string? path = await context.GetSelectedPathAsync(cancellationToken).ConfigureAwait(false);
-			if (!string.IsNullOrEmpty(path) && OpenAssemblies.IsAssembly(path))
-				await OpenAssemblies.OpenAsync(path).ConfigureAwait(false);
+			if (!string.IsNullOrEmpty(path) && OpenAssemblies.IsAssembly(path)) {
+				await OpenAssemblies.OpenAsync(path, remember: true).ConfigureAwait(false);
+				// As for a file opened from the menu.
+				await SD.MainThread.InvokeAsync(() => SD.FileService.RecentOpen.AddRecentFile(FileName.Create(path)));
+			}
 		}
 	}
 }

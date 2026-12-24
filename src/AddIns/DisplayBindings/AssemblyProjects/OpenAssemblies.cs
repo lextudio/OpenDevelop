@@ -29,19 +29,24 @@ namespace OpenDevelop.AssemblyProjects
 			public DecompileProgress Progress { get; set; }
 			public IReadOnlyDictionary<string, string> Failures { get; set; } = new Dictionary<string, string>();
 			public TimeSpan Elapsed { get; set; }
+			/// <summary>The user opened it, so it is open again after a restart.</summary>
+			public bool Remember { get; set; }
 		}
 
 		static readonly ConcurrentDictionary<string, Entry> entries = new(StringComparer.OrdinalIgnoreCase);
 		/// <summary>Held while an assembly is added, loaded or removed, so that none of them sees another half done.</summary>
 		static readonly SemaphoreSlim changing = new(1, 1);
 		static readonly DecompiledCache cache = new(DecompiledCache.DefaultRoot);
+		static readonly Lazy<RememberedAssemblies> remembered = new(() => new RememberedAssemblies(SD.PropertyService.NestedProperties("OpenDevelop.AssemblyProjects")));
 
-		internal static OpenDevelopExtensibility? Extensibility { get; set; }
+		static readonly TaskCompletionSource<OpenDevelopExtensibility> extensibility = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		/// <summary>There once the extension has started. A file named on the command line can be opened before.</summary>
+		internal static void SetExtensibility(OpenDevelopExtensibility value) => extensibility.TrySetResult(value);
 		internal static IReadOnlyCollection<Entry> Items => entries.Values.ToArray();
 
 		/// <summary>Opens a NuGet package, with a question when it has several assemblies.</summary>
-		internal static Task OpenPackageAsync(string packageFile, CancellationToken cancellationToken = default)
-			=> Extensibility is { } extensibility ? OpenPackage.OpenAsync(extensibility, cache, packageFile, cancellationToken) : Task.CompletedTask;
+		internal static async Task OpenPackageAsync(string packageFile, CancellationToken cancellationToken = default)
+			=> await OpenPackage.OpenAsync(await extensibility.Task.WaitAsync(cancellationToken).ConfigureAwait(false), cache, packageFile, cancellationToken).ConfigureAwait(false);
 
 		internal static bool IsAssembly(string fileName)
 		{
@@ -58,8 +63,38 @@ namespace OpenDevelop.AssemblyProjects
 		/// Shows the assembly in the Projects pad and starts decompiling it in the background. When the file is open already, but was built again or
 		/// decompiled with other settings, the new one takes its place.
 		/// </summary>
-		internal static async Task<Entry> OpenAsync(string assemblyFile)
-			=> await OpenAsync(await Task.Run(() => new DecompiledAssembly(assemblyFile, cache, choices: DecompilerOptions.Current)).ConfigureAwait(false)).ConfigureAwait(false);
+		/// <param name="remember">The user asked for this assembly, not only for a place in it: it is open again after a restart.</param>
+		internal static async Task<Entry> OpenAsync(string assemblyFile, bool remember = false)
+		{
+			var entry = await OpenAsync(await Task.Run(() => new DecompiledAssembly(assemblyFile, cache, choices: DecompilerOptions.Current)).ConfigureAwait(false)).ConfigureAwait(false);
+			if (remember && !entry.Remember) {
+				entry.Remember = true;
+				remembered.Value.Save(FilesToRemember());
+			}
+			return entry;
+		}
+
+		/// <summary>In the order of the Projects pad.</summary>
+		static IEnumerable<string> FilesToRemember()
+			=> ReadOnlyProjects.Items.Select(project => entries.TryGetValue(project.Folder, out var entry) && entry.Remember ? entry.Assembly.AssemblyFile : null).OfType<string>();
+
+		/// <summary>Opens the assemblies of the last session again, one after the other. One that is gone is forgotten.</summary>
+		internal static async Task RestoreAsync()
+		{
+			foreach (string file in remembered.Value.Restore()) {
+				Entry? entry = null;
+				try {
+					if (await Task.Run(() => IsAssembly(file)).ConfigureAwait(false))
+						entry = await OpenAsync(file, remember: true).ConfigureAwait(false);
+				} catch (Exception ex) {
+					LoggingService.Warn("Could not open " + file + " again", ex);
+				}
+				// Before the wait: the user may close it while it is decompiled.
+				remembered.Value.Done(file, FilesToRemember());
+				if (entry != null)
+					await entry.Decompiling.ConfigureAwait(false); // never fails
+			}
+		}
 
 		/// <summary>
 		/// Opens the assembly that a decompiled file belongs to, with the settings it was decompiled with. For a file shown without its assembly: one the debugger
@@ -98,8 +133,10 @@ namespace OpenDevelop.AssemblyProjects
 					assembly.Dispose();
 					return open;
 				}
-				foreach (var old in entries.Values.Where(old => string.Equals(old.Assembly.AssemblyFile, assembly.AssemblyFile, StringComparison.OrdinalIgnoreCase)))
+				foreach (var old in entries.Values.Where(old => string.Equals(old.Assembly.AssemblyFile, assembly.AssemblyFile, StringComparison.OrdinalIgnoreCase))) {
+					entry.Remember |= old.Remember;
 					Remove(old);
+				}
 				entries[assembly.Folder] = entry;
 				ReadOnlyProjects.Open(entry.Project);
 			} finally {
@@ -126,16 +163,15 @@ namespace OpenDevelop.AssemblyProjects
 			var assembly = entry.Assembly;
 			var watch = System.Diagnostics.Stopwatch.StartNew();
 			try {
-				using var reporter = Extensibility == null ? null
-					: await Extensibility.Shell().StartProgressReportingAsync("Decompiling " + assembly.Name, new ProgressReporterOptions(isWorkCancellable: true), entry.Closing.Token);
-				using var linked = CancellationTokenSource.CreateLinkedTokenSource(entry.Closing.Token, reporter?.CancellationToken ?? default);
+				using var reporter = await (await extensibility.Task.WaitAsync(entry.Closing.Token)).Shell().StartProgressReportingAsync(StringParser.Parse("${res:AssemblyProjects.Decompiling}", new StringTagPair("Name", assembly.Name)), new ProgressReporterOptions(isWorkCancellable: true), entry.Closing.Token);
+				using var linked = CancellationTokenSource.CreateLinkedTokenSource(entry.Closing.Token, reporter.CancellationToken);
 				int percent = -1;
 				// Not Progress<T>: that posts every one of the thousands of reports to the thread pool, in any order.
 				var progress = new ProgressSink(value => {
 					entry.Progress = value;
 					int now = (int)(100L * value.Done / Math.Max(1, value.Total));
 					if (Interlocked.Exchange(ref percent, now) != now)
-						reporter?.Report(new ProgressStatus(now, $"{value.Done} / {value.Total}"));
+						reporter.Report(new ProgressStatus(now, $"{value.Done} / {value.Total}"));
 				});
 				entry.Failures = await assembly.DecompileAllAsync(Threads, progress, linked.Token);
 				foreach (var (file, message) in entry.Failures)
@@ -172,7 +208,10 @@ namespace OpenDevelop.AssemblyProjects
 		{
 			await changing.WaitAsync().ConfigureAwait(false);
 			try {
-				return Remove(entry);
+				if (!Remove(entry))
+					return false;
+				remembered.Value.Save(FilesToRemember());
+				return true;
 			} finally {
 				changing.Release();
 			}

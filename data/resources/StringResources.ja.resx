@@ -120,6 +120,9 @@
   <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
     <value>開くアセンブリ:</value>
   </data>
+  <data name="AssemblyProjects.Decompiling" xml:space="preserve">
+    <value>${Name} を逆コンパイルしています</value>
+  </data>
   <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
     <value>${Path} に .NET アセンブリが見つかりませんでした。</value>
   </data>
@@ -3233,6 +3236,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
     <value>このスタック フレームのソースはありません。ここで逆コンパイルされたコードを表示するには、拡張機能「Decompiled symbols」を有効にしてください。</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
+    <value>このスタック フレームのコードは表示できません。モジュールを逆コンパイルできませんでした。理由は「アウトプット」パッドの「${Category}」に表示されています。</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.ExternalMethods" xml:space="preserve">
     <value>[外部メソッド]</value>

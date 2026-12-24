@@ -120,6 +120,9 @@
   <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
     <value>要開啟的組件:</value>
   </data>
+  <data name="AssemblyProjects.Decompiling" xml:space="preserve">
+    <value>正在反編譯 ${Name}</value>
+  </data>
   <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
     <value>在 ${Path} 中找不到 .NET 組件。</value>
   </data>
@@ -4985,6 +4988,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
     <value>此堆疊框架沒有原始程式碼。若要在此處檢視反編譯的程式碼，請啟用擴充功能「Decompiled symbols」。</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
+    <value>無法顯示此堆疊框架的程式碼：其模組未能反編譯。原因請見「輸出」面板的「${Category}」類別。</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.ExternalMethods" xml:space="preserve">
     <value>[外部方法]</value>

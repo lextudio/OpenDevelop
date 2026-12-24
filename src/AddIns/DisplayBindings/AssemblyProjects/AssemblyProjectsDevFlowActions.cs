@@ -15,7 +15,7 @@ namespace OpenDevelop.AssemblyProjects
 		[DevFlowAction("od.assembly-project.open", Description = "Open an assembly as a read-only project; does not wait for the decompiling")]
 		public static async Task<string> OpenAsync(string path)
 		{
-			await OpenAssemblies.OpenAsync(path);
+			await OpenAssemblies.OpenAsync(path, remember: true);
 			return Status();
 		}
 

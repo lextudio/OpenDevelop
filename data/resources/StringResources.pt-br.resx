@@ -120,6 +120,9 @@
   <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
     <value>Assemblies a abrir:</value>
   </data>
+  <data name="AssemblyProjects.Decompiling" xml:space="preserve">
+    <value>Descompilando ${Name}</value>
+  </data>
   <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
     <value>Nenhum assembly .NET foi encontrado em ${Path}.</value>
   </data>
@@ -4283,6 +4286,9 @@ Use somente letras, dígitos, espaço, "." ou "_" são permitidos.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
     <value>Não há código-fonte para este quadro de pilha. Para ver código descompilado aqui, habilite a extensão "Decompiled symbols".</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
+    <value>Não é possível mostrar o código deste quadro de pilha: não foi possível descompilar o módulo. O motivo está no painel Saída, em "${Category}".</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.ExternalMethods" xml:space="preserve">
     <value>[Métodos externos]</value>

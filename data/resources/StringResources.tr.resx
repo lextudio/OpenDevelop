@@ -120,6 +120,9 @@
   <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
     <value>Açılacak derlemeler:</value>
   </data>
+  <data name="AssemblyProjects.Decompiling" xml:space="preserve">
+    <value>${Name} kaynağa dönüştürülüyor</value>
+  </data>
   <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
     <value>${Path} içinde .NET derlemesi bulunamadı.</value>
   </data>
@@ -5315,6 +5318,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFXCompiler, WixNetFxExtension<
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
     <value>Bu yığın çerçevesi için kaynak kod yok. Burada kaynak koda dönüştürülmüş kodu görmek için "Decompiled symbols" uzantısını etkinleştirin.</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
+    <value>Bu yığın çerçevesinin kodu gösterilemiyor: modülü kaynağa dönüştürülemedi. Nedeni Çıktı panelinde, "${Category}" altında yazar.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.ExternalMethods" xml:space="preserve">
     <value>[Dış Yöntemler]</value>

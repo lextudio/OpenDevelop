@@ -120,6 +120,9 @@
   <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
     <value>Megnyitandó szerelvények:</value>
   </data>
+  <data name="AssemblyProjects.Decompiling" xml:space="preserve">
+    <value>${Name} visszafejtése</value>
+  </data>
   <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
     <value>Nem található .NET-szerelvény itt: ${Path}.</value>
   </data>
@@ -3176,6 +3179,9 @@ Válassza a 'Beállítások-&gt;Látványstílus' menüpontot és változtasson 
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
     <value>Ehhez a veremkerethez nincs forráskód. A visszafejtett kód megtekintéséhez engedélyezze a „Decompiled symbols” bővítményt.</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
+    <value>A veremkeret kódja nem jeleníthető meg: a modulját nem sikerült visszafejteni. Az ok a Kimenet panelen, a(z) „${Category}” alatt olvasható.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.FunctionSwitch" xml:space="preserve">
     <value>Funkció váltás</value>

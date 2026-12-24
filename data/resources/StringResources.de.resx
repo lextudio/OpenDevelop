@@ -120,6 +120,9 @@
   <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
     <value>Zu öffnende Assemblys:</value>
   </data>
+  <data name="AssemblyProjects.Decompiling" xml:space="preserve">
+    <value>${Name} wird dekompiliert</value>
+  </data>
   <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
     <value>In ${Path} wurde keine .NET-Assembly gefunden.</value>
   </data>
@@ -5295,6 +5298,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
     <value>Für diesen Stapelrahmen gibt es keinen Quellcode. Um hier dekompilierten Code zu sehen, aktivieren Sie die Erweiterung „Decompiled symbols“.</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
+    <value>Der Code dieses Stapelrahmens kann nicht angezeigt werden: Sein Modul konnte nicht dekompiliert werden. Der Grund steht im Fenster „Ausgabe“ unter „${Category}“.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.ExternalMethods" xml:space="preserve">
     <value>[Externe Methoden]</value>

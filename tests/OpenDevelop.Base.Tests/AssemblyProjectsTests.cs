@@ -101,6 +101,25 @@ namespace OpenDevelop.Base.Tests
 		}
 
 		[Fact]
+		public void OpenAssembliesAreRememberedUntilTheyAreClosed()
+		{
+			var properties = new ICSharpCode.Core.Properties();
+			new RememberedAssemblies(properties).Save(["/a.dll", "/b.dll", "/c.dll"]);
+
+			var next = new RememberedAssemblies(properties);
+			Assert.Equal(["/a.dll", "/b.dll", "/c.dll"], next.Restore());
+			// The IDE can end, or the user open another one, while they are opened again.
+			next.Done("/a.dll", ["/a.dll"]);
+			next.Save(["/a.dll", "/d.dll"]);
+			Assert.Equal(["/a.dll", "/d.dll", "/b.dll", "/c.dll"], new RememberedAssemblies(properties).Restore());
+			// One is gone, one is opened, one is closed.
+			next.Done("/b.dll", ["/a.dll", "/d.dll"]);
+			next.Done("/c.dll", ["/a.dll", "/d.dll", "/c.dll"]);
+			next.Save(["/d.dll", "/c.dll"]);
+			Assert.Equal(["/d.dll", "/c.dll"], new RememberedAssemblies(properties).Restore());
+		}
+
+		[Fact]
 		public async Task AnInterruptedRunIsContinued()
 		{
 			var cache = new DecompiledCache(root);

@@ -208,8 +208,8 @@ public sealed class DecompiledSymbolProviderTests : IDisposable
 		int stops = 0;
 		var messages = new List<string>();
 		var progress = new SynchronousProgress(messages.Add);
-		var provider = new DecompiledSymbolProvider(cacheRoot, () => choices, (text, stop) => {
-			Assert.Equal("Decompiling System.Linq.dll", text);
+		var provider = new DecompiledSymbolProvider(cacheRoot, () => choices, (module, stop) => {
+			Assert.Equal("System.Linq.dll", module);
 			if (++stops <= 4)
 				stop.Cancel();
 			return Task.FromResult<ICSharpCode.SharpDevelop.IProgressMonitor?>(null);

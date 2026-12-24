@@ -120,6 +120,9 @@
   <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
     <value>Открываемые сборки:</value>
   </data>
+  <data name="AssemblyProjects.Decompiling" xml:space="preserve">
+    <value>Декомпиляция: ${Name}</value>
+  </data>
   <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
     <value>В ${Path} не найдено ни одной сборки .NET.</value>
   </data>
@@ -5336,6 +5339,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
     <value>Для этого кадра стека нет исходного кода. Чтобы видеть здесь декомпилированный код, включите расширение «Decompiled symbols».</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
+    <value>Не удаётся показать код этого кадра стека: его модуль не удалось декомпилировать. Причина указана на панели «Вывод» в разделе «${Category}».</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.ExternalMethods" xml:space="preserve">
     <value>[Внешние методы]</value>

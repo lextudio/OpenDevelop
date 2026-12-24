@@ -120,6 +120,9 @@
   <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
     <value>Assemblagens a abrir:</value>
   </data>
+  <data name="AssemblyProjects.Decompiling" xml:space="preserve">
+    <value>A descompilar ${Name}</value>
+  </data>
   <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
     <value>Não foi encontrada nenhuma assemblagem .NET em ${Path}.</value>
   </data>
@@ -3799,6 +3802,9 @@ Vá a 'Opções -&gt; Estilo Visual' e altere o ambiente de linguagem actual.</v
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
     <value>Não existe código-fonte para esta moldura da pilha. Para ver aqui código descompilado, ative a extensão "Decompiled symbols".</value>
+  </data>
+  <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
+    <value>Não é possível mostrar o código desta moldura da pilha: não foi possível descompilar o módulo. O motivo está no painel Saída, em "${Category}".</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.ExternalMethods" xml:space="preserve">
     <value>[Métodos Externos]</value>
