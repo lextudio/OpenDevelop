@@ -117,6 +117,24 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="AssemblyProjects.OpenModule" xml:space="preserve">
+    <value>Apri codice decompilato</value>
+  </data>
+  <data name="AssemblyProjects.ShowIL" xml:space="preserve">
+    <value>Mostra IL</value>
+  </data>
+  <data name="AssemblyProjects.SaveProject" xml:space="preserve">
+    <value>Salva come progetto C#...</value>
+  </data>
+  <data name="AssemblyProjects.SavedProject" xml:space="preserve">
+    <value>Il progetto è stato salvato: ${Path}</value>
+  </data>
+  <data name="AssemblyProjects.SavedProjectErrors" xml:space="preserve">
+    <value>Elementi non decompilati: ${Count}. L’errore è riportato al loro posto nel codice.</value>
+  </data>
+  <data name="AssemblyProjects.FolderNotEmpty" xml:space="preserve">
+    <value>La cartella non è vuota: ${Path}</value>
+  </data>
   <data name="_Internal.Bogus.Translation.Test1" xml:space="preserve">
     <value>Questa risorsa non viene utilizzata. Il suo scopo è di testare il database di traduzione ed ha
 una riga a capo</value>

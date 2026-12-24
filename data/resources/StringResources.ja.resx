@@ -117,6 +117,24 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="AssemblyProjects.OpenModule" xml:space="preserve">
+    <value>逆コンパイルされたコードを開く</value>
+  </data>
+  <data name="AssemblyProjects.ShowIL" xml:space="preserve">
+    <value>IL を表示</value>
+  </data>
+  <data name="AssemblyProjects.SaveProject" xml:space="preserve">
+    <value>C# プロジェクトとして保存...</value>
+  </data>
+  <data name="AssemblyProjects.SavedProject" xml:space="preserve">
+    <value>プロジェクトを保存しました: ${Path}</value>
+  </data>
+  <data name="AssemblyProjects.SavedProjectErrors" xml:space="preserve">
+    <value>逆コンパイルできなかった項目: ${Count}。エラーはコード内の該当箇所に記載されています。</value>
+  </data>
+  <data name="AssemblyProjects.FolderNotEmpty" xml:space="preserve">
+    <value>フォルダーが空ではありません: ${Path}</value>
+  </data>
   <data name="_Internal.Bogus.Translation.Test1" xml:space="preserve">
     <value>このリソースは使われません。改行\nのテスト目的です。（この日本語翻訳について要望などありましたらSharpDevelop-jpまでお願いします）</value>
   </data>

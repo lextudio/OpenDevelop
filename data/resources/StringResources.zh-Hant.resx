@@ -117,6 +117,24 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="AssemblyProjects.OpenModule" xml:space="preserve">
+    <value>開啟反編譯程式碼</value>
+  </data>
+  <data name="AssemblyProjects.ShowIL" xml:space="preserve">
+    <value>顯示 IL</value>
+  </data>
+  <data name="AssemblyProjects.SaveProject" xml:space="preserve">
+    <value>另存為 C# 專案...</value>
+  </data>
+  <data name="AssemblyProjects.SavedProject" xml:space="preserve">
+    <value>專案已儲存:${Path}</value>
+  </data>
+  <data name="AssemblyProjects.SavedProjectErrors" xml:space="preserve">
+    <value>無法反編譯的內容:${Count} 處。程式碼中相應位置寫有錯誤訊息。</value>
+  </data>
+  <data name="AssemblyProjects.FolderNotEmpty" xml:space="preserve">
+    <value>資料夾不是空的:${Path}</value>
+  </data>
   <data name="_Internal.Bogus.Translation.Test1" xml:space="preserve">
     <value>該資源不被使用。它僅僅用來測試翻譯資料庫。</value>
   </data>

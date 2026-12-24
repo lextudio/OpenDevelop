@@ -117,6 +117,24 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="AssemblyProjects.OpenModule" xml:space="preserve">
+    <value>Ouvrir le code décompilé</value>
+  </data>
+  <data name="AssemblyProjects.ShowIL" xml:space="preserve">
+    <value>Afficher l’IL</value>
+  </data>
+  <data name="AssemblyProjects.SaveProject" xml:space="preserve">
+    <value>Enregistrer en tant que projet C#...</value>
+  </data>
+  <data name="AssemblyProjects.SavedProject" xml:space="preserve">
+    <value>Le projet a été enregistré : ${Path}</value>
+  </data>
+  <data name="AssemblyProjects.SavedProjectErrors" xml:space="preserve">
+    <value>Éléments impossibles à décompiler : ${Count}. L’erreur figure à leur place dans le code.</value>
+  </data>
+  <data name="AssemblyProjects.FolderNotEmpty" xml:space="preserve">
+    <value>Le dossier n’est pas vide : ${Path}</value>
+  </data>
   <data name="_Internal.Bogus.Translation.Test1" xml:space="preserve">
     <value>Cette ressource n'est pas utilisée. Son but est de tester la base de données de traduction.</value>
   </data>

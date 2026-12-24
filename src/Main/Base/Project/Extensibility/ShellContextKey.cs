@@ -23,7 +23,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 	/// </summary>
 	static class ShellContextKey
 	{
-		/// <summary>What the active document is: <c>dirty</c>, <c>untitled</c>, <c>viewonly</c>; <c>clean</c> when none applies. Empty without a document.</summary>
+		/// <summary>What the active document is: <c>dirty</c>, <c>untitled</c>, <c>viewonly</c>, <c>decompiled</c>; <c>clean</c> when none applies. Empty without a document.</summary>
 		public static ClientContextKey ActiveDocumentState => new("OpenDevelop.ActiveDocumentState");
 
 		/// <summary>Whether any open document has unsaved changes: <c>true</c> or <c>false</c>.</summary>
@@ -156,6 +156,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				states.Add("untitled");
 			if (window.ActiveViewContent is { IsViewOnly: true })
 				states.Add("viewonly");
+			if (ICSharpCode.SharpDevelop.Gui.DecompiledDocument.Find(window.ActiveViewContent?.PrimaryFileName) != null)
+				states.Add("decompiled");
 			return states.Count == 0 ? "clean" : string.Join(";", states);
 		}
 

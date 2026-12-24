@@ -117,6 +117,24 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="AssemblyProjects.OpenModule" xml:space="preserve">
+    <value>Open Decompiled Code</value>
+  </data>
+  <data name="AssemblyProjects.ShowIL" xml:space="preserve">
+    <value>Show IL</value>
+  </data>
+  <data name="AssemblyProjects.SaveProject" xml:space="preserve">
+    <value>Save as C# Project...</value>
+  </data>
+  <data name="AssemblyProjects.SavedProject" xml:space="preserve">
+    <value>The project was saved: ${Path}</value>
+  </data>
+  <data name="AssemblyProjects.SavedProjectErrors" xml:space="preserve">
+    <value>What could not be decompiled: ${Count}. The error stands in the code in its place.</value>
+  </data>
+  <data name="AssemblyProjects.FolderNotEmpty" xml:space="preserve">
+    <value>The folder is not empty: ${Path}</value>
+  </data>
   <data name="AddInManager.About" xml:space="preserve">
     <value>About</value>
   </data>

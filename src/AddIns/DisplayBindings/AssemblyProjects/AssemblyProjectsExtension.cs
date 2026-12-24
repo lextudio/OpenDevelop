@@ -8,6 +8,7 @@ using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Workbench;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
+using OpenDevelop.Extensibility.Documents;
 
 namespace OpenDevelop.AssemblyProjects
 {
@@ -22,6 +23,13 @@ namespace OpenDevelop.AssemblyProjects
 				"Opens a .NET assembly as a read-only project with one C# file per type (experimental)."),
 			RequiresInProcessHosting = true,
 		};
+
+		[Contribution]
+		public static FileType Assemblies { get; } = new("OpenDevelop.Assemblies", ".NET assemblies", ".dll", ".exe", ".winmd");
+
+		/// <summary>Code of a stack frame, and Go To Definition of a symbol, when there is no source.</summary>
+		[Contribution]
+		public static HostContribution CodeNavigator { get; } = HostContribution.Service(typeof(DecompiledCodeNavigator), HostService.DecompiledSourceNavigator);
 
 #pragma warning disable OD0001 // Not an editor: the assembly opens in the Projects pad.
 		[Contribution]

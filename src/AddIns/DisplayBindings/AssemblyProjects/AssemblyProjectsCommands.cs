@@ -1,0 +1,45 @@
+#nullable enable
+using System.Threading;
+using System.Threading.Tasks;
+using OpenDevelop.Extensibility;
+using OpenDevelop.Extensibility.Commands;
+using OpenDevelop.Extensibility.Shell;
+
+namespace OpenDevelop.AssemblyProjects
+{
+	/// <summary>File &gt; Open &gt; Assembly.</summary>
+	[Contribution]
+	public sealed class OpenAssemblyCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:File.Open.Assembly}") {
+			Placements = [CommandPlacement.KnownPlacements.FileOpenMenu],
+			InsertAfter = "Project",
+		};
+
+		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		{
+			string? path = await Extensibility.Shell().ShowOpenFileDialogAsync(new FileDialogOptions {
+				Filters = new DialogFilters(new DialogFilter(".NET assemblies", ".dll", ".exe", ".winmd"), new DialogFilter("All files", "*")),
+			}, cancellationToken);
+			if (path != null)
+				await Extensibility.Documents().OpenDocumentAsync(path, cancellationToken);
+		}
+	}
+
+	/// <summary>Opens the selected module of the debugger's Modules window.</summary>
+	[Contribution]
+	public sealed class OpenLoadedModuleCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:AssemblyProjects.OpenModule}") {
+			Placements = [CommandPlacement.KnownPlacements.DebuggerModuleContextMenu],
+			Icon = "Assembly",
+		};
+
+		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		{
+			string? path = await context.GetSelectedPathAsync(cancellationToken).ConfigureAwait(false);
+			if (!string.IsNullOrEmpty(path) && OpenAssemblies.IsAssembly(path))
+				await OpenAssemblies.OpenAsync(path).ConfigureAwait(false);
+		}
+	}
+}
