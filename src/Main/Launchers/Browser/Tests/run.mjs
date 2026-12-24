@@ -37,6 +37,34 @@ const tests = {
 		await says('no graphics adapter', `GPUAdapter.prototype.requestDevice = async () => { throw new Error('refused'); };`);
 	},
 
+	async 'asks before it starts where nothing drawn can be seen'() {
+		const click = () => browser.evaluate(`document.querySelector('#loading button').click()`);
+		const countDownloads = () => browser.evaluate(`performance.getEntriesByType('resource').filter(entry => /\\.tar$|\\/parts\\//.test(entry.name)).length`);
+		// The page cannot read its pixel, the worker can. Patience ends while the question stands there.
+		const empty = `globalThis.startPatience = 3;
+			const read = OffscreenCanvasRenderingContext2D.prototype.getImageData;
+			OffscreenCanvasRenderingContext2D.prototype.getImageData = (...values) => new ImageData(values[2], values[3]);`;
+		for (const [language, text] of [['zh-CN', '无法显示'], ['zh-TW', '無法顯示'], ['en', 'does not show what OpenDevelop draws']])
+			await withPageScript(empty + speaks(language), async () => {
+				await browser.open(`${address}?test=1`);
+				await startSays('failed', text);
+			});
+		expect(await browser.evaluate(`document.querySelector('#loading button').textContent`), 'Start anyway');
+		await sleep(5000);
+		await startSays('failed', 'does not show what OpenDevelop draws', 1);
+		expect(await countDownloads(), 0);
+		expect(countTries(), 0);
+		await click();
+		await started();
+
+		// Nor does a worker that cannot draw keep silent, but one that never answers does not stop the start.
+		await withPageScript(answerOfTheCheck('false') + speaks('en'), async () => {
+			await browser.open(`${address}?test=1`);
+			await startSays('failed', 'does not show what OpenDevelop draws', 60); // The page before is still busy with its start.
+		});
+		await withPageScript(answerOfTheCheck('null'), start);
+	},
+
 	async 'says when a download fails, after one more try, and keeps the files'() {
 		await start();
 		await changeQuestion();
@@ -828,6 +856,13 @@ async function withPageScript(script, work) {
 		await browser.call('Page.removeScriptToEvaluateOnNewDocument', { identifier });
 	}
 }
+
+/** The worker of drawing-check.js says `answer`, or nothing when that is null. */
+const answerOfTheCheck = answer => `globalThis.Worker = class extends Worker {
+	constructor(url, options) {
+		super(options?.name === 'drawing check' ? URL.createObjectURL(new Blob([${answer} === null ? '' : 'postMessage(${answer})'], { type: 'text/javascript' })) : url, options);
+	}
+};`;
 
 const speaks = language => `Object.defineProperty(navigator, 'languages', { value: ['${language}'] });`;
 

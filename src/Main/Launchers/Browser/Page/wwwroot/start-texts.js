@@ -20,6 +20,8 @@ const english = {
 	waiting: 'This browser cannot run OpenDevelop, because WebAssembly cannot wait in it (JSPI). Use a current Chrome or Edge on a computer.',
 	memory: 'OpenDevelop was opened without the shared memory that it needs. Open it in a tab of its own, not inside another page.',
 	adapter: 'The browser gives OpenDevelop no graphics adapter. Turn on graphics acceleration in the browser\'s settings and restart the browser, or update the graphics driver.',
+	drawing: 'This browser does not show what OpenDevelop draws. Turn on graphics acceleration in the browser\'s settings and restart the browser, or update the graphics driver. If you start anyway, the page may stay empty.',
+	anyway: 'Start anyway',
 };
 
 const simplified = {
@@ -42,6 +44,8 @@ const simplified = {
 	waiting: '此浏览器无法运行 OpenDevelop，因为它的 WebAssembly 不支持等待（JSPI）。请在电脑上使用新版 Chrome 或 Edge。',
 	memory: 'OpenDevelop 打开时没有获得所需的共享内存。请在单独的标签页中打开，不要嵌入其他网页。',
 	adapter: '浏览器没有为 OpenDevelop 提供图形适配器。请在浏览器设置中开启图形加速并重启浏览器，或者更新显卡驱动程序。',
+	drawing: '此浏览器无法显示 OpenDevelop 绘制的内容。请在浏览器设置中开启图形加速并重启浏览器，或者更新显卡驱动程序。如果仍要启动，页面可能一直是空白的。',
+	anyway: '仍要启动',
 };
 
 const traditional = {
@@ -64,6 +68,8 @@ const traditional = {
 	waiting: '此瀏覽器無法執行 OpenDevelop，因為它的 WebAssembly 不支援等待（JSPI）。請在電腦上使用新版 Chrome 或 Edge。',
 	memory: 'OpenDevelop 開啟時沒有取得所需的共用記憶體。請在單獨的分頁中開啟，不要嵌入其他網頁。',
 	adapter: '瀏覽器沒有為 OpenDevelop 提供圖形介面卡。請在瀏覽器設定中開啟圖形加速並重新啟動瀏覽器，或者更新顯示卡驅動程式。',
+	drawing: '此瀏覽器無法顯示 OpenDevelop 繪製的內容。請在瀏覽器設定中開啟圖形加速並重新啟動瀏覽器，或者更新顯示卡驅動程式。如果仍要啟動，頁面可能一直是空白的。',
+	anyway: '仍要啟動',
 };
 
 function choose() {

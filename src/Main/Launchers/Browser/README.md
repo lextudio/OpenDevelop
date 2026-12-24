@@ -119,7 +119,9 @@ The server has to send `Cross-Origin-Opener-Policy: same-origin` and `Cross-Orig
 the SDK's memory with its workers.
 
 Before it downloads the archives, the page checks what it needs (`requirements.js`): a screen larger than a phone's, WebGPU with an adapter, JSPI and shared
-memory. When something is missing, it says so in one sentence and stops.
+memory. When something is missing, it says so in one sentence and stops. Then it draws a pixel with WebGPU and reads it back, in the page and in a worker
+(`drawing-check.js`): a browser on a computer without a working graphics driver may draw without showing anything. As the check may be wrong, the button
+`Start anyway` goes on.
 
 Until the first frame, `start-progress.js` shows the step that runs: `page`, `checks`, `ide`, `files`, `runtime`, `start`; the console has them with their
 times. The start has failed when a download gives up or an error ends it, and stands still when nothing moves for 60 seconds, however long it takes in all.

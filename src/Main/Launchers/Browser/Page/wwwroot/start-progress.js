@@ -9,23 +9,19 @@ const PatienceInSeconds = globalThis.startPatience ?? 60;
 const SecondsWithoutClock = 10, SecondsAfterAnError = 15, LongPauseInSeconds = 2;
 
 const element = document.getElementById('loading'), text = element.querySelector('p'), button = element.querySelector('button');
-const begin = performance.now();
+let begin = performance.now();
 let current = 'page', amount = '', tryAgain = () => location.reload();
 /** Seconds in which this page could have shown something, but nothing came. */
 let quiet = 0;
 let lastTick = begin, shown = '', lastError = null, secondsSinceError = 0;
-let isOver = false;
+let isOver = false, isAsking = false;
 
 clearTimeout(globalThis.startTimer);
 if (globalThis.isScriptMissing)
 	throw new Error('A script of the page is missing'); // index.html has said so.
 element.lang = language;
 element.classList.remove('failed'); // index.html may have lost patience.
-button.textContent = texts.again;
-button.onclick = () => {
-	stop();
-	tryAgain();
-};
+offerNewTry();
 const timer = setInterval(tick, 250);
 show();
 addEventListener('error', e => noteError(e.error ?? e.message));
@@ -54,6 +50,23 @@ export const progress = {
 		button.hidden = true;
 	},
 
+	/** Waits until the user presses the button. */
+	async ask(question, answer) {
+		console.warn('[page] ' + question);
+		const asked = performance.now();
+		isAsking = true;
+		element.classList.remove('slow');
+		element.classList.add('failed');
+		text.innerText = shown = question;
+		button.textContent = answer;
+		await new Promise(done => button.onclick = done);
+		element.classList.remove('failed');
+		offerNewTry();
+		begin += performance.now() - asked;
+		[quiet, lastTick, isAsking] = [0, performance.now(), false];
+		show();
+	},
+
 	failed(error) {
 		if (isOver)
 			return;
@@ -63,6 +76,14 @@ export const progress = {
 			end(isDownload ? texts.notDownloaded : texts.notStarted, String(error?.message ?? error));
 	},
 };
+
+function offerNewTry() {
+	button.textContent = texts.again;
+	button.onclick = () => {
+		stop();
+		tryAgain();
+	};
+}
 
 /** Until .NET runs, an error is the end of start.js. Later it may not matter: the start has failed only if nothing follows. */
 function noteError(error) {
@@ -80,6 +101,8 @@ function tick() {
 		sessionStorage.removeItem(TriedKey);
 		return;
 	}
+	if (isAsking)
+		return;
 	const now = performance.now();
 	let seconds = (now - lastTick) / 1000;
 	lastTick = now;

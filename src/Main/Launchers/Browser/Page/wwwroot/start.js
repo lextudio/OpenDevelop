@@ -9,8 +9,10 @@ import { folders } from './folders.js';
 import { csharpService } from './csharp-service.js';
 import { designer } from './designer.js';
 import { testActions } from './test-actions.js';
-import { sessionToRestore, startOver, watchRuntime } from './release.js';
+import { isRestart, sessionToRestore, startOver, watchRuntime } from './release.js';
 import { missingRequirement } from './requirements.js';
+import { isDrawingVisible } from './drawing-check.js';
+import { texts } from './start-texts.js';
 import { progress } from './start-progress.js';
 
 const option = name => new URLSearchParams(location.search).get(name) ?? '';
@@ -22,6 +24,12 @@ const missing = await missingRequirement();
 if (missing) {
 	progress.unsupported(missing);
 	throw new Error(missing); // Nothing is downloaded.
+}
+// The check may be wrong, so the user decides. When the IDE has to start again by itself, the answer still holds.
+const AnywayKey = 'opendevelop-start-anyway';
+if (!(isRestart && sessionStorage.getItem(AnywayKey)) && !await isDrawingVisible()) {
+	await progress.ask(texts.drawing, texts.anyway);
+	sessionStorage.setItem(AnywayKey, 'yes');
 }
 
 progress.step('ide');

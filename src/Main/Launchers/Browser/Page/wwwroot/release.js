@@ -11,6 +11,8 @@ const HourInMilliseconds = 3600000, ShortTime = 180000;
 let hasEnded = false;
 const reasonOfStart = sessionStorage.getItem(RestartKey);
 sessionStorage.removeItem(RestartKey);
+/** Nobody has asked for this start. */
+export const isRestart = !!reasonOfStart;
 
 /** For BrowserStartup.cs. A second tab leaves alone what the first one has open. */
 export function sessionToRestore() {
