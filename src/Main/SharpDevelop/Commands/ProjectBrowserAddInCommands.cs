@@ -264,7 +264,9 @@ internal sealed class DeleteProjectBrowserItemCommand : ProjectBrowserCommandBas
 internal sealed class RemoveFromProjectProjectBrowserCommand : ProjectBrowserCommandBase
 {
     public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.RemoveFromProject}") {
-        Placements = [ShellPlacements.ProjectBrowserContextMenuCommonEdit.WithInsertPosition(insertAfter: "EditItems").WithPriority(1020)],
+        // A file of the Folder View belongs to no project.
+        Placements = [ShellPlacements.ProjectBrowserContextMenuCommonEdit.WithInsertPosition(insertAfter: "EditItems").WithPriority(1020)
+            .WithVisibleWhen(ShellContextKey.Has(ShellContextKey.OwnerState, "RemovableFromSolution"))],
         ItemId = "RemoveFromProject",
     };
 

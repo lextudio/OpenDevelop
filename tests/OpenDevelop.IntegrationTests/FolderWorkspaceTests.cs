@@ -145,6 +145,55 @@ public sealed class FolderWorkspaceTests : IAsyncDisposable
         }
     }
 
+    /// <summary>A file's menu in the Folder View renames and deletes the file, and offers nothing that needs a project.</summary>
+    [Fact]
+    public async Task FolderView_RenamesAndDeletesAFile()
+    {
+        string folder = Path.Combine(root, "edited-app");
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, "package.json"), "{}");
+        string file = Path.Combine(folder, "first.js"), renamed = Path.Combine(folder, "second.js");
+        File.WriteAllText(file, "console.log(1);\n");
+        await OpenFolder(folder);
+
+        var menu = await app.InvokeAsync("od.project-browser.context-menu", "WorkspaceFile", "first.js");
+        Assert.True(menu.GetProperty("success").GetBoolean(), menu.ToString());
+        var ids = menu.GetProperty("items").EnumerateArray()
+            .Select(item => item.TryGetProperty("id", out var id) ? id.GetString() : null).ToArray();
+        Assert.Contains("Rename", ids);
+        Assert.Contains("Delete", ids);
+        Assert.DoesNotContain("RemoveFromProject", ids);
+
+        await Queue("input", "second.js");
+        await Click("Rename", "first.js");
+        Assert.True(await WaitUntil(() => Task.FromResult(File.Exists(renamed) && !File.Exists(file))), "Rename did not rename the file.");
+
+        // The first deletion of a user asks where deleted files go (1: nowhere), the later ones only whether to delete.
+        await Queue("button", "1");
+        await Queue("question", "yes");
+        await Click("Delete", "second.js");
+        Assert.True(await WaitUntil(() => Task.FromResult(!File.Exists(renamed))), "Delete did not delete the file.");
+        Assert.True(File.Exists(Path.Combine(folder, "package.json")));
+
+        async Task Click(string id, string name)
+        {
+            JsonElement clicked = default;
+            Assert.True(await WaitUntil(async () => {
+                clicked = await app.InvokeAsync("od.project-browser.invoke-context-menu", "WorkspaceFile", id, name);
+                return clicked.GetProperty("started").GetBoolean();
+            }), clicked.ToString());
+        }
+
+        static async Task<bool> WaitUntil(Func<Task<bool>> condition)
+        {
+            for (var deadline = DateTime.UtcNow.AddSeconds(20); DateTime.UtcNow < deadline; await Task.Delay(250, TestContext.Current.CancellationToken)) {
+                if (await condition())
+                    return true;
+            }
+            return false;
+        }
+    }
+
     /// <summary>
     /// A folder with a package.json and no project file gets a .nodeproj from Switch Views, opens as that project, and is
     /// one switch away from its Folder View again.

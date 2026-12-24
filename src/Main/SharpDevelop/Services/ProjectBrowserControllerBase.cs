@@ -578,7 +578,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             return;
         }
 
-        if (target is null || IsVirtualProjectFile(target) || (!target.IsFileLike && target.Kind != ProjectBrowserNodeKind.Folder))
+        if (target is null || !IsFileOrFolderOnDisk(target))
         {
             return;
         }
@@ -613,7 +613,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
         }
 
         var isDirectory = target.Kind == ProjectBrowserNodeKind.Folder;
-        if (IsVirtualProjectFile(target) || (!target.IsFileLike && !isDirectory))
+        if (!IsFileOrFolderOnDisk(target))
         {
             return;
         }
@@ -1441,6 +1441,13 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
                 Thread.Sleep(100);
             }
         }
+    }
+
+    /// <summary>What Rename and Delete work on: a project's file or folder, or a file of the Folder View.</summary>
+    private static bool IsFileOrFolderOnDisk(ProjectBrowserNodeContext node)
+    {
+        return !IsVirtualProjectFile(node)
+            && (node.IsFileLike || node.Kind is ProjectBrowserNodeKind.Folder or ProjectBrowserNodeKind.WorkspaceFile);
     }
 
     private static bool IsVirtualProjectFile(ProjectBrowserNodeContext node)
