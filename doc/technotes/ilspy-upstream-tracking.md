@@ -1,7 +1,10 @@
 # ILSpy upstream tracking
 
-What we did, or decided not to do, with every change ILSpy made to its user interface after we took our copy. Read this
-before porting anything, so that nothing is looked at twice, and update it in the commit that ports or rejects something.
+**Closed on 2026-12-24.** The interface of ILSpy is not followed any more, only its engine packages. A new decompiler add-in of
+our own will replace ILSpyAddIn, and the old one gets no new work until then. The tables stay as a source of ideas for the new
+add-in: "open" now means "not in the old add-in", not "planned for it".
+
+What we did, or decided not to do, with every change ILSpy made to its user interface after we took our copy.
 
 `ilspy.md` explains how the add-in works, and `upstreams.md` how we follow all our upstreams; this file only records what came from
 ILSpy.
@@ -13,7 +16,7 @@ ILSpy.
 | Our copy of the WPF interface (`src/AddIns/DisplayBindings/ILSpyAddIn/ILSpy/`) | upstream `b72999543^`, the last commit before the WPF interface was removed (2026-05-23), plus two dialogs ported by the lextudio fork (`e063faccd0`), taken in with `f3a7a412f0` |
 | Engine (`ICSharpCode.Decompiler`, `ICSharpCode.ILSpyX`) | NuGet 11.3.0.10298, pinned in `Directory.Packages.props` |
 | Interface changes looked at up to | **tag v11.3, `fd0a28d0f` (2026-12-12)** |
-| Next range to look at | `fd0a28d0f..master`, see "After 11.3" |
+| Next range to look at | none; "After 11.3" is what was seen of it |
 
 Upstream's interface is Avalonia now, so nothing can be merged: a change is ported by hand, or done the IDE's own way.
 There are about 850 interface commits in the range. Most of them only build again in Avalonia what the WPF version already

@@ -18,7 +18,7 @@ Numbers as of 2026-12-24. "Ahead" are our own commits, "behind" upstream's that 
 | Graphics engine | wieslawsoltes/ProGPU `main` | lextudio/ProGPU `openavalon` | 3f5170ddb, 2026-12-13 | 34 / 45 | the same |
 | Printing | wieslawsoltes/PrintingTools `main` | lextudio/PrintingTools `openavalon` | c96de6e42, 2026-03-10 | 28 / 0 | the same |
 | Decompiler, engine | icsharpcode/ILSpy releases | none | 11.3.0.10298 | newest | `ICSharpCode.Decompiler`, `ICSharpCode.ILSpyX` from nuget.org |
-| Decompiler, views | icsharpcode/ILSpy `ILSpy/` | a copy in `src/AddIns/DisplayBindings/ILSpyAddIn` | b72999543^, 2026-05-23, the last WPF state | read up to v11.3, ported by hand, see below | source |
+| Decompiler, views | icsharpcode/ILSpy `ILSpy/` | a copy in `src/AddIns/DisplayBindings/ILSpyAddIn` | b72999543^, 2026-05-23, the last WPF state | not followed any more, see below | source |
 | Memory dumps | microsoft/clrmd `main` | lextudio/clrmd `opendevelop` | d325a5c87, 2026-11-19 | 3 / 0 | `LeXtudio.Diagnostics.Runtime` |
 | Terminal | jkelin/libghostty-net `master`; Ghostty's own libghostty-vt 1.1.0 | lextudio/libghostty-net `master` | 7c3149c09, 2026-08-02 | 13 / 0 | `LibGhostty.Net` 1.1.1 |
 | F# language server | ionide/FsAutoComplete `main` | lextudio/FsAutoComplete `opendevelop` | f47e54f06, v0.88.3, 2026-12-18 | 3 / 8 | `LeXtudio.FsAutoComplete` |
@@ -44,7 +44,7 @@ Not followed: SharpDevelop and MonoDevelop, where much of the source comes from,
 | Upstream | Rule |
 |---|---|
 | Stride | Every release, previews included. Never upgrade a user's game without asking, whatever version we are on. |
-| ILSpy | Engine: every stable release. Views: the changes of each release are read and ported where they make sense in an IDE. |
+| ILSpy | Engine: every stable release. Views: not followed since 2026-12-24. |
 | sharpdbg, FsAutoComplete, clrmd | Rebase onto upstream's main branch when it brings something we use, before our own next publish. |
 | LibreWPF, LibreWinForms, ProGPU | Decided in the openavalon repository; its `AGENTS.md` names the patches and their fate. |
 | Toolkit for WPF | Not beyond the last version under the Ms-PL. Upstream now has a licence for non-commercial use only. |
@@ -86,12 +86,13 @@ patches) and AvalonDock (its two lines).
 - Upstream removed its WPF views on 2026-05-23 (`b72999543`), before 11.0, and has Avalonia only, so there is nothing to rebase. Our copy was
   taken into the repository in `f3a7a412f0` from lextudio/ILSpy `dbc380d51`. That branch stands on 11.0 (`cdeae656f`), but its views are the
   WPF ones from before the removal, with two dialogs of 11.0 ported (Open from process, Set target framework).
-- **Read up to tag v11.3, `fd0a28d0f` (2026-12-12).** The next release needs only the commits after it.
+- **The views are not followed any more** (decided on 2026-12-24), only the engine packages. A new decompiler add-in of our own, which opens an
+  assembly as a project, will replace ILSpyAddIn. Until then the old one stays in the product, without new work.
+- The upstream interface was read up to tag v11.3, `fd0a28d0f` (2026-12-12), before that decision.
 - [ilspy-upstream-tracking.md](ilspy-upstream-tracking.md) has the tables: each fix and feature with its upstream commit, whether we have it, and
-  why something is left out. It also says how to continue. Read it before porting anything, and update it in the same commit.
-- Nothing of 11.0 to 11.3 is ported yet apart from the two dialogs. Open: about 20 defects our copy shares with the old WPF version or has of its
-  own; to take or adapt: documentation and PDB files beside an assembly inside a package, opening packages from a NuGet feed, comparing two
-  assemblies. Left out: the breadcrumb and search bar, upstream's bookmarks pane, the search in its options.
+  why something is left out. It stays as a source of ideas for the new add-in.
+- Ported of 11.0 to 11.3: the two dialogs, and three fixes against hostile assemblies and packages (names of exported projects, names of extracted
+  files, links). Their rules hold for the new add-in too.
 - Ours has what upstream does not: breakpoints and stepping in decompiled code
   ([decompiled-debugging.md](decompiled-debugging.md)).
 - Security, from the notes of 11.3: do not decompile an assembly that may be malicious as a whole project on Windows, and do
@@ -99,7 +100,7 @@ patches) and AvalonDock (its two lines).
 
 ## Next steps, by distance
 
-1. Stride to 4.5.12-beta, and ILSpy's views to 11.3: decided on 2026-12-24, in progress.
+1. Stride to 4.5.12-beta: decided on 2026-12-24, in progress.
 2. AvalonDock: 93 commits behind, and upstream has released 5.1.0 since our base.
 3. ProGPU (45) and LibreWPF (117), which carries the changes of dotnet/wpf since July.
 4. LibreWinForms: level with its direct upstream, but 1028 commits behind dotnet/winforms.
@@ -111,3 +112,4 @@ patches) and AvalonDock (its two lines).
 |---|---|---|---|
 | 2026-12-24 | all | | First measurement; this note. |
 | 2026-12-24 | ILSpy, views | 2026-05-23 to 11.3 | The interface commits gone through and sorted; what concerns us is listed, nothing ported yet. |
+| 2026-12-24 | ILSpy, views | 11.3 | Three security fixes ported, then stopped: the views are not followed any more, only the engine. |
