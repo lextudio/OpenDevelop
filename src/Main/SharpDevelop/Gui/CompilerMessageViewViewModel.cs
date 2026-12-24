@@ -90,7 +90,8 @@ internal sealed class CompilerMessageViewViewModel : ToolPaneModel, IOutputPad, 
         var displayCategory = displayName == "Restore"
             ? "${res:MainWindow.Windows.OutputWindow.RestoreCategory}"
             : displayName;
-        var newcat = new MessageViewCategory(displayName, displayCategory) { IsBackground = displayName == "Restore" };
+        // "WinForms" is the log of that designer's host; the other designers write through DesignerOutput.
+        var newcat = new MessageViewCategory(displayName, displayCategory) { IsBackground = displayName is "Restore" or "WinForms" };
         AddCategory(newcat);
         return newcat;
     }

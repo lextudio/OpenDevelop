@@ -113,15 +113,16 @@ public sealed class WorkbenchTests
     }
 
     // The restore that starts by itself after a solution was opened may end while the user debugs or reads the build's output:
-    // each of its lines selected its own category in the Output pad.
+    // each of its lines selected its own category in the Output pad. The host of a designer writes its log in the same way.
     [Fact]
-    public async Task OutputPad_KeepsWhatTheUserReads_WhenABackgroundRestoreWrites()
+    public async Task OutputPad_KeepsWhatTheUserReads_WhenARestoreOrADesignerWrites()
     {
         await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
         await _app.InvokeAsync("od.show-pad", "CompilerMessageView");
         Assert.Equal("Debug", await AppendAsync("Debug", "from the program"));
         Assert.Equal("Debug", await AppendAsync("Restore", "a late line"));
         Assert.Contains("a late line", (await _app.InvokeAsync("od.output-text", "Restore")).GetProperty("text").GetString());
+        Assert.Equal("Debug", await AppendAsync("WinForms", "Design host opened"));
         // What the user started still shows itself.
         Assert.Equal("Build", await AppendAsync("Build", "a line of the build"));
 

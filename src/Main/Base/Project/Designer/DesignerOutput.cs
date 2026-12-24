@@ -44,7 +44,12 @@ namespace ICSharpCode.SharpDevelop.Designer
 		{
 			if (channels.TryGetValue(designerDisplayName, out var cached))
 				return cached;
-			return channels.GetOrAdd(designerDisplayName, name => SD.OutputPad.GetOrCreateCategory(name));
+			return channels.GetOrAdd(designerDisplayName, name => {
+				var category = SD.OutputPad.GetOrCreateCategory(name);
+				if (category is Gui.MessageViewCategory { IsBackground: false } channel)
+					channel.IsBackground = true;
+				return category;
+			});
 		}
 
 		/// <summary>The shared channel for messages that belong to no single designer - host process
