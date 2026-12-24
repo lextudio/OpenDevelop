@@ -69,6 +69,13 @@ jobs:
         shell: bash
         run: |
           unset GITHUB_ACTIONS
+          # Run 51531056319 ended here after 13 minutes, as the runner was shut down without an error. That is what running out of memory
+          # looks like: hence more swap, and every 30 seconds a line with what is free and what uses most.
+          sudo fallocate -l 16G /swapfile-site && sudo chmod 600 /swapfile-site && sudo mkswap /swapfile-site && sudo swapon /swapfile-site
+          while sleep 30; do
+            echo "$(free -m | awk '/Mem/{printf "memory left %s MB", $7} /Swap/{printf ", swap used %s MB", $3}') | $(ps -eo rss=,comm= --sort=-rss | head -3 | awk '{printf "%s %d MB  ", $2, $1/1024}')"
+          done &
+          trap "kill $!" EXIT
           python3 src/Main/Launchers/Browser/build_site.py --aot --configuration ${{ matrix.configuration }}
       - name: Make it ready for the server
         shell: bash
