@@ -8953,6 +8953,15 @@ Tryck på Esc för att avbryta åtgärden.</value>
   <data name="ProjectBrowser.ContextMenu.Delete" xml:space="preserve">
     <value>Ta bort</value>
   </data>
+  <data name="ProjectBrowser.Delete.FirstTime" xml:space="preserve">
+    <value>Vart ska filer som du tar bort i OpenDevelop flyttas? Svaret sparas. Du kan ändra det senare i alternativen för att läsa in och spara.</value>
+  </data>
+  <data name="ProjectBrowser.Delete.ToRecycleBin" xml:space="preserve">
+    <value>Flytta till Papperskorgen</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Permanently" xml:space="preserve">
+    <value>Ta bort permanent</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Ta bort från projekt</value>
   </data>

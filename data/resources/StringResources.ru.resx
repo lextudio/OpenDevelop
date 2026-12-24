@@ -8946,6 +8946,15 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="ProjectBrowser.ContextMenu.Delete" xml:space="preserve">
     <value>Удалить</value>
   </data>
+  <data name="ProjectBrowser.Delete.FirstTime" xml:space="preserve">
+    <value>Куда отправлять файлы, которые вы удаляете в OpenDevelop? Ответ сохраняется. Позже его можно изменить в параметрах загрузки и сохранения.</value>
+  </data>
+  <data name="ProjectBrowser.Delete.ToRecycleBin" xml:space="preserve">
+    <value>Переместить в корзину</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Permanently" xml:space="preserve">
+    <value>Удалить навсегда</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Удалить из проекта</value>
   </data>

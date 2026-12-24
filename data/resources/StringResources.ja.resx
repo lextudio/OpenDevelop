@@ -8956,6 +8956,15 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="ProjectBrowser.ContextMenu.Delete" xml:space="preserve">
     <value>削除</value>
   </data>
+  <data name="ProjectBrowser.Delete.FirstTime" xml:space="preserve">
+    <value>OpenDevelop で削除したファイルをどこに移しますか? 回答は保存されます。後からオプションの読み込みと保存のページで変更できます。</value>
+  </data>
+  <data name="ProjectBrowser.Delete.ToRecycleBin" xml:space="preserve">
+    <value>ごみ箱に移動</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Permanently" xml:space="preserve">
+    <value>完全に削除</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>プロジェクトから削除</value>
   </data>

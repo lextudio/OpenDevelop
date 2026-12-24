@@ -385,7 +385,23 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
 
     bool IProjectBrowserHost.ConfirmDelete(string name)
     {
-        return ServiceSingleton.GetRequiredService<IMessageService>().AskQuestion("Are you sure you want to delete '" + name + "'?");
+        return ConfirmDeletion("Are you sure you want to delete '" + name + "'?");
+    }
+
+    /// <summary>The first deletion also asks where deleted files go. Closing that question or Cancel deletes nothing and decides nothing.</summary>
+    static bool ConfirmDeletion(string question)
+    {
+        var messages = ServiceSingleton.GetRequiredService<IMessageService>();
+        if (!RecycleBin.IsAvailable || RecycleBin.Choice != null)
+            return messages.AskQuestion(question);
+
+        int answer = messages.ShowCustomDialog("${res:ProjectBrowser.ContextMenu.Delete}",
+            question + Environment.NewLine + Environment.NewLine + "${res:ProjectBrowser.Delete.FirstTime}", 0, 2,
+            "${res:ProjectBrowser.Delete.ToRecycleBin}", "${res:ProjectBrowser.Delete.Permanently}", "${res:Global.CancelButtonText}");
+        if (answer is not (0 or 1))
+            return false;
+        RecycleBin.Choice = answer == 0;
+        return true;
     }
 
     bool IProjectBrowserHost.ConfirmDeleteProject(string projectName, string directory)
@@ -393,11 +409,12 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         // Deleting a project is not the reversible detach that Remove is (see Visual Studio, whose
         // Solution Explorer only offers Remove for a project and leaves deleting the files to the
         // file manager), so the prompt has to name what disappears and point at the safe verb.
-        return ServiceSingleton.GetRequiredService<IMessageService>().AskQuestion(
+        return ConfirmDeletion(
             "Delete project '" + projectName + "' and its folder from disk?"
             + Environment.NewLine + Environment.NewLine + directory
             + Environment.NewLine + Environment.NewLine
-            + "This cannot be undone. Use Remove from Solution to keep the files.");
+            + (RecycleBin.Choice == false || !RecycleBin.IsAvailable ? "This cannot be undone. " : "")
+            + "Use Remove from Solution to keep the files.");
     }
 
     void IProjectBrowserHost.CloseViewsForPath(string path)

@@ -8960,6 +8960,15 @@ Drücken Sie Esc, um den Vorgang abzubrechen.</value>
   <data name="ProjectBrowser.ContextMenu.Delete" xml:space="preserve">
     <value>Löschen</value>
   </data>
+  <data name="ProjectBrowser.Delete.FirstTime" xml:space="preserve">
+    <value>Wohin sollen Dateien, die Sie in OpenDevelop löschen? Die Antwort wird gespeichert. Sie können sie später in den Optionen unter Laden/Speichern ändern.</value>
+  </data>
+  <data name="ProjectBrowser.Delete.ToRecycleBin" xml:space="preserve">
+    <value>In den Papierkorb</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Permanently" xml:space="preserve">
+    <value>Endgültig löschen</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Aus Projekt entfernen</value>
   </data>

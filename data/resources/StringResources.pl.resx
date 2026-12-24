@@ -8951,6 +8951,15 @@ Naciśnij Esc, aby anulować tę operację.</value>
   <data name="ProjectBrowser.ContextMenu.Delete" xml:space="preserve">
     <value>Usuń</value>
   </data>
+  <data name="ProjectBrowser.Delete.FirstTime" xml:space="preserve">
+    <value>Gdzie mają trafiać pliki usuwane w OpenDevelop? Odpowiedź zostanie zapamiętana. Można ją później zmienić w opcjach wczytywania i zapisywania.</value>
+  </data>
+  <data name="ProjectBrowser.Delete.ToRecycleBin" xml:space="preserve">
+    <value>Przenieś do Kosza</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Permanently" xml:space="preserve">
+    <value>Usuń trwale</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Usuń z projektu</value>
   </data>

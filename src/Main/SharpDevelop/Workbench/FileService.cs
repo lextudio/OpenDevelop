@@ -67,10 +67,12 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		
 		public bool DeleteToRecycleBin {
 			get {
-				return SD.PropertyService.Get("SharpDevelop.DeleteToRecycleBin", true);
+				return RecycleBin.Choice == true;
 			}
 			set {
-				SD.PropertyService.Set("SharpDevelop.DeleteToRecycleBin", value);
+				// The options page stores its boxes unchanged too, which is no answer of a user who was not asked yet.
+				if (value != DeleteToRecycleBin)
+					RecycleBin.Choice = value;
 			}
 		}
 		
@@ -626,7 +628,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				if (isDirectory) {
 					try {
 						if (Directory.Exists(fileName)) {
-							Directory.Delete(fileName, true);
+							RecycleBin.Delete(fileName, isDirectory: true);
 						}
 					} catch (Exception e) {
 						SD.MessageService.ShowHandledException(e, "Can't remove directory " + fileName);
@@ -634,7 +636,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				} else {
 					try {
 						if (File.Exists(fileName)) {
-							File.Delete(fileName);
+							RecycleBin.Delete(fileName, isDirectory: false);
 						}
 					} catch (Exception e) {
 						SD.MessageService.ShowHandledException(e, "Can't remove file " + fileName);

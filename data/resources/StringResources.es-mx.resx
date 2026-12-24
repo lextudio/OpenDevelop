@@ -8953,6 +8953,15 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   <data name="ProjectBrowser.ContextMenu.Delete" xml:space="preserve">
     <value>Eliminar</value>
   </data>
+  <data name="ProjectBrowser.Delete.FirstTime" xml:space="preserve">
+    <value>¿Adónde deben ir los archivos que elimine en OpenDevelop? La respuesta se guarda. Puede cambiarla más tarde en las opciones de carga y guardado.</value>
+  </data>
+  <data name="ProjectBrowser.Delete.ToRecycleBin" xml:space="preserve">
+    <value>Mover a la papelera</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Permanently" xml:space="preserve">
+    <value>Eliminar definitivamente</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Quitar del proyecto</value>
   </data>

@@ -9316,6 +9316,15 @@ Press Esc to cancel this operation.</value>
   <data name="ProjectBrowser.ContextMenu.Delete" xml:space="preserve">
     <value>Delete</value>
   </data>
+  <data name="ProjectBrowser.Delete.FirstTime" xml:space="preserve">
+    <value>Where should the files go that you delete in OpenDevelop? The answer is kept. You can change it later under Tools &gt; Options &gt; General &gt; Load/Save.</value>
+  </data>
+  <data name="ProjectBrowser.Delete.ToRecycleBin" xml:space="preserve">
+    <value>Move to Recycle Bin</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Permanently" xml:space="preserve">
+    <value>Delete Permanently</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Remove From Project</value>
   </data>

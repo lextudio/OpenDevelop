@@ -8951,6 +8951,15 @@ Bu işlemi iptal etmek için Esc'ye basın.</value>
   <data name="ProjectBrowser.ContextMenu.Delete" xml:space="preserve">
     <value>Sil</value>
   </data>
+  <data name="ProjectBrowser.Delete.FirstTime" xml:space="preserve">
+    <value>OpenDevelop'ta sildiğiniz dosyalar nereye gitsin? Yanıt saklanır. Daha sonra yükleme ve kaydetme seçeneklerinden değiştirebilirsiniz.</value>
+  </data>
+  <data name="ProjectBrowser.Delete.ToRecycleBin" xml:space="preserve">
+    <value>Geri Dönüşüm Kutusuna Taşı</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Permanently" xml:space="preserve">
+    <value>Kalıcı Olarak Sil</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Projeden Kaldır</value>
   </data>

@@ -7809,6 +7809,15 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="ProjectBrowser.ContextMenu.Delete" xml:space="preserve">
     <value>刪除</value>
   </data>
+  <data name="ProjectBrowser.Delete.FirstTime" xml:space="preserve">
+    <value>在 OpenDevelop 中刪除的檔案要放到哪裡？您的選擇會被記住，之後可以在選項的「載入/儲存」頁面中變更。</value>
+  </data>
+  <data name="ProjectBrowser.Delete.ToRecycleBin" xml:space="preserve">
+    <value>移至資源回收筒</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Permanently" xml:space="preserve">
+    <value>永久刪除</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>從專案移除</value>
   </data>

@@ -8949,6 +8949,15 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="ProjectBrowser.ContextMenu.Delete" xml:space="preserve">
     <value>삭제</value>
   </data>
+  <data name="ProjectBrowser.Delete.FirstTime" xml:space="preserve">
+    <value>OpenDevelop에서 삭제한 파일을 어떻게 할까요? 선택한 내용은 저장됩니다. 나중에 옵션의 불러오기/저장 페이지에서 바꿀 수 있습니다.</value>
+  </data>
+  <data name="ProjectBrowser.Delete.ToRecycleBin" xml:space="preserve">
+    <value>휴지통으로 이동</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Permanently" xml:space="preserve">
+    <value>영구 삭제</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>프로젝트에서 제거</value>
   </data>

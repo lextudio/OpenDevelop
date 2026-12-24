@@ -8951,6 +8951,15 @@ Peruuta toiminto painamalla Esc.</value>
   <data name="ProjectBrowser.ContextMenu.Delete" xml:space="preserve">
     <value>Poista</value>
   </data>
+  <data name="ProjectBrowser.Delete.FirstTime" xml:space="preserve">
+    <value>Minne OpenDevelopissa poistamasi tiedostot siirretään? Vastaus tallennetaan. Voit muuttaa sitä myöhemmin lataus- ja tallennusasetuksissa.</value>
+  </data>
+  <data name="ProjectBrowser.Delete.ToRecycleBin" xml:space="preserve">
+    <value>Siirrä roskakoriin</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Permanently" xml:space="preserve">
+    <value>Poista pysyvästi</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Poista projektista</value>
   </data>

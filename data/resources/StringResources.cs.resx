@@ -8937,6 +8937,15 @@ Esc tuto operaci zrušíte.</value>
   <data name="ProjectBrowser.ContextMenu.Delete" xml:space="preserve">
     <value>Odstranit</value>
   </data>
+  <data name="ProjectBrowser.Delete.FirstTime" xml:space="preserve">
+    <value>Kam se mají přesouvat soubory, které v OpenDevelopu odstraníte? Odpověď se uloží. Později ji můžete změnit v části Nástroje &gt; Možnosti &gt; Obecné &gt; Načíst/Uložit.</value>
+  </data>
+  <data name="ProjectBrowser.Delete.ToRecycleBin" xml:space="preserve">
+    <value>Přesunout do koše</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Permanently" xml:space="preserve">
+    <value>Trvale odstranit</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Odebrat z projektu</value>
   </data>

@@ -198,9 +198,10 @@ sealed class WpfMessageService : IMessageService
 	int ShowCustomDialog(string caption, string dialogText, string iconName, int acceptButtonIndex, int cancelButtonIndex, string[] buttontexts)
 	{
 		if (IsTestMode) {
-			LoggingService.Info($"OD_TEST_MODE: suppressed custom dialog \"{StringParser.Parse(caption)}\" ({StringParser.Parse(dialogText)}), auto-answered {cancelButtonIndex}");
+			int answer = TestDialogAnswers.TryDequeue(TestDialogAnswers.Button, out var queued) && queued.Length > 0 ? int.Parse(queued[0]) : cancelButtonIndex;
+			LoggingService.Info($"OD_TEST_MODE: suppressed custom dialog \"{StringParser.Parse(caption)}\" ({StringParser.Parse(dialogText)}), auto-answered {answer}");
 			TestDialogAnswers.RecordSuppressed((string.IsNullOrEmpty(iconName) ? "" : "[" + iconName + "] ") + StringParser.Parse(dialogText));
-			return cancelButtonIndex;
+			return answer;
 		}
 		return Invoke(() => ShowButtonDialog(caption, dialogText, iconName, acceptButtonIndex, cancelButtonIndex, buttontexts));
 	}

@@ -24,6 +24,8 @@ namespace ICSharpCode.SharpDevelop
 		public const string Input = "input";
 		/// <summary>A yes/no question: the answer is "yes" or "no".</summary>
 		public const string Question = "question";
+		/// <summary>A dialog with buttons of its own: the answer is the number of the button, from 0; the default is its cancel button.</summary>
+		public const string Button = "button";
 		/// <summary>A dirty-document close prompt: "cancel" keeps it open, "save" saves it; the default is discard.</summary>
 		public const string SaveChanges = "save-changes";
 
@@ -91,6 +93,7 @@ namespace ICSharpCode.SharpDevelop
 			|| string.Equals(kind, Folder, StringComparison.OrdinalIgnoreCase)
 			|| string.Equals(kind, Input, StringComparison.OrdinalIgnoreCase)
 			|| string.Equals(kind, Question, StringComparison.OrdinalIgnoreCase)
+			|| string.Equals(kind, Button, StringComparison.OrdinalIgnoreCase)
 			|| string.Equals(kind, SaveChanges, StringComparison.OrdinalIgnoreCase);
 	}
 }

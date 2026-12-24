@@ -9014,6 +9014,15 @@ Apăsați Esc pentru a anula operația.</value>
   <data name="ProjectBrowser.ContextMenu.Delete" xml:space="preserve">
     <value>Ştergere</value>
   </data>
+  <data name="ProjectBrowser.Delete.FirstTime" xml:space="preserve">
+    <value>Unde trebuie să ajungă fișierele pe care le ștergeți în OpenDevelop? Răspunsul este păstrat. Îl puteți modifica mai târziu în opțiunile de încărcare și salvare.</value>
+  </data>
+  <data name="ProjectBrowser.Delete.ToRecycleBin" xml:space="preserve">
+    <value>Mută în Coșul de reciclare</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Permanently" xml:space="preserve">
+    <value>Șterge definitiv</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Elimină din proiect</value>
   </data>

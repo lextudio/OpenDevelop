@@ -12,7 +12,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 	[DevFlowUIThread]
 	public static class TestDialogDevFlowActions
 	{
-		[DevFlowAction("od.test.queue-dialog-answer", Description = "Queue the answer for the next suppressed prompt of a kind (OD_TEST_MODE only): kind is files, folder, input or question; values is a JSON array of strings - file paths for files, one path for folder, the text for input, yes/no for question")]
+		[DevFlowAction("od.test.queue-dialog-answer", Description = "Queue the answer for the next suppressed prompt of a kind (OD_TEST_MODE only): kind is files, folder, input, question or button; values is a JSON array of strings - file paths for files, one path for folder, the text for input, yes/no for question, the button's number from 0 for button")]
 		public static string QueueDialogAnswer(string kind, string values)
 		{
 			try {

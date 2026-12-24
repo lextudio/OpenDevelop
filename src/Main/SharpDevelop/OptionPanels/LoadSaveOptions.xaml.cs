@@ -36,8 +36,7 @@ namespace ICSharpCode.SharpDevelop.OptionPanels
 		public LoadSaveOptions()
 		{
 			InitializeComponent();
-			// The files of a web page have no recycle bin.
-			if (OperatingSystem.IsBrowser())
+			if (!RecycleBin.IsAvailable)
 				deleteGroup.Visibility = Visibility.Collapsed;
 		}
 	}

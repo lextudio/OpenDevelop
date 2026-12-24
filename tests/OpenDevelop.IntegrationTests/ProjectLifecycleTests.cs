@@ -94,8 +94,11 @@ public sealed class ProjectLifecycleTests : IAsyncDisposable
     {
         await OpenAsync();
         await SelectAsync("Project", "Lib");
+        // The first deletion of a user asks where deleted files go (1: nowhere), the later ones only whether to delete.
+        await QueueAsync("button", "1");
         await QueueAsync("question", "yes");
         await RunAsync("DeleteProjectBrowserItemCommand");
+        await _app.InvokeAsync("od.test.clear-dialog-answers");
 
         Assert.False(Directory.Exists(Path.Combine(_dir, "Lib")),
             "the project directory is still on disk: " + string.Join(", ", Directory.GetFileSystemEntries(_dir)));

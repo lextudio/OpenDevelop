@@ -8959,6 +8959,15 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="ProjectBrowser.ContextMenu.Delete" xml:space="preserve">
     <value>Elimina</value>
   </data>
+  <data name="ProjectBrowser.Delete.FirstTime" xml:space="preserve">
+    <value>Dove devono andare i file eliminati in OpenDevelop? La risposta viene conservata. È possibile modificarla in seguito nelle opzioni di caricamento e salvataggio.</value>
+  </data>
+  <data name="ProjectBrowser.Delete.ToRecycleBin" xml:space="preserve">
+    <value>Sposta nel Cestino</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Permanently" xml:space="preserve">
+    <value>Elimina definitivamente</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Rimuovi dal progetto</value>
   </data>

@@ -86,8 +86,18 @@ namespace ICSharpCode.SharpDevelop.Services
 			return targetPath;
 		}
 
-		public void DeleteItem(string sourcePath, bool isDirectory)
+		public void DeleteItem(string sourcePath, bool isDirectory, bool wasMoved = false)
 		{
+			// First, as the recycle bin can refuse: then the file stays in the project too.
+			if (isDirectory ? Directory.Exists(sourcePath) : File.Exists(sourcePath)) {
+				if (!wasMoved)
+					RecycleBin.Delete(sourcePath, isDirectory);
+				else if (isDirectory)
+					Directory.Delete(sourcePath, recursive: true);
+				else
+					File.Delete(sourcePath);
+			}
+
 			var project = SD.ProjectService.FindProjectContainingFile(FileName.Create(sourcePath));
 			if (project != null) {
 				foreach (var item in project.Items.CreateSnapshot().OfType<FileProjectItem>().ToList()) {
@@ -99,13 +109,6 @@ namespace ICSharpCode.SharpDevelop.Services
 						project.Items.Remove(item);
 				}
 				project.Save();
-			}
-
-			if (isDirectory) {
-				if (Directory.Exists(sourcePath))
-					Directory.Delete(sourcePath, recursive: true);
-			} else if (File.Exists(sourcePath)) {
-				File.Delete(sourcePath);
 			}
 		}
 

@@ -8949,6 +8949,15 @@ Druk op Esc om deze bewerking te annuleren.</value>
   <data name="ProjectBrowser.ContextMenu.Delete" xml:space="preserve">
     <value>Verwijderen</value>
   </data>
+  <data name="ProjectBrowser.Delete.FirstTime" xml:space="preserve">
+    <value>Waar moeten bestanden heen die u in OpenDevelop verwijdert? Het antwoord wordt bewaard. U kunt het later wijzigen in de opties voor laden en opslaan.</value>
+  </data>
+  <data name="ProjectBrowser.Delete.ToRecycleBin" xml:space="preserve">
+    <value>Naar prullenbak</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Permanently" xml:space="preserve">
+    <value>Definitief verwijderen</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Uit project verwijderen</value>
   </data>

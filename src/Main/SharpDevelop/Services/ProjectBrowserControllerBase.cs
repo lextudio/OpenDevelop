@@ -39,7 +39,8 @@ internal interface IProjectBrowserService
     IReadOnlyList<string> ImportExistingFiles(string targetDirectory, IEnumerable<string> sourcePaths);
     string ImportExistingFolder(string targetDirectory, string sourceDirectory);
     string RenameItem(string sourcePath, bool isDirectory, string newName);
-    void DeleteItem(string sourcePath, bool isDirectory);
+    /// <param name="wasMoved">Its content is at another place already, so that nothing goes to the recycle bin.</param>
+    void DeleteItem(string sourcePath, bool isDirectory, bool wasMoved = false);
     bool TryIncludeItemInProject(string itemPath, out string includedItemName);
     bool TryExcludeItemFromProject(string itemPath, bool isDirectory, out string excludedItemName);
     bool TryRemoveItemFromProject(string itemPath, bool isDirectory, out string removedItemName, string? projectPathHint = null, string? includeHint = null);
@@ -1362,7 +1363,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             if (item.IsCut)
             {
                 Host?.CloseViewsForPath(item.Path);
-                _explorerService.DeleteItem(item.Path, item.IsDirectory);
+                _explorerService.DeleteItem(item.Path, item.IsDirectory, wasMoved: true);
                 _clipboardItem = null;
             }
 
@@ -1408,6 +1409,10 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
         {
             action();
         }
+        catch (OperationCanceledException)
+        {
+            // The user said no.
+        }
         catch (Exception ex)
         {
             ServiceSingleton.GetRequiredService<IMessageService>().ShowException(ex, failureMessage);
@@ -1424,7 +1429,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
         {
             try
             {
-                Directory.Delete(directory, recursive: true);
+                RecycleBin.Delete(directory, isDirectory: true);
                 return;
             }
             catch (DirectoryNotFoundException) when (attempt > 1)
