@@ -2066,7 +2066,10 @@ sealed class DesignerHostService : IDesignerChildService
 			?? throw new ArgumentException("Component not found: " + elementId, nameof(elementId));
 		if (component == host.RootComponent) throw new InvalidOperationException("The root component cannot be renamed here.");
 		if (host.Container.Components[newName] != null) throw new ArgumentException("A component with that name already exists: " + newName, nameof(newName));
+		var sources = ComponentRename.Rename(current!.Files, CurrentDesignerFile(), IsVisualBasic, elementId, newName);
 		RewriteComponentName(elementId, newName);
+		foreach (var (file, text) in sources)
+			file.Text = text;
 		// Control.Name and ToolStripItem.Name are both real, separately-serialized design-time
 		// properties (a "foo.Name = "oldName";" statement, distinct from the field/identifier
 		// RewriteComponentName above already renamed) - not just Control's. Missing the
@@ -3087,7 +3090,8 @@ sealed class DesignerHostService : IDesignerChildService
 					&& ms.DeclarationKeyword.IsKind(Vb.SyntaxKind.SubKeyword)
 					&& ms.Identifier.ValueText == "InitializeComponent")
 					|| token.Parent.AncestorsAndSelf().OfType<VbSyntax.FieldDeclarationSyntax>().Any())).ToArray();
-			vbRoot = vbRoot.ReplaceTokens(vbTokens, (token, _) => Vb.SyntaxFactory.Identifier(token.LeadingTrivia, newName, token.TrailingTrivia));
+			vbRoot = RenameHeading(vbRoot.ReplaceTokens(vbTokens, (token, _) => Vb.SyntaxFactory.Identifier(token.LeadingTrivia, newName, token.TrailingTrivia)),
+				oldName, newName);
 			file.Text = vbRoot.ToDesignerSourceText();
 			return;
 		}
@@ -3096,9 +3100,16 @@ sealed class DesignerHostService : IDesignerChildService
 			&& token.ValueText == oldName && (token.Parent!.AncestorsAndSelf().OfType<MethodDeclarationSyntax>()
 				.Any(method => method.Identifier.ValueText == "InitializeComponent")
 				|| token.Parent.AncestorsAndSelf().OfType<FieldDeclarationSyntax>().Any())).ToArray();
-		root = root.ReplaceTokens(tokens, (token, _) => SyntaxFactory.Identifier(token.LeadingTrivia, newName, token.TrailingTrivia));
+		root = RenameHeading(root.ReplaceTokens(tokens, (token, _) => SyntaxFactory.Identifier(token.LeadingTrivia, newName, token.TrailingTrivia)),
+			oldName, newName);
 		file.Text = root.ToDesignerSourceText();
 	}
+
+	/// <summary>The comment above the statements of a component is its name.</summary>
+	static T RenameHeading<T>(T root, string oldName, string newName) where T : SyntaxNode
+		=> root.ReplaceTrivia(root.DescendantTrivia().Where(trivia => (trivia.IsKind(SyntaxKind.SingleLineCommentTrivia) || trivia.IsKind(Vb.SyntaxKind.CommentTrivia))
+				&& trivia.ToString().TrimStart('/', '\'').Trim() == oldName),
+			(trivia, _) => trivia.IsKind(SyntaxKind.SingleLineCommentTrivia) ? SyntaxFactory.Comment("// " + newName) : Vb.SyntaxFactory.CommentTrivia("' " + newName));
 
 	void RewriteResetProperty(string elementId, string propertyName, bool isRootComponent)
 	{

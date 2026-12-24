@@ -343,6 +343,64 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 		await app.InvokeAsync("od.close-active-view");
 	}
 
+	/// <summary>A component renamed in the Properties pad is renamed in Form1.cs too, as one step of the designer's undo, and the
+	/// project still builds.</summary>
+	[Fact]
+	[Trait(RuntimeCell.TraitName, RuntimeCell.LibreWinForms)]
+	public Task RenamedComponent_IsRenamedInTheCodeOfTheForm_LibreWinForms() => RenamedComponentAsync(RuntimeCell.LibreWinForms);
+
+	[Fact(Skip = "The Microsoft designer backends are Windows-only; see AddInTests.MicrosoftDesignerBackendsAvailable.", SkipUnless = nameof(AddInTests.MicrosoftDesignerBackendsAvailable), SkipType = typeof(AddInTests))]
+	[Trait("DesignerBackend", "Microsoft")]
+	[Trait(RuntimeCell.TraitName, RuntimeCell.MicrosoftWinForms)]
+	public Task RenamedComponent_IsRenamedInTheCodeOfTheForm_MicrosoftWinForms() => RenamedComponentAsync(RuntimeCell.MicrosoftWinForms);
+
+	async Task RenamedComponentAsync(string cell)
+	{
+		var sample = Path.GetDirectoryName(app.WinFormsSampleSolutionPath)!;
+		var code = (await File.ReadAllTextAsync(Path.Combine(sample, "Form1.cs")))
+			.Replace("            InitializeComponent();", "            InitializeComponent();\n            this.dropPanel.Visible = dropPanel != null; // dropPanel", StringComparison.Ordinal);
+		var directory = await OpenFixture(cell, await File.ReadAllTextAsync(Path.Combine(sample, "Form1.Designer.cs")), code);
+		async Task<string> SaveAsync()
+		{
+			foreach (var name in new[] { "Form1.Designer.cs", "Form1.cs" })
+				await app.InvokeAsync("od.file.save", Path.Combine(directory, name));
+			return await File.ReadAllTextAsync(Path.Combine(directory, "Form1.cs"));
+		}
+		async Task HistoryAsync(string action)
+		{
+			JsonElement result = default;
+			Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+				result = await app.InvokeAsync("od.forms-designer." + action);
+				return result.GetProperty("success").GetBoolean();
+			}, TimeSpan.FromSeconds(30)), action + ": " + result);
+		}
+
+		await app.InvokeAsync("od.show-pad", "ICSharpCode.SharpDevelop.Gui.PropertyPad");
+		JsonElement edited = default;
+		Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+			await app.InvokeAsync("od.forms-designer.select", "dropPanel");
+			edited = await app.InvokeAsync("od.forms-designer.properties-pad.edit", "Name", "board");
+			return edited.GetProperty("success").GetBoolean();
+		}, TimeSpan.FromSeconds(20)), edited.ToString());
+		var renamed = code.Replace("this.dropPanel.Visible = dropPanel != null", "this.board.Visible = board != null", StringComparison.Ordinal);
+		Assert.Equal(renamed, await SaveAsync());
+		Assert.DoesNotContain("dropPanel;", await File.ReadAllTextAsync(Path.Combine(directory, "Form1.Designer.cs")), StringComparison.Ordinal);
+		await HistoryAsync("undo");
+		Assert.Equal(code, await SaveAsync());
+		await HistoryAsync("redo");
+		Assert.Equal(renamed, await SaveAsync());
+
+		using var build = Process.Start(new ProcessStartInfo("dotnet") {
+			ArgumentList = { "build", Path.Combine(directory, cell == RuntimeCell.MicrosoftWinForms ? "WinFormsSample.csproj" : "LibreWinFormsSample.csproj"),
+				"--no-restore", "--verbosity", "quiet", "-p:UseSharedCompilation=false", "-nodeReuse:false" },
+			UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true
+		})!;
+		var output = await build.StandardOutput.ReadToEndAsync();
+		await build.WaitForExitAsync();
+		Assert.True(build.ExitCode == 0, output);
+		await app.InvokeAsync("od.close-active-view");
+	}
+
 	/// <summary>A rubber band inside a panel that fills the form selects the controls it touches, and Tab, the arrow keys and
 	/// a drag act on that selection. The canvas's own handling runs in process, without the mouse or the keyboard focus.</summary>
 	[Fact]
@@ -591,7 +649,7 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
     }
 
     /// <summary>Opens a copy of the sample with this designer code (null: the menu form) and returns its folder.</summary>
-    async Task<string> OpenFixture(string cell, string? designerCode = null)
+    async Task<string> OpenFixture(string cell, string? designerCode = null, string? formCode = null)
     {
         var microsoft = cell == RuntimeCell.MicrosoftWinForms;
         // Never edit the user's Jexus solution or the tracked sample: each test designs a unique
@@ -634,6 +692,8 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
                 }
             }}
             """);
+        if (formCode != null)
+            await File.WriteAllTextAsync(Path.Combine(directory, "Form1.cs"), formCode);
         // Off Windows the form is designed by LibreWinForms: swap the Microsoft project for the
         // LibreWinForms sample's, pointed at the local copies of the same Form1 sources.
         var projectName = "WinFormsSample";

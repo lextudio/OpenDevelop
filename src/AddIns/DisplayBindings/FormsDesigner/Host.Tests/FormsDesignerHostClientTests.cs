@@ -763,6 +763,113 @@ public sealed class FormsDesignerHostClientTests
 		}
 	}
 
+	/// <summary>The code of the form follows a renamed component; what only looks like it stays.</summary>
+	[Fact]
+	public async Task ChildHost_RenamesAComponentInTheCodeOfTheForm()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, HostDll());
+		var snapshot = Snapshot(1, "button1");
+		var source = snapshot.Files.Single(item => item.Kind == "Source");
+		source.Text = """
+			using System.Windows.Forms;
+			namespace Sample;
+			partial class Form1 : Form
+			{
+				// button1 stays here
+				public Form1() { InitializeComponent(); button1.Click += (s, e) => this.button1.Text = "button1"; }
+				void Copy(Form1 other) => button1.Text = other.button1.Text + nameof(button1) + $"{button1.Left}";
+				void Local() { var button1 = new Other().button1; button1.ToString(); }
+				void Hidden(string okButton) => button1.Text = okButton;
+				void okButton_Click() { }
+				int taken;
+			}
+			class Other { public string button1; }
+			""";
+		var designer = snapshot.Files.Single(item => item.Kind == "Designer");
+		designer.Text = designer.Text.Replace("        this.button1 = new", "        // button1\n        this.button1 = new", StringComparison.Ordinal);
+		Assert.True((await client.OpenAsync(snapshot, timeout.Token)).Accepted);
+		var before = await client.FlushAsync(1, timeout.Token);
+		await Assert.ThrowsAnyAsync<Exception>(() => client.RenameAsync(1, "button1", "taken", timeout.Token));
+		var refused = await client.FlushAsync(1, timeout.Token);
+		Assert.Equal(source.Text, refused.Files.Single(item => item.Kind == "Source").Text);
+		Assert.Equal(DesignerText(before), DesignerText(refused));
+
+		Assert.True((await client.RenameAsync(1, "button1", "okButton", timeout.Token)).Accepted);
+		var renamed = await client.FlushAsync(1, timeout.Token);
+		Assert.Equal("""
+			using System.Windows.Forms;
+			namespace Sample;
+			partial class Form1 : Form
+			{
+				// button1 stays here
+				public Form1() { InitializeComponent(); okButton.Click += (s, e) => this.okButton.Text = "button1"; }
+				void Copy(Form1 other) => okButton.Text = other.okButton.Text + nameof(okButton) + $"{okButton.Left}";
+				void Local() { var button1 = new Other().button1; button1.ToString(); }
+				void Hidden(string okButton) => this.okButton.Text = okButton;
+				void okButton_Click() { }
+				int taken;
+			}
+			class Other { public string button1; }
+			""", renamed.Files.Single(item => item.Kind == "Source").Text);
+		Assert.Contains("// okButton", DesignerText(renamed), StringComparison.Ordinal);
+		Assert.Contains("okButton.Text = \"button1\";", DesignerText(renamed), StringComparison.Ordinal);
+	}
+
+	[Fact]
+	public async Task ChildHost_RenamesAComponentInTheCodeOfAVisualBasicForm()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, HostDll());
+		var snapshot = new DesignerDocumentSnapshot {
+			Version = 1, PrimaryFileName = "/project/Form1.vb", DesignerFileName = "/project/Form1.Designer.vb",
+			Files = {
+				new DesignerSourceFileSnapshot { FileName = "/project/Form1.vb", Kind = "Source", Text = """
+					Public Class Form1
+						' button1 stays here
+						Private Sub button1_Click(sender As Object, e As EventArgs) Handles button1.Click, Me.Load
+							Button1.Text = Me.button1.Text & "button1"
+						End Sub
+						Private Sub Hidden(okButton As String)
+							button1.Text = okButton
+						End Sub
+					End Class
+					""" },
+				new DesignerSourceFileSnapshot { FileName = "/project/Form1.Designer.vb", Kind = "Designer", Text = """
+					Partial Class Form1
+						Inherits System.Windows.Forms.Form
+						Friend WithEvents button1 As System.Windows.Forms.Button
+						Private Sub InitializeComponent()
+							Me.button1 = New System.Windows.Forms.Button()
+							'
+							'button1
+							'
+							Me.button1.Text = "one"
+							Me.Controls.Add(Me.button1)
+						End Sub
+					End Class
+					""" }
+			}
+		};
+		var opened = await client.OpenAsync(snapshot, timeout.Token);
+		Assert.True(opened.Accepted, opened.Error);
+		Assert.True((await client.RenameAsync(1, "button1", "okButton", timeout.Token)).Accepted);
+		var renamed = await client.FlushAsync(1, timeout.Token);
+		Assert.Equal("""
+			Public Class Form1
+				' button1 stays here
+				Private Sub button1_Click(sender As Object, e As EventArgs) Handles okButton.Click, Me.Load
+					okButton.Text = Me.okButton.Text & "button1"
+				End Sub
+				Private Sub Hidden(okButton As String)
+					Me.okButton.Text = okButton
+				End Sub
+			End Class
+			""", renamed.Files.Single(item => item.Kind == "Source").Text);
+		Assert.Contains("' okButton", DesignerText(renamed), StringComparison.Ordinal);
+		Assert.DoesNotContain("button1", DesignerText(renamed), StringComparison.OrdinalIgnoreCase);
+	}
+
 	/// <summary>With the last component the Microsoft designer removes the tray itself.</summary>
 	[Fact]
 	public async Task ChildHost_DeletesTheLastTrayComponent()
