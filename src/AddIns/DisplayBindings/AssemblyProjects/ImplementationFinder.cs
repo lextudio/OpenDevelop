@@ -93,7 +93,7 @@ namespace OpenDevelop.AssemblyProjects
 		static PEFile? Open(string file)
 		{
 			try {
-				return new PEFile(file);
+				return ModuleFile.Open(file);
 			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or BadImageFormatException or MetadataFileNotSupportedException or InvalidOperationException) {
 				return null;
 			}

@@ -17,7 +17,7 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- The files the debugger stops in are those that add-in shows: the same code and settings give the same folder. Linked, so that neither needs the other. -->
-    <Compile Include="..\..\DisplayBindings\AssemblyProjects\DecompiledAssembly.cs;..\..\DisplayBindings\AssemblyProjects\DecompiledCache.cs;..\..\DisplayBindings\AssemblyProjects\SafePaths.cs;..\..\DisplayBindings\AssemblyProjects\SourceIndex.cs;..\..\DisplayBindings\AssemblyProjects\Options\DecompilerChoices.cs;..\..\DisplayBindings\AssemblyProjects\Options\DecompilerOptions.cs" LinkBase="AssemblyProjects" />
+    <Compile Include="..\..\DisplayBindings\AssemblyProjects\DecompiledAssembly.cs;..\..\DisplayBindings\AssemblyProjects\DecompiledCache.cs;..\..\DisplayBindings\AssemblyProjects\ModuleFile.cs;..\..\DisplayBindings\AssemblyProjects\SafePaths.cs;..\..\DisplayBindings\AssemblyProjects\SourceIndex.cs;..\..\DisplayBindings\AssemblyProjects\Options\DecompilerChoices.cs;..\..\DisplayBindings\AssemblyProjects\Options\DecompilerOptions.cs" LinkBase="AssemblyProjects" />
     <PackageReference Include="ICSharpCode.Decompiler" />
     <!-- DecompiledPdbWriter uses ICSharpCode.Decompiler's internal DebugInfo types (the stock PortablePdbWriter's own helpers); build-time only. -->
     <PackageReference Include="Krafs.Publicizer" PrivateAssets="all" />

@@ -39,7 +39,7 @@ namespace OpenDevelop.AssemblyProjects
 		/// is canceled or fails, what it has written is removed.
 		/// </summary>
 		public static Task<Result> SaveAsync(string assemblyFile, string parentFolder, DecompilerSettings settings, IProgress<DecompilationProgress>? progress, CancellationToken cancellationToken) => Task.Run(() => {
-			using var module = new PEFile(assemblyFile);
+			using var module = ModuleFile.Open(assemblyFile);
 			string projectFile = ProjectFileFor(Path.GetFullPath(parentFolder), module.Name);
 			string folder = Path.GetDirectoryName(projectFile)!;
 			SafePaths.DemandInside(parentFolder, projectFile);

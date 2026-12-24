@@ -64,7 +64,7 @@ namespace OpenDevelop.AssemblyProjects
 			choices ??= DecompilerChoices.Default;
 			settings = CreateSettings(choices);
 			LanguageVersionText = choices.LanguageVersionText;
-			module = new PEFile(AssemblyFile);
+			module = ModuleFile.Open(AssemblyFile);
 			try {
 				var resolver = new UniversalAssemblyResolver(AssemblyFile, throwOnError: false, module.DetectTargetFrameworkId());
 				foreach (string directory in extraReferenceDirectories ?? Array.Empty<string>())

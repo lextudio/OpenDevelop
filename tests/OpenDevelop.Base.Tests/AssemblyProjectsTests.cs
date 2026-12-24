@@ -76,6 +76,29 @@ namespace OpenDevelop.Base.Tests
 			Assert.Equal(references.Count, references.Distinct(StringComparer.OrdinalIgnoreCase).Count());
 		}
 
+		[Theory]
+		[InlineData(true)]
+		[InlineData(false)]
+		public void AFileThatIsNoAssemblyIsNotLeftOpen(bool native)
+		{
+			string file = Path.Combine(root, "Native.dll");
+			Directory.CreateDirectory(root);
+			var image = File.ReadAllBytes(Sample);
+			if (native) {
+				// Without the entry of the CLI header it is an ordinary DLL.
+				using var reader = new System.Reflection.PortableExecutable.PEReader(new MemoryStream(image));
+				bool plus = reader.PEHeaders.PEHeader!.Magic == System.Reflection.PortableExecutable.PEMagic.PE32Plus;
+				Array.Clear(image, reader.PEHeaders.PEHeaderStartOffset + (plus ? 112 : 96) + 14 * 8, 8);
+				File.WriteAllBytes(file, image);
+			} else {
+				File.WriteAllBytes(file, image[..600]);
+			}
+
+			Assert.ThrowsAny<Exception>(() => new DecompiledAssembly(file, new DecompiledCache(Path.Combine(root, "cache"))));
+			// Fails while anybody has the file open.
+			using var alone = new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+		}
+
 		[Fact]
 		public async Task AnInterruptedRunIsContinued()
 		{
