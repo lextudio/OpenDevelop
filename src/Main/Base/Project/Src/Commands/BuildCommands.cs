@@ -406,35 +406,35 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 	}
 
 	/// <summary>
-	/// Debug > File-Based App Launch Settings: opens <c>&lt;name&gt;.run.json</c>, which gives the app in the active editor its
+	/// Debug > File-Based App Launch Settings: opens <c>&lt;name&gt;.run.json</c>, which gives the app or script in the active editor its
 	/// command line arguments and environment variables for F5 and Ctrl+F5, like a project's Debug properties.
 	/// </summary>
 	[Contribution]
 	public sealed class EditFileBasedAppLaunchSettings : MainThreadCommand
 	{
 		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings}") {
-			Placements = [CommandPlacement.KnownPlacements.DebugMenu.WithPriority(900).WithVisibleWhen(ShellExtension.FileBasedAppActive)],
+			Placements = [CommandPlacement.KnownPlacements.DebugMenu.WithPriority(900).WithVisibleWhen(ShellExtension.RunnableFileActive)],
 			ItemId = "File-based app launch settings",
-			EnabledWhen = ShellExtension.FileBasedAppActive,
+			EnabledWhen = ShellExtension.RunnableFileActive,
 		};
 
 		protected override void Run(IClientContext context)
 		{
-			string file = ICSharpCode.SharpDevelop.Extensibility.ShellContextKey.ActiveFileBasedAppFile();
+			string file = ICSharpCode.SharpDevelop.Extensibility.ShellContextKey.ActiveRunnableFilePath();
 			if (file != null)
 				FileBasedAppRunner.TryEditLaunchSettings(file);
 		}
 	}
 
 	/// <summary>
-	/// Debug &gt; File-Based App Launch Profile: which profile of the active app's launch settings F5 and Ctrl+F5 use, the
+	/// Debug &gt; File-Based App Launch Profile: which profile of the active app's or script's launch settings F5 and Ctrl+F5 use, the
 	/// first one until the user picks another (the SDK's own default).
 	/// </summary>
 	[Contribution]
 	public sealed class FileBasedAppLaunchProfileMenuAnchor : DynamicCommandAnchor
 	{
 		static CommandPlacement Menu { get; } = CommandPlacement.Submenu(CommandPlacement.KnownPlacements.DebugMenu, "FileBasedAppLaunchProfile",
-			"${res:XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile}", visibleWhen: ShellExtension.FileBasedAppActive, order: 899);
+			"${res:XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile}", visibleWhen: ShellExtension.RunnableFileActive, order: 899);
 
 		public override DynamicCommandAnchorConfiguration CommandConfiguration => new("File-based app launch profiles") {
 			Placements = [Menu],
@@ -442,10 +442,10 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 
 		protected override IReadOnlyList<DynamicMenuItem> CreateMenuItems(IClientContext context)
 		{
-			string file = ICSharpCode.SharpDevelop.Extensibility.ShellContextKey.ActiveFileBasedAppFile();
+			string file = ICSharpCode.SharpDevelop.Extensibility.ShellContextKey.ActiveRunnableFilePath();
 			if (file == null)
 				return [];
-			var profiles = FileBasedAppRunner.ReadLaunchProfiles(file);
+			var profiles = FileRunners.LaunchProfiles(file, FileBasedAppRunner.ReadLaunchProfiles(file));
 			if (profiles.Count == 0)
 				return [new DynamicMenuCommand("${res:XML.MainMenu.DebugMenu.FileBasedAppNoLaunchProfiles}", (_, _) => Task.CompletedTask) { IsEnabled = false }];
 			var effective = FileBasedAppRunner.EffectiveLaunchProfile(profiles, FileBasedAppRunner.StoredLaunchProfile(file));

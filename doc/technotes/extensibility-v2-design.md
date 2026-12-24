@@ -271,6 +271,9 @@ Tests: `LaunchJsonDebuggingTests` (choice, provider order, what a provider is gi
 `ExtensionProcessHostTests` with the sample's `SampleDebugConfigurationProvider`. The Firefox Debugger add-in in
 `../opendevelop-addins` (`"type": "firefox"`) is the first user.
 
+Single files that need no project (scripts) have a contribution of the same shape, `FileRunner`; see
+`file-based-apps.md`, "Files of other languages".
+
 ### 8d. Templates
 
 VS: an extension ships item and project templates that the New Item and New Project dialogs list.

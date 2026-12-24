@@ -179,6 +179,8 @@ namespace ICSharpCode.SharpDevelop.Sda
 				(type, runId, projectPath, testIds, debug, cancellationToken) => extensionCommandFactory.Value.RunTestsAsync(type, runId, projectPath, testIds, debug, cancellationToken);
 			ICSharpCode.SharpDevelop.Debugging.ExtensionDebugConfigurationProvider.LaunchFactory =
 				(type, context, cancellationToken) => extensionCommandFactory.Value.LaunchDebugConfigurationAsync(type, context, cancellationToken);
+			ICSharpCode.SharpDevelop.Project.ExtensionFileRunner.StartFactory =
+				(type, context, cancellationToken) => extensionCommandFactory.Value.StartFileAsync(type, context, cancellationToken);
 			ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewTagger.TagsFactory =
 				(type, target, cancellationToken) => extensionCommandFactory.Value.GetTextViewTagsAsync(type, target, cancellationToken);
 			ICSharpCode.SharpDevelop.Extensibility.ExtensionTextViewTagger.SessionFactory =

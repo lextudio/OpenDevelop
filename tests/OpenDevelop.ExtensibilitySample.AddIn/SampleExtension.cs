@@ -652,6 +652,21 @@ public sealed class SampleDebugConfigurationProvider : OpenDevelop.Extensibility
 			}, cancellationToken);
 }
 
+// Runs and debugs .odsample files: both start a debug adapter with what the runner was given, and say which process did.
+[Contribution]
+public sealed class SampleFileRunner : OpenDevelop.Extensibility.Shell.FileRunner
+{
+	public override OpenDevelop.Extensibility.Shell.FileRunnerConfiguration FileRunnerConfiguration => new(".odsample");
+
+	public override Task StartAsync(OpenDevelop.Extensibility.Shell.FileRunContext context, CancellationToken cancellationToken)
+		=> Extensibility.Shell().StartDebugAdapterAsync(
+			new((context.Debug ? "debug " : "run ") + (context.Arguments ?? "(none)"), Environment.ProcessPath!, Array.Empty<string>(),
+				System.Text.Json.JsonSerializer.Serialize(new { program = context.FilePath })) {
+				WorkingDirectory = context.WorkingDirectory,
+				Environment = new Dictionary<string, string>(context.Environment ?? new Dictionary<string, string>()) { ["SAMPLE_RUNNER"] = Environment.ProcessId.ToString() },
+			}, cancellationToken);
+}
+
 // A custom tool: a .odsample item whose Generator metadata is "OdSampleGenerator" gets a .Designer file with a class
 // that holds the input's text, in the project's language. It also says which process generated it.
 [Contribution]

@@ -90,6 +90,7 @@ namespace OpenDevelop.Extensibility.Remoting
 		Task InvalidateTestsAsync(string projectPath, CancellationToken cancellationToken);
 		Task AttachDebuggerAsync(int processId, CancellationToken cancellationToken);
 		Task StartDebugAdapterAsync(Shell.DebugAdapterLaunch launch, CancellationToken cancellationToken);
+		Task StartFileAsync(string filePath, bool debug, CancellationToken cancellationToken);
 		Task StartDotNetDebuggingAsync(Shell.DotNetDebugLaunch launch, CancellationToken cancellationToken);
 		Task AttachDotNetDebuggerAsync(Shell.DotNetDebugAttach attach, CancellationToken cancellationToken);
 		Task<Shell.DotNetDebugAdapter> PrepareDotNetDebugAdapterAsync(string architecture, CancellationToken cancellationToken);

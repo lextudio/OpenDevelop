@@ -429,6 +429,21 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			await provider.LaunchAsync(context, cancellationToken).ConfigureAwait(false);
 		}
 
+		/// <summary>Has the file runner <paramref name="type"/> run or debug a file, in process or in the extension's add-in host process.</summary>
+		public async Task StartFileAsync(Type type, OpenDevelop.Extensibility.Shell.FileRunContext context, CancellationToken cancellationToken)
+		{
+			CheckSource(type, typeof(OpenDevelop.Extensibility.Shell.FileRunner));
+			ArgumentNullException.ThrowIfNull(context);
+			if (startExtensionProcess != null && !RequiresInProcessHosting(type.Assembly)) {
+				RemoteExtension remote = remotes.GetOrAdd(type.Assembly, a => new RemoteExtension(this, a));
+				ExtensionProcessHost process = await remote.GetProcessAsync().ConfigureAwait(false);
+				await process.StartFileWithAsync(type.FullName, context, cancellationToken).ConfigureAwait(false);
+				return;
+			}
+			var runner = (OpenDevelop.Extensibility.Shell.FileRunner)await GetSharedPartAsync(type, cancellationToken).ConfigureAwait(false);
+			await runner.StartAsync(context, cancellationToken).ConfigureAwait(false);
+		}
+
 		/// <summary>Asks the test provider <paramref name="type"/> for a project's tests, in process or in the extension's add-in host process.</summary>
 		public async Task<IReadOnlyList<OpenDevelop.Extensibility.Testing.TestItem>> DiscoverTestsAsync(Type type, OpenDevelop.Extensibility.Testing.TestDiscoveryContext context, CancellationToken cancellationToken)
 		{

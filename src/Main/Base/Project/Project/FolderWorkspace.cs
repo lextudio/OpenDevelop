@@ -331,19 +331,19 @@ namespace ICSharpCode.SharpDevelop.Project
 		}
 
 		/// <summary>
-		/// F5 (<paramref name="withDebugger"/>) and Ctrl+F5 for the open folder. A C# file-based app in the active editor runs
-		/// itself; otherwise F5 debugs the folder's launch.json configuration when a debugger handles one, a JavaScript/TypeScript
-		/// folder runs its start script or main file, and a folder of C# apps runs its only app. Tells the user why when nothing
-		/// can run; returns false then.
+		/// F5 (<paramref name="withDebugger"/>) and Ctrl+F5 for the open folder. The file in the active editor starts when it runs
+		/// by itself (<see cref="FileRunners"/>); otherwise F5 debugs the folder's launch.json configuration when a debugger
+		/// handles one, a JavaScript/TypeScript folder runs its start script or main file, and any other folder starts the only
+		/// file at its top that runs by itself. Tells the user why when nothing can run; returns false then.
 		/// </summary>
 		public static bool Start(string root, string activeFile, bool withDebugger)
 		{
-			string app = ChooseFileBasedApp(root, activeFile, FindManifest(root) != null, out string problem);
-			bool activeApp = app != null && string.Equals(app, activeFile, StringComparison.Ordinal);
-			if (withDebugger && !activeApp && ICSharpCode.SharpDevelop.Debugging.LaunchJsonDebugging.TryStart(root))
+			string file = ChooseFile(root, activeFile, FindManifest(root) != null, FileRunners.All(), out string problem);
+			bool active = file != null && string.Equals(file, activeFile, StringComparison.Ordinal);
+			if (withDebugger && !active && ICSharpCode.SharpDevelop.Debugging.LaunchJsonDebugging.TryStart(root))
 				return true;
-			if (app != null)
-				return withDebugger ? FileBasedAppRunner.TryDebug(app) : FileBasedAppRunner.TryRun(app);
+			if (file != null)
+				return FileRunners.Start(file, withDebugger);
 			if (problem != null) {
 				SD.MessageService.ShowError(problem);
 				return false;
@@ -352,23 +352,24 @@ namespace ICSharpCode.SharpDevelop.Project
 		}
 
 		/// <summary>
-		/// The C# file-based app F5 runs in <paramref name="root"/>: the active file when it is one; else, unless the folder is
-		/// a JavaScript/TypeScript folder (<paramref name="hasManifest"/>), its only app. Null with <paramref name="problem"/>
-		/// set when the choice is the user's; null without it when the folder's Node scripts run instead.
+		/// The file F5 starts in <paramref name="root"/>: the active file when it runs by itself, as a C# file-based app or with one
+		/// of <paramref name="runners"/>; else, unless the folder is a JavaScript/TypeScript folder (<paramref name="hasManifest"/>),
+		/// the only such file at its top. Null with <paramref name="problem"/> set when the choice is the user's; null without it
+		/// when the folder's Node scripts run instead.
 		/// </summary>
-		public static string ChooseFileBasedApp(string root, string activeFile, bool hasManifest, out string problem)
+		public static string ChooseFile(string root, string activeFile, bool hasManifest, IReadOnlyCollection<ExtensionFileRunner> runners, out string problem)
 		{
 			problem = null;
-			if (activeFile != null && ContainsFile(root, activeFile) && FileBasedApps.IsEntryPoint(activeFile))
+			if (activeFile != null && ContainsFile(root, activeFile) && FileRunners.CanRun(activeFile, runners))
 				return activeFile;
 			if (hasManifest)
 				return null;
-			var apps = FileBasedApps.FindEntryPoints(root);
-			if (apps.Count == 1)
-				return apps[0];
-			problem = apps.Count == 0
-				? "This folder has no C# file-based app or other program F5 starts: open a .cs file with top-level statements or a Main method, or run a file with its language's own Run command."
-				: "This folder has several C# file-based apps: open the one to run, then start it again.";
+			var files = FileRunners.Find(root, runners);
+			if (files.Count == 1)
+				return files[0];
+			problem = files.Count == 0
+				? "This folder has no file F5 can start: open a .cs file with top-level statements or a Main method, or run a file with its language's own Run command."
+				: "This folder has several files F5 can start: open the one to run, then start it again.";
 			return null;
 		}
 

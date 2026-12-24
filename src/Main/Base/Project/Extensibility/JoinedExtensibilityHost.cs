@@ -103,6 +103,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public Task InvalidateTestsAsync(string projectPath, CancellationToken cancellationToken) => Run(() => inner.InvalidateTestsAsync(projectPath, cancellationToken));
 		public Task AttachDebuggerAsync(int processId, CancellationToken cancellationToken) => Run(() => inner.AttachDebuggerAsync(processId, cancellationToken));
 		public Task StartDebugAdapterAsync(OpenDevelop.Extensibility.Shell.DebugAdapterLaunch launch, CancellationToken cancellationToken) => Run(() => inner.StartDebugAdapterAsync(launch, cancellationToken));
+		public Task StartFileAsync(string filePath, bool debug, CancellationToken cancellationToken) => Run(() => inner.StartFileAsync(filePath, debug, cancellationToken));
 		public Task StartDotNetDebuggingAsync(OpenDevelop.Extensibility.Shell.DotNetDebugLaunch launch, CancellationToken cancellationToken) => Run(() => inner.StartDotNetDebuggingAsync(launch, cancellationToken));
 		public Task AttachDotNetDebuggerAsync(OpenDevelop.Extensibility.Shell.DotNetDebugAttach attach, CancellationToken cancellationToken) => Run(() => inner.AttachDotNetDebuggerAsync(attach, cancellationToken));
 		public Task<OpenDevelop.Extensibility.Shell.DotNetDebugAdapter> PrepareDotNetDebugAdapterAsync(string architecture, CancellationToken cancellationToken) => Run(() => inner.PrepareDotNetDebugAdapterAsync(architecture, cancellationToken));

@@ -87,6 +87,10 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task LaunchDebugConfigurationWithAsync(string providerType, DebugConfigurationContext context, CancellationToken cancellationToken)
 			=> rpc.InvokeWithCancellationAsync(nameof(IExtensionProcessRpc.LaunchDebugConfigurationWithAsync), new object?[] { providerType, context }, cancellationToken);
 
+		/// <summary>Has the extension's file runner <paramref name="runnerType"/> (its full type name) run or debug a file.</summary>
+		public Task StartFileWithAsync(string runnerType, FileRunContext context, CancellationToken cancellationToken)
+			=> rpc.InvokeWithCancellationAsync(nameof(IExtensionProcessRpc.StartFileWithAsync), new object?[] { runnerType, context }, cancellationToken);
+
 		/// <summary>Completes when the extension process disconnects.</summary>
 		public Task Completion => rpc.Completion;
 
@@ -490,6 +494,9 @@ namespace OpenDevelop.Extensibility.Remoting
 
 		public Task StartDebugAdapterAsync(Shell.DebugAdapterLaunch launch, CancellationToken cancellationToken)
 			=> Call(() => host.StartDebugAdapterAsync(launch, cancellationToken));
+
+		public Task StartFileAsync(string filePath, bool debug, CancellationToken cancellationToken)
+			=> Call(() => host.StartFileAsync(filePath, debug, cancellationToken));
 
 		public Task StartDotNetDebuggingAsync(Shell.DotNetDebugLaunch launch, CancellationToken cancellationToken)
 			=> Call(() => host.StartDotNetDebuggingAsync(launch, cancellationToken));

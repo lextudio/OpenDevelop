@@ -117,6 +117,9 @@ namespace OpenDevelop.Extensibility.Build
 		/// <summary>The extensions' debuggers of launch.json configuration types (DebugConfigurationProvider codons).</summary>
 		public const string DebugConfigurationProvidersPath = "/SharpDevelop/Workbench/DebugConfigurationProviders";
 
+		/// <summary>The extensions' runners of single files (FileRunner codons).</summary>
+		public const string FileRunnersPath = "/SharpDevelop/Workbench/FileRunners";
+
 		/// <summary>The text editor's inline completion sources (InlineCompletionSource codons).</summary>
 		public const string InlineCompletionSourcesPath = "/SharpDevelop/ViewContent/TextEditor/InlineCompletionSources";
 
@@ -777,6 +780,19 @@ namespace OpenDevelop.Extensibility.Build
 						new XAttribute("types", string.Join(";", configuration.Types))));
 				}
 				paths.Add((DebugConfigurationProvidersPath, providers));
+			}
+			Type[] fileRunners = contributions.Where(t => typeof(Shell.FileRunner).IsAssignableFrom(t)).ToArray();
+			if (fileRunners.Length > 0) {
+				var runners = new XElement("Path", new XAttribute("name", FileRunnersPath));
+				foreach (Type type in fileRunners) {
+					Shell.FileRunnerConfiguration configuration = ((Shell.FileRunner)RuntimeHelpers.GetUninitializedObject(type)).FileRunnerConfiguration
+						?? throw new InvalidOperationException($"{type.FullName}.FileRunnerConfiguration returned null.");
+					runners.Add(new XElement("FileRunner",
+						new XAttribute("id", type.FullName!),
+						new XAttribute("class", type.FullName!),
+						new XAttribute("extensions", string.Join(";", configuration.Extensions))));
+				}
+				paths.Add((FileRunnersPath, runners));
 			}
 			Type[] toolWindows = contributions.Where(t => typeof(ToolWindows.ToolWindow).IsAssignableFrom(t)
 				&& !typeof(Documents.DocumentEditor).IsAssignableFrom(t) && !typeof(Settings.OptionsPage).IsAssignableFrom(t)).ToArray();

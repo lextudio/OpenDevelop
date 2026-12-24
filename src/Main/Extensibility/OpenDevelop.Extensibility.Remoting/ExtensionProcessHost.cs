@@ -126,6 +126,10 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task LaunchDebugConfigurationWithAsync(string providerType, Shell.DebugConfigurationContext context, CancellationToken cancellationToken)
 			=> server.LaunchDebugConfigurationWithAsync(providerType, context, cancellationToken);
 
+		/// <inheritdoc cref="ExtensibilityHostServer.StartFileWithAsync"/>
+		public Task StartFileWithAsync(string runnerType, Shell.FileRunContext context, CancellationToken cancellationToken)
+			=> server.StartFileWithAsync(runnerType, context, cancellationToken);
+
 		/// <inheritdoc cref="ExtensibilityHostServer.ExecuteCommandAsync"/>
 		public Task ExecuteCommandAsync(string commandType, string? activeDocumentPath, string? selectedPath, CancellationToken cancellationToken)
 			=> server.ExecuteCommandAsync(commandType, activeDocumentPath, selectedPath, cancellationToken);

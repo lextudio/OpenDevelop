@@ -150,7 +150,7 @@ public sealed class FolderWorkspaceTests
             File.WriteAllText(main, "namespace N;\nclass P { static void Main() { } }");
             File.WriteAllText(types, "class T { void Main() { } }");
             Assert.Equal(new[] { main, script }, FileBasedApps.FindEntryPoints(nested));
-            Assert.Equal(script, FolderWorkspace.ChooseFileBasedApp(root, script, hasManifest: false, out _));
+            Assert.Equal(script, FolderWorkspace.ChooseFile(root, script, hasManifest: false, [], out _));
 
             // A changed file is read again.
             File.WriteAllText(script, "class NoLongerAProgram { }");
@@ -167,6 +167,63 @@ public sealed class FolderWorkspaceTests
     }
 
     [Fact]
+    public void F5StartsTheActiveScriptOfAnExtension_ElseTheOnlyFileThatRunsByItself()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "fba-scripts-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try {
+            ExtensionFileRunner[] runners = [new(() => typeof(object), ".ps1;.cs")];
+            string script = Path.Combine(root, "Build.PS1"), app = Path.Combine(root, "app.cs"), plain = Path.Combine(root, "plain.cs");
+            File.WriteAllText(plain, "class Plain { }");
+            // An extension does not take C# files: only the IDE's own rule says which of them run.
+            Assert.Null(FolderWorkspace.ChooseFile(root, plain, hasManifest: false, runners, out string problem));
+            Assert.Contains("no file F5 can start", problem);
+            File.WriteAllText(script, "Write-Output 1");
+            Assert.Equal(script, FolderWorkspace.ChooseFile(root, plain, hasManifest: false, runners, out problem));
+            Assert.Null(FolderWorkspace.ChooseFile(root, null, hasManifest: true, runners, out problem));
+            Assert.Null(problem);
+            // The open script starts, not the folder's C# app; without either open the choice is the user's.
+            File.WriteAllText(app, "#!/usr/bin/env dotnet\nConsole.WriteLine(1);");
+            Assert.Equal(script, FolderWorkspace.ChooseFile(root, script, hasManifest: false, runners, out problem));
+            Assert.Equal(script, FolderWorkspace.ChooseFile(root, script, hasManifest: true, runners, out problem));
+            Assert.Equal(app, FolderWorkspace.ChooseFile(root, app, hasManifest: false, runners, out problem));
+            Assert.Null(FolderWorkspace.ChooseFile(root, null, hasManifest: false, runners, out problem));
+            Assert.Contains("several", problem);
+            Assert.Equal(app, FolderWorkspace.ChooseFile(root, script, hasManifest: false, [], out problem));
+            // Beside a project a script starts only when it is open: it may well be the project's deployment.
+            File.Delete(app);
+            File.WriteAllText(Path.Combine(root, "a.csproj"), "<Project />");
+            Assert.Null(FolderWorkspace.ChooseFile(root, null, hasManifest: false, runners, out problem));
+            Assert.Contains("no file F5 can start", problem);
+            Assert.Equal(script, FolderWorkspace.ChooseFile(root, script, hasManifest: false, runners, out problem));
+        } finally {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    public void AScriptGetsItsLaunchProfile_AndNoArgumentsWithoutOne()
+    {
+        string script = Path.Combine(Path.GetTempPath(), "scripts", "build.ps1"), folder = Path.GetDirectoryName(script)!;
+        var profiles = FileRunners.LaunchProfiles(script, FileBasedAppRunner.ParseLaunchProfiles("""
+            { "profiles": {
+              "other program": { "commandName": "Executable", "executablePath": "make" },
+              "all": { "commandName": "Project", "commandLineArgs": "-Target 'a b'", "workingDirectory": "../work", "environmentVariables": { "CI": "1" } },
+              "plain": { "commandName": "Project" }
+            } }
+            """));
+        Assert.Equal(["all", "plain"], profiles.Select(p => p.Name));
+        Assert.Equal(3, FileRunners.LaunchProfiles("/w/app.cs", [profiles[0], profiles[1], new("x", true, "make", "", null, new Dictionary<string, string>())]).Count);
+
+        var all = FileRunners.CreateContext(script, debug: true, FileBasedAppRunner.EffectiveLaunchProfile(profiles, null));
+        Assert.Equal((script, Path.Combine(Path.GetTempPath(), "work"), true, "-Target 'a b'"), (all.FilePath, all.WorkingDirectory, all.Debug, all.Arguments));
+        Assert.Equal("1", all.Environment!["CI"]);
+        var plain = FileRunners.CreateContext(script, debug: false, FileBasedAppRunner.EffectiveLaunchProfile(profiles, "plain"));
+        Assert.Equal((folder, false, ""), (plain.WorkingDirectory, plain.Debug, plain.Arguments));
+        Assert.Null(FileRunners.CreateContext(script, debug: false, null).Arguments);
+    }
+
+    [Fact]
     public void F5RunsTheActiveAppElseTheNodeFolderElseTheOnlyApp()
     {
         var root = Path.Combine(Path.GetTempPath(), "fba-choose-" + Guid.NewGuid().ToString("N"));
@@ -174,19 +231,19 @@ public sealed class FolderWorkspaceTests
         try {
             string plain = Path.Combine(root, "plain.cs"), first = Path.Combine(root, "first.cs"), second = Path.Combine(root, "second.cs");
             File.WriteAllText(plain, "class Plain { }");
-            Assert.Null(FolderWorkspace.ChooseFileBasedApp(root, plain, hasManifest: false, out string problem));
-            Assert.Contains("no C# file-based app", problem);
+            Assert.Null(FolderWorkspace.ChooseFile(root, plain, hasManifest: false, [], out string problem));
+            Assert.Contains("no file F5 can start", problem);
             File.WriteAllText(first, "#!/usr/bin/env dotnet\nConsole.WriteLine(1);");
-            Assert.Equal(first, FolderWorkspace.ChooseFileBasedApp(root, plain, hasManifest: false, out problem));
+            Assert.Equal(first, FolderWorkspace.ChooseFile(root, plain, hasManifest: false, [], out problem));
             Assert.Null(problem);
-            Assert.Null(FolderWorkspace.ChooseFileBasedApp(root, plain, hasManifest: true, out problem));
+            Assert.Null(FolderWorkspace.ChooseFile(root, plain, hasManifest: true, [], out problem));
             Assert.Null(problem);
             File.WriteAllText(second, "#!/usr/bin/env dotnet\nConsole.WriteLine(2);");
-            Assert.Null(FolderWorkspace.ChooseFileBasedApp(root, null, hasManifest: false, out problem));
+            Assert.Null(FolderWorkspace.ChooseFile(root, null, hasManifest: false, [], out problem));
             Assert.Contains("several", problem);
-            Assert.Equal(second, FolderWorkspace.ChooseFileBasedApp(root, second, hasManifest: true, out problem));
+            Assert.Equal(second, FolderWorkspace.ChooseFile(root, second, hasManifest: true, [], out problem));
             string outside = Path.Combine(root + "-other", "app.cs");
-            Assert.Null(FolderWorkspace.ChooseFileBasedApp(root, outside, hasManifest: false, out problem));
+            Assert.Null(FolderWorkspace.ChooseFile(root, outside, hasManifest: false, [], out problem));
             Assert.Contains("several", problem);
         } finally {
             Directory.Delete(root, true);

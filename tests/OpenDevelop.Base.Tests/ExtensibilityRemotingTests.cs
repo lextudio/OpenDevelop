@@ -352,6 +352,11 @@ public class ExtensibilityRemotingTests
 				+ string.Join(",", (launch.Environment ?? new Dictionary<string, string>()).Select(e => e.Key + "=" + e.Value)) + " " + string.Join(",", launch.BreakpointExtensions ?? Array.Empty<string>()));
 			return Task.CompletedTask;
 		}
+		public Task StartFileAsync(string filePath, bool debug, CancellationToken cancellationToken)
+		{
+			lock (IdeCalls) IdeCalls.Add($"file {filePath} {debug}");
+			return Task.CompletedTask;
+		}
 		public OpenDevelop.Extensibility.Shell.DotNetDebugLaunch? DotNetLaunch;
 		public Task StartDotNetDebuggingAsync(OpenDevelop.Extensibility.Shell.DotNetDebugLaunch launch, CancellationToken cancellationToken)
 		{
@@ -1474,6 +1479,8 @@ public class ExtensibilityRemotingTests
 		await extensibility.Shell().SetClipboardTextAsync("copied", ct);
 		await extensibility.Shell().AttachDebuggerAsync(4242, ct);
 		Assert.Throws<ArgumentOutOfRangeException>(() => { _ = extensibility.Shell().AttachDebuggerAsync(0, ct); });
+		await extensibility.Shell().StartFileAsync(Full("build.ps1"), true, ct);
+		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().StartFileAsync("build.ps1", false, ct); });
 		var python = new OpenDevelop.Extensibility.Shell.DebugAdapterLaunch("Python: app.py", Full("bin") + "/python", new[] { "-m", "debugpy.adapter" }, "{\"program\":\"app.py\"}") {
 			AdapterId = "python", WorkingDirectory = Full("work"), Environment = new Dictionary<string, string> { ["PYTHONUTF8"] = "1" }, BreakpointExtensions = new[] { ".py" } };
 		await extensibility.Shell().StartDebugAdapterAsync(python, ct);
@@ -1577,7 +1584,7 @@ public class ExtensibilityRemotingTests
 			"blueprint", new[] { ".blp" }, "blueprint-compiler", Array.Empty<string>()), ct); });
 		lock (host.IdeCalls)
 			Assert.Equal(new[] { "command NewSolution", "close A.Page", "forget " + Full("older.csproj"), "clip copied", "attach 4242",
-				"dap Python: app.py " + Full("bin") + "/python -m debugpy.adapter launch python {\"program\":\"app.py\"} " + Full("work") + " PYTHONUTF8=1 .py",
+				$"file {Full("build.ps1")} True", "dap Python: app.py " + Full("bin") + "/python -m debugpy.adapter launch python {\"program\":\"app.py\"} " + Full("work") + " PYTHONUTF8=1 .py",
 				"terminal agent --resume,s1 " + Full("work") + " Agent agent:s1 A=1",
 				"terminal-text agent:s1 exit\\r",
 				"terminal-text gone \u00a0",

@@ -397,6 +397,44 @@ public class ExtensionProcessHostTests
 		}
 	}
 
+	// F5 on a script -> ExtensionFileRunner.StartFactory -> ExtensionCommandFactory -> the runner in the add-in host, which gets the
+	// file, the launch profile's arguments and variables, and starts it back in the IDE.
+	[Fact]
+	public async Task Factory_HasAFileRunner_InTheAddInHost_StartAFile()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var (dotnet, hostAssembly, sample) = Paths();
+		var host = new Host();
+		var started = new List<ExtensionProcessHost>();
+		var factory = new ICSharpCode.SharpDevelop.Extensibility.ExtensionCommandFactory(host,
+			_ => new Context(null), work => Task.Run(work), _ => { },
+			async (assembly, ideHost, token) => {
+				var process = await ExtensionProcessHost.StartAsync(dotnet, hostAssembly, assembly.Location, ideHost, token);
+				lock (started) started.Add(process);
+				return process;
+			});
+		Type runner = System.Reflection.Assembly.LoadFrom(sample).GetType("OpenDevelop.ExtensibilitySample.SampleFileRunner", throwOnError: true)!;
+		string file = Path.Combine(Full("w"), "a.odsample");
+		var context = new OpenDevelop.Extensibility.Shell.FileRunContext(file, Full("w"), true) {
+			Arguments = "-Name 'a b'", Environment = new Dictionary<string, string> { ["MODE"] = "test" },
+		};
+		try {
+			await factory.StartFileAsync(runner, context, ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+			var adapter = host.StartedAdapter!;
+			Assert.Equal(("debug -Name 'a b'", Full("w")), (adapter.Name, adapter.WorkingDirectory));
+			Assert.Equal(file, System.Text.Json.JsonDocument.Parse(adapter.Configuration).RootElement.GetProperty("program").GetString());
+			Assert.Equal("test", adapter.Environment!["MODE"]);
+			Assert.Equal(Assert.Single(started).ProcessId.ToString(), adapter.Environment!["SAMPLE_RUNNER"]);
+			// Without a launch profile the runner is told so, rather than given empty arguments.
+			await factory.StartFileAsync(runner, new(file, Full("w"), false), ct).WaitAsync(TimeSpan.FromSeconds(60), ct);
+			Assert.Equal("run (none)", host.StartedAdapter!.Name);
+			await Assert.ThrowsAsync<RemoteInvocationException>(() => started[0].StartFileWithAsync("OpenDevelop.ExtensibilitySample.SampleCustomTool", context, ct));
+		} finally {
+			foreach (var process in started)
+				process.Dispose();
+		}
+	}
+
 	// F5 on a launch.json configuration -> ExtensionDebugConfigurationProvider.LaunchFactory -> ExtensionCommandFactory -> the
 	// provider in the add-in host, which starts a debug adapter back in the IDE with the configuration it was given.
 	[Fact]

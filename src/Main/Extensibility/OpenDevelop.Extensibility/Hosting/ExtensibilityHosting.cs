@@ -261,6 +261,10 @@ namespace OpenDevelop.Extensibility.Hosting
 		Task StartDebugAdapterAsync(OpenDevelop.Extensibility.Shell.DebugAdapterLaunch launch, CancellationToken cancellationToken)
 			=> throw new NotSupportedException("This host has no debugger for debug adapters.");
 
+		/// <summary>Runs or debugs one file that needs no project, as Ctrl+F5 and F5 do in a folder workspace.</summary>
+		Task StartFileAsync(string filePath, bool debug, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host cannot run files.");
+
 		/// <summary>Debugs a .NET program in another environment, where the IDE's .NET debug adapter runs too.</summary>
 		Task StartDotNetDebuggingAsync(OpenDevelop.Extensibility.Shell.DotNetDebugLaunch launch, CancellationToken cancellationToken)
 			=> throw new NotSupportedException("This host has no .NET debugger.");

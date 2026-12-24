@@ -841,6 +841,23 @@ namespace OpenDevelop.Extensibility.Shell
 		}
 
 		/// <summary>
+		/// Runs or debugs one file that needs no project, as Ctrl+F5 and F5 do in a folder workspace, also when a solution or
+		/// nothing is open: a C# file-based app, or a file an extension's <see cref="FileRunner"/> takes, with the launch profile
+		/// the user chose for it. The IDE saves the documents first and tells the user when the file cannot start. Completes
+		/// when the IDE has taken the request. <see cref="InvalidOperationException"/> when nothing runs files of this kind.
+		/// </summary>
+		/// <param name="filePath">The file's full path.</param>
+		/// <param name="debug">Whether to debug it or only run it.</param>
+		[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
+		public Task StartFileAsync(string filePath, bool debug, CancellationToken cancellationToken)
+		{
+			if (string.IsNullOrEmpty(filePath) || !System.IO.Path.IsPathFullyQualified(filePath))
+				throw new ArgumentException("A full path is needed.", nameof(filePath));
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.StartFileAsync(filePath, debug, cancellationToken);
+		}
+
+		/// <summary>
 		/// Debugs a .NET program in another environment, such as a Linux container, with the IDE's own .NET debugger: every
 		/// debugger window, breakpoint kind and step works as for a program on this machine, except what needs its process or
 		/// its files here (Hot Reload, dumps, symbols found or decompiled by the IDE). A program that is started while others

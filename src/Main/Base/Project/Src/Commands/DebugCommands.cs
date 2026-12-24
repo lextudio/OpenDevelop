@@ -49,8 +49,8 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 
 		protected override void Run(IClientContext context)
 		{
-			// A folder workspace has no MSBuild solution: F5 debugs and Ctrl+F5 runs the C# file-based app in the active
-			// editor, else the folder's Node start script or main file, else the folder's only file-based app.
+			// A folder workspace has no MSBuild solution: F5 debugs and Ctrl+F5 runs the file in the active editor when it
+			// runs by itself, else the folder's Node start script or main file, else the folder's only such file.
 			if (SD.ProjectService.CurrentSolution == null && FolderWorkspace.Root is { } folderRoot) {
 				FolderWorkspace.Start(folderRoot, SD.Workbench.ActiveViewContent?.PrimaryFileName?.ToString(), withDebugger);
 				return;

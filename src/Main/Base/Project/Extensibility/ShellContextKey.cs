@@ -62,6 +62,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>"true" when the active document is a C# file-based app (doc/technotes/file-based-apps.md).</summary>
 		public static ClientContextKey ActiveFileBasedApp => new("OpenDevelop.ActiveFileBasedApp");
 
+		/// <summary>"true" when the active document runs by itself: a C# file-based app, or a file an extension's FileRunner takes.</summary>
+		public static ClientContextKey ActiveRunnableFile => new("OpenDevelop.ActiveRunnableFile");
+
 		/// <summary>Whether the workspace is trusted to build.</summary>
 		public static ClientContextKey CanBuildWorkspace => new("OpenDevelop.CanBuildWorkspace");
 
@@ -111,6 +114,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				return Flag(FolderWorkspace.Root != null);
 			if (key == ActiveFileBasedApp.Name)
 				return Flag(ActiveFileBasedAppFile() != null);
+			if (key == ActiveRunnableFile.Name)
+				return Flag(ActiveRunnableFilePath() != null);
 			if (key == Navigation.Name)
 				return (NavigationService.CanNavigateBack ? "back;" : "") + (NavigationService.CanNavigateForwards ? "forward" : "");
 			if (key == CanBuildWorkspace.Name)
@@ -131,6 +136,13 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		{
 			string file = SD.Workbench?.ActiveViewContent?.PrimaryFileName?.ToString();
 			return file != null && File.Exists(file) && FileBasedApps.IsEntryPoint(file) ? file : null;
+		}
+
+		/// <summary>The file of the active document when it runs by itself (<see cref="FileRunners"/>), else null.</summary>
+		internal static string ActiveRunnableFilePath()
+		{
+			string file = SD.Workbench?.ActiveViewContent?.PrimaryFileName?.ToString();
+			return file != null && FileRunners.CanRun(file, FileRunners.All()) ? file : null;
 		}
 
 		static string DocumentState(IWorkbenchWindow window)

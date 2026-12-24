@@ -3984,3 +3984,31 @@ abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineComple
 [ODEXT003]static OpenDevelop.Extensibility.Shell.DotNetDebugAdapter.operator ==(OpenDevelop.Extensibility.Shell.DotNetDebugAdapter? left, OpenDevelop.Extensibility.Shell.DotNetDebugAdapter? right) -> bool
 [ODEXT003]static OpenDevelop.Extensibility.Shell.DotNetDebugAttach.operator !=(OpenDevelop.Extensibility.Shell.DotNetDebugAttach? left, OpenDevelop.Extensibility.Shell.DotNetDebugAttach? right) -> bool
 [ODEXT003]static OpenDevelop.Extensibility.Shell.DotNetDebugAttach.operator ==(OpenDevelop.Extensibility.Shell.DotNetDebugAttach? left, OpenDevelop.Extensibility.Shell.DotNetDebugAttach? right) -> bool
+[ODEXT003]OpenDevelop.Extensibility.Shell.FileRunContext
+[ODEXT003]OpenDevelop.Extensibility.Shell.FileRunContext.<Clone>$() -> OpenDevelop.Extensibility.Shell.FileRunContext!
+[ODEXT003]OpenDevelop.Extensibility.Shell.FileRunContext.Arguments.get -> string?
+[ODEXT003]OpenDevelop.Extensibility.Shell.FileRunContext.Arguments.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.FileRunContext.Debug.get -> bool
+[ODEXT003]OpenDevelop.Extensibility.Shell.FileRunContext.Debug.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.FileRunContext.Deconstruct(out string! FilePath, out string! WorkingDirectory, out bool Debug) -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.FileRunContext.Environment.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+[ODEXT003]OpenDevelop.Extensibility.Shell.FileRunContext.Environment.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.FileRunContext.Equals(OpenDevelop.Extensibility.Shell.FileRunContext? other) -> bool
+[ODEXT003]OpenDevelop.Extensibility.Shell.FileRunContext.FilePath.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.FileRunContext.FilePath.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.FileRunContext.FileRunContext(string! FilePath, string! WorkingDirectory, bool Debug) -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.FileRunContext.WorkingDirectory.get -> string!
+[ODEXT003]OpenDevelop.Extensibility.Shell.FileRunContext.WorkingDirectory.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.FileRunner
+[ODEXT003]OpenDevelop.Extensibility.Shell.FileRunner.FileRunner() -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.FileRunnerConfiguration
+[ODEXT003]OpenDevelop.Extensibility.Shell.FileRunnerConfiguration.Extensions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+[ODEXT003]OpenDevelop.Extensibility.Shell.FileRunnerConfiguration.FileRunnerConfiguration(params string![]! extensions) -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.ShellExtensibility.StartFileAsync(string! filePath, bool debug, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+[ODEXT003]abstract OpenDevelop.Extensibility.Shell.FileRunner.FileRunnerConfiguration.get -> OpenDevelop.Extensibility.Shell.FileRunnerConfiguration!
+[ODEXT003]abstract OpenDevelop.Extensibility.Shell.FileRunner.StartAsync(OpenDevelop.Extensibility.Shell.FileRunContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+[ODEXT003]override OpenDevelop.Extensibility.Shell.FileRunContext.Equals(object? obj) -> bool
+[ODEXT003]override OpenDevelop.Extensibility.Shell.FileRunContext.GetHashCode() -> int
+[ODEXT003]override OpenDevelop.Extensibility.Shell.FileRunContext.ToString() -> string!
+[ODEXT003]static OpenDevelop.Extensibility.Shell.FileRunContext.operator !=(OpenDevelop.Extensibility.Shell.FileRunContext? left, OpenDevelop.Extensibility.Shell.FileRunContext? right) -> bool
+[ODEXT003]static OpenDevelop.Extensibility.Shell.FileRunContext.operator ==(OpenDevelop.Extensibility.Shell.FileRunContext? left, OpenDevelop.Extensibility.Shell.FileRunContext? right) -> bool

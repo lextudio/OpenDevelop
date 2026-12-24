@@ -32,6 +32,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>The active document is a C# file-based app.</summary>
 		internal static ActivationConstraint FileBasedAppActive { get; } = ActivationConstraint.ClientContext(ShellContextKey.ActiveFileBasedApp, "^true$");
 
+		/// <summary>The active document runs by itself: a C# file-based app, or a file an extension's FileRunner takes.</summary>
+		internal static ActivationConstraint RunnableFileActive { get; } = ActivationConstraint.ClientContext(ShellContextKey.ActiveRunnableFile, "^true$");
+
 		/// <summary>A project is the menu's owner, or the current one.</summary>
 		internal static ActivationConstraint ProjectActive { get; } = ActivationConstraint.ClientContext(ClientContextKey.Project.Language, ".");
 

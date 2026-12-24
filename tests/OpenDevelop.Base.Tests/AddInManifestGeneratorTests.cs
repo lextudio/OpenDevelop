@@ -957,6 +957,32 @@ public class AddInManifestGeneratorTests
 	}
 
 	[Contribution]
+	public sealed class TestFileRunner : OpenDevelop.Extensibility.Shell.FileRunner
+	{
+		public override OpenDevelop.Extensibility.Shell.FileRunnerConfiguration FileRunnerConfiguration => new(".odrun", ".odr2");
+
+		public override Task StartAsync(OpenDevelop.Extensibility.Shell.FileRunContext context, CancellationToken cancellationToken)
+			=> throw new NotSupportedException();
+	}
+
+	[Fact]
+	public void FileRunners_BecomeCodons_ForTheirExtensions()
+	{
+		Assert.Equal(ICSharpCode.SharpDevelop.Project.ExtensionFileRunner.AddInPath, AddInManifestGenerator.FileRunnersPath);
+		XElement codon = Assert.Single(Generate().Elements("Path").Where(p => (string?)p.Attribute("name") == AddInManifestGenerator.FileRunnersPath).Elements("FileRunner"));
+		Assert.Equal((typeof(TestFileRunner).FullName, ".odrun;.odr2"), ((string?)codon.Attribute("class"), (string?)codon.Attribute("extensions")));
+		string manifest = File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "Main", "Base", "Project", "ICSharpCode.SharpDevelop.addin"));
+		Assert.Contains("<Doozer name=\"FileRunner\" class=\"" + typeof(ICSharpCode.SharpDevelop.Project.FileRunnerDoozer).FullName + "\"/>", manifest);
+
+		var runner = new ICSharpCode.SharpDevelop.Project.ExtensionFileRunner(() => typeof(TestFileRunner), (string?)codon.Attribute("extensions"));
+		Assert.True(runner.CanRun("/w/A.ODRUN"));
+		Assert.False(runner.CanRun("/w/a.odrun.txt"));
+		Assert.False(runner.CanRun("/w/odrun"));
+		foreach (string[] wrong in new[] { Array.Empty<string>(), new[] { "ps1" }, new[] { "." }, new[] { ".a;.b" }, new[] { ".a/b" } })
+			Assert.Throws<ArgumentException>(() => new OpenDevelop.Extensibility.Shell.FileRunnerConfiguration(wrong));
+	}
+
+	[Contribution]
 	public sealed class TestDebugConfigurationProvider : OpenDevelop.Extensibility.Shell.DebugConfigurationProvider
 	{
 		public override OpenDevelop.Extensibility.Shell.DebugConfigurationProviderConfiguration DebugConfigurationProviderConfiguration => new("firefox", "od-test");

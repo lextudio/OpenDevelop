@@ -36,6 +36,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}).WaitAsync(cancellationToken);
 		}
 
+		public async Task StartFileAsync(string filePath, bool debug, CancellationToken cancellationToken)
+		{
+			await SD.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
+			ICSharpCode.SharpDevelop.Project.FileRunners.Start(filePath, debug);
+		}
+
 		public async Task StartDotNetDebuggingAsync(OpenDevelop.Extensibility.Shell.DotNetDebugLaunch launch, CancellationToken cancellationToken)
 		{
 			ArgumentNullException.ThrowIfNull(launch);

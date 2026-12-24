@@ -17,9 +17,11 @@ is compiled unless `#:include` adds others. References: <https://learn.microsoft
   a `*proj`, `.sln` or `.slnx` is opened as that project instead: `dotnet run app.cs` would run the project there. The first
   app is the file Workspace Trust is established for. A folder can be both a JavaScript/TypeScript folder and a folder of
   apps (`FolderWorkspace`).
-- **F5 and Ctrl+F5 in a folder workspace.** The app in the active editor runs; else a JavaScript/TypeScript folder runs its
-  Node start script or main file; else the folder's only app. With several apps and none active, the IDE asks the user to
-  open the one to run.
+- **F5 and Ctrl+F5 in a folder workspace** (`FolderWorkspace.Start`), the same for every language: the file in the active
+  editor starts when it runs by itself, as a C# app or with an extension's file runner (below); else F5 debugs the folder's
+  `launch.json` configuration; else a JavaScript/TypeScript folder runs its Node start script or main file; else the only
+  file at the top of the folder that runs by itself. With several and none active, the IDE asks the user to open the one to
+  run. For a C# app:
   - Ctrl+F5 (`FileBasedAppRunner.TryRun`): `dotnet run --file <app>` in the integrated terminal, one tab per app.
   - F5 (`FileBasedAppRunner.TryDebug`): `dotnet build <app>` into the Build output, then
     `dotnet run-api` with `{"$type":"GetRunCommand","EntryPointFileFullPath":...}` on standard input, which answers with the
@@ -51,6 +53,19 @@ is compiled unless `#:include` adds others. References: <https://learn.microsoft
   When the first profile is an `Executable` one, `run-api`'s program is not the app, which F5 then reads with
   `dotnet build <app> -getProperty:RunCommand` (an evaluation; it builds nothing). `$(...)` expressions in profile
   values are not expanded on that path.
+- **Files of other languages** (`FileRunners`). An extension runs single files of its kinds with a `[Contribution]`
+  `FileRunner` (`OpenDevelop.Extensibility.Shell`, experimental) whose `FileRunnerConfiguration` names the extensions, such as
+  `.ps1`; `.cs` stays the IDE's. The IDE demands `TrustCapability.RunProgram`, saves the documents, reads
+  `<name>.run.json` and calls `StartAsync(FileRunContext, ct)` with the file, the folder to run in, whether to debug, and
+  the chosen profile's arguments and variables. `Arguments` is null without a profile, so the runner can use a default of
+  its own; settings that do not parse stop the run with a message. Debug > File-Based App Launch Settings and Launch Profile
+  show for these files too (context key `OpenDevelop.ActiveRunnableFile`); `Executable` profiles are not offered, and a
+  profile's `workingDirectory` is honoured. Files of one name share their settings: `build.cs` and `build.ps1` both read
+  `build.run.json`. The extension's own Run and Debug commands call `Shell().StartFileAsync(path, debug, ct)`, which takes
+  the same way, also with a solution or nothing open. Path: `FileRunner` codon (`/SharpDevelop/Workbench/FileRunners`,
+  attribute `extensions`, written by the manifest generator), `ExtensionFileRunner.StartFactory`, `ExtensionCommandFactory`,
+  `IExtensionProcessRpc.StartFileWithAsync`. In a folder with a project or solution a script starts only when it is
+  the active file. The PowerShell Binding in `../opendevelop-addins` is the first user.
 - **New File.** The bundled item template "C# File-Based App" (`src/Main/SharpDevelop/Templates/Bundled/FileBasedApp`,
   short name `od-fileapp`) writes `<name>.cs` with a `#!/usr/bin/env dotnet` line, a comment on directives and a hello
   world; the SDK ships no such item template.
