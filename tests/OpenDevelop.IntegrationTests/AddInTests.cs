@@ -6354,6 +6354,51 @@ EndGlobal
         }
     }
 
+    /// <summary>
+    /// A whole module can take minutes to decompile. Until then its document shows that it is working, its Cancel button
+    /// really ends the work, and opening the module again starts over.
+    /// </summary>
+    [Fact]
+    public async Task DecompilingAWholeModule_ShowsProgressAndCanBeCancelled()
+    {
+        // The largest assembly at hand: it is far from done when the test presses Cancel.
+        var assemblyPath = typeof(object).Assembly.Location;
+        var name = System.IO.Path.GetFileNameWithoutExtension(assemblyPath);
+        var opening = _app.InvokeAsync("od.ilspy.open-assembly", assemblyPath); // returns when the decompile has ended
+
+        JsonElement state = default;
+        async Task WaitForAsync(Func<JsonElement, bool> condition, string what, int seconds)
+        {
+            var deadline = DateTime.UtcNow.AddSeconds(seconds);
+            do
+            {
+                state = await _app.InvokeAsync("od.ilspy.decompiling", name, "");
+                if (state.GetProperty("success").GetBoolean() && condition(state))
+                    return;
+                await Task.Delay(100);
+            } while (DateTime.UtcNow < deadline);
+            Assert.Fail($"Expected {what}; got {state}");
+        }
+        bool Shown(JsonElement s) => s.GetProperty("running").GetBoolean() && s.GetProperty("indicatorVisible").GetBoolean()
+            && s.GetProperty("indicatorWidth").GetDouble() > 100 && s.GetProperty("indicatorHeight").GetDouble() > 100;
+        bool Ended(JsonElement s) => !s.GetProperty("running").GetBoolean() && !s.GetProperty("indicatorVisible").GetBoolean();
+
+        await WaitForAsync(Shown, "the waiting display over the empty document", 60);
+        Assert.Equal(0, state.GetProperty("textLength").GetInt32());
+
+        await _app.InvokeAsync("od.ilspy.decompiling", name, "cancel");
+        // "running" is false only when the decompiler itself has stopped, not when the display is gone.
+        await WaitForAsync(Ended, "the decompiler to stop after Cancel", 15);
+        Assert.StartsWith("// ", state.GetProperty("textStart").GetString());
+        Assert.True(state.GetProperty("textLength").GetInt32() < 200, $"Expected only the note that it was cancelled; got {state}");
+        await opening;
+
+        await _app.InvokeAsync("od.ilspy.decompiling", name, "open");
+        await WaitForAsync(Shown, "a second start after the module was opened again", 15);
+        await _app.InvokeAsync("od.ilspy.decompiling", name, "cancel");
+        await WaitForAsync(Ended, "the decompiler to stop the second time", 15);
+    }
+
     [Fact]
     public async Task OpenAssembly_ShowsIlSpyPadsWithRealContent()
     {

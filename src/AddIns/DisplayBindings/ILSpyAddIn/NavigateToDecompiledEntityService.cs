@@ -86,6 +86,7 @@ namespace ICSharpCode.ILSpyAddIn
 				if (viewContent.DecompiledTypeName.Equals(target)) {
 					viewContent.WorkbenchWindow.SelectWindow();
 					viewContent.JumpToMember(memberKey);
+					viewContent.RestartIfCancelled();
 					return viewContent.DecompilationTask;
 				}
 			}

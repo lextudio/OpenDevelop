@@ -52,6 +52,8 @@ namespace ICSharpCode.ILSpyAddIn
 		internal bool IsDecompilationDone => decompilationFinished;
 		
 		readonly CodeEditor codeEditor = new CodeEditor();
+		readonly DecompilingIndicator indicator;
+		bool cancelledByUser;
 		CancellationTokenSource cancellation = new CancellationTokenSource();
 		ICSharpCode.ILSpy.LanguageService languageService;
 		IReadOnlyDictionary<string, TextLocation> memberLocations = new Dictionary<string, TextLocation>();
@@ -63,6 +65,8 @@ namespace ICSharpCode.ILSpyAddIn
 		{
 			this.DecompiledTypeName = typeName;
 
+			this.indicator = new DecompilingIndicator(codeEditor);
+			this.indicator.CancelRequested += delegate { CancelDecompilation(); };
 			this.Services = codeEditor.GetRequiredService<IServiceContainer>();
 			codeEditor.PrimaryTextEditor.TextArea.LeftMargins.RemoveAll(m => m is ChangeMarkerMargin);
 			// Reference hyperlink navigation (doc/technotes/ilspy.md "Unify C# document hosting" -
@@ -139,6 +143,7 @@ namespace ICSharpCode.ILSpyAddIn
 		public override void Dispose()
 		{
 			cancellation.Cancel();
+			indicator.Stop();
 			SD.ResourceService.LanguageChanged -= ResourceService_LanguageChanged;
 			if (languageService != null)
 				languageService.PropertyChanged -= LanguageService_PropertyChanged;
@@ -210,9 +215,33 @@ namespace ICSharpCode.ILSpyAddIn
 			DecompilationTask = InitializeView();
 		}
 
+		/// <summary>Whether the code is still being produced; false once it is there, failed or was cancelled.</summary>
+		internal bool IsDecompiling => !DecompilationTask.IsCompleted;
+
+		internal DecompilingIndicator Indicator => indicator;
+
+		void CancelDecompilation()
+		{
+			if (!IsDecompiling || cancellation.IsCancellationRequested)
+				return;
+			cancelledByUser = true;
+			cancellation.Cancel();
+		}
+
+		/// <summary>Decompiles again when the user stopped it, so that opening the entity once more shows its code.</summary>
+		public void RestartIfCancelled()
+		{
+			if (!cancelledByUser)
+				return;
+			cancellation = new CancellationTokenSource();
+			DecompilationTask = InitializeView();
+		}
+
 		async System.Threading.Tasks.Task InitializeView()
 		{
 			var token = cancellation.Token;
+			cancelledByUser = false;
+			indicator.Start();
 			// Read on the UI thread: the language service and settings belong to the hosted ILSpy.
 			var language = languageService?.Language;
 			ICSharpCode.ILSpy.DecompilationOptions options = null;
@@ -232,7 +261,11 @@ namespace ICSharpCode.ILSpyAddIn
 				ApplyHighlighting(language);
 				OnDecompilationFinished(result.Output);
 			} catch (OperationCanceledException) {
-				// ignore cancellation
+				// The document was closed, a newer decompile replaced this one, or the user pressed Cancel.
+				if (cancelledByUser && token == cancellation.Token) {
+					codeEditor.Document.Text = "// " + IlSpyLocalization.GetString("DecompilationWasCancelled");
+					codeEditor.Document.UndoStack.ClearAll();
+				}
 			} catch (Exception ex) {
 				if (token.IsCancellationRequested)
 					return;
@@ -243,6 +276,9 @@ namespace ICSharpCode.ILSpyAddIn
 				writer.WriteLine();
 				writer.WriteLine(ex.ToString());
 				OnDecompilationFinished(writer.ToString());
+			} finally {
+				if (token == cancellation.Token)
+					indicator.Stop();
 			}
 		}
 		

@@ -1,0 +1,19 @@
+<UserControl x:Class="ICSharpCode.ILSpyAddIn.DecompilingIndicator"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ilspy="clr-namespace:ICSharpCode.ILSpyAddIn"
+             Visibility="Collapsed">
+	<UserControl.Resources>
+		<!-- The look of ILSpy's own waiting display (DecompilerTextView.xaml). -->
+		<SolidColorBrush x:Key="backgroundBrush" Color="{DynamicResource {x:Static SystemColors.WindowColorKey}}" Opacity=".75" />
+	</UserControl.Resources>
+	<Border Background="{StaticResource backgroundBrush}">
+		<StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="12">
+			<TextBlock x:Name="title" FontSize="14pt" Margin="3" TextWrapping="Wrap" TextAlignment="Center"
+			           Text="{ilspy:IlSpyText Decompiling}" Foreground="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
+			<ProgressBar x:Name="progressBar" Height="16" Width="320" Margin="3" />
+			<Button x:Name="cancelButton" Click="CancelButton_Click" HorizontalAlignment="Center" Margin="3" Padding="12,3"
+			        Content="{ilspy:IlSpyText Cancel}" />
+		</StackPanel>
+	</Border>
+</UserControl>

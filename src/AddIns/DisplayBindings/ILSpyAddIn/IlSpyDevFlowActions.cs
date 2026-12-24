@@ -747,6 +747,30 @@ namespace ICSharpCode.ILSpyAddIn
 			}
 		}
 
+		[DevFlowAction("od.ilspy.decompiling", Description = "State of the whole-module document of an assembly (short name) while its code is being produced: whether it is running, whether the waiting display covers it, and the start of its text. what: empty reads only, 'cancel' presses the display's Cancel button, 'open' opens the document again as a click in the tree does")]
+		public static string Decompiling(string shortName, string what)
+		{
+			var view = SD.Workbench.ViewContentCollection.OfType<DecompiledViewContent>()
+				.FirstOrDefault(v => v.DecompiledTypeName.IsWholeModule
+					&& string.Equals(System.IO.Path.GetFileNameWithoutExtension(v.DecompiledTypeName.AssemblyFile), shortName, StringComparison.OrdinalIgnoreCase));
+			if (view == null)
+				return JsonSerializer.Serialize(new { success = false, error = "No whole-module document of '" + shortName + "'." });
+			if (what == "cancel")
+				view.Indicator.Cancel();
+			else if (what == "open")
+				NavigateToDecompiledEntityService.NavigateToModule(view.DecompiledTypeName.AssemblyFile);
+			string text = ((ICSharpCode.AvalonEdit.AddIn.CodeEditor)view.Control).Document.Text;
+			return JsonSerializer.Serialize(new {
+				success = true,
+				running = view.IsDecompiling,
+				indicatorVisible = view.Indicator.IsVisible,
+				indicatorWidth = view.Indicator.ActualWidth,
+				indicatorHeight = view.Indicator.ActualHeight,
+				textLength = text.Length,
+				textStart = text.Length > 200 ? text[..200] : text
+			});
+		}
+
 		[DevFlowAction("od.ilspy.click-reference", Description = "Exercise the actual click-a-reference-to-navigate behavior on the currently active native decompiled document (DecompiledViewContent.TryNavigateAtOffset) - finds the given substring's offset in the document text and clicks there, exactly as a real Ctrl+Click would resolve once GetPositionFromPoint has mapped a pixel to that same offset (no synthetic-mouse-event capability exists in this environment, so this verifies everything downstream of that standard AvalonEdit API call). occurrence selects which match of the substring to click (0 = first)")]
 		public static async Task<string> ClickReference(string substring, int occurrence)
 		{

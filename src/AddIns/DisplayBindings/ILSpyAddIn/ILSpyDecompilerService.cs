@@ -165,6 +165,8 @@ namespace ICSharpCode.ILSpyAddIn
 				}
 				var settings = new DecompilerSettings();
 				var decompiler = CreateDecompiler(name.AssemblyFile, settings);
+				// Without this a closed or cancelled document keeps a core busy until the whole module is done.
+				decompiler.CancellationToken = cancellationToken;
 				var syntaxTree = name.IsWholeModule
 					? decompiler.DecompileWholeModuleAsSingleFile()
 					: decompiler.DecompileType(new DecompilerFullTypeName(name.Type.ReflectionName));
@@ -180,6 +182,7 @@ namespace ICSharpCode.ILSpyAddIn
 				// *before* everything else (render, location pass, debug symbols) - matching
 				// upstream exactly - because it's an AST shape decision ("does this expression need
 				// parens for readability"), not scaffolding for a side channel.
+				cancellationToken.ThrowIfCancellationRequested();
 				syntaxTree.AcceptVisitor(new InsertParenthesesVisitor { InsertParenthesesForReadability = true });
 
 				// ROOT CAUSE FIX (2026-08-03) for the "missing startLocation" Debug.Assert storm out
@@ -210,7 +213,9 @@ namespace ICSharpCode.ILSpyAddIn
 				// the debug-symbol pass. DebugSymbols is live - ILSpySymbolSource.cs feeds it to the
 				// debugger for stepping into decompiled code - so it cannot simply be dropped.
 				var result = WriteSyntaxTree(syntaxTree, settings, decompiler);
+				cancellationToken.ThrowIfCancellationRequested();
 				SetLocationsInAst(syntaxTree, settings);
+				cancellationToken.ThrowIfCancellationRequested();
 				return result.WithDebugSymbols(CreateDebugSymbols(decompiler, syntaxTree));
 			}
 		}

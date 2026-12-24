@@ -35,11 +35,18 @@ namespace ICSharpCode.ILSpyAddIn
 	sealed class DecompiledSelectionViewContent : AbstractViewContentWithoutFile, IDisposable
 	{
 		readonly CodeEditor codeEditor = new CodeEditor();
+		readonly DecompilingIndicator indicator;
+		bool cancelledByUser;
 		CancellationTokenSource cancellation = new CancellationTokenSource();
 		IReadOnlyList<DecompiledReferenceSpan> references = Array.Empty<DecompiledReferenceSpan>();
 
 		public DecompiledSelectionViewContent()
 		{
+			indicator = new DecompilingIndicator(codeEditor);
+			indicator.CancelRequested += delegate {
+				cancelledByUser = true;
+				cancellation.Cancel();
+			};
 			this.Services = codeEditor.GetRequiredService<IServiceContainer>();
 			codeEditor.PrimaryTextEditor.TextArea.LeftMargins.RemoveAll(m => m is ChangeMarkerMargin);
 			// See DecompiledViewContent's identical hookup for why this is a dedicated handler
@@ -82,6 +89,7 @@ namespace ICSharpCode.ILSpyAddIn
 		public override void Dispose()
 		{
 			cancellation.Cancel();
+			indicator.Stop();
 			SD.ResourceService.LanguageChanged -= ResourceService_LanguageChanged;
 			codeEditor.PrimaryTextEditor.PreviewMouseDown -= OnPreviewMouseDown;
 			codeEditor.Dispose();
@@ -98,6 +106,9 @@ namespace ICSharpCode.ILSpyAddIn
 		{
 			cancellation.Cancel();
 			var token = (cancellation = new CancellationTokenSource()).Token;
+			cancelledByUser = false;
+			options.CancellationToken = token;
+			indicator.Start();
 			try {
 				// Only the decompile itself runs on the background thread. `await` without
 				// ConfigureAwait(false) resumes on the original SynchronizationContext (the WPF
@@ -113,7 +124,12 @@ namespace ICSharpCode.ILSpyAddIn
 				codeEditor.Document.Text = result.Output;
 				codeEditor.Document.UndoStack.ClearAll();
 			} catch (OperationCanceledException) {
-				// a newer RefreshAsync superseded this one - not a failure.
+				// The document was closed, a newer RefreshAsync superseded this one, or the user pressed Cancel.
+				if (cancelledByUser && token == cancellation.Token) {
+					references = Array.Empty<DecompiledReferenceSpan>();
+					codeEditor.Document.Text = "// " + IlSpyLocalization.GetString("DecompilationWasCancelled");
+					codeEditor.Document.UndoStack.ClearAll();
+				}
 			} catch (Exception ex) {
 				if (token.IsCancellationRequested)
 					return;
@@ -125,6 +141,9 @@ namespace ICSharpCode.ILSpyAddIn
 				references = Array.Empty<DecompiledReferenceSpan>();
 				codeEditor.Document.Text = writer.ToString();
 				codeEditor.Document.UndoStack.ClearAll();
+			} finally {
+				if (token == cancellation.Token)
+					indicator.Stop();
 			}
 		}
 
