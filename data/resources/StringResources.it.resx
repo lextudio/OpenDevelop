@@ -10600,6 +10600,9 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="WpfDesign.DocumentError.Message" xml:space="preserve">
     <value>Il documento contiene errori che devono essere corretti perché il designer possa caricarlo. Passa alla scheda XAML per correggere gli errori.</value>
   </data>
+  <data name="WpfDesign.DocumentError.DesignerFailed" xml:space="preserve">
+    <value>Si è verificato un errore nel designer, che non può mostrare questo documento. Il documento non è stato modificato. Per riprovare, chiuderlo e riaprirlo.</value>
+  </data>
   <data name="WpfDesign.DocumentError.Additional" xml:space="preserve">
     <value>Informazioni aggiuntive</value>
   </data>

@@ -10592,6 +10592,9 @@ Bu işlemi iptal etmek için Esc'ye basın.</value>
   <data name="WpfDesign.DocumentError.Message" xml:space="preserve">
     <value>Belge, tasarımcının yüklenebilmesi için düzeltilmesi gereken hatalar içeriyor. Hataları düzeltmek için XAML sekmesine geçin.</value>
   </data>
+  <data name="WpfDesign.DocumentError.DesignerFailed" xml:space="preserve">
+    <value>Tasarımcı başarısız oldu ve bu belgeyi gösteremiyor. Belge değiştirilmedi. Yeniden denemek için belgeyi kapatıp tekrar açın.</value>
+  </data>
   <data name="WpfDesign.DocumentError.Additional" xml:space="preserve">
     <value>Ek bilgi</value>
   </data>

@@ -10600,6 +10600,9 @@ Pulse Esc para cancelar esta operación.</value>
   <data name="WpfDesign.DocumentError.Message" xml:space="preserve">
     <value>El documento contiene errores que deben corregirse para que el diseñador pueda cargarlo. Cambie a la pestaña XAML para corregir los errores.</value>
   </data>
+  <data name="WpfDesign.DocumentError.DesignerFailed" xml:space="preserve">
+    <value>Se produjo un error en el diseñador y no puede mostrar este documento. El documento no se ha modificado. Para volver a intentarlo, ciérrelo y ábralo de nuevo.</value>
+  </data>
   <data name="WpfDesign.DocumentError.Additional" xml:space="preserve">
     <value>Información adicional</value>
   </data>

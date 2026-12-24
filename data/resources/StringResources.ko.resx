@@ -10590,6 +10590,9 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="WpfDesign.DocumentError.Message" xml:space="preserve">
     <value>문서에 오류가 있어 디자이너가 로드할 수 없습니다. XAML 탭으로 전환하여 오류를 수정하십시오.</value>
   </data>
+  <data name="WpfDesign.DocumentError.DesignerFailed" xml:space="preserve">
+    <value>디자이너에 오류가 발생하여 이 문서를 표시할 수 없습니다. 문서는 변경되지 않았습니다. 다시 시도하려면 문서를 닫았다가 다시 여십시오.</value>
+  </data>
   <data name="WpfDesign.DocumentError.Additional" xml:space="preserve">
     <value>추가 정보</value>
   </data>

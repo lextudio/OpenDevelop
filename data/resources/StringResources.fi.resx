@@ -10592,6 +10592,9 @@ Peruuta toiminto painamalla Esc.</value>
   <data name="WpfDesign.DocumentError.Message" xml:space="preserve">
     <value>Asiakirja sisältää virheitä, jotka on korjattava, jotta suunnittelija voi latautua. Korjaa virheet siirtymällä XAML-välilehdelle.</value>
   </data>
+  <data name="WpfDesign.DocumentError.DesignerFailed" xml:space="preserve">
+    <value>Suunnittelija epäonnistui eikä voi näyttää tätä asiakirjaa. Asiakirjaa ei ole muutettu. Yritä uudelleen sulkemalla se ja avaamalla se uudestaan.</value>
+  </data>
   <data name="WpfDesign.DocumentError.Additional" xml:space="preserve">
     <value>Lisätietoja</value>
   </data>

@@ -10590,6 +10590,9 @@ Druk op Esc om deze bewerking te annuleren.</value>
   <data name="WpfDesign.DocumentError.Message" xml:space="preserve">
     <value>Het document bevat fouten die moeten worden hersteld voordat de designer het kan laden. Ga naar het tabblad XAML om de fouten te herstellen.</value>
   </data>
+  <data name="WpfDesign.DocumentError.DesignerFailed" xml:space="preserve">
+    <value>De designer is mislukt en kan dit document niet weergeven. Het document is niet gewijzigd. Sluit het en open het opnieuw om het nog eens te proberen.</value>
+  </data>
   <data name="WpfDesign.DocumentError.Additional" xml:space="preserve">
     <value>Aanvullende informatie</value>
   </data>

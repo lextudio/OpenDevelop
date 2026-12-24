@@ -61,6 +61,7 @@
 				Stretch="Fill" />
 			<TextBlock
 				Grid.Row="2"
+				x:Name="message"
 				TextWrapping="Wrap"
 				Text="{od:Localize WpfDesign.DocumentError.Message}"
 				VerticalAlignment="Top"

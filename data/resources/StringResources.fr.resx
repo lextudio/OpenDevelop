@@ -10577,6 +10577,9 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
   <data name="WpfDesign.DocumentError.Message" xml:space="preserve">
     <value>Le document contient des erreurs qui doivent être corrigées pour que le concepteur puisse se charger. Passez à l'onglet XAML pour corriger les erreurs.</value>
   </data>
+  <data name="WpfDesign.DocumentError.DesignerFailed" xml:space="preserve">
+    <value>Le concepteur a échoué et ne peut pas afficher ce document. Le document n'a pas été modifié. Pour réessayer, fermez-le et ouvrez-le de nouveau.</value>
+  </data>
   <data name="WpfDesign.DocumentError.Additional" xml:space="preserve">
     <value>Informations supplémentaires</value>
   </data>

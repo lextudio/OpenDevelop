@@ -5,9 +5,18 @@ import { resourceLoader } from './parts.js';
 import { deleteFile, writeFile } from './filesystem.js';
 import { dotnet } from './_framework/dotnet.js';
 
-for (const kind of ['log', 'info', 'warn', 'error', 'debug'])
-	console[kind] = (...values) => postMessage(values.join(' '));
-addEventListener('unhandledrejection', e => postMessage({ ended: String(e.reason?.stack ?? e.reason) }));
+/** The runtime's last words, which its exit code does not repeat. */
+let lastError = '';
+for (const kind of ['log', 'info', 'warn', 'error', 'debug']) {
+	console[kind] = (...values) => {
+		const text = values.join(' ');
+		if (kind === 'error')
+			lastError = text;
+		postMessage(text);
+	};
+}
+const end = reason => postMessage({ ended: String(reason?.stack ?? reason) });
+addEventListener('unhandledrejection', e => end(e.reason));
 
 const early = [];
 let receive = message => early.push(message);
@@ -29,6 +38,11 @@ globalThis.designHost = {
 			receive(message);
 	},
 	post: bytes => postMessage(bytes),
+	/** The names of the assemblies that the runtime has itself. */
+	assemblies() {
+		const { coreAssembly = [], assembly = [] } = runtime.getConfig().resources;
+		return [...coreAssembly, ...assembly].map(({ virtualPath }) => virtualPath.replace(/\.(dll|wasm)$/, ''));
+	},
 	beginFrame(width, height) {
 		canvas.width = width;
 		canvas.height = height;
@@ -80,6 +94,10 @@ async function createRuntime() {
 		globalThis.WorkerGlobalScope = undefined;
 		dotnet
 			.withResourceLoader(resourceLoader)
+			.withModuleConfig({
+				onAbort: end,
+				onExit: code => end(`exit code ${code}, ${lastError}`),
+			})
 			.withEnvironmentVariable('MONO_INTERPRETER_OPTIONS', '-precise'); // See start.js.
 		import('./main.js').catch(reject);
 	});

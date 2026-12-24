@@ -10812,6 +10812,9 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
   <data name="WpfDesign.DocumentError.Message" xml:space="preserve">
     <value>Documentul conține erori care trebuie corectate pentru ca designerul să se poată încărca. Comutați la fila XAML pentru a corecta erorile.</value>
   </data>
+  <data name="WpfDesign.DocumentError.DesignerFailed" xml:space="preserve">
+    <value>Designerul a eșuat și nu poate afișa acest document. Documentul nu a fost modificat. Pentru a încerca din nou, închideți-l și deschideți-l încă o dată.</value>
+  </data>
   <data name="WpfDesign.DocumentError.Additional" xml:space="preserve">
     <value>Informații suplimentare</value>
   </data>

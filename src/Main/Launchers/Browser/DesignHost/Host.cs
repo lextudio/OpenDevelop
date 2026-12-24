@@ -28,6 +28,10 @@ public static unsafe partial class Host
 	[JSImport("globalThis.designHost.endFrame")]
 	private static partial byte[] EndFrame();
 
+	/// <summary>The names of the assemblies that the page's runtime has itself.</summary>
+	[JSImport("globalThis.designHost.assemblies")]
+	private static partial string[] RuntimeAssemblies();
+
 	/// <summary>DesignLauncher in Page/ calls it by name.</summary>
 	public static async Task Run(string token, string[] fonts)
 	{
@@ -45,6 +49,7 @@ public static unsafe partial class Host
 			ProcessId = Environment.ProcessId,
 			CreateRenderTarget = CreateRenderTarget,
 			DrawFrame = DrawFrame,
+			RuntimeAssemblies = RuntimeAssemblies().ToHashSet(StringComparer.OrdinalIgnoreCase),
 			Prepare = () => {
 				ProGpuWpfNativeMediaServices.Initialize();
 				foreach (string font in fonts)

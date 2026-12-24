@@ -11124,6 +11124,9 @@ Every translation is marked to be checked by you.</value>
   <data name="WpfDesign.DocumentError.Message" xml:space="preserve">
     <value>The document contains errors which should be fixed so that the designer can load. Switch to XAML Tab to fix the errors.</value>
   </data>
+  <data name="WpfDesign.DocumentError.DesignerFailed" xml:space="preserve">
+    <value>The designer failed and cannot show this document. The document has not been changed. To try again, close it and open it once more.</value>
+  </data>
   <data name="WpfDesign.DocumentError.Additional" xml:space="preserve">
     <value>Additional information</value>
   </data>

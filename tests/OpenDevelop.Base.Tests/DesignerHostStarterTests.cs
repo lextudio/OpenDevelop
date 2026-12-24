@@ -47,6 +47,8 @@ public class DesignerHostStarterTests
 		public int Kills, Disposals;
 		/// <summary>Answers "session/flush" when set.</summary>
 		public Func<Task<DesignerEditSet>>? Flush;
+		/// <summary>Closes the host's side of the channel, as the end of a real host does.</summary>
+		public Action CloseChannel = () => { };
 		public void Kill() { Kills++; End(null); }
 		public void Dispose() { Disposals++; End(null); }
 		public void End(int? code) => exited.TrySetResult(code);
@@ -66,6 +68,7 @@ public class DesignerHostStarterTests
 			});
 			rpc.AddLocalRpcMethod("session/flush", new Func<string, string, long, Task<DesignerEditSet>>((sessionId, documentId, baseVersion) => Flush!()));
 			rpc.StartListening();
+			CloseChannel = rpc.Dispose;
 			Stream = ide;
 			return Task.FromResult<IDesignerHostConnection>(this);
 		}
@@ -123,6 +126,22 @@ public class DesignerHostStarterTests
 		Assert.Equal(1, announced);
 		Assert.False(client.IsAlive);
 		Assert.Contains("exit code 00000009 (9)", client.ChildLog);
+	}
+
+	[Fact]
+	public async Task A_call_that_the_host_does_not_survive_fails_at_once_with_the_hosts_last_words()
+	{
+		var called = new TaskCompletionSource();
+		var starter = new InProcessStarter { Flush = () => { called.SetResult(); return new TaskCompletionSource<DesignerEditSet>().Task; } };
+		using var client = new Client(starter);
+		await client.StartAsync();
+		var call = client.InvokeAsync<DesignerEditSet>("session/flush", new { sessionId = "s", documentId = "d", baseVersion = 1L }, TestContext.Current.CancellationToken);
+		await called.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+		starter.Start!.Output("the host's last words");
+		starter.CloseChannel();
+		var error = await Assert.ThrowsAsync<IOException>(() => call.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
+		Assert.Contains("ended before it completed 'session/flush'", error.Message);
+		Assert.Contains("the host's last words", error.Message);
 	}
 
 	[Fact]

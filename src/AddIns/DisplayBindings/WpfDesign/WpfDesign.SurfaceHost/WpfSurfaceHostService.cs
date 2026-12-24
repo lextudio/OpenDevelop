@@ -157,6 +157,9 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 
 		internal int ProcessId { get; init; } = Environment.ProcessId;
 
+		/// <summary>See <see cref="SurfaceTypeFinder"/>.</summary>
+		internal IReadOnlySet<string>? RuntimeAssemblies { get; init; }
+
 		public WpfSurfaceHostService(string expectedToken, WpfHeadlessDispatcher dispatcher)
 		{
 			this.expectedToken = expectedToken;
@@ -215,7 +218,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				var projectAssemblyPath = ResolveProjectAssemblyPath(snapshot);
 				var typeFinder = string.IsNullOrEmpty(projectAssemblyPath) && snapshot.ReferencedAssemblyPaths.Count == 0
 					? null
-					: new SurfaceTypeFinder(projectAssemblyPath, snapshot.ReferencedAssemblyPaths);
+					: new SurfaceTypeFinder(projectAssemblyPath, snapshot.ReferencedAssemblyPaths, RuntimeAssemblies);
 				if (typeFinder?.ProjectAssembly == null)
 					Console.Error.WriteLine($"design-host: project assembly unavailable; snapshot path='{projectAssemblyPath}'.");
 				AddGlobalUsingLookups(typeFinder, snapshot);

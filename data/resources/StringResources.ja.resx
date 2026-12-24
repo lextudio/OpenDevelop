@@ -10597,6 +10597,9 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="WpfDesign.DocumentError.Message" xml:space="preserve">
     <value>ドキュメントにエラーが含まれているため、デザイナーを読み込めません。[XAML] タブに切り替えてエラーを修正してください。</value>
   </data>
+  <data name="WpfDesign.DocumentError.DesignerFailed" xml:space="preserve">
+    <value>デザイナーでエラーが発生したため、このドキュメントを表示できません。ドキュメントは変更されていません。もう一度試すには、ドキュメントを閉じてから開き直してください。</value>
+  </data>
   <data name="WpfDesign.DocumentError.Additional" xml:space="preserve">
     <value>追加情報</value>
   </data>

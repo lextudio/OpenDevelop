@@ -20,18 +20,21 @@ using System;
 using System.Windows;
 using System.Windows.Controls;
 
+using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 
 namespace ICSharpCode.WpfDesign.AddIn
 {
 	/// <summary>
-	/// A friendly error window displayed when the WPF document does not parse correctly.
+	/// Shown in place of the design surface when the document does not parse, or when the designer itself failed.
 	/// </summary>
 	public partial class WpfDocumentError : UserControl
 	{
 		public WpfDocumentError(Exception e = null)
 		{
 			InitializeComponent();
+			if (e != null && e is not WpfDesignerLoadException)
+				message.Text = StringParser.Parse("${res:WpfDesign.DocumentError.DesignerFailed}");
 			if (e != null)
 				additionalInfo.Text = e.ToString();
 			else

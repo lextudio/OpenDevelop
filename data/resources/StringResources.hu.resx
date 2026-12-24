@@ -10591,6 +10591,9 @@ Az Esc megnyomásával megszakítja a műveletet.</value>
   <data name="WpfDesign.DocumentError.Message" xml:space="preserve">
     <value>A dokumentum hibákat tartalmaz, amelyeket javítani kell, hogy a tervező betölthesse. A hibák javításához váltson az XAML lapra.</value>
   </data>
+  <data name="WpfDesign.DocumentError.DesignerFailed" xml:space="preserve">
+    <value>A tervező hibába ütközött, és nem tudja megjeleníteni ezt a dokumentumot. A dokumentum nem változott. Az újrapróbálkozáshoz zárja be, majd nyissa meg újra.</value>
+  </data>
   <data name="WpfDesign.DocumentError.Additional" xml:space="preserve">
     <value>További információ</value>
   </data>

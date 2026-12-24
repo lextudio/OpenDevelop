@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using System.Windows;
@@ -21,6 +22,10 @@ public sealed class WpfSurfaceHostOptions
 	/// <summary>Draws what the target has recorded in the given size and returns the pixels (RGBA, no padding), for a platform where the host
 	/// cannot wait for the GPU. Null: the host draws to a texture and reads that.</summary>
 	public Func<ProGpuWpfCompositionTarget, int, int, byte[]>? DrawFrame { get; init; }
+
+	/// <summary>The names of the runtime's own assemblies, where it cannot load another assembly of the same name: a runtime with code that was
+	/// compiled ahead of time ends the process then. The designer uses these in place of the project's copies. Null: no such rule.</summary>
+	public IReadOnlySet<string>? RuntimeAssemblies { get; init; }
 
 	/// <summary>Runs on the WPF thread before the first WPF object is made, for example to register fonts.</summary>
 	public Action? Prepare { get; init; }
@@ -56,5 +61,8 @@ public static class WpfSurfaceHost
 	}
 
 	static MultiDocumentWpfSurfaceHostService CreateService(string token, WpfHeadlessDispatcher dispatcher, WpfSurfaceHostOptions options)
-		=> new(token, dispatcher) { ProcessId = options.ProcessId, CreateRenderTarget = options.CreateRenderTarget, DrawFrame = options.DrawFrame };
+		=> new(token, dispatcher) {
+			ProcessId = options.ProcessId, CreateRenderTarget = options.CreateRenderTarget, DrawFrame = options.DrawFrame,
+			RuntimeAssemblies = options.RuntimeAssemblies,
+		};
 }

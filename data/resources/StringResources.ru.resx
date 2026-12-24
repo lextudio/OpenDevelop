@@ -10587,6 +10587,9 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="WpfDesign.DocumentError.Message" xml:space="preserve">
     <value>Документ содержит ошибки, которые нужно исправить, чтобы конструктор мог загрузиться. Перейдите на вкладку XAML и исправьте ошибки.</value>
   </data>
+  <data name="WpfDesign.DocumentError.DesignerFailed" xml:space="preserve">
+    <value>В конструкторе произошла ошибка, и он не может показать этот документ. Документ не изменён. Чтобы повторить попытку, закройте его и откройте снова.</value>
+  </data>
   <data name="WpfDesign.DocumentError.Additional" xml:space="preserve">
     <value>Дополнительные сведения</value>
   </data>

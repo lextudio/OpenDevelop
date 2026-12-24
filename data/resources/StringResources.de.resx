@@ -10601,6 +10601,9 @@ Drücken Sie Esc, um den Vorgang abzubrechen.</value>
   <data name="WpfDesign.DocumentError.Message" xml:space="preserve">
     <value>Das Dokument enthält Fehler, die behoben werden müssen, damit der Designer es laden kann. Wechseln Sie zur Registerkarte XAML, um die Fehler zu beheben.</value>
   </data>
+  <data name="WpfDesign.DocumentError.DesignerFailed" xml:space="preserve">
+    <value>Der Designer ist fehlgeschlagen und kann dieses Dokument nicht anzeigen. Das Dokument wurde nicht geändert. Schließen Sie es und öffnen Sie es erneut, um es noch einmal zu versuchen.</value>
+  </data>
   <data name="WpfDesign.DocumentError.Additional" xml:space="preserve">
     <value>Zusätzliche Informationen</value>
   </data>

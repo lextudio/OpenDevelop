@@ -10587,6 +10587,9 @@ Prima Esc para cancelar esta operação.</value>
   <data name="WpfDesign.DocumentError.Message" xml:space="preserve">
     <value>O documento contém erros que devem ser corrigidos para que o designer o possa carregar. Mude para o separador XAML para corrigir os erros.</value>
   </data>
+  <data name="WpfDesign.DocumentError.DesignerFailed" xml:space="preserve">
+    <value>O designer falhou e não consegue mostrar este documento. O documento não foi alterado. Para tentar novamente, feche-o e volte a abri-lo.</value>
+  </data>
   <data name="WpfDesign.DocumentError.Additional" xml:space="preserve">
     <value>Informações adicionais</value>
   </data>

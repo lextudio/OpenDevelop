@@ -10594,6 +10594,9 @@ Tryck på Esc för att avbryta åtgärden.</value>
   <data name="WpfDesign.DocumentError.Message" xml:space="preserve">
     <value>Dokumentet innehåller fel som måste åtgärdas för att designern ska kunna läsas in. Växla till XAML-fliken för att åtgärda felen.</value>
   </data>
+  <data name="WpfDesign.DocumentError.DesignerFailed" xml:space="preserve">
+    <value>Designern misslyckades och kan inte visa dokumentet. Dokumentet har inte ändrats. Stäng det och öppna det igen för att försöka på nytt.</value>
+  </data>
   <data name="WpfDesign.DocumentError.Additional" xml:space="preserve">
     <value>Ytterligare information</value>
   </data>

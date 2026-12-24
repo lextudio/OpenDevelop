@@ -10379,6 +10379,9 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="WpfDesign.DocumentError.Message" xml:space="preserve">
     <value>文件包含錯誤，必須先修正設計工具才能載入。請切換至 XAML 索引標籤以修正錯誤。</value>
   </data>
+  <data name="WpfDesign.DocumentError.DesignerFailed" xml:space="preserve">
+    <value>設計工具發生錯誤，無法顯示此文件。文件沒有變更。若要重試，請關閉該文件後重新開啟。</value>
+  </data>
   <data name="WpfDesign.DocumentError.Additional" xml:space="preserve">
     <value>其他資訊</value>
   </data>

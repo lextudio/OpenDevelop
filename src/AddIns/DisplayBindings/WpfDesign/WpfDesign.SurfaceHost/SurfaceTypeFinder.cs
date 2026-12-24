@@ -21,6 +21,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 	{
 		readonly string projectAssemblyPath;
 		readonly IReadOnlyList<string> referencedAssemblyPaths;
+		readonly IReadOnlySet<string>? runtimeAssemblies;
 		Assembly? projectAssembly;
 
 		/// <summary>The project's own loaded assembly (null if <c>projectAssemblyPath</c> was
@@ -28,8 +29,11 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		/// as enumerating embedded <c>themes/*.xaml</c> resources without its own separate load.</summary>
 		public Assembly? ProjectAssembly => projectAssembly;
 
-		public SurfaceTypeFinder(string projectAssemblyPath, IReadOnlyList<string> referencedAssemblyPaths)
+		/// <param name="runtimeAssemblies">The names of the assemblies that only the runtime itself may load, see
+		/// WpfSurfaceHostOptions.RuntimeAssemblies; null on a platform without such a rule.</param>
+		public SurfaceTypeFinder(string projectAssemblyPath, IReadOnlyList<string> referencedAssemblyPaths, IReadOnlySet<string>? runtimeAssemblies = null)
 		{
+			this.runtimeAssemblies = runtimeAssemblies;
 			this.projectAssemblyPath = projectAssemblyPath;
 			this.referencedAssemblyPaths = referencedAssemblyPaths;
 			ImportFrom(CreateWpfTypeFinder());
@@ -40,7 +44,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					continue;
 				try
 				{
-					RegisterAssembly(LoadWithoutLocking(path));
+					RegisterAssembly(LoadReference(path));
 				}
 				catch (Exception)
 				{
@@ -51,6 +55,8 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 
 			if (!string.IsNullOrEmpty(projectAssemblyPath) && File.Exists(projectAssemblyPath))
 			{
+				if (RuntimeAssemblyName(projectAssemblyPath) is { } taken)
+					throw new InvalidOperationException($"The project's assembly is called '{taken}', like one that the designer itself uses here. Give the project another AssemblyName.");
 				try
 				{
 					projectAssembly = LoadWithoutLocking(projectAssemblyPath);
@@ -81,7 +87,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			{
 				try
 				{
-					return LoadWithoutLocking(path);
+					return LoadReference(path);
 				}
 				catch (Exception)
 				{
@@ -110,9 +116,21 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 
 		public override XamlTypeFinder Clone()
 		{
-			var copy = new SurfaceTypeFinder(projectAssemblyPath, referencedAssemblyPaths);
+			var copy = new SurfaceTypeFinder(projectAssemblyPath, referencedAssemblyPaths, runtimeAssemblies);
 			copy.ImportFrom(this);
 			return copy;
+		}
+
+		Assembly LoadReference(string path)
+			=> RuntimeAssemblyName(path) is { } name ? Assembly.Load(new AssemblyName(name)) : LoadWithoutLocking(path);
+
+		/// <summary>The assembly's name when the runtime has one of that name itself, otherwise null.</summary>
+		string? RuntimeAssemblyName(string path)
+		{
+			if (runtimeAssemblies == null)
+				return null;
+			var name = AssemblyName.GetAssemblyName(path).Name;
+			return name != null && runtimeAssemblies.Contains(name) ? name : null;
 		}
 
 		// Assembly.LoadFrom keeps the file open for as long as this process lives, and this host is

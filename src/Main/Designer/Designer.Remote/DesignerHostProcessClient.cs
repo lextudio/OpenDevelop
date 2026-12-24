@@ -290,6 +290,11 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 					throw new OperationCanceledException($"The designer host operation '{method}' was cancelled."
 						+ Environment.NewLine + "Child log:" + Environment.NewLine + log, exception, cancellationToken);
 				throw;
+			} catch (ConnectionLostException) {
+				// The host ended while it worked on this call. StreamJsonRpc only knows that "the connection was lost".
+				var log = ChildLog;
+				throw new IOException($"The designer host ended before it completed '{method}'."
+					+ (String.IsNullOrWhiteSpace(log) ? "" : Environment.NewLine + "Child log:" + Environment.NewLine + log));
 			} catch (ObjectDisposedException) {
 				// StreamJsonRpc disposes itself as soon as the underlying pipe breaks, which can win
 				// the race against this.IsAlive noticing the child has exited (e.g. a native crash

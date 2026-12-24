@@ -10578,6 +10578,9 @@ Esc tuto operaci zrušíte.</value>
   <data name="WpfDesign.DocumentError.Message" xml:space="preserve">
     <value>Dokument obsahuje chyby, které je třeba opravit, aby se mohl načíst návrhář. Chyby opravíte na kartě XAML.</value>
   </data>
+  <data name="WpfDesign.DocumentError.DesignerFailed" xml:space="preserve">
+    <value>Návrhář selhal a nemůže tento dokument zobrazit. Dokument nebyl změněn. Chcete-li to zkusit znovu, zavřete jej a znovu otevřete.</value>
+  </data>
   <data name="WpfDesign.DocumentError.Additional" xml:space="preserve">
     <value>Další informace</value>
   </data>

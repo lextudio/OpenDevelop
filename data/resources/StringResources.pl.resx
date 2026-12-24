@@ -10592,6 +10592,9 @@ Naciśnij Esc, aby anulować tę operację.</value>
   <data name="WpfDesign.DocumentError.Message" xml:space="preserve">
     <value>Dokument zawiera błędy, które należy naprawić, aby projektant mógł się załadować. Przejdź na kartę XAML, aby naprawić błędy.</value>
   </data>
+  <data name="WpfDesign.DocumentError.DesignerFailed" xml:space="preserve">
+    <value>Wystąpił błąd projektanta i nie można wyświetlić tego dokumentu. Dokument nie został zmieniony. Aby spróbować ponownie, zamknij go i otwórz jeszcze raz.</value>
+  </data>
   <data name="WpfDesign.DocumentError.Additional" xml:space="preserve">
     <value>Dodatkowe informacje</value>
   </data>

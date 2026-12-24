@@ -12,6 +12,9 @@ sealed class MultiDocumentWpfSurfaceHostService : IDesignerChildService
 
 	/// <summary>The process id the IDE is told; WpfSurfaceHost.Run may set another one.</summary>
 	internal int ProcessId { get; init; } = Environment.ProcessId;
+
+	/// <summary>See <see cref="SurfaceTypeFinder"/>.</summary>
+	internal System.Collections.Generic.IReadOnlySet<string>? RuntimeAssemblies { get; init; }
 	#if !MICROSOFT_WPF
 	/// <summary>Makes the GPU target of a document; null: a headless one of the desktop.</summary>
 	internal Func<System.Windows.Media.ProGPU.ProGpuWpfCompositionTarget>? CreateRenderTarget { get; init; }
@@ -42,6 +45,7 @@ sealed class MultiDocumentWpfSurfaceHostService : IDesignerChildService
 		return documents.GetOrAdd(requestSessionId, documentId, () => {
 			var service = new WpfSurfaceHostService(expectedToken, dispatcher) {
 				ProcessId = ProcessId,
+				RuntimeAssemblies = RuntimeAssemblies,
 				#if !MICROSOFT_WPF
 				CreateRenderTarget = CreateRenderTarget,
 				DrawFrame = DrawFrame,
