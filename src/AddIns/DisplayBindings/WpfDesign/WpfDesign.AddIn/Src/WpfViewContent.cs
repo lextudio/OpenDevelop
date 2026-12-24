@@ -875,6 +875,8 @@ namespace ICSharpCode.WpfDesign.AddIn
 			wasChangedInDesigner = true;
 			UpdateTasks(state.Diagnostics);
 			UpdateOutline(state);
+			// The Properties pad reads a snapshot: show it the values that the step brought back.
+			OnSelectionChanged(control, EventArgs.Empty);
 			PrimaryFile.MakeDirty();
 			CommandManager.InvalidateRequerySuggested();
 			if (undo)

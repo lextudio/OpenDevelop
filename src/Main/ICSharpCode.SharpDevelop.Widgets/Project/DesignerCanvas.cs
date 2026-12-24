@@ -160,7 +160,7 @@ namespace ICSharpCode.SharpDevelop.Widgets
 			themeCombo.SelectedIndex = 0;
 			namesButton = CreateIconToggle("Icons.16x16.DisplayName", "Show control names on the selection outline");
 			nativeLiveButton = CreateIconToggle("Icons.16x16.Run", "Show the renderer's own live window over the canvas (native live)");
-			liveBindingsButton = CreateIconToggle("Icons.16x16.PropertyPad", "Show the app's design-time binding values instead of placeholders");
+			liveBindingsButton = CreateIconToggle("Icons.16x16.Property", "Show the app's design-time binding values instead of placeholders");
 			rasterButton = CreateIconToggle("Icons.16x16.SnapToGrid", "Snap moved elements to the raster");
 			snaplinesButton = CreateIconToggle("Icons.16x16.ToggleGuides", "Snap moved elements to alignment guides");
 			rasterWidthCombo = new ComboBox {
