@@ -383,11 +383,19 @@ jobs:
               echo 'This runner exposed no usable `/dev/kvm`, so the emulator and the debugging journey did not run.'
             } >> "$GITHUB_STEP_SUMMARY"
           fi
-      - uses: actions/setup-java@v6
+      # The image carries it; setup-java asks Adoptium's server first, which was offline on 2026-12-24.
+      - name: Select the preinstalled JDK 17
         if: matrix.job == 'mobile-android' && steps.kvm.outputs.available == 'true'
-        with:
-          distribution: temurin
-          java-version: '17'
+        shell: bash
+        run: |
+          jdk="${JAVA_HOME_17_X64:-}"
+          if [[ -z "${jdk}" || ! -x "${jdk}/bin/javac" ]]; then
+            echo "The runner image has no JDK 17 (JAVA_HOME_17_X64)." >&2
+            exit 1
+          fi
+          echo "JAVA_HOME=${jdk}" >> "${GITHUB_ENV}"
+          echo "${jdk}/bin" >> "${GITHUB_PATH}"
+          "${jdk}/bin/java" -version
       # The journeys build net11.0-android / net11.0-ios fixtures, so they need an SDK 11 and its workloads beside the
       # SDK 11 this job runs the archive on. Install it into ~/.dotnet instead of the job's own root and leave PATH
       # alone: SdkRootCandidates.WithSdk11 finds that folder and the journeys register it with od.sdk.add-custom-root
