@@ -47,6 +47,7 @@ namespace ICSharpCode.PackageManagement
 					transaction.Commit();
 				}
 				completed = true;
+				foreach (MSBuildBasedProject project in projects) new SdkStylePackageReferenceService(project).RefreshLanguageServices();
 			} finally {
 				if (!completed) UiThread.Invoke(() => {
 					foreach (MSBuildBasedProject project in projects) project.ReloadFromDisk();

@@ -19,6 +19,8 @@
     <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
     <InvariantGlobalization>false</InvariantGlobalization>
     <UseSystemResourceKeys>false</UseSystemResourceKeys>
+    <!-- NuGet's search reads an answer without waiting for it, which works only when all of it is there. -->
+    <WasmEnableStreamingResponse>false</WasmEnableStreamingResponse>
     <!-- Compiling ahead of time needs trimming, see KeepEverything. -->
     <PublishTrimmed>false</PublishTrimmed>
     <PublishTrimmed Condition="'$(RunAOTCompilation)' == 'true'">true</PublishTrimmed>

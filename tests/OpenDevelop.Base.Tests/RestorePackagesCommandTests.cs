@@ -92,6 +92,24 @@ public sealed class RestorePackagesCommandTests : IDisposable
 		Assert.True(DotNetSdkService.SameRoot(sdk, choice.Sdk.RootPath));
 	}
 
+	/// <summary>What the Manage Packages dialog does after it changed a project; in a web page only the registered starter starts anything.</summary>
+	[Fact]
+	public void AChangedProject_IsRestoredThroughTheIdesStarter_AndAFailureNamesItsError()
+	{
+		SelectSdk("10.0.401");
+		SD.Services.AddService(typeof(IProgramProcessStarter), starter);
+		string project = Path.Combine(temp, "App.csproj");
+		var sdk = DotNetSdkService.ResolveSdkForSolution(Solution());
+
+		Assert.Null(RestoreStartInfo.Run(project, null, sdk));
+		Assert.Equal(new[] { "restore", project }, Assert.Single(starter.Started).Arguments);
+
+		starter.ExitCode = 1;
+		starter.Text = "  Determining projects to restore...\nApp.csproj : error NU1101: Unable to find package Nothing.\n";
+		Assert.Equal("dotnet restore exited with code 1: App.csproj : error NU1101: Unable to find package Nothing.",
+			RestoreStartInfo.Run(project, null, sdk));
+	}
+
 	string SolutionFile => Path.Combine(temp, "App.slnx");
 
 	string SelectSdk(params string[] versions)
@@ -139,21 +157,23 @@ public sealed class RestorePackagesCommandTests : IDisposable
 	sealed class Starter : IProgramProcessStarter
 	{
 		public List<ProgramProcessStart> Started { get; } = new();
+		public string Text { get; set; } = "restored\n";
+		public int ExitCode { get; set; }
 
 		public IProgramProcess Start(ProgramProcessStart start)
 		{
 			Started.Add(start);
-			return new Ended();
+			return new Ended(Text, ExitCode);
 		}
 	}
 
-	sealed class Ended : IProgramProcess
+	sealed class Ended(string text, int exitCode) : IProgramProcess
 	{
 		public int? ProcessId => null;
 		public Stream? StandardInput => null;
-		public Stream? StandardOutput { get; } = new MemoryStream(Encoding.UTF8.GetBytes("restored\n"));
+		public Stream? StandardOutput { get; } = new MemoryStream(Encoding.UTF8.GetBytes(text));
 		public Stream? StandardError => null;
-		public Task<int> Exit => Task.FromResult(0);
+		public Task<int> Exit => Task.FromResult(exitCode);
 		public bool WaitForExit(int millisecondsTimeout) => true;
 		public void Kill(bool entireProcessTree) { }
 		public void Dispose() { }

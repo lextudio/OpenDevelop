@@ -3,8 +3,11 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 
+using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Project.Sdk;
+using NuGet;
 
 namespace ICSharpCode.PackageManagement
 {
@@ -47,6 +50,50 @@ namespace ICSharpCode.PackageManagement
 			startInfo.ArgumentList.Add("restore");
 			startInfo.ArgumentList.Add(projectFile);
 			return startInfo;
+		}
+
+		/// <summary>Restores the project and returns when that is done: null on success, otherwise why it failed (also sent to the logger).</summary>
+		public static string Run(string projectFile, ILogger logger, DotNetSdkService.SdkChoice choice)
+		{
+			try {
+				if (choice?.Sdk == null || string.IsNullOrEmpty(choice.Version)) {
+					logger?.Log(MessageLevel.Warning, NoSdk);
+					return NoSdk;
+				}
+				if (!WorkspaceTrust.Demand(TrustCapability.ExecuteBuild))
+					return WorkspaceTrust.DescribeDenial(TrustCapability.ExecuteBuild);
+				ProcessStartInfo startInfo = Create(choice, projectFile);
+				// No --source: dotnet restore uses the sources NuGet defines for this project (nuget.config in
+				// the solution's directory and above, the user's and the machine's), the ones the dialog lists.
+				using (IProgramProcess process = ChildProcessStarter.Current.Start(new ProgramProcessStart {
+					Executable = startInfo.FileName,
+					Arguments = startInfo.ArgumentList.ToArray(),
+					WorkingDirectory = startInfo.WorkingDirectory,
+					Environment = startInfo.Environment,
+					Output = ProgramOutput.Combined, // One stream: read to its end, it cannot block the program on the other one.
+				})) {
+					string output;
+					using (var reader = new StreamReader(process.StandardOutput))
+						output = reader.ReadToEnd();
+					process.WaitForExit(System.Threading.Timeout.Infinite);
+					int exitCode = process.Exit.GetAwaiter().GetResult();
+					if (!string.IsNullOrWhiteSpace(output)) {
+						logger?.Log(exitCode == 0 ? MessageLevel.Info : MessageLevel.Warning, output);
+					}
+					return exitCode == 0 ? null : DescribeRestoreFailure(exitCode, output);
+				}
+			} catch (Exception ex) {
+				logger?.Log(MessageLevel.Warning, "Unable to restore the packages of '{0}': {1}", projectFile, ex.Message);
+				return ex.Message;
+			}
+		}
+
+		/// <summary>The first line that names an error, else the first one.</summary>
+		static string DescribeRestoreFailure(int exitCode, string output)
+		{
+			string[] lines = output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+			string line = lines.FirstOrDefault(l => l.Contains("error", StringComparison.OrdinalIgnoreCase)) ?? lines.FirstOrDefault();
+			return "dotnet restore exited with code " + exitCode + (string.IsNullOrEmpty(line) ? "" : ": " + line);
 		}
 	}
 }

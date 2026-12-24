@@ -17,11 +17,13 @@ using System.Diagnostics;
 using System.Linq;
 
 using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.LanguageServices;
 using ICSharpCode.SharpDevelop.NuGet;
 using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Project.Sdk;
 using Microsoft.Build.Construction;
 using NuGet;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.PackageManagement
 {
@@ -56,23 +58,23 @@ namespace ICSharpCode.PackageManagement
 		}
 
 		/// <summary>Moves each package to the given version (a changed <c>Version</c>, <c>VersionOverride</c>, or central <c>PackageVersion</c>) and restores once.</summary>
-		public void UpdatePackages(IEnumerable<IPackage> packages, ILogger logger)
+		/// <returns>Null, or why the restore failed; the project is changed then all the same.</returns>
+		public string UpdatePackages(IEnumerable<IPackage> packages, ILogger logger)
 		{
 			foreach (IPackage package in packages) {
 				AddPackageReference(package.Id, package.Version.ToString());
 			}
-			Restore(logger);
+			return RestoreAndRefresh(logger);
 		}
 
 		/// <summary>
 		/// Removes the package's <c>PackageReference</c> items, saves the project, refreshes the project browser and
 		/// restores. Under Central Package Management the <c>PackageVersion</c> entry stays: other projects may use it.
 		/// </summary>
-		public void UninstallPackage(string packageId, ILogger logger)
+		/// <returns>Null, or why the restore failed; the project is changed then all the same.</returns>
+		public string UninstallPackage(string packageId, ILogger logger)
 		{
-			if (RemovePackageReference(packageId)) {
-				Restore(logger);
-			}
+			return RemovePackageReference(packageId) ? RestoreAndRefresh(logger) : null;
 		}
 
 		/// <summary>Removes every <c>PackageReference</c> to the package from the project, saves it and refreshes the project browser. UI thread. False when there was none.</summary>
@@ -96,15 +98,39 @@ namespace ICSharpCode.PackageManagement
 			return UiThread.Invoke(() => ProjectPackageReferences.Find(project, packageId) != null);
 		}
 		
-		public void InstallPackage(IPackage package, IPackageRepository sourceRepository, ILogger logger)
+		/// <returns>Null, or why the restore failed; the project is changed then all the same.</returns>
+		public string InstallPackage(IPackage package, IPackageRepository sourceRepository, ILogger logger)
 		{
-			InstallPackage(package.Id, package.Version.ToString(), logger);
+			AddPackageReference(package.Id, package.Version.ToString());
+			return RestoreAndRefresh(logger);
 		}
 
-		public void InstallPackage(string packageId, string version, ILogger logger)
+		string RestoreAndRefresh(ILogger logger)
 		{
-			AddPackageReference(packageId, version);
-			Restore(logger);
+			string failure = Restore(logger);
+			if (failure == null)
+				RefreshLanguageServices();
+			return failure;
+		}
+
+		/// <summary>Has the open editors of the project analysed with the packages that a restore has just brought. Does not wait for it.</summary>
+		public void RefreshLanguageServices()
+		{
+			UiThread.Post(async () => {
+				try {
+					var registry = SD.GetService<LanguageServiceRegistry>();
+					if (registry == null)
+						return;
+					// A project has one service for each of its languages, and refreshing through any of its files reloads the project.
+					var files = SD.FileService.OpenedFiles.Select(file => file.FileName)
+						.Where(file => file != null && project.IsFileInProject(file))
+						.DistinctBy(file => file.GetExtension(), StringComparer.OrdinalIgnoreCase).ToArray();
+					foreach (var file in files)
+						await registry.RefreshProjectAsync(file.ToString(), System.Threading.CancellationToken.None);
+				} catch (Exception ex) {
+					AddInLog.Log.Warn("Refreshing the language services of '" + project.Name + "' after a restore failed: " + ex.Message);
+				}
+			});
 		}
 
 		/// <summary>
@@ -135,57 +161,15 @@ namespace ICSharpCode.PackageManagement
 			DotNetSdkService.SdkChoice sdk = SD.MainThread.InvokeIfRequired(() => DotNetSdkService.ResolveSdkForProject(project));
 			System.Windows.Threading.Dispatcher dispatcher = System.Windows.Application.Current?.Dispatcher;
 			if (dispatcher == null || !dispatcher.CheckAccess()) {
-				return RunRestore(logger, sdk);
+				return RestoreStartInfo.Run(project.FileName, logger, sdk);
 			}
 			var frame = new System.Windows.Threading.DispatcherFrame();
-			System.Threading.Tasks.Task<string> restore = System.Threading.Tasks.Task.Run(() => RunRestore(logger, sdk));
+			System.Threading.Tasks.Task<string> restore = System.Threading.Tasks.Task.Run(() => RestoreStartInfo.Run(project.FileName, logger, sdk));
 			restore.ContinueWith(_ => frame.Continue = false, System.Threading.Tasks.TaskScheduler.Default);
 			if (!restore.IsCompleted) {
 				System.Windows.Threading.Dispatcher.PushFrame(frame);
 			}
 			return restore.GetAwaiter().GetResult();
-		}
-
-		string RunRestore(ILogger logger, DotNetSdkService.SdkChoice choice)
-		{
-			try {
-				if (choice?.Sdk == null || string.IsNullOrEmpty(choice.Version)) {
-					logger?.Log(MessageLevel.Warning, RestoreStartInfo.NoSdk);
-					return RestoreStartInfo.NoSdk;
-				}
-				if (!ICSharpCode.SharpDevelop.WorkspaceTrust.Demand(ICSharpCode.SharpDevelop.TrustCapability.ExecuteBuild))
-					return ICSharpCode.SharpDevelop.WorkspaceTrust.DescribeDenial(ICSharpCode.SharpDevelop.TrustCapability.ExecuteBuild);
-				ProcessStartInfo startInfo = RestoreStartInfo.Create(choice, project.FileName.ToString());
-				// No --source: dotnet restore uses the sources NuGet defines for this project (nuget.config in
-				// the solution's directory and above, the user's and the machine's), the ones the dialog lists.
-				using (System.Diagnostics.Process process = System.Diagnostics.Process.Start(startInfo)) {
-					string output = process.StandardOutput.ReadToEnd();
-					string error = process.StandardError.ReadToEnd();
-					process.WaitForExit();
-					if (!string.IsNullOrWhiteSpace(output)) {
-						logger?.Log(MessageLevel.Info, output);
-					}
-					if (process.ExitCode != 0) {
-						logger?.Log(MessageLevel.Warning, error);
-						return DescribeRestoreFailure(process.ExitCode, error, output);
-					}
-				}
-				return null;
-			} catch (Exception ex) {
-				logger?.Log(MessageLevel.Warning, "Unable to restore packages after installing '{0}': {1}", project.Name, ex.Message);
-				return ex.Message;
-			}
-		}
-
-		/// <summary>dotnet restore reports problems on stdout as often as on stderr; prefer an error line.</summary>
-		static string DescribeRestoreFailure(int exitCode, string error, string output)
-		{
-			string text = string.IsNullOrWhiteSpace(error) ? output : error;
-			string line = (text ?? string.Empty)
-				.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-				.FirstOrDefault(l => l.Contains("error", StringComparison.OrdinalIgnoreCase))
-				?? (text ?? string.Empty).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault();
-			return "dotnet restore exited with code " + exitCode + (string.IsNullOrEmpty(line) ? "" : ": " + line);
 		}
 	}
 }

@@ -20,6 +20,8 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 
+using ICSharpCode.SharpDevelop;
+
 namespace ICSharpCode.PackageManagement
 {
 	public class PackageManagementTask<TResult> : ITask<TResult>
@@ -38,12 +40,25 @@ namespace ICSharpCode.PackageManagement
 
 		void CreateTask(Func<TResult> function)
 		{
-			TaskScheduler scheduler = TaskScheduler.FromCurrentSynchronizationContext();
+			TaskScheduler scheduler = MainThreadScheduler();
 			cancellationTokenSource = new CancellationTokenSource();
 			task = new Task<TResult>(function, cancellationTokenSource.Token);
 			_ = task.ContinueWith(result => OnContinueWith(result), scheduler);
 		}
 		
+		/// <summary>A web page has one thread for all, which has no context while it runs a task, such as the one that added a package.</summary>
+		static TaskScheduler MainThreadScheduler()
+		{
+			if (SynchronizationContext.Current != null)
+				return TaskScheduler.FromCurrentSynchronizationContext();
+			SynchronizationContext.SetSynchronizationContext(SD.MainThread.SynchronizationContext);
+			try {
+				return TaskScheduler.FromCurrentSynchronizationContext();
+			} finally {
+				SynchronizationContext.SetSynchronizationContext(null);
+			}
+		}
+
 		void OnContinueWith(Task<TResult> task)
 		{
 			continueWith(this);

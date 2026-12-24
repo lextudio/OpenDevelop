@@ -12,3 +12,5 @@ NuGet.Protocol.dll | NuGet.Protocol.HttpHandlerResourceV3Provider::CreateResourc
 NuGet.Protocol.dll | NuGet.Protocol.HttpHandlerResourceV3Provider::CreateResource | without System.Net.Http.HttpClientHandler::set_AutomaticDecompression | the browser unpacks answers itself
 NuGet.Protocol.dll | NuGet.Protocol.HttpSourceAuthenticationHandler::.ctor | without System.Net.Http.HttpClientHandler::set_Credentials | the browser sends no passwords for a page's request
 NuGet.Protocol.dll | NuGet.Protocol.HttpSourceAuthenticationHandler::.ctor | without System.Net.Http.HttpClientHandler::set_UseDefaultCredentials | the browser sends no passwords for a page's request
+NuGet.Protocol.dll | NuGet.Protocol.HttpSource/<GetThrottledResponse>d__22::MoveNext | without System.Collections.Generic.ICollection`1<System.Collections.Generic.KeyValuePair`2<System.String,System.Collections.Generic.IEnumerable`1<System.String>>>::Add | the session's number: the search service of nuget.org refuses a page's request with a header that it does not know
+NuGet.Protocol.dll | NuGet.Protocol.Core.Types.UserAgent::SetUserAgent | return 0 | the same for NuGet's version; the browser names itself

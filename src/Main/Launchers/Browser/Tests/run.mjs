@@ -179,6 +179,32 @@ const tests = {
 		await hasNoDiagnostics('/folders/Parts/Parts.cs');
 	},
 
+	async 'knows a package that is added while the project is open'() {
+		const file = '/folders/Later/Program.cs';
+		await start();
+		await dropFolder('Later', {
+			'Later.csproj': projectFile(),
+			'Program.cs': 'using Newtonsoft.Json;\nSystem.Console.WriteLine(JsonConvert.SerializeObject(1));\n',
+		});
+		await openProject('/folders/Later/Later.csproj');
+		await openProgram(file);
+		await until('the package is missing', async () => (await browser.action('od.diagnostics', file)).diagnostics?.some(item => item.id === 'CS0246'), 90);
+		await browser.action('od.nuget.open-dialog');
+		await browser.action('od.nuget.set-search-text', 'Newtonsoft.Json');
+		await browser.action('od.nuget.search');
+		await until('the package is found', async () => {
+			const { hasError, errorMessage, packages } = await browser.action('od.nuget.tab-status', 'available');
+			if (hasError)
+				throw new Error(errorMessage);
+			return packages.some(item => item.id === 'Newtonsoft.Json');
+		}, 60);
+		await browser.action('od.nuget.tab-command', 'available', 'Newtonsoft.Json', 'add');
+		await until('the project names the package', async () => (await readInFolder('Later', 'Later.csproj')).includes('Newtonsoft.Json'), 60);
+		await until('the installation ends', async () => !(await browser.action('od.nuget.dialog-state')).busy, 60);
+		await browser.action('od.nuget.close-dialog');
+		await hasNoDiagnostics(file);
+	},
+
 	async 'takes text from an input method'() {
 		const firstLine = async () => (await browser.action('od.active-view')).textPreview.split('\n')[0];
 		await start();
