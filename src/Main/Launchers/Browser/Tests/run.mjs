@@ -622,6 +622,7 @@ Console.WriteLine($"Seen: '{seen}'");
 			await startsAgain(() => browser.evaluate(`document.querySelector('#update-notice button').click()`));
 			const files = await browser.evaluate(`performance.getEntriesByType('resource').map(entry => entry.name).filter(name => name.includes('/v-') && !name.includes('/v-000000000002/')).join()`);
 			expect(files, '');
+			await start({ reset: false }); // Without the project, which the new version has opened again.
 			await changeQuestionBack();
 		} finally {
 			address = usual;
