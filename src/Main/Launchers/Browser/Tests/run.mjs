@@ -20,18 +20,61 @@ let browser, address;
 
 const tests = {
 	async 'says what the browser lacks before it downloads anything'() {
-		const says = async (part, change) => {
-			const { identifier } = await browser.call('Page.addScriptToEvaluateOnNewDocument', { source: change });
+		const says = (part, change, language = 'en') => withPageScript(change + speaks(language), async () => {
 			await browser.open(address);
-			await until(`the page says "${part}"`, () => browser.evaluate(`document.querySelector('#loading.failed')?.textContent.includes(${JSON.stringify(part)})`), 10);
+			await startSays('failed', part);
 			expect(await browser.evaluate(`performance.getEntriesByType('resource').filter(entry => /\\.tar$|\\/parts\\//.test(entry.name)).length`), 0);
-			await browser.call('Page.removeScriptToEvaluateOnNewDocument', { identifier });
-		};
-		await says('a larger screen', `Object.defineProperty(screen, 'width', { value: 412 })`);
-		await says('no WebGPU', `Object.defineProperty(navigator, 'gpu', { value: undefined })`);
-		await says('(JSPI)', `delete WebAssembly.Suspending`);
-		await says('without the shared memory', `Object.defineProperty(globalThis, 'crossOriginIsolated', { value: false })`);
-		await says('no graphics adapter', `GPU.prototype.requestAdapter = async () => null`);
+		});
+		await says('a larger screen', `Object.defineProperty(screen, 'width', { value: 412 });`);
+		await says('no WebGPU', `Object.defineProperty(navigator, 'gpu', { value: undefined });`);
+		await says('(JSPI)', `delete WebAssembly.Suspending;`);
+		await says('without the shared memory', `Object.defineProperty(globalThis, 'crossOriginIsolated', { value: false });`);
+		const noAdapter = `GPU.prototype.requestAdapter = async () => null;`;
+		await says('no graphics adapter', noAdapter);
+		await says('图形适配器', noAdapter, 'zh-CN');
+		await says('圖形介面卡', noAdapter, 'zh-TW');
+		await says('no graphics adapter', `GPUAdapter.prototype.requestDevice = async () => { throw new Error('refused'); };`);
+	},
+
+	async 'says when a download fails, after one more try, and keeps the files'() {
+		await start();
+		await changeQuestion();
+		await sleep(2000); // The browser stores it a moment later.
+		await browser.call('Network.enable');
+		await withPageScript(speaks('en'), async () => {
+			try {
+				for (const [files, tries] of [[addressesOf('ide.tar'), 1], [['*/_framework/dotnet.js'], 0], [['*/files.js'], 0], [['*/openavalon-dialogs.js'], 0]]) {
+					await browser.call('Network.setBlockedURLs', { urls: files });
+					await browser.open(`${address}?test=1`);
+					await startSays('failed', 'could not be downloaded', 40);
+					await sleep(1000);
+					await startSays('failed', 'could not be downloaded', 1); // It does not try for ever.
+					expect(countTries(), tries, files[0]); // One for the tab, until a start succeeds.
+				}
+			} finally {
+				await browser.call('Network.setBlockedURLs', { urls: [] });
+			}
+		});
+		await startsAgain(tryAgain);
+		await start({ reset: false });
+		await changeQuestionBack();
+	},
+
+	async 'offers another try when the start stands still'() {
+		await browser.open('about:blank');
+		await browser.evaluate('sessionStorage.clear()').catch(() => {}); // Not in every browser for this page.
+		await withPageScript('globalThis.startPatience = 3;' + speaks('en'), async () => {
+			await browser.call('Fetch.enable', { patterns: addressesOf('ide.tar').map(urlPattern => ({ urlPattern })) }); // Nobody lets the requests go on.
+			try {
+				await browser.open(`${address}?test=1`);
+				await startSays('slow', 'Nothing has moved for a while');
+				expect(countTries(), 1);
+				expect(await browser.evaluate(`getComputedStyle(document.querySelector('#loading button')).visibility`), 'visible');
+			} finally {
+				await browser.call('Fetch.disable');
+			}
+		});
+		await startsAgain(tryAgain);
 	},
 
 	async 'starts and opens a project'() {
@@ -692,6 +735,24 @@ function expect(actual, expected, details = '') {
 	if (actual !== expected)
 		throw new Error(`Expected ${JSON.stringify(expected)}, but got ${JSON.stringify(actual)} ${details}`);
 }
+
+/** Runs `script` in each page that opens during `work`, before the page's own scripts. */
+async function withPageScript(script, work) {
+	const { identifier } = await browser.call('Page.addScriptToEvaluateOnNewDocument', { source: script });
+	try {
+		await work();
+	} finally {
+		await browser.call('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+	}
+}
+
+const speaks = language => `Object.defineProperty(navigator, 'languages', { value: ['${language}'] });`;
+
+/** The start screen, `state` is its class: 'slow' or 'failed'. */
+const startSays = (state, part, seconds = 15) => until(`the start says "${part}"`,
+	() => browser.evaluate(`document.querySelector('#loading.${state}')?.textContent.includes(${JSON.stringify(part)})`), seconds);
+const countTries = () => browser.lines.filter(line => line.includes('one new try')).length;
+const tryAgain = () => browser.evaluate(`document.querySelector('#loading button').click()`);
 
 /** The patterns that block a file of the site, or the parts that split_site.py made of it. */
 function addressesOf(file) {

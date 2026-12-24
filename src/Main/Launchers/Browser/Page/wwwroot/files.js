@@ -197,7 +197,7 @@ function saveAll() {
 
 // The browser asks before it leaves text that was typed into an editor and not saved.
 addEventListener('beforeunload', e => {
-	if (canSave)
+	if (canSave && shipped) // Not before .NET has the files.
 		saveAll();
 	if (hasUnsavedFiles?.() || folders.hasUnwritten())
 		e.preventDefault();

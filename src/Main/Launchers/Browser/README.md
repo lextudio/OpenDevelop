@@ -121,6 +121,11 @@ the SDK's memory with its workers.
 Before it downloads the archives, the page checks what it needs (`requirements.js`): a screen larger than a phone's, WebGPU with an adapter, JSPI and shared
 memory. When something is missing, it says so in one sentence and stops.
 
+Until the first frame, `start-progress.js` shows the step that runs: `page`, `checks`, `ide`, `files`, `runtime`, `start`; the console has them with their
+times. The start has failed when a download gives up or an error ends it, and stands still when nothing moves for 60 seconds, however long it takes in all.
+Then the page loads again by itself, once in a tab until a start succeeds, and after that it says what is wrong, with a button. Nothing is written in the
+files that the browser keeps. `index.html` says so when a script does not arrive. The texts are in `start-texts.js`, in English and in simplified and traditional Chinese.
+
 | Address | |
 |---|---|
 | `?open=/a/b.sln;/c.cs` | opens these files |

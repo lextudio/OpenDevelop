@@ -19,6 +19,13 @@ export function sessionToRestore() {
 	return reasonOfStart ? 'all' : 'unsaved';
 }
 
+/** Another try after a start that did not succeed, which brings back the same as this one. */
+export function startOver() {
+	if (reasonOfStart)
+		sessionStorage.setItem(RestartKey, reasonOfStart);
+	location.reload();
+}
+
 function startAgain(reason) {
 	sessionStorage.setItem(RestartKey, reason);
 	location.reload();

@@ -51,8 +51,23 @@
 		<h1 id="status-title"></h1><pre id="status-detail"></pre>
 		<dd id="counter-frames"></dd><dd id="counter-dispatches"></dd><dd id="counter-bytes"></dd>
 	</aside>
+	<script>
+		// When a script does not arrive, no script of the page can say so.
+		function sayNotLoaded(isMissing) {
+			globalThis.isScriptMissing = isMissing;
+			const language = (navigator.languages ?? [navigator.language]).find(name => /^(zh|en)\b/i.test(name)) ?? 'en';
+			const [text, again] = !/^zh/i.test(language) ? ['OpenDevelop could not be downloaded. Check the connection and try again.', 'Try again']
+				: /\b(hant|tw|hk|mo)\b/i.test(language) ? ['無法下載 OpenDevelop。請檢查網路連線，然後重試。', '重試']
+				: ['无法下载 OpenDevelop。请检查网络连接，然后重试。', '重试'];
+			const loading = document.getElementById('loading');
+			loading.classList.add('failed');
+			loading.querySelector('p').textContent = text;
+			loading.querySelector('button').textContent = again;
+		}
+		globalThis.startTimer = setTimeout(() => sayNotLoaded(false), (globalThis.startPatience ?? 60) * 1000); // start-progress.js stops it.
+	</script>
 	<!-- Before .NET starts: it lets Window.ShowDialog wait. -->
-	<script type="module" src="openavalon-dialogs.js"></script>
-	<script type="module" src="start.js" onerror="const e = document.getElementById('loading'); e.classList.add('failed'); e.querySelector('p').textContent = 'OpenDevelop could not be downloaded.'"></script>
+	<script type="module" src="openavalon-dialogs.js" onerror="sayNotLoaded(true)"></script>
+	<script type="module" src="start.js" onerror="sayNotLoaded(true)"></script>
 </body>
 </html>

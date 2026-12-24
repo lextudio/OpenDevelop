@@ -9,28 +9,30 @@ import { folders } from './folders.js';
 import { csharpService } from './csharp-service.js';
 import { designer } from './designer.js';
 import { testActions } from './test-actions.js';
-import { sessionToRestore, watchRuntime } from './release.js';
+import { sessionToRestore, startOver, watchRuntime } from './release.js';
 import { missingRequirement } from './requirements.js';
+import { progress } from './start-progress.js';
 
 const option = name => new URLSearchParams(location.search).get(name) ?? '';
 
+uncoverSlowly();
+progress.useToTryAgain(startOver);
+progress.step('checks');
 const missing = await missingRequirement();
 if (missing) {
-	const element = document.getElementById('loading');
-	element.classList.add('failed');
-	element.querySelector('p').textContent = missing;
+	progress.unsupported(missing);
 	throw new Error(missing); // Nothing is downloaded.
 }
 
-let state = 'Downloading OpenDevelop…';
-showProgress();
+progress.step('ide');
 const kept = files.load(); // Asks for the user's folders, which can take as long as the downloads.
 const [ide, sdkOutline] = await Promise.all([
-	download('ide.tar', { onProgress: size => state = `Downloading OpenDevelop… ${megabytes(size)}` }),
+	download('ide.tar', { onProgress: size => progress.step('ide', megabytes(size)) }),
 	download('sdk-outline.tar'),
 ]);
+progress.step('files');
 await kept;
-state = 'Starting OpenDevelop…';
+progress.step('runtime');
 
 globalThis.shell = {
 	option,
@@ -61,29 +63,15 @@ dotnet
 	// .NET 11.0.1's garbage collector follows the interpreter's frames to learn which values are references, and now and then the chain
 	// has a loop: the page stops for good, mostly in the first build. Without this it takes every value for a possible reference.
 	.withEnvironmentVariable('MONO_INTERPRETER_OPTIONS', '-precise');
+dotnet.withModuleConfig({
+	onDownloadResourceProgress: (loaded, all) => loaded < all ? progress.step('runtime', `${loaded} / ${all}`) : progress.step('start'),
+});
 watchRuntime(dotnet);
 await import('./main.js');
 
-/** Until the first frame: the IDE's files come first, then those of .NET, which take seconds more to start. Offers another try when nothing moves. */
-function showProgress() {
-	const element = document.getElementById('loading'), text = element.querySelector('p');
-	const start = performance.now(), LongTime = 60000, TimeWithoutSeconds = 10000;
-	let failure = null, lastState = state, lastChange = start;
-	addEventListener('error', e => failure ??= e.error?.message ?? e.message);
-	addEventListener('unhandledrejection', e => failure ??= String(e.reason?.message ?? e.reason));
-	const timer = setInterval(() => {
-		if (!element.isConnected || failure)
-			clearInterval(timer);
-		const now = performance.now();
-		if (state !== lastState)
-			[lastState, lastChange] = [state, now];
-		element.classList.toggle('failed', failure !== null);
-		element.classList.toggle('slow', now - lastChange > LongTime);
-		text.textContent = failure !== null ? 'OpenDevelop could not start: ' + failure
-			: now - start < TimeWithoutSeconds ? state : `${state} · ${Math.round((now - start) / 1000)} s`;
-	}, 250);
-
-	// OpenAvalon removes the element with the first frame, which it then uncovers slowly.
+/** OpenAvalon removes the element with the first frame, which it then uncovers slowly. */
+function uncoverSlowly() {
+	const element = document.getElementById('loading');
 	new MutationObserver((_, observer) => {
 		if (element.isConnected)
 			return;
