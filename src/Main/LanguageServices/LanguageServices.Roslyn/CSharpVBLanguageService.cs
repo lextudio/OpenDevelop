@@ -953,8 +953,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             if (symbol is null)
                 return null;
 
-            var referencedSymbols = await SymbolFinder.FindReferencesAsync(
-                symbol, document.Project.Solution, cancellationToken);
+            var referencedSymbols = await FindReferencesInSolutionAsync(symbol, document.Project.Solution, cancellationToken);
             var references = referencedSymbols
                 .SelectMany(result => result.Locations)
                 .Where(reference => reference.Location.IsInSource && reference.Location.SourceTree is not null)

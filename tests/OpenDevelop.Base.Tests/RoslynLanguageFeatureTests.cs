@@ -52,6 +52,41 @@ public sealed class RoslynLanguageFeatureTests : IDisposable
         return Apply(text, (resolved.AdditionalEdits ?? []).Append(new TextEdit(resolved.ReplacementSpan!.Value, resolved.InsertionText)));
     }
 
+    /// <summary>An assembly that is open decompiled is in the solution as source, while the user's project refers to its file.</summary>
+    [Fact]
+    public async Task ReferencesAreFoundBetweenAnAssemblysSourceAndTheProjectsThatUseItsFile()
+    {
+        var folder = Directory.CreateTempSubdirectory("od-references-").FullName;
+        try {
+            const string library = "namespace Lib { public class Box<T> { public T Get(T value) => Same(value); T Same(T value) => value; public static int Count; } }";
+            const string app = "using Lib; class App { int Run() => new Box<int>().Get(Box<string>.Count); }";
+            string Write(string name, string text) { var path = Path.Combine(folder, name); File.WriteAllText(path, text); return path; }
+            string source = Write("Box.cs", library), user = Write("App.cs", app), other = Write("Other.cs", "class Other { object o = Lib.Box<object>.Count; }");
+            var core = typeof(object).Assembly.Location;
+            var dll = Path.Combine(folder, "bin", "Lib.dll");
+            Directory.CreateDirectory(Path.GetDirectoryName(dll)!);
+            var compiled = Microsoft.CodeAnalysis.CSharp.CSharpCompilation.Create("Lib", [Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(library, cancellationToken: Token)],
+                [Microsoft.CodeAnalysis.MetadataReference.CreateFromFile(core)], new(Microsoft.CodeAnalysis.OutputKind.DynamicallyLinkedLibrary));
+            using (var stream = File.Create(dll))
+                Assert.True(compiled.Emit(stream, cancellationToken: Token).Success);
+            LanguageServiceProjectSnapshot Project(string name, string file, params string[] references) => new(Path.Combine(folder, name + ".csproj"), "C#", [file], [core, .. references], [], [], null, null);
+
+            async Task<string[]> ReferencesAsync(string file, string text, string at)
+                => (await service.FindReferencesAsync(new DocumentId(file), text.IndexOf(at, StringComparison.Ordinal), Token))!.References.Select(r => Path.GetFileName(r.FileName)).Order().ToArray();
+
+            await service.LoadProjectsAsync([Project("App", user, dll), Project("Second", other, dll)], Token);
+            Assert.Equal(["App.cs", "Other.cs"], await ReferencesAsync(user, app, "Count"));
+
+            await service.LoadProjectsAsync([Project("Lib", source)], Token);
+            Assert.Equal(["App.cs", "Other.cs"], await ReferencesAsync(source, library, "Count"));
+            Assert.Equal(["App.cs"], await ReferencesAsync(source, library, "Get("));
+            Assert.Equal(["Box.cs"], await ReferencesAsync(source, library, "Same(T"));
+            Assert.Equal(["App.cs", "App.cs", "Other.cs"], await ReferencesAsync(user, app, "Box<string>"));
+        } finally {
+            Directory.Delete(folder, true);
+        }
+    }
+
     [Fact]
     public async Task VisualBasicHasCompletionQuickInfoAndCodeActions()
     {

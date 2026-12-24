@@ -106,10 +106,23 @@ namespace OpenDevelop.AssemblyProjects
 
 		public string FullPath(DecompiledFile file) => Path.Combine(Folder, file.RelativePath);
 
-		/// <summary>The files of the assemblies this one references, as far as they are found: the project's metadata references.</summary>
+		/// <summary>
+		/// The files of the assemblies this one references, as far as they are found, and of those they forward types to: the project's metadata references.
+		/// At run time System.Runtime only forwards: without System.Private.CoreLib not even object would be known.
+		/// </summary>
 		public IReadOnlyList<string> ResolveReferences()
-			=> Read(module => module.AssemblyReferences.Select(reference => Resolver.Resolve(reference)?.FileName).OfType<string>()
-				.Distinct(StringComparer.OrdinalIgnoreCase).ToArray());
+			=> Read(module => {
+				var files = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+				var pending = new Queue<ICSharpCode.Decompiler.Metadata.AssemblyReference>(module.AssemblyReferences);
+				while (pending.TryDequeue(out var reference)) {
+					if (Resolver.Resolve(reference) is not { FileName: { } fileName } file || !files.Add(fileName))
+						continue;
+					foreach (var target in file.Metadata.ExportedTypes.Select(handle => file.Metadata.GetExportedType(handle)).Where(type => type.IsForwarder && type.Implementation.Kind == HandleKind.AssemblyReference)
+						.Select(type => (AssemblyReferenceHandle)type.Implementation).Distinct())
+						pending.Enqueue(new ICSharpCode.Decompiler.Metadata.AssemblyReference(file, target));
+				}
+				return files.ToArray();
+			});
 
 		/// <summary>Reads the module outside a decompilation, which <see cref="Dispose"/> would not wait for: its memory is gone afterwards.</summary>
 		internal T Read<T>(Func<PEFile, T> read)

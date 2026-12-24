@@ -67,6 +67,16 @@ namespace OpenDevelop.Base.Tests
 		}
 
 		[Fact]
+		public void TheReferencesIncludeWhatAFacadeForwardsTo()
+		{
+			using var assembly = new DecompiledAssembly(typeof(System.Linq.Enumerable).Assembly.Location, new DecompiledCache(root));
+			var references = assembly.ResolveReferences();
+			var compilation = Microsoft.CodeAnalysis.CSharp.CSharpCompilation.Create("A", references: references.Select(file => Microsoft.CodeAnalysis.MetadataReference.CreateFromFile(file)));
+			Assert.NotEqual(Microsoft.CodeAnalysis.TypeKind.Error, compilation.GetSpecialType(Microsoft.CodeAnalysis.SpecialType.System_Object).TypeKind);
+			Assert.Equal(references.Count, references.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+		}
+
+		[Fact]
 		public async Task AnInterruptedRunIsContinued()
 		{
 			var cache = new DecompiledCache(root);

@@ -134,7 +134,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 		{
 			try
 			{
-				var found = await SymbolFinder.FindReferencesAsync(symbol, solution, cancellationToken);
+				var found = await FindReferencesInSolutionAsync(symbol, solution, cancellationToken);
 				return found.SelectMany(r => r.Locations).Count(r => r.Location.IsInSource);
 			}
 			catch (Exception ex) when (ex is not OperationCanceledException)
