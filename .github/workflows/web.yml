@@ -57,7 +57,14 @@ jobs:
         run: |
           # GitVersion's GitHub Actions integration races on the runner's env file when projects build in parallel.
           unset GITHUB_ACTIONS
-          pwsh ./build.ps1 all -Configuration ${{ matrix.configuration }} -SkipFeedSync
+          # The IDE without the tests and their fixtures.
+          mkdir -p artifacts
+          python3 - > artifacts/ide.slnf <<'END'
+          import json, re
+          projects = re.findall(r'<Project Path="([^"]+)"', open("OpenDevelop.Mvp.slnx", encoding="utf-8").read())
+          print(json.dumps({"solution": {"path": "../OpenDevelop.Mvp.slnx", "projects": [path for path in projects if not re.search("tests?/", path.lower())]}}))
+          END
+          pwsh ./build.ps1 artifacts/ide.slnf -Configuration ${{ matrix.configuration }} -SkipFeedSync
       - name: Build the site
         shell: bash
         run: |

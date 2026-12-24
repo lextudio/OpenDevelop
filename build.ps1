@@ -231,7 +231,7 @@ $commonProperties += $ExtraProperties
 foreach ($project in $targets) {
     $relative = $project.Substring($repoRoot.Length).TrimStart('\', '/').Replace('\', '/')
 
-    if ($project -like '*.slnx') {
+    if ($project -like '*.slnx' -or $project -like '*.slnf') {
         Write-Host "==> Building solution $relative ($Configuration)..."
         Restore-Solution -DotNet $dotnet -Solution $project
         Build-Solution -DotNet $dotnet -Solution $project -Configuration $Configuration -ExtraProperties $commonProperties
