@@ -188,7 +188,7 @@ one) the view sets them on load and rename, and a change of `Text` from the edit
 writes that text. After each save the view sets the model's `SaveStamp` to a new value, which raises
 `TextDocumentModel.Saved` in the extension: the place to update files the document drives (the Settings editor's
 app.config). The sample's `.odsample` editor is exercised by
-`WorkbenchTests.ExtensionDocumentEditor_OpensEditsAndSavesAFile`. A `Secondary` editor is not the file's editor but a tab
+`ExtensibilitySampleTests.ExtensionDocumentEditor_OpensEditsAndSavesAFile`. A `Secondary` editor is not the file's editor but a tab
 beside it (codon `type="Secondary"`; `ExtensionDisplayBinding` is also the `ISecondaryDisplayBinding`), sharing the file's
 document; `FileNamePattern` replaces the pattern built from the extensions when an editor wants only some of those files.
 
@@ -214,7 +214,7 @@ batch.RunCustomTool(project, file))`, as the project browser's "Run custom tool"
 item naming no tool, is skipped). It refuses to overwrite a
 project file that was not generated from the input. The sample's `OdSampleGenerator` is exercised in the add-in host
 by `ExtensionProcessHostTests.Factory_RunsACustomTool_InTheAddInHost` and in the IDE by
-`WorkbenchTests.ExtensionCustomTool_GeneratesCodeWhenTheItemIsSaved`.
+`ExtensibilitySampleTests.ExtensionCustomTool_GeneratesCodeWhenTheItemIsSaved`.
 
 ### 8c-2. Project launchers and project sessions
 
@@ -285,7 +285,7 @@ to the add-in folder whose subfolders each hold a `.template.config/template.jso
 output. The generator writes a `Template` codon (`/OpenDevelop/Extensibility/Templates`, `path`), and template discovery
 installs every such existing folder into the engine with the SDK's packages, as it does for the bundled T4 template.
 Purely declarative: none of the extension's code runs. The sample's "Extensibility Sample File" item template is
-exercised by `NewProjectDialogIntegrationTests.NewFileDialog_ListsAnExtensionsTemplate`.
+exercised by `ExtensibilitySampleTests.NewFileDialog_ListsAnExtensionsTemplate`.
 
 **The IDE's own templates.** `src/Main/SharpDevelop/Templates/Bundled/` holds the templates OpenDevelop ships itself, one
 folder each, copied beside the application; `TemplateDiscoveryService.BundledTemplateFolders` installs them all. Besides the
@@ -413,7 +413,7 @@ one-entry form, and setting both is an error), each a `CommandShortcut` (modifie
 second stroke for a chord), and `Icon` (an IDE image resource name) become the MenuItem's `shortcut`
 (`Control|Shift|R, Control|C; Alt|F8`, several separated by ';') and `icon` attributes, so every shortcut is bound, the
 first is shown in the menu, and they are listed under Tools > Options > Keyboard Shortcuts like a built-in command's
-(`WorkbenchTests.ExtensionCommand_RunsFromEachOfItsKeyboardShortcuts`). A placement whose `IsToolBar` is true
+(`ExtensibilitySampleTests.ExtensionCommand_RunsFromEachOfItsKeyboardShortcuts`). A placement whose `IsToolBar` is true
 (`KnownPlacements.StandardToolBar`) becomes a `ToolbarItem` with the icon (required) and the display name as its
 tooltip; toolbar buttons create their command through the same `CommandWrapper` hook, so it runs out of process too
 (`ExtensionCommand_RunsFromItsToolbarButton`, through the new `od.toolbar.click`). Only the first placement carries
@@ -435,7 +435,7 @@ API areas beyond `Shell()`, following VisualStudio.Extensibility's names:
   thread, in order) appends to the Output pad category of that name; disposing it stops writes and keeps the text.
 
 The host implements them in `SDExtensibilityHost` over `SD.FileService` and `SD.OutputPad`.
-`WorkbenchTests.ExtensionCommand_ReadsDocumentsAndWritesToTheOutputPad` runs the sample's second command end to end.
+`ExtensibilitySampleTests.ExtensionCommand_ReadsDocumentsAndWritesToTheOutputPad` runs the sample's second command end to end.
 
 Command state: `CommandConfiguration.EnabledWhen` and `VisibleWhen` take an `ActivationConstraint`, data rather than
 code as in VisualStudio.Extensibility: `ClientContext(ClientContextKey.Shell.ActiveEditorFileName, regex)`,
@@ -444,7 +444,7 @@ the manifest as native AddInTree conditions around the `MenuItem`: `<ComplexCond
 `EnabledWhen`, `action="Exclude"` for `VisibleWhen`, with `<Condition name="ExtensionClientContext" key=".."
 pattern=".."/>` (a new evaluator in Base, case-insensitive regex, unknown keys never match) and the existing
 `SolutionOpen`. The IDE therefore decides a command's state without loading the extension, and the menu's usual
-requery applies. `WorkbenchTests.ExtensionCommand_EnabledWhenDecidesFromTheActiveEditor` checks that a `.vb`-only
+requery applies. `ExtensibilitySampleTests.ExtensionCommand_EnabledWhenDecidesFromTheActiveEditor` checks that a `.vb`-only
 command is disabled and does not run while a `.cs` file is active.
 
 Placements: `CommandPlacement.KnownPlacements` covers the File, Edit, View, Project, Tools and Help menus, the text
@@ -456,7 +456,7 @@ every one names a path the IDE's own manifests define (including menus nested as
 was invoked on. The menu passes its caller as the command parameter; `ExtensionCommandAdapter` hands it to the client
 context factory on the UI thread, and `SDExtensibilityHost.SelectedPathOf` maps a Solution Explorer node (which
 implements Base's `ISelectedPathSource`) to its path and a text editor to its file; any other caller falls back to the
-active document. `WorkbenchTests.ExtensionCommand_SeesTheSolutionExplorerNodeItWasInvokedOn` clicks the sample's
+active document. `ExtensibilitySampleTests.ExtensionCommand_SeesTheSolutionExplorerNodeItWasInvokedOn` clicks the sample's
 command in the real Solution Explorer context menu of Program.cs while another file is active.
 
 `Settings()`: an extension declares `Setting.Boolean`, `Setting.String` or `Setting.Integer` with a dotted id it
@@ -469,7 +469,7 @@ extension's display name) whose `extensionSettings` attribute lists each setting
 default, and `OptionPanelDoozer` turns it into an `ExtensionSettingsPanel` the IDE renders itself (a check box for a
 Boolean, a text box otherwise), so the extension is not loaded to show the page. The page shows and saves the same
 stored text `Settings()` reads, leaves untouched defaults unstored, and refuses to save an integer field that holds
-no whole number. `WorkbenchTests.ExtensionCommand_ReadsAndWritesItsSettings` runs the sample's run counter twice,
+no whole number. `ExtensibilitySampleTests.ExtensionCommand_ReadsAndWritesItsSettings` runs the sample's run counter twice,
 reads the count on the sample's page (`od.options.extension-page`, which builds the page from the AddInTree as the
 dialog does), saves a new count there (`od.options.extension-page-save`) and sees the extension continue from it.
 
@@ -493,16 +493,16 @@ main thread and reports each file once per burst of changes (the notification is
 typing or one edit batch becomes one), with only the path crossing the process (`textChanged`). The extension side
 takes a `TextViewSnapshot` when it delivers the change (`TextViewChangedArgs.After`, null once the file is closed),
 so a snapshot may already include later edits; the listener compares it with what it saw before. It reports no
-edit ranges. `WorkbenchTests.ExtensionCommand_ReceivesTextChanges` types into a scratch file under the sample's
+edit ranges. `ExtensibilitySampleTests.ExtensionCommand_ReceivesTextChanges` types into a scratch file under the sample's
 listener.
 
-`WorkbenchTests.ExtensionCommand_EditsThroughSnapshotsAndBatches` runs the sample's edit command on a scratch file:
+`ExtensibilitySampleTests.ExtensionCommand_EditsThroughSnapshotsAndBatches` runs the sample's edit command on a scratch file:
 insert, a rejected stale batch, and a restoring delete.
 
 `Workspaces().GetRecentSolutionsAsync()` lists the recently opened solutions and projects (most recent first) and
 `OpenSolutionAsync(path)` opens one in place of the open solution, returning whether it opened; the host starts the
 load on the main thread through `SD.JoinableTaskFactory`. The load posts its own main-thread work, so a caller that
-blocks the main thread on the command never sees it finish: `WorkbenchTests.ExtensionCommand_OpensTheMostRecentSolution`
+blocks the main thread on the command never sees it finish: `ExtensibilitySampleTests.ExtensionCommand_OpensTheMostRecentSolution`
 starts the sample's command with `od.menu.start-path`, as a menu click does, not `od.menu.invoke-path`.
 
 `Workspaces().SubscribeAsync(ISolutionEventsListener)` reports a solution opened or closed and a project added to or
@@ -510,7 +510,7 @@ removed from the open solution (`SolutionEventArgs`: kind, solution path, projec
 `SD.ProjectService.CurrentSolutionChanged` and the current solution's `Projects` collection on the main thread; the
 events are delivered in order on the thread pool by the same queue as document events (`OrderedEventSubscription`),
 and cross the process as the `solutionEvent` notification. A listener takes a new snapshot to see the solution as it
-is. `WorkbenchTests.ExtensionCommand_ReceivesSolutionEvents` closes and reopens the fixture solution under the
+is. `ExtensibilitySampleTests.ExtensionCommand_ReceivesSolutionEvents` closes and reopens the fixture solution under the
 sample's listener; `ExtensionCommand_ReceivesProjectRemovedAndAdded` unloads and reloads the fixture project, which replaces it in the
 solution's `Projects` collection, and sees it removed, then added.
 
@@ -518,7 +518,7 @@ solution's `Projects` collection, and sees it removed, then added.
 path, language, assembly name and file items with their MSBuild item type), copied on the main thread from
 `SD.ProjectService.CurrentSolution`, or null without a solution. This settles the query-API open question for now:
 fixed snapshot DTOs first; an expression-based projection like VisualStudio.Extensibility's project query can be added
-later on top without breaking them. `WorkbenchTests.ExtensionCommand_ReadsTheSolutionSnapshot` lists the fixture
+later on top without breaking them. `ExtensibilitySampleTests.ExtensionCommand_ReadsTheSolutionSnapshot` lists the fixture
 solution's project.
 
 Workspace updates: `Workspaces().UpdateAsync(batch => batch.AddFile(project, file, itemType).RemoveFile(project, file), ct)`
@@ -527,7 +527,7 @@ anything (`PlanWorkspaceChanges`: unknown project, a missing file to add, and th
 project's implicit globs include - any file under its directory - all throw; no-ops are dropped), then adds or removes
 the items on the main thread and saves each touched project once. Removing an explicit item outside an SDK-style
 project's directory works; writing a `Remove` directive for a globbed file is not supported.
-`WorkbenchTests.ExtensionCommand_UpdatesTheWorkspaceThroughBatches` adds and removes a file on an isolated copy of the
+`ExtensibilitySampleTests.ExtensionCommand_UpdatesTheWorkspaceThroughBatches` adds and removes a file on an isolated copy of the
 sample app and checks a globbed removal is rejected.
 
 Change subscriptions: `Documents().SubscribeAsync(IDocumentEventsListener, filterRegex)` (VisualStudio.Extensibility's
@@ -535,7 +535,7 @@ listener shape, reduced to opened, closed and saved, with default interface memb
 what it needs) returns an `IDisposable`. The host forwards `Workbench.ViewOpened`/`ViewClosed` and
 `FileUtility.FileSaved` to a sink without waiting; the contracts filter (case-insensitive regex on the full path),
 queue and deliver them on the thread pool one at a time per subscription, in order, and hand a listener's exception to
-`IExtensibilityHost.ReportError` (logged) without dropping later events. `WorkbenchTests.ExtensionCommand_ReceivesDocumentEvents`
+`IExtensibilityHost.ReportError` (logged) without dropping later events. `ExtensibilitySampleTests.ExtensionCommand_ReceivesDocumentEvents`
 opens, saves and closes a scratch file and checks the three events arrive in that order.
 Later (2026-12-07) the listener gained the rest of VS's members: `SavingAsync` (`FileUtility.FileSaving`, raised by
 `ObservedSave` before it writes), `RenamedAsync` with `RenamedDocumentEventArgs(FilePath, OldFilePath)`
@@ -550,7 +550,7 @@ Verified: SharpDevelop builds with no new warnings in these files; `ExtensionCom
 injection, single initialization, client context, prompt through the host, exception reported, WPF command path.
 End to end: `tests/OpenDevelop.ExtensibilitySample.AddIn` is a test-only add-in on the new API (one `Extension`
 with a service, one `Command` that reads the active document and shows two prompts), loaded by the integration
-fixture with `-addindir`. `WorkbenchTests.ExtensionCommand_RunsFromTheMenuThroughTheNewApi` runs its `MenuItem`
+fixture with `-addindir` for that class only. `ExtensibilitySampleTests.ExtensionCommand_RunsFromTheMenuThroughTheNewApi` runs its `MenuItem`
 through `CommandWrapper` (DevFlow `od.menu.invoke-path`, which waits with `JoinableTaskFactory.Run` on the UI thread)
 and checks the recorded prompts (`od.test.suppressed-dialogs`): passed on macOS. Not covered: a real mouse click on
 the menu item (the run used the same command creation, not the WPF menu).
@@ -739,17 +739,17 @@ Page's place). The generator lists it as a `DocumentWindow` codon under `/OpenDe
 instead of a pad; `ShowToolWindowAsync` falls back to that list and opens an `ExtensionDocumentView` (selecting the
 open one if there is one), a view content that owns an `ExtensionToolWindowPad` as its renderer, so the content,
 commands, restart and the DevFlow actions are the same (`od.extension-tool-window.read` reports `document`).
-`WorkbenchTests.ExtensionCommand_ShowsADocumentWindow` shows the sample's page twice and runs its command.
+`ExtensibilitySampleTests.ExtensionCommand_ShowsADocumentWindow` shows the sample's page twice and runs its command.
 Dialogs use the same rendering: `Shell().ShowDialogAsync(content, title, DialogOption, ct)` returns a `DialogResult`
 (`OKCancel`: OK, or Cancel when the window is closed; `Close`: None). `ExtensionDialog` is a modal window owned by the
 main window with the extension's XAML above the dialog's own buttons (`OKButton`, `CancelButton`, `CloseButton`).
 Out of process the extension's data context stays in the add-in host: `RemoteExtensibilityHost` mirrors it under a new
 id, sends its description with the `ShowDialogAsync` call, and releases it when the call returns; the IDE binds a
 `RemoteDataContext` that `ExtensionCommandFactory` installs as the connection's `DialogDataContextFactory`.
-`WorkbenchTests.ExtensionCommand_ShowsADialog` starts the sample's dialog command without waiting for it
+`ExtensibilitySampleTests.ExtensionCommand_ShowsADialog` starts the sample's dialog command without waiting for it
 (`od.menu.start-path`), types into the dialog, runs a data context command and clicks OK through DevFlow
 (`od.extension-dialog.read/click/set-text`), then reads the result from the Output pad.
-`WorkbenchTests.ExtensionCommand_ShowsARemoteUiToolWindow` shows the sample's floating tool window, clicks its button
+`ExtensibilitySampleTests.ExtensionCommand_ShowsARemoteUiToolWindow` shows the sample's floating tool window, clicks its button
 (checking a nested object and a list it updates), types into its text box, checks that Reset is enabled only while the
 count is not 0, passes a nested object as a command parameter, then ends the add-in host and checks that a fresh tool window
 replaces it through DevFlow (`od.extension-tool-window.read/click/set-text`).
@@ -1145,7 +1145,7 @@ Then the two pieces first left out:
   and property name (`OpenDevelop.ExtensibilitySample.SampleMenus.Menu`). The listed commands need no placement of their
   own; they keep their `EnabledWhen`/`VisibleWhen`, and their shortcuts go on the first item the command gets. Before
   this, an extension built a menu from `CommandPlacement.Submenu` plus each command's `SeparatorBefore` and `Order`, which
-  still works. `WorkbenchTests.ExtensionMenu_RunsACommandItLists` runs a listed command out of process.
+  still works. `ExtensibilitySampleTests.ExtensionMenu_RunsACommandItLists` runs a listed command out of process.
 - `TextViewExtensionConfiguration.AppliesTo` takes `DocumentFilter`s as in VS: `DocumentFilter.FromGlobPattern("**/*.xaml")`
   or `DocumentFilter.FromDocumentType(...)`. The build writes a filter's extensions into the codon's `extensions` and a
   glob as a regular expression in `fileNamePattern` (`**/` any directories, `*` and `?` within one path segment).
@@ -1163,7 +1163,7 @@ Then the two pieces first left out:
   beside the assembly, and the generator then adds `<StringResources file=".vsextension/string-resources.json"/>`.
   The IDE registers a `.json` StringResources file as a `JsonStringResourceManager`, which follows the IDE language
   through its parent cultures to the neutral file. Prefix keys with the extension id: the IDE's own strings win a clash.
-  The sample's Tools menu uses one (`WorkbenchTests.ExtensionMenu_RunsACommandItLists` reads its header).
+  The sample's Tools menu uses one (`ExtensibilitySampleTests.ExtensionMenu_RunsACommandItLists` reads its header).
 
 **Third group of VS alignments (2026-12-06).**
 - Debugger visualizers: a `[Contribution]` `DebuggerVisualizerProvider` (as in VS) gives a
@@ -1184,7 +1184,7 @@ Then the two pieces first left out:
   run out of process. The manifest writes a `TextEditorExtension` codon with `margin="Left"`; `TextEditorExtensionDoozer`
   then creates an `ExtensionTextViewMargin` instead of the class, which renders the content as a tool window's in AvalonEdit's
   `TextArea.LeftMargins` and removes and disposes it when the editor detaches
-  (`IExtensionProcessRpc.CreateTextViewMarginAsync` out of process). `WorkbenchTests.ExtensionMargin_ShowsInACSharpEditor`
+  (`IExtensionProcessRpc.CreateTextViewMarginAsync` out of process). `ExtensibilitySampleTests.ExtensionMargin_ShowsInACSharpEditor`
   finds the sample's margin. Not aligned yet: VS's other margin containers. (A provider that also implements
   `ITextViewChangedListener` is told about edits; see the text view listeners below.)
 - Taggers: a `[Contribution]` `TextViewTaggerProvider` (VS's `ITextViewTaggerProvider`, marker tags only) gives
@@ -1194,7 +1194,7 @@ Then the two pieces first left out:
   drops an answer for a text that changed meanwhile, and replaces its previous markers in the document's
   `ITextMarkerService`. One provider instance per type serves every editor, in process or in the add-in host
   (`IExtensionProcessRpc.GetTextViewTagsAsync`, tags as `RemoteTextMarkerTag`). The codon is a `TextEditorExtension` with
-  `tagger="true"`. `od.editor.extension-tags` lists the markers; `WorkbenchTests.ExtensionTagger_MarksTodosInACSharpEditor`
+  `tagger="true"`. `od.editor.extension-tags` lists the markers; `ExtensibilitySampleTests.ExtensionTagger_MarksTodosInACSharpEditor`
   checks the sample's TODO tagger before and after an edit. Suggestions draw a solid underline, not `DottedUnderline`:
   LibreWPF's ProGPU fails its native stroke query on that dashed pen while hit testing and the IDE crashes (a LibreWPF bug,
   also reachable through CSharpBinding's IssueManager). Not aligned: classification (coloring) tags, and CodeLens, which
@@ -1204,7 +1204,7 @@ Then the two pieces first left out:
   toolbar path `/SharpDevelop/Pads/{tool window type}/ToolBar` (`ExtensionToolWindowPad.ToolBarPath`) and does not also
   make that `[Contribution]` a main-window toolbar (recognised by its name and items). `ExtensionToolWindowPad` builds the
   toolbar above the content with the pad as the commands' caller, also in the document area, and refreshes its items'
-  state when the pad is shown. `WorkbenchTests.ExtensionToolWindow_ShowsTheToolbarItsConfigurationNames` checks the
+  state when the pad is shown. `ExtensibilitySampleTests.ExtensionToolWindow_ShowsTheToolbarItsConfigurationNames` checks the
   sample's.
 - Text view listeners: a `[Contribution]` `ExtensionPart` implementing `ITextViewOpenClosedListener` (VS's
   `TextViewOpenedAsync`/`TextViewClosedAsync`) and/or `ITextViewChangedListener`, optionally with
@@ -1220,8 +1220,8 @@ Then the two pieces first left out:
   As in VS, there is one instance per part type: `ExtensionCommandFactory` (in process) and `ExtensionProcess` (in the add-in
   host) create margin providers and listeners through one shared, once-initialized instance per type, so a margin
   provider that is also a text view listener (VS's WordCountMargin shape) hears about the views of the margins it made.
-  The sample margin counts its file's lines that way; `WorkbenchTests.ExtensionMargin_ShowsInACSharpEditor` watches the
-  count follow an edit. `WorkbenchTests.ExtensionTextViewListener_IsToldWhenAMarkdownViewOpensChangesAndCloses` checks the
+  The sample margin counts its file's lines that way; `ExtensibilitySampleTests.ExtensionMargin_ShowsInACSharpEditor` watches the
+  count follow an edit. `ExtensibilitySampleTests.ExtensionTextViewListener_IsToldWhenAMarkdownViewOpensChangesAndCloses` checks the
   sample's.
 
 - Diagnostics reporter (VS's `Languages().GetDiagnosticsReporter`, as in the MarkdownLinter sample):
@@ -1232,7 +1232,7 @@ Then the two pieces first left out:
   (reporter name, file, set; empty clears), so the host only replaces. `SDExtensibilityHost` turns each diagnostic into
   a `TaskService` task, which the Error List and `ErrorPainter`'s squiggles both follow. A build's
   `TaskService.ClearExceptCommentTasks` clears these too, until the reporter reports again. The sample's
-  `SampleMarkdownLinter` flags each "TODO" in a Markdown view; `WorkbenchTests.ExtensionDiagnosticsReporter_ListsAMarkdownViewsTodosInTheErrorList`
+  `SampleMarkdownLinter` flags each "TODO" in a Markdown view; `ExtensibilitySampleTests.ExtensionDiagnosticsReporter_ListsAMarkdownViewsTodosInTheErrorList`
   checks it in the Error List.
 
 - `CommandConfiguration.DisableDuringExecution` (VS's property of the same name): the factory reads it from an
@@ -1246,14 +1246,14 @@ Then the two pieces first left out:
   view's services; the first margin in another container wraps the text editor in a DockPanel at its grid cell (top,
   right, and a bottom row whose right end is the corner), and an editor without such margins keeps its plain layout.
   `ExtensionTextViewMargin` adds a non-left margin through that host and skips an editor that has none. The sample's
-  `SampleCornerMargin` sits in the corner; `WorkbenchTests.ExtensionMargin_ShowsInACSharpEditor` finds it.
+  `SampleCornerMargin` sits in the corner; `ExtensibilitySampleTests.ExtensionMargin_ShowsInACSharpEditor` finds it.
 
 - Project queries (VS's `Workspaces().QueryProjectsAsync`): `ProjectSnapshot` gains `TargetFrameworks` (the evaluated
   `TargetFrameworks`, else `TargetFramework`) and `ProjectReferences` (full paths) as init members, so older snapshot
   constructors keep working and both cross the RPC. `QueryProjectsAsync(projects => ..., ct)` runs a LINQ query over the
   solution snapshot and returns an empty list without a solution. Unlike VS's query language it is evaluated in the
   extension over a copy, not in the IDE, and it has no tracking/subscription. `ExtensibilityRemotingTests` and
-  `WorkbenchTests.ExtensionCommand_ReadsTheSolutionSnapshot` (SampleApp=net10.0) check it.
+  `ExtensibilitySampleTests.ExtensionCommand_ReadsTheSolutionSnapshot` (SampleApp=net10.0) check it.
 
 **HostContribution.MenuCommand is removed (2026-12-09).** Every in-process add-in's menu and toolbar items, those of
 the add-ins in `opendevelop-addins` included, are now `[Contribution]` `Command` and `ToggleCommand` classes. A command

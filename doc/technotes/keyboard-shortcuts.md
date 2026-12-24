@@ -11,7 +11,7 @@ and designer take every single stroke of the list. The page's Add button adds th
 command has (Assign still replaces them). Two shortcuts of one command where one's stroke starts the other's chord are
 refused, and a reassign takes from the other commands only the shortcuts that overlap. Unit-tested (`KeyChordTests`,
 `KeyboardShortcutsModelTests`, `ShortcutMatcherTests`, `ManagedBindingsTests`) and live through an extension command
-with two shortcuts (`WorkbenchTests.ExtensionCommand_RunsFromEachOfItsKeyboardShortcuts`); the Add button itself was
+with two shortcuts (`ExtensibilitySampleTests.ExtensionCommand_RunsFromEachOfItsKeyboardShortcuts`); the Add button itself was
 not driven.
 Facts below were read from the code and from the `.addin` manifests on that date.
 The counts come from a script over the **57 product `.addin` files**: the 79 tracked ones minus the 15 under `samples/` and the 7 test fixtures

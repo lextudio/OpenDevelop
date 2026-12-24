@@ -7,7 +7,7 @@ using Xunit;
 
 namespace OpenDevelop.IntegrationTests;
 
-/// <summary>The completion and quick info sources of extensions, shown by the IDE's editor: out of process (the sample) and in process.</summary>
+/// <summary>The completion and quick info sources of extensions, shown by the IDE's editor, in process; ExtensibilitySampleTests has those out of process.</summary>
 [Collection("30 Add-ins and specialized fixtures")]
 public sealed class ExtensionCompletionTests
 {
@@ -15,61 +15,37 @@ public sealed class ExtensionCompletionTests
 
     public ExtensionCompletionTests(OpenDevelopAppFixture app) => _app = app;
 
-    async Task<JsonElement> CompletionAsync(string selected)
+    Task<JsonElement> CompletionAsync(string selected) => CompletionAsync(_app, selected);
+
+    internal static async Task<JsonElement> CompletionAsync(OpenDevelopAppFixture app, string selected)
     {
         JsonElement status = default;
         Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
         {
-            status = await _app.InvokeAsync("od.editor.completion-status");
+            status = await app.InvokeAsync("od.editor.completion-status");
             return status.GetProperty("open").GetBoolean() && status.ToString().Contains(selected, StringComparison.Ordinal);
         }, TimeSpan.FromSeconds(60)), $"no completion window with '{selected}': {status}");
         return status;
     }
 
-    async Task WithFileAsync(string extension, string text, Func<string, Task> test)
+    Task WithFileAsync(string extension, string text, Func<string, Task> test) => WithFileAsync(_app, extension, text, test);
+
+    internal static async Task WithFileAsync(OpenDevelopAppFixture app, string extension, string text, Func<string, Task> test)
     {
         var directory = Directory.CreateTempSubdirectory("od-completion-").FullName;
         try
         {
             var file = Path.Combine(directory, "document" + extension);
             await File.WriteAllTextAsync(file, text);
-            Assert.True((await _app.InvokeAsync("od.open-file", file)).GetProperty("opened").GetBoolean());
+            Assert.True((await app.InvokeAsync("od.open-file", file)).GetProperty("opened").GetBoolean());
             await test(file);
         }
         finally
         {
-            await _app.InvokeAsync("od.close-all-document-views");
+            await app.InvokeAsync("od.close-all-document-views");
             Directory.Delete(directory, true);
         }
     }
-
-    // The sample's sources run in the add-in host process.
-    [Fact]
-    public Task CompletionSource_OutOfProcess_ShowsItsList_AndItsToolTip() => WithFileAsync(".sample", "to ", async file =>
-    {
-        await _app.InvokeAsync("od.editor.type-text", "@", 3);
-        var status = await CompletionAsync("ada");
-        Assert.Equal(2, status.GetProperty("totalCount").GetInt32());
-        await _app.InvokeAsync("od.editor.type-text", "some");
-        await CompletionAsync("someone");
-
-        // Ctrl+Space asks anew, for the name typed so far.
-        Assert.True((await _app.InvokeAsync("od.editor.complete")).GetProperty("success").GetBoolean());
-        Assert.Equal("some", (await CompletionAsync("someone")).GetProperty("typed").GetString());
-
-        // ';' chooses the item, whose text the source gives only now, and is typed behind it.
-        string line = null!;
-        await _app.InvokeAsync("od.editor.type-text", ";");
-        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
-        {
-            line = (await _app.InvokeAsync("od.editor.type-text", "")).GetProperty("lineText").GetString()!;
-            return line == "to @someone-resolved;";
-        }, TimeSpan.FromSeconds(30)), "the chosen item's text is missing: " + line);
-
-        var toolTip = await _app.InvokeAsync("od.editor.tooltip", 3);
-        Assert.Equal("Sample: a name follows", toolTip.GetProperty("text").GetString());
-        Assert.False((await _app.InvokeAsync("od.editor.tooltip", 0)).GetProperty("handled").GetBoolean());
-    });
 
     // The XML editor completes from its schemas: an element after '<', filtered as its name is typed.
     [Fact]

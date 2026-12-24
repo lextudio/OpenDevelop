@@ -31,6 +31,8 @@ public sealed class FixtureTestCaseOrderer : ITestCaseOrderer
         if (testName.Contains("DevFlowTests", StringComparison.Ordinal)) return 0;
         if (testName.Contains("StartupTests", StringComparison.Ordinal)) return 10;
         if (testName.Contains("WorkbenchTests", StringComparison.Ordinal)) return 20;
+        // Its fixture starts the shared IDE again with the sample extension, and without it afterwards.
+        if (testName.Contains("ExtensibilitySampleTests", StringComparison.Ordinal)) return 22;
         if (testName.Contains("StopAfterFirstFailureBuildTests", StringComparison.Ordinal)) return 21;
         // Solution-folder journeys on their own SlnxFixture copies; same app state as WorkbenchTests.
         if (testName.Contains("SolutionFolderTests", StringComparison.Ordinal)) return 25;

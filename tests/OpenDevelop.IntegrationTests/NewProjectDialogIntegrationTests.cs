@@ -454,34 +454,6 @@ public sealed class NewProjectDialogIntegrationTests
         }
     }
 
-    // A [Contribution] Templates property of an OpenDevelop.Extensibility extension (the sample): the IDE installs its
-    // dotnet new item template from the add-in folder and the New File dialog lists it.
-    [Fact]
-    public async Task NewFileDialog_ListsAnExtensionsTemplate()
-    {
-        var targetDirectory = Path.Combine(Path.GetTempPath(), "opendevelop-new-file-" + Guid.NewGuid().ToString("N"));
-        const string itemName = "FromExtension";
-        try
-        {
-            Directory.CreateDirectory(targetDirectory);
-            Assert.True((await _app.InvokeAsync("od.new-item-dialog", targetDirectory)).GetProperty("started").GetBoolean());
-            await WaitForWindowAsync("NewItemWindow");
-            await WaitForTemplatesAsync("item");
-            var submitted = await _app.InvokeAsync("od.new-item-dialog.create", "Extensibility Sample File", itemName);
-            Assert.True(submitted.GetProperty("submitted").GetBoolean(), submitted.ToString());
-
-            var output = Path.Combine(targetDirectory, itemName + ".odsample");
-            await WaitForFileAsync(output);
-            Assert.StartsWith("Created from the extensibility sample template: ", await File.ReadAllTextAsync(output));
-        }
-        finally
-        {
-            await _app.InvokeAsync("od.new-item-dialog.close");
-            await _app.InvokeAsync("od.close-all-document-views");
-            if (Directory.Exists(targetDirectory)) Directory.Delete(targetDirectory, recursive: true);
-        }
-    }
-
     [Fact]
     public async Task NewSolutionDialog_ConstructsAndExposesTemplatePicker()
     {
@@ -588,21 +560,25 @@ public sealed class NewProjectDialogIntegrationTests
         return true;
     }
 
-    async Task WaitForWindowAsync(string windowType)
+    Task WaitForWindowAsync(string windowType) => WaitForWindowAsync(_app, windowType);
+
+    internal static async Task WaitForWindowAsync(OpenDevelopAppFixture app, string windowType)
     {
         for (var attempt = 0; attempt < 20; attempt++)
         {
-            if ((await _app.GetUITreeAsync()).ToString().Contains(windowType)) return;
+            if ((await app.GetUITreeAsync()).ToString().Contains(windowType)) return;
             await Task.Delay(250);
         }
         Assert.Fail($"Expected {windowType} to appear.");
     }
 
-    async Task WaitForTemplatesAsync(string kind)
+    Task WaitForTemplatesAsync(string kind) => WaitForTemplatesAsync(_app, kind);
+
+    internal static async Task WaitForTemplatesAsync(OpenDevelopAppFixture app, string kind)
     {
         for (var attempt = 0; attempt < 80; attempt++)
         {
-            var status = await _app.InvokeAsync("od.new-template-dialog.status");
+            var status = await app.InvokeAsync("od.new-template-dialog.status");
             if (status.GetProperty("open").GetBoolean()
                 && status.GetProperty("kind").GetString() == kind
                 && status.GetProperty("templateCount").GetInt32() > 0)
@@ -612,7 +588,7 @@ public sealed class NewProjectDialogIntegrationTests
         Assert.Fail($"The {kind} template dialog did not finish loading its templates.");
     }
 
-    static async Task WaitForFileAsync(string path)
+    internal static async Task WaitForFileAsync(string path)
     {
         for (var attempt = 0; attempt < 80; attempt++)
         {

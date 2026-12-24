@@ -461,10 +461,13 @@ public sealed class OpenDevelopAppFixture : IAsyncLifetime
 		// Keep a test run independent from the developer's persisted layout and UI language.
 		// ResourceService otherwise prefers CoreProperties.UILanguage from that profile over LANG.
 		psi.ArgumentList.Add("-configdir:" + _configDirectory);
-		// The test-only add-in written against the OpenDevelop.Extensibility API (not shipped, so not in AddIns/).
-		string extensibilitySample = Path.Combine(FindRepoRoot(), "tests", "OpenDevelop.ExtensibilitySample.AddIn", "bin", "Debug", "net11.0");
-		if (File.Exists(Path.Combine(extensibilitySample, "OpenDevelop.ExtensibilitySample.AddIn.addin")))
+		if (_withExtensibilitySample) {
+			// The test-only add-in written against the OpenDevelop.Extensibility API (not shipped, so not in AddIns/).
+			string extensibilitySample = Path.Combine(FindRepoRoot(), "tests", "OpenDevelop.ExtensibilitySample.AddIn", "bin", "Debug", "net11.0");
+			if (!File.Exists(Path.Combine(extensibilitySample, "OpenDevelop.ExtensibilitySample.AddIn.addin")))
+				throw new FileNotFoundException("The sample extension was not built: " + extensibilitySample);
 			psi.ArgumentList.Add("-addindir:" + extensibilitySample);
+		}
         // Tells the app it is being driven by the integration-test agent: the main window shows
         // without activating (ShowActivated=false), so a test run never steals focus from whatever
         // the user is doing on the machine (measured annoyance - the WPF window grabs activation on
@@ -523,6 +526,17 @@ public sealed class OpenDevelopAppFixture : IAsyncLifetime
         await WaitForAgentAsync(TimeSpan.FromSeconds(120));
 		await ClaimMutationLeaseAsync();
         await WaitForWorkbenchReadyAsync(TimeSpan.FromSeconds(120));
+    }
+
+    bool _withExtensibilitySample;
+
+    /// <summary>Starts the IDE again, with or without the sample extension; no solution is open then. For <see cref="ExtensibilitySampleFixture"/>.</summary>
+    internal async Task RestartAsync(bool withExtensibilitySample)
+    {
+        StopApp();
+        _withExtensibilitySample = withExtensibilitySample;
+        await WaitForPortFreeAsync(TimeSpan.FromSeconds(30));
+        await StartAsync();
     }
 
     void StopApp()

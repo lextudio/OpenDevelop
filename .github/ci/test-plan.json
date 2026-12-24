@@ -780,8 +780,6 @@
       "args": [
         "-class",
         "OpenDevelop.IntegrationTests.WorkbenchTests",
-        "-method-",
-        "OpenDevelop.IntegrationTests.WorkbenchTests.Extension*",
         "-parallel",
         "none"
       ],
@@ -795,7 +793,7 @@
       "buildArgs": [
         "-p:BuildIntegrationFixtures=false"
       ],
-      "reason": "Observed on enabled platforms; inspect per-entry lane summaries before promoting to required. The class without its Extension* methods, which are workbench-extension-tests: Windows x64 took 636 s for the 36 methods of run 47542319276 (the measured seconds here), and with 75 methods the one entry spent its 720 s budget on both Windows architectures without a failure (run 47839061071). 45 methods remain, hence the 20-minute budget. By 2026-12-18 the 55 methods took 1215-1288 s on both Windows architectures (runs 50297392705 and 50370397534, the measured seconds here) and one slow Windows x64 run (50382777592) was killed at the 25-minute budget while still making progress, so the budget is 35 minutes; the lane still fits its 70 minutes (about 48 in those runs)."
+      "reason": "Observed on enabled platforms; inspect per-entry lane summaries before promoting to required. The class without the journeys of the sample extension, which are workbench-extension-tests: Windows x64 took 636 s for the 36 methods of run 47542319276 (the measured seconds here), and with 75 methods the one entry spent its 720 s budget on both Windows architectures without a failure (run 47839061071). 45 methods remain, hence the 20-minute budget. By 2026-12-18 the 55 methods took 1215-1288 s on both Windows architectures (runs 50297392705 and 50370397534, the measured seconds here) and one slow Windows x64 run (50382777592) was killed at the 25-minute budget while still making progress, so the budget is 35 minutes; the lane still fits its 70 minutes (about 48 in those runs)."
     },
     {
       "id": "workbench-extension-tests",
@@ -807,8 +805,8 @@
       "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
       "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
       "args": [
-        "-method",
-        "OpenDevelop.IntegrationTests.WorkbenchTests.Extension*",
+        "-class",
+        "OpenDevelop.IntegrationTests.ExtensibilitySampleTests",
         "-parallel",
         "none"
       ],
@@ -822,7 +820,7 @@
       "buildArgs": [
         "-p:BuildIntegrationFixtures=false"
       ],
-      "reason": "The 30 Extension* methods of WorkbenchTests (the out-of-process extensibility journeys), split from workbench-tests on 2026-12-07 so neither half outgrows its budget. New entry, so observe everywhere until it has two green runs; on Linux x64 three of them failed in run 47839061071 (ExtensionCommand_RunsAtStartup, ExtensionCommand_ShowsADialog, ExtensionCustomTool_GeneratesCodeWhenTheItemIsSaved). The measured seconds are an estimate (about 14 s a method on Windows x64) until its first run."
+      "reason": "The journeys of the sample extension (out-of-process extensibility), a class of their own since 2026-12-24, because only they start the IDE with it; split from workbench-tests on 2026-12-07 so neither half outgrows its budget. New entry, so observe everywhere until it has two green runs; on Linux x64 three of them failed in run 47839061071 (ExtensionCommand_RunsAtStartup, ExtensionCommand_ShowsADialog, ExtensionCustomTool_GeneratesCodeWhenTheItemIsSaved). The measured seconds are an estimate (about 14 s a method on Windows x64) until its first run."
     },
     {
       "id": "stop-after-first-failure-build-tests",

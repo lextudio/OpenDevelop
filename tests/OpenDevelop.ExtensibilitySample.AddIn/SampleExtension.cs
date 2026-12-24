@@ -39,9 +39,9 @@ public sealed class SampleCommand : Command
 	public SampleCommand(Greeter greeter) => this.greeter = greeter;
 
 	public override CommandConfiguration CommandConfiguration => new("Extensibility sample") {
-		// WorkbenchTests.ExtensionCommand_RunsFromItsToolbarButton clicks the button.
+		// ExtensibilitySampleTests.ExtensionCommand_RunsFromItsToolbarButton clicks the button.
 		Placements = [CommandPlacement.KnownPlacements.ToolsMenu, CommandPlacement.KnownPlacements.StandardToolBar],
-		// WorkbenchTests.ExtensionCommand_RunsFromEachOfItsKeyboardShortcuts presses each.
+		// ExtensibilitySampleTests.ExtensionCommand_RunsFromEachOfItsKeyboardShortcuts presses each.
 		Shortcuts = [
 			new CommandShortcut(ModifierKey.Control | ModifierKey.Alt | ModifierKey.Shift, "F11"),
 			new CommandShortcut(ModifierKey.Control | ModifierKey.Alt | ModifierKey.Shift, "F10"),
@@ -331,7 +331,7 @@ public sealed class SampleSelectionCommand : Command
 }
 
 // A menu that lists its children (MenuConfiguration, as in VisualStudio.Extensibility): the commands in it need no
-// placement of their own. WorkbenchTests.ExtensionMenu_RunsACommandItLists runs one from it. Its text is a VS-style
+// placement of their own. ExtensibilitySampleTests.ExtensionMenu_RunsACommandItLists runs one from it. Its text is a VS-style
 // "%Key%" string resource, read from .vsextension/string-resources.json.
 public static class SampleMenus
 {
@@ -465,6 +465,8 @@ public sealed class SampleToolWindow : OpenDevelop.Extensibility.ToolWindows.Too
 {
 	public override OpenDevelop.Extensibility.ToolWindows.ToolWindowConfiguration ToolWindowConfiguration => new("Extensibility Sample") {
 		Placement = OpenDevelop.Extensibility.ToolWindows.ToolWindowPlacement.Floating,
+		// Only the command shows it: a floating window lies over what a pointer test clicks on.
+		AllowAutoCreation = false,
 	};
 
 	public override Task<OpenDevelop.Extensibility.ToolWindows.RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
@@ -1032,7 +1034,7 @@ public sealed class SampleVisualizerData : OpenDevelop.Extensibility.ToolWindows
 // A text view margin (TextViewMarginProvider, as VisualStudio.Extensibility's ITextViewMarginProvider): C# editors get
 // a narrow left margin naming their file and counting its lines. As in VS's WordCountMargin sample, the provider is also
 // a text view listener: the one provider instance that created a margin hears about its view's edits and closing.
-// WorkbenchTests.ExtensionMargin_ShowsInACSharpEditor finds it and watches the count follow an edit.
+// ExtensibilitySampleTests.ExtensionMargin_ShowsInACSharpEditor finds it and watches the count follow an edit.
 [Contribution]
 public sealed class SampleMargin : OpenDevelop.Extensibility.Editor.TextViewMarginProvider, ITextViewChangedListener, ITextViewOpenClosedListener, ITextViewExtensionConfigurationProvider
 {
@@ -1150,7 +1152,7 @@ public sealed class SampleMarginData : OpenDevelop.Extensibility.ToolWindows.Not
 }
 
 // A tagger (TextViewTaggerProvider, as VisualStudio.Extensibility's ITextViewTaggerProvider with marker tags): in C#
-// files it marks every "TODO" as a suggestion. WorkbenchTests.ExtensionTagger_MarksTodosInACSharpEditor reads them.
+// files it marks every "TODO" as a suggestion. ExtensibilitySampleTests.ExtensionTagger_MarksTodosInACSharpEditor reads them.
 [Contribution]
 public sealed class SampleTodoTagger : OpenDevelop.Extensibility.Editor.TextViewTaggerProvider
 {
