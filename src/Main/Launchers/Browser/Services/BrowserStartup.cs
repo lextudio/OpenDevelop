@@ -55,6 +55,7 @@ public static partial class BrowserStartup
 				log("core started");
 				startup.ShowWorkbench();
 				FormsNotice.Connect();
+				DialogKeys.Connect();
 				session.Start();
 				TestActions.ConnectIfWanted();
 				log("workbench shown");
