@@ -260,22 +260,88 @@ const tests = {
 		expect((await browser.action('od.solution.status')).path ?? null, null); // Nothing was unsaved.
 	},
 
-	async 'brings back a solution whose project file is open too'() {
-		const solution = '/home/Two/Two.slnx', projectText = projectFile();
+	async 'brings back a new project, whose project file is open too'() {
+		const solution = '/home/Second/Second.slnx', file = '/home/Second/Second/Second.csproj';
+		const isOpen = async () => {
+			const { path, loading } = await browser.action('od.solution.status');
+			return path && !loading;
+		};
 		await start();
-		await browser.evaluate(`(() => {
-			const { FS } = getDotnetRuntime(0).Module;
-			FS.mkdirTree('/home/Two/Two');
-			FS.writeFile(${JSON.stringify(solution)}, '<Solution><Project Path="Two/Two.csproj" /></Solution>');
-			FS.writeFile('/home/Two/Two/Two.csproj', ${JSON.stringify(projectText)});
-		})()`);
-		await openProject(solution);
-		await openProgram('/home/Two/Two/Two.csproj');
-		await browser.action('od.file.edit-text', '/home/Two/Two/Two.csproj', '<!-- not saved -->');
+		await browser.action('od.new-solution-dialog');
+		await until('the templates are listed', async () => (await browser.action('od.new-template-dialog.status')).templateCount > 0);
+		await browser.action('od.new-solution-dialog.create', 'Console App', 'Second', '/home', 'Second');
+		await until('the project is open', isOpen, 90);
+		await openProgram(file);
+		await browser.action('od.file.edit-text', file, '<!-- not saved -->');
 		await sleep(2500);
-		await start({ reset: false });
-		await until('the unsaved text is back', async () => (await browser.action('od.file.is-dirty', '/home/Two/Two/Two.csproj')).isDirty, 90);
+		await startsAgain(async () => {
+			await browser.evaluate('globalThis.isOldPage = true');
+			await endRuntime();
+			await until('another page', () => browser.evaluate('!globalThis.isOldPage').catch(() => false));
+			browser.lines.length = 0; // The old page's error.
+		});
+		await until('the unsaved text is back', async () => (await browser.action('od.file.is-dirty', file)).isDirty, 90);
 		expect((await browser.action('od.solution.status')).path, solution);
+	},
+
+	async 'opens and saves with the file dialogs, also a folder of the computer'() {
+		const isActive = name => until(`${name} is active`, async () => (await browser.action('od.active-view')).fileName === name);
+		const isClosed = () => until('the dialog is closed', async () => (await browser.action('od.windows')).windows.every(window => window.isMain));
+		const moveTo = async type => {
+			for (let i = 0; i < 10; i++) {
+				await browser.press('Tab');
+				await sleep(300);
+				if ((await browser.action('od.windows')).windows.some(window => !window.isMain && window.focus === type))
+					return;
+			}
+			throw new Error('Tab does not lead to a ' + type);
+		};
+		await start();
+		await openFile(program);
+		await isActive(program);
+		await browser.press('Ctrl+O');
+		await dialog('the file dialog', window => window.focus === 'TextBox');
+		await browser.press('Escape');
+		await isClosed();
+		await isActive(program);
+
+		// In place of the browser's own picker.
+		await browser.evaluate(`(async () => {
+			const folder = await (await navigator.storage.getDirectory()).getDirectoryHandle('Notes', { create: true });
+			const writer = await (await folder.getFileHandle('a.txt', { create: true })).createWritable();
+			await writer.write('from the computer');
+			await writer.close();
+			globalThis.showDirectoryPicker = async () => folder;
+		})()`);
+		await browser.press('Ctrl+O');
+		await dialog('the file dialog', window => window.focus === 'TextBox');
+		await moveTo('Button'); // By way of the list to the button above it.
+		await browser.press('Enter');
+		await until('the folder is read', () => browser.evaluate(`getDotnetRuntime(0).Module.FS.analyzePath('/folders/Notes/a.txt').exists`));
+		await sleep(1000);
+		await moveTo('TextBox');
+		await browser.type('a.txt');
+		await browser.press('Enter');
+		await isActive('/folders/Notes/a.txt');
+
+		for (const text of ['one', 'two']) {
+			await browser.action('od.file.edit-text', text === 'one' ? '/folders/Notes/a.txt' : '/home/Copy.txt', text);
+			browser.action('od.menu.invoke', 'ICSharpCode.SharpDevelop.Commands.SaveFileAs').catch(e => console.log(e.message)); // Returns after the dialogs.
+			await dialog('the file dialog', window => window.focus === 'TextBox');
+			await browser.type('/home/Copy.txt');
+			await sleep(500);
+			await browser.press('Enter');
+			if (text === 'two') { // It exists: the first Enter asks.
+				await sleep(1000);
+				expect((await readFile('/home/Copy.txt')).includes('two'), false);
+				await browser.press('Enter');
+			}
+			await until('the file is written', () => readFile('/home/Copy.txt').then(written => written.includes(text), () => false));
+			await dialog('the message', window => window.title === 'File saved');
+			await browser.press('Enter');
+			await isClosed();
+			await isActive('/home/Copy.txt');
+		}
 	},
 
 	async 'keeps both texts when a file has changed under unsaved text'() {
