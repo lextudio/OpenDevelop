@@ -109,8 +109,9 @@ jobs:
       matrix:
         include:
           # The scale of the screen: 1.25 is usual on Windows laptops, 2 on Macs.
-          - { browser: Chrome, runner: ubuntu-latest, scale: 1, program: /usr/bin/google-chrome }
-          - { browser: Edge, runner: ubuntu-latest, scale: 2, program: /usr/bin/microsoft-edge }
+          # more: without it a browser on Linux without a graphics card destroys the device at the first frame, and shows nothing.
+          - { browser: Chrome, runner: ubuntu-latest, scale: 1, program: /usr/bin/google-chrome, more: &linux --use-vulkan=swiftshader --use-angle=swiftshader --enable-features=Vulkan }
+          - { browser: Edge, runner: ubuntu-latest, scale: 2, program: /usr/bin/microsoft-edge, more: *linux }
           - { browser: Chrome, runner: windows-latest, scale: 1.25, program: 'C:\Program Files\Google\Chrome\Application\chrome.exe' }
           - { browser: Edge, runner: windows-latest, scale: 1, program: 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe' }
     steps:
@@ -126,7 +127,7 @@ jobs:
         env:
           BROWSER_PATH: ${{ matrix.program }}
           # The machine has no graphics card: WebGPU on the processor.
-          BROWSER_ARGUMENTS: --enable-unsafe-webgpu --use-webgpu-adapter=swiftshader --enable-unsafe-swiftshader --force-device-scale-factor=${{ matrix.scale }}
+          BROWSER_ARGUMENTS: --enable-unsafe-webgpu --use-webgpu-adapter=swiftshader --enable-unsafe-swiftshader --force-device-scale-factor=${{ matrix.scale }}${{ matrix.more && format(' {0}', matrix.more) }}
         run: node src/Main/Launchers/Browser/Tests/run.mjs
       - uses: actions/upload-artifact@v7
         if: failure()
@@ -146,8 +147,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { browser: Chrome, runner: ubuntu-latest, program: /usr/bin/google-chrome }
-          - { browser: Edge, runner: ubuntu-latest, program: /usr/bin/microsoft-edge }
+          - { browser: Chrome, runner: ubuntu-latest, program: /usr/bin/google-chrome, more: *linux }
+          - { browser: Edge, runner: ubuntu-latest, program: /usr/bin/microsoft-edge, more: *linux }
           - { browser: Chrome, runner: windows-latest, program: 'C:\Program Files\Google\Chrome\Application\chrome.exe' }
           - { browser: Edge, runner: windows-latest, program: 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe' }
     steps:
@@ -162,7 +163,7 @@ jobs:
         shell: bash
         env:
           BROWSER_PATH: ${{ matrix.program }}
-          BROWSER_ARGUMENTS: --enable-unsafe-webgpu --use-webgpu-adapter=swiftshader --enable-unsafe-swiftshader
+          BROWSER_ARGUMENTS: --enable-unsafe-webgpu --use-webgpu-adapter=swiftshader --enable-unsafe-swiftshader${{ matrix.more && format(' {0}', matrix.more) }}
         run: node src/Main/Launchers/Browser/Tests/smoke.mjs
       - uses: actions/upload-artifact@v7
         if: failure()

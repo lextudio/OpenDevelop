@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Browser, sleep, until } from './browser.mjs';
+import { Picture } from './picture.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const site = process.env.SITE ?? join(here, '../Page/out/wwwroot');
@@ -81,6 +82,22 @@ const tests = {
 		await start();
 		await openProject();
 		await openProgram();
+	},
+
+	// The named actions of the other tests work without a drawn pixel.
+	async 'draws the workbench, and the browser shows it'() {
+		await start();
+		const hasPicture = async ask => !new Picture(Buffer.from(await ask(), 'base64')).isEmpty();
+		await until('the canvas has a picture', () => hasPicture(() => browser.evaluate(`(async () => {
+			const canvas = document.getElementById('progpu-canvas'), copy = new OffscreenCanvas(canvas.width, canvas.height);
+			copy.getContext('2d').drawImage(canvas, 0, 0);
+			const reader = new FileReader();
+			reader.readAsDataURL(await copy.convertToBlob());
+			await new Promise(done => reader.onload = done);
+			return reader.result.split(',')[1];
+		})()`)));
+		await until('the browser shows it', async () => await browser.evaluate(`!document.getElementById('loading')`)
+			&& await hasPicture(async () => (await browser.call('Page.captureScreenshot', { format: 'png' }, 30)).data));
 	},
 
 	async 'makes a new project and builds it'() {

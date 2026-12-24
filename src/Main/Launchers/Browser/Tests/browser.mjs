@@ -203,6 +203,13 @@ export class Browser {
 		await this.exited;
 		this.process.stdout.destroy(); // A process that the browser has left behind may hold them, and Node would wait.
 		this.process.stderr.destroy();
-		rmSync(this.profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+		for (let tries = 20; tries > 0; tries--) // Its other processes may still write for a moment.
+			try {
+				rmSync(this.profile, { recursive: true, force: true });
+				return;
+			} catch {
+				await sleep(200);
+			}
+		console.log(`Not deleted: ${this.profile}`);
 	}
 }

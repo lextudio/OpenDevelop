@@ -27,6 +27,16 @@ export class Picture {
 		return found;
 	}
 
+	/** Whether one color fills it, but for a few pixels. */
+	isEmpty() {
+		const counts = new Map();
+		for (let at = 0; at < this.bytes.length; at += this.channels) {
+			const color = this.bytes.readUIntBE(at, 3);
+			counts.set(color, (counts.get(color) ?? 0) + 1);
+		}
+		return Math.max(...counts.values()) > 0.98 * this.width * this.height;
+	}
+
 	/** The part of the pixels, 0 to 1, that are clearly another color in the other picture. */
 	difference(other) {
 		if (other.bytes.length !== this.bytes.length)
