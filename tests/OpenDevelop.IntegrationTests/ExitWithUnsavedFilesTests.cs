@@ -56,6 +56,31 @@ public class ExitWithUnsavedFilesTests
         }
     }
 
+    /// <summary>An update for the parsed text may still be queued when the file closes. It must not touch the closed editor.</summary>
+    [Fact]
+    public async Task ClosingAFileRightAfterOpeningIt_ThrowsNothing()
+    {
+        string work = Directory.CreateTempSubdirectory("od-it-close-").FullName;
+        try
+        {
+            using var ide = await IsolatedIde.StartAsync(Path.Combine(work, "config"));
+            for (int i = 0; i < 60; i++)
+            {
+                await ide.InvokeAsync("od.open-file", Write(work, $"file{i}.txt"));
+                await Task.Delay(i * 5, TestContext.Current.CancellationToken); // The parse takes a different time on every machine.
+                await ide.InvokeAsync("od.close-all-document-views");
+            }
+            // The action is answered on the UI thread, after what was queued there before.
+            await Task.Delay(1000, TestContext.Current.CancellationToken);
+            await ide.InvokeAsync("od.close-all-document-views");
+            Assert.DoesNotContain("Unhandled dispatcher exception", ide.Output);
+        }
+        finally
+        {
+            try { Directory.Delete(work, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
+    }
+
     static string Write(string folder, string name)
     {
         string file = Path.Combine(folder, name);

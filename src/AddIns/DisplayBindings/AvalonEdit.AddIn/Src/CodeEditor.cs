@@ -1047,6 +1047,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			CodeEditorOptions.Instance.PropertyChanged -= CodeEditorOptions_Instance_PropertyChanged;
 			CustomizedHighlightingColor.ActiveColorsChanged -= CustomizedHighlightingColor_ActiveColorsChanged;
 			SD.ParserService.ParseInformationUpdated -= ParserServiceParseInformationUpdated;
+			updateParseInfoTo = null; // Its update may still be queued, and the editor has no document any more.
 			IdeThemeService.ThemeChanged -= OnIdeThemeChanged;
 			CustomSyntaxThemes.Changed -= OnCustomSyntaxThemesChanged;
 			
