@@ -3840,6 +3840,15 @@ Windows Forms 구성 요소가 아무 것도 사용가능하지 않습니다. �
   <data name="MainWindow.CompilerMessages.SkipProjectNoChanges" xml:space="preserve">
     <value>${Name}을(를) 건너뛰었습니다 (SharpDevelop에서 아무 것도 바꾸지 않았습니다)</value>
   </data>
+  <data name="MainWindow.DecompiledDocument.AssemblyVersion" xml:space="preserve">
+    <value>어셈블리 버전: ${Version}</value>
+  </data>
+  <data name="MainWindow.DecompiledDocument.Title" xml:space="preserve">
+    <value>${Name} [디컴파일됨]</value>
+  </data>
+  <data name="MainWindow.DecompiledDocument.ToolTip" xml:space="preserve">
+    <value>${Name} ${Version}에서 디컴파일되었습니다. 읽기 전용입니다.</value>
+  </data>
   <data name="MainWindow.DialogName" xml:space="preserve">
     <value>OpenDevelop</value>
   </data>

@@ -2985,6 +2985,15 @@ Válassza a 'Beállítások-&gt;Látványstílus' menüpontot és változtasson 
   <data name="MainWindow.CompilerMessages.ProjectStatsOutput" xml:space="preserve">
     <value>Szerkesztés kész -- ${Errors} hiba, ${Warnings} figyelmeztetés</value>
   </data>
+  <data name="MainWindow.DecompiledDocument.AssemblyVersion" xml:space="preserve">
+    <value>Szerelvény verziója: ${Version}</value>
+  </data>
+  <data name="MainWindow.DecompiledDocument.Title" xml:space="preserve">
+    <value>${Name} [visszafejtett]</value>
+  </data>
+  <data name="MainWindow.DecompiledDocument.ToolTip" xml:space="preserve">
+    <value>Visszafejtve innen: ${Name} ${Version}. Csak olvasható.</value>
+  </data>
   <data name="MainWindow.DialogName" xml:space="preserve">
     <value>OpenDevelop</value>
   </data>

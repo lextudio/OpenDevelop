@@ -45,7 +45,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			get { return ((AvalonDockLayout)((WpfWorkbench)SD.Workbench).WorkbenchLayout).DockingManager; }
 		}
 
-		[DevFlowAction("od.document-tabs.query", Description = "List the document tabs in layout order with each tab's file, the layout's and the workbench window's pinned and preview state, whether it is selected and active, the arranged tab item's bounds relative to the docking manager (isVisible=false when the tab item is not shown) and containerWidth, the width of the tab the tab panel arranged around it, plus the docking manager's tab options (placement, pinnedTabsInSeparateRow, showPinButtonOnUnpinnedTabs, wrapTabs, showCloseButton, boldSelectedTab, minTabWidth, maxTabWidth, listSort, groupList), each tab's color and group, the group headers a grouped tab list shows, the number of workbench windows and the type name of the active content")]
+		[DevFlowAction("od.document-tabs.query", Description = "List the document tabs in layout order with each tab's file, the layout's and the workbench window's pinned and preview state, whether it is selected and active, the arranged tab item's bounds relative to the docking manager (isVisible=false when the tab item is not shown) and containerWidth, the width of the tab the tab panel arranged around it, plus the docking manager's tab options (placement, pinnedTabsInSeparateRow, showPinButtonOnUnpinnedTabs, wrapTabs, showCloseButton, boldSelectedTab, minTabWidth, maxTabWidth, listSort, groupList), each tab's color, group, tooltip and whether it has an icon, the group headers a grouped tab list shows, the number of workbench windows and the type name of the active content")]
 		public static string Query()
 		{
 			try {
@@ -71,6 +71,8 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 						isSelected = document.IsSelected,
 						tabColor = (document.TabColor as SolidColorBrush)?.Color.ToString() ?? "",
 						tabGroup = document.TabGroup ?? "",
+						hasIcon = document.IconSource != null,
+						toolTip = window?.ToolTip as string ?? "",
 						isVisible = visible,
 						x = visible ? Math.Round(bounds.X, 1) : 0,
 						y = visible ? Math.Round(bounds.Y, 1) : 0,

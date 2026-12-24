@@ -5211,6 +5211,15 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.CompilerMessages.SkipProjectNoChanges" xml:space="preserve">
     <value>Ignoro ${Name} (nessuna modifica da SharpDevelop)</value>
   </data>
+  <data name="MainWindow.DecompiledDocument.AssemblyVersion" xml:space="preserve">
+    <value>Versione dell’assembly: ${Version}</value>
+  </data>
+  <data name="MainWindow.DecompiledDocument.Title" xml:space="preserve">
+    <value>${Name} [decompilato]</value>
+  </data>
+  <data name="MainWindow.DecompiledDocument.ToolTip" xml:space="preserve">
+    <value>Decompilato da ${Name} ${Version}. Sola lettura.</value>
+  </data>
   <data name="MainWindow.DialogName" xml:space="preserve">
     <value>OpenDevelop</value>
   </data>

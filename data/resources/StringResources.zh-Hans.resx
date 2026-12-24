@@ -4832,6 +4832,15 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.CompilerMessages.SkipProjectNoChanges" xml:space="preserve">
     <value>跳过${Name} （在SharpDevelop中未更改）</value>
   </data>
+  <data name="MainWindow.DecompiledDocument.AssemblyVersion" xml:space="preserve">
+    <value>程序集版本：${Version}</value>
+  </data>
+  <data name="MainWindow.DecompiledDocument.Title" xml:space="preserve">
+    <value>${Name} [反编译]</value>
+  </data>
+  <data name="MainWindow.DecompiledDocument.ToolTip" xml:space="preserve">
+    <value>反编译自 ${Name} ${Version}，只读。</value>
+  </data>
   <data name="MainWindow.DialogName" xml:space="preserve">
     <value>OpenDevelop</value>
   </data>

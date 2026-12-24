@@ -50,6 +50,8 @@
     <SolidColorBrush x:Key="Foreground" Color="#FF000000" />
     <SolidColorBrush x:Key="MutedForeground" Color="#FF6E6E6E" />
     <SolidColorBrush x:Key="SearchHighlight" Color="#FFF3B0" />
+    <!-- The tab of a decompiled file (DecompiledDocument) -->
+    <SolidColorBrush x:Key="DecompiledDocumentTab" Color="#FF7A5BB5" />
     <!-- AvalonDock VS2013 document-pane background (the template binds LayoutDocumentPaneControl
          to this key; LibreWPF resolves it to the light palette's white unless overridden). -->
     <SolidColorBrush x:Key="{ComponentResourceKey TypeInTargetAssembly={x:Type reskeys:ResourceKeys}, ResourceId=TabBackground}" Color="#FFF0F0F0" />

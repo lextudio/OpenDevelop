@@ -4988,6 +4988,15 @@ Microsoft.Tools.WindowsInstallerXml.Extenties.NetFxCompiler, WixNetFxExtentie</v
   <data name="MainWindow.CompilerMessages.SkipProjectNoChanges" xml:space="preserve">
     <value>Overgeslagen ${Name} (Ongewijzigd binnen SharpDevelop)</value>
   </data>
+  <data name="MainWindow.DecompiledDocument.AssemblyVersion" xml:space="preserve">
+    <value>Assemblyversie: ${Version}</value>
+  </data>
+  <data name="MainWindow.DecompiledDocument.Title" xml:space="preserve">
+    <value>${Name} [gedecompileerd]</value>
+  </data>
+  <data name="MainWindow.DecompiledDocument.ToolTip" xml:space="preserve">
+    <value>Gedecompileerd uit ${Name} ${Version}. Alleen-lezen.</value>
+  </data>
   <data name="MainWindow.DialogName" xml:space="preserve">
     <value>OpenDevelop</value>
   </data>

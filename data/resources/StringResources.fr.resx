@@ -5189,6 +5189,15 @@ Soit ils n'existent pas, soit le document Wix n'est pas pour WiX 3.0 et l'espace
   <data name="MainWindow.CompilerMessages.SkipProjectNoChanges" xml:space="preserve">
     <value>Ignoré ${Name} (pas de changements dans SharpDevelop)</value>
   </data>
+  <data name="MainWindow.DecompiledDocument.AssemblyVersion" xml:space="preserve">
+    <value>Version de l’assembly : ${Version}</value>
+  </data>
+  <data name="MainWindow.DecompiledDocument.Title" xml:space="preserve">
+    <value>${Name} [décompilé]</value>
+  </data>
+  <data name="MainWindow.DecompiledDocument.ToolTip" xml:space="preserve">
+    <value>Décompilé à partir de ${Name} ${Version}. Lecture seule.</value>
+  </data>
   <data name="MainWindow.DialogName" xml:space="preserve">
     <value>SharpDevelop</value>
   </data>

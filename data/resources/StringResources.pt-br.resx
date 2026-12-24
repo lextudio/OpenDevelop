@@ -4092,6 +4092,15 @@ Use somente letras, dígitos, espaço, "." ou "_" são permitidos.</value>
   <data name="MainWindow.CompilerMessages.ProjectStatsOutput" xml:space="preserve">
     <value>Compilação completa -- ${Errors} erros, ${Warnings} avisos</value>
   </data>
+  <data name="MainWindow.DecompiledDocument.AssemblyVersion" xml:space="preserve">
+    <value>Versão do assembly: ${Version}</value>
+  </data>
+  <data name="MainWindow.DecompiledDocument.Title" xml:space="preserve">
+    <value>${Name} [descompilado]</value>
+  </data>
+  <data name="MainWindow.DecompiledDocument.ToolTip" xml:space="preserve">
+    <value>Descompilado de ${Name} ${Version}. Somente leitura.</value>
+  </data>
   <data name="MainWindow.DialogName" xml:space="preserve">
     <value>OpenDevelop</value>
   </data>

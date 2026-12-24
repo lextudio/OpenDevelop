@@ -5518,6 +5518,15 @@ Unable to find 'WelcomeDialogId' in Dialogs.wxs</comment>
   <data name="MainWindow.CompilerMessages.WarningCount.One" xml:space="preserve">
     <value>${Count} warning</value>
   </data>
+  <data name="MainWindow.DecompiledDocument.AssemblyVersion" xml:space="preserve">
+    <value>Assembly version: ${Version}</value>
+  </data>
+  <data name="MainWindow.DecompiledDocument.Title" xml:space="preserve">
+    <value>${Name} [decompiled]</value>
+  </data>
+  <data name="MainWindow.DecompiledDocument.ToolTip" xml:space="preserve">
+    <value>Decompiled from ${Name} ${Version}. Read-only.</value>
+  </data>
   <data name="MainWindow.Windows.ErrorList.ErrorCount" xml:space="preserve">
     <value>${Count} Errors</value>
   </data>

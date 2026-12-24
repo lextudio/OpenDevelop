@@ -31,6 +31,7 @@ using AvalonDock.Controls;
 using AvalonDock.Layout;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Gui;
+using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.ViewModels;
 using ICSharpCode.ILSpy.ViewModels;
 
@@ -116,6 +117,17 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		}
 
 		void OnProjectsChanged(object sender, EventArgs e)
+		{
+			UpdateDocumentTabMarks();
+		}
+
+		// Raised on the thread that opened or closed the project.
+		void OnReadOnlyProjectsChanged(object sender, EventArgs e)
+		{
+			SD.MainThread.InvokeAsyncAndForget(UpdateDocumentTabMarks);
+		}
+
+		void OnThemeChanged(object sender, string theme)
 		{
 			UpdateDocumentTabMarks();
 		}
@@ -218,6 +230,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			SD.ProjectService.CurrentSolutionChanged += OnProjectsChanged;
 			SD.ProjectService.ProjectItemAdded += OnProjectsChanged;
 			SD.ProjectService.ProjectItemRemoved += OnProjectsChanged;
+			ReadOnlyProjects.Changed += OnReadOnlyProjectsChanged;
+			IdeThemeService.ThemeChanged += OnThemeChanged;
 		}
 
 		// Migrated pads are ToolPaneModels whose Title (bound to the tab header) is resolved once in
@@ -248,6 +262,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			SD.ProjectService.CurrentSolutionChanged -= OnProjectsChanged;
 			SD.ProjectService.ProjectItemAdded -= OnProjectsChanged;
 			SD.ProjectService.ProjectItemRemoved -= OnProjectsChanged;
+			ReadOnlyProjects.Changed -= OnReadOnlyProjectsChanged;
+			IdeThemeService.ThemeChanged -= OnThemeChanged;
 			SD.PropertyService.PropertyChanged -= OnPropertyServicePropertyChanged;
 			StoreConfiguration();
 			this.workbench.mainContent.Content = null;
@@ -500,11 +516,35 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			toolPaneTemplate.VisualTree = presenter;
 			dockingManager.Resources.Add(new DataTemplateKey(typeof(ToolPaneModel)), toolPaneTemplate);
 
+			dockingManager.DocumentHeaderTemplate = CreateDocumentHeaderTemplate();
+
 			var documentTemplate = new DataTemplate(typeof(AvalonWorkbenchWindow));
 			var documentPresenter = new FrameworkElementFactory(typeof(ContentPresenter));
 			documentPresenter.SetBinding(ContentPresenter.ContentProperty, new Binding(nameof(AvalonWorkbenchWindow.Content)));
 			documentTemplate.VisualTree = documentPresenter;
 			dockingManager.Resources.Add(new DataTemplateKey(typeof(AvalonWorkbenchWindow)), documentTemplate);
+		}
+
+		// The theme's own template shows the title alone; this one puts the icon before it when the tab has one.
+		static DataTemplate CreateDocumentHeaderTemplate()
+		{
+			var icon = new FrameworkElementFactory(typeof(Image), "icon");
+			icon.SetValue(FrameworkElement.WidthProperty, 14.0);
+			icon.SetValue(FrameworkElement.HeightProperty, 14.0);
+			icon.SetValue(FrameworkElement.MarginProperty, new Thickness(0, 0, 4, 0));
+			icon.SetValue(DockPanel.DockProperty, Dock.Left);
+			icon.SetBinding(Image.SourceProperty, new Binding(nameof(LayoutContent.IconSource)));
+			var title = new FrameworkElementFactory(typeof(TextBlock));
+			title.SetBinding(TextBlock.TextProperty, new Binding(nameof(LayoutContent.Title)));
+			title.SetValue(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis);
+			var panel = new FrameworkElementFactory(typeof(DockPanel));
+			panel.AppendChild(icon);
+			panel.AppendChild(title);
+			var template = new DataTemplate { VisualTree = panel };
+			var withoutIcon = new DataTrigger { Binding = new Binding(nameof(LayoutContent.IconSource)), Value = null };
+			withoutIcon.Setters.Add(new Setter(UIElement.VisibilityProperty, Visibility.Collapsed, "icon"));
+			template.Triggers.Add(withoutIcon);
+			return template;
 		}
 
 		static Style CreateToolPaneStyle()
@@ -533,6 +573,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			style.Setters.Add(new Setter(LayoutItem.IsPinnedProperty, new Binding("Model.IsPinned") { Mode = BindingMode.TwoWay }));
 			style.Setters.Add(new Setter(LayoutItem.IsPreviewProperty, new Binding("Model.IsPreview") { Mode = BindingMode.TwoWay }));
 			style.Setters.Add(new Setter(LayoutItem.TabColorProperty, new Binding("Model.TabColor")));
+			style.Setters.Add(new Setter(LayoutItem.IconSourceProperty, new Binding("Model.Icon")));
 			style.Setters.Add(new Setter(LayoutItem.TabGroupProperty, new Binding("Model.TabGroup")));
 			return style;
 		}

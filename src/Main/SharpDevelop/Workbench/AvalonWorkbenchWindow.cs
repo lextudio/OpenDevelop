@@ -32,6 +32,7 @@ using System.Windows.Threading;
 using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Gui;
+using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.ILSpy.ViewModels;
 
 namespace ICSharpCode.SharpDevelop.Workbench
@@ -142,12 +143,23 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		}
 
 		/// <summary>
-		/// Works out <see cref="TabGroup"/> and <see cref="TabColor"/> again: after the shown file, its project
-		/// or the coloring option changed.
+		/// Works out <see cref="TabGroup"/> and <see cref="TabColor"/> again: after the shown file, its project,
+		/// the theme or the coloring option changed.
 		/// </summary>
 		internal void UpdateTabMarks()
 		{
 			FileName fileName = ActiveViewContent?.PrimaryFileName;
+			bool isDecompiled = DecompiledDocument.Find(fileName) != null;
+			if (isDecompiled != (Icon != null)) {
+				Icon = isDecompiled ? PresentationResourceService.GetImageSource(DecompiledDocument.TabIcon) : null;
+				UpdateTitleAndInfoTip();
+			}
+			if (isDecompiled) {
+				TabGroup = ReadOnlyProjects.Find(fileName)?.Name;
+				// Whatever the tabs are colored by: this color means something else.
+				TabColor = Application.Current?.TryFindResource(DecompiledDocument.TabBrushKey) as Brush;
+				return;
+			}
 			string project = fileName != null ? SD.ProjectService.FindProjectContainingFile(fileName)?.Name : null;
 			TabGroup = project;
 			switch (DocumentTabOptions.Coloring) {
@@ -953,7 +965,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		{
 			IViewContent content = ActiveViewContent;
 			if (content != null) {
-				string newInfoTip = content.InfoTip;
+				string newInfoTip = DecompiledDocument.Find(content.PrimaryFileName) is { } from ? DecompiledDocument.ToolTip(from) : content.InfoTip;
 				if (!Equals(newInfoTip, this.ToolTip)) {
 					this.ToolTip = newInfoTip;
 					OnInfoTipChanged();
@@ -965,7 +977,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		{
 			IViewContent content = ActiveViewContent;
 			if (content != null) {
-				string newTitle = content.TitleName;
+				string newTitle = DecompiledDocument.Find(content.PrimaryFileName) != null ? DecompiledDocument.Title(content.PrimaryFileName) : content.TitleName;
 				if (content.IsDirty)
 					newTitle += "*";
 				if (newTitle != Title) {
