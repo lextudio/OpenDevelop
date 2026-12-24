@@ -1209,14 +1209,24 @@ public sealed class WorkbenchTests
             Assert.True((await _app.InvokeAsync("od.open-solution", System.IO.Path.Combine(folder, "P.slnx"))).GetProperty("success").GetBoolean());
             var opened = await _app.InvokeAsync("od.open-file", input);
             Assert.Equal("ICSharpCode.SharpDevelop.Extensibility.ExtensionEditorView", opened.GetProperty("viewContentType").GetString());
-            await RetryAsync("od.extension-tool-window.click", editor, "AddButton");
+            // The button's command is bound a moment after the content is there; until then a click does nothing.
+            JsonElement click = default;
+            for (int i = 0; i < 100; i++) {
+                click = await RetryAsync("od.extension-tool-window.click", editor, "AddButton");
+                if (click.GetProperty("executed").GetBoolean())
+                    break;
+                await Task.Delay(100, ct);
+            }
             string name = "";
             for (int i = 0; i < 100 && name != "Setting1"; i++) {
                 name = (await _app.InvokeAsync("od.extension-tool-window.read", editor, "NameBox")).GetProperty("text").GetString() ?? "";
                 if (name != "Setting1")
                     await Task.Delay(100, ct);
             }
-            Assert.Equal("Setting1", name);
+            Assert.True(name == "Setting1", $"The name box holds \"{name}\". Click: {click}; the editor's error: "
+                + await _app.InvokeAsync("od.extension-tool-window.read", editor, "ErrorText") + "; its list: "
+                + await _app.InvokeAsync("od.extension-tool-window.read", editor, "SettingsGrid") + "; the file: "
+                + await _app.InvokeAsync("od.file.is-dirty", input));
             await RetryAsync("od.extension-tool-window.set-text", editor, "NameBox", "Greeting");
             await RetryAsync("od.extension-tool-window.set-text", editor, "ValueBox", "hello");
             for (int i = 0; i < 100 && !(await _app.InvokeAsync("od.file.is-dirty", input)).GetProperty("isDirty").GetBoolean(); i++)

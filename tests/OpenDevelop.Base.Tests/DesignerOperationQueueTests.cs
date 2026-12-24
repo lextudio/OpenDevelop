@@ -58,10 +58,11 @@ public class DesignerOperationQueueTests
 		queue.BecameIdle += (_, _) => idle++;
 		var answer = new TaskCompletionSource<int>();
 		_ = queue.Run(() => answer.Task);
-		_ = queue.Run(() => Task.FromResult(0));
+		var last = queue.Run(() => Task.FromResult(0));
 		Assert.Equal(0, idle);
 		answer.SetResult(0);
 		await queue.WhenIdle();
+		await last; // It ends after the event. Without a view's own thread, WhenIdle can return between the two.
 		Assert.Equal(1, idle);
 	}
 }
