@@ -484,7 +484,7 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
         var started = NewProcesses(before);
         Assert.Contains(started, p => p.CommandLine.Contains(dll, StringComparison.OrdinalIgnoreCase));
         Assert.DoesNotContain(started, p => IsDotnetRun(p.CommandLine, folder));
-        Assert.Contains(started, p => IsBrowser(p.CommandLine, browser));
+        Assert.Contains(started, p => IsDebugBrowser(p.CommandLine, browser));
         using var http = new HttpClient();
         var page = await http.GetStringAsync($"http://localhost:{port}/", TestContext.Current.CancellationToken);
         Assert.Matches(@"/js/site\.[a-z0-9]+\.js", page);
@@ -495,7 +495,7 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
         await WaitUntilAsync(() => Task.FromResult(!NewProcesses(before).Any(p =>
                 p.CommandLine.Contains(dll, StringComparison.OrdinalIgnoreCase)
                 || p.CommandLine.Contains("SharpDbg", StringComparison.OrdinalIgnoreCase)
-                || IsBrowser(p.CommandLine, browser))),
+                || IsDebugBrowser(p.CommandLine, browser))),
             TimeSpan.FromSeconds(60),
             () => "One Stop left the server, SharpDbg or the debug browser running:\n" + string.Join("\n", NewProcesses(before).Select(p => p.Pid + " " + p.CommandLine)));
     }
@@ -733,11 +733,11 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
         var started = NewProcesses(before);
         Assert.Contains(started, p => major == 11 ? IsDotnetRun(p.CommandLine, folder)
             : p.CommandLine.Contains("blazor-devserver.dll", StringComparison.OrdinalIgnoreCase));
-        Assert.Contains(started, p => IsBrowser(p.CommandLine, browser));
+        Assert.Contains(started, p => IsDebugBrowser(p.CommandLine, browser));
 
         await InvokeCommandAsync("StopDebuggingCommand");
         await WaitUntilAsync(() => Task.FromResult(!NewProcesses(before).Any(p => IsDotnetRun(p.CommandLine, folder)
-            || p.CommandLine.Contains("blazor-devserver.dll", StringComparison.OrdinalIgnoreCase) || IsBrowser(p.CommandLine, browser))),
+            || p.CommandLine.Contains("blazor-devserver.dll", StringComparison.OrdinalIgnoreCase) || IsDebugBrowser(p.CommandLine, browser))),
             TimeSpan.FromSeconds(60),
             () => "Stop left the dev server or the debug browser running:\n" + string.Join("\n", NewProcesses(before).Select(p => p.Pid + " " + p.CommandLine)));
     }
@@ -847,7 +847,7 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
 
             await InvokeCommandAsync("StopDebuggingCommand");
             await WaitUntilAsync(() => Task.FromResult(!NewProcesses(before).Any(p => IsDotnetRun(p.CommandLine, project)
-                    || IsDevServer(p.CommandLine, project) || IsBrowser(p.CommandLine, browser)
+                    || IsDevServer(p.CommandLine, project) || IsDebugBrowser(p.CommandLine, browser)
                     || p.CommandLine.Contains("BrowserDebugHost.dll", StringComparison.OrdinalIgnoreCase))),
                 TimeSpan.FromSeconds(60),
                 () => $"Stop of {name} left processes running:\n" + string.Join("\n", NewProcesses(before).Select(p => p.Pid + " " + p.CommandLine)));
@@ -901,7 +901,7 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
 
         await InvokeCommandAsync("StopDebuggingCommand");
         await WaitUntilAsync(() => Task.FromResult(!NewProcesses(before).Any(p => IsDotnetRun(p.CommandLine, wasm11)
-                || IsDotnetRun(p.CommandLine, wasm10) || IsDevServer(p.CommandLine, wasm10) || IsBrowser(p.CommandLine, browser)
+                || IsDotnetRun(p.CommandLine, wasm10) || IsDevServer(p.CommandLine, wasm10) || IsDebugBrowser(p.CommandLine, browser)
                 || p.CommandLine.Contains("BrowserDebugHost.dll", StringComparison.OrdinalIgnoreCase))),
             TimeSpan.FromSeconds(60),
             () => "One Stop left a project running:\n" + string.Join("\n", NewProcesses(before).Select(p => p.Pid + " " + p.CommandLine)));
@@ -1089,13 +1089,13 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
         string dll = Path.Combine(folder, "Server", "bin", "Debug", "net11.0", "Server.dll");
         var started = NewProcesses(before);
         Assert.Contains(started, p => p.CommandLine.Contains(dll, StringComparison.OrdinalIgnoreCase));
-        Assert.Contains(started, p => IsBrowser(p.CommandLine, browser));
+        Assert.Contains(started, p => IsDebugBrowser(p.CommandLine, browser));
 
         await InvokeCommandAsync("StopDebuggingCommand");
         await WaitUntilAsync(async () => !(await ide!.InvokeAsync("od.debug.service-info")).GetProperty("isDebugging").GetBoolean(),
             TimeSpan.FromSeconds(60), () => "The managed debugger is still running after one Stop");
         await WaitUntilAsync(() => Task.FromResult(!NewProcesses(before).Any(p =>
-                p.CommandLine.Contains(dll, StringComparison.OrdinalIgnoreCase) || IsBrowser(p.CommandLine, browser))),
+                p.CommandLine.Contains(dll, StringComparison.OrdinalIgnoreCase) || IsDebugBrowser(p.CommandLine, browser))),
             TimeSpan.FromSeconds(60),
             () => "Stop left the server or the debug browser running:\n" + string.Join("\n", NewProcesses(before).Select(p => p.Pid + " " + p.CommandLine)));
     }
@@ -1248,11 +1248,13 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
             && System.Text.RegularExpressions.Regex.IsMatch(commandLine, @"(^|\s)run(\s|$)")
             && commandLine.Contains(folder, StringComparison.OrdinalIgnoreCase);
 
-    static bool IsBrowser(string commandLine, string browser)
+    // Not the default browser, which a project that runs without debugging opens: it may be the same program, and Stop leaves it open.
+    static bool IsDebugBrowser(string commandLine, string browser)
     {
         // Helper processes run from the app bundle's Frameworks folder, so match the bundle (or install folder), not the executable.
         string bundle = browser.Contains(".app/", StringComparison.Ordinal) ? browser[..(browser.IndexOf(".app/", StringComparison.Ordinal) + 4)] : Path.GetDirectoryName(browser)!;
-        return commandLine.Contains(bundle, StringComparison.OrdinalIgnoreCase);
+        return commandLine.Contains(bundle, StringComparison.OrdinalIgnoreCase)
+            && (commandLine.Contains("--remote-debugging-port", StringComparison.Ordinal) || commandLine.Contains("OpenDevelop-blazor-", StringComparison.Ordinal));
     }
 
     public void Dispose()
@@ -1263,9 +1265,7 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
         var browsers = BrowserCandidates().Where(File.Exists).ToList();
         foreach (var p in NewProcesses(preexisting))
         {
-            bool debugBrowser = browsers.Any(b => IsBrowser(p.CommandLine, b))
-                && (p.CommandLine.Contains("--remote-debugging-port", StringComparison.Ordinal) || p.CommandLine.Contains("OpenDevelop-blazor-", StringComparison.Ordinal));
-            if (debugBrowser || p.CommandLine.Contains(root, StringComparison.OrdinalIgnoreCase))
+            if (browsers.Any(b => IsDebugBrowser(p.CommandLine, b)) || p.CommandLine.Contains(root, StringComparison.OrdinalIgnoreCase))
             {
                 try { using var process = Process.GetProcessById(p.Pid); process.Kill(entireProcessTree: true); }
                 catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception) { }
