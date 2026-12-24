@@ -1,5 +1,6 @@
 using ICSharpCode.SharpDevelop.Designer.Remote;
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.ComponentModel.Design.Serialization;
 using System.Globalization;
 using Microsoft.CodeAnalysis.CSharp;
@@ -138,6 +139,11 @@ sealed class SnapshotDesignerLoader : BasicDesignerLoader
 				placement.ArgumentList.Arguments.Select(argument => Evaluate(argument.Expression)).ToArray());
 			return;
 		}
+		if (expression.Expression is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax extender, ArgumentList.Arguments: [var extended, var given] }
+			&& IsExtenderSetter(extender.Name.Identifier.ValueText, () => Evaluate(extender.Expression), out var provider, out var setter)) {
+			SetExtenderProperty(provider, setter, Evaluate(extended.Expression), Evaluate(given.Expression));
+			return;
+		}
 		if (expression.Expression is InvocationExpressionSyntax invocationAdd
 			&& invocationAdd.Expression is MemberAccessExpressionSyntax memberAdd
 			&& (memberAdd.Name.Identifier.ValueText == "Add" || memberAdd.Name.Identifier.ValueText == "AddRange")) {
@@ -204,6 +210,11 @@ sealed class SnapshotDesignerLoader : BasicDesignerLoader
 					Enumerable.Range(0, invocation.ArgumentList?.Arguments.Count ?? 0).Select(index => EvaluateVisualBasic(VbArgument(invocation, index))).ToArray());
 				return;
 			}
+			if (member.Expression != null && invocation.ArgumentList?.Arguments.Count == 2
+				&& IsExtenderSetter(member.Name.Identifier.ValueText, () => EvaluateVisualBasic(member.Expression), out var provider, out var setter)) {
+				SetExtenderProperty(provider, setter, EvaluateVisualBasic(VbArgument(invocation, 0)), EvaluateVisualBasic(VbArgument(invocation, 1)));
+				return;
+			}
 			if (member.Name.Identifier.ValueText == "Add" && invocation.ArgumentList?.Arguments.Count == 3
 				&& AddToTableLayout(ResolveCollectionVisualBasic(member.Expression),
 					Enumerable.Range(0, 3).Select(index => EvaluateVisualBasic(VbArgument(invocation, index))).ToArray()))
@@ -243,6 +254,32 @@ sealed class SnapshotDesignerLoader : BasicDesignerLoader
 			case ("SetCellPosition", [Control control, TableLayoutPanelCellPosition position]): table.SetCellPosition(control, position); break;
 			case ("SetColumnSpan", [Control control, int span]): table.SetColumnSpan(control, span); break;
 			case ("SetRowSpan", [Control control, int span]): table.SetRowSpan(control, span); break;
+		}
+	}
+
+	/// <summary>Whether <c>owner.SetName(component, value)</c> sets a property that the owner gives to other components, as a
+	/// ToolTip, an ErrorProvider or a HelpProvider does. Only a declared one is called, never just any method of a project's type.</summary>
+	static bool IsExtenderSetter(string method, Func<object?> owner, [NotNullWhen(true)] out IExtenderProvider? provider, [NotNullWhen(true)] out MethodInfo? setter)
+	{
+		provider = null;
+		setter = null;
+		if (!method.StartsWith("Set", StringComparison.Ordinal) || owner() is not IExtenderProvider candidate
+			|| !candidate.GetType().GetCustomAttributes<ProvidePropertyAttribute>(true).Any(provided => provided.PropertyName == method[3..]))
+			return false;
+		provider = candidate;
+		setter = candidate.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance)
+			.FirstOrDefault(item => item.Name == method && item.GetParameters().Length == 2);
+		return setter != null;
+	}
+
+	static void SetExtenderProperty(IExtenderProvider provider, MethodInfo setter, object? component, object? value)
+	{
+		// A value the loader cannot read (a text from the resources) leaves the property as it is.
+		if (component == null || value == null) return;
+		try {
+			setter.Invoke(provider, [component, ConvertValue(value, setter.GetParameters()[1].ParameterType)]);
+		} catch (Exception exception) when (exception is TargetInvocationException or ArgumentException or InvalidCastException or FormatException or OverflowException) {
+			Console.Error.WriteLine($"design-host: {provider.GetType().FullName}.{setter.Name} failed: {(exception.InnerException ?? exception).Message}");
 		}
 	}
 

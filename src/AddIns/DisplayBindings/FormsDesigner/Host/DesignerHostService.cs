@@ -1888,7 +1888,7 @@ sealed class DesignerHostService : IDesignerChildService
 			.FirstOrDefault(item => String.Equals(item.Site?.Name, elementId, StringComparison.Ordinal))
 			?? throw new ArgumentException("Component not found: " + elementId, nameof(elementId));
 		var isRootComponent = component == host.RootComponent;
-		var property = TypeDescriptor.GetProperties(component)[propertyName]
+		var property = FindProperty(component, propertyName)
 			?? throw new ArgumentException("Property not found: " + propertyName, nameof(propertyName));
 		// Keep the image mutation boundary aligned with DescribeProperties: an image is exposed as
 		// an opaque Unsupported value even though the underlying WinForms descriptor is writable.
@@ -1929,7 +1929,11 @@ sealed class DesignerHostService : IDesignerChildService
 			transaction.Commit();
 		}
 		snapshotLoader?.ClearResourceOrigin(component, propertyName);
-		RewriteProperty(elementId, propertyName, converted, isRootComponent);
+		if (ExtenderSetter(property) is { } setter)
+			// As the WinForms code generator does: the value that the property has anyway needs no call.
+			RewriteExtenderProperty(setter, elementId, isRootComponent, property.ShouldSerializeValue(component) ? converted : null);
+		else
+			RewriteProperty(elementId, propertyName, converted, isRootComponent);
 		return CurrentState(baseVersion);
 	}
 
@@ -2008,7 +2012,7 @@ sealed class DesignerHostService : IDesignerChildService
 		var host = GetHost();
 		var component = host.Container.Components[elementId]
 			?? throw new ArgumentException("Component not found: " + elementId, nameof(elementId));
-		var property = TypeDescriptor.GetProperties(component)[propertyName]
+		var property = FindProperty(component, propertyName)
 			?? throw new ArgumentException("Property not found: " + propertyName, nameof(propertyName));
 		// LibreWinForms currently returns false from CanResetValue for some properties
 		// (for example Enabled) even after they have been explicitly serialized.
@@ -2026,7 +2030,10 @@ sealed class DesignerHostService : IDesignerChildService
 			transaction.Commit();
 		}
 		snapshotLoader?.ClearResourceOrigin(component, propertyName);
-		RewriteResetProperty(elementId, propertyName, component == host.RootComponent);
+		if (ExtenderSetter(property) is { } setter)
+			RewriteExtenderProperty(setter, elementId, component == host.RootComponent, null);
+		else
+			RewriteResetProperty(elementId, propertyName, component == host.RootComponent);
 		return CurrentState(baseVersion);
 	}
 
@@ -2983,6 +2990,85 @@ sealed class DesignerHostService : IDesignerChildService
 		var statement = Vb.SyntaxFactory.ParseExecutableStatement($"Me.{target} = {expression}");
 		file.Text = root.ReplaceNode(method, method.WithStatements(method.Statements.Add(statement)))
 			.ToDesignerSourceText();
+	}
+
+	/// <summary>A component's properties and the names that the IDE knows them by: two ToolTips on a form both give a property called
+	/// ToolTip, so properties of one name carry the name of the component that gives them.</summary>
+	static IEnumerable<(string Name, PropertyDescriptor Property)> NamedProperties(IComponent component)
+	{
+		var properties = TypeDescriptor.GetProperties(component).Cast<PropertyDescriptor>().ToList();
+		var shared = properties.GroupBy(property => property.Name, StringComparer.Ordinal)
+			.Where(group => group.Skip(1).Any()).Select(group => group.Key).ToHashSet(StringComparer.Ordinal);
+		foreach (var property in properties)
+			yield return (shared.Contains(property.Name) && ExtenderSetter(property) is { } setter
+				? property.Name + "_" + setter[..setter.IndexOf('.')] : property.Name, property);
+	}
+
+	static PropertyDescriptor? FindProperty(IComponent component, string propertyName)
+		=> NamedProperties(component).FirstOrDefault(item => item.Name == propertyName).Property;
+
+	/// <summary>The method that sets a property which another component gives to this one (a ToolTip's "ToolTip on toolTip1"),
+	/// as "toolTip1.SetToolTip", or null for a property of the component itself.</summary>
+	static string? ExtenderSetter(PropertyDescriptor property)
+		=> property.Attributes[typeof(ExtenderProvidedPropertyAttribute)] is ExtenderProvidedPropertyAttribute {
+				ExtenderProperty: { } provided, Provider: IComponent { Site.Name: { Length: > 0 } providerName } }
+			? providerName + ".Set" + provided.Name : null;
+
+	/// <summary>How a call such as <c>this.toolTip1.SetToolTip(this.button1, "text")</c> is found: <c>toolTip1.SetToolTip(button1)</c>.
+	/// The form itself is <c>this</c> in both languages.</summary>
+	static string ExtenderCallKey(string setter, string elementId, bool isRootComponent)
+		=> setter + "(" + (isRootComponent ? "this" : elementId) + ")";
+
+	static string? ExtenderCallKey(InvocationExpressionSyntax call)
+		=> call is { Expression: MemberAccessExpressionSyntax method, ArgumentList.Arguments: [var target, _] }
+			? ExtenderCallKey(NormalizeTarget(method.ToString()), NormalizeTarget(target.Expression.ToString()), false) : null;
+
+	static string? ExtenderCallKey(VbSyntax.InvocationExpressionSyntax call)
+		=> call is { Expression: VbSyntax.MemberAccessExpressionSyntax method, ArgumentList.Arguments: [VbSyntax.SimpleArgumentSyntax target, VbSyntax.SimpleArgumentSyntax] }
+			? ExtenderCallKey(NormalizeTarget(method.ToString()), NormalizeTarget(target.Expression.ToString()), target.Expression is VbSyntax.MeExpressionSyntax) : null;
+
+	/// <summary>Writes the call that gives the component this value, or removes it when there is no <paramref name="value"/>.</summary>
+	void RewriteExtenderProperty(string setter, string elementId, bool isRootComponent, object? value)
+	{
+		var file = CurrentDesignerFile();
+		var key = ExtenderCallKey(setter, elementId, isRootComponent);
+		if (IsVisualBasic) {
+			var vbRoot = (VbSyntax.CompilationUnitSyntax)Vb.VisualBasicSyntaxTree.ParseText(file.Text).GetRoot();
+			var vbMethod = vbRoot.DescendantNodes().OfType<VbSyntax.MethodBlockSyntax>()
+				.First(item => item.BlockStatement is VbSyntax.MethodStatementSyntax ms
+					&& ms.DeclarationKeyword.IsKind(Vb.SyntaxKind.SubKeyword)
+					&& ms.Identifier.ValueText == "InitializeComponent");
+			var vbCalls = vbMethod.Statements.OfType<VbSyntax.ExpressionStatementSyntax>()
+				.Where(statement => statement.Expression is VbSyntax.InvocationExpressionSyntax call && ExtenderCallKey(call) == key).ToArray();
+			if (value == null) {
+				if (vbCalls.Length > 0)
+					file.Text = vbRoot.RemoveNodes(vbCalls, SyntaxRemoveOptions.KeepNoTrivia)!.ToDesignerSourceText();
+			} else if (vbCalls.Length > 0) {
+				// The last call is the one that counts.
+				var old = ((VbSyntax.SimpleArgumentSyntax)((VbSyntax.InvocationExpressionSyntax)vbCalls[^1].Expression).ArgumentList.Arguments[1]).Expression;
+				file.Text = vbRoot.ReplaceNode(old, SerializeValueVisualBasic(value).WithTriviaFrom(old)).ToFullString();
+			} else {
+				var statement = Vb.SyntaxFactory.ParseExecutableStatement(
+					$"Me.{setter}({(isRootComponent ? "Me" : "Me." + elementId)}, {SerializeValueVisualBasic(value)})");
+				file.Text = vbRoot.ReplaceNode(vbMethod, vbMethod.WithStatements(vbMethod.Statements.Add(statement))).ToDesignerSourceText();
+			}
+			return;
+		}
+		var root = CSharpSyntaxTree.ParseText(file.Text).GetCompilationUnitRoot();
+		var method = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+			.First(item => item.Identifier.ValueText == "InitializeComponent");
+		var calls = method.Body!.Statements.OfType<ExpressionStatementSyntax>()
+			.Where(statement => statement.Expression is InvocationExpressionSyntax call && ExtenderCallKey(call) == key).ToArray();
+		if (value == null) {
+			if (calls.Length > 0)
+				file.Text = root.RemoveNodes(calls, SyntaxRemoveOptions.KeepNoTrivia)!.ToDesignerSourceText();
+		} else if (calls.Length > 0) {
+			var old = ((InvocationExpressionSyntax)calls[^1].Expression).ArgumentList.Arguments[1].Expression;
+			file.Text = root.ReplaceNode(old, SerializeValue(value).WithTriviaFrom(old)).ToFullString();
+		} else {
+			var statement = SyntaxFactory.ParseStatement($"this.{setter}({(isRootComponent ? "this" : "this." + elementId)}, {SerializeValue(value)});");
+			file.Text = root.ReplaceNode(method, method.WithBody(method.Body.AddStatements(statement))).ToDesignerSourceText();
+		}
 	}
 
 	void RewriteComponentName(string oldName, string newName)
@@ -4429,11 +4515,13 @@ sealed class DesignerHostService : IDesignerChildService
 			var vbRoot = (VbSyntax.CompilationUnitSyntax)Vb.VisualBasicSyntaxTree.ParseText(CurrentDesignerFile().Text).GetRoot();
 			foreach (var assignment in vbRoot.DescendantNodes().OfType<VbSyntax.AssignmentStatementSyntax>())
 				targets.Add(NormalizeTarget(assignment.Left.ToString()));
+			targets.UnionWith(vbRoot.DescendantNodes().OfType<VbSyntax.InvocationExpressionSyntax>().Select(ExtenderCallKey).OfType<string>());
 		} else {
 			var root = CSharpSyntaxTree.ParseText(CurrentDesignerFile().Text).GetCompilationUnitRoot();
 			foreach (var assignment in root.DescendantNodes().OfType<AssignmentExpressionSyntax>())
 				if (assignment.IsKind(SyntaxKind.SimpleAssignmentExpression))
 					targets.Add(NormalizeTarget(assignment.Left.ToString()));
+			targets.UnionWith(root.DescendantNodes().OfType<InvocationExpressionSyntax>().Select(ExtenderCallKey).OfType<string>());
 		}
 		return targets;
 	}
@@ -4443,9 +4531,10 @@ sealed class DesignerHostService : IDesignerChildService
 	{
 		var result = new List<DesignerPropertyInfo>();
 		var elementId = component.Site?.Name ?? "";
-		foreach (PropertyDescriptor property in TypeDescriptor.GetProperties(component)) {
+		foreach (var (name, property) in NamedProperties(component)) {
 			if (!property.IsBrowsable || property.Name is "Site" or "Container" or "Parent") continue;
-			var assignedInSource = assignedTargets.Contains(PropertyTarget(elementId, property.Name, isRootComponent));
+			var assignedInSource = assignedTargets.Contains(ExtenderSetter(property) is { } setter
+				? ExtenderCallKey(setter, elementId, isRootComponent) : PropertyTarget(elementId, property.Name, isRootComponent));
 			var isImageProperty = IsResourceImageProperty(property.PropertyType);
 			var referenceCandidates = ComponentReferenceCandidates(GetHost(), component, property, referenceCandidatesByType);
 			object? value;
@@ -4474,7 +4563,7 @@ sealed class DesignerHostService : IDesignerChildService
 				else serialized = "[binary]";
 			} catch { continue; }
 			var info = new DesignerPropertyInfo {
-				Name = property.Name,
+				Name = name,
 				DisplayName = property.DisplayName ?? property.Name,
 				Description = property.Description ?? "",
 				Category = property.Category ?? "Misc",

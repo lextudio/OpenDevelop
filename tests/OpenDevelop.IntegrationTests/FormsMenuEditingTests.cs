@@ -179,6 +179,66 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 		await app.InvokeAsync("od.close-active-view");
 	}
 
+	/// <summary>The Properties pad shows the texts that two ToolTips give a button, each as its own row, and an edit changes
+	/// the call of the right ToolTip in the saved file.</summary>
+	[Fact]
+	[Trait(RuntimeCell.TraitName, RuntimeCell.LibreWinForms)]
+	public Task PropertiesPadToolTips_ChangeTheCallsInTheSource_LibreWinForms() => PropertiesPadToolTipsAsync(RuntimeCell.LibreWinForms);
+
+	[Fact(Skip = "The Microsoft designer backends are Windows-only; see AddInTests.MicrosoftDesignerBackendsAvailable.", SkipUnless = nameof(AddInTests.MicrosoftDesignerBackendsAvailable), SkipType = typeof(AddInTests))]
+	[Trait("DesignerBackend", "Microsoft")]
+	[Trait(RuntimeCell.TraitName, RuntimeCell.MicrosoftWinForms)]
+	public Task PropertiesPadToolTips_ChangeTheCallsInTheSource_MicrosoftWinForms() => PropertiesPadToolTipsAsync(RuntimeCell.MicrosoftWinForms);
+
+	async Task PropertiesPadToolTipsAsync(string cell)
+	{
+		var directory = await OpenFixture(cell, """
+			namespace WinFormsSample {
+			partial class Form1 {
+			    private System.ComponentModel.IContainer components = null;
+			    private System.Windows.Forms.Button ok;
+			    private System.Windows.Forms.ToolTip toolTip1, toolTip2;
+			    private void InitializeComponent() {
+			        this.components = new System.ComponentModel.Container();
+			        this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
+			        this.toolTip2 = new System.Windows.Forms.ToolTip(this.components);
+			        this.ok = new System.Windows.Forms.Button();
+			        this.ok.Location = new System.Drawing.Point(20, 20);
+			        this.ok.Name = "ok";
+			        this.ok.Size = new System.Drawing.Size(160, 60);
+			        this.ok.Text = "OK";
+			        this.toolTip1.SetToolTip(this.ok, "Old");
+			        this.toolTip2.SetToolTip(this.ok, "Other");
+			        this.Controls.Add(this.ok);
+			        this.ClientSize = new System.Drawing.Size(420, 260);
+			        this.Name = "Form1";
+			    }
+			}}
+			""");
+		await app.InvokeAsync("od.show-pad", "ICSharpCode.SharpDevelop.Gui.PropertyPad");
+		await app.InvokeAsync("od.forms-designer.select", "ok");
+		async Task EditAsync(string row, string before, string value)
+		{
+			JsonElement result = default;
+			// The pad can still show the rows of the state before.
+			Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+				result = await app.InvokeAsync("od.forms-designer.properties-pad.edit", row, value);
+				return result.GetProperty("success").GetBoolean();
+			}, TimeSpan.FromSeconds(20)), row + ": " + result);
+			Assert.Equal(before, result.GetProperty("before").GetString());
+		}
+		await EditAsync("ToolTip_toolTip1", "Old", "Confirms");
+		await EditAsync("ToolTip_toolTip2", "Other", "");
+
+		await app.InvokeAsync("od.file.save", Path.Combine(directory, "Form1.Designer.cs"));
+		await app.InvokeAsync("od.file.save", Path.Combine(directory, "Form1.cs"));
+		var code = await File.ReadAllTextAsync(Path.Combine(directory, "Form1.Designer.cs"));
+		Assert.Matches(@"toolTip1\.SetToolTip\((this\.)?ok, ""Confirms""\);", code);
+		Assert.DoesNotContain("toolTip2.SetToolTip", code, StringComparison.Ordinal);
+		Assert.DoesNotContain("ok.ToolTip", code, StringComparison.Ordinal);
+		await app.InvokeAsync("od.close-active-view");
+	}
+
 	/// <summary>A rubber band inside a panel that fills the form selects the controls it touches, and Tab, the arrow keys and
 	/// a drag act on that selection. The canvas's own handling runs in process, without the mouse or the keyboard focus.</summary>
 	[Fact]

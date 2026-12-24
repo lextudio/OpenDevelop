@@ -2758,6 +2758,72 @@ public sealed class FormsDesignerHostClientTests
 		Assert.Contains(reloaded.Components, component => component.Name == "backgroundWorker1" && component.IsTrayComponent);
 	}
 
+	/// <summary>A ToolTip gives every control a "ToolTip on toolTip1" property, which the source sets with a call of the ToolTip,
+	/// not with an assignment to the control. It is read from there, and an edit, a reset and a new value write such calls.</summary>
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task ChildHost_EditsThePropertiesAComponentGivesToControls(bool visualBasic)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, HostDll());
+		var snapshot = visualBasic ? VbSnapshot(1, "tip") : Snapshot(1, "tip");
+		Assert.True((await client.OpenAsync(snapshot, timeout.Token)).Accepted);
+		static DesignerPropertyInfo Given(DesignerSessionState state, string component, string displayName)
+			=> state.Components.Single(item => item.Name == component).Properties.Single(property => property.DisplayName == displayName);
+		async Task<string> SourceAsync(long version) => DesignerText(await client.FlushAsync(version, timeout.Token));
+		var end = visualBasic ? ")" : ");";
+
+		// Two of a kind: the second property has a name of its own, the methods in the source do not.
+		foreach (var (type, name) in new[] { ("ToolTip", "toolTip1"), ("ToolTip", "toolTip2"), ("ErrorProvider", "errorProvider1") })
+			await client.AddElementAsync(1, "Form1", new DesignerToolboxItemInfo { TypeName = "System.Windows.Forms." + type }, name, 0, 0, cancellationToken: timeout.Token);
+		var before = await SourceAsync(1);
+		var state = await client.UpdateAsync(snapshot = Next(snapshot, 2, before), timeout.Token);
+		Assert.True(state.Accepted, state.Error);
+		Assert.False(Given(state, "button1", "ToolTip on toolTip1").ShouldSerialize);
+
+		foreach (var (component, displayName, value) in new[] {
+			("button1", "ToolTip on toolTip1", "Saves \"all\""), ("button1", "ToolTip on toolTip2", "Second"), ("Form1", "ToolTip on toolTip1", "The form"),
+			("button1", "IconPadding on errorProvider1", "4"), ("button1", "IconAlignment on errorProvider1", "TopLeft") })
+			state = await client.SetPropertyAsync(2, component, Given(state, component, displayName).Name, value, timeout.Token);
+		var edited = await SourceAsync(2);
+		var form = visualBasic ? "Me" : "this";
+		var quoted = visualBasic ? "\"Saves \"\"all\"\"\"" : "\"Saves \\\"all\\\"\"";
+		Assert.True(edited.Contains($"toolTip1.SetToolTip(button1, {quoted}{end}", StringComparison.Ordinal), edited);
+		Assert.True(edited.Contains($"toolTip2.SetToolTip(button1, \"Second\"{end}", StringComparison.Ordinal), edited);
+		Assert.True(edited.Contains($"toolTip1.SetToolTip({form}, \"The form\"{end}", StringComparison.Ordinal), edited);
+		Assert.True(edited.Contains($"errorProvider1.SetIconPadding(button1, 4{end}", StringComparison.Ordinal), edited);
+		Assert.True(edited.Contains("errorProvider1.SetIconAlignment(button1, ", StringComparison.Ordinal), edited);
+		Assert.DoesNotContain("button1.ToolTip", edited, StringComparison.Ordinal);
+		Assert.DoesNotContain("button1.Icon", edited, StringComparison.Ordinal);
+
+		// The calls are read back when the source is loaded again.
+		state = await client.UpdateAsync(snapshot = Next(snapshot, 3, edited), timeout.Token);
+		Assert.True(state.Accepted, state.Error);
+		Assert.Equal("Saves \"all\"", Given(state, "button1", "ToolTip on toolTip1").Value);
+		Assert.True(Given(state, "button1", "ToolTip on toolTip1").ShouldSerialize);
+		Assert.Equal("Second", Given(state, "button1", "ToolTip on toolTip2").Value);
+		Assert.Equal("The form", Given(state, "Form1", "ToolTip on toolTip1").Value);
+		Assert.Equal("4", Given(state, "button1", "IconPadding on errorProvider1").Value);
+		Assert.Equal("TopLeft", Given(state, "button1", "IconAlignment on errorProvider1").Value);
+
+		// Another text replaces the call; no text, or a reset, removes it.
+		await client.SetPropertyAsync(3, "button1", Given(state, "button1", "ToolTip on toolTip1").Name, "Saves", timeout.Token);
+		await client.SetPropertyAsync(3, "Form1", Given(state, "Form1", "ToolTip on toolTip1").Name, "", timeout.Token);
+		await client.ResetPropertyAsync(3, "button1", Given(state, "button1", "ToolTip on toolTip2").Name, timeout.Token);
+		var last = await SourceAsync(3);
+		Assert.True(last.Contains($"toolTip1.SetToolTip(button1, \"Saves\"{end}", StringComparison.Ordinal), last);
+		Assert.Single(System.Text.RegularExpressions.Regex.Matches(last, "SetToolTip"));
+		Assert.True(last.Contains("SetIconPadding", StringComparison.Ordinal), last);
+
+		static DesignerDocumentSnapshot Next(DesignerDocumentSnapshot snapshot, long version, string text)
+		{
+			snapshot.Version = version;
+			snapshot.Files.Single(item => item.Kind == "Designer").Text = text;
+			return snapshot;
+		}
+	}
+
 	/// <summary>The project-components Toolbox category: the IDE finds a project's controls and
 	/// design-time-visible non-visual components from metadata alone (never loading the assembly)
 	/// and hands the child only the type name, which the child resolves against the snapshot's
