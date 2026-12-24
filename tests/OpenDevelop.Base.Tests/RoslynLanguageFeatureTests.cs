@@ -62,6 +62,25 @@ public sealed class RoslynLanguageFeatureTests : IDisposable
         Assert.NotEmpty(await service.GetCodeActionsAsync(id, new TextSpan(new(3, 13), new(3, 13)), Token));
     }
 
+    // Describing all of them is most of the work of a list, and only the selected one is ever read.
+    [Theory]
+    [InlineData(".cs", "class A\n{\n    /// <summary>Adds it.</summary>\n    void Add(int one) { }\n    void M() { this.| }\n}\n")]
+    [InlineData(".vb", "Class A\n    ''' <summary>Adds it.</summary>\n    Sub Add(one As Integer)\n    End Sub\n    Sub M()\n        Me.|\n    End Sub\nEnd Class\n")]
+    public async Task AListComesWithoutDescriptionsAndTheSelectedItemTellsItsOwn(string extension, string source)
+    {
+        var (id, offset, _) = await OpenAsync(source, extension);
+
+        var items = (await service.GetCompletionsAsync(id, offset, Token)).Items;
+
+        Assert.True(items.Count > 1);
+        Assert.All(items, item => Assert.Null(item.Description));
+        var resolved = await service.ResolveCompletionAsync(items.Single(item => item.DisplayText == "Add"), Token);
+        Assert.Contains("A.Add(", resolved.Description);
+        Assert.Contains("Adds it.", resolved.Description);
+        Assert.Equal("Add", resolved.InsertionText);
+        Assert.Contains("ToString", (await service.ResolveCompletionAsync(items.Single(item => item.DisplayText == "ToString"), Token)).Description);
+    }
+
     [Theory]
     [InlineData(".cs", "class A\n{\n#if OFF\n    int off;\n    string s;\n#else\n    int on;\n#endif\n}\n")]
     [InlineData(".vb", "Class A\n#If OFF Then\n    Dim off As Integer\n    Dim s As String\n#Else\n    Dim on1 As Integer\n#End If\nEnd Class\n")]
@@ -388,6 +407,8 @@ public sealed class RoslynLanguageFeatureTests : IDisposable
 
         var overrides = await remote.GetCompletionsAsync(id, source.IndexOf("override ", StringComparison.Ordinal) + 9, ' ', Token);
         var resolved = await remote.ResolveCompletionAsync(overrides.Items.First(item => item.DisplayText.StartsWith("ToString", StringComparison.Ordinal)), Token);
+        Assert.All(overrides.Items, item => Assert.Null(item.Description));
+        Assert.Contains("ToString()", resolved.Description);
         Assert.Contains("base.ToString()", resolved.InsertionText);
         Assert.NotNull(resolved.CaretOffset);
         Assert.NotNull(resolved.ReplacementSpan);

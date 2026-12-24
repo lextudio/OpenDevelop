@@ -696,7 +696,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             int listId = RememberCompletions(document, completions.ItemsList);
             foreach (var item in completions.ItemsList)
             {
-                items.Add(await ConvertCompletionItemAsync(completionService, document, item, $"{listId}:{items.Count}", cancellationToken));
+                items.Add(ConvertCompletionItem(item, $"{listId}:{items.Count}"));
             }
 
             await AddResourceKeyCompletionsAsync(document, offset, items, cancellationToken);
@@ -2489,23 +2489,18 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             return resolved.Length > 0 ? resolved : CreateDefaultMetadataReferences();
         }
 
-        static async Task<CompletionItem> ConvertCompletionItemAsync(
-            CompletionService completionService,
-            Document document,
-            RoslynCompletionItem item,
-            string resolveId,
-            CancellationToken cancellationToken)
+        // Without the description: Roslyn binds the symbols and reads the documentation for each one, which for a list of 143 items
+        // took 19 of 20 seconds where the code is interpreted. ResolveCompletionAsync tells it for the item that is selected.
+        static CompletionItem ConvertCompletionItem(RoslynCompletionItem item, string resolveId)
         {
             var insertionText = item.Properties.TryGetValue("InsertionText", out var value)
                 ? value
                 : item.DisplayText;
-            // There can be thousands of types from namespaces that are not imported (they show theirs); those describe themselves when selected.
-            var description = item.InlineDescription.Length > 0 ? null : await completionService.GetDescriptionAsync(document, item, cancellationToken);
 
             return new CompletionItem(
                 DisplayTextOf(item),
                 insertionText,
-                description?.Text ?? string.Empty,
+                description: null,
                 item.Tags.FirstOrDefault(),
                 item.Tags.ToArray())
             {

@@ -471,6 +471,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 
         public string DisplayText { get; }
         public string InsertionText { get; }
+        /// <summary>Null in a list whose items describe themselves when asked (<see cref="ResolveId"/>, <see cref="ResolveData"/>).</summary>
         public string? Description { get; }
         /// <summary>The kind of item ("Method", "Class", "Property", ...), the icon to show; the first of <see cref="Tags"/> for Roslyn.</summary>
         public string? Glyph { get; }

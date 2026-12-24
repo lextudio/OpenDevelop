@@ -82,7 +82,9 @@ namespace Debugger.AddIn.Pads.Controls
 				var result = await GetCompletionsAsync(contextFile, contextLine, expression).ConfigureAwait(true);
 				if (result == null || result.Items.Count == 0 || currentExpression() != expression)
 					return;
-				editor.ShowCompletionWindow(LanguageServiceCompletionItemList.FromResult(result));
+				ICSharpCode.SharpDevelop.LanguageServices.ILanguageService service = null;
+				SD.GetService<LanguageServiceRegistry>()?.TryGetService(contextFile, out service);
+				editor.ShowCompletionWindow(LanguageServiceCompletionItemList.ForOtherDocument(result, service as ILanguageServerFeatures));
 			} catch (Exception ex) {
 				AddInLog.Log.Warn("Debugger: dot-completion failed", ex);
 			}

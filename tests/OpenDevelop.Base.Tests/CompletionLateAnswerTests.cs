@@ -1,6 +1,8 @@
 using System;
+using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
+using System.Windows.Controls;
 
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
@@ -122,6 +124,29 @@ public class CompletionLateAnswerTests
 		await AnswerAsync(Call);
 		Assert.Equal("class A {\n\toverride Equals(other); + 1\n}\n", document.Text);
 		Assert.Equal(document.Text.IndexOf(" + 1", StringComparison.Ordinal) + 4, area.Caret.Offset);
+	}
+
+	/// <summary>The debugger's console asks about the source file of the frame, whose ranges and edits mean nothing in the console.</summary>
+	[UIFact]
+	public async Task AnItemOfAnotherDocumentDescribesItselfAndInsertsItsPlainText()
+	{
+		var features = DispatchProxy.Create<ILanguageServerFeatures, Answer>();
+		((Answer)(object)features).Task = answer.Task;
+		var plain = new CompletionItem("Equals") { FilterText = "Equals", SortText = "Equals", ResolveId = "1" };
+		var item = LanguageServiceCompletionItemList.ForOtherDocument(new CompletionResult([plain], null), features).Items.Single();
+		var tooltip = Assert.IsType<ContentControl>(((IFancyCompletionItem)item).Description);
+		Assert.Equal("Equals", Assert.IsType<TextBlock>(tooltip.Content).Text);
+
+		await AnswerAsync(new CompletionItem("Equals", Whole.InsertionText, "bool object.Equals(object o)") {
+			ReplacementSpan = Whole.ReplacementSpan, AdditionalEdits = Whole.AdditionalEdits, CaretOffset = Whole.CaretOffset
+		});
+		Assert.Equal("bool object.Equals(object o)", Assert.IsType<TextBlock>(Assert.Single(Assert.IsType<StackPanel>(tooltip.Content).Children.Cast<object>())).Text);
+
+		int end = Before.Length;
+		var context = new CompletionContext { Editor = editor, StartOffset = end - 2, EndOffset = end };
+		item.Complete(context);
+		Assert.Equal("class A {\n\toverride Equals\n}\n", document.Text);
+		Assert.Equal(end + 4, context.EndOffset);
 	}
 
 	/// <summary>A blank line at the top of blank lines: the text in front of the word looks as it did before the edit.</summary>

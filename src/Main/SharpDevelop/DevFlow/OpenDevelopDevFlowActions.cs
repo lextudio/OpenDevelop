@@ -2256,7 +2256,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			return JsonSerializer.Serialize(new { success = true, text = box.Text, entries });
 		}
 
-		[DevFlowAction("od.completions", Description = "Get IntelliSense completions at file:line/column")]
+		[DevFlowAction("od.completions", Description = "Get IntelliSense completions at file:line/column; description is null where the service tells it only for a selected item (C#, Visual Basic)")]
 		public static async Task<string> GetCompletionsAsync(string fileName, int line, int column)
 		{
 			try {

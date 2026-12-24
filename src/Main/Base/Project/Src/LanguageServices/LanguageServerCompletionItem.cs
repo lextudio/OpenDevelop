@@ -46,6 +46,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			extraTail = Math.Max(0, ToOffset(document, span.End) - caretOffset - windowTail);
 		}
 
+		/// <summary>Inserts only the text the list came with; see <see cref="LanguageServiceCompletionItemList.ForOtherDocument"/>.</summary>
+		public bool InsertsPlainText { get; set; }
+
 		public bool IsPreselected => item.Preselect;
 		public string Text => item.FilterText ?? item.DisplayText;
 		public object Content => item.DisplayText;
@@ -100,6 +103,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 		public void Complete(CompletionContext context)
 		{
 			var document = context.Editor.Document;
+			if (InsertsPlainText) {
+				context.EndOffset = Insert(context.Editor, document, this.item, context.StartOffset, context.EndOffset, takesCaret: true);
+				return;
+			}
 			var item = this.item;
 			int? replacementStart = this.replacementStart;
 			if (item.ResolveId != null && resolving is { IsCompletedSuccessfully: true, Result: var whole }) {

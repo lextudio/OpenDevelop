@@ -31,6 +31,19 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
             return list;
         }
 
+        /// <summary>
+        /// The list for an editor whose text is not the document the service was asked about (an expression in the debugger's
+        /// console). Its items describe themselves when selected, but insert their plain text: the range and the edits of a
+        /// whole item belong to that other document.
+        /// </summary>
+        public static LanguageServiceCompletionItemList ForOtherDocument(CompletionResult result, ILanguageServerFeatures features)
+        {
+            var list = FromResult(result, features);
+            foreach (var item in list.Items.OfType<LanguageServerCompletionItem>())
+                item.InsertsPlainText = true;
+            return list;
+        }
+
         /// <summary>The service has more items for a longer word; see <see cref="CompletionResult.IsIncomplete"/>.</summary>
         public bool IsIncomplete { get; private set; }
 
