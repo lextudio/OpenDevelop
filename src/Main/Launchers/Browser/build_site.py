@@ -41,6 +41,7 @@ def main(aot, configuration, source):
     for name in ("CSharp", "Build"):
         shutil.copytree(os.path.join(BROWSER, name, "out/wwwroot"), os.path.join(SITE, name.lower()))
     dotnet("build", "Services/Services.csproj", ide)
+    dotnet("build", "DesignHost/DesignHost.csproj")
     dotnet("build", "Patcher/Patcher.csproj")
     run(sys.executable, "pack_ide.py", os.path.join(SITE, "ide.tar"), "--configuration", configuration, *(["--ide-source", source] if source else []))
     run(sys.executable, "pack_sdk.py", os.path.join(SITE, "sdk.tar"))

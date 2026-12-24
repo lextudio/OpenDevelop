@@ -309,6 +309,47 @@ const tests = {
 		await browser.action('od.file.replace-text', form, 'static void Main', 'internal static void Main');
 	},
 
+	/** OpenAvalon.Sdk is from nuget.org. */
+	async 'designs a WPF window'() {
+		const window = '/folders/Wpf/MainWindow.xaml';
+		await start();
+		await dropFolder('Wpf', {
+			'Wpf.csproj': `<Project Sdk="OpenAvalon.Sdk/12.0.0-preview.210">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+</Project>
+`,
+			'App.xaml': `<Application x:Class="Wpf.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" StartupUri="MainWindow.xaml" />\n`,
+			'MainWindow.xaml': `<Window x:Class="Wpf.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="400" Height="300">
+  <StackPanel>
+    <TextBlock x:Name="title" Text="one" />
+    <Button x:Name="ok" Content="OK" Width="90" />
+  </StackPanel>
+</Window>
+`,
+			'MainWindow.xaml.cs': 'namespace Wpf;\npublic partial class MainWindow : System.Windows.Window { public MainWindow() => InitializeComponent(); }\n',
+		});
+		await openProject('/folders/Wpf/Wpf.csproj');
+		await openFile(window);
+		await browser.action('od.wpf-designer.activate-design');
+		const shown = await until('the designer shows the window', async () => {
+			const status = await browser.action('od.wpf-designer.status');
+			if (status.loadError)
+				throw new Error(status.loadError);
+			return status.designerLoaded && status.hasRenderFrame && status;
+		}, 180);
+		expect(shown.rootItemType, 'Window');
+		expect(shown.outlineNames.includes('ok'), true, shown.outlineNames.join());
+
+		await browser.action('od.wpf-designer.select', 'ok');
+		await browser.action('od.wpf-designer.properties-pad.edit', 'Width', '120');
+		await browser.press('Ctrl+S');
+		await until('the folder has the new width', async () => (await readInFolder('Wpf', 'MainWindow.xaml')).includes('Width="120"'));
+	},
+
 	async 'decompiles an assembly'() {
 		await start();
 		await openFile('/ide/ICSharpCode.AvalonEdit.dll');

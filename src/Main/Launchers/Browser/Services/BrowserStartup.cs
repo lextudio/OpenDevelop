@@ -54,7 +54,7 @@ public static partial class BrowserStartup
 		services.AddService(typeof(IFileWatcherSource), new FolderWatchers());
 		services.AddService(typeof(ISystemOpener), new TabOpener());
 		services.AddService(typeof(BundledDotNetSdk), new BundledDotNetSdk(SdkFolder, WaitForSdk));
-		DesignerHostProcessClient.DefaultStarter = new CSharpServiceStarter();
+		DesignerHostProcessClient.DefaultStarter = new HostStarters(new CSharpServiceStarter(), new DesignHostStarter());
 		// A page has no console window, and its runtime cannot change a running program.
 		SetDefault("Debugger.RunConsoleProgramsInTerminal", true);
 		SetDefault("Debugger.HotReload.Enabled", false);

@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Starts the IDE's WPF design host in a web worker. The host's assemblies are used as the desktop build made them; WPF and the GPU are
+       those of the page's runtime. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <AssemblyName>OpenDevelop.Launchers.Browser.DesignHost</AssemblyName>
+    <RootNamespace>OpenDevelop.Launchers.Browser.DesignHost</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- OpenAvalon.Browser is compiled with the preview's rules for unsafe members, and only a preview compiler may call those. -->
+    <LangVersion>preview</LangVersion>
+    <NoWarn>$(NoWarn);CA1416;MSB3277</NoWarn>
+    <HostFolder Condition="'$(HostFolder)' == ''">$(MSBuildThisFileDirectory)../../../../../AddIns/DisplayBindings/WpfDesign/Host/</HostFolder>
+    <PageFolder>$(MSBuildThisFileDirectory)../Page/bin/Release/net11.0-browser/</PageFolder>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Port/PortStream.cs" />
+    <!-- ProGPU.*: leftovers of an older package version in a folder that was built more than once. -->
+    <Reference Include="$(HostFolder)*.dll" Exclude="$(HostFolder)ProGPU.*.dll" Private="false" />
+    <Reference Include="$(PageFolder)OpenAvalon.Browser.dll" Private="false" />
+  </ItemGroup>
+  <Target Name="RequireDesktopBuild" BeforeTargets="ResolveAssemblyReferences">
+    <Error Text="$(HostFolder) has no design host. Build the IDE for the desktop first: ./build.ps1" Condition="!Exists('$(HostFolder)WpfDesign.SurfaceHost.dll')" />
+    <Error Text="$(PageFolder) has no page. Publish it first: dotnet publish Page/Page.csproj -c Release" Condition="!Exists('$(PageFolder)OpenAvalon.Browser.dll')" />
+  </Target>
+</Project>

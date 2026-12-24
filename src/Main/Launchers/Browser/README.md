@@ -53,6 +53,24 @@ With a page that is interpreted too, opening a C# file can keep the page busy fo
 the service, which is then started again. That page is for development only; one compiled ahead of time is idle again after one to
 three seconds.
 
+## DesignHost
+
+The IDE's own WPF design host (`WpfDesign.SurfaceHost`) in a web worker. Its assemblies come from the last desktop build and lie in `ide.tar`
+at their usual place. The worker (`Page/wwwroot/design-worker.js`) starts the page's runtime a second time, so nothing more is downloaded, and
+gets the host's folder and the user's files from the page. `DesignLauncher` in Page takes the place of `IdeLauncher` there.
+
+One thread cannot wait for the GPU, so the host draws on the worker's canvas, which a script can copy at once, and leaves hit tests to WPF.
+ProGPU's `main.js` is made for a page; the worker gives it as much of one as it asks for.
+
+Only projects of OpenAvalon can be designed, as on macOS and Linux. An Expander that opens for the selection may be drawn before its
+animation ends.
+
+```
+dotnet build DesignHost/DesignHost.csproj -c Release
+```
+
+It needs the page and the desktop build.
+
 ## Services
 
 The services that the IDE asks for instead of starting processes itself, and its start (`BrowserStartup`). Compiled against the
@@ -62,7 +80,7 @@ assemblies of the last desktop build: `dotnet build Services/Services.csproj -c 
 |---|---|
 | `IProgramProcessStarter` | `dotnet` and what it built, in workers: builds, the debug adapter, the user's programs. Anything else is "not found" |
 | `ITerminalProcessStarter` | a small command line (`help` lists its commands) and the terminals of programs |
-| `IDesignerHostStarter` | only the C# service; the designers' hosts do not run in a page |
+| `IDesignerHostStarter` | the C# service and the WPF design host, in workers. The Windows Forms designer's host does not run in a page, so forms open as text |
 | `ISystemOpener` | links in a new tab. Nothing outside the page can show its files and folders: a sentence says so |
 | `IExtensionProcessStarter` | extensions in the page itself, over streams in memory |
 | `IFileWatcherSource` | changes in folders of the computer that the user opened, reported by the page |

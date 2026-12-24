@@ -7,6 +7,7 @@ import { resourceLoader } from './parts.js';
 import { files } from './files.js';
 import { folders } from './folders.js';
 import { csharpService } from './csharp-service.js';
+import { designer } from './designer.js';
 import { testActions } from './test-actions.js';
 import { watchRuntime } from './release.js';
 import { missingRequirement } from './requirements.js';
@@ -44,6 +45,7 @@ globalThis.shell = {
 	files,
 	folders,
 	roslyn: csharpService,
+	designer,
 	testActions,
 };
 // OpenAvalon's file dialogs ask here for folders, and for files that are in one of them.
