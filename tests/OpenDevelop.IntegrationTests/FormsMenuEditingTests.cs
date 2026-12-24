@@ -226,6 +226,7 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 				return result.GetProperty("success").GetBoolean();
 			}, TimeSpan.FromSeconds(20)), row + ": " + result);
 			Assert.Equal(before, result.GetProperty("before").GetString());
+			Assert.True(result.GetProperty("error").ValueKind == JsonValueKind.Null, row + ": " + result);
 		}
 		await EditAsync("ToolTip_toolTip1", "Old", "Confirms");
 		await EditAsync("ToolTip_toolTip2", "Other", "");

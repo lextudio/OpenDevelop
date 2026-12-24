@@ -639,7 +639,7 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 			var outcome = await viewContent.WaitForRemotePropertyEditsAsync(sequence);
 			return JsonSerializer.Serialize(new {
 				success = bindingError == null && outcome is { Accepted: true },
-				error = bindingError ?? outcome?.Error ?? "Properties pad did not submit an edit.",
+				error = bindingError ?? (outcome is { Accepted: true } ? null : outcome?.Error ?? "Properties pad did not submit an edit."),
 				selectedName = viewContent.RemoteDesignerSelectedComponent,
 				propertyName = item.PropertyName,
 				before,
