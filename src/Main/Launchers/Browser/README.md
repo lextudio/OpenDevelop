@@ -239,6 +239,9 @@ Breakpoints (condition, hit count, log message, function, column), steps (also t
 - No Set Next Statement, Edit and Continue, Hot Reload, memory, disassembly, attaching or dumps; no lambdas, queries or patterns in expressions.
 - An exception in a task counts as unhandled only when it reaches the code that waits for it.
 
+Packages bring libraries for desktop systems in `runtimes/<system>/native`, which nothing in a page can load. A build leaves them out of `bin` (`Sdk/Browser.props`), and the
+worker does not hand them over to the page, nor the packages' archives. For a WPF project that is 43 instead of 254 MB in `bin`, and 191 instead of 577 MB of packages.
+
 ### What a run may reach
 
 A program, a build and a design host run code that the user may have from somebody else. `Services/WorkFolders.cs` says which folders each of them gets: the open solution's and

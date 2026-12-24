@@ -14,6 +14,14 @@
     <!-- The packs of ASP.NET and Windows Desktop are not here; only a project that names them needs them. -->
     <DisableTransitiveFrameworkReferenceDownloads>true</DisableTransitiveFrameworkReferenceDownloads>
   </PropertyGroup>
+  <!-- Packages bring libraries of desktop systems in runtimes/<system>/native, for WPF two hundred megabytes. Nothing in a page can load them, and the
+       build worker keeps them to itself (worker.js), so a later build could not copy them. -->
+  <Target Name="LeaveOutDesktopNatives" AfterTargets="ResolvePackageAssets">
+    <ItemGroup>
+      <NativeCopyLocalItems Remove="@(NativeCopyLocalItems)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(NativeCopyLocalItems.FullPath)', '/runtimes/(?!browser)[^/]+/native/'))" />
+      <RuntimeTargetsCopyLocalItems Remove="@(RuntimeTargetsCopyLocalItems)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(RuntimeTargetsCopyLocalItems.FullPath)', '/runtimes/(?!browser)[^/]+/native/'))" />
+    </ItemGroup>
+  </Target>
   <!-- The IDE starts a program through its launcher (Demo beside Demo.dll), and looks for the file. This one stands for it; the page runs Demo.dll. -->
   <Target Name="WritePageLauncher" AfterTargets="CopyFilesToOutputDirectory" Condition="'$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe'">
     <WriteLinesToFile File="$(OutDir)$(AssemblyName)" Lines="$(AssemblyName).dll runs in a web page" Overwrite="true" WriteOnlyWhenDifferent="true" />

@@ -736,6 +736,45 @@ Console.WriteLine($"Seen: '{seen}'");
 		await until('the folder has the new width', async () => (await readInFolder('Wpf', 'MainWindow.xaml')).includes('Width="120"'));
 	},
 
+	async 'builds without the libraries of desktop systems, also after a reload'() {
+		const natives = `(() => {
+			const { FS } = getDotnetRuntime(0).Module, found = [], isNative = /\\/runtimes\\/(?!browser)[^/]+\\/native\\//;
+			const look = folder => FS.readdir(folder).filter(name => name !== '.' && name !== '..').forEach(name => {
+				const path = folder + '/' + name;
+				if (FS.isDir(FS.lookupPath(path).node.mode)) look(path); else if (isNative.test(path)) found.push(path);
+			});
+			['/folders', '/home/.nuget/packages'].forEach(look);
+			return found.slice(0, 3).join();
+		})()`;
+		const build = async () => {
+			await openProject('/folders/Natives/Natives.csproj');
+			const { result, diagnostics } = await browser.action('od.build-solution', '', 'rebuild');
+			expect(result, 'Success', JSON.stringify(diagnostics));
+			expect(await exists('/folders/Natives/bin/Debug/net11.0-windows/Natives.dll'), true);
+			expect(await browser.evaluate(natives), '');
+		};
+		await start();
+		await dropFolder('Natives', {
+			'Natives.csproj': `<Project Sdk="OpenAvalon.Sdk/12.0.0-preview.210">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.0" />
+  </ItemGroup>
+</Project>
+`,
+			'App.xaml': `<Application x:Class="Natives.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />\n`,
+		});
+		await build();
+		await sleep(5000); // The browser stores the packages.
+		await start({ reset: false });
+		expect(await exists('/home/.nuget/packages/openavalon.runtime'), true);
+		await build();
+	},
+
 	async 'decompiles an assembly'() {
 		await start();
 		await openFile('/ide/ICSharpCode.AvalonEdit.dll');
