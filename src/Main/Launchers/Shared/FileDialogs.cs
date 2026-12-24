@@ -22,11 +22,12 @@ sealed class FileDialogs
 
 	readonly PortableFileDialogRequest request;
 	readonly bool isSave, picksFolder;
-	readonly string[] masks;
+	string[] masks;
 	readonly Window window;
 	readonly TextBlock location = new() { Margin = new(0, 0, 0, 6) };
 	readonly TextBlock question = new() { Margin = new(0, 8, 0, 0), Visibility = Visibility.Collapsed };
 	readonly ListBox entries = new();
+	readonly ComboBox kinds = new() { MinWidth = 120, MaxWidth = 280, Margin = new(0, 0, 8, 0), HorizontalAlignment = HorizontalAlignment.Left };
 	readonly TextBox name = new() { Margin = new(0, 8, 0, 8) };
 	readonly Button accept = new() { IsDefault = true, MinWidth = 80, Margin = new(0, 0, 8, 0) };
 	string folder = "/";
@@ -52,7 +53,12 @@ sealed class FileDialogs
 		isSave = request.Kind == "SaveFile";
 		picksFolder = request.Kind == "PickFolder";
 		string[] filter = request.Filter.Split('|'); // text|masks|text|masks; the index starts with 1
-		masks = filter.ElementAtOrDefault(Math.Max(0, request.FilterIndex - 1) * 2 + 1)?.Split(';', StringSplitOptions.TrimEntries) ?? ["*"];
+		int kind = Math.Clamp(request.FilterIndex - 1, 0, Math.Max(0, filter.Length / 2 - 1));
+		masks = MasksOf(filter, kind);
+		foreach (string[] textAndMasks in filter.Chunk(2).Where(pair => pair.Length == 2))
+			kinds.Items.Add(textAndMasks[0]);
+		kinds.SelectedIndex = kinds.Items.Count > 0 ? kind : -1;
+		kinds.Visibility = kinds.Items.Count > 1 && !picksFolder ? Visibility.Visible : Visibility.Collapsed;
 		string action = AcceptText;
 		accept.Content = action;
 		name.Text = Path.GetFileName(request.SuggestedItemName);
@@ -62,8 +68,12 @@ sealed class FileDialogs
 		var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
 		buttons.Children.Add(accept);
 		buttons.Children.Add(new Button { Content = "Cancel", IsCancel = true, MinWidth = 80 });
+		var bottom = new DockPanel();
+		DockPanel.SetDock(buttons, Dock.Right);
+		bottom.Children.Add(buttons);
+		bottom.Children.Add(kinds);
 		var panel = new DockPanel { Margin = new(12) };
-		foreach (var (element, dock) in new (UIElement, Dock)[] { (other, Dock.Top), (location, Dock.Top), (buttons, Dock.Bottom), (name, Dock.Bottom), (question, Dock.Bottom) }) {
+		foreach (var (element, dock) in new (UIElement, Dock)[] { (other, Dock.Top), (location, Dock.Top), (bottom, Dock.Bottom), (name, Dock.Bottom), (question, Dock.Bottom) }) {
 			DockPanel.SetDock(element, dock);
 			panel.Children.Add(element);
 		}
@@ -77,6 +87,14 @@ sealed class FileDialogs
 		entries.SelectionChanged += (_, _) => ShowSelection();
 		entries.MouseDoubleClick += (_, _) => OpenSelection();
 		name.TextChanged += (_, _) => HideQuestion();
+		kinds.SelectionChanged += (_, _) => {
+			masks = MasksOf(filter, kinds.SelectedIndex);
+			string kept = name.Text;
+			GoTo(folder);
+			// The type of a new file is its extension.
+			bool isRenamed = isSave && kept.Length > 0 && masks[0].StartsWith("*.") && masks[0].LastIndexOfAny(['*', '?']) == 0;
+			name.Text = isRenamed ? Path.ChangeExtension(kept, masks[0][2..]) : kept;
+		};
 		accept.Click += (_, _) => Accept();
 		other.Click += async (_, _) => {
 			other.IsEnabled = false;
@@ -96,6 +114,8 @@ sealed class FileDialogs
 		// On a tablet the focus in the name opens the keyboard over the list; there a name has to be typed only for a new file.
 		window.Loaded += (_, _) => (isSave || !OperatingSystem.IsAndroid() ? name : (UIElement)entries).Focus();
 	}
+
+	static string[] MasksOf(string[] filter, int kind) => filter.ElementAtOrDefault(kind * 2 + 1)?.Split(';', StringSplitOptions.TrimEntries) ?? ["*"];
 
 	string AcceptText => isSave ? "Save" : picksFolder ? "Select" : "Open";
 
