@@ -100,10 +100,30 @@ export class Browser {
 		this.socket.onmessage = event => this.#receive(JSON.parse(event.data));
 		await this.call('Page.enable');
 		await this.call('Runtime.enable');
-		// The same size everywhere, on a usual screen: without a window the screen has only 800 x 600, less with a scale. 0 keeps the browser's scale.
-		await this.call('Emulation.setDeviceMetricsOverride', { width: 1280, height: 717, deviceScaleFactor: 0, mobile: false, screenWidth: 1920, screenHeight: 1080 });
+		// The page has the same size everywhere. Without a window also a usual screen, as that one has only 800 x 600, less with a scale;
+		// 0 keeps the browser's scale. With a window it is the window that gets the right size, so that the page fills it.
+		const isFitting = visible && await this.#fitWindow(1280, 717);
+		if (!isFitting)
+			await this.call('Emulation.setDeviceMetricsOverride', { width: 1280, height: 717, deviceScaleFactor: 0, mobile: false, screenWidth: 1920, screenHeight: 1080 });
 		if (visible) // The focus also while the user works elsewhere.
 			await this.call('Emulation.setFocusEmulationEnabled', { enabled: true });
+	}
+
+	/** False when the browser or the screen does not allow it. */
+	async #fitWindow(width, height) {
+		try {
+			const { windowId, bounds } = await this.call('Browser.getWindowForTarget');
+			const pageSize = () => this.evaluate('({ width: innerWidth, height: innerHeight })');
+			const now = await pageSize();
+			await this.call('Browser.setWindowBounds', { windowId, bounds: { width: bounds.width + width - now.width, height: bounds.height + height - now.height } });
+			await until('the page has its size', async () => {
+				const size = await pageSize();
+				return size.width === width && size.height === height;
+			}, 3);
+			return true;
+		} catch {
+			return false;
+		}
 	}
 
 	#receive(message) {
