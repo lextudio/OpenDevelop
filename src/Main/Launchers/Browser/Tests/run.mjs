@@ -206,10 +206,15 @@ const tests = {
 			expect(await lookForUpdate(), null);
 			publish('v-000000000002');
 			expect((await lookForUpdate())?.includes('new version'), true);
+			const { identifier } = await browser.call('Page.addScriptToEvaluateOnNewDocument', { source: `IDBObjectStore.prototype.delete = () => { throw new Error('a test'); }` });
 			await startsAgain(() => browser.evaluate(`document.querySelector('#update-notice button').click()`));
+			await browser.call('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+			expect(await browser.evaluate(`document.getElementById('files-notice')?.innerText ?? localStorage.getItem('opendevelop-version')`), 'v-000000000001');
 			const files = await browser.evaluate(`performance.getEntriesByType('resource').map(entry => entry.name).filter(name => name.includes('/v-') && !name.includes('/v-000000000002/')).join()`);
 			expect(files, '');
 			expect(await browser.evaluate(`getDotnetRuntime(0).Module.FS.analyzePath('/ide/changed.txt').exists`), false);
+			await start({ reset: false });
+			expect(await browser.evaluate(`localStorage.getItem('opendevelop-version')`), 'v-000000000002');
 			await changeQuestionBack();
 		} finally {
 			address = usual;

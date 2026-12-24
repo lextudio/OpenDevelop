@@ -78,15 +78,19 @@ async function forgetOldVersion() {
 	stored = stored.filter(([path]) => !isOfVersion(path));
 	if (!canSave)
 		return; // The tab that saves may still have the old version.
-	const transaction = database.transaction(FileStore, 'readwrite');
-	for (const [path] of old)
-		transaction.objectStore(FileStore).delete(path);
-	await new Promise((resolve, reject) => {
-		transaction.oncomplete = resolve;
-		transaction.onabort = () => reject(transaction.error);
-	});
-	localStorage.setItem(VersionKey, version);
-	console.log(`[files] ${version}, ${old.length} files of the last version dropped`);
+	try {
+		const transaction = database.transaction(FileStore, 'readwrite');
+		for (const [path] of old)
+			transaction.objectStore(FileStore).delete(path);
+		await new Promise((resolve, reject) => {
+			transaction.oncomplete = resolve;
+			transaction.onabort = () => reject(transaction.error);
+		});
+		localStorage.setItem(VersionKey, version);
+		console.log(`[files] ${version}, ${old.length} files of the last version dropped`);
+	} catch (e) {
+		console.error('[files] the last version is dropped with the next visit: ' + e); // This page has its own files all the same.
+	}
 }
 
 /** After the archives are unpacked. */
