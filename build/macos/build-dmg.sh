@@ -112,11 +112,11 @@ if [[ -f "$background_image" ]]; then
     # The arrow is drawn here, not in the icon-position block above: it only makes sense on a
     # background that has already reached window size, and the cp fallback below leaves the image at
     # its source resolution, where these window-space coordinates would point somewhere else.
-    if command -v python3 >/dev/null 2>&1; then
-      python3 "$script_dir/draw-dmg-arrow.py" "$stage_background" "$app_icon_x" "$apps_icon_x" "$icons_y" "$icon_size" \
+    if command -v pwsh >/dev/null 2>&1; then
+      pwsh -NoProfile "$script_dir/draw-dmg-arrow.ps1" "$stage_background" "$app_icon_x" "$apps_icon_x" "$icons_y" "$icon_size" \
         || echo "Warning: could not draw the drag arrow; continuing without it."
     else
-      echo "Warning: python3 not found; the DMG background will have no drag arrow."
+      echo "Warning: pwsh not found; the DMG background will have no drag arrow."
     fi
   else
     cp "$background_image" "$stage_background"

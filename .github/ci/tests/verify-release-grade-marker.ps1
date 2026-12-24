@@ -56,20 +56,16 @@ try {
     foreach ($check in $checks) {
         if ((Test-Covers $check[1] $check[2]) -ne $check[3]) { throw "release-grade-covers.sh: '$($check[0])' should be $($check[3])" }
     }
-    # The workflows must be valid YAML. PyYAML ships on the ubuntu runner images; skip loudly where it is missing.
-    $python = Get-Command python3, python -ErrorAction SilentlyContinue | Select-Object -First 1
+    # The workflows must be valid YAML. yq ships on the ubuntu runner images; skip loudly where it is missing.
     $yamlChecked = $false
-    if ($python) {
-        & $python.Source -c 'import yaml' 2>$null
-        if ($LASTEXITCODE -eq 0) {
-            foreach ($workflow in 'release.yml', 'ci.yml', 'ci-platform.yml') {
-                & $python.Source -c "import sys, yaml; yaml.safe_load(open(sys.argv[1], encoding='utf-8'))" (Join-Path $ci "../workflows/$workflow")
-                if ($LASTEXITCODE -ne 0) { throw "$workflow is not valid YAML" }
-            }
-            $yamlChecked = $true
+    if (Get-Command yq -ErrorAction SilentlyContinue) {
+        foreach ($workflow in 'release.yml', 'ci.yml', 'ci-platform.yml') {
+            yq '.jobs | keys' (Join-Path $ci "../workflows/$workflow") | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "$workflow is not valid YAML" }
         }
+        $yamlChecked = $true
     }
-    if (-not $yamlChecked) { Write-Host '::warning::PyYAML is not available here; the workflow files were not parsed.' }
+    if (-not $yamlChecked) { Write-Host '::warning::yq is not available here; the workflow files were not parsed.' }
     Write-Host "The release-grade marker contract holds ($($gateCases.Count) gate-result cases, $($cases.Count) writer cases, $($checks.Count) gate cases$(if ($yamlChecked) { ', workflows parse' }))."
 }
 finally { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }

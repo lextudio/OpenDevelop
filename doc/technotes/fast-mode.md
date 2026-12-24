@@ -169,8 +169,8 @@ hidden behind its own freeze. Profiling the UI thread after publication found th
   is applied on the UI thread unless the tree changed meanwhile (an MTP discovery wins), and the pad's
   count awaits `ApproximateScanCompletion`.
 
-Measuring: `tests/bench/solution_load_bench.py` (fresh process per run, `od.open-solution-begin` and
-polling, so DevFlow is free during the load) and `tests/bench/profile_open.py`. A DevFlow UI action is a
+Measuring: `tests/bench/solution-load-bench.ps1` (fresh process per run, `od.open-solution-begin` and
+polling, so DevFlow is free during the load) and `tests/bench/profile-open.ps1`. A DevFlow UI action is a
 poor responsiveness probe - DevFlow queues it behind lower-priority dispatcher work - so the benchmark also
 reads `od.ui-latency.*`, an in-process probe that posts at `DispatcherPriority.Input`.
 

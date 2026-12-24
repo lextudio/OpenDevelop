@@ -36,17 +36,12 @@ if [[ ! -f "$master" ]]; then
   exit 1
 fi
 
-for tool in sips iconutil python3; do
+for tool in sips iconutil pwsh; do
   if ! command -v "$tool" >/dev/null 2>&1; then
-    echo "make-branding-assets.sh: $tool is required (macOS image tooling plus python3)" >&2
+    echo "make-branding-assets.sh: $tool is required (macOS image tooling plus PowerShell)" >&2
     exit 1
   fi
 done
-
-if ! python3 -c "import PIL" >/dev/null 2>&1; then
-  echo "make-branding-assets.sh: Pillow is required for the multi-size .ico (python3 -m pip install Pillow)" >&2
-  exit 1
-fi
 
 dimensions() {
   sips -g pixelWidth -g pixelHeight "$1" 2>/dev/null \
@@ -96,14 +91,12 @@ mkdir -p "$(dirname "$icns_out")" "$(dirname "$ico_out")"
 iconutil -c icns "$iconset" -o "$icns_out"
 
 # Windows renders these sizes in Explorer, the taskbar, Alt-Tab and file properties.
-MASTER="$master" ICO_OUT="$ico_out" python3 - <<'PY'
-import os
-from PIL import Image
-
-image = Image.open(os.environ["MASTER"]).convert("RGBA")
-sizes = [(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)]
-image.save(os.environ["ICO_OUT"], format="ICO", sizes=sizes)
-PY
+ico_images=()
+for size in 16 24 32 48 64 128 256; do
+  sips -z "$size" "$size" "$master" --out "$work_dir/ico_$size.png" >/dev/null
+  ico_images+=("$work_dir/ico_$size.png")
+done
+pwsh -NoProfile "$script_dir/windows/write-ico.ps1" "$ico_out" "${ico_images[@]}"
 
 echo "make-branding-assets.sh: regenerated from $master (${master_width}x${master_height})"
 ls -la "$icns_out" "$ico_out"
