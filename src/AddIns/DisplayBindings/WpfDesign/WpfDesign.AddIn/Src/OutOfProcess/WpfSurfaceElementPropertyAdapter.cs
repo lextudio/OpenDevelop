@@ -65,6 +65,16 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		System.Collections.Generic.IReadOnlyList<string> IImageSourceCandidates.ImageSourceCandidates
 			=> ImageSourceCandidates?.Invoke() ?? Array.Empty<string>();
 
+		internal string ElementId => node.Id;
+
+		internal DesignerPropertyInfo? FindProperty(string name) => node.Properties.FirstOrDefault(property => property.Name == name);
+
+		/// <summary>Whether the property has a plain Binding, whose path can be edited.</summary>
+		internal bool HasBinding(string name) => FindProperty(name)?.EditorKind == "BindingPath";
+
+		/// <summary>The only properties to show, in this order; null for all of them.</summary>
+		internal string[]? ShownProperties { get; set; }
+
 		internal void SetProperty(string propertyName, string value)
 			=> QueueEdit(version => client.SetPropertyAsync(version, node.Id, propertyName, value));
 
@@ -274,7 +284,10 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		public object GetPropertyOwner(PropertyDescriptor pd) => this;
 
 		public PropertyDescriptorCollection GetProperties() =>
-			new(node.Properties.Select(p => (PropertyDescriptor)new WpfSurfacePropertyDescriptor(this, p)).ToArray(), true);
+			new(ShownProperties == null
+				? node.Properties.Select(p => (PropertyDescriptor)new WpfSurfacePropertyDescriptor(this, p)).ToArray()
+				: ShownProperties.Select(FindProperty).Where(p => p != null)
+					.Select((p, order) => (PropertyDescriptor)new WpfSurfacePropertyDescriptor(this, p!, order)).ToArray(), true);
 
 		public PropertyDescriptorCollection GetProperties(Attribute[]? attributes) => GetProperties();
 }
@@ -316,8 +329,10 @@ sealed class WpfSurfacePropertyDescriptor : PropertyDescriptor, IItemsCollection
 		readonly DesignerPropertyInfo property;
 		readonly Type propertyType;
 
-		public WpfSurfacePropertyDescriptor(WpfSurfaceElementPropertyAdapter owner, DesignerPropertyInfo property)
-			: base(ToBindingSafeName(property.Name), CreateAttributes(property))
+		public WpfSurfacePropertyDescriptor(WpfSurfaceElementPropertyAdapter owner, DesignerPropertyInfo property, int? order = null)
+			: base(ToBindingSafeName(property.Name), order is { } position
+				? CreateAttributes(property).Append(new Xceed.Wpf.Toolkit.PropertyGrid.Attributes.PropertyOrderAttribute(position)).ToArray()
+				: CreateAttributes(property))
 		{
 			this.owner = owner;
 			this.property = property;

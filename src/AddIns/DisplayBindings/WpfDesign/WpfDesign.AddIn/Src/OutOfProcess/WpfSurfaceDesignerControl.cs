@@ -186,6 +186,9 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		/// <summary>The hotspot's design-space anchor (just past the container's last child).</summary>
 		Point menuTypeHereHotspotDesignPoint;
 
+		readonly WpfSuggestedActions suggestedActions;
+		internal WpfSuggestedActions SuggestedActions => suggestedActions;
+
 		public WpfSurfaceDesignerControl(WpfSurfaceHostClient client, string backendName)
 		{
 			this.client = client ?? throw new ArgumentNullException(nameof(client));
@@ -214,6 +217,8 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 				e.Handled = true;
 			};
 			ExtensionLayer.Children.Add(menuTypeHereHotspot);
+			suggestedActions = new WpfSuggestedActions(() => SelectedPropertyAdapter);
+			ExtensionLayer.Children.Add(suggestedActions.Glyph);
 			textEditor.KeyDown += OnTextEditorKeyDown;
 			textEditor.LostKeyboardFocus += OnTextEditorLostFocus;
 			ExtensionLayer.Children.Add(textEditor);
@@ -300,6 +305,9 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			Bind(System.Windows.Input.ApplicationCommands.Copy, () => Report(CopySelectionAsync()), () => CanCopySelection);
 			Bind(System.Windows.Input.ApplicationCommands.Paste, () => Report(PasteIntoSelectionAsync()), () => CanPaste);
 			Bind(duplicateCommand, () => Report(DuplicateSelectionAsync()), () => CanDuplicateSelection);
+			// As in the WinForms designer.
+			Bind(suggestedActionsCommand, () => suggestedActions.Open(), () => suggestedActions.Glyph.Visibility == Visibility.Visible);
+			InputBindings.Add(new System.Windows.Input.KeyBinding(suggestedActionsCommand, System.Windows.Input.Key.OemPeriod, System.Windows.Input.ModifierKeys.Control));
 			InputBindings.Add(new System.Windows.Input.KeyBinding(duplicateCommand, System.Windows.Input.Key.D, System.Windows.Input.ModifierKeys.Control));
 
 			controller.SelectionChanged += (_, _) => {
@@ -697,6 +705,8 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			RefreshGridGuides(SelectedNode);
 			UpdateContextMenuTray();
 			UpdateMenuTypeHereHotspot();
+			suggestedActions.Update(controller.SelectedNames.Count == 1 && SelectedNode is { } node && node.Id != RootElementId ? node : null);
+			PlaceSuggestedActions();
 			LayoutTextEditor();
 			LayoutRichTextEditor();
 		}
@@ -708,8 +718,23 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 				PlaceContextMenuTray();
 			if (menuTypeHereHotspot.Visibility == Visibility.Visible)
 				PlaceMenuTypeHereHotspot();
+			PlaceSuggestedActions();
 			LayoutTextEditor();
 			LayoutRichTextEditor();
+		}
+
+		/// <summary>Beside the top right corner of the element, but not outside the design, where it could not be reached.</summary>
+		void PlaceSuggestedActions()
+		{
+			if (suggestedActions.Glyph.Visibility != Visibility.Visible || SelectedNode is not { } node || state?.Tree is not { } root)
+				return;
+			var corner = DesignToContentPoint(node.X + node.Width, node.Y);
+			var origin = DesignToContentPoint(root.X, root.Y);
+			var end = DesignToContentPoint(root.X + root.Width, root.Y + root.Height);
+			var size = suggestedActions.Glyph.Width;
+			// Clear of the resize handle at the corner.
+			Canvas.SetLeft(suggestedActions.Glyph, Math.Max(origin.X, Math.Min(corner.X + 8, end.X - size)));
+			Canvas.SetTop(suggestedActions.Glyph, Math.Max(origin.Y, Math.Min(corner.Y + 4, end.Y - size)));
 		}
 
 		public event EventHandler? SelectionChanged;
@@ -1996,8 +2021,23 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 
 		/// <summary>Inserts a new element under <paramref name="parentId"/> (<c>design/add-element</c>) and selects it.</summary>
 		internal Task<DesignerSessionState?> AddElementAsync(string parentId, DesignerToolboxItemInfo item, string proposedName, double x, double y)
-			=> EditElementsAsync(new[] { parentId }, async (version, ids) => await client.AddElementAsync(version, ids[0], item, proposedName, x, y, null, default),
+			=> EditElementsAsync(new[] { parentId }, async (version, ids) => await WithSampleDataAsync(version, await client.AddElementAsync(version, ids[0], item, proposedName, x, y, null, default)),
 				movesElements: true, select: SelectCreated);
+
+		/// <summary>A new list is empty and hard to design: shows sample items in it, unless the user has turned that off.</summary>
+		async Task<DesignerSessionState> WithSampleDataAsync(long version, DesignerSessionState added)
+		{
+			if (!added.Accepted || !Options.WpfEditorOptions.SampleDataForNewLists || added.CreatedElementId is not { } id
+				|| FindNode(added.Tree, node => node.Id == id) is not { Type: "ListBox" or "ListView" or "DataGrid" } created
+				|| !created.Properties.Any(property => property.Name == "ShowSampleData"))
+				return added;
+			EnsureOpen();
+			var filled = await client.SetPropertyAsync(version, id, "ShowSampleData", "True");
+			if (!filled.Accepted)
+				return added;
+			filled.CreatedElementId = id;
+			return filled;
+		}
 
 		static IReadOnlyList<string>? SelectCreated(DesignerSessionState result)
 			=> result.CreatedElementIds.Count > 0 ? result.CreatedElementIds : result.CreatedElementId == null ? null : new[] { result.CreatedElementId };
@@ -2070,6 +2110,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		// round trip; text copied elsewhere pastes as one snippet.
 		static string[] clipboardSnippets = Array.Empty<string>();
 		static string? clipboardText;
+		static readonly System.Windows.Input.RoutedUICommand suggestedActionsCommand = new("Suggested Actions", "SuggestedActions", typeof(WpfSurfaceDesignerControl));
 		static readonly System.Windows.Input.RoutedUICommand duplicateCommand = new("Duplicate", "Duplicate", typeof(WpfSurfaceDesignerControl));
 		/// <summary>True when the last copy could not reach the system clipboard: whatever text is
 		/// there is older than the designer's own copy, which then wins.</summary>
@@ -2294,7 +2335,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 					var index = panel.Children.FindIndex(child => position < (horizontal ? child.X + child.Width / 2 : child.Y + child.Height / 2));
 					target = new DesignerDropTarget { Index = index < 0 ? panel.Children.Count : index };
 				}
-				result = await client.AddElementAsync(version, parentId, item, "", designX, designY, target, default);
+				result = await WithSampleDataAsync(version, await client.AddElementAsync(version, parentId, item, "", designX, designY, target, default));
 				EnsureOpen();
 				if (result.Accepted)
 					break;

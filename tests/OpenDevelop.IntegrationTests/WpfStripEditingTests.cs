@@ -76,6 +76,79 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
 	[Fact]
 	public Task PropertiesPad_EditsExplicitToolBarAndStatusBarItems() => EditExplicitToolBarAndStatusBarItemsThroughPropertiesPad();
 
+	/// <summary>The light bulb of the selected element edits its properties, binds them and shows sample data; a new list gets some by itself.</summary>
+	[Fact]
+	public async Task LightBulb_EditsBindsAndShowsSampleData()
+	{
+		var xamlPath = Path.Combine(Path.GetDirectoryName(SampleSolutionPath)!, "MainWindow.xaml");
+		var originalXaml = await File.ReadAllTextAsync(xamlPath);
+		try {
+			await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, """
+			<Window x:Class="sample.MainWindow"
+			        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+			        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			        Width="420" Height="360" Title="Light bulb">
+			  <StackPanel x:Name="panel">
+			    <TextBlock x:Name="label" Text="Old" />
+			    <ListBox x:Name="list" />
+			  </StackPanel>
+			</Window>
+			""");
+			Assert.True((await app.ReopenSolutionAsync(SampleSolutionPath)).GetProperty("success").GetBoolean());
+			Assert.True((await app.InvokeAsync("od.open-file", xamlPath)).GetProperty("opened").GetBoolean());
+			JsonElement status = default;
+			Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+				status = await app.InvokeAsync("od.wpf-designer.status");
+				return status.GetProperty("active").GetBoolean() && status.GetProperty("designerLoaded").GetBoolean();
+			}, TimeSpan.FromSeconds(90)), status.ToString());
+			async Task<string[]> ActAsync(params object[] args)
+			{
+				var result = await app.InvokeAsync("od.wpf-designer.suggested-actions", args);
+				Assert.True(result.GetProperty("success").GetBoolean(), result.ToString());
+				return result.GetProperty("rows").EnumerateArray().Select(row => row.GetString()!).ToArray();
+			}
+			async Task<string> SavedAsync()
+			{
+				Assert.True((await app.InvokeAsync("od.file.save", xamlPath)).GetProperty("success").GetBoolean());
+				return await File.ReadAllTextAsync(xamlPath);
+			}
+
+			Assert.True((await app.InvokeAsync("od.wpf-designer.select", "label")).GetProperty("success").GetBoolean());
+			var rows = await ActAsync();
+			Assert.Equal("Text", rows[0]);
+			Assert.Contains("Foreground", rows);
+			Assert.DoesNotContain("ShowSampleData", rows);
+			await ActAsync("Text", "New");
+			Assert.Contains("Text=\"New\"", await SavedAsync(), StringComparison.Ordinal);
+			await ActAsync("", "", "Text", "Customer.Name");
+			Assert.Contains("Text=\"{Binding Customer.Name}\"", await SavedAsync(), StringComparison.Ordinal);
+			await ActAsync("", "", "Text", "Customer.City");
+			Assert.Contains("Text=\"{Binding Customer.City}\"", await SavedAsync(), StringComparison.Ordinal);
+			await ActAsync("", "", "Text");
+			Assert.DoesNotContain("{Binding", await SavedAsync(), StringComparison.Ordinal);
+
+			Assert.True((await app.InvokeAsync("od.wpf-designer.select", "list")).GetProperty("success").GetBoolean());
+			Assert.Contains("ShowSampleData", await ActAsync());
+			var before = await SavedAsync();
+			await ActAsync("ShowSampleData", "True");
+			var filled = await SavedAsync();
+			Assert.Contains("d:ItemsSource=\"{d:SampleData}\"", filled, StringComparison.Ordinal);
+			Assert.Contains("mc:Ignorable=\"d\"", filled, StringComparison.Ordinal);
+			Assert.True((await app.InvokeAsync("od.wpf-designer.undo")).GetProperty("success").GetBoolean());
+			Assert.Equal(before, await SavedAsync());
+
+			// One step in the history adds the list with its sample data.
+			var dropped = await app.InvokeAsync("od.wpf-designer.toolbox.drop", "DataGrid", "panel", "grid");
+			Assert.True(dropped.GetProperty("success").GetBoolean(), dropped.ToString());
+			Assert.Contains("d:ItemsSource=\"{d:SampleData}\"", await SavedAsync(), StringComparison.Ordinal);
+			Assert.True((await app.InvokeAsync("od.wpf-designer.undo")).GetProperty("success").GetBoolean());
+			Assert.Equal(before, await SavedAsync());
+			await app.InvokeAsync("od.close-active-view");
+		} finally {
+			await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, originalXaml);
+		}
+	}
+
 	/// <summary>An edit on the canvas is saved when the source pane was the active one, and never overwrites what was typed there.</summary>
 	[Fact]
 	public async Task CanvasEditWhileTheSourcePaneIsActive_IsSavedAndKeepsTypedSource()

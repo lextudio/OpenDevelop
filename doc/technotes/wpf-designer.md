@@ -2621,3 +2621,12 @@ Sample data: `d:ItemsSource="{d:SampleData ItemCount=5}"` (`SampleDataExtension`
 binding of the item template, the `GridView` or `DataGrid` columns or the display member; a list without any shows `Item 1`, ...
 `{d:DesignInstance}` works for any `d:` property, and `d:DesignSource` gives a `CollectionViewSource` its design-time `Source`.
 The target's `ItemTemplate` must be set on the list itself, not by a style.
+
+Light bulb (`WpfSuggestedActions`): beside the one selected element (Ctrl+. opens it). It shows a fixed list of common properties in a
+small property grid, so every row has the editor of the Properties pad, and a Binding tab. Neither needs a protocol of its own:
+
+- `ShowSampleData` is a row the host adds to a list without items of its own. `design/set-property` with that name writes or removes
+  `d:ItemsSource="{d:SampleData}"` and parses the document again, because the engine applies `d:` values while it parses.
+- `design/set-property` with the text `{Binding}` or `{Binding path}` makes a Binding; the Properties pad accepts it too.
+- `ListBox`, `ListView` and `DataGrid` from the Toolbox get sample data in the same undo step
+  (Options: "Show sample data in new lists").

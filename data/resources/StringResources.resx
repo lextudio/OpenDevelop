@@ -9364,6 +9364,9 @@ Press Esc to cancel this operation.</value>
   <data name="ICSharpCode.WpfDesign.AddIn.Options.EnableAppXamlParsing" xml:space="preserve">
     <value>Enable App.xaml parsing</value>
   </data>
+  <data name="ICSharpCode.WpfDesign.AddIn.Options.SampleDataForNewLists" xml:space="preserve">
+    <value>Show sample data in new lists</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.NewProject" xml:space="preserve">
     <value>New Project...</value>
   </data>
@@ -11873,6 +11876,24 @@ Every translation is marked to be checked by you.</value>
   </data>
   <data name="FormsDesigner.LoadDesignerFailed" xml:space="preserve">
     <value>Failed to load designer: {0}</value>
+  </data>
+  <data name="WpfDesign.SuggestedActions.ToolTip" xml:space="preserve">
+    <value>Suggested actions (Ctrl+.)</value>
+  </data>
+  <data name="WpfDesign.SuggestedActions.Properties" xml:space="preserve">
+    <value>Common Properties</value>
+  </data>
+  <data name="WpfDesign.SuggestedActions.Binding" xml:space="preserve">
+    <value>Binding</value>
+  </data>
+  <data name="WpfDesign.SuggestedActions.Property" xml:space="preserve">
+    <value>Property:</value>
+  </data>
+  <data name="WpfDesign.SuggestedActions.Path" xml:space="preserve">
+    <value>Path:</value>
+  </data>
+  <data name="WpfDesign.SuggestedActions.Bind" xml:space="preserve">
+    <value>Bind</value>
   </data>
   <data name="WpfDesign.Status.StartingHost" xml:space="preserve">
     <value>Starting {0} design host…</value>

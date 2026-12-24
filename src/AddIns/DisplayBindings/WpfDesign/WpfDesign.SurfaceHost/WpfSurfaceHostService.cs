@@ -86,6 +86,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		// saved output's coordinates, so after one the minimal patch can no longer be trusted).
 		string parsedText = "";
 		bool parsedPositionsValid;
+		DesignerDocumentSnapshot? openSnapshot;
 		Dictionary<string, DesignItem> pathToItem = new(StringComparer.Ordinal);
 		/// <summary>Expanders <see cref="Select"/> forced open because the current selection sits
 		/// inside them while they were authored collapsed (Blend's "selecting inside a collapsed
@@ -248,6 +249,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				using var stringReader = new StringReader(xaml);
 				using var xmlReader = ImplicitXamlNamespaceReader.Create(stringReader, snapshot.ImplicitXamlNamespaces);
 				current = new XamlDesignContext(xmlReader, loadSettings);
+				openSnapshot = snapshot;
 				parsedText = xaml;
 				parsedPositionsValid = true;
 				// A fresh document parse means a fresh root FrameworkElement - the previous root's
@@ -919,23 +921,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			EnsureOwnSession(sessionId, documentId);
 			if (current == null || version != baseVersion)
 				throw new InvalidOperationException("Cannot flush a stale or unopened document version.");
-			var text = dispatcher.Dispatch(() => {
-				// Patch the parsed text rather than regenerating it, so a one-attribute edit is a
-				// one-attribute change in the user's file (see MinimalXamlTextPatcher).
-				var model = (current.RootItem as XamlDesignItem)?.XamlObject.XmlElement.OwnerDocument;
-				if (parsedPositionsValid && model != null)
-				{
-					var patched = MinimalXamlTextPatcher.TryPatch(parsedText, model);
-					if (patched != null)
-						return patched;
-				}
-				parsedPositionsValid = false;
-				using var stringWriter = new StringWriter();
-				using var xmlWriter = XmlWriter.Create(stringWriter, new XmlWriterSettings { Indent = true, OmitXmlDeclaration = true });
-				current.Save(xmlWriter);
-				xmlWriter.Flush();
-				return stringWriter.ToString();
-			});
+			var text = dispatcher.Dispatch(DocumentText);
 			return new DesignerEditSet {
 				SessionId = sessionId,
 				DocumentId = documentId,
@@ -944,6 +930,26 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					new DesignerSourceFileSnapshot { FileName = "(document)", Kind = "Source", Text = text }
 				}
 			};
+		}
+
+		/// <summary>The XAML of the open document with the edits made so far.</summary>
+		string DocumentText()
+		{
+			// Patch the parsed text rather than regenerating it, so a one-attribute edit is a
+			// one-attribute change in the user's file (see MinimalXamlTextPatcher).
+			var model = (current!.RootItem as XamlDesignItem)?.XamlObject.XmlElement.OwnerDocument;
+			if (parsedPositionsValid && model != null)
+			{
+				var patched = MinimalXamlTextPatcher.TryPatch(parsedText, model);
+				if (patched != null)
+					return patched;
+			}
+			parsedPositionsValid = false;
+			using var stringWriter = new StringWriter();
+			using var xmlWriter = XmlWriter.Create(stringWriter, new XmlWriterSettings { Indent = true, OmitXmlDeclaration = true });
+			current.Save(xmlWriter);
+			xmlWriter.Flush();
+			return stringWriter.ToString();
 		}
 
 		/// <summary>Per-element hit-testing under headless LibreWPF on macOS does not work through
@@ -1016,7 +1022,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 
 		[JsonRpcMethod("design/set-property")]
 		public DesignerSessionState SetProperty(long baseVersion, string elementId, string propertyName, string value)
-			=> Edit(baseVersion, state => {
+			=> propertyName == SampleData.PropertyName ? SetSampleData(baseVersion, elementId, value) : Edit(baseVersion, state => {
 				if (!pathToItem.TryGetValue(elementId, out var item))
 					return NotFound(state, "Element not found: " + elementId);
 				DesignItemProperty? property;
@@ -1047,6 +1053,15 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					// A C# expression ({Count + 1}, {= Foo}) is written as the attribute text as typed, not converted to the property's type.
 					else if (ICSharpCode.WpfDesign.XamlDom.XamlExpressionSyntax.IsExpression(value) || ICSharpCode.WpfDesign.XamlDom.XamlExpressionSyntax.IsXBind(value))
 						property.SetValue(new ICSharpCode.WpfDesign.XamlDom.XamlExpressionSyntax.Text(value.Trim()));
+					// {Binding Name}, as typed into a XAML file. As text it would be shown with its braces.
+					else if (simpleBinding.Match(value) is { Success: true } binding && property.DependencyProperty != null)
+					{
+						using var changeGroup = item.OpenGroup("Bind " + property.Name);
+						property.SetValue(new System.Windows.Data.Binding());
+						if (binding.Groups[1].Value is { Length: > 0 } path)
+							property.Value!.Properties["Path"].SetValue(path);
+						changeGroup.Commit();
+					}
 					else
 						property.SetValue(ConvertValue(property.ReturnType, value));
 				}
@@ -1056,6 +1071,48 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				}
 				return null;
 			});
+
+		static readonly System.Text.RegularExpressions.Regex simpleBinding = new(@"^\s*\{Binding(?:\s+(?:Path=)?([\w.\[\]()]+))?\s*\}\s*$");
+
+		/// <summary>Shows or removes the sample data of a list. The engine applies design-time values while it parses, so the
+		/// attribute is written into the document and the document is parsed again, as after an undo.</summary>
+		DesignerSessionState SetSampleData(long baseVersion, string elementId, string value)
+			=> dispatcher.Dispatch(() => {
+				if (RejectIfStale(baseVersion) is { } stale)
+					return stale;
+				var state = NewState(baseVersion);
+				if (!pathToItem.TryGetValue(elementId, out var item) || SampleData.IsShown(item) is not { } shown || !Boolean.TryParse(value, out var show))
+					return NotFound(state, "This element cannot show sample data: " + elementId);
+				if (shown == show)
+				{
+					RebuildTreeAndRender(state);
+					state.Accepted = true;
+					return state;
+				}
+				var before = DocumentText();
+				var theme = appliedThemeName;
+				SampleData.Write(((XamlDesignItem)item).XamlObject.XmlElement, show);
+				var result = Reopen(DocumentText());
+				if (!result.Accepted)
+				{
+					Reopen(before);
+					return NotFound(state, result.Error);
+				}
+				if (theme == null || SetTheme(baseVersion, theme) is not { Accepted: true } themed)
+					return result;
+				themed.Diagnostics.AddRange(result.Diagnostics);
+				return themed;
+			});
+
+		DesignerSessionState Reopen(string xaml)
+		{
+			var snapshot = openSnapshot!;
+			var primary = snapshot.Files.FirstOrDefault(item => item.FileName == snapshot.PrimaryFileName)
+				?? snapshot.Files.FirstOrDefault(item => item.Kind == "Source")
+				?? snapshot.Files.First();
+			primary.Text = xaml;
+			return OpenCore(snapshot);
+		}
 
 		[JsonRpcMethod("design/set-rich-text")]
 		public DesignerSessionState SetRichText(long baseVersion, string elementId, DesignerRichTextRun[] runs)
@@ -3998,6 +4055,13 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 						TypeName = (isRow ? typeof(RowDefinition) : typeof(ColumnDefinition)).FullName ?? "", Kind = "Collection", EditorKind = "GridTracks", IsReadOnly = true,
 						Value = string.Join(", ", lengths), CollectionItems = lengths, ShouldSerialize = lengths.Count > 0 });
 				}
+			if (SampleData.IsShown(item) is { } sampleData)
+				result.Add(new DesignerPropertyInfo {
+					Name = SampleData.PropertyName, DisplayName = "Show Sample Data", Category = "Common",
+					Description = "Fills the list with sample items in the designer only (d:ItemsSource).",
+					TypeName = typeof(bool).FullName ?? "", Kind = "Boolean", EditorKind = SampleData.PropertyName,
+					Value = sampleData.ToString(), ShouldSerialize = sampleData
+				});
 			if (TryGetEditableRichText(item, out var runs))
 			{
 				result.RemoveAll(info => info.Name == "Inlines");

@@ -751,6 +751,29 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 			});
 		}
 
+		[DevFlowAction("od.wpf-designer.suggested-actions", Description = "Open the light bulb of the selected element and list its rows; with <property> and <value> edit that row, with <bindProperty> bind that property to <bindPath> on the Binding tab (no path: remove the binding)")]
+		public static async Task<string> UseSuggestedActions(string property = "", string value = "", string bindProperty = "", string bindPath = "")
+		{
+			var surface = FindWpfViewContent()?.SurfaceControl;
+			if (surface?.State?.Accepted != true)
+				return Failure("WPF designer is not loaded");
+			var actions = surface.SuggestedActions;
+			if (!actions.IsOpen && !actions.Open())
+				return Failure("The selection has no light bulb");
+			PropertyItem[] Rows() => actions.Grid.Properties.OfType<PropertyItem>().ToArray();
+			var names = Rows().Select(row => row.PropertyName).ToArray();
+			var sequence = surface.PropertyEditSequence;
+			if (property.Length > 0) {
+				if (Rows().FirstOrDefault(row => IsPropertyItem(row, property)) is not { } item)
+					return Failure("The light bulb has no row " + property);
+				item.Value = item.PropertyType == typeof(string) ? value : TypeDescriptor.GetConverter(item.PropertyType).ConvertFromInvariantString(value);
+			} else if (bindProperty.Length > 0 && !actions.InputBinding(bindProperty, bindPath.Length == 0 ? null : bindPath))
+				return Failure("The Binding tab does not offer that");
+			var outcome = await surface.WaitForPropertyEditsAsync(sequence);
+			await surface.WhenIdleAsync();
+			return JsonSerializer.Serialize(new { success = property.Length + bindProperty.Length == 0 || outcome?.Accepted == true, error = outcome?.Error, rows = names, open = actions.IsOpen });
+		}
+
 		[DevFlowAction("od.wpf-designer.properties-pad.edit", Description = "Edit a property through the real Xceed Properties pad PropertyItem; does not access the DDP property list directly")]
 		public static async Task<string> EditPropertyThroughPropertiesPad(string propertyName, string value)
 		{

@@ -36,5 +36,11 @@ namespace ICSharpCode.WpfDesign.AddIn.Options
 				SD.PropertyService.Set(EnableAppXamlParsingOptionName, value);
 			}
 		}
+
+		/// <summary>Whether a list dropped from the Toolbox shows sample data in the designer.</summary>
+		public static bool SampleDataForNewLists {
+			get => SD.PropertyService.Get("WpfDesign.SampleDataForNewLists", true);
+			set => SD.PropertyService.Set("WpfDesign.SampleDataForNewLists", value);
+		}
 	}
 }

@@ -11,6 +11,7 @@ namespace ICSharpCode.WpfDesign.AddIn.Options
 		public override ExternalSettingsProviderConfiguration ExternalSettingsProviderConfiguration => new("wpfDesigner",
 			"${res:ICSharpCode.WpfDesign.AddIn.Options.Title}", KnownSettingCategories.TextEditor, new ExternalSetting[] {
 				InProcessSettings.Boolean("enableAppXamlParsing", "${res:ICSharpCode.WpfDesign.AddIn.Options.EnableAppXamlParsing}", () => WpfEditorOptions.EnableAppXamlParsing, value => WpfEditorOptions.EnableAppXamlParsing = value),
+				InProcessSettings.Boolean("sampleDataForNewLists", "${res:ICSharpCode.WpfDesign.AddIn.Options.SampleDataForNewLists}", () => WpfEditorOptions.SampleDataForNewLists, value => WpfEditorOptions.SampleDataForNewLists = value),
 			});
 	}
 }

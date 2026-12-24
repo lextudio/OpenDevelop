@@ -23,6 +23,7 @@
     <Compile Include="..\..\WpfDesign.SurfaceHost\WpfHeadlessDispatcher.cs" Link="WpfHeadlessDispatcher.cs" />
     <Compile Include="..\..\WpfDesign.SurfaceHost\WpfSurfaceHostService.cs" Link="WpfSurfaceHostService.cs" />
     <Compile Include="..\..\WpfDesign.SurfaceHost\DesignTimeDataContext.cs" Link="DesignTimeDataContext.cs" />
+    <Compile Include="..\..\WpfDesign.SurfaceHost\SampleData.cs" Link="SampleData.cs" />
     <Compile Include="..\..\WpfDesign.SurfaceHost\MultiDocumentWpfSurfaceHostService.cs" Link="MultiDocumentWpfSurfaceHostService.cs" />
     <Compile Include="..\..\WpfDesign.SurfaceHost\SurfaceTypeFinder.cs" Link="SurfaceTypeFinder.cs" />
     <Compile Include="..\..\WpfDesign.SurfaceHost\MinimalXamlTextPatcher.cs" Link="MinimalXamlTextPatcher.cs" />
