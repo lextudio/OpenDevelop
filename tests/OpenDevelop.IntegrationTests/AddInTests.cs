@@ -2418,8 +2418,10 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
                     return statusAfterDrop.TryGetProperty("outlineNames", out var names) &&
                         names.GetArrayLength() > outlineNamesBefore.Length;
                 }, TimeSpan.FromSeconds(8), initialDelayMs: 50, maxDelayMs: 250);
+                // An edit must leave the root type in the status: without it the designer looked unloaded
+                // to WaitForWpfDesignerStatusAsync, which then waited for its whole timeout here.
                 if (outlineGrew)
-                    Console.WriteLine("[drag] status after the drop: " + statusAfterDrop);
+                    Assert.Equal("UserControl", statusAfterDrop.GetProperty("rootItemType").GetString());
             }
             Assert.True(outlineGrew,
                 "Expected a new element in the outline after the drag-drop, even after retries.\nBefore: " + string.Join(", ", outlineNamesBefore) +

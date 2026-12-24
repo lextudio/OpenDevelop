@@ -5304,6 +5304,9 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		{
 			brushKeysByScope.Clear();
 			colorKeysByScope.Clear();
+			// Every state names the root, also the one an edit returns: a client keeps the last state, and
+			// one without the root type made it look as if the document had lost its root after a drop.
+			state.RootType = current?.RootItem?.ComponentType?.FullName ?? "";
 			if (current?.RootItem == null)
 				return;
 			pathToItem = new Dictionary<string, DesignItem>(StringComparer.Ordinal);

@@ -217,6 +217,8 @@ public sealed class WpfSurfaceHostRpcTests
 		var changed = await client.SetLayoutInsetAsync(1, target.Id, "Margin", "Right", 30, timeout.Token);
 
 		Assert.True(changed.Accepted, changed.Error);
+		// The state of an edit names the root as the state of the open does.
+		Assert.Equal("System.Windows.Controls.Grid", changed.RootType);
 		var insets = FindByName(changed.Tree!, "target")!.LayoutInsets!;
 		Assert.Equal(1, insets.Left, 3);
 		Assert.Equal(2, insets.Top, 3);
