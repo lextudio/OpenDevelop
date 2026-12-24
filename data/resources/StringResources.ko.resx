@@ -117,6 +117,12 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
+    <value>열 어셈블리:</value>
+  </data>
+  <data name="AssemblyProjects.NoAssemblies" xml:space="preserve">
+    <value>${Path}에서 .NET 어셈블리를 찾을 수 없습니다.</value>
+  </data>
   <data name="AssemblyProjects.OpenModule" xml:space="preserve">
     <value>디컴파일된 코드 열기</value>
   </data>

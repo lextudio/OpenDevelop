@@ -39,6 +39,10 @@ namespace OpenDevelop.AssemblyProjects
 		internal static OpenDevelopExtensibility? Extensibility { get; set; }
 		internal static IReadOnlyCollection<Entry> Items => entries.Values.ToArray();
 
+		/// <summary>Opens a NuGet package, with a question when it has several assemblies.</summary>
+		internal static Task OpenPackageAsync(string packageFile, CancellationToken cancellationToken = default)
+			=> Extensibility is { } extensibility ? OpenPackage.OpenAsync(extensibility, cache, packageFile, cancellationToken) : Task.CompletedTask;
+
 		internal static bool IsAssembly(string fileName)
 		{
 			try {

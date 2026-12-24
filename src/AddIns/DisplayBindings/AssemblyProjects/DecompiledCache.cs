@@ -49,15 +49,43 @@ namespace OpenDevelop.AssemblyProjects
 		/// <param name="settings">What tells the decompiler settings apart from others that write other code.</param>
 		internal (string Folder, IDisposable Use) Use(string assemblyFile, string name, Version version, Guid moduleVersionId, string settings)
 		{
-			string folder = Path.Combine(Root, FolderName(assemblyFile, name, version, moduleVersionId, settings));
-			SafePaths.DemandInside(Root, folder);
-			Directory.CreateDirectory(folder);
+			string folder = Create(FolderName(assemblyFile, name, version, moduleVersionId, settings));
 			string useFile = Path.Combine(folder, UseFileName);
 			// The same assembly can have moved since.
 			if (!File.Exists(useFile) || ReadOrigin(folder) is not { } origin || !File.Exists(origin.AssemblyFile)) {
 				try { File.WriteAllText(useFile, settings + "\n" + moduleVersionId.ToString("N") + "\n" + assemblyFile); } catch (IOException) when (File.Exists(useFile)) { }
 			}
+			var use = Hold(folder);
+			// An assembly from a package lies in this cache too, and is needed as long.
+			return (folder, FolderOf(assemblyFile) is { } package && File.Exists(Path.Combine(package, UseFileName)) ? new Both(use, Hold(package)) : use);
+		}
+
+		sealed class Both(IDisposable first, IDisposable second) : IDisposable
+		{
+			public void Dispose()
+			{
+				first.Dispose();
+				second.Dispose();
+			}
+		}
+
+		/// <summary>The same for a folder with something else that can be made again.</summary>
+		/// <param name="origin">What it was made from, for whoever looks into the folder. One line, so that it is never taken for a <see cref="DecompiledOrigin"/>.</param>
+		internal (string Folder, IDisposable Use) UseFolder(string folderName, string origin)
+		{
+			string folder = Create(folderName), useFile = Path.Combine(folder, UseFileName);
+			if (!File.Exists(useFile)) {
+				try { File.WriteAllText(useFile, FileHeader.OneLine(origin)); } catch (IOException) when (File.Exists(useFile)) { }
+			}
 			return (folder, Hold(folder));
+		}
+
+		string Create(string folderName)
+		{
+			string folder = Path.Combine(Root, folderName);
+			SafePaths.DemandInside(Root, folder);
+			Directory.CreateDirectory(folder);
+			return folder;
 		}
 
 		/// <summary>
@@ -94,7 +122,10 @@ namespace OpenDevelop.AssemblyProjects
 		}
 
 		/// <summary>What the folder that holds a decompiled file was made from; null for a file that is not in this cache.</summary>
-		internal DecompiledOrigin? FindOrigin(string? fileName)
+		internal DecompiledOrigin? FindOrigin(string? fileName) => FolderOf(fileName) is { } folder ? ReadOrigin(folder) : null;
+
+		/// <summary>The folder of this cache that holds the file; null for a file somewhere else.</summary>
+		string? FolderOf(string? fileName)
 		{
 			if (string.IsNullOrEmpty(fileName) || !Path.IsPathFullyQualified(fileName))
 				return null;
@@ -104,7 +135,7 @@ namespace OpenDevelop.AssemblyProjects
 				return null;
 			string relative = fileName.Substring(Root.Length + 1);
 			int end = relative.IndexOf(Path.DirectorySeparatorChar);
-			return end > 0 ? ReadOrigin(Path.Combine(Root, relative.Substring(0, end))) : null;
+			return end > 0 ? Path.Combine(Root, relative.Substring(0, end)) : null;
 		}
 
 		static DecompiledOrigin? ReadOrigin(string folder)

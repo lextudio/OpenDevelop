@@ -22,8 +22,11 @@ namespace OpenDevelop.AssemblyProjects
 
 		/// <summary>A relative path of a C# file whose every part is an ordinary name on Windows, macOS and Linux.</summary>
 		public static bool IsSafe(string relativePath)
-			=> relativePath.Length <= MaxPath && relativePath.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)
-				&& relativePath.Split(Path.DirectorySeparatorChar).All(IsSafeSegment);
+			=> relativePath.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) && IsSafePath(relativePath);
+
+		/// <summary>The same for a file of any kind.</summary>
+		public static bool IsSafePath(string relativePath)
+			=> relativePath.Length <= MaxPath && relativePath.Split(Path.DirectorySeparatorChar).All(IsSafeSegment);
 
 		static bool IsSafeSegment(string name)
 		{

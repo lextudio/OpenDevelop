@@ -10,6 +10,8 @@ using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
 using OpenDevelop.Extensibility.Documents;
 
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("OpenDevelop.Base.Tests,PublicKey=002400000480000094000000060200000024000052534131000400000100010063d5db5957250f41969c79e88cbd8806165ca7d96d468a9d60f11704a8b0698684b5acc16fc82e6cede459e1d6ed7384b044c47a67d68bae1e08182473168e2ad92c6fabe32b9217ea59d05bb9a101318aeec9f767991d2ae8d987b60c591b6020d2816c395db7f3045a1c77c2b074c508c2b4f25dcd969688da94ebc83f5f9b")]
+
 namespace OpenDevelop.AssemblyProjects
 {
 	/// <summary>
@@ -27,6 +29,9 @@ namespace OpenDevelop.AssemblyProjects
 		[Contribution]
 		public static FileType Assemblies { get; } = new("OpenDevelop.Assemblies", ".NET assemblies", ".dll", ".exe", ".winmd");
 
+		[Contribution]
+		public static FileType Packages { get; } = new("OpenDevelop.NuGetPackages", "NuGet packages", NuGetPackage.Extension);
+
 		/// <summary>Code of a stack frame, and Go To Definition of a symbol, when there is no source.</summary>
 		[Contribution]
 		public static HostContribution CodeNavigator { get; } = HostContribution.Service(typeof(DecompiledCodeNavigator), HostService.DecompiledSourceNavigator);
@@ -34,7 +39,7 @@ namespace OpenDevelop.AssemblyProjects
 #pragma warning disable OD0001 // Not an editor: the assembly opens in the Projects pad.
 		[Contribution]
 		public static HostContribution AssemblyView { get; } = HostContribution.DisplayBinding(typeof(AssemblyProjectDisplayBinding),
-			@"\.(dll|exe|winmd)$", secondary: false, "Assembly as a project");
+			@"\.(dll|exe|winmd|nupkg)$", secondary: false, "Assembly as a project");
 #pragma warning restore OD0001
 	}
 
@@ -69,14 +74,14 @@ namespace OpenDevelop.AssemblyProjects
 	public sealed class AssemblyProjectDisplayBinding : IDisplayBinding
 	{
 		public bool IsPreferredBindingForFile(FileName fileName) => CanCreateContentForFile(fileName);
-		/// <summary>Only managed assemblies: a native library is left to the other bindings.</summary>
-		public bool CanCreateContentForFile(FileName fileName) => OpenAssemblies.IsAssembly(fileName);
+		/// <summary>Only packages and managed assemblies: a native library is left to the other bindings.</summary>
+		public bool CanCreateContentForFile(FileName fileName) => NuGetPackage.IsPackage(fileName) || OpenAssemblies.IsAssembly(fileName);
 		public double AutoDetectFileContent(FileName fileName, Stream fileContent, string detectedMimeType) => CanCreateContentForFile(fileName) ? 1 : 0;
 
 		public IViewContent CreateContentForFile(OpenedFile file)
 		{
 			// The assembly opens in the Projects pad, not in a tab; the caller accepts null.
-			OpenAssemblies.OpenAsync(file.FileName).FireAndForget();
+			(NuGetPackage.IsPackage(file.FileName) ? OpenAssemblies.OpenPackageAsync(file.FileName) : OpenAssemblies.OpenAsync(file.FileName)).FireAndForget();
 			return null!;
 		}
 	}
