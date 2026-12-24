@@ -194,11 +194,13 @@ namespace ICSharpCode.SharpDevelop.Startup
 				startup.AllowUserAddIns = product == null || product.UserExtensions;
 				startup.AllowAddInConfigurationAndExternalAddIns = startup.AllowUserAddIns;
 				
+				// DoNotVerify: without it a folder that does not exist yet (a new macOS or Linux account) is "", and the settings
+				// would go below the working directory, which can be inside the application.
 				string configDirectory = ConfigurationManager.AppSettings["settingsPath"];
 				if (product != null) {
-					startup.ConfigDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), product.Id);
+					startup.ConfigDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify), product.Id);
 				} else if (String.IsNullOrEmpty(configDirectory)) {
-					startup.ConfigDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+					startup.ConfigDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify),
 					                                       "ICSharpCode/SharpDevelop" + RevisionClass.Major);
 				} else {
 					startup.ConfigDirectory = Path.Combine(Path.GetDirectoryName(exe.Location), configDirectory);

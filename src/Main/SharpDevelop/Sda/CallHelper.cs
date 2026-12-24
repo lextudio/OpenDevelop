@@ -88,7 +88,7 @@ namespace ICSharpCode.SharpDevelop.Sda
 			}
 			
 			if (configDirectory == null)
-				configDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+				configDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify),
 				                               properties.ApplicationName);
 			var propertyService = new PropertyService(
 				DirectoryName.Create(configDirectory),

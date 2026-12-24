@@ -226,7 +226,7 @@ namespace ICSharpCode.SharpDevelop
 			} catch (Exception) {
 			}
 			if (string.IsNullOrEmpty(directory))
-				directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "OpenDevelop");
+				directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify), "OpenDevelop");
 			return Path.Combine(directory, "workspace-trust.json");
 		}
 

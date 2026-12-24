@@ -42,7 +42,7 @@ namespace ICSharpCode.ILSpy
 					return localPath;
 			}
 
-			return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ICSharpCode", "ILSpy.xml");
+			return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify), "ICSharpCode", "ILSpy.xml");
 		}
 	}
 }

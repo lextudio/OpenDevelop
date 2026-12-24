@@ -326,7 +326,7 @@ public sealed class ChatToolWindow : ToolWindow, ISolutionEventsListener
 		if (!string.Equals(Path.GetPathRoot(current), current, StringComparison.Ordinal) && !IsInsideApplication(current))
 			return current;
 		var product = await Extensibility.Shell().GetProductInfoAsync(cancellationToken);
-		string own = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), product.Name, "Chat");
+		string own = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify), product.Name, "Chat");
 		Directory.CreateDirectory(own);
 		return own;
 	}

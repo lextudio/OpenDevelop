@@ -24,7 +24,7 @@ namespace Debugger.AddIn.Service.Dap
 		readonly ConcurrentDictionary<string, Task<string>> downloads = new(StringComparer.Ordinal);
 
 		public static SourceLinkCache Default { get; } = new SourceLinkCache(
-			Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpenDevelop", "SourceLink"),
+			Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify), "OpenDevelop", "SourceLink"),
 			new HttpClient { Timeout = DownloadTimeout });
 
 		public SourceLinkCache(string root, HttpClient http)
