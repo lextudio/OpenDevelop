@@ -2623,7 +2623,7 @@ public sealed class WpfSurfaceHostRpcTests
 		var fixtureDll = CustomControlFixtureDll();
 		Assert.True(File.Exists(fixtureDll), "CustomControlFixture must be built before this test runs: " + fixtureDll);
 		const string xaml = """
-			<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d" xmlns:c="clr-namespace:CustomControlFixture;assembly=CustomControlFixture" Width="400" Height="300" d:DataContext="{d:DesignInstance c:GreetingModel, IsDesignTimeCreatable=True}">
+			<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d" xmlns:c="clr-namespace:CustomControlFixture;assembly=CustomControlFixture" Width="400" Height="300" d:DataContext="{d:DesignInstance Type=c:GreetingModel, IsDesignTimeCreatable=True}">
 			  <Grid.Resources>
 			    <c:GreetingModel x:Key="model"/>
 			  </Grid.Resources>
