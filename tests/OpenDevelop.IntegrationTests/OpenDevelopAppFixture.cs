@@ -3,6 +3,7 @@ using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 using Xunit;
 using Xunit.Sdk;
@@ -1843,6 +1844,7 @@ static class HangReport
 				? await RunAsync("powershell", "-NoProfile", "-Command",
 					"Get-CimInstance Win32_Process | Sort-Object CreationDate | ForEach-Object { '{0,7} {1,7} {2:HH:mm:ss.fff} {3} {4}' -f $_.ProcessId, $_.ParentProcessId, $_.CreationDate, $_.Name, $_.CommandLine }")
 				: await RunAsync("ps", "-axo", "pid,ppid,etime,command");
+			processId = FindIde(processes, processId);
 			var tool = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".dotnet", "tools",
 				OperatingSystem.IsWindows() ? "dotnet-stack.exe" : "dotnet-stack");
 			var stacks = File.Exists(tool)
@@ -1856,6 +1858,18 @@ static class HangReport
 		{
 			return "Hang report failed: " + ex.Message;
 		}
+	}
+
+	// The test may have started "dotnet run", which starts the IDE as a child and only waits for it.
+	internal static int FindIde(string processes, int started)
+	{
+		var lines = processes.ReplaceLineEndings("\n").Split('\n')
+			.Select(line => Regex.Match(line, @"^\s*(?<id>\d+)\s+(?<parent>\d+)\s+(?<command>.*)$")).Where(match => match.Success).ToArray();
+		var own = lines.FirstOrDefault(line => line.Groups["id"].Value == started.ToString(System.Globalization.CultureInfo.InvariantCulture));
+		if (own == null || !Regex.IsMatch(own.Groups["command"].Value, @"dotnet(\.exe)?""?\s+run\s"))
+			return started;
+		var ide = lines.FirstOrDefault(line => line.Groups["parent"].Value == own.Groups["id"].Value && line.Groups["command"].Value.Contains("-configdir:", StringComparison.Ordinal));
+		return ide == null ? started : int.Parse(ide.Groups["id"].Value, System.Globalization.CultureInfo.InvariantCulture);
 	}
 
 	// dotnet-stack prints one block per thread, starting with "Thread (0x...):", the innermost frame first.
