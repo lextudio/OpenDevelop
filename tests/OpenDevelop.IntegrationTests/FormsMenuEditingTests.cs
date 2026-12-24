@@ -360,15 +360,24 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 		Assert.SkipUnless(MicrosoftCell, "LibreWinForms: selecting a menu item does not expand its dropdown yet.");
         await OpenFixture(RuntimeCell.MicrosoftWinForms);
         await app.InvokeAsync("od.forms-designer.select", "statusStrip");
-        var state = await Editor();
-        var bounds = state.GetProperty("insertion");
-        Assert.Equal(JsonValueKind.Object, bounds.ValueKind);
+        // The canvas can still be fitted, or the tray appear, right after the load: click where the node comes to rest.
+        JsonElement bounds = default;
+        var equalReads = 0;
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+            var next = (await Editor()).GetProperty("insertion").Clone();
+            equalReads = next.ValueKind == JsonValueKind.Object && bounds.ValueKind == JsonValueKind.Object
+                && next.GetRawText() == bounds.GetRawText() ? equalReads + 1 : 0;
+            bounds = next;
+            return equalReads >= 3;
+        }, TimeSpan.FromSeconds(10)), "The insertion node does not come to rest: " + bounds);
+        await app.InvokeAsync("od.pointer-events", true);
         await Click(bounds);
         JsonElement menu = default;
-        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+        if (!await OpenDevelopAppFixture.PollUntilAsync(async () => {
             menu = await app.InvokeAsync("od.forms-designer.item-insertion-popup-status");
             return menu.GetProperty("open").GetBoolean() && menu.GetProperty("items").GetArrayLength() == 4;
-        }, TimeSpan.FromSeconds(10)), menu.ToString());
+        }, TimeSpan.FromSeconds(10)))
+            Assert.Fail($"{menu}\nclicked: {bounds}\nnow: {await Editor()}\npointer events: {await app.InvokeAsync("od.pointer-events", false)}");
         var statusLabel = menu.GetProperty("items").EnumerateArray().Single(item =>
             item.GetProperty("typeName").GetString() == "ToolStripStatusLabel");
         await Click(statusLabel);
