@@ -2352,15 +2352,21 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
 
                 // Confirm the dropped control actually landed in the live designer tree (outline) -
                 // it has no x:Name (nothing names a freshly-dropped item, mouse-driven or not), so
-                // identify it by the outline count growing rather than by name. Do NOT pass
-                // reactivatePath here: re-opening the file would reload from DISK (dropping the
+                // identify it by the outline count growing rather than by name. Read the status itself
+                // and do not re-open the file: that would reload from DISK (dropping the
                 // not-yet-flushed in-memory edit) and reset selection to a default element, which
                 // made the later Properties-pad edit land on PaneTitle instead of the new TextBox.
+                // Not WaitForWpfDesignerStatusAsync: it waits for a settled status and, for LibreWPF,
+                // at least 120 s (meant for a host that is starting). When its conditions do not hold
+                // after a drop, it used the whole 120 s here before the grown outline was looked at.
                 outlineGrew = await OpenDevelopAppFixture.PollUntilAsync(async () =>
                 {
-                    statusAfterDrop = await WaitForWpfDesignerStatusAsync(expectedRootItemType: "UserControl", timeoutSeconds: 10, expectedCell: cell);
-                    return statusAfterDrop.GetProperty("outlineNames").GetArrayLength() > outlineNamesBefore.Length;
+                    statusAfterDrop = await _app.InvokeAsync("od.wpf-designer.status");
+                    return statusAfterDrop.TryGetProperty("outlineNames", out var names) &&
+                        names.GetArrayLength() > outlineNamesBefore.Length;
                 }, TimeSpan.FromSeconds(8), initialDelayMs: 50, maxDelayMs: 250);
+                if (outlineGrew)
+                    Console.WriteLine("[drag] status after the drop: " + statusAfterDrop);
             }
             Assert.True(outlineGrew,
                 "Expected a new element in the outline after the drag-drop, even after retries.\nBefore: " + string.Join(", ", outlineNamesBefore) +
