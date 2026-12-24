@@ -219,15 +219,15 @@ cat > "$bundle_macos/SdkResolvers/OpenDevelop.Addin.SdkResolver/OpenDevelop.Addi
 <SdkResolver><Path>OpenDevelop.Addin.SdkResolver.dll</Path></SdkResolver>
 EOF
 
-# LibreWPF builds one native Win32-compatibility shim and exposes it under the
-# P/Invoke library names used by WPF/AvalonDock. Its SDK target writes these to
-# TargetDir after Build, not to framework-dependent PublishDir. They are required
-# deployment assets, not duplicated AddIn dependencies.
+# OpenAvalon.Runtime carries one native Win32-compatibility shim under the P/Invoke
+# library names used by WPF/AvalonDock, as native assets for osx-arm64. The bundle also
+# keeps them beside the app, where a library name is probed without a deps.json.
+# They are required deployment assets, not duplicated AddIn dependencies.
 win32_shims=(kernel32 user32 gdi32 dwmapi uxtheme shell32 gdiplus comdlg32 PresentationNative_cor3)
 for name in "${win32_shims[@]}"; do
-  shim="$base_dir/$name.dll"
+  shim="$src/runtimes/osx-arm64/native/$name.dll"
   if [[ ! -f "$shim" ]]; then
-    echo "build-application-bundle.sh: required LibreWPF shim not found: $shim" >&2
+    echo "build-application-bundle.sh: required OpenAvalon shim not found: $shim" >&2
     exit 1
   fi
   cp -p "$shim" "$bundle_macos/$name.dll"

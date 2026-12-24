@@ -19,9 +19,9 @@
 # Note the app runs on LibreWPF (portable WPF) on Windows too — SharpDevelop.csproj strips the
 # Microsoft.WindowsDesktop.App runtime framework on EVERY platform — which is why the LibreWinForms
 # deps.json patch and the LibreWPF.Transport overlay below are not macOS-specific. The Win32
-# compatibility shims (kernel32.dll, user32.dll, ...) the macOS bundle carries are emitted by
-# LibreWPF.Sdk only on OSX/Linux and must NOT appear on Windows, where those names belong to the
-# real OS DLLs; that split is handled by OpenDevelopDistributionRidFamily, not here.
+# compatibility shims (kernel32.dll, user32.dll, ...) the macOS bundle carries are native assets of
+# OpenAvalon.Runtime for macOS and Linux only and must NOT appear on Windows, where those names
+# belong to the real OS DLLs; that split is handled by OpenDevelopDistributionRidFamily, not here.
 #
 # Windows: one package per architecture, not "Any CPU". ProGPU/LibreWPF ship real native
 # libraries (glfw3.dll, wgpu_native.dll, vcruntime140_cor3.dll, DirectX/Vulkan interop shims, ...),

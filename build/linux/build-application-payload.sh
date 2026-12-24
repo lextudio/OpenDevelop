@@ -29,14 +29,16 @@ rsync -a --include '*.dll' --exclude '*' "$resolver/" "$payload/SdkResolvers/Ope
 printf '<SdkResolver><Path>OpenDevelop.Addin.SdkResolver.dll</Path></SdkResolver>\n' > "$payload/SdkResolvers/OpenDevelop.Addin.SdkResolver/OpenDevelop.Addin.SdkResolver.xml"
 # Whatever the mirror could not exclude (an older payload layout) must not survive either.
 rm -rf "$payload/SdkResolvers/Microsoft.Build.NuGetSdkResolver"
-# LibreWPF.Sdk compiles its Win32-compatibility shim on Linux and writes it to TargetDir (not to the
-# framework-dependent PublishDir) as <name>.dll.so and lib<name>.dll.so, the file names the runtime
-# probes for a P/Invoke of "<name>.dll". AvalonDock calls kernel32 directly, so without them the
-# docking manager's Loaded handler throws DllNotFoundException and the main window never renders.
+# OpenAvalon.Runtime carries its Win32-compatibility shim as native assets of each Linux RID, named
+# <name>.dll.so and lib<name>.dll.so, the file names the runtime probes for a P/Invoke of
+# "<name>.dll". Keep them beside the app too, as for GLFW below. AvalonDock calls kernel32 directly,
+# so without them the docking manager's Loaded handler throws DllNotFoundException and the main
+# window never renders.
 for name in kernel32 user32 gdi32 dwmapi uxtheme shell32 gdiplus comdlg32 PresentationNative_cor3; do
   for shim in "$name.dll.so" "lib$name.dll.so"; do
-    [[ -f "$base/$shim" ]] || { echo "required LibreWPF shim not found: $base/$shim" >&2; exit 1; }
-    cp -p "$base/$shim" "$payload/$shim"
+    source="$src/runtimes/$rid/native/$shim"
+    [[ -f "$source" ]] || { echo "required OpenAvalon shim not found: $source" >&2; exit 1; }
+    cp -p "$source" "$payload/$shim"
   done
 done
 # Silk.NET finds GLFW under runtimes/<rid>/native only by mapping the machine's distro RID
