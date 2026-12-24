@@ -251,6 +251,12 @@ except these lists. The IDE has a NuGet of its own, for the package dialog: `pac
 
 NuGet's packages come from the feeds, through the browser, so a feed has to allow requests of other pages (CORS), as nuget.org does.
 
+### What does not work yet
+
+- Tests of a test project do not run: the Unit Tests pad talks to the test program through a local TCP port, which a page does not have.
+- The AddIn Manager lists the extensions but cannot install them: GitHub does not let another page download a release's files. An extension that
+  is in `/config/AddIns` works and is there again after a reload.
+
 ## Licenses
 
 ```bash
