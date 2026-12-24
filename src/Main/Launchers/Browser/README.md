@@ -148,9 +148,7 @@ visit takes about 7 s with parts and without them.
 
 `python3 stamp_site.py Page/out/wwwroot`, the last step before a site is published, moves everything but `index.html` and `licenses` into a folder named after the content,
 and adds `Site/_headers`, which tells Cloudflare's server the headers and what browsers may keep.
-A page never mixes files of two versions that way, and browsers may keep that folder for good; `index.html` has to be asked for each time. Publish
-the new folder first, with the old `index.html`, and the new one after it: a browser would keep the answer that a file is missing, too. Leave the folders
-of earlier versions on the server for a while, for the tabs that still use them. The page looks for a newer version when it is shown again after an hour, and
+A page never mixes files of two versions that way, and browsers may keep that folder for good; `index.html` has to be asked for each time. The page looks for a newer version when it is shown again after an hour, and
 says so (`release.js`). With a new version the browser's copies of changed files in `/ide` and in the SDK are dropped, but not those of the samples, projects and settings.
 
 When .NET ends or the browser loses the graphics device, the page starts again by itself, and for a new version when the user agrees. What was open is
@@ -158,6 +156,20 @@ open again then, also text that was not saved: `../Shared/LastSession.cs` keeps 
 three minutes, the page stops and offers to start with nothing open; unsaved text is then in `/home/unsaved-<time>`. The next visit also brings back the text
 of a page that was closed, or stopped for good, with unsaved text. While .NET holds the page's thread, nothing in the page can say anything: the browser then offers to leave it.
 A private window cannot be told from others; its files are gone when it closes.
+
+### Deployment
+
+`.github/workflows/web-deploy.yml`, started by hand, puts the site of a run of `web.yml` on Cloudflare, or goes back to the version before. Its first lines
+list the secrets. `deploy_site.py` prepares the files and checks what the server sends:
+
+- Each deployment replaces all files, and for a while some places send the new ones and others the old ones. So the first one adds the folder of the new version and leaves the page as
+  it is; when the server sends every file of it right, the second one brings the new page.
+- The folders of earlier versions stay: always the one before, and those that were replaced in the last 14 days. A tab asks for a newer version when it is shown again after an hour,
+  or when a file is missing, so only one that has slept for longer can need more. The files come from the server itself, whose `versions.json` has their hashes.
+- The way back is one deployment with the earlier page, as all its files are still there.
+- Browsers keep files of `/v-*` for a year, and would keep the answer that one is missing, too. So the rule is written once for each version that is there.
+
+`python3 Tests/deploy_site_test.py` tests it with small sites, also with Cloudflare's local server (`WRANGLER`).
 
 ## The IDE's files
 

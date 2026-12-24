@@ -1,0 +1,147 @@
+name: Deploy the web version
+
+# Puts a site that web.yml has built on Cloudflare (Workers static assets), or goes back to the version before. By hand only.
+#
+# src/Main/Launchers/Browser/deploy_site.py says why there are two deployments, and which earlier versions stay.
+#
+# The environments web-private and web-public have these secrets. Nothing here names an address, as the log of a run is public.
+#   CLOUDFLARE_ACCOUNT_ID
+#   CLOUDFLARE_API_TOKEN              Account > Workers Scripts > Edit, for this one account. Nothing else, and no zone.
+#   WEB_WORKER                        the name of the Worker, which is there already
+#   WEB_ADDRESS                       https://…, without a path. web-private: the workers.dev address. web-public: a custom domain of the Worker
+#   CLOUDFLARE_ACCESS_CLIENT_ID       web-private only: a service token that Cloudflare Access lets in at the private address
+#   CLOUDFLARE_ACCESS_CLIENT_SECRET
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: What to do
+        type: choice
+        options: [deploy, go back]
+        default: deploy
+      run:
+        description: "deploy: the number of the run of web.yml, from its address"
+        required: false
+        type: string
+      version:
+        description: "go back: to this version (v-…). Empty: the one before"
+        required: false
+        type: string
+      public:
+        description: The public address instead of the private one
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: web-deploy-${{ inputs.public }}
+  cancel-in-progress: false  # A deployment that is broken off leaves the first half.
+
+env:
+  SCRIPT: src/Main/Launchers/Browser/deploy_site.py
+  WORK: ${{ github.workspace }}/work
+
+jobs:
+  deploy:
+    name: ${{ inputs.action }} (${{ inputs.public && 'public' || 'private' }})
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: ${{ inputs.public && 'web-public' || 'web-private' }}
+    env:
+      ADDRESS: ${{ secrets.WEB_ADDRESS }}
+      CLOUDFLARE_ACCESS_CLIENT_ID: ${{ !inputs.public && secrets.CLOUDFLARE_ACCESS_CLIENT_ID || '' }}
+      CLOUDFLARE_ACCESS_CLIENT_SECRET: ${{ !inputs.public && secrets.CLOUDFLARE_ACCESS_CLIENT_SECRET || '' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: src/Main/Launchers/Browser
+          persist-credentials: false
+      - name: Look at the run of web.yml
+        if: inputs.action == 'deploy'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.run }}
+          PUBLIC: ${{ inputs.public }}
+        run: |
+          [[ $RUN =~ ^[0-9]+$ ]] || { echo "::error::Give the number of a run of web.yml."; exit 1; }
+          read -r workflow repository branch conclusion commit < <(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" \
+            --jq '[.path, .head_repository.full_name, .head_branch, .conclusion // "none", .head_sha] | join(" ")')
+          echo "$workflow, $branch, $commit, $conclusion" | tee -a "$GITHUB_STEP_SUMMARY"
+          [[ ${workflow%@*} == .github/workflows/web.yml && $repository == "$GITHUB_REPOSITORY" && $branch == master ]] \
+            || { echo "::error::That is not a run of web.yml on master."; exit 1; }
+          if [[ $conclusion != success ]]; then
+            [[ $PUBLIC == false ]] || { echo "::error::Its tests have not all passed."; exit 1; }
+            echo "::warning::Its tests have not all passed."
+          fi
+      - uses: actions/download-artifact@v8
+        if: inputs.action == 'deploy'
+        with:
+          name: site-Release
+          path: site
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+      - name: Is the private address private?
+        if: ${{ !inputs.public }}
+        shell: bash
+        run: python3 "$SCRIPT" guarded "$ADDRESS"
+      - name: Prepare the files
+        shell: bash
+        env:
+          ACTION: ${{ inputs.action }}
+          VERSION: ${{ inputs.version }}
+          WORKER: ${{ secrets.WEB_WORKER }}
+          PUBLIC: ${{ inputs.public }}
+        run: |
+          mkdir "$WORK"
+          if [[ $ACTION == deploy ]]; then
+            python3 "$SCRIPT" prepare "$ADDRESS" site "$WORK" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            python3 "$SCRIPT" back "$ADDRESS" "$WORK" ${VERSION:+"$VERSION"} | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          # No route: the custom domain is made by hand, so the token needs no right to the zone. Version addresses would be open to everybody.
+          for step in first second; do
+            jq -n --arg name "$WORKER" --arg directory "$WORK/$step" --argjson private "$([[ $PUBLIC == true ]] && echo false || echo true)" \
+              '{name: $name, compatibility_date: "2026-12-01", workers_dev: $private, preview_urls: false, assets: {directory: $directory}}' > "$WORK/$step.json"
+          done
+          cat > "$WORK/deploy.sh" <<'END'
+          # deploy.sh <step>: the log has the addresses of the account, so it shows only what is needed.
+          cd "$WORK"
+          if npx --yes wrangler@4.172.1 deploy --config "$1.json" --message "$GITHUB_RUN_ID $1" > "$1.log" 2>&1; then
+            grep -E "Uploaded [0-9]+|No updated asset files|Version ID" "$1.log" || true
+          else
+            sed -E 's#[A-Za-z0-9.-]+\.workers\.dev#(address)#g' "$1.log" | tail -40
+            exit 1
+          fi
+          END
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: "First deployment: the new files beside the page as it is"
+        if: inputs.action == 'deploy'
+        shell: bash
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: "false"
+        run: bash "$WORK/deploy.sh" first
+      - name: Are the new files there?
+        if: inputs.action == 'deploy'
+        shell: bash
+        run: |
+          python3 "$SCRIPT" check "$ADDRESS" "$WORK/first"
+          sleep 180  # This asked the server that is near GitHub. The others may take longer.
+      - name: "Second deployment: the page"
+        shell: bash
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: "false"
+        run: bash "$WORK/deploy.sh" second
+      - name: Is the page there?
+        shell: bash
+        run: python3 "$SCRIPT" check "$ADDRESS" "$WORK/second"

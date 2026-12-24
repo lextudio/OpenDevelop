@@ -6,7 +6,8 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
 
-# A folder with a version never changes. Do not send its index.html before the folder is there: a browser keeps a missing file, too.
+# A folder with a version never changes. A browser would keep the answer that a file is missing, too, so deploy_site.py writes this rule
+# for each version that is there.
 /v-*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
