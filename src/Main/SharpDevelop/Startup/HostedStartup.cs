@@ -8,6 +8,7 @@ using System.Windows;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Sda;
 using ICSharpCode.SharpDevelop.Services;
+using ICSharpCode.SharpDevelop.Updates;
 using ICSharpCode.SharpDevelop.Workbench;
 
 namespace ICSharpCode.SharpDevelop.Startup
@@ -63,6 +64,7 @@ namespace ICSharpCode.SharpDevelop.Startup
 			// Before the first text is measured, as on the desktop.
 			FontService.RegisterApplicationFonts(options.ApplicationRootPath);
 			ShellProduct.Initialize(options.ApplicationRootPath);
+			UpdateService.IsUpdatedByHost = true;
 			PortableTextCompatibility.Initialize();
 			return new HostedStartup(options, new App { ShutdownMode = ShutdownMode.OnExplicitShutdown });
 		}

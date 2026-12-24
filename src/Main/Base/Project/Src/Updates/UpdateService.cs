@@ -30,6 +30,13 @@ namespace ICSharpCode.SharpDevelop.Updates
 		static readonly Uri UpdateUrl = DefaultUpdateUrl;
 #endif
 
+		/// <summary>Whether this copy can be replaced by a download: not where a store or a web server brings the new version, nor in a
+		/// Keystone Shell product without its own feed.</summary>
+		public static bool IsAvailable => UpdateUrl != null && !IsUpdatedByHost;
+
+		/// <summary>Set once, before the workbench starts.</summary>
+		public static bool IsUpdatedByHost { get; set; }
+
 		public static AvailableVersionInfo LatestAvailableVersion { get; private set; }
 
 		public static async Task<AvailableVersionInfo> GetLatestVersionAsync(CancellationToken cancellationToken = default)
@@ -93,8 +100,7 @@ namespace ICSharpCode.SharpDevelop.Updates
 		/// </summary>
 		public static async Task<string> CheckForUpdatesIfEnabledAsync(UpdateSettings settings, CancellationToken cancellationToken = default)
 		{
-			// A Keystone Shell product without its own feed never checks.
-			if (UpdateUrl == null || !settings.AutomaticUpdateCheckEnabled)
+			if (!IsAvailable || !settings.AutomaticUpdateCheckEnabled)
 				return null;
 
 			// perform update check if we never did one before; or if the last check wasn't in the

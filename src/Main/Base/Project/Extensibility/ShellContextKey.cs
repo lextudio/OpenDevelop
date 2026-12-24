@@ -41,6 +41,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>Whether the owning or startup project supports Hot Reload.</summary>
 		public static ClientContextKey HotReloadSupported => new("OpenDevelop.HotReloadSupported");
 
+		/// <summary>Whether the IDE can look for a new version of itself.</summary>
+		public static ClientContextKey UpdatesAvailable => new("OpenDevelop.UpdatesAvailable");
+
 		/// <summary>Whether a Hot Reload session can take changes.</summary>
 		public static ClientContextKey HotReloadSessionActive => new("OpenDevelop.HotReloadSessionActive");
 
@@ -95,6 +98,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				return string.Join(";", Enum.GetValues<DebuggerFeatures>().Where(SD.Debugger.Supports));
 			if (key == HotReloadSupported.Name)
 				return Flag(HotReloadService.IsSupported(owner as IProject ?? SD.ProjectService.CurrentSolution?.StartupProject));
+			if (key == UpdatesAvailable.Name)
+				return Flag(Updates.UpdateService.IsAvailable);
 			if (key == HotReloadSessionActive.Name)
 				return Flag(HotReloadWorkflow.DecideApplyAction(HotReloadService.CurrentSession) != HotReloadApplyAction.None);
 			if (key == ExternalDebugSession.Name)

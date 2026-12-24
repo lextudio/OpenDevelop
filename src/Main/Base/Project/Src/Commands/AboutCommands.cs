@@ -42,6 +42,7 @@ namespace ICSharpCode.SharpDevelop.Commands
 		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.HelpMenu.CheckForUpdates}") {
 			Placements = [CommandPlacement.KnownPlacements.HelpMenu.WithInsertPosition(insertBefore: "Separator3", insertAfter: "Separator2").WithPriority(60)],
 			ItemId = "CheckForUpdates",
+			VisibleWhen = ActivationConstraint.ClientContext(ShellContextKey.UpdatesAvailable, "^true$"),
 		};
 
 		protected override async void Run(IClientContext context)

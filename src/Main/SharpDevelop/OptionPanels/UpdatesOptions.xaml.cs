@@ -11,6 +11,7 @@ namespace ICSharpCode.SharpDevelop.OptionPanels
 		public UpdatesOptions()
 		{
 			InitializeComponent();
+			IsEnabled = UpdateService.IsAvailable;
 			automaticCheckBox.IsChecked = new UpdateSettings().AutomaticUpdateCheckEnabled;
 		}
 
