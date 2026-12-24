@@ -8289,6 +8289,12 @@ The resources files have been renamed/moved accordingly.</value>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
     <value>File-Based App Launch Settings</value>
   </data>
+  <data name="XML.MainMenu.DebugMenu.DebugFileBasedApp" xml:space="preserve">
+    <value>Debug File-Based App</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.RunFileBasedApp" xml:space="preserve">
+    <value>Run File-Based App</value>
+  </data>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile" xml:space="preserve">
     <value>File-Based App Launch Profile</value>
   </data>

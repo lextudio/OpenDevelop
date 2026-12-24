@@ -12459,6 +12459,12 @@ Her çeviri doğrulanacak olarak işaretlenir.</value>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
     <value>Dosya Tabanlı Uygulama Başlatma Ayarları</value>
   </data>
+  <data name="XML.MainMenu.DebugMenu.DebugFileBasedApp" xml:space="preserve">
+    <value>Dosya Tabanlı Uygulamada Hata Ayıkla</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.RunFileBasedApp" xml:space="preserve">
+    <value>Dosya Tabanlı Uygulamayı Çalıştır</value>
+  </data>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile" xml:space="preserve">
     <value>Dosya Tabanlı Uygulama Başlatma Profili</value>
   </data>

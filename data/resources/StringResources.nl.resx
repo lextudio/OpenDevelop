@@ -12457,6 +12457,12 @@ Elke vertaling wordt gemarkeerd als te controleren.</value>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
     <value>Startinstellingen van op bestanden gebaseerde app</value>
   </data>
+  <data name="XML.MainMenu.DebugMenu.DebugFileBasedApp" xml:space="preserve">
+    <value>Fouten opsporen in op bestanden gebaseerde app</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.RunFileBasedApp" xml:space="preserve">
+    <value>Op bestanden gebaseerde app uitvoeren</value>
+  </data>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile" xml:space="preserve">
     <value>Startprofiel van op bestanden gebaseerde app</value>
   </data>

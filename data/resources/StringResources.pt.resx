@@ -12460,6 +12460,12 @@ Todas as traduções ficam marcadas como por confirmar.</value>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
     <value>Definições de arranque da aplicação baseada em ficheiro</value>
   </data>
+  <data name="XML.MainMenu.DebugMenu.DebugFileBasedApp" xml:space="preserve">
+    <value>Depurar aplicação baseada em ficheiro</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.RunFileBasedApp" xml:space="preserve">
+    <value>Executar aplicação baseada em ficheiro</value>
+  </data>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile" xml:space="preserve">
     <value>Perfil de arranque da aplicação baseada em ficheiro</value>
   </data>

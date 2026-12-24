@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 using RoslynProjectId = Microsoft.CodeAnalysis.ProjectId;
 
@@ -45,14 +46,51 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
         }
 
         /// <summary>
-        /// Whether the text of <paramref name="fileName"/> is a file-based app: a real .cs file starting with a <c>#!</c> line
-        /// or with <c>#:</c> directives, which only blank lines and <c>//</c> comments may precede. The IDE's
-        /// FileBasedApps.StartsWithDirectives draws the same line; this service runs in its own process without it.
+        /// Whether the text of <paramref name="fileName"/> is a file-based app: a real .cs file with directives at its top
+        /// (<see cref="StartsWithFileBasedProgramDirectives"/>), or one that is a program (<see cref="HasEntryPoint"/>) and has no
+        /// C# project in its folder or above, to which it would belong. <c>dotnet run file.cs</c> runs both.
         /// </summary>
-        internal static bool IsFileBasedProgram(string fileName, string text)
+        public static bool IsFileBasedProgram(string fileName, string text)
+            => fileName.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) && !IsSyntheticDocumentPath(fileName)
+                && (StartsWithFileBasedProgramDirectives(text) || !IsBelowCSharpProject(fileName) && HasEntryPoint(text));
+
+        /// <summary>
+        /// Whether C# code has top-level statements or a static method named Main. An unfinished statement counts, so a new file is
+        /// a program, with the implicit usings, from its first word.
+        /// </summary>
+        public static bool HasEntryPoint(string text)
         {
-            if (!fileName.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) || IsSyntheticDocumentPath(fileName))
-                return false;
+            var root = CSharpSyntaxTree.ParseText(text).GetCompilationUnitRoot();
+            return root.Members.OfType<GlobalStatementSyntax>().Any()
+                || root.DescendantNodes(node => node is CompilationUnitSyntax or BaseNamespaceDeclarationSyntax or TypeDeclarationSyntax)
+                    .OfType<MethodDeclarationSyntax>()
+                    .Any(method => method.Identifier.ValueText == "Main" && method.Modifiers.Any(SyntaxKind.StaticKeyword));
+        }
+
+        /// <summary>Whether the folder of <paramref name="fileName"/> or one above it holds a C# project.</summary>
+        public static bool IsBelowCSharpProject(string fileName)
+        {
+            for (string? folder = Path.GetDirectoryName(fileName); !string.IsNullOrEmpty(folder); folder = Path.GetDirectoryName(folder))
+            {
+                try
+                {
+                    if (Directory.Exists(folder) && (Directory.EnumerateFiles(folder, "*.csproj").Any() || Directory.EnumerateFiles(folder, "*.shproj").Any()))
+                        return true;
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    // A folder above that cannot be listed.
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Whether C# code starts with a <c>#!</c> line or with <c>#:</c> directives, which only blank lines and <c>//</c> comments
+        /// may precede. The IDE's FileBasedApps.StartsWithDirectives draws the same line on the first lines of a file.
+        /// </summary>
+        static bool StartsWithFileBasedProgramDirectives(string text)
+        {
             using var reader = new StringReader(text);
             bool first = true;
             for (int i = 0; i < FileBasedProgramMaxLeadingLines && reader.ReadLine() is { } raw; i++)
@@ -266,8 +304,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
         }
 
         /// <summary>
-        /// Moves a loose document whose text became, or stopped being, a file-based app (a <c>#!</c> or <c>#:</c> line typed or
-        /// deleted at its top) out of the project it is in, so <see cref="UpsertDocumentAsync"/> adds it to the right one.
+        /// Moves a loose document whose text became, or stopped being, a file-based app (a directive or the first statement typed
+        /// or deleted) out of the project it is in, so <see cref="UpsertDocumentAsync"/> adds it to the right one.
         /// Returns true when it was removed. Callers hold _documentLock.
         /// </summary>
         bool RemoveReclassifiedLooseDocument(DocumentId documentId, string text)

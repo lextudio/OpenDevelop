@@ -12468,6 +12468,12 @@ Jede Übersetzung wird als ungeprüft markiert.</value>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
     <value>Starteinstellungen der dateibasierten App</value>
   </data>
+  <data name="XML.MainMenu.DebugMenu.DebugFileBasedApp" xml:space="preserve">
+    <value>Dateibasierte App debuggen</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.RunFileBasedApp" xml:space="preserve">
+    <value>Dateibasierte App ausführen</value>
+  </data>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile" xml:space="preserve">
     <value>Startprofil der dateibasierten App</value>
   </data>

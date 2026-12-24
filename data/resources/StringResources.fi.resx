@@ -12459,6 +12459,12 @@ Jokainen käännös merkitään vahvistamattomaksi.</value>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
     <value>Tiedostopohjaisen sovelluksen käynnistysasetukset</value>
   </data>
+  <data name="XML.MainMenu.DebugMenu.DebugFileBasedApp" xml:space="preserve">
+    <value>Virheenkorjaa tiedostopohjainen sovellus</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.RunFileBasedApp" xml:space="preserve">
+    <value>Suorita tiedostopohjainen sovellus</value>
+  </data>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile" xml:space="preserve">
     <value>Tiedostopohjaisen sovelluksen käynnistysprofiili</value>
   </data>

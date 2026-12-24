@@ -12420,6 +12420,12 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
     <value>基于文件的应用启动设置</value>
   </data>
+  <data name="XML.MainMenu.DebugMenu.DebugFileBasedApp" xml:space="preserve">
+    <value>调试基于文件的应用</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.RunFileBasedApp" xml:space="preserve">
+    <value>运行基于文件的应用</value>
+  </data>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile" xml:space="preserve">
     <value>基于文件的应用启动配置文件</value>
   </data>

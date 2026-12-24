@@ -12464,6 +12464,12 @@ Minden fordítás ellenőrizendő jelölést kap.</value>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
     <value>Fájlalapú alkalmazás indítási beállításai</value>
   </data>
+  <data name="XML.MainMenu.DebugMenu.DebugFileBasedApp" xml:space="preserve">
+    <value>Fájlalapú alkalmazás hibakeresése</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.RunFileBasedApp" xml:space="preserve">
+    <value>Fájlalapú alkalmazás futtatása</value>
+  </data>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile" xml:space="preserve">
     <value>Fájlalapú alkalmazás indítási profilja</value>
   </data>

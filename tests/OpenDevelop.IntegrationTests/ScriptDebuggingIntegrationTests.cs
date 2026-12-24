@@ -224,6 +224,47 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
         }
     }
 
+    /// <summary>A plain .cs file, without directives, in a folder without a project: analysed, F5 and the context menu's Run.</summary>
+    [Fact]
+    public async Task PlainCSharpFileFolder_AnalysesTheFile_F5DebugsIt_AndTheContextMenuRunsIt()
+    {
+        string folder = Path.Combine(root, "plain-csharp");
+        Directory.CreateDirectory(folder);
+        string name = "odplain" + Guid.NewGuid().ToString("N")[..8];
+        string app = Path.Combine(folder, name + ".cs");
+        File.WriteAllText(app, "var numbers = new List<int> { 1, 2 };\nint sum = numbers.Sum();\nConsole.WriteLine($\"sum={sum}\");\nint unused = 0;\n");
+        try {
+            await StartIdeAsync(folder);
+            await OpenFolderAsync(folder);
+            Assert.True((await ide!.InvokeAsync("od.open-file", app)).GetProperty("opened").GetBoolean());
+            string tags = "";
+            await WaitUntilAsync(async () => (tags = (await ide.InvokeAsync("od.editor.error-tags")).ToString()).Contains("CS0219", StringComparison.Ordinal),
+                TimeSpan.FromSeconds(90), () => "The editor never showed the file's CS0219 warning: " + tags);
+            foreach (string falseError in new[] { "CS8805", "CS0103", "CS0246" })
+                Assert.DoesNotContain(falseError, tags);
+
+            await SetBreakpointAsync(app, 3);
+            await RunDebugMenuItemAsync("Run");
+            await WaitForTopFrameAsync(app, 3, BreakTimeout + TimeSpan.FromMinutes(1));
+            Assert.Contains(await LocalsAsync(), l => Text(l, "Name") == "sum" && Text(l, "Value") == "3");
+            await RunDebugMenuItemAsync("Stop");
+            await WaitUntilAsync(async () => !(await ide.InvokeAsync("od.debug.service-info")).GetProperty("isDebugging").GetBoolean(),
+                TimeSpan.FromSeconds(60), () => "The managed debugger is still running " + app + " after Stop");
+
+            var ran = await ide.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/ViewContent/AvalonEdit/ContextMenu", "Run file-based app");
+            Assert.True(ran.GetProperty("success").GetBoolean() && ran.GetProperty("ran").GetBoolean(), ran.ToString());
+            string screen = "";
+            await WaitUntilAsync(async () => (screen = Text(await ide.InvokeAsync("od.terminal.text"), "text")).Contains("sum=3", StringComparison.Ordinal),
+                TimeSpan.FromSeconds(120), () => "Run File-Based App did not show the program's output in the terminal: " + screen);
+        } finally {
+            string cache = Path.Combine(OperatingSystem.IsWindows() ? Path.GetTempPath() : Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "dotnet", "runfile");
+            if (Directory.Exists(cache))
+                foreach (string built in Directory.GetDirectories(cache, name + "-*"))
+                    try { Directory.Delete(built, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
+    }
+
     // ---- 2. TypeScript with on-disk source maps ----------------------------------------------------------------------
 
     [Fact]

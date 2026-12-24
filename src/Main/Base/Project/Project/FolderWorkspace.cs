@@ -11,8 +11,8 @@ namespace ICSharpCode.SharpDevelop.Project
 	/// <summary>
 	/// A folder opened instead of a solution, independent of MSBuild. Two kinds of folder are recognised, and one folder can
 	/// be both: a JavaScript/TypeScript folder (a root-level package.json or tsconfig.json, run through
-	/// <see cref="NodeScriptRunner"/>) and a folder of C# file-based apps (a .cs file starting with <c>#!</c> or <c>#:</c>
-	/// directives and no project or solution beside it, run through <see cref="FileBasedAppRunner"/>). A language can also
+	/// <see cref="NodeScriptRunner"/>) and a folder of C# file-based apps (<see cref="FileBasedApps.IsEntryPoint"/>, a .cs
+	/// file that runs by itself, and no project or solution beside it, run through <see cref="FileBasedAppRunner"/>). A language can also
 	/// register root-level marker files (<see cref="FolderMarkersPath"/>, such as Python's pyproject.toml): such a folder opens
 	/// for its language servers and its files' own Run commands.
 	/// </summary>
@@ -367,7 +367,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			if (apps.Count == 1)
 				return apps[0];
 			problem = apps.Count == 0
-				? "This folder has no C# file-based app or other program F5 starts: open a .cs file that starts with #! or #: directives, or run a file with its language's own Run command."
+				? "This folder has no C# file-based app or other program F5 starts: open a .cs file with top-level statements or a Main method, or run a file with its language's own Run command."
 				: "This folder has several C# file-based apps: open the one to run, then start it again.";
 			return null;
 		}

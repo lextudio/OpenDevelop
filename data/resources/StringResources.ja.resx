@@ -12464,6 +12464,12 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
     <value>ファイルベースのアプリの起動設定</value>
   </data>
+  <data name="XML.MainMenu.DebugMenu.DebugFileBasedApp" xml:space="preserve">
+    <value>ファイルベースのアプリのデバッグ</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.RunFileBasedApp" xml:space="preserve">
+    <value>ファイルベースのアプリの実行</value>
+  </data>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile" xml:space="preserve">
     <value>ファイルベースのアプリの起動プロファイル</value>
   </data>

@@ -118,7 +118,7 @@ public sealed class FolderWorkspaceTests
         var root = Path.Combine(Path.GetTempPath(), "fba-workspace-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(Path.Combine(root, "nested"));
         try {
-            File.WriteAllText(Path.Combine(root, "plain.cs"), "Console.WriteLine();");
+            File.WriteAllText(Path.Combine(root, "plain.cs"), "class Plain { }");
             File.WriteAllText(Path.Combine(root, "nested", "deep.cs"), "#!/usr/bin/env dotnet\nConsole.WriteLine();");
             Assert.Null(FolderWorkspace.FindTrustFile(root));
             string b = Path.Combine(root, "b.cs"), a = Path.Combine(root, "a.cs");
@@ -139,13 +139,41 @@ public sealed class FolderWorkspaceTests
     }
 
     [Fact]
+    public void APlainFileThatIsAProgramIsAnAppUnlessAProjectOwnsIt()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "fba-plain-" + Guid.NewGuid().ToString("N"));
+        string nested = Path.Combine(root, "nested"), script = Path.Combine(nested, "script.cs"), main = Path.Combine(nested, "main.cs"),
+            types = Path.Combine(nested, "types.cs"), app = Path.Combine(nested, "app.cs");
+        Directory.CreateDirectory(nested);
+        try {
+            File.WriteAllText(script, "using System;\nConsole.WriteLine();");
+            File.WriteAllText(main, "namespace N;\nclass P { static void Main() { } }");
+            File.WriteAllText(types, "class T { void Main() { } }");
+            Assert.Equal(new[] { main, script }, FileBasedApps.FindEntryPoints(nested));
+            Assert.Equal(script, FolderWorkspace.ChooseFileBasedApp(root, script, hasManifest: false, out _));
+
+            // A changed file is read again.
+            File.WriteAllText(script, "class NoLongerAProgram { }");
+            Assert.False(FileBasedApps.IsEntryPoint(script));
+
+            // The project's own Program.cs is not an app; a file with directives says itself that it is one.
+            File.WriteAllText(Path.Combine(root, "tool.csproj"), "<Project />");
+            File.WriteAllText(app, "#:property Nullable=enable\nConsole.WriteLine();");
+            Assert.False(FileBasedApps.IsEntryPoint(main));
+            Assert.True(FileBasedApps.IsEntryPoint(app));
+        } finally {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
     public void F5RunsTheActiveAppElseTheNodeFolderElseTheOnlyApp()
     {
         var root = Path.Combine(Path.GetTempPath(), "fba-choose-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
         try {
             string plain = Path.Combine(root, "plain.cs"), first = Path.Combine(root, "first.cs"), second = Path.Combine(root, "second.cs");
-            File.WriteAllText(plain, "Console.WriteLine();");
+            File.WriteAllText(plain, "class Plain { }");
             Assert.Null(FolderWorkspace.ChooseFileBasedApp(root, plain, hasManifest: false, out string problem));
             Assert.Contains("no C# file-based app", problem);
             File.WriteAllText(first, "#!/usr/bin/env dotnet\nConsole.WriteLine(1);");

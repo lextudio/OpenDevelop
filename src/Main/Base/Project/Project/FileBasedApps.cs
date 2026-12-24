@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -11,6 +12,7 @@ using ICSharpCode.AvalonEdit.Highlighting;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Commands;
 using ICSharpCode.SharpDevelop.Gui;
+using ICSharpCode.SharpDevelop.LanguageServices.Roslyn;
 using ICSharpCode.SharpDevelop.Project.Sdk;
 using ICSharpCode.SharpDevelop.Workbench;
 
@@ -27,21 +29,39 @@ namespace ICSharpCode.SharpDevelop.Project
 
 		/// <summary>
 		/// Whether <paramref name="fileName"/> is a file-based app: a .cs file starting with a <c>#!</c> line or with <c>#:</c>
-		/// directives, which only blank lines and <c>//</c> comments may precede. A plain .cs file with top-level statements is
-		/// not one; Roslyn's editor support draws the same line.
+		/// directives, which only blank lines and <c>//</c> comments may precede; or a plain .cs file that is a program
+		/// (top-level statements or a static Main) with no C# project in its folder or above. The C# service draws the same line.
 		/// </summary>
 		public static bool IsEntryPoint(string fileName)
 		{
 			if (string.IsNullOrEmpty(fileName) || !fileName.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) || !File.Exists(fileName))
 				return false;
 			try {
-				using var reader = new StreamReader(fileName, detectEncodingFromByteOrderMarks: true);
-				return StartsWithDirectives(ReadLines(reader));
+				using (var reader = new StreamReader(fileName, detectEncodingFromByteOrderMarks: true)) {
+					if (StartsWithDirectives(ReadLines(reader)))
+						return true;
+				}
+				// Most files belong to a project: looking for it is much cheaper than parsing a file of thousands of lines.
+				return !CSharpVBLanguageService.IsBelowCSharpProject(Path.GetFullPath(fileName)) && HasEntryPoint(fileName);
 			} catch (IOException) {
 				return false;
 			} catch (UnauthorizedAccessException) {
 				return false;
 			}
+		}
+
+		/// <summary>Menus ask again and again, so a file is parsed once for each time it was written.</summary>
+		static readonly ConcurrentDictionary<string, (DateTime Written, long Length, bool HasEntryPoint)> parsedFiles = new();
+
+		static bool HasEntryPoint(string fileName)
+		{
+			var info = new FileInfo(fileName);
+			var (written, length) = (info.LastWriteTimeUtc, info.Length);
+			if (parsedFiles.TryGetValue(info.FullName, out var parsed) && parsed.Written == written && parsed.Length == length)
+				return parsed.HasEntryPoint;
+			bool hasEntryPoint = CSharpVBLanguageService.HasEntryPoint(File.ReadAllText(fileName));
+			parsedFiles[info.FullName] = (written, length, hasEntryPoint);
+			return hasEntryPoint;
 		}
 
 		static IEnumerable<string> ReadLines(TextReader reader)

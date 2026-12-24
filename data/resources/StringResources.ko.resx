@@ -12457,6 +12457,12 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
     <value>파일 기반 앱 시작 설정</value>
   </data>
+  <data name="XML.MainMenu.DebugMenu.DebugFileBasedApp" xml:space="preserve">
+    <value>파일 기반 앱 디버그</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.RunFileBasedApp" xml:space="preserve">
+    <value>파일 기반 앱 실행</value>
+  </data>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile" xml:space="preserve">
     <value>파일 기반 앱 시작 프로필</value>
   </data>

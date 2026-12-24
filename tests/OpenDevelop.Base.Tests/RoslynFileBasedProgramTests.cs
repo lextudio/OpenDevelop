@@ -52,29 +52,46 @@ public class RoslynFileBasedProgramTests
     }
 
     [Fact]
-    public async Task TypingOrDeletingTheDirectiveMovesTheFileBetweenProjects()
+    public async Task TypingOrDeletingTheStatementsMovesTheFileBetweenProjects()
     {
         using var service = new CSharpVBLanguageService();
         var id = Loose("script.cs");
-        const string Code = "Console.WriteLine(DateTime.Now);\n";
+        const string Library = "class C { DateTime when; }\n";
 
-        // A plain loose file stays in the shared library project: top-level statements there are CS8805, as before.
-        Assert.Contains(await DiagnosticsAsync(service, id, Code), d => d.Id == "CS8805");
+        // A plain file of types stays in the shared library project, without implicit usings.
+        Assert.Contains(await DiagnosticsAsync(service, id, Library), d => d.Id == "CS0246");
 
-        var app = await DiagnosticsAsync(service, id, "#!/usr/bin/env dotnet\n" + Code);
-        Assert.False(app.Any(d => d.Severity == DiagnosticSeverity.Error), Describe(app));
+        foreach (string code in new[] { "Console.WriteLine(DateTime.Now);\n", "#!/usr/bin/env dotnet\n" + Library, "class P { static void Main() => Console.WriteLine(); }\n" }) {
+            var app = await DiagnosticsAsync(service, id, code);
+            Assert.DoesNotContain(app, d => d.Id is "CS8805" or "CS0246" or "CS0103");
+        }
 
-        Assert.Contains(await DiagnosticsAsync(service, id, Code), d => d.Id == "CS8805");
+        Assert.Contains(await DiagnosticsAsync(service, id, Library), d => d.Id == "CS0246");
     }
 
     [Fact]
-    public async Task ACommentOrCodeBeforeTheDirectiveIsNotAnApp()
+    public async Task APlainProgramBelowAProjectIsNotAnApp()
+    {
+        using var service = new CSharpVBLanguageService();
+        var id = Loose(Path.Combine("sub", "Program.cs"));
+        string root = Path.GetDirectoryName(Path.GetDirectoryName(id.FileName))!;
+        Directory.CreateDirectory(Path.GetDirectoryName(id.FileName)!);
+        try {
+            File.WriteAllText(Path.Combine(root, "tool.csproj"), "<Project />");
+            Assert.Contains(await DiagnosticsAsync(service, id, "Console.WriteLine();\n"), d => d.Id == "CS8805");
+        } finally {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    public async Task ADirectiveAfterCodeIsAnError()
     {
         using var service = new CSharpVBLanguageService();
         var diagnostics = await DiagnosticsAsync(service, Loose("late.cs"), "using System;\n#:property Nullable=enable\nConsole.WriteLine(1);\n");
 
-        // The SDK does not treat it as an app either: the directive after code is an error there too.
-        Assert.Contains(diagnostics, d => d.Id == "CS8805" || d.Id == "CS9298");
+        // Its statements make it an app, and the error says what is wrong with the directive.
+        Assert.Contains(diagnostics, d => d.Id == "CS9297");
     }
 
     /// <summary>

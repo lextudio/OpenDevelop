@@ -10,8 +10,10 @@ is compiled unless `#:include` adds others. References: <https://learn.microsoft
 
 ## What OpenDevelop does
 
-- **Folder workspace.** File > Open > Open Folder accepts a folder whose top level holds a file-based app (a `.cs` file
-  starting with `#!` or `#:` directives, after blank lines and `//` comments only) and no project or solution. A folder with
+- **What counts as an app** (`FileBasedApps.IsEntryPoint`, and `CSharpVBLanguageService.IsFileBasedProgram` for the editor): a `.cs`
+  file that starts with `#!` or `#:` directives, after blank lines and `//` comments only; or a plain `.cs` file with top-level
+  statements or a static `Main` when neither its folder nor one above holds a `.csproj` or `.shproj`, to which it would belong.
+- **Folder workspace.** File > Open > Open Folder accepts a folder whose top level holds a file-based app and no project or solution. A folder with
   a `*proj`, `.sln` or `.slnx` is opened as that project instead: `dotnet run app.cs` would run the project there. The first
   app is the file Workspace Trust is established for. A folder can be both a JavaScript/TypeScript folder and a folder of
   apps (`FolderWorkspace`).
@@ -26,6 +28,8 @@ is compiled unless `#:include` adds others. References: <https://learn.microsoft
   - Both use the SDK selected in Tools > Options > .NET SDK (or the startup SDK when nothing is selected) with
     `DotNetSdkService.GetEnvironmentVariablesFor`, never another SDK found on the machine, and both demand
     `TrustCapability.RunProgram`: `#:package` restores and `#:sdk` imports MSBuild logic.
+- **Context menu.** Run and Debug File-Based App in the editor's context menu do the same for the active app, also with a solution or
+  nothing open.
 - **Build menu.** With an app in the active editor, Build > Build File-Based App runs `dotnet build <app>` (Rebuild adds
   `--no-incremental`) into the Build output, with the same SDK and trust rules as F5 (`FileBasedAppRunner.TryBuild`); one
   app build runs at a time. The items show only for an app (context key `OpenDevelop.ActiveFileBasedApp`). The build's
@@ -56,11 +60,11 @@ is compiled unless `#:include` adds others. References: <https://learn.microsoft
   copy of the code, and keeps the app file; it refuses when `<name>/` exists, which the IDE checks first. It leaves
   `<name>.run.json` behind, so the IDE copies it to the project's `Properties/launchSettings.json` (its profile already
   has the project's name), then asks whether to open the project, which replaces the folder workspace.
-- **Editor analysis.** A loose `.cs` file that is an app (the same `#!`/`#:` rule, checked on the editor's text, in
+- **Editor analysis.** A loose `.cs` file that is an app (the same rule, checked on the editor's text, in
   `CSharpVBLanguageService.FileBasedPrograms.cs`) gets a Roslyn project of its own instead of joining the shared ad-hoc
   "OpenDevelop C#" library: an executable with the `FileBasedProgram` parser feature, nullable annotations and the SDK's
   implicit usings, holding the app alone. So the directives, top-level statements and `Console` are not errors
-  (they were CS9314, CS9298, CS8805 and CS0103). Typing or deleting the first directive moves the file between the two
+  (they were CS9314, CS9298, CS8805 and CS0103). Typing or deleting the first directive or statement moves the file between the two
   projects; when the document is removed (a project adopts the file, or the solution around it closes) its
   project goes too.
 - **References from the build.** Once the SDK has built the app (Build File-Based App or F5 here, or `dotnet build`/`dotnet run` anywhere), its

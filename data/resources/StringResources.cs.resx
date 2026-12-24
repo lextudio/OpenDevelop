@@ -12451,6 +12451,12 @@ Každý překlad bude označen k ověření.</value>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
     <value>Nastavení spuštění aplikace založené na souboru</value>
   </data>
+  <data name="XML.MainMenu.DebugMenu.DebugFileBasedApp" xml:space="preserve">
+    <value>Ladit aplikaci založenou na souboru</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.RunFileBasedApp" xml:space="preserve">
+    <value>Spustit aplikaci založenou na souboru</value>
+  </data>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile" xml:space="preserve">
     <value>Profil spuštění aplikace založené na souboru</value>
   </data>

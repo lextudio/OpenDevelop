@@ -12465,6 +12465,12 @@ Każde tłumaczenie zostanie oznaczone do sprawdzenia.</value>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
     <value>Ustawienia uruchamiania aplikacji opartej na pliku</value>
   </data>
+  <data name="XML.MainMenu.DebugMenu.DebugFileBasedApp" xml:space="preserve">
+    <value>Debuguj aplikację opartą na pliku</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.RunFileBasedApp" xml:space="preserve">
+    <value>Uruchom aplikację opartą na pliku</value>
+  </data>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile" xml:space="preserve">
     <value>Profil uruchamiania aplikacji opartej na pliku</value>
   </data>

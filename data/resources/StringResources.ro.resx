@@ -3835,6 +3835,12 @@ Eroare la pornire:
   <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
     <value>Setări de lansare ale aplicației bazate pe fișier</value>
   </data>
+  <data name="XML.MainMenu.DebugMenu.DebugFileBasedApp" xml:space="preserve">
+    <value>Depanează aplicația bazată pe fișier</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.RunFileBasedApp" xml:space="preserve">
+    <value>Rulează aplicația bazată pe fișier</value>
+  </data>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile" xml:space="preserve">
     <value>Profil de lansare al aplicației bazate pe fișier</value>
   </data>

@@ -12442,6 +12442,12 @@ Todas as traduções são marcadas como a confirmar.</value>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchSettings" xml:space="preserve">
     <value>Configurações de Inicialização do Aplicativo Baseado em Arquivo</value>
   </data>
+  <data name="XML.MainMenu.DebugMenu.DebugFileBasedApp" xml:space="preserve">
+    <value>Depurar Aplicativo Baseado em Arquivo</value>
+  </data>
+  <data name="XML.MainMenu.DebugMenu.RunFileBasedApp" xml:space="preserve">
+    <value>Executar Aplicativo Baseado em Arquivo</value>
+  </data>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppLaunchProfile" xml:space="preserve">
     <value>Perfil de Inicialização do Aplicativo Baseado em Arquivo</value>
   </data>

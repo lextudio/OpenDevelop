@@ -369,6 +369,43 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 	}
 
 	/// <summary>
+	/// Run File-Based App in the editor's context menu: Ctrl+F5 for the app in the active editor, also when a solution or nothing
+	/// is open.
+	/// </summary>
+	[Contribution]
+	public class RunFileBasedApp : MainThreadCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.DebugMenu.RunFileBasedApp}") {
+			Placements = [CommandPlacement.KnownPlacements.EditorContextMenu.WithPriority(898).WithVisibleWhen(ShellExtension.FileBasedAppActive)],
+			ItemId = "Run file-based app",
+			Icon = "Icons.16x16.RunProgramIcon",
+			EnabledWhen = ShellExtension.FileBasedAppActive,
+		};
+
+		protected override void Run(IClientContext context)
+		{
+			string file = ICSharpCode.SharpDevelop.Extensibility.ShellContextKey.ActiveFileBasedAppFile();
+			if (file != null)
+				Start(file);
+		}
+
+		protected virtual void Start(string file) => FileBasedAppRunner.TryRun(file);
+	}
+
+	/// <summary>Debug File-Based App in the editor's context menu: F5 for the app in the active editor, as <see cref="RunFileBasedApp"/>.</summary>
+	[Contribution]
+	public sealed class DebugFileBasedApp : RunFileBasedApp
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.DebugMenu.DebugFileBasedApp}") {
+			Placements = [CommandPlacement.KnownPlacements.EditorContextMenu.WithPriority(899).WithVisibleWhen(ShellExtension.FileBasedAppActive)],
+			ItemId = "Debug file-based app",
+			EnabledWhen = ShellExtension.FileBasedAppActive & ShellExtension.NotBuilding & ShellExtension.NoDebugSession,
+		};
+
+		protected override void Start(string file) => FileBasedAppRunner.TryDebug(file);
+	}
+
+	/// <summary>
 	/// Debug > File-Based App Launch Settings: opens <c>&lt;name&gt;.run.json</c>, which gives the app in the active editor its
 	/// command line arguments and environment variables for F5 and Ctrl+F5, like a project's Debug properties.
 	/// </summary>
