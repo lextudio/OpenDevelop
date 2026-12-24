@@ -12583,6 +12583,9 @@ Elke vertaling wordt gemarkeerd als te controleren.</value>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppNoLaunchProfiles" xml:space="preserve">
     <value>(Geen startprofielen)</value>
   </data>
+  <data name="ProjectBrowser.Assemblies" xml:space="preserve">
+    <value>Assembly's</value>
+  </data>
   <data name="ProjectBrowser.FolderView" xml:space="preserve">
     <value>Mapweergave</value>
   </data>

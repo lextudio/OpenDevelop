@@ -245,9 +245,10 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		/// </summary>
 		static void RunExtensionStartup()
 		{
-			if (ShellProduct.SupportsProjects)
-				StartProjectSupport();
-			else if (ShellProduct.SupportsFolders)
+			// C# is built in: its service is up before any extension starts, so they find .cs served.
+			if (ShellProduct.SupportsDecompiledProjects)
+				StartCSharpSupport();
+			if (ShellProduct.SupportsFolders)
 				projectFilesMonitor ??= new ICSharpCode.SharpDevelop.Project.ProjectFilesMonitor();
 			foreach (ICommand command in AddInTree.BuildItems<ICommand>("/OpenDevelop/Extensibility/Startup", null, false)) {
 				try {
@@ -258,12 +259,10 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			}
 		}
 
-		static void StartProjectSupport()
+		static void StartCSharpSupport()
 		{
-			// C# is built in: its service is up before any extension starts, so they find .cs served.
 			try {
 				csharpLanguageService ??= StartCSharpLanguageService();
-				projectFilesMonitor ??= new ICSharpCode.SharpDevelop.Project.ProjectFilesMonitor();
 			} catch (Exception ex) {
 				SD.MessageService.ShowException(ex);
 			}

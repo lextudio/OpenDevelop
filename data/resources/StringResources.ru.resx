@@ -12580,6 +12580,9 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="XML.MainMenu.DebugMenu.FileBasedAppNoLaunchProfiles" xml:space="preserve">
     <value>(Нет профилей запуска)</value>
   </data>
+  <data name="ProjectBrowser.Assemblies" xml:space="preserve">
+    <value>Сборки</value>
+  </data>
   <data name="ProjectBrowser.FolderView" xml:space="preserve">
     <value>Представление папки</value>
   </data>

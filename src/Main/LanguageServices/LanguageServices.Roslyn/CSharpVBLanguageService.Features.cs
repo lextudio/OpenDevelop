@@ -24,13 +24,14 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 	{
 		// Only where Roslyn itself would open a list: GetCompletionsAsync passes the character on, and Roslyn decides. Not '(':
 		// Roslyn's answer there is everything in scope, whose first item the ')' typed next would insert.
-		public static IReadOnlyCollection<char> CompletionTriggers { get; } = new[] { '.', ' ', '#', '<', '>', '[', ':', '"', '=' };
-		public static IReadOnlyCollection<char> SignatureTriggers { get; } = new[] { '(', ',', '[' };
-		public static IReadOnlyCollection<char> FormattingTriggers { get; } = new[] { ';', '}' };
+		// Constants, so that the client of the host process reads them without loading Roslyn.
+		public const string CompletionTriggers = ". #<>[:\"=";
+		public const string SignatureTriggers = "(,[";
+		public const string FormattingTriggers = ";}";
 
-		public IReadOnlyCollection<char> CompletionTriggerCharacters => CompletionTriggers;
-		public IReadOnlyCollection<char> SignatureTriggerCharacters => SignatureTriggers;
-		public IReadOnlyCollection<char> FormattingTriggerCharacters => FormattingTriggers;
+		public IReadOnlyCollection<char> CompletionTriggerCharacters { get; } = CompletionTriggers.ToCharArray();
+		public IReadOnlyCollection<char> SignatureTriggerCharacters { get; } = SignatureTriggers.ToCharArray();
+		public IReadOnlyCollection<char> FormattingTriggerCharacters { get; } = FormattingTriggers.ToCharArray();
 
 		#region Completion
 		// The lists handed out last, so that an item can be completed with the document it was computed for. One is enough for an

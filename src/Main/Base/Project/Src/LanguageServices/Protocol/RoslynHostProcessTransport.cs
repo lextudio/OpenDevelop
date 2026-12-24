@@ -50,6 +50,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 
 		protected override string GetChildDllPath() => hostDllPath;
 
+		/// <summary>A Keystone Shell product brings its own .NET, and the machine may have none.</summary>
+		protected override string? DotnetHostPath => ICSharpCode.Core.ShellProduct.Current == null ? null : global::OpenDevelop.Extensibility.Remoting.ExtensionProcessHost.DotnetOfRunningRuntime();
+
 		/// <summary>
 		/// The host next to the running IDE. Returns null when it was not deployed (the starter decides that), which callers
 		/// must treat as "stay in-process" rather than as an error: an IDE whose language features

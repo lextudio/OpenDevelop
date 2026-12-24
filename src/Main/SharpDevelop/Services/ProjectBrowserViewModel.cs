@@ -131,7 +131,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     public Visibility ProjectsVisibility => ShellProduct.SupportsProjects ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>A product starts with an empty tree, which offers to open a folder; the IDE has its start page for that.</summary>
-    public Visibility OpenFolderVisibility => ShellProduct.SupportsProjects || isFolderView ? Visibility.Collapsed : Visibility.Visible;
+    public Visibility OpenFolderVisibility => ShellProduct.SupportsProjects || !ShellProduct.SupportsFolders || isFolderView ? Visibility.Collapsed : Visibility.Visible;
 
     public ICommand OpenFolderCommand { get; } = new DelegateCommand(OpenFolderWorkspace.ChooseAndOpen);
     
@@ -573,9 +573,9 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     private void UpdateView(bool folderView)
     {
         IsFolderView = folderView;
-        // A Keystone Shell product has folders only.
+        // A Keystone Shell product has folders, or assemblies, but no solutions.
         if (!ShellProduct.SupportsProjects) {
-            Title = ResourceService.GetString("ProjectBrowser.FolderView");
+            Title = ResourceService.GetString(ShellProduct.SupportsFolders ? "ProjectBrowser.FolderView" : "ProjectBrowser.Assemblies");
             CommandManager.InvalidateRequerySuggested();
             return;
         }

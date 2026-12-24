@@ -12587,6 +12587,9 @@ Varje översättning markeras med att den behöver granskas.</value>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppNoLaunchProfiles" xml:space="preserve">
     <value>(Inga startprofiler)</value>
   </data>
+  <data name="ProjectBrowser.Assemblies" xml:space="preserve">
+    <value>Sammansättningar</value>
+  </data>
   <data name="ProjectBrowser.FolderView" xml:space="preserve">
     <value>Mappvy</value>
   </data>

@@ -13,8 +13,8 @@ Status: **standard, draft 2 (2026-12-21), partly implemented**; "Keystone Shell"
 
 A Keystone Shell product is the OpenDevelop host with its own name, its own icon and only the parts it needs, running one or more
 Keystone extensions. It is what the Visual Studio isolated shell was to Visual Studio. The first product is OpenWharf, the container app: the
-same `ContainerManager` add-in that the IDE loads, for people who do not use the IDE. The second is OpenDecompile, the ILSpy
-add-in on its own, with ILSpy's own menus; its product folder is `src/AddIns/DisplayBindings/ILSpyAddIn/product`. The third is
+same `ContainerManager` add-in that the IDE loads, for people who do not use the IDE. The second is OpenDecompile, which opens
+assemblies as projects to read; its product folder is `src/AddIns/DisplayBindings/AssemblyProjects/product`. The third is
 OpenProbe, the Profiler add-in on its own (`../opendevelop-addins/Profiler/product`): it starts a program, or attaches to a running
 one, to record it, and opens captures and dumps.
 
@@ -96,7 +96,7 @@ A `layout.xml` beside it is the first window layout, in the format of `data/layo
 | `folders` | Open Folder, the Folder View and Workspace Trust. Needs the part `editor` | `folder` |
 | `projects` | Solutions, the Projects pad, Build, NuGet | `solution` |
 | `debugger` | Debug menu, breakpoints, debugger pads | `folder` |
-| `decompiler` | The ILSpy add-in: assembly tree, Search and Analyze, decompiled code in the editor, and ILSpy's own File, View and Window menu items. Needs the part `editor` | |
+| `decompiler` | Assemblies and NuGet packages open as projects to read: the tree shows them, the editor their C# code, and the C# language service answers Go To Definition and Find References. Needs the part `editor` | |
 
 A menu with no items is not shown. An extension's own menu items appear whenever the menu's top level exists, and a top-level
 menu of the host (such as Analysis) shows in a product whose extension puts items in it.
@@ -170,9 +170,9 @@ A product conforms when these pass on each platform it ships. The SDK provides t
   needs no Roslyn, MSBuild or NuGet as long as no startup path touches them. Two rules keep it so: a startup service that needs
   them goes into a method of its own behind `SupportsProjects`, and a scan of all types of an assembly tolerates
   `ReflectionTypeLoadException`. Windows Forms works the same way (`WindowsFormsStartup`): a product has none.
-- ILSpy's main menu commands are MEF exports (`MainMenuCommand`); `IlSpyMainMenus` lists them through three dynamic command
-  anchors in File, View and Window, and only when the part `decompiler` is on, so the IDE's menus do not change. The product starts
-  in the ILSpy layout, and its own first layout has only the documents.
+- The part `decompiler` is `src/AddIns/DisplayBindings/AssemblyProjects`. The host adds what that add-in uses in the IDE, too: the
+  Projects pad (titled Assemblies when the product has no folders) and the C# language service, whose Roslyn runs in the process
+  `RoslynHost/`, on the product's .NET. The host process itself still never loads Roslyn (`SupportsDecompiledProjects`).
 - The packing script copies the assemblies reachable from the entry points, and stops at that excluded list.
 - The executable looks for a private .NET first (`AppHostRelativeDotNet`). The extension process runs on the same one.
 
@@ -185,8 +185,8 @@ pwsh build/pack-shell-product.ps1 -HostRoot <host> -Product ../opendevelop-addin
 ```
 
 OpenProbe is packed the same way, with `-Product ../opendevelop-addins/Profiler/product -Extension
-../opendevelop-addins/Profiler/src/AddIn/bin/Release`. OpenDecompile has no `-Extension`: `-Product src/AddIns/DisplayBindings/ILSpyAddIn/product`. The part `decompiler` copies the
-decompiler add-in and keeps the assemblies it needs (ICSharpCode.Decompiler, ILSpyX, Humanizer, Mono.Cecil, NuGet.Frameworks).
+../opendevelop-addins/Profiler/src/AddIn/bin/Release`. OpenDecompile has no `-Extension`: `-Product src/AddIns/DisplayBindings/AssemblyProjects/product`. The part `decompiler` copies the
+add-in, ICSharpCode.Decompiler and `RoslynHost/`. Build `AssemblyProjects.csproj` first.
 
 ## Size
 
@@ -198,7 +198,7 @@ OpenWharf, OpenDecompile and OpenProbe on macOS arm64. "Compressed" is `xz -6` o
 | The same, trimmed by hand to the two add-ins | 445 MB | 124 MB | not included |
 | **Keystone Shell product**, parts `terminal`, `options`, `themes` | **180 MB** | **47 MB** (DMG 58 MB) | included |
 | **The same with `editor` and `folders`** | **191 MB** | **49 MB** | included |
-| **OpenDecompile**, parts `decompiler`, `editor`, `options`, `themes` | **199 MB** | **51 MB** | included |
+| **OpenDecompile**, parts `decompiler`, `editor`, `options`, `themes` (52 MB of it is `RoslynHost/`) | **239 MB** | **61 MB** | included |
 | **OpenProbe**, parts `options`, `themes` and the Profiler (TraceEvent, ClrMD) | **180 MB** | **48 MB** | included |
 | A separate WPF app around the same view (prototype, since removed) | 168 MB | 42 MB | included |
 

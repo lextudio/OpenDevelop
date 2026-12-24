@@ -12546,6 +12546,9 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="XML.MainMenu.DebugMenu.FileBasedAppNoLaunchProfiles" xml:space="preserve">
     <value>(无启动配置文件)</value>
   </data>
+  <data name="ProjectBrowser.Assemblies" xml:space="preserve">
+    <value>程序集</value>
+  </data>
   <data name="ProjectBrowser.FolderView" xml:space="preserve">
     <value>文件夹视图</value>
   </data>

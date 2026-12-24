@@ -345,9 +345,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
         public Task<string?> GetContainingTypeNameAsync(DocumentId id, int offset, CancellationToken token) => Query(id, () => Protocol.RoslynContainingTypeAsync(Document(id), offset, token));
 
         #region ILanguageServerFeatures
-        public IReadOnlyCollection<char> CompletionTriggerCharacters => Roslyn.CSharpVBLanguageService.CompletionTriggers;
-        public IReadOnlyCollection<char> SignatureTriggerCharacters => Roslyn.CSharpVBLanguageService.SignatureTriggers;
-        public IReadOnlyCollection<char> FormattingTriggerCharacters => Roslyn.CSharpVBLanguageService.FormattingTriggers;
+        public IReadOnlyCollection<char> CompletionTriggerCharacters { get; } = Roslyn.CSharpVBLanguageService.CompletionTriggers.ToCharArray();
+        public IReadOnlyCollection<char> SignatureTriggerCharacters { get; } = Roslyn.CSharpVBLanguageService.SignatureTriggers.ToCharArray();
+        public IReadOnlyCollection<char> FormattingTriggerCharacters { get; } = Roslyn.CSharpVBLanguageService.FormattingTriggers.ToCharArray();
 
         public Task<CompletionResult> GetCompletionsAsync(DocumentId id, int offset, char typedCharacter, CancellationToken token) => Query(id, () => Protocol.TextDocumentCompletionAsync(Document(id), offset, token, typedCharacter));
         public async Task<CompletionItem> ResolveCompletionAsync(CompletionItem item, CancellationToken token) =>

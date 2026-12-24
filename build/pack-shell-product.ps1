@@ -66,10 +66,9 @@ if ($Bundle) {
 }
 
 # Only solutions need these. The host never loads them when it runs as a product. The decompiler and what it uses come with
-# the part "decompiler".
-# (ILSpy reads Windows PDBs with Mono.Cecil and target frameworks with NuGet.Frameworks).
-$decompiler = if ($parts -contains 'decompiler') { 'NuGet\.(?!(Versioning|Frameworks)$)|' } else { 'NuGet\.(?!Versioning$)|ICSharpCode\.Decompiler|ICSharpCode\.ILSpyX|Humanizer|Mono\.Cecil|' }
-$excluded = '^(Microsoft\.CodeAnalysis|Microsoft\.Build|Microsoft\.TemplateEngine|' + $decompiler +
+# the part "decompiler"; its Roslyn runs in a process of its own, from RoslynHost/.
+$decompiler = if ($parts -contains 'decompiler') { '' } else { 'ICSharpCode\.Decompiler|' }
+$excluded = '^(Microsoft\.CodeAnalysis|Microsoft\.Build|Microsoft\.TemplateEngine|NuGet\.(?!Versioning$)|ICSharpCode\.ILSpyX|Humanizer|Mono\.Cecil|' + $decompiler +
 	'ICSharpCode\.LanguageServices\.Roslyn|Microsoft\.DiaSymReader|Microsoft\.VisualStudio\.Composition|System\.Windows\.Forms(\.|$)|LibreWinForms|OpenAvalon\.WinForms$|ICSharpCode\.Core\.WinForms$|SkiaSharp$)'
 
 function Get-References([string] $file) {
@@ -134,7 +133,10 @@ if ($parts -contains 'editor') {
 	Copy-AddIn (Join-Path $applicationRoot 'AddIns/DisplayBindings/AvalonEdit') 'AddIns/AvalonEdit'
 	Copy-AddIn (Join-Path $applicationRoot 'AddIns/Misc/SearchAndReplace') 'AddIns/SearchAndReplace'
 }
-if ($parts -contains 'decompiler') { Copy-AddIn (Join-Path $applicationRoot 'AddIns/DisplayBindings/Decompiler') 'AddIns/Decompiler' }
+if ($parts -contains 'decompiler') {
+	# Not in AddIns/ before it replaces the ILSpy add-in.
+	Copy-AddIn (Join-Path (Split-Path $PSScriptRoot) 'artifacts/assembly-projects') 'AddIns/AssemblyProjects'
+}
 $listed = [Collections.Generic.HashSet[string]]::new([string[]] @($definition['extensions'] | Where-Object { $_ }))
 foreach ($folder in $Extension) {
 	$manifest = @(Get-ChildItem $folder -Filter *.addin -File)
@@ -189,6 +191,16 @@ Get-ChildItem (Join-Path $HostRoot 'ExtensibilityHost') -File | Where-Object Ext
 		New-Item (Join-Path $Output 'ExtensibilityHost') -ItemType Directory -Force | Out-Null
 		New-Item (Join-Path $Output "ExtensibilityHost/$($_.Name)") -ItemType SymbolicLink -Target "../$($_.Name)" | Out-Null
 	} else { Copy-Into $_.FullName "ExtensibilityHost/$($_.Name)" }
+}
+if ($parts -contains 'decompiler') {
+	# The C# language service of the decompiled code. Visual Basic and the refactorings of Roslynator have nothing to do there,
+	# but the host process loads the former by reference.
+	$roslyn = Join-Path $HostRoot 'RoslynHost'
+	foreach ($file in Get-ChildItem $roslyn -Recurse -File) {
+		$path = [IO.Path]::GetRelativePath($roslyn, $file.FullName).Replace('\', '/')
+		if ($file.Extension -in '.pdb', '.xml' -or $path -match $foreign -or $path -match '^Roslynator/') { continue }
+		Copy-Into $file.FullName "RoslynHost/$path"
+	}
 }
 $data = Join-Path $applicationRoot 'data'
 foreach ($file in Get-ChildItem $data -Recurse -File) {

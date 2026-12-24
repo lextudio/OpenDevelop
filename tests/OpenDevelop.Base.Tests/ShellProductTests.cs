@@ -190,8 +190,15 @@ public class ShellProductTests
 		ShellProduct decompiler = ShellProduct.Parse(json, "/app");
 
 		Assert.Empty(decompiler.Extensions);
-		Assert.True(decompiler.Loads(AddInNamed("ICSharpCode.ILSpyAddIn")));
-		Assert.False(Product(""", "parts": [ "editor" ]""").Loads(AddInNamed("ICSharpCode.ILSpyAddIn")));
+		Assert.True(decompiler.Loads(AddInNamed("OpenDevelop.AssemblyProjects")));
+		Assert.False(Product(""", "parts": [ "editor" ]""").Loads(AddInNamed("OpenDevelop.AssemblyProjects")));
+		// The host shows the assemblies in its tree and navigates in their code; nothing builds or renames them.
+		AddIn host = AddInNamed("SharpDevelop");
+		Assert.True(decompiler.Shows(host, "/SharpDevelop/Workbench/Pads", "ProjectBrowser"));
+		Assert.True(decompiler.Shows(host, Menu + "/Search", "GotoDefinition"));
+		Assert.True(decompiler.Shows(host, Menu + "/Search", "FindReferences"));
+		Assert.False(decompiler.Shows(host, Menu + "/Search", "Rename"));
+		Assert.False(decompiler.Shows(host, Menu + "/File/Open", "FolderWorkspace"));
 		// Without the decompiler, a product still needs an extension.
 		Assert.Throws<InvalidDataException>(() => ShellProduct.Parse(json.Replace(", \"decompiler\"", ""), "/app"));
 	}

@@ -3946,6 +3946,9 @@ Eroare la pornire:
   <data name="XML.MainMenu.DebugMenu.FileBasedAppNoLaunchProfiles" xml:space="preserve">
     <value>(Niciun profil de lansare)</value>
   </data>
+  <data name="ProjectBrowser.Assemblies" xml:space="preserve">
+    <value>Ansambluri</value>
+  </data>
   <data name="ProjectBrowser.FolderView" xml:space="preserve">
     <value>Vizualizare folder</value>
   </data>

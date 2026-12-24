@@ -12583,6 +12583,9 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppNoLaunchProfiles" xml:space="preserve">
     <value>(시작 프로필 없음)</value>
   </data>
+  <data name="ProjectBrowser.Assemblies" xml:space="preserve">
+    <value>어셈블리</value>
+  </data>
   <data name="ProjectBrowser.FolderView" xml:space="preserve">
     <value>폴더 보기</value>
   </data>

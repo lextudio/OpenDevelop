@@ -9468,6 +9468,9 @@ Press Esc to cancel this operation.</value>
   <data name="ProjectBrowser.PadTitle" xml:space="preserve">
     <value>Projects</value>
   </data>
+  <data name="ProjectBrowser.Assemblies" xml:space="preserve">
+    <value>Assemblies</value>
+  </data>
   <data name="ProjectBrowser.FolderView" xml:space="preserve">
     <value>Folder View</value>
   </data>

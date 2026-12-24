@@ -12590,6 +12590,9 @@ Minden fordítás ellenőrizendő jelölést kap.</value>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppNoLaunchProfiles" xml:space="preserve">
     <value>(Nincsenek indítási profilok)</value>
   </data>
+  <data name="ProjectBrowser.Assemblies" xml:space="preserve">
+    <value>Szerelvények</value>
+  </data>
   <data name="ProjectBrowser.FolderView" xml:space="preserve">
     <value>Mappanézet</value>
   </data>

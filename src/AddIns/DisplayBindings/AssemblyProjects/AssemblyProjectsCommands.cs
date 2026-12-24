@@ -20,10 +20,10 @@ namespace OpenDevelop.AssemblyProjects
 
 		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		{
-			string? path = await Extensibility.Shell().ShowOpenFileDialogAsync(new FileDialogOptions {
+			var paths = await Extensibility.Shell().ShowOpenMultipleFilesDialogAsync(new FileDialogOptions {
 				Filters = new DialogFilters(new DialogFilter(".NET assemblies and NuGet packages", ".dll", ".exe", ".winmd", NuGetPackage.Extension), new DialogFilter("All files", "*")),
 			}, cancellationToken);
-			if (path != null)
+			foreach (string path in paths ?? [])
 				await Extensibility.Documents().OpenDocumentAsync(path, cancellationToken);
 		}
 	}

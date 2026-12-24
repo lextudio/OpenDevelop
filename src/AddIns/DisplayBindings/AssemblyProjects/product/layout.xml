@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The first layout of OpenDecompile: the tree of assemblies and the documents. -->
+<LayoutRoot OpenDevelopLayoutSchemaVersion="1">
+  <RootPanel Orientation="Horizontal">
+    <LayoutAnchorablePane DockWidth="280" Name="LeftPane">
+      <LayoutAnchorable Title="Assemblies" ContentId="ProjectBrowser" IsSelected="true" AutoHideMinWidth="100" AutoHideMinHeight="100" />
+    </LayoutAnchorablePane>
+    <LayoutDocumentPane />
+  </RootPanel>
+  <TopSide />
+  <RightSide />
+  <BottomSide />
+  <LeftSide />
+  <FloatingWindows />
+  <Hidden />
+</LayoutRoot>

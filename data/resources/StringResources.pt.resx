@@ -12586,6 +12586,9 @@ Todas as traduções ficam marcadas como por confirmar.</value>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppNoLaunchProfiles" xml:space="preserve">
     <value>(Nenhum perfil de arranque)</value>
   </data>
+  <data name="ProjectBrowser.Assemblies" xml:space="preserve">
+    <value>Assemblies</value>
+  </data>
   <data name="ProjectBrowser.FolderView" xml:space="preserve">
     <value>Vista de pasta</value>
   </data>

@@ -12591,6 +12591,9 @@ Każde tłumaczenie zostanie oznaczone do sprawdzenia.</value>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppNoLaunchProfiles" xml:space="preserve">
     <value>(Brak profili uruchamiania)</value>
   </data>
+  <data name="ProjectBrowser.Assemblies" xml:space="preserve">
+    <value>Zestawy</value>
+  </data>
   <data name="ProjectBrowser.FolderView" xml:space="preserve">
     <value>Widok folderu</value>
   </data>

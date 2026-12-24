@@ -46,6 +46,9 @@ namespace ICSharpCode.Core
 		/// <summary>Whether a folder can be opened: in OpenDevelop, and in a product with the part "folders".</summary>
 		public static bool SupportsFolders => Current == null || Current.HasPart("folders");
 
+		/// <summary>Whether assemblies open as projects to read, with the C# language service but no solution: in OpenDevelop, and in a product with the part "decompiler".</summary>
+		public static bool SupportsDecompiledProjects => Current == null || Current.HasPart("decompiler");
+
 		public string Id { get; private set; }
 		public string Name { get; private set; }
 		public string Version { get; private set; }
@@ -217,8 +220,13 @@ namespace ICSharpCode.Core
 				"/SharpDevelop/Pads/CompilerMessageView/",
 			},
 			["terminal"] = Array.Empty<string>(),
-			// The decompiler's own add-in brings its menus, panes and toolbar.
-			["decompiler"] = Array.Empty<string>(),
+			// The add-in brings its own commands. The host shows the assemblies in its tree and navigates in their code.
+			["decompiler"] = new[] {
+				"/SharpDevelop/Workbench/Pads/ProjectBrowser",
+				Menu + "/Search", Menu + "/Search/GotoDefinition", Menu + "/Search/GotoImplementation", Menu + "/Search/GotoTypeDefinition",
+				Menu + "/Search/FindReferences", Menu + "/Search/FindCallers", Menu + "/Search/FindCallees",
+				"/SharpDevelop/EntityContextMenu/GotoDefinition", "/SharpDevelop/EntityContextMenu/FindReferences",
+			},
 			["editor"] = new[] {
 				Menu + "/File/New", Menu + "/File/New/NewFile", Menu + "/File/Open", Menu + "/File/Open/OpenFile",
 				Menu + "/File/Close", Menu + "/File/Close/CloseFile",
@@ -280,7 +288,7 @@ namespace ICSharpCode.Core
 		public static string[] AddInsOf(string part) => part switch {
 			"terminal" => new[] { "OpenDevelop.Terminal" },
 			"editor" => new[] { "ICSharpCode.AvalonEdit", "ICSharpCode.SearchAndReplace" },
-			"decompiler" => new[] { "ICSharpCode.ILSpyAddIn" },
+			"decompiler" => new[] { "OpenDevelop.AssemblyProjects" },
 			_ => Array.Empty<string>()
 		};
 

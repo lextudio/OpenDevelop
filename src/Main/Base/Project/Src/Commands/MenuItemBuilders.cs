@@ -217,9 +217,9 @@ namespace ICSharpCode.SharpDevelop.Commands
 
 		protected abstract string Category { get; }
 
-		// The tree of a Keystone Shell product shows folders and no projects.
+		// The tree of a Keystone Shell product shows folders or assemblies, and no solution.
 		static string TitleOf(PadDescriptor pad)
-			=> !ShellProduct.SupportsProjects && pad.Id == "ProjectBrowser" ? StringParser.Parse("${res:ProjectBrowser.FolderView}") : pad.Title;
+			=> !ShellProduct.SupportsProjects && pad.Id == "ProjectBrowser" ? StringParser.Parse(ShellProduct.SupportsFolders ? "${res:ProjectBrowser.FolderView}" : "${res:ProjectBrowser.Assemblies}") : pad.Title;
 
 		protected override IReadOnlyList<DynamicMenuItem> CreateMenuItems(IClientContext context)
 			=> SD.Workbench.PadContentCollection.Where(pad => pad.Category == Category)

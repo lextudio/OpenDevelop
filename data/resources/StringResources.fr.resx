@@ -12570,6 +12570,9 @@ Chaque traduction est marquée comme étant à vérifier.</value>
   <data name="XML.MainMenu.DebugMenu.FileBasedAppNoLaunchProfiles" xml:space="preserve">
     <value>(Aucun profil de lancement)</value>
   </data>
+  <data name="ProjectBrowser.Assemblies" xml:space="preserve">
+    <value>Assemblys</value>
+  </data>
   <data name="ProjectBrowser.FolderView" xml:space="preserve">
     <value>Vue Dossier</value>
   </data>
