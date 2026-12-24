@@ -1,10 +1,13 @@
-// A headless Chrome or Edge with a profile of its own, driven over the DevTools protocol. Needs nothing but Node.
+// A Chrome, Edge or Ardia with a profile of its own, driven over the DevTools protocol. Needs nothing but Node. Ardia always has a
+// window, the others if BROWSER_VISIBLE is set.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
 const usualPlaces = [
+	'/Applications/Ardia.app/Contents/MacOS/Ardia',
 	'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
 	'/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
 	'/usr/bin/google-chrome', '/usr/bin/microsoft-edge', '/usr/bin/chromium',
@@ -14,6 +17,9 @@ const usualPlaces = [
 
 const keyCodes = { Backspace: 8, Tab: 9, Enter: 13, Pause: 19, Escape: 27, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, F1: 112, F5: 116, F10: 121 };
 const modifiers = { Alt: 1, Ctrl: 2, Meta: 4, Shift: 8 };
+
+/** A window that something covers would otherwise draw nothing and slow its timers. */
+const evenWhenCovered = ['--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'];
 
 export const sleep = milliseconds => new Promise(done => setTimeout(done, milliseconds));
 
@@ -30,6 +36,15 @@ export async function until(what, ask, seconds = 30) {
 	}
 }
 
+function freePort() {
+	return new Promise((done, fail) => {
+		const server = createServer().once('error', fail).listen(0, '127.0.0.1', () => {
+			const { port } = server.address();
+			server.close(() => done(port));
+		});
+	});
+}
+
 export class Browser {
 	/** What the page and .NET wrote to the console. */
 	lines = [];
@@ -39,14 +54,20 @@ export class Browser {
 	static async start() {
 		const program = process.env.BROWSER_PATH ?? usualPlaces.find(existsSync);
 		if (!program)
-			throw new Error('No Chrome or Edge found. Set BROWSER_PATH to the program.');
-		const browser = new Browser();
+			throw new Error('No Chrome, Edge or Ardia found. Set BROWSER_PATH to the program.');
+		const browser = new Browser(), isArdia = basename(program) === 'Ardia', visible = isArdia || !!process.env.BROWSER_VISIBLE;
 		browser.profile = mkdtempSync(join(tmpdir(), 'opendevelop-browser-'));
-		browser.process = spawn(program, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${browser.profile}`, '--no-first-run',
-			'--enable-gpu', ...(process.env.BROWSER_ARGUMENTS?.split(' ') ?? []), ...(process.platform === 'darwin' ? ['--use-angle=metal'] : []), '--window-size=1280,860', 'about:blank'], { stdio: 'ignore' });
+		const options = [...(process.platform === 'darwin' ? ['--use-angle=metal'] : []), '--enable-gpu', ...(process.env.BROWSER_ARGUMENTS?.split(' ') ?? [])];
+		if (isArdia) { // For who wants to watch: with --background it would show no window.
+			browser.port = await freePort();
+			options.push(`--remote-debugging-port=${browser.port}`, `--data-dir=${browser.profile}`, '--no-onboarding', '--no-ipc', ...evenWhenCovered);
+		} else
+			options.push('--remote-debugging-port=0', `--user-data-dir=${browser.profile}`, '--no-first-run',
+				...(visible ? ['--window-size=1500,950', ...evenWhenCovered] : ['--headless=new', '--window-size=1280,860']));
+		browser.process = spawn(program, [...options, 'about:blank'], { stdio: 'ignore' });
 		browser.exited = new Promise(done => browser.process.on('exit', done).on('error', done)); // 'error': it did not start.
 		try {
-			await browser.#connect();
+			await browser.#connect(visible);
 		} catch (e) {
 			await browser.stop();
 			throw e;
@@ -54,18 +75,22 @@ export class Browser {
 		return browser;
 	}
 
-	async #connect() {
+	async #connect(visible) {
 		const portFile = join(this.profile, 'DevToolsActivePort');
-		const port = await until('the browser starts', () => existsSync(portFile) && readFileSync(portFile, 'utf8').split('\n')[0]);
+		const port = this.port ?? await until('the browser starts', () => existsSync(portFile) && readFileSync(portFile, 'utf8').split('\n')[0]);
 		const page = await until('the browser has a page', async () => {
-			const list = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
-			return list.find(target => target.type === 'page');
+			const list = await fetch(`http://127.0.0.1:${port}/json`).then(response => response.json()).catch(() => null); // Not listening yet.
+			return list?.find(target => target.type === 'page' && target.url === 'about:blank'); // Some browsers open pages of their own.
 		});
 		this.socket = new WebSocket(page.webSocketDebuggerUrl);
 		await new Promise((done, fail) => { this.socket.onopen = done; this.socket.onerror = fail; });
 		this.socket.onmessage = event => this.#receive(JSON.parse(event.data));
 		await this.call('Page.enable');
 		await this.call('Runtime.enable');
+		if (visible) { // The size that the page has without a window, and the focus also while the user works elsewhere.
+			await this.call('Emulation.setDeviceMetricsOverride', { width: 1280, height: 717, deviceScaleFactor: 0, mobile: false });
+			await this.call('Emulation.setFocusEmulationEnabled', { enabled: true });
+		}
 	}
 
 	#receive(message) {
