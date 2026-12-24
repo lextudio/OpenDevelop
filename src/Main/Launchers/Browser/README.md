@@ -90,7 +90,7 @@ call that has to wait for a result uses a nested dispatcher frame (`PageWait`).
 
 The command line has no pipes, no input files and no background commands.
 
-`FileDialogs` are the IDE's file dialogs, over the files in the page, with a button that opens a folder of the computer.
+`FileDialogs` (in `../Shared`, also for Android) are the IDE's file dialogs, over the files in the page, with a button that opens a folder of the computer.
 
 `BlockingCalls` stand for calls that block their thread, see Patcher.
 

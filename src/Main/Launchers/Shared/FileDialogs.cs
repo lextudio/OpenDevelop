@@ -1,19 +1,24 @@
 using System.IO;
 using System.IO.Enumeration;
-using System.Runtime.InteropServices.JavaScript;
 using System.Windows;
 using System.Windows.Controls;
 using ProGPU.Wpf.Interop;
 
-namespace OpenDevelop.Launchers.Browser;
+namespace OpenDevelop.Launchers;
 
 /// <summary>
-/// The IDE's file dialogs, over the files in the page. The browser's own pickers, which OpenAvalon shows, know only the computer: they do
-/// not reach the samples or a folder that is open already, and give one file where a project needs its folder. A button here opens a folder.
+/// The IDE's file dialogs where the platform's own pickers, which OpenAvalon shows, do not reach the IDE's files: they give one document
+/// where a project needs its folder. A button leads to the files outside.
 /// </summary>
-sealed partial class FileDialogs
+sealed class FileDialogs
 {
-	static string lastFolder = "/";
+	/// <summary>The button to the files outside the IDE's own.</summary>
+	/// <param name="Text">What the button says for a dialog, or null where it has no use.</param>
+	/// <param name="Pick">Returns the chosen folder, to which the dialog goes, or files, which it accepts; or null.</param>
+	public sealed record Outside(Func<PortableFileDialogRequest, string?> Text, Func<PortableFileDialogRequest, Task<string[]?>> Pick);
+
+	static string root = "/", lastFolder = "/";
+	static Outside? outside;
 
 	readonly PortableFileDialogRequest request;
 	readonly bool isSave, picksFolder;
@@ -29,17 +34,14 @@ sealed partial class FileDialogs
 	/// <summary>The existing file about which the user was asked.</summary>
 	string? replaced;
 
-	[JSImport("globalThis.shell.folders.available")]
-	private static partial bool HasFolders();
-
-	/// <returns>The folder's path in the page, or null.</returns>
-	[JSImport("globalThis.shell.folders.pick")]
-	private static partial Task<string?> PickFolder();
-
 	/// <summary>In place of OpenAvalon's.</summary>
-	public static void Register(string startFolder)
+	/// <param name="rootFolder">The highest folder that the dialogs show.</param>
+	/// <param name="startFolder">The folder of the first dialog.</param>
+	public static void Register(string rootFolder, string startFolder, Outside? outsideFiles)
 	{
+		root = Path.GetFullPath(rootFolder);
 		lastFolder = startFolder;
+		outside = outsideFiles;
 		if (PortableWpfServiceRegistry.TryGetFileDialogService(PortableWpfServiceKey.PresentationFramework, out var service))
 			service.RegisterResult(request => new FileDialogs(request).Show());
 	}
@@ -54,13 +56,14 @@ sealed partial class FileDialogs
 		string action = AcceptText;
 		accept.Content = action;
 		name.Text = Path.GetFileName(request.SuggestedItemName);
-		var computer = new Button { Content = "Open a folder of this computer...", Padding = new(8, 1, 8, 1), Margin = new(0, 0, 0, 6), HorizontalAlignment = HorizontalAlignment.Left };
-		computer.Visibility = HasFolders() ? Visibility.Visible : Visibility.Collapsed;
+		string? outsideText = outside?.Text(request);
+		var other = new Button { Content = outsideText, Padding = new(8, 1, 8, 1), Margin = new(0, 0, 0, 6), HorizontalAlignment = HorizontalAlignment.Left };
+		other.Visibility = outsideText != null ? Visibility.Visible : Visibility.Collapsed;
 		var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
 		buttons.Children.Add(accept);
 		buttons.Children.Add(new Button { Content = "Cancel", IsCancel = true, MinWidth = 80 });
 		var panel = new DockPanel { Margin = new(12) };
-		foreach (var (element, dock) in new (UIElement, Dock)[] { (computer, Dock.Top), (location, Dock.Top), (buttons, Dock.Bottom), (name, Dock.Bottom), (question, Dock.Bottom) }) {
+		foreach (var (element, dock) in new (UIElement, Dock)[] { (other, Dock.Top), (location, Dock.Top), (buttons, Dock.Bottom), (name, Dock.Bottom), (question, Dock.Bottom) }) {
 			DockPanel.SetDock(element, dock);
 			panel.Children.Add(element);
 		}
@@ -75,25 +78,32 @@ sealed partial class FileDialogs
 		entries.MouseDoubleClick += (_, _) => OpenSelection();
 		name.TextChanged += (_, _) => HideQuestion();
 		accept.Click += (_, _) => Accept();
-		computer.Click += async (_, _) => {
-			computer.IsEnabled = false;
+		other.Click += async (_, _) => {
+			other.IsEnabled = false;
 			try {
-				if (await PickFolder() is { } opened)
-					GoTo(opened);
+				if (await outside!.Pick(request) is not { Length: > 0 } picked || !window.IsVisible)
+					return; // nothing picked, or the dialog was cancelled meanwhile
+				if (Directory.Exists(picked[0]))
+					GoTo(picked[0]);
+				else
+					Finish(picked);
+			} catch (IOException e) {
+				Ask(e.Message);
 			} finally {
-				computer.IsEnabled = true;
+				other.IsEnabled = true;
 			}
 		};
-		window.Loaded += (_, _) => name.Focus();
+		// On a tablet the focus in the name opens the keyboard over the list; there a name has to be typed only for a new file.
+		window.Loaded += (_, _) => (isSave || !OperatingSystem.IsAndroid() ? name : (UIElement)entries).Focus();
 	}
 
 	string AcceptText => isSave ? "Save" : picksFolder ? "Select" : "Open";
 
 	PortableFileDialogResult? Show()
 	{
-		string? start = new[] { request.InitialDirectory, lastFolder, request.DefaultDirectory }.FirstOrDefault(path => path.Length > 0 && Directory.Exists(path));
+		string? start = new[] { request.InitialDirectory, lastFolder, request.DefaultDirectory }.FirstOrDefault(path => path.Length > 0 && IsInRoot(path) && Directory.Exists(path));
 		string kept = name.Text;
-		GoTo(start ?? "/");
+		GoTo(start ?? root);
 		name.Text = kept;
 		Window? owner = Application.Current?.Windows.OfType<Window>().FirstOrDefault(candidate => candidate.IsActive) ?? Application.Current?.MainWindow;
 		if (owner is { IsVisible: true } && owner != window)
@@ -104,12 +114,14 @@ sealed partial class FileDialogs
 		return new PortableFileDialogResult(result);
 	}
 
+	static bool IsInRoot(string path) => (Path.GetFullPath(path).TrimEnd('/') + "/").StartsWith(root.TrimEnd('/') + "/", StringComparison.Ordinal);
+
 	void GoTo(string path)
 	{
 		string target = Path.GetFullPath(path);
 		var items = new List<string>();
 		try {
-			if (target != "/")
+			if (target != root && target != "/")
 				items.Add("../");
 			items.AddRange(Directory.GetDirectories(target).Order().Select(child => Path.GetFileName(child) + "/"));
 			if (!picksFolder)
