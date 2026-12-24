@@ -1913,7 +1913,7 @@
     <value>Unix (LF)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.UseRecycleBin" xml:space="preserve">
-    <value>刪除檔案移動到垃圾桶(&amp;R)</value>
+    <value>刪除檔案移動到資源回收筒(&amp;R)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.LoadSaveOptions.WindowsRadioButton" xml:space="preserve">
     <value>Windows (CRLF)</value>
@@ -7810,7 +7810,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>刪除</value>
   </data>
   <data name="ProjectBrowser.Delete.FirstTime" xml:space="preserve">
-    <value>在 OpenDevelop 中刪除的檔案要放到哪裡？您的選擇會被記住，之後可以在選項的「載入/儲存」頁面中變更。</value>
+    <value>在 OpenDevelop 中刪除的檔案要放到哪裡？您的選擇會被記住，之後可以在選項的「讀取/儲存」頁面中變更。</value>
   </data>
   <data name="ProjectBrowser.Delete.ToRecycleBin" xml:space="preserve">
     <value>移至資源回收筒</value>

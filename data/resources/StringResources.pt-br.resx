@@ -8929,7 +8929,7 @@ Pressione Esc para cancelar esta operação.</value>
     <value>Excluir</value>
   </data>
   <data name="ProjectBrowser.Delete.FirstTime" xml:space="preserve">
-    <value>Para onde devem ir os arquivos que você exclui no OpenDevelop? A resposta é guardada. Você pode alterá-la depois nas opções de carregar e salvar.</value>
+    <value>Para onde devem ir os arquivos que você exclui no OpenDevelop? A resposta é guardada. Você pode alterá-la depois nas opções, em Abrir/Salvar.</value>
   </data>
   <data name="ProjectBrowser.Delete.ToRecycleBin" xml:space="preserve">
     <value>Mover para a Lixeira</value>

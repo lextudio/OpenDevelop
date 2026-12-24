@@ -8947,7 +8947,7 @@ Prima Esc para cancelar esta operação.</value>
     <value>Apagar</value>
   </data>
   <data name="ProjectBrowser.Delete.FirstTime" xml:space="preserve">
-    <value>Para onde devem ir os ficheiros que elimina no OpenDevelop? A resposta é guardada. Pode alterá-la mais tarde nas opções de carregar e guardar.</value>
+    <value>Para onde devem ir os ficheiros que elimina no OpenDevelop? A resposta é guardada. Pode alterá-la mais tarde nas opções, em Abrir/Guardar.</value>
   </data>
   <data name="ProjectBrowser.Delete.ToRecycleBin" xml:space="preserve">
     <value>Mover para a Reciclagem</value>

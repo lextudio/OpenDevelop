@@ -8946,7 +8946,7 @@ Trykk Esc for å avbryte denne operasjonen.</value>
     <value>Slett</value>
   </data>
   <data name="ProjectBrowser.Delete.FirstTime" xml:space="preserve">
-    <value>Hvor skal filer du sletter i OpenDevelop havne? Svaret lagres. Du kan endre det senere i alternativene for lasting og lagring.</value>
+    <value>Hvor skal filer du sletter i OpenDevelop havne? Svaret lagres. Du kan endre det senere i alternativene under Åpne/Lagre.</value>
   </data>
   <data name="ProjectBrowser.Delete.ToRecycleBin" xml:space="preserve">
     <value>Flytt til papirkurven</value>

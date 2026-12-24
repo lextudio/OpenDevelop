@@ -8951,7 +8951,7 @@ Az Esc megnyomásával megszakítja a műveletet.</value>
     <value>Törlés</value>
   </data>
   <data name="ProjectBrowser.Delete.FirstTime" xml:space="preserve">
-    <value>Hová kerüljenek az OpenDevelopban törölt fájlok? A választ a program megjegyzi. Később a betöltési és mentési beállításoknál módosíthatja.</value>
+    <value>Hová kerüljenek az OpenDevelopban törölt fájlok? A választ a program megjegyzi. Később a beállítások Megnyitás/mentés lapján módosíthatja.</value>
   </data>
   <data name="ProjectBrowser.Delete.ToRecycleBin" xml:space="preserve">
     <value>Áthelyezés a Lomtárba</value>

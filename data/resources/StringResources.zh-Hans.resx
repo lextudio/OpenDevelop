@@ -7887,7 +7887,7 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
     <value>删除</value>
   </data>
   <data name="ProjectBrowser.Delete.FirstTime" xml:space="preserve">
-    <value>在 OpenDevelop 中删除的文件要放到哪里？您的选择会被记住，以后可以在选项的“加载/保存”页中更改。</value>
+    <value>在 OpenDevelop 中删除的文件要放到哪里？您的选择会被记住，以后可以在选项的“读取/保存”页中更改。</value>
   </data>
   <data name="ProjectBrowser.Delete.ToRecycleBin" xml:space="preserve">
     <value>移到回收站</value>
