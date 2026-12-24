@@ -88,9 +88,6 @@
     <PackageReference Include="LeXtudio.Wpf.Toolkit" />
   </ItemGroup>
   <ItemGroup>
-    <!-- Update checker reuses ILSpy's own minimal data-shape type verbatim (the remaining update
-         pieces live in Src/Updates/ and follow the same API shape: AppUpdateService.CurrentVersion,
-         UpdateService.CheckForUpdatesIfEnabledAsync/GetLatestVersionAsync, UpdateSettings). -->
     <!-- ILSpy's PaneModel/ToolPaneModel/AvailableVersionInfo are owned here now (ILSpy\ViewModels\,
          ILSpy\Updates\) instead of being linked out of an ILSpy checkout - see
          doc/technotes/ilspy.md. Default globbing compiles them. They sit under ILSpy\ rather than

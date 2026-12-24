@@ -7,14 +7,19 @@
 using System;
 using System.Net.Http;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
 using ICSharpCode.Core;
-using ICSharpCode.ILSpy.Updates;
+
+using NuGet.Versioning;
 
 namespace ICSharpCode.SharpDevelop.Updates
 {
+	/// <summary>The newest published release: its tag as written on GitHub, what that tag compares as, and its page.</summary>
+	internal sealed record AvailableUpdate(string Tag, NuGetVersion Version, string DownloadUrl);
+
 	internal static class UpdateService
 	{
 		// GitHub's latest-release endpoint for OpenDevelop's own repository.
@@ -37,9 +42,9 @@ namespace ICSharpCode.SharpDevelop.Updates
 		/// <summary>Set once, before the workbench starts.</summary>
 		public static bool IsUpdatedByHost { get; set; }
 
-		public static AvailableVersionInfo LatestAvailableVersion { get; private set; }
+		public static AvailableUpdate LatestAvailableVersion { get; private set; }
 
-		public static async Task<AvailableVersionInfo> GetLatestVersionAsync(CancellationToken cancellationToken = default)
+		public static async Task<AvailableUpdate> GetLatestVersionAsync(CancellationToken cancellationToken = default)
 		{
 			using var client = new HttpClient();
 			client.DefaultRequestHeaders.UserAgent.ParseAdd("OpenDevelop-Updater");
@@ -63,34 +68,21 @@ namespace ICSharpCode.SharpDevelop.Updates
 			if (string.IsNullOrEmpty(tag))
 				throw new InvalidOperationException("GitHub latest-release response contained no tag_name.");
 
-			var version = ParseVersion(tag);
-			LatestAvailableVersion = new AvailableVersionInfo { Version = version, DownloadUrl = downloadUrl };
+			LatestAvailableVersion = new AvailableUpdate(tag, ParseVersion(tag), downloadUrl);
 			return LatestAvailableVersion;
 		}
 
 		/// <summary>
-		/// Parses a GitHub release tag into a comparable <see cref="Version"/>. Handles a leading
-		/// "v", a plain "1.2.3", and prerelease suffixes such as "1.2.3-beta2" (the suffix is
-		/// dropped; OpenDevelop only compares released versions for the stable update channel).
+		/// What a release tag or product version ("v6.0.0-rc9", "5.2") compares as. Release candidates are regular releases, so the
+		/// suffix counts: rc8, rc9, rc10, then 6.0.0. Semantic Versioning compares "rc10" and "rc9" as text, which puts rc10
+		/// first; the number is therefore made an identifier of its own (rc.10).
 		/// </summary>
-		internal static Version ParseVersion(string tag)
+		internal static NuGetVersion ParseVersion(string tag)
 		{
 			string value = tag.Trim();
-			if (value.Length > 0 && (value[0] == 'v' || value[0] == 'V'))
+			if (value.StartsWith('v') || value.StartsWith('V'))
 				value = value.Substring(1);
-
-			int dash = value.IndexOf('-');
-			if (dash >= 0)
-				value = value.Substring(0, dash);
-
-			// GitHub may tag with a short form like "5.2" - normalize to four components so
-			// Version comparison against RevisionClass's Major.Minor.Build.Revision stays valid.
-			string[] parts = value.Split('.');
-			string[] normalized = new string[4];
-			for (int i = 0; i < normalized.Length; i++)
-				normalized[i] = i < parts.Length && int.TryParse(parts[i], out _) ? parts[i] : "0";
-
-			return new Version(string.Join(".", normalized));
+			return NuGetVersion.Parse(Regex.Replace(value, "(?<=[A-Za-z])0*(?=[0-9])", "."));
 		}
 
 		/// <summary>
@@ -120,15 +112,16 @@ namespace ICSharpCode.SharpDevelop.Updates
 			return CheckForUpdateInternalAsync(settings, cancellationToken);
 		}
 
-		static Version CurrentVersion
-			=> ShellProduct.Current == null ? AppUpdateService.CurrentVersion : ParseVersion(ShellProduct.Current.Version);
+		/// <summary>Whether <paramref name="release"/> (null when nothing is published) is newer than the running product.</summary>
+		public static bool IsNewer(AvailableUpdate release)
+			=> release != null && release.Version > ParseVersion(ShellProduct.Current == null ? AppUpdateService.CurrentRelease : ShellProduct.Current.Version);
 
 		static async Task<string> CheckForUpdateInternalAsync(UpdateSettings settings, CancellationToken cancellationToken)
 		{
 			try {
 				var v = await GetLatestVersionAsync(cancellationToken).ConfigureAwait(false);
 				settings.LastSuccessfulUpdateCheck = DateTime.UtcNow;
-				return v.Version > CurrentVersion ? v.DownloadUrl : null;
+				return IsNewer(v) ? v.DownloadUrl : null;
 			} catch (Exception ex) {
 				// ignore errors getting the version info (offline, GitHub rate limit, malformed tag...)
 				LoggingService.Debug("Update check failed: " + ex.Message);

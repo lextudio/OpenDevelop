@@ -623,17 +623,17 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			return JsonSerializer.Serialize(new { success = true, removed = stored.Count });
 		}
 
-		[DevFlowAction("od.update.check", Description = "Check for OpenDevelop updates on GitHub (lextudio/OpenDevelop latest release). Returns the running version, the latest published version, whether an update is available, and the download URL. No published release yet is reported as updateAvailable=false; network/parse failures set checkFailed")]
+		[DevFlowAction("od.update.check", Description = "Check for OpenDevelop updates on GitHub (lextudio/OpenDevelop latest release). Returns the running version, the tag of the latest published release, whether an update is available, and the download URL. No published release yet is reported as updateAvailable=false; network/parse failures set checkFailed")]
 		public static async Task<string> CheckForUpdateAsync()
 		{
 			try {
 				var settings = new ICSharpCode.SharpDevelop.Updates.UpdateSettings();
 				var latest = await ICSharpCode.SharpDevelop.Updates.UpdateService.GetLatestVersionAsync();
-				bool available = latest != null && latest.Version > ICSharpCode.SharpDevelop.Updates.AppUpdateService.CurrentVersion;
+				bool available = ICSharpCode.SharpDevelop.Updates.UpdateService.IsNewer(latest);
 				return JsonSerializer.Serialize(new {
 					currentVersion = ICSharpCode.SharpDevelop.Updates.AppUpdateService.CurrentVersion.ToString(),
 					assemblyVersion = typeof(ICSharpCode.SharpDevelop.Updates.UpdateService).Assembly.GetName().Version?.ToString(),
-					latestVersion = latest?.Version.ToString(),
+					latestVersion = latest?.Tag,
 					updateAvailable = available,
 					downloadUrl = available ? latest.DownloadUrl : null,
 					automaticCheckEnabled = settings.AutomaticUpdateCheckEnabled
