@@ -92,7 +92,7 @@ async function showEnd(reason) {
 }
 
 /**
- * OpenAvalon writes to the page's status that the device is lost, and loads the page again; or that the browser has destroyed it, and does
+ * OpenAvalon writes to the page's status that the device is lost, and loads the page again; or that it is lost again or destroyed, and does
  * nothing more. Its status is behind the canvas.
  */
 function watchGraphics() {
@@ -105,7 +105,7 @@ function watchGraphics() {
 		sessionStorage.removeItem(LossesKey);
 	}, 1000);
 	new MutationObserver(() => {
-		if (title.textContent.includes('device destroyed')) {
+		if (/device (lost again|destroyed)/.test(title.textContent)) {
 			clearInterval(timer);
 			showNotice('restart-notice', texts.deviceLost, [texts.again, async () => {
 				await files.prepareRestart();

@@ -578,6 +578,7 @@ Console.WriteLine($"Seen: '{seen}'");
 			await sleep(2500); // The copy is written once a second.
 			await startsAgain(() => browser.evaluate('loseDevice()'));
 			await isOpenAgain();
+			await browser.evaluate(`sessionStorage.removeItem('progpu-device-loss-reload')`); // OpenAvalon 216 has a limit of its own.
 			await browser.evaluate('loseDevice()');
 			await startSays('failed', 'does not keep the graphics device', 60);
 			await sleep(3000);
@@ -589,10 +590,16 @@ Console.WriteLine($"Seen: '{seen}'");
 			await startsAgain(tryAgain);
 			await isOpenAgain();
 
-			await browser.evaluate(`loseDevice('destroyed')`);
-			await until('the page says so', () => browser.evaluate(`document.getElementById('restart-notice')?.innerText.includes('does not keep the graphics device')`));
-			expect(await browser.evaluate(`document.getElementById('notices').childElementCount`), 1);
+			const lose = async how => {
+				await browser.evaluate(`loseDevice('${how}')`);
+				await until('the page says so', () => browser.evaluate(`document.getElementById('restart-notice')?.innerText.includes('does not keep the graphics device')`));
+				expect(await browser.evaluate(`document.getElementById('notices').childElementCount`), 1);
+			};
+			await lose('lost again');
 			expect(await browser.evaluate(lossesKey), '2');
+			await startsAgain(() => browser.evaluate(`document.querySelector('#restart-notice button').click()`));
+			await isOpenAgain();
+			await lose('destroyed');
 			await withPageScript('globalThis.steadySeconds = 2;', async () => {
 				await startsAgain(() => browser.evaluate(`document.querySelector('#restart-notice button').click()`));
 				await until('the losses are forgotten', () => browser.evaluate(`${lossesKey} === null`));
