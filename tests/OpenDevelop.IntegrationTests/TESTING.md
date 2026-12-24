@@ -72,7 +72,7 @@ apps that tests assume are prebuilt, and packs the local NuGet feed fixture. Pre
 
 Only .NET 10 and 11 are covered; no older SDK or runtime is installed or tested.
 
-`NewProjectDialogIntegrationTests.NewSolutionDialog_StillCreatesAWorkingProject_WhenTheSelectedSdkIsUnusable`
+`NewProjectDialogIntegrationTests.NewSolutionDialog_CreatesTheProject_AndTheBuildNamesTheUnusableSdk`
 (issue #19) checks that an unusable SDK selection (an empty SDK 9 folder, or the bare string `10.0`)
 is never used and the new project is still created.
 

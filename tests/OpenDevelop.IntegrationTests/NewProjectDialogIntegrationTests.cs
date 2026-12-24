@@ -112,11 +112,13 @@ public sealed class NewProjectDialogIntegrationTests
     [Theory]
     [InlineData("fake-sdk9-root")]
     [InlineData("10.0")]
-    public async Task NewSolutionDialog_StillCreatesAWorkingProject_WhenTheSelectedSdkIsUnusable(string selection)
+    public async Task NewSolutionDialog_CreatesTheProject_AndTheBuildNamesTheUnusableSdk(string selection)
     {
         var fakeRoot = Path.Combine(Path.GetTempPath(), "opendevelop-fake-sdk9-" + Guid.NewGuid().ToString("N"));
         string? customRoot = null;
         JsonElement removed = default;
+        // What New Project offers here: .NET 10, or the newest version with a runtime.
+        var framework = await DefaultFrameworkAsync();
         try
         {
             string selected = selection;
@@ -142,30 +144,19 @@ public sealed class NewProjectDialogIntegrationTests
             var select = await _app.InvokeAsync("od.sdk.select", selected);
             Assert.True(select.GetProperty("success").GetBoolean(), select.ToString());
 
-            // The unusable selection must really be stored; otherwise "effective is SDK 10" below
-            // would hold trivially and nothing would have been tested.
             var afterSelect = await _app.InvokeAsync("od.sdk.list");
             Assert.Equal(selected, afterSelect.GetProperty("selectedRootPath").GetString());
 
-            // Tell "this machine has no .NET 10+ SDK" (environment) apart from "the IDE returned none
-            // although one is discovered" (product regression).
-            var discovered = (await _app.InvokeAsync("od.sdk.list")).GetProperty("sdks").EnumerateArray().ToList();
-            Assert.True(discovered.Any(s => int.TryParse(s.GetProperty("HighestSdkVersion").GetString()?.Split('.')[0], out var v) && v >= 10),
-                "This machine has no discovered .NET SDK 10 or newer, which the IDE (net10.0) needs.");
-
-            var effective = select.GetProperty("effective");
-            Assert.True(effective.ValueKind == JsonValueKind.Object,
-                "A .NET 10+ SDK is discovered, but no effective SDK was returned after selecting an unusable one.");
-            var effectiveVersion = effective.GetProperty("HighestSdkVersion").GetString();
-            Assert.True(int.TryParse(effectiveVersion?.Split('.')[0], out var major) && major >= 10,
-                $"Selecting '{selected}' made SDK {effectiveVersion} effective; it must never be older than .NET 10.");
-            if (customRoot is not null)
-                Assert.NotEqual(TrimRoot(customRoot), TrimRoot(effective.GetProperty("RootPath").GetString()));
+            // Another SDK is there to be found, and the IDE must not take it.
+            Assert.True(afterSelect.GetProperty("sdks").EnumerateArray()
+                    .Any(s => int.TryParse(s.GetProperty("HighestSdkVersion").GetString()?.Split('.')[0], out var v) && v >= 10),
+                "This machine has no discovered .NET SDK 10 or newer.");
+            Assert.Equal(JsonValueKind.Null, afterSelect.GetProperty("effective").ValueKind);
 
             // A non-empty Options selection is authoritative for child builds. It must never be
             // silently replaced by some other SDK; users clear or correct it in Options. The
-            // separately-covered default path creates and builds a net10 project with the startup SDK.
-            await CreateConsoleSolutionAndBuildAsync(framework: "net10.0", expectedFramework: "net10.0", expectBuildSuccess: false);
+            // separately-covered default path creates and builds a project with the startup SDK.
+            await CreateConsoleSolutionAndBuildAsync(framework, expectedFramework: framework, expectBuildSuccess: false);
         }
         finally
         {
@@ -222,7 +213,10 @@ public sealed class NewProjectDialogIntegrationTests
             if (expectBuildSuccess)
                 Assert.Equal("Success", build.GetProperty("result").GetString());
             else
+            {
                 Assert.Equal("Error", build.GetProperty("result").GetString());
+                Assert.Contains("Tools > Options > .NET SDK", string.Join("\n", build.GetProperty("diagnostics").EnumerateArray().Select(d => d.GetProperty("errorText").GetString())));
+            }
         }
         finally
         {

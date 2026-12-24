@@ -1058,7 +1058,7 @@
       "kind": "xunit-exe",
       "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
       "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
-      "args": ["-class", "OpenDevelop.IntegrationTests.NewProjectDialogIntegrationTests", "-method-", "OpenDevelop.IntegrationTests.NewProjectDialogIntegrationTests.NewSolutionDialog_StillCreatesAWorkingProject_WhenTheSelectedSdkIsUnusable", "-parallel", "none"],
+      "args": ["-class", "OpenDevelop.IntegrationTests.NewProjectDialogIntegrationTests", "-method-", "OpenDevelop.IntegrationTests.NewProjectDialogIntegrationTests.NewSolutionDialog_CreatesTheProject_AndTheBuildNamesTheUnusableSdk", "-parallel", "none"],
       "buildArgs": ["-p:BuildIntegrationFixtures=false"],
       "platforms": { "windows-x64": "required", "windows-arm64": "required" },
       "note": "Covers template dialogs and project creation. The SDK-selection theory is excluded on Windows because one data row installs an SDK over the network; schedule it separately with its own time budget."
