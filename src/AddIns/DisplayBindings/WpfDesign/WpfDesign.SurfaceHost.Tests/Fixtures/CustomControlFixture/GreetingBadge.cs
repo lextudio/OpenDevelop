@@ -29,3 +29,15 @@ public class EchoExtension : System.Windows.Markup.MarkupExtension
 
 	public override object ProvideValue(System.IServiceProvider serviceProvider) => text;
 }
+
+/// <summary>A view model for <c>d:DesignInstance</c>.</summary>
+public class GreetingModel
+{
+	public string Greeting => "Hello from the view model";
+}
+
+/// <summary>A view model that only works in the running application.</summary>
+public class FailingModel
+{
+	public FailingModel() => throw new System.InvalidOperationException("no database at design time");
+}

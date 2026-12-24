@@ -267,6 +267,8 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				version = snapshot.Version;
 				RepairUnappliedStyles(current.RootItem?.View as FrameworkElement);
 				ShowWindowClientAreaOnly(current.RootItem);
+				foreach (var message in DesignTimeDataContext.Apply(current))
+					state.Diagnostics.Add(new DesignerDiagnostic { Severity = "Warning", Message = message, FileName = snapshot.PrimaryFileName });
 				RebuildTreeAndRender(state);
 				// The parser reports recoverable errors (an unresolvable type, a bad attribute value)
 				// to XamlErrorService instead of throwing, and can then produce no root item at all.

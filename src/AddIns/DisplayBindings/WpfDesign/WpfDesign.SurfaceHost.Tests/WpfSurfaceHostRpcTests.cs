@@ -2615,6 +2615,52 @@ public sealed class WpfSurfaceHostRpcTests
 		Assert.Equal(Width("reference"), Width("quoted"));
 	}
 
+	/// <summary>d:DataContext feeds the bindings below it at design time: an instance where the author allows one, a list of them,
+	/// or a resource. A constructor that throws costs a warning, not the design, and the text of the file stays as it was.</summary>
+	[Fact]
+	public async Task DesignTimeDataContext_FeedsTheBindings()
+	{
+		var fixtureDll = CustomControlFixtureDll();
+		Assert.True(File.Exists(fixtureDll), "CustomControlFixture must be built before this test runs: " + fixtureDll);
+		const string xaml = """
+			<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d" xmlns:c="clr-namespace:CustomControlFixture;assembly=CustomControlFixture" Width="400" Height="300" d:DataContext="{d:DesignInstance c:GreetingModel, IsDesignTimeCreatable=True}">
+			  <Grid.Resources>
+			    <c:GreetingModel x:Key="model"/>
+			  </Grid.Resources>
+			  <StackPanel HorizontalAlignment="Left">
+			    <TextBlock x:Name="reference" HorizontalAlignment="Left" Text="Hello from the view model"/>
+			    <TextBlock x:Name="inherited" HorizontalAlignment="Left" Text="{Binding Greeting}"/>
+			    <TextBlock x:Name="positional" HorizontalAlignment="Left" d:DataContext="{d:DesignInstance c:GreetingModel, IsDesignTimeCreatable=True}" DataContext="{x:Null}" Text="{Binding Greeting}"/>
+			    <TextBlock x:Name="resource" HorizontalAlignment="Left" d:DataContext="{StaticResource model}" DataContext="{x:Null}" Text="{Binding Greeting}"/>
+			    <TextBlock x:Name="notCreatable" HorizontalAlignment="Left" d:DataContext="{d:DesignInstance c:GreetingModel}" DataContext="{x:Null}" Text="{Binding Greeting}"/>
+			    <TextBlock x:Name="failing" HorizontalAlignment="Left" d:DataContext="{d:DesignInstance c:FailingModel, IsDesignTimeCreatable=True}" DataContext="{x:Null}" Text="{Binding Greeting}"/>
+			    <ItemsControl x:Name="list" HorizontalAlignment="Left" d:DataContext="{d:DesignInstance c:GreetingModel, IsDesignTimeCreatable=True, CreateList=True}" ItemsSource="{Binding}" DisplayMemberPath="Greeting"/>
+			  </StackPanel>
+			</Grid>
+			""";
+		var snapshot = Snapshot(1, xaml);
+		snapshot.ProjectAssemblyPath = fixtureDll;
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await WpfSurfaceHostClient.StartAsync(HostDll(), timeout.Token);
+		var opened = await client.OpenAsync(snapshot, timeout.Token);
+		Assert.True(opened.Accepted, opened.Error);
+		(double Width, double Height) Size(string name) => (FindByName(opened.Tree!, name)!.Width, FindByName(opened.Tree!, name)!.Height);
+		var all = string.Join("; ", new[] { "reference", "inherited", "positional", "resource", "notCreatable", "failing", "list" }.Select(name => name + " " + Size(name)))
+			+ " | " + string.Join("; ", opened.Diagnostics.Select(diagnostic => diagnostic.Severity + ": " + diagnostic.Message));
+
+		var expected = Size("reference");
+		Assert.True(expected.Width > 20, all);
+		foreach (var name in new[] { "inherited", "positional", "resource" })
+			Assert.True(Size(name).Width == expected.Width, name + " | " + all);
+		Assert.True(Size("notCreatable").Width == 0 && Size("failing").Width == 0, all);
+		Assert.True(Size("list").Width == expected.Width && Size("list").Height > 2 * expected.Height, all);
+
+		var warning = Assert.Single(opened.Diagnostics);
+		Assert.Equal("Warning", warning.Severity);
+		Assert.Contains("no database at design time", warning.Message, StringComparison.Ordinal);
+		Assert.Equal(xaml, Assert.Single((await client.FlushAsync(1, timeout.Token)).Files).Text);
+	}
+
 	[Fact]
 	public async Task ReferencedAssemblyControlType_IsResolvedOnlyInTheChild()
 	{
