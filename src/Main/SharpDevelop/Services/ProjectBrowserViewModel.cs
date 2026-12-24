@@ -433,9 +433,10 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
 
     private void RefreshSolutionTree(bool keepNodes)
     {
-        var dispatcher = Application.Current?.Dispatcher;
-        if (dispatcher != null && !dispatcher.CheckAccess()) {
-            _ = dispatcher.BeginInvoke(new Action(() => RefreshSolutionTree(keepNodes)));
+        // Not Application.Current: it is null while the IDE ends, and an extension that starts late would then change the tree
+        // on its own thread. The main thread does nothing any more at that time, which is right.
+        if (SD.MainThread.InvokeRequired) {
+            SD.MainThread.InvokeAsyncAndForget(() => RefreshSolutionTree(keepNodes));
             return;
         }
 
@@ -489,7 +490,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
 
                 // LibreWPF does not install a SynchronizationContext that guarantees an await
                 // continuation returns to the WPF dispatcher: publish explicitly on it.
-                await Application.Current.Dispatcher.InvokeAsync(() =>
+                await SD.MainThread.InvokeAsync(() =>
                 {
                     if (refreshVersion != Volatile.Read(ref treeRefreshVersion) || disposed) {
                         return;
@@ -513,7 +514,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         } catch (Exception ex) {
             LoggingService.Warn("Could not build the Solution Explorer tree.", ex);
             if (refreshVersion == Volatile.Read(ref treeRefreshVersion) && !disposed) {
-                await Application.Current.Dispatcher.InvokeAsync(() => IsLoading = false);
+                SD.MainThread.InvokeAsyncAndForget(() => IsLoading = false);
             }
         }
     }

@@ -67,7 +67,10 @@ namespace ICSharpCode.PackageManagement
 	/// <summary>Moves calls to the UI thread when there is a dispatcher and the caller is not on it (otherwise just calls).</summary>
 	static class UiThread
 	{
-		static Dispatcher? Dispatcher => Application.Current?.Dispatcher;
+		static Dispatcher? lastDispatcher;
+
+		/// <summary>Kept, because Application.Current is null while the IDE ends: calls must not run on the caller's thread then.</summary>
+		static Dispatcher? Dispatcher => Application.Current?.Dispatcher is { } current ? lastDispatcher = current : lastDispatcher;
 
 		public static void Invoke(Action action)
 		{
