@@ -22,8 +22,8 @@ reachable after `adb forward tcp:9299 tcp:9299`. The log is in `adb logcat` unde
 |---|---|
 | the package | WPF (OpenAvalon), precompiled by `Precompile.targets`; the activity, the two services; `libdotnet.so` |
 | `files/OpenDevelop.Android.Ide.dll` | the launcher's half that uses the IDE's types (`Ide/`). The package cannot: it does not have the IDE's assemblies |
-| `files/ide` | the IDE: assemblies, `data`, `AddIns`, collected by `../Shared/stage_ide.py`. Add-ins are loaded by path, so they are files |
-| `files/dotnet` | the managed part of the .NET SDK and the packages of a WPF project, collected by `pack_sdk.py` |
+| `files/ide` | the IDE: assemblies, `data`, `AddIns`, collected by `../Shared/stage-ide.ps1`. Add-ins are loaded by path, so they are files |
+| `files/dotnet` | the managed part of the .NET SDK and the packages of a WPF project, collected by `pack-sdk.ps1` |
 | `files/config`, `files/home` | the settings and the home folder |
 
 ## What differs from a desktop

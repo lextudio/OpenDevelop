@@ -5,7 +5,7 @@
     <RootNamespace>OpenDevelop.Launchers.Android.Ide</RootNamespace>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <!-- The IDE's files as Shared/stage_ide.py collects them. -->
+    <!-- The IDE's files as Shared/stage-ide.ps1 collects them. -->
     <IdeFolder Condition="'$(IdeFolder)' == ''">$(MSBuildThisFileDirectory)../../../../../artifacts/android/ide/</IdeFolder>
     <NoWarn>$(NoWarn);MSB3277;CA1416</NoWarn>
   </PropertyGroup>

@@ -2,7 +2,7 @@
 # Builds the Android launcher and collects the IDE's files, from the last desktop build (./build.ps1), into artifacts/android:
 #   OpenDevelop.apk  the package
 #   files/           what run.sh puts into the application's folder: ide/, dotnet/ and OpenDevelop.Android.Ide.dll
-# Needs the Android workload of the .NET SDK, the Android SDK with an NDK (ANDROID_HOME), a JDK (JAVA_HOME) and Python 3.
+# Needs the Android workload of the .NET SDK, the Android SDK with an NDK (ANDROID_HOME), a JDK (JAVA_HOME) and PowerShell 7 (pwsh).
 #
 #   ./build.sh [--no-sdk]     --no-sdk: without the packed .NET SDK; the IDE then cannot build or show the WPF designer
 #   IDE_SOURCE=<folder>       another checkout whose desktop build is used
@@ -39,7 +39,7 @@ mkdir -p obj/native/arm64-v8a
 
 echo "The IDE's files"
 # Chat and the Start Page are extensions with a process of their own, which the tablet cannot start; Chat also runs other programs.
-python3 "$launchers/Shared/stage_ide.py" "$ide_source" "$files/ide" --without AddIns/Misc/Chat AddIns/Misc/StartPage
+pwsh -NoProfile -NonInteractive "$launchers/Shared/stage-ide.ps1" "$ide_source" "$files/ide" -Without AddIns/Misc/Chat,AddIns/Misc/StartPage
 built=$ide_source/src/Main/SharpDevelop/bin/Debug/net11.0-windows
 # The C# host, which runs in the IDE's process here, and the one library of it that the IDE does not have.
 mkdir -p "$files/ide/RoslynHost"
@@ -57,12 +57,12 @@ if $with_sdk; then
 	version=$("$dotnet" --version)
 	sdks=$("$dotnet" --list-sdks | sed -n "s/^$version \[\(.*\)\]\$/\1/p")
 	openavalon=$(sed -n 's/.*"OpenAvalon.Sdk": "\([^"]*\)".*/\1/p' "$repository/global.json")
-	python3 pack_sdk.py "$files/dotnet" "$(dirname "$sdks")" "$version" "$launchers/Shared/InProcessCsc/bin/Release/net11.0/InProcessCsc.dll" Sdk/obj/project.assets.json "$openavalon"
+	pwsh -NoProfile -NonInteractive pack-sdk.ps1 "$files/dotnet" "$(dirname "$sdks")" "$version" "$launchers/Shared/InProcessCsc/bin/Release/net11.0/InProcessCsc.dll" Sdk/obj/project.assets.json "$openavalon"
 
 	echo "The WPF design host"
 	design=$ide_source/AddIns/DisplayBindings/WpfDesign/Host
 	build DesignHost/OpenDevelop.Android.DesignHost.csproj "-p:HostFolder=$design/"
-	python3 stage_design_host.py "$design" "$files/ide/AddIns/DisplayBindings/WpfDesign/Host"
+	pwsh -NoProfile -NonInteractive stage-design-host.ps1 "$design" "$files/ide/AddIns/DisplayBindings/WpfDesign/Host"
 	cp DesignHost/bin/Release/net11.0/OpenDevelop.Android.DesignHost.dll "$files/ide/AddIns/DisplayBindings/WpfDesign/Host/"
 else
 	rm -rf "$files/dotnet"
