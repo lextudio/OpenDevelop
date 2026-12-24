@@ -92,6 +92,25 @@ public sealed class DesignerSourceValueTests
 		Assert.Equal("No Such Family, 12, Bold", Value(edited, "button1", "Font"));
 	}
 
+	/// <summary>Both names get the same substitute, so the two fonts are equal to the control.</summary>
+	[Theory, InlineData(false), InlineData(true)]
+	public async Task AnotherFontThatIsNotInstalled_ReplacesTheFirst(bool vb)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await StartAsync(timeout.Token);
+		var opened = await client.OpenAsync(Snapshot(vb, vb ? "button1.Font = New System.Drawing.Font(\"No Such Family\", 12.0!)"
+			: "button1.Font = new System.Drawing.Font(\"No Such Family\", 12F)"), timeout.Token);
+		Assert.True(opened.Accepted, opened.Error);
+
+		var shown = Value(await client.SetPropertyAsync(1, "button1", "Font", "Another Missing Family, 12, Regular", timeout.Token), "button1", "Font");
+		// As the pad does: the next edit starts from the shown value.
+		var edited = await client.SetPropertyAsync(1, "button1", "Font", shown.Replace("12", "14"), timeout.Token);
+		var text = (await client.FlushAsync(1, timeout.Token)).Files.Single(file => file.Kind == "Designer").Text;
+		Assert.Contains("System.Drawing.Font(\"Another Missing Family\", 14", text);
+		Assert.Equal("Another Missing Family, 12, Regular", shown);
+		Assert.Equal("Another Missing Family, 14, Regular", Value(edited, "button1", "Font"));
+	}
+
 	static readonly (string Element, string Property, string Value, string CSharp, string VisualBasic)[] Edits = {
 		("upDown1", "DecimalPlaces", "1", "1", "1"),
 		("upDown1", "Increment", "0.5", "0.5M", "0.5D"),

@@ -1922,6 +1922,9 @@ sealed class DesignerHostService : IDesignerChildService
 		}
 #endif
 		using (var transaction = host.CreateTransaction($"Set {elementId}.{propertyName}")) {
+			// Two families that are not installed can share a substitute. Their fonts are then equal, and a control keeps the old one.
+			if (converted is Font font && property.GetValue(component) is Font current && current.Equals(font) && FontFamilyName(current) != FontFamilyName(font))
+				property.SetValue(component, null);
 			property.SetValue(component, converted);
 			transaction.Commit();
 		}
