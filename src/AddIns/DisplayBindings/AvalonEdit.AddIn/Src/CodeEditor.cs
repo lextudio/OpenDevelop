@@ -1044,6 +1044,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			(semanticColorizer as IDisposable)?.Dispose();
 			openLensRenderer?.Dispose();
 			languageDiagnosticsRenderer?.Dispose();
+			iconBarManager.StopLanguageServiceBookmarks();
 			CodeEditorOptions.Instance.PropertyChanged -= CodeEditorOptions_Instance_PropertyChanged;
 			CustomizedHighlightingColor.ActiveColorsChanged -= CustomizedHighlightingColor_ActiveColorsChanged;
 			SD.ParserService.ParseInformationUpdated -= ParserServiceParseInformationUpdated;

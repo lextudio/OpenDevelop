@@ -84,7 +84,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		/// document-outline DTO as the navigation bar to retain declaration icons without creating
 		/// an in-process Roslyn workspace.
 		/// </summary>
-		public async Task UpdateLanguageServiceBookmarksAsync(FileName fileName, IDocument document, CancellationToken cancellationToken = default)
+		public async Task UpdateLanguageServiceBookmarksAsync(FileName fileName, IDocument document)
 		{
 			if (fileName == null || document == null)
 				return;
@@ -102,11 +102,16 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				return;
 			}
 			var requestVersion = Interlocked.Increment(ref outlineRequestVersion);
-			try {
+			await LanguageRequestRetry.RunAsync(FetchAsync, () => requestVersion == Volatile.Read(ref outlineRequestVersion),
+				ex => AddInLog.Log.Warn("Language-service icon bar outline failed for '" + fileName + "': " + ex.Message));
+
+			async Task FetchAsync() {
 				var registry = SD.GetService<LanguageServiceRegistry>();
 				if (registry == null || !registry.TryGetService(fileName, out var service))
 					return;
-				var outline = await service.GetDocumentOutlineAsync(new DocumentId(fileName), cancellationToken).ConfigureAwait(false);
+				var documentId = new DocumentId(fileName);
+				await service.UpsertDocumentAsync(documentId, document.Text, CancellationToken.None).ConfigureAwait(false);
+				var outline = await service.GetDocumentOutlineAsync(documentId, CancellationToken.None).ConfigureAwait(false);
 				await SD.MainThread.InvokeAsync(() => {
 					if (requestVersion != Volatile.Read(ref outlineRequestVersion))
 						return;
@@ -116,11 +121,11 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					foreach (var node in outline)
 						AddOutlineBookmarks(node, document);
 				});
-			} catch (OperationCanceledException) {
-			} catch (Exception ex) {
-				AddInLog.Log.Warn("Language-service icon bar outline failed for '" + fileName + "': " + ex.Message);
 			}
 		}
+
+		/// <summary>The editor is closed: no answer is shown and nothing asked again.</summary>
+		public void StopLanguageServiceBookmarks() => Interlocked.Increment(ref outlineRequestVersion);
 
 		/// <summary>The languages whose outline is a member tree, so the gutter's class/method
 		/// glyphs are meaningful. Deliberately a fixed list rather than "anything with an outline":

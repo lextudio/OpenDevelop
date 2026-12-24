@@ -14,15 +14,25 @@ public class RemoteLanguageServiceUpsertTests
 	sealed class Host : IRecoveringRoslynHost
 	{
 		public readonly List<string> Methods = new();
+		public readonly List<string> Texts = new();
+		public Func<Task>? BeforeChange;
 		public bool IsAlive => true;
 		public Task EnsureStartedAsync(CancellationToken cancellationToken) => Task.CompletedTask;
-		public Task<T> InvokeAsync<T>(string method, object arguments, CancellationToken cancellationToken)
+		public async Task<T> InvokeAsync<T>(string method, object arguments, CancellationToken cancellationToken)
 		{
 			lock (Methods)
 				Methods.Add(method);
 			if (method == RoslynProtocolMethods.DocumentStatus)
-				return Task.FromResult((T)(object)new WorkspaceDocumentInfo(DocumentReadiness.Ready, "/tmp/App.csproj", Array.Empty<string>()));
-			return Task.FromResult(default(T)!);
+				return (T)(object)new WorkspaceDocumentInfo(DocumentReadiness.Ready, "/tmp/App.csproj", Array.Empty<string>());
+			if (method == RoslynProtocolMethods.DocumentSymbol)
+				return (T)(object)new ProtocolResult<IReadOnlyList<DocumentOutlineNode>>(Array.Empty<DocumentOutlineNode>(), DocumentReadiness.Ready);
+			if (arguments is RemoteRoslynLanguageProtocol.DocumentUpdate update) {
+				if (BeforeChange != null)
+					await BeforeChange().WaitAsync(cancellationToken);
+				lock (Methods)
+					Texts.Add(update.text);
+			}
+			return default!;
 		}
 		public void Dispose() { }
 		public int Changes { get { lock (Methods) return Methods.Count(method => method == RoslynProtocolMethods.DidChange); } }
@@ -124,5 +134,68 @@ public class RemoteLanguageServiceUpsertTests
 		await service.UpsertDocumentAsync(new DocumentId(Document.FileName, "net8.0"), "class A { }", token);
 
 		Assert.Equal(sent + 1, host.Changes);
+	}
+
+	[Fact]
+	public async Task Giving_up_a_request_takes_nothing_from_the_others_waiting_for_the_same_text()
+	{
+		// The highlighting gives up its older request when the projects are loaded. Its text update was cancelled with it,
+		// and the foldings and the navigation bar, which waited for that update, stayed empty until the next edit.
+		var (service, host, transport) = Create();
+		using var _ = transport;
+		using var __ = service;
+		var token = TestContext.Current.CancellationToken;
+		await service.UpsertDocumentAsync(Document, "class A { }", token);
+		var sending = new TaskCompletionSource();
+		host.BeforeChange = () => sending.Task;
+		using var highlighting = new CancellationTokenSource();
+
+		var given = service.UpsertDocumentAsync(Document, "class B { }", highlighting.Token);
+		var outline = service.GetDocumentOutlineAsync(Document, token);
+		await highlighting.CancelAsync();
+
+		await Assert.ThrowsAnyAsync<OperationCanceledException>(() => given);
+		Assert.False(outline.IsCompleted);
+		sending.SetResult();
+		Assert.Empty(await outline.WaitAsync(TimeSpan.FromSeconds(5), token));
+		Assert.Equal("class B { }", host.Texts[^1]);
+	}
+
+	[Fact]
+	public async Task A_request_is_made_although_the_update_before_it_failed()
+	{
+		var (service, host, transport) = Create();
+		using var _ = transport;
+		using var __ = service;
+		var token = TestContext.Current.CancellationToken;
+		await service.UpsertDocumentAsync(Document, "class A { }", token);
+		host.BeforeChange = () => Task.FromException(new IOException("The designer host is not running."));
+		await Assert.ThrowsAsync<IOException>(() => service.UpsertDocumentAsync(Document, "class B { }", token));
+		host.BeforeChange = null;
+
+		Assert.Empty(await service.GetDocumentOutlineAsync(Document, token));
+
+		Assert.Equal("class B { }", host.Texts[^1]); // Replayed into the next host.
+	}
+
+	[Fact]
+	public async Task Texts_that_are_old_before_their_turn_are_not_sent()
+	{
+		var (service, host, transport) = Create();
+		using var _ = transport;
+		using var __ = service;
+		var token = TestContext.Current.CancellationToken;
+		await service.UpsertDocumentAsync(Document, "class A { }", token);
+		var sending = new TaskCompletionSource();
+		host.BeforeChange = () => sending.Task;
+		var first = service.UpsertDocumentAsync(Document, "class B { }", token);
+		var second = service.UpsertDocumentAsync(Document, "class C { }", token);
+		var third = service.UpsertDocumentAsync(Document, "class D { }", token);
+		host.Texts.Clear();
+
+		sending.SetResult();
+		await Task.WhenAll(first, second, third);
+
+		Assert.Equal(new[] { "class B { }", "class D { }" }, host.Texts);
 	}
 }

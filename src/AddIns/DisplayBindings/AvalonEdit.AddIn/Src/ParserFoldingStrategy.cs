@@ -99,11 +99,17 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		/// deadlocks whenever the language service's own continuations need the dispatcher (the same
 		/// trap QuickClassBrowser.FetchClassesAsync documents for the identical call).
 		/// </summary>
-		public async Task UpdateFoldingsFromOutlineAsync(FileName fileName)
+		public Task UpdateFoldingsFromOutlineAsync(FileName fileName)
 		{
-			if (fileName == null || textArea == null)
-				return;
-			var document = textArea.Document;
+			var document = textArea?.Document;
+			if (fileName == null || document == null)
+				return Task.CompletedTask;
+			return LanguageRequestRetry.RunAsync(() => FetchFoldingsAsync(fileName, document), () => textArea?.Document == document,
+				ex => AddInLog.Log.Warn("Folding update from document outline failed for '" + fileName + "': " + ex.Message));
+		}
+
+		async Task FetchFoldingsAsync(FileName fileName, TextDocument document)
+		{
 			// Regions of an older text would move the foldings of the current one, each of which redraws its lines;
 			// the edit that made them old starts its own update.
 			var version = document.Version;

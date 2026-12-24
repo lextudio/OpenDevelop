@@ -159,6 +159,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		IProject currentProject;
 		FileName currentFileName;
 		bool updatingTargetFrameworks;
+		int classesRequest;
 
 		void DoUpdate(FileName fileName)
 		{
@@ -173,7 +174,9 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				// dispatcher (the same trap as LanguageServiceParserAdapter's upsert) - so fetch on
 				// a background thread and apply back on the UI thread, re-selecting the caret item
 				// once the class list is actually populated.
-				_ = FetchClassesAsync(fileName);
+				int request = ++classesRequest;
+				_ = LanguageRequestRetry.RunAsync(() => FetchClassesAsync(fileName), () => currentFileName == fileName && classesRequest == request,
+					ex => AddInLog.Log.Warn("Navigation bar outline failed for '" + fileName + "': " + ex.Message));
 			}
 		}
 

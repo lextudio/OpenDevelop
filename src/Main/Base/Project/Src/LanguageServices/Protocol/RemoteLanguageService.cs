@@ -52,7 +52,12 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
                 buffers[file] = text;
                 foreach (var key in new List<DocumentId>(states.Keys))
                     if (StringComparer.OrdinalIgnoreCase.Equals(key.FileName, id.FileName)) states.Remove(key);
-                return updates = SendUpdateAsync(updates, id, text, token);
+                // Every later request waits for this update. Only the caller's waiting is cancelled: when the update itself was,
+                // the foldings and the navigation bar of a file were lost to the highlighting giving up its older request.
+                updates = SendUpdateAsync(updates, id, text, CancellationToken.None);
+                _ = updates.ContinueWith(static update => _ = update.Exception, CancellationToken.None,
+                    TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+                return token.CanBeCanceled ? updates.WaitAsync(token) : updates;
             }
         }
 
@@ -238,6 +243,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
             // A failed update must be observed by its caller, but must not poison all subsequent
             // full-text updates. Recovery retains the latest parent-owned text for replay.
             try { await previous.ConfigureAwait(false); } catch { }
+            lock (sync)
+                if (!buffers.TryGetValue(new DocumentId(id.FileName), out var latest) || latest != text)
+                    return; // The update with the newer text follows, or the solution was closed.
             await Protocol.TextDocumentDidChangeAsync(Document(id), text, token).ConfigureAwait(false);
             var state = await Protocol.RoslynDocumentStatusAsync(Document(id), token).ConfigureAwait(false);
             lock (sync)
@@ -251,7 +259,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
         {
             Task pending;
             lock (sync) pending = updates;
-            await pending.ConfigureAwait(false);
+            // An update that failed is its sender's error; the text reaches the next host with the replay.
+            try { await pending.ConfigureAwait(false); } catch { }
             var result = await request().ConfigureAwait(false);
             lock (sync)
             {
