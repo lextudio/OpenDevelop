@@ -23,7 +23,9 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
 using AvalonDock;
@@ -525,7 +527,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			dockingManager.Resources.Add(new DataTemplateKey(typeof(AvalonWorkbenchWindow)), documentTemplate);
 		}
 
-		// The theme's own template shows the title alone; this one puts the icon before it when the tab has one.
+		// The theme's own template shows the title alone; this one puts the icon before it when the tab has one, and a long name is cut before
+		// a "[decompiled]" behind it, not that. The icon is drawn in the color of the text, which differs between a selected tab and the others.
 		static DataTemplate CreateDocumentHeaderTemplate()
 		{
 			var icon = new FrameworkElementFactory(typeof(Image), "icon");
@@ -533,18 +536,68 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			icon.SetValue(FrameworkElement.HeightProperty, 14.0);
 			icon.SetValue(FrameworkElement.MarginProperty, new Thickness(0, 0, 4, 0));
 			icon.SetValue(DockPanel.DockProperty, Dock.Left);
-			icon.SetBinding(Image.SourceProperty, new Binding(nameof(LayoutContent.IconSource)));
+			icon.SetBinding(Image.SourceProperty, new MultiBinding {
+				Converter = new IconInTextColorConverter(),
+				Bindings = {
+					new Binding(nameof(LayoutContent.IconSource)),
+					new Binding { Path = new PropertyPath(TextElement.ForegroundProperty), RelativeSource = RelativeSource.Self },
+				},
+			});
 			var title = new FrameworkElementFactory(typeof(TextBlock));
-			title.SetBinding(TextBlock.TextProperty, new Binding(nameof(LayoutContent.Title)));
+			title.SetBinding(TextBlock.TextProperty, new Binding(nameof(LayoutContent.Title)) { Converter = new TitlePartConverter() });
 			title.SetValue(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis);
+			var suffix = new FrameworkElementFactory(typeof(TextBlock));
+			suffix.SetBinding(TextBlock.TextProperty, new Binding(nameof(LayoutContent.Title)) { Converter = new TitlePartConverter { Suffix = true } });
+			suffix.SetValue(DockPanel.DockProperty, Dock.Right);
 			var panel = new FrameworkElementFactory(typeof(DockPanel));
+			// In a tab that is wider than its title the suffix stays beside the name.
+			panel.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Left);
 			panel.AppendChild(icon);
+			panel.AppendChild(suffix);
 			panel.AppendChild(title);
 			var template = new DataTemplate { VisualTree = panel };
 			var withoutIcon = new DataTrigger { Binding = new Binding(nameof(LayoutContent.IconSource)), Value = null };
 			withoutIcon.Setters.Add(new Setter(UIElement.VisibilityProperty, Visibility.Collapsed, "icon"));
 			template.Triggers.Add(withoutIcon);
 			return template;
+		}
+
+		/// <summary>An icon of one color and the brush of the text beside it. Not an opacity mask: OpenAvalon does not apply one to a shape.</summary>
+		sealed class IconInTextColorConverter : IMultiValueConverter
+		{
+			public object Convert(object[] values, Type targetType, object parameter, System.Globalization.CultureInfo culture)
+				=> values is [DrawingImage { Drawing: { } drawing }, SolidColorBrush text] ? new DrawingImage(Paint(drawing, text)) : values[0] as ImageSource;
+
+			static Drawing Paint(Drawing drawing, SolidColorBrush text)
+			{
+				switch (drawing) {
+					case DrawingGroup group:
+						var painted = new DrawingGroup { Transform = group.Transform, Opacity = group.Opacity, ClipGeometry = group.ClipGeometry };
+						foreach (var child in group.Children)
+							painted.Children.Add(Paint(child, text));
+						return painted;
+					// What is transparent only gives the icon its size.
+					case GeometryDrawing { Brush: SolidColorBrush { Color.A: > 0 } brush } shape:
+						return new GeometryDrawing(new SolidColorBrush(text.Color) { Opacity = brush.Opacity * brush.Color.A / 255 }, null, shape.Geometry);
+					default:
+						return drawing;
+				}
+			}
+
+			public object[] ConvertBack(object value, Type[] targetTypes, object parameter, System.Globalization.CultureInfo culture) => throw new NotSupportedException();
+		}
+
+		sealed class TitlePartConverter : IValueConverter
+		{
+			public bool Suffix { get; init; }
+
+			public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
+			{
+				var (name, suffix) = DecompiledDocument.SplitTitle(value as string ?? "");
+				return Suffix ? suffix : name;
+			}
+
+			public object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) => throw new NotSupportedException();
 		}
 
 		static Style CreateToolPaneStyle()

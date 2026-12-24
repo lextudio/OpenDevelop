@@ -33,6 +33,15 @@ public class DecompiledDocumentTests
 		Assert.Null(DecompiledDocument.Find(Path.Combine(root, "json", "JsonConvert.cs")));
 	}
 
+	[Theory]
+	[InlineData("JsonConvert [decompiled]", "JsonConvert", " [decompiled]")]
+	[InlineData("Program.cs", "Program.cs", "")]
+	[InlineData("a [1].cs", "a [1].cs", "")]
+	[InlineData("[x]", "[x]", "")]
+	[InlineData("", "", "")]
+	public void ATitle_IsCutBeforeTheMark(string title, string name, string suffix)
+		=> Assert.Equal((name, suffix), DecompiledDocument.SplitTitle(title));
+
 	[Fact]
 	public void EveryLanguageKeepsThePlaceholders()
 	{
@@ -43,7 +52,10 @@ public class DecompiledDocumentTests
 		Assert.Equal(22, files.Length);
 		foreach (string file in files) {
 			var texts = XDocument.Load(file).Root!.Elements("data").ToLookup(data => (string)data.Attribute("name")!, data => data.Element("value")!.Value);
-			Assert.Contains("${Name}", Assert.Single(texts["MainWindow.DecompiledDocument.Title"]));
+			string title = Assert.Single(texts["MainWindow.DecompiledDocument.Title"]);
+			Assert.Contains("${Name}", title);
+			// The tab cuts the name of a long title and keeps the rest.
+			Assert.Equal("${Name}", DecompiledDocument.SplitTitle(title).Name);
 			string toolTip = Assert.Single(texts["MainWindow.DecompiledDocument.ToolTip"]);
 			Assert.Contains("${Name}", toolTip);
 			Assert.Contains("${Version}", toolTip);

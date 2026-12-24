@@ -172,9 +172,10 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 		}
 
-		[DevFlowAction("od.document-tabs.snapshot", Description = "Render the docking manager (target 'tabs', the default) or a freshly loaded Visual Style options panel laid out off screen (target 'options') to a BMP file (the only format the portable backend encodes), to look at the document tabs or their options")]
+		[DevFlowAction("od.document-tabs.snapshot", Description = "Render the docking manager (target 'tabs', the default), the opened list of open documents at the end of the tabs (target 'list') or a freshly loaded Visual Style options panel laid out off screen (target 'options') to a BMP file (the only format the portable backend encodes), to look at the document tabs or their options")]
 		public static string Snapshot(string path, string target = "tabs")
 		{
+			ContextMenu list = null;
 			try {
 				FrameworkElement element;
 				if (target == "options") {
@@ -184,6 +185,15 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 					element.Measure(new Size(520, double.PositiveInfinity));
 					element.Arrange(new Rect(element.DesiredSize));
 					element.UpdateLayout();
+				} else if (target == "list") {
+					var button = Descendants<LayoutDocumentPaneControl>(Manager).SelectMany(Descendants<DropDownButton>).FirstOrDefault(item => item.Name == "MenuDropDownButton" && item.IsVisible);
+					if (button?.DropDownContextMenu == null)
+						return JsonSerializer.Serialize(new { success = false, error = "No list of open documents is shown" });
+					list = button.DropDownContextMenu;
+					list.PlacementTarget = button;
+					list.IsOpen = true;
+					list.UpdateLayout();
+					element = list;
 				} else {
 					element = Manager;
 				}
@@ -205,6 +215,20 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				return JsonSerializer.Serialize(new { success = true, path, width = bitmap.PixelWidth, height = bitmap.PixelHeight });
 			} catch (Exception ex) {
 				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			} finally {
+				if (list != null)
+					list.IsOpen = false;
+			}
+		}
+
+		static IEnumerable<T> Descendants<T>(DependencyObject parent) where T : DependencyObject
+		{
+			for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++) {
+				var child = VisualTreeHelper.GetChild(parent, i);
+				if (child is T match)
+					yield return match;
+				foreach (T descendant in Descendants<T>(child))
+					yield return descendant;
 			}
 		}
 

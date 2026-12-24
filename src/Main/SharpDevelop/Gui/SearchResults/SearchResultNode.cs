@@ -28,6 +28,7 @@ using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Editor.Search;
+using ICSharpCode.SharpDevelop.Gui;
 
 namespace ICSharpCode.SharpDevelop.Editor.Search
 {
@@ -99,10 +100,11 @@ namespace ICSharpCode.SharpDevelop.Editor.Search
 			}
 			
 			if (showFileName) {
+				var (name, place) = DecompiledDocument.Describe(anchor.FileName);
 				textBlock.Inlines.Add(
 					new Run {
 						Text = StringParser.Parse("\t${res:MainWindow.Windows.SearchResultPanel.In} ")
-							+ Path.GetFileName(anchor.FileName) + "(" + Path.GetDirectoryName(anchor.FileName) +")",
+							+ name + "(" + place + ")",
 						FontStyle = FontStyles.Italic
 					});
 			}

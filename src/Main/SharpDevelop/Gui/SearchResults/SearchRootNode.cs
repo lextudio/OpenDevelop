@@ -26,6 +26,8 @@ using System.Windows.Documents;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor.Search;
+using ICSharpCode.SharpDevelop.Gui;
+using ICSharpCode.SharpDevelop.Project;
 
 namespace ICSharpCode.SharpDevelop.Editor.Search
 {
@@ -52,17 +54,18 @@ namespace ICSharpCode.SharpDevelop.Editor.Search
 		public SearchRootNode(string title, IList<SearchResultMatch> results)
 		{
 			this.Title = title;
-			this.resultNodes = new ObservableCollection<SearchResultNode>(results.Select(r => new SearchResultNode(r)));
+			// The user's own code first; OrderBy keeps the order within both parts.
+			this.resultNodes = new ObservableCollection<SearchResultNode>(results.OrderBy(r => IsDecompiled(r.FileName)).Select(r => new SearchResultNode(r)));
 			this.fileNodes = new ObservableCollection<SearchFileNode>(
 				resultNodes.GroupBy(r => r.FileName)
 				.Select(g => new SearchFileNode(g.Key, g.ToList()))
 			);
 			this.projectNodes = new ObservableCollection<SearchProjectNode>(
-				resultNodes.GroupBy(r => SD.ProjectService.FindProjectContainingFile(r.FileName))
+				resultNodes.GroupBy(r => SearchProjectNode.ProjectOf(r.FileName))
 				.Select(g => new SearchProjectNode(g.Key, g.OfType<SearchNode>().ToList()))
 			);
 			this.projectAndFileNodes = new ObservableCollection<SearchProjectNode>(
-				resultNodes.GroupBy(r => SD.ProjectService.FindProjectContainingFile(r.FileName))
+				resultNodes.GroupBy(r => SearchProjectNode.ProjectOf(r.FileName))
 				.Select(g => new SearchProjectNode(g.Key, g.GroupBy(r => r.FileName).Select(g2 => new SearchFileNode(g2.Key, g2.ToList())).OfType<SearchNode>().ToList()))
 			);
 			this.IsExpanded = true;
@@ -71,18 +74,27 @@ namespace ICSharpCode.SharpDevelop.Editor.Search
 		public void Add(SearchedFile searchedFile)
 		{
 			var results = searchedFile.Matches.Select(m => new SearchResultNode(m)).ToList();
-			resultNodes.AddRange(results);
-			this.fileNodes.Add(new SearchFileNode(searchedFile.FileName, results));
-			foreach (var g in results.GroupBy(r => SD.ProjectService.FindProjectContainingFile(r.FileName))) {
+			if (IsDecompiled(searchedFile.FileName)) {
+				resultNodes.AddRange(results);
+				fileNodes.Add(new SearchFileNode(searchedFile.FileName, results));
+			} else {
+				int at = resultNodes.Count;
+				while (at > 0 && IsDecompiled(resultNodes[at - 1].FileName))
+					at--;
+				foreach (var result in results)
+					resultNodes.Insert(at++, result);
+				InsertBeforeDecompiled(fileNodes, new SearchFileNode(searchedFile.FileName, results), node => IsDecompiled(node.FileName));
+			}
+			foreach (var g in results.GroupBy(r => SearchProjectNode.ProjectOf(r.FileName))) {
 				var p = projectNodes.FirstOrDefault(n => n.Project == g.Key);
 				var p2 = projectAndFileNodes.FirstOrDefault(n => n.Project == g.Key);
 				if (p == null) {
-					projectNodes.Add(new SearchProjectNode(g.Key, g.OfType<SearchNode>().ToList()));
+					InsertBeforeDecompiled(projectNodes, new SearchProjectNode(g.Key, g.OfType<SearchNode>().ToList()), node => node.Project is ReadOnlyProject);
 				} else {
 					p.Children = new List<SearchNode>(p.Children.Concat(g.AsEnumerable()));
 				}
 				if (p2 == null) {
-					projectAndFileNodes.Add(new SearchProjectNode(g.Key, g.GroupBy(r => r.FileName).Select(g2 => new SearchFileNode(g2.Key, g2.ToList())).OfType<SearchNode>().ToList()));
+					InsertBeforeDecompiled(projectAndFileNodes, new SearchProjectNode(g.Key, g.GroupBy(r => r.FileName).Select(g2 => new SearchFileNode(g2.Key, g2.ToList())).OfType<SearchNode>().ToList()), node => node.Project is ReadOnlyProject);
 				} else {
 					var f = p2.Children.OfType<SearchFileNode>().FirstOrDefault(n => n.FileName == searchedFile.FileName);
 					if (f == null) {
@@ -97,6 +109,17 @@ namespace ICSharpCode.SharpDevelop.Editor.Search
 			InvalidateText();
 		}
 		
+		static bool IsDecompiled(FileName fileName) => DecompiledDocument.Find(fileName) != null;
+
+		/// <summary>At the end of the user's own code, or of everything when the node itself is decompiled.</summary>
+		static void InsertBeforeDecompiled<T>(ObservableCollection<T> nodes, T node, Func<T, bool> isDecompiled)
+		{
+			int at = nodes.Count;
+			while (at > 0 && !isDecompiled(node) && isDecompiled(nodes[at - 1]))
+				at--;
+			nodes.Insert(at, node);
+		}
+
 		public void GroupResultsBy(SearchResultGroupingKind kind)
 		{
 			bool perFile = false;

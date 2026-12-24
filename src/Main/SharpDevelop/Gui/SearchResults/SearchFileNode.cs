@@ -25,6 +25,7 @@ using System.Windows.Documents;
 
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Project;
 
 namespace ICSharpCode.SharpDevelop.Editor.Search
@@ -42,10 +43,11 @@ namespace ICSharpCode.SharpDevelop.Editor.Search
 		
 		protected override object CreateText()
 		{
+			var (name, place) = DecompiledDocument.Describe(FileName);
 			TextBlock textBlock = new TextBlock {
 				Inlines = {
-					new Bold(new Run(Path.GetFileName(FileName))),
-					new Run(StringParser.Parse(" (${res:MainWindow.Windows.SearchResultPanel.In} ") + Path.GetDirectoryName(FileName) + ")")
+					new Bold(new Run(name)),
+					new Run(StringParser.Parse(" (${res:MainWindow.Windows.SearchResultPanel.In} ") + place + ")")
 				}
 			};
 			AutomationProperties.SetAutomationId(textBlock, "SearchFileNode");
@@ -60,9 +62,12 @@ namespace ICSharpCode.SharpDevelop.Editor.Search
 	
 	public class SearchProjectNode : SearchNode
 	{
-		public IProject Project { get; private set; }
+		/// <summary>The <see cref="IProject"/>, or the <see cref="ReadOnlyProject"/> of a decompiled assembly; null for files of neither.</summary>
+		public object Project { get; private set; }
+
+		internal static object ProjectOf(FileName fileName) => (object)SD.ProjectService.FindProjectContainingFile(fileName) ?? ReadOnlyProjects.Find(fileName);
 		
-		public SearchProjectNode(IProject project, IList<SearchNode> resultNodes)
+		public SearchProjectNode(object project, IList<SearchNode> resultNodes)
 		{
 			this.Project = project;
 			this.Children = resultNodes;
@@ -74,9 +79,12 @@ namespace ICSharpCode.SharpDevelop.Editor.Search
 			string fileName = SD.ResourceService.GetString("MainWindow.Windows.SearchResultPanel.NoProject");
 			string directory = null;
 			
-			if (Project != null) {
-				fileName = Path.GetFileNameWithoutExtension(Project.FileName);
-				directory = Path.GetDirectoryName(Project.FileName);
+			if (Project is IProject project) {
+				fileName = Path.GetFileNameWithoutExtension(project.FileName);
+				directory = Path.GetDirectoryName(project.FileName);
+			} else if (Project is ReadOnlyProject readOnly) {
+				fileName = readOnly.Name;
+				directory = readOnly.DecompiledFrom?.AssemblyFile;
 			}
 			
 			if (directory != null) {
