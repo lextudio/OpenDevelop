@@ -409,12 +409,17 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 				return Array.Empty<SymbolNavigationNode>();
 			var solution = _workspace.CurrentSolution;
 			var found = await SymbolFinder.FindSourceDeclarationsWithPatternAsync(solution, query, SymbolFilter.TypeAndMember, cancellationToken);
-			return found.Where(symbol => !symbol.IsImplicitlyDeclared && symbol is not IMethodSymbol { MethodKind: not MethodKind.Ordinary })
+			HashSet<Microsoft.CodeAnalysis.ProjectId> readOnly;
+			lock (_documentLock)
+				readOnly = _projectSnapshots.Where(entry => entry.Value.IsReadOnly && _projectsByKey.ContainsKey(entry.Key)).Select(entry => _projectsByKey[entry.Key]).ToHashSet();
+			var ordered = found.Where(symbol => !symbol.IsImplicitlyDeclared && symbol is not IMethodSymbol { MethodKind: not MethodKind.Ordinary })
 				// A project with several target frameworks has every symbol once for each.
 				.SelectMany(symbol => SourceTargets(new[] { symbol }, solution).Take(1).Select(target => (Symbol: symbol, Target: target)))
 				.DistinctBy(entry => (entry.Target.FileName, entry.Target.Span))
 				.OrderBy(entry => Rank(entry.Symbol.Name)).ThenBy(entry => entry.Symbol.Name, StringComparer.OrdinalIgnoreCase)
-				.Take(MaximumWorkspaceSymbols)
+				.ToLookup(entry => solution.GetDocumentIdsWithFilePath(entry.Target.FileName) is [var first, ..] && readOnly.Contains(first.ProjectId));
+			// Each has its own share, so that a large decompiled assembly does not push the user's code out, nor the other way round.
+			return ordered[false].Take(MaximumWorkspaceSymbols).Concat(ordered[true].Take(MaximumWorkspaceSymbols))
 				.Select(entry => new SymbolNavigationNode(entry.Symbol.Name, entry.Symbol is INamedTypeSymbol type ? type.TypeKind.ToString() : entry.Symbol.Kind.ToString(), entry.Target,
 					container: (entry.Symbol.ContainingType ?? (entry.Symbol.ContainingNamespace is { IsGlobalNamespace: false } ns ? (ISymbol)ns : null))?.ToDisplayString()))
 				.ToArray();

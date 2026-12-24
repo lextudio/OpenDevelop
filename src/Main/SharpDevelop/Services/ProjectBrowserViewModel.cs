@@ -530,8 +530,8 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
                         || ShowUnloadedProjects;
                     var root = folder != null ? folder.Scan(closed => ProjectBrowserTreeBuilder.BuildFolderTree(folder.Root, () => closed() || refreshVersion != Volatile.Read(ref treeRefreshVersion) || disposed))
                         : ProjectBrowserTreeBuilder.BuildSolutionTree(solution, includeAllFiles, showUnloaded, refreshGitStatus: false);
-                    // The projects to read stand below the solution or folder, each as a root of its own.
-                    return ReadOnlyProjects.Items.Select(ProjectBrowserTreeBuilder.BuildReadOnlyTree).Prepend(root).Where(node => node != null).ToArray();
+                    // The projects to read stand below the solution or folder, each as a root of its own, by name.
+                    return ReadOnlyProjects.Items.OrderBy(project => project.Name, StringComparer.CurrentCultureIgnoreCase).Select(ProjectBrowserTreeBuilder.BuildReadOnlyTree).Prepend(root).Where(node => node != null).ToArray();
                 });
 
                 // LibreWPF does not install a SynchronizationContext that guarantees an await

@@ -3469,6 +3469,9 @@ Idź do 'Opcje-&gt;Styl wizualny' i zmień atmosferę bieżącego języka.</valu
   <data name="MainWindow.DecompiledDocument.AssemblyVersion" xml:space="preserve">
     <value>Wersja zestawu: ${Version}</value>
   </data>
+  <data name="MainWindow.DecompiledDocument.CannotChange" xml:space="preserve">
+    <value>${Name} to zdekompilowany kod. Jest tylko do odczytu i nie można go zmienić.</value>
+  </data>
   <data name="MainWindow.DecompiledDocument.Title" xml:space="preserve">
     <value>${Name} [zdekompilowane]</value>
   </data>

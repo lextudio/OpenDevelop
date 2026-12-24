@@ -40,6 +40,7 @@ using ICSharpCode.AvalonEdit.Utils;
 using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Editor.Bookmarks;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Editor.CodeCompletion;
@@ -802,6 +803,10 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		
 		void TextAreaTextEntering(object sender, TextCompositionEventArgs e)
 		{
+			if (ReadOnlyProjects.RefuseChange(this.FileName)) {
+				e.Handled = true;
+				return;
+			}
 			// don't start new code completion if there is still a completion window open
 			if (CompletionWindow != null)
 				return;

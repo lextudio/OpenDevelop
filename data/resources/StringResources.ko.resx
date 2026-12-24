@@ -3843,6 +3843,9 @@ Windows Forms 구성 요소가 아무 것도 사용가능하지 않습니다. �
   <data name="MainWindow.DecompiledDocument.AssemblyVersion" xml:space="preserve">
     <value>어셈블리 버전: ${Version}</value>
   </data>
+  <data name="MainWindow.DecompiledDocument.CannotChange" xml:space="preserve">
+    <value>${Name}은(는) 디컴파일된 코드입니다. 읽기 전용이므로 변경할 수 없습니다.</value>
+  </data>
   <data name="MainWindow.DecompiledDocument.Title" xml:space="preserve">
     <value>${Name} [디컴파일됨]</value>
   </data>

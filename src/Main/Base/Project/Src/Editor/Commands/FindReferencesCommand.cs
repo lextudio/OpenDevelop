@@ -139,6 +139,8 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 	[Contribution]
 	public class RenameSymbolCommand : MainThreadCommand
 	{
+		protected override bool ChangesText => true;
+
 		public override CommandConfiguration CommandConfiguration => new("${res:SharpDevelop.Refactoring.RenameCommand}") {
 			Placements = [CommandPlacement.KnownPlacements.SearchMenu.WithInsertPosition(insertAfter: "FindReferences").WithPriority(90)],
 			ItemId = "Rename",

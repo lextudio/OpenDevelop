@@ -81,6 +81,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			});
 			ReadOnlyProjects.Loaded += OnReadOnlyProjectLoaded;
 			ReadOnlyProjects.Closed += OnReadOnlyProjectClosed;
+			// This starts some seconds after the window: an assembly opened before would never reach the language service.
+			foreach (var project in ReadOnlyProjects.Items)
+				OnReadOnlyProjectLoaded(project);
 			buildService = SD.GetService<IBuildService>();
 			if (buildService != null)
 				buildService.BuildFinished += OnBuildFinished;

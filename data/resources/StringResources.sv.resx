@@ -3702,6 +3702,9 @@ Gå till 'Inställningar-&gt;Visuell stil' och ändra den nuvarande språkmiljö
   <data name="MainWindow.DecompiledDocument.AssemblyVersion" xml:space="preserve">
     <value>Sammansättningsversion: ${Version}</value>
   </data>
+  <data name="MainWindow.DecompiledDocument.CannotChange" xml:space="preserve">
+    <value>${Name} har dekompilerats. Koden är skrivskyddad och kan inte ändras.</value>
+  </data>
   <data name="MainWindow.DecompiledDocument.Title" xml:space="preserve">
     <value>${Name} [dekompilerad]</value>
   </data>

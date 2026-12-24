@@ -23,6 +23,7 @@ using ICSharpCode.AvalonEdit.AddIn.Snippets;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Editor.CodeCompletion;
 using ICSharpCode.SharpDevelop.Gui;
@@ -51,7 +52,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Commands
 		void Run()
 		{
 			ITextEditor editor = SD.GetActiveViewContentService<ITextEditor>();
-			if (editor == null)
+			if (editor == null || ReadOnlyProjects.RefuseChange(editor.FileName))
 				return;
 			
 			CodeSnippetGroup group = SnippetManager.Instance.FindGroup(Path.GetExtension(editor.FileName));

@@ -34,6 +34,8 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 {
 	public abstract class PasteAsCommand : MainThreadCommand
 	{
+		protected override bool ChangesText => true;
+
 		/// <summary>Edit &gt; Insert. Its first item creates it, so every item of the IDE's names it through this property.</summary>
 		internal static CommandPlacement InsertMenu { get; } = CommandPlacement.Submenu(CommandPlacement.KnownPlacements.EditMenu, "Insert",
 			"${res:XML.MainMenu.EditMenu.Insert}", insertBefore: "FormatSeparator", order: 100);

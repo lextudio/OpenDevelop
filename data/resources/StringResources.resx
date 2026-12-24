@@ -5521,6 +5521,9 @@ Unable to find 'WelcomeDialogId' in Dialogs.wxs</comment>
   <data name="MainWindow.DecompiledDocument.AssemblyVersion" xml:space="preserve">
     <value>Assembly version: ${Version}</value>
   </data>
+  <data name="MainWindow.DecompiledDocument.CannotChange" xml:space="preserve">
+    <value>${Name} was decompiled. Its code is there to read and cannot be changed.</value>
+  </data>
   <data name="MainWindow.DecompiledDocument.Title" xml:space="preserve">
     <value>${Name} [decompiled]</value>
   </data>

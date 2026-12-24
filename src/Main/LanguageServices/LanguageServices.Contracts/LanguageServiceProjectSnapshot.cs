@@ -83,6 +83,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 		/// </summary>
 		public string? IntermediateAssemblyFileName { get; init; }
 
+		/// <summary>The project is no part of the solution but there to read, such as a decompiled assembly: a search names the user's own code first.</summary>
+		public bool IsReadOnly { get; set; }
+
 		/// <summary>True for a file the Razor source generator compiles.</summary>
 		public static bool IsRazorFile(string? path) => path is not null
 			&& (path.EndsWith(".razor", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".cshtml", StringComparison.OrdinalIgnoreCase));
@@ -91,7 +94,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			new(ProjectFileName, Language, DocumentFileNames, MetadataReferenceFileNames, ProjectReferenceFileNames,
 				PreprocessorSymbols, LanguageVersion, NullableContext, TargetFramework, AnalyzerAssemblyFileNames,
 				AdditionalFileNames) { SolutionDirectory = directory, GlobalUsings = GlobalUsings, GeneratedFileNames = GeneratedFileNames, CompilerFeatures = CompilerFeatures, VisualBasicOptions = VisualBasicOptions,
-					IntermediateAssemblyFileName = IntermediateAssemblyFileName,
+					IntermediateAssemblyFileName = IntermediateAssemblyFileName, IsReadOnly = IsReadOnly,
 					AnalyzerConfigFileNames = AnalyzerConfigFileNames, NoWarn = NoWarn, WarningsAsErrors = WarningsAsErrors,
 					WarningsNotAsErrors = WarningsNotAsErrors, TreatWarningsAsErrors = TreatWarningsAsErrors, OutputType = OutputType };
 	}

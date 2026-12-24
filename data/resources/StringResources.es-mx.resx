@@ -5110,6 +5110,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.DecompiledDocument.AssemblyVersion" xml:space="preserve">
     <value>Versión del ensamblado: ${Version}</value>
   </data>
+  <data name="MainWindow.DecompiledDocument.CannotChange" xml:space="preserve">
+    <value>${Name} se descompiló. Su código es solo para lectura y no se puede cambiar.</value>
+  </data>
   <data name="MainWindow.DecompiledDocument.Title" xml:space="preserve">
     <value>${Name} [descompilado]</value>
   </data>

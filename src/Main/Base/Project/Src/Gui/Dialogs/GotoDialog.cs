@@ -76,6 +76,8 @@ namespace ICSharpCode.SharpDevelop.Gui
 			public object Tag;
 			public string Text { get; private set; }
 			public bool InCurrentFile { get; private set; }
+			/// <summary>In a project that is only there to read: listed behind the user's own code that matches as well.</summary>
+			public bool InReadOnlyProject { get; set; }
 			IImage image;
 			int matchType;
 			
@@ -103,6 +105,8 @@ namespace ICSharpCode.SharpDevelop.Gui
 				int r = matchType.CompareTo(other.matchType);
 				if (r != 0)
 					return -r;
+				if (InReadOnlyProject != other.InReadOnlyProject)
+					return InReadOnlyProject ? 1 : -1;
 				return Text.CompareTo(other.Text);
 			}
 		}
@@ -271,9 +275,10 @@ namespace ICSharpCode.SharpDevelop.Gui
 				listBox.ItemsSource = null;
 				foreach (var symbol in symbols) {
 					// The server matches in its own way, so what it returns is kept even where GetMatchType finds nothing.
-					AddItem(symbol.Name + " (" + (string.IsNullOrEmpty(symbol.Container) ? "" : symbol.Container + ", ") + Path.GetFileName(symbol.Target.FileName) + ")",
+					var readOnlyProject = ReadOnlyProjects.Find(symbol.Target.FileName);
+					AddItem(symbol.Name + " (" + (string.IsNullOrEmpty(symbol.Container) ? "" : symbol.Container + ", ") + (readOnlyProject?.Name ?? Path.GetFileName(symbol.Target.FileName)) + ")",
 						ClassBrowserIconService.GotoArrow, new FileLineReference(symbol.Target.FileName, symbol.Target.Position.Line, symbol.Target.Position.Column),
-						Math.Max(GetMatchType(text, symbol.Name), MatchType_ContainsMatch_CaseInsensitive), false);
+						Math.Max(GetMatchType(text, symbol.Name), MatchType_ContainsMatch_CaseInsensitive), false, readOnlyProject != null);
 				}
 				ShowItems();
 				if (selected != null)
@@ -289,8 +294,8 @@ namespace ICSharpCode.SharpDevelop.Gui
 			var requests = new List<System.Threading.Tasks.Task<IReadOnlyList<LanguageServices.SymbolNavigationNode>>> {
 				LanguageServices.Lsp.LspServiceManager.FindWorkspaceSymbolsAsync(text, none)
 			};
-			// One Roslyn workspace holds the C# and the Visual Basic projects; without a solution it is not worth starting.
-			if (SD.ProjectService.CurrentSolution != null && SD.GetService<LanguageServices.LanguageServiceRegistry>() is { } registry) {
+			// One Roslyn workspace holds the C# and the Visual Basic projects; without either and without an assembly to read it is not worth starting.
+			if ((SD.ProjectService.CurrentSolution != null || ReadOnlyProjects.Items.Count > 0) && SD.GetService<LanguageServices.LanguageServiceRegistry>() is { } registry) {
 				var services = new[] { ".cs", ".vb" }.Select(extension => registry.TryGetService(extension, out var service) ? service : null)
 					.OfType<LanguageServices.ILanguageServerFeatures>().Distinct();
 				requests.AddRange(services.Select(service => service.FindWorkspaceSymbolsAsync(text, none)));
@@ -452,12 +457,13 @@ namespace ICSharpCode.SharpDevelop.Gui
 			}
 		}
 		
-		void AddItem(string text, IImage image, object tag, int matchType, bool inCurrentFile)
+		void AddItem(string text, IImage image, object tag, int matchType, bool inCurrentFile, bool inReadOnlyProject = false)
 		{
 			if (!visibleEntries.Add(text))
 				return;
 			GotoEntry item = new GotoEntry(text, image, matchType, inCurrentFile);
 			item.Tag = tag;
+			item.InReadOnlyProject = inReadOnlyProject;
 			newItems.Add(item);
 		}
 		

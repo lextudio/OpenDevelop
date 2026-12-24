@@ -2099,6 +2099,9 @@ Toate modificările se vor pierde.</value>
   <data name="MainWindow.DecompiledDocument.AssemblyVersion" xml:space="preserve">
     <value>Versiunea ansamblului: ${Version}</value>
   </data>
+  <data name="MainWindow.DecompiledDocument.CannotChange" xml:space="preserve">
+    <value>${Name} a fost decompilat. Codul este doar pentru citire și nu poate fi modificat.</value>
+  </data>
   <data name="MainWindow.DecompiledDocument.Title" xml:space="preserve">
     <value>${Name} [decompilat]</value>
   </data>

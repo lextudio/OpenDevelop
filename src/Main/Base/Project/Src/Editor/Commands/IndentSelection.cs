@@ -33,6 +33,8 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 	[Contribution]
 	public class IndentSelection : MainThreadCommand
 	{
+		protected override bool ChangesText => true;
+
 		public override CommandConfiguration CommandConfiguration => new("${res:XML.TextAreaContextMenu.Indent}") {
 			Placements = [CommandPlacement.KnownPlacements.TextEditorContextMenu.WithPriority(90)],
 			ItemId = "Indent",

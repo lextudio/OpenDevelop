@@ -23,6 +23,7 @@ using System.Linq;
 using ICSharpCode.Core;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Gui;
 using System.Threading;
@@ -48,6 +49,8 @@ namespace ICSharpCode.AvalonEdit.AddIn.Commands
 
 		void Run()
 		{
+			if (ReadOnlyProjects.RefuseChange(SD.GetActiveViewContentService<ITextEditor>()?.FileName))
+				return;
 			SortOptionsDialog dlg = new SortOptionsDialog();
 			dlg.Owner = SD.Workbench.MainWindow;
 			if (dlg.ShowDialog() == true) {

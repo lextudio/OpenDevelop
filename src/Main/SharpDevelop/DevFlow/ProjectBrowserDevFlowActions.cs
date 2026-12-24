@@ -112,7 +112,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 					kind = node.Kind.ToString(),
 					name = node.Name,
 					isUnavailable = node.IsUnavailable,
-					unavailableReason = node.UnavailableReason,
+					unavailableReason = node.UnavailableReason, toolTip = node.ToolTip, isReadOnly = node.IsReadOnly,
 					children = node.Children.Count
 				});
 			} catch (Exception ex) {

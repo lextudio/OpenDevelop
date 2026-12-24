@@ -4095,6 +4095,9 @@ Use somente letras, dígitos, espaço, "." ou "_" são permitidos.</value>
   <data name="MainWindow.DecompiledDocument.AssemblyVersion" xml:space="preserve">
     <value>Versão do assembly: ${Version}</value>
   </data>
+  <data name="MainWindow.DecompiledDocument.CannotChange" xml:space="preserve">
+    <value>${Name} foi descompilado. O código é somente leitura e não pode ser alterado.</value>
+  </data>
   <data name="MainWindow.DecompiledDocument.Title" xml:space="preserve">
     <value>${Name} [descompilado]</value>
   </data>

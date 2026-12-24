@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.LanguageServices;
 
 namespace ICSharpCode.SharpDevelop.Project
@@ -46,7 +47,16 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// <summary>
 		/// What the language service loads; null until the files are there. Set it, then call <see cref="ReadOnlyProjects.NotifyLoaded"/>.
 		/// </summary>
-		public LanguageServiceProjectSnapshot? Snapshot { get; set; }
+		public LanguageServiceProjectSnapshot? Snapshot {
+			get => snapshot;
+			set {
+				if (value != null)
+					value.IsReadOnly = true;
+				snapshot = value;
+			}
+		}
+
+		LanguageServiceProjectSnapshot? snapshot;
 
 		public bool Contains(string? fileName)
 			=> fileName != null && fileName.Length > Folder.Length + 1 && fileName.StartsWith(Folder, StringComparison.OrdinalIgnoreCase)
@@ -106,6 +116,18 @@ namespace ICSharpCode.SharpDevelop.Project
 				if (project.Contains(fileName))
 					return project;
 			return null;
+		}
+
+		/// <summary>
+		/// For whatever is about to change the text of a file: true when the file is only there to read, and the status bar has said so. Call it on the
+		/// main thread.
+		/// </summary>
+		public static bool RefuseChange(string? fileName)
+		{
+			if (Find(fileName) is not { } project)
+				return false;
+			SD.StatusBar.SetMessage(StringParser.Parse("${res:MainWindow.DecompiledDocument.CannotChange}", new StringTagPair("Name", project.Name)), highlighted: true);
+			return true;
 		}
 
 		/// <summary>Writes the file if it is one of an open project and not there yet.</summary>

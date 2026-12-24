@@ -28,6 +28,8 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 	[Contribution]
 	public class InsertGuidCommand : MainThreadCommand
 	{
+		protected override bool ChangesText => true;
+
 		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.ToolMenu.InsGUID}") {
 			Placements = [PasteAsCommand.InsertMenu],
 			EnabledWhen = ShellExtension.EditorActive,

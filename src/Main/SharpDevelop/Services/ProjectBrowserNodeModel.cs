@@ -55,6 +55,13 @@ internal sealed partial class ProjectBrowserNodeModel : INotifyPropertyChanged
     /// on the unavailable item). Null for every other node.</summary>
     public string? UnavailableReason { get; }
 
+    /// <summary>Whether the node belongs to a project that is only there to read; its name is dimmed.</summary>
+    public bool IsReadOnly => Kind is ProjectBrowserNodeKind.ReadOnlyProject or ProjectBrowserNodeKind.ReadOnlyFolder or ProjectBrowserNodeKind.ReadOnlyFile;
+
+    /// <summary>Why the project is unavailable, or which file a decompiled assembly was read from.</summary>
+    public string? ToolTip => UnavailableReason ?? (Kind == ProjectBrowserNodeKind.ReadOnlyProject
+        ? ReadOnlyProjects.Items.FirstOrDefault(project => project.Folder == FullPath)?.DecompiledFrom?.AssemblyFile : null);
+
     public string FullPath { get; }
 
     public bool IsDirectory { get; }

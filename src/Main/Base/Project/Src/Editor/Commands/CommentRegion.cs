@@ -32,6 +32,8 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 	[Contribution]
 	public class CommentRegion : MainThreadCommand
 	{
+		protected override bool ChangesText => true;
+
 		public override CommandConfiguration CommandConfiguration => new("${res:XML.TextAreaContextMenu.CommentUncommentSelection}") {
 			Placements = [
 				CommandPlacement.KnownPlacements.TextEditorContextMenu.WithInsertPosition(insertAfter: "Separator1").WithPriority(80),

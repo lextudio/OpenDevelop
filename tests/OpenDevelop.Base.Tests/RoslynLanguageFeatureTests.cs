@@ -396,6 +396,26 @@ public sealed class RoslynLanguageFeatureTests : IDisposable
     }
 
     [Fact]
+    public async Task WorkspaceSymbolsNameTheUsersCodeBeforeAProjectToRead()
+    {
+        var folder = Directory.CreateTempSubdirectory("od-read-only-symbols-");
+        try {
+            string library = Path.Combine(folder.FullName, "Library.cs");
+            // More than one answer holds, and all of them match better than the user's own.
+            File.WriteAllText(library, "class Basket { " + string.Concat(Enumerable.Range(0, 300).Select(i => $"void Basket{i:000}() {{ }} ")) + "}");
+            await service.LoadProjectAsync(new LanguageServiceProjectSnapshot(Path.Combine(folder.FullName, "Library.csproj"), "C#", [library], [], [], [], null, null) { IsReadOnly = true }, Token);
+            await OpenAsync("class MyBasket { }");
+
+            var found = await service.FindWorkspaceSymbolsAsync("Basket", Token);
+
+            Assert.Equal(["MyBasket", "Basket", "Basket000"], found.Take(3).Select(symbol => symbol.Name));
+            Assert.Equal(201, found.Count);
+        } finally {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task TheFeaturesCrossTheProcessBoundary()
     {
         using var transport = new RoslynHostProcessTransport(Path.Combine(AppContext.BaseDirectory, "RoslynHost", "ICSharpCode.Roslyn.Host.dll"), TimeSpan.FromSeconds(60));

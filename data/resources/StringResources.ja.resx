@@ -3060,6 +3060,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.DecompiledDocument.AssemblyVersion" xml:space="preserve">
     <value>アセンブリ バージョン: ${Version}</value>
   </data>
+  <data name="MainWindow.DecompiledDocument.CannotChange" xml:space="preserve">
+    <value>${Name} は逆コンパイルされたコードです。読み取り専用のため、変更できません。</value>
+  </data>
   <data name="MainWindow.DecompiledDocument.Title" xml:space="preserve">
     <value>${Name} [逆コンパイル]</value>
   </data>

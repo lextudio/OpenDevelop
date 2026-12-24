@@ -26,7 +26,8 @@ internal static class ProjectBrowserIconService
             // told apart by their display Name, not by Kind alone.
             ProjectBrowserNodeKind.DependenciesFolder
                 or ProjectBrowserNodeKind.ReferencesFolder => GetDependencyGroupIconKey(node.Name),
-            ProjectBrowserNodeKind.Reference or ProjectBrowserNodeKind.ReadOnlyProject => "Icons.16x16.Reference",
+            ProjectBrowserNodeKind.Reference => "Icons.16x16.Reference",
+            ProjectBrowserNodeKind.ReadOnlyProject => "Icons.16x16.Assembly",
             ProjectBrowserNodeKind.PackagesFolder
                 or ProjectBrowserNodeKind.PackageReference => "Icons.16x16.Library",
             ProjectBrowserNodeKind.Folder or ProjectBrowserNodeKind.GhostFolder => "Icons.16x16.ClosedFolderBitmap",

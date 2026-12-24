@@ -34,6 +34,8 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 	[Contribution]
 	public class ReformatSelection : MainThreadCommand
 	{
+		protected override bool ChangesText => true;
+
 		public override CommandConfiguration CommandConfiguration => new("${res:XML.TextAreaContextMenu.Reformat}") {
 			Placements = [CommandPlacement.KnownPlacements.TextEditorContextMenu.WithPriority(100)],
 			ItemId = "Reformat",
@@ -79,6 +81,8 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 	[Contribution]
 	public class OrganizeImports : MainThreadCommand
 	{
+		protected override bool ChangesText => true;
+
 		public override CommandConfiguration CommandConfiguration => new("${res:XML.TextAreaContextMenu.OrganizeImports}") {
 			Placements = [CommandPlacement.KnownPlacements.TextEditorContextMenu.WithPriority(101)],
 			ItemId = "OrganizeImports",

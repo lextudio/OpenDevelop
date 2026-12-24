@@ -4835,6 +4835,9 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="MainWindow.DecompiledDocument.AssemblyVersion" xml:space="preserve">
     <value>程序集版本：${Version}</value>
   </data>
+  <data name="MainWindow.DecompiledDocument.CannotChange" xml:space="preserve">
+    <value>${Name} 是反编译的代码，仅供阅读，不能修改。</value>
+  </data>
   <data name="MainWindow.DecompiledDocument.Title" xml:space="preserve">
     <value>${Name} [反编译]</value>
   </data>

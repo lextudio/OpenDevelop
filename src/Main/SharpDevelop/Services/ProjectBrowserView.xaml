@@ -10,7 +10,7 @@
         <!-- The same visual is used for real and pinned rows.  Vertical spacing belongs to this
              template, so both representations have the identical measured pitch. -->
         <DataTemplate x:Key="ProjectBrowserNodeRow">
-            <StackPanel Orientation="Horizontal" Margin="0,2" ToolTip="{Binding UnavailableReason}">
+            <StackPanel Orientation="Horizontal" Margin="0,2" ToolTip="{Binding ToolTip}">
                 <StackPanel.Style>
                     <!-- Visual Studio dims an unavailable (unloaded/broken) project; the caption
                          already carries its "(unavailable)" suffix. -->
@@ -30,7 +30,18 @@
                            Source="{Binding SourceControlOverlayIcon}"
                            automation:AutomationProperties.AutomationId="{Binding OverlayStatusKey}" />
                 </Grid>
-                <TextBlock Text="{Binding Name}" />
+                <TextBlock Text="{Binding Name}">
+                    <TextBlock.Style>
+                        <!-- Decompiled code stands back behind the user's own. -->
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsReadOnly}" Value="True">
+                                    <Setter Property="Opacity" Value="0.7" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
             </StackPanel>
         </DataTemplate>
         <HierarchicalDataTemplate DataType="{x:Type services:ProjectBrowserNodeModel}"
