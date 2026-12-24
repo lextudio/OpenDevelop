@@ -24,7 +24,9 @@ public sealed class OpenDevelopAppFixture : IAsyncLifetime
     // env var DEVFLOW_AGENT_PORT if needed.
     static readonly int Port = int.TryParse(
         Environment.GetEnvironmentVariable("DEVFLOW_AGENT_PORT"), out var p) && p > 0 ? p : 9299;
-    static readonly string BaseUrl = $"http://localhost:{Port}";
+    // The agent listens on 127.0.0.1 only and closes the connection after each answer. "localhost" is tried as ::1 first,
+    // which Windows gives up after about 2 s, in every call.
+    static readonly string BaseUrl = $"http://127.0.0.1:{Port}";
 
     // Exposed so tests that need a raw HttpClient (rather than InvokeAsync/GetStatusAsync) don't
     // have to hardcode the port -- see the "InvokeActions_ListsRegisteredActions" bug where a

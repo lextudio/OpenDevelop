@@ -34,7 +34,8 @@ internal sealed class IsolatedIde : IDisposable
         {
             // Best-effort: losing the log file must not fail the test.
         }
-        _baseUrl = $"http://localhost:{port}";
+        // Not "localhost", see OpenDevelopAppFixture.BaseUrl.
+        _baseUrl = $"http://127.0.0.1:{port}";
     }
 
     /// <summary>Everything the IDE has written to stdout and stderr so far.</summary>
