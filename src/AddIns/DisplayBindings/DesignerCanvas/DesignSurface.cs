@@ -1659,10 +1659,11 @@ public class DesignSurface : DesignerCanvas
 	bool IsOverToolbar(Point position) => position.Y <= 0;
 
 	/// <summary>
-	/// True when the pressed element lies inside the design canvas. Presses elsewhere (the
-	/// ScrollViewer's scrollbars, the empty content area around the design) must pass through
-	/// untouched, or the scrollbars would never receive the mouse-down and their thumbs could
-	/// not be dragged.
+	/// True when the pressed element lies inside the design canvas, or the press is on the half of
+	/// a resize handle or frame edge that reaches past the design into the empty content area.
+	/// Presses elsewhere (the ScrollViewer's scrollbars, the rest of the empty area) must pass
+	/// through untouched, or the scrollbars would never receive the mouse-down and their thumbs
+	/// could not be dragged.
 	/// </summary>
 	bool IsDesignInteraction(MouseButtonEventArgs e)
 	{
@@ -1671,6 +1672,13 @@ public class DesignSurface : DesignerCanvas
 		{
 			if (ReferenceEquals(source, viewportCanvas))
 				return true;
+			if (source is System.Windows.Controls.Primitives.ScrollBar)
+				return false;
+			if (ReferenceEquals(source, scroller))
+			{
+				var designPoint = ToDesignPoint(e.GetPosition(this));
+				return HasRender && (HandleAt(designPoint) != null || PageResizeEnabled && FrameResizeEdgeAt(designPoint) != null);
+			}
 			source = VisualTreeHelper.GetParent(source);
 		}
 		return false;
@@ -2277,9 +2285,9 @@ public class DesignSurface : DesignerCanvas
 		{
 			SurfaceElementDragCommitted?.Invoke(this, (position.X - dragStartSurface.X, position.Y - dragStartSurface.Y));
 		}
-		else
+		else if (ToDesignPoint(dragStartSurface) is { X: >= 0, Y: >= 0 } pressed && pressed.X <= pixelWidth && pressed.Y <= pixelHeight)
 		{
-			// A plain click: pick at the press point, carrying whether Ctrl was held.
+			// A plain click: pick at the press point, carrying whether Ctrl was held. The outer half of a handle has nothing to pick.
 			SurfacePointerPressed?.Invoke(this, (new Vector2((float)dragStartSurface.X, (float)dragStartSurface.Y), ctrlAtPress));
 		}
 		dragPossible = false;
