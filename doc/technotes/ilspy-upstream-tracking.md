@@ -63,7 +63,7 @@ confirmed when it is worked on.
 | `50f4341f1` | Go to a member that only a reference assembly has (#2093) | read | open |
 | `42022a3a9`, `5dbf34d0f` | Clearing or changing the assembly list also closes its documents. The history is cleared already | read | open |
 | `4d7c5f767` | XML documentation is not loaded when it is switched off (#4275) | read | open |
-| `bd54e855e`, `3e4931bd4` | Links in documentation open web addresses only, after a question | read | open |
+| `bd54e855e`, `3e4931bd4` | Links in documentation open web addresses only, after a question | tested | done, "Open only web pages from links in assemblies". Without the question: the IDE's documents show no links of the documentation |
 | `aa626ad63` | A context-menu entry that cannot be created does not break all menus | read | open |
 | `0cc2c3c05`, `34cc66b33` | The proposed file name for Save Code has no member type and no characters a file system refuses | read | open |
 | `83879c4a0` | Windows device names are escaped in output file names (#3775). In `WholeProjectDecompiler`, which our copy calls | read | engine |

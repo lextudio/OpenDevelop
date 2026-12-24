@@ -390,8 +390,7 @@ namespace ICSharpCode.ILSpy.TextView
 			}
 			else if (element.GetAttribute("href") != null)
 			{
-				Uri uri;
-				if (Uri.TryCreate(element.GetAttribute("href"), UriKind.Absolute, out uri))
+				if (Util.GlobalUtils.IsWebLink(element.GetAttribute("href"), out Uri uri))
 				{
 					if (element.Children.Any())
 					{
@@ -401,6 +400,16 @@ namespace ICSharpCode.ILSpy.TextView
 					{
 						AddInline(new Hyperlink(new Run(element.GetAttribute("href"))) { NavigateUri = uri });
 					}
+				}
+				else if (element.Children.Any())
+				{
+					// Not a link one can follow: show its text
+					foreach (var child in element.Children)
+						AddDocumentationElement(child);
+				}
+				else
+				{
+					AddText(element.GetAttribute("href"));
 				}
 			}
 			else

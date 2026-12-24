@@ -23,8 +23,17 @@ namespace ICSharpCode.ILSpy.Util
 {
 	static partial class GlobalUtils
 	{
+		/// <summary>
+		/// Whether a link is a web page. Links also come from the opened assembly and its documentation, and the desktop would
+		/// start whatever else such a link names: a file, a share, another program's protocol.
+		/// </summary>
+		internal static bool IsWebLink(string link, out Uri uri)
+			=> Uri.TryCreate(link, UriKind.Absolute, out uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
+
 		public static void OpenLink(string link)
 		{
+			if (!IsWebLink(link, out _))
+				return;
 			try
 			{
 				ICSharpCode.SharpDevelop.ShellOpener.Current.OpenLink(link);
