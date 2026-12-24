@@ -590,6 +590,33 @@
       "note": "Each of SDK 10 and SDK 11 selected before startup, via a root that holds only that SDK: the project loads with items and builds. Nothing is downloaded. Skips a major the machine has no stable SDK for. macOS ARM64: 2 passed in 67 seconds. Starts as observe."
     },
     {
+      "id": "interactive-shell-tests",
+      "batch": 5,
+      "lane": "integration-stable",
+      "measuredSeconds": 42,
+      "timeoutMinutes": 10,
+      "kind": "xunit-exe",
+      "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
+      "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
+      "args": [
+        "-class",
+        "OpenDevelop.IntegrationTests.InteractiveShellIntegrationTests",
+        "-parallel",
+        "none"
+      ],
+      "buildArgs": [
+        "-p:BuildIntegrationFixtures=false"
+      ],
+      "platforms": {
+        "windows-x64": "observe",
+        "windows-arm64": "observe",
+        "macos-arm64": "observe",
+        "linux-x64": "observe",
+        "linux-arm64": "observe"
+      },
+      "note": "F# Interactive and C# Interactive in the Terminal pad, each with SDK 10 and with SDK 11 selected, through a root that holds only that SDK. Nothing is downloaded. Skips a major the machine has no stable SDK for. Starts as observe."
+    },
+    {
       "id": "restore-packages-journey",
       "batch": 5,
       "lane": "integration-stable",
@@ -1035,6 +1062,30 @@
       ],
       "note": "Native Apple Silicon Terminal journey: POSIX terminal behavior and macOS key/pointer delivery.",
       "reason": "Observed while validating the all-platform LibGhostty.Net 1.0.2 package; promote after repeated green runs."
+    },
+    {
+      "id": "terminal-send-to-linux",
+      "batch": 5,
+      "lane": "integration-unstable",
+      "measuredSeconds": 30,
+      "timeoutMinutes": 5,
+      "kind": "xunit-exe",
+      "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
+      "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
+      "args": [
+        "-method",
+        "OpenDevelop.IntegrationTests.TerminalPadTests.TerminalPad_RunsTheEditorsTextInTheTerminal",
+        "-parallel",
+        "none"
+      ],
+      "buildArgs": [
+        "-p:BuildIntegrationFixtures=false"
+      ],
+      "platforms": {
+        "linux-x64": "observe",
+        "linux-arm64": "observe"
+      },
+      "note": "Edit > Send to Terminal with /bin/sh. macOS runs it with the rest of its class (terminal-macos-integration); Windows has no /bin/sh. The seconds are an estimate until a run measured them. Starts as observe."
     },
     {
       "id": "new-project-dialog-macos",

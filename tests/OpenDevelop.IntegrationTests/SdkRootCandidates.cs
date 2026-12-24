@@ -64,6 +64,8 @@ static class SdkRootCandidates
         Add("/usr/share/dotnet");
         Add("/opt/homebrew/opt/dotnet/libexec");
         Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "dotnet"));
+        // Where dotnetup installs on macOS, Linux and Windows.
+        Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "dotnetup", "dotnet"));
 
         return roots.Distinct(StringComparer.Ordinal);
     }

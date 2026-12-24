@@ -28,10 +28,12 @@ sealed class Session
 	Session(bool withUsings)
 	{
 		string folder = Environment.CurrentDirectory;
-		string framework = Path.GetDirectoryName(typeof(object).Assembly.Location)!;
+		string[] assemblies = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator);
+		// Not from typeof(object).Assembly.Location: with a link in the path of the SDK the two name the same folder differently.
+		string framework = Path.GetDirectoryName(assemblies.First(file => Path.GetFileName(file) == "System.Private.CoreLib.dll"))!;
 		options = ScriptOptions.Default
 			.WithImports(withUsings ? usings : [])
-			.WithReferences(((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator).Where(file => Path.GetDirectoryName(file) == framework)
+			.WithReferences(assemblies.Where(file => Path.GetDirectoryName(file) == framework)
 				.Select(file => MetadataReference.CreateFromFile(file)))
 			.WithMetadataResolver(ScriptMetadataResolver.Default.WithBaseDirectory(folder))
 			.WithSourceResolver(new SourceFileResolver(ImmutableArray<string>.Empty, folder))
