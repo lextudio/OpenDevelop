@@ -4,12 +4,13 @@ const parts = {/* split_site.py */};
 /**
  * Fetches a file of the site, in one piece or in parts.
  * @param name relative to this file
+ * @param signal ends the download
  */
-export async function fetchFile(name) {
+export async function fetchFile(name, signal) {
 	const file = parts[name];
 	if (!file)
-		return fetch(new URL(name, import.meta.url));
-	const responses = await Promise.all(file.parts.map(part => fetch(new URL(part, import.meta.url))));
+		return fetch(new URL(name, import.meta.url), { signal });
+	const responses = await Promise.all(file.parts.map(part => fetch(new URL(part, import.meta.url), { signal })));
 	const failed = responses.find(response => !response.ok);
 	if (failed)
 		return failed;
