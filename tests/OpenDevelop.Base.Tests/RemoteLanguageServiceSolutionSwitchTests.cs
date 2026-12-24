@@ -21,6 +21,7 @@ public class RemoteLanguageServiceSolutionSwitchTests
 	sealed class Host : IRecoveringRoslynHost
 	{
 		public readonly List<(string Method, object Arguments)> Calls = new();
+		public Func<string, object?>? Answer;
 		public bool Disposed { get; private set; }
 		public bool IsAlive => !Disposed;
 		public Task EnsureStartedAsync(CancellationToken cancellationToken) => Task.CompletedTask;
@@ -28,7 +29,7 @@ public class RemoteLanguageServiceSolutionSwitchTests
 		{
 			lock (Calls)
 				Calls.Add((method, arguments));
-			return Task.FromResult(default(T)!);
+			return Task.FromResult(Answer?.Invoke(method) is T answer ? answer : default!);
 		}
 		public void Dispose() => Disposed = true;
 
@@ -212,6 +213,31 @@ public class RemoteLanguageServiceSolutionSwitchTests
 
 		await Assert.ThrowsAnyAsync<OperationCanceledException>(() => references);
 		Assert.False(AskedForReferences(fixture));
+	}
+
+	[Theory]
+	[InlineData(false, DocumentReadiness.Loading, 0)]
+	[InlineData(false, DocumentReadiness.Ready, 1)]
+	[InlineData(true, DocumentReadiness.Loading, 1)] // Its project never comes, or lacks a reference.
+	public async Task ErrorsOfAFileAreKeptBackWhileItsProjectIsOnItsWay(bool projectsLoaded, DocumentReadiness readiness, int expected)
+	{
+		// Without its project's global usings, every Console in a console program was underlined until the project was loaded.
+		using var fixture = new Fixture();
+		var token = TestContext.Current.CancellationToken;
+		var service = fixture.Service;
+		await service.UpsertDocumentAsync(NextDocument, "Console.WriteLine();", token);
+		var start = new TextPosition(1, 1);
+		IReadOnlyList<LanguageDiagnostic> errors = new[] {
+			new LanguageDiagnostic("CS0103", "The name 'Console' does not exist", DiagnosticSeverity.Error, new TextSpan(start, new TextPosition(1, 8)))
+		};
+		fixture.Hosts.Last().Answer = method => method == RoslynProtocolMethods.Diagnostics
+			? new ProtocolResult<IReadOnlyList<LanguageDiagnostic>>(errors, readiness) : null;
+		var projectsQueued = new TaskCompletionSource();
+		service.BeginSolutionLoad(projectsQueued.Task);
+		if (projectsLoaded)
+			projectsQueued.SetResult();
+
+		Assert.Equal(expected, (await service.GetDiagnosticsAsync(NextDocument, token)).Count);
 	}
 
 	static async Task WaitUntilAsync(Func<bool> condition, CancellationToken token)

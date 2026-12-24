@@ -245,7 +245,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
                     states[id] = state;
         }
 
-        async Task<T> Query<T>(DocumentId id, Func<Task<ProtocolResult<T>>> request)
+        async Task<T> Query<T>(DocumentId id, Func<Task<ProtocolResult<T>>> request) => (await QueryResult(id, request).ConfigureAwait(false)).Value;
+
+        async Task<ProtocolResult<T>> QueryResult<T>(DocumentId id, Func<Task<ProtocolResult<T>>> request)
         {
             Task pending;
             lock (sync) pending = updates;
@@ -255,7 +257,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
             {
                 if (states.TryGetValue(id, out var state)) states[id] = state with { Readiness = result.Readiness };
             }
-            return result.Value;
+            return result;
         }
 
         public void OnTextChanged(DocumentId id, TextChange change)
@@ -293,7 +295,19 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 
         public Task<CompletionResult> GetCompletionsAsync(DocumentId id, int offset, CancellationToken token) => Query(id, () => Protocol.TextDocumentCompletionAsync(Document(id), offset, token));
         public Task<QuickInfo?> GetQuickInfoAsync(DocumentId id, int offset, CancellationToken token) => Query(id, () => Protocol.TextDocumentHoverAsync(Document(id), offset, token));
-        public Task<IReadOnlyList<LanguageDiagnostic>> GetDiagnosticsAsync(DocumentId id, CancellationToken token) => Query(id, () => Protocol.TextDocumentDiagnosticsAsync(Document(id), token));
+
+        /// <summary>
+        /// None for a file whose project is still on its way with its solution: checked without the project's references and global usings,
+        /// nearly every name in it is unknown. <see cref="LanguageWorkspaceChangedMessageEventArgs"/> tells when to ask again.
+        /// </summary>
+        public async Task<IReadOnlyList<LanguageDiagnostic>> GetDiagnosticsAsync(DocumentId id, CancellationToken token)
+        {
+            bool projectsArrive;
+            lock (sync) projectsArrive = !solutionProjects.IsCompleted; // Before the request, whose answer may be older than the last project.
+            var result = await QueryResult(id, () => Protocol.TextDocumentDiagnosticsAsync(Document(id), token)).ConfigureAwait(false);
+            return projectsArrive && result.Readiness == DocumentReadiness.Loading ? Array.Empty<LanguageDiagnostic>() : result.Value;
+        }
+
         public Task<IReadOnlyList<NavigationTarget>> GoToDefinitionAsync(DocumentId id, int offset, CancellationToken token) => Query(id, () => Protocol.TextDocumentDefinitionAsync(Document(id), offset, token));
         public Task<SymbolReferencesResult?> FindReferencesAsync(DocumentId id, int offset, CancellationToken token) => SolutionQuery(id, () => Protocol.TextDocumentReferencesAsync(Document(id), offset, token), token);
         public Task<IReadOnlyList<TextEdit>> FormatAsync(DocumentId id, TextSpan? span, CancellationToken token) => Query(id, () => Protocol.TextDocumentFormattingAsync(Document(id), span, token));
