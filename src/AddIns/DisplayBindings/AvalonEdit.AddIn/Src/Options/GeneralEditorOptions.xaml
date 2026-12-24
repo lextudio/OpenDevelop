@@ -29,7 +29,7 @@
 			</widgets:StackPanelWithSpacing>
 		</GroupBox>
 		<GroupBox
-			Header="{od:Localize Dialog.Options.IDEOptions.TextEditor.InlineCompletion.GroupBox}">
+			x:Name="groupInlineCompletion" Header="{od:Localize Dialog.Options.IDEOptions.TextEditor.InlineCompletion.GroupBox}">
 			<widgets:StackPanelWithSpacing SpaceBetweenItems="5">
 				<CheckBox
 					x:Name="checkEnableInlineCompletion" Content="{od:Localize Dialog.Options.IDEOptions.TextEditor.InlineCompletion.EnableCheckBox}" />

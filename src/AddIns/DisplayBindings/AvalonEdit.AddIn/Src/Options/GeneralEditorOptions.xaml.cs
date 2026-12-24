@@ -86,6 +86,9 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			comboInlineCompletionSource.ItemsSource = choices;
 			comboInlineCompletionSource.SelectedItem = choices.First(c => c.Id == options.InlineCompletionSource || (c.Id.Length == 0 && string.IsNullOrEmpty(options.InlineCompletionSource)));
 			textNoInlineCompletionSource.Visibility = sources.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+			// A web page has no Chat add-in, which the text above recommends as a source.
+			if (OperatingSystem.IsBrowser() && sources.Count == 0)
+				groupInlineCompletion.Visibility = Visibility.Collapsed;
 		}
 
 		public void SaveOptions()

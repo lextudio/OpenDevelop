@@ -1,11 +1,15 @@
 # Menu entries, pads and options pages that a page cannot serve; pack_ide.py takes them out of the add-ins' manifests.
-# A path of the add-in tree, then the id. An entry that no manifest has stops the packing.
+# A path of the add-in tree, then the id; a single setting is its page's path and the setting's id.
+# An entry that no manifest has stops the packing.
 
 # Programs, folders and processes of the computer
 /SharpDevelop/Workbench/MainMenu/Tools ICSharpCode.SharpDevelop.Commands.ExternalToolsMenuAnchor
 /SharpDevelop/Workbench/MainMenu/Tools Separator1
 /SharpDevelop/Dialogs/OptionsDialog/ToolsOptions ExternalTools
 /SharpDevelop/Dialogs/OptionsDialog/ToolsOptions ServiceReferences
+/SharpDevelop/Dialogs/OptionsDialog/UIOptions DotNetSdkOptions
+/SharpDevelop/Dialogs/OptionsDialog/UIOptions/OpenDevelop.Terminal.TerminalOptionsProvider defaultShell
+/SharpDevelop/Dialogs/OptionsDialog/ICSharpCode.AddInManager2.Options.res_AddInManager2.OptionPanel.Tree.AddIns ICSharpCode.AddInManager2.GeneralOptionsPage
 /SharpDevelop/Workbench/OpenFileTab/ContextMenu OpenFolderContainingFileFromTab
 /SharpDevelop/Pads/ProjectBrowser/ContextMenu/ProjectActions OpenFolder
 /SharpDevelop/Pads/ProjectBrowser/ContextMenu/ProjectActions OpenProjectOutputFolder
@@ -26,6 +30,10 @@
 /SharpDevelop/Workbench/MainMenu/Debug ApplyHotReload
 /SharpDevelop/Workbench/MainMenu/Debug StopHotReload
 /SharpDevelop/Workbench/ToolBar/Debug StartHotReload
+/SharpDevelop/Dialogs/OptionsDialog/ICSharpCode.Debugger.Options.res_Dialog.Options.IDEOptions.Debugging/Debugger.AddIn.Options.DebuggingOptionsProvider enableHotReload
+/SharpDevelop/Dialogs/OptionsDialog/ICSharpCode.Debugger.Options.res_Dialog.Options.IDEOptions.Debugging/Debugger.AddIn.Options.DebuggingOptionsProvider hotReloadOnFileSave
+/SharpDevelop/Dialogs/OptionsDialog/ICSharpCode.Debugger.Options.res_Dialog.Options.IDEOptions.Debugging/Debugger.AddIn.Options.DebuggingOptionsProvider suppressNgenOptimization
+/SharpDevelop/Dialogs/OptionsDialog/ICSharpCode.Debugger.Options.res_Dialog.Options.IDEOptions.Debugging Debugger.AddIn.Options.DebuggingSymbolsProvider
 /SharpDevelop/Workbench/MainMenu/Debug Debugger.AddIn.ReattachToProcessCommand
 /SharpDevelop/Workbench/MainMenu/Debug Debugger.AddIn.DebugExecutableMenuCommand
 /SharpDevelop/Workbench/MainMenu/Debug Debugger.AddIn.DebugMemoryDumpCommand

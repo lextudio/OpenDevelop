@@ -3,6 +3,7 @@
 
     hide_entries.py <folder with AddIns>
 """
+import json
 import os
 import sys
 import xml.etree.ElementTree as ElementTree
@@ -19,6 +20,15 @@ def hide(folder, wanted):
     """Returns the entries that no manifest has."""
     missing = set(wanted)
 
+    def clean_settings(page, path):
+        """The IDE draws a page of settings from the list in this attribute."""
+        settings = json.loads(page.get("extensionSettings", "[]"))
+        hidden = {(path, setting["Id"]) for setting in settings} & wanted
+        if hidden:
+            page.set("extensionSettings", json.dumps([s for s in settings if (path, s["Id"]) not in hidden], ensure_ascii=False))
+            missing.difference_update(hidden)
+        return bool(hidden)
+
     def clean(parent, path):
         changed = False
         for element in list(parent):
@@ -29,7 +39,9 @@ def hide(folder, wanted):
                 changed = True
             else:
                 # A condition has no id and adds nothing to the path of what it holds.
-                changed |= clean(element, f"{path}/{element.get('id')}" if element.get("id") else path)
+                inner = f"{path}/{element.get('id')}" if element.get("id") else path
+                changed |= clean_settings(element, inner)
+                changed |= clean(element, inner)
         return changed
 
     for root, _, files in os.walk(folder):

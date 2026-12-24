@@ -43,7 +43,7 @@
 				</ComboBox>
 			</StackPanel>
 		</GroupBox>
-		<GroupBox Header="{core:Localize Global.Delete}">
+		<GroupBox Name="deleteGroup" Header="{core:Localize Global.Delete}">
 			<CheckBox Content="{core:Localize Dialog.Options.IDEOptions.LoadSaveOptions.UseRecycleBin}"
 			          IsChecked="{core:OptionBinding wb:FileService.DeleteToRecycleBin}" />
 		</GroupBox>
