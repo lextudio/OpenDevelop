@@ -1739,6 +1739,48 @@ public sealed class WorkbenchTests
     }
 
     /// <summary>
+    /// Another type brings other folding: the XML editor installs its own manager while the file name changes, which threw when
+    /// the one of the old type was still there, and then nothing was written.
+    /// </summary>
+    [Fact]
+    public async Task SaveAs_WithAnotherFileType_WritesTheFileAndChangesItsFoldings()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "WorkbenchTests-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        var paths = new[] { "outside.md", "Copy.xml", "Copy.cs", "Again.xml" }.Select(name => Path.Combine(directory, name)).ToArray();
+        const string text = "<a>\n  <b>\n  </b>\n</a>\n";
+        await File.WriteAllTextAsync(paths[0], text);
+        var current = paths[0];
+        try
+        {
+            Assert.True((await _app.InvokeAsync("od.open-file", current)).GetProperty("opened").GetBoolean());
+            // Its foldings come after the first parse; the error needed them.
+            await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                (await _app.InvokeAsync("od.file.foldings", current)).GetProperty("foldingManagerInstalled").GetBoolean(), TimeSpan.FromSeconds(30));
+
+            foreach (var target in paths.Skip(1))
+            {
+                var saved = await _app.InvokeAsync("od.file.save-as", current, target);
+                Assert.True(saved.GetProperty("success").GetBoolean(), saved.ToString());
+                current = target;
+
+                Assert.Equal(text, (await File.ReadAllTextAsync(target)).TrimStart('\uFEFF'));
+                Assert.EndsWith(Path.GetFileName(target), (await _app.InvokeAsync("od.active-view")).GetProperty("fileName").GetString());
+                var foldings = await _app.InvokeAsync("od.file.foldings", target);
+                Assert.True(foldings.GetProperty("foldingManagerInstalled").GetBoolean(), foldings.ToString());
+                if (target.EndsWith(".xml", StringComparison.Ordinal))
+                    Assert.Equal(2, foldings.GetProperty("foldingCount").GetInt32());
+            }
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.close-active-view");
+            try { Directory.Delete(directory, recursive: true); }
+            catch (IOException) { }
+        }
+    }
+
+    /// <summary>
     /// Copy-on-write isolation for every scenario that MUTATES the SampleApp fixture: writes a
     /// scratch file into the shared tracked directory, edits SampleApp.csproj, renames/moves
     /// files, or builds with an intentionally broken file. Mutating in place leaked across runs

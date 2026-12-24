@@ -71,6 +71,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		internal void FileNameChanged()
 		{
 			DetachExtensions();
+			codeEditor.PrimaryTextEditor?.RemoveParserFolding();
 			ResetEditorConfigIndentation();
 			AttachFreshExtensionsAndApplyEditorConfig();
 			

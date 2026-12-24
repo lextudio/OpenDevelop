@@ -598,6 +598,19 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			UpdateParseInformationForFolding(null);
 		}
 		
+		/// <summary>
+		/// Takes the foldings of the parser from the editor. Needed before the extensions for another file name attach: the XML
+		/// one installs a FoldingManager of its own, which throws while there is one. The next parse makes them again.
+		/// </summary>
+		internal void RemoveParserFolding()
+		{
+			if (this.Adapter.GetService(typeof(IServiceContainer)) is IServiceContainer container
+			    && container.GetService(typeof(ParserFoldingStrategy)) is ParserFoldingStrategy folding) {
+				folding.Dispose();
+				container.RemoveService(typeof(ParserFoldingStrategy));
+			}
+		}
+
 		public void UpdateParseInformationForFolding(ParseInformation parseInfo)
 		{
 			if (!CodeEditorOptions.Instance.EnableFolding) {
@@ -612,10 +625,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			IServiceContainer container = this.Adapter.GetService(typeof(IServiceContainer)) as IServiceContainer;
 			ParserFoldingStrategy folding = container.GetService(typeof(ParserFoldingStrategy)) as ParserFoldingStrategy;
 			if (parseInfo == null) {
-				if (folding != null) {
-					folding.Dispose();
-					container.RemoveService(typeof(ParserFoldingStrategy));
-				}
+				RemoveParserFolding();
 			} else {
 				if (folding == null) {
 					TextArea textArea = this.Adapter.GetService(typeof(TextArea)) as TextArea;
