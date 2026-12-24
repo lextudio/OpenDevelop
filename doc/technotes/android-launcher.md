@@ -41,8 +41,13 @@ Android lets an application start only programs that were installed with its pac
 - **Terminal.** `/system/bin/sh` in a pseudo-terminal of LibGhostty.Net (`Ide/TerminalStarter.cs`).
 - **Links** open in the browser (`Ide/IntentOpener.cs`). Other applications cannot read the IDE's files, so opening a file or folder
   outside the IDE ends in a message.
-- **Back** hides the keyboard first. In the main window it then puts the IDE into the background, or closes it if there are unsaved changes, which asks to save them.
-  Android may end a process in the background, so the state is saved whenever the IDE leaves the screen.
+- **File dialogs** are the IDE's own (`../Shared/FileDialogs.cs`) over `files/home`, because Android gives no path to a folder that the user picks
+  and hands over a solution without its projects. A button opens Android's picker for a single document of another application.
+- **Back** hides the keyboard first. In the main window it then puts the IDE into the background.
+- **Unsaved text.** Android may end a process in the background. `../Shared/LastSession.cs`, also used by the web version, keeps the names of what is
+  open and copies of unsaved text in `files/config/session`, every second and whenever the IDE leaves the screen, and the next start brings them back.
+  Text whose file has changed meanwhile, or that was open in two starts that failed, is not put into the file: it becomes a new document, or a
+  file in `files/home/unsaved-<time>`.
 
 ## Limits
 

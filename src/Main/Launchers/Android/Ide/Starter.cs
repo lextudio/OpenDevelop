@@ -9,12 +9,14 @@ using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Startup;
+using ProGPU.Wpf.Interop;
 
 namespace OpenDevelop.Launchers.Android.Ide;
 
 /// <summary>Prepares the process for the IDE and starts it through <see cref="HostedStartup"/>.</summary>
 public static class Starter
 {
+	static LastSession? session;
 	static readonly Stopwatch clock = Stopwatch.StartNew();
 
 	internal static void Log(string text) => Console.WriteLine($"[launcher] {clock.ElapsedMilliseconds} ms: {text}");
@@ -22,7 +24,8 @@ public static class Starter
 	/// <param name="files">The application's folder on the device.</param>
 	/// <param name="launcher">The assembly of the package.</param>
 	/// <param name="openLink">Opens a web address in the browser.</param>
-	public static Application Create(string files, Assembly launcher, Action<string> openLink)
+	/// <param name="systemPicker">OpenAvalon's file dialogs: Android's picker, which gives a copy of a single document.</param>
+	public static Application Create(string files, Assembly launcher, Action<string> openLink, Func<PortableFileDialogRequest, PortableFileDialogResult?> systemPicker)
 	{
 		Log("starting");
 		string ide = Path.Combine(files, "ide");
@@ -48,17 +51,26 @@ public static class Starter
 		RuntimeHelpers.RunModuleConstructor(program.ManifestModule.ModuleHandle);
 		// Resource addresses like "/Resources/x.png" mean the entry assembly.
 		Assembly.SetEntryAssembly(program);
-		return CreateApplication(files, ide, openLink);
+		return CreateApplication(files, ide, openLink, systemPicker);
 	}
 
 	// A method of its own: the types of OpenDevelop.dll may be touched only after the lines above.
 	[MethodImpl(MethodImplOptions.NoInlining)]
-	static Application CreateApplication(string files, string ide, Action<string> openLink)
+	static Application CreateApplication(string files, string ide, Action<string> openLink, Func<PortableFileDialogRequest, PortableFileDialogResult?> systemPicker)
 	{
+		// Android gives no path to a folder outside the application, and of a solution only its file.
+		string home = Path.Combine(files, "home");
+		Directory.CreateDirectory(home);
+		FileDialogs.Register(home, home, new(
+			request => request.Kind == "PickFolder" ? null : "Files of other applications...",
+			request => Task.FromResult(systemPicker(request)?.SelectedPaths.ToArray())));
 		DesignerHostProcessClient.DefaultStarter = new HostStarter(ide);
+		// It is there only if Android ended the IDE, or an error did.
+		session = new LastSession(Path.Combine(files, "config", "session"), home, SessionPart.All);
 		var start = HostedStartup.Create(new HostedStartupOptions {
 			ApplicationRootPath = ide,
 			ConfigDirectory = Path.Combine(files, "config"),
+			InitialFiles = session.InitialFiles,
 			RegisterServices = services => {
 				services.AddService(typeof(ITerminalProcessStarter), new TerminalStarter(Path.Combine(ide, "AddIns/Misc/Terminal")));
 				services.AddService(typeof(ISystemOpener), new IntentOpener(openLink));
@@ -71,6 +83,7 @@ public static class Starter
 			Log("core started");
 			Later(() => {
 				start.ShowWorkbench();
+				session.Start();
 				Log("workbench shown");
 			});
 		});
@@ -97,8 +110,6 @@ public static class Starter
 	{
 		if (Application.Current != null && SD.Workbench != null)
 			SD.ShutdownService.SaveState();
+		session?.Save();
 	}
-
-	/// <summary>Whether closing the IDE would ask to save something.</summary>
-	public static bool HasUnsavedChanges() => SD.Workbench?.ViewContentCollection.Any(view => view.IsDirty) == true;
 }

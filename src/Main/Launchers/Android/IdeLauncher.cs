@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Windows;
 using Android.Content;
 using LibreWPF.Hosting;
+using ProGPU.Wpf.Interop;
 
 [assembly: Android.App.UsesPermission(Android.Manifest.Permission.Internet)]
 
@@ -17,21 +18,22 @@ public sealed class IdeLauncher
 			BuildService.Start(global::Android.App.Application.Context);
 			DesignerService.Start(global::Android.App.Application.Context);
 		}
-		var application = IdeFiles.Method<Func<string, Assembly, Action<string>, Application>>("Starter", "Create")(IdeFiles.Folder, typeof(IdeLauncher).Assembly, OpenLink);
+		var application = IdeFiles.Method<Func<string, Assembly, Action<string>, Func<PortableFileDialogRequest, PortableFileDialogResult?>, Application>>("Starter", "Create")(
+			IdeFiles.Folder, typeof(IdeLauncher).Assembly, OpenLink, LibreWpfFileDialogs.ShowSystemPicker);
 		var saveState = IdeFiles.Method<Action>("Starter", "SaveState");
 		// Android may end the process from now on without asking.
 		AppLifecycle.EnteredBackground += (_, _) => saveState();
-		LeaveWithBack(IdeFiles.Method<Func<bool>>("Starter", "HasUnsavedChanges"));
+		LeaveWithBack();
 		UncoverWithTheFirstWindow();
 		return application;
 	}
 
-	/// <summary>Back in the main window leaves the IDE as it is and shows the screen before it. With unsaved changes it closes the window, which
-	/// asks to save them: Android may end a process in the background.</summary>
-	static void LeaveWithBack(Func<bool> hasUnsavedChanges)
+	/// <summary>Back in the main window leaves the IDE as it is and shows the screen before it. Android may end a process in the background, but
+	/// the next start brings back what was open (Shared/LastSession.cs).</summary>
+	static void LeaveWithBack()
 	{
 		EventManager.RegisterClassHandler(typeof(Window), PlatformNavigation.BackRequestedEvent, new RoutedEventHandler((sender, e) => {
-			if (ReferenceEquals(sender, Application.Current?.MainWindow) && !hasUnsavedChanges())
+			if (ReferenceEquals(sender, Application.Current?.MainWindow))
 				e.Handled = LibreWpfActivity.Current?.MoveTaskToBack(true) == true;
 		}));
 	}
