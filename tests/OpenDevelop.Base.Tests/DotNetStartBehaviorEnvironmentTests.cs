@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Runtime.InteropServices;
 
 using ICSharpCode.SharpDevelop.Project;
+using ICSharpCode.SharpDevelop.Project.Sdk;
 
 using Xunit;
 
@@ -87,6 +89,62 @@ public sealed class DotNetStartBehaviorEnvironmentTests : IDisposable
 
 		Assert.True(psi.Environment.ContainsKey("PATH") || psi.Environment.ContainsKey("Path"),
 			"PATH must still be inherited by the launched application.");
+	}
+
+	const string Net10App = """{ "runtimeOptions": { "tfm": "net10.0", "framework": { "name": "Microsoft.NETCore.App", "version": "10.0.0" } } }""";
+
+	/// <summary>
+	/// The SDK of Options builds a program, so the program must also start with that SDK's runtime: seen with a net10.0 program, the
+	/// .NET 10 SDK of dotnetup in Options and only .NET 11 in the machine-wide folder ("You must install or update .NET").
+	/// </summary>
+	[Theory]
+	[InlineData(Net10App, "10.0.3", true)]
+	[InlineData(Net10App, "10.0.0", true)]
+	[InlineData(Net10App, "11.0.1", false)] // the machine-wide install may have .NET 10
+	[InlineData("""{ "runtimeOptions": { "framework": { "name": "Microsoft.NETCore.App", "version": "10.0.5" } } }""", "10.0.3", false)]
+	[InlineData("""{ "runtimeOptions": { "frameworks": [ { "name": "Microsoft.NETCore.App", "version": "10.0.0" }, { "name": "Microsoft.AspNetCore.App", "version": "10.0.0" } ] } }""", "10.0.3", false)]
+	[InlineData("""{ "runtimeOptions": { "includedFrameworks": [ { "name": "Microsoft.NETCore.App", "version": "10.0.3" } ] } }""", "10.0.3", false)] // self-contained
+	[InlineData("{ broken", "10.0.3", false)]
+	[InlineData(null, "10.0.3", false)] // not built
+	public void AProgramGetsTheRootOfTheIdesSdk_WhenItWouldNotFindItsRuntimeThere(string? runtimeConfig, string runtime, bool expected)
+	{
+		string root = Path.Combine(_directory, "dotnet");
+		Directory.CreateDirectory(Path.Combine(root, "shared", "Microsoft.NETCore.App", runtime));
+		string program = Path.Combine(_directory, "Program.dll");
+		if (runtimeConfig != null)
+			File.WriteAllText(Path.ChangeExtension(program, ".runtimeconfig.json"), runtimeConfig);
+
+		Assert.Equal(expected, DotNetStartBehavior.RunsOnlyWithRoot(new DotNetSdkInfo { RootPath = root, Origin = DotNetSdkOrigin.Custom }, program));
+	}
+
+	[Fact]
+	public void TheInstallersFolders_AreFoundWithoutHelp_AFolderInTheHomeIsNot()
+	{
+		string install = OperatingSystem.IsWindows() ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "dotnet")
+			: OperatingSystem.IsMacOS() ? "/usr/local/share/dotnet" : "/usr/share/dotnet";
+
+		Assert.True(DotNetStartBehavior.IsMachineWide(install));
+		Assert.True(DotNetStartBehavior.IsMachineWide(install + Path.DirectorySeparatorChar));
+		Assert.True(DotNetStartBehavior.IsMachineWide(Path.Combine(install, "x64")));
+		Assert.False(DotNetStartBehavior.IsMachineWide(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".dotnet")));
+	}
+
+	/// <summary>An x64 program dies on the hostfxr of an ARM64 root.</summary>
+	[Theory]
+	[InlineData(true, true)]
+	[InlineData(false, false)]
+	public void AProgramOfAnotherArchitecture_KeepsLookingByItself(bool same, bool expected)
+	{
+		string root = Path.Combine(_directory, "dotnet"), program = Path.Combine(_directory, "Program.dll");
+		Directory.CreateDirectory(Path.Combine(root, "shared", "Microsoft.NETCore.App", "10.0.3"));
+		File.WriteAllText(Path.ChangeExtension(program, ".runtimeconfig.json"), Net10App);
+		string apphost = Path.ChangeExtension(program, OperatingSystem.IsWindows() ? ".exe" : null)!;
+		File.Copy(Environment.ProcessPath!, apphost);
+		var own = DotNetSdkService.DetectHostArchitecture(apphost)!.Value;
+		var other = own == Architecture.X64 ? Architecture.Arm64 : Architecture.X64;
+
+		Assert.Equal(expected, DotNetStartBehavior.RunsOnlyWithRoot(
+			new DotNetSdkInfo { RootPath = root, Origin = DotNetSdkOrigin.Custom, Architecture = same ? own : other }, program));
 	}
 
 	/// <summary>The SDK's UseAppHost=false leaves only the .dll of a program; a .NET Framework program is an .exe whatever that says.</summary>

@@ -224,20 +224,74 @@ namespace ICSharpCode.SharpDevelop.Project
 		}
 
 		/// <summary>
-		/// A project built with an SDK other than the IDE's (net11.0 built with a pre-release SDK 11,
-		/// see DotNetSdkService.ResolveSdkForProject) needs that SDK's runtime, which may exist only in
-		/// that root - not in the machine-wide install the apphost would otherwise use. Point the
-		/// apphost at it. Every other project keeps the environment exactly as before.
+		/// The program runs on the .NET of the SDK that built it, which may exist only in that SDK's root and not in the
+		/// machine-wide install that the apphost uses by itself: a net11.0 project built with a pre-release SDK 11, or any
+		/// project when Options names an SDK in a folder of its own. Point the apphost at that root then.
 		/// </summary>
 		static void UseRuntimeOfProjectSdk(CompilableProject project, ProcessStartInfo psi)
 		{
 			var choice = ICSharpCode.SharpDevelop.Project.Sdk.DotNetSdkService.ResolveSdkForProject(project);
-			if (choice == null || choice.IsDefault || choice.Sdk?.RootPath == null)
+			if (choice?.Sdk?.RootPath == null || choice.IsDefault && !RunsOnlyWithRoot(choice.Sdk, psi.FileName))
 				return;
 			foreach (string name in new[] { "DOTNET_ROOT_X64", "DOTNET_ROOT_ARM64", "DOTNET_ROOT_X86" })
 				psi.Environment.Remove(name);
 			psi.Environment["DOTNET_ROOT"] = choice.Sdk.RootPath;
 		}
+
+		/// <summary>
+		/// Whether a program needs to be told of the root of the SDK that the IDE uses for every project, and can run there:
+		/// the apphost does not look there by itself, the root has the frameworks that the program names in its
+		/// runtimeconfig.json, and the apphost has the root's processor architecture (another one dies on that root's hostfxr).
+		/// </summary>
+		internal static bool RunsOnlyWithRoot(ICSharpCode.SharpDevelop.Project.Sdk.DotNetSdkInfo sdk, string program)
+		{
+			if (string.IsNullOrEmpty(program) || IsMachineWide(sdk.RootPath))
+				return false;
+			string apphost = Path.ChangeExtension(program, OperatingSystem.IsWindows() ? ".exe" : null);
+			if (File.Exists(apphost) && sdk.Architecture is { } architecture
+				&& ICSharpCode.SharpDevelop.Project.Sdk.DotNetSdkService.DetectHostArchitecture(apphost) is { } own && own != architecture)
+				return false;
+			return HasFrameworksOf(sdk.RootPath, Path.ChangeExtension(program, ".runtimeconfig.json"));
+		}
+
+		/// <summary>
+		/// Whether an apphost looks in this .NET root without being told: the installers' folders, and those of an architecture below them.
+		/// Not a folder that is only on PATH or in the user's home, though the IDE lists such a one as a system SDK too.
+		/// </summary>
+		internal static bool IsMachineWide(string root)
+		{
+			string[] installs = OperatingSystem.IsWindows() ? new[] { Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "dotnet") }
+				: OperatingSystem.IsMacOS() ? new[] { "/usr/local/share/dotnet" }
+				: new[] { "/usr/share/dotnet", "/usr/lib/dotnet", "/usr/lib64/dotnet" };
+			var comparison = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+			string folder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
+			return installs.Any(install => string.Equals(folder, install, comparison) || string.Equals(Path.GetDirectoryName(folder), install, comparison));
+		}
+
+		/// <summary>Whether a .NET root has each framework of a program in the asked major version, not older than asked.</summary>
+		static bool HasFrameworksOf(string root, string runtimeConfig)
+		{
+			try {
+				using var document = System.Text.Json.JsonDocument.Parse(File.ReadAllText(runtimeConfig));
+				if (!document.RootElement.TryGetProperty("runtimeOptions", out var options))
+					return false;
+				var frameworks = new List<System.Text.Json.JsonElement>();
+				if (options.TryGetProperty("framework", out var one))
+					frameworks.Add(one);
+				if (options.TryGetProperty("frameworks", out var several))
+					frameworks.AddRange(several.EnumerateArray());
+				return frameworks.Count > 0 && frameworks.All(framework => {
+					string folder = Path.Combine(root, "shared", framework.GetProperty("name").GetString());
+					Version asked = NumbersOf(framework.GetProperty("version").GetString());
+					return asked != null && Directory.Exists(folder) && Directory.EnumerateDirectories(folder)
+						.Select(path => NumbersOf(Path.GetFileName(path))).Any(found => found != null && found.Major == asked.Major && found >= asked);
+				});
+			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or KeyNotFoundException or InvalidOperationException) {
+				return false; // not built, or self-contained: the program finds its .NET by itself
+			}
+		}
+
+		static Version NumbersOf(string version) => Version.TryParse(version?.Split('-')[0], out var numbers) ? numbers : null;
 
 		/// <summary>
 		/// The IDE exports DOTNET_ROOT and a set of MSBuild* variables for its own IN-PROCESS
