@@ -2,6 +2,8 @@ html, body { overflow: hidden; margin: 0; height: 100%; background: #fff; }
 #progpu-canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
 #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 10vw; text-align: center; font: 15px system-ui, sans-serif; color: #555; background: #fff; }
 #loading.failed { color: #a00; }
+#licenses { display: none; }
+#loading + #licenses { display: block; position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); font: 12px system-ui, sans-serif; color: #555; }
 #status { position: fixed; bottom: 0; left: 0; font: 12px monospace; white-space: pre-wrap; color: #a00; }
 
 /* What the page itself has to say or to ask (notices.js). */
