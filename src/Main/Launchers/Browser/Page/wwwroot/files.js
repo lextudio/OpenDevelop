@@ -136,11 +136,11 @@ async function writeChanges() {
 		seen.add(path);
 		const stamp = stampOf(node);
 		if (saved.get(path) !== stamp)
-			changes.push({ path, stamp, file: { bytes: fs().readFile(path), time: modified(node) } });
+			changes.push({ path, stamp, time: modified(node) });
 	});
 	for (const path of saved.keys()) {
 		if (!seen.has(path) && isKeptHere(path))
-			changes.push({ path, stamp: null, file: null });
+			changes.push({ path, stamp: null });
 	}
 	if (changes.length === 0)
 		return !hasFailed;
@@ -149,9 +149,11 @@ async function writeChanges() {
 	try {
 		transaction = database.transaction(FileStore, 'readwrite');
 		const store = transaction.objectStore(FileStore);
-		for (const { path, file } of changes) {
-			if (file || shipped.has(path))
-				store.put(file, path);
+		for (const { path, stamp, time } of changes) {
+			if (stamp)
+				store.put({ bytes: fs().readFile(path), time }, path); // Read one by one: a restore brings hundreds of megabytes.
+			else if (shipped.has(path))
+				store.put(null, path);
 			else
 				store.delete(path);
 		}

@@ -53,8 +53,16 @@ function receiveFromMSBuild(message) {
 		failedStarts = 0;
 		startNext();
 	} else if (message.kind === Exit) {
-		applyChanges(message.files, msbuild.known);
-		endCurrent(+message.text);
+		let code = +message.text;
+		try {
+			applyChanges(message.files, msbuild.known);
+		} catch (e) {
+			console.error('[MSBuild] ' + e);
+			listen(message.id, ErrorText, `The files of the build could not be taken over: ${e.message}\n`);
+			code = 1;
+			stopMSBuild(); // It takes the page to have them all. The next run starts another one.
+		}
+		endCurrent(code);
 	} else {
 		listen(message.id, message.kind, message.text);
 	}

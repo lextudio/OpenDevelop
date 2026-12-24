@@ -40,10 +40,10 @@ function walkInto(folder, folderPath, visit) {
 	}
 }
 
-/** Writes a file with its time and gives its stamp. */
+/** Writes a file with its time and gives its stamp. The file takes the bytes as they are, without a copy: the caller leaves them alone. */
 export function writeFile(path, bytes, time) {
 	fs().mkdirTree(parentOf(path) || '/');
-	fs().writeFile(path, bytes);
+	fs().writeFile(path, bytes, { canOwn: true });
 	fs().utime(path, time, time);
 	return stampOf(find(path));
 }

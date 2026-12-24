@@ -44,8 +44,8 @@ if (!new URLSearchParams(location.search).has('program'))
 	writeArchive(SdkFolder, new Uint8Array(await sdk.promise));
 
 const known = new Map();
-// NuGet's cache of downloads stays here.
-const isForPage = path => !path.startsWith('/home/.local/');
+// NuGet's cache of downloads stays here, and so do the archives of its packages, which it does not read again once they are unpacked.
+const isForPage = path => !path.startsWith('/home/.local/') && !(path.startsWith('/home/.nuget/packages/') && path.endsWith('.nupkg'));
 setModuleImports('worker', {
 	answer(id, kind, text) {
 		if (kind === Ready)
