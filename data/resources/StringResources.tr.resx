@@ -1900,6 +1900,60 @@ Yeni dosyayı, ${CurrentProjectName} projesine eklemek istiyor musunuz?</value>
   <data name="Dialog.NewProject.TemplateLabelText" xml:space="preserve">
     <value>Şablonlar:</value>
   </data>
+  <data name="Dialog.Options.Decompiler" xml:space="preserve">
+    <value>Kaynak koda dönüştürücü</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.LanguageVersion" xml:space="preserve">
+    <value>C# sürümü</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
+    <value>En son</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
+    <value>Bundan sonra açtığınız derlemeler için geçerlidir. Değişikliği görmek için derlemeyi kapatıp yeniden açın.</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysUseBraces" xml:space="preserve">
+    <value>Her zaman küme ayracı kullan</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysQualifyMemberReferences" xml:space="preserve">
+    <value>Üye başvurularını her zaman nitele</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysCastTargetsOfExplicitInterfaceImplementationCalls" xml:space="preserve">
+    <value>Açık arabirim uygulaması çağrılarının hedeflerini her zaman dönüştür</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysShowEnumMemberValues" xml:space="preserve">
+    <value>Sabit listesi üyesi değerlerini her zaman göster</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.ShowXmlDocumentation" xml:space="preserve">
+    <value>Kaynağa dönüştürülen koda XML belge açıklamalarını ekle</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.SeparateLocalVariableDeclarations" xml:space="preserve">
+    <value>Mümkünse yerel değişken bildirimlerini ve başlatıcıları ayır (int x = 5; -&gt; int x; x = 5;)</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AggressiveInlining" xml:space="preserve">
+    <value>Mümkünse yerel değişkenleri her zaman satır içi yap</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysUseGlobal" xml:space="preserve">
+    <value>Ad alanlarını her zaman "global::" öneki ile tam olarak nitele</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysMoveInitializer" xml:space="preserve">
+    <value>Alan başlatıcılarını her zaman oluşturuculardan bildirimlere taşı</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.SortCustomAttributes" xml:space="preserve">
+    <value>Özel öznitelikleri sırala</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.CheckForOverflowUnderflow" xml:space="preserve">
+    <value>İşleçlerde taşma ve alt taşmayı denetle</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.RemoveDeadCode" xml:space="preserve">
+    <value>Ölü ve yan etkisiz kodu kaldır (dikkatli kullanın!)</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.RemoveDeadStores" xml:space="preserve">
+    <value>Ölü depolamaları kaldır (dikkatli kullanın!)</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.UsingDeclarations" xml:space="preserve">
+    <value>using bildirimlerini ekle</value>
+  </data>
   <data name="Dialog.Options.BufferOptions" xml:space="preserve">
     <value>Arabellek Seçenekleri</value>
   </data>

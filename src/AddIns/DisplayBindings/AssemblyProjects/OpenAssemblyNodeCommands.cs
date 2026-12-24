@@ -39,7 +39,7 @@ namespace OpenDevelop.AssemblyProjects
 			try {
 				using var reporter = await Extensibility.Shell().StartProgressReportingAsync(assembly.Name, new ProgressReporterOptions(isWorkCancellable: true), cancellationToken);
 				using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, reporter.CancellationToken);
-				var result = await ProjectExport.SaveAsync(assembly.AssemblyFile, folder, DecompiledAssembly.CreateSettings(), new Progress(reporter), linked.Token);
+				var result = await ProjectExport.SaveAsync(assembly.AssemblyFile, folder, assembly.Settings.Clone(), new Progress(reporter), linked.Token);
 				message = StringParser.Parse("${res:AssemblyProjects.SavedProject}", new StringTagPair("Path", result.ProjectFile));
 				if (result.Errors.Count > 0) {
 					message += Environment.NewLine + StringParser.Parse("${res:AssemblyProjects.SavedProjectErrors}", new StringTagPair("Count", result.Errors.Count.ToString()));

@@ -1642,6 +1642,60 @@
   <data name="Dialog.NewProject.TemplateLabelText" xml:space="preserve">
     <value>範本(&amp;T)</value>
   </data>
+  <data name="Dialog.Options.Decompiler" xml:space="preserve">
+    <value>反編譯器</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.LanguageVersion" xml:space="preserve">
+    <value>C# 版本</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
+    <value>最新</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
+    <value>對此後開啟的組件生效。若要看到變更,請關閉組件後重新開啟。</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysUseBraces" xml:space="preserve">
+    <value>始終使用大括號</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysQualifyMemberReferences" xml:space="preserve">
+    <value>始終限定成員引用</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysCastTargetsOfExplicitInterfaceImplementationCalls" xml:space="preserve">
+    <value>始終強制轉換顯式介面實現呼叫的目標</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysShowEnumMemberValues" xml:space="preserve">
+    <value>始終顯示列舉數值</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.ShowXmlDocumentation" xml:space="preserve">
+    <value>在反編譯程式碼中包括 XML 文件註釋</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.SeparateLocalVariableDeclarations" xml:space="preserve">
+    <value>如果可能，分離區域性變數的宣告與初始化（int x = 5; -&gt; int x; x = 5;）</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AggressiveInlining" xml:space="preserve">
+    <value>如果可能，始終內聯區域性變數</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysUseGlobal" xml:space="preserve">
+    <value>總是使用 "global::" 完全限定名稱空間</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysMoveInitializer" xml:space="preserve">
+    <value>始終將欄位初始值設定項從建構函式移到宣告處</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.SortCustomAttributes" xml:space="preserve">
+    <value>對自定義特性排序</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.CheckForOverflowUnderflow" xml:space="preserve">
+    <value>檢查運算子中的上溢和下溢</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.RemoveDeadCode" xml:space="preserve">
+    <value>刪除死程式碼和無副作用的程式碼(請謹慎使用)</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.RemoveDeadStores" xml:space="preserve">
+    <value>刪除死值(請謹慎使用)</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.UsingDeclarations" xml:space="preserve">
+    <value>插入 using 宣告</value>
+  </data>
   <data name="Dialog.Options.BufferOptions" xml:space="preserve">
     <value>緩衝區選項</value>
   </data>

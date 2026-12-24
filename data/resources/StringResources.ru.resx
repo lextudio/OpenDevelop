@@ -1908,6 +1908,60 @@
   <data name="Dialog.NewProject.TemplateLabelText" xml:space="preserve">
     <value>Шаблоны:</value>
   </data>
+  <data name="Dialog.Options.Decompiler" xml:space="preserve">
+    <value>Декомпилятор</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.LanguageVersion" xml:space="preserve">
+    <value>Версия C#</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
+    <value>Последняя</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
+    <value>Действует для сборок, которые вы откроете после этого. Чтобы увидеть изменение, закройте сборку и откройте её снова.</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysUseBraces" xml:space="preserve">
+    <value>Всегда использовать фигурные скобки</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysQualifyMemberReferences" xml:space="preserve">
+    <value>Всегда квалифицировать ссылки на члены</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysCastTargetsOfExplicitInterfaceImplementationCalls" xml:space="preserve">
+    <value>Всегда приводить целевые объекты вызовов явной реализации интерфейса</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysShowEnumMemberValues" xml:space="preserve">
+    <value>Всегда показывать значения членов перечисления</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.ShowXmlDocumentation" xml:space="preserve">
+    <value>Включать комментарии XML-документации в декомпилированный код</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.SeparateLocalVariableDeclarations" xml:space="preserve">
+    <value>Разделять объявления локальных переменных и инициализаторы (int x = 5; -&gt; int x; x = 5;), если возможно</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AggressiveInlining" xml:space="preserve">
+    <value>Всегда встраивать локальные переменные, если возможно</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysUseGlobal" xml:space="preserve">
+    <value>Всегда полностью квалифицировать пространства имен с префиксом «global::»</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysMoveInitializer" xml:space="preserve">
+    <value>Всегда переносить инициализаторы полей из конструкторов в объявления</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.SortCustomAttributes" xml:space="preserve">
+    <value>Сортировать пользовательские атрибуты</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.CheckForOverflowUnderflow" xml:space="preserve">
+    <value>Проверять переполнение и исчерпание разрядности в операторах</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.RemoveDeadCode" xml:space="preserve">
+    <value>Удалять мёртвый код и код без побочных эффектов (используйте с осторожностью!)</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.RemoveDeadStores" xml:space="preserve">
+    <value>Удалять мёртвые записи (используйте с осторожностью!)</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.UsingDeclarations" xml:space="preserve">
+    <value>Вставлять объявления using</value>
+  </data>
   <data name="Dialog.Options.BufferOptions" xml:space="preserve">
     <value>Параметры буфера</value>
   </data>

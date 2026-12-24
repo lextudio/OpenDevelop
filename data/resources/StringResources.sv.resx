@@ -1348,6 +1348,60 @@ Vill du lägga till den nya filen till projektet ${CurrentProjectName}?</value>
   <data name="Dialog.NewProject.TemplateLabelText" xml:space="preserve">
     <value>&amp;Mallar:</value>
   </data>
+  <data name="Dialog.Options.Decompiler" xml:space="preserve">
+    <value>Dekompilator</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.LanguageVersion" xml:space="preserve">
+    <value>C#-version</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
+    <value>Senaste</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
+    <value>Gäller för sammansättningar som du öppnar från och med nu. Stäng en sammansättning och öppna den igen för att se ändringen.</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysUseBraces" xml:space="preserve">
+    <value>Använd alltid klammerparenteser</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysQualifyMemberReferences" xml:space="preserve">
+    <value>Kvalificera alltid medlemsreferenser</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysCastTargetsOfExplicitInterfaceImplementationCalls" xml:space="preserve">
+    <value>Typkonvertera alltid målen för anrop av explicita gränssnittsimplementeringar</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysShowEnumMemberValues" xml:space="preserve">
+    <value>Visa alltid värden för uppräkningsmedlemmar</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.ShowXmlDocumentation" xml:space="preserve">
+    <value>Ta med XML-dokumentationskommentarer i den dekompilerade koden</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.SeparateLocalVariableDeclarations" xml:space="preserve">
+    <value>Separera deklarationer och initierare av lokala variabler (int x = 5; -&gt; int x; x = 5;) om möjligt</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AggressiveInlining" xml:space="preserve">
+    <value>Infoga alltid lokala variabler när det är möjligt</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysUseGlobal" xml:space="preserve">
+    <value>Kvalificera alltid namnområden fullständigt med prefixet "global::"</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysMoveInitializer" xml:space="preserve">
+    <value>Flytta alltid fältinitierare från konstruktorer till deklarationer</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.SortCustomAttributes" xml:space="preserve">
+    <value>Sortera anpassade attribut</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.CheckForOverflowUnderflow" xml:space="preserve">
+    <value>Kontrollera överflöde och underflöde i operatorer</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.RemoveDeadCode" xml:space="preserve">
+    <value>Ta bort död kod och kod utan sidoeffekter (använd med försiktighet!)</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.RemoveDeadStores" xml:space="preserve">
+    <value>Ta bort döda skrivningar (använd med försiktighet!)</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.UsingDeclarations" xml:space="preserve">
+    <value>Infoga using-deklarationer</value>
+  </data>
   <data name="Dialog.Options.BufferOptions" xml:space="preserve">
     <value>Buffringsinställningar</value>
   </data>

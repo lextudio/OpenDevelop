@@ -1118,6 +1118,60 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
   <data name="Dialog.NewProject.TemplateLabelText" xml:space="preserve">
     <value>&amp;Mallit:</value>
   </data>
+  <data name="Dialog.Options.Decompiler" xml:space="preserve">
+    <value>Takaisinkääntäjä</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.LanguageVersion" xml:space="preserve">
+    <value>C#-versio</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
+    <value>Uusin</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
+    <value>Koskee tästä lähtien avattavia kokoonpanoja. Sulje kokoonpano ja avaa se uudelleen, niin näet muutoksen.</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysUseBraces" xml:space="preserve">
+    <value>Käytä aina aaltosulkeita</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysQualifyMemberReferences" xml:space="preserve">
+    <value>Määritä jäsenviittaukset aina täydellisesti</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysCastTargetsOfExplicitInterfaceImplementationCalls" xml:space="preserve">
+    <value>Muunna aina eksplisiittisten rajapintatoteutusten kutsujen kohteet</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysShowEnumMemberValues" xml:space="preserve">
+    <value>Näytä aina enum-jäsenten arvot</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.ShowXmlDocumentation" xml:space="preserve">
+    <value>Sisällytä XML-dokumentaatiokommentit puretussa koodissa</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.SeparateLocalVariableDeclarations" xml:space="preserve">
+    <value>Erota paikallisten muuttujien määritykset ja alustukset (int x = 5; -&gt; int x; x = 5;), jos mahdollista</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AggressiveInlining" xml:space="preserve">
+    <value>Upota paikalliset muuttujat aina, kun mahdollista</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysUseGlobal" xml:space="preserve">
+    <value>Määritä nimitilat aina täydellisesti etuliitteellä "global::"</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysMoveInitializer" xml:space="preserve">
+    <value>Siirrä kenttien alustukset aina konstruktoreista määrityksiin</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.SortCustomAttributes" xml:space="preserve">
+    <value>Lajittele mukautetut attribuutit</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.CheckForOverflowUnderflow" xml:space="preserve">
+    <value>Tarkista operaattoreiden ylivuoto ja alivuoto</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.RemoveDeadCode" xml:space="preserve">
+    <value>Poista kuollut ja sivuvaikutukseton koodi (käytä varoen!)</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.RemoveDeadStores" xml:space="preserve">
+    <value>Poista kuolleet tallennukset (käytä varoen!)</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.UsingDeclarations" xml:space="preserve">
+    <value>Lisää using-määritykset</value>
+  </data>
   <data name="Dialog.Options.BufferOptions" xml:space="preserve">
     <value>Puskurointi Asetukset</value>
   </data>

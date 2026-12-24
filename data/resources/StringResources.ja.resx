@@ -1102,6 +1102,60 @@ ActiveX/COM オブジェクトを作成または操作するには、TypeLib/コ
   <data name="Dialog.NewProject.TemplateLabelText" xml:space="preserve">
     <value>テンプレート(&amp;T):</value>
   </data>
+  <data name="Dialog.Options.Decompiler" xml:space="preserve">
+    <value>逆コンパイラ</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.LanguageVersion" xml:space="preserve">
+    <value>C# のバージョン</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
+    <value>最新</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
+    <value>これから開くアセンブリに適用されます。変更を確認するには、アセンブリを閉じてもう一度開いてください。</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysUseBraces" xml:space="preserve">
+    <value>常に中かっこを使用する</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysQualifyMemberReferences" xml:space="preserve">
+    <value>メンバー参照を常に修飾する</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysCastTargetsOfExplicitInterfaceImplementationCalls" xml:space="preserve">
+    <value>明示的なインターフェイス実装の呼び出しのターゲットを常にキャストする</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysShowEnumMemberValues" xml:space="preserve">
+    <value>列挙型メンバーの値を常に表示する</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.ShowXmlDocumentation" xml:space="preserve">
+    <value>逆コンパイルされたコードに XML ドキュメント コメントを含める</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.SeparateLocalVariableDeclarations" xml:space="preserve">
+    <value>可能な場合はローカル変数の宣言と初期化子を分離する (int x = 5; -&gt; int x; x = 5;)</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AggressiveInlining" xml:space="preserve">
+    <value>可能な場合は常にローカル変数をインライン化する</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysUseGlobal" xml:space="preserve">
+    <value>名前空間を常に "global::" プレフィックスで完全修飾する</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysMoveInitializer" xml:space="preserve">
+    <value>フィールド初期化子を常にコンストラクターから宣言へ移動する</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.SortCustomAttributes" xml:space="preserve">
+    <value>カスタム属性を並べ替える</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.CheckForOverflowUnderflow" xml:space="preserve">
+    <value>演算子でオーバーフローとアンダーフローを確認する</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.RemoveDeadCode" xml:space="preserve">
+    <value>デッド コードと副作用のないコードを削除する (注意して使用してください)</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.RemoveDeadStores" xml:space="preserve">
+    <value>デッド ストアを削除する (注意して使用してください)</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.UsingDeclarations" xml:space="preserve">
+    <value>using 宣言を挿入する</value>
+  </data>
   <data name="Dialog.Options.BufferOptions" xml:space="preserve">
     <value>バッファー オプション</value>
   </data>

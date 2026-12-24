@@ -11,7 +11,7 @@ using ICSharpCode.Decompiler.CSharp;
 namespace OpenDevelop.AssemblyProjects
 {
 	/// <summary>
-	/// The folders of decompiled assemblies: one per assembly file, by content, and decompiler version. Everything in it can be made
+	/// The folders of decompiled assemblies: one per assembly file, by content, documentation, decompiler version and settings. Everything in it can be made
 	/// again, so it lies in the user's cache folder and is limited in size.
 	/// </summary>
 	public sealed class DecompiledCache
@@ -39,9 +39,10 @@ namespace OpenDevelop.AssemblyProjects
 		}
 
 		/// <summary>The folder for this assembly, created if needed, and a handle that keeps <see cref="Trim"/> from removing it.</summary>
-		internal (string Folder, IDisposable Use) Use(string assemblyFile, string name, Version version, Guid moduleVersionId)
+		/// <param name="settings">What tells the decompiler settings apart from others that write other code.</param>
+		internal (string Folder, IDisposable Use) Use(string assemblyFile, string name, Version version, Guid moduleVersionId, string settings)
 		{
-			string folder = Path.Combine(Root, FolderName(assemblyFile, name, version, moduleVersionId));
+			string folder = Path.Combine(Root, FolderName(assemblyFile, name, version, moduleVersionId, settings));
 			SafePaths.DemandInside(Root, folder);
 			Directory.CreateDirectory(folder);
 			string useFile = Path.Combine(folder, UseFileName);
@@ -54,11 +55,13 @@ namespace OpenDevelop.AssemblyProjects
 		}
 
 		// The module version id alone is not enough: a tool that rewrites an assembly can keep it.
-		static string FolderName(string assemblyFile, string name, Version version, Guid moduleVersionId)
+		static string FolderName(string assemblyFile, string name, Version version, Guid moduleVersionId, string settings)
 		{
 			using var stream = File.OpenRead(assemblyFile);
 			string content = Convert.ToHexString(SHA256.HashData(stream));
-			string key = $"{FormatVersion}|{typeof(CSharpDecompiler).Assembly.GetName().Version}|{moduleVersionId}|{content}";
+			// The comments of the documentation file beside the assembly are part of the code.
+			bool documented = File.Exists(Path.ChangeExtension(assemblyFile, ".xml"));
+			string key = $"{FormatVersion}|{typeof(CSharpDecompiler).Assembly.GetName().Version}|{moduleVersionId}|{content}|{documented}|{settings}";
 			string safeName = string.Concat(name.Select(c => char.IsLetterOrDigit(c) || c is '.' or '-' or '_' ? c : '_'));
 			if (safeName.Length > 60)
 				safeName = safeName.Substring(0, 60);

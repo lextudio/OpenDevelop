@@ -1877,6 +1877,60 @@ Wollen Sie die neue Datei zum Projekt ${CurrentProjectName} hinzufügen?</value>
   <data name="Dialog.NewProject.TemplateLabelText" xml:space="preserve">
     <value>Sch&amp;ablonen:</value>
   </data>
+  <data name="Dialog.Options.Decompiler" xml:space="preserve">
+    <value>Decompiler</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.LanguageVersion" xml:space="preserve">
+    <value>C#-Version</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
+    <value>Neueste</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
+    <value>Gilt für Assemblys, die Sie ab jetzt öffnen. Schließen Sie eine Assembly und öffnen Sie sie erneut, um die Änderung zu sehen.</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysUseBraces" xml:space="preserve">
+    <value>Immer geschweifte Klammern verwenden</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysQualifyMemberReferences" xml:space="preserve">
+    <value>Memberverweise immer qualifizieren</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysCastTargetsOfExplicitInterfaceImplementationCalls" xml:space="preserve">
+    <value>Ziele von Aufrufen expliziter Schnittstellenimplementierungen immer umwandeln</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysShowEnumMemberValues" xml:space="preserve">
+    <value>Enumerationsmemberwerte immer anzeigen</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.ShowXmlDocumentation" xml:space="preserve">
+    <value>XML-Dokumentationskommentare in den dekompilierten Code einschließen</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.SeparateLocalVariableDeclarations" xml:space="preserve">
+    <value>Deklarationen und Initialisierer lokaler Variablen trennen (int x = 5; -&gt; int x; x = 5;), wenn möglich</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AggressiveInlining" xml:space="preserve">
+    <value>Lokale Variablen immer inline einfügen, wenn möglich</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysUseGlobal" xml:space="preserve">
+    <value>Namespaces immer mit dem Präfix „global::“ vollqualifizieren</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AlwaysMoveInitializer" xml:space="preserve">
+    <value>Feldinitialisierer immer von Konstruktoren in Deklarationen verschieben</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.SortCustomAttributes" xml:space="preserve">
+    <value>Benutzerdefinierte Attribute sortieren</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.CheckForOverflowUnderflow" xml:space="preserve">
+    <value>Auf Überlauf und Unterlauf in Operatoren prüfen</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.RemoveDeadCode" xml:space="preserve">
+    <value>Toten und nebenwirkungsfreien Code entfernen (mit Vorsicht verwenden!)</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.RemoveDeadStores" xml:space="preserve">
+    <value>Tote Speichervorgänge entfernen (mit Vorsicht verwenden!)</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.UsingDeclarations" xml:space="preserve">
+    <value>using-Deklarationen einfügen</value>
+  </data>
   <data name="Dialog.Options.BufferOptions" xml:space="preserve">
     <value>Bufferoptionen</value>
   </data>

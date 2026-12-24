@@ -56,7 +56,7 @@ namespace OpenDevelop.AssemblyProjects
 		/// </summary>
 		internal static async Task<Entry> OpenAsync(string assemblyFile)
 		{
-			var assembly = await Task.Run(() => new DecompiledAssembly(assemblyFile, cache)).ConfigureAwait(false);
+			var assembly = await Task.Run(() => new DecompiledAssembly(assemblyFile, cache, choices: DecompilerOptions.Current)).ConfigureAwait(false);
 			var entry = new Entry {
 				Assembly = assembly,
 				Project = new ReadOnlyProject(assembly.Name + " " + assembly.DisplayVersion, assembly.Folder, assembly.Files.Select(file => file.RelativePath).ToArray()) {
@@ -131,7 +131,7 @@ namespace OpenDevelop.AssemblyProjects
 			// Only text to parse and references to read: no analyzers, generators, additional files or configuration, whatever the assembly holds.
 			entry.Project.Snapshot = new LanguageServiceProjectSnapshot(assembly.ProjectFile, "C#",
 				assembly.Files.Select(assembly.FullPath).Where(File.Exists).ToArray(), assembly.ResolveReferences(), Array.Empty<string>(), Array.Empty<string>(),
-				"preview", "annotations");
+				assembly.LanguageVersionText, "annotations");
 			await changing.WaitAsync(entry.Closing.Token);
 			try {
 				ReadOnlyProjects.NotifyLoaded(entry.Project);

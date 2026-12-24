@@ -51,11 +51,14 @@ namespace OpenDevelop.AssemblyProjects
 		readonly string cacheRoot;
 
 		/// <param name="extraReferenceDirectories">Searched for references after the assembly's own folder and the .NET it targets.</param>
-		public DecompiledAssembly(string assemblyFile, DecompiledCache cache, IEnumerable<string>? extraReferenceDirectories = null)
+		/// <param name="choices">How the code is written. They hold until the assembly is closed, whatever is chosen meanwhile: one folder has one style.</param>
+		public DecompiledAssembly(string assemblyFile, DecompiledCache cache, IEnumerable<string>? extraReferenceDirectories = null, DecompilerChoices? choices = null)
 		{
 			ArgumentNullException.ThrowIfNull(cache);
 			AssemblyFile = Path.GetFullPath(assemblyFile);
-			settings = CreateSettings();
+			choices ??= DecompilerChoices.Default;
+			settings = CreateSettings(choices);
+			LanguageVersionText = choices.LanguageVersionText;
 			module = new PEFile(AssemblyFile);
 			try {
 				var resolver = new UniversalAssemblyResolver(AssemblyFile, throwOnError: false, module.DetectTargetFrameworkId());
@@ -69,7 +72,7 @@ namespace OpenDevelop.AssemblyProjects
 				filesByPath = Files.ToDictionary(file => file.RelativePath, StringComparer.OrdinalIgnoreCase);
 				filesByType = Files.SelectMany(file => file.Types, (file, type) => (file, type)).ToDictionary(item => item.type, item => item.file);
 				cacheRoot = cache.Root;
-				(Folder, folderUse) = cache.Use(AssemblyFile, Name, Version, module.Metadata.GetGuid(module.Metadata.GetModuleDefinition().Mvid));
+				(Folder, folderUse) = cache.Use(AssemblyFile, Name, Version, module.Metadata.GetGuid(module.Metadata.GetModuleDefinition().Mvid), choices.Fingerprint);
 			} catch {
 				module.Dispose();
 				throw;
@@ -77,6 +80,10 @@ namespace OpenDevelop.AssemblyProjects
 		}
 
 		public string AssemblyFile { get; }
+		/// <summary>The settings this assembly is decompiled with; not to be changed.</summary>
+		internal DecompilerSettings Settings => settings;
+		/// <summary>The C# version of the decompiled code, as the compiler's LangVersion.</summary>
+		public string LanguageVersionText { get; }
 		public string Name { get; }
 		public Version Version { get; }
 		/// <summary>The version people know it by, such as 13.0.3 for an assembly whose <see cref="Version"/> is 13.0.0.0.</summary>
@@ -136,11 +143,13 @@ namespace OpenDevelop.AssemblyProjects
 			return informational ?? file;
 		}
 
-		internal static DecompilerSettings CreateSettings() => new(LanguageVersion.Latest) {
-			ThrowOnAssemblyResolveErrors = false,
-			UseNestedDirectoriesForNamespaces = true,
-			FileScopedNamespaces = true,
-		};
+		internal static DecompilerSettings CreateSettings(DecompilerChoices choices)
+		{
+			var settings = choices.CreateSettings();
+			settings.ThrowOnAssemblyResolveErrors = false;
+			settings.UseNestedDirectoriesForNamespaces = true;
+			return settings;
+		}
 
 		static IReadOnlyList<DecompiledFile> FindFiles(PEFile module, DecompilerSettings settings)
 		{

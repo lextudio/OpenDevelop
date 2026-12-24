@@ -103,6 +103,43 @@ namespace OpenDevelop.Base.Tests
 		}
 
 		[Fact]
+		public async Task AnotherVersionOfCSharpIsAnotherFolderWithOtherCode()
+		{
+			var cache = new DecompiledCache(root);
+			using var latest = new DecompiledAssembly(Sample, cache);
+			using var old = new DecompiledAssembly(Sample, cache, choices: DecompilerChoices.Default with { LanguageVersionName = "CSharp9_0" });
+			using var same = new DecompiledAssembly(Sample, cache, choices: DecompilerChoices.Default with { LanguageVersionName = "CSharp9_0" });
+			Assert.NotEqual(latest.Folder, old.Folder);
+			Assert.Equal(old.Folder, same.Folder);
+			Assert.Equal("preview", latest.LanguageVersionText);
+			Assert.Equal("9.0", old.LanguageVersionText);
+			Assert.Contains("namespace ICSharpCode.SharpDevelop.LanguageServices;", await Code(latest));
+			Assert.DoesNotContain("namespace ICSharpCode.SharpDevelop.LanguageServices;", await Code(old));
+
+			static async Task<string> Code(DecompiledAssembly assembly) => File.ReadAllText(await assembly.EnsureFileAsync(
+				assembly.Files.Single(file => file.TypeNames.Contains("LanguageServiceProjectSnapshot")), TestContext.Current.CancellationToken));
+		}
+
+		[Fact]
+		public void AnAssemblyWithDocumentationBesideItHasAFolderOfItsOwn()
+		{
+			string Copy(string name)
+			{
+				string file = Path.Combine(Directory.CreateDirectory(Path.Combine(root, name)).FullName, Path.GetFileName(Sample));
+				File.Copy(Sample, file);
+				return file;
+			}
+			string plain = Copy("plain"), same = Copy("same"), documented = Copy("documented");
+			File.WriteAllText(Path.ChangeExtension(documented, ".xml"), "<doc><members /></doc>");
+			var cache = new DecompiledCache(Path.Combine(root, "cache"));
+			using var first = new DecompiledAssembly(plain, cache);
+			using var second = new DecompiledAssembly(same, cache);
+			using var third = new DecompiledAssembly(documented, cache);
+			Assert.Equal(first.Folder, second.Folder);
+			Assert.NotEqual(first.Folder, third.Folder);
+		}
+
+		[Fact]
 		public void TrimKeepsWhatIsOpenAndWhatWasOpenedLast()
 		{
 			var cache = new DecompiledCache(root);
