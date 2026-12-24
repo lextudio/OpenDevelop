@@ -817,7 +817,7 @@ mkdirSync(results, { recursive: true });
 const wanted = process.argv.slice(2);
 let server;
 ({ server, address } = await serve(site));
-let failures = 0;
+let failures = 0, hasStarted = false;
 try {
 	for (const [name, test] of Object.entries(tests)) {
 		if (wanted.length > 0 && !wanted.some(part => name.includes(part)))
@@ -827,6 +827,7 @@ try {
 		browser = null;
 		try {
 			browser = await Browser.start();
+			hasStarted = true;
 			await test();
 		} catch (e) {
 			failure = e;
@@ -842,6 +843,10 @@ try {
 		if (failure) {
 			failures++;
 			console.log(`        ${failure.message}\n        see ${results}`);
+			if (!hasStarted) {
+				console.log('The other tests are not run, as the browser does not start.');
+				break;
+			}
 		}
 	}
 } finally {

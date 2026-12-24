@@ -48,6 +48,9 @@ function freePort() {
 export class Browser {
 	/** What the page and .NET wrote to the console. */
 	lines = [];
+	/** The end of what the browser itself wrote, and how it ended. */
+	#output = '';
+	#end = null;
 	#calls = new Map();
 	#lastId = 0;
 
@@ -64,21 +67,31 @@ export class Browser {
 		} else
 			options.push('--remote-debugging-port=0', `--user-data-dir=${browser.profile}`, '--no-first-run',
 				...(visible ? ['--window-size=1500,950', ...evenWhenCovered] : ['--headless=new', '--window-size=1280,860']));
-		browser.process = spawn(program, [...options, 'about:blank'], { stdio: 'ignore' });
-		browser.exited = new Promise(done => browser.process.on('exit', done).on('error', done)); // 'error': it did not start.
+		browser.process = spawn(program, [...options, 'about:blank'], { stdio: ['ignore', 'pipe', 'pipe'] });
+		for (const stream of [browser.process.stdout, browser.process.stderr])
+			stream.on('data', text => browser.#output = (browser.#output + text).slice(-4000));
+		browser.exited = new Promise(done => browser.process
+			.on('exit', (code, signal) => done(browser.#end ??= { text: `It ended with ${signal ?? `exit code ${code}`}.`, hasFailed: code !== 0 }))
+			.on('error', e => done(browser.#end ??= { text: `It could not be run: ${e.message}.`, hasFailed: true })));
 		try {
 			await browser.#connect(visible);
 		} catch (e) {
+			const end = browser.#end?.text ?? 'It is still running.'; // Before stop() ends it.
 			await browser.stop();
-			throw e;
+			throw new Error(`${program} did not start. ${e.message}. ${end} Its last lines:\n${browser.#output.trim().split('\n').slice(-20).join('\n') || '(none)'}`);
 		}
 		return browser;
 	}
 
 	async #connect(visible) {
 		const portFile = join(this.profile, 'DevToolsActivePort');
-		const port = this.port ?? await until('the browser starts', () => existsSync(portFile) && readFileSync(portFile, 'utf8').split('\n')[0]);
+		const isAlive = () => {
+			if (this.#end?.hasFailed) // A program that only starts the browser may end without a failure.
+				throw new Error('It has ended');
+		};
+		const port = this.port ?? await until('the browser starts', () => isAlive() ?? (existsSync(portFile) && readFileSync(portFile, 'utf8').split('\n')[0]));
 		const page = await until('the browser has a page', async () => {
+			isAlive();
 			const list = await fetch(`http://127.0.0.1:${port}/json`).then(response => response.json()).catch(() => null); // Not listening yet.
 			return list?.find(target => target.type === 'page' && target.url === 'about:blank'); // Some browsers open pages of their own.
 		});
@@ -188,6 +201,8 @@ export class Browser {
 		this.socket?.close();
 		this.process.kill();
 		await this.exited;
+		this.process.stdout.destroy(); // A process that the browser has left behind may hold them, and Node would wait.
+		this.process.stderr.destroy();
 		rmSync(this.profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 	}
 }
