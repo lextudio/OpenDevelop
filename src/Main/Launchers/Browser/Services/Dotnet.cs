@@ -20,11 +20,12 @@ static partial class Dotnet
 	private static partial void Listen([JSMarshalAs<JSType.Function<JSType.Number, JSType.Number, JSType.String>>] Action<int, int, string> receive);
 
 	[JSImport("globalThis.shell.build.run")]
-	private static partial void RunCommand(int id, string folder, string[] arguments, string[] environment);
+	private static partial void RunCommand(int id, string folder, string[] arguments, string[] environment, string[] roots);
 
+	/// <param name="roots">The files and folders that the run gets and may change, see <see cref="WorkFolders"/>.</param>
 	/// <returns>False: the page does not run that program.</returns>
 	[JSImport("globalThis.shell.build.program")]
-	private static partial bool RunProgram(int id, string name, string folder, string[] arguments, string[] environment);
+	private static partial bool RunProgram(int id, string name, string folder, string[] arguments, string[] environment, string[] roots);
 
 	[JSImport("globalThis.shell.build.input")]
 	private static partial void SendInput(int id, string? text);
@@ -47,7 +48,7 @@ static partial class Dotnet
 		if (run.ProgramFile is { } file)
 			StartProgram(run, Path.GetFileNameWithoutExtension(file));
 		else
-			RunCommand(run.Id, run.Folder, run.Arguments, run.Environment);
+			RunCommand(run.Id, run.Folder, run.Arguments, run.Environment, WorkFolders.OfBuild(run));
 	}
 
 	public static void Kill(DotnetRun run)
@@ -72,7 +73,7 @@ static partial class Dotnet
 			BaseDebuggerService.ActivateDebugCategory();
 		}
 		// A program that is fed through its input is a tool of the IDE's own, such as a language server. The page has none but the debug adapter.
-		if ((!run.RedirectsInput || name == DebugAdapter) && RunProgram(run.Id, name, run.Folder, run.Arguments, run.Environment))
+		if ((!run.RedirectsInput || name == DebugAdapter) && RunProgram(run.Id, name, run.Folder, run.Arguments, run.Environment, WorkFolders.OfProgram(run)))
 			return;
 		runs.Remove(run.Id);
 		throw new Win32Exception(2, $"A web page cannot start '{name}'.");

@@ -6,6 +6,8 @@ const skipped = new Set(['/dev', '/proc', SdkFolder, '/tmp/NuGetScratch']);
 
 export const fs = () => globalThis.getDotnetRuntime(0).Module.FS;
 export const parentOf = path => path.slice(0, path.lastIndexOf('/'));
+/** A full path without ".." and the like, which would lead somewhere else than it seems: for paths that others have written. */
+export const isPlain = path => path.startsWith('/') && !/\/\.{0,2}(\/|$)/.test(path);
 export const nameOf = path => path.slice(path.lastIndexOf('/') + 1);
 
 export const modified = node => +(node.mtime ?? node.timestamp);

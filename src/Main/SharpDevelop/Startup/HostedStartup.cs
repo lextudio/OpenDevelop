@@ -22,6 +22,9 @@ namespace ICSharpCode.SharpDevelop.Startup
 		/// <summary>The folder for the settings and the user's add-ins; it is created when it is missing.</summary>
 		public required string ConfigDirectory { get; init; }
 
+		/// <summary>Whether add-ins that the user installs are loaded, from the settings folder and where its AddIns.xml says.</summary>
+		public bool AllowUserAddIns { get; init; } = true;
+
 		/// <summary>Files, projects or solutions to open at the start.</summary>
 		public IReadOnlyList<string> InitialFiles { get; init; } = Array.Empty<string>();
 
@@ -81,7 +84,7 @@ namespace ICSharpCode.SharpDevelop.Startup
 
 		internal static StartupSettings CreateSettings(HostedStartupOptions options)
 		{
-			bool userAddIns = ShellProduct.Current == null || ShellProduct.Current.UserExtensions;
+			bool userAddIns = options.AllowUserAddIns && (ShellProduct.Current == null || ShellProduct.Current.UserExtensions);
 			var settings = new StartupSettings {
 				ApplicationRootPath = options.ApplicationRootPath,
 				ConfigDirectory = options.ConfigDirectory,

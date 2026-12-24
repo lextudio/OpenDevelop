@@ -1,6 +1,6 @@
 // Real folders of the computer (File System Access API) as /folders/<name>. A folder is read into the page's file system; after that,
 // changes go both ways. The files are the user's own: nothing on the disk is replaced or deleted in a state that this page has not seen.
-import { deleteFile, find, fs, nameOf, parentOf, stampOf, walk, writeFile } from './filesystem.js';
+import { deleteFile, find, fs, isPlain, nameOf, parentOf, stampOf, walk, writeFile } from './filesystem.js';
 import { hideNotice, showNotice } from './notices.js';
 
 const Root = '/folders';
@@ -442,6 +442,8 @@ function askToOpenAgain(name, handle) {
 async function load(store) {
 	openStore = store;
 	for (const { name, handle } of await resultOf(openStore('readonly').getAll())) {
+		if (name.includes('/') || !isPlain(`${Root}/${name}`))
+			continue; // Not from this page: a program can write there, and must not get its files into the IDE.
 		try {
 			let permission = await handle.queryPermission({ mode: 'readwrite' });
 			if (permission !== 'granted')

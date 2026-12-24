@@ -156,7 +156,7 @@ visit takes about 7 s with parts and without them.
 `python3 stamp_site.py Page/out/wwwroot`, the last step before a site is published, moves everything but `index.html` and `licenses` into a folder named after the content,
 and adds `Site/_headers`, which tells Cloudflare's server the headers and what browsers may keep.
 A page never mixes files of two versions that way, and browsers may keep that folder for good; `index.html` has to be asked for each time. The page looks for a newer version when it is shown again after an hour, and
-says so (`release.js`). With a new version the browser's copies of changed files in `/ide` and in the SDK are dropped, but not those of the samples, projects and settings.
+says so (`release.js`). Files in `/ide` and in the SDK are always the site's own: the browser keeps no changes of them, only samples, projects and settings.
 
 When .NET ends or the browser loses the graphics device, the page starts again by itself, and for a new version when the user agrees. What was open is
 open again then, also text that was not saved: `../Shared/LastSession.cs` keeps copies of it, every second, in `/config/session`. If .NET ends again within
@@ -237,6 +237,17 @@ Breakpoints (condition, hit count, log message, function, column), steps (also t
 - Code without a `.pdb`, such as the framework, is not in the call stack and cannot be stepped into. "Step out" stops at the caller's next statement.
 - No Set Next Statement, Edit and Continue, Hot Reload, memory, disassembly, attaching or dumps; no lambdas, queries or patterns in expressions.
 - An exception in a task counts as unhandled only when it reaches the code that waits for it.
+
+### What a run may reach
+
+A program, a build and a design host run code that the user may have from somebody else. `Services/WorkFolders.cs` says which folders each of them gets: the open solution's and
+those of its projects, for a build also the packages and what MSBuild reads from the folders above, which it cannot change. The page sends no other files, and takes no
+others back, whatever the worker says; the output names what was not kept. So neither the IDE's files and settings nor other projects can be changed that way.
+A project directly in `/home` or `/folders` does not build, as those folders hold several projects.
+
+The browser's storage is open to all JavaScript of the site's address, also to that of a program. So the page takes no files of the IDE or the SDK and no paths with `..`
+from it, and loads no add-ins that a user could install. Such JavaScript can still read and change the other files and the settings there; only an address of its own
+for programs would prevent it.
 
 ## The .NET SDK
 

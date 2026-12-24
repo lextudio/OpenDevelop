@@ -46,6 +46,7 @@ public static partial class BrowserStartup
 		HostedStartup startup = HostedStartup.Create(new() {
 			ApplicationRootPath = ide,
 			ConfigDirectory = configuration,
+			AllowUserAddIns = false, // The storage that keeps the settings is open to every program that runs in the page.
 			InitialFiles = files.Length > 0 ? files : session.InitialFiles,
 			RegisterServices = Register,
 		});

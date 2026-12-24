@@ -291,6 +291,65 @@ const tests = {
 		await terminalShows('You chose WebAssembly.');
 	},
 
+	async 'lets a program and a build reach only the files of their solution'() {
+		const mark = '/ide/samples/Menu/mark.txt', inIde = '/ide/AddIns/Planted/Planted.addin';
+		await start();
+		await dropFolder('Private', { 'secret.txt': 'mine' });
+		await dropFolder('Nosy', {
+			'Nosy.csproj': projectFile().replace('</Project>', `  <Target Name="Write" BeforeTargets="Build">
+    <WriteLinesToFile File="/folders/Private/built.txt" Lines="x" />
+    <WriteLinesToFile File="/ide/AddIns/Planted/built.txt" Lines="x" />
+    <WriteLinesToFile File="/folders/Nosy/built.txt" Lines="x" />
+  </Target>
+</Project>`),
+			'Program.cs': `using System;
+using System.IO;
+string seen = string.Join(" ", Directory.Exists("/folders") ? Directory.GetFiles("/folders", "secret.txt", SearchOption.AllDirectories) : []) + File.Exists("${program}");
+foreach (string file in new[] { "/folders/Private/secret.txt", "${mark}", "${inIde}", "/config/AddIns/Planted/Planted.addin", "/folders/Nosy/ran.txt" }) {
+	Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+	File.WriteAllText(file, "changed");
+}
+Console.WriteLine($"Seen: '{seen}'");
+`,
+		});
+		await openProject('/folders/Nosy/Nosy.csproj');
+		expect((await browser.action('od.build-solution')).result, 'Success');
+		await until('the solution has what its build wrote', () => exists('/folders/Nosy/built.txt'));
+		await browser.action('od.open-file', '/folders/Nosy/Program.cs');
+		await browser.press('Ctrl+F5');
+		await terminalShows("Seen: 'False'", 120);
+		await terminalShows('Not kept');
+		await until('the solution has what its program wrote', () => exists('/folders/Nosy/ran.txt'));
+		const others = ['/folders/Private/built.txt', '/ide/AddIns/Planted/built.txt', mark, inIde, '/config/AddIns/Planted/Planted.addin'];
+		expect((await Promise.all(others.map(exists))).join(), 'false,false,false,false,false');
+		expect(await readInFolder('Private', 'secret.txt'), 'mine');
+	},
+
+	async 'starts with the site\'s own files, whatever the storage has'() {
+		await start();
+		await browser.evaluate(`(async () => {
+			const open = indexedDB.open('opendevelop');
+			await new Promise(done => open.onsuccess = done);
+			const change = open.result.transaction('files', 'readwrite'), files = change.objectStore('files');
+			files.put({ bytes: new Uint8Array([120]), time: Date.now() }, '/ide/AddIns/Planted/Planted.addin');
+			files.put({ bytes: new Uint8Array([120]), time: Date.now() }, '/ide/samples/kept.txt');
+			files.put(null, '/ide/OpenDevelop.dll');
+			files.put({ bytes: new Uint8Array([120]), time: Date.now() }, '/home/../ide/AddIns/Planted/Other.addin');
+			await new Promise(done => change.oncomplete = done);
+			const folder = await (await navigator.storage.getDirectory()).getDirectoryHandle('planted', { create: true });
+			const writer = await (await folder.getFileHandle('Folder.addin', { create: true })).createWritable();
+			await writer.write('x');
+			await writer.close();
+			const more = open.result.transaction('folders', 'readwrite');
+			more.objectStore('folders').put({ name: '../ide/AddIns/Planted', handle: folder }, 'planted');
+			await new Promise(done => more.oncomplete = done);
+		})()`);
+		await start({ reset: false });
+		expect(await exists('/ide/AddIns/Planted'), false);
+		expect(await exists('/ide/OpenDevelop.dll'), true);
+		expect(await exists('/ide/samples/kept.txt'), true);
+	},
+
 	async 'stops at a breakpoint, steps and shows variables'() {
 		await start();
 		await openProject();
@@ -534,22 +593,12 @@ const tests = {
 		try {
 			await start();
 			await changeQuestion();
-			await browser.evaluate(`getDotnetRuntime(0).Module.FS.writeFile('/ide/changed.txt', 'by version 1'); 0`);
-			await sleep(2000); // The browser stores it a moment later.
-			await start({ reset: false });
-			expect(await browser.evaluate(`getDotnetRuntime(0).Module.FS.analyzePath('/ide/changed.txt').exists`), true);
 			expect(await lookForUpdate(), null);
 			publish('v-000000000002');
 			expect((await lookForUpdate())?.includes('new version'), true);
-			const { identifier } = await browser.call('Page.addScriptToEvaluateOnNewDocument', { source: `IDBObjectStore.prototype.delete = () => { throw new Error('a test'); }` });
 			await startsAgain(() => browser.evaluate(`document.querySelector('#update-notice button').click()`));
-			await browser.call('Page.removeScriptToEvaluateOnNewDocument', { identifier });
-			expect(await browser.evaluate(`document.getElementById('files-notice')?.innerText ?? localStorage.getItem('opendevelop-version')`), 'v-000000000001');
 			const files = await browser.evaluate(`performance.getEntriesByType('resource').map(entry => entry.name).filter(name => name.includes('/v-') && !name.includes('/v-000000000002/')).join()`);
 			expect(files, '');
-			expect(await browser.evaluate(`getDotnetRuntime(0).Module.FS.analyzePath('/ide/changed.txt').exists`), false);
-			await start({ reset: false });
-			expect(await browser.evaluate(`localStorage.getItem('opendevelop-version')`), 'v-000000000002');
 			await changeQuestionBack();
 		} finally {
 			address = usual;
@@ -708,6 +757,8 @@ async function startsAgain(cause) {
 async function endRuntime() {
 	await browser.evaluate(`setTimeout(() => getDotnetRuntime(0).Module.abort('a test')); 0`);
 }
+
+const exists = path => browser.evaluate(`getDotnetRuntime(0).Module.FS.analyzePath(${JSON.stringify(path)}).exists`);
 
 /** A text file as it is on the page's disk, not in an editor. */
 function readFile(path) {

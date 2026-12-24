@@ -1,10 +1,13 @@
 // The WPF designer's worker (design-worker.js), for DesignHostStarter.cs. One serves all documents.
-import { takeChanges } from './changes.js';
+import { takeChanges, within } from './changes.js';
 
 /** Where the add-in's host is, among the IDE's files. */
 const HostFolder = '/ide/AddIns/DisplayBindings/WpfDesign/Host';
-/** What a host does not read: the IDE, except its samples, what a build keeps for itself, and symbols. */
-const isWanted = path => !(path.startsWith('/ide/') && !path.startsWith('/ide/samples/')) && !path.includes('/obj/') && !path.endsWith('.pdb');
+/** The open solution's folders and the packages, without what a build keeps for itself and symbols. */
+const wanted = roots => {
+	const isInside = within(roots);
+	return path => isInside(path) && !path.includes('/obj/') && !path.endsWith('.pdb');
+};
 
 let worker = null;
 /** The user's files that the worker has. */
@@ -14,10 +17,11 @@ const send = (message, files) => worker.postMessage({ ...message, files }, files
 
 export const designer = {
 	/**
+	 * @param roots the folders that the host may see
 	 * @param receive gets { data: bytes } for each message
 	 * @param ended gets the reason when the worker's .NET ended
 	 */
-	start(token, receive, ended) {
+	start(token, roots, receive, ended) {
 		const started = worker = new Worker(new URL('design-worker.js', import.meta.url), { type: 'module', name: 'WPF designer' });
 		known = new Map();
 		started.onmessage = ({ data }) => {
@@ -35,14 +39,14 @@ export const designer = {
 				ended(e.message ?? 'The worker did not load.');
 		};
 		const host = takeChanges(new Map(), path => path.startsWith(HostFolder + '/'));
-		send({ token, folder: HostFolder, fonts: 'fonts/' }, [...host, ...takeChanges(known, isWanted)]);
+		send({ token, folder: HostFolder, fonts: 'fonts/' }, [...host, ...takeChanges(known, wanted(roots))]);
 	},
 
 	/** The host reads the project's files when a document opens or changes, so they go before each request. */
-	post(bytes) {
+	post(bytes, roots) {
 		if (!worker)
 			return;
-		const files = takeChanges(known, isWanted);
+		const files = takeChanges(known, wanted(roots));
 		if (files.length > 0)
 			send({}, files);
 		worker.postMessage(bytes);

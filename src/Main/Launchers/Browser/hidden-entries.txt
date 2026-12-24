@@ -20,6 +20,9 @@
 /SharpDevelop/ViewContent/AvalonEdit/ContextMenu FSharpBinding.SendToFSharpInteractiveCommand
 /SharpDevelop/Workbench/Pads ICSharpCode.PackageManagement.Scripting.PackageManagementConsolePad
 
+# The page loads no add-ins but its own (BrowserStartup.cs)
+/SharpDevelop/Workbench/MainMenu/Tools ICSharpCode.AddInManager2.ShowAddInManagerCommand
+
 # The tab of the page is closed by the browser
 /SharpDevelop/Workbench/MainMenu/File ExitSeparator
 /SharpDevelop/Workbench/MainMenu/File Exit

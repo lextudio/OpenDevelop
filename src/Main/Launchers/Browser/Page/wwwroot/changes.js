@@ -1,6 +1,9 @@
 // The page and each build worker have a file system of their own. `known` (path -> stamp) is what the other side has; only changes go across,
 // as [path, bytes or null, time].
-import { deleteFile, find, fs, modified, stampOf, walk, writeFile } from './filesystem.js';
+import { deleteFile, find, fs, isPlain, modified, stampOf, walk, writeFile } from './filesystem.js';
+
+/** Whether a path is one of these files or in one of these folders. */
+export const within = roots => path => isPlain(path) && roots.some(root => path === root || path.startsWith(root + '/'));
 
 /** Notes every file there is as known. */
 export function remember(known, isWanted = () => true) {
@@ -51,13 +54,19 @@ export function takeNamed(paths, known) {
 	return changes;
 }
 
-export function applyChanges(changes, known) {
+/** Gives the paths that are not wanted: this side keeps them as they are. */
+export function applyChanges(changes, known, isWanted = () => true) {
+	const refused = [];
 	for (const [path, bytes, time] of changes) {
-		if (bytes) {
+		if (!isWanted(path)) {
+			known.delete(path); // The other side has something else now.
+			refused.push(path);
+		} else if (bytes) {
 			known.set(path, writeFile(path, bytes, time));
 		} else {
 			deleteFile(path);
 			known.delete(path);
 		}
 	}
+	return refused;
 }

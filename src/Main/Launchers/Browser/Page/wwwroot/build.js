@@ -1,6 +1,8 @@
 // `dotnet` in workers, for Dotnet.cs. One worker runs MSBuild, one command after the other; every program and the debugger get a worker of
-// their own. A worker has a file system of its own, so what changed goes along with each run and comes back at its end.
-import { applyChanges, remember, takeChanges } from './changes.js';
+// their own. A worker has a file system of its own, so what changed goes along with each run and comes back at its end. Both only for the folders
+// that the run is for (`roots`, WorkFolders.cs): a program must neither see the user's other files nor change them or the IDE.
+import { applyChanges, remember, takeChanges, within } from './changes.js';
+import { find, fs } from './filesystem.js';
 
 /** What a worker sends, and what the IDE gets; Port/RunMessage.cs has the others. */
 const Ready = 0, ErrorText = 2, Exit = 3;
@@ -16,14 +18,23 @@ let listen = null;
 
 /** Sends a run with the files it needs. The copies move to the worker. */
 function postRun(worker, run, known) {
-	const files = takeChanges(known);
+	const isWanted = within(run.roots), files = takeChanges(known, path => baseline.has(path) || isWanted(path));
 	worker.postMessage({ ...run, files }, files.filter(([, bytes]) => bytes).map(([, bytes]) => bytes.buffer));
+}
+
+/** Takes over what a run has changed in its folders, and tells the user what it does not keep. */
+function takeOver({ id, roots }, files, known) {
+	const isInside = within(roots.filter(root => !fs().isFile(find(root)?.mode))); // A single file, such as Directory.Build.props above the project, is only read.
+	// What the SDK notes for itself in the home folder is no loss.
+	const refused = applyChanges(files, known, isInside).filter(path => !path.startsWith('/tmp/') && !path.startsWith('/home/.'));
+	if (refused.length > 0)
+		listen(id, ErrorText, `Not kept, as it is outside of the solution's folder: ${refused[0]}${refused.length > 1 ? ` and ${refused.length - 1} more` : ''}\n`);
 }
 
 // ---- MSBuild
 
 const queue = [];
-/** The worker, what it knows, and its number of runs. */
+/** The worker, what it knows, its number of runs, and the folders they were for. */
 let msbuild = null;
 /** The run that the worker does now. */
 let current = null;
@@ -31,7 +42,7 @@ let current = null;
 let failedStarts = 0;
 
 function startMSBuild() {
-	const started = msbuild = { worker: new Worker('build/worker.js', { type: 'module', name: 'MSBuild' }), known: new Map(baseline), isReady: false, runs: 0 };
+	const started = msbuild = { worker: new Worker('build/worker.js', { type: 'module', name: 'MSBuild' }), known: new Map(baseline), isReady: false, runs: 0, roots: [] };
 	started.worker.postMessage({ sdk });
 	started.worker.onerror = e => {
 		if (msbuild === started)
@@ -55,7 +66,7 @@ function receiveFromMSBuild(message) {
 	} else if (message.kind === Exit) {
 		let code = +message.text;
 		try {
-			applyChanges(message.files, msbuild.known);
+			takeOver(current, message.files, msbuild.known);
 		} catch (e) {
 			console.error('[MSBuild] ' + e);
 			listen(message.id, ErrorText, `The files of the build could not be taken over: ${e.message}\n`);
@@ -111,6 +122,9 @@ function stopMSBuild() {
 	msbuild = null;
 }
 
+/** The packages, which every build uses. */
+const isShared = root => root.startsWith('/home/.');
+
 function startNext() {
 	if (current || queue.length === 0)
 		return;
@@ -122,7 +136,14 @@ function startNext() {
 		startMSBuild();
 	if (!msbuild.isReady)
 		return; // It asks again when it is.
+	// What one solution's build has left in the worker is not for another solution.
+	if (msbuild.runs > 0 && !queue[0].roots.some(root => msbuild.roots.includes(root) && !isShared(root))) {
+		stopMSBuild();
+		startMSBuild();
+		return;
+	}
 	current = queue.shift();
+	msbuild.roots.push(...current.roots);
 	postRun(msbuild.worker, current, msbuild.known);
 }
 
@@ -138,7 +159,7 @@ function failQueue(error) {
 /** id -> the program */
 const programs = new Map();
 
-function startProgram(id, name, folder, args, env) {
+function startProgram(id, name, folder, args, env, roots) {
 	const isDebugger = args[0].endsWith('/SharpDbg.Cli.dll'); // It is part of the worker.
 	if (baseline.has(args[0]) && !isDebugger)
 		return false; // A tool of the IDE's own.
@@ -168,12 +189,12 @@ function startProgram(id, name, folder, args, env) {
 			listen(id, ErrorText, `The runtime ended: ${data.text}\n`);
 			endProgram(id, 134);
 		} else if (data.kind === Ready) {
-			postRun(program.worker, { id, folder, args, env }, program.known);
+			postRun(program.worker, { id, folder, args, env, roots }, program.known);
 			program.isReady = true;
 			for (const message of program.early.splice(0))
 				program.worker.postMessage({ debug: message });
 		} else if (data.kind === Exit) {
-			applyChanges(data.files, program.known);
+			takeOver({ id, roots }, data.files, program.known);
 			endProgram(id, data.text);
 		} else {
 			listen(id, data.kind, data.text);
@@ -227,7 +248,7 @@ export const build = {
 		listen = receive;
 	},
 
-	run(id, folder, args, env) {
+	run(id, folder, args, env, roots) {
 		if (args[0] === 'tool') {
 			// Asked for with every request of an F# editor: not worth waking the worker.
 			setTimeout(() => {
@@ -236,7 +257,7 @@ export const build = {
 			});
 			return;
 		}
-		queue.push({ id, folder, args, env });
+		queue.push({ id, folder, args, env, roots });
 		startNext();
 	},
 

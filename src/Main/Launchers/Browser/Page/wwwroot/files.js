@@ -1,15 +1,14 @@
 // Keeps the page's files in the browser's storage (IndexedDB): what differs from the archives, deletions too. Read before .NET starts,
 // written once a second.
-import { deleteFile, fs, modified, stampOf, walk, writeFile } from './filesystem.js';
+import { deleteFile, fs, isPlain, modified, stampOf, walk, writeFile } from './filesystem.js';
 import { hideNotice, showNotice } from './notices.js';
 import { folders } from './folders.js';
-import { version } from './version.js';
 
-const FileStore = 'files', FolderStore = 'folders', NoticeId = 'files-notice', VersionKey = 'opendevelop-version';
+const FileStore = 'files', FolderStore = 'folders', NoticeId = 'files-notice';
 const isTemporary = path => /^\/(tmp|dev|proc)\/|^\/home\/\.local\//.test(path);
-/** The IDE and the SDK. A change there belongs to one version of the site; the samples are the user's. */
-const isOfVersion = path => /^\/(usr|ide(?!\/samples))\//.test(path);
-const isKeptHere = path => !isTemporary(path) && !folders.owns(path);
+/** The IDE and the SDK, always as the site has them: a program that changes the storage must not get into the IDE. The samples are the user's. */
+const isOfSite = path => /^\/(usr|ide(?!\/samples))\//.test(path);
+const isKeptHere = path => !isTemporary(path) && !isOfSite(path) && !folders.owns(path);
 
 let database = null;
 /** False in a second page and where the browser allows no storage. */
@@ -57,36 +56,13 @@ async function load() {
 		const reading = Promise.all([resultOf(store.getAllKeys()), resultOf(store.getAll())]);
 		await folders.load(mode => database.transaction(FolderStore, mode).objectStore(FolderStore));
 		const [paths, contents] = await reading;
-		stored = paths.map((path, i) => [path, contents[i]]);
-		if (localStorage.getItem(VersionKey) !== version)
-			await forgetOldVersion();
+		stored = paths.map((path, i) => [path, contents[i]]).filter(([path]) => isPlain(path) && !isOfSite(path));
 		if (canSave)
 			navigator.storage?.persist?.(); // Asks the browser not to drop them when the disk is full.
 	} catch (e) {
 		canSave = false;
 		isStorageMissing = true;
 		console.error('[files] not kept: ' + e);
-	}
-}
-
-/** The site has another version than on the last visit. Its own files replace what was changed in the old ones. */
-async function forgetOldVersion() {
-	const old = stored.filter(([path]) => isOfVersion(path));
-	stored = stored.filter(([path]) => !isOfVersion(path));
-	if (!canSave)
-		return; // The tab that saves may still have the old version.
-	try {
-		const transaction = database.transaction(FileStore, 'readwrite');
-		for (const [path] of old)
-			transaction.objectStore(FileStore).delete(path);
-		await new Promise((resolve, reject) => {
-			transaction.oncomplete = resolve;
-			transaction.onabort = () => reject(transaction.error);
-		});
-		localStorage.setItem(VersionKey, version);
-		console.log(`[files] ${version}, ${old.length} files of the last version dropped`);
-	} catch (e) {
-		console.error('[files] the last version is dropped with the next visit: ' + e); // This page has its own files all the same.
 	}
 }
 
