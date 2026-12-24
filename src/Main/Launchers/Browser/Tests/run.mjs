@@ -306,13 +306,16 @@ const tests = {
 };
 
 async function start({ reset = true } = {}) {
-	await browser.open(`${address}?test=1${reset ? '&reset=1' : ''}`);
+	if (reset) {
+		await browser.open('about:blank'); // An open page would keep its files.
+		await browser.call('Storage.clearDataForOrigin', { origin: new URL(address).origin, storageTypes: 'indexeddb,local_storage' });
+	}
+	await browser.open(`${address}?test=1`);
 	await started();
 }
 
-/** The page loads itself again, and must not forget the files a second time. */
+/** The page loads itself again. */
 async function startsAgain(cause) {
-	await browser.evaluate(`history.replaceState(null, '', location.pathname + '?test=1'); 0`);
 	browser.lines.length = 0;
 	await cause();
 	await started();

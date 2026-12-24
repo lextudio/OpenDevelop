@@ -104,12 +104,11 @@ memory. When something is missing, it says so in one sentence and stops.
 | Address | |
 |---|---|
 | `?open=/a/b.sln;/c.cs` | opens these files |
-| `?reset=1` | forgets the files that the browser kept |
 | `?test=1` | lets scripts call the IDE's named actions, see Tests |
 
 Files that change in the page stay in the browser (IndexedDB) and are there again after a reload. A folder of the computer, chosen in
 a dialog or dropped on the page, is `/folders/<name>`: changes go both ways, and a file that changed on both sides stays as it is
-until the user has chosen. `bin`, `obj` and folders such as `.git` are not exchanged.
+until the user has chosen. To forget all of them, clear the site's data in the browser: no address does that, since other pages could link to it. `bin`, `obj` and folders such as `.git` are not exchanged.
 
 `start.js` sets `MONO_INTERPRETER_OPTIONS=-precise`, as .NET 11.0.1's garbage collector can hang without it: about one page in four that was compiled ahead of
 time stopped for good in its first build. It costs no measurable speed: decompiling a class of 87,000 characters took 1.2 s with and without it. Take it out again

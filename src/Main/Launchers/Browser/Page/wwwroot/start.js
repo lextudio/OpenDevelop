@@ -23,7 +23,7 @@ if (missing) {
 
 let state = 'Downloading OpenDevelop…';
 showProgress();
-const kept = files.load({ discard: option('reset') !== '' }); // Asks for the user's folders, which can take as long as the downloads.
+const kept = files.load(); // Asks for the user's folders, which can take as long as the downloads.
 const [ide, sdkOutline] = await Promise.all([
 	download('ide.tar', { onProgress: size => state = `Downloading OpenDevelop… ${megabytes(size)}` }),
 	download('sdk-outline.tar'),

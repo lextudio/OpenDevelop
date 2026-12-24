@@ -48,14 +48,10 @@ async function openDatabase() {
 }
 
 /** Before .NET starts. */
-async function load({ discard }) {
+async function load() {
 	try {
 		canSave = await becomeWriter();
 		database = await openDatabase();
-		if (canSave && discard) {
-			for (const name of [FileStore, FolderStore])
-				await resultOf(database.transaction(name, 'readwrite').objectStore(name).clear());
-		}
 		const store = database.transaction(FileStore).objectStore(FileStore);
 		const reading = Promise.all([resultOf(store.getAllKeys()), resultOf(store.getAll())]);
 		await folders.load(mode => database.transaction(FolderStore, mode).objectStore(FolderStore));
