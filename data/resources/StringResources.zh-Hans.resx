@@ -2984,7 +2984,7 @@
     <value>刷新</value>
   </data>
   <data name="Global.RemoveButtonText" xml:space="preserve">
-    <value>删除(&amp;R)</value>
+    <value>移除(&amp;R)</value>
   </data>
   <data name="Global.RenameButtonText" xml:space="preserve">
     <value>重命名(&amp;N)</value>
