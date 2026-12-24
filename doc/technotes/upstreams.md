@@ -18,7 +18,7 @@ Numbers as of 2026-12-24. "Ahead" are our own commits, "behind" upstream's that 
 | Graphics engine | wieslawsoltes/ProGPU `main` | lextudio/ProGPU `openavalon` | 3f5170ddb, 2026-12-13 | 34 / 45 | the same |
 | Printing | wieslawsoltes/PrintingTools `main` | lextudio/PrintingTools `openavalon` | c96de6e42, 2026-03-10 | 28 / 0 | the same |
 | Decompiler, engine | icsharpcode/ILSpy releases | none | 11.3.0.10298 | newest | `ICSharpCode.Decompiler`, `ICSharpCode.ILSpyX` from nuget.org |
-| Decompiler, views | icsharpcode/ILSpy `ILSpy/` | a copy in `src/AddIns/DisplayBindings/ILSpyAddIn` | cdeae656f, 11.0, 2026-08-11 | ported by hand, see below | source |
+| Decompiler, views | icsharpcode/ILSpy `ILSpy/` | a copy in `src/AddIns/DisplayBindings/ILSpyAddIn` | b72999543^, 2026-05-23, the last WPF state | read up to v11.3, ported by hand, see below | source |
 | Memory dumps | microsoft/clrmd `main` | lextudio/clrmd `opendevelop` | d325a5c87, 2026-11-19 | 3 / 0 | `LeXtudio.Diagnostics.Runtime` |
 | Terminal | jkelin/libghostty-net `master`; Ghostty's own libghostty-vt 1.1.0 | lextudio/libghostty-net `master` | 7c3149c09, 2026-08-02 | 13 / 0 | `LibGhostty.Net` 1.1.1 |
 | F# language server | ionide/FsAutoComplete `main` | lextudio/FsAutoComplete `opendevelop` | f47e54f06, v0.88.3, 2026-12-18 | 3 / 8 | `LeXtudio.FsAutoComplete` |
@@ -83,19 +83,15 @@ patches) and AvalonDock (its two lines).
 
 ## ILSpy
 
-- Upstream removed its WPF views in 11.0 and has Avalonia only, so there is nothing to rebase. Our copy was taken into the repository in
-  `f3a7a412f0` from lextudio/ILSpy `dbc380d51`, which stands on upstream's `cdeae656f`.
-- To port the next release: list what changed below upstream's `ILSpy/` since the version last read, and sort it into fixes of
-  code we also have, features, and things the IDE does in its own way (bookmarks, Find References, tabs, updates).
-
-  ```bash
-  gh api 'repos/icsharpcode/ILSpy/compare/v11.0...v11.3' --jq '.commits[]|.sha[:9]+" "+(.commit.message|split("\n")[0])'
-  ```
-
-  The API returns 250 commits a page; use a clone for the whole list.
-- Read so far: the release notes of 11.0 to 11.3. Missing in ours, still to be checked one by one: bookmarks in decompiled code, the
-  breadcrumb and search bar above it, opening packages from a NuGet feed, highlighting the usages of the symbol at the caret,
-  comparing two assemblies, documentation and PDB files beside an assembly inside a package, tooltips of collapsed folds.
+- Upstream removed its WPF views on 2026-05-23 (`b72999543`), before 11.0, and has Avalonia only, so there is nothing to rebase. Our copy was
+  taken into the repository in `f3a7a412f0` from lextudio/ILSpy `dbc380d51`. That branch stands on 11.0 (`cdeae656f`), but its views are the
+  WPF ones from before the removal, with two dialogs of 11.0 ported (Open from process, Set target framework).
+- **Read up to tag v11.3, `fd0a28d0f` (2026-12-12).** The next release needs only the commits after it.
+- [ilspy-upstream-tracking.md](ilspy-upstream-tracking.md) has the tables: each fix and feature with its upstream commit, whether we have it, and
+  why something is left out. It also says how to continue. Read it before porting anything, and update it in the same commit.
+- Nothing of 11.0 to 11.3 is ported yet apart from the two dialogs. Open: about 20 defects our copy shares with the old WPF version or has of its
+  own; to take or adapt: documentation and PDB files beside an assembly inside a package, opening packages from a NuGet feed, comparing two
+  assemblies. Left out: the breadcrumb and search bar, upstream's bookmarks pane, the search in its options.
 - Ours has what upstream does not: breakpoints and stepping in decompiled code
   ([decompiled-debugging.md](decompiled-debugging.md)).
 - Security, from the notes of 11.3: do not decompile an assembly that may be malicious as a whole project on Windows, and do
@@ -114,3 +110,4 @@ patches) and AvalonDock (its two lines).
 | Date | Part | From, to | Result |
 |---|---|---|---|
 | 2026-12-24 | all | | First measurement; this note. |
+| 2026-12-24 | ILSpy, views | 2026-05-23 to 11.3 | The interface commits gone through and sorted; what concerns us is listed, nothing ported yet. |
