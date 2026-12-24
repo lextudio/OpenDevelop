@@ -415,6 +415,33 @@ Layout, so a change goes in the right place:
 
 ### Releases
 
+#### The standard order
+
+Every release of the IDE, candidates included, goes through these steps in this order. Do not propose or start a later step
+while an earlier one is open. Only step 9 needs the user's yes, for each release. Once the user has asked for a release, that
+request covers the commits, pushes and tags of the other steps: do them without asking, and report them. This holds for a
+release only; every other push is asked for as before.
+
+1. **Content.** Decide what goes in and what stays out, and tell the user. Then freeze `master`: only fixes for this release.
+   Dependencies (OpenAvalon and the other pinned packages) are published and pinned before the freeze, not during it.
+2. **Notes.** Write and commit `doc/releases/<tag>.md`, and show it to the user, who may correct it until step 9.
+3. **Push `master`.** Its push run of `ci.yml` is the release's CI run. Do not start another one for the same commit.
+4. **Tag locally** on that commit (`git tag -a <tag> -m <tag>`); do not push the tag yet.
+5. **Package macOS on this Mac** from a clean checkout of the tag (`./dist.macos.sh`), while CI runs. Put the resulting
+   `OpenDevelop.app` into `/Applications` and check the DMG with the packaged-app checks.
+6. **Documentation.** The docs session checks the app in `/Applications` and updates the manual for this version.
+7. **Push the tag**, only when the local checks and CI have both passed. This starts `release.yml`, which builds and
+   checks Windows and Linux and leaves a draft. The freeze ends here.
+8. **Complete the draft:** upload the DMG of step 5, compare its SHA-256, remove the sentence that macOS is missing, and
+   correct the notes in the draft itself.
+9. **Publish, after the user's yes:** not a pre-release, and `latest`. The same yes covers the push of the documentation site.
+10. **Afterwards:** answer the issues the user names, and move the version on.
+
+A fix after step 4 changes the commit: push it, let CI run again, move the local tag, and repeat from step 5. The web version
+and the Android and iPad versions are not part of an IDE release.
+
+#### Rules and background
+
 `.github/workflows/release.yml` publishes; pushing a tag is the only trigger. It carries the conventions of the manual
 releases v5.6.0 - v5.6.3, so keep them: the title is the tag (`v5.6.4`, not `OpenDevelop v5.6.4`), the assets keep the
 **fixed names** `OpenDevelop-win.7z`, `OpenDevelop-setup.exe`, `OpenDevelop-macos.dmg`, `OpenDevelop-linux-x64.tar.xz` and
