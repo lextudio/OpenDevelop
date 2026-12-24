@@ -26,6 +26,7 @@ using System.Threading;
 using System.Threading.Tasks;
 
 using ICSharpCode.Decompiler;
+using ICSharpCode.Decompiler.CSharp.ProjectDecompiler;
 using ICSharpCode.Decompiler.Solution;
 using ICSharpCode.Decompiler.Util;
 using ICSharpCode.ILSpy.Properties;
@@ -99,11 +100,12 @@ namespace ICSharpCode.ILSpy
 		{
 			var result = new AvalonEditTextOutput();
 
-			var assembliesByShortName = allAssemblies.GroupBy(_ => _.ShortName).ToDictionary(_ => _.Key, _ => _.ToList());
+			// Two assemblies whose names give the same directory would overwrite each other's project.
+			var assembliesByDirectory = allAssemblies.GroupBy(a => GetProjectDirectoryName(a.ShortName), Platform.FileNameComparer);
 			bool first = true;
 			bool abort = false;
 
-			foreach (var (shortName, assemblies) in assembliesByShortName)
+			foreach (var assemblies in assembliesByDirectory.Select(g => g.ToList()))
 			{
 				if (assemblies.Count == 1)
 				{
@@ -194,10 +196,16 @@ namespace ICSharpCode.ILSpy
 			return result;
 		}
 
-		void WriteProject(TabPageModel tabPage, LoadedAssembly loadedAssembly, Language language, string targetDirectory, CancellationToken ct)
-		{
-			targetDirectory = Path.Combine(targetDirectory, loadedAssembly.ShortName);
+		/// <summary>
+		/// The name of an assembly can come from a package entry, so it is not trusted: ".." must not lead out of the solution.
+		/// </summary>
+		static string GetProjectDirectoryName(string assemblyName) => WholeProjectDecompiler.CleanUpDirectoryName(assemblyName);
 
+		internal static string GetProjectFileName(string solutionDirectory, string assemblyName, string extension)
+			=> Path.Combine(solutionDirectory, GetProjectDirectoryName(assemblyName), WholeProjectDecompiler.CleanUpFileName(assemblyName, extension));
+
+		void WriteProject(TabPageModel tabPage, LoadedAssembly loadedAssembly, Language language, string solutionDirectory, CancellationToken ct)
+		{
 			if (language.ProjectFileExtension == null)
 			{
 				statusOutput.Add("-------------");
@@ -205,7 +213,8 @@ namespace ICSharpCode.ILSpy
 				return;
 			}
 
-			string projectFileName = Path.Combine(targetDirectory, loadedAssembly.ShortName + language.ProjectFileExtension);
+			string projectFileName = GetProjectFileName(solutionDirectory, loadedAssembly.ShortName, language.ProjectFileExtension);
+			string targetDirectory = Path.GetDirectoryName(projectFileName);
 
 			if (File.Exists(targetDirectory))
 			{
