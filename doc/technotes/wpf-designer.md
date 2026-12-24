@@ -2616,3 +2616,8 @@ The engine (`externals/WpfDesigner`, `XamlProperty.CoverRunTimeValue`) puts the 
 run-time value; the model, the Properties pad and the file keep the run-time value, and an edit of it leaves the `d:` one alone.
 In templates, which System.Xaml builds, `TemplateHelper.ApplyDesignTimeValues` rewrites the copy of the XML. Unknown `d:` names are
 ignored. Not shown: a `d:` value of a collection property (`<d:ListBox.Items>`); it stays in the file.
+
+Sample data: `d:ItemsSource="{d:SampleData ItemCount=5}"` (`SampleDataExtension` in the engine) makes items with a value for every
+binding of the item template, the `GridView` or `DataGrid` columns or the display member; a list without any shows `Item 1`, ...
+`{d:DesignInstance}` works for any `d:` property, and `d:DesignSource` gives a `CollectionViewSource` its design-time `Source`.
+The target's `ItemTemplate` must be set on the list itself, not by a style.

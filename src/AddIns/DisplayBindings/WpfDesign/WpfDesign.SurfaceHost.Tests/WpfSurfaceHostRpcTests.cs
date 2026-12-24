@@ -2735,6 +2735,75 @@ public sealed class WpfSurfaceHostRpcTests
 		Assert.Equal(Xaml(afterReset), Assert.Single((await client.FlushAsync(reset.Version, timeout.Token)).Files).Text);
 	}
 
+	/// <summary>The list shows as many items as a real list with the same texts, and the file keeps the d: value.</summary>
+	[Theory]
+	[InlineData("<ListBox x:Name='reference'><s:String>Item 1</s:String><s:String>Item 2</s:String></ListBox>",
+		"<ListBox x:Name='target' d:ItemsSource='{d:SampleData ItemCount=2}'/>")]
+	[InlineData("<ItemsControl x:Name='reference'><TextBlock Text='Name 1'/><TextBlock Text='Name 2'/><TextBlock Text='Name 3'/><TextBlock Text='Name 4'/><TextBlock Text='Name 5'/></ItemsControl>",
+		"<ItemsControl x:Name='target' ItemsSource='{Binding People}' d:ItemsSource='{d:SampleData}' DisplayMemberPath='Name'/>")]
+	[InlineData("<ItemsControl x:Name='reference'><StackPanel><Image Width='50' Height='50'/><TextBlock Text='City 1'/><CheckBox Content='Active 1'/><TextBlock Text='Tag 1'/><TextBlock Text='Tag 2'/><TextBlock Text='Tag 3'/></StackPanel></ItemsControl>",
+		"<ItemsControl x:Name='target' d:ItemsSource='{d:SampleData ItemCount=1}'><ItemsControl.ItemTemplate><DataTemplate><StackPanel><Image Width='50' Source='{Binding Photo}'/><TextBlock Text='{Binding Address.City}'/><CheckBox Content='{Binding Active}'/><ItemsControl ItemsSource='{Binding Tags}'><ItemsControl.ItemTemplate><DataTemplate><TextBlock Text='{Binding Tag}'/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></StackPanel></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>")]
+	[InlineData("<ItemsControl x:Name='reference'><TextBlock Text='Hello from the view model'/><TextBlock Text='Hello from the view model'/><TextBlock Text='Hello from the view model'/></ItemsControl>",
+		"<ItemsControl x:Name='target' DisplayMemberPath='Greeting' d:ItemsSource='{d:DesignInstance c:GreetingModel, IsDesignTimeCreatable=True, CreateList=True}'/>")]
+	[InlineData("<ItemsControl x:Name='reference'><TextBlock Text='Hello from the view model'/><TextBlock Text='Hello from the view model'/><TextBlock Text='Hello from the view model'/></ItemsControl>",
+		"<ItemsControl x:Name='target' DisplayMemberPath='Greeting' ItemsSource='{Binding Source={StaticResource view}}'/>")]
+	public async Task SampleData_FillsAList(string reference, string list)
+	{
+		var xaml = DesignTimeRoot.Replace("<StackPanel ", "<StackPanel xmlns:c=\"clr-namespace:CustomControlFixture;assembly=CustomControlFixture\" ")
+			+ ("<StackPanel.Resources><CollectionViewSource x:Key='view' d:DesignSource='{d:DesignInstance c:GreetingModel, IsDesignTimeCreatable=True, CreateList=True}'/></StackPanel.Resources>"
+				+ "<StackPanel HorizontalAlignment='Left'>" + reference + "</StackPanel><StackPanel HorizontalAlignment='Left'>" + list + "</StackPanel></StackPanel>").Replace('\'', '"');
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await WpfSurfaceHostClient.StartAsync(HostDll(), timeout.Token);
+		var opened = await client.OpenAsync(FixtureSnapshot(xaml), timeout.Token);
+		Assert.True(opened.Accepted, opened.Error);
+		Assert.Empty(opened.Diagnostics);
+		var expected = FindByName(opened.Tree!, "reference")!;
+		var actual = FindByName(opened.Tree!, "target")!;
+		Assert.True(expected.Height > 20);
+		Assert.Equal(expected.Height, actual.Height);
+		Assert.Equal(expected.Width, actual.Width);
+		Assert.Equal(xaml, Assert.Single((await client.FlushAsync(1, timeout.Token)).Files).Text);
+	}
+
+	[Theory]
+	[InlineData("<DataGrid x:Name='target' d:ItemsSource='{d:SampleData}'/>")]
+	[InlineData("<DataGrid x:Name='target' AutoGenerateColumns='False' d:ItemsSource='{d:SampleData}'><DataGrid.Columns><DataGridTextColumn Header='City' Binding='{Binding City}'/><DataGridCheckBoxColumn Header='Active' Binding='{Binding Active}'/></DataGrid.Columns></DataGrid>")]
+	[InlineData("<ListView x:Name='target' d:ItemsSource='{d:SampleData}'><ListView.View><GridView><GridViewColumn Header='City' DisplayMemberBinding='{Binding City}'/></GridView></ListView.View></ListView>")]
+	public async Task SampleData_FillsAGrid(string list)
+	{
+		var xaml = DesignTimeRoot + (list + "</StackPanel>").Replace('\'', '"');
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await WpfSurfaceHostClient.StartAsync(HostDll(), timeout.Token);
+		var opened = await client.OpenAsync(Snapshot(1, xaml.Replace("{d:SampleData}", "{d:SampleData ItemCount=1}")), timeout.Token);
+		Assert.True(opened.Accepted, opened.Error);
+		var one = FindByName(opened.Tree!, "target")!.Height;
+		var more = await client.UpdateAsync(Snapshot(2, xaml), timeout.Token);
+		Assert.True(more.Accepted, more.Error);
+		Assert.Empty(more.Diagnostics);
+		// Four rows more, each at least as high as a line of text.
+		Assert.True(FindByName(more.Tree!, "target")!.Height >= one + 4 * 12, one + " -> " + FindByName(more.Tree!, "target")!.Height);
+	}
+
+	[Fact]
+	public async Task DesignInstanceThatFails_SaysWhy()
+	{
+		var xaml = DesignTimeRoot.Replace("<StackPanel ", "<StackPanel xmlns:c=\"clr-namespace:CustomControlFixture;assembly=CustomControlFixture\" ")
+			+ "<ListBox x:Name=\"target\" d:ItemsSource=\"{d:DesignInstance c:FailingModel, IsDesignTimeCreatable=True, CreateList=True}\"/></StackPanel>";
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await WpfSurfaceHostClient.StartAsync(HostDll(), timeout.Token);
+		var opened = await client.OpenAsync(FixtureSnapshot(xaml), timeout.Token);
+		Assert.True(opened.Accepted, opened.Error);
+		Assert.NotNull(FindByName(opened.Tree!, "target"));
+		Assert.Contains("no database at design time", Assert.Single(opened.Diagnostics).Message, StringComparison.Ordinal);
+	}
+
+	static DesignerDocumentSnapshot FixtureSnapshot(string xaml)
+	{
+		var snapshot = Snapshot(1, xaml);
+		snapshot.ProjectAssemblyPath = CustomControlFixtureDll();
+		return snapshot;
+	}
+
 	[Fact]
 	public async Task ReferencedAssemblyControlType_IsResolvedOnlyInTheChild()
 	{
