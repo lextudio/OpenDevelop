@@ -18,7 +18,17 @@ public sealed class NewProjectDialogIntegrationTests
             .Single(parameter => parameter.GetProperty("Name").GetString() == "Framework");
 
         var choices = framework.GetProperty("Choices");
-		Assert.Equal("net10.0", choices.GetProperty("net10.0").GetString());
+        var expected = await DefaultFrameworkAsync();
+        Assert.Equal(expected, choices.GetProperty(expected).GetString());
+    }
+
+    /// <summary>What New Project starts with: net10.0 if the SDK in use has the .NET 10 runtime, else its newest runtime.</summary>
+    async Task<string> DefaultFrameworkAsync()
+    {
+        var root = (await _app.InvokeAsync("od.sdk.list")).GetProperty("effective").GetProperty("RootPath").GetString()!;
+        var majors = Directory.GetDirectories(Path.Combine(root, "shared", "Microsoft.NETCore.App"))
+            .Select(d => int.Parse(Path.GetFileName(d).Split('.')[0])).ToHashSet();
+        return $"net{(majors.Contains(10) ? 10 : majors.Max())}.0";
     }
 
     [Fact]
@@ -91,7 +101,7 @@ public sealed class NewProjectDialogIntegrationTests
     }
 
     [Fact]
-    public Task NewSolutionDialog_CreatesProjectAndSolutionFiles() => CreateConsoleSolutionAndBuildAsync(expectedFramework: "net10.0");
+    public async Task NewSolutionDialog_CreatesProjectAndSolutionFiles() => await CreateConsoleSolutionAndBuildAsync(expectedFramework: await DefaultFrameworkAsync());
 
     // Issue #19: the machine there evaluated the new project under SDK 9.0.316, where the Roslyn
     // targets path comes out empty. An unusable selection must never be used as an older SDK;

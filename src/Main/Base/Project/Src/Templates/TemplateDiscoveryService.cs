@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.TemplateEngine.Abstractions;
@@ -10,6 +11,7 @@ using Microsoft.TemplateEngine.Abstractions.Installer;
 using Microsoft.TemplateEngine.Edge.Settings;
 using Microsoft.TemplateEngine.Edge.Template;
 using Microsoft.TemplateEngine.IDE;
+using ICSharpCode.SharpDevelop.Project.Sdk;
 
 namespace ICSharpCode.SharpDevelop.Templates
 {
@@ -27,6 +29,8 @@ namespace ICSharpCode.SharpDevelop.Templates
         // OpenDevelop itself runs on net11, but a newly-created customer project continues to
         // target net10 by default. The SDK template pack determines the default TargetFramework
         // for templates such as Console App, so do not infer this from Environment.Version.
+        // Without a .NET 10 runtime such a project would build but not run: ChooseTemplateMajor then
+        // takes the newest version the selected SDK can run.
         internal const int DefaultProjectTemplateSdkMajor = 10;
 
         readonly Bootstrapper _bootstrapper;
@@ -57,6 +61,7 @@ namespace ICSharpCode.SharpDevelop.Templates
         {
             await EnsureSdkBundledTemplatesInstalledAsync(cancellationToken);
             var templates = await _bootstrapper.GetTemplatesAsync(cancellationToken);
+            var runtimes = FindDotnetRoot() is { } root ? RuntimeMajors(root) : new HashSet<int>();
 
             // SDK previews and servicing installations can coexist in the template engine's
             // package cache. They may expose the same template identity several times, although
@@ -66,7 +71,7 @@ namespace ICSharpCode.SharpDevelop.Templates
             // IParameterDefinitionSet/TryGetParameterDefinition, whose shape we have not mapped yet;
             // the cache accessor still returns the same data, so this one call keeps using it until then.
 #pragma warning disable CS0618
-            return templates
+            var summaries = templates
                 .Select(template => new TemplateSummary(
                     template.Identity,
                     template.ShortNameList.FirstOrDefault() ?? template.Identity,
@@ -97,6 +102,7 @@ namespace ICSharpCode.SharpDevelop.Templates
                 .OrderBy(summary => summary.Name, StringComparer.OrdinalIgnoreCase)
                 .ToArray();
 #pragma warning restore CS0618
+            return WithoutMissingRuntimes(summaries, runtimes);
         }
 
         /// <summary>
@@ -329,13 +335,16 @@ namespace ICSharpCode.SharpDevelop.Templates
             // One folder per installed runtime (8.0.20, 9.0.9, 10.0.4, ...). Installing every one
             // lets an older pack win for the same template identity: on GitHub's macOS image, which
             // keeps several SDKs side by side, Console App can then target an arbitrary old TFM.
-            // Prefer the newest net10 pack, because its template defaults are OpenDevelop's
-            // compatibility baseline even though the IDE process itself is net11. If net10 is not
-            // installed, retain the existing graceful fallback instead of leaving the picker empty.
+            // Take the newest pack of one version instead, see ChooseTemplateMajor. If there is none, retain
+            // the existing graceful fallback instead of leaving the picker empty.
             var folders = Directory.EnumerateDirectories(templatesRoot).ToArray();
-            var preferred = folders
+            var versions = folders
                 .Select(d => (Path: d, Version: ParseTemplateFolderVersion(Path.GetFileName(d))))
-                .Where(f => f.Version.Version?.Major == DefaultProjectTemplateSdkMajor)
+                .Where(f => f.Version.Version is not null)
+                .ToArray();
+            var major = ChooseTemplateMajor(versions.Select(f => f.Version.Version!.Major), RuntimeMajors(root));
+            var preferred = versions
+                .Where(f => f.Version.Version!.Major == major)
                 .OrderBy(f => f.Version.IsRelease)
                 .ThenBy(f => f.Version.Version)
                 .Select(f => f.Path)
@@ -343,6 +352,45 @@ namespace ICSharpCode.SharpDevelop.Templates
             return (preferred is null ? folders : new[] { preferred })
                 .SelectMany(d => Directory.EnumerateFiles(d, "*.nupkg"));
         }
+
+        /// <summary>
+        /// The .NET version whose templates New Project offers: net10, OpenDevelop's compatibility baseline, if the SDK has
+        /// its runtime, else the newest version it can run. An SDK update leaves the template folders of older versions
+        /// behind, so a folder alone does not say that its projects run. Null if no templates fit.
+        /// </summary>
+        internal static int? ChooseTemplateMajor(IEnumerable<int> templateMajors, IReadOnlySet<int> runtimeMajors)
+        {
+            var usable = templateMajors.Where(m => runtimeMajors.Count == 0 || runtimeMajors.Contains(m)).ToHashSet();
+            return usable.Contains(DefaultProjectTemplateSdkMajor) ? DefaultProjectTemplateSdkMajor
+                : usable.Count > 0 ? usable.Max() : null;
+        }
+
+        /// <summary>The major versions of the .NET runtimes installed in <paramref name="dotnetRoot"/>; empty if it has no such folder.</summary>
+        internal static IReadOnlySet<int> RuntimeMajors(string dotnetRoot)
+        {
+            var runtimes = Path.Combine(dotnetRoot, "shared", "Microsoft.NETCore.App");
+            return Directory.Exists(runtimes)
+                ? Directory.EnumerateDirectories(runtimes)
+                    .Select(d => ParseTemplateFolderVersion(Path.GetFileName(d)).Version?.Major)
+                    .OfType<int>().ToHashSet()
+                : new HashSet<int>();
+        }
+
+        /// <summary>
+        /// Leaves out the SDK's templates (Microsoft.Common.Console.CSharp.10.0) for a .NET version without an installed runtime
+        /// when the same template is there for one that has it: the engine's store keeps every pack that was ever registered.
+        /// A template with no such counterpart stays, and so do all that the user installed.
+        /// </summary>
+        internal static IReadOnlyList<TemplateSummary> WithoutMissingRuntimes(IReadOnlyList<TemplateSummary> templates, IReadOnlySet<int> runtimeMajors)
+        {
+            bool Runs(TemplateSummary t) => t.DotNetVersion is int version && runtimeMajors.Contains(version);
+            string Key(TemplateSummary t) => t.GroupIdentity + "|" + t.Language;
+            var running = templates.Where(t => t.GroupIdentity is not null && Runs(t)).Select(Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            return templates.Where(t => Runs(t) || !running.Contains(Key(t)) || !SdkTemplateIdentity.IsMatch(t.Identity)).ToArray();
+        }
+
+        static readonly Regex SdkTemplateIdentity = new(@"^(Microsoft\.(Common|Web|Test|Grpc|McpServer|Worker)|NUnit3\.DotNetNew\.Template)\..+\.\d+\.0$",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
         /// <summary>Parses a template folder name such as <c>10.0.4</c> or <c>10.0.0-rc.2.25502.107</c>.</summary>
         static (Version? Version, bool IsRelease) ParseTemplateFolderVersion(string name)
@@ -355,7 +403,8 @@ namespace ICSharpCode.SharpDevelop.Templates
 
         /// <summary>
         /// The directory holding the SDK's shared folders (<c>sdk</c>, <c>templates</c>, ...).
-        /// DOTNET_ROOT wins when set; otherwise this walks up from the runtime directory, which
+        /// The SDK the IDE builds with (Tools > Options > .NET SDK) decides. Without one, DOTNET_ROOT
+        /// wins when set; otherwise this walks up from the runtime directory, which
         /// sits at <c>&lt;root&gt;/shared/Microsoft.NETCore.App/&lt;version&gt;</c>. Deriving it
         /// from the process path does not work for a host launched by anything other than
         /// <c>dotnet</c>, and on Homebrew the <c>dotnet</c> on PATH is a symlink into
@@ -363,6 +412,16 @@ namespace ICSharpCode.SharpDevelop.Templates
         /// </summary>
         static string? FindDotnetRoot()
         {
+            try
+            {
+                if (DotNetSdkService.ResolveEffectiveSdk()?.RootPath is { Length: > 0 } selected)
+                    return selected;
+            }
+            catch (Exception)
+            {
+                // No property service (a host or test without the IDE's services).
+            }
+
             var fromEnvironment = Environment.GetEnvironmentVariable("DOTNET_ROOT");
             if (!string.IsNullOrEmpty(fromEnvironment) && Directory.Exists(fromEnvironment))
                 return fromEnvironment;

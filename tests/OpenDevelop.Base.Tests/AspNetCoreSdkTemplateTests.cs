@@ -13,14 +13,15 @@ public sealed class AspNetCoreSdkTemplateTests
         var templates = await service.GetInstalledTemplatesAsync(cancellationToken);
         // Short names intentionally span SDK major versions when several targeting packs are
 		// installed. The product is hosted by net11, but users must still be able to create
-		// a net10 application while that SDK is installed alongside it.
-		var webApi = Assert.Single(templates, t => t.Identity == "Microsoft.Web.WebApi.CSharp.10.0");
+		// a net10 application while that runtime is installed alongside it.
+		int major = InstalledMajor(templates);
+		var webApi = Assert.Single(templates, t => t.Identity == $"Microsoft.Web.WebApi.CSharp.{major}.0");
         var authentication = Assert.Single(webApi.TemplateParameters, parameter => parameter.Name == "auth");
         Assert.Equal("choice", authentication.DataType);
         Assert.NotEmpty(authentication.Choices!);
-		var blazor = Assert.Single(templates, t => t.Identity == "Microsoft.Web.Blazor.CSharp.10.0");
+		var blazor = Assert.Single(templates, t => t.Identity == $"Microsoft.Web.Blazor.CSharp.{major}.0");
         var framework = Assert.Single(blazor.TemplateParameters, parameter => parameter.Name == "Framework");
-		Assert.Equal("net10.0", Assert.Single(framework.Choices!).Value);
+		Assert.Contains($"net{major}.0", framework.Choices!.Values);
         var directory = Path.Combine(Path.GetTempPath(), "opendevelop-webapi-template-" + Guid.NewGuid().ToString("N"));
         try
         {
@@ -43,7 +44,8 @@ public sealed class AspNetCoreSdkTemplateTests
     {
         using var service = new TemplateDiscoveryService();
         var cancellationToken = TestContext.Current.CancellationToken;
-        var webApi = (await service.GetInstalledTemplatesAsync(cancellationToken)).Single(t => t.Identity == "Microsoft.Web.WebApi.CSharp.10.0");
+        var templates = await service.GetInstalledTemplatesAsync(cancellationToken);
+        var webApi = templates.Single(t => t.Identity == $"Microsoft.Web.WebApi.CSharp.{InstalledMajor(templates)}.0");
         var parameters = new Dictionary<string, string?>();
         foreach (var option in webApi.TemplateParameters.Where(p => !p.IsName && p.Name != "language" && p.Name != "type"))
             option.Store(parameters, option.DataType == "bool" ? option.DefaultValue ?? "false" : option.DefaultValue ?? "");
@@ -62,6 +64,41 @@ public sealed class AspNetCoreSdkTemplateTests
         {
             if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true);
         }
+    }
+
+    /// <summary>.NET 10 where the SDK has its runtime, else the newest version: what New Project starts with.</summary>
+    static int InstalledMajor(IReadOnlyList<TemplateSummary> templates) =>
+        TemplateLanguageChoice.Create(templates.Where(t => t.GroupIdentity == "Microsoft.Web.WebApi")).First().Template.DotNetVersion!.Value;
+
+    // An SDK update leaves templates/10.x behind; a project made from it could not be started without the .NET 10 runtime.
+    [Theory]
+    [InlineData(new[] { 8, 10, 11 }, new[] { 10, 11 }, 10)]
+    [InlineData(new[] { 8, 10, 11 }, new[] { 11 }, 11)]
+    [InlineData(new[] { 10, 11 }, new int[0], 10)]  // an SDK folder without runtimes says nothing
+    [InlineData(new[] { 8, 9 }, new[] { 11 }, null)]
+    public void DefaultTemplates_AreForAnInstalledRuntime(int[] templates, int[] runtimes, int? expected)
+    {
+        Assert.Equal(expected, TemplateDiscoveryService.ChooseTemplateMajor(templates, runtimes.ToHashSet()));
+    }
+
+    [Fact]
+    public void TemplatesOfAMissingRuntime_AreLeftOut_UnlessThereIsNoOther()
+    {
+        TemplateSummary Template(string identity, string? group, string? framework = null) => new(identity, "x", "x", null,
+            new Dictionary<string, string> { ["language"] = "C#" }, group,
+            Parameters: framework is null ? null : new[] { new TemplateParameterSummary("Framework", "Framework", null, "choice", framework, false) });
+        var templates = new[] {
+            Template("Microsoft.Common.Console.CSharp.10.0", "Microsoft.Common.Console"),
+            Template("Microsoft.Common.Console.CSharp.11.0", "Microsoft.Common.Console"),
+            // The WPF templates of SDK 11 still call themselves 10.0.
+            Template("Microsoft.Common.WPF.CSharp.10.0", "Microsoft.Common.WPF", "net11.0"),
+            Template("Microsoft.Web.Old.CSharp.10.0", "Microsoft.Web.Old"),
+            Template("Vendor.App.CSharp.10.0", "Microsoft.Common.Console"),
+        };
+
+        Assert.Equal(new[] { "Microsoft.Common.Console.CSharp.11.0", "Microsoft.Common.WPF.CSharp.10.0", "Microsoft.Web.Old.CSharp.10.0", "Vendor.App.CSharp.10.0" },
+            TemplateDiscoveryService.WithoutMissingRuntimes(templates, new HashSet<int> { 11 }).Select(t => t.Identity));
+        Assert.Equal(5, TemplateDiscoveryService.WithoutMissingRuntimes(templates, new HashSet<int> { 10, 11 }).Count);
     }
 
     [Fact]
