@@ -2,7 +2,7 @@ name: Deploy the web version
 
 # Puts a site that web.yml has built on Cloudflare (Workers static assets), or goes back to the version before. By hand only.
 #
-# src/Main/Launchers/Browser/deploy_site.py says why there are two deployments, and which earlier versions stay.
+# src/Main/Launchers/Browser/deploy-site.ps1 says why there are two deployments, and which earlier versions stay.
 #
 # The environments web-private and web-public have these secrets. Nothing here names an address, as the log of a run is public.
 #   CLOUDFLARE_ACCOUNT_ID
@@ -41,7 +41,7 @@ concurrency:
   cancel-in-progress: false  # A deployment that is broken off leaves the first half.
 
 env:
-  SCRIPT: src/Main/Launchers/Browser/deploy_site.py
+  SCRIPT: src/Main/Launchers/Browser/deploy-site.ps1
   WORK: ${{ github.workspace }}/work
 
 jobs:
@@ -88,7 +88,7 @@ jobs:
       - name: Is the private address private?
         if: ${{ !inputs.public }}
         shell: bash
-        run: python3 "$SCRIPT" guarded "$ADDRESS"
+        run: pwsh -NoProfile -NonInteractive "$SCRIPT" guarded "$ADDRESS"
       - name: Prepare the files
         shell: bash
         env:
@@ -99,9 +99,9 @@ jobs:
         run: |
           mkdir "$WORK"
           if [[ $ACTION == deploy ]]; then
-            python3 "$SCRIPT" prepare "$ADDRESS" site "$WORK" | tee -a "$GITHUB_STEP_SUMMARY"
+            pwsh -NoProfile -NonInteractive "$SCRIPT" prepare "$ADDRESS" site "$WORK" | tee -a "$GITHUB_STEP_SUMMARY"
           else
-            python3 "$SCRIPT" back "$ADDRESS" "$WORK" ${VERSION:+"$VERSION"} | tee -a "$GITHUB_STEP_SUMMARY"
+            pwsh -NoProfile -NonInteractive "$SCRIPT" back "$ADDRESS" "$WORK" ${VERSION:+"$VERSION"} | tee -a "$GITHUB_STEP_SUMMARY"
           fi
           # No route: the custom domain is made by hand, so the token needs no right to the zone. Version addresses would be open to everybody.
           for step in first second; do
@@ -133,7 +133,7 @@ jobs:
         if: inputs.action == 'deploy'
         shell: bash
         run: |
-          python3 "$SCRIPT" check "$ADDRESS" "$WORK/first"
+          pwsh -NoProfile -NonInteractive "$SCRIPT" check "$ADDRESS" "$WORK/first"
           sleep 180  # This asked the server that is near GitHub. The others may take longer.
       - name: "Second deployment: the page"
         shell: bash
@@ -144,4 +144,4 @@ jobs:
         run: bash "$WORK/deploy.sh" second
       - name: Is the page there?
         shell: bash
-        run: python3 "$SCRIPT" check "$ADDRESS" "$WORK/second"
+        run: pwsh -NoProfile -NonInteractive "$SCRIPT" check "$ADDRESS" "$WORK/second"

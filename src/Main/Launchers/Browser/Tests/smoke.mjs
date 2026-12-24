@@ -144,8 +144,7 @@ async function test() {
 	say('the page was loaded again and has the changed file');
 }
 
-const python = process.env.PYTHON ?? (process.platform === 'win32' ? 'python' : 'python3');
-const server = spawn(python, [join(here, '../serve.py'), '--port', '0', '--site', site], { stdio: ['ignore', 'pipe', 'inherit'] });
+const server = spawn('pwsh', ['-NoProfile', '-NonInteractive', '-File', join(here, '../serve.ps1'), '-Port', '0', '-Site', site], { stdio: ['ignore', 'pipe', 'inherit'] });
 const address = await new Promise((done, fail) => {
 	server.stdout.once('data', text => done(String(text).trim()));
 	server.once('error', fail);

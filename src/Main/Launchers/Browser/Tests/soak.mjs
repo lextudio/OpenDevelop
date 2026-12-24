@@ -135,8 +135,7 @@ async function work() {
 mkdirSync(results, { recursive: true });
 writeFileSync(join(results, 'soak.csv'), columns.join(',') + '\n');
 writeFileSync(join(results, 'soak.log'), '');
-const python = process.env.PYTHON ?? (process.platform === 'win32' ? 'python' : 'python3');
-const server = spawn(python, [join(here, '../serve.py'), '--port', '0', '--site', site], { stdio: ['ignore', 'pipe', 'inherit'] });
+const server = spawn('pwsh', ['-NoProfile', '-NonInteractive', '-File', join(here, '../serve.ps1'), '-Port', '0', '-Site', site], { stdio: ['ignore', 'pipe', 'inherit'] });
 address = await new Promise((done, fail) => {
 	server.stdout.once('data', text => done(String(text).trim()));
 	server.once('error', fail);

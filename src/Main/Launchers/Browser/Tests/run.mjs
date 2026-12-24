@@ -2,7 +2,7 @@
 //
 //     node Tests/run.mjs [part of a test's name]...
 //
-// Needs the site (build_site.py) with a Debug build of the IDE, and Chrome or Edge (BROWSER_PATH, if it is not in a usual place;
+// Needs the site (build-site.ps1) with a Debug build of the IDE, and Chrome or Edge (BROWSER_PATH, if it is not in a usual place;
 // BROWSER_ARGUMENTS, more options for it, separated by spaces). SITE is another folder with the site.
 // Starts its own server and browser. The exit code is the number of failed tests; a failed one leaves a screenshot and the log.
 import { spawn } from 'node:child_process';
@@ -1017,7 +1017,7 @@ const startSays = (state, part, seconds = 15) => until(`the start says "${part}"
 const countTries = () => browser.lines.filter(line => line.includes('one new try')).length;
 const tryAgain = () => browser.evaluate(`document.querySelector('#loading button').click()`);
 
-/** The patterns that block a file of the site, or the parts that split_site.py made of it. */
+/** The patterns that block a file of the site, or the parts that split-site.ps1 made of it. */
 function addressesOf(file) {
 	const version = readFileSync(join(site, 'index.html'), 'utf8').match(/<base href="(.+)">/)?.[1] ?? '.';
 	const { parts } = JSON.parse(readFileSync(join(site, version, 'parts.js'), 'utf8').match(/^const parts = (\{[^]*?^\}|\{.*\});$/m)[1].replace(/\/\*.*\*\//, ''))[file] ?? { parts: [file] };
@@ -1025,8 +1025,7 @@ function addressesOf(file) {
 }
 
 async function serve(folder) {
-	const python = process.platform === 'win32' ? 'python' : 'python3';
-	const server = spawn(python, [join(here, '../serve.py'), '--port', '0', '--site', folder], { stdio: ['ignore', 'pipe', 'inherit'] });
+	const server = spawn('pwsh', ['-NoProfile', '-NonInteractive', '-File', join(here, '../serve.ps1'), '-Port', '0', '-Site', folder], { stdio: ['ignore', 'pipe', 'inherit'] });
 	const address = await new Promise((done, fail) => {
 		server.stdout.once('data', text => done(String(text).trim()));
 		server.once('error', fail);
