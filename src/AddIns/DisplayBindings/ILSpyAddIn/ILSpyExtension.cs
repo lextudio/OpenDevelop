@@ -11,7 +11,7 @@ namespace ICSharpCode.ILSpyAddIn
 {
 	/// <summary>
 	/// The hosted ILSpy decompiler, written against OpenDevelop.Extensibility. It runs in the IDE's process: it opens
-	/// assemblies and <c>ilspy://</c> documents, decompiles for navigation and debugging, and adds ILSpy's own toolbar.
+	/// assemblies and <c>ilspy://</c> documents, decompiles for navigation, and adds ILSpy's own toolbar.
 	/// </summary>
 	[Contribution]
 	public sealed class ILSpyExtension : Extension
@@ -37,9 +37,6 @@ namespace ICSharpCode.ILSpyAddIn
 		public static HostContribution NavigateToEntity { get; } = HostContribution.Service(typeof(NavigateToDecompiledEntityService), HostService.NavigateToEntity);
 		[Contribution]
 		public static HostContribution SourceNavigator { get; } = HostContribution.Service(typeof(DecompiledSourceNavigator), HostService.DecompiledSourceNavigator);
-		/// <summary>Decompiled debugging: disabling the extension removes it, so nothing is decompiled while debugging.</summary>
-		[Contribution]
-		public static HostContribution SymbolProvider { get; } = HostContribution.Service(typeof(DecompiledSymbolProvider), HostService.DecompiledSymbolProvider);
 		/// <summary>The "ILSpy" named layout.</summary>
 		[Contribution]
 		public static HostContribution LayoutTemplate { get; } = HostContribution.Service(typeof(IlSpyLayoutTemplateProvider), HostService.LayoutTemplate);

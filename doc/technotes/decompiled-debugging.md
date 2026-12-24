@@ -22,7 +22,8 @@ PDB (a framework or NuGet assembly), **ILSpy generates the decompiled source and
 the debugger uses that PDB, so the user can stop, **step into, step through and set breakpoints**
 in the decompiled document, not merely look at it.
 
-The feature belongs to the ILSpy add-in. **Disabling the ILSpy add-in switches it off completely**:
+The feature is an add-in of its own, `src/AddIns/Debugger/DecompiledSymbols`, which works with either decompiler (ILSpyAddIn, or a later one in its
+place) and with none. **Disabling it switches the feature off completely**:
 no decompilation of any kind happens during debugging, by anyone. That requires the debug adapter
 to stop decompiling on its own, which it does today (see "Why a client-side change is not enough").
 
@@ -98,7 +99,9 @@ PDB's own SourceLink, not from the adapter's `sourceLink` request, which asks ev
 Tests: `SymbolStoreTests`, and `ExternalFrame_OpensTheOriginalSource_WithSymbolsFromAServer` with a server on the test machine that has a PDB
 made by the test (`SyntheticPdb`).
 
-### 2. ILSpy add-in: the symbol provider (implemented)
+### 2. The add-in Decompiled symbols: the symbol provider (implemented)
+
+Until 2026-12-24 both classes were in ILSpyAddIn. They use nothing of its user interface.
 
 Decision (2026-11-12): **the decompiled sources are files on disk, as in Visual Studio**, not `ilspy://` virtual documents. The
 debugger then reports a real, read-only file for a decompiled frame, and breakpoints, `JumpToCurrentLine` and stepping all use the
@@ -107,9 +110,9 @@ ordinary source-file paths. The line numbers are the PDB's own because the PDB a
 - **Seam in Base**: `ICSharpCode.SharpDevelop.Debugging.IDecompiledSymbolProvider` (`src/Main/Base/Project/Debugging/`), AddInTree path
   `/SharpDevelop/Services/DecompiledSymbolProvider`, one method
   `Task<string> GetSymbolsAsync(assemblyPath, mvid, progress, ct)` returning the PDB path or null. **No implementation registered
-  (ILSpy add-in disabled) means nothing is decompiled while debugging.** `ILSpyAddIn.addin` registers
+  (the add-in disabled) means nothing is decompiled while debugging.** `DecompiledSymbolsExtension` registers
   `DecompiledSymbolProvider` there.
-- **`DecompiledSymbolProvider`** (ILSpyAddIn): decompiles the whole module, writes the PDB and the `.cs` files to
+- **`DecompiledSymbolProvider`**: decompiles the whole module, writes the PDB and the `.cs` files to
   `<config dir>/cache/DecompiledSymbols/<assembly>/<mvid>/` (`<assembly>.pdb`, `src/<namespace>/<Type>.cs`, a `.complete` marker written
   last), the files read-only and UTF-8 without BOM, because the PDB holds each document's SHA-256 of those exact bytes. A module with a
   `.complete` marker is not decompiled again; a half-written directory (killed IDE) is thrown away. One generation per MVID at a time.
@@ -121,10 +124,10 @@ ordinary source-file paths. The line numbers are the PDB's own because the PDB a
   finds it. A module with **no CodeView debug-directory entry** (a PDB must carry the PE's id) is refused before anything is decompiled, and
   any module for which generation failed is remembered for the process, because the adapter asks again at every stop and a whole-module
   decompile is expensive; restarting the IDE retries.
-- **`DecompiledPdbWriter`** (ILSpyAddIn): derived from ICSharpCode.Decompiler's `PortablePdbWriter` through SharpDbg's `PortablePdbWriter2`
+- **`DecompiledPdbWriter`**: derived from ICSharpCode.Decompiler's `PortablePdbWriter` through SharpDbg's `PortablePdbWriter2`
   (both MIT; the file header credits them). Differences from the stock writer: a `SourceRoot` makes each document's name the absolute path of
   its file (the stock names are relative and cannot be told apart between assemblies), and the source is not embedded. It needs
-  ICSharpCode.Decompiler's internal `DebugInfo` types, so `ILSpyAddIn.csproj` references **Krafs.Publicizer 2.3.0** (build time only,
+  ICSharpCode.Decompiler's internal `DebugInfo` types, so `DecompiledSymbols.csproj` references **Krafs.Publicizer 2.3.0** (build time only,
   MIT, version added to `Directory.Packages.props`) with the same `Publicize` item sharpdbg uses.
   **Trap:** Publicizer applies `[assembly: IgnoresAccessChecksTo]` through the SDK's generated assembly attributes, and this project sets
   `GenerateAssemblyInfo=false`, so the attribute was silently missing and the first run threw `MethodAccessException`. The attribute is
@@ -211,18 +214,18 @@ build of `Debugger.AddIn` (and building the integration project) puts the packag
 - **Live, by hand** (macOS, DevFlow with a mutation lease): a thread whose whole stack is framework code (`Monitor.Exit`), the case
   `decompiledSourceInfo` could not handle. `od.debug.open-frame` resolved the `Exit_Slowpath` frame in about 24 s including the decompile of
   `System.Private.CoreLib`, the active document was the cached `Monitor.cs`, caret on line 122, the statement the frame executes.
-- **ILSpy suspended** (`DebuggerFeatureIntegrationTests.ExternalFrame_WithIlspySuspended_DecompilesNothing`): with the ILSpy add-in suspended nothing is decompiled while
+- **Suspended** (`DebuggerFeatureIntegrationTests.ExternalFrame_WithDecompiledSymbolsSuspended_DecompilesNothing`): with the add-in suspended nothing is decompiled while
   debugging, by anyone. **Suspending is a run-time state, not a removal**: `AddIn.Suspended` (ICSharpCode.Core) makes `Codon.BuildItem`, through which everything in the
   AddIn tree is built, return nothing for that add-in's codons, as if their conditions failed. Nothing is unloaded (assemblies stay loaded, what was built earlier stays),
   it takes effect at once with no restart, and it is separate from the persisted, startup-time `Enabled` (whose setter also changes `Action`). **It is remembered across
   restarts until the add-in is resumed explicitly**: `AddInManager.Suspend`/`Resume` write a `<Suspend addin='identity'/>` element to the AddIn configuration file
   (`AddIns.xml`, which `Enable`/`Disable` rewrite without dropping it), and `CoreStartup.RunInitialization` applies it right after the AddIns are loaded, before anything
   (the services registration included) is built from the tree. What the add-in contributed at startup while it was suspended is only built again after a restart that follows
-  the resume. The symbol provider is looked up in the tree at the moment it is needed, so a suspended ILSpy add-in is absent for this feature at once. DevFlow:
+  the resume. The symbol provider is looked up in the tree at the moment it is needed, so a suspended add-in is absent for this feature at once. DevFlow:
   `od.addin.suspend identity [suspended]`; `od.addins` reports `suspended`. The **AddIn manager** (AddInManager2) shows it: an installed, loaded AddIn that is suspended gets a
   "Suspended" label and its Suspend button reads "Resume" (`OfflineAddInsViewModel.IsSuspended`/`SwitchSuspension`, `IAddInSetup.SwitchAddInSuspension`); the manager itself, an AddIn
   without identity and one that is not loaded cannot be suspended, as for disabling, and suspending one that others depend on asks first. The list shows the state as it is when it
-  is opened and after its own button; a change made elsewhere (DevFlow) appears when the manager is reopened. The test suspends ILSpy, opens the first external frame and asserts that no file was resolved (an
+  is opened and after its own button; a change made elsewhere (DevFlow) appears when the manager is reopened. The test suspends the add-in, opens the first external frame and asserts that no file was resolved (an
   adapter that decompiles by itself would have returned its virtual `decompiled/...` path), the active document is unchanged, nothing new was written to the add-in's cache,
   and the adapter's own `SharpIdeSymbolCache` was not written; it resumes the add-in in a `finally`. It skips when the SharpDbg the application loads does not support
   `decompileExternalCode`. Unit tests: `AddInSuspensionTests` (the tree) and `AddInSuspensionPersistenceTests` (remembered, still suspended after a simulated restart,

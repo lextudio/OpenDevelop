@@ -4,7 +4,7 @@
 // document name reports a real file on disk (the decompiled sources are written there by DecompiledSymbolProvider), and the
 // source is not embedded in the PDB by default. The stock writer's document names are relative and could not be told apart
 // between assemblies. It uses ICSharpCode.Decompiler's internal DebugInfo types, made accessible by the Publicize item in
-// ILSpyAddIn.csproj. doc/technotes/decompiled-debugging.md.
+// DecompiledSymbols.csproj. doc/technotes/decompiled-debugging.md.
 
 using System;
 using System.Collections.Generic;
@@ -39,7 +39,7 @@ using SequencePoint = ICSharpCode.Decompiler.DebugInfo.SequencePoint;
 // Without this line the runtime throws MethodAccessException on the first use of those internal types.
 [assembly: System.Runtime.CompilerServices.IgnoresAccessChecksTo("ICSharpCode.Decompiler")]
 
-namespace ICSharpCode.ILSpyAddIn;
+namespace OpenDevelop.DecompiledSymbols;
 
 public class DecompiledPdbWriter
 {
@@ -123,7 +123,7 @@ public class DecompiledPdbWriter
 			if (debugDir is not null)
 			{
 				var portable = file.Reader.ReadCodeViewDebugDirectoryData(debugDir.Value);
-				Debug.Assert(!portable.Path.EndsWith(".ni.pdb"));
+				Debug.Assert(!portable.Path.EndsWith(".ni.pdb", StringComparison.Ordinal));
 				pdbId = new BlobContentId(portable.Guid, debugDir.Value.Stamp);
 			}
 			else throw new InvalidOperationException("Dll did not contain a CodeView entry, unable to determine PdbId. Are you trying to decompile a Publicized assembly?");

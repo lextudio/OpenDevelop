@@ -913,17 +913,17 @@ public sealed class DebuggerFeatureIntegrationTests
         }
     }
 
-    // doc/technotes/decompiled-debugging.md: the ILSpy add-in supplies the decompiled sources and PDB, so with it suspended NOTHING is decompiled while debugging,
+    // doc/technotes/decompiled-debugging.md: the add-in Decompiled symbols supplies the decompiled sources and PDB, so with it suspended NOTHING is decompiled while debugging,
     // by anyone (neither the add-in nor the adapter). AddIns are suspended at run time and the state is remembered across restarts until they are resumed
     // (AddInManager.Suspend/Resume, the DevFlow action od.addin.suspend); nothing is unloaded, but what is looked up in the AddIn tree when it is needed, such as
     // the symbol provider, is not there. It needs a SharpDbg that takes the IDE's symbols (decompileExternalCode): an older one decompiles by itself.
     [Fact]
-    public async Task ExternalFrame_WithIlspySuspended_DecompilesNothing()
+    public async Task ExternalFrame_WithDecompiledSymbolsSuspended_DecompilesNothing()
     {
         Assert.SkipUnless(await AdapterTakesTheIdesSymbolsAsync(), "The SharpDbg the application loads does not support decompileExternalCode; it decompiles by itself.");
 
         var started = DateTime.UtcNow;
-        var suspended = await _app.InvokeAsync("od.addin.suspend", "ICSharpCode.ILSpyAddIn", true);
+        var suspended = await _app.InvokeAsync("od.addin.suspend", "OpenDevelop.DecompiledSymbols", true);
         Assert.True(suspended.GetProperty("success").GetBoolean(), suspended.ToString());
         try
         {
@@ -933,7 +933,7 @@ public sealed class DebuggerFeatureIntegrationTests
         {
             // Whatever happens, the add-in must be resumed: the suspension is remembered (in this run's own configuration directory) and the application
             // is shared by the tests that follow
-            var resumed = await _app.InvokeAsync("od.addin.suspend", "ICSharpCode.ILSpyAddIn", false);
+            var resumed = await _app.InvokeAsync("od.addin.suspend", "OpenDevelop.DecompiledSymbols", false);
             Assert.False(resumed.GetProperty("suspended").GetBoolean(), resumed.ToString());
         }
     }

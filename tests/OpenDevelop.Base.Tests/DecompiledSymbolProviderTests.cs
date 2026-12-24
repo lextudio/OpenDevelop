@@ -3,7 +3,7 @@ using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 using System.Security.Cryptography;
-using ICSharpCode.ILSpyAddIn;
+using OpenDevelop.DecompiledSymbols;
 using Xunit;
 
 namespace OpenDevelop.Base.Tests;

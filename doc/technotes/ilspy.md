@@ -3646,7 +3646,7 @@ already live-verified for `IPropertyPadHost`/`IOutputPadHost`/etc. above.
 
 The ILSpy add-in supplies the decompiled source **and the PDB** for code the debugger reaches without symbols
 (`DecompiledSymbolProvider` and `DecompiledPdbWriter`, registered at `/SharpDevelop/Services/DecompiledSymbolProvider`), as Visual Studio
-does, and **disabling this add-in switches the feature off**. The files go to `<config dir>/cache/DecompiledSymbols/`. The old in-process
+does. They are an add-in of their own (`src/AddIns/Debugger/DecompiledSymbols`); **disabling that one switches the feature off**. The files go to `<config dir>/cache/DecompiledSymbols/`. The old in-process
 route (`ILSpySymbolSource.cs`, excluded from the build) is the precedent. The design, the adapter change in `../sharpdbg`, the traps found
 (Publicizer with `GenerateAssemblyInfo=false`, the client request lock) and the open questions are in
 [`decompiled-debugging.md`](decompiled-debugging.md); the older route, used with an adapter that decompiles by itself, is in

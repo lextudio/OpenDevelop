@@ -15,13 +15,13 @@ using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Debugging;
 using OpenDevelop.Extensibility;
 
-namespace ICSharpCode.ILSpyAddIn
+namespace OpenDevelop.DecompiledSymbols
 {
 	/// <summary>
 	/// Supplies the debugger with symbols for an assembly that has none: ILSpy decompiles the module, the decompiled C# files are
 	/// written to a cache directory, and a portable PDB whose documents are those files lets the debugger stop, step and set
 	/// breakpoints in them like in any source file. Registered at <see cref="IDecompiledSymbolProvider.AddInTreePath"/>, so
-	/// disabling this AddIn switches decompiled debugging off. doc/technotes/decompiled-debugging.md.
+	/// disabling this AddIn, not the one that shows decompiled code, switches decompiled debugging off. doc/technotes/decompiled-debugging.md.
 	/// </summary>
 	public sealed class DecompiledSymbolProvider : IDecompiledSymbolProvider
 	{
