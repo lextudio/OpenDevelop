@@ -58,7 +58,13 @@ public static class DesignCanvasDevFlowActions
 
 	static DesignSurface Require()
 	{
-		var visible = Application.Current.Windows.OfType<Window>().SelectMany(Surfaces).Where(surface => surface.IsVisible).ToArray();
+		var visible = VisibleSurfaces();
+		if (visible.Length == 0) {
+			// A design that was only just shown becomes part of its window with the next layout.
+			foreach (var window in Application.Current.Windows.OfType<Window>())
+				window.UpdateLayout();
+			visible = VisibleSurfaces();
+		}
 		return visible.Length switch {
 			1 => visible[0],
 			0 => throw new InvalidOperationException("No design canvas is visible."),
@@ -66,6 +72,9 @@ public static class DesignCanvasDevFlowActions
 				?? throw new InvalidOperationException(visible.Length + " design canvases are visible and none has the keyboard focus."),
 		};
 	}
+
+	static DesignSurface[] VisibleSurfaces()
+		=> Application.Current.Windows.OfType<Window>().SelectMany(Surfaces).Where(surface => surface.IsVisible).ToArray();
 
 	static IEnumerable<DesignSurface> Surfaces(DependencyObject parent)
 	{

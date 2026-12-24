@@ -161,6 +161,9 @@ namespace ICSharpCode.WpfDesign.AddIn
 		public System.Collections.Generic.IReadOnlyList<(string Name, System.Windows.Point Screen)> BrushHandleScreenPoints()
 			=> surfaceControl?.BrushHandleScreenPoints() ?? System.Array.Empty<(string, System.Windows.Point)>();
 
+		/// <summary>Whether the first load has finished and its design is this view's content.</summary>
+		internal bool IsDesignShown => hasLoadedOnce && surfaceControl != null && UserContent == surfaceControl;
+
 		protected override void LoadInternal(OpenedFile file, Stream stream)
 		{
 			Debug.Assert(file == this.PrimaryFile);

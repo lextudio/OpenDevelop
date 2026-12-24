@@ -163,7 +163,8 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 				return JsonSerializer.Serialize(new { active = true, designerLoaded = false, loadError });
 
 			var state = viewContent.SurfaceControl?.State;
-			bool designerLoaded = state?.Accepted == true;
+			// The control has the host's answer before the canvas shows it.
+			bool designerLoaded = viewContent.IsDesignShown && state?.Accepted == true;
 
 			var toolboxControl = WpfToolbox.Instance.ToolboxControl as ListBox;
 			var toolboxItems = toolboxControl?.Items.OfType<SharedToolboxItem>().ToArray() ?? Array.Empty<SharedToolboxItem>();
