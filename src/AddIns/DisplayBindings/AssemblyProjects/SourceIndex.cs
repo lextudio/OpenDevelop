@@ -68,6 +68,11 @@ namespace OpenDevelop.AssemblyProjects
 			return members.TryGetValue(token, out var place) ? (place.Line, place.Column) : null;
 		}
 
+		/// <summary>The token of the last declaration that starts at or before the place; null before the first one.</summary>
+		public int? FindToken(int line, int column)
+			=> members.Where(member => member.Value.Line < line || member.Value.Line == line && member.Value.Column <= column)
+				.OrderByDescending(member => member.Value.Line).ThenByDescending(member => member.Value.Column).Select(member => (int?)member.Key).FirstOrDefault();
+
 		public void Write(string path)
 		{
 			using var writer = new BinaryWriter(new FileStream(path, FileMode.CreateNew));

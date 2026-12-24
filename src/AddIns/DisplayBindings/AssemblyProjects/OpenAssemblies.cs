@@ -50,7 +50,10 @@ namespace OpenDevelop.AssemblyProjects
 			}
 		}
 
-		/// <summary>Shows the assembly in the Projects pad and starts decompiling it in the background.</summary>
+		/// <summary>
+		/// Shows the assembly in the Projects pad and starts decompiling it in the background. When the file is open already, but was built again or
+		/// decompiled with other settings, the new one takes its place.
+		/// </summary>
 		internal static async Task<Entry> OpenAsync(string assemblyFile)
 		{
 			var assembly = await Task.Run(() => new DecompiledAssembly(assemblyFile, cache)).ConfigureAwait(false);
@@ -67,6 +70,8 @@ namespace OpenDevelop.AssemblyProjects
 					assembly.Dispose();
 					return open;
 				}
+				foreach (var old in entries.Values.Where(old => string.Equals(old.Assembly.AssemblyFile, assembly.AssemblyFile, StringComparison.OrdinalIgnoreCase)))
+					Remove(old);
 				entries[assembly.Folder] = entry;
 				ReadOnlyProjects.Open(entry.Project);
 			} finally {
@@ -139,15 +144,33 @@ namespace OpenDevelop.AssemblyProjects
 		{
 			await changing.WaitAsync().ConfigureAwait(false);
 			try {
-				if (!entries.TryRemove(entry.Assembly.Folder, out _))
-					return false;
-				entry.Closing.Cancel();
-				ReadOnlyProjects.Close(entry.Project);
+				return Remove(entry);
 			} finally {
 				changing.Release();
 			}
+		}
+
+		/// <summary>Call it while holding <see cref="changing"/>.</summary>
+		static bool Remove(Entry entry)
+		{
+			if (!entries.TryRemove(entry.Assembly.Folder, out _))
+				return false;
+			entry.Closing.Cancel();
+			ReadOnlyProjects.Close(entry.Project);
 			entry.Assembly.Dispose();
+			ReturnMemoryAsync(entry).FireAndForget();
 			return true;
+		}
+
+		/// <summary>
+		/// A large assembly takes hundreds of megabytes while it is decompiled. The runtime keeps them for later when nobody asks for them back, and
+		/// an IDE that is idle afterwards never collects.
+		/// </summary>
+		static async Task ReturnMemoryAsync(Entry entry)
+		{
+			await entry.Decompiling.ConfigureAwait(false); // never fails
+			await entry.Assembly.Released.ConfigureAwait(false);
+			await Task.Run(() => GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true)).ConfigureAwait(false);
 		}
 
 		sealed class ProgressSink(Action<DecompileProgress> report) : IProgress<DecompileProgress>

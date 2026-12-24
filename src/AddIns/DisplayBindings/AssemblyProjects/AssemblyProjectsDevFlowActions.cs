@@ -32,6 +32,18 @@ namespace OpenDevelop.AssemblyProjects
 			}),
 		});
 
+		[DevFlowAction("od.assembly-project.memory", Description = "Collect twice with the finalizers in between, then report the managed heap of the IDE in bytes: live, and committed by the collector")]
+		public static async Task<string> MemoryAsync()
+		{
+			await Task.Run(() => {
+				GC.Collect();
+				GC.WaitForPendingFinalizers();
+				GC.Collect();
+			});
+			var info = GC.GetGCMemoryInfo();
+			return JsonSerializer.Serialize(new { live = info.HeapSizeBytes - info.FragmentedBytes, heap = info.HeapSizeBytes, committed = info.TotalCommittedBytes });
+		}
+
 		[DevFlowAction("od.assembly-project.close", Description = "Close an assembly project by its name (such as \"Newtonsoft.Json 13.0.3\")")]
 		public static async Task<string> Close(string name)
 			=> JsonSerializer.Serialize(new { closed = OpenAssemblies.Items.FirstOrDefault(entry => entry.Project.Name == name) is { } entry && await OpenAssemblies.CloseAsync(entry) });

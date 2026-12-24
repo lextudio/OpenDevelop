@@ -263,6 +263,9 @@ namespace OpenDevelop.Base.Tests
 				await Check(assembly, moveNext.MetadataToken, 0, "await", "Later", "num", "{");
 				Assert.Null(await assembly.FindPositionAsync(0x02FFFFFF, null, TestContext.Current.CancellationToken));
 				Assert.Null(await assembly.FindPositionAsync(0x01000001, null, TestContext.Current.CancellationToken));
+				string source = Assert.Single(Directory.GetFiles(assembly.Folder, "*.cs", SearchOption.AllDirectories));
+				Assert.Null(await assembly.FindTokenAsync(source, 1, 1, TestContext.Current.CancellationToken));
+				Assert.Null(await assembly.FindTokenAsync(target, 1, 1, TestContext.Current.CancellationToken));
 				Assert.Null(await assembly.FindPositionAsync(-1, null, TestContext.Current.CancellationToken));
 				// Only the one file was needed.
 				Assert.Single(Directory.GetFiles(assembly.Folder, "*.cs", SearchOption.AllDirectories));
@@ -273,6 +276,9 @@ namespace OpenDevelop.Base.Tests
 				var position = await assembly.FindPositionAsync(token, offset, TestContext.Current.CancellationToken);
 				Assert.NotNull(position);
 				string line = File.ReadAllLines(position.FileName)[position.Line - 1];
+				// And back: the place of a declaration names it.
+				if (offset == null)
+					Assert.Equal(token, await assembly.FindTokenAsync(position.FileName, position.Line, position.Column, TestContext.Current.CancellationToken));
 				Assert.True(position.Line > 1 && expected.Any(line.Contains), $"{token:X8}+{offset} is at {position.Line},{position.Column}: {line}");
 				Assert.InRange(position.Column, 1, line.Length);
 			}

@@ -96,15 +96,15 @@ namespace OpenDevelop.AssemblyProjects
 
 		/// <summary>The files of the assemblies this one references, as far as they are found: the project's metadata references.</summary>
 		public IReadOnlyList<string> ResolveReferences()
-			=> Read(() => module.AssemblyReferences.Select(reference => Resolver.Resolve(reference)?.FileName).OfType<string>()
+			=> Read(module => module.AssemblyReferences.Select(reference => Resolver.Resolve(reference)?.FileName).OfType<string>()
 				.Distinct(StringComparer.OrdinalIgnoreCase).ToArray());
 
 		/// <summary>Reads the module outside a decompilation, which <see cref="Dispose"/> would not wait for: its memory is gone afterwards.</summary>
-		T Read<T>(Func<T> read)
+		internal T Read<T>(Func<PEFile, T> read)
 		{
 			lock (reading) {
 				disposing.Token.ThrowIfCancellationRequested();
-				return read();
+				return read(module);
 			}
 		}
 
@@ -230,7 +230,7 @@ namespace OpenDevelop.AssemblyProjects
 		/// </summary>
 		public async Task<SourcePosition?> FindPositionAsync(int metadataToken, int? ilOffset = null, CancellationToken cancellationToken = default)
 		{
-			var types = Read(() => DeclaringTypes(metadataToken));
+			var types = Read(_ => DeclaringTypes(metadataToken));
 			if (types.Count == 0 || !filesByType.TryGetValue(types[^1], out var file))
 				return null;
 			string path = await EnsureFileAsync(file, cancellationToken).ConfigureAwait(false);
@@ -239,6 +239,18 @@ namespace OpenDevelop.AssemblyProjects
 			foreach (var type in types)
 				position ??= index?.Find(MetadataTokens.GetToken(type), null);
 			return new SourcePosition(path, position?.Line ?? 1, position?.Column ?? 1);
+		}
+
+		/// <summary>
+		/// The metadata token of the type or member at a place in one of the files: the last one declared at or before it, counting from the start of
+		/// its name. Null when the file is not one of this assembly, or nothing is declared before the place.
+		/// </summary>
+		public async Task<int?> FindTokenAsync(string fileName, int line, int column, CancellationToken cancellationToken = default)
+		{
+			if (FindFile(fileName) is not { } file)
+				return null;
+			string path = await EnsureFileAsync(file, cancellationToken).ConfigureAwait(false);
+			return SourceIndex.TryRead(SourceIndex.FileNameFor(path))?.FindToken(line, column);
 		}
 
 		/// <summary>The type the token names or that declares its member, then the types around it; empty when the token names nothing here.</summary>
@@ -302,6 +314,9 @@ namespace OpenDevelop.AssemblyProjects
 			}
 		}
 
+		/// <summary>Done when <see cref="Dispose"/> has freed the module, which it does after the last decompilation has stopped.</summary>
+		internal Task Released { get; private set; } = Task.CompletedTask;
+
 		public void Dispose()
 		{
 			if (disposing.IsCancellationRequested)
@@ -311,7 +326,7 @@ namespace OpenDevelop.AssemblyProjects
 			lock (work)
 				running = work.Values.ToArray();
 			// The decompiler reads the module from memory the PEFile owns: free it only when nobody reads any more.
-			_ = Task.WhenAll(running).ContinueWith(finished => {
+			Released = Task.WhenAll(running).ContinueWith(finished => {
 				_ = finished.Exception;
 				lock (reading)
 					module.Dispose();
