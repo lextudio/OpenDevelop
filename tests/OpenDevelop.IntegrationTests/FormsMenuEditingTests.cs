@@ -240,6 +240,104 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 		await app.InvokeAsync("od.close-active-view");
 	}
 
+	/// <summary>The whole way of a form with pictures in its .resx: open it, edit it, save it, build it, close it, open it again and go
+	/// on editing. What the first round wrote is what the second one shows, and editing there and back leaves the same file.</summary>
+	[Fact]
+	[Trait(RuntimeCell.TraitName, RuntimeCell.LibreWinForms)]
+	public Task OpenEditSaveBuildReopen_KeepsTheForm_LibreWinForms() => OpenEditSaveBuildReopenAsync(RuntimeCell.LibreWinForms);
+
+	[Fact(Skip = "The Microsoft designer backends are Windows-only; see AddInTests.MicrosoftDesignerBackendsAvailable.", SkipUnless = nameof(AddInTests.MicrosoftDesignerBackendsAvailable), SkipType = typeof(AddInTests))]
+	[Trait("DesignerBackend", "Microsoft")]
+	[Trait(RuntimeCell.TraitName, RuntimeCell.MicrosoftWinForms)]
+	public Task OpenEditSaveBuildReopen_KeepsTheForm_MicrosoftWinForms() => OpenEditSaveBuildReopenAsync(RuntimeCell.MicrosoftWinForms);
+
+	async Task OpenEditSaveBuildReopenAsync(string cell)
+	{
+		const string title = "Order \"42\" \\ Größe ✓";
+		var directory = await OpenFixture(cell, await File.ReadAllTextAsync(
+			Path.Combine(Path.GetDirectoryName(app.WinFormsSampleSolutionPath)!, "Form1.Designer.cs")));
+		string FilePath(string name) => Path.Combine(directory, name);
+		var resources = await File.ReadAllTextAsync(FilePath("Form1.resx"));
+		async Task EditAsync(string component, string row, string before, string value)
+		{
+			JsonElement result = default;
+			// The pad can still show the rows of the state before.
+			Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+				await app.InvokeAsync("od.forms-designer.select", component);
+				result = await app.InvokeAsync("od.forms-designer.properties-pad.edit", row, value);
+				return result.GetProperty("success").GetBoolean() && result.GetProperty("selectedName").GetString() == component;
+			}, TimeSpan.FromSeconds(20)), component + "." + row + ": " + result);
+			Assert.Equal(before, result.GetProperty("before").GetString());
+		}
+		async Task<string> SaveAsync()
+		{
+			foreach (var name in new[] { "Form1.Designer.cs", "Form1.cs" })
+				await app.InvokeAsync("od.file.save", FilePath(name));
+			return await File.ReadAllTextAsync(FilePath("Form1.Designer.cs"));
+		}
+		async Task SucceedsAsync(string action, params object[] arguments)
+		{
+			var result = await app.InvokeAsync("od.forms-designer." + action, arguments);
+			Assert.True(result.GetProperty("success").GetBoolean(), action + ": " + result);
+		}
+
+		async Task<JsonElement> DesignerAsync()
+		{
+			JsonElement status = default;
+			Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+				status = await app.InvokeAsync("od.forms-designer.status");
+				return status.GetProperty("designerLoaded").GetBoolean();
+			}, TimeSpan.FromSeconds(120)), status.ToString());
+			return status;
+		}
+
+		await app.InvokeAsync("od.show-pad", "ICSharpCode.SharpDevelop.Gui.PropertyPad");
+		await EditAsync("Form1", "Text", "Form1", title);
+		await EditAsync("dropPanel", "Anchor", "Top, Left", "Top, Bottom, Left, Right");
+		await SucceedsAsync("add-control", "Form1", "System.Windows.Forms.Button", "saveButton", 290, 200);
+		await EditAsync("saveButton", "Enabled", "True", "False");
+		await SucceedsAsync("set-event", "saveButton", "Click", "saveButton_Click");
+		// A new handler shows its code; go back to the form.
+		await SucceedsAsync("activate-design");
+		await DesignerAsync();
+		await SucceedsAsync("set-bounds", "saveButton", 288, 240, 100, 32);
+		var saved = await SaveAsync();
+		Assert.Matches(@"saveButton\.Click \+= ", saved);
+		Assert.Single(System.Text.RegularExpressions.Regex.Matches(await File.ReadAllTextAsync(FilePath("Form1.cs")), @"void saveButton_Click\("));
+		Assert.Contains("GetObject(\"dropPanel.BackgroundImage\")", saved, StringComparison.Ordinal);
+		Assert.Equal(resources, await File.ReadAllTextAsync(FilePath("Form1.resx")));
+
+		// What the designer wrote compiles.
+		var project = cell == RuntimeCell.MicrosoftWinForms ? "WinFormsSample.csproj" : "LibreWinFormsSample.csproj";
+		using (var build = Process.Start(new ProcessStartInfo("dotnet") {
+			ArgumentList = { "build", FilePath(project), "--no-restore", "--verbosity", "quiet", "-p:UseSharedCompilation=false", "-nodeReuse:false" },
+			UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true
+		})!) {
+			var output = await build.StandardOutput.ReadToEndAsync();
+			await build.WaitForExitAsync();
+			Assert.True(build.ExitCode == 0, output + saved);
+		}
+
+		await app.InvokeAsync("od.close-active-view");
+		Assert.False((await app.InvokeAsync("od.forms-designer.status")).GetProperty("designerLoaded").GetBoolean());
+		await app.InvokeAsync("od.open-file", FilePath("Form1.cs"));
+		var status = await DesignerAsync();
+		RuntimeCell.AssertWinFormsBackend(status, cell);
+		Assert.Superset(new HashSet<string?> { "dropPanel", "saveButton" },
+			status.GetProperty("controlNames").EnumerateArray().Select(name => name.GetString()).ToHashSet());
+
+		// Each edit reports the value it replaces: the one that the first round saved.
+		await EditAsync("Form1", "Text", title, "Changed");
+		await EditAsync("dropPanel", "Anchor", "Top, Bottom, Left, Right", "Top, Left");
+		await EditAsync("saveButton", "Enabled", "False", "True");
+		Assert.NotEqual(saved, await SaveAsync());
+		await EditAsync("saveButton", "Enabled", "True", "False");
+		await EditAsync("dropPanel", "Anchor", "Top, Left", "Top, Bottom, Left, Right");
+		await EditAsync("Form1", "Text", "Changed", title);
+		Assert.Equal(saved, await SaveAsync());
+		await app.InvokeAsync("od.close-active-view");
+	}
+
 	/// <summary>A rubber band inside a panel that fills the form selects the controls it touches, and Tab, the arrow keys and
 	/// a drag act on that selection. The canvas's own handling runs in process, without the mouse or the keyboard focus.</summary>
 	[Fact]
