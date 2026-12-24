@@ -66,6 +66,40 @@ public sealed class AspNetCoreSdkTemplateTests
         }
     }
 
+    // A web page has neither the thread nor the system-wide mutex that writing to the engine's store takes.
+    [Fact]
+    public async Task ProductTemplates_AreFoundWithoutTheEnginesStore()
+    {
+        string id = "opendevelop-test-" + Guid.NewGuid().ToString("N");
+        // One list of installed packages for every program on the engine, and a folder for each.
+        string engine = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".templateengine");
+        string installed = Path.Combine(engine, "packages.json");
+        string package = Directory.CreateTempSubdirectory("opendevelop-template-").FullName;
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(package, ".template.config"));
+            File.WriteAllText(Path.Combine(package, ".template.config", "template.json"), """
+                { "author": "x", "classifications": [ "Test" ], "identity": "OpenDevelop.Tests.One", "name": "One", "shortName": "one", "tags": { "type": "project" } }
+                """);
+            File.WriteAllText(Path.Combine(package, "one.txt"), "one");
+            using var service = new TemplateDiscoveryService(TemplateEngineHost.Create(id, new ProductTemplatePackages(() => [package])));
+            var cancellationToken = TestContext.Current.CancellationToken;
+
+            var template = Assert.Single(await service.GetInstalledTemplatesAsync(cancellationToken), summary => summary.Identity == "OpenDevelop.Tests.One");
+            var result = await service.InstantiateAsync(template, "New", Path.Combine(package, "out"), null, cancellationToken);
+
+            Assert.True(result.Success, result.ErrorMessage);
+            Assert.True(File.Exists(Path.Combine(package, "out", "one.txt")));
+            Assert.False(File.Exists(installed) && File.ReadAllText(installed).Contains(Path.GetFileName(package)));
+        }
+        finally
+        {
+            Directory.Delete(package, recursive: true);
+            if (Directory.Exists(Path.Combine(engine, id)))
+                Directory.Delete(Path.Combine(engine, id), recursive: true);
+        }
+    }
+
     /// <summary>.NET 10 where the SDK has its runtime, else the newest version: what New Project starts with.</summary>
     static int InstalledMajor(IReadOnlyList<TemplateSummary> templates) =>
         TemplateLanguageChoice.Create(templates.Where(t => t.GroupIdentity == "Microsoft.Web.WebApi")).First().Template.DotNetVersion!.Value;

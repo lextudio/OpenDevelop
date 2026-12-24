@@ -83,6 +83,21 @@ const tests = {
 		await openProgram();
 	},
 
+	async 'makes a new project and builds it'() {
+		const folder = '/home/web_user/projects';
+		await start();
+		await browser.action('od.new-solution-dialog');
+		await until('the templates are listed', async () => (await browser.action('od.new-template-dialog.status')).templateCount > 0);
+		expect(await hasSdk(), false);
+		expect((await browser.action('od.new-solution-dialog.create', 'Console App', 'First', folder, 'First')).submitted, true);
+		await until('the project is open', async () => {
+			const { path, loading } = await browser.action('od.solution.status');
+			return path === folder + '/First/First.slnx' && !loading;
+		}, 90);
+		const { result, diagnostics } = await browser.action('od.build-solution');
+		expect(result, 'Success', JSON.stringify(diagnostics));
+	},
+
 	async 'loads the SDK for a project, and again after a failure'() {
 		await browser.call('Network.enable');
 		await browser.call('Network.setBlockedURLs', { urls: addressesOf('sdk.tar') });

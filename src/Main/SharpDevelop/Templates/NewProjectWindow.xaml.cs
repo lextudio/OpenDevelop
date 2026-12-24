@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Gui.OptionPanels;
+using ICSharpCode.SharpDevelop.Project.Sdk;
 using ICSharpCode.SharpDevelop.Templates;
 using ICSharpCode.SharpDevelop.Services;
 
@@ -175,8 +176,10 @@ namespace ICSharpCode.SharpDevelop.Templates
 
             Templates = projectTemplates;
             AddCategories(projectTemplates.SelectMany(t => t.Categories));
-            // The official WinUI templates are a separate NuGet pack: offer it while none is installed.
-            GetWinUITemplatesButton.Visibility = WinUITemplatePack.IsInstalled(projectTemplates) ? Visibility.Collapsed : Visibility.Visible;
+            // The official WinUI templates are a separate NuGet pack: offer it while none is installed. An SDK that comes with the
+            // platform (a web page) builds no WinUI projects.
+            GetWinUITemplatesButton.Visibility = WinUITemplatePack.IsInstalled(projectTemplates) || SD.GetService<BundledDotNetSdk>() != null
+                ? Visibility.Collapsed : Visibility.Visible;
         }
 
         async void OnGetWinUITemplatesClick(object sender, RoutedEventArgs e)

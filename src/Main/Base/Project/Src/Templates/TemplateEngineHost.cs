@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Microsoft.TemplateEngine.Abstractions;
+using Microsoft.TemplateEngine.Abstractions.TemplatePackage;
 using Microsoft.TemplateEngine.Edge;
 
 namespace ICSharpCode.SharpDevelop.Templates
@@ -13,12 +14,13 @@ namespace ICSharpCode.SharpDevelop.Templates
     /// </summary>
     public static class TemplateEngineHost
     {
-        public static ITemplateEngineHost Create(string hostIdentifier, string version = "1.0.0")
+        public static ITemplateEngineHost Create(string hostIdentifier, ITemplatePackageProviderFactory packages = null, string version = "1.0.0")
         {
             return new DefaultTemplateEngineHost(
                 hostIdentifier: hostIdentifier,
                 version: version,
-                defaults: new Dictionary<string, string>());
+                defaults: new Dictionary<string, string>(),
+                builtIns: packages == null ? null : [(typeof(ITemplatePackageProviderFactory), packages)]);
         }
     }
 }

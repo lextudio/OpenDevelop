@@ -38,9 +38,7 @@ namespace ICSharpCode.SharpDevelop.Templates
         // "opendevelop": purely informational (identifies the calling host to
         // Microsoft.TemplateEngine, e.g. in its own logs).
         public TemplateDiscoveryService()
-            : this(TemplateEngineHost.Create(
-                "opendevelop"
-            ))
+            : this(TemplateEngineHost.Create("opendevelop", new ProductTemplatePackages(ProductPackages)))
         {
         }
 
@@ -59,7 +57,6 @@ namespace ICSharpCode.SharpDevelop.Templates
         /// </summary>
         public async Task<IReadOnlyList<TemplateSummary>> GetInstalledTemplatesAsync(CancellationToken cancellationToken)
         {
-            await EnsureSdkBundledTemplatesInstalledAsync(cancellationToken);
             var templates = await _bootstrapper.GetTemplatesAsync(cancellationToken);
             var runtimes = FindDotnetRoot() is { } root ? RuntimeMajors(root) : new HashSet<int>();
 
@@ -226,52 +223,15 @@ namespace ICSharpCode.SharpDevelop.Templates
             return results.Count > 0 && results[0].Success;
         }
 
-        bool _sdkTemplatesChecked;
-
         /// <summary>
-        /// Registers the template packages bundled with the .NET SDK (console, classlib, webapi,
-        /// wpf, winforms, ...) into this host's settings store.
+        /// The template packages of the .NET SDK (console, classlib, webapi, wpf, winforms, ...), the IDE and its extensions.
         ///
-        /// This is NOT done by <see cref="Bootstrapper"/>, despite what the loadDefaultComponents
-        /// flag suggests: that flag registers the *components* that can read template packages, not
-        /// any packages. <c>dotnet new</c> gets the built-ins by scanning the SDK's own
-        /// <c>templates/&lt;version&gt;</c> folder, and a host that does not do the same sees only
-        /// whatever the user explicitly installed. The symptom is badly misleading - discovery
-        /// succeeds and returns a plausible list (here: 42 templates, all Avalonia/MAUI/macOS from
-        /// past explicit installs) with every Microsoft template silently absent, so a New Project
-        /// dialog looks populated while missing its entire default catalogue.
-        ///
-        /// Idempotent and cheap after the first call: the engine skips packages already present in
-        /// the store, and this only re-scans once per instance. Failures are deliberately
-        /// swallowed - a missing or unreadable SDK template folder must degrade to "only the
-        /// user's own templates", never break discovery outright.
+        /// <see cref="Bootstrapper"/> does not find the SDK's itself, despite what its loadDefaultComponents flag suggests: that
+        /// flag registers the *components* that can read template packages, not any packages. <c>dotnet new</c> scans the SDK's
+        /// own <c>templates/&lt;version&gt;</c> folder too, and a host that does not sees only what the user has installed.
         /// </summary>
-        async Task EnsureSdkBundledTemplatesInstalledAsync(CancellationToken cancellationToken)
-        {
-            if (_sdkTemplatesChecked)
-                return;
-            _sdkTemplatesChecked = true;
-
-            try
-            {
-                var packages = EnumerateSdkTemplatePackages().Concat(BundledTemplateFolders()).Concat(ExtensionTemplateFolders()).ToArray();
-                if (packages.Length == 0)
-                    return;
-
-                await _bootstrapper.InstallTemplatePackagesAsync(
-                    packages.Select(p => new InstallRequest(p)).ToArray(),
-                    InstallationScope.Global,
-                    cancellationToken);
-            }
-            catch (OperationCanceledException)
-            {
-                throw;
-            }
-            catch
-            {
-                // See above: discovery must still return the user's own templates.
-            }
-        }
+        static IEnumerable<string> ProductPackages() =>
+            EnumerateSdkTemplatePackages().Concat(BundledTemplateFolders()).Concat(ExtensionTemplateFolders());
 
         /// <summary>
         /// The IDE's own templates (the T4 template and the OpenDevelop extension templates): each folder of
