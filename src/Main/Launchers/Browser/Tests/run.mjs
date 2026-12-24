@@ -143,6 +143,18 @@ const tests = {
 		expect(result, 'Success', JSON.stringify(diagnostics));
 	},
 
+	async 'opens a project while another one is still opening'() {
+		await start();
+		await openProject(); // Writes Menu.sln.
+		await start({ reset: false });
+		await browser.action('od.test.solution-publish-delay', 5000);
+		expect((await browser.action('od.open-solution-begin', project.replace('.csproj', '.sln'))).success, true);
+		await until('the solution is opening', async () => (await browser.action('od.solution.status')).loading);
+		const { success, error } = await browser.action('od.open-solution', project);
+		expect(success, true, error);
+		expect((await browser.action('od.windows')).windows.filter(window => !window.isMain).map(window => window.title).join(), '');
+	},
+
 	async 'loads the SDK for a project, and again after a failure'() {
 		await browser.call('Network.enable');
 		await browser.call('Network.setBlockedURLs', { urls: addressesOf('sdk.tar') });

@@ -69,6 +69,21 @@ public sealed class SolutionLoadSupersedeTests : IAsyncDisposable
         Assert.Null(final.Loading);
     }
 
+    // A project opens on the UI thread, once the build of the solution before it has stopped.
+    [Fact]
+    public async Task AProjectOpenedWhileASolutionIsStillBuilt_EndsWithTheProject()
+    {
+        Assert.True((await _app.InvokeAsync("od.close-solution")).GetProperty("success").GetBoolean());
+        Assert.True((await _app.InvokeAsync("od.open-solution-begin", _app.SolutionExplorerFixturePath)).GetProperty("success").GetBoolean());
+        var project = _app.DebugTestProjectPath;
+        Assert.True((await _app.InvokeAsync("od.open-solution", project)).GetProperty("success").GetBoolean());
+
+        await Task.Delay(TimeSpan.FromSeconds(3)); // The older one would have been published by now.
+        var status = await StatusAsync();
+        Assert.Equal(System.IO.Path.GetFileNameWithoutExtension(project), System.IO.Path.GetFileNameWithoutExtension(status.Path));
+        Assert.Null(status.Loading);
+    }
+
     async Task<(string? Path, string? Loading)> StatusAsync()
     {
         var status = await _app.InvokeAsync("od.solution.status");

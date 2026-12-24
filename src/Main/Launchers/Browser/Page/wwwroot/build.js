@@ -34,6 +34,8 @@ function takeOver({ id, roots }, files, known) {
 
 // ---- MSBuild
 
+/** What Build/DotnetCommand.cs runs. */
+const commands = new Set(['build', 'msbuild', 'restore', 'clean', '--version', '--list-sdks']);
 const queue = [];
 /** The worker, what it knows, its number of runs, and the folders they were for. */
 let msbuild = null;
@@ -250,10 +252,10 @@ export const build = {
 	},
 
 	run(id, folder, args, env, roots) {
-		if (args[0] === 'tool') {
-			// Asked for with every request of an F# editor: not worth waking the worker.
+		if (!commands.has(args[0])) {
+			// An F# editor asks for tools with every request, and a .sln that opens for its migration: they need not wait for the worker.
 			setTimeout(() => {
-				listen(id, ErrorText, 'dotnet tool: not available in a browser\n');
+				listen(id, ErrorText, `dotnet ${args.join(' ')}: not available in a browser\n`);
 				listen(id, Exit, '1');
 			});
 			return;

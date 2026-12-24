@@ -213,8 +213,13 @@ namespace ICSharpCode.SharpDevelop.Project
 				SD.MessageService.ShowError(ex.Message);
 				return false;
 			}
-			if (!SolutionLoadOptions.AsyncLoad || !IsSolutionFile(fileName))
-				return OpenSynchronouslyReportingAllErrors(fileName);
+			if (!SolutionLoadOptions.AsyncLoad || !IsSolutionFile(fileName)) {
+				// Not blocking for a load in progress: a web page has no other thread that could finish it.
+				SupersedeLoadsInProgress();
+				int open = loadingSolutionGeneration;
+				await solutionBuilder.WhenIdle();
+				return open == loadingSolutionGeneration && OpenSynchronouslyReportingAllErrors(fileName); // else something newer opens
+			}
 			if (!CloseSolution(allowCancel: true))
 				return false;
 

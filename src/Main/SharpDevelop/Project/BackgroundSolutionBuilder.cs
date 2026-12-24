@@ -37,6 +37,13 @@ namespace ICSharpCode.SharpDevelop.Project
 			oneBuildAtATime.Release();
 		}
 
+		/// <summary>Completes when no build is running: <see cref="WaitUntilIdle"/> for a caller that can await.</summary>
+		public async Task WhenIdle()
+		{
+			await oneBuildAtATime.WaitAsync();
+			oneBuildAtATime.Release();
+		}
+
 		/// <summary>
 		/// Runs <paramref name="build"/> on the thread pool after any previous build has finished and returns
 		/// its solution, owned by the awaiting thread; or null when the build was cancelled or superseded.
