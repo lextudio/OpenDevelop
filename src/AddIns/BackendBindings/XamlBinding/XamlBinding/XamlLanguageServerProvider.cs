@@ -32,8 +32,18 @@ namespace ICSharpCode.XamlBinding
 		{
 			var (client, server) = FullDuplexStream.CreatePair();
 			_ = XamlLanguageServerProxy.RunAsync(server, server, Resolve, Start, message => AddInLog.Log.Info(message), CancellationToken.None,
-				XamlLanguageServers.UnavailableMessage);
+				UnavailableMessage);
 			return Task.FromResult<IDuplexPipe?>(client.UsePipe());
+		}
+
+		/// <summary>The error for a file without a server. Where the platform can start no server, that is no error of the file, so it is only logged.</summary>
+		static string? UnavailableMessage(string fileName)
+		{
+			string? message = XamlLanguageServers.UnavailableMessage(fileName);
+			if (message == null || !(OperatingSystem.IsAndroid() || OperatingSystem.IsIOS() || OperatingSystem.IsBrowser()))
+				return message;
+			AddInLog.Log.Info(fileName + ": " + message);
+			return null;
 		}
 
 		static XamlServerLaunch? Resolve(string fileName)
