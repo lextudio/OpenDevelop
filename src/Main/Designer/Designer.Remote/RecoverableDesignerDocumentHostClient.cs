@@ -26,12 +26,6 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		/// would throw.</summary>
 		public string? RecoveryText => RecoverySnapshot?.Files.Count > 0 ? RecoverySnapshot.Files[0].Text : null;
 
-		/// <summary>The current source: flushed from the child when it is running, otherwise the
-		/// last recovery snapshot, otherwise <paramref name="fallback"/>.</summary>
-		/// <remarks>Waits for the child. On a UI thread use <see cref="GetCurrentTextOrRecoveryAsync"/>.</remarks>
-		public string CurrentTextOrRecovery(long version, string fallback)
-			=> GetCurrentTextOrRecoveryAsync(version, fallback).GetAwaiter().GetResult();
-
 		/// <summary>The current source: flushed from the child when it is running, otherwise the last recovery snapshot,
 		/// otherwise <paramref name="fallback"/>. The task completes only with the child's answer or its failure, so a caller
 		/// never takes an older text for the current one.</summary>

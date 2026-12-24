@@ -12,8 +12,10 @@
 // pump and RPC map while sharing connection, ready, disconnect and exit handling.
 
 using System;
+using System.IO;
 using System.Net;
 using System.Net.Sockets;
+using System.Threading.Tasks;
 using StreamJsonRpc;
 
 namespace ICSharpCode.SharpDevelop.Designer.Remote
@@ -114,9 +116,7 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 			using var tcp = new TcpClient();
 			tcp.Connect(IPAddress.Loopback, portNumber);
 			var service = createService(token);
-			using var rpc = new JsonRpc(new HeaderDelimitedMessageHandler(tcp.GetStream(), tcp.GetStream(), DesignerJsonRpc.CreateFormatter())) { ExceptionStrategy = ExceptionProcessing.CommonErrorData };
-			DesignerJsonRpc.AttachDiagnosticTracing(rpc);
-			rpc.AddLocalRpcTarget(service);
+			using var rpc = CreateRpc(tcp.GetStream(), service);
 			// Must be assigned before StartListening: StreamJsonRpc captures it when it begins
 			// dispatching, so setting it afterwards would race the first inbound request.
 			if (rpcSynchronizationContext != null)
@@ -136,6 +136,27 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 			service.WaitForShutdown();
 			afterShutdown?.Invoke();
 			return 0;
+		}
+
+		/// <summary>Serves the parent at the other end of the stream until the channel ends, without blocking a thread: for a host that
+		/// was not started as a program, on a platform with one thread.</summary>
+		public static async Task RunAsync(Stream stream, IDesignerChildService service)
+		{
+			using var rpc = CreateRpc(stream, service);
+			rpc.StartListening();
+			try {
+				await rpc.Completion;
+			} finally {
+				service.OnParentDisconnected();
+			}
+		}
+
+		static JsonRpc CreateRpc(Stream stream, IDesignerChildService service)
+		{
+			var rpc = new JsonRpc(new HeaderDelimitedMessageHandler(stream, stream, DesignerJsonRpc.CreateFormatter())) { ExceptionStrategy = ExceptionProcessing.CommonErrorData };
+			DesignerJsonRpc.AttachDiagnosticTracing(rpc);
+			rpc.AddLocalRpcTarget(service);
+			return rpc;
 		}
 
 		public static string? GetArgument(string[] args, string name)

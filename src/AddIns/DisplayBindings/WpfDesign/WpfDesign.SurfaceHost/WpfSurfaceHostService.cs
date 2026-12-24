@@ -113,6 +113,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		/// context per render.</summary>
 		GpuCompositionTarget? renderTarget;
 		internal Func<GpuCompositionTarget>? CreateRenderTarget { get; init; }
+		internal Func<GpuCompositionTarget, int, int, byte[]>? DrawFrame { get; init; }
 		// The ProGPU compositor can block inside composition (before its ReadPixels call) on
 		// a headless/unsupported adapter. That work executes on the WPF dispatcher and cannot
 		// be cancelled safely, so a timeout around ReadPixels alone cannot protect session/open.
@@ -981,7 +982,8 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				// The GPU fast path exists only because headless LibreWPF cannot hit-test through
 				// VisualTreeHelper (see the summary above); renderTarget is declared only in that
 				// build. On Microsoft WPF the plain walk below is the correct - and only - path.
-				if (renderTarget != null &&
+				// It waits for the GPU, too, so it is no path for a platform that draws its frames itself.
+				if (renderTarget != null && DrawFrame == null &&
 					renderTarget.TryHitTestOwner(new System.Numerics.Vector2((float)x, (float)y), out var owner, out _) &&
 					owner is DependencyObject ownerVisual)
 				{
@@ -2033,6 +2035,8 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		/// thread's own dispatcher and starve the very animation being waited on.</summary>
 		static void PumpDispatcherFor(TimeSpan duration)
 		{
+			if (OperatingSystem.IsBrowser())
+				return; // The one thread cannot wait here; an Expander may be drawn before its animation ends.
 			var frame = new DispatcherFrame();
 			var timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = duration };
 			timer.Tick += (_, _) => {
@@ -5723,28 +5727,35 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				// OPENDEVELOP_WPF_GPU_RENDER=0 to use the bounded software fallback instead.
 				Console.Error.WriteLine($"WpfDesign.SurfaceHost: GPU composition starting ({width}x{height}); if this is the last Output-pad line, composition is blocking.");
 				renderTarget ??= CreateRenderTarget?.Invoke() ?? GpuCompositionTarget.CreateHeadless();
-				var texture = new GpuTexture(renderTarget.Context, width, height,
-					TextureFormat.Rgba8Unorm, TextureUsage.RenderAttachment | TextureUsage.CopySrc,
-					"WpfDesign.SurfaceHost render target");
 				renderTarget.ReplayVisualSubtree(element, width, height);
-				renderTarget.Render(width, height, width, height, 1f, texture.ViewPtr);
-				Console.Error.WriteLine("WpfDesign.SurfaceHost: GPU composition submitted; awaiting readback (bounded to 2s).");
-				// ProGPU's readback may poll an unavailable device for 30 seconds. Keep the
-				// dispatcher/RPC bounded: the GPU composition is still attempted, but an
-				// unresponsive readback falls back after a small, deterministic budget.
-				var readback = System.Threading.Tasks.Task.Run(() => {
-					try { return texture.ReadPixels(); }
-					finally { texture.Dispose(); }
-				});
-				if (!readback.Wait(TimeSpan.FromSeconds(2)))
+				if (DrawFrame != null)
 				{
-					renderUnavailable = true;
-					_ = readback.ContinueWith(task => _ = task.Exception,
-						System.Threading.Tasks.TaskContinuationOptions.OnlyOnFaulted);
-					Console.Error.WriteLine("WpfDesign.SurfaceHost: ProGPU frame readback exceeded 2 seconds; using software fallback frames.");
-					return FallbackFrame(tree, (int)width, (int)height, stopwatch);
+					rgbaPixels = DrawFrame(renderTarget, (int)width, (int)height);
 				}
-				rgbaPixels = readback.GetAwaiter().GetResult();
+				else
+				{
+					var texture = new GpuTexture(renderTarget.Context, width, height,
+						TextureFormat.Rgba8Unorm, TextureUsage.RenderAttachment | TextureUsage.CopySrc,
+						"WpfDesign.SurfaceHost render target");
+					renderTarget.Render(width, height, width, height, 1f, texture.ViewPtr);
+					Console.Error.WriteLine("WpfDesign.SurfaceHost: GPU composition submitted; awaiting readback (bounded to 2s).");
+					// ProGPU's readback may poll an unavailable device for 30 seconds. Keep the
+					// dispatcher/RPC bounded: the GPU composition is still attempted, but an
+					// unresponsive readback falls back after a small, deterministic budget.
+					var readback = System.Threading.Tasks.Task.Run(() => {
+						try { return texture.ReadPixels(); }
+						finally { texture.Dispose(); }
+					});
+					if (!readback.Wait(TimeSpan.FromSeconds(2)))
+					{
+						renderUnavailable = true;
+						_ = readback.ContinueWith(task => _ = task.Exception,
+							System.Threading.Tasks.TaskContinuationOptions.OnlyOnFaulted);
+						Console.Error.WriteLine("WpfDesign.SurfaceHost: ProGPU frame readback exceeded 2 seconds; using software fallback frames.");
+						return FallbackFrame(tree, (int)width, (int)height, stopwatch);
+					}
+					rgbaPixels = readback.GetAwaiter().GetResult();
+				}
 				Console.Error.WriteLine($"WpfDesign.SurfaceHost: GPU frame ready {width}x{height} in {stopwatch.ElapsedMilliseconds} ms.");
 			}
 			catch (Exception e)

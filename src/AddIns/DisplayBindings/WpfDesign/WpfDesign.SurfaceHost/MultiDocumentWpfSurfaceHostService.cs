@@ -15,6 +15,9 @@ sealed class MultiDocumentWpfSurfaceHostService : IDesignerChildService
 	#if !MICROSOFT_WPF
 	/// <summary>Makes the GPU target of a document; null: a headless one of the desktop.</summary>
 	internal Func<System.Windows.Media.ProGPU.ProGpuWpfCompositionTarget>? CreateRenderTarget { get; init; }
+
+	/// <summary>See <see cref="WpfSurfaceHostOptions.DrawFrame"/>.</summary>
+	internal Func<System.Windows.Media.ProGPU.ProGpuWpfCompositionTarget, int, int, byte[]>? DrawFrame { get; init; }
 	#endif
 
 	readonly ManualResetEventSlim shutdown = new(false);
@@ -41,6 +44,7 @@ sealed class MultiDocumentWpfSurfaceHostService : IDesignerChildService
 				ProcessId = ProcessId,
 				#if !MICROSOFT_WPF
 				CreateRenderTarget = CreateRenderTarget,
+				DrawFrame = DrawFrame,
 				#endif
 			};
 			service.Initialize(expectedToken, DesignerProtocol.Version, requestSessionId);

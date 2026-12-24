@@ -1,4 +1,6 @@
 using System;
+using System.IO;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Media.ProGPU;
 using ICSharpCode.SharpDevelop.Designer.Remote;
@@ -16,6 +18,10 @@ public sealed class WpfSurfaceHostOptions
 	/// Null: a headless one with a device of the desktop's kind.</summary>
 	public Func<ProGpuWpfCompositionTarget>? CreateRenderTarget { get; init; }
 
+	/// <summary>Draws what the target has recorded in the given size and returns the pixels (RGBA, no padding), for a platform where the host
+	/// cannot wait for the GPU. Null: the host draws to a texture and reads that.</summary>
+	public Func<ProGpuWpfCompositionTarget, int, int, byte[]>? DrawFrame { get; init; }
+
 	/// <summary>Runs on the WPF thread before the first WPF object is made, for example to register fonts.</summary>
 	public Action? Prepare { get; init; }
 }
@@ -29,13 +35,26 @@ public static class WpfSurfaceHost
 	public static int Run(string[] args, WpfSurfaceHostOptions options)
 	{
 		var dispatcher = new WpfHeadlessDispatcher();
-		dispatcher.Dispatch(() => {
-			options.Prepare?.Invoke();
-			// As in Program: registers the "pack" addresses.
-			return Application.Current ?? new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-		});
-		return DesignerChildHost.Run(args, "WpfDesign.SurfaceHost",
-			token => new MultiDocumentWpfSurfaceHostService(token, dispatcher) { ProcessId = options.ProcessId, CreateRenderTarget = options.CreateRenderTarget },
-			afterShutdown: dispatcher.Shutdown);
+		dispatcher.Dispatch(() => Prepare(options));
+		return DesignerChildHost.Run(args, "WpfDesign.SurfaceHost", token => CreateService(token, dispatcher, options), afterShutdown: dispatcher.Shutdown);
 	}
+
+	/// <summary>Serves the IDE at the other end of the stream until it goes away. For a platform with one thread, which becomes the WPF
+	/// thread: nothing here waits.</summary>
+	public static Task RunAsync(Stream stream, string token, WpfSurfaceHostOptions options)
+	{
+		var dispatcher = new WpfHeadlessDispatcher(useCurrentThread: true);
+		Prepare(options);
+		return DesignerChildHost.RunAsync(stream, CreateService(token, dispatcher, options));
+	}
+
+	static Application Prepare(WpfSurfaceHostOptions options)
+	{
+		options.Prepare?.Invoke();
+		// As in Program: registers the "pack" addresses.
+		return Application.Current ?? new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+	}
+
+	static MultiDocumentWpfSurfaceHostService CreateService(string token, WpfHeadlessDispatcher dispatcher, WpfSurfaceHostOptions options)
+		=> new(token, dispatcher) { ProcessId = options.ProcessId, CreateRenderTarget = options.CreateRenderTarget, DrawFrame = options.DrawFrame };
 }

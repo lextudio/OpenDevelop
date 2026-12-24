@@ -1,7 +1,6 @@
 using System;
 using System.Runtime.InteropServices;
 using System.Threading;
-using System.Threading.Tasks;
 using System.Windows.Threading;
 
 namespace ICSharpCode.WpfDesign.SurfaceHost;
@@ -9,7 +8,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost;
 /// <summary>
 /// A dedicated STA thread running a WPF <see cref="Dispatcher"/> pump. All WPF layout,
 /// rendering and hit-testing must happen on this thread; the RPC-handling thread marshals
-/// onto it via <see cref="Dispatch{T}"/>/<see cref="DispatchAsync{T}"/> and blocks for the
+/// onto it via <see cref="Dispatch{T}"/> and blocks for the
 /// result. Much simpler than Uno's headless dispatcher shim (HeadlessDispatcher.cs in the
 /// Uno child): WPF's Dispatcher is public API, so no reflection into internal statics is
 /// needed here.
@@ -64,14 +63,6 @@ sealed class WpfHeadlessDispatcher
 		if (Thread.CurrentThread == thread)
 			return action();
 		return Dispatcher.Invoke(action);
-	}
-
-	/// <summary>Runs the async <paramref name="action"/> on the dispatcher thread and blocks for its result.</summary>
-	public T DispatchAsync<T>(Func<Task<T>> action)
-	{
-		if (Thread.CurrentThread == thread)
-			return action().GetAwaiter().GetResult();
-		return Dispatcher.Invoke(() => action().GetAwaiter().GetResult());
 	}
 
 	/// <summary>Requests the dispatcher pump to stop, ending <see cref="Dispatcher.Run"/> on the
