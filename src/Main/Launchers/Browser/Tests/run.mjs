@@ -16,6 +16,21 @@ const project = '/ide/samples/Menu/Menu.csproj', program = '/ide/samples/Menu/Pr
 let browser, address;
 
 const tests = {
+	async 'says what the browser lacks before it downloads anything'() {
+		const says = async (part, change) => {
+			const { identifier } = await browser.call('Page.addScriptToEvaluateOnNewDocument', { source: change });
+			await browser.open(address);
+			await until(`the page says "${part}"`, () => browser.evaluate(`document.querySelector('#loading.failed')?.textContent.includes(${JSON.stringify(part)})`), 10);
+			expect(await browser.evaluate(`performance.getEntriesByType('resource').filter(entry => entry.name.endsWith('.tar')).length`), 0);
+			await browser.call('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+		};
+		await says('a larger screen', `Object.defineProperty(screen, 'width', { value: 412 })`);
+		await says('no WebGPU', `Object.defineProperty(navigator, 'gpu', { value: undefined })`);
+		await says('(JSPI)', `delete WebAssembly.Suspending`);
+		await says('without the shared memory', `Object.defineProperty(globalThis, 'crossOriginIsolated', { value: false })`);
+		await says('no graphics adapter', `GPU.prototype.requestAdapter = async () => null`);
+	},
+
 	async 'starts and opens a project'() {
 		await start();
 		await openProject();

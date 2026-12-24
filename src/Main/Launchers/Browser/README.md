@@ -96,6 +96,9 @@ dotnet publish Page/Page.csproj -c Release -f net11.0-browser -o Page/out
 The server has to send `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`, as the page shares
 the SDK's memory with its workers.
 
+Before it downloads the archives, the page checks what it needs (`requirements.js`): a screen larger than a phone's, WebGPU with an adapter, JSPI and shared
+memory. When something is missing, it says so in one sentence and stops.
+
 | Address | |
 |---|---|
 | `?open=/a/b.sln;/c.cs` | opens these files |

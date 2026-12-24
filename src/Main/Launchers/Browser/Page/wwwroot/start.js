@@ -5,8 +5,17 @@ import { files } from './files.js';
 import { folders } from './folders.js';
 import { csharpService } from './csharp-service.js';
 import { testActions } from './test-actions.js';
+import { missingRequirement } from './requirements.js';
 
 const option = name => new URLSearchParams(location.search).get(name) ?? '';
+
+const missing = await missingRequirement();
+if (missing) {
+	const element = document.getElementById('loading');
+	element.classList.add('failed');
+	element.textContent = missing;
+	throw new Error(missing); // Nothing is downloaded.
+}
 
 showProgress();
 const kept = files.load({ discard: option('reset') !== '' }); // Asks for the user's folders, which can take as long as the downloads.
