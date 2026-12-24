@@ -1991,7 +1991,22 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             {
             }
 
-            public System.Reflection.Assembly LoadFromPath(string fullPath) => System.Reflection.Assembly.LoadFrom(fullPath);
+            public System.Reflection.Assembly LoadFromPath(string fullPath) =>
+                OperatingSystem.IsBrowser() && LoadOwn(Path.GetFileNameWithoutExtension(fullPath)) is { } own ? own : System.Reflection.Assembly.LoadFrom(fullPath);
+
+            // Packages bring copies of System.Text.Json and the like. The browser's runtime ends when it loads an assembly that has the
+            // name of one that was compiled ahead of time, but other content.
+            static System.Reflection.Assembly? LoadOwn(string name)
+            {
+                try
+                {
+                    return System.Reflection.Assembly.Load(new System.Reflection.AssemblyName(name));
+                }
+                catch (IOException)
+                {
+                    return null; // It has none of that name.
+                }
+            }
         }
 
         void ApplyProjectReferences(LanguageServiceProjectSnapshot projectSnapshot)

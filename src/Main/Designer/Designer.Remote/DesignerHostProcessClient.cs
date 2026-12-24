@@ -59,6 +59,8 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		/// <summary>The host's process id; 0 before it has connected, or when the starter does not know it.</summary>
 		public int ProcessId => connection?.ProcessId ?? 0;
 		public bool IsAlive => !disposing && connection is { HasExited: false };
+		/// <summary>Not null when the host needs the files that a request names.</summary>
+		protected IDesignerHostFiles? HostFiles => connection as IDesignerHostFiles;
 		public string ChildLog { get { lock (childLog) return childLog.ToString(); } }
 		public event EventHandler? HostExited;
 

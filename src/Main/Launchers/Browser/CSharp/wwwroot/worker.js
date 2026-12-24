@@ -7,6 +7,20 @@ for (const kind of ['log', 'info', 'warn', 'error', 'debug'])
 	console[kind] = (...values) => postMessage('[C# service] ' + values.join(' '));
 addEventListener('unhandledrejection', e => console.error('ended: ' + (e.reason?.stack ?? e.reason)));
 
+/** Files that the IDE's next message names, as [path, bytes or null, time], see changes.js. */
+function writeFiles(files) {
+	const { FS } = Module;
+	for (const [path, bytes, time] of files) {
+		if (bytes) {
+			FS.mkdirTree(path.slice(0, path.lastIndexOf('/')) || '/');
+			FS.writeFile(path, bytes);
+			FS.utime(path, time, time);
+		} else if (FS.analyzePath(path).exists) {
+			FS.unlink(path);
+		}
+	}
+}
+
 // Messages that come before .NET runs wait.
 const early = [];
 let receive = message => early.push(message);
@@ -20,7 +34,12 @@ const { getAssemblyExports, setModuleImports, Module, runMain } = await dotnet
 Module.FS.writeFile('/reference.zip', new Uint8Array(await reference));
 setModuleImports('worker', { post: bytes => postMessage(bytes) });
 const { Worker } = await getAssemblyExports('CSharpWorker.dll');
-receive = message => Worker.Receive(message);
+receive = message => {
+	if (message.files)
+		writeFiles(message.files);
+	else
+		Worker.Receive(message);
+};
 const running = runMain();
 for (const message of early.splice(0))
 	receive(message);

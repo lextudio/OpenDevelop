@@ -13,6 +13,10 @@ sealed partial class CSharpServiceStarter : IDesignerHostStarter
 	[JSImport("globalThis.shell.roslyn.post")]
 	private static partial void Post(byte[] message);
 
+	/// <summary>The worker has a file system of its own.</summary>
+	[JSImport("globalThis.shell.roslyn.sendFiles")]
+	private static partial void SendFiles(string[] fileNames);
+
 	[JSImport("globalThis.shell.roslyn.stop")]
 	private static partial void StopWorker();
 
@@ -21,7 +25,7 @@ sealed partial class CSharpServiceStarter : IDesignerHostStarter
 	public async Task<IDesignerHostConnection> StartAsync(DesignerHostStart start, CancellationToken cancellationToken)
 	{
 		var listens = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-		var connection = new WorkerConnection(Post, StopWorker);
+		var connection = new WorkerConnectionWithFiles(Post, SendFiles, StopWorker);
 		StartWorker(e => {
 			using (e) {
 				byte[] message = e.GetPropertyAsByteArray("data")!;

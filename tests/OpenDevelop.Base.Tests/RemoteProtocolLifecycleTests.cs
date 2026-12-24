@@ -78,10 +78,10 @@ public class RemoteProtocolLifecycleTests
 		var hosts = new List<RecordingHost>();
 		using var transport = new RecoveringRoslynTransport(() => { var host = new RecordingHost(); hosts.Add(host); return host; });
 		var token = TestContext.Current.CancellationToken;
+		await transport.InvokeAsync<object?>(RoslynProtocolMethods.Status, new object(), token); // starts the host
 		await transport.InvokeAsync<object?>(RoslynProtocolMethods.ProjectsLoad,
 			new RemoteRoslynLanguageProtocol.ProjectsUpdate(new[] { Project("A"), Project("B") }), token);
-		// (The first host also gets the recorded intent replayed on start, as with single loads.)
-		Assert.Equal(RoslynProtocolMethods.ProjectsLoad, hosts[0].Calls[^1].Method);
+		Assert.Equal(new[] { RoslynProtocolMethods.Status, RoslynProtocolMethods.ProjectsLoad }, hosts[0].Calls.Select(call => call.Method));
 
 		hosts[0].IsAlive = false;
 		await transport.InvokeAsync<object?>(RoslynProtocolMethods.Status, new object(), token);
@@ -90,6 +90,33 @@ public class RemoteProtocolLifecycleTests
 			.Select(call => ((RemoteRoslynLanguageProtocol.ProjectUpdate)call.Arguments).snapshot.ProjectFileName)
 			.OrderBy(name => name);
 		Assert.Equal(new[] { "/tmp/A.csproj", "/tmp/B.csproj" }, replayed);
+	}
+
+	[Fact]
+	public async Task RecoveryTransport_SendsTheUpdateThatStartsAHostOnce()
+	{
+		var hosts = new List<RecordingHost>();
+		using var transport = new RecoveringRoslynTransport(() => { var host = new RecordingHost(); hosts.Add(host); return host; });
+		var token = TestContext.Current.CancellationToken;
+		var project = new RemoteRoslynLanguageProtocol.ProjectUpdate(Project("A"));
+		await transport.InvokeAsync<object?>(RoslynProtocolMethods.ProjectLoad, project, token);
+		Assert.Equal(new[] { RoslynProtocolMethods.ProjectLoad }, hosts[0].Calls.Select(call => call.Method));
+
+		// The same object again is another request, as nothing starts now.
+		await transport.InvokeAsync<object?>(RoslynProtocolMethods.ProjectLoad, project, token);
+		Assert.Equal(2, hosts[0].Calls.Count);
+
+		hosts[0].IsAlive = false;
+		var batch = new RemoteRoslynLanguageProtocol.ProjectsUpdate(new[] { Project("A"), Project("B") });
+		await transport.InvokeAsync<object?>(RoslynProtocolMethods.ProjectsLoad, batch, token);
+		Assert.Equal(new[] { "/tmp/A.csproj", "/tmp/B.csproj" }, hosts[1].Calls
+			.Select(call => ((RemoteRoslynLanguageProtocol.ProjectUpdate)call.Arguments).snapshot.ProjectFileName).OrderBy(name => name));
+
+		hosts[1].IsAlive = false;
+		var text = new RemoteRoslynLanguageProtocol.DocumentUpdate(new TextDocumentIdentifier("A.cs"), "class A { }");
+		await transport.InvokeAsync<object?>(RoslynProtocolMethods.DidChange, text, token);
+		Assert.Equal(new[] { RoslynProtocolMethods.ProjectLoad, RoslynProtocolMethods.ProjectLoad, RoslynProtocolMethods.DidChange },
+			hosts[2].Calls.Select(call => call.Method));
 	}
 
 	/// <summary>A host that takes its time to start and to load a project, as on a tablet.</summary>

@@ -45,6 +45,16 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		void Kill();
 	}
 
+	/// <summary>A connection to a host that cannot read this process's files, such as one in a web worker.</summary>
+	public interface IDesignerHostFiles
+	{
+		/// <summary>
+		/// Gives the host the files that are new or have changed since the last call, and takes away the named ones that are gone.
+		/// The host has them before any message that is sent afterwards.
+		/// </summary>
+		void Send(IReadOnlyCollection<string> fileNames);
+	}
+
 	/// <summary>The host ended before it connected.</summary>
 	public sealed class DesignerHostExitedException : Exception
 	{

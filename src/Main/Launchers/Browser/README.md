@@ -47,6 +47,8 @@ dotnet publish CSharp/CSharpWorker.csproj -c Release -o CSharp/out
 
 The page starts `CSharp/out/wwwroot/worker.js` as a module worker. The worker's first message is empty and says that the service
 listens; after that every message of bytes is a piece of the JSON-RPC stream, and every text a line for the page's log.
+The worker has a file system of its own. Before a project goes to it, the page sends the files that the project names and that are new or have
+changed: source files, references, analyzers and `.editorconfig` files (`RoslynHostProcessTransport.FilesOf`).
 `-p:RunAOTCompilation=true` compiles it ahead of time, which takes about five minutes.
 
 With a page that is interpreted too, opening a C# file can keep the page busy for longer than the 30 seconds that the IDE waits for

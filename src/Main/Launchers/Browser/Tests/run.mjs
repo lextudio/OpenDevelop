@@ -103,6 +103,22 @@ const tests = {
 		await openProgram();
 		await until('the C# service knows the members of Console', async () =>
 			(await browser.action('od.completions', program, 4, 9)).items?.some(item => item.displayText === 'ResetColor'), 90);
+		await hasNoDiagnostics(program);
+	},
+
+	async 'checks C# code with the other files, the packages and the source generators of its project'() {
+		await start();
+		await dropFolder('Parts', {
+			'Parts.csproj': projectFile('<PackageReference Include="Newtonsoft.Json" Version="13.0.3" />'),
+			'Program.cs': 'System.Console.WriteLine(Newtonsoft.Json.JsonConvert.SerializeObject(Parts.Words().Count("one two")));\n',
+			'Parts.cs': 'using System.Text.RegularExpressions;\npartial class Parts { [GeneratedRegex("[a-z]+")] public static partial Regex Words(); }\n',
+		});
+		await openProject('/folders/Parts/Parts.csproj');
+		await openProgram('/folders/Parts/Program.cs');
+		await until('the package is restored', async () =>
+			(await browser.action('od.completions', '/folders/Parts/Program.cs', 1, 42)).items?.some(item => item.displayText === 'JsonConvert'), 120);
+		await hasNoDiagnostics('/folders/Parts/Program.cs');
+		await hasNoDiagnostics('/folders/Parts/Parts.cs');
 	},
 
 	async 'takes text from an input method'() {
@@ -519,6 +535,13 @@ async function openProject(path = project) {
 
 /** Not only its outline. */
 const hasSdk = () => browser.evaluate(`getDotnetRuntime(0).Module.FS.analyzePath('/usr/local/share/dotnet/packs').exists && !document.getElementById('sdk-notice')`);
+
+/** Neither errors nor warnings, once the project is loaded. */
+async function hasNoDiagnostics(file) {
+	let found;
+	await until(`no diagnostics in ${file}`, async () => (found = await browser.action('od.diagnostics', file)).count === 0 && !found.error, 60)
+		.catch(e => { throw new Error(`${e.message} ${JSON.stringify(found)}`); });
+}
 
 async function openProgram(file = program) {
 	const { viewContentType } = await browser.action('od.open-file', file);

@@ -1,6 +1,6 @@
 // The page and each build worker have a file system of their own. `known` (path -> stamp) is what the other side has; only changes go across,
 // as [path, bytes or null, time].
-import { deleteFile, fs, modified, stampOf, walk, writeFile } from './filesystem.js';
+import { deleteFile, find, fs, modified, stampOf, walk, writeFile } from './filesystem.js';
 
 /** Notes every file there is as known. */
 export function remember(known, isWanted = () => true) {
@@ -28,6 +28,25 @@ export function takeChanges(known, isWanted = () => true) {
 			known.delete(path);
 			changes.push([path, null]);
 		}
+	}
+	return changes;
+}
+
+/** The same for some files only. */
+export function takeNamed(paths, known) {
+	const changes = [];
+	for (const path of paths) {
+		const node = find(path);
+		if (!node) {
+			if (known.delete(path))
+				changes.push([path, null]);
+			continue;
+		}
+		const stamp = stampOf(node);
+		if (known.get(path) === stamp)
+			continue;
+		known.set(path, stamp);
+		changes.push([path, fs().readFile(path), modified(node)]);
 	}
 	return changes;
 }

@@ -50,13 +50,12 @@ public class RemoteLanguageServiceUpsertTests
 		var token = TestContext.Current.CancellationToken;
 
 		await service.UpsertDocumentAsync(Document, "class A { }", token);
-		// A new host gets the recorded text replayed and then the send itself, so count from here.
-		int sent = host.Changes;
+		Assert.Equal(1, host.Changes);
 		long revision = service.GetWorkspaceRevision();
 		await service.UpsertDocumentAsync(Document, new string("class A { }".ToCharArray()), token);
 		await service.UpsertDocumentAsync(Document, "class A { }", token);
 
-		Assert.Equal(sent, host.Changes);
+		Assert.Equal(1, host.Changes);
 		Assert.Equal(revision, service.GetWorkspaceRevision());
 		Assert.Equal(DocumentReadiness.Ready, service.GetDocumentReadiness(Document));
 	}

@@ -26,6 +26,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 		/// <summary>The start of <see cref="host"/> and the replay into it. It belongs to the host, not to the request
 		/// that caused it, and a host whose start failed has been disposed by it.</summary>
 		Task starting = Task.CompletedTask;
+		/// <summary>The updates that <see cref="starting"/> has sent. Complete when it is; null once the request that waited for it knows.</summary>
+		HashSet<object>? replayed;
 		CancellationTokenSource? hostLifetime;
         bool disposed;
 
@@ -39,6 +41,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 				|| arguments is RemoteRoslynLanguageProtocol.DocumentUpdate
 				|| method == RoslynProtocolMethods.SolutionClosed;
 			IRecoveringRoslynHost activeHost;
+			var updates = new List<object>();
 			await gate.WaitAsync(cancellationToken).ConfigureAwait(false);
 			try {
 				ObjectDisposedException.ThrowIf(disposed, this);
@@ -47,13 +50,13 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
                 // The lock is for a replay that is still running, see StartAndReplayAsync.
                 lock (projects) {
                     if (arguments is RemoteRoslynLanguageProtocol.ProjectUpdate project)
-                        projects[(project.snapshot.ProjectFileName, project.snapshot.TargetFramework)] = project;
+                        updates.Add(projects[(project.snapshot.ProjectFileName, project.snapshot.TargetFramework)] = project);
                     // A batch is replayed as single loads, like the loads it stands for.
                     if (arguments is RemoteRoslynLanguageProtocol.ProjectsUpdate batch)
                         foreach (var snapshot in batch.snapshots)
-                            projects[(snapshot.ProjectFileName, snapshot.TargetFramework)] = new RemoteRoslynLanguageProtocol.ProjectUpdate(snapshot);
+                            updates.Add(projects[(snapshot.ProjectFileName, snapshot.TargetFramework)] = new RemoteRoslynLanguageProtocol.ProjectUpdate(snapshot));
                     if (arguments is RemoteRoslynLanguageProtocol.DocumentUpdate document)
-                        documents[document.document.Uri] = document;
+                        updates.Add(documents[document.document.Uri] = document);
                 }
                 if (method == RoslynProtocolMethods.SolutionClosed)
                 {
@@ -63,6 +66,11 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 					return default!;
 				}
 				activeHost = await EnsureHostAndReplayAsync(cancellationToken).ConfigureAwait(false);
+				var alreadySent = replayed;
+				replayed = null;
+				// The update that starts a host is part of its replay. Sent again, the host would load the project twice.
+				if (updates.Count > 0 && alreadySent != null && updates.TrueForAll(alreadySent.Contains))
+					return default!;
 				// Mutations remain serialized through their acknowledgement. Queries only need the
 				// short critical section above: after replay they may share StreamJsonRpc's normal
 				// concurrent request path instead of one slow reference search blocking completion.
@@ -80,7 +88,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 				EndHost();
 				host = createHost();
 				hostLifetime = new CancellationTokenSource();
-				starting = StartAndReplayAsync(host, hostLifetime.Token);
+				starting = StartAndReplayAsync(host, replayed = new HashSet<object>(ReferenceEqualityComparer.Instance), hostLifetime.Token);
 				// Every request may have been given up when the start fails; the next one starts another host.
 				_ = starting.ContinueWith(static start => _ = start.Exception, CancellationToken.None,
 					TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
@@ -91,11 +99,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 			return host;
 		}
 
-		async Task StartAndReplayAsync(IRecoveringRoslynHost newHost, CancellationToken lifetime)
+		async Task StartAndReplayAsync(IRecoveringRoslynHost newHost, HashSet<object> sent, CancellationToken lifetime)
 		{
 			try {
 				await newHost.EnsureStartedAsync(lifetime).ConfigureAwait(false);
-				var sent = new HashSet<object>(ReferenceEqualityComparer.Instance);
 				// Looked up one by one: an update that arrives meanwhile is replayed too, even if its request is cancelled.
 				while (NextToReplay(sent) is { } update)
 					await newHost.InvokeAsync<object?>(update is RemoteRoslynLanguageProtocol.ProjectUpdate ? RoslynProtocolMethods.ProjectLoad : RoslynProtocolMethods.DidChange,

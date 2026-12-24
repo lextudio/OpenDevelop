@@ -18,7 +18,9 @@
 
 #nullable enable
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using ICSharpCode.SharpDevelop.Designer.Remote;
@@ -82,6 +84,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 		public async Task<T> InvokeAsync<T>(string method, object arguments, CancellationToken cancellationToken)
 		{
 			await EnsureStartedAsync(cancellationToken).ConfigureAwait(false);
+			if (HostFiles is { } files && ProjectsOf(arguments) is { } projects)
+				files.Send(FilesOf(projects));
 			// DesignerHostProcessClient sends an anonymous object as a JSON-RPC parameter object,
 			// expanding each of its properties into a separate RPC argument. The Roslyn dispatcher
 			// deliberately takes ONE JsonRpcArguments object, so preserve that wire envelope instead
@@ -89,6 +93,34 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 			if (method == RoslynProtocolMethods.Status)
 				return await base.InvokeAsync<T>(method, arguments, cancellationToken, timeout: null).ConfigureAwait(false);
 			return await base.InvokeAsync<T>(method, new { arguments }, cancellationToken, timeout: null).ConfigureAwait(false);
+		}
+
+		static LanguageServiceProjectSnapshot[]? ProjectsOf(object arguments) => arguments switch {
+			RemoteRoslynLanguageProtocol.ProjectUpdate update => [update.snapshot],
+			RemoteRoslynLanguageProtocol.ProjectsUpdate update => update.snapshots,
+			_ => null
+		};
+
+		/// <summary>What the host reads from disk when it loads <paramref name="projects"/>.</summary>
+		internal static IReadOnlyCollection<string> FilesOf(IEnumerable<LanguageServiceProjectSnapshot> projects)
+		{
+			var files = new HashSet<string>(StringComparer.Ordinal);
+			foreach (var project in projects) {
+				files.UnionWith(project.DocumentFileNames);
+				files.UnionWith(project.GeneratedFileNames);
+				files.UnionWith(project.AdditionalFileNames);
+				files.UnionWith(project.AnalyzerConfigFileNames);
+				files.UnionWith(project.AnalyzerAssemblyFileNames);
+				foreach (var reference in project.MetadataReferenceFileNames) {
+					files.Add(reference);
+					files.Add(Path.ChangeExtension(reference, ".xml")); // Its documentation, if there is any.
+				}
+				// The host looks for these itself, from the folder of each source file upwards.
+				foreach (var folder in project.DocumentFileNames.Append(project.ProjectFileName).Select(Path.GetDirectoryName).Distinct())
+					for (var parent = folder; !string.IsNullOrEmpty(parent) && files.Add(Path.Combine(parent, ".editorconfig")); )
+						parent = Path.GetDirectoryName(parent);
+			}
+			return files;
 		}
 	}
 }
