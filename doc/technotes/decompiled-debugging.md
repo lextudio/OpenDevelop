@@ -151,6 +151,8 @@ ordinary source-file paths. The line numbers are the PDB's own because the PDB a
   subscriber it answers at once with no PDB, so the adapter never waits for its timeout.
 - `WindowsDebugger.SessionSymbolsNeeded` asks the provider (`AddInTree.BuildItems<IDecompiledSymbolProvider>`), reports progress in the
   Debug output, and **always** answers in a `finally`, with the PDB or with nothing; failures are logged, never shown as a modal dialog.
+  While a module is decompiled the status bar shows how far it is, with a button to cancel. The adapter then gets the answer "none" and does not
+  ask for that module again in this session, so its frames stay without source until the program is started again; it counts as no failure.
 - **Client request lock.** `DapClient.SendRequestAsync` serialises requests with a lock, so `loadSymbols` sent through it queued behind
   the `resolveStackFrame` that was waiting for it (a 30 s timeout, mistaken at first for a slow decompile). `DapClient.SendAnswerAsync`
   sends an answer without that lock; `LoadSymbolsAsync` uses it. It is only for answers to something the adapter is waiting for.
@@ -241,4 +243,5 @@ build of `Debugger.AddIn` (and building the integration project) puts the packag
 2. ~~Do breakpoints set in a decompiled file bind after `loadSymbols`?~~ They did not; see part 4.
 3. Whole-module versus per-type PDB generation for very large modules.
 4. Should stepping into external code be an explicit opt-in, as in Visual Studio, and how does it interact with the Just My Code option?
-5. Whether a user can switch the feature off without disabling the whole ILSpy add-in.
+5. ~~Whether a user can switch the feature off without disabling the whole ILSpy add-in.~~ Yes: the symbols are an extension of their own,
+   "Decompiled symbols".

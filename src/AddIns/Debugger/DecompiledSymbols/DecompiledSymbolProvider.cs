@@ -30,6 +30,7 @@ namespace OpenDevelop.DecompiledSymbols
 
 		readonly DecompiledCache cache;
 		readonly Func<DecompilerChoices> choices;
+		readonly Func<string, CancellationTokenSource, Task<IProgressMonitor?>>? showProgress;
 
 		// One generation per module at a time: a stop, a step and a breakpoint can ask for the same one together.
 		readonly object sync = new();
@@ -47,12 +48,12 @@ namespace OpenDevelop.DecompiledSymbols
 
 		static readonly Lazy<DecompiledSymbolProvider> shared = new(() => {
 			Task.Run(RemoveFormerCache);
-			return new DecompiledSymbolProvider(DecompiledCache.DefaultRoot, () => DecompilerOptions.Current);
+			return new DecompiledSymbolProvider(DecompiledCache.DefaultRoot, () => DecompilerOptions.Current, ShowInStatusBarAsync);
 		});
 
 		DecompiledSymbolProvider(DecompiledSymbolProvider other)
 		{
-			(cache, choices, sync, inFlight, failures, held) = (other.cache, other.choices, other.sync, other.inFlight, other.failures, other.held);
+			(cache, choices, showProgress, sync, inFlight, failures, held) = (other.cache, other.choices, other.showProgress, other.sync, other.inFlight, other.failures, other.held);
 		}
 
 		/// <summary>Until 6.0.0-rc9 the debugger had files of its own, up to a gigabyte. An older OpenDevelop that still uses them keeps them.</summary>
@@ -73,15 +74,33 @@ namespace OpenDevelop.DecompiledSymbols
 			}
 		}
 
-		public DecompiledSymbolProvider(string cacheRoot, Func<DecompilerChoices> choices)
+		/// <param name="showProgress">Shows that a module is decompiled, and cancels the source when the user has seen enough.</param>
+		public DecompiledSymbolProvider(string cacheRoot, Func<DecompilerChoices> choices, Func<string, CancellationTokenSource, Task<IProgressMonitor?>>? showProgress = null)
 		{
 			cache = new DecompiledCache(cacheRoot);
 			this.choices = choices;
+			this.showProgress = showProgress;
+		}
+
+		static Task<IProgressMonitor?> ShowInStatusBarAsync(string text, CancellationTokenSource stop) => SD.MainThread.InvokeAsync<IProgressMonitor?>(() => {
+			var monitor = SD.StatusBar.CreateCancellableProgressMonitor(stop);
+			monitor.TaskName = text;
+			return monitor;
+		});
+
+		/// <summary>The window may be busy: nothing waits for it, so that it can never keep the symbols from the debugger.</summary>
+		static async Task HideAsync(Task<IProgressMonitor?> shown)
+		{
+			try {
+				(await shown.ConfigureAwait(false))?.Dispose();
+			} catch (Exception ex) {
+				AddInLog.Log.Warn("Decompiled debugging: could not show the progress", ex);
+			}
 		}
 
 		/// <remarks>
 		/// The generation is shared by everyone who asks for the same module and is not cancelled by one of them: <paramref name="cancellationToken"/>
-		/// only ends this caller's wait; the next request finds the result.
+		/// only ends this caller's wait; the next request finds the result. The user can stop it for all, in the status bar.
 		/// </remarks>
 		public Task<string?> GetSymbolsAsync(string assemblyPath, Guid mvid, IProgress<string>? progress, CancellationToken cancellationToken)
 		{
@@ -157,6 +176,9 @@ namespace OpenDevelop.DecompiledSymbols
 		async Task<string?> GenerateAsync(string assemblyFile, DecompilerChoices used, IProgress<string>? progress)
 		{
 			string name = Path.GetFileName(assemblyFile);
+			// Not disposed: the button in the status bar may still reach it.
+			var stop = new CancellationTokenSource();
+			Task<IProgressMonitor?>? shown = null;
 			try {
 				string pdb;
 				using (var assembly = new DecompiledAssembly(assemblyFile, cache, choices: used)) {
@@ -174,8 +196,13 @@ namespace OpenDevelop.DecompiledSymbols
 					var watch = Stopwatch.StartNew();
 					progress?.Report("Decompiling " + name + " for debugging...");
 					var writer = new DecompiledPdbWriter();
-					int missing = 0;
-					await Parallel.ForEachAsync(assembly.Files, async (file, _) => {
+					int missing = 0, done = 0;
+					shown = showProgress?.Invoke("Decompiling " + name, stop);
+					await Parallel.ForEachAsync(assembly.Files, stop.Token, async (file, _) => {
+						if (shown is { IsCompletedSuccessfully: true, Result: { } monitor })
+							monitor.Progress = (double)Interlocked.Increment(ref done) / assembly.Files.Count;
+						else
+							Interlocked.Increment(ref done);
 						try {
 							if (await assembly.DecompileTreeAsync(file).ConfigureAwait(false) is { } tree) {
 								writer.Add(tree);
@@ -193,6 +220,10 @@ namespace OpenDevelop.DecompiledSymbols
 				}
 				cache.Trim(DecompiledCache.DefaultLimit);
 				return pdb;
+			} catch (OperationCanceledException) when (stop.IsCancellationRequested) {
+				// No failure: when the program is debugged again, so is the module decompiled.
+				progress?.Report("Decompiling " + name + " was canceled. Its code is not available until you start debugging again.");
+				return null;
 			} catch (Exception ex) {
 				int attempts;
 				lock (sync) {
@@ -202,6 +233,9 @@ namespace OpenDevelop.DecompiledSymbols
 				AddInLog.Log.Warn("Decompiled debugging: could not generate symbols for " + assemblyFile, ex);
 				progress?.Report("Could not decompile " + name + " for debugging (attempt " + attempts + " of " + MaxAttempts + "): " + ex.Message);
 				return null;
+			} finally {
+				if (shown != null)
+					_ = HideAsync(shown);
 			}
 		}
 

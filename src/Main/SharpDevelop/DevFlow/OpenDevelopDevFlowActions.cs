@@ -2477,6 +2477,23 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			return JsonSerializer.Serialize(new { available = true, message, actionText });
 		}
 
+		[DevFlowAction("od.status-bar.progress", Description = "Get the work whose progress the status bar shows, and whether its cancel button is there and enabled")]
+		public static string GetStatusBarProgress()
+		{
+			var (task, cancel) = SD.StatusBar is ICSharpCode.SharpDevelop.Workbench.StatusBarService service ? service.ShownProgress : default;
+			return JsonSerializer.Serialize(new { task, canCancel = cancel is { IsEnabled: true }, tooltip = cancel?.ToolTip as string });
+		}
+
+		[DevFlowAction("od.status-bar.cancel-progress", Description = "Click the status bar's cancel button; clicked=false when it is not shown or was clicked already")]
+		public static string CancelStatusBarProgress()
+		{
+			var (task, cancel) = SD.StatusBar is ICSharpCode.SharpDevelop.Workbench.StatusBarService service ? service.ShownProgress : default;
+			bool clicked = cancel is { IsEnabled: true };
+			if (clicked)
+				cancel.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+			return JsonSerializer.Serialize(new { task, clicked });
+		}
+
 		[DevFlowAction("od.status-bar.extension-items", Description = "List the extensions' status bar entries as the status bar draws them: id, text, icon (its name when drawn), tooltip, enabled, and whether the button is visible")]
 		public static string GetExtensionStatusBarItems()
 		{

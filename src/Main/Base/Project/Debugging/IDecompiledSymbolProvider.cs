@@ -21,8 +21,8 @@ namespace ICSharpCode.SharpDevelop.Debugging
 		/// <param name="assemblyPath">Path of the module as the debuggee loaded it.</param>
 		/// <param name="mvid">The module's MVID; the cache key, because the same path can be a different build.</param>
 		/// <param name="progress">Receives short status lines for the Debug output.</param>
-		/// <param name="cancellationToken">Ends this caller's wait only; a generation that is under way is shared and finishes, so the next request finds it.</param>
-		/// <returns>The path of the portable PDB, whose documents are the decompiled files on disk; null when none could be produced.</returns>
+		/// <param name="cancellationToken">Ends this caller's wait only; a generation that is under way is shared and goes on, so the next request finds it. The user can stop it.</param>
+		/// <returns>The path of the portable PDB, whose documents are the decompiled files on disk; null when none could be produced or the user stopped it.</returns>
 		Task<string> GetSymbolsAsync(string assemblyPath, Guid mvid, IProgress<string> progress, CancellationToken cancellationToken);
 
 		/// <summary>

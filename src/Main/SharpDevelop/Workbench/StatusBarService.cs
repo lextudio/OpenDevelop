@@ -108,6 +108,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		/// <summary>The message and action label last set on the left-most pane, as shown (for diagnostics and integration tests).</summary>
 		internal (string Message, string ActionText) CurrentMessageAndAction { get; private set; }
 
+		internal (string Task, System.Windows.Controls.Button Cancel) ShownProgress => statusBar.ShownProgress;
+
 		string IStatusBarService.CurrentMessage => CurrentMessageAndAction.Message;
 
 		public void SetMessage(string message, bool highlighted, IImage icon, string actionText, Action action)
@@ -161,6 +163,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		{
 			SD.MainThread.VerifyAccess();
 			currentProgress = progress;
+			statusBar.SetCancelProgress(progress is { IsCancellable: true, ProgressMonitorIsDisposed: false } ? progress.Cancel : null);
 			if (progress == null) {
 				statusBar.HideProgress();
 				return;

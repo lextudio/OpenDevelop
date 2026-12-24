@@ -202,6 +202,28 @@ public sealed class DecompiledSymbolProviderTests : IDisposable
 		Assert.True(File.Exists(await provider.GetSymbolsAsync(LinqPath, ReadMvid(LinqPath), null, TestContext.Current.CancellationToken)));
 	}
 
+	[Fact]
+	public async Task TheUserCanStopTheGeneration_AndItIsNoFailure()
+	{
+		int stops = 0;
+		var messages = new List<string>();
+		var progress = new SynchronousProgress(messages.Add);
+		var provider = new DecompiledSymbolProvider(cacheRoot, () => choices, (text, stop) => {
+			Assert.Equal("Decompiling System.Linq.dll", text);
+			if (++stops <= 4)
+				stop.Cancel();
+			return Task.FromResult<ICSharpCode.SharpDevelop.IProgressMonitor?>(null);
+		});
+
+		// More often than a failure is tried again.
+		for (int i = 1; i <= 4; i++) {
+			Assert.Null(await provider.GetSymbolsAsync(LinqPath, ReadMvid(LinqPath), progress, TestContext.Current.CancellationToken));
+			Assert.Contains("was canceled", messages[^1]);
+		}
+		Assert.True(File.Exists(await provider.GetSymbolsAsync(LinqPath, ReadMvid(LinqPath), progress, TestContext.Current.CancellationToken)));
+		Assert.Equal(5, stops);
+	}
+
 	/// <summary>A minimal valid assembly with no debug directory at all (no CodeView entry), like one built with DebugType=none.</summary>
 	static string WriteAssemblyWithoutADebugDirectory(string directory)
 	{

@@ -38,6 +38,10 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		StatusBarItem statusProgressBarItem = new StatusBarItem();
 		ProgressBar statusProgressBar = new ProgressBar();
 		StatusBarItem jobNamePanel      = new StatusBarItem();
+		// Only for work the user can stop.
+		readonly StatusBarItem cancelProgressPanel = new StatusBarItem { Visibility = Visibility.Collapsed };
+		readonly Button cancelProgressButton = new Button { Name = "CancelProgress", Padding = new Thickness(2, 0, 2, 0) };
+		Action cancelProgress;
 		
 		StatusBarItem txtStatusBarPanel    = new StatusBarItem();
 		StatusBarItem cursorStatusBarPanel = new StatusBarItem();
@@ -101,6 +105,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			DockPanel.SetDock(modeStatusBarPanel, Dock.Right);
 			DockPanel.SetDock(selectionStatusBarPanel, Dock.Right);
 			DockPanel.SetDock(cursorStatusBarPanel, Dock.Right);
+			DockPanel.SetDock(cancelProgressPanel, Dock.Right);
 			DockPanel.SetDock(statusProgressBarItem, Dock.Right);
 			DockPanel.SetDock(jobNamePanel, Dock.Right);
 			DockPanel.SetDock(extensionStatusBarPanel, Dock.Right);
@@ -110,12 +115,20 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			Items.Add(modeStatusBarPanel);
 			Items.Add(selectionStatusBarPanel);
 			Items.Add(cursorStatusBarPanel);
+			Items.Add(cancelProgressPanel);
 			Items.Add(statusProgressBarItem);
 			Items.Add(jobNamePanel);
 			Items.Add(extensionStatusBarPanel);
 			Items.Add(trustStatusBarPanel);
 			
 			Items.Add(txtStatusBarPanel);
+
+			cancelProgressButton.SetResourceReference(StyleProperty, ToolBar.ButtonStyleKey);
+			cancelProgressButton.Click += (_, _) => {
+				cancelProgressButton.IsEnabled = false;
+				cancelProgress?.Invoke();
+			};
+			cancelProgressPanel.Content = cancelProgressButton;
 
 			trustBadge = new Button {
 				Name = "WorkspaceTrustBadge",
@@ -305,6 +318,24 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			}
 		}
 		
+		/// <summary>Offers to stop the work whose progress is shown; null when it cannot be stopped.</summary>
+		public void SetCancelProgress(Action cancel)
+		{
+			cancelProgress = cancel;
+			if (cancel != null) {
+				// Not in the constructor: the strings and the icons may not be there yet, and the language can change.
+				string text = StringParser.Parse("${res:Global.CancelButtonText}").Replace("&", "");
+				cancelProgressButton.Content = new Image { Source = PresentationResourceService.GetImageSource("Icons.16x16.Cancel"), Width = 14, Height = 14 };
+				cancelProgressButton.ToolTip = text;
+				System.Windows.Automation.AutomationProperties.SetName(cancelProgressButton, text);
+				cancelProgressButton.IsEnabled = true;
+			}
+			cancelProgressPanel.Visibility = cancel != null ? Visibility.Visible : Visibility.Collapsed;
+		}
+
+		/// <summary>The work that is shown and the button that stops it; for tests.</summary>
+		internal (string Task, Button Cancel) ShownProgress => (currentTaskName, cancelProgressPanel.IsVisible ? cancelProgressButton : null);
+
 		public void HideProgress()
 		{
 //			LoggingService.Debug("HideProgress()");
