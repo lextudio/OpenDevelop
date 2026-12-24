@@ -35,21 +35,41 @@ function Get-CentralPackageVersion([string]$Path, [string]$PackageId) {
     return $version
 }
 
+function Read-NuGetManifest([string]$Path) {
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $archive = [System.IO.Compression.ZipFile]::OpenRead($Path)
+    try {
+        $nuspec = $archive.Entries | Where-Object { $_.FullName -notmatch '/' -and $_.Name -like '*.nuspec' } | Select-Object -First 1
+        if ($null -eq $nuspec) { return $null }
+        $reader = [IO.StreamReader]::new($nuspec.Open())
+        try { return [xml]$reader.ReadToEnd() } finally { $reader.Dispose() }
+    } finally { $archive.Dispose() }
+}
+
 function Test-NuGetPackage([string]$Path, [string]$PackageId, [string]$Version) {
     if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { return $false }
     try {
-        Add-Type -AssemblyName System.IO.Compression.FileSystem
-        $archive = [System.IO.Compression.ZipFile]::OpenRead($Path)
-        try {
-            $nuspec = $archive.Entries | Where-Object { $_.FullName -notmatch '/' -and $_.Name -like '*.nuspec' } | Select-Object -First 1
-            if ($null -eq $nuspec) { return $false }
-            $reader = [IO.StreamReader]::new($nuspec.Open())
-            try { [xml]$manifest = $reader.ReadToEnd() } finally { $reader.Dispose() }
-            $actualId = $manifest.SelectSingleNode("//*[local-name()='metadata']/*[local-name()='id']").InnerText.Trim()
-            $actualVersion = $manifest.SelectSingleNode("//*[local-name()='metadata']/*[local-name()='version']").InnerText.Trim()
-            return $actualId -eq $PackageId -and $actualVersion -eq $Version
-        } finally { $archive.Dispose() }
+        $manifest = Read-NuGetManifest $Path
+        if ($null -eq $manifest) { return $false }
+        $actualId = $manifest.SelectSingleNode("//*[local-name()='metadata']/*[local-name()='id']").InnerText.Trim()
+        $actualVersion = $manifest.SelectSingleNode("//*[local-name()='metadata']/*[local-name()='version']").InnerText.Trim()
+        return $actualId -eq $PackageId -and $actualVersion -eq $Version
     } catch { return $false }
+}
+
+# The OpenAvalon.Runtime versions the synchronized packages name as their lowest one, other than the pinned version. A
+# project gets OpenAvalon.Runtime through its other packages, so NuGet reads the lowest version as well before it takes
+# the pinned one, and when that is not in the feed it asks GitHub Packages, which a local restore has no credential for.
+# OpenAvalon.Wpf needs no such care: the SDK references it in the project itself, which settles its version at once.
+function Get-LowestRuntimePackages([object[]]$SyncedPackages, [string]$Feed, [string]$PinnedVersion) {
+    $versions = foreach ($package in $SyncedPackages | Where-Object { $_.Id -notlike 'OpenAvalon.*' }) {
+        $manifest = Read-NuGetManifest (Join-Path $Feed "$($package.Id).$($package.Version).nupkg")
+        foreach ($dependency in $manifest.SelectNodes("//*[local-name()='dependency'][@id='OpenAvalon.Runtime']")) {
+            $dependency.GetAttribute('version').Trim('[', ']', '(', ')', ' ').Split(',')[0].Trim()
+        }
+    }
+    @($versions | Where-Object { $_ -and $_ -ne $PinnedVersion } | Sort-Object -Unique |
+        ForEach-Object { [pscustomobject]@{ Id = 'OpenAvalon.Runtime'; Version = $_; Closure = '' } })
 }
 
 # The receipt records what was verified: the id, the version and, for the OpenAvalon closure, the openavalon commit
@@ -148,9 +168,13 @@ if ($Plan) {
     exit 0
 }
 
-if (-not $Force -and (@($packages | Where-Object {
-    -not (Test-VerifiedNuGetPackage (Join-Path $FeedPath "$($_.Id).$($_.Version).nupkg") $_.Id $_.Version $_.Closure)
-}).Count -eq 0)) {
+function Test-Synced([object[]]$Wanted) {
+    @($Wanted | Where-Object {
+        $null -ne $_ -and -not (Test-VerifiedNuGetPackage (Join-Path $FeedPath "$($_.Id).$($_.Version).nupkg") $_.Id $_.Version $_.Closure)
+    }).Count -eq 0
+}
+
+if (-not $Force -and (Test-Synced $packages) -and (Test-Synced (Get-LowestRuntimePackages $packages $FeedPath $sdkVersion))) {
     Write-Host 'Local package feed is already complete.'
     # This script is dot-sourced by build.ps1/dist.ps1.  `exit` here would terminate the
     # invoking build instead of merely skipping an unnecessary authenticated download.
@@ -242,7 +266,16 @@ try {
     if (-not $flatContainer.EndsWith('/')) { $flatContainer += '/' }
 
     New-Item -ItemType Directory -Force -Path $FeedPath | Out-Null
-    foreach ($package in $packages) {
+    $queue = [System.Collections.Generic.Queue[object]]::new([object[]]$packages)
+    $lowestAdded = $false
+    while ($queue.Count -gt 0 -or -not $lowestAdded) {
+        if ($queue.Count -eq 0) {
+            # The pinned packages are all here now, so what they name can be read.
+            $lowestAdded = $true
+            Get-LowestRuntimePackages $packages $FeedPath $sdkVersion | ForEach-Object { $queue.Enqueue($_) }
+            continue
+        }
+        $package = $queue.Dequeue()
         $packageId = [string]$package.Id
         $packageVersion = [string]$package.Version
         $packageClosure = [string]$package.Closure
