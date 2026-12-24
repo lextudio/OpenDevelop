@@ -2891,22 +2891,19 @@ sealed class DesignerHostService : IDesignerChildService
 
 	void DisposeDesignSurface()
 	{
-		if (designSurface?.GetService(typeof(IMenuCommandService)) is DesignerMenuCommandService commands)
-			commands.DisposingSurface = true;
 		designSurface?.Dispose();
 		snapshotLoader = null;
 	}
 
 	sealed class DesignerMenuCommandService(IServiceProvider provider) : MenuCommandService(provider)
 	{
-		public bool DisposingSurface { get; set; }
 		public override void RemoveCommand(MenuCommand command)
 		{
-			// The headless tray is initialized before our command service exists. Its
-			// Arrange/Lineup/LargeIcons commands are consequently absent. During teardown
-			// there is nothing to unregister for them; preserve normal validation otherwise.
-			if (DisposingSurface && command is null) return;
-			base.RemoveCommand(command);
+			// The headless tray is initialized before our command service exists, so its
+			// Arrange/Lineup/LargeIcons commands are null. It unregisters them when it goes:
+			// with the surface, or with the last component in it.
+			if (command is not null)
+				base.RemoveCommand(command);
 		}
 	}
 
@@ -3771,7 +3768,7 @@ sealed class DesignerHostService : IDesignerChildService
 			var managedAssemblyPath = ResolveManagedAssemblyPath(snapshot.ProjectAssemblyPath);
 			if (File.Exists(managedAssemblyPath)) {
 				projectLoadContext = new ProjectAssemblyLoadContext(managedAssemblyPath, snapshot.ToolboxAssemblyPaths);
-				projectAssembly = projectLoadContext.LoadFromAssemblyPath(managedAssemblyPath);
+				projectAssembly = projectLoadContext.LoadUnlocked(managedAssemblyPath);
 			}
 		}
 		if (projectLoadContext == null && referencePaths.Length > 0)
@@ -3780,7 +3777,7 @@ sealed class DesignerHostService : IDesignerChildService
 			int loaded = 0;
 			// A LibreWinForms project's output carries its own copies of the framework the host itself
 			// runs on (System.Windows.Forms, LibreWinForms.Platform, ...), and the IDE lists them as
-			// references. LoadFromAssemblyPath bypasses ProjectAssemblyLoadContext.Load's sharing, so a
+			// references. LoadUnlocked bypasses ProjectAssemblyLoadContext.Load's sharing, so a
 			// second System.Windows.Forms landed in referencedAssemblies; ResolveControlType searches it
 			// before the host's own, and a toolbox ComboBox or Label then came from that copy, whose
 			// LibrePlatform was never registered ("No LibreWinForms platform backend is registered").
@@ -3793,7 +3790,7 @@ sealed class DesignerHostService : IDesignerChildService
 					var fullPath = Path.GetFullPath(path);
 					referencedAssemblies.Add(hostAssemblies.TryGetValue(AssemblyName.GetAssemblyName(fullPath).Name ?? "", out var shared)
 						? shared
-						: projectLoadContext.LoadFromAssemblyPath(fullPath));
+						: projectLoadContext.LoadUnlocked(fullPath));
 					loaded++;
 				} catch { }
 			}
@@ -5265,6 +5262,12 @@ sealed class ProjectAssemblyLoadContext : AssemblyLoadContext
 {
 	readonly AssemblyDependencyResolver resolver;
 	readonly IReadOnlyDictionary<string, string> additionalAssemblies;
+	readonly Dictionary<string, Assembly> loaded = new(StringComparer.OrdinalIgnoreCase);
+	readonly HashSet<string> directories = new(StringComparer.OrdinalIgnoreCase);
+	static readonly string packages = Path.TrimEndingDirectorySeparator(Path.GetFullPath(
+		Environment.GetEnvironmentVariable("NUGET_PACKAGES") is { Length: > 0 } folder ? folder
+			: Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".nuget", "packages"))) + Path.DirectorySeparatorChar;
+
 	public ProjectAssemblyLoadContext(string assemblyPath, IEnumerable<string> additionalAssemblyPaths) : base(isCollectible: true)
 	{
 		resolver = new AssemblyDependencyResolver(assemblyPath);
@@ -5275,7 +5278,7 @@ sealed class ProjectAssemblyLoadContext : AssemblyLoadContext
 				if (!String.IsNullOrEmpty(name) && !paths.ContainsKey(name)) paths.Add(name, path);
 			} catch (Exception exception) when (exception is BadImageFormatException or IOException or UnauthorizedAccessException) {
 				// Native DLLs beside a selected control are dependencies for native loading, not
-				// managed assemblies we may index or LoadFromAssemblyPath.
+				// managed assemblies we may index or load.
 			}
 		}
 		additionalAssemblies = paths;
@@ -5284,9 +5287,51 @@ sealed class ProjectAssemblyLoadContext : AssemblyLoadContext
 	{
 		if (assemblyName.Name is "System.Windows.Forms" or "System.Drawing.Common" or "System.Drawing") return null;
 		var path = resolver.ResolveAssemblyToPath(assemblyName);
-		if (path != null) return LoadFromAssemblyPath(path);
+		if (path != null) return LoadUnlocked(path);
+		if (assemblyName.CultureName is { Length: > 0 } culture)
+			return FindBeside(Path.Combine(culture, assemblyName.Name + ".dll")) is { } satellite ? LoadUnlocked(satellite) : null;
 		return assemblyName.Name != null && additionalAssemblies.TryGetValue(assemblyName.Name, out var additional)
-			? LoadFromAssemblyPath(additional) : null;
+			? LoadUnlocked(additional) : null;
+	}
+
+	/// <summary>
+	/// Loads the bytes of the file. LoadFromAssemblyPath keeps it open on Windows until the context is unloaded, and no build can
+	/// then replace the project's output while a form is open (MSB3027). An assembly loaded this way has no Location, so the ones
+	/// in the NuGet folder, which no build writes, are still loaded in place.
+	/// </summary>
+	public Assembly LoadUnlocked(string path)
+	{
+		path = Path.GetFullPath(path);
+		var name = AssemblyName.GetAssemblyName(path);
+		var key = name.Name + "|" + name.CultureName;
+		lock (loaded) {
+			// A context holds one assembly of a name; the same file in the project's output and in the NuGet folder is one.
+			if (loaded.TryGetValue(key, out var assembly))
+				return assembly;
+			if (path.StartsWith(packages, StringComparison.OrdinalIgnoreCase))
+				assembly = LoadFromAssemblyPath(path);
+			else {
+				using var stream = new MemoryStream(File.ReadAllBytes(path));
+				assembly = LoadFromStream(stream);
+			}
+			directories.Add(Path.GetDirectoryName(path)!);
+			return loaded[key] = assembly;
+		}
+	}
+
+	// The runtime looks for these beside the assembly that needs them, which it cannot do without its Location.
+	protected override IntPtr LoadUnmanagedDll(string unmanagedDllName)
+	{
+		var path = resolver.ResolveUnmanagedDllToPath(unmanagedDllName)
+			?? new[] { "", ".dll", ".dylib", ".so" }.SelectMany(extension => new[] { unmanagedDllName + extension, "lib" + unmanagedDllName + extension })
+				.Select(FindBeside).FirstOrDefault(file => file != null);
+		return path == null ? IntPtr.Zero : LoadUnmanagedDllFromPath(path);
+	}
+
+	string? FindBeside(string file)
+	{
+		lock (loaded)
+			return directories.Select(directory => Path.Combine(directory, file)).FirstOrDefault(File.Exists);
 	}
 }
 

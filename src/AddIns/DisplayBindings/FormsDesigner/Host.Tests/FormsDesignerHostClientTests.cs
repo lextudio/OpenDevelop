@@ -730,6 +730,56 @@ public sealed class FormsDesignerHostClientTests
 				"../../../../Host.Tests/CustomControl/bin/Debug/net11.0-windows/FormsDesigner.CustomControlFixture.dll"));
 		#endif
 
+	/// <summary>A build replaces the project's output, and that of a project it references, while a form is open.</summary>
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task ChildHost_LeavesTheProjectOutputWritable(bool reference)
+	{
+		var directory = Directory.CreateTempSubdirectory("forms-output");
+		try {
+			var output = Path.Combine(directory.FullName, "FormsDesigner.CustomControlFixture.dll");
+			File.Copy(CustomControlFixtureDll(), output);
+			using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+			using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, HostDll());
+			var snapshot = Snapshot(1, "custom");
+			if (reference)
+				snapshot.ReferencedAssemblyPaths.Add(output);
+			else
+				snapshot.ProjectAssemblyPath = output;
+			var designer = snapshot.Files.Single(item => item.Kind == "Designer");
+			designer.Text = designer.Text.Replace("System.Windows.Forms.Button", "FormsDesigner.CustomControlFixture.FancyButton", StringComparison.Ordinal);
+			for (snapshot.Version = 1; snapshot.Version <= 2; snapshot.Version++) {
+				var opened = await client.OpenAsync(snapshot, timeout.Token);
+				Assert.True(opened.Accepted, opened.Error);
+				Assert.Equal("FormsDesigner.CustomControlFixture.FancyButton", opened.Components.Single(component => component.Name == "button1").Type);
+				// Only Windows refuses this for a loaded file.
+				File.Copy(CustomControlFixtureDll(), output, overwrite: true);
+				File.Move(output, output + ".old");
+				File.Move(output + ".old", output);
+			}
+		} finally {
+			directory.Delete(recursive: true);
+		}
+	}
+
+	/// <summary>With the last component the Microsoft designer removes the tray itself.</summary>
+	[Fact]
+	public async Task ChildHost_DeletesTheLastTrayComponent()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, HostDll());
+		Assert.True((await client.OpenAsync(Snapshot(1, "tray"), timeout.Token)).Accepted);
+		foreach (var _ in new[] { 1, 2 }) {
+			var added = await client.AddElementAsync(1, "Form1", new DesignerToolboxItemInfo { TypeName = "System.Windows.Forms.Timer" }, "timer1", 0, 0, cancellationToken: timeout.Token);
+			Assert.True(added.Accepted, added.Error);
+			var deleted = await client.DeleteElementsAsync(1, new[] { "timer1" }, timeout.Token);
+			Assert.True(deleted.Accepted, deleted.Error);
+			Assert.DoesNotContain(deleted.Components, component => component.Name == "timer1");
+			Assert.DoesNotContain("timer1", DesignerText(await client.FlushAsync(1, timeout.Token)), StringComparison.Ordinal);
+		}
+	}
+
 	[Fact]
 	public async Task ChildHost_EditsATypeValuedPropertyAsTypeof()
 	{

@@ -309,14 +309,17 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 
 		// What the designer wrote compiles.
 		var project = cell == RuntimeCell.MicrosoftWinForms ? "WinFormsSample.csproj" : "LibreWinFormsSample.csproj";
-		using (var build = Process.Start(new ProcessStartInfo("dotnet") {
-			ArgumentList = { "build", FilePath(project), "--no-restore", "--verbosity", "quiet", "-p:UseSharedCompilation=false", "-nodeReuse:false" },
-			UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true
-		})!) {
+		async Task BuildAsync()
+		{
+			using var build = Process.Start(new ProcessStartInfo("dotnet") {
+				ArgumentList = { "build", FilePath(project), "--no-restore", "--verbosity", "quiet", "-p:UseSharedCompilation=false", "-nodeReuse:false" },
+				UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true
+			})!;
 			var output = await build.StandardOutput.ReadToEndAsync();
 			await build.WaitForExitAsync();
 			Assert.True(build.ExitCode == 0, output + saved);
 		}
+		await BuildAsync();
 
 		await app.InvokeAsync("od.close-active-view");
 		Assert.False((await app.InvokeAsync("od.forms-designer.status")).GetProperty("designerLoaded").GetBoolean());
@@ -331,6 +334,8 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 		await EditAsync("dropPanel", "Anchor", "Top, Bottom, Left, Right", "Top, Left");
 		await EditAsync("saveButton", "Enabled", "False", "True");
 		Assert.NotEqual(saved, await SaveAsync());
+		// The design host has loaded the output of the first build. On Windows it must not keep the file from being replaced.
+		await BuildAsync();
 		await EditAsync("saveButton", "Enabled", "True", "False");
 		await EditAsync("dropPanel", "Anchor", "Top, Left", "Top, Bottom, Left, Right");
 		await EditAsync("Form1", "Text", "Changed", title);
