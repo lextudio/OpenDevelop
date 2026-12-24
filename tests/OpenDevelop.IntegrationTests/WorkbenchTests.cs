@@ -73,6 +73,45 @@ public sealed class WorkbenchTests
         Assert.False(position.GetProperty("isFloating").GetBoolean(), "The Error List did not dock again: " + position);
     }
 
+    // The pane of the right side goes with its last pad, so that a floating pad has none to go back to: docking it threw
+    // "Operation is not valid due to the current state of the object". Another floating pad's window is no place for it either.
+    [Fact]
+    public async Task FloatingPad_DocksAgain_WhenItsPaneIsGone()
+    {
+        await _app.EnsureSolutionOpenAsync(_app.SolutionExplorerFixturePath);
+        await _app.InvokeAsync("od.show-pad", "PropertyPad");
+        var pads = await _app.InvokeAsync("od.layout.anchorables");
+        var onTheRight = pads.GetProperty("items").EnumerateArray()
+            .Where(pad => pad.GetProperty("visible").GetBoolean() && !pad.GetProperty("floating").GetBoolean() && pad.GetProperty("side").GetString() == "Right")
+            .Select(pad => pad.GetProperty("ContentId").GetString()!).ToList();
+        Assert.Contains("PropertyPad", onTheRight);
+        // The first floating window would be found first: the pad docks while the Error List floats.
+        var others = onTheRight.Where(id => id != "PropertyPad").Append("ErrorList").ToList();
+        await _app.InvokeAsync("od.show-pad", "ErrorListPad");
+        try
+        {
+            foreach (string id in others.Append("PropertyPad"))
+            {
+                var floated = await _app.InvokeAsync("od.layout.float", id, true);
+                Assert.True(floated.GetProperty("success").GetBoolean() && floated.GetProperty("floating").GetBoolean(), id + " did not float: " + floated);
+            }
+
+            var docked = await _app.InvokeAsync("od.layout.float", "PropertyPad", false);
+            Assert.True(docked.GetProperty("success").GetBoolean() && !docked.GetProperty("floating").GetBoolean(), "The pad did not dock: " + docked);
+            var position = await _app.InvokeAsync("od.layout.pane-position", "PropertyPad");
+            Assert.False(position.GetProperty("isFloating").GetBoolean(), "The pad still floats: " + position);
+            Assert.Equal("Right", position.GetProperty("side").GetString());
+        }
+        finally
+        {
+            foreach (string id in others.Append("PropertyPad"))
+                await _app.InvokeAsync("od.layout.float", id, false);
+        }
+        pads = await _app.InvokeAsync("od.layout.anchorables");
+        Assert.DoesNotContain(pads.GetProperty("items").EnumerateArray(), pad => pad.GetProperty("floating").GetBoolean()
+            && others.Append("PropertyPad").Contains(pad.GetProperty("ContentId").GetString()));
+    }
+
     // The host's JoinableTaskContext (doc/technotes/extensibility-v2-design.md, phase 0): on the real WPF
     // dispatcher, a synchronous JoinableTaskFactory.Run on the UI thread waits for work that goes to the thread
     // pool and back to the UI thread through SD.MainThread.InvokeAsync and SD.FileService.GetFileContentAsync.

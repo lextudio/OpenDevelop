@@ -515,7 +515,17 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
                 // same placement this branch would have chosen anyway.
                 return false;
             }
-            anchorableToShow.AddToLayout(dockingManager, ToShowStrategy(side));
+            // A floating pad that is docked again without a pane to go back to (it was the only one there) comes here from its window:
+            // AddToLayout takes only a pad without a place, and would find the emptied window again.
+            if (anchorableToShow.Parent is ILayoutContainer floatingPane) {
+                floatingPane.RemoveChild(anchorableToShow);
+                layout.CollectGarbage();
+            }
+            var strategy = ToShowStrategy(side);
+            // Nor into the window of another floating pad, which AddToLayout counts as a pane of the right side.
+            if (!layout.Descendents().OfType<LayoutAnchorablePane>().Any(p => !p.IsHostedInFloatingWindow && ToShowStrategy(p.GetSide()) == strategy))
+                strategy |= AnchorableShowStrategy.Most;
+            anchorableToShow.AddToLayout(dockingManager, strategy);
             if (!pane.IsVisible) {
                 // A layout switch is incremental (AvalonDockLayout.LoadLayout, 2026-08-09): panes
                 // not named in the restored layout are re-docked here rather than evicted, so a
@@ -545,6 +555,13 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
         }
         return false;
     }
+
+    static AnchorableShowStrategy ToShowStrategy(AnchorSide side) => side switch {
+        AnchorSide.Left => AnchorableShowStrategy.Left,
+        AnchorSide.Right => AnchorableShowStrategy.Right,
+        AnchorSide.Top => AnchorableShowStrategy.Top,
+        _ => AnchorableShowStrategy.Bottom,
+    };
 
     static AnchorableShowStrategy ToShowStrategy(PreferredDockSide side) => side switch {
         PreferredDockSide.Left => AnchorableShowStrategy.Left,
