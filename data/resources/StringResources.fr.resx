@@ -8224,6 +8224,9 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
   <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
     <value>Cette instance ne permet pas d'installer des add-ins.</value>
   </data>
+  <data name="AddInManager2.BuiltIn" xml:space="preserve">
+    <value>{0} est déjà intégré et ne peut donc pas être installé comme complément séparé.</value>
+  </data>
   <data name="AddInManager2.UnsupportedOperatingSystem" xml:space="preserve">
     <value>{0} ne peut pas être installé ici : il ne prend en charge que {1}, et ceci est {2}.</value>
   </data>

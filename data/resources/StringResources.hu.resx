@@ -5263,6 +5263,9 @@ Az alkalmazás megpróbálja azokat is letölteni és telepíteni. Folytatja?</v
   <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
     <value>Ez a példány nem támogatja kiegészítők telepítését.</value>
   </data>
+  <data name="AddInManager2.BuiltIn" xml:space="preserve">
+    <value>A(z) {0} beépített, ezért nem telepíthető külön bővítményként.</value>
+  </data>
   <data name="AddInManager2.UnsupportedOperatingSystem" xml:space="preserve">
     <value>A(z) {0} nem telepíthető ide: csak a következőt támogatja: {1}, ez pedig {2}.</value>
   </data>

@@ -8081,6 +8081,9 @@ Sie funktionieren nicht mehr, solange dieses AddIn angehalten ist! Möchten Sie 
   <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
     <value>Diese Instanz unterstützt die Installation von AddIns nicht.</value>
   </data>
+  <data name="AddInManager2.BuiltIn" xml:space="preserve">
+    <value>{0} ist bereits integriert und kann daher nicht als separates Add-In installiert werden.</value>
+  </data>
   <data name="AddInManager2.UnsupportedOperatingSystem" xml:space="preserve">
     <value>{0} kann hier nicht installiert werden: Es unterstützt nur {1}, dies ist aber {2}.</value>
   </data>

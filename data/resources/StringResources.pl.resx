@@ -5856,6 +5856,9 @@ Aplikacja spróbuje je również pobrać i zainstalować. Czy chcesz kontynuowa�
   <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
     <value>Ta instancja nie obsługuje instalowania dodatków.</value>
   </data>
+  <data name="AddInManager2.BuiltIn" xml:space="preserve">
+    <value>{0} jest wbudowany, dlatego nie można go zainstalować jako osobnego dodatku.</value>
+  </data>
   <data name="AddInManager2.UnsupportedOperatingSystem" xml:space="preserve">
     <value>Nie można tu zainstalować {0}: obsługuje tylko {1}, a to jest {2}.</value>
   </data>

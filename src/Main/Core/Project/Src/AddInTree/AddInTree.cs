@@ -361,8 +361,15 @@ namespace ICSharpCode.Core
 				if (addIn.Enabled) {
 					foreach (KeyValuePair<string, Version> pair in addIn.Manifest.Identities) {
 						if (dict.ContainsKey(pair.Key)) {
-							MessageService.ShowError("Name '" + pair.Key + "' is used by " +
-							                         "'" + addInDict[pair.Key].FileName + "' and '" + fileName + "'");
+							string message = "Name '" + pair.Key + "' is used by " +
+							                 "'" + addInDict[pair.Key].FileName + "' and '" + fileName + "'";
+							if (addInDict[pair.Key].IsPreinstalled && !addIn.IsPreinstalled) {
+								// An add-in the user installed before it became part of the IDE: the built-in one is used,
+								// and the AddIn manager lists the other as installed twice. Not worth a dialog on every start.
+								LoggingService.Warn(message + "; the built-in one is used.");
+							} else {
+								MessageService.ShowError(message);
+							}
 							addIn.Enabled = false;
 							addIn.Action = AddInAction.InstalledTwice;
 							break;

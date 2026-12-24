@@ -192,6 +192,18 @@ namespace ICSharpCode.AddInManager2.Model
 						}
 					}
 
+					// The add-in tree keeps the built-in add-in and disables a second one with its identity, so installing
+					// one (an older package of an add-in that has become part of the IDE) could never work.
+					if (_sdAddInManagement.AddIns.Any(a => a.Manifest != null && IsAddInPreinstalled(a)
+						&& addIn.Manifest.Identities.Keys.Any(a.Manifest.Identities.ContainsKey)))
+					{
+						SD.Log.WarnFormatted("[AddInManager2] Refusing {0}: '{1}' is built in.", fileName, identity);
+						_events.OnAddInOperationError(
+							new AddInOperationErrorEventArgs(
+								StringParser.Format(SD.ResourceService.GetString("AddInManager2.BuiltIn"), addIn.Name)));
+						return null;
+					}
+
 					// Prevent this AddIn from being uninstalled, if marked for deinstallation
 					foreach (string installedIdentity in addIn.Manifest.Identities.Keys)
 					{

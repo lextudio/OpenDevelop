@@ -6498,6 +6498,9 @@ SharpDevelop 2는 리소스를 다른 방법으로 컴파일합니다: 리소스
   <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
     <value>이 인스턴스에서는 추가 기능 설치를 지원하지 않습니다.</value>
   </data>
+  <data name="AddInManager2.BuiltIn" xml:space="preserve">
+    <value>{0}은(는) 기본 제공되므로 별도의 추가 기능으로 설치할 수 없습니다.</value>
+  </data>
   <data name="AddInManager2.UnsupportedOperatingSystem" xml:space="preserve">
     <value>{0}을(를) 여기에 설치할 수 없습니다. {1}만 지원하며 현재는 {2}입니다.</value>
   </data>

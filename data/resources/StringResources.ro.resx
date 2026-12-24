@@ -4002,6 +4002,9 @@ Aplicația va încerca să le descarce și să le instaleze și pe acestea. Vrei
   <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
     <value>Această instanță nu acceptă instalarea suplimentelor.</value>
   </data>
+  <data name="AddInManager2.BuiltIn" xml:space="preserve">
+    <value>{0} este deja integrat, așa că nu poate fi instalat ca program de completare separat.</value>
+  </data>
   <data name="AddInManager2.UnsupportedOperatingSystem" xml:space="preserve">
     <value>{0} nu poate fi instalat aici: suportă doar {1}, iar acesta este {2}.</value>
   </data>

@@ -12206,6 +12206,9 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
     <value>此实例不支持安装插件。</value>
   </data>
+  <data name="AddInManager2.BuiltIn" xml:space="preserve">
+    <value>{0} 已内置，无法作为单独的插件安装。</value>
+  </data>
   <data name="AddInManager2.UnsupportedOperatingSystem" xml:space="preserve">
     <value>无法在此处安装 {0}：它仅支持 {1}，而当前系统是 {2}。</value>
   </data>

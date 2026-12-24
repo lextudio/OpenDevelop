@@ -6395,6 +6395,9 @@ O aplicativo tentará baixar e instalar esses pacotes também. Deseja continuar?
   <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
     <value>Esta instância não oferece suporte à instalação de AddIns.</value>
   </data>
+  <data name="AddInManager2.BuiltIn" xml:space="preserve">
+    <value>{0} já está integrado, portanto não pode ser instalado como um suplemento separado.</value>
+  </data>
   <data name="AddInManager2.UnsupportedOperatingSystem" xml:space="preserve">
     <value>Não é possível instalar {0} aqui: ele oferece suporte apenas a {1}, e este é {2}.</value>
   </data>

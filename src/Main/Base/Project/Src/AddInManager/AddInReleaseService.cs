@@ -253,6 +253,10 @@ namespace ICSharpCode.AddInManager2.Model
 				stillTrusted = new HashSet<RepositoryReference>(EnsureLoaded());
 			}
 			List<ManagedAddIn> installed = setup.AddInsWithMarkedForInstallation.ToList();
+			// A package is named after its assembly, which is the identity of an OpenDevelop.Extensibility add-in. One named
+			// otherwise is still listed; installing it is refused with the reason (AddInSetup.InstallAddIn).
+			var builtIn = management.AddIns.Where(a => a.Manifest != null && setup.IsAddInPreinstalled(a))
+				.SelectMany(a => a.Manifest.Identities.Keys).ToHashSet(StringComparer.OrdinalIgnoreCase);
 			var entries = new List<AddInCatalogEntry>();
 			foreach (ReleaseListResult result in results) {
 				if (!stillTrusted.Contains(result.Repository))
@@ -271,6 +275,8 @@ namespace ICSharpCode.AddInManager2.Model
 				foreach (var package in packages) {
 					AddInRelease latest = ReleaseVersioning.Latest(package, includePrereleases);
 					string name = latest != null ? latest.DisplayName : package.First().DisplayName;
+					if (builtIn.Contains(name))
+						continue; // an older release still carries it, but it has become part of the IDE since
 					ManagedAddIn managed = installed.FirstOrDefault(m => AddInCatalogEntry.Matches(result.Repository, name, sole, m.InstalledFromRepository, m.InstalledFromPackage));
 					bool hasUpdate = managed != null && ReleaseVersioning.IsNewer(managed.AddIn, latest);
 					entries.Add(new AddInCatalogEntry(result.Repository, name, sole, result, latest, managed, hasUpdate));

@@ -8124,6 +8124,9 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
     <value>Этот экземпляр не поддерживает установку плагинов.</value>
   </data>
+  <data name="AddInManager2.BuiltIn" xml:space="preserve">
+    <value>{0} уже встроен, поэтому его нельзя установить как отдельное дополнение.</value>
+  </data>
   <data name="AddInManager2.UnsupportedOperatingSystem" xml:space="preserve">
     <value>Установить {0} здесь нельзя: он поддерживает только {1}, а здесь {2}.</value>
   </data>

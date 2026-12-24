@@ -101,6 +101,50 @@ public class AddInManagerPreinstalledTests : IDisposable
 		Assert.Contains(filtered.AddInPackages, p => p.Id == "Vendor.User");
 	}
 
+	string NewShippedDirectory() => Path.Combine(FileUtility.ApplicationRootPath, "AddIns-" + Guid.NewGuid().ToString("N"));
+
+	/// <summary>An add-in released on its own may become part of the IDE later, as Chat did after v6.0.0-rc2.</summary>
+	[Fact]
+	public async Task BuiltIn_AnOlderPackageOfIt_IsNeitherOfferedNorInstalled()
+	{
+		var h = new ReleaseHarness(root, "owner/addins");
+		h.Management.UserInstallDirectory = Path.Combine(root, "user");
+		InstallFromFile(h, WriteManifest(NewShippedDirectory(), "Vendor.Sample"));
+		h.Offer("owner/addins", Release("owner/addins", asset: "Vendor.Sample.odaddin"), Release("owner/addins", asset: "Vendor.Other.odaddin"));
+		await h.Service.RefreshAsync(false, CancellationToken.None);
+
+		Assert.Equal("Vendor.Other", Assert.Single(h.Service.GetEntries()).Name);
+
+		string package = Package(root, "Vendor.Sample.odaddin", ("Vendor.Sample.addin", Manifest()), ("Sample.dll", "dll"));
+		Assert.Null(h.Setup.InstallAddIn(package));
+		Assert.Contains("AddInManager2.BuiltIn", Assert.Single(h.Errors));
+		Assert.Empty(h.Management.AddedToTree);
+		Assert.False(Directory.Exists(Path.Combine(h.Management.Temp, "Vendor.Sample")));
+	}
+
+	[Fact]
+	public void BuiltIn_AUsersOlderCopy_IsDisabledWithoutADialog_ButTwoUserCopiesAreReported()
+	{
+		var (service, messages) = FakeMessageService.Create();
+		SD.Services.RemoveService(typeof(IMessageService));
+		SD.Services.AddService(typeof(IMessageService), service);
+		string shipped = WriteManifest(NewShippedDirectory(), "Vendor.Sample", hostRange: null);
+		string user = WriteManifest(Path.Combine(root, "user"), "Vendor.Sample", hostRange: null);
+
+		var tree = new AddInTreeImpl(null);
+		tree.Load(new List<string> { shipped, user }, new List<string>());
+
+		Assert.Empty(messages.Calls);
+		Assert.True(tree.AddIns.Single(a => a.FileName == shipped).Enabled);
+		AddIn second = tree.AddIns.Single(a => a.FileName == user);
+		Assert.False(second.Enabled);
+		Assert.Equal(AddInAction.InstalledTwice, second.Action);
+
+		string another = WriteManifest(Path.Combine(root, "user2"), "Vendor.Sample", hostRange: null);
+		new AddInTreeImpl(null).Load(new List<string> { user, another }, new List<string>());
+		Assert.Single(messages.Calls);
+	}
+
 	AddIn InstallFromFile(ReleaseHarness harness, string manifestFile)
 	{
 		AddIn addIn = harness.Management.Load(manifestFile);
@@ -108,11 +152,11 @@ public class AddInManagerPreinstalledTests : IDisposable
 		return addIn;
 	}
 
-	string WriteManifest(string directory, string identity)
+	string WriteManifest(string directory, string identity, string? hostRange = "5.9")
 	{
 		Directory.CreateDirectory(directory);
 		string file = Path.Combine(directory, identity + ".addin");
-		File.WriteAllText(file, Manifest(identity: identity));
+		File.WriteAllText(file, Manifest(identity: identity, hostRange: hostRange));
 		if (FileUtility.IsBaseDirectory(FileUtility.ApplicationRootPath, file))
 			addedToApplicationRoot.Add(directory);
 		return file;

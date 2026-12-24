@@ -6030,6 +6030,9 @@ A aplicação tentará transferi-los e instalá-los também. Pretende continuar?
   <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
     <value>Esta instância não suporta a instalação de add-ins.</value>
   </data>
+  <data name="AddInManager2.BuiltIn" xml:space="preserve">
+    <value>{0} já está integrado, pelo que não pode ser instalado como suplemento separado.</value>
+  </data>
   <data name="AddInManager2.UnsupportedOperatingSystem" xml:space="preserve">
     <value>Não é possível instalar {0} aqui: só suporta {1} e este é {2}.</value>
   </data>

@@ -6145,6 +6145,9 @@ Programmet försöker även ladda ned och installera dem. Vill du fortsätta?</v
   <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
     <value>Den här instansen stöder inte installation av tillägg.</value>
   </data>
+  <data name="AddInManager2.BuiltIn" xml:space="preserve">
+    <value>{0} är inbyggt och kan därför inte installeras som ett separat tillägg.</value>
+  </data>
   <data name="AddInManager2.UnsupportedOperatingSystem" xml:space="preserve">
     <value>{0} kan inte installeras här: det stöder bara {1}, och det här är {2}.</value>
   </data>

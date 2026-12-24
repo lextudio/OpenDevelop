@@ -7959,6 +7959,9 @@ Ze werken niet meer zolang deze invoegtoepassing is onderbroken! Weet u zeker da
   <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
     <value>Deze instantie ondersteunt het installeren van invoegtoepassingen niet.</value>
   </data>
+  <data name="AddInManager2.BuiltIn" xml:space="preserve">
+    <value>{0} is ingebouwd en kan daarom niet als afzonderlijke invoegtoepassing worden geïnstalleerd.</value>
+  </data>
   <data name="AddInManager2.UnsupportedOperatingSystem" xml:space="preserve">
     <value>{0} kan hier niet worden geïnstalleerd: het ondersteunt alleen {1} en dit is {2}.</value>
   </data>

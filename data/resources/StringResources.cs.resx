@@ -6565,6 +6565,9 @@ Po dobu pozastavení tohoto AddInu přestanou fungovat! Opravdu chcete pokračov
   <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
     <value>Tato instance nepodporuje instalaci doplňků.</value>
   </data>
+  <data name="AddInManager2.BuiltIn" xml:space="preserve">
+    <value>{0} je vestavěný, proto jej nelze nainstalovat jako samostatný doplněk.</value>
+  </data>
   <data name="AddInManager2.UnsupportedOperatingSystem" xml:space="preserve">
     <value>{0} zde nelze nainstalovat: podporuje jen {1}, ale toto je {2}.</value>
   </data>

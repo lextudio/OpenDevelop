@@ -8114,6 +8114,9 @@ Bu eklenti askıdayken çalışmayı durduracaklar! Devam etmek istediğinizden 
   <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
     <value>Bu örnek eklenti yüklemeyi desteklemiyor.</value>
   </data>
+  <data name="AddInManager2.BuiltIn" xml:space="preserve">
+    <value>{0} yerleşik olduğundan ayrı bir eklenti olarak yüklenemez.</value>
+  </data>
   <data name="AddInManager2.UnsupportedOperatingSystem" xml:space="preserve">
     <value>{0} burada yüklenemez: yalnızca {1} işletim sistemini destekliyor, bu bilgisayarda ise {2} var.</value>
   </data>

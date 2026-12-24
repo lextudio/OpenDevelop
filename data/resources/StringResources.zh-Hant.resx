@@ -12211,6 +12211,9 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
     <value>此執行個體不支援安裝增益集。</value>
   </data>
+  <data name="AddInManager2.BuiltIn" xml:space="preserve">
+    <value>{0} 已內建，無法作為個別的增益集安裝。</value>
+  </data>
   <data name="AddInManager2.UnsupportedOperatingSystem" xml:space="preserve">
     <value>無法在此安裝 {0}：它僅支援 {1}，而目前系統是 {2}。</value>
   </data>

@@ -5259,6 +5259,9 @@ SharpDevelop 2 ではリソースのコンパイル方法が異なり、リソ�
   <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
     <value>このインスタンスではアドインのインストールはサポートされていません。</value>
   </data>
+  <data name="AddInManager2.BuiltIn" xml:space="preserve">
+    <value>{0} は組み込み済みのため、個別のアドインとしてインストールすることはできません。</value>
+  </data>
   <data name="AddInManager2.UnsupportedOperatingSystem" xml:space="preserve">
     <value>{0} はここにインストールできません。サポートされるのは {1} のみで、この環境は {2} です。</value>
   </data>

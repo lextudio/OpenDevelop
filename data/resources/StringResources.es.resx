@@ -7993,6 +7993,9 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
     <value>Esta instancia no admite la instalación de complementos.</value>
   </data>
+  <data name="AddInManager2.BuiltIn" xml:space="preserve">
+    <value>{0} ya está integrado, por lo que no se puede instalar como complemento independiente.</value>
+  </data>
   <data name="AddInManager2.UnsupportedOperatingSystem" xml:space="preserve">
     <value>{0} no se puede instalar aquí: solo admite {1}, y este es {2}.</value>
   </data>

@@ -5880,6 +5880,9 @@ Sovellus yrittää ladata ja asentaa myös ne. Haluatko jatkaa?</value>
   <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
     <value>Tämä esiintymä ei tue lisäosien asentamista.</value>
   </data>
+  <data name="AddInManager2.BuiltIn" xml:space="preserve">
+    <value>{0} on sisäänrakennettu, joten sitä ei voi asentaa erillisenä lisäosana.</value>
+  </data>
   <data name="AddInManager2.UnsupportedOperatingSystem" xml:space="preserve">
     <value>Kohdetta {0} ei voi asentaa tänne: se tukee vain järjestelmää {1}, ja tämä on {2}.</value>
   </data>

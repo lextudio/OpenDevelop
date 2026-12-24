@@ -7283,6 +7283,9 @@ Programmet prøver å laste ned og installere dem også. Vil du fortsette?</valu
   <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
     <value>Denne forekomsten støtter ikke installering av tillegg.</value>
   </data>
+  <data name="AddInManager2.BuiltIn" xml:space="preserve">
+    <value>{0} er innebygd og kan derfor ikke installeres som et eget tillegg.</value>
+  </data>
   <data name="AddInManager2.UnsupportedOperatingSystem" xml:space="preserve">
     <value>{0} kan ikke installeres her: det støtter bare {1}, og dette er {2}.</value>
   </data>

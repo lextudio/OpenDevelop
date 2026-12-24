@@ -8247,6 +8247,9 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="AddInManager2.UserAddInsDisabled" xml:space="preserve">
     <value>Questa istanza non supporta l'installazione di AddIn.</value>
   </data>
+  <data name="AddInManager2.BuiltIn" xml:space="preserve">
+    <value>{0} è già integrato, quindi non può essere installato come componente aggiuntivo separato.</value>
+  </data>
   <data name="AddInManager2.UnsupportedOperatingSystem" xml:space="preserve">
     <value>Impossibile installare {0} qui: supporta solo {1}, mentre questo è {2}.</value>
   </data>
