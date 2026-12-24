@@ -217,6 +217,59 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
             Assert.Fail(await _app.DescribeBuildAsync(buildResult));
     }
 
+    // Two lines define twice, a line stores its result, and one prints it.
+    [Theory]
+    [InlineData("F# Interactive", ".fsx", "let twice x =\n    x * 2", "let value = twice 21 // a comment", "printfn \"value is %d\" value", "val twice: x: int -> int")]
+    [InlineData("C# Interactive", ".cs", "int twice(int x)\n    => x * 2;", "var value = twice(21); // a comment", "Console.WriteLine($\"value is {value}\");", ".     => x * 2;")]
+    public async Task InteractiveShell_RunsTheEditorsTextInTheTerminal(string name, string extension, string definition, string use, string print, string answer)
+    {
+        string file = Path.Combine(Path.GetTempPath(), "od-interactive-" + Guid.NewGuid().ToString("N") + extension);
+        File.WriteAllText(file, definition + "\n\n" + use + "\n" + print + "\n");
+        try
+        {
+            Assert.True((await _app.InvokeAsync("od.open-file", file)).GetProperty("opened").GetBoolean());
+
+            // Two lines are one entry, and start the shell.
+            Assert.Equal(definition, (await _app.InvokeAsync("od.editor.select", 0, definition.Length)).GetProperty("selectedText").GetString());
+            await PressAltEnterAsync();
+            await WaitForTerminalAsync(answer);
+            var terminal = (await _app.InvokeAsync("od.terminal.list")).GetProperty("sessions").EnumerateArray().Single(s => s.GetProperty("active").GetBoolean());
+            Assert.Equal(name, terminal.GetProperty("name").GetString());
+
+            // Without a selection the caret's line runs, and the caret goes to the next one.
+            await _app.InvokeAsync("od.file.set-caret-offset", file, definition.Length + 4);
+            await PressAltEnterAsync();
+            await PressAltEnterAsync();
+            await WaitForTerminalAsync("value is 42");
+            Assert.Single((await _app.InvokeAsync("od.terminal.list")).GetProperty("sessions").EnumerateArray(), s => s.GetProperty("name").GetString() == name);
+            await _app.InvokeAsync("od.terminal.kill");
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.close-all-document-views");
+            File.Delete(file);
+        }
+
+        async Task PressAltEnterAsync()
+        {
+            var pressed = await _app.InvokeAsync("od.keybindings.invoke", "Alt+Enter");
+            Assert.True(pressed.GetProperty("executed").GetBoolean(), pressed.ToString());
+        }
+
+        async Task WaitForTerminalAsync(string line)
+        {
+            JsonElement screen = default;
+            for (int i = 0; i < 120; i++)
+            {
+                screen = await _app.InvokeAsync("od.terminal.text");
+                if (screen.ToString().Contains(line.Replace(">", "\\u003E")) || screen.ToString().Contains(line))
+                    return;
+                await Task.Delay(250, TestContext.Current.CancellationToken);
+            }
+            Assert.Fail($"The terminal does not show '{line}': {screen}");
+        }
+    }
+
     [Fact]
     public async Task VBAddIn_IsLoaded()
     {

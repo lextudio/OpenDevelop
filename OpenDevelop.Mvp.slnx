@@ -160,6 +160,7 @@
     <Project Path="src/Samples/AspNetCoreSample/AspNetCoreSample.csproj" />
   </Folder>
   <Folder Name="/src/AddIns/BackendBindings/CSharpBinding/">
+    <Project Path="src/AddIns/BackendBindings/CSharpBinding/Interactive/OpenDevelop.CSharpInteractive.csproj" />
     <Project Path="src/AddIns/BackendBindings/CSharpBinding/Project/CSharpBinding.csproj" />
   </Folder>
   <Folder Name="/src/AddIns/BackendBindings/FSharpBinding/">

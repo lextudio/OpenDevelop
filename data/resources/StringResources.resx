@@ -10635,6 +10635,9 @@ Every translation is marked to be checked by you.</value>
   <data name="Edit.Format.SurroundWith" xml:space="preserve">
     <value>Surround with</value>
   </data>
+  <data name="Edit.SendToCSharpInteractive" xml:space="preserve">
+    <value>Send To C# Interactive</value>
+  </data>
   <data name="Edit.SendToFSharpInteractive" xml:space="preserve">
     <value>Send To F# Interactive</value>
   </data>

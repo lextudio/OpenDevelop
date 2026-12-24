@@ -10111,6 +10111,9 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="Edit.Format.SurroundWith" xml:space="preserve">
     <value>囲む</value>
   </data>
+  <data name="Edit.SendToCSharpInteractive" xml:space="preserve">
+    <value>C# Interactive に送信</value>
+  </data>
   <data name="Edit.SendToFSharpInteractive" xml:space="preserve">
     <value>F# Interactive に送信</value>
   </data>

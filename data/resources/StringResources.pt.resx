@@ -10101,6 +10101,9 @@ Prima Esc para cancelar esta operação.</value>
   <data name="Edit.Format.SurroundWith" xml:space="preserve">
     <value>Envolver com</value>
   </data>
+  <data name="Edit.SendToCSharpInteractive" xml:space="preserve">
+    <value>Enviar para o C# Interactive</value>
+  </data>
   <data name="Edit.SendToFSharpInteractive" xml:space="preserve">
     <value>Enviar para o F# Interactive</value>
   </data>

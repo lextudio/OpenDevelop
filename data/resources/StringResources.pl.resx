@@ -10106,6 +10106,9 @@ Naciśnij Esc, aby anulować tę operację.</value>
   <data name="Edit.Format.SurroundWith" xml:space="preserve">
     <value>Otocz za pomocą</value>
   </data>
+  <data name="Edit.SendToCSharpInteractive" xml:space="preserve">
+    <value>Wyślij do C# Interactive</value>
+  </data>
   <data name="Edit.SendToFSharpInteractive" xml:space="preserve">
     <value>Wyślij do F# Interactive</value>
   </data>

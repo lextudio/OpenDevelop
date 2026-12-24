@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- C# Interactive: a console program in the Terminal pad, run by the dotnet of the SDK selected in Options, so it targets the oldest
+       .NET that the IDE supports there and rolls forward. Roslyn itself comes from the IDE's folder (see Program), only the small
+       scripting assembly is shipped with it. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <UseAppHost>false</UseAppHost>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- It would name Roslyn's assemblies, and dotnet refuses to start a program without them. -->
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <GenerateRuntimeConfigDevFile>false</GenerateRuntimeConfigDevFile>
+    <SatelliteResourceLanguages>none</SatelliteResourceLanguages>
+    <OutputPath>..\..\..\..\..\AddIns\BackendBindings\CSharpBinding\Interactive\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Scripting" />
+  </ItemGroup>
+  <Target Name="LeaveRoslynToTheIde" AfterTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)" Condition="'%(Filename)' != 'Microsoft.CodeAnalysis.CSharp.Scripting'" />
+    </ItemGroup>
+  </Target>
+</Project>

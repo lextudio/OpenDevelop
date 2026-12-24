@@ -10114,6 +10114,9 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="Edit.Format.SurroundWith" xml:space="preserve">
     <value>Racchiudi con</value>
   </data>
+  <data name="Edit.SendToCSharpInteractive" xml:space="preserve">
+    <value>Invia a C# Interactive</value>
+  </data>
   <data name="Edit.SendToFSharpInteractive" xml:space="preserve">
     <value>Invia a F# Interactive</value>
   </data>

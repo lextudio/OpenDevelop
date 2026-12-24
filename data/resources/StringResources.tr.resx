@@ -10106,6 +10106,9 @@ Bu işlemi iptal etmek için Esc'ye basın.</value>
   <data name="Edit.Format.SurroundWith" xml:space="preserve">
     <value>Çevrele</value>
   </data>
+  <data name="Edit.SendToCSharpInteractive" xml:space="preserve">
+    <value>C# Interactive'e Gönder</value>
+  </data>
   <data name="Edit.SendToFSharpInteractive" xml:space="preserve">
     <value>F# Interactive'e Gönder</value>
   </data>

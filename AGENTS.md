@@ -533,6 +533,7 @@ execute inside *another process's* runtime graph, or where it is a compatibility
 |---|---|---|
 | `WpfHotReload.Agent` + `.Microsoft` (`WpfHotReload.Agent.Shared.props`) | `net10.0-windows` | injected into the debuggee |
 | `src/Main/Designer/Designer.Remote` + `Designer.Server` | `net10.0;net11.0` | shipped as `DesignerProtocol/<tfm>` for out-of-tree design hosts that run at the designed app's CLR (the WinUI designer's Microsoft host in `../opendevelop-addins`); net11 serves the IDE's own hosts |
+| `OpenDevelop.CSharpInteractive` (C# Binding) | `net10.0`, rolls forward | run by the SDK selected in Options, which may be 10 |
 | `tests/fixtures/**` | net10 | compatibility fixtures; `tests/fixtures/Directory.Build.props` lets them run on .NET 11 when .NET 10 is missing |
 
 These are current targets, not stale output: never upgrade or delete their `bin`/`obj`.

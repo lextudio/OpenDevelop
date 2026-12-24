@@ -10106,6 +10106,9 @@ Peruuta toiminto painamalla Esc.</value>
   <data name="Edit.Format.SurroundWith" xml:space="preserve">
     <value>Ympäröi</value>
   </data>
+  <data name="Edit.SendToCSharpInteractive" xml:space="preserve">
+    <value>Lähetä C# Interactiveen</value>
+  </data>
   <data name="Edit.SendToFSharpInteractive" xml:space="preserve">
     <value>Lähetä F# Interactiveen</value>
   </data>

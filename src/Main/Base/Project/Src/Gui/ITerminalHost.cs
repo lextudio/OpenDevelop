@@ -50,4 +50,6 @@ public sealed class TerminalLaunchRequest
 	public IReadOnlyDictionary<string, string> Environment { get; init; } = new Dictionary<string, string>();
 	/// <summary>Starts the program instead of the registered starter: for one that something else runs, such as a debug adapter.</summary>
 	public ITerminalProcessStarter Starter { get; init; }
+	/// <summary>False leaves the keyboard focus where it is.</summary>
+	public bool Activate { get; init; } = true;
 }

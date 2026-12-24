@@ -16,7 +16,11 @@
 /SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionNode OpenFolder
 /SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionItemNode OpenFolder
 /SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Open OpenFolder
-/SharpDevelop/Workbench/Pads FSharpBinding.FSharpInteractive
+/SharpDevelop/Workbench/MainMenu/View CSharpBinding.ShowCSharpInteractiveCommand
+/SharpDevelop/Workbench/MainMenu/Edit CSharpBinding.SendToCSharpInteractiveCommand
+/SharpDevelop/ViewContent/AvalonEdit/ContextMenu CSharpBinding.SendToCSharpInteractiveCommand
+/SharpDevelop/Workbench/MainMenu/View FSharpBinding.ShowFSharpInteractiveCommand
+/SharpDevelop/Workbench/MainMenu/Edit FSharpBinding.SendToFSharpInteractiveCommand
 /SharpDevelop/ViewContent/AvalonEdit/ContextMenu FSharpBinding.SendToFSharpInteractiveCommand
 /SharpDevelop/Workbench/Pads ICSharpCode.PackageManagement.Scripting.PackageManagementConsolePad
 

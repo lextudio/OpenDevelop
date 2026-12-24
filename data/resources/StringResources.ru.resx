@@ -10101,6 +10101,9 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="Edit.Format.SurroundWith" xml:space="preserve">
     <value>Обрамить конструкцией</value>
   </data>
+  <data name="Edit.SendToCSharpInteractive" xml:space="preserve">
+    <value>Отправить в C# Interactive</value>
+  </data>
   <data name="Edit.SendToFSharpInteractive" xml:space="preserve">
     <value>Отправить в F# Interactive</value>
   </data>

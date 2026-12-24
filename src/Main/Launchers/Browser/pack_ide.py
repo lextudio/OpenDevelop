@@ -28,6 +28,7 @@ HOST = "AddIns/DisplayBindings/WpfDesign/Host"
 LEFT_OUT = [
     # They run other programs.
     "AddIns/Misc/AndroidSdkManager", "AddIns/Misc/Chat", "AddIns/Misc/DeviceManager", "AddIns/VersionControl", "bin/Tools",
+    "AddIns/BackendBindings/CSharpBinding/Interactive",
     # Their designers' hosts do not run in a page: forms open as text.
     "AddIns/BackendBindings/BlueprintBinding", "AddIns/DisplayBindings/FormsDesigner",
     # The page has its own.

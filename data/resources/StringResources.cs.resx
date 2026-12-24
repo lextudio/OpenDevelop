@@ -10092,6 +10092,9 @@ Esc tuto operaci zrušíte.</value>
   <data name="Edit.Format.SurroundWith" xml:space="preserve">
     <value>Obklopit pomocí</value>
   </data>
+  <data name="Edit.SendToCSharpInteractive" xml:space="preserve">
+    <value>Odeslat do C# Interactive</value>
+  </data>
   <data name="Edit.SendToFSharpInteractive" xml:space="preserve">
     <value>Odeslat do F# Interactive</value>
   </data>

@@ -1,41 +1,67 @@
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
-using ICSharpCode.SharpDevelop.Extensibility;
+using ICSharpCode.SharpDevelop.Gui;
 using OpenDevelop.Extensibility;
-using OpenDevelop.Extensibility.ToolWindows;
+using OpenDevelop.Extensibility.Commands;
 
 namespace FSharpBinding
 {
-	/// <summary>The F# Interactive console.</summary>
-	[Contribution]
-	public sealed class FSharpInteractive : ToolWindow
+	/// <summary>F# Interactive: <c>dotnet fsi</c> in the Terminal pad.</summary>
+	public sealed class FSharpInteractive : InteractiveShell
 	{
-		public override ToolWindowConfiguration ToolWindowConfiguration => new("F# Interactive") {
-			Placement = ToolWindowPlacement.Bottom,
-			Icon = "F#.ProjectIcon",
-			AllowAutoCreation = false,
-		};
+		public static FSharpInteractive Instance { get; } = new();
 
-		public override Task<RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
-			=> WpfControlWrapper.CreateAsync(() => FSharpInteractiveViewModel.Instance.Control, cancellationToken);
+		public override string Name => "F# Interactive";
+
+		protected override IReadOnlyList<string> Arguments => ["fsi"];
+
+		/// <summary>It runs what it has when a line ends with ";;".</summary>
+		protected override string ToEntry(string code)
+		{
+			string lastLine = code[(code.LastIndexOf('\n') + 1)..];
+			if (!code.EndsWith(";;"))
+				code += lastLine.Contains("//") ? "\n;;" : ";;";
+			return code.Replace('\n', '\r');
+		}
 	}
 
-	public static class SentToFSharpInteractive
+	/// <summary>View &gt; F# Interactive.</summary>
+	[Contribution]
+	public sealed class ShowFSharpInteractiveCommand : Command
 	{
-		/// <summary>Runs <paramref name="view"/>'s selection, or its caret's line, in F# Interactive (main thread).</summary>
-		public static void Send(OpenDevelop.Extensibility.Editor.TextViewSnapshot view)
-		{
-			FSharpInteractiveViewModel fsharpInteractive = FSharpInteractiveViewModel.Instance;
-			if (fsharpInteractive.foundCompiler && view != null) {
-				string text = view.Selection.IsEmpty
-					? view.Document.GetLineFromPosition(view.CaretOffset).Text
-					: view.Selection.GetText(view.Document);
-				fsharpInteractive.fsiProcess.StandardInput.WriteLine(text);
-				fsharpInteractive.fsiProcess.StandardInput.WriteLine(";;");
-			}
-		}
+		public override CommandConfiguration CommandConfiguration => new("F# Interactive") {
+			Placements = [CommandPlacement.KnownPlacements.ViewMenu],
+			InsertBefore = "ViewItemsSeparator",
+			Icon = "F#.ProjectIcon",
+			Order = 20,
+			Shortcut = new CommandShortcut(ModifierKey.Control | ModifierKey.Alt, "F"),
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> SD.MainThread.InvokeAsync(() => FSharpInteractive.Instance.ShowAsync().FireAndForget());
+	}
+
+	/// <summary>Runs the selection, or the caret's line, of an F# file in F# Interactive.</summary>
+	[Contribution]
+	public sealed class SendToFSharpInteractiveCommand : Command
+	{
+		static readonly ActivationConstraint FSharpFile = ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveEditorFileName, @"(?i)\.(fs|fsi|fsx)$");
+
+		public override CommandConfiguration CommandConfiguration => new("${res:Edit.SendToFSharpInteractive}") {
+			Placements = [CommandPlacement.KnownPlacements.EditMenu, CommandPlacement.KnownPlacements.EditorContextMenu],
+			Shortcut = new CommandShortcut(ModifierKey.Alt, "Enter"),
+			VisibleWhen = FSharpFile,
+			EnabledWhen = FSharpFile,
+		};
+
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> SD.MainThread.InvokeAsync(() => {
+				if (SD.GetActiveViewContentService<ITextEditor>() is { } editor)
+					FSharpInteractive.Instance.ExecuteAsync(editor).FireAndForget();
+			});
 	}
 }

@@ -10108,6 +10108,9 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   <data name="Edit.Format.SurroundWith" xml:space="preserve">
     <value>Rodear con</value>
   </data>
+  <data name="Edit.SendToCSharpInteractive" xml:space="preserve">
+    <value>Enviar a C# Interactive</value>
+  </data>
   <data name="Edit.SendToFSharpInteractive" xml:space="preserve">
     <value>Enviar a F# Interactive</value>
   </data>

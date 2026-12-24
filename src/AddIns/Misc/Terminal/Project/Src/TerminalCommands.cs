@@ -258,9 +258,9 @@ namespace OpenDevelop.Terminal
 				throw new ArgumentException("A terminal launch request requires an executable.", nameof(request));
 			await TerminalWorkspace.ShowAsync();
 			TerminalPaneModel pad = TerminalPaneModel.Instance;
-			if (!string.IsNullOrWhiteSpace(request.SessionKey) && pad.ActivateSession(request.SessionKey))
+			if (!string.IsNullOrWhiteSpace(request.SessionKey) && pad.ActivateSession(request.SessionKey, request.Activate))
 				return;
-			await pad.NewSessionAsync(request.Executable, request.WorkingDirectory, request.Arguments, request.Environment, request.Title, request.SessionKey, request.Starter);
+			await pad.NewSessionAsync(request.Executable, request.WorkingDirectory, request.Arguments, request.Environment, request.Title, request.SessionKey, request.Starter, request.Activate);
 		}
 
 		public bool SendText(string sessionKey, string text) => TerminalPaneModel.Current?.SendToSession(sessionKey, text) == true;

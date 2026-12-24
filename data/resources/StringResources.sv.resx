@@ -10108,6 +10108,9 @@ Tryck på Esc för att avbryta åtgärden.</value>
   <data name="Edit.Format.SurroundWith" xml:space="preserve">
     <value>Omge med</value>
   </data>
+  <data name="Edit.SendToCSharpInteractive" xml:space="preserve">
+    <value>Skicka till C# Interactive</value>
+  </data>
   <data name="Edit.SendToFSharpInteractive" xml:space="preserve">
     <value>Skicka till F# Interactive</value>
   </data>

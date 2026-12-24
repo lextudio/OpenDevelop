@@ -10104,6 +10104,9 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="Edit.Format.SurroundWith" xml:space="preserve">
     <value>다음으로 감싸기</value>
   </data>
+  <data name="Edit.SendToCSharpInteractive" xml:space="preserve">
+    <value>C# Interactive로 보내기</value>
+  </data>
   <data name="Edit.SendToFSharpInteractive" xml:space="preserve">
     <value>F# Interactive로 보내기</value>
   </data>

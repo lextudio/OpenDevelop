@@ -10100,6 +10100,9 @@ Trykk Esc for å avbryte denne operasjonen.</value>
   <data name="Edit.Format.SurroundWith" xml:space="preserve">
     <value>Omslutt med</value>
   </data>
+  <data name="Edit.SendToCSharpInteractive" xml:space="preserve">
+    <value>Send til C# Interactive</value>
+  </data>
   <data name="Edit.SendToFSharpInteractive" xml:space="preserve">
     <value>Send til F# Interactive</value>
   </data>

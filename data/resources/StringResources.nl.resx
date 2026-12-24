@@ -10104,6 +10104,9 @@ Druk op Esc om deze bewerking te annuleren.</value>
   <data name="Edit.Format.SurroundWith" xml:space="preserve">
     <value>Omgeven met</value>
   </data>
+  <data name="Edit.SendToCSharpInteractive" xml:space="preserve">
+    <value>Verzenden naar C# Interactive</value>
+  </data>
   <data name="Edit.SendToFSharpInteractive" xml:space="preserve">
     <value>Verzenden naar F# Interactive</value>
   </data>

@@ -10115,6 +10115,9 @@ Drücken Sie Esc, um den Vorgang abzubrechen.</value>
   <data name="Edit.Format.SurroundWith" xml:space="preserve">
     <value>Umgeben mit</value>
   </data>
+  <data name="Edit.SendToCSharpInteractive" xml:space="preserve">
+    <value>An C# Interactive senden</value>
+  </data>
   <data name="Edit.SendToFSharpInteractive" xml:space="preserve">
     <value>An F# Interactive senden</value>
   </data>

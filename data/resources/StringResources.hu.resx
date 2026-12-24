@@ -10105,6 +10105,9 @@ Az Esc megnyomásával megszakítja a műveletet.</value>
   <data name="Edit.Format.SurroundWith" xml:space="preserve">
     <value>Körbevétel</value>
   </data>
+  <data name="Edit.SendToCSharpInteractive" xml:space="preserve">
+    <value>Küldés az C# Interactive-nak</value>
+  </data>
   <data name="Edit.SendToFSharpInteractive" xml:space="preserve">
     <value>Küldés az F# Interactive-nak</value>
   </data>

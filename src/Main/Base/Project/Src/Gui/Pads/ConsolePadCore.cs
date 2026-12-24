@@ -31,7 +31,7 @@ namespace ICSharpCode.SharpDevelop.Gui
 	/// <summary>
 	/// Host-neutral console surface the <c>/SharpDevelop/Pads/CommonConsole/ToolBar</c> commands
 	/// operate on (doc/technotes/ilspy.md "Legacy Pad migration", 2026-08-09): implemented both by
-	/// the legacy <see cref="AbstractConsolePad"/> (FSharpInteractive) and by the migrated
+	/// the legacy <see cref="AbstractConsolePad"/> and by the migrated
 	/// <c>ConsolePadViewModel</c> (Debugger.AddIn), so a command can drive whichever object hosts
 	/// the toolbar without referencing a concrete pad type.
 	/// </summary>

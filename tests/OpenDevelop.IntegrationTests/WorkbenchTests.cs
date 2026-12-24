@@ -803,7 +803,6 @@ public sealed class WorkbenchTests
             ("ICSharpCode.UnitTesting.UnitTestsPad", "UnitTestsPadView"),
             ("ICSharpCode.XmlEditor.XPathQueryPad", "XPathQueryPadContent"),
             ("ICSharpCode.WpfDesign.AddIn.ThumbnailViewPad", "TextBlock"),
-            ("FSharpBinding.FSharpInteractive", "Grid"),
         })
         {
             var shown = await _app.InvokeAsync("od.show-pad", pad);

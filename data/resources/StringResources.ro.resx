@@ -10326,6 +10326,9 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
   <data name="Edit.Format.SurroundWith" xml:space="preserve">
     <value>Înconjoară cu</value>
   </data>
+  <data name="Edit.SendToCSharpInteractive" xml:space="preserve">
+    <value>Trimite către C# Interactive</value>
+  </data>
   <data name="Edit.SendToFSharpInteractive" xml:space="preserve">
     <value>Trimite către F# Interactive</value>
   </data>

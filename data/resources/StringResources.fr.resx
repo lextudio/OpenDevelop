@@ -10091,6 +10091,9 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
   <data name="Edit.Format.SurroundWith" xml:space="preserve">
     <value>Entourer de</value>
   </data>
+  <data name="Edit.SendToCSharpInteractive" xml:space="preserve">
+    <value>Envoyer à C# Interactive</value>
+  </data>
   <data name="Edit.SendToFSharpInteractive" xml:space="preserve">
     <value>Envoyer à F# Interactive</value>
   </data>
