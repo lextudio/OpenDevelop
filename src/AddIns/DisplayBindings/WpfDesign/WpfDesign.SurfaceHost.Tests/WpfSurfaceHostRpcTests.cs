@@ -2661,6 +2661,80 @@ public sealed class WpfSurfaceHostRpcTests
 		Assert.Equal(xaml, Assert.Single((await client.FlushAsync(1, timeout.Token)).Files).Text);
 	}
 
+	const string DesignTimeRoot = """<StackPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="clr-namespace:System;assembly=mscorlib" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d" Width="400" Height="300">""";
+
+	/// <summary>What Microsoft documents as "XAML design-time data": the designer shows the d: value, the file keeps both.</summary>
+	[Theory]
+	[InlineData("<TextBlock x:Name='target' HorizontalAlignment='Left' Text='{Binding Name}' d:Text='Sample text'/>")]
+	[InlineData("<TextBlock x:Name='target' HorizontalAlignment='Left' Text='A real text that is much longer' d:Text='Sample text'/>")]
+	[InlineData("<TextBlock x:Name='target' HorizontalAlignment='Left' d:Text='Sample text' Text='A real text that is much longer'/>")]
+	[InlineData("<TextBlock x:Name='target' HorizontalAlignment='Left' d:Text='Sample text'/>")]
+	[InlineData("<TextBlock x:Name='target' HorizontalAlignment='Left' Text='Sample text' Visibility='Collapsed' d:Visibility='Visible'/>")]
+	[InlineData("<TextBlock x:Name='target' HorizontalAlignment='Left' Text='Sample text' d:NoSuchProperty='1' d:DesignStyle='x' d:Loaded='OnLoaded'/>")]
+	[InlineData("<ItemsControl x:Name='target' HorizontalAlignment='Left' ItemsSource='{Binding Items}'><d:ItemsControl.ItemsSource><x:Array Type='{x:Type s:String}'><s:String>Sample text</s:String></x:Array></d:ItemsControl.ItemsSource></ItemsControl>")]
+	[InlineData("<ItemsControl x:Name='target' HorizontalAlignment='Left'><d:ItemsControl.ItemsSource><x:Array Type='{x:Type s:String}'><s:String>x</s:String></x:Array></d:ItemsControl.ItemsSource><ItemsControl.ItemTemplate><DataTemplate><TextBlock Text='{Binding Name}' d:Text='Sample text' d:DataContext='{d:DesignInstance}'/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>")]
+	[InlineData("<d:TextBlock x:Name='target' HorizontalAlignment='Left' Text='Sample text'/>")]
+	public async Task DesignTimeValue_IsShownAndKept(string element)
+	{
+		var xaml = DesignTimeRoot + ("<TextBlock x:Name='reference' HorizontalAlignment='Left' Text='Sample text'/>" + element + "<Button x:Name='after' Content='x'/></StackPanel>").Replace('\'', '"');
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await WpfSurfaceHostClient.StartAsync(HostDll(), timeout.Token);
+		var opened = await client.OpenAsync(Snapshot(1, xaml), timeout.Token);
+		Assert.True(opened.Accepted, opened.Error);
+		Assert.Empty(opened.Diagnostics);
+		void AssertShown(DesignerSessionState state)
+		{
+			var reference = FindByName(state.Tree!, "reference")!;
+			var target = FindByName(state.Tree!, "target")!;
+			Assert.True(reference.Width > 20);
+			Assert.Equal((reference.Width, reference.Height), (target.Width, target.Height));
+			Assert.NotNull(FindByName(state.Tree!, "after"));
+		}
+		AssertShown(opened);
+		Assert.Equal(xaml, Assert.Single((await client.FlushAsync(1, timeout.Token)).Files).Text);
+
+		// An edit of something else leaves the design-time value where it is.
+		var edited = await client.SetPropertyAsync(1, FindByName(opened.Tree!, "target")!.Id, "Tag", "edited", timeout.Token);
+		Assert.True(edited.Accepted, edited.Error);
+		AssertShown(edited);
+		var text = Assert.Single((await client.FlushAsync(edited.Version, timeout.Token)).Files).Text;
+		Assert.Equal(xaml, text.Replace(" Tag=\"edited\"", ""));
+	}
+
+	[Theory]
+	[InlineData("Text=\"Real\" d:Text=\"Sample\"", "Real", "Text=\"Edited\" d:Text=\"Sample\"", "d:Text=\"Sample\"")]
+	[InlineData("d:Text=\"Sample\" Text=\"Real\"", "Real", "d:Text=\"Sample\" Text=\"Edited\"", "d:Text=\"Sample\"")]
+	[InlineData("d:Text=\"Sample\"", "", "d:Text=\"Sample\" Text=\"Edited\"", "d:Text=\"Sample\"")]
+	[InlineData("Text=\"{Binding Name}\" d:Text=\"Sample\"", null, "Text=\"Edited\" d:Text=\"Sample\"", "d:Text=\"Sample\"")]
+	public async Task DesignTimeValue_SurvivesAnEditOfTheRealOne(string attributes, string? shownInPad, string afterEdit, string afterReset)
+	{
+		string Xaml(string values) => DesignTimeRoot + "<TextBlock x:Name=\"reference\" HorizontalAlignment=\"Left\" Text=\"Sample\"/><TextBlock x:Name=\"target\" HorizontalAlignment=\"Left\" " + values + "/></StackPanel>";
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await WpfSurfaceHostClient.StartAsync(HostDll(), timeout.Token);
+		var opened = await client.OpenAsync(Snapshot(1, Xaml(attributes)), timeout.Token);
+		Assert.True(opened.Accepted, opened.Error);
+		Assert.Empty(opened.Diagnostics);
+		var id = FindByName(opened.Tree!, "target")!.Id;
+		string TextInPad(DesignerSessionState state) => FindByName(state.Tree!, "target")!.Properties.Single(property => property.Name == "Text").Value;
+		void AssertSampleShown(DesignerSessionState state) =>
+			Assert.Equal(FindByName(state.Tree!, "reference")!.Width, FindByName(state.Tree!, "target")!.Width);
+		if (shownInPad != null)
+			Assert.Equal(shownInPad, TextInPad(opened));
+		AssertSampleShown(opened);
+
+		var edited = await client.SetPropertyAsync(1, id, "Text", "Edited", timeout.Token);
+		Assert.True(edited.Accepted, edited.Error);
+		Assert.Equal("Edited", TextInPad(edited));
+		AssertSampleShown(edited);
+		Assert.Equal(Xaml(afterEdit), Assert.Single((await client.FlushAsync(edited.Version, timeout.Token)).Files).Text);
+
+		var reset = await client.ResetPropertyAsync(edited.Version, id, "Text", timeout.Token);
+		Assert.True(reset.Accepted, reset.Error);
+		Assert.Equal("", TextInPad(reset));
+		AssertSampleShown(reset);
+		Assert.Equal(Xaml(afterReset), Assert.Single((await client.FlushAsync(reset.Version, timeout.Token)).Files).Text);
+	}
+
 	[Fact]
 	public async Task ReferencedAssemblyControlType_IsResolvedOnlyInTheChild()
 	{

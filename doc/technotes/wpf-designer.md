@@ -2608,3 +2608,11 @@ are committed together, on Enter or when the focus leaves them, because each com
 same reason the unfolded rows are remembered by property name. `GridLength` has no such editor: the rows and columns of a
 `Grid` are not selectable elements, their sizes are edited on the canvas. The grid creates editors only for rows in view
 in a visible pad, so a test shows the pad and filters for the row first.
+
+## December 2026: design-time values (`d:Text`, `<d:Button>`)
+
+`d:` before a property or control shows it in the designer only, as Visual Studio documents under "XAML design-time data".
+The engine (`externals/WpfDesigner`, `XamlProperty.CoverRunTimeValue`) puts the `d:` value on the instance last, over the
+run-time value; the model, the Properties pad and the file keep the run-time value, and an edit of it leaves the `d:` one alone.
+In templates, which System.Xaml builds, `TemplateHelper.ApplyDesignTimeValues` rewrites the copy of the XML. Unknown `d:` names are
+ignored. Not shown: a `d:` value of a collection property (`<d:ListBox.Items>`); it stays in the file.
