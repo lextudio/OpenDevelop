@@ -177,6 +177,19 @@ const tests = {
 		await browser.call('Target.closeTarget', { targetId: link.targetId });
 	},
 
+	async 'says that a form opens as text'() {
+		await start();
+		const folder = '/ide/samples/Menu/', message = async () => (await browser.action('od.status-bar.message')).message ?? '';
+		await browser.evaluate(`(files => { for (const name in files) getDotnetRuntime(0).Module.FS.writeFile(${JSON.stringify(folder)} + name, files[name]); })(${JSON.stringify({
+			'Form1.cs': 'partial class Form1 { }', 'Form1.Designer.cs': 'partial class Form1 { void InitializeComponent() { } }',
+			'First.cs': 'partial class First { }', 'First.Designer.cs': 'partial class First { }', // As a migration of Entity Framework.
+		})})`);
+		await openProgram(folder + 'First.cs');
+		expect((await message()).includes('designer'), false);
+		await openProgram(folder + 'Form1.cs');
+		await until('the sentence', async () => (await message()).includes('Form1.cs is open as text'), 10);
+	},
+
 	async 'keeps a saved file after a reload'() {
 		await start();
 		await changeQuestion();

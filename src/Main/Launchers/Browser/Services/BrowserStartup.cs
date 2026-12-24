@@ -35,6 +35,7 @@ public static partial class BrowserStartup
 				startup.StartCore();
 				log("core started");
 				startup.ShowWorkbench();
+				FormsNotice.Connect();
 				TestActions.ConnectIfWanted();
 				log("workbench shown");
 			} catch (Exception e) {
