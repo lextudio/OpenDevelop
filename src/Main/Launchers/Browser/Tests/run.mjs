@@ -160,6 +160,15 @@ const tests = {
 		await until('the debugger ends', async () => !(await browser.action('od.debug.service-info')).isDebugging);
 	},
 
+	async 'opens a link in a new tab'() {
+		await start();
+		const links = async () => (await browser.call('Target.getTargets')).targetInfos.filter(target => target.type === 'page' && target.url.startsWith('https:'));
+		expect((await links()).length, 0);
+		await browser.press('Alt+F1'); // Help > Help Topics.
+		const [link] = await until('the new tab', async () => { const found = await links(); return found.length && found; }, 20);
+		await browser.call('Target.closeTarget', { targetId: link.targetId });
+	},
+
 	async 'keeps a saved file after a reload'() {
 		await start();
 		await changeQuestion();

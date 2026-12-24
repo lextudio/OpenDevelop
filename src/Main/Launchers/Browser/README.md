@@ -63,6 +63,7 @@ assemblies of the last desktop build: `dotnet build Services/Services.csproj -c 
 | `IProgramProcessStarter` | `dotnet` and what it built, in workers: builds, the debug adapter, the user's programs. Anything else is "not found" |
 | `ITerminalProcessStarter` | a small command line (`help` lists its commands) and the terminals of programs |
 | `IDesignerHostStarter` | only the C# service; the designers' hosts do not run in a page |
+| `ISystemOpener` | links in a new tab. Nothing outside the page can show its files and folders: a sentence says so |
 | `IExtensionProcessStarter` | extensions in the page itself, over streams in memory |
 | `IFileWatcherSource` | changes in folders of the computer that the user opened, reported by the page |
 

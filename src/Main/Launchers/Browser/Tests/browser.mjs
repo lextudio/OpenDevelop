@@ -12,7 +12,7 @@ const usualPlaces = [
 	'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
 ];
 
-const keyCodes = { Backspace: 8, Tab: 9, Enter: 13, Pause: 19, Escape: 27, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, F5: 116, F10: 121 };
+const keyCodes = { Backspace: 8, Tab: 9, Enter: 13, Pause: 19, Escape: 27, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, F1: 112, F5: 116, F10: 121 };
 const modifiers = { Alt: 1, Ctrl: 2, Meta: 4, Shift: 8 };
 
 export const sleep = milliseconds => new Promise(done => setTimeout(done, milliseconds));
