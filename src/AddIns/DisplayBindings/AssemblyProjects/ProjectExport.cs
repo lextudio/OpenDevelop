@@ -6,8 +6,12 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using ICSharpCode.Decompiler;
+using ICSharpCode.Decompiler.CSharp;
 using ICSharpCode.Decompiler.CSharp.ProjectDecompiler;
+using ICSharpCode.Decompiler.CSharp.Syntax;
+using ICSharpCode.Decompiler.CSharp.Transforms;
 using ICSharpCode.Decompiler.Metadata;
+using ICSharpCode.Decompiler.TypeSystem;
 
 namespace OpenDevelop.AssemblyProjects
 {
@@ -35,10 +39,10 @@ namespace OpenDevelop.AssemblyProjects
 			=> Path.Combine(parentFolder, WholeProjectDecompiler.CleanUpDirectoryName(assemblyName), WholeProjectDecompiler.CleanUpFileName(assemblyName, ".csproj"));
 
 		/// <summary>
-		/// Writes the project. It never writes into a folder with something in it, or through a link: throws a <see cref="FolderNotEmptyException"/> or another <see cref="IOException"/> then. When it
+		/// Writes the project, with the <paramref name="header"/> in every C# file and the project file. It never writes into a folder with something in it, or through a link: throws a <see cref="FolderNotEmptyException"/> or another <see cref="IOException"/> then. When it
 		/// is canceled or fails, what it has written is removed.
 		/// </summary>
-		public static Task<Result> SaveAsync(string assemblyFile, string parentFolder, DecompilerSettings settings, IProgress<DecompilationProgress>? progress, CancellationToken cancellationToken) => Task.Run(() => {
+		public static Task<Result> SaveAsync(string assemblyFile, string parentFolder, DecompilerSettings settings, IReadOnlyList<string> header, IProgress<DecompilationProgress>? progress, CancellationToken cancellationToken) => Task.Run(() => {
 			using var module = ModuleFile.Open(assemblyFile);
 			string projectFile = ProjectFileFor(Path.GetFullPath(parentFolder), module.Name);
 			string folder = Path.GetDirectoryName(projectFile)!;
@@ -49,12 +53,14 @@ namespace OpenDevelop.AssemblyProjects
 			Directory.CreateDirectory(folder);
 			try {
 				var resolver = new UniversalAssemblyResolver(assemblyFile, throwOnError: false, module.DetectTargetFrameworkId());
-				var decompiler = new WholeProjectDecompiler(settings, resolver, projectWriter: null, assemblyReferenceClassifier: resolver, debugInfoProvider: null) {
+				var decompiler = new DecompilerWithHeader(settings, resolver, header) {
 					MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount / 2, 1, 4),
 					ProgressIndicator = progress,
 				};
 				decompiler.DecompileProject(module, folder, cancellationToken);
 				cancellationToken.ThrowIfCancellationRequested();
+				string project = File.ReadAllText(projectFile);
+				File.WriteAllText(projectFile, project.Insert(project.IndexOf("<Project", StringComparison.Ordinal), FileHeader.AsXml(header) + Environment.NewLine));
 				done = true;
 				return new Result(projectFile, decompiler.Errors.Select(error => error.Message).ToArray());
 			} finally {
@@ -66,5 +72,21 @@ namespace OpenDevelop.AssemblyProjects
 				}
 			}
 		}, cancellationToken);
+
+		sealed class DecompilerWithHeader(DecompilerSettings settings, UniversalAssemblyResolver resolver, IReadOnlyList<string> header)
+			: WholeProjectDecompiler(settings, resolver, projectWriter: null, assemblyReferenceClassifier: resolver, debugInfoProvider: null)
+		{
+			protected override CSharpDecompiler CreateDecompiler(DecompilerTypeSystem ts)
+			{
+				var decompiler = base.CreateDecompiler(ts);
+				decompiler.AstTransforms.Add(new AddHeader(header));
+				return decompiler;
+			}
+		}
+
+		sealed class AddHeader(IReadOnlyList<string> header) : IAstTransform
+		{
+			public void Run(AstNode rootNode, TransformContext context) => FileHeader.AddTo(rootNode, header);
+		}
 	}
 }

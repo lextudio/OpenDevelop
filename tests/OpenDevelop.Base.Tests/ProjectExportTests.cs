@@ -18,7 +18,7 @@ public sealed class ProjectExportTests : IDisposable
 	public void Dispose() => Directory.Delete(directory, true);
 
 	Task<ProjectExport.Result> Save(CancellationToken? token = null, IProgress<DecompilationProgress>? progress = null)
-		=> ProjectExport.SaveAsync(Sample, directory, new DecompilerSettings { ThrowOnAssemblyResolveErrors = false }, progress, token ?? TestContext.Current.CancellationToken);
+		=> ProjectExport.SaveAsync(Sample, directory, new DecompilerSettings { ThrowOnAssemblyResolveErrors = false }, ["Decompiled from here", "With -- hyphens"], progress, token ?? TestContext.Current.CancellationToken);
 
 	[Theory]
 	[InlineData("..")]
@@ -40,6 +40,10 @@ public sealed class ProjectExportTests : IDisposable
 		Assert.Equal(Path.Combine(directory, name, name + ".csproj"), result.ProjectFile);
 		Assert.True(File.Exists(result.ProjectFile));
 		Assert.Empty(result.Errors);
+		Assert.All(Directory.EnumerateFiles(directory, "*.cs", SearchOption.AllDirectories), file => Assert.Equal("// Decompiled from here", File.ReadLines(file).First()));
+		var project = System.Xml.Linq.XDocument.Load(result.ProjectFile);
+		Assert.Contains("Decompiled from here", Assert.IsType<System.Xml.Linq.XComment>(project.FirstNode).Value);
+		Assert.Equal("Project", project.Root!.Name.LocalName);
 		Assert.Contains(Directory.EnumerateFiles(directory, "LanguageServiceProjectSnapshot.cs", SearchOption.AllDirectories), file => File.ReadAllText(file).Contains("class LanguageServiceProjectSnapshot"));
 	}
 

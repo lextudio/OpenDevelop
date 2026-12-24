@@ -14,18 +14,19 @@ namespace OpenDevelop.AssemblyProjects
 	sealed record DecompiledOrigin(string Folder, string AssemblyFile, Guid ModuleVersionId, string Settings);
 
 	/// <summary>
-	/// The folders of decompiled assemblies: one per assembly file, by content, documentation, decompiler version and settings. Everything in it can be made
+	/// The folders of decompiled assemblies: one per assembly file, by content, documentation, the versions of the decompiler and OpenDevelop, and settings. Everything in it can be made
 	/// again, so it lies in the user's cache folder and is limited in size.
 	/// </summary>
 	public sealed class DecompiledCache
 	{
 		/// <summary>Raise it when the files are written differently, so that older folders are not used any more.</summary>
-		const int FormatVersion = 3;
+		const int FormatVersion = 4;
 		/// <summary>
 		/// Held open while a folder is in use, by any OpenDevelop; its time says when the folder was last opened. It holds the settings, the module version id and,
 		/// last because it can hold anything, the path of the assembly.
 		/// </summary>
-		const string UseFileName = ".in-use";
+		internal const string UseFileName = ".in-use";
+		const string HeaderFileName = ".header";
 		public const long DefaultLimit = 1L << 30;
 
 		public DecompiledCache(string root) => Root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
@@ -57,6 +58,30 @@ namespace OpenDevelop.AssemblyProjects
 				try { File.WriteAllText(useFile, settings + "\n" + moduleVersionId.ToString("N") + "\n" + assemblyFile); } catch (IOException) when (File.Exists(useFile)) { }
 			}
 			return (folder, Hold(folder));
+		}
+
+		/// <summary>
+		/// The <see cref="FileHeader"/> of all files in the folder. The same assembly in another place, such as a package's library beside a program, has the same
+		/// files, so that a breakpoint in them holds for both; they name the place it was first read from, also when they are written again.
+		/// </summary>
+		internal static IReadOnlyList<string> Header(string folder, IReadOnlyList<string> header)
+		{
+			string path = Path.Combine(folder, HeaderFileName);
+			SafePaths.DemandInside(folder, path);
+			if (!File.Exists(path)) {
+				string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+				try {
+					File.WriteAllLines(temporary, header);
+					try {
+						File.Move(temporary, path);
+					} catch (IOException) when (File.Exists(path)) {
+						// Another OpenDevelop, or its debugger, was first.
+					}
+				} finally {
+					DeleteFile(temporary);
+				}
+			}
+			return File.ReadAllLines(path);
 		}
 
 		/// <summary>Keeps <see cref="Trim"/> from removing the folder, and says that it is used now.</summary>
@@ -99,7 +124,7 @@ namespace OpenDevelop.AssemblyProjects
 			string content = Convert.ToHexString(SHA256.HashData(stream));
 			// The comments of the documentation file beside the assembly are part of the code.
 			bool documented = File.Exists(Path.ChangeExtension(assemblyFile, ".xml"));
-			string key = $"{FormatVersion}|{typeof(CSharpDecompiler).Assembly.GetName().Version}|{moduleVersionId}|{content}|{documented}|{settings}";
+			string key = $"{FormatVersion}|{typeof(CSharpDecompiler).Assembly.GetName().Version}|{RevisionClass.FullVersion}|{moduleVersionId}|{content}|{documented}|{settings}";
 			string safeName = string.Concat(name.Select(c => char.IsLetterOrDigit(c) || c is '.' or '-' or '_' ? c : '_'));
 			if (safeName.Length > 60)
 				safeName = safeName.Substring(0, 60);

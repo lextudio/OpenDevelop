@@ -61,6 +61,7 @@ namespace OpenDevelop.Base.Tests
 			Assert.Equal(Path.Combine("ICSharpCode", "SharpDevelop", "LanguageServices", "LanguageServiceProjectSnapshot.cs"), snapshot.RelativePath);
 			string path = assembly.FullPath(snapshot);
 			Assert.Contains("class LanguageServiceProjectSnapshot", File.ReadAllText(path));
+			Assert.All(assembly.Files, file => Assert.Equal(assembly.Header.Select(line => "// " + line), File.ReadLines(assembly.FullPath(file)).Take(4)));
 			Assert.True(File.GetAttributes(path).HasFlag(FileAttributes.ReadOnly));
 			Assert.Equal(snapshot, assembly.FindFile(path));
 			Assert.Empty(Directory.GetFiles(root, "*.tmp", SearchOption.AllDirectories));
@@ -170,6 +171,10 @@ namespace OpenDevelop.Base.Tests
 			using var third = new DecompiledAssembly(documented, cache);
 			Assert.Equal(first.Folder, second.Folder);
 			Assert.NotEqual(first.Folder, third.Folder);
+			// The files are the same ones, so they name one place.
+			Assert.Equal(first.Header, second.Header);
+			Assert.Contains(plain, first.Header[1]);
+			Assert.Contains(documented, third.Header[1]);
 		}
 
 		[Fact]
@@ -236,7 +241,7 @@ namespace OpenDevelop.Base.Tests
 				});
 			});
 			// Nothing else was written, neither here nor beside the cache.
-			Assert.All(Directory.GetFiles(cacheRoot, "*", SearchOption.AllDirectories), file => Assert.True(file.EndsWith(".cs") || file.EndsWith(".cs.map") || Path.GetFileName(file) == ".in-use", file));
+			Assert.All(Directory.GetFiles(cacheRoot, "*", SearchOption.AllDirectories), file => Assert.True(file.EndsWith(".cs") || file.EndsWith(".cs.map") || Path.GetFileName(file) is ".in-use" or ".header", file));
 			Assert.Equal(new[] { "Hostile.dll", "cache" }.Order(StringComparer.Ordinal), Directory.GetFileSystemEntries(root).Select(Path.GetFileName).Order(StringComparer.Ordinal));
 		}
 

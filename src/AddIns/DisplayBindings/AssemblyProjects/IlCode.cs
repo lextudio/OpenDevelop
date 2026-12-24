@@ -30,7 +30,7 @@ namespace OpenDevelop.AssemblyProjects
 			SafePaths.DemandInside(assembly.Folder, path);
 			if (File.Exists(path))
 				return path;
-			string text = assembly.Read(module => Disassemble(module, handle, assembly.Resolver, cancellationToken));
+			string text = FileHeader.AsText(assembly.Header) + assembly.Read(module => Disassemble(module, handle, assembly.Resolver, cancellationToken));
 			Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 			string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
 			try {

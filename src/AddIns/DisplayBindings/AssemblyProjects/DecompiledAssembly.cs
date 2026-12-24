@@ -78,7 +78,9 @@ namespace OpenDevelop.AssemblyProjects
 				filesByType = Files.SelectMany(file => file.Types, (file, type) => (file, type)).ToDictionary(item => item.type, item => item.file);
 				cacheRoot = cache.Root;
 				(Folder, folderUse) = cache.Use(AssemblyFile, Name, Version, module.Metadata.GetGuid(module.Metadata.GetModuleDefinition().Mvid), choices.Fingerprint);
+				Header = DecompiledCache.Header(Folder, FileHeader.Lines(AssemblyFile, Name, Version, DisplayVersion));
 			} catch {
+				folderUse?.Dispose();
 				module.Dispose();
 				throw;
 			}
@@ -96,6 +98,8 @@ namespace OpenDevelop.AssemblyProjects
 		/// <summary>The folder in the cache that holds the files.</summary>
 		public string Folder { get; }
 		public IReadOnlyList<DecompiledFile> Files { get; }
+		/// <summary>The lines of the comment at the top of every file.</summary>
+		public IReadOnlyList<string> Header { get; }
 		internal IAssemblyResolver Resolver { get; }
 
 		/// <summary>
@@ -334,6 +338,7 @@ namespace OpenDevelop.AssemblyProjects
 			var decompiler = new CSharpDecompiler(types, settings) { CancellationToken = disposing.Token };
 			decompiler.AstTransforms.Add(new EscapeInvalidIdentifiers());
 			SyntaxTree tree = decompiler.DecompileTypes(file.Types);
+			FileHeader.AddTo(tree, Header);
 			Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 			string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
 			string index = SourceIndex.FileNameFor(path);

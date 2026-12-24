@@ -38,7 +38,7 @@ public sealed class IlCodeTests : IDisposable
 		Assert.NotNull(path);
 		Assert.Equal(file, Path.GetFileName(path));
 		string text = File.ReadAllText(path);
-		Assert.StartsWith(start, text);
+		Assert.StartsWith(FileHeader.AsText(assembly.Header) + start, text);
 		Assert.Contains(contains, text);
 		// An accessor's code is there, not just its name
 		if (member is "Property" or "Happened")
