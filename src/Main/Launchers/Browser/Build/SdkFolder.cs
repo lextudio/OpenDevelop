@@ -3,7 +3,7 @@ using System.Runtime.Loader;
 
 namespace OpenDevelop.Launchers.Browser.Build;
 
-/// <summary>The .NET SDK that the page unpacks for its workers, one version (pack_sdk.py).</summary>
+/// <summary>The .NET SDK that the page unpacks for its workers, one version (pack-sdk.ps1).</summary>
 static class SdkFolder
 {
 	/// <summary>The folder of `dotnet`, as in Page/wwwroot/filesystem.js.</summary>

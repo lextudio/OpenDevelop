@@ -60,10 +60,9 @@ jobs:
           unset GITHUB_ACTIONS
           # The IDE without the tests and their fixtures.
           mkdir -p artifacts
-          python3 - > artifacts/ide.slnf <<'END'
-          import json, re
-          projects = re.findall(r'<Project Path="([^"]+)"', open("OpenDevelop.Mvp.slnx", encoding="utf-8").read())
-          print(json.dumps({"solution": {"path": "../OpenDevelop.Mvp.slnx", "projects": [path for path in projects if not re.search("tests?/", path.lower())]}}))
+          pwsh -NoProfile -NonInteractive -Command - <<'END'
+          $projects = [regex]::Matches((Get-Content -Raw OpenDevelop.Mvp.slnx), '<Project Path="([^"]+)"').ForEach({ $_.Groups[1].Value }).Where({ $_ -notmatch 'tests?/' })
+          @{ solution = @{ path = '../OpenDevelop.Mvp.slnx'; projects = @($projects) } } | ConvertTo-Json -Depth 5 | Set-Content artifacts/ide.slnf
           END
           pwsh ./build.ps1 artifacts/ide.slnf -Configuration ${{ matrix.configuration }} -SkipFeedSync
       - name: Build the site
@@ -77,15 +76,15 @@ jobs:
             echo "$(free -m | awk '/Mem/{printf "memory left %s MB", $7} /Swap/{printf ", swap used %s MB", $3}') | $(ps -eo rss=,comm= --sort=-rss | head -3 | awk '{printf "%s %d MB  ", $2, $1/1024}')"
           done &
           trap "kill $!" EXIT
-          python3 src/Main/Launchers/Browser/build_site.py --aot --configuration ${{ matrix.configuration }}
+          pwsh -NoProfile -NonInteractive src/Main/Launchers/Browser/build-site.ps1 -Aot -Configuration ${{ matrix.configuration }}
       - name: Make it ready for the server
         shell: bash
         working-directory: src/Main/Launchers/Browser
         run: |
           {
             echo '```'
-            python3 split_site.py Page/out/wwwroot
-            python3 stamp_site.py Page/out/wwwroot
+            pwsh -NoProfile -NonInteractive split-site.ps1 Page/out/wwwroot
+            pwsh -NoProfile -NonInteractive stamp-site.ps1 Page/out/wwwroot
             du -sm Page/out/wwwroot/v-*/* | sort -rn | head -12
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
@@ -117,7 +116,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          sparse-checkout: src/Main/Launchers/Browser
+          sparse-checkout: |
+            src/Main/Launchers/Browser
+            src/Main/Launchers/Shared
       - uses: actions/download-artifact@v8
         with:
           name: site-Debug
@@ -154,7 +155,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          sparse-checkout: src/Main/Launchers/Browser
+          sparse-checkout: |
+            src/Main/Launchers/Browser
+            src/Main/Launchers/Shared
       - uses: actions/download-artifact@v8
         with:
           name: site-Release

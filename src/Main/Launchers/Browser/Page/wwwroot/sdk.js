@@ -1,5 +1,5 @@
 // The .NET SDK. It comes when a project opens or `dotnet` runs, as it is larger than the rest of the page and nothing else needs it. Until then
-// its folder has an outline (pack_sdk.py): what the IDE asks for when it starts.
+// its folder has an outline (pack-sdk.ps1): what the IDE asks for when it starts.
 import { build } from './build.js';
 import { download, megabytes } from './download.js';
 import { SdkFolder, writeArchive } from './filesystem.js';

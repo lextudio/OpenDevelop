@@ -58,7 +58,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          sparse-checkout: src/Main/Launchers/Browser
+          sparse-checkout: |
+            src/Main/Launchers/Browser
+            src/Main/Launchers/Shared
           persist-credentials: false
       - name: Look at the run of web.yml
         if: inputs.action == 'deploy'

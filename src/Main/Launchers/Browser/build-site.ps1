@@ -1,0 +1,44 @@
+# Builds the whole site into Page/out/wwwroot, after the desktop build (./build.ps1). DOTNET is the program, if it is not `dotnet`.
+#
+#   build-site.ps1 [-Aot] [-Configuration Release] [-IdeSource <another checkout whose desktop build is used>]
+#
+# -Aot compiles the page and the C# worker ahead of time: slow to build (many minutes, several GB of memory), fast to use.
+# -Configuration names the desktop build whose files are taken, Debug if it is not given. Only a Debug build has the actions that Tests needs.
+param([switch]$Aot, [ValidateSet('Debug', 'Release')][string]$Configuration = 'Debug', [string]$IdeSource)
+
+. "$PSScriptRoot/../Shared/files.ps1"
+
+$site = "$PSScriptRoot/Page/out/wwwroot"
+$ide = "-p:IdeConfiguration=$Configuration"
+$compiled = $Aot ? @('-p:RunAOTCompilation=true') : @()
+$from = $IdeSource ? @{ IdeSource = Get-FullPath $IdeSource } : @{}
+
+function Invoke-Dotnet([string]$command, [string]$project, [string[]]$options) {
+    $arguments = @($command, $project, '-c', 'Release', '-v:q', '--nologo', '-clp:NoSummary;ErrorsOnly') + $options
+    "> dotnet $arguments"
+    & ($env:DOTNET ? $env:DOTNET : 'dotnet') @arguments
+    if ($LASTEXITCODE -ne 0) { throw "Failed: dotnet $arguments" }
+}
+
+Push-Location $PSScriptRoot
+try {
+    foreach ($name in 'Console', 'FileVersion', 'Process', 'Watcher') { Invoke-Dotnet build "Runtime/$name" }
+    # Files of an earlier publish would stay. A page mixed with those of another OpenAvalon, or of the other way to compile, does not start.
+    foreach ($folder in 'Page/obj', 'Page/out', 'CSharp/obj', 'CSharp/out', 'Build/obj', 'Build/out') {
+        if ([IO.Directory]::Exists("$PSScriptRoot/$folder")) { [IO.Directory]::Delete("$PSScriptRoot/$folder", $true) }
+    }
+    Invoke-Dotnet publish Page/Page.csproj (@('-f', 'net11.0-browser', '-o', 'Page/out') + $compiled)
+    Invoke-Dotnet publish CSharp/CSharpWorker.csproj (@('-o', 'CSharp/out', $ide) + $compiled)
+    Invoke-Dotnet publish Build/BuildWorker.csproj '-o', 'Build/out'
+    foreach ($name in 'CSharp', 'Build') { Copy-Folder "$PSScriptRoot/$name/out/wwwroot" "$site/$($name.ToLowerInvariant())" }
+    Invoke-Dotnet build Services/Services.csproj $ide
+    Invoke-Dotnet build DesignHost/DesignHost.csproj
+    Invoke-Dotnet build Patcher/Patcher.csproj
+    '> pack-ide.ps1'
+    ./pack-ide.ps1 "$site/ide.tar" -Configuration $Configuration @from
+    '> pack-sdk.ps1'
+    ./pack-sdk.ps1 "$site/sdk.tar"
+    '> pack-licenses.ps1'
+    ./pack-licenses.ps1 $site @from
+}
+finally { Pop-Location }

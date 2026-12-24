@@ -1,4 +1,4 @@
-# Menu entries, pads and options pages that a page cannot serve; pack_ide.py takes them out of the add-ins' manifests.
+# Menu entries, pads and options pages that a page cannot serve; pack-ide.ps1 takes them out of the add-ins' manifests.
 # A path of the add-in tree, then the id; a single setting is its page's path and the setting's id.
 # An entry that no manifest has stops the packing.
 

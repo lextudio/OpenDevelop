@@ -4,13 +4,13 @@ Runs the IDE in a web page (WebAssembly, Chrome and Edge). It is not part of the
 
 ```
 ./build.ps1 all                      # the desktop build, in the repository's folder
-python3 build_site.py                # the site, Page/out/wwwroot; --aot compiles it ahead of time
-python3 serve.py                     # http://localhost:5320/
+pwsh ./build-site.ps1                # the site, Page/out/wwwroot; -Aot compiles it ahead of time
+pwsh ./serve.ps1                     # http://localhost:5320/
 node Tests/run.mjs                   # the tests
 ```
 
-`build_site.py` runs the steps that the sections below describe one by one. `serve.py` is for this computer only. In the page, `/ide/samples` has
-small programs to start with (`Samples`).
+`build-site.ps1` runs the steps that the sections below describe one by one. `serve.ps1` is for this computer only. In the page, `/ide/samples` has
+small programs to start with (`Samples`). The scripts need PowerShell 7.5 or later and the .NET SDK, nothing else.
 
 ## Runtime
 
@@ -142,18 +142,18 @@ time stopped for good in its first build. It costs no measurable speed: decompil
 when a servicing release of .NET has fixed the hang; to see whether it has, open a project in some thirty new pages and press Ctrl+F5 at once.
 
 Delete `Page/obj` after a move to another OpenAvalon, and between an interpreted page and one compiled ahead of time: a publish keeps files of
-the one before, and such a page may not start. `build_site.py` does it.
+the one before, and such a page may not start. `build-site.ps1` does it.
 
 ### Large files
 
-`python3 split_site.py Page/out/wwwroot` replaces the files of more than 25 MiB, which is Cloudflare's limit, with parts: `ide.tar`, `sdk.tar` and the two
-`dotnet.native.*.wasm` that are compiled ahead of time. It comes after `build_site.py` and before `stamp_site.py`, and needs the program `zstd`. The server has to
-send the folder `parts` with `Content-Encoding: zstd`, as `serve.py` does. `parts.js` puts the parts together. Measured with three visits in one profile: a second
+`pwsh ./split-site.ps1 Page/out/wwwroot` replaces the files of more than 25 MiB, which is Cloudflare's limit, with parts: `ide.tar`, `sdk.tar` and the two
+`dotnet.native.*.wasm` that are compiled ahead of time. It comes after `build-site.ps1` and before `stamp-site.ps1`. The .NET SDK compresses them (`compress.cs`). The server has to
+send the folder `parts` with `Content-Encoding: zstd`, as `serve.ps1` does. `parts.js` puts the parts together. Measured with three visits in one profile: a second
 visit takes about 7 s with parts and without them.
 
 ### Versions, and the end of .NET
 
-`python3 stamp_site.py Page/out/wwwroot`, the last step before a site is published, moves everything but `index.html` and `licenses` into a folder named after the content,
+`pwsh ./stamp-site.ps1 Page/out/wwwroot`, the last step before a site is published, moves everything but `index.html` and `licenses` into a folder named after the content,
 and adds `Site/_headers`, which tells Cloudflare's server the headers and what browsers may keep.
 A page never mixes files of two versions that way, and browsers may keep that folder for good; `index.html` has to be asked for each time. The page looks for a newer version when it is shown again after an hour, and
 says so (`release.js`). Files in `/ide` and in the SDK are always the site's own: the browser keeps no changes of them, only samples, projects and settings.
@@ -168,7 +168,7 @@ A private window cannot be told from others; its files are gone when it closes.
 ### Deployment
 
 `.github/workflows/web-deploy.yml`, started by hand, puts the site of a run of `web.yml` on Cloudflare, or goes back to the version before. Its first lines
-list the secrets. `deploy_site.py` prepares the files and checks what the server sends:
+list the secrets. `deploy-site.ps1` prepares the files and checks what the server sends:
 
 - Each deployment replaces all files, and for a while some places send the new ones and others the old ones. So the first one adds the folder of the new version and leaves the page as
   it is; when the server sends every file of it right, the second one brings the new page.
@@ -177,7 +177,7 @@ list the secrets. `deploy_site.py` prepares the files and checks what the server
 - The way back is one deployment with the earlier page, as all its files are still there.
 - Browsers keep files of `/v-*` for a year, and would keep the answer that one is missing, too. So the rule is written once for each version that is there.
 
-`python3 Tests/deploy_site_test.py` tests it with small sites, also with Cloudflare's local server (`WRANGLER`).
+`pwsh Tests/deploy-site-test.ps1` tests it with small sites, also with Cloudflare's local server (`WRANGLER`).
 
 ## The IDE's files
 
@@ -185,11 +185,11 @@ list the secrets. `deploy_site.py` prepares the files and checks what the server
 ./build.ps1 all                                                 # the desktop build, in the repository's folder
 dotnet build Services/Services.csproj -c Release
 dotnet build Patcher/Patcher.csproj -c Release
-python3 pack_ide.py Page/out/wwwroot/ide.tar                    # after the page's publish, which replaces its folder
+pwsh ./pack-ide.ps1 Page/out/wwwroot/ide.tar                    # after the page's publish, which replaces its folder
 ```
 
-`pack_ide.py` collects the managed files of the desktop build in `artifacts/browser/ide` (`../Shared/stage_ide.py`), takes the
-menu entries, pads and options pages of `hidden-entries.txt` out of the add-ins' manifests (`hide_entries.py`), adds `Services`
+`pack-ide.ps1` collects the managed files of the desktop build in `artifacts/browser/ide` (`../Shared/stage-ide.ps1`), takes the
+menu entries, pads and options pages of `hidden-entries.txt` out of the add-ins' manifests (`hide-entries.ps1`), adds `Services`
 and `Samples`, runs the Patcher and packs them, without the assemblies that the page's runtime has itself.
 
 The Patcher (`Patcher ide`) changes copies of some assemblies in one respect: a call that blocks its thread until a task ends goes to `BlockingCalls`,
@@ -257,14 +257,14 @@ for programs would prevent it.
 
 ```
 dotnet build Patcher/Patcher.csproj -c Release
-python3 pack_sdk.py Page/out/wwwroot/sdk.tar
+pwsh ./pack-sdk.ps1 Page/out/wwwroot/sdk.tar
 ```
 
-`pack_sdk.py` collects the managed files of the SDK that the repository uses in `artifacts/browser/sdk`, without those that a build never
+`pack-sdk.ps1` collects the managed files of the SDK that the repository uses in `artifacts/browser/sdk`, without those that a build never
 needs. `Sdk/Browser.props` makes it start the C#, VB and F# compilers in its own process (`../Shared/InProcessCsc`, `Sdk/InProcessFsc`).
 `Patcher methods` then changes what calls the C library or sets what a browser decides itself. `Patcher/sdk-changes.txt` and
 `Patcher/shared-changes.txt` list the methods with the reasons, and the Patcher fails when one is gone. Nothing depends on the SDK's version
-except these lists. The IDE has a NuGet of its own, for the package dialog: `pack_ide.py` makes the changes of `shared-changes.txt` there too.
+except these lists. The IDE has a NuGet of its own, for the package dialog: `pack-ide.ps1` makes the changes of `shared-changes.txt` there too.
 
 NuGet's packages come from the feeds, through the browser, so a feed has to allow requests of other pages (CORS), as nuget.org does.
 
@@ -277,10 +277,10 @@ NuGet's packages come from the feeds, through the browser, so a feed has to allo
 ## Licenses
 
 ```bash
-python3 pack_licenses.py Page/out/wwwroot    # last, when the site is complete; needs pwsh
+pwsh ./pack-licenses.ps1 Page/out/wwwroot    # last, when the site is complete
 ```
 
-`pack_licenses.py` writes `licenses/` into the site: an `index.html` with every part of the site, and the texts. The NuGet packages go through
+`pack-licenses.ps1` writes `licenses/` into the site: an `index.html` with every part of the site, and the texts. The NuGet packages go through
 `build/export-spdx-sbom.ps1`, as in the desktop's payload. It starts from the assemblies and fonts that are in the site, and fails when it does not
 know where one comes from or finds no text of its license. A site without `licenses/` must not be published. The usual causes:
 

@@ -1,5 +1,5 @@
-// Files of the site that are too large for its server: split_site.py replaces them with parts and names them here.
-const parts = {/* split_site.py */};
+// Files of the site that are too large for its server: split-site.ps1 replaces them with parts and names them here.
+const parts = {/* split-site.ps1 */};
 
 /**
  * Fetches a file of the site, in one piece or in parts.

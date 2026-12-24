@@ -1,0 +1,67 @@
+# Makes ide.tar for the page: the IDE's files of the last desktop build, with Services and Samples, changed by the Patcher.
+#
+#   pack-ide.ps1 <ide.tar> [-Configuration Release] [-IdeSource <another checkout whose desktop build is used>]
+#
+# Needs the page (Page/out), as its runtime has some of the assemblies already, and Services and Patcher, built for Release.
+param([Parameter(Mandatory)][string]$Output, [string]$Configuration = 'Debug', [string]$IdeSource)
+
+. "$PSScriptRoot/archive.ps1"
+
+# The WPF design host. stage-ide.ps1 leaves hosts out.
+$designHost = 'AddIns/DisplayBindings/WpfDesign/Host'
+$leftOut = @(
+    # They run other programs.
+    'AddIns/Misc/AndroidSdkManager', 'AddIns/Misc/Chat', 'AddIns/Misc/DeviceManager', 'AddIns/VersionControl', 'bin/Tools'
+    'AddIns/BackendBindings/CSharpBinding/Interactive'
+    # Their designers' hosts do not run in a page: forms open as text.
+    'AddIns/BackendBindings/BlueprintBinding', 'AddIns/DisplayBindings/FormsDesigner'
+    # The page has its own.
+    'data/fonts'
+)
+# Its other half, native code, is linked into the page's runtime, and only the page's own copy finds it.
+$inThePage = @('AddIns/Misc/Terminal/LibGhostty.Net.dll')
+
+function Get-Existing([string]$path, [string]$hint) {
+    if (-not [IO.Path]::Exists($path)) { throw "$path is missing: $hint" }
+    return $path
+}
+
+$Output = Get-FullPath $Output
+$source = $IdeSource ? (Get-FullPath $IdeSource) : $repository
+$services = Get-Existing "$PSScriptRoot/Services/bin/Release/net11.0/OpenDevelop.Launchers.Browser.Services.dll" 'dotnet build Services/Services.csproj -c Release'
+$patcher = Get-Existing "$PSScriptRoot/Patcher/bin/Release/net11.0/Patcher.dll" 'dotnet build Patcher/Patcher.csproj -c Release'
+$ownHost = Get-Existing "$PSScriptRoot/DesignHost/bin/Release/net11.0/OpenDevelop.Launchers.Browser.DesignHost.dll" 'dotnet build DesignHost/DesignHost.csproj -c Release'
+# The names of the assemblies in the page's runtime, which asks for a file of the IDE only when it has none itself.
+$inPage = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+foreach ($file in [IO.Directory]::GetFiles((Get-Existing "$PSScriptRoot/Page/out/wwwroot/_framework" 'dotnet publish Page/Page.csproj -c Release -o Page/out'))) {
+    if ([IO.Path]::GetFileName($file) -cmatch '^(.+?)(\.[a-z0-9]{10})?\.wasm$') { [void]$inPage.Add("$($Matches[1]).dll") }
+}
+
+$ide = "$repository/artifacts/browser/ide"
+& "$PSScriptRoot/../Shared/stage-ide.ps1" $source $ide -Configuration $Configuration -Without $leftOut
+& "$PSScriptRoot/hide-entries.ps1" $ide
+
+# The design host has the page's runtime for itself, in a worker, and there it finds only what is in its folder.
+[void](Get-Existing "$source/$designHost/WpfDesign.SurfaceHost.dll" 'is the WPF designer built?')
+[void][IO.Directory]::CreateDirectory("$ide/$designHost")
+foreach ($file in [IO.Directory]::GetFiles("$source/$designHost")) {
+    $name = [IO.Path]::GetFileName($file)
+    # ProGPU.* and PrintingTools.* are leftovers of an older OpenAvalon in a folder that was built more than once.
+    if ($name -clike '*.dll' -and -not $inPage.Contains($name) -and -not (Test-Pattern $name 'ProGPU.*', 'PrintingTools.*')) { Copy-Into $file "$ide/$designHost" }
+}
+Copy-Into $ownHost "$ide/$designHost"
+
+# Before the Patcher, which would keep the desktop's precompiled code of what it changes.
+"$(& "$PSScriptRoot/../Shared/il-only.ps1" $ide) assemblies made IL only"
+Copy-Into $services $ide
+Copy-Folder "$PSScriptRoot/Samples" "$ide/samples" { param($path, $name) $name -cin 'bin', 'obj' }
+foreach ($arguments in ('ide', $ide, $services, "$PSScriptRoot/Patcher/blocking-calls.txt"), ('methods', $ide, "$PSScriptRoot/Patcher/shared-changes.txt")) {
+    & $dotnet $patcher @arguments
+    if ($LASTEXITCODE -ne 0) { throw "The IDE's assemblies were not changed." }
+}
+# After the Patcher, which follows references to them.
+foreach ($file in [IO.Directory]::GetFiles($ide)) {
+    if ($inPage.Contains([IO.Path]::GetFileName($file))) { [IO.File]::Delete($file) }
+}
+foreach ($path in $inThePage) { [IO.File]::Delete((Get-Existing "$ide/$path" 'is the Terminal add-in built?')) }
+New-Archive $ide $Output
