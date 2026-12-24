@@ -56,7 +56,7 @@ public sealed class EditorOptionsAtStartupIntegrationTests
             var runs = report.GetProperty("runs").EnumerateArray().Select(r => Path.GetFileName(r.GetString()!)).ToArray();
             Assert.Contains(runs, name => name.StartsWith("OpenMono-", StringComparison.OrdinalIgnoreCase));
             Assert.Contains(runs, name => name.StartsWith("MapleMono-CN-", StringComparison.OrdinalIgnoreCase));
-        } finally { ide.Dispose(); TryDelete(work); }
+        } finally { ide.Dispose(); await TestFolder.TryDeleteAsync(work); }
 
         (ide, work) = await StartAsync("FontFamily=\"Arial\"", "A中B\n");
         try {
@@ -64,7 +64,7 @@ public sealed class EditorOptionsAtStartupIntegrationTests
             Assert.True(report.GetProperty("success").GetBoolean(), report.ToString());
             Assert.Equal("Arial", report.GetProperty("selected").GetString());
             Assert.Equal("Arial", report.GetProperty("rendered").GetString());
-        } finally { ide.Dispose(); TryDelete(work); }
+        } finally { ide.Dispose(); await TestFolder.TryDeleteAsync(work); }
     }
 
     static async Task<JsonElement> SetAsync(IsolatedIde ide, string via, string option, string value)
@@ -139,7 +139,7 @@ public sealed class EditorOptionsAtStartupIntegrationTests
         finally
         {
             ide.Dispose();
-            TryDelete(work);
+            await TestFolder.TryDeleteAsync(work);
         }
     }
 
@@ -164,7 +164,7 @@ public sealed class EditorOptionsAtStartupIntegrationTests
         finally
         {
             ide.Dispose();
-            TryDelete(work);
+            await TestFolder.TryDeleteAsync(work);
         }
     }
 
@@ -185,14 +185,7 @@ public sealed class EditorOptionsAtStartupIntegrationTests
         finally
         {
             ide.Dispose();
-            TryDelete(work);
+            await TestFolder.TryDeleteAsync(work);
         }
-    }
-
-    static void TryDelete(string path)
-    {
-        try { Directory.Delete(path, recursive: true); }
-        catch (IOException) { }
-        catch (UnauthorizedAccessException) { }
     }
 }

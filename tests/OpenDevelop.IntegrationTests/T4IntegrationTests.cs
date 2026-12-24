@@ -65,7 +65,7 @@ public sealed class T4IntegrationTests
         finally
         {
             await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
-            Directory.Delete(directory, recursive: true);
+            await TestFolder.TryDeleteAsync(directory);
         }
     }
 
@@ -101,7 +101,7 @@ public sealed class T4IntegrationTests
         finally
         {
             await _app.InvokeAsync("od.open-solution", _app.DebugTestProjectPath);
-            Directory.Delete(directory, recursive: true);
+            await TestFolder.TryDeleteAsync(directory);
         }
     }
 

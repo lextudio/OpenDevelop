@@ -33,13 +33,6 @@ public sealed class RoslynatorRefactoringsIntegrationTests
         return (work, solution, file);
     }
 
-    static void TryDelete(string path)
-    {
-        try { Directory.Delete(path, recursive: true); }
-        catch (IOException) { }
-        catch (UnauthorizedAccessException) { }
-    }
-
     /// <summary>The light bulb's titles at the class body's brace, polled until the predicate holds or the budget is spent.</summary>
     static async Task<string[]> BulbTitlesAsync(IsolatedIde ide, string file, Func<string[], bool> done, int seconds = 90)
     {
@@ -73,13 +66,19 @@ public sealed class RoslynatorRefactoringsIntegrationTests
             Assert.Contains("Comment out class", titles);
 
             // Through the light bulb's own execute path: true only when the service returned edits and they were applied.
-            var applied = await ide.InvokeAsync("od.editor.bulb-actions", file, Source.IndexOf('{'), "Comment out class");
-            Assert.True(applied.GetProperty("applied").GetBoolean(), applied.ToString());
+            // The list is computed again for it, and the project can be loaded again meanwhile (its restore has just finished), which
+            // cancels that; then nothing was run and the answer is an error.
+            JsonElement applied = default;
+            await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                applied = await ide.InvokeAsync("od.editor.bulb-actions", file, Source.IndexOf('{'), "Comment out class");
+                return applied.GetProperty("success").GetBoolean();
+            }, TimeSpan.FromSeconds(30));
+            Assert.True(applied.TryGetProperty("applied", out var ran) && ran.GetBoolean(), applied.ToString());
         }
         finally
         {
             ide.Dispose();
-            TryDelete(work);
+            await TestFolder.TryDeleteAsync(work);
         }
     }
 
@@ -107,7 +106,7 @@ public sealed class RoslynatorRefactoringsIntegrationTests
         finally
         {
             ide.Dispose();
-            TryDelete(work);
+            await TestFolder.TryDeleteAsync(work);
         }
     }
 
@@ -136,7 +135,7 @@ public sealed class RoslynatorRefactoringsIntegrationTests
         finally
         {
             ide.Dispose();
-            TryDelete(work);
+            await TestFolder.TryDeleteAsync(work);
         }
     }
 
@@ -201,7 +200,7 @@ public sealed class RoslynatorRefactoringsIntegrationTests
         finally
         {
             ide.Dispose();
-            TryDelete(work);
+            await TestFolder.TryDeleteAsync(work);
         }
     }
 }

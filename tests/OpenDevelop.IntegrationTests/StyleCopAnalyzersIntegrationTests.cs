@@ -113,13 +113,6 @@ public sealed class StyleCopAnalyzersIntegrationTests
             new Dictionary<string, string?> { ["OD_WORKSPACE_TRUST"] = "1" });
     }
 
-    static void TryDelete(string path)
-    {
-        try { Directory.Delete(path, recursive: true); }
-        catch (IOException) { }
-        catch (UnauthorizedAccessException) { }
-    }
-
     static string[] StyleCopIds(string[] ids) => ids.Where(x => x.StartsWith("SA", StringComparison.Ordinal)).Distinct().OrderBy(x => x).ToArray();
 
     [Fact]
@@ -160,7 +153,7 @@ public sealed class StyleCopAnalyzersIntegrationTests
         finally
         {
             ide.Dispose();
-            TryDelete(work);
+            await TestFolder.TryDeleteAsync(work);
         }
     }
 
@@ -187,7 +180,7 @@ public sealed class StyleCopAnalyzersIntegrationTests
         finally
         {
             ide.Dispose();
-            TryDelete(work);
+            await TestFolder.TryDeleteAsync(work);
         }
     }
 
@@ -230,7 +223,7 @@ public sealed class StyleCopAnalyzersIntegrationTests
         }
         finally
         {
-            TryDelete(work);
+            await TestFolder.TryDeleteAsync(work);
         }
     }
 
@@ -261,7 +254,7 @@ public sealed class StyleCopAnalyzersIntegrationTests
         finally
         {
             ide.Dispose();
-            TryDelete(work);
+            await TestFolder.TryDeleteAsync(work);
         }
     }
 
@@ -290,7 +283,7 @@ public sealed class StyleCopAnalyzersIntegrationTests
             Assert.Equal("Error", diagnostics.First(d => d.GetProperty("id").GetString() == "SA1633").GetProperty("severity").GetString());
             Assert.Equal("Info", diagnostics.First(d => d.GetProperty("id").GetString() == "SA1600").GetProperty("severity").GetString());
         }
-        finally { ide.Dispose(); TryDelete(work); }
+        finally { ide.Dispose(); await TestFolder.TryDeleteAsync(work); }
     }
 
     [Fact]
@@ -311,7 +304,7 @@ public sealed class StyleCopAnalyzersIntegrationTests
             Assert.Equal("Error", diagnostics.First(d => d.GetProperty("id").GetString() == "SA1633").GetProperty("severity").GetString());
             Assert.Equal("Info", diagnostics.First(d => d.GetProperty("id").GetString() == "SA1600").GetProperty("severity").GetString());
         }
-        finally { ide.Dispose(); TryDelete(work); }
+        finally { ide.Dispose(); await TestFolder.TryDeleteAsync(work); }
     }
 
     [Fact]
@@ -356,7 +349,7 @@ public sealed class StyleCopAnalyzersIntegrationTests
             Assert.Contains("Background restore started:", restoreText);
             Assert.Contains("Restore completed:", restoreText);
         }
-        finally { ide.Dispose(); TryDelete(work); }
+        finally { ide.Dispose(); await TestFolder.TryDeleteAsync(work); }
     }
 
     [Fact]
@@ -386,7 +379,7 @@ public sealed class StyleCopAnalyzersIntegrationTests
             Assert.Contains("Requested restore started: " + Path.Combine(Path.GetDirectoryName(solution)!, "App.csproj"), restoreText);
             Assert.Contains("Restore completed:", restoreText);
         }
-        finally { ide.Dispose(); TryDelete(work); }
+        finally { ide.Dispose(); await TestFolder.TryDeleteAsync(work); }
     }
 
     [Fact]
@@ -436,6 +429,6 @@ public sealed class StyleCopAnalyzersIntegrationTests
                 Assert.True(applied.GetProperty("count").GetInt32() > 0, applied.ToString());
             }
         }
-        finally { ide.Dispose(); TryDelete(work); }
+        finally { ide.Dispose(); await TestFolder.TryDeleteAsync(work); }
     }
 }
