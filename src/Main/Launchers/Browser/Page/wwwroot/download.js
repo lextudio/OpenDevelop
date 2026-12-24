@@ -1,4 +1,5 @@
 // The site's large files.
+import { fetchFile } from './parts.js';
 import { lookForUpdate } from './release.js';
 
 /**
@@ -7,7 +8,7 @@ import { lookForUpdate } from './release.js';
  * @param Buffer SharedArrayBuffer for memory that workers can read too
  */
 export async function download(name, { onProgress, Buffer = ArrayBuffer } = {}) {
-	const response = await fetch(name);
+	const response = await fetchFile(name);
 	if (response.status === 404)
 		lookForUpdate(); // This tab may be older than the site.
 	if (!response.ok)

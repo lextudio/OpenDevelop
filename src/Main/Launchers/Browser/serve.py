@@ -20,6 +20,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.send_header("Cross-Origin-Opener-Policy", "same-origin")
         self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
         self.send_header("Cache-Control", "no-cache")  # It asks whether a file has changed.
+        if "/parts/" in self.path:  # split_site.py
+            self.send_header("Content-Encoding", "zstd")
         super().end_headers()
 
     def log_message(self, format, *arguments):

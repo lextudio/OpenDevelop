@@ -3,6 +3,7 @@ import { writeArchive, SdkFolder } from './filesystem.js';
 import { download, megabytes } from './download.js';
 import { loadSdk } from './sdk.js';
 import { build } from './build.js';
+import { resourceLoader } from './parts.js';
 import { files } from './files.js';
 import { folders } from './folders.js';
 import { csharpService } from './csharp-service.js';
@@ -51,6 +52,7 @@ globalThis.openAvalonFolders = folders;
 // The IDE runs on the SDK in the page. main.js uses the same builder. This SDK has no workloads.
 const { dotnet } = await import('./_framework/dotnet.js');
 dotnet
+	.withResourceLoader(resourceLoader)
 	.withEnvironmentVariable('DOTNET_ROOT', SdkFolder)
 	.withEnvironmentVariable('MSBuildEnableWorkloadResolver', 'false')
 	// .NET 11.0.1's garbage collector follows the interpreter's frames to learn which values are references, and now and then the chain

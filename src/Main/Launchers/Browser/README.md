@@ -117,6 +117,13 @@ when a servicing release of .NET has fixed the hang; to see whether it has, open
 Delete `Page/obj` after a move to another OpenAvalon, and between an interpreted page and one compiled ahead of time: a publish keeps files of
 the one before, and such a page may not start. `build_site.py` does it.
 
+### Large files
+
+`python3 split_site.py Page/out/wwwroot` replaces the files of more than 25 MiB, which is Cloudflare's limit, with parts: `ide.tar`, `sdk.tar` and the two
+`dotnet.native.*.wasm` that are compiled ahead of time. It comes after `build_site.py` and before `stamp_site.py`, and needs the program `zstd`. The server has to
+send the folder `parts` with `Content-Encoding: zstd`, as `serve.py` does. `parts.js` puts the parts together. Measured with three visits in one profile: a second
+visit takes about 7 s with parts and without them.
+
 ### Versions, and the end of .NET
 
 `python3 stamp_site.py Page/out/wwwroot`, the last step before a site is published, moves everything but `index.html` into a folder named after the content.
