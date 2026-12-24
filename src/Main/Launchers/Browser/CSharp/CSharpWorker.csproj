@@ -16,7 +16,7 @@
     <PublishTrimmed>$(RunAOTCompilation)</PublishTrimmed>
     <PublishTrimmed Condition="'$(PublishTrimmed)' == ''">false</PublishTrimmed>
     <WasmBuildNative Condition="'$(RunAOTCompilation)' != 'true'">false</WasmBuildNative>
-    <!-- Roslyn is not written for trimming; nothing of it is trimmed. Its System.* packages are older than the framework's, and the
+    <!-- Roslyn is not written for trimming; nothing is trimmed. Its System.* packages are older than the framework's, and the
          desktop build marks its assemblies as made for Windows. -->
     <NoWarn>$(NoWarn);IL2026;IL2104;IL3050;MSB3277;CA1416</NoWarn>
     <IdeConfiguration Condition="'$(IdeConfiguration)' == ''">Debug</IdeConfiguration>
@@ -26,8 +26,13 @@
     <Compile Include="Worker.cs;../Port/PortStream.cs" />
     <HostAssembly Include="$(RoslynHostFolder)*.dll" />
     <Reference Include="@(HostAssembly)" />
-    <TrimmerRootAssembly Include="@(HostAssembly->'%(Filename)')" />
   </ItemGroup>
+  <!-- The analyzers and generators of packages come at run time and may use every part of the framework, so every assembly stays whole. -->
+  <Target Name="KeepEverything" AfterTargets="_ComputeManagedAssemblyToLink">
+    <ItemGroup>
+      <TrimmerRootAssembly Include="@(ManagedAssemblyToLink->'%(Filename)')" RootMode="All" />
+    </ItemGroup>
+  </Target>
   <Target Name="RequireDesktopBuild" BeforeTargets="ResolveAssemblyReferences">
     <Error Text="$(RoslynHostFolder) is empty. Build the IDE for the desktop first: ./build.ps1" Condition="'@(HostAssembly)' == ''" />
   </Target>
