@@ -110,6 +110,33 @@ public sealed class ProjectLifecycleTests : IAsyncDisposable
         Assert.Contains("App", await ProjectNamesAsync());
     }
 
+    // A file the project names but the disk does not have: both remove entries take it out of the project, and the
+    // entries that need the file itself are not offered.
+    [Theory]
+    [InlineData("Remove")]
+    [InlineData("RemoveFromProject")]
+    public async Task MissingFile_LeavesTheProject(string entry)
+    {
+        var project = Path.Combine(_dir, "Lib", "Lib.csproj");
+        File.WriteAllText(project, File.ReadAllText(project).Replace("</Project>",
+            "  <ItemGroup>\n    <Compile Include=\"Gone.cs\" />\n    <Compile Include=\"AlsoGone.cs\" />\n  </ItemGroup>\n</Project>"));
+        await OpenAsync();
+
+        var menu = await _app.InvokeAsync("od.project-browser.context-menu", "MissingFile", "Gone.cs");
+        Assert.True(menu.GetProperty("success").GetBoolean(), menu + "\n" + await _app.InvokeAsync("od.project-browser.solution-tree"));
+        var ids = Flatten(menu.GetProperty("items"))
+            .Select(item => item.TryGetProperty("id", out var id) ? id.GetString() : null).ToArray();
+
+        var clicked = await _app.InvokeAsync("od.project-browser.invoke-context-menu", "MissingFile", entry, "Gone.cs");
+        Assert.True(clicked.GetProperty("started").GetBoolean(), clicked.ToString());
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(
+                () => Task.FromResult(!File.ReadAllText(project).Contains("\"Gone.cs\"")), TimeSpan.FromSeconds(10)),
+            entry + " left the file in the project: " + File.ReadAllText(project) + "\nmenu: " + string.Join(", ", ids));
+        Assert.Contains("AlsoGone.cs", File.ReadAllText(project));
+        Assert.DoesNotContain("Rename", ids);
+        Assert.DoesNotContain("Delete", ids);
+    }
+
     static IEnumerable<JsonElement> Flatten(JsonElement items)
     {
         foreach (var item in items.EnumerateArray())

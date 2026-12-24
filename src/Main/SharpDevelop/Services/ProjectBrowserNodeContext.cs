@@ -136,7 +136,7 @@ internal sealed record ProjectBrowserNodeContext(
             ProjectBrowserNodeKind.GhostFile => ProjectBrowserNodeState.File | ProjectBrowserNodeState.Openable | ProjectBrowserNodeState.OpenWith | ProjectBrowserNodeState.IncludeInProject | ProjectBrowserNodeState.None,
             ProjectBrowserNodeKind.SolutionFolder => ProjectBrowserNodeState.CreateChild | ProjectBrowserNodeState.Renameable | ProjectBrowserNodeState.RemovableFromSolution,
             ProjectBrowserNodeKind.SolutionItem => ProjectBrowserNodeState.File | ProjectBrowserNodeState.Openable | ProjectBrowserNodeState.OpenWith | ProjectBrowserNodeState.RemovableFromSolution,
-            ProjectBrowserNodeKind.WorkspaceFile => ProjectBrowserNodeState.File | ProjectBrowserNodeState.Openable | ProjectBrowserNodeState.OpenWith,
+            ProjectBrowserNodeKind.WorkspaceFile => ProjectBrowserNodeState.File | ProjectBrowserNodeState.Openable | ProjectBrowserNodeState.Renameable | ProjectBrowserNodeState.Deletable | ProjectBrowserNodeState.OpenWith,
             _ => ProjectBrowserNodeState.NoState
         });
 

@@ -719,11 +719,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
 
         ExecuteFileSystemAction(() =>
         {
-            if (IsVirtualProjectFile(target))
-            {
-                return;
-            }
-
+            // A file missing on disk is still an item of the project.
             if (target.IsFileLike || target.Kind == ProjectBrowserNodeKind.Folder)
             {
                 var projectPathHint = target.BoundProjectTree?.Root?.FilePath;

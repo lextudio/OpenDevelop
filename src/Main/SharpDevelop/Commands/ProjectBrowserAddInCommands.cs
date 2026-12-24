@@ -239,7 +239,8 @@ internal sealed class RenameProjectBrowserItemCommand : ProjectBrowserCommandBas
     public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.Rename}") {
         Placements = [
             CommandPlacement.KnownPlacements.SolutionExplorerSolutionContextMenu.WithInsertPosition(insertBefore: "PropertiesSeparator").WithPriority(70),
-            ShellPlacements.ProjectBrowserContextMenuCommonEditBase.WithInsertPosition(insertAfter: "EditSeparator").WithPriority(1050),
+            ShellPlacements.ProjectBrowserContextMenuCommonEditBase.WithInsertPosition(insertAfter: "EditSeparator").WithPriority(1050)
+                .WithVisibleWhen(ShellContextKey.Has(ShellContextKey.OwnerState, "Renameable")),
             ShellPlacements.ProjectBrowserContextMenuSolutionFolderNode.WithInsertPosition(insertAfter: "Separator1").WithPriority(1030),
         ],
         ItemId = "Rename",
@@ -253,7 +254,8 @@ internal sealed class RenameProjectBrowserItemCommand : ProjectBrowserCommandBas
 internal sealed class DeleteProjectBrowserItemCommand : ProjectBrowserCommandBase
 {
     public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.Delete}") {
-        Placements = [ShellPlacements.ProjectBrowserContextMenuCommonEditBase.WithPriority(1060)],
+        Placements = [ShellPlacements.ProjectBrowserContextMenuCommonEditBase.WithPriority(1060)
+            .WithVisibleWhen(ShellContextKey.Has(ShellContextKey.OwnerState, "Deletable"))],
         ItemId = "Delete",
     };
 
@@ -631,7 +633,7 @@ internal sealed class RemoveMissingProjectBrowserItemCommand : ProjectBrowserCom
         VisibleWhen = ShellContextKey.Has(ShellContextKey.OwnerState, "Missing"),
     };
 
-    protected override void Run(ProjectBrowserNodeContext? node) => Controller.Delete(node);
+    protected override void Run(ProjectBrowserNodeContext? node) => Controller.RemoveFromProject(node);
 }
 
 /// <summary>File &gt; New &gt; Project: adds to the solution.</summary>
