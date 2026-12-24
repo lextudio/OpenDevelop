@@ -9,6 +9,9 @@
 #                           ->  build/macos/opendevelop.icns
 #                               (CFBundleIconFile of OpenDevelop.app)
 #
+# images/opendevelop-16.png, -20.png and -24.png are drawn by hand for these sizes, pixel by pixel: the frame of the
+# master turns into a haze there. Both icons take them; every other size is scaled from the master.
+#
 # Only the serialisation is scripted; the masters stay hand-made. The running window icon comes from
 # the .ico on every platform (WpfWorkbench.xaml sets Window.Icon explicitly, because the app runs as
 # "dotnet exec OpenDevelop.dll"), while Finder and the Dock read the .icns, so both must be rebuilt
@@ -28,6 +31,7 @@ fi
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 repo_root="$(cd "$script_dir/.." && pwd)"
 master="${1:-$repo_root/images/opendevelop.png}"
+custom_master=$#
 icns_out="$repo_root/build/macos/opendevelop.icns"
 ico_out="$repo_root/build/windows/opendevelop.ico"
 
@@ -79,11 +83,18 @@ fi
 work_dir="$(mktemp -d -t opendevelop-branding.XXXXXX)"
 trap 'rm -rf "$work_dir"' EXIT
 
+# resize SIZE OUTPUT: the image drawn for this size when there is one, else the master scaled. The drawn ones belong
+# to the default master only.
+resize() {
+  local drawn="$repo_root/images/opendevelop-$1.png"
+  if [[ $custom_master == 0 && -f "$drawn" ]]; then cp "$drawn" "$2"; else sips -z "$1" "$1" "$master" --out "$2" >/dev/null; fi
+}
+
 # The ten files iconutil expects. 512@2x is 1024, the largest an .icns carries.
 iconset="$work_dir/opendevelop.iconset"
 mkdir -p "$iconset"
 for size in 16 32 128 256 512; do
-  sips -z "$size" "$size" "$master" --out "$iconset/icon_${size}x${size}.png" >/dev/null
+  resize "$size" "$iconset/icon_${size}x${size}.png"
   sips -z "$((size * 2))" "$((size * 2))" "$master" --out "$iconset/icon_${size}x${size}@2x.png" >/dev/null
 done
 
@@ -92,8 +103,8 @@ iconutil -c icns "$iconset" -o "$icns_out"
 
 # Windows renders these sizes in Explorer, the taskbar, Alt-Tab and file properties.
 ico_images=()
-for size in 16 24 32 48 64 128 256; do
-  sips -z "$size" "$size" "$master" --out "$work_dir/ico_$size.png" >/dev/null
+for size in 16 20 24 32 48 64 128 256; do
+  resize "$size" "$work_dir/ico_$size.png"
   ico_images+=("$work_dir/ico_$size.png")
 done
 pwsh -NoProfile "$script_dir/windows/write-ico.ps1" "$ico_out" "${ico_images[@]}"
