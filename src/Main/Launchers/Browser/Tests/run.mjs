@@ -445,9 +445,33 @@ const tests = {
 	},
 
 	async 'starts again when the graphics device is lost, and says so'() {
-		await start();
-		await startsAgain(() => browser.call('Browser.crashGpuProcess').catch(() => { }));
-		await until('the page says so', () => browser.evaluate(`document.getElementById('restart-notice')?.innerText.includes('graphics device')`));
+		// OpenAvalon draws in a worker, which says when its device is lost. The test can say it in the worker's place.
+		const keepWorker = `globalThis.Worker = class extends Worker {
+			constructor(url, options) {
+				super(url, options);
+				if (options?.name === 'ProGPU WebGPU dispatcher')
+					globalThis.loseDevice = () => {
+						for (const data of [{ type: 'status', title: 'WebGPU device lost', detail: 'said by the test', isError: true }, { type: 'device-lost' }])
+							this.dispatchEvent(new MessageEvent('message', { data }));
+					};
+			}
+		}`;
+		await withPageScript(keepWorker, async () => {
+			await start();
+			await browser.evaluate(`navigator.gpu.requestAdapter().then(adapter => adapter.requestDevice()).then(device => {
+				globalThis.testDevice = device;
+				device.lost.then(() => console.log("[test] the test's own device is lost"));
+			})`);
+			await startsAgain(async () => {
+				const answer = await browser.call('Browser.crashGpuProcess').then(() => 'done', e => e.message);
+				const isLost = () => browser.lines.some(line => line.startsWith("[test] the test's own") || line.includes('WebGPU device lost'));
+				if (await until('a device is lost', isLost, 40).catch(() => false))
+					return;
+				console.log(`        The browser reports no lost device (crash of its GPU process: ${answer}), so the test does.`);
+				await browser.evaluate('loseDevice()');
+			});
+			await until('the page says so', () => browser.evaluate(`document.getElementById('restart-notice')?.innerText.includes('graphics device')`));
+		});
 	},
 
 	async 'takes a new version of the site as a whole, and keeps the user\'s files'() {
@@ -492,6 +516,7 @@ const tests = {
 	async 'says when the browser cannot keep files'() {
 		await start();
 		await browser.call('Storage.overrideQuotaForOrigin', { origin: new URL(address).origin, quotaSize: 1 });
+		await sleep(31000); // For 30 seconds the browser goes by the free space that it knew.
 		await openProject(); // Which writes files.
 		await until('the page says that the storage is full', () => browser.evaluate(`document.getElementById('files-notice')?.innerText.includes('storage is full')`));
 		await browser.call('Storage.overrideQuotaForOrigin', { origin: new URL(address).origin });
