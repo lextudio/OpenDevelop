@@ -1959,43 +1959,53 @@ public sealed class DebuggerFeatureIntegrationTests
                 }
             }
 
-            Assert.False(await HasBreakpointAsync());
-
-            var (x, y) = await GutterPointAsync();
-			var reset = await _app.InvokeAsync("od.pointer-events", true);
-			Assert.True(reset.GetProperty("success").GetBoolean(), reset.ToString());
-			var pressed = await _app.PressPointerAsync(x, y);
-			Assert.True(pressed.GetProperty("ok").GetBoolean(), pressed.ToString());
-			// The system delivers the press after the call has returned, on a busy machine noticeably later
-			var delivery = await _app.InvokeAsync("od.pointer-events", false);
-			for (int i = 0; i < 25 && delivery.GetProperty("count").GetInt32() == 0; i++)
-			{
-				await Task.Delay(200);
-				delivery = await _app.InvokeAsync("od.pointer-events", false);
-			}
-			Assert.True(delivery.GetProperty("count").GetInt32() > 0,
-				$"The Icon Bar press at ({x},{y}) never reached the main window: {delivery}");
-			var released = await _app.ReleasePointerAsync(x, y);
-			Assert.True(released.GetProperty("ok").GetBoolean(), released.ToString());
-            if (!await OpenDevelopAppFixture.PollUntilAsync(HasBreakpointAsync, TimeSpan.FromSeconds(10)))
+            // One real click, and the breakpoint state it has to bring about. A failure tells a lost press or release from
+            // a click on another line: what the window got, what lies under the point, where the line is now, every bookmark.
+            async Task<(double x, double y)> ClickAsync(bool breakpointExpected)
             {
-                // What lay over the Icon Bar there (the Windows runners got a Border, on a 1024x768 screen).
-                var under = await _app.InvokeAsync("od.ui.hit-test-screen", x, y);
-                Assert.Fail($"A click on the empty Icon Bar at line {line} ({x},{y}) did not add a breakpoint. The window got: {delivery}; under the point: {under}");
+                var (x, y) = await GutterPointAsync();
+                var reset = await _app.InvokeAsync("od.pointer-events", true);
+                Assert.True(reset.GetProperty("success").GetBoolean(), reset.ToString());
+
+                // The system delivers an event after the call has returned, on a busy machine noticeably later.
+                async Task<(int presses, int releases)> DeliveredAsync()
+                {
+                    var delivery = await _app.InvokeAsync("od.pointer-events", false);
+                    return (delivery.GetProperty("count").GetInt32(), delivery.GetProperty("releases").GetArrayLength());
+                }
+
+                var pressed = await _app.PressPointerAsync(x, y);
+                Assert.True(pressed.GetProperty("ok").GetBoolean(), pressed.ToString());
+                await OpenDevelopAppFixture.PollUntilAsync(async () => (await DeliveredAsync()).presses > 0, TimeSpan.FromSeconds(5));
+                // Always let the button go, also when the press did not arrive.
+                var released = await _app.ReleasePointerAsync(x, y);
+                Assert.True(released.GetProperty("ok").GetBoolean(), released.ToString());
+
+                var changed = await OpenDevelopAppFixture.PollUntilAsync(
+                    async () => await HasBreakpointAsync() == breakpointExpected, TimeSpan.FromSeconds(10));
+                if (!changed || await DeliveredAsync() != (1, 1))
+                {
+                    var delivery = await _app.InvokeAsync("od.pointer-events", false);
+                    // What lay over the Icon Bar there (the Windows runners got a Border, on a 1024x768 screen).
+                    var under = await _app.InvokeAsync("od.ui.hit-test-screen", x, y);
+                    var linePoint = await _app.InvokeAsync("od.editor.icon-bar-line-point", line);
+                    var bookmarks = await _app.InvokeAsync("od.editor.icon-bar-bookmarks");
+                    Assert.Fail($"The click on the Icon Bar at line {line} ({x},{y}) had to {(breakpointExpected ? "add" : "remove")} the breakpoint "
+                        + $"(done: {changed}) with one press and one release. The window got: {delivery}; under the point: {under}; "
+                        + $"the line is now at: {linePoint}; bookmarks: {bookmarks}");
+                }
+                return (x, y);
             }
+
+            Assert.False(await HasBreakpointAsync());
+            var (x, y) = await ClickAsync(breakpointExpected: true);
 
             // Stay on the breakpoint long enough for its popup, then leave the gutter: both used to throw.
             await Task.Delay(TimeSpan.FromSeconds(2));
             await _app.MovePointerAsync(x + 400, y + 200);
             await Task.Delay(TimeSpan.FromSeconds(1));
 
-            (x, y) = await GutterPointAsync();
-			pressed = await _app.PressPointerAsync(x, y);
-			Assert.True(pressed.GetProperty("ok").GetBoolean(), pressed.ToString());
-			released = await _app.ReleasePointerAsync(x, y);
-			Assert.True(released.GetProperty("ok").GetBoolean(), released.ToString());
-            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => !await HasBreakpointAsync(), TimeSpan.FromSeconds(10)),
-                $"A second click on the Icon Bar at line {line} did not remove the breakpoint.");
+            await ClickAsync(breakpointExpected: false);
         }
         finally
         {
