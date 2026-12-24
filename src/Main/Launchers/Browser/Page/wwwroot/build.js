@@ -3,6 +3,7 @@
 // that the run is for (`roots`, WorkFolders.cs): a program must neither see the user's other files nor change them or the IDE.
 import { applyChanges, remember, takeChanges, within } from './changes.js';
 import { find, fs } from './filesystem.js';
+import { hasRuntimeEnded } from './release.js';
 
 /** What a worker sends, and what the IDE gets; Port/RunMessage.cs has the others. */
 const Ready = 0, ErrorText = 2, Exit = 3;
@@ -245,7 +246,7 @@ export const build = {
 	},
 
 	listen(receive) {
-		listen = receive;
+		listen = (id, kind, text) => hasRuntimeEnded() || receive(id, kind, text);
 	},
 
 	run(id, folder, args, env, roots) {

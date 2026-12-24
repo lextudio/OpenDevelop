@@ -1,5 +1,6 @@
 // The C# service's worker (CSharp/), for CSharpServiceStarter.cs.
 import { takeNamed } from './changes.js';
+import { hasRuntimeEnded } from './release.js';
 
 let worker = null;
 /** The files that the worker has. */
@@ -13,7 +14,7 @@ export const csharpService = {
 		started.onmessage = ({ data }) => {
 			if (typeof data === 'string')
 				console.log(data);
-			else if (worker === started)
+			else if (worker === started && !hasRuntimeEnded())
 				receive({ data });
 		};
 		started.onerror = e => console.error('[C# service] ' + (e.message ?? 'did not load'));

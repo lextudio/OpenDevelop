@@ -1,5 +1,6 @@
 // The WPF designer's worker (design-worker.js), for DesignHostStarter.cs. One serves all documents.
 import { takeChanges, within } from './changes.js';
+import { hasRuntimeEnded } from './release.js';
 
 /** Where the add-in's host is, among the IDE's files. */
 const HostFolder = '/ide/AddIns/DisplayBindings/WpfDesign/Host';
@@ -27,7 +28,7 @@ export const designer = {
 		started.onmessage = ({ data }) => {
 			if (typeof data === 'string')
 				console.log('[WPF designer] ' + data);
-			else if (worker !== started)
+			else if (worker !== started || hasRuntimeEnded())
 				return;
 			else if (data.ended)
 				ended(data.ended);
@@ -35,7 +36,7 @@ export const designer = {
 				receive({ data });
 		};
 		started.onerror = e => {
-			if (worker === started)
+			if (worker === started && !hasRuntimeEnded())
 				ended(e.message ?? 'The worker did not load.');
 		};
 		const host = takeChanges(new Map(), path => path.startsWith(HostFolder + '/'));

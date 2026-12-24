@@ -11,6 +11,8 @@ const RestartKey = 'opendevelop-restart', EndedKey = 'opendevelop-ended';
 const HourInMilliseconds = 3600000, ShortTime = 180000;
 
 let hasEnded = false;
+/** Workers still send then, and .NET takes nothing any more. */
+export const hasRuntimeEnded = () => hasEnded;
 const reasonOfStart = sessionStorage.getItem(RestartKey);
 sessionStorage.removeItem(RestartKey);
 /** Nobody has asked for this start. */
