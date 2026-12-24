@@ -2824,6 +2824,35 @@ public sealed class FormsDesignerHostClientTests
 		}
 	}
 
+	/// <summary>A row must have something in the source to write to. The designers add rows of their own (Locked), which are no
+	/// property of the control: an assignment to one does not compile, so they are neither offered nor accepted.</summary>
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task ChildHost_OffersNoPropertyThatTheControlDoesNotHave(bool visualBasic)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, HostDll());
+		Assert.True((await client.OpenAsync(visualBasic ? VbSnapshot(1, "rows") : Snapshot(1, "rows"), timeout.Token)).Accepted);
+		DesignerSessionState state = null!;
+		foreach (var type in new[] { "Panel", "TableLayoutPanel", "FlowLayoutPanel", "TabControl", "ToolStrip", "TextBox", "ListView", "DataGridView", "Timer", "ToolTip", "ImageList" })
+			state = await client.AddElementAsync(1, "Form1", new DesignerToolboxItemInfo { TypeName = "System.Windows.Forms." + type }, "the" + type, 0, 0, cancellationToken: timeout.Token);
+		var source = DesignerText(await client.FlushAsync(1, timeout.Token));
+
+		string[] designTime = ["Locked", "GenerateMember", "Modifiers", "DrawGrid", "SnapToGrid", "GridSize", "Localizable", "Language", "TrayLocation", "TrayHeight", "TrayLargeIcon"];
+		var offered = state.Components.SelectMany(component => component.Properties
+			.Where(property => designTime.Contains(property.Name)).Select(property => component.Name + "." + property.Name)).ToArray();
+		Assert.Empty(offered);
+		var refused = await Assert.ThrowsAnyAsync<Exception>(() => client.SetPropertyAsync(1, "button1", "Locked", "True", timeout.Token));
+		Assert.Contains("button1.Locked is read-only", refused.Message, StringComparison.Ordinal);
+		Assert.Equal(source, DesignerText(await client.FlushAsync(1, timeout.Token)));
+
+		// What the control does have is still there, on the form also what only a derived class may set.
+		Assert.Contains(state.Components.Single(component => component.Name == "button1").Properties, property => property.Name == "TabIndex");
+		Assert.Contains(state.Components.Single(component => component.Name == "Form1").Properties, property => property.Name == "DoubleBuffered");
+		Assert.Contains(state.Components.Single(component => component.Name == "theTableLayoutPanel").Properties, property => property.Name == "ColumnCount");
+	}
+
 	/// <summary>The project-components Toolbox category: the IDE finds a project's controls and
 	/// design-time-visible non-visual components from metadata alone (never loading the assembly)
 	/// and hands the child only the type name, which the child resolves against the snapshot's

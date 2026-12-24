@@ -1893,7 +1893,7 @@ sealed class DesignerHostService : IDesignerChildService
 		// Keep the image mutation boundary aligned with DescribeProperties: an image is exposed as
 		// an opaque Unsupported value even though the underlying WinForms descriptor is writable.
 		// It must never accept the display token as a scalar edit.
-		if (property.IsReadOnly || IsResourceImageProperty(property.PropertyType))
+		if (property.IsReadOnly || !IsInSource(component, property) || IsResourceImageProperty(property.PropertyType))
 			throw new InvalidOperationException($"Property {elementId}.{propertyName} is read-only.");
 		var referenceCandidates = ComponentReferenceCandidates(host, component, property);
 		// A System.Type is typed as its full name and resolved like the designer source's own type
@@ -3003,6 +3003,14 @@ sealed class DesignerHostService : IDesignerChildService
 			yield return (shared.Contains(property.Name) && ExtenderSetter(property) is { } setter
 				? property.Name + "_" + setter[..setter.IndexOf('.')] : property.Name, property);
 	}
+
+	/// <summary>Whether the source can set the property: the component's class has it, or another component gives it. What only the
+	/// designer adds, such as Locked, would be an assignment that does not compile. Visual Studio keeps those in the form's .resx,
+	/// which this designer does not do. The form's own code may also set what is protected.</summary>
+	bool IsInSource(IComponent component, PropertyDescriptor property)
+		=> property.Name == "Name" || ExtenderSetter(property) != null
+			|| component.GetType().GetMember(property.Name, MemberTypes.Property, BindingFlags.Public | BindingFlags.Instance
+				| (component == GetHost().RootComponent ? BindingFlags.NonPublic : 0)).Length > 0;
 
 	static PropertyDescriptor? FindProperty(IComponent component, string propertyName)
 		=> NamedProperties(component).FirstOrDefault(item => item.Name == propertyName).Property;
@@ -4532,7 +4540,7 @@ sealed class DesignerHostService : IDesignerChildService
 		var result = new List<DesignerPropertyInfo>();
 		var elementId = component.Site?.Name ?? "";
 		foreach (var (name, property) in NamedProperties(component)) {
-			if (!property.IsBrowsable || property.Name is "Site" or "Container" or "Parent") continue;
+			if (!property.IsBrowsable || property.Name is "Site" or "Container" or "Parent" || !IsInSource(component, property)) continue;
 			var assignedInSource = assignedTargets.Contains(ExtenderSetter(property) is { } setter
 				? ExtenderCallKey(setter, elementId, isRootComponent) : PropertyTarget(elementId, property.Name, isRootComponent));
 			var isImageProperty = IsResourceImageProperty(property.PropertyType);
