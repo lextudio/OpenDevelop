@@ -327,7 +327,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			string directory = Path.GetDirectoryName(output);
 			groups.Add(new OutputGroupSnapshot("Built", new[] { output }) { KeyOutput = output, RootDirectory = directory });
 			if (!string.Equals(debugType, "none", StringComparison.OrdinalIgnoreCase) && !string.Equals(debugType, "embedded", StringComparison.OrdinalIgnoreCase))
-				groups.Add(new OutputGroupSnapshot("Symbols", new[] { Path.ChangeExtension(output, ".pdb") }) { RootDirectory = directory });
+				groups.Add(new OutputGroupSnapshot("Symbols", new[] { CompilableProject.GetFileBesideOutput(output, ".pdb") }) { RootDirectory = directory });
 			if (!string.IsNullOrEmpty(documentation)) // the build copies it beside the assembly
 				groups.Add(new OutputGroupSnapshot("Documentation", new[] { Path.Combine(directory, Path.GetFileName(documentation)) }) { RootDirectory = directory });
 		}

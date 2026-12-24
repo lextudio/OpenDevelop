@@ -12,6 +12,7 @@ using System.Text.RegularExpressions;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.LanguageServices.Xaml;
 using ICSharpCode.SharpDevelop.Editor;
+using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Workbench;
 using OpenDevelop.Extensibility.Designers;
 using OpenDevelop.Extensibility;
@@ -209,8 +210,8 @@ public sealed class ContributedDesignerDescriptor
 		var output = project.OutputAssemblyFullPath?.ToString();
 		if (string.IsNullOrEmpty(output))
 			throw new InvalidOperationException($"Project {project.Name} has no output assembly for its designer to run with.");
-		string runtimeConfig = Path.ChangeExtension(output, ".runtimeconfig.json");
-		string deps = Path.ChangeExtension(output, ".deps.json");
+		string runtimeConfig = CompilableProject.GetFileBesideOutput(output, ".runtimeconfig.json");
+		string deps = CompilableProject.GetFileBesideOutput(output, ".deps.json");
 		if (!File.Exists(runtimeConfig) || !File.Exists(deps))
 			throw new InvalidOperationException($"Build project {project.Name} first: its designer runs with the project's {Path.GetFileName(runtimeConfig)} and {Path.GetFileName(deps)}.");
 		return new ContributedDesignerLaunch(Id, HostDll, PoolKey, runtimeConfig, deps) { Launcher = HostLauncher.Value };

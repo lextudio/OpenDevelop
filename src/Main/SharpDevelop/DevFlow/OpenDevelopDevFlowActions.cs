@@ -891,8 +891,8 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				string runtimeConfig = null, depsFile = null;
 				bool runtimeConfigExists = false, depsFileExists = false;
 				if (!string.IsNullOrEmpty(outputAssembly)) {
-					runtimeConfig = System.IO.Path.ChangeExtension(outputAssembly, ".runtimeconfig.json");
-					depsFile = System.IO.Path.ChangeExtension(outputAssembly, ".deps.json");
+					runtimeConfig = CompilableProject.GetFileBesideOutput(outputAssembly, ".runtimeconfig.json");
+					depsFile = CompilableProject.GetFileBesideOutput(outputAssembly, ".deps.json");
 					runtimeConfigExists = System.IO.File.Exists(runtimeConfig);
 					depsFileExists = System.IO.File.Exists(depsFile);
 				}

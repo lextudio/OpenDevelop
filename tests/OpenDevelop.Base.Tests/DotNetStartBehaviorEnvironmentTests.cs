@@ -117,6 +117,30 @@ public sealed class DotNetStartBehaviorEnvironmentTests : IDisposable
 		Assert.Equal(expected, DotNetStartBehavior.RunsOnlyWithRoot(new DotNetSdkInfo { RootPath = root, Origin = DotNetSdkOrigin.Custom }, program));
 	}
 
+	/// <summary>Such a program has no extension on macOS and Linux, where ".App" of "My.App" was taken for one.</summary>
+	[Theory]
+	[InlineData("My.App")]
+	[InlineData("My.App.dll")]
+	[InlineData("My.App.exe")]
+	public void AProgramWithADotInItsName_GetsTheRootToo(string name)
+	{
+		string root = Path.Combine(_directory, "dotnet");
+		Directory.CreateDirectory(Path.Combine(root, "shared", "Microsoft.NETCore.App", "10.0.3"));
+		File.WriteAllText(Path.Combine(_directory, "My.App.runtimeconfig.json"), Net10App);
+
+		Assert.True(DotNetStartBehavior.RunsOnlyWithRoot(new DotNetSdkInfo { RootPath = root, Origin = DotNetSdkOrigin.Custom }, Path.Combine(_directory, name)));
+	}
+
+	[Theory]
+	[InlineData("My.App", ".pdb", "My.App.pdb")]
+	[InlineData("My.App.dll", ".pdb", "My.App.pdb")]
+	[InlineData("My.App.EXE", ".deps.json", "My.App.deps.json")]
+	[InlineData("App", ".pdb", "App.pdb")]
+	[InlineData("My.App.dll", "", "My.App")]
+	[InlineData("", ".pdb", "")]
+	public void AFileBesideTheOutput_KeepsTheWholeName(string output, string extension, string expected)
+		=> Assert.Equal(expected, CompilableProject.GetFileBesideOutput(output, extension));
+
 	[Fact]
 	public void TheInstallersFolders_AreFoundWithoutHelp_AFolderInTheHomeIsNot()
 	{

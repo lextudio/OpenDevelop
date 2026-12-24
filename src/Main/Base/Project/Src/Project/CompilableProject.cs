@@ -211,6 +211,19 @@ namespace ICSharpCode.SharpDevelop.Project
 		}
 
 		/// <summary>
+		/// A file the build writes beside an assembly or program, such as its .pdb or .runtimeconfig.json. A program has no extension on macOS
+		/// and Linux, so <c>Path.ChangeExtension</c> would take ".App" of "My.App" for one.
+		/// </summary>
+		/// <param name="output">The path of the .dll, .exe or program without an extension, such as <see cref="OutputAssemblyFullPath"/>.</param>
+		/// <param name="extension">With its dot; empty for the program itself on macOS and Linux.</param>
+		public static string GetFileBesideOutput(string output, string extension)
+		{
+			if (string.IsNullOrEmpty(output))
+				return output;
+			return Path.GetExtension(output).ToLowerInvariant() is ".dll" or ".exe" ? Path.ChangeExtension(output, null) + extension : output + extension;
+		}
+
+		/// <summary>
 		/// Whether a program of the project is its .dll only, started with <c>dotnet</c>: the SDK writes no launcher with
 		/// <c>UseAppHost=false</c>. A .NET Framework program is always an .exe.
 		/// </summary>

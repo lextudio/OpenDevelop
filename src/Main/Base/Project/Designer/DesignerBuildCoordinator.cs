@@ -139,7 +139,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			var inputs = new List<string>();
 			CollectInputs(project, inputs, new HashSet<string>(StringComparer.OrdinalIgnoreCase));
 			var inputUtc = inputs.Where(path => !string.IsNullOrEmpty(path)).Select(LastWriteUtc).DefaultIfEmpty(DateTime.MinValue).Max();
-			var artifacts = new[] { output, Path.ChangeExtension(output, ".deps.json"), Path.ChangeExtension(output, ".runtimeconfig.json") };
+			var artifacts = new[] { output, CompilableProject.GetFileBesideOutput(output, ".deps.json"), CompilableProject.GetFileBesideOutput(output, ".runtimeconfig.json") };
 			var requiredArtifacts = requireRuntimeGraph ? artifacts : artifacts.Take(1);
 			var hasOutput = !string.IsNullOrEmpty(output) && requiredArtifacts.All(File.Exists);
 			var outputUtc = artifacts.Where(File.Exists).Select(LastWriteUtc).DefaultIfEmpty(DateTime.MinValue).Min();

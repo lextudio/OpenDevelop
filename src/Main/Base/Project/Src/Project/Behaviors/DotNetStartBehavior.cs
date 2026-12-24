@@ -247,11 +247,11 @@ namespace ICSharpCode.SharpDevelop.Project
 		{
 			if (string.IsNullOrEmpty(program) || IsMachineWide(sdk.RootPath))
 				return false;
-			string apphost = Path.ChangeExtension(program, OperatingSystem.IsWindows() ? ".exe" : null);
+			string apphost = CompilableProject.GetFileBesideOutput(program, OperatingSystem.IsWindows() ? ".exe" : "");
 			if (File.Exists(apphost) && sdk.Architecture is { } architecture
 				&& ICSharpCode.SharpDevelop.Project.Sdk.DotNetSdkService.DetectHostArchitecture(apphost) is { } own && own != architecture)
 				return false;
-			return HasFrameworksOf(sdk.RootPath, Path.ChangeExtension(program, ".runtimeconfig.json"));
+			return HasFrameworksOf(sdk.RootPath, CompilableProject.GetFileBesideOutput(program, ".runtimeconfig.json"));
 		}
 
 		/// <summary>
