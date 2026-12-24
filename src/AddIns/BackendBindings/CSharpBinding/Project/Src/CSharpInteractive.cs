@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Gui;
+using ICSharpCode.SharpDevelop.Project.Sdk;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
 
@@ -25,11 +26,23 @@ namespace CSharpBinding
 
 		public override string Name => "C# Interactive";
 
-		/// <summary>The program, and the folder where it finds Roslyn.</summary>
+		/// <summary>
+		/// The program, and the folder where it finds Roslyn. It runs on the .NET of the selected SDK, as <c>dotnet fsi</c> does: by its own
+		/// configuration it would run on the oldest .NET that is installed beside that SDK.
+		/// </summary>
 		protected override IReadOnlyList<string> Arguments => [
+			.. RuntimeOf(DotNetSdkService.ResolveEffectiveSdk()),
 			Path.Combine(Path.GetDirectoryName(typeof(CSharpInteractive).Assembly.Location), "Interactive", "OpenDevelop.CSharpInteractive.dll"),
 			Path.GetDirectoryName(Assembly.Load("Microsoft.CodeAnalysis").Location),
 		];
+
+		static IReadOnlyList<string> RuntimeOf(DotNetSdkInfo sdk)
+		{
+			if (sdk?.HighestSdkVersion == null)
+				return [];
+			string configuration = Path.Combine(sdk.RootPath, "sdk", sdk.HighestSdkVersion, "dotnet.runtimeconfig.json");
+			return File.Exists(configuration) ? ["exec", "--runtimeconfig", configuration] : [];
+		}
 
 		/// <summary>Typed, several lines would run as soon as the first of them are complete.</summary>
 		protected override string ToEntry(string code)

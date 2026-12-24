@@ -915,7 +915,9 @@ public sealed class TerminalPadTests
 			var selection = await SendToTerminalAsync();
 			Assert.True(selection.GetProperty("ran").GetBoolean(), selection.ToString());
 			await WaitForLineAsync("multi-a");
-			await WaitForLineAsync("multi-b");
+			// The shell gets both lines at once. One without a line editor (dash) prints its prompt after the first and shows the output of
+			// the second behind it.
+			await WaitForLineAsync("multi-b", "$ multi-b");
 
 			// No editor: the command is disabled.
 			await app.InvokeAsync("od.close-all-document-views");
@@ -1457,17 +1459,17 @@ public sealed class TerminalPadTests
 
 	static IEnumerable<string> Lines(JsonElement screen) => (screen.GetProperty("text").GetString() ?? "").Split('\n');
 
-	async Task<JsonElement> WaitForLineAsync(string line)
+	async Task<JsonElement> WaitForLineAsync(params string[] anyOf)
 	{
 		JsonElement last = default;
 		for (var attempt = 0; attempt < 50; attempt++)
 		{
 			last = await app.InvokeAsync("od.terminal.text");
-			if (last.TryGetProperty("text", out _) && Lines(last).Contains(line))
+			if (last.TryGetProperty("text", out _) && Lines(last).Any(anyOf.Contains))
 				return last;
 			await Task.Delay(100);
 		}
-		Assert.Fail($"The terminal never showed a line '{line}'.\n{last}");
+		Assert.Fail($"The terminal never showed a line '{string.Join("' or '", anyOf)}'.\n{last}");
 		return last;
 	}
 

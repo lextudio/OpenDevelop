@@ -29,8 +29,10 @@ static class Program
 			return 1;
 		}
 		Console.CancelKeyPress += (_, e) => e.Cancel = true; // The session decides.
+		// The same .NET as this process, which the IDE chose.
+		string runtime = Path.GetFileName(Path.GetDirectoryName(typeof(object).Assembly.Location))!;
 		for (string[] again = []; ;) {
-			using var session = Process.Start(new ProcessStartInfo(Environment.ProcessPath!, ["exec", Assembly.GetExecutingAssembly().Location, SessionArgument, folder, .. again]))!;
+			using var session = Process.Start(new ProcessStartInfo(Environment.ProcessPath!, ["exec", "--fx-version", runtime, Assembly.GetExecutingAssembly().Location, SessionArgument, folder, .. again]))!;
 			session.WaitForExit();
 			if (session.ExitCode is not (StartAgain or StartEmpty))
 				return session.ExitCode;

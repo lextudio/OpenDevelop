@@ -175,7 +175,8 @@ namespace ICSharpCode.SharpDevelop.Project
 				System.Windows.Threading.DispatcherPriority.Loaded,
 				new Action(
 					delegate {
-						if (filesToOpen.Count == 0)
+						// The solution may be closed again by now: its files do not belong into the next one.
+						if (filesToOpen.Count == 0 || Project.IsDisposed)
 							return;
 						// A document opened since the project was loaded is what the user is looking at: restore behind it.
 						var active = SD.Workbench.ActiveWorkbenchWindow;
