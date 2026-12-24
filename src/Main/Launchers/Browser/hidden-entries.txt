@@ -3,6 +3,7 @@
 
 # Programs, folders and processes of the computer
 /SharpDevelop/Workbench/MainMenu/Tools ICSharpCode.SharpDevelop.Commands.ExternalToolsMenuAnchor
+/SharpDevelop/Workbench/MainMenu/Tools Separator1
 /SharpDevelop/Dialogs/OptionsDialog/ToolsOptions ExternalTools
 /SharpDevelop/Dialogs/OptionsDialog/ToolsOptions ServiceReferences
 /SharpDevelop/Workbench/OpenFileTab/ContextMenu OpenFolderContainingFileFromTab
