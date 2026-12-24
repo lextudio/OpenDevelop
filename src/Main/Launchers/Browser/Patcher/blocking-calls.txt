@@ -15,7 +15,7 @@ OpenDevelop.dll | ICSharpCode.SharpDevelop.Project.MinimalMSBuildEngine::RunReso
 ICSharpCode.LanguageServices.Roslyn.dll | ICSharpCode.SharpDevelop.LanguageServices.Roslyn.CSharpVBLanguageService::OnTextChanged | typing in a C# or VB file
 OpenDevelop.Extensibility.dll | OpenDevelop.Extensibility.Commands.IClientContext::TryGetValue | commands of extensions
 OpenDevelop.Extensibility.Remoting.dll | OpenDevelop.Extensibility.Remoting.ExtensionProcess::DisposeCreated | what extensions leave behind
-AddIns/Debugger/Debugger.AddIn.dll | Debugger.AddIn.Service.Dap.DapSession::Stop | the end of a debug session
+AddIns/Debugger/Debugger.AddIn.dll | Debugger.AddIn.Service.Dap.DapSession::End | the end of a debug session
 AddIns/Debugger/Debugger.AddIn.dll | ICSharpCode.SharpDevelop.Services.WindowsDebugger::SetInstructionPointer | Set Next Statement
 AddIns/Misc/PackageManagement/PackageManagement.dll | ICSharpCode.PackageManagement.SdkStylePackageReferenceService::Restore | a restore after a package was added
 AddIns/Misc/PackageManagement/PackageManagement.dll | ICSharpCode.PackageManagement.SdkStyleUpdates::Get | updates of packages
