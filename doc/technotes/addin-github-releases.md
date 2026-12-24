@@ -90,6 +90,9 @@ package type instead of trying to load it. Layout:
   pre-release.
 - Releases flagged *prerelease* on GitHub or whose tag has a pre-release part (or drafts) are ignored
   unless `AddInManager2.ShowPrereleases` is on. Drafts are never shown.
+- This rule is for add-ins only. OpenDevelop's own release candidates are regular GitHub releases (from v6.0.0-rc8 on), and its
+  update check offers them to everybody. A candidate still starts with `ShowPrereleases` on (`ProductRelease.IsPrereleaseBuild`
+  looks at the tag's suffix), because the add-ins built for it may be pre-releases themselves.
 
 ## Host compatibility
 

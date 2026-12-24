@@ -10,7 +10,7 @@
 
     The bullets come from doc/releases/<tag>.md when it exists (write them there before tagging). Otherwise the bullets
     GitHub generates for the range are used, and when there are none, a TODO line, so a draft never looks finished when it
-    is not. The previous version of a stable tag is the highest stable tag below it; a prerelease compares with the highest tag below it, prereleases included.
+    is not. The previous version of a final tag is the highest final tag below it; a release candidate compares with the highest tag below it, candidates included.
 #>
 [CmdletBinding()]
 param(
@@ -26,10 +26,10 @@ $ErrorActionPreference = 'Stop'
 
 if ($Tag -notmatch '^v(\d+)\.(\d+)\.(\d+)(-[0-9A-Za-z.-]+)?$') { throw "Tag '$Tag' is not vMAJOR.MINOR.PATCH[-suffix]." }
 $current = [version]"$($Matches[1]).$($Matches[2]).$($Matches[3])"
-$prerelease = [bool]$Matches[4]
+$candidate = [bool]$Matches[4]
 
-# A stable tag compares with the highest stable tag below it. A prerelease compares with the highest tag below it,
-# prereleases included (v6.0.0-rc2 -> v6.0.0-rc1), ordered by version, then a suffix after the stable tag of the same
+# A final tag compares with the highest final tag below it. A release candidate compares with the highest tag below it,
+# candidates included (v6.0.0-rc2 -> v6.0.0-rc1), ordered by version, then a suffix after the final tag of the same
 # version, then the suffix's own natural order.
 $currentSuffix = $Matches[4]
 function Get-TagOrder([string]$name) {
@@ -45,7 +45,7 @@ function Test-Below($candidate, $version, $suffix) {
 $previous = git tag --list 'v*' |
     ForEach-Object { Get-TagOrder $_ } |
     Where-Object { $_ } |
-    Where-Object { $prerelease -or -not $_.Suffix } |
+    Where-Object { $candidate -or -not $_.Suffix } |
     Where-Object { Test-Below $_ $current $currentSuffix } |
     Sort-Object { $_.Version }, { if ($_.Suffix) { 0 } else { 1 } }, { "$($_.Suffix)".PadLeft(40) } -Descending |
     ForEach-Object { $_.Name } |
@@ -82,9 +82,8 @@ $body = (Get-Content $TemplatePath -Raw).
 if ($body -match '\{\{[A-Z_]+\}\}') { throw "The template still has an unfilled placeholder: $($Matches[0])" }
 Set-Content -Path $Output -Value $body.TrimEnd() -Encoding utf8NoBOM
 
-Write-Host "notes: $Output  tag=$Tag  previous=$previous  prerelease=$prerelease  bullets=$source"
+Write-Host "notes: $Output  tag=$Tag  previous=$previous  bullets=$source"
 if ($env:GITHUB_OUTPUT) {
-    "prerelease=$($prerelease.ToString().ToLowerInvariant())" | Add-Content $env:GITHUB_OUTPUT
     "previous=$previous" | Add-Content $env:GITHUB_OUTPUT
     "bullets=$source" | Add-Content $env:GITHUB_OUTPUT
 }

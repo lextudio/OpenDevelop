@@ -427,7 +427,7 @@ Highlight, Known issues, Full Changelog).
   (its README records the source commit and hashes). `release.yml` only refuses a file without a valid, timestamped signature
   and attaches it unchanged; it never builds or signs it. To ship a new setup: build it there, sign it, replace the file and
   update the README in one commit. The program downloads `OpenDevelop-win.7z` from `releases/latest/download/` (or the
-  releases API for a pre-release) and checks it against the SHA-256 digest GitHub reports for the asset, so no checksum file
+  releases API for one marked as a pre-release) and checks it against the SHA-256 digest GitHub reports for the asset, so no checksum file
   is published. `doc/technotes/windows-setup.md` has the design.
 
 - The workflow checks the tag first: `vMAJOR.MINOR.PATCH[-suffix]`, on `master`, at least one **release-grade** `ci.yml` run
@@ -462,7 +462,12 @@ Highlight, Known issues, Full Changelog).
   commits of one user-facing area into one short bullet, lead with the area (`Terminal rendering: ...`), and drop internal
   work such as refactors, probes and test infrastructure. Do not use bold or other emphasis. Preview with
   `pwsh .github/ci/release-notes.ps1 -Tag <tag> -Output artifacts/release-notes-<tag>.md`.
-- A tag with a suffix (`v5.6.5-rc1`) is drafted as a prerelease: use one to rehearse the whole pipeline.
+- **Release candidates are regular releases** (from v6.0.0-rc8 on): a tag with a suffix (`v6.0.0-rc9`) is drafted without GitHub's
+  pre-release mark, and once published it is `latest`, so the IDE's update check and `OpenDevelop-setup.exe` offer it to everybody.
+  The update check compares the suffix too (`UpdateService.ParseVersion`: rc9 < rc10 < 6.0.0). Rehearse with the dispatch above,
+  never with a tag.
+- When a draft is changed through the API (`gh api -X PATCH repos/<owner>/<repo>/releases/<id>`), send `tag_name=<tag>` with every
+  call, also when only the notes change: without it GitHub renames the draft to `untagged-...`.
 - Packaging needs what CI's build needs: the submodules (`init-submodules.sh`), the `lextudio_github` feed credential, and
   `GITHUB_ACTIONS` removed (GitVersion races on the runner's env file). `dist.ps1` runs its own `smoke` phase on Windows.
 - Windows ships a solid `.7z` and Linux a `.tar.xz`, not a ZIP: both payloads repeat one dependency closure at the

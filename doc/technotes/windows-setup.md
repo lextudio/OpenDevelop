@@ -40,9 +40,10 @@ issue 56), but there is no offline installer package.
 
 A single window that is Windows' own TaskDialog, navigated through three pages (choose, progress, done) with `TDM_NAVIGATE_PAGE`; no UI framework. It looks like a system dialog, scales with DPI, follows the user's theme and exposes its controls to UI Automation, so screen readers see the text, check box and buttons. The folder picker is the system `IFileOpenDialog`, called through its COM vtable because the interop runtime is not available in AOT. A plain Win32 window with hand-made controls was measured at 0.84 MB and MewUI at 3.5 to 3.8 MB; TaskDialog adds almost nothing to the plain-Win32 size. ProGPU would add more than 100 MB of native libraries and a GPU dependency, and WPF and WinForms cannot be AOT-compiled. The size of `setup.exe` is dominated by `HttpClient` and JSON (about 3 MB), not by the UI. Steps:
 
-1. **Version.** Setup asks GitHub for the latest release and shows its version. The default is the
-   latest stable release; a checkbox "Include pre-releases" picks the newest tag including pre-releases
-   (`v6.0.0-rcN`). If the request fails, setup shows "An internet connection is required" and offers
+1. **Version.** Setup asks GitHub for the latest release and shows its version. The default is what GitHub calls
+   the latest release. From v6.0.0-rc8 on that includes release candidates (`v6.0.0-rcN`), which are published as
+   regular releases; a checkbox "Include pre-releases" picks the newest release including those marked as
+   pre-releases on GitHub (up to v6.0.0-rc7). If the request fails, setup shows "An internet connection is required" and offers
    Retry and Cancel.
 2. **Folder.** Default `%LOCALAPPDATA%\Programs\OpenDevelop`, with Browse. A folder the user can write
    to starts the installation directly, with no elevation. A folder that needs administrator rights
@@ -53,7 +54,7 @@ A single window that is Windows' own TaskDialog, navigated through three pages (
 4. **Done.** Offers "Start OpenDevelop".
 
 Silent switches serve scripts: `/S`, `/D=<folder>`, `/T <tag>` (a specific release, including a
-pre-release; the default is the latest stable one) and `/prerelease` (newest including pre-releases).
+pre-release; the default is GitHub's latest one) and `/prerelease` (newest including pre-releases).
 
 ## Finding and downloading the release
 
@@ -62,7 +63,7 @@ can exhaust. Setup therefore prefers the GitHub CLI when the user has it:
 
 1. Look for `gh.exe` on `PATH`, then in `%ProgramFiles%\GitHub CLI`. Run `gh auth status`; only a
    signed-in `gh` counts. Setup never reads or stores the user's token: it only runs `gh`.
-2. With a usable `gh`, setup resolves the release with `gh release view` (latest stable) or
+2. With a usable `gh`, setup resolves the release with `gh release view` (GitHub's latest) or
    `gh release list` (newest including pre-releases) against `lextudio/OpenDevelop`, and downloads with
    `gh release download <tag> --pattern OpenDevelop-win.7z* --dir <temp>`. The progress page says
    "Downloading with GitHub CLI". The tag is checked against `v<number>.<number>.<number>[-suffix]`
@@ -81,7 +82,7 @@ Like Visual Studio's `--layout`, a machine with internet access prepares the fil
 without it. The project ships no offline package; the user makes one:
 
 ``` powershell
-setup.exe /layout D:\od-offline                   # a folder, latest stable release
+setup.exe /layout D:\od-offline                   # a folder, the latest release
 setup.exe /layout D:\od-offline.zip /prerelease   # a zip, newest including pre-releases
 setup.exe /layout D:\od-offline /T v6.0.0-rc4     # one specific release
 ```
@@ -145,7 +146,8 @@ A 64-bit setup writes the native 64-bit keys in both cases. The keys are:
   `EstimatedSize`, `UninstallString` (`"<dir>\Setup.exe" /uninstall`), `QuietUninstallString` (the same
   with `/S`), `NoModify` and `NoRepair` set to 1.
 - `Software\LeXtudio\OpenDevelop`, which the IDE and a later setup read: `InstallLocation`, `Version`,
-  `InstalledBy` (`setup`), `Machine` (0 or 1) and `Channel` (`stable` or `prerelease`).
+  `InstalledBy` (`setup`), `Machine` (0 or 1) and `Channel` (`prerelease` when the box was ticked, otherwise `stable`, also for a
+  release candidate).
 
 Readers look at `HKCU` first and then `HKLM`, and trust a key only when its `InstallLocation` still holds
 `Setup.exe`; otherwise they treat that installation as gone. Uninstall and update find the hive from the
@@ -176,7 +178,7 @@ the release page).
 - A fix to `setup.exe` itself needs a new signed build. The installed `Setup.exe` is not replaced by an
   ordinary update. Decide whether updates compare setup's own version with a minimum version published in
   the release and ask the user to download a new setup when it is too old.
-- `releases/latest` ignores pre-releases, so the pre-release choice needs the releases list API
+- `releases/latest` ignores releases marked as pre-releases, so the pre-release choice needs the releases list API
   (anonymous requests are rate limited to 60 an hour) or the `releases.atom` feed.
 - Whether `tar.exe` handles every entry type in the payload (long paths, the 256 MB dictionary on a small
   machine). Test on the minimum supported Windows 11 build before relying on it.

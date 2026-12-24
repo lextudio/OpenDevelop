@@ -25,6 +25,14 @@ manual path is intentionally status-bar-only. `AddInTests.CheckForUpdatesCommand
 invokes the Help command and verifies its rendered status-bar result; the update-check service test
 continues to cover network/parse outcomes separately.
 
+## Which version is newer
+
+Release candidates are regular releases (from v6.0.0-rc8 on), so the suffix counts: 5.9.8 < 6.0.0-rc8 < rc9 < rc10 < 6.0.0 < 6.0.1.
+`UpdateService.ParseVersion` splits `rc10` into `rc.10` first, because Semantic Versioning compares `rc10` and `rc9` as text. The
+running version is the tag that the build was made from (`ProductRelease.Tag`); a build without a tag counts as the final release
+of its version and is not told about its candidates. Versions up to 6.0.0-rc8 dropped the suffix: they hear of 6.0.1, but not of
+a later candidate or of 6.0.0.
+
 ## Status quo (as of the original plan, superseded by the above)
 
 The **backend is already implemented** and silently wired into startup, but there is
