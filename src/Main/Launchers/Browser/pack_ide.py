@@ -17,6 +17,7 @@ REPOSITORY = os.path.dirname(os.path.dirname(os.path.dirname(LAUNCHERS)))
 sys.dont_write_bytecode = True
 sys.path.insert(1, os.path.join(LAUNCHERS, "Shared"))
 import archive  # noqa: E402
+import hide_entries  # noqa: E402
 import il_only  # noqa: E402
 import stage_ide  # noqa: E402
 
@@ -46,6 +47,7 @@ def main(output, source, configuration):
     in_page = assemblies_of_page()
     ide = os.path.join(REPOSITORY, "artifacts/browser/ide")
     stage_ide.stage(source, ide, configuration, without=LEFT_OUT)
+    hide_entries.main(ide)
     # Before the Patcher, which would keep the desktop's precompiled code of what it changes.
     print(il_only.strip_folder(ide), "assemblies made IL only", flush=True)
     shutil.copy2(services, ide)

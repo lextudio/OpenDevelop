@@ -146,7 +146,8 @@ dotnet build Patcher/Patcher.csproj -c Release
 python3 pack_ide.py Page/out/wwwroot/ide.tar                    # after the page's publish, which replaces its folder
 ```
 
-`pack_ide.py` collects the managed files of the desktop build in `artifacts/browser/ide` (`../Shared/stage_ide.py`), adds `Services`
+`pack_ide.py` collects the managed files of the desktop build in `artifacts/browser/ide` (`../Shared/stage_ide.py`), takes the
+menu entries, pads and options pages of `hidden-entries.txt` out of the add-ins' manifests (`hide_entries.py`), adds `Services`
 and `Samples`, runs the Patcher and packs them, without the assemblies that the page's runtime has itself.
 
 The Patcher (`Patcher ide`) changes copies of some assemblies in one respect: a call that blocks its thread until a task ends goes to `BlockingCalls`,
