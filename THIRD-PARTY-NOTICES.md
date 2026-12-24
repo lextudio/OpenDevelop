@@ -35,7 +35,7 @@ from the exact resolved package graph.
 
 ## Toolkit for WPF
 
-`LeXtudio.Wpf.Toolkit` (version 3.7.2, from the `lextudio/wpftoolkit` fork, published to the
+`LeXtudio.Wpf.Toolkit` (version 3.7.3, from the `lextudio/wpftoolkit` fork, published to the
 lextudio GitHub Packages feed) is the Community Edition of the open-source Toolkit for WPF
 originally published by Xceed Software Inc., licensed under the Microsoft Public License
 (Ms-PL); the package carries the license text (`license.md`) and the sources keep their
@@ -50,7 +50,7 @@ copied from the package as `SOURCE-LICENSES/Toolkit-for-WPF-Ms-PL.txt`.
 `Microsoft.VisualStudio.Text.Logic` and `Microsoft.VisualStudio.Text.UI` are
 built from the MIT-licensed `microsoft/vs-editor-api` sources by the
 `lextudio/vs-editor-api` fork and consumed as the NuGet packages it publishes
-to the lextudio GitHub Packages feed under the same ids (version 17.3.198.3),
+to the lextudio GitHub Packages feed under the same ids (version 17.3.198.5),
 not from Microsoft's NuGet packages. The upstream license is copied from the
 package as `SOURCE-LICENSES/vs-editor-api-MIT.txt`.
 

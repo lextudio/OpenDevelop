@@ -1,0 +1,116 @@
+# Following our upstreams
+
+OpenDevelop is built on forks and copies of other projects. This note says where each one stands, what it takes to move to
+the next upstream version, and what we decided to keep, drop or leave out, so that the next step is a small one. Update it in
+the commit that moves a pin or a base.
+
+Numbers as of 2026-12-24. "Ahead" are our own commits, "behind" upstream's that we do not have.
+
+## Where each one stands
+
+| Part | Upstream | Our fork, branch | Based on | Ahead / behind | Used by OpenDevelop as |
+|---|---|---|---|---|---|
+| Debug adapter | MattParkerDev/sharpdbg `main` | lextudio/sharpdbg `opendevelop` | c4a7c53c4, 2026-12-15 | 68 / 0 | `LeXtudio.SharpDbg.*` packages |
+| Text editor | icsharpcode/AvalonEdit `master` | lextudio/AvalonEdit `master` | ed0bd1490, 2025-12-04 | 51 / 0 | `ICSharpCode.AvalonEdit*.OpenAvalon` 6.3.1.135 |
+| Docking | Dirkster99/AvalonDock `master` | lextudio/AvalonDock `opendevelop` | e3f5f2cfe, 2026-10-30 | 32 / 93 | `Dirkster.AvalonDock*` 5.0.8 |
+| WPF | wieslawsoltes/LibreWPF `progpu-rendering-port`, itself a fork of dotnet/wpf | lextudio/LibreWPF `openavalon` | 0214bb456, 2026-10-14 (dotnet/wpf: 1131ae499, 2026-07-10) | 491 / 117 (dotnet/wpf: 105 behind) | `OpenAvalon.*`, pinned by `OpenAvalon.Sdk` in `global.json` |
+| Windows Forms | wieslawsoltes/LibreWinForms `main`, itself a fork of dotnet/winforms | lextudio/LibreWinForms `openavalon` | e8067714e, 2026-09-30 (dotnet/winforms: 470812fec, 2026-07-08) | 253 / 0 (dotnet/winforms: 1028 behind) | the same |
+| Graphics engine | wieslawsoltes/ProGPU `main` | lextudio/ProGPU `openavalon` | 3f5170ddb, 2026-12-13 | 34 / 45 | the same |
+| Printing | wieslawsoltes/PrintingTools `main` | lextudio/PrintingTools `openavalon` | c96de6e42, 2026-03-10 | 28 / 0 | the same |
+| Decompiler, engine | icsharpcode/ILSpy releases | none | 11.3.0.10298 | newest | `ICSharpCode.Decompiler`, `ICSharpCode.ILSpyX` from nuget.org |
+| Decompiler, views | icsharpcode/ILSpy `ILSpy/` | a copy in `src/AddIns/DisplayBindings/ILSpyAddIn` | cdeae656f, 11.0, 2026-08-11 | ported by hand, see below | source |
+| Memory dumps | microsoft/clrmd `main` | lextudio/clrmd `opendevelop` | d325a5c87, 2026-11-19 | 3 / 0 | `LeXtudio.Diagnostics.Runtime` |
+| Terminal | jkelin/libghostty-net `master`; Ghostty's own libghostty-vt 1.1.0 | lextudio/libghostty-net `master` | 7c3149c09, 2026-08-02 | 13 / 0 | `LibGhostty.Net` 1.1.1 |
+| F# language server | ionide/FsAutoComplete `main` | lextudio/FsAutoComplete `opendevelop` | f47e54f06, v0.88.3, 2026-12-18 | 3 / 8 | `LeXtudio.FsAutoComplete` |
+| Razor language server | dotnet/roslyn | lextudio/roslyn | 5.13.0 | not measured | `LeXtudio.Roslyn.LanguageServer.<rid>` 5.13.0-opendevelop.7 |
+| Visual Studio editor API | microsoft/vs-editor-api `main`, no commit since 2022 | lextudio/vs-editor-api `main` | 0209a13c5, 2022-08-31 | 11 / 0 | `Microsoft.VisualStudio.Text.*` 17.3.198.5 |
+| Toolkit for WPF | xceedsoftware/wpftoolkit `master` | lextudio/wpftoolkit `openwpf` | 1e0b826e1, 2019-11-26 | 13 / 79, on purpose | `LeXtudio.Wpf.Toolkit` 3.7.3 |
+| WPF designer | icsharpcode/WpfDesigner `master`, no commit since 2024 | lextudio/WpfDesigner `vscode` | 88127f79f, 2024-10-15 | 7 / 0 | submodule `externals/WpfDesigner` |
+| Packaged WinUI launch | microsoft/WinAppVSCE `main` | lextudio/WinAppVSCE `main` | 437227350, 2026-12-14 | 13 / 45 | submodule `externals/winappvsce` |
+
+Extensions in [opendevelop-addins](https://github.com/lextudio/opendevelop-addins):
+
+| Extension | Upstream | Our fork, branch | Based on | Ahead / behind |
+|---|---|---|---|---|
+| Stride Game Studio | stride3d/stride | lextudio/stride `librewpf-port` | 2f6f79b4b, 2026-08-23, before 4.4 | 38 / 3109 |
+| Workflow Designer | UiPath/CoreWF `develop` | lextudio/CoreWF `develop` | bc3fc2f18, 2026-11-06 | 27 / 0 |
+| MAUI Designer | GMPrakhar/MAUI-Designer `main` | lextudio/MAUI-Designer `main` | 6264ea48c, 2026-09-20 | 23 / 32 |
+| Code Coverage | ademanuele/VSMac-CodeCoverage `master`, no commit since 2021 | lextudio/VSMac-CodeCoverage `master` | ff58134a7, 2021-08-03 | 0 / 0 |
+
+Not followed: SharpDevelop and MonoDevelop, where much of the source comes from, are no longer developed.
+
+## Which upstream to follow, and how closely
+
+| Upstream | Rule |
+|---|---|
+| Stride | Every release, previews included. Never upgrade a user's game without asking, whatever version we are on. |
+| ILSpy | Engine: every stable release. Views: the changes of each release are read and ported where they make sense in an IDE. |
+| sharpdbg, FsAutoComplete, clrmd | Rebase onto upstream's main branch when it brings something we use, before our own next publish. |
+| LibreWPF, LibreWinForms, ProGPU | Decided in the openavalon repository; its `AGENTS.md` names the patches and their fate. |
+| Toolkit for WPF | Not beyond the last version under the Ms-PL. Upstream now has a licence for non-commercial use only. |
+| Others | When a defect or a feature asks for it. |
+
+## The way to do it
+
+1. Measure: which upstream commits are missing, and which of ours are left.
+
+   ```bash
+   gh api 'repos/lextudio/sharpdbg/compare/MattParkerDev:main...lextudio:opendevelop' --jq '"ahead \(.ahead_by) behind \(.behind_by) base \(.merge_base_commit.sha[:9])"'
+   ```
+
+2. Read upstream's release notes, and its licence and notice files again. Ours change with them
+   ([licensing-audit.md](licensing-audit.md), `THIRD-PARTY-NOTICES.md`).
+3. Rebase; do not merge. A branch that is pushed is not rewritten without the user's explicit instruction: put our commits on a new branch
+   from upstream's tag and keep the old one.
+4. For each commit of ours decide: still needed, taken over by upstream (drop it), or offered upstream (name the pull request). Few and
+   small commits are what makes the next step cheap. Prefer a seam that upstream accepts to a patch in the middle of its code.
+5. Build, run the fork's own tests and the journeys here that use it. Name the platforms nobody tried.
+6. Publish the fork's package, move the pin, and update the tables above and the log below in the same commit.
+
+The forks' own notes: `AGENTS.md` in sharpdbg (what stays fork-only and why, what is offered upstream), openavalon (ProGPU
+patches) and AvalonDock (its two lines).
+
+## Stride
+
+- Details: `StrideGameStudio/src/Stride.OpenDevelop.AddIn/stride-game-studio.md` in opendevelop-addins.
+- Next: releases/4.5.12-beta (2026-12-20). It splits the editor into parts without a UI toolkit (`Stride.Core.Assets.Editor`,
+  `Stride.Assets.Editor`, `Stride.Editor`) and views for WPF (`*.Wpf`) and Avalonia (`*.Avalonia`), so many files we patch have moved.
+- Of our 38 commits the ones below `sources/tools/Stride.OpenDevelop.AddIn` are obsolete: the add-in has a repository of its own.
+  What counts is about 20 files in `sources/editor` and `sources/presentation`.
+- Upstream recommends the WPF editor on Windows; the Avalonia one is what it ships for Linux and macOS. Both use the same
+  view models, so following the shared parts serves us whichever one they keep.
+- Known limit of 4.5: a game made with 4.4 has no scene editor until it is upgraded.
+
+## ILSpy
+
+- Upstream removed its WPF views in 11.0 and has Avalonia only, so there is nothing to rebase. Our copy was taken into the repository in
+  `f3a7a412f0` from lextudio/ILSpy `dbc380d51`, which stands on upstream's `cdeae656f`.
+- To port the next release: list what changed below upstream's `ILSpy/` since the version last read, and sort it into fixes of
+  code we also have, features, and things the IDE does in its own way (bookmarks, Find References, tabs, updates).
+
+  ```bash
+  gh api 'repos/icsharpcode/ILSpy/compare/v11.0...v11.3' --jq '.commits[]|.sha[:9]+" "+(.commit.message|split("\n")[0])'
+  ```
+
+  The API returns 250 commits a page; use a clone for the whole list.
+- Read so far: the release notes of 11.0 to 11.3. Missing in ours, still to be checked one by one: bookmarks in decompiled code, the
+  breadcrumb and search bar above it, opening packages from a NuGet feed, highlighting the usages of the symbol at the caret,
+  comparing two assemblies, documentation and PDB files beside an assembly inside a package, tooltips of collapsed folds.
+- Ours has what upstream does not: breakpoints and stepping in decompiled code
+  ([decompiled-debugging.md](decompiled-debugging.md)).
+- Security, from the notes of 11.3: do not decompile an assembly that may be malicious as a whole project on Windows, and do
+  not open the result in an IDE that might run something from it.
+
+## Next steps, by distance
+
+1. Stride to 4.5.12-beta, and ILSpy's views to 11.3: decided on 2026-12-24, in progress.
+2. AvalonDock: 93 commits behind, and upstream has released 5.1.0 since our base.
+3. ProGPU (45) and LibreWPF (117), which carries the changes of dotnet/wpf since July.
+4. LibreWinForms: level with its direct upstream, but 1028 commits behind dotnet/winforms.
+5. MAUI Designer (32), WinAppVSCE (45) and FsAutoComplete (8).
+
+## Log
+
+| Date | Part | From, to | Result |
+|---|---|---|---|
+| 2026-12-24 | all | | First measurement; this note. |

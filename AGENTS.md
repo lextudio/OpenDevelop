@@ -628,5 +628,7 @@ artwork is invisible there unless that is changed. There is no Linux
 - `doc/technotes/typography.md` — the font service, OpenMono/OpenMono Nerd registration, and why a
   bare family name is never passed to WPF; new AddIns resolve fonts through `IFontService`
 - `tests/OpenDevelop.IntegrationTests/TESTING.md`
+- `doc/technotes/upstreams.md` — every upstream we follow: base, distance, rules, how to move to the next version;
+  update it in the commit that moves a pin or a base
 - `../AGENTS.md` — the external add-in checkouts (CoreWF, Stride, MAUI-Designer), how to locate
   them by their `.addin` manifests, and how their integration suites are run against this repo
