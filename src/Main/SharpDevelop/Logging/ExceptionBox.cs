@@ -35,11 +35,16 @@ namespace ICSharpCode.SharpDevelop.Logging
 		/// Shows the exception dialog. Returns true if the user chose "Continue" (only offered
 		/// when <paramref name="allowContinue"/> is set); callers that cannot sensibly continue
 		/// (e.g. a startup failure before the workbench exists) should pass false and ignore the
-		/// result.
+		/// result. While such a dialog is open, a further exception that allows to continue only goes to the log: the dialog's
+		/// message loop can raise the same one again (a menu asked for its state), until the stack overflows.
 		/// </summary>
 		public static bool ShowErrorBox(Exception exception, string caption, bool allowContinue = false)
 		{
+			if (allowContinue && isAsking)
+				return true;
 			string details = BuildDetailsText(exception);
+			bool wasAsking = isAsking;
+			isAsking = true;
 			try {
 				var window = new ExceptionBoxWindow(caption, details, allowContinue);
 				try {
@@ -63,8 +68,13 @@ namespace ICSharpCode.SharpDevelop.Logging
 					// only record, which is why it is written before this point.
 				}
 				return false;
+			} finally {
+				isAsking = wasAsking;
 			}
 		}
+
+		[ThreadStatic]
+		static bool isAsking;
 
 		/// <summary>
 		/// Shows a plain error message in the same read-only, selectable/copyable text box the

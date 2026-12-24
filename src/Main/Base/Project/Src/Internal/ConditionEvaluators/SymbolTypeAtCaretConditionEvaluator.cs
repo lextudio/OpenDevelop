@@ -79,7 +79,7 @@ namespace ICSharpCode.SharpDevelop.Internal.ConditionEvaluators
 		static SymbolKindInfo GetSymbolKindAtCaret(object parameter)
 		{
 			var editor = parameter as ITextEditor ?? SD.GetActiveViewContentService<ITextEditor>();
-			if (editor == null || editor.FileName == null)
+			if (editor?.Document == null || editor.FileName == null) // An editor that is closing has no document.
 				return null;
 
 			var registry = SD.GetService<LanguageServiceRegistry>();
