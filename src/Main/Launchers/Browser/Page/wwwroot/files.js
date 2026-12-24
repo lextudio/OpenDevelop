@@ -20,7 +20,8 @@ let stored = [];
 /** path -> stamp: as the archives have it, and as it is in the storage. */
 let shipped = null;
 const saved = new Map();
-let isSaving = false, hasFailed = false;
+/** The running save, which gives false when it fails. */
+let saving = null, hasFailed = false;
 let hasUnsavedFiles = null, saveSettings = null;
 
 const resultOf = request => new Promise((resolve, reject) => {
@@ -121,9 +122,13 @@ function restore() {
 	addEventListener('pagehide', save);
 }
 
+/** Begins at once: the page may be closing. */
 function save() {
-	if (isSaving)
-		return;
+	saving ??= writeChanges().finally(() => saving = null);
+	return saving;
+}
+
+async function writeChanges() {
 	const changes = [], seen = new Set();
 	walk((path, node) => {
 		if (!isKeptHere(path))
@@ -138,9 +143,8 @@ function save() {
 			changes.push({ path, stamp: null, file: null });
 	}
 	if (changes.length === 0)
-		return;
+		return !hasFailed;
 
-	isSaving = true;
 	let transaction;
 	try {
 		transaction = database.transaction(FileStore, 'readwrite');
@@ -153,32 +157,37 @@ function save() {
 		}
 	} catch (e) {
 		transaction?.abort();
-		showFailure(e);
-		return;
+		return showFailure(e);
 	}
-	transaction.oncomplete = () => {
-		isSaving = false;
-		if (hasFailed) {
-			hasFailed = false;
-			hideNotice(NoticeId);
-		}
-		for (const { path, stamp } of changes) {
-			if (stamp)
-				saved.set(path, stamp);
-			else
-				saved.delete(path);
-		}
-	};
-	transaction.onabort = () => showFailure(transaction.error);
-	transaction.commit();
+	const hasEnded = new Promise((resolve, reject) => {
+		transaction.oncomplete = resolve;
+		transaction.onabort = () => reject(transaction.error);
+	});
+	try {
+		transaction.commit();
+		await hasEnded;
+	} catch (e) {
+		return showFailure(e);
+	}
+	if (hasFailed) {
+		hasFailed = false;
+		hideNotice(NoticeId);
+	}
+	for (const { path, stamp } of changes) {
+		if (stamp)
+			saved.set(path, stamp);
+		else
+			saved.delete(path);
+	}
+	return true;
 }
 
 /** The next second tries again. */
 function showFailure(error) {
-	isSaving = false;
 	hasFailed = true;
 	console.error('[files] ' + error);
 	showNotice(NoticeId, 'The files could not be saved in the browser: ' + (error?.name === 'QuotaExceededError' ? 'its storage is full.' : error));
+	return false;
 }
 
 function saveAll() {
@@ -202,11 +211,15 @@ export const files = {
 		hasUnsavedFiles = askUnsaved;
 		saveSettings = writeSettings;
 	},
-	/** .NET cannot be asked any more. Saves what it has written; false if this page keeps no files. */
-	runtimeEnded() {
+	canSave: () => canSave,
+	/** The page is about to start again, without a question. Saves what .NET has written; false if this page keeps no files. */
+	async prepareRestart({ hasRuntimeEnded = false } = {}) {
+		if (!hasRuntimeEnded)
+			saveSettings?.(true);
 		hasUnsavedFiles = saveSettings = null;
-		if (canSave && shipped)
-			save();
-		return canSave && !hasFailed;
+		if (!canSave || !shipped)
+			return canSave;
+		await saving; // It may have begun before the last change.
+		return await save();
 	},
 };

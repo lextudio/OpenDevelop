@@ -198,20 +198,72 @@ const tests = {
 		await changeQuestionBack();
 	},
 
-	async 'says that .NET has ended, and starts again with the saved file'() {
+	async 'starts again when .NET has ended, with the unsaved text'() {
+		const isOpenAgain = () => until('the unsaved text is back', async () => (await browser.action('od.file.is-dirty', program)).isDirty, 90);
+		const noticed = () => browser.evaluate(`document.getElementById('restart-notice')?.innerText`);
 		await start();
-		await changeQuestion();
-		await browser.evaluate(`setTimeout(() => getDotnetRuntime(0).Module.abort('a test')); 0`);
-		const text = await until('the page says so', () => browser.evaluate(`document.getElementById('ended')?.innerText`));
-		expect(text.includes('Saved files are kept'), true, text);
-		await startsAgain(() => browser.evaluate(`document.querySelector('#ended button').click()`));
-		await changeQuestionBack();
+		await openProject();
+		await openProgram();
+		await browser.action('od.file.replace-text', program, 'Your name', 'Who are you');
+		await sleep(2500); // The copy is written once a second.
+		await startsAgain(async () => {
+			await browser.evaluate('globalThis.isOldPage = true');
+			await endRuntime();
+			await until('another page', () => browser.evaluate('!globalThis.isOldPage').catch(() => false));
+			browser.lines.length = 0; // The old page's error.
+		});
+		await isOpenAgain();
+		expect((await noticed()).includes('stopped because of an error'), true);
+		expect((await browser.action('od.solution.status')).path?.startsWith(dirname(project)), true);
+		expect(await readFile(program).then(text => text.includes('Your name')), true);
+		await browser.action('od.file.replace-text', program, 'Who are you', 'Who is there'); // Fails when it is not there.
+
+		// What is open may be the cause.
+		await sleep(2500);
+		await endRuntime();
+		const text = await until('the page asks', () => browser.evaluate(`document.getElementById('ended')?.innerText`));
+		expect(text.includes('so is the text that was not saved'), true, text);
+		await startsAgain(() => browser.evaluate(`document.querySelectorAll('#ended button')[1].click()`));
+		expect((await browser.action('od.solution.status')).path ?? null, null);
+		const folder = await browser.evaluate(`getDotnetRuntime(0).Module.FS.readdir('/home').find(name => name.startsWith('unsaved-'))`);
+		expect(await readFile(`/home/${folder}/Program.cs`).then(text => text.includes('Who is there')), true);
+	},
+
+	async 'brings back unsaved text with the next visit'() {
+		await start();
+		await openProject();
+		await openProgram();
+		await browser.action('od.file.replace-text', program, 'Your name', 'Who are you');
+		await sleep(3500);
+		await start({ reset: false }); // Another address: as if the tab was closed.
+		await until('the unsaved text is back', async () => (await browser.action('od.file.is-dirty', program)).isDirty, 90);
+		await browser.press('Ctrl+S');
+		await until('it can be saved', () => readFile(program).then(text => text.includes('Who are you')));
+		await sleep(3500);
+		await start({ reset: false });
+		expect((await browser.action('od.solution.status')).path ?? null, null); // Nothing was unsaved.
+	},
+
+	async 'keeps both texts when a file has changed under unsaved text'() {
+		await start();
+		await openProject();
+		await openProgram();
+		await browser.action('od.file.replace-text', program, 'Your name', 'Who are you');
+		await sleep(2500);
+		await browser.evaluate(`getDotnetRuntime(0).Module.FS.writeFile(${JSON.stringify(program)}, '// from another program\\n')`);
+		await sleep(2500);
+		await start({ reset: false });
+		await until('the unsaved text is in a new document', async () => {
+			const view = await browser.action('od.active-view');
+			return view.fileName?.endsWith('Program (unsaved).cs') && view.textPreview.startsWith('// Colors');
+		}, 90);
+		expect(await readFile(program), '// from another program\n');
 	},
 
 	async 'starts again when the graphics device is lost, and says so'() {
 		await start();
 		await startsAgain(() => browser.call('Browser.crashGpuProcess').catch(() => { }));
-		await until('the page says so', () => browser.evaluate(`document.getElementById('device-notice')?.innerText`));
+		await until('the page says so', () => browser.evaluate(`document.getElementById('restart-notice')?.innerText.includes('graphics device')`));
 	},
 
 	async 'takes a new version of the site as a whole, and keeps the user\'s files'() {
@@ -397,6 +449,15 @@ async function startsAgain(cause) {
 	browser.lines.length = 0;
 	await cause();
 	await started();
+}
+
+async function endRuntime() {
+	await browser.evaluate(`setTimeout(() => getDotnetRuntime(0).Module.abort('a test')); 0`);
+}
+
+/** A text file as it is on the page's disk, not in an editor. */
+function readFile(path) {
+	return browser.evaluate(`getDotnetRuntime(0).Module.FS.readFile(${JSON.stringify(path)}, { encoding: 'utf8' })`);
 }
 
 async function started() {

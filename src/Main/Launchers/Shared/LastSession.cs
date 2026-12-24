@@ -1,0 +1,284 @@
+using System.IO;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Threading;
+using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Editor;
+using ICSharpCode.SharpDevelop.Workbench;
+
+namespace OpenDevelop.Launchers;
+
+/// <summary>What of the last session a start brings back.</summary>
+enum SessionPart
+{
+	/// <summary>Nothing. Copies of unsaved text are put where the user finds them.</summary>
+	Nothing,
+	/// <summary>All that was open, if some text in it was not saved.</summary>
+	WithUnsavedText,
+	/// <summary>All that was open.</summary>
+	All,
+}
+
+/// <summary>
+/// Keeps what is open, with copies of the text that is not saved, for the next start: a web page and a tablet end the IDE without asking.
+/// All calls are made on the UI thread.
+/// </summary>
+sealed class LastSession
+{
+	/// <param name="Copy">The name of the copy of its text, for one that was not saved.</param>
+	/// <param name="Before">The hash of the file that was changed, or null if there was none.</param>
+	sealed record Document(string File, bool IsUntitled, string? Copy, string? Before, int Caret, bool IsActive);
+	sealed record Session(string? Solution, Document[] Documents);
+
+	sealed class Draft
+	{
+		public required string Copy { get; init; }
+		public string? Before { get; init; }
+		public object? Version { get; set; }
+		public string? Text { get; set; }
+	}
+
+	/// <summary>What was open may be what ended the IDE.</summary>
+	const int MostAttempts = 2;
+	static readonly TimeSpan longestWait = TimeSpan.FromMinutes(1);
+
+	readonly string folder, index, attempts, unsavedFolder;
+	readonly Dictionary<OpenedFile, Draft> drafts = [];
+	readonly DispatcherTimer timer = new(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1) };
+	readonly DateTime start = DateTime.UtcNow;
+	Session? last;
+	string written = "";
+	int lastCopy;
+
+	/// <param name="folder">Of this class alone.</param>
+	/// <param name="userFolder">Gets a folder with text that could not be brought back.</param>
+	public LastSession(string folder, string userFolder, SessionPart part)
+	{
+		this.folder = folder;
+		index = Path.Combine(folder, "session.json");
+		attempts = Path.Combine(folder, "attempts");
+		unsavedFolder = Path.Combine(userFolder, $"unsaved-{DateTime.Now:yyyyMMdd-HHmmss}");
+		last = Read();
+		if (last != null && CountAttempt() > MostAttempts)
+			part = SessionPart.Nothing;
+		if (part == SessionPart.Nothing) {
+			foreach (Document document in last?.Documents ?? [])
+				PutAside(document);
+			last = null;
+		} else if (part == SessionPart.WithUnsavedText && last?.Documents.Any(document => document.Copy != null) != true) {
+			last = null;
+		}
+		// The numbers of old copies are not used again before those are brought back.
+		lastCopy = last?.Documents.Length ?? 0;
+		foreach (Document document in last?.Documents ?? [])
+			if (int.TryParse(Path.GetFileNameWithoutExtension(document.Copy), out int number))
+				lastCopy = Math.Max(lastCopy, number);
+	}
+
+	/// <summary>For the IDE to open at its start.</summary>
+	public string[] InitialFiles => last == null ? [] : [.. new[] { last.Solution }.Concat(last.Documents.Where(document => document is { IsUntitled: false, Copy: null }).Select(document => document.File))
+		.OfType<string>().Where(Path.Exists)];
+
+	/// <summary>Once the workbench is shown.</summary>
+	public void Start()
+	{
+		timer.Tick += (_, _) => {
+			if (last != null && !IsOpened(last))
+				return;
+			Restore();
+			Write();
+			if (File.Exists(attempts))
+				Try(() => File.Delete(attempts));
+		};
+		timer.Start();
+		// An IDE that ends in the usual way has asked about unsaved text.
+		Application.Current.Exit += (_, _) => {
+			timer.Stop();
+			Try(() => Directory.Delete(folder, recursive: true));
+		};
+	}
+
+	/// <summary>Now, as the IDE may end.</summary>
+	public void Save()
+	{
+		if (last == null && timer.IsEnabled)
+			Write();
+	}
+
+	/// <returns>How often it was tried to bring this session back.</returns>
+	int CountAttempt()
+	{
+		int count = 1;
+		Try(() => {
+			if (File.Exists(attempts) && int.TryParse(File.ReadAllText(attempts), out int earlier))
+				count += earlier;
+			File.WriteAllText(attempts, count.ToString());
+		});
+		return count;
+	}
+
+	Session? Read()
+	{
+		try {
+			return File.Exists(index) ? JsonSerializer.Deserialize<Session>(File.ReadAllText(index)) : null;
+		} catch (Exception e) when (e is IOException or JsonException) {
+			LoggingService.Warn("The last session cannot be read.", e);
+			return null;
+		}
+	}
+
+	bool IsOpened(Session session)
+		=> session.Solution == null || !Path.Exists(session.Solution) || SD.ProjectService.CurrentSolution != null && SD.ProjectService.LoadingSolution == null
+			|| DateTime.UtcNow - start > longestWait;
+
+	void Restore()
+	{
+		if (last is not { } session)
+			return;
+		last = null;
+		IViewContent? active = null;
+		foreach (Document document in session.Documents) {
+			IViewContent? view = null;
+			if (!Try(() => view = Restore(document)))
+				PutAside(document);
+			if (document.IsActive)
+				active = view;
+		}
+		Try(() => active?.WorkbenchWindow?.SelectWindow());
+	}
+
+	IViewContent? Restore(Document document)
+	{
+		string? text = document.Copy == null ? null : File.ReadAllText(Path.Combine(folder, document.Copy));
+		if (text == null && !File.Exists(document.File))
+			return null;
+		IViewContent? view;
+		if (text != null && (document.IsUntitled || HashOf(document.File) != document.Before)) {
+			// Another program has changed or removed the file: its text and this one are both kept.
+			string name = document.IsUntitled ? document.File : $"{Path.GetFileNameWithoutExtension(document.File)} (unsaved){Path.GetExtension(document.File)}";
+			view = SD.FileService.NewFile(name, text) ?? throw new IOException("No editor for " + document.File);
+		} else {
+			view = SD.FileService.OpenFile(FileName.Create(document.File), switchToOpenedView: text != null);
+			if (text != null) {
+				var (source, edited) = SourceOf(view?.PrimaryFile) ?? throw new IOException("No text editor for " + document.File);
+				// The view that edits the file is the one that saves it.
+				if (source.WorkbenchWindow != null)
+					source.WorkbenchWindow.ActiveViewContent = source;
+				if (edited.Text != text)
+					edited.Text = text; // One step for Undo.
+			}
+		}
+		if (EditorOf(view) is { } editor)
+			editor.Caret.Offset = Math.Clamp(document.Caret, 0, editor.Document.TextLength);
+		return view;
+	}
+
+	/// <summary>Text that is not brought back becomes a file that the user can open.</summary>
+	void PutAside(Document document)
+	{
+		if (document.Copy == null)
+			return;
+		Try(() => {
+			Directory.CreateDirectory(unsavedFolder);
+			string target = Path.Combine(unsavedFolder, Path.GetFileName(document.File));
+			File.Move(Path.Combine(folder, document.Copy), File.Exists(target) ? Path.Combine(unsavedFolder, document.Copy + "-" + Path.GetFileName(document.File)) : target);
+		});
+	}
+
+	void Write() => Try(() => {
+		if (SD.Workbench == null)
+			return;
+		var documents = new List<Document>();
+		var open = new HashSet<OpenedFile>();
+		foreach (IViewContent view in SD.Workbench.ViewContentCollection) {
+			if (view.PrimaryFile is not { } file || !open.Add(file))
+				continue;
+			string name = file.IsUntitled ? Path.GetFileName(file.FileName) : file.FileName;
+			Draft? draft = file.IsDirty || file.IsUntitled ? WriteCopy(file, name) : null;
+			if (draft == null) {
+				drafts.Remove(file);
+				if (!File.Exists(name))
+					continue;
+			}
+			documents.Add(new(name, file.IsUntitled, draft?.Copy, draft?.Before, EditorOf(view)?.Caret.Offset ?? 0, SD.Workbench.ActiveViewContent?.PrimaryFile == file));
+		}
+		foreach (OpenedFile closed in drafts.Keys.Except(open).ToArray())
+			drafts.Remove(closed);
+
+		string? solution = SD.ProjectService.CurrentSolution is { } current
+			? new[] { current.FileName?.ToString(), current.Projects.FirstOrDefault()?.FileName?.ToString() }.FirstOrDefault(Path.Exists) : null;
+		string text = JsonSerializer.Serialize(new Session(solution, [.. documents]));
+		if (text == written)
+			return;
+		Directory.CreateDirectory(folder);
+		File.WriteAllText(index + ".new", text);
+		File.Move(index + ".new", index, overwrite: true);
+		written = text;
+		var copies = documents.Select(document => document.Copy).ToHashSet();
+		foreach (string file in Directory.GetFiles(folder, "*.copy"))
+			if (!copies.Contains(Path.GetFileName(file)))
+				File.Delete(file);
+	});
+
+	/// <returns>Null if nothing can tell its text.</returns>
+	Draft? WriteCopy(OpenedFile file, string name)
+	{
+		drafts.TryGetValue(file, out Draft? draft);
+		object? version = null;
+		string text;
+		var source = SourceOf(file);
+		if (file.CurrentView is IPendingEdits designer && source?.View != file.CurrentView && Path.GetExtension(name) is not (".cs" or ".vb")) {
+			if (designer.HasPendingEdits)
+				return draft; // Its text comes later.
+			using var stream = new MemoryStream();
+			file.CurrentView.Save(file, stream);
+			text = new StreamReader(new MemoryStream(stream.ToArray())).ReadToEnd();
+		} else if (source is var (_, document)) {
+			version = document.Version;
+			if (draft != null && version != null && draft.Version == version)
+				return draft;
+			text = document.Text;
+		} else {
+			return null;
+		}
+		draft ??= new() { Copy = $"{++lastCopy}.copy", Before = file.IsUntitled ? null : HashOf(name) };
+		if (draft.Text != text) {
+			Directory.CreateDirectory(folder);
+			File.WriteAllText(Path.Combine(folder, draft.Copy), text, new UTF8Encoding(false));
+			draft.Text = text;
+		}
+		draft.Version = version;
+		return drafts[file] = draft;
+	}
+
+	/// <summary>The view with the text editor of a file, and its text.</summary>
+	static (IViewContent View, IDocument Document)? SourceOf(OpenedFile? file)
+	{
+		if (file == null)
+			return null;
+		foreach (IViewContent view in file.RegisteredViewContents.OrderByDescending(view => view == file.CurrentView))
+			if ((view.GetService(typeof(IFileDocumentProvider)) as IFileDocumentProvider)?.GetDocumentForFile(file) is { } document)
+				return (view, document);
+		return null;
+	}
+
+	static ITextEditor? EditorOf(IViewContent? view) => view?.GetService(typeof(ITextEditor)) as ITextEditor;
+
+	static string? HashOf(string file) => File.Exists(file) ? Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file))) : null;
+
+	/// <summary>Losing a copy must not disturb the work.</summary>
+	static bool Try(Action action)
+	{
+		try {
+			action();
+			return true;
+		} catch (Exception e) {
+			LoggingService.Warn("The session could not be kept or brought back completely.", e);
+			return false;
+		}
+	}
+}

@@ -7,6 +7,7 @@ using ICSharpCode.SharpDevelop.Designer.Remote;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Project.Sdk;
 using ICSharpCode.SharpDevelop.Startup;
+using ICSharpCode.SharpDevelop.Workbench;
 using OpenDevelop.Extensibility.Remoting;
 
 namespace OpenDevelop.Launchers.Browser;
@@ -20,14 +21,32 @@ public static partial class BrowserStartup
 	[JSImport("globalThis.shell.loadSdk")]
 	private static partial Task LoadSdk();
 
+	/// <returns>"all", "unsaved" or "nothing", see <see cref="SessionPart"/>.</returns>
+	[JSImport("globalThis.shell.release.sessionToRestore")]
+	private static partial string SessionToRestore();
+
+	static LastSession? session;
+
+	/// <summary>The page may close or start again.</summary>
+	internal static void SaveState()
+	{
+		SD.GetService<IShutdownService>()?.SaveState();
+		session?.Save();
+	}
+
 	public static Application Create(string ide, string configuration, string[] files, Action<string> log)
 	{
 		PageEvents.Connect();
 		FileDialogs.Register("/", Path.Combine(ide, "samples"), ComputerFolders.Button);
+		session = new LastSession(Path.Combine(configuration, "session"), "/home", SessionToRestore() switch {
+			"all" => SessionPart.All,
+			"unsaved" => SessionPart.WithUnsavedText,
+			_ => SessionPart.Nothing,
+		});
 		HostedStartup startup = HostedStartup.Create(new() {
 			ApplicationRootPath = ide,
 			ConfigDirectory = configuration,
-			InitialFiles = files,
+			InitialFiles = files.Length > 0 ? files : session.InitialFiles,
 			RegisterServices = Register,
 		});
 		startup.Application.Startup += (_, _) => {
@@ -36,6 +55,7 @@ public static partial class BrowserStartup
 				log("core started");
 				startup.ShowWorkbench();
 				FormsNotice.Connect();
+				session.Start();
 				TestActions.ConnectIfWanted();
 				log("workbench shown");
 			} catch (Exception e) {

@@ -1,12 +1,28 @@
-// What a visitor sees when .NET ends, when the browser loses the graphics device, and when the site has a newer version.
+// The page starts again when .NET ends, when the browser loses the graphics device, and for a newer version of the site. What was open is
+// open again then (Shared/LastSession.cs).
 import { files } from './files.js';
 import { showNotice } from './notices.js';
 import { version } from './version.js';
 
-const DeviceLostKey = 'opendevelop-device-lost';
-const HourInMilliseconds = 3600000;
+/** Why the page starts again; when .NET ended last. Both are this tab's. */
+const RestartKey = 'opendevelop-restart', EndedKey = 'opendevelop-ended';
+const HourInMilliseconds = 3600000, ShortTime = 180000;
 
 let hasEnded = false;
+const reasonOfStart = sessionStorage.getItem(RestartKey);
+sessionStorage.removeItem(RestartKey);
+
+/** For BrowserStartup.cs. A second tab leaves alone what the first one has open. */
+export function sessionToRestore() {
+	if (!files.canSave() || reasonOfStart === 'nothing')
+		return 'nothing';
+	return reasonOfStart ? 'all' : 'unsaved';
+}
+
+function startAgain(reason) {
+	sessionStorage.setItem(RestartKey, reason);
+	location.reload();
+}
 
 /** Before .NET starts. `dotnet` is its builder. */
 export function watchRuntime(dotnet) {
@@ -18,36 +34,58 @@ export function watchRuntime(dotnet) {
 	addEventListener('error', e => e.error instanceof WebAssembly.RuntimeError && showEnd(e.error));
 	addEventListener('unhandledrejection', e => e.reason instanceof WebAssembly.RuntimeError && showEnd(e.reason));
 	watchGraphics();
+	showReason();
 }
 
-/** The files that the IDE wrote are the page's, not .NET's. Text that was only typed is lost. */
-function showEnd(reason) {
+/** Starts again by itself, but not again and again: what is open may be the cause. The files that the IDE wrote are the page's, not .NET's. */
+async function showEnd(reason) {
 	if (hasEnded)
 		return;
 	hasEnded = true;
 	console.error('[page] .NET ended: ' + (reason?.stack ?? reason));
-	const areKept = files.runtimeEnded();
-	const page = document.createElement('div'), text = document.createElement('p'), button = document.createElement('button'), details = document.createElement('small');
+	const areKept = await Promise.race([files.prepareRestart({ hasRuntimeEnded: true }), new Promise(resolve => setTimeout(resolve, 10000, false))]);
+	const isFirst = Date.now() - Number(sessionStorage.getItem(EndedKey)) > ShortTime;
+	sessionStorage.setItem(EndedKey, Date.now());
+	if (areKept && isFirst) {
+		startAgain('ended');
+		return;
+	}
+	const page = document.createElement('div'), text = document.createElement('p'), buttons = document.createElement('div'), details = document.createElement('small');
 	page.id = 'ended';
 	text.textContent = 'OpenDevelop has stopped because of an error. ' + (areKept
-		? 'Saved files are kept; changes that were not saved are lost.'
+		? 'Your files are kept, and so is the text that was not saved.'
 		: 'This page could not keep files, so all changes are lost.');
-	button.textContent = 'Start again';
-	button.onclick = () => location.reload();
+	for (const [name, part] of [['Start again', 'ended'], ['Start with nothing open', 'nothing']]) {
+		const button = document.createElement('button');
+		button.textContent = name;
+		button.onclick = () => startAgain(part);
+		buttons.append(button);
+	}
 	details.textContent = String(reason?.message ?? reason);
-	page.append(text, button, details);
+	page.append(text, buttons, details);
 	document.body.append(page);
-	button.focus();
+	buttons.firstChild.focus();
 }
 
-/** OpenAvalon writes to the page's status that the device is lost, and loads the page again. The next page says why. */
+/** OpenAvalon writes to the page's status that the device is lost, and loads the page again. */
 function watchGraphics() {
 	const title = document.getElementById('status-title');
-	new MutationObserver(() => title.textContent.includes('device lost') && sessionStorage.setItem(DeviceLostKey, '1')).observe(title, { childList: true });
-	if (sessionStorage.getItem(DeviceLostKey)) {
-		sessionStorage.removeItem(DeviceLostKey);
-		showNotice('device-notice', 'The browser lost the graphics device, so OpenDevelop started again.', ['Close']);
-	}
+	new MutationObserver(() => {
+		if (!title.textContent.includes('device lost') || sessionStorage.getItem(RestartKey))
+			return;
+		sessionStorage.setItem(RestartKey, 'device');
+		files.prepareRestart();
+	}).observe(title, { childList: true });
+}
+
+function showReason() {
+	const text = {
+		ended: 'OpenDevelop stopped because of an error and started again. What was open is open again, also text that was not saved.',
+		device: 'The browser lost the graphics device, so OpenDevelop started again. What was open is open again, also text that was not saved.',
+		nothing: 'Text that was not saved is in a folder "unsaved-…" in /home.',
+	}[reasonOfStart];
+	if (text)
+		showNotice('restart-notice', text, ['Close']);
 }
 
 /** Asks the site for its version: now and then, and whenever a file of this version is gone. */
@@ -63,7 +101,7 @@ export async function lookForUpdate() {
 	}
 	if (latest && latest !== version)
 		showNotice('update-notice', 'There is a new version of OpenDevelop. It loads with the next start and keeps your files.',
-			['Load it now', () => location.reload()], ['Later']);
+			['Load it now', async () => await files.prepareRestart() ? startAgain('update') : location.reload()], ['Later']);
 }
 
 let lastLook = Date.now();

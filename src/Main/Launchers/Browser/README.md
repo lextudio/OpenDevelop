@@ -151,8 +151,10 @@ the new folder first, with the old `index.html`, and the new one after it: a bro
 of earlier versions on the server for a while, for the tabs that still use them. The page looks for a newer version when it is shown again after an hour, and
 says so (`release.js`). With a new version the browser's copies of changed files in `/ide` and in the SDK are dropped, but not those of the samples, projects and settings.
 
-When .NET ends, the page saves what the IDE has written, says so and offers to start again. OpenAvalon loads the page again when the graphics device is lost;
-the next page says why. While .NET holds the page's thread, nothing in the page can say anything: the browser then offers to leave it.
+When .NET ends or the browser loses the graphics device, the page starts again by itself, and for a new version when the user agrees. What was open is
+open again then, also text that was not saved: `../Shared/LastSession.cs` keeps copies of it, every second, in `/config/session`. If .NET ends again within
+three minutes, the page stops and offers to start with nothing open; unsaved text is then in `/home/unsaved-<time>`. The next visit also brings back the text
+of a page that was closed, or stopped for good, with unsaved text. While .NET holds the page's thread, nothing in the page can say anything: the browser then offers to leave it.
 A private window cannot be told from others; its files are gone when it closes.
 
 ## The IDE's files

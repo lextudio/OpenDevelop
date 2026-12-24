@@ -2,7 +2,6 @@ using System.Diagnostics;
 using System.Runtime.InteropServices.JavaScript;
 using System.Windows;
 using ICSharpCode.SharpDevelop;
-using ICSharpCode.SharpDevelop.Workbench;
 
 namespace OpenDevelop.Launchers.Browser;
 
@@ -23,7 +22,7 @@ static partial class PageEvents
 		// A failed Debug.Assert of a Debug build would end the page.
 		Trace.Listeners.Clear();
 		Trace.Listeners.Add(new AssertionLog());
-		WatchPage(HasUnsavedFiles, _ => SD.GetService<IShutdownService>()?.SaveState());
+		WatchPage(HasUnsavedFiles, _ => BrowserStartup.SaveState());
 		WatchFolders(changes => Application.Current?.Dispatcher.BeginInvoke(() => Report(changes)));
 	}
 

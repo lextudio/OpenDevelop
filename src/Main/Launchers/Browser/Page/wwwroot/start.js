@@ -9,7 +9,7 @@ import { folders } from './folders.js';
 import { csharpService } from './csharp-service.js';
 import { designer } from './designer.js';
 import { testActions } from './test-actions.js';
-import { watchRuntime } from './release.js';
+import { sessionToRestore, watchRuntime } from './release.js';
 import { missingRequirement } from './requirements.js';
 
 const option = name => new URLSearchParams(location.search).get(name) ?? '';
@@ -47,6 +47,7 @@ globalThis.shell = {
 	roslyn: csharpService,
 	designer,
 	testActions,
+	release: { sessionToRestore },
 };
 // OpenAvalon's file dialogs ask here for folders, and for files that are in one of them.
 globalThis.openAvalonFolders = folders;
