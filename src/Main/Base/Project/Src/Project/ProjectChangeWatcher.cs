@@ -166,7 +166,8 @@ namespace ICSharpCode.SharpDevelop.Project
 		IFileWatcher watcher;
 		string fileName;
 		bool enabled = true;
-		DateTime lastWriteTime;
+		/// <summary>Null when the file did not exist, as that of a missing project.</summary>
+		DateTime? lastWriteTime;
 
 		/// <summary>True once the first <see cref="Enable"/> has registered this watcher with the workbench.</summary>
 		bool attached;
@@ -185,6 +186,9 @@ namespace ICSharpCode.SharpDevelop.Project
 
 		public void Enable()
 		{
+			// Disabled while the IDE wrote the file itself: that is no external change.
+			if (!enabled)
+				UpdateLastWriteTime();
 			enabled = true;
 			if (!attached) {
 				SD.MainThread.VerifyAccess();
@@ -207,27 +211,22 @@ namespace ICSharpCode.SharpDevelop.Project
 		public void Rename(string newFileName)
 		{
 			fileName = newFileName;
+			UpdateLastWriteTime();
 		}
 		
 		void UpdateLastWriteTime()
 		{
-			// Save current last write time attribute
-			FileInfo fileInfo = new FileInfo(fileName);
-			if (fileInfo.Exists) {
-				lastWriteTime = fileInfo.LastWriteTimeUtc;
-			}
+			lastWriteTime = ReadLastWriteTime();
 		}
-		
-		bool LastWriteTimeHasChanged()
-		{
-			// Save current last write time attribute
-			FileInfo fileInfo = new FileInfo(fileName);
-			if (fileInfo.Exists) {
-				return lastWriteTime != fileInfo.LastWriteTimeUtc;
-			}
 
-			return true; // File might have been renamed/deleted?
+		DateTime? ReadLastWriteTime()
+		{
+			FileInfo fileInfo = new FileInfo(fileName);
+			return fileInfo.Exists ? fileInfo.LastWriteTimeUtc : null;
 		}
+
+		/// <summary>Whether the file was written, deleted or created since its write time was recorded.</summary>
+		internal bool LastWriteTimeHasChanged() => lastWriteTime != ReadLastWriteTime();
 
 		void SetWatcher()
 		{

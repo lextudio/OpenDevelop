@@ -86,7 +86,7 @@ public sealed class FileChangeWatcherTests : IDisposable
 		}
 	}
 
-	static void StartIdeWithAnActiveWindow()
+	internal static void StartIdeWithAnActiveWindow()
 	{
 		var mainWindow = new System.Windows.Window();
 		SD.InitializeForUnitTests();
