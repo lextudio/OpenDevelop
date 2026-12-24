@@ -22,6 +22,7 @@ const english = {
 	adapter: 'The browser gives OpenDevelop no graphics adapter. Turn on graphics acceleration in the browser\'s settings and restart the browser, or update the graphics driver.',
 	drawing: 'This browser does not show what OpenDevelop draws. Turn on graphics acceleration in the browser\'s settings and restart the browser, or update the graphics driver. If you start anyway, the page may stay empty.',
 	anyway: 'Start anyway',
+	deviceLost: 'The browser does not keep the graphics device with which OpenDevelop draws. Restart the browser or update the graphics driver, and try again. What was open is open again then, also text that was not saved.',
 };
 
 const simplified = {
@@ -46,6 +47,7 @@ const simplified = {
 	adapter: '浏览器没有为 OpenDevelop 提供图形适配器。请在浏览器设置中开启图形加速并重启浏览器，或者更新显卡驱动程序。',
 	drawing: '此浏览器无法显示 OpenDevelop 绘制的内容。请在浏览器设置中开启图形加速并重启浏览器，或者更新显卡驱动程序。如果仍要启动，页面可能一直是空白的。',
 	anyway: '仍要启动',
+	deviceLost: '浏览器无法保持 OpenDevelop 绘图所用的图形设备。请重启浏览器或更新显卡驱动程序，然后重试。之前打开的内容会重新打开，包括未保存的文字。',
 };
 
 const traditional = {
@@ -70,6 +72,7 @@ const traditional = {
 	adapter: '瀏覽器沒有為 OpenDevelop 提供圖形介面卡。請在瀏覽器設定中開啟圖形加速並重新啟動瀏覽器，或者更新顯示卡驅動程式。',
 	drawing: '此瀏覽器無法顯示 OpenDevelop 繪製的內容。請在瀏覽器設定中開啟圖形加速並重新啟動瀏覽器，或者更新顯示卡驅動程式。如果仍要啟動，頁面可能一直是空白的。',
 	anyway: '仍要啟動',
+	deviceLost: '瀏覽器無法保持 OpenDevelop 繪圖所用的圖形裝置。請重新啟動瀏覽器或更新顯示卡驅動程式，然後重試。之前開啟的內容會重新開啟，包括未儲存的文字。',
 };
 
 function choose() {

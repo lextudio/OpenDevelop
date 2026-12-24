@@ -158,7 +158,8 @@ and adds `Site/_headers`, which tells Cloudflare's server the headers and what b
 A page never mixes files of two versions that way, and browsers may keep that folder for good; `index.html` has to be asked for each time. The page looks for a newer version when it is shown again after an hour, and
 says so (`release.js`). Files in `/ide` and in the SDK are always the site's own: the browser keeps no changes of them, only samples, projects and settings.
 
-When .NET ends or the browser loses the graphics device, the page starts again by itself, and for a new version when the user agrees. What was open is
+When .NET ends or the browser loses the graphics device, the page starts again by itself, and for a new version when the user agrees. After a second
+loss without a minute of drawing in between it waits for the user. What was open is
 open again then, also text that was not saved: `../Shared/LastSession.cs` keeps copies of it, every second, in `/config/session`. If .NET ends again within
 three minutes, the page stops and offers to start with nothing open; unsaved text is then in `/home/unsaved-<time>`. The next visit also brings back the text
 of a page that was closed, or stopped for good, with unsaved text. While .NET holds the page's thread, nothing in the page can say anything: the browser then offers to leave it.

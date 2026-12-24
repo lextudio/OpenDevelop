@@ -549,17 +549,6 @@ Console.WriteLine($"Seen: '{seen}'");
 	},
 
 	async 'starts again when the graphics device is lost, and says so'() {
-		// OpenAvalon draws in a worker, which says when its device is lost. The test can say it in the worker's place.
-		const keepWorker = `globalThis.Worker = class extends Worker {
-			constructor(url, options) {
-				super(url, options);
-				if (options?.name === 'ProGPU WebGPU dispatcher')
-					globalThis.loseDevice = () => {
-						for (const data of [{ type: 'status', title: 'WebGPU device lost', detail: 'said by the test', isError: true }, { type: 'device-lost' }])
-							this.dispatchEvent(new MessageEvent('message', { data }));
-					};
-			}
-		}`;
 		await withPageScript(keepWorker, async () => {
 			await start();
 			await browser.evaluate(`navigator.gpu.requestAdapter().then(adapter => adapter.requestDevice()).then(device => {
@@ -575,6 +564,40 @@ Console.WriteLine($"Seen: '{seen}'");
 				await browser.evaluate('loseDevice()');
 			});
 			await until('the page says so', () => browser.evaluate(`document.getElementById('restart-notice')?.innerText.includes('graphics device')`));
+		});
+	},
+
+	async 'stops when the graphics device is lost again and again, and keeps the unsaved text'() {
+		const isOpenAgain = () => until('the unsaved text is back', async () => (await browser.action('od.file.is-dirty', program)).isDirty, 90);
+		const lossesKey = `sessionStorage.getItem('opendevelop-device-lost')`;
+		await withPageScript(keepWorker + speaks('en'), async () => {
+			await start();
+			await openProject();
+			await openProgram();
+			await browser.action('od.file.replace-text', program, 'Your name', 'Who are you');
+			await sleep(2500); // The copy is written once a second.
+			await startsAgain(() => browser.evaluate('loseDevice()'));
+			await isOpenAgain();
+			await browser.evaluate('loseDevice()');
+			await startSays('failed', 'does not keep the graphics device', 60);
+			await sleep(3000);
+			await browser.evaluate('globalThis.isOldPage = true');
+			await browser.call('Page.reload'); // By the user, who gets the same answer.
+			await until('another page', () => browser.evaluate('!globalThis.isOldPage').catch(() => false));
+			await startSays('failed', 'does not keep the graphics device', 60);
+			expect(await browser.evaluate(`performance.getEntriesByType('resource').filter(entry => /\\.tar$|\\/parts\\//.test(entry.name)).length`), 0);
+			await startsAgain(tryAgain);
+			await isOpenAgain();
+
+			await browser.evaluate(`loseDevice('destroyed')`);
+			await until('the page says so', () => browser.evaluate(`document.getElementById('restart-notice')?.innerText.includes('does not keep the graphics device')`));
+			expect(await browser.evaluate(`document.getElementById('notices').childElementCount`), 1);
+			expect(await browser.evaluate(lossesKey), '2');
+			await withPageScript('globalThis.steadySeconds = 2;', async () => {
+				await startsAgain(() => browser.evaluate(`document.querySelector('#restart-notice button').click()`));
+				await until('the losses are forgotten', () => browser.evaluate(`${lossesKey} === null`));
+			});
+			await isOpenAgain();
 		});
 	},
 
@@ -907,6 +930,18 @@ async function withPageScript(script, work) {
 		await browser.call('Page.removeScriptToEvaluateOnNewDocument', { identifier });
 	}
 }
+
+/** OpenAvalon draws in a worker, which says when its device is lost. With this script the test can say it in the worker's place. */
+const keepWorker = `globalThis.Worker = class extends Worker {
+	constructor(url, options) {
+		super(url, options);
+		if (options?.name === 'ProGPU WebGPU dispatcher')
+			globalThis.loseDevice = (how = 'lost') => {
+				for (const data of [{ type: 'status', title: 'WebGPU device ' + how, detail: 'said by the test', isError: true }, ...(how === 'lost' ? [{ type: 'device-lost' }] : [])])
+					this.dispatchEvent(new MessageEvent('message', { data }));
+			};
+	}
+};`;
 
 /** The worker of drawing-check.js says `answer`, or nothing when that is null. */
 const answerOfTheCheck = answer => `globalThis.Worker = class extends Worker {

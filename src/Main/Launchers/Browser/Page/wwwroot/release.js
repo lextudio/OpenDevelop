@@ -3,6 +3,8 @@
 import { files } from './files.js';
 import { showNotice } from './notices.js';
 import { version } from './version.js';
+import { progress } from './start-progress.js';
+import { texts } from './start-texts.js';
 
 /** Why the page starts again; when .NET ended last. Both are this tab's. */
 const RestartKey = 'opendevelop-restart', EndedKey = 'opendevelop-ended';
@@ -13,6 +15,19 @@ const reasonOfStart = sessionStorage.getItem(RestartKey);
 sessionStorage.removeItem(RestartKey);
 /** Nobody has asked for this start. */
 export const isRestart = !!reasonOfStart;
+
+/** How often this tab has lost the graphics device without drawing for a minute in between. Tests set steadySeconds. */
+const LossesKey = 'opendevelop-device-lost', LossesToStop = 2, SteadySeconds = globalThis.steadySeconds ?? 60;
+/** OpenAvalon loads the page again after each loss. Then the start waits for the user, or it would never end. */
+export const isLosingDevice = Number(sessionStorage.getItem(LossesKey)) >= LossesToStop;
+
+/** A question before the start. When the user loads the page again instead, it still knows why it started. */
+export async function ask(question, answer) {
+	if (reasonOfStart)
+		sessionStorage.setItem(RestartKey, reasonOfStart);
+	await progress.ask(question, answer);
+	sessionStorage.removeItem(RestartKey);
+}
 
 /** For BrowserStartup.cs. A second tab leaves alone what the first one has open. */
 export function sessionToRestore() {
@@ -76,13 +91,34 @@ async function showEnd(reason) {
 	buttons.firstChild.focus();
 }
 
-/** OpenAvalon writes to the page's status that the device is lost, and loads the page again. */
+/**
+ * OpenAvalon writes to the page's status that the device is lost, and loads the page again; or that the browser has destroyed it, and does
+ * nothing more. Its status is behind the canvas.
+ */
 function watchGraphics() {
 	const title = document.getElementById('status-title');
+	let drawnSeconds = 0;
+	const timer = setInterval(() => {
+		if (document.getElementById('loading') || ++drawnSeconds < SteadySeconds)
+			return;
+		clearInterval(timer);
+		sessionStorage.removeItem(LossesKey);
+	}, 1000);
 	new MutationObserver(() => {
+		if (title.textContent.includes('device destroyed')) {
+			clearInterval(timer);
+			showNotice('restart-notice', texts.deviceLost, [texts.again, async () => {
+				await files.prepareRestart();
+				sessionStorage.setItem(LossesKey, LossesToStop - 1); // The user has answered; the next loss asks again.
+				startAgain('device');
+			}]);
+			return;
+		}
 		if (!title.textContent.includes('device lost') || sessionStorage.getItem(RestartKey))
 			return;
+		clearInterval(timer);
 		sessionStorage.setItem(RestartKey, 'device');
+		sessionStorage.setItem(LossesKey, Number(sessionStorage.getItem(LossesKey)) + 1);
 		files.prepareRestart();
 	}).observe(title, { childList: true });
 }
