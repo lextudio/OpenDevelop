@@ -101,6 +101,28 @@ public sealed class DecompilerNodeTests(OpenDevelopAppFixture app)
         Assert.False((await NodeAsync("ReadOnlySource", "Source")).GetProperty("isExpanded").GetBoolean());
     });
 
+    // The tree toggles a node on a double click by itself.
+    [Fact]
+    public Task DoubleClick_OpensATypeWithoutTogglingItAndTogglesANamespace() => WithMetadataAsync(async () =>
+    {
+        await ExpandAsync("DebugTestApp");
+        await ExpandAsync("Program");
+        await DoubleClickAsync("Program");
+        JsonElement view = default;
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (view = await app.InvokeAsync("od.active-view")).TryGetProperty("fileName", out var file)
+            && file.GetString()?.EndsWith("Program.cs", StringComparison.Ordinal) == true, TimeSpan.FromSeconds(30)), view.ToString());
+        Assert.True((await NodeAsync("ReadOnlyNode", "Program")).GetProperty("isExpanded").GetBoolean());
+
+        await DoubleClickAsync("DebugTestApp");
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => !(await NodeAsync("ReadOnlyNode", "DebugTestApp")).GetProperty("isExpanded").GetBoolean(), TimeSpan.FromSeconds(10)), "The namespace is still expanded");
+
+        async Task DoubleClickAsync(string name)
+        {
+            var clicked = await app.InvokeAsync("od.project-browser.double-click", "ReadOnlyNode", name);
+            Assert.True(clicked.GetProperty("success").GetBoolean(), clicked.ToString());
+        }
+    });
+
     [Fact]
     public Task ApiVisibility_HidesTypesAndKeepsWhatIsExpanded() => WithMetadataAsync(async () =>
     {

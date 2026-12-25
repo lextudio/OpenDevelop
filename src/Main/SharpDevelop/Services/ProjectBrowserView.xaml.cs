@@ -127,6 +127,15 @@ internal partial class ProjectBrowserView : UserControl
         ViewModel.SelectedNode = node;
     }
 
+    // As in ILSpy, a double click that opens the code of a type leaves it expanded or collapsed: the TreeViewItem, which gets
+    // the event after its row, does not toggle a handled one. In the preview event it would not become a double click.
+    private void RowOnMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ClickCount % 2 == 0 && ((FrameworkElement)sender).DataContext is ProjectBrowserNodeModel { Source.SourceFile: not null }
+            && FindAncestor<TreeViewItem>((DependencyObject)sender) != null)
+            e.Handled = true;
+    }
+
     private void TreeViewOnMouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
         if ((Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Shift)) == 0)

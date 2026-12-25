@@ -10,7 +10,7 @@
         <!-- The same visual is used for real and pinned rows.  Vertical spacing belongs to this
              template, so both representations have the identical measured pitch. -->
         <DataTemplate x:Key="ProjectBrowserNodeRow">
-            <Grid>
+            <Grid MouseLeftButtonDown="RowOnMouseLeftButtonDown">
             <!-- Marks the file with the code of the type clicked last, or of the active editor. It is no selection. -->
             <Rectangle Margin="-3,0" RadiusX="3" RadiusY="3" Stroke="#D9A21B" StrokeDashArray="3 2" Fill="#40FFD24A">
                 <Rectangle.Style>

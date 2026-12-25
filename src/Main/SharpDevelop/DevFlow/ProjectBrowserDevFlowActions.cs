@@ -355,6 +355,35 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 		}
 
+		[DevFlowAction("od.project-browser.double-click", Description = "Send the row in view of the first node of a kind and name the second press of a double click, as routed mouse events: the row, its tree item and the pad handle them as they do real ones, however slow the machine is")]
+		public static async Task<string> DoubleClickNode(string kind, string name)
+		{
+			try {
+				if (!Enum.TryParse<ProjectBrowserNodeKind>(kind, true, out var nodeKind))
+					return JsonSerializer.Serialize(new { success = false, error = "Unknown node kind '" + kind + "'." });
+				var viewModel = OpenDevelopMefHost.ExportProvider.GetExportedValue<ProjectBrowserViewModel>();
+				await viewModel.WaitForCurrentRefreshAsync();
+				var node = FindNode(viewModel.RootNodes, n => n.Kind == nodeKind && string.Equals(n.Name, name, StringComparison.OrdinalIgnoreCase));
+				if (node == null || viewModel.Content is not ProjectBrowserView view || view.StickyTree.ContainerOf(node) is not { } row
+					|| Descendants(row).OfType<System.Windows.Controls.TextBlock>().FirstOrDefault(text => text.DataContext == node) is not { } label)
+					return JsonSerializer.Serialize(new { success = false, error = "No row of a " + kind + " node named '" + name + "' in view." });
+				row.IsSelected = true; // the first press
+				bool handled = Raise(System.Windows.Input.Mouse.PreviewMouseDownEvent, false);
+				Raise(System.Windows.Input.Mouse.MouseDownEvent, handled);
+				return DescribeSelection(viewModel);
+
+				bool Raise(System.Windows.RoutedEvent routedEvent, bool alreadyHandled)
+				{
+					var press = new System.Windows.Input.MouseButtonEventArgs(System.Windows.Input.Mouse.PrimaryDevice, Environment.TickCount, System.Windows.Input.MouseButton.Left) { RoutedEvent = routedEvent, Handled = alreadyHandled };
+					typeof(System.Windows.Input.MouseButtonEventArgs).GetProperty(nameof(press.ClickCount))!.SetValue(press, 2);
+					label.RaiseEvent(press);
+					return press.Handled;
+				}
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
 		[DevFlowAction("od.project-browser.selection", Description = "The nodes selected in the Projects pad from top to bottom, the current one among them, which rows in view are drawn as selected, and where on the screen a row in view can be clicked")]
 		public static async Task<string> GetSelection()
 		{
