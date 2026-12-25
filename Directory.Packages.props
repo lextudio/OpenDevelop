@@ -82,6 +82,8 @@
          (TreeFlattener's ranged-notification fix). ICSharpCode.ILSpyX also carries the
          ICSharpCode.ILSpyX.TreeView types, which are not published as a package of their own. -->
     <PackageVersion Include="ICSharpCode.Decompiler" Version="11.3.0.10298" />
+    <!-- BAML as XAML, for viewing and for the project export. -->
+    <PackageVersion Include="ICSharpCode.BamlDecompiler" Version="11.3.0.10298" />
     <PackageVersion Include="Krafs.Publicizer" Version="2.3.0" />
     <PackageVersion Include="ICSharpCode.ILSpyX" Version="11.3.0.10298" />
     <PackageVersion Include="GuiLabs.Language.Xml" Version="1.2.93" />

@@ -1,0 +1,12 @@
+<Project Sdk="OpenAvalon.Sdk">
+
+  <!-- Opened as an assembly: its BAML must come back as XAML. It is never started. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+</Project>

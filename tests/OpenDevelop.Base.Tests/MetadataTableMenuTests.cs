@@ -10,7 +10,7 @@ using ICSharpCode.ILSpy.Metadata;
 using ICSharpCode.ILSpy.Properties;
 using ICSharpCode.ILSpy.Util;
 using ICSharpCode.ILSpy.ViewModels;
-using TomsToolbox.Wpf.Composition;
+using ICSharpCode.SharpDevelop;
 using Xunit;
 
 namespace OpenDevelop.Base.Tests;
@@ -24,16 +24,13 @@ public sealed class MetadataTableMenuTests : IDisposable
 {
 	readonly Window window = new();
 
-	public MetadataTableMenuTests()
-	{
-		if (Application.Current == null)
-			_ = new Application(); // ILSpy's themes are part of its resources
-		// ILSpy reads and saves its settings, the list of assemblies too, in the user's profile unless a file is named.
-		App.CommandLineArguments.ConfigFile = Path.Combine(AppContext.BaseDirectory, "ILSpyMenuTests.xml");
-		ExportProviderLocator.Register(App.Initialize());
-	}
+	public MetadataTableMenuTests() => ILSpyComposition.Start();
 
-	public void Dispose() => window.Close();
+	public void Dispose()
+	{
+		window.Close();
+		SD.TearDownForUnitTests();
+	}
 
 	/// <summary>Every column of every table: "Go to token" is offered on tokens, and "Copy" on cells with text.</summary>
 	[UIFact]

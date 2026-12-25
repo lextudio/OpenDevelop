@@ -17,7 +17,7 @@ Numbers as of 2026-12-24. "Ahead" are our own commits, "behind" upstream's that 
 | Windows Forms | wieslawsoltes/LibreWinForms `main`, itself a fork of dotnet/winforms | lextudio/LibreWinForms `openavalon` | e8067714e, 2026-09-30 (dotnet/winforms: 470812fec, 2026-07-08) | 253 / 0 (dotnet/winforms: 1028 behind) | the same |
 | Graphics engine | wieslawsoltes/ProGPU `main` | lextudio/ProGPU `openavalon` | 3f5170ddb, 2026-12-13 | 34 / 45 | the same |
 | Printing | wieslawsoltes/PrintingTools `main` | lextudio/PrintingTools `openavalon` | c96de6e42, 2026-03-10 | 28 / 0 | the same |
-| Decompiler, engine | icsharpcode/ILSpy releases | none | 11.3.0.10298 | newest | `ICSharpCode.Decompiler`, `ICSharpCode.ILSpyX` from nuget.org |
+| Decompiler, engine | icsharpcode/ILSpy releases | none | 11.3.0.10298 | newest | `ICSharpCode.Decompiler`, `ICSharpCode.BamlDecompiler`, `ICSharpCode.ILSpyX` from nuget.org |
 | Tree control | icsharpcode/ILSpy `ILSpy/Controls/TreeView` | a copy in `src/Libraries/SharpTreeView` | b72999543^, 2026-05-23, the last WPF state | not followed, see below | source |
 | Memory dumps | microsoft/clrmd `main` | lextudio/clrmd `opendevelop` | d325a5c87, 2026-11-19 | 3 / 0 | `LeXtudio.Diagnostics.Runtime` |
 | Terminal | jkelin/libghostty-net `master`; Ghostty's own libghostty-vt 1.1.0 | lextudio/libghostty-net `master` | 7c3149c09, 2026-08-02 | 13 / 0 | `LibGhostty.Net` 1.1.1 |

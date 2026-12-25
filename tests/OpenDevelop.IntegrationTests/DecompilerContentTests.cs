@@ -73,6 +73,61 @@ public sealed class DecompilerContentTests(OpenDevelopAppFixture app)
     }
 
     [Fact]
+    public async Task BamlOfAnOpenAssembly_IsShownAsXaml()
+    {
+        var folder = Directory.CreateTempSubdirectory("od-content-").FullName;
+        var fixture = LocateBamlFixture();
+        var bytes = File.ReadAllBytes(fixture);
+        var application = bytes.AsSpan().IndexOf("BamlFixture.App"u8);
+        Assert.True(application > 0, "No BAML of the application");
+        var signature = Encoding.Unicode.GetBytes("MSBAML");
+        bytes.AsSpan(bytes.AsSpan(0, application).LastIndexOf(signature), signature.Length).Fill(0xFF);
+        var damaged = Path.Combine(folder, "BamlFixture.dll");
+        File.WriteAllBytes(damaged, bytes);
+        string? name = null;
+        try
+        {
+            foreach (var (assembly, node, content) in new (string, string, string[])[] {
+                (damaged, "app.baml", ["Exception"]),
+                // Where it was built: the names of the handlers need WPF, which is beside it.
+                (fixture, "mainwindow.baml", ["<Window x:Class=\"BamlFixture.MainWindow\"", "Click=\"OnGreet\"", "{StaticResource AccentBrush}"]),
+            })
+            {
+                name = await OpenAsync(assembly);
+                Assert.True(await OpenDevelopAppFixture.PollUntilAsync(() => SelectAsync("ReadOnlyNode", "Resources", expand: true), TimeSpan.FromSeconds(60)), "No Resources node");
+                Assert.True(await OpenDevelopAppFixture.PollUntilAsync(() => SelectAsync("ReadOnlyNode", "BamlFixture.g.resources", expand: true), TimeSpan.FromSeconds(10)), "No node of the resources");
+                Assert.True(await OpenDevelopAppFixture.PollUntilAsync(() => SelectAsync("ReadOnlyNode", node, expand: false), TimeSpan.FromSeconds(10)), $"No node {node}");
+                var opened = await app.InvokeAsync("od.project-browser.open-selected");
+                // ILSpy's own view of text, which is read only; not the XAML designer.
+                Assert.Equal("DecompiledCodeViewContent", opened.GetProperty("activeView").GetString());
+                var shown = "";
+                Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                {
+                    shown = (await app.InvokeAsync("od.ilspy.status")).GetProperty("decompiledTextSnippet").GetString() ?? "";
+                    return content.All(shown.Contains);
+                }, TimeSpan.FromSeconds(30)), $"{node}: {shown}");
+                await app.InvokeAsync("od.assembly-project.close", name);
+                name = null;
+            }
+        }
+        finally
+        {
+            if (name != null)
+                await app.InvokeAsync("od.assembly-project.close", name);
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    static string LocateBamlFixture()
+    {
+        for (var directory = AppContext.BaseDirectory; directory != null; directory = Path.GetDirectoryName(directory))
+            if (Path.Combine(directory, "tests", "fixtures", "BamlFixture") is var fixture && Directory.Exists(fixture))
+                return Directory.GetFiles(Path.Combine(fixture, "bin"), "BamlFixture.dll", SearchOption.AllDirectories).MaxBy(File.GetLastWriteTimeUtc)
+                    ?? throw new FileNotFoundException("The fixture BamlFixture is not built");
+        throw new DirectoryNotFoundException("tests/fixtures/BamlFixture");
+    }
+
+    [Fact]
     public async Task TwoAssemblies_AreCompared()
     {
         var folder = Directory.CreateTempSubdirectory("od-content-").FullName;

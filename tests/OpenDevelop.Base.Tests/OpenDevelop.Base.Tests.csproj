@@ -164,6 +164,8 @@
        been restored and Build alone then fails with NETSDK1004. -->
   <ItemGroup>
     <_HotReloadFixtureProject Include="../fixtures/WpfHotReloadFixture/WpfHotReloadFixture.csproj" />
+    <!-- BamlExportTests decompile it. -->
+    <_HotReloadFixtureProject Include="../fixtures/BamlFixture/BamlFixture.csproj" />
   </ItemGroup>
   <Target Name="BuildHotReloadFixture" BeforeTargets="Build">
     <MSBuild Projects="@(_HotReloadFixtureProject)" Targets="Restore"

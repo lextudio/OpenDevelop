@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using ICSharpCode.BamlDecompiler;
 using ICSharpCode.Decompiler;
 using ICSharpCode.Decompiler.CSharp;
 using ICSharpCode.Decompiler.CSharp.ProjectDecompiler;
@@ -54,7 +55,7 @@ namespace OpenDevelop.AssemblyProjects
 			Directory.CreateDirectory(folder);
 			try {
 				var resolver = ModuleFile.Resolver(assemblyFile, module);
-				var decompiler = new DecompilerWithHeader(settings, resolver, settings.UseDebugSymbols ? AssemblySymbols.Load(module, pdbFile) : null, header) {
+				var decompiler = new ProjectDecompiler(module, settings, resolver, settings.UseDebugSymbols ? AssemblySymbols.Load(module, pdbFile) : null, header, cancellationToken) {
 					MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount / 2, 1, 4),
 					ProgressIndicator = progress,
 				};
@@ -74,7 +75,7 @@ namespace OpenDevelop.AssemblyProjects
 			}
 		}, cancellationToken);
 
-		sealed class DecompilerWithHeader(DecompilerSettings settings, UniversalAssemblyResolver resolver, IDebugInfoProvider? debugInfo, IReadOnlyList<string> header)
+		sealed class ProjectDecompiler(MetadataFile module, DecompilerSettings settings, UniversalAssemblyResolver resolver, IDebugInfoProvider? debugInfo, IReadOnlyList<string> header, CancellationToken cancellationToken)
 			: WholeProjectDecompiler(settings, resolver, projectWriter: null, assemblyReferenceClassifier: resolver, debugInfoProvider: debugInfo)
 		{
 			protected override CSharpDecompiler CreateDecompiler(DecompilerTypeSystem ts)
@@ -82,6 +83,35 @@ namespace OpenDevelop.AssemblyProjects
 				var decompiler = base.CreateDecompiler(ts);
 				decompiler.AstTransforms.Add(new AddHeader(header));
 				return decompiler;
+			}
+
+			BamlDecompilerTypeSystem? bamlTypeSystem;
+
+			/// <summary>BAML as XAML: ILSpy's BamlAwareWholeProjectDecompiler (ilspycmd). An error costs the one file and is one of the project's errors.</summary>
+			protected override IEnumerable<ProjectItemInfo> WriteResourceToFile(string fileName, string resourceName, Stream entryStream)
+			{
+				if (!fileName.EndsWith(".baml", StringComparison.OrdinalIgnoreCase))
+					return base.WriteResourceToFile(fileName, resourceName, entryStream);
+				bamlTypeSystem ??= new BamlDecompilerTypeSystem(module, resolver);
+				var result = new XamlDecompiler(bamlTypeSystem, new BamlDecompilerSettings { ThrowOnAssemblyResolveErrors = Settings.ThrowOnAssemblyResolveErrors }) {
+					CancellationToken = cancellationToken
+				}.Decompile(entryStream);
+				var type = result.TypeName is { } name ? bamlTypeSystem.MainModule.GetTypeDefinition(name.TopLevelTypeName) : null;
+				// Next to where the type's own C# file goes, so that the code-behind can be named after the document and land beside it.
+				string xamlFile = type != null ? GetProjectFileNameForType(type.Namespace, type.Name, ".xaml") : Path.ChangeExtension(fileName, ".xaml");
+				string fullPath = Path.Combine(TargetDirectory, xamlFile);
+				Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
+				result.Xaml.Save(fullPath);
+				var item = new ProjectItemInfo(IsApplicationDefinition(type, module) ? "ApplicationDefinition" : "Page", xamlFile)
+					.With("Generator", "MSBuild:Compile")
+					.With("SubType", "Designer");
+				if (type != null) {
+					var partialType = new PartialTypeInfo(type) { CompanionFileName = xamlFile };
+					foreach (var member in result.GeneratedMembers)
+						partialType.AddDeclaredMember(member);
+					item.PartialTypes = [partialType];
+				}
+				return [item];
 			}
 		}
 

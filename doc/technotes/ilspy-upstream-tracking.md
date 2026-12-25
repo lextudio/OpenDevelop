@@ -50,7 +50,7 @@ confirmed when it is worked on.
 |---|---|---|---|
 | `b5a605e7a`, `fd218c03e` | The decompiler settings and the C# version apply to every way of decompiling. `ILSpyDecompilerService.DecompileType` used default settings for C#. ILSpy's documents in the IDE take the switches from Tools > Options > Decompiler (`DecompilerOptions.ApplyTo`), and the C# version from ILSpy's toolbar | tested | done, "Decompile everywhere with the settings of the options page" |
 | (own gap) | Views of a tree node are not shown in the IDE: metadata tables, heaps, headers, images, text resources, string tables | run | open |
-| `c8661c9ad` | BAML is shown as XAML and exported as XAML. We never took over the BAML plug-in; the package `ICSharpCode.BamlDecompiler` 11.3.0.10298 has it; the user agreed to add it on 2026-12-24 | run | open |
+| `c8661c9ad` | BAML is shown as XAML and exported as XAML, with the package `ICSharpCode.BamlDecompiler`. The node is ILSpy's last WPF version, the file handler and the export of the Projects pad follow 11.3.0.10298. ILSpy's own Save Code does not tell which files failed (upstream's `DecompilationErrors` is not taken over) | tested | done, "Show and export BAML as XAML" |
 | `fa1670458`, `ed2bb5aac` | An assembly name cannot lead a solution export out of its folder (`SolutionWriter`) | tested | done, "Keep the projects of an exported solution inside its folder" |
 | `dcdf95252`, `bc0bb4b9b`, `f729f62d8` | Files extracted from a package cannot act as Git or MSBuild files | tested | done, "Extract package entries under harmless names" |
 | `08167f8bc`, `3be83bbad` | Open Command Line Here works outside Windows and starts no program from an untrusted path | read | open |

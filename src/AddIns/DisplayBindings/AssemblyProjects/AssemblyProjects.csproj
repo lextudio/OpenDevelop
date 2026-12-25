@@ -18,6 +18,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="ICSharpCode.Decompiler" />
+    <PackageReference Include="ICSharpCode.BamlDecompiler" />
     <!-- DecompiledPdbWriter uses ICSharpCode.Decompiler's internal DebugInfo types (the stock PortablePdbWriter's own helpers); build-time only. -->
     <PackageReference Include="Krafs.Publicizer" PrivateAssets="all" />
     <Publicize Include="ICSharpCode.Decompiler" IncludeCompilerGeneratedMembers="false" MemberPattern="^ICSharpCode\.Decompiler\.DebugInfo\..*" />
