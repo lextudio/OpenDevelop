@@ -5,6 +5,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
 using ICSharpCode.SharpDevelop.Project;
 using Microsoft.VisualStudio.ProjectSystem;
 
@@ -56,7 +57,8 @@ internal sealed partial class ProjectBrowserNodeModel : INotifyPropertyChanged
     public string? UnavailableReason { get; }
 
     /// <summary>Whether the node belongs to a project that is only there to read; its name is dimmed.</summary>
-    public bool IsReadOnly => Kind is ProjectBrowserNodeKind.ReadOnlyProject or ProjectBrowserNodeKind.ReadOnlyFolder or ProjectBrowserNodeKind.ReadOnlyFile;
+    public bool IsReadOnly => Kind is ProjectBrowserNodeKind.ReadOnlyProject or ProjectBrowserNodeKind.ReadOnlyFolder or ProjectBrowserNodeKind.ReadOnlyFile
+        or ProjectBrowserNodeKind.ReadOnlyNode;
 
     /// <summary>Why the project is unavailable, or which file a decompiled assembly was read from.</summary>
     public string? ToolTip => UnavailableReason ?? (Kind == ProjectBrowserNodeKind.ReadOnlyProject
@@ -89,12 +91,24 @@ internal sealed partial class ProjectBrowserNodeModel : INotifyPropertyChanged
                 return;
             isExpanded = value;
             NotifyPropertyChanged();
+            if (value && LoadChildrenAsync is { } load) {
+                LoadChildrenAsync = null;
+                load(this).FireAndForget();
+            }
         }
     }
 
-    /// <summary>Sets <see cref="IsExpanded"/> on this node and all of its descendants.</summary>
+    /// <summary>Set for a node an add-in shows below a read-only project.</summary>
+    public IReadOnlyNode? Source { get; init; }
+
+    /// <summary>Adds the children that are not known yet; runs once, when the node is expanded.</summary>
+    public Func<ProjectBrowserNodeModel, Task>? LoadChildrenAsync { get; set; }
+
+    /// <summary>Sets <see cref="IsExpanded"/> on this node and all of its descendants. Nodes of add-ins are not expanded: there may be no end of them.</summary>
     public void SetExpandedRecursive(bool expanded)
     {
+        if (expanded && Kind == ProjectBrowserNodeKind.ReadOnlyNode)
+            return;
         IsExpanded = expanded;
         foreach (var child in Children)
             child.SetExpandedRecursive(expanded);
@@ -126,11 +140,13 @@ internal sealed partial class ProjectBrowserNodeModel : INotifyPropertyChanged
 
         static (ProjectBrowserNodeKind, string, string) Key(ProjectBrowserNodeModel node) => (node.Kind, node.Name, node.FullPath);
         var keys = updated.Children.Select(Key).ToHashSet();
-        for (int i = Children.Count - 1; i >= 0; i--)
+        // The nodes of add-ins stand first and are in no newly built tree.
+        int first = Children.TakeWhile(node => node.Kind == ProjectBrowserNodeKind.ReadOnlyNode).Count();
+        for (int i = Children.Count - 1; i >= first; i--)
             if (!keys.Contains(Key(Children[i])))
                 Children.RemoveAt(i);
-        for (int i = 0; i < updated.Children.Count; i++) {
-            var child = updated.Children[i];
+        for (int i = first; i < first + updated.Children.Count; i++) {
+            var child = updated.Children[i - first];
             int existing = i;
             while (existing < Children.Count && !Children[existing].IsSameNode(child))
                 existing++;
@@ -142,7 +158,7 @@ internal sealed partial class ProjectBrowserNodeModel : INotifyPropertyChanged
                 Children[i].MergeFrom(child);
             }
         }
-        while (Children.Count > updated.Children.Count)
+        while (Children.Count > first + updated.Children.Count)
             Children.RemoveAt(Children.Count - 1);
     }
 

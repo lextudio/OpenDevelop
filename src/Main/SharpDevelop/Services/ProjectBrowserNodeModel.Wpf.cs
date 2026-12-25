@@ -7,15 +7,15 @@ namespace ICSharpCode.SharpDevelop.Services;
 // WPF-only rendering surface for ProjectBrowserNodeModel (see ProjectBrowserNodeModel.cs).
 internal sealed partial class ProjectBrowserNodeModel
 {
-    public ImageSource Icon => ProjectBrowserIconService.GetIcon(this);
+    public ImageSource Icon => Source != null ? Source.Icon : ProjectBrowserIconService.GetIcon(this);
 
     public ImageSource LinkedFileOverlayIcon => Kind == ProjectBrowserNodeKind.LinkedFile
         ? PresentationResourceService.GetBitmapSource("ProjectBrowser.LinkedFileOverlay")
         : null;
 
-    public ImageSource SourceControlOverlayIcon => ServiceSingleton.ServiceProvider.GetService<IProjectBrowserOverlayService>()?.GetOverlay(FullPath, IsDirectory);
+    public ImageSource SourceControlOverlayIcon => Source != null ? null : ServiceSingleton.ServiceProvider.GetService<IProjectBrowserOverlayService>()?.GetOverlay(FullPath, IsDirectory);
 
-    public string OverlayStatusKey => ServiceSingleton.ServiceProvider.GetService<IProjectBrowserOverlayService>()?.GetOverlayKey(FullPath, IsDirectory) ?? string.Empty;
+    public string OverlayStatusKey => Source != null ? string.Empty : ServiceSingleton.ServiceProvider.GetService<IProjectBrowserOverlayService>()?.GetOverlayKey(FullPath, IsDirectory) ?? string.Empty;
 
     /// <summary>Re-reads the Git overlay badge in place, without rebuilding the node.</summary>
     public void OnOverlayChanged()

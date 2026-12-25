@@ -668,6 +668,7 @@ public class AddInManifestGeneratorTests
 			(HostService.DecompiledSourceNavigator, Source("Base", "Project", "Debugging", "IDecompiledSourceNavigator.cs")),
 			(HostService.DecompiledSymbolProvider, Source("Base", "Project", "Debugging", "IDecompiledSymbolProvider.cs")),
 			(HostService.LayoutTemplate, Source("SharpDevelop", "Workbench", "LayoutConfiguration.cs")),
+			(HostService.ReadOnlyNodes, Source("Base", "Project", "Project", "ReadOnlyNodes.cs")),
 		}) {
 			var provider = HostContribution.Service(typeof(HostClass), service);
 			Assert.Equal(AddInManifestGenerator.ServicePath(service), AddInManifestGenerator.HostContributionPath(provider));

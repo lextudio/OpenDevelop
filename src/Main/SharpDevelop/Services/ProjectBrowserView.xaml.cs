@@ -146,6 +146,8 @@ internal partial class ProjectBrowserView : UserControl
         item.IsSelected = true;
         e.Handled = true;
         var menu = ViewModel.CreateContextMenu(node);
+        if (menu == null)
+            return;
         menu.PlacementTarget = item;
         menu.IsOpen = true;
     }

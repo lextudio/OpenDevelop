@@ -883,6 +883,7 @@ OpenDevelop.Extensibility.HostService.DecompiledSourceNavigator = 1 -> OpenDevel
 OpenDevelop.Extensibility.HostService.DecompiledSymbolProvider = 2 -> OpenDevelop.Extensibility.HostService
 OpenDevelop.Extensibility.HostService.LayoutTemplate = 3 -> OpenDevelop.Extensibility.HostService
 OpenDevelop.Extensibility.HostService.NavigateToEntity = 0 -> OpenDevelop.Extensibility.HostService
+OpenDevelop.Extensibility.HostService.ReadOnlyNodes = 4 -> OpenDevelop.Extensibility.HostService
 OpenDevelop.Extensibility.ImageMoniker
 OpenDevelop.Extensibility.ImageMoniker.Equals(OpenDevelop.Extensibility.ImageMoniker other) -> bool
 OpenDevelop.Extensibility.ImageMoniker.ImageMoniker() -> void

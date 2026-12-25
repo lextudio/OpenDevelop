@@ -126,6 +126,8 @@ namespace OpenDevelop.Extensibility
 		DecompiledSymbolProvider,
 		/// <summary><c>ICSharpCode.SharpDevelop.Workbench.ILayoutTemplateProvider</c>: named window layouts.</summary>
 		LayoutTemplate,
+		/// <summary><c>ICSharpCode.SharpDevelop.Project.IReadOnlyNodeProvider</c>: nodes below an opened assembly in the Projects pad.</summary>
+		ReadOnlyNodes,
 	}
 
 	/// <summary>The top-level nodes of Tools &gt; Options a <see cref="HostContribution.OptionsPanel"/> is listed under.</summary>

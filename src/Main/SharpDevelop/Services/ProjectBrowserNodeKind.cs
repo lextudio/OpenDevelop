@@ -31,5 +31,7 @@ internal enum ProjectBrowserNodeKind
     /// <summary>A project to read beside the solution (<see cref="ICSharpCode.SharpDevelop.Project.ReadOnlyProject"/>), its folders and its files.</summary>
     ReadOnlyProject,
     ReadOnlyFolder,
-    ReadOnlyFile
+    ReadOnlyFile,
+    /// <summary>What an add-in shows below a read-only project (<see cref="ICSharpCode.SharpDevelop.Project.IReadOnlyNode"/>).</summary>
+    ReadOnlyNode
 }

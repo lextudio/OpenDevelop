@@ -252,6 +252,10 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
 
     public void OpenSelected()
     {
+        if (SelectedNode?.Source is { } source) {
+            source.Open();
+            return;
+        }
         if (SelectedNode != null && !OpensLater(SelectedNode, OpenSelected)) {
             controller.Open(SelectedNode.ToContext());
         }
@@ -285,7 +289,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     /// <summary>Shows the selected file in the preview tab, as a single click on it does; false when it did nothing.</summary>
     public bool PreviewSelected()
     {
-        return SelectedNode != null
+        return SelectedNode is { Source: null }
             && ICSharpCode.SharpDevelop.Gui.DocumentTabOptions.PreviewSelectedFiles
             && (OpensLater(SelectedNode, () => PreviewSelected()) || controller.Preview(SelectedNode.ToContext()));
     }
@@ -303,6 +307,8 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
 
     public ContextMenu CreateContextMenu(ProjectBrowserNodeModel node)
     {
+        if (node.Source != null)
+            return node.Source.CreateContextMenu();
         var context = node.ToContext();
         return ICSharpCode.Core.Presentation.MenuService.CreateContextMenu(context, context.ContextMenuPath);
     }

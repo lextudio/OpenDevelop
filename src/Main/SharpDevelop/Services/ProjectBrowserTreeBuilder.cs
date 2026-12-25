@@ -30,7 +30,9 @@ internal static class ProjectBrowserTreeBuilder
     /// <summary>The tree of a project to read, from its list of files: they need not exist yet.</summary>
     internal static ProjectBrowserNodeModel BuildReadOnlyTree(ReadOnlyProject project)
     {
-        var root = new ProjectBrowserNodeModel(project.Name, project.Folder, true, ProjectBrowserNodeKind.ReadOnlyProject);
+        var root = new ProjectBrowserNodeModel(project.Name, project.Folder, true, ProjectBrowserNodeKind.ReadOnlyProject) {
+            LoadChildrenAsync = node => ReadOnlyNodeLoader.LoadAsync(node, project)
+        };
         var folders = new Dictionary<string, ProjectBrowserNodeModel>(StringComparer.OrdinalIgnoreCase) { [""] = root };
         foreach (var file in project.Files)
             FolderNode(Path.GetDirectoryName(file) ?? "").Children.Add(new ProjectBrowserNodeModel(Path.GetFileName(file),

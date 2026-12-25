@@ -93,6 +93,7 @@ namespace OpenDevelop.Extensibility.Build
 			HostService.DecompiledSourceNavigator => "/SharpDevelop/Services/DecompiledSourceNavigator",
 			HostService.DecompiledSymbolProvider => "/SharpDevelop/Services/DecompiledSymbolProvider",
 			HostService.LayoutTemplate => "/SharpDevelop/Workbench/LayoutTemplates",
+			HostService.ReadOnlyNodes => "/SharpDevelop/Services/ReadOnlyNodeProviders",
 			_ => throw new ArgumentOutOfRangeException(nameof(service)),
 		};
 
