@@ -2431,7 +2431,7 @@ namespace ICSharpCode.FormsDesigner
 			CommitFromPropertyPad(edit, () => remoteEvent.Handler = old);
 		}
 
-		sealed class RemoteComponentPropertyProxy : ICustomTypeDescriptor, IPropertyGridEventSource, IEventBindingHost, IAsyncResourceImageEditorHost, IItemsCollectionEditorHost, IAsyncItemsCollectionEditorHost, IImageListEditorHost
+		sealed class RemoteComponentPropertyProxy : ICustomTypeDescriptor, IPropertyGridEventSource, IEventBindingHost, IAsyncResourceImageEditorHost, IItemsCollectionEditorHost, IAsyncItemsCollectionEditorHost, IImageListEditorHost, IFormsComponentRow
 		{
 			readonly FormsDesignerViewContent owner;
 			string name;
@@ -2456,6 +2456,8 @@ namespace ICSharpCode.FormsDesigner
 				remoteProperties = component.Properties ?? new List<DesignerPropertyInfo>();
 				remoteEvents = component.Events ?? new List<DesignerEventInfo>();
 			}
+
+			FormsDesignerViewContent IFormsComponentRow.View => owner;
 
 			[Category("Design")]
 			public string Name {
@@ -2595,7 +2597,7 @@ namespace ICSharpCode.FormsDesigner
 				var descriptors = TypeDescriptor.GetProperties(typeof(RemoteComponentPropertyProxy)).Cast<PropertyDescriptor>()
 					.Where(item => item.Name != nameof(Text)).ToList();
 				var fixedNames = new HashSet<string>(descriptors.Select(item => item.Name), StringComparer.Ordinal);
-				foreach (var property in remoteProperties.Where(item => !fixedNames.Contains(item.Name)))
+				foreach (var property in owner.WithSettings(name, remoteProperties).Where(item => !fixedNames.Contains(item.Name)))
 					descriptors.Add(new RemotePropertyDescriptor(owner, name, property));
 				if (remoteProperties.Any(item => item.Name == LocalizableProperty))
 					descriptors.Add(new RemotePropertyDescriptor(owner, name, owner.DescribeLanguage()));
@@ -2686,10 +2688,12 @@ namespace ICSharpCode.FormsDesigner
 				if (String.Equals(property.EditorKind, "ResourceImage", StringComparison.Ordinal) || owner.CanCreateRemoteResourceImage(property))
 					attributes.Add(new EditorAttribute(typeof(ResourceImagePropertyEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
 				// A component can have other fonts beside its own, which keep their rows.
-				if (property.Name == "Font" && property.TypeName == "System.Drawing.Font")
+				if (property.Name == "Font" && property.TypeName == "System.Drawing.Font" && !IsProtocolReadOnly(property))
 					attributes.Add(new TextPartAttribute(TextPart.Font));
 				// Read-only to generic editing; the "…" editor commits the whole list.
-				if (String.Equals(property.EditorKind, "ItemsCollection", StringComparison.Ordinal))
+				if (property.EditorKind == SettingsEditorKind)
+					attributes.Add(new EditorAttribute(typeof(SettingsBindingEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
+				else if (String.Equals(property.EditorKind, "ItemsCollection", StringComparison.Ordinal))
 					attributes.Add(new EditorAttribute(typeof(FormsItemsCollectionEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
 				else if (String.Equals(property.EditorKind, "RichText", StringComparison.Ordinal))
 					attributes.Add(new EditorAttribute(typeof(FormsRichTextEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));

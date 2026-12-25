@@ -95,6 +95,8 @@
              Link="FormsDesigner\ImageListSourceEditing.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\FormsDesigner\Project\Src\Services\ProjectResourceValues.cs"
              Link="FormsDesigner\ProjectResourceValues.cs" />
+    <Compile Include="..\..\src\AddIns\DisplayBindings\FormsDesigner\Project\Src\Services\SettingsBindingSource.cs"
+             Link="FormsDesigner\SettingsBindingSource.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\FormsDesigner\Project\Src\Services\ComponentClipboard.cs"
              Link="FormsDesigner\ComponentClipboard.cs" />
     <!-- Pure package-source-mapping rules (no IDE services); linked because the add-in's types are internal. -->

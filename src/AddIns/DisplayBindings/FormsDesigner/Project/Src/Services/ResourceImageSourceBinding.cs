@@ -120,13 +120,7 @@ namespace ICSharpCode.FormsDesigner.Services
 			if (assignment.Statement != null) {
 				if (!string.IsNullOrEmpty(expression))
 					return source.Substring(0, assignment.Sides.Right.SpanStart) + expression + source.Substring(assignment.Sides.Right.Span.End);
-				// The whole line, unless something else is on it.
-				var (start, end) = (assignment.Statement.SpanStart, assignment.Statement.Span.End);
-				var lineStart = start == 0 ? 0 : source.LastIndexOf('\n', start - 1) + 1;
-				var lineEnd = source.IndexOf('\n', end);
-				if (lineEnd >= 0 && string.IsNullOrWhiteSpace(source.Substring(lineStart, start - lineStart)) && string.IsNullOrWhiteSpace(source.Substring(end, lineEnd - end)))
-					(start, end) = (lineStart, lineEnd + 1);
-				return source.Remove(start, end - start);
+				return RemoveStatement(source, assignment.Statement);
 			}
 			if (string.IsNullOrEmpty(expression)) return source;
 			// After the last value of the same component, spelled as that one is.
@@ -153,6 +147,17 @@ namespace ICSharpCode.FormsDesigner.Services
 				var text = left.ToString();
 				return text.StartsWith("this.", StringComparison.Ordinal) ? text.Substring(5) : text.StartsWith("Me.", StringComparison.OrdinalIgnoreCase) ? text.Substring(3) : text;
 			}
+		}
+
+		/// <summary>Takes a statement out of the text: its whole line, unless something else is on it.</summary>
+		internal static string RemoveStatement(string source, SyntaxNode statement)
+		{
+			var (start, end) = (statement.SpanStart, statement.Span.End);
+			var lineStart = start == 0 ? 0 : source.LastIndexOf('\n', start - 1) + 1;
+			var lineEnd = source.IndexOf('\n', end);
+			if (lineEnd >= 0 && string.IsNullOrWhiteSpace(source.Substring(lineStart, start - lineStart)) && string.IsNullOrWhiteSpace(source.Substring(end, lineEnd - end)))
+				(start, end) = (lineStart, lineEnd + 1);
+			return source.Remove(start, end - start);
 		}
 
 		static bool ValidateArguments(string componentName, string propertyName, string propertyTypeName, string resourceKey, out string error)

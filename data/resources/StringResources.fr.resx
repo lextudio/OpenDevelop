@@ -11519,6 +11519,18 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
   <data name="Designer.Menu.Wrap" xml:space="preserve">
     <value>Placer dans</value>
   </data>
+  <data name="Designer.Settings.Title" xml:space="preserve">
+    <value>Paramètres de l'application</value>
+  </data>
+  <data name="Designer.Settings.Description" xml:space="preserve">
+    <value>Lie des propriétés aux paramètres d'application du projet.</value>
+  </data>
+  <data name="Designer.Settings.BoundTo" xml:space="preserve">
+    <value>Liée au paramètre d'application :</value>
+  </data>
+  <data name="Designer.Settings.NoneFits" xml:space="preserve">
+    <value>Aucun paramètre du projet n'a le type d'une propriété de ce composant.</value>
+  </data>
   <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
     <value>La définition de la ressource {0} est introuvable.</value>
   </data>

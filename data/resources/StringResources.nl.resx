@@ -11532,6 +11532,18 @@ Druk op Esc om deze bewerking te annuleren.</value>
   <data name="Designer.Menu.Wrap" xml:space="preserve">
     <value>Plaatsen in</value>
   </data>
+  <data name="Designer.Settings.Title" xml:space="preserve">
+    <value>Toepassingsinstellingen</value>
+  </data>
+  <data name="Designer.Settings.Description" xml:space="preserve">
+    <value>Bindt eigenschappen aan de toepassingsinstellingen van het project.</value>
+  </data>
+  <data name="Designer.Settings.BoundTo" xml:space="preserve">
+    <value>Gebonden aan de toepassingsinstelling:</value>
+  </data>
+  <data name="Designer.Settings.NoneFits" xml:space="preserve">
+    <value>Geen enkele instelling van het project heeft het type van een eigenschap van dit onderdeel.</value>
+  </data>
   <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
     <value>De definitie van de resource {0} is niet gevonden.</value>
   </data>

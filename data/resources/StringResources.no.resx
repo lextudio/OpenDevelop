@@ -11528,6 +11528,18 @@ Trykk Esc for å avbryte denne operasjonen.</value>
   <data name="Designer.Menu.Wrap" xml:space="preserve">
     <value>Omslutt med</value>
   </data>
+  <data name="Designer.Settings.Title" xml:space="preserve">
+    <value>Programinnstillinger</value>
+  </data>
+  <data name="Designer.Settings.Description" xml:space="preserve">
+    <value>Binder egenskaper til programinnstillingene i prosjektet.</value>
+  </data>
+  <data name="Designer.Settings.BoundTo" xml:space="preserve">
+    <value>Bundet til programinnstillingen:</value>
+  </data>
+  <data name="Designer.Settings.NoneFits" xml:space="preserve">
+    <value>Ingen innstilling i prosjektet har samme type som en egenskap for denne komponenten.</value>
+  </data>
   <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
     <value>Fant ikke definisjonen av ressursen {0}.</value>
   </data>

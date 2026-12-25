@@ -11534,6 +11534,18 @@ Naciśnij Esc, aby anulować tę operację.</value>
   <data name="Designer.Menu.Wrap" xml:space="preserve">
     <value>Umieść w</value>
   </data>
+  <data name="Designer.Settings.Title" xml:space="preserve">
+    <value>Ustawienia aplikacji</value>
+  </data>
+  <data name="Designer.Settings.Description" xml:space="preserve">
+    <value>Wiąże właściwości z ustawieniami aplikacji projektu.</value>
+  </data>
+  <data name="Designer.Settings.BoundTo" xml:space="preserve">
+    <value>Powiązano z ustawieniem aplikacji:</value>
+  </data>
+  <data name="Designer.Settings.NoneFits" xml:space="preserve">
+    <value>Żadne ustawienie projektu nie ma typu właściwości tego składnika.</value>
+  </data>
   <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
     <value>Nie znaleziono definicji zasobu {0}.</value>
   </data>

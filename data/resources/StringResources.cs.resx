@@ -11520,6 +11520,18 @@ Esc tuto operaci zrušíte.</value>
   <data name="Designer.Menu.Wrap" xml:space="preserve">
     <value>Zabalit do</value>
   </data>
+  <data name="Designer.Settings.Title" xml:space="preserve">
+    <value>Nastavení aplikace</value>
+  </data>
+  <data name="Designer.Settings.Description" xml:space="preserve">
+    <value>Váže vlastnosti na nastavení aplikace v projektu.</value>
+  </data>
+  <data name="Designer.Settings.BoundTo" xml:space="preserve">
+    <value>Vázáno na nastavení aplikace:</value>
+  </data>
+  <data name="Designer.Settings.NoneFits" xml:space="preserve">
+    <value>Žádné nastavení projektu nemá typ některé vlastnosti této komponenty.</value>
+  </data>
   <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
     <value>Definice prostředku {0} nebyla nalezena.</value>
   </data>

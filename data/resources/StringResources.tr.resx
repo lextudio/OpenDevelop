@@ -11534,6 +11534,18 @@ Bu işlemi iptal etmek için Esc'ye basın.</value>
   <data name="Designer.Menu.Wrap" xml:space="preserve">
     <value>Kapsayıcıya Al</value>
   </data>
+  <data name="Designer.Settings.Title" xml:space="preserve">
+    <value>Uygulama Ayarları</value>
+  </data>
+  <data name="Designer.Settings.Description" xml:space="preserve">
+    <value>Özellikleri projenin uygulama ayarlarına bağlar.</value>
+  </data>
+  <data name="Designer.Settings.BoundTo" xml:space="preserve">
+    <value>Bağlı olduğu uygulama ayarı:</value>
+  </data>
+  <data name="Designer.Settings.NoneFits" xml:space="preserve">
+    <value>Projede bu bileşenin bir özelliğiyle aynı türde ayar yok.</value>
+  </data>
   <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
     <value>{0} kaynağının tanımı bulunamadı.</value>
   </data>

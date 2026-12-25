@@ -155,6 +155,18 @@ Basic `My.Resources` and the settings. These classes are internal and the projec
 
 Still not read: any other static method call.
 
+Binding a property to a setting (2026-12-25): the row `(ApplicationSettings)` lists the bound properties, and its "…" button opens a dialog with
+a box for each property that a setting of the project fits by type.
+
+- The change is made in the text of the form (`SettingsBindingSource`), as Visual Studio writes it: `DataBindings.Add` with
+  `OnPropertyChanged`, then the assignment. A component that is no control gets the assignment only. The document is loaded again, as for project
+  images, so all choices of one dialog are one undo step. The host has no part in it.
+- A property that reads a setting is read-only in its row, which names the setting: the binding would overrule a typed value at run time.
+  "(none)" takes the binding away, and the property is back at its default.
+- `FormsRowEditor` is the common part of such rows; `od.forms-designer.properties-pad.edit-in-dialog` clicks the button and fills in the real dialog.
+- Limits: settings are not created here, several selected components cannot be bound at once, and a copied control takes the value of the
+  setting with it but not the binding.
+
 ## Localizable forms (2026-12-24)
 
 The Properties pad of a form has the rows `Localizable` and `Language`, as in Visual Studio. A localizable form keeps its texts, bounds, fonts and

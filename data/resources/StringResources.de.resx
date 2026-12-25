@@ -11543,6 +11543,18 @@ Drücken Sie Esc, um den Vorgang abzubrechen.</value>
   <data name="Designer.Menu.Wrap" xml:space="preserve">
     <value>Umschließen mit</value>
   </data>
+  <data name="Designer.Settings.Title" xml:space="preserve">
+    <value>Anwendungseinstellungen</value>
+  </data>
+  <data name="Designer.Settings.Description" xml:space="preserve">
+    <value>Bindet Eigenschaften an die Anwendungseinstellungen des Projekts.</value>
+  </data>
+  <data name="Designer.Settings.BoundTo" xml:space="preserve">
+    <value>Gebunden an die Anwendungseinstellung:</value>
+  </data>
+  <data name="Designer.Settings.NoneFits" xml:space="preserve">
+    <value>Keine Einstellung des Projekts hat den Typ einer Eigenschaft dieser Komponente.</value>
+  </data>
   <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
     <value>Die Definition der Ressource {0} wurde nicht gefunden.</value>
   </data>

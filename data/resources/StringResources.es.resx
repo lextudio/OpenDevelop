@@ -11542,6 +11542,18 @@ Pulse Esc para cancelar esta operación.</value>
   <data name="Designer.Menu.Wrap" xml:space="preserve">
     <value>Incluir en</value>
   </data>
+  <data name="Designer.Settings.Title" xml:space="preserve">
+    <value>Configuración de la aplicación</value>
+  </data>
+  <data name="Designer.Settings.Description" xml:space="preserve">
+    <value>Enlaza propiedades con la configuración de la aplicación del proyecto.</value>
+  </data>
+  <data name="Designer.Settings.BoundTo" xml:space="preserve">
+    <value>Enlazada con la configuración de la aplicación:</value>
+  </data>
+  <data name="Designer.Settings.NoneFits" xml:space="preserve">
+    <value>Ninguna configuración del proyecto tiene el tipo de una propiedad de este componente.</value>
+  </data>
   <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
     <value>No se ha encontrado la definición del recurso {0}.</value>
   </data>

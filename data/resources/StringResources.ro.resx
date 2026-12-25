@@ -11757,6 +11757,18 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
   <data name="Designer.Menu.Wrap" xml:space="preserve">
     <value>Încadrare în</value>
   </data>
+  <data name="Designer.Settings.Title" xml:space="preserve">
+    <value>Setările aplicației</value>
+  </data>
+  <data name="Designer.Settings.Description" xml:space="preserve">
+    <value>Leagă proprietățile de setările aplicației din proiect.</value>
+  </data>
+  <data name="Designer.Settings.BoundTo" xml:space="preserve">
+    <value>Legată de setarea aplicației:</value>
+  </data>
+  <data name="Designer.Settings.NoneFits" xml:space="preserve">
+    <value>Nicio setare a proiectului nu are tipul unei proprietăți a acestei componente.</value>
+  </data>
   <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
     <value>Definiția resursei {0} nu a fost găsită.</value>
   </data>

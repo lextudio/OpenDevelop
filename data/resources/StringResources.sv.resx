@@ -11536,6 +11536,18 @@ Tryck på Esc för att avbryta åtgärden.</value>
   <data name="Designer.Menu.Wrap" xml:space="preserve">
     <value>Omslut med</value>
   </data>
+  <data name="Designer.Settings.Title" xml:space="preserve">
+    <value>Programinställningar</value>
+  </data>
+  <data name="Designer.Settings.Description" xml:space="preserve">
+    <value>Binder egenskaper till projektets programinställningar.</value>
+  </data>
+  <data name="Designer.Settings.BoundTo" xml:space="preserve">
+    <value>Bunden till programinställningen:</value>
+  </data>
+  <data name="Designer.Settings.NoneFits" xml:space="preserve">
+    <value>Ingen inställning i projektet har samma typ som en egenskap för den här komponenten.</value>
+  </data>
   <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
     <value>Definitionen av resursen {0} hittades inte.</value>
   </data>

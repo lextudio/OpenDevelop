@@ -11532,6 +11532,18 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="Designer.Menu.Wrap" xml:space="preserve">
     <value>컨테이너로 감싸기</value>
   </data>
+  <data name="Designer.Settings.Title" xml:space="preserve">
+    <value>응용 프로그램 설정</value>
+  </data>
+  <data name="Designer.Settings.Description" xml:space="preserve">
+    <value>속성을 프로젝트의 응용 프로그램 설정에 바인딩합니다.</value>
+  </data>
+  <data name="Designer.Settings.BoundTo" xml:space="preserve">
+    <value>바인딩된 응용 프로그램 설정:</value>
+  </data>
+  <data name="Designer.Settings.NoneFits" xml:space="preserve">
+    <value>프로젝트에 이 구성 요소의 속성과 형식이 같은 설정이 없습니다.</value>
+  </data>
   <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
     <value>리소스 {0}의 정의를 찾을 수 없습니다.</value>
   </data>

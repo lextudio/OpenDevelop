@@ -1,0 +1,57 @@
+using System;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Designer.Presentation;
+using OpenDevelop.Extensibility;
+
+namespace ICSharpCode.FormsDesigner.Services
+{
+	/// <summary>What the rows of the Properties pad with a "\u2026" button and a dialog have in common.</summary>
+	static class FormsRowEditor
+	{
+		internal const string ButtonName = "EditInDialogButton";
+		/// <summary>Fills in the dialog instead of showing it, for the DevFlow action; false cancels.</summary>
+		internal static Func<Window, bool> TestDialog;
+		/// <summary>The edit that the last click started; it ends when the design host has answered.</summary>
+		internal static Task LastEdit = Task.CompletedTask;
+
+		public static FrameworkElement Create(FrameworkElement value, Func<Window, Task> edit)
+		{
+			var panel = new DockPanel { LastChildFill = true };
+			var button = new Button { Name = ButtonName, Content = "\u2026", MinWidth = 22, Padding = new Thickness(3, 0, 3, 0) };
+			button.Click += (_, _) => LastEdit = EditAsync(edit, Window.GetWindow(button));
+			DockPanel.SetDock(button, Dock.Right);
+			panel.Children.Add(button);
+			panel.Children.Add(value);
+			return panel;
+		}
+
+		static async Task EditAsync(Func<Window, Task> edit, Window owner)
+		{
+			var test = TestDialog != null;
+			try {
+				await edit(owner);
+			} catch (Exception exception) when (!test) {
+				AddInLog.Log.Error("Forms designer: the edit of a property failed", exception);
+				SD.MessageService.ShowError(exception.Message);
+			}
+		}
+
+		public static bool Show(Window dialog, Window owner)
+		{
+			if (TestDialog != null) return TestDialog(dialog);
+			dialog.Owner = owner;
+			return dialog.ShowDialog() == true;
+		}
+
+		public static FrameworkElement Footer(Window dialog, out Button ok)
+		{
+			ok = new Button { Content = DesignerText.Get("Global.OKButtonText", "OK"), IsDefault = true, MinWidth = 75, Margin = new Thickness(0, 0, 6, 0) };
+			ok.Click += (_, _) => dialog.DialogResult = true;
+			var cancel = new Button { Content = DesignerText.Get("Global.CancelButtonText", "Cancel"), IsCancel = true, MinWidth = 75 };
+			return new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, 0, 0), Children = { ok, cancel } };
+		}
+	}
+}

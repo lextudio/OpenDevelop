@@ -11534,6 +11534,18 @@ Peruuta toiminto painamalla Esc.</value>
   <data name="Designer.Menu.Wrap" xml:space="preserve">
     <value>Ympäröi</value>
   </data>
+  <data name="Designer.Settings.Title" xml:space="preserve">
+    <value>Sovelluksen asetukset</value>
+  </data>
+  <data name="Designer.Settings.Description" xml:space="preserve">
+    <value>Sitoo ominaisuudet projektin sovellusasetuksiin.</value>
+  </data>
+  <data name="Designer.Settings.BoundTo" xml:space="preserve">
+    <value>Sidottu sovellusasetukseen:</value>
+  </data>
+  <data name="Designer.Settings.NoneFits" xml:space="preserve">
+    <value>Minkään projektin asetuksen tyyppi ei vastaa tämän komponentin ominaisuuksia.</value>
+  </data>
   <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
     <value>Resurssin {0} määritelmää ei löytynyt.</value>
   </data>

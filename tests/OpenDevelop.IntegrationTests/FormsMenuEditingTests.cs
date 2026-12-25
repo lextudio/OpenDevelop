@@ -246,7 +246,110 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 		await app.InvokeAsync("od.close-active-view");
 	}
 
-	/// <summary>The design host answers a moment after the edit. What the user does in that moment must still see the edit.</summary>
+	[Fact]
+	[Trait(RuntimeCell.TraitName, RuntimeCell.LibreWinForms)]
+	public Task PropertiesPad_BindsAPropertyToASetting_LibreWinForms() => BindToSettingAsync(RuntimeCell.LibreWinForms);
+
+	[Fact(Skip = "The Microsoft designer backends are Windows-only; see AddInTests.MicrosoftDesignerBackendsAvailable.", SkipUnless = nameof(AddInTests.MicrosoftDesignerBackendsAvailable), SkipType = typeof(AddInTests))]
+	[Trait("DesignerBackend", "Microsoft")]
+	[Trait(RuntimeCell.TraitName, RuntimeCell.MicrosoftWinForms)]
+	public Task PropertiesPad_BindsAPropertyToASetting_MicrosoftWinForms() => BindToSettingAsync(RuntimeCell.MicrosoftWinForms);
+
+	/// <summary>A text bound to a setting in the dialog of (ApplicationSettings): shown on the form, read-only in its row, kept when the
+	/// control is moved, and undone.</summary>
+	async Task BindToSettingAsync(string cell)
+	{
+		var directory = await OpenFixture(cell, """
+			namespace WinFormsSample {
+			partial class Form1 {
+			    private System.Windows.Forms.TextBox box;
+			    private void InitializeComponent() {
+			        this.box = new System.Windows.Forms.TextBox();
+			        this.box.Location = new System.Drawing.Point(20, 20);
+			        this.box.Name = "box";
+			        this.box.Size = new System.Drawing.Size(90, 23);
+			        this.box.Text = "typed";
+			        this.Controls.Add(this.box);
+			        this.ClientSize = new System.Drawing.Size(420, 260);
+			        this.Name = "Form1";
+			    }
+			}}
+			""");
+		var designerFile = Path.Combine(directory, "Form1.Designer.cs");
+		Directory.CreateDirectory(Path.Combine(directory, "Properties"));
+		await File.WriteAllTextAsync(Path.Combine(directory, "Properties", "Settings.settings"), """
+			<SettingsFile xmlns="http://schemas.microsoft.com/VisualStudio/2004/01/settings" CurrentProfile="(Default)" GeneratedClassNamespace="WinFormsSample.Properties" GeneratedClassName="Settings">
+			  <Profiles />
+			  <Settings>
+			    <Setting Name="User" Type="System.String" Scope="User"><Value Profile="(Default)">Ann</Value></Setting>
+			    <Setting Name="Start" Type="System.DateTime" Scope="User"><Value Profile="(Default)">2026-01-02</Value></Setting>
+			  </Settings>
+			</SettingsFile>
+			""");
+		await File.WriteAllTextAsync(Path.Combine(directory, "Properties", "Settings.Designer.cs"), """
+			namespace WinFormsSample.Properties {
+			    internal sealed partial class Settings : global::System.Configuration.ApplicationSettingsBase {
+			        public static Settings Default { get; } = new Settings();
+			        [global::System.Configuration.UserScopedSettingAttribute()]
+			        [global::System.Configuration.DefaultSettingValueAttribute("Ann")]
+			        public string User { get { return ((string)(this["User"])); } set { this["User"] = value; } }
+			        [global::System.Configuration.UserScopedSettingAttribute()]
+			        [global::System.Configuration.DefaultSettingValueAttribute("2026-01-02")]
+			        public global::System.DateTime Start { get { return ((global::System.DateTime)(this["Start"])); } set { this["Start"] = value; } }
+			    }
+			}
+			""");
+		await app.InvokeAsync("od.show-pad", "ICSharpCode.SharpDevelop.Gui.PropertyPad");
+		const string row = "ApplicationSettings";
+		const string dialog = "od.forms-designer.properties-pad.edit-in-dialog";
+		async Task<string> SavedAsync()
+		{
+			await app.InvokeAsync("od.file.save-all");
+			return await File.ReadAllTextAsync(designerFile);
+		}
+
+		JsonElement bound = default;
+		Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+			await app.InvokeAsync("od.forms-designer.select", "box");
+			bound = await app.InvokeAsync(dialog, row, "Text=User");
+			return bound.GetProperty("success").GetBoolean();
+		}, TimeSpan.FromSeconds(45)), bound.ToString());
+		// No property of the box is a date, so the dialog has boxes for its texts only.
+		var boxes = bound.GetProperty("boxes").EnumerateArray().Select(item => item.GetString()).ToArray();
+		Assert.Contains("Text", boxes);
+		Assert.DoesNotContain("Multiline", boxes);
+
+		// Not selected again: the box is still the component in the pad, and the form shows the setting's value.
+		JsonElement shown = default;
+		Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+			shown = await app.InvokeAsync(dialog, row);
+			return shown.GetProperty("success").GetBoolean() && shown.GetProperty("value").GetString() == "Text = User";
+		}, TimeSpan.FromSeconds(20)), shown.ToString());
+		Assert.Equal("Ann", shown.GetProperty("shownText").GetString());
+		var typed = await app.InvokeAsync("od.forms-designer.properties-pad.edit", "Text", "other");
+		Assert.False(typed.GetProperty("success").GetBoolean());
+		Assert.Contains("read-only", typed.GetProperty("error").GetString());
+
+		Assert.True((await app.InvokeAsync("od.forms-designer.set-bounds", "box", "60", "50", "90", "23")).GetProperty("success").GetBoolean());
+		var source = await SavedAsync();
+		Assert.Contains("Point(60, 50)", source);
+		Assert.Contains("box.DataBindings.Add(new System.Windows.Forms.Binding(\"Text\", global::WinFormsSample.Properties.Settings.Default, \"User\", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));", source);
+		Assert.Contains("box.Text = global::WinFormsSample.Properties.Settings.Default.User;", source);
+
+		// The move, then the binding.
+		for (var step = 0; step < 2; step++)
+			Assert.True((await app.InvokeFormsHistoryAsync("od.forms-designer.undo")).GetProperty("success").GetBoolean());
+		source = await SavedAsync();
+		Assert.Contains("box.Text = \"typed\";", source);
+		Assert.DoesNotContain("Settings.Default", source);
+		Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+			await app.InvokeAsync("od.forms-designer.select", "box");
+			shown = await app.InvokeAsync(dialog, row);
+			return shown.GetProperty("success").GetBoolean() && shown.GetProperty("shownText").GetString() == "typed";
+		}, TimeSpan.FromSeconds(45)), shown.ToString());
+		await app.InvokeAsync("od.close-active-view");
+	}
+
 	[Fact]
 	[Trait(RuntimeCell.TraitName, RuntimeCell.LibreWinForms)]
 	public Task Paste_KeepsTheSizeAndTheChildren_AndReachesAnotherForm_LibreWinForms() => PasteAsync(RuntimeCell.LibreWinForms);
@@ -358,6 +461,7 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 		}
 	}
 
+	/// <summary>The design host answers a moment after the edit. What the user does in that moment must still see the edit.</summary>
 	async Task UndoSaveAndCloseRightAfterAnEditAsync(string cell)
 	{
 		var directory = await OpenFixture(cell, """

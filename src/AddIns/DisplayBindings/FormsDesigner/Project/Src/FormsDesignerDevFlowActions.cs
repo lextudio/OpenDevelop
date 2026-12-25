@@ -4,6 +4,7 @@
 // equivalent.
 
 using System;
+using System.Collections.Generic;
 using System.ComponentModel.Design;
 using System.IO;
 using System.Linq;
@@ -764,6 +765,51 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 				FontRow Describe() => new(editor.Family.Text, editor.Size.Text,
 					string.Join(", ", editor.Styles.Where(style => style.IsChecked == true).Select(style => style.Tag)));
 			});
+
+		[DevFlowAction("od.forms-designer.properties-pad.edit-in-dialog", Description = "Click a row's real \"\u2026\" button (ApplicationSettings) and fill in its dialog as OK would accept it, without showing it: ';'-separated <automation id>=<text> of a box or a list; an empty text is the first entry. Without a script it cancels and only reports the row")]
+		public static System.Threading.Tasks.Task<string> EditInDialogThroughPropertiesPad(string propertyName, string script = null)
+			=> WithRowEditorAsync<DockPanel>(propertyName, async (panel, viewContent) => {
+				if (panel.Children.OfType<Button>().FirstOrDefault(candidate => candidate.Name == FormsRowEditor.ButtonName) is not { } button)
+					return Failure("The row has no button for a dialog: " + propertyName);
+				var before = viewContent.RemoteDesignerState;
+				var boxes = Array.Empty<string>();
+				FormsRowEditor.TestDialog = dialog => {
+					var controls = ControlsWithId(dialog).ToList();
+					boxes = controls.Select(System.Windows.Automation.AutomationProperties.GetAutomationId).ToArray();
+					foreach (var step in (script ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries)) {
+						var (id, text) = step.IndexOf('=') is > 0 and var at ? (step.Substring(0, at), step.Substring(at + 1)) : (step, "");
+						switch (controls.FirstOrDefault(control => System.Windows.Automation.AutomationProperties.GetAutomationId(control) == id)) {
+							case TextBox box: box.Text = text; break;
+							case System.Windows.Controls.Primitives.Selector list:
+								var index = text.Length == 0 ? 0 : list.Items.Cast<object>().ToList().FindIndex(entry => entry.ToString() == text);
+								if (index < 0) throw new ArgumentException($"{id} has no entry {text}; it has {String.Join(", ", list.Items.Cast<object>())}");
+								list.SelectedIndex = index;
+								break;
+							default: throw new ArgumentException($"The dialog has no box {id}; it has {String.Join(", ", boxes)}");
+						}
+					}
+					return script != null;
+				};
+				try {
+					button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+					await FormsRowEditor.LastEdit;
+				} catch (Exception exception) {
+					return Failure(exception.Message);
+				} finally {
+					FormsRowEditor.TestDialog = null;
+				}
+				return JsonSerializer.Serialize(new { success = true, changed = !ReferenceEquals(before, viewContent.RemoteDesignerState), boxes,
+					shownText = viewContent.RemoteDesignerState.Components.FirstOrDefault(component => component.Name == viewContent.RemoteDesignerSelectedComponent)?.Text,
+					value = PropertyPadGrid?.Properties?.OfType<PropertyItem>().FirstOrDefault(candidate => candidate.PropertyName == propertyName)?.Value?.ToString() });
+			});
+
+		static IEnumerable<FrameworkElement> ControlsWithId(DependencyObject parent)
+		{
+			foreach (var child in LogicalTreeHelper.GetChildren(parent).OfType<FrameworkElement>()) {
+				if (System.Windows.Automation.AutomationProperties.GetAutomationId(child).Length > 0) yield return child;
+				foreach (var inner in ControlsWithId(child)) yield return inner;
+			}
+		}
 
 		[DevFlowAction("od.forms-designer.properties-pad.reset", Description = "Reset a serializable WinForms property through the live shared Properties pad descriptor")]
 		public static async System.Threading.Tasks.Task<string> ResetPropertyThroughPropertiesPad(string propertyName)

@@ -57,6 +57,41 @@ public sealed class ProjectResourceTests
 		Assert.All(new[] { logo, greeting, title, color }, expression => Assert.Contains(expression, files[1].Text));
 	}
 
+	/// <summary>A property bound to a setting, as the Properties pad and Visual Studio write it, stays bound through edits in the designer.</summary>
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task ABindingToASetting_IsLoaded_AndKeptByOtherEdits(bool visualBasic)
+	{
+		using var timeout = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+		timeout.CancelAfter(TimeSpan.FromSeconds(60));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
+		var (me, end, create, yes, settings, extension) = visualBasic
+			? ("Me.", "", "New", "True", "Global.App.My.MySettings.Default", ".vb") : ("this.", ";", "new", "true", "global::App.Properties.Settings.Default", ".cs");
+		var binding = $"        {me}box.DataBindings.Add({create} System.Windows.Forms.Binding(\"Text\", {settings}, \"User\", {yes}, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged)){end}\n        {me}box.Text = {settings}.User{end}\n";
+		var body = $"        {me}box = {create} System.Windows.Forms.TextBox(){end}\n{binding}        {me}box.Name = \"box\"{end}\n        {me}box.Location = {create} System.Drawing.Point(10, 10){end}\n        {me}box.Size = {create} System.Drawing.Size(100, 23){end}\n        {me}Controls.Add({me}box){end}\n";
+		var state = await client.OpenAsync(new DesignerDocumentSnapshot {
+			Version = 1, PrimaryFileName = "/project/Form1" + extension, DesignerFileName = "/project/Form1.Designer" + extension, Language = visualBasic ? "VisualBasic" : "CSharp",
+			Files = {
+				new DesignerSourceFileSnapshot { FileName = "/project/Form1" + extension, Kind = "Source", Text = visualBasic ? "Public Class Form1\nEnd Class\n" : "namespace App; partial class Form1 : System.Windows.Forms.Form { }" },
+				new DesignerSourceFileSnapshot { FileName = "/project/Form1.Designer" + extension, Kind = "Designer", Text = visualBasic
+					? "Partial Class Form1\n    Inherits System.Windows.Forms.Form\n    Private Sub InitializeComponent()\n" + body + "    End Sub\n    Friend WithEvents box As System.Windows.Forms.TextBox\nEnd Class\n"
+					: "namespace App;\npartial class Form1\n{\n    private void InitializeComponent()\n    {\n" + body + "    }\n    private System.Windows.Forms.TextBox box;\n}\n" },
+				Values("/project/Properties/Settings.settings", $"<data name=\"{settings}.User\" type=\"System.String\"><value>Ann</value></data>")
+			}
+		}, timeout.Token);
+
+		Assert.True(state.Accepted, state.Error);
+		Assert.Equal("Ann", Property(state, "box", "Text").Value);
+		state = await client.SetBoundsAsync(state.Version, "box", 30, 40, 120, 23, timeout.Token);
+		Assert.True(state.Accepted, state.Error);
+		state = await client.SetPropertyAsync(state.Version, "box", "Visible", "False", timeout.Token);
+		Assert.True(state.Accepted, state.Error);
+		var written = (await client.FlushAsync(state.Version, timeout.Token)).Files[1].Text;
+		// The designer writes the names without this or Me.
+		Assert.Contains(binding.Replace("        " + me, "        "), written);
+	}
+
 	static DesignerSourceFileSnapshot Values(string fileName, string data)
 		=> new() { FileName = fileName, Kind = "ProjectResource", Base64 = Convert.ToBase64String(Encoding.UTF8.GetBytes("<root>" + data + "</root>")) };
 

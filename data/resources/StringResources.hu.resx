@@ -11533,6 +11533,18 @@ Az Esc megnyomásával megszakítja a műveletet.</value>
   <data name="Designer.Menu.Wrap" xml:space="preserve">
     <value>Tárolóba foglalás</value>
   </data>
+  <data name="Designer.Settings.Title" xml:space="preserve">
+    <value>Alkalmazásbeállítások</value>
+  </data>
+  <data name="Designer.Settings.Description" xml:space="preserve">
+    <value>Tulajdonságokat köt a projekt alkalmazásbeállításaihoz.</value>
+  </data>
+  <data name="Designer.Settings.BoundTo" xml:space="preserve">
+    <value>Ehhez az alkalmazásbeállításhoz kötve:</value>
+  </data>
+  <data name="Designer.Settings.NoneFits" xml:space="preserve">
+    <value>A projekt egyik beállításának típusa sem egyezik az összetevő valamely tulajdonságáéval.</value>
+  </data>
   <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
     <value>A(z) {0} erőforrás definíciója nem található.</value>
   </data>

@@ -11539,6 +11539,18 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="Designer.Menu.Wrap" xml:space="preserve">
     <value>コンテナーで囲む</value>
   </data>
+  <data name="Designer.Settings.Title" xml:space="preserve">
+    <value>アプリケーション設定</value>
+  </data>
+  <data name="Designer.Settings.Description" xml:space="preserve">
+    <value>プロパティをプロジェクトのアプリケーション設定にバインドします。</value>
+  </data>
+  <data name="Designer.Settings.BoundTo" xml:space="preserve">
+    <value>バインド先のアプリケーション設定:</value>
+  </data>
+  <data name="Designer.Settings.NoneFits" xml:space="preserve">
+    <value>このコンポーネントのプロパティと同じ型の設定がプロジェクトにありません。</value>
+  </data>
   <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
     <value>リソース {0} の定義が見つかりませんでした。</value>
   </data>
