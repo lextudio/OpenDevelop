@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 
 using ICSharpCode.Core;
 using ICSharpCode.Decompiler.Metadata;
+using ICSharpCode.ILSpyX;
 using ICSharpCode.SharpDevelop.Project.Sdk;
 
 namespace OpenDevelop.AssemblyProjects
@@ -25,8 +26,20 @@ namespace OpenDevelop.AssemblyProjects
 		static readonly TimeSpan Limit = TimeSpan.FromMinutes(3), RetryAfter = TimeSpan.FromMinutes(5);
 		static readonly Dictionary<string, (IReadOnlyDictionary<string, Lazy<MetadataFile?>>? Files, DateTime At)> known = new();
 
-		/// <summary>What <paramref name="inner"/> finds, and else the reference assemblies of WPF for the framework of <paramref name="module"/>. For BAML only.</summary>
-		public static IAssemblyResolver Behind(IAssemblyResolver inner, MetadataFile module) => new Resolver(inner, TargetFramework(module.DetectTargetFrameworkId()));
+		/// <summary>What <paramref name="inner"/> finds, and else the reference assemblies of WPF for a framework as assemblies name it. For BAML only.</summary>
+		/// <param name="frameworkId">The one the user set for the assembly, as for all its references, or else its own.</param>
+		public static IAssemblyResolver Behind(IAssemblyResolver inner, string? frameworkId) => new Resolver(inner, TargetFramework(frameworkId));
+
+		/// <summary>For an assembly in ILSpy's list, which knows the framework the user set.</summary>
+		public static IAssemblyResolver Behind(LoadedAssembly assembly) => Behind(assembly.GetAssemblyResolver(), assembly.GetTargetFrameworkIdAsync().GetAwaiter().GetResult());
+
+		/// <summary>The target frameworks whose references were looked for. For tests.</summary>
+		internal static IReadOnlyList<string> Asked {
+			get {
+				lock (known)
+					return known.Keys.ToArray();
+			}
+		}
 
 		/// <summary>The target framework of a WPF project for a framework as assemblies name it; null for one that has no WPF.</summary>
 		internal static string? TargetFramework(string? frameworkId)

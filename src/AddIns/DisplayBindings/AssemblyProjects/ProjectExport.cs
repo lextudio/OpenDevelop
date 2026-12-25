@@ -60,7 +60,7 @@ namespace OpenDevelop.AssemblyProjects
 				string? targetFramework = TargetFrameworks.Selected(assemblyFile);
 				var standardFolders = StandardReferences.Folders(assemblyFile, module, targetFramework);
 				var resolver = ModuleFile.ResolverForCode(assemblyFile, module, targetFramework, standardFolders);
-				var decompiler = new ProjectDecompiler(module, settings, resolver, settings.UseDebugSymbols ? AssemblySymbols.Load(module, pdbFile) : null, header, cancellationToken) {
+				var decompiler = new ProjectDecompiler(module, targetFramework ?? module.DetectTargetFrameworkId(), settings, resolver, settings.UseDebugSymbols ? AssemblySymbols.Load(module, pdbFile) : null, header, cancellationToken) {
 					MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount / 2, 1, 4),
 					ProgressIndicator = progress,
 				};
@@ -83,7 +83,7 @@ namespace OpenDevelop.AssemblyProjects
 			}
 		}, cancellationToken);
 
-		sealed class ProjectDecompiler(MetadataFile module, DecompilerSettings settings, UniversalAssemblyResolver resolver, IDebugInfoProvider? debugInfo, IReadOnlyList<string> header, CancellationToken cancellationToken)
+		sealed class ProjectDecompiler(MetadataFile module, string frameworkId, DecompilerSettings settings, UniversalAssemblyResolver resolver, IDebugInfoProvider? debugInfo, IReadOnlyList<string> header, CancellationToken cancellationToken)
 			: WholeProjectDecompiler(settings, resolver, projectWriter: null, assemblyReferenceClassifier: resolver, debugInfoProvider: debugInfo)
 		{
 			protected override CSharpDecompiler CreateDecompiler(DecompilerTypeSystem ts)
@@ -100,7 +100,7 @@ namespace OpenDevelop.AssemblyProjects
 			{
 				if (!fileName.EndsWith(".baml", StringComparison.OrdinalIgnoreCase))
 					return base.WriteResourceToFile(fileName, resourceName, entryStream);
-				bamlTypeSystem ??= new BamlDecompilerTypeSystem(module, WpfReferences.Behind(resolver, module));
+				bamlTypeSystem ??= new BamlDecompilerTypeSystem(module, WpfReferences.Behind(resolver, frameworkId));
 				var result = new XamlDecompiler(bamlTypeSystem, new BamlDecompilerSettings { ThrowOnAssemblyResolveErrors = Settings.ThrowOnAssemblyResolveErrors }) {
 					CancellationToken = cancellationToken
 				}.Decompile(entryStream);

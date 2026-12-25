@@ -121,12 +121,35 @@ public sealed class BamlExportTests : IDisposable
 	public void WithoutWpf_ItsReferenceAssembliesAreFound()
 	{
 		using var module = new PEFile(Fixture);
-		var resolver = WpfReferences.Behind(new FindsNothing(), module);
+		var resolver = WpfReferences.Behind(new FindsNothing(), module.DetectTargetFrameworkId());
 		MetadataFile found = resolver.Resolve(AssemblyNameReference.Parse("PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35"))!;
 		Assert.NotNull(found);
 		Assert.Contains("microsoft.windowsdesktop.app.ref", found.FileName, StringComparison.OrdinalIgnoreCase);
 		Assert.Equal(10, found.Metadata.GetAssemblyDefinition().Version.Major);
 		Assert.Null(resolver.Resolve(AssemblyNameReference.Parse("Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=null")));
+	}
+
+	/// <summary>"Set Target Framework" holds for WPF as for every other reference.</summary>
+	[UITheory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task TheFrameworkTheUserSet_IsThatOfWpfToo(bool withILSpy)
+	{
+		Assert.SkipWhen(OperatingSystem.IsWindows(), "WPF itself can be installed there; the SDK is not asked then.");
+		// Another one in each case: what was found once is not looked for again.
+		string version = withILSpy ? "8.0" : "9.0", alone = Path.Combine(directory, "BamlFixture.dll");
+		File.Copy(Fixture, alone);
+		Assert.DoesNotContain($"net{version}-windows", WpfReferences.Asked);
+		TargetFrameworks.Select(alone, ".NETCoreApp,Version=v" + version);
+		try {
+			var (folder, _, errors) = await Export(alone, withILSpy);
+			Assert.Empty(errors);
+			Assert.Contains($"net{version}-windows", WpfReferences.Asked);
+			XElement button = Assert.Single(XDocument.Load(Assert.Single(Directory.GetFiles(folder, "MainWindow.xaml", SearchOption.AllDirectories))).Descendants(Presentation + "Button"));
+			Assert.Equal("OnGreet", (string?)button.Attribute("Click"));
+		} finally {
+			TargetFrameworks.Select(alone, null);
+		}
 	}
 
 	sealed class FindsNothing : IAssemblyResolver
@@ -148,6 +171,7 @@ public sealed class BamlExportTests : IDisposable
 		string folder = Directory.CreateDirectory(Path.Combine(directory, "ilspy")).FullName;
 		var settings = App.ExportProvider.GetExportedValue<SettingsService>();
 		var loaded = settings.AssemblyListManager.CreateList("baml tests").OpenAssembly(assembly);
+		loaded.TargetFrameworkIdOverride = TargetFrameworks.Selected(assembly);
 		await loaded.GetLoadResultAsync();
 		var options = new DecompilationOptions(new ICSharpCode.ILSpyX.LanguageVersion("Latest"), new ILSpySettings { ThrowOnAssemblyResolveErrors = false }, settings.DisplaySettings) {
 			FullDecompilation = true, SaveAsProjectDirectory = folder, CancellationToken = TestContext.Current.CancellationToken

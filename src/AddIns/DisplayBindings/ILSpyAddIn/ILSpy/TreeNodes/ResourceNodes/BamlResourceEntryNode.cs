@@ -65,7 +65,7 @@ namespace ICSharpCode.ILSpy.Baml
 			var asm = this.Ancestors().OfType<AssemblyTreeNode>().First().LoadedAssembly;
 			using var data = OpenStream();
 			var module = asm.GetMetadataFileOrNull();
-			BamlDecompilerTypeSystem typeSystem = new BamlDecompilerTypeSystem(module, OpenDevelop.AssemblyProjects.WpfReferences.Behind(asm.GetAssemblyResolver(), module));
+			BamlDecompilerTypeSystem typeSystem = new BamlDecompilerTypeSystem(module, OpenDevelop.AssemblyProjects.WpfReferences.Behind(asm));
 			var decompiler = new XamlDecompiler(typeSystem, new BamlDecompilerSettings());
 			decompiler.CancellationToken = cancellationToken;
 			var result = decompiler.Decompile(data);
