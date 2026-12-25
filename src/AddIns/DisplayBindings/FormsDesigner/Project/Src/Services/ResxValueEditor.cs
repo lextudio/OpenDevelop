@@ -1,0 +1,120 @@
+// Copyright (c) 2026 OpenDevelop contributors
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy of this
+// software and associated documentation files (the "Software"), to deal in the Software
+// without restriction, including without limitation the rights to use, copy, modify, merge,
+// publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons
+// to whom the Software is furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all copies or
+// substantial portions of the Software.
+
+#nullable disable
+
+using System;
+using System.IO;
+using System.Xml;
+
+namespace ICSharpCode.FormsDesigner.Services
+{
+	/// <summary>The values that a localizable form keeps in its .resx: texts, and what a type converter reads from a text. As with
+	/// images, only the entry concerned is written and the rest of the document keeps every byte. The designer host uses this too.</summary>
+	internal static partial class ResxImageResourceEditor
+	{
+		const string LocalizableKey = "$this.Localizable";
+
+		/// <summary>The assemblies that Visual Studio names by an alias in the .resx of a form.</summary>
+		static readonly (string Alias, string Name)[] aliases = {
+			("mscorlib", "mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"),
+			("System.Drawing", "System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"),
+			("System.Windows.Forms", "System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089")
+		};
+
+		/// <summary>Stores <paramref name="value"/> under <paramref name="resourceKey"/>. <paramref name="type"/> is "Type, Assembly", or
+		/// empty for a text.</summary>
+		public static byte[] SetValue(byte[] resourceBytes, string resourceKey, string type, string value)
+		{
+			var (text, encoding, preamble) = Decode(resourceBytes);
+			var newline = text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+			var content = EscapeText(value).Replace("\r\n", "\n", StringComparison.Ordinal).Replace("\n", newline, StringComparison.Ordinal);
+			var entry = "<data name=\"" + EscapeAttribute(resourceKey) + "\""
+				+ (type.Length == 0 ? " xml:space=\"preserve\"" : " type=\"" + EscapeAttribute(type) + "\"") + ">" + newline
+				+ "    <value>" + content + "</value>" + newline + "  </data>";
+			if (TryFindElement(text, "data", resourceKey, out var data)) {
+				if (AttributeValue(data.Attributes, "mimetype").Length > 0)
+					throw new NotSupportedException("The resource '" + resourceKey + "' is a binary object, so it will not be replaced.");
+				// An entry of another type (Visual Studio's null reference), or one without a value, is written anew.
+				if (TypeName(AttributeValue(data.Attributes, "type")) == TypeName(type)
+					&& TryFindValue(text, data.BodyStart, data.EndStart, out var valueStart, out var valueEnd))
+					return Encode(text.Substring(0, valueStart) + content + text.Substring(valueEnd), encoding, preamble);
+				return Encode(text.Substring(0, data.Start) + entry + text.Substring(data.End), encoding, preamble);
+			}
+			var assembly = type.Contains(',') ? type.Substring(type.IndexOf(',') + 1).Trim() : "";
+			foreach (var (alias, name) in aliases)
+				if (alias == assembly && !HasAlias(text, alias))
+					entry = "<assembly alias=\"" + alias + "\" name=\"" + name + "\" />" + newline + "  " + entry;
+			return Encode(Append(text, entry, newline), encoding, preamble);
+		}
+
+		/// <summary>Removes the entry <paramref name="resourceKey"/>. The document is unchanged when there is none.</summary>
+		public static byte[] RemoveValue(byte[] resourceBytes, string resourceKey)
+		{
+			var (text, encoding, preamble) = Decode(resourceBytes);
+			return TryFindElement(text, "data", resourceKey, out var data)
+				? Encode(RemoveElement(text, data), encoding, preamble) : resourceBytes;
+		}
+
+		/// <summary>Whether any entry belongs to the object that the form's code calls <paramref name="name"/>.</summary>
+		public static bool HasValuesOf(byte[] resourceBytes, string name)
+		{
+			var text = Decode(resourceBytes).Text;
+			for (var offset = 0; TryReadTag(text, ref offset, out var tag);)
+				if (!tag.IsClosing && tag.Name == "data" && AttributeValue(tag.Attributes, "name").TrimStart('>').StartsWith(name + ".", StringComparison.Ordinal))
+					return true;
+			return false;
+		}
+
+		/// <summary>Whether the .resx says that its form is localizable, as Visual Studio records it.</summary>
+		public static bool IsLocalizable(byte[] resourceBytes)
+		{
+			var text = Decode(resourceBytes).Text;
+			return TryFindElement(text, "metadata", LocalizableKey, out var data)
+				&& TryFindValue(text, data.BodyStart, data.EndStart, out var start, out var end)
+				&& text.Substring(start, end - start).Trim().Equals("True", StringComparison.OrdinalIgnoreCase);
+		}
+
+		public static byte[] SetLocalizable(byte[] resourceBytes)
+		{
+			if (IsLocalizable(resourceBytes)) return resourceBytes;
+			var (text, encoding, preamble) = Decode(resourceBytes);
+			if (TryFindElement(text, "metadata", LocalizableKey, out var old)) text = RemoveElement(text, old);
+			var newline = text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+			return Encode(Append(text, "<metadata name=\"" + LocalizableKey + "\" type=\"System.Boolean, " + aliases[0].Name + "\">" + newline
+				+ "    <value>True</value>" + newline + "  </metadata>", newline), encoding, preamble);
+		}
+
+		static string Append(string text, string entry, string newline)
+		{
+			var rootEnd = FindRootEnd(text);
+			return text.Insert(rootEnd, (rootEnd > 0 && text[rootEnd - 1] != '\n' ? newline : "") + "  " + entry + newline);
+		}
+
+		static bool HasAlias(string text, string alias)
+		{
+			for (var offset = 0; TryReadTag(text, ref offset, out var tag);)
+				if (!tag.IsClosing && tag.Name == "assembly" && AttributeValue(tag.Attributes, "alias") == alias)
+					return true;
+			return false;
+		}
+
+		static string TypeName(string type) => type.Split(',')[0].Trim();
+
+		static string EscapeText(string value)
+		{
+			foreach (var character in value)
+				if (!XmlConvert.IsXmlChar(character) && !Char.IsSurrogate(character))
+					throw new InvalidDataException("The text contains a character that a .resx file cannot hold.");
+			return value.Replace("&", "&amp;", StringComparison.Ordinal).Replace("<", "&lt;", StringComparison.Ordinal).Replace(">", "&gt;", StringComparison.Ordinal);
+		}
+	}
+}

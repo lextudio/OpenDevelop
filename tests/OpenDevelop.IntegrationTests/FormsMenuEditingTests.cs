@@ -571,6 +571,105 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 		await app.InvokeAsync("od.close-active-view");
 	}
 
+	/// <summary>A language chosen in the Properties pad makes the form localizable. Its texts go into the .resx of that language, and the
+	/// built program shows them.</summary>
+	[Fact]
+	[Trait(RuntimeCell.TraitName, RuntimeCell.LibreWinForms)]
+	public Task Language_WritesTheTextsToItsResources_AndTheProgramShowsThem_LibreWinForms() => LanguageAsync(RuntimeCell.LibreWinForms);
+
+	[Fact(Skip = "The Microsoft designer backends are Windows-only; see AddInTests.MicrosoftDesignerBackendsAvailable.", SkipUnless = nameof(AddInTests.MicrosoftDesignerBackendsAvailable), SkipType = typeof(AddInTests))]
+	[Trait("DesignerBackend", "Microsoft")]
+	[Trait(RuntimeCell.TraitName, RuntimeCell.MicrosoftWinForms)]
+	public Task Language_WritesTheTextsToItsResources_AndTheProgramShowsThem_MicrosoftWinForms() => LanguageAsync(RuntimeCell.MicrosoftWinForms);
+
+	async Task LanguageAsync(string cell)
+	{
+		var directory = await OpenFixture(cell, """
+			namespace WinFormsSample {
+			partial class Form1 {
+			    private System.Windows.Forms.Button closeButton;
+			    private void InitializeComponent() {
+			        this.closeButton = new System.Windows.Forms.Button();
+			        this.closeButton.Location = new System.Drawing.Point(20, 30);
+			        this.closeButton.Name = "closeButton";
+			        this.closeButton.Size = new System.Drawing.Size(90, 30);
+			        this.closeButton.Text = "Close";
+			        this.Controls.Add(this.closeButton);
+			        this.ClientSize = new System.Drawing.Size(600, 400);
+			    }
+			}}
+			""", """
+			using System;
+			using System.Globalization;
+			using System.IO;
+			using System.Windows.Forms;
+			namespace WinFormsSample {
+			public partial class Form1 : Form {
+			    public Form1() {
+			        var probe = Environment.GetEnvironmentVariable("OD_LANGUAGE_PROBE");
+			        if (probe == null) { InitializeComponent(); return; }
+			        var lines = "";
+			        foreach (var language in new[] { "en", "fr-CA" }) {
+			            CultureInfo.CurrentUICulture = new CultureInfo(language);
+			            Controls.Clear();
+			            InitializeComponent();
+			            lines += closeButton.Text + " " + closeButton.Left + "," + closeButton.Top + " " + closeButton.Width + "\n";
+			        }
+			        File.WriteAllText(probe, lines);
+			        Environment.Exit(0);
+			    }
+			}}
+			""");
+		var project = Path.Combine(directory, cell == RuntimeCell.MicrosoftWinForms ? "WinFormsSample.csproj" : "LibreWinFormsSample.csproj");
+		var projectText = await File.ReadAllTextAsync(project);
+		string FileText(string name) => File.ReadAllText(Path.Combine(directory, name));
+		async Task EditAsync(string component, string property, string value)
+		{
+			JsonElement edited = default;
+			Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+				await app.InvokeAsync("od.forms-designer.select", component);
+				edited = await app.InvokeAsync("od.forms-designer.properties-pad.edit", property, value);
+				return edited.GetProperty("success").GetBoolean();
+			}, TimeSpan.FromSeconds(20)), edited.ToString());
+		}
+
+		await app.InvokeAsync("od.show-pad", "ICSharpCode.SharpDevelop.Gui.PropertyPad");
+		await EditAsync("Form1", "Language", "French [fr]");
+		await EditAsync("closeButton", "Text", "Fermer");
+		Assert.True((await app.InvokeAsync("od.forms-designer.set-bounds", "closeButton", "50", "60", "90", "30")).GetProperty("success").GetBoolean());
+		await app.InvokeAsync("od.file.save", Path.Combine(directory, "Form1.cs"));
+		Assert.Contains("<value>Fermer</value>", FileText("Form1.fr.resx"), StringComparison.Ordinal);
+		Assert.DoesNotContain("closeButton.Size", FileText("Form1.fr.resx"), StringComparison.Ordinal);
+		Assert.Contains("<value>Close</value>", FileText("Form1.resx"), StringComparison.Ordinal);
+		Assert.DoesNotContain("\"Close\"", FileText("Form1.Designer.cs"), StringComparison.Ordinal);
+
+		// A language that is only looked at gets no file, and the default one has its own text again.
+		await EditAsync("Form1", "Language", "German [de]");
+		await EditAsync("Form1", "Language", "(Default)");
+		await EditAsync("closeButton", "Text", "Quit");
+		await app.InvokeAsync("od.file.save", Path.Combine(directory, "Form1.cs"));
+		Assert.False(File.Exists(Path.Combine(directory, "Form1.de.resx")));
+		Assert.Contains("<value>Quit</value>", FileText("Form1.resx"), StringComparison.Ordinal);
+		Assert.Contains("<value>Fermer</value>", FileText("Form1.fr.resx"), StringComparison.Ordinal);
+		// The SDK takes the new files in by itself; items of their own would break the build.
+		Assert.Equal(projectText, await File.ReadAllTextAsync(project));
+
+		using var build = Process.Start(new ProcessStartInfo("dotnet") {
+			ArgumentList = { "build", project, "--no-restore", "--verbosity", "quiet", "-p:UseSharedCompilation=false", "-nodeReuse:false" },
+			UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true
+		})!;
+		var output = await build.StandardOutput.ReadToEndAsync();
+		await build.WaitForExitAsync();
+		Assert.True(build.ExitCode == 0, output);
+		var probe = Path.Combine(directory, "probe.txt");
+		using var program = Process.Start(new ProcessStartInfo("dotnet") {
+			ArgumentList = { "run", "--no-build", "--project", project }, UseShellExecute = false, CreateNoWindow = true, Environment = { ["OD_LANGUAGE_PROBE"] = probe }
+		})!;
+		await program.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(60));
+		Assert.Equal("Quit 20,30 90\nFermer 50,60 90\n", await File.ReadAllTextAsync(probe));
+		await app.InvokeAsync("od.close-active-view");
+	}
+
 	/// <summary>A rubber band inside a panel that fills the form selects the controls it touches, and Tab, the arrow keys and
 	/// a drag act on that selection. The canvas's own handling runs in process, without the mouse or the keyboard focus.</summary>
 	[Fact]

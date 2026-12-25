@@ -20,6 +20,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Resources;
 using System.Text;
 
@@ -80,6 +81,41 @@ namespace ICSharpCode.FormsDesigner.Services
 			if (storage.IsNewFile)
 				storage.InitializeEmptyResx();
 			return storage.OpenedFile;
+		}
+
+		/// <summary>Registers the .resx files of a language: the default one, that of each parent culture that has one, and its
+		/// own. A file that does not exist yet starts empty, and is only written when something is in it.</summary>
+		public void OpenLanguage(string cultureName)
+		{
+			GetOrCreateNeutralResource();
+			for (var culture = CultureInfo.GetCultureInfo(cultureName); culture.Name.Length > 0; culture = culture.Parent) {
+				if (culture.Name != cultureName && !resources.ContainsKey(culture.Name) && !File.Exists(CalcResourceFileName(viewContent.PrimaryFileName, culture.Name)))
+					continue;
+				var storage = GetResourceStorage(culture);
+				if (storage.IsNewFile) storage.InitializeEmptyResx();
+			}
+		}
+
+		/// <summary>The registered files that <paramref name="cultureName"/> takes its values from, in the order in which a later one
+		/// hides an earlier one.</summary>
+		public IReadOnlyList<OpenedFile> FilesOfLanguage(string cultureName)
+		{
+			var names = new List<string>();
+			for (var culture = CultureInfo.GetCultureInfo(cultureName); culture.Name.Length > 0; culture = culture.Parent)
+				names.Insert(0, culture.Name);
+			names.Insert(0, "");
+			return names.Where(resources.ContainsKey).Select(name => resources[name].OpenedFile).ToList();
+		}
+
+		/// <summary>The languages that the form already has a .resx file for.</summary>
+		public IEnumerable<string> ExistingLanguages()
+		{
+			var neutral = Path.GetFileNameWithoutExtension(CalcResourceFileName(viewContent.PrimaryFileName, ""));
+			var directory = Path.GetDirectoryName(viewContent.PrimaryFileName);
+			var onDisk = Directory.Exists(directory)
+				? Directory.EnumerateFiles(directory, neutral + ".*.resx").Select(file => Path.GetFileNameWithoutExtension(file).Substring(neutral.Length + 1))
+				: Enumerable.Empty<string>();
+			return onDisk.Concat(resources.Keys.Where(name => name.Length > 0)).Distinct(StringComparer.OrdinalIgnoreCase);
 		}
 
 		/// <summary>Registers the form's existing neutral resource file for snapshotting. The
@@ -231,6 +267,8 @@ namespace ICSharpCode.FormsDesigner.Services
 			IResourceWriter writer;
 			byte[] buffer;
 			bool hasLocalChanges;
+			// What a new file starts with. As long as it has nothing else, there is no reason to write it.
+			byte[] emptyDocument;
 			readonly string cultureName;
 			FileName parentDesignerSourceFileName;
 			internal OpenedFile OpenedFile;
@@ -297,6 +335,7 @@ namespace ICSharpCode.FormsDesigner.Services
 				// legacy designer code is still deciding whether it needs resources.
 				GetWriter().Generate();
 				WriteResourcesToBuffer();
+				emptyDocument = buffer;
 				OpenedFile.SetData((byte[])buffer.Clone());
 			}
 
@@ -306,6 +345,8 @@ namespace ICSharpCode.FormsDesigner.Services
 						return false;
 					if (stream != null)
 						return true;
+					if (IsNewFile && emptyDocument != null && BytesEqual(buffer, emptyDocument))
+						return false;
 					return !BytesEqual(buffer, ReadDiskBytes());
 				}
 			}
@@ -450,6 +491,12 @@ namespace ICSharpCode.FormsDesigner.Services
 			FileName formFileName = viewContent.PrimaryFileName;
 			IProject project = SD.ProjectService.FindProjectContainingFile(formFileName);
 			
+			if (project != null && IncludesResourcesItself(project, resourceFileName)) {
+				// An item of its own would be a second one, and the build refuses that (NETSDK1022).
+				SD.FileService.FireFileCreated(resourceFileName, false);
+				return;
+			}
+
 			// Add this resource file to the project
 			if (project != null && !project.IsFileInProject(resourceFileName)) {
 				FileProjectItem newFileProjectItem = new FileProjectItem(project, ItemType.EmbeddedResource);
@@ -464,6 +511,16 @@ namespace ICSharpCode.FormsDesigner.Services
 				// still gets added to the project and saved below, just without that tree nesting.
 				project.Save();
 			}
+		}
+
+		/// <summary>Whether the SDK of the project takes in every .resx file below the project's folder.</summary>
+		static bool IncludesResourcesItself(IProject project, FileName fileName)
+		{
+			return project is MSBuildBasedProject { IsSdkStyleProject: true } sdkProject
+				&& fileName.HasExtension(".resx") && FileUtility.IsBaseDirectory(project.Directory, fileName)
+				&& IsOn("EnableDefaultItems") && IsOn("EnableDefaultEmbeddedResourceItems");
+
+			bool IsOn(string property) => !"false".Equals(sdkProject.GetEvaluatedProperty(property), StringComparison.OrdinalIgnoreCase);
 		}
 		
 		static string CalcResourceFileName(FileName formFileName, string cultureName)

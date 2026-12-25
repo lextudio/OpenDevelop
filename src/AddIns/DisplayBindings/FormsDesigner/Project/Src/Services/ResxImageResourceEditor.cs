@@ -22,7 +22,7 @@ namespace ICSharpCode.FormsDesigner.Services
 	/// byte-array representation, while BinaryFormatter resource payloads intentionally remain
 	/// outside this first safe editor slice.
 	/// </summary>
-	internal static class ResxImageResourceEditor
+	internal static partial class ResxImageResourceEditor
 	{
 		const string ByteArrayMimeType = "application/x-microsoft.net.object.bytearray.base64";
 
@@ -129,6 +129,11 @@ namespace ICSharpCode.FormsDesigner.Services
 				return resourceBytes;
 			if (!String.Equals(AttributeValue(data.Attributes, "mimetype"), BinaryObjectMimeType, StringComparison.OrdinalIgnoreCase))
 				throw new NotSupportedException("The resource '" + resourceKey + "' is not a binary-formatted object, so it will not be removed.");
+			return Encode(RemoveElement(text, data), encoding, preamble);
+		}
+
+		static string RemoveElement(string text, ElementRange data)
+		{
 			// Take the line the element started on with it, so no blank line is left behind.
 			var start = data.Start;
 			while (start > 0 && (text[start - 1] == ' ' || text[start - 1] == '\t')) start--;
@@ -136,7 +141,7 @@ namespace ICSharpCode.FormsDesigner.Services
 			if (end < text.Length && text[end] == '\r') end++;
 			if (end < text.Length && text[end] == '\n') end++;
 			if (start > 0 && text[start - 1] != '\n' && text[start - 1] != '\r') { start = data.Start; end = data.End; }
-			return Encode(text.Remove(start, end - start), encoding, preamble);
+			return text.Remove(start, end - start);
 		}
 
 		/// <summary>Wraps a base64 value into 80-column lines the way Visual Studio does (indented, between line breaks).</summary>
@@ -171,26 +176,29 @@ namespace ICSharpCode.FormsDesigner.Services
 		}
 
 		static bool TryFindDataElement(string text, string resourceKey, out ElementRange result)
+			=> TryFindElement(text, "data", resourceKey, out result);
+
+		static bool TryFindElement(string text, string elementName, string resourceKey, out ElementRange result)
 		{
 			var found = false;
 			ElementRange match = default;
 			for (var offset = 0; TryReadTag(text, ref offset, out var tag);) {
-				if (tag.IsClosing || tag.IsSelfClosing || !String.Equals(tag.Name, "data", StringComparison.Ordinal))
+				if (tag.IsClosing || tag.IsSelfClosing || !String.Equals(tag.Name, elementName, StringComparison.Ordinal))
 					continue;
 				var endOffset = tag.End;
 				var foundClosingTag = false;
 				XmlTag child = default;
 				while (TryReadTag(text, ref endOffset, out child)) {
-					if (child.IsClosing && String.Equals(child.Name, "data", StringComparison.Ordinal))
+					if (child.IsClosing && String.Equals(child.Name, elementName, StringComparison.Ordinal))
 					{
 						foundClosingTag = true;
 						break;
 					}
-					if (!child.IsClosing && String.Equals(child.Name, "data", StringComparison.Ordinal))
-						throw new InvalidDataException("Nested .resx data elements are not supported.");
+					if (!child.IsClosing && String.Equals(child.Name, elementName, StringComparison.Ordinal))
+						throw new InvalidDataException("Nested .resx elements are not supported.");
 				}
 				if (!foundClosingTag)
-					throw new InvalidDataException("A .resx data element has no closing tag.");
+					throw new InvalidDataException("A .resx element has no closing tag.");
 				if (!String.Equals(AttributeValue(tag.Attributes, "name"), resourceKey, StringComparison.Ordinal))
 				{
 					offset = endOffset;

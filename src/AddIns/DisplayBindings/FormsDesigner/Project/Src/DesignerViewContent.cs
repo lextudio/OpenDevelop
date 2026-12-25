@@ -48,7 +48,7 @@ namespace ICSharpCode.FormsDesigner
 {
 	internal sealed record FormsPropertyEditOutcome(bool Accepted, string? Error);
 
-	public class FormsDesignerViewContent : AbstractViewContentHandlingLoadErrors, IClipboardHandler, IUndoHandler, IHasPropertyContainer, IContextHelpProvider, IToolsHost, IFileDocumentProvider, IOutlineContentHost, IPendingEdits
+	public partial class FormsDesignerViewContent : AbstractViewContentHandlingLoadErrors, IClipboardHandler, IUndoHandler, IHasPropertyContainer, IContextHelpProvider, IToolsHost, IFileDocumentProvider, IOutlineContentHost, IPendingEdits
 	{
 		// The SideBar-backed drag-from-toolbox panel (ToolboxProvider.FormsDesignerSideBar) stays
 		// unused - Services.ToolboxService (the real System.Drawing.Design.IToolboxService the
@@ -151,6 +151,8 @@ namespace ICSharpCode.FormsDesigner
 
 		internal System.Threading.Tasks.Task<FormsPropertyEditOutcome> SetRemotePropertyAsync(string componentName, string propertyName, string value)
 		{
+			if (propertyName is LanguageProperty or LocalizableProperty && IsRootWithLanguages(componentName))
+				return SetLocalizationAsync(componentName, propertyName, value);
 			return QueueRemotePropertyEdit(version => remoteClient.SetPropertyAsync(version, componentName, propertyName, value,
 				System.Threading.CancellationToken.None));
 		}
@@ -681,6 +683,8 @@ namespace ICSharpCode.FormsDesigner
 				EnsureStillShown(client, control);
 				if (edits.BaseVersion != remoteDocumentVersion)
 					throw new InvalidOperationException("The WinForms designer host returned edits for a stale document version.");
+				foreach (var resource in ChangedResources(edits))
+					EnsureResourceIsNotOwnedByAnotherEditor(resource.File);
 				// The user kept the IDE while the host worked. Text typed meanwhile wins over the host's older text.
 				if (!RemoteDocumentsUnchanged(CaptureRemoteDocuments(), before) || !LiveSourceTexts().SequenceEqual(editorTexts))
 					throw new FormsDesignerLoadException("The source changed while the designer applied an edit. The edit was not applied.");
@@ -703,6 +707,7 @@ namespace ICSharpCode.FormsDesigner
 			QueuePropertyPadRefresh();
 			UpdateOutline(state);
 			ApplyRemoteSourceEdits(edits);
+			ApplyRemoteResourceEdits(edits);
 			MakeDirty();
 			return state;
 		}
@@ -1412,7 +1417,7 @@ namespace ICSharpCode.FormsDesigner
 					Text = source.Value.Text
 				});
 			}
-			foreach (var resource in Files.Where(file => !sourceCodeStorage.ContainsFile(file))) {
+			foreach (var resource in ResourcesForHost()) {
 				var bytes = ReadResourceBytes(resource);
 				snapshot.Files.Add(new DesignerSourceFileSnapshot {
 						FileName = resource.FileName.ToString(), Kind = "Resource",
@@ -2570,6 +2575,8 @@ namespace ICSharpCode.FormsDesigner
 				var fixedNames = new HashSet<string>(descriptors.Select(item => item.Name), StringComparer.Ordinal);
 				foreach (var property in remoteProperties.Where(item => !fixedNames.Contains(item.Name)))
 					descriptors.Add(new RemotePropertyDescriptor(owner, name, property));
+				if (remoteProperties.Any(item => item.Name == LocalizableProperty))
+					descriptors.Add(new RemotePropertyDescriptor(owner, name, owner.DescribeLanguage()));
 				return new PropertyDescriptorCollection(descriptors.ToArray(), true);
 			}
 

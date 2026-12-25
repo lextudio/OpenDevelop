@@ -2831,13 +2831,10 @@ public sealed class FormsDesignerHostClientTests
 		Assert.Equal("/project/Form1.resx", textProperty.ResourceFileName);
 		Assert.Equal("button1.Text", textProperty.ResourceKey);
 		Assert.Equal("", textProperty.EditorKind);
-		// What ApplyResources sets has a value for each language; one in the code would win in all of them.
+		// What ApplyResources sets has a value for each language: an edit goes into the .resx, not into the code.
 		var beforeLocalizedEdits = DesignerText(await client.FlushAsync(9, timeout.Token));
-		foreach (var edit in new Func<Task>[] {
-			() => client.SetPropertyAsync(9, "button1", "Text", "overridden", timeout.Token),
-			() => client.ResetPropertyAsync(9, "button1", "Text", timeout.Token)
-		})
-			Assert.Contains("Form1.resx", (await Assert.ThrowsAnyAsync<Exception>(edit)).Message, StringComparison.Ordinal);
+		await client.SetPropertyAsync(9, "button1", "Text", "overridden", timeout.Token);
+		await client.SetPropertyAsync(9, "button1", "Text", "localized text", timeout.Token);
 		Assert.Equal(beforeLocalizedEdits, DesignerText(await client.FlushAsync(9, timeout.Token)));
 		// The code sets the Location again after ApplyResources: that value is the code's, and can be changed.
 		var resourceMoved = (await client.SetBoundsAsync(9, "button1", 30, 40, 100, 25, timeout.Token)).Components.Single(component => component.Name == "button1");
@@ -2880,8 +2877,8 @@ public sealed class FormsDesignerHostClientTests
 		Assert.False(client.IsAlive);
 	}
 
-	/// <summary>A localizable form takes values from the .resx of each language. An assignment in the code would win in every
-	/// language, so an edit of such a value is refused and leaves the source as it was.</summary>
+	/// <summary>A localizable form takes the entries of a list from the .resx of each language. The designer does not read those, and
+	/// entries in the code would win in every language, so an edit is refused and leaves the source as it was.</summary>
 	[Theory]
 	[InlineData(false)]
 	[InlineData(true)]
@@ -2908,9 +2905,6 @@ public sealed class FormsDesignerHostClientTests
 		var before = DesignerText(await client.FlushAsync(1, timeout.Token));
 
 		foreach (var edit in new Func<Task>[] {
-			() => client.SetPropertyAsync(1, "button1", "Text", "Hi there", timeout.Token),
-			() => client.SetPropertyAsync(1, "Form1", "Text", "Hi there", timeout.Token),
-			() => client.SetBoundsAsync(1, "Form1", 0, 0, 500, 400, timeout.Token),
 			() => client.SetItemsAsync(1, "comboBox1", new[] { new DesignerCollectionItemEdit { SourceIndex = -1, Text = "Two" } }, cancellationToken: timeout.Token)
 		})
 			Assert.Contains("the form is localizable", (await Assert.ThrowsAnyAsync<Exception>(edit)).Message, StringComparison.Ordinal);
@@ -3043,7 +3037,8 @@ public sealed class FormsDesignerHostClientTests
 		string[] designTime = ["Locked", "GenerateMember", "Modifiers", "DrawGrid", "SnapToGrid", "GridSize", "Localizable", "Language", "TrayLocation", "TrayHeight", "TrayLargeIcon"];
 		var offered = state.Components.SelectMany(component => component.Properties
 			.Where(property => designTime.Contains(property.Name)).Select(property => component.Name + "." + property.Name)).ToArray();
-		Assert.Empty(offered);
+		// Localizable of the form has a place to write to: it moves the values into the .resx.
+		Assert.Equal(["Form1.Localizable"], offered);
 		var refused = await Assert.ThrowsAnyAsync<Exception>(() => client.SetPropertyAsync(1, "button1", "Locked", "True", timeout.Token));
 		Assert.Contains("button1.Locked is read-only", refused.Message, StringComparison.Ordinal);
 		Assert.Equal(source, DesignerText(await client.FlushAsync(1, timeout.Token)));

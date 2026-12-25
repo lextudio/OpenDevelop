@@ -17,7 +17,7 @@ namespace ICSharpCode.FormsDesigner.Host;
 
 /// <summary>First child-owned Roslyn load path; intentionally source-in/memory-only.
 /// Handles both the C# and the Visual Basic designer-file dialects.</summary>
-sealed class SnapshotDesignerLoader : BasicDesignerLoader
+sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 {
 	readonly DesignerDocumentSnapshot snapshot;
 	readonly Func<string, Type?> projectTypeResolver;

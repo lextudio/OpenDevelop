@@ -1898,6 +1898,10 @@ sealed partial class DesignerHostService : IDesignerChildService
 			.FirstOrDefault(item => String.Equals(item.Site?.Name, elementId, StringComparison.Ordinal))
 			?? throw new ArgumentException("Component not found: " + elementId, nameof(elementId));
 		var isRootComponent = component == host.RootComponent;
+		if (isRootComponent && propertyName == LocalizableProperty) {
+			SetLocalizable(value);
+			return CurrentState(baseVersion);
+		}
 		if (propertyName.StartsWith(BindingPrefix, StringComparison.Ordinal))
 			return SetBinding(component, elementId, propertyName, value, isRootComponent, baseVersion);
 		var property = FindProperty(component, propertyName)
@@ -2035,7 +2039,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 		// (for example Enabled) even after they have been explicitly serialized.
 		if (property.IsReadOnly || (!property.CanResetValue(component) && !property.ShouldSerializeValue(component)))
 			throw new InvalidOperationException($"Property {elementId}.{propertyName} cannot be reset.");
-		RefuseLocalized(component, property.Name);
+		if (ResetLocalized(component, property.Name))
+			return CurrentState(baseVersion);
 		using (var transaction = host.CreateTransaction($"Reset {elementId}.{propertyName}")) {
 			property.ResetValue(component);
 			// Some LibreWinForms descriptors expose DefaultValueAttribute but their
@@ -2095,6 +2100,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 		// ToolStripItem case left its Name property statement holding the stale OLD name as a
 		// string literal after every identifier reference had already moved to the new one.
 		if (component is Control or ToolStripItem) RewriteProperty(newName, "Name", newName);
+		// The assignments have a new target, but they are the old ones.
+		beforeEdit = null;
 		CreateDesignSurface(current!);
 		return CurrentState(baseVersion);
 	}
@@ -2977,17 +2984,19 @@ sealed partial class DesignerHostService : IDesignerChildService
 		EnsureOwnSession(sessionId, documentId);
 		if (current == null || current.Version != baseVersion)
 			throw new InvalidOperationException($"Cannot {operation} a stale or unopened document baseVersion.");
+		RememberSourceBeforeEdit();
 	}
 
 	IDesignerHost GetHost() => designSurface?.GetService(typeof(IDesignerHost)) as IDesignerHost
 		?? throw new InvalidOperationException("The designer surface is unavailable.");
 
-	/// <summary>In a localizable form <c>ApplyResources</c> sets the property from the .resx of the language in use. An assignment
-	/// after it would win in every language, so the translations would be lost, and one before it would have no effect.</summary>
+	/// <summary>In a localizable form <c>ApplyResources</c> sets the property from the .resx of the language in use, and an edit goes
+	/// there. What a .resx cannot hold as text is refused: in the code it would win in every language.</summary>
 	void RefuseLocalized(IComponent component, params string[] propertyNames)
 	{
 		foreach (var name in propertyNames)
-			if (snapshotLoader?.IsLocalized(component, name, out var fileName) == true)
+			if (snapshotLoader?.IsLocalized(component, name, out var fileName) == true
+				&& (LanguageFiles().Count == 0 || TypeDescriptor.GetProperties(component)[name] is not { } property || !CanStoreAsText(property.PropertyType)))
 				throw new InvalidOperationException($"{component.Site?.Name}.{name} cannot be changed here: the form is localizable and takes it from {Path.GetFileName(fileName)}. "
 					+ "The designer does not write that file, and a value in the code would replace that of every language. Change it in the .resx files.");
 	}
@@ -3595,6 +3604,12 @@ sealed partial class DesignerHostService : IDesignerChildService
 	void RewriteBounds(string elementId, int x, int y, int width, int height)
 	{
 		var file = CurrentDesignerFile();
+		if (IsLocalizableForm(file.Text)) {
+			// The code need not have them; they then go on to the .resx.
+			RewriteProperty(elementId, "Location", new Point(x, y));
+			RewriteProperty(elementId, "Size", new Size(width, height));
+			return;
+		}
 		if (IsVisualBasic) {
 			var vbRoot = (VbSyntax.CompilationUnitSyntax)Vb.VisualBasicSyntaxTree.ParseText(file.Text).GetRoot();
 			vbRoot = ReplaceRequiredAssignmentVisualBasic(vbRoot, elementId + ".Location",
@@ -4122,6 +4137,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 
 	DesignerSessionState CurrentState(long baseVersion)
 	{
+		MoveNewValuesToResources();
 		Trace("CurrentState resolving design host");
 		var host = designSurface?.GetService(typeof(IDesignerHost)) as IDesignerHost;
 		var rootControl = host?.RootComponent as Control;
@@ -4619,6 +4635,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 	{
 		var result = new List<DesignerPropertyInfo>();
 		var elementId = component.Site?.Name ?? "";
+		if (isRootComponent) result.Add(DescribeLocalizable());
 		foreach (var (name, property) in NamedProperties(component)) {
 			if (!property.IsBrowsable || property.Name is "Site" or "Container" or "Parent" || !IsInSource(component, property)) continue;
 			if (property.Name == "DataBindings") {
@@ -4667,7 +4684,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 					&& property.PropertyType != typeof(SizeF) && property.PropertyType != typeof(Type)),
 				// The source assignment is authoritative. Some LibreWinForms
 				// descriptors keep returning true after ResetValue.
-				ShouldSerialize = assignedInSource,
+				ShouldSerialize = assignedInSource || IsSetInLanguage(component, property.Name),
 				IsEnum = property.PropertyType.IsEnum,
 				Kind = PropertyKind(property.PropertyType)
 			};

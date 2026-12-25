@@ -19,6 +19,8 @@
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <PackageReference Include="Microsoft.CodeAnalysis.VisualBasic" />
     <Compile Include="..\..\..\..\Main\Base\Project\Designer\MemberRename.cs" Link="MemberRename.cs" />
+    <Compile Include="..\Project\Src\Services\ResxImageResourceEditor.cs" Link="ResxImageResourceEditor.cs" />
+    <Compile Include="..\Project\Src\Services\ResxValueEditor.cs" Link="ResxValueEditor.cs" />
   </ItemGroup>
   <Target Name="DeployToAddIns" AfterTargets="Build">
     <ItemGroup>

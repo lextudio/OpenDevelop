@@ -143,6 +143,22 @@ row. `FontValue` reads and writes the text above, so typing it still works. `Pad
 Still not read: a value from the project's own generated `Properties.Resources` or `Properties.Settings` classes (they are
 internal), and any other static method call.
 
+## Localizable forms (2026-12-24)
+
+The Properties pad of a form has the rows `Localizable` and `Language`, as in Visual Studio. A localizable form keeps its texts, bounds, fonts and
+other `[Localizable]` properties in `Form1.resx` and, per language, in `Form1.fr.resx`; the code only calls `resources.ApplyResources`.
+
+- The protocol has no notion of a language. The IDE sends the .resx files from the default language to the chosen one, in the order in which .NET
+  falls back; a later file hides an earlier one, and the host writes edits into the last. The files come back with the other edits, so undo has them too.
+- An edit first writes code, like in any form. Before the new state goes out, `MoveNewValuesToResources` moves the assignments that this edit
+  added into the .resx. So each kind of edit (typing, dragging, layout commands, paste) works without code of its own.
+- The values of a new control go into the default language, so that every language has it. Its key is a new one when the .resx still holds entries of a
+  deleted control of that name.
+- Only the entry that changes is written (`ResxValueEditor`); the rest of the file keeps every byte. A language that is only looked at gets no file.
+- Reset removes the entry of the language, and the value of the next file in the order applies again. In the default language it is refused.
+- Not done: `Localizable` cannot be switched off (Undo takes it back); entries of a list (`resources.GetString("comboBox1.Items")`) are not read, and an
+  edit of such a list is refused; values that are no text in a .resx are refused as well; entries of deleted controls stay in the files.
+
 ## Forms derived from another form (2026-12-24)
 
 `Form2 : Form1` shows the controls of `Form1`, as in Visual Studio. The root component of the surface is then an object of the built base

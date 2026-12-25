@@ -28,6 +28,10 @@
     <Compile Include="..\..\Host\MultiDocumentDesignerHostService.cs" Link="MultiDocumentDesignerHostService.cs" />
     <Compile Include="..\..\Host\DesignerHostService.cs" Link="DesignerHostService.cs" />
     <Compile Include="..\..\Host\DesignerHostService.DataBinding.cs" Link="DesignerHostService.DataBinding.cs" />
+    <Compile Include="..\..\Host\DesignerHostService.Localization.cs" Link="DesignerHostService.Localization.cs" />
+    <Compile Include="..\..\Host\SnapshotDesignerLoader.Localization.cs" Link="SnapshotDesignerLoader.Localization.cs" />
+    <Compile Include="..\..\Project\Src\Services\ResxImageResourceEditor.cs" Link="ResxImageResourceEditor.cs" />
+    <Compile Include="..\..\Project\Src\Services\ResxValueEditor.cs" Link="ResxValueEditor.cs" />
     <Compile Include="..\..\Host\InheritedForm.cs" Link="InheritedForm.cs" />
     <Compile Include="..\..\Host\DesignerSourceLayout.cs" Link="DesignerSourceLayout.cs" />
     <Compile Include="..\..\Host\ComponentRename.cs" Link="ComponentRename.cs" />
