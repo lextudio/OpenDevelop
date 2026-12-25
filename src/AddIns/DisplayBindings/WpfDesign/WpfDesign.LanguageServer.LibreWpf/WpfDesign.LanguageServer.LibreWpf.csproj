@@ -11,9 +11,11 @@
     <LanguageServerDeployDir>$(MSBuildProjectDirectory)\..\..\..\..\..\AddIns\LanguageServices\LibreWpfXamlLanguageServer</LanguageServerDeployDir>
     <OpenDevelopAddin>true</OpenDevelopAddin>
     <OpenDevelopAddinKind>OutOfProcessHost</OpenDevelopAddinKind>
+    <!-- The solution does not have the server's projects, and would build them as Debug always. -->
+    <ShouldUnsetParentConfigurationAndPlatform>false</ShouldUnsetParentConfigurationAndPlatform>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\..\..\..\externals\winappvsce\server\src\WinUiXaml.LanguageServer\WinUiXaml.LanguageServer.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" Private="false" />
+    <ProjectReference Include="..\..\..\..\..\externals\winappvsce\server\src\WinUiXaml.LanguageServer\WinUiXaml.LanguageServer.csproj" AdditionalProperties="ShouldUnsetParentConfigurationAndPlatform=false" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" Private="false" />
   </ItemGroup>
   <!-- Deploy the runnable server into AddIns/LanguageServices/LibreWpfXamlLanguageServer/, where the
        WPF designer addin looks for it (and which dist.ps1 / the macOS bundle keep as an
