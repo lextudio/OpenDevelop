@@ -275,8 +275,23 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			System.Windows.Controls.CheckBox box => box.IsChecked == true ? "True" : "False",
 			System.Windows.Controls.TextBox text => text.Text,
 			System.Windows.Controls.ComboBox combo => (combo.SelectedItem as System.Windows.Controls.ComboBoxItem)?.Tag as string,
+			System.Windows.Controls.DataGrid { ItemsSource: System.Data.DataView rows } => JsonSerializer.Serialize(
+				rows.Cast<System.Data.DataRowView>().Select(row => rows.Table.Columns.Cast<System.Data.DataColumn>().ToDictionary(c => c.ColumnName, c => row[c.ColumnName] is DBNull ? null : row[c.ColumnName]))),
 			_ => null,
 		});
+
+		/// <summary>Replaces a table's rows, as the user would, by those of a JSON array of objects; a property left out keeps the new row's default.</summary>
+		static void FillTable(System.Data.DataTable table, string json)
+		{
+			using JsonDocument rows = JsonDocument.Parse(json);
+			table.Rows.Clear();
+			foreach (JsonElement values in rows.RootElement.EnumerateArray()) {
+				System.Data.DataRow row = table.NewRow();
+				foreach (JsonProperty value in values.EnumerateObject())
+					row[value.Name] = value.Value.ValueKind is JsonValueKind.True or JsonValueKind.False ? value.Value.GetBoolean() : value.Value.ToString();
+				table.Rows.Add(row);
+			}
+		}
 
 		static IOptionPanelDescriptor FindOptionsPage(IEnumerable<IOptionPanelDescriptor> descriptors, string panelId)
 		{
@@ -351,7 +366,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 		}
 
-		[DevFlowAction("od.options.extension-page-save", Description = "Load the extension settings page with this id (see od.options.extension-page), enter this text for one setting (True/False for a check box, an entry id for a list) and save the page as its OK button would; returns saved=false when the page refuses the input")]
+		[DevFlowAction("od.options.extension-page-save", Description = "Load the extension settings page with this id (see od.options.extension-page), enter this text for one setting (True/False for a check box, an entry id for a list, a JSON array of objects for the rows of a table) and save the page as its OK button would; returns saved=false when the page refuses the input")]
 		public static async Task<string> SaveSettingsPage(string panelId, string settingId, string value)
 		{
 			try {
@@ -367,6 +382,11 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 						combo.SelectedItem = combo.Items.OfType<System.Windows.Controls.ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == value)
 							?? throw new ArgumentException(settingId + " has no entry " + value);
 						break;
+					case System.Windows.Controls.DataGrid { ItemsSource: System.Data.DataView rows }:
+						FillTable(rows.Table, value);
+						break;
+					case var other:
+						throw new ArgumentException(settingId + " cannot be entered here: its editor is " + (other?.GetType().Name ?? "missing"));
 				}
 				bool saved = await panel.SaveOptionsAsync();
 				return JsonSerializer.Serialize(new { success = true, saved, values = PageValues(await LoadSettingsPage(panelId)) });
