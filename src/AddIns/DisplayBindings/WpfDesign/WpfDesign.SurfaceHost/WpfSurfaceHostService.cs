@@ -1290,6 +1290,72 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				return null;
 			});
 
+		/// <summary>Edit Template → Edit a Copy: puts the template that the control has now into the root's Resources as
+		/// <c>ButtonTemplate1</c> and points the control at it, in one undo group. A template of this document, also one that a style here
+		/// sets, is copied as it is written; one of the theme comes from the theme's source, with the resources it uses
+		/// (<see cref="ThemeTemplates"/>). Refused for the root, for a template written in place and for one from any other file.</summary>
+		[JsonRpcMethod("design/copy-template")]
+		public DesignerSessionState CopyTemplate(long baseVersion, string elementId)
+			=> Edit(baseVersion, state => {
+				if (!pathToItem.TryGetValue(elementId ?? "", out var item) || current?.RootItem is not XamlDesignItem root || item == root
+					|| item.Component is not Control control)
+					return NotFound(state, "Edit a Copy of the template is not available for: " + elementId);
+				var property = item.Properties["Template"];
+				if (property.IsSet && property.Value?.Component is not (StaticResourceExtension or DynamicResourceExtension))
+					return NotFound(state, "The template of this control is in the document already.");
+				var typeName = control.GetType().Name;
+				var taken = new HashSet<string>(ResourceKeys(item, _ => true), StringComparer.Ordinal);
+				string NewKey(string name)
+				{
+					var index = 1;
+					while (!taken.Add(name + index))
+						index++;
+					return name + index;
+				}
+				try
+				{
+					var key = NewKey(typeName + "Template");
+					var source = DependencyPropertyHelper.GetValueSource(control, Control.TemplateProperty).BaseValueSource;
+					IReadOnlyList<(string Key, System.Xml.Linq.XElement Element)>? copies = source is BaseValueSource.DefaultStyle or BaseValueSource.DefaultStyleTrigger
+						? ThemeTemplates.Find(control, key, NewKey)
+						: WrittenTemplate(item, control.Template) is { } written ? new[] { (key, written) } : null;
+					if (copies == null)
+						return NotFound(state, "The source of this control's template is not available: it is neither in this document nor in the theme of WPF.");
+					using var changeGroup = item.OpenGroup("Edit a Copy of " + typeName + " Template");
+					foreach (var (name, element) in copies)
+						if (AddResource(root, element, name) == null)
+							return NotFound(state, "The template could not be copied.");
+					if (property.IsSet)
+						property.Reset();
+					property.SetValue(new StaticResourceExtension());
+					property.Value!.Properties["ResourceKey"].SetValue(key);
+					changeGroup.Commit();
+				}
+				catch (Exception e) { return NotFound(state, e.GetBaseException().Message); }
+				return null;
+			});
+
+		/// <summary>The XAML of a template that an element or one of its parents has in its Resources, itself or in a style, or null.</summary>
+		static System.Xml.Linq.XElement? WrittenTemplate(DesignItem item, ControlTemplate? template)
+		{
+			for (var owner = item; owner != null && template != null; owner = owner.Parent)
+			{
+				if (owner.Component is not FrameworkElement)
+					continue;
+				foreach (var resource in owner.Properties["Resources"].CollectionElements.OfType<XamlDesignItem>())
+				{
+					var found = resource.Component == template ? resource
+						: resource.Component is Style ? resource.Properties["Setters"].CollectionElements
+							.Where(setter => setter.Component is Setter { Property: var property } && property == Control.TemplateProperty)
+							.Select(setter => setter.Properties["Value"].Value).OfType<XamlDesignItem>().FirstOrDefault(value => value.Component == template)
+						: null;
+					if (found != null)
+						return System.Xml.Linq.XElement.Parse(found.XamlObject.XmlElement.OuterXml, System.Xml.Linq.LoadOptions.PreserveWhitespace);
+				}
+			}
+			return null;
+		}
+
 		const string PresentationNamespace = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
 		const string XamlNamespace = "http://schemas.microsoft.com/winfx/2006/xaml";
 

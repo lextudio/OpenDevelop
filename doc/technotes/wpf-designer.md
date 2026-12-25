@@ -2642,3 +2642,15 @@ not into App.xaml or another dictionary.
 
 `AddResource` is the one way to add to a dictionary in the host: the element is parsed with its `x:Key`. The live dictionary files an
 element under the key it has when it is added, so a key set afterwards made the second "Create Empty Style" for a type fail.
+
+## Edit Template: Edit a Copy (2026-12-25)
+
+`design/copy-template` puts the template that a control has now into the root's `Resources` and points the control at it. A template of
+the document (its own key, or set by a style there) is copied as written. One of the theme comes from the theme's source,
+`WpfDesign.SurfaceHost/SystemThemes/Aero2.NormalColor.xml`, an unchanged copy from dotnet/wpf embedded in both hosts (`ThemeTemplates`).
+
+- Do not use `XamlWriter.Save(template)` for this: on LibreWPF it lost every `x:Name`, so the triggers pointed at nothing, and it wrote
+  the columns of a `Grid` as children. OpenAvalon compiles its themes to code, so there is no BAML to read either.
+- The keys in the source are single odd characters. The copy has readable ones (`ButtonBrush1`), and brings the brushes and styles it uses.
+- The style's triggers decide between several templates (a vertical `Slider`, an editable `ComboBox`): the copy is the one shown.
+- Refused: templates from App.xaml, another dictionary, a control library or the Fluent theme, and one written in place.

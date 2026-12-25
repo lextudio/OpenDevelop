@@ -434,6 +434,10 @@ public sealed class WpfSurfaceHostClient : RecoverableDesignerDocumentHostClient
 	public Task<DesignerSessionState> SetResourceReferenceAsync(long baseVersion, string elementId, string propertyName, string kind, string key, CancellationToken cancellationToken = default)
 		=> TrackMutationAsync(HostConnection.InvokeAsync<DesignerSessionState>("design/set-resource-reference", new { sessionId = SessionId, documentId = DocumentId, baseVersion, elementId, propertyName, kind, key }, cancellationToken), cancellationToken);
 
+	/// <summary>Puts a copy of the control's present template into the root's Resources and points the control at it (<c>design/copy-template</c>).</summary>
+	public Task<DesignerSessionState> CopyTemplateAsync(long baseVersion, string elementId, CancellationToken cancellationToken = default)
+		=> TrackMutationAsync(HostConnection.InvokeAsync<DesignerSessionState>("design/copy-template", new { sessionId = SessionId, documentId = DocumentId, baseVersion, elementId }, cancellationToken), cancellationToken);
+
 	/// <summary>Moves a property's value into the root's Resources under a new key and points the property at it (<c>design/convert-to-resource</c>).</summary>
 	public Task<DesignerSessionState> ConvertToResourceAsync(long baseVersion, string elementId, string propertyName, string key, CancellationToken cancellationToken = default)
 		=> TrackMutationAsync(HostConnection.InvokeAsync<DesignerSessionState>("design/convert-to-resource", new { sessionId = SessionId, documentId = DocumentId, baseVersion, elementId, propertyName, key }, cancellationToken), cancellationToken);

@@ -96,6 +96,45 @@ public abstract class WpfCellTestsBase(OpenDevelopAppFixture fixture) : IAsyncLi
         } finally { await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, original); }
     }
 
+    /// <summary>The designer's menu copies the template that a button has from the theme into the page, and one undo takes it back.</summary>
+    protected async Task CopyTheTemplateOfAButtonThroughTheMenu()
+    {
+        var xamlPath = Path.Combine(Path.GetDirectoryName(SampleSolutionPath)!, "MainWindow.xaml");
+        var original = await File.ReadAllTextAsync(xamlPath);
+        try {
+            await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, """
+                <Window x:Class="sample.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                  <StackPanel><Button x:Name="save" Content="Save" /></StackPanel>
+                </Window>
+                """);
+            Assert.True((await app.ReopenSolutionAsync(SampleSolutionPath)).GetProperty("success").GetBoolean());
+            await app.InvokeAsync("od.open-file", xamlPath);
+            JsonElement designer = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                designer = await app.InvokeAsync("od.wpf-designer.status");
+                return designer.GetProperty("active").GetBoolean() && designer.GetProperty("designerLoaded").GetBoolean();
+            }, TimeSpan.FromSeconds(90)), designer.ToString());
+            Assert.True((await app.InvokeAsync("od.wpf-designer.select", "save")).GetProperty("success").GetBoolean());
+
+            var ran = await app.InvokeAsync("od.wpf-designer.context-command", "copy-template");
+            Assert.True(ran.GetProperty("success").GetBoolean(), ran.ToString());
+            string text = "";
+            async Task<bool> SavedAsync(Func<string, bool> matches)
+                => await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                    await app.InvokeAsync("od.file.save", xamlPath);
+                    return matches(text = await File.ReadAllTextAsync(xamlPath));
+                }, TimeSpan.FromSeconds(30));
+            Assert.True(await SavedAsync(saved => saved.Contains("Template=\"{StaticResource ButtonTemplate1}\"")), text);
+            Assert.Contains("x:Key=\"ButtonTemplate1\"", text, StringComparison.Ordinal);
+            Assert.Contains("x:Name=\"border\"", text, StringComparison.Ordinal);
+            Assert.Contains("TargetName=\"border\"", text, StringComparison.Ordinal);
+
+            Assert.True((await app.InvokeAsync("od.wpf-designer.undo")).GetProperty("success").GetBoolean());
+            Assert.True(await SavedAsync(saved => !saved.Contains("ButtonTemplate1") && !saved.Contains("ControlTemplate")), text);
+            await app.InvokeAsync("od.close-active-view");
+        } finally { await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, original); }
+    }
+
     protected async Task EditExplicitToolBarAndStatusBarItemsThroughPropertiesPad()
     {
         var sample = Path.GetDirectoryName(SampleSolutionPath)!;
@@ -121,6 +160,9 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
 {
 	[Fact]
 	public Task PropertiesPad_ConvertsAValueToAResource() => ConvertAValueToAResourceThroughPropertiesPad();
+
+	[Fact]
+	public Task ContextMenu_CopiesTheTemplateOfAButton() => CopyTheTemplateOfAButtonThroughTheMenu();
 
 	[Fact]
 	public Task PropertiesPad_EditsExplicitToolBarAndStatusBarItems() => EditExplicitToolBarAndStatusBarItemsThroughPropertiesPad();

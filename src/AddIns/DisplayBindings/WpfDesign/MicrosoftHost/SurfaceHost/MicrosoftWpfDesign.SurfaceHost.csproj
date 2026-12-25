@@ -24,6 +24,7 @@
     <Compile Include="..\..\WpfDesign.SurfaceHost\WpfSurfaceHostService.cs" Link="WpfSurfaceHostService.cs" />
     <Compile Include="..\..\WpfDesign.SurfaceHost\DesignTimeDataContext.cs" Link="DesignTimeDataContext.cs" />
     <Compile Include="..\..\WpfDesign.SurfaceHost\SampleData.cs" Link="SampleData.cs" />
+    <Compile Include="..\..\WpfDesign.SurfaceHost\ThemeTemplates.cs" Link="ThemeTemplates.cs" />
     <Compile Include="..\..\WpfDesign.SurfaceHost\MultiDocumentWpfSurfaceHostService.cs" Link="MultiDocumentWpfSurfaceHostService.cs" />
     <Compile Include="..\..\WpfDesign.SurfaceHost\SurfaceTypeFinder.cs" Link="SurfaceTypeFinder.cs" />
     <Compile Include="..\..\WpfDesign.SurfaceHost\MinimalXamlTextPatcher.cs" Link="MinimalXamlTextPatcher.cs" />
@@ -45,5 +46,9 @@
     <!-- StreamJsonRpc pulls MessagePack transitively; reference it directly so NuGet unifies on the
          centrally pinned release instead of resolving the vulnerable 2.5.x (NU1902/NU1903). -->
     <PackageReference Include="MessagePack" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The source of WPF's Aero2 theme, copied unchanged from dotnet/wpf (MIT); .xml, so that it is not compiled as a page. -->
+    <EmbeddedResource Include="..\..\WpfDesign.SurfaceHost\SystemThemes\Aero2.NormalColor.xml" LogicalName="SystemThemes.Aero2.NormalColor.xml" />
   </ItemGroup>
 </Project>

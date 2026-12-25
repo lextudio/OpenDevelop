@@ -38,4 +38,8 @@
          centrally pinned release instead of resolving the vulnerable 2.5.x (NU1902/NU1903). -->
     <PackageReference Include="MessagePack" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- The source of WPF's Aero2 theme, copied unchanged from dotnet/wpf (MIT); .xml, so that it is not compiled as a page. -->
+    <EmbeddedResource Include="SystemThemes\Aero2.NormalColor.xml" LogicalName="SystemThemes.Aero2.NormalColor.xml" />
+  </ItemGroup>
 </Project>
