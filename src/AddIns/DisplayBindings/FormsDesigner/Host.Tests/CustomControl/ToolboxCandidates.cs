@@ -43,6 +43,7 @@ public class DirectProjectComponent : IComponent
 /// <summary>A project component with a converter-backed structured scalar property.</summary>
 public class DateTimeProjectComponent : Component
 {
+	[DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
 	public DateTime OccurredAt { get; set; }
 }
 

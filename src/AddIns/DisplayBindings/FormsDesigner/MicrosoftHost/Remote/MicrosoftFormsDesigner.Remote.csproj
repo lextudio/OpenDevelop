@@ -16,6 +16,7 @@
     <!-- Same single source file the original FormsDesigner.Remote project compiles; it lives in
          the FormsDesigner project tree, not in Remote/. -->
     <Compile Include="..\..\Project\Src\OutOfProcess\FormsDesignerHostClient.cs" Link="FormsDesignerHostClient.cs" />
+    <Compile Include="..\..\Project\Src\OutOfProcess\WinFormsProjectControlFinder.cs" Link="WinFormsProjectControlFinder.cs" />
     <PackageReference Include="StreamJsonRpc" />
     <ProjectReference Include="..\..\..\..\..\Main\Designer\Designer.Remote\Designer.Remote.csproj" />
   </ItemGroup>

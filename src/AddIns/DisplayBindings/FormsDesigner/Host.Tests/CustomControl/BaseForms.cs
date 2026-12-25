@@ -58,6 +58,7 @@ public class VisualBasicBaseForm : Form
 {
 	[AccessedThroughProperty("SaveButton")]
 	private Button? _SaveButton;
+	[DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
 	internal virtual Button SaveButton { get => _SaveButton!; set => _SaveButton = value; }
 
 	public VisualBasicBaseForm()
