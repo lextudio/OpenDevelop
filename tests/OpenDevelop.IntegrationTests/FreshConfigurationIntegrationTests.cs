@@ -12,6 +12,31 @@ namespace OpenDevelop.IntegrationTests;
 public sealed class FreshConfigurationIntegrationTests
 {
     [Fact]
+    public async Task ILSpySettings_StayInTheConfigurationDirectory()
+    {
+        using var work = new IsolatedWorkspace("od-ilspy-config");
+        string home = Directory.CreateDirectory(Path.Combine(work.Root, "home")).FullName;
+        // On macOS and Linux also the user's own folder is another one, so that a failure does not change real settings.
+        var ide = await IsolatedIde.StartAsync(work.Config, new Dictionary<string, string?> { ["CFFIXED_USER_HOME"] = home, ["XDG_CONFIG_HOME"] = home });
+        try
+        {
+            await ide.InvokeAsync("od.open-file", typeof(Assert).Assembly.Location);
+            await IsolatedWorkspace.WaitAsync(() => ide.InvokeAsync("od.project-browser.select", "ReadOnlyProject", null, true), s => s.GetProperty("success").GetBoolean());
+            var level = await ide.InvokeAsync("od.ilspy.api-visibility", "PublicOnly");
+            Assert.Equal("PublicOnly", level.GetProperty("level").GetString());
+            await ide.CloseAsync(); // which saves them
+        }
+        finally
+        {
+            ide.Dispose();
+        }
+        string settings = Path.Combine(work.Config, "ILSpy.xml");
+        Assert.True(File.Exists(settings), "No " + settings);
+        Assert.Contains("<ShowAPILevel>0<", await File.ReadAllTextAsync(settings, TestContext.Current.CancellationToken));
+        Assert.Empty(Directory.EnumerateFiles(home, "ILSpy.xml", SearchOption.AllDirectories));
+    }
+
+    [Fact]
     public async Task FreshConfiguration_TrustsCreatedSolution_HidesMinimap_KeepsTaskListTag()
     {
         var cancel = TestContext.Current.CancellationToken;
