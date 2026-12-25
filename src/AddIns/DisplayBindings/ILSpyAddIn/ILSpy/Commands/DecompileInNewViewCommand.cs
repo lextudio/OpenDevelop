@@ -87,6 +87,15 @@ namespace ICSharpCode.ILSpy.Commands
 
 			dockWorkspace.ActiveTabPage = dockWorkspace.AddTabPage();
 
+#if OPOPENDEVELOP
+			if (nodes.Length > 1)
+			{
+				// Tables have no text: in one document for all, nothing of them would be seen.
+				nodes = Array.FindAll(nodes, node => !ICSharpCode.ILSpyAddIn.IlSpyWorkspaceHost.ShowTable(node));
+				if (nodes.Length == 0)
+					return;
+			}
+#endif
 			if (assemblyTreeModel.SelectedItems.SequenceEqual(nodes))
 #if OPOPENDEVELOP
 				// OpenDevelop shows a selected node itself.

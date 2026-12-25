@@ -74,6 +74,39 @@ public sealed class DecompilerContentTests(OpenDevelopAppFixture app)
     }
 
     [Fact]
+    public async Task SeveralResources_ShowTheirTextInOneDocument()
+    {
+        var folder = Directory.CreateTempSubdirectory("od-content-").FullName;
+        string? name = null;
+        try
+        {
+            name = await OpenAsync(WriteAssembly(folder, "OdTexts", _ => { }, ("One.txt", "The first text"u8.ToArray()), ("Two.xml", "<second />"u8.ToArray()), ("Data.bin", [0, 1, 0xFF, 0xFE, 2])));
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(() => SelectAsync("ReadOnlyNode", "Resources", expand: true), TimeSpan.FromSeconds(60)), "No Resources node");
+            await app.InvokeAsync("od.project-browser.click", "ReadOnlyNode", "One.txt");
+            await app.InvokeAsync("od.project-browser.click", "ReadOnlyNode", "Two.xml", "Control");
+            await app.InvokeAsync("od.project-browser.click", "ReadOnlyNode", "Data.bin", "Control");
+            var menu = await app.InvokeAsync("od.project-browser.right-click", "ReadOnlyNode", "One.txt", "Decompile to new tab");
+            Assert.True(menu.GetProperty("success").GetBoolean(), menu.ToString());
+
+            // Each with its line of description; a binary one has nothing else.
+            string[] content = ["// One.txt (Embedded", "The first text", "// Two.xml = ", "<second />", "// Data.bin (Embedded"];
+            var shown = "";
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                shown = (await app.InvokeAsync("od.ilspy.status")).GetProperty("decompiledTextSnippet").GetString() ?? "";
+                return content.All(shown.Contains);
+            }, TimeSpan.FromSeconds(20)), shown);
+            Assert.DoesNotContain('\u0001', shown);
+        }
+        finally
+        {
+            if (name != null)
+                await app.InvokeAsync("od.assembly-project.close", name);
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task BamlOfAnOpenAssembly_IsShownAsXaml()
     {
         var folder = Directory.CreateTempSubdirectory("od-content-").FullName;

@@ -465,11 +465,25 @@ namespace ICSharpCode.ILSpyAddIn
 			// Without content the node wrote to the output view, which is on screen then.
 			if (page.Content != null) {
 				var documents = pageDocuments.GetOrCreateValue(page);
-				if (documents.NodeView?.WorkbenchWindow == null)
-					SD.Workbench.ShowView(documents.NodeView = new NodeViewContent());
+				bool isNew = documents.NodeView?.WorkbenchWindow == null;
+				if (isNew)
+					documents.NodeView = new NodeViewContent();
 				documents.NodeView.Show(page);
+				if (isNew) // with its title: a tab that is not in front any more does not take a later one
+					SD.Workbench.ShowView(documents.NodeView);
 				documents.NodeView.WorkbenchWindow?.SelectWindow();
 			}
+			return true;
+		}
+
+		/// <summary>Shows a node that is a table, such as a metadata header, in a tab page of its own. False for any other node.</summary>
+		internal static bool ShowTable(ICSharpCode.ILSpy.TreeNodes.ILSpyTreeNode node)
+		{
+			// Resources write to the output view, of which there is one.
+			if (node is ICSharpCode.ILSpy.TreeNodes.ResourceTreeNode or ICSharpCode.ILSpy.TreeNodes.ResourceEntryNode || !ShowNodeView(node))
+				return false;
+			var dockWorkspace = App.ExportProvider.GetExportedValue<ICSharpCode.ILSpy.Docking.DockWorkspace>();
+			dockWorkspace.ActiveTabPage = dockWorkspace.AddTabPage(); // for what comes next
 			return true;
 		}
 

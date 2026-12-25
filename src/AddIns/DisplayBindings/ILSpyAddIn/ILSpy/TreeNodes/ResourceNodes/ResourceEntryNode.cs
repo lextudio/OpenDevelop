@@ -40,7 +40,7 @@ namespace ICSharpCode.ILSpy.TreeNodes
 
 		public override object Icon => Images.Resource;
 
-		protected Stream OpenStream()
+		protected internal Stream OpenStream()
 		{
 			return openStream();
 		}

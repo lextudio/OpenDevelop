@@ -281,7 +281,7 @@ public sealed class ProjectSelectionTests(OpenDevelopAppFixture app)
     }
 
     [Fact]
-    public async Task SelectedNodesOfIlSpy_AreDecompiledIntoOneDocument()
+    public async Task SelectedTablesOfIlSpy_OpenInTabsOfTheirOwn()
     {
         await app.InvokeAsync("od.show-pad", "ICSharpCode.SharpDevelop.Services.ProjectBrowserPad");
         await app.InvokeAsync("od.open-file", typeof(Assert).Assembly.Location);
@@ -300,9 +300,11 @@ public sealed class ProjectSelectionTests(OpenDevelopAppFixture app)
             var menu = await app.InvokeAsync("od.project-browser.right-click", "ReadOnlyNode", "DOS Header", "Decompile to new tab");
             Assert.True(menu.GetProperty("success").GetBoolean(), menu.ToString());
             Assert.Equal(["DOS Header", "COFF Header"], Names(menu));
-            string shown = "";
-            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (shown = (await app.InvokeAsync("od.ilspy.status")).ToString()) is var text
-                && text.Contains("DOS Header") && text.Contains("COFF Header"), TimeSpan.FromSeconds(20)), shown);
+            // Each is a table, in a tab of its own.
+            string[] tabs = [];
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (tabs = [.. (await app.InvokeAsync("od.document-tabs.query")).GetProperty("tabs").EnumerateArray().Select(t => t.GetProperty("title").GetString()!)])
+                .Intersect(["DOS Header", "COFF Header"]).Count() == 2, TimeSpan.FromSeconds(20)), string.Join(", ", tabs));
+            Assert.Contains("Pointer to Symbol Table", (await app.GetUITreeAsync()).GetRawText());
 
             // With the assembly there is nothing that works on all.
             Assert.Equal(3, Names(await app.InvokeAsync("od.project-browser.click", "ReadOnlyProject", name, "Control")).Length);

@@ -250,9 +250,30 @@ namespace ICSharpCode.ILSpyAddIn
 					output.WriteLine();
 				options.CancellationToken.ThrowIfCancellationRequested();
 				nodes[i].Decompile(language, output, options);
+				if (nodes.Length > 1)
+					WriteTextOfResource(nodes[i], output);
 			}
 			return new DecompiledTypeResult(output.ToString(), output.MemberLocations,
 				new Dictionary<string, DecompiledMethodDebugInfo>(), output.References);
+		}
+
+		/// <summary>A resource describes itself in one line. Alone it shows its text in a view of its own, among other nodes it is written here.</summary>
+		static void WriteTextOfResource(ICSharpCode.ILSpy.TreeNodes.ILSpyTreeNode node, ReferenceTrackingTextOutput output)
+		{
+			using var stream = node switch {
+				ICSharpCode.ILSpy.TreeNodes.ResourceTreeNode { Resource: var resource } => resource.TryOpenStream(),
+				ICSharpCode.ILSpy.TreeNodes.ResourceEntryNode entry => entry.OpenStream(),
+				_ => null,
+			};
+			if (stream == null || stream.Length >= ICSharpCode.ILSpy.TextView.DecompilerTextView.DefaultOutputLengthLimit)
+				return;
+			stream.Position = 0;
+			if (ICSharpCode.ILSpy.GuessFileType.DetectFileType(stream) == ICSharpCode.ILSpy.FileType.Binary)
+				return;
+			stream.Position = 0;
+			using var reader = ICSharpCode.AvalonEdit.Utils.FileReader.OpenStream(stream, System.Text.Encoding.UTF8);
+			output.Write(reader.ReadToEnd());
+			output.WriteLine();
 		}
 
 		// Null when the assembly is not loaded in the hosted ILSpy list (no type system to hand the

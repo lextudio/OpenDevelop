@@ -353,7 +353,7 @@ one clicked last, which the current project, the Properties pad and every comman
 - `IProjectBrowserController.GetActions` says what works on all of the nodes, and `ProjectBrowserCommandBase.SeveralAction` links a
   command to it. The same command from a key or another menu then takes the whole selection too.
 - Several nodes of one add-in (`IReadOnlyNode`) get the menu it makes for all of them: ILSpy's own for its nodes, so that "Decompile to
-  new tab" puts them into one document.
+  new tab" puts them into one document. Tables, such as metadata headers, have no text and get a tab each; embedded files add their text.
 - What lies in a selected folder goes with the folder. Deleting asks one question with the number of items.
 
 ### Files changed outside the IDE
