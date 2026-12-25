@@ -32,7 +32,7 @@ Extensions in [opendevelop-addins](https://github.com/lextudio/opendevelop-addin
 
 | Extension | Upstream | Our fork, branch | Based on | Ahead / behind |
 |---|---|---|---|---|
-| Stride Game Studio | stride3d/stride | lextudio/stride `librewpf-port` | 2f6f79b4b, 2026-08-23, before 4.4 | 38 / 3109 |
+| Stride Game Studio | stride3d/stride | lextudio/stride `opendevelop-4.5` | 506175021, 2026-12-20, releases/4.5.12-beta | 2 / 0 |
 | Workflow Designer | UiPath/CoreWF `develop` | lextudio/CoreWF `develop` | bc3fc2f18, 2026-11-06 | 27 / 0 |
 | MAUI Designer | GMPrakhar/MAUI-Designer `main` | lextudio/MAUI-Designer `main` | 6264ea48c, 2026-09-20 | 23 / 32 |
 | Code Coverage | ademanuele/VSMac-CodeCoverage `master`, no commit since 2021 | lextudio/VSMac-CodeCoverage `master` | ff58134a7, 2021-08-03 | 0 / 0 |
@@ -73,17 +73,17 @@ patches) and AvalonDock (its two lines).
 ## Stride
 
 - Details: `StrideGameStudio/src/Stride.OpenDevelop.AddIn/stride-game-studio.md` in opendevelop-addins.
-- Next: releases/4.5.12-beta (2026-12-20). It splits the editor into parts without a UI toolkit (`Stride.Core.Assets.Editor`,
-  `Stride.Assets.Editor`, `Stride.Editor`) and views for WPF (`*.Wpf`) and Avalonia (`*.Avalonia`), so many files we patch have moved.
-- Of our 38 commits the ones below `sources/tools/Stride.OpenDevelop.AddIn` are obsolete: the add-in has a repository of its own.
-  What counts is about 20 files in `sources/editor` and `sources/presentation`.
+- On releases/4.5.12-beta since 2026-12-24, with two small commits of ours instead of 38: the IDE runs the restores and builds of a game,
+  and Stride's caches are in the user's folder instead of beside the program. 4.5 has its editor split into parts without a UI toolkit
+  (`Stride.Core.Assets.Editor`, `Stride.Assets.Editor`, `Stride.Editor`) and views for WPF and Avalonia. We take the parts and have a view
+  of our own. The branch before, `librewpf-port`, stays as it is.
 - Upstream recommends the WPF editor on Windows; the Avalonia one is what it ships for Linux and macOS. Both use the same
   view models, so following the shared parts serves us whichever one they keep.
 - Known limit of 4.5: a game made with 4.4 has no scene editor until it is upgraded.
 
 ## ILSpy
 
-- Upstream removed its WPF views on 2026-05-23 (`b72999543`), before 11.0, and has Avalonia only, so there is nothing to rebase. Our copy was
+- Upstream removed its WPF views on 2026-05-23 (`b72999543`), before 11.0, and has Avalonia only, so there is nothing to rebase. Our copy had been
   taken into the repository in `f3a7a412f0` from lextudio/ILSpy `dbc380d51`. That branch stands on 11.0 (`cdeae656f`), but its views are the
   WPF ones from before the removal, with two dialogs of 11.0 ported (Open from process, Set target framework).
 - **The views are not followed any more** (decided on 2026-12-24), only the engine packages. A new decompiler add-in of our own, which opens an
@@ -100,11 +100,10 @@ patches) and AvalonDock (its two lines).
 
 ## Next steps, by distance
 
-1. Stride to 4.5.12-beta: decided on 2026-12-24, in progress.
-2. AvalonDock: 93 commits behind, and upstream has released 5.1.0 since our base.
-3. ProGPU (45) and LibreWPF (117), which carries the changes of dotnet/wpf since July.
-4. LibreWinForms: level with its direct upstream, but 1028 commits behind dotnet/winforms.
-5. MAUI Designer (32), WinAppVSCE (45) and FsAutoComplete (8).
+1. AvalonDock: 93 commits behind, and upstream has released 5.1.0 since our base.
+2. ProGPU (45) and LibreWPF (117), which carries the changes of dotnet/wpf since July.
+3. LibreWinForms: level with its direct upstream, but 1028 commits behind dotnet/winforms.
+4. MAUI Designer (32), WinAppVSCE (45) and FsAutoComplete (8).
 
 ## Log
 
@@ -113,3 +112,4 @@ patches) and AvalonDock (its two lines).
 | 2026-12-24 | all | | First measurement; this note. |
 | 2026-12-24 | ILSpy, views | 2026-05-23 to 11.3 | The interface commits gone through and sorted; what concerns us is listed, nothing ported yet. |
 | 2026-12-24 | ILSpy, views | 11.3 | Three security fixes ported, then stopped: the views are not followed any more, only the engine. |
+| 2026-12-24 | Stride | before 4.4 to 4.5.12-beta | Two small commits instead of 38; the scene is drawn inside the document. Tried on macOS only. |
