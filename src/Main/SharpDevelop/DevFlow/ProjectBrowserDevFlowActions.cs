@@ -382,7 +382,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			});
 		}
 
-		[DevFlowAction("od.project-browser.right-click", Description = "Do what a right click on the row of the first node of a kind and name does: select it unless it is selected already, and build the menu. With an id, the add-in id of an entry, that entry is run")]
+		[DevFlowAction("od.project-browser.right-click", Description = "Do what a right click on the row of the first node of a kind and name does: select it unless it is selected already, and build the menu. With an id, the add-in id of an entry (its text on nodes that an add-in shows), that entry is run")]
 		public static async Task<string> RightClickNode(string kind, string name, string? id = null)
 		{
 			try {
@@ -396,15 +396,22 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				var menu = view.CreateMenuOfRow(node);
 				var selected = viewModel.SelectedNodes;
 				var several = ProjectBrowserViewModel.ToContext(selected);
+				bool ofAddIn = selected.All(n => n.Source != null);
 				var items = menu == null ? Array.Empty<object>()
+					: ofAddIn ? menu.Items
 					: selected.Count < 2 ? ContextMenuItems(node, node.ToContext())
 					: ICSharpCode.Core.Presentation.MenuService.CreateMenuItems(null, several, several.ContextMenuPath, "ContextMenu");
 				if (!string.IsNullOrEmpty(id)) {
 					var item = FindMenuItem(items, id);
-					if (item == null || item.Visibility != Visibility.Visible || item.Command?.CanExecute(item.CommandParameter) != true)
+					if (item == null || item.Visibility != Visibility.Visible || !(ofAddIn ? item.IsEnabled : item.Command?.CanExecute(item.CommandParameter) == true))
 						return JsonSerializer.Serialize(new { success = false, error = "No context-menu item '" + id + "' that can run." });
-					// A command may show a dialog: answer before it runs.
-					_ = Application.Current.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => item.Command.Execute(item.CommandParameter)));
+					// A command may show a dialog: answer before it runs. The menu of an add-in's node may listen to Click alone.
+					_ = Application.Current.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => {
+						if (ofAddIn)
+							item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent, item));
+						else
+							item.Command.Execute(item.CommandParameter);
+					}));
 				}
 				return JsonSerializer.Serialize(new { success = true, nodes = selected.Select(n => n.Name).ToArray(), items = Describe(items) });
 			} catch (Exception ex) {

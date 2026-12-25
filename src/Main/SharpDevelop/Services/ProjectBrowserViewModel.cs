@@ -353,6 +353,8 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     /// <summary>The menu of several nodes: only what works on all of them. Null when that is nothing.</summary>
     public ContextMenu CreateContextMenu(IReadOnlyList<ProjectBrowserNodeModel> nodes)
     {
+        if (nodes.All(node => node.Source != null))
+            return nodes[0].Source.CreateContextMenu(nodes.Select(node => node.Source).ToArray());
         var context = ToContext(nodes);
         return ICSharpCode.Core.Presentation.MenuService.CreateMenuItems(null, context, context.ContextMenuPath, "ContextMenu")
             .OfType<MenuItem>().Any(item => item.Visibility == Visibility.Visible)

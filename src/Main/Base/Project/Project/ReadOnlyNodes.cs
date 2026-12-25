@@ -25,6 +25,9 @@ namespace ICSharpCode.SharpDevelop.Project
 
 		/// <summary>A new menu for the node, or null when it has none.</summary>
 		ContextMenu? CreateContextMenu();
+
+		/// <summary>A new menu for several selected nodes, this one among them. Null when it has none; other providers' nodes can be among them.</summary>
+		ContextMenu? CreateContextMenu(IReadOnlyList<IReadOnlyNode> nodes) => null;
 	}
 
 	/// <summary>Gives the nodes directly below a <see cref="ReadOnlyProject"/>. They stand above its folders and files, in the order given.</summary>

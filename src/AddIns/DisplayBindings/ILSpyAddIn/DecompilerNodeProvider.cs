@@ -61,7 +61,10 @@ namespace ICSharpCode.ILSpyAddIn
 
 			public void Open() => IlSpyWorkspaceHost.ShowNode(node);
 
-			public ContextMenu? CreateContextMenu() => ContextMenuProvider.CreateMenu(Application.Current.MainWindow, IlSpyWorkspaceHost.AssemblyTreeModel, [node]);
+			public ContextMenu? CreateContextMenu() => CreateContextMenu([this]);
+
+			public ContextMenu? CreateContextMenu(IReadOnlyList<IReadOnlyNode> nodes) => nodes.All(node => node is Node)
+				? ContextMenuProvider.CreateMenu(Application.Current.MainWindow, IlSpyWorkspaceHost.AssemblyTreeModel, nodes.Select(other => ((Node)other).node).ToArray()) : null;
 		}
 	}
 }

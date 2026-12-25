@@ -280,6 +280,43 @@ public sealed class ProjectSelectionTests(OpenDevelopAppFixture app)
             => (await app.InvokeAsync("od.assembly-project.status")).GetProperty("assemblies").EnumerateArray().Select(a => a.GetProperty("name").GetString()!).ToArray();
     }
 
+    [Fact]
+    public async Task SelectedNodesOfIlSpy_AreDecompiledIntoOneDocument()
+    {
+        await app.InvokeAsync("od.show-pad", "ICSharpCode.SharpDevelop.Services.ProjectBrowserPad");
+        await app.InvokeAsync("od.open-file", typeof(Assert).Assembly.Location);
+        string name = "";
+        try
+        {
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                name = (await app.InvokeAsync("od.assembly-project.status")).GetProperty("assemblies").EnumerateArray().Select(a => a.GetProperty("name").GetString()!).FirstOrDefault() ?? "";
+                return name.Length > 0 && await ExpandAsync("ReadOnlyProject", name) && await ExpandAsync("ReadOnlyNode", "Metadata")
+                    && Names(await app.InvokeAsync("od.project-browser.click", "ReadOnlyNode", "DOS Header")).SequenceEqual(["DOS Header"]);
+            }, TimeSpan.FromSeconds(60)), "No DOS Header node below " + name);
+            Assert.Equal(["DOS Header", "COFF Header"], Names(await app.InvokeAsync("od.project-browser.click", "ReadOnlyNode", "COFF Header", "Control")));
+
+            // ILSpy's own menu for both. "Decompile" is for one node.
+            var menu = await app.InvokeAsync("od.project-browser.right-click", "ReadOnlyNode", "DOS Header", "Decompile to new tab");
+            Assert.True(menu.GetProperty("success").GetBoolean(), menu.ToString());
+            Assert.Equal(["DOS Header", "COFF Header"], Names(menu));
+            string shown = "";
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (shown = (await app.InvokeAsync("od.ilspy.status")).ToString()) is var text
+                && text.Contains("DOS Header") && text.Contains("COFF Header"), TimeSpan.FromSeconds(20)), shown);
+
+            // With the assembly there is nothing that works on all.
+            Assert.Equal(3, Names(await app.InvokeAsync("od.project-browser.click", "ReadOnlyProject", name, "Control")).Length);
+            Assert.Empty(Ids(await app.InvokeAsync("od.project-browser.right-click", "ReadOnlyProject", name)));
+        }
+        finally
+        {
+            await app.InvokeAsync("od.assembly-project.close", name);
+        }
+
+        async Task<bool> ExpandAsync(string kind, string node)
+            => (await app.InvokeAsync("od.project-browser.select", kind, node, true)).GetProperty("success").GetBoolean();
+    }
+
     async Task ClickAsync(string name, string modifiers, params string[] expected)
     {
         var selection = await app.InvokeAsync("od.project-browser.click", "File", name, modifiers);
