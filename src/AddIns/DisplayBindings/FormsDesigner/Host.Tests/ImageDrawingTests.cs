@@ -71,7 +71,12 @@ public sealed class ImageDrawingTests
 		frame.AssertImage("none", 0, 0, 40, 20);
 		frame.AssertImage("centered", 30, 20, 70, 40);
 		frame.AssertImage("zoomed", 0, 10, 80, 50);
+#if MICROSOFT_FORMS_DESIGNER_HOST
+		// The real button draws its border over the picture.
+		frame.AssertImage("stretched", 2, 2, 78, 38);
+#else
 		frame.AssertImage("stretched", 0, 0, 80, 40);
+#endif
 		Assert.InRange(frame.Area("tiled", true).Count, 1450, 1600);
 		Assert.InRange(frame.Area("tiled", false).Count, 1450, 1600);
 		AssertNear((180, 140, 200, 160), frame.Area(new System.Drawing.Rectangle(170, 130, 60, 40), true));
@@ -160,7 +165,8 @@ public sealed class ImageDrawingTests
 		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
 		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
 		static string Color(string name) => "BackColor = System.Drawing.Color." + name;
-		var inner = Control("Panel", "wide", 40, 20, 100, 60, Color("Red")).Replace("this.Controls.Add(this.wide)", "this.box.Controls.Add(this.wide)");
+		var inner = Control("Panel", "wide", 40, 20, 100, 60, Color("Red")).Replace("this.Controls.Add(this.wide)", "this.box.Controls.Add(this.wide)")
+			+ Control("Panel", "under", 30, 10, 30, 30, Color("Blue")).Replace("this.Controls.Add(this.under)", "this.box.Controls.Add(this.under)");
 		static string Page(string name, string color) => Component("TabPage", name) + $"        this.{name}.{Color(color)};\n        this.{name}.Location = new System.Drawing.Point(4, 24);\n        this.{name}.Size = new System.Drawing.Size(92, 72);\n        this.tabs.Controls.Add(this.{name});\n";
 		var frame = await OpenAsync(client,
 			// The first one stands in front.
@@ -173,6 +179,7 @@ public sealed class ImageDrawingTests
 		Assert.Equal(0, frame.Area(new System.Drawing.Rectangle(32, 22, 36, 26), false).Count);
 		Assert.Equal(0, frame.Area(new System.Drawing.Rectangle(231, 0, 100, 90), true).Count);
 		Assert.True(frame.Area(new System.Drawing.Rectangle(190, 30, 39, 39), true).Count > 1200);
+		Assert.Equal(0, frame.Area(new System.Drawing.Rectangle(192, 32, 36, 36), false).Count);
 		Assert.True(frame.Area("tabs", true).Count > 3000);
 		Assert.Equal(0, frame.Area("tabs", false).Count);
 		Assert.True(frame.Area("button", true).Count > 1800);

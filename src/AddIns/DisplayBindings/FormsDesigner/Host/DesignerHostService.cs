@@ -5131,6 +5131,32 @@ sealed partial class DesignerHostService : IDesignerChildService
 		return restore;
 	}
 
+	/// <summary>DrawToBitmap draws the children of a control from the front one to the back one, so of two that overlap the wrong
+	/// one is on top. Those are drawn once more here, in their real order.</summary>
+	/// <param name="graphics">The surface, with its origin at the client area of <paramref name="parent"/>.</param>
+	void RedrawOverlapping(Control parent, Graphics graphics)
+	{
+		// The front one is at index 0.
+		var children = parent.Controls.Cast<Control>().Reverse().Where(child => child.Width > 0 && child.Height > 0 && IsEffectivelyVisible(child)).ToArray();
+		foreach (var child in children) {
+			var state = graphics.Save();
+			graphics.SetClip(parent.ClientRectangle, System.Drawing.Drawing2D.CombineMode.Intersect);
+			graphics.TranslateTransform(child.Left, child.Top);
+			var place = new Rectangle(Point.Empty, child.Size);
+			graphics.SetClip(place, System.Drawing.Drawing2D.CombineMode.Intersect);
+			if (child.Region is { } region) graphics.SetClip(region, System.Drawing.Drawing2D.CombineMode.Intersect);
+			if (children.Any(other => other != child && other.Bounds.IntersectsWith(child.Bounds))) {
+				using var picture = new Bitmap(child.Width, child.Height);
+				child.DrawToBitmap(picture, place);
+				graphics.DrawImage(picture, place, place, GraphicsUnit.Pixel);
+			}
+			var client = child.PointToScreen(Point.Empty);
+			var window = parent.PointToScreen(child.Location);
+			graphics.TranslateTransform(client.X - window.X, client.Y - window.Y);
+			RedrawOverlapping(child, graphics);
+			graphics.Restore(state);
+		}
+	}
 
 	/// <summary>The size of the root's client area, which is what the surface shows: a Form's
 	/// window frame is drawn by the IDE (see <see cref="DescribeWindowChrome"/>), never rendered
@@ -5181,6 +5207,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 					graphics.DrawImage(whole, new Rectangle(Point.Empty, renderSize), new Rectangle(nonClient, renderSize), GraphicsUnit.Pixel);
 				} else
 					root.DrawToBitmap(bitmap, new Rectangle(Point.Empty, renderSize));
+				RedrawOverlapping(root, graphics);
 			} finally {
 				foreach (var (control, region) in hiddenContextMenus)
 					control.Region = region;
