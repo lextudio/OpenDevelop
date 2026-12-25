@@ -11622,6 +11622,69 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="Designer.Settings.NoneFits" xml:space="preserve">
     <value>В проекте нет параметра, тип которого совпадает с типом свойства этого компонента.</value>
   </data>
+  <data name="Designer.Format.Title" xml:space="preserve">
+    <value>Строка формата</value>
+  </data>
+  <data name="Designer.Format.None" xml:space="preserve">
+    <value>Без форматирования</value>
+  </data>
+  <data name="Designer.Format.Number" xml:space="preserve">
+    <value>Число</value>
+  </data>
+  <data name="Designer.Format.Currency" xml:space="preserve">
+    <value>Денежный</value>
+  </data>
+  <data name="Designer.Format.DateTime" xml:space="preserve">
+    <value>Дата и время</value>
+  </data>
+  <data name="Designer.Format.Scientific" xml:space="preserve">
+    <value>Экспоненциальный</value>
+  </data>
+  <data name="Designer.Format.Custom" xml:space="preserve">
+    <value>Другой</value>
+  </data>
+  <data name="Designer.Format.Decimals" xml:space="preserve">
+    <value>Знаков после запятой:</value>
+  </data>
+  <data name="Designer.Format.Type" xml:space="preserve">
+    <value>Тип:</value>
+  </data>
+  <data name="Designer.Format.CustomText" xml:space="preserve">
+    <value>Другой формат:</value>
+  </data>
+  <data name="Designer.Format.Sample" xml:space="preserve">
+    <value>Образец:</value>
+  </data>
+  <data name="Designer.Format.Invalid" xml:space="preserve">
+    <value>Недопустимо</value>
+  </data>
+  <data name="Designer.Mask.Title" xml:space="preserve">
+    <value>Маска ввода</value>
+  </data>
+  <data name="Designer.Mask.Digits" xml:space="preserve">
+    <value>Число (5 цифр)</value>
+  </data>
+  <data name="Designer.Mask.Phone" xml:space="preserve">
+    <value>Номер телефона</value>
+  </data>
+  <data name="Designer.Mask.Date" xml:space="preserve">
+    <value>Дата</value>
+  </data>
+  <data name="Designer.Mask.Time" xml:space="preserve">
+    <value>Время</value>
+  </data>
+  <data name="Designer.Mask.PostalCode" xml:space="preserve">
+    <value>Почтовый индекс</value>
+  </data>
+  <data name="Designer.Mask.Mask" xml:space="preserve">
+    <value>Маска:</value>
+  </data>
+  <data name="Designer.Mask.Try" xml:space="preserve">
+    <value>Проверка:</value>
+  </data>
+  <data name="Designer.Mask.Shown" xml:space="preserve">
+    <value>В поле отображается:</value>
+  </data>
   <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
     <value>Определение ресурса {0} не найдено.</value>
   </data>

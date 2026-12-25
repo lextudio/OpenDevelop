@@ -11636,6 +11636,69 @@ Drücken Sie Esc, um den Vorgang abzubrechen.</value>
   <data name="Designer.Settings.NoneFits" xml:space="preserve">
     <value>Keine Einstellung des Projekts hat den Typ einer Eigenschaft dieser Komponente.</value>
   </data>
+  <data name="Designer.Format.Title" xml:space="preserve">
+    <value>Formatzeichenfolge</value>
+  </data>
+  <data name="Designer.Format.None" xml:space="preserve">
+    <value>Keine Formatierung</value>
+  </data>
+  <data name="Designer.Format.Number" xml:space="preserve">
+    <value>Zahl</value>
+  </data>
+  <data name="Designer.Format.Currency" xml:space="preserve">
+    <value>Währung</value>
+  </data>
+  <data name="Designer.Format.DateTime" xml:space="preserve">
+    <value>Datum und Uhrzeit</value>
+  </data>
+  <data name="Designer.Format.Scientific" xml:space="preserve">
+    <value>Wissenschaftlich</value>
+  </data>
+  <data name="Designer.Format.Custom" xml:space="preserve">
+    <value>Benutzerdefiniert</value>
+  </data>
+  <data name="Designer.Format.Decimals" xml:space="preserve">
+    <value>Dezimalstellen:</value>
+  </data>
+  <data name="Designer.Format.Type" xml:space="preserve">
+    <value>Typ:</value>
+  </data>
+  <data name="Designer.Format.CustomText" xml:space="preserve">
+    <value>Benutzerdefiniertes Format:</value>
+  </data>
+  <data name="Designer.Format.Sample" xml:space="preserve">
+    <value>Beispiel:</value>
+  </data>
+  <data name="Designer.Format.Invalid" xml:space="preserve">
+    <value>Ungültig</value>
+  </data>
+  <data name="Designer.Mask.Title" xml:space="preserve">
+    <value>Eingabeformat</value>
+  </data>
+  <data name="Designer.Mask.Digits" xml:space="preserve">
+    <value>Zahl (5 Ziffern)</value>
+  </data>
+  <data name="Designer.Mask.Phone" xml:space="preserve">
+    <value>Telefonnummer</value>
+  </data>
+  <data name="Designer.Mask.Date" xml:space="preserve">
+    <value>Datum</value>
+  </data>
+  <data name="Designer.Mask.Time" xml:space="preserve">
+    <value>Uhrzeit</value>
+  </data>
+  <data name="Designer.Mask.PostalCode" xml:space="preserve">
+    <value>Postleitzahl</value>
+  </data>
+  <data name="Designer.Mask.Mask" xml:space="preserve">
+    <value>Eingabeformat:</value>
+  </data>
+  <data name="Designer.Mask.Try" xml:space="preserve">
+    <value>Ausprobieren:</value>
+  </data>
+  <data name="Designer.Mask.Shown" xml:space="preserve">
+    <value>Das Feld zeigt:</value>
+  </data>
   <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
     <value>Die Definition der Ressource {0} wurde nicht gefunden.</value>
   </data>

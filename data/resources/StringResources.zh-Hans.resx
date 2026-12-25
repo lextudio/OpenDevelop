@@ -11496,6 +11496,69 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="Designer.Settings.NoneFits" xml:space="preserve">
     <value>项目中没有与此组件的属性类型相同的设置。</value>
   </data>
+  <data name="Designer.Format.Title" xml:space="preserve">
+    <value>格式字符串</value>
+  </data>
+  <data name="Designer.Format.None" xml:space="preserve">
+    <value>无格式</value>
+  </data>
+  <data name="Designer.Format.Number" xml:space="preserve">
+    <value>数字</value>
+  </data>
+  <data name="Designer.Format.Currency" xml:space="preserve">
+    <value>货币</value>
+  </data>
+  <data name="Designer.Format.DateTime" xml:space="preserve">
+    <value>日期和时间</value>
+  </data>
+  <data name="Designer.Format.Scientific" xml:space="preserve">
+    <value>科学记数</value>
+  </data>
+  <data name="Designer.Format.Custom" xml:space="preserve">
+    <value>自定义</value>
+  </data>
+  <data name="Designer.Format.Decimals" xml:space="preserve">
+    <value>小数位数：</value>
+  </data>
+  <data name="Designer.Format.Type" xml:space="preserve">
+    <value>类型：</value>
+  </data>
+  <data name="Designer.Format.CustomText" xml:space="preserve">
+    <value>自定义格式：</value>
+  </data>
+  <data name="Designer.Format.Sample" xml:space="preserve">
+    <value>示例：</value>
+  </data>
+  <data name="Designer.Format.Invalid" xml:space="preserve">
+    <value>无效</value>
+  </data>
+  <data name="Designer.Mask.Title" xml:space="preserve">
+    <value>输入掩码</value>
+  </data>
+  <data name="Designer.Mask.Digits" xml:space="preserve">
+    <value>数字（5 位）</value>
+  </data>
+  <data name="Designer.Mask.Phone" xml:space="preserve">
+    <value>电话号码</value>
+  </data>
+  <data name="Designer.Mask.Date" xml:space="preserve">
+    <value>日期</value>
+  </data>
+  <data name="Designer.Mask.Time" xml:space="preserve">
+    <value>时间</value>
+  </data>
+  <data name="Designer.Mask.PostalCode" xml:space="preserve">
+    <value>邮政编码</value>
+  </data>
+  <data name="Designer.Mask.Mask" xml:space="preserve">
+    <value>掩码：</value>
+  </data>
+  <data name="Designer.Mask.Try" xml:space="preserve">
+    <value>试用：</value>
+  </data>
+  <data name="Designer.Mask.Shown" xml:space="preserve">
+    <value>框中显示：</value>
+  </data>
   <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
     <value>找不到资源 {0} 的定义。</value>
   </data>

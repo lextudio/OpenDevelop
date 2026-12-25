@@ -11626,6 +11626,69 @@ Az Esc megnyomásával megszakítja a műveletet.</value>
   <data name="Designer.Settings.NoneFits" xml:space="preserve">
     <value>A projekt egyik beállításának típusa sem egyezik az összetevő valamely tulajdonságáéval.</value>
   </data>
+  <data name="Designer.Format.Title" xml:space="preserve">
+    <value>Formátum-karakterlánc</value>
+  </data>
+  <data name="Designer.Format.None" xml:space="preserve">
+    <value>Nincs formázás</value>
+  </data>
+  <data name="Designer.Format.Number" xml:space="preserve">
+    <value>Szám</value>
+  </data>
+  <data name="Designer.Format.Currency" xml:space="preserve">
+    <value>Pénznem</value>
+  </data>
+  <data name="Designer.Format.DateTime" xml:space="preserve">
+    <value>Dátum és idő</value>
+  </data>
+  <data name="Designer.Format.Scientific" xml:space="preserve">
+    <value>Tudományos</value>
+  </data>
+  <data name="Designer.Format.Custom" xml:space="preserve">
+    <value>Egyéni</value>
+  </data>
+  <data name="Designer.Format.Decimals" xml:space="preserve">
+    <value>Tizedesjegyek:</value>
+  </data>
+  <data name="Designer.Format.Type" xml:space="preserve">
+    <value>Típus:</value>
+  </data>
+  <data name="Designer.Format.CustomText" xml:space="preserve">
+    <value>Egyéni formátum:</value>
+  </data>
+  <data name="Designer.Format.Sample" xml:space="preserve">
+    <value>Minta:</value>
+  </data>
+  <data name="Designer.Format.Invalid" xml:space="preserve">
+    <value>Érvénytelen</value>
+  </data>
+  <data name="Designer.Mask.Title" xml:space="preserve">
+    <value>Beviteli maszk</value>
+  </data>
+  <data name="Designer.Mask.Digits" xml:space="preserve">
+    <value>Szám (5 számjegy)</value>
+  </data>
+  <data name="Designer.Mask.Phone" xml:space="preserve">
+    <value>Telefonszám</value>
+  </data>
+  <data name="Designer.Mask.Date" xml:space="preserve">
+    <value>Dátum</value>
+  </data>
+  <data name="Designer.Mask.Time" xml:space="preserve">
+    <value>Idő</value>
+  </data>
+  <data name="Designer.Mask.PostalCode" xml:space="preserve">
+    <value>Irányítószám</value>
+  </data>
+  <data name="Designer.Mask.Mask" xml:space="preserve">
+    <value>Maszk:</value>
+  </data>
+  <data name="Designer.Mask.Try" xml:space="preserve">
+    <value>Próba:</value>
+  </data>
+  <data name="Designer.Mask.Shown" xml:space="preserve">
+    <value>A mező tartalma:</value>
+  </data>
   <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
     <value>A(z) {0} erőforrás definíciója nem található.</value>
   </data>

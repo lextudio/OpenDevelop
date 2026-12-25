@@ -11850,6 +11850,69 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
   <data name="Designer.Settings.NoneFits" xml:space="preserve">
     <value>Nicio setare a proiectului nu are tipul unei proprietăți a acestei componente.</value>
   </data>
+  <data name="Designer.Format.Title" xml:space="preserve">
+    <value>Șir de formatare</value>
+  </data>
+  <data name="Designer.Format.None" xml:space="preserve">
+    <value>Fără formatare</value>
+  </data>
+  <data name="Designer.Format.Number" xml:space="preserve">
+    <value>Număr</value>
+  </data>
+  <data name="Designer.Format.Currency" xml:space="preserve">
+    <value>Monedă</value>
+  </data>
+  <data name="Designer.Format.DateTime" xml:space="preserve">
+    <value>Data și ora</value>
+  </data>
+  <data name="Designer.Format.Scientific" xml:space="preserve">
+    <value>Științific</value>
+  </data>
+  <data name="Designer.Format.Custom" xml:space="preserve">
+    <value>Personalizat</value>
+  </data>
+  <data name="Designer.Format.Decimals" xml:space="preserve">
+    <value>Zecimale:</value>
+  </data>
+  <data name="Designer.Format.Type" xml:space="preserve">
+    <value>Tip:</value>
+  </data>
+  <data name="Designer.Format.CustomText" xml:space="preserve">
+    <value>Format personalizat:</value>
+  </data>
+  <data name="Designer.Format.Sample" xml:space="preserve">
+    <value>Exemplu:</value>
+  </data>
+  <data name="Designer.Format.Invalid" xml:space="preserve">
+    <value>Nevalid</value>
+  </data>
+  <data name="Designer.Mask.Title" xml:space="preserve">
+    <value>Mască de introducere</value>
+  </data>
+  <data name="Designer.Mask.Digits" xml:space="preserve">
+    <value>Număr (5 cifre)</value>
+  </data>
+  <data name="Designer.Mask.Phone" xml:space="preserve">
+    <value>Număr de telefon</value>
+  </data>
+  <data name="Designer.Mask.Date" xml:space="preserve">
+    <value>Dată</value>
+  </data>
+  <data name="Designer.Mask.Time" xml:space="preserve">
+    <value>Oră</value>
+  </data>
+  <data name="Designer.Mask.PostalCode" xml:space="preserve">
+    <value>Cod poștal</value>
+  </data>
+  <data name="Designer.Mask.Mask" xml:space="preserve">
+    <value>Mască:</value>
+  </data>
+  <data name="Designer.Mask.Try" xml:space="preserve">
+    <value>Încercați:</value>
+  </data>
+  <data name="Designer.Mask.Shown" xml:space="preserve">
+    <value>Caseta afișează:</value>
+  </data>
   <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
     <value>Definiția resursei {0} nu a fost găsită.</value>
   </data>

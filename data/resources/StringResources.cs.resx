@@ -11613,6 +11613,69 @@ Esc tuto operaci zrušíte.</value>
   <data name="Designer.Settings.NoneFits" xml:space="preserve">
     <value>Žádné nastavení projektu nemá typ některé vlastnosti této komponenty.</value>
   </data>
+  <data name="Designer.Format.Title" xml:space="preserve">
+    <value>Formátovací řetězec</value>
+  </data>
+  <data name="Designer.Format.None" xml:space="preserve">
+    <value>Bez formátování</value>
+  </data>
+  <data name="Designer.Format.Number" xml:space="preserve">
+    <value>Číslo</value>
+  </data>
+  <data name="Designer.Format.Currency" xml:space="preserve">
+    <value>Měna</value>
+  </data>
+  <data name="Designer.Format.DateTime" xml:space="preserve">
+    <value>Datum a čas</value>
+  </data>
+  <data name="Designer.Format.Scientific" xml:space="preserve">
+    <value>Vědecký</value>
+  </data>
+  <data name="Designer.Format.Custom" xml:space="preserve">
+    <value>Vlastní</value>
+  </data>
+  <data name="Designer.Format.Decimals" xml:space="preserve">
+    <value>Desetinná místa:</value>
+  </data>
+  <data name="Designer.Format.Type" xml:space="preserve">
+    <value>Typ:</value>
+  </data>
+  <data name="Designer.Format.CustomText" xml:space="preserve">
+    <value>Vlastní formát:</value>
+  </data>
+  <data name="Designer.Format.Sample" xml:space="preserve">
+    <value>Ukázka:</value>
+  </data>
+  <data name="Designer.Format.Invalid" xml:space="preserve">
+    <value>Neplatné</value>
+  </data>
+  <data name="Designer.Mask.Title" xml:space="preserve">
+    <value>Vstupní maska</value>
+  </data>
+  <data name="Designer.Mask.Digits" xml:space="preserve">
+    <value>Číslo (5 číslic)</value>
+  </data>
+  <data name="Designer.Mask.Phone" xml:space="preserve">
+    <value>Telefonní číslo</value>
+  </data>
+  <data name="Designer.Mask.Date" xml:space="preserve">
+    <value>Datum</value>
+  </data>
+  <data name="Designer.Mask.Time" xml:space="preserve">
+    <value>Čas</value>
+  </data>
+  <data name="Designer.Mask.PostalCode" xml:space="preserve">
+    <value>PSČ</value>
+  </data>
+  <data name="Designer.Mask.Mask" xml:space="preserve">
+    <value>Maska:</value>
+  </data>
+  <data name="Designer.Mask.Try" xml:space="preserve">
+    <value>Vyzkoušejte:</value>
+  </data>
+  <data name="Designer.Mask.Shown" xml:space="preserve">
+    <value>Pole zobrazí:</value>
+  </data>
   <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
     <value>Definice prostředku {0} nebyla nalezena.</value>
   </data>

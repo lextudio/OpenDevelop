@@ -164,6 +164,9 @@ a box for each property that a setting of the project fits by type.
 - A property that reads a setting is read-only in its row, which names the setting: the binding would overrule a typed value at run time.
   "(none)" takes the binding away, and the property is back at its default.
 - `FormsRowEditor` is the common part of such rows; `od.forms-designer.properties-pad.edit-in-dialog` clicks the button and fills in the real dialog.
+- `FormatString` of a list and `MaskedTextBox.Mask` have such a dialog too (`FormatAndMaskEditors`, `ValueFormats`), and their text can still be typed.
+  The dialog of a format also sets `FormattingEnabled`, without which the list ignores it. The format of a `DataBindings` row and of the cells of a
+  grid has none yet, and the masks are the same for every culture.
 - Limits: settings are not created here, several selected components cannot be bound at once, and a copied control takes the value of the
   setting with it but not the binding.
 

@@ -11627,6 +11627,69 @@ Bu işlemi iptal etmek için Esc'ye basın.</value>
   <data name="Designer.Settings.NoneFits" xml:space="preserve">
     <value>Projede bu bileşenin bir özelliğiyle aynı türde ayar yok.</value>
   </data>
+  <data name="Designer.Format.Title" xml:space="preserve">
+    <value>Biçim Dizesi</value>
+  </data>
+  <data name="Designer.Format.None" xml:space="preserve">
+    <value>Biçimlendirme yok</value>
+  </data>
+  <data name="Designer.Format.Number" xml:space="preserve">
+    <value>Sayı</value>
+  </data>
+  <data name="Designer.Format.Currency" xml:space="preserve">
+    <value>Para birimi</value>
+  </data>
+  <data name="Designer.Format.DateTime" xml:space="preserve">
+    <value>Tarih ve saat</value>
+  </data>
+  <data name="Designer.Format.Scientific" xml:space="preserve">
+    <value>Bilimsel</value>
+  </data>
+  <data name="Designer.Format.Custom" xml:space="preserve">
+    <value>Özel</value>
+  </data>
+  <data name="Designer.Format.Decimals" xml:space="preserve">
+    <value>Ondalık basamak:</value>
+  </data>
+  <data name="Designer.Format.Type" xml:space="preserve">
+    <value>Tür:</value>
+  </data>
+  <data name="Designer.Format.CustomText" xml:space="preserve">
+    <value>Özel biçim:</value>
+  </data>
+  <data name="Designer.Format.Sample" xml:space="preserve">
+    <value>Örnek:</value>
+  </data>
+  <data name="Designer.Format.Invalid" xml:space="preserve">
+    <value>Geçersiz</value>
+  </data>
+  <data name="Designer.Mask.Title" xml:space="preserve">
+    <value>Giriş Maskesi</value>
+  </data>
+  <data name="Designer.Mask.Digits" xml:space="preserve">
+    <value>Sayı (5 basamak)</value>
+  </data>
+  <data name="Designer.Mask.Phone" xml:space="preserve">
+    <value>Telefon numarası</value>
+  </data>
+  <data name="Designer.Mask.Date" xml:space="preserve">
+    <value>Tarih</value>
+  </data>
+  <data name="Designer.Mask.Time" xml:space="preserve">
+    <value>Saat</value>
+  </data>
+  <data name="Designer.Mask.PostalCode" xml:space="preserve">
+    <value>Posta kodu</value>
+  </data>
+  <data name="Designer.Mask.Mask" xml:space="preserve">
+    <value>Maske:</value>
+  </data>
+  <data name="Designer.Mask.Try" xml:space="preserve">
+    <value>Deneyin:</value>
+  </data>
+  <data name="Designer.Mask.Shown" xml:space="preserve">
+    <value>Kutuda görünen:</value>
+  </data>
   <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
     <value>{0} kaynağının tanımı bulunamadı.</value>
   </data>

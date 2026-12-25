@@ -12183,6 +12183,69 @@ Every translation is marked to be checked by you.</value>
   <data name="Designer.Settings.NoneFits" xml:space="preserve">
     <value>No setting of the project has the type of a property of this component.</value>
   </data>
+  <data name="Designer.Format.Title" xml:space="preserve">
+    <value>Format String</value>
+  </data>
+  <data name="Designer.Format.None" xml:space="preserve">
+    <value>No formatting</value>
+  </data>
+  <data name="Designer.Format.Number" xml:space="preserve">
+    <value>Number</value>
+  </data>
+  <data name="Designer.Format.Currency" xml:space="preserve">
+    <value>Currency</value>
+  </data>
+  <data name="Designer.Format.DateTime" xml:space="preserve">
+    <value>Date and time</value>
+  </data>
+  <data name="Designer.Format.Scientific" xml:space="preserve">
+    <value>Scientific</value>
+  </data>
+  <data name="Designer.Format.Custom" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="Designer.Format.Decimals" xml:space="preserve">
+    <value>Decimal places:</value>
+  </data>
+  <data name="Designer.Format.Type" xml:space="preserve">
+    <value>Type:</value>
+  </data>
+  <data name="Designer.Format.CustomText" xml:space="preserve">
+    <value>Custom format:</value>
+  </data>
+  <data name="Designer.Format.Sample" xml:space="preserve">
+    <value>Sample:</value>
+  </data>
+  <data name="Designer.Format.Invalid" xml:space="preserve">
+    <value>Not valid</value>
+  </data>
+  <data name="Designer.Mask.Title" xml:space="preserve">
+    <value>Input Mask</value>
+  </data>
+  <data name="Designer.Mask.Digits" xml:space="preserve">
+    <value>Number (5 digits)</value>
+  </data>
+  <data name="Designer.Mask.Phone" xml:space="preserve">
+    <value>Phone number</value>
+  </data>
+  <data name="Designer.Mask.Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Designer.Mask.Time" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="Designer.Mask.PostalCode" xml:space="preserve">
+    <value>Postal code</value>
+  </data>
+  <data name="Designer.Mask.Mask" xml:space="preserve">
+    <value>Mask:</value>
+  </data>
+  <data name="Designer.Mask.Try" xml:space="preserve">
+    <value>Try it:</value>
+  </data>
+  <data name="Designer.Mask.Shown" xml:space="preserve">
+    <value>The box shows:</value>
+  </data>
   <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
     <value>The definition of the resource {0} was not found.</value>
   </data>

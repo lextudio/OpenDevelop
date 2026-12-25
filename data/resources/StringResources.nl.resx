@@ -11625,6 +11625,69 @@ Druk op Esc om deze bewerking te annuleren.</value>
   <data name="Designer.Settings.NoneFits" xml:space="preserve">
     <value>Geen enkele instelling van het project heeft het type van een eigenschap van dit onderdeel.</value>
   </data>
+  <data name="Designer.Format.Title" xml:space="preserve">
+    <value>Notatietekenreeks</value>
+  </data>
+  <data name="Designer.Format.None" xml:space="preserve">
+    <value>Geen opmaak</value>
+  </data>
+  <data name="Designer.Format.Number" xml:space="preserve">
+    <value>Getal</value>
+  </data>
+  <data name="Designer.Format.Currency" xml:space="preserve">
+    <value>Valuta</value>
+  </data>
+  <data name="Designer.Format.DateTime" xml:space="preserve">
+    <value>Datum en tijd</value>
+  </data>
+  <data name="Designer.Format.Scientific" xml:space="preserve">
+    <value>Wetenschappelijk</value>
+  </data>
+  <data name="Designer.Format.Custom" xml:space="preserve">
+    <value>Aangepast</value>
+  </data>
+  <data name="Designer.Format.Decimals" xml:space="preserve">
+    <value>Decimalen:</value>
+  </data>
+  <data name="Designer.Format.Type" xml:space="preserve">
+    <value>Type:</value>
+  </data>
+  <data name="Designer.Format.CustomText" xml:space="preserve">
+    <value>Aangepaste notatie:</value>
+  </data>
+  <data name="Designer.Format.Sample" xml:space="preserve">
+    <value>Voorbeeld:</value>
+  </data>
+  <data name="Designer.Format.Invalid" xml:space="preserve">
+    <value>Ongeldig</value>
+  </data>
+  <data name="Designer.Mask.Title" xml:space="preserve">
+    <value>Invoermasker</value>
+  </data>
+  <data name="Designer.Mask.Digits" xml:space="preserve">
+    <value>Getal (5 cijfers)</value>
+  </data>
+  <data name="Designer.Mask.Phone" xml:space="preserve">
+    <value>Telefoonnummer</value>
+  </data>
+  <data name="Designer.Mask.Date" xml:space="preserve">
+    <value>Datum</value>
+  </data>
+  <data name="Designer.Mask.Time" xml:space="preserve">
+    <value>Tijd</value>
+  </data>
+  <data name="Designer.Mask.PostalCode" xml:space="preserve">
+    <value>Postcode</value>
+  </data>
+  <data name="Designer.Mask.Mask" xml:space="preserve">
+    <value>Masker:</value>
+  </data>
+  <data name="Designer.Mask.Try" xml:space="preserve">
+    <value>Uitproberen:</value>
+  </data>
+  <data name="Designer.Mask.Shown" xml:space="preserve">
+    <value>Het vak toont:</value>
+  </data>
   <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
     <value>De definitie van de resource {0} is niet gevonden.</value>
   </data>

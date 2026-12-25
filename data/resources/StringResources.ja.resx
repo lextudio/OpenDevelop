@@ -11632,6 +11632,69 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="Designer.Settings.NoneFits" xml:space="preserve">
     <value>このコンポーネントのプロパティと同じ型の設定がプロジェクトにありません。</value>
   </data>
+  <data name="Designer.Format.Title" xml:space="preserve">
+    <value>書式指定文字列</value>
+  </data>
+  <data name="Designer.Format.None" xml:space="preserve">
+    <value>書式なし</value>
+  </data>
+  <data name="Designer.Format.Number" xml:space="preserve">
+    <value>数値</value>
+  </data>
+  <data name="Designer.Format.Currency" xml:space="preserve">
+    <value>通貨</value>
+  </data>
+  <data name="Designer.Format.DateTime" xml:space="preserve">
+    <value>日付と時刻</value>
+  </data>
+  <data name="Designer.Format.Scientific" xml:space="preserve">
+    <value>指数</value>
+  </data>
+  <data name="Designer.Format.Custom" xml:space="preserve">
+    <value>カスタム</value>
+  </data>
+  <data name="Designer.Format.Decimals" xml:space="preserve">
+    <value>小数点以下の桁数:</value>
+  </data>
+  <data name="Designer.Format.Type" xml:space="preserve">
+    <value>種類:</value>
+  </data>
+  <data name="Designer.Format.CustomText" xml:space="preserve">
+    <value>カスタム書式:</value>
+  </data>
+  <data name="Designer.Format.Sample" xml:space="preserve">
+    <value>サンプル:</value>
+  </data>
+  <data name="Designer.Format.Invalid" xml:space="preserve">
+    <value>無効です</value>
+  </data>
+  <data name="Designer.Mask.Title" xml:space="preserve">
+    <value>定型入力</value>
+  </data>
+  <data name="Designer.Mask.Digits" xml:space="preserve">
+    <value>数値 (5 桁)</value>
+  </data>
+  <data name="Designer.Mask.Phone" xml:space="preserve">
+    <value>電話番号</value>
+  </data>
+  <data name="Designer.Mask.Date" xml:space="preserve">
+    <value>日付</value>
+  </data>
+  <data name="Designer.Mask.Time" xml:space="preserve">
+    <value>時刻</value>
+  </data>
+  <data name="Designer.Mask.PostalCode" xml:space="preserve">
+    <value>郵便番号</value>
+  </data>
+  <data name="Designer.Mask.Mask" xml:space="preserve">
+    <value>マスク:</value>
+  </data>
+  <data name="Designer.Mask.Try" xml:space="preserve">
+    <value>試してみる:</value>
+  </data>
+  <data name="Designer.Mask.Shown" xml:space="preserve">
+    <value>ボックスの表示:</value>
+  </data>
   <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
     <value>リソース {0} の定義が見つかりませんでした。</value>
   </data>

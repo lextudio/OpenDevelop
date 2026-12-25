@@ -2693,6 +2693,8 @@ namespace ICSharpCode.FormsDesigner
 				// Read-only to generic editing; the "…" editor commits the whole list.
 				if (property.EditorKind == SettingsEditorKind)
 					attributes.Add(new EditorAttribute(typeof(SettingsBindingEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
+				else if (FormatEditorFor(property) is { } formatEditor)
+					attributes.Add(new EditorAttribute(formatEditor, typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
 				else if (String.Equals(property.EditorKind, "ItemsCollection", StringComparison.Ordinal))
 					attributes.Add(new EditorAttribute(typeof(FormsItemsCollectionEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
 				else if (String.Equals(property.EditorKind, "RichText", StringComparison.Ordinal))

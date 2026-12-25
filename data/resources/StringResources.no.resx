@@ -11621,6 +11621,69 @@ Trykk Esc for å avbryte denne operasjonen.</value>
   <data name="Designer.Settings.NoneFits" xml:space="preserve">
     <value>Ingen innstilling i prosjektet har samme type som en egenskap for denne komponenten.</value>
   </data>
+  <data name="Designer.Format.Title" xml:space="preserve">
+    <value>Formatstreng</value>
+  </data>
+  <data name="Designer.Format.None" xml:space="preserve">
+    <value>Ingen formatering</value>
+  </data>
+  <data name="Designer.Format.Number" xml:space="preserve">
+    <value>Tall</value>
+  </data>
+  <data name="Designer.Format.Currency" xml:space="preserve">
+    <value>Valuta</value>
+  </data>
+  <data name="Designer.Format.DateTime" xml:space="preserve">
+    <value>Dato og klokkeslett</value>
+  </data>
+  <data name="Designer.Format.Scientific" xml:space="preserve">
+    <value>Vitenskapelig</value>
+  </data>
+  <data name="Designer.Format.Custom" xml:space="preserve">
+    <value>Egendefinert</value>
+  </data>
+  <data name="Designer.Format.Decimals" xml:space="preserve">
+    <value>Desimaler:</value>
+  </data>
+  <data name="Designer.Format.Type" xml:space="preserve">
+    <value>Type:</value>
+  </data>
+  <data name="Designer.Format.CustomText" xml:space="preserve">
+    <value>Egendefinert format:</value>
+  </data>
+  <data name="Designer.Format.Sample" xml:space="preserve">
+    <value>Eksempel:</value>
+  </data>
+  <data name="Designer.Format.Invalid" xml:space="preserve">
+    <value>Ugyldig</value>
+  </data>
+  <data name="Designer.Mask.Title" xml:space="preserve">
+    <value>Inndatamaske</value>
+  </data>
+  <data name="Designer.Mask.Digits" xml:space="preserve">
+    <value>Tall (5 sifre)</value>
+  </data>
+  <data name="Designer.Mask.Phone" xml:space="preserve">
+    <value>Telefonnummer</value>
+  </data>
+  <data name="Designer.Mask.Date" xml:space="preserve">
+    <value>Dato</value>
+  </data>
+  <data name="Designer.Mask.Time" xml:space="preserve">
+    <value>Klokkeslett</value>
+  </data>
+  <data name="Designer.Mask.PostalCode" xml:space="preserve">
+    <value>Postnummer</value>
+  </data>
+  <data name="Designer.Mask.Mask" xml:space="preserve">
+    <value>Maske:</value>
+  </data>
+  <data name="Designer.Mask.Try" xml:space="preserve">
+    <value>Prøv den:</value>
+  </data>
+  <data name="Designer.Mask.Shown" xml:space="preserve">
+    <value>Boksen viser:</value>
+  </data>
   <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
     <value>Fant ikke definisjonen av ressursen {0}.</value>
   </data>

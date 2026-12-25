@@ -766,7 +766,7 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 					string.Join(", ", editor.Styles.Where(style => style.IsChecked == true).Select(style => style.Tag)));
 			});
 
-		[DevFlowAction("od.forms-designer.properties-pad.edit-in-dialog", Description = "Click a row's real \"\u2026\" button (ApplicationSettings) and fill in its dialog as OK would accept it, without showing it: ';'-separated <automation id>=<text> of a box or a list; an empty text is the first entry. Without a script it cancels and only reports the row")]
+		[DevFlowAction("od.forms-designer.properties-pad.edit-in-dialog", Description = "Click a row's real \"\u2026\" button (ApplicationSettings, FormatString, Mask) and fill in its dialog as OK would accept it, without showing it: ';'-separated <automation id>=<text> of a box or a list; an empty text is the first entry. Without a script it cancels and only reports the row")]
 		public static System.Threading.Tasks.Task<string> EditInDialogThroughPropertiesPad(string propertyName, string script = null)
 			=> WithRowEditorAsync<DockPanel>(propertyName, async (panel, viewContent) => {
 				if (panel.Children.OfType<Button>().FirstOrDefault(candidate => candidate.Name == FormsRowEditor.ButtonName) is not { } button)

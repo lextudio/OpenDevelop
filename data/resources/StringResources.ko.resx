@@ -11625,6 +11625,69 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="Designer.Settings.NoneFits" xml:space="preserve">
     <value>프로젝트에 이 구성 요소의 속성과 형식이 같은 설정이 없습니다.</value>
   </data>
+  <data name="Designer.Format.Title" xml:space="preserve">
+    <value>형식 문자열</value>
+  </data>
+  <data name="Designer.Format.None" xml:space="preserve">
+    <value>서식 없음</value>
+  </data>
+  <data name="Designer.Format.Number" xml:space="preserve">
+    <value>숫자</value>
+  </data>
+  <data name="Designer.Format.Currency" xml:space="preserve">
+    <value>통화</value>
+  </data>
+  <data name="Designer.Format.DateTime" xml:space="preserve">
+    <value>날짜 및 시간</value>
+  </data>
+  <data name="Designer.Format.Scientific" xml:space="preserve">
+    <value>지수</value>
+  </data>
+  <data name="Designer.Format.Custom" xml:space="preserve">
+    <value>사용자 지정</value>
+  </data>
+  <data name="Designer.Format.Decimals" xml:space="preserve">
+    <value>소수 자릿수:</value>
+  </data>
+  <data name="Designer.Format.Type" xml:space="preserve">
+    <value>종류:</value>
+  </data>
+  <data name="Designer.Format.CustomText" xml:space="preserve">
+    <value>사용자 지정 형식:</value>
+  </data>
+  <data name="Designer.Format.Sample" xml:space="preserve">
+    <value>샘플:</value>
+  </data>
+  <data name="Designer.Format.Invalid" xml:space="preserve">
+    <value>잘못됨</value>
+  </data>
+  <data name="Designer.Mask.Title" xml:space="preserve">
+    <value>입력 마스크</value>
+  </data>
+  <data name="Designer.Mask.Digits" xml:space="preserve">
+    <value>숫자(5자리)</value>
+  </data>
+  <data name="Designer.Mask.Phone" xml:space="preserve">
+    <value>전화 번호</value>
+  </data>
+  <data name="Designer.Mask.Date" xml:space="preserve">
+    <value>날짜</value>
+  </data>
+  <data name="Designer.Mask.Time" xml:space="preserve">
+    <value>시간</value>
+  </data>
+  <data name="Designer.Mask.PostalCode" xml:space="preserve">
+    <value>우편 번호</value>
+  </data>
+  <data name="Designer.Mask.Mask" xml:space="preserve">
+    <value>마스크:</value>
+  </data>
+  <data name="Designer.Mask.Try" xml:space="preserve">
+    <value>사용해 보기:</value>
+  </data>
+  <data name="Designer.Mask.Shown" xml:space="preserve">
+    <value>상자에 표시되는 내용:</value>
+  </data>
   <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
     <value>리소스 {0}의 정의를 찾을 수 없습니다.</value>
   </data>

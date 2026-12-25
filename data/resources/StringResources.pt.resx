@@ -11622,6 +11622,69 @@ Prima Esc para cancelar esta operação.</value>
   <data name="Designer.Settings.NoneFits" xml:space="preserve">
     <value>Nenhuma definição do projeto tem o tipo de uma propriedade deste componente.</value>
   </data>
+  <data name="Designer.Format.Title" xml:space="preserve">
+    <value>Cadeia de formato</value>
+  </data>
+  <data name="Designer.Format.None" xml:space="preserve">
+    <value>Sem formatação</value>
+  </data>
+  <data name="Designer.Format.Number" xml:space="preserve">
+    <value>Número</value>
+  </data>
+  <data name="Designer.Format.Currency" xml:space="preserve">
+    <value>Moeda</value>
+  </data>
+  <data name="Designer.Format.DateTime" xml:space="preserve">
+    <value>Data e hora</value>
+  </data>
+  <data name="Designer.Format.Scientific" xml:space="preserve">
+    <value>Científico</value>
+  </data>
+  <data name="Designer.Format.Custom" xml:space="preserve">
+    <value>Personalizado</value>
+  </data>
+  <data name="Designer.Format.Decimals" xml:space="preserve">
+    <value>Casas decimais:</value>
+  </data>
+  <data name="Designer.Format.Type" xml:space="preserve">
+    <value>Tipo:</value>
+  </data>
+  <data name="Designer.Format.CustomText" xml:space="preserve">
+    <value>Formato personalizado:</value>
+  </data>
+  <data name="Designer.Format.Sample" xml:space="preserve">
+    <value>Exemplo:</value>
+  </data>
+  <data name="Designer.Format.Invalid" xml:space="preserve">
+    <value>Inválido</value>
+  </data>
+  <data name="Designer.Mask.Title" xml:space="preserve">
+    <value>Máscara de introdução</value>
+  </data>
+  <data name="Designer.Mask.Digits" xml:space="preserve">
+    <value>Número (5 dígitos)</value>
+  </data>
+  <data name="Designer.Mask.Phone" xml:space="preserve">
+    <value>Número de telefone</value>
+  </data>
+  <data name="Designer.Mask.Date" xml:space="preserve">
+    <value>Data</value>
+  </data>
+  <data name="Designer.Mask.Time" xml:space="preserve">
+    <value>Hora</value>
+  </data>
+  <data name="Designer.Mask.PostalCode" xml:space="preserve">
+    <value>Código postal</value>
+  </data>
+  <data name="Designer.Mask.Mask" xml:space="preserve">
+    <value>Máscara:</value>
+  </data>
+  <data name="Designer.Mask.Try" xml:space="preserve">
+    <value>Experimente:</value>
+  </data>
+  <data name="Designer.Mask.Shown" xml:space="preserve">
+    <value>A caixa mostra:</value>
+  </data>
   <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
     <value>A definição do recurso {0} não foi encontrada.</value>
   </data>

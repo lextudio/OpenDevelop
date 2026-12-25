@@ -248,28 +248,40 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 
 	[Fact]
 	[Trait(RuntimeCell.TraitName, RuntimeCell.LibreWinForms)]
-	public Task PropertiesPad_BindsAPropertyToASetting_LibreWinForms() => BindToSettingAsync(RuntimeCell.LibreWinForms);
+	public Task PropertiesPad_BindsToASetting_AndChoosesAFormatAndAMask_LibreWinForms() => BindToSettingAsync(RuntimeCell.LibreWinForms);
 
 	[Fact(Skip = "The Microsoft designer backends are Windows-only; see AddInTests.MicrosoftDesignerBackendsAvailable.", SkipUnless = nameof(AddInTests.MicrosoftDesignerBackendsAvailable), SkipType = typeof(AddInTests))]
 	[Trait("DesignerBackend", "Microsoft")]
 	[Trait(RuntimeCell.TraitName, RuntimeCell.MicrosoftWinForms)]
-	public Task PropertiesPad_BindsAPropertyToASetting_MicrosoftWinForms() => BindToSettingAsync(RuntimeCell.MicrosoftWinForms);
+	public Task PropertiesPad_BindsToASetting_AndChoosesAFormatAndAMask_MicrosoftWinForms() => BindToSettingAsync(RuntimeCell.MicrosoftWinForms);
 
 	/// <summary>A text bound to a setting in the dialog of (ApplicationSettings): shown on the form, read-only in its row, kept when the
-	/// control is moved, and undone.</summary>
+	/// control is moved, and undone. Then the dialogs of a FormatString and a Mask.</summary>
 	async Task BindToSettingAsync(string cell)
 	{
 		var directory = await OpenFixture(cell, """
 			namespace WinFormsSample {
 			partial class Form1 {
 			    private System.Windows.Forms.TextBox box;
+			    private System.Windows.Forms.ComboBox prices;
+			    private System.Windows.Forms.MaskedTextBox day;
 			    private void InitializeComponent() {
 			        this.box = new System.Windows.Forms.TextBox();
 			        this.box.Location = new System.Drawing.Point(20, 20);
 			        this.box.Name = "box";
 			        this.box.Size = new System.Drawing.Size(90, 23);
 			        this.box.Text = "typed";
+			        this.prices = new System.Windows.Forms.ComboBox();
+			        this.prices.Location = new System.Drawing.Point(20, 90);
+			        this.prices.Name = "prices";
+			        this.prices.Size = new System.Drawing.Size(90, 23);
+			        this.day = new System.Windows.Forms.MaskedTextBox();
+			        this.day.Location = new System.Drawing.Point(20, 130);
+			        this.day.Name = "day";
+			        this.day.Size = new System.Drawing.Size(90, 23);
 			        this.Controls.Add(this.box);
+			        this.Controls.Add(this.prices);
+			        this.Controls.Add(this.day);
 			        this.ClientSize = new System.Drawing.Size(420, 260);
 			        this.Name = "Form1";
 			    }
@@ -347,6 +359,22 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 			shown = await app.InvokeAsync(dialog, row);
 			return shown.GetProperty("success").GetBoolean() && shown.GetProperty("shownText").GetString() == "typed";
 		}, TimeSpan.FromSeconds(45)), shown.ToString());
+
+		// The rows with a text and a dialog. A format needs FormattingEnabled, which comes and goes with it in one step.
+		foreach (var (component, property, script, value) in new[] { ("prices", "FormatString", "kind=Number;decimals=1", "N1"), ("day", "Mask", "mask=00/00/0000;try=12", "00/00/0000") }) {
+			await app.InvokeAsync("od.forms-designer.select", component);
+			var edited = await app.InvokeAsync(dialog, property, script);
+			Assert.True(edited.GetProperty("success").GetBoolean() && edited.GetProperty("changed").GetBoolean(), edited.ToString());
+			source = await SavedAsync();
+			Assert.Contains($"{component}.{property} = \"{value}\";", source);
+			Assert.Equal(property == "FormatString", source.Contains("prices.FormattingEnabled = true;"));
+			Assert.True((await app.InvokeFormsHistoryAsync("od.forms-designer.undo")).GetProperty("success").GetBoolean());
+			source = await SavedAsync();
+			Assert.DoesNotContain($".{property} =", source);
+			Assert.DoesNotContain("FormattingEnabled", source);
+			Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+				(await app.InvokeAsync("od.forms-designer.status")).GetProperty("designerLoaded").GetBoolean(), TimeSpan.FromSeconds(45)));
+		}
 		await app.InvokeAsync("od.close-active-view");
 	}
 
