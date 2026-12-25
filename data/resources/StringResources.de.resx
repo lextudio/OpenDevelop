@@ -10547,6 +10547,9 @@ Drücken Sie Esc, um den Vorgang abzubrechen.</value>
   <data name="WpfWorkbench.AdminToolTip" xml:space="preserve">
     <value>OpenDevelop wird als Administrator ausgeführt.</value>
   </data>
+  <data name="ILSpy.OpenFromProcess" xml:space="preserve">
+    <value>Aus laufendem Prozess öffnen...</value>
+  </data>
   <data name="ILSpy.OpenFromProcess.Title" xml:space="preserve">
     <value>Aus laufendem Prozess öffnen</value>
   </data>

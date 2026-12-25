@@ -10532,6 +10532,9 @@ Trykk Esc for å avbryte denne operasjonen.</value>
   <data name="WpfWorkbench.AdminToolTip" xml:space="preserve">
     <value>OpenDevelop kjører som administrator.</value>
   </data>
+  <data name="ILSpy.OpenFromProcess" xml:space="preserve">
+    <value>Åpne fra kjørende prosess...</value>
+  </data>
   <data name="ILSpy.OpenFromProcess.Title" xml:space="preserve">
     <value>Åpne fra kjørende prosess</value>
   </data>

@@ -10540,6 +10540,9 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   <data name="WpfWorkbench.AdminToolTip" xml:space="preserve">
     <value>OpenDevelop se está ejecutando como administrador.</value>
   </data>
+  <data name="ILSpy.OpenFromProcess" xml:space="preserve">
+    <value>Abrir desde un proceso en ejecución...</value>
+  </data>
   <data name="ILSpy.OpenFromProcess.Title" xml:space="preserve">
     <value>Abrir desde un proceso en ejecución</value>
   </data>

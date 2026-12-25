@@ -10546,6 +10546,9 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="WpfWorkbench.AdminToolTip" xml:space="preserve">
     <value>OpenDevelop è in esecuzione come amministratore.</value>
   </data>
+  <data name="ILSpy.OpenFromProcess" xml:space="preserve">
+    <value>Apri da processo in esecuzione...</value>
+  </data>
   <data name="ILSpy.OpenFromProcess.Title" xml:space="preserve">
     <value>Apri da processo in esecuzione</value>
   </data>

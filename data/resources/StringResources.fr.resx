@@ -10523,6 +10523,9 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
   <data name="WpfWorkbench.AdminToolTip" xml:space="preserve">
     <value>OpenDevelop s'exécute en tant qu'administrateur.</value>
   </data>
+  <data name="ILSpy.OpenFromProcess" xml:space="preserve">
+    <value>Ouvrir depuis un processus en cours d’exécution...</value>
+  </data>
   <data name="ILSpy.OpenFromProcess.Title" xml:space="preserve">
     <value>Ouvrir depuis un processus en cours d'exécution</value>
   </data>

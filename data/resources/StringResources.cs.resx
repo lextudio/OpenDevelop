@@ -10524,6 +10524,9 @@ Esc tuto operaci zrušíte.</value>
   <data name="WpfWorkbench.AdminToolTip" xml:space="preserve">
     <value>OpenDevelop běží jako správce.</value>
   </data>
+  <data name="ILSpy.OpenFromProcess" xml:space="preserve">
+    <value>Otevřít z běžícího procesu...</value>
+  </data>
   <data name="ILSpy.OpenFromProcess.Title" xml:space="preserve">
     <value>Otevřít ze spuštěného procesu</value>
   </data>

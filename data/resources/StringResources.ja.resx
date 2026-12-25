@@ -10543,6 +10543,9 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="WpfWorkbench.AdminToolTip" xml:space="preserve">
     <value>OpenDevelop は管理者として実行されています。</value>
   </data>
+  <data name="ILSpy.OpenFromProcess" xml:space="preserve">
+    <value>実行中のプロセスから開く...</value>
+  </data>
   <data name="ILSpy.OpenFromProcess.Title" xml:space="preserve">
     <value>実行中のプロセスから開く</value>
   </data>

@@ -10536,6 +10536,9 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="WpfWorkbench.AdminToolTip" xml:space="preserve">
     <value>OpenDevelop이 관리자 권한으로 실행 중입니다.</value>
   </data>
+  <data name="ILSpy.OpenFromProcess" xml:space="preserve">
+    <value>실행 중인 프로세스에서 열기...</value>
+  </data>
   <data name="ILSpy.OpenFromProcess.Title" xml:space="preserve">
     <value>실행 중인 프로세스에서 열기</value>
   </data>

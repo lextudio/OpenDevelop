@@ -10538,6 +10538,9 @@ Bu işlemi iptal etmek için Esc'ye basın.</value>
   <data name="WpfWorkbench.AdminToolTip" xml:space="preserve">
     <value>OpenDevelop yönetici olarak çalışıyor.</value>
   </data>
+  <data name="ILSpy.OpenFromProcess" xml:space="preserve">
+    <value>Çalışan işlemden aç...</value>
+  </data>
   <data name="ILSpy.OpenFromProcess.Title" xml:space="preserve">
     <value>Çalışan İşlemden Aç</value>
   </data>

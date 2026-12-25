@@ -105,7 +105,7 @@
         specific code with no OpenDevelop duplicate, no Application/MainWindow ownership. This is
         the large majority of the linked surface (Analyzers, AssemblyTree, AvalonEdit, Commands
         minus app-shell entries, Controls minus MainMenu/MainToolBar/CustomDialog, Languages,
-        Metadata, Options, Search, TextView, TreeNodes, Util, Views minus GAC/Update
+        Metadata, Options, Search, TextView, TreeNodes, Util, Views minus Update
         dialogs, root-level supporting files, Images enums).
 
       ILSpyLinkedTransitional = Category 3 candidates ("Reference only / do not link" per the
@@ -158,7 +158,6 @@
          linked as one unit for now since the transitional files are load-bearing. -->
     <!-- Commands/ViewModels tied to app-shell dialogs we deliberately do not host yet. -->
     <Compile Remove="..\ILSpyAddIn\ILSpy\Commands\ExitCommand.cs" />
-    <Compile Remove="..\ILSpyAddIn\ILSpy\Commands\OpenFromGacCommand.cs" />
     <Compile Remove="..\ILSpyAddIn\ILSpy\Commands\Pdb2XmlCommand.cs" />
     <Compile Remove="..\ILSpyAddIn\ILSpy\Controls\MainMenu.xaml.cs" />
     <Compile Remove="..\ILSpyAddIn\ILSpy\Controls\MainToolBar.xaml.cs" />
@@ -194,8 +193,7 @@
 
     <!-- Views/ dialogs used by linked ViewModels/Commands (ManageAssemblyListsViewModel,
          DebugStepsPaneModel via ILAstLanguage.DebugSteps.Options, ManageAssemblyListsCommand).
-         GAC/Update views are excluded along with the commands that launch them. -->
-    <Compile Remove="..\ILSpyAddIn\ILSpy\Views\OpenFromGacDialog.xaml.cs" />
+         The Update view is excluded along with the command that launches it. -->
     <Compile Remove="..\ILSpyAddIn\ILSpy\Views\UpdatePanel.xaml.cs" />
 
     <!-- LogicalName forces the exact manifest resource name Resources.Designer.cs's generated
@@ -273,7 +271,6 @@
            addin gets its icons from its own Icons\*.xaml (EmbeddedResource, LogicalName Icons.*). -->
     <Compile Remove="..\ILSpyAddIn\ILSpy\Properties\AssemblyInfo.cs" />
     <Compile Remove="..\ILSpyAddIn\ILSpy\Properties\WPFAssemblyInfo.cs" />
-    <Page Remove="..\ILSpyAddIn\ILSpy\Views\OpenFromGacDialog.xaml" />
     <Page Remove="..\ILSpyAddIn\ILSpy\Views\UpdatePanel.xaml" />
     <Page Remove="..\ILSpyAddIn\ILSpy\Controls\MainMenu.xaml" />
     <Page Remove="..\ILSpyAddIn\ILSpy\Controls\MainToolBar.xaml" />

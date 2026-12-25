@@ -10538,6 +10538,9 @@ Naciśnij Esc, aby anulować tę operację.</value>
   <data name="WpfWorkbench.AdminToolTip" xml:space="preserve">
     <value>OpenDevelop jest uruchomiony jako administrator.</value>
   </data>
+  <data name="ILSpy.OpenFromProcess" xml:space="preserve">
+    <value>Otwórz z uruchomionego procesu...</value>
+  </data>
   <data name="ILSpy.OpenFromProcess.Title" xml:space="preserve">
     <value>Otwórz z uruchomionego procesu</value>
   </data>

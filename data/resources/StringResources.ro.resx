@@ -10761,6 +10761,9 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
   <data name="WpfWorkbench.AdminToolTip" xml:space="preserve">
     <value>OpenDevelop rulează ca administrator.</value>
   </data>
+  <data name="ILSpy.OpenFromProcess" xml:space="preserve">
+    <value>Deschide dintr-un proces în execuție...</value>
+  </data>
   <data name="ILSpy.OpenFromProcess.Title" xml:space="preserve">
     <value>Deschide din proces în execuție</value>
   </data>

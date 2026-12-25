@@ -36,7 +36,12 @@ namespace ICSharpCode.ILSpy
 		public override void Execute(object parameter)
 		{
 			OpenFromGacDialog dlg = new() {
+#if OPOPENDEVELOP
+				// The MainWindow of the hosted ILSpy is a stand-in that is never shown, and cannot own a dialog.
+				Owner = System.Windows.Application.Current.MainWindow
+#else
 				Owner = mainWindow
+#endif
 			};
 
 			if (dlg.ShowDialog() == true)
