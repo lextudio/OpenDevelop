@@ -45,6 +45,10 @@ built=$ide_source/src/Main/SharpDevelop/bin/Debug/net11.0-windows
 mkdir -p "$files/ide/RoslynHost"
 cp "$built/RoslynHost/ICSharpCode.Roslyn.Host.dll" "$files/ide/RoslynHost/"
 cp "$built/RoslynHost/ICSharpCode.Designer.Server.dll" "$files/ide/"
+# The XAML language server, which runs there too, with the IDE's Roslyn. Projects for Microsoft's WPF cannot be built on the tablet.
+xaml=AddIns/LanguageServices/LibreWpfXamlLanguageServer
+mkdir -p "$files/ide/$xaml"
+for library in LanguageServer Workspace Xaml; do cp "$ide_source/$xaml/WinUiXaml.$library.dll" "$files/ide/$xaml/"; done
 build Ide/OpenDevelop.Android.Ide.csproj "-p:IdeFolder=$files/ide/"
 cp Ide/bin/Release/net11.0/OpenDevelop.Android.Ide.dll "$files/"
 # The terminal's libraries for the tablet.

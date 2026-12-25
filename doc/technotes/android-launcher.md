@@ -37,6 +37,9 @@ Android lets an application start only programs that were installed with its pac
   `BuildService` runs MSBuild for `build`, `restore`, `clean` and `msbuild`; the process of `DesignerService` runs one WPF design host.
   Killing `dotnet` cancels the work.
 - **C# service.** It runs in the IDE's process (`../Shared/Ide/HostStarter.cs`).
+- **XAML language service.** It runs in the IDE's process as well (`Ide/XamlServer.cs`, `XamlLanguageServers.StartInProcess`), with the IDE's
+  Roslyn. It reads a project through the `dotnet` above, so it waits while a build runs. Members made by source generators are missing: they
+  need a program of their own.
 - **Compilers.** The packed SDK runs them in its own process (`../Shared/InProcessCsc`, `Sdk/Android.props`).
 - **Terminal.** `/system/bin/sh` in a pseudo-terminal of LibGhostty.Net (`Ide/TerminalStarter.cs`).
 - **Links** open in the browser (`Ide/IntentOpener.cs`). Other applications cannot read the IDE's files, so opening a file or folder
@@ -51,7 +54,7 @@ Android lets an application start only programs that were installed with its pac
 
 ## Limits
 
-- No program that was built can be run or debugged on the tablet; no Git, no language servers that are programs, no other design hosts.
+- No program that was built can be run or debugged on the tablet; no Git, no other language servers, no other design hosts.
 - No extensions that run in a process of their own; Chat and the Start Page are left out for that reason. The IDE opens the Start
   Page at a normal start, but not with `OD_TEST_MODE=1`, so an error there shows only in a start without test mode.
 - A device without `adb root` needs another way to receive `files`; there is none yet.

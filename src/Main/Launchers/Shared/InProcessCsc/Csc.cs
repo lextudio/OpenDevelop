@@ -6,5 +6,7 @@ namespace OpenDevelop.Launchers.Build;
 public sealed class Csc : Microsoft.CodeAnalysis.BuildTasks.Csc
 {
 	protected override int ExecuteTool(string pathToTool, string responseFileCommands, string commandLineCommands)
-		=> InProcessCompiler.Run("csc.dll", responseFileCommands, line => LogEventsFromTextOutput(line, MessageImportance.High));
+		// Without a compilation the SDK's task starts nothing either; it gives the command line, which the XAML language server asks for.
+		=> SkipCompilerExecution ? base.ExecuteTool(pathToTool, responseFileCommands, commandLineCommands)
+			: InProcessCompiler.Run("csc.dll", responseFileCommands, line => LogEventsFromTextOutput(line, MessageImportance.High));
 }

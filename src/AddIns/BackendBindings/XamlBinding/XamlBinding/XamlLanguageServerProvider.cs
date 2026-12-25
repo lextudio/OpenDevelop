@@ -79,6 +79,8 @@ namespace ICSharpCode.XamlBinding
 
 		static XamlServerConnection Start(XamlServerLaunch launch)
 		{
+			if (XamlLanguageServers.StartInProcess?.Invoke(launch.Arguments) is { } stream)
+				return new XamlServerConnection(stream, stream, stream);
 			var startInfo = new ProcessStartInfo(launch.Command) {
 				RedirectStandardInput = true,
 				RedirectStandardOutput = true,

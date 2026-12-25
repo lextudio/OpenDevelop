@@ -35,6 +35,12 @@ public static class XamlLanguageServers
 	public static event Action? Registered;
 
 	/// <summary>
+	/// Runs a server in this process, where the platform starts no programs: gets the arguments of the server's command line, returns
+	/// the client's end of its stream, or null for a server that it does not know. Disposing the stream ends the server. Null on a desktop.
+	/// </summary>
+	public static Func<IReadOnlyList<string>, Stream?>? StartInProcess { get; set; }
+
+	/// <summary>
 	/// The server key of <paramref name="xamlFileName"/>: an out-of-tree dialect's own key when a
 	/// registered dialect claims the file; otherwise the runtime of the owning project. Null when the
 	/// file belongs to no known runtime.

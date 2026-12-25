@@ -8,6 +8,7 @@ using System.Windows.Threading;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 using ICSharpCode.SharpDevelop.Gui;
+using ICSharpCode.SharpDevelop.LanguageServices.Xaml;
 using ICSharpCode.SharpDevelop.Startup;
 using OpenDevelop.Launchers.Ide;
 using ProGPU.Wpf.Interop;
@@ -66,6 +67,7 @@ public static class Starter
 			request => request.Kind == "PickFolder" ? null : "Files of other applications...",
 			request => Task.FromResult(systemPicker(request)?.SelectedPaths.ToArray())));
 		DesignerHostProcessClient.DefaultStarter = new HostStarter(ide, Log);
+		XamlLanguageServers.StartInProcess = XamlServer.Start;
 		// It is there only if Android ended the IDE, or an error did.
 		session = new LastSession(Path.Combine(files, "config", "session"), home, SessionPart.All);
 		var start = HostedStartup.Create(new HostedStartupOptions {
