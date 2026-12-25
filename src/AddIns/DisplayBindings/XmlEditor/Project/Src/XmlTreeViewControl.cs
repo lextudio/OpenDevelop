@@ -79,7 +79,7 @@ namespace ICSharpCode.XmlEditor
 			itemTemplate.VisualTree = text;
 			ItemTemplate = itemTemplate;
 
-			var itemContainerStyle = new Style(typeof(TreeViewItem));
+			var itemContainerStyle = new Style(typeof(TreeViewItem), Application.Current?.TryFindResource(typeof(TreeViewItem)) as Style);
 			itemContainerStyle.Setters.Add(new Setter(TreeViewItem.IsExpandedProperty, new System.Windows.Data.Binding(nameof(XmlTreeNode.IsExpanded)) { Mode = System.Windows.Data.BindingMode.TwoWay }));
 			itemContainerStyle.Setters.Add(new Setter(TreeViewItem.IsSelectedProperty, new System.Windows.Data.Binding(nameof(XmlTreeNode.IsSelected)) { Mode = System.Windows.Data.BindingMode.TwoWay }));
 			ItemContainerStyle = itemContainerStyle;

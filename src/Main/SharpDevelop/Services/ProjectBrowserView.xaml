@@ -105,7 +105,7 @@
                                  StickyHeaderTemplate="{StaticResource ProjectBrowserNodeRow}"
                                  StickyRowStyle="{StaticResource ProjectBrowserPinnedRow}">
             <controls:StickyTreeView.ItemContainerStyle>
-                <Style TargetType="TreeViewItem">
+                <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
                     <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
                     <Style.Triggers>
                         <!-- A TreeView selects one item. The others look the same as that one. -->

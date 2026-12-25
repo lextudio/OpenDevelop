@@ -145,7 +145,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			text.SetBinding(TextBlock.TextProperty, new Binding(nameof(LiveElement.Text)));
 			item.VisualTree = text;
 			tree.ItemTemplate = item;
-			var row = new Style(typeof(TreeViewItem));
+			var row = new Style(typeof(TreeViewItem), Application.Current?.TryFindResource(typeof(TreeViewItem)) as Style);
 			row.Setters.Add(new Setter(TreeViewItem.IsExpandedProperty, new Binding(nameof(LiveElement.IsExpanded)) { Mode = BindingMode.TwoWay }));
 			row.Setters.Add(new Setter(TreeViewItem.IsSelectedProperty, new Binding(nameof(LiveElement.IsSelected)) { Mode = BindingMode.TwoWay }));
 			tree.ItemContainerStyle = row;

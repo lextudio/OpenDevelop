@@ -38,6 +38,11 @@ public sealed class ThemeControlTemplateTests
 	public void ListViewItem_HasAnImplicitStyleForKeyedStylesToBeBasedOn(string theme)
 		=> WpfTestChild.Run("-method", "*ThemeControlTemplateChildTests.ListViewItem_Child", ("LIBREWPF_THEME", theme));
 
+	[Theory]
+	[MemberData(nameof(Themes))]
+	public void TreeViewItem_TakesItsArrowFromTheTheme(string theme)
+		=> WpfTestChild.Run("-method", "*ThemeControlTemplateChildTests.TreeViewItem_Child", ("LIBREWPF_THEME", theme));
+
 	[Fact]
 	public void EveryLightKeyHasADarkCounterpart()
 	{
@@ -103,11 +108,11 @@ public sealed class ThemeControlTemplateTests
 			if (file.Contains($"{s}obj{s}") || file.Contains($"{s}bin{s}") || file.Contains($"{s}ILSpy{s}") || Path.GetFileName(file).StartsWith("Theme.", StringComparison.Ordinal))
 				continue;
 			string text = File.ReadAllText(file);
-			if (!text.Contains("ListViewItem", StringComparison.Ordinal) && !text.Contains("ListBoxItem", StringComparison.Ordinal))
+			if (!text.Contains("ListViewItem", StringComparison.Ordinal) && !text.Contains("ListBoxItem", StringComparison.Ordinal) && !text.Contains("TreeViewItem", StringComparison.Ordinal))
 				continue;
 			foreach (XElement style in XDocument.Parse(text).Descendants(presentation + "Style")) {
 				string target = ((string?)style.Attribute("TargetType") ?? "").Replace("{x:Type ", "").TrimEnd('}');
-				if (target is not ("ListViewItem" or "ListBoxItem"))
+				if (target is not ("ListViewItem" or "ListBoxItem" or "TreeViewItem"))
 					continue;
 				found++;
 				if (style.Attribute("BasedOn") == null && !style.Elements(presentation + "Setter").Any(e => (string?)e.Attribute("Property") == "Template"))
@@ -116,6 +121,26 @@ public sealed class ThemeControlTemplateTests
 		}
 		Assert.True(found > 5, "The scan found too few styles to mean anything.");
 		Assert.Empty(bare);
+	}
+
+	[Theory]
+	[MemberData(nameof(Themes))]
+	public void TheArrowOfATreeRowStandsOutExpandedAndCollapsed(string theme)
+	{
+		// The framework's arrow of an expanded row is #595959: hardly visible on the dark tool window.
+		XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
+		var colors = XDocument.Load(ThemePath(theme)).Root!.Elements().Where(e => e.Attribute("Color") != null)
+			.ToDictionary(e => (string)e.Attribute(x + "Key")!, e => Brightness((string)e.Attribute("Color")!));
+
+		// Collapsed, the light theme's arrow is an outline.
+		foreach (string state in new[] { "", "Expanded" })
+			Assert.Contains(new[] { "Fill", "Stroke" }, part => Math.Abs(colors["TreeArrow" + state + part] - colors["ToolWindowBackground"]) > 100);
+
+		static double Brightness(string color)
+		{
+			var rgb = Convert.FromHexString(color[^6..]);
+			return 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2];
+		}
 	}
 
 	static string ThemePath(string theme) =>
@@ -204,6 +229,25 @@ public sealed class ThemeControlTemplateChildTests
 
 		Assert.Contains(style.Setters.OfType<Setter>(), s => s.Property == Control.ForegroundProperty);
 		Assert.Contains(style.Setters.OfType<Setter>(), s => s.Property == Control.BackgroundProperty);
+	}
+
+	[UIFact]
+	public void TreeViewItem_Child()
+	{
+		ResourceDictionary theme = Load(ChildTheme());
+		var item = new TreeViewItem { Header = "Parent", Items = { "Child" }, Resources = theme, Style = StyleFor(theme, typeof(TreeViewItem)) };
+		Assert.True(item.ApplyTemplate());
+		var expander = Assert.IsType<System.Windows.Controls.Primitives.ToggleButton>(item.Template.FindName("Expander", item));
+		Assert.True(expander.ApplyTemplate());
+		var arrow = Assert.IsType<System.Windows.Shapes.Path>(expander.Template.FindName("ExpandPath", expander));
+
+		foreach (var (expanded, key) in new[] { (false, "TreeArrow"), (true, "TreeArrowExpanded") }) {
+			expander.IsChecked = expanded;
+			Assert.Equal(ColorOf(theme[key + "Fill"]), ColorOf(arrow.Fill));
+			Assert.Equal(ColorOf(theme[key + "Stroke"]), ColorOf(arrow.Stroke));
+		}
+
+		static System.Windows.Media.Color ColorOf(object brush) => Assert.IsType<System.Windows.Media.SolidColorBrush>(brush).Color;
 	}
 
 	static string ChildTheme()
