@@ -10497,6 +10497,12 @@ Druk op Esc om deze bewerking te annuleren.</value>
   <data name="PackageManagement.RestorePackages" xml:space="preserve">
     <value>Pakketten _herstellen</value>
   </data>
+  <data name="PackageManagement.SignatureAlwaysChecked" xml:space="preserve">
+    <value>In Windows controleert NuGet ze altijd.</value>
+  </data>
+  <data name="PackageManagement.SkipSignatureCheck" xml:space="preserve">
+    <value>Handtekeningen van NuGet-pakketten niet controleren</value>
+  </data>
   <data name="PackageManagement.EnableRestore" xml:space="preserve">
     <value>Pakketherstel inschakelen</value>
   </data>

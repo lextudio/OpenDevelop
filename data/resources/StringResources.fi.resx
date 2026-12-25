@@ -10499,6 +10499,12 @@ Peruuta toiminto painamalla Esc.</value>
   <data name="PackageManagement.RestorePackages" xml:space="preserve">
     <value>Palau_ta paketit</value>
   </data>
+  <data name="PackageManagement.SignatureAlwaysChecked" xml:space="preserve">
+    <value>Windowsissa NuGet tarkistaa ne aina.</value>
+  </data>
+  <data name="PackageManagement.SkipSignatureCheck" xml:space="preserve">
+    <value>Älä tarkista NuGet-pakettien allekirjoituksia</value>
+  </data>
   <data name="PackageManagement.EnableRestore" xml:space="preserve">
     <value>Ota pakettien palautus käyttöön</value>
   </data>

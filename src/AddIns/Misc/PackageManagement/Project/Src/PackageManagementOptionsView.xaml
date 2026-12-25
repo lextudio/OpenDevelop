@@ -60,11 +60,24 @@
 		<GroupBox
 			Grid.Row="2"
 			Header="{od:Localize PackageManagement.RestorePackages}">
-			<CheckBox
-				x:Name="restoreCheckBox"
-				Margin="4, 4"
-				IsChecked="{Binding Path=IsPackageRestoreEnabled}"
-				Content="{od:Localize PackageManagement.EnableRestore}"/>
+			<StackPanel>
+				<CheckBox
+					x:Name="restoreCheckBox"
+					Margin="4, 4"
+					IsChecked="{Binding Path=IsPackageRestoreEnabled}"
+					Content="{od:Localize PackageManagement.EnableRestore}"/>
+				<CheckBox
+					x:Name="skipSignatureCheckBox"
+					Margin="4, 4"
+					IsEnabled="{Binding Path=CanSkipSignatureCheck, Mode=OneWay}"
+					IsChecked="{Binding Path=IsSignatureCheckSkipped}"
+					Content="{od:Localize PackageManagement.SkipSignatureCheck}"/>
+				<TextBlock
+					Margin="24, 0, 4, 4"
+					TextWrapping="Wrap"
+					Visibility="{Binding Path=IsSignatureAlwaysChecked, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
+					Text="{od:Localize PackageManagement.SignatureAlwaysChecked}"/>
+			</StackPanel>
 		</GroupBox>
 	</Grid>
 </UserControl>

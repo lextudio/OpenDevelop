@@ -10494,6 +10494,12 @@ Prima Esc para cancelar esta operação.</value>
   <data name="PackageManagement.RestorePackages" xml:space="preserve">
     <value>R_estaurar pacotes</value>
   </data>
+  <data name="PackageManagement.SignatureAlwaysChecked" xml:space="preserve">
+    <value>No Windows, o NuGet verifica-as sempre.</value>
+  </data>
+  <data name="PackageManagement.SkipSignatureCheck" xml:space="preserve">
+    <value>Não verificar as assinaturas dos pacotes NuGet</value>
+  </data>
   <data name="PackageManagement.EnableRestore" xml:space="preserve">
     <value>Activar a restauração de pacotes</value>
   </data>

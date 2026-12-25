@@ -10498,6 +10498,12 @@ Az Esc megnyomásával megszakítja a műveletet.</value>
   <data name="PackageManagement.RestorePackages" xml:space="preserve">
     <value>Csomagok vis_szaállítása</value>
   </data>
+  <data name="PackageManagement.SignatureAlwaysChecked" xml:space="preserve">
+    <value>Windows rendszeren a NuGet mindig ellenőrzi őket.</value>
+  </data>
+  <data name="PackageManagement.SkipSignatureCheck" xml:space="preserve">
+    <value>Ne ellenőrizze a NuGet-csomagok aláírását</value>
+  </data>
   <data name="PackageManagement.EnableRestore" xml:space="preserve">
     <value>Csomag-visszaállítás engedélyezése</value>
   </data>

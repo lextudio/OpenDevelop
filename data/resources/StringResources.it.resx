@@ -10507,6 +10507,12 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="PackageManagement.RestorePackages" xml:space="preserve">
     <value>R_ipristina pacchetti</value>
   </data>
+  <data name="PackageManagement.SignatureAlwaysChecked" xml:space="preserve">
+    <value>In Windows, NuGet le verifica sempre.</value>
+  </data>
+  <data name="PackageManagement.SkipSignatureCheck" xml:space="preserve">
+    <value>Non verificare le firme dei pacchetti NuGet</value>
+  </data>
   <data name="PackageManagement.EnableRestore" xml:space="preserve">
     <value>Abilita il ripristino dei pacchetti</value>
   </data>

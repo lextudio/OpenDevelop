@@ -10368,6 +10368,12 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="PackageManagement.RestorePackages" xml:space="preserve">
     <value>还原包(_E)</value>
   </data>
+  <data name="PackageManagement.SignatureAlwaysChecked" xml:space="preserve">
+    <value>在 Windows 上，NuGet 始终会检查签名。</value>
+  </data>
+  <data name="PackageManagement.SkipSignatureCheck" xml:space="preserve">
+    <value>不检查 NuGet 包的签名</value>
+  </data>
   <data name="PackageManagement.EnableRestore" xml:space="preserve">
     <value>启用包还原</value>
   </data>

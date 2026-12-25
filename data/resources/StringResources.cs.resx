@@ -10485,6 +10485,12 @@ Esc tuto operaci zrušíte.</value>
   <data name="PackageManagement.RestorePackages" xml:space="preserve">
     <value>Obno_vit balíčky</value>
   </data>
+  <data name="PackageManagement.SignatureAlwaysChecked" xml:space="preserve">
+    <value>Ve Windows je NuGet kontroluje vždy.</value>
+  </data>
+  <data name="PackageManagement.SkipSignatureCheck" xml:space="preserve">
+    <value>Nekontrolovat podpisy balíčků NuGet</value>
+  </data>
   <data name="PackageManagement.EnableRestore" xml:space="preserve">
     <value>Povolit obnovení balíčků</value>
   </data>

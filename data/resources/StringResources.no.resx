@@ -10493,6 +10493,12 @@ Trykk Esc for å avbryte denne operasjonen.</value>
   <data name="PackageManagement.RestorePackages" xml:space="preserve">
     <value>Gjenopp_rett pakker</value>
   </data>
+  <data name="PackageManagement.SignatureAlwaysChecked" xml:space="preserve">
+    <value>I Windows kontrollerer NuGet dem alltid.</value>
+  </data>
+  <data name="PackageManagement.SkipSignatureCheck" xml:space="preserve">
+    <value>Ikke kontroller signaturene til NuGet-pakker</value>
+  </data>
   <data name="PackageManagement.EnableRestore" xml:space="preserve">
     <value>Aktiver pakkegjenoppretting</value>
   </data>

@@ -247,6 +247,7 @@ namespace ICSharpCode.SharpDevelop.Sda
 			// Before any solution opens: MSBuild SDKs the add-ins ship (Sdks/<Name>/Sdk beside a manifest).
 			if (ShellProduct.SupportsProjects)
 				ICSharpCode.SharpDevelop.Project.AddInMSBuildSdks.Publish(SD.AddInTree.AddIns);
+			ICSharpCode.SharpDevelop.NuGet.NuGetSignatureCheck.Apply();
 
 			if (SD.Services.GetService(typeof(IParserService)) == null) {
 				SD.Services.AddService(typeof(IParserService), new LanguageServiceParserAdapter());

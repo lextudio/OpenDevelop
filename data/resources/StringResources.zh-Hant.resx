@@ -10285,6 +10285,12 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="PackageManagement.RestorePackages" xml:space="preserve">
     <value>還原套件(_E)</value>
   </data>
+  <data name="PackageManagement.SignatureAlwaysChecked" xml:space="preserve">
+    <value>在 Windows 上，NuGet 一律會檢查簽章。</value>
+  </data>
+  <data name="PackageManagement.SkipSignatureCheck" xml:space="preserve">
+    <value>不檢查 NuGet 套件的簽章</value>
+  </data>
   <data name="PackageManagement.EnableRestore" xml:space="preserve">
     <value>啟用套件還原</value>
   </data>

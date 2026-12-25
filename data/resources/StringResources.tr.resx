@@ -10499,6 +10499,12 @@ Bu işlemi iptal etmek için Esc'ye basın.</value>
   <data name="PackageManagement.RestorePackages" xml:space="preserve">
     <value>Paketleri _Geri Yükle</value>
   </data>
+  <data name="PackageManagement.SignatureAlwaysChecked" xml:space="preserve">
+    <value>Windows’ta NuGet bunları her zaman denetler.</value>
+  </data>
+  <data name="PackageManagement.SkipSignatureCheck" xml:space="preserve">
+    <value>NuGet paketlerinin imzalarını denetleme</value>
+  </data>
   <data name="PackageManagement.EnableRestore" xml:space="preserve">
     <value>Paket geri yüklemeyi etkinleştir</value>
   </data>

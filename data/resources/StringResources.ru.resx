@@ -10494,6 +10494,12 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="PackageManagement.RestorePackages" xml:space="preserve">
     <value>Вос_становить пакеты</value>
   </data>
+  <data name="PackageManagement.SignatureAlwaysChecked" xml:space="preserve">
+    <value>В Windows NuGet всегда проверяет их.</value>
+  </data>
+  <data name="PackageManagement.SkipSignatureCheck" xml:space="preserve">
+    <value>Не проверять подписи пакетов NuGet</value>
+  </data>
   <data name="PackageManagement.EnableRestore" xml:space="preserve">
     <value>Включить восстановление пакетов</value>
   </data>

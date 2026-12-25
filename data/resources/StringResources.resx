@@ -11034,6 +11034,12 @@ Every translation is marked to be checked by you.</value>
   <data name="PackageManagement.RestorePackages" xml:space="preserve">
     <value>R_estore Packages</value>
   </data>
+  <data name="PackageManagement.SignatureAlwaysChecked" xml:space="preserve">
+    <value>On Windows, NuGet always checks them.</value>
+  </data>
+  <data name="PackageManagement.SkipSignatureCheck" xml:space="preserve">
+    <value>Do not check the signatures of NuGet packages</value>
+  </data>
   <data name="PackageManagement.EnableRestore" xml:space="preserve">
     <value>Enable package restore</value>
   </data>

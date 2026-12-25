@@ -10508,6 +10508,12 @@ Drücken Sie Esc, um den Vorgang abzubrechen.</value>
   <data name="PackageManagement.RestorePackages" xml:space="preserve">
     <value>Pakete wiede_rherstellen</value>
   </data>
+  <data name="PackageManagement.SignatureAlwaysChecked" xml:space="preserve">
+    <value>Unter Windows prüft NuGet sie immer.</value>
+  </data>
+  <data name="PackageManagement.SkipSignatureCheck" xml:space="preserve">
+    <value>Signaturen von NuGet-Paketen nicht prüfen</value>
+  </data>
   <data name="PackageManagement.EnableRestore" xml:space="preserve">
     <value>Paketwiederherstellung aktivieren</value>
   </data>

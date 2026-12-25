@@ -94,6 +94,7 @@ public static class BuildHost
 			return 1;
 		}
 		TakeEnvironment(program);
+		TakeSignatureCheck();
 		TextWriter output = Console.Out, error = Console.Error;
 		try {
 			Console.SetOut(program.Output);
@@ -140,6 +141,20 @@ public static class BuildHost
 		// MSBuild's own load contexts use AssemblyDependencyResolver, which phones do not have.
 		Environment.SetEnvironmentVariable("MSBUILDSINGLELOADCONTEXT", "1");
 		Directory.SetCurrentDirectory(program.Folder);
+	}
+
+	/// <summary>
+	/// NuGet heeds DOTNET_NUGET_SIGNATURE_VERIFICATION on Linux and macOS only. On other systems it always checks the signatures of packages,
+	/// unless it runs on Mono, so that is what it is told when the user does not want the check.
+	/// </summary>
+	static void TakeSignatureCheck()
+	{
+		bool skipped = string.Equals(Environment.GetEnvironmentVariable("DOTNET_NUGET_SIGNATURE_VERIFICATION"), "false", StringComparison.OrdinalIgnoreCase);
+		var mono = Assembly.Load("NuGet.Common").GetType("NuGet.Common.RuntimeEnvironmentHelper")?.GetField("_isMono", AllMembers);
+		if (mono?.FieldType == typeof(Lazy<bool>))
+			mono.SetValue(null, new Lazy<bool>(() => skipped));
+		else if (skipped)
+			Log("NuGet has changed: it checks the signatures of packages against the user's choice.");
 	}
 
 	static int RunMSBuild(string[] commandLine, CancellationToken cancel)

@@ -19,6 +19,7 @@
 using System;
 using System.Linq;
 using System.Windows.Input;
+using ICSharpCode.SharpDevelop.NuGet;
 
 namespace ICSharpCode.PackageManagement
 {
@@ -48,6 +49,7 @@ namespace ICSharpCode.PackageManagement
 			this.HasNoRecentPackages = !RecentPackageRepositoryHasPackages();
 			this.HasNoCachedPackages = !MachinePackageCacheHasPackages();
 			this.IsPackageRestoreEnabled = options.IsPackageRestoreEnabled;
+			this.IsSignatureCheckSkipped = NuGetSignatureCheck.IsSkipped;
 			
 			CreateCommands();
 		}
@@ -55,6 +57,9 @@ namespace ICSharpCode.PackageManagement
 		public bool HasNoRecentPackages { get; private set; }
 		public bool HasNoCachedPackages { get; private set; }
 		public bool IsPackageRestoreEnabled { get; set; }
+		public bool IsSignatureCheckSkipped { get; set; }
+		public bool CanSkipSignatureCheck => NuGetSignatureCheck.CanBeSkipped;
+		public bool IsSignatureAlwaysChecked => !CanSkipSignatureCheck;
 		
 		bool MachinePackageCacheHasPackages()
 		{
@@ -102,6 +107,7 @@ namespace ICSharpCode.PackageManagement
 		public void SaveOptions()
 		{
 			options.IsPackageRestoreEnabled = IsPackageRestoreEnabled;
+			NuGetSignatureCheck.IsSkipped = IsSignatureCheckSkipped;
 		}
 	}
 }

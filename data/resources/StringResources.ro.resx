@@ -10722,6 +10722,12 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
   <data name="PackageManagement.RestorePackages" xml:space="preserve">
     <value>_Restaurează pachetele</value>
   </data>
+  <data name="PackageManagement.SignatureAlwaysChecked" xml:space="preserve">
+    <value>În Windows, NuGet le verifică întotdeauna.</value>
+  </data>
+  <data name="PackageManagement.SkipSignatureCheck" xml:space="preserve">
+    <value>Nu verifica semnăturile pachetelor NuGet</value>
+  </data>
   <data name="PackageManagement.EnableRestore" xml:space="preserve">
     <value>Activează restaurarea pachetelor</value>
   </data>

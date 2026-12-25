@@ -10499,6 +10499,12 @@ Naciśnij Esc, aby anulować tę operację.</value>
   <data name="PackageManagement.RestorePackages" xml:space="preserve">
     <value>Przy_wróć pakiety</value>
   </data>
+  <data name="PackageManagement.SignatureAlwaysChecked" xml:space="preserve">
+    <value>W systemie Windows NuGet zawsze je sprawdza.</value>
+  </data>
+  <data name="PackageManagement.SkipSignatureCheck" xml:space="preserve">
+    <value>Nie sprawdzaj podpisów pakietów NuGet</value>
+  </data>
   <data name="PackageManagement.EnableRestore" xml:space="preserve">
     <value>Włącz przywracanie pakietów</value>
   </data>

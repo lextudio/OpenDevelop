@@ -10497,6 +10497,12 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="PackageManagement.RestorePackages" xml:space="preserve">
     <value>패키지 복원(_E)</value>
   </data>
+  <data name="PackageManagement.SignatureAlwaysChecked" xml:space="preserve">
+    <value>Windows에서는 NuGet이 항상 서명을 확인합니다.</value>
+  </data>
+  <data name="PackageManagement.SkipSignatureCheck" xml:space="preserve">
+    <value>NuGet 패키지의 서명을 확인하지 않음</value>
+  </data>
   <data name="PackageManagement.EnableRestore" xml:space="preserve">
     <value>패키지 복원 사용</value>
   </data>
