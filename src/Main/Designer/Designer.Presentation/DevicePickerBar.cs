@@ -27,6 +27,7 @@ public sealed class DevicePickerBar
     readonly ToggleButton favoriteToggle = new() { Width = 24, Height = 22, Margin = new Thickness(4, 3, 0, 3), Padding = new Thickness(0) };
     readonly StackPanel strip = new() { Orientation = Orientation.Horizontal, Margin = new Thickness(8, 0, 0, 0) };
     readonly Popup popup = new() { StaysOpen = false, Placement = PlacementMode.Bottom };
+    readonly Border frame = new() { Padding = new Thickness(8), BorderThickness = new Thickness(1) };
     readonly TextBox search = new() { Margin = new Thickness(0, 0, 0, 6) };
     readonly StackPanel list = new();
 
@@ -63,14 +64,8 @@ public sealed class DevicePickerBar
             ManageRequested?.Invoke(this, EventArgs.Empty);
         };
         body.Children.Add(manage);
-        popup.Child = new Border
-        {
-            Padding = new Thickness(8),
-            BorderThickness = new Thickness(1),
-            BorderBrush = Brush("Border", SystemColors.ControlDarkBrush),
-            Background = Brush("Background", SystemColors.WindowBrush),
-            Child = body,
-        };
+        frame.Child = body;
+        popup.Child = frame;
         search.TextChanged += (_, _) => BuildList();
         search.KeyDown += (_, e) =>
         {
@@ -139,6 +134,9 @@ public sealed class DevicePickerBar
     {
         search.Text = "";
         BuildList();
+        // Looked up each time: a closed popup is in no window, so a change of the theme does not reach it.
+        frame.SetResourceReference(Border.BorderBrushProperty, "Border");
+        frame.SetResourceReference(Border.BackgroundProperty, SystemColors.WindowBrushKey);
         popup.IsOpen = true;
         search.Focus();
     }
@@ -305,7 +303,4 @@ public sealed class DevicePickerBar
 
         return row;
     }
-
-    static Brush Brush(string resourceKey, Brush fallback) =>
-        System.Windows.Application.Current?.TryFindResource(resourceKey) as Brush ?? fallback;
 }

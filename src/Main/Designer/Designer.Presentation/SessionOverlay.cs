@@ -34,9 +34,10 @@ public sealed class SessionOverlay : Grid
             VerticalAlignment = VerticalAlignment.Center,
             Padding = new Thickness(16),
             BorderThickness = new Thickness(1),
-            BorderBrush = Brush("Border", SystemColors.ControlDarkBrush),
-            Background = Brush("Background", SystemColors.WindowBrush),
         };
+        // References, so that the card follows a change of the theme.
+        card.SetResourceReference(Border.BorderBrushProperty, "Border");
+        card.SetResourceReference(Border.BackgroundProperty, SystemColors.WindowBrushKey);
         buttons.Children.Add(retry);
         buttons.Children.Add(fallback);
         var body = new StackPanel { MinWidth = 260 };
@@ -106,7 +107,4 @@ public sealed class SessionOverlay : Grid
         buttons.Visibility = failed ? Visibility.Visible : Visibility.Collapsed;
         cancel.Visibility = !failed && canCancel ? Visibility.Visible : Visibility.Collapsed;
     }
-
-    static Brush Brush(string resourceKey, Brush fallback) =>
-        System.Windows.Application.Current?.TryFindResource(resourceKey) as Brush ?? fallback;
 }
