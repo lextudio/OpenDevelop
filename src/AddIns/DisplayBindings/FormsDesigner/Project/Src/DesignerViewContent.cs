@@ -330,8 +330,11 @@ namespace ICSharpCode.FormsDesigner
 			return ReplaceRemoteDocumentsAsync(target => {
 				var current = CurrentRemoteProperty(componentName, property.Name);
 				// An edit that ran before this one can have given the property its resource.
-				if (String.IsNullOrEmpty(current.ResourceFileName))
+				if (OwnResource(current) == null) {
+					// Instead of an image of the project's resources.
+					SetImageAssignment(target, componentName, current, "");
 					CreateResourceImage(target, componentName, current, imageBytes);
+				}
 				else
 					ReplaceResourceImage(target, componentName, current, imageBytes);
 			});
@@ -1424,6 +1427,7 @@ namespace ICSharpCode.FormsDesigner
 						Base64 = Convert.ToBase64String(bytes)
 					});
 			}
+			AddProjectResourceValues(snapshot, project);
 			return snapshot;
 		}
 
@@ -2552,8 +2556,15 @@ namespace ICSharpCode.FormsDesigner
 					&& String.Equals(item.EditorKind, "ResourceImage", StringComparison.Ordinal));
 				if (imageProperty == null)
 					throw new InvalidOperationException("This property is not an editable resource image.");
-				return owner.ReplaceRemoteResourceImageAsync(name, imageProperty, imageBytes);
+				return owner.OwnResource(imageProperty) == null ? owner.CreateRemoteResourceImageAsync(name, imageProperty, imageBytes)
+					: owner.ReplaceRemoteResourceImageAsync(name, imageProperty, imageBytes);
 			}
+
+			IReadOnlyList<ProjectImage> IAsyncResourceImageEditorHost.ProjectImages(string propertyName)
+				=> owner.ProjectImages(remoteProperties.FirstOrDefault(item => item.Name == propertyName)?.TypeName ?? "");
+
+			System.Threading.Tasks.Task IAsyncResourceImageEditorHost.SetProjectImageAsync(string propertyName, string expression)
+				=> owner.SetRemoteProjectImageAsync(name, propertyName, expression);
 
 			System.Threading.Tasks.Task IAsyncResourceImageEditorHost.CreateResourceImageAsync(string propertyName, byte[] imageBytes)
 			{

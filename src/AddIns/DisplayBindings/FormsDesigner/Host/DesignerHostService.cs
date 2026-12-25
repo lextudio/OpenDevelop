@@ -125,7 +125,9 @@ sealed partial class DesignerHostService : IDesignerChildService
 				file.Text = new ThisQualifierRewriter().Visit(root)!.ToFullString();
 			}
 		}
-		return new DesignerEditSet { SessionId = sessionId, DocumentId = documentId, BaseVersion = baseVersion, Files = current.Files };
+		return new DesignerEditSet { SessionId = sessionId, DocumentId = documentId, BaseVersion = baseVersion,
+			// The values of the project's resources only came along to be read.
+			Files = current.Files.Where(file => file.Kind != SnapshotDesignerLoader.ProjectResourceKind).ToList() };
 	}
 
 	/// <summary>Pushes the parent's selection into the child's REAL ISelectionService and returns a

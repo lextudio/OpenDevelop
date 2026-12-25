@@ -48,6 +48,7 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 	protected override void PerformLoad(IDesignerSerializationManager serializationManager)
 	{
 		LoadResources();
+		LoadProjectValues();
 		var source = snapshot.Files.FirstOrDefault(f => f.Kind.Equals("Designer", StringComparison.OrdinalIgnoreCase))?.Text
 			?? snapshot.Files.First().Text;
 		if (IsVisualBasic) {
@@ -324,18 +325,8 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 					// entry after it, or an otherwise editable resource property loses its capability.
 					try {
 						var name = (string?)data.Attribute("name");
-						var value = data.Element("value")?.Value;
-						if (name == null || value == null) continue;
-						var mimeType = (string?)data.Attribute("mimetype") ?? "";
-						var typeName = (string?)data.Attribute("type") ?? "";
-						if (mimeType.Contains("base64", StringComparison.OrdinalIgnoreCase)
-							&& (typeName.Contains("Image", StringComparison.OrdinalIgnoreCase)
-								|| typeName.Contains("Bitmap", StringComparison.OrdinalIgnoreCase)
-								|| typeName.Contains("Icon", StringComparison.OrdinalIgnoreCase))) {
-							var imageStream = new MemoryStream(Convert.FromBase64String(value));
-							resources[name] = new ResourceValue(typeName.Contains("Icon", StringComparison.OrdinalIgnoreCase)
-								? new Icon(imageStream) : Image.FromStream(imageStream), file.FileName);
-						} else resources[name] = new ResourceValue(value, file.FileName);
+						if (name != null && ReadResource(data) is { } value)
+							resources[name] = new ResourceValue(value, file.FileName);
 					} catch {
 						// Invalid/unsupported individual resource: retain all independently valid entries.
 					}
@@ -343,6 +334,20 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 				LoadBinaryObjects(file.FileName, Convert.FromBase64String(file.Base64));
 			} catch { }
 		}
+	}
+
+	/// <summary>The image or icon of a .resx entry, or its text.</summary>
+	static object? ReadResource(XElement data)
+	{
+		if (data.Element("value")?.Value is not { } value) return null;
+		var mimeType = (string?)data.Attribute("mimetype") ?? "";
+		var typeName = (string?)data.Attribute("type") ?? "";
+		var isIcon = typeName.Contains("Icon", StringComparison.OrdinalIgnoreCase);
+		if (!mimeType.Contains("base64", StringComparison.OrdinalIgnoreCase)
+			|| !isIcon && !typeName.Contains("Image", StringComparison.OrdinalIgnoreCase) && !typeName.Contains("Bitmap", StringComparison.OrdinalIgnoreCase))
+			return value;
+		var stream = new MemoryStream(Convert.FromBase64String(value));
+		return isIcon ? new Icon(stream) : Image.FromStream(stream);
 	}
 
 	/// <summary>Applies <c>Images.SetKeyName(index, key)</c>. Under the designer the <c>Images</c> property the source names is the
@@ -452,6 +457,10 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 
 	bool TryGetResourceOrigin(ExpressionSyntax expression, out ResourceOrigin origin)
 	{
+		if (TryGetProjectValue(expression, out var given)) {
+			origin = new ResourceOrigin(given.FileName, expression.ToString());
+			return true;
+		}
 		if (expression is CastExpressionSyntax cast)
 			return TryGetResourceOrigin(cast.Expression, out origin);
 		// Visual Studio writes ((Type)(resources.GetObject("key"))).
@@ -472,6 +481,10 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 
 	bool TryGetResourceOrigin(VbSyntax.ExpressionSyntax expression, out ResourceOrigin origin)
 	{
+		if (TryGetProjectValue(expression, out var given)) {
+			origin = new ResourceOrigin(given.FileName, expression.ToString());
+			return true;
+		}
 		if (expression is VbSyntax.CTypeExpressionSyntax cast)
 			return TryGetResourceOrigin(cast.Expression, out origin);
 		if (expression is VbSyntax.ParenthesizedExpressionSyntax parenthesized)
@@ -494,7 +507,7 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 		IdentifierNameSyntax identifier => ResolveObject(identifier.Identifier.ValueText),
 		ThisExpressionSyntax => components["this"],
 		MemberAccessExpressionSyntax access when access.Expression is ThisExpressionSyntax => ResolveObject(access.Name.Identifier.ValueText),
-		MemberAccessExpressionSyntax access => EvaluateMember(access),
+		MemberAccessExpressionSyntax access => TryGetProjectValue(access, out var given) ? given.Value : EvaluateMember(access),
 		ObjectCreationExpressionSyntax creation => CreateValue(creation),
 		CastExpressionSyntax cast => Cast(Evaluate(cast.Expression), cast.Type.ToString()),
 		BinaryExpressionSyntax binary when binary.IsKind(SyntaxKind.BitwiseOrExpression) || binary.IsKind(SyntaxKind.AddExpression)
@@ -526,7 +539,7 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 		VbSyntax.IdentifierNameSyntax identifier => ResolveObject(identifier.Identifier.ValueText),
 		VbSyntax.MeExpressionSyntax => components["this"],
 		VbSyntax.MemberAccessExpressionSyntax access when access.Expression is VbSyntax.MeExpressionSyntax => ResolveObject(access.Name.Identifier.ValueText),
-		VbSyntax.MemberAccessExpressionSyntax access => EvaluateMemberVisualBasic(access),
+		VbSyntax.MemberAccessExpressionSyntax access => TryGetProjectValue(access, out var given) ? given.Value : EvaluateMemberVisualBasic(access),
 		VbSyntax.ObjectCreationExpressionSyntax creation => CreateValueVisualBasic(creation),
 		VbSyntax.CTypeExpressionSyntax cast => Cast(EvaluateVisualBasic(cast.Expression), cast.Type.ToString()),
 		VbSyntax.BinaryExpressionSyntax binary when binary.IsKind(Vb.SyntaxKind.OrExpression) || binary.IsKind(Vb.SyntaxKind.ConcatenateExpression) || binary.IsKind(Vb.SyntaxKind.AddExpression)

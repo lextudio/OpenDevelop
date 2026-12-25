@@ -140,8 +140,20 @@ row. `FontValue` reads and writes the text above, so typing it still works. `Pad
 (`BoxValueEditor`, shared with the WPF designer) and take whole numbers only. Both are chosen by the property's type name in
 `RemotePropertyDescriptor`.
 
-Still not read: a value from the project's own generated `Properties.Resources` or `Properties.Settings` classes (they are
-internal), and any other static method call.
+Values of the project's own generated classes (2026-12-25): `Properties.Resources`, `Properties.Settings.Default`, and in Visual
+Basic `My.Resources` and the settings. These classes are internal and the project may not be built, so nothing of them runs:
+
+- The IDE (`ProjectResourceValues`) reads the generated source and its .resx or the defaults in the code, and adds one file of the
+  kind `ProjectResource` to the snapshot. It holds only the values that this form names, keyed by the expression as the code spells
+  it; files that the .resx links to are put in, up to 8 MiB in all. The host never sends this file back, so an edit cannot write it.
+- The host (`SnapshotDesignerLoader.ProjectResources.cs`) looks an expression up there before anything else. The .csproj of the
+  Microsoft host lists its sources one by one: a new file of the host has to be added there too.
+- The "…" button of an image row opens a menu: the images of the project's resources with a preview (a warning icon for one
+  that cannot be read), "From file..." and "(none)".
+  Without anything to choose from it opens the file dialog at once. A choice writes only the assignment; a file goes into the
+  form's own .resx and never changes the project's resources.
+
+Still not read: any other static method call.
 
 ## Localizable forms (2026-12-24)
 

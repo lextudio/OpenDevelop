@@ -6,6 +6,7 @@ using System.Windows.Data;
 using System.Windows.Media;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.Core;
+using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 using Microsoft.Win32;
 using Xceed.Wpf.Toolkit.PropertyGrid;
@@ -20,6 +21,10 @@ namespace ICSharpCode.FormsDesigner.Services
 	{
 		System.Threading.Tasks.Task ReplaceResourceImageAsync(string propertyName, byte[] imageBytes);
 		System.Threading.Tasks.Task CreateResourceImageAsync(string propertyName, byte[] imageBytes);
+		/// <summary>The images of the project's resources that the property can show.</summary>
+		System.Collections.Generic.IReadOnlyList<ProjectImage> ProjectImages(string propertyName);
+		/// <summary>Reads the image from the project's resources, or takes it away when the expression is empty.</summary>
+		System.Threading.Tasks.Task SetProjectImageAsync(string propertyName, string expression);
 	}
 
 	/// <summary>
@@ -38,6 +43,8 @@ namespace ICSharpCode.FormsDesigner.Services
 		internal static Exception TestException;
 		/// <summary>The edit that the last click started; it ends when the design host has answered.</summary>
 		internal static System.Threading.Tasks.Task LastEdit = System.Threading.Tasks.Task.CompletedTask;
+		/// <summary>The menu that the last click opened, for the DevFlow action that chooses in it.</summary>
+		internal static ContextMenu LastMenu;
 		internal static string FileFilterFor(PropertyItem propertyItem)
 			=> propertyItem?.PropertyDescriptor is IResourceImageProperty { TypeName: "System.Drawing.Icon" }
 				? "Icon files|*.ico|All files|*.*"
@@ -49,11 +56,11 @@ namespace ICSharpCode.FormsDesigner.Services
 			var button = new Button {
 				Name = ReplaceButtonName,
 				Content = "…",
-				ToolTip = "Replace resource image",
+				ToolTip = "Choose an image",
 				MinWidth = 22,
 				Padding = new Thickness(3, 0, 3, 0)
 			};
-			button.Click += (_, _) => LastEdit = ReplaceResourceImageAsync(button, propertyItem);
+			button.Click += (_, _) => Choose(button, propertyItem);
 			DockPanel.SetDock(button, Dock.Right);
 			panel.Children.Add(button);
 
@@ -68,6 +75,83 @@ namespace ICSharpCode.FormsDesigner.Services
 			});
 			panel.Children.Add(value);
 			return panel;
+		}
+
+		/// <summary>Opens a menu with the images of the project's resources, a file, and no image. Without a choice the file dialog opens at once.</summary>
+		static void Choose(Button button, PropertyItem propertyItem)
+		{
+			if (TestFileNameSelector != null || FindAncestor<PropertyGrid>(button)?.SelectedObject is not IAsyncResourceImageEditorHost host) {
+				LastEdit = ReplaceResourceImageAsync(button, propertyItem);
+				return;
+			}
+			var menu = CreateMenu(host, propertyItem, () => LastEdit = ReplaceResourceImageAsync(button, propertyItem));
+			if (menu.Items.Count == 1) {
+				LastEdit = ReplaceResourceImageAsync(button, propertyItem);
+				return;
+			}
+			LastMenu = menu;
+			menu.PlacementTarget = button;
+			menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+			menu.IsOpen = true;
+		}
+
+		internal static ContextMenu CreateMenu(IAsyncResourceImageEditorHost host, PropertyItem propertyItem, Action fromFile)
+		{
+			var name = propertyItem.PropertyDescriptor.Name;
+			var resource = propertyItem.PropertyDescriptor as IResourceImageProperty;
+			var menu = new ContextMenu { MaxHeight = 480 };
+			foreach (var image in host.ProjectImages(name)) {
+				var preview = Preview(image.Bytes);
+				var item = new MenuItem {
+					// A name can have an underscore, which a header takes for an access key.
+					Header = new TextBlock { Text = image.Name }, Icon = preview ?? Damaged(), ToolTip = preview != null ? image.FileName : image.FileName + "\n" + DamagedText, Tag = image.Expression,
+					IsChecked = Member(resource?.ResourceKey) == Member(image.Expression) && resource?.ResourceFileName?.EndsWith(image.FileName, StringComparison.OrdinalIgnoreCase) == true
+				};
+				item.Click += (_, _) => LastEdit = SetProjectImageAsync(host, name, image.Expression);
+				menu.Items.Add(item);
+			}
+			if (menu.Items.Count > 0) menu.Items.Add(new Separator());
+			var file = new MenuItem { Header = "From file..." };
+			file.Click += (_, _) => fromFile();
+			menu.Items.Add(file);
+			if (!String.IsNullOrEmpty(resource?.ResourceFileName)) {
+				var none = new MenuItem { Header = "(none)", Tag = "" };
+				none.Click += (_, _) => LastEdit = SetProjectImageAsync(host, name, "");
+				menu.Items.Add(none);
+			}
+			return menu;
+
+			static string Member(string expression) => expression?.Substring(expression.LastIndexOf('.') + 1) ?? "";
+		}
+
+		internal const string DamagedText = "This image cannot be read. The file may be damaged.";
+
+		/// <summary>In place of the preview. The image can still be chosen: the program may read a format that the preview does not know.</summary>
+		static Image Damaged() => new Image { Source = PresentationResourceService.GetBitmapSource("Icons.16x16.Warning"), Width = 16, Height = 16 };
+
+		static Image Preview(byte[] bytes)
+		{
+			try {
+				var source = new System.Windows.Media.Imaging.BitmapImage();
+				source.BeginInit();
+				source.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+				source.StreamSource = new MemoryStream(bytes);
+				source.EndInit();
+				return new Image { Source = source, Width = 16, Height = 16, Stretch = Stretch.Uniform };
+			} catch (Exception exception) {
+				// Each decoder reports a damaged image with exceptions of its own; the other images can still be chosen.
+				AddInLog.Log.Debug("Forms designer: no preview of a project image: " + exception.Message);
+				return null;
+			}
+		}
+
+		static async System.Threading.Tasks.Task SetProjectImageAsync(IAsyncResourceImageEditorHost host, string propertyName, string expression)
+		{
+			try {
+				await host.SetProjectImageAsync(propertyName, expression);
+			} catch (Exception exception) {
+				ReportFailure(exception);
+			}
 		}
 
 		static async System.Threading.Tasks.Task ReplaceResourceImageAsync(FrameworkElement source, PropertyItem propertyItem)

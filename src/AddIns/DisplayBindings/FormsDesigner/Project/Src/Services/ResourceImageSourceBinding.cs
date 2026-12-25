@@ -102,6 +102,59 @@ namespace ICSharpCode.FormsDesigner.Services
 			return true;
 		}
 
+		/// <summary>Assigns <paramref name="expression"/> to a property in InitializeComponent, or removes the assignment when it is empty.
+		/// Nothing else of the text changes. The form itself has the component name "".</summary>
+		public static string SetAssignment(string source, bool visualBasic, string componentName, string propertyName, string expression)
+		{
+			var comparison = visualBasic ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+			var root = (visualBasic ? Vb.VisualBasicSyntaxTree.ParseText(source) : CSharpSyntaxTree.ParseText(source)).GetRoot();
+			var statements = root.DescendantNodes().Select(node => node switch {
+				MethodDeclarationSyntax { Identifier.ValueText: "InitializeComponent", Body: { } body } => body.Statements.Cast<SyntaxNode>().ToList(),
+				VbSyntax.MethodBlockSyntax { BlockStatement: VbSyntax.MethodStatementSyntax method } block when method.Identifier.ValueText.Equals("InitializeComponent", comparison)
+					=> block.Statements.Cast<SyntaxNode>().ToList(),
+				_ => null
+			}).FirstOrDefault(found => found != null) ?? throw new InvalidOperationException("The designer source has no InitializeComponent method.");
+			var target = componentName.Length == 0 ? propertyName : componentName + "." + propertyName;
+			var existing = statements.Select(statement => (Statement: statement, Sides: Sides(statement))).Where(item => item.Sides.Left != null).ToList();
+			var assignment = existing.LastOrDefault(item => Name(item.Sides.Left).Equals(target, comparison));
+			if (assignment.Statement != null) {
+				if (!string.IsNullOrEmpty(expression))
+					return source.Substring(0, assignment.Sides.Right.SpanStart) + expression + source.Substring(assignment.Sides.Right.Span.End);
+				// The whole line, unless something else is on it.
+				var (start, end) = (assignment.Statement.SpanStart, assignment.Statement.Span.End);
+				var lineStart = start == 0 ? 0 : source.LastIndexOf('\n', start - 1) + 1;
+				var lineEnd = source.IndexOf('\n', end);
+				if (lineEnd >= 0 && string.IsNullOrWhiteSpace(source.Substring(lineStart, start - lineStart)) && string.IsNullOrWhiteSpace(source.Substring(end, lineEnd - end)))
+					(start, end) = (lineStart, lineEnd + 1);
+				return source.Remove(start, end - start);
+			}
+			if (string.IsNullOrEmpty(expression)) return source;
+			// After the last value of the same component, spelled as that one is.
+			var sibling = componentName.Length == 0
+				? existing.LastOrDefault(item => Name(item.Sides.Left) is var name && !name.Contains('.') && item.Sides.Right is not (ObjectCreationExpressionSyntax or VbSyntax.ObjectCreationExpressionSyntax) || Name(item.Sides.Left) is "ClientSize" or "Size")
+				: existing.LastOrDefault(item => Name(item.Sides.Left).Equals(componentName, comparison) || Name(item.Sides.Left).StartsWith(componentName + ".", comparison));
+			if (sibling.Statement == null) throw new InvalidOperationException("The designer source assigns nothing to " + (componentName.Length == 0 ? "the form." : componentName + "."));
+			var prefix = sibling.Sides.Left.ToString();
+			prefix = prefix.StartsWith("this.", StringComparison.Ordinal) ? "this." : prefix.StartsWith("Me.", StringComparison.OrdinalIgnoreCase) ? "Me." : "";
+			var at = sibling.Statement.SpanStart;
+			var line = at == 0 ? 0 : source.LastIndexOf('\n', at - 1) + 1;
+			var indentation = source.Substring(line, at - line);
+			if (!string.IsNullOrWhiteSpace(indentation)) indentation = "";
+			return source.Insert(sibling.Statement.Span.End, (source.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n") + indentation
+				+ prefix + target + " = " + expression + (visualBasic ? "" : ";"));
+
+			static (SyntaxNode Left, SyntaxNode Right) Sides(SyntaxNode statement) => statement switch {
+				ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax csharp } => (csharp.Left, csharp.Right),
+				VbSyntax.AssignmentStatementSyntax basic => (basic.Left, basic.Right),
+				_ => (null, null)
+			};
+			static string Name(SyntaxNode left)
+			{
+				var text = left.ToString();
+				return text.StartsWith("this.", StringComparison.Ordinal) ? text.Substring(5) : text.StartsWith("Me.", StringComparison.OrdinalIgnoreCase) ? text.Substring(3) : text;
+			}
+		}
+
 		static bool ValidateArguments(string componentName, string propertyName, string propertyTypeName, string resourceKey, out string error)
 		{
 			if ((componentName != "$this" && !IsIdentifier(componentName)) || !IsIdentifier(propertyName)

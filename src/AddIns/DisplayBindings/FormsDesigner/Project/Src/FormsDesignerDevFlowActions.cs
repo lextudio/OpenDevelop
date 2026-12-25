@@ -937,6 +937,42 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 			}
 		}
 
+		[DevFlowAction("od.forms-designer.properties-pad.choose-image", Description = "Click an image row's real \"…\" button and choose the entry of its menu with that text: an image of the project's resources or \"(none)\". Without a text it only lists the entries")]
+		public static async System.Threading.Tasks.Task<string> ChooseImageThroughPropertiesPad(string propertyName, string choice = null)
+		{
+			var viewContent = FindFormsDesignerViewContent();
+			if (viewContent?.IsRemoteDesignerLoaded != true)
+				return Failure("The out-of-process WinForms designer is not loaded");
+			var item = PropertyPadGrid?.Properties?.OfType<PropertyItem>().FirstOrDefault(candidate => candidate.PropertyName == propertyName);
+			var button = (item?.Editor as DockPanel)?.Children.OfType<Button>().FirstOrDefault(candidate => candidate.Name == ResourceImagePropertyEditor.ReplaceButtonName);
+			if (button == null)
+				return Failure("Properties pad has no image row: " + propertyName);
+			// A click on a row without any choice would open the file dialog.
+			if (viewContent.ProjectImages((item.PropertyDescriptor as IResourceImageProperty)?.TypeName ?? "").Count == 0)
+				return Failure("The project has no images for " + propertyName);
+			ResourceImagePropertyEditor.LastMenu = null;
+			button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+			var menu = ResourceImagePropertyEditor.LastMenu;
+			if (menu == null)
+				return Failure("The button opened no menu");
+			var entries = menu.Items.OfType<MenuItem>().Select(entry => (Text: entry.Header is TextBlock block ? block.Text : entry.Header as string, Entry: entry)).ToList();
+			var chosen = entries.FirstOrDefault(entry => entry.Text == choice).Entry;
+			var before = viewContent.RemoteDesignerState;
+			if (choice != null && chosen?.Tag is not string) {
+				menu.IsOpen = false;
+				return Failure("The menu has no such image: " + choice + "; it has " + String.Join(", ", entries.Select(entry => entry.Text)));
+			}
+			chosen?.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+			menu.IsOpen = false;
+			if (chosen != null)
+				await ResourceImagePropertyEditor.LastEdit;
+			return JsonSerializer.Serialize(new {
+				success = chosen == null || !ReferenceEquals(before, viewContent.RemoteDesignerState),
+				entries = entries.Select(entry => entry.Text), damaged = entries.Where(entry => entry.Entry.ToolTip is string text && text.Contains(ResourceImagePropertyEditor.DamagedText) && entry.Entry.Icon is Image { Source: not null }).Select(entry => entry.Text),
+				current = entries.Where(entry => entry.Entry.IsChecked).Select(entry => entry.Text).FirstOrDefault()
+			});
+		}
+
 		[DevFlowAction("od.forms-designer.pad-view-mode", Description = "Switch the shared Properties pad grid between its Properties and Events views; optionally set a Click handler name and report the events - mirrors od.winui-designer.pad-view-mode")]
 		public static async System.Threading.Tasks.Task<string> PadViewMode(string mode, string handlerName = null)
 		{

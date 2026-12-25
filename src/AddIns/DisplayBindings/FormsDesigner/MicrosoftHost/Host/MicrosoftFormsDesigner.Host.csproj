@@ -33,6 +33,7 @@
     <Compile Include="..\..\Host\DesignerImagePainter.cs" Link="DesignerImagePainter.cs" />
     <Compile Include="..\..\Host\DesignerListPainter.cs" Link="DesignerListPainter.cs" />
     <Compile Include="..\..\Host\SnapshotDesignerLoader.Localization.cs" Link="SnapshotDesignerLoader.Localization.cs" />
+    <Compile Include="..\..\Host\SnapshotDesignerLoader.ProjectResources.cs" Link="SnapshotDesignerLoader.ProjectResources.cs" />
     <Compile Include="..\..\Project\Src\Services\ResxImageResourceEditor.cs" Link="ResxImageResourceEditor.cs" />
     <Compile Include="..\..\Project\Src\Services\ResxValueEditor.cs" Link="ResxValueEditor.cs" />
     <Compile Include="..\..\Host\InheritedForm.cs" Link="InheritedForm.cs" />

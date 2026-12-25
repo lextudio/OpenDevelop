@@ -257,7 +257,8 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 	public sealed class DesignerSourceFileSnapshot
 	{
 		public string FileName { get; set; } = "";
-		/// <summary>"Source", "Designer", "Resource" or "AppXaml".</summary>
+		/// <summary>"Source", "Designer", "Resource", "AppXaml" or "ProjectResource" (values of the project's resources and settings that
+		/// a form's code names, as a .resx whose keys are the expressions; it is only read).</summary>
 		public string Kind { get; set; } = "Source";
 		public string Text { get; set; } = "";
 		public string Base64 { get; set; } = "";

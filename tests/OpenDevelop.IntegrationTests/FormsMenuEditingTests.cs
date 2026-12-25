@@ -136,6 +136,111 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 		await app.InvokeAsync("od.close-active-view");
 	}
 
+	[Fact]
+	[Trait(RuntimeCell.TraitName, RuntimeCell.LibreWinForms)]
+	public Task PropertiesPad_ShowsAnImageOfTheProjectsResources_LibreWinForms()
+		=> ProjectImageAsync(RuntimeCell.LibreWinForms);
+
+	[Fact(Skip = "The Microsoft designer backends are Windows-only; see AddInTests.MicrosoftDesignerBackendsAvailable.", SkipUnless = nameof(AddInTests.MicrosoftDesignerBackendsAvailable), SkipType = typeof(AddInTests))]
+	[Trait("DesignerBackend", "Microsoft")]
+	[Trait(RuntimeCell.TraitName, RuntimeCell.MicrosoftWinForms)]
+	public Task PropertiesPad_ShowsAnImageOfTheProjectsResources_MicrosoftWinForms()
+		=> ProjectImageAsync(RuntimeCell.MicrosoftWinForms);
+
+	/// <summary>An image of Properties.Resources, chosen in the menu of the row, read back from the code, undone, replaced by a file and taken away.</summary>
+	async Task ProjectImageAsync(string cell)
+	{
+		const string png = "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEElEQVR4nGP4z8AARAwQCgAf7gP9i18U1AAAAABJRU5ErkJggg==";
+		const string assignment = "this.box.Image = global::WinFormsSample.Properties.Resources.my_logo;";
+		var directory = await OpenFixture(cell, """
+			namespace WinFormsSample {
+			partial class Form1 {
+			    private System.Windows.Forms.PictureBox box;
+			    private void InitializeComponent() {
+			        this.box = new System.Windows.Forms.PictureBox();
+			        this.box.Location = new System.Drawing.Point(20, 20);
+			        this.box.Name = "box";
+			        this.box.Size = new System.Drawing.Size(90, 60);
+			        this.Controls.Add(this.box);
+			        this.ClientSize = new System.Drawing.Size(420, 260);
+			        this.Name = "Form1";
+			    }
+			}}
+			""");
+		var designerFile = Path.Combine(directory, "Form1.Designer.cs");
+		Directory.CreateDirectory(Path.Combine(directory, "Properties"));
+		Directory.CreateDirectory(Path.Combine(directory, "Resources"));
+		await File.WriteAllBytesAsync(Path.Combine(directory, "Resources", "my-logo.png"), Convert.FromBase64String(png));
+		await File.WriteAllTextAsync(Path.Combine(directory, "Properties", "Resources.resx"), """
+			<root>
+			  <data name="my-logo" type="System.Resources.ResXFileRef, System.Windows.Forms"><value>..\Resources\my-logo.png;System.Drawing.Bitmap, System.Drawing</value></data>
+			  <data name="broken" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64"><value>iVBORw0KGgo=</value></data>
+			  <data name="Greeting" xml:space="preserve"><value>Hello</value></data>
+			</root>
+			""");
+		await File.WriteAllTextAsync(Path.Combine(directory, "Properties", "Resources.Designer.cs"), """
+			namespace WinFormsSample.Properties {
+			    internal class Resources {
+			        internal static global::System.Resources.ResourceManager ResourceManager { get; } = new global::System.Resources.ResourceManager("WinFormsSample.Properties.Resources", typeof(Resources).Assembly);
+			        internal static System.Drawing.Bitmap my_logo { get { object obj = ResourceManager.GetObject("my-logo", null); return ((System.Drawing.Bitmap)(obj)); } }
+			        internal static System.Drawing.Bitmap broken { get { return ((System.Drawing.Bitmap)(ResourceManager.GetObject("broken", null))); } }
+			        internal static string Greeting { get { return ResourceManager.GetString("Greeting", null); } }
+			    }
+			}
+			""");
+		await app.InvokeAsync("od.show-pad", "ICSharpCode.SharpDevelop.Gui.PropertyPad");
+
+		// Selected on every try: saving leaves the source in front, and the designer loads again.
+		async Task<JsonElement> ChooseAsync(string? choice)
+		{
+			JsonElement result = default;
+			Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+				await app.InvokeAsync("od.forms-designer.select", "box");
+				result = choice == null ? await app.InvokeAsync("od.forms-designer.properties-pad.choose-image", "Image")
+					: await app.InvokeAsync("od.forms-designer.properties-pad.choose-image", "Image", choice);
+				return result.GetProperty("success").GetBoolean();
+			}, TimeSpan.FromSeconds(45)), result.ToString());
+			return result;
+		}
+		async Task<string> SavedAsync()
+		{
+			await app.InvokeAsync("od.file.save-all");
+			return await File.ReadAllTextAsync(designerFile);
+		}
+
+		var chosen = await ChooseAsync("my_logo");
+		// The damaged image is offered with a warning instead of a preview, and does not keep the menu from opening.
+		Assert.Equal(["broken", "my_logo", "From file..."], chosen.GetProperty("entries").EnumerateArray().Select(entry => entry.GetString()));
+		Assert.Equal(["broken"], chosen.GetProperty("damaged").EnumerateArray().Select(entry => entry.GetString()));
+		Assert.Contains(assignment, await SavedAsync());
+		// The design host has read the image from the code: the row knows which one it is, and can take it away.
+		var shown = await ChooseAsync(null);
+		Assert.Equal("my_logo", shown.GetProperty("current").GetString());
+		Assert.Contains("(none)", shown.GetProperty("entries").EnumerateArray().Select(entry => entry.GetString()));
+
+		Assert.True((await app.InvokeFormsHistoryAsync("od.forms-designer.undo")).GetProperty("success").GetBoolean());
+		Assert.DoesNotContain("box.Image", await SavedAsync());
+		Assert.True((await app.InvokeFormsHistoryAsync("od.forms-designer.redo")).GetProperty("success").GetBoolean());
+		Assert.Contains(assignment, await SavedAsync());
+
+		// A file instead goes into the form's own resources.
+		JsonElement replaced = default;
+		Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+			await app.InvokeAsync("od.forms-designer.select", "box");
+			replaced = await app.InvokeAsync("od.forms-designer.properties-pad.replace-resource-image", "Image", png);
+			return replaced.GetProperty("success").GetBoolean();
+		}, TimeSpan.FromSeconds(45)), replaced.ToString());
+		var source = await SavedAsync();
+		Assert.DoesNotContain("Properties.Resources", source);
+		Assert.Contains("GetObject(\"box.Image\")", source);
+		Assert.Contains("box.Image", await File.ReadAllTextAsync(Path.Combine(directory, "Form1.resx")));
+
+		await ChooseAsync("(none)");
+		Assert.DoesNotContain("box.Image", await SavedAsync());
+		Assert.DoesNotContain("box.Image", await File.ReadAllTextAsync(Path.Combine(directory, "Form1.resx")));
+		await app.InvokeAsync("od.close-active-view");
+	}
+
 	/// <summary>The design host answers a moment after the edit. What the user does in that moment must still see the edit.</summary>
 	async Task UndoSaveAndCloseRightAfterAnEditAsync(string cell)
 	{

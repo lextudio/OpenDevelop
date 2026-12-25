@@ -92,6 +92,8 @@
              Link="FormsDesigner\ResourceImageSourceBinding.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\FormsDesigner\Project\Src\Services\ImageListSourceEditing.cs"
              Link="FormsDesigner\ImageListSourceEditing.cs" />
+    <Compile Include="..\..\src\AddIns\DisplayBindings\FormsDesigner\Project\Src\Services\ProjectResourceValues.cs"
+             Link="FormsDesigner\ProjectResourceValues.cs" />
     <!-- Pure package-source-mapping rules (no IDE services); linked because the add-in's types are internal. -->
     <Compile Include="..\..\src\AddIns\Misc\PackageManagement\Project\Src\PackageSourceMappingRules.cs"
              Link="PackageManagement\PackageSourceMappingRules.cs" />
