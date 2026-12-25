@@ -291,6 +291,8 @@ internal static partial class ProjectBrowserTreeBuilder
         }
         
         SortChildren(node);
+        if (node.Kind is ProjectBrowserNodeKind.File or ProjectBrowserNodeKind.LinkedFile && node.FullPath.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
+            ReadOnlyNodeLoader.ShowMembers(node, () => SourceMemberNodes.ReadAsync(node.FullPath, projectPath));
         return node;
     }
     
