@@ -151,8 +151,7 @@ namespace ICSharpCode.ILSpyAddIn
 			var pane = FindPane(title);
 			if (pane == null)
 				return;
-			DockWorkspaceExtensibility.AddToolPane(pane);
-			pane.Show();
+			DockWorkspaceExtensibility.ShowToolPane(pane);
 			pane.IsActive = true;
 		}
 

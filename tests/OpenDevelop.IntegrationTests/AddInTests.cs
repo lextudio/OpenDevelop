@@ -7001,6 +7001,9 @@ EndGlobal
             return status.GetProperty("panes").EnumerateArray()
                 .Any(p => p.GetProperty("title").GetString() == "Search" && p.GetProperty("isVisible").GetBoolean());
         }, TimeSpan.FromSeconds(30)), "Clicking Search did not show ILSpy's Search pane: " + last);
+        // The model alone does not show it: the pane was closed, and has to be back in the window.
+        var position = await _app.InvokeAsync("od.ilspy.pane-position", "Search");
+        Assert.False(position.GetProperty("isHidden").GetBoolean(), position.ToString());
     }
 
     [Fact]

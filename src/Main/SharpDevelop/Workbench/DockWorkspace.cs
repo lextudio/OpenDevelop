@@ -635,4 +635,11 @@ public static class DockWorkspaceExtensibility
     public static void AddToolPane(ToolPaneModel pane) => DockWorkspace.Current?.AddToolPane(pane);
 
     public static void RemoveToolPane(ToolPaneModel pane) => DockWorkspace.Current?.RemoveToolPane(pane);
+
+    /// <summary>Shows a pane in front, adding it when it is not there, and again after the user closed it.</summary>
+    public static void ShowToolPane(ToolPaneModel pane)
+    {
+        AddToolPane(pane);
+        DockWorkspace.Current?.ShowToolPane(pane.ContentId);
+    }
 }

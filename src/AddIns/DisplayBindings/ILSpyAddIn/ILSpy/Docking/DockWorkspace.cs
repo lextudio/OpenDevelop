@@ -132,7 +132,11 @@ namespace ICSharpCode.ILSpy.Docking
 			var pane = ToolPanes.FirstOrDefault(p => p.ContentId == contentId);
 			if (pane != null)
 			{
+#if OPOPENDEVELOP
+				ILSpyAddIn.IlSpyWorkspaceHost.ActivatePane(contentId);
+#else
 				pane.Show();
+#endif
 				return true;
 			}
 			return false;
