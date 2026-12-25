@@ -161,7 +161,7 @@ namespace OpenDevelop.AssemblyProjects
 					return;
 				Entry? entry = null;
 				try {
-					if (IsModule(file) && File.Exists(file))
+					if (File.Exists(file) && (IsModule(file) || await Task.Run(() => !IsAssembly(file) && SingleFileApp.IsBundle(file)).ConfigureAwait(false)))
 						await OpenModuleAsync(file).ConfigureAwait(false);
 					else if (await Task.Run(() => IsAssembly(file)).ConfigureAwait(false))
 						entry = await OpenAsync(file, remember: true).ConfigureAwait(false);

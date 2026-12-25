@@ -59,6 +59,82 @@ public sealed class DecompilerNodeTests(OpenDevelopAppFixture app)
     }
 
     [Fact]
+    public Task TargetFrameworkOfAnOpenAssembly_CanBeSetAndReset() => WithMetadataAsync(async () =>
+    {
+        var menu = await MenuIdsAsync("DebugTestApp");
+        Assert.Contains("ICSharpCode.ILSpyAddIn.Commands.SetTargetFrameworkCommand", menu);
+        Assert.Contains("ICSharpCode.ILSpyAddIn.Commands.ResetTargetFrameworkCommand", menu);
+        Assert.DoesNotContain("ICSharpCode.ILSpyAddIn.Commands.ExtractAllCommand", menu);
+        string before = await FolderAsync();
+        try
+        {
+            await app.InvokeAsync("od.assembly-project.set-target-framework", Assembly, ".NETCoreApp,Version=v8.0");
+            Assert.NotEqual(before, await FolderAsync());
+            await ShowsFrameworkAsync(".NETCoreApp,Version=v8.0");
+        }
+        finally
+        {
+            await app.InvokeAsync("od.project-browser.invoke-context-menu", "ReadOnlyProject", "ICSharpCode.ILSpyAddIn.Commands.ResetTargetFrameworkCommand", await ProjectAsync("DebugTestApp"));
+        }
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => await FolderAsync() == before, TimeSpan.FromSeconds(30)), "The framework is not reset");
+        await ShowsFrameworkAsync(".NETCoreApp,Version=v10.0");
+    });
+
+    // The node of the references says which framework they are looked for in.
+    async Task ShowsFrameworkAsync(string framework)
+    {
+        string shown = "";
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+        {
+            if (!await SelectAsync("ReadOnlyNode", "References", expand: false))
+            {
+                await SelectAsync("ReadOnlyProject", await ProjectAsync("DebugTestApp"), expand: true);
+                return false;
+            }
+            await app.InvokeAsync("od.project-browser.open-selected");
+            shown = (await app.InvokeAsync("od.ilspy.status")).ToString();
+            return shown.Contains("Detected TargetFramework-Id: " + framework);
+        }, TimeSpan.FromSeconds(60)), $"No {framework} in {shown}");
+    }
+
+    async Task<string> FolderAsync()
+        => (await app.InvokeAsync("od.assembly-project.status")).GetProperty("assemblies").EnumerateArray()
+            .Single(a => a.GetProperty("name").GetString()!.StartsWith("DebugTestApp", StringComparison.Ordinal)).GetProperty("folder").GetString()!;
+
+    async Task<string> ProjectAsync(string start)
+        => (await app.InvokeAsync("od.assembly-project.status")).GetProperty("assemblies").EnumerateArray()
+            .Select(a => a.GetProperty("name").GetString()!).FirstOrDefault(n => n.StartsWith(start, StringComparison.Ordinal)) ?? start;
+
+    async Task<string> MenuIdsAsync(string project)
+    {
+        var menu = await app.InvokeAsync("od.project-browser.context-menu", "ReadOnlyProject", await ProjectAsync(project));
+        Assert.True(menu.GetProperty("success").GetBoolean(), menu.ToString());
+        return menu.ToString();
+    }
+
+    [Fact]
+    public async Task ProgramInASingleFile_ShowsWhatIsInItAndCanBeExtracted()
+    {
+        var folder = Directory.CreateTempSubdirectory("od-bundle-").FullName;
+        var program = Path.Combine(folder, "OdSingleFile.exe");
+        SingleFileBundleWriter.Write(program, (File.ReadAllBytes(Assembly), 1, "DebugTestApp.dll"), ("{ }"u8.ToArray(), 4, "OdSingleFile.runtimeconfig.json"));
+        try
+        {
+            await app.InvokeAsync("od.open-file", program);
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => await SelectAsync("ReadOnlyNode", "OdSingleFile.runtimeconfig.json", expand: false)
+                || await SelectAsync("ReadOnlyProject", "OdSingleFile.exe", expand: true) && false, TimeSpan.FromSeconds(30)), "The program does not show its files");
+            Assert.Contains("ICSharpCode.ILSpyAddIn.Commands.ExtractAllCommand", await MenuIdsAsync("OdSingleFile.exe"));
+            var entry = await app.InvokeAsync("od.project-browser.context-menu", "ReadOnlyNode", "OdSingleFile.runtimeconfig.json");
+            Assert.Contains("Extract package entry", entry.ToString());
+        }
+        finally
+        {
+            await app.InvokeAsync("od.project-browser.invoke-context-menu", "ReadOnlyProject", "OpenDevelop.AssemblyProjects.CloseAssemblyCommand", "OdSingleFile.exe");
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task ChoosingAnAssemblyList_OpensItsAssembliesAndClosesTheOthers()
     {
         var other = typeof(Assert).Assembly.Location;

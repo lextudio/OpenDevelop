@@ -12720,4 +12720,13 @@ Jokainen käännös merkitään vahvistamattomaksi.</value>
   <data name="ILSpy.SelectPdb" xml:space="preserve">
     <value>Valitse PDB...</value>
   </data>
+  <data name="ILSpy.SetTargetFramework" xml:space="preserve">
+    <value>Aseta kohdekehys...</value>
+  </data>
+  <data name="ILSpy.ResetTargetFramework" xml:space="preserve">
+    <value>Palauta kohdekehys</value>
+  </data>
+  <data name="ILSpy.ExtractAllPackageEntries" xml:space="preserve">
+    <value>Pura kaikki paketin kohteet</value>
+  </data>
 </root>

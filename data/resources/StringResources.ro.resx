@@ -12726,4 +12726,13 @@ Acordă încredere folderului doar dacă știi de unde provine.</value>
   <data name="ILSpy.SelectPdb" xml:space="preserve">
     <value>Selectează PDB...</value>
   </data>
+  <data name="ILSpy.SetTargetFramework" xml:space="preserve">
+    <value>Setează platforma țintă...</value>
+  </data>
+  <data name="ILSpy.ResetTargetFramework" xml:space="preserve">
+    <value>Resetează platforma țintă</value>
+  </data>
+  <data name="ILSpy.ExtractAllPackageEntries" xml:space="preserve">
+    <value>Extrage toate intrările pachetului</value>
+  </data>
 </root>

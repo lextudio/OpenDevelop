@@ -27,6 +27,8 @@ namespace OpenDevelop.AssemblyProjects
 				// Any other file, such as a native library or a damaged assembly, would open as text.
 				if (NuGetPackage.IsPackage(path) || await Task.Run(() => OpenAssemblies.IsAssembly(path), cancellationToken))
 					await Extensibility.Documents().OpenDocumentAsync(path, cancellationToken);
+				else if (await Task.Run(() => SingleFileApp.IsBundle(path), cancellationToken)) // on macOS and Linux without an extension
+					await OpenAssemblies.OpenModuleAsync(path, remember: true);
 				else
 					await Extensibility.Shell().ShowPromptAsync(StringParser.Parse("${res:AssemblyProjects.NoAssemblies}", new StringTagPair("Path", path)), PromptOptions.ErrorConfirm, cancellationToken);
 			}

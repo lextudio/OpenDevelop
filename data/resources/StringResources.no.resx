@@ -12714,4 +12714,13 @@ Alle oversettelser merkes med at de må kontrolleres.</value>
   <data name="ILSpy.SelectPdb" xml:space="preserve">
     <value>Velg PDB...</value>
   </data>
+  <data name="ILSpy.SetTargetFramework" xml:space="preserve">
+    <value>Angi målrammeverk...</value>
+  </data>
+  <data name="ILSpy.ResetTargetFramework" xml:space="preserve">
+    <value>Tilbakestill målrammeverk</value>
+  </data>
+  <data name="ILSpy.ExtractAllPackageEntries" xml:space="preserve">
+    <value>Pakk ut alle pakkeoppføringer</value>
+  </data>
 </root>

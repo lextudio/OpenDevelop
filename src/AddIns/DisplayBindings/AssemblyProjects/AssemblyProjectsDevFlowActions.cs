@@ -51,6 +51,13 @@ namespace OpenDevelop.AssemblyProjects
 			return JsonSerializer.Serialize(new { success = true });
 		}
 
+		[DevFlowAction("od.assembly-project.set-target-framework", Description = "What the dialog of that name does for an open assembly; the name is as .NETCoreApp,Version=v8.0, and an empty one resets it")]
+		public static async Task<string> SetTargetFrameworkAsync(string path, string frameworkName)
+		{
+			await TargetFrameworks.SelectAndReopenAsync(path, frameworkName.Length == 0 ? null : frameworkName);
+			return Status();
+		}
+
 		[DevFlowAction("od.assembly-project.close", Description = "Close an assembly project by its name (such as \"Newtonsoft.Json 13.0.3\")")]
 		public static async Task<string> Close(string name)
 			=> JsonSerializer.Serialize(new { closed = OpenAssemblies.Items.FirstOrDefault(entry => entry.Project.Name == name) is { } entry && await OpenAssemblies.CloseAsync(entry) });

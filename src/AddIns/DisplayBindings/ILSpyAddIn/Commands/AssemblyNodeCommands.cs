@@ -3,8 +3,11 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows;
 
 using ICSharpCode.ILSpy;
+using ICSharpCode.ILSpy.Views;
+using ICSharpCode.ILSpyX;
 using ICSharpCode.SharpDevelop;
 
 using OpenDevelop.AssemblyProjects;
@@ -29,16 +32,19 @@ namespace ICSharpCode.ILSpyAddIn.Commands
 		{
 			if (await GetFileAsync(context, cancellationToken).ConfigureAwait(false) is not { } file)
 				return;
-			await DecompiledEntity.UseAssemblyAsync(file, (assembly, _) => {
-				var model = IlSpyWorkspaceHost.AssemblyTreeModel;
-				if (model.FindAssemblyNode(assembly) is not { } node)
-					return;
-				var entry = App.ExportProvider.GetExports<IContextMenuEntry, IContextMenuEntryMetadata>().Select(export => export.Value).Single(entry => entry.GetType().Name == Entry);
-				var selection = TextViewContext.Create(model, [node]);
-				// Not for a .pdb or .wasm file, which is open as a project too.
-				if (entry.IsVisible(selection) && entry.IsEnabled(selection))
-					entry.Execute(selection);
-			}).ConfigureAwait(false);
+			await DecompiledEntity.UseAssemblyAsync(file, (assembly, _) => Execute(assembly)).ConfigureAwait(false);
+		}
+
+		private protected void Execute(LoadedAssembly assembly)
+		{
+			var model = IlSpyWorkspaceHost.AssemblyTreeModel;
+			if (model.FindAssemblyNode(assembly) is not { } node)
+				return;
+			var entry = App.ExportProvider.GetExports<IContextMenuEntry, IContextMenuEntryMetadata>().Select(export => export.Value).Single(entry => entry.GetType().Name == Entry);
+			var selection = TextViewContext.Create(model, [node]);
+			// Not for a .pdb or .wasm file, which is open as a project too.
+			if (entry.IsVisible(selection) && entry.IsEnabled(selection))
+				entry.Execute(selection);
 		}
 	}
 
@@ -77,6 +83,24 @@ namespace ICSharpCode.ILSpyAddIn.Commands
 		private protected override string Entry => "OpenCmdHere";
 	}
 
+	/// <summary>Writes all files of a program that was published as a single file into a folder. Its nodes have ILSpy's entry for one of them.</summary>
+	[Contribution]
+	public sealed class ExtractAllCommand : AssemblyNodeCommand
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:ILSpy.ExtractAllPackageEntries}") {
+			Placements = [ScopeSearch.AssemblyMenu],
+			// The path of an open assembly is its folder in the cache, that of another file the file itself.
+			VisibleWhen = !ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveSelectionPath, @"[\\/]OpenDevelop[\\/]Decompiled[\\/]|\.([pP][dD][bB]|[wW][aA][sS][mM]|[dD][lL][lL])$"),
+		};
+		private protected override string Entry => "ExtractAllPackageEntriesContextMenuEntry";
+
+		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		{
+			if (await GetFileAsync(context, cancellationToken).ConfigureAwait(false) is { } file)
+				await DecompiledEntity.UseBundleAsync(file, Execute).ConfigureAwait(false);
+		}
+	}
+
 	/// <summary>As ILSpy's entry, which shows its own tree again afterwards: here the assembly's files are decompiled again, with the names from the PDB.</summary>
 	[Contribution]
 	public sealed class SelectPdbCommand : AssemblyNodeCommand
@@ -103,6 +127,45 @@ namespace ICSharpCode.ILSpyAddIn.Commands
 				return IlSpyWorkspaceHost.AssemblyTreeModel.AssemblyList.OpenAssembly(file, isAutoLoaded: true).LoadDebugInfo(pdb);
 			}).Unwrap().ConfigureAwait(false);
 			await OpenAssemblies.SelectPdbAsync(file, pdb).ConfigureAwait(false);
+		}
+	}
+
+	/// <summary>As ILSpy's entry, with its dialog: here the assembly's files are decompiled again, with the references of that framework.</summary>
+	[Contribution]
+	public sealed class SetTargetFrameworkCommand : AssemblyNodeCommand
+	{
+		public override CommandConfiguration CommandConfiguration => InMenu("${res:ILSpy.SetTargetFramework}");
+		private protected override string Entry => "SetTargetFrameworkContextMenuEntry";
+
+		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		{
+			if (await GetFileAsync(context, cancellationToken).ConfigureAwait(false) is not { } file || !OpenAssemblies.IsAssembly(file))
+				return;
+			string? before = TargetFrameworks.Selected(file);
+			string current = before ?? await Task.Run(() => TargetFrameworks.Detect(file), cancellationToken).ConfigureAwait(false);
+			string? result = await SD.MainThread.InvokeAsync(() => {
+				var dialog = new SetTargetFrameworkDialog(current) { Owner = Application.Current.MainWindow };
+				return dialog.ShowDialog() == true ? dialog.Result : null;
+			}).ConfigureAwait(false);
+			if (result == null)
+				return;
+			string? framework = result.Length == 0 ? null : result;
+			if (framework != before && (before != null || framework != current))
+				await TargetFrameworks.SelectAndReopenAsync(file, framework).ConfigureAwait(false);
+		}
+	}
+
+	/// <summary>Always in the menu, which cannot ask whether a framework was set; without one it does nothing.</summary>
+	[Contribution]
+	public sealed class ResetTargetFrameworkCommand : AssemblyNodeCommand
+	{
+		public override CommandConfiguration CommandConfiguration => InMenu("${res:ILSpy.ResetTargetFramework}");
+		private protected override string Entry => "ResetTargetFrameworkContextMenuEntry";
+
+		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		{
+			if (await GetFileAsync(context, cancellationToken).ConfigureAwait(false) is { } file && TargetFrameworks.Selected(file) != null)
+				await TargetFrameworks.SelectAndReopenAsync(file, null).ConfigureAwait(false);
 		}
 	}
 }

@@ -60,6 +60,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../OpenDevelop.Base.Tests/SyntheticPdb.cs" Link="SyntheticPdb.cs" />
+    <Compile Include="../OpenDevelop.Base.Tests/SingleFileBundleWriter.cs" Link="SingleFileBundleWriter.cs" />
   </ItemGroup>
 
   <!-- These designers deploy outside the host app's output tree. Build them with the

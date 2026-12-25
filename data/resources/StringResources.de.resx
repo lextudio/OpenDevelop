@@ -12729,4 +12729,13 @@ Jede Übersetzung wird als ungeprüft markiert.</value>
   <data name="ILSpy.SelectPdb" xml:space="preserve">
     <value>PDB auswählen...</value>
   </data>
+  <data name="ILSpy.SetTargetFramework" xml:space="preserve">
+    <value>Zielframework festlegen...</value>
+  </data>
+  <data name="ILSpy.ResetTargetFramework" xml:space="preserve">
+    <value>Zielframework zurücksetzen</value>
+  </data>
+  <data name="ILSpy.ExtractAllPackageEntries" xml:space="preserve">
+    <value>Alle Paketeinträge extrahieren</value>
+  </data>
 </root>

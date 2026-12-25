@@ -12725,4 +12725,13 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="ILSpy.SelectPdb" xml:space="preserve">
     <value>PDB を選択...</value>
   </data>
+  <data name="ILSpy.SetTargetFramework" xml:space="preserve">
+    <value>ターゲット フレームワークを設定...</value>
+  </data>
+  <data name="ILSpy.ResetTargetFramework" xml:space="preserve">
+    <value>ターゲット フレームワークをリセット</value>
+  </data>
+  <data name="ILSpy.ExtractAllPackageEntries" xml:space="preserve">
+    <value>すべてのパッケージ エントリを抽出</value>
+  </data>
 </root>

@@ -12718,4 +12718,13 @@ Elke vertaling wordt gemarkeerd als te controleren.</value>
   <data name="ILSpy.SelectPdb" xml:space="preserve">
     <value>PDB selecteren...</value>
   </data>
+  <data name="ILSpy.SetTargetFramework" xml:space="preserve">
+    <value>Doelframework instellen...</value>
+  </data>
+  <data name="ILSpy.ResetTargetFramework" xml:space="preserve">
+    <value>Doelframework opnieuw instellen</value>
+  </data>
+  <data name="ILSpy.ExtractAllPackageEntries" xml:space="preserve">
+    <value>Alle pakketvermeldingen uitpakken</value>
+  </data>
 </root>

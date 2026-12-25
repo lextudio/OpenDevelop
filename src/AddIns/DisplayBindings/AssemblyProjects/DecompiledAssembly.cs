@@ -72,7 +72,11 @@ namespace OpenDevelop.AssemblyProjects
 				debugInfo = settings.UseDebugSymbols ? AssemblySymbols.Load(module, pdbFile) : null;
 				if (debugInfo != null)
 					contentHash = SHA256.HashData([.. contentHash, .. HashFile(debugInfo.SourceFileName)]);
-				var resolver = ModuleFile.Resolver(AssemblyFile, module);
+				// Other references can give other code: the folder is another one too.
+				string? targetFramework = TargetFrameworks.Selected(AssemblyFile);
+				if (targetFramework != null)
+					contentHash = SHA256.HashData([.. contentHash, .. Encoding.UTF8.GetBytes(targetFramework)]);
+				var resolver = ModuleFile.Resolver(AssemblyFile, module, targetFramework);
 				foreach (string directory in extraReferenceDirectories ?? Array.Empty<string>())
 					resolver.AddSearchDirectory(directory);
 				Resolver = resolver;

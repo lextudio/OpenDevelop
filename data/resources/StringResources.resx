@@ -13074,4 +13074,13 @@ Trust the folder only if you know where it came from.</value>
   <data name="ILSpy.SelectPdb" xml:space="preserve">
     <value>Select PDB...</value>
   </data>
+  <data name="ILSpy.SetTargetFramework" xml:space="preserve">
+    <value>Set Target Framework...</value>
+  </data>
+  <data name="ILSpy.ResetTargetFramework" xml:space="preserve">
+    <value>Reset Target Framework</value>
+  </data>
+  <data name="ILSpy.ExtractAllPackageEntries" xml:space="preserve">
+    <value>Extract all package entries</value>
+  </data>
 </root>

@@ -12721,4 +12721,13 @@ Todas as traduções ficam marcadas como por confirmar.</value>
   <data name="ILSpy.SelectPdb" xml:space="preserve">
     <value>Selecionar PDB...</value>
   </data>
+  <data name="ILSpy.SetTargetFramework" xml:space="preserve">
+    <value>Definir arquitetura de destino...</value>
+  </data>
+  <data name="ILSpy.ResetTargetFramework" xml:space="preserve">
+    <value>Repor arquitetura de destino</value>
+  </data>
+  <data name="ILSpy.ExtractAllPackageEntries" xml:space="preserve">
+    <value>Extrair todas as entradas do pacote</value>
+  </data>
 </root>

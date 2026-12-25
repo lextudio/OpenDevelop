@@ -12718,4 +12718,13 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="ILSpy.SelectPdb" xml:space="preserve">
     <value>PDB 선택...</value>
   </data>
+  <data name="ILSpy.SetTargetFramework" xml:space="preserve">
+    <value>대상 프레임워크 설정...</value>
+  </data>
+  <data name="ILSpy.ResetTargetFramework" xml:space="preserve">
+    <value>대상 프레임워크 다시 설정</value>
+  </data>
+  <data name="ILSpy.ExtractAllPackageEntries" xml:space="preserve">
+    <value>모든 패키지 항목 추출</value>
+  </data>
 </root>

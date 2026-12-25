@@ -40,7 +40,10 @@ namespace OpenDevelop.AssemblyProjects
 		}
 
 		/// <summary>Finds what an assembly references. Of those files it reads the metadata, also into memory: the decompiler keeps them until it is done.</summary>
-		internal static UniversalAssemblyResolver Resolver(string assemblyFile, PEFile module)
-			=> new(assemblyFile, throwOnError: false, module.DetectTargetFrameworkId(), streamOptions: PEStreamOptions.PrefetchMetadata);
+		internal static UniversalAssemblyResolver Resolver(string assemblyFile, PEFile module) => Resolver(assemblyFile, module, TargetFrameworks.Selected(assemblyFile));
+
+		/// <param name="targetFramework">The one the user set; null for the one the assembly names.</param>
+		internal static UniversalAssemblyResolver Resolver(string assemblyFile, PEFile module, string? targetFramework)
+			=> new(assemblyFile, throwOnError: false, targetFramework ?? module.DetectTargetFrameworkId(), streamOptions: PEStreamOptions.PrefetchMetadata);
 	}
 }

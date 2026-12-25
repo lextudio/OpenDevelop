@@ -12725,4 +12725,13 @@ Minden fordítás ellenőrizendő jelölést kap.</value>
   <data name="ILSpy.SelectPdb" xml:space="preserve">
     <value>PDB kiválasztása...</value>
   </data>
+  <data name="ILSpy.SetTargetFramework" xml:space="preserve">
+    <value>Célkeretrendszer beállítása...</value>
+  </data>
+  <data name="ILSpy.ResetTargetFramework" xml:space="preserve">
+    <value>Célkeretrendszer visszaállítása</value>
+  </data>
+  <data name="ILSpy.ExtractAllPackageEntries" xml:space="preserve">
+    <value>Az összes csomagbejegyzés kibontása</value>
+  </data>
 </root>

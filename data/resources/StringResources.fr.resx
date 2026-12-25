@@ -12705,4 +12705,13 @@ Chaque traduction est marquée comme étant à vérifier.</value>
   <data name="ILSpy.SelectPdb" xml:space="preserve">
     <value>Sélectionner un PDB...</value>
   </data>
+  <data name="ILSpy.SetTargetFramework" xml:space="preserve">
+    <value>Définir le framework cible...</value>
+  </data>
+  <data name="ILSpy.ResetTargetFramework" xml:space="preserve">
+    <value>Réinitialiser le framework cible</value>
+  </data>
+  <data name="ILSpy.ExtractAllPackageEntries" xml:space="preserve">
+    <value>Extraire toutes les entrées du package</value>
+  </data>
 </root>

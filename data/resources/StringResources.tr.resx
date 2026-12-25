@@ -12720,4 +12720,13 @@ Her çeviri doğrulanacak olarak işaretlenir.</value>
   <data name="ILSpy.SelectPdb" xml:space="preserve">
     <value>PDB Seç...</value>
   </data>
+  <data name="ILSpy.SetTargetFramework" xml:space="preserve">
+    <value>Hedef Çerçeveyi Ayarla...</value>
+  </data>
+  <data name="ILSpy.ResetTargetFramework" xml:space="preserve">
+    <value>Hedef Çerçeveyi Sıfırla</value>
+  </data>
+  <data name="ILSpy.ExtractAllPackageEntries" xml:space="preserve">
+    <value>Tüm paket girdilerini ayıkla</value>
+  </data>
 </root>

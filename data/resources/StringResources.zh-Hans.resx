@@ -12681,4 +12681,13 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="ILSpy.SelectPdb" xml:space="preserve">
     <value>选择 PDB...</value>
   </data>
+  <data name="ILSpy.SetTargetFramework" xml:space="preserve">
+    <value>设置目标框架...</value>
+  </data>
+  <data name="ILSpy.ResetTargetFramework" xml:space="preserve">
+    <value>重置目标框架</value>
+  </data>
+  <data name="ILSpy.ExtractAllPackageEntries" xml:space="preserve">
+    <value>提取所有包条目</value>
+  </data>
 </root>

@@ -55,6 +55,33 @@ namespace OpenDevelop.Base.Tests
 			return runningTotalOfTheTest;
 		}
 
+		/// <summary>ILSpy's "Set Target Framework": the references are those of that framework, and the files lie in a folder of their own.</summary>
+		[Fact]
+		public void TargetFrameworkTheUserSet_IsUsedForTheReferences()
+		{
+			string copy = Path.Combine(root, "alone", Path.GetFileName(Sample));
+			Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
+			File.Copy(Sample, copy);
+			var cache = new DecompiledCache(Path.Combine(root, "cache"));
+			Assert.StartsWith(".NETCoreApp,Version=v", TargetFrameworks.Detect(copy));
+			using var before = new DecompiledAssembly(copy, cache);
+			try {
+				TargetFrameworks.Select(copy, ".NETCoreApp,Version=v8.0");
+				using var set = new DecompiledAssembly(copy, cache);
+				Assert.NotEqual(before.Folder, set.Folder);
+				// What is found depends on what is installed; so the framework the engine searches is read from it.
+				Assert.Equal(8, SearchedVersion(set).Major);
+				Assert.True(SearchedVersion(before).Major >= 11);
+			} finally {
+				TargetFrameworks.Select(copy, null);
+			}
+			using var reset = new DecompiledAssembly(copy, cache);
+			Assert.Equal(before.Folder, reset.Folder);
+
+			static Version SearchedVersion(DecompiledAssembly assembly)
+				=> (Version)assembly.Resolver.GetType().GetField("targetFrameworkVersion", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(assembly.Resolver)!;
+		}
+
 		/// <summary>ILSpy names local variables as the PDB does: the one beside the assembly, or one selected elsewhere. The debugger must find the same folder.</summary>
 		[Fact]
 		public async Task LocalsHaveTheirNamesFromTheSymbols()

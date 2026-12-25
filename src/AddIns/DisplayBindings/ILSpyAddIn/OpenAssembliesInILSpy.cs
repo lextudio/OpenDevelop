@@ -74,9 +74,12 @@ namespace ICSharpCode.ILSpyAddIn
 				list.Unload(assembly);
 			}
 			foreach (var project in open)
-				if (!loaded.ContainsKey(project) && project.DecompiledFrom?.AssemblyFile is { } file)
+				if (!loaded.ContainsKey(project) && project.DecompiledFrom?.AssemblyFile is { } file) {
 					// Auto-loaded: not saved with the list, as the user did not open it.
-					loaded[project] = list.OpenAssembly(file, isAutoLoaded: !OpenAssemblies.IsRemembered(project));
+					var assembly = loaded[project] = list.OpenAssembly(file, isAutoLoaded: !OpenAssemblies.IsRemembered(project));
+					// Before ILSpy looks for its references.
+					assembly.TargetFrameworkIdOverride = TargetFrameworks.Selected(file);
+				}
 		}
 	}
 }

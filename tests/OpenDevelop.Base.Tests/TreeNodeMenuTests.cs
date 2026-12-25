@@ -9,6 +9,7 @@ using ICSharpCode.ILSpy.Util;
 using ICSharpCode.ILSpyX;
 using ICSharpCode.ILSpyX.TreeView;
 using ICSharpCode.SharpDevelop;
+using OpenDevelop.AssemblyProjects;
 using Xunit;
 
 namespace OpenDevelop.Base.Tests;
@@ -91,6 +92,37 @@ public sealed class TreeNodeMenuTests : IDisposable
 			Assert.DoesNotContain(Resources._Remove, mixed);
 		} finally {
 			Directory.Delete(Path.GetDirectoryName(text)!, true);
+		}
+	}
+
+	/// <summary>A program published as a single file: the entries of its nodes, and what they write.</summary>
+	[UIFact]
+	public async Task FilesInAProgram_CanBeExtracted()
+	{
+		string folder = Directory.CreateTempSubdirectory("od-bundle-").FullName;
+		try {
+			string assembly = typeof(ICSharpCode.Core.AddIn).Assembly.Location, program = Path.Combine(folder, "Program"), output = Path.Combine(folder, "out");
+			byte[] text = "{ }"u8.ToArray();
+			SingleFileBundleWriter.Write(program, (File.ReadAllBytes(assembly), 1, "ICSharpCode.Core.dll"), (text, 4, "Program.runtimeconfig.json"), (text, 0, "Data/values.json"));
+			Assert.True(SingleFileApp.IsBundle(program));
+			Assert.False(SingleFileApp.IsBundle(assembly));
+
+			var root = (await OpenAsync(program, assembly)).Children;
+			SharpTreeNode bundle = root[0];
+			Assert.Contains(Resources.ExtractAllPackageEntries, Menu(bundle));
+			Assert.DoesNotContain(Resources.ExtractAllPackageEntries, Menu(root[1]));
+			bundle.EnsureLazyChildren();
+			Assert.Equal(3, bundle.Children.Count);
+			foreach (SharpTreeNode child in bundle.Children) // the folder, the assembly and the other file
+				Assert.Contains(Resources.ExtractPackageEntry, Menu(child));
+
+			var package = (await ((AssemblyTreeNode)bundle).LoadedAssembly.GetLoadResultAsync()).Package!;
+			ExtractPackageEntryContextMenuEntry.Extract(new ICSharpCode.Decompiler.PlainTextOutput(), package.Entries.Select(entry => (entry, entry.FullName)), output, isFile: false);
+			Assert.Equal(File.ReadAllBytes(assembly), File.ReadAllBytes(Path.Combine(output, "ICSharpCode.Core.dll")));
+			Assert.Equal(text, File.ReadAllBytes(Path.Combine(output, "Program.runtimeconfig.json")));
+			Assert.Equal(text, File.ReadAllBytes(Path.Combine(output, "Data", "values.json")));
+		} finally {
+			Directory.Delete(folder, true);
 		}
 	}
 

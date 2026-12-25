@@ -12722,4 +12722,13 @@ Varje översättning markeras med att den behöver granskas.</value>
   <data name="ILSpy.SelectPdb" xml:space="preserve">
     <value>Välj PDB...</value>
   </data>
+  <data name="ILSpy.SetTargetFramework" xml:space="preserve">
+    <value>Ange målramverk...</value>
+  </data>
+  <data name="ILSpy.ResetTargetFramework" xml:space="preserve">
+    <value>Återställ målramverk</value>
+  </data>
+  <data name="ILSpy.ExtractAllPackageEntries" xml:space="preserve">
+    <value>Extrahera alla paketposter</value>
+  </data>
 </root>

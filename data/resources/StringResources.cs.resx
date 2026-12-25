@@ -12712,4 +12712,13 @@ Každý překlad bude označen k ověření.</value>
   <data name="ILSpy.SelectPdb" xml:space="preserve">
     <value>Vybrat PDB...</value>
   </data>
+  <data name="ILSpy.SetTargetFramework" xml:space="preserve">
+    <value>Nastavit cílovou architekturu...</value>
+  </data>
+  <data name="ILSpy.ResetTargetFramework" xml:space="preserve">
+    <value>Obnovit cílovou architekturu</value>
+  </data>
+  <data name="ILSpy.ExtractAllPackageEntries" xml:space="preserve">
+    <value>Extrahovat všechny položky balíčku</value>
+  </data>
 </root>

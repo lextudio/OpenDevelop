@@ -12715,4 +12715,13 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="ILSpy.SelectPdb" xml:space="preserve">
     <value>Выбрать PDB...</value>
   </data>
+  <data name="ILSpy.SetTargetFramework" xml:space="preserve">
+    <value>Задать целевую платформу...</value>
+  </data>
+  <data name="ILSpy.ResetTargetFramework" xml:space="preserve">
+    <value>Сбросить целевую платформу</value>
+  </data>
+  <data name="ILSpy.ExtractAllPackageEntries" xml:space="preserve">
+    <value>Извлечь все записи пакета</value>
+  </data>
 </root>
