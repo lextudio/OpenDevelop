@@ -1,6 +1,9 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Reflection;
+using System.Reflection.Emit;
+using System.Runtime.Versioning;
 using System.Threading;
 using System.Threading.Tasks;
 using ICSharpCode.Decompiler;
@@ -45,6 +48,39 @@ public sealed class ProjectExportTests : IDisposable
 		Assert.Contains("Decompiled from here", Assert.IsType<System.Xml.Linq.XComment>(project.FirstNode).Value);
 		Assert.Equal("Project", project.Root!.Name.LocalName);
 		Assert.Contains(Directory.EnumerateFiles(directory, "LanguageServiceProjectSnapshot.cs", SearchOption.AllDirectories), file => File.ReadAllText(file).Contains("class LanguageServiceProjectSnapshot"));
+	}
+
+	/// <summary>A library for another framework, which uses an assembly of the .NET that runs this test.</summary>
+	static void WriteLibrary(string file, string framework)
+	{
+		var library = new PersistedAssemblyBuilder(new AssemblyName("Library"), typeof(object).Assembly,
+			[new CustomAttributeBuilder(typeof(TargetFrameworkAttribute).GetConstructor([typeof(string)])!, [framework])]);
+		var type = library.DefineDynamicModule("Library").DefineType("Library.Holder", TypeAttributes.Public);
+		type.DefineField("Client", typeof(System.Net.Http.Json.JsonContent), FieldAttributes.Public);
+		type.CreateType();
+		library.Save(file);
+	}
+
+	[Theory]
+	[InlineData(".NETStandard,Version=v2.0", "netstandard2.0", false)]
+	[InlineData(".NETStandard,Version=v2.0", "netstandard2.0", true)]
+	[InlineData(".NETFramework,Version=v4.7.2", "net472", true)]
+	public async Task ALibraryForAnotherFramework_ReferencesPackages(string framework, string folder, bool isInPackage)
+	{
+		string package = Path.Combine(directory, "package"), file = Path.Combine(Directory.CreateDirectory(Path.Combine(package, "lib", folder)).FullName, "Library.dll");
+		WriteLibrary(file, framework);
+		if (isInPackage) {
+			File.WriteAllText(Path.Combine(package, "Library.nuspec"), "<package><metadata><id>Library</id><version>1.0.0</version><dependencies><dependency id='System.Net.Http.Json' version='8.0.1' /></dependencies></metadata></package>");
+			File.WriteAllText(Path.Combine(package, "Library.1.0.0.nupkg.sha512"), "");
+		}
+		var result = await ProjectExport.SaveAsync(file, Path.Combine(directory, "saved"), new DecompilerSettings { ThrowOnAssemblyResolveErrors = false }, ["Decompiled from here"], null, TestContext.Current.CancellationToken);
+		var project = System.Xml.Linq.XDocument.Load(result.ProjectFile);
+		Assert.Contains("Decompiled from here", Assert.IsType<System.Xml.Linq.XComment>(project.FirstNode).Value);
+		Assert.Equal(folder, project.Descendants("TargetFramework").Single().Value);
+		string version = isInPackage ? "8.0.1" : typeof(System.Net.Http.Json.JsonContent).Assembly.GetName().Version!.ToString(3);
+		Assert.Equal(version, (string?)project.Descendants("PackageReference").Single(e => (string?)e.Attribute("Include") == "System.Net.Http.Json").Attribute("Version"));
+		Assert.DoesNotContain(project.Descendants("Reference"), e => (string?)e.Attribute("Include") == "System.Net.Http.Json");
+		Assert.DoesNotContain(project.Descendants("HintPath"), e => e.Value.Contains("Microsoft.NETCore.App"));
 	}
 
 	[Fact]

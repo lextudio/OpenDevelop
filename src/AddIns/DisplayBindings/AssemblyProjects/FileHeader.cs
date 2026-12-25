@@ -41,6 +41,15 @@ namespace OpenDevelop.AssemblyProjects
 		/// </summary>
 		static string? PackageOf(string assemblyFile)
 		{
+			var metadata = ManifestOf(assemblyFile, out string path);
+			string? Value(string name) => metadata?.Elements().FirstOrDefault(e => e.Name.LocalName == name)?.Value.Trim();
+			return Value("id") is { Length: > 0 } id ? $"{id} {Value("version")}, {path}" : null;
+		}
+
+		/// <summary>The metadata in the .nuspec of the package an assembly lies in, and where in the package that is; null when it lies in none.</summary>
+		internal static XElement? ManifestOf(string assemblyFile, out string path)
+		{
+			path = "";
 			var folder = Directory.GetParent(assemblyFile);
 			for (int level = 0; folder != null && level < 6; level++, folder = folder.Parent) {
 				try {
@@ -48,9 +57,8 @@ namespace OpenDevelop.AssemblyProjects
 						|| !folder.EnumerateFiles("*.nupkg*").Any() && !File.Exists(Path.Combine(folder.FullName, DecompiledCache.UseFileName)))
 						continue;
 					using var reader = XmlReader.Create(nuspec.FullName, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null });
-					var metadata = XDocument.Load(reader).Root?.Elements().FirstOrDefault(e => e.Name.LocalName == "metadata");
-					string? Value(string name) => metadata?.Elements().FirstOrDefault(e => e.Name.LocalName == name)?.Value.Trim();
-					return Value("id") is { Length: > 0 } id ? $"{id} {Value("version")}, {Path.GetRelativePath(folder.FullName, assemblyFile).Replace('\\', '/')}" : null;
+					path = Path.GetRelativePath(folder.FullName, assemblyFile).Replace('\\', '/');
+					return XDocument.Load(reader).Root?.Elements().FirstOrDefault(e => e.Name.LocalName == "metadata");
 				} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or XmlException) {
 					return null;
 				}

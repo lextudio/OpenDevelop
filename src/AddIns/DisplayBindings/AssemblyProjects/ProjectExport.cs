@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 using ICSharpCode.BamlDecompiler;
 using ICSharpCode.Decompiler;
 using ICSharpCode.Decompiler.CSharp;
@@ -65,8 +66,9 @@ namespace OpenDevelop.AssemblyProjects
 				using (var writer = new StreamWriter(projectFile))
 					id = decompiler.DecompileProject(module, folder, writer, cancellationToken);
 				cancellationToken.ThrowIfCancellationRequested();
-				string project = File.ReadAllText(projectFile);
-				File.WriteAllText(projectFile, project.Insert(project.IndexOf("<Project", StringComparison.Ordinal), FileHeader.AsXml(header) + Environment.NewLine));
+				var project = XElement.Load(projectFile);
+				ProjectReferences.Repair(project, folder, module.AssemblyReferences.GroupBy(reference => reference.Name).ToDictionary(group => group.Key, group => group.First().Version ?? new Version()), ProjectReferences.Dependencies(assemblyFile));
+				File.WriteAllText(projectFile, FileHeader.AsXml(header) + Environment.NewLine + project + Environment.NewLine);
 				done = true;
 				return new Result(projectFile, decompiler.Errors.Select(error => error.Message).ToArray(), id);
 			} finally {
