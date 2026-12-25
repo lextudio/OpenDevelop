@@ -33,6 +33,7 @@ public sealed class CopyTemplateTests
 	[InlineData("ProgressBar", "<ProgressBar Height=\"10\" Value=\"5\" />")]
 	[InlineData("Slider", "<Slider />")]
 	[InlineData("Slider", "<Slider Orientation=\"Vertical\" />")]
+	[InlineData("ComboBox", "<ComboBox IsEditable=\"True\" />")]
 	[InlineData("ScrollBar", "<ScrollBar />")]
 	[InlineData("TabControl", "<TabControl />")]
 	[InlineData("Expander", "<Expander Header=\"A\" />")]

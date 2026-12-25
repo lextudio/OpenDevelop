@@ -2654,3 +2654,6 @@ the document (its own key, or set by a style there) is copied as written. One of
 - The keys in the source are single odd characters. The copy has readable ones (`ButtonBrush1`), and brings the brushes and styles it uses.
 - The style's triggers decide between several templates (a vertical `Slider`, an editable `ComboBox`): the copy is the one shown.
 - Refused: templates from App.xaml, another dictionary, a control library or the Fluent theme, and one written in place.
+
+The engine dropped every binding of a style (`Setter.Value`, `DataTrigger.Binding`, `Condition.Binding`), because a binding asked for its
+value throws when the target is no dependency property. `BindingWrapper` now hands over the binding itself.
