@@ -11,6 +11,9 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../Shared/FileDialogs.cs;../../Shared/LastSession.cs;../../Shared/DesignerNotice.cs;../../Shared/Ide/*.cs" />
+    <!-- Programs, the debugger and the terminal, as in the web version; the page's part of Dotnet is here in DeviceDotnet.cs. -->
+    <Compile Include="../../Browser/Port/RunMessage.cs" />
+    <Compile Include="../../Browser/Services/Dotnet.cs;../../Browser/Services/DotnetRun.cs;../../Browser/Services/DebugAdapterInput.cs;../../Browser/Services/TextPipe.cs;../../Browser/Services/OneWayStream.cs;../../Browser/Services/PageWait.cs;../../Browser/Services/ProgramStarter.cs;../../Browser/Services/Terminal.cs;../../Browser/Services/CommandLine.cs;../../Browser/Services/CommandLineParser.cs;../../Browser/Services/FileCommands.cs;../../Browser/Services/LineEditor.cs" />
     <Reference Include="$(IdeFolder)OpenAvalon.Abstractions.dll" Private="false" />
     <Reference Include="$(IdeFolder)PresentationFramework.dll;$(IdeFolder)PresentationCore.dll;$(IdeFolder)WindowsBase.dll;$(IdeFolder)System.Xaml.dll" Private="false" />
     <Reference Include="$(IdeFolder)OpenDevelop.dll;$(IdeFolder)ICSharpCode.*.dll;$(IdeFolder)Nerdbank.Streams.dll;$(IdeFolder)log4net.dll" Private="false" />

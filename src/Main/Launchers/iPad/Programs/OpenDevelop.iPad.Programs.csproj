@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Runs one console program of the user in the IDE's process. Loaded anew for each run, see Ide/ProgramContext.cs. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>OpenDevelop.Launchers.iPad.Programs</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Browser/Build/ProgramRun.cs;../../Browser/Build/Answers.cs;../../Browser/Build/Instructions.cs;../../Browser/Port/RunMessage.cs" />
+    <!-- The IDE has this version too. -->
+    <PackageVersion Include="Mono.Cecil" Version="0.11.6" />
+    <PackageReference Include="Mono.Cecil" />
+  </ItemGroup>
+</Project>

@@ -5,7 +5,7 @@ using ICSharpCode.SharpDevelop.Gui;
 
 namespace OpenDevelop.Launchers.Browser;
 
-/// <summary>`dotnet` and what it built: builds, restores, the debug adapter and the user's programs. A page starts nothing else.</summary>
+/// <summary>`dotnet` and what it built: builds, restores, the debug adapter and the user's programs. Nothing else starts.</summary>
 sealed class ProgramStarter : IProgramProcessStarter
 {
 	public IProgramProcess Start(ProgramProcessStart start)
@@ -30,7 +30,7 @@ sealed class ProgramStarter : IProgramProcessStarter
 			return [program + ".dll", .. start.Arguments];
 		if (Path.GetFileNameWithoutExtension(program) == "dotnet")
 			return [.. start.Arguments];
-		throw new Win32Exception(2, $"A web page cannot start '{program}'.");
+		throw new Win32Exception(2, $"'{program}' cannot start {Dotnet.Here}.");
 	}
 
 	static string[] EnvironmentOf(ProgramProcessStart start)

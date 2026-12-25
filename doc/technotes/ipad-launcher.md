@@ -30,6 +30,7 @@ src/Main/Launchers/iPad/run.ps1               # installs and starts it on the iP
 | `OpenDevelop.iPad.Ide.dll` | the launcher's half that uses the IDE's types (`Ide/`). The application's project does not refer to them |
 | `ide` | the IDE: assemblies, `data`, `AddIns`, collected by `../Shared/stage-ide.ps1`. Add-ins are loaded by path, so they are files |
 | `dotnet` | the managed part of the .NET SDK and the packages of a WPF project, collected by `../Shared/Sdk/pack-sdk.ps1` |
+| `programs` | what a program of the user gets for itself: a console, and `Programs/`, which runs it |
 
 The bundle is read-only. The settings are in `Library/OpenDevelop` of the application's data, packages that a project restores in `Library/nuget`, and
 the user's files in `Documents`, which a computer on the cable can see.
@@ -42,8 +43,20 @@ interpreted.
 - **Start.** `IdeLauncher` is what OpenAvalon's entry point creates as the application. `Ide/Starter.cs` prepares the process, and
   `../Shared/Ide/IdeStart.cs` starts the IDE.
 - **`dotnet`.** `Ide/DotnetInProcess.cs` gives the IDE `build`, `restore`, `clean` and `msbuild` through a stream to `../Shared/Ide/BuildHost.cs`, which
-  runs the packed SDK's MSBuild in the IDE's process. Starting anything else fails with "cannot start". MSBuild takes the console while it runs, so
+  runs the packed SDK's MSBuild in the IDE's process. MSBuild takes the console while it runs, so
   the IDE's log goes to the console of the start (`Starter.SeparateLog`).
+- **Programs that were built** run in the IDE's process too, if they are console programs; anything else fails with "cannot start". The code is the web
+  version's (`../Browser/Services`, `../Browser/Build/ProgramRun.cs`), which has a process for each program. What the iPad has in its place:
+  - `Ide/ProgramContext.cs` is a load context for one run. The framework is the IDE's; the program, its libraries, a console (`../Browser/Runtime/Console`)
+    and what runs it (`Programs/`) are loaded anew, so their static members belong to the run. They are loaded from memory: the runtime would give
+    the old file again after the next build. The contexts stay in memory until the IDE ends.
+  - `Programs/ProgramWeaver.cs` changes the program with Mono.Cecil. No thread can be ended from outside, so methods and loops of the user's code ask
+    whether the program has ended, and get an exception then. `Programs/ProcessMembers.cs` stands in for `Environment.Exit`, `AppContext.BaseDirectory`
+    and the like.
+  - An exception that nobody catches ends the program and not the IDE (`ExceptionHandling.SetUnhandledExceptionHandler`). A stack overflow, or a crash
+    outside of .NET, ends both; unsaved text comes back.
+  - The current folder and the environment are the process's. So one program runs at a time, starting another one ends it, and a build waits for its end
+    and says so (`BuildHost.TakeTurn`).
 - **One version of each library.** The IDE and the SDK have about 40 libraries in common. The process can have only one of each, so `build.ps1` keeps the
   newer one. It also stops when a library that was compiled ahead is not the one in the IDE's folder, because .NET would end the application, and when
   the SDK's compiler needs a newer Roslyn than the IDE has.
@@ -79,6 +92,6 @@ project first, and the next ones 0.6 (iPad with 4 GB, iPadOS 17).
 
 ## Limits
 
-- No program that was built can be run or debugged, and there is no terminal, no Git, no designer, no test run, and no language server but the one for XAML.
+- Only console programs run, and they cannot be debugged. There is no terminal, no Git, no designer, no test run, and no language server but the one for XAML.
 - Files of other applications cannot be opened. Files get into `Documents` over the cable.
 - `BuildHost.PrepareConsole` fills private fields of `System.Console`; a new runtime may need another look.

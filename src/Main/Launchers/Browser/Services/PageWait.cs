@@ -13,6 +13,8 @@ public static class PageWait
 	{
 		if (task.IsCompleted || millisecondsTimeout == 0)
 			return task.IsCompleted;
+		if (Dispatcher.FromThread(Thread.CurrentThread) == null)
+			return Task.WaitAny([task], millisecondsTimeout) == 0; // Not the page's thread, on a system that has more.
 		var frame = new DispatcherFrame();
 		Task ends = millisecondsTimeout < 0 ? task : Task.WhenAny(task, Task.Delay(millisecondsTimeout));
 		ends.ContinueWith(_ => frame.Continue = false, TaskScheduler.Default);

@@ -24,7 +24,7 @@ sealed partial class CommandLine(Terminal terminal)
 	/// <returns>The exit code of the terminal.</returns>
 	public async Task<int> RunInteractively()
 	{
-		terminal.Print("A small command line for the browser: \x1b[36mhelp\x1b[0m lists what it knows.\n");
+		terminal.Print("A small command line: \x1b[36mhelp\x1b[0m lists what it knows.\n");
 		while (!terminal.Exit.IsCompleted) {
 			string folder = terminal.Folder;
 			string shown = folder == Home || folder.StartsWith(Home + "/") ? "~" + folder[Home.Length..] : folder;
@@ -149,7 +149,7 @@ sealed partial class CommandLine(Terminal terminal)
 			if (File.Exists(assembly))
 				return await terminal.Run([assembly, .. arguments]);
 		}
-		terminal.PrintError($"{name}: not available in a browser");
+		terminal.PrintError($"{name}: not available {Dotnet.Here}");
 		return 127;
 	}
 
@@ -192,7 +192,7 @@ sealed partial class CommandLine(Terminal terminal)
 		string? framework = Option("-f", "--framework");
 		string configuration = Option("-c", "--configuration") ?? "Debug";
 		if (own.Any(argument => argument.EndsWith(".cs"))) {
-			terminal.PrintError("dotnet run: a single file cannot run in a browser yet; it needs a project.");
+			terminal.PrintError($"dotnet run: a single file cannot run {Dotnet.Here} yet; it needs a project.");
 			return 1;
 		}
 

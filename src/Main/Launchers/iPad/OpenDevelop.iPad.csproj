@@ -22,8 +22,10 @@
     <MtouchLink>None</MtouchLink>
     <EnableTrimAnalyzer>false</EnableTrimAnalyzer>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- The texts of exceptions are part of the output of builds and programs. -->
+    <UseSystemResourceKeys>false</UseSystemResourceKeys>
     <LeXtudioFontsCopyToOutput>false</LeXtudioFontsCopyToOutput>
-    <DefaultItemExcludes>$(DefaultItemExcludes);Ide/**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Ide/**;Programs/**</DefaultItemExcludes>
     <!-- The IDE's files as Shared/stage-ide.ps1 collects them. -->
     <IdeFolder Condition="'$(IdeFolder)' == ''">$(MSBuildThisFileDirectory)../../../../artifacts/ipad/files/ide/</IdeFolder>
   </PropertyGroup>

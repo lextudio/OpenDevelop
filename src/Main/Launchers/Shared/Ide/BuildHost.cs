@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Diagnostics;
 using System.IO;
 using System.Net.Sockets;
@@ -17,7 +18,9 @@ public static class BuildHost
 {
 	const BindingFlags AllMembers = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
-	static readonly object turn = new();
+	/// <summary>The folder and the environment are those of the process: one build has them, or one program that runs in it.</summary>
+	static readonly SemaphoreSlim turn = new(1);
+	static volatile string? runningProgram;
 	static string sdk = "";
 	static Type? msbuild;
 
@@ -63,18 +66,56 @@ public static class BuildHost
 	{
 		try {
 			using var program = new WorkerProtocol(client);
-			lock (turn) {
-				if (program.Gone.IsCancellationRequested)
-					return;
+			if (!turn.Wait(0)) {
+				if (runningProgram is { } name)
+					program.Error.WriteLine($"Waits until '{name}' has ended.");
+				turn.Wait(program.Gone);
+			}
+			try {
+				program.Gone.ThrowIfCancellationRequested();
 				var clock = Stopwatch.StartNew();
 				int code = Execute(program);
 				Log($"{string.Join(' ', program.Arguments)}: exit {code} in {clock.ElapsedMilliseconds} ms{(program.Gone.IsCancellationRequested ? ", cancelled" : "")}");
 				program.SendExitCode(code);
+			} finally {
+				turn.Release();
 			}
+		} catch (OperationCanceledException) {
+			// Before its turn.
 		} catch (Exception ex) when (ex is IOException or ObjectDisposedException) {
 			Log("the program has ended: " + ex.Message);
 		} catch (Exception ex) {
 			Log(ex.ToString());
+		}
+	}
+
+	/// <summary>Waits for the end of a build, and keeps the next one waiting until the result is disposed.</summary>
+	internal static ProgramTurn TakeTurn(string program, CancellationToken cancel)
+	{
+		turn.Wait(cancel);
+		runningProgram = program;
+		return new ProgramTurn();
+	}
+
+	/// <summary>Puts the folder and the environment back at its end.</summary>
+	internal sealed class ProgramTurn : IDisposable
+	{
+		readonly string folder = Directory.GetCurrentDirectory();
+		readonly IDictionary environment = Environment.GetEnvironmentVariables();
+		int isOver;
+
+		public void Dispose()
+		{
+			if (Interlocked.Exchange(ref isOver, 1) != 0)
+				return;
+			foreach (string name in Environment.GetEnvironmentVariables().Keys)
+				if (!environment.Contains(name))
+					Environment.SetEnvironmentVariable(name, null);
+			foreach (DictionaryEntry variable in environment)
+				Environment.SetEnvironmentVariable((string)variable.Key, (string?)variable.Value);
+			Directory.SetCurrentDirectory(folder);
+			runningProgram = null;
+			turn.Release();
 		}
 	}
 

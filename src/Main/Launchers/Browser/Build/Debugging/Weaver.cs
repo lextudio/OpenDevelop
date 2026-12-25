@@ -211,20 +211,7 @@ sealed class MethodWeaver(HookReferences hooks, MethodDefinition method, List<Wo
 		if (instruction.OpCode == OpCodes.Ret)
 			added.AddRange([il.Create(OpCodes.Ldloc, frame), il.Create(OpCodes.Call, hooks.Leave)]);
 		if (added.Count > 0)
-			InsertBefore(instruction, added);
-	}
-
-	/// <summary>The instruction stays the target of jumps and the edge of try blocks: it becomes the first of the added ones, and what it did comes after them.</summary>
-	void InsertBefore(Instruction instruction, List<Instruction> added)
-	{
-		Instruction moved = Instruction.Create(OpCodes.Nop);
-		(moved.OpCode, moved.Operand) = (instruction.OpCode, instruction.Operand);
-		Instruction last = instruction;
-		foreach (Instruction next in added.Skip(1).Append(moved)) {
-			il.InsertAfter(last, next);
-			last = next;
-		}
-		(instruction.OpCode, instruction.Operand) = (added[0].OpCode, added[0].Operand);
+			il.InsertInPlaceOf(instruction, added);
 	}
 
 	/// <summary>frame = Hook.Enter(id, the addresses of `this`, the parameters and the variables, the address of `frame`, the method, its type)</summary>

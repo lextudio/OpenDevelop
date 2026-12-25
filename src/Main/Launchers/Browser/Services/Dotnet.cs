@@ -1,5 +1,5 @@
+using System.Collections.Concurrent;
 using System.ComponentModel;
-using System.Runtime.InteropServices.JavaScript;
 using System.Text.Json.Nodes;
 using System.Windows.Threading;
 using ICSharpCode.SharpDevelop;
@@ -8,52 +8,29 @@ using ICSharpCode.SharpDevelop.Gui;
 
 namespace OpenDevelop.Launchers.Browser;
 
-/// <summary>The page's `dotnet`: runs in web workers, which the page's script keeps together with the files that both sides need.</summary>
+/// <summary>
+/// `dotnet` for an IDE that starts no other programs. The platform's part has <c>RunCommand</c>, <c>RunProgram</c>, <c>SendInput</c>,
+/// <c>SendDebugMessage</c> and <c>Kill</c>, and calls <see cref="Receive"/>.
+/// </summary>
 static partial class Dotnet
 {
 	const string DebugAdapter = "SharpDbg.Cli";
-	static readonly Dictionary<int, DotnetRun> runs = [];
-	static bool listens;
+	static readonly ConcurrentDictionary<int, DotnetRun> runs = [];
 
-	/// <param name="receive">Gets the id of a run, a <see cref="RunMessage"/> and its text.</param>
-	[JSImport("globalThis.shell.build.listen")]
-	private static partial void Listen([JSMarshalAs<JSType.Function<JSType.Number, JSType.Number, JSType.String>>] Action<int, int, string> receive);
-
-	[JSImport("globalThis.shell.build.run")]
-	private static partial void RunCommand(int id, string folder, string[] arguments, string[] environment, string[] roots);
-
-	/// <param name="roots">The files and folders that the run gets and may change, see <see cref="WorkFolders"/>.</param>
-	/// <returns>False: the page does not run that program.</returns>
-	[JSImport("globalThis.shell.build.program")]
-	private static partial bool RunProgram(int id, string name, string folder, string[] arguments, string[] environment, string[] roots);
-
-	[JSImport("globalThis.shell.build.input")]
-	private static partial void SendInput(int id, string? text);
-
-	[JSImport("globalThis.shell.build.debug")]
-	private static partial void SendDebugMessage(int id, string message);
-
-	[JSImport("globalThis.shell.build.kill")]
-	private static partial void Kill(int id);
-
-	/// <summary>Throws <see cref="Win32Exception"/> for a program that the page does not run.</summary>
+	/// <summary>Throws <see cref="Win32Exception"/> for a program that does not run here.</summary>
 	public static void Start(DotnetRun run)
 	{
 		Console.WriteLine($"[dotnet] {run.Id} {string.Join(' ', run.Arguments.Select(argument => argument.Length > 200 ? argument[..200] + "..." : argument))}");
-		if (!listens) {
-			listens = true;
-			Listen((id, kind, text) => Receive(id, (RunMessage)kind, text));
-		}
 		runs[run.Id] = run;
 		if (run.ProgramFile is { } file)
 			StartProgram(run, Path.GetFileNameWithoutExtension(file));
 		else
-			RunCommand(run.Id, run.Folder, run.Arguments, run.Environment, WorkFolders.OfBuild(run));
+			RunCommand(run);
 	}
 
 	public static void Kill(DotnetRun run)
 	{
-		runs.Remove(run.Id);
+		runs.TryRemove(run.Id, out _);
 		Kill(run.Id);
 	}
 
@@ -63,7 +40,7 @@ static partial class Dotnet
 	static void StartProgram(DotnetRun run, string name)
 	{
 		if (!run.RedirectsOutput && SD.GetService<ITerminalHost>() is { } host) {
-			runs.Remove(run.Id); // The terminal starts it again, as its own.
+			runs.TryRemove(run.Id, out _); // The terminal starts it again, as its own.
 			_ = ShowInTerminal(run, name, host);
 			return;
 		}
@@ -72,11 +49,11 @@ static partial class Dotnet
 			BaseDebuggerService.ClearDebugMessages();
 			BaseDebuggerService.ActivateDebugCategory();
 		}
-		// A program that is fed through its input is a tool of the IDE's own, such as a language server. The page has none but the debug adapter.
-		if ((!run.RedirectsInput || name == DebugAdapter) && RunProgram(run.Id, name, run.Folder, run.Arguments, run.Environment, WorkFolders.OfProgram(run)))
+		// A program that is fed through its input is a tool of the IDE's own, such as a language server. There is none here but the debug adapter.
+		if ((!run.RedirectsInput || name == DebugAdapter) && RunProgram(run, name))
 			return;
-		runs.Remove(run.Id);
-		throw new Win32Exception(2, $"A web page cannot start '{name}'.");
+		runs.TryRemove(run.Id, out _);
+		throw new Win32Exception(2, $"'{name}' cannot start {Here}.");
 	}
 
 	static async Task ShowInTerminal(DotnetRun run, string name, ITerminalHost host)
@@ -136,7 +113,7 @@ static partial class Dotnet
 		if (!runs.TryGetValue(id, out DotnetRun? run))
 			return;
 		if (kind == RunMessage.Exit) {
-			runs.Remove(id);
+			runs.TryRemove(id, out _);
 			Console.WriteLine($"[dotnet] {id} exit {text} after {(int)(DateTime.Now - run.Started).TotalMilliseconds} ms");
 		}
 		if (kind is RunMessage.ReadsLine or RunMessage.ReadsKey && run.Terminal == null) {

@@ -1,7 +1,7 @@
 #!/usr/bin/env pwsh
 # Builds the iPad launcher with the IDE's files, from a desktop build for Release, into artifacts/ipad:
 #   OpenDevelop.app  the application, not signed yet; sign.ps1 does that
-#   files/           what was collected for it: ide/, dotnet/ and OpenDevelop.iPad.Ide.dll
+#   files/           what was collected for it: ide/, dotnet/, programs/ and OpenDevelop.iPad.Ide.dll
 # Needs macOS, the iOS workload of the .NET SDK and the Xcode that goes with it.
 #
 #   build.ps1 [-NoSdk] [-Configuration Release] [-IdeSource <folder>]
@@ -91,6 +91,12 @@ if ($unoptimized) { throw "These were compiled without optimization; build the I
 
 Build-Project "$PSScriptRoot/Ide/OpenDevelop.iPad.Ide.csproj" "-p:IdeFolder=$ide/"
 Copy-Into "$PSScriptRoot/Ide/bin/Release/net11.0/OpenDevelop.iPad.Ide.dll" $files
+# What a program of the user gets for itself: a console, and what runs it.
+[void][IO.Directory]::CreateDirectory("$files/programs")
+Build-Project "$PSScriptRoot/../Browser/Runtime/Console/System.Console.csproj"
+Copy-Into "$PSScriptRoot/../Browser/Runtime/bin/System.Console.dll" "$files/programs"
+Build-Project "$PSScriptRoot/Programs/OpenDevelop.iPad.Programs.csproj"
+Copy-Into "$PSScriptRoot/Programs/bin/Release/net11.0/OpenDevelop.iPad.Programs.dll" "$files/programs"
 
 Write-Host 'The application'
 $project = "$PSScriptRoot/OpenDevelop.iPad.csproj"

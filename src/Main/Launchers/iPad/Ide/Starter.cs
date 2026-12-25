@@ -47,7 +47,7 @@ public static class Starter
 			services.AddService(typeof(ISystemOpener), new LinkOpener(openLink, "the iPad"));
 			if (hasSdk) {
 				services.AddService(typeof(BundledDotNetSdk), new BundledDotNetSdk(dotnet));
-				services.AddService(typeof(IProgramProcessStarter), new DotnetInProcess(dotnet));
+				services.AddService(typeof(IProgramProcessStarter), new DotnetInProcess(dotnet, Path.Combine(bundle, "programs")));
 			}
 		}, SeparateLog, () => DesignerNotice.Connect("on the iPad", alsoXaml: true), allowUserAddIns: false);
 	}

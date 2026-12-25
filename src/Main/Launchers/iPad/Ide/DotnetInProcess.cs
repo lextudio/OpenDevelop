@@ -1,25 +1,34 @@
 using System.Collections;
-using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Pipelines;
 using System.Text;
 using ICSharpCode.SharpDevelop;
 using Nerdbank.Streams;
+using OpenDevelop.Launchers.Browser;
 using OpenDevelop.Launchers.Ide;
 
 namespace OpenDevelop.Launchers.iPad.Ide;
 
-/// <summary>Runs `dotnet build` and its relatives in the IDE's own process, through <see cref="BuildHost"/>. iPadOS starts no other program.</summary>
+/// <summary>
+/// Runs `dotnet build` and its relatives in the IDE's own process, through <see cref="BuildHost"/>, and what they built through
+/// <see cref="ProgramStarter"/>. iPadOS starts no other program.
+/// </summary>
 sealed class DotnetInProcess : IProgramProcessStarter
 {
-	public DotnetInProcess(string dotnet) => BuildHost.UseSdk(dotnet);
+	readonly ProgramStarter programs = new();
+
+	/// <param name="programs">The folder of <see cref="ProgramContext.Prepare"/>.</param>
+	public DotnetInProcess(string dotnet, string programs)
+	{
+		BuildHost.UseSdk(dotnet);
+		ProgramContext.Prepare(programs, dotnet);
+	}
 
 	public IProgramProcess Start(ProgramProcessStart start)
 	{
-		if (Path.GetFileNameWithoutExtension(start.Executable) != "dotnet")
-			throw new Win32Exception(2, $"The iPad cannot start '{start.Executable}'."); // "not found"
-		return new Program(start);
+		bool isCommand = Path.GetFileNameWithoutExtension(start.Executable) == "dotnet" && !start.Arguments.FirstOrDefault("").EndsWith(".dll", StringComparison.OrdinalIgnoreCase);
+		return isCommand ? new Program(start) : programs.Start(start);
 	}
 
 	/// <summary>Runs `dotnet` to its end and returns its exit code, output and error output; cancelling ends it.</summary>

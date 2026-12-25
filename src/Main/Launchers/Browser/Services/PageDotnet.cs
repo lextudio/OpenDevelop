@@ -1,0 +1,53 @@
+using System.Runtime.InteropServices.JavaScript;
+
+namespace OpenDevelop.Launchers.Browser;
+
+/// <summary>Runs in web workers, which the page's script keeps together with the files that both sides need.</summary>
+static partial class Dotnet
+{
+	public const string Here = "in a browser";
+
+	static bool listens;
+
+	/// <param name="receive">Gets the id of a run, a <see cref="RunMessage"/> and its text.</param>
+	[JSImport("globalThis.shell.build.listen")]
+	private static partial void Listen([JSMarshalAs<JSType.Function<JSType.Number, JSType.Number, JSType.String>>] Action<int, int, string> receive);
+
+	[JSImport("globalThis.shell.build.run")]
+	private static partial void RunInWorker(int id, string folder, string[] arguments, string[] environment, string[] roots);
+
+	/// <param name="roots">The files and folders that the run gets and may change, see <see cref="WorkFolders"/>.</param>
+	/// <returns>False: the page does not run that program.</returns>
+	[JSImport("globalThis.shell.build.program")]
+	private static partial bool RunInOwnWorker(int id, string name, string folder, string[] arguments, string[] environment, string[] roots);
+
+	[JSImport("globalThis.shell.build.input")]
+	private static partial void SendInput(int id, string? text);
+
+	[JSImport("globalThis.shell.build.debug")]
+	private static partial void SendDebugMessage(int id, string message);
+
+	[JSImport("globalThis.shell.build.kill")]
+	private static partial void Kill(int id);
+
+	static void RunCommand(DotnetRun run)
+	{
+		ListenOnce();
+		RunInWorker(run.Id, run.Folder, run.Arguments, run.Environment, WorkFolders.OfBuild(run));
+	}
+
+	/// <returns>False: the page does not run that program.</returns>
+	static bool RunProgram(DotnetRun run, string name)
+	{
+		ListenOnce();
+		return RunInOwnWorker(run.Id, name, run.Folder, run.Arguments, run.Environment, WorkFolders.OfProgram(run));
+	}
+
+	static void ListenOnce()
+	{
+		if (listens)
+			return;
+		listens = true;
+		Listen((id, kind, text) => Receive(id, (RunMessage)kind, text));
+	}
+}

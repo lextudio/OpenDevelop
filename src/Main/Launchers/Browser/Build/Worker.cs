@@ -1,7 +1,5 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices.JavaScript;
-using System.Text;
-using System.Threading.Channels;
 using OpenDevelop.Launchers.Browser;
 using OpenDevelop.Launchers.Browser.Build;
 using OpenDevelop.Launchers.Browser.Build.Debugging;
@@ -11,14 +9,8 @@ static partial class Worker
 {
 	/// <summary>MSBuild and Roslyn go deeper than the 1 MB that a thread gets by default.</summary>
 	const int StackSize = 16 << 20;
-	const int LongestAnswer = 1 << 16;
-
-	static readonly Channel<(int Run, RunMessage Kind, string Text)> answers = Channel.CreateBounded<(int, RunMessage, string)>(4096);
 	/// <summary>MSBuild has state for the whole process, such as the current folder: one run at a time.</summary>
 	static readonly Lock turn = new();
-
-	/// <summary>A program may print without end: the page gets at most 20 answers a second.</summary>
-	public static TimeSpan PauseOfAnswers { get; set; } = TimeSpan.FromMilliseconds(50);
 
 	[JSImport("answer", "worker")]
 	private static partial void Answer(int run, int kind, string text);
@@ -114,13 +106,6 @@ static partial class Worker
 		return Task.CompletedTask;
 	}
 
-	/// <summary>Called on threads of runs; waits while the page does not keep up.</summary>
-	public static void Send(int run, RunMessage kind, string text)
-	{
-		if (!answers.Writer.TryWrite((run, kind, text)))
-			answers.Writer.WriteAsync((run, kind, text)).AsTask().Wait();
-	}
-
 	/// <summary>Only this thread, the runtime's first, may call JavaScript.</summary>
 	static async Task Main()
 	{
@@ -129,31 +114,6 @@ static partial class Worker
 			await WarmUp();
 		}
 		Answer(0, (int)RunMessage.Ready, "");
-		while (await answers.Reader.WaitToReadAsync()) {
-			SendWaitingAnswers();
-			await Task.Delay(PauseOfAnswers);
-		}
-	}
-
-	/// <summary>Pieces of the same output go as one.</summary>
-	static void SendWaitingAnswers()
-	{
-		(int Run, RunMessage Kind)? current = null;
-		var text = new StringBuilder();
-		while (text.Length < LongestAnswer && answers.Reader.TryRead(out var next)) {
-			if (current != (next.Run, next.Kind) || next.Text == "") { // Every question is one of its own.
-				SendCurrent();
-				current = (next.Run, next.Kind);
-			}
-			text.Append(next.Text);
-		}
-		SendCurrent();
-
-		void SendCurrent()
-		{
-			if (current is var (run, kind))
-				Answer(run, (int)kind, text.ToString());
-			text.Clear();
-		}
+		await SendAnswers();
 	}
 }
