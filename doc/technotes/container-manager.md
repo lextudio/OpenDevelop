@@ -1,7 +1,7 @@
 # Container Manager add-in
 
 > Moved: the Container Manager add-in, its unit tests and its integration test now live in `../opendevelop-addins`
-> (`src/AddIns/Misc/ContainerManager`, `tests/IntegrationTests/ContainerManagerTests.cs`). Paths below refer to its
+> (`ContainerManager`, `tests/IntegrationTests/ContainerManagerTests.cs` and `ContainerHotReloadTests.cs`). Paths below refer to its
 > former location here; the add-in-host mirroring test was dropped (Chat and RegExpTk still cover that host path).
 
 ## Why
@@ -18,10 +18,10 @@ daemon over a private protocol.
 | Question | Decision | Reason |
 |---|---|---|
 | How do we reach the runtime? | Spawn the `container` CLI with an argument list (never a shell string) and parse `--format json`. | The framework is Swift-only and its XPC service is private. The CLI is the supported, versioned surface and is what users already type. |
-| Which runtimes? | Apple `container` on macOS and WSL Containers on Windows, both behind `IContainerRuntime`. | One pad and one service for every platform; a backend is one class. |
+| Which runtimes? | Apple `container` on macOS, WSL Containers on Windows, and Docker and Podman on all three systems, behind one engine contract ("Engines" below). One is in use at a time. | One pad and one service for every engine; the windows hide what an engine cannot do. |
 | Where does it load? | An OpenDevelop.Extensibility extension `ICSharpCode.ContainerManager`, under `src/AddIns/Misc/ContainerManager`, preinstalled, hidden from the Add-In Manager. It runs in the add-in host process; its window and dialogs are Remote UI (`Views/*.xaml`). | It only starts child processes (or loads the WSL SDK), which the add-in host does as well as the IDE, and a crash there cannot take the IDE down. It was an in-process add-in until the migration to the new API. |
 | Interactive shells and logs | Delegated to the Terminal through `Shell().OpenTerminalAsync(TerminalRequest)`. | A PTY is already solved there. `container exec -it <id> sh` and `container logs -f <id>` are plain executables with arguments. |
-| Non-macOS hosts | The add-in loads everywhere; the runtime reports `Unavailable` (with reason) when `container` is not found or the OS is not macOS. | The same product payload ships on Windows and Linux; the pad must say why it is empty instead of failing. |
+| No engine | The add-in loads everywhere; without any engine it reports `Unavailable`, with what to install on this system. | The same product payload ships on Windows and Linux; the pad must say why it is empty instead of failing. |
 | Unverified CLI output | JSON parsing is tolerant (case-insensitive keys, several candidate names, missing fields become null). | The CLI is young and its JSON is not a documented contract. See "Risks". |
 
 ## Scope
@@ -86,10 +86,54 @@ daemon over a private protocol.
 1. Node projects in a container, and port discovery that feeds the Blazor and script debuggers.
 2. Dev containers: read `.devcontainer/devcontainer.json` and open the solution's tools in the container.
 3. `container builder` management, registry login, push and tag.
-4. A Docker/Podman `IContainerRuntime` for Windows and Linux.
-5. An Options page (CLI path override, default CPU and memory).
+4. An Options page (engines added by hand, default CPU and memory).
 
 Non-goals: a Compose engine, Kubernetes, bundling or installing the runtime, GPU passthrough.
+
+## Engines
+
+`src/Engines/ContainerEngineContract.cs` (namespace `OpenDevelop.Containers`) is all the windows, F5, attaching, CodeLens and the chat
+tools know of an engine. It is internal to the extension for now; it is written so that it can cross processes later.
+
+- An `IContainerEngineSource` finds engines and names each by an id, such as `opendevelop.docker:desktop-linux`. An engine says in its
+  `EngineState` which operations, commands, resources and options it has, and the windows show nothing else.
+- What the IDE runs itself (shell, logs, the debugger's connection, a preview) is a command line that the engine gives.
+- The brokered services of Keystone write enums as numbers, so the contract's enums have fixed numbers, `Unknown` is 0, and new values
+  are only added at the end. `ContainerEngineContractTests` sends the contract through the real pipe.
+
+| Engine | One per | Found by |
+|---|---|---|
+| Apple's `container` | computer | "Layering" below |
+| WSL containers | computer | "Windows: WSL Containers" below |
+| Docker | `docker context` | `docker` on `PATH`, then the installers' folders; it must be able to say its version |
+| Podman | `podman system connection`, or one local engine without any | the same; a `docker` that is Podman counts as Podman |
+
+Docker Desktop, OrbStack, Colima and Rancher Desktop are Docker contexts, not engines of their own.
+
+**The choice** (`EngineSelection`). With more than one engine, each window has a list of them. The choice is kept per solution or opened
+folder, in the setting `ICSharpCode.ContainerManager.Engines`; the last one made counts for those without their own. Without any, the
+engine of the system goes first, then Docker's current context, then Podman. A chosen engine that is gone stays chosen and says so:
+another one would show other containers under the same names. Refresh looks for engines again. An operation runs on the engine that was
+in use when the user asked for it.
+
+Limits:
+
+- An engine on another computer (an `ssh` or `tcp` address that is not this one) has no folders of this computer, so F5 in a container
+  is refused there; its published ports are opened at its address.
+- Windows containers have no `sh`, so there is no shell and no attaching.
+- F5 with Docker and Podman adds `--security-opt label=disable` to the project's temporary container, for systems with SELinux. The
+  alternative, `:z`, would relabel the user's own files.
+- Docker and Podman have no command that starts or stops their service in a way common to all of them, so the windows offer none.
+
+What was checked, and what was not:
+
+- Podman 4.9.3 on Linux: every operation (`LiveEngineTests`, run with `OD_LIVE_CONTAINER_ENGINES=1`), and in the IDE on macOS, through a
+  wrapper that runs that Podman: choosing it, F5, the debugger and Hot Reload (`ContainerHotReloadTests` with
+  `OD_CONTAINER_ENGINE=Podman`). The parsers are tested against its recorded output.
+- **Docker was not run at all.** Its output in the tests is written after its documentation. `LiveEngineTests` on a computer with Docker
+  checks it.
+- Not tried either: Podman connections (`podman machine`), engines on another computer, Windows containers, a system with SELinux, and
+  the engines of Windows since `wslc` was put behind the contract (its unit tests pass).
 
 ## Windows: WSL Containers
 
@@ -144,7 +188,11 @@ ContainerToolWindow, one subclass per window (Remote UI: ContainersData + Views/
         |                                                                          |
         +--------------- ContainerService (UI-neutral facade, snapshot + change events)
                                 |
-                         IContainerRuntime  <---- AppleContainerRuntime
+              ContainerEngineClient (the engine in use, set by EngineSelection)
+                                |
+                     IContainerEngineSource  <---- CliEngineSource
+                                                         |
+                          AppleContainerRuntime, WslcRuntime, DockerRuntime, PodmanRuntime
                                                          |
                                          ICommandRunner (process spawn; fake in tests)
                                                          |
@@ -169,6 +217,8 @@ Terminal launch use that same id; images are addressed by their full reference
 (`docker.io/library/alpine:latest`). Do not display a shortened form as an argument.
 
 ## Commands used
+
+Those of Apple's `container`. Docker and Podman take the same but for `ls`, `rm` and `cp`, `--cpus`, and what `DockerRuntime.cs` says.
 
 | Operation | Command |
 |---|---|
@@ -199,14 +249,14 @@ Terminal launch use that same id; images are addressed by their full reference
 
 ## Tests
 
-`src/AddIns/Misc/ContainerManager/Tests` (xunit v3, fake `ICommandRunner`): JSON parsing of containers and images,
+In `../opendevelop-addins`, `ContainerManager/tests` (xunit v3, fake `ICommandRunner`): JSON parsing of containers and images,
 tolerance of missing fields, `RunOptions.ToArguments` ordering and injection safety, command mapping per
 operation, locator precedence, and unavailable-state reporting. Run:
 
 ```bash
-dotnet test --project src/AddIns/Misc/ContainerManager/Tests/ContainerManager.Tests.csproj -c Debug
+./build.sh ContainerManager/tests/ContainerManager.Tests.csproj -c Debug
+ContainerManager/tests/bin/Debug/net11.0/ContainerManager.Tests
 ```
 
-`ExtensionProcessHostTests.ContainerManager_MirrorsItsWindow_InTheAddInHost` loads the extension in the real add-in
-host and checks what its window mirrors; `AddInTests.ContainerManager_Opens_AsAnExtensionToolWindow` opens it in the
-IDE. The live CLI is not covered by tests; it needs a Mac with the tool.
+The integration tests in `tests/IntegrationTests` run it in the installed IDE; those that need a real engine ask for
+`OD_CONTAINER_INTEGRATION=1`, a Mac and Apple's `container`.
