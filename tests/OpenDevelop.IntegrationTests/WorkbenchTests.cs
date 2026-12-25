@@ -1468,6 +1468,42 @@ public sealed class WorkbenchTests
         }
     }
 
+    // Debugging ends with such a switch: the user stays in the document that was in front, whichever tab it is.
+    [Fact]
+    public async Task SwitchLayout_KeepsTheActiveDocument()
+    {
+        var folder = Directory.CreateTempSubdirectory("od-layout-").FullName;
+        var files = new[] { "first.txt", "second.txt", "third.txt" }.Select(name => Path.Combine(folder, name)).ToArray();
+        foreach (var file in files) File.WriteAllText(file, Path.GetFileName(file));
+        async Task<string?> Active()
+        {
+            var view = await _app.InvokeAsync("od.active-view");
+            return view.TryGetProperty("fileName", out var name) ? Path.GetFileName(name.GetString()) : view.ToString();
+        }
+        try
+        {
+            await _app.InvokeAsync("od.workbench.switch-layout", "Default");
+            foreach (var file in files) await _app.InvokeAsync("od.open-file", file);
+            foreach (var file in files)
+            {
+                await _app.InvokeAsync("od.open-file", file);
+                foreach (var layout in new[] { "Debug", "Default" })
+                {
+                    await _app.InvokeAsync("od.workbench.switch-layout", layout);
+                    // An activation that comes later must not change it either
+                    await Task.Delay(500);
+                    Assert.Equal(Path.GetFileName(file), await Active());
+                }
+            }
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.workbench.switch-layout", "Default");
+            await _app.InvokeAsync("od.close-all-document-views");
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
     // The Debug layout's own file may say a pad is hidden, from an earlier debugging session in which the user closed it.
     // Nobody asked for the switch, so a pad that is open when debugging starts stays open all the same.
     [Fact]

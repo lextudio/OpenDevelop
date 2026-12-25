@@ -382,12 +382,16 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
         HashSet<string> selected = null;
         serializer.SelectionRead += contentIds => selected = contentIds;
         serializer.LayoutSerializationCallback += LayoutSerializationCallback;
+        // The new layout takes over the documents, but not which of them is in front.
+        var document = Layout.LastFocusedDocument?.Content;
         try {
             serializer.Deserialize(fileName);
         } finally {
             serializer.LayoutSerializationCallback -= LayoutSerializationCallback;
         }
         SelectTabs(selected);
+        if (document != null && Layout.Descendents().OfType<LayoutDocument>().FirstOrDefault(d => ReferenceEquals(d.Content, document)) is { } restored)
+            restored.IsActive = true;
     }
 
     void SelectTabs(HashSet<string> contentIds)
