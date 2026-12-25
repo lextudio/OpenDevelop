@@ -22,7 +22,7 @@ namespace ICSharpCode.ILSpy.Util
 	{
 		public static void OpenTerminalAt(string path)
 		{
-			ExecuteCommand("cmd.exe", $"/k \"cd /d {path}\"");
+			ICSharpCode.SharpDevelop.Gui.TerminalOpener.OpenIn(path);
 		}
 	}
 }

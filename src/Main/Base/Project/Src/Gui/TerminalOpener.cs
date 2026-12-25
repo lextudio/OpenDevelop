@@ -21,24 +21,38 @@ public static class TerminalOpener
 			return;
 		}
 		try {
-			bool windows = OperatingSystem.IsWindows();
-			try {
-				Process.Start(SystemTerminal(directory, windows, OperatingSystem.IsMacOS()))?.Dispose();
-			} catch (Win32Exception) when (windows) {
-				// The App Execution Alias of Windows Terminal throws when it is not installed.
-				Process.Start(new ProcessStartInfo("cmd.exe") { WorkingDirectory = directory, UseShellExecute = true })?.Dispose();
+			var terminals = SystemTerminals(directory, OperatingSystem.IsWindows(), OperatingSystem.IsMacOS());
+			for (int i = 0; ; i++) {
+				try {
+					Process.Start(terminals[i])?.Dispose();
+					return;
+				} catch (Win32Exception) when (i < terminals.Length - 1) {
+					// Not installed (the App Execution Alias of Windows Terminal throws too): the next one.
+				}
 			}
 		} catch (Exception ex) {
 			SD.MessageService.ShowException(ex, "Failed to open a terminal.");
 		}
 	}
 
-	static ProcessStartInfo SystemTerminal(string directory, bool windows, bool macOS)
+	/// <summary>The terminal applications to try, in this order. Each argument is its own, so that a folder's name may have spaces and quotes.</summary>
+	static ProcessStartInfo[] SystemTerminals(string directory, bool windows, bool macOS)
 	{
 		if (windows)
-			return new ProcessStartInfo("wt.exe", "-d \"" + directory + "\"") { UseShellExecute = true };
+			return [
+				new ProcessStartInfo("wt.exe", "-d \"" + directory + "\"") { UseShellExecute = true },
+				new ProcessStartInfo("cmd.exe") { WorkingDirectory = directory, UseShellExecute = true }
+			];
 		if (macOS)
-			return new ProcessStartInfo("open") { ArgumentList = { "-a", "Terminal", directory } };
-		return new ProcessStartInfo("x-terminal-emulator") { WorkingDirectory = directory };
+			return [new ProcessStartInfo("open") { ArgumentList = { "-a", "Terminal", directory } }];
+		// The first is the user's own choice on Debian and Ubuntu; other distributions do not have it. GNOME's and Xfce's terminals hand
+		// the request to a program that runs already, so they are told the folder.
+		return [
+			new ProcessStartInfo("x-terminal-emulator") { WorkingDirectory = directory },
+			new ProcessStartInfo("gnome-terminal") { WorkingDirectory = directory, ArgumentList = { "--working-directory=" + directory } },
+			new ProcessStartInfo("konsole") { WorkingDirectory = directory, ArgumentList = { "--workdir", directory } },
+			new ProcessStartInfo("xfce4-terminal") { WorkingDirectory = directory, ArgumentList = { "--working-directory=" + directory } },
+			new ProcessStartInfo("xterm") { WorkingDirectory = directory }
+		];
 	}
 }

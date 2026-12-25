@@ -56,22 +56,31 @@ public sealed class TerminalOpenerTests : IDisposable
 		Assert.Empty(pad.Opened);
 	}
 
-	static ProcessStartInfo SystemTerminal(string directory, bool windows, bool macOS) => (ProcessStartInfo)typeof(TerminalOpener)
-		.GetMethod("SystemTerminal", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, new object[] { directory, windows, macOS })!;
+	static ProcessStartInfo[] SystemTerminals(string directory, bool windows, bool macOS) => (ProcessStartInfo[])typeof(TerminalOpener)
+		.GetMethod("SystemTerminals", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, new object[] { directory, windows, macOS })!;
 
 	[Fact]
 	public void WithoutThePad_EachSystemStartsItsOwnTerminal()
 	{
-		var windows = SystemTerminal(@"C:\some folder", windows: true, macOS: false);
-		Assert.Equal("wt.exe", windows.FileName);
-		Assert.Equal(@"-d ""C:\some folder""", windows.Arguments);
+		var windows = SystemTerminals(@"C:\some folder", windows: true, macOS: false);
+		Assert.Equal(new[] { "wt.exe", "cmd.exe" }, Array.ConvertAll(windows, terminal => terminal.FileName));
+		Assert.Equal(@"-d ""C:\some folder""", windows[0].Arguments);
+		Assert.Equal(@"C:\some folder", windows[1].WorkingDirectory);
 
-		var macOS = SystemTerminal("/some folder", windows: false, macOS: true);
+		var macOS = Assert.Single(SystemTerminals("/some folder", windows: false, macOS: true));
 		Assert.Equal("open", macOS.FileName);
 		Assert.Equal(new[] { "-a", "Terminal", "/some folder" }, macOS.ArgumentList);
+	}
 
-		var linux = SystemTerminal("/some folder", windows: false, macOS: false);
-		Assert.Equal("x-terminal-emulator", linux.FileName);
-		Assert.Equal("/some folder", linux.WorkingDirectory);
+	[Fact]
+	public void OnLinux_TheUsualTerminalsAreTriedInTurn()
+	{
+		const string folder = "/it's a folder";
+		var linux = SystemTerminals(folder, windows: false, macOS: false);
+		Assert.Equal(new[] { "x-terminal-emulator", "gnome-terminal", "konsole", "xfce4-terminal", "xterm" }, Array.ConvertAll(linux, terminal => terminal.FileName));
+		Assert.All(linux, terminal => Assert.Equal(folder, terminal.WorkingDirectory));
+		Assert.Equal(new[] { "--working-directory=" + folder }, linux[1].ArgumentList);
+		Assert.Equal(new[] { "--workdir", folder }, linux[2].ArgumentList);
+		Assert.Equal(new[] { "--working-directory=" + folder }, linux[3].ArgumentList);
 	}
 }
