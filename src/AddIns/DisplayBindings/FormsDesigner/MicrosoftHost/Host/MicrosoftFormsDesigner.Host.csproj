@@ -27,6 +27,7 @@
     <Compile Include="..\..\Host\WinFormsHeadlessPump.cs" Link="WinFormsHeadlessPump.cs" />
     <Compile Include="..\..\Host\MultiDocumentDesignerHostService.cs" Link="MultiDocumentDesignerHostService.cs" />
     <Compile Include="..\..\Host\DesignerHostService.cs" Link="DesignerHostService.cs" />
+    <Compile Include="..\..\Host\DesignerHostService.DataBinding.cs" Link="DesignerHostService.DataBinding.cs" />
     <Compile Include="..\..\Host\DesignerSourceLayout.cs" Link="DesignerSourceLayout.cs" />
     <Compile Include="..\..\Host\ComponentRename.cs" Link="ComponentRename.cs" />
     <Compile Include="..\..\..\..\..\Main\Base\Project\Designer\MemberRename.cs" Link="MemberRename.cs" />

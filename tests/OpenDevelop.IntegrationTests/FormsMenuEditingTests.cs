@@ -240,6 +240,102 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 		await app.InvokeAsync("od.close-active-view");
 	}
 
+	/// <summary>A BindingSource takes a class of the project in the Properties pad, a text box is bound to one of its members, and what
+	/// is written compiles.</summary>
+	[Fact]
+	[Trait(RuntimeCell.TraitName, RuntimeCell.LibreWinForms)]
+	public Task PropertiesPadBindings_AreWrittenToTheSource_LibreWinForms() => PropertiesPadBindingsAsync(RuntimeCell.LibreWinForms);
+
+	[Fact(Skip = "The Microsoft designer backends are Windows-only; see AddInTests.MicrosoftDesignerBackendsAvailable.", SkipUnless = nameof(AddInTests.MicrosoftDesignerBackendsAvailable), SkipType = typeof(AddInTests))]
+	[Trait("DesignerBackend", "Microsoft")]
+	[Trait(RuntimeCell.TraitName, RuntimeCell.MicrosoftWinForms)]
+	public Task PropertiesPadBindings_AreWrittenToTheSource_MicrosoftWinForms() => PropertiesPadBindingsAsync(RuntimeCell.MicrosoftWinForms);
+
+	async Task PropertiesPadBindingsAsync(string cell)
+	{
+		var directory = await OpenFixture(cell, """
+			namespace WinFormsSample {
+			partial class Form1 {
+			    private System.ComponentModel.IContainer components = null;
+			    private System.Windows.Forms.TextBox nameBox, noteBox;
+			    private System.Windows.Forms.BindingSource customers;
+			    private void InitializeComponent() {
+			        this.components = new System.ComponentModel.Container();
+			        this.nameBox = new System.Windows.Forms.TextBox();
+			        this.noteBox = new System.Windows.Forms.TextBox();
+			        this.customers = new System.Windows.Forms.BindingSource(this.components);
+			        this.nameBox.Location = new System.Drawing.Point(20, 20);
+			        this.nameBox.Name = "nameBox";
+			        this.noteBox.Location = new System.Drawing.Point(20, 60);
+			        this.noteBox.Name = "noteBox";
+			        this.Controls.Add(this.nameBox);
+			        this.Controls.Add(this.noteBox);
+			        this.ClientSize = new System.Drawing.Size(420, 260);
+			        this.Name = "Form1";
+			    }
+			}}
+			""", """
+			namespace WinFormsSample {
+			public partial class Form1 : System.Windows.Forms.Form {
+			    public Form1() { InitializeComponent(); }
+			}
+			public class Customer {
+			    public string Name { get; set; } = "";
+			    public string Note { get; set; } = "";
+			}}
+			""");
+		string FilePath(string name) => Path.Combine(directory, name);
+		async Task BuildAsync()
+		{
+			using var build = Process.Start(new ProcessStartInfo("dotnet") {
+				ArgumentList = { "build", FilePath(cell == RuntimeCell.MicrosoftWinForms ? "WinFormsSample.csproj" : "LibreWinFormsSample.csproj"),
+					"--no-restore", "--verbosity", "quiet", "-p:UseSharedCompilation=false", "-nodeReuse:false" },
+				UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true
+			})!;
+			var output = await build.StandardOutput.ReadToEndAsync();
+			await build.WaitForExitAsync();
+			Assert.True(build.ExitCode == 0, output);
+		}
+		async Task<string> SaveAsync()
+		{
+			await app.InvokeAsync("od.file.save", FilePath("Form1.Designer.cs"));
+			await app.InvokeAsync("od.file.save", FilePath("Form1.cs"));
+			return await File.ReadAllTextAsync(FilePath("Form1.Designer.cs"));
+		}
+		async Task InPadAsync(string component, string action, params string[] arguments)
+		{
+			JsonElement result = default;
+			// The pad can still show the rows of the state before.
+			Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+				await app.InvokeAsync("od.forms-designer.select", component);
+				result = await app.InvokeAsync("od.forms-designer.properties-pad." + action, arguments);
+				return result.GetProperty("success").GetBoolean();
+			}, TimeSpan.FromSeconds(20)), component + "." + arguments[0] + ": " + result);
+		}
+
+		// The classes of the project come from its output, which the design host reads when the form is opened.
+		await BuildAsync();
+		await app.InvokeAsync("od.close-active-view");
+		await app.InvokeAsync("od.open-file", FilePath("Form1.cs"));
+		Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+			(await app.InvokeAsync("od.forms-designer.status")).GetProperty("designerLoaded").GetBoolean(), TimeSpan.FromSeconds(120)));
+		await app.InvokeAsync("od.show-pad", "ICSharpCode.SharpDevelop.Gui.PropertyPad");
+		await InPadAsync("customers", "edit", "DataSource", "WinFormsSample.Customer");
+		await InPadAsync("nameBox", "edit", "DataBindings_Text", "customers - Name");
+		await InPadAsync("noteBox", "edit", "DataBindings_Text", "customers - Note");
+		var code = await SaveAsync();
+		Assert.Matches(@"customers\.DataSource = typeof\((global::)?WinFormsSample\.Customer\);", code);
+		Assert.Matches(@"nameBox\.DataBindings\.Add\(new System\.Windows\.Forms\.Binding\(""Text"", (this\.)?customers, ""Name"", true\)\);", code);
+		Assert.Matches(@"noteBox\.DataBindings\.Add\(.*""Note"", true\)\);", code);
+		await BuildAsync();
+
+		await InPadAsync("noteBox", "reset", "DataBindings_Text");
+		code = await SaveAsync();
+		Assert.DoesNotContain("noteBox.DataBindings", code, StringComparison.Ordinal);
+		Assert.Contains("nameBox.DataBindings", code, StringComparison.Ordinal);
+		await app.InvokeAsync("od.close-active-view");
+	}
+
 	/// <summary>The whole way of a form with pictures in its .resx: open it, edit it, save it, build it, close it, open it again and go
 	/// on editing. What the first round wrote is what the second one shows, and editing there and back leaves the same file.</summary>
 	[Fact]

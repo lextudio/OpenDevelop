@@ -1894,6 +1894,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 			.FirstOrDefault(item => String.Equals(item.Site?.Name, elementId, StringComparison.Ordinal))
 			?? throw new ArgumentException("Component not found: " + elementId, nameof(elementId));
 		var isRootComponent = component == host.RootComponent;
+		if (propertyName.StartsWith(BindingPrefix, StringComparison.Ordinal))
+			return SetBinding(component, elementId, propertyName, value, isRootComponent, baseVersion);
 		var property = FindProperty(component, propertyName)
 			?? throw new ArgumentException("Property not found: " + propertyName, nameof(propertyName));
 		// Keep the image mutation boundary aligned with DescribeProperties: an image is exposed as
@@ -1910,6 +1912,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			? String.IsNullOrWhiteSpace(value) ? null
 				: snapshotLoader?.ResolveType(value.Trim()) is { IsGenericType: false, IsNested: false } resolvedType ? resolvedType
 				: throw new ArgumentException($"Unknown type: {value}", nameof(value))
+			: IsDataSourceProperty(property) ? DataSourceFromText(component, value)
 			: referenceCandidates == null ? ConvertPropertyValue(property, value)
 			: String.IsNullOrEmpty(value) ? null
 			: referenceCandidates.FirstOrDefault(candidate => String.Equals(candidate.Site?.Name, value, StringComparison.Ordinal))
@@ -2019,6 +2022,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 		var host = GetHost();
 		var component = host.Container.Components[elementId]
 			?? throw new ArgumentException("Component not found: " + elementId, nameof(elementId));
+		if (propertyName.StartsWith(BindingPrefix, StringComparison.Ordinal))
+			return SetBinding(component, elementId, propertyName, "", component == host.RootComponent, baseVersion);
 		var property = FindProperty(component, propertyName)
 			?? throw new ArgumentException("Property not found: " + propertyName, nameof(propertyName));
 		// LibreWinForms currently returns false from CanResetValue for some properties
@@ -4594,6 +4599,10 @@ sealed partial class DesignerHostService : IDesignerChildService
 		var elementId = component.Site?.Name ?? "";
 		foreach (var (name, property) in NamedProperties(component)) {
 			if (!property.IsBrowsable || property.Name is "Site" or "Container" or "Parent" || !IsInSource(component, property)) continue;
+			if (property.Name == "DataBindings") {
+				result.AddRange(DescribeBindings(component, isRootComponent));
+				continue;
+			}
 			var assignedInSource = assignedTargets.Contains(ExtenderSetter(property) is { } setter
 				? ExtenderCallKey(setter, elementId, isRootComponent) : PropertyTarget(elementId, property.Name, isRootComponent));
 			var isImageProperty = IsResourceImageProperty(property.PropertyType);
@@ -4649,6 +4658,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 					info.EditorKind = "ResourceImage";
 			}
 			result.Add(info);
+			DescribeDataProperty(component, property, value, info);
 			if (property.PropertyType.IsEnum)
 				result[^1].AllowedValues.AddRange(Enum.GetNames(property.PropertyType));
 			if (property.Name == "Items" && TryGetEditableItems(component, out var editableItems) && editableItems != null) {
