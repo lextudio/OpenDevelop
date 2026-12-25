@@ -6340,13 +6340,12 @@ EndGlobal
         try
         {
             string[] titles = [];
-            for (int i = 0; i < 50 && !titles.Contains("程序集"); i++)
+            for (int i = 0; i < 50 && !titles.Contains("搜索"); i++)
             {
                 await Task.Delay(100);
                 var status = await _app.InvokeAsync("od.ilspy.status");
                 titles = status.GetProperty("panes").EnumerateArray().Select(p => p.GetProperty("title").GetString()!).ToArray();
             }
-            Assert.Contains("程序集", titles);
             Assert.Contains("搜索", titles);
             Assert.Contains("分析", titles);
 
@@ -6424,24 +6423,23 @@ EndGlobal
             await _app.InvokeAsync("od.workbench.switch-layout", "Default");
         }
 
+        await _app.InvokeAsync("od.workbench.switch-layout", "ILSpy");
         var openResult = await _app.InvokeAsync("od.ilspy.open-assembly", assemblyPath);
         Assert.True(openResult.GetProperty("opened").GetBoolean(), $"Failed to open {assemblyPath} in ILSpy");
 
         var status = await _app.InvokeAsync("od.ilspy.status");
 
-        // OpenDevelop "enters the ILSpy layout": the three real ILSpy pads are registered as
-        // OpenDevelop pads (DockWorkspace.ToolPanes, via DockWorkspaceExtensibility.AddToolPane)
-        // and visible, instead of the legacy launch-ILSpy.exe integration. Decompiled output is
-        // NOT one of those pads - it opens as a document tab (see the active-view assertion
-        // below).
+        // The ILSpy layout shows ILSpy's own Search and Analyze as OpenDevelop pads (DockWorkspace.ToolPanes, via
+        // DockWorkspaceExtensibility.AddToolPane). Its Assemblies pane is not one of them: the Projects pad stands in its
+        // place. Decompiled output opens as a document tab (see the active-view assertion below).
         var panes = status.GetProperty("panes").EnumerateArray()
             .Select(p => (Title: p.GetProperty("title").GetString(), IsVisible: p.GetProperty("isVisible").GetBoolean(), Position: p.GetProperty("position")))
             .ToList();
 
         // "Search"/"Analyze" are ILSpy's own real pane titles (SearchPaneModel/
-        // AnalyzerTreeViewModel set them in their constructors); "Assemblies" is one this addin
-        // assigns itself (see IlSpyWorkspaceHost).
-        foreach (var expectedTitle in new[] { "Assemblies", "Search", "Analyze"})
+        // AnalyzerTreeViewModel set them in their constructors).
+        Assert.DoesNotContain(panes, p => p.Title == "Assemblies");
+        foreach (var expectedTitle in new[] { "Search", "Analyze"})
         {
             var pane = panes.SingleOrDefault(p => p.Title == expectedTitle);
             Assert.True(pane.Title != null, $"Expected an ILSpy pad titled '{expectedTitle}' to be registered; got: {string.Join(", ", panes.Select(p => p.Title))}");
@@ -6456,14 +6454,13 @@ EndGlobal
         // lost") used to tab all three pads into whatever pane already existed (e.g. next to
         // "Projects"), on the wrong side, with no test catching it - exactly the failure mode
         // reported after repeated manual runs. Assert each pad's real AvalonDock position against
-        // Layouts/ILSpy.xml's template: Assemblies in "LeftPane" on the Left, Search in "TopPane"
+        // Layouts/ILSpy.xml's template: Projects in "LeftPane" on the Left, Search in "TopPane"
         // on the Top, Analyze in "BottomPane" on the Bottom - none floating, auto-hidden, or
         // hidden. (Layout switching is incremental since 2026-08-09 - panes not named in the
         // template are re-docked beside the template's panes rather than evicted - so the panes
         // legitimately host sibling pads like Projects/Tools; only the named pane/side are
         // asserted, not sole occupancy.)
         var expectedPositions = new[] {
-            (Title: "Assemblies", PaneName: "LeftPane", Side: "Left"),
             (Title: "Search", PaneName: "TopPane", Side: "Top"),
             (Title: "Analyze", PaneName: "BottomPane", Side: "Bottom"),
         };
@@ -6478,6 +6475,8 @@ EndGlobal
             Assert.Equal(expected.PaneName, position.GetProperty("paneName").GetString());
             Assert.Equal(expected.Side, position.GetProperty("side").GetString());
         }
+        var projects = await _app.InvokeAsync("od.layout.pane-position", "ProjectBrowser");
+        Assert.True(projects.GetProperty("found").GetBoolean() && projects.GetProperty("isSelected").GetBoolean(), projects.ToString());
 
         // Decompiled output opens as a document tab (a read-only, virtual file). Opening an assembly
         // selects its AssemblyTreeNode, which routes through the native ilspy:// document path
@@ -6495,7 +6494,7 @@ EndGlobal
         Assert.True(windowTitle.GetProperty("hasWindow").GetBoolean());
         Assert.DoesNotContain("ILSpy", windowTitle.GetProperty("title").GetString());
 
-        // Assembly tree pad: the opened assembly shows up in the real ILSpy AssemblyList.
+        // The opened assembly shows up in the real ILSpy AssemblyList.
         var loadedAssemblies = status.GetProperty("loadedAssemblies").EnumerateArray()
             .Select(a => a.GetString())
             .ToList();
@@ -6527,14 +6526,7 @@ EndGlobal
         // jump is guaranteed to push its own back entry.
         await Task.Delay(600);
 
-        // Activate the Assemblies pad. Deliberately od.ilspy.activate-pane and NOT
-        // od.ilspy.show-pane: the latter removes and re-adds the anchorable, which was needed back
-        // when runtime-added panes didn't reliably dock, but is destructive now that the ILSpy
-        // layout template actually restores (see doc/technotes/ilspy.md's layout-schema work) -
-        // measured: after one show-pane, activating a *different* pane fails to materialize it at
-        // all, and repeated churn eventually leaves none of them rendered.
-        var showPaneResult = await _app.InvokeAsync("od.ilspy.activate-pane", "Assemblies");
-        Assert.True(showPaneResult.GetProperty("found").GetBoolean(), "Could not find the Assemblies ILSpy pane");
+        Assert.False((await _app.InvokeAsync("od.ilspy.activate-pane", "Assemblies")).GetProperty("found").GetBoolean(), "The IDE shows ILSpy's Assemblies pane");
 
         JsonElement uiTree = default;
         List<string> texts = new();
@@ -6551,37 +6543,9 @@ EndGlobal
             // "[Module]" is DecompiledViewContent's title for a whole-module DecompiledTypeReference
             // (see its constructor) - the native document's tab, now that opening an assembly routes
             // there instead of to the bespoke pane's "Decompiled Code" tab.
-            return texts.Contains("Assemblies") && texts.Contains("[Module]");
+            return texts.Contains("[Module]");
         }, TimeSpan.FromSeconds(30));
-        Assert.Contains(texts, t => t == "Assemblies");
         Assert.Contains(texts, t => t == "[Module]");
-
-        // The selected assembly's tree node is rendered as a real TextBlock (the theme fix made
-        // the pane content renderable, and the node was selected above): the node text is
-        // LoadedAssembly.Text, "DebugTestApp (1.0.0.0, .NETCoreApp, v10.0)".
-        Assert.True(texts.Any(t => t.StartsWith("DebugTestApp", StringComparison.Ordinal)),
-            $"Expected the selected assembly node to be rendered in the Assemblies tree; got: {string.Join(" | ", texts.Take(20))}");
-
-        // Regression coverage for doc/technotes/ilspy.md's "empty pane content area" failure mode
-        // (fixed 2026-08-02 - a Base.Light/Dark.xaml merge into a since-modernized, no-longer-
-        // shipped AvalonDock theme resource threw at startup, which previously left the assembly
-        // tree pane's content unrendered): the "Assemblies" pane's content is a real, walkable
-        // SharpTreeView tree, not an empty container. Assert on actual node instances with
-        // non-zero size, not just the tab header text asserted above.
-        var treeNodes = allElements
-            .Where(e => e.TryGetProperty("fullType", out var ft)
-                && ft.GetString() == "ICSharpCode.ILSpy.Controls.TreeView.SharpTreeNodeView"
-                // ValueKind check before reading into it: an element whose visual is not realized
-                // reports "bounds": null, and TryGetProperty on a Null JsonElement THROWS
-                // (InvalidOperationException "requires an element of type 'Object'") rather than
-                // returning false. Such elements only show up once other pads have been opened, so
-                // this failed in a full run while passing when the test ran alone.
-                && e.TryGetProperty("bounds", out var b) && b.ValueKind == JsonValueKind.Object
-                && b.TryGetProperty("width", out var w) && w.GetDouble() > 0
-                && b.TryGetProperty("height", out var h) && h.GetDouble() > 0)
-            .ToList();
-        Assert.True(treeNodes.Count > 0,
-            "Expected the Assemblies pane's SharpTreeView to render at least one real, non-zero-size tree node - got an empty pane (the historical failure mode)");
 
         // Opening the assembly auto-selects and decompiles its tree node - od.ilspy.status reads
         // decompiled text from whichever is actually active (the native DecompiledViewContent here,
@@ -6598,9 +6562,7 @@ EndGlobal
         Assert.DoesNotContain("The directory was not found", snippet);
 
         // --- Dedicated-pad visible-content coverage (added 2026-08-03) -------------------------
-        // An audit found that of the three ILSpy tool pads, only "Assemblies" had a real *visible
-        // content* assertion (the SharpTreeNodeView check above). "Search" and "Analyze" were
-        // covered by nothing but title + IsVisible - which is exactly what the historical "empty
+        // An audit found that "Search" and "Analyze" were covered by nothing but title + IsVisible - which is exactly what the historical "empty
         // pane content area" failure mode (doc/technotes/ilspy.md) passes: correct tab header,
         // blank content. The SearchBox specifically had its own such regression ("rendered as a
         // blank gap", fixed via generic.xaml) with nothing guarding it.
@@ -6610,8 +6572,8 @@ EndGlobal
         // in an order-dependent way (measured - as three [Fact]s this suite failed 3/5 with "pane
         // not materialized" and a lost active document). Sequenced here it is deterministic.
         //
-        // No pane switching is needed for these assertions: the restored ILSpy layout docks all
-        // three anchorables, so all three pads' content is laid out simultaneously.
+        // No pane switching is needed for these assertions: the restored ILSpy layout docks both
+        // anchorables, so their content is laid out simultaneously.
 
         // Search pad: real content, including the SearchBox that once rendered as a blank gap.
         var activateSearch = await _app.InvokeAsync("od.ilspy.activate-pane", "Search");
@@ -6833,8 +6795,9 @@ EndGlobal
         // decompile into ONE combined document, not just whichever was selected last. This was, at
         // the start of this technote's "what's left" pass, the one item with zero code in either
         // direction - ILSpyDecompilerService.DecompileNodes + DecompiledSelectionViewContent close
-        // it. "System.Linq" is a real, already-auto-loaded framework assembly (WPF pulls it in), so
+        // it. "System.Linq" is a real framework assembly, opened here, so
         // this exercises the actual multi-assembly case, not just multiple nodes within one module.
+        await _app.InvokeAsync("od.ilspy.open-assembly", typeof(Enumerable).Assembly.Location);
         var multiSelect = await _app.InvokeAsync("od.ilspy.select-nodes", "DebugTestApp,System.Linq");
         Assert.True(multiSelect.GetProperty("success").GetBoolean(), ErrorOf(multiSelect));
         Assert.Equal(
@@ -7076,13 +7039,10 @@ EndGlobal
         var paneTitles = status.GetProperty("panes").EnumerateArray()
             .Select(p => p.GetProperty("title").GetString())
             .ToList();
-        foreach (var expectedTitle in new[] { "Assemblies", "Search", "Analyze" })
-        {
-            Assert.Contains(expectedTitle, paneTitles);
-        }
+        Assert.Equal(new[] { "Search", "Analyze" }, paneTitles);
 
         // Leave the shared app instance as close to how this test found it as the assertions
-        // above allow: switching to the "ILSpy" layout opens all three panes, and the Search pane
+        // above allow: switching to the "ILSpy" layout opens both panes, and the Search pane
         // in particular stays open for every later test in the run (the app process is shared),
         // squeezing the document area and skewing viewport-scoped assertions elsewhere. The pane
         // is a dock PaneModel, not a legacy Pad, so this needs the addin's own hide action - and

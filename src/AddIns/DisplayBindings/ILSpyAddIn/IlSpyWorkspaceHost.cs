@@ -148,10 +148,10 @@ namespace ICSharpCode.ILSpyAddIn
 		/// </summary>
 		public static void ActivatePane(string title)
 		{
-			ShowPanes();
 			var pane = FindPane(title);
 			if (pane == null)
 				return;
+			DockWorkspaceExtensibility.AddToolPane(pane);
 			pane.Show();
 			pane.IsActive = true;
 		}
@@ -220,13 +220,13 @@ namespace ICSharpCode.ILSpyAddIn
 		}
 
 		/// <summary>
-		/// The four pads this addin registers, for status/diagnostics (e.g. the
-		/// od.ilspy.status DevFlow action). Exposed after <see cref="EnsureInitialized"/>.
+		/// The pads of ILSpy. Its Assemblies pane is one of them only in the standalone decompiler: the IDE shows the
+		/// open assemblies in the Projects pad, and there ILSpy's tree is the model behind them (OpenAssembliesInILSpy).
 		/// </summary>
 		public static IEnumerable<ICSharpCode.ILSpy.ViewModels.ToolPaneModel> Panes {
 			get {
 				EnsureInitialized();
-				return new ICSharpCode.ILSpy.ViewModels.ToolPaneModel[] { assembliesPane, searchPane, analyzerPane };
+				return IlSpyMainMenus.Shown ? [assembliesPane, searchPane, analyzerPane] : [searchPane, analyzerPane];
 			}
 		}
 
@@ -242,16 +242,14 @@ namespace ICSharpCode.ILSpyAddIn
 
 		private static bool panesShown;
 
-		/// <summary>The first call shows ILSpy's panes too, unless the Projects pad has initialized the host without them: then <see cref="ShowPanes"/> does.</summary>
-		public static void EnsureInitialized() => EnsureInitialized(showPanes: true);
-
-		/// <param name="showPanes">False when only ILSpy's nodes are needed, for the Projects pad.</param>
-		internal static void EnsureInitialized(bool showPanes)
+		/// <summary>Shows ILSpy's panes too in the standalone decompiler. In the IDE each comes when a command asks for it.</summary>
+		public static void EnsureInitialized()
 		{
 			if (initialized)
 				return;
 			Initialize();
-			if (showPanes)
+			OpenAssembliesInILSpy.Connect(assemblyTreeModel);
+			if (IlSpyMainMenus.Shown)
 				ShowPanes();
 		}
 
@@ -412,16 +410,15 @@ namespace ICSharpCode.ILSpyAddIn
 			Initialized?.Invoke(null, EventArgs.Empty);
 		}
 
-		/// <summary>Adds ILSpy's own panes to the workbench, if they are not there yet.</summary>
+		/// <summary>Adds all of ILSpy's panes to the workbench, for the ILSpy layout, if they are not there yet.</summary>
 		internal static void ShowPanes()
 		{
-			EnsureInitialized(showPanes: false);
+			EnsureInitialized();
 			if (panesShown)
 				return;
 			panesShown = true;
-			DockWorkspaceExtensibility.AddToolPane(assembliesPane);
-			DockWorkspaceExtensibility.AddToolPane(searchPane);
-			DockWorkspaceExtensibility.AddToolPane(analyzerPane);
+			foreach (var pane in Panes)
+				DockWorkspaceExtensibility.AddToolPane(pane);
 
 			// "Switching to the ILSpy layout": make the hosted pads visible/active as a group
 			// rather than leaving them registered-but-hidden.
@@ -429,8 +426,10 @@ namespace ICSharpCode.ILSpyAddIn
 			// two after it would otherwise leave whichever was shown last active.
 			searchPane.Show();
 			analyzerPane.Show();
-			assembliesPane.Show();
-			assembliesPane.IsActive = true;
+			if (IlSpyMainMenus.Shown) {
+				assembliesPane.Show();
+				assembliesPane.IsActive = true;
+			}
 		}
 
 		/// <summary>Shows a node in a document, also when it is selected already and its document was closed.</summary>
@@ -615,15 +614,14 @@ namespace ICSharpCode.ILSpyAddIn
 		// just cancels one of them (surfaced as an unhandled TaskCanceledException).
 		private static Task lastDecompile = Task.CompletedTask;
 
+		/// <summary>Opens an assembly in ILSpy's own tree: what the standalone decompiler does. The IDE opens it in the Projects pad (OpenAssemblyCommand).</summary>
 		public static async Task OpenAssemblyAsync(string fileName)
 		{
-			ShowPanes();
+			EnsureInitialized();
 
-			// Opening an assembly means entering the ILSpy workbench layout: the layout's
-			// onActivating hook (IlSpyLayoutTemplateProvider) already ran EnsureInitialized, and
-			// CurrentLayoutName's setter restores ILSpy.xml (docking the three panes) after it -
-			// only switch when the user isn't already in the ILSpy layout.
-			if (LayoutConfiguration.CurrentLayoutName != "ILSpy")
+			// Opening an assembly in the standalone decompiler means entering the ILSpy workbench layout, whose
+			// onActivating hook (IlSpyLayoutTemplateProvider) shows the panes.
+			if (IlSpyMainMenus.Shown && LayoutConfiguration.CurrentLayoutName != "ILSpy")
 				LayoutConfiguration.CurrentLayoutName = "ILSpy";
 
 			assemblyTreeModel.OpenFiles(new[] { fileName });

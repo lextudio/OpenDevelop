@@ -1547,11 +1547,13 @@ public sealed class WorkbenchTests
 
             // What the ILSpy layout opens stays there.
             await _app.InvokeAsync("od.workbench.switch-layout", "ILSpy");
-            Assert.Contains("assemblyListPane", await Visible());
+            Assert.Contains("searchPane", await Visible());
             await _app.InvokeAsync("od.workbench.switch-layout", "Default");
             Assert.Equal(initial.Order(), (await Visible()).Order());
             await _app.InvokeAsync("od.workbench.switch-layout", "ILSpy");
-            Assert.Contains("assemblyListPane", await Visible());
+            Assert.Contains("searchPane", await Visible());
+            // The layout names ILSpy's Assemblies pane, as one saved by an older version does; the IDE has none.
+            Assert.DoesNotContain("assemblyListPane", await Visible());
         }
         finally
         {

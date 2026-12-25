@@ -162,7 +162,13 @@ namespace ICSharpCode.ILSpyAddIn.Commands
 			Order = 40,
 		};
 
-		protected override void Execute() => IlSpyWorkspaceHost.AssemblyTreeModel.Refresh();
+		protected override void Execute()
+		{
+			if (IlSpyMainMenus.Shown)
+				IlSpyWorkspaceHost.AssemblyTreeModel.Refresh();
+			else
+				OpenDevelop.AssemblyProjects.OpenAssemblies.ReloadAsync().FireAndForget();
+		}
 	}
 
 	/// <summary>Opens ILSpy's own Manage Assembly Lists dialog (Views/ManageAssemblyListsDialog).</summary>
@@ -192,7 +198,8 @@ namespace ICSharpCode.ILSpyAddIn.Commands
 	public sealed class IlSpySortAssemblyListCommand : IlSpyHostCommand
 	{
 		public override CommandConfiguration CommandConfiguration => new("${res:ILSpy.Toolbar.SortAssemblies}") {
-			Placements = [ILSpyExtension.Toolbar],
+			// The Projects pad sorts the assemblies by itself.
+			Placements = IlSpyMainMenus.Shown ? [ILSpyExtension.Toolbar] : [],
 			Icon = ImageMoniker.KnownValues.SortAscending,
 			SeparatorBefore = true,
 			Order = 120,
@@ -206,7 +213,8 @@ namespace ICSharpCode.ILSpyAddIn.Commands
 	public sealed class IlSpyCollapseAllCommand : IlSpyHostCommand
 	{
 		public override CommandConfiguration CommandConfiguration => new("${res:ILSpy.Toolbar.CollapseTreeNodes}") {
-			Placements = [ILSpyExtension.Toolbar],
+			// The Projects pad has a button of its own for it.
+			Placements = IlSpyMainMenus.Shown ? [ILSpyExtension.Toolbar] : [],
 			Icon = ImageMoniker.KnownValues.CollapseAll,
 			Order = 130,
 		};

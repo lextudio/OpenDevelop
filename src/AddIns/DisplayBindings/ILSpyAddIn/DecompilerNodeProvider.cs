@@ -10,8 +10,8 @@ using System.Windows.Controls;
 using System.Windows.Media;
 
 using ICSharpCode.ILSpy;
+using ICSharpCode.ILSpy.AssemblyTree;
 using ICSharpCode.ILSpy.TreeNodes;
-using ICSharpCode.ILSpyX;
 using ICSharpCode.ILSpyX.TreeView;
 using ICSharpCode.SharpDevelop.Project;
 
@@ -28,28 +28,12 @@ namespace ICSharpCode.ILSpyAddIn
 		{
 			if (project.DecompiledFrom?.AssemblyFile is not { } file || !File.Exists(file))
 				return [];
-			IlSpyWorkspaceHost.EnsureInitialized(showPanes: false);
 			var model = IlSpyWorkspaceHost.AssemblyTreeModel;
-			bool wasOpen = model.AssemblyList.FindAssembly(file) != null;
-			// Auto-loaded: ILSpy's saved list of assemblies stays as the user left it.
+			OpenAssembliesInILSpy.Update();
 			var assembly = model.AssemblyList.OpenAssembly(file, isAutoLoaded: true);
 			await assembly.GetLoadResultAsync();
-			if (!wasOpen)
-				UnloadWithProject(project, assembly);
-			return model.FindAssemblyNode(assembly) is { } node ? ChildrenOf(node, child => child is not NamespaceTreeNode) : [];
-		}
-
-		static void UnloadWithProject(ReadOnlyProject project, LoadedAssembly assembly)
-		{
-			ReadOnlyProjects.Closed += Closed;
-
-			void Closed(ReadOnlyProject closed)
-			{
-				if (closed != project)
-					return;
-				ReadOnlyProjects.Closed -= Closed;
-				ICSharpCode.SharpDevelop.SD.MainThread.InvokeAsyncAndForget(() => assembly.AssemblyList.Unload(assembly));
-			}
+			// A .wasm file has no files in the pad that would stand for its namespaces and types.
+			return model.FindAssemblyNode(assembly) is { } node ? ChildrenOf(node, child => project.Files.Count == 0 || child is not NamespaceTreeNode) : [];
 		}
 
 		static IReadOnlyList<IReadOnlyNode> ChildrenOf(SharpTreeNode node, Func<SharpTreeNode, bool>? shows = null)
@@ -58,8 +42,17 @@ namespace ICSharpCode.ILSpyAddIn
 			return node.Children.Where(child => !child.IsHidden && shows?.Invoke(child) != false).Select(child => new Node(child)).ToArray();
 		}
 
-		sealed class Node(SharpTreeNode node) : IReadOnlyNode
+		sealed class Node(SharpTreeNode shown) : IReadOnlyNode
 		{
+			// ILSpy makes its whole tree again when its list of assemblies is reloaded, for another API visibility.
+			SharpTreeNode node {
+				get {
+					var model = IlSpyWorkspaceHost.AssemblyTreeModel;
+					return shown.AncestorsAndSelf().Contains(model.Root) ? shown
+						: shown = model.FindNodeByPath(AssemblyTreeModel.GetPathForNode(shown), returnBestMatch: false) ?? shown;
+				}
+			}
+
 			public string Name => node.Text?.ToString() ?? "";
 			public ImageSource? Icon => node.Icon as ImageSource;
 			public bool HasChildren => node.ShowExpander;

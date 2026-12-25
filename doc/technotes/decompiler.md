@@ -15,6 +15,11 @@ engine only, `ICSharpCode.Decompiler`. The product OpenDecompile is the host wit
   the ordinary ones of the C# language service, also between the user's code and an opened assembly.
 - **Where it is entered.** File > Open > Assembly, a package (`OpenPackage`), the Modules window, a stack frame without source and Go To Definition
   on a symbol without source (`DecompiledCodeNavigator`). `RememberedAssemblies` opens those of the last session again.
+- **ILSpy's tree.** The IDE has no Assemblies pane: the open assemblies are in the Projects pad, with ILSpy's nodes (metadata, references,
+  resources) below them (`DecompilerNodeProvider`). ILSpy's `AssemblyTreeModel` stays as the model behind those nodes, the search and the
+  analyzers. `OpenAssembliesInILSpy` keeps its list together with the pad: choosing another assembly list closes the open assemblies and opens
+  those of the list. A `.pdb` or `.wasm` file is a project without C# files. Search and Analyze come when a command asks for them, or with the layout
+  ILSpy. Only the standalone decompiler (`IlSpyMainMenus.Shown`) still has the pane.
 - **Marking.** The host marks the tab of a decompiled file (`DecompiledDocument`) and refuses to change it. The file itself starts with a header
   (`FileHeader`).
 
@@ -29,8 +34,7 @@ engine only, `ICSharpCode.Decompiler`. The product OpenDecompile is the host wit
 
 Every function of ILSpyAddIn is to be kept. Its files stay in their folder, are linked into `AssemblyProjects.csproj` and are
 connected step by step, as they are; improvements come after
-that. Until then the running processes, metadata tables, resources, analyzers, comparison, writing and choosing a PDB and the rest are reached in
-ILSpy's own panes (layout ILSpy).
+that.
 
 ## Tests
 

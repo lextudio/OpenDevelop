@@ -40,9 +40,56 @@ public sealed class DecompilerNodeTests(OpenDevelopAppFixture app)
         }
     });
 
+    [Fact]
+    public async Task SymbolFile_IsAProjectOfItsOwnAndCanBeClosed()
+    {
+        var symbols = Path.ChangeExtension(Assembly, ".pdb");
+        await app.InvokeAsync("od.open-file", symbols);
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(() => SelectAsync("ReadOnlyProject", "DebugTestApp.pdb", expand: true), TimeSpan.FromSeconds(30)), "No project for the .pdb");
+        try
+        {
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => await SelectAsync("ReadOnlyNode", "Tables", expand: false)
+                || await SelectAsync("ReadOnlyNode", "Metadata", expand: true), TimeSpan.FromSeconds(30)), "The .pdb shows no metadata");
+        }
+        finally
+        {
+            await app.InvokeAsync("od.project-browser.invoke-context-menu", "ReadOnlyProject", "OpenDevelop.AssemblyProjects.CloseAssemblyCommand", "DebugTestApp.pdb");
+        }
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => !await SelectAsync("ReadOnlyProject", "DebugTestApp.pdb", expand: false), TimeSpan.FromSeconds(10)), "The .pdb did not close");
+    }
+
+    [Fact]
+    public async Task ChoosingAnAssemblyList_OpensItsAssembliesAndClosesTheOthers()
+    {
+        var other = typeof(Assert).Assembly.Location;
+        await app.InvokeAsync("od.open-file", Assembly);
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (await OpenAsync()).Contains("DebugTestApp"), TimeSpan.FromSeconds(60)));
+        string previous = (await app.InvokeAsync("od.ilspy.assembly-list", "Test list", other)).GetProperty("previous").GetString()!;
+        try
+        {
+            string[] open = [];
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (open = await OpenAsync()).SequenceEqual(["xunit.v3.assert"]), TimeSpan.FromSeconds(60)), string.Join(", ", open));
+            await app.InvokeAsync("od.ilspy.assembly-list", previous, "");
+            // The list before still has the assembly that was open with it.
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (open = await OpenAsync()).Contains("DebugTestApp") && !open.Contains("xunit.v3.assert"), TimeSpan.FromSeconds(60)), string.Join(", ", open));
+            Assert.DoesNotContain("System.Private.CoreLib", open); // ILSpy fills an empty default list with assemblies of .NET
+        }
+        finally
+        {
+            await app.InvokeAsync("od.ilspy.assembly-list", previous, "");
+            foreach (var assembly in (await app.InvokeAsync("od.assembly-project.status")).GetProperty("assemblies").EnumerateArray())
+                await app.InvokeAsync("od.assembly-project.close", assembly.GetProperty("name").GetString()!);
+        }
+
+        async Task<string[]> OpenAsync()
+            => (await app.InvokeAsync("od.assembly-project.status")).GetProperty("assemblies").EnumerateArray().Select(a => a.GetProperty("name").GetString()!.Split(' ')[0]).ToArray();
+    }
+
+    string Assembly => Path.Combine(Path.GetDirectoryName(app.DebugTestProjectPath)!, "bin", "Debug", "net10.0", "DebugTestApp.dll");
+
     async Task WithMetadataAsync(Func<Task> test)
     {
-        var assembly = Path.Combine(Path.GetDirectoryName(app.DebugTestProjectPath)!, "bin", "Debug", "net10.0", "DebugTestApp.dll");
+        var assembly = Assembly;
         Assert.True(File.Exists(assembly), $"Expected the DebugTestApp fixture to already be built at {assembly} (see prerequisites)");
         await app.InvokeAsync("od.open-file", assembly);
         string? name = null;

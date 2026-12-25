@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using ICSharpCode.Core;
 using ICSharpCode.Decompiler;
+using ICSharpCode.SharpDevelop.Project;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
 using OpenDevelop.Extensibility.Shell;
@@ -81,8 +82,9 @@ namespace OpenDevelop.AssemblyProjects
 
 		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		{
-			if (await OpenAssemblyNode.GetSelectedAsync(context, cancellationToken) is { } entry)
-				await OpenAssemblies.CloseAsync(entry).ConfigureAwait(false);
+			if (await context.GetSelectedPathAsync(cancellationToken).ConfigureAwait(false) is { } folder
+				&& ReadOnlyProjects.Items.FirstOrDefault(project => FileUtility.IsEqualFileName(project.Folder, folder)) is { } project)
+				await OpenAssemblies.CloseAsync(project).ConfigureAwait(false);
 		}
 	}
 }

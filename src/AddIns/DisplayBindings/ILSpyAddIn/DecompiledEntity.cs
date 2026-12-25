@@ -36,7 +36,7 @@ namespace ICSharpCode.ILSpyAddIn
 			if (!File.Exists(assemblyFile))
 				return;
 			await SD.MainThread.InvokeAsync(async () => {
-				IlSpyWorkspaceHost.EnsureInitialized(showPanes: false);
+				IlSpyWorkspaceHost.EnsureInitialized();
 				// Auto-loaded: ILSpy's saved list of assemblies stays as the user left it.
 				var assembly = IlSpyWorkspaceHost.AssemblyTreeModel.AssemblyList.OpenAssembly(assemblyFile, isAutoLoaded: true);
 				if ((await assembly.GetLoadResultAsync()).MetadataFile is { } file)

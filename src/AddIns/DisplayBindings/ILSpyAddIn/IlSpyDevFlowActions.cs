@@ -133,13 +133,11 @@ namespace ICSharpCode.ILSpyAddIn
 		[DevFlowAction("od.ilspy.activate-pane", Description = "Activate a hosted ILSpy pane by title WITHOUT re-registering it (unlike od.ilspy.show-pane, which removes and re-adds the anchorable). Re-registration is destructive: after the first show-pane, switching to a different pane fails to materialize it at all, so this is the path to use when a pane needs activating more than once in a session")]
 		public static string ActivatePane(string title)
 		{
-			IlSpyWorkspaceHost.ShowPanes();
 			var pane = IlSpyWorkspaceHost.FindPane(title);
 			if (pane == null)
 				return JsonSerializer.Serialize(new { found = false, title });
 
-			pane.Show();
-			pane.IsActive = true;
+			IlSpyWorkspaceHost.ActivatePane(title);
 			var activation = TryActivateDockPane(pane);
 			return JsonSerializer.Serialize(new { found = true, title = pane.Title, isVisible = pane.IsVisible, activation });
 		}
@@ -356,6 +354,21 @@ namespace ICSharpCode.ILSpyAddIn
 			} catch (Exception ex) {
 				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
 			}
+		}
+
+		[DevFlowAction("od.ilspy.assembly-list", Description = "Choose one of ILSpy's assembly lists as the toolbar's dropdown does, after making it from the given files (separated by ';') unless they are empty")]
+		public static string ChooseAssemblyList(string name, string files)
+		{
+			var settings = IlSpyWorkspaceHost.SettingsService;
+			if (!string.IsNullOrEmpty(files)) {
+				var list = settings.AssemblyListManager.CreateList(name);
+				foreach (string file in files.Split(';'))
+					list.OpenAssembly(file);
+				settings.AssemblyListManager.AddListIfNotExists(list);
+			}
+			string previous = IlSpyWorkspaceHost.AssemblyTreeModel.AssemblyList.ListName;
+			settings.SessionSettings.ActiveAssemblyList = name;
+			return JsonSerializer.Serialize(new { previous, current = IlSpyWorkspaceHost.AssemblyTreeModel.AssemblyList.ListName });
 		}
 
 		static string ItemLabel(object item)

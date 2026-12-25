@@ -41,7 +41,7 @@ namespace OpenDevelop.AssemblyProjects
 		internal static async Task CompareAsync(string left, string right)
 		{
 			await await SD.MainThread.InvokeAsync(async () => {
-				IlSpyWorkspaceHost.EnsureInitialized(showPanes: false);
+				IlSpyWorkspaceHost.EnsureInitialized();
 				var model = IlSpyWorkspaceHost.AssemblyTreeModel;
 				// Auto-loaded: ILSpy's saved list of assemblies stays as the user left it.
 				var leftAssembly = model.AssemblyList.OpenAssembly(left, isAutoLoaded: true);

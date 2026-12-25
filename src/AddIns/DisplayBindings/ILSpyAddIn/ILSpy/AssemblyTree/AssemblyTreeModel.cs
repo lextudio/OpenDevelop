@@ -357,7 +357,12 @@ namespace ICSharpCode.ILSpy.AssemblyTree
 			var loadPreviousAssemblies = settingsService.MiscSettings.LoadPreviousAssemblies;
 			if (AssemblyList.GetAssemblies().Length == 0
 				&& AssemblyList.ListName == AssemblyListManager.DefaultListName
-				&& loadPreviousAssemblies)
+				&& loadPreviousAssemblies
+#if OPOPENDEVELOP
+				// In the IDE the list is what is open in the Projects pad: these would all be decompiled when the user returns to the default list.
+				&& ILSpyAddIn.IlSpyMainMenus.Shown
+#endif
+				)
 			{
 				LoadInitialAssemblies(AssemblyList);
 			}

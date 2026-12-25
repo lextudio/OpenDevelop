@@ -66,8 +66,8 @@ namespace OpenDevelop.AssemblyProjects
 		/// <param name="remember">The user asked for this assembly, not only for a place in it: it is open again after a restart.</param>
 		internal static async Task<Entry> OpenAsync(string assemblyFile, bool remember = false)
 		{
-			var entry = await OpenAsync(await Task.Run(() => new DecompiledAssembly(assemblyFile, cache, choices: DecompilerOptions.Current)).ConfigureAwait(false)).ConfigureAwait(false);
-			if (remember && !entry.Remember) {
+			var entry = await OpenAsync(await Task.Run(() => new DecompiledAssembly(assemblyFile, cache, choices: DecompilerOptions.Current)).ConfigureAwait(false), remember).ConfigureAwait(false);
+			if (remember) {
 				entry.Remember = true;
 				remembered.Value.Save(FilesToRemember());
 			}
@@ -76,15 +76,78 @@ namespace OpenDevelop.AssemblyProjects
 
 		/// <summary>In the order of the Projects pad.</summary>
 		static IEnumerable<string> FilesToRemember()
-			=> ReadOnlyProjects.Items.Select(project => entries.TryGetValue(project.Folder, out var entry) && entry.Remember ? entry.Assembly.AssemblyFile : null).OfType<string>();
+			=> ReadOnlyProjects.Items.Where(IsRemembered).Select(project => project.DecompiledFrom!.AssemblyFile);
 
-		/// <summary>Opens the assemblies of the last session again, one after the other. One that is gone is forgotten.</summary>
-		internal static async Task RestoreAsync()
+		/// <summary>Whether the user opened the project, so that it is open again after a restart.</summary>
+		internal static bool IsRemembered(ReadOnlyProject project)
+			=> entries.TryGetValue(project.Folder, out var entry) ? entry.Remember : IsModule(project);
+
+		/// <summary>A file that ILSpy reads although it is no assembly. It has no C# files: its project shows only ILSpy's nodes.</summary>
+		static bool IsModule(string fileName) => Path.GetExtension(fileName).ToLowerInvariant() is ".pdb" or ".wasm";
+		static bool IsModule(ReadOnlyProject project) => project.DecompiledFrom?.AssemblyFile == project.Folder;
+
+		internal static async Task OpenModuleAsync(string fileName, bool remember = false)
 		{
-			foreach (string file in remembered.Value.Restore()) {
+			fileName = Path.GetFullPath(fileName);
+			ReadOnlyProjects.Open(new ReadOnlyProject(Path.GetFileName(fileName), fileName, Array.Empty<string>()) {
+				DecompiledFrom = new DecompiledFrom(Path.GetFileName(fileName), "", new Version(0, 0), fileName),
+			});
+			if (remember)
+				await Task.Run(() => remembered.Value.Save(FilesToRemember())).ConfigureAwait(false);
+		}
+
+		/// <summary>Closes a project of the Projects pad, whichever kind it is.</summary>
+		internal static async Task CloseAsync(ReadOnlyProject project)
+		{
+			if (entries.TryGetValue(project.Folder, out var entry))
+				await CloseAsync(entry).ConfigureAwait(false);
+			else if (IsModule(project) && ReadOnlyProjects.Close(project))
+				remembered.Value.Save(FilesToRemember());
+		}
+
+		/// <summary>Reads the open files again. One that is still the same stays as it is.</summary>
+		internal static async Task ReloadAsync()
+		{
+			foreach (var project in ReadOnlyProjects.Items) {
+				if (entries.TryGetValue(project.Folder, out var entry)) {
+					if (await Task.Run(() => IsAssembly(entry.Assembly.AssemblyFile)).ConfigureAwait(false))
+						await OpenAsync(entry.Assembly.AssemblyFile, entry.Remember).ConfigureAwait(false);
+				} else if (IsModule(project) && File.Exists(project.Folder) && ReadOnlyProjects.Close(project)) {
+					await OpenModuleAsync(project.Folder).ConfigureAwait(false);
+				}
+			}
+		}
+
+		/// <summary>Closes all assemblies but these, before another list of them is opened.</summary>
+		internal static async Task CloseOthersAsync(IReadOnlyList<string> files)
+		{
+			// Stops what still opens the assemblies of the list before.
+			Interlocked.Increment(ref restoring);
+			foreach (var project in ReadOnlyProjects.Items)
+				if (project.DecompiledFrom?.AssemblyFile is { } file && !files.Contains(file, StringComparer.OrdinalIgnoreCase))
+					await CloseAsync(project).ConfigureAwait(false);
+		}
+
+		/// <summary>Opens the assemblies of a list, one after the other.</summary>
+		internal static Task OpenListAsync(IReadOnlyList<string> files) => RestoreAsync(remembered.Value.Replace(files));
+
+		/// <summary>Opens the assemblies of the last session again.</summary>
+		internal static Task RestoreAsync() => RestoreAsync(remembered.Value.Restore());
+
+		static int restoring;
+
+		/// <summary>One after the other. One that is gone is forgotten.</summary>
+		static async Task RestoreAsync(IReadOnlyList<string> files)
+		{
+			int mine = Interlocked.Increment(ref restoring);
+			foreach (string file in files) {
+				if (mine != Volatile.Read(ref restoring))
+					return;
 				Entry? entry = null;
 				try {
-					if (await Task.Run(() => IsAssembly(file)).ConfigureAwait(false))
+					if (IsModule(file) && File.Exists(file))
+						await OpenModuleAsync(file).ConfigureAwait(false);
+					else if (await Task.Run(() => IsAssembly(file)).ConfigureAwait(false))
 						entry = await OpenAsync(file, remember: true).ConfigureAwait(false);
 				} catch (Exception ex) {
 					LoggingService.Warn("Could not open " + file + " again", ex);
@@ -118,10 +181,11 @@ namespace OpenDevelop.AssemblyProjects
 				await OpenAsync(assembly).ConfigureAwait(false);
 		}
 
-		static async Task<Entry> OpenAsync(DecompiledAssembly assembly)
+		static async Task<Entry> OpenAsync(DecompiledAssembly assembly, bool remember = false)
 		{
 			var entry = new Entry {
 				Assembly = assembly,
+				Remember = remember,
 				Project = new ReadOnlyProject(assembly.Name + " " + assembly.DisplayVersion, assembly.Folder, assembly.Files.Select(file => file.RelativePath).ToArray()) {
 					DecompiledFrom = new DecompiledFrom(assembly.Name, assembly.DisplayVersion, assembly.Version, assembly.AssemblyFile),
 					EnsureFileAsync = (path, token) => assembly.FindFile(path) is { } file ? assembly.EnsureFileAsync(file, token) : Task.CompletedTask,

@@ -14,7 +14,7 @@
 // (ILSpyDecompilerService.DecompiledTypeReference.ToFileName/FromFileName, a reversible encoding),
 // and ILSpyDisplayBinding is already registered (ILSpyAddIn.addin, fileNamePattern "^ilspy://") to
 // resolve exactly that scheme through the ordinary SD.FileService.OpenFile pipeline - the same one
-// OpenLoadedModuleInILSpyCommand.cs already uses to open one. So there is no new "reopenable?"
+// ILSpyDisplayBinding already uses to open one. So there is no new "reopenable?"
 // extension point to build: Capture/ReopenDocuments work identically for real and virtual
 // documents by treating PrimaryFileName as the one identity that matters, skipping only the one
 // real non-identity case (an unsaved/untitled real file has no meaningful path to reopen by).

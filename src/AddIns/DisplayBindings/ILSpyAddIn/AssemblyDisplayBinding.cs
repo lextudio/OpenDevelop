@@ -11,6 +11,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Workbench;
 
 namespace ICSharpCode.ILSpyAddIn
@@ -51,7 +52,10 @@ namespace ICSharpCode.ILSpyAddIn
 			// The hosted-ILSpy flow creates and shows its own view content (the decompiled-code
 			// document tab) asynchronously inside OpenAssemblyAsync - there is no synchronous
 			// view content to return here (FileService tolerates null; see LoadFileWrapper).
-			_ = IlSpyWorkspaceHost.OpenAssemblyAsync(file.FileName);
+			if (IlSpyMainMenus.Shown)
+				_ = IlSpyWorkspaceHost.OpenAssemblyAsync(file.FileName);
+			else
+				OpenDevelop.AssemblyProjects.OpenAssemblies.OpenModuleAsync(file.FileName, remember: true).FireAndForget();
 			return null;
 		}
 	}

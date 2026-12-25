@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using ICSharpCode.ILSpyAddIn.Commands;
@@ -79,7 +80,7 @@ namespace ICSharpCode.ILSpyAddIn
 			=> OpenAssemblyCommand.RunAsync(Extensibility, cancellationToken);
 	}
 
-	/// <summary>Opens the selected module of the debugger's Loaded Modules pad in ILSpy.</summary>
+	/// <summary>Opens the selected module of the debugger's Loaded Modules pad in the decompiler.</summary>
 	[Contribution]
 	public sealed class OpenLoadedModuleInILSpyExtensionCommand : Command
 	{
@@ -91,8 +92,9 @@ namespace ICSharpCode.ILSpyAddIn
 		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		{
 			string? path = await context.GetSelectedPathAsync(cancellationToken).ConfigureAwait(false);
-			if (!string.IsNullOrEmpty(path))
-				await Extensibility.Documents().OpenDocumentAsync(OpenLoadedModuleInILSpyCommand.DecompiledPath(path), cancellationToken);
+			// A module that was loaded from memory has no file.
+			if (File.Exists(path))
+				await SD.MainThread.InvokeAsync(() => OpenAssemblyCommand.OpenAsync(path)).Unwrap();
 		}
 	}
 

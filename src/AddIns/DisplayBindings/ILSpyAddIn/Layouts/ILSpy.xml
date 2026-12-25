@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Mirrors real ILSpy's default layout (ILSpy Docking/DockLayoutSettings.cs): assemblies on the
-     left, Search docked ABOVE the decompiled-code documents, Analyzer BELOW the documents. -->
+     left (the Projects pad in the IDE, ILSpy's own pane in the standalone decompiler, each skipped where it does not exist), Search docked ABOVE the decompiled-code documents, Analyzer BELOW the documents. -->
 <LayoutRoot OpenDevelopLayoutSchemaVersion="1">
   <RootPanel Orientation="Horizontal">
     <LayoutAnchorablePane DockWidth="280" Name="LeftPane">
+      <LayoutAnchorable Title="Projects" ContentId="ProjectBrowser" AutoHideMinWidth="100" AutoHideMinHeight="100" />
       <LayoutAnchorable Title="Assemblies" ContentId="assemblyListPane" IsSelected="true" AutoHideMinWidth="100" AutoHideMinHeight="100" />
     </LayoutAnchorablePane>
     <LayoutPanel Orientation="Vertical">

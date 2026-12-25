@@ -23,6 +23,16 @@ namespace OpenDevelop.AssemblyProjects
 				return waiting = properties.GetList<string>(Key).ToArray();
 		}
 
+		/// <summary>Remembers these in place of all others, to be opened now.</summary>
+		public IReadOnlyList<string> Replace(IReadOnlyList<string> files)
+		{
+			lock (sync) {
+				waiting = files.ToArray();
+				Save(Array.Empty<string>());
+				return waiting;
+			}
+		}
+
 		public void Done(string assemblyFile, IEnumerable<string> open)
 		{
 			lock (sync) {
