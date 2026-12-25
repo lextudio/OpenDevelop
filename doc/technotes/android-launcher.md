@@ -82,7 +82,23 @@ Android lets an application start only programs that were installed with its pac
 - No extensions that run in a process of their own; Chat and the Start Page are left out for that reason. The IDE opens the Start
   Page at a normal start, but not with `OD_TEST_MODE=1`, so an error there shows only in a start without test mode.
 - NuGet refuses packages that their authors signed, such as Newtonsoft.Json: it does not use the SDK's root certificates on Android, and .NET
-  reports an expired certificate there as a missing chain. **Tools > Options > Package Management > General** turns the check off.
+  reports an expired certificate there as a missing chain (`PartialChain`: NU3012, NU3028). The way around it is to turn the check off in
+  **Tools > Options > Package Management > General**. NuGet's own switch, `DOTNET_NUGET_SIGNATURE_VERIFICATION`, has no effect on Android by
+  itself, so `BuildHost.TakeSignatureCheck` passes it on. The terminal inherits the variable too.
 - `Precompile.targets` uses item lists of the Android SDK that are not public. It fails the build when they are empty.
 - `BuildHost.PrepareConsole` fills private fields of `System.Console`; a new runtime may need another look. It writes a line to the log
   when it knows too few of them.
+
+## State and open steps
+
+Work stopped on 2026-12-25; the next version may take it up again. Checked on an Android 16 emulator without `adb root`: installation, the first
+start, an unpacking that is stopped half way, an update that keeps the user's files, too little storage, the terminal, and console and WPF
+programs that are built and run. Nothing has been tried on a real tablet, and no package has been published.
+
+- **Real tablet.** It needs a 64-bit ARM processor, Android 11 or later, about 1.2 GB of free storage and USB debugging.
+- **Signatures.** Repair the check instead of turning it off: give NuGet the root certificates of the SDK's `trustedroots`, and build the chain of an
+  expired certificate for a time at which it was valid. NuGet's `X509TrustStore` has internal setters for its chain factories.
+- **Size.** 186 MB in 387 of the unpacked files are second copies. Links could replace them, if the SDK's resolvers and assembly loading do not take the
+  folder of the link's target for the file's own.
+- **Free storage at an update.** The old files are deleted before the free storage is checked. When it is too little even then, the IDE does not start
+  until there is room; the user's files are not affected.
