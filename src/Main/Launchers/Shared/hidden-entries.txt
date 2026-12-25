@@ -1,0 +1,48 @@
+# Menu entries, pads and options pages that no launcher without processes can serve; hide-entries.ps1 takes them out of the manifests.
+# A path of the add-in tree, then the id; a single setting is its page's path and the setting's id.
+# An entry that no manifest has stops the packing. Each launcher has a list of its own beside this one.
+
+# Programs, folders and processes of the computer
+/SharpDevelop/Workbench/MainMenu/Tools ICSharpCode.SharpDevelop.Commands.ExternalToolsMenuAnchor
+/SharpDevelop/Workbench/MainMenu/Tools Separator1
+/SharpDevelop/Dialogs/OptionsDialog/ToolsOptions ExternalTools
+/SharpDevelop/Dialogs/OptionsDialog/ToolsOptions ServiceReferences
+/SharpDevelop/Dialogs/OptionsDialog/UIOptions DotNetSdkOptions
+/SharpDevelop/Workbench/OpenFileTab/ContextMenu OpenFolderContainingFileFromTab
+/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ProjectActions OpenFolder
+/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ProjectActions OpenProjectOutputFolder
+/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionNode OpenFolder
+/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionItemNode OpenFolder
+/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Open OpenFolder
+/SharpDevelop/Workbench/MainMenu/View CSharpBinding.ShowCSharpInteractiveCommand
+/SharpDevelop/Workbench/MainMenu/Edit CSharpBinding.SendToCSharpInteractiveCommand
+/SharpDevelop/ViewContent/AvalonEdit/ContextMenu CSharpBinding.SendToCSharpInteractiveCommand
+/SharpDevelop/Workbench/MainMenu/View FSharpBinding.ShowFSharpInteractiveCommand
+/SharpDevelop/Workbench/MainMenu/Edit FSharpBinding.SendToFSharpInteractiveCommand
+/SharpDevelop/ViewContent/AvalonEdit/ContextMenu FSharpBinding.SendToFSharpInteractiveCommand
+/SharpDevelop/Workbench/Pads ICSharpCode.PackageManagement.Scripting.PackageManagementConsolePad
+
+# The system ends the application, or the browser its tab
+/SharpDevelop/Workbench/MainMenu/File ExitSeparator
+/SharpDevelop/Workbench/MainMenu/File Exit
+
+# What the debugger inside the runtime (Browser/Build/Debugging) cannot do
+/SharpDevelop/Workbench/MainMenu/Debug Attach
+/SharpDevelop/Workbench/MainMenu/Debug StartHotReload
+/SharpDevelop/Workbench/MainMenu/Debug ApplyHotReload
+/SharpDevelop/Workbench/MainMenu/Debug StopHotReload
+/SharpDevelop/Workbench/ToolBar/Debug StartHotReload
+/SharpDevelop/Dialogs/OptionsDialog/ICSharpCode.Debugger.Options.res_Dialog.Options.IDEOptions.Debugging/Debugger.AddIn.Options.DebuggingOptionsProvider enableHotReload
+/SharpDevelop/Dialogs/OptionsDialog/ICSharpCode.Debugger.Options.res_Dialog.Options.IDEOptions.Debugging/Debugger.AddIn.Options.DebuggingOptionsProvider hotReloadOnFileSave
+/SharpDevelop/Dialogs/OptionsDialog/ICSharpCode.Debugger.Options.res_Dialog.Options.IDEOptions.Debugging/Debugger.AddIn.Options.DebuggingOptionsProvider suppressNgenOptimization
+/SharpDevelop/Dialogs/OptionsDialog/ICSharpCode.Debugger.Options.res_Dialog.Options.IDEOptions.Debugging Debugger.AddIn.Options.DebuggingSymbolsProvider
+/SharpDevelop/Workbench/MainMenu/Debug Debugger.AddIn.ReattachToProcessCommand
+/SharpDevelop/Workbench/MainMenu/Debug Debugger.AddIn.DebugExecutableMenuCommand
+/SharpDevelop/Workbench/MainMenu/Debug Debugger.AddIn.DebugMemoryDumpCommand
+/SharpDevelop/Workbench/MainMenu/Debug Debugger.AddIn.SaveDumpCommand
+/SharpDevelop/Workbench/Pads ICSharpCode.SharpDevelop.Gui.Pads.DisassemblyPad
+/SharpDevelop/Workbench/Pads ICSharpCode.SharpDevelop.Gui.Pads.RegistersPad
+/SharpDevelop/Workbench/Pads ICSharpCode.SharpDevelop.Gui.Pads.MemoryPad
+/SharpDevelop/Workbench/Pads ICSharpCode.SharpDevelop.Gui.Pads.ProcessesPad
+/SharpDevelop/Workbench/Pads ICSharpCode.SharpDevelop.Gui.Pads.LiveVisualTreePad
+/SharpDevelop/Workbench/Pads ICSharpCode.SharpDevelop.Gui.Pads.LivePropertyExplorerPad

@@ -55,7 +55,7 @@ public static partial class BrowserStartup
 				startup.StartCore();
 				log("core started");
 				startup.ShowWorkbench();
-				FormsNotice.Connect();
+				DesignerNotice.Connect("in a browser");
 				DialogKeys.Connect();
 				session.Start();
 				TestActions.ConnectIfWanted();

@@ -49,7 +49,7 @@ public static class Starter
 				services.AddService(typeof(BundledDotNetSdk), new BundledDotNetSdk(dotnet));
 				services.AddService(typeof(IProgramProcessStarter), new DotnetInProcess(dotnet));
 			}
-		}, SeparateLog);
+		}, SeparateLog, () => DesignerNotice.Connect("on the iPad", alsoXaml: true), allowUserAddIns: false);
 	}
 
 	/// <summary>.NET for iOS has no named pipes.</summary>

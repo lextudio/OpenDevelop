@@ -48,7 +48,7 @@ foreach ($file in [IO.Directory]::GetFiles("$ide/AddIns/Debugger")) {
     $name = [IO.Path]::GetFileName($file)
     if ($name -cne 'SharpDbg.Cli.dll' -and (Test-Pattern $name $debugAdapter)) { [IO.File]::Delete($file) }
 }
-& "$PSScriptRoot/hide-entries.ps1" $ide
+& "$PSScriptRoot/../Shared/hide-entries.ps1" $ide "$PSScriptRoot/../Shared/hidden-entries.txt", "$PSScriptRoot/hidden-entries.txt"
 
 # The design host has the page's runtime for itself, in a worker, and there it finds only what is in its folder.
 [void](Get-Existing "$source/$designHost/WpfDesign.SurfaceHost.dll" 'is the WPF designer built?')

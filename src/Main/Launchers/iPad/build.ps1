@@ -63,8 +63,19 @@ function Read-Assembly([string]$file) {
 
 Write-Host "The IDE's files"
 [void][IO.Directory]::CreateDirectory($files)
-# Chat and the Start Page are extensions with a process of their own, which the iPad cannot start. The terminal has no library for it.
-& "$shared/stage-ide.ps1" $IdeSource $ide -Configuration $Configuration -Without AddIns/Misc/Chat, AddIns/Misc/StartPage, AddIns/Misc/Terminal
+$leftOut = @(
+    # They start other programs, which the iPad does not do; Chat and the Start Page have a process of their own.
+    'AddIns/Misc/AndroidSdkManager', 'AddIns/Misc/Chat', 'AddIns/Misc/DeviceManager', 'AddIns/Misc/StartPage', 'AddIns/VersionControl'
+    'AddIns/Analysis/UnitTesting', 'AddIns/BackendBindings/CSharpBinding/Interactive'
+    # The designers have a host process; forms and XAML open as text.
+    'AddIns/BackendBindings/BlueprintBinding', 'AddIns/DisplayBindings/DesignerCanvas', 'AddIns/DisplayBindings/FormsDesigner', 'AddIns/DisplayBindings/WpfDesign'
+    # The App Store does not allow an application to install code that changes it (guideline 2.5.2).
+    'AddIns/Misc/AddInManager2'
+    # It has no library for the iPad.
+    'AddIns/Misc/Terminal'
+)
+& "$shared/stage-ide.ps1" $IdeSource $ide -Configuration $Configuration -Without $leftOut
+& "$shared/hide-entries.ps1" $ide "$shared/hidden-entries.txt", "$PSScriptRoot/hidden-entries.txt"
 $built = "$IdeSource/src/Main/SharpDevelop/bin/$Configuration/net11.0-windows"
 # The C# host, which runs in the IDE's process here, and the one library of it that the IDE does not have.
 [void][IO.Directory]::CreateDirectory("$ide/RoslynHost")

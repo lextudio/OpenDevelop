@@ -40,8 +40,10 @@ public static class IdeStart
 	/// <param name="home">The folder of the user's files, which the file dialogs show.</param>
 	/// <param name="otherFiles">The way to files outside of it.</param>
 	/// <param name="coreStarted">Called when the add-ins are loaded and no window is there yet.</param>
+	/// <param name="workbenchShown">Called when the window is there.</param>
+	/// <param name="allowUserAddIns">Whether add-ins from the settings folder are loaded.</param>
 	[MethodImpl(MethodImplOptions.NoInlining)] // For the types of the IDE's program, see Prepare.
-	internal static Application Create(string ide, string config, string home, FileDialogs.Outside? otherFiles, Action<IServiceContainer> registerServices, Action? coreStarted = null)
+	internal static Application Create(string ide, string config, string home, FileDialogs.Outside? otherFiles, Action<IServiceContainer> registerServices, Action? coreStarted = null, Action? workbenchShown = null, bool allowUserAddIns = true)
 	{
 		Directory.CreateDirectory(home);
 		FileDialogs.Register(home, home, otherFiles);
@@ -52,6 +54,7 @@ public static class IdeStart
 		var start = HostedStartup.Create(new HostedStartupOptions {
 			ApplicationRootPath = ide,
 			ConfigDirectory = config,
+			AllowUserAddIns = allowUserAddIns,
 			InitialFiles = session.InitialFiles,
 			RegisterServices = registerServices,
 		});
@@ -64,6 +67,7 @@ public static class IdeStart
 			Later(() => {
 				start.ShowWorkbench();
 				session.Start();
+				workbenchShown?.Invoke();
 				Log("workbench shown");
 			});
 		});

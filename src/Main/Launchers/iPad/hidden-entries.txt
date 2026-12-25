@@ -1,0 +1,27 @@
+# What the iPad cannot serve besides ../Shared/hidden-entries.txt, which explains the form; build.ps1 takes both.
+
+# The App Store updates the application
+/SharpDevelop/Workbench/MainMenu/Help CheckForUpdates
+/SharpDevelop/Dialogs/OptionsDialog/UIOptions Updates
+
+# Other applications, and what a computer has: processes, a global assembly cache, devices
+/SharpDevelop/Workbench/DisplayBindings ShellExecute
+/SharpDevelop/Pads/ProjectBrowser/ContextMenu/FileNode ViewInBrowser
+/SharpDevelop/Workbench/MainMenu/File/Open ICSharpCode.ILSpyAddIn.Commands.OpenFromGacMenuCommand
+/SharpDevelop/Workbench/MainMenu/File/Open ICSharpCode.ILSpyAddIn.Commands.OpenFromProcessCommand
+/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ReadOnlyProjectNode ICSharpCode.ILSpyAddIn.Commands.OpenCommandLineCommand
+/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ReadOnlyProjectNode ICSharpCode.ILSpyAddIn.Commands.OpenContainingFolderCommand
+/SharpDevelop/Workbench/MainMenu/Debug AndroidDebugDevice
+/SharpDevelop/Workbench/MainMenu/Debug IosSimulator
+
+# They run a tool of their own: dotnet-aspnet-codegenerator, a coding agent
+/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ProjectNode ICSharpCode.AspNetCore.AddIn.AspNetCoreScaffoldCommand
+/SharpDevelop/Workbench/MainMenu/Tools ICSharpCode.Translations.UpdateTranslationsCommand
+
+# Only the unit tests are in it, which need a program of their own
+/SharpDevelop/Workbench/MainMenu Analysis
+
+# There is no terminal yet
+/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Open OpenTerminal
+/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionNode OpenTerminal
+/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionItemNode OpenTerminal

@@ -189,7 +189,8 @@ pwsh ./pack-ide.ps1 Page/out/wwwroot/ide.tar                    # after the page
 ```
 
 `pack-ide.ps1` collects the managed files of the desktop build in `artifacts/browser/ide` (`../Shared/stage-ide.ps1`), takes the
-menu entries, pads and options pages of `hidden-entries.txt` out of the add-ins' manifests (`hide-entries.ps1`), adds `Services`
+menu entries, pads and options pages of `hidden-entries.txt`, here and in `../Shared`, out of the add-ins' manifests
+(`../Shared/hide-entries.ps1`), adds `Services`
 and `Samples`, runs the Patcher and packs them, without the assemblies that the page's runtime has itself.
 
 The Patcher (`Patcher ide`) changes copies of some assemblies in one respect: a call that blocks its thread until a task ends goes to `BlockingCalls`,

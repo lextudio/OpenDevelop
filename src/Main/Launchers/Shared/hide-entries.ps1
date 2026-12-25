@@ -1,12 +1,14 @@
-# Takes the entries of hidden-entries.txt out of the manifests (.addin) below a folder:
+# Takes entries that a platform cannot serve out of the manifests (.addin) below a folder:
 #
-#   hide-entries.ps1 <folder with AddIns>
-param([Parameter(Mandatory)][string]$Folder)
+#   hide-entries.ps1 <folder with AddIns> <list>...
+#
+# Each list is a text file as hidden-entries.txt beside this script, whose entries no launcher without processes can serve.
+param([Parameter(Mandatory)][string]$Folder, [Parameter(Mandatory)][string[]]$Lists)
 
-. "$PSScriptRoot/../Shared/files.ps1"
+. "$PSScriptRoot/files.ps1"
 
 $wanted = [Collections.Generic.HashSet[string]]::new()
-foreach ($line in [IO.File]::ReadAllLines("$PSScriptRoot/hidden-entries.txt")) {
+foreach ($line in $Lists.ForEach({ [IO.File]::ReadAllLines((Get-FullPath $_)) })) {
     if ($line.Trim() -and -not $line.StartsWith('#')) { [void]$wanted.Add((-split $line) -join ' ') }
 }
 $missing = [Collections.Generic.HashSet[string]]::new($wanted)
@@ -57,5 +59,5 @@ foreach ($file in [IO.Directory]::GetFiles((Get-FullPath $Folder), '*.addin', [I
         try { $manifest.Save($writer) } finally { $writer.Dispose() }
     }
 }
-if ($missing.Count -gt 0) { throw "No manifest has these entries of hidden-entries.txt: $(($missing | Sort-Object) -join ', ')" }
-"$($wanted.Count) entries hidden that a page cannot serve"
+if ($missing.Count -gt 0) { throw "No manifest has these entries of $($Lists -join " and "): $(($missing | Sort-Object) -join ', ')" }
+"$($wanted.Count) menu entries, pads and settings hidden"

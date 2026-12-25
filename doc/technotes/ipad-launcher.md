@@ -54,6 +54,10 @@ interpreted.
   `LanguageServerProvider` without one.
 - **Links** open in the browser. **File dialogs** are the IDE's own (`../Shared/FileDialogs.cs`) over `Documents`.
 - **Unsaved text** is kept as on Android (`../Shared/LastSession.cs`): iPadOS may end an application in the background.
+- **Add-ins and entries that cannot work** are not in the bundle. `build.ps1` names the add-ins that are left out, with the reason; the menu entries, pads and
+  settings of the others are in `../Shared/hidden-entries.txt`, which the web version uses too, and `iPad/hidden-entries.txt`. An entry that no longer
+  exists stops the packing. Add-ins from the settings folder are not loaded, and there is no AddIn Manager: an application of the App Store may
+  not install code that changes it. The status bar says why a form or the first XAML file opens as text (`../Shared/DesignerNotice.cs`).
 - **Programs and libraries of macOS** are left out of the bundle: iPadOS refuses an application that holds them.
 
 ## Sizes
@@ -75,7 +79,6 @@ project first, and the next ones 0.6 (iPad with 4 GB, iPadOS 17).
 
 ## Limits
 
-- No program that was built can be run or debugged, and there is no terminal, no Git, no design host and no language server but the one for XAML.
-- No extensions that run in a process of their own; Chat and the Start Page are left out for that reason.
+- No program that was built can be run or debugged, and there is no terminal, no Git, no designer, no test run, and no language server but the one for XAML.
 - Files of other applications cannot be opened. Files get into `Documents` over the cable.
 - `BuildHost.PrepareConsole` fills private fields of `System.Console`; a new runtime may need another look.
