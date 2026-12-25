@@ -176,7 +176,12 @@ namespace ICSharpCode.ILSpy.TreeNodes
 		{
 			EnsureLazyChildren();
 			base.Decompile(language, output, options);
+#if OPOPENDEVELOP
+			// The tables fit themselves to the view they are in, which is not in ILSpy's tab page here.
+			var textView = output is ISmartTextOutput ? TabPageModelExtensions.HostedOutputView() : null;
+#else
 			var textView = (DecompilerTextView)DockWorkspace.ActiveTabPage.Content;
+#endif
 			if (stringTableEntries.Count != 0)
 			{
 				ISmartTextOutput smartOutput = output as ISmartTextOutput;

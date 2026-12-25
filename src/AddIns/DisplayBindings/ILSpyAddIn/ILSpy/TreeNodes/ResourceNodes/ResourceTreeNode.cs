@@ -103,7 +103,18 @@ namespace ICSharpCode.ILSpy.TreeNodes
 					return true;
 				}
 			}
+#if OPOPENDEVELOP
+			// The document of a selection takes text only; the tables and the Save button of a binary resource need ILSpy's output view.
+			var binary = new AvalonEditTextOutput { Title = Resource.Name };
+			tabPage.ShowTextView(textView => {
+				Decompile(Language, binary, tabPage.CreateDecompilationOptions());
+				textView.ShowNode(binary, this);
+			});
+			tabPage.SupportsLanguageSwitching = false;
+			return true;
+#else
 			return false;
+#endif
 		}
 
 		public override bool Save(TabPageModel tabPage)

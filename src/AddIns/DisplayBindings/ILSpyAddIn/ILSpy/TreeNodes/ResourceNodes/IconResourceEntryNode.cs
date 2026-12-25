@@ -64,7 +64,7 @@ namespace ICSharpCode.ILSpy.TreeNodes
 				IconBitmapDecoder decoder = new IconBitmapDecoder(data, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
 				foreach (var frame in decoder.Frames)
 				{
-					output.Write(String.Format("{0}x{1}, {2} bit: ", frame.PixelHeight, frame.PixelWidth, frame.Thumbnail.Format.BitsPerPixel));
+					output.Write(String.Format("{0}x{1}, {2} bit: ", frame.PixelHeight, frame.PixelWidth, (frame.Thumbnail ?? frame).Format.BitsPerPixel));
 					AddIcon(output, frame);
 					output.WriteLine();
 				}
