@@ -11,7 +11,7 @@ using ICSharpCode.Decompiler.CSharp;
 namespace OpenDevelop.AssemblyProjects
 {
 	/// <summary>
-	/// The stored <see cref="DecompilerChoices"/>. They hold for assemblies opened from then on. The debugger's symbols for decompiled code are made
+	/// The stored <see cref="DecompilerChoices"/>. <see cref="OpenAssemblies"/> decompiles the open assemblies again when they change. The debugger's symbols for decompiled code are made
 	/// with the same ones.
 	/// </summary>
 	static class DecompilerOptions
@@ -46,8 +46,16 @@ namespace OpenDevelop.AssemblyProjects
 
 		internal static DecompilerChoices Current {
 			get => Load();
-			set => Save(value);
+			set {
+				bool changed = value.Fingerprint != Load().Fingerprint;
+				Save(value);
+				if (changed)
+					Changed?.Invoke();
+			}
 		}
+
+		/// <summary><see cref="Current"/> gives other code than before. An options page that is saved raises it for each of its switches.</summary>
+		internal static event Action? Changed;
 
 		/// <summary>
 		/// Gives <paramref name="settings"/> the switches of the options page and what was changed besides, and returns it. The C# version, and what

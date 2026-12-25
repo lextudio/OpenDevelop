@@ -10,6 +10,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.LanguageServices;
 using ICSharpCode.SharpDevelop.Project;
 using OpenDevelop.Extensibility;
@@ -134,6 +135,46 @@ namespace OpenDevelop.AssemblyProjects
 			}
 		}
 
+		static bool reloadIsPending;
+		static Task reloading = Task.CompletedTask;
+
+		/// <summary>
+		/// Decompiles the open assemblies again after the options changed, once for all switches of an options page. Not while debugging: the debugger's
+		/// symbols name the files as they are. Main thread only.
+		/// </summary>
+		internal static void ReloadWithNewOptions()
+		{
+			if (reloadIsPending)
+				return;
+			reloadIsPending = true;
+			if (SD.Debugger.IsDebuggerLoaded && SD.Debugger.IsDebugging)
+				SD.Debugger.DebugStopped += ReloadOnceStopped;
+			else
+				Reload();
+
+			static void ReloadOnceStopped(object? sender, EventArgs e)
+			{
+				SD.Debugger.DebugStopped -= ReloadOnceStopped;
+				Reload();
+			}
+
+			// Later, when all switches are set. One after the other, so that the last options win.
+			static void Reload() => SD.MainThread.InvokeAsyncAndForget(() => {
+				reloadIsPending = false;
+				reloading = ReloadAfterAsync(reloading);
+			}, System.Windows.Threading.DispatcherPriority.Background);
+
+			static async Task ReloadAfterAsync(Task before)
+			{
+				await before.ConfigureAwait(false); // never fails
+				try {
+					await ReloadAsync().ConfigureAwait(false);
+				} catch (Exception ex) {
+					LoggingService.Error("Could not decompile the open assemblies with the new options", ex);
+				}
+			}
+		}
+
 		/// <summary>Closes all assemblies but these, before another list of them is opened.</summary>
 		internal static async Task CloseOthersAsync(IReadOnlyList<string> files)
 		{
@@ -207,6 +248,7 @@ namespace OpenDevelop.AssemblyProjects
 					EnsureFileAsync = (path, token) => assembly.FindFile(path) is { } file ? assembly.EnsureFileAsync(file, token) : Task.CompletedTask,
 				},
 			};
+			var replaced = new List<ReadOnlyProject>();
 			await changing.WaitAsync().ConfigureAwait(false);
 			try {
 				if (entries.TryGetValue(assembly.Folder, out var open)) {
@@ -216,6 +258,7 @@ namespace OpenDevelop.AssemblyProjects
 				foreach (var old in entries.Values.Where(old => string.Equals(old.Assembly.AssemblyFile, assembly.AssemblyFile, StringComparison.OrdinalIgnoreCase))) {
 					entry.Remember |= old.Remember;
 					Remove(old);
+					replaced.Add(old.Project);
 				}
 				entries[assembly.Folder] = entry;
 				ReadOnlyProjects.Open(entry.Project);
@@ -223,7 +266,36 @@ namespace OpenDevelop.AssemblyProjects
 				changing.Release();
 			}
 			entry.Decompiling = Task.Run(() => DecompileAsync(entry));
+			foreach (var old in replaced)
+				await SD.MainThread.InvokeAsync(() => MoveTabsAsync(old, entry)).Unwrap().ConfigureAwait(false);
 			return entry;
+		}
+
+		/// <summary>Shows in the tabs of a replaced project the same files of the new one. A file that it does not have stays open as it is.</summary>
+		static async Task MoveTabsAsync(ReadOnlyProject old, Entry entry)
+		{
+			foreach (var view in SD.Workbench.ViewContentCollection.Where(view => old.Contains(view.PrimaryFileName)).ToArray()) {
+				string path = Path.Combine(entry.Project.Folder, Path.GetRelativePath(old.Folder, view.PrimaryFileName));
+				if (entry.Assembly.FindFile(path) is not { } file)
+					continue;
+				try {
+					await entry.Assembly.EnsureFileAsync(file, entry.Closing.Token);
+				} catch (Exception ex) {
+					// Closed or replaced again meanwhile, or a type the decompiler cannot do.
+					LoggingService.Info("Could not show " + path + " again: " + ex.Message);
+					continue;
+				}
+				if (view.WorkbenchWindow is not { } window)
+					continue; // closed meanwhile
+				// The other options move the lines only a little.
+				var caret = view.GetService<ITextEditor>()?.Caret.Location;
+				var shown = SD.FileService.OpenFile(FileName.Create(path), switchToOpenedView: SD.Workbench.ActiveViewContent == view);
+				if (shown == null)
+					continue;
+				if (caret is { } location && shown.GetService<ITextEditor>() is { } editor)
+					editor.JumpTo(Math.Min(location.Line, editor.Document.LineCount), location.Column);
+				window.CloseWindow(force: true);
+			}
 		}
 
 		/// <summary>

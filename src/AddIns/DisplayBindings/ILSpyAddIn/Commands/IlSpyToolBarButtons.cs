@@ -266,8 +266,7 @@ namespace ICSharpCode.ILSpyAddIn.Commands
 			DecompilerOptions.Current.CopyTo(settings);
 			if (new ICSharpCode.ILSpy.Options.OptionsDialog(service) { Owner = Application.Current.MainWindow }.ShowDialog() != true)
 				return;
-			DecompilerOptions.Current = DecompilerOptions.Current.WithAll(settings);
-			OpenAssemblies.ReloadAsync().FireAndForget();
+			DecompilerOptions.Current = DecompilerOptions.Current.WithAll(settings); // the open assemblies follow
 		}
 	}
 

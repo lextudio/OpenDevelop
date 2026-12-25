@@ -65,6 +65,7 @@ namespace OpenDevelop.AssemblyProjects
 				SD.Workbench.ViewOpened += (_, e) => OpenAssemblyOf(e.Content);
 				foreach (var view in SD.Workbench.ViewContentCollection)
 					OpenAssemblyOf(view);
+				DecompilerOptions.Changed += OpenAssemblies.ReloadWithNewOptions;
 			});
 			OpenAssemblies.RestoreAsync().FireAndForget();
 		}
