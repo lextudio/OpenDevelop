@@ -1123,6 +1123,9 @@ ActiveX/COM オブジェクトを作成または操作するには、TypeLib/コ
   <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
     <value>最新</value>
   </data>
+  <data name="Dialog.Options.Decompiler.DecompileWhileDebugging" xml:space="preserve">
+    <value>デバッグ中にシンボルのないコードを逆コンパイルする</value>
+  </data>
   <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
     <value>これから開くアセンブリに適用されます。変更を確認するには、アセンブリを閉じてもう一度開いてください。</value>
   </data>
@@ -3238,7 +3241,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>デバッグ シンボルのない関数に切り替えることはできません。シンボル付きで再コンパイルするか、オプションで [シンボルのないコードを逆コンパイルする] を有効にしてください。</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
-    <value>このスタック フレームのソースはありません。ここで逆コンパイルされたコードを表示するには、拡張機能「Decompiled symbols」を有効にしてください。</value>
+    <value>このスタック フレームのソースはありません。ここで逆コンパイルされたコードを表示するには、逆コンパイラのオプションで「デバッグ中にシンボルのないコードを逆コンパイルする」をオンにしてください。</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
     <value>このスタック フレームのコードは表示できません。モジュールを逆コンパイルできませんでした。理由は「アウトプット」パッドの「${Category}」に表示されています。</value>
@@ -12685,5 +12688,17 @@ Esc キーでこの操作をキャンセルします。</value>
   </data>
   <data name="ILSpy.SearchInNamespace" xml:space="preserve">
     <value>検索範囲をこの名前空間に限定</value>
+  </data>
+  <data name="ILSpy.CreateDiagram" xml:space="preserve">
+    <value>ダイアグラムの作成...</value>
+  </data>
+  <data name="ILSpy.GeneratePdb" xml:space="preserve">
+    <value>ポータブル PDB を生成</value>
+  </data>
+  <data name="ILSpy.LoadDependencies" xml:space="preserve">
+    <value>依存関係の読み込み</value>
+  </data>
+  <data name="ILSpy.SelectPdb" xml:space="preserve">
+    <value>PDB を選択...</value>
   </data>
 </root>

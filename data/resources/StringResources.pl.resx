@@ -1123,6 +1123,9 @@ Czy chcesz dodać nowy plik do projektu ${CurrentProjectName}?</value>
   <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
     <value>Najnowsza</value>
   </data>
+  <data name="Dialog.Options.Decompiler.DecompileWhileDebugging" xml:space="preserve">
+    <value>Dekompiluj kod bez symboli podczas debugowania</value>
+  </data>
   <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
     <value>Dotyczy zestawów otwieranych od tej chwili. Aby zobaczyć zmianę, zamknij zestaw i otwórz go ponownie.</value>
   </data>
@@ -3662,7 +3665,7 @@ Idź do 'Opcje-&gt;Styl wizualny' i zmień atmosferę bieżącego języka.</valu
     <value>Nie możesz przełączyć do funkcji bez symboli.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
-    <value>Brak kodu źródłowego dla tej ramki stosu. Aby zobaczyć tutaj zdekompilowany kod, włącz rozszerzenie „Decompiled symbols”.</value>
+    <value>Brak kodu źródłowego dla tej ramki stosu. Aby zobaczyć tutaj zdekompilowany kod, włącz „Dekompiluj kod bez symboli podczas debugowania” w opcjach dekompilatora.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
     <value>Nie można pokazać kodu tej ramki stosu: nie udało się zdekompilować jej modułu. Przyczynę podano w panelu Wyniki, w kategorii „${Category}”.</value>
@@ -12686,5 +12689,17 @@ Każde tłumaczenie zostanie oznaczone do sprawdzenia.</value>
   </data>
   <data name="ILSpy.SearchInNamespace" xml:space="preserve">
     <value>Ogranicz wyszukiwanie do tej przestrzeni nazw</value>
+  </data>
+  <data name="ILSpy.CreateDiagram" xml:space="preserve">
+    <value>Utwórz diagram...</value>
+  </data>
+  <data name="ILSpy.GeneratePdb" xml:space="preserve">
+    <value>Generuj przenośny plik PDB</value>
+  </data>
+  <data name="ILSpy.LoadDependencies" xml:space="preserve">
+    <value>Załaduj zależności</value>
+  </data>
+  <data name="ILSpy.SelectPdb" xml:space="preserve">
+    <value>Wybierz PDB...</value>
   </data>
 </root>

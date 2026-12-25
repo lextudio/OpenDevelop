@@ -12,15 +12,13 @@ using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Debugging;
 using ICSharpCode.SharpDevelop.Project;
 using OpenDevelop.Extensibility;
-using OpenDevelop.AssemblyProjects;
 
-namespace OpenDevelop.DecompiledSymbols
+namespace OpenDevelop.AssemblyProjects
 {
 	/// <summary>
 	/// Supplies the debugger with symbols for an assembly that has none: a portable PDB whose documents are the decompiled files in the folder of
 	/// <see cref="DecompiledCache"/>, the same files the IDE shows for the assembly, so the debugger stops, steps and sets breakpoints in them like in any
-	/// source file. The PDB lies in that folder too. Registered at <see cref="IDecompiledSymbolProvider.AddInTreePath"/>, so disabling this
-	/// AddIn, not the one that shows decompiled code, switches decompiled debugging off. doc/technotes/decompiled-debugging.md.
+	/// source file. The PDB lies in that folder too. An option of the decompiler switches it off. doc/technotes/decompiled-debugging.md.
 	/// </summary>
 	public sealed class DecompiledSymbolProvider : IDecompiledSymbolProvider
 	{
@@ -34,7 +32,7 @@ namespace OpenDevelop.DecompiledSymbols
 
 		// One generation per module at a time: a stop, a step and a breakpoint can ask for the same one together.
 		readonly object sync = new();
-		readonly Dictionary<(string AssemblyFile, string Settings), Task<string?>> inFlight = new();
+		readonly Dictionary<(string AssemblyFile, string Settings, string? PdbFile), Task<string?>> inFlight = new();
 		// The adapter asks again at every stop. A module that can never get symbols is refused for the rest of the process. Any other failure may pass (disk
 		// full, a locked file), so it is tried again, but not for ever: decompiling a whole module is expensive.
 		readonly Dictionary<string, int> failures = new(StringComparer.Ordinal);
@@ -70,7 +68,7 @@ namespace OpenDevelop.DecompiledSymbols
 					file.Attributes = FileAttributes.Normal; // Windows does not delete a read-only file
 				former.Delete(recursive: true);
 			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
-				AddInLog.Log.Warn("Decompiled debugging: could not remove the former cache", ex);
+				LoggingService.Warn("Decompiled debugging: could not remove the former cache", ex);
 			}
 		}
 
@@ -94,9 +92,11 @@ namespace OpenDevelop.DecompiledSymbols
 			try {
 				(await shown.ConfigureAwait(false))?.Dispose();
 			} catch (Exception ex) {
-				AddInLog.Log.Warn("Decompiled debugging: could not show the progress", ex);
+				LoggingService.Warn("Decompiled debugging: could not show the progress", ex);
 			}
 		}
+
+		public bool IsEnabled => DecompilerOptions.DecompileWhileDebugging;
 
 		/// <remarks>
 		/// The generation is shared by everyone who asks for the same module and is not cancelled by one of them: <paramref name="cancellationToken"/>
@@ -108,8 +108,8 @@ namespace OpenDevelop.DecompiledSymbols
 				return Task.FromResult<string?>(null);
 			return Task.Run(() => {
 				// The assembly may be open, from another place and with settings that were changed since: then the files are those in its tabs.
-				var (file, used) = FindOpen(assemblyPath) ?? (assemblyPath, choices());
-				return GetAsync(file, used, progress);
+				var (file, used, pdb) = FindOpen(assemblyPath) ?? (assemblyPath, choices(), null);
+				return GetAsync(file, used, pdb, progress);
 			}).WaitAsync(cancellationToken);
 		}
 
@@ -121,7 +121,7 @@ namespace OpenDevelop.DecompiledSymbols
 			if (!File.Exists(expected)) {
 				if (!File.Exists(origin.AssemblyFile) || DecompilerChoices.FromFingerprint(origin.Settings) is not { } used)
 					return null;
-				string? pdb = await Task.Run(() => GetAsync(origin.AssemblyFile, used, progress)).WaitAsync(cancellationToken).ConfigureAwait(false);
+				string? pdb = await Task.Run(() => GetAsync(origin.AssemblyFile, used, origin.PdbFile, progress)).WaitAsync(cancellationToken).ConfigureAwait(false);
 				// Another folder: the assembly was built again, and the file is of the old one.
 				if (!string.Equals(pdb, expected, StringComparison.OrdinalIgnoreCase))
 					return null;
@@ -130,14 +130,14 @@ namespace OpenDevelop.DecompiledSymbols
 			return (origin.ModuleVersionId, expected);
 		}
 
-		static (string AssemblyFile, DecompilerChoices Choices)? FindOpen(string assemblyPath)
+		static (string AssemblyFile, DecompilerChoices Choices, string? PdbFile)? FindOpen(string assemblyPath)
 		{
 			foreach (var project in ReadOnlyProjects.Items) {
 				if (project.DecompiledFrom is not { } from || !HasSameContent(from.AssemblyFile, assemblyPath))
 					continue;
 				var origin = new DecompiledCache(Path.GetDirectoryName(project.Folder)!).FindOrigin(Path.Combine(project.Folder, "file"));
 				if (origin != null && DecompilerChoices.FromFingerprint(origin.Settings) is { } used)
-					return (from.AssemblyFile, used);
+					return (from.AssemblyFile, used, origin.PdbFile);
 			}
 			return null;
 		}
@@ -153,16 +153,16 @@ namespace OpenDevelop.DecompiledSymbols
 			}
 		}
 
-		Task<string?> GetAsync(string assemblyFile, DecompilerChoices used, IProgress<string>? progress)
+		Task<string?> GetAsync(string assemblyFile, DecompilerChoices used, string? pdbFile, IProgress<string>? progress)
 		{
-			var key = (assemblyFile, used.Fingerprint);
+			var key = (assemblyFile, used.Fingerprint, pdbFile);
 			lock (sync) {
 				if (failures.TryGetValue(assemblyFile, out int failed) && failed >= MaxAttempts)
 					return Task.FromResult<string?>(null);
 				if (!inFlight.TryGetValue(key, out var task)) {
 					inFlight[key] = task = Task.Run(async () => {
 						try {
-							return await GenerateAsync(assemblyFile, used, progress).ConfigureAwait(false);
+							return await GenerateAsync(assemblyFile, used, pdbFile, progress).ConfigureAwait(false);
 						} finally {
 							lock (sync)
 								inFlight.Remove(key);
@@ -173,7 +173,7 @@ namespace OpenDevelop.DecompiledSymbols
 			}
 		}
 
-		async Task<string?> GenerateAsync(string assemblyFile, DecompilerChoices used, IProgress<string>? progress)
+		async Task<string?> GenerateAsync(string assemblyFile, DecompilerChoices used, string? pdbFile, IProgress<string>? progress)
 		{
 			string name = Path.GetFileName(assemblyFile);
 			// Not disposed: the button in the status bar may still reach it.
@@ -181,7 +181,7 @@ namespace OpenDevelop.DecompiledSymbols
 			Task<IProgressMonitor?>? shown = null;
 			try {
 				string pdb;
-				using (var assembly = new DecompiledAssembly(assemblyFile, cache, choices: used)) {
+				using (var assembly = new DecompiledAssembly(assemblyFile, cache, choices: used, pdbFile: pdbFile)) {
 					pdb = Path.Combine(assembly.Folder, PdbName);
 					Hold(assembly.Folder);
 					if (File.Exists(pdb))
@@ -208,10 +208,10 @@ namespace OpenDevelop.DecompiledSymbols
 								writer.Add(tree);
 								return;
 							}
-							AddInLog.Log.Warn("Decompiled debugging: " + assembly.FullPath(file) + " has another text than the decompiler gives now");
+							LoggingService.Warn("Decompiled debugging: " + assembly.FullPath(file) + " has another text than the decompiler gives now");
 						} catch (Exception ex) when (ex is not IOException and not UnauthorizedAccessException) {
 							// One type the decompiler cannot do is no reason to have no symbols for the others.
-							AddInLog.Log.Warn("Decompiled debugging: could not decompile " + file.RelativePath + " of " + assemblyFile, ex);
+							LoggingService.Warn("Decompiled debugging: could not decompile " + file.RelativePath + " of " + assemblyFile, ex);
 						}
 						Interlocked.Increment(ref missing);
 					}).ConfigureAwait(false);
@@ -230,7 +230,7 @@ namespace OpenDevelop.DecompiledSymbols
 					failures.TryGetValue(assemblyFile, out attempts);
 					failures[assemblyFile] = ++attempts;
 				}
-				AddInLog.Log.Warn("Decompiled debugging: could not generate symbols for " + assemblyFile, ex);
+				LoggingService.Warn("Decompiled debugging: could not generate symbols for " + assemblyFile, ex);
 				progress?.Report("Could not decompile " + name + " for debugging (attempt " + attempts + " of " + MaxAttempts + "): " + ex.Message);
 				return null;
 			} finally {

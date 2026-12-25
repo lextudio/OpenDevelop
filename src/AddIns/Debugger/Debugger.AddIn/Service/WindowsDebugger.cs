@@ -997,12 +997,16 @@ namespace ICSharpCode.SharpDevelop.Services
 			return pdb;
 		}
 
+		/// <summary>Null when the decompiler AddIn is disabled, or its option for debugging is off: then nothing is decompiled.</summary>
+		static IDecompiledSymbolProvider FindDecompiledSymbolProvider()
+			=> AddInTree.BuildItems<IDecompiledSymbolProvider>(IDecompiledSymbolProvider.AddInTreePath, null, false).FirstOrDefault(provider => provider.IsEnabled);
+
 		/// <summary>
-		/// Asks the decompiler AddIn for the module's symbols. With that AddIn disabled there is no provider and nothing is decompiled.
+		/// Asks the decompiler AddIn for the module's symbols.
 		/// </summary>
 		static async Task<string> GetDecompiledSymbolsAsync(DapSymbolsNeededEventArgs e)
 		{
-			var provider = AddInTree.BuildItems<IDecompiledSymbolProvider>(IDecompiledSymbolProvider.AddInTreePath, null, false).FirstOrDefault();
+			var provider = FindDecompiledSymbolProvider();
 			if (provider == null || string.IsNullOrEmpty(e.ModulePath))
 				return null;
 			var progress = new Progress<string>(message => PrintDebugMessage("> " + message + "\n"));
@@ -2258,7 +2262,7 @@ namespace ICSharpCode.SharpDevelop.Services
 		/// </summary>
 		static async Task ProvideDecompiledSymbolsAsync(DapSession session, string fileName)
 		{
-			var provider = AddInTree.BuildItems<IDecompiledSymbolProvider>(IDecompiledSymbolProvider.AddInTreePath, null, false).FirstOrDefault();
+			var provider = FindDecompiledSymbolProvider();
 			if (provider == null)
 				return;
 			try {
@@ -2397,7 +2401,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			}
 			// The adapter names no assembly then, so nobody can show the code; a click that does nothing would look like a defect.
 			if (!HasSourceFile(frame) && result.DecompiledDocument == null && frame.MethodToken != 0) {
-				if (AddInTree.BuildItems<IDecompiledSymbolProvider>(IDecompiledSymbolProvider.AddInTreePath, null, false).Count == 0)
+				if (FindDecompiledSymbolProvider() == null)
 					SD.StatusBar.SetMessage(StringParser.Parse("${res:MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff}"), highlighted: true);
 				else if (!session.RunsElsewhere) // nothing is decompiled for a program on another machine
 					SD.StatusBar.SetMessage(StringParser.Parse("${res:MainWindow.Windows.Debug.CallStack.NotDecompiled}",

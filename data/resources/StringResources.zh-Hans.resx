@@ -1663,6 +1663,9 @@
   <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
     <value>最新</value>
   </data>
+  <data name="Dialog.Options.Decompiler.DecompileWhileDebugging" xml:space="preserve">
+    <value>调试时反编译没有符号的代码</value>
+  </data>
   <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
     <value>对此后打开的程序集生效。要看到变化,请关闭程序集后重新打开。</value>
   </data>
@@ -5049,7 +5052,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>您无法跳到无符号的方法中。</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
-    <value>此堆栈帧没有源代码。若要在此处查看反编译的代码，请启用扩展“Decompiled symbols”。</value>
+    <value>此堆栈帧没有源代码。若要在此处查看反编译的代码，请在反编译器选项中打开“调试时反编译没有符号的代码”。</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
     <value>无法显示此堆栈帧的代码：其模块未能反编译。原因见“输出”面板的“${Category}”类别。</value>
@@ -12641,5 +12644,17 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   </data>
   <data name="ILSpy.SearchInNamespace" xml:space="preserve">
     <value>在此命名空间中搜索</value>
+  </data>
+  <data name="ILSpy.CreateDiagram" xml:space="preserve">
+    <value>创建图表...</value>
+  </data>
+  <data name="ILSpy.GeneratePdb" xml:space="preserve">
+    <value>生成 Portable PDB</value>
+  </data>
+  <data name="ILSpy.LoadDependencies" xml:space="preserve">
+    <value>加载依赖</value>
+  </data>
+  <data name="ILSpy.SelectPdb" xml:space="preserve">
+    <value>选择 PDB...</value>
   </data>
 </root>

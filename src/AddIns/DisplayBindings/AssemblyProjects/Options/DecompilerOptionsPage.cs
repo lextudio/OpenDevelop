@@ -16,6 +16,8 @@ namespace OpenDevelop.AssemblyProjects
 		public override ExternalSettingsProviderConfiguration ExternalSettingsProviderConfiguration => new("decompilerOptions", "${res:Dialog.Options.Decompiler}", Category,
 			DecompilerOptions.Switches.Select(name => (ExternalSetting)InProcessSettings.Boolean(char.ToLowerInvariant(name[0]) + name[1..], "${res:Dialog.Options.Decompiler." + name + "}",
 				() => DecompilerOptions.Current.Get(name), value => DecompilerOptions.Current = DecompilerOptions.Current.With(name, value)))
+			.Append(InProcessSettings.Boolean("decompileWhileDebugging", "${res:Dialog.Options.Decompiler.DecompileWhileDebugging}",
+				() => DecompilerOptions.DecompileWhileDebugging, value => DecompilerOptions.DecompileWhileDebugging = value))
 			.Prepend(LanguageVersionSetting()).ToArray()) { Order = 1 };
 
 		static ExternalSetting LanguageVersionSetting()

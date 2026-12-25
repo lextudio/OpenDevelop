@@ -8,12 +8,15 @@ namespace ICSharpCode.SharpDevelop.Debugging
 	/// Produces the symbols (a portable PDB and the decompiled source files it points to) for an assembly that has none, so the
 	/// debugger can stop, step and set breakpoints in decompiled code. Implemented by the decompiler AddIn (registered at
 	/// <see cref="AddInTreePath"/>) so the debugger AddIn does not have to reference it. <b>With no implementation registered
-	/// (the decompiler AddIn is disabled) nothing is decompiled while debugging.</b>
+	/// (the decompiler AddIn is disabled), or one that is not <see cref="IsEnabled"/>, nothing is decompiled while debugging.</b>
 	/// doc/technotes/decompiled-debugging.md.
 	/// </summary>
 	public interface IDecompiledSymbolProvider
 	{
 		const string AddInTreePath = "/SharpDevelop/Services/DecompiledSymbolProvider";
+
+		/// <summary>False when the user has switched it off: then nothing is asked of it.</summary>
+		bool IsEnabled => true;
 
 		/// <summary>
 		/// Generates (or returns the cached) symbols for the module.

@@ -3,7 +3,7 @@
 // Differences from the stock writer: it decompiles and writes no source. It takes the trees that AssemblyProjects' DecompiledAssembly
 // wrote its files from, and names those files as the documents, so a debugger that reports a document name reports the file the IDE
 // shows. It uses ICSharpCode.Decompiler's internal DebugInfo types, made accessible by the Publicize item in
-// DecompiledSymbols.csproj. doc/technotes/decompiled-debugging.md.
+// AssemblyProjects.csproj. doc/technotes/decompiled-debugging.md.
 
 using System;
 using System.Collections.Generic;
@@ -23,7 +23,6 @@ using ICSharpCode.Decompiler.IL;
 using ICSharpCode.Decompiler.Metadata;
 using ICSharpCode.Decompiler.TypeSystem;
 using ICSharpCode.Decompiler.Util;
-using OpenDevelop.AssemblyProjects;
 using SequencePoint = ICSharpCode.Decompiler.DebugInfo.SequencePoint;
 
 // Krafs.Publicizer makes the DebugInfo types accessible to the compiler and generates IgnoresAccessChecksToAttribute, but it
@@ -31,7 +30,7 @@ using SequencePoint = ICSharpCode.Decompiler.DebugInfo.SequencePoint;
 // Without this line the runtime throws MethodAccessException on the first use of those internal types.
 [assembly: System.Runtime.CompilerServices.IgnoresAccessChecksTo("ICSharpCode.Decompiler")]
 
-namespace OpenDevelop.DecompiledSymbols;
+namespace OpenDevelop.AssemblyProjects;
 
 /// <summary>Add every file (from any thread), then write the PDB.</summary>
 sealed class DecompiledPdbWriter

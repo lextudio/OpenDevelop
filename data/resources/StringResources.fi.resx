@@ -1139,6 +1139,9 @@ Llisää tiedosto projektiin ${CurrentProjectName}?</value>
   <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
     <value>Uusin</value>
   </data>
+  <data name="Dialog.Options.Decompiler.DecompileWhileDebugging" xml:space="preserve">
+    <value>Takaisinkäännä symboliton koodi virheenkorjauksen aikana</value>
+  </data>
   <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
     <value>Koskee tästä lähtien avattavia kokoonpanoja. Sulje kokoonpano ja avaa se uudelleen, niin näet muutoksen.</value>
   </data>
@@ -3575,7 +3578,7 @@ Siirry Asetukset-&gt; UI-Kieli ja vaihda kieli ympäristöä</value>
     <value>Kutsupino</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
-    <value>Tälle pinokehykselle ei ole lähdekoodia. Jos haluat nähdä tässä takaisinkäännetyn koodin, ota käyttöön laajennus ”Decompiled symbols”.</value>
+    <value>Tälle pinokehykselle ei ole lähdekoodia. Jos haluat nähdä tässä takaisinkäännetyn koodin, ota takaisinkääntäjän asetuksissa käyttöön ”Takaisinkäännä symboliton koodi virheenkorjauksen aikana”.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
     <value>Tämän pinokehyksen koodia ei voi näyttää: sen moduulia ei voitu takaisinkääntää. Syy näkyy Ulostulo-paneelissa kohdassa ”${Category}”.</value>
@@ -12680,5 +12683,17 @@ Jokainen käännös merkitään vahvistamattomaksi.</value>
   </data>
   <data name="ILSpy.SearchInNamespace" xml:space="preserve">
     <value>Rajaa haku tähän nimitilaan</value>
+  </data>
+  <data name="ILSpy.CreateDiagram" xml:space="preserve">
+    <value>Luo kaavio...</value>
+  </data>
+  <data name="ILSpy.GeneratePdb" xml:space="preserve">
+    <value>Luo siirrettävä PDB</value>
+  </data>
+  <data name="ILSpy.LoadDependencies" xml:space="preserve">
+    <value>Lataa riippuvuudet</value>
+  </data>
+  <data name="ILSpy.SelectPdb" xml:space="preserve">
+    <value>Valitse PDB...</value>
   </data>
 </root>

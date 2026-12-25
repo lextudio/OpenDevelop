@@ -59,7 +59,7 @@ A test that needs an add-in's contributions **absent** does not restart anything
 add-in at run time (`AddInManager.Suspend`/`Resume`, `AddIn.Suspended`). Nothing is unloaded: `Codon.BuildItem`, through which everything in the AddIn tree is built,
 builds nothing from a suspended add-in, so whatever is looked up in the tree **when it is needed** is absent. What was built at startup (menus, pads, singletons) is not
 affected. The suspension is **remembered across restarts** (a `<Suspend addin='...'/>` in the configuration directory's `AddIns.xml`, which is private to the run) until the
-add-in is resumed, so a test resumes it in a `finally` (see `DebuggerFeatureIntegrationTests.ExternalFrame_WithDecompiledSymbolsSuspended_DecompilesNothing`).
+add-in is resumed, so a test resumes it in a `finally`.
 
 Building `SharpDevelop.csproj` is **not** sufficient on its own. The addins are runtime-discovered
 plugins, not ProjectReferences of the app, so building only the app leaves their `AddIns/...`

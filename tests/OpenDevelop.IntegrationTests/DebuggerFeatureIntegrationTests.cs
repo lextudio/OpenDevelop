@@ -916,28 +916,25 @@ public sealed class DebuggerFeatureIntegrationTests
         }
     }
 
-    // doc/technotes/decompiled-debugging.md: the add-in Decompiled symbols supplies the decompiled sources and PDB, so with it suspended NOTHING is decompiled while debugging,
-    // by anyone (neither the add-in nor the adapter). AddIns are suspended at run time and the state is remembered across restarts until they are resumed
-    // (AddInManager.Suspend/Resume, the DevFlow action od.addin.suspend); nothing is unloaded, but what is looked up in the AddIn tree when it is needed, such as
-    // the symbol provider, is not there. It needs a SharpDbg that takes the IDE's symbols (decompileExternalCode): an older one decompiles by itself.
+    // doc/technotes/decompiled-debugging.md: with the option of the decompiler off NOTHING is decompiled while debugging, by anyone (neither the add-in nor
+    // the adapter). It needs a SharpDbg that takes the IDE's symbols (decompileExternalCode): an older one decompiles by itself.
     [Fact]
-    public async Task ExternalFrame_WithDecompiledSymbolsSuspended_DecompilesNothing()
+    public async Task ExternalFrame_WithDecompilingWhileDebuggingOff_DecompilesNothing()
     {
         Assert.SkipUnless(await AdapterTakesTheIdesSymbolsAsync(), "The SharpDbg the application loads does not support decompileExternalCode; it decompiles by itself.");
 
+        const string DecompilerOptions = "OpenDevelop.AssemblyProjects.DecompilerOptionsPage";
         var started = DateTime.UtcNow;
-        var suspended = await _app.InvokeAsync("od.addin.suspend", "OpenDevelop.DecompiledSymbols", true);
-        Assert.True(suspended.GetProperty("success").GetBoolean(), suspended.ToString());
+        var saved = await _app.InvokeAsync("od.options.extension-page-save", DecompilerOptions, "decompileWhileDebugging", "False");
+        Assert.True(saved.GetProperty("saved").GetBoolean(), saved.ToString());
         try
         {
             await AssertTheFirstExternalFrameIsNotDecompiledAsync(started);
         }
         finally
         {
-            // Whatever happens, the add-in must be resumed: the suspension is remembered (in this run's own configuration directory) and the application
-            // is shared by the tests that follow
-            var resumed = await _app.InvokeAsync("od.addin.suspend", "OpenDevelop.DecompiledSymbols", false);
-            Assert.False(resumed.GetProperty("suspended").GetBoolean(), resumed.ToString());
+            // The application is shared by the tests that follow.
+            await _app.InvokeAsync("od.options.extension-page-save", DecompilerOptions, "decompileWhileDebugging", "True");
         }
     }
 
@@ -970,7 +967,7 @@ public sealed class DebuggerFeatureIntegrationTests
 			// The active source must still be the ordinary DebugTestApp Program.cs, not a virtual
 			// decompiled document; its absolute checkout prefix is intentionally not an invariant.
             var status = await _app.InvokeAsync("od.status-bar.message");
-            Assert.Contains("Decompiled symbols", status.GetProperty("message").GetString());
+            Assert.Contains("Decompile code without symbols while debugging", status.GetProperty("message").GetString());
 			Assert.EndsWith("/tests/fixtures/DebugTestApp/Program.cs", Normalize(document), StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain("ilspy:", document, StringComparison.OrdinalIgnoreCase);
         }

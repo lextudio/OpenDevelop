@@ -1898,6 +1898,9 @@ Wollen Sie die neue Datei zum Projekt ${CurrentProjectName} hinzufügen?</value>
   <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
     <value>Neueste</value>
   </data>
+  <data name="Dialog.Options.Decompiler.DecompileWhileDebugging" xml:space="preserve">
+    <value>Code ohne Symbole beim Debuggen dekompilieren</value>
+  </data>
   <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
     <value>Gilt für Assemblys, die Sie ab jetzt öffnen. Schließen Sie eine Assembly und öffnen Sie sie erneut, um die Änderung zu sehen.</value>
   </data>
@@ -5300,7 +5303,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>Sie können nicht zu einer Funktion ohne Debug-Symbole wechseln. Entweder kompilieren Sie sie mit Debug-Symbolen erneut oder aktivieren "Code ohne Symbole dekompilieren" in den Optionen.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
-    <value>Für diesen Stapelrahmen gibt es keinen Quellcode. Um hier dekompilierten Code zu sehen, aktivieren Sie die Erweiterung „Decompiled symbols“.</value>
+    <value>Für diesen Stapelrahmen gibt es keinen Quellcode. Um hier dekompilierten Code zu sehen, schalten Sie in den Optionen des Decompilers „Code ohne Symbole beim Debuggen dekompilieren“ ein.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
     <value>Der Code dieses Stapelrahmens kann nicht angezeigt werden: Sein Modul konnte nicht dekompiliert werden. Der Grund steht im Fenster „Ausgabe“ unter „${Category}“.</value>
@@ -12689,5 +12692,17 @@ Jede Übersetzung wird als ungeprüft markiert.</value>
   </data>
   <data name="ILSpy.SearchInNamespace" xml:space="preserve">
     <value>Suche auf diesen Namespace beschränken</value>
+  </data>
+  <data name="ILSpy.CreateDiagram" xml:space="preserve">
+    <value>Diagramm erstellen...</value>
+  </data>
+  <data name="ILSpy.GeneratePdb" xml:space="preserve">
+    <value>Portable PDB generieren</value>
+  </data>
+  <data name="ILSpy.LoadDependencies" xml:space="preserve">
+    <value>Abhängigkeiten laden</value>
+  </data>
+  <data name="ILSpy.SelectPdb" xml:space="preserve">
+    <value>PDB auswählen...</value>
   </data>
 </root>

@@ -22,8 +22,9 @@ PDB (a framework or NuGet assembly), **ILSpy generates the decompiled source and
 the debugger uses that PDB, so the user can stop, **step into, step through and set breakpoints**
 in the decompiled document, not merely look at it.
 
-The feature is an add-in of its own, `src/AddIns/Debugger/DecompiledSymbols`, which works with the [decompiler](decompiler.md) and
-without it. **Disabling it switches the feature off completely**:
+The feature is part of the [decompiler](decompiler.md), `src/AddIns/DisplayBindings/AssemblyProjects/Debugging` (until 2026-12-24 it was an add-in
+of its own that compiled the decompiler's core files a second time). The option **Decompile code without symbols while debugging** (Tools > Options >
+Decompiler, on by default) **switches the feature off completely**, as does disabling the decompiler:
 no decompilation of any kind happens during debugging, by anyone. That requires the debug adapter
 to stop decompiling on its own, which it does today (see "Why a client-side change is not enough").
 
@@ -112,16 +113,14 @@ ordinary source-file paths. The line numbers are the PDB's own because the PDB a
 - **Seam in Base**: `ICSharpCode.SharpDevelop.Debugging.IDecompiledSymbolProvider` (`src/Main/Base/Project/Debugging/`), AddInTree path
   `/SharpDevelop/Services/DecompiledSymbolProvider`, one method
   `Task<string> GetSymbolsAsync(assemblyPath, mvid, progress, ct)` returning the PDB path or null. **No implementation registered
-  (the add-in disabled) means nothing is decompiled while debugging.** `DecompiledSymbolsExtension` registers
-  `DecompiledSymbolProvider` there.
+  (the add-in disabled), or one whose `IsEnabled` is false (the option is off), means nothing is decompiled while debugging.** `AssemblyProjectsExtension`
+  registers `DecompiledSymbolProvider` there.
 - **`DecompiledSymbolProvider`**: decompiles the whole module and writes `symbols-1.pdb` beside its files. Since 2026-12-24 the files are those the
   IDE shows for an open assembly (`src/AddIns/DisplayBindings/AssemblyProjects`), not a second set: one folder per assembly in the user's cache folder
   (`DecompiledCache.DefaultRoot`: `~/Library/Caches`, `%LOCALAPPDATA%` or `$XDG_CACHE_HOME`, then `OpenDevelop/Decompiled/<name>-<version>-<hash>`), where
-  the hash is of the assembly's content, the decompiler and its settings. The core files (`DecompiledAssembly`, `DecompiledCache`, `SourceIndex`,
-  `SafePaths`, `DecompilerChoices`, `DecompilerOptions`) are **linked** into `DecompiledSymbols.csproj`, so neither add-in needs the other and disabling this one
-  still switches decompiled debugging off. The document hash is of the bytes on disk; a file whose text differs from what the decompiler gives now is
+  the hash is of the assembly's content, the decompiler and its settings. It is still a decompilation of its own when the files are there already, because the PDB needs the syntax trees. The document hash is of the bytes on disk; a file whose text differs from what the decompiler gives now is
   left out of the PDB and logged.
-  - `.in-use` in each folder records the settings, the module version id and the path of the assembly, so a file leads back to its assembly
+  - `.in-use` in each folder records the settings, the module version id, the PDB the user selected and the path of the assembly, so a file leads back to its assembly
     (`DecompiledCache.FindOrigin`) and can be decompiled again with the same settings (`DecompilerChoices.FromFingerprint`).
   - An assembly that is open in the IDE keeps its folder and settings, also when the program loads a copy of it or the options were changed since.
   - The folders the debugger was given are held until the IDE ends, so `Trim` cannot remove them. The former cache
@@ -130,11 +129,11 @@ ordinary source-file paths. The line numbers are the PDB's own because the PDB a
     CodeView debug-directory entry** (a PDB must carry the PE's id) is refused before anything is decompiled; any other failure is retried twice.
   - When the debugger, a breakpoint, a bookmark or the last session opens a decompiled file, `OpenAssemblies.OpenAssemblyOfAsync` opens its assembly
     (`IWorkbench.ViewOpened`), which gives the tab its mark and the file its language service.
-  - With the add-in off, a double-click on a frame without source says so in the status bar.
+  - With the option off, a double-click on a frame without source says so in the status bar.
 - **`DecompiledPdbWriter`**: derived from ICSharpCode.Decompiler's `PortablePdbWriter` through SharpDbg's `PortablePdbWriter2`
   (both MIT; the file header credits them). Differences from the stock writer: it takes the trees the files were written from instead of decompiling, names each document by the
   absolute path of its file (the stock names are relative and cannot be told apart between assemblies), and does not embed the source. It needs
-  ICSharpCode.Decompiler's internal `DebugInfo` types, so `DecompiledSymbols.csproj` references **Krafs.Publicizer 2.3.0** (build time only,
+  ICSharpCode.Decompiler's internal `DebugInfo` types, so `AssemblyProjects.csproj` references **Krafs.Publicizer 2.3.0** (build time only,
   MIT, version added to `Directory.Packages.props`) with the same `Publicize` item sharpdbg uses.
   **Trap:** Publicizer applies `[assembly: IgnoresAccessChecksTo]` through the SDK's generated assembly attributes, and this project sets
   `GenerateAssemblyInfo=false`, so the attribute was silently missing and the first run threw `MethodAccessException`. The attribute is
@@ -220,7 +219,7 @@ build of `Debugger.AddIn` (and building the integration project) puts the packag
 - **Live, by hand** (macOS, DevFlow with a mutation lease): a thread whose whole stack is framework code (`Monitor.Exit`), the case
   `decompiledSourceInfo` could not handle. `od.debug.open-frame` resolved the `Exit_Slowpath` frame in about 24 s including the decompile of
   `System.Private.CoreLib`, the active document was the cached `Monitor.cs`, caret on line 122, the statement the frame executes.
-- **Suspended** (`DebuggerFeatureIntegrationTests.ExternalFrame_WithDecompiledSymbolsSuspended_DecompilesNothing`): with the add-in suspended nothing is decompiled while
+- **Suspended** (`DebuggerFeatureIntegrationTests.ExternalFrame_WithDecompilingWhileDebuggingOff_DecompilesNothing`): with the option off nothing is decompiled while
   debugging, by anyone. **Suspending is a run-time state, not a removal**: `AddIn.Suspended` (ICSharpCode.Core) makes `Codon.BuildItem`, through which everything in the
   AddIn tree is built, return nothing for that add-in's codons, as if their conditions failed. Nothing is unloaded (assemblies stay loaded, what was built earlier stays),
   it takes effect at once with no restart, and it is separate from the persisted, startup-time `Enabled` (whose setter also changes `Action`). **It is remembered across

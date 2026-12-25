@@ -11,7 +11,7 @@ namespace OpenDevelop.AssemblyProjects
 {
 	/// <summary>
 	/// The stored <see cref="DecompilerChoices"/>. They hold for assemblies opened from then on. The debugger's symbols for decompiled code are made
-	/// with the same ones, by an add-in that compiles this file too: it needs nothing but ICSharpCode.Core and the decompiler.
+	/// with the same ones.
 	/// </summary>
 	static class DecompilerOptions
 	{
@@ -33,11 +33,16 @@ namespace OpenDevelop.AssemblyProjects
 			nameof(DecompilerSettings.RemoveDeadStores),
 		};
 
-		const string VersionProperty = "LanguageVersion", SwitchesProperty = "Switches";
+		const string VersionProperty = "LanguageVersion", SwitchesProperty = "Switches", DebuggingProperty = "DecompileWhileDebugging";
 
 		static Properties Properties => ServiceSingleton.GetRequiredService<IPropertyService>().NestedProperties("DecompilerOptions");
 
-		/// <summary>Always as stored: another add-in has its own copy of this class, and both must get the same settings.</summary>
+		/// <summary>Whether the debugger gets symbols for modules without any. Off, nothing is decompiled while debugging.</summary>
+		internal static bool DecompileWhileDebugging {
+			get => Properties.Get(DebuggingProperty, true);
+			set => Properties.Set(DebuggingProperty, value);
+		}
+
 		internal static DecompilerChoices Current {
 			get => Load();
 			set => Save(value);

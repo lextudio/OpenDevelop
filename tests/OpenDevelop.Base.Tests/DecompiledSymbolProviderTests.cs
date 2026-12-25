@@ -1,5 +1,3 @@
-extern alias Symbols;
-
 using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
@@ -7,9 +5,7 @@ using System.Reflection.PortableExecutable;
 using System.Security.Cryptography;
 using ICSharpCode.SharpDevelop.Project;
 using OpenDevelop.AssemblyProjects;
-using Symbols::OpenDevelop.DecompiledSymbols;
 using Xunit;
-using SymbolChoices = Symbols::OpenDevelop.AssemblyProjects.DecompilerChoices;
 
 namespace OpenDevelop.Base.Tests;
 
@@ -21,7 +17,7 @@ public sealed class DecompiledSymbolProviderTests : IDisposable
 {
 	readonly string cacheRoot = Path.Combine(Path.GetTempPath(), "od-decompiled-symbols-" + Guid.NewGuid().ToString("N"));
 	static readonly string LinqPath = typeof(System.Linq.Enumerable).Assembly.Location;
-	SymbolChoices choices = SymbolChoices.Default;
+	DecompilerChoices choices = DecompilerChoices.Default;
 
 	DecompiledSymbolProvider NewProvider() => new(cacheRoot, () => choices);
 
@@ -93,7 +89,7 @@ public sealed class DecompiledSymbolProviderTests : IDisposable
 			folder = shown.Folder;
 		}
 		// Chosen after the file was decompiled: the breakpoint is still in that file.
-		choices = SymbolChoices.Default.With("AlwaysUseBraces", !SymbolChoices.Default.Get("AlwaysUseBraces"));
+		choices = DecompilerChoices.Default.With("AlwaysUseBraces", !DecompilerChoices.Default.Get("AlwaysUseBraces"));
 		var provider = NewProvider();
 
 		var symbols = await provider.GetSymbolsOfSourceAsync(source, null, TestContext.Current.CancellationToken);
@@ -118,7 +114,7 @@ public sealed class DecompiledSymbolProviderTests : IDisposable
 		File.WriteAllText(Path.ChangeExtension(opened, ".xml"), "<doc><assembly><name>System.Linq</name></assembly><members /></doc>");
 		using var shown = new DecompiledAssembly(opened, new DecompiledCache(cacheRoot));
 		var project = new ReadOnlyProject("System.Linq", shown.Folder, []) { DecompiledFrom = new DecompiledFrom("System.Linq", "1", new Version(1, 0), opened) };
-		choices = SymbolChoices.Default.With("AlwaysUseBraces", !SymbolChoices.Default.Get("AlwaysUseBraces"));
+		choices = DecompilerChoices.Default.With("AlwaysUseBraces", !DecompilerChoices.Default.Get("AlwaysUseBraces"));
 		string? open, closed;
 		ReadOnlyProjects.Open(project);
 		try {

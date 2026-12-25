@@ -44,6 +44,18 @@ namespace OpenDevelop.AssemblyProjects
 		internal static void SetExtensibility(OpenDevelopExtensibility value) => extensibility.TrySetResult(value);
 		internal static IReadOnlyCollection<Entry> Items => entries.Values.ToArray();
 
+		static readonly ConcurrentDictionary<string, string> selectedPdbs = new(StringComparer.OrdinalIgnoreCase);
+
+		/// <summary>The PDB the user selected for the assembly in this session, or null.</summary>
+		internal static string? SelectedPdb(string assemblyFile) => selectedPdbs.GetValueOrDefault(Path.GetFullPath(assemblyFile));
+
+		/// <summary>Decompiles the assembly again, with the names of local variables from this PDB.</summary>
+		internal static Task<Entry> SelectPdbAsync(string assemblyFile, string pdbFile)
+		{
+			selectedPdbs[Path.GetFullPath(assemblyFile)] = pdbFile;
+			return OpenAsync(assemblyFile);
+		}
+
 		/// <summary>Opens a NuGet package, with a question when it has several assemblies.</summary>
 		internal static async Task OpenPackageAsync(string packageFile, CancellationToken cancellationToken = default)
 			=> await OpenPackage.OpenAsync(await extensibility.Task.WaitAsync(cancellationToken).ConfigureAwait(false), cache, packageFile, cancellationToken).ConfigureAwait(false);
@@ -66,7 +78,7 @@ namespace OpenDevelop.AssemblyProjects
 		/// <param name="remember">The user asked for this assembly, not only for a place in it: it is open again after a restart.</param>
 		internal static async Task<Entry> OpenAsync(string assemblyFile, bool remember = false)
 		{
-			var entry = await OpenAsync(await Task.Run(() => new DecompiledAssembly(assemblyFile, cache, choices: DecompilerOptions.Current)).ConfigureAwait(false), remember).ConfigureAwait(false);
+			var entry = await OpenAsync(await Task.Run(() => new DecompiledAssembly(assemblyFile, cache, choices: DecompilerOptions.Current, pdbFile: SelectedPdb(assemblyFile))).ConfigureAwait(false), remember).ConfigureAwait(false);
 			if (remember) {
 				entry.Remember = true;
 				remembered.Value.Save(FilesToRemember());
@@ -171,7 +183,7 @@ namespace OpenDevelop.AssemblyProjects
 			var assembly = await Task.Run(() => {
 				if (cache.FindOrigin(fileName) is not { } origin || !IsAssembly(origin.AssemblyFile) || DecompilerChoices.FromFingerprint(origin.Settings) is not { } choices)
 					return null;
-				var found = new DecompiledAssembly(origin.AssemblyFile, cache, choices: choices);
+				var found = new DecompiledAssembly(origin.AssemblyFile, cache, choices: choices, pdbFile: origin.PdbFile);
 				if (string.Equals(found.Folder, origin.Folder, StringComparison.OrdinalIgnoreCase) && !Items.Any(open => string.Equals(open.Assembly.AssemblyFile, found.AssemblyFile, StringComparison.OrdinalIgnoreCase)))
 					return found;
 				found.Dispose();

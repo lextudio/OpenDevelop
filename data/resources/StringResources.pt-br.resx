@@ -1710,6 +1710,9 @@ Para criar/manipular um objeto ActiveX/COM, arraste uma classe contida em um Typ
   <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
     <value>Mais recente</value>
   </data>
+  <data name="Dialog.Options.Decompiler.DecompileWhileDebugging" xml:space="preserve">
+    <value>Descompilar código sem símbolos ao depurar</value>
+  </data>
   <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
     <value>Aplica-se aos assemblies abertos a partir de agora. Feche um assembly e abra-o novamente para ver a alteração.</value>
   </data>
@@ -4288,7 +4291,7 @@ Use somente letras, dígitos, espaço, "." ou "_" são permitidos.</value>
     <value>Voce não pode mudar para uma função sem simbolos.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
-    <value>Não há código-fonte para este quadro de pilha. Para ver código descompilado aqui, habilite a extensão "Decompiled symbols".</value>
+    <value>Não há código-fonte para este quadro de pilha. Para ver código descompilado aqui, ative "Descompilar código sem símbolos ao depurar" nas opções do descompilador.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
     <value>Não é possível mostrar o código deste quadro de pilha: não foi possível descompilar o módulo. O motivo está no painel Saída, em "${Category}".</value>
@@ -12663,5 +12666,17 @@ Todas as traduções são marcadas como a confirmar.</value>
   </data>
   <data name="ILSpy.SearchInNamespace" xml:space="preserve">
     <value>Limitar a pesquisa a este namespace</value>
+  </data>
+  <data name="ILSpy.CreateDiagram" xml:space="preserve">
+    <value>Criar diagrama...</value>
+  </data>
+  <data name="ILSpy.GeneratePdb" xml:space="preserve">
+    <value>Gerar PDB portátil</value>
+  </data>
+  <data name="ILSpy.LoadDependencies" xml:space="preserve">
+    <value>Carregar dependências</value>
+  </data>
+  <data name="ILSpy.SelectPdb" xml:space="preserve">
+    <value>Selecionar PDB...</value>
   </data>
 </root>

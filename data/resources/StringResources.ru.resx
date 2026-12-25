@@ -1929,6 +1929,9 @@
   <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
     <value>Последняя</value>
   </data>
+  <data name="Dialog.Options.Decompiler.DecompileWhileDebugging" xml:space="preserve">
+    <value>Декомпилировать код без символов при отладке</value>
+  </data>
   <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
     <value>Действует для сборок, которые вы откроете после этого. Чтобы увидеть изменение, закройте сборку и откройте её снова.</value>
   </data>
@@ -5341,7 +5344,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>Вы не можете переключиться на функцию, отладочная информация которой не доступна. Либо перекомпилируйте её с отладочной информацией, либо включите опцию "Декомпилировать код, если символы не доступны" в настройках.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
-    <value>Для этого кадра стека нет исходного кода. Чтобы видеть здесь декомпилированный код, включите расширение «Decompiled symbols».</value>
+    <value>Для этого кадра стека нет исходного кода. Чтобы видеть здесь декомпилированный код, включите «Декомпилировать код без символов при отладке» в параметрах декомпилятора.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
     <value>Не удаётся показать код этого кадра стека: его модуль не удалось декомпилировать. Причина указана на панели «Вывод» в разделе «${Category}».</value>
@@ -12675,5 +12678,17 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   </data>
   <data name="ILSpy.SearchInNamespace" xml:space="preserve">
     <value>Искать только в этом пространстве имен</value>
+  </data>
+  <data name="ILSpy.CreateDiagram" xml:space="preserve">
+    <value>Создать диаграмму...</value>
+  </data>
+  <data name="ILSpy.GeneratePdb" xml:space="preserve">
+    <value>Создать переносимый PDB</value>
+  </data>
+  <data name="ILSpy.LoadDependencies" xml:space="preserve">
+    <value>Загрузить зависимости</value>
+  </data>
+  <data name="ILSpy.SelectPdb" xml:space="preserve">
+    <value>Выбрать PDB...</value>
   </data>
 </root>

@@ -616,6 +616,9 @@ Doriţi adăugarea noului fişier la proiectul ${CurrentProjectName}?</value>
   <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
     <value>Cea mai recentă</value>
   </data>
+  <data name="Dialog.Options.Decompiler.DecompileWhileDebugging" xml:space="preserve">
+    <value>Decompilează codul fără simboluri la depanare</value>
+  </data>
   <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
     <value>Se aplică ansamblurilor pe care le deschideți de acum înainte. Închideți un ansamblu și deschideți-l din nou pentru a vedea modificarea.</value>
   </data>
@@ -2265,7 +2268,7 @@ Toate modificările se vor pierde.</value>
     <value>Callstack</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
-    <value>Nu există cod sursă pentru acest cadru de stivă. Pentru a vedea aici cod decompilat, activați extensia „Decompiled symbols”.</value>
+    <value>Nu există cod sursă pentru acest cadru de stivă. Pentru a vedea aici cod decompilat, activați „Decompilează codul fără simboluri la depanare” în opțiunile decompilatorului.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
     <value>Codul acestui cadru de stivă nu poate fi afișat: modulul său nu a putut fi decompilat. Motivul se află în panoul Jurnal Ieşiri, la „${Category}”.</value>
@@ -12686,5 +12689,17 @@ Acordă încredere folderului doar dacă știi de unde provine.</value>
   </data>
   <data name="ILSpy.SearchInNamespace" xml:space="preserve">
     <value>Limitează căutarea la acest spațiu de nume</value>
+  </data>
+  <data name="ILSpy.CreateDiagram" xml:space="preserve">
+    <value>Creare diagramă...</value>
+  </data>
+  <data name="ILSpy.GeneratePdb" xml:space="preserve">
+    <value>Generează PDB portabil</value>
+  </data>
+  <data name="ILSpy.LoadDependencies" xml:space="preserve">
+    <value>Încarcă dependențele</value>
+  </data>
+  <data name="ILSpy.SelectPdb" xml:space="preserve">
+    <value>Selectează PDB...</value>
   </data>
 </root>

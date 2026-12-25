@@ -1639,6 +1639,9 @@ Eksempler: "120", "MainClass", "Main.cs, 120".</value>
   <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
     <value>Nyeste</value>
   </data>
+  <data name="Dialog.Options.Decompiler.DecompileWhileDebugging" xml:space="preserve">
+    <value>Dekompiler kode uten symboler under feilsøking</value>
+  </data>
   <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
     <value>Gjelder for samlinger du åpner fra nå av. Lukk en samling og åpne den på nytt for å se endringen.</value>
   </data>
@@ -4743,7 +4746,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>Du kan ikke bytte til en funksjon uten symboler.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
-    <value>Det finnes ingen kildekode for denne stakkrammen. Aktiver utvidelsen «Decompiled symbols» for å se dekompilert kode her.</value>
+    <value>Det finnes ingen kildekode for denne stakkrammen. Slå på «Dekompiler kode uten symboler under feilsøking» i alternativene for dekompilatoren for å se dekompilert kode her.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
     <value>Koden for denne stakkrammen kan ikke vises: modulen kunne ikke dekompileres. Årsaken står i Resultat-panelet, under «${Category}».</value>
@@ -12674,5 +12677,17 @@ Alle oversettelser merkes med at de må kontrolleres.</value>
   </data>
   <data name="ILSpy.SearchInNamespace" xml:space="preserve">
     <value>Begrens søket til dette navneområdet</value>
+  </data>
+  <data name="ILSpy.CreateDiagram" xml:space="preserve">
+    <value>Opprett diagram...</value>
+  </data>
+  <data name="ILSpy.GeneratePdb" xml:space="preserve">
+    <value>Generer bærbar PDB</value>
+  </data>
+  <data name="ILSpy.LoadDependencies" xml:space="preserve">
+    <value>Last inn avhengigheter</value>
+  </data>
+  <data name="ILSpy.SelectPdb" xml:space="preserve">
+    <value>Velg PDB...</value>
   </data>
 </root>

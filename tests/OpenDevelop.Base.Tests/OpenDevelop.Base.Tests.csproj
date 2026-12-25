@@ -131,8 +131,6 @@
     <ProjectReference Include="..\..\src\Main\Designer\Designer.Remote\Designer.Remote.csproj" />
     <ProjectReference Include="..\..\src\Main\Designer\Designer.Shell\Designer.Shell.csproj" />
     <ProjectReference Include="..\..\src\AddIns\Debugger\Debugger.AddIn\Debugger.AddIn.csproj" />
-    <!-- An alias, because it compiles the core files of AssemblyProjects too. -->
-    <ProjectReference Include="..\..\src\AddIns\Debugger\DecompiledSymbols\DecompiledSymbols.csproj" Aliases="Symbols" />
     <ProjectReference Include="..\..\src\AddIns\BackendBindings\AspNetCore\AspNetCore.csproj" />
     <ProjectReference Include="..\..\src\AddIns\DisplayBindings\AssemblyProjects\AssemblyProjects.csproj" />
     <ProjectReference Include="..\..\src\AddIns\Misc\AddInManager2\Project\AddInManager2.csproj" />

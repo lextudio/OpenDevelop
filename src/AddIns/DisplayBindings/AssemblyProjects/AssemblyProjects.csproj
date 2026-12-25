@@ -18,6 +18,9 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="ICSharpCode.Decompiler" />
+    <!-- DecompiledPdbWriter uses ICSharpCode.Decompiler's internal DebugInfo types (the stock PortablePdbWriter's own helpers); build-time only. -->
+    <PackageReference Include="Krafs.Publicizer" PrivateAssets="all" />
+    <Publicize Include="ICSharpCode.Decompiler" IncludeCompilerGeneratedMembers="false" MemberPattern="^ICSharpCode\.Decompiler\.DebugInfo\..*" />
     <PackageReference Include="LeXtudio.DevFlow.Agent.Core" />
     <ProjectReference Include="..\..\..\Main\Base\Project\ICSharpCode.SharpDevelop.csproj" Private="false" />
     <ProjectReference Include="..\..\..\Main\Core\Project\ICSharpCode.Core.csproj" Private="false" />

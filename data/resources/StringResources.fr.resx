@@ -1956,6 +1956,9 @@ Voulez-vous ajouter le nouveau fichier au projet ${CurrentProjectName}?</value>
   <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
     <value>La plus récente</value>
   </data>
+  <data name="Dialog.Options.Decompiler.DecompileWhileDebugging" xml:space="preserve">
+    <value>Décompiler le code sans symboles pendant le débogage</value>
+  </data>
   <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
     <value>S’applique aux assemblys que vous ouvrez à partir de maintenant. Fermez un assembly et rouvrez-le pour voir la modification.</value>
   </data>
@@ -5430,7 +5433,7 @@ Soit ils n'existent pas, soit le document Wix n'est pas pour WiX 3.0 et l'espace
     <value>Impossible de basculer vers une méthode sans symboles de déboguage.Recompilez avec les symboles ou activer l'option de décompilation du code sans symboles.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
-    <value>Il n’y a pas de code source pour ce frame de pile. Pour voir ici du code décompilé, activez l’extension « Decompiled symbols ».</value>
+    <value>Il n’y a pas de code source pour ce frame de pile. Pour voir ici du code décompilé, activez « Décompiler le code sans symboles pendant le débogage » dans les options du décompilateur.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
     <value>Impossible d’afficher le code de ce frame de pile : son module n’a pas pu être décompilé. La raison figure dans le volet Sortie, sous « ${Category} ».</value>
@@ -12665,5 +12668,17 @@ Chaque traduction est marquée comme étant à vérifier.</value>
   </data>
   <data name="ILSpy.SearchInNamespace" xml:space="preserve">
     <value>Limiter la recherche à cet espace de noms</value>
+  </data>
+  <data name="ILSpy.CreateDiagram" xml:space="preserve">
+    <value>Créer un diagramme...</value>
+  </data>
+  <data name="ILSpy.GeneratePdb" xml:space="preserve">
+    <value>Générer un PDB portable</value>
+  </data>
+  <data name="ILSpy.LoadDependencies" xml:space="preserve">
+    <value>Charger les dépendances</value>
+  </data>
+  <data name="ILSpy.SelectPdb" xml:space="preserve">
+    <value>Sélectionner un PDB...</value>
   </data>
 </root>

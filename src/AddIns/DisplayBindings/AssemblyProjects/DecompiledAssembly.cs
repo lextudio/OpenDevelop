@@ -17,6 +17,7 @@ using ICSharpCode.Decompiler.CSharp.OutputVisitor;
 using ICSharpCode.Decompiler.Util;
 using ICSharpCode.Decompiler.CSharp.Syntax;
 using ICSharpCode.Decompiler.CSharp.Transforms;
+using ICSharpCode.Decompiler.DebugInfo;
 using ICSharpCode.Decompiler.Metadata;
 using ICSharpCode.Decompiler.TypeSystem;
 
@@ -46,6 +47,7 @@ namespace OpenDevelop.AssemblyProjects
 	{
 		readonly PEFile module;
 		readonly DecompilerSettings settings;
+		readonly IDebugInfoProvider? debugInfo;
 		readonly object typeSystemLock = new(), reading = new();
 		Task<DecompilerTypeSystem>? typeSystem;
 		readonly Dictionary<string, Task> work = new(StringComparer.OrdinalIgnoreCase);
@@ -57,7 +59,8 @@ namespace OpenDevelop.AssemblyProjects
 
 		/// <param name="extraReferenceDirectories">Searched for references after the assembly's own folder and the .NET it targets.</param>
 		/// <param name="choices">How the code is written. They hold until the assembly is closed, whatever is chosen meanwhile: one folder has one style.</param>
-		public DecompiledAssembly(string assemblyFile, DecompiledCache cache, IEnumerable<string>? extraReferenceDirectories = null, DecompilerChoices? choices = null)
+		/// <param name="pdbFile">The PDB with the names of local variables; null for the one in or beside the assembly. The folder is another one for other symbols.</param>
+		public DecompiledAssembly(string assemblyFile, DecompiledCache cache, IEnumerable<string>? extraReferenceDirectories = null, DecompilerChoices? choices = null, string? pdbFile = null)
 		{
 			ArgumentNullException.ThrowIfNull(cache);
 			AssemblyFile = Path.GetFullPath(assemblyFile);
@@ -66,6 +69,9 @@ namespace OpenDevelop.AssemblyProjects
 			LanguageVersionText = choices.LanguageVersionText;
 			module = ModuleFile.Open(AssemblyFile, out byte[] contentHash);
 			try {
+				debugInfo = settings.UseDebugSymbols ? AssemblySymbols.Load(module, pdbFile) : null;
+				if (debugInfo != null)
+					contentHash = SHA256.HashData([.. contentHash, .. HashFile(debugInfo.SourceFileName)]);
 				var resolver = ModuleFile.Resolver(AssemblyFile, module);
 				foreach (string directory in extraReferenceDirectories ?? Array.Empty<string>())
 					resolver.AddSearchDirectory(directory);
@@ -77,7 +83,7 @@ namespace OpenDevelop.AssemblyProjects
 				filesByPath = Files.ToDictionary(file => file.RelativePath, StringComparer.OrdinalIgnoreCase);
 				filesByType = Files.SelectMany(file => file.Types, (file, type) => (file, type)).ToDictionary(item => item.type, item => item.file);
 				cacheRoot = cache.Root;
-				(Folder, folderUse) = cache.Use(AssemblyFile, contentHash, Name, Version, module.Metadata.GetGuid(module.Metadata.GetModuleDefinition().Mvid), choices.Fingerprint);
+				(Folder, folderUse) = cache.Use(AssemblyFile, contentHash, Name, Version, module.Metadata.GetGuid(module.Metadata.GetModuleDefinition().Mvid), choices.Fingerprint, debugInfo != null ? pdbFile : null);
 				Header = DecompiledCache.Header(Folder, FileHeader.Lines(AssemblyFile, Name, Version, DisplayVersion));
 			} catch {
 				folderUse?.Dispose();
@@ -335,7 +341,7 @@ namespace OpenDevelop.AssemblyProjects
 		async Task<DecompiledTree> DecompileAsync(DecompiledFile file, string path)
 		{
 			var types = await GetTypeSystemAsync().ConfigureAwait(false);
-			var decompiler = new CSharpDecompiler(types, settings) { CancellationToken = disposing.Token };
+			var decompiler = new CSharpDecompiler(types, settings) { CancellationToken = disposing.Token, DebugInfoProvider = debugInfo };
 			decompiler.AstTransforms.Add(new EscapeInvalidIdentifiers());
 			SyntaxTree tree = decompiler.DecompileTypes(file.Types);
 			FileHeader.AddTo(tree, Header);

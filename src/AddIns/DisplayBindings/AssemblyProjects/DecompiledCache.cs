@@ -10,8 +10,8 @@ using ICSharpCode.Decompiler.CSharp;
 
 namespace OpenDevelop.AssemblyProjects
 {
-	/// <summary>The assembly and the settings (<see cref="DecompilerChoices.Fingerprint"/>) a folder of decompiled files was made from.</summary>
-	sealed record DecompiledOrigin(string Folder, string AssemblyFile, Guid ModuleVersionId, string Settings);
+	/// <summary>The assembly, the settings (<see cref="DecompilerChoices.Fingerprint"/>) and the PDB, if the user selected one, a folder of decompiled files was made from.</summary>
+	sealed record DecompiledOrigin(string Folder, string AssemblyFile, Guid ModuleVersionId, string Settings, string? PdbFile);
 
 	/// <summary>
 	/// The folders of decompiled assemblies: one per assembly file, by content, documentation, the versions of the decompiler and OpenDevelop, and settings. Everything in it can be made
@@ -20,9 +20,9 @@ namespace OpenDevelop.AssemblyProjects
 	public sealed class DecompiledCache
 	{
 		/// <summary>Raise it when the files are written differently, so that older folders are not used any more.</summary>
-		const int FormatVersion = 4;
+		const int FormatVersion = 5;
 		/// <summary>
-		/// Held open while a folder is in use, by any OpenDevelop; its time says when the folder was last opened. It holds the settings, the module version id and,
+		/// Held open while a folder is in use, by any OpenDevelop; its time says when the folder was last opened. It holds the settings, the module version id, the selected PDB and,
 		/// last because it can hold anything, the path of the assembly.
 		/// </summary>
 		internal const string UseFileName = ".in-use";
@@ -46,15 +46,15 @@ namespace OpenDevelop.AssemblyProjects
 		}
 
 		/// <summary>The folder for this assembly, created if needed, and a handle that keeps <see cref="Trim"/> from removing it.</summary>
-		/// <param name="contentHash">SHA-256 of the assembly as it was read.</param>
+		/// <param name="contentHash">SHA-256 of the assembly as it was read, and of its symbols.</param>
 		/// <param name="settings">What tells the decompiler settings apart from others that write other code.</param>
-		internal (string Folder, IDisposable Use) Use(string assemblyFile, byte[] contentHash, string name, Version version, Guid moduleVersionId, string settings)
+		internal (string Folder, IDisposable Use) Use(string assemblyFile, byte[] contentHash, string name, Version version, Guid moduleVersionId, string settings, string? pdbFile)
 		{
 			string folder = Create(FolderName(assemblyFile, contentHash, name, version, moduleVersionId, settings));
 			string useFile = Path.Combine(folder, UseFileName);
-			// The same assembly can have moved since.
-			if (!File.Exists(useFile) || ReadOrigin(folder) is not { } origin || !File.Exists(origin.AssemblyFile)) {
-				try { File.WriteAllText(useFile, settings + "\n" + moduleVersionId.ToString("N") + "\n" + assemblyFile); } catch (IOException) when (File.Exists(useFile)) { }
+			// The same assembly can have moved since, and its PDB.
+			if (!File.Exists(useFile) || ReadOrigin(folder) is not { } origin || !File.Exists(origin.AssemblyFile) || origin.PdbFile != null && !File.Exists(origin.PdbFile)) {
+				try { File.WriteAllText(useFile, settings + "\n" + moduleVersionId.ToString("N") + "\n" + pdbFile + "\n" + assemblyFile); } catch (IOException) when (File.Exists(useFile)) { }
 			}
 			var use = Hold(folder);
 			// An assembly from a package lies in this cache too, and is needed as long.
@@ -142,8 +142,8 @@ namespace OpenDevelop.AssemblyProjects
 		static DecompiledOrigin? ReadOrigin(string folder)
 		{
 			try {
-				return File.ReadAllText(Path.Combine(folder, UseFileName)).Split('\n', 3) is [var settings, var id, { Length: > 0 } assemblyFile] && Guid.TryParseExact(id, "N", out var moduleVersionId)
-					? new DecompiledOrigin(folder, assemblyFile, moduleVersionId, settings) : null;
+				return File.ReadAllText(Path.Combine(folder, UseFileName)).Split('\n', 4) is [var settings, var id, var pdbFile, { Length: > 0 } assemblyFile] && Guid.TryParseExact(id, "N", out var moduleVersionId)
+					? new DecompiledOrigin(folder, assemblyFile, moduleVersionId, settings, pdbFile.Length > 0 ? pdbFile : null) : null;
 			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
 				return null;
 			}

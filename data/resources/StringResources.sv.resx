@@ -1369,6 +1369,9 @@ Vill du lägga till den nya filen till projektet ${CurrentProjectName}?</value>
   <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
     <value>Senaste</value>
   </data>
+  <data name="Dialog.Options.Decompiler.DecompileWhileDebugging" xml:space="preserve">
+    <value>Dekompilera kod utan symboler vid felsökning</value>
+  </data>
   <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
     <value>Gäller för sammansättningar som du öppnar från och med nu. Stäng en sammansättning och öppna den igen för att se ändringen.</value>
   </data>
@@ -3886,7 +3889,7 @@ Gå till 'Inställningar-&gt;Visuell stil' och ändra den nuvarande språkmiljö
     <value>Anropsstacken</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
-    <value>Det finns ingen källkod för den här stackramen. Aktivera tillägget ”Decompiled symbols” för att se dekompilerad kod här.</value>
+    <value>Det finns ingen källkod för den här stackramen. Aktivera ”Dekompilera kod utan symboler vid felsökning” i dekompilatorns alternativ för att se dekompilerad kod här.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
     <value>Koden för den här stackramen kan inte visas: modulen kunde inte dekompileras. Orsaken står i panelen Utdata, under ”${Category}”.</value>
@@ -12682,5 +12685,17 @@ Varje översättning markeras med att den behöver granskas.</value>
   </data>
   <data name="ILSpy.SearchInNamespace" xml:space="preserve">
     <value>Begränsa sökningen till det här namnområdet</value>
+  </data>
+  <data name="ILSpy.CreateDiagram" xml:space="preserve">
+    <value>Skapa diagram...</value>
+  </data>
+  <data name="ILSpy.GeneratePdb" xml:space="preserve">
+    <value>Generera portabel PDB</value>
+  </data>
+  <data name="ILSpy.LoadDependencies" xml:space="preserve">
+    <value>Läs in beroenden</value>
+  </data>
+  <data name="ILSpy.SelectPdb" xml:space="preserve">
+    <value>Välj PDB...</value>
   </data>
 </root>

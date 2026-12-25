@@ -1894,6 +1894,9 @@ Wilt u het nieuwe bestand toevoegen aan project ${CurrentProjectName}?</value>
   <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
     <value>Nieuwste</value>
   </data>
+  <data name="Dialog.Options.Decompiler.DecompileWhileDebugging" xml:space="preserve">
+    <value>Code zonder symbolen decompileren tijdens foutopsporing</value>
+  </data>
   <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
     <value>Geldt voor assembly’s die u vanaf nu opent. Sluit een assembly en open deze opnieuw om de wijziging te zien.</value>
   </data>
@@ -5229,7 +5232,7 @@ Microsoft.Tools.WindowsInstallerXml.Extenties.NetFxCompiler, WixNetFxExtentie</v
     <value>Kan niet wisselen naar een functie zonder debug symbolen, tenzij hercompileren wordt uitgevoerd en de optie "Decompileer code zonder symbolen" is ingeschakeld.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
-    <value>Er is geen broncode voor dit stackframe. Schakel de extensie "Decompiled symbols" in om hier gedecompileerde code te zien.</value>
+    <value>Er is geen broncode voor dit stackframe. Schakel "Code zonder symbolen decompileren tijdens foutopsporing" in bij de opties van de decompiler om hier gedecompileerde code te zien.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
     <value>De code van dit stackframe kan niet worden weergegeven: de module kon niet worden gedecompileerd. De reden staat in het venster Uitvoer, onder "${Category}".</value>
@@ -12678,5 +12681,17 @@ Elke vertaling wordt gemarkeerd als te controleren.</value>
   </data>
   <data name="ILSpy.SearchInNamespace" xml:space="preserve">
     <value>Zoekopdracht beperken tot deze naamruimte</value>
+  </data>
+  <data name="ILSpy.CreateDiagram" xml:space="preserve">
+    <value>Diagram maken...</value>
+  </data>
+  <data name="ILSpy.GeneratePdb" xml:space="preserve">
+    <value>Draagbare PDB genereren</value>
+  </data>
+  <data name="ILSpy.LoadDependencies" xml:space="preserve">
+    <value>Afhankelijkheden laden</value>
+  </data>
+  <data name="ILSpy.SelectPdb" xml:space="preserve">
+    <value>PDB selecteren...</value>
   </data>
 </root>

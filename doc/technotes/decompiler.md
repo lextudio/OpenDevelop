@@ -26,8 +26,9 @@ engine only, `ICSharpCode.Decompiler`. The product OpenDecompile is the host wit
 ## Rules
 
 - An assembly or package is untrusted input. Names of files and folders made from it go through `SafePaths`.
-- The core files (cache, decompiling, positions) know no solution and no user interface: `DecompiledSymbols.csproj` compiles them too. A new core
-  file has to be added there.
+- The core files (cache, decompiling, positions) know no solution and no user interface; the debugger's symbols (`Debugging`) are made with them.
+- Local variables have their names from the PDB in or beside the assembly, or from the one selected in its menu (`AssemblySymbols`). Other symbols give
+  another folder, whose `.in-use` names a selected PDB, so that the debugger decompiles with the same one.
 - The host's process must not load Roslyn for it, or OpenDecompile, which does not ship it there, breaks.
 
 ## Not there yet, or left out

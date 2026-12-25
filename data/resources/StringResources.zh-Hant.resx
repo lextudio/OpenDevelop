@@ -1663,6 +1663,9 @@
   <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
     <value>最新</value>
   </data>
+  <data name="Dialog.Options.Decompiler.DecompileWhileDebugging" xml:space="preserve">
+    <value>偵錯時反編譯沒有符號的程式碼</value>
+  </data>
   <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
     <value>對此後開啟的組件生效。若要看到變更,請關閉組件後重新開啟。</value>
   </data>
@@ -4990,7 +4993,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>您無法跳到無符號的方法中。</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
-    <value>此堆疊框架沒有原始程式碼。若要在此處檢視反編譯的程式碼，請啟用擴充功能「Decompiled symbols」。</value>
+    <value>此堆疊框架沒有原始程式碼。若要在此處檢視反編譯的程式碼，請在反編譯器選項中開啟「偵錯時反編譯沒有符號的程式碼」。</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
     <value>無法顯示此堆疊框架的程式碼：其模組未能反編譯。原因請見「輸出」面板的「${Category}」類別。</value>
@@ -12646,5 +12649,17 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   </data>
   <data name="ILSpy.SearchInNamespace" xml:space="preserve">
     <value>在此名稱空間中搜尋</value>
+  </data>
+  <data name="ILSpy.CreateDiagram" xml:space="preserve">
+    <value>建立圖表...</value>
+  </data>
+  <data name="ILSpy.GeneratePdb" xml:space="preserve">
+    <value>生成 Portable PDB</value>
+  </data>
+  <data name="ILSpy.LoadDependencies" xml:space="preserve">
+    <value>載入依賴</value>
+  </data>
+  <data name="ILSpy.SelectPdb" xml:space="preserve">
+    <value>選擇 PDB...</value>
   </data>
 </root>

@@ -10,6 +10,7 @@ using ICSharpCode.Decompiler.CSharp;
 using ICSharpCode.Decompiler.CSharp.ProjectDecompiler;
 using ICSharpCode.Decompiler.CSharp.Syntax;
 using ICSharpCode.Decompiler.CSharp.Transforms;
+using ICSharpCode.Decompiler.DebugInfo;
 using ICSharpCode.Decompiler.Metadata;
 using ICSharpCode.Decompiler.TypeSystem;
 
@@ -42,7 +43,7 @@ namespace OpenDevelop.AssemblyProjects
 		/// Writes the project, with the <paramref name="header"/> in every C# file and the project file. It never writes into a folder with something in it, or through a link: throws a <see cref="FolderNotEmptyException"/> or another <see cref="IOException"/> then. When it
 		/// is canceled or fails, what it has written is removed.
 		/// </summary>
-		public static Task<Result> SaveAsync(string assemblyFile, string parentFolder, DecompilerSettings settings, IReadOnlyList<string> header, IProgress<DecompilationProgress>? progress, CancellationToken cancellationToken) => Task.Run(() => {
+		public static Task<Result> SaveAsync(string assemblyFile, string parentFolder, DecompilerSettings settings, IReadOnlyList<string> header, IProgress<DecompilationProgress>? progress, CancellationToken cancellationToken, string? pdbFile = null) => Task.Run(() => {
 			using var module = ModuleFile.Open(assemblyFile);
 			string projectFile = ProjectFileFor(Path.GetFullPath(parentFolder), module.Name);
 			string folder = Path.GetDirectoryName(projectFile)!;
@@ -53,7 +54,7 @@ namespace OpenDevelop.AssemblyProjects
 			Directory.CreateDirectory(folder);
 			try {
 				var resolver = ModuleFile.Resolver(assemblyFile, module);
-				var decompiler = new DecompilerWithHeader(settings, resolver, header) {
+				var decompiler = new DecompilerWithHeader(settings, resolver, settings.UseDebugSymbols ? AssemblySymbols.Load(module, pdbFile) : null, header) {
 					MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount / 2, 1, 4),
 					ProgressIndicator = progress,
 				};
@@ -73,8 +74,8 @@ namespace OpenDevelop.AssemblyProjects
 			}
 		}, cancellationToken);
 
-		sealed class DecompilerWithHeader(DecompilerSettings settings, UniversalAssemblyResolver resolver, IReadOnlyList<string> header)
-			: WholeProjectDecompiler(settings, resolver, projectWriter: null, assemblyReferenceClassifier: resolver, debugInfoProvider: null)
+		sealed class DecompilerWithHeader(DecompilerSettings settings, UniversalAssemblyResolver resolver, IDebugInfoProvider? debugInfo, IReadOnlyList<string> header)
+			: WholeProjectDecompiler(settings, resolver, projectWriter: null, assemblyReferenceClassifier: resolver, debugInfoProvider: debugInfo)
 		{
 			protected override CSharpDecompiler CreateDecompiler(DecompilerTypeSystem ts)
 			{

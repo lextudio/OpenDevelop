@@ -348,6 +348,9 @@ Add-ins released there will be offered by the AddIn Manager. An add-in runs insi
   <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
     <value>Latest</value>
   </data>
+  <data name="Dialog.Options.Decompiler.DecompileWhileDebugging" xml:space="preserve">
+    <value>Decompile code without symbols while debugging</value>
+  </data>
   <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
     <value>Used for assemblies that you open from now on. Close an assembly and open it again to see the change.</value>
   </data>
@@ -5819,7 +5822,7 @@ Unable to find 'WelcomeDialogId' in Dialogs.wxs</comment>
     <value>You cannot switch to a function without debug symbols. Either recompile it with symbols or enable "Decompile code without symbols" in the options.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
-    <value>There is no source for this stack frame. To see decompiled code here, enable the extension "Decompiled symbols".</value>
+    <value>There is no source for this stack frame. To see decompiled code here, switch on "Decompile code without symbols while debugging" in the options of the decompiler.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
     <value>The code of this stack frame cannot be shown: its module could not be decompiled. The reason is in the Output pad, under "${Category}".</value>
@@ -13034,5 +13037,17 @@ Trust the folder only if you know where it came from.</value>
   </data>
   <data name="ILSpy.SearchInNamespace" xml:space="preserve">
     <value>Scope search to this namespace</value>
+  </data>
+  <data name="ILSpy.CreateDiagram" xml:space="preserve">
+    <value>Create Diagram...</value>
+  </data>
+  <data name="ILSpy.GeneratePdb" xml:space="preserve">
+    <value>Generate portable PDB</value>
+  </data>
+  <data name="ILSpy.LoadDependencies" xml:space="preserve">
+    <value>Load Dependencies</value>
+  </data>
+  <data name="ILSpy.SelectPdb" xml:space="preserve">
+    <value>Select PDB...</value>
   </data>
 </root>

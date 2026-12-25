@@ -174,7 +174,6 @@
     <_CoreAddinProject Include="../../src/AddIns/Analysis/UnitTesting/UnitTesting.csproj" />
     <_CoreAddinProject Include="../../src/AddIns/DisplayBindings/WpfDesign/WpfDesign.AddIn/WpfDesign.AddIn.csproj" />
     <_CoreAddinProject Include="../../src/AddIns/DisplayBindings/AssemblyProjects/AssemblyProjects.csproj" />
-    <_CoreAddinProject Include="../../src/AddIns/Debugger/DecompiledSymbols/DecompiledSymbols.csproj" />
     <!-- These three add-ins own the Device Manager, Android SDK Manager and Add-in Manager
          DevFlow journeys. Build and deploy them before the suite so their autostart commands
          load their assemblies before DevFlow discovers action attributes. -->

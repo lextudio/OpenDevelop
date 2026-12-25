@@ -1532,6 +1532,9 @@ Chcete přidat nový soubor do projektu ${CurrentProjectName}?</value>
   <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
     <value>Nejnovější</value>
   </data>
+  <data name="Dialog.Options.Decompiler.DecompileWhileDebugging" xml:space="preserve">
+    <value>Při ladění dekompilovat kód bez symbolů</value>
+  </data>
   <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
     <value>Platí pro sestavení, která otevřete od této chvíle. Chcete-li změnu vidět, sestavení zavřete a znovu otevřete.</value>
   </data>
@@ -4317,7 +4320,7 @@ Například: Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNe
     <value>Nelze se přepnout do funkce bez symbolů.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
-    <value>Pro tento rámec zásobníku není k dispozici zdrojový kód. Chcete-li zde vidět dekompilovaný kód, povolte rozšíření „Decompiled symbols“.</value>
+    <value>Pro tento rámec zásobníku není k dispozici zdrojový kód. Chcete-li zde vidět dekompilovaný kód, zapněte v možnostech dekompilátoru volbu „Při ladění dekompilovat kód bez symbolů“.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
     <value>Kód tohoto rámce zásobníku nelze zobrazit: jeho modul se nepodařilo dekompilovat. Důvod najdete v panelu Výstup v části „${Category}“.</value>
@@ -12672,5 +12675,17 @@ Každý překlad bude označen k ověření.</value>
   </data>
   <data name="ILSpy.SearchInNamespace" xml:space="preserve">
     <value>Omezit hledání na tento obor názvů</value>
+  </data>
+  <data name="ILSpy.CreateDiagram" xml:space="preserve">
+    <value>Vytvořit diagram...</value>
+  </data>
+  <data name="ILSpy.GeneratePdb" xml:space="preserve">
+    <value>Generovat přenosný PDB</value>
+  </data>
+  <data name="ILSpy.LoadDependencies" xml:space="preserve">
+    <value>Načíst závislosti</value>
+  </data>
+  <data name="ILSpy.SelectPdb" xml:space="preserve">
+    <value>Vybrat PDB...</value>
   </data>
 </root>

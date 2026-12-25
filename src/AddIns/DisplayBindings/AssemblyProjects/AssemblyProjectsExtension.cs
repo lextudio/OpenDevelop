@@ -32,6 +32,10 @@ namespace OpenDevelop.AssemblyProjects
 		[Contribution]
 		public static FileType Packages { get; } = new("OpenDevelop.NuGetPackages", "${res:AssemblyProjects.Packages}", NuGetPackage.Extension);
 
+		/// <summary>Symbols for modules without any, so that the debugger steps and stops in their decompiled code.</summary>
+		[Contribution]
+		public static HostContribution SymbolProvider { get; } = HostContribution.Service(typeof(DecompiledSymbolProvider), HostService.DecompiledSymbolProvider);
+
 		/// <summary>Code of a stack frame, and Go To Definition of a symbol, when there is no source.</summary>
 		[Contribution]
 		public static HostContribution CodeNavigator { get; } = HostContribution.Service(typeof(DecompiledCodeNavigator), HostService.DecompiledSourceNavigator);

@@ -43,6 +43,17 @@ public sealed class DecompilerAnalyzeTests(OpenDevelopAppFixture app)
         Assert.Equal("Second innamespace:DebugTestApp", await TermAsync("innamespace:"));
     });
 
+    [Fact]
+    public Task MenuOfAnOpenAssembly_HasIlSpysEntries_AndItsLocalsTheirNames() => WithDebugTestAppAsync(async (name, file) =>
+    {
+        var menu = await app.InvokeAsync("od.project-browser.context-menu", "ReadOnlyProject", name);
+        foreach (var command in new[] { "LoadDependencies", "CreateDiagram", "GeneratePdb", "SelectPdb", "OpenContainingFolder", "OpenCommandLine" })
+            Assert.Contains($"ICSharpCode.ILSpyAddIn.Commands.{command}Command", menu.ToString());
+        // The name is in the PDB beside the assembly only.
+        Assert.Contains("string greeting = ", await File.ReadAllTextAsync(file, TestContext.Current.CancellationToken));
+        await ChooseInProjectsAsync("ReadOnlyProject", "ICSharpCode.ILSpyAddIn.Commands.LoadDependenciesCommand", name);
+    });
+
     async Task<string> TermAsync(string part)
     {
         var term = "";

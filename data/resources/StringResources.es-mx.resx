@@ -1947,6 +1947,9 @@ Ejemplo: "120", "MainClass", "Main.cs, 120".</value>
   <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
     <value>Más reciente</value>
   </data>
+  <data name="Dialog.Options.Decompiler.DecompileWhileDebugging" xml:space="preserve">
+    <value>Descompilar el código sin símbolos al depurar</value>
+  </data>
   <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
     <value>Se aplica a los ensamblados que abra a partir de ahora. Cierre un ensamblado y vuelva a abrirlo para ver el cambio.</value>
   </data>
@@ -5348,7 +5351,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>No puede cambiar a una función sin símbolos de depuración. Recompile con símbolos o habilite "Decompilar código sin símbolos" en las opciones.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
-    <value>No hay código fuente para este marco de pila. Para ver aquí código descompilado, habilite la extensión "Decompiled symbols".</value>
+    <value>No hay código fuente para este marco de pila. Para ver aquí código descompilado, active "Descompilar el código sin símbolos al depurar" en las opciones del descompilador.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
     <value>No se puede mostrar el código de este marco de pila: no se pudo descompilar su módulo. El motivo está en el panel Salida, en "${Category}".</value>
@@ -12682,5 +12685,17 @@ Todas las traducciones se marcan como sin confirmar.</value>
   </data>
   <data name="ILSpy.SearchInNamespace" xml:space="preserve">
     <value>Limitar la búsqueda a este espacio de nombres</value>
+  </data>
+  <data name="ILSpy.CreateDiagram" xml:space="preserve">
+    <value>Crear diagrama...</value>
+  </data>
+  <data name="ILSpy.GeneratePdb" xml:space="preserve">
+    <value>Generar PDB portable</value>
+  </data>
+  <data name="ILSpy.LoadDependencies" xml:space="preserve">
+    <value>Cargar dependencias</value>
+  </data>
+  <data name="ILSpy.SelectPdb" xml:space="preserve">
+    <value>Seleccionar PDB...</value>
   </data>
 </root>

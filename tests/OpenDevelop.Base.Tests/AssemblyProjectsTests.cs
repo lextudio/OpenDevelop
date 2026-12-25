@@ -47,6 +47,47 @@ namespace OpenDevelop.Base.Tests
 			Directory.Delete(root, true);
 		}
 
+		static int WithALocalOfItsOwn(int[] numbers)
+		{
+			int runningTotalOfTheTest = 0;
+			foreach (int number in numbers)
+				runningTotalOfTheTest += number * number;
+			return runningTotalOfTheTest;
+		}
+
+		/// <summary>ILSpy names local variables as the PDB does: the one beside the assembly, or one selected elsewhere. The debugger must find the same folder.</summary>
+		[Fact]
+		public async Task LocalsHaveTheirNamesFromTheSymbols()
+		{
+			// In two parts, because the code searched has this method too.
+			string name = string.Concat("runningTotal", "OfTheTest");
+			string tests = typeof(AssemblyProjectsTests).Assembly.Location;
+			string alone = Path.Combine(root, "alone", Path.GetFileName(tests)), pdb = Path.Combine(root, "elsewhere", "symbols.pdb");
+			Directory.CreateDirectory(Path.GetDirectoryName(alone)!);
+			Directory.CreateDirectory(Path.GetDirectoryName(pdb)!);
+			File.Copy(tests, alone);
+			File.Copy(Path.ChangeExtension(tests, ".pdb"), pdb);
+			var cache = new DecompiledCache(Path.Combine(root, "cache"));
+
+			// The same content and symbols as the selected one, which would be found in this folder.
+			using var beside = new DecompiledAssembly(tests, new DecompiledCache(Path.Combine(root, "cache of the original")));
+			using var none = new DecompiledAssembly(alone, cache);
+			using var selected = new DecompiledAssembly(alone, cache, pdbFile: pdb);
+			Assert.Contains(name, await TextAsync(beside));
+			Assert.DoesNotContain(name, await TextAsync(none));
+			string file = await PathAsync(selected);
+			Assert.Contains(name, File.ReadAllText(file));
+			Assert.NotEqual(none.Folder, selected.Folder);
+			Assert.Equal(pdb, cache.FindOrigin(file)!.PdbFile);
+			Assert.Null(cache.FindOrigin(await PathAsync(none))!.PdbFile);
+			// It can be built again meanwhile.
+			using (new FileStream(pdb, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
+
+			static Task<string> PathAsync(DecompiledAssembly assembly)
+				=> assembly.EnsureFileAsync(assembly.Files.Single(file => file.TypeNames.Contains(nameof(AssemblyProjectsTests))), TestContext.Current.CancellationToken);
+			static async Task<string> TextAsync(DecompiledAssembly assembly) => File.ReadAllText(await PathAsync(assembly));
+		}
+
 		[Fact]
 		public async Task EveryTypeGetsAFileAndProgressIsReal()
 		{

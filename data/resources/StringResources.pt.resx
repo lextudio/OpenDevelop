@@ -1237,6 +1237,9 @@ Exemplos:"120", "MainClass", "Main.cs, 120".</value>
   <data name="Dialog.Options.Decompiler.LanguageVersionLatest" xml:space="preserve">
     <value>Mais recente</value>
   </data>
+  <data name="Dialog.Options.Decompiler.DecompileWhileDebugging" xml:space="preserve">
+    <value>Descompilar código sem símbolos durante a depuração</value>
+  </data>
   <data name="Dialog.Options.Decompiler.Description" xml:space="preserve">
     <value>Aplica-se às assemblagens que abrir a partir de agora. Feche uma assemblagem e volte a abri-la para ver a alteração.</value>
   </data>
@@ -3804,7 +3807,7 @@ Vá a 'Opções -&gt; Estilo Visual' e altere o ambiente de linguagem actual.</v
     <value>Não pode comutar para uma função sem símbolos.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" xml:space="preserve">
-    <value>Não existe código-fonte para esta moldura da pilha. Para ver aqui código descompilado, ative a extensão "Decompiled symbols".</value>
+    <value>Não existe código-fonte para esta moldura da pilha. Para ver aqui código descompilado, ative "Descompilar código sem símbolos durante a depuração" nas opções do descompilador.</value>
   </data>
   <data name="MainWindow.Windows.Debug.CallStack.NotDecompiled" xml:space="preserve">
     <value>Não é possível mostrar o código desta moldura da pilha: não foi possível descompilar o módulo. O motivo está no painel Saída, em "${Category}".</value>
@@ -12681,5 +12684,17 @@ Todas as traduções ficam marcadas como por confirmar.</value>
   </data>
   <data name="ILSpy.SearchInNamespace" xml:space="preserve">
     <value>Limitar a pesquisa a este espaço de nomes</value>
+  </data>
+  <data name="ILSpy.CreateDiagram" xml:space="preserve">
+    <value>Criar diagrama...</value>
+  </data>
+  <data name="ILSpy.GeneratePdb" xml:space="preserve">
+    <value>Gerar PDB portátil</value>
+  </data>
+  <data name="ILSpy.LoadDependencies" xml:space="preserve">
+    <value>Carregar dependências</value>
+  </data>
+  <data name="ILSpy.SelectPdb" xml:space="preserve">
+    <value>Selecionar PDB...</value>
   </data>
 </root>
