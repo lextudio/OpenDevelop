@@ -62,7 +62,7 @@ namespace ICSharpCode.ILSpy.Commands
 				return null;
 			Type type = cell.Item.GetType();
 			var property = type.GetProperty(cell.Column.Header.ToString());
-			var moduleField = type.GetField("module", BindingFlags.NonPublic | BindingFlags.Instance);
+			var moduleField = type.GetField("metadataFile", BindingFlags.NonPublic | BindingFlags.Instance);
 			if (property == null || property.PropertyType != typeof(int) || !property.GetCustomAttributes(false).Any(a => a is ColumnInfoAttribute { Kind: ColumnKind.Token } c))
 				return null;
 			module = (MetadataFile)moduleField.GetValue(cell.Item);
@@ -95,7 +95,7 @@ namespace ICSharpCode.ILSpy.Commands
 		{
 			var cell = originalSource.AncestorsAndSelf().OfType<DataGridCell>().FirstOrDefault();
 
-			return cell?.Column.OnCopyingCellClipboardContent(cell.DataContext).ToString();
+			return cell?.Column.OnCopyingCellClipboardContent(cell.DataContext)?.ToString();
 		}
 	}
 }
