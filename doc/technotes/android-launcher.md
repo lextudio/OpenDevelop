@@ -33,10 +33,10 @@ Android lets an application start only programs that were installed with its pac
 - **Start.** `IdeLauncher` is what OpenAvalon's entry point creates as the application. `Ide/Starter.cs` prepares the process and uses
   `HostedStartup`, in two steps, so that Android gets answers to its events in between.
 - **`dotnet`.** The IDE starts `files/dotnet/dotnet`, a link to `libdotnet.so` (`Native/dotnet.c`). It passes its folder, arguments and
-  environment through a socket to a process of the application and copies back the output (`Ide/WorkerProtocol.cs`). The process of
+  environment through a socket to a process of the application and copies back the output (`../Shared/Ide/WorkerProtocol.cs`). The process of
   `BuildService` runs MSBuild for `build`, `restore`, `clean` and `msbuild`; the process of `DesignerService` runs one WPF design host.
   Killing `dotnet` cancels the work.
-- **C# service.** It runs in the IDE's process (`Ide/HostStarter.cs`).
+- **C# service.** It runs in the IDE's process (`../Shared/Ide/HostStarter.cs`).
 - **Compilers.** The packed SDK runs them in its own process (`../Shared/InProcessCsc`, `Sdk/Android.props`).
 - **Terminal.** `/system/bin/sh` in a pseudo-terminal of LibGhostty.Net (`Ide/TerminalStarter.cs`).
 - **Links** open in the browser (`Ide/IntentOpener.cs`). Other applications cannot read the IDE's files, so opening a file or folder

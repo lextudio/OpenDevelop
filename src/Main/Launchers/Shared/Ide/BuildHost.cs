@@ -7,11 +7,11 @@ using System.Runtime.InteropServices;
 using System.Runtime.Loader;
 using System.Text;
 
-namespace OpenDevelop.Launchers.Android.Ide;
+namespace OpenDevelop.Launchers.Ide;
 
 /// <summary>
-/// Serves the package's `dotnet` program in the build process: build, restore, clean and msbuild run the command line of the packed SDK's
-/// MSBuild here, one at a time, since it uses the folder and the environment of the process.
+/// Does the work of `dotnet` in this process: build, restore, clean and msbuild run the command line of the packed SDK's MSBuild here, one
+/// at a time, since it uses the folder and the environment of the process.
 /// </summary>
 public static class BuildHost
 {
@@ -25,20 +25,29 @@ public static class BuildHost
 
 	internal static string SocketPath(string files) => Path.Combine(WorkerProtocol.SocketFolder(files), "build");
 
+	/// <summary>Serves the package's program from a process of its own.</summary>
+	/// <param name="files">The application's folder, with the packed SDK in "dotnet".</param>
 	public static void Run(string files)
 	{
-		sdk = Directory.GetDirectories(Path.Combine(files, "dotnet", "sdk")).Single();
+		UseSdk(Path.Combine(files, "dotnet"));
+		using var listener = WorkerProtocol.Listen(SocketPath(files));
+		while (true)
+			Serve(new NetworkStream(listener.Accept(), ownsSocket: true));
+	}
+
+	/// <summary>Names the packed SDK, whose assemblies this process loads from now on. Once, before <see cref="Serve"/>.</summary>
+	public static void UseSdk(string dotnet)
+	{
+		sdk = Directory.GetDirectories(Path.Combine(dotnet, "sdk")).Single();
 		AssemblyLoadContext.Default.Resolving += (context, name) => {
 			string file = Path.Combine(sdk, name.Name + ".dll");
 			return File.Exists(file) ? Load(context, file) : null;
 		};
-		using var listener = WorkerProtocol.Listen(SocketPath(files));
-		while (true) {
-			var client = listener.Accept();
-			// MSBuild needs more stack than Android gives a thread.
-			new Thread(() => Serve(client), 16 << 20) { IsBackground = true }.Start();
-		}
 	}
+
+	/// <summary>Takes one command over the channel of <see cref="WorkerProtocol"/>, and returns at once.</summary>
+	// MSBuild needs more stack than a phone's system gives a thread.
+	public static void Serve(Stream client) => new Thread(() => Work(client), 16 << 20) { IsBackground = true, Name = "dotnet" }.Start();
 
 	/// <summary>The package can hold an older version of an SDK assembly; then the SDK's one has to live beside it.</summary>
 	static Assembly Load(AssemblyLoadContext context, string file)
@@ -50,7 +59,7 @@ public static class BuildHost
 		}
 	}
 
-	static void Serve(Socket client)
+	static void Work(Stream client)
 	{
 		try {
 			using var program = new WorkerProtocol(client);
@@ -62,7 +71,7 @@ public static class BuildHost
 				Log($"{string.Join(' ', program.Arguments)}: exit {code} in {clock.ElapsedMilliseconds} ms{(program.Gone.IsCancellationRequested ? ", cancelled" : "")}");
 				program.SendExitCode(code);
 			}
-		} catch (Exception ex) when (ex is IOException or SocketException) {
+		} catch (Exception ex) when (ex is IOException or ObjectDisposedException) {
 			Log("the program has ended: " + ex.Message);
 		} catch (Exception ex) {
 			Log(ex.ToString());
@@ -81,7 +90,7 @@ public static class BuildHost
 				return 0;
 		}
 		if (CreateCommandLine(program.Arguments) is not { } commandLine) {
-			program.Error.WriteLine($"dotnet {string.Join(' ', program.Arguments)}: not available on Android");
+			program.Error.WriteLine($"dotnet {string.Join(' ', program.Arguments)}: not available on this device");
 			return 1;
 		}
 		TakeEnvironment(program);
@@ -128,7 +137,7 @@ public static class BuildHost
 		Environment.SetEnvironmentVariable("MSBuildEnableWorkloadResolver", "false");
 		Environment.SetEnvironmentVariable("MSBUILDDISABLENODEREUSE", "1");
 		Environment.SetEnvironmentVariable("DOTNET_CLI_HOME", program.Environment.GetValueOrDefault("HOME", ""));
-		// MSBuild's own load contexts use AssemblyDependencyResolver, which Android does not have.
+		// MSBuild's own load contexts use AssemblyDependencyResolver, which phones do not have.
 		Environment.SetEnvironmentVariable("MSBUILDSINGLELOADCONTEXT", "1");
 		Directory.SetCurrentDirectory(program.Folder);
 	}
@@ -158,7 +167,7 @@ public static class BuildHost
 	}
 
 	/// <summary>
-	/// Android has no console: asked for its encoding, the size of its screen or Ctrl+C, the runtime throws. It does not ask when it has the
+	/// A phone has no console: asked for its encoding, the size of its screen or Ctrl+C, the runtime throws. It does not ask when it has the
 	/// answers already, so they are put into its private fields.
 	/// </summary>
 	static void PrepareConsole()

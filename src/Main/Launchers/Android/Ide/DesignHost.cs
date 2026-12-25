@@ -2,6 +2,7 @@ using System.IO;
 using System.Reflection;
 using System.Runtime.Loader;
 using System.Text;
+using OpenDevelop.Launchers.Ide;
 
 namespace OpenDevelop.Launchers.Android.Ide;
 

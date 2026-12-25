@@ -17,9 +17,9 @@ static class IdeFiles
 
 	static readonly Lazy<Assembly> launcher = new(() => AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.Combine(Folder, "OpenDevelop.Android.Ide.dll")));
 
-	/// <summary>A public static method of the launcher's other half.</summary>
+	/// <summary>A public static method of the launcher's other half; the type by its name below OpenDevelop.Launchers.</summary>
 	public static T Method<T>(string type, string method) where T : Delegate
-		=> launcher.Value.GetType("OpenDevelop.Launchers.Android.Ide." + type, throwOnError: true)!.GetMethod(method)!.CreateDelegate<T>();
+		=> launcher.Value.GetType("OpenDevelop.Launchers." + type, throwOnError: true)!.GetMethod(method)!.CreateDelegate<T>();
 
 	/// <summary>Makes the runtime look for assemblies in the IDE's folder after the package.</summary>
 	public static void ResolveFromIde()

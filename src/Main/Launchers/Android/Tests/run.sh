@@ -1,5 +1,5 @@
 #!/bin/sh
-# Tests without a device what stands for `dotnet` on the tablet: Native/dotnet.c, compiled for this computer, and Ide/BuildHost.cs with the
+# Tests without a device what stands for `dotnet` on the tablet: Native/dotnet.c, compiled for this computer, and ../Shared/Ide/BuildHost.cs with the
 # packed SDK. Run build.sh first.
 set -eu
 cd "$(dirname "$0")"

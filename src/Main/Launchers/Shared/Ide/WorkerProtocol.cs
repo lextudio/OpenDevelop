@@ -2,18 +2,19 @@ using System.IO;
 using System.Net.Sockets;
 using System.Text;
 
-namespace OpenDevelop.Launchers.Android.Ide;
+namespace OpenDevelop.Launchers.Ide;
 
 /// <summary>
-/// The socket between the package's `dotnet` program (Native/dotnet.c) and the process that does its work. The program sends its folder,
+/// The channel between a `dotnet` program and what does its work: on Android a socket between the package's program (Native/dotnet.c) and
+/// another process, on a platform without programs a stream within the process. The program sends its folder,
 /// arguments and environment: a text is its length in bytes and its UTF-8 bytes, a list its count and its texts; numbers have 32 bits. The
-/// answers are a kind, a number, and for output that many bytes. Closing the socket, as the end of the program does, cancels the work.
+/// answers are a kind, a number, and for output that many bytes. Closing the channel, as the end of the program does, cancels the work.
 /// </summary>
 sealed class WorkerProtocol : IDisposable
 {
 	const uint OutputKind = 1, ErrorKind = 2, ExitKind = 3;
 
-	readonly NetworkStream stream;
+	readonly Stream stream;
 	readonly CancellationTokenSource gone = new();
 
 	public string Folder { get; }
@@ -25,9 +26,11 @@ sealed class WorkerProtocol : IDisposable
 	/// <summary>Cancelled when the program has ended.</summary>
 	public CancellationToken Gone => gone.Token;
 
-	public WorkerProtocol(Socket client)
+	public WorkerProtocol(Socket client) : this(new NetworkStream(client, ownsSocket: true)) { }
+
+	public WorkerProtocol(Stream client)
 	{
-		stream = new NetworkStream(client, ownsSocket: true);
+		stream = client;
 		var reader = new BinaryReader(stream);
 		Folder = ReadText();
 		Arguments = ReadList();
@@ -47,8 +50,9 @@ sealed class WorkerProtocol : IDisposable
 		try {
 			while (stream.ReadByte() >= 0) {
 			}
-		} catch (Exception ex) when (ex is IOException or ObjectDisposedException) {
-			// The same: it is gone, or the answer was complete.
+		} catch (Exception ex) when (ex is IOException or InvalidOperationException) {
+			// The same: it is gone, or the answer was complete. A closed pipe within the process is an InvalidOperationException,
+			// which ObjectDisposedException is too.
 		}
 		gone.Cancel();
 	}
@@ -65,7 +69,7 @@ sealed class WorkerProtocol : IDisposable
 		lock (stream) {
 			try {
 				stream.Write([.. BitConverter.GetBytes(kind), .. BitConverter.GetBytes(value), .. data]);
-			} catch (IOException) {
+			} catch (Exception ex) when (ex is IOException or InvalidOperationException) {
 				// The program has ended, and nobody reads it.
 			}
 		}

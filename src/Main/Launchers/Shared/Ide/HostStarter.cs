@@ -3,10 +3,10 @@ using System.Runtime.Loader;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 using Nerdbank.Streams;
 
-namespace OpenDevelop.Launchers.Android.Ide;
+namespace OpenDevelop.Launchers.Ide;
 
-/// <summary>Runs the C# host in this process and gives the IDE a stream to it. Every other host is a program for the IDE, see <see cref="DesignHost"/>.</summary>
-sealed class HostStarter(string ide) : IDesignerHostStarter
+/// <summary>Runs the C# host in this process and gives the IDE a stream to it. Every other host is a program for the IDE.</summary>
+sealed class HostStarter(string ide, Action<string> log) : IDesignerHostStarter
 {
 	const string RoslynHost = "ICSharpCode.Roslyn.Host.dll";
 
@@ -24,7 +24,7 @@ sealed class HostStarter(string ide) : IDesignerHostStarter
 			.GetType("ICSharpCode.SharpDevelop.LanguageServices.Host.Program", throwOnError: true)!
 			.GetMethod("RunAsync")!.CreateDelegate<Func<Stream, Task>>()(far));
 		running.ContinueWith(ended => {
-			Starter.Log("C# service ended: " + ended.Exception);
+			log("C# service ended: " + ended.Exception);
 			near.Dispose();
 		}, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
 		return Task.FromResult<IDesignerHostConnection>(new Connection(near, running));

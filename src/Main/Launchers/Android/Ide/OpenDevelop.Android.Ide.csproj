@@ -10,7 +10,7 @@
     <NoWarn>$(NoWarn);MSB3277;CA1416</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../Shared/FileDialogs.cs;../../Shared/LastSession.cs" />
+    <Compile Include="../../Shared/FileDialogs.cs;../../Shared/LastSession.cs;../../Shared/Ide/*.cs" />
     <Reference Include="$(IdeFolder)OpenAvalon.Abstractions.dll" Private="false" />
     <Reference Include="$(IdeFolder)PresentationFramework.dll;$(IdeFolder)PresentationCore.dll;$(IdeFolder)WindowsBase.dll;$(IdeFolder)System.Xaml.dll" Private="false" />
     <Reference Include="$(IdeFolder)OpenDevelop.dll;$(IdeFolder)ICSharpCode.*.dll;$(IdeFolder)Nerdbank.Streams.dll" Private="false" />

@@ -9,6 +9,7 @@ using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Startup;
+using OpenDevelop.Launchers.Ide;
 using ProGPU.Wpf.Interop;
 
 namespace OpenDevelop.Launchers.Android.Ide;
@@ -64,7 +65,7 @@ public static class Starter
 		FileDialogs.Register(home, home, new(
 			request => request.Kind == "PickFolder" ? null : "Files of other applications...",
 			request => Task.FromResult(systemPicker(request)?.SelectedPaths.ToArray())));
-		DesignerHostProcessClient.DefaultStarter = new HostStarter(ide);
+		DesignerHostProcessClient.DefaultStarter = new HostStarter(ide, Log);
 		// It is there only if Android ended the IDE, or an error did.
 		session = new LastSession(Path.Combine(files, "config", "session"), home, SessionPart.All);
 		var start = HostedStartup.Create(new HostedStartupOptions {

@@ -13,7 +13,7 @@ public sealed class DesignerService : WorkerService
 	protected override void Work()
 	{
 		string[] fonts = [.. LibreWpfEntry.Fonts.Distinct(StringComparer.Ordinal).Select(font => Path.Combine(IdeFiles.Folder, font))];
-		IdeFiles.Method<Action<string, string[], Assembly>>("DesignHost", "Run")(IdeFiles.Folder, fonts, typeof(DesignerService).Assembly);
+		IdeFiles.Method<Action<string, string[], Assembly>>("Android.Ide.DesignHost", "Run")(IdeFiles.Folder, fonts, typeof(DesignerService).Assembly);
 	}
 
 	internal static void Start(Context context) => Start(context, typeof(DesignerService));
