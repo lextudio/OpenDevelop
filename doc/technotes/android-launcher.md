@@ -64,8 +64,10 @@ Android lets an application start only programs that were installed with its pac
 - One program at a time; a second one ends with a message. Its libraries come from its folder, but the framework and WPF are always those of the package.
 - WPF programs only with the `Main` that is made from App.xaml, and no Windows Forms. The first picture took about 6 seconds on an emulator.
 - `Console.KeyAvailable` is always false, and a console program does not learn that its terminal has another size, as in the web version.
-- A WPF program covers the IDE. Android ends the IDE when its main thread is busy for more than 5 seconds at that moment, for example while a
-  solution loads; the next start restores the session.
+- A WPF program covers the IDE, and Android ends an IDE whose main thread does not answer for 5 seconds at that moment; the next start restores the
+  session. It happened once, while a solution was loading. Opening a solution's files again and creating the first editor and designer block the
+  thread for 1 to 3 seconds each, longer while the program's process starts too. Run therefore waits for the files (`Ide/ProgramStarter.cs`); what
+  they start later can still coincide, for up to 3 seconds on an emulator. A program started from a terminal does not wait.
 - Nothing can be debugged. Android lets no other process attach to the program's, so a debugger would have to work inside it, as the agent
   of `../sharpdbg` for Android applications does. Nothing of that has been tried.
 - No Git, no other language servers, no other design hosts.

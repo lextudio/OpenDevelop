@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.IO;
+using System.Windows.Threading;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Gui;
 
@@ -30,6 +31,9 @@ sealed class ProgramStarter(ITerminalProcessStarter terminals) : IProgramProcess
 		public async Task StartAsync(ITerminalHost host, ProgramProcessStart start, string title)
 		{
 			try {
+				// First what a solution that was just loaded still has to do, such as opening its files again, which takes seconds: when the screen of a
+				// WPF program covers the IDE, Android ends an IDE that does not answer for five. Lower priorities may never get their turn.
+				await Dispatcher.Yield(DispatcherPriority.Background);
 				await host.StartProgramAsync(new() {
 					Executable = start.Executable,
 					Arguments = start.Arguments,
