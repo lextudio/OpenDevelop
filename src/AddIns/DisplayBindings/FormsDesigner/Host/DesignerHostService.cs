@@ -203,16 +203,24 @@ sealed partial class DesignerHostService : IDesignerChildService
 		EnsureCurrentVersion(sessionId, documentId, baseVersion, "select in");
 		var host = GetHost();
 		var rootControl = host.RootComponent as Control;
+#if MICROSOFT_WINFORMS
 		var dropDown = rootControl == null ? null
 			: ExpandedDropDowns(rootControl).FirstOrDefault(entry => entry.OwnerElementId == ownerElementId).DropDown
 			// Not an owning ToolStripDropDownItem's submenu - ownerElementId may instead name a
 			// tray-only ContextMenuStrip's own overlay directly (see SelectedContextMenuStripPopups).
 			?? host.Container.Components[ownerElementId] as ToolStripDropDown;
+#else
+		var dropDown = OpenDropDowns().FirstOrDefault(entry => entry.OwnerElementId == ownerElementId).DropDown;
+#endif
 		IComponent? hit = null;
 		if (dropDown != null && designSurface?.GetService(typeof(ISelectionService)) is ISelectionService selection) {
 			// ToolStripDropDown IS-A ToolStrip, so the existing root hit-test walk already knows
 			// how to test its Items - it just needed a dropdown instead of the form to start from.
+#if MICROSOFT_WINFORMS
 			hit = FindDeepest(dropDown, new Point(x, y), host.Container);
+#else
+			hit = PortableDropDown.HitTest(dropDown, new Point(x, y));
+#endif
 			if (hit != null)
 				selection.SetSelectedComponents(new IComponent[] { hit }, SelectionTypes.Replace);
 		}
@@ -4180,15 +4188,15 @@ sealed partial class DesignerHostService : IDesignerChildService
 				&& accessibleRole != "Default"
 				? accessibleRole : component.GetType().Name,
 			X = component is Control boundsControl ? boundsControl.Left
-				: component is ToolStripItem boundsItem ? boundsItem.Bounds.X : 0,
+				: component is ToolStripItem boundsItem ? ItemBounds(boundsItem).X : 0,
 			Y = component is Control boundsControl2 ? boundsControl2.Top
-				: component is ToolStripItem boundsItem2 ? boundsItem2.Bounds.Y : 0,
+				: component is ToolStripItem boundsItem2 ? ItemBounds(boundsItem2).Y : 0,
 			SurfaceX = component is Control surfaceControl ? SurfaceLocation(surfaceControl).X
 				: component is ToolStripItem surfaceItem && surfaceItem.Owner != null
-					? SurfaceLocation(surfaceItem.Owner).X + surfaceItem.Bounds.X : 0,
+					? SurfaceLocation(surfaceItem.Owner).X + ItemBounds(surfaceItem).X : 0,
 			SurfaceY = component is Control surfaceControl2 ? SurfaceLocation(surfaceControl2).Y
 				: component is ToolStripItem surfaceItem2 && surfaceItem2.Owner != null
-					? SurfaceLocation(surfaceItem2.Owner).Y + surfaceItem2.Bounds.Y : 0,
+					? SurfaceLocation(surfaceItem2.Owner).Y + ItemBounds(surfaceItem2).Y : 0,
 			Width = component == host.RootComponent && rootDesignSize.HasValue
 #if MICROSOFT_WINFORMS
 				? (component is Control rootWidthControl ? RootClientSize(rootWidthControl).Width : rootDesignSize.Value.Width)
@@ -4196,7 +4204,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 				? rootDesignSize.Value.Width
 #endif
 				: component is Control sizeControl ? sizeControl.Width
-				: component is ToolStripItem sizeItem ? sizeItem.Bounds.Width : 0,
+				: component is ToolStripItem sizeItem ? ItemBounds(sizeItem).Width : 0,
 			Height = component == host.RootComponent && rootDesignSize.HasValue
 #if MICROSOFT_WINFORMS
 				? (component is Control rootHeightControl ? RootClientSize(rootHeightControl).Height : rootDesignSize.Value.Height)
@@ -4204,7 +4212,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 				? rootDesignSize.Value.Height
 #endif
 				: component is Control sizeControl2 ? sizeControl2.Height
-				: component is ToolStripItem sizeItem2 ? sizeItem2.Bounds.Height : 0,
+				: component is ToolStripItem sizeItem2 ? ItemBounds(sizeItem2).Height : 0,
 			IsTrayComponent = IsTrayComponent(component),
 			IsVisible = IsEffectivelyVisible(component),
 			IsControl = component is Control,
@@ -4530,6 +4538,14 @@ sealed partial class DesignerHostService : IDesignerChildService
 	/// DropDownItems, not Items - only ToolStrip/MenuStrip/StatusStrip themselves use Items.
 	/// Same container-membership filtering as BuildElementTree: a submenu can carry the same
 	/// unsited ItemTypeToolStripMenuItem/DesignerToolStripControlHost design-time scaffolding.</summary>
+	/// <summary>Where an item stands in its strip or menu.</summary>
+	static Rectangle ItemBounds(ToolStripItem item) =>
+#if MICROSOFT_WINFORMS
+		item.Bounds;
+#else
+		PortableDropDown.BoundsOf(item);
+#endif
+
 	static DesignerElementNode BuildToolStripItemNode(ToolStripItem item, string path, IContainer? container,
 		string layoutMode)
 	{
@@ -4540,14 +4556,15 @@ sealed partial class DesignerHostService : IDesignerChildService
 					DesignerLayoutMode.InferFromContainerType(item.GetType().Name)))
 				.ToList()
 			: [];
+		var bounds = ItemBounds(item);
 		return new DesignerElementNode {
 			Id = item.Site?.Name ?? item.GetType().Name,
 			Name = item.Site?.Name,
 			Type = item.GetType().FullName ?? item.GetType().Name,
-			X = item.Bounds.X,
-			Y = item.Bounds.Y,
-			Width = item.Bounds.Width,
-			Height = item.Bounds.Height,
+			X = bounds.X,
+			Y = bounds.Y,
+			Width = bounds.Width,
+			Height = bounds.Height,
 			Path = path,
 			IsDesignable = true,
 			IsDesignTimeLocked = InheritedForm.IsInherited(item) ? true : null,
@@ -4882,6 +4899,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 				// Fall through to the Location walk below.
 			}
 		}
+#else
+		if (control is ToolStripDropDown menu) return PortableDropDown.Location(menu, SurfaceLocation);
 #endif
 		var point = control.Location;
 		for (var parent = control.Parent; parent != null && parent != root; parent = parent.Parent)
@@ -4929,6 +4948,21 @@ sealed partial class DesignerHostService : IDesignerChildService
 	{
 		var frames = new List<DesignerPopupFrame>();
 		try {
+#if !MICROSOFT_WINFORMS
+			foreach (var (ownerId, menu) in OpenDropDowns()) {
+				var places = PortableDropDown.Arrange(menu);
+				var corner = SurfaceLocation(menu);
+				var type = places.TypeHere;
+				frames.Add(new DesignerPopupFrame {
+					OwnerElementId = ownerId, X = corner.X, Y = corner.Y,
+					TypeHereBounds = new DesignerRectangle { X = type.X, Y = type.Y, Width = type.Width, Height = type.Height },
+					Render = new DesignerRenderFrame {
+						Sequence = Interlocked.Increment(ref frameSequence), Width = places.Size.Width, Height = places.Size.Height, Dpi = 1,
+						PngBase64 = EncodeMenu(PortableDropDown.Paint(menu, places))
+					}
+				});
+			}
+#else
 			// A ContextMenuStrip's own ToolStripDropDownDesigner.InitializeDropDown shows it
 			// UNCONDITIONALLY as soon as the component exists (not gated on selection - see
 			// SelectedContextMenuStripPopups), via a synthetic owner item ExpandedDropDowns'
@@ -4963,12 +4997,36 @@ sealed partial class DesignerHostService : IDesignerChildService
 					}
 				});
 			}
+#endif
 		} catch (Exception exception) {
 			// A popup that cannot be captured must not cost us the whole frame.
 			Trace("CapturePopupFrames failed: " + exception.Message);
 		}
 		return frames;
 	}
+
+#if !MICROSOFT_WINFORMS
+	List<(string OwnerElementId, ToolStripDropDown DropDown)> OpenDropDowns()
+		=> PortableDropDown.OpenFor((designSurface?.GetService(typeof(ISelectionService)) as ISelectionService)?.PrimarySelection);
+
+	/// <summary>The picture of a menu, or nothing while pictures cannot be read back from the GPU (see <see cref="Render"/>).
+	/// The menu's items and its "Type Here" work without it.</summary>
+	string EncodeMenu(Bitmap bitmap)
+	{
+		if (portableGpuReadbackUnavailable) {
+			bitmap.Dispose();
+			return "";
+		}
+		var encoding = Task.Run(() => {
+			using (bitmap) {
+				using var stream = new MemoryStream();
+				bitmap.Save(stream, ImageFormat.Png);
+				return Convert.ToBase64String(stream.ToArray());
+			}
+		});
+		return encoding.Wait(TimeSpan.FromSeconds(2)) ? encoding.Result : "";
+	}
+#endif
 
 	/// <summary>The real "Type Here" template node's own bounds within a dropdown, or null when
 	/// it has none. Matched by type name (both "DesignerToolStripControlHost", the wrapper
@@ -5252,9 +5310,9 @@ sealed partial class DesignerHostService : IDesignerChildService
 			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
 			graphics.DrawLine(light, 1, 1, Math.Max(1, bounds.Width - 2), 1);
 			if (button.Image is { } buttonImage)
-				DesignerImagePainter.PaintImageAndText(graphics, Rectangle.Inflate(bounds, -4, -4), buttonImage, buttonImage.Size, button.Text ?? "", font, foreground,
+				DesignerImagePainter.PaintImageAndText(graphics, Rectangle.Inflate(bounds, -4, -4), buttonImage, buttonImage.Size, ButtonText(button), font, foreground,
 					button.TextImageRelation, button.ImageAlign, button.TextAlign);
-			else DrawCenteredText(graphics, control.Text, font, foreground, bounds);
+			else DrawCenteredText(graphics, ButtonText(button), font, foreground, bounds);
 		} else if (control is TextBoxBase) {
 			graphics.FillRectangle(Brushes.White, bounds);
 			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
@@ -5265,8 +5323,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 			else graphics.DrawRectangle(border, mark);
 			if (control is ButtonBase { Image: { } checkImage } check)
 				DesignerImagePainter.PaintImageAndText(graphics, new Rectangle(17, 0, Math.Max(0, bounds.Width - 17), bounds.Height), checkImage, checkImage.Size,
-					check.Text ?? "", font, foreground, check.TextImageRelation, check.ImageAlign, check.TextAlign);
-			else graphics.DrawString(control.Text ?? "", font, foreground, new PointF(17, Math.Max(1, (bounds.Height - font.Height) / 2f)));
+					ButtonText(check), font, foreground, check.TextImageRelation, check.ImageAlign, check.TextAlign);
+			else graphics.DrawString(control is ButtonBase choice ? ButtonText(choice) : control.Text ?? "", font, foreground, new PointF(17, Math.Max(1, (bounds.Height - font.Height) / 2f)));
 		} else if (control is ComboBox or NumericUpDown) {
 			graphics.FillRectangle(Brushes.White, bounds);
 			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
@@ -5296,15 +5354,19 @@ sealed partial class DesignerHostService : IDesignerChildService
 				graphics.DrawString(page.Text ?? "", font, foreground, new PointF(left + 7 + imageWidth, 4));
 				left += width + 1;
 			}
-		} else if (control is TreeView) {
+		} else if (control is TreeView tree) {
 			graphics.FillRectangle(Brushes.White, bounds);
 			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
-			DrawPlaceholderRows(graphics, font, foreground, border, bounds, tree: true);
-		} else if (control is ListView) {
+			if (!DesignerListPainter.PaintTree(tree, graphics, font, foreground, border, bounds))
+				DrawPlaceholderRows(graphics, font, foreground, border, bounds, tree: true);
+		} else if (control is ListView listView) {
 			graphics.FillRectangle(Brushes.White, bounds);
 			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
-			DrawPlaceholderRows(graphics, font, foreground, border, bounds, tree: false);
-		} else if (control is DataGridView) {
+			if (!DesignerListPainter.PaintListView(listView, graphics, font, foreground, border, bounds))
+				DrawPlaceholderRows(graphics, font, foreground, border, bounds, tree: false);
+		} else if (control is DataGridView grid) {
+			using var header = new SolidBrush(SystemColors.Control);
+			if (DesignerListPainter.PaintGrid(grid, graphics, font, foreground, header, border, bounds)) return;
 			graphics.FillRectangle(Brushes.White, bounds);
 			graphics.FillRectangle(background, 1, 1, Math.Max(0, bounds.Width - 2), Math.Min(23, bounds.Height - 2));
 			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
@@ -5319,8 +5381,9 @@ sealed partial class DesignerHostService : IDesignerChildService
 				graphics.DrawString(control is MenuStrip ? "File    Edit    View" : "New   Open   Save", font, foreground, new PointF(6, Math.Max(1, (bounds.Height - font.Height) / 2f)));
 		} else if (control is Panel) {
 			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
-		} else if (control is ListBox) {
+		} else if (control is ListBox listBox) {
 			graphics.FillRectangle(Brushes.White, bounds);
+			DesignerListPainter.PaintListBox(listBox, graphics, font, foreground, border, bounds);
 			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
 		} else if (control is ProgressBar progress) {
 			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
@@ -5331,7 +5394,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			DesignerImagePainter.PaintPictureBox(picture, graphics, border, bounds);
 		} else if (control is Label label) {
 			DesignerImagePainter.PaintLabel(label, graphics, bounds);
-			graphics.DrawString(control.Text ?? "", font, foreground, new PointF(0, Math.Max(0, (bounds.Height - font.Height) / 2f)));
+			graphics.DrawString(label.UseMnemonic ? DesignerImagePainter.WithoutMnemonic(label.Text) : label.Text ?? "", font, foreground, new PointF(0, Math.Max(0, (bounds.Height - font.Height) / 2f)));
 		} else if (control is Form) {
 			// The Form's Text is shown in the title bar the IDE draws (DescribeWindowChrome), not restated
 			// here as body text.
@@ -5339,6 +5402,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 			graphics.DrawString(control.Text, font, foreground, new PointF(3, 3));
 		}
 	}
+
+	static string ButtonText(ButtonBase button) => button.UseMnemonic ? DesignerImagePainter.WithoutMnemonic(button.Text) : button.Text ?? "";
 
 	static void DrawPlaceholderRows(Graphics graphics, Font font, Brush foreground, Pen border, Rectangle bounds, bool tree)
 	{

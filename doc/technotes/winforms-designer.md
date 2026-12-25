@@ -168,9 +168,15 @@ The LibreWinForms host paints its frame by hand (`PaintStandardControl`); the Mi
 status strips; the images of tab pages. A strip with items shows these items; only an empty one still shows the sample text.
 `Host.Tests/ImageDrawingTests.cs` counts the pixels.
 
-Not drawn: `Form.Icon` in the title bar (the IDE draws that frame, and the host does not send the icon), and the contents of
-`TreeView`, `ListView` and `DataGridView`, which remain sample rows. An animated image shows one frame, and the image of a
-disabled control is not greyed.
+`Host/DesignerListPainter.cs` draws the nodes of a `TreeView`, the items and columns of a `ListView` in each view, the entries of a
+`ListBox` and the column headers of a `DataGridView`; an empty one of them, other than a `ListBox`, shows sample rows.
+
+Menus: the framework's designer opens the dropdown of a selected item as a window, which this host does not paint.
+`Host/PortableDropDown.cs` works out which menus are open for the selection, where their items stand and the place of "Type Here",
+and the frame (`Popups`), the reported bounds and `design/hit-test-popup` all take it from there.
+
+Not drawn: `Form.Icon` in the title bar (the IDE draws that frame, and the host does not send the icon). An animated image shows
+one frame. A control with `Enabled` false looks enabled, as in Visual Studio: the framework's designer keeps the value to itself.
 
 ## Forms derived from another form (2026-12-24)
 

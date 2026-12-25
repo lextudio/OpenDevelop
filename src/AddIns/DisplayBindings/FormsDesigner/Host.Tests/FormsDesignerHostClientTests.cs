@@ -3550,11 +3550,6 @@ public sealed class FormsDesignerHostClientTests
 	[Fact]
 	public async Task ChildHost_SelectingMenuItem_ExpandsPopupWithTypeHereBounds()
 	{
-#if !MICROSOFT_FORMS_DESIGNER_HOST
-		// LibreWinForms attaches ToolStripMenuItemDesigner, but selecting a menu item does not expand
-		// its dropdown (no items, never Visible), so nothing popup-based can be exercised there yet.
-		Assert.Skip("LibreWinForms: selecting a menu item does not expand its dropdown yet.");
-#endif
 		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
 		var hostDll = HostDll();
 		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, hostDll);
@@ -3621,11 +3616,6 @@ public sealed class FormsDesignerHostClientTests
 	[Fact]
 	public async Task ChildHost_HitTestPopup_SelectsNestedItemWithoutClosingPopup()
 	{
-#if !MICROSOFT_FORMS_DESIGNER_HOST
-		// LibreWinForms attaches ToolStripMenuItemDesigner, but selecting a menu item does not expand
-		// its dropdown (no items, never Visible), so nothing popup-based can be exercised there yet.
-		Assert.Skip("LibreWinForms: selecting a menu item does not expand its dropdown yet.");
-#endif
 		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
 		var hostDll = HostDll();
 		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, hostDll);
@@ -3706,11 +3696,6 @@ public sealed class FormsDesignerHostClientTests
 	[Fact]
 	public async Task ChildHost_ContextMenuStrip_OnlyOverlaysWhileSelected()
 	{
-#if !MICROSOFT_FORMS_DESIGNER_HOST
-		// LibreWinForms attaches ToolStripMenuItemDesigner, but selecting a menu item does not expand
-		// its dropdown (no items, never Visible), so nothing popup-based can be exercised there yet.
-		Assert.Skip("LibreWinForms: selecting a menu item does not expand its dropdown yet.");
-#endif
 		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
 		var hostDll = HostDll();
 		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, hostDll);
@@ -4159,11 +4144,6 @@ public sealed class FormsDesignerHostClientTests
 	[Fact]
 	public async Task ChildHost_ReorderToolStripItem_WorksForItemsInsideAnOpenPopup()
 	{
-#if !MICROSOFT_FORMS_DESIGNER_HOST
-		// LibreWinForms attaches ToolStripMenuItemDesigner, but selecting a menu item does not expand
-		// its dropdown (no items, never Visible), so nothing popup-based can be exercised there yet.
-		Assert.Skip("LibreWinForms: selecting a menu item does not expand its dropdown yet.");
-#endif
 		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
 		var hostDll = HostDll();
 		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, hostDll);

@@ -82,21 +82,16 @@ public sealed class ImageDrawingTests
 	{
 		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
 		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
-		await OpenAsync(client, "", "", timeout.Token);
-		var list = await client.BuildImageListResourceAsync(new[] { new DesignerImageListEntry { Key = "a.png", Png = Convert.FromBase64String(Png) } },
-			16, 16, "Depth32Bit", timeout.Token);
-		Assert.True(list.Accepted, list.Error);
+		var (images, resource) = await ImagesAsync(client, timeout.Token);
 		var item = Component("ToolStripButton", "item") + $"        this.item.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;\n        this.item.ImageScaling = System.Windows.Forms.ToolStripItemImageScaling.None;\n        this.item.Image = {Image};\n";
 		var menu = Component("ToolStripMenuItem", "open") + $"        this.open.Text = \"Open\";\n        this.open.Image = {Image};\n";
-		var images = Component("ImageList", "images")
-			+ "        this.images.ImageStream = ((System.Windows.Forms.ImageListStreamer)(resources.GetObject(\"images.ImageStream\")));\n        this.images.Images.SetKeyName(0, \"a.png\");\n";
 		var frame = await OpenAsync(client, images + item + menu
 			+ Component("MenuStrip", "menuStrip") + "        this.menuStrip.Items.Add(this.open);\n        this.Controls.Add(this.menuStrip);\n"
 			+ Component("ToolStrip", "toolStrip") + "        this.toolStrip.Items.Add(this.item);\n        this.Controls.Add(this.toolStrip);\n"
 			+ Control("Button", "listed", 10, 80, 60, 30, "ImageList = this.images", "ImageIndex = 0")
 			+ Component("TabPage", "page") + "        this.page.Text = \"Page\";\n        this.page.ImageIndex = 0;\n"
 			+ Control("TabControl", "tabs", 10, 130, 200, 100, "ImageList = this.images") + "        this.tabs.Controls.Add(this.page);\n",
-			$"<data name=\"images.ImageStream\" mimetype=\"{list.MimeType}\"><value>{list.Value}</value></data>", timeout.Token, version: 2);
+			resource, timeout.Token, version: 2);
 
 		foreach (var name in new[] { "item", "open" }) {
 			var (red, blue) = (frame.Area(name, true), frame.Area(name, false));
@@ -108,6 +103,66 @@ public sealed class ImageDrawingTests
 		var header = new System.Drawing.Rectangle((int)tabs.SurfaceX, (int)tabs.SurfaceY, 60, 24);
 		var (tabRed, tabBlue) = (frame.Area(header, true), frame.Area(header, false));
 		Assert.True(tabRed.Count > 80 && tabBlue.Count > 80 && tabRed.X < tabBlue.X, $"{tabRed} {tabBlue}");
+	}
+
+	[Fact]
+	public async Task Lists_DrawTheirOwnEntries()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
+		var (images, resource) = await ImagesAsync(client, timeout.Token);
+		const string node = "System.Windows.Forms.TreeNode", entry = "System.Windows.Forms.ListViewItem";
+		var frame = await OpenAsync(client, images
+			+ $"        {node} treeNode1 = new {node}(\"First\");\n        {node} treeNode2 = new {node}(\"Second\");\n"
+			+ $"        {entry} listViewItem1 = new {entry}(\"One\", 0);\n"
+			+ Control("TreeView", "tree", 10, 10, 120, 100, "ImageList = this.images", "ImageIndex = 0", $"Nodes.AddRange(new {node}[] {{ treeNode1, treeNode2 }})")
+			+ Component("ColumnHeader", "column") + "        this.column.Text = \"Name\";\n        this.column.Width = 100;\n"
+			+ Control("ListView", "details", 140, 10, 120, 100, "SmallImageList = this.images", "View = System.Windows.Forms.View.Details",
+				"Columns.AddRange(new System.Windows.Forms.ColumnHeader[] { this.column })", $"Items.AddRange(new {entry}[] {{ listViewItem1 }})")
+			+ Component("DataGridViewTextBoxColumn", "cells") + "        this.cells.HeaderText = \"Price\";\n"
+			+ Control("DataGridView", "grid", 10, 130, 200, 100, "BackgroundColor = System.Drawing.Color.Red", "Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] { this.cells })"),
+			resource, timeout.Token, version: 2);
+
+		// Two nodes, one below the other, and one item below the header.
+		var tree = frame.Area("tree", true);
+		Assert.True(tree.Count > 160 && tree.Bottom - tree.Y > 25 && tree.X > 10, tree.ToString());
+		var details = frame.Area("details", true);
+		Assert.True(details.Count is > 80 and <= 128 && details.Y > 15 && details.X < 10, details.ToString());
+		// The area below the headers has the colour of the grid.
+		var grid = frame.Area("grid", true);
+		Assert.True(grid.Count > 10000 && frame.Area(new System.Drawing.Rectangle(10, 130, 100, 15), true).Count == 0, grid.ToString());
+	}
+
+	[Fact]
+	public async Task OpenMenu_ShowsTheImageOfAnItem()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
+		await OpenAsync(client, Component("MenuStrip", "menuStrip") + Component("ToolStripMenuItem", "file") + Component("ToolStripMenuItem", "open") + Component("ToolStripMenuItem", "recent")
+			+ $"        this.file.Text = \"&File\";\n        this.open.Text = \"&Open\";\n        this.open.Image = {Image};\n        this.recent.Text = \"&Recent\";\n"
+			+ "        this.menuStrip.Items.Add(this.file);\n        this.file.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { this.open, this.recent });\n        this.Controls.Add(this.menuStrip);\n",
+			"", timeout.Token);
+
+		var state = await client.SetSelectionAsync(1, ["recent"], timeout.Token);
+		// The menu of File, and beside it the empty one of the selected item.
+		Assert.Equal(["file", "recent"], state.Popups.Select(popup => popup.OwnerElementId));
+		Assert.True(state.Popups[1].X >= state.Popups[0].X + state.Popups[0].Render.Width - 8);
+		var open = state.Components.Single(component => component.Name == "open");
+		Assert.True(open.SurfaceX >= state.Popups[0].X && open.SurfaceY >= state.Popups[0].Y && open.Height > 10, $"{open.SurfaceX}, {open.SurfaceY}");
+		var (width, height, pixels) = Decode(Convert.FromBase64String(state.Popups[0].Render.PngBase64));
+		var picture = new Frame(state, width, height, pixels).Area(new System.Drawing.Rectangle(0, 0, width, open.Height + 4), true);
+		Assert.True(picture.Count > 80 && picture.Right <= 28, picture.ToString());
+	}
+
+	/// <summary>An ImageList with the red and blue image at 16 x 16, and its entry in the resources.</summary>
+	static async Task<(string Body, string Resource)> ImagesAsync(FormsDesignerHostClient client, CancellationToken token)
+	{
+		await OpenAsync(client, "", "", token);
+		var list = await client.BuildImageListResourceAsync(new[] { new DesignerImageListEntry { Key = "a.png", Png = Convert.FromBase64String(Png) } }, 16, 16, "Depth32Bit", token);
+		Assert.True(list.Accepted, list.Error);
+		return (Component("ImageList", "images")
+			+ "        this.images.ImageStream = ((System.Windows.Forms.ImageListStreamer)(resources.GetObject(\"images.ImageStream\")));\n        this.images.Images.SetKeyName(0, \"a.png\");\n",
+			$"<data name=\"images.ImageStream\" mimetype=\"{list.MimeType}\"><value>{list.Value}</value></data>");
 	}
 
 	const string Image = "((System.Drawing.Image)(resources.GetObject(\"box.Image\")))";

@@ -13,6 +13,9 @@ static class DesignerImagePainter
 	const ContentAlignment AnyTop = ContentAlignment.TopLeft | ContentAlignment.TopCenter | ContentAlignment.TopRight;
 	const ContentAlignment AnyBottom = ContentAlignment.BottomLeft | ContentAlignment.BottomCenter | ContentAlignment.BottomRight;
 
+	/// <summary>The text as it is shown: "&amp;File" is File with a key of its own, and "&amp;&amp;" is one &amp;.</summary>
+	public static string WithoutMnemonic(string? text) => (text ?? "").Replace("&&", "\0").Replace("&", "").Replace('\0', '&');
+
 	static bool HasPixels(Image? image) => image is { Width: > 0, Height: > 0 };
 
 	/// <summary>The image, cut off at the edges of <paramref name="clip"/>.</summary>
@@ -159,7 +162,7 @@ static class DesignerImagePainter
 				graphics.DrawLine(border, area.Right + 1 + row, middle - 1 + row, area.Right + 6 - row, middle - 1 + row);
 		}
 		var image = item.DisplayStyle is ToolStripItemDisplayStyle.Image or ToolStripItemDisplayStyle.ImageAndText ? item.Image : null;
-		var text = item.DisplayStyle is ToolStripItemDisplayStyle.Text or ToolStripItemDisplayStyle.ImageAndText ? item.Text ?? "" : "";
+		var text = item.DisplayStyle is ToolStripItemDisplayStyle.Text or ToolStripItemDisplayStyle.ImageAndText ? WithoutMnemonic(item.Text) : "";
 		if (HasPixels(image))
 			PaintImageAndText(graphics, area, image!, item.ImageScaling == ToolStripItemImageScaling.SizeToFit ? strip.ImageScalingSize : image!.Size,
 				text, font, foreground, item.TextImageRelation, item.ImageAlign, item.TextAlign);
