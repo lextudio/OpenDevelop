@@ -13,9 +13,9 @@ Numbers as of 2026-12-24. "Ahead" are our own commits, "behind" upstream's that 
 | Debug adapter | MattParkerDev/sharpdbg `main` | lextudio/sharpdbg `opendevelop` | c4a7c53c4, 2026-12-15 | 70 / 0 | `LeXtudio.SharpDbg.*` packages |
 | Text editor | icsharpcode/AvalonEdit `master` | lextudio/AvalonEdit `master` | ed0bd1490, 2025-12-04 | 51 / 0 | `ICSharpCode.AvalonEdit*.OpenAvalon` 6.3.1.135 |
 | Docking | Dirkster99/AvalonDock `master` | lextudio/AvalonDock `opendevelop` | 77f7bd551, 2026-12-12 | 9 / 0 | `Dirkster.AvalonDock*` 5.2.0-opendevelop.1 |
-| WPF | wieslawsoltes/LibreWPF `progpu-rendering-port`, itself a fork of dotnet/wpf | lextudio/LibreWPF `openavalon` | 0214bb456, 2026-10-14 (dotnet/wpf: 1131ae499, 2026-07-10) | 491 / 117 (dotnet/wpf: 105 behind) | `OpenAvalon.*`, pinned by `OpenAvalon.Sdk` in `global.json` |
-| Windows Forms | wieslawsoltes/LibreWinForms `main`, itself a fork of dotnet/winforms | lextudio/LibreWinForms `openavalon` | e8067714e, 2026-09-30 (dotnet/winforms: 470812fec, 2026-07-08) | 253 / 0 (dotnet/winforms: 1028 behind) | the same |
-| Graphics engine | wieslawsoltes/ProGPU `main` | lextudio/ProGPU `openavalon` | 3f5170ddb, 2026-12-13 | 34 / 45 | the same |
+| WPF | wieslawsoltes/LibreWPF `progpu-rendering-port`, itself a fork of dotnet/wpf | lextudio/LibreWPF `openavalon` | 27ac08073, 2026-12-25 (dotnet/wpf: not measured since) | 419 / 0 | `OpenAvalon.*`, pinned by `OpenAvalon.Sdk` in `global.json` |
+| Windows Forms | wieslawsoltes/LibreWinForms `main`, itself a fork of dotnet/winforms | lextudio/LibreWinForms `openavalon` | e8067714e, 2026-09-30 (dotnet/winforms: 470812fec, 2026-07-08) | 304 / 0 (dotnet/winforms: 1028 behind) | the same |
+| Graphics engine | wieslawsoltes/ProGPU `main` | lextudio/ProGPU `openavalon` | ed916d29f, 2026-12-25 | 32 / 0 | the same |
 | Printing | wieslawsoltes/PrintingTools `main` | lextudio/PrintingTools `openavalon` | c96de6e42, 2026-03-10 | 28 / 0 | the same |
 | Decompiler, engine | icsharpcode/ILSpy releases | none | 11.3.0.10298 | newest | `ICSharpCode.Decompiler`, `ICSharpCode.BamlDecompiler`, `ICSharpCode.ILSpyX` from nuget.org |
 | Tree control | icsharpcode/ILSpy `ILSpy/Controls/TreeView` | a copy in `src/Libraries/SharpTreeView` | b72999543^, 2026-05-23, the last WPF state | not followed, see below | source |
@@ -101,15 +101,15 @@ patches). AvalonDock's branch begins with our open upstream pull request, Dirkst
 
 ## Next steps, by distance
 
-1. ProGPU (45) and LibreWPF (117), which carries the changes of dotnet/wpf since July.
-2. LibreWinForms: level with its direct upstream, but 1028 commits behind dotnet/winforms.
-3. MAUI Designer (32), WinAppVSCE (45) and FsAutoComplete (8).
+1. LibreWinForms: level with its direct upstream, but 1028 commits behind dotnet/winforms.
+2. MAUI Designer (32), WinAppVSCE (45) and FsAutoComplete (8).
 
 ## Log
 
 | Date | Part | From, to | Result |
 |---|---|---|---|
 | 2026-12-24 | all | | First measurement; this note. |
+| 2026-12-25 | ProGPU, LibreWPF | ProGPU preview.73, LibreWPF's branch of the same day | Rebased, in OpenAvalon 12.0.0-preview.220. |
 | 2026-12-24 | AvalonDock | e3f5f2cfe to 77f7bd551 | Started again on our upstream pull request with the 8 commits upstream lacks. DevFlow suite on Windows and Linux; docking in the IDE on macOS; dragging on a real iPad. |
 | 2026-12-24 | ILSpy, views | 2026-05-23 to 11.3 | The interface commits gone through and sorted; what concerns us is listed, nothing ported yet. |
 | 2026-12-24 | ILSpy, views | 11.3 | Three security fixes ported, then stopped: the views are not followed any more, only the engine. |
