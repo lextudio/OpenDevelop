@@ -4,6 +4,8 @@ using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 using System.Resources;
+using System.Runtime.Loader;
+using System.Runtime.Versioning;
 using System.Text;
 using System.Text.Json;
 
@@ -323,6 +325,53 @@ public sealed class DecompilerContentTests(OpenDevelopAppFixture app)
             var type = await app.InvokeAsync("od.ilspy.decompile-type", "DebugTestApp", "DebugTestApp.Program");
             Assert.True(type.GetProperty("success").GetBoolean(), type.ToString());
             return type.GetProperty("outputSnippet").GetString()!;
+        }
+    }
+
+    [Fact]
+    public async Task AttributesOfAnAssemblyInAProgram_ShowValuesOfTypesInItsReferences()
+    {
+        var folder = Directory.CreateTempSubdirectory("od-content-").FullName;
+        try
+        {
+            // An enum's size is known only from the assembly that defines it: here one of .NET, which is not in the program and which no other test needs.
+            var marks = WriteAssembly(folder, "OdMarks", module =>
+            {
+                var mark = module.DefineType("Sample.MarkAttribute", TypeAttributes.Public, typeof(Attribute));
+                var il = mark.DefineConstructor(MethodAttributes.Public, CallingConventions.Standard, [typeof(System.Net.Mail.MailPriority)]).GetILGenerator();
+                il.Emit(OpCodes.Ldarg_0);
+                il.Emit(OpCodes.Call, typeof(Attribute).GetConstructor(BindingFlags.Instance | BindingFlags.NonPublic, [])!);
+                il.Emit(OpCodes.Ret);
+                mark.CreateType();
+            });
+            var context = new AssemblyLoadContext(null, isCollectible: true);
+            var assembly = WriteAssembly(folder, "OdMarked", module =>
+            {
+                using var file = new MemoryStream(File.ReadAllBytes(marks));
+                var mark = context.LoadFromStream(file).GetType("Sample.MarkAttribute", throwOnError: true)!;
+                var marked = (AssemblyBuilder)module.Assembly;
+                marked.SetCustomAttribute(mark.GetConstructors()[0], [1, 0, /* MailPriority.High */ 2, 0, 0, 0, 0, 0]);
+                marked.SetCustomAttribute(new CustomAttributeBuilder(typeof(TargetFrameworkAttribute).GetConstructor([typeof(string)])!, [$".NETCoreApp,Version=v{Environment.Version.Major}.0"]));
+            });
+            context.Unload();
+            // An assembly with a file of its own is shown by its project, which loads the references anyway.
+            var program = Path.Combine(folder, "OdMarkedProgram.exe");
+            SingleFileBundleWriter.Write(program, (File.ReadAllBytes(assembly), 1, "OdMarked.dll"), (File.ReadAllBytes(marks), 1, "OdMarks.dll"));
+            await app.InvokeAsync("od.open-file", program);
+            JsonElement node = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(() => SelectAsync("ReadOnlyProject", "OdMarkedProgram.exe", expand: true), TimeSpan.FromSeconds(30)), "The program did not open");
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                (node = await app.InvokeAsync("od.project-browser.node", "ReadOnlyNode", "OdMarked")).GetProperty("found").GetBoolean(), TimeSpan.FromSeconds(30)), "No OdMarked node");
+            Assert.True(await SelectAsync("ReadOnlyNode", node.GetProperty("name").GetString()!, expand: false), node.ToString());
+            await app.InvokeAsync("od.project-browser.open-selected");
+            var shown = "";
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                (shown = (await app.InvokeAsync("od.ilspy.status")).ToString()).Contains("[assembly: Mark(MailPriority.High)]"), TimeSpan.FromSeconds(30)), shown);
+        }
+        finally
+        {
+            await app.InvokeAsync("od.project-browser.invoke-context-menu", "ReadOnlyProject", "OpenDevelop.AssemblyProjects.CloseAssemblyCommand", "OdMarkedProgram.exe");
+            Directory.Delete(folder, recursive: true);
         }
     }
 

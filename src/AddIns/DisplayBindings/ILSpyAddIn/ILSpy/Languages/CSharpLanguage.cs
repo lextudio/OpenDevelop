@@ -444,8 +444,8 @@ namespace ICSharpCode.ILSpy
 				output.WriteLine();
 				base.DecompileAssembly(assembly, output, options);
 
-				// don't automatically load additional assemblies when an assembly node is selected in the tree view
-				IAssemblyResolver assemblyResolver = assembly.GetAssemblyResolver(loadOnDemand: options.FullDecompilation && options.DecompilerSettings.AutoLoadAssemblyReferences);
+				// OpenDevelop: ILSpy loads references only for a full decompilation, and then cannot decode attributes with enum values of assemblies not loaded yet
+				IAssemblyResolver assemblyResolver = assembly.GetAssemblyResolver(loadOnDemand: options.DecompilerSettings.AutoLoadAssemblyReferences);
 				var typeSystem = new DecompilerTypeSystem(module, assemblyResolver, options.DecompilerSettings);
 				var globalType = typeSystem.MainModule.TypeDefinitions.FirstOrDefault();
 				if (globalType != null)

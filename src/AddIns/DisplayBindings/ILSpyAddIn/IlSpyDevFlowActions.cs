@@ -1019,8 +1019,9 @@ namespace ICSharpCode.ILSpyAddIn
 			// stale from an earlier, unrelated selection).
 			string decompiledText = SD.Workbench.ActiveViewContent?.Control is ICSharpCode.AvalonEdit.AddIn.CodeEditor nativeEditor
 				? nativeEditor.Document.Text
-				: IlSpyWorkspaceHost.DecompiledSelectionView?.CurrentText
-					?? IlSpyWorkspaceHost.DecompilerTextView.textEditor.Text;
+				: SD.Workbench.ActiveViewContent is not DecompiledCodeViewContent && IlSpyWorkspaceHost.DecompiledSelectionView is { WorkbenchWindow: not null } selection
+					? selection.CurrentText
+					: IlSpyWorkspaceHost.DecompilerTextView.textEditor.Text;
 
 			return JsonSerializer.Serialize(new {
 				panes,
