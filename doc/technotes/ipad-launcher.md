@@ -57,6 +57,10 @@ interpreted.
     outside of .NET, ends both; unsaved text comes back.
   - The current folder and the environment are the process's. So one program runs at a time, starting another one ends it, and a build waits for its end
     and says so (`BuildHost.TakeTurn`).
+- **The debugger** is the web version's (`../Browser/Build/Debugging`), which writes its calls into the program. SharpDbg itself would stop every thread of the
+  runtime, and the IDE runs in the same one. It stops at breakpoints, steps, evaluates and stops at exceptions, but only in code with symbols;
+  there is no attaching, disassembly or dump, and no change of code while the program runs.
+- **Paths** start with `/private/var`, not with the link `/var` that iPadOS gives: the compiler writes the real path into the symbols.
 - **One version of each library.** The IDE and the SDK have about 40 libraries in common. The process can have only one of each, so `build.ps1` keeps the
   newer one. It also stops when a library that was compiled ahead is not the one in the IDE's folder, because .NET would end the application, and when
   the SDK's compiler needs a newer Roslyn than the IDE has.
@@ -92,6 +96,6 @@ project first, and the next ones 0.6 (iPad with 4 GB, iPadOS 17).
 
 ## Limits
 
-- Only console programs run, and they cannot be debugged. There is no terminal, no Git, no designer, no test run, and no language server but the one for XAML.
+- Only console programs run. There is no terminal, no Git, no designer, no test run, and no language server but the one for XAML.
 - Files of other applications cannot be opened. Files get into `Documents` over the cable.
 - `BuildHost.PrepareConsole` fills private fields of `System.Console`; a new runtime may need another look.

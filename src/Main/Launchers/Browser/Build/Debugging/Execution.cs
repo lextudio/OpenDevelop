@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Reflection;
+using System.Runtime.ExceptionServices;
 using System.Text.Json.Nodes;
 
 namespace OpenDevelop.Launchers.Browser.Build.Debugging;
@@ -50,20 +51,35 @@ static class Execution
 		MainThread = Hook.CurrentThread;
 		Execution.stopsAtEntry = stopsAtEntry;
 		UpdateHook();
-		AppDomain.CurrentDomain.FirstChanceException += (_, e) => OnThrown(e.Exception);
+		AppDomain.CurrentDomain.FirstChanceException += OnThrown;
 	}
 
 	/// <summary>Nothing stops any more.</summary>
-	public static void End() => hasEnded = true;
+	public static void End()
+	{
+		hasEnded = true;
+		UpdateHook();
+	}
 
-	static void UpdateHook() => Hook.WatchesEveryStatement = isPausing || stopsAtEntry || step != null || stoppedThread != null;
+	/// <summary>For a process that goes on after the program: the threads that have stopped, or wait for one that has, go on to their end.</summary>
+	public static void Release()
+	{
+		End();
+		AppDomain.CurrentDomain.FirstChanceException -= OnThrown;
+		stoppedThread = null;
+		running.Set();
+		requests.CompleteAdding();
+	}
+
+	static void UpdateHook() => Hook.WatchesEveryStatement = hasEnded || isPausing || stopsAtEntry || step != null || stoppedThread != null;
 
 	#region Reasons to stop
 
 	/// <summary>The thread is before a statement that may matter.</summary>
 	public static void Check(ProgramFrame frame)
 	{
-		if (frame.Thread.IsBusy)
+		ProgramRun.CheckEnd();
+		if (frame.Thread.IsBusy || hasEnded)
 			return;
 		WaitUntilRunning();
 		List<int> breakpoints = Breakpoints.Hit(frame);
@@ -100,13 +116,14 @@ static class Execution
 			Stop(thread, "breakpoint", []);
 	}
 
-	static void OnThrown(Exception exception)
+	static void OnThrown(object? sender, FirstChanceExceptionEventArgs e)
 	{
+		Exception exception = e.Exception;
 		ProgramThread thread = Hook.CurrentThread;
 		if (thread.IsBusy || thread.Top == null || hasEnded)
 			return;
 		bool isUnhandled = ExceptionFilters.IsUnhandled(thread, exception);
-		if (!ExceptionFilters.Matches(exception, isUnhandled) || ReferenceEquals(exception, lastException))
+		if (!ExceptionFilters.Matches(exception, isUnhandled) || ReferenceEquals(exception, lastException) || !ProgramRun.IsOnStack)
 			return;
 		lastException = exception; // It is thrown again on its way up.
 		Stop(thread, "exception", [], exception, isUnhandled);

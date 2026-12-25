@@ -444,7 +444,7 @@ sealed class Expression
 	Node ParseName(string name)
 	{
 		if (Current.IsOperator("=>"))
-			throw new EvaluationException("The debugger of the browser does not evaluate lambda expressions.");
+			throw new EvaluationException("This debugger does not evaluate lambda expressions.");
 		TypeName[]? types = ParseTypeArguments();
 		if (ParseArguments("(", ")") is { } arguments) {
 			var operation = new CSharpOperation();

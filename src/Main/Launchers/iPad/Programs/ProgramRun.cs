@@ -1,6 +1,8 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.Loader;
+using OpenDevelop.Launchers.Browser.Build.Debugging;
 using OpenDevelop.Launchers.iPad.Programs;
 
 namespace OpenDevelop.Launchers.Browser.Build;
@@ -28,6 +30,12 @@ static partial class ProgramRun
 	public static Assembly? Assembly { get; private set; }
 	public static string[] CommandLine { get; private set; } = [];
 
+	/// <summary>Those that the program can use: not the IDE's, nor those of programs before.</summary>
+	public static Assembly[] Assemblies => [.. context.Assemblies, .. AssemblyLoadContext.Default.Assemblies.Where(assembly => assembly.GetName().Name!.StartsWith("System", StringComparison.Ordinal))];
+
+	/// <summary>Whether this thread runs code of the program. The thread pool is also the IDE's.</summary>
+	public static bool IsOnStack => new StackTrace().GetFrames().Any(frame => frame.GetMethod()?.Module.Assembly is { } assembly && files.ContainsKey(assembly));
+
 	public static string? FileOf(Assembly assembly) => files.GetValueOrDefault(assembly);
 
 	static void SetHome(string home) => Home = home + "/";
@@ -48,13 +56,15 @@ static partial class ProgramRun
 	}
 
 	/// <summary>From memory: the runtime keeps a file that it has loaded, and would give it again after the next build.</summary>
-	static Assembly LoadProgramFile(string file)
+	public static Assembly LoadProgramFile(string file)
 	{
 		var (image, symbols) = ProgramWeaver.Weave(file);
 		return Load(file, image, symbols);
 	}
 
-	public static Assembly Load(string file, byte[] image, byte[]? symbols)
+	public static Assembly LoadInPlaceOf(string file, byte[] woven) => Load(file, woven, symbols: null);
+
+	static Assembly Load(string file, byte[] image, byte[]? symbols)
 	{
 		Assembly assembly = context.LoadFromStream(new MemoryStream(image), symbols == null ? null : new MemoryStream(symbols));
 		files[assembly] = file;
@@ -95,6 +105,7 @@ static partial class ProgramRun
 	/// <summary>Those that sleep or wait go on with an exception.</summary>
 	static void WakeThreads()
 	{
+		Execution.Release();
 		foreach (Thread thread in threads.Where(thread => thread != Thread.CurrentThread && thread.IsAlive))
 			thread.Interrupt();
 	}

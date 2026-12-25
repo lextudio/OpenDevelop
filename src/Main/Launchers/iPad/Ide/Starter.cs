@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 using System.Windows;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Extensibility;
+using ICSharpCode.SharpDevelop.Gui.OptionPanels;
 using ICSharpCode.SharpDevelop.Project.Sdk;
 using log4net;
 using log4net.Appender;
@@ -18,6 +19,16 @@ public static class Starter
 	// As it is at the start, see SeparateLog.
 	static readonly TextWriter console = Console.Out;
 
+	/// <summary>/private/var for /var, as the compiler writes it into the symbols. The debugger compares paths.</summary>
+	static string GetRealPath(string folder)
+	{
+		string before = Directory.GetCurrentDirectory();
+		Directory.SetCurrentDirectory(folder);
+		string path = Directory.GetCurrentDirectory();
+		Directory.SetCurrentDirectory(before);
+		return path;
+	}
+
 	/// <param name="bundle">The application's bundle.</param>
 	/// <param name="data">The folder with Documents and Library.</param>
 	/// <param name="launcher">The assembly of the application.</param>
@@ -25,6 +36,7 @@ public static class Starter
 	public static Application Create(string bundle, string data, Assembly launcher, Action<string> openLink)
 	{
 		IdeStart.Log("starting");
+		data = GetRealPath(data);
 		string ide = Path.Combine(bundle, "ide"), dotnet = Path.Combine(bundle, "dotnet"), home = Path.Combine(data, "Documents");
 		bool hasSdk = Directory.Exists(dotnet);
 		Environment.SetEnvironmentVariable("HOME", home);
@@ -49,7 +61,18 @@ public static class Starter
 				services.AddService(typeof(BundledDotNetSdk), new BundledDotNetSdk(dotnet));
 				services.AddService(typeof(IProgramProcessStarter), new DotnetInProcess(dotnet, Path.Combine(bundle, "programs")));
 			}
-		}, SeparateLog, () => DesignerNotice.Connect("on the iPad", alsoXaml: true), allowUserAddIns: false);
+		}, () => {
+			SeparateLog();
+			SetProjectsFolder(Path.Combine(home, "OpenDevelop Projects"));
+		}, () => DesignerNotice.Connect("on the iPad", alsoXaml: true), allowUserAddIns: false);
+	}
+
+	/// <summary>For new projects. The IDE would ask .NET for the documents, and get the path with the link; a stored path ends with an update of the application.</summary>
+	[MethodImpl(MethodImplOptions.NoInlining)] // See ConnectInMemory.
+	static void SetProjectsFolder(string folder)
+	{
+		if (!Directory.Exists(ProjectAndSolutionOptions.DefaultProjectCreationPath) || ProjectAndSolutionOptions.DefaultProjectCreationPath.StartsWith("/var/", StringComparison.Ordinal))
+			ProjectAndSolutionOptions.DefaultProjectCreationPath = folder;
 	}
 
 	/// <summary>.NET for iOS has no named pipes.</summary>

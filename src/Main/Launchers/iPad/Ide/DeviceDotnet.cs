@@ -19,11 +19,9 @@ static partial class Dotnet
 
 	static void RunCommand(DotnetRun run) => throw new Win32Exception(2, $"'dotnet {run.Arguments.FirstOrDefault()}' cannot start {Here}.");
 
-	/// <returns>False: the program does not run here.</returns>
+	/// <returns>Whether it runs here.</returns>
 	static bool RunProgram(DotnetRun run, string name)
 	{
-		if (name == DebugAdapter)
-			return false;
 		foreach (int id in programs.Keys) {
 			Kill(id);
 			Receive(id, RunMessage.Exit, Killed.ToString());
@@ -55,5 +53,9 @@ static partial class Dotnet
 			program.Kill();
 	}
 
-	static void SendDebugMessage(int id, string message) { }
+	static void SendDebugMessage(int id, string message)
+	{
+		if (programs.TryGetValue(id, out ProgramContext? program))
+			program.Debug(message);
+	}
 }

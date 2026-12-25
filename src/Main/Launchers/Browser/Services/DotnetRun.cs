@@ -3,6 +3,7 @@ namespace OpenDevelop.Launchers.Browser;
 /// <summary>One run of `dotnet` in a worker of the page: a build, the debug adapter or a program of the user.</summary>
 sealed class DotnetRun
 {
+	static readonly TimeSpan longestWait = TimeSpan.FromSeconds(1);
 	static int lastId = 1000;
 	readonly TaskCompletionSource<int> exit = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -36,13 +37,21 @@ sealed class DotnetRun
 	/// <summary>The program that runs, or null for a command such as build.</summary>
 	public string? ProgramFile => Arguments is [var file, ..] && file.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) ? file : null;
 
+	/// <summary>A caller may stop reading at the exit, so the exit waits for the reader, if there is one.</summary>
+	async Task SetExitCode(int code)
+	{
+		if (RedirectsOutput && Terminal == null)
+			await Task.WhenAny(Output.IsRead, Task.Delay(longestWait));
+		exit.TrySetResult(code);
+	}
+
 	public void Receive(RunMessage kind, string text)
 	{
 		switch (kind) {
 			case RunMessage.Exit:
 				Output.End();
 				Error.End();
-				exit.TrySetResult(int.Parse(text));
+				_ = SetExitCode(int.Parse(text));
 				break;
 			case RunMessage.ProgramOutput:
 				Terminal?.Invoke(this, RunMessage.Output, text);

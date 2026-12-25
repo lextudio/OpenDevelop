@@ -54,7 +54,7 @@ sealed class ProgramContext : AssemblyLoadContext
 	{
 		try {
 			// The folder and the environment are those of the process, and a build needs them as well.
-			turn = BuildHost.TakeTurn(Path.GetFileNameWithoutExtension(run.ProgramFile!), gone.Token);
+			turn = BuildHost.TakeTurn(() => run.DebuggedProgram ?? Path.GetFileNameWithoutExtension(run.ProgramFile!), gone.Token);
 		} catch (OperationCanceledException) {
 			return;
 		}
@@ -73,6 +73,9 @@ sealed class ProgramContext : AssemblyLoadContext
 	}
 
 	public void Input(string? text) => Call("Input", text);
+
+	/// <summary>A message for the debug adapter.</summary>
+	public void Debug(string message) => Call("Debug", message);
 
 	/// <summary>The program gets no further, but a thread that computes in a library or waits outside of .NET goes on until it returns.</summary>
 	public void Kill()

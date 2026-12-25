@@ -9,7 +9,11 @@ sealed class TextPipe() : OneWayStream(writes: false)
 {
 	// Without a limit: the one thread that writes is also the one that has to read.
 	readonly Pipe pipe = new(new PipeOptions(pauseWriterThreshold: 0));
+	readonly TaskCompletionSource read = new(TaskCreationOptions.RunContinuationsAsynchronously);
 	bool ended;
+
+	/// <summary>Completes when the reader has come to the end.</summary>
+	public Task IsRead => read.Task;
 
 	public void Write(string text)
 	{
@@ -33,6 +37,8 @@ sealed class TextPipe() : OneWayStream(writes: false)
 		ReadOnlySequence<byte> part = result.Buffer.Slice(0, count);
 		part.CopyTo(buffer.Span);
 		pipe.Reader.AdvanceTo(part.End); // The pipe takes the memory of the part back.
+		if (count == 0 && result.IsCompleted)
+			read.TrySetResult();
 		return count;
 	}
 }

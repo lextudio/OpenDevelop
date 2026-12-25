@@ -35,11 +35,11 @@ sealed class WovenMethod
 }
 
 /// <summary>
-/// Writes calls into a copy of an assembly, so that it can be debugged: a browser's .NET has no debugger that a page could use. At its start a method
+/// Writes calls into a copy of an assembly, so that it can be debugged: neither a browser nor an iPad has a debugger of .NET that the IDE could use. At its start a method
 /// hands over the addresses of its variables (<see cref="Hook.Enter"/>), before each statement it says where it is (<see cref="Hook.At"/>), and at its
 /// end that it is gone (<see cref="Hook.Leave"/>).
 /// </summary>
-static class Weaver
+static partial class Weaver
 {
 	/// <summary>Of all assemblies. The arrays are replaced, never changed: other threads read them.</summary>
 	public static WovenMethod[] Methods { get; private set; } = [];
@@ -59,6 +59,7 @@ static class Weaver
 		});
 		if (!module.HasSymbols)
 			return null;
+		Prepare(module);
 		var hooks = new HookReferences(module);
 		List<WovenMethod> methods = [.. Methods];
 		List<Statement> statements = [.. Statements];
@@ -72,6 +73,9 @@ static class Weaver
 		Methods = [.. methods];
 		return result.ToArray();
 	}
+
+	/// <summary>What the platform changes in the assembly besides.</summary>
+	static partial void Prepare(ModuleDefinition module);
 
 	static bool IsOfSource(MethodDefinition method)
 	{
@@ -101,7 +105,8 @@ sealed class HookReferences(ModuleDefinition module)
 
 sealed class MethodWeaver(HookReferences hooks, MethodDefinition method, List<WovenMethod> methods, List<Statement> statements)
 {
-	const int PointerSize = 4;
+	/// <summary>The program runs in this process.</summary>
+	static readonly int PointerSize = nint.Size;
 
 	readonly MethodBody body = method.Body;
 	readonly ILProcessor il = method.Body.GetILProcessor();
@@ -238,7 +243,7 @@ sealed class MethodWeaver(HookReferences hooks, MethodDefinition method, List<Wo
 				il.Create(OpCodes.Add),
 				addresses[n],
 				il.Create(OpCodes.Conv_U),
-				il.Create(OpCodes.Stind_I4),
+				il.Create(OpCodes.Stind_I),
 			]);
 		}
 		(MethodReference self, TypeReference type) = MakeReference();

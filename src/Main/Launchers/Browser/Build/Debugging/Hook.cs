@@ -69,6 +69,9 @@ public static class Hook
 	[ThreadStatic]
 	static ProgramThread? current;
 
+	/// <summary>The stack of .NET's interpreter grows upwards, the one of compiled code downwards.</summary>
+	static readonly bool growsUpwards = IsBelow(0);
+
 	/// <summary>By the number of the statement: it has a breakpoint.</summary>
 	internal static bool[] Stops = [];
 	/// <summary>Every statement matters: a step or pause waits for one, or another thread has stopped.</summary>
@@ -97,8 +100,8 @@ public static class Hook
 	{
 		ProgramThread thread = CurrentThread;
 		ProgramFrame? parent = thread.Top;
-		// The interpreter's stack grows upwards. Frames at or above this one have ended with an exception.
-		while (parent != null && (parent.HasLeft || parent.Address >= address))
+		// Frames at or above this one have ended with an exception.
+		while (parent != null && (parent.HasLeft || parent.Address == address || parent.Address > address == growsUpwards))
 			parent = parent.Parent;
 		WovenMethod method = Weaver.Methods[methodId];
 		return thread.Top = new ProgramFrame(thread, method) {
@@ -133,6 +136,14 @@ public static class Hook
 
 	/// <summary>In place of Debugger.IsAttached.</summary>
 	public static bool IsAttached() => true;
+
+	/// <summary>Whether the caller's variables, or in the first call its own caller's, are at lower addresses.</summary>
+	[MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
+	static unsafe bool IsBelow(nint caller)
+	{
+		int here = 0;
+		return caller == 0 ? IsBelow((nint)(&here)) : caller < (nint)(&here);
+	}
 
 	/// <summary>`this`, the first of the slots.</summary>
 	static unsafe object GetMachine(nint slots) => Unsafe.Read<object>((void*)*(nint*)slots);

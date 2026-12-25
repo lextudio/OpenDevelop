@@ -134,7 +134,7 @@ sealed class CSharpOperation
 	/// <summary>Those of LINQ and of the program.</summary>
 	Operand? CallExtension(Operand target, string name, Type[]? types, Operand[] arguments)
 	{
-		IEnumerable<Type> ofProgram = AppDomain.CurrentDomain.GetAssemblies().Where(Modules.IsOfProgram).SelectMany(MemberLookup.GetTypes).Where(type => type.IsAbstract && type.IsSealed);
+		IEnumerable<Type> ofProgram = ProgramRun.Assemblies.Where(Modules.IsOfProgram).SelectMany(MemberLookup.GetTypes).Where(type => type.IsAbstract && type.IsSealed);
 		foreach (Type type in ofProgram.Prepend(typeof(Enumerable))) {
 			if (!type.GetMember(name, MemberTypes.Method, MemberLookup.AllDeclared).Any(method => method.IsDefined(typeof(ExtensionAttribute), false)))
 				continue;

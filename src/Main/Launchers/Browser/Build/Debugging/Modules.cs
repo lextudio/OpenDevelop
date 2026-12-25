@@ -1,5 +1,4 @@
 using System.Reflection;
-using System.Runtime.Loader;
 using System.Text.Json.Nodes;
 
 namespace OpenDevelop.Launchers.Browser.Build.Debugging;
@@ -39,7 +38,7 @@ static class Modules
 			if (loaded.FirstOrDefault(module => module.File == file) is { } known)
 				return known.Assembly;
 			byte[]? woven = Weave(file);
-			Assembly assembly = woven == null ? AssemblyLoadContext.Default.LoadFromAssemblyPath(file) : LoadInPlaceOf(file, woven);
+			Assembly assembly = woven == null ? ProgramRun.LoadProgramFile(file) : ProgramRun.LoadInPlaceOf(file, woven);
 			AssemblyName name = assembly.GetName();
 			var description = new JsonObject {
 				["id"] = name.Name,
@@ -66,20 +65,6 @@ static class Modules
 		} catch (Exception e) {
 			DebugAdapter.SendMessage(isError: true, $"{Path.GetFileName(file)} runs without the debugger: {e.GetType().Name}: {e.Message}\n");
 			return null;
-		}
-	}
-
-	/// <summary>The program may ask for the path of its assembly, so it is loaded from there. The file is put back at once.</summary>
-	static Assembly LoadInPlaceOf(string file, byte[] woven)
-	{
-		byte[] original = File.ReadAllBytes(file);
-		DateTime time = File.GetLastWriteTimeUtc(file);
-		try {
-			File.WriteAllBytes(file, woven);
-			return AssemblyLoadContext.Default.LoadFromAssemblyPath(file);
-		} finally {
-			File.WriteAllBytes(file, original);
-			File.SetLastWriteTimeUtc(file, time);
 		}
 	}
 }

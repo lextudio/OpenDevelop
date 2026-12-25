@@ -67,7 +67,7 @@ static class MemberLookup
 			return keyword;
 		if (types.TryGetValue((name, near), out Type? known))
 			return known;
-		Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
+		Assembly[] assemblies = ProgramRun.Assemblies;
 		Type? found = GetPrefixes(near).SelectMany(prefix => GetFullNames(prefix, name))
 			.SelectMany(fullName => assemblies.Select(assembly => assembly.GetType(fullName, throwOnError: false)))
 			.FirstOrDefault(type => type != null);
@@ -100,7 +100,7 @@ static class MemberLookup
 		}
 	}
 
-	static bool IsNamespace(string name) => AppDomain.CurrentDomain.GetAssemblies().SelectMany(GetTypes)
+	static bool IsNamespace(string name) => ProgramRun.Assemblies.SelectMany(GetTypes)
 		.Any(type => type.Namespace is { } space && (space == name || space.StartsWith(name + ".")));
 
 	#endregion

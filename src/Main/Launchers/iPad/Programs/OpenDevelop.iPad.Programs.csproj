@@ -8,7 +8,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../Browser/Build/ProgramRun.cs;../../Browser/Build/Answers.cs;../../Browser/Build/Instructions.cs;../../Browser/Port/RunMessage.cs" />
+    <Compile Include="../../Browser/Build/ProgramRun.cs;../../Browser/Build/Answers.cs;../../Browser/Build/Instructions.cs;../../Browser/Build/Debugging/*.cs;../../Browser/Port/RunMessage.cs" />
     <!-- The IDE has this version too. -->
     <PackageVersion Include="Mono.Cecil" Version="0.11.6" />
     <PackageReference Include="Mono.Cecil" />

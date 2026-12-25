@@ -12,7 +12,24 @@ static partial class ProgramRun
 
 	static int ExitCode => Environment.ExitCode;
 
-	static Assembly LoadProgramFile(string file) => AssemblyLoadContext.Default.LoadFromAssemblyPath(file);
+	/// <summary>Those that the program can use.</summary>
+	public static Assembly[] Assemblies => AppDomain.CurrentDomain.GetAssemblies();
+
+	public static Assembly LoadProgramFile(string file) => AssemblyLoadContext.Default.LoadFromAssemblyPath(file);
+
+	/// <summary>The program may ask for the path of its assembly, so it is loaded from there. The file is put back at once.</summary>
+	public static Assembly LoadInPlaceOf(string file, byte[] woven)
+	{
+		byte[] original = File.ReadAllBytes(file);
+		DateTime time = File.GetLastWriteTimeUtc(file);
+		try {
+			File.WriteAllBytes(file, woven);
+			return AssemblyLoadContext.Default.LoadFromAssemblyPath(file);
+		} finally {
+			File.WriteAllBytes(file, original);
+			File.SetLastWriteTimeUtc(file, time);
+		}
+	}
 
 	static void SetHome(string home)
 	{
@@ -37,5 +54,8 @@ static partial class ProgramRun
 	static void LeaveProcess() => Thread.Sleep(Timeout.Infinite);
 
 	/// <summary>Nothing runs after the end.</summary>
-	static void CheckEnd() { }
+	public static void CheckEnd() { }
+
+	/// <summary>Whether this thread runs code of the program: no other one has frames of it.</summary>
+	public static bool IsOnStack => true;
 }

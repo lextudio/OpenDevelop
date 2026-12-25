@@ -20,7 +20,7 @@ public static class BuildHost
 
 	/// <summary>The folder and the environment are those of the process: one build has them, or one program that runs in it.</summary>
 	static readonly SemaphoreSlim turn = new(1);
-	static volatile string? runningProgram;
+	static volatile Func<string>? runningProgram;
 	static string sdk = "";
 	static Type? msbuild;
 
@@ -67,7 +67,7 @@ public static class BuildHost
 		try {
 			using var program = new WorkerProtocol(client);
 			if (!turn.Wait(0)) {
-				if (runningProgram is { } name)
+				if (runningProgram?.Invoke() is { } name)
 					program.Error.WriteLine($"Waits until '{name}' has ended.");
 				turn.Wait(program.Gone);
 			}
@@ -90,7 +90,8 @@ public static class BuildHost
 	}
 
 	/// <summary>Waits for the end of a build, and keeps the next one waiting until the result is disposed.</summary>
-	internal static ProgramTurn TakeTurn(string program, CancellationToken cancel)
+	/// <param name="program">Gives its name.</param>
+	internal static ProgramTurn TakeTurn(Func<string> program, CancellationToken cancel)
 	{
 		turn.Wait(cancel);
 		runningProgram = program;

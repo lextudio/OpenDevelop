@@ -134,7 +134,7 @@ static class DebugAdapter
 		["endColumn"] = statement.EndColumn,
 	};
 
-	/// <summary>Collects what the program prints: a message for each piece would keep the page busy.</summary>
+	/// <summary>Collects what the program prints: a message for each piece would keep the IDE busy.</summary>
 	sealed class ProgramOutput
 	{
 		const int LongestPiece = 1 << 16;
@@ -255,7 +255,7 @@ static class DebugAdapter
 			"evaluate" => StoppedProgram.Evaluate(arguments, stopped),
 			"setVariable" => StoppedProgram.SetVariable(arguments, stopped),
 			"exceptionInfo" => StoppedProgram.GetExceptionInfo(stopped),
-			_ => throw new EvaluationException($"The debugger of the browser does not support '{command}'."),
+			_ => throw new EvaluationException($"This debugger does not support '{command}'."),
 		};
 	}
 
