@@ -66,7 +66,8 @@ export function writeArchive(folder, archive) {
 	};
 	const pathOf = name => `${folder}/${name.replace(/^\.\//, '').replace(/\/$/, '')}`;
 	fs().mkdirTree(folder);
-	for (let header = 0; archive[header];) {
+	// A folder's path of more than 100 characters can be in the prefix alone.
+	for (let header = 0; archive[header] || archive[header + 345];) {
 		const prefix = readText(header + 345, 155), name = readText(header, 100);
 		const path = pathOf(prefix ? `${prefix}/${name}` : name);
 		const size = parseInt(readText(header + 124, 12), 8), type = readText(header + 156, 1);

@@ -5,7 +5,7 @@
 // Needs the site (build-site.ps1) with a Debug build of the IDE, and Chrome or Edge (BROWSER_PATH, if it is not in a usual place;
 // BROWSER_ARGUMENTS, more options for it, separated by spaces). SITE is another folder with the site.
 // Starts its own server and browser. The exit code is the number of failed tests; a failed one leaves a screenshot and the log.
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -110,6 +110,28 @@ const tests = {
 		await start();
 		await openProject();
 		await openProgram();
+	},
+
+	async 'unpacks folders with long paths, and what comes after them'() {
+		const folder = mkdtempSync(join(tmpdir(), 'opendevelop-archive-')), long = `${'a'.repeat(60)}/${'b'.repeat(60)}`;
+		try {
+			for (const name of [long, 'c']) {
+				mkdirSync(join(folder, 'files', name), { recursive: true });
+				writeFileSync(join(folder, 'files', name, 'text.txt'), name);
+			}
+			const quote = text => `'${text.replaceAll("'", "''")}'`;
+			execFileSync('pwsh', ['-NoProfile', '-NonInteractive', '-Command',
+				`$ErrorActionPreference = 'Stop'; . ${quote(join(here, '../archive.ps1'))}; New-Archive ${quote(join(folder, 'files'))} ${quote(join(folder, 'test.tar'))}`]);
+			await start();
+			await browser.evaluate(`(async () => {
+				const { writeArchive } = await import('/filesystem.js');
+				writeArchive('/tmp/unpacked', Uint8Array.from(atob('${readFileSync(join(folder, 'test.tar')).toString('base64')}'), c => c.charCodeAt(0)));
+			})()`);
+			for (const name of [long, 'c'])
+				expect(await readFile(`/tmp/unpacked/${name}/text.txt`), name);
+		} finally {
+			rmSync(folder, { recursive: true });
+		}
 	},
 
 	// The named actions of the other tests work without a drawn pixel.
