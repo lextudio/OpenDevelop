@@ -132,6 +132,9 @@
   <data name="AssemblyProjects.ShowIL" xml:space="preserve">
     <value>IL megjelenítése</value>
   </data>
+  <data name="AssemblyProjects.Compare" xml:space="preserve">
+    <value>Összehasonlítás ezzel...</value>
+  </data>
   <data name="AssemblyProjects.SaveProject" xml:space="preserve">
     <value>Mentés C#-projektként...</value>
   </data>

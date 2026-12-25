@@ -72,7 +72,8 @@ namespace ICSharpCode.ILSpy.ViewModels
 		public static void ShowTextView(this TabPageModel tabPage, Action<DecompilerTextView> action)
 		{
 #if OPOPENDEVELOP
-			if (HostedOutputView?.Invoke() is { } output)
+			// A frozen page is a document of its own (CompareViewModel).
+			if (!tabPage.FrozenContent && HostedOutputView?.Invoke() is { } output)
 			{
 				action(output);
 				return;

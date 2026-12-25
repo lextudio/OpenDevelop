@@ -36,7 +36,12 @@ namespace ICSharpCode.ILSpy
 			var left = ((AssemblyTreeNode)context.SelectedTreeNodes[0]).LoadedAssembly;
 			var right = ((AssemblyTreeNode)context.SelectedTreeNodes[1]).LoadedAssembly;
 
+#if OPOPENDEVELOP
+			// Not one of the tab pages: the next node that is selected would take its place.
+			var tabPage = App.ExportProvider.GetExportedValue<TabPageModel>();
+#else
 			var tabPage = dockWorkspace.AddTabPage();
+#endif
 			CompareViewModel.Show(tabPage, left, right, assemblyTreeModel);
 		}
 

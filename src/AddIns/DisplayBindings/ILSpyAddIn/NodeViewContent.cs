@@ -23,6 +23,15 @@ namespace ICSharpCode.ILSpyAddIn
 			TitleName = page.Title;
 		}
 
+		/// <summary>Opens a document that shows whatever the page shows, as ILSpy's own tab does.</summary>
+		public static void Follow(TabPageModel page)
+		{
+			var document = new NodeViewContent();
+			document.Show(page);
+			page.PropertyChanged += (_, _) => document.Show(page);
+			ICSharpCode.SharpDevelop.SD.Workbench.ShowView(document);
+		}
+
 		public override void Load() { }
 		public override void Save() { }
 	}

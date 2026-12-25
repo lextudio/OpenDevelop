@@ -78,7 +78,7 @@ confirmed when it is worked on.
 |---|---|---|---|
 | `889e0d055` | XML documentation and PDB beside a DLL inside a package | nothing; ILSpyX has the code | open: take |
 | `358ec20dd`, `f302b1fb3` | Open from NuGet feed | Package Management knows the feeds; it cannot open a package in the decompiler | open: adapt, shared with the new decompiler add-in |
-| `26a905aa6`, `12adc2f25`, `a576d20cf` | Compare two assemblies | our WPF `CompareView` is there, but excluded from the build | open: adapt, shared with the new decompiler add-in |
+| `26a905aa6`, `12adc2f25`, `a576d20cf` | Compare two assemblies | our WPF `CompareView`, the version of ILSpy 10; "Compare With..." of an open assembly asks for the other file and shows the result in a document | done; later changes of the Avalonia view: look at them with the next version |
 | `933d4070a`, `59735a679` | Highlight the uses of the symbol at the caret | done for source files, not for decompiled code | open: adapt in the IDE's editor |
 | `626673d67`, `749caad63`, `924f66c9d`, `06480c262`, `37b381b87` | Tooltip with signature and documentation, also for locals, `dynamic` and accessors | done for source files, not for decompiled code | open: adapt in the IDE's editor |
 | `4e748aa78`..`6fec1f20d`, `d53b1645e`, `800efc6e1` | Folds in decompiled code, tooltip of a closed fold, member folds together with its documentation | the editor can fold; the decompiler's folds are thrown away | open: adapt |

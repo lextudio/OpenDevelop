@@ -520,6 +520,11 @@ namespace ICSharpCode.ILSpy.ViewModels
 
 		internal static void Show(TabPageModel tabPage, LoadedAssembly left, LoadedAssembly right, AssemblyTreeModel assemblyTreeModel)
 		{
+#if OPOPENDEVELOP
+			// ILSpy's tab pages are never on screen: a document follows this one, from the progress to the result.
+			tabPage.FrozenContent = true;
+			ICSharpCode.ILSpyAddIn.NodeViewContent.Follow(tabPage);
+#endif
 			tabPage.ShowTextView(t => t.RunWithCancellation(token => Task.Run(DoCompare, token), $"Comparing {left.Text} - {right.Text}").Then(vm => {
 				tabPage.Title = $"Compare {left.Text} - {right.Text}";
 				tabPage.SupportsLanguageSwitching = false;

@@ -44,6 +44,13 @@ namespace OpenDevelop.AssemblyProjects
 			return JsonSerializer.Serialize(new { live = info.HeapSizeBytes - info.FragmentedBytes, heap = info.HeapSizeBytes, committed = info.TotalCommittedBytes });
 		}
 
+		[DevFlowAction("od.assembly-project.compare", Description = "Compare the public API of two assemblies, as the command in the menu of an open assembly does")]
+		public static async Task<string> CompareAsync(string path, string other)
+		{
+			await CompareAssembliesCommand.CompareAsync(path, other);
+			return JsonSerializer.Serialize(new { success = true });
+		}
+
 		[DevFlowAction("od.assembly-project.close", Description = "Close an assembly project by its name (such as \"Newtonsoft.Json 13.0.3\")")]
 		public static async Task<string> Close(string name)
 			=> JsonSerializer.Serialize(new { closed = OpenAssemblies.Items.FirstOrDefault(entry => entry.Project.Name == name) is { } entry && await OpenAssemblies.CloseAsync(entry) });

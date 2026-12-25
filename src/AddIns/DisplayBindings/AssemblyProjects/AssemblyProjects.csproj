@@ -101,7 +101,7 @@
         specific code with no OpenDevelop duplicate, no Application/MainWindow ownership. This is
         the large majority of the linked surface (Analyzers, AssemblyTree, AvalonEdit, Commands
         minus app-shell entries, Controls minus MainMenu/MainToolBar/CustomDialog, Languages,
-        Metadata, Options, Search, TextView, TreeNodes, Util, Views minus Compare/GAC/Update
+        Metadata, Options, Search, TextView, TreeNodes, Util, Views minus GAC/Update
         dialogs, root-level supporting files, Images enums).
 
       ILSpyLinkedTransitional = Category 3 candidates ("Reference only / do not link" per the
@@ -153,7 +153,6 @@
          CommandLineTools.cs are Category-3-transitional (see manifest note above). All four stay
          linked as one unit for now since the transitional files are load-bearing. -->
     <!-- Commands/ViewModels tied to app-shell dialogs we deliberately do not host yet. -->
-    <Compile Remove="..\ILSpyAddIn\ILSpy\Commands\CompareContextMenuEntry.cs" />
     <Compile Remove="..\ILSpyAddIn\ILSpy\Commands\ExitCommand.cs" />
     <Compile Remove="..\ILSpyAddIn\ILSpy\Commands\OpenFromGacCommand.cs" />
     <Compile Remove="..\ILSpyAddIn\ILSpy\Commands\Pdb2XmlCommand.cs" />
@@ -192,13 +191,10 @@
          duplicate-type errors (same source compiled into two assemblies). -->
     <Compile Remove="..\ILSpyAddIn\ILSpy\ViewModels\PaneModel.cs" />
     <Compile Remove="..\ILSpyAddIn\ILSpy\ViewModels\ToolPaneModel.cs" />
-    <Compile Remove="..\ILSpyAddIn\ILSpy\ViewModels\CompareViewModel.cs" />
 
     <!-- Views/ dialogs used by linked ViewModels/Commands (ManageAssemblyListsViewModel,
          DebugStepsPaneModel via ILAstLanguage.DebugSteps.Options, ManageAssemblyListsCommand).
-         CompareView is excluded along with its ViewModel/context-menu entry above; GAC/Update
-         views are excluded along with the commands that launch them. -->
-    <Compile Remove="..\ILSpyAddIn\ILSpy\Views\CompareView.xaml.cs" />
+         GAC/Update views are excluded along with the commands that launch them. -->
     <Compile Remove="..\ILSpyAddIn\ILSpy\Views\OpenFromGacDialog.xaml.cs" />
     <Compile Remove="..\ILSpyAddIn\ILSpy\Views\UpdatePanel.xaml.cs" />
 
@@ -271,13 +267,12 @@
 
          - Properties\AssemblyInfo.cs + WPFAssemblyInfo.cs would add a second set of assembly-level
            attributes on top of the generated ones (CS0579 "Duplicate 'AssemblyTitle' attribute").
-         - The five .xaml below are the views whose code-behind is Compile-Removed just above
+         - The four .xaml below are the views whose code-behind is Compile-Removed just above
            (app-shell UI OpenDevelop supplies itself); compiling the XAML alone cannot work.
          - Images\*.xaml are ILSpy's own icon dictionaries, never part of the linked set - this
            addin gets its icons from its own Icons\*.xaml (EmbeddedResource, LogicalName Icons.*). -->
     <Compile Remove="..\ILSpyAddIn\ILSpy\Properties\AssemblyInfo.cs" />
     <Compile Remove="..\ILSpyAddIn\ILSpy\Properties\WPFAssemblyInfo.cs" />
-    <Page Remove="..\ILSpyAddIn\ILSpy\Views\CompareView.xaml" />
     <Page Remove="..\ILSpyAddIn\ILSpy\Views\OpenFromGacDialog.xaml" />
     <Page Remove="..\ILSpyAddIn\ILSpy\Views\UpdatePanel.xaml" />
     <Page Remove="..\ILSpyAddIn\ILSpy\Controls\MainMenu.xaml" />

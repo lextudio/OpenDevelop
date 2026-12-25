@@ -4,6 +4,7 @@ using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 using System.Resources;
+using System.Text.Json;
 
 using Xunit;
 
@@ -54,6 +55,85 @@ public sealed class DecompilerContentTests(OpenDevelopAppFixture app)
                 await app.InvokeAsync("od.assembly-project.close", name);
             Directory.Delete(folder, recursive: true);
         }
+    }
+
+    [Fact]
+    public async Task TwoAssemblies_AreCompared()
+    {
+        var folder = Directory.CreateTempSubdirectory("od-content-").FullName;
+        string? name = null;
+        try
+        {
+            var left = WriteAssembly(folder, "OdCompareLeft", module =>
+            {
+                AddType(module, "Same", "Stays");
+                AddType(module, "Changed", "Stays", "OnlyLeft");
+                AddType(module, "Removed", "Gone");
+            });
+            var right = WriteAssembly(folder, "OdCompareRight", module =>
+            {
+                AddType(module, "Same", "Stays");
+                AddType(module, "Changed", "Stays", "OnlyRight");
+                AddType(module, "Added", "New");
+            });
+            name = await OpenAsync(left);
+            var menu = (await app.InvokeAsync("od.project-browser.context-menu", "ReadOnlyProject", name)).ToString();
+            Assert.Contains("Compare With...", menu);
+
+            await app.InvokeAsync("od.assembly-project.compare", left, right);
+            Assert.Matches(@"OdCompareLeft, .* -> OdCompareRight, ", await RowsAsync("OdCompareLeft"));
+
+            // The buttons are: swap, expand all, copy.
+            await TapAsync("Button", 1);
+            var rows = await RowsAsync("OnlyRight");
+            Assert.All(["Changed", "Removed", "Added", "OnlyLeft"], text => Assert.Contains(text, rows));
+            Assert.DoesNotContain("Stays", rows);
+            Assert.DoesNotContain("Same", rows);
+
+            await TapAsync("Button", 0);
+            Assert.Matches("OdCompareRight, .* -> OdCompareLeft, ", await RowsAsync("-> OdCompareLeft"));
+        }
+        finally
+        {
+            if (name != null)
+                await app.InvokeAsync("od.assembly-project.close", name);
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    /// <summary>The texts in the comparison, a line each, once <paramref name="expected"/> is among them.</summary>
+    async Task<string> RowsAsync(string expected)
+    {
+        var rows = "";
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+        {
+            rows = string.Join("\n", (await ComparisonAsync()).Select(e => e.TryGetProperty("text", out var text) ? text.ToString() : "").Where(t => t.Length > 0));
+            return rows.Contains(expected);
+        }, TimeSpan.FromSeconds(30)), $"No {expected} in: {rows}");
+        return rows;
+    }
+
+    async Task TapAsync(string type, int index)
+        => await app.TapAsync((await ComparisonAsync()).Where(e => e.GetProperty("type").GetString() == type).ElementAt(index).GetProperty("id").GetString()!);
+
+    async Task<JsonElement[]> ComparisonAsync()
+    {
+        return [.. Below((await app.GetUITreeAsync()).GetProperty("elements")).Where(e => e.TryGetProperty("type", out var type) && type.GetString() == "CompareView").Take(1).SelectMany(Below)];
+
+        static IEnumerable<JsonElement> Below(JsonElement element) => element.ValueKind switch
+        {
+            JsonValueKind.Array => element.EnumerateArray().SelectMany(Below),
+            JsonValueKind.Object => (element.TryGetProperty("children", out var children) ? Below(children) : []).Prepend(element),
+            _ => [],
+        };
+    }
+
+    static void AddType(ModuleBuilder module, string name, params string[] fields)
+    {
+        var type = module.DefineType("Sample." + name, TypeAttributes.Public);
+        foreach (var field in fields)
+            type.DefineField(field, typeof(int), FieldAttributes.Public);
+        type.CreateType();
     }
 
     /// <summary>Opens an assembly in the Projects pad and expands it there; returns the name of its project.</summary>
