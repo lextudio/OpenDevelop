@@ -38,6 +38,7 @@ sealed class FakeLanguageService : ILanguageService, ILanguageServiceDocumentLif
 	public IReadOnlyList<DocumentOutlineNode> Outline { get; set; } = Array.Empty<DocumentOutlineNode>();
 	public SymbolReferencesResult? References { get; set; }
 	public SymbolHierarchyResult? DerivedSymbols { get; set; }
+	public Task<SymbolKindInfo?>? SymbolKind { get; set; }
 	public int UpsertDocumentCallCount { get; private set; }
 	public DocumentId? RefreshedDocument { get; private set; }
 
@@ -70,7 +71,7 @@ sealed class FakeLanguageService : ILanguageService, ILanguageServiceDocumentLif
 	public Task<IReadOnlyDictionary<string, IReadOnlyList<TextEdit>>> ApplyCodeActionAsync(DocumentId documentId, string actionId, CancellationToken cancellationToken) => throw new NotSupportedException();
 	public Task<ExtractInterfaceInfo?> GetExtractInterfaceInfoAsync(DocumentId documentId, int offset, CancellationToken cancellationToken) => throw new NotSupportedException();
 	public Task<ExtractInterfaceResult?> ExtractInterfaceAsync(DocumentId documentId, int offset, string interfaceName, IReadOnlyList<string> memberIds, bool addInterfaceToClass, bool includeComments, CancellationToken cancellationToken) => throw new NotSupportedException();
-	public Task<SymbolKindInfo?> GetSymbolKindAsync(DocumentId documentId, int offset, CancellationToken cancellationToken) => throw new NotSupportedException();
+	public Task<SymbolKindInfo?> GetSymbolKindAsync(DocumentId documentId, int offset, CancellationToken cancellationToken) => SymbolKind ?? throw new NotSupportedException();
 	public Task<IReadOnlyList<SemanticToken>> GetSemanticTokensAsync(DocumentId documentId, CancellationToken cancellationToken) => throw new NotSupportedException();
 	public Task<SymbolHierarchyResult?> GetBaseSymbolsAsync(DocumentId documentId, int offset, CancellationToken cancellationToken) => throw new NotSupportedException();
 	public Task<string?> GetHelpKeywordAsync(DocumentId documentId, int offset, CancellationToken cancellationToken) => throw new NotSupportedException();

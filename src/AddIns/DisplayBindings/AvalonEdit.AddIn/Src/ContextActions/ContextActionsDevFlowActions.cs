@@ -29,7 +29,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 	public static class ContextActionsDevFlowActions
 	{
 		[DevFlowAction("od.editor.context-menu", Description = "Build the editor's real right-click menu (the AddIn-tree path CodeEditor.TextAreaContextMenuOpening shows, with the ITextEditor adapter as owner) for an open file with the caret at line/column, and list its item headers. With invoke set, also clicks the first item whose header (access keys removed) equals it - the same path a user's click takes - and reports whether it was found. The popup itself is a separate window, so it is built but not shown.")]
-		public static string ContextMenu(string path, int line, int column, string invoke = "", int selectLength = 0)
+		public static async Task<string> ContextMenu(string path, int line, int column, string invoke = "", int selectLength = 0)
 		{
 			try {
 				var viewContent = SD.FileService.GetOpenFile(FileName.Create(path)) ?? SD.FileService.OpenFile(FileName.Create(path));
@@ -43,6 +43,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 					if (selectLength > 0)
 						editor.Select(editor.Caret.Offset, selectLength);
 				}
+				await ICSharpCode.SharpDevelop.Internal.ConditionEvaluators.SymbolTypeAtCaretConditionEvaluator.PrepareAsync(editor, CodeEditor.ContextMenuDelay);
 				// Same calls as MenuService.ShowContextMenu, minus IsOpen = true (the popup is a separate window).
 				var menu = new System.Windows.Controls.ContextMenu();
 				menu.ItemsSource = ICSharpCode.Core.Presentation.MenuService.CreateMenuItems(menu, editor, "/SharpDevelop/ViewContent/AvalonEdit/ContextMenu", "ContextMenu");

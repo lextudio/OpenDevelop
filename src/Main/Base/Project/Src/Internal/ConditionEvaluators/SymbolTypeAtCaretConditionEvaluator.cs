@@ -79,22 +79,41 @@ namespace ICSharpCode.SharpDevelop.Internal.ConditionEvaluators
 		static SymbolKindInfo GetSymbolKindAtCaret(object parameter)
 		{
 			var editor = parameter as ITextEditor ?? SD.GetActiveViewContentService<ITextEditor>();
+			// Not computed yet: answer "no symbol" now and compute it off the UI thread for next
+			// time. See the field comment for why this must never block here.
+			var kind = ComputeSymbolKindAsync(editor);
+			return kind.IsCompletedSuccessfully ? kind.Result : null;
+		}
+
+		/// <summary>
+		/// Computes the kind of symbol at the editor's caret, for a menu that is about to be built there: the conditions cannot wait themselves, and
+		/// without it the first menu at a place lacks the commands for types and members. It does not wait longer than <paramref name="limit"/>.
+		/// </summary>
+		public static Task PrepareAsync(ITextEditor editor, TimeSpan limit)
+		{
+			var kind = ComputeSymbolKindAsync(editor);
+			return kind.IsCompleted ? Task.CompletedTask : Task.WhenAny(kind, Task.Delay(limit));
+		}
+
+		/// <summary>Completed when the kind is known already; never fails.</summary>
+		static Task<SymbolKindInfo> ComputeSymbolKindAsync(ITextEditor editor)
+		{
 			if (editor?.Document == null || editor.FileName == null) // An editor that is closing has no document.
-				return null;
+				return noSymbol;
 
 			var registry = SD.GetService<LanguageServiceRegistry>();
 			if (registry == null || !registry.TryGetService(editor.FileName, out var service))
-				return null;
+				return noSymbol;
 
 			var key = new CaretSymbolKey(editor.FileName.ToString(), editor.Caret.Offset, editor.Document.Version?.ToString());
 			lock (symbolKindCacheLock) {
 				if (symbolKindCache.TryGetValue(key, out var cached))
 					return cached;
+				// Kept while it runs too: a context menu asks several conditions about the same caret.
+				if (symbolKindCache.Count >= SymbolKindCacheCapacity)
+					symbolKindCache.Clear();
+				return symbolKindCache[key] = QuerySymbolKindAsync(service, key, editor.Document.Text);
 			}
-			// Not computed yet: answer "no symbol" now and compute it off the UI thread for next
-			// time. See the field comment for why this must never block here.
-			BeginComputeSymbolKind(service, key, editor.Document.Text);
-			return null;
 		}
 
 		/// <summary>
@@ -137,34 +156,21 @@ namespace ICSharpCode.SharpDevelop.Internal.ConditionEvaluators
 		}
 
 		static readonly object symbolKindCacheLock = new object();
-		static readonly Dictionary<CaretSymbolKey, SymbolKindInfo> symbolKindCache = new Dictionary<CaretSymbolKey, SymbolKindInfo>();
-		static readonly HashSet<CaretSymbolKey> symbolKindInFlight = new HashSet<CaretSymbolKey>();
+		static readonly Dictionary<CaretSymbolKey, Task<SymbolKindInfo>> symbolKindCache = new Dictionary<CaretSymbolKey, Task<SymbolKindInfo>>();
+		static readonly Task<SymbolKindInfo> noSymbol = Task.FromResult<SymbolKindInfo>(null);
 		const int SymbolKindCacheCapacity = 64;
 
-		static void BeginComputeSymbolKind(LanguageServices.ILanguageService service, CaretSymbolKey key, string documentText)
-		{
-			lock (symbolKindCacheLock) {
-				// One request per key: a context menu asks several conditions about the same caret.
-				if (!symbolKindInFlight.Add(key))
-					return;
-			}
-			Task.Run(async () => {
-				SymbolKindInfo kind = null;
+		static Task<SymbolKindInfo> QuerySymbolKindAsync(LanguageServices.ILanguageService service, CaretSymbolKey key, string documentText)
+			=> Task.Run(async () => {
 				try {
 					var id = new DocumentId(key.FileName);
 					await service.UpsertDocumentAsync(id, documentText, CancellationToken.None).ConfigureAwait(false);
-					kind = await service.GetSymbolKindAsync(id, key.Offset, CancellationToken.None).ConfigureAwait(false);
+					return await service.GetSymbolKindAsync(id, key.Offset, CancellationToken.None).ConfigureAwait(false);
 				} catch (Exception ex) {
 					LoggingService.Debug("SymbolTypeAtCaret: background symbol-kind query failed. " + ex.Message);
-				}
-				lock (symbolKindCacheLock) {
-					symbolKindInFlight.Remove(key);
-					if (symbolKindCache.Count >= SymbolKindCacheCapacity)
-						symbolKindCache.Clear();
-					symbolKindCache[key] = kind;
+					return null;
 				}
 			});
-		}
 
 		/// <summary>
 		/// The kind of symbol <paramref name="parameter"/> (a context menu's owner) names, or the symbol at the active

@@ -23,7 +23,8 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 			Icon = "Icons.16x16.Interface",
 			Order = 20,
 			InsertAfter = typeof(FindDerivedClassesOrOverrides).FullName,
-			Shortcut = new CommandShortcut(ModifierKey.Control, "F6"),
+			// macOS keeps Ctrl+F6 for itself.
+			Shortcuts = [new CommandShortcut(ModifierKey.Shift, "F6"), new CommandShortcut(ModifierKey.Control, "F6")],
 		};
 
 		// The language service is queried without blocking the UI thread (roslyn-host-process.md §5.1); the popup

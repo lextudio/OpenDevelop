@@ -44,6 +44,7 @@ using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Editor.Bookmarks;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Editor.CodeCompletion;
+using ICSharpCode.SharpDevelop.Internal.ConditionEvaluators;
 using ICSharpCode.SharpDevelop.LanguageServices;
 using LeXtudio.OpenDevelop.VSEditor;
 using Microsoft.VisualStudio.Text;
@@ -499,10 +500,19 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			}
 		}
 
-		void TextAreaContextMenuOpening(object sender, ContextMenuEventArgs e)
+		/// <summary>How long the context menu waits for the kind of symbol at the caret, which decides on some of its items.</summary>
+		internal static readonly TimeSpan ContextMenuDelay = TimeSpan.FromSeconds(1);
+
+		async void TextAreaContextMenuOpening(object sender, ContextMenuEventArgs e)
 		{
 			ITextEditor adapter = GetAdapterFromSender(sender);
-			MenuService.ShowContextMenu(sender as UIElement, adapter, contextMenuPath);
+			try {
+				await SymbolTypeAtCaretConditionEvaluator.PrepareAsync(adapter, ContextMenuDelay);
+				if (adapter.Document != null) // closed meanwhile
+					MenuService.ShowContextMenu(sender as UIElement, adapter, contextMenuPath);
+			} catch (Exception ex) {
+				MessageService.ShowException(ex);
+			}
 		}
 		
 		void TextAreaMouseRightButtonDown(object sender, MouseButtonEventArgs e)
