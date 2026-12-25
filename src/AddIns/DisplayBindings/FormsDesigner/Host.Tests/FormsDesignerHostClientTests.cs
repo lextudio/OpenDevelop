@@ -2550,7 +2550,7 @@ public sealed class FormsDesignerHostClientTests
 		Assert.True(opened.Render.Width > 0 && opened.Render.Height > 0);
 		Assert.True(!String.IsNullOrEmpty(opened.Render.PngBase64) || !String.IsNullOrEmpty(opened.Render.Data));
 		var png = String.IsNullOrEmpty(opened.Render.PngBase64)
-			? Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M/wHwAF/gL+bpWnAAAAAElFTkSuQmCC")
+			? Convert.FromBase64String(RedPixelPng)
 			: Convert.FromBase64String(opened.Render.PngBase64);
 		if (!String.IsNullOrEmpty(opened.Render.PngBase64)) {
 			Assert.True(png.AsSpan().StartsWith(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }));
