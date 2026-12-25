@@ -151,12 +151,17 @@ verify_extensibility_host() {
   done
 }
 
-# verify_ilspy <path to the packaged OpenDevelop.dll>
-verify_ilspy() {
-  echo '==> Checking the hosted ILSpy add-in...'
-  invoke od.ilspy.open-assembly "$1" | jq -e '.opened == true' >/dev/null || fail 'ILSpy could not open the packaged assembly'
-  invoke od.ilspy.status | jq -e '([.loadedAssemblies[]] | index("OpenDevelop")) != null and (.panes | length >= 3)' >/dev/null \
-    || fail 'ILSpy panes or decompiler dependencies are unavailable'
+# verify_decompiler <path to the packaged OpenDevelop.dll>
+verify_decompiler() {
+  echo '==> Checking the decompiler...'
+  local decompiler_status=''
+  invoke od.assembly-project.open "$1" >/dev/null || fail 'the decompiler could not open the packaged assembly'
+  for _ in $(seq 1 90); do
+    decompiler_status=$(invoke od.assembly-project.status)
+    jq -e 'any(.assemblies[]; (.name | startswith("OpenDevelop")) and .completed and .loaded and .done > 0)' <<<"$decompiler_status" >/dev/null && return
+    sleep 2
+  done
+  fail "the packaged assembly was not decompiled: $decompiler_status"
 }
 
 verify_wpf_designer() {

@@ -117,6 +117,15 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="AssemblyProjects.Assemblies" xml:space="preserve">
+    <value>Ansambluri .NET</value>
+  </data>
+  <data name="AssemblyProjects.AssembliesAndPackages" xml:space="preserve">
+    <value>Ansambluri .NET și pachete NuGet</value>
+  </data>
+  <data name="AssemblyProjects.Packages" xml:space="preserve">
+    <value>Pachete NuGet</value>
+  </data>
   <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
     <value>Ansambluri de deschis:</value>
   </data>
@@ -7095,73 +7104,6 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="ICSharpCode.XmlEditor.XslOutputView.Title" xml:space="preserve">
     <value>Ieșire XSLT</value>
   </data>
-  <data name="ILSpyAddIn.ILSpyDoesNotExist" xml:space="preserve">
-    <value>ILSpy nu a fost găsit la locația specificată, sau SharpDevelop nu are drepturi suficiente pentru a-l accesa.</value>
-  </data>
-  <data name="ILSpyAddIn.ILSpyPathNotSet" xml:space="preserve">
-    <value>Calea către ILSpy nu a fost încă setată.</value>
-  </data>
-  <data name="ILSpyAddIn.OpenILSpyCommand" xml:space="preserve">
-    <value>Deschide ILSpy</value>
-  </data>
-  <data name="ILSpyAddIn.SetILSpyPathDialog.ILSpyInfo" xml:space="preserve">
-    <value>Această funcție necesită ILSpy. Dacă nu îl aveți încă, îl puteți descărca gratuit de aici:</value>
-  </data>
-  <data name="ILSpyAddIn.SetILSpyPathDialog.PathToILSpyExe" xml:space="preserve">
-    <value>Calea completă către ILSpy.exe</value>
-  </data>
-  <data name="ILSpyAddIn.SetILSpyPathDialogTitle" xml:space="preserve">
-    <value>Setează calea către ILSpy</value>
-  </data>
-  <data name="ILSpy.Toolbar.Back" xml:space="preserve">
-    <value>Înapoi</value>
-  </data>
-  <data name="ILSpy.Toolbar.OpenAssembly" xml:space="preserve">
-    <value>Deschide ansamblu...</value>
-  </data>
-  <data name="ILSpy.ModuleTab" xml:space="preserve">
-    <value>Modul</value>
-  </data>
-  <data name="ILSpy.SelectionTab" xml:space="preserve"><value>Selecție</value></data>
-  <data name="ILSpy.LayoutName" xml:space="preserve">
-    <value>Aspect ILSpy</value>
-  </data>
-  <data name="ILSpy.Toolbar.Forward" xml:space="preserve">
-    <value>Înainte</value>
-  </data>
-  <data name="ILSpy.Toolbar.ReloadAssemblies" xml:space="preserve">
-    <value>Reîncarcă toate ansamblurile</value>
-  </data>
-  <data name="ILSpy.Toolbar.SortAssemblies" xml:space="preserve">
-    <value>Sortează lista de ansambluri după nume</value>
-  </data>
-  <data name="ILSpy.Toolbar.CollapseTreeNodes" xml:space="preserve">
-    <value>Restrânge nodurile arborelui</value>
-  </data>
-  <data name="ILSpy.Toolbar.SearchAssemblies" xml:space="preserve">
-    <value>Caută ansambluri</value>
-  </data>
-  <data name="ILSpy.Toolbar.ShowPublicOnly" xml:space="preserve">
-    <value>Afișează tipurile și membrii publici</value>
-  </data>
-  <data name="ILSpy.Toolbar.ShowPublicAndInternal" xml:space="preserve">
-    <value>Afișează tipurile și membrii publici și interni</value>
-  </data>
-  <data name="ILSpy.Toolbar.ShowAll" xml:space="preserve">
-    <value>Afișează toate tipurile și membrii</value>
-  </data>
-  <data name="ILSpy.Toolbar.SelectAssemblyList" xml:space="preserve">
-    <value>Selectează lista de ansambluri</value>
-  </data>
-  <data name="ILSpy.Toolbar.ManageAssemblyLists" xml:space="preserve">
-    <value>Gestionează listele de ansambluri</value>
-  </data>
-  <data name="ILSpy.Toolbar.SelectLanguage" xml:space="preserve">
-    <value>Selectează limba</value>
-  </data>
-  <data name="ILSpy.Toolbar.SelectLanguageVersion" xml:space="preserve">
-    <value>Selectează versiunea limbii</value>
-  </data>
   <data name="MainWindow.CannotCloseWithBuildInProgressMessage" xml:space="preserve">
     <value>Compilarea trebuie să se termine înainte ca SharpDevelop să poată fi închis.</value>
   </data>
@@ -10752,29 +10694,8 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
   <data name="WpfWorkbench.AdminToolTip" xml:space="preserve">
     <value>OpenDevelop rulează ca administrator.</value>
   </data>
-  <data name="ILSpy.OpenFromProcess.Title" xml:space="preserve">
-    <value>Deschide din proces în execuție</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.Process" xml:space="preserve">
-    <value>Proces</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.Runtime" xml:space="preserve">
-    <value>Runtime</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.Architecture" xml:space="preserve">
-    <value>Arhitectură</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.EntryAssembly" xml:space="preserve">
-    <value>Ansamblu de intrare</value>
-  </data>
   <data name="Global.Location" xml:space="preserve">
     <value>Locaţie</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.AddSelected" xml:space="preserve">
-    <value>Adaugă selecția</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.AddEntryAssembly" xml:space="preserve">
-    <value>Adaugă ansamblul de intrare</value>
   </data>
   <data name="AdvancedService.DataType" xml:space="preserve">
     <value>Tip de date</value>
@@ -10838,18 +10759,6 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
   </data>
   <data name="Profiler.Timeline.Graph" xml:space="preserve">
     <value>Grafic</value>
-  </data>
-  <data name="ILSpy.Compare.Swap" xml:space="preserve">
-    <value>Inversează stânga și dreapta</value>
-  </data>
-  <data name="ILSpy.Compare.ShowIdentical" xml:space="preserve">
-    <value>Afișează intrările identice</value>
-  </data>
-  <data name="ILSpy.Compare.ExpandAll" xml:space="preserve">
-    <value>Expandare totală</value>
-  </data>
-  <data name="ILSpy.Compare.CopyJson" xml:space="preserve">
-    <value>Copiază în clipboard ca JSON</value>
   </data>
   <data name="WpfDesign.ChooseImage.Title" xml:space="preserve">
     <value>Alegeți imaginea</value>

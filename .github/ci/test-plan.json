@@ -573,7 +573,7 @@
       "buildArgs": [
         "-p:BuildIntegrationFixtures=false"
       ],
-      "note": "Regression gates behind the fast-mode work: an idle window and an idle IDE after an ILSpy search stay under a share of one core, and a second build of an unchanged solution skips every project (changed, added and referenced-project changes are rebuilt). The idle thresholds are CPU ratios, not wall-clock times, but a loaded shared runner can still move them, so this stays observe until it has been green on each platform. Had no CI entry."
+      "note": "Regression gates behind the fast-mode work: an idle window stays under a share of one core, and a second build of an unchanged solution skips every project (changed, added and referenced-project changes are rebuilt). The idle thresholds are CPU ratios, not wall-clock times, but a loaded shared runner can still move them, so this stays observe until it has been green on each platform. Had no CI entry."
     },
     {
       "id": "sdk-selected-at-startup-tests",

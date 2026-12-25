@@ -21,16 +21,16 @@ namespace OpenDevelop.AssemblyProjects
 	public sealed class AssemblyProjectsExtension : Extension
 	{
 		public override ExtensionConfiguration ExtensionConfiguration => new() {
-			Metadata = new ExtensionMetadata("OpenDevelop.AssemblyProjects", new Version(1, 0), "LeXtudio Inc.", "Assemblies as projects",
-				"Opens a .NET assembly as a read-only project with one C# file per type (experimental)."),
+			Metadata = new ExtensionMetadata("OpenDevelop.AssemblyProjects", new Version(1, 0), "LeXtudio Inc.", "Decompiler",
+				"Opens a .NET assembly as a read-only project with one C# file per type."),
 			RequiresInProcessHosting = true,
 		};
 
 		[Contribution]
-		public static FileType Assemblies { get; } = new("OpenDevelop.Assemblies", ".NET assemblies", ".dll", ".exe", ".winmd");
+		public static FileType Assemblies { get; } = new("OpenDevelop.Assemblies", "${res:AssemblyProjects.Assemblies}", ".dll", ".exe", ".winmd");
 
 		[Contribution]
-		public static FileType Packages { get; } = new("OpenDevelop.NuGetPackages", "NuGet packages", NuGetPackage.Extension);
+		public static FileType Packages { get; } = new("OpenDevelop.NuGetPackages", "${res:AssemblyProjects.Packages}", NuGetPackage.Extension);
 
 		/// <summary>Code of a stack frame, and Go To Definition of a symbol, when there is no source.</summary>
 		[Contribution]

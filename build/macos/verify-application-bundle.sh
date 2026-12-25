@@ -137,7 +137,7 @@ app_pid=$(pgrep -nf "${app_path}/Contents/MacOS/OpenDevelop.*-devflow:$port" || 
 verify_solution_build
 verify_roslyn
 verify_terminal
-verify_ilspy "$app_path/Contents/MacOS/OpenDevelop.dll"
+verify_decompiler "$app_path/Contents/MacOS/OpenDevelop.dll"
 verify_extensibility_host "$app_path/Contents/MacOS"
 verify_wpf_designer
 

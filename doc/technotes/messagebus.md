@@ -1,6 +1,6 @@
 # When to use `MessageBus<T>`
 
-`ICSharpCode.ILSpy.Util.MessageBus` / `MessageBus<T>` (`src/AddIns/DisplayBindings/ILSpyAddIn/ILSpy/Util/MessageBus.cs`)
+`ICSharpCode.ILSpy.Util.MessageBus` / `MessageBus<T>` (`src/Main/Core/Project/Src/MessageBus/MessageBus.cs`)
 is a minimal, per-type static publish/subscribe bus:
 
 ```csharp
@@ -16,14 +16,11 @@ One static event per closed generic type `T`. A sender calls `MessageBus.Send(th
 FooEventArgs(...))`; anyone who cares does `MessageBus<FooEventArgs>.Subscribers += Handler;`.
 Sender and subscriber never reference each other - they only both reference the message type.
 
-It is source-linked into `ICSharpCode.Core` (see that project's `<Compile Include ... Link>` and
-`ICSharpCode.Core.csproj`'s comment) so the primitive is reachable from the shell
-(`SharpDevelop.csproj`) as well as every AddIn, without either side referencing the other. The
-ILSpy-*specific* message payloads (`SettingsChangedEventArgs`, `ActiveTabPageChangedEventArgs`,
-...) stay in `MessageBusMessages.cs`, in ILSpyAddIn's own tree - they reference ILSpy-only types
-(`TabPageModel`, `SessionSettings`, `ViewState`) and have no reason to live in the shell. Follow
-that split for any new message type: put the type as close as possible to whatever domain it
+It came with ILSpy and is in `ICSharpCode.Core`, so the primitive is reachable from the shell
+(`SharpDevelop.csproj`) as well as every AddIn, without either side referencing the other. For any new message type: put the type as close as possible to whatever domain it
 describes, not next to the bus itself.
+
+The examples below from ILSpy are of the add-in that was deleted on 2026-12-24 (its last state: `af5859ac12`).
 
 This note exists because it is easy to reach for `MessageBus<T>` out of habit once it is visible in
 a file, in places where a plain C# event, an interface, or a direct method call would be simpler,

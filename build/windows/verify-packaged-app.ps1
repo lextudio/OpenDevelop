@@ -2,7 +2,7 @@
 #
 # Verifies the *packaged* Windows payload the way a user drives it, not the development tree:
 # start the released launcher, then run the same journeys as the macOS and Linux checks (solution and build, Roslyn child
-# host, terminal, ILSpy, XAML language server, WPF designer, debugger breakpoint; see build/verify-packaged-common.sh,
+# host, terminal, decompiler, XAML language server, WPF designer, debugger breakpoint; see build/verify-packaged-common.sh,
 # whose DevFlow actions and assertions this mirrors), then the journeys that the payload's per-RID assets exist for.
 #
 # The bitness journeys are the reason the payload keeps add-in `runtimes/<rid>` trees at all. Each
@@ -162,8 +162,8 @@ try {
     if (-not (Invoke-DevFlow 'od.terminal.split-vertical').success) { Fail 'the vertical terminal split failed' }
     if (@((Invoke-DevFlow 'od.terminal.list').sessions).Count -lt 3) { Fail 'the terminal splits did not create three sessions' }
 
-    Write-Host '==> Checking the hosted ILSpy add-in...'
-    if (-not (Invoke-DevFlow 'od.ilspy.open-assembly' @((Join-Path $payload 'OpenDevelop.dll'))).opened) { Fail 'ILSpy could not open the packaged assembly' }
+    Write-Host '==> Checking the decompiler...'
+    Invoke-DevFlow 'od.assembly-project.open' @((Join-Path $payload 'OpenDevelop.dll')) | Out-Null
 
     # OpenDevelop.Extensibility extensions run out of process by default, in the add-in host SharpDevelop.csproj publishes
     # to ExtensibilityHost/ (mirrors verify_extensibility_host in build/verify-packaged-common.sh).
@@ -171,8 +171,9 @@ try {
     foreach ($file in @('OpenDevelop.Extensibility.AddInHost.dll', 'OpenDevelop.Extensibility.AddInHost.runtimeconfig.json', 'OpenDevelop.Extensibility.AddInHost.deps.json', 'OpenDevelop.Extensibility.Remoting.dll', 'OpenDevelop.Extensibility.dll', 'StreamJsonRpc.dll')) {
         if (-not (Test-Path -LiteralPath (Join-Path $payload "ExtensibilityHost/$file"))) { Fail "the add-in host is missing $file (expected in ExtensibilityHost/)" }
     }
-    $ilspy = Invoke-DevFlow 'od.ilspy.status'
-    if (@($ilspy.loadedAssemblies) -notcontains 'OpenDevelop' -or @($ilspy.panes).Count -lt 3) { Fail "ILSpy panes or decompiler dependencies are unavailable: $($ilspy | ConvertTo-Json -Compress)" }
+    $isDecompiled = { param($r) @($r.assemblies | Where-Object { $_.name -like 'OpenDevelop*' -and $_.completed -and $_.loaded -and $_.done -gt 0 }).Count -gt 0 }
+    $decompiler = Wait-DevFlow 'od.assembly-project.status' @() $isDecompiled -Attempts 90 -DelaySeconds 2
+    if (-not (& $isDecompiled $decompiler)) { Fail "the packaged assembly was not decompiled: $($decompiler | ConvertTo-Json -Compress -Depth 5)" }
 
     Write-Host '==> Checking the packaged WPF designer child host...'
     $wpfSolution = Join-Path $repoRoot 'tests/fixtures/WpfHotReloadFixture/WpfHotReloadFixture.slnx'

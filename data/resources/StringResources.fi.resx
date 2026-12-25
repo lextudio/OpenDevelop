@@ -117,6 +117,15 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="AssemblyProjects.Assemblies" xml:space="preserve">
+    <value>.NET-kokoonpanot</value>
+  </data>
+  <data name="AssemblyProjects.AssembliesAndPackages" xml:space="preserve">
+    <value>.NET-kokoonpanot ja NuGet-paketit</value>
+  </data>
+  <data name="AssemblyProjects.Packages" xml:space="preserve">
+    <value>NuGet-paketit</value>
+  </data>
   <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
     <value>Avattavat kokoonpanot:</value>
   </data>
@@ -3438,12 +3447,6 @@ Siirry Asetukset-&gt; UI-Kieli ja vaihda kieli ympäristöä</value>
   </data>
   <data name="ICSharpCode.XmlEditor.XPathQueryPad.ResultsTab" xml:space="preserve">
     <value>Tulokset</value>
-  </data>
-  <data name="ILSpyAddIn.OpenILSpyCommand" xml:space="preserve">
-    <value>Avaa ILSpy</value>
-  </data>
-  <data name="ILSpyAddIn.SetILSpyPathDialog.ILSpyInfo" xml:space="preserve">
-    <value>Tämä ominaisuus vaatii ILSpy, voit ladata sen ilmaiseksi täältä:</value>
   </data>
   <data name="Internal.ExternalTool.CantLoadToolConfigWarining" xml:space="preserve">
     <value>Ei voi ladata ulkoisten työkalujen asetustiedostoa</value>
@@ -7674,67 +7677,6 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="ICSharpCode.XmlEditor.XslOutputView.Title" xml:space="preserve">
     <value>XSLT-tuloste</value>
   </data>
-  <data name="ILSpyAddIn.ILSpyDoesNotExist" xml:space="preserve">
-    <value>ILSpytä ei löytynyt määritetystä sijainnista, tai SharpDevelopilla ei ole riittäviä oikeuksia sen käyttämiseen.</value>
-  </data>
-  <data name="ILSpyAddIn.ILSpyPathNotSet" xml:space="preserve">
-    <value>ILSpyn polkua ei ole vielä määritetty.</value>
-  </data>
-  <data name="ILSpyAddIn.SetILSpyPathDialog.PathToILSpyExe" xml:space="preserve">
-    <value>ILSpy.exen koko polku</value>
-  </data>
-  <data name="ILSpyAddIn.SetILSpyPathDialogTitle" xml:space="preserve">
-    <value>Aseta ILSpyn polku</value>
-  </data>
-  <data name="ILSpy.Toolbar.Back" xml:space="preserve">
-    <value>Takaisin</value>
-  </data>
-  <data name="ILSpy.Toolbar.OpenAssembly" xml:space="preserve">
-    <value>Avaa kokoonpano...</value>
-  </data>
-  <data name="ILSpy.ModuleTab" xml:space="preserve">
-    <value>Moduuli</value>
-  </data>
-  <data name="ILSpy.SelectionTab" xml:space="preserve"><value>Valinta</value></data>
-  <data name="ILSpy.LayoutName" xml:space="preserve">
-    <value>ILSpy-asettelu</value>
-  </data>
-  <data name="ILSpy.Toolbar.Forward" xml:space="preserve">
-    <value>Eteenpäin</value>
-  </data>
-  <data name="ILSpy.Toolbar.ReloadAssemblies" xml:space="preserve">
-    <value>Lataa kaikki kokoonpanot uudelleen</value>
-  </data>
-  <data name="ILSpy.Toolbar.SortAssemblies" xml:space="preserve">
-    <value>Lajittele kokoonpanoluettelo nimen mukaan</value>
-  </data>
-  <data name="ILSpy.Toolbar.CollapseTreeNodes" xml:space="preserve">
-    <value>Tiivistä puun solmut</value>
-  </data>
-  <data name="ILSpy.Toolbar.SearchAssemblies" xml:space="preserve">
-    <value>Hae kokoonpanoista</value>
-  </data>
-  <data name="ILSpy.Toolbar.ShowPublicOnly" xml:space="preserve">
-    <value>Näytä julkiset tyypit ja jäsenet</value>
-  </data>
-  <data name="ILSpy.Toolbar.ShowPublicAndInternal" xml:space="preserve">
-    <value>Näytä julkiset ja sisäiset tyypit ja jäsenet</value>
-  </data>
-  <data name="ILSpy.Toolbar.ShowAll" xml:space="preserve">
-    <value>Näytä kaikki tyypit ja jäsenet</value>
-  </data>
-  <data name="ILSpy.Toolbar.SelectAssemblyList" xml:space="preserve">
-    <value>Valitse kokoonpanoluettelo</value>
-  </data>
-  <data name="ILSpy.Toolbar.ManageAssemblyLists" xml:space="preserve">
-    <value>Hallitse kokoonpanoluetteloita</value>
-  </data>
-  <data name="ILSpy.Toolbar.SelectLanguage" xml:space="preserve">
-    <value>Valitse kieli</value>
-  </data>
-  <data name="ILSpy.Toolbar.SelectLanguageVersion" xml:space="preserve">
-    <value>Valitse kielen versio</value>
-  </data>
   <data name="MainWindow.CannotCloseWithBuildInProgressMessage" xml:space="preserve">
     <value>Rakennuksen on valmistuttava ennen kuin SharpDevelop voidaan sulkea.</value>
   </data>
@@ -10529,29 +10471,8 @@ Peruuta toiminto painamalla Esc.</value>
   <data name="WpfWorkbench.AdminToolTip" xml:space="preserve">
     <value>OpenDevelop on käynnissä järjestelmänvalvojana.</value>
   </data>
-  <data name="ILSpy.OpenFromProcess.Title" xml:space="preserve">
-    <value>Avaa käynnissä olevasta prosessista</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.Process" xml:space="preserve">
-    <value>Prosessi</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.Runtime" xml:space="preserve">
-    <value>Ajoaika</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.Architecture" xml:space="preserve">
-    <value>Arkkitehtuuri</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.EntryAssembly" xml:space="preserve">
-    <value>Aloituskokoonpano</value>
-  </data>
   <data name="Global.Location" xml:space="preserve">
     <value>Sijainti</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.AddSelected" xml:space="preserve">
-    <value>Lisää valitut</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.AddEntryAssembly" xml:space="preserve">
-    <value>Lisää aloituskokoonpano</value>
   </data>
   <data name="AdvancedService.DataType" xml:space="preserve">
     <value>Tietotyyppi</value>
@@ -10615,18 +10536,6 @@ Peruuta toiminto painamalla Esc.</value>
   </data>
   <data name="Profiler.Timeline.Graph" xml:space="preserve">
     <value>Kaavio</value>
-  </data>
-  <data name="ILSpy.Compare.Swap" xml:space="preserve">
-    <value>Vaihda vasen ja oikea</value>
-  </data>
-  <data name="ILSpy.Compare.ShowIdentical" xml:space="preserve">
-    <value>Näytä identtiset merkinnät</value>
-  </data>
-  <data name="ILSpy.Compare.ExpandAll" xml:space="preserve">
-    <value>Laajenna kaikki</value>
-  </data>
-  <data name="ILSpy.Compare.CopyJson" xml:space="preserve">
-    <value>Kopioi leikepöydälle JSON-muodossa</value>
   </data>
   <data name="WpfDesign.ChooseImage.Title" xml:space="preserve">
     <value>Valitse kuva</value>

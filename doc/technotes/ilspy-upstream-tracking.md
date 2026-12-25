@@ -1,19 +1,19 @@
 # ILSpy upstream tracking
 
-**Closed on 2026-12-24.** The interface of ILSpy is not followed any more, only its engine packages. A new decompiler add-in of
-our own will replace ILSpyAddIn, and the old one gets no new work until then. The tables stay as a source of ideas for the new
-add-in: "open" now means "not in the old add-in", not "planned for it".
+**Closed on 2026-12-24.** The interface of ILSpy is not followed any more, only its engine packages. Our own
+[decompiler](decompiler.md) replaced ILSpyAddIn on the same day, and the copy was deleted. The tables stay as a source of ideas for the new
+add-in: "open" means "was not in the old add-in", not "planned".
 
 What we did, or decided not to do, with every change ILSpy made to its user interface after we took our copy.
 
-`ilspy.md` explains how the add-in works, and `upstreams.md` how we follow all our upstreams; this file only records what came from
+`ilspy.md` explains how the old add-in worked, and `upstreams.md` how we follow all our upstreams; this file only records what came from
 ILSpy.
 
 ## Where we stand
 
 | What | Value |
 |---|---|
-| Our copy of the WPF interface (`src/AddIns/DisplayBindings/ILSpyAddIn/ILSpy/`) | upstream `b72999543^`, the last commit before the WPF interface was removed (2026-05-23), plus two dialogs ported by the lextudio fork (`e063faccd0`), taken in with `f3a7a412f0` |
+| Our copy of the WPF interface, until 2026-12-24 (`src/AddIns/DisplayBindings/ILSpyAddIn/ILSpy/`) | upstream `b72999543^`, the last commit before the WPF interface was removed (2026-05-23), plus two dialogs ported by the lextudio fork (`e063faccd0`), taken in with `f3a7a412f0` |
 | Engine (`ICSharpCode.Decompiler`, `ICSharpCode.ILSpyX`) | NuGet 11.3.0.10298, pinned in `Directory.Packages.props` |
 | Interface changes looked at up to | **tag v11.3, `fd0a28d0f` (2026-12-12)** |
 | Next range to look at | none; "After 11.3" is what was seen of it |

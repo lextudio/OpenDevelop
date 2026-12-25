@@ -355,7 +355,11 @@ default.
 
 Two SharpIDE v0.1.32 features (2026-10-25) that OpenDevelop already has most of the groundwork
 for. This note records what exists, the small gap on each side, and the tests that pin them.
-The decompiler host is described in `ilspy.md`.
+The decompiler is described in `decompiler.md`.
+
+**Changed on 2026-12-24:** ILSpyAddIn, whose part in this section is history, was replaced by the decompiler add-in. The seam
+(`IDecompiledSourceNavigator`) is the same; its implementation is now `AssemblyProjects/DecompiledCodeNavigator.cs`, which shows a real file
+instead of an `ilspy://` document.
 
 ### 1. Opening an external (decompiled) stack frame
 

@@ -18,7 +18,7 @@ Numbers as of 2026-12-24. "Ahead" are our own commits, "behind" upstream's that 
 | Graphics engine | wieslawsoltes/ProGPU `main` | lextudio/ProGPU `openavalon` | 3f5170ddb, 2026-12-13 | 34 / 45 | the same |
 | Printing | wieslawsoltes/PrintingTools `main` | lextudio/PrintingTools `openavalon` | c96de6e42, 2026-03-10 | 28 / 0 | the same |
 | Decompiler, engine | icsharpcode/ILSpy releases | none | 11.3.0.10298 | newest | `ICSharpCode.Decompiler`, `ICSharpCode.ILSpyX` from nuget.org |
-| Decompiler, views | icsharpcode/ILSpy `ILSpy/` | a copy in `src/AddIns/DisplayBindings/ILSpyAddIn` | b72999543^, 2026-05-23, the last WPF state | not followed any more, see below | source |
+| Tree control | icsharpcode/ILSpy `ILSpy/Controls/TreeView` | a copy in `src/Libraries/SharpTreeView` | b72999543^, 2026-05-23, the last WPF state | not followed, see below | source |
 | Memory dumps | microsoft/clrmd `main` | lextudio/clrmd `opendevelop` | d325a5c87, 2026-11-19 | 3 / 0 | `LeXtudio.Diagnostics.Runtime` |
 | Terminal | jkelin/libghostty-net `master`; Ghostty's own libghostty-vt 1.1.0 | lextudio/libghostty-net `master` | 7c3149c09, 2026-08-02 | 13 / 0 | `LibGhostty.Net` 1.1.1 |
 | F# language server | ionide/FsAutoComplete `main` | lextudio/FsAutoComplete `opendevelop` | f47e54f06, v0.88.3, 2026-12-18 | 3 / 8 | `LeXtudio.FsAutoComplete` |
@@ -86,8 +86,8 @@ patches) and AvalonDock (its two lines).
 - Upstream removed its WPF views on 2026-05-23 (`b72999543`), before 11.0, and has Avalonia only, so there is nothing to rebase. Our copy had been
   taken into the repository in `f3a7a412f0` from lextudio/ILSpy `dbc380d51`. That branch stands on 11.0 (`cdeae656f`), but its views are the
   WPF ones from before the removal, with two dialogs of 11.0 ported (Open from process, Set target framework).
-- **The views are not followed any more** (decided on 2026-12-24), only the engine packages. A new decompiler add-in of our own, which opens an
-  assembly as a project, will replace ILSpyAddIn. Until then the old one stays in the product, without new work.
+- **The views are not followed any more** (decided on 2026-12-24), only the engine packages. Our own [decompiler](decompiler.md), which opens an
+  assembly as a project, replaced ILSpyAddIn on the same day; the copy of the views is deleted. The tree control stays, as our own code.
 - The upstream interface was read up to tag v11.3, `fd0a28d0f` (2026-12-12), before that decision.
 - [ilspy-upstream-tracking.md](ilspy-upstream-tracking.md) has the tables: each fix and feature with its upstream commit, whether we have it, and
   why something is left out. It stays as a source of ideas for the new add-in.
@@ -112,4 +112,5 @@ patches) and AvalonDock (its two lines).
 | 2026-12-24 | all | | First measurement; this note. |
 | 2026-12-24 | ILSpy, views | 2026-05-23 to 11.3 | The interface commits gone through and sorted; what concerns us is listed, nothing ported yet. |
 | 2026-12-24 | ILSpy, views | 11.3 | Three security fixes ported, then stopped: the views are not followed any more, only the engine. |
+| 2026-12-24 | ILSpy, views | | Deleted, replaced by our own decompiler. |
 | 2026-12-24 | Stride | before 4.4 to 4.5.12-beta | Two small commits instead of 38; the scene is drawn inside the document. Tried on macOS only. |

@@ -775,13 +775,9 @@ public sealed class DebuggerFeatureIntegrationTests
             Assert.True(opened.GetProperty("success").GetBoolean(), opened.ToString());
             Assert.True(opened.GetProperty("resolved").GetBoolean(), opened.ToString());
             var document = opened.GetProperty("activeDocument").GetString()!;
-            // An adapter that decompiles by itself (the pinned SharpDbg before decompileExternalCode) is shown through the ILSpy
-            // document; an adapter that takes the IDE's symbols (doc/technotes/decompiled-debugging.md) opens the file in the
-            // folder of decompiled assemblies. Either way it is the System.Linq code, read-only, with the caret on the paused statement.
-            var viaIlspyDocument = document.StartsWith("ilspy:", StringComparison.OrdinalIgnoreCase);
-            var viaSymbolFile = document.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)
-                && Path.GetFullPath(document).StartsWith(Path.Combine(DecompiledFolder, "System.Linq-"), StringComparison.OrdinalIgnoreCase);
-            Assert.True(viaIlspyDocument || viaSymbolFile, opened.ToString());
+            // The file in the folder of decompiled assemblies (doc/technotes/decompiled-debugging.md), with the caret on the paused statement.
+            Assert.True(document.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)
+                && Path.GetFullPath(document).StartsWith(Path.Combine(DecompiledFolder, "System.Linq-"), StringComparison.OrdinalIgnoreCase), opened.ToString());
             Assert.Contains("System.Linq", document, StringComparison.OrdinalIgnoreCase);
             var caretLine = opened.GetProperty("caretLine").GetInt32();
             Assert.InRange(caretLine, 1, opened.GetProperty("lineCount").GetInt32());

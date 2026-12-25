@@ -117,6 +117,15 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="AssemblyProjects.Assemblies" xml:space="preserve">
+    <value>Zestawy .NET</value>
+  </data>
+  <data name="AssemblyProjects.AssembliesAndPackages" xml:space="preserve">
+    <value>Zestawy .NET i pakiety NuGet</value>
+  </data>
+  <data name="AssemblyProjects.Packages" xml:space="preserve">
+    <value>Pakiety NuGet</value>
+  </data>
   <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
     <value>Zestawy do otwarcia:</value>
   </data>
@@ -7589,73 +7598,6 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="ICSharpCode.XmlEditor.XslOutputView.Title" xml:space="preserve">
     <value>Wyjście XSLT</value>
   </data>
-  <data name="ILSpyAddIn.ILSpyDoesNotExist" xml:space="preserve">
-    <value>Nie można znaleźć ILSpy w podanej lokalizacji lub SharpDevelop nie ma wystarczających uprawnień do dostępu do niego.</value>
-  </data>
-  <data name="ILSpyAddIn.ILSpyPathNotSet" xml:space="preserve">
-    <value>Ścieżka do ILSpy nie została jeszcze ustawiona.</value>
-  </data>
-  <data name="ILSpyAddIn.OpenILSpyCommand" xml:space="preserve">
-    <value>Otwórz ILSpy</value>
-  </data>
-  <data name="ILSpyAddIn.SetILSpyPathDialog.ILSpyInfo" xml:space="preserve">
-    <value>Ta funkcja wymaga ILSpy. Jeśli jeszcze go nie masz, możesz pobrać go bezpłatnie tutaj:</value>
-  </data>
-  <data name="ILSpyAddIn.SetILSpyPathDialog.PathToILSpyExe" xml:space="preserve">
-    <value>Pełna ścieżka do ILSpy.exe</value>
-  </data>
-  <data name="ILSpyAddIn.SetILSpyPathDialogTitle" xml:space="preserve">
-    <value>Ustaw ścieżkę do ILSpy</value>
-  </data>
-  <data name="ILSpy.Toolbar.Back" xml:space="preserve">
-    <value>Wstecz</value>
-  </data>
-  <data name="ILSpy.Toolbar.OpenAssembly" xml:space="preserve">
-    <value>Otwórz zestaw...</value>
-  </data>
-  <data name="ILSpy.ModuleTab" xml:space="preserve">
-    <value>Moduł</value>
-  </data>
-  <data name="ILSpy.SelectionTab" xml:space="preserve"><value>Zaznaczenie</value></data>
-  <data name="ILSpy.LayoutName" xml:space="preserve">
-    <value>Układ ILSpy</value>
-  </data>
-  <data name="ILSpy.Toolbar.Forward" xml:space="preserve">
-    <value>Dalej</value>
-  </data>
-  <data name="ILSpy.Toolbar.ReloadAssemblies" xml:space="preserve">
-    <value>Załaduj ponownie wszystkie zestawy</value>
-  </data>
-  <data name="ILSpy.Toolbar.SortAssemblies" xml:space="preserve">
-    <value>Sortuj listę zestawów według nazwy</value>
-  </data>
-  <data name="ILSpy.Toolbar.CollapseTreeNodes" xml:space="preserve">
-    <value>Zwiń węzły drzewa</value>
-  </data>
-  <data name="ILSpy.Toolbar.SearchAssemblies" xml:space="preserve">
-    <value>Szukaj w zestawach</value>
-  </data>
-  <data name="ILSpy.Toolbar.ShowPublicOnly" xml:space="preserve">
-    <value>Pokaż typy i składowe publiczne</value>
-  </data>
-  <data name="ILSpy.Toolbar.ShowPublicAndInternal" xml:space="preserve">
-    <value>Pokaż typy i składowe publiczne i wewnętrzne</value>
-  </data>
-  <data name="ILSpy.Toolbar.ShowAll" xml:space="preserve">
-    <value>Pokaż wszystkie typy i składowe</value>
-  </data>
-  <data name="ILSpy.Toolbar.SelectAssemblyList" xml:space="preserve">
-    <value>Wybierz listę zestawów</value>
-  </data>
-  <data name="ILSpy.Toolbar.ManageAssemblyLists" xml:space="preserve">
-    <value>Zarządzaj listami zestawów</value>
-  </data>
-  <data name="ILSpy.Toolbar.SelectLanguage" xml:space="preserve">
-    <value>Wybierz język</value>
-  </data>
-  <data name="ILSpy.Toolbar.SelectLanguageVersion" xml:space="preserve">
-    <value>Wybierz wersję języka</value>
-  </data>
   <data name="MainWindow.CannotCloseWithBuildInProgressMessage" xml:space="preserve">
     <value>Budowanie musi się zakończyć, zanim będzie można zamknąć SharpDevelop.</value>
   </data>
@@ -10529,29 +10471,8 @@ Naciśnij Esc, aby anulować tę operację.</value>
   <data name="WpfWorkbench.AdminToolTip" xml:space="preserve">
     <value>OpenDevelop jest uruchomiony jako administrator.</value>
   </data>
-  <data name="ILSpy.OpenFromProcess.Title" xml:space="preserve">
-    <value>Otwórz z uruchomionego procesu</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.Process" xml:space="preserve">
-    <value>Proces</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.Runtime" xml:space="preserve">
-    <value>Środowisko uruchomieniowe</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.Architecture" xml:space="preserve">
-    <value>Architektura</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.EntryAssembly" xml:space="preserve">
-    <value>Zestaw wejściowy</value>
-  </data>
   <data name="Global.Location" xml:space="preserve">
     <value>Lokalizacja</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.AddSelected" xml:space="preserve">
-    <value>Dodaj zaznaczone</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.AddEntryAssembly" xml:space="preserve">
-    <value>Dodaj zestaw wejściowy</value>
   </data>
   <data name="AdvancedService.DataType" xml:space="preserve">
     <value>Typ danych</value>
@@ -10615,18 +10536,6 @@ Naciśnij Esc, aby anulować tę operację.</value>
   </data>
   <data name="Profiler.Timeline.Graph" xml:space="preserve">
     <value>Wykres</value>
-  </data>
-  <data name="ILSpy.Compare.Swap" xml:space="preserve">
-    <value>Zamień lewą i prawą stronę</value>
-  </data>
-  <data name="ILSpy.Compare.ShowIdentical" xml:space="preserve">
-    <value>Pokaż identyczne wpisy</value>
-  </data>
-  <data name="ILSpy.Compare.ExpandAll" xml:space="preserve">
-    <value>Rozwiń wszystko</value>
-  </data>
-  <data name="ILSpy.Compare.CopyJson" xml:space="preserve">
-    <value>Kopiuj do schowka jako JSON</value>
   </data>
   <data name="WpfDesign.ChooseImage.Title" xml:space="preserve">
     <value>Wybierz obraz</value>

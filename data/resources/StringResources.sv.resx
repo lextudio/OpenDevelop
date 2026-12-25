@@ -117,6 +117,15 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="AssemblyProjects.Assemblies" xml:space="preserve">
+    <value>.NET-sammansättningar</value>
+  </data>
+  <data name="AssemblyProjects.AssembliesAndPackages" xml:space="preserve">
+    <value>.NET-sammansättningar och NuGet-paket</value>
+  </data>
+  <data name="AssemblyProjects.Packages" xml:space="preserve">
+    <value>NuGet-paket</value>
+  </data>
   <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
     <value>Sammansättningar att öppna:</value>
   </data>
@@ -3746,12 +3755,6 @@ Gå till 'Inställningar-&gt;Visuell stil' och ändra den nuvarande språkmiljö
   </data>
   <data name="ICSharpCode.XmlEditor.XPathQueryPad.ResultsTab" xml:space="preserve">
     <value>Resultat</value>
-  </data>
-  <data name="ILSpyAddIn.OpenILSpyCommand" xml:space="preserve">
-    <value>Öppna ILSpy</value>
-  </data>
-  <data name="ILSpyAddIn.SetILSpyPathDialog.ILSpyInfo" xml:space="preserve">
-    <value>Denna funktion kräver ILSpy, om du saknar tillägget kan du ladda hem det gratis här:</value>
   </data>
   <data name="Internal.ExternalTool.CantLoadToolConfigWarining" xml:space="preserve">
     <value>Kunde inte ladda konfigurationsfil för externa verktyg</value>
@@ -7688,67 +7691,6 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="ICSharpCode.XmlEditor.XslOutputView.Title" xml:space="preserve">
     <value>XSLT-utdata</value>
   </data>
-  <data name="ILSpyAddIn.ILSpyDoesNotExist" xml:space="preserve">
-    <value>ILSpy hittades inte på den angivna platsen, eller så saknar SharpDevelop behörighet att komma åt den.</value>
-  </data>
-  <data name="ILSpyAddIn.ILSpyPathNotSet" xml:space="preserve">
-    <value>Sökvägen till ILSpy har ännu inte angetts.</value>
-  </data>
-  <data name="ILSpyAddIn.SetILSpyPathDialog.PathToILSpyExe" xml:space="preserve">
-    <value>Fullständig sökväg till ILSpy.exe</value>
-  </data>
-  <data name="ILSpyAddIn.SetILSpyPathDialogTitle" xml:space="preserve">
-    <value>Ange sökväg till ILSpy</value>
-  </data>
-  <data name="ILSpy.Toolbar.Back" xml:space="preserve">
-    <value>Bakåt</value>
-  </data>
-  <data name="ILSpy.Toolbar.OpenAssembly" xml:space="preserve">
-    <value>Öppna sammansättning...</value>
-  </data>
-  <data name="ILSpy.ModuleTab" xml:space="preserve">
-    <value>Modul</value>
-  </data>
-  <data name="ILSpy.SelectionTab" xml:space="preserve"><value>Markering</value></data>
-  <data name="ILSpy.LayoutName" xml:space="preserve">
-    <value>ILSpy-layout</value>
-  </data>
-  <data name="ILSpy.Toolbar.Forward" xml:space="preserve">
-    <value>Framåt</value>
-  </data>
-  <data name="ILSpy.Toolbar.ReloadAssemblies" xml:space="preserve">
-    <value>Läs in alla sammansättningar igen</value>
-  </data>
-  <data name="ILSpy.Toolbar.SortAssemblies" xml:space="preserve">
-    <value>Sortera sammansättningslistan efter namn</value>
-  </data>
-  <data name="ILSpy.Toolbar.CollapseTreeNodes" xml:space="preserve">
-    <value>Fäll ihop trädnoder</value>
-  </data>
-  <data name="ILSpy.Toolbar.SearchAssemblies" xml:space="preserve">
-    <value>Sök i sammansättningar</value>
-  </data>
-  <data name="ILSpy.Toolbar.ShowPublicOnly" xml:space="preserve">
-    <value>Visa publika typer och medlemmar</value>
-  </data>
-  <data name="ILSpy.Toolbar.ShowPublicAndInternal" xml:space="preserve">
-    <value>Visa publika och interna typer och medlemmar</value>
-  </data>
-  <data name="ILSpy.Toolbar.ShowAll" xml:space="preserve">
-    <value>Visa alla typer och medlemmar</value>
-  </data>
-  <data name="ILSpy.Toolbar.SelectAssemblyList" xml:space="preserve">
-    <value>Välj sammansättningslista</value>
-  </data>
-  <data name="ILSpy.Toolbar.ManageAssemblyLists" xml:space="preserve">
-    <value>Hantera sammansättningslistor</value>
-  </data>
-  <data name="ILSpy.Toolbar.SelectLanguage" xml:space="preserve">
-    <value>Välj språk</value>
-  </data>
-  <data name="ILSpy.Toolbar.SelectLanguageVersion" xml:space="preserve">
-    <value>Välj språkversion</value>
-  </data>
   <data name="MainWindow.CannotCloseWithBuildInProgressMessage" xml:space="preserve">
     <value>Bygget måste avslutas innan SharpDevelop kan stängas.</value>
   </data>
@@ -10531,29 +10473,8 @@ Tryck på Esc för att avbryta åtgärden.</value>
   <data name="WpfWorkbench.AdminToolTip" xml:space="preserve">
     <value>OpenDevelop körs som administratör.</value>
   </data>
-  <data name="ILSpy.OpenFromProcess.Title" xml:space="preserve">
-    <value>Öppna från körande process</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.Process" xml:space="preserve">
-    <value>Process</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.Runtime" xml:space="preserve">
-    <value>Körmiljö</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.Architecture" xml:space="preserve">
-    <value>Arkitektur</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.EntryAssembly" xml:space="preserve">
-    <value>Startsammansättning</value>
-  </data>
   <data name="Global.Location" xml:space="preserve">
     <value>Plats</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.AddSelected" xml:space="preserve">
-    <value>Lägg till markerade</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.AddEntryAssembly" xml:space="preserve">
-    <value>Lägg till startsammansättning</value>
   </data>
   <data name="AdvancedService.DataType" xml:space="preserve">
     <value>Datatyp</value>
@@ -10617,18 +10538,6 @@ Tryck på Esc för att avbryta åtgärden.</value>
   </data>
   <data name="Profiler.Timeline.Graph" xml:space="preserve">
     <value>Diagram</value>
-  </data>
-  <data name="ILSpy.Compare.Swap" xml:space="preserve">
-    <value>Byt vänster och höger</value>
-  </data>
-  <data name="ILSpy.Compare.ShowIdentical" xml:space="preserve">
-    <value>Visa identiska poster</value>
-  </data>
-  <data name="ILSpy.Compare.ExpandAll" xml:space="preserve">
-    <value>Expandera alla</value>
-  </data>
-  <data name="ILSpy.Compare.CopyJson" xml:space="preserve">
-    <value>Kopiera till Urklipp som JSON</value>
   </data>
   <data name="WpfDesign.ChooseImage.Title" xml:space="preserve">
     <value>Välj bild</value>

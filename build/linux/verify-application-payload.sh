@@ -5,7 +5,7 @@
 # The Windows and macOS release jobs have had this step for a while: `dist.ps1`'s own smoke phase
 # only proves that the application starts and paints its first workbench frame, so everything a
 # payload can get wrong after that - a pruned `runtimes/` tree, a missing deps.json entry, a native
-# library the child hosts need, the XAML/Roslyn/terminal/ILSpy add-ins inside the bundle - reached
+# library the child hosts need, the XAML/Roslyn/terminal/decompiler add-ins inside the bundle - reached
 # Linux users unverified. This runs the same journeys the macOS bundle check runs (they share
 # build/verify-packaged-common.sh), against the payload directory `dist.linux.sh` produced.
 #
@@ -101,7 +101,7 @@ wait_for_agent 60
 verify_solution_build
 verify_roslyn
 verify_terminal
-verify_ilspy "$payload/OpenDevelop.dll"
+verify_decompiler "$payload/OpenDevelop.dll"
 verify_extensibility_host "$payload"
 verify_wpf_designer
 verify_debugger "$payload/AddIns/Debugger" "${OD_VERIFY_REQUIRE_DEBUGGER:-0}"

@@ -26,10 +26,6 @@
 
 ## Code exploration and diagnostics
 
-### ILSpy
-
-![ILSpy decompiler layout](../images/ilspy-layout.png)
-
 ### Code coverage
 
 ![Code coverage](../images/code-coverage.png)

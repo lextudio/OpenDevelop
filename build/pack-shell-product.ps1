@@ -134,8 +134,7 @@ if ($parts -contains 'editor') {
 	Copy-AddIn (Join-Path $applicationRoot 'AddIns/Misc/SearchAndReplace') 'AddIns/SearchAndReplace'
 }
 if ($parts -contains 'decompiler') {
-	# Not in AddIns/ before it replaces the ILSpy add-in.
-	Copy-AddIn (Join-Path (Split-Path $PSScriptRoot) 'artifacts/assembly-projects') 'AddIns/AssemblyProjects'
+	Copy-AddIn (Join-Path $applicationRoot 'AddIns/DisplayBindings/Decompiler') 'AddIns/Decompiler'
 }
 $listed = [Collections.Generic.HashSet[string]]::new([string[]] @($definition['extensions'] | Where-Object { $_ }))
 foreach ($folder in $Extension) {

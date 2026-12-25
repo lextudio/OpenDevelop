@@ -26,7 +26,6 @@ WinForms `System.Drawing` surfaces, which cannot consume a WPF `FontFamily` (see
 | AvalonEdit | `FontService.DefaultCodeEditorFamily` (OpenMono when registered, else Consolas/Menlo) | `src/AddIns/DisplayBindings/AvalonEdit.AddIn/Src/Options/CodeEditorOptions.cs` |
 | Output window | same as the code editor | `src/Main/Base/Project/Src/Gui/Dialogs/OptionPanels/OutputWindowOptionsPanel.xaml.cs` |
 | Terminal | `OpenMono Nerd, Menlo, Consolas, DejaVu Sans Mono, Courier New` | `src/AddIns/Misc/Terminal/Project/Src/TerminalSettings.cs` |
-| ILSpy | follows `SD.EditorControlService.GlobalOptions`; no font setting of its own | `src/AddIns/DisplayBindings/ILSpyAddIn/ILSpy/TextView/DecompilerTextView.cs` |
 | Font selector | `Fonts.SystemFontFamilies` only | `src/Main/Base/Project/Src/Gui/Components/FontSelector.xaml.cs:51` |
 | Workbench UI | system/theme font | `src/Main/SharpDevelop/Workbench/WpfWorkbench.xaml` |
 
@@ -93,8 +92,7 @@ family.**
   independent built-in font catalogue is needed.
 - The settings model does not need `builtin:` ids or a converter: the existing string properties
   (`CodeEditorOptions.FontFamily`, `TerminalSettings.FontFamily`) keep storing family names,
-  exactly as they do for system fonts. ILSpy keeps no font value: its decompiler binds to the shared
-  editor options.
+  exactly as they do for system fonts.
 - OpenMono is not special-cased outside the defaults: the editor default becomes `OpenMono`, the
   terminal default becomes `OpenMono Nerd`. Everything else is an ordinary font choice.
 - A startup sanity check still uses `TryGetGlyphTypeface` for the default family and falls back
@@ -277,9 +275,6 @@ Because stored options contain the old default explicitly:
 - Any other stored name is a user choice; keep it unchanged.
 - If a stored name no longer resolves (the user removed a font), fall back to the role default and
   log; do not silently rewrite the stored value.
-- ILSpy no longer stores a font: its old `Font`/`FontSize`/`FollowEditor` XML attributes are
-  ignored, and the decompiler binds to the shared editor options. Existing explicit ILSpy font
-  choices are intentionally discarded by the unification.
 
 ### Terminal
 
@@ -307,7 +302,6 @@ only owns the session. Before switching to OpenMono Nerd:
 |---|---|
 | Output window | follows the code-editor family, or keeps its own setting |
 | Debugger tooltips / breakpoint editor | use the resolved editor family |
-| ILSpy | follows the editor directly; its own font picker and XML font fields were removed |
 | `AboutDialog`, `ExceptionBoxWindow`, `RegExpTk`, `EditStandardHeaderPanel` | use the service default instead of `Consolas`/`Menlo`/`Courier New` |
 | Designer surfaces | leave the designed application's fonts alone |
 
@@ -350,7 +344,7 @@ exception; do not pretend they are unified.
 4. **Terminal**. Change the default to `OpenMono Nerd`, fix DPI/italic, and verify the name
    resolves. Acceptance: bold and regular advances equal, icon one cell, CJK two cells, resize
    updates PTY columns.
-5. **AddIns**. ILSpy follows the editor, output/debugger follow or keep their own setting.
+5. **AddIns**. Output/debugger follow or keep their own setting.
    Acceptance: changing the editor font updates the followers without a restart where the
    existing binding already updates.
 6. **Compatibility**. Ligature toggle (editor only), CJK fallback, HiDPI, Windows, Linux, packaged

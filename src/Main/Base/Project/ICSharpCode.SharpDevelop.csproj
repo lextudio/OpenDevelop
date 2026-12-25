@@ -88,17 +88,6 @@
     <PackageReference Include="LeXtudio.Wpf.Toolkit" />
   </ItemGroup>
   <ItemGroup>
-    <!-- ILSpy's PaneModel/ToolPaneModel/AvailableVersionInfo are owned here now (ILSpy\ViewModels\,
-         ILSpy\Updates\) instead of being linked out of an ILSpy checkout - see
-         doc/technotes/ilspy.md. Default globbing compiles them. They sit under ILSpy\ rather than
-         in ViewModels\/Updates\ so the physical layout keeps saying which upstream they came
-         from. ILSpyAddIn links AvailableVersionInfo.cs from here; PaneModel/ToolPaneModel it only
-         consumes, through the ProjectReference. -->
-    <!-- PaneModel/ToolPaneModel come from ILSpy (single source of truth, not duplicated here). -->
-    
-    
-  </ItemGroup>
-  <ItemGroup>
     <!-- The WinForms <-> WPF interop bridge (IWinFormsService/SDWindowsFormsHost) is part of the build:
          SD.WinForms is the bridge DesignerViewContent.LoadDesigner() needs to embed the WinForms design
          surface inside a WPF-hosted view. The implementation classes (WinFormsService.cs/
@@ -118,8 +107,6 @@
          System.Xml.Linq-backed adapter (see doc/technotes/csharp-roslyn.md); DocumentationUIBuilder
          needs no other changes to compile against it. AvalonEdit.AddIn's XmlDocTooltipProvider builds
          DocumentationUIBuilder input directly from Microsoft.CodeAnalysis.ISymbol. -->
-    <!-- PaneModel/ToolPaneModel replaced by ILSpy's canonical versions (linked above).
-         LegacyToolPaneModel stays in ILSpyAddIn (only ILSpy Docking code uses it). -->
     <!-- The three ViewModels\*PaneModel.cs files these used to exclude are gone: they were
          OpenDevelop's own parallel ICSharpCode.SharpDevelop.ViewModels.PaneModel/ToolPaneModel/
          LegacyToolPaneModel, kept but never compiled (this project has always compiled ILSpy's

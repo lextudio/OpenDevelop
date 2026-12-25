@@ -117,6 +117,15 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="AssemblyProjects.Assemblies" xml:space="preserve">
+    <value>Assembly .NET</value>
+  </data>
+  <data name="AssemblyProjects.AssembliesAndPackages" xml:space="preserve">
+    <value>Assembly .NET e pacchetti NuGet</value>
+  </data>
+  <data name="AssemblyProjects.Packages" xml:space="preserve">
+    <value>Pacchetti NuGet</value>
+  </data>
   <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
     <value>Assembly da aprire:</value>
   </data>
@@ -5220,24 +5229,6 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="ICSharpCode.XmlEditor.XslOutputView.Title" xml:space="preserve">
     <value>Risultato XSLT</value>
   </data>
-  <data name="ILSpyAddIn.ILSpyDoesNotExist" xml:space="preserve">
-    <value>ILSpy non è stato trovato nel percorso specificato, oppure SharpDevelop non ha i privilegi necessari per accedervi.</value>
-  </data>
-  <data name="ILSpyAddIn.ILSpyPathNotSet" xml:space="preserve">
-    <value>Il percorso di ILSpy non è ancora stato impostato.</value>
-  </data>
-  <data name="ILSpyAddIn.OpenILSpyCommand" xml:space="preserve">
-    <value>Apri ILSpy</value>
-  </data>
-  <data name="ILSpyAddIn.SetILSpyPathDialog.ILSpyInfo" xml:space="preserve">
-    <value>Questa funzionalità richiede ILSpy. Se non è ancora installato, puoi scaricarlo gratuitamente a questa url:</value>
-  </data>
-  <data name="ILSpyAddIn.SetILSpyPathDialog.PathToILSpyExe" xml:space="preserve">
-    <value>Percorso completo di ILSpy.exe</value>
-  </data>
-  <data name="ILSpyAddIn.SetILSpyPathDialogTitle" xml:space="preserve">
-    <value>Imposta il percorso di ILSpy</value>
-  </data>
   <data name="Internal.ExternalTool.CantLoadToolConfigWarining" xml:space="preserve">
     <value>Non si può caricare il file di configurazione degli strumenti esterni</value>
   </data>
@@ -8541,55 +8532,6 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="ICSharpCode.UnitTesting.VsTestNotSupported" xml:space="preserve">
     <value>{0}: i progetti VSTest non possono essere eseguiti qui. Il pad Unit Test richiede Microsoft.Testing.Platform.</value>
   </data>
-  <data name="ILSpy.Toolbar.Back" xml:space="preserve">
-    <value>Indietro</value>
-  </data>
-  <data name="ILSpy.Toolbar.OpenAssembly" xml:space="preserve">
-    <value>Apri assembly...</value>
-  </data>
-  <data name="ILSpy.ModuleTab" xml:space="preserve">
-    <value>Modulo</value>
-  </data>
-  <data name="ILSpy.SelectionTab" xml:space="preserve"><value>Selezione</value></data>
-  <data name="ILSpy.LayoutName" xml:space="preserve">
-    <value>Layout ILSpy</value>
-  </data>
-  <data name="ILSpy.Toolbar.Forward" xml:space="preserve">
-    <value>Avanti</value>
-  </data>
-  <data name="ILSpy.Toolbar.ReloadAssemblies" xml:space="preserve">
-    <value>Ricarica tutti gli assembly</value>
-  </data>
-  <data name="ILSpy.Toolbar.SortAssemblies" xml:space="preserve">
-    <value>Ordina l'elenco degli assembly per nome</value>
-  </data>
-  <data name="ILSpy.Toolbar.CollapseTreeNodes" xml:space="preserve">
-    <value>Comprimi i nodi dell'albero</value>
-  </data>
-  <data name="ILSpy.Toolbar.SearchAssemblies" xml:space="preserve">
-    <value>Cerca negli assembly</value>
-  </data>
-  <data name="ILSpy.Toolbar.ShowPublicOnly" xml:space="preserve">
-    <value>Mostra tipi e membri pubblici</value>
-  </data>
-  <data name="ILSpy.Toolbar.ShowPublicAndInternal" xml:space="preserve">
-    <value>Mostra tipi e membri pubblici e interni</value>
-  </data>
-  <data name="ILSpy.Toolbar.ShowAll" xml:space="preserve">
-    <value>Mostra tutti i tipi e i membri</value>
-  </data>
-  <data name="ILSpy.Toolbar.SelectAssemblyList" xml:space="preserve">
-    <value>Seleziona elenco assembly</value>
-  </data>
-  <data name="ILSpy.Toolbar.ManageAssemblyLists" xml:space="preserve">
-    <value>Gestisci elenchi di assembly</value>
-  </data>
-  <data name="ILSpy.Toolbar.SelectLanguage" xml:space="preserve">
-    <value>Seleziona linguaggio</value>
-  </data>
-  <data name="ILSpy.Toolbar.SelectLanguageVersion" xml:space="preserve">
-    <value>Seleziona versione del linguaggio</value>
-  </data>
   <data name="MainWindow.CompilerMessages.ErrorCount" xml:space="preserve">
     <value>${Count} errori</value>
   </data>
@@ -10537,29 +10479,8 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="WpfWorkbench.AdminToolTip" xml:space="preserve">
     <value>OpenDevelop è in esecuzione come amministratore.</value>
   </data>
-  <data name="ILSpy.OpenFromProcess.Title" xml:space="preserve">
-    <value>Apri da processo in esecuzione</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.Process" xml:space="preserve">
-    <value>Processo</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.Runtime" xml:space="preserve">
-    <value>Runtime</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.Architecture" xml:space="preserve">
-    <value>Architettura</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.EntryAssembly" xml:space="preserve">
-    <value>Assembly di ingresso</value>
-  </data>
   <data name="Global.Location" xml:space="preserve">
     <value>Posizione</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.AddSelected" xml:space="preserve">
-    <value>Aggiungi selezionati</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.AddEntryAssembly" xml:space="preserve">
-    <value>Aggiungi assembly di ingresso</value>
   </data>
   <data name="AdvancedService.DataType" xml:space="preserve">
     <value>Tipo di dati</value>
@@ -10623,18 +10544,6 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   </data>
   <data name="Profiler.Timeline.Graph" xml:space="preserve">
     <value>Grafico</value>
-  </data>
-  <data name="ILSpy.Compare.Swap" xml:space="preserve">
-    <value>Scambia sinistra e destra</value>
-  </data>
-  <data name="ILSpy.Compare.ShowIdentical" xml:space="preserve">
-    <value>Mostra voci identiche</value>
-  </data>
-  <data name="ILSpy.Compare.ExpandAll" xml:space="preserve">
-    <value>Espandi tutto</value>
-  </data>
-  <data name="ILSpy.Compare.CopyJson" xml:space="preserve">
-    <value>Copia negli Appunti come JSON</value>
   </data>
   <data name="WpfDesign.ChooseImage.Title" xml:space="preserve">
     <value>Scegli immagine</value>

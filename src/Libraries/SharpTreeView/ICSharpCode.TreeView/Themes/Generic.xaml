@@ -3,7 +3,7 @@
     <!--
         WPF's default-style lookup for a control type looks for "/themes/generic.xaml" in the
         control's OWN assembly (see doc/technotes/ilspy.md "Root cause: linked theme resource
-        names" for the same gotcha hit by ILSpyAddIn). ILSpy's own SharpTreeView.xaml (linked
+        names"). ILSpy's own SharpTreeView.xaml (linked
         above as ILSpy\Controls\TreeView\SharpTreeView.xaml, not at the assembly root) carries the
         actual default styles for SharpTreeView/SharpTreeViewItem/SharpTreeNodeView/SharpGridView/
         InsertMarker/EditTextBox - merge it here rather than duplicating its content, so this

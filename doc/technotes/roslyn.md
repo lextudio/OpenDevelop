@@ -54,7 +54,7 @@ be language-parameterized."
 - **Do not touch `src/Libraries/NRefactory/*`'s stub `.csproj` files.** Confirmed in
   `csharp-roslyn.md`: ~40 other, not-yet-MVP-ported add-ins still hold real `<ProjectReference>`s to
   those paths (`CSharpBinding`, `Debugger.Core`, `XamlBinding`, `PackageManagement`, `UnitTesting`,
-  `ResourceToolkit`, `ILSpyAddIn`, etc.). Deleting them breaks those add-ins' ability to ever build
+  `ResourceToolkit`, etc.). Deleting them breaks those add-ins' ability to ever build
   again, for no benefit to this plan — same reasoning as before, still holds.
 - **`ICSharpCode.Decompiler`/`externals/ilspy`'s use of `ICSharpCode.NRefactory.CSharp`-descended AST
   types** (decompiler output formatting, not an IDE language service) is unrelated to this plan and

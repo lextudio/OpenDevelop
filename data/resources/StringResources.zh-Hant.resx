@@ -117,6 +117,15 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="AssemblyProjects.Assemblies" xml:space="preserve">
+    <value>.NET 組件</value>
+  </data>
+  <data name="AssemblyProjects.AssembliesAndPackages" xml:space="preserve">
+    <value>.NET 組件和 NuGet 套件</value>
+  </data>
+  <data name="AssemblyProjects.Packages" xml:space="preserve">
+    <value>NuGet 套件</value>
+  </data>
   <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
     <value>要開啟的組件:</value>
   </data>
@@ -4756,41 +4765,6 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="ICSharpCode.XmlEditor.XslOutputView.Title" xml:space="preserve">
     <value>XSLT輸出</value>
   </data>
-  <data name="ILSpyAddIn.ILSpyDoesNotExist" xml:space="preserve">
-    <value>在指定位置沒有找到ILSpy，或SharpDevelop無權存取。</value>
-  </data>
-  <data name="ILSpyAddIn.ILSpyPathNotSet" xml:space="preserve">
-    <value>尚未設定ILSpy路徑。</value>
-  </data>
-  <data name="ILSpyAddIn.OpenILSpyCommand" xml:space="preserve">
-    <value>開啟ILSpy</value>
-  </data>
-  <data name="ILSpyAddIn.SetILSpyPathDialog.ILSpyInfo" xml:space="preserve">
-    <value>此功能需要ILSpy支援，如果您需要，可以在這裡免費下載：</value>
-  </data>
-  <data name="ILSpyAddIn.SetILSpyPathDialog.PathToILSpyExe" xml:space="preserve">
-    <value>ILSpy.exe 路徑</value>
-  </data>
-  <data name="ILSpyAddIn.SetILSpyPathDialogTitle" xml:space="preserve">
-    <value>設定ILSpy路徑</value>
-  </data>
-  <data name="ILSpy.Toolbar.Back" xml:space="preserve"><value>上一頁</value></data>
-  <data name="ILSpy.Toolbar.OpenAssembly" xml:space="preserve"><value>開啟組件...</value></data>
-  <data name="ILSpy.ModuleTab" xml:space="preserve"><value>模組</value></data>
-  <data name="ILSpy.SelectionTab" xml:space="preserve"><value>選取項目</value></data>
-  <data name="ILSpy.LayoutName" xml:space="preserve"><value>ILSpy 版面配置</value></data>
-  <data name="ILSpy.Toolbar.Forward" xml:space="preserve"><value>下一頁</value></data>
-  <data name="ILSpy.Toolbar.ReloadAssemblies" xml:space="preserve"><value>重新載入所有組件</value></data>
-  <data name="ILSpy.Toolbar.SortAssemblies" xml:space="preserve"><value>依名稱排序組件清單</value></data>
-  <data name="ILSpy.Toolbar.CollapseTreeNodes" xml:space="preserve"><value>摺疊樹狀節點</value></data>
-  <data name="ILSpy.Toolbar.SearchAssemblies" xml:space="preserve"><value>搜尋組件</value></data>
-  <data name="ILSpy.Toolbar.ShowPublicOnly" xml:space="preserve"><value>顯示公用型別與成員</value></data>
-  <data name="ILSpy.Toolbar.ShowPublicAndInternal" xml:space="preserve"><value>顯示公用與內部型別及成員</value></data>
-  <data name="ILSpy.Toolbar.ShowAll" xml:space="preserve"><value>顯示所有型別與成員</value></data>
-  <data name="ILSpy.Toolbar.SelectAssemblyList" xml:space="preserve"><value>選取組件清單</value></data>
-  <data name="ILSpy.Toolbar.ManageAssemblyLists" xml:space="preserve"><value>管理組件清單</value></data>
-  <data name="ILSpy.Toolbar.SelectLanguage" xml:space="preserve"><value>選取語言</value></data>
-  <data name="ILSpy.Toolbar.SelectLanguageVersion" xml:space="preserve"><value>選取語言版本</value></data>
   <data name="Internal.ExternalTool.CantLoadToolConfigWarining" xml:space="preserve">
     <value>無法載入外部工具組態檔</value>
   </data>
@@ -10316,29 +10290,8 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="WpfWorkbench.AdminToolTip" xml:space="preserve">
     <value>OpenDevelop 正以系統管理員身分執行。</value>
   </data>
-  <data name="ILSpy.OpenFromProcess.Title" xml:space="preserve">
-    <value>從執行中的處理序開啟</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.Process" xml:space="preserve">
-    <value>處理序</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.Runtime" xml:space="preserve">
-    <value>執行階段</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.Architecture" xml:space="preserve">
-    <value>架構</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.EntryAssembly" xml:space="preserve">
-    <value>進入點組件</value>
-  </data>
   <data name="Global.Location" xml:space="preserve">
     <value>位置</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.AddSelected" xml:space="preserve">
-    <value>新增選取項目</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.AddEntryAssembly" xml:space="preserve">
-    <value>新增進入點組件</value>
   </data>
   <data name="AdvancedService.DataType" xml:space="preserve">
     <value>資料型別</value>
@@ -10402,18 +10355,6 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   </data>
   <data name="Profiler.Timeline.Graph" xml:space="preserve">
     <value>圖表</value>
-  </data>
-  <data name="ILSpy.Compare.Swap" xml:space="preserve">
-    <value>交換左右</value>
-  </data>
-  <data name="ILSpy.Compare.ShowIdentical" xml:space="preserve">
-    <value>顯示相同的項目</value>
-  </data>
-  <data name="ILSpy.Compare.ExpandAll" xml:space="preserve">
-    <value>全部展開</value>
-  </data>
-  <data name="ILSpy.Compare.CopyJson" xml:space="preserve">
-    <value>以 JSON 複製到剪貼簿</value>
   </data>
   <data name="WpfDesign.ChooseImage.Title" xml:space="preserve">
     <value>選擇影像</value>

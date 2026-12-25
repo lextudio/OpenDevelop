@@ -53,7 +53,7 @@
     "/ICSharpCode.TreeView;component/ILSpy/Controls/TreeView/SharpTreeView.xaml" resolves to.
 
     ILSpy/NativeMethods.cs lives here too (SharpTreeViewTextSearch.cs needs
-    NativeMethods.GetDoubleClickTime()); ILSpyAddIn links this one copy rather than owning a second.
+    NativeMethods.GetDoubleClickTime()).
   -->
 
   <ItemGroup>

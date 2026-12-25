@@ -20,5 +20,3 @@ AddIns/Debugger/Debugger.AddIn.dll | ICSharpCode.SharpDevelop.Services.WindowsDe
 AddIns/Misc/PackageManagement/PackageManagement.dll | ICSharpCode.PackageManagement.SdkStylePackageReferenceService::Restore | a restore after a package was added
 AddIns/Misc/PackageManagement/PackageManagement.dll | ICSharpCode.PackageManagement.SdkStyleUpdates::Get | updates of packages
 ICSharpCode.Decompiler.dll | ICSharpCode.Decompiler.TypeSystem.DecompilerTypeSystem::.ctor | the decompiler
-ICSharpCode.ILSpyX.dll | ICSharpCode.ILSpyX.LoadedAssembly::GetMetadataFileOrNull | the decompiler's list of assemblies
-AddIns/DisplayBindings/Decompiler/ILSpyAddIn.dll | ICSharpCode.ILSpy.TreeNodes.ThreadingSupport::LoadChildren | the decompiler's tree

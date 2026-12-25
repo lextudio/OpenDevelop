@@ -63,7 +63,7 @@ Tests that assert the **Microsoft** designer backends additionally need those ho
 `dotnet build`/`launch.ps1` do not produce - use `./dist.ps1 -Phase designer-hosts` (Windows) or
 `./build.ps1 <MicrosoftHost project>`.
 
-Some test classes need their own fixture also built first (e.g. `IlSpyAddInTests` needs
+Some test classes need their own fixture also built first (e.g. the decompiler journey of `AddInTests` needs
 `tests/fixtures/DebugTestApp/DebugTestApp.csproj` built) - check the prerequisites comment at the
 top of the test file.
 
@@ -426,8 +426,8 @@ needs a DevFlow action that bypasses the dialog and calls the same underlying se
    - App-wide actions (open solution, open file, build, ...) live in
      `src/Main/SharpDevelop/DevFlow/OpenDevelopDevFlowActions.cs`.
    - AddIn-specific actions live in a `<AddIn>DevFlowActions.cs` file inside that addin's project,
-     e.g. `src/AddIns/DisplayBindings/ILSpyAddIn/IlSpyDevFlowActions.cs`
-     (`od.ilspy.open-assembly`, `od.ilspy.status`),
+     e.g. `src/AddIns/DisplayBindings/AssemblyProjects/AssemblyProjectsDevFlowActions.cs`
+     (`od.assembly-project.open`, `od.assembly-project.status`),
      `src/AddIns/DisplayBindings/WpfDesign/WpfDesign.AddIn/Src/WpfDesignDevFlowActions.cs`. Follow
      this pattern (`od.<addin>.<verb>`) for a new addin rather than dumping everything into the
      shared file.

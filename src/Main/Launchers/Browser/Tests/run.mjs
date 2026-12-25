@@ -790,9 +790,8 @@ Console.WriteLine($"Seen: '{seen}'");
 	async 'decompiles an assembly'() {
 		await start();
 		await openFile('/ide/ICSharpCode.AvalonEdit.dll');
-		await decompiled('ICSharpCode.AvalonEdit.dll/');
-		await browser.action('od.ilspy.navigate-to-type', 'ICSharpCode.AvalonEdit', 'ICSharpCode.AvalonEdit.TextEditor');
-		await decompiled('TextEditor');
+		await until('the types are decompiled', async () => (await browser.action('od.assembly-project.status')).assemblies
+			.some(assembly => assembly.name.startsWith('ICSharpCode.AvalonEdit') && assembly.completed && assembly.done > 0), 60);
 	},
 
 	/** From nuget.org. */
@@ -956,13 +955,6 @@ const writeInFolder = (folder, name, text) => browser.evaluate(`writeInFolder(${
 
 const readInFolder = (folder, name) => browser.evaluate(
 	`folderOf(${JSON.stringify(folder)}).then(folder => folder.getFileHandle(${JSON.stringify(name)})).then(handle => handle.getFile()).then(file => file.text())`);
-
-function decompiled(name) {
-	return until(`${name} is decompiled`, async () => {
-		const { fileName, textPreview } = await browser.action('od.active-view');
-		return fileName?.startsWith('ilspy://') && fileName.includes(name) && textPreview.startsWith('using System;');
-	}, 60);
-}
 
 function terminalShows(text, seconds = 30) {
 	return until(`the terminal shows "${text}"`, async () => {

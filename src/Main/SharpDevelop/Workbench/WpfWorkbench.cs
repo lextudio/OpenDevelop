@@ -580,7 +580,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 
 		// Preferred strip order (VS-style): anything not listed sorts alphabetically afterwards.
 		static readonly string[] PreferredToolBarOrder = {
-			"Standard", "Edit", "Build", "Debug", "Search", "Bookmarks", "Navigation", "ILSpy"
+			"Standard", "Edit", "Build", "Debug", "Search", "Bookmarks", "Navigation"
 		};
 
 		static int ToolBarOrderIndex(string category)

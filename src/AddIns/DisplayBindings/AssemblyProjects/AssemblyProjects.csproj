@@ -8,8 +8,7 @@
     <NoWarn>$(NoWarn);CA1416</NoWarn>
     <UseWPF>true</UseWPF>
     <OutputType>Library</OutputType>
-    <!-- Not in AddIns/ before it replaces ILSpyAddIn. Start the IDE with -addindir: and this folder. -->
-    <OutputPath>..\..\..\..\artifacts\assembly-projects\</OutputPath>
+    <OutputPath>..\..\..\..\AddIns\DisplayBindings\Decompiler\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <SignAssembly>true</SignAssembly>
     <AssemblyOriginatorKeyFile>..\..\..\Main\ICSharpCode.SharpDevelop.snk</AssemblyOriginatorKeyFile>
@@ -22,5 +21,9 @@
     <ProjectReference Include="..\..\..\Main\Extensibility\OpenDevelop.Extensibility\OpenDevelop.Extensibility.csproj" Private="false" />
     <ProjectReference Include="..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
+  <!-- The add-in that this one replaced was built into the same folder; a checkout that still has its manifest would load both. -->
+  <Target Name="RemoveReplacedAddIn" AfterTargets="Build">
+    <Delete Files="$(OutDir)ILSpyAddIn.addin;$(OutDir)ILSpyAddIn.dll" />
+  </Target>
   <Import Project="..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.targets" />
 </Project>

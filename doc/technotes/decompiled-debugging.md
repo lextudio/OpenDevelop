@@ -22,8 +22,8 @@ PDB (a framework or NuGet assembly), **ILSpy generates the decompiled source and
 the debugger uses that PDB, so the user can stop, **step into, step through and set breakpoints**
 in the decompiled document, not merely look at it.
 
-The feature is an add-in of its own, `src/AddIns/Debugger/DecompiledSymbols`, which works with either decompiler (ILSpyAddIn, or a later one in its
-place) and with none. **Disabling it switches the feature off completely**:
+The feature is an add-in of its own, `src/AddIns/Debugger/DecompiledSymbols`, which works with the [decompiler](decompiler.md) and
+without it. **Disabling it switches the feature off completely**:
 no decompilation of any kind happens during debugging, by anyone. That requires the debug adapter
 to stop decompiling on its own, which it does today (see "Why a client-side change is not enough").
 
@@ -32,12 +32,14 @@ Out of scope: debugging code that already has a PDB, Source Link, and the Androi
 
 ## What exists today (verified in code)
 
+The rows that name ILSpyAddIn, and `ilspy://` documents below, describe the add-in that was deleted on 2026-12-24.
+
 | Piece | Where | Behaviour |
 |---|---|---|
 | Adapter decompiles by itself | `../sharpdbg` `ManagedDebugger_FrameSourceInfo.cs` `GetSourceInfoAtFrame(frame, decompileIfNeeded)`, `Decompilation/PortablePdbWriter2.cs` | A module with `MetadataReader.HasSymbols == false` is decompiled with the adapter's own ILSpy and a PDB is written to `<LocalAppData>/Temp/SharpIdeSymbolCache/<asm>/<mvid>/<asm>.decompiled.pdb`, then loaded with `ModuleMetadataReader.TryLoadSymbols`. A cached file is loaded without decompiling. |
 | `resolveStackFrame` | `ResolveStackFrameRequest.cs`, `DebugAdapter.cs:603` | Answers a frame again with the adapter's virtual `source.path` (`decompiled/<asm>/<mvid>/<asm>/<Type>.cs`), a line, and `decompiledSourceInfo`. |
 | `decompiledSourceInfo` is conditional | `CreateDecompiledSourceInfo` | `null` unless a **user-code assembly** is on the physical caller chain (`FindCallingUserCodeAssemblyPath`). A stack made only of framework frames therefore gets no `DecompiledSource`. Measured 2026-11-12 with a thread started on `Monitor.Exit`. |
-| IDE opens the decompiled type | `IDecompiledSourceNavigator` (Base), `ILSpyAddIn/DecompiledSourceNavigator.cs`, `WindowsDebugger.OpenFrameAsync` | Uses the frame's `MethodToken` + `ILOffset` and the IDE's **own** sequence points. The adapter's line numbers are not used because the two sides decompile with different `DecompilerSettings`. |
+| IDE opens the decompiled type | `IDecompiledSourceNavigator` (Base), `AssemblyProjects/DecompiledCodeNavigator.cs`, `WindowsDebugger.OpenFrameAsync` | Uses the frame's `MethodToken` + `ILOffset` and the IDE's **own** sequence points. The adapter's line numbers are not used because the two sides decompile with different `DecompilerSettings`. |
 | Stepping into decompiled code (old engine) | `ILSpyAddIn/ILSpySymbolSource.cs` | SharpDevelop's `ISymbolSource` implementation: fed ILSpy sequence points to the in-process debugger, active only with Just My Code off (`Handles` returns `!SD.Debugger.Options.EnableJustMyCode`). **Excluded from the build** (`ILSpyAddIn.csproj`: `Compile Remove="ILSpySymbolSource.cs"`); it targets `Debugger.Core`, which is gone. It is the precedent for the shape of this design: the ILSpy add-in supplies the symbols, so disabling it removes the feature. |
 | IDE can write a PDB | `ILSpyAddIn/ILSpy/Commands/GeneratePdbContextMenuEntry.cs` | Wraps ICSharpCode.Decompiler's `PortablePdbWriter` for an assembly (the "Generate PDB" command). |
 | Frame data on the client | `DapStackFrameInfo` (`Debugger.AddIn/Service/Dap/DapModels.cs`) | `FilePath`, `IsResolved`, `InstructionPointerReference`, `MethodToken`, `ILOffset`, `DecompiledSource`. |

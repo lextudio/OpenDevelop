@@ -117,6 +117,15 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="AssemblyProjects.Assemblies" xml:space="preserve">
+    <value>.NET 어셈블리</value>
+  </data>
+  <data name="AssemblyProjects.AssembliesAndPackages" xml:space="preserve">
+    <value>.NET 어셈블리 및 NuGet 패키지</value>
+  </data>
+  <data name="AssemblyProjects.Packages" xml:space="preserve">
+    <value>NuGet 패키지</value>
+  </data>
   <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
     <value>열 어셈블리:</value>
   </data>
@@ -7859,73 +7868,6 @@ SharpDevelop이 이 정보를 수집하여 자동으로 업로드할 수 있습�
   <data name="ICSharpCode.WPFDesigner.ContextMenu.ViewXAML" xml:space="preserve">
     <value>XAML 보기</value>
   </data>
-  <data name="ILSpyAddIn.ILSpyDoesNotExist" xml:space="preserve">
-    <value>지정한 위치에서 ILSpy를 찾을 수 없거나 SharpDevelop에 접근할 권한이 충분하지 않습니다.</value>
-  </data>
-  <data name="ILSpyAddIn.ILSpyPathNotSet" xml:space="preserve">
-    <value>ILSpy 경로가 아직 설정되지 않았습니다.</value>
-  </data>
-  <data name="ILSpyAddIn.OpenILSpyCommand" xml:space="preserve">
-    <value>ILSpy 열기</value>
-  </data>
-  <data name="ILSpyAddIn.SetILSpyPathDialog.ILSpyInfo" xml:space="preserve">
-    <value>이 기능에는 ILSpy가 필요합니다. 아직 없다면 다음 위치에서 무료로 다운로드할 수 있습니다:</value>
-  </data>
-  <data name="ILSpyAddIn.SetILSpyPathDialog.PathToILSpyExe" xml:space="preserve">
-    <value>ILSpy.exe의 전체 경로</value>
-  </data>
-  <data name="ILSpyAddIn.SetILSpyPathDialogTitle" xml:space="preserve">
-    <value>ILSpy 경로 설정</value>
-  </data>
-  <data name="ILSpy.Toolbar.Back" xml:space="preserve">
-    <value>뒤로</value>
-  </data>
-  <data name="ILSpy.Toolbar.OpenAssembly" xml:space="preserve">
-    <value>어셈블리 열기...</value>
-  </data>
-  <data name="ILSpy.ModuleTab" xml:space="preserve">
-    <value>모듈</value>
-  </data>
-  <data name="ILSpy.SelectionTab" xml:space="preserve"><value>선택 항목</value></data>
-  <data name="ILSpy.LayoutName" xml:space="preserve">
-    <value>ILSpy 레이아웃</value>
-  </data>
-  <data name="ILSpy.Toolbar.Forward" xml:space="preserve">
-    <value>앞으로</value>
-  </data>
-  <data name="ILSpy.Toolbar.ReloadAssemblies" xml:space="preserve">
-    <value>모든 어셈블리 다시 로드</value>
-  </data>
-  <data name="ILSpy.Toolbar.SortAssemblies" xml:space="preserve">
-    <value>어셈블리 목록을 이름순으로 정렬</value>
-  </data>
-  <data name="ILSpy.Toolbar.CollapseTreeNodes" xml:space="preserve">
-    <value>트리 노드 모두 축소</value>
-  </data>
-  <data name="ILSpy.Toolbar.SearchAssemblies" xml:space="preserve">
-    <value>어셈블리 검색</value>
-  </data>
-  <data name="ILSpy.Toolbar.ShowPublicOnly" xml:space="preserve">
-    <value>public 형식 및 멤버 표시</value>
-  </data>
-  <data name="ILSpy.Toolbar.ShowPublicAndInternal" xml:space="preserve">
-    <value>public 및 internal 형식 및 멤버 표시</value>
-  </data>
-  <data name="ILSpy.Toolbar.ShowAll" xml:space="preserve">
-    <value>모든 형식 및 멤버 표시</value>
-  </data>
-  <data name="ILSpy.Toolbar.SelectAssemblyList" xml:space="preserve">
-    <value>어셈블리 목록 선택</value>
-  </data>
-  <data name="ILSpy.Toolbar.ManageAssemblyLists" xml:space="preserve">
-    <value>어셈블리 목록 관리</value>
-  </data>
-  <data name="ILSpy.Toolbar.SelectLanguage" xml:space="preserve">
-    <value>언어 선택</value>
-  </data>
-  <data name="ILSpy.Toolbar.SelectLanguageVersion" xml:space="preserve">
-    <value>언어 버전 선택</value>
-  </data>
   <data name="MainWindow.CompilerMessages.ErrorCount" xml:space="preserve">
     <value>오류 ${Count}개</value>
   </data>
@@ -10527,29 +10469,8 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="WpfWorkbench.AdminToolTip" xml:space="preserve">
     <value>OpenDevelop이 관리자 권한으로 실행 중입니다.</value>
   </data>
-  <data name="ILSpy.OpenFromProcess.Title" xml:space="preserve">
-    <value>실행 중인 프로세스에서 열기</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.Process" xml:space="preserve">
-    <value>프로세스</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.Runtime" xml:space="preserve">
-    <value>런타임</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.Architecture" xml:space="preserve">
-    <value>아키텍처</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.EntryAssembly" xml:space="preserve">
-    <value>진입점 어셈블리</value>
-  </data>
   <data name="Global.Location" xml:space="preserve">
     <value>위치</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.AddSelected" xml:space="preserve">
-    <value>선택 항목 추가</value>
-  </data>
-  <data name="ILSpy.OpenFromProcess.AddEntryAssembly" xml:space="preserve">
-    <value>진입점 어셈블리 추가</value>
   </data>
   <data name="AdvancedService.DataType" xml:space="preserve">
     <value>데이터 형식</value>
@@ -10613,18 +10534,6 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   </data>
   <data name="Profiler.Timeline.Graph" xml:space="preserve">
     <value>그래프</value>
-  </data>
-  <data name="ILSpy.Compare.Swap" xml:space="preserve">
-    <value>왼쪽과 오른쪽 바꾸기</value>
-  </data>
-  <data name="ILSpy.Compare.ShowIdentical" xml:space="preserve">
-    <value>동일한 항목 표시</value>
-  </data>
-  <data name="ILSpy.Compare.ExpandAll" xml:space="preserve">
-    <value>모두 확장</value>
-  </data>
-  <data name="ILSpy.Compare.CopyJson" xml:space="preserve">
-    <value>JSON으로 클립보드에 복사</value>
   </data>
   <data name="WpfDesign.ChooseImage.Title" xml:space="preserve">
     <value>이미지 선택</value>

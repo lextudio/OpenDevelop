@@ -7,17 +7,8 @@
 // format) are done - see doc/technotes/ilspy.md's "Real versioned layout DTO" entries.
 //
 // Step 3, done: LayoutDocumentSnapshot/LayoutSnapshot.Documents, a Capture(DockWorkspace) overload,
-// and ReopenDocuments to restore them. The "virtual documents need special handling" concern
-// raised while scoping this turned out to already be solved: IViewContent.PrimaryFileName (not
-// PrimaryFile) is the general identity every document exposes, real or not - ILSpyAddIn's
-// DecompiledViewContent already overrides it to a synthetic "ilspy://<assembly>/<type>.cs" FileName
-// (ILSpyDecompilerService.DecompiledTypeReference.ToFileName/FromFileName, a reversible encoding),
-// and ILSpyDisplayBinding is already registered (ILSpyAddIn.addin, fileNamePattern "^ilspy://") to
-// resolve exactly that scheme through the ordinary SD.FileService.OpenFile pipeline - the same one
-// OpenLoadedModuleInILSpyCommand.cs already uses to open one. So there is no new "reopenable?"
-// extension point to build: Capture/ReopenDocuments work identically for real and virtual
-// documents by treating PrimaryFileName as the one identity that matters, skipping only the one
-// real non-identity case (an unsaved/untitled real file has no meaningful path to reopen by).
+// and ReopenDocuments to restore them. IViewContent.PrimaryFileName is the identity of every document, a file or
+// one named by a URL; only an unsaved file has no name to open it by again.
 //
 // Floating windows are not captured either (same gap as before) - Capture records a placeholder
 // for document panes so the panel *shape* round-trips, but never document content/identity beyond

@@ -63,7 +63,7 @@ namespace OpenDevelop.AssemblyProjects
 
 		static DecompilerChoices? ReadILSpySettings()
 		{
-			// The path ILSpyAddIn uses, and its test runs too.
+			// Where the ILSpy add-in kept them; test runs name their own file.
 			string? file = Environment.GetEnvironmentVariable("OD_TEST_MODE") == "1" ? Environment.GetEnvironmentVariable("OD_TEST_ILSPY_SETTINGS_FILE")
 				: Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify), "ICSharpCode", "ILSpy.xml");
 			if (string.IsNullOrEmpty(file) || !File.Exists(file))

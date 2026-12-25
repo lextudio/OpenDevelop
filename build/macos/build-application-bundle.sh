@@ -162,7 +162,7 @@ populate_repo_payload() {
     "$repo_root/AddIns/" "$macos/AddIns/"
 
   # XML files paired with a DLL are compiler/API documentation, not runtime
-  # configuration. Preserve genuine layouts such as Decompiler/Layouts/ILSpy.xml.
+  # configuration.
   while IFS= read -r -d '' documentation; do
     assembly_name="$(basename "${documentation%.xml}.dll")"
     if [[ -f "${documentation%.xml}.dll" || -f "$macos/$assembly_name" ]]; then
