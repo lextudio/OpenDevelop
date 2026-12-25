@@ -975,6 +975,9 @@ public sealed class DebuggerFeatureIntegrationTests
         {
             await _app.InvokeAsync("od.debug.stop");
         }
+        // The message was about that frame, and goes with it.
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (await _app.InvokeAsync("od.status-bar.message")).GetProperty("message").GetString()
+            is not { } message || !message.Contains("There is no source"), TimeSpan.FromSeconds(10)), "The status bar still speaks of the frame.");
 
         // The add-in wrote no symbols for the module during this test. The folder is the user's, so an earlier run may have written some.
         var cache = DecompiledFolder;

@@ -1103,6 +1103,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				RemoveCurrentLineMarker();
 				ActiveStatementReadOnly.Clear();
 				ClearBreakpointCandidates(null);
+				ShowNoSourceMessage(null);
 				OnDebugStopped(EventArgs.Empty);
 				TargetsChanged?.Invoke();
 				RefreshPads();
@@ -2365,6 +2366,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			var session = CurrentSession;
 			if (session == null || frame == null)
 				return result;
+			ShowNoSourceMessage(null);
 			await UseSourceLinkAsync(session, frame).ConfigureAwait(true);
 
 			if (frame.DecompiledSource == null && ((string.IsNullOrEmpty(frame.FilePath) && !frame.IsResolved) || IsDecompiledPath(frame.FilePath))) {
@@ -2402,13 +2404,25 @@ namespace ICSharpCode.SharpDevelop.Services
 			// The adapter names no assembly then, so nobody can show the code; a click that does nothing would look like a defect.
 			if (!HasSourceFile(frame) && result.DecompiledDocument == null && frame.MethodToken != 0) {
 				if (FindDecompiledSymbolProvider() == null)
-					SD.StatusBar.SetMessage(StringParser.Parse("${res:MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff}"), highlighted: true);
+					ShowNoSourceMessage(StringParser.Parse("${res:MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff}"));
 				else if (!session.RunsElsewhere) // nothing is decompiled for a program on another machine
-					SD.StatusBar.SetMessage(StringParser.Parse("${res:MainWindow.Windows.Debug.CallStack.NotDecompiled}",
-						new StringTagPair("Category", StringParser.Parse("${res:MainWindow.Windows.OutputWindow.DebugCategory}"))), highlighted: true);
+					ShowNoSourceMessage(StringParser.Parse("${res:MainWindow.Windows.Debug.CallStack.NotDecompiled}",
+						new StringTagPair("Category", StringParser.Parse("${res:MainWindow.Windows.OutputWindow.DebugCategory}"))));
 			}
 			RefreshPads();
 			return result;
+		}
+
+		static string noSourceMessage;
+
+		/// <summary>Says in the status bar why a frame has no code; null takes it back, unless something else is shown by now.</summary>
+		static void ShowNoSourceMessage(string message)
+		{
+			if (message != null)
+				SD.StatusBar.SetMessage(message, highlighted: true);
+			else if (noSourceMessage != null && SD.StatusBar.CurrentMessage == noSourceMessage)
+				SD.StatusBar.SetMessage("${res:MainWindow.StatusBar.ReadyMessage}");
+			noSourceMessage = message;
 		}
 
 		public void JumpToCurrentLine()
