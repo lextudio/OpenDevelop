@@ -71,7 +71,8 @@ the next ones 0.3, a first build of a small console project 3 seconds (iPad with
 ## Limits
 
 - No program that was built can be run or debugged, and there is no terminal, no Git, no design host and no other language server.
-- No completion in XAML: its service starts `dotnet msbuild` as a program to read a project.
+- No completion in XAML. The IDE reaches the server of an extension's `LanguageServerProvider` through a named pipe, and .NET for iOS has none
+  (`PlatformNotSupportedException` from `UnixDomainSocketEndPoint`). The server also starts `dotnet msbuild` as a program to read a project.
 - No extensions that run in a process of their own; Chat and the Start Page are left out for that reason.
 - Files of other applications cannot be opened. Files get into `Documents` over the cable.
 - `BuildHost.PrepareConsole` fills private fields of `System.Console`; a new runtime may need another look.
