@@ -12123,6 +12123,9 @@ Every translation is marked to be checked by you.</value>
   <data name="Designer.Properties.ShowEachProperty" xml:space="preserve">
     <value>Show each property</value>
   </data>
+  <data name="Designer.Paste.Refused" xml:space="preserve">
+    <value>This form cannot take:</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>This project uses {0}, which runs only on Windows, so its design view is not supported on this OS. {1} projects can be designed here.</value>
   </data>

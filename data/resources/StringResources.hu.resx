@@ -11566,6 +11566,9 @@ Az Esc megnyomásával megszakítja a műveletet.</value>
   <data name="Designer.Properties.ShowEachProperty" xml:space="preserve">
     <value>Minden tulajdonság megjelenítése</value>
   </data>
+  <data name="Designer.Paste.Refused" xml:space="preserve">
+    <value>Ez az űrlap nem tudja fogadni:</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>Ez a projekt a(z) {0} technológiát használja, amely csak Windowson fut, ezért a tervezőnézete ezen az operációs rendszeren nem támogatott. A(z) {1} projektek itt tervezhetők.</value>
   </data>

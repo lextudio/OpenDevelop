@@ -11565,6 +11565,9 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="Designer.Properties.ShowEachProperty" xml:space="preserve">
     <value>각 속성 표시</value>
   </data>
+  <data name="Designer.Paste.Refused" xml:space="preserve">
+    <value>이 폼에 추가할 수 없습니다:</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>이 프로젝트는 Windows에서만 실행되는 {0}을(를) 사용하므로 이 OS에서는 디자인 보기를 지원하지 않습니다. {1} 프로젝트는 여기서 디자인할 수 있습니다.</value>
   </data>

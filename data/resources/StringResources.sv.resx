@@ -11569,6 +11569,9 @@ Tryck på Esc för att avbryta åtgärden.</value>
   <data name="Designer.Properties.ShowEachProperty" xml:space="preserve">
     <value>Visa varje egenskap</value>
   </data>
+  <data name="Designer.Paste.Refused" xml:space="preserve">
+    <value>Formuläret kan inte ta emot:</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>Det här projektet använder {0}, som bara körs på Windows, så designvyn stöds inte på det här operativsystemet. {1}-projekt kan designas här.</value>
   </data>

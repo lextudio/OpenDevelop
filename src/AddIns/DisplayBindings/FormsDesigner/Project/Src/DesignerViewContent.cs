@@ -98,7 +98,6 @@ namespace ICSharpCode.FormsDesigner
 		string failedRemoteEdit;
 		bool loadWhenIdle, forceLoadWhenIdle;
 		readonly DesignerCommandController commands = new DesignerCommandController();
-		List<DesignerComponentInfo> remoteClipboard;
 		
 		readonly DesignerSourceCodeStorage sourceCodeStorage;
 
@@ -1806,7 +1805,7 @@ namespace ICSharpCode.FormsDesigner
 		/// old in-process designer was a WinForms control hosted inside that, so it was covered for
 		/// free; this surface is plain WPF and routes straight past it, finds no binding, and
 		/// reports CanExecute=false. Every handler was already implemented on this class - the
-		/// clipboard one down to a depth-ordered `remoteClipboard`, undo down to its own
+		/// clipboard one down to `ComponentClipboard`, undo down to its own
 		/// document-snapshot stacks - and nothing was calling any of them.
 		///
 		/// **Any WinForms-era plumbing attached to `SDWindowsFormsHost` is a candidate for the same
@@ -2839,7 +2838,7 @@ namespace ICSharpCode.FormsDesigner
 		/// as one selected element; the root, which owns the surface, counts as none).</summary>
 		bool CanExecuteEditCommand(string command)
 			=> DesignerStandardCommands.CanExecute(command,
-				new DesignerStandardCommands.Context(IsRemoteDesignerLoaded, SelectionIsRemovable ? 1 : 0, remoteClipboard?.Count > 0,
+				new DesignerStandardCommands.Context(IsRemoteDesignerLoaded, SelectionIsRemovable ? 1 : 0, ComponentClipboard.HasComponents,
 					HasDesignPoint: false, Sibling: null, SharesOneParent: false, SelectedHasChildren: false),
 				System.Array.Empty<string>(), _ => false);
 
@@ -2851,7 +2850,6 @@ namespace ICSharpCode.FormsDesigner
 			get { return CanExecuteEditCommand("copy"); }
 		}
 
-		const string ComponentClipboardFormat = "CF_DESIGNERCOMPONENTS";
 		public bool EnablePaste {
 			get { return CanExecuteEditCommand("paste"); }
 		}
@@ -2868,49 +2866,98 @@ namespace ICSharpCode.FormsDesigner
 
 		public void Cut()
 		{
-			remoteClipboard = SelectedRemoteComponents();
-			if (remoteClipboard.Count == 0) return;
-			ReportRemoteErrors(DeleteRemoteComponentsAsync(remoteClipboard));
+			var selected = SelectedRemoteComponents();
+			if (selected.Count == 0) return;
+			ComponentClipboard.Set(CopiedComponents.Take(RemoteDesignerState, selected.Select(component => component.Name)));
+			ReportRemoteErrors(DeleteRemoteComponentsAsync(selected));
 		}
 
 		public void Copy()
 		{
 			var selected = SelectedRemoteComponents();
-			if (selected.Count > 0) remoteClipboard = selected;
+			if (selected.Count > 0)
+				ComponentClipboard.Set(CopiedComponents.Take(RemoteDesignerState, selected.Select(component => component.Name)));
 		}
 
 		public void Paste()
 		{
-			if (remoteClipboard?.Count > 0)
-				ReportRemoteErrors(PasteRemoteComponentsAsync(remoteClipboard));
+			if (ComponentClipboard.Get() is { } copied)
+				ReportRemoteErrors(PasteRemoteComponentsAsync(copied));
 		}
 
-		System.Threading.Tasks.Task PasteRemoteComponentsAsync(List<DesignerComponentInfo> clipboard)
-			=> ExecuteRemoteEditAsync(async () => {
+		/// <summary>Adds the copied components to the form in one undo step and selects them. What this form cannot take, such as a control
+		/// of an assembly that its project does not reference, is left out with what it holds, and the user is told.</summary>
+		async System.Threading.Tasks.Task PasteRemoteComponentsAsync(CopiedComponents copied)
+		{
+			var refused = new List<string>();
+			var pasted = new List<string>();
+			await ExecuteRemoteEditAsync(async () => {
 				var client = remoteClient;
-				var state = RemoteDesignerState;
-				var root = state.Components.First(component => String.IsNullOrEmpty(component.Parent)).Name;
-				var nameMap = new Dictionary<string, string>(StringComparer.Ordinal);
-				foreach (var component in clipboard) {
-					var shortType = component.Type[(component.Type.LastIndexOf('.') + 1)..];
-					var prefix = Char.ToLowerInvariant(shortType[0]) + shortType.Substring(1);
-					var suffix = 1;
-					while (state.Components.Any(item => item.Name == prefix + suffix) || nameMap.Values.Contains(prefix + suffix)) suffix++;
-					nameMap[component.Name] = prefix + suffix;
+				var latest = RemoteDesignerState;
+				var root = latest.Components.First(component => String.IsNullOrEmpty(component.Parent) && component.IsControl && !component.IsTrayComponent).Name;
+				var present = latest.Components.Select(component => component.Name).ToHashSet(StringComparer.Ordinal);
+				var copies = copied.Items.Select(item => item.Name).ToHashSet(StringComparer.Ordinal);
+				var names = copied.NewNames(present);
+				var added = new HashSet<string>(StringComparer.Ordinal);
+				Exception firstError = null;
+				foreach (var item in copied.Items) {
+					var isTop = !copies.Contains(item.Parent);
+					if (!isTop && !added.Contains(item.Parent)) continue; // its container was refused
+					var name = names[item.Name];
+					var parent = !isTop ? names[item.Parent] : present.Contains(item.Parent) ? item.Parent : root;
+					var isTabPage = item.Type == "System.Windows.Forms.TabPage";
+					try {
+						var (x, y) = isTop ? (item.X + 10, item.Y + 10) : (item.X, item.Y);
+						if (StripOf(latest, item, parent) is { } strip)
+							latest = Accepted(await client.AddToolStripItemAsync(remoteDocumentVersion, strip, item.Type, strip == parent ? "" : parent, name,
+								System.Threading.CancellationToken.None));
+						else {
+							latest = Accepted(await client.AddElementAsync(remoteDocumentVersion, parent, new DesignerToolboxItemInfo { TypeName = item.Type }, name,
+								x, y, null, System.Threading.CancellationToken.None));
+							// Before the children come: anchored ones keep their distance to the edges of the size there is.
+							if (item.IsControl && !isTabPage && item.Width > 0 && item.Height > 0
+								&& latest.Components.First(component => component.Name == name) is var fresh && (fresh.Width != item.Width || fresh.Height != item.Height))
+								latest = Accepted(await client.SetBoundsAsync(remoteDocumentVersion, name, x, y, item.Width, item.Height, System.Threading.CancellationToken.None));
+						}
+					} catch (Exception exception) when (exception is not OperationCanceledException && client.IsAlive) {
+						AddInLog.Log.Warn("Forms designer: " + item.Type + " was not pasted: " + exception.Message);
+						firstError ??= exception;
+						refused.Add(item.Name);
+						if (latest.Components.All(component => component.Name != name)) continue;
+					}
+					added.Add(item.Name);
+					if (isTop) pasted.Add(name);
+					foreach (var property in item.Properties) {
+						// A ToolTip on another form gives its property to that form's controls only.
+						var now = latest.Components.First(component => component.Name == name).Properties.FirstOrDefault(candidate => candidate.Name == property.Name);
+						if (now == null || now.Value == property.Value) continue;
+						try {
+							latest = Accepted(await client.SetPropertyAsync(remoteDocumentVersion, name, property.Name, property.Value, System.Threading.CancellationToken.None));
+						} catch (Exception exception) when (exception is not OperationCanceledException && client.IsAlive) {
+							AddInLog.Log.Warn("Forms designer: " + name + "." + property.Name + " was not pasted: " + exception.Message);
+						}
+					}
 				}
-				DesignerSessionState latest = state;
-				foreach (var component in clipboard.OrderBy(item => ClipboardDepth(item, clipboard))) {
-					var parent = nameMap.TryGetValue(component.Parent, out var copiedParent) ? copiedParent
-						: state.Components.Any(item => item.Name == component.Parent) ? component.Parent : root;
-					latest = await client.AddElementAsync(remoteDocumentVersion, parent,
-						new DesignerToolboxItemInfo { TypeName = component.Type }, nameMap[component.Name],
-						component.X + 10, component.Y + 10, null, System.Threading.CancellationToken.None);
-					foreach (var property in component.Properties.Where(CanCopyRemoteProperty))
-						latest = await client.SetPropertyAsync(remoteDocumentVersion, nameMap[component.Name], property.Name, property.Value,
-							System.Threading.CancellationToken.None);
-				}
+				if (added.Count == 0) throw firstError ?? new FormsDesignerLoadException("There is nothing to paste.");
 				return latest;
 			});
+			if (IsRemoteDesignerLoaded) remoteControl.SelectComponents(pasted.ToArray());
+			if (refused.Count > 0)
+				SD.MessageService.ShowWarning(DesignerText.Get("Designer.Paste.Refused", "This form cannot take:") + " " + String.Join(", ", refused));
+
+			static DesignerSessionState Accepted(DesignerSessionState state)
+				=> state.Accepted ? state : throw new FormsDesignerLoadException(state.Error);
+		}
+
+		/// <summary>The strip that a menu item or a toolbar button goes to, below <paramref name="parent"/>; null for any other component.</summary>
+		static string StripOf(DesignerSessionState state, CopiedComponent item, string parent)
+		{
+			if (item.IsControl || String.IsNullOrEmpty(item.Parent)) return null;
+			var owner = state.Components.FirstOrDefault(component => component.Name == parent);
+			while (owner is { IsControl: false })
+				owner = state.Components.FirstOrDefault(component => component.Name == owner.Parent);
+			return owner?.Name;
+		}
 
 		public void Delete() => commands.Execute("Delete");
 
@@ -2943,33 +2990,6 @@ namespace ICSharpCode.FormsDesigner
 				return present.Length == 0 ? System.Threading.Tasks.Task.FromResult(RemoteDesignerState)
 					: ApplyRemoteEditAsync(() => remoteClient.DeleteElementsAsync(remoteDocumentVersion, present, System.Threading.CancellationToken.None));
 			});
-		}
-
-		static int ClipboardDepth(DesignerComponentInfo component, List<DesignerComponentInfo> components)
-		{
-			var depth = 0;
-			var parent = component.Parent;
-			while (components.FirstOrDefault(item => item.Name == parent) is { } ancestor) {
-				depth++;
-				parent = ancestor.Parent;
-			}
-			return depth;
-		}
-
-		static bool CanCopyRemoteProperty(DesignerPropertyInfo property)
-		{
-			// Copy/paste is another generic scalar-edit path.  Keep its eligibility on the
-			// same protocol boundary as the Properties pad so an opaque/read-only value from
-			// a host that omitted IsReadOnly cannot be copied and later submitted as text.
-			if (!property.ShouldSerialize || DesignerPropertySemantics.IsReadOnly(property) || property.IsNull
-				|| property.Name is "Name" or "Location" or "Size" or "Bounds" or "Parent") return false;
-			var type = property.TypeName;
-			return type == "System.String" || type == "System.Boolean" || type == "System.Char"
-				|| type == "System.Byte" || type == "System.SByte" || type == "System.Int16" || type == "System.UInt16"
-				|| type == "System.Int32" || type == "System.UInt32" || type == "System.Int64" || type == "System.UInt64"
-				|| type == "System.Single" || type == "System.Double" || type == "System.Decimal"
-				|| type == "System.Drawing.Point" || type == "System.Drawing.Size" || type == "System.Drawing.Color"
-				|| property.IsEnum;
 		}
 
 		public void SelectAll()

@@ -11436,6 +11436,9 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="Designer.Properties.ShowEachProperty" xml:space="preserve">
     <value>显示各个属性</value>
   </data>
+  <data name="Designer.Paste.Refused" xml:space="preserve">
+    <value>此窗体无法接收:</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>此项目使用 {0}，它只能在 Windows 上运行，因此在此操作系统上不支持其设计视图。{1} 项目可在此处设计。</value>
   </data>

@@ -11567,6 +11567,9 @@ Naciśnij Esc, aby anulować tę operację.</value>
   <data name="Designer.Properties.ShowEachProperty" xml:space="preserve">
     <value>Pokaż każdą właściwość</value>
   </data>
+  <data name="Designer.Paste.Refused" xml:space="preserve">
+    <value>Ten formularz nie może przyjąć:</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>Ten projekt używa {0}, który działa tylko w systemie Windows, więc jego widok projektowy nie jest obsługiwany w tym systemie. Projekty {1} można tu projektować.</value>
   </data>

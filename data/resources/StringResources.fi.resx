@@ -11567,6 +11567,9 @@ Peruuta toiminto painamalla Esc.</value>
   <data name="Designer.Properties.ShowEachProperty" xml:space="preserve">
     <value>Näytä jokainen ominaisuus</value>
   </data>
+  <data name="Designer.Paste.Refused" xml:space="preserve">
+    <value>Tähän lomakkeeseen ei voi lisätä:</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>Tämä projekti käyttää tekniikkaa {0}, joka toimii vain Windowsissa, joten sen suunnittelunäkymää ei tueta tässä käyttöjärjestelmässä. {1}-projekteja voi suunnitella täällä.</value>
   </data>

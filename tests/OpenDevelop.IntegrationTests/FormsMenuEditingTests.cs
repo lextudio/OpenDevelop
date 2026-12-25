@@ -247,6 +247,117 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 	}
 
 	/// <summary>The design host answers a moment after the edit. What the user does in that moment must still see the edit.</summary>
+	[Fact]
+	[Trait(RuntimeCell.TraitName, RuntimeCell.LibreWinForms)]
+	public Task Paste_KeepsTheSizeAndTheChildren_AndReachesAnotherForm_LibreWinForms() => PasteAsync(RuntimeCell.LibreWinForms);
+
+	[Fact(Skip = "The Microsoft designer backends are Windows-only; see AddInTests.MicrosoftDesignerBackendsAvailable.", SkipUnless = nameof(AddInTests.MicrosoftDesignerBackendsAvailable), SkipType = typeof(AddInTests))]
+	[Trait("DesignerBackend", "Microsoft")]
+	[Trait(RuntimeCell.TraitName, RuntimeCell.MicrosoftWinForms)]
+	public Task Paste_KeepsTheSizeAndTheChildren_AndReachesAnotherForm_MicrosoftWinForms() => PasteAsync(RuntimeCell.MicrosoftWinForms);
+
+	async Task PasteAsync(string cell)
+	{
+		var directory = await OpenFixture(cell, """
+			namespace WinFormsSample {
+			partial class Form1 {
+			    private System.Windows.Forms.Panel box;
+			    private System.Windows.Forms.Button ok;
+			    private System.Windows.Forms.TextBox name;
+			    private void InitializeComponent() {
+			        this.box = new System.Windows.Forms.Panel();
+			        this.ok = new System.Windows.Forms.Button();
+			        this.name = new System.Windows.Forms.TextBox();
+			        this.ok.Font = new System.Drawing.Font("Arial", 12F, System.Drawing.FontStyle.Bold);
+			        this.ok.Location = new System.Drawing.Point(12, 14);
+			        this.ok.Name = "ok";
+			        this.ok.Size = new System.Drawing.Size(130, 44);
+			        this.ok.Text = "Save";
+			        this.name.Location = new System.Drawing.Point(12, 70);
+			        this.name.Name = "name";
+			        this.name.Size = new System.Drawing.Size(150, 23);
+			        this.box.Controls.Add(this.name);
+			        this.box.Controls.Add(this.ok);
+			        this.box.Location = new System.Drawing.Point(20, 20);
+			        this.box.Name = "box";
+			        this.box.Size = new System.Drawing.Size(180, 110);
+			        this.Controls.Add(this.box);
+			        this.ClientSize = new System.Drawing.Size(420, 260);
+			        this.Name = "Form1";
+			    }
+			}}
+			""");
+		await File.WriteAllTextAsync(Path.Combine(directory, "Form2.cs"), """
+			namespace WinFormsSample {
+			public partial class Form2 : System.Windows.Forms.Form {
+			    public Form2() { InitializeComponent(); }
+			}}
+			""");
+		await File.WriteAllTextAsync(Path.Combine(directory, "Form2.Designer.cs"), """
+			namespace WinFormsSample {
+			partial class Form2 {
+			    private void InitializeComponent() {
+			        this.ClientSize = new System.Drawing.Size(420, 260);
+			        this.Name = "Form2";
+			    }
+			}}
+			""");
+
+		async Task RunAsync(string command)
+		{
+			var result = await app.InvokeAsync("od.forms-designer.routed-command", command);
+			Assert.True(result.GetProperty("success").GetBoolean() && result.GetProperty("executed").GetBoolean(), command + ": " + result);
+		}
+		async Task<string> SavedAsync(string form)
+		{
+			await app.InvokeAsync("od.file.save-all");
+			return await File.ReadAllTextAsync(Path.Combine(directory, form + ".Designer.cs"));
+		}
+		static void AssertPasted(string source)
+		{
+			Assert.True(source.Contains("panel1.Location = new System.Drawing.Point(30, 30);", StringComparison.Ordinal), source);
+			Assert.True(source.Contains("panel1.Size = new System.Drawing.Size(180, 110);", StringComparison.Ordinal), source);
+			Assert.True(source.Contains("button1.Location = new System.Drawing.Point(12, 14);", StringComparison.Ordinal), source);
+			Assert.True(source.Contains("button1.Size = new System.Drawing.Size(130, 44);", StringComparison.Ordinal), source);
+			Assert.True(source.Contains("button1.Text = \"Save\";", StringComparison.Ordinal), source);
+			Assert.Matches(@"button1\.Font = new System\.Drawing\.Font\(""Arial"", 12F, .*(Bold|1)", source);
+			// The one that is on top stays on top.
+			Assert.InRange(source.IndexOf("panel1.Controls.Add(textBox1)", StringComparison.Ordinal), 0, source.IndexOf("panel1.Controls.Add(button1)", StringComparison.Ordinal));
+		}
+
+		await app.InvokeAsync("od.forms-designer.select", "box");
+		await RunAsync("copy");
+		await RunAsync("paste");
+		AssertPasted(await SavedAsync("Form1"));
+		Assert.True((await app.InvokeFormsHistoryAsync("od.forms-designer.undo")).GetProperty("success").GetBoolean());
+		Assert.DoesNotContain("panel1", await SavedAsync("Form1"));
+
+		// Cut here, paste into another form.
+		await app.InvokeAsync("od.forms-designer.select", "box");
+		await RunAsync("cut");
+		Assert.DoesNotContain("ok = ", await SavedAsync("Form1"));
+		await app.InvokeAsync("od.open-file", Path.Combine(directory, "Form2.cs"));
+		JsonElement status = default;
+		Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+			status = await app.InvokeAsync("od.forms-designer.status");
+			return status.GetProperty("designerLoaded").GetBoolean();
+		}, TimeSpan.FromSeconds(120)), status.ToString());
+		await RunAsync("paste");
+		AssertPasted(await SavedAsync("Form2"));
+
+		// What is copied later in another program takes the place of the components. OpenAvalon 220 keeps a program's own formats inside the
+		// program outside Windows, so there it holds from 221 on.
+		if (OperatingSystem.IsWindows()) {
+			using (var copy = Process.Start(new ProcessStartInfo("clip") { RedirectStandardInput = true, UseShellExecute = false })!) {
+				await copy.StandardInput.WriteAsync("text");
+				copy.StandardInput.Close();
+				await copy.WaitForExitAsync();
+			}
+			var later = await app.InvokeAsync("od.forms-designer.routed-command", "paste");
+			Assert.False(later.GetProperty("canExecute").GetBoolean(), later.ToString());
+		}
+	}
+
 	async Task UndoSaveAndCloseRightAfterAnEditAsync(string cell)
 	{
 		var directory = await OpenFixture(cell, """

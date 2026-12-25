@@ -11565,6 +11565,9 @@ Druk op Esc om deze bewerking te annuleren.</value>
   <data name="Designer.Properties.ShowEachProperty" xml:space="preserve">
     <value>Elke eigenschap weergeven</value>
   </data>
+  <data name="Designer.Paste.Refused" xml:space="preserve">
+    <value>Dit formulier kan het volgende niet opnemen:</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>Dit project gebruikt {0}, dat alleen op Windows draait, dus de ontwerpweergave wordt op dit besturingssysteem niet ondersteund. {1}-projecten kunnen hier wel worden ontworpen.</value>
   </data>

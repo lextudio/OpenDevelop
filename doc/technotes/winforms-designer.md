@@ -343,8 +343,9 @@ in the PNG rather than appearing only as parent-side design outlines.
 TabControl, TreeView, ListView, DataGridView, MenuStrip and ToolStrip also have dedicated
 design-time renderers; the Host regression test asserts that adding a DataGridView changes the
 actual PNG, not only the component metadata. Remote single-selection Copy/Cut/Paste/Delete are
-wired to the IDE's standard clipboard commands. The parent retains only a neutral component
-description, and Paste asks the child to create an offset, uniquely named component.
+wired to the IDE's standard clipboard commands. The parent puts only a neutral component
+description on the clipboard (see "What a copy holds"), and Paste asks the child to create an offset,
+uniquely named component.
 Bring to Front and Send to Back now execute in the child and persist through
 `Controls.SetChildIndex`; remote Tab Order mode overlays each component's `TabIndex` on the
 rendered design surface.
@@ -364,8 +365,8 @@ effective position changes exactly once, and Shift-direction continues to use th
 Dragging on empty canvas space now displays a translucent marquee and selects every intersecting
 remote component from its root-surface bounds; Shift/Ctrl preserves and extends the prior selection.
 Property descriptors now carry `ShouldSerializeValue` across the neutral contract. Group paste
-restores changed string, Boolean, numeric, enum, Point, Size and Color values after recreating each
-control, while deliberately skipping unsupported complex editors and structural bounds properties.
+restores changed string, Boolean, numeric, enum, Point, Size, Color, Font and Padding values after
+recreating each control, while deliberately skipping unsupported complex editors.
 The remote Properties Pad `(Name)` field is editable. Renaming validates C# identifiers and
 container uniqueness in the child, updates the site/control name, rewrites the generated field and
 all `InitializeComponent` references through Roslyn, and remaps parent-side selection/lock handles.
@@ -1867,6 +1868,24 @@ rejected as worse than the overlap: drawing it inside the page body (which is wh
 overlapping a tab header is not worth a special case; consistency across components is what matters.
 The code says so at the placement site, so this does not get "fixed" a third time.
 
+## What a copy holds (`ComponentClipboard`)
+
+Copy and Cut take the selected components and everything in them (`CopiedComponents.Take`): name, type, container, location, size and
+the property values that the source sets. Containers come before their children and siblings in the order of `Controls`, which decides
+what lies on top. The text goes to the system clipboard under one format of our own, `OpenDevelop.WindowsForms.Components.1`, and no
+other, so Paste works in another form and in another OpenDevelop, and whatever is copied later, here or elsewhere, takes its place.
+The format's number changes with the content.
+Outside Windows both need OpenAvalon 221: version 220 gives other programs text only and keeps our format inside the process, so there
+Paste works between the forms of one OpenDevelop, and text copied in another program does not take the place of the components.
+
+Paste is one edit, so one undo step. The copied components themselves move by 10 pixels, their children stay where they were, and a
+size is set before the children come because anchored ones keep their distance to the edges. The container is the original one where
+the form has it, and the form otherwise. A property that the form does not have (the `ToolTip` of a provider it lacks) or refuses is
+left out with a line in the log; a component that it refuses is left out with what it holds, and the user is told.
+
+Not copied: controls in the panels of a SplitContainer or ToolStripContainer (the panels have no name to refer to), the cell in a
+TableLayoutPanel, the items of a list, images, event handlers and data bindings.
+
 ## The designer's Cut/Copy/Paste/Delete were dead — a WPF surface misses the WinForms bridge (2026-09-06)
 
 Wiring up the declared context menus (above) delivered 19 items, of which **four did not work**.
@@ -1890,8 +1909,8 @@ covered for free. **The out-of-process surface is plain WPF and routes straight 
 binding, and reports `CanExecute = false`.
 
 `FormsDesignerViewContent` had implemented `IClipboardHandler` in full the whole time -
-`EnableCut`/`Cut`/`Copy`/`Paste`/`Delete` and a `remoteClipboard` that deep-copies components and
-orders them by depth on paste. Nothing was calling it. `BindClipboardCommands` now adds the five
+`EnableCut`/`Cut`/`Copy`/`Paste`/`Delete` and a copy of the components, ordered by depth on paste
+(now `ComponentClipboard`). Nothing was calling it. `BindClipboardCommands` now adds the five
 `CommandBinding`s to the design surface.
 
 **Anything that assumed `SDWindowsFormsHost` is a candidate for the same bug.** That host is where

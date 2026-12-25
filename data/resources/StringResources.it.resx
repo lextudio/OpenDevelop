@@ -11575,6 +11575,9 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="Designer.Properties.ShowEachProperty" xml:space="preserve">
     <value>Mostra ogni proprietà</value>
   </data>
+  <data name="Designer.Paste.Refused" xml:space="preserve">
+    <value>Questo form non può accettare:</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>Questo progetto usa {0}, che funziona solo su Windows, quindi la vista di progettazione non è supportata su questo sistema operativo. Qui è possibile progettare i progetti {1}.</value>
   </data>

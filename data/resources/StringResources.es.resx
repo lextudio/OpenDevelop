@@ -11575,6 +11575,9 @@ Pulse Esc para cancelar esta operación.</value>
   <data name="Designer.Properties.ShowEachProperty" xml:space="preserve">
     <value>Mostrar cada propiedad</value>
   </data>
+  <data name="Designer.Paste.Refused" xml:space="preserve">
+    <value>Este formulario no admite:</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>Este proyecto usa {0}, que solo se ejecuta en Windows, por lo que su vista de diseño no se admite en este sistema operativo. Aquí se pueden diseñar proyectos de {1}.</value>
   </data>

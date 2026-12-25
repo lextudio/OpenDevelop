@@ -11553,6 +11553,9 @@ Esc tuto operaci zrušíte.</value>
   <data name="Designer.Properties.ShowEachProperty" xml:space="preserve">
     <value>Zobrazit jednotlivé vlastnosti</value>
   </data>
+  <data name="Designer.Paste.Refused" xml:space="preserve">
+    <value>Tento formulář nemůže přijmout:</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>Tento projekt používá {0}, které běží pouze ve Windows, proto jeho zobrazení návrhu není v tomto OS podporováno. Projekty {1} zde lze navrhovat.</value>
   </data>

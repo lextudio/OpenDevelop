@@ -11552,6 +11552,9 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
   <data name="Designer.Properties.ShowEachProperty" xml:space="preserve">
     <value>Afficher chaque propriété</value>
   </data>
+  <data name="Designer.Paste.Refused" xml:space="preserve">
+    <value>Ce formulaire ne peut pas recevoir :</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>Ce projet utilise {0}, qui ne fonctionne que sous Windows ; sa vue de conception n'est donc pas prise en charge sur ce système. Les projets {1} peuvent être conçus ici.</value>
   </data>

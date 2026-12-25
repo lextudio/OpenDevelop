@@ -11572,6 +11572,9 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="Designer.Properties.ShowEachProperty" xml:space="preserve">
     <value>各プロパティを表示</value>
   </data>
+  <data name="Designer.Paste.Refused" xml:space="preserve">
+    <value>このフォームには追加できません:</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>このプロジェクトは Windows でのみ動作する {0} を使用しているため、この OS ではデザイン ビューはサポートされません。{1} のプロジェクトはここでデザインできます。</value>
   </data>

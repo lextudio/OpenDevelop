@@ -11561,6 +11561,9 @@ Trykk Esc for å avbryte denne operasjonen.</value>
   <data name="Designer.Properties.ShowEachProperty" xml:space="preserve">
     <value>Vis hver egenskap</value>
   </data>
+  <data name="Designer.Paste.Refused" xml:space="preserve">
+    <value>Dette skjemaet kan ikke ta imot:</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>Dette prosjektet bruker {0}, som bare kjører på Windows, så designvisningen støttes ikke på dette operativsystemet. {1}-prosjekter kan designes her.</value>
   </data>

@@ -11576,6 +11576,9 @@ Drücken Sie Esc, um den Vorgang abzubrechen.</value>
   <data name="Designer.Properties.ShowEachProperty" xml:space="preserve">
     <value>Jede Eigenschaft anzeigen</value>
   </data>
+  <data name="Designer.Paste.Refused" xml:space="preserve">
+    <value>Dieses Formular kann Folgendes nicht aufnehmen:</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>Dieses Projekt verwendet {0}, das nur unter Windows läuft; seine Entwurfsansicht wird auf diesem Betriebssystem daher nicht unterstützt. {1}-Projekte können hier entworfen werden.</value>
   </data>

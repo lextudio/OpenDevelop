@@ -11790,6 +11790,9 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
   <data name="Designer.Properties.ShowEachProperty" xml:space="preserve">
     <value>Afișați fiecare proprietate</value>
   </data>
+  <data name="Designer.Paste.Refused" xml:space="preserve">
+    <value>Acest formular nu poate primi:</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>Acest proiect folosește {0}, care rulează doar pe Windows, deci vizualizarea de design nu este acceptată pe acest sistem. Proiectele {1} pot fi proiectate aici.</value>
   </data>
