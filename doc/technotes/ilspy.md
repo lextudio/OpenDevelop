@@ -2,8 +2,10 @@
 
 **Restored on 2026-12-24, on its way into the new decompiler.** The add-in this note describes, the hosted interface of ILSpy, was
 deleted that day in favour of our own decompiler ([decompiler.md](decompiler.md)) and brought back the same day, because the new one lacked
-many of its functions. It lives beside the new one until each function is connected there; ILSpy's own panes and layout go last. Meanwhile
-assemblies and packages open in the new decompiler, and in this one from its toolbar.
+many of its functions. Its files are still in `ILSpyAddIn`, but it is no add-in and
+no project of its own any more: `AssemblyProjects.csproj` links them, so where this note names `ILSpyAddIn.csproj`, `.addin` or `.dll`, read
+`AssemblyProjects.csproj` and `OpenDevelop.AssemblyProjects.addin` and `.dll`. Each function is connected to the new decompiler step by step;
+ILSpy's own panes and layout go last. Meanwhile assemblies and packages open in the new decompiler, and in ILSpy's panes from its toolbar.
 
 ## Status (2026-08-03): feature integration complete
 

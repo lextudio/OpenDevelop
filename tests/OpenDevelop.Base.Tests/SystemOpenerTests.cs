@@ -130,7 +130,7 @@ public sealed class SystemOpenerTests : IDisposable
 				Directory.CreateDirectory(Path.GetDirectoryName(file)!);
 				File.WriteAllText(file, "");
 			}
-			Assembly.Load("ILSpyAddIn").GetType("ICSharpCode.ILSpy.Util.ShellHelper", throwOnError: true)!
+			Assembly.Load("OpenDevelop.AssemblyProjects").GetType("ICSharpCode.ILSpy.Util.ShellHelper", throwOnError: true)!
 				.GetMethod("OpenFolderAndSelectItems")!.Invoke(null, new object[] { files });
 			Assert.Equal(new[] { "folder " + Path.Combine(root, "a"), "folder " + Path.Combine(root, "b") }, tablet.Opened);
 		} finally {

@@ -334,7 +334,7 @@ namespace ICSharpCode.ILSpyAddIn
 			// Application.Resources makes the {x:Type ...} implicit styles reachable through the
 			// ordinary resource lookup instead.
 			Application.Current.Resources.MergedDictionaries.Add(new System.Windows.ResourceDictionary {
-				Source = new Uri("pack://application:,,,/ILSpyAddIn;component/themes/generic.xaml", UriKind.Absolute)
+				Source = new Uri("pack://application:,,,/OpenDevelop.AssemblyProjects;component/themes/generic.xaml", UriKind.Absolute)
 			});
 
 			assemblyTreeModel = exportProvider.GetExportedValue<AssemblyTreeModel>();

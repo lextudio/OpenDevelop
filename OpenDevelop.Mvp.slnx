@@ -66,9 +66,6 @@
   <Folder Name="/src/AddIns/DisplayBindings/AssemblyProjects/">
     <Project Path="src/AddIns/DisplayBindings/AssemblyProjects/AssemblyProjects.csproj" />
   </Folder>
-  <Folder Name="/src/AddIns/DisplayBindings/ILSpyAddIn/">
-    <Project Path="src/AddIns/DisplayBindings/ILSpyAddIn/ILSpyAddIn.csproj" />
-  </Folder>
   <Folder Name="/src/AddIns/DisplayBindings/WpfDesign/">
     <Project Path="src/AddIns/DisplayBindings/WpfDesign/WpfDesign.AddIn/WpfDesign.AddIn.csproj" />
     <Project Path="src/AddIns/DisplayBindings/WpfDesign/WpfDesign.LanguageServer.LibreWpf/WpfDesign.LanguageServer.LibreWpf.csproj" />

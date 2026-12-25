@@ -37,7 +37,7 @@ problems, or whether it should just use a normal reference.
 The motivating case for sinking the bus into `ICSharpCode.Core`: `AvalonDockLayout`
 (`SharpDevelop.csproj`) needs to announce "the dock's raw active content changed" - which content
 became active - so that `PropertyPadViewModel` (also `SharpDevelop.csproj`, so a plain event would
-have worked *there*) and, in principle, any AddIn-hosted pane can react. `ILSpyAddIn.csproj`
+have worked *there*) and, in principle, any AddIn-hosted pane can react. `AssemblyProjects.csproj`
 *references* `SharpDevelop.csproj`; the reverse reference is impossible (circular project
 reference, a hard MSBuild error) - so if the shell ever needs to notify code that lives in an AddIn
 without a matching interface/service already registered for that purpose, a plain event or

@@ -27,9 +27,10 @@ engine only, `ICSharpCode.Decompiler`. The product OpenDecompile is the host wit
 
 ## Not there yet, or left out
 
-Every function of ILSpyAddIn is to be kept. Its code is beside this add-in and is connected to it step by step, as it is; improvements come after
+Every function of ILSpyAddIn is to be kept. Its files stay in their folder, are linked into `AssemblyProjects.csproj` and are
+connected step by step, as they are; improvements come after
 that. Until then the running processes, metadata tables, resources, analyzers, comparison, writing and choosing a PDB and the rest are reached in
-ILSpyAddIn itself.
+ILSpy's own panes (layout ILSpy).
 
 ## Tests
 

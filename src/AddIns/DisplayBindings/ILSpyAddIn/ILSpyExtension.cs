@@ -10,18 +10,11 @@ using OpenDevelop.Extensibility.Documents;
 namespace ICSharpCode.ILSpyAddIn
 {
 	/// <summary>
-	/// The hosted ILSpy decompiler, written against OpenDevelop.Extensibility. It runs in the IDE's process: it opens
+	/// The hosted ILSpy decompiler, written against OpenDevelop.Extensibility: what it contributes to the decompiler add-in (AssemblyProjectsExtension). It runs in the IDE's process: it opens
 	/// assemblies and <c>ilspy://</c> documents, decompiles for navigation, and adds ILSpy's own toolbar.
 	/// </summary>
-	[Contribution]
-	public sealed class ILSpyExtension : Extension
+	public static class ILSpyExtension
 	{
-		public override ExtensionConfiguration ExtensionConfiguration => new() {
-			Metadata = new ExtensionMetadata("ICSharpCode.ILSpyAddIn", new Version(1, 0), "Daniel Grunwald", "ILSpy AddIn",
-				"Can open ILSpy on a selected class or member."),
-			RequiresInProcessHosting = true,
-		};
-
 		/// <summary>The ILSpy toolbar strip, ordered like real ILSpy's own toolbar (ILSpy/Controls/MainToolBar.xaml).</summary>
 		internal static CommandPlacement Toolbar { get; } = CommandPlacement.ToolBar("ILSpy");
 
@@ -104,7 +97,7 @@ namespace ICSharpCode.ILSpyAddIn
 	}
 
 	/// <summary>
-	/// Loads ILSpyAddIn.dll at startup: DevFlow finds the od.ilspy.* actions only in assemblies already loaded when it looks for
+	/// Loads this assembly at startup: DevFlow finds the od.ilspy.* actions only in assemblies already loaded when it looks for
 	/// them, and this one otherwise loads when something of it is first used. The standalone decompiler also starts in the ILSpy layout.
 	/// </summary>
 	[Contribution]
