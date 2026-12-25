@@ -74,6 +74,38 @@ public sealed class DecompilerAnalyzeTests(OpenDevelopAppFixture app)
         }
     });
 
+    [Fact]
+    public Task NameOfASymbol_IsCopied_AndItsDocumentationOffered() => WithDebugTestAppAsync(async (_, file) =>
+    {
+        // Not chosen here: it opens the browser.
+        var menu = await app.InvokeAsync("od.editor.context-menu", file, 1, 1, "");
+        Assert.Contains("Search Microsoft Docs...", menu.GetProperty("headers").EnumerateArray().Select(header => header.GetString()));
+        if (!OperatingSystem.IsMacOS())
+            return; // the clipboard is read with a tool of macOS
+        var before = await RunAsync("pbpaste", null);
+        try
+        {
+            await ChooseAsync(file, "ComputeGreeting(string", "Copy FQ Name");
+            var copied = "";
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (copied = await RunAsync("pbpaste", null)) == "DebugTestApp.Program.ComputeGreeting", TimeSpan.FromSeconds(30)), "Copied: " + copied);
+        }
+        finally
+        {
+            await RunAsync("pbcopy", before);
+        }
+
+        static async Task<string> RunAsync(string tool, string? input)
+        {
+            using var process = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(tool) { RedirectStandardInput = true, RedirectStandardOutput = true })!;
+            if (input != null)
+                await process.StandardInput.WriteAsync(input);
+            process.StandardInput.Close();
+            var output = await process.StandardOutput.ReadToEndAsync();
+            await process.WaitForExitAsync();
+            return output;
+        }
+    });
+
     async Task<string> TermAsync(string part)
     {
         var term = "";
