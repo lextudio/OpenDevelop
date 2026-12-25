@@ -53,6 +53,7 @@
     <Compile Include="..\..\src\Main\SharpDevelop\Services\ProjectBrowserIconService.cs" Link="Project\ProjectBrowserIconService.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Services\ReadOnlyNodeLoader.cs" Link="Project\ReadOnlyNodeLoader.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Services\ClipboardWrapper.cs" Link="Services\ClipboardWrapper.cs" />
+    <Compile Include="..\..\src\Main\SharpDevelop\Services\ProjectBrowserTreeBuilder.ReadOnly.cs" Link="Project\ProjectBrowserTreeBuilder.ReadOnly.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Project\SlnxConfigurations.cs" Link="Project\SlnxConfigurations.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Logging\DispatcherExceptions.cs" Link="Logging\DispatcherExceptions.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Logging\FailedLayout.cs" Link="Logging\FailedLayout.cs" />

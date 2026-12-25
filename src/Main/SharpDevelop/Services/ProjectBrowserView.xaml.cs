@@ -101,6 +101,8 @@ internal partial class ProjectBrowserView : UserControl
         if (ReferenceEquals(selectsAloneOnMouseUp, node))
             ViewModel.SelectedNode = node;
         selectsAloneOnMouseUp = null;
+        if (ReferenceEquals(node, ViewModel.SelectedNode))
+            ViewModel.MarkSourceOf(node);
     }
 
     /// <summary>The menu of a right click on a row: that of the whole selection when the row is in it, else the row is selected alone.</summary>

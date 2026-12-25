@@ -11064,6 +11064,12 @@ Every translation is marked to be checked by you.</value>
   <data name="ProjectBrowser.Toolbar.SwitchViews" xml:space="preserve">
     <value>Switch between solutions and available views</value>
   </data>
+  <data name="ProjectBrowser.Source" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="ProjectBrowser.ShowInSource" xml:space="preserve">
+    <value>Show in Source</value>
+  </data>
   <data name="ProjectBrowser.Loading" xml:space="preserve">
     <value>Loading projects…</value>
   </data>

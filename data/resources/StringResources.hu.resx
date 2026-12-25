@@ -10525,6 +10525,12 @@ Az Esc megnyomásával megszakítja a műveletet.</value>
   <data name="ProjectBrowser.Toolbar.Refresh" xml:space="preserve">
     <value>Frissítés</value>
   </data>
+  <data name="ProjectBrowser.Source" xml:space="preserve">
+    <value>Forráskód</value>
+  </data>
+  <data name="ProjectBrowser.ShowInSource" xml:space="preserve">
+    <value>Megjelenítés a forráskódban</value>
+  </data>
   <data name="ProjectBrowser.Loading" xml:space="preserve">
     <value>Projektek betöltése…</value>
   </data>

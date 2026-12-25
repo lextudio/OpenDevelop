@@ -10535,6 +10535,12 @@ Drücken Sie Esc, um den Vorgang abzubrechen.</value>
   <data name="ProjectBrowser.Toolbar.Refresh" xml:space="preserve">
     <value>Aktualisieren</value>
   </data>
+  <data name="ProjectBrowser.Source" xml:space="preserve">
+    <value>Quellcode</value>
+  </data>
+  <data name="ProjectBrowser.ShowInSource" xml:space="preserve">
+    <value>Im Quellcode anzeigen</value>
+  </data>
   <data name="ProjectBrowser.Loading" xml:space="preserve">
     <value>Projekte werden geladen…</value>
   </data>

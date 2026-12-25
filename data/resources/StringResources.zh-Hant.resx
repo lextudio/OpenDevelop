@@ -10313,6 +10313,12 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="ProjectBrowser.Toolbar.Refresh" xml:space="preserve">
     <value>重新整理</value>
   </data>
+  <data name="ProjectBrowser.Source" xml:space="preserve">
+    <value>原始程式碼</value>
+  </data>
+  <data name="ProjectBrowser.ShowInSource" xml:space="preserve">
+    <value>在原始程式碼中顯示</value>
+  </data>
   <data name="ProjectBrowser.Loading" xml:space="preserve">
     <value>正在載入專案…</value>
   </data>

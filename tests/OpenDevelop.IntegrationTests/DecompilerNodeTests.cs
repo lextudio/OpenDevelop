@@ -21,6 +21,120 @@ public sealed class DecompilerNodeTests(OpenDevelopAppFixture app)
     });
 
     [Fact]
+    public Task TypesAndMembersOfAnOpenAssembly_AreBelowItsNamespaceAndOpenTheirFile() => WithMetadataAsync(async () =>
+    {
+        await ExpandAsync("DebugTestApp");
+        await ExpandAsync("Program");
+        await ExpandAsync("Base Types");
+        JsonElement baseTypes = default;
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (baseTypes = await NodeAsync("ReadOnlyNode", "Base Types")).GetProperty("childNames")
+            .EnumerateArray().Any(child => child.GetString()!.EndsWith("Object", StringComparison.OrdinalIgnoreCase)), TimeSpan.FromSeconds(30)), baseTypes.ToString());
+
+        var children = await ChildrenAsync("Program");
+        string member = children.Single(name => name.StartsWith("ComputeGreeting(", StringComparison.Ordinal));
+        Assert.True(await SelectAsync("ReadOnlyNode", member, expand: false));
+        await app.InvokeAsync("od.project-browser.open-selected");
+        JsonElement view = default;
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (view = await app.InvokeAsync("od.active-view")).TryGetProperty("caretLineText", out var line)
+            && line.GetString()?.Contains("string ComputeGreeting(") == true, TimeSpan.FromSeconds(30)), view.ToString());
+        Assert.EndsWith("Program.cs", view.GetProperty("fileName").GetString());
+
+        // ILSpy's entries for a member, and for two of them.
+        var menu = (await app.InvokeAsync("od.project-browser.context-menu", "ReadOnlyNode", member)).ToString();
+        Assert.Contains("Analyze", menu);
+        Assert.Contains("Decompile to new tab", menu);
+        Assert.Contains("Save Code", menu);
+    });
+
+    [Fact]
+    public Task ClickOnAMember_MarksItsFileInSourceAndKeepsTheSelection() => WithMetadataAsync(async () =>
+    {
+        Assert.False((await NodeAsync("ReadOnlySource", "Source")).GetProperty("isExpanded").GetBoolean());
+        await ExpandAsync("DebugTestApp");
+        await ExpandAsync("Program");
+        string member = (await ChildrenAsync("Program")).Single(name => name.StartsWith("ComputeGreeting(", StringComparison.Ordinal));
+        var clicked = await app.InvokeAsync("od.project-browser.click", "ReadOnlyNode", member);
+        Assert.False(clicked.TryGetProperty("error", out _), clicked.ToString());
+        Assert.True((await NodeAsync("ReadOnlySource", "Source")).GetProperty("isExpanded").GetBoolean());
+        var file = await NodeAsync("ReadOnlyFile", "Program.cs");
+        Assert.True(file.GetProperty("isMarked").GetBoolean(), file.ToString());
+        Assert.False(file.GetProperty("isSelected").GetBoolean(), file.ToString());
+        Assert.True((await NodeAsync("ReadOnlyNode", member)).GetProperty("isSelected").GetBoolean());
+
+        var invoked = await app.InvokeAsync("od.project-browser.invoke-context-menu", "ReadOnlyNode", "Show in Source", member);
+        Assert.True(invoked.GetProperty("started").GetBoolean(), invoked.ToString());
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (file = await NodeAsync("ReadOnlyFile", "Program.cs")).GetProperty("isSelected").GetBoolean(), TimeSpan.FromSeconds(10)), file.ToString());
+        var selection = await app.InvokeAsync("od.project-browser.selection");
+        Assert.Equal("Program.cs", selection.GetProperty("treeSelects").GetString());
+    });
+
+    [Fact]
+    public Task AnotherAssemblyAndTheActiveEditor_LeaveWhatIsExpanded() => WithMetadataAsync(async () =>
+    {
+        await ExpandAsync("DebugTestApp");
+        await ExpandAsync("Program");
+        await ChildrenAsync("Program");
+        string other = typeof(Assert).Assembly.Location;
+        await app.InvokeAsync("od.open-file", other);
+        string? opened = null;
+        try
+        {
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (opened = (await app.InvokeAsync("od.assembly-project.status")).GetProperty("assemblies").EnumerateArray()
+                .Select(assembly => assembly.GetProperty("name").GetString()!).FirstOrDefault(name => name.StartsWith("xunit", StringComparison.Ordinal))) != null
+                && (await NodeAsync("ReadOnlyProject", opened)).GetProperty("found").GetBoolean(), TimeSpan.FromSeconds(60)), "The other assembly is not in the pad");
+            var program = await NodeAsync("ReadOnlyNode", "Program");
+            Assert.True(program.GetProperty("isExpanded").GetBoolean(), program.ToString());
+            Assert.True(program.GetProperty("children").GetInt32() > 1, program.ToString());
+        }
+        finally
+        {
+            if (opened != null)
+                await app.InvokeAsync("od.assembly-project.close", opened);
+        }
+        Assert.True((await NodeAsync("ReadOnlyNode", "Program")).GetProperty("isExpanded").GetBoolean());
+
+        // The file of the active editor is marked, and Source stays closed.
+        Assert.True(await SelectAsync("ReadOnlyNode", "Program", expand: false));
+        await app.InvokeAsync("od.project-browser.open-selected");
+        JsonElement file = default;
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (file = await NodeAsync("ReadOnlyFile", "Program.cs")).GetProperty("isMarked").GetBoolean(), TimeSpan.FromSeconds(30)), file.ToString());
+        Assert.False((await NodeAsync("ReadOnlySource", "Source")).GetProperty("isExpanded").GetBoolean());
+    });
+
+    [Fact]
+    public Task ApiVisibility_HidesTypesAndKeepsWhatIsExpanded() => WithMetadataAsync(async () =>
+    {
+        await ExpandAsync("DebugTestApp");
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(() => SelectAsync("ReadOnlyNode", "Program", expand: false), TimeSpan.FromSeconds(30)));
+        string before = (await app.InvokeAsync("od.ilspy.api-visibility", "")).GetProperty("level").GetString()!;
+        try
+        {
+            await app.InvokeAsync("od.ilspy.api-visibility", "PublicOnly");
+            // Program is internal.
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => !await SelectAsync("ReadOnlyNode", "Program", expand: false), TimeSpan.FromSeconds(30)), "Program is still shown");
+            Assert.True((await NodeAsync("ReadOnlyNode", "Metadata")).GetProperty("isExpanded").GetBoolean());
+        }
+        finally
+        {
+            await app.InvokeAsync("od.ilspy.api-visibility", before);
+        }
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => await SelectAsync("ReadOnlyNode", "DebugTestApp", expand: true) && await SelectAsync("ReadOnlyNode", "Program", expand: false), TimeSpan.FromSeconds(30)), "Program did not come back");
+    });
+
+    Task<JsonElement> NodeAsync(string kind, string name) => app.InvokeAsync("od.project-browser.node", kind, name);
+
+    async Task ExpandAsync(string node)
+        => Assert.True(await OpenDevelopAppFixture.PollUntilAsync(() => SelectAsync("ReadOnlyNode", node, expand: true), TimeSpan.FromSeconds(30)), "No node " + node);
+
+    async Task<string[]> ChildrenAsync(string node)
+    {
+        string[] names = [];
+        await OpenDevelopAppFixture.PollUntilAsync(async () => (names = (await app.InvokeAsync("od.project-browser.node", "ReadOnlyNode", node)).GetProperty("childNames")
+            .EnumerateArray().Select(child => child.GetString()!).ToArray()).Length > 1, TimeSpan.FromSeconds(30));
+        return names;
+    }
+
+    [Fact]
     public Task MenuOfANode_IsIlSpysAndOpensANewTab() => WithMetadataAsync(async () =>
     {
         var menu = await app.InvokeAsync("od.project-browser.context-menu", "ReadOnlyNode", "DOS Header");

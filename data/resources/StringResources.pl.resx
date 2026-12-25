@@ -10526,6 +10526,12 @@ Naciśnij Esc, aby anulować tę operację.</value>
   <data name="ProjectBrowser.Toolbar.Refresh" xml:space="preserve">
     <value>Odśwież</value>
   </data>
+  <data name="ProjectBrowser.Source" xml:space="preserve">
+    <value>Kod źródłowy</value>
+  </data>
+  <data name="ProjectBrowser.ShowInSource" xml:space="preserve">
+    <value>Pokaż w kodzie źródłowym</value>
+  </data>
   <data name="ProjectBrowser.Loading" xml:space="preserve">
     <value>Ładowanie projektów…</value>
   </data>

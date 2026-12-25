@@ -10512,6 +10512,12 @@ Esc tuto operaci zrušíte.</value>
   <data name="ProjectBrowser.Toolbar.Refresh" xml:space="preserve">
     <value>Aktualizovat</value>
   </data>
+  <data name="ProjectBrowser.Source" xml:space="preserve">
+    <value>Zdrojový kód</value>
+  </data>
+  <data name="ProjectBrowser.ShowInSource" xml:space="preserve">
+    <value>Zobrazit ve zdrojovém kódu</value>
+  </data>
   <data name="ProjectBrowser.Loading" xml:space="preserve">
     <value>Načítají se projekty…</value>
   </data>

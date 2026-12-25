@@ -10524,6 +10524,12 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="ProjectBrowser.Toolbar.Refresh" xml:space="preserve">
     <value>새로 고침</value>
   </data>
+  <data name="ProjectBrowser.Source" xml:space="preserve">
+    <value>소스</value>
+  </data>
+  <data name="ProjectBrowser.ShowInSource" xml:space="preserve">
+    <value>소스에서 보기</value>
+  </data>
   <data name="ProjectBrowser.Loading" xml:space="preserve">
     <value>프로젝트를 로드하는 중…</value>
   </data>

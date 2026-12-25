@@ -10526,6 +10526,12 @@ Bu işlemi iptal etmek için Esc'ye basın.</value>
   <data name="ProjectBrowser.Toolbar.Refresh" xml:space="preserve">
     <value>Yenile</value>
   </data>
+  <data name="ProjectBrowser.Source" xml:space="preserve">
+    <value>Kaynak kod</value>
+  </data>
+  <data name="ProjectBrowser.ShowInSource" xml:space="preserve">
+    <value>Kaynak kodda göster</value>
+  </data>
   <data name="ProjectBrowser.Loading" xml:space="preserve">
     <value>Projeler yükleniyor…</value>
   </data>

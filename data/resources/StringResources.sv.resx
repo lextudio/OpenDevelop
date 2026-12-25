@@ -10528,6 +10528,12 @@ Tryck på Esc för att avbryta åtgärden.</value>
   <data name="ProjectBrowser.Toolbar.Refresh" xml:space="preserve">
     <value>Uppdatera</value>
   </data>
+  <data name="ProjectBrowser.Source" xml:space="preserve">
+    <value>Källkod</value>
+  </data>
+  <data name="ProjectBrowser.ShowInSource" xml:space="preserve">
+    <value>Visa i källkoden</value>
+  </data>
   <data name="ProjectBrowser.Loading" xml:space="preserve">
     <value>Läser in projekt…</value>
   </data>

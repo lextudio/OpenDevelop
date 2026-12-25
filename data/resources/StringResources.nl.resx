@@ -10524,6 +10524,12 @@ Druk op Esc om deze bewerking te annuleren.</value>
   <data name="ProjectBrowser.Toolbar.Refresh" xml:space="preserve">
     <value>Vernieuwen</value>
   </data>
+  <data name="ProjectBrowser.Source" xml:space="preserve">
+    <value>Broncode</value>
+  </data>
+  <data name="ProjectBrowser.ShowInSource" xml:space="preserve">
+    <value>Weergeven in broncode</value>
+  </data>
   <data name="ProjectBrowser.Loading" xml:space="preserve">
     <value>Projecten laden…</value>
   </data>

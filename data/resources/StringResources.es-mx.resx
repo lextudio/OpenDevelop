@@ -10528,6 +10528,12 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   <data name="ProjectBrowser.Toolbar.Refresh" xml:space="preserve">
     <value>Actualizar</value>
   </data>
+  <data name="ProjectBrowser.Source" xml:space="preserve">
+    <value>Código fuente</value>
+  </data>
+  <data name="ProjectBrowser.ShowInSource" xml:space="preserve">
+    <value>Mostrar en el código fuente</value>
+  </data>
   <data name="ProjectBrowser.Loading" xml:space="preserve">
     <value>Cargando proyectos…</value>
   </data>

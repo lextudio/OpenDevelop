@@ -10531,6 +10531,12 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="ProjectBrowser.Toolbar.Refresh" xml:space="preserve">
     <value>最新の情報に更新</value>
   </data>
+  <data name="ProjectBrowser.Source" xml:space="preserve">
+    <value>ソース</value>
+  </data>
+  <data name="ProjectBrowser.ShowInSource" xml:space="preserve">
+    <value>ソースで表示</value>
+  </data>
   <data name="ProjectBrowser.Loading" xml:space="preserve">
     <value>プロジェクトを読み込んでいます…</value>
   </data>

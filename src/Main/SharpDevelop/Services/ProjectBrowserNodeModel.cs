@@ -58,11 +58,10 @@ internal sealed partial class ProjectBrowserNodeModel : INotifyPropertyChanged
 
     /// <summary>Whether the node belongs to a project that is only there to read; its name is dimmed.</summary>
     public bool IsReadOnly => Kind is ProjectBrowserNodeKind.ReadOnlyProject or ProjectBrowserNodeKind.ReadOnlyFolder or ProjectBrowserNodeKind.ReadOnlyFile
-        or ProjectBrowserNodeKind.ReadOnlyNode;
+        or ProjectBrowserNodeKind.ReadOnlySource or ProjectBrowserNodeKind.ReadOnlyNode;
 
     /// <summary>Why the project is unavailable, or which file a decompiled assembly was read from.</summary>
-    public string? ToolTip => UnavailableReason ?? (Kind == ProjectBrowserNodeKind.ReadOnlyProject
-        ? ReadOnlyProjects.Items.FirstOrDefault(project => project.Folder == FullPath)?.DecompiledFrom?.AssemblyFile : null);
+    public string? ToolTip => UnavailableReason ?? Project?.DecompiledFrom?.AssemblyFile;
 
     public string FullPath { get; }
 
@@ -111,8 +110,27 @@ internal sealed partial class ProjectBrowserNodeModel : INotifyPropertyChanged
         }
     }
 
+    private bool isMarked;
+
+    /// <summary>Whether a frame marks the node: it is the file with the code of the type clicked last, or the one in the active editor.</summary>
+    public bool IsMarked {
+        get => isMarked;
+        set {
+            if (isMarked == value)
+                return;
+            isMarked = value;
+            NotifyPropertyChanged();
+        }
+    }
+
     /// <summary>Set for a node an add-in shows below a read-only project.</summary>
-    public IReadOnlyNode? Source { get; init; }
+    public IReadOnlyNode? Source { get; set; }
+
+    /// <summary>The project that a <see cref="ProjectBrowserNodeKind.ReadOnlyProject"/> node shows.</summary>
+    public ReadOnlyProject? Project { get; set; }
+
+    /// <summary>Done when the last update of the add-ins' nodes below this one is; <see cref="ReadOnlyNodeLoader"/> sets it.</summary>
+    public Task Updating { get; set; } = Task.CompletedTask;
 
     /// <summary>Adds the children that are not known yet; runs once, when the node is expanded.</summary>
     public Func<ProjectBrowserNodeModel, Task>? LoadChildrenAsync { get; set; }
@@ -150,29 +168,60 @@ internal sealed partial class ProjectBrowserNodeModel : INotifyPropertyChanged
         BoundProjectTree = updated.BoundProjectTree;
         ProjectPathHint = updated.ProjectPathHint;
         IncludeHint = updated.IncludeHint;
-
-        static (ProjectBrowserNodeKind, string, string) Key(ProjectBrowserNodeModel node) => (node.Kind, node.Name, node.FullPath);
-        var keys = updated.Children.Select(Key).ToHashSet();
+        Project = updated.Project;
         // The nodes of add-ins stand first and are in no newly built tree.
-        int first = Children.TakeWhile(node => node.Kind == ProjectBrowserNodeKind.ReadOnlyNode).Count();
-        for (int i = Children.Count - 1; i >= first; i--)
-            if (!keys.Contains(Key(Children[i])))
-                Children.RemoveAt(i);
-        for (int i = first; i < first + updated.Children.Count; i++) {
-            var child = updated.Children[i - first];
+        Merge(Children, updated.Children, Children.TakeWhile(node => node.Kind == ProjectBrowserNodeKind.ReadOnlyNode).Count());
+    }
+
+    /// <summary>Makes <paramref name="nodes"/> from <paramref name="first"/> on show what <paramref name="updated"/> shows, see <see cref="MergeFrom"/>.</summary>
+    public static void Merge(ObservableCollection<ProjectBrowserNodeModel> nodes, IReadOnlyList<ProjectBrowserNodeModel> updated, int first = 0)
+    {
+        static (ProjectBrowserNodeKind, string, string) Key(ProjectBrowserNodeModel node) => (node.Kind, node.Name, node.FullPath);
+        var keys = updated.Select(Key).ToHashSet();
+        for (int i = nodes.Count - 1; i >= first; i--)
+            if (!keys.Contains(Key(nodes[i])))
+                nodes.RemoveAt(i);
+        for (int i = first; i < first + updated.Count; i++) {
+            var child = updated[i - first];
             int existing = i;
-            while (existing < Children.Count && !Children[existing].IsSameNode(child))
+            while (existing < nodes.Count && !nodes[existing].IsSameNode(child))
                 existing++;
-            if (existing == Children.Count) {
-                Children.Insert(i, child);
+            if (existing == nodes.Count) {
+                nodes.Insert(i, child);
             } else {
                 if (existing != i)
-                    Children.Move(existing, i);
-                Children[i].MergeFrom(child);
+                    nodes.Move(existing, i);
+                nodes[i].MergeFrom(child);
             }
         }
-        while (Children.Count > first + updated.Children.Count)
-            Children.RemoveAt(Children.Count - 1);
+        while (nodes.Count > first + updated.Count)
+            nodes.RemoveAt(nodes.Count - 1);
+    }
+
+    /// <summary>
+    /// Shows this newly built project as <paramref name="replaced"/> was shown, the same assembly decompiled with other options into another folder:
+    /// what was expanded is expanded. The nodes of add-ins move here and are to be updated then.
+    /// </summary>
+    public void TakeOver(ProjectBrowserNodeModel replaced)
+    {
+        if (replaced.LoadChildrenAsync == null) {
+            LoadChildrenAsync = null;
+            Updating = replaced.Updating;
+            for (int i = 0; replaced.Children.Count > 0 && replaced.Children[0].Kind == ProjectBrowserNodeKind.ReadOnlyNode; i++) {
+                var node = replaced.Children[0];
+                replaced.Children.RemoveAt(0);
+                Children.Insert(i, node);
+            }
+        }
+        ExpandAs(this, replaced);
+
+        static void ExpandAs(ProjectBrowserNodeModel node, ProjectBrowserNodeModel other)
+        {
+            node.IsExpanded = other.IsExpanded;
+            foreach (var folder in other.Children.Where(child => child.Kind is ProjectBrowserNodeKind.ReadOnlySource or ProjectBrowserNodeKind.ReadOnlyFolder && child.IsExpanded))
+                if (node.Children.FirstOrDefault(child => child.Kind == folder.Kind && child.Name == folder.Name) is { } same)
+                    ExpandAs(same, folder);
+        }
     }
 
     public event PropertyChangedEventHandler PropertyChanged;

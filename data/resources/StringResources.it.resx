@@ -10534,6 +10534,12 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="ProjectBrowser.Toolbar.Refresh" xml:space="preserve">
     <value>Aggiorna</value>
   </data>
+  <data name="ProjectBrowser.Source" xml:space="preserve">
+    <value>Codice sorgente</value>
+  </data>
+  <data name="ProjectBrowser.ShowInSource" xml:space="preserve">
+    <value>Mostra nel codice sorgente</value>
+  </data>
   <data name="ProjectBrowser.Loading" xml:space="preserve">
     <value>Caricamento dei progetti…</value>
   </data>

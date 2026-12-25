@@ -28,6 +28,7 @@ using ICSharpCode.ILSpy.TextView;
 using ICSharpCode.ILSpy.Themes;
 using ICSharpCode.ILSpy.Util;
 using ICSharpCode.ILSpy.ViewModels;
+using ICSharpCode.ILSpyX;
 using ICSharpCode.ILSpyX.TreeView;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Workbench;
@@ -397,6 +398,9 @@ namespace ICSharpCode.ILSpyAddIn
 				// actually showing the current selection in sync, the same way re-selecting it would.
 				if (e.PropertyName is nameof(LanguageService.Language) or nameof(LanguageService.LanguageVersion))
 					lastDecompile = OnSelectionChangedAsync();
+				// The language writes the names of types and members.
+				if (e.PropertyName is nameof(LanguageService.Language))
+					ICSharpCode.SharpDevelop.Project.ReadOnlyProjects.NotifyNodesChanged();
 			};
 				// Do not publish a usable host until every pane and its dependencies exist. A failed
 				// first launch previously left initialized=true with null panes, turning the original
@@ -512,6 +516,12 @@ namespace ICSharpCode.ILSpyAddIn
 
 		static System.Threading.CancellationTokenSource showingInProject;
 
+		/// <summary>The assembly file and metadata token of the type or member a node stands for; null for other nodes and in a package. A base type can be in another assembly than its node.</summary>
+		internal static (string File, int Token)? PlaceOf(SharpTreeNode node)
+			=> node is ICSharpCode.ILSpy.TreeNodes.IMemberTreeNode { Member: { MetadataToken.IsNil: false, ParentModule.MetadataFile: { } module } entity }
+				&& module.GetLoadedAssembly() is var assembly && HasOwnFile(assembly)
+				? (assembly.FileName, System.Reflection.Metadata.Ecma335.MetadataTokens.GetToken(entity.MetadataToken)) : null;
+
 		/// <summary>
 		/// Shows a type or member, such as a result of the search or the analyzers, in its file of the Projects pad. False when it has none there: IL and
 		/// the other languages, an assembly in a package, what the compiler generated.
@@ -519,12 +529,9 @@ namespace ICSharpCode.ILSpyAddIn
 		static async Task<bool> ShowInProjectAsync(ICSharpCode.ILSpy.TreeNodes.ILSpyTreeNode node)
 		{
 			if (IlSpyMainMenus.Shown || App.ExportProvider.GetExportedValue<LanguageService>().Language is not CSharpLanguage
-				|| node is not ICSharpCode.ILSpy.TreeNodes.IMemberTreeNode { Member: { MetadataToken.IsNil: false } entity }
-				|| node.AncestorsAndSelf().OfType<ICSharpCode.ILSpy.TreeNodes.AssemblyTreeNode>().FirstOrDefault()?.LoadedAssembly is not { } assembly || !HasOwnFile(assembly))
+				|| PlaceOf(node) is not var (file, token))
 				return false;
 			var showing = showingInProject = new System.Threading.CancellationTokenSource();
-			string file = assembly.FileName;
-			int token = System.Reflection.Metadata.Ecma335.MetadataTokens.GetToken(entity.MetadataToken);
 			try {
 				return await Task.Run(() => OpenDevelop.AssemblyProjects.OpenAssemblies.IsAssembly(file))
 					&& await OpenDevelop.AssemblyProjects.OpenAssemblies.NavigateToAsync(file, token, cancellationToken: showing.Token)
@@ -532,7 +539,7 @@ namespace ICSharpCode.ILSpyAddIn
 			} catch (OperationCanceledException) {
 				return true;
 			} catch (Exception ex) {
-				LoggingService.Warn("Could not show " + entity.FullName + " in the project of " + file, ex);
+				LoggingService.Warn("Could not show " + node.Text + " in the project of " + file, ex);
 				return showing.IsCancellationRequested;
 			}
 		}

@@ -10,6 +10,20 @@
         <!-- The same visual is used for real and pinned rows.  Vertical spacing belongs to this
              template, so both representations have the identical measured pitch. -->
         <DataTemplate x:Key="ProjectBrowserNodeRow">
+            <Grid>
+            <!-- Marks the file with the code of the type clicked last, or of the active editor. It is no selection. -->
+            <Rectangle Margin="-3,0" RadiusX="3" RadiusY="3" Stroke="#D9A21B" StrokeDashArray="3 2" Fill="#40FFD24A">
+                <Rectangle.Style>
+                    <Style TargetType="Rectangle">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsMarked}" Value="True">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Rectangle.Style>
+            </Rectangle>
             <StackPanel Orientation="Horizontal" Margin="0,2" ToolTip="{Binding ToolTip}">
                 <StackPanel.Style>
                     <!-- Visual Studio dims an unavailable (unloaded/broken) project; the caption
@@ -43,6 +57,7 @@
                     </TextBlock.Style>
                 </TextBlock>
             </StackPanel>
+            </Grid>
         </DataTemplate>
         <!-- A pinned row shows that its node is selected as the row in the tree does. -->
         <Style x:Key="ProjectBrowserPinnedRow" TargetType="Border">

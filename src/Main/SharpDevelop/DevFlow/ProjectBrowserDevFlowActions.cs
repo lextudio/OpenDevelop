@@ -93,7 +93,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 
 		static object DescribeRect(Rect rect) => new { x = rect.X, y = rect.Y, width = rect.Width, height = rect.Height };
 
-		[DevFlowAction("od.project-browser.node", Description = "Find the first Project Browser node of a kind (optionally whose displayed name starts with a prefix) and report its displayed name, unavailable state and reason, and child count - the state the VS-style '(unavailable)' project rendering is built from")]
+		[DevFlowAction("od.project-browser.node", Description = "Find the first Project Browser node of a kind (optionally whose displayed name starts with a prefix) and report its displayed name, unavailable state and reason, and child count and names - the state the VS-style '(unavailable)' project rendering is built from")]
 		public static async Task<string> GetNode(string kind, string? namePrefix = null)
 		{
 			try {
@@ -113,7 +113,9 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 					name = node.Name,
 					isUnavailable = node.IsUnavailable,
 					unavailableReason = node.UnavailableReason, toolTip = node.ToolTip, isReadOnly = node.IsReadOnly,
-					children = node.Children.Count
+					isExpanded = node.IsExpanded, isSelected = node.IsSelected, isMarked = node.IsMarked,
+					children = node.Children.Count,
+					childNames = node.Children.Select(child => child.Name).ToArray()
 				});
 			} catch (Exception ex) {
 				return JsonSerializer.Serialize(new { found = false, error = ex.ToString() });
@@ -252,7 +254,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 
 				viewModel.SelectedNode = node;
 				var context = node.ToContext();
-				var items = ContextMenuItems(node, context);
+				var items = ContextMenuItems(viewModel, node, context);
 				return JsonSerializer.Serialize(new {
 					success = true,
 					node = node.Name,
@@ -278,7 +280,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 					return JsonSerializer.Serialize(new { started = false, error = "No matching " + kind + " node." });
 				viewModel.SelectedNode = node;
 				var context = node.ToContext();
-				var items = ContextMenuItems(node, context);
+				var items = ContextMenuItems(viewModel, node, context);
 				var item = FindMenuItem(items, id);
 				if (item == null)
 					return JsonSerializer.Serialize(new { started = false, error = "No context-menu item '" + id + "'." });
@@ -339,6 +341,8 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 					return JsonSerializer.Serialize(new { success = false, error = "No " + kind + " node named '" + name + "'." });
 				var keys = string.IsNullOrEmpty(modifiers) ? System.Windows.Input.ModifierKeys.None : Enum.Parse<System.Windows.Input.ModifierKeys>(modifiers, true);
 				if (!view.PressRow(node, keys)) {
+					if (view.StickyTree.ContainerOf(node) == null)
+						view.StickyTree.SelectAndBringIntoView(PathTo(viewModel.RootNodes, node));
 					if (view.StickyTree.ContainerOf(node) is not { } row)
 						return JsonSerializer.Serialize(new { success = false, error = "The row of '" + name + "' is not in view." });
 					row.IsSelected = true;
@@ -361,6 +365,19 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			} catch (Exception ex) {
 				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
 			}
+		}
+
+		static List<ProjectBrowserNodeModel> PathTo(IEnumerable<ProjectBrowserNodeModel> nodes, ProjectBrowserNodeModel node)
+		{
+			foreach (var candidate in nodes) {
+				if (candidate == node)
+					return new List<ProjectBrowserNodeModel> { node };
+				if (PathTo(candidate.Children, node) is { Count: > 0 } path) {
+					path.Insert(0, candidate);
+					return path;
+				}
+			}
+			return new List<ProjectBrowserNodeModel>();
 		}
 
 		static string DescribeSelection(ProjectBrowserViewModel viewModel)
@@ -399,7 +416,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				bool ofAddIn = selected.All(n => n.Source != null);
 				var items = menu == null ? Array.Empty<object>()
 					: ofAddIn ? menu.Items
-					: selected.Count < 2 ? ContextMenuItems(node, node.ToContext())
+					: selected.Count < 2 ? ContextMenuItems(viewModel, node, node.ToContext())
 					: ICSharpCode.Core.Presentation.MenuService.CreateMenuItems(null, several, several.ContextMenuPath, "ContextMenu");
 				if (!string.IsNullOrEmpty(id)) {
 					var item = FindMenuItem(items, id);
@@ -691,10 +708,10 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			return null;
 		}
 
-		static IEnumerable ContextMenuItems(ProjectBrowserNodeModel node, ProjectBrowserNodeContext context)
+		static IEnumerable ContextMenuItems(ProjectBrowserViewModel viewModel, ProjectBrowserNodeModel node, ProjectBrowserNodeContext context)
 			=> node.Source == null
 				? ICSharpCode.Core.Presentation.MenuService.CreateMenuItems(null, context, context.ContextMenuPath, "ContextMenu")
-				: node.Source.CreateContextMenu()?.Items ?? (IEnumerable)Array.Empty<object>();
+				: viewModel.CreateContextMenu(node)?.Items ?? (IEnumerable)Array.Empty<object>();
 
 		static List<object> Describe(IEnumerable items)
 		{

@@ -103,12 +103,12 @@ namespace OpenDevelop.AssemblyProjects
 		static bool IsModule(string fileName) => Path.GetExtension(fileName).ToLowerInvariant() is ".pdb" or ".wasm";
 		static bool IsModule(ReadOnlyProject project) => project.DecompiledFrom?.AssemblyFile == project.Folder;
 
-		internal static async Task OpenModuleAsync(string fileName, bool remember = false)
+		internal static async Task OpenModuleAsync(string fileName, bool remember = false, ReadOnlyProject? replaced = null)
 		{
 			fileName = Path.GetFullPath(fileName);
 			ReadOnlyProjects.Open(new ReadOnlyProject(Path.GetFileName(fileName), fileName, Array.Empty<string>()) {
 				DecompiledFrom = new DecompiledFrom(Path.GetFileName(fileName), "", new Version(0, 0), fileName),
-			});
+			}, replaced == null ? null : [replaced]);
 			if (remember)
 				await Task.Run(() => remembered.Value.Save(FilesToRemember())).ConfigureAwait(false);
 		}
@@ -134,8 +134,8 @@ namespace OpenDevelop.AssemblyProjects
 			if (entries.TryGetValue(project.Folder, out var entry)) {
 				if (await Task.Run(() => IsAssembly(entry.Assembly.AssemblyFile)).ConfigureAwait(false))
 					await OpenAsync(entry.Assembly.AssemblyFile, entry.Remember).ConfigureAwait(false);
-			} else if (IsModule(project) && File.Exists(project.Folder) && ReadOnlyProjects.Close(project)) {
-				await OpenModuleAsync(project.Folder).ConfigureAwait(false);
+			} else if (IsModule(project) && File.Exists(project.Folder)) {
+				await OpenModuleAsync(project.Folder, replaced: project).ConfigureAwait(false);
 			}
 		}
 
@@ -252,7 +252,7 @@ namespace OpenDevelop.AssemblyProjects
 					EnsureFileAsync = (path, token) => assembly.FindFile(path) is { } file ? assembly.EnsureFileAsync(file, token) : Task.CompletedTask,
 				},
 			};
-			var replaced = new List<ReadOnlyProject>();
+			var replaced = new List<Entry>();
 			await changing.WaitAsync().ConfigureAwait(false);
 			try {
 				if (entries.TryGetValue(assembly.Folder, out var open)) {
@@ -261,17 +261,19 @@ namespace OpenDevelop.AssemblyProjects
 				}
 				foreach (var old in entries.Values.Where(old => string.Equals(old.Assembly.AssemblyFile, assembly.AssemblyFile, StringComparison.OrdinalIgnoreCase))) {
 					entry.Remember |= old.Remember;
-					Remove(old);
-					replaced.Add(old.Project);
+					entries.TryRemove(old.Assembly.Folder, out _);
+					old.Closing.Cancel();
+					replaced.Add(old);
 				}
 				entries[assembly.Folder] = entry;
-				ReadOnlyProjects.Open(entry.Project);
+				ReadOnlyProjects.Open(entry.Project, replaced.Select(old => old.Project).ToArray());
+				replaced.ForEach(Release);
 			} finally {
 				changing.Release();
 			}
 			entry.Decompiling = Task.Run(() => DecompileAsync(entry));
 			foreach (var old in replaced)
-				await SD.MainThread.InvokeAsync(() => MoveTabsAsync(old, entry)).Unwrap().ConfigureAwait(false);
+				await SD.MainThread.InvokeAsync(() => MoveTabsAsync(old.Project, entry)).Unwrap().ConfigureAwait(false);
 			return entry;
 		}
 
@@ -313,6 +315,11 @@ namespace OpenDevelop.AssemblyProjects
 				return false;
 			return await SD.MainThread.InvokeAsync(() => SD.FileService.JumpToFilePosition(FileName.Create(position.FileName), position.Line, position.Column) != null);
 		}
+
+		/// <summary>The full path of the file with a top-level type of an open assembly, whether it is decompiled yet or not. Null when the assembly is not open or the type not shown.</summary>
+		internal static string? FileOfType(string assemblyFile, TypeDefinitionHandle type)
+			=> entries.Values.FirstOrDefault(entry => string.Equals(entry.Assembly.AssemblyFile, assemblyFile, StringComparison.OrdinalIgnoreCase))?.Assembly is { } assembly
+				&& assembly.FindFile(type) is { } file ? assembly.FullPath(file) : null;
 
 		static async Task DecompileAsync(Entry entry)
 		{
@@ -382,9 +389,14 @@ namespace OpenDevelop.AssemblyProjects
 				return false;
 			entry.Closing.Cancel();
 			ReadOnlyProjects.Close(entry.Project);
-			entry.Assembly.Dispose();
-			ReturnMemoryAsync(entry).FireAndForget();
+			Release(entry);
 			return true;
+		}
+
+		static void Release(Entry closed)
+		{
+			closed.Assembly.Dispose();
+			ReturnMemoryAsync(closed).FireAndForget();
 		}
 
 		/// <summary>

@@ -10526,6 +10526,12 @@ Peruuta toiminto painamalla Esc.</value>
   <data name="ProjectBrowser.Toolbar.Refresh" xml:space="preserve">
     <value>Päivitä</value>
   </data>
+  <data name="ProjectBrowser.Source" xml:space="preserve">
+    <value>Lähdekoodi</value>
+  </data>
+  <data name="ProjectBrowser.ShowInSource" xml:space="preserve">
+    <value>Näytä lähdekoodissa</value>
+  </data>
   <data name="ProjectBrowser.Loading" xml:space="preserve">
     <value>Ladataan projekteja…</value>
   </data>

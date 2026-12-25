@@ -41,9 +41,10 @@ namespace ICSharpCode.ILSpyAddIn
 			bool reloaded = model.AssemblyList.ListName == list.ListName;
 			list = model.AssemblyList;
 			loaded.Clear(); // of the list before, which keeps its assemblies
-			if (reloaded || IlSpyMainMenus.Shown)
+			if (reloaded || IlSpyMainMenus.Shown) {
 				Update();
-			else
+				ReadOnlyProjects.NotifyNodesChanged(); // ILSpy made its tree again, for another API visibility for example
+			} else
 				OpenListAsync(list).FireAndForget();
 		}
 
@@ -60,6 +61,7 @@ namespace ICSharpCode.ILSpyAddIn
 			if (list != chosen)
 				return; // yet another one was chosen meanwhile
 			Update();
+			ReadOnlyProjects.NotifyNodesChanged(); // of the assemblies that are in both lists
 			await OpenAssemblies.OpenListAsync(files);
 		}
 

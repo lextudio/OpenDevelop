@@ -15,7 +15,7 @@ using Microsoft.VisualStudio.ProjectSystem;
 
 namespace ICSharpCode.SharpDevelop.Services;
 
-internal static class ProjectBrowserTreeBuilder
+internal static partial class ProjectBrowserTreeBuilder
 {
     internal static ProjectBrowserNodeModel BuildFolderTree(string root, Func<bool> cancelled)
     {
@@ -25,30 +25,6 @@ internal static class ProjectBrowserTreeBuilder
         SortChildren(node, cancelled);
         AddNpmScripts(node, root);
         return node;
-    }
-
-    /// <summary>The tree of a project to read, from its list of files: they need not exist yet.</summary>
-    internal static ProjectBrowserNodeModel BuildReadOnlyTree(ReadOnlyProject project)
-    {
-        var root = new ProjectBrowserNodeModel(project.Name, project.Folder, true, ProjectBrowserNodeKind.ReadOnlyProject) {
-            LoadChildrenAsync = node => ReadOnlyNodeLoader.LoadAsync(node, project)
-        };
-        var folders = new Dictionary<string, ProjectBrowserNodeModel>(StringComparer.OrdinalIgnoreCase) { [""] = root };
-        foreach (var file in project.Files)
-            FolderNode(Path.GetDirectoryName(file) ?? "").Children.Add(new ProjectBrowserNodeModel(Path.GetFileName(file),
-                Path.Combine(project.Folder, file), false, ProjectBrowserNodeKind.ReadOnlyFile));
-        SortChildren(root);
-        return root;
-
-        ProjectBrowserNodeModel FolderNode(string relative)
-        {
-            if (folders.TryGetValue(relative, out var node))
-                return node;
-            node = new ProjectBrowserNodeModel(Path.GetFileName(relative), Path.Combine(project.Folder, relative), true, ProjectBrowserNodeKind.ReadOnlyFolder);
-            folders.Add(relative, node);
-            FolderNode(Path.GetDirectoryName(relative) ?? "").Children.Add(node);
-            return node;
-        }
     }
 
     // Reading package.json only parses JSON, so the group is shown in Restricted Mode too; running a script is what
@@ -354,30 +330,4 @@ internal static class ProjectBrowserTreeBuilder
         return false;
     }
 
-    private static int GetSortOrder(ProjectBrowserNodeKind kind) => kind switch
-    {
-        ProjectBrowserNodeKind.DependenciesFolder => -2,
-        ProjectBrowserNodeKind.ReferencesFolder => -2,
-        ProjectBrowserNodeKind.PackagesFolder => -2,
-        ProjectBrowserNodeKind.Folder or ProjectBrowserNodeKind.GhostFolder or ProjectBrowserNodeKind.WorkspaceFolder or ProjectBrowserNodeKind.ReadOnlyFolder => -1,
-        _ => 0,
-    };
-
-    private static void SortChildren(ProjectBrowserNodeModel node, Func<bool>? cancelled = null)
-    {
-        if (cancelled?.Invoke() == true)
-            throw new OperationCanceledException();
-        node.Children.Sort((a, b) =>
-        {
-            int order = GetSortOrder(a.Kind).CompareTo(GetSortOrder(b.Kind));
-            if (order != 0) return order;
-
-            return string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
-        });
-
-        foreach (var child in node.Children)
-        {
-            SortChildren(child, cancelled);
-        }
-    }
 }

@@ -10395,6 +10395,12 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="ProjectBrowser.Toolbar.Refresh" xml:space="preserve">
     <value>刷新</value>
   </data>
+  <data name="ProjectBrowser.Source" xml:space="preserve">
+    <value>源代码</value>
+  </data>
+  <data name="ProjectBrowser.ShowInSource" xml:space="preserve">
+    <value>在源代码中显示</value>
+  </data>
   <data name="ProjectBrowser.Loading" xml:space="preserve">
     <value>正在加载项目…</value>
   </data>

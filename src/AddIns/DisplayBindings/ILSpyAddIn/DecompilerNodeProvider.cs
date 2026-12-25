@@ -1,26 +1,31 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.IO;
 using System.Linq;
+using System.Reflection.Metadata;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 
+using ICSharpCode.Decompiler.TypeSystem;
 using ICSharpCode.ILSpy;
 using ICSharpCode.ILSpy.AssemblyTree;
 using ICSharpCode.ILSpy.TreeNodes;
+using ICSharpCode.ILSpy.Util;
 using ICSharpCode.ILSpyX.TreeView;
 using ICSharpCode.SharpDevelop.Project;
+
+using OpenDevelop.AssemblyProjects;
 
 namespace ICSharpCode.ILSpyAddIn
 {
 	/// <summary>
-	/// Shows ILSpy's own nodes of an assembly (metadata, references, resources) below it in the Projects pad. Its namespaces and
-	/// types are left out: they are the project's folders and files. Opening a node selects it in ILSpy's tree, and
-	/// <see cref="IlSpyWorkspaceHost"/> shows what is selected there.
+	/// Shows ILSpy's own nodes of an assembly (metadata, references, resources, namespaces with their types and members) below it in
+	/// the Projects pad. Opening a node selects it in ILSpy's tree, and <see cref="IlSpyWorkspaceHost"/> shows what is selected there.
 	/// </summary>
 	public sealed class DecompilerNodeProvider : IReadOnlyNodeProvider
 	{
@@ -32,14 +37,44 @@ namespace ICSharpCode.ILSpyAddIn
 			OpenAssembliesInILSpy.Update();
 			var assembly = model.AssemblyList.OpenAssembly(file, isAutoLoaded: true);
 			await assembly.GetLoadResultAsync();
-			// A .wasm file has no files in the pad that would stand for its namespaces and types.
-			return model.FindAssemblyNode(assembly) is { } node ? ChildrenOf(node, child => project.Files.Count == 0 || child is not NamespaceTreeNode) : [];
+			if (model.FindAssemblyNode(assembly) is not { } node)
+				return [];
+			// The node asks for the type system and the symbols of the whole assembly. Both are kept once they are read: not on this thread.
+			var version = model.CurrentLanguageVersion;
+			var settings = App.ExportProvider.GetExportedValue<SettingsService>();
+			await Task.Run(() => {
+				if (assembly.GetMetadataFileOrNull() is { } module) {
+					module.GetTypeSystemWithCurrentOptionsOrNull(settings, version);
+					assembly.GetDebugInfoOrNull();
+				}
+			});
+			return await ChildrenOfAsync(node);
 		}
 
-		static IReadOnlyList<IReadOnlyNode> ChildrenOf(SharpTreeNode node, Func<SharpTreeNode, bool>? shows = null)
+		static async Task<IReadOnlyList<IReadOnlyNode>> ChildrenOfAsync(SharpTreeNode node)
 		{
 			node.EnsureLazyChildren();
-			return node.Children.Where(child => !child.IsHidden && shows?.Invoke(child) != false).Select(child => new Node(child)).ToArray();
+			await LoadedAsync(node);
+			// ILSpy hides what its API visibility leaves out when a tree shows the node, and no tree does.
+			(node as ILSpyTreeNode)?.EnsureChildrenFiltered();
+			return node.Children.Where(child => !child.IsHidden).Select(child => new Node(child)).ToArray();
+		}
+
+		/// <summary>Derived types are looked for in the background; meanwhile the last child says so.</summary>
+		static Task LoadedAsync(SharpTreeNode node)
+		{
+			var loaded = new TaskCompletionSource();
+			node.Children.CollectionChanged += Check;
+			Check(null, null);
+			return loaded.Task;
+
+			void Check(object? sender, NotifyCollectionChangedEventArgs? e)
+			{
+				if (node.Children.Any(child => child is ThreadingSupport.LoadingTreeNode))
+					return;
+				node.Children.CollectionChanged -= Check;
+				loaded.TrySetResult();
+			}
 		}
 
 		sealed class Node(SharpTreeNode shown) : IReadOnlyNode
@@ -57,7 +92,18 @@ namespace ICSharpCode.ILSpyAddIn
 			public ImageSource? Icon => node.Icon as ImageSource;
 			public bool HasChildren => node.ShowExpander;
 
-			public Task<IReadOnlyList<IReadOnlyNode>> GetChildrenAsync(CancellationToken cancellationToken) => Task.FromResult(ChildrenOf(node));
+			public string? SourceFile {
+				get {
+					if (node is not IMemberTreeNode { Member: { } entity } || IlSpyWorkspaceHost.PlaceOf(node) is not var (file, _))
+						return null;
+					var type = entity as ITypeDefinition ?? entity.DeclaringTypeDefinition;
+					while (type?.DeclaringTypeDefinition is { } outer)
+						type = outer;
+					return type != null ? OpenAssemblies.FileOfType(file, (TypeDefinitionHandle)type.MetadataToken) : null;
+				}
+			}
+
+			public Task<IReadOnlyList<IReadOnlyNode>> GetChildrenAsync(CancellationToken cancellationToken) => ChildrenOfAsync(node);
 
 			public void Open() => IlSpyWorkspaceHost.ShowNode(node);
 

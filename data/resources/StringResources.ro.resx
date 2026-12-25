@@ -10749,6 +10749,12 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
   <data name="ProjectBrowser.Toolbar.Refresh" xml:space="preserve">
     <value>Reîncărcare</value>
   </data>
+  <data name="ProjectBrowser.Source" xml:space="preserve">
+    <value>Cod sursă</value>
+  </data>
+  <data name="ProjectBrowser.ShowInSource" xml:space="preserve">
+    <value>Afișare în codul sursă</value>
+  </data>
   <data name="ProjectBrowser.Loading" xml:space="preserve">
     <value>Se încarcă proiectele…</value>
   </data>

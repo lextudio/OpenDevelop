@@ -134,7 +134,7 @@ namespace ICSharpCode.ILSpy.TreeNodes
 			}
 		}
 
-		sealed class LoadingTreeNode : ILSpyTreeNode
+		internal sealed class LoadingTreeNode : ILSpyTreeNode
 		{
 			public override object Text {
 				get { return Resources.Loading; }

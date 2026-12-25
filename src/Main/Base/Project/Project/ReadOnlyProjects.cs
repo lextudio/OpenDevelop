@@ -78,15 +78,26 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// <summary>A project was closed.</summary>
 		public static event Action<ReadOnlyProject>? Closed;
 
+		/// <summary>The <see cref="IReadOnlyNodeProvider"/>s have other nodes than before for the same projects.</summary>
+		public static event EventHandler? NodesChanged;
+
+		public static void NotifyNodesChanged() => NodesChanged?.Invoke(null, EventArgs.Empty);
+
 		/// <summary>Opens a project; false when one with the same folder is open already.</summary>
-		public static bool Open(ReadOnlyProject project)
+		/// <param name="replaced">Open projects that this one takes the place of: they are closed, and nobody sees neither or both.</param>
+		public static bool Open(ReadOnlyProject project, IReadOnlyCollection<ReadOnlyProject>? replaced = null)
 		{
 			ArgumentNullException.ThrowIfNull(project);
+			ReadOnlyProject[] closed;
 			lock (sync) {
-				if (items.Any(item => string.Equals(item.Folder, project.Folder, StringComparison.OrdinalIgnoreCase)))
+				closed = items.Where(item => replaced?.Contains(item) == true).ToArray();
+				var kept = items.Except(closed).ToArray();
+				if (kept.Any(item => string.Equals(item.Folder, project.Folder, StringComparison.OrdinalIgnoreCase)))
 					return false;
-				Volatile.Write(ref items, items.Append(project).ToArray());
+				Volatile.Write(ref items, kept.Append(project).ToArray());
 			}
+			foreach (var old in closed)
+				Closed?.Invoke(old);
 			Changed?.Invoke(null, EventArgs.Empty);
 			return true;
 		}

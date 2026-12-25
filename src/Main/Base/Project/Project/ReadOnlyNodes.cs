@@ -17,7 +17,13 @@ namespace ICSharpCode.SharpDevelop.Project
 		ImageSource? Icon { get; }
 		bool HasChildren { get; }
 
-		/// <summary>Called once, when the node is expanded for the first time.</summary>
+		/// <summary>
+		/// The full path of the project's file with the code the node stands for, such as a type or member; null when it has none. The file
+		/// need not exist yet.
+		/// </summary>
+		string? SourceFile => null;
+
+		/// <summary>Called when the node is expanded for the first time.</summary>
 		Task<IReadOnlyList<IReadOnlyNode>> GetChildrenAsync(CancellationToken cancellationToken);
 
 		/// <summary>The user double-clicked the node, or chose it and pressed Enter.</summary>
@@ -35,7 +41,7 @@ namespace ICSharpCode.SharpDevelop.Project
 	{
 		const string AddInTreePath = "/SharpDevelop/Services/ReadOnlyNodeProviders";
 
-		/// <summary>Called on the main thread when the project is expanded for the first time.</summary>
+		/// <summary>Called on the main thread when the project is expanded for the first time, and again after <see cref="ReadOnlyProjects.NodesChanged"/>.</summary>
 		Task<IReadOnlyList<IReadOnlyNode>> GetNodesAsync(ReadOnlyProject project, CancellationToken cancellationToken);
 	}
 }

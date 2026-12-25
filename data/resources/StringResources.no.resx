@@ -10520,6 +10520,12 @@ Trykk Esc for å avbryte denne operasjonen.</value>
   <data name="ProjectBrowser.Toolbar.Refresh" xml:space="preserve">
     <value>Oppdater</value>
   </data>
+  <data name="ProjectBrowser.Source" xml:space="preserve">
+    <value>Kildekode</value>
+  </data>
+  <data name="ProjectBrowser.ShowInSource" xml:space="preserve">
+    <value>Vis i kildekoden</value>
+  </data>
   <data name="ProjectBrowser.Loading" xml:space="preserve">
     <value>Laster inn prosjekter…</value>
   </data>

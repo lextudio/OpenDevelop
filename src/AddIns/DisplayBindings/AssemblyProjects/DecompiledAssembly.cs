@@ -264,6 +264,9 @@ namespace OpenDevelop.AssemblyProjects
 		public DecompiledFile? FindFile(string fullPath)
 			=> filesByPath.GetValueOrDefault(Path.GetRelativePath(Folder, fullPath));
 
+		/// <summary>The file of a top-level type, or null when it is not shown.</summary>
+		internal DecompiledFile? FindFile(TypeDefinitionHandle topLevelType) => filesByType.GetValueOrDefault(topLevelType);
+
 		/// <summary>
 		/// Where a type or member is declared, or the statement at an IL offset of a method. It decompiles the file if it is not there yet, and
 		/// only that one. What has no source of its own, such as a method the compiler made, is found at the type that holds it. Null when the

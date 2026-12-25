@@ -10521,6 +10521,12 @@ Prima Esc para cancelar esta operação.</value>
   <data name="ProjectBrowser.Toolbar.Refresh" xml:space="preserve">
     <value>Actualizar</value>
   </data>
+  <data name="ProjectBrowser.Source" xml:space="preserve">
+    <value>Código-fonte</value>
+  </data>
+  <data name="ProjectBrowser.ShowInSource" xml:space="preserve">
+    <value>Mostrar no código-fonte</value>
+  </data>
   <data name="ProjectBrowser.Loading" xml:space="preserve">
     <value>A carregar projectos…</value>
   </data>

@@ -16,6 +16,7 @@ using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Dom;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Project;
+using ICSharpCode.SharpDevelop.Workbench;
 using ICSharpCode.SharpDevelop.Project.Commands;
 using ICSharpCode.ILSpy.Util;
 using ICSharpCode.ILSpy.ViewModels;
@@ -47,6 +48,11 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     private readonly IDisposable solutionOpenedSubscription;
     private readonly IDisposable solutionClosedSubscription;
     private readonly IDisposable filesChangedSubscription;
+    private readonly IDisposable workbenchChangedSubscription;
+    private List<ProjectBrowserNodeModel> clearedProjects = new();
+    private IViewContent? activeView;
+    private string? markedFile;
+    private ProjectBrowserNodeModel? markedNode;
     private IModelCollection<IProject>? observedProjects;
     private bool showUnloadedInFilter;
     private string? showUnloadedFilterKey;
@@ -84,7 +90,9 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         solutionClosedSubscription = MessageBus<SolutionClosedMessageEventArgs>.Subscribe(ProjectServiceChanged);
         filesChangedSubscription = MessageBus<ProjectFilesChangedMessageEventArgs>.Subscribe(ProjectFilesChanged);
         FolderWorkspace.Changed += ProjectServiceChanged;
-        ReadOnlyProjects.Changed += ProjectServiceChanged;
+        ReadOnlyProjects.Changed += ReadOnlyProjectsChanged;
+        ReadOnlyProjects.NodesChanged += ReadOnlyNodesChanged;
+        workbenchChangedSubscription = MessageBus<WorkbenchContextChangedEventArgs>.Subscribe(WorkbenchContextChanged);
         SD.ProjectService.ProjectItemAdded += ProjectServiceChanged;
         SD.ProjectService.LoadingSolutionChanged += ProjectServiceLoadingSolutionChanged;
         SD.ProjectService.ProjectItemRemoved += ProjectServiceChanged;
@@ -366,8 +374,18 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
 
     public ContextMenu CreateContextMenu(ProjectBrowserNodeModel node)
     {
-        if (node.Source != null)
-            return node.Source.CreateContextMenu();
+        if (node.Source != null) {
+            var menu = node.Source.CreateContextMenu();
+            if (node.Source.SourceFile is { } file && PathToSource(file).Count > 0) {
+                menu ??= new ContextMenu();
+                if (menu.Items.Count > 0)
+                    menu.Items.Insert(0, new Separator());
+                var show = new MenuItem { Header = ResourceService.GetString("ProjectBrowser.ShowInSource") };
+                show.Click += (_, _) => ShowInSource(file);
+                menu.Items.Insert(0, show);
+            }
+            return menu;
+        }
         var context = node.ToContext();
         return ICSharpCode.Core.Presentation.MenuService.CreateContextMenu(context, context.ContextMenuPath);
     }
@@ -380,7 +398,9 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         solutionClosedSubscription.Dispose();
         filesChangedSubscription.Dispose();
         FolderWorkspace.Changed -= ProjectServiceChanged;
-        ReadOnlyProjects.Changed -= ProjectServiceChanged;
+        ReadOnlyProjects.Changed -= ReadOnlyProjectsChanged;
+        ReadOnlyProjects.NodesChanged -= ReadOnlyNodesChanged;
+        workbenchChangedSubscription.Dispose();
         SD.ProjectService.ProjectItemAdded -= ProjectServiceChanged;
         SD.ProjectService.ProjectItemRemoved -= ProjectServiceChanged;
         SD.ProjectService.LoadingSolutionChanged -= ProjectServiceLoadingSolutionChanged;
@@ -567,6 +587,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         var gitStatusRoots = solution != null ? ProjectBrowserTreeBuilder.GetGitStatusRoots(solution) : Array.Empty<string>();
         int refreshVersion = Interlocked.Increment(ref treeRefreshVersion);
         if (!keepNodes || RootNodes.Count == 0) {
+            clearedProjects.AddRange(RootNodes.Where(node => node.Project != null)); // they come back as they were
             RootNodes.Clear();
             SelectedNode = null;
             IsLoading = solution != null || folder != null;
@@ -612,20 +633,19 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
                         return;
                     }
                     if (roots != null) {
-                        for (int i = 0; i < roots.Length; i++) {
-                            while (i < RootNodes.Count && !RootNodes[i].IsSameNode(roots[i]))
-                                RootNodes.RemoveAt(i);
-                            if (i == RootNodes.Count) {
-                                RootNodes.Add(roots[i]);
-                            } else {
-                                RootNodes[i].MergeFrom(roots[i]);
-                                RefreshOverlayRecursive(RootNodes[i]);
-                            }
-                        }
-                        while (RootNodes.Count > roots.Length)
-                            RootNodes.RemoveAt(RootNodes.Count - 1);
-                        // Nodes that are gone must not stay selected.
+                        var selected = SelectedNode;
+                        var known = RootNodes.ToArray();
+                        var changed = KeepReadOnlyProjects(roots);
+                        ProjectBrowserNodeModel.Merge(RootNodes, roots);
+                        foreach (var node in RootNodes.Intersect(known))
+                            RefreshOverlayRecursive(node);
+                        // Nodes that are gone must not stay selected. One that moved to another project does, although the TreeView let go of it.
                         ChangeSelection(() => selection.Keep(VisibleNodes()));
+                        if (selected != null && SelectedNode != selected && VisibleNodes().Contains(selected))
+                            SelectedNode = selected;
+                        foreach (var node in changed)
+                            ReadOnlyNodeLoader.LoadAsync(node, node.Project).FireAndForget();
+                        Mark(markedFile, expand: false);
                     }
                     IsLoading = false;
                 });
@@ -642,6 +662,106 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         }
     }
     
+    /// <summary>
+    /// Lets the projects to read look as before in the new tree. Returns those with loaded nodes of add-ins whose project is another one now: the same
+    /// file read again, or decompiled with other options.
+    /// </summary>
+    private List<ProjectBrowserNodeModel> KeepReadOnlyProjects(ProjectBrowserNodeModel[] roots)
+    {
+        var before = RootNodes.Concat(clearedProjects).Where(node => node.Project != null).ToArray();
+        clearedProjects.Clear();
+        var changed = new List<ProjectBrowserNodeModel>();
+        for (int i = 0; i < roots.Length; i++) {
+            if (roots[i].Project is not { } project)
+                continue;
+            var node = roots[i];
+            if (before.FirstOrDefault(other => other.IsSameNode(node)) is { } same) {
+                bool isChanged = same.Project != project;
+                if (!RootNodes.Contains(same)) {
+                    same.MergeFrom(node);
+                    roots[i] = same;
+                }
+                node = same;
+                if (!isChanged)
+                    continue;
+            } else if (project.DecompiledFrom?.AssemblyFile is { } file && before.FirstOrDefault(other => other.Project.DecompiledFrom?.AssemblyFile == file) is { } replaced) {
+                node.TakeOver(replaced);
+            } else {
+                continue;
+            }
+            if (node.LoadChildrenAsync == null)
+                changed.Add(node);
+        }
+        return changed;
+    }
+
+    /// <summary>The way to a file of a project to read: the project, its Source folder, folders and the file. Empty when it is not there.</summary>
+    private IReadOnlyList<ProjectBrowserNodeModel> PathToSource(string file)
+    {
+        if (RootNodes.FirstOrDefault(node => node.Project?.Contains(file) == true) is not { } root
+            || root.Children.FirstOrDefault(node => node.Kind == ProjectBrowserNodeKind.ReadOnlySource) is not { } source)
+            return [];
+        var path = new List<ProjectBrowserNodeModel> { root, source };
+        foreach (string name in Path.GetRelativePath(source.FullPath, file).Split(Path.DirectorySeparatorChar)) {
+            if (path[^1].Children.FirstOrDefault(node => string.Equals(node.Name, name, StringComparison.OrdinalIgnoreCase)) is not { } next)
+                return [];
+            path.Add(next);
+        }
+        return path;
+    }
+
+    private IReadOnlyList<ProjectBrowserNodeModel> Mark(string file, bool expand)
+    {
+        markedFile = file;
+        var path = file != null ? PathToSource(file) : [];
+        if (expand)
+            foreach (var folder in path.SkipLast(1))
+                folder.IsExpanded = true;
+        var node = path.LastOrDefault();
+        if (node != markedNode) {
+            if (markedNode != null)
+                markedNode.IsMarked = false;
+            markedNode = node;
+        }
+        if (node != null)
+            node.IsMarked = true;
+        return path;
+    }
+
+    /// <summary>The user clicked a type or member of an assembly: marks the file with its code. The selection stays.</summary>
+    public void MarkSourceOf(ProjectBrowserNodeModel node)
+    {
+        if (node.Source?.SourceFile is { } file)
+            Mark(file, expand: true);
+    }
+
+    /// <summary>Goes from a type or member to the file with its code.</summary>
+    private void ShowInSource(string file)
+    {
+        if (Mark(file, expand: true) is { Count: > 0 } path) {
+            SelectedNode = path[^1];
+            ((ProjectBrowserView)Content).StickyTree.SelectAndBringIntoView(path);
+        }
+    }
+
+    private void WorkbenchContextChanged(object sender, EventArgs e)
+    {
+        // It also comes when only the active pad changed.
+        var view = SD.Workbench.ActiveViewContent;
+        if (view == activeView)
+            return;
+        activeView = view;
+        Mark(view?.PrimaryFileName?.ToString(), expand: false); // its project may be opened later
+    }
+
+    private void ReadOnlyProjectsChanged(object sender, EventArgs e) => RefreshSolutionTree(keepNodes: true);
+
+    private void ReadOnlyNodesChanged(object sender, EventArgs e)
+        => SD.MainThread.InvokeAsyncAndForget(() => {
+            foreach (var node in RootNodes.Where(node => node.Project != null && node.LoadChildrenAsync == null))
+                ReadOnlyNodeLoader.LoadAsync(node, node.Project).FireAndForget();
+        });
+
     private void UpdateView(bool folderView)
     {
         IsFolderView = folderView;

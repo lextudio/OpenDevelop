@@ -10521,6 +10521,12 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="ProjectBrowser.Toolbar.Refresh" xml:space="preserve">
     <value>Обновить</value>
   </data>
+  <data name="ProjectBrowser.Source" xml:space="preserve">
+    <value>Исходный код</value>
+  </data>
+  <data name="ProjectBrowser.ShowInSource" xml:space="preserve">
+    <value>Показать в исходном коде</value>
+  </data>
   <data name="ProjectBrowser.Loading" xml:space="preserve">
     <value>Загрузка проектов…</value>
   </data>

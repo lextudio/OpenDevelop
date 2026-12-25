@@ -210,6 +210,26 @@ internal partial class StickyTreeView : UserControl
         container.IsSelected = true;
     }
 
+    /// <summary>Selects the last item of a path from a root item down, also when its row is out of view: rows are only made for what is seen.</summary>
+    public void SelectAndBringIntoView(IReadOnlyList<object> path)
+    {
+        ItemsControl parent = tree;
+        foreach (var item in path) {
+            parent.UpdateLayout();
+            if (parent.ItemContainerGenerator.ContainerFromItem(item) == null && parent.Items.IndexOf(item) is >= 0 and var index) {
+                FindDescendant<VirtualizingPanel>(parent)?.BringIndexIntoViewPublic(index);
+                parent.UpdateLayout();
+            }
+            if (parent.ItemContainerGenerator.ContainerFromItem(item) is not TreeViewItem container)
+                return;
+            parent = container;
+        }
+        if (parent is TreeViewItem row) {
+            row.BringIntoView();
+            row.IsSelected = true;
+        }
+    }
+
     /// <summary>The row of an item; null while it is scrolled out of view.</summary>
     public TreeViewItem? ContainerOf(object item) => FindContainer(tree, item);
 
