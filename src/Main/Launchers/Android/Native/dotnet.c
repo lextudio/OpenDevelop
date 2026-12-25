@@ -1,6 +1,6 @@
 // The `dotnet` program that the IDE starts on Android. An application may only run files that were installed with its package, so this
 // small program is one of them (libdotnet.so). It hands its folder, arguments and environment to the build process, or for `exec` to the
-// design host's, and copies back what that writes. The protocol is described in Ide/WorkerProtocol.cs.
+// design host's, and copies back what that writes. The protocol is described in Shared/Ide/WorkerProtocol.cs.
 #include <errno.h>
 #include <stdint.h>
 #include <stdio.h>

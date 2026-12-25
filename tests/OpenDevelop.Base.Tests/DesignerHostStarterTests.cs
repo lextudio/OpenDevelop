@@ -40,6 +40,7 @@ public class DesignerHostStarterTests
 		string token = "";
 		public DesignerHostStart? Start;
 		public int? ProcessId { get; init; }
+		public bool SharesProcess { get; init; }
 		public int ReportedProcessId { get; init; }
 		public Stream Stream { get; private set; } = Stream.Null;
 		public bool HasExited => exited.Task.IsCompleted;
@@ -142,6 +143,29 @@ public class DesignerHostStarterTests
 		var error = await Assert.ThrowsAsync<IOException>(() => call.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
 		Assert.Contains("ended before it completed 'session/flush'", error.Message);
 		Assert.Contains("the host's last words", error.Message);
+	}
+
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public async Task A_slow_call_ends_its_host_only_when_that_has_a_process(bool sharesProcess)
+	{
+		var answer = new TaskCompletionSource<DesignerEditSet>();
+		var starter = new InProcessStarter { SharesProcess = sharesProcess, Flush = () => answer.Task };
+		using var client = new Client(starter);
+		await client.StartAsync();
+		var call = client.InvokeAsync<DesignerEditSet>("session/flush", new { sessionId = "s", documentId = "d", baseVersion = 1L }, TestContext.Current.CancellationToken, TimeSpan.FromMilliseconds(50));
+		if (!sharesProcess) {
+			await Assert.ThrowsAsync<TimeoutException>(() => call.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
+			Assert.Equal(1, starter.Kills);
+			return;
+		}
+		await Task.Delay(500, TestContext.Current.CancellationToken);
+		Assert.False(call.IsCompleted);
+		answer.SetResult(new DesignerEditSet());
+		Assert.NotNull(await call.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
+		Assert.Equal(0, starter.Kills);
+		Assert.True(client.IsAlive);
 	}
 
 	[Fact]

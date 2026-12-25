@@ -43,6 +43,12 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 
 		/// <summary>Ends the host and what it started. Does nothing when it has ended.</summary>
 		void Kill();
+
+		/// <summary>
+		/// Whether the host runs in this process. It cannot be ended then, only cut off, and a new one starts from nothing on the same
+		/// processor; so a call that would end it when it takes too long has no time limit.
+		/// </summary>
+		bool SharesProcess => false;
 	}
 
 	/// <summary>A connection to a host that cannot read this process's files, such as one in a web worker.</summary>

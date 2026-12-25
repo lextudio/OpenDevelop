@@ -57,11 +57,15 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Host
 		/// <summary>
 		/// Serves the IDE over a stream, for a platform that cannot start this host as a program: its
 		/// <see cref="IDesignerHostStarter"/> runs this wherever it can and hands the other end of the stream to the IDE.
-		/// Returns when the stream ends; each call has a language service of its own.
+		/// Returns when the stream ends, which also cancels the work on every open request, since there is no process to end; each call has a
+		/// language service of its own.
 		/// </summary>
 		public static async Task RunAsync(Stream stream)
 		{
-			using var rpc = new JsonRpc(new HeaderDelimitedMessageHandler(stream, stream, DesignerJsonRpc.CreateFormatter())) { ExceptionStrategy = ExceptionProcessing.CommonErrorData };
+			using var rpc = new JsonRpc(new HeaderDelimitedMessageHandler(stream, stream, DesignerJsonRpc.CreateFormatter())) {
+				ExceptionStrategy = ExceptionProcessing.CommonErrorData,
+				CancelLocallyInvokedMethodsWhenConnectionIsClosed = true,
+			};
 			DesignerJsonRpc.AttachDiagnosticTracing(rpc);
 			RegisterMethods(rpc, "");
 			rpc.StartListening();

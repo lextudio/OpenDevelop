@@ -34,6 +34,7 @@ sealed class HostStarter(string ide, Action<string> log) : IDesignerHostStarter
 	{
 		public Stream Stream => stream;
 		public int? ProcessId => null;
+		public bool SharesProcess => true;
 		public bool HasExited => running.IsCompleted;
 		public Task<int?> Exited { get; } = running.ContinueWith(_ => (int?)null, TaskScheduler.Default);
 		public void Kill() => stream.Dispose();

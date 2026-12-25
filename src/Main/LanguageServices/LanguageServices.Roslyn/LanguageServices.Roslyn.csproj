@@ -15,6 +15,9 @@
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Features" />
     <PackageReference Include="Microsoft.CodeAnalysis.VisualBasic.Workspaces" />
     <PackageReference Include="Microsoft.CodeAnalysis.VisualBasic.Features" />
+    <!-- Where Roslyn keeps its index can only be answered through an internal service. -->
+    <PackageReference Include="Krafs.Publicizer" PrivateAssets="all" />
+    <Publicize Include="Microsoft.CodeAnalysis.Workspaces:Microsoft.CodeAnalysis.Host.IPersistentStorageConfiguration;Microsoft.CodeAnalysis.Workspaces:Microsoft.CodeAnalysis.Storage.SolutionKey" />
   </ItemGroup>
   <ItemGroup>
     <!-- Roslynator's refactorings and compiler-diagnostic fixes (Apache-2.0). The packages are analyzer-only: nothing is referenced

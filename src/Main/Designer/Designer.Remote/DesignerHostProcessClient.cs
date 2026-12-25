@@ -275,6 +275,8 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 
 		async Task<T> InvokeCoreAsync<T>(string method, object arguments, CancellationToken cancellationToken, TimeSpan timeout, bool terminateHostOnTimeout)
 		{
+			if (terminateHostOnTimeout && connection is { SharesProcess: true })
+				timeout = Timeout.InfiniteTimeSpan;
 			try {
 				return await rpc.InvokeWithParameterObjectAsync<T>(method, arguments, cancellationToken)
 					.WaitAsync(timeout, cancellationToken).ConfigureAwait(false);

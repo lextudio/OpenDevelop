@@ -72,7 +72,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
         public CSharpVBLanguageService(Func<string, IReadOnlyList<LanguageServiceProjectSnapshot>>? snapshotProvider)
         {
             this.snapshotProvider = snapshotProvider;
-            _workspace = new AdhocWorkspace(MefHostServices.DefaultHost);
+            _workspace = new AdhocWorkspace(RoslynHostServices.Default);
             _documentVariantsByTfm = new Dictionary<DocumentId, Dictionary<string, RoslynDocumentId>>();
             _documentProjectFileNames = new Dictionary<DocumentId, string>();
             _projectsByLanguage = new Dictionary<string, RoslynProjectId>(StringComparer.OrdinalIgnoreCase);
