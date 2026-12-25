@@ -86,7 +86,7 @@ daemon over a private protocol.
 1. Node projects in a container, and port discovery that feeds the Blazor and script debuggers.
 2. Dev containers: read `.devcontainer/devcontainer.json` and open the solution's tools in the container.
 3. `container builder` management, registry login, push and tag.
-4. An Options page (engines added by hand, default CPU and memory).
+4. Default CPU and memory on the options page.
 
 Non-goals: a Compose engine, Kubernetes, bundling or installing the runtime, GPU passthrough.
 
@@ -107,8 +107,15 @@ tools know of an engine. It is internal to the extension for now; it is written 
 | WSL containers | computer | "Windows: WSL Containers" below |
 | Docker | `docker context` | `docker` on `PATH`, then the installers' folders; it must be able to say its version |
 | Podman | `podman system connection`, or one local engine without any | the same; a `docker` that is Podman counts as Podman |
+| Added by hand | row of the table in Tools > Options > Containers | the program of the row; one that says it is Podman counts as Podman, any other as Docker |
 
 Docker Desktop, OrbStack, Colima and Rancher Desktop are Docker contexts, not engines of their own.
+
+**Added by hand** (`AddedEngines.cs`): a name, a program (a full path or a name on `PATH`) and an environment, such as
+`DOCKER_HOST=ssh://me@build`. For a tool that takes Docker's commands, such as `nerdctl`, or a server without a context. The IDE builds the
+page from the setting `ICSharpCode.ContainerManager.AddedEngines`, which is plain text and no place for a password. Every command of the
+engine gets the environment: the add-in's own, those in the Terminal, and the debugger's (`ToolEnvironment`,
+[debugging.md](debugging.md)). An engine whose program is missing is listed and says so.
 
 **The choice** (`EngineSelection`). With more than one engine, each window has a list of them. The choice is kept per solution or opened
 folder, in the setting `ICSharpCode.ContainerManager.Engines`; the last one made counts for those without their own. Without any, the
@@ -127,13 +134,12 @@ Limits:
 
 What was checked, and what was not:
 
-- Podman 4.9.3 on Linux: every operation (`LiveEngineTests`, run with `OD_LIVE_CONTAINER_ENGINES=1`), and in the IDE on macOS, through a
-  wrapper that runs that Podman: choosing it, F5, the debugger and Hot Reload (`ContainerHotReloadTests` with
-  `OD_CONTAINER_ENGINE=Podman`). The parsers are tested against its recorded output.
-- **Docker was not run at all.** Its output in the tests is written after its documentation. `LiveEngineTests` on a computer with Docker
-  checks it.
-- Not tried either: Podman connections (`podman machine`), engines on another computer, Windows containers, a system with SELinux, and
-  the engines of Windows since `wslc` was put behind the contract (its unit tests pass).
+- Podman 4.9.3 and Docker 29.1.3 on Linux: every operation (`LiveEngineTests`, run with `OD_LIVE_CONTAINER_ENGINES=1`), and in the IDE on
+  macOS, through a wrapper that runs that tool in a Linux container: choosing the engine, F5, the debugger and Hot Reload
+  (`ContainerHotReloadTests` with `OD_CONTAINER_ENGINE=Podman` or `Docker`). The parsers are tested against their recorded output.
+- Not tried: Docker Desktop, OrbStack and the others as they are installed on a user's computer, Podman connections (`podman machine`),
+  engines on another computer, Windows containers, a system with SELinux, and the engines of Windows since `wslc` was put behind the
+  contract (its unit tests pass).
 
 ## Windows: WSL Containers
 
