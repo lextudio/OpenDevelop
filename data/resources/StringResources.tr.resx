@@ -10505,6 +10505,9 @@ Bu işlemi iptal etmek için Esc'ye basın.</value>
   <data name="PackageManagement.SkipSignatureCheck" xml:space="preserve">
     <value>NuGet paketlerinin imzalarını denetleme</value>
   </data>
+  <data name="PackageManagement.SkipSignatureCheckHint" xml:space="preserve">
+    <value>Denetim olmadan sahte veya değiştirilmiş bir paket fark edilmez. Yalnızca bu bilgisayarda başarısız oluyorsa kapatın.</value>
+  </data>
   <data name="PackageManagement.EnableRestore" xml:space="preserve">
     <value>Paket geri yüklemeyi etkinleştir</value>
   </data>

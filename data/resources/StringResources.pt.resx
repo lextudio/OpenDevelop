@@ -10500,6 +10500,9 @@ Prima Esc para cancelar esta operação.</value>
   <data name="PackageManagement.SkipSignatureCheck" xml:space="preserve">
     <value>Não verificar as assinaturas dos pacotes NuGet</value>
   </data>
+  <data name="PackageManagement.SkipSignatureCheckHint" xml:space="preserve">
+    <value>Sem a verificação, um pacote falsificado ou alterado passa despercebido. Desative-a apenas se falhar neste computador.</value>
+  </data>
   <data name="PackageManagement.EnableRestore" xml:space="preserve">
     <value>Activar a restauração de pacotes</value>
   </data>

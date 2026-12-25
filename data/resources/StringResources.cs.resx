@@ -10491,6 +10491,9 @@ Esc tuto operaci zrušíte.</value>
   <data name="PackageManagement.SkipSignatureCheck" xml:space="preserve">
     <value>Nekontrolovat podpisy balíčků NuGet</value>
   </data>
+  <data name="PackageManagement.SkipSignatureCheckHint" xml:space="preserve">
+    <value>Bez kontroly se nepozná podvržený nebo pozměněný balíček. Vypněte ji jen tehdy, když na tomto počítači selhává.</value>
+  </data>
   <data name="PackageManagement.EnableRestore" xml:space="preserve">
     <value>Povolit obnovení balíčků</value>
   </data>

@@ -10503,6 +10503,9 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="PackageManagement.SkipSignatureCheck" xml:space="preserve">
     <value>NuGet 패키지의 서명을 확인하지 않음</value>
   </data>
+  <data name="PackageManagement.SkipSignatureCheckHint" xml:space="preserve">
+    <value>확인하지 않으면 위조되거나 변조된 패키지를 알아차릴 수 없습니다. 이 컴퓨터에서 확인이 실패하는 경우에만 끄세요.</value>
+  </data>
   <data name="PackageManagement.EnableRestore" xml:space="preserve">
     <value>패키지 복원 사용</value>
   </data>

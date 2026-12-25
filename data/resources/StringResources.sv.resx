@@ -10507,6 +10507,9 @@ Tryck på Esc för att avbryta åtgärden.</value>
   <data name="PackageManagement.SkipSignatureCheck" xml:space="preserve">
     <value>Kontrollera inte signaturerna för NuGet-paket</value>
   </data>
+  <data name="PackageManagement.SkipSignatureCheckHint" xml:space="preserve">
+    <value>Utan kontrollen upptäcks inte ett förfalskat eller ändrat paket. Stäng av den bara om den misslyckas på den här datorn.</value>
+  </data>
   <data name="PackageManagement.EnableRestore" xml:space="preserve">
     <value>Aktivera paketåterställning</value>
   </data>

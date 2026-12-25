@@ -10514,6 +10514,9 @@ Drücken Sie Esc, um den Vorgang abzubrechen.</value>
   <data name="PackageManagement.SkipSignatureCheck" xml:space="preserve">
     <value>Signaturen von NuGet-Paketen nicht prüfen</value>
   </data>
+  <data name="PackageManagement.SkipSignatureCheckHint" xml:space="preserve">
+    <value>Ohne die Prüfung bleibt ein gefälschtes oder verändertes Paket unbemerkt. Schalten Sie sie nur aus, wenn sie auf diesem Computer fehlschlägt.</value>
+  </data>
   <data name="PackageManagement.EnableRestore" xml:space="preserve">
     <value>Paketwiederherstellung aktivieren</value>
   </data>

@@ -10500,6 +10500,9 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="PackageManagement.SkipSignatureCheck" xml:space="preserve">
     <value>Не проверять подписи пакетов NuGet</value>
   </data>
+  <data name="PackageManagement.SkipSignatureCheckHint" xml:space="preserve">
+    <value>Без проверки поддельный или изменённый пакет останется незамеченным. Отключайте её, только если она не работает на этом компьютере.</value>
+  </data>
   <data name="PackageManagement.EnableRestore" xml:space="preserve">
     <value>Включить восстановление пакетов</value>
   </data>

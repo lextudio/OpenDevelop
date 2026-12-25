@@ -10505,6 +10505,9 @@ Naciśnij Esc, aby anulować tę operację.</value>
   <data name="PackageManagement.SkipSignatureCheck" xml:space="preserve">
     <value>Nie sprawdzaj podpisów pakietów NuGet</value>
   </data>
+  <data name="PackageManagement.SkipSignatureCheckHint" xml:space="preserve">
+    <value>Bez sprawdzania sfałszowany lub zmieniony pakiet pozostanie niezauważony. Wyłącz je tylko wtedy, gdy nie działa na tym komputerze.</value>
+  </data>
   <data name="PackageManagement.EnableRestore" xml:space="preserve">
     <value>Włącz przywracanie pakietów</value>
   </data>

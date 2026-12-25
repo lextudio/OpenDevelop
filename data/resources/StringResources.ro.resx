@@ -10728,6 +10728,9 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
   <data name="PackageManagement.SkipSignatureCheck" xml:space="preserve">
     <value>Nu verifica semnăturile pachetelor NuGet</value>
   </data>
+  <data name="PackageManagement.SkipSignatureCheckHint" xml:space="preserve">
+    <value>Fără verificare, un pachet falsificat sau modificat trece neobservat. Dezactivați-o numai dacă eșuează pe acest computer.</value>
+  </data>
   <data name="PackageManagement.EnableRestore" xml:space="preserve">
     <value>Activează restaurarea pachetelor</value>
   </data>

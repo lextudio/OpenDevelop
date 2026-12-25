@@ -11040,6 +11040,9 @@ Every translation is marked to be checked by you.</value>
   <data name="PackageManagement.SkipSignatureCheck" xml:space="preserve">
     <value>Do not check the signatures of NuGet packages</value>
   </data>
+  <data name="PackageManagement.SkipSignatureCheckHint" xml:space="preserve">
+    <value>Without the check, a forged or altered package is not noticed. Turn it off only if it fails on this computer.</value>
+  </data>
   <data name="PackageManagement.EnableRestore" xml:space="preserve">
     <value>Enable package restore</value>
   </data>

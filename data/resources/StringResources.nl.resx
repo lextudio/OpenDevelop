@@ -10503,6 +10503,9 @@ Druk op Esc om deze bewerking te annuleren.</value>
   <data name="PackageManagement.SkipSignatureCheck" xml:space="preserve">
     <value>Handtekeningen van NuGet-pakketten niet controleren</value>
   </data>
+  <data name="PackageManagement.SkipSignatureCheckHint" xml:space="preserve">
+    <value>Zonder de controle blijft een vervalst of gewijzigd pakket onopgemerkt. Schakel deze alleen uit als de controle op deze computer mislukt.</value>
+  </data>
   <data name="PackageManagement.EnableRestore" xml:space="preserve">
     <value>Pakketherstel inschakelen</value>
   </data>

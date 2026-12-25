@@ -10504,6 +10504,9 @@ Az Esc megnyomásával megszakítja a műveletet.</value>
   <data name="PackageManagement.SkipSignatureCheck" xml:space="preserve">
     <value>Ne ellenőrizze a NuGet-csomagok aláírását</value>
   </data>
+  <data name="PackageManagement.SkipSignatureCheckHint" xml:space="preserve">
+    <value>Az ellenőrzés nélkül a hamisított vagy módosított csomag észrevétlen marad. Csak akkor kapcsolja ki, ha ezen a számítógépen nem működik.</value>
+  </data>
   <data name="PackageManagement.EnableRestore" xml:space="preserve">
     <value>Csomag-visszaállítás engedélyezése</value>
   </data>

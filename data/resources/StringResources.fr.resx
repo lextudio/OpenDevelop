@@ -10490,6 +10490,9 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
   <data name="PackageManagement.SkipSignatureCheck" xml:space="preserve">
     <value>Ne pas vérifier les signatures des packages NuGet</value>
   </data>
+  <data name="PackageManagement.SkipSignatureCheckHint" xml:space="preserve">
+    <value>Sans cette vérification, un package falsifié ou modifié passe inaperçu. Ne la désactivez que si elle échoue sur cet ordinateur.</value>
+  </data>
   <data name="PackageManagement.EnableRestore" xml:space="preserve">
     <value>Activer la restauration des packages</value>
   </data>

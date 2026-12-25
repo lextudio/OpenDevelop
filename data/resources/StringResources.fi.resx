@@ -10505,6 +10505,9 @@ Peruuta toiminto painamalla Esc.</value>
   <data name="PackageManagement.SkipSignatureCheck" xml:space="preserve">
     <value>Älä tarkista NuGet-pakettien allekirjoituksia</value>
   </data>
+  <data name="PackageManagement.SkipSignatureCheckHint" xml:space="preserve">
+    <value>Ilman tarkistusta väärennettyä tai muutettua pakettia ei huomata. Poista tarkistus käytöstä vain, jos se epäonnistuu tässä tietokoneessa.</value>
+  </data>
   <data name="PackageManagement.EnableRestore" xml:space="preserve">
     <value>Ota pakettien palautus käyttöön</value>
   </data>

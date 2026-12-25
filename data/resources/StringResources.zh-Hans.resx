@@ -10374,6 +10374,9 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="PackageManagement.SkipSignatureCheck" xml:space="preserve">
     <value>不检查 NuGet 包的签名</value>
   </data>
+  <data name="PackageManagement.SkipSignatureCheckHint" xml:space="preserve">
+    <value>不检查签名，就无法发现伪造或被篡改的包。仅当检查在此计算机上失败时才关闭。</value>
+  </data>
   <data name="PackageManagement.EnableRestore" xml:space="preserve">
     <value>启用包还原</value>
   </data>

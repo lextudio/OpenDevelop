@@ -75,6 +75,11 @@
 				<TextBlock
 					Margin="24, 0, 4, 4"
 					TextWrapping="Wrap"
+					Visibility="{Binding Path=CanSkipSignatureCheck, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
+					Text="{od:Localize PackageManagement.SkipSignatureCheckHint}"/>
+				<TextBlock
+					Margin="24, 0, 4, 4"
+					TextWrapping="Wrap"
 					Visibility="{Binding Path=IsSignatureAlwaysChecked, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
 					Text="{od:Localize PackageManagement.SignatureAlwaysChecked}"/>
 			</StackPanel>
