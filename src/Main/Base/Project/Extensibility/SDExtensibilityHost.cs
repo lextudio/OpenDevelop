@@ -946,7 +946,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					ClientRequestHandlers = ClientRequestHandlers(registration, client),
 					ClientNotificationHandlers = ClientNotificationHandlers(registration, client),
 					CompanionFeatures = CompanionFeatures(registration),
-					ConnectAsync = async ct => {
+					ConnectAsync = InMemoryLanguageServers.Enabled ? ct => InMemoryLanguageServers.ConnectAsync(pipeName, this, ct) : async ct => {
 						var client = new System.IO.Pipes.NamedPipeClientStream(".", pipeName, System.IO.Pipes.PipeDirection.InOut, System.IO.Pipes.PipeOptions.Asynchronous);
 						try {
 							// A gone extension process leaves nothing to connect to: give up rather than wait for ever.

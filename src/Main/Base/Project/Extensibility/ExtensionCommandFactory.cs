@@ -796,6 +796,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}
 			var entry = textViewListeners.GetOrAdd(type, t => new AsyncLazy<IDisposable>(async () => {
 				ExtensionPart listener = await GetSharedPartAsync(t, CancellationToken.None).ConfigureAwait(false);
+				if (InMemoryLanguageServers.Enabled && listener is OpenDevelop.Extensibility.Languages.LanguageServerProvider provider)
+					return await InMemoryLanguageServers.StartAsync(provider, host, CancellationToken.None).ConfigureAwait(false);
 				return await ExtensibilityHosting.ActivateTextViewListenerAsync(listener, CancellationToken.None).ConfigureAwait(false);
 			}, null));
 			try {

@@ -1,3 +1,4 @@
+using ICSharpCode.SharpDevelop.Extensibility;
 using System.Text.RegularExpressions;
 using System.Threading;
 using OpenDevelop.Extensibility;
@@ -1576,6 +1577,42 @@ public class ExtensibilityAreasTests
 		var quiet = new Host();
 		ExtensibilityHosting.AttachPart(disabled, ExtensibilityHosting.CreateExtensibility(quiet));
 		(await ExtensibilityHosting.ActivateTextViewListenerAsync(disabled, ct)).Dispose();
+		Assert.Empty(quiet.LanguageServers);
+	}
+
+	[Fact]
+	public async Task LanguageServerProvider_IsReachedInMemory_WhereThereAreNoPipes()
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var host = new Host();
+		var provider = new EchoLanguageServer();
+		string pipeName;
+		using (await InMemoryLanguageServers.StartAsync(provider, host, ct)) {
+			var registration = Assert.Single(host.LanguageServers);
+			Assert.Equal(("echo", ""), (registration.LanguageId, registration.Executable));
+			Assert.Equal(new[] { ".echo", ".ech" }, registration.Extensions);
+			pipeName = registration.PipeName!;
+
+			// Two sessions at the same time, each with its own server.
+			using (Stream first = await InMemoryLanguageServers.ConnectAsync(pipeName, host, ct), second = await InMemoryLanguageServers.ConnectAsync(pipeName, host, ct))
+				foreach (var (client, text) in new[] { (first, "one"), (second, "two") }) {
+					await client.WriteAsync(System.Text.Encoding.ASCII.GetBytes(text), ct);
+					await client.FlushAsync(ct);
+					byte[] received = new byte[3];
+					await client.ReadExactlyAsync(received, ct);
+					Assert.Equal(text, System.Text.Encoding.ASCII.GetString(received));
+				}
+			Assert.Equal(new[] { "Succeeded", "Succeeded" }, provider.Results);
+
+			provider.Refuse = true;
+			await Assert.ThrowsAsync<IOException>(() => InMemoryLanguageServers.ConnectAsync(pipeName, host, ct));
+			Assert.Equal("Failed:The provider returned no connection.", provider.Results[^1]);
+		}
+		await Assert.ThrowsAsync<IOException>(() => InMemoryLanguageServers.ConnectAsync(pipeName, host, ct));
+
+		// A disabled provider registers nothing.
+		var quiet = new Host();
+		(await InMemoryLanguageServers.StartAsync(new EchoLanguageServer { Enabled = OpenDevelop.Extensibility.Languages.LanguageServerEnablementState.Disabled }, quiet, ct)).Dispose();
 		Assert.Empty(quiet.LanguageServers);
 	}
 
