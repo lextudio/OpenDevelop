@@ -11409,6 +11409,87 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>놓기가 거부되었습니다.</value>
   </data>
+  <data name="Designer.Category.Accessibility" xml:space="preserve">
+    <value>접근성</value>
+  </data>
+  <data name="Designer.Category.Action" xml:space="preserve">
+    <value>동작</value>
+  </data>
+  <data name="Designer.Category.Appearance" xml:space="preserve">
+    <value>모양</value>
+  </data>
+  <data name="Designer.Category.Asynchronous" xml:space="preserve">
+    <value>비동기</value>
+  </data>
+  <data name="Designer.Category.Behavior" xml:space="preserve">
+    <value>동작 방식</value>
+  </data>
+  <data name="Designer.Category.Binding" xml:space="preserve">
+    <value>바인딩</value>
+  </data>
+  <data name="Designer.Category.Collection" xml:space="preserve">
+    <value>컬렉션</value>
+  </data>
+  <data name="Designer.Category.Common" xml:space="preserve">
+    <value>공용</value>
+  </data>
+  <data name="Designer.Category.Content" xml:space="preserve">
+    <value>콘텐츠</value>
+  </data>
+  <data name="Designer.Category.Data" xml:space="preserve">
+    <value>데이터</value>
+  </data>
+  <data name="Designer.Category.Design" xml:space="preserve">
+    <value>디자인</value>
+  </data>
+  <data name="Designer.Category.Display" xml:space="preserve">
+    <value>표시</value>
+  </data>
+  <data name="Designer.Category.DragDrop" xml:space="preserve">
+    <value>끌어서 놓기</value>
+  </data>
+  <data name="Designer.Category.Events" xml:space="preserve">
+    <value>이벤트</value>
+  </data>
+  <data name="Designer.Category.Focus" xml:space="preserve">
+    <value>포커스</value>
+  </data>
+  <data name="Designer.Category.FolderBrowsing" xml:space="preserve">
+    <value>폴더 찾아보기</value>
+  </data>
+  <data name="Designer.Category.Identity" xml:space="preserve">
+    <value>ID</value>
+  </data>
+  <data name="Designer.Category.Items" xml:space="preserve">
+    <value>항목</value>
+  </data>
+  <data name="Designer.Category.Key" xml:space="preserve">
+    <value>키</value>
+  </data>
+  <data name="Designer.Category.Layout" xml:space="preserve">
+    <value>레이아웃</value>
+  </data>
+  <data name="Designer.Category.Misc" xml:space="preserve">
+    <value>기타</value>
+  </data>
+  <data name="Designer.Category.Mouse" xml:space="preserve">
+    <value>마우스</value>
+  </data>
+  <data name="Designer.Category.Navigation" xml:space="preserve">
+    <value>탐색</value>
+  </data>
+  <data name="Designer.Category.Other" xml:space="preserve">
+    <value>그 외</value>
+  </data>
+  <data name="Designer.Category.PropertyChanged" xml:space="preserve">
+    <value>속성 변경</value>
+  </data>
+  <data name="Designer.Category.Text" xml:space="preserve">
+    <value>텍스트</value>
+  </data>
+  <data name="Designer.Category.WindowStyle" xml:space="preserve">
+    <value>창 스타일</value>
+  </data>
   <data name="Designer.Menu.Align" xml:space="preserve">
     <value>맞춤</value>
   </data>

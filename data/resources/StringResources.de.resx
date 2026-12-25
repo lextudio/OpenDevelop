@@ -11420,6 +11420,87 @@ Drücken Sie Esc, um den Vorgang abzubrechen.</value>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>Das Ablegen wurde abgelehnt.</value>
   </data>
+  <data name="Designer.Category.Accessibility" xml:space="preserve">
+    <value>Barrierefreiheit</value>
+  </data>
+  <data name="Designer.Category.Action" xml:space="preserve">
+    <value>Aktion</value>
+  </data>
+  <data name="Designer.Category.Appearance" xml:space="preserve">
+    <value>Darstellung</value>
+  </data>
+  <data name="Designer.Category.Asynchronous" xml:space="preserve">
+    <value>Asynchron</value>
+  </data>
+  <data name="Designer.Category.Behavior" xml:space="preserve">
+    <value>Verhalten</value>
+  </data>
+  <data name="Designer.Category.Binding" xml:space="preserve">
+    <value>Bindung</value>
+  </data>
+  <data name="Designer.Category.Collection" xml:space="preserve">
+    <value>Auflistung</value>
+  </data>
+  <data name="Designer.Category.Common" xml:space="preserve">
+    <value>Allgemein</value>
+  </data>
+  <data name="Designer.Category.Content" xml:space="preserve">
+    <value>Inhalt</value>
+  </data>
+  <data name="Designer.Category.Data" xml:space="preserve">
+    <value>Daten</value>
+  </data>
+  <data name="Designer.Category.Design" xml:space="preserve">
+    <value>Entwurf</value>
+  </data>
+  <data name="Designer.Category.Display" xml:space="preserve">
+    <value>Anzeige</value>
+  </data>
+  <data name="Designer.Category.DragDrop" xml:space="preserve">
+    <value>Drag &amp; Drop</value>
+  </data>
+  <data name="Designer.Category.Events" xml:space="preserve">
+    <value>Ereignisse</value>
+  </data>
+  <data name="Designer.Category.Focus" xml:space="preserve">
+    <value>Fokus</value>
+  </data>
+  <data name="Designer.Category.FolderBrowsing" xml:space="preserve">
+    <value>Ordnersuche</value>
+  </data>
+  <data name="Designer.Category.Identity" xml:space="preserve">
+    <value>Identität</value>
+  </data>
+  <data name="Designer.Category.Items" xml:space="preserve">
+    <value>Elemente</value>
+  </data>
+  <data name="Designer.Category.Key" xml:space="preserve">
+    <value>Taste</value>
+  </data>
+  <data name="Designer.Category.Layout" xml:space="preserve">
+    <value>Layout</value>
+  </data>
+  <data name="Designer.Category.Misc" xml:space="preserve">
+    <value>Sonstiges</value>
+  </data>
+  <data name="Designer.Category.Mouse" xml:space="preserve">
+    <value>Maus</value>
+  </data>
+  <data name="Designer.Category.Navigation" xml:space="preserve">
+    <value>Navigation</value>
+  </data>
+  <data name="Designer.Category.Other" xml:space="preserve">
+    <value>Andere</value>
+  </data>
+  <data name="Designer.Category.PropertyChanged" xml:space="preserve">
+    <value>Eigenschaft geändert</value>
+  </data>
+  <data name="Designer.Category.Text" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="Designer.Category.WindowStyle" xml:space="preserve">
+    <value>Fensterstil</value>
+  </data>
   <data name="Designer.Menu.Align" xml:space="preserve">
     <value>Ausrichten</value>
   </data>

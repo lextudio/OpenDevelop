@@ -11411,6 +11411,87 @@ Peruuta toiminto painamalla Esc.</value>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>pudotus hylättiin.</value>
   </data>
+  <data name="Designer.Category.Accessibility" xml:space="preserve">
+    <value>Helppokäyttöisyys</value>
+  </data>
+  <data name="Designer.Category.Action" xml:space="preserve">
+    <value>Toiminto</value>
+  </data>
+  <data name="Designer.Category.Appearance" xml:space="preserve">
+    <value>Ulkoasu</value>
+  </data>
+  <data name="Designer.Category.Asynchronous" xml:space="preserve">
+    <value>Asynkroninen</value>
+  </data>
+  <data name="Designer.Category.Behavior" xml:space="preserve">
+    <value>Toiminta</value>
+  </data>
+  <data name="Designer.Category.Binding" xml:space="preserve">
+    <value>Sidonta</value>
+  </data>
+  <data name="Designer.Category.Collection" xml:space="preserve">
+    <value>Kokoelma</value>
+  </data>
+  <data name="Designer.Category.Common" xml:space="preserve">
+    <value>Yleiset</value>
+  </data>
+  <data name="Designer.Category.Content" xml:space="preserve">
+    <value>Sisältö</value>
+  </data>
+  <data name="Designer.Category.Data" xml:space="preserve">
+    <value>Tiedot</value>
+  </data>
+  <data name="Designer.Category.Design" xml:space="preserve">
+    <value>Suunnittelu</value>
+  </data>
+  <data name="Designer.Category.Display" xml:space="preserve">
+    <value>Näyttö</value>
+  </data>
+  <data name="Designer.Category.DragDrop" xml:space="preserve">
+    <value>Vedä ja pudota</value>
+  </data>
+  <data name="Designer.Category.Events" xml:space="preserve">
+    <value>Tapahtumat</value>
+  </data>
+  <data name="Designer.Category.Focus" xml:space="preserve">
+    <value>Kohdistus</value>
+  </data>
+  <data name="Designer.Category.FolderBrowsing" xml:space="preserve">
+    <value>Kansioiden selaus</value>
+  </data>
+  <data name="Designer.Category.Identity" xml:space="preserve">
+    <value>Tunnistetiedot</value>
+  </data>
+  <data name="Designer.Category.Items" xml:space="preserve">
+    <value>Kohteet</value>
+  </data>
+  <data name="Designer.Category.Key" xml:space="preserve">
+    <value>Näppäin</value>
+  </data>
+  <data name="Designer.Category.Layout" xml:space="preserve">
+    <value>Asettelu</value>
+  </data>
+  <data name="Designer.Category.Misc" xml:space="preserve">
+    <value>Sekalaiset</value>
+  </data>
+  <data name="Designer.Category.Mouse" xml:space="preserve">
+    <value>Hiiri</value>
+  </data>
+  <data name="Designer.Category.Navigation" xml:space="preserve">
+    <value>Siirtyminen</value>
+  </data>
+  <data name="Designer.Category.Other" xml:space="preserve">
+    <value>Muut</value>
+  </data>
+  <data name="Designer.Category.PropertyChanged" xml:space="preserve">
+    <value>Ominaisuus muuttunut</value>
+  </data>
+  <data name="Designer.Category.Text" xml:space="preserve">
+    <value>Teksti</value>
+  </data>
+  <data name="Designer.Category.WindowStyle" xml:space="preserve">
+    <value>Ikkunan tyyli</value>
+  </data>
   <data name="Designer.Menu.Align" xml:space="preserve">
     <value>Tasaa</value>
   </data>

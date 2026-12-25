@@ -22,6 +22,7 @@ public sealed class DesignerTextTests
 			.ToDictionary(data => data.Attribute("name")!.Value, data => data.Element("value")!.Value);
 
 		Assert.All(DesignerText.MenuWords, word => Assert.Equal(word, resources.GetValueOrDefault(DesignerText.MenuResource(word))));
+		Assert.All(DesignerText.CategoryWords, word => Assert.Equal(word, resources.GetValueOrDefault(DesignerText.CategoryResource(word))));
 		var used = new[] { "src/Main/Designer/Designer.Presentation", "src/Main/SharpDevelop/Gui", "src/AddIns/DisplayBindings/FormsDesigner/Project/Src", "src/AddIns/DisplayBindings/WpfDesign/WpfDesign.AddIn/Src" }
 			.SelectMany(directory => Directory.EnumerateFiles(Path.Combine(root, directory), "*.cs", SearchOption.AllDirectories))
 			.SelectMany(file => Regex.Matches(File.ReadAllText(file), "DesignerText\\.Get\\(\"([^\"]+)\", \"([^\"]+)\"\\)")).ToArray();

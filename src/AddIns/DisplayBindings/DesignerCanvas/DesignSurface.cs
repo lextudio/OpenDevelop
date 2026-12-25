@@ -344,6 +344,8 @@ public class DesignSurface : DesignerCanvas
 			{
 				if (entry is not MenuItem menuItem)
 					continue;
+				// The user may have changed the language since the menu was built.
+				menuItem.Header = DesignerText.Menu(menuItem.Uid);
 				if (menuItem.Tag is string command)
 					menuItem.IsEnabled = CanExecuteContextCommand(command);
 				else

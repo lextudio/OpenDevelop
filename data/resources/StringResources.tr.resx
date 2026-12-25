@@ -11411,6 +11411,87 @@ Bu işlemi iptal etmek için Esc'ye basın.</value>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>bırakma reddedildi.</value>
   </data>
+  <data name="Designer.Category.Accessibility" xml:space="preserve">
+    <value>Erişilebilirlik</value>
+  </data>
+  <data name="Designer.Category.Action" xml:space="preserve">
+    <value>Eylem</value>
+  </data>
+  <data name="Designer.Category.Appearance" xml:space="preserve">
+    <value>Görünüm</value>
+  </data>
+  <data name="Designer.Category.Asynchronous" xml:space="preserve">
+    <value>Zaman Uyumsuz</value>
+  </data>
+  <data name="Designer.Category.Behavior" xml:space="preserve">
+    <value>Davranış</value>
+  </data>
+  <data name="Designer.Category.Binding" xml:space="preserve">
+    <value>Bağlama</value>
+  </data>
+  <data name="Designer.Category.Collection" xml:space="preserve">
+    <value>Koleksiyon</value>
+  </data>
+  <data name="Designer.Category.Common" xml:space="preserve">
+    <value>Ortak</value>
+  </data>
+  <data name="Designer.Category.Content" xml:space="preserve">
+    <value>İçerik</value>
+  </data>
+  <data name="Designer.Category.Data" xml:space="preserve">
+    <value>Veri</value>
+  </data>
+  <data name="Designer.Category.Design" xml:space="preserve">
+    <value>Tasarım</value>
+  </data>
+  <data name="Designer.Category.Display" xml:space="preserve">
+    <value>Görüntü</value>
+  </data>
+  <data name="Designer.Category.DragDrop" xml:space="preserve">
+    <value>Sürükle Bırak</value>
+  </data>
+  <data name="Designer.Category.Events" xml:space="preserve">
+    <value>Olaylar</value>
+  </data>
+  <data name="Designer.Category.Focus" xml:space="preserve">
+    <value>Odak</value>
+  </data>
+  <data name="Designer.Category.FolderBrowsing" xml:space="preserve">
+    <value>Klasör Tarama</value>
+  </data>
+  <data name="Designer.Category.Identity" xml:space="preserve">
+    <value>Kimlik</value>
+  </data>
+  <data name="Designer.Category.Items" xml:space="preserve">
+    <value>Öğeler</value>
+  </data>
+  <data name="Designer.Category.Key" xml:space="preserve">
+    <value>Tuş</value>
+  </data>
+  <data name="Designer.Category.Layout" xml:space="preserve">
+    <value>Düzen</value>
+  </data>
+  <data name="Designer.Category.Misc" xml:space="preserve">
+    <value>Çeşitli</value>
+  </data>
+  <data name="Designer.Category.Mouse" xml:space="preserve">
+    <value>Fare</value>
+  </data>
+  <data name="Designer.Category.Navigation" xml:space="preserve">
+    <value>Gezinti</value>
+  </data>
+  <data name="Designer.Category.Other" xml:space="preserve">
+    <value>Diğer</value>
+  </data>
+  <data name="Designer.Category.PropertyChanged" xml:space="preserve">
+    <value>Özellik Değişti</value>
+  </data>
+  <data name="Designer.Category.Text" xml:space="preserve">
+    <value>Metin</value>
+  </data>
+  <data name="Designer.Category.WindowStyle" xml:space="preserve">
+    <value>Pencere Stili</value>
+  </data>
   <data name="Designer.Menu.Align" xml:space="preserve">
     <value>Hizala</value>
   </data>

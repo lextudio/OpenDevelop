@@ -11406,6 +11406,87 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>перетаскивание отклонено.</value>
   </data>
+  <data name="Designer.Category.Accessibility" xml:space="preserve">
+    <value>Специальные возможности</value>
+  </data>
+  <data name="Designer.Category.Action" xml:space="preserve">
+    <value>Действие</value>
+  </data>
+  <data name="Designer.Category.Appearance" xml:space="preserve">
+    <value>Внешний вид</value>
+  </data>
+  <data name="Designer.Category.Asynchronous" xml:space="preserve">
+    <value>Асинхронные</value>
+  </data>
+  <data name="Designer.Category.Behavior" xml:space="preserve">
+    <value>Поведение</value>
+  </data>
+  <data name="Designer.Category.Binding" xml:space="preserve">
+    <value>Привязка</value>
+  </data>
+  <data name="Designer.Category.Collection" xml:space="preserve">
+    <value>Коллекция</value>
+  </data>
+  <data name="Designer.Category.Common" xml:space="preserve">
+    <value>Общие</value>
+  </data>
+  <data name="Designer.Category.Content" xml:space="preserve">
+    <value>Содержимое</value>
+  </data>
+  <data name="Designer.Category.Data" xml:space="preserve">
+    <value>Данные</value>
+  </data>
+  <data name="Designer.Category.Design" xml:space="preserve">
+    <value>Разработка</value>
+  </data>
+  <data name="Designer.Category.Display" xml:space="preserve">
+    <value>Отображение</value>
+  </data>
+  <data name="Designer.Category.DragDrop" xml:space="preserve">
+    <value>Перетаскивание</value>
+  </data>
+  <data name="Designer.Category.Events" xml:space="preserve">
+    <value>События</value>
+  </data>
+  <data name="Designer.Category.Focus" xml:space="preserve">
+    <value>Фокус</value>
+  </data>
+  <data name="Designer.Category.FolderBrowsing" xml:space="preserve">
+    <value>Обзор папок</value>
+  </data>
+  <data name="Designer.Category.Identity" xml:space="preserve">
+    <value>Идентификация</value>
+  </data>
+  <data name="Designer.Category.Items" xml:space="preserve">
+    <value>Элементы</value>
+  </data>
+  <data name="Designer.Category.Key" xml:space="preserve">
+    <value>Клавиша</value>
+  </data>
+  <data name="Designer.Category.Layout" xml:space="preserve">
+    <value>Макет</value>
+  </data>
+  <data name="Designer.Category.Misc" xml:space="preserve">
+    <value>Прочее</value>
+  </data>
+  <data name="Designer.Category.Mouse" xml:space="preserve">
+    <value>Мышь</value>
+  </data>
+  <data name="Designer.Category.Navigation" xml:space="preserve">
+    <value>Навигация</value>
+  </data>
+  <data name="Designer.Category.Other" xml:space="preserve">
+    <value>Другое</value>
+  </data>
+  <data name="Designer.Category.PropertyChanged" xml:space="preserve">
+    <value>Изменение свойства</value>
+  </data>
+  <data name="Designer.Category.Text" xml:space="preserve">
+    <value>Текст</value>
+  </data>
+  <data name="Designer.Category.WindowStyle" xml:space="preserve">
+    <value>Стиль окна</value>
+  </data>
   <data name="Designer.Menu.Align" xml:space="preserve">
     <value>Выровнять</value>
   </data>

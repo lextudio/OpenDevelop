@@ -11405,6 +11405,87 @@ Trykk Esc for å avbryte denne operasjonen.</value>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>slippet ble avvist.</value>
   </data>
+  <data name="Designer.Category.Accessibility" xml:space="preserve">
+    <value>Tilgjengelighet</value>
+  </data>
+  <data name="Designer.Category.Action" xml:space="preserve">
+    <value>Handling</value>
+  </data>
+  <data name="Designer.Category.Appearance" xml:space="preserve">
+    <value>Utseende</value>
+  </data>
+  <data name="Designer.Category.Asynchronous" xml:space="preserve">
+    <value>Asynkron</value>
+  </data>
+  <data name="Designer.Category.Behavior" xml:space="preserve">
+    <value>Virkemåte</value>
+  </data>
+  <data name="Designer.Category.Binding" xml:space="preserve">
+    <value>Binding</value>
+  </data>
+  <data name="Designer.Category.Collection" xml:space="preserve">
+    <value>Samling</value>
+  </data>
+  <data name="Designer.Category.Common" xml:space="preserve">
+    <value>Felles</value>
+  </data>
+  <data name="Designer.Category.Content" xml:space="preserve">
+    <value>Innhold</value>
+  </data>
+  <data name="Designer.Category.Data" xml:space="preserve">
+    <value>Data</value>
+  </data>
+  <data name="Designer.Category.Design" xml:space="preserve">
+    <value>Utforming</value>
+  </data>
+  <data name="Designer.Category.Display" xml:space="preserve">
+    <value>Visning</value>
+  </data>
+  <data name="Designer.Category.DragDrop" xml:space="preserve">
+    <value>Dra og slipp</value>
+  </data>
+  <data name="Designer.Category.Events" xml:space="preserve">
+    <value>Hendelser</value>
+  </data>
+  <data name="Designer.Category.Focus" xml:space="preserve">
+    <value>Fokus</value>
+  </data>
+  <data name="Designer.Category.FolderBrowsing" xml:space="preserve">
+    <value>Mappesøk</value>
+  </data>
+  <data name="Designer.Category.Identity" xml:space="preserve">
+    <value>Identitet</value>
+  </data>
+  <data name="Designer.Category.Items" xml:space="preserve">
+    <value>Elementer</value>
+  </data>
+  <data name="Designer.Category.Key" xml:space="preserve">
+    <value>Tast</value>
+  </data>
+  <data name="Designer.Category.Layout" xml:space="preserve">
+    <value>Oppsett</value>
+  </data>
+  <data name="Designer.Category.Misc" xml:space="preserve">
+    <value>Diverse</value>
+  </data>
+  <data name="Designer.Category.Mouse" xml:space="preserve">
+    <value>Mus</value>
+  </data>
+  <data name="Designer.Category.Navigation" xml:space="preserve">
+    <value>Navigasjon</value>
+  </data>
+  <data name="Designer.Category.Other" xml:space="preserve">
+    <value>Annet</value>
+  </data>
+  <data name="Designer.Category.PropertyChanged" xml:space="preserve">
+    <value>Egenskap endret</value>
+  </data>
+  <data name="Designer.Category.Text" xml:space="preserve">
+    <value>Tekst</value>
+  </data>
+  <data name="Designer.Category.WindowStyle" xml:space="preserve">
+    <value>Vindusstil</value>
+  </data>
   <data name="Designer.Menu.Align" xml:space="preserve">
     <value>Juster</value>
   </data>

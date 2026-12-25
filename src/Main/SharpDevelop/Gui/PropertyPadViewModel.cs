@@ -8,6 +8,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 
+using ICSharpCode.SharpDevelop.Designer.Presentation;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 using ICSharpCode.ILSpy.Util;
 using ICSharpCode.ILSpy.ViewModels;
@@ -82,6 +83,12 @@ internal sealed class PropertyPadViewModel : ToolPaneModel, IPropertyPadHost, ID
         // the default look intact.
         propertyGrid.BorderThickness = new Thickness(0);
         UpdateFilterWatermark();
+        LocalizeCategories();
+        SD.ResourceService.LanguageChanged += (_, _) => {
+            UpdateFilterWatermark();
+            LocalizeCategories();
+            LocalizeToolbarToolTips(propertyGrid);
+        };
         // The Xceed PropertyGrid template hard-codes its four toolbar tooltips in English.
         // Keep the third-party template intact (including its theme resources) and replace just
         // those instantiated controls with OpenDevelop-localized strings once it is realized.
@@ -115,10 +122,31 @@ internal sealed class PropertyPadViewModel : ToolPaneModel, IPropertyPadHost, ID
             : ResourceService.GetString("PropertyPad.SearchProperties");
     }
 
+    /// <summary>The headers of the categories in the user's language, for every designer. The grid keeps, sorts and groups by the English
+    /// names; only what a header shows changes, and a new template makes the headers there are show it again.</summary>
+    void LocalizeCategories()
+    {
+        var text = new FrameworkElementFactory(typeof(TextBlock));
+        text.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding { Converter = new CategoryText() });
+        propertyGrid.CategoryGroupHeaderTemplate = new DataTemplate { VisualTree = text };
+    }
+
+    sealed class CategoryText : System.Windows.Data.IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
+            => value is string category ? DesignerText.Category(category) : value;
+
+        public object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
+            => throw new NotSupportedException();
+    }
+
     static void LocalizeToolbarToolTips(DependencyObject element)
     {
         if (element is RadioButton button && button.ToolTip is string toolTip) {
-            string resourceKey = toolTip switch {
+            // The template's English text, kept for the next change of the language.
+            if (button.Uid.Length == 0)
+                button.Uid = toolTip;
+            string resourceKey = button.Uid switch {
                 "Categorized" => "PropertyPad.Toolbar.Categorized",
                 "Alphabetical" => "PropertyPad.Toolbar.Alphabetical",
                 "Properties" => "PropertyPad.Toolbar.Properties",

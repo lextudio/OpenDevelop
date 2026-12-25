@@ -11410,6 +11410,87 @@ Az Esc megnyomásával megszakítja a műveletet.</value>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>az ejtés elutasítva.</value>
   </data>
+  <data name="Designer.Category.Accessibility" xml:space="preserve">
+    <value>Kisegítő lehetőségek</value>
+  </data>
+  <data name="Designer.Category.Action" xml:space="preserve">
+    <value>Művelet</value>
+  </data>
+  <data name="Designer.Category.Appearance" xml:space="preserve">
+    <value>Megjelenés</value>
+  </data>
+  <data name="Designer.Category.Asynchronous" xml:space="preserve">
+    <value>Aszinkron</value>
+  </data>
+  <data name="Designer.Category.Behavior" xml:space="preserve">
+    <value>Viselkedés</value>
+  </data>
+  <data name="Designer.Category.Binding" xml:space="preserve">
+    <value>Kötés</value>
+  </data>
+  <data name="Designer.Category.Collection" xml:space="preserve">
+    <value>Gyűjtemény</value>
+  </data>
+  <data name="Designer.Category.Common" xml:space="preserve">
+    <value>Általános</value>
+  </data>
+  <data name="Designer.Category.Content" xml:space="preserve">
+    <value>Tartalom</value>
+  </data>
+  <data name="Designer.Category.Data" xml:space="preserve">
+    <value>Adatok</value>
+  </data>
+  <data name="Designer.Category.Design" xml:space="preserve">
+    <value>Tervezés</value>
+  </data>
+  <data name="Designer.Category.Display" xml:space="preserve">
+    <value>Megjelenítés</value>
+  </data>
+  <data name="Designer.Category.DragDrop" xml:space="preserve">
+    <value>Húzás</value>
+  </data>
+  <data name="Designer.Category.Events" xml:space="preserve">
+    <value>Események</value>
+  </data>
+  <data name="Designer.Category.Focus" xml:space="preserve">
+    <value>Fókusz</value>
+  </data>
+  <data name="Designer.Category.FolderBrowsing" xml:space="preserve">
+    <value>Mappák tallózása</value>
+  </data>
+  <data name="Designer.Category.Identity" xml:space="preserve">
+    <value>Azonosító</value>
+  </data>
+  <data name="Designer.Category.Items" xml:space="preserve">
+    <value>Elemek</value>
+  </data>
+  <data name="Designer.Category.Key" xml:space="preserve">
+    <value>Billentyű</value>
+  </data>
+  <data name="Designer.Category.Layout" xml:space="preserve">
+    <value>Elrendezés</value>
+  </data>
+  <data name="Designer.Category.Misc" xml:space="preserve">
+    <value>Egyéb</value>
+  </data>
+  <data name="Designer.Category.Mouse" xml:space="preserve">
+    <value>Egér</value>
+  </data>
+  <data name="Designer.Category.Navigation" xml:space="preserve">
+    <value>Navigáció</value>
+  </data>
+  <data name="Designer.Category.Other" xml:space="preserve">
+    <value>További</value>
+  </data>
+  <data name="Designer.Category.PropertyChanged" xml:space="preserve">
+    <value>Tulajdonság változása</value>
+  </data>
+  <data name="Designer.Category.Text" xml:space="preserve">
+    <value>Szöveg</value>
+  </data>
+  <data name="Designer.Category.WindowStyle" xml:space="preserve">
+    <value>Ablakstílus</value>
+  </data>
   <data name="Designer.Menu.Align" xml:space="preserve">
     <value>Igazítás</value>
   </data>

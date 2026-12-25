@@ -11634,6 +11634,87 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>plasarea a fost respinsă.</value>
   </data>
+  <data name="Designer.Category.Accessibility" xml:space="preserve">
+    <value>Accesibilitate</value>
+  </data>
+  <data name="Designer.Category.Action" xml:space="preserve">
+    <value>Acțiune</value>
+  </data>
+  <data name="Designer.Category.Appearance" xml:space="preserve">
+    <value>Aspect</value>
+  </data>
+  <data name="Designer.Category.Asynchronous" xml:space="preserve">
+    <value>Asincron</value>
+  </data>
+  <data name="Designer.Category.Behavior" xml:space="preserve">
+    <value>Comportament</value>
+  </data>
+  <data name="Designer.Category.Binding" xml:space="preserve">
+    <value>Legare</value>
+  </data>
+  <data name="Designer.Category.Collection" xml:space="preserve">
+    <value>Colecție</value>
+  </data>
+  <data name="Designer.Category.Common" xml:space="preserve">
+    <value>Comune</value>
+  </data>
+  <data name="Designer.Category.Content" xml:space="preserve">
+    <value>Conținut</value>
+  </data>
+  <data name="Designer.Category.Data" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Designer.Category.Design" xml:space="preserve">
+    <value>Proiectare</value>
+  </data>
+  <data name="Designer.Category.Display" xml:space="preserve">
+    <value>Afișare</value>
+  </data>
+  <data name="Designer.Category.DragDrop" xml:space="preserve">
+    <value>Glisare și plasare</value>
+  </data>
+  <data name="Designer.Category.Events" xml:space="preserve">
+    <value>Evenimente</value>
+  </data>
+  <data name="Designer.Category.Focus" xml:space="preserve">
+    <value>Focalizare</value>
+  </data>
+  <data name="Designer.Category.FolderBrowsing" xml:space="preserve">
+    <value>Răsfoire foldere</value>
+  </data>
+  <data name="Designer.Category.Identity" xml:space="preserve">
+    <value>Identitate</value>
+  </data>
+  <data name="Designer.Category.Items" xml:space="preserve">
+    <value>Elemente</value>
+  </data>
+  <data name="Designer.Category.Key" xml:space="preserve">
+    <value>Tastă</value>
+  </data>
+  <data name="Designer.Category.Layout" xml:space="preserve">
+    <value>Amplasare</value>
+  </data>
+  <data name="Designer.Category.Misc" xml:space="preserve">
+    <value>Diverse</value>
+  </data>
+  <data name="Designer.Category.Mouse" xml:space="preserve">
+    <value>Mouse</value>
+  </data>
+  <data name="Designer.Category.Navigation" xml:space="preserve">
+    <value>Navigare</value>
+  </data>
+  <data name="Designer.Category.Other" xml:space="preserve">
+    <value>Altele</value>
+  </data>
+  <data name="Designer.Category.PropertyChanged" xml:space="preserve">
+    <value>Proprietate modificată</value>
+  </data>
+  <data name="Designer.Category.Text" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="Designer.Category.WindowStyle" xml:space="preserve">
+    <value>Stil fereastră</value>
+  </data>
   <data name="Designer.Menu.Align" xml:space="preserve">
     <value>Aliniere</value>
   </data>

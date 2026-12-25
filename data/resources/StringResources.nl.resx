@@ -11409,6 +11409,87 @@ Druk op Esc om deze bewerking te annuleren.</value>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>het neerzetten is geweigerd.</value>
   </data>
+  <data name="Designer.Category.Accessibility" xml:space="preserve">
+    <value>Toegankelijkheid</value>
+  </data>
+  <data name="Designer.Category.Action" xml:space="preserve">
+    <value>Actie</value>
+  </data>
+  <data name="Designer.Category.Appearance" xml:space="preserve">
+    <value>Vormgeving</value>
+  </data>
+  <data name="Designer.Category.Asynchronous" xml:space="preserve">
+    <value>Asynchroon</value>
+  </data>
+  <data name="Designer.Category.Behavior" xml:space="preserve">
+    <value>Gedrag</value>
+  </data>
+  <data name="Designer.Category.Binding" xml:space="preserve">
+    <value>Binding</value>
+  </data>
+  <data name="Designer.Category.Collection" xml:space="preserve">
+    <value>Verzameling</value>
+  </data>
+  <data name="Designer.Category.Common" xml:space="preserve">
+    <value>Algemeen</value>
+  </data>
+  <data name="Designer.Category.Content" xml:space="preserve">
+    <value>Inhoud</value>
+  </data>
+  <data name="Designer.Category.Data" xml:space="preserve">
+    <value>Gegevens</value>
+  </data>
+  <data name="Designer.Category.Design" xml:space="preserve">
+    <value>Ontwerp</value>
+  </data>
+  <data name="Designer.Category.Display" xml:space="preserve">
+    <value>Weergave</value>
+  </data>
+  <data name="Designer.Category.DragDrop" xml:space="preserve">
+    <value>Slepen en neerzetten</value>
+  </data>
+  <data name="Designer.Category.Events" xml:space="preserve">
+    <value>Gebeurtenissen</value>
+  </data>
+  <data name="Designer.Category.Focus" xml:space="preserve">
+    <value>Focus</value>
+  </data>
+  <data name="Designer.Category.FolderBrowsing" xml:space="preserve">
+    <value>Bladeren door mappen</value>
+  </data>
+  <data name="Designer.Category.Identity" xml:space="preserve">
+    <value>Identiteit</value>
+  </data>
+  <data name="Designer.Category.Items" xml:space="preserve">
+    <value>Items</value>
+  </data>
+  <data name="Designer.Category.Key" xml:space="preserve">
+    <value>Toets</value>
+  </data>
+  <data name="Designer.Category.Layout" xml:space="preserve">
+    <value>Indeling</value>
+  </data>
+  <data name="Designer.Category.Misc" xml:space="preserve">
+    <value>Diversen</value>
+  </data>
+  <data name="Designer.Category.Mouse" xml:space="preserve">
+    <value>Muis</value>
+  </data>
+  <data name="Designer.Category.Navigation" xml:space="preserve">
+    <value>Navigatie</value>
+  </data>
+  <data name="Designer.Category.Other" xml:space="preserve">
+    <value>Overige</value>
+  </data>
+  <data name="Designer.Category.PropertyChanged" xml:space="preserve">
+    <value>Eigenschap gewijzigd</value>
+  </data>
+  <data name="Designer.Category.Text" xml:space="preserve">
+    <value>Tekst</value>
+  </data>
+  <data name="Designer.Category.WindowStyle" xml:space="preserve">
+    <value>Vensterstijl</value>
+  </data>
   <data name="Designer.Menu.Align" xml:space="preserve">
     <value>Uitlijnen</value>
   </data>

@@ -11413,6 +11413,87 @@ Tryck på Esc för att avbryta åtgärden.</value>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>släppet avvisades.</value>
   </data>
+  <data name="Designer.Category.Accessibility" xml:space="preserve">
+    <value>Tillgänglighet</value>
+  </data>
+  <data name="Designer.Category.Action" xml:space="preserve">
+    <value>Åtgärd</value>
+  </data>
+  <data name="Designer.Category.Appearance" xml:space="preserve">
+    <value>Utseende</value>
+  </data>
+  <data name="Designer.Category.Asynchronous" xml:space="preserve">
+    <value>Asynkron</value>
+  </data>
+  <data name="Designer.Category.Behavior" xml:space="preserve">
+    <value>Beteende</value>
+  </data>
+  <data name="Designer.Category.Binding" xml:space="preserve">
+    <value>Bindning</value>
+  </data>
+  <data name="Designer.Category.Collection" xml:space="preserve">
+    <value>Samling</value>
+  </data>
+  <data name="Designer.Category.Common" xml:space="preserve">
+    <value>Allmänt</value>
+  </data>
+  <data name="Designer.Category.Content" xml:space="preserve">
+    <value>Innehåll</value>
+  </data>
+  <data name="Designer.Category.Data" xml:space="preserve">
+    <value>Data</value>
+  </data>
+  <data name="Designer.Category.Design" xml:space="preserve">
+    <value>Design</value>
+  </data>
+  <data name="Designer.Category.Display" xml:space="preserve">
+    <value>Visning</value>
+  </data>
+  <data name="Designer.Category.DragDrop" xml:space="preserve">
+    <value>Dra och släpp</value>
+  </data>
+  <data name="Designer.Category.Events" xml:space="preserve">
+    <value>Händelser</value>
+  </data>
+  <data name="Designer.Category.Focus" xml:space="preserve">
+    <value>Fokus</value>
+  </data>
+  <data name="Designer.Category.FolderBrowsing" xml:space="preserve">
+    <value>Mappbläddring</value>
+  </data>
+  <data name="Designer.Category.Identity" xml:space="preserve">
+    <value>Identitet</value>
+  </data>
+  <data name="Designer.Category.Items" xml:space="preserve">
+    <value>Objekt</value>
+  </data>
+  <data name="Designer.Category.Key" xml:space="preserve">
+    <value>Tangent</value>
+  </data>
+  <data name="Designer.Category.Layout" xml:space="preserve">
+    <value>Layout</value>
+  </data>
+  <data name="Designer.Category.Misc" xml:space="preserve">
+    <value>Diverse</value>
+  </data>
+  <data name="Designer.Category.Mouse" xml:space="preserve">
+    <value>Mus</value>
+  </data>
+  <data name="Designer.Category.Navigation" xml:space="preserve">
+    <value>Navigering</value>
+  </data>
+  <data name="Designer.Category.Other" xml:space="preserve">
+    <value>Övrigt</value>
+  </data>
+  <data name="Designer.Category.PropertyChanged" xml:space="preserve">
+    <value>Egenskap ändrad</value>
+  </data>
+  <data name="Designer.Category.Text" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="Designer.Category.WindowStyle" xml:space="preserve">
+    <value>Fönsterstil</value>
+  </data>
   <data name="Designer.Menu.Align" xml:space="preserve">
     <value>Justera</value>
   </data>

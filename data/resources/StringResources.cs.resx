@@ -11397,6 +11397,87 @@ Esc tuto operaci zrušíte.</value>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>přetažení bylo odmítnuto.</value>
   </data>
+  <data name="Designer.Category.Accessibility" xml:space="preserve">
+    <value>Usnadnění</value>
+  </data>
+  <data name="Designer.Category.Action" xml:space="preserve">
+    <value>Akce</value>
+  </data>
+  <data name="Designer.Category.Appearance" xml:space="preserve">
+    <value>Vzhled</value>
+  </data>
+  <data name="Designer.Category.Asynchronous" xml:space="preserve">
+    <value>Asynchronní</value>
+  </data>
+  <data name="Designer.Category.Behavior" xml:space="preserve">
+    <value>Chování</value>
+  </data>
+  <data name="Designer.Category.Binding" xml:space="preserve">
+    <value>Vazba</value>
+  </data>
+  <data name="Designer.Category.Collection" xml:space="preserve">
+    <value>Kolekce</value>
+  </data>
+  <data name="Designer.Category.Common" xml:space="preserve">
+    <value>Společné</value>
+  </data>
+  <data name="Designer.Category.Content" xml:space="preserve">
+    <value>Obsah</value>
+  </data>
+  <data name="Designer.Category.Data" xml:space="preserve">
+    <value>Data</value>
+  </data>
+  <data name="Designer.Category.Design" xml:space="preserve">
+    <value>Návrh</value>
+  </data>
+  <data name="Designer.Category.Display" xml:space="preserve">
+    <value>Zobrazení</value>
+  </data>
+  <data name="Designer.Category.DragDrop" xml:space="preserve">
+    <value>Přetažení</value>
+  </data>
+  <data name="Designer.Category.Events" xml:space="preserve">
+    <value>Události</value>
+  </data>
+  <data name="Designer.Category.Focus" xml:space="preserve">
+    <value>Fokus</value>
+  </data>
+  <data name="Designer.Category.FolderBrowsing" xml:space="preserve">
+    <value>Procházení složek</value>
+  </data>
+  <data name="Designer.Category.Identity" xml:space="preserve">
+    <value>Identita</value>
+  </data>
+  <data name="Designer.Category.Items" xml:space="preserve">
+    <value>Položky</value>
+  </data>
+  <data name="Designer.Category.Key" xml:space="preserve">
+    <value>Klávesa</value>
+  </data>
+  <data name="Designer.Category.Layout" xml:space="preserve">
+    <value>Rozložení</value>
+  </data>
+  <data name="Designer.Category.Misc" xml:space="preserve">
+    <value>Různé</value>
+  </data>
+  <data name="Designer.Category.Mouse" xml:space="preserve">
+    <value>Myš</value>
+  </data>
+  <data name="Designer.Category.Navigation" xml:space="preserve">
+    <value>Navigace</value>
+  </data>
+  <data name="Designer.Category.Other" xml:space="preserve">
+    <value>Ostatní</value>
+  </data>
+  <data name="Designer.Category.PropertyChanged" xml:space="preserve">
+    <value>Změna vlastnosti</value>
+  </data>
+  <data name="Designer.Category.Text" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="Designer.Category.WindowStyle" xml:space="preserve">
+    <value>Styl okna</value>
+  </data>
   <data name="Designer.Menu.Align" xml:space="preserve">
     <value>Zarovnat</value>
   </data>
