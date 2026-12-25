@@ -4,6 +4,7 @@ using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 using System.Resources;
+using System.Text;
 using System.Text.Json;
 
 using Xunit;
@@ -182,18 +183,19 @@ public sealed class DecompilerContentTests(OpenDevelopAppFixture app)
         string? name = null;
         try
         {
-            var assembly = WriteAssembly(folder, "OdSearched", module => AddType(module, "Wanted", "Before", "Reached"), ("Found.txt", "The text of the resource"u8.ToArray()));
+            var assembly = WriteAssembly(folder, "OdSearched", module => AddType(module, "Wanted", "Before", "OdReached"), ("Found.txt", "The text of the resource"u8.ToArray()));
             name = await OpenAsync(assembly);
 
             for (int time = 0; time < 2; time++) // again when the node is selected already and its document is behind another one
             {
-                await ActivateAsync("Reached");
+                // A name of its own: decompiling BAML adds the assemblies of the framework to the list that is searched.
+                await ActivateAsync("OdReached");
                 JsonElement view = default;
                 Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
                 {
                     view = await app.InvokeAsync("od.active-view");
                     return view.TryGetProperty("fileName", out var file) && file.GetString() is { } path && Path.GetFileName(path) == "Wanted.cs" && !path.StartsWith("ilspy:", StringComparison.Ordinal)
-                        && view.GetProperty("caretLineText").GetString()!.Contains("Reached");
+                        && view.GetProperty("caretLineText").GetString()!.Contains("OdReached");
                 }, TimeSpan.FromSeconds(30)), "Wanted.cs is not shown: " + view);
 
                 await ActivateAsync("r:Found.txt");
