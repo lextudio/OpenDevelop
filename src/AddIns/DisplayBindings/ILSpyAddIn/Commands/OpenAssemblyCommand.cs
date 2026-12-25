@@ -8,8 +8,8 @@ using OpenDevelop.Extensibility.Shell;
 namespace ICSharpCode.ILSpyAddIn.Commands
 {
 	/// <summary>
-	/// File &gt; Open &gt; Assembly: asks for an assembly and opens it as a document, which AssemblyDisplayBinding
-	/// hands to the real, hosted ILSpy (its pads: Assemblies/Search/Analyzer/Decompiled Code).
+	/// Asks for an assembly and hands it to the real, hosted ILSpy (its pads: Assemblies/Search/Analyzer/Decompiled Code).
+	/// Not as a document: the decompiler add-in opens those.
 	/// </summary>
 	public static class OpenAssemblyCommand
 	{
@@ -23,7 +23,7 @@ namespace ICSharpCode.ILSpyAddIn.Commands
 					new DialogFilter("All files", "*")),
 			}, cancellationToken);
 			if (path != null)
-				await extensibility.Documents().OpenDocumentAsync(path, cancellationToken);
+				await ICSharpCode.SharpDevelop.SD.MainThread.InvokeAsync(() => IlSpyWorkspaceHost.OpenAssemblyAsync(path)).Unwrap();
 		}
 	}
 }

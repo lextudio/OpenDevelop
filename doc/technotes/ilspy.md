@@ -1,8 +1,9 @@
 # ILSpy AddIn Port
 
-**Removed on 2026-12-24.** The add-in this note describes, the hosted interface of ILSpy, was replaced by our own decompiler
-([decompiler.md](decompiler.md)) and deleted; its code is in the history, last in `af5859ac12`. The note stays for what the shell kept from that
-work: docking, layouts, the pads' models, the tree control and the message bus.
+**Restored on 2026-12-24, on its way into the new decompiler.** The add-in this note describes, the hosted interface of ILSpy, was
+deleted that day in favour of our own decompiler ([decompiler.md](decompiler.md)) and brought back the same day, because the new one lacked
+many of its functions. It lives beside the new one until each function is connected there; ILSpy's own panes and layout go last. Meanwhile
+assemblies and packages open in the new decompiler, and in this one from its toolbar.
 
 ## Status (2026-08-03): feature integration complete
 

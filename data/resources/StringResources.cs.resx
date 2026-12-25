@@ -117,15 +117,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="AssemblyProjects.Assemblies" xml:space="preserve">
-    <value>Sestavení .NET</value>
-  </data>
-  <data name="AssemblyProjects.AssembliesAndPackages" xml:space="preserve">
-    <value>Sestavení .NET a balíčky NuGet</value>
-  </data>
-  <data name="AssemblyProjects.Packages" xml:space="preserve">
-    <value>Balíčky NuGet</value>
-  </data>
   <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
     <value>Sestavení, která se mají otevřít:</value>
   </data>
@@ -7712,6 +7703,73 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce jazyk
   <data name="ICSharpCode.WPFDesigner.ContextMenu.ViewXAML" xml:space="preserve">
     <value>Zobrazit XAML</value>
   </data>
+  <data name="ILSpyAddIn.ILSpyDoesNotExist" xml:space="preserve">
+    <value>ILSpy nebyl na zadaném místě nalezen, nebo SharpDevelop nemá dostatečná oprávnění k přístupu k němu.</value>
+  </data>
+  <data name="ILSpyAddIn.ILSpyPathNotSet" xml:space="preserve">
+    <value>Cesta k ILSpy dosud nebyla nastavena.</value>
+  </data>
+  <data name="ILSpyAddIn.OpenILSpyCommand" xml:space="preserve">
+    <value>Otevřít ILSpy</value>
+  </data>
+  <data name="ILSpyAddIn.SetILSpyPathDialog.ILSpyInfo" xml:space="preserve">
+    <value>Tato funkce vyžaduje ILSpy. Pokud jej ještě nemáte, můžete si jej zdarma stáhnout zde:</value>
+  </data>
+  <data name="ILSpyAddIn.SetILSpyPathDialog.PathToILSpyExe" xml:space="preserve">
+    <value>Úplná cesta k ILSpy.exe</value>
+  </data>
+  <data name="ILSpyAddIn.SetILSpyPathDialogTitle" xml:space="preserve">
+    <value>Nastavit cestu k ILSpy</value>
+  </data>
+  <data name="ILSpy.Toolbar.Back" xml:space="preserve">
+    <value>Zpět</value>
+  </data>
+  <data name="ILSpy.Toolbar.OpenAssembly" xml:space="preserve">
+    <value>Otevřít sestavení...</value>
+  </data>
+  <data name="ILSpy.ModuleTab" xml:space="preserve">
+    <value>Modul</value>
+  </data>
+  <data name="ILSpy.SelectionTab" xml:space="preserve"><value>Výběr</value></data>
+  <data name="ILSpy.LayoutName" xml:space="preserve">
+    <value>Rozložení ILSpy</value>
+  </data>
+  <data name="ILSpy.Toolbar.Forward" xml:space="preserve">
+    <value>Vpřed</value>
+  </data>
+  <data name="ILSpy.Toolbar.ReloadAssemblies" xml:space="preserve">
+    <value>Znovu načíst všechna sestavení</value>
+  </data>
+  <data name="ILSpy.Toolbar.SortAssemblies" xml:space="preserve">
+    <value>Seřadit seznam sestavení podle názvu</value>
+  </data>
+  <data name="ILSpy.Toolbar.CollapseTreeNodes" xml:space="preserve">
+    <value>Sbalit uzly stromu</value>
+  </data>
+  <data name="ILSpy.Toolbar.SearchAssemblies" xml:space="preserve">
+    <value>Hledat v sestaveních</value>
+  </data>
+  <data name="ILSpy.Toolbar.ShowPublicOnly" xml:space="preserve">
+    <value>Zobrazit veřejné typy a členy</value>
+  </data>
+  <data name="ILSpy.Toolbar.ShowPublicAndInternal" xml:space="preserve">
+    <value>Zobrazit veřejné a interní typy a členy</value>
+  </data>
+  <data name="ILSpy.Toolbar.ShowAll" xml:space="preserve">
+    <value>Zobrazit všechny typy a členy</value>
+  </data>
+  <data name="ILSpy.Toolbar.SelectAssemblyList" xml:space="preserve">
+    <value>Vybrat seznam sestavení</value>
+  </data>
+  <data name="ILSpy.Toolbar.ManageAssemblyLists" xml:space="preserve">
+    <value>Spravovat seznamy sestavení</value>
+  </data>
+  <data name="ILSpy.Toolbar.SelectLanguage" xml:space="preserve">
+    <value>Vybrat jazyk</value>
+  </data>
+  <data name="ILSpy.Toolbar.SelectLanguageVersion" xml:space="preserve">
+    <value>Vybrat verzi jazyka</value>
+  </data>
   <data name="MainWindow.CompilerMessages.BuildCancelled" xml:space="preserve">
     <value>Sestavení bylo zrušeno.</value>
   </data>
@@ -10457,8 +10515,29 @@ Esc tuto operaci zrušíte.</value>
   <data name="WpfWorkbench.AdminToolTip" xml:space="preserve">
     <value>OpenDevelop běží jako správce.</value>
   </data>
+  <data name="ILSpy.OpenFromProcess.Title" xml:space="preserve">
+    <value>Otevřít ze spuštěného procesu</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.Process" xml:space="preserve">
+    <value>Proces</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.Runtime" xml:space="preserve">
+    <value>Běhové prostředí</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.Architecture" xml:space="preserve">
+    <value>Architektura</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.EntryAssembly" xml:space="preserve">
+    <value>Vstupní sestavení</value>
+  </data>
   <data name="Global.Location" xml:space="preserve">
     <value>Umístění</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.AddSelected" xml:space="preserve">
+    <value>Přidat vybrané</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.AddEntryAssembly" xml:space="preserve">
+    <value>Přidat vstupní sestavení</value>
   </data>
   <data name="AdvancedService.DataType" xml:space="preserve">
     <value>Datový typ</value>
@@ -10522,6 +10601,18 @@ Esc tuto operaci zrušíte.</value>
   </data>
   <data name="Profiler.Timeline.Graph" xml:space="preserve">
     <value>Graf</value>
+  </data>
+  <data name="ILSpy.Compare.Swap" xml:space="preserve">
+    <value>Prohodit levou a pravou stranu</value>
+  </data>
+  <data name="ILSpy.Compare.ShowIdentical" xml:space="preserve">
+    <value>Zobrazit shodné položky</value>
+  </data>
+  <data name="ILSpy.Compare.ExpandAll" xml:space="preserve">
+    <value>Rozbalit vše</value>
+  </data>
+  <data name="ILSpy.Compare.CopyJson" xml:space="preserve">
+    <value>Kopírovat do schránky jako JSON</value>
   </data>
   <data name="WpfDesign.ChooseImage.Title" xml:space="preserve">
     <value>Vybrat obrázek</value>
@@ -12539,5 +12630,14 @@ Každý překlad bude označen k ověření.</value>
   </data>
   <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
     <value>Velký soubor</value>
+  </data>
+  <data name="AssemblyProjects.Assemblies" xml:space="preserve">
+    <value>Sestavení .NET</value>
+  </data>
+  <data name="AssemblyProjects.AssembliesAndPackages" xml:space="preserve">
+    <value>Sestavení .NET a balíčky NuGet</value>
+  </data>
+  <data name="AssemblyProjects.Packages" xml:space="preserve">
+    <value>Balíčky NuGet</value>
   </data>
 </root>

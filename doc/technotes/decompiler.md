@@ -1,8 +1,8 @@
 # The decompiler
 
 `src/AddIns/DisplayBindings/AssemblyProjects` opens an assembly as a project to read, one C# file per type, beside the open solution or without
-one. It replaced ILSpyAddIn, the hosted interface of ILSpy, on 2026-12-24 ([ilspy.md](ilspy.md) describes that one). Of ILSpy it uses the engine
-only, `ICSharpCode.Decompiler`. The product OpenDecompile is the host with this add-in ([keystone-shell.md](keystone-shell.md)).
+one. It is to replace ILSpyAddIn, the hosted interface of ILSpy ([ilspy.md](ilspy.md)), once it has all functions of that one. Of ILSpy it uses the
+engine only, `ICSharpCode.Decompiler`. The product OpenDecompile is the host with this add-in ([keystone-shell.md](keystone-shell.md)).
 
 ## How it works
 
@@ -27,9 +27,9 @@ only, `ICSharpCode.Decompiler`. The product OpenDecompile is the host with this 
 
 ## Not there yet, or left out
 
-Of ILSpy's interface these are planned: opening the assemblies of a running process, metadata tables, resources and BAML, packages from a feed,
-comparing assemblies, writing a PDB, derived types and overrides. The old code is in the history, last in `af5859ac12`. Named lists of
-assemblies, ILSpy's panes and its window layout are left out.
+Every function of ILSpyAddIn is to be kept. Its code is beside this add-in and is connected to it step by step, as it is; improvements come after
+that. Until then the running processes, metadata tables, resources, analyzers, comparison, writing and choosing a PDB and the rest are reached in
+ILSpyAddIn itself.
 
 ## Tests
 

@@ -30,6 +30,7 @@ public sealed class PerformanceGateTests : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
+        await _app.HideIlSpyPanesAsync();
         try { Directory.Delete(_dir, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
     }
 
@@ -70,6 +71,52 @@ public sealed class PerformanceGateTests : IAsyncDisposable
         Assert.Contains("project-up-to-date", build);
         Assert.DoesNotContain("project-built", build);
         Assert.DoesNotContain("built-in-one-process", build);
+    }
+
+    [Fact]
+    public async Task IdleAfterAnIlSpySearch_DoesNotKeepTheCpuBusy()
+    {
+        // ILSpy's search pane drains results on CompositionTarget.Rendering; subscribed for good,
+        // that handler kept a frame scheduled every tick. After a search has finished and its
+        // results are drained, the window must be idle again.
+        // Earlier tests on this shared instance leave builds and indexing behind; start from quiet
+        // so what is measured afterwards is what the search left running.
+        var baseline = 1.0;
+        var settle = Stopwatch.StartNew();
+        while (settle.Elapsed < TimeSpan.FromMinutes(3) && (baseline = await CpuOverAsync(TimeSpan.FromSeconds(4))) >= 0.40) { }
+        Assert.True(baseline < 0.40, $"OpenDevelop never went idle before the search ({baseline:P0} of a core).");
+
+        var assembly = typeof(Assert).Assembly.Location;
+        Assert.True((await _app.InvokeAsync("od.ilspy.open-assembly", assembly)).GetProperty("opened").GetBoolean());
+        await _app.InvokeAsync("od.ilspy.activate-pane", "Search"); // results live on the pane's view
+        await _app.InvokeAsync("od.ilspy.search", "String");
+
+        int previous = -1, stablePolls = 0;
+        string lastError = "none";
+        var watch = Stopwatch.StartNew();
+        while (watch.Elapsed < TimeSpan.FromSeconds(60) && stablePolls < 2) {
+            await Task.Delay(TimeSpan.FromMilliseconds(500));
+            var results = await _app.InvokeAsync("od.ilspy.search-results");
+            var count = results.TryGetProperty("count", out var value) ? value.GetInt32() : 0;
+            // A zero count has two very different causes: the pane was never materialized (the action then reports an
+            // error) or the search really found nothing. Keep the action's own words for the failure message.
+            lastError = results.TryGetProperty("error", out var error) ? error.GetString() ?? "none" : "none";
+            stablePolls = count > 0 && count == previous ? stablePolls + 1 : 0;
+            previous = count;
+        }
+        Assert.True(stablePolls >= 2, $"The search did not settle (last count {previous}, last search-results error: {lastError}).");
+
+        // The search itself ends with a short burst (measured: ~+12 points for under 4 s); a handler
+        // left subscribed shows up as a lasting rise over the pre-search baseline instead. Compare
+        // with that baseline - this machine's idle floor is already ~34% of a core.
+        await Task.Delay(TimeSpan.FromSeconds(4));
+        var busy = await CpuOverAsync(TimeSpan.FromSeconds(8));
+        if (busy >= baseline + 0.15) {
+            // Only reproduced on the Linux CI runners so far (Xvfb, Mesa lavapipe). Name the threads that burn the CPU -
+            // the UI thread, the GPU/compositor or llvmpipe workers, or a .NET worker - so the next failure says where.
+            var threads = await BusiestThreadsAsync(TimeSpan.FromSeconds(3));
+            Assert.Fail($"After an ILSpy search OpenDevelop used {busy:P0} of a core while idle (before the search: {baseline:P0}).{Environment.NewLine}{threads}{Environment.NewLine}{await RenderActivityAsync()}");
+        }
     }
 
     /// <summary>Per-thread CPU of the IDE over <paramref name="period"/>, busiest first, from /proc (Linux only).</summary>

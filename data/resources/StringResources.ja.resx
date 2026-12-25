@@ -117,15 +117,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="AssemblyProjects.Assemblies" xml:space="preserve">
-    <value>.NET アセンブリ</value>
-  </data>
-  <data name="AssemblyProjects.AssembliesAndPackages" xml:space="preserve">
-    <value>.NET アセンブリと NuGet パッケージ</value>
-  </data>
-  <data name="AssemblyProjects.Packages" xml:space="preserve">
-    <value>NuGet パッケージ</value>
-  </data>
   <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
     <value>開くアセンブリ:</value>
   </data>
@@ -3095,6 +3086,15 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   </data>
   <data name="ICSharpCode.XmlEditor.XslOutputView.Title" xml:space="preserve">
     <value>XSLT 出力</value>
+  </data>
+  <data name="ILSpyAddIn.ILSpyPathNotSet" xml:space="preserve">
+    <value>ILSpy のパスがまだ設定されていません。</value>
+  </data>
+  <data name="ILSpyAddIn.OpenILSpyCommand" xml:space="preserve">
+    <value>ILSpy を開く</value>
+  </data>
+  <data name="ILSpyAddIn.SetILSpyPathDialogTitle" xml:space="preserve">
+    <value>ILSpy のパスを設定</value>
   </data>
   <data name="Internal.ExternalTool.CantLoadToolConfigWarining" xml:space="preserve">
     <value>外部ツールの構成ファイルを読み込むことが出来ません</value>
@@ -7456,6 +7456,64 @@ SharpDevelop 2 ではリソースのコンパイル方法が異なり、リソ�
   <data name="ICSharpCode.XmlEditor.XPathQueryPad.XPathMatchColumnHeaderTitle" xml:space="preserve">
     <value>一致</value>
   </data>
+  <data name="ILSpyAddIn.ILSpyDoesNotExist" xml:space="preserve">
+    <value>指定された場所に ILSpy が見つからないか、SharpDevelop に ILSpy へアクセスする十分な権限がありません。</value>
+  </data>
+  <data name="ILSpyAddIn.SetILSpyPathDialog.ILSpyInfo" xml:space="preserve">
+    <value>この機能には ILSpy が必要です。まだお持ちでない場合は、こちらから無料でダウンロードできます:</value>
+  </data>
+  <data name="ILSpyAddIn.SetILSpyPathDialog.PathToILSpyExe" xml:space="preserve">
+    <value>ILSpy.exe のフルパス</value>
+  </data>
+  <data name="ILSpy.Toolbar.Back" xml:space="preserve">
+    <value>戻る</value>
+  </data>
+  <data name="ILSpy.Toolbar.OpenAssembly" xml:space="preserve">
+    <value>アセンブリを開く...</value>
+  </data>
+  <data name="ILSpy.ModuleTab" xml:space="preserve">
+    <value>モジュール</value>
+  </data>
+  <data name="ILSpy.SelectionTab" xml:space="preserve"><value>選択項目</value></data>
+  <data name="ILSpy.LayoutName" xml:space="preserve">
+    <value>ILSpy レイアウト</value>
+  </data>
+  <data name="ILSpy.Toolbar.Forward" xml:space="preserve">
+    <value>進む</value>
+  </data>
+  <data name="ILSpy.Toolbar.ReloadAssemblies" xml:space="preserve">
+    <value>すべてのアセンブリを再読み込み</value>
+  </data>
+  <data name="ILSpy.Toolbar.SortAssemblies" xml:space="preserve">
+    <value>アセンブリ リストを名前順に並べ替え</value>
+  </data>
+  <data name="ILSpy.Toolbar.CollapseTreeNodes" xml:space="preserve">
+    <value>ツリー ノードを折りたたむ</value>
+  </data>
+  <data name="ILSpy.Toolbar.SearchAssemblies" xml:space="preserve">
+    <value>アセンブリを検索</value>
+  </data>
+  <data name="ILSpy.Toolbar.ShowPublicOnly" xml:space="preserve">
+    <value>パブリックな型とメンバーを表示</value>
+  </data>
+  <data name="ILSpy.Toolbar.ShowPublicAndInternal" xml:space="preserve">
+    <value>パブリックおよび内部の型とメンバーを表示</value>
+  </data>
+  <data name="ILSpy.Toolbar.ShowAll" xml:space="preserve">
+    <value>すべての型とメンバーを表示</value>
+  </data>
+  <data name="ILSpy.Toolbar.SelectAssemblyList" xml:space="preserve">
+    <value>アセンブリ リストを選択</value>
+  </data>
+  <data name="ILSpy.Toolbar.ManageAssemblyLists" xml:space="preserve">
+    <value>アセンブリ リストを管理</value>
+  </data>
+  <data name="ILSpy.Toolbar.SelectLanguage" xml:space="preserve">
+    <value>言語を選択</value>
+  </data>
+  <data name="ILSpy.Toolbar.SelectLanguageVersion" xml:space="preserve">
+    <value>言語バージョンを選択</value>
+  </data>
   <data name="MainWindow.CannotCloseWithBuildInProgressMessage" xml:space="preserve">
     <value>ビルドが完了するまで SharpDevelop を閉じることはできません。</value>
   </data>
@@ -10476,8 +10534,29 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="WpfWorkbench.AdminToolTip" xml:space="preserve">
     <value>OpenDevelop は管理者として実行されています。</value>
   </data>
+  <data name="ILSpy.OpenFromProcess.Title" xml:space="preserve">
+    <value>実行中のプロセスから開く</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.Process" xml:space="preserve">
+    <value>プロセス</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.Runtime" xml:space="preserve">
+    <value>ランタイム</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.Architecture" xml:space="preserve">
+    <value>アーキテクチャ</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.EntryAssembly" xml:space="preserve">
+    <value>エントリ アセンブリ</value>
+  </data>
   <data name="Global.Location" xml:space="preserve">
     <value>場所</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.AddSelected" xml:space="preserve">
+    <value>選択項目を追加</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.AddEntryAssembly" xml:space="preserve">
+    <value>エントリ アセンブリを追加</value>
   </data>
   <data name="AdvancedService.DataType" xml:space="preserve">
     <value>データ型</value>
@@ -10541,6 +10620,18 @@ Esc キーでこの操作をキャンセルします。</value>
   </data>
   <data name="Profiler.Timeline.Graph" xml:space="preserve">
     <value>グラフ</value>
+  </data>
+  <data name="ILSpy.Compare.Swap" xml:space="preserve">
+    <value>左右を入れ替え</value>
+  </data>
+  <data name="ILSpy.Compare.ShowIdentical" xml:space="preserve">
+    <value>同一のエントリを表示</value>
+  </data>
+  <data name="ILSpy.Compare.ExpandAll" xml:space="preserve">
+    <value>すべて展開</value>
+  </data>
+  <data name="ILSpy.Compare.CopyJson" xml:space="preserve">
+    <value>JSON としてクリップボードにコピー</value>
   </data>
   <data name="WpfDesign.ChooseImage.Title" xml:space="preserve">
     <value>イメージの選択</value>
@@ -12552,5 +12643,14 @@ Esc キーでこの操作をキャンセルします。</value>
   </data>
   <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
     <value>大きなファイル</value>
+  </data>
+  <data name="AssemblyProjects.Assemblies" xml:space="preserve">
+    <value>.NET アセンブリ</value>
+  </data>
+  <data name="AssemblyProjects.AssembliesAndPackages" xml:space="preserve">
+    <value>.NET アセンブリと NuGet パッケージ</value>
+  </data>
+  <data name="AssemblyProjects.Packages" xml:space="preserve">
+    <value>NuGet パッケージ</value>
   </data>
 </root>

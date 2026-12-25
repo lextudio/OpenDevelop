@@ -117,15 +117,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="AssemblyProjects.Assemblies" xml:space="preserve">
-    <value>.NET-assembly’s</value>
-  </data>
-  <data name="AssemblyProjects.AssembliesAndPackages" xml:space="preserve">
-    <value>.NET-assembly’s en NuGet-pakketten</value>
-  </data>
-  <data name="AssemblyProjects.Packages" xml:space="preserve">
-    <value>NuGet-pakketten</value>
-  </data>
   <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
     <value>Te openen assembly’s:</value>
   </data>
@@ -5009,6 +5000,24 @@ Microsoft.Tools.WindowsInstallerXml.Extenties.NetFxCompiler, WixNetFxExtentie</v
   <data name="ICSharpCode.XmlEditor.XslOutputView.Title" xml:space="preserve">
     <value>XSLT uitvoer</value>
   </data>
+  <data name="ILSpyAddIn.ILSpyDoesNotExist" xml:space="preserve">
+    <value>ILSpy niet gevonden op aangegeven locatie, of SharpDevelo beschikt niet over voldoende rechten om het te kunnen benaderen.</value>
+  </data>
+  <data name="ILSpyAddIn.ILSpyPathNotSet" xml:space="preserve">
+    <value>Het pad naar ILSpy is nog niet ingesteld.</value>
+  </data>
+  <data name="ILSpyAddIn.OpenILSpyCommand" xml:space="preserve">
+    <value>ILSpy openen</value>
+  </data>
+  <data name="ILSpyAddIn.SetILSpyPathDialog.ILSpyInfo" xml:space="preserve">
+    <value>Deze functie benodigt ILSpy. Als u nog niet hierover beschikt, kunt u het hier vrij downloaden.</value>
+  </data>
+  <data name="ILSpyAddIn.SetILSpyPathDialog.PathToILSpyExe" xml:space="preserve">
+    <value>Volledig pad naar ILSpy.exe</value>
+  </data>
+  <data name="ILSpyAddIn.SetILSpyPathDialogTitle" xml:space="preserve">
+    <value>Stel het pad naar ILSpy in</value>
+  </data>
   <data name="Internal.ExternalTool.CantLoadToolConfigWarining" xml:space="preserve">
     <value>Laden van configuratiebestand externe toepassing mislukt</value>
   </data>
@@ -8250,6 +8259,55 @@ Ze werken niet meer zolang deze invoegtoepassing is onderbroken! Weet u zeker da
   <data name="ICSharpCode.UnitTesting.VsTestNotSupported" xml:space="preserve">
     <value>{0}: VSTest-projecten kunnen hier niet worden uitgevoerd. Het paneel Unit Tests heeft Microsoft.Testing.Platform nodig.</value>
   </data>
+  <data name="ILSpy.Toolbar.Back" xml:space="preserve">
+    <value>Terug</value>
+  </data>
+  <data name="ILSpy.Toolbar.OpenAssembly" xml:space="preserve">
+    <value>Assembly openen...</value>
+  </data>
+  <data name="ILSpy.ModuleTab" xml:space="preserve">
+    <value>Module</value>
+  </data>
+  <data name="ILSpy.SelectionTab" xml:space="preserve"><value>Selectie</value></data>
+  <data name="ILSpy.LayoutName" xml:space="preserve">
+    <value>ILSpy-indeling</value>
+  </data>
+  <data name="ILSpy.Toolbar.Forward" xml:space="preserve">
+    <value>Vooruit</value>
+  </data>
+  <data name="ILSpy.Toolbar.ReloadAssemblies" xml:space="preserve">
+    <value>Alle assembly's opnieuw laden</value>
+  </data>
+  <data name="ILSpy.Toolbar.SortAssemblies" xml:space="preserve">
+    <value>Assemblylijst sorteren op naam</value>
+  </data>
+  <data name="ILSpy.Toolbar.CollapseTreeNodes" xml:space="preserve">
+    <value>Boomknooppunten samenvouwen</value>
+  </data>
+  <data name="ILSpy.Toolbar.SearchAssemblies" xml:space="preserve">
+    <value>Assembly's zoeken</value>
+  </data>
+  <data name="ILSpy.Toolbar.ShowPublicOnly" xml:space="preserve">
+    <value>Openbare typen en leden tonen</value>
+  </data>
+  <data name="ILSpy.Toolbar.ShowPublicAndInternal" xml:space="preserve">
+    <value>Openbare en interne typen en leden tonen</value>
+  </data>
+  <data name="ILSpy.Toolbar.ShowAll" xml:space="preserve">
+    <value>Alle typen en leden tonen</value>
+  </data>
+  <data name="ILSpy.Toolbar.SelectAssemblyList" xml:space="preserve">
+    <value>Assemblylijst selecteren</value>
+  </data>
+  <data name="ILSpy.Toolbar.ManageAssemblyLists" xml:space="preserve">
+    <value>Assemblylijsten beheren</value>
+  </data>
+  <data name="ILSpy.Toolbar.SelectLanguage" xml:space="preserve">
+    <value>Taal selecteren</value>
+  </data>
+  <data name="ILSpy.Toolbar.SelectLanguageVersion" xml:space="preserve">
+    <value>Taalversie selecteren</value>
+  </data>
   <data name="MainWindow.CompilerMessages.ErrorCount" xml:space="preserve">
     <value>${Count} fouten</value>
   </data>
@@ -10469,8 +10527,29 @@ Druk op Esc om deze bewerking te annuleren.</value>
   <data name="WpfWorkbench.AdminToolTip" xml:space="preserve">
     <value>OpenDevelop draait als beheerder.</value>
   </data>
+  <data name="ILSpy.OpenFromProcess.Title" xml:space="preserve">
+    <value>Openen vanuit actief proces</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.Process" xml:space="preserve">
+    <value>Proces</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.Runtime" xml:space="preserve">
+    <value>Runtime</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.Architecture" xml:space="preserve">
+    <value>Architectuur</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.EntryAssembly" xml:space="preserve">
+    <value>Startassembly</value>
+  </data>
   <data name="Global.Location" xml:space="preserve">
     <value>Locatie</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.AddSelected" xml:space="preserve">
+    <value>Selectie toevoegen</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.AddEntryAssembly" xml:space="preserve">
+    <value>Startassembly toevoegen</value>
   </data>
   <data name="AdvancedService.DataType" xml:space="preserve">
     <value>Gegevenstype</value>
@@ -10534,6 +10613,18 @@ Druk op Esc om deze bewerking te annuleren.</value>
   </data>
   <data name="Profiler.Timeline.Graph" xml:space="preserve">
     <value>Grafiek</value>
+  </data>
+  <data name="ILSpy.Compare.Swap" xml:space="preserve">
+    <value>Links en rechts omwisselen</value>
+  </data>
+  <data name="ILSpy.Compare.ShowIdentical" xml:space="preserve">
+    <value>Identieke items tonen</value>
+  </data>
+  <data name="ILSpy.Compare.ExpandAll" xml:space="preserve">
+    <value>Alles uitvouwen</value>
+  </data>
+  <data name="ILSpy.Compare.CopyJson" xml:space="preserve">
+    <value>Als JSON naar klembord kopiëren</value>
   </data>
   <data name="WpfDesign.ChooseImage.Title" xml:space="preserve">
     <value>Afbeelding kiezen</value>
@@ -12545,5 +12636,14 @@ Elke vertaling wordt gemarkeerd als te controleren.</value>
   </data>
   <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
     <value>Groot bestand</value>
+  </data>
+  <data name="AssemblyProjects.Assemblies" xml:space="preserve">
+    <value>.NET-assembly’s</value>
+  </data>
+  <data name="AssemblyProjects.AssembliesAndPackages" xml:space="preserve">
+    <value>.NET-assembly’s en NuGet-pakketten</value>
+  </data>
+  <data name="AssemblyProjects.Packages" xml:space="preserve">
+    <value>NuGet-pakketten</value>
   </data>
 </root>

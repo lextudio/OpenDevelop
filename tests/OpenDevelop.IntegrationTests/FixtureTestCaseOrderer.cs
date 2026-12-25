@@ -131,7 +131,8 @@ public sealed class FixtureTestCaseOrderer : ITestCaseOrderer
         if (testName.Contains("RuntimeUpgrade", StringComparison.Ordinal)
             || testName.Contains("Retargeting", StringComparison.Ordinal))
             return 110;
-        if (testName.Contains("Assembly", StringComparison.Ordinal))
+        if (testName.Contains("IlSpy", StringComparison.Ordinal)
+            || testName.Contains("Assembly", StringComparison.Ordinal))
             return 120;
 
         return 1000;

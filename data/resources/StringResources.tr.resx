@@ -117,15 +117,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="AssemblyProjects.Assemblies" xml:space="preserve">
-    <value>.NET derlemeleri</value>
-  </data>
-  <data name="AssemblyProjects.AssembliesAndPackages" xml:space="preserve">
-    <value>.NET derlemeleri ve NuGet paketleri</value>
-  </data>
-  <data name="AssemblyProjects.Packages" xml:space="preserve">
-    <value>NuGet paketleri</value>
-  </data>
   <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
     <value>Açılacak derlemeler:</value>
   </data>
@@ -5097,6 +5088,24 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFXCompiler, WixNetFxExtension<
   <data name="ICSharpCode.XmlEditor.XslOutputView.Title" xml:space="preserve">
     <value>XSLT Çıktısı</value>
   </data>
+  <data name="ILSpyAddIn.ILSpyDoesNotExist" xml:space="preserve">
+    <value>ILSpy belirtilen konumda bulamadı ya da SharpDevelop'un erişim için yeterli hakları yok.</value>
+  </data>
+  <data name="ILSpyAddIn.ILSpyPathNotSet" xml:space="preserve">
+    <value>ILSpy yolu henüz belirtilmedi.</value>
+  </data>
+  <data name="ILSpyAddIn.OpenILSpyCommand" xml:space="preserve">
+    <value>ILSpy aç</value>
+  </data>
+  <data name="ILSpyAddIn.SetILSpyPathDialog.ILSpyInfo" xml:space="preserve">
+    <value>Bu özellik, ILSpy gerektirir. Henüz kurulu değilse, ücretsiz olarak indirebilirsiniz:</value>
+  </data>
+  <data name="ILSpyAddIn.SetILSpyPathDialog.PathToILSpyExe" xml:space="preserve">
+    <value>ILSpy.exe tam yolu:</value>
+  </data>
+  <data name="ILSpyAddIn.SetILSpyPathDialogTitle" xml:space="preserve">
+    <value>ILSpy yolunu ayarla</value>
+  </data>
   <data name="Internal.ExternalTool.CantLoadToolConfigWarining" xml:space="preserve">
     <value>Dış araçlar yapılandırma dosyası yüklenemiyor.</value>
   </data>
@@ -8399,6 +8408,55 @@ Bu eklenti askıdayken çalışmayı durduracaklar! Devam etmek istediğinizden 
   <data name="ICSharpCode.UnitTesting.VsTestNotSupported" xml:space="preserve">
     <value>{0}: VSTest projeleri burada çalıştırılamaz. Birim Testleri bölmesi Microsoft.Testing.Platform gerektirir.</value>
   </data>
+  <data name="ILSpy.Toolbar.Back" xml:space="preserve">
+    <value>Geri</value>
+  </data>
+  <data name="ILSpy.Toolbar.OpenAssembly" xml:space="preserve">
+    <value>Bütünleştirilmiş kodu aç...</value>
+  </data>
+  <data name="ILSpy.ModuleTab" xml:space="preserve">
+    <value>Modül</value>
+  </data>
+  <data name="ILSpy.SelectionTab" xml:space="preserve"><value>Seçim</value></data>
+  <data name="ILSpy.LayoutName" xml:space="preserve">
+    <value>ILSpy düzeni</value>
+  </data>
+  <data name="ILSpy.Toolbar.Forward" xml:space="preserve">
+    <value>İleri</value>
+  </data>
+  <data name="ILSpy.Toolbar.ReloadAssemblies" xml:space="preserve">
+    <value>Tüm bütünleştirilmiş kodları yeniden yükle</value>
+  </data>
+  <data name="ILSpy.Toolbar.SortAssemblies" xml:space="preserve">
+    <value>Bütünleştirilmiş kod listesini ada göre sırala</value>
+  </data>
+  <data name="ILSpy.Toolbar.CollapseTreeNodes" xml:space="preserve">
+    <value>Ağaç düğümlerini daralt</value>
+  </data>
+  <data name="ILSpy.Toolbar.SearchAssemblies" xml:space="preserve">
+    <value>Bütünleştirilmiş kodlarda ara</value>
+  </data>
+  <data name="ILSpy.Toolbar.ShowPublicOnly" xml:space="preserve">
+    <value>Genel türleri ve üyeleri göster</value>
+  </data>
+  <data name="ILSpy.Toolbar.ShowPublicAndInternal" xml:space="preserve">
+    <value>Genel ve dahili türleri ve üyeleri göster</value>
+  </data>
+  <data name="ILSpy.Toolbar.ShowAll" xml:space="preserve">
+    <value>Tüm türleri ve üyeleri göster</value>
+  </data>
+  <data name="ILSpy.Toolbar.SelectAssemblyList" xml:space="preserve">
+    <value>Bütünleştirilmiş kod listesini seç</value>
+  </data>
+  <data name="ILSpy.Toolbar.ManageAssemblyLists" xml:space="preserve">
+    <value>Bütünleştirilmiş kod listelerini yönet</value>
+  </data>
+  <data name="ILSpy.Toolbar.SelectLanguage" xml:space="preserve">
+    <value>Dil seç</value>
+  </data>
+  <data name="ILSpy.Toolbar.SelectLanguageVersion" xml:space="preserve">
+    <value>Dil sürümünü seç</value>
+  </data>
   <data name="MainWindow.CompilerMessages.ErrorCount" xml:space="preserve">
     <value>${Count} hata</value>
   </data>
@@ -10471,8 +10529,29 @@ Bu işlemi iptal etmek için Esc'ye basın.</value>
   <data name="WpfWorkbench.AdminToolTip" xml:space="preserve">
     <value>OpenDevelop yönetici olarak çalışıyor.</value>
   </data>
+  <data name="ILSpy.OpenFromProcess.Title" xml:space="preserve">
+    <value>Çalışan İşlemden Aç</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.Process" xml:space="preserve">
+    <value>İşlem</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.Runtime" xml:space="preserve">
+    <value>Çalışma zamanı</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.Architecture" xml:space="preserve">
+    <value>Mimari</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.EntryAssembly" xml:space="preserve">
+    <value>Giriş Bütünleştirilmiş Kodu</value>
+  </data>
   <data name="Global.Location" xml:space="preserve">
     <value>Konum</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.AddSelected" xml:space="preserve">
+    <value>Seçileni Ekle</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.AddEntryAssembly" xml:space="preserve">
+    <value>Giriş Bütünleştirilmiş Kodunu Ekle</value>
   </data>
   <data name="AdvancedService.DataType" xml:space="preserve">
     <value>Veri Türü</value>
@@ -10536,6 +10615,18 @@ Bu işlemi iptal etmek için Esc'ye basın.</value>
   </data>
   <data name="Profiler.Timeline.Graph" xml:space="preserve">
     <value>Grafik</value>
+  </data>
+  <data name="ILSpy.Compare.Swap" xml:space="preserve">
+    <value>Sol ve sağı değiştir</value>
+  </data>
+  <data name="ILSpy.Compare.ShowIdentical" xml:space="preserve">
+    <value>Aynı girdileri göster</value>
+  </data>
+  <data name="ILSpy.Compare.ExpandAll" xml:space="preserve">
+    <value>Tümünü genişlet</value>
+  </data>
+  <data name="ILSpy.Compare.CopyJson" xml:space="preserve">
+    <value>JSON olarak panoya kopyala</value>
   </data>
   <data name="WpfDesign.ChooseImage.Title" xml:space="preserve">
     <value>Resim Seç</value>
@@ -12547,5 +12638,14 @@ Her çeviri doğrulanacak olarak işaretlenir.</value>
   </data>
   <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
     <value>Büyük dosya</value>
+  </data>
+  <data name="AssemblyProjects.Assemblies" xml:space="preserve">
+    <value>.NET derlemeleri</value>
+  </data>
+  <data name="AssemblyProjects.AssembliesAndPackages" xml:space="preserve">
+    <value>.NET derlemeleri ve NuGet paketleri</value>
+  </data>
+  <data name="AssemblyProjects.Packages" xml:space="preserve">
+    <value>NuGet paketleri</value>
   </data>
 </root>

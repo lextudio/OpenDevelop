@@ -1544,6 +1544,14 @@ public sealed class WorkbenchTests
             Assert.Contains("Other", headers);
             Assert.Contains(Name, headers);
             Assert.True(items[0].GetProperty("isChecked").GetBoolean(), "The current mode is checked.");
+
+            // What the ILSpy layout opens stays there.
+            await _app.InvokeAsync("od.workbench.switch-layout", "ILSpy");
+            Assert.Contains("assemblyListPane", await Visible());
+            await _app.InvokeAsync("od.workbench.switch-layout", "Default");
+            Assert.Equal(initial.Order(), (await Visible()).Order());
+            await _app.InvokeAsync("od.workbench.switch-layout", "ILSpy");
+            Assert.Contains("assemblyListPane", await Visible());
         }
         finally
         {

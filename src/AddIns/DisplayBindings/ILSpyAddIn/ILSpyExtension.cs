@@ -25,18 +25,11 @@ namespace ICSharpCode.ILSpyAddIn
 		/// <summary>The ILSpy toolbar strip, ordered like real ILSpy's own toolbar (ILSpy/Controls/MainToolBar.xaml).</summary>
 		internal static CommandPlacement Toolbar { get; } = CommandPlacement.ToolBar("ILSpy");
 
-		// File > Open's filters, as real ILSpy's own open dialog lists them.
-		[Contribution]
-		public static FileType Assemblies { get; } = new("ILSpy.Assemblies", ".NET assemblies", ".dll", ".exe", ".winmd", ".wasm");
-		[Contribution]
-		public static FileType NuGetPackages { get; } = new("ILSpy.NuGetPackages", "NuGet Packages", ".nupkg");
+		// The decompiler add-in (AssemblyProjects) opens assemblies and packages from File > Open, the code of a stack frame and
+		// the definition of a symbol without source; what it opens is not contributed here a second time.
 		[Contribution]
 		public static FileType Pdb { get; } = new("ILSpy.Pdb", "Portable Program Database", ".pdb");
 
-		[Contribution]
-		public static HostContribution NavigateToEntity { get; } = HostContribution.Service(typeof(NavigateToDecompiledEntityService), HostService.NavigateToEntity);
-		[Contribution]
-		public static HostContribution SourceNavigator { get; } = HostContribution.Service(typeof(DecompiledSourceNavigator), HostService.DecompiledSourceNavigator);
 		/// <summary>The "ILSpy" named layout.</summary>
 		[Contribution]
 		public static HostContribution LayoutTemplate { get; } = HostContribution.Service(typeof(IlSpyLayoutTemplateProvider), HostService.LayoutTemplate);
@@ -45,11 +38,11 @@ namespace ICSharpCode.ILSpyAddIn
 		public static HostContribution Parser { get; } = HostContribution.Parser(typeof(ILSpyParser), "^ilspy\\://");
 		[Contribution]
 		public static HostContribution DecompiledView { get; } = HostContribution.UrlDisplayBinding(typeof(ILSpyDisplayBinding), "^ilspy://", "ILSpy Decompiler View");
-		/// <summary>Assemblies and packages open in the hosted ILSpy instead of failing with "no display binding".</summary>
+		/// <summary>Files the decompiler add-in does not open go to the hosted ILSpy instead of failing with "no display binding".</summary>
 #pragma warning disable OD0001 // Not an editor: it hands the file to the hosted ILSpy, which opens its own tab.
 		[Contribution]
 		public static HostContribution AssemblyView { get; } = HostContribution.DisplayBinding(typeof(AssemblyDisplayBinding),
-			@"\.(dll|exe|winmd|wasm|nupkg|pdb)$", secondary: false, "ILSpy Assembly");
+			@"\.(wasm|pdb)$", secondary: false, "ILSpy Assembly");
 #pragma warning restore OD0001
 
 		// The toolbar, in real ILSpy's order: navigation, open (OpenAssemblyToolBarCommand, order 30) and refresh, the
@@ -73,19 +66,6 @@ namespace ICSharpCode.ILSpyAddIn
 		public static HostContribution Language { get; } = HostContribution.ToolBarControl(typeof(IlSpyLanguageComboBox), Toolbar, separatorBefore: true, order: 100);
 		[Contribution]
 		public static HostContribution LanguageVersion { get; } = HostContribution.ToolBarControl(typeof(IlSpyLanguageVersionComboBox), Toolbar, order: 110);
-	}
-
-	/// <summary>File &gt; Open &gt; Assembly: loads an assembly into the hosted ILSpy.</summary>
-	[Contribution]
-	public sealed class OpenAssemblyMenuCommand : Command
-	{
-		public override CommandConfiguration CommandConfiguration => new("${res:File.Open.Assembly}") {
-			Placements = [CommandPlacement.KnownPlacements.FileOpenMenu],
-			InsertAfter = "Project",
-		};
-
-		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> OpenAssemblyCommand.RunAsync(Extensibility, cancellationToken);
 	}
 
 	/// <summary>The ILSpy toolbar's Open button. Kept on a toolbar because LibreWPF cannot open nested menu popups.</summary>

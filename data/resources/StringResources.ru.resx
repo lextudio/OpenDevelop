@@ -117,15 +117,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="AssemblyProjects.Assemblies" xml:space="preserve">
-    <value>Сборки .NET</value>
-  </data>
-  <data name="AssemblyProjects.AssembliesAndPackages" xml:space="preserve">
-    <value>Сборки .NET и пакеты NuGet</value>
-  </data>
-  <data name="AssemblyProjects.Packages" xml:space="preserve">
-    <value>Пакеты NuGet</value>
-  </data>
   <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
     <value>Открываемые сборки:</value>
   </data>
@@ -5118,6 +5109,24 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
   <data name="ICSharpCode.XmlEditor.XslOutputView.Title" xml:space="preserve">
     <value>Вывод XSLT</value>
   </data>
+  <data name="ILSpyAddIn.ILSpyDoesNotExist" xml:space="preserve">
+    <value>Не удалось найти ILSpy в указанном месте, или у SharpDevelop недостаточно прав для доступа к нему.</value>
+  </data>
+  <data name="ILSpyAddIn.ILSpyPathNotSet" xml:space="preserve">
+    <value>Путь к ILSpy не указан.</value>
+  </data>
+  <data name="ILSpyAddIn.OpenILSpyCommand" xml:space="preserve">
+    <value>Открыть ILSpy</value>
+  </data>
+  <data name="ILSpyAddIn.SetILSpyPathDialog.ILSpyInfo" xml:space="preserve">
+    <value>Требуется наличие ILSpy. Если у Вас его ещё нет, Вы можете бесплатно скачать его здесь:</value>
+  </data>
+  <data name="ILSpyAddIn.SetILSpyPathDialog.PathToILSpyExe" xml:space="preserve">
+    <value>Полный путь к ILSpy.exe</value>
+  </data>
+  <data name="ILSpyAddIn.SetILSpyPathDialogTitle" xml:space="preserve">
+    <value>Изменить путь к ILSpy</value>
+  </data>
   <data name="Internal.ExternalTool.CantLoadToolConfigWarining" xml:space="preserve">
     <value>Невозможно загрузить конфигурацию внешнего инструмента</value>
   </data>
@@ -8492,6 +8501,55 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="ICSharpCode.WixBinding.WixPubcaExtensionTitle" xml:space="preserve">
     <value>Расширение COM+ и очереди сообщений (pubca)</value>
   </data>
+  <data name="ILSpy.Toolbar.Back" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="ILSpy.Toolbar.OpenAssembly" xml:space="preserve">
+    <value>Открыть сборку...</value>
+  </data>
+  <data name="ILSpy.ModuleTab" xml:space="preserve">
+    <value>Модуль</value>
+  </data>
+  <data name="ILSpy.SelectionTab" xml:space="preserve"><value>Выделение</value></data>
+  <data name="ILSpy.LayoutName" xml:space="preserve">
+    <value>Макет ILSpy</value>
+  </data>
+  <data name="ILSpy.Toolbar.Forward" xml:space="preserve">
+    <value>Вперёд</value>
+  </data>
+  <data name="ILSpy.Toolbar.ReloadAssemblies" xml:space="preserve">
+    <value>Перезагрузить все сборки</value>
+  </data>
+  <data name="ILSpy.Toolbar.SortAssemblies" xml:space="preserve">
+    <value>Сортировать список сборок по имени</value>
+  </data>
+  <data name="ILSpy.Toolbar.CollapseTreeNodes" xml:space="preserve">
+    <value>Свернуть узлы дерева</value>
+  </data>
+  <data name="ILSpy.Toolbar.SearchAssemblies" xml:space="preserve">
+    <value>Поиск по сборкам</value>
+  </data>
+  <data name="ILSpy.Toolbar.ShowPublicOnly" xml:space="preserve">
+    <value>Показывать открытые типы и члены</value>
+  </data>
+  <data name="ILSpy.Toolbar.ShowPublicAndInternal" xml:space="preserve">
+    <value>Показывать открытые и внутренние типы и члены</value>
+  </data>
+  <data name="ILSpy.Toolbar.ShowAll" xml:space="preserve">
+    <value>Показывать все типы и члены</value>
+  </data>
+  <data name="ILSpy.Toolbar.SelectAssemblyList" xml:space="preserve">
+    <value>Выбрать список сборок</value>
+  </data>
+  <data name="ILSpy.Toolbar.ManageAssemblyLists" xml:space="preserve">
+    <value>Управление списками сборок</value>
+  </data>
+  <data name="ILSpy.Toolbar.SelectLanguage" xml:space="preserve">
+    <value>Выбрать язык</value>
+  </data>
+  <data name="ILSpy.Toolbar.SelectLanguageVersion" xml:space="preserve">
+    <value>Выбрать версию языка</value>
+  </data>
   <data name="MainWindow.CompilerMessages.ErrorCount" xml:space="preserve">
     <value>Ошибок: ${Count}</value>
   </data>
@@ -10466,8 +10524,29 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="WpfWorkbench.AdminToolTip" xml:space="preserve">
     <value>OpenDevelop запущен от имени администратора.</value>
   </data>
+  <data name="ILSpy.OpenFromProcess.Title" xml:space="preserve">
+    <value>Открыть из запущенного процесса</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.Process" xml:space="preserve">
+    <value>Процесс</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.Runtime" xml:space="preserve">
+    <value>Среда выполнения</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.Architecture" xml:space="preserve">
+    <value>Архитектура</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.EntryAssembly" xml:space="preserve">
+    <value>Входная сборка</value>
+  </data>
   <data name="Global.Location" xml:space="preserve">
     <value>Расположение</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.AddSelected" xml:space="preserve">
+    <value>Добавить выбранные</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.AddEntryAssembly" xml:space="preserve">
+    <value>Добавить входную сборку</value>
   </data>
   <data name="AdvancedService.DataType" xml:space="preserve">
     <value>Тип данных</value>
@@ -10531,6 +10610,18 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   </data>
   <data name="Profiler.Timeline.Graph" xml:space="preserve">
     <value>График</value>
+  </data>
+  <data name="ILSpy.Compare.Swap" xml:space="preserve">
+    <value>Поменять левую и правую стороны</value>
+  </data>
+  <data name="ILSpy.Compare.ShowIdentical" xml:space="preserve">
+    <value>Показывать одинаковые записи</value>
+  </data>
+  <data name="ILSpy.Compare.ExpandAll" xml:space="preserve">
+    <value>Развернуть все</value>
+  </data>
+  <data name="ILSpy.Compare.CopyJson" xml:space="preserve">
+    <value>Копировать в буфер обмена как JSON</value>
   </data>
   <data name="WpfDesign.ChooseImage.Title" xml:space="preserve">
     <value>Выбор изображения</value>
@@ -12542,5 +12633,14 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   </data>
   <data name="AddIns.AvalonEdit.LargeFile.Header" xml:space="preserve">
     <value>Большой файл</value>
+  </data>
+  <data name="AssemblyProjects.Assemblies" xml:space="preserve">
+    <value>Сборки .NET</value>
+  </data>
+  <data name="AssemblyProjects.AssembliesAndPackages" xml:space="preserve">
+    <value>Сборки .NET и пакеты NuGet</value>
+  </data>
+  <data name="AssemblyProjects.Packages" xml:space="preserve">
+    <value>Пакеты NuGet</value>
   </data>
 </root>

@@ -119,6 +119,25 @@ public sealed class SystemOpenerTests : IDisposable
 		Assert.Contains("No program opens this.", Assert.Single(fake.Calls));
 	}
 
+	[Fact]
+	public void TheDecompiler_ShowsOneFilePerFolder_ThroughTheService()
+	{
+		SD.Services.AddService(typeof(ISystemOpener), tablet);
+		string root = Directory.CreateTempSubdirectory("od-opener").FullName;
+		try {
+			string[] files = new[] { "a/1.dll", "a/2.dll", "b/3.dll" }.Select(f => Path.Combine(root, f.Replace('/', Path.DirectorySeparatorChar))).ToArray();
+			foreach (string file in files) {
+				Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+				File.WriteAllText(file, "");
+			}
+			Assembly.Load("ILSpyAddIn").GetType("ICSharpCode.ILSpy.Util.ShellHelper", throwOnError: true)!
+				.GetMethod("OpenFolderAndSelectItems")!.Invoke(null, new object[] { files });
+			Assert.Equal(new[] { "folder " + Path.Combine(root, "a"), "folder " + Path.Combine(root, "b") }, tablet.Opened);
+		} finally {
+			Directory.Delete(root, true);
+		}
+	}
+
 	static bool ShowDocument(string address) => (bool)typeof(SD).Assembly
 		.GetType("ICSharpCode.SharpDevelop.LanguageServices.Lsp.LspUserInterface", throwOnError: true)!
 		.GetMethod("Open", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, new object?[] { address, true, null })!;

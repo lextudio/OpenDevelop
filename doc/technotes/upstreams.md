@@ -88,7 +88,7 @@ patches). AvalonDock's branch begins with our open upstream pull request, Dirkst
   taken into the repository in `f3a7a412f0` from lextudio/ILSpy `dbc380d51`. That branch stands on 11.0 (`cdeae656f`), but its views are the
   WPF ones from before the removal, with two dialogs of 11.0 ported (Open from process, Set target framework).
 - **The views are not followed any more** (decided on 2026-12-24), only the engine packages. Our own [decompiler](decompiler.md), which opens an
-  assembly as a project, replaced ILSpyAddIn on the same day; the copy of the views is deleted. The tree control stays, as our own code.
+  assembly as a project, replaces ILSpyAddIn; the copy of the views stays until all its functions are connected to the decompiler.
 - The upstream interface was read up to tag v11.3, `fd0a28d0f` (2026-12-12), before that decision.
 - [ilspy-upstream-tracking.md](ilspy-upstream-tracking.md) has the tables: each fix and feature with its upstream commit, whether we have it, and
   why something is left out. It stays as a source of ideas for the new add-in.
@@ -114,4 +114,5 @@ patches). AvalonDock's branch begins with our open upstream pull request, Dirkst
 | 2026-12-24 | ILSpy, views | 2026-05-23 to 11.3 | The interface commits gone through and sorted; what concerns us is listed, nothing ported yet. |
 | 2026-12-24 | ILSpy, views | 11.3 | Three security fixes ported, then stopped: the views are not followed any more, only the engine. |
 | 2026-12-24 | ILSpy, views | | Deleted, replaced by our own decompiler. |
+| 2026-12-24 | ILSpy, views | | Restored as they were deleted, until our own decompiler has all their functions. Still not followed. |
 | 2026-12-24 | Stride | before 4.4 to 4.5.12-beta | Two small commits instead of 38; the scene is drawn inside the document. Tried on macOS only. |

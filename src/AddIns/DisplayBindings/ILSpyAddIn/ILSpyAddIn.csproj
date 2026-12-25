@@ -13,7 +13,7 @@
     <OutputType>Library</OutputType>
     <SignAssembly>true</SignAssembly>
     <AssemblyOriginatorKeyFile>..\..\..\Main\ICSharpCode.SharpDevelop.snk</AssemblyOriginatorKeyFile>
-    <OutputPath>..\..\..\..\AddIns\DisplayBindings\Decompiler\</OutputPath>
+    <OutputPath>..\..\..\..\AddIns\DisplayBindings\ILSpyAddIn\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <NoWarn>$(NoWarn);CA1416;WFO1000;CS0067;CS0108;CS0114;CS0618;CS0649;CS8321;CS0169;CS0414;NU1504</NoWarn>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>

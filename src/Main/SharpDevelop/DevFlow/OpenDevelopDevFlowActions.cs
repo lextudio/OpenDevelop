@@ -492,6 +492,86 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		[DevFlowAction("od.wpf-designer.tab-order", Description = "Toggle the tab-order badge overlay")]
 		public static string WpfDesignerTabOrder(bool show) => InvokeWpfDesignerDevFlowAction("SetTabOrder", show);
 
+		// ── ILSpy forwarding stubs ────────────────────────────────────────────────────
+		// Same reason as the FormsDesigner stubs above: IlSpyDevFlowActions lives in
+		// ILSpyAddIn.dll, which the AddIn tree loads lazily - and by design, since
+		// SwitchToIlSpyLayout_ActivatesPanesWithoutPriorIlSpyInteraction exists precisely to prove
+		// the layout switch initializes the addin on its own. DevFlow scans [DevFlowAction] once
+		// in the App constructor (App.xaml.cs), long before that, so those attributes are never
+		// seen and every od.ilspy.* request answered 404. Only the actions the suite drives are
+		// forwarded; add one here when a test needs it.
+		//
+		// Async targets stay async all the way through rather than being blocked on: several of
+		// them await back onto the dispatcher (pane materialization, CompositionTarget.Rendering
+		// pumping), so a .GetAwaiter().GetResult() in the stub would deadlock against the very UI
+		// thread they need.
+		static MethodInfo FindIlSpyDevFlowMethod(string methodName)
+		{
+			var type = AppDomain.CurrentDomain.GetAssemblies()
+				.Select(assembly => assembly.GetType("ICSharpCode.ILSpyAddIn.IlSpyDevFlowActions", throwOnError: false))
+				.FirstOrDefault(candidate => candidate != null);
+			return type?.GetMethod(methodName, BindingFlags.Public | BindingFlags.Static);
+		}
+
+		static string IlSpyUnavailable() =>
+			JsonSerializer.Serialize(new { success = false, error = "ILSpy AddIn is unavailable" });
+
+		static string InvokeIlSpyDevFlowAction(string methodName, params object[] args)
+		{
+			var method = FindIlSpyDevFlowMethod(methodName);
+			return method == null ? IlSpyUnavailable() : (string)method.Invoke(null, args);
+		}
+
+		static async Task<string> InvokeIlSpyDevFlowActionAsync(string methodName, params object[] args)
+		{
+			var method = FindIlSpyDevFlowMethod(methodName);
+			if (method == null) return IlSpyUnavailable();
+			return await (Task<string>)method.Invoke(null, args);
+		}
+
+		[DevFlowAction("od.ilspy.open-assembly", Description = "Load an assembly into the hosted ILSpy Assemblies tree")]
+		public static Task<string> IlSpyOpenAssembly(string path) => InvokeIlSpyDevFlowActionAsync("OpenAssemblyAsync", path);
+
+		[DevFlowAction("od.ilspy.is-initialized", Description = "Whether IlSpyWorkspaceHost has been initialized")]
+		public static string IlSpyIsInitialized() => InvokeIlSpyDevFlowAction("IsInitialized");
+
+		[DevFlowAction("od.ilspy.status", Description = "Report the hosted ILSpy panes, tree selection and decompiled document state")]
+		public static string IlSpyStatus() => InvokeIlSpyDevFlowAction("GetStatus");
+
+		[DevFlowAction("od.ilspy.activate-pane", Description = "Activate a hosted ILSpy pane by title")]
+		public static string IlSpyActivatePane(string title) => InvokeIlSpyDevFlowAction("ActivatePane", title);
+
+		[DevFlowAction("od.ilspy.select-node", Description = "Select a node in the hosted ILSpy Assemblies tree by short name")]
+		public static string IlSpySelectNode(string shortName) => InvokeIlSpyDevFlowAction("SelectNode", shortName);
+
+		[DevFlowAction("od.ilspy.select-nodes", Description = "Select several Assemblies-tree nodes by comma-separated short names")]
+		public static string IlSpySelectNodes(string commaSeparatedShortNames) => InvokeIlSpyDevFlowAction("SelectNodes", commaSeparatedShortNames);
+
+		[DevFlowAction("od.ilspy.navigate-to-module", Description = "Open/reuse a decompiled document for a module by short name")]
+		public static string IlSpyNavigateToModule(string shortName) => InvokeIlSpyDevFlowAction("NavigateToModule", shortName);
+
+		[DevFlowAction("od.ilspy.toolbar-combos", Description = "Drive the hosted ILSpy toolbar dropdowns (e.g. Language, IL) as the user would")]
+		public static string IlSpyToolbarCombos(string comboType, string select) => InvokeIlSpyDevFlowAction("ToolbarCombos", comboType, select);
+
+		// Deliberately forwards to SearchAsync, not the same-named Search(string): both carry
+		// [DevFlowAction("od.ilspy.search")] inside the addin, so which one would win a real scan
+		// is undefined. SearchAsync is the one the suite needs - it waits for results and reports
+		// "results"/"count", where Search only sets SearchTerm and returns {success, term}.
+		[DevFlowAction("od.ilspy.search", Description = "Run a real ILSpy search and return the result rows once the Search pane has filled them")]
+		public static Task<string> IlSpySearch(string term) => InvokeIlSpyDevFlowActionAsync("SearchAsync", term);
+
+		[DevFlowAction("od.ilspy.search-activate", Description = "Activate a search result by index, jumping the Assemblies tree to it")]
+		public static Task<string> IlSpySearchActivate(int index) => InvokeIlSpyDevFlowActionAsync("SearchActivateAsync", index);
+
+		[DevFlowAction("od.ilspy.analyze-selected", Description = "Run Analyze on the current Assemblies-tree selection")]
+		public static Task<string> IlSpyAnalyzeSelected() => InvokeIlSpyDevFlowActionAsync("AnalyzeSelectedAsync");
+
+		[DevFlowAction("od.ilspy.navigate-history", Description = "Navigate the hosted ILSpy back/forward history")]
+		public static Task<string> IlSpyNavigateHistory(string direction) => InvokeIlSpyDevFlowActionAsync("NavigateHistoryAsync", direction);
+
+		[DevFlowAction("od.ilspy.click-reference", Description = "Click a reference hyperlink in the decompiled document by substring/occurrence")]
+		public static Task<string> IlSpyClickReference(string substring, int occurrence) => InvokeIlSpyDevFlowActionAsync("ClickReference", substring, occurrence);
+
 		[DevFlowAction("od.sdk.list", Description = "List discovered .NET SDKs and which one is currently selected/effective")]
 		public static string ListDotNetSdks()
 		{
@@ -3235,7 +3315,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			});
 		}
 		
-		[DevFlowAction("od.addin.suspend", Description = "Suspend an AddIn by identity (e.g. OpenDevelop.AssemblyProjects), or resume it with suspended=false. Takes effect at once, needs no restart, and is remembered across restarts until the AddIn is resumed. Nothing is unloaded: nothing is built from its codons from then on, as if their conditions failed; what was already built stays. suspended defaults to true")]
+		[DevFlowAction("od.addin.suspend", Description = "Suspend an AddIn by identity (e.g. ICSharpCode.ILSpyAddIn), or resume it with suspended=false. Takes effect at once, needs no restart, and is remembered across restarts until the AddIn is resumed. Nothing is unloaded: nothing is built from its codons from then on, as if their conditions failed; what was already built stays. suspended defaults to true")]
 		public static string SuspendAddIn(string identity, bool suspended = true)
 		{
 			var addIn = SD.AddInTree.AddIns.FirstOrDefault(a => a.Manifest.Identities.ContainsKey(identity));
@@ -3972,7 +4052,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			return JsonSerializer.Serialize(new { theme = IdeThemeService.CurrentTheme });
 		}
 
-		[DevFlowAction("od.workbench.set-theme", Description = "Set the IDE theme (Light/Dark/Blue) via IdeThemeService.SetTheme - drives the same code path as the Options panel's theme combo, raising IdeThemeService.ThemeChanged so subscribers can be tested deterministically")]
+		[DevFlowAction("od.workbench.set-theme", Description = "Set the IDE theme (Light/Dark/Blue) via IdeThemeService.SetTheme - drives the same code path as the Options panel's theme combo, raising IdeThemeService.ThemeChanged so subscribers (e.g. ILSpyAddIn's theme bridge) can be tested deterministically")]
 		public static string SetTheme(string theme)
 		{
 			IdeThemeService.SetTheme(theme);
@@ -4344,7 +4424,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				return JsonSerializer.Serialize(new { success = true, shown });
 			});
 		}
-		[DevFlowAction("od.layout.pane-position", Description = "Report where an anchorable (by ContentId) actually sits in the live AvalonDock layout right now (named LayoutAnchorablePane, side, tab index, floating/hidden) - used to verify LayoutSnapshotConverter's round-trip")]
+		[DevFlowAction("od.layout.pane-position", Description = "Report where an anchorable (by ContentId) actually sits in the live AvalonDock layout right now (named LayoutAnchorablePane, side, tab index, floating/hidden) - the generic, non-ILSpy-specific version of ILSpyAddIn's od.ilspy.pane-position, used to verify LayoutSnapshotConverter's round-trip")]
 		public static string GetPanePosition(string contentId)
 		{
 			var anchorable = DockWorkspace.Current.Layout.Descendents().OfType<LayoutAnchorable>()

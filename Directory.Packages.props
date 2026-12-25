@@ -40,6 +40,8 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="AltCover" Version="9.0.102" />
+    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageVersion Include="DataGridExtensions" Version="2.9.1" />
     <PackageVersion Include="Markdig.Signed" Version="0.44.0" />
     <!-- Published by the AvalonDock fork's workflow, like the AvalonEdit package below; both replaced a vendored
          submodule that carried its own provider pins. -->
@@ -103,6 +105,7 @@
     <PackageVersion Include="LeXtudio.DevFlow.Agent.Wpf.OpenAvalon" Version="0.3.2-preview.22" />
     <PackageVersion Include="WpfHotReload.Runtime" Version="0.1.0-ci.5" />
     <!-- <PackageVersion Include="LeXtudio.DevFlow.Agent.Wpf" Version="0.3.0" /> -->
+    <PackageVersion Include="McMaster.Extensions.CommandLineUtils" Version="5.1.0" />
     <PackageVersion Include="MessagePack" Version="3.1.12" />
     <!-- Transitive via Uno; 0.21.2 is flagged NU1903. -->
     <PackageVersion Include="Tmds.DBus.Protocol" Version="0.95.1" />
@@ -169,8 +172,12 @@
     <PackageVersion Include="LeXtudio.UI.Text.Core" Version="1.4.3" />
     <PackageVersion Include="StreamJsonRpc" Version="2.25.29" />
     <PackageVersion Include="System.CodeDom" Version="10.0.11" />
-    <!-- At least what TomsToolbox.Composition is built with: an older copy in the shell's
-         output folder makes its MEF composition fail at startup. -->
+    <!-- Must match what the ILSpy addin binds to. Transitive pinning is off, so ILSpyAddIn's
+         dependency chain (TomsToolbox.Composition) resolves 10.0.11 while this pin gave the shell
+         10.0.10. Both load into one process and the shell's output directory is the probing base,
+         so the addin's MEF composition died at startup with "Could not load ...
+         System.Composition.AttributedModel, Version=10.0.0.11" - surfacing as every od.ilspy.*
+         action failing inside ICSharpCode.ILSpy.App.Initialize(). -->
     <PackageVersion Include="System.Composition.AttributedModel" Version="10.0.16" />
     <PackageVersion Include="System.Data.SqlClient" Version="4.9.1" />
     <PackageVersion Include="System.IO.Packaging" Version="11.0.1" />
@@ -181,10 +188,14 @@
     <!-- Not referenced by any project here: Microsoft.PowerShell.SDK (PackageManagement) brings 10.0.5, which trips NU1902. -->
     <PackageVersion Include="System.Net.Http.WinHttpHandler" Version="10.0.16" />
     <PackageVersion Include="System.Windows.Extensions" Version="11.0.1" />
-    <!-- ICSharpCode.Core references this directly for MessageBus<T>'s WeakEventSource<T>. It's a dependency-free, non-WPF module, safe for the foundational Core
+    <PackageVersion Include="TomsToolbox.Composition.Analyzer" Version="2.24.0" />
+    <!-- ICSharpCode.Core references this directly for MessageBus<T>'s WeakEventSource<T> (moved
+         from ILSpyAddIn's own MessageBus.cs, which used the same package transitively via
+         TomsToolbox.Wpf) - it's a dependency-free, non-WPF module, safe for the foundational Core
          project. Pinned to match the sibling TomsToolbox.* packages below. -->
     <PackageVersion Include="TomsToolbox.Essentials" Version="2.24.0" />
     <PackageVersion Include="TomsToolbox.Composition.MicrosoftExtensions" Version="2.24.0" />
+    <PackageVersion Include="TomsToolbox.Wpf.Composition.AttributedModel" Version="2.24.0" />
     <PackageVersion Include="TomsToolbox.Wpf.Styles" Version="2.24.0" />
     <!-- 3.x uses managed GregsEx instead of the platform-native Onigwrap dependency. -->
     <PackageVersion Include="TextMateSharp" Version="3.0.0-preview.1" />

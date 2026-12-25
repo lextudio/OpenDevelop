@@ -117,15 +117,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="AssemblyProjects.Assemblies" xml:space="preserve">
-    <value>.NET assemblies</value>
-  </data>
-  <data name="AssemblyProjects.AssembliesAndPackages" xml:space="preserve">
-    <value>.NET assemblies and NuGet packages</value>
-  </data>
-  <data name="AssemblyProjects.Packages" xml:space="preserve">
-    <value>NuGet packages</value>
-  </data>
   <data name="AssemblyProjects.ChooseAssemblies" xml:space="preserve">
     <value>Assemblies to open:</value>
   </data>
@@ -5541,6 +5532,41 @@ Unable to find 'WelcomeDialogId' in Dialogs.wxs</comment>
   <data name="ICSharpCode.XmlEditor.XslOutputView.Title" xml:space="preserve">
     <value>XSLT Output</value>
   </data>
+  <data name="ILSpyAddIn.ILSpyDoesNotExist" xml:space="preserve">
+    <value>ILSpy could not be found at the specified location, or SharpDevelop does not have sufficient rights to access it.</value>
+  </data>
+  <data name="ILSpyAddIn.ILSpyPathNotSet" xml:space="preserve">
+    <value>The path to ILSpy has not been set yet.</value>
+  </data>
+  <data name="ILSpyAddIn.OpenILSpyCommand" xml:space="preserve">
+    <value>Open ILSpy</value>
+  </data>
+  <data name="ILSpyAddIn.SetILSpyPathDialog.ILSpyInfo" xml:space="preserve">
+    <value>This feature requires ILSpy. If you do not have it yet, you can download it for free there:</value>
+  </data>
+  <data name="ILSpyAddIn.SetILSpyPathDialog.PathToILSpyExe" xml:space="preserve">
+    <value>Full path to ILSpy.exe</value>
+  </data>
+  <data name="ILSpyAddIn.SetILSpyPathDialogTitle" xml:space="preserve">
+    <value>Set path to ILSpy</value>
+  </data>
+  <data name="ILSpy.Toolbar.Back" xml:space="preserve"><value>Back</value></data>
+  <data name="ILSpy.Toolbar.OpenAssembly" xml:space="preserve"><value>Open assembly...</value></data>
+  <data name="ILSpy.ModuleTab" xml:space="preserve"><value>Module</value></data>
+  <data name="ILSpy.SelectionTab" xml:space="preserve"><value>Selection</value></data>
+  <data name="ILSpy.LayoutName" xml:space="preserve"><value>ILSpy layout</value></data>
+  <data name="ILSpy.Toolbar.Forward" xml:space="preserve"><value>Forward</value></data>
+  <data name="ILSpy.Toolbar.ReloadAssemblies" xml:space="preserve"><value>Reload all assemblies</value></data>
+  <data name="ILSpy.Toolbar.SortAssemblies" xml:space="preserve"><value>Sort assembly list by name</value></data>
+  <data name="ILSpy.Toolbar.CollapseTreeNodes" xml:space="preserve"><value>Collapse tree nodes</value></data>
+  <data name="ILSpy.Toolbar.SearchAssemblies" xml:space="preserve"><value>Search assemblies</value></data>
+  <data name="ILSpy.Toolbar.ShowPublicOnly" xml:space="preserve"><value>Show public types and members</value></data>
+  <data name="ILSpy.Toolbar.ShowPublicAndInternal" xml:space="preserve"><value>Show public and internal types and members</value></data>
+  <data name="ILSpy.Toolbar.ShowAll" xml:space="preserve"><value>Show all types and members</value></data>
+  <data name="ILSpy.Toolbar.SelectAssemblyList" xml:space="preserve"><value>Select assembly list</value></data>
+  <data name="ILSpy.Toolbar.ManageAssemblyLists" xml:space="preserve"><value>Manage assembly lists</value></data>
+  <data name="ILSpy.Toolbar.SelectLanguage" xml:space="preserve"><value>Select language</value></data>
+  <data name="ILSpy.Toolbar.SelectLanguageVersion" xml:space="preserve"><value>Select language version</value></data>
   <data name="Internal.ExternalTool.CantLoadToolConfigWarining" xml:space="preserve">
     <value>Can't load external tools configuration file</value>
   </data>
@@ -11041,8 +11067,29 @@ Every translation is marked to be checked by you.</value>
   <data name="WpfWorkbench.AdminToolTip" xml:space="preserve">
     <value>OpenDevelop is running as administrator.</value>
   </data>
+  <data name="ILSpy.OpenFromProcess.Title" xml:space="preserve">
+    <value>Open from Running Process</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.Process" xml:space="preserve">
+    <value>Process</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.Runtime" xml:space="preserve">
+    <value>Runtime</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.Architecture" xml:space="preserve">
+    <value>Architecture</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.EntryAssembly" xml:space="preserve">
+    <value>Entry Assembly</value>
+  </data>
   <data name="Global.Location" xml:space="preserve">
     <value>Location</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.AddSelected" xml:space="preserve">
+    <value>Add Selected</value>
+  </data>
+  <data name="ILSpy.OpenFromProcess.AddEntryAssembly" xml:space="preserve">
+    <value>Add Entry Assembly</value>
   </data>
   <data name="AdvancedService.DataType" xml:space="preserve">
     <value>Data Type</value>
@@ -11106,6 +11153,18 @@ Every translation is marked to be checked by you.</value>
   </data>
   <data name="Profiler.Timeline.Graph" xml:space="preserve">
     <value>Graph</value>
+  </data>
+  <data name="ILSpy.Compare.Swap" xml:space="preserve">
+    <value>Swap left and right</value>
+  </data>
+  <data name="ILSpy.Compare.ShowIdentical" xml:space="preserve">
+    <value>Show identical entries</value>
+  </data>
+  <data name="ILSpy.Compare.ExpandAll" xml:space="preserve">
+    <value>Expand all</value>
+  </data>
+  <data name="ILSpy.Compare.CopyJson" xml:space="preserve">
+    <value>Copy to clipboard as JSON</value>
   </data>
   <data name="WpfDesign.ChooseImage.Title" xml:space="preserve">
     <value>Choose Image</value>
@@ -12954,5 +13013,14 @@ Trust the folder only if you know where it came from.</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.Behaviour.OrganizeImportsOnSave" xml:space="preserve">
     <value>Remove and sort usings on Save and Save All (C#, Visual Basic)</value>
+  </data>
+  <data name="AssemblyProjects.Assemblies" xml:space="preserve">
+    <value>.NET assemblies</value>
+  </data>
+  <data name="AssemblyProjects.AssembliesAndPackages" xml:space="preserve">
+    <value>.NET assemblies and NuGet packages</value>
+  </data>
+  <data name="AssemblyProjects.Packages" xml:space="preserve">
+    <value>NuGet packages</value>
   </data>
 </root>

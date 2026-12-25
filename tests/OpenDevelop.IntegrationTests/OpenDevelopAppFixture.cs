@@ -968,6 +968,13 @@ public sealed class OpenDevelopAppFixture : IAsyncLifetime
 		}
 	}
 
+	/// <summary>Hides the hosted ILSpy panes a test opened. They are dock panes, not legacy pads, and on a shared
+	/// instance they keep squeezing the document area for every later test. Never initializes ILSpy itself.</summary>
+	public async Task HideIlSpyPanesAsync()
+	{
+		try { await InvokeAsync("od.ilspy.hide-all-panes"); } catch (Exception) { }
+	}
+
 	/// <summary>
 	/// Gives the editor the whole window for a test that aims at editor lines: maximizes the main window and hides the tool
 	/// panes. The CI runners have a 1024x768 screen, where the default layout left the editor 390x392 and a line of the test
