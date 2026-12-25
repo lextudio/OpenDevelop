@@ -1,5 +1,6 @@
 using System.Collections;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.IO.Pipelines;
 using System.Text;
@@ -19,6 +20,21 @@ sealed class DotnetInProcess : IProgramProcessStarter
 		if (Path.GetFileNameWithoutExtension(start.Executable) != "dotnet")
 			throw new Win32Exception(2, $"The iPad cannot start '{start.Executable}'."); // "not found"
 		return new Program(start);
+	}
+
+	/// <summary>Runs `dotnet` to its end and returns its exit code, output and error output; cancelling ends it.</summary>
+	public static (int, string, string) Run(ProcessStartInfo start, CancellationToken cancelled)
+	{
+		using var program = new Program(new ProgramProcessStart {
+			Executable = start.FileName,
+			Arguments = [.. start.ArgumentList],
+			WorkingDirectory = start.WorkingDirectory,
+			Environment = start.Environment.Where(variable => variable.Value != null).Select(variable => KeyValuePair.Create(variable.Key, variable.Value!)),
+			Output = ProgramOutput.Separate,
+		});
+		using var registration = cancelled.Register(() => program.Kill(entireProcessTree: true));
+		int code = program.Exit.GetAwaiter().GetResult();
+		return (code, new StreamReader(program.StandardOutput!).ReadToEnd(), new StreamReader(program.StandardError!).ReadToEnd());
 	}
 
 	/// <summary>The program's side of <see cref="WorkerProtocol"/>, which is Native/dotnet.c on Android.</summary>

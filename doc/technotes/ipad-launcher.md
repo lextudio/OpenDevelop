@@ -48,6 +48,10 @@ interpreted.
   newer one. It also stops when a library that was compiled ahead is not the one in the IDE's folder, because .NET would end the application, and when
   the SDK's compiler needs a newer Roslyn than the IDE has.
 - **Roslyn's index** stays in memory (`RoslynHostServices` in the C# service), because iOS does not tell the main module of a process.
+- **XAML's language server** runs in the IDE's process as on Android (`../Shared/Ide/XamlServer.cs`). Its `dotnet msbuild` commands go to
+  `DotnetInProcess` through the server's `DotnetCommand.Run`, so they wait while a build runs. .NET for iOS has no named pipes
+  (`PlatformNotSupportedException`), so `Starter.cs` switches on `InMemoryLanguageServers`, which connects the IDE to an extension's
+  `LanguageServerProvider` without one.
 - **Links** open in the browser. **File dialogs** are the IDE's own (`../Shared/FileDialogs.cs`) over `Documents`.
 - **Unsaved text** is kept as on Android (`../Shared/LastSession.cs`): iPadOS may end an application in the background.
 - **Programs and libraries of macOS** are left out of the bundle: iPadOS refuses an application that holds them.
@@ -58,21 +62,20 @@ Release, OpenAvalon 12.0.0-preview.220, .NET SDK 11.0.101:
 
 | Part | MB |
 |---|---|
-| compiled ahead (`Frameworks`) | 375 |
+| compiled ahead (`Frameworks`) | 371 |
 | the same assemblies as IL | 85 |
-| `ide` | 354 |
+| `ide` | 355 |
 | `dotnet` | 260 |
-| the application | 1079 |
-| compressed (zstd -10) | 274 |
+| the application | 1076 |
+| compressed (zstd -10) | 272 |
 
 The workbench is there 2.0 seconds after the launcher's first line, 2.6 at the first start after an installation. The first completion list takes 1 second,
-the next ones 0.3, a first build of a small console project 3 seconds (iPad with 4 GB, iPadOS 17).
+the next ones 0.3, a first build of a small console project 3 seconds. In XAML the first list needs about 10 seconds, because the server reads the
+project first, and the next ones 0.6 (iPad with 4 GB, iPadOS 17).
 
 ## Limits
 
-- No program that was built can be run or debugged, and there is no terminal, no Git, no design host and no other language server.
-- No completion in XAML. The IDE reaches the server of an extension's `LanguageServerProvider` through a named pipe, and .NET for iOS has none
-  (`PlatformNotSupportedException` from `UnixDomainSocketEndPoint`). The server also starts `dotnet msbuild` as a program to read a project.
+- No program that was built can be run or debugged, and there is no terminal, no Git, no design host and no language server but the one for XAML.
 - No extensions that run in a process of their own; Chat and the Start Page are left out for that reason.
 - Files of other applications cannot be opened. Files get into `Documents` over the cable.
 - `BuildHost.PrepareConsole` fills private fields of `System.Console`; a new runtime may need another look.

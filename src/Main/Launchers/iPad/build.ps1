@@ -70,8 +70,12 @@ $built = "$IdeSource/src/Main/SharpDevelop/bin/$Configuration/net11.0-windows"
 [void][IO.Directory]::CreateDirectory("$ide/RoslynHost")
 Copy-Into "$built/RoslynHost/ICSharpCode.Roslyn.Host.dll" "$ide/RoslynHost"
 Copy-Into "$built/RoslynHost/ICSharpCode.Designer.Server.dll" $ide
+# The XAML language server, which runs there too, with the IDE's Roslyn. Projects for Microsoft's WPF cannot be built on the iPad.
+$xaml = 'AddIns/LanguageServices/LibreWpfXamlLanguageServer'
+[void][IO.Directory]::CreateDirectory("$ide/$xaml")
+foreach ($library in 'LanguageServer', 'Workspace', 'Xaml') { Copy-Into "$IdeSource/$xaml/WinUiXaml.$library.dll" "$ide/$xaml" }
 # .NET 11.0.1's interpreter takes the wrong catch block in methods that were compiled without optimization.
-$unoptimized = [IO.Directory]::GetFiles($ide, '*.dll', [IO.SearchOption]::AllDirectories).Where({ [IO.Path]::GetFileName($_) -match '^(ICSharpCode|OpenDevelop)\.' -and (Read-Assembly $_).Unoptimized })
+$unoptimized = [IO.Directory]::GetFiles($ide, '*.dll', [IO.SearchOption]::AllDirectories).Where({ [IO.Path]::GetFileName($_) -match '^(ICSharpCode|OpenDevelop|WinUiXaml)\.' -and (Read-Assembly $_).Unoptimized })
 if ($unoptimized) { throw "These were compiled without optimization; build the IDE as doc/technotes/ipad-launcher.md says: $($unoptimized.ForEach({ [IO.Path]::GetRelativePath($ide, $_) }) -join ', ')" }
 
 Build-Project "$PSScriptRoot/Ide/OpenDevelop.iPad.Ide.csproj" "-p:IdeFolder=$ide/"

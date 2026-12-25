@@ -1,7 +1,9 @@
 using System.IO;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Windows;
 using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Extensibility;
 using ICSharpCode.SharpDevelop.Project.Sdk;
 using log4net;
 using log4net.Appender;
@@ -28,6 +30,9 @@ public static class Starter
 		Environment.SetEnvironmentVariable("HOME", home);
 		if (hasSdk) {
 			Environment.SetEnvironmentVariable("DOTNET_ROOT", dotnet);
+			// The XAML service looks for it, although nothing starts it.
+			Environment.SetEnvironmentVariable("DOTNET_HOST_PATH", Path.Combine(dotnet, "dotnet"));
+			XamlServer.RunDotnet = DotnetInProcess.Run;
 			// The packed packages are in the bundle, where NuGet cannot write.
 			Environment.SetEnvironmentVariable("NUGET_PACKAGES", Path.Combine(data, "Library", "nuget"));
 			Environment.SetEnvironmentVariable("NUGET_FALLBACK_PACKAGES", Path.Combine(dotnet, "packages"));
@@ -37,6 +42,7 @@ public static class Starter
 			Environment.SetEnvironmentVariable("MSBUILDSINGLELOADCONTEXT", "1");
 		}
 		IdeStart.Prepare(ide, launcher);
+		ConnectInMemory();
 		return IdeStart.Create(ide, Path.Combine(data, "Library", "OpenDevelop"), home, otherFiles: null, services => {
 			services.AddService(typeof(ISystemOpener), new LinkOpener(openLink, "the iPad"));
 			if (hasSdk) {
@@ -45,6 +51,10 @@ public static class Starter
 			}
 		}, SeparateLog);
 	}
+
+	/// <summary>.NET for iOS has no named pipes.</summary>
+	[MethodImpl(MethodImplOptions.NoInlining)] // For the types of the IDE's program, see IdeStart.Prepare.
+	static void ConnectInMemory() => InMemoryLanguageServers.Enabled = true;
 
 	/// <summary>Sends the IDE's log to the console of the start. A build in this process takes the console's place, and a line of the IDE in its
 	/// output would make a list of properties unreadable.</summary>
