@@ -14,13 +14,16 @@ public sealed class FileHeaderTests : IDisposable
 
 	public void Dispose() => Directory.Delete(root, recursive: true);
 
+	/// <summary>On Windows the temporary folder is in the home folder.</summary>
+	internal static string Shown(string file) => FileHeader.WithoutHome(file, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+
 	[Fact]
 	public void ItNamesTheAssemblyTheEngineAndOpenDevelop()
 	{
 		string file = Path.Combine(root, "A.dll");
 		var lines = FileHeader.Lines(file, "A", new Version(1, 0, 0, 0), "1.2.3-beta");
 		Assert.Equal("Decompiled from A, Version=1.0.0.0 (1.2.3-beta)", lines[0]);
-		Assert.Equal("File: " + file, lines[1]);
+		Assert.Equal("File: " + Shown(file), lines[1]);
 		Assert.Equal("ILSpy engine: ICSharpCode.Decompiler " + typeof(CSharpDecompiler).Assembly.GetName().Version, lines[2]);
 		Assert.Matches(@"^OpenDevelop: \d+\.\d+\.\d+", lines[3]);
 		Assert.Equal("Decompiled from A, Version=1.0.0.0", FileHeader.Lines(file, "A", new Version(1, 0, 0, 0), "1.0.0.0")[0]);
@@ -32,11 +35,11 @@ public sealed class FileHeaderTests : IDisposable
 		string file = Path.Combine(Directory.CreateDirectory(Path.Combine(root, "lib", "net8.0")).FullName, "A.dll");
 		File.WriteAllText(Path.Combine(root, "a.nuspec"), "<package xmlns='http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd'><metadata><id>My.A</id><version>1.2.3</version></metadata></package>");
 		// A .nuspec alone can be the source of a package that is made here.
-		Assert.Equal("File: " + file, FileHeader.Lines(file, "A", new Version(1, 0), "1.2.3")[1]);
+		Assert.Equal("File: " + Shown(file), FileHeader.Lines(file, "A", new Version(1, 0), "1.2.3")[1]);
 		File.WriteAllText(Path.Combine(root, ".nupkg.metadata"), "{}");
 		Assert.Equal("Package: My.A 1.2.3, lib/net8.0/A.dll", FileHeader.Lines(file, "A", new Version(1, 0), "1.2.3")[1]);
 		File.WriteAllText(Path.Combine(root, "a.nuspec"), "not XML");
-		Assert.Equal("File: " + file, FileHeader.Lines(file, "A", new Version(1, 0), "1.2.3")[1]);
+		Assert.Equal("File: " + Shown(file), FileHeader.Lines(file, "A", new Version(1, 0), "1.2.3")[1]);
 	}
 
 	[Fact]

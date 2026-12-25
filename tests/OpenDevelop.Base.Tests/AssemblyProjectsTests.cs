@@ -192,8 +192,8 @@ namespace OpenDevelop.Base.Tests
 			Assert.NotEqual(first.Folder, third.Folder);
 			// The files are the same ones, so they name one place.
 			Assert.Equal(first.Header, second.Header);
-			Assert.Contains(plain, first.Header[1]);
-			Assert.Contains(documented, third.Header[1]);
+			Assert.Contains(FileHeaderTests.Shown(plain), first.Header[1]);
+			Assert.Contains(FileHeaderTests.Shown(documented), third.Header[1]);
 		}
 
 		[Fact]
