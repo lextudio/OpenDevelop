@@ -719,7 +719,7 @@ public sealed class FormsDesignerHostClientTests
 	/// HostDll: the Microsoft run needs the fixture compiled against Microsoft WindowsDesktop, or
 	/// the child cannot load it. The assembly name stays "FormsDesigner.CustomControlFixture" in
 	/// both builds, so the snapshots in these tests are unchanged.</summary>
-	static string CustomControlFixtureDll() =>
+	internal static string CustomControlFixtureDll() =>
 		Environment.GetEnvironmentVariable("OPENDEVELOP_FORMSDESIGNER_FIXTURE_DLL") is { Length: > 0 } overridden
 			? Path.GetFullPath(overridden)
 		#if MICROSOFT_FORMS_DESIGNER_HOST
@@ -2687,6 +2687,7 @@ public sealed class FormsDesignerHostClientTests
 		Assert.Contains("Controls.Add(label1);", addedSource, StringComparison.Ordinal);
 		Assert.Contains("private System.Windows.Forms.Label label1;", addedSource, StringComparison.Ordinal);
 		Assert.Contains("label1.Size = new System.Drawing.Size(", addedSource, StringComparison.Ordinal);
+		Assert.Contains("label1.Name = \"label1\";", addedSource, StringComparison.Ordinal);
 		var labeled = await client.SetPropertyAsync(7, "label1", "Text", "new label", timeout.Token);
 		Assert.Contains(labeled.Components, component => component.Name == "label1" && component.Text == "new label");
 		Assert.Contains("label1.Text = \"new label\";", DesignerText(await client.FlushAsync(7, timeout.Token)), StringComparison.Ordinal);
@@ -4578,6 +4579,7 @@ public sealed class FormsDesignerHostClientTests
 		Assert.Contains("Controls.Add(label1)", addedSource, StringComparison.Ordinal);
 		Assert.Contains("Friend WithEvents label1 As System.Windows.Forms.Label", addedSource, StringComparison.Ordinal);
 		Assert.Contains("label1.Size = New System.Drawing.Size(", addedSource, StringComparison.Ordinal);
+		Assert.Contains("label1.Name = \"label1\"", addedSource, StringComparison.Ordinal);
 		var labeled = await client.SetPropertyAsync(7, "label1", "Text", "new label", timeout.Token);
 		Assert.Contains(labeled.Components, component => component.Name == "label1" && component.Text == "new label");
 		Assert.Contains("label1.Text = \"new label\"", DesignerText(await client.FlushAsync(7, timeout.Token)),

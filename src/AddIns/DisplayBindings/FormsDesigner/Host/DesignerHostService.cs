@@ -19,7 +19,7 @@ using System.Runtime.Loader;
 
 namespace ICSharpCode.FormsDesigner.Host;
 
-sealed class DesignerHostService : IDesignerChildService
+sealed partial class DesignerHostService : IDesignerChildService
 {
 	const int ProtocolVersion = DesignerProtocol.Version;
 	readonly string expectedToken;
@@ -2667,6 +2667,7 @@ sealed class DesignerHostService : IDesignerChildService
 			? $"this.{stripId}.Items" : $"this.{parentItemId}.DropDownItems";
 		var statements = new[] {
 			SyntaxFactory.ParseStatement($"this.{elementId} = new {type.FullName}();\n"),
+			SyntaxFactory.ParseStatement($"this.{elementId}.Name = {SerializeValue(elementId)};\n"),
 			SyntaxFactory.ParseStatement($"{collectionExpression}.Add(this.{elementId});\n")
 		};
 		var updatedMethod = method.WithBody(method.Body!.AddStatements(statements));
@@ -2691,6 +2692,7 @@ sealed class DesignerHostService : IDesignerChildService
 			? $"Me.{stripId}.Items" : $"Me.{parentItemId}.DropDownItems";
 		var statements = new[] {
 			Vb.SyntaxFactory.ParseExecutableStatement($"Me.{elementId} = New {type.FullName}()"),
+			Vb.SyntaxFactory.ParseExecutableStatement($"Me.{elementId}.Name = {SerializeValueVisualBasic(elementId)}"),
 			Vb.SyntaxFactory.ParseExecutableStatement($"{collectionExpression}.Add(Me.{elementId})")
 		};
 		var updatedMethod = method.WithStatements(method.Statements.AddRange(statements));
@@ -3522,6 +3524,8 @@ sealed class DesignerHostService : IDesignerChildService
 		var statements = new[] {
 			SyntaxFactory.ParseStatement($"this.{elementId} = new {type.FullName}();\n"),
 			SyntaxFactory.ParseStatement($"this.{elementId}.Location = new System.Drawing.Point({x}, {y});\n"),
+			// Controls.Find and accessibility tools know a control by this name, as in what Visual Studio writes.
+			SyntaxFactory.ParseStatement($"this.{elementId}.Name = {SerializeValue(elementId)};\n"),
 			SyntaxFactory.ParseStatement($"this.{elementId}.Size = new System.Drawing.Size({width}, {height});\n"),
 			SyntaxFactory.ParseStatement($"{parentExpression}.Controls.Add(this.{elementId});\n")
 		};
@@ -3547,6 +3551,7 @@ sealed class DesignerHostService : IDesignerChildService
 		var statements = new[] {
 			Vb.SyntaxFactory.ParseExecutableStatement($"Me.{elementId} = New {type.FullName}()"),
 			Vb.SyntaxFactory.ParseExecutableStatement($"Me.{elementId}.Location = New System.Drawing.Point({x}, {y})"),
+			Vb.SyntaxFactory.ParseExecutableStatement($"Me.{elementId}.Name = {SerializeValueVisualBasic(elementId)}"),
 			Vb.SyntaxFactory.ParseExecutableStatement($"Me.{elementId}.Size = New System.Drawing.Size({width}, {height})"),
 			Vb.SyntaxFactory.ParseExecutableStatement($"{parentExpression}.Controls.Add(Me.{elementId})")
 		};
