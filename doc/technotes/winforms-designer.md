@@ -174,8 +174,7 @@ status strips; the images of tab pages. A strip with items shows these items; on
 `Host/DesignerControlPainter.cs` draws the state and the alignment of the other standard controls (the marks of check boxes and
 option buttons, `TextAlign`, `BorderStyle`, password characters, the buttons of value boxes, scroll bars). Children are painted
 from the back to the front, only inside their parent, and a `TabControl` shows its selected page alone.
-`Host.Tests/StandardControlTests.cs` opens a form with each standard control; `TrackBar` is skipped there until LibreWinForms can
-create one without the native control.
+`Host.Tests/StandardControlTests.cs` opens a form with each standard control; `TrackBar` needs OpenAvalon 12.0.0-preview.220 or later.
 
 Menus: the framework's designer opens the dropdown of a selected item as a window, which this host does not paint.
 `Host/PortableDropDown.cs` works out which menus are open for the selection, where their items stand and the place of "Type Here",
