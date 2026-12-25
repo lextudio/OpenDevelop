@@ -826,6 +826,10 @@ public sealed class DebuggerFeatureIntegrationTests
             var locals = (await _app.InvokeAsync("od.debug.locals")).EnumerateArray().Select(l => l.GetProperty("Name").GetString()).ToArray();
             Assert.Contains("source", locals);
             Assert.Contains("func", locals);
+            // Its caller is in the user's code, and the frame itself is listed although Show External Code is off
+            var callStack = (await _app.InvokeAsync("od.debug.pad-snapshot", "CallStackPad")).GetProperty("items").EnumerateArray().ToArray();
+            Assert.Equal(loopLine, callStack[0].GetProperty("Line").GetInt32());
+            Assert.Equal(Normalize(program), Normalize(callStack[1].GetProperty("FilePath").GetString()!), ignoreCase: true);
         }
         finally
         {

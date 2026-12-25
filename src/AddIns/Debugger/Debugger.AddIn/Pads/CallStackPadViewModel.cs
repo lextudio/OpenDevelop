@@ -44,7 +44,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		readonly ListView listView;
 
 		/// <summary>VS's "Show External Code": when false (the default) frames the adapter marks as
-		/// external are hidden from the call stack.</summary>
+		/// external are hidden from the call stack, except those <see cref="CallStackItem.FramesToList"/> keeps.</summary>
 		public static bool ShowExternalCode {
 			get { return showExternalCode; }
 			set {
@@ -136,9 +136,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 
 			var frames = await session.GetStackFramesAsync(thread.Id).ConfigureAwait(true);
 			var items = new ObservableCollection<CallStackItem>();
-			foreach (var frame in frames) {
-				if (!ShowExternalCode && frame.IsExternalCode)
-					continue;
+			foreach (var frame in CallStackItem.FramesToList(frames, ShowExternalCode, WindowsDebugger.CurrentStackFrame?.Id)) {
 				items.Add(new CallStackItem {
 					Frame = frame,
 					ImageSource = SD.ResourceService.GetImageSource("Icons.16x16.Method"),

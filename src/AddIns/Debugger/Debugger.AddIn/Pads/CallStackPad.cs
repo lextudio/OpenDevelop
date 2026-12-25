@@ -18,6 +18,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Media;
@@ -48,8 +49,12 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		public string Name { get; set; }
 		public bool HasSymbols { get; set; }
 
-		public Brush FontColor {
-			get { return this.HasSymbols ? Brushes.Black : Brushes.Gray; }
-		}
+		/// <summary>
+		/// The frames the pad lists. Without external code there are two exceptions: the innermost frame when its source is known, as at a
+		/// breakpoint in decompiled code (it stays when a caller is chosen, so that there is a way back), and the frame the pads are about.
+		/// </summary>
+		public static IEnumerable<DapStackFrameInfo> FramesToList(IReadOnlyList<DapStackFrameInfo> frames, bool showExternalCode, int? currentFrameId)
+			=> frames.Where((frame, index) => showExternalCode || !frame.IsExternalCode
+				|| (index == 0 && !string.IsNullOrEmpty(frame.FilePath)) || frame.Id == currentFrameId);
 	}
 }
