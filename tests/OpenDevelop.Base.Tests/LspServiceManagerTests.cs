@@ -422,6 +422,26 @@ public sealed class LspServiceManagerTests
 	}
 
 	[Fact]
+	public void GetService_ForAFileWithoutAProject_UsesItsFolder_AlsoForTheRelativeNameOfAnUnsavedOne()
+	{
+		var folder = Path.Combine(Path.GetTempPath(), "LspUnsaved-" + Guid.NewGuid().ToString("N"));
+		Directory.CreateDirectory(folder);
+		try {
+			var root = typeof(LspServiceManager).GetMethod("FindWorkspaceRoot", BindingFlags.Static | BindingFlags.NonPublic)!;
+			Assert.Equal(folder, root.Invoke(null, new object[] { Path.Combine(folder, "Page.xaml") }));
+			// Relative to the current directory, which stays as it is: other tests run beside this one.
+			var unsaved = Path.GetRelativePath(Environment.CurrentDirectory, Path.Combine(folder, "Page (unsaved).xaml"));
+			Assert.Equal(folder, root.Invoke(null, new object[] { unsaved }));
+
+			var spec = new LspServerLaunchSpec("xaml", "dotnet", "exec", "ls.dll", "--unsaved");
+			Assert.NotNull(LspServiceManager.GetService(unsaved, spec));
+			Assert.Same(LspServiceManager.GetService(unsaved, spec), LspServiceManager.GetService(Path.GetFullPath(unsaved), spec));
+		} finally {
+			Directory.Delete(folder, recursive: true);
+		}
+	}
+
+	[Fact]
 	public void GetService_WithDifferentClientHandlers_DoesNotShareService()
 	{
 		var workspace = Path.Combine(Path.GetTempPath(), "LspHandlerWorkspace-" + Guid.NewGuid().ToString("N"));

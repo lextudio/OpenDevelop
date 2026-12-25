@@ -294,7 +294,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 			var folder = Folder?.Root;
 			if (folder != null && FolderWorkspace.ContainsFile(folder, fileName))
 				return folder;
-			var requestedDirectory = Path.GetDirectoryName(fileName) ?? Environment.CurrentDirectory;
+			// An unsaved file has a relative name; documents are named to the server by their full path, too.
+			var requestedDirectory = Path.GetDirectoryName(Path.GetFullPath(fileName)) ?? Environment.CurrentDirectory;
 			var directory = new DirectoryInfo(requestedDirectory);
 			while (directory != null) {
 				if (ContainsWorkspaceFile(directory.FullName))
