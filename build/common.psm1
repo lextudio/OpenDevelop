@@ -266,6 +266,8 @@ function Get-PinnedGitVersionProperties {
         throw "cannot pin GitVersion - $GlobalAssemblyInfoPath does not exist (build the host once first)"
     }
     $content = Get-Content -LiteralPath $GlobalAssemblyInfoPath -Raw
+    # Written by a build that did not know the version. Let GitVersion find it again.
+    if ($content.Contains('+nogit"')) { throw "cannot pin GitVersion - $GlobalAssemblyInfoPath has no version" }
     $extract = { param($name)
         $m = [regex]::Match($content, "public const string $name = `"([^`"]*)`"")
         if (-not $m.Success) { throw "cannot find RevisionClass.$name in $GlobalAssemblyInfoPath" }

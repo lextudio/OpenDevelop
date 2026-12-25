@@ -191,9 +191,12 @@
     </Compile>
   </ItemGroup>
 
+  <!-- A build with DisableGitVersionTask=true and no GitVersion_* values, such as a plain `dotnet test`, does not know the version. It
+       leaves the shared file as it is: as 0.0.0 it would give the next assemblies a version the others do not refer to, and build.ps1
+       would go on with 0.0.0, since it takes the version from this file. -->
   <Target Name="OpenDevelopGenerateGlobalAssemblyInfo"
           BeforeTargets="CoreCompile"
-          Condition="'$(OpenDevelopSkipGlobalAssemblyInfo)' != 'true' And '$(_OdVersionedProject)' == 'true'">
+          Condition="'$(OpenDevelopSkipGlobalAssemblyInfo)' != 'true' And '$(_OdVersionedProject)' == 'true' And !('$(DisableGitVersionTask)' == 'true' And '$(GitVersion_Major)' == '' And Exists('$(MSBuildThisFileDirectory)src/Main/GlobalAssemblyInfo.cs') And Exists('$(MSBuildThisFileDirectory)src/Main/GlobalAssemblyInfo.vb'))">
     <!-- A build outside release.yml (a local dist of the macOS package, which CI does not build while macOS is skipped)
          has no OD_RELEASE_TAG: take the v tag on the commit being built, so a tagged build is named by its tag there too
          (rc2 built locally showed 6.0.0). An untagged commit, or no git, leaves it empty. -->
