@@ -91,6 +91,10 @@ namespace ICSharpCode.ILSpy
 		/// </summary>
 		public DependencyObject OriginalSource { get; private set; }
 
+		// The entries ask the tree for its model and lock its updates.
+		internal static TextViewContext Create(object treeModel, SharpTreeNode[] nodes)
+			=> new() { TreeView = new SharpTreeView { DataContext = treeModel }, SelectedTreeNodes = nodes };
+
 		public static TextViewContext Create(ContextMenuEventArgs eventArgs, SharpTreeView treeView = null, DecompilerTextView textView = null, ListBox listBox = null, DataGrid dataGrid = null)
 		{
 			ReferenceSegment reference;

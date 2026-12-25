@@ -12638,4 +12638,10 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="ILSpy.Analyze" xml:space="preserve">
     <value>分析</value>
   </data>
+  <data name="ILSpy.SearchInAssembly" xml:space="preserve">
+    <value>在此組件中搜尋</value>
+  </data>
+  <data name="ILSpy.SearchInNamespace" xml:space="preserve">
+    <value>在此名稱空間中搜尋</value>
+  </data>
 </root>

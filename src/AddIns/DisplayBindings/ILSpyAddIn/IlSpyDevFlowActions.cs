@@ -916,6 +916,9 @@ namespace ICSharpCode.ILSpyAddIn
 			return null;
 		}
 
+		[DevFlowAction("od.ilspy.search-term", Description = "The hosted Search pane's search term as it is now")]
+		public static string SearchTerm() => JsonSerializer.Serialize(new { term = IlSpyWorkspaceHost.SearchPane?.SearchTerm ?? "" });
+
 		[DevFlowAction("od.ilspy.search-results", Description = "Return the hosted Search pane's current results (the real SearchPane.Results collection) - poll after od.ilspy.search until count > 0")]
 		public static string SearchResults()
 		{

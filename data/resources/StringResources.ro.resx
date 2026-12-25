@@ -12678,4 +12678,10 @@ Acordă încredere folderului doar dacă știi de unde provine.</value>
   <data name="ILSpy.Analyze" xml:space="preserve">
     <value>Analizează</value>
   </data>
+  <data name="ILSpy.SearchInAssembly" xml:space="preserve">
+    <value>Limitează căutarea la acest ansamblu</value>
+  </data>
+  <data name="ILSpy.SearchInNamespace" xml:space="preserve">
+    <value>Limitează căutarea la acest spațiu de nume</value>
+  </data>
 </root>

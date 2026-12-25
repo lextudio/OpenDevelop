@@ -12677,4 +12677,10 @@ Minden fordítás ellenőrizendő jelölést kap.</value>
   <data name="ILSpy.Analyze" xml:space="preserve">
     <value>Elemzés</value>
   </data>
+  <data name="ILSpy.SearchInAssembly" xml:space="preserve">
+    <value>Keresés korlátozása erre a szerelvényre</value>
+  </data>
+  <data name="ILSpy.SearchInNamespace" xml:space="preserve">
+    <value>Keresés korlátozása erre a névtérre</value>
+  </data>
 </root>

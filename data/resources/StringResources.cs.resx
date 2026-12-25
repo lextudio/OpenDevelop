@@ -12664,4 +12664,10 @@ Každý překlad bude označen k ověření.</value>
   <data name="ILSpy.Analyze" xml:space="preserve">
     <value>Analyzovat</value>
   </data>
+  <data name="ILSpy.SearchInAssembly" xml:space="preserve">
+    <value>Omezit hledání na toto sestavení</value>
+  </data>
+  <data name="ILSpy.SearchInNamespace" xml:space="preserve">
+    <value>Omezit hledání na tento obor názvů</value>
+  </data>
 </root>

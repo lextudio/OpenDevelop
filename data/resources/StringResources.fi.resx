@@ -12672,4 +12672,10 @@ Jokainen käännös merkitään vahvistamattomaksi.</value>
   <data name="ILSpy.Analyze" xml:space="preserve">
     <value>Analysoi</value>
   </data>
+  <data name="ILSpy.SearchInAssembly" xml:space="preserve">
+    <value>Rajaa haku tähän kokoonpanoon</value>
+  </data>
+  <data name="ILSpy.SearchInNamespace" xml:space="preserve">
+    <value>Rajaa haku tähän nimitilaan</value>
+  </data>
 </root>

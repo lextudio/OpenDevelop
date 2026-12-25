@@ -12655,4 +12655,10 @@ Todas as traduções são marcadas como a confirmar.</value>
   <data name="ILSpy.Analyze" xml:space="preserve">
     <value>Analisar</value>
   </data>
+  <data name="ILSpy.SearchInAssembly" xml:space="preserve">
+    <value>Limitar a pesquisa a este assembly</value>
+  </data>
+  <data name="ILSpy.SearchInNamespace" xml:space="preserve">
+    <value>Limitar a pesquisa a este namespace</value>
+  </data>
 </root>

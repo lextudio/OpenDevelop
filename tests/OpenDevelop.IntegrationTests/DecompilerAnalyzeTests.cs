@@ -22,6 +22,38 @@ public sealed class DecompilerAnalyzeTests(OpenDevelopAppFixture app)
         Assert.Contains(users.GetProperty("children").EnumerateArray(), child => child.GetProperty("text").GetString()!.Contains("Program.Main", StringComparison.Ordinal));
     });
 
+    [Fact]
+    public Task Search_IsLimitedToTheAssemblyAndTheNamespace() => WithDebugTestAppAsync(async (name, file) =>
+    {
+        await ChooseAsync(file, "ComputeGreeting(string", "Scope search to this assembly");
+        Assert.Equal("inassembly:DebugTestApp", await TermAsync("inassembly:"));
+        var found = await app.InvokeAsync("od.ilspy.search", "ComputeGreeting inassembly:DebugTestApp");
+        Assert.True(found.GetProperty("count").GetInt32() > 0, found.ToString());
+
+        await ChooseAsync(file, "ComputeGreeting(string", "Scope search to this namespace");
+        Assert.Equal("ComputeGreeting inassembly:DebugTestApp innamespace:DebugTestApp", await TermAsync("innamespace:"));
+
+        // The same two in the Projects pad.
+        await app.InvokeAsync("od.ilspy.search", "First");
+        await ChooseInProjectsAsync("ReadOnlyProject", "ICSharpCode.ILSpyAddIn.Commands.SearchInAssemblyCommand", name);
+        Assert.Equal("First inassembly:DebugTestApp", await TermAsync("inassembly:"));
+        Assert.True((await app.InvokeAsync("od.project-browser.select", "ReadOnlyProject", name, true)).GetProperty("success").GetBoolean());
+        await app.InvokeAsync("od.ilspy.search", "Second");
+        await ChooseInProjectsAsync("ReadOnlyFolder", "ICSharpCode.ILSpyAddIn.Commands.SearchInNamespaceCommand", "DebugTestApp");
+        Assert.Equal("Second innamespace:DebugTestApp", await TermAsync("innamespace:"));
+    });
+
+    async Task<string> TermAsync(string part)
+    {
+        var term = "";
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+        {
+            term = (await app.InvokeAsync("od.ilspy.search-term")).GetProperty("term").GetString()!.Trim();
+            return term.Contains(part, StringComparison.Ordinal);
+        }, TimeSpan.FromSeconds(30)), $"The search is not limited by {part} but is '{term}'");
+        return term;
+    }
+
     /// <summary>Clicks an item of the editor's context menu with the caret on the text.</summary>
     async Task ChooseAsync(string file, string text, string item)
     {
@@ -30,6 +62,12 @@ public sealed class DecompilerAnalyzeTests(OpenDevelopAppFixture app)
         Assert.True(line >= 0, $"No {text} in {file}");
         var menu = await app.InvokeAsync("od.editor.context-menu", file, line + 1, lines[line].IndexOf(text, StringComparison.Ordinal) + 2, item);
         Assert.True(menu.GetProperty("invoked").GetBoolean(), menu.ToString());
+    }
+
+    async Task ChooseInProjectsAsync(string kind, string command, string name)
+    {
+        var started = await app.InvokeAsync("od.project-browser.invoke-context-menu", kind, command, name);
+        Assert.True(started.GetProperty("started").GetBoolean(), started.ToString());
     }
 
     async Task WithDebugTestAppAsync(Func<string, string, Task> test)

@@ -218,6 +218,7 @@ internal sealed record ProjectBrowserNodeContext(
             ProjectBrowserNodeKind.SolutionItem => "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionItemNode",
             ProjectBrowserNodeKind.WorkspaceFile => "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/FileNode",
             ProjectBrowserNodeKind.ReadOnlyProject => "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ReadOnlyProjectNode",
+            ProjectBrowserNodeKind.ReadOnlyFolder => "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ReadOnlyFolderNode",
             _ => "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/UnknownNode"
         };
 
