@@ -172,6 +172,43 @@ public sealed class DecompilerContentTests(OpenDevelopAppFixture app)
         }
     }
 
+    [Fact]
+    public async Task OptionsOfTheDecompiler_HoldForILSpysDocumentsToo()
+    {
+        const string page = "OpenDevelop.AssemblyProjects.DecompilerOptionsPage";
+        var assembly = Path.Combine(Path.GetDirectoryName(app.DebugTestProjectPath)!, "bin", "Debug", "net10.0", "DebugTestApp.dll");
+        Assert.True((await app.InvokeAsync("od.ilspy.open-assembly", assembly)).GetProperty("opened").GetBoolean());
+        Assert.Contains("using System;", await DecompileAsync());
+        try
+        {
+            var saved = await app.InvokeAsync("od.options.extension-page-save", page, "usingDeclarations", "False");
+            Assert.True(saved.GetProperty("saved").GetBoolean(), saved.ToString());
+            var text = await DecompileAsync();
+            Assert.DoesNotContain("using System;", text);
+            Assert.Contains("System.Linq.Enumerable", text);
+
+            // The document itself passes ILSpy's settings on.
+            await app.InvokeAsync("od.ilspy.navigate-to-type", "DebugTestApp", "DebugTestApp.Program");
+            JsonElement view = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                view = await app.InvokeAsync("od.active-view");
+                return view.TryGetProperty("textPreview", out var preview) && preview.GetString() is { } shown && shown.Contains("namespace DebugTestApp") && !shown.Contains("using System;");
+            }, TimeSpan.FromSeconds(30)), "The document has other settings: " + view);
+        }
+        finally
+        {
+            await app.InvokeAsync("od.options.extension-page-save", page, "usingDeclarations", "True");
+        }
+
+        async Task<string> DecompileAsync()
+        {
+            var type = await app.InvokeAsync("od.ilspy.decompile-type", "DebugTestApp", "DebugTestApp.Program");
+            Assert.True(type.GetProperty("success").GetBoolean(), type.ToString());
+            return type.GetProperty("outputSnippet").GetString()!;
+        }
+    }
+
     /// <summary>The texts in the comparison, a line each, once <paramref name="expected"/> is among them.</summary>
     async Task<string> RowsAsync(string expected)
     {

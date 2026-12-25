@@ -48,7 +48,7 @@ confirmed when it is worked on.
 
 | Upstream | Change | Checked | Status |
 |---|---|---|---|
-| `b5a605e7a`, `fd218c03e` | The decompiler settings and the C# version apply to every way of decompiling. Our `ILSpyDecompilerService.DecompileType` uses default settings for C# | read | open |
+| `b5a605e7a`, `fd218c03e` | The decompiler settings and the C# version apply to every way of decompiling. `ILSpyDecompilerService.DecompileType` used default settings for C#. ILSpy's documents in the IDE take the switches from Tools > Options > Decompiler (`DecompilerOptions.ApplyTo`), and the C# version from ILSpy's toolbar | tested | done, "Decompile everywhere with the settings of the options page" |
 | (own gap) | Views of a tree node are not shown in the IDE: metadata tables, heaps, headers, images, text resources, string tables | run | open |
 | `c8661c9ad` | BAML is shown as XAML and exported as XAML. We never took over the BAML plug-in; the package `ICSharpCode.BamlDecompiler` 11.3.0.10298 has it; the user agreed to add it on 2026-12-24 | run | open |
 | `fa1670458`, `ed2bb5aac` | An assembly name cannot lead a solution export out of its folder (`SolutionWriter`) | tested | done, "Keep the projects of an exported solution inside its folder" |

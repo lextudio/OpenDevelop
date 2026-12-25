@@ -48,6 +48,17 @@ namespace OpenDevelop.AssemblyProjects
 			set => Save(value);
 		}
 
+		/// <summary>Gives <paramref name="settings"/> the switches of the options page, and returns it. The C# version is not one of them.</summary>
+		internal static T ApplyTo<T>(T settings) where T : DecompilerSettings
+		{
+			var chosen = Current.CreateSettings();
+			foreach (string name in Switches) {
+				var property = typeof(DecompilerSettings).GetProperty(name)!;
+				property.SetValue(settings, property.GetValue(chosen));
+			}
+			return settings;
+		}
+
 		static DecompilerChoices Load()
 		{
 			var properties = Properties;

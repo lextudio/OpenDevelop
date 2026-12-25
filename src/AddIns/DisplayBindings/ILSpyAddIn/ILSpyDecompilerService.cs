@@ -163,7 +163,7 @@ namespace ICSharpCode.ILSpyAddIn
 					if (languageResult != null)
 						return languageResult;
 				}
-				var settings = new DecompilerSettings();
+				var settings = options?.DecompilerSettings ?? OpenDevelop.AssemblyProjects.DecompilerOptions.Current.CreateSettings();
 				var decompiler = CreateDecompiler(name.AssemblyFile, settings);
 				// Without this a closed or cancelled document keeps a core busy until the whole module is done.
 				decompiler.CancellationToken = cancellationToken;
