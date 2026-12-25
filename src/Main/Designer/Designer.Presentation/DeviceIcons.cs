@@ -56,11 +56,7 @@ public static class DeviceIcons
                 Height = 16,
                 Stretch = Stretch.None,
             };
-            // The code equivalent of {DynamicResource Foreground}: colours follow the IDE theme.
-            if (System.Windows.Application.Current?.TryFindResource("Foreground") is Brush foreground)
-                path.Fill = foreground;
-            else
-                path.Fill = SystemColors.ControlTextBrush;
+            path.SetResourceReference(Shape.FillProperty, "Foreground");
             canvas.Children.Add(path);
         }
 
