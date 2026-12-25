@@ -17,10 +17,12 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
+using System.Windows;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 
+using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Editor.ContextActions;
@@ -79,6 +81,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 			} else {
 				SetPosition(this, currentEditor, currentEditor.Caret.Line, currentEditor.Caret.Column, true);
 			}
+			SetOwner(currentEditor);
 			this.IsOpen = true;
 			this.Focus();
 		}
@@ -86,10 +89,21 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 		public void OpenAtCursorAndFocus()
 		{
 			this.Placement = PlacementMode.MousePoint;
+			SetOwner(SD.GetActiveViewContentService<ITextEditor>());
 			this.IsOpen = true;
 			this.Focus();
 		}
 		
+		/// <summary>
+		/// Names the window the popup belongs to. It is in no visual tree, and without an owner OpenAvalon needs a window
+		/// that is active at this moment, which there often is not when the command comes from a context menu. The placement
+		/// (screen coordinates or the mouse) does not depend on it.
+		/// </summary>
+		void SetOwner(ITextEditor editor)
+		{
+			this.PlacementTarget = editor?.GetService(typeof(TextArea)) as UIElement ?? SD.Workbench?.MainWindow;
+		}
+
 		public static void SetPosition(Popup popup, ITextEditor editor, int line, int column, bool openAtWordStart = false)
 		{
 			var editorUIService = editor == null ? null : editor.GetService(typeof(IEditorUIService)) as IEditorUIService;

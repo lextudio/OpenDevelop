@@ -8109,6 +8109,29 @@ EndGlobal
         Assert.Contains("Form", with.GetProperty("nodes").EnumerateArray().Select(n => n.GetString()).Concat(new[] { with.GetProperty("subject").GetString() }).First(x => x!.Contains("Form"))!);
     }
 
+    /// <summary>The popup of Find Base Classes is in no visual tree. Without an owner of its own it needed a window that was
+    /// active at that moment; after a context menu there was often none, and the command failed with "No portable popup host
+    /// accepted this owner". The IDE of the tests does not activate its window, which is the same situation.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task FindBaseClasses_OpensItsPopup(bool atMouse)
+    {
+        // Its base class is in the project; one of the framework has no source to go to and is not listed.
+        var formPath = FormsSampleFile("Form1.cs");
+        await OpenFormsDesignerAsync();
+        var (line, column) = Locate(formPath, "class Form1Derived", "Form1Derived");
+        JsonElement popup = default;
+        await OpenDevelopAppFixture.PollUntilAsync(async () => {
+            popup = await _app.InvokeAsync("od.editor.hierarchy-popup", formPath, line, column, atMouse);
+            return !popup.GetProperty("success").GetBoolean() || popup.GetProperty("found").GetBoolean();
+        }, TimeSpan.FromSeconds(30), initialDelayMs: 200, maxDelayMs: 500);
+        Assert.True(popup.GetProperty("success").GetBoolean(), popup.ToString());
+        Assert.True(popup.GetProperty("isOpen").GetBoolean(), popup.ToString());
+        Assert.True(popup.GetProperty("entries").GetInt32() > 0 && popup.GetProperty("height").GetDouble() > 0, popup.ToString());
+        TestContext.Current.TestOutputHelper?.WriteLine(popup.ToString());
+    }
+
     [Fact]
     public async Task FindDerivedClasses_InWinFormsForm_UsesTheContextMenuEditor()
     {

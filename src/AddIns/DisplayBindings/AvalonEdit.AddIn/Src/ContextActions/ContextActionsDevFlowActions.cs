@@ -117,6 +117,44 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 			}
 		}
 
+		[DevFlowAction("od.editor.hierarchy-popup", Description = "Open the popup of the editor's Find Base Classes for an open file with the caret at line/column, as the menu command does (atMouse=true: at the mouse, as Go To Definition with several targets does), report whether it is open and shows its entries, and close it. mainWindowActive says whether the popup could have found an active window by itself.")]
+		public static async Task<string> HierarchyPopupAsync(string path, int line, int column, bool atMouse)
+		{
+			try {
+				var viewContent = SD.FileService.GetOpenFile(FileName.Create(path)) ?? SD.FileService.OpenFile(FileName.Create(path));
+				var editor = viewContent?.GetService<ITextEditor>();
+				if (editor == null)
+					return JsonSerializer.Serialize(new { success = false, error = "No text editor for " + path });
+				viewContent.WorkbenchWindow?.SelectWindow();
+				editor.JumpTo(line, column);
+				var result = await FindBaseClassesOrMembers.QueryAsync(editor);
+				if (result == null)
+					return JsonSerializer.Serialize(new { success = true, found = false });
+				var popup = FindBaseClassesOrMembers.CreatePopup(result);
+				var active = SD.Workbench.MainWindow.IsActive;
+				try {
+					if (atMouse)
+						popup.OpenAtCursorAndFocus();
+					else
+						popup.OpenAtCaretAndFocus();
+					await popup.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+					return JsonSerializer.Serialize(new {
+						success = true,
+						found = true,
+						mainWindowActive = active,
+						isOpen = popup.IsOpen,
+						entries = popup.Actions.Actions.Count,
+						width = popup.ActionsControl.ActualWidth,
+						height = popup.ActionsControl.ActualHeight
+					});
+				} finally {
+					popup.IsOpen = false;
+				}
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
 		[DevFlowAction("od.editor.bulb-popup", Description = "Open the real light-bulb popup for an open file at a document offset, exactly as ContextActionsRenderer does when the caret settles (focus the text area, build the view model, OpenAtCaretLine), and report whether it opened and where, with the caret line, the line-number column it sits in and the icon bar, in the same screen units. Closes it again, after holdMilliseconds when a caller wants to look at the open popup from outside.")]
 		public static async Task<string> OpenBulbPopupAsync(string path, int offset, int holdMilliseconds = 0)
 		{

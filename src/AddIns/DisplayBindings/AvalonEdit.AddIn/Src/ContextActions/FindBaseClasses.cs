@@ -41,11 +41,16 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 				await extensibility.Shell().ShowPromptAsync("${res:ICSharpCode.Refactoring.NoClassOrMemberUnderCursorError}", PromptOptions.ErrorConfirm, cancellationToken);
 				return;
 			}
+			CreatePopup(result).OpenAtCaretAndFocus();
+		}
+
+		internal static ContextActionsPopup CreatePopup(SymbolHierarchyResult result)
+		{
 			var model = new ContextActionsPopupViewModel {
 				Title = MenuService.ConvertLabel(StringParser.Parse("${res:SharpDevelop.Refactoring.BaseClassesOf}", new StringTagPair("Name", result.Subject))),
 				Actions = new ObservableCollection<ContextActionViewModel>(result.Nodes.Select(GoToEntityAction.MakeViewModel))
 			};
-			new ContextActionsPopup { Actions = model }.OpenAtCaretAndFocus();
+			return new ContextActionsPopup { Actions = model };
 		}
 
 		internal static async Task<SymbolHierarchyResult> QueryAsync(ITextEditor owner)
