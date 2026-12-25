@@ -157,7 +157,10 @@ $nodeSdkPackages = @()
 if (-not [string]::IsNullOrWhiteSpace($nodeSdkVersion)) {
     $nodeSdkPackages = @([pscustomobject]@{ Id = 'OpenDevelop.Node.Sdk'; Version = $nodeSdkVersion })
 }
+# The project templates for WPF and Windows Forms that the IDE ships, at the version its project file names.
+$openAvalonTemplateVersion = Get-XmlPropertyValue (Join-Path $PSScriptRoot 'src/Main/SharpDevelop/SharpDevelop.csproj') 'OpenAvalonTemplateVersion'
 $packages = @($openAvalonPackages | ForEach-Object { [pscustomobject]@{ Id = $_; Version = $sdkVersion; Closure = $closureCommit } }) +
+    [pscustomobject]@{ Id = 'OpenAvalon.Templates'; Version = $openAvalonTemplateVersion; Closure = '' } +
     [pscustomobject]@{ Id = 'LibGhostty.Net'; Version = $libGhosttyVersion; Closure = '' } +
     @($forkPackages + $devFlowPackages + $fontPackages + $wpfHotReloadPackages + $sharpDbgPackages + $roslynLanguageServerPackages + $fsAutoCompletePackages + $nodeSdkPackages | ForEach-Object { [pscustomobject]@{ Id = $_.Id; Version = $_.Version; Closure = '' } })
 

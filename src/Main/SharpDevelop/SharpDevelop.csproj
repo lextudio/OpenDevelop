@@ -119,9 +119,7 @@
     <!-- dotnet new templates, installed from the output by TemplateDiscoveryService; their sources are not this project's. -->
     <Compile Remove="Templates\Bundled\**" />
     <Page Remove="Templates\Bundled\**" />
-    <!-- The project of the OpenAvalon template names a version: PlaceOpenAvalonTemplate writes it. -->
-    <None Remove="Templates\Bundled\WpfApplication\*.csproj" />
-    <None Include="Templates\Bundled\**\*" Exclude="Templates\Bundled\WpfApplication\*.csproj">
+    <None Include="Templates\Bundled\**\*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <!-- The Addin SDK where an installed IDE carries it, so a development build can also create and build extensions. -->
@@ -144,19 +142,22 @@
          resolves icons via pack: URIs from Resources/VS2026/*.png -->
   </ItemGroup>
   <PropertyGroup>
-    <!-- The OpenAvalon of a new WPF project: the newest one on nuget.org, where users restore from. Move it when a newer one
-         is published there. The IDE's own version (global.json) may be ahead of nuget.org, so it does not serve here.
-         release.yml checks this version with .github/ci/template-version-published.sh. -->
-    <OpenAvalonTemplateVersion>12.0.0-preview.210</OpenAvalonTemplateVersion>
+    <!-- OpenAvalon.Templates: the WPF and Windows Forms applications of the New Project dialog, in C#, Visual Basic and F#. A
+         new project uses the OpenAvalon of the same version and is restored from nuget.org, so that version has to be
+         published there before a release; release.yml checks it with .github/ci/template-version-published.sh. -->
+    <OpenAvalonTemplateVersion>12.0.0-preview.220</OpenAvalonTemplateVersion>
   </PropertyGroup>
-  <Target Name="PlaceOpenAvalonTemplate" BeforeTargets="AssignTargetPaths">
+  <ItemGroup>
+    <PackageDownload Include="OpenAvalon.Templates" Version="[$(OpenAvalonTemplateVersion)]" />
+  </ItemGroup>
+  <Target Name="PlaceOpenAvalonTemplates" BeforeTargets="AssignTargetPaths">
     <PropertyGroup>
-      <_OpenAvalonTemplateName>Company.WpfApplication1.csproj</_OpenAvalonTemplateName>
-      <_OpenAvalonTemplateText>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/Templates/Bundled/WpfApplication/$(_OpenAvalonTemplateName)').Replace('OPENAVALON_VERSION', '$(OpenAvalonTemplateVersion)'))</_OpenAvalonTemplateText>
+      <_OpenAvalonTemplates>$([MSBuild]::EnsureTrailingSlash('$(NuGetPackageRoot)'))openavalon.templates/$(OpenAvalonTemplateVersion)/content/</_OpenAvalonTemplates>
     </PropertyGroup>
-    <WriteLinesToFile File="$(IntermediateOutputPath)$(_OpenAvalonTemplateName)" Lines="$([MSBuild]::Escape('$(_OpenAvalonTemplateText)'))" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <Error Condition="!Exists('$(_OpenAvalonTemplates)')" Text="OpenAvalon.Templates $(OpenAvalonTemplateVersion) is not restored: $(_OpenAvalonTemplates) is missing." />
     <ItemGroup>
-      <None Include="$(IntermediateOutputPath)$(_OpenAvalonTemplateName)" Link="Templates\Bundled\WpfApplication\$(_OpenAvalonTemplateName)" CopyToOutputDirectory="PreserveNewest" />
+      <_OpenAvalonTemplateFile Include="$(_OpenAvalonTemplates)**/*" />
+      <None Include="@(_OpenAvalonTemplateFile)" Link="Templates\Bundled\OpenAvalon.%(_OpenAvalonTemplateFile.RecursiveDir)%(_OpenAvalonTemplateFile.Filename)%(_OpenAvalonTemplateFile.Extension)" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
   </Target>
   <!-- SharpDevelopMain.FindApplicationRootPath walks UP from the exe's own output

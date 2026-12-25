@@ -225,13 +225,20 @@ public sealed class NewProjectDialogIntegrationTests
         }
     }
 
-    // File > New > Solution > "WPF Application (OpenAvalon)": a project on the OpenAvalon SDK that builds with nuget.org alone.
-    [Fact]
-    public async Task OpenAvalonWpfTemplate_CreatesAProjectThatBuilds()
+    // File > New > Solution > "OpenAvalon WPF Application" and "OpenAvalon Windows Forms App", of the package OpenAvalon.Templates: a
+    // project on the OpenAvalon SDK that builds with nuget.org alone.
+    [Theory]
+    [InlineData("OpenAvalon WPF Application", "C#", ".csproj", "MainWindow.xaml", "openavalon.wpf")]
+    [InlineData("OpenAvalon WPF Application", "VB", ".vbproj", "MainWindow.xaml", "openavalon.wpf")]
+    [InlineData("OpenAvalon WPF Application", "F#", ".fsproj", "MainWindow.xaml", "openavalon.wpf")]
+    [InlineData("OpenAvalon Windows Forms App", "C#", ".csproj", "Form1.cs", "openavalon.winforms")]
+    [InlineData("OpenAvalon Windows Forms App", "VB", ".vbproj", "Form1.vb", "openavalon.winforms")]
+    [InlineData("OpenAvalon Windows Forms App", "F#", ".fsproj", "Form1.fs", "openavalon.winforms")]
+    public async Task OpenAvalonTemplate_CreatesAProjectThatBuilds(string template, string language, string extension, string file, string package)
     {
-        var root = Path.Combine(Path.GetTempPath(), "opendevelop-new-wpf-" + Guid.NewGuid().ToString("N"));
-        const string solutionName = "CreatedWpfSolution";
-        const string projectName = "CreatedWpf";
+        var root = Path.Combine(Path.GetTempPath(), "opendevelop-new-openavalon-" + Guid.NewGuid().ToString("N"));
+        const string solutionName = "CreatedSolution";
+        const string projectName = "Created";
         try
         {
             // As on a user's machine: only nuget.org, and none of the packages that this repository has restored.
@@ -244,21 +251,21 @@ public sealed class NewProjectDialogIntegrationTests
             Assert.True((await _app.InvokeAsync("od.new-solution-dialog")).GetProperty("started").GetBoolean());
             await WaitForWindowAsync("NewProjectWindow");
             await WaitForTemplatesAsync("project");
-            var submitted = await _app.InvokeAsync("od.new-solution-dialog.create", "WPF Application (OpenAvalon)", projectName, root, solutionName);
+            var submitted = await _app.InvokeAsync("od.new-solution-dialog.create", template, projectName, root, solutionName, "", language);
             Assert.True(submitted.GetProperty("submitted").GetBoolean(), submitted.ToString());
 
             var solutionRoot = Path.Combine(root, solutionName);
-            var projectFile = Path.Combine(solutionRoot, projectName, projectName + ".csproj");
+            var projectFile = Path.Combine(solutionRoot, projectName, projectName + extension);
             await WaitForFileAsync(projectFile);
             // The file is there before the template engine has written and closed it, and on Windows nobody else can read it until then.
             await WaitForProjectInSolutionAsync(Path.Combine(solutionRoot, solutionName + ".slnx"), projectFile);
             Assert.Matches("Sdk=\"OpenAvalon\\.Sdk/[0-9]+\\.", await File.ReadAllTextAsync(projectFile));
-            Assert.Contains("x:Class=\"" + projectName + ".MainWindow\"", await File.ReadAllTextAsync(Path.Combine(solutionRoot, projectName, "MainWindow.xaml")));
+            Assert.True(File.Exists(Path.Combine(solutionRoot, projectName, file)), file + " is missing.");
 
             var build = await _app.InvokeAsync("od.build-solution", projectName);
             Assert.True(build.GetProperty("success").GetBoolean(), build.ToString());
             Assert.True(build.GetProperty("result").GetString() == "Success", build.ToString());
-            Assert.True(Directory.Exists(Path.Combine(root, "packages", "openavalon.wpf")), "The packages did not come from nuget.org.");
+            Assert.True(Directory.Exists(Path.Combine(root, "packages", package)), "The packages did not come from nuget.org.");
         }
         finally
         {
