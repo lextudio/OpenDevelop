@@ -218,6 +218,10 @@ namespace ICSharpCode.ILSpy
 			dataGrid.ContextMenu = new ContextMenu();
 		}
 
+		/// <summary>OpenDevelop: the menu of nodes that another tree shows, or null when no entry is for them.</summary>
+		internal static ContextMenu CreateMenu(Control owner, object treeModel, SharpTreeNode[] nodes)
+			=> new ContextMenuProvider(owner).ShowContextMenu(TextViewContext.Create(treeModel, nodes), out var menu) ? menu : null;
+
 		readonly Control control;
 		readonly SharpTreeView treeView;
 		readonly DecompilerTextView textView;

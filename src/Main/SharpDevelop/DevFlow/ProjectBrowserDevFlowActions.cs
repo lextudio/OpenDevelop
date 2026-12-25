@@ -252,7 +252,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 
 				viewModel.SelectedNode = node;
 				var context = node.ToContext();
-				var items = ICSharpCode.Core.Presentation.MenuService.CreateMenuItems(null, context, context.ContextMenuPath, "ContextMenu");
+				var items = ContextMenuItems(node, context);
 				return JsonSerializer.Serialize(new {
 					success = true,
 					node = node.Name,
@@ -264,7 +264,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 		}
 
-		[DevFlowAction("od.project-browser.invoke-context-menu", Description = "Click a real Project Browser context-menu item by its add-in id on the first node of the given kind (optionally matching its name). The click is dispatched after this action returns so modal commands can open their UI normally.")]
+		[DevFlowAction("od.project-browser.invoke-context-menu", Description = "Click a real Project Browser context-menu item by its add-in id (by its text on a node that an add-in shows, kind ReadOnlyNode) on the first node of the given kind (optionally matching its name). The click is dispatched after this action returns so modal commands can open their UI normally.")]
 		public static async Task<string> InvokeContextMenu(string kind, string id, string? name = null)
 		{
 			try {
@@ -278,10 +278,15 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 					return JsonSerializer.Serialize(new { started = false, error = "No matching " + kind + " node." });
 				viewModel.SelectedNode = node;
 				var context = node.ToContext();
-				var items = ICSharpCode.Core.Presentation.MenuService.CreateMenuItems(null, context, context.ContextMenuPath, "ContextMenu");
+				var items = ContextMenuItems(node, context);
 				var item = FindMenuItem(items, id);
 				if (item == null)
 					return JsonSerializer.Serialize(new { started = false, error = "No context-menu item '" + id + "'." });
+				if (node.Source != null && item.IsEnabled) {
+					// The menu of an add-in's node may listen to Click alone.
+					Application.Current.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent, item))));
+					return JsonSerializer.Serialize(new { started = true, node = node.Name, id });
+				}
 				if (item.Command?.CanExecute(item.CommandParameter) != true)
 					return JsonSerializer.Serialize(new { started = false, error = "Context-menu item '" + id + "' cannot execute." });
 				// A detached MenuItem does not route Click through a live ContextMenu, so invoke
@@ -593,6 +598,11 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			return null;
 		}
 
+		static IEnumerable ContextMenuItems(ProjectBrowserNodeModel node, ProjectBrowserNodeContext context)
+			=> node.Source == null
+				? ICSharpCode.Core.Presentation.MenuService.CreateMenuItems(null, context, context.ContextMenuPath, "ContextMenu")
+				: node.Source.CreateContextMenu()?.Items ?? (IEnumerable)Array.Empty<object>();
+
 		static List<object> Describe(IEnumerable items)
 		{
 			var result = new List<object>();
@@ -627,7 +637,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		static MenuItem? FindMenuItem(IEnumerable items, string id)
 		{
 			foreach (var item in items.OfType<MenuItem>()) {
-				if (string.Equals(FindCodon(item)?.Id, id, StringComparison.OrdinalIgnoreCase))
+				if (string.Equals(FindCodon(item)?.Id ?? item.Header?.ToString(), id, StringComparison.OrdinalIgnoreCase))
 					return item;
 				if (item.Items.Count > 0) {
 					item.RaiseEvent(new RoutedEventArgs(MenuItem.SubmenuOpenedEvent, item));

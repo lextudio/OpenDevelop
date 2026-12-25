@@ -437,27 +437,40 @@ namespace ICSharpCode.ILSpyAddIn
 		internal static void ShowNode(SharpTreeNode node)
 		{
 			if (assemblyTreeModel.SelectedItem == node)
-				lastDecompile = OnSelectionChangedAsync();
+				ShowSelection();
 			else
 				assemblyTreeModel.SelectNode(node);
 		}
 
-		static NodeViewContent nodeView;
+		/// <summary>Shows what is selected in ILSpy's tree again, in the documents of ILSpy's active tab page.</summary>
+		internal static void ShowSelection() => lastDecompile = OnSelectionChangedAsync();
+
+		/// <summary>The documents that stand for one of ILSpy's tab pages: "Decompile to new tab" makes a page active that has none yet.</summary>
+		sealed class PageDocuments
+		{
+			public NodeViewContent NodeView;
+			public DecompiledSelectionViewContent Selection;
+		}
+
+		static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ICSharpCode.ILSpy.ViewModels.TabPageModel, PageDocuments> pageDocuments = new();
+
+		static ICSharpCode.ILSpy.ViewModels.TabPageModel ActiveTabPage => App.ExportProvider.GetExportedValue<ICSharpCode.ILSpy.Docking.DockWorkspace>().ActiveTabPage;
 
 		/// <summary>Whether the node showed itself, as a table or an image, rather than as text.</summary>
 		static bool ShowNodeView(ICSharpCode.ILSpy.TreeNodes.ILSpyTreeNode node)
 		{
 			// ILSpy's active tab page, although it is never on screen: some nodes and commands ask for its content.
-			var page = App.ExportProvider.GetExportedValue<ICSharpCode.ILSpy.Docking.DockWorkspace>().ActiveTabPage;
+			var page = ActiveTabPage;
 			page.Content = null;
 			if (!node.View(page))
 				return false;
 			// Without content the node wrote to the output view, which is on screen then.
 			if (page.Content != null) {
-				if (nodeView?.WorkbenchWindow == null)
-					SD.Workbench.ShowView(nodeView = new NodeViewContent());
-				nodeView.Show(page);
-				nodeView.WorkbenchWindow?.SelectWindow();
+				var documents = pageDocuments.GetOrCreateValue(page);
+				if (documents.NodeView?.WorkbenchWindow == null)
+					SD.Workbench.ShowView(documents.NodeView = new NodeViewContent());
+				documents.NodeView.Show(page);
+				documents.NodeView.WorkbenchWindow?.SelectWindow();
 			}
 			return true;
 		}
@@ -552,12 +565,13 @@ namespace ICSharpCode.ILSpyAddIn
 			var settingsService = exportProvider.GetExportedValue<SettingsService>();
 			var options = new DecompilationOptions(languageService.LanguageVersion, settingsService.DecompilerSettings, settingsService.DisplaySettings);
 
-			if (decompiledSelectionView == null) {
-				decompiledSelectionView = new DecompiledSelectionViewContent();
-				SD.Workbench.ShowView(decompiledSelectionView);
-			} else {
-				decompiledSelectionView.WorkbenchWindow?.SelectWindow();
-			}
+			var documents = pageDocuments.GetOrCreateValue(ActiveTabPage);
+			// Without a window the user has closed it.
+			if (documents.Selection?.WorkbenchWindow == null)
+				SD.Workbench.ShowView(documents.Selection = new DecompiledSelectionViewContent());
+			else
+				documents.Selection.WorkbenchWindow.SelectWindow();
+			decompiledSelectionView = documents.Selection;
 
 			// This whole method runs synchronously inside the AssemblyTreeSelectionChangedEventArgs
 			// subscriber (see EnsureInitialized), which fires *during* the tree control's own

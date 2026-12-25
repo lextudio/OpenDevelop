@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 
@@ -67,7 +68,7 @@ namespace ICSharpCode.ILSpyAddIn
 
 			public void Open() => IlSpyWorkspaceHost.ShowNode(node);
 
-			public ContextMenu? CreateContextMenu() => null;
+			public ContextMenu? CreateContextMenu() => ContextMenuProvider.CreateMenu(Application.Current.MainWindow, IlSpyWorkspaceHost.AssemblyTreeModel, [node]);
 		}
 	}
 }

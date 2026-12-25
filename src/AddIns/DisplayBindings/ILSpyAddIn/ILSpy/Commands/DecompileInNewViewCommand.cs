@@ -88,7 +88,12 @@ namespace ICSharpCode.ILSpy.Commands
 			dockWorkspace.ActiveTabPage = dockWorkspace.AddTabPage();
 
 			if (assemblyTreeModel.SelectedItems.SequenceEqual(nodes))
+#if OPOPENDEVELOP
+				// OpenDevelop shows a selected node itself.
+				ICSharpCode.ILSpyAddIn.IlSpyWorkspaceHost.ShowSelection();
+#else
 				assemblyTreeModel.DecompileSelectedNodes();
+#endif
 			else
 				assemblyTreeModel.SelectNodes(nodes);
 		}
