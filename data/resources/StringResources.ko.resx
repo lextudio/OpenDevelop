@@ -12679,6 +12679,12 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="ILSpy.Analyze" xml:space="preserve">
     <value>분석</value>
   </data>
+  <data name="ILSpy.CopyName" xml:space="preserve">
+    <value>정규화된 이름 복사</value>
+  </data>
+  <data name="ILSpy.SearchMSDN" xml:space="preserve">
+    <value>Microsoft Docs 검색...</value>
+  </data>
   <data name="ILSpy.SearchInAssembly" xml:space="preserve">
     <value>검색 범위를 이 어셈블리로 제한</value>
   </data>

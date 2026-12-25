@@ -12673,6 +12673,12 @@ Každý překlad bude označen k ověření.</value>
   <data name="ILSpy.Analyze" xml:space="preserve">
     <value>Analyzovat</value>
   </data>
+  <data name="ILSpy.CopyName" xml:space="preserve">
+    <value>Kopírovat plně kvalifikovaný název</value>
+  </data>
+  <data name="ILSpy.SearchMSDN" xml:space="preserve">
+    <value>Hledat v dokumentaci Microsoftu...</value>
+  </data>
   <data name="ILSpy.SearchInAssembly" xml:space="preserve">
     <value>Omezit hledání na toto sestavení</value>
   </data>

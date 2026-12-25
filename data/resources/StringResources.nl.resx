@@ -12679,6 +12679,12 @@ Elke vertaling wordt gemarkeerd als te controleren.</value>
   <data name="ILSpy.Analyze" xml:space="preserve">
     <value>Analyseren</value>
   </data>
+  <data name="ILSpy.CopyName" xml:space="preserve">
+    <value>Volledig gekwalificeerde naam kopiëren</value>
+  </data>
+  <data name="ILSpy.SearchMSDN" xml:space="preserve">
+    <value>Microsoft Docs doorzoeken...</value>
+  </data>
   <data name="ILSpy.SearchInAssembly" xml:space="preserve">
     <value>Zoekopdracht beperken tot deze assembly</value>
   </data>

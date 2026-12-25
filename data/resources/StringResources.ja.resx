@@ -12686,6 +12686,12 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="ILSpy.Analyze" xml:space="preserve">
     <value>分析</value>
   </data>
+  <data name="ILSpy.CopyName" xml:space="preserve">
+    <value>完全修飾名をコピー</value>
+  </data>
+  <data name="ILSpy.SearchMSDN" xml:space="preserve">
+    <value>Microsoft Docs を検索...</value>
+  </data>
   <data name="ILSpy.SearchInAssembly" xml:space="preserve">
     <value>検索範囲をこのアセンブリに限定</value>
   </data>

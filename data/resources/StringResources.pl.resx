@@ -12687,6 +12687,12 @@ Każde tłumaczenie zostanie oznaczone do sprawdzenia.</value>
   <data name="ILSpy.Analyze" xml:space="preserve">
     <value>Analizuj</value>
   </data>
+  <data name="ILSpy.CopyName" xml:space="preserve">
+    <value>Kopiuj w pełni kwalifikowaną nazwę</value>
+  </data>
+  <data name="ILSpy.SearchMSDN" xml:space="preserve">
+    <value>Szukaj w dokumentacji Microsoft...</value>
+  </data>
   <data name="ILSpy.SearchInAssembly" xml:space="preserve">
     <value>Ogranicz wyszukiwanie do tego zestawu</value>
   </data>

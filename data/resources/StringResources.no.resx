@@ -12675,6 +12675,12 @@ Alle oversettelser merkes med at de må kontrolleres.</value>
   <data name="ILSpy.Analyze" xml:space="preserve">
     <value>Analyser</value>
   </data>
+  <data name="ILSpy.CopyName" xml:space="preserve">
+    <value>Kopier fullt kvalifisert navn</value>
+  </data>
+  <data name="ILSpy.SearchMSDN" xml:space="preserve">
+    <value>Søk i Microsoft Docs...</value>
+  </data>
   <data name="ILSpy.SearchInAssembly" xml:space="preserve">
     <value>Begrens søket til denne samlingen</value>
   </data>

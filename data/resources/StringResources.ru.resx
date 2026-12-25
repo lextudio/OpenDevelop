@@ -12676,6 +12676,12 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="ILSpy.Analyze" xml:space="preserve">
     <value>Анализировать</value>
   </data>
+  <data name="ILSpy.CopyName" xml:space="preserve">
+    <value>Копировать полное имя</value>
+  </data>
+  <data name="ILSpy.SearchMSDN" xml:space="preserve">
+    <value>Поиск в документации Майкрософт...</value>
+  </data>
   <data name="ILSpy.SearchInAssembly" xml:space="preserve">
     <value>Искать только в этой сборке</value>
   </data>
