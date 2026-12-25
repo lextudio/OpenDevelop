@@ -139,6 +139,18 @@
       "needsNuGetCache": true,
       "allowAllFailures": true,
       "note": "The real WPF-Gallery corpus against the Microsoft WPF design host, in a job of its own so its long first renders cannot stretch the fast job. The WinUI cells and the WinUI-Gallery corpus that used to share this job moved with the WinUI designer to the opendevelop-addins repository. Windows x64 only; observe. allowAllFailures because the runner may lack Visual Studio MSBuild, which fails the entry; promote it, and drop this flag, after two green runner runs. The job also runs a best-effort Visual Studio MSBuild step that builds the Microsoft design hosts before the lane (bounded to 25 minutes); the job timeout is the lane budget plus 30 minutes of preparation headroom."
+    },
+    "integration-winforms-menu": {
+      "job": "designer",
+      "jobOn": {
+        "windows-x64": "microsoft-designer",
+        "windows-arm64": "microsoft-designer"
+      },
+      "timeoutMinutes": 20,
+      "entryTimeoutMinutes": 15,
+      "needsNuGetCache": true,
+      "allowAllFailures": true,
+      "note": "The WinForms menu and strip editing journeys (FormsMenuEditingTests), moved out of integration-designer on 2026-12-25. On Windows they took 456 s (ARM64) and 400 s (x64) after the 996 and 818 s of the LibreWPF journeys, and that job was the last of run 51821557531 by six minutes (29.9 minutes on ARM64, the next one 23.8), while 'microsoft-designer' took 9 to 11. There they also find the Microsoft WinForms design host that job builds. Elsewhere the class takes about 25 s and stays in 'designer'. The lane has this one entry and it is observed: allowAllFailures keeps the lane green while it fails; drop it when the entry becomes required."
     }
   },
   "buildFirst": [
@@ -1196,8 +1208,8 @@
     {
       "id": "winforms-menu-editing",
       "batch": 5,
-      "lane": "integration-designer",
-      "measuredSeconds": 25,
+      "lane": "integration-winforms-menu",
+      "measuredSeconds": 456,
       "timeoutMinutes": 15,
       "kind": "xunit-exe",
       "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",

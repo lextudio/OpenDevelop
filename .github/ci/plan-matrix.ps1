@@ -28,6 +28,7 @@
 # lane is its own job only where it is long: integration-web is job 'designer-2' on Windows, beside the long LibreWPF
 # designer job, and joins 'designer' on macOS and Linux, where the designer journeys take about 10 minutes. The debugger
 # journeys (integration-debugger) join 'designer-2' on Windows too, where 'fast' is the longest job, and stay in 'fast' elsewhere.
+# The WinForms menu journeys (integration-winforms-menu) join 'microsoft-designer' on Windows, the shortest job there.
 #
 # The outputs are written as JSON ('{"include":[...]}') to $GITHUB_OUTPUT. A plan that enables nothing fails.
 param(

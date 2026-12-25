@@ -565,6 +565,9 @@ available, but no platform names it.
   preparation, 3.5 for GTK, 25-28 LibreWPF, 21 GTK, 7 MewUI and 2 WinForms plus the nested GTK journey). If the lane
   outgrows this again, split the GTK entries into their own lane rather than raising it further. The setup uses Homebrew on
   macOS and architecture-specific MSYS2 environments on Windows, verifying the Windows DLLs and GIR metadata.
+* `integration-winforms-menu` holds the WinForms menu and strip editing journeys (`winforms-menu-editing`). On Windows it runs in
+  `microsoft-designer`, elsewhere in `designer`. In run 51821557531 the Windows ARM64 `designer` job was the last to end (29.9 minutes
+  against 10.6 for `microsoft-designer`), with 7.6 minutes in this one entry, so moving it shortens the whole run by about 7 minutes.
 
 Merging the former nine archive lanes into these three changed no build input: `build-binaries.ps1 -List` produces the
 same 23 Windows x64 and 21 macOS ARM64 projects before and after.

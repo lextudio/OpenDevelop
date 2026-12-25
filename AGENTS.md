@@ -391,7 +391,7 @@ Layout, so a change goes in the right place:
   the folder ends up without `PresentationFramework.dll`. Measured on the runner: 193 DLLs present after the first build,
   173 and missing after a rebuild.
 - A lane can declare `allowAllFailures` in its plan definition: every entry still reports (warnings, summary table) but an
-  all-failed lane stays green. `integration-unstable`, `integration-microsoft-designer`, `mobile-ios` and `mobile-android` use it; `integration-stable` dropped it when its entries became
+  all-failed lane stays green. `integration-unstable`, `integration-microsoft-designer`, `integration-winforms-menu`, `mobile-ios` and `mobile-android` use it; `integration-stable` dropped it when its entries became
   `required` on all three platforms. Do not add it back as a permanent escape hatch. While many entries still fail, the
   plan's `"focus": true` skips every `required` entry that no other architecture of the same OS still observes, so x64 and
   ARM64 cover the same entries (`.github/ci/run-statuses.ps1` `Test-EntryRuns`; dispatch with `full=true` for one full

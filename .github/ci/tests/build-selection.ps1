@@ -196,8 +196,8 @@ try {
     $realJobs = @([regex]::Match($realOutput, '(?m)^lane_matrix=(\{.*\})$').Groups[1].Value | ConvertFrom-Json | ForEach-Object { $_.include })
     $designer = @($realJobs | Where-Object { $_.platform -eq 'windows-x64' -and $_.job -eq 'microsoft-designer' })
     if ($designer.Count -ne 1) { throw "windows-x64 must plan the job microsoft-designer once, got $($designer.Count)." }
-    if (($designer[0].lanes -join ',') -ne 'integration-microsoft-designer') { throw "Job microsoft-designer must run lane integration-microsoft-designer, got: $($designer[0].lanes -join ',')" }
-    if ($designer[0].entries -ne 1) { throw "Job microsoft-designer must plan 1 entry, got $($designer[0].entries)" }
+    if (($designer[0].lanes -join ',') -ne 'integration-microsoft-designer,integration-winforms-menu') { throw "Job microsoft-designer must run lanes integration-microsoft-designer and integration-winforms-menu, got: $($designer[0].lanes -join ',')" }
+    if ($designer[0].entries -ne 2) { throw "Job microsoft-designer must plan 2 entries, got $($designer[0].entries)" }
     if (-not $designer[0].needs_nuget_cache) { throw 'Job microsoft-designer needs the NuGet package folder (needsNuGetCache).' }
     if (@($realJobs | Where-Object { $_.job -like 'winui*' }).Count -ne 0) { throw 'No lane may plan a winui job any more.' }
     $workflow = Get-Content -LiteralPath (Join-Path $PSScriptRoot '../../workflows/ci-platform.yml') -Raw
