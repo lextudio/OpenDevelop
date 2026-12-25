@@ -138,7 +138,9 @@ rest, and two optional in-process parts a `Designer` names by type:
 
 - `CodeBehind`, a `DesignerCodeBehindProvider` the generic view calls when an event is bound (`TryBindEventAsync`, for
   handlers that live outside the document, such as GTK composite templates), after every accepted change, undo, redo
-  and save (`DocumentChangedAsync`), and when it rebuilds the pads (`ReadBoundEvents`). Its context gives the file name, the
+  and save (`DocumentChangedAsync`), before a rename (`PrepareRenameAsync`: what the rename changes in the code, which the
+  view applies, takes back and does again with that step of the host's history), and when it rebuilds the pads
+  (`ReadBoundEvents`). Its context gives the file name, the
   document text, the host's own methods, a message line under the surface and "open this file at this line".
 - `HostLauncher`, a `DesignerHostLauncher` that checks the machine before the host starts and sets up the child's
   environment (GTK's native library paths).
@@ -261,7 +263,8 @@ adapter of its own any more.
   compiled into the host and the add-in.
 - Code behind: `GtkCodeBehindProvider` keeps `X.cs` and the generated `X.ui.cs` in step (a document change rewrites
   them only when its signals, window/app actions or signal factories changed, or the companion is missing; save
-  always), opens a newly bound handler, and binds a composite template's signals in its C# class.
+  always), opens a newly bound handler, and binds a composite template's signals in its C# class. A renamed object is
+  renamed in `[Gtk.Connect]` with its field, or in `GetObject("id")` of a file that names only this `.ui` file (`GtkCodeRename`).
 - Properties pad: the generic adapter took over what `GtkPropertyAdapter` did. Identity rows (`Class`, and `Id` from
   a host's `$id`), Boolean/Color/Number editors (integer or floating point by `TypeName`, GIR's or .NET's), CSS color
   text, .NET-style descriptor names for dashed and `prefix:` names with readable display names, exclusive enums versus

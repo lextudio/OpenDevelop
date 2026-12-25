@@ -18,6 +18,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Designer;
 using ICSharpCode.SharpDevelop.Designer.Presentation;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 using ICSharpCode.SharpDevelop.Designer.Shell;
@@ -93,6 +94,8 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	readonly DesignerCodeBehindProvider? codeBehind;
 	string? codeBehindNotice;
 	readonly List<DesignerEventInfo> mergedEvents = new();
+	// The renames that also changed the code. The host has the history, so the texts tell which step takes one back.
+	readonly List<CodeRename> codeRenames = new();
 	long verbsRequest;
 	Task verbsRefresh = Task.CompletedTask;
 	long verbsVersion;
@@ -478,8 +481,29 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 
 	/// <summary>Sets a property; "$id" is the element's identity (a rename), so the renamed element stays selected.</summary>
 	Task<bool> SetPropertyAsync(DesignerElementReference element, string name, string value)
-		=> EditAsync(async target => await target.SetPropertyAsync(state.Version, IdOf(element), name, value),
-			select: name == "$id" ? () => SelectById(value) : null);
+		=> name == "$id" ? RenameAsync(element, value, (target, id) => target.SetPropertyAsync(state.Version, id, name, value))
+			: EditAsync(async target => await target.SetPropertyAsync(state.Version, IdOf(element), name, value));
+
+	sealed record CodeRename(DesignerCodeRename Code, string Before, string After);
+
+	/// <summary>Renames an element in the document and, through the code-behind provider, in the code.</summary>
+	Task<bool> RenameAsync(DesignerElementReference element, string newName, Func<ContributedDesignerHostClient, string, Task<DesignerSessionState>> rename)
+	{
+		DesignerCodeRename? code = null;
+		var before = "";
+		return EditAsync(async target => {
+			var id = IdOf(element);
+			if (codeBehind != null && missingTextError == null && selection.Find(id) is { } node) {
+				before = documentText;
+				code = await codeBehind.PrepareRenameAsync(NewCodeBehindContext(null), node, newName);
+			}
+			return await rename(target, id);
+		}, select: () => SelectById(newName), textTaken: () => {
+			if (code == null) return;
+			codeRenames.Add(new(code, before, documentText));
+			code.Apply();
+		});
+	}
 
 	Task<bool> ResetPropertyAsync(DesignerElementReference element, string name)
 		=> EditAsync(async target => await target.ResetPropertyAsync(state.Version, IdOf(element), name));
@@ -734,13 +758,23 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		var (element, oldName) = (elements.Take(selected.Id), selected.Name ?? selected.Id);
 		var newName = SD.MessageService.ShowInputBox("Rename", "Enter a new element name:", oldName)?.Trim();
 		if (string.IsNullOrEmpty(newName) || string.Equals(newName, oldName, StringComparison.Ordinal)) return;
-		if (!await EditAsync(async target => await target.RenameAsync(state.Version, IdOf(element), newName), select: () => SelectById(newName)) && !disposed)
+		if (!await RenameAsync(element, newName, (target, id) => target.RenameAsync(state.Version, id, newName)) && !disposed)
 			SD.MessageService.ShowError(diagnostic.Text);
 	}
 
 	Task<bool> StepAsync(bool undo)
-		=> EditAsync(async target => undo ? (state.CanUndo ? await target.UndoAsync(state.Version) : null) : state.CanRedo ? await target.RedoAsync(state.Version) : null,
-			movesElements: true);
+	{
+		var before = "";
+		return EditAsync(async target => {
+			before = documentText;
+			return undo ? (state.CanUndo ? await target.UndoAsync(state.Version) : null) : state.CanRedo ? await target.RedoAsync(state.Version) : null;
+		}, movesElements: true, textTaken: () => {
+			if (undo)
+				codeRenames.FindLast(rename => rename.After == before && rename.Before == documentText)?.Code.Undo();
+			else
+				codeRenames.FindLast(rename => rename.Before == before && rename.After == documentText)?.Code.Apply();
+		});
+	}
 
 	Task<bool> DeleteElementsAsync()
 	{
@@ -777,8 +811,9 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	/// <param name="movesElements">The edit can give an element's id to another element.</param>
 	/// <param name="accepted">Runs once the new tree is shown.</param>
 	/// <param name="select">Selects what the edit made, unless the user has chosen something else meanwhile.</param>
+	/// <param name="textTaken">Runs once the new text is here, before the code behind is brought in step and the tree is shown.</param>
 	Task<bool> EditAsync(Func<ContributedDesignerHostClient, Task<DesignerSessionState?>> call, bool edit = true, string? boundHandler = null,
-		bool movesElements = false, Action? select = null, Action? accepted = null, bool takeOver = true)
+		bool movesElements = false, Action? select = null, Action? accepted = null, bool takeOver = true, Action? textTaken = null)
 	{
 		if (edit && operations.PendingEdits == 0) failedEdit = null;
 		var requested = selectionRevision;
@@ -814,6 +849,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 					try {
 						await TakeTextAsync(target);
 						if (Stale()) return false;
+						textTaken?.Invoke();
 						await NotifyCodeBehindAsync(boundHandler != null ? DesignerCodeBehindChange.EventBound : DesignerCodeBehindChange.Edited, boundHandler);
 					} finally {
 						// The edit is made, whatever became of its text.

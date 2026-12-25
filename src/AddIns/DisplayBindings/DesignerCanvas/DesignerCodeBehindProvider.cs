@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using ICSharpCode.SharpDevelop.Designer;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 
 namespace ICSharpCode.SharpDevelop.Designer.Surface;
@@ -54,6 +55,12 @@ public abstract class DesignerCodeBehindProvider
 	/// handler); false means the host binds it as usual.
 	/// </summary>
 	public virtual Task<bool> TryBindEventAsync(DesignerCodeBehindContext context, DesignerElementNode element, string eventName, string handler) => Task.FromResult(false);
+
+	/// <summary>Finds what a rename of an element changes in the code, before the host renames it in the document. The design
+	/// view applies it once the document is renamed, and takes it back and does it again with that step of the history. Null:
+	/// the code does not name the element. An <see cref="ArgumentException"/> refuses the new name, with its message.</summary>
+	public virtual Task<DesignerCodeRename?> PrepareRenameAsync(DesignerCodeBehindContext context, DesignerElementNode element, string newName)
+		=> Task.FromResult<DesignerCodeRename?>(null);
 
 	/// <summary>Keeps the code behind in step after the document changed, and goes to a newly bound handler.</summary>
 	public virtual Task DocumentChangedAsync(DesignerCodeBehindContext context, DesignerCodeBehindChange change) => Task.CompletedTask;
