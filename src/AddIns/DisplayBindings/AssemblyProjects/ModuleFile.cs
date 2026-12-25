@@ -1,4 +1,5 @@
 #nullable enable
+using System.Collections.Generic;
 using System.IO;
 using System.Reflection.PortableExecutable;
 using System.Security.Cryptography;
@@ -45,5 +46,14 @@ namespace OpenDevelop.AssemblyProjects
 		/// <param name="targetFramework">The one the user set; null for the one the assembly names.</param>
 		internal static UniversalAssemblyResolver Resolver(string assemblyFile, PEFile module, string? targetFramework)
 			=> new(assemblyFile, throwOnError: false, targetFramework ?? module.DetectTargetFrameworkId(), streamOptions: PEStreamOptions.PrefetchMetadata);
+
+		/// <summary>The same for code that is to be compiled again: it looks in <paramref name="standardFolders"/> first, see <see cref="StandardReferences"/>. These assemblies have no code in them.</summary>
+		internal static UniversalAssemblyResolver ResolverForCode(string assemblyFile, PEFile module, string? targetFramework, IReadOnlyList<string> standardFolders)
+		{
+			var resolver = Resolver(assemblyFile, module, targetFramework);
+			foreach (string folder in standardFolders)
+				resolver.AddSearchDirectory(folder);
+			return resolver;
+		}
 	}
 }

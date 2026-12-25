@@ -57,7 +57,9 @@ namespace OpenDevelop.AssemblyProjects
 			bool existed = Directory.Exists(folder), done = false;
 			Directory.CreateDirectory(folder);
 			try {
-				var resolver = ModuleFile.Resolver(assemblyFile, module);
+				string? targetFramework = TargetFrameworks.Selected(assemblyFile);
+				var standardFolders = StandardReferences.Folders(assemblyFile, module, targetFramework);
+				var resolver = ModuleFile.ResolverForCode(assemblyFile, module, targetFramework, standardFolders);
 				var decompiler = new ProjectDecompiler(module, settings, resolver, settings.UseDebugSymbols ? AssemblySymbols.Load(module, pdbFile) : null, header, cancellationToken) {
 					MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount / 2, 1, 4),
 					ProgressIndicator = progress,
@@ -67,7 +69,7 @@ namespace OpenDevelop.AssemblyProjects
 					id = decompiler.DecompileProject(module, folder, writer, cancellationToken);
 				cancellationToken.ThrowIfCancellationRequested();
 				var project = XElement.Load(projectFile);
-				ProjectReferences.Repair(project, folder, module.AssemblyReferences.GroupBy(reference => reference.Name).ToDictionary(group => group.Key, group => group.First().Version ?? new Version()), ProjectReferences.Dependencies(assemblyFile));
+				ProjectReferences.Repair(project, folder, module.AssemblyReferences.GroupBy(reference => reference.Name).ToDictionary(group => group.Key, group => group.First().Version ?? new Version()), ProjectReferences.Dependencies(assemblyFile), standardFolders);
 				File.WriteAllText(projectFile, FileHeader.AsXml(header) + Environment.NewLine + project + Environment.NewLine);
 				done = true;
 				return new Result(projectFile, decompiler.Errors.Select(error => error.Message).ToArray(), id);

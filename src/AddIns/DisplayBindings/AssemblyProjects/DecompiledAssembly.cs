@@ -76,10 +76,17 @@ namespace OpenDevelop.AssemblyProjects
 				string? targetFramework = TargetFrameworks.Selected(AssemblyFile);
 				if (targetFramework != null)
 					contentHash = SHA256.HashData([.. contentHash, .. Encoding.UTF8.GetBytes(targetFramework)]);
+				var standardFolders = StandardReferences.Folders(AssemblyFile, module, targetFramework);
+				if (standardFolders.Count > 0)
+					contentHash = SHA256.HashData([.. contentHash, .. Encoding.UTF8.GetBytes(string.Join('\n', standardFolders))]);
 				var resolver = ModuleFile.Resolver(AssemblyFile, module, targetFramework);
-				foreach (string directory in extraReferenceDirectories ?? Array.Empty<string>())
+				var forCode = ModuleFile.ResolverForCode(AssemblyFile, module, targetFramework, standardFolders);
+				foreach (string directory in extraReferenceDirectories ?? Array.Empty<string>()) {
 					resolver.AddSearchDirectory(directory);
+					forCode.AddSearchDirectory(directory);
+				}
 				Resolver = resolver;
+				resolverForCode = forCode;
 				Name = module.Name;
 				Version = module.Metadata.IsAssembly ? module.Metadata.GetAssemblyDefinition().Version : new Version(0, 0);
 				DisplayVersion = FindDisplayVersion(module.Metadata) ?? Version.ToString();
@@ -110,7 +117,10 @@ namespace OpenDevelop.AssemblyProjects
 		public IReadOnlyList<DecompiledFile> Files { get; }
 		/// <summary>The lines of the comment at the top of every file.</summary>
 		public IReadOnlyList<string> Header { get; }
+		/// <summary>Finds the assemblies with the code that runs: from them the user goes on to what is called.</summary>
 		internal IAssemblyResolver Resolver { get; }
+		/// <summary>Finds what the code is compiled against.</summary>
+		readonly IAssemblyResolver resolverForCode;
 
 		/// <summary>
 		/// What the language service calls this project; there is no such file. The assembly's own name goes into it only when it is an ordinary file
@@ -323,7 +333,7 @@ namespace OpenDevelop.AssemblyProjects
 		internal Task<DecompilerTypeSystem> GetTypeSystemAsync()
 		{
 			lock (typeSystemLock)
-				return typeSystem ??= Task.Run(() => DecompilerTypeSystem.CreateAsync(module, Resolver, settings));
+				return typeSystem ??= Task.Run(() => DecompilerTypeSystem.CreateAsync(module, resolverForCode, settings));
 		}
 
 		/// <summary>

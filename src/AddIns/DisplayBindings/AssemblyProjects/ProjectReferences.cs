@@ -48,7 +48,8 @@ namespace OpenDevelop.AssemblyProjects
 		/// <param name="project">The project element, whose references are changed.</param>
 		/// <param name="versions">The version of each assembly the library references.</param>
 		/// <param name="dependencies">What the package of the library depends on; see <see cref="Dependencies"/>.</param>
-		internal static void Repair(XElement project, string projectFolder, IReadOnlyDictionary<string, Version> versions, IReadOnlyDictionary<string, string> dependencies)
+		/// <param name="standardFolders">Where the references of a .NET Standard library were found: see <see cref="StandardReferences"/>. They are not for the project either.</param>
+		internal static void Repair(XElement project, string projectFolder, IReadOnlyDictionary<string, Version> versions, IReadOnlyDictionary<string, string> dependencies, IReadOnlyList<string>? standardFolders = null)
 		{
 			string framework = project.Descendants("TargetFramework").FirstOrDefault()?.Value ?? "";
 			bool isStandard = framework.StartsWith("netstandard", StringComparison.Ordinal);
@@ -62,7 +63,8 @@ namespace OpenDevelop.AssemblyProjects
 				var hint = reference.Element("HintPath");
 				if (dependencies.ContainsKey(name)) {
 					reference.Remove(); // The package takes its place, wherever the file was found.
-				} else if (hint != null && IsInRuntime(Path.GetFullPath(hint.Value.Replace('\\', Path.DirectorySeparatorChar), projectFolder))) {
+				} else if (hint != null && Path.GetFullPath(hint.Value.Replace('\\', Path.DirectorySeparatorChar), projectFolder) is var file
+						&& (IsInRuntime(file) || standardFolders?.Contains(Path.GetDirectoryName(file), StringComparer.OrdinalIgnoreCase) == true)) {
 					if (PackageVersion(name, versions.GetValueOrDefault(name), isStandard) is { } version) {
 						// The packages the library depends on bring the others they need.
 						if (dependencies.Count == 0)
@@ -79,7 +81,7 @@ namespace OpenDevelop.AssemblyProjects
 		}
 
 		/// <summary>Whether a file is one of an installed .NET: shared/Microsoft.NETCore.App/11.0.0/System.Memory.dll.</summary>
-		static bool IsInRuntime(string file)
+		internal static bool IsInRuntime(string file)
 			=> file.Split(Path.DirectorySeparatorChar) is [.., var shared, var pack, _, _] && shared.Equals("shared", StringComparison.OrdinalIgnoreCase)
 				&& pack.StartsWith("Microsoft.", StringComparison.OrdinalIgnoreCase) && pack.EndsWith(".App", StringComparison.OrdinalIgnoreCase);
 
