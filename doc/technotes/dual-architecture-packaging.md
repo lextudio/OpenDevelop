@@ -46,8 +46,7 @@ Three consequences that are not obvious:
   reports "cannot find the file specified" for a file that exists. This is the single most
   misleading error in this codebase; treat it as "wrong architecture" until proven otherwise.
 - **`ref/` violations are nearly invisible.** `CS8012` is only a warning in most projects, so an
-  x64 `ref/` tree looks clean until it reaches a project with `TreatWarningsAsErrors` — in this
-  repo, `src/Libraries/AvalonDock/source/Directory.Build.props`. It is latent as well: projects
+  x64 `ref/` tree looks clean until it reaches a project with `TreatWarningsAsErrors`. It is latent as well: projects
   already compiled against the previous package do not recompile until something else invalidates
   them, so the break can surface days after the packaging change that caused it.
 - **`runtimes/<rid>` duplication is deliberate.** `StageLibreWpfRidManagedTransportPayload` copies

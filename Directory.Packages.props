@@ -4,7 +4,7 @@
     <!-- Force transitive dependencies onto the versions pinned here; without it a package can
          drag in an older, vulnerable release (NU1902/NU1903) behind our back. -->
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
-    <!-- The lextudio GitHub Packages build of 1.0.3 contains native assets for every supported Terminal RID. -->
+    <!-- The lextudio GitHub Packages build contains native assets for every supported Terminal RID. -->
     <LibGhosttyNetVersion>1.1.1</LibGhosttyNetVersion>
     <!-- lextudio's SharpDbg build: the DAP adapter and its whole dependency closure, published by
          the sharpdbg repository's own workflow (publish-opendevelop-packages.yml). The debugger add-in used
@@ -43,11 +43,11 @@
     <PackageVersion Include="Markdig.Signed" Version="0.44.0" />
     <!-- Published by the AvalonDock fork's workflow, like the AvalonEdit package below; both replaced a vendored
          submodule that carried its own provider pins. -->
-    <PackageVersion Include="Dirkster.AvalonDock.Core" Version="5.0.8" />
-    <PackageVersion Include="Dirkster.AvalonDock.OpenAvalon" Version="5.0.8" />
-    <PackageVersion Include="Dirkster.AvalonDock.Serializer.Xml" Version="5.0.8" />
-    <PackageVersion Include="Dirkster.AvalonDock.Themes.VS.OpenAvalon" Version="5.0.8" />
-    <PackageVersion Include="Dirkster.AvalonDock.Themes.VS2013.OpenAvalon" Version="5.0.8" />
+    <PackageVersion Include="Dirkster.AvalonDock.Core" Version="5.2.0-opendevelop.1" />
+    <PackageVersion Include="Dirkster.AvalonDock.OpenAvalon" Version="5.2.0-opendevelop.1" />
+    <PackageVersion Include="Dirkster.AvalonDock.Serializer.Xml" Version="5.2.0-opendevelop.1" />
+    <PackageVersion Include="Dirkster.AvalonDock.Themes.VS.OpenAvalon" Version="5.2.0-opendevelop.1" />
+    <PackageVersion Include="Dirkster.AvalonDock.Themes.VS2013.OpenAvalon" Version="5.2.0-opendevelop.1" />
     <!-- Published by the AvalonEdit fork's own workflow (nuget.pkg.github.com/lextudio). It replaced the
          src/Libraries/AvalonEdit submodule, whose vendored global.json pinned its own WPF SDK and had to be
          bumped with every provider release; the package carries that pin instead. -->

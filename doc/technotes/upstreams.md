@@ -12,7 +12,7 @@ Numbers as of 2026-12-24. "Ahead" are our own commits, "behind" upstream's that 
 |---|---|---|---|---|---|
 | Debug adapter | MattParkerDev/sharpdbg `main` | lextudio/sharpdbg `opendevelop` | c4a7c53c4, 2026-12-15 | 70 / 0 | `LeXtudio.SharpDbg.*` packages |
 | Text editor | icsharpcode/AvalonEdit `master` | lextudio/AvalonEdit `master` | ed0bd1490, 2025-12-04 | 51 / 0 | `ICSharpCode.AvalonEdit*.OpenAvalon` 6.3.1.135 |
-| Docking | Dirkster99/AvalonDock `master` | lextudio/AvalonDock `opendevelop` | e3f5f2cfe, 2026-10-30 | 32 / 93 | `Dirkster.AvalonDock*` 5.0.8 |
+| Docking | Dirkster99/AvalonDock `master` | lextudio/AvalonDock `opendevelop` | 77f7bd551, 2026-12-12 | 9 / 0 | `Dirkster.AvalonDock*` 5.2.0-opendevelop.1 |
 | WPF | wieslawsoltes/LibreWPF `progpu-rendering-port`, itself a fork of dotnet/wpf | lextudio/LibreWPF `openavalon` | 0214bb456, 2026-10-14 (dotnet/wpf: 1131ae499, 2026-07-10) | 491 / 117 (dotnet/wpf: 105 behind) | `OpenAvalon.*`, pinned by `OpenAvalon.Sdk` in `global.json` |
 | Windows Forms | wieslawsoltes/LibreWinForms `main`, itself a fork of dotnet/winforms | lextudio/LibreWinForms `openavalon` | e8067714e, 2026-09-30 (dotnet/winforms: 470812fec, 2026-07-08) | 253 / 0 (dotnet/winforms: 1028 behind) | the same |
 | Graphics engine | wieslawsoltes/ProGPU `main` | lextudio/ProGPU `openavalon` | 3f5170ddb, 2026-12-13 | 34 / 45 | the same |
@@ -68,7 +68,8 @@ Not followed: SharpDevelop and MonoDevelop, where much of the source comes from,
 6. Publish the fork's package, move the pin, and update the tables above and the log below in the same commit.
 
 The forks' own notes: `AGENTS.md` in sharpdbg (what stays fork-only and why, what is offered upstream), openavalon (ProGPU
-patches) and AvalonDock (its two lines).
+patches). AvalonDock's branch begins with our open upstream pull request, Dirkster99/AvalonDock#735; the former branch is kept as
+`backup-opendevelop-5.0.8`.
 
 ## Stride
 
@@ -100,16 +101,16 @@ patches) and AvalonDock (its two lines).
 
 ## Next steps, by distance
 
-1. AvalonDock: 93 commits behind, and upstream has released 5.1.0 since our base.
-2. ProGPU (45) and LibreWPF (117), which carries the changes of dotnet/wpf since July.
-3. LibreWinForms: level with its direct upstream, but 1028 commits behind dotnet/winforms.
-4. MAUI Designer (32), WinAppVSCE (45) and FsAutoComplete (8).
+1. ProGPU (45) and LibreWPF (117), which carries the changes of dotnet/wpf since July.
+2. LibreWinForms: level with its direct upstream, but 1028 commits behind dotnet/winforms.
+3. MAUI Designer (32), WinAppVSCE (45) and FsAutoComplete (8).
 
 ## Log
 
 | Date | Part | From, to | Result |
 |---|---|---|---|
 | 2026-12-24 | all | | First measurement; this note. |
+| 2026-12-24 | AvalonDock | e3f5f2cfe to 77f7bd551 | Started again on our upstream pull request with the 8 commits upstream lacks. DevFlow suite on Windows and Linux; docking in the IDE on macOS; dragging on a real iPad. |
 | 2026-12-24 | ILSpy, views | 2026-05-23 to 11.3 | The interface commits gone through and sorted; what concerns us is listed, nothing ported yet. |
 | 2026-12-24 | ILSpy, views | 11.3 | Three security fixes ported, then stopped: the views are not followed any more, only the engine. |
 | 2026-12-24 | ILSpy, views | | Deleted, replaced by our own decompiler. |
