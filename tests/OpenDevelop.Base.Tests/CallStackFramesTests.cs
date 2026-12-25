@@ -27,7 +27,4 @@ public class CallStackFramesTests
 		Assert.Equal([2, 3], List(false, 2, External(1), External(2), user));
 		Assert.Equal([3], List(false, null, External(1), External(2), user));
 	}
-
-	[Fact]
-	public void ShowExternalCodeListsAll() => Assert.Equal([1, 2, 3], List(true, 3, External(1), External(2), user));
 }

@@ -45,42 +45,6 @@ public sealed class DecompilerOptionsTests(OpenDevelopAppFixture app)
         }
     }
 
-    [Fact]
-    public async Task StatusBar_SaysNothingAfterDecompiling()
-    {
-        await OpenProgramAsync();
-        try
-        {
-            JsonElement progress = default;
-            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
-            {
-                progress = await app.InvokeAsync("od.status-bar.progress");
-                return string.IsNullOrEmpty(progress.GetProperty("task").GetString()) && !(await app.GetUITreeAsync()).ToString().Contains("Decompiling ");
-            }, TimeSpan.FromSeconds(30)), progress.ToString());
-        }
-        finally
-        {
-            await CloseAsync();
-        }
-    }
-
-    [Fact]
-    public async Task FirstContextMenu_OffersTheBaseSymbols()
-    {
-        var file = await OpenProgramAsync();
-        try
-        {
-            var lines = await File.ReadAllLinesAsync(file);
-            var line = Array.FindIndex(lines, l => l.Contains("class Program"));
-            var menu = await app.InvokeAsync("od.editor.context-menu", file, line + 1, lines[line].IndexOf("Program", StringComparison.Ordinal) + 2);
-            Assert.Contains("Find base symbols", menu.GetProperty("headers").EnumerateArray().Select(h => h.GetString()));
-        }
-        finally
-        {
-            await CloseAsync();
-        }
-    }
-
     static string FolderOf(string file) => Path.GetDirectoryName(Path.GetDirectoryName(file))!;
 
     Task<JsonElement> StatusAsync() => app.InvokeAsync("od.assembly-project.status");

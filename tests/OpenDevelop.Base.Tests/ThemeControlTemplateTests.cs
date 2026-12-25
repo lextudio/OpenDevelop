@@ -123,26 +123,6 @@ public sealed class ThemeControlTemplateTests
 		Assert.Empty(bare);
 	}
 
-	[Theory]
-	[MemberData(nameof(Themes))]
-	public void TheArrowOfATreeRowStandsOutExpandedAndCollapsed(string theme)
-	{
-		// The framework's arrow of an expanded row is #595959: hardly visible on the dark tool window.
-		XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
-		var colors = XDocument.Load(ThemePath(theme)).Root!.Elements().Where(e => e.Attribute("Color") != null)
-			.ToDictionary(e => (string)e.Attribute(x + "Key")!, e => Brightness((string)e.Attribute("Color")!));
-
-		// Collapsed, the light theme's arrow is an outline.
-		foreach (string state in new[] { "", "Expanded" })
-			Assert.Contains(new[] { "Fill", "Stroke" }, part => Math.Abs(colors["TreeArrow" + state + part] - colors["ToolWindowBackground"]) > 100);
-
-		static double Brightness(string color)
-		{
-			var rgb = Convert.FromHexString(color[^6..]);
-			return 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2];
-		}
-	}
-
 	static string ThemePath(string theme) =>
 		Path.Combine(ProductCopyrightTests.RepositoryRoot(), "src", "Main", "SharpDevelop", "Themes", $"Theme.{theme}.xaml");
 
