@@ -866,7 +866,7 @@ public sealed class FormsDesignerHostClientTests
 				End Sub
 			End Class
 			""", renamed.Files.Single(item => item.Kind == "Source").Text);
-		Assert.Contains("' okButton", DesignerText(renamed), StringComparison.Ordinal);
+		Assert.Contains("'okButton", DesignerText(renamed), StringComparison.Ordinal);
 		Assert.DoesNotContain("button1", DesignerText(renamed), StringComparison.OrdinalIgnoreCase);
 	}
 

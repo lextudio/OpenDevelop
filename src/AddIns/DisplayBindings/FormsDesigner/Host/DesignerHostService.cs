@@ -3151,7 +3151,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 	static T RenameHeading<T>(T root, string oldName, string newName) where T : SyntaxNode
 		=> root.ReplaceTrivia(root.DescendantTrivia().Where(trivia => (trivia.IsKind(SyntaxKind.SingleLineCommentTrivia) || trivia.IsKind(Vb.SyntaxKind.CommentTrivia))
 				&& trivia.ToString().TrimStart('/', '\'').Trim() == oldName),
-			(trivia, _) => trivia.IsKind(SyntaxKind.SingleLineCommentTrivia) ? SyntaxFactory.Comment("// " + newName) : Vb.SyntaxFactory.CommentTrivia("' " + newName));
+			(trivia, _) => trivia.IsKind(SyntaxKind.SingleLineCommentTrivia) ? SyntaxFactory.Comment(trivia.ToString().Replace(oldName, newName)) : Vb.SyntaxFactory.CommentTrivia(trivia.ToString().Replace(oldName, newName)));
 
 	void RewriteResetProperty(string elementId, string propertyName, bool isRootComponent)
 	{
