@@ -22,12 +22,13 @@
         <!-- Filter row -->
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,6">
             <Label x:Name="FilterLabel" />
-            <TextBox x:Name="FilterBox" Width="200" Margin="6,0,0,0" />
-            <Button x:Name="RefreshButton" Content="{od:Localize Global.Refresh}" Margin="12,0,0,0" MinWidth="72" />
+            <TextBox x:Name="FilterBox" Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}" Width="200" Margin="6,0,0,0" />
+            <Button x:Name="RefreshButton" Command="{Binding RefreshCommand}" Content="{od:Localize Global.Refresh}" Margin="12,0,0,0" MinWidth="72" />
         </StackPanel>
 
         <!-- Process list -->
         <ListView Grid.Row="1" x:Name="ProcessList" Margin="0,0,0,6"
+                  ItemsSource="{Binding Processes}" SelectedItem="{Binding SelectedProcess}"
                   SelectionMode="Single">
             <ListView.View>
                 <GridView>
@@ -54,6 +55,7 @@
 
         <!-- Module list -->
         <ListView Grid.Row="4" x:Name="ModuleList" Margin="0,0,0,6"
+                  ItemsSource="{Binding Modules}" SelectionChanged="OnModulesSelected"
                   SelectionMode="Extended">
             <ListView.View>
                 <GridView>
@@ -76,8 +78,8 @@
 
         <!-- Buttons -->
         <StackPanel Grid.Row="7" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button x:Name="AddSelectedButton" Content="{od:Localize ILSpy.OpenFromProcess.AddSelected}" MinWidth="90" Margin="0,0,6,0" />
-            <Button x:Name="AddEntryAssemblyButton" Content="{od:Localize ILSpy.OpenFromProcess.AddEntryAssembly}" MinWidth="120" Margin="0,0,6,0" />
+            <Button x:Name="AddSelectedButton" Click="OnAddSelected" Content="{od:Localize ILSpy.OpenFromProcess.AddSelected}" MinWidth="90" Margin="0,0,6,0" />
+            <Button x:Name="AddEntryAssemblyButton" Click="OnAddEntryAssembly" Content="{od:Localize ILSpy.OpenFromProcess.AddEntryAssembly}" MinWidth="120" Margin="0,0,6,0" />
             <Button x:Name="CancelButton" Content="{od:Localize Global.Cancel}" IsCancel="True" MinWidth="72" />
         </StackPanel>
     </Grid>

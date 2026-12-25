@@ -49,9 +49,13 @@ namespace ICSharpCode.ILSpy.Views
 			VisibilityHint.Text = Loc.OpenFromProcess_VisibilityHint;
 
 			viewModel.CloseRequested += paths => {
+				SelectedPaths = paths;
 				DialogResult = true;
 				Close();
 			};
+
+			EnableWith(viewModel.AddSelectedModulesCommand, AddSelectedButton);
+			EnableWith(viewModel.AddEntryAssemblyCommand, AddEntryAssemblyButton);
 
 			viewModel.PropertyChanged += (_, e) => {
 				if (e.PropertyName == nameof(viewModel.IsLoadingModules))
@@ -79,6 +83,21 @@ namespace ICSharpCode.ILSpy.Views
 		}
 
 		public string[] SelectedPaths { get; private set; }
+
+		/// <summary>The button runs its own handler, but only when the command could run.</summary>
+		static void EnableWith(System.Windows.Input.ICommand command, Button button)
+		{
+			button.IsEnabled = command.CanExecute(null);
+			command.CanExecuteChanged += (_, _) => button.IsEnabled = command.CanExecute(null);
+		}
+
+		void OnModulesSelected(object sender, SelectionChangedEventArgs e)
+		{
+			foreach (ProcessModuleRowViewModel module in e.RemovedItems)
+				viewModel.SelectedModules.Remove(module);
+			foreach (ProcessModuleRowViewModel module in e.AddedItems)
+				viewModel.SelectedModules.Add(module);
+		}
 
 		void OnAddSelected(object sender, RoutedEventArgs e)
 		{
