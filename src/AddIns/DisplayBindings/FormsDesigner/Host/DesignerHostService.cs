@@ -49,6 +49,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 	bool initialized;
 	static volatile bool portableGpuReadbackUnavailable;
 	static volatile bool portableGpuReadbackWarm;
+	static volatile bool portableMenuReadbackWarm;
 	static readonly bool traceSessionOpen = String.Equals(Environment.GetEnvironmentVariable("OPENDEVELOP_DESIGNER_TRACE"), "1", StringComparison.Ordinal);
 
 	public DesignerHostService(string expectedToken) => this.expectedToken = expectedToken;
@@ -4964,7 +4965,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 					TypeHereBounds = new DesignerRectangle { X = type.X, Y = type.Y, Width = type.Width, Height = type.Height },
 					Render = new DesignerRenderFrame {
 						Sequence = Interlocked.Increment(ref frameSequence), Width = places.Size.Width, Height = places.Size.Height, Dpi = 1,
-						PngBase64 = EncodeMenu(PortableDropDown.Paint(menu, places))
+						PngBase64 = EncodeMenu(menu, places)
 					}
 				});
 			}
@@ -5017,12 +5018,19 @@ sealed partial class DesignerHostService : IDesignerChildService
 
 	/// <summary>The picture of a menu, or nothing while pictures cannot be read back from the GPU (see <see cref="Render"/>).
 	/// The menu's items and its "Type Here" work without it.</summary>
-	string EncodeMenu(Bitmap bitmap)
+	static string EncodeMenu(ToolStripDropDown menu, PortableDropDown.Places places)
 	{
-		if (portableGpuReadbackUnavailable) {
-			bitmap.Dispose();
-			return "";
-		}
+		if (portableGpuReadbackUnavailable) return "";
+		var picture = ReadBack(PortableDropDown.Paint(menu, places), portableMenuReadbackWarm, () => portableMenuReadbackWarm = true);
+		return picture ?? "";
+	}
+
+	/// <summary>Reads a picture back from the GPU as PNG and disposes the bitmap. Null when that takes too long: until the late
+	/// picture is there, <see cref="portableGpuReadbackUnavailable"/> is set and nothing may be painted, because every bitmap
+	/// waits without a limit for the lock that the pending readback holds.</summary>
+	/// <param name="warm">A picture of this kind was read back before in this process.</param>
+	static string? ReadBack(Bitmap bitmap, bool warm, Action succeeded)
+	{
 		var encoding = Task.Run(() => {
 			using (bitmap) {
 				using var stream = new MemoryStream();
@@ -5030,7 +5038,25 @@ sealed partial class DesignerHostService : IDesignerChildService
 				return Convert.ToBase64String(stream.ToArray());
 			}
 		});
-		return encoding.Wait(TimeSpan.FromSeconds(2)) ? encoding.Result : "";
+		// The first readback of a process is slow, not blocked: it brings up the GPU device, and took 6-8 s
+		// on Windows arm64 (measured on the pumping thread and off it alike), against well under a second
+		// once warm. The first menu compiles pipelines that no form needs. A 2 s budget for that one turned a
+		// working renderer into the outline-only fallback for the rest of the session. Give it its own budget - a
+		// first form and a first menu together still inside the client's 30 s - and if a timed-out readback does
+		// finish, treat it as slow rather than broken so later frames use the GPU.
+		if (encoding.Wait(warm ? TimeSpan.FromSeconds(2) : TimeSpan.FromSeconds(12))) {
+			succeeded();
+			return encoding.Result;
+		}
+		portableGpuReadbackUnavailable = true;
+		_ = encoding.ContinueWith(task => {
+			if (task.Status == TaskStatus.RanToCompletion) {
+				succeeded();
+				portableGpuReadbackUnavailable = false;
+			}
+			_ = task.Exception;
+		}, TaskScheduler.Default);
+		return null;
 	}
 #endif
 
@@ -5185,6 +5211,9 @@ sealed partial class DesignerHostService : IDesignerChildService
 		// (DescribeWindowChrome), so the root selection rectangle and SurfaceLocation are client space.
 		if (root is Form)
 			renderSize = RootClientSize(root);
+#else
+		if (portableGpuReadbackUnavailable)
+			return FallbackFrame(root, renderSize);
 #endif
 		Trace("Render creating bitmap");
 		var bitmap = new Bitmap(Math.Max(1, renderSize.Width), Math.Max(1, renderSize.Height));
@@ -5242,41 +5271,12 @@ sealed partial class DesignerHostService : IDesignerChildService
 			PngBase64 = Convert.ToBase64String(stream.ToArray())
 		};
 #else
-		if (portableGpuReadbackUnavailable) {
-			bitmap.Dispose();
+		if (ReadBack(bitmap, portableGpuReadbackWarm, () => portableGpuReadbackWarm = true) is not { } picture)
 			return FallbackFrame(root, renderSize);
-		}
-		var encoding = Task.Run(() => {
-			try {
-				using var stream = new MemoryStream();
-				bitmap.Save(stream, ImageFormat.Png);
-				return Convert.ToBase64String(stream.ToArray());
-			} finally {
-				bitmap.Dispose();
-			}
-		});
-		// The first readback of a process is slow, not blocked: it brings up the GPU device, and took 6-8 s
-		// on Windows arm64 (measured on the pumping thread and off it alike), against well under a second
-		// once warm. A 2 s budget for that one turned a working renderer into the outline-only fallback for
-		// the rest of the session. Give it its own budget - still inside the client's 30 s open - and if a
-		// timed-out readback does finish, treat it as slow rather than broken so later frames use the GPU.
-		var budget = portableGpuReadbackWarm ? TimeSpan.FromSeconds(2) : TimeSpan.FromSeconds(12);
-		if (!encoding.Wait(budget)) {
-			portableGpuReadbackUnavailable = true;
-			_ = encoding.ContinueWith(task => {
-				if (task.Status == TaskStatus.RanToCompletion) {
-					portableGpuReadbackWarm = true;
-					portableGpuReadbackUnavailable = false;
-				}
-				_ = task.Exception;
-			}, TaskScheduler.Default);
-			return FallbackFrame(root, renderSize);
-		}
-		portableGpuReadbackWarm = true;
 		Trace("Render encoded PNG");
 		return new DesignerRenderFrame {
 			Sequence = Interlocked.Increment(ref frameSequence), Width = renderSize.Width, Height = renderSize.Height, Dpi = 1,
-			PngBase64 = encoding.GetAwaiter().GetResult()
+			PngBase64 = picture
 		};
 #endif
 	}

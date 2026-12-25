@@ -149,6 +149,11 @@ public sealed class ImageDrawingTests
 			"", timeout.Token);
 
 		var state = await client.SetSelectionAsync(1, ["recent"], timeout.Token);
+		// On a slow machine the first picture of a menu can come late.
+		while (state.Popups.Any(popup => String.IsNullOrEmpty(popup.Render.PngBase64))) {
+			await Task.Delay(500, timeout.Token);
+			state = await client.SetSelectionAsync(1, ["recent"], timeout.Token);
+		}
 		// The menu of File, and beside it the empty one of the selected item.
 		Assert.Equal(["file", "recent"], state.Popups.Select(popup => popup.OwnerElementId));
 		Assert.True(state.Popups[1].X >= state.Popups[0].X + state.Popups[0].Render.Width - 8);

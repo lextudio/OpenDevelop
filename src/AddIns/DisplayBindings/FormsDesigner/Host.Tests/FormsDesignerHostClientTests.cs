@@ -3058,8 +3058,18 @@ public sealed class FormsDesignerHostClientTests
 	{
 		var fixtureAssembly = CustomControlFixtureDll();
 		Assert.True(File.Exists(fixtureAssembly), fixtureAssembly);
-		// The copy-local output directory, as the IDE passes it (it carries System.Windows.Forms).
-		var references = Directory.EnumerateFiles(Path.GetDirectoryName(fixtureAssembly)!, "*.dll").ToArray();
+		// The copy-local output directory, as the IDE passes it, and the System.Windows.Forms the IDE passes beside it.
+		// The output carries that one itself, except with Microsoft's, which comes from the shared framework.
+		var output = Directory.EnumerateFiles(Path.GetDirectoryName(fixtureAssembly)!, "*.dll").ToArray();
+#if MICROSOFT_FORMS_DESIGNER_HOST
+		var runtime = Path.GetDirectoryName(typeof(object).Assembly.Location)!;
+		var winForms = Path.Combine(runtime, "..", "..", "Microsoft.WindowsDesktop.App", Path.GetFileName(runtime), "System.Windows.Forms.dll");
+		Assert.True(File.Exists(winForms), winForms);
+		var references = output.Append(winForms).ToArray();
+#else
+		var winForms = output.Single(path => Path.GetFileName(path) == "System.Windows.Forms.dll");
+		var references = output;
+#endif
 		var controls = ToolboxMetadataDiscovery.Discover(fixtureAssembly, references,
 			ToolboxMetadataDiscovery.WinFormsControlBase, ToolboxMetadataDiscovery.WinFormsUserControlBase);
 		var panel = Assert.Single(controls, control => control.Name == "GreetingPanel");
@@ -3079,7 +3089,6 @@ public sealed class FormsDesignerHostClientTests
 		// [ToolboxItem(false)] type, not a Form - and nothing twice for an unchanged assembly.
 		var finder = new WinFormsProjectControlFinder();
 		var copyLocal = references.Where(path => path != fixtureAssembly).ToArray();
-		Assert.Contains(copyLocal, path => Path.GetFileName(path) == "System.Windows.Forms.dll");
 		var found = finder.FindNew(fixtureAssembly, copyLocal, "");
 		Assert.True(Assert.Single(controls, control => control.Name == "InheritedHiddenPanel").IsHiddenFromToolbox);
 		Assert.False(Assert.Single(projectComponents, control => control.Name == "InheritedHiddenComponent").IsDesignTimeVisible);
@@ -3090,7 +3099,7 @@ public sealed class FormsDesignerHostClientTests
 		Assert.Empty(finder.FindNew(fixtureAssembly, copyLocal, ""));
 		// A library project copies no packages, so System.Windows.Forms then comes from the path the IDE passes.
 		Assert.Equal(found.Select(item => item.Control.Name), new WinFormsProjectControlFinder().FindNew(fixtureAssembly, Array.Empty<string>(),
-			copyLocal.Single(path => Path.GetFileName(path) == "System.Windows.Forms.dll")).Select(item => item.Control.Name));
+			winForms).Select(item => item.Control.Name));
 		Assert.True(WinFormsProjectControlFinder.IsFrameworkAssembly("/out/LibreWinForms.Platform.dll"));
 		Assert.True(WinFormsProjectControlFinder.IsFrameworkAssembly("/out/OpenAvalon.WinForms.dll"));
 		Assert.False(WinFormsProjectControlFinder.IsFrameworkAssembly(fixtureAssembly));

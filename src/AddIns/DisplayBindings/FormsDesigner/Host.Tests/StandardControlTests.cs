@@ -36,6 +36,11 @@ public sealed class StandardControlTests
 			}
 		}, timeout.Token);
 		Assert.True(state.Accepted, state.Error);
+		// On a slow machine the first picture can come late; until then the form is shown as an outline, with a warning.
+		while (state.Diagnostics.Any(diagnostic => diagnostic.Message.StartsWith("GPU frame readback is unavailable", StringComparison.Ordinal))) {
+			await Task.Delay(500, timeout.Token);
+			state = await client.SetSelectionAsync(1, ["item1"], timeout.Token);
+		}
 		Assert.Empty(state.Diagnostics);
 		Assert.Contains(state.Components, component => component.Name == "item1");
 		Assert.NotNull(state.Render);
