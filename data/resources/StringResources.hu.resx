@@ -12674,4 +12674,7 @@ Minden fordítás ellenőrizendő jelölést kap.</value>
   <data name="ICSharpCode.WpfDesign.AddIn.Options.SampleDataForNewLists" xml:space="preserve">
     <value>Mintaadatok megjelenítése az új listákban</value>
   </data>
+  <data name="ILSpy.Analyze" xml:space="preserve">
+    <value>Elemzés</value>
+  </data>
 </root>

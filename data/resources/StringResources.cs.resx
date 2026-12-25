@@ -12661,4 +12661,7 @@ Každý překlad bude označen k ověření.</value>
   <data name="ICSharpCode.WpfDesign.AddIn.Options.SampleDataForNewLists" xml:space="preserve">
     <value>Zobrazovat ukázková data v nových seznamech</value>
   </data>
+  <data name="ILSpy.Analyze" xml:space="preserve">
+    <value>Analyzovat</value>
+  </data>
 </root>

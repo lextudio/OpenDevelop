@@ -12675,4 +12675,7 @@ Acordă încredere folderului doar dacă știi de unde provine.</value>
   <data name="ICSharpCode.WpfDesign.AddIn.Options.SampleDataForNewLists" xml:space="preserve">
     <value>Afișează date exemplu în listele noi</value>
   </data>
+  <data name="ILSpy.Analyze" xml:space="preserve">
+    <value>Analizează</value>
+  </data>
 </root>

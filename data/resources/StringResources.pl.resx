@@ -12675,4 +12675,7 @@ Każde tłumaczenie zostanie oznaczone do sprawdzenia.</value>
   <data name="ICSharpCode.WpfDesign.AddIn.Options.SampleDataForNewLists" xml:space="preserve">
     <value>Pokazuj przykładowe dane na nowych listach</value>
   </data>
+  <data name="ILSpy.Analyze" xml:space="preserve">
+    <value>Analizuj</value>
+  </data>
 </root>

@@ -13023,4 +13023,7 @@ Trust the folder only if you know where it came from.</value>
   <data name="AssemblyProjects.Packages" xml:space="preserve">
     <value>NuGet packages</value>
   </data>
+  <data name="ILSpy.Analyze" xml:space="preserve">
+    <value>Analyze</value>
+  </data>
 </root>

@@ -12635,4 +12635,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="ICSharpCode.WpfDesign.AddIn.Options.SampleDataForNewLists" xml:space="preserve">
     <value>在新清單中顯示範例資料</value>
   </data>
+  <data name="ILSpy.Analyze" xml:space="preserve">
+    <value>分析</value>
+  </data>
 </root>

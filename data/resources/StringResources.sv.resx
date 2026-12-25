@@ -12671,4 +12671,7 @@ Varje översättning markeras med att den behöver granskas.</value>
   <data name="ICSharpCode.WpfDesign.AddIn.Options.SampleDataForNewLists" xml:space="preserve">
     <value>Visa exempeldata i nya listor</value>
   </data>
+  <data name="ILSpy.Analyze" xml:space="preserve">
+    <value>Analysera</value>
+  </data>
 </root>

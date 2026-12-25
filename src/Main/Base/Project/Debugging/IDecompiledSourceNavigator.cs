@@ -4,6 +4,9 @@ using System.Threading.Tasks;
 
 namespace ICSharpCode.SharpDevelop.Debugging
 {
+	/// <summary>A type or member as a decompiler knows it: an assembly with code and a metadata token in it.</summary>
+	public sealed record DecompiledSymbol(string AssemblyFile, int MetadataToken);
+
 	/// <summary>
 	/// Shows the decompiled code of a stack frame that has no source file. Implemented by the
 	/// decompiler AddIn (registered at <see cref="AddInTreePath"/>) so the debugger AddIn does not
@@ -29,5 +32,13 @@ namespace ICSharpCode.SharpDevelop.Debugging
 		/// <param name="documentationId">The symbol as documentation files name it, such as M:System.Console.WriteLine(System.String).</param>
 		/// <returns>False when the symbol could not be shown.</returns>
 		Task<bool> NavigateToSymbolAsync(string assemblyFile, string documentationId, CancellationToken cancellationToken) => Task.FromResult(false);
+
+		/// <summary>The type or member declared at a place of a decompiled file, or the one around it. Null when the file is not one of an open assembly.</summary>
+		Task<DecompiledSymbol> FindSymbolAsync(string fileName, int line, int column, CancellationToken cancellationToken) => Task.FromResult<DecompiledSymbol>(null);
+
+		/// <summary>The code of a type or member, which is often in another assembly than the referenced one. Null when it is nowhere to be found.</summary>
+		/// <param name="assemblyFile">As for <see cref="NavigateToSymbolAsync"/>.</param>
+		/// <param name="documentationId">As for <see cref="NavigateToSymbolAsync"/>.</param>
+		Task<DecompiledSymbol> FindSymbolAsync(string assemblyFile, string documentationId, CancellationToken cancellationToken) => Task.FromResult<DecompiledSymbol>(null);
 	}
 }

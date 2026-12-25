@@ -12669,4 +12669,7 @@ Her çeviri doğrulanacak olarak işaretlenir.</value>
   <data name="ICSharpCode.WpfDesign.AddIn.Options.SampleDataForNewLists" xml:space="preserve">
     <value>Yeni listelerde örnek verileri göster</value>
   </data>
+  <data name="ILSpy.Analyze" xml:space="preserve">
+    <value>Çözümle</value>
+  </data>
 </root>
