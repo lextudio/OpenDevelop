@@ -11457,6 +11457,9 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   <data name="Designer.Menu.Fixed" xml:space="preserve">
     <value>Фиксированный</value>
   </data>
+  <data name="Designer.Menu.GotoDefinition" xml:space="preserve">
+    <value>Перейти к определению</value>
+  </data>
   <data name="Designer.Menu.GridColumn" xml:space="preserve">
     <value>Столбец сетки</value>
   </data>
@@ -11525,6 +11528,9 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   </data>
   <data name="Designer.Menu.Wrap" xml:space="preserve">
     <value>Поместить в</value>
+  </data>
+  <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
+    <value>Определение ресурса {0} не найдено.</value>
   </data>
   <data name="Designer.Properties.ConvertToResource" xml:space="preserve">
     <value>Преобразовать в новый ресурс...</value>

@@ -317,6 +317,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 					surfaceControl.RenamedInCode += OnRenamedInCode;
 					surfaceControl.UndoRedoRequested += OnUndoRedoRequested;
 					surfaceControl.ImageSourceCandidates = ProjectImageSources;
+					surfaceControl.ResourceNavigation = FindResourceNavigation;
 					InitWpfToolbox();
 				}
 
@@ -615,19 +616,90 @@ namespace ICSharpCode.WpfDesign.AddIn
 				// Prefer the protocol path: x:Name is unique only inside a XAML namescope, while
 				// the path is document-wide. Object-property syntax can add a path the simple XML
 				// walk does not represent, so a named element is the intentional fallback there.
-				XElement? element = FindElementAtPath(root, node.Path);
-				if (element == null || !string.Equals(element.Name.LocalName, node.Type, StringComparison.Ordinal)
-					|| node.Name != null && !element.Attributes().Any(attribute => attribute.Name.LocalName == "Name" && attribute.Value == node.Name))
-					element = !string.IsNullOrEmpty(node.Name)
-						? root.DescendantsAndSelf().FirstOrDefault(candidate => candidate.Attributes().Any(attribute => attribute.Name.LocalName == "Name" && attribute.Value == node.Name))
-						: null;
-				if (element == null || !string.Equals(element.Name.LocalName, node.Type, StringComparison.Ordinal))
+				var element = FindSourceElement(root, node);
+				if (element == null)
 					return null;
 				var info = (IXmlLineInfo)element;
 				return info.HasLineInfo() ? (info.LineNumber, info.LinePosition) : null;
 			} catch (XmlException) {
 				return null;
 			}
+		}
+
+		static XElement? FindSourceElement(XElement root, DesignerElementNode node)
+		{
+			XElement? element = FindElementAtPath(root, node.Path);
+			if (element == null || !string.Equals(element.Name.LocalName, node.Type, StringComparison.Ordinal)
+				|| node.Name != null && !element.Attributes().Any(attribute => attribute.Name.LocalName == "Name" && attribute.Value == node.Name))
+				element = !string.IsNullOrEmpty(node.Name)
+					? root.DescendantsAndSelf().FirstOrDefault(candidate => candidate.Attributes().Any(attribute => attribute.Name.LocalName == "Name" && attribute.Value == node.Name))
+					: null;
+			return element != null && string.Equals(element.Name.LocalName, node.Type, StringComparison.Ordinal) ? element : null;
+		}
+
+		/// <summary>For a property whose attribute refers to a resource (<c>{StaticResource Accent}</c>): what goes to its definition, as Go To
+		/// Definition on that name in the source does, so it finds App.xaml and merged dictionaries too. Null for any other property.</summary>
+		Action? FindResourceNavigation(DesignerElementNode node, string propertyName)
+		{
+			// The source editor behind the designer does not have the last edits yet.
+			if (missingTextError != null || lastKnownGoodXaml is not { } text)
+				return null;
+			try {
+				var root = XDocument.Parse(text, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo).Root;
+				var attribute = root == null ? null : FindSourceElement(root, node)?.Attributes().FirstOrDefault(candidate => candidate.Name.LocalName == propertyName);
+				// The whole value: a converter inside a binding is not the value of the property.
+				if (attribute is not IXmlLineInfo info || !info.HasLineInfo() || resourceReference.Match(attribute.Value).Value is not { Length: > 0 } reference || reference != attribute.Value.Trim())
+					return null;
+				var start = new ICSharpCode.AvalonEdit.Document.TextDocument(text).GetOffset(info.LineNumber, info.LinePosition);
+				var inSource = resourceReference.Match(text, start);
+				if (!inSource.Success)
+					return null;
+				var key = inSource.Groups["key"];
+				return () => GoToResource(text, key.Index + 1, key.Value);
+			} catch (XmlException) {
+				return null;
+			}
+		}
+
+		static readonly System.Text.RegularExpressions.Regex resourceReference = new(@"\{\s*(?:StaticResource|DynamicResource)\s+(?:ResourceKey\s*=\s*)?(?<key>[^{}\s,=]+)\s*\}",
+			System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+		async void GoToResource(string text, int offset, string key)
+		{
+			try {
+				if (await ICSharpCode.SharpDevelop.Editor.Commands.GoToDefinition.GoAsync(PrimaryFile.FileName, text, offset))
+					return;
+				// Just after a project was opened the language server does not know the project's other files yet, for many seconds.
+				if (FindSharedResource(key) is { } place)
+					SD.FileService.PreviewFilePosition(place.File, place.Line, place.Column);
+				else
+					SD.MessageService.ShowMessage(string.Format(DesignerText.Get("Designer.GoToDefinition.NotFound", "The definition of the resource {0} was not found."), key));
+			} catch (Exception exception) {
+				AddInLog.Log.Error(exception.Message, exception);
+				SD.MessageService.ShowError(exception.Message);
+			}
+		}
+
+		/// <summary>The place of a key that exactly one of the project's shared dictionaries defines: App.xaml and the files whose root is a
+		/// ResourceDictionary. The resources of another page are out of reach for this one.</summary>
+		(FileName File, int Line, int Column)? FindSharedResource(string key)
+		{
+			XName keyName = XName.Get("Key", "http://schemas.microsoft.com/winfx/2006/xaml");
+			var places = new List<(FileName, int, int)>();
+			var files = SD.ProjectService.FindProjectContainingFile(PrimaryFile.FileName)?.Items.OfType<FileProjectItem>().Select(item => item.FileName)
+				.Where(file => file != PrimaryFile.FileName && file.HasExtension(".xaml")).Distinct() ?? Enumerable.Empty<FileName>();
+			foreach (var file in files) {
+				try {
+					var root = XDocument.Parse(SD.FileService.GetFileContent(file).Text, LoadOptions.SetLineInfo).Root;
+					if (root?.Name.LocalName is not ("Application" or "ResourceDictionary"))
+						continue;
+					places.AddRange(root.Descendants().Select(element => element.Attribute(keyName)).Where(attribute => attribute?.Value == key)
+						.Select(attribute => (file, ((IXmlLineInfo)attribute!).LineNumber, ((IXmlLineInfo)attribute).LinePosition)));
+				} catch (Exception exception) when (exception is XmlException or IOException or UnauthorizedAccessException) {
+					AddInLog.Log.Debug("WPF designer: " + file + " was not searched for a resource: " + exception.Message);
+				}
+			}
+			return places.Count == 1 ? places[0] : null;
 		}
 
 		static XElement? FindElementAtPath(XElement root, string path)

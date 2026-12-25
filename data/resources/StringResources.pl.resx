@@ -11462,6 +11462,9 @@ Naciśnij Esc, aby anulować tę operację.</value>
   <data name="Designer.Menu.Fixed" xml:space="preserve">
     <value>Stały</value>
   </data>
+  <data name="Designer.Menu.GotoDefinition" xml:space="preserve">
+    <value>Przejdź do definicji</value>
+  </data>
   <data name="Designer.Menu.GridColumn" xml:space="preserve">
     <value>Kolumna siatki</value>
   </data>
@@ -11530,6 +11533,9 @@ Naciśnij Esc, aby anulować tę operację.</value>
   </data>
   <data name="Designer.Menu.Wrap" xml:space="preserve">
     <value>Umieść w</value>
+  </data>
+  <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
+    <value>Nie znaleziono definicji zasobu {0}.</value>
   </data>
   <data name="Designer.Properties.ConvertToResource" xml:space="preserve">
     <value>Konwertuj na nowy zasób...</value>

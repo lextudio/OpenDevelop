@@ -11461,6 +11461,9 @@ Az Esc megnyomásával megszakítja a műveletet.</value>
   <data name="Designer.Menu.Fixed" xml:space="preserve">
     <value>Rögzített</value>
   </data>
+  <data name="Designer.Menu.GotoDefinition" xml:space="preserve">
+    <value>Ugrás a definícióhoz</value>
+  </data>
   <data name="Designer.Menu.GridColumn" xml:space="preserve">
     <value>Rácsoszlop</value>
   </data>
@@ -11529,6 +11532,9 @@ Az Esc megnyomásával megszakítja a műveletet.</value>
   </data>
   <data name="Designer.Menu.Wrap" xml:space="preserve">
     <value>Tárolóba foglalás</value>
+  </data>
+  <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
+    <value>A(z) {0} erőforrás definíciója nem található.</value>
   </data>
   <data name="Designer.Properties.ConvertToResource" xml:space="preserve">
     <value>Átalakítás új erőforrássá...</value>

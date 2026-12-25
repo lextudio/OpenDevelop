@@ -11462,6 +11462,9 @@ Peruuta toiminto painamalla Esc.</value>
   <data name="Designer.Menu.Fixed" xml:space="preserve">
     <value>Kiinteä</value>
   </data>
+  <data name="Designer.Menu.GotoDefinition" xml:space="preserve">
+    <value>Siirry määritelmään</value>
+  </data>
   <data name="Designer.Menu.GridColumn" xml:space="preserve">
     <value>Ruudukon sarake</value>
   </data>
@@ -11530,6 +11533,9 @@ Peruuta toiminto painamalla Esc.</value>
   </data>
   <data name="Designer.Menu.Wrap" xml:space="preserve">
     <value>Ympäröi</value>
+  </data>
+  <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
+    <value>Resurssin {0} määritelmää ei löytynyt.</value>
   </data>
   <data name="Designer.Properties.ConvertToResource" xml:space="preserve">
     <value>Muunna uudeksi resurssiksi...</value>

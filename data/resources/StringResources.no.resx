@@ -11456,6 +11456,9 @@ Trykk Esc for å avbryte denne operasjonen.</value>
   <data name="Designer.Menu.Fixed" xml:space="preserve">
     <value>Fast</value>
   </data>
+  <data name="Designer.Menu.GotoDefinition" xml:space="preserve">
+    <value>Gå til definisjon</value>
+  </data>
   <data name="Designer.Menu.GridColumn" xml:space="preserve">
     <value>Rutenettkolonne</value>
   </data>
@@ -11524,6 +11527,9 @@ Trykk Esc for å avbryte denne operasjonen.</value>
   </data>
   <data name="Designer.Menu.Wrap" xml:space="preserve">
     <value>Omslutt med</value>
+  </data>
+  <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
+    <value>Fant ikke definisjonen av ressursen {0}.</value>
   </data>
   <data name="Designer.Properties.ConvertToResource" xml:space="preserve">
     <value>Konverter til ny ressurs...</value>

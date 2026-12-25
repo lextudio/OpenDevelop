@@ -11470,6 +11470,9 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="Designer.Menu.Fixed" xml:space="preserve">
     <value>Fissa</value>
   </data>
+  <data name="Designer.Menu.GotoDefinition" xml:space="preserve">
+    <value>Vai alla definizione</value>
+  </data>
   <data name="Designer.Menu.GridColumn" xml:space="preserve">
     <value>Colonna della griglia</value>
   </data>
@@ -11538,6 +11541,9 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   </data>
   <data name="Designer.Menu.Wrap" xml:space="preserve">
     <value>Racchiudi in</value>
+  </data>
+  <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
+    <value>La definizione della risorsa {0} non è stata trovata.</value>
   </data>
   <data name="Designer.Properties.ConvertToResource" xml:space="preserve">
     <value>Converti in nuova risorsa...</value>

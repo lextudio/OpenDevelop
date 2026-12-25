@@ -11248,6 +11248,9 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="Designer.Menu.Fixed" xml:space="preserve">
     <value>固定</value>
   </data>
+  <data name="Designer.Menu.GotoDefinition" xml:space="preserve">
+    <value>移至定義</value>
+  </data>
   <data name="Designer.Menu.GridColumn" xml:space="preserve">
     <value>Grid 欄</value>
   </data>
@@ -11316,6 +11319,9 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   </data>
   <data name="Designer.Menu.Wrap" xml:space="preserve">
     <value>放入容器</value>
+  </data>
+  <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
+    <value>找不到資源 {0} 的定義。</value>
   </data>
   <data name="Designer.Properties.ConvertToResource" xml:space="preserve">
     <value>轉換為新資源...</value>

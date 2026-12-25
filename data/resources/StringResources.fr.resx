@@ -11447,6 +11447,9 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
   <data name="Designer.Menu.Fixed" xml:space="preserve">
     <value>Fixe</value>
   </data>
+  <data name="Designer.Menu.GotoDefinition" xml:space="preserve">
+    <value>Aller à la définition</value>
+  </data>
   <data name="Designer.Menu.GridColumn" xml:space="preserve">
     <value>Colonne de la grille</value>
   </data>
@@ -11515,6 +11518,9 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
   </data>
   <data name="Designer.Menu.Wrap" xml:space="preserve">
     <value>Placer dans</value>
+  </data>
+  <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
+    <value>La définition de la ressource {0} est introuvable.</value>
   </data>
   <data name="Designer.Properties.ConvertToResource" xml:space="preserve">
     <value>Convertir en nouvelle ressource...</value>

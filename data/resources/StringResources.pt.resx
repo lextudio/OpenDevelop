@@ -11457,6 +11457,9 @@ Prima Esc para cancelar esta operação.</value>
   <data name="Designer.Menu.Fixed" xml:space="preserve">
     <value>Fixo</value>
   </data>
+  <data name="Designer.Menu.GotoDefinition" xml:space="preserve">
+    <value>Ir para a definição</value>
+  </data>
   <data name="Designer.Menu.GridColumn" xml:space="preserve">
     <value>Coluna da grelha</value>
   </data>
@@ -11525,6 +11528,9 @@ Prima Esc para cancelar esta operação.</value>
   </data>
   <data name="Designer.Menu.Wrap" xml:space="preserve">
     <value>Envolver em</value>
+  </data>
+  <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
+    <value>A definição do recurso {0} não foi encontrada.</value>
   </data>
   <data name="Designer.Properties.ConvertToResource" xml:space="preserve">
     <value>Converter em novo recurso...</value>

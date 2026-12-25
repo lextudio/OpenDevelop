@@ -11460,6 +11460,9 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="Designer.Menu.Fixed" xml:space="preserve">
     <value>고정</value>
   </data>
+  <data name="Designer.Menu.GotoDefinition" xml:space="preserve">
+    <value>정의로 이동</value>
+  </data>
   <data name="Designer.Menu.GridColumn" xml:space="preserve">
     <value>그리드 열</value>
   </data>
@@ -11528,6 +11531,9 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   </data>
   <data name="Designer.Menu.Wrap" xml:space="preserve">
     <value>컨테이너로 감싸기</value>
+  </data>
+  <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
+    <value>리소스 {0}의 정의를 찾을 수 없습니다.</value>
   </data>
   <data name="Designer.Properties.ConvertToResource" xml:space="preserve">
     <value>새 리소스로 변환...</value>

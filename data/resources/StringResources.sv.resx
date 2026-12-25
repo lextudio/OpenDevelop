@@ -11464,6 +11464,9 @@ Tryck på Esc för att avbryta åtgärden.</value>
   <data name="Designer.Menu.Fixed" xml:space="preserve">
     <value>Fast</value>
   </data>
+  <data name="Designer.Menu.GotoDefinition" xml:space="preserve">
+    <value>Gå till definition</value>
+  </data>
   <data name="Designer.Menu.GridColumn" xml:space="preserve">
     <value>Rutnätskolumn</value>
   </data>
@@ -11532,6 +11535,9 @@ Tryck på Esc för att avbryta åtgärden.</value>
   </data>
   <data name="Designer.Menu.Wrap" xml:space="preserve">
     <value>Omslut med</value>
+  </data>
+  <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
+    <value>Definitionen av resursen {0} hittades inte.</value>
   </data>
   <data name="Designer.Properties.ConvertToResource" xml:space="preserve">
     <value>Konvertera till ny resurs...</value>

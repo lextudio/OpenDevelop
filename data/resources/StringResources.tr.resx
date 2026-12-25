@@ -11462,6 +11462,9 @@ Bu işlemi iptal etmek için Esc'ye basın.</value>
   <data name="Designer.Menu.Fixed" xml:space="preserve">
     <value>Sabit</value>
   </data>
+  <data name="Designer.Menu.GotoDefinition" xml:space="preserve">
+    <value>Tanıma Git</value>
+  </data>
   <data name="Designer.Menu.GridColumn" xml:space="preserve">
     <value>Kılavuz Sütunu</value>
   </data>
@@ -11530,6 +11533,9 @@ Bu işlemi iptal etmek için Esc'ye basın.</value>
   </data>
   <data name="Designer.Menu.Wrap" xml:space="preserve">
     <value>Kapsayıcıya Al</value>
+  </data>
+  <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
+    <value>{0} kaynağının tanımı bulunamadı.</value>
   </data>
   <data name="Designer.Properties.ConvertToResource" xml:space="preserve">
     <value>Yeni Kaynağa Dönüştür...</value>

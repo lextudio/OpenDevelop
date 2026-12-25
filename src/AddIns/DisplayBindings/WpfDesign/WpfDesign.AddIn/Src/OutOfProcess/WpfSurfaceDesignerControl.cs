@@ -265,9 +265,11 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 				("-", "") })
 				.Concat(DesignerStandardCommands.WrapMenu("Canvas", "Grid", "Viewbox"))
 				.Concat(new[] {
+				("Edit Style/Go to Definition", "go-to-style"),
 				("Edit Style/Create Empty", "create-empty-style"),
 				("Edit Style/Create Based On Current", "create-based-on-style"),
 				("Edit Style/Edit a Copy (Project Theme)", "copy-theme-style"),
+				("Edit Template/Go to Definition", "go-to-template"),
 				("Edit Template/Edit a Copy", "copy-template"),
 				("Edit Template/Create Empty", "create-empty-template"),
 				("-", "") })
@@ -291,6 +293,8 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 				_ when command.StartsWith("wrap-", StringComparison.Ordinal) => controller.SelectedNames.Count > 0 && !controller.SelectedNames.Contains(RootElementId),
 				// Unwrap acts on exactly one element: that single selection must be a non-root Grid/Canvas.
 				"create-empty-style" or "create-based-on-style" or "copy-theme-style" or "create-empty-template" or "copy-template" => controller.SelectedNames.Count == 1 && controller.SelectedNames[0] != RootElementId,
+				"go-to-style" => NavigationOfSelection("Style") != null,
+				"go-to-template" => NavigationOfSelection("Template") != null,
 				"unwrap" => controller.SelectedNames.Count == 1 && NodeById(controller.SelectedNames[0]) is { Type: "Grid" or "Canvas" } node && node.Id != RootElementId,
 				_ when ParseQuickPropertyCommand(command) is { } quick => CanSetQuickProperty(quick.Property, quick.Value),
 				_ when ParseGridUnitCommand(command) is { } unitCommand => GridTrackAtContextPoint(unitCommand.IsRow) is { } track && track.Unit != unitCommand.Unit,
@@ -362,6 +366,8 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 					CommitWrap(command.Command.Substring("wrap-".Length));
 				else if (command.Command == "unwrap")
 					CommitUnwrap();
+				else if (command.Command is "go-to-style" or "go-to-template")
+					NavigationOfSelection(command.Command == "go-to-style" ? "Style" : "Template")?.Invoke();
 				else if (command.Command == "create-empty-style")
 					CommitCreateEmpty(client.CreateEmptyStyleAsync);
 				else if (command.Command == "create-based-on-style")
@@ -1952,16 +1958,22 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		/// this surface's queue, rather than a per-adapter queue, so a refresh cannot reorder them.</summary>
 		public WpfSurfaceElementPropertyAdapter? SelectedPropertyAdapter =>
 			SelectedNode is { } node
-				? new WpfSurfaceElementPropertyAdapter(client, node, PropertyEditQueueOf(node), OnEventHandlerBound) { ValueEdits = ValueEditsOf(node), ImageSourceCandidates = ImageSourceCandidates, DesignFrameProvider = () => CurrentFrame, RenameElement = RenameOf(node) }
+				? new WpfSurfaceElementPropertyAdapter(client, node, PropertyEditQueueOf(node), OnEventHandlerBound) { ValueEdits = ValueEditsOf(node), ImageSourceCandidates = ImageSourceCandidates, ResourceNavigation = ResourceNavigation, DesignFrameProvider = () => CurrentFrame, RenameElement = RenameOf(node) }
 				: null;
 
 		/// <summary>The project images, relative to the designed file, for ImageSource rows.</summary>
 		public Func<IReadOnlyList<string>>? ImageSourceCandidates { get; set; }
 
+		/// <summary>Goes from a property of an element to the resource it refers to.</summary>
+		internal Func<DesignerElementNode, string, Action?>? ResourceNavigation { get; set; }
+
+		Action? NavigationOfSelection(string propertyName)
+			=> controller.SelectedNames.Count == 1 && NodeById(controller.SelectedNames[0]) is { } node ? ResourceNavigation?.Invoke(node, propertyName) : null;
+
 		public object[] SelectedPropertyAdapters => state?.Tree == null ? Array.Empty<object>() : SelectedElementIds
 			.Select(NodeById)
 			.Where(node => node != null)
-			.Select(node => (object)new WpfSurfaceElementPropertyAdapter(client, node!, PropertyEditQueueOf(node!), OnEventHandlerBound) { ValueEdits = ValueEditsOf(node!), ImageSourceCandidates = ImageSourceCandidates, DesignFrameProvider = () => CurrentFrame, RenameElement = RenameOf(node!) })
+			.Select(node => (object)new WpfSurfaceElementPropertyAdapter(client, node!, PropertyEditQueueOf(node!), OnEventHandlerBound) { ValueEdits = ValueEditsOf(node!), ImageSourceCandidates = ImageSourceCandidates, ResourceNavigation = ResourceNavigation, DesignFrameProvider = () => CurrentFrame, RenameElement = RenameOf(node!) })
 			.ToArray();
 
 		Func<Func<long, Task<DesignerSessionState>>, Task<WpfPropertyEditOutcome>> PropertyEditQueueOf(DesignerElementNode node)

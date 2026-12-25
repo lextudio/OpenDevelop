@@ -89,7 +89,7 @@ public abstract class WpfCellTestsBase(OpenDevelopAppFixture fixture) : IAsyncLi
                 }, TimeSpan.FromSeconds(30));
             Assert.True(await SavedAsync(saved => saved.Contains("Background=\"{StaticResource Accent}\"")), text);
             Assert.Contains("<SolidColorBrush x:Key=\"Accent\" Color=\"Red\" />", text, StringComparison.Ordinal);
-            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (await MenuAsync("Background")).Length == 0, TimeSpan.FromSeconds(10)));
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (await MenuAsync("Background")) is ["Go to Definition"], TimeSpan.FromSeconds(10)));
 
             Assert.True((await app.InvokeAsync("od.wpf-designer.undo")).GetProperty("success").GetBoolean());
             Assert.True(await SavedAsync(saved => saved.Contains("Background=\"Red\"") && !saved.Contains("Accent")), text);
@@ -170,6 +170,63 @@ public abstract class WpfCellTestsBase(OpenDevelopAppFixture fixture) : IAsyncLi
         }
     }
 
+    /// <summary>The menus of a Properties pad row and of the canvas go to the resource that a property uses, in the page and in App.xaml.</summary>
+    protected async Task GoFromAPropertyToItsResource()
+    {
+        const string entry = "Go to Definition";
+        var folder = Path.GetDirectoryName(SampleSolutionPath)!;
+        var xamlPath = Path.Combine(folder, "MainWindow.xaml");
+        var appPath = Path.Combine(folder, "App.xaml");
+        var original = await File.ReadAllTextAsync(xamlPath);
+        var originalApp = await File.ReadAllBytesAsync(appPath);
+        try {
+            await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(appPath, """
+                <Application x:Class="sample.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" StartupUri="MainWindow.xaml">
+                  <Application.Resources>
+                    <Style x:Key="SharedStyle" TargetType="Button" />
+                  </Application.Resources>
+                </Application>
+                """);
+            await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, """
+                <Window x:Class="sample.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                  <Window.Resources>
+                    <SolidColorBrush x:Key="Accent" Color="Red" />
+                  </Window.Resources>
+                  <StackPanel><Button x:Name="save" Style="{StaticResource SharedStyle}" Background="{StaticResource Accent}" /></StackPanel>
+                </Window>
+                """);
+            Assert.True((await app.ReopenSolutionAsync(SampleSolutionPath)).GetProperty("success").GetBoolean());
+
+            async Task GoAsync(string property, string file, string line)
+            {
+                await app.InvokeAsync("od.open-file", xamlPath);
+                await app.InvokeAsync("od.wpf-designer.activate-design");
+                JsonElement state = default;
+                Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                    state = await app.InvokeAsync("od.wpf-designer.status");
+                    return state.GetProperty("active").GetBoolean() && state.GetProperty("designerLoaded").GetBoolean();
+                }, TimeSpan.FromSeconds(90)), state.ToString());
+                await app.InvokeAsync("od.show-pad", "ICSharpCode.SharpDevelop.Gui.PropertyPad");
+                Assert.True((await app.InvokeAsync("od.wpf-designer.select", "save")).GetProperty("success").GetBoolean());
+                // The style through the menu of the canvas, the other one through the row in the Properties pad.
+                state = property == "Style"
+                    ? await app.InvokeAsync("od.wpf-designer.context-command", "go-to-style")
+                    : await app.InvokeAsync("od.property-pad.row-menu", property, entry);
+                Assert.True(state.GetProperty("success").GetBoolean(), property + ": " + state);
+                Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                    state = await app.InvokeAsync("od.editor.caret");
+                    return Path.GetFileName(state.GetProperty("file").GetString()) == file && state.GetProperty("text").GetString()!.Contains(line, StringComparison.Ordinal);
+                }, TimeSpan.FromSeconds(60)), property + ": " + state);
+            }
+            await GoAsync("Background", "MainWindow.xaml", "x:Key=\"Accent\"");
+            await GoAsync("Style", "App.xaml", "x:Key=\"SharedStyle\"");
+            await app.InvokeAsync("od.close-all-document-views");
+        } finally {
+            await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, original);
+            await File.WriteAllBytesAsync(appPath, originalApp);
+        }
+    }
+
     /// <summary>The designer's menu copies the template that a button has from the theme into the page, and one undo takes it back.</summary>
     protected async Task CopyTheTemplateOfAButtonThroughTheMenu()
     {
@@ -237,6 +294,9 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
 
 	[Fact]
 	public Task PropertiesPad_ChoosesTheFontInTheTextCategory() => ChooseTheFontInTheTextCategory();
+
+	[Fact]
+	public Task Menus_GoToTheResourceOfAProperty() => GoFromAPropertyToItsResource();
 
 	[Fact]
 	public Task ContextMenu_CopiesTheTemplateOfAButton() => CopyTheTemplateOfAButtonThroughTheMenu();

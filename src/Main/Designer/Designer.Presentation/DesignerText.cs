@@ -13,7 +13,7 @@ public static class DesignerText
 	/// names of controls and of the Grid's units Auto and Star are not among them, nor is what a design host adds itself.</summary>
 	public static readonly IReadOnlyCollection<string> MenuWords = new HashSet<string>(StringComparer.Ordinal) {
 		"Align", "Bottom", "Bring Forward", "Bring to Front", "Center", "Copy", "Create Based On Current", "Create Empty", "Cut", "Delete",
-		"Dock", "Duplicate", "Edit a Copy", "Edit a Copy (Project Theme)", "Edit Style", "Edit Template", "Fixed", "Grid Column", "Grid Row",
+		"Dock", "Duplicate", "Edit a Copy", "Edit a Copy (Project Theme)", "Edit Style", "Edit Template", "Fixed", "Go to Definition", "Grid Column", "Grid Row",
 		"Horizontal", "Horizontal Alignment", "Left", "Middle", "Move Earlier", "Move First", "Move Last", "Move Later", "Order",
 		"Orientation", "Paste", "Paste Here", "Right", "Send Backward", "Send to Back", "Stretch", "Top", "Unwrap", "Vertical",
 		"Vertical Alignment", "Wrap"

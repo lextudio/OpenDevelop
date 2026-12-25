@@ -11448,6 +11448,9 @@ Esc tuto operaci zrušíte.</value>
   <data name="Designer.Menu.Fixed" xml:space="preserve">
     <value>Pevná</value>
   </data>
+  <data name="Designer.Menu.GotoDefinition" xml:space="preserve">
+    <value>Přejít k definici</value>
+  </data>
   <data name="Designer.Menu.GridColumn" xml:space="preserve">
     <value>Sloupec mřížky</value>
   </data>
@@ -11516,6 +11519,9 @@ Esc tuto operaci zrušíte.</value>
   </data>
   <data name="Designer.Menu.Wrap" xml:space="preserve">
     <value>Zabalit do</value>
+  </data>
+  <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
+    <value>Definice prostředku {0} nebyla nalezena.</value>
   </data>
   <data name="Designer.Properties.ConvertToResource" xml:space="preserve">
     <value>Převést na nový prostředek...</value>

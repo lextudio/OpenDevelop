@@ -208,9 +208,14 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		internal static string ConvertToResourceText => DesignerText.Get("Designer.Properties.ConvertToResource", "Convert to New Resource...");
 
 		System.Collections.Generic.IReadOnlyList<PropertyRowCommand> IPropertyRowCommands.GetPropertyCommands(string propertyName)
-			=> CanBecomeResource(FindProperty(propertyName))
+			=> ResourceNavigation?.Invoke(node, propertyName) is { } navigate
+				? new[] { new PropertyRowCommand(DesignerText.Menu("Go to Definition"), navigate) }
+				: CanBecomeResource(FindProperty(propertyName))
 				? new[] { new PropertyRowCommand(ConvertToResourceText, () => ConvertToResource(propertyName)) }
 				: Array.Empty<PropertyRowCommand>();
+
+		/// <summary>What goes to the resource that a property refers to in the source; null when it refers to none.</summary>
+		internal Func<DesignerElementNode, string, Action?>? ResourceNavigation { get; init; }
 
 		/// <summary>Whether the element sets a value of its own; the host refuses what cannot be a resource, and says why.</summary>
 		static bool CanBecomeResource(DesignerPropertyInfo? property)

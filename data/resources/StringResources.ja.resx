@@ -11467,6 +11467,9 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="Designer.Menu.Fixed" xml:space="preserve">
     <value>固定</value>
   </data>
+  <data name="Designer.Menu.GotoDefinition" xml:space="preserve">
+    <value>定義へ移動</value>
+  </data>
   <data name="Designer.Menu.GridColumn" xml:space="preserve">
     <value>グリッドの列</value>
   </data>
@@ -11535,6 +11538,9 @@ Esc キーでこの操作をキャンセルします。</value>
   </data>
   <data name="Designer.Menu.Wrap" xml:space="preserve">
     <value>コンテナーで囲む</value>
+  </data>
+  <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
+    <value>リソース {0} の定義が見つかりませんでした。</value>
   </data>
   <data name="Designer.Properties.ConvertToResource" xml:space="preserve">
     <value>新しいリソースに変換...</value>

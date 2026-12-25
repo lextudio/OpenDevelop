@@ -11470,6 +11470,9 @@ Pulse Esc para cancelar esta operación.</value>
   <data name="Designer.Menu.Fixed" xml:space="preserve">
     <value>Fijo</value>
   </data>
+  <data name="Designer.Menu.GotoDefinition" xml:space="preserve">
+    <value>Ir a la definición</value>
+  </data>
   <data name="Designer.Menu.GridColumn" xml:space="preserve">
     <value>Columna de la cuadrícula</value>
   </data>
@@ -11538,6 +11541,9 @@ Pulse Esc para cancelar esta operación.</value>
   </data>
   <data name="Designer.Menu.Wrap" xml:space="preserve">
     <value>Incluir en</value>
+  </data>
+  <data name="Designer.GoToDefinition.NotFound" xml:space="preserve">
+    <value>No se ha encontrado la definición del recurso {0}.</value>
   </data>
   <data name="Designer.Properties.ConvertToResource" xml:space="preserve">
     <value>Convertir en nuevo recurso...</value>
