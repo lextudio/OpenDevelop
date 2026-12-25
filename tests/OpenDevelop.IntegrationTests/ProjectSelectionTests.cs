@@ -109,8 +109,9 @@ public sealed class ProjectSelectionTests(OpenDevelopAppFixture app)
     });
 
     // With the real mouse and keyboard, which the other tests go below of.
+    // DevFlow holds a key down on macOS only (as in WpfStripEditingTests).
     [Fact]
-    public Task MouseAndKeys_SelectSeveralNodes() => WithProjectAsync(async folder =>
+    public Task MouseAndKeys_SelectSeveralNodes() => !OperatingSystem.IsMacOS() ? Task.CompletedTask : WithProjectAsync(async folder =>
     {
         await app.InvokeAsync("od.activate");
         await ClickRowAsync("A.cs");
@@ -304,7 +305,8 @@ public sealed class ProjectSelectionTests(OpenDevelopAppFixture app)
             string[] tabs = [];
             Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (tabs = [.. (await app.InvokeAsync("od.document-tabs.query")).GetProperty("tabs").EnumerateArray().Select(t => t.GetProperty("title").GetString()!)])
                 .Intersect(["DOS Header", "COFF Header"]).Count() == 2, TimeSpan.FromSeconds(20)), string.Join(", ", tabs));
-            Assert.Contains("Pointer to Symbol Table", (await app.GetUITreeAsync()).GetRawText());
+            // The tab is there before the table in it is drawn.
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (await app.GetUITreeAsync()).GetRawText().Contains("Pointer to Symbol Table", StringComparison.Ordinal), TimeSpan.FromSeconds(10)), "The COFF header is not shown");
 
             // With the assembly there is nothing that works on all.
             Assert.Equal(3, Names(await app.InvokeAsync("od.project-browser.click", "ReadOnlyProject", name, "Control")).Length);
