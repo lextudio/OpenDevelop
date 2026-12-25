@@ -647,7 +647,7 @@
     <value>變數</value>
   </data>
   <data name="AddIns.SharpRefactoring.IntroduceMethod" xml:space="preserve">
-    <value>在{1}中引入方法{0}</value>
+    <value>在{1}中引進方法{0}</value>
   </data>
   <data name="AddIns.SharpRefactoring.OverrideEqualsGetHashCodeMethods" xml:space="preserve">
     <value>覆寫Equals()和GetHashCode()</value>
@@ -1595,7 +1595,7 @@
     <value>包含子資料夾(&amp;B)</value>
   </data>
   <data name="Dialog.NewProject.SearchReplace.LookAtFileTypes" xml:space="preserve">
-    <value>尋找該檔案型別(&amp;T):</value>
+    <value>尋找該檔案類型(&amp;T):</value>
   </data>
   <data name="Dialog.NewProject.SearchReplace.LookIn.AllOpenDocuments" xml:space="preserve">
     <value>所有開啟文件</value>
@@ -2297,7 +2297,7 @@
     <value>顯示 Tab(&amp;T)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.Markers.UnderLineErrorsCheckBox" xml:space="preserve">
-    <value>用下劃線標記錯誤(&amp;U)</value>
+    <value>用底線標記錯誤(&amp;U)</value>
   </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.Markers.VerticalRulerCheckBox" xml:space="preserve">
     <value>顯示欄尺規(&amp;C)</value>
@@ -2432,7 +2432,7 @@
     <value>輸出名稱：</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.OutputType" xml:space="preserve">
-    <value>輸出型別(&amp;O):</value>
+    <value>輸出類型(&amp;O):</value>
   </data>
   <data name="Dialog.ProjectOptions.ApplicationSettings.ProjectFile" xml:space="preserve">
     <value>專案檔案(&amp;F):</value>
@@ -2753,7 +2753,7 @@
     <value>無法直接建立此方法，因為沒有此類別的可用原始碼。請選擇用於建立此擴充方法的靜態類別。</value>
   </data>
   <data name="Dialog.Refactoring.IntroduceMethod.Title" xml:space="preserve">
-    <value>引入方法</value>
+    <value>引進方法</value>
   </data>
   <data name="Dialog.Refactoring.IntroduceMethod.UseExisting" xml:space="preserve">
     <value>使用現有類別：</value>
@@ -4047,13 +4047,13 @@
     <value>您必須指定一個有效的專案絕對路徑。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" xml:space="preserve">
-    <value>選擇想要和SharpDevelop相關的檔案型別：(&amp;S)</value>
+    <value>選擇想要和SharpDevelop相關的檔案類型：(&amp;S)</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" xml:space="preserve">
     <value>檔案格式關聯</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.RegisterCheckBox" xml:space="preserve">
-    <value>在程式啟動時註冊檔案型別(&amp;R)</value>
+    <value>在程式啟動時註冊檔案類型(&amp;R)</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.SortOptionsDialog.CaseSensitiveCheckBox" xml:space="preserve">
     <value>大小寫敏感(&amp;C)</value>
@@ -4215,7 +4215,7 @@
     <value>方案檔案 ${combineLocation} 已存在，您想覆寫已存在的檔案嗎？</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Templates.ProjectDescriptor.CantCreateProjectWithTypeError" xml:space="preserve">
-    <value>無法建立'${type}'型別的專案。</value>
+    <value>無法建立'${type}'類型的專案。</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Internal.Templates.ProjectDescriptor.FileCouldntBeWrittenError" xml:space="preserve">
     <value>無法寫檔案${fileName}.</value>
@@ -5233,7 +5233,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>重新整理目前位址</value>
   </data>
   <data name="MainWindow.Windows.Debug.Modules" xml:space="preserve">
-    <value>已裝載的模組</value>
+    <value>已載入的模組</value>
   </data>
   <data name="MainWindow.Windows.Debug.Modules.AddressColumn" xml:space="preserve">
     <value>位址</value>
@@ -6192,7 +6192,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>刪除資源</value>
   </data>
   <data name="ResourceEditor.Messages.CantLoadResource" xml:space="preserve">
-    <value>無法裝載資源</value>
+    <value>無法載入資源</value>
   </data>
   <data name="ResourceEditor.ResourceCodeGeneratorTool.ClassConflict" xml:space="preserve">
     <value>錯誤：資源程式碼產生器將略過資源檔案 "{0}"，因為產生的類別會與現有的類別 "{1}" 衝突。</value>
@@ -6303,8 +6303,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>對齊格線(&amp;G)</value>
   </data>
   <data name="SharpDevelop.FormsDesigner.ContextMenus.ViewCodeCommand" xml:space="preserve">
-    <value>檢視程式碼(&amp;C)
-</value>
+    <value>檢視程式碼(&amp;C)</value>
   </data>
   <data name="SharpDevelop.Gui.Dialogs.WizardDialog.StepsLabel" xml:space="preserve">
     <value>步驟</value>
@@ -6400,7 +6399,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>名稱只能包含字母、數字或底線。</value>
   </data>
   <data name="SharpDevelop.Refactoring.InvalidNameStart" xml:space="preserve">
-    <value>名稱必須以字母或下劃線打頭</value>
+    <value>名稱必須以字母或底線開頭</value>
   </data>
   <data name="SharpDevelop.Refactoring.LoadSolutionProjectsThreadRunning" xml:space="preserve">
     <value>在所有檔案被解析完之前不能對尋找參考進行處理</value>
@@ -6953,13 +6952,13 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>一個包含Equals()和GetHashCode()方法的結構。</value>
   </data>
   <data name="Templates.File.Struct.Name" xml:space="preserve">
-    <value>結構體</value>
+    <value>結構</value>
   </data>
   <data name="Templates.File.Structure.Description" xml:space="preserve">
-    <value>一個結構體描述它包含了Equals()和GetHashCode() 方法。</value>
+    <value>一個包含Equals()和GetHashCode()方法的結構。</value>
   </data>
   <data name="Templates.File.Structure.Name" xml:space="preserve">
-    <value>結構體</value>
+    <value>結構</value>
   </data>
   <data name="Templates.File.Text.EmptyText.Name" xml:space="preserve">
     <value>空文字檔</value>
@@ -8817,16 +8816,16 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>選擇目標框架</value>
   </data>
   <data name="PortableLibrary.CouldNotFindTools" xml:space="preserve">
-    <value>找不到可移植類別庫工具。</value>
+    <value>找不到可攜式類別庫工具。</value>
   </data>
   <data name="PortableLibrary.PortableSubset" xml:space="preserve">
-    <value>.NET 可移植子集</value>
+    <value>.NET 可攜式子集</value>
   </data>
   <data name="PortableLibrary.SelectAtLeastTwoFrameworks" xml:space="preserve">
     <value>必須選擇兩個或更多框架。</value>
   </data>
   <data name="PortableLibrary.SelectProfileDialog.Title" xml:space="preserve">
-    <value>選擇可移植庫組態文件</value>
+    <value>選擇可攜式類別庫設定檔</value>
   </data>
   <data name="PortableLibrary.SelectedProfile" xml:space="preserve">
     <value>所選設定檔：</value>
@@ -8964,7 +8963,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>可用於 Windows、Silverlight、Windows Phone 和 Xbox 的庫。</value>
   </data>
   <data name="Templates.Project.PortableLibrary.Name" xml:space="preserve">
-    <value>可移植類別庫</value>
+    <value>可攜式類別庫</value>
   </data>
   <data name="XML.MainMenu.DebugMenu.SaveForHotReload" xml:space="preserve">
     <value>儲存以供熱重新載入</value>

@@ -163,7 +163,7 @@
     <value>後退</value>
   </data>
   <data name="BaseTypes" xml:space="preserve">
-    <value>基型別</value>
+    <value>基底型別</value>
   </data>
   <data name="C_lone" xml:space="preserve">
     <value>克隆(_L)</value>
@@ -250,7 +250,7 @@
     <value>反編譯</value>
   </data>
   <data name="DecompileToNewPanel" xml:space="preserve">
-    <value>在新選項卡反編譯</value>
+    <value>在新索引標籤中反編譯</value>
   </data>
   <data name="Decompiler" xml:space="preserve">
     <value>反編譯器</value>
@@ -622,7 +622,7 @@
     <value>依賴(_L)</value>
   </data>
   <data name="DerivedTypes" xml:space="preserve">
-    <value>派生型別</value>
+    <value>衍生型別</value>
   </data>
   <data name="Display" xml:space="preserve">
     <value>顯示</value>
