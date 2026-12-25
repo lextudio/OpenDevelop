@@ -10407,6 +10407,9 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
   <data name="WpfWorkbench.AdminToolTip" xml:space="preserve">
     <value>OpenDevelop 正以管理员身份运行。</value>
   </data>
+  <data name="ILSpy.OpenFromProcess" xml:space="preserve">
+    <value>从正在运行的进程打开...</value>
+  </data>
   <data name="ILSpy.OpenFromProcess.Title" xml:space="preserve">
     <value>从正在运行的进程打开</value>
   </data>
