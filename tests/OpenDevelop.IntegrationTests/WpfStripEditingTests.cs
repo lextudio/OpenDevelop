@@ -170,6 +170,71 @@ public abstract class WpfCellTestsBase(OpenDevelopAppFixture fixture) : IAsyncLi
         }
     }
 
+    /// <summary>Width, height, alignments, margin and padding of an element are edited in the layout editor of the Properties pad.</summary>
+    protected async Task EditTheLayoutInItsCategory()
+    {
+        var xamlPath = Path.Combine(Path.GetDirectoryName(SampleSolutionPath)!, "MainWindow.xaml");
+        var original = await File.ReadAllTextAsync(xamlPath);
+        try {
+            await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, """
+                <Window x:Class="sample.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                  <StackPanel><Button x:Name="save" Content="Save" Width="120" HorizontalAlignment="Left" Margin="4" Padding="8,2" /></StackPanel>
+                </Window>
+                """);
+            Assert.True((await app.ReopenSolutionAsync(SampleSolutionPath)).GetProperty("success").GetBoolean());
+            await app.InvokeAsync("od.open-file", xamlPath);
+            JsonElement state = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                state = await app.InvokeAsync("od.wpf-designer.status");
+                return state.GetProperty("active").GetBoolean() && state.GetProperty("designerLoaded").GetBoolean();
+            }, TimeSpan.FromSeconds(90)), state.ToString());
+            await app.InvokeAsync("od.show-pad", "ICSharpCode.SharpDevelop.Gui.PropertyPad");
+
+            // Width|Height|horizontal|vertical|Margin|Padding; an alignment is the index of the button that is on.
+            async Task<JsonElement> LayoutAsync(string expected, string part = "", string value = "")
+            {
+                if (part.Length > 0) {
+                    state = await app.InvokeAsync("od.property-pad.layout-category", part, value);
+                    Assert.True(state.GetProperty("success").GetBoolean(), state.ToString());
+                }
+                Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                    state = await app.InvokeAsync("od.property-pad.layout-category");
+                    return state.GetProperty("success").GetBoolean() && state.GetProperty("state").GetString() == expected;
+                }, TimeSpan.FromSeconds(20)), expected + ": " + state);
+                return state;
+            }
+            static double[] Rows(JsonElement editor) => editor.GetProperty("rowHeights").EnumerateArray().Select(row => row.GetDouble()).ToArray();
+
+            Assert.True((await app.InvokeAsync("od.wpf-designer.select", "save")).GetProperty("success").GetBoolean());
+            var editor = await LayoutAsync("120||0|3|4,4,4,4|8,2,8,2");
+            Assert.True(editor.GetProperty("right").GetDouble() <= editor.GetProperty("width").GetDouble() + 1, editor.ToString());
+            Assert.Equal(6, Rows(editor).Length);
+            Assert.All(Rows(editor), height => Assert.Equal(0, height));
+
+            await LayoutAsync("120|96|0|3|4,4,4,4|8,2,8,2", "Height", "1in");
+            // An empty box takes the size away, and so does a second click on the alignment that is on.
+            await LayoutAsync("|96|0|3|4,4,4,4|8,2,8,2", "Width", "");
+            await LayoutAsync("|96|3|3|4,4,4,4|8,2,8,2", "HorizontalAlignment", "0");
+            await LayoutAsync("|96|3|1|4,4,4,4|8,2,8,2", "VerticalAlignment", "1");
+            await LayoutAsync("|96|3|1|1,2,3,-4|8,2,8,2", "Margin", "1,2,3,-4");
+            // What is no number is not taken.
+            await LayoutAsync("|96|3|1|1,2,3,-4|8,2,8,2", "Padding", "1,x,3,4");
+            var text = "";
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                await app.InvokeAsync("od.file.save", xamlPath);
+                text = await File.ReadAllTextAsync(xamlPath);
+                return text.Contains("Height=\"96\"") && text.Contains("VerticalAlignment=\"Center\"") && text.Contains("Margin=\"1,2,3,-4\"") && text.Contains("Padding=\"8,2")
+                    && !text.Contains(" Width=") && !text.Contains("HorizontalAlignment");
+            }, TimeSpan.FromSeconds(30)), text);
+
+            Assert.All(Rows(await LayoutAsync("|96|3|1|1,2,3,-4|8,2,8,2", "rows")), height => Assert.True(height > 10));
+            Assert.All(Rows(await LayoutAsync("|96|3|1|1,2,3,-4|8,2,8,2", "rows")), height => Assert.Equal(0, height));
+            await app.InvokeAsync("od.close-active-view");
+        } finally {
+            await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, original);
+        }
+    }
+
     /// <summary>The menus of a Properties pad row and of the canvas go to the resource that a property uses, in the page and in App.xaml.</summary>
     protected async Task GoFromAPropertyToItsResource()
     {
@@ -294,6 +359,9 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
 
 	[Fact]
 	public Task PropertiesPad_ChoosesTheFontInTheTextCategory() => ChooseTheFontInTheTextCategory();
+
+	[Fact]
+	public Task PropertiesPad_EditsTheLayoutInItsCategory() => EditTheLayoutInItsCategory();
 
 	[Fact]
 	public Task Menus_GoToTheResourceOfAProperty() => GoFromAPropertyToItsResource();

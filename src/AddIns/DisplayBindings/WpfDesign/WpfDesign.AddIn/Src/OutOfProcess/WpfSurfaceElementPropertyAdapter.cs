@@ -438,15 +438,29 @@ sealed class WpfSurfacePropertyDescriptor : PropertyDescriptor, IItemsCollection
 			_ => null
 		};
 
+		// A bound value, a resource and an expression keep their row, which can show them.
+		static LayoutPartAttribute? LayoutPartOf(DesignerPropertyInfo property) => property.EditorKind.Length > 0 ? null : (property.Name, property.Kind) switch {
+			("Width", "Number") => new(LayoutPart.Width),
+			("Height", "Number") => new(LayoutPart.Height),
+			("HorizontalAlignment", "Enum") => new(LayoutPart.HorizontalAlignment, "Left", "Center", "Right", "Stretch"),
+			("VerticalAlignment", "Enum") => new(LayoutPart.VerticalAlignment, "Top", "Center", "Bottom", "Stretch"),
+			("Margin", "Thickness") => new(LayoutPart.Margin),
+			("Padding", "Thickness") => new(LayoutPart.Padding),
+			_ => null
+		};
+
 		static Attribute[] CreateAttributes(DesignerPropertyInfo property)
 		{
+			var layoutPart = LayoutPartOf(property);
 			var attributes = new System.Collections.Generic.List<Attribute> {
-				new CategoryAttribute(textProperties.Contains(property.Name) ? "Text" : string.IsNullOrEmpty(property.Category) ? "Misc" : property.Category),
+				new CategoryAttribute(textProperties.Contains(property.Name) ? "Text" : layoutPart != null ? "Layout" : string.IsNullOrEmpty(property.Category) ? "Misc" : property.Category),
 				new DescriptionAttribute(property.Description ?? ""),
 				new ReadOnlyAttribute(IsProtocolReadOnly(property))
 			};
 			if (TextPartOf(property.Name) is { } textPart)
 				attributes.Add(textPart);
+			if (layoutPart != null)
+				attributes.Add(layoutPart);
 			// A child cannot safely send its runtime enum Type across the process boundary.
 			// Keep the wire value as text and use the protocol's finite choice list instead.
 			// This is the same PropertyDescriptor pattern used by the GTK designer.

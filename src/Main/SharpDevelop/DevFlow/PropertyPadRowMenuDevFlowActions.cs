@@ -78,7 +78,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		}
 
 		// The grid creates only the categories in view.
-		static async Task<T> ScrollToAsync<T>(PropertyGrid grid, Func<T, bool> matches = null) where T : DependencyObject
+		internal static async Task<T> ScrollToAsync<T>(PropertyGrid grid, Func<T, bool> matches = null) where T : DependencyObject
 		{
 			grid.UpdateLayout();
 			T Shown() => All<T>(grid).FirstOrDefault(matches ?? (_ => true));

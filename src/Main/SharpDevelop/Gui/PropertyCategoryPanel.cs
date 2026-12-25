@@ -36,7 +36,7 @@ sealed class PropertyCategoryPanel : Panel
 	}
 
 	/// <summary>Each makes its editor from the rows of a category, or null when they are not what it is for.</summary>
-	static readonly Func<IReadOnlyList<PropertyItem>, CategoryEditor?>[] kinds = { TextCategoryEditor.TryCreate };
+	static readonly Func<IReadOnlyList<PropertyItem>, CategoryEditor?>[] kinds = { TextCategoryEditor.TryCreate, LayoutCategoryEditor.TryCreate };
 
 	CategoryEditor[] editors = Array.Empty<CategoryEditor>();
 	PropertyGrid? grid;
