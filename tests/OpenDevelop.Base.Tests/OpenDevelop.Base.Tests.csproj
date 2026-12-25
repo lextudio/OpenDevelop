@@ -49,6 +49,8 @@
     <Compile Include="..\..\src\Main\SharpDevelop\Services\ProjectBrowserNodeKind.cs" Link="Project\ProjectBrowserNodeKind.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Services\ProjectBrowserNodeModel.cs" Link="Project\ProjectBrowserNodeModel.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Project\SlnxConfigurations.cs" Link="Project\SlnxConfigurations.cs" />
+    <Compile Include="..\..\src\Main\SharpDevelop\Logging\DispatcherExceptions.cs" Link="Logging\DispatcherExceptions.cs" />
+    <Compile Include="..\..\src\Main\SharpDevelop\Logging\FailedLayout.cs" Link="Logging\FailedLayout.cs" />
     <!-- The terminal's shortcut matching is pure; linking the source avoids the Terminal project's native libghostty payload. -->
     <Compile Include="..\..\src\AddIns\DisplayBindings\XmlEditor\Project\Src\XmlTextFormatter.cs" Link="Xml\XmlTextFormatter.cs" />
     <Compile Include="..\..\src\AddIns\Misc\SearchAndReplace\Project\Engine\FileTypeFilter.cs" Link="Search\FileTypeFilter.cs" />

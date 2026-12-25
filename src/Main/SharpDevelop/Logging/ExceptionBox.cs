@@ -39,6 +39,10 @@ namespace ICSharpCode.SharpDevelop.Logging
 		/// message loop can raise the same one again (a menu asked for its state), until the stack overflows.
 		/// </summary>
 		public static bool ShowErrorBox(Exception exception, string caption, bool allowContinue = false)
+			=> TryShowErrorBox(exception, caption, allowContinue) ?? false;
+
+		/// <summary>Does the same, but returns null when the dialog could not be shown, so that nobody has chosen anything.</summary>
+		public static bool? TryShowErrorBox(Exception exception, string caption, bool allowContinue)
 		{
 			if (allowContinue && isAsking)
 				return true;
@@ -67,7 +71,7 @@ namespace ICSharpCode.SharpDevelop.Logging
 					// Even the fallback can fail this late in shutdown; the log above is then the
 					// only record, which is why it is written before this point.
 				}
-				return false;
+				return null;
 			} finally {
 				isAsking = wasAsking;
 			}

@@ -57,12 +57,18 @@ namespace ICSharpCode.SharpDevelop.Startup
 			// to diagnose. Then show the copyable exception dialog and let the user decide whether
 			// to keep working - a single misbehaving command (e.g. a designer surface action that
 			// creates a control off its owning thread) would otherwise take down the whole session.
-			this.DispatcherUnhandledException += (_, e) =>
-			{
-				ICSharpCode.Core.LoggingService.Fatal("Unhandled dispatcher exception.", e.Exception);
-				e.Handled = ICSharpCode.SharpDevelop.Logging.ExceptionBox.ShowErrorBox(
-					e.Exception, "Unhandled exception", allowContinue: true);
-			};
+			// Only the user's choice ends the program: a dialog that cannot be shown must not cost unsaved text.
+			var exceptions = new ICSharpCode.SharpDevelop.Logging.DispatcherExceptions(
+				Dispatcher,
+				ask: (exception, partIsHidden) => ICSharpCode.SharpDevelop.Logging.ExceptionBox.TryShowErrorBox(
+					exception,
+					partIsHidden
+						? "A part of the window cannot be drawn and is hidden until it can. Undo the last change, or save your files."
+						: "Unhandled exception",
+					allowContinue: true),
+				canGoOn: () => MainWindow?.IsLoaded == true && !Dispatcher.HasShutdownStarted,
+				log: ICSharpCode.Core.LoggingService.Fatal);
+			this.DispatcherUnhandledException += (_, e) => e.Handled = exceptions.Handle(e.Exception);
 
 			// An exception thrown on a bare ThreadPool thread (e.g. inside Task.Run, when nothing
 			// downstream observes the faulted Task) never reaches the Dispatcher at all - it goes
