@@ -20,10 +20,9 @@ namespace ICSharpCode.SharpDevelop.Gui;
 /// <summary>
 /// The font of the selected elements on two lines, as in the Text category of Visual Studio's XAML designers: the family and the
 /// size, then the styles. It serves every designer that marks its properties with <see cref="TextPartAttribute"/>, whether a
-/// font is one value or several. It reads and writes the values of the grid's own rows, so several selected elements, undo and
-/// refused edits behave as in those. The last button shows the rows too, for what the two lines leave out.
+/// font is one value or several.
 /// </summary>
-public sealed class TextCategoryEditor : Grid
+public sealed class TextCategoryEditor : CategoryEditor
 {
 	static readonly string[] sizes = { "8", "9", "10", "11", "12", "14", "16", "18", "20", "24", "28", "36", "48", "72" };
 	static readonly (TextPart Part, string Letter, Action<TextBlock> Write)[] styles = {
@@ -32,8 +31,6 @@ public sealed class TextCategoryEditor : Grid
 		(TextPart.Underline, "U", text => text.TextDecorations = TextDecorations.Underline),
 		(TextPart.Strikeout, "S", text => text.TextDecorations = TextDecorations.Strikethrough)
 	};
-	// A commit builds the rows anew.
-	static bool rowsShown;
 
 	/// <summary>Null when these rows make no font.</summary>
 	public static TextCategoryEditor? TryCreate(IReadOnlyList<PropertyItem> rows)
@@ -46,18 +43,16 @@ public sealed class TextCategoryEditor : Grid
 	}
 
 	TextCategoryEditor(Dictionary<TextPart, (PropertyItem Item, TextPartAttribute Mark)> parts)
+		: base(parts.TryGetValue(TextPart.Font, out var whole) ? new[] { whole.Item } : parts.Values.Select(part => part.Item).ToArray())
 	{
-		Margin = new Thickness(0, 2, 4, 4);
 		if (parts.TryGetValue(TextPart.Font, out var font)) {
 			var item = font.Item;
-			Items = new[] { item };
 			var editor = new FontValueEditor(item.PropertyName, null, () => item.Value as string, text => item.Value = text);
 			Prepare(editor, item);
 			editor.ToolTip = null;
 			(FamilyEditor, SizeBox, StyleButtons) = (editor.Family, editor.Size, editor.Styles);
 			Children.Add(editor);
 		} else {
-			Items = parts.Values.Select(part => part.Item).ToArray();
 			var (family, size) = (parts[TextPart.Family].Item, parts[TextPart.Size].Item);
 			FamilyEditor = EditorOf(family);
 			Prepare(FamilyEditor, family);
@@ -77,26 +72,13 @@ public sealed class TextCategoryEditor : Grid
 			foreach (var button in StyleButtons) buttons.Children.Add(button);
 			Children.Add(new WideTextLayout(FamilyEditor, SizeBox, buttons));
 		}
-		RowsButton = new ToggleButton {
-			Content = "…", MinWidth = 24, ToolTip = DesignerText.Get("Designer.Properties.ShowEachProperty", "Show each property"), IsChecked = rowsShown,
-			HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom
-		};
-		RowsButton.Click += (_, _) => {
-			rowsShown = RowsButton.IsChecked == true;
-			RowsShownChanged?.Invoke(this, EventArgs.Empty);
-		};
 		Children.Add(RowsButton);
 	}
 
-	/// <summary>The rows this editor stands for, in the order of the pad.</summary>
-	public IReadOnlyList<PropertyItem> Items { get; }
 	public FrameworkElement FamilyEditor { get; }
 	public ComboBox SizeBox { get; }
 	/// <summary>The styles that the font has, each with its letter in a text block.</summary>
 	public IReadOnlyList<ToggleButton> StyleButtons { get; }
-	public ToggleButton RowsButton { get; }
-	public bool RowsShown => rowsShown;
-	public event EventHandler? RowsShownChanged;
 
 	/// <summary>A second editor of the kind that the row has.</summary>
 	static FrameworkElement EditorOf(PropertyItem item)

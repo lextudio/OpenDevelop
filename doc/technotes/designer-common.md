@@ -491,6 +491,10 @@ descriptors, and what it leaves unmarked keeps its row:
 - Every part writes its own row's value, so undo, refused edits and several selected elements behave as they do in the rows. The
   marks of several elements are those of the first one (`MultiPropertyDescriptor`).
 
+Such an editor is a `CategoryEditor` (`SharpDevelop/Gui`): the rows it stands for, and the "…" button that shows them too. It is made
+from the rows of a category by a method in the list `PropertyCategoryPanel.kinds`, which answers null when the marks are not there, and
+a category can have several. The grid builds its rows anew after an edit, so an editor keeps nothing but static state over one.
+
 `PropertyCategoryPanel` is the panel of the rows in one category. It comes in through `ItemsControl.ItemsPanel` of the grid's own
 template (`GroupStyle.Panel` would be the panel that stacks the categories), so the toolkit package needs no change. A search shows
 plain rows, and so does the order of the alphabet, which keeps the grid's own panel. The grid creates only the categories in view: a

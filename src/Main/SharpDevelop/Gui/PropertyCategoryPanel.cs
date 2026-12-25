@@ -15,8 +15,8 @@ namespace ICSharpCode.SharpDevelop.Gui;
 
 /// <summary>
 /// The panel in which the Properties pad stacks the rows of one category. A category can have an editor of its own for several
-/// properties at once, over the pad's whole width, as the Text category of Visual Studio's XAML designers has; this panel shows
-/// it in place of the first row it stands for and hides those rows. The grid's own templates stay as they are, since the
+/// properties at once (<see cref="CategoryEditor"/>), or more than one, as the Text category of Visual Studio's XAML designers has;
+/// this panel shows each in place of the first row it stands for and hides those rows. The grid's own templates stay as they are, since the
 /// rows of a category take their panel from <see cref="ItemsControl.ItemsPanel"/>, and the designers say what belongs into the editor. While the user searches, only the rows show.
 /// </summary>
 sealed class PropertyCategoryPanel : Panel
@@ -35,7 +35,10 @@ sealed class PropertyCategoryPanel : Panel
 		Choose();
 	}
 
-	TextCategoryEditor? editor;
+	/// <summary>Each makes its editor from the rows of a category, or null when they are not what it is for.</summary>
+	static readonly Func<IReadOnlyList<PropertyItem>, CategoryEditor?>[] kinds = { TextCategoryEditor.TryCreate };
+
+	CategoryEditor[] editors = Array.Empty<CategoryEditor>();
 	PropertyGrid? grid;
 	PropertyItem[] known = Array.Empty<PropertyItem>();
 
@@ -50,7 +53,7 @@ sealed class PropertyCategoryPanel : Panel
 			if (grid != null) grid.PropertyChanged -= OnGridPropertyChanged;
 			grid = null;
 			// The grid shows the same rows without categories, in the order of the alphabet.
-			ShowRows(null);
+			foreach (var editor in editors) ShowRows(editor, true);
 			known = Array.Empty<PropertyItem>();
 		};
 	}
@@ -73,46 +76,48 @@ sealed class PropertyCategoryPanel : Panel
 		var items = InternalChildren.OfType<PropertyItem>().ToArray();
 		if (!items.SequenceEqual(known)) {
 			known = items;
-			if (editor != null) {
-				ShowRows(null);
+			foreach (var editor in editors) {
+				ShowRows(editor, true);
 				RemoveVisualChild(editor);
 				RemoveLogicalChild(editor);
 			}
-			editor = TextCategoryEditor.TryCreate(items);
-			if (editor != null) {
+			editors = kinds.Select(create => create(items)).OfType<CategoryEditor>().ToArray();
+			foreach (var editor in editors) {
 				editor.RowsShownChanged += (_, _) => Update();
 				AddVisualChild(editor);
 				AddLogicalChild(editor);
 			}
 		}
-		if (editor == null) return;
+		if (editors.Length == 0) return;
 		var searching = !string.IsNullOrEmpty(grid.Filter);
-		editor.Visibility = searching ? Visibility.Collapsed : Visibility.Visible;
-		ShowRows(searching || editor.RowsShown ? null : editor.Items);
+		foreach (var editor in editors) {
+			editor.Visibility = searching ? Visibility.Collapsed : Visibility.Visible;
+			ShowRows(editor, searching || editor.RowsShown);
+		}
 		InvalidateMeasure();
 	}
 
-	void ShowRows(IReadOnlyCollection<PropertyItem>? hidden)
+	void ShowRows(CategoryEditor editor, bool show)
 	{
-		if (editor == null) return;
 		foreach (var item in editor.Items)
 			// A row can have gone to the panel of another arrangement, which decides then.
 			if (VisualTreeHelper.GetParent(item) is not PropertyCategoryPanel panel || panel == this)
-				item.Visibility = hidden?.Contains(item) == true ? Visibility.Collapsed : Visibility.Visible;
+				item.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
 	}
 
 	IEnumerable<UIElement> Stacked()
 	{
 		foreach (UIElement child in InternalChildren) {
-			if (editor != null && child == editor.Items[0]) yield return editor;
+			foreach (var editor in editors)
+				if (child == editor.Items[0]) yield return editor;
 			yield return child;
 		}
 	}
 
-	protected override int VisualChildrenCount => base.VisualChildrenCount + (editor == null ? 0 : 1);
+	protected override int VisualChildrenCount => base.VisualChildrenCount + editors.Length;
 
 	protected override Visual GetVisualChild(int index)
-		=> editor == null ? base.GetVisualChild(index) : index == 0 ? editor : base.GetVisualChild(index - 1);
+		=> index < editors.Length ? editors[index] : base.GetVisualChild(index - editors.Length);
 
 	protected override Size MeasureOverride(Size availableSize)
 	{
