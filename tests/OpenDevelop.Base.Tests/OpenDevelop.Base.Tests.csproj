@@ -48,6 +48,7 @@
     <Compile Include="..\..\src\Main\SharpDevelop\Workbench\WindowLayoutStore.cs" Link="Workbench\WindowLayoutStore.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Services\ProjectBrowserNodeKind.cs" Link="Project\ProjectBrowserNodeKind.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Services\ProjectBrowserNodeModel.cs" Link="Project\ProjectBrowserNodeModel.cs" />
+    <Compile Include="..\..\src\Main\SharpDevelop\Services\ProjectBrowserIconService.cs" Link="Project\ProjectBrowserIconService.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Services\ReadOnlyNodeLoader.cs" Link="Project\ReadOnlyNodeLoader.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Project\SlnxConfigurations.cs" Link="Project\SlnxConfigurations.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Logging\DispatcherExceptions.cs" Link="Logging\DispatcherExceptions.cs" />

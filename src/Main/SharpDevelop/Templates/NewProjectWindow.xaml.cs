@@ -768,22 +768,20 @@ namespace ICSharpCode.SharpDevelop.Templates
             ("web", "WebApplication"), ("razor", "WebApplication"), ("mvc", "WebApplication"),
             ("wpf", "WPFApplication"), ("windows forms", "WindowsForm"), ("winforms", "WindowsForm"),
             ("android", "Android"), ("ios", "Phone"), ("maui", "Phone"), ("mobile", "Phone"),
-            ("extension", "Extension"), ("library", "CSClassLibrary"), ("console", "CSConsole"),
+            ("extension", "Extension"), ("library", "{0}ClassLibrary"), ("console", "{0}Console"),
             ("cloud", "Cloud"), ("package", "Package"),
         };
 
         public static System.Windows.Media.ImageSource? For(TemplateSummary template)
         {
             var text = (template.Name + " " + template.ShortName + " " + string.Join(" ", template.Categories)).ToLowerInvariant();
+            // The icons that show a language exist once for each: CSConsole, VBConsole, FSConsole.
+            var language = template.Language switch { "F#" => "FS", "VB" => "VB", _ => "CS" };
             foreach (var (word, icon) in Rules) {
                 if (text.Contains(word))
-                    return Load("Icons.16x16." + icon);
+                    return Load("Icons.16x16." + string.Format(icon, language));
             }
-            return Load(template.Language switch {
-                "F#" => "Icons.16x16.FSApplication",
-                "VB" => "Icons.16x16.VBApplication",
-                _ => "Icons.16x16.CSApplication",
-            });
+            return Load("Icons.16x16." + language + "Application");
         }
 
         public static System.Windows.Media.ImageSource? Load(string key)

@@ -42,16 +42,25 @@ internal static class ProjectBrowserIconService
         };
     }
 
-    // .csproj, .vbproj and .fsproj keep the project glyph they always had. Another project type (a Node project's
-    // .nodeproj, say) shows the ProjectIcon its language registers (<Icon language="..."> under /Workspace/Icons),
-    // rather than passing for a C# project.
-    private static string GetProjectIconKey(string projectPath)
+    private static string GetLanguageProjectIconKey(string extension) => extension.ToLowerInvariant() switch
+    {
+        ".csproj" => "Icons.16x16.NewProjectIcon",
+        ".vbproj" => "Icons.16x16.VBProjectNode",
+        ".fsproj" => "Icons.16x16.FSProjectNode",
+        ".vcxproj" => "Icons.16x16.CPPProjectNode",
+        _ => null
+    };
+
+    // Another project type than those above (a Node project's .nodeproj, say) shows the ProjectIcon its language
+    // registers (<Icon language="..."> under /Workspace/Icons), rather than passing for a C# project.
+    internal static string GetProjectIconKey(string projectPath)
     {
         const string defaultIcon = "Icons.16x16.NewProjectIcon";
         string extension = Path.GetExtension(projectPath ?? "");
-        if (extension.Length == 0 || extension.Equals(".csproj", StringComparison.OrdinalIgnoreCase)
-            || extension.Equals(".vbproj", StringComparison.OrdinalIgnoreCase) || extension.Equals(".fsproj", StringComparison.OrdinalIgnoreCase))
+        if (extension.Length == 0)
             return defaultIcon;
+        if (GetLanguageProjectIconKey(extension) is { } known)
+            return known;
         var bindings = SD.ProjectService?.ProjectBindings;
         var language = bindings?.FirstOrDefault(binding => string.Equals(binding.ProjectFileExtension, extension, StringComparison.OrdinalIgnoreCase))?.Language;
         if (string.IsNullOrEmpty(language))
@@ -74,11 +83,11 @@ internal static class ProjectBrowserIconService
         };
     }
 
-    private static string GetFileIconKey(string path)
+    internal static string GetFileIconKey(string path)
     {
-        return Path.GetExtension(path).ToLowerInvariant() switch
+        string extension = Path.GetExtension(path).ToLowerInvariant();
+        return GetLanguageProjectIconKey(extension) ?? extension switch
         {
-            ".csproj" or ".vbproj" or ".fsproj" => "Icons.16x16.NewProjectIcon",
             ".sln" or ".slnx" => "Icons.16x16.SolutionFolderSwitch",
             ".cs" => "Icons.16x16.CSSourceFile",
             // VS's own Solution Explorer shows .xaml files with the MarkupXML icon, not the
@@ -96,6 +105,7 @@ internal static class ProjectBrowserIconService
             ".txt" => "Icons.16x16.TextFile",
             ".png" or ".jpg" or ".jpeg" or ".gif" or ".ico" or ".cur" or ".bmp" or ".svg" => "Icons.16x16.Image",
             ".cshtml" or ".razor" => "Icons.16x16.CSRazorFile",
+            ".vbhtml" => "Icons.16x16.VBRazorFile",
             ".aspx" or ".ascx" => "Icons.16x16.ASPXFile",
             ".master" => "Icons.16x16.MasterPage",
             ".skin" => "Icons.16x16.SkinFile",
@@ -103,6 +113,8 @@ internal static class ProjectBrowserIconService
             ".dll" or ".exe" => "Icons.16x16.BinaryFile",
             ".vb" => "Icons.16x16.VBFile",
             ".fs" => "Icons.16x16.FSFile",
+            ".fsi" => "Icons.16x16.FSSignatureFile",
+            ".fsx" => "Icons.16x16.FSScript",
             ".cpp" or ".c" => "Icons.16x16.CPPSourceFile",
             ".h" or ".hpp" => "Icons.16x16.CPPHeaderFile",
             _ => "Icons.16x16.MiscFiles"
