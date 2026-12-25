@@ -50,6 +50,52 @@ public abstract class WpfCellTestsBase(OpenDevelopAppFixture fixture) : IAsyncLi
 			&& active.GetBoolean() && status.TryGetProperty("backend", out _))
 			RuntimeCell.AssertWpfBackend(status, Cell);
 	}
+    /// <summary>The menu of a Properties pad row makes the value a resource of the page, and one undo takes it back.</summary>
+    protected async Task ConvertAValueToAResourceThroughPropertiesPad()
+    {
+        const string entry = "Convert to New Resource...";
+        var xamlPath = Path.Combine(Path.GetDirectoryName(SampleSolutionPath)!, "MainWindow.xaml");
+        var original = await File.ReadAllTextAsync(xamlPath);
+        try {
+            await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, """
+                <Window x:Class="sample.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                  <StackPanel><Button x:Name="save" Content="{Binding Title}" Background="Red" /></StackPanel>
+                </Window>
+                """);
+            Assert.True((await app.ReopenSolutionAsync(SampleSolutionPath)).GetProperty("success").GetBoolean());
+            await app.InvokeAsync("od.open-file", xamlPath);
+            JsonElement designer = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                designer = await app.InvokeAsync("od.wpf-designer.status");
+                return designer.GetProperty("active").GetBoolean() && designer.GetProperty("designerLoaded").GetBoolean();
+            }, TimeSpan.FromSeconds(90)), designer.ToString());
+            await app.InvokeAsync("od.show-pad", "ICSharpCode.SharpDevelop.Gui.PropertyPad");
+            Assert.True((await app.InvokeAsync("od.wpf-designer.select", "save")).GetProperty("success").GetBoolean());
+
+            async Task<string[]> MenuAsync(string property)
+                => (await app.InvokeAsync("od.property-pad.row-menu", property)).GetProperty("entries").EnumerateArray().Select(item => item.GetString()!).ToArray();
+            Assert.Equal([entry], await MenuAsync("Background"));
+            Assert.Empty(await MenuAsync("Content"));    // a binding
+            Assert.Empty(await MenuAsync("Foreground")); // not set
+
+            await app.InvokeAsync("od.test.queue-dialog-answer", "input", "[\"Accent\"]");
+            Assert.True((await app.InvokeAsync("od.property-pad.row-menu", "Background", entry)).GetProperty("success").GetBoolean());
+            string text = "";
+            async Task<bool> SavedAsync(Func<string, bool> matches)
+                => await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                    await app.InvokeAsync("od.file.save", xamlPath);
+                    return matches(text = await File.ReadAllTextAsync(xamlPath));
+                }, TimeSpan.FromSeconds(30));
+            Assert.True(await SavedAsync(saved => saved.Contains("Background=\"{StaticResource Accent}\"")), text);
+            Assert.Contains("<SolidColorBrush x:Key=\"Accent\" Color=\"Red\" />", text, StringComparison.Ordinal);
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (await MenuAsync("Background")).Length == 0, TimeSpan.FromSeconds(10)));
+
+            Assert.True((await app.InvokeAsync("od.wpf-designer.undo")).GetProperty("success").GetBoolean());
+            Assert.True(await SavedAsync(saved => saved.Contains("Background=\"Red\"") && !saved.Contains("Accent")), text);
+            await app.InvokeAsync("od.close-active-view");
+        } finally { await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, original); }
+    }
+
     protected async Task EditExplicitToolBarAndStatusBarItemsThroughPropertiesPad()
     {
         var sample = Path.GetDirectoryName(SampleSolutionPath)!;
@@ -73,6 +119,9 @@ public abstract class WpfCellTestsBase(OpenDevelopAppFixture fixture) : IAsyncLi
 /// </summary>
 public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : WpfCellTestsBase(fixture)
 {
+	[Fact]
+	public Task PropertiesPad_ConvertsAValueToAResource() => ConvertAValueToAResourceThroughPropertiesPad();
+
 	[Fact]
 	public Task PropertiesPad_EditsExplicitToolBarAndStatusBarItems() => EditExplicitToolBarAndStatusBarItemsThroughPropertiesPad();
 

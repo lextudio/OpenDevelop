@@ -1207,7 +1207,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		/// StaticResource) and for an element that already sets a Style.</summary>
 		[JsonRpcMethod("design/create-empty-style")]
 		public DesignerSessionState CreateEmptyStyle(long baseVersion, string elementId)
-			=> CreateEmptyResource(baseVersion, elementId, "Style", "Style", () => new Style(),
+			=> CreateEmptyResource(baseVersion, elementId, "Style", "Style",
 				item => item.Component is FrameworkElement);
 
 		/// <summary>Visual Studio's Edit Template → Create Empty: the same shape as
@@ -1215,7 +1215,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		/// the user fills <c>&lt;ControlTemplate x:Key="ButtonTemplate1" TargetType="Button"/&gt;</c>.</summary>
 		[JsonRpcMethod("design/create-empty-template")]
 		public DesignerSessionState CreateEmptyTemplate(long baseVersion, string elementId)
-			=> CreateEmptyResource(baseVersion, elementId, "Template", "Template", () => new ControlTemplate(),
+			=> CreateEmptyResource(baseVersion, elementId, "Template", "Template",
 				item => item.Component is Control);
 
 		/// <summary>Edit Style → Create Based On Current: for an element whose Style is
@@ -1225,7 +1225,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		/// host's theme (the reason "Edit a Copy" stays deferred).</summary>
 		[JsonRpcMethod("design/create-based-on-style")]
 		public DesignerSessionState CreateBasedOnStyle(long baseVersion, string elementId)
-			=> CreateEmptyResource(baseVersion, elementId, "Style", "Style", () => new Style(),
+			=> CreateEmptyResource(baseVersion, elementId, "Style", "Style",
 				item => item.Component is FrameworkElement, basedOnCurrent: true);
 
 		/// <summary>Edit Style → Edit a Copy, from the <b>project's</b> selected design theme (never the
@@ -1270,7 +1270,6 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					foreach (var declaration in theme.Root!.Attributes().Where(a => a.IsNamespaceDeclaration))
 						if (source.Attribute(declaration.Name) == null)
 							source.Add(new System.Xml.Linq.XAttribute(declaration));
-					source.SetAttributeValue(xaml + "Key", null);
 				}
 				catch (Exception e) { return NotFound(state, "Failed to read the theme: " + e.GetBaseException().Message); }
 				var taken = new HashSet<string>(ResourceKeys(item, _ => true), StringComparer.Ordinal);
@@ -1281,11 +1280,8 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				try
 				{
 					using var changeGroup = item.OpenGroup("Edit a Copy of " + type.Name + " Style");
-					var parsed = ICSharpCode.WpfDesign.XamlDom.XamlParser.ParseSnippet(root.XamlObject, source.ToString(System.Xml.Linq.SaveOptions.DisableFormatting), current.ParserSettings);
-					if (parsed == null || ((XamlComponentService)item.Services.Component).RegisterXamlComponentRecursive(parsed) is not { } style)
+					if (AddResource(root, source, key) == null)
 						return NotFound(state, "The theme's Style could not be parsed.");
-					root.Properties["Resources"].CollectionElements.Add(style);
-					style.Key = key;
 					styleProperty.SetValue(new StaticResourceExtension());
 					styleProperty.Value!.Properties["ResourceKey"].SetValue(key);
 					changeGroup.Commit();
@@ -1294,11 +1290,33 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				return null;
 			});
 
+		const string PresentationNamespace = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+		const string XamlNamespace = "http://schemas.microsoft.com/winfx/2006/xaml";
+
+		/// <summary>Adds an element to the root's Resources, or returns null when it cannot be parsed. It has its key from the start: the
+		/// live dictionary files an element under the key that it has when it is added, and does not follow a later change, so a second
+		/// one would collide with it and the name would look free.</summary>
+		DesignItem? AddResource(XamlDesignItem root, System.Xml.Linq.XElement element, string key)
+		{
+			// Spelled with the document's own prefix, or the document gets a second one for the same namespace.
+			var prefix = root.XamlObject.XmlElement.GetPrefixOfNamespace(XamlNamespace) is { Length: > 0 } used ? used : "x";
+			var keyed = new System.Xml.Linq.XElement(element.Name, new System.Xml.Linq.XAttribute(System.Xml.Linq.XNamespace.Xmlns + prefix, XamlNamespace),
+				new System.Xml.Linq.XAttribute(System.Xml.Linq.XName.Get("Key", XamlNamespace), key),
+				element.Attributes().Where(attribute => attribute.Name != System.Xml.Linq.XNamespace.Xmlns + prefix && attribute.Name != System.Xml.Linq.XName.Get("Key", XamlNamespace)),
+				element.Nodes());
+			var parsed = ICSharpCode.WpfDesign.XamlDom.XamlParser.ParseSnippet(root.XamlObject, keyed.ToString(System.Xml.Linq.SaveOptions.DisableFormatting),
+				current!.ParserSettings, root.XamlObject); // a template is read with the resources of its parent
+			if (parsed == null || ((XamlComponentService)root.Services.Component).RegisterXamlComponentRecursive(parsed) is not { } resource)
+				return null;
+			root.Properties["Resources"].CollectionElements.Add(resource);
+			return resource;
+		}
+
 		DesignerSessionState CreateEmptyResource(long baseVersion, string elementId, string propertyName, string keySuffix,
-			Func<object> create, Func<DesignItem, bool> accepts, bool basedOnCurrent = false)
+			Func<DesignItem, bool> accepts, bool basedOnCurrent = false)
 			=> Edit(baseVersion, state => {
 				var title = basedOnCurrent ? "Create " + propertyName + " Based On Current" : "Create Empty " + propertyName;
-				if (!pathToItem.TryGetValue(elementId ?? "", out var item) || current?.RootItem is not { } root || item == root
+				if (!pathToItem.TryGetValue(elementId ?? "", out var item) || current?.RootItem is not XamlDesignItem root || item == root
 					|| !accepts(item))
 					return NotFound(state, title + " is not available for: " + elementId);
 				var targetProperty = item.Properties[propertyName];
@@ -1321,17 +1339,16 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				try
 				{
 					using var changeGroup = item.OpenGroup(title);
-					var resource = item.Services.Component.RegisterComponentForDesigner(create());
-					root.Properties["Resources"].CollectionElements.Add(resource);
-					// Only once the resource is in the document can DDP resolve the x: prefix for its key
-					// (set earlier it is written as a plain, invalid Key attribute); TargetType is a
-					// property, not a constructor argument DDP would serialize.
-					resource.Key = key;
-					// As text, spelled like the element's own tag ("Button", "local:MyButton"), which
+					// TargetType as text, spelled like the element's own tag ("Button", "local:MyButton"), which
 					// the document already proves resolves; a Type value would serialize as an
 					// invalid <RuntimeType/> element.
 					var tag = ((XamlDesignItem)item).XamlObject.XmlElement;
-					resource.Properties["TargetType"].SetValue(string.IsNullOrEmpty(tag.Prefix) ? tag.LocalName : tag.Prefix + ":" + tag.LocalName);
+					var element = new System.Xml.Linq.XElement(System.Xml.Linq.XName.Get(propertyName == "Style" ? "Style" : "ControlTemplate", PresentationNamespace),
+						new System.Xml.Linq.XAttribute("TargetType", string.IsNullOrEmpty(tag.Prefix) ? tag.LocalName : tag.Prefix + ":" + tag.LocalName));
+					if (!string.IsNullOrEmpty(tag.Prefix))
+						element.Add(new System.Xml.Linq.XAttribute(System.Xml.Linq.XNamespace.Xmlns + tag.Prefix, tag.NamespaceURI));
+					if (AddResource(root, element, key) is not { } resource)
+						return NotFound(state, "The new " + propertyName + " could not be made.");
 					if (baseKey != null)
 					{
 						resource.Properties["BasedOn"].SetValue(new StaticResourceExtension());
@@ -5107,6 +5124,87 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				}
 				return null;
 			});
+
+		/// <summary>Convert to New Resource: moves the value that the element sets for a property into the root's Resources under
+		/// <paramref name="key"/> and points the property at it, as one change. The root itself needs a <c>DynamicResource</c>, because
+		/// its attributes are read before its resources. A binding or a reference to a resource is refused, and so is a value that has
+		/// one inside: at the new place it could mean something else.</summary>
+		[JsonRpcMethod("design/convert-to-resource")]
+		public DesignerSessionState ConvertToResource(long baseVersion, string elementId, string propertyName, string key)
+			=> Edit(baseVersion, state => {
+				if (!pathToItem.TryGetValue(elementId ?? "", out var item) || current?.RootItem is not XamlDesignItem root)
+					return NotFound(state, "Element not found: " + elementId);
+				key = (key ?? "").Trim();
+				if (key.Length == 0 || key.IndexOfAny(new[] { '{', '}', ',', '=', '"', '\'', '<', '>', '&' }) >= 0)
+					return NotFound(state, "This is not a name for a resource: " + key);
+				if (root.Properties["Resources"]?.ReturnType == null)
+					return NotFound(state, "The document has no place for resources.");
+				if (ResourceKeys(item, _ => true).Contains(key) || ResourceKeys(root, _ => true).Contains(key))
+					return NotFound(state, "There is a resource with this name already: " + key);
+				DesignItemProperty? property;
+				try
+				{
+					property = FindFrameworkAttachedProperty(propertyName) is { } attached
+						? item.Properties.GetAttachedProperty(attached)
+						: item.Properties[propertyName];
+				}
+				catch (ArgumentException e) { return NotFound(state, e.Message); }
+				if (property?.ReturnType == null || !property.IsSet || property.IsCollection || propertyName is "Name" or "Resources")
+					return NotFound(state, propertyName + " has no value that can become a resource.");
+				System.Xml.Linq.XElement? element;
+				try { element = ResourceElement(property); }
+				catch (Exception e) when (e is ArgumentException or FormatException or NotSupportedException or InvalidOperationException) { return NotFound(state, e.GetBaseException().Message); }
+				if (element == null)
+					return NotFound(state, propertyName + " holds a binding, a reference to a resource or a value that cannot be a resource.");
+				try
+				{
+					using var changeGroup = item.OpenGroup("Convert " + propertyName + " to a Resource");
+					property.Reset();
+					if (AddResource(root, element, key) == null)
+						return NotFound(state, "The value of " + propertyName + " could not be made a resource.");
+					property.SetValue(item == root ? new DynamicResourceExtension() : (object)new StaticResourceExtension());
+					property.Value!.Properties["ResourceKey"].SetValue(key);
+					changeGroup.Commit();
+				}
+				catch (Exception e) { return NotFound(state, e.GetBaseException().Message); }
+				return null;
+			});
+
+		/// <summary>The value of a property as the element that a resource dictionary holds, or null when it cannot be one.</summary>
+		static System.Xml.Linq.XElement? ResourceElement(DesignItemProperty property)
+		{
+			if (property.Value is { } element)
+			{
+				if (element is not XamlDesignItem { XamlObject.XmlElement: { } xml } || element.Component is System.Windows.Markup.MarkupExtension or UIElement or null)
+					return null;
+				var copy = System.Xml.Linq.XElement.Parse(xml.OuterXml, System.Xml.Linq.LoadOptions.PreserveWhitespace);
+				// A name could be used by the code or a binding, and a name in a dictionary is another one.
+				var lossy = copy.DescendantsAndSelf().Any(part => part.Name.NamespaceName == XamlNamespace && part.Name.LocalName is "Static" or "Reference" or "Null"
+						|| part.Name.LocalName is "Binding" or "MultiBinding" or "PriorityBinding" or "StaticResource" or "DynamicResource" or "StaticResourceExtension" or "DynamicResourceExtension" or "TemplateBinding"
+						|| part.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration
+							&& (attribute.Name.NamespaceName == XamlNamespace && attribute.Name.LocalName is "Name" or "Key" or "Shared" || attribute.Name == "Name"
+								|| attribute.Value.StartsWith('{') && !attribute.Value.StartsWith("{}", StringComparison.Ordinal))));
+				return lossy ? null : copy;
+			}
+			var value = property.ValueOnInstance;
+			if (value == null) return null;
+			var text = property.TextValue is { Length: > 0 } written ? written : value as string ?? TypeDescriptor.GetConverter(value).ConvertToInvariantString(value) ?? "";
+			if (value is Brush)
+				return value is SolidColorBrush ? Element(PresentationNamespace, "SolidColorBrush", null, ("Color", text)) : null;
+			var type = value.GetType();
+			// "Auto" and lengths with a unit are only read by the property itself, so the resource gets the number.
+			if (value is double number)
+				return double.IsFinite(number) ? Element(XamlNamespace, "Double", number.ToString("R", System.Globalization.CultureInfo.InvariantCulture)) : null;
+			if (value is string or bool or int)
+				return Element(XamlNamespace, type.Name, text);
+			// The type's own converter has to read the text; an image, for example, is of a type that XAML cannot name.
+			return type.IsPublic && !type.IsAbstract && type.Namespace?.StartsWith("System.Windows", StringComparison.Ordinal) == true
+				&& TypeDescriptor.GetConverter(type).CanConvertFrom(typeof(string)) && property.ReturnType.IsAssignableFrom(type) && value is not ImageSource
+				? Element(PresentationNamespace, type.Name, text) : null;
+
+			static System.Xml.Linq.XElement Element(string ns, string name, string? content, params (string Name, string Value)[] attributes)
+				=> new(System.Xml.Linq.XName.Get(name, ns), attributes.Select(attribute => new System.Xml.Linq.XAttribute(attribute.Name, attribute.Value)), content);
+		}
 
 		static readonly string[] TransformOpTypes = { "Rotate", "Scale", "Skew", "Translate" };
 

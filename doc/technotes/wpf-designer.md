@@ -2630,3 +2630,15 @@ small property grid, so every row has the editor of the Properties pad, and a Bi
 - `design/set-property` with the text `{Binding}` or `{Binding path}` makes a Binding; the Properties pad accepts it too.
 - `ListBox`, `ListView` and `DataGrid` from the Toolbox get sample data in the same undo step
   (Options: "Show sample data in new lists").
+
+## Convert to New Resource (2026-12-25)
+
+A right click on the name of a row in the Properties pad opens the commands that the shown object has for that property
+(`IPropertyRowCommands`, asked by `PropertyPadViewModel` each time). The WPF designer offers "Convert to New Resource..." for a value
+that the element sets itself: `design/convert-to-resource` moves it into the root's `Resources` and leaves a `StaticResource`, or a
+`DynamicResource` on the root itself, whose attributes are read before its resources. Refused, with the reason: bindings and references
+(also inside a brush), named objects, `Auto`, types that XAML cannot name, and a name in use. A new resource goes only into the document,
+not into App.xaml or another dictionary.
+
+`AddResource` is the one way to add to a dictionary in the host: the element is parsed with its `x:Key`. The live dictionary files an
+element under the key it has when it is added, so a key set afterwards made the second "Create Empty Style" for a type fail.

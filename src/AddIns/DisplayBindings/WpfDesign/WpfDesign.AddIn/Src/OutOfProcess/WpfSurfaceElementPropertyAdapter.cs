@@ -8,7 +8,9 @@ using System.Windows;
 using System.Windows.Media;
 
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Designer.Presentation;
+using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 using ICSharpCode.SharpDevelop.Designer.Surface;
 using ICSharpCode.WpfDesign.SurfaceHost;
@@ -37,7 +39,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		internal DesignerSessionState? EditedState { get; init; }
 	}
 
-	public sealed class WpfSurfaceElementPropertyAdapter : ICustomTypeDescriptor, IPropertyGridEventSource, IEventBindingHost, IItemsCollectionEditorHost, ITreeItemsEditorHost, IBrushEditorHost, ITransformEditorHost, IDesignFrameSource, IImageSourceCandidates
+	public sealed class WpfSurfaceElementPropertyAdapter : ICustomTypeDescriptor, IPropertyGridEventSource, IEventBindingHost, IItemsCollectionEditorHost, ITreeItemsEditorHost, IBrushEditorHost, ITransformEditorHost, IDesignFrameSource, IImageSourceCandidates, IPropertyRowCommands
 	{
 		readonly WpfSurfaceHostClient client;
 		readonly DesignerElementNode node;
@@ -190,6 +192,38 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			if (!node.Properties.Any(property => property.Name == propertyName && property.EditorKind == "ResourceReference"))
 				throw new InvalidOperationException("Not an editable resource reference: " + propertyName);
 			return QueueEdit(version => client.SetResourceReferenceAsync(version, node.Id, propertyName, kind, key));
+		}
+
+		internal const string ConvertToResourceText = "Convert to New Resource...";
+
+		System.Collections.Generic.IReadOnlyList<PropertyRowCommand> IPropertyRowCommands.GetPropertyCommands(string propertyName)
+			=> CanBecomeResource(FindProperty(propertyName))
+				? new[] { new PropertyRowCommand(ConvertToResourceText, () => ConvertToResource(propertyName)) }
+				: Array.Empty<PropertyRowCommand>();
+
+		/// <summary>Whether the element sets a value of its own; the host refuses what cannot be a resource, and says why.</summary>
+		static bool CanBecomeResource(DesignerPropertyInfo? property)
+			=> property is { ShouldSerialize: true, IsNull: false, Name: not "Name" } && property.EditorKind switch {
+				"" => !DesignerPropertySemantics.IsReadOnly(property),
+				"Brush" => property.Brush is { Kind: not ("Resource" or "ColorResource" or "System" or "Null") },
+				"Transform" => true,
+				_ => false
+			};
+
+		async void ConvertToResource(string propertyName)
+		{
+			try {
+				var owner = string.IsNullOrEmpty(node.Name) ? node.Type.Substring(node.Type.LastIndexOf('.') + 1) : node.Name;
+				var key = await SD.MessageService.ShowInputBoxAsync("Convert to New Resource", "Name of the resource:", owner + propertyName.Replace(".", ""));
+				if (string.IsNullOrWhiteSpace(key))
+					return;
+				var outcome = await QueueEdit(version => client.ConvertToResourceAsync(version, node.Id, propertyName, key));
+				if (!outcome.Accepted)
+					SD.MessageService.ShowError(outcome.Error);
+			} catch (Exception exception) {
+				AddInLog.Log.Error(exception.Message, exception);
+				SD.MessageService.ShowError(exception.Message);
+			}
 		}
 
 		/// <summary>Commits an edited transform (<c>design/set-transform</c>); only a host-published Transform

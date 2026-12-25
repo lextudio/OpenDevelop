@@ -173,6 +173,8 @@ sealed class MultiDocumentWpfSurfaceHostService : IDesignerChildService
 	public DesignerSessionState SetRichText(string sessionId, string documentId, long baseVersion, string elementId, DesignerRichTextRun[] runs) => Checked(sessionId, documentId).SetRichText(baseVersion, elementId, runs);
 	[JsonRpcMethod("design/set-resource-reference")]
 	public DesignerSessionState SetResourceReference(string sessionId, string documentId, long baseVersion, string elementId, string propertyName, string kind, string key) => Checked(sessionId, documentId).SetResourceReference(baseVersion, elementId, propertyName, kind, key);
+	[JsonRpcMethod("design/convert-to-resource")]
+	public DesignerSessionState ConvertToResource(string sessionId, string documentId, long baseVersion, string elementId, string propertyName, string key) => Checked(sessionId, documentId).ConvertToResource(baseVersion, elementId, propertyName, key);
 	[JsonRpcMethod("design/set-grid-track-unit")]
 	public DesignerSessionState SetGridTrackUnit(string sessionId, string documentId, long baseVersion, string elementId, bool isRow, int index, string unit) => Checked(sessionId, documentId).SetGridTrackUnit(baseVersion, elementId, isRow, index, unit);
 	[JsonRpcMethod("design/set-grid-tracks")]

@@ -434,6 +434,10 @@ public sealed class WpfSurfaceHostClient : RecoverableDesignerDocumentHostClient
 	public Task<DesignerSessionState> SetResourceReferenceAsync(long baseVersion, string elementId, string propertyName, string kind, string key, CancellationToken cancellationToken = default)
 		=> TrackMutationAsync(HostConnection.InvokeAsync<DesignerSessionState>("design/set-resource-reference", new { sessionId = SessionId, documentId = DocumentId, baseVersion, elementId, propertyName, kind, key }, cancellationToken), cancellationToken);
 
+	/// <summary>Moves a property's value into the root's Resources under a new key and points the property at it (<c>design/convert-to-resource</c>).</summary>
+	public Task<DesignerSessionState> ConvertToResourceAsync(long baseVersion, string elementId, string propertyName, string key, CancellationToken cancellationToken = default)
+		=> TrackMutationAsync(HostConnection.InvokeAsync<DesignerSessionState>("design/convert-to-resource", new { sessionId = SessionId, documentId = DocumentId, baseVersion, elementId, propertyName, key }, cancellationToken), cancellationToken);
+
 	/// <summary>Changes one Grid row's/column's unit to <c>Pixel</c>, <c>Star</c> or <c>Auto</c>.</summary>
 	public Task<DesignerSessionState> SetGridTrackUnitAsync(long baseVersion, string elementId, bool isRow, int index, string unit, CancellationToken cancellationToken = default)
 		=> TrackMutationAsync(HostConnection.InvokeAsync<DesignerSessionState>("design/set-grid-track-unit", new { sessionId = SessionId, documentId = DocumentId, baseVersion, elementId, isRow, index, unit }, cancellationToken), cancellationToken);

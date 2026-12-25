@@ -3,6 +3,7 @@ using ICSharpCode.Core;
 using System.Composition;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -95,6 +96,7 @@ internal sealed class PropertyPadViewModel : ToolPaneModel, IPropertyPadHost, ID
         // LibreWPF's ClickCount/MouseDoubleClick delivery is not reliable across control types.
         propertyGrid.MouseDoubleClick += OnGridMouseDoubleClick;
         propertyGrid.PreviewMouseLeftButtonDown += OnGridPreviewMouseLeftButtonDown;
+        propertyGrid.ContextMenuOpening += OnGridContextMenuOpening;
         propertyGrid.GotKeyboardFocus += (_, e) => PropertyPadNumberEditor.CommitWhenDone(e.NewFocus as DependencyObject);
 
         SD.Services.AddService(typeof(IPropertyPadHost), this);
@@ -148,6 +150,39 @@ internal sealed class PropertyPadViewModel : ToolPaneModel, IPropertyPadHost, ID
             return;
         if (BindEventFromRow(e.OriginalSource))
             e.Handled = true;
+    }
+
+    /// <summary>The menu of a row, on its name: a text box in the row has the usual menu of its own.</summary>
+    void OnGridContextMenuOpening(object sender, ContextMenuEventArgs e)
+    {
+        for (var hit = e.OriginalSource as DependencyObject; hit != null; hit = hit is Visual ? VisualTreeHelper.GetParent(hit) : LogicalTreeHelper.GetParent(hit)) {
+            if (hit is TextBoxBase)
+                return;
+            if (((hit as FrameworkElement)?.DataContext ?? hit) is not Xceed.Wpf.Toolkit.PropertyGrid.PropertyItem item)
+                continue;
+            if (CreateRowMenu(item.PropertyDescriptor?.Name) is not { } menu)
+                return;
+            menu.PlacementTarget = propertyGrid;
+            menu.Placement = PlacementMode.MousePoint;
+            menu.IsOpen = true;
+            e.Handled = true;
+            return;
+        }
+    }
+
+    /// <summary>The commands that the shown object has for one property, or null when it has none.</summary>
+    internal ContextMenu CreateRowMenu(string propertyName)
+    {
+        if (string.IsNullOrEmpty(propertyName) || Grid.SelectedObject is not IPropertyRowCommands source
+            || source.GetPropertyCommands(propertyName) is not { Count: > 0 } commands)
+            return null;
+        var menu = new ContextMenu();
+        foreach (var command in commands) {
+            var entry = new MenuItem { Header = command.Text };
+            entry.Click += (_, _) => command.Execute();
+            menu.Items.Add(entry);
+        }
+        return menu;
     }
 
     bool BindEventFromRow(object originalSource)
