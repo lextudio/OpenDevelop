@@ -37,13 +37,13 @@ Every function of ILSpyAddIn is to be kept. Its files stay in their folder, are 
 connected step by step, as they are; improvements come after
 that. Missing in the IDE, though ILSpy's code for it is here:
 
-- Copying the full name of a symbol, and searching Microsoft's documentation for it, from a decompiled file. ILSpy's nodes have both entries.
 - Extracting the entries of a single-file bundle, which has no node in the Projects pad.
 - Saving several assemblies as one solution, and decompiling several members into one document.
 - Setting the target framework an assembly's references are searched for.
-- Most switches of the engine and ILSpy's display settings. Tools > Options > Decompiler has the C# version and the switches in
-  `DecompilerOptions.Switches`, which hold for ILSpy's documents too; the rest keeps the values in `ILSpy.xml`.
-- Opening from the global assembly cache (Windows) and from a running process.
+
+Tools > Options > Decompiler has the C# version and the switches in `DecompilerOptions.Switches`. ILSpy's own options dialog, with all
+switches and its display settings, opens from the ILSpy tool bar (`IlSpyOptionsCommand`). Both change `DecompilerOptions.Current`, which holds
+for the files in the Projects pad and for ILSpy's documents. File > Open has the global assembly cache (Windows only) and running processes.
 
 CodeLens shows no counts in decompiled files: `OpenLensRenderer` asks for them only in projects of the solution. ILAst and the pane Debug Steps
 exist in Debug builds only, as in ILSpy.
