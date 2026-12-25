@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The launcher's half that uses the IDE's own assemblies. It is a file beside them in the application. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>OpenDevelop.Launchers.iPad.Ide</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- The IDE's files as Shared/stage-ide.ps1 collects them. -->
+    <IdeFolder Condition="'$(IdeFolder)' == ''">$(MSBuildThisFileDirectory)../../../../../artifacts/ipad/files/ide/</IdeFolder>
+    <NoWarn>$(NoWarn);MSB3277;CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Shared/FileDialogs.cs;../../Shared/LastSession.cs;../../Shared/Ide/*.cs" />
+    <Reference Include="$(IdeFolder)OpenAvalon.Abstractions.dll" Private="false" />
+    <Reference Include="$(IdeFolder)PresentationFramework.dll;$(IdeFolder)PresentationCore.dll;$(IdeFolder)WindowsBase.dll;$(IdeFolder)System.Xaml.dll" Private="false" />
+    <Reference Include="$(IdeFolder)OpenDevelop.dll;$(IdeFolder)ICSharpCode.*.dll;$(IdeFolder)Nerdbank.Streams.dll;$(IdeFolder)log4net.dll" Private="false" />
+  </ItemGroup>
+  <Target Name="CheckIdeFolder" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(IdeFolder)OpenDevelop.dll')" Text="$(IdeFolder) has no IDE. Build the launcher with build.ps1." />
+  </Target>
+</Project>

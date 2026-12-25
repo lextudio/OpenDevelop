@@ -1,0 +1,141 @@
+#!/usr/bin/env pwsh
+# Builds the iPad launcher with the IDE's files, from a desktop build for Release, into artifacts/ipad:
+#   OpenDevelop.app  the application, not signed yet; sign.ps1 does that
+#   files/           what was collected for it: ide/, dotnet/ and OpenDevelop.iPad.Ide.dll
+# Needs macOS, the iOS workload of the .NET SDK and the Xcode that goes with it.
+#
+#   build.ps1 [-NoSdk] [-Configuration Release] [-IdeSource <folder>]
+#
+# -NoSdk leaves out the packed .NET SDK; the IDE then cannot build. -IdeSource names another checkout whose desktop build is used.
+param(
+    [switch]$NoSdk,
+    [ValidateSet('Debug', 'Release')][string]$Configuration = 'Release',
+    [string]$IdeSource
+)
+
+. "$PSScriptRoot/../Shared/files.ps1"
+
+$shared = Get-FullPath "$PSScriptRoot/../Shared"
+$repository = Get-FullPath "$PSScriptRoot/../../../.."
+$IdeSource = $IdeSource ? (Get-FullPath $IdeSource) : $repository
+$output = "$repository/artifacts/ipad"
+$files = "$output/files"
+$ide = "$files/ide"
+$app = "$output/OpenDevelop.app"
+$dotnet = $env:DOTNET ? $env:DOTNET : 'dotnet'
+if (-not $env:NUGET_PACKAGES) { $env:NUGET_PACKAGES = "$repository/artifacts/nuget-packages" }
+
+function Invoke-Dotnet {
+    & $dotnet @args | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw "dotnet $($args[0..1] -join ' ') failed." }
+}
+
+function Build-Project([string]$project, [string[]]$more = @()) {
+    Invoke-Dotnet build $project '-c' 'Release' '-v:q' '-nologo' '-clp:ErrorsOnly;NoSummary' @more
+}
+
+<# Version, identity and whether an assembly was compiled without optimization; null for a file that is no assembly. #>
+function Read-Assembly([string]$file) {
+    $image = [Reflection.PortableExecutable.PEReader]::new([IO.File]::OpenRead($file))
+    try {
+        if (-not $image.HasMetadata) { return $null }
+        $metadata = [Reflection.Metadata.PEReaderExtensions]::GetMetadataReader($image)
+        if (-not $metadata.IsAssembly) { return $null }
+        $assembly = $metadata.GetAssemblyDefinition()
+        $unoptimized = $false
+        foreach ($handle in $assembly.GetCustomAttributes()) {
+            $attribute = $metadata.GetCustomAttribute($handle)
+            if ($attribute.Constructor.Kind -ne 'MemberReference') { continue }
+            $type = $metadata.GetMemberReference([Reflection.Metadata.MemberReferenceHandle]$attribute.Constructor).Parent
+            if ($type.Kind -ne 'TypeReference') { continue }
+            if ($metadata.GetString($metadata.GetTypeReference([Reflection.Metadata.TypeReferenceHandle]$type).Name) -cne 'DebuggableAttribute') { continue }
+            $value = $metadata.GetBlobBytes($attribute.Value)  # 1, 0 and the modes as a number
+            $unoptimized = $value.Length -ge 6 -and ([BitConverter]::ToInt32($value, 2) -band [Diagnostics.DebuggableAttribute+DebuggingModes]::DisableOptimizations) -ne 0
+        }
+        return [pscustomobject]@{
+            Version = $assembly.Version
+            Id = $metadata.GetGuid($metadata.GetModuleDefinition().Mvid)
+            Unoptimized = $unoptimized
+        }
+    }
+    finally { $image.Dispose() }
+}
+
+Write-Host "The IDE's files"
+[void][IO.Directory]::CreateDirectory($files)
+# Chat and the Start Page are extensions with a process of their own, which the iPad cannot start. The terminal has no library for it.
+& "$shared/stage-ide.ps1" $IdeSource $ide -Configuration $Configuration -Without AddIns/Misc/Chat, AddIns/Misc/StartPage, AddIns/Misc/Terminal
+$built = "$IdeSource/src/Main/SharpDevelop/bin/$Configuration/net11.0-windows"
+# The C# host, which runs in the IDE's process here, and the one library of it that the IDE does not have.
+[void][IO.Directory]::CreateDirectory("$ide/RoslynHost")
+Copy-Into "$built/RoslynHost/ICSharpCode.Roslyn.Host.dll" "$ide/RoslynHost"
+Copy-Into "$built/RoslynHost/ICSharpCode.Designer.Server.dll" $ide
+# .NET 11.0.1's interpreter takes the wrong catch block in methods that were compiled without optimization.
+$unoptimized = [IO.Directory]::GetFiles($ide, '*.dll', [IO.SearchOption]::AllDirectories).Where({ [IO.Path]::GetFileName($_) -match '^(ICSharpCode|OpenDevelop)\.' -and (Read-Assembly $_).Unoptimized })
+if ($unoptimized) { throw "These were compiled without optimization; build the IDE as doc/technotes/ipad-launcher.md says: $($unoptimized.ForEach({ [IO.Path]::GetRelativePath($ide, $_) }) -join ', ')" }
+
+Build-Project "$PSScriptRoot/Ide/OpenDevelop.iPad.Ide.csproj" "-p:IdeFolder=$ide/"
+Copy-Into "$PSScriptRoot/Ide/bin/Release/net11.0/OpenDevelop.iPad.Ide.dll" $files
+
+Write-Host 'The application'
+$project = "$PSScriptRoot/OpenDevelop.iPad.csproj"
+$framework = 'net11.0-ios27.2'
+Build-Project $project '-f', $framework, "-p:IdeFolder=$ide/"
+$precompiled = (& $dotnet msbuild $project -getItem:PrecompiledFromIde "-p:TargetFramework=$framework" | ConvertFrom-Json).Items.PrecompiledFromIde.Identity
+$bundle = "$PSScriptRoot/bin/Release/$framework/ios-arm64/OpenDevelop.iPad.app"
+
+if ($NoSdk) {
+    if ([IO.Directory]::Exists("$files/dotnet")) { [IO.Directory]::Delete("$files/dotnet", $true) }
+}
+else {
+    Write-Host 'The packed .NET SDK'
+    Build-Project "$shared/InProcessCsc/InProcessCsc.csproj"
+    Invoke-Dotnet restore "$shared/Sdk/WpfPackages.csproj" '-v:q' '-nologo'
+    $version = "$(& $dotnet --version)".Trim()
+    $sdks = (& $dotnet --list-sdks).Where({ $_.StartsWith("$version [") }, 'First')[0].Substring($version.Length + 2).TrimEnd(']')
+    $openAvalon = ([IO.File]::ReadAllText("$repository/global.json") | ConvertFrom-Json).'msbuild-sdks'.'OpenAvalon.Sdk'
+    & "$shared/Sdk/pack-sdk.ps1" "$files/dotnet" ([IO.Path]::GetDirectoryName($sdks)) $version "$shared/InProcessCsc/bin/Release/net11.0/InProcessCsc.dll" "$shared/Sdk/obj/project.assets.json" $openAvalon
+
+    # The IDE and MSBuild share a process, which can have one version of each library: the newer one.
+    $sdk = "$files/dotnet/sdk/$version"
+    $removed = 0
+    foreach ($file in [IO.Directory]::GetFiles($sdk, '*.dll')) {
+        $name = [IO.Path]::GetFileNameWithoutExtension($file)
+        $other = "$ide/$name.dll"
+        if (-not [IO.File]::Exists($other)) { continue }
+        [IO.File]::Delete($name -cin $precompiled -or (Read-Assembly $other).Version -gt (Read-Assembly $file).Version ? $file : $other)
+        $removed++
+    }
+    Write-Host "$removed libraries were in the IDE and in the SDK; the newer ones are kept"
+    # On a desktop the IDE writes this at its start; here its folder is read-only. Without it no project with an SDK from a package opens.
+    [IO.File]::WriteAllText("$ide/SdkResolvers/Microsoft.Build.NuGetSdkResolver/Microsoft.Build.NuGetSdkResolver.xml", "<SdkResolver>
+  <Path>../../../dotnet/sdk/$version/Microsoft.Build.NuGetSdkResolver.dll</Path>
+</SdkResolver>
+")
+    foreach ($name in $precompiled) {
+        $file = "$sdk/Roslyn/bincore/$name.dll"
+        if ([IO.File]::Exists($file) -and (Read-Assembly $file).Version -gt (Read-Assembly "$ide/$name.dll").Version) {
+            throw "The compiler of the SDK $version needs a newer $name than the IDE has. Use the SDK that goes with the IDE's Roslyn."
+        }
+    }
+}
+# .NET ends the application when code that was compiled ahead is not from the library that it finds.
+foreach ($name in $precompiled) {
+    if ((Read-Assembly "$bundle/$name.dll").Id -ne (Read-Assembly "$ide/$name.dll").Id) { throw "$name in the application is not the IDE's. Delete $PSScriptRoot/obj and build again." }
+}
+
+# iPadOS refuses an application that holds programs or libraries of macOS.
+$magic = [byte[]]::new(4)
+foreach ($file in [IO.Directory]::GetFiles($files, '*', [IO.SearchOption]::AllDirectories)) {
+    $stream = [IO.File]::OpenRead($file)
+    $length = $stream.Read($magic, 0, 4)
+    $stream.Dispose()
+    if ($length -eq 4 -and [Convert]::ToHexString($magic) -cin 'CFFAEDFE', 'CEFAEDFE', 'CAFEBABE') { [IO.File]::Delete($file) }
+}
+
+if ([IO.Directory]::Exists($app)) { [IO.Directory]::Delete($app, $true) }
+foreach ($folder in $bundle, $files) {
+    & cp -cR "$folder/." $app  # clones, which take no space; .NET would lose the links of the frameworks
+    if ($LASTEXITCODE -ne 0) { throw "$folder was not copied." }
+}
+& du -sh $app "$app/Frameworks" "$app/ide" "$app/dotnet"

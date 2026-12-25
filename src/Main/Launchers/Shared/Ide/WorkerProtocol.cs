@@ -12,7 +12,7 @@ namespace OpenDevelop.Launchers.Ide;
 /// </summary>
 sealed class WorkerProtocol : IDisposable
 {
-	const uint OutputKind = 1, ErrorKind = 2, ExitKind = 3;
+	internal const uint OutputKind = 1, ErrorKind = 2, ExitKind = 3;
 
 	readonly Stream stream;
 	readonly CancellationTokenSource gone = new();

@@ -1,0 +1,98 @@
+using System.Collections;
+using System.ComponentModel;
+using System.IO;
+using System.IO.Pipelines;
+using System.Text;
+using ICSharpCode.SharpDevelop;
+using Nerdbank.Streams;
+using OpenDevelop.Launchers.Ide;
+
+namespace OpenDevelop.Launchers.iPad.Ide;
+
+/// <summary>Runs `dotnet build` and its relatives in the IDE's own process, through <see cref="BuildHost"/>. iPadOS starts no other program.</summary>
+sealed class DotnetInProcess : IProgramProcessStarter
+{
+	public DotnetInProcess(string dotnet) => BuildHost.UseSdk(dotnet);
+
+	public IProgramProcess Start(ProgramProcessStart start)
+	{
+		if (Path.GetFileNameWithoutExtension(start.Executable) != "dotnet")
+			throw new Win32Exception(2, $"The iPad cannot start '{start.Executable}'."); // "not found"
+		return new Program(start);
+	}
+
+	/// <summary>The program's side of <see cref="WorkerProtocol"/>, which is Native/dotnet.c on Android.</summary>
+	sealed class Program : IProgramProcess
+	{
+		/// <summary>The exit code of a program that was killed.</summary>
+		const int Killed = 137;
+
+		readonly Stream channel;
+		readonly TaskCompletionSource<int> exit = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		// Without a limit: a reader may wait for the exit first.
+		readonly Pipe output = new(new(pauseWriterThreshold: 0)), error = new(new(pauseWriterThreshold: 0));
+		readonly ProgramProcessStart start;
+
+		public Program(ProgramProcessStart start)
+		{
+			this.start = start;
+			(channel, var host) = FullDuplexStream.CreatePair();
+			BuildHost.Serve(host);
+			var environment = start.Environment ?? Environment.GetEnvironmentVariables().Cast<DictionaryEntry>().Select(entry => KeyValuePair.Create((string)entry.Key, (string)entry.Value!));
+			using (var writer = new BinaryWriter(channel, Encoding.UTF8, leaveOpen: true)) {
+				WriteText(string.IsNullOrEmpty(start.WorkingDirectory) ? Environment.CurrentDirectory : start.WorkingDirectory);
+				WriteList([.. start.Arguments]);
+				WriteList([.. environment.Select(variable => variable.Key + "=" + variable.Value)]);
+
+				void WriteText(string text)
+				{
+					byte[] bytes = Encoding.UTF8.GetBytes(text);
+					writer.Write(bytes.Length);
+					writer.Write(bytes);
+				}
+
+				void WriteList(string[] texts)
+				{
+					writer.Write(texts.Length);
+					foreach (string text in texts)
+						WriteText(text);
+				}
+			}
+			new Thread(Read) { IsBackground = true, Name = "dotnet output" }.Start();
+		}
+
+		void Read()
+		{
+			int code = Killed;
+			try {
+				var reader = new BinaryReader(channel);
+				while (true) {
+					uint kind = reader.ReadUInt32(), value = reader.ReadUInt32();
+					if (kind == WorkerProtocol.ExitKind) {
+						code = (int)value;
+						break;
+					}
+					var pipe = kind == WorkerProtocol.ErrorKind && start.Output != ProgramOutput.Combined ? error : output;
+					pipe.Writer.WriteAsync(reader.ReadBytes((int)value)).AsTask().Wait();
+				}
+			} catch (Exception ex) when (ex is IOException or InvalidOperationException) {
+				// Killed, or the build host failed and has written why to the log.
+			}
+			output.Writer.Complete();
+			error.Writer.Complete();
+			exit.TrySetResult(code);
+			channel.Dispose();
+		}
+
+		public int? ProcessId => null;
+		public Task<int> Exit => exit.Task;
+		public bool WaitForExit(int millisecondsTimeout) => exit.Task.Wait(millisecondsTimeout);
+		public void Kill(bool entireProcessTree) => channel.Dispose();
+		public Stream? StandardInput => start.RedirectInput ? Stream.Null : null;
+		public Stream? StandardOutput { get => field ??= start.Output is ProgramOutput.None or ProgramOutput.ErrorOnly ? null : output.Reader.AsStream(); }
+		public Stream? StandardError { get => field ??= start.Output is ProgramOutput.Separate or ProgramOutput.ErrorOnly ? error.Reader.AsStream() : null; }
+
+		// The streams hold nothing but memory, and the program goes on.
+		public void Dispose() { }
+	}
+}

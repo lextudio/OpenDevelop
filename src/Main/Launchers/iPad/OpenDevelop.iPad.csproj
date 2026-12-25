@@ -1,0 +1,38 @@
+<Project Sdk="OpenAvalon.Sdk">
+  <!-- The IDE on an iPad. The application holds WPF and this launcher; build.ps1 puts the IDE's own files beside them, because the IDE loads
+       its add-ins by path. See doc/technotes/ipad-launcher.md. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- The version of the iOS SDK that the installed Xcode has. -->
+    <TargetFrameworks>net11.0-ios27.2</TargetFrameworks>
+    <RootNamespace>OpenDevelop.Launchers.iPad</RootNamespace>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LibreWpfApplication>OpenDevelop.Launchers.iPad.IdeLauncher</LibreWpfApplication>
+    <ApplicationId>com.lextudio.opendevelop</ApplicationId>
+    <ApplicationTitle>OpenDevelop</ApplicationTitle>
+    <ApplicationDisplayVersion>6.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <RuntimeIdentifier>ios-arm64</RuntimeIdentifier>
+    <SupportedOSPlatformVersion>17.0</SupportedOSPlatformVersion>
+    <!-- sign.ps1 does it, once all files are there. -->
+    <EnableCodeSigning>false</EnableCodeSigning>
+    <!-- The IDE's files need parts of the libraries that no compiler can see here. -->
+    <MtouchLink>None</MtouchLink>
+    <EnableTrimAnalyzer>false</EnableTrimAnalyzer>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <LeXtudioFontsCopyToOutput>false</LeXtudioFontsCopyToOutput>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Ide/**</DefaultItemExcludes>
+    <!-- The IDE's files as Shared/stage-ide.ps1 collects them. -->
+    <IdeFolder Condition="'$(IdeFolder)' == ''">$(MSBuildThisFileDirectory)../../../../artifacts/ipad/files/ide/</IdeFolder>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Only what is part of the application is compiled ahead; the rest is interpreted. Roslyn is what the user waits for. -->
+    <PrecompiledFromIde Include="Microsoft.CodeAnalysis;Microsoft.CodeAnalysis.CSharp;Microsoft.CodeAnalysis.Workspaces;Microsoft.CodeAnalysis.CSharp.Workspaces;Microsoft.CodeAnalysis.Features;Microsoft.CodeAnalysis.CSharp.Features" />
+    <Reference Include="@(PrecompiledFromIde->'$(IdeFolder)%(Identity).dll')" />
+  </ItemGroup>
+  <Target Name="CheckIdeFolder" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(IdeFolder)OpenDevelop.dll')" Text="$(IdeFolder) has no IDE. Build the launcher with build.ps1." />
+  </Target>
+</Project>
