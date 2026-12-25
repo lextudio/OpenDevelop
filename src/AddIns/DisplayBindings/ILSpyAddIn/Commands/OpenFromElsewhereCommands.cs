@@ -4,12 +4,15 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
+using ICSharpCode.Core;
 using ICSharpCode.ILSpy;
 using ICSharpCode.ILSpy.Views;
 using ICSharpCode.SharpDevelop;
 
+using OpenDevelop.AssemblyProjects;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
+using OpenDevelop.Extensibility.Shell;
 
 namespace ICSharpCode.ILSpyAddIn.Commands
 {
@@ -20,8 +23,13 @@ namespace ICSharpCode.ILSpyAddIn.Commands
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 			=> SD.MainThread.InvokeAsync(async () => {
-				foreach (string path in (Choose() ?? []).OfType<string>())
-					await OpenAssemblyCommand.OpenAsync(path);
+				foreach (string path in (Choose() ?? []).OfType<string>()) {
+					// The program of a process can be native, as PowerShell's is; the IDE would open it as any other file.
+					if (IlSpyMainMenus.Shown || await Task.Run(() => OpenAssemblies.IsAssembly(path), cancellationToken))
+						await OpenAssemblyCommand.OpenAsync(path);
+					else
+						await Extensibility.Shell().ShowPromptAsync(StringParser.Parse("${res:AssemblyProjects.NoAssemblies}", new StringTagPair("Path", path)), PromptOptions.ErrorConfirm, cancellationToken);
+				}
 			}).Unwrap();
 	}
 
