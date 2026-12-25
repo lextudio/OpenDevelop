@@ -7304,6 +7304,37 @@ EndGlobal
         Assert.True(rendered, $"Expected remote language-service declaration bookmarks in the Icon Bar, got: {snapshot}");
     }
 
+    /// <summary>A file's server is known only once its solution is open; the file does not have to be opened again for it.</summary>
+    [Fact]
+    public async Task XamlLanguageService_ServesAFileOpenedBeforeItsSolution()
+    {
+        var solution = _app.LibreWpfSampleSolutionPath;
+        var page = Path.Combine(Path.GetDirectoryName(solution)!, "MainWindow.xaml");
+        var (line, column) = PositionAfterElementPrefix(await File.ReadAllTextAsync(page), "<Grid");
+        await _app.InvokeAsync("od.close-all-document-views");
+        await _app.InvokeAsync("od.close-solution");
+        try
+        {
+            Assert.True((await _app.InvokeAsync("od.open-file", page)).GetProperty("opened").GetBoolean());
+            Assert.Equal(0, (await _app.InvokeAsync("od.completions", page, line, column)).GetProperty("count").GetInt32());
+
+            Assert.True((await _app.InvokeAsync("od.open-solution", solution)).GetProperty("success").GetBoolean());
+
+            JsonElement result = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                result = await _app.InvokeAsync("od.completions", page, line, column);
+                return result.GetProperty("count").GetInt32() > 0;
+            }, TimeSpan.FromSeconds(90)), result.ToString());
+            Assert.Contains(result.GetProperty("items").EnumerateArray(), item => item.GetProperty("displayText").GetString() == "Grid");
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.close-all-document-views");
+            await _app.InvokeAsync("od.close-solution");
+        }
+    }
+
     /// <summary>
     /// Each XAML runtime has its own language server and a file reaches no other: Microsoft WPF
     /// (profile-aware WinUiXaml.LanguageServer) and LibreWPF (the same server's LibreWPF profile) although both are WPF markup;

@@ -94,6 +94,8 @@ public class XamlLanguageServerProxyTests
 		readonly SemaphoreSlim startedSignal = new(0);
 		readonly Stream clientStream;
 		readonly Task proxy;
+		/// <summary>Tells the proxy that more files may have a server.</summary>
+		public Action Changed = () => { };
 
 		public Harness(Func<string, XamlServerLaunch?> resolve, Func<string, string?>? unavailable = null)
 		{
@@ -105,7 +107,10 @@ public class XamlLanguageServerProxyTests
 				Started.Enqueue((launch, new Peer(serverSide), serverSide));
 				startedSignal.Release();
 				return new XamlServerConnection(proxySide, proxySide, proxySide);
-			}, _ => { }, CancellationToken.None, unavailable);
+			}, _ => { }, CancellationToken.None, unavailable, retry => {
+				Changed = retry;
+				return new SemaphoreSlim(0);
+			});
 		}
 
 		/// <summary>The next server started, after its handshake: it answers initialize with <paramref name="legend"/>.</summary>
@@ -186,6 +191,44 @@ public class XamlLanguageServerProxyTests
 		});
 		JsonObject cleared = await harness.Client.ReadAsync("textDocument/publishDiagnostics");
 		Assert.Empty(cleared["params"]!["diagnostics"]!.AsArray());
+	}
+
+	[Fact]
+	public async Task AFileOpenedBeforeItsSolution_IsOpenedInItsServerLater()
+	{
+		bool solutionOpen = false;
+		await using var harness = new Harness(path => solutionOpen ? ByName(path) : null, _ => solutionOpen ? null : "no solution");
+		await harness.InitializeAsync("type");
+		string first = Uri("wpf-first.xaml"), second = Uri("wpf-second.xaml");
+		await harness.OpenAsync(first, "<Window/>");
+		JsonObject published = await harness.Client.ReadAsync("textDocument/publishDiagnostics");
+		Assert.Equal("no solution", (string?)published["params"]!["diagnostics"]![0]!["message"]);
+		await harness.Client.WriteAsync(new JsonObject {
+			["method"] = "textDocument/didChange",
+			["params"] = new JsonObject {
+				["textDocument"] = new JsonObject { ["uri"] = first, ["version"] = 2 },
+				["contentChanges"] = new JsonArray(new JsonObject { ["text"] = "<Window />" }),
+			},
+		});
+		// Its null answer shows that the change has been read.
+		await harness.RequestAsync(7, "textDocument/hover", first);
+		await harness.Client.ReadAnswerAsync();
+
+		solutionOpen = true;
+		harness.Changed();
+
+		var server = await harness.NextServerAsync("type");
+		JsonObject opened = await server.Server.ReadAsync("textDocument/didOpen");
+		Assert.Equal(first, (string?)opened["params"]!["textDocument"]!["uri"]);
+		Assert.Equal("<Window />", (string?)opened["params"]!["textDocument"]!["text"]);
+		JsonObject cleared = await harness.Client.ReadAsync("textDocument/publishDiagnostics");
+		Assert.Empty(cleared["params"]!["diagnostics"]!.AsArray());
+
+		// Served documents are not opened again.
+		harness.Changed();
+		await harness.OpenAsync(second, "<Window/>");
+		Assert.Equal(second, (string?)(await server.Server.ReadAsync("textDocument/didOpen"))["params"]!["textDocument"]!["uri"]);
+		Assert.Empty(harness.Started);
 	}
 
 	[Fact]

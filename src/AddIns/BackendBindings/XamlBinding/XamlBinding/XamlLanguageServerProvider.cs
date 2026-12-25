@@ -4,7 +4,10 @@ using System.Diagnostics;
 using System.IO.Pipelines;
 using System.Threading;
 using System.Threading.Tasks;
+using ICSharpCode.ILSpy.Util;
+using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.LanguageServices.Xaml;
+using ICSharpCode.SharpDevelop.Project;
 using Nerdbank.Streams;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Editor;
@@ -32,8 +35,29 @@ namespace ICSharpCode.XamlBinding
 		{
 			var (client, server) = FullDuplexStream.CreatePair();
 			_ = XamlLanguageServerProxy.RunAsync(server, server, Resolve, Start, message => AddInLog.Log.Info(message), CancellationToken.None,
-				UnavailableMessage);
+				UnavailableMessage, Watch);
 			return Task.FromResult<IDuplexPipe?>(client.UsePipe());
+		}
+
+		/// <summary>A file can be open before its solution, its project's entry for it, or the add-in with its server.</summary>
+		static IDisposable Watch(Action retry)
+		{
+			// Not on the UI thread: it reads project files.
+			void Changed() => Task.Run(retry);
+			EventHandler<ProjectItemEventArgs> added = (_, _) => Changed();
+			SD.ProjectService.ProjectItemAdded += added;
+			XamlLanguageServers.Registered += Changed;
+			var opened = MessageBus<SolutionOpenedMessageEventArgs>.Subscribe((_, _) => Changed());
+			return new Subscription(() => {
+				opened.Dispose();
+				XamlLanguageServers.Registered -= Changed;
+				SD.ProjectService.ProjectItemAdded -= added;
+			});
+		}
+
+		sealed class Subscription(Action end) : IDisposable
+		{
+			public void Dispose() => end();
 		}
 
 		/// <summary>The error for a file without a server. Where the platform can start no server, that is no error of the file, so it is only logged.</summary>

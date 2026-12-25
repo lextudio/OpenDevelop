@@ -31,6 +31,8 @@ namespace ICSharpCode.XamlBinding
 	/// legend; each backend's tokens are mapped onto those.</item>
 	/// <item>A backend starts on the first document of its runtime and project (<see cref="XamlServerLaunch.Key"/>), with the
 	/// client's <c>initialize</c> parameters; a document no runtime serves gets null answers.</item>
+	/// <item>A document that no runtime serves when it is opened, such as one opened before its solution, gets its backend as soon
+	/// as there is one.</item>
 	/// <item>Document requests and notifications go to the document's backend, under ids of the proxy's own; cancellation
 	/// follows them. Workspace requests go to every backend and their arrays are joined.</item>
 	/// <item>A backend's notifications and requests go to the client, its requests under the proxy's own ids.</item>
@@ -76,13 +78,15 @@ namespace ICSharpCode.XamlBinding
 		/// <param name="start">Starts a server.</param>
 		/// <param name="log">Receives one line per backend started or lost.</param>
 		/// <param name="unavailable">Why a file that no server serves is an error, or null when it is not one.</param>
+		/// <param name="watch">Gets an action to call, on any thread, whenever <paramref name="resolve"/> may know more files; the result ends the calls.</param>
 		public static Task RunAsync(Stream input, Stream output, Func<string, XamlServerLaunch?> resolve,
 			Func<XamlServerLaunch, XamlServerConnection> start, Action<string> log, CancellationToken cancellationToken,
-			Func<string, string?>? unavailable = null)
-			=> new XamlLanguageServerProxy(input, output, resolve, start, log, unavailable).RunAsync(cancellationToken);
+			Func<string, string?>? unavailable = null, Func<Action, IDisposable>? watch = null)
+			=> new XamlLanguageServerProxy(input, output, resolve, start, log, unavailable).RunAsync(watch, cancellationToken);
 
-		async Task RunAsync(CancellationToken cancellationToken)
+		async Task RunAsync(Func<Action, IDisposable>? watch, CancellationToken cancellationToken)
 		{
+			using IDisposable? watching = watch?.Invoke(OpenUnserved);
 			try {
 				while (await client.ReadAsync(cancellationToken).ConfigureAwait(false) is { } message) {
 					if (await HandleClientMessageAsync(message, cancellationToken).ConfigureAwait(false))
@@ -211,30 +215,53 @@ namespace ICSharpCode.XamlBinding
 			string? uri = (string?)textDocument?["uri"];
 			if (uri == null)
 				return;
+			var document = new Document(uri, (string?)textDocument!["languageId"] ?? "xaml",
+				(int?)textDocument["version"] ?? 0, (string?)textDocument["text"] ?? string.Empty);
+			lock (gate)
+				documents[uri] = document;
+			Serve(uri, document);
+		}
+
+		/// <summary>Looks again for the servers of the open documents that have none.</summary>
+		void OpenUnserved()
+		{
+			KeyValuePair<string, Document>[] unserved;
+			lock (gate)
+				unserved = documents.Where(d => d.Value.Launch == null).ToArray();
+			foreach (var (uri, document) in unserved)
+				Serve(uri, document);
+		}
+
+		/// <summary>Opens a document in the server of its runtime, or shows why there is none.</summary>
+		void Serve(string uri, Document document)
+		{
 			XamlServerLaunch? launch = null;
+			string? error = null;
 			try {
 				if (Uri.TryCreate(uri, UriKind.Absolute, out Uri? parsed) && parsed.IsFile) {
 					launch = resolve(parsed.LocalPath);
-					if (launch == null && unavailable?.Invoke(parsed.LocalPath) is { } error)
-						Report(uri, error);
+					if (launch == null)
+						error = unavailable?.Invoke(parsed.LocalPath);
 				}
 			} catch (Exception ex) {
 				log($"XAML language server proxy: cannot resolve the server of {uri}: {ex.Message}");
-				Report(uri, "No XAML language support: cannot tell which language server serves this file. " + ex.Message);
+				error = "No XAML language support: cannot tell which language server serves this file. " + ex.Message;
 			}
-			var document = new Document(uri, launch, (string?)textDocument!["languageId"] ?? "xaml",
-				(int?)textDocument["version"] ?? 0, (string?)textDocument["text"] ?? string.Empty);
-			Backend? backend;
-			bool started = false;
 			lock (gate) {
-				documents[uri] = document;
-				backend = launch == null ? null : GetOrStart(launch, out started);
-				if (backend == null && launch != null && starts.GetValueOrDefault(launch.Key) >= MaxStarts)
-					Report(uri, "No XAML language support: the language server of this file stopped " + MaxStarts + " times and is not started again.");
-				if (backend == null || started)
-					return; // a new backend opens every document of its key itself
+				// Closed, opened again or served meanwhile.
+				if (!documents.TryGetValue(uri, out Document? current) || current != document || document.Launch != null)
+					return;
+				if (launch != null) {
+					document.Launch = launch;
+					Backend? backend = GetOrStart(launch, out bool started);
+					if (backend == null && starts.GetValueOrDefault(launch.Key) >= MaxStarts)
+						error = "No XAML language support: the language server of this file stopped " + MaxStarts + " times and is not started again.";
+					// A new backend opens every document of its key itself. Sent here, so that no change of the text comes first.
+					if (!started)
+						backend?.Send(document.DidOpen());
+				}
+				Report(uri, error);
 			}
-			backend.Send(document.DidOpen());
 		}
 
 		/// <summary>Shows <paramref name="error"/> on the first line of a file the proxy cannot serve; null takes it back.</summary>
@@ -392,9 +419,10 @@ namespace ICSharpCode.XamlBinding
 			return -1;
 		}
 
-		sealed class Document(string uri, XamlServerLaunch? launch, string languageId, int version, string text)
+		sealed class Document(string uri, string languageId, int version, string text)
 		{
-			public XamlServerLaunch? Launch { get; } = launch;
+			/// <summary>Null while no server serves it.</summary>
+			public XamlServerLaunch? Launch { get; set; }
 			public int Version { get; set; } = version;
 			public string Text { get; set; } = text;
 

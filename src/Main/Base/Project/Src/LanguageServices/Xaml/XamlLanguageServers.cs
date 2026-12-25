@@ -31,6 +31,9 @@ public static class XamlLanguageServers
 	public const string MicrosoftWinUI = "MicrosoftWinUI";
 	public const string Uno = "Uno";
 
+	/// <summary>A runtime has got a server, on any thread.</summary>
+	public static event Action? Registered;
+
 	/// <summary>
 	/// The server key of <paramref name="xamlFileName"/>: an out-of-tree dialect's own key when a
 	/// registered dialect claims the file; otherwise the runtime of the owning project. Null when the
@@ -90,6 +93,7 @@ public static class XamlLanguageServers
 			serverArguments ?? Array.Empty<string>());
 		lock (servers)
 			servers[key] = registration;
+		Registered?.Invoke();
 		return new Registration(key, registration);
 	}
 
@@ -105,6 +109,7 @@ public static class XamlLanguageServers
 		var registration = new ServerRegistration(command, workingDirectory, arguments ?? Array.Empty<string>(), null, Array.Empty<string>());
 		lock (servers)
 			servers[key] = registration;
+		Registered?.Invoke();
 		return new Registration(key, registration);
 	}
 
