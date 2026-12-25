@@ -64,9 +64,9 @@ namespace OpenDevelop.AssemblyProjects
 			choices ??= DecompilerChoices.Default;
 			settings = CreateSettings(choices);
 			LanguageVersionText = choices.LanguageVersionText;
-			module = ModuleFile.Open(AssemblyFile);
+			module = ModuleFile.Open(AssemblyFile, out byte[] contentHash);
 			try {
-				var resolver = new UniversalAssemblyResolver(AssemblyFile, throwOnError: false, module.DetectTargetFrameworkId());
+				var resolver = ModuleFile.Resolver(AssemblyFile, module);
 				foreach (string directory in extraReferenceDirectories ?? Array.Empty<string>())
 					resolver.AddSearchDirectory(directory);
 				Resolver = resolver;
@@ -77,7 +77,7 @@ namespace OpenDevelop.AssemblyProjects
 				filesByPath = Files.ToDictionary(file => file.RelativePath, StringComparer.OrdinalIgnoreCase);
 				filesByType = Files.SelectMany(file => file.Types, (file, type) => (file, type)).ToDictionary(item => item.type, item => item.file);
 				cacheRoot = cache.Root;
-				(Folder, folderUse) = cache.Use(AssemblyFile, Name, Version, module.Metadata.GetGuid(module.Metadata.GetModuleDefinition().Mvid), choices.Fingerprint);
+				(Folder, folderUse) = cache.Use(AssemblyFile, contentHash, Name, Version, module.Metadata.GetGuid(module.Metadata.GetModuleDefinition().Mvid), choices.Fingerprint);
 				Header = DecompiledCache.Header(Folder, FileHeader.Lines(AssemblyFile, Name, Version, DisplayVersion));
 			} catch {
 				folderUse?.Dispose();

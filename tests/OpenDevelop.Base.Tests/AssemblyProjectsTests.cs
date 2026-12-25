@@ -196,6 +196,32 @@ namespace OpenDevelop.Base.Tests
 			Assert.Contains(FileHeaderTests.Shown(documented), third.Header[1]);
 		}
 
+		/// <summary>The user builds the project of an open assembly. On Windows a file that is open can be neither written nor deleted.</summary>
+		[Fact]
+		public async Task AnOpenAssemblyAndItsReferencesCanBeBuiltAgain()
+		{
+			string folder = Directory.CreateDirectory(Path.Combine(root, "bin")).FullName;
+			string Copy(string source)
+			{
+				string file = Path.Combine(folder, Path.GetFileName(source));
+				File.Copy(source, file);
+				return file;
+			}
+			string main = Copy(typeof(DecompiledAssembly).Assembly.Location), reference = Copy(typeof(ICSharpCode.Decompiler.Metadata.PEFile).Assembly.Location);
+			using var assembly = new DecompiledAssembly(main, new DecompiledCache(Path.Combine(root, "cache")));
+			Assert.Contains(reference, assembly.ResolveReferences());
+			var token = TestContext.Current.CancellationToken;
+			await assembly.EnsureFileAsync(assembly.Files[0], token);
+			foreach (string file in new[] { main, reference }) {
+				using (var stream = new FileStream(file, FileMode.Open, FileAccess.Write, FileShare.None))
+					stream.SetLength(0);
+				File.Delete(file);
+			}
+			// What is open goes on with what it was opened with, method bodies included.
+			var last = assembly.Files.Single(file => file.TypeNames.Contains(nameof(DecompiledCache)));
+			Assert.Contains("SHA256", await File.ReadAllTextAsync(await assembly.EnsureFileAsync(last, token), token));
+		}
+
 		[Fact]
 		public void TrimKeepsWhatIsOpenAndWhatWasOpenedLast()
 		{

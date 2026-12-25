@@ -1,6 +1,7 @@
 #nullable enable
 using System.IO;
 using System.Reflection.PortableExecutable;
+using System.Security.Cryptography;
 
 using ICSharpCode.Decompiler.Metadata;
 
@@ -9,22 +10,37 @@ namespace OpenDevelop.AssemblyProjects
 	static class ModuleFile
 	{
 		/// <summary>
-		/// Opens an assembly. PEFile's own constructor for a path leaves the file open when it is damaged or a native library, and on Windows nobody could
-		/// delete or build it again until the garbage collector had run.
+		/// Reads an assembly into memory. The file is free again at once, so that it can be built while it is open here. Read from the file, it could also
+		/// change under the decompiler where the system lets others write to it.
 		/// </summary>
-		internal static PEFile Open(string fileName)
+		internal static PEFile Open(string fileName) => Open(fileName, hash: null);
+
+		/// <param name="contentHash">SHA-256 of what was read: the file may be another one by now.</param>
+		internal static PEFile Open(string fileName, out byte[] contentHash)
 		{
-			var stream = new FileStream(fileName, FileMode.Open, FileAccess.Read, FileShare.Read);
-			PEReader? reader = null;
+			var hash = new byte[SHA256.HashSizeInBytes];
+			contentHash = hash;
+			return Open(fileName, hash);
+		}
+
+		static PEFile Open(string fileName, byte[]? hash)
+		{
+			using var stream = new FileStream(fileName, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+			if (hash != null) {
+				SHA256.HashData(stream, hash);
+				stream.Position = 0;
+			}
+			var reader = new PEReader(stream, PEStreamOptions.PrefetchEntireImage);
 			try {
-				reader = new PEReader(stream);
 				return new PEFile(fileName, reader);
 			} catch {
-				// The reader first: it can have mapped the file.
-				reader?.Dispose();
-				stream.Dispose();
+				reader.Dispose();
 				throw;
 			}
 		}
+
+		/// <summary>Finds what an assembly references. Of those files it reads the metadata, also into memory: the decompiler keeps them until it is done.</summary>
+		internal static UniversalAssemblyResolver Resolver(string assemblyFile, PEFile module)
+			=> new(assemblyFile, throwOnError: false, module.DetectTargetFrameworkId(), streamOptions: PEStreamOptions.PrefetchMetadata);
 	}
 }

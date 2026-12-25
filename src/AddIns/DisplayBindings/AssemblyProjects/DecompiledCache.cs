@@ -46,10 +46,11 @@ namespace OpenDevelop.AssemblyProjects
 		}
 
 		/// <summary>The folder for this assembly, created if needed, and a handle that keeps <see cref="Trim"/> from removing it.</summary>
+		/// <param name="contentHash">SHA-256 of the assembly as it was read.</param>
 		/// <param name="settings">What tells the decompiler settings apart from others that write other code.</param>
-		internal (string Folder, IDisposable Use) Use(string assemblyFile, string name, Version version, Guid moduleVersionId, string settings)
+		internal (string Folder, IDisposable Use) Use(string assemblyFile, byte[] contentHash, string name, Version version, Guid moduleVersionId, string settings)
 		{
-			string folder = Create(FolderName(assemblyFile, name, version, moduleVersionId, settings));
+			string folder = Create(FolderName(assemblyFile, contentHash, name, version, moduleVersionId, settings));
 			string useFile = Path.Combine(folder, UseFileName);
 			// The same assembly can have moved since.
 			if (!File.Exists(useFile) || ReadOrigin(folder) is not { } origin || !File.Exists(origin.AssemblyFile)) {
@@ -149,13 +150,11 @@ namespace OpenDevelop.AssemblyProjects
 		}
 
 		// The module version id alone is not enough: a tool that rewrites an assembly can keep it.
-		static string FolderName(string assemblyFile, string name, Version version, Guid moduleVersionId, string settings)
+		static string FolderName(string assemblyFile, byte[] contentHash, string name, Version version, Guid moduleVersionId, string settings)
 		{
-			using var stream = File.OpenRead(assemblyFile);
-			string content = Convert.ToHexString(SHA256.HashData(stream));
 			// The comments of the documentation file beside the assembly are part of the code.
 			bool documented = File.Exists(Path.ChangeExtension(assemblyFile, ".xml"));
-			string key = $"{FormatVersion}|{typeof(CSharpDecompiler).Assembly.GetName().Version}|{RevisionClass.FullVersion}|{moduleVersionId}|{content}|{documented}|{settings}";
+			string key = $"{FormatVersion}|{typeof(CSharpDecompiler).Assembly.GetName().Version}|{RevisionClass.FullVersion}|{moduleVersionId}|{Convert.ToHexString(contentHash)}|{documented}|{settings}";
 			string safeName = string.Concat(name.Select(c => char.IsLetterOrDigit(c) || c is '.' or '-' or '_' ? c : '_'));
 			if (safeName.Length > 60)
 				safeName = safeName.Substring(0, 60);

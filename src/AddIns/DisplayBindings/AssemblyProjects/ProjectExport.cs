@@ -52,7 +52,7 @@ namespace OpenDevelop.AssemblyProjects
 			bool existed = Directory.Exists(folder), done = false;
 			Directory.CreateDirectory(folder);
 			try {
-				var resolver = new UniversalAssemblyResolver(assemblyFile, throwOnError: false, module.DetectTargetFrameworkId());
+				var resolver = ModuleFile.Resolver(assemblyFile, module);
 				var decompiler = new DecompilerWithHeader(settings, resolver, header) {
 					MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount / 2, 1, 4),
 					ProgressIndicator = progress,

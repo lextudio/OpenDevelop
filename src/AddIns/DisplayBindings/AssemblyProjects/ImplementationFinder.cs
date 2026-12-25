@@ -35,7 +35,7 @@ namespace OpenDevelop.AssemblyProjects
 					return null;
 				if (FindIn(module, documentationId) is { IsNil: false } handle)
 					return new Implementation(file, MetadataTokens.GetToken(handle));
-				file = ForwardedTo(module, documentationId) is { } name ? Resolver(file, module).FindAssemblyFile(name) : null;
+				file = ForwardedTo(module, documentationId) is { } name ? ModuleFile.Resolver(file, module).FindAssemblyFile(name) : null;
 			}
 			return null;
 		}
@@ -88,8 +88,6 @@ namespace OpenDevelop.AssemblyProjects
 			return null;
 		}
 
-		static UniversalAssemblyResolver Resolver(string file, PEFile module) => new(file, throwOnError: false, module.DetectTargetFrameworkId());
-
 		static PEFile? Open(string file)
 		{
 			try {
@@ -113,7 +111,7 @@ namespace OpenDevelop.AssemblyProjects
 					return library;
 				// Whatever the resolver knows: the .NET on the PATH and .NET Framework.
 				var name = module.Metadata.GetAssemblyDefinition().GetAssemblyName();
-				string? found = Resolver(assemblyFile, module).FindAssemblyFile(AssemblyNameReference.Parse(name.FullName));
+				string? found = ModuleFile.Resolver(assemblyFile, module).FindAssemblyFile(AssemblyNameReference.Parse(name.FullName));
 				if (found == null || PathEquals(found, assemblyFile))
 					return null;
 				using var other = Open(found);
