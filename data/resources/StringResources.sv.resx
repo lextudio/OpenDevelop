@@ -12650,4 +12650,25 @@ Varje översättning markeras med att den behöver granskas.</value>
   <data name="AssemblyProjects.Packages" xml:space="preserve">
     <value>NuGet-paket</value>
   </data>
+  <data name="WpfDesign.SuggestedActions.ToolTip" xml:space="preserve">
+    <value>Föreslagna åtgärder (Ctrl+.)</value>
+  </data>
+  <data name="WpfDesign.SuggestedActions.Properties" xml:space="preserve">
+    <value>Vanliga egenskaper</value>
+  </data>
+  <data name="WpfDesign.SuggestedActions.Binding" xml:space="preserve">
+    <value>Bindning</value>
+  </data>
+  <data name="WpfDesign.SuggestedActions.Property" xml:space="preserve">
+    <value>Egenskap:</value>
+  </data>
+  <data name="WpfDesign.SuggestedActions.Path" xml:space="preserve">
+    <value>Sökväg:</value>
+  </data>
+  <data name="WpfDesign.SuggestedActions.Bind" xml:space="preserve">
+    <value>Bind</value>
+  </data>
+  <data name="ICSharpCode.WpfDesign.AddIn.Options.SampleDataForNewLists" xml:space="preserve">
+    <value>Visa exempeldata i nya listor</value>
+  </data>
 </root>

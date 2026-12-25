@@ -12648,4 +12648,25 @@ Jokainen käännös merkitään vahvistamattomaksi.</value>
   <data name="AssemblyProjects.Packages" xml:space="preserve">
     <value>NuGet-paketit</value>
   </data>
+  <data name="WpfDesign.SuggestedActions.ToolTip" xml:space="preserve">
+    <value>Ehdotetut toiminnot (Ctrl+.)</value>
+  </data>
+  <data name="WpfDesign.SuggestedActions.Properties" xml:space="preserve">
+    <value>Yleiset ominaisuudet</value>
+  </data>
+  <data name="WpfDesign.SuggestedActions.Binding" xml:space="preserve">
+    <value>Sidonta</value>
+  </data>
+  <data name="WpfDesign.SuggestedActions.Property" xml:space="preserve">
+    <value>Ominaisuus:</value>
+  </data>
+  <data name="WpfDesign.SuggestedActions.Path" xml:space="preserve">
+    <value>Polku:</value>
+  </data>
+  <data name="WpfDesign.SuggestedActions.Bind" xml:space="preserve">
+    <value>Sido</value>
+  </data>
+  <data name="ICSharpCode.WpfDesign.AddIn.Options.SampleDataForNewLists" xml:space="preserve">
+    <value>Näytä mallitiedot uusissa luetteloissa</value>
+  </data>
 </root>

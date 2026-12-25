@@ -12657,4 +12657,25 @@ Jede Übersetzung wird als ungeprüft markiert.</value>
   <data name="AssemblyProjects.Packages" xml:space="preserve">
     <value>NuGet-Pakete</value>
   </data>
+  <data name="WpfDesign.SuggestedActions.ToolTip" xml:space="preserve">
+    <value>Vorgeschlagene Aktionen (Strg+.)</value>
+  </data>
+  <data name="WpfDesign.SuggestedActions.Properties" xml:space="preserve">
+    <value>Allgemeine Eigenschaften</value>
+  </data>
+  <data name="WpfDesign.SuggestedActions.Binding" xml:space="preserve">
+    <value>Bindung</value>
+  </data>
+  <data name="WpfDesign.SuggestedActions.Property" xml:space="preserve">
+    <value>Eigenschaft:</value>
+  </data>
+  <data name="WpfDesign.SuggestedActions.Path" xml:space="preserve">
+    <value>Pfad:</value>
+  </data>
+  <data name="WpfDesign.SuggestedActions.Bind" xml:space="preserve">
+    <value>Binden</value>
+  </data>
+  <data name="ICSharpCode.WpfDesign.AddIn.Options.SampleDataForNewLists" xml:space="preserve">
+    <value>Beispieldaten in neuen Listen anzeigen</value>
+  </data>
 </root>

@@ -12633,4 +12633,25 @@ Chaque traduction est marquée comme étant à vérifier.</value>
   <data name="AssemblyProjects.Packages" xml:space="preserve">
     <value>Packages NuGet</value>
   </data>
+  <data name="WpfDesign.SuggestedActions.ToolTip" xml:space="preserve">
+    <value>Actions suggérées (Ctrl+.)</value>
+  </data>
+  <data name="WpfDesign.SuggestedActions.Properties" xml:space="preserve">
+    <value>Propriétés communes</value>
+  </data>
+  <data name="WpfDesign.SuggestedActions.Binding" xml:space="preserve">
+    <value>Liaison</value>
+  </data>
+  <data name="WpfDesign.SuggestedActions.Property" xml:space="preserve">
+    <value>Propriété :</value>
+  </data>
+  <data name="WpfDesign.SuggestedActions.Path" xml:space="preserve">
+    <value>Chemin d'accès :</value>
+  </data>
+  <data name="WpfDesign.SuggestedActions.Bind" xml:space="preserve">
+    <value>Lier</value>
+  </data>
+  <data name="ICSharpCode.WpfDesign.AddIn.Options.SampleDataForNewLists" xml:space="preserve">
+    <value>Afficher des exemples de données dans les nouvelles listes</value>
+  </data>
 </root>

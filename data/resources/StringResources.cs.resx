@@ -12640,4 +12640,25 @@ Každý překlad bude označen k ověření.</value>
   <data name="AssemblyProjects.Packages" xml:space="preserve">
     <value>Balíčky NuGet</value>
   </data>
+  <data name="WpfDesign.SuggestedActions.ToolTip" xml:space="preserve">
+    <value>Navrhované akce (Ctrl+.)</value>
+  </data>
+  <data name="WpfDesign.SuggestedActions.Properties" xml:space="preserve">
+    <value>Běžné vlastnosti</value>
+  </data>
+  <data name="WpfDesign.SuggestedActions.Binding" xml:space="preserve">
+    <value>Vazba</value>
+  </data>
+  <data name="WpfDesign.SuggestedActions.Property" xml:space="preserve">
+    <value>Vlastnost:</value>
+  </data>
+  <data name="WpfDesign.SuggestedActions.Path" xml:space="preserve">
+    <value>Cesta:</value>
+  </data>
+  <data name="WpfDesign.SuggestedActions.Bind" xml:space="preserve">
+    <value>Svázat</value>
+  </data>
+  <data name="ICSharpCode.WpfDesign.AddIn.Options.SampleDataForNewLists" xml:space="preserve">
+    <value>Zobrazovat ukázková data v nových seznamech</value>
+  </data>
 </root>
