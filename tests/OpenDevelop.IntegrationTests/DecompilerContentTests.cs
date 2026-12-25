@@ -90,6 +90,10 @@ public sealed class DecompilerContentTests(OpenDevelopAppFixture app)
             Assert.DoesNotContain("Stays", rows);
             Assert.DoesNotContain("Same", rows);
 
+            // The tool bar's own overflow button is the first.
+            await TapAsync("ToggleButton", 1);
+            await RowsAsync("Same");
+
             await TapAsync("Button", 0);
             Assert.Matches("OdCompareRight, .* -> OdCompareLeft, ", await RowsAsync("-> OdCompareLeft"));
         }

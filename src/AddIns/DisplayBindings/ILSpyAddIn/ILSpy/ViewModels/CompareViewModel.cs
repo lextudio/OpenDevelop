@@ -103,7 +103,9 @@ namespace ICSharpCode.ILSpy.ViewModels
 					}
 					break;
 				case nameof(ShowIdentical):
-					this.RootEntry.EnsureChildrenFiltered();
+					// Each level that was opened already: a filter of the root alone reaches only the namespaces.
+					foreach (var node in this.RootEntry.DescendantsAndSelf().OfType<ComparisonEntryTreeNode>().ToArray())
+						node.EnsureChildrenFiltered();
 					break;
 			}
 		}
