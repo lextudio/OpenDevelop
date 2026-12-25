@@ -23,8 +23,13 @@ namespace OpenDevelop.AssemblyProjects
 			var paths = await Extensibility.Shell().ShowOpenMultipleFilesDialogAsync(new FileDialogOptions {
 				Filters = new DialogFilters(new DialogFilter(StringParser.Parse("${res:AssemblyProjects.AssembliesAndPackages}"), ".dll", ".exe", ".winmd", NuGetPackage.Extension), new DialogFilter(StringParser.Parse("${res:SharpDevelop.FileFilter.AllFiles}"), "*")),
 			}, cancellationToken);
-			foreach (string path in paths ?? [])
-				await Extensibility.Documents().OpenDocumentAsync(path, cancellationToken);
+			foreach (string path in paths ?? []) {
+				// Any other file, such as a native library or a damaged assembly, would open as text.
+				if (NuGetPackage.IsPackage(path) || await Task.Run(() => OpenAssemblies.IsAssembly(path), cancellationToken))
+					await Extensibility.Documents().OpenDocumentAsync(path, cancellationToken);
+				else
+					await Extensibility.Shell().ShowPromptAsync(StringParser.Parse("${res:AssemblyProjects.NoAssemblies}", new StringTagPair("Path", path)), PromptOptions.ErrorConfirm, cancellationToken);
+			}
 		}
 	}
 

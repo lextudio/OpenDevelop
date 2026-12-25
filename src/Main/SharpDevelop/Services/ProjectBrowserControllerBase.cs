@@ -847,7 +847,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
     public void OpenProjectReference(ProjectBrowserNodeContext? node = null)
     {
         var target = ResolveNode(node);
-        if (target is null || target.Kind != ProjectBrowserNodeKind.ProjectReference)
+        if (target is null || target.Kind != ProjectBrowserNodeKind.ProjectReference && !target.IsReferencedFile)
         {
             return;
         }

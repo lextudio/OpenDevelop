@@ -108,6 +108,9 @@ internal sealed record ProjectBrowserNodeContext(
     /// <summary>Nodes that stand for one file on disk, including solution items (which are not project items).</summary>
     public bool IsFileNode => IsFileLike || Kind is ProjectBrowserNodeKind.SolutionItem or ProjectBrowserNodeKind.WorkspaceFile or ProjectBrowserNodeKind.ReadOnlyFile;
 
+    /// <summary>A reference to an assembly by its path. One by name only, such as a framework's, has no file here.</summary>
+    public bool IsReferencedFile => Kind == ProjectBrowserNodeKind.Reference && System.IO.Path.IsPathFullyQualified(FullPath) && System.IO.File.Exists(FullPath);
+
     public bool IsProjectItemLike =>
         IsFileLike
             || Kind is ProjectBrowserNodeKind.Reference
@@ -127,7 +130,8 @@ internal sealed record ProjectBrowserNodeContext(
                     ? ProjectBrowserNodeState.UnavailableProject
                     : ProjectBrowserNodeState.LoadedProject),
             ProjectBrowserNodeKind.DependenciesFolder or ProjectBrowserNodeKind.ReferencesFolder or ProjectBrowserNodeKind.PackagesFolder => ProjectBrowserNodeState.Folder,
-            ProjectBrowserNodeKind.Reference or ProjectBrowserNodeKind.PackageReference => ProjectBrowserNodeState.File | ProjectBrowserNodeState.RemovableReference,
+            ProjectBrowserNodeKind.Reference or ProjectBrowserNodeKind.PackageReference => ProjectBrowserNodeState.File | ProjectBrowserNodeState.RemovableReference
+                | (IsReferencedFile ? ProjectBrowserNodeState.OpenReference : ProjectBrowserNodeState.NoState),
             ProjectBrowserNodeKind.ProjectReference => ProjectBrowserNodeState.File | ProjectBrowserNodeState.RemovableReference | ProjectBrowserNodeState.OpenReference,
             ProjectBrowserNodeKind.Folder => ProjectBrowserNodeState.Folder | ProjectBrowserNodeState.CreateChild | ProjectBrowserNodeState.Renameable | ProjectBrowserNodeState.Deletable | ProjectBrowserNodeState.RemovableFromSolution | ProjectBrowserNodeState.AddExisting | ProjectBrowserNodeState.InProject,
             ProjectBrowserNodeKind.GhostFolder => ProjectBrowserNodeState.Folder | ProjectBrowserNodeState.None,

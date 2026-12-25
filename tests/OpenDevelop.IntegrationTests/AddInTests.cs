@@ -6378,6 +6378,50 @@ EndGlobal
         }
     }
 
+    [Fact]
+    public async Task OpenOnAnAssemblyReference_OpensTheAssembly()
+    {
+        var assembly = Path.Combine(Path.GetDirectoryName(_app.DebugTestProjectPath)!, "bin", "Debug", "net10.0", "DebugTestApp.dll");
+        Assert.True(File.Exists(assembly), $"Expected the DebugTestApp fixture to already be built at {assembly} (see prerequisites)");
+        var folder = Directory.CreateTempSubdirectory("od-assembly-reference-").FullName;
+        string? name = null;
+        try
+        {
+            await File.WriteAllTextAsync(Path.Combine(folder, "App.csproj"), $"""
+                <Project Sdk="Microsoft.NET.Sdk">
+                  <PropertyGroup><TargetFramework>net11.0</TargetFramework></PropertyGroup>
+                  <ItemGroup><Reference Include="DebugTestApp"><HintPath>{assembly}</HintPath></Reference></ItemGroup>
+                </Project>
+                """, TestContext.Current.CancellationToken);
+            var solution = Path.Combine(folder, "App.slnx");
+            await File.WriteAllTextAsync(solution, "<Solution><Project Path=\"App.csproj\" /></Solution>", TestContext.Current.CancellationToken);
+            Assert.True((await _app.InvokeAsync("od.open-solution", solution)).GetProperty("success").GetBoolean());
+
+            JsonElement started = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                started = await _app.InvokeAsync("od.project-browser.invoke-context-menu", "Reference", "OpenProjectReference", "DebugTestApp");
+                return started.GetProperty("started").GetBoolean();
+            }, TimeSpan.FromSeconds(60)), started.ToString());
+
+            JsonElement status = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                status = await _app.InvokeAsync("od.assembly-project.status");
+                name = status.GetProperty("assemblies").EnumerateArray().Select(a => a.GetProperty("name").GetString())
+                    .FirstOrDefault(n => n!.StartsWith("DebugTestApp", StringComparison.Ordinal));
+                return name != null;
+            }, TimeSpan.FromSeconds(60)), status.ToString());
+        }
+        finally
+        {
+            if (name != null)
+                await _app.InvokeAsync("od.assembly-project.close", name);
+            await _app.InvokeAsync("od.close-solution");
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
     static string MethodToken(string assembly, string method)
     {
         using var file = new System.Reflection.PortableExecutable.PEReader(File.OpenRead(assembly));
