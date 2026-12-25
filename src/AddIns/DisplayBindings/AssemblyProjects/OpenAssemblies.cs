@@ -243,17 +243,19 @@ namespace OpenDevelop.AssemblyProjects
 			var assembly = entry.Assembly;
 			var watch = System.Diagnostics.Stopwatch.StartNew();
 			try {
-				using var reporter = await (await extensibility.Task.WaitAsync(entry.Closing.Token)).Shell().StartProgressReportingAsync(StringParser.Parse("${res:AssemblyProjects.Decompiling}", new StringTagPair("Name", assembly.Name)), new ProgressReporterOptions(isWorkCancellable: true), entry.Closing.Token);
-				using var linked = CancellationTokenSource.CreateLinkedTokenSource(entry.Closing.Token, reporter.CancellationToken);
-				int percent = -1;
-				// Not Progress<T>: that posts every one of the thousands of reports to the thread pool, in any order.
-				var progress = new ProgressSink(value => {
-					entry.Progress = value;
-					int now = (int)(100L * value.Done / Math.Max(1, value.Total));
-					if (Interlocked.Exchange(ref percent, now) != now)
-						reporter.Report(new ProgressStatus(now, $"{value.Done} / {value.Total}"));
-				});
-				entry.Failures = await assembly.DecompileAllAsync(Threads, progress, linked.Token);
+				// Only as long as it decompiles: what comes after it can take seconds, and says nothing to the user.
+				using (var reporter = await (await extensibility.Task.WaitAsync(entry.Closing.Token)).Shell().StartProgressReportingAsync(StringParser.Parse("${res:AssemblyProjects.Decompiling}", new StringTagPair("Name", assembly.Name)), new ProgressReporterOptions(isWorkCancellable: true), entry.Closing.Token)) {
+					using var linked = CancellationTokenSource.CreateLinkedTokenSource(entry.Closing.Token, reporter.CancellationToken);
+					int percent = -1;
+					// Not Progress<T>: that posts every one of the thousands of reports to the thread pool, in any order.
+					var progress = new ProgressSink(value => {
+						entry.Progress = value;
+						int now = (int)(100L * value.Done / Math.Max(1, value.Total));
+						if (Interlocked.Exchange(ref percent, now) != now)
+							reporter.Report(new ProgressStatus(now, $"{value.Done} / {value.Total}"));
+					});
+					entry.Failures = await assembly.DecompileAllAsync(Threads, progress, linked.Token);
+				}
 				foreach (var (file, message) in entry.Failures)
 					LoggingService.Warn($"Could not decompile {file} of {assembly.AssemblyFile}: {message}");
 				await LoadAsync(entry);
