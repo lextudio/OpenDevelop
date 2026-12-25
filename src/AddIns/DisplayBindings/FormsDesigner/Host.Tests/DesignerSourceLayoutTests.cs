@@ -150,14 +150,14 @@ public sealed class DesignerSourceLayoutTests
 
 		// The user's code is kept as written; the handler follows the last member after a blank
 		// line, in the two-space indentation the file uses, and the class closes as before.
-		Assert.Equal(primaryHead + """
+		Assert.Equal(WithEol(primaryHead + """
 
 
 			    private void button1_Click(System.Object sender, System.EventArgs e)
 			    {
 			    }
 
-			""" + primaryTail, source);
+			""" + primaryTail, "\n"), source);
 		var designer = DesignerText(edits);
 		Assert.StartsWith(WithEol(CSharpDisposeAndRegion, "\n"), designer, StringComparison.Ordinal);
 		Assert.Contains("\t\t\tbutton1.Click += button1_Click;\n", designer, StringComparison.Ordinal);
@@ -227,14 +227,14 @@ public sealed class DesignerSourceLayoutTests
 		Assert.StartsWith(WithEol(VisualBasicHead, "\n"), text, StringComparison.Ordinal);
 		AssertLineEndings(text, "\n");
 		Assert.Contains("\n        Label1 = New System.Windows.Forms.Label()\n", text, StringComparison.Ordinal);
-		Assert.EndsWith("""
+		Assert.EndsWith(WithEol("""
 			    End Sub
 
 			    Friend WithEvents Button1 As System.Windows.Forms.Button
 			    Friend WithEvents Label1 As System.Windows.Forms.Label
 			End Class
 
-			""", text, StringComparison.Ordinal);
+			""", "\n"), text, StringComparison.Ordinal);
 	}
 
 	static DesignerDocumentSnapshot CSharpSnapshot(string designer, string primary) => new() {

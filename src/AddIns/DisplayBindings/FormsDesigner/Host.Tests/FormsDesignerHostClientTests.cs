@@ -3470,6 +3470,12 @@ public sealed class FormsDesignerHostClientTests
 			client.InvokeMenuCommandAsync(1, Guid.NewGuid(), 12345, timeout.Token));
 		Assert.Contains("command", unknown.Message, StringComparison.OrdinalIgnoreCase);
 
+#if MICROSOFT_FORMS_DESIGNER_HOST
+		// This host installs the framework's own command set, so a standard command is handled.
+		var locked = await client.InvokeMenuCommandAsync(1,
+			StandardCommands.LockControls.Guid, StandardCommands.LockControls.ID, timeout.Token);
+		Assert.True(locked.Accepted, locked.Error);
+#else
 		// Same rejection for a real StandardCommand, and that is the POINT of this assertion rather
 		// than a limitation being papered over: it pins the fact that WinForms' ControlCommandSet is
 		// internal and unreachable from a self-hosted DesignSurface. If a future runtime ever does
@@ -3478,6 +3484,7 @@ public sealed class FormsDesignerHostClientTests
 		var standard = await Assert.ThrowsAnyAsync<Exception>(() => client.InvokeMenuCommandAsync(1,
 			StandardCommands.LockControls.Guid, StandardCommands.LockControls.ID, timeout.Token));
 		Assert.Contains("command", standard.Message, StringComparison.OrdinalIgnoreCase);
+#endif
 	}
 
 	/// <summary>

@@ -1932,7 +1932,9 @@ sealed partial class DesignerHostService : IDesignerChildService
 			: referenceCandidates == null ? ConvertPropertyValue(property, value)
 			: String.IsNullOrEmpty(value) ? null
 			: referenceCandidates.FirstOrDefault(candidate => String.Equals(candidate.Site?.Name, value, StringComparison.Ordinal))
-				?? throw new ArgumentException($"Unknown component reference: {value}", nameof(value));
+				?? throw (host.Container.Components[value] is { } hidden && InheritedForm.IsPrivate(hidden)
+					? new ArgumentException($"{value} is private in the base form {host.RootComponent.GetType().Name}, so the code of this form cannot name it.", nameof(value))
+					: new ArgumentException($"Unknown component reference: {value}", nameof(value)));
 		if (component == host.RootComponent && propertyName == "AutoScaleDimensions" && converted is SizeF scale)
 			rootAutoScaleDimensions = scale;
 		// Validate source serialization before mutating the live component. A
@@ -4197,18 +4199,22 @@ sealed partial class DesignerHostService : IDesignerChildService
 			SurfaceY = component is Control surfaceControl2 ? SurfaceLocation(surfaceControl2).Y
 				: component is ToolStripItem surfaceItem2 && surfaceItem2.Owner != null
 					? SurfaceLocation(surfaceItem2.Owner).Y + ItemBounds(surfaceItem2).Y : 0,
-			Width = component == host.RootComponent && rootDesignSize.HasValue
 #if MICROSOFT_WINFORMS
-				? (component is Control rootWidthControl ? RootClientSize(rootWidthControl).Width : rootDesignSize.Value.Width)
+			// The client area, which is what the frame shows, also when the source states no size (a derived form).
+			Width = component == host.RootComponent && component is Control rootWidthControl
+				? RootClientSize(rootWidthControl).Width
 #else
+			Width = component == host.RootComponent && rootDesignSize.HasValue
 				? rootDesignSize.Value.Width
 #endif
 				: component is Control sizeControl ? sizeControl.Width
 				: component is ToolStripItem sizeItem ? ItemBounds(sizeItem).Width : 0,
-			Height = component == host.RootComponent && rootDesignSize.HasValue
 #if MICROSOFT_WINFORMS
-				? (component is Control rootHeightControl ? RootClientSize(rootHeightControl).Height : rootDesignSize.Value.Height)
+			// The client area, which is what the frame shows, also when the source states no size (a derived form).
+			Height = component == host.RootComponent && component is Control rootHeightControl
+				? RootClientSize(rootHeightControl).Height
 #else
+			Height = component == host.RootComponent && rootDesignSize.HasValue
 				? rootDesignSize.Value.Height
 #endif
 				: component is Control sizeControl2 ? sizeControl2.Height
@@ -4534,10 +4540,6 @@ sealed partial class DesignerHostService : IDesignerChildService
 	static string ChildPath(string path, int index) =>
 		path.Length == 0 ? index.ToString(CultureInfo.InvariantCulture) : path + "," + index.ToString(CultureInfo.InvariantCulture);
 
-	/// <summary>A ToolStripDropDownItem's own children (a menu item's submenu) live in
-	/// DropDownItems, not Items - only ToolStrip/MenuStrip/StatusStrip themselves use Items.
-	/// Same container-membership filtering as BuildElementTree: a submenu can carry the same
-	/// unsited ItemTypeToolStripMenuItem/DesignerToolStripControlHost design-time scaffolding.</summary>
 	/// <summary>Where an item stands in its strip or menu.</summary>
 	static Rectangle ItemBounds(ToolStripItem item) =>
 #if MICROSOFT_WINFORMS
@@ -4546,6 +4548,10 @@ sealed partial class DesignerHostService : IDesignerChildService
 		PortableDropDown.BoundsOf(item);
 #endif
 
+	/// <summary>A ToolStripDropDownItem's own children (a menu item's submenu) live in
+	/// DropDownItems, not Items - only ToolStrip/MenuStrip/StatusStrip themselves use Items.
+	/// Same container-membership filtering as BuildElementTree: a submenu can carry the same
+	/// unsited ItemTypeToolStripMenuItem/DesignerToolStripControlHost design-time scaffolding.</summary>
 	static DesignerElementNode BuildToolStripItemNode(ToolStripItem item, string path, IContainer? container,
 		string layoutMode)
 	{

@@ -100,6 +100,8 @@ public sealed class InheritedFormTests
 		}
 		var added = await Assert.ThrowsAnyAsync<Exception>(() => client.AddElementAsync(1, "panel1", new DesignerToolboxItemInfo { TypeName = "System.Windows.Forms.Button" }, "button9", 1, 1, null, timeout.Token));
 		Assert.Contains("panel1 comes from the base form BaseForm", added.Message);
+		var reference = await Assert.ThrowsAnyAsync<Exception>(() => client.SetPropertyAsync(1, "Form1", "AcceptButton", "button1", timeout.Token));
+		Assert.Contains("button1 is private in the base form BaseForm", reference.Message);
 		Assert.Equal(before, await FlushAsync(client, timeout.Token));
 	}
 
