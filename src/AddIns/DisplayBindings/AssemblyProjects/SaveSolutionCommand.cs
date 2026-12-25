@@ -95,7 +95,8 @@ namespace OpenDevelop.AssemblyProjects
 				return;
 			}
 			var options = new FileDialogOptions {
-				InitialFileName = "Solution.sln",
+				// Without the extension, which the dialog adds: on macOS it adds one that it does not know a second time.
+				InitialFileName = "Solution",
 				Filters = new DialogFilters(new DialogFilter("Visual Studio Solution", ".sln")),
 			};
 			if (await Extensibility.Shell().ShowSaveAsFileDialogAsync(options, cancellationToken) is not { } solutionFile)
