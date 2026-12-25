@@ -138,6 +138,9 @@
   <data name="AssemblyProjects.Compare" xml:space="preserve">
     <value>Összehasonlítás ezzel...</value>
   </data>
+  <data name="AssemblyProjects.CompareSelected" xml:space="preserve">
+    <value>Összehasonlítás</value>
+  </data>
   <data name="AssemblyProjects.Reload" xml:space="preserve">
     <value>Újratöltés</value>
   </data>
@@ -9069,6 +9072,9 @@ Az Esc megnyomásával megszakítja a műveletet.</value>
   </data>
   <data name="ProjectBrowser.Delete.Permanently" xml:space="preserve">
     <value>Végleges törlés</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
+    <value>Biztosan törli ezt a(z) {0} elemet?</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Eltávolítás a projektből</value>

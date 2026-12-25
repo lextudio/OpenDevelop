@@ -98,6 +98,19 @@ internal sealed partial class ProjectBrowserNodeModel : INotifyPropertyChanged
         }
     }
 
+    private bool isSelected;
+
+    /// <summary>Whether the node is in the pad's selection; only <see cref="ProjectBrowserSelection"/> sets it.</summary>
+    public bool IsSelected {
+        get => isSelected;
+        set {
+            if (isSelected == value)
+                return;
+            isSelected = value;
+            NotifyPropertyChanged();
+        }
+    }
+
     /// <summary>Set for a node an add-in shows below a read-only project.</summary>
     public IReadOnlyNode? Source { get; init; }
 

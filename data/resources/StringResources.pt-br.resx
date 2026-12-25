@@ -138,6 +138,9 @@
   <data name="AssemblyProjects.Compare" xml:space="preserve">
     <value>Comparar com...</value>
   </data>
+  <data name="AssemblyProjects.CompareSelected" xml:space="preserve">
+    <value>Comparar</value>
+  </data>
   <data name="AssemblyProjects.Reload" xml:space="preserve">
     <value>Recarregar</value>
   </data>
@@ -9047,6 +9050,9 @@ Pressione Esc para cancelar esta operação.</value>
   </data>
   <data name="ProjectBrowser.Delete.Permanently" xml:space="preserve">
     <value>Excluir permanentemente</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
+    <value>Tem certeza de que deseja excluir estes {0} itens?</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Remover do Projeto</value>

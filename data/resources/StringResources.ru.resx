@@ -138,6 +138,9 @@
   <data name="AssemblyProjects.Compare" xml:space="preserve">
     <value>Сравнить с...</value>
   </data>
+  <data name="AssemblyProjects.CompareSelected" xml:space="preserve">
+    <value>Сравнить</value>
+  </data>
   <data name="AssemblyProjects.Reload" xml:space="preserve">
     <value>Перезагрузить</value>
   </data>
@@ -9065,6 +9068,9 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
   </data>
   <data name="ProjectBrowser.Delete.Permanently" xml:space="preserve">
     <value>Удалить навсегда</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
+    <value>Вы действительно хотите удалить эти элементы ({0})?</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Удалить из проекта</value>

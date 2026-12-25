@@ -17,6 +17,7 @@ namespace ICSharpCode.SharpDevelop.Services;
 internal interface IProjectBrowserHost
 {
     ProjectBrowserNodeContext? SelectedNode { get; }
+    IReadOnlyList<ProjectBrowserNodeContext> SelectedNodes { get; }
     bool IsShowingAllFiles { get; }
     void RefreshSolutionTree();
     void OpenFileInWorkbench(string filePath);
@@ -24,6 +25,7 @@ internal interface IProjectBrowserHost
     void PreviewFileInWorkbench(string filePath);
     string? ShowInputBox(string title, string prompt, string defaultValue);
     bool ConfirmDelete(string name);
+    bool ConfirmDelete(int count);
     bool ConfirmDeleteProject(string projectName, string directory);
     void CloseViewsForPath(string path);
     void RetargetViewForRename(string oldPath, string newPath);
@@ -92,6 +94,14 @@ internal interface IProjectBrowserController
     void Cut(ProjectBrowserNodeContext? node = null);
     void Copy(ProjectBrowserNodeContext? node = null);
     void Paste(ProjectBrowserNodeContext? node = null);
+    IReadOnlyList<ProjectBrowserNodeContext> SelectedNodes { get; }
+    /// <summary>What can be done with these nodes together: each action is one that works on every one of them.</summary>
+    IEnumerable<string> GetActions(IReadOnlyList<ProjectBrowserNodeContext> nodes);
+    void Open(IReadOnlyList<ProjectBrowserNodeContext> nodes);
+    void Delete(IReadOnlyList<ProjectBrowserNodeContext> nodes);
+    void Cut(IReadOnlyList<ProjectBrowserNodeContext> nodes);
+    void Copy(IReadOnlyList<ProjectBrowserNodeContext> nodes);
+    void CopyPath(IReadOnlyList<ProjectBrowserNodeContext> nodes);
     void ShowPropertiesForNode(ProjectBrowserNodeContext? node = null);
     void ToggleShowAll();
     bool IsShowAllFilesEnabled { get; }
@@ -119,7 +129,8 @@ internal sealed record AddReferenceDialogOutcome(IReadOnlyList<string> ProjectPa
 internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
 {
     private readonly IProjectBrowserService _explorerService;
-    private (string Path, bool IsDirectory, bool IsCut)? _clipboardItem;
+    private readonly List<(string Path, bool IsDirectory)> _clipboardItems = new();
+    private bool _clipboardIsCut;
     protected IProjectBrowserHost? Host { get; private set; }
 
     protected ProjectBrowserControllerBase(IProjectBrowserService explorerService)
@@ -565,6 +576,12 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
 
     public void Rename(ProjectBrowserNodeContext? node = null)
     {
+        // F2 names no node, and several cannot get one name.
+        if (node is null && Host?.SelectedNodes.Count > 1)
+        {
+            return;
+        }
+
         var target = ResolveNode(node);
         if (target?.Kind == ProjectBrowserNodeKind.SolutionFolder && target.BoundItem is ISolutionFolder solutionFolder)
         {
@@ -826,16 +843,14 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             return;
         }
 
-        var projectPathHint = target.BoundProjectTree?.Root?.FilePath;
-        var include = target.IncludeHint;
-        if (string.IsNullOrWhiteSpace(include))
-        {
-            include = target.Name;
-        }
+        var projectPathHint = target.BoundProjectTree?.Root?.FilePath ?? target.ProjectPathHint;
+        // The hint is the path of what the node stands for: the Include of a project reference, the HintPath of an assembly.
+        var name = target.Kind == ProjectBrowserNodeKind.PackageReference ? target.PackageId : target.Name;
 
         ExecuteFileSystemAction(() =>
         {
-            if (!_explorerService.TryRemoveReference(projectPathHint, include ?? string.Empty, target.Kind, out _))
+            if (!_explorerService.TryRemoveReference(projectPathHint, target.IncludeHint ?? string.Empty, target.Kind, out _)
+                && !_explorerService.TryRemoveReference(projectPathHint, name, target.Kind, out _))
             {
                 return;
             }
@@ -1303,7 +1318,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
 
     public bool CanPaste(ProjectBrowserNodeContext? node = null)
     {
-        if (_clipboardItem is null)
+        if (_clipboardItems.Count == 0)
         {
             return false;
         }
@@ -1319,8 +1334,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             return;
         }
 
-        var isDirectory = target.Kind == ProjectBrowserNodeKind.Folder;
-        _clipboardItem = (target.FullPath, isDirectory, IsCut: true);
+        SetClipboard([target], isCut: true);
     }
 
     public void Copy(ProjectBrowserNodeContext? node = null)
@@ -1331,15 +1345,14 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             return;
         }
 
-        var isDirectory = target.Kind == ProjectBrowserNodeKind.Folder;
-        _clipboardItem = (target.FullPath, isDirectory, IsCut: false);
+        SetClipboard([target], isCut: false);
     }
 
     public void Paste(ProjectBrowserNodeContext? node = null)
     {
-        if (_clipboardItem is not { } item || !File.Exists(item.Path) && !Directory.Exists(item.Path))
+        _clipboardItems.RemoveAll(item => !File.Exists(item.Path) && !Directory.Exists(item.Path));
+        if (_clipboardItems.Count == 0)
         {
-            _clipboardItem = null;
             return;
         }
 
@@ -1347,25 +1360,153 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
 
         ExecuteFileSystemAction(() =>
         {
-            if (item.IsDirectory)
+            try
             {
-                _explorerService.ImportExistingFolder(targetDirectory, item.Path);
-            }
-            else
-            {
-                _explorerService.ImportExistingFiles(targetDirectory, new[] { item.Path });
-            }
+                foreach (var item in _clipboardItems.ToArray())
+                {
+                    if (item.IsDirectory)
+                    {
+                        _explorerService.ImportExistingFolder(targetDirectory, item.Path);
+                    }
+                    else
+                    {
+                        _explorerService.ImportExistingFiles(targetDirectory, new[] { item.Path });
+                    }
 
-            if (item.IsCut)
-            {
-                Host?.CloseViewsForPath(item.Path);
-                _explorerService.DeleteItem(item.Path, item.IsDirectory, wasMoved: true);
-                _clipboardItem = null;
+                    if (_clipboardIsCut)
+                    {
+                        Host?.CloseViewsForPath(item.Path);
+                        _explorerService.DeleteItem(item.Path, item.IsDirectory, wasMoved: true);
+                        _clipboardItems.Remove(item);
+                    }
+                }
             }
-
-            Host?.RefreshSolutionTree();
+            finally
+            {
+                Host?.RefreshSolutionTree();
+            }
         }, "Failed to paste item.");
     }
+
+    private void SetClipboard(IEnumerable<ProjectBrowserNodeContext> nodes, bool isCut)
+    {
+        _clipboardItems.Clear();
+        _clipboardItems.AddRange(nodes.Select(node => (node.FullPath, node.Kind == ProjectBrowserNodeKind.Folder)));
+        _clipboardIsCut = isCut;
+    }
+
+    public IReadOnlyList<ProjectBrowserNodeContext> SelectedNodes => Host?.SelectedNodes ?? [];
+
+    public IEnumerable<string> GetActions(IReadOnlyList<ProjectBrowserNodeContext> nodes)
+    {
+        if (nodes.All(node => node.IsFileNode && node.Kind != ProjectBrowserNodeKind.MissingFile))
+            yield return "open";
+        if (nodes.All(node => CanCutOrCopy(node)))
+        {
+            yield return "cut";
+            yield return "copy";
+        }
+        // A project is not deleted together with other things: that takes its whole folder and has a question of its own.
+        if (nodes.All(IsFileOrFolderOnDisk))
+            yield return "delete";
+        if (nodes.All(node => node.Kind is ProjectBrowserNodeKind.File or ProjectBrowserNodeKind.LinkedFile))
+            yield return "exclude-from-project";
+        if (nodes.All(node => node.Kind is ProjectBrowserNodeKind.File or ProjectBrowserNodeKind.LinkedFile or ProjectBrowserNodeKind.MissingFile or ProjectBrowserNodeKind.Folder))
+            yield return "remove-from-project";
+        if (nodes.All(node => node.Kind is ProjectBrowserNodeKind.Project or ProjectBrowserNodeKind.SolutionItem))
+            yield return "remove-from-solution";
+        if (nodes.All(node => node.Kind is ProjectBrowserNodeKind.Reference or ProjectBrowserNodeKind.ProjectReference or ProjectBrowserNodeKind.PackageReference))
+            yield return "remove-reference";
+        if (nodes.All(node => Path.IsPathFullyQualified(node.FullPath ?? string.Empty)))
+            yield return "copy-path";
+        if (nodes.Count == 2 && nodes.All(node => node.Kind == ProjectBrowserNodeKind.ReadOnlyProject))
+            yield return "compare";
+    }
+
+    /// <summary>The nodes without those inside a folder that is among them too: what happens to the folder happens to them.</summary>
+    internal static IReadOnlyList<ProjectBrowserNodeContext> WithoutContentsOfFolders(IReadOnlyList<ProjectBrowserNodeContext> nodes)
+    {
+        var folders = nodes.Where(node => node.Kind is ProjectBrowserNodeKind.Folder or ProjectBrowserNodeKind.WorkspaceFolder)
+            .Select(node => Path.TrimEndingDirectorySeparator(node.FullPath) + Path.DirectorySeparatorChar).ToArray();
+        return nodes.Where(node => !folders.Any(folder => node.FullPath.StartsWith(folder, StringComparison.OrdinalIgnoreCase)
+                && node.FullPath.Length > folder.Length))
+            .DistinctBy(node => node.FullPath, StringComparer.OrdinalIgnoreCase).ToArray();
+    }
+
+    public void Open(IReadOnlyList<ProjectBrowserNodeContext> nodes)
+    {
+        OpenAllAsync().FireAndForget();
+
+        async Task OpenAllAsync()
+        {
+            foreach (var node in nodes)
+            {
+                // A file of a project to read may not be written yet.
+                if (node.Kind == ProjectBrowserNodeKind.ReadOnlyFile && !File.Exists(node.FullPath))
+                {
+                    try
+                    {
+                        await ReadOnlyProjects.EnsureFileAsync(node.FullPath, CancellationToken.None).ConfigureAwait(false);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        return; // the project was closed
+                    }
+                    catch (Exception ex)
+                    {
+                        ServiceSingleton.GetRequiredService<IMessageService>().ShowException(ex, node.Name);
+                        return;
+                    }
+                }
+                await SD.MainThread.InvokeAsync(() => Host?.OpenFileInWorkbench(node.FullPath));
+            }
+        }
+    }
+
+    public void Delete(IReadOnlyList<ProjectBrowserNodeContext> nodes)
+    {
+        var targets = WithoutContentsOfFolders(nodes);
+        if (!targets.All(IsFileOrFolderOnDisk)
+            || Host is not null && !(targets.Count == 1 ? Host.ConfirmDelete(targets[0].Name) : Host.ConfirmDelete(targets.Count)))
+        {
+            return;
+        }
+
+        ExecuteFileSystemAction(() =>
+        {
+            try
+            {
+                foreach (var target in targets)
+                {
+                    Host?.CloseViewsForPath(target.FullPath);
+                    _explorerService.DeleteItem(target.FullPath, target.Kind == ProjectBrowserNodeKind.Folder);
+                }
+            }
+            finally
+            {
+                Host?.RefreshSolutionTree();
+            }
+        }, "Failed to delete item.");
+    }
+
+    public void Cut(IReadOnlyList<ProjectBrowserNodeContext> nodes)
+    {
+        if (nodes.All(node => CanCutOrCopy(node)))
+        {
+            SetClipboard(WithoutContentsOfFolders(nodes), isCut: true);
+        }
+    }
+
+    public void Copy(IReadOnlyList<ProjectBrowserNodeContext> nodes)
+    {
+        if (nodes.All(node => CanCutOrCopy(node)))
+        {
+            SetClipboard(WithoutContentsOfFolders(nodes), isCut: false);
+        }
+    }
+
+    public void CopyPath(IReadOnlyList<ProjectBrowserNodeContext> nodes)
+        => CopyTextToClipboard(string.Join(Environment.NewLine, nodes.Select(node => node.FullPath)));
 
     private ProjectBrowserNodeContext? ResolveNode(ProjectBrowserNodeContext? node)
     {

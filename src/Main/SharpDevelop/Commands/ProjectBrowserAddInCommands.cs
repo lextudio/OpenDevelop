@@ -3,6 +3,7 @@
 // onto IProjectBrowserController, which OpenDevelop implements natively.
 
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -20,7 +21,28 @@ namespace ICSharpCode.SharpDevelop.Commands;
 
 internal abstract class ProjectBrowserCommandBase : MainThreadCommand
 {
-    protected sealed override void Run(IClientContext context) => Run(SDExtensibilityHost.CallerOf(context) as ProjectBrowserNodeContext);
+    protected sealed override void Run(IClientContext context)
+    {
+        object? caller = SDExtensibilityHost.CallerOf(context);
+        // From a key or another menu the command is for what is selected, which may be several nodes too.
+        var nodes = (caller as ProjectBrowserSelectionContext)?.Nodes
+            ?? (caller is not ProjectBrowserNodeContext && SeveralAction is not null && Controller.SelectedNodes is { Count: > 1 } selected ? selected : null);
+        if (nodes is null)
+            Run(caller as ProjectBrowserNodeContext);
+        else if (Controller.GetActions(nodes).Contains(SeveralAction))
+            Run(nodes);
+    }
+
+    /// <summary>What the command does with several nodes, a name <see cref="IProjectBrowserController.GetActions"/> gives; null when it takes only one.</summary>
+    protected virtual string? SeveralAction => null;
+
+    /// <summary>The command's place in the menu of several nodes, where it is shown while it works on all of them.</summary>
+    protected CommandPlacement ForSeveral(ushort priority)
+        => ShellPlacements.ProjectBrowserContextMenuSeveralNodes.WithPriority(priority).WithVisibleWhen(ShellContextKey.Has(ShellContextKey.OwnerActions, SeveralAction!));
+
+    protected virtual void Run(IReadOnlyList<ProjectBrowserNodeContext> nodes)
+    {
+    }
 
     /// <param name="node">The node whose menu ran the command; null from another menu, when the selected node counts.</param>
     protected abstract void Run(ProjectBrowserNodeContext? node);
@@ -157,11 +179,16 @@ internal sealed class OpenProjectBrowserItemCommand : ProjectBrowserCommandBase
         Placements = [
             ShellPlacements.ProjectBrowserContextMenuCommonOpen.WithPriority(1010),
             ShellPlacements.ProjectBrowserContextMenuSolutionItemNode.WithPriority(1010),
+            ForSeveral(10),
         ],
         ItemId = "Open",
     };
 
     protected override void Run(ProjectBrowserNodeContext? node) => Controller.Open(node);
+
+    protected override string SeveralAction => "open";
+
+    protected override void Run(IReadOnlyList<ProjectBrowserNodeContext> nodes) => Controller.Open(nodes);
 }
 
 [Contribution]
@@ -254,12 +281,19 @@ internal sealed class RenameProjectBrowserItemCommand : ProjectBrowserCommandBas
 internal sealed class DeleteProjectBrowserItemCommand : ProjectBrowserCommandBase
 {
     public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.Delete}") {
-        Placements = [ShellPlacements.ProjectBrowserContextMenuCommonEditBase.WithPriority(1060)
-            .WithVisibleWhen(ShellContextKey.Has(ShellContextKey.OwnerState, "Deletable"))],
+        Placements = [
+            ShellPlacements.ProjectBrowserContextMenuCommonEditBase.WithPriority(1060)
+                .WithVisibleWhen(ShellContextKey.Has(ShellContextKey.OwnerState, "Deletable")),
+            ForSeveral(50),
+        ],
         ItemId = "Delete",
     };
 
     protected override void Run(ProjectBrowserNodeContext? node) => Controller.Delete(node);
+
+    protected override string SeveralAction => "delete";
+
+    protected override void Run(IReadOnlyList<ProjectBrowserNodeContext> nodes) => Controller.Delete(nodes);
 }
 
 [Contribution]
@@ -267,12 +301,23 @@ internal sealed class RemoveFromProjectProjectBrowserCommand : ProjectBrowserCom
 {
     public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.RemoveFromProject}") {
         // A file of the Folder View belongs to no project.
-        Placements = [ShellPlacements.ProjectBrowserContextMenuCommonEdit.WithInsertPosition(insertAfter: "EditItems").WithPriority(1020)
-            .WithVisibleWhen(ShellContextKey.Has(ShellContextKey.OwnerState, "RemovableFromSolution"))],
+        Placements = [
+            ShellPlacements.ProjectBrowserContextMenuCommonEdit.WithInsertPosition(insertAfter: "EditItems").WithPriority(1020)
+                .WithVisibleWhen(ShellContextKey.Has(ShellContextKey.OwnerState, "RemovableFromSolution")),
+            ForSeveral(60),
+        ],
         ItemId = "RemoveFromProject",
     };
 
     protected override void Run(ProjectBrowserNodeContext? node) => Controller.RemoveFromProject(node);
+
+    protected override string SeveralAction => "remove-from-project";
+
+    protected override void Run(IReadOnlyList<ProjectBrowserNodeContext> nodes)
+    {
+        foreach (var node in ProjectBrowserControllerBase.WithoutContentsOfFolders(nodes))
+            Controller.RemoveFromProject(node);
+    }
 }
 
 [Contribution]
@@ -320,12 +365,21 @@ internal sealed class RemoveReferenceProjectBrowserCommand : ProjectBrowserComma
         Placements = [
             ShellPlacements.ProjectBrowserContextMenuReferenceNode.WithInsertPosition(insertAfter: "Separator0").WithPriority(1030),
             CommandPlacement.KnownPlacements.SolutionExplorerPackageReferenceContextMenu.WithPriority(1010),
+            ForSeveral(80),
         ],
         ItemId = "RemoveReference",
         EnabledWhen = ShellContextKey.Has(ShellContextKey.OwnerState, "RemovableReference"),
     };
 
     protected override void Run(ProjectBrowserNodeContext? node) => Controller.RemoveReference(node);
+
+    protected override string SeveralAction => "remove-reference";
+
+    protected override void Run(IReadOnlyList<ProjectBrowserNodeContext> nodes)
+    {
+        foreach (var node in nodes)
+            Controller.RemoveReference(node);
+    }
 }
 
 [Contribution]
@@ -356,12 +410,23 @@ internal sealed class IncludeInProjectProjectBrowserCommand : ProjectBrowserComm
 internal sealed class ExcludeFromProjectProjectBrowserCommand : ProjectBrowserCommandBase
 {
     public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.ExcludeFromProject}") {
-        Placements = [ShellPlacements.ProjectBrowserContextMenuCommonMembership.WithPriority(1020)],
+        Placements = [
+            ShellPlacements.ProjectBrowserContextMenuCommonMembership.WithPriority(1020),
+            ForSeveral(20),
+        ],
         ItemId = "ExcludeFromProject",
         EnabledWhen = ShellContextKey.Has(ShellContextKey.OwnerState, "ExcludeFromProject"),
     };
 
     protected override void Run(ProjectBrowserNodeContext? node) => Controller.ExcludeFromProject(node);
+
+    protected override string SeveralAction => "exclude-from-project";
+
+    protected override void Run(IReadOnlyList<ProjectBrowserNodeContext> nodes)
+    {
+        foreach (var node in nodes)
+            Controller.ExcludeFromProject(node);
+    }
 }
 
 [Contribution]
@@ -389,11 +454,16 @@ internal sealed class CopyPathProjectBrowserCommand : ProjectBrowserCommandBase
             CommandPlacement.KnownPlacements.SolutionExplorerSolutionContextMenu.WithInsertPosition(insertAfter: "Separator1").WithPriority(1040),
             ShellPlacements.ProjectBrowserContextMenuSolutionItemNode.WithInsertPosition(insertAfter: "Separator1").WithPriority(1060),
             ShellPlacements.ProjectBrowserContextMenuReferenceNode.WithPriority(1040),
+            ForSeveral(90),
         ],
         ItemId = "CopyPath",
     };
 
     protected override void Run(ProjectBrowserNodeContext? node) => Controller.CopyPath(node);
+
+    protected override string SeveralAction => "copy-path";
+
+    protected override void Run(IReadOnlyList<ProjectBrowserNodeContext> nodes) => Controller.CopyPath(nodes);
 }
 
 [Contribution]
@@ -550,24 +620,38 @@ internal sealed class ConfigureStartupProjectsCommand : MainThreadCommand
 internal sealed class CutProjectBrowserItemCommand : ProjectBrowserCommandBase
 {
     public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.Cut}") {
-        Placements = [ShellPlacements.ProjectBrowserContextMenuCommonEditBase.WithPriority(1010)],
+        Placements = [
+            ShellPlacements.ProjectBrowserContextMenuCommonEditBase.WithPriority(1010),
+            ForSeveral(30),
+        ],
         ItemId = "Cut",
         EnabledWhen = ShellContextKey.Has(ShellContextKey.OwnerActions, "cut"),
     };
 
     protected override void Run(ProjectBrowserNodeContext? node) => Controller.Cut(node);
+
+    protected override string SeveralAction => "cut";
+
+    protected override void Run(IReadOnlyList<ProjectBrowserNodeContext> nodes) => Controller.Cut(nodes);
 }
 
 [Contribution]
 internal sealed class CopyProjectBrowserItemCommand : ProjectBrowserCommandBase
 {
     public override CommandConfiguration CommandConfiguration => new("${res:ProjectBrowser.ContextMenu.Copy}") {
-        Placements = [ShellPlacements.ProjectBrowserContextMenuCommonEditBase.WithPriority(1020)],
+        Placements = [
+            ShellPlacements.ProjectBrowserContextMenuCommonEditBase.WithPriority(1020),
+            ForSeveral(40),
+        ],
         ItemId = "Copy",
         EnabledWhen = ShellContextKey.Has(ShellContextKey.OwnerActions, "copy"),
     };
 
     protected override void Run(ProjectBrowserNodeContext? node) => Controller.Copy(node);
+
+    protected override string SeveralAction => "copy";
+
+    protected override void Run(IReadOnlyList<ProjectBrowserNodeContext> nodes) => Controller.Copy(nodes);
 }
 
 [Contribution]
@@ -615,11 +699,20 @@ internal sealed class RemoveFromSolutionProjectBrowserCommand : ProjectBrowserCo
             ShellPlacements.ProjectBrowserContextMenuCommonEditProject.WithInsertPosition(insertAfter: "EditItems").WithPriority(1020),
             ShellPlacements.ProjectBrowserContextMenuSolutionFolderNode.WithInsertPosition(insertBefore: "Separator2").WithPriority(1040),
             ShellPlacements.ProjectBrowserContextMenuSolutionItemNode.WithPriority(1070),
+            ForSeveral(70),
         ],
         ItemId = "RemoveFromSolution",
     };
 
     protected override void Run(ProjectBrowserNodeContext? node) => Controller.RemoveFromProject(node);
+
+    protected override string SeveralAction => "remove-from-solution";
+
+    protected override void Run(IReadOnlyList<ProjectBrowserNodeContext> nodes)
+    {
+        foreach (var node in nodes)
+            Controller.RemoveFromProject(node);
+    }
 }
 
 /// <summary>Remove for a project file that is not on disk.</summary>

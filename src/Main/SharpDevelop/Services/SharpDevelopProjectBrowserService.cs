@@ -166,12 +166,13 @@ namespace ICSharpCode.SharpDevelop.Services
 
 			var itemTypeName = kind switch {
 				ProjectBrowserNodeKind.PackageReference => "PackageReference",
+				ProjectBrowserNodeKind.ProjectReference => "ProjectReference",
 				_ => "Reference",
 			};
 
 			var toRemove = project.Items
 				.Where(item => string.Equals(item.ItemType.ItemName, itemTypeName, StringComparison.OrdinalIgnoreCase))
-				.Where(item => string.Equals(item.Include, include, StringComparison.OrdinalIgnoreCase))
+				.Where(item => IsNamed(item.Include) || IsNamed(item.GetEvaluatedMetadata("HintPath")))
 				.ToList();
 
 			if (toRemove.Count == 0)
@@ -181,6 +182,8 @@ namespace ICSharpCode.SharpDevelop.Services
 				project.Items.Remove(item);
 			project.Save();
 			return true;
+
+			bool IsNamed(string name) => !string.IsNullOrEmpty(name) && string.Equals(name.Replace('\\', '/'), include.Replace('\\', '/'), StringComparison.OrdinalIgnoreCase);
 		}
 
 		public bool TryRemoveProject(string projectPath, out string removedProjectName)

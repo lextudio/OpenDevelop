@@ -37,7 +37,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     // selection (doc/technotes/ilspy.md docking migration).
     public PropertyContainer PropertyContainer => propertyContainer;
     private readonly SemaphoreSlim treeBuildGate = new SemaphoreSlim(1, 1);
-    private ProjectBrowserNodeModel selectedNode;
+    private readonly ProjectBrowserSelection selection = new ProjectBrowserSelection();
     private bool showAllFiles;
     private bool isFolderView;
     private bool isLoading;
@@ -145,13 +145,56 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
 
     public ImageSource SwitchViewsIcon { get; } = PresentationResourceService.GetBitmapSource("Icons.16x16.SolutionExplorerViews");
 
+    /// <summary>The node clicked last. Setting it selects that node alone.</summary>
     public ProjectBrowserNodeModel SelectedNode {
-        get => selectedNode;
-        set {
-            if (SetProperty(ref selectedNode, value)) {
-                UpdateCurrentProject(value);
-                propertyContainer.SelectedObject = value != null ? new ProjectBrowserNodeProperties(value.ToContext()) : null;
-                CommandManager.InvalidateRequerySuggested();
+        get => selection.Current;
+        set => ChangeSelection(() => selection.Select(value));
+    }
+
+    /// <summary>The selected nodes from top to bottom, without those a collapsed node hides.</summary>
+    public IReadOnlyList<ProjectBrowserNodeModel> SelectedNodes {
+        get {
+            if (selection.Count > 1)
+                ChangeSelection(() => selection.Keep(VisibleNodes()));
+            return selection.Count > 1 ? VisibleNodes().Where(node => node.IsSelected).ToArray() : SelectedNode != null ? [SelectedNode] : [];
+        }
+    }
+
+    /// <summary>Adds the node to the selection or takes it out, as a click with Ctrl does.</summary>
+    public void ToggleSelection(ProjectBrowserNodeModel node) => ChangeSelection(() => selection.Toggle(node, VisibleNodes()));
+
+    /// <summary>Selects everything between the last node selected by itself and this one, as a click with Shift does.</summary>
+    public void ExtendSelection(ProjectBrowserNodeModel node) => ChangeSelection(() => selection.ExtendTo(node, VisibleNodes()));
+
+    /// <summary>Makes one of the selected nodes <see cref="SelectedNode"/>; the others stay selected.</summary>
+    public void MakeCurrent(ProjectBrowserNodeModel node) => ChangeSelection(() => selection.MakeCurrent(node));
+
+    private void ChangeSelection(Action change)
+    {
+        var before = selection.Current;
+        change();
+        CommandManager.InvalidateRequerySuggested();
+        var node = selection.Current;
+        if (ReferenceEquals(before, node))
+            return;
+        OnPropertyChanged(nameof(SelectedNode));
+        UpdateCurrentProject(node);
+        propertyContainer.SelectedObject = node != null ? new ProjectBrowserNodeProperties(node.ToContext()) : null;
+    }
+
+    /// <summary>The rows of the tree from top to bottom, those scrolled out of view included.</summary>
+    private IReadOnlyList<ProjectBrowserNodeModel> VisibleNodes()
+    {
+        var nodes = new List<ProjectBrowserNodeModel>();
+        Add(RootNodes);
+        return nodes;
+
+        void Add(IEnumerable<ProjectBrowserNodeModel> level)
+        {
+            foreach (var node in level) {
+                nodes.Add(node);
+                if (node.IsExpanded)
+                    Add(node.Children);
             }
         }
     }
@@ -207,6 +250,8 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     }
 
     ProjectBrowserNodeContext IProjectBrowserHost.SelectedNode => SelectedNode?.ToContext();
+
+    IReadOnlyList<ProjectBrowserNodeContext> IProjectBrowserHost.SelectedNodes => ToContext(SelectedNodes).Nodes;
 
     bool IProjectBrowserHost.IsShowingAllFiles => ShowAllFiles;
 
@@ -304,6 +349,18 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         propertyContainer.SelectedObject = SelectedNode != null ? new ProjectBrowserNodeProperties(SelectedNode.ToContext()) : null;
         SD.Workbench.GetPad(typeof(PropertyPad))?.BringPadToFront();
     }
+
+    /// <summary>The menu of several nodes: only what works on all of them. Null when that is nothing.</summary>
+    public ContextMenu CreateContextMenu(IReadOnlyList<ProjectBrowserNodeModel> nodes)
+    {
+        var context = ToContext(nodes);
+        return ICSharpCode.Core.Presentation.MenuService.CreateMenuItems(null, context, context.ContextMenuPath, "ContextMenu")
+            .OfType<MenuItem>().Any(item => item.Visibility == Visibility.Visible)
+            ? ICSharpCode.Core.Presentation.MenuService.CreateContextMenu(context, context.ContextMenuPath) : null;
+    }
+
+    internal static ProjectBrowserSelectionContext ToContext(IReadOnlyList<ProjectBrowserNodeModel> nodes)
+        => new ProjectBrowserSelectionContext(nodes.Select(node => node.ToContext()).ToArray());
 
     public ContextMenu CreateContextMenu(ProjectBrowserNodeModel node)
     {
@@ -419,6 +476,11 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     bool IProjectBrowserHost.ConfirmDelete(string name)
     {
         return ConfirmDeletion("Are you sure you want to delete '" + name + "'?");
+    }
+
+    bool IProjectBrowserHost.ConfirmDelete(int count)
+    {
+        return ConfirmDeletion(string.Format(ResourceService.GetString("ProjectBrowser.Delete.Several"), count));
     }
 
     /// <summary>The first deletion also asks where deleted files go. Closing that question or Cancel deletes nothing and decides nothing.</summary>
@@ -560,6 +622,8 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
                         }
                         while (RootNodes.Count > roots.Length)
                             RootNodes.RemoveAt(RootNodes.Count - 1);
+                        // Nodes that are gone must not stay selected.
+                        ChangeSelection(() => selection.Keep(VisibleNodes()));
                     }
                     IsLoading = false;
                 });

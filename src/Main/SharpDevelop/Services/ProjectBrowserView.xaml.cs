@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.IO;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -27,23 +28,108 @@ internal partial class ProjectBrowserView : UserControl
     {
         InitializeComponent();
         treeView.StickyItemPredicate = item => item is ProjectBrowserNodeModel node && PinnableKinds.Contains(node.Kind);
-        treeView.StickyRowClicked += (_, item) => treeView.SelectAndBringIntoView(item);
+        treeView.StickyRowClicked += TreeViewOnStickyRowClicked;
         treeView.Tree.MouseDoubleClick += TreeViewOnMouseDoubleClick;
         treeView.Tree.PreviewMouseLeftButtonUp += TreeViewOnPreviewMouseLeftButtonUp;
         treeView.Tree.PreviewMouseRightButtonDown += TreeViewOnPreviewMouseRightButtonDown;
         treeView.Tree.PreviewMouseLeftButtonDown += TreeViewOnPreviewMouseLeftButtonDown;
         treeView.Tree.PreviewMouseMove += TreeViewOnPreviewMouseMove;
         treeView.Tree.SelectedItemChanged += TreeViewOnSelectedItemChanged;
+        treeView.Tree.PreviewKeyDown += (_, e) => extendsSelection = Keyboard.Modifiers == ModifierKeys.Shift;
+        // After the tree moved its selection for the key.
+        treeView.Tree.AddHandler(KeyDownEvent, new KeyEventHandler((_, _) => extendsSelection = false), handledEventsToo: true);
     }
 
     internal Controls.StickyTreeView StickyTree => treeView;
     public object InitiallyFocusedControl => treeView.Tree;
     private ProjectBrowserViewModel ViewModel => (ProjectBrowserViewModel)DataContext;
 
-    private void TreeViewOnSelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
-        => ViewModel.SelectedNode = e.NewValue as ProjectBrowserNodeModel;
+    // The TreeView selects one item, which stays ViewModel.SelectedNode. The rest of a selection is the view model's, and
+    // this view asks for it: the TreeView knows nothing of it. While that is going on, what the TreeView reports is no
+    // choice of the user's.
+    private bool changesSelection;
+    private bool extendsSelection;
+    private ProjectBrowserNodeModel selectsAloneOnMouseUp;
 
-    private void TreeViewOnMouseDoubleClick(object sender, MouseButtonEventArgs e) => ViewModel.OpenSelected();
+    private void TreeViewOnSelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
+    {
+        if (changesSelection)
+            return;
+        var node = e.NewValue as ProjectBrowserNodeModel;
+        if (extendsSelection && node != null)
+            ViewModel.ExtendSelection(node);
+        else
+            ViewModel.SelectedNode = node;
+    }
+
+    /// <summary>
+    /// What pressing the left button on a row does to the selection: Ctrl (Command on macOS) adds the node or takes it out,
+    /// Shift selects up to it. Without a modifier one of several selected nodes keeps them all until the button is released,
+    /// so that they can be dragged. False when the TreeView is to select the row as it does.
+    /// </summary>
+    internal bool PressRow(ProjectBrowserNodeModel node, ModifierKeys modifiers)
+    {
+        selectsAloneOnMouseUp = null;
+        if ((modifiers & ModifierKeys.Shift) != 0) {
+            ViewModel.ExtendSelection(node);
+        } else if ((modifiers & ModifierKeys.Control) != 0) {
+            ViewModel.ToggleSelection(node);
+        } else if (IsOneOfSeveral(node)) {
+            ViewModel.MakeCurrent(node);
+            selectsAloneOnMouseUp = node;
+        } else {
+            return false;
+        }
+        changesSelection = true;
+        try {
+            var pressed = treeView.ContainerOf(node);
+            pressed?.Focus(); // which also selects it in the TreeView
+            var current = ViewModel.SelectedNode is { } selected ? treeView.ContainerOf(selected) : null;
+            if (current != null)
+                current.IsSelected = true;
+            else if (pressed != null)
+                pressed.IsSelected = false;
+        } finally {
+            changesSelection = false;
+        }
+        return true;
+    }
+
+    /// <summary>Releasing the button without a drag selects the pressed node alone.</summary>
+    internal void ReleaseRow(ProjectBrowserNodeModel node)
+    {
+        if (ReferenceEquals(selectsAloneOnMouseUp, node))
+            ViewModel.SelectedNode = node;
+        selectsAloneOnMouseUp = null;
+    }
+
+    /// <summary>The menu of a right click on a row: that of the whole selection when the row is in it, else the row is selected alone.</summary>
+    internal ContextMenu CreateMenuOfRow(ProjectBrowserNodeModel node)
+    {
+        if (IsOneOfSeveral(node))
+            return ViewModel.CreateContextMenu(ViewModel.SelectedNodes);
+        if (treeView.ContainerOf(node) is { } item)
+            item.IsSelected = true;
+        ViewModel.SelectedNode = node;
+        return ViewModel.CreateContextMenu(node);
+    }
+
+    private bool IsOneOfSeveral(ProjectBrowserNodeModel node) => node.IsSelected && ViewModel.SelectedNodes.Count > 1;
+
+    private void TreeViewOnStickyRowClicked(object sender, object item)
+    {
+        if (item is not ProjectBrowserNodeModel node || PressRow(node, Keyboard.Modifiers) && selectsAloneOnMouseUp == null)
+            return;
+        selectsAloneOnMouseUp = null;
+        treeView.SelectAndBringIntoView(item);
+        ViewModel.SelectedNode = node;
+    }
+
+    private void TreeViewOnMouseDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if ((Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Shift)) == 0)
+            ViewModel.OpenSelected();
+    }
 
     // A plain click on a file's row previews it. Selection by keyboard or by code does not: only a click says the
     // user wants to look at the file. A click with a modifier is building a multi-selection, and one on the
@@ -54,8 +140,10 @@ internal partial class ProjectBrowserView : UserControl
             return;
         if (FindAncestor<System.Windows.Controls.Primitives.ToggleButton>(source) != null)
             return;
-        var item = FindAncestor<TreeViewItem>(source);
-        if (item?.DataContext is ProjectBrowserNodeModel node && ReferenceEquals(node, ViewModel.SelectedNode))
+        if (FindAncestor<TreeViewItem>(source)?.DataContext is not ProjectBrowserNodeModel node)
+            return;
+        ReleaseRow(node);
+        if (ReferenceEquals(node, ViewModel.SelectedNode))
             ViewModel.PreviewSelected();
     }
 
@@ -86,6 +174,10 @@ internal partial class ProjectBrowserView : UserControl
         if (FindAncestor<System.Windows.Controls.Primitives.ToggleButton>(source) != null)
             return;
         if (FindAncestor<TreeViewItem>(source)?.DataContext is ProjectBrowserNodeModel node) {
+            e.Handled = PressRow(node, Keyboard.Modifiers);
+            // Ctrl may just have taken the node out of the selection.
+            if (e.Handled && !node.IsSelected)
+                return;
             _dragCandidate = node;
             _dragStart = e.GetPosition(treeView.Tree);
         }
@@ -106,13 +198,16 @@ internal partial class ProjectBrowserView : UserControl
 
         var node = _dragCandidate;
         _dragCandidate = null;
-        string path = GetDraggablePath(node);
-        if (path == null)
+        selectsAloneOnMouseUp = null;
+        string[] paths = GetDraggablePaths(node);
+        if (paths.Length == 0)
             return;
 
         var data = new DataObject();
-        data.SetFileDropList(new StringCollection { path });
-        data.SetText(path);
+        var files = new StringCollection();
+        files.AddRange(paths);
+        data.SetFileDropList(files);
+        data.SetText(string.Join(Environment.NewLine, paths));
         // A portable (non-Windows) DoDragDrop keeps pumping input while it blocks, so this handler can run
         // again inside it; _isDragging keeps that from starting a second drag.
         _isDragging = true;
@@ -124,7 +219,16 @@ internal partial class ProjectBrowserView : UserControl
         e.Handled = true;
     }
 
-    private static string GetDraggablePath(ProjectBrowserNodeModel node)
+    /// <summary>What dragging the row takes along: every selected node when the row is one of several, or nothing when one of them cannot be dragged.</summary>
+    internal string[] GetDraggablePaths(ProjectBrowserNodeModel node)
+    {
+        var nodes = IsOneOfSeveral(node)
+            ? ProjectBrowserControllerBase.WithoutContentsOfFolders(ProjectBrowserViewModel.ToContext(ViewModel.SelectedNodes).Nodes) : [node.ToContext()];
+        var paths = nodes.Select(GetDraggablePath).ToArray();
+        return paths.Contains(null) ? [] : paths;
+    }
+
+    private static string GetDraggablePath(ProjectBrowserNodeContext node)
     {
         string path = node.FullPath;
         if (string.IsNullOrEmpty(path) || !Path.IsPathFullyQualified(path))
@@ -143,9 +247,8 @@ internal partial class ProjectBrowserView : UserControl
         var item = FindAncestor<TreeViewItem>(source);
         if (item?.DataContext is not ProjectBrowserNodeModel node)
             return;
-        item.IsSelected = true;
         e.Handled = true;
-        var menu = ViewModel.CreateContextMenu(node);
+        var menu = CreateMenuOfRow(node);
         if (menu == null)
             return;
         menu.PlacementTarget = item;

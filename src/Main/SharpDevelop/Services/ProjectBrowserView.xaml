@@ -44,6 +44,24 @@
                 </TextBlock>
             </StackPanel>
         </DataTemplate>
+        <!-- A pinned row shows that its node is selected as the row in the tree does. -->
+        <Style x:Key="ProjectBrowserPinnedRow" TargetType="Border">
+            <Setter Property="Background" Value="Transparent" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}" />
+                    <Setter Property="TextElement.Foreground" Value="{DynamicResource {x:Static SystemColors.HighlightTextBrushKey}}" />
+                </DataTrigger>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding IsSelected}" Value="True" />
+                        <Condition Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource AncestorType={x:Type controls:StickyTreeView}}}" Value="False" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Background" Value="{DynamicResource {x:Static SystemColors.InactiveSelectionHighlightBrushKey}}" />
+                    <Setter Property="TextElement.Foreground" Value="{DynamicResource {x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}}" />
+                </MultiDataTrigger>
+            </Style.Triggers>
+        </Style>
         <HierarchicalDataTemplate DataType="{x:Type services:ProjectBrowserNodeModel}"
                                   ItemsSource="{Binding Children}">
             <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource ProjectBrowserNodeRow}" />
@@ -69,9 +87,27 @@
         </ToolBar>
         <controls:StickyTreeView x:Name="treeView" Grid.Row="1"
                                  ItemsSource="{Binding RootNodes}"
-                                 StickyHeaderTemplate="{StaticResource ProjectBrowserNodeRow}">
+                                 StickyHeaderTemplate="{StaticResource ProjectBrowserNodeRow}"
+                                 StickyRowStyle="{StaticResource ProjectBrowserPinnedRow}">
             <controls:StickyTreeView.ItemContainerStyle>
-                <Style TargetType="TreeViewItem"><Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" /></Style>
+                <Style TargetType="TreeViewItem">
+                    <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                    <Style.Triggers>
+                        <!-- A TreeView selects one item. The others look the same as that one. -->
+                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                            <Setter Property="Background" Value="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.HighlightTextBrushKey}}" />
+                        </DataTrigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding IsSelected}" Value="True" />
+                                <Condition Binding="{Binding IsSelectionActive, RelativeSource={RelativeSource Self}}" Value="False" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter Property="Background" Value="{DynamicResource {x:Static SystemColors.InactiveSelectionHighlightBrushKey}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}}" />
+                        </MultiDataTrigger>
+                    </Style.Triggers>
+                </Style>
             </controls:StickyTreeView.ItemContainerStyle>
         </controls:StickyTreeView>
         <Button x:Name="openFolderButton" Grid.Row="1" Margin="12" Padding="12,4" HorizontalAlignment="Left" VerticalAlignment="Top"

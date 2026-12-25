@@ -138,6 +138,9 @@
   <data name="AssemblyProjects.Compare" xml:space="preserve">
     <value>Compară cu...</value>
   </data>
+  <data name="AssemblyProjects.CompareSelected" xml:space="preserve">
+    <value>Compară</value>
+  </data>
   <data name="AssemblyProjects.Reload" xml:space="preserve">
     <value>Reîncarcă</value>
   </data>
@@ -9136,6 +9139,9 @@ Apăsați Esc pentru a anula operația.</value>
   </data>
   <data name="ProjectBrowser.Delete.Permanently" xml:space="preserve">
     <value>Șterge definitiv</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
+    <value>Sigur doriți să ștergeți aceste {0} elemente?</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Elimină din proiect</value>

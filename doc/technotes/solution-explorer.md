@@ -341,6 +341,19 @@ Two `.slnx` bugs surfaced on the way, both pre-existing:
 Also: `TryRemoveProject` only edited the in-memory model, so removing a project from a solution was
 never written to disk; `RemoveFromProject` now saves the solution afterwards.
 
+### Several selected nodes
+
+The WPF `TreeView` selects one item, so the pad keeps a selection of its own (`ProjectBrowserSelection`): Ctrl (Command on
+macOS) click, Shift click and Shift with the arrow keys select several nodes. `ProjectBrowserViewModel.SelectedNode` stays the
+one clicked last, which the current project, the Properties pad and every command for one node use; `SelectedNodes` has all.
+
+- The menu of several nodes has its own places in the add-in tree: `ContextMenu/SeveralNodes`, or `ContextMenu/ReadOnlyProjectNodes`
+  when all are open assemblies. A command must be placed there on purpose, so one that knows a single node cannot appear and act
+  on just one of them. Its owner is a `ProjectBrowserSelectionContext`; an in-process add-in reads the paths from `ISelectedPathsSource`.
+- `IProjectBrowserController.GetActions` says what works on all of the nodes, and `ProjectBrowserCommandBase.SeveralAction` links a
+  command to it. The same command from a key or another menu then takes the whole selection too.
+- What lies in a selected folder goes with the folder. Deleting asks one question with the number of items.
+
 ### Files changed outside the IDE
 
 `ProjectFilesMonitor` watches the directories of the open solution's projects (`ProjectDirectoryWatcher`: one

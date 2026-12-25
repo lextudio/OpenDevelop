@@ -138,6 +138,9 @@
   <data name="AssemblyProjects.Compare" xml:space="preserve">
     <value>Vertaa kohteeseen...</value>
   </data>
+  <data name="AssemblyProjects.CompareSelected" xml:space="preserve">
+    <value>Vertaa</value>
+  </data>
   <data name="AssemblyProjects.Reload" xml:space="preserve">
     <value>Lataa uudelleen</value>
   </data>
@@ -9070,6 +9073,9 @@ Peruuta toiminto painamalla Esc.</value>
   </data>
   <data name="ProjectBrowser.Delete.Permanently" xml:space="preserve">
     <value>Poista pysyvästi</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
+    <value>Haluatko varmasti poistaa nämä {0} kohdetta?</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Poista projektista</value>

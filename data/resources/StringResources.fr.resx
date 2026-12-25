@@ -138,6 +138,9 @@
   <data name="AssemblyProjects.Compare" xml:space="preserve">
     <value>Comparer avec...</value>
   </data>
+  <data name="AssemblyProjects.CompareSelected" xml:space="preserve">
+    <value>Comparer</value>
+  </data>
   <data name="AssemblyProjects.Reload" xml:space="preserve">
     <value>Recharger</value>
   </data>
@@ -9055,6 +9058,9 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
   </data>
   <data name="ProjectBrowser.Delete.Permanently" xml:space="preserve">
     <value>Supprimer définitivement</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
+    <value>Voulez-vous vraiment supprimer ces {0} éléments ?</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Retirer du projet</value>

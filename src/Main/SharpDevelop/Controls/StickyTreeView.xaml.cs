@@ -66,6 +66,9 @@ internal partial class StickyTreeView : UserControl
         nameof(StickyHeaderTemplate), typeof(DataTemplate), typeof(StickyTreeView),
         new PropertyMetadata(null, (_, _) => { }));
 
+    /// <summary>The style of the Border around a pinned row, whose DataContext is the row's item.</summary>
+    public Style? StickyRowStyle { get; set; }
+
     public int MaxStickyRows { get; set; } = 5;
 
     /// <summary>Returns true for expanded container items eligible to be represented by a sticky row.</summary>
@@ -130,7 +133,11 @@ internal partial class StickyTreeView : UserControl
                 Content = row.Item,
                 ContentTemplate = StickyHeaderTemplate,
             };
-            var border = new Border { Background = Brushes.Transparent, Child = presenter };
+            var border = new Border { Child = presenter, DataContext = row.Item };
+            if (StickyRowStyle != null)
+                border.Style = StickyRowStyle;
+            else
+                border.Background = Brushes.Transparent;
             border.MouseLeftButtonDown += (_, _) => StickyRowClicked?.Invoke(this, row.Item);
             stickyHeaders.Items.Add(border);
         }
@@ -197,11 +204,14 @@ internal partial class StickyTreeView : UserControl
 
     public void SelectAndBringIntoView(object item)
     {
-        if (FindContainer(tree, item) is not TreeViewItem container)
+        if (ContainerOf(item) is not TreeViewItem container)
             return;
         container.BringIntoView();
         container.IsSelected = true;
     }
+
+    /// <summary>The row of an item; null while it is scrolled out of view.</summary>
+    public TreeViewItem? ContainerOf(object item) => FindContainer(tree, item);
 
     private void StickyHeadersOnPreviewMouseWheel(object sender, MouseWheelEventArgs e)
     {

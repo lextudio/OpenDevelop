@@ -138,6 +138,9 @@
   <data name="AssemblyProjects.Compare" xml:space="preserve">
     <value>比較対象を選択...</value>
   </data>
+  <data name="AssemblyProjects.CompareSelected" xml:space="preserve">
+    <value>比較</value>
+  </data>
   <data name="AssemblyProjects.Reload" xml:space="preserve">
     <value>再読み込み</value>
   </data>
@@ -9075,6 +9078,9 @@ Esc キーでこの操作をキャンセルします。</value>
   </data>
   <data name="ProjectBrowser.Delete.Permanently" xml:space="preserve">
     <value>完全に削除</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
+    <value>これらの {0} 個の項目を削除しますか?</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>プロジェクトから削除</value>

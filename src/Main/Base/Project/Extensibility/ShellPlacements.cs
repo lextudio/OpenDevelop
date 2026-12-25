@@ -34,6 +34,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public static CommandPlacement ProjectBrowserContextMenuCommonOpen { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Open");
 		public static CommandPlacement ProjectBrowserContextMenuProjectActions { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ProjectActions");
 		public static CommandPlacement ProjectBrowserContextMenuReferenceNode { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/ReferenceNode");
+		/// <summary>The menu of several selected nodes. A command placed here gets all of them.</summary>
+		public static CommandPlacement ProjectBrowserContextMenuSeveralNodes { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SeveralNodes");
 		public static CommandPlacement ProjectBrowserContextMenuSolutionFolderNode { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionFolderNode");
 		public static CommandPlacement ProjectBrowserContextMenuSolutionFolderNodeAdd { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionFolderNode/Add");
 		public static CommandPlacement ProjectBrowserContextMenuSolutionItemNode { get; } = CommandPlacement.AtPath("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionItemNode");

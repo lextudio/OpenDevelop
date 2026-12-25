@@ -138,6 +138,9 @@
   <data name="AssemblyProjects.Compare" xml:space="preserve">
     <value>與其他組件比較...</value>
   </data>
+  <data name="AssemblyProjects.CompareSelected" xml:space="preserve">
+    <value>比較</value>
+  </data>
   <data name="AssemblyProjects.Reload" xml:space="preserve">
     <value>重新載入</value>
   </data>
@@ -7928,6 +7931,9 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   </data>
   <data name="ProjectBrowser.Delete.Permanently" xml:space="preserve">
     <value>永久刪除</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
+    <value>確定要刪除這 {0} 個項目嗎？</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>從專案移除</value>

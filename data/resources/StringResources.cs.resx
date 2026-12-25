@@ -138,6 +138,9 @@
   <data name="AssemblyProjects.Compare" xml:space="preserve">
     <value>Porovnat s...</value>
   </data>
+  <data name="AssemblyProjects.CompareSelected" xml:space="preserve">
+    <value>Porovnat</value>
+  </data>
   <data name="AssemblyProjects.Reload" xml:space="preserve">
     <value>Znovu načíst</value>
   </data>
@@ -9056,6 +9059,9 @@ Esc tuto operaci zrušíte.</value>
   </data>
   <data name="ProjectBrowser.Delete.Permanently" xml:space="preserve">
     <value>Trvale odstranit</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
+    <value>Opravdu chcete odstranit tyto položky ({0})?</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Odebrat z projektu</value>

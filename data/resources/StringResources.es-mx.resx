@@ -138,6 +138,9 @@
   <data name="AssemblyProjects.Compare" xml:space="preserve">
     <value>Comparar con...</value>
   </data>
+  <data name="AssemblyProjects.CompareSelected" xml:space="preserve">
+    <value>Comparar</value>
+  </data>
   <data name="AssemblyProjects.Reload" xml:space="preserve">
     <value>Volver a cargar</value>
   </data>
@@ -9072,6 +9075,9 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   </data>
   <data name="ProjectBrowser.Delete.Permanently" xml:space="preserve">
     <value>Eliminar definitivamente</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
+    <value>¿Está seguro de que desea eliminar estos {0} elementos?</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Quitar del proyecto</value>

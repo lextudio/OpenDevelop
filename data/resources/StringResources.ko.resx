@@ -138,6 +138,9 @@
   <data name="AssemblyProjects.Compare" xml:space="preserve">
     <value>비교 대상 선택...</value>
   </data>
+  <data name="AssemblyProjects.CompareSelected" xml:space="preserve">
+    <value>비교</value>
+  </data>
   <data name="AssemblyProjects.Reload" xml:space="preserve">
     <value>다시 로드</value>
   </data>
@@ -9068,6 +9071,9 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   </data>
   <data name="ProjectBrowser.Delete.Permanently" xml:space="preserve">
     <value>영구 삭제</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
+    <value>이 {0}개 항목을 삭제하시겠습니까?</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>프로젝트에서 제거</value>

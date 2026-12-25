@@ -1547,10 +1547,13 @@ namespace ICSharpCode.SharpDevelop.Project
 					if (msbuildItem.IsImported || msbuildItem.Xml.Include.IndexOfAny(new[] { '*', '?' }) >= 0) {
 						// A wildcard (an SDK's default globs, say) includes it: removing that item would rewrite or
 						// fail on the glob, so exclude the one file with a Remove item, as VS's project system does.
-						var root = c.Project.Xml;
-						var exclusion = root.CreateItemElement(msbuildItem.ItemType);
-						exclusion.Remove = MSBuild.ProjectCollection.Escape(msbuildItem.EvaluatedInclude);
-						root.AddItemGroup().AppendChild(exclusion);
+						// Not for a file that is deleted: the wildcard finds it no more, and it must find a new one of that name.
+						if (item is not FileProjectItem file || File.Exists(file.FileName)) {
+							var root = c.Project.Xml;
+							var exclusion = root.CreateItemElement(msbuildItem.ItemType);
+							exclusion.Remove = MSBuild.ProjectCollection.Escape(msbuildItem.EvaluatedInclude);
+							root.AddItemGroup().AppendChild(exclusion);
+						}
 						c.Project.MarkDirty();
 					} else {
 						c.Project.RemoveItem(msbuildItem);

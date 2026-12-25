@@ -138,6 +138,9 @@
   <data name="AssemblyProjects.Compare" xml:space="preserve">
     <value>Sammenlign med...</value>
   </data>
+  <data name="AssemblyProjects.CompareSelected" xml:space="preserve">
+    <value>Sammenlign</value>
+  </data>
   <data name="AssemblyProjects.Reload" xml:space="preserve">
     <value>Last inn på nytt</value>
   </data>
@@ -9064,6 +9067,9 @@ Trykk Esc for å avbryte denne operasjonen.</value>
   </data>
   <data name="ProjectBrowser.Delete.Permanently" xml:space="preserve">
     <value>Slett permanent</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
+    <value>Er du sikker på at du vil slette disse {0} elementene?</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Fjern fra prosjektet</value>

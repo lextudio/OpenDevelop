@@ -138,6 +138,9 @@
   <data name="AssemblyProjects.Compare" xml:space="preserve">
     <value>Karşılaştır...</value>
   </data>
+  <data name="AssemblyProjects.CompareSelected" xml:space="preserve">
+    <value>Karşılaştır</value>
+  </data>
   <data name="AssemblyProjects.Reload" xml:space="preserve">
     <value>Yeniden Yükle</value>
   </data>
@@ -9070,6 +9073,9 @@ Bu işlemi iptal etmek için Esc'ye basın.</value>
   </data>
   <data name="ProjectBrowser.Delete.Permanently" xml:space="preserve">
     <value>Kalıcı Olarak Sil</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
+    <value>Bu {0} öğeyi silmek istediğinizden emin misiniz?</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Projeden Kaldır</value>

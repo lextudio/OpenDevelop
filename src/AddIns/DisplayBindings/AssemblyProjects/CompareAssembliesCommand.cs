@@ -1,5 +1,6 @@
 #nullable enable
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using ICSharpCode.Core;
@@ -13,7 +14,31 @@ using OpenDevelop.Extensibility.Shell;
 
 namespace OpenDevelop.AssemblyProjects
 {
-	/// <summary>ILSpy's "Compare..." for an open assembly. ILSpy takes the two that are selected in its tree; the Projects pad selects one, so this asks for the other.</summary>
+	/// <summary>ILSpy's "Compare...": it takes the two assemblies that are selected in the tree.</summary>
+	[Contribution]
+	public sealed class CompareSelectedAssembliesCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:AssemblyProjects.CompareSelected}") {
+			Placements = [OpenAssemblyNode.MenuOfSeveral],
+			// ShellContextKey.OwnerActions: "compare" for exactly two.
+			VisibleWhen = ActivationConstraint.ClientContext("OpenDevelop.OwnerActions", "(^|;)compare(;|$)"),
+		};
+
+		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+		{
+			var assemblies = OpenAssemblyNode.GetSelectedFolders(context)
+				.Select(folder => OpenAssemblies.Items.FirstOrDefault(entry => FileUtility.IsEqualFileName(entry.Assembly.Folder, folder))?.Assembly.AssemblyFile).OfType<string>().ToArray();
+			if (assemblies.Length != 2)
+				return;
+			// A symbol file is open as an assembly is.
+			if (assemblies.FirstOrDefault(file => !OpenAssemblies.IsAssembly(file)) is { } other)
+				await Extensibility.Shell().ShowPromptAsync(StringParser.Parse("${res:AssemblyProjects.NoAssemblies}", new StringTagPair("Path", other)), PromptOptions.ErrorConfirm, cancellationToken);
+			else
+				await CompareAssembliesCommand.CompareAsync(assemblies[0], assemblies[1]);
+		}
+	}
+
+	/// <summary>The same for one open assembly: asks for the other.</summary>
 	[Contribution]
 	public sealed class CompareAssembliesCommand : Command
 	{

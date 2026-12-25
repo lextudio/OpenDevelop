@@ -138,6 +138,9 @@
   <data name="AssemblyProjects.Compare" xml:space="preserve">
     <value>Vergelijken met...</value>
   </data>
+  <data name="AssemblyProjects.CompareSelected" xml:space="preserve">
+    <value>Vergelijken</value>
+  </data>
   <data name="AssemblyProjects.Reload" xml:space="preserve">
     <value>Opnieuw laden</value>
   </data>
@@ -9068,6 +9071,9 @@ Druk op Esc om deze bewerking te annuleren.</value>
   </data>
   <data name="ProjectBrowser.Delete.Permanently" xml:space="preserve">
     <value>Definitief verwijderen</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
+    <value>Weet u zeker dat u deze {0} items wilt verwijderen?</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Uit project verwijderen</value>

@@ -138,6 +138,9 @@
   <data name="AssemblyProjects.Compare" xml:space="preserve">
     <value>Jämför med...</value>
   </data>
+  <data name="AssemblyProjects.CompareSelected" xml:space="preserve">
+    <value>Jämför</value>
+  </data>
   <data name="AssemblyProjects.Reload" xml:space="preserve">
     <value>Läs in igen</value>
   </data>
@@ -9072,6 +9075,9 @@ Tryck på Esc för att avbryta åtgärden.</value>
   </data>
   <data name="ProjectBrowser.Delete.Permanently" xml:space="preserve">
     <value>Ta bort permanent</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Several" xml:space="preserve">
+    <value>Vill du ta bort dessa {0} objekt?</value>
   </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Ta bort från projekt</value>

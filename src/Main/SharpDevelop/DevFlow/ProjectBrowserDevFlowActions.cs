@@ -326,6 +326,92 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 		}
 
+		[DevFlowAction("od.project-browser.click", Description = "Do to the Projects pad's selection what pressing and releasing the left mouse button on the row of the first node of a kind and name does. modifiers: '', 'Control' or 'Shift'. Returns the selection")]
+		public static async Task<string> ClickNode(string kind, string name, string? modifiers = null, bool release = true)
+		{
+			try {
+				if (!Enum.TryParse<ProjectBrowserNodeKind>(kind, true, out var nodeKind))
+					return JsonSerializer.Serialize(new { success = false, error = "Unknown node kind '" + kind + "'." });
+				var viewModel = OpenDevelopMefHost.ExportProvider.GetExportedValue<ProjectBrowserViewModel>();
+				await viewModel.WaitForCurrentRefreshAsync();
+				var node = FindNode(viewModel.RootNodes, n => n.Kind == nodeKind && string.Equals(n.Name, name, StringComparison.OrdinalIgnoreCase));
+				if (node == null || viewModel.Content is not ProjectBrowserView view)
+					return JsonSerializer.Serialize(new { success = false, error = "No " + kind + " node named '" + name + "'." });
+				var keys = string.IsNullOrEmpty(modifiers) ? System.Windows.Input.ModifierKeys.None : Enum.Parse<System.Windows.Input.ModifierKeys>(modifiers, true);
+				if (!view.PressRow(node, keys)) {
+					if (view.StickyTree.ContainerOf(node) is not { } row)
+						return JsonSerializer.Serialize(new { success = false, error = "The row of '" + name + "' is not in view." });
+					row.IsSelected = true;
+				}
+				if (release && keys == System.Windows.Input.ModifierKeys.None)
+					view.ReleaseRow(node);
+				return DescribeSelection(viewModel);
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
+		[DevFlowAction("od.project-browser.selection", Description = "The nodes selected in the Projects pad from top to bottom, the current one among them, which rows in view are drawn as selected, and where on the screen a row in view can be clicked")]
+		public static async Task<string> GetSelection()
+		{
+			try {
+				var viewModel = OpenDevelopMefHost.ExportProvider.GetExportedValue<ProjectBrowserViewModel>();
+				await viewModel.WaitForCurrentRefreshAsync();
+				return DescribeSelection(viewModel);
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
+		static string DescribeSelection(ProjectBrowserViewModel viewModel)
+		{
+			var view = (ProjectBrowserView)viewModel.Content;
+			var rows = Descendants(view.StickyTree.Tree).OfType<TreeViewItem>().Where(row => row.IsVisible).ToArray();
+			return JsonSerializer.Serialize(new {
+				success = true,
+				current = viewModel.SelectedNode?.Name,
+				nodes = viewModel.SelectedNodes.Select(node => node.Name).ToArray(),
+				treeSelects = (view.StickyTree.Tree.SelectedItem as ProjectBrowserNodeModel)?.Name,
+				highlighted = rows.Where(row => row.Background is SolidColorBrush { Color.A: > 0 })
+					.Select(row => (row.DataContext as ProjectBrowserNodeModel)?.Name).ToArray(),
+				rows = rows.Where(row => row.Template?.FindName("PART_Header", row) is FrameworkElement { IsVisible: true }).Select(row => {
+					var header = (FrameworkElement)row.Template.FindName("PART_Header", row);
+					var point = header.PointToScreen(new Point(Math.Min(30, header.ActualWidth / 2), header.ActualHeight / 2));
+					return new { name = (row.DataContext as ProjectBrowserNodeModel)?.Name, x = point.X, y = point.Y };
+				}).ToArray(),
+			});
+		}
+
+		[DevFlowAction("od.project-browser.right-click", Description = "Do what a right click on the row of the first node of a kind and name does: select it unless it is selected already, and build the menu. With an id, the add-in id of an entry, that entry is run")]
+		public static async Task<string> RightClickNode(string kind, string name, string? id = null)
+		{
+			try {
+				if (!Enum.TryParse<ProjectBrowserNodeKind>(kind, true, out var nodeKind))
+					return JsonSerializer.Serialize(new { success = false, error = "Unknown node kind '" + kind + "'." });
+				var viewModel = OpenDevelopMefHost.ExportProvider.GetExportedValue<ProjectBrowserViewModel>();
+				await viewModel.WaitForCurrentRefreshAsync();
+				var node = FindNode(viewModel.RootNodes, n => n.Kind == nodeKind && string.Equals(n.Name, name, StringComparison.OrdinalIgnoreCase));
+				if (node == null || viewModel.Content is not ProjectBrowserView view)
+					return JsonSerializer.Serialize(new { success = false, error = "No " + kind + " node named '" + name + "'." });
+				var menu = view.CreateMenuOfRow(node);
+				var selected = viewModel.SelectedNodes;
+				var several = ProjectBrowserViewModel.ToContext(selected);
+				var items = menu == null ? Array.Empty<object>()
+					: selected.Count < 2 ? ContextMenuItems(node, node.ToContext())
+					: ICSharpCode.Core.Presentation.MenuService.CreateMenuItems(null, several, several.ContextMenuPath, "ContextMenu");
+				if (!string.IsNullOrEmpty(id)) {
+					var item = FindMenuItem(items, id);
+					if (item == null || item.Visibility != Visibility.Visible || item.Command?.CanExecute(item.CommandParameter) != true)
+						return JsonSerializer.Serialize(new { success = false, error = "No context-menu item '" + id + "' that can run." });
+					// A command may show a dialog: answer before it runs.
+					_ = Application.Current.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => item.Command.Execute(item.CommandParameter)));
+				}
+				return JsonSerializer.Serialize(new { success = true, nodes = selected.Select(n => n.Name).ToArray(), items = Describe(items) });
+			} catch (Exception ex) {
+				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
+			}
+		}
+
 		[DevFlowAction("od.project-browser.open-add-reference-dialog", Description = "Open the Add Reference dialog for a named Project Browser project")]
 		public static async Task<string> OpenAddReferenceDialog(string projectName)
 		{
