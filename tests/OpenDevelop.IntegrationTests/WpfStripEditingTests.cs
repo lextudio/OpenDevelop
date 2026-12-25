@@ -85,7 +85,8 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
 		var codePath = xamlPath + ".cs";
 		var originalXaml = await File.ReadAllTextAsync(xamlPath);
 		var originalCode = File.Exists(codePath) ? await File.ReadAllBytesAsync(codePath) : null;
-		const string Code = """
+		// A raw string has the line ends of this file, which are CRLF in a Windows checkout.
+		var code = """
 			using System.Windows;
 			namespace sample;
 			public partial class MainWindow : Window
@@ -94,10 +95,10 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
 				void Hidden(string title) => label.Text = title;
 				int taken;
 			}
-			""";
-		const string Unsaved = "// not saved, label\n" + Code;
+			""".Replace("\r\n", "\n", StringComparison.Ordinal);
+		var unsaved = "// not saved, label\n" + code;
 		try {
-			await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(codePath, Code);
+			await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(codePath, code);
 			await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, """
 			<Window x:Class="sample.MainWindow"
 			        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -137,7 +138,7 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
 			Assert.True(await RenameAsync("label", "caption"));
 			// The generated code, if there is any, still has the first name.
 			Assert.True(await RenameAsync("caption", "title"));
-			var renamed = Unsaved.Replace("; label.Text", "; title.Text", StringComparison.Ordinal).Replace("=> label.Text", "=> this.title.Text", StringComparison.Ordinal);
+			var renamed = unsaved.Replace("; label.Text", "; title.Text", StringComparison.Ordinal).Replace("=> label.Text", "=> this.title.Text", StringComparison.Ordinal);
 			Assert.Equal(renamed, await SavedAsync(codePath));
 			var xaml = await SavedAsync(xamlPath);
 			Assert.Contains("x:Name=\"title\"", xaml, StringComparison.Ordinal);
@@ -146,7 +147,7 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
 			foreach (var _ in new[] { 1, 2 })
 				Assert.True((await app.InvokeAsync("od.wpf-designer.undo")).GetProperty("success").GetBoolean());
 			Assert.Contains("ElementName=label", await SavedAsync(xamlPath), StringComparison.Ordinal);
-			Assert.Equal(Unsaved, await SavedAsync(codePath));
+			Assert.Equal(unsaved, await SavedAsync(codePath));
 			foreach (var _ in new[] { 1, 2 })
 				Assert.True((await app.InvokeAsync("od.wpf-designer.redo")).GetProperty("success").GetBoolean());
 			Assert.Equal(renamed, await SavedAsync(codePath));
