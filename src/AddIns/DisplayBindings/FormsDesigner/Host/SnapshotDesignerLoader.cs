@@ -21,6 +21,7 @@ sealed class SnapshotDesignerLoader : BasicDesignerLoader
 {
 	readonly DesignerDocumentSnapshot snapshot;
 	readonly Func<string, Type?> projectTypeResolver;
+	readonly IReadOnlyList<Assembly> projectAssemblies;
 	readonly Dictionary<string, IComponent> components = new(StringComparer.Ordinal);
 	/// <summary>InitializeComponent's local variables (Visual Studio declares each TreeNode as one,
 	/// e.g. <c>TreeNode treeNode1 = new TreeNode("Leaf");</c>), resolved like fields.</summary>
@@ -33,10 +34,11 @@ sealed class SnapshotDesignerLoader : BasicDesignerLoader
 	record ResourceValue(object Value, string FileName);
 	record ResourceOrigin(string FileName, string Key);
 
-	public SnapshotDesignerLoader(DesignerDocumentSnapshot snapshot, Func<string, Type?> projectTypeResolver)
+	public SnapshotDesignerLoader(DesignerDocumentSnapshot snapshot, Func<string, Type?> projectTypeResolver, IReadOnlyList<Assembly> projectAssemblies)
 	{
 		this.snapshot = snapshot;
 		this.projectTypeResolver = projectTypeResolver;
+		this.projectAssemblies = projectAssemblies;
 	}
 
 	public bool IsVisualBasic => snapshot.Language.Equals("VisualBasic", StringComparison.OrdinalIgnoreCase)
@@ -58,11 +60,21 @@ sealed class SnapshotDesignerLoader : BasicDesignerLoader
 			?? throw new InvalidOperationException("InitializeComponent was not found.");
 		var className = method.Ancestors().OfType<ClassDeclarationSyntax>().First().Identifier.ValueText;
 		SetBaseComponentClassName(className);
-		var form = LoaderHost.CreateComponent(typeof(Form), className);
-		components["this"] = form;
-		components[className] = form;
+		var form = CreateRoot(className);
 		foreach (var statement in method.Body?.Statements ?? default)
 			Execute(statement);
+	}
+
+	/// <summary>Why the controls of the base form are not shown, or null.</summary>
+	public string? InheritanceProblem { get; private set; }
+
+	IComponent CreateRoot(string className)
+	{
+		var form = InheritedForm.CreateRoot(LoaderHost, snapshot, IsVisualBasic, className, projectAssemblies, out var problem);
+		InheritanceProblem = problem;
+		foreach (var inherited in InheritedForm.Accessible(LoaderHost))
+			components[inherited.Site!.Name!] = inherited;
+		return components["this"] = components[className] = form;
 	}
 
 	void PerformLoadVisualBasic(string source)
@@ -75,9 +87,7 @@ sealed class SnapshotDesignerLoader : BasicDesignerLoader
 			?? throw new InvalidOperationException("InitializeComponent was not found.");
 		var className = method.Ancestors().OfType<VbSyntax.ClassBlockSyntax>().First().BlockStatement.Identifier.ValueText;
 		SetBaseComponentClassName(className);
-		var form = LoaderHost.CreateComponent(typeof(Form), className);
-		components["this"] = form;
-		components[className] = form;
+		var form = CreateRoot(className);
 		foreach (var statement in method.Statements)
 			ExecuteVisualBasic(statement);
 	}
@@ -139,6 +149,11 @@ sealed class SnapshotDesignerLoader : BasicDesignerLoader
 			&& TableLayoutPlacementMethods.Contains(placementMember.Name.Identifier.ValueText)) {
 			ApplyTableLayoutPlacement(Evaluate(placementMember.Expression), placementMember.Name.Identifier.ValueText,
 				placement.ArgumentList.Arguments.Select(argument => Evaluate(argument.Expression)).ToArray());
+			return;
+		}
+		if (expression.Expression is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "SetChildIndex" },
+			ArgumentList.Arguments: [var moved, var position] }) {
+			SetChildIndex(Evaluate(moved.Expression), Evaluate(position.Expression));
 			return;
 		}
 		if (expression.Expression is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax extender, ArgumentList.Arguments: [var extended, var given] }
@@ -212,6 +227,10 @@ sealed class SnapshotDesignerLoader : BasicDesignerLoader
 					Enumerable.Range(0, invocation.ArgumentList?.Arguments.Count ?? 0).Select(index => EvaluateVisualBasic(VbArgument(invocation, index))).ToArray());
 				return;
 			}
+			if (member.Name.Identifier.ValueText == "SetChildIndex" && invocation.ArgumentList?.Arguments.Count == 2) {
+				SetChildIndex(EvaluateVisualBasic(VbArgument(invocation, 0)), EvaluateVisualBasic(VbArgument(invocation, 1)));
+				return;
+			}
 			if (member.Expression != null && invocation.ArgumentList?.Arguments.Count == 2
 				&& IsExtenderSetter(member.Name.Identifier.ValueText, () => EvaluateVisualBasic(member.Expression), out var provider, out var setter)) {
 				SetExtenderProperty(provider, setter, EvaluateVisualBasic(VbArgument(invocation, 0)), EvaluateVisualBasic(VbArgument(invocation, 1)));
@@ -226,6 +245,14 @@ sealed class SnapshotDesignerLoader : BasicDesignerLoader
 					member.Name.Identifier.ValueText == "AddRange", VbArgument(invocation, 0));
 			}
 		}
+	}
+
+	/// <summary><c>parent.Controls.SetChildIndex(control, index)</c>, the order from front to back. Bring to Front writes it, and Visual
+	/// Studio does for each control of a derived form, which would else be behind the inherited ones.</summary>
+	static void SetChildIndex(object? control, object? index)
+	{
+		if (control is Control { Parent: { } parent } child && index is int position)
+			parent.Controls.SetChildIndex(child, position);
 	}
 
 	static readonly HashSet<string> TableLayoutPlacementMethods = new(StringComparer.Ordinal) {

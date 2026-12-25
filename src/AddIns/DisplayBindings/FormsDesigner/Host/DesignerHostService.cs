@@ -259,6 +259,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 	public DesignerSessionState SetItems(string sessionId, string documentId, long baseVersion, string elementId, DesignerCollectionItemEdit[] items, string? propertyName = null)
 	{
 		EnsureCurrentVersion(sessionId, documentId, baseVersion, "edit");
+		RefuseInherited(elementId);
 		var host = designSurface?.GetService(typeof(IDesignerHost)) as IDesignerHost
 			?? throw new InvalidOperationException("The designer surface is unavailable.");
 		var component = host.Container.Components.Cast<IComponent>()
@@ -361,6 +362,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 	public DesignerSessionState SetStringArray(string sessionId, string documentId, long baseVersion, string elementId, string propertyName, string[] values)
 	{
 		EnsureCurrentVersion(sessionId, documentId, baseVersion, "edit");
+		RefuseInherited(elementId);
 		var host = designSurface?.GetService(typeof(IDesignerHost)) as IDesignerHost
 			?? throw new InvalidOperationException("The designer surface is unavailable.");
 		var component = host.Container.Components.Cast<IComponent>()
@@ -1765,6 +1767,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 	{
 		var host = designSurface?.GetService(typeof(IDesignerHost)) as IDesignerHost
 			?? throw new InvalidOperationException("The designer surface is unavailable.");
+		RefuseInherited(elementId);
 		if (host.Container.Components[elementId] is not TableLayoutPanel table)
 			throw new ArgumentException("TableLayoutPanel not found: " + elementId, nameof(elementId));
 		return (host, table);
@@ -1888,6 +1891,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 	public DesignerSessionState SetProperty(string sessionId, string documentId, long baseVersion, string elementId, string propertyName, string value)
 	{
 		EnsureCurrentVersion(sessionId, documentId, baseVersion, "edit");
+		RefuseInherited(elementId);
 		var host = designSurface?.GetService(typeof(IDesignerHost)) as IDesignerHost
 			?? throw new InvalidOperationException("The designer surface is unavailable.");
 		var component = host.Container.Components.Cast<IComponent>()
@@ -2008,7 +2012,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		if (candidatesByType?.TryGetValue(property.PropertyType, out var cached) == true)
 			return cached.Where(candidate => candidate != owner).ToList() is { Count: > 0 } eligible ? eligible : null;
 		var candidates = host.Container.Components.Cast<IComponent>()
-			.Where(candidate => candidate != host.RootComponent && property.PropertyType.IsAssignableFrom(candidate.GetType())
+			.Where(candidate => candidate != host.RootComponent && !InheritedForm.IsPrivate(candidate) && property.PropertyType.IsAssignableFrom(candidate.GetType())
 				&& !String.IsNullOrEmpty(candidate.Site?.Name)).ToList();
 		candidatesByType?.Add(property.PropertyType, candidates);
 		candidates = candidates.Where(candidate => candidate != owner).ToList();
@@ -2019,6 +2023,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 	public DesignerSessionState ResetProperty(string sessionId, string documentId, long baseVersion, string elementId, string propertyName)
 	{
 		EnsureCurrentVersion(sessionId, documentId, baseVersion, "reset property on");
+		RefuseInherited(elementId);
 		var host = GetHost();
 		var component = host.Container.Components[elementId]
 			?? throw new ArgumentException("Component not found: " + elementId, nameof(elementId));
@@ -2072,6 +2077,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 	public DesignerSessionState RenameComponent(string sessionId, string documentId, long baseVersion, string elementId, string newName)
 	{
 		EnsureCurrentVersion(sessionId, documentId, baseVersion, "rename");
+		RefuseInherited(elementId);
 		if (!IsValidIdentifier(newName))
 			throw new ArgumentException("A valid component name is required.", nameof(newName));
 		var host = GetHost();
@@ -2097,6 +2103,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 	public DesignerSessionState SetEvent(string sessionId, string documentId, long baseVersion, string elementId, string eventName, string handlerName)
 	{
 		EnsureCurrentVersion(sessionId, documentId, baseVersion, "edit");
+		RefuseInherited(elementId);
 		if (!String.IsNullOrEmpty(handlerName) && !IsValidIdentifier(handlerName))
 			throw new ArgumentException("A valid event handler name is required.", nameof(handlerName));
 		var component = GetHost().Container.Components[elementId]
@@ -2111,6 +2118,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 	public DesignerSessionState ActivateDefaultEvent(string sessionId, string documentId, long baseVersion, string elementId)
 	{
 		EnsureCurrentVersion(sessionId, documentId, baseVersion, "activate the default event on");
+		RefuseInherited(elementId);
 		var component = GetHost().Container.Components[elementId]
 			?? throw new ArgumentException("Component not found: " + elementId, nameof(elementId));
 		var attribute = TypeDescriptor.GetAttributes(component)[typeof(DefaultEventAttribute)] as DefaultEventAttribute;
@@ -2132,6 +2140,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 	{
 		var elementId = proposedName;
 		EnsureCurrentVersion(sessionId, documentId, baseVersion, "edit");
+		RefuseInherited(parentId);
 		if (!IsValidIdentifier(elementId))
 			throw new ArgumentException("A valid component name is required.", nameof(elementId));
 		var host = designSurface?.GetService(typeof(IDesignerHost)) as IDesignerHost
@@ -2172,6 +2181,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 	public DesignerSessionState SetBounds(string sessionId, string documentId, long baseVersion, string elementId, int x, int y, int width, int height)
 	{
 		EnsureCurrentVersion(sessionId, documentId, baseVersion, "edit");
+		RefuseInherited(elementId);
 		if (width <= 0 || height <= 0) throw new ArgumentOutOfRangeException(nameof(width), "Control bounds must be positive.");
 		var host = GetHost();
 		var control = host.Container.Components[elementId] as Control
@@ -2197,6 +2207,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 	public DesignerSessionState DeleteElements(string sessionId, string documentId, long baseVersion, string[] elementIds)
 	{
 		EnsureCurrentVersion(sessionId, documentId, baseVersion, "edit");
+		RefuseInherited(elementIds);
 		var host = GetHost();
 		if (elementIds == null || elementIds.Length == 0)
 			return Rejected(baseVersion, "Select at least one component to delete.");
@@ -2289,6 +2300,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 	public DesignerSessionState SetZOrder(string sessionId, string documentId, long baseVersion, string elementId, bool bringToFront)
 	{
 		EnsureCurrentVersion(sessionId, documentId, baseVersion, "change z-order for");
+		RefuseInherited(elementId);
 		var host = GetHost();
 		var control = host.Container.Components[elementId] as Control
 			?? throw new ArgumentException("Control not found: " + elementId, nameof(elementId));
@@ -2306,6 +2318,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 	public DesignerSessionState ApplyLayout(string sessionId, string documentId, long baseVersion, string operation, string[] elementIds, int deltaX, int deltaY)
 	{
 		EnsureCurrentVersion(sessionId, documentId, baseVersion, "apply layout to");
+		RefuseInherited(elementIds);
 		var host = GetHost();
 		var controls = elementIds.Distinct(StringComparer.Ordinal)
 			.Select(name => host.Container.Components[name] as Control
@@ -2453,6 +2466,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 	public DesignerSessionState InvokeSmartTagMethod(string sessionId, string documentId, long baseVersion, string elementId, int listIndex, int itemIndex)
 	{
 		EnsureCurrentVersion(sessionId, documentId, baseVersion, "invoke smart tag method for");
+		RefuseInherited(elementId);
 		var host = GetHost();
 		var component = host.Container.Components[elementId]
 			?? throw new ArgumentException("Component not found: " + elementId, nameof(elementId));
@@ -2540,6 +2554,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 	public DesignerSessionState InvokeVerb(string sessionId, string documentId, long baseVersion, string elementId, int verbIndex)
 	{
 		EnsureCurrentVersion(sessionId, documentId, baseVersion, "invoke verb for");
+		RefuseInherited(elementId);
 		var host = GetHost();
 		var component = host.Container.Components[elementId]
 			?? throw new ArgumentException("Component not found: " + elementId, nameof(elementId));
@@ -2615,6 +2630,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 	public DesignerSessionState AddToolStripItem(string sessionId, string documentId, long baseVersion, string elementId, string itemTypeName, string parentItemId, string newItemId)
 	{
 		EnsureCurrentVersion(sessionId, documentId, baseVersion, "edit");
+		RefuseInherited(elementId, parentItemId);
 		if (!IsValidIdentifier(newItemId))
 			throw new ArgumentException("A valid component name is required.", nameof(newItemId));
 		var host = GetHost();
@@ -2719,6 +2735,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 	public DesignerSessionState ReorderToolStripItem(string sessionId, string documentId, long baseVersion, string elementId, int targetIndex)
 	{
 		EnsureCurrentVersion(sessionId, documentId, baseVersion, "edit");
+		RefuseInherited(elementId);
 		var host = GetHost();
 		var item = host.Container.Components[elementId] as ToolStripItem
 			?? throw new ArgumentException("ToolStripItem not found: " + elementId, nameof(elementId));
@@ -3859,7 +3876,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 		Trace("CreateDesignSurface constructing DesignSurface");
 		designSurface = new DesignSurface();
 		Trace("CreateDesignSurface beginning loader");
-		snapshotLoader = new SnapshotDesignerLoader(snapshot, ResolveProjectType);
+		snapshotLoader = new SnapshotDesignerLoader(snapshot, ResolveProjectType,
+			(projectAssembly == null ? referencedAssemblies : referencedAssemblies.Prepend(projectAssembly)).ToArray());
 		designSurface.BeginLoad(snapshotLoader);
 		Trace("CreateDesignSurface loader completed");
 		if (!designSurface.IsLoaded) {
@@ -4187,6 +4205,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 		var diagnostics = new List<DesignerDiagnostic>();
 		if (portableGpuReadbackUnavailable)
 			diagnostics.Add(new DesignerDiagnostic { Severity = "Warning", Message = "GPU frame readback is unavailable; showing the bounded software fallback frame." });
+		if (snapshotLoader?.InheritanceProblem is { } problem)
+			diagnostics.Add(new DesignerDiagnostic { Severity = "Warning", Message = problem, FileName = current?.DesignerFileName ?? "" });
 		return new DesignerSessionState {
 			SessionId = current?.SessionId ?? sessionId ?? "",
 			DocumentId = current?.DocumentId ?? "",
@@ -4429,6 +4449,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			Height = control.Height,
 			Path = path,
 			IsDesignable = true,
+			IsDesignTimeLocked = InheritedForm.IsInherited(control) ? true : null,
 			LayoutMode = layoutMode,
 			GridTracks = BuildTableLayoutTracks(control),
 			BaselineOffset = MeasureBaseline(control, host),
@@ -4513,6 +4534,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			Height = item.Bounds.Height,
 			Path = path,
 			IsDesignable = true,
+			IsDesignTimeLocked = InheritedForm.IsInherited(item) ? true : null,
 			LayoutMode = layoutMode,
 			Children = children
 		};
@@ -4762,6 +4784,12 @@ sealed partial class DesignerHostService : IDesignerChildService
 				// reset that the host cannot carry out; the dedicated editor owns writes.
 				EditorKind = "RichText", IsReadOnly = false, ShouldSerialize = false
 			});
+		if (!isRootComponent && InheritedForm.IsInherited(component)) {
+			foreach (var info in result) {
+				info.IsReadOnly = true;
+				info.EditorKind = "";
+			}
+		}
 		return result;
 	}
 

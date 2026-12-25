@@ -556,7 +556,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 		internal void UpdateTableLayoutGuides()
 		{
 			var component = selectedComponentNames.Count == 1 ? selectedComponent : null;
-			var tracks = component == null || lockedComponentNames.Contains(component.Name) ? null
+			var tracks = component == null || IsLocked(component.Name) ? null
 				: FindTreeNode(state?.Tree, component.Name)?.GridTracks;
 			if (tracks is not { Accepted: true } || (tracks.RowTracks.Count == 0 && tracks.ColumnTracks.Count == 0)) {
 				controller.ClearGridGuides();
@@ -638,7 +638,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 		{
 			var component = state?.Components?.FirstOrDefault(item => item.Name == drag.Name);
 			var isRoot = component != null && String.IsNullOrEmpty(component.Parent);
-			if (component == null || !component.IsControl || (!isRoot && lockedComponentNames.Contains(component.Name))) {
+			if (component == null || !component.IsControl || (!isRoot && IsLocked(component.Name))) {
 				UpdateDesignGuides();
 				return;
 			}
@@ -662,7 +662,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 		/// locked or not a Control.</summary>
 		void CommitCanvasGroupDrag(IReadOnlyList<(string Name, double DX, double DY)> moves)
 		{
-			var blocked = moves.Any(move => lockedComponentNames.Contains(move.Name)
+			var blocked = moves.Any(move => IsLocked(move.Name)
 				|| state?.Components?.FirstOrDefault(item => item.Name == move.Name)?.IsControl != true);
 			var first = moves.FirstOrDefault();
 			var dx = (int)Math.Round(first.DX);
@@ -754,7 +754,9 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 		public string[] SelectedComponentNames => String.IsNullOrEmpty(SelectedComponentName)
 			? selectedComponentNames.ToArray()
 			: new[] { SelectedComponentName }.Concat(selectedComponentNames.Where(name => name != SelectedComponentName)).ToArray();
-		public bool IsLocked(string componentName) => lockedComponentNames.Contains(componentName);
+		public bool IsLocked(string componentName) => lockedComponentNames.Contains(componentName) || IsInherited(componentName);
+		/// <summary>Whether the component belongs to the base form of this form, so that only the base form changes it.</summary>
+		bool IsInherited(string componentName) => FindTreeNode(state?.Tree, componentName)?.IsDesignTimeLocked == true;
 		public void RenameSelection(string oldName, string newName)
 		{
 			if (selectedComponentNames.Remove(oldName)) selectedComponentNames.Add(newName);
@@ -1080,6 +1082,11 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 				var dpiForStatus = Math.Max(1, frame.Dpi);
 				StatusText = $"Rendered by {BackendName} design host ({frame.Width / dpiForStatus:0}×{frame.Height / dpiForStatus:0}).";
 			}
+			// What the host says about this file, for example why the controls of its base form are not shown.
+			var messages = String.Join(" ", (state.Diagnostics ?? new()).Where(item => !String.IsNullOrEmpty(item.FileName)).Select(item => item.Message));
+			ShowStatusBar = messages.Length > 0;
+			if (ShowStatusBar)
+				StatusText = messages;
 			UpdatePopupOverlays(state);
 			selectedComponentNames.RemoveWhere(name => state.Components?.Any(item => item.Name == name) != true);
 			lockedComponentNames.RemoveWhere(name => state.Components?.Any(item => item.Name == name) != true);
@@ -1448,7 +1455,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 
 		public void ToggleSelectedLocked()
 		{
-			var shouldLock = selectedComponentNames.Any(name => !lockedComponentNames.Contains(name));
+			var shouldLock = selectedComponentNames.Any(name => !IsLocked(name));
 			foreach (var name in selectedComponentNames) {
 				if (shouldLock) lockedComponentNames.Add(name); else lockedComponentNames.Remove(name);
 			}
@@ -1596,18 +1603,18 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 				}
 			}
 			if (e.Key == Key.Delete && selectedComponent != null && !String.IsNullOrEmpty(selectedComponent.Parent)
-				&& !lockedComponentNames.Contains(selectedComponent.Name)) {
+				&& !IsLocked(selectedComponent.Name)) {
 				DeleteRequested?.Invoke(this, new RemoteComponentEventArgs(selectedComponent.Name));
 				e.Handled = true;
 				return;
 			}
 			if (e.Key == Key.F2 && selectedComponent != null && !String.IsNullOrEmpty(selectedComponent.Parent)
-				&& !lockedComponentNames.Contains(selectedComponent.Name)) {
+				&& !IsLocked(selectedComponent.Name)) {
 				BeginRename();
 				e.Handled = true;
 				return;
 			}
-			if (selectedComponent == null || String.IsNullOrEmpty(selectedComponent.Parent) || lockedComponentNames.Contains(selectedComponent.Name)) return;
+			if (selectedComponent == null || String.IsNullOrEmpty(selectedComponent.Parent) || IsLocked(selectedComponent.Name)) return;
 			var step = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? 10 : 1;
 			var dx = e.Key == Key.Left ? -step : e.Key == Key.Right ? step : 0;
 			var dy = e.Key == Key.Up ? -step : e.Key == Key.Down ? step : 0;
@@ -1938,6 +1945,8 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 				: IsToolStripHost(selectedComponent.Type) ? selectedComponent
 				: state?.Components?.FirstOrDefault(item => item.Name == selectedComponent.Parent) is { } parent
 					&& IsToolStripHost(parent.Type) ? parent : null;
+			if (toolStripHost != null && IsInherited(toolStripHost.Name))
+				toolStripHost = null;
 			// The native template node renders into the bitmap, but bitmap pixels cannot
 			// receive input. Place a transparent input surface at its reported bounds.
 			toolStripInsertChevron.Visibility = toolStripHost?.ItemInsertionBounds != null
@@ -1949,7 +1958,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 				? Visibility.Visible : Visibility.Collapsed;
 			if (typeHereEditing)
 				CommitTypeHere(TypeHereCommit.Cancel);
-			var locked = visible && lockedComponentNames.Contains(selectedComponent.Name);
+			var locked = visible && IsLocked(selectedComponent.Name);
 			reorderThumb.IsEnabled = popupReorderThumb.IsEnabled = !locked;
 			SelectionStroke = locked ? Brushes.DarkOrange : null;
 			if (!visible)

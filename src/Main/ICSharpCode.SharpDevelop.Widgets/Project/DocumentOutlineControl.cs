@@ -545,7 +545,11 @@ namespace ICSharpCode.SharpDevelop.Widgets
 			};
 			toggle.Click += (_, e) => {
 				e.Handled = true;
-				DesignTimeFlagToggled?.Invoke(this, (node, flag, toggle.IsChecked == true));
+				// Without a listener the flag is only shown, as for the inherited controls of a Windows Forms form.
+				if (DesignTimeFlagToggled == null)
+					toggle.IsChecked = isSet;
+				else
+					DesignTimeFlagToggled(this, (node, flag, toggle.IsChecked == true));
 			};
 			return toggle;
 		}

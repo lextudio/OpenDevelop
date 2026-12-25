@@ -143,6 +143,25 @@ row. `FontValue` reads and writes the text above, so typing it still works. `Pad
 Still not read: a value from the project's own generated `Properties.Resources` or `Properties.Settings` classes (they are
 internal), and any other static method call.
 
+## Forms derived from another form (2026-12-24)
+
+`Form2 : Form1` shows the controls of `Form1`, as in Visual Studio. The root component of the surface is then an object of the built base
+class instead of an empty `Form`: its constructor makes the controls, and Windows Forms' own `InheritanceService`, which `DocumentDesigner`
+starts, finds them in the fields, gives them their names and an `InheritanceAttribute`. `Host/InheritedForm.cs` holds what is ours:
+
+- The base class is named in either partial file. Its namespaces come from the source; Visual Basic's root namespace and C#'s global usings do
+  not, so the built derived class and, for a new one, the only type of that name decide the rest.
+- A base form that is not built, is abstract, or throws in its constructor leaves the form as it was before: an empty `Form` with its own controls.
+  The reason is a `DesignerDiagnostic` with the file's name, which the canvas shows in its status line.
+- The host refuses every edit of an inherited component (`RefuseInherited`), and its rows in the Properties pad are read-only. The tree marks
+  it with `IsDesignTimeLocked`, which the canvas treats like Lock Controls. Visual Studio lets protected and public controls be edited; here they
+  are locked too, for now. What the source sets on them (`this.nameLabel.Text = ...`) is loaded and kept.
+- A private control of the base form may have the name of an own one. The own one keeps it, and the inherited one is shown as `button1 (Form1)`.
+- `Controls.SetChildIndex` is read, because own controls would else be behind the inherited ones.
+
+The base form's code runs in the design host, and it is the code of the last build: a change of the base form shows after a build, when the
+derived form is opened again. A user control derived from another user control still opens without the inherited controls.
+
 ## Known Gaps
 
 - Native-surface optimization beyond the portable frame adapter.

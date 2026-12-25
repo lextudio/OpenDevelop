@@ -59,21 +59,26 @@ namespace ICSharpCode.FormsDesigner
 				.GroupBy(c => c.BlockStatement.Identifier.ValueText);
 
 			foreach (var parts in classDeclsByName) {
-				bool hasInitializeComponent = parts.Any(c => c.Members.OfType<MethodBlockSyntax>()
-					.Any(m => m.BlockStatement is MethodStatementSyntax method
+				var initialize = parts.SelectMany(c => c.Members.OfType<MethodBlockSyntax>())
+					.FirstOrDefault(m => m.BlockStatement is MethodStatementSyntax method
 						&& method.DeclarationKeyword.IsKind(SyntaxKind.SubKeyword)
 						&& method.Identifier.ValueText == "InitializeComponent"
-						&& method.ParameterList.Parameters.Count == 0));
+						&& method.ParameterList.Parameters.Count == 0);
 				bool baseIsFormOrControl = parts.Any(c => c.Inherits
 					.SelectMany(inherits => inherits.Types)
 					.Any(t => t.ToString().EndsWith("Form", StringComparison.Ordinal)
 					       || t.ToString().EndsWith("UserControl", StringComparison.Ordinal)
 					       || t.ToString().EndsWith("Component", StringComparison.Ordinal)));
-				if (hasInitializeComponent && baseIsFormOrControl)
+				if (initialize != null && (baseIsFormOrControl || (parts.Any(c => c.Inherits.Count > 0) && SetsFormSize(initialize))))
 					return true;
 			}
 			return false;
 		}
+
+		/// <summary>A form derived from another form of the project may have any base name, such as Form1; see <see cref="CSharpFormsClaim"/>.</summary>
+		static bool SetsFormSize(MethodBlockSyntax initialize)
+			=> initialize.Statements.OfType<AssignmentStatementSyntax>()
+				.Any(item => item.Left.ToString().ToUpperInvariant() is "ME.AUTOSCALEMODE" or "AUTOSCALEMODE" or "ME.CLIENTSIZE" or "CLIENTSIZE");
 
 	}
 

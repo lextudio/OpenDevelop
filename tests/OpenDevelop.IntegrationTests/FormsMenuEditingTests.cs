@@ -62,6 +62,80 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 	public Task UndoSaveAndClose_RightAfterAnEdit_WaitForIt_MicrosoftWinForms()
 		=> UndoSaveAndCloseRightAfterAnEditAsync(RuntimeCell.MicrosoftWinForms);
 
+	[Fact]
+	[Trait(RuntimeCell.TraitName, RuntimeCell.LibreWinForms)]
+	public Task FormDerivedFromAnotherForm_ShowsItsControlsLocked_LibreWinForms()
+		=> FormDerivedFromAnotherFormAsync(RuntimeCell.LibreWinForms);
+
+	[Fact(Skip = "The Microsoft designer backends are Windows-only; see AddInTests.MicrosoftDesignerBackendsAvailable.", SkipUnless = nameof(AddInTests.MicrosoftDesignerBackendsAvailable), SkipType = typeof(AddInTests))]
+	[Trait("DesignerBackend", "Microsoft")]
+	[Trait(RuntimeCell.TraitName, RuntimeCell.MicrosoftWinForms)]
+	public Task FormDerivedFromAnotherForm_ShowsItsControlsLocked_MicrosoftWinForms()
+		=> FormDerivedFromAnotherFormAsync(RuntimeCell.MicrosoftWinForms);
+
+	/// <summary>The base form's name does not end in Form, so only the derived form's InitializeComponent tells that it is a form.</summary>
+	async Task FormDerivedFromAnotherFormAsync(string cell)
+	{
+		var directory = await OpenFixture(cell, """
+			namespace WinFormsSample {
+			partial class Form1 {
+			    private System.Windows.Forms.Button own;
+			    private void InitializeComponent() {
+			        this.own = new System.Windows.Forms.Button();
+			        this.own.Location = new System.Drawing.Point(20, 160);
+			        this.own.Name = "own";
+			        this.own.Size = new System.Drawing.Size(90, 30);
+			        this.Controls.Add(this.own);
+			        this.ClientSize = new System.Drawing.Size(420, 260);
+			        this.Name = "Form1";
+			    }
+			}}
+			""", """
+			namespace WinFormsSample {
+			public partial class Form1 : CommonWindow {
+			    public Form1() { InitializeComponent(); }
+			}
+			public class CommonWindow : System.Windows.Forms.Form {
+			    private System.Windows.Forms.Button inherited = new System.Windows.Forms.Button {
+			        Name = "inherited", Text = "Base", Location = new System.Drawing.Point(20, 20), Size = new System.Drawing.Size(120, 40) };
+			    public CommonWindow() { Controls.Add(inherited); }
+			}}
+			""");
+		// The project was never built, so there is no base form yet: the form opens with its own controls and says why.
+		var status = await app.InvokeAsync("od.forms-designer.status");
+		Assert.DoesNotContain("inherited", status.GetProperty("controlNames").EnumerateArray().Select(item => item.GetString()));
+		Assert.Contains("Build the project", status.GetProperty("message").GetString());
+
+		await app.InvokeAsync("od.close-active-view");
+		var build = await app.InvokeAsync("od.build-solution");
+		Assert.True(build.GetProperty("success").GetBoolean(), build.ToString());
+		await app.InvokeAsync("od.open-file", Path.Combine(directory, "Form1.cs"));
+		Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+			status = await app.InvokeAsync("od.forms-designer.status");
+			return status.GetProperty("designerLoaded").GetBoolean();
+		}, TimeSpan.FromSeconds(120)), status.ToString());
+		Assert.Contains("inherited", status.GetProperty("controlNames").EnumerateArray().Select(item => item.GetString()));
+		Assert.Equal("", status.GetProperty("message").GetString());
+
+		// It can be selected, and is locked; the form's own button is not.
+		await app.InvokeAsync("od.forms-designer.select", "inherited");
+		status = await app.InvokeAsync("od.forms-designer.status");
+		Assert.Equal("inherited", status.GetProperty("selectedComponent").GetString());
+		Assert.True(status.GetProperty("selectedIsLocked").GetBoolean(), status.ToString());
+		var refused = await app.InvokeAsync("od.forms-designer.set-bounds", "inherited", 60, 60, 120, 40);
+		Assert.Contains("comes from the base form", refused.ToString());
+		await app.InvokeAsync("od.forms-designer.select", "own");
+		Assert.False((await app.InvokeAsync("od.forms-designer.status")).GetProperty("selectedIsLocked").GetBoolean());
+		var moved = await app.InvokeAsync("od.forms-designer.set-bounds", "own", 40, 180, 90, 30);
+		Assert.True(moved.GetProperty("success").GetBoolean(), moved.ToString());
+
+		await app.InvokeAsync("od.file.save-all");
+		var source = await File.ReadAllTextAsync(Path.Combine(directory, "Form1.Designer.cs"));
+		Assert.Contains("Point(40, 180)", source);
+		Assert.DoesNotContain("inherited", source);
+		await app.InvokeAsync("od.close-active-view");
+	}
+
 	/// <summary>The design host answers a moment after the edit. What the user does in that moment must still see the edit.</summary>
 	async Task UndoSaveAndCloseRightAfterAnEditAsync(string cell)
 	{

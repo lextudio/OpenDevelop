@@ -222,6 +222,9 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 				// Why the last canvas click picked what it did (the shared canvas's own diagnostic).
 				lastPick = (viewContent.RemoteDesignSurface as RemoteFormsDesignerControl)?.LastPickDiagnostic,
 				selectedComponent = (viewContent.RemoteDesignSurface as RemoteFormsDesignerControl)?.SelectedComponentName,
+				selectedIsLocked = viewContent.RemoteDesignSurface is RemoteFormsDesignerControl surface && surface.IsLocked(surface.SelectedComponentName),
+				// What the designer says below the form, for example why the controls of its base form are missing.
+				message = viewContent.RemoteDesignSurface is RemoteFormsDesignerControl { ShowStatusBar: true } speaking ? speaking.StatusText : "",
 				usesCodeDomLoader = false,
 				loaderType = "ICSharpCode.FormsDesigner.Host.SnapshotRoslynDesignerLoader",
 				hostProcessId = viewContent.RemoteDesignerProcessId,
