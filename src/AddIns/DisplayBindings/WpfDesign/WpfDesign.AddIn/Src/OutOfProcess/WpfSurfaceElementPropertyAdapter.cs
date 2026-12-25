@@ -205,7 +205,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			return QueueEdit(version => client.SetResourceReferenceAsync(version, node.Id, propertyName, kind, key));
 		}
 
-		internal const string ConvertToResourceText = "Convert to New Resource...";
+		internal static string ConvertToResourceText => DesignerText.Get("Designer.Properties.ConvertToResource", "Convert to New Resource...");
 
 		System.Collections.Generic.IReadOnlyList<PropertyRowCommand> IPropertyRowCommands.GetPropertyCommands(string propertyName)
 			=> CanBecomeResource(FindProperty(propertyName))
@@ -225,7 +225,8 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		{
 			try {
 				var owner = string.IsNullOrEmpty(node.Name) ? node.Type.Substring(node.Type.LastIndexOf('.') + 1) : node.Name;
-				var key = await SD.MessageService.ShowInputBoxAsync("Convert to New Resource", "Name of the resource:", owner + propertyName.Replace(".", ""));
+				var key = await SD.MessageService.ShowInputBoxAsync(DesignerText.Get("Designer.Properties.ConvertToResource.Title", "Convert to New Resource"),
+					DesignerText.Get("Designer.Properties.ConvertToResource.Name", "Name of the resource:"), owner + propertyName.Replace(".", ""));
 				if (string.IsNullOrWhiteSpace(key))
 					return;
 				var outcome = await QueueEdit(version => client.ConvertToResourceAsync(version, node.Id, propertyName, key));

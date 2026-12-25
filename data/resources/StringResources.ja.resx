@@ -11416,6 +11416,156 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>ドロップは拒否されました。</value>
   </data>
+  <data name="Designer.Menu.Align" xml:space="preserve">
+    <value>整列</value>
+  </data>
+  <data name="Designer.Menu.Bottom" xml:space="preserve">
+    <value>下</value>
+  </data>
+  <data name="Designer.Menu.BringForward" xml:space="preserve">
+    <value>前面へ移動</value>
+  </data>
+  <data name="Designer.Menu.BringtoFront" xml:space="preserve">
+    <value>最前面へ移動</value>
+  </data>
+  <data name="Designer.Menu.Center" xml:space="preserve">
+    <value>中央</value>
+  </data>
+  <data name="Designer.Menu.Copy" xml:space="preserve">
+    <value>コピー</value>
+  </data>
+  <data name="Designer.Menu.CreateBasedOnCurrent" xml:space="preserve">
+    <value>現在のものを基に作成</value>
+  </data>
+  <data name="Designer.Menu.CreateEmpty" xml:space="preserve">
+    <value>空のものを作成</value>
+  </data>
+  <data name="Designer.Menu.Cut" xml:space="preserve">
+    <value>切り取り</value>
+  </data>
+  <data name="Designer.Menu.Delete" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="Designer.Menu.Dock" xml:space="preserve">
+    <value>ドッキング</value>
+  </data>
+  <data name="Designer.Menu.Duplicate" xml:space="preserve">
+    <value>複製</value>
+  </data>
+  <data name="Designer.Menu.EditaCopy" xml:space="preserve">
+    <value>コピーの編集</value>
+  </data>
+  <data name="Designer.Menu.EditaCopyProjectTheme" xml:space="preserve">
+    <value>コピーの編集 (プロジェクトのテーマ)</value>
+  </data>
+  <data name="Designer.Menu.EditStyle" xml:space="preserve">
+    <value>スタイルの編集</value>
+  </data>
+  <data name="Designer.Menu.EditTemplate" xml:space="preserve">
+    <value>テンプレートの編集</value>
+  </data>
+  <data name="Designer.Menu.Fixed" xml:space="preserve">
+    <value>固定</value>
+  </data>
+  <data name="Designer.Menu.GridColumn" xml:space="preserve">
+    <value>グリッドの列</value>
+  </data>
+  <data name="Designer.Menu.GridRow" xml:space="preserve">
+    <value>グリッドの行</value>
+  </data>
+  <data name="Designer.Menu.Horizontal" xml:space="preserve">
+    <value>水平</value>
+  </data>
+  <data name="Designer.Menu.HorizontalAlignment" xml:space="preserve">
+    <value>水平方向の配置</value>
+  </data>
+  <data name="Designer.Menu.Left" xml:space="preserve">
+    <value>左</value>
+  </data>
+  <data name="Designer.Menu.Middle" xml:space="preserve">
+    <value>上下中央</value>
+  </data>
+  <data name="Designer.Menu.MoveEarlier" xml:space="preserve">
+    <value>1 つ前へ移動</value>
+  </data>
+  <data name="Designer.Menu.MoveFirst" xml:space="preserve">
+    <value>先頭へ移動</value>
+  </data>
+  <data name="Designer.Menu.MoveLast" xml:space="preserve">
+    <value>末尾へ移動</value>
+  </data>
+  <data name="Designer.Menu.MoveLater" xml:space="preserve">
+    <value>1 つ後へ移動</value>
+  </data>
+  <data name="Designer.Menu.Order" xml:space="preserve">
+    <value>順序</value>
+  </data>
+  <data name="Designer.Menu.Orientation" xml:space="preserve">
+    <value>方向</value>
+  </data>
+  <data name="Designer.Menu.Paste" xml:space="preserve">
+    <value>貼り付け</value>
+  </data>
+  <data name="Designer.Menu.PasteHere" xml:space="preserve">
+    <value>ここに貼り付け</value>
+  </data>
+  <data name="Designer.Menu.Right" xml:space="preserve">
+    <value>右</value>
+  </data>
+  <data name="Designer.Menu.SendBackward" xml:space="preserve">
+    <value>背面へ移動</value>
+  </data>
+  <data name="Designer.Menu.SendtoBack" xml:space="preserve">
+    <value>最背面へ移動</value>
+  </data>
+  <data name="Designer.Menu.Stretch" xml:space="preserve">
+    <value>引き伸ばし</value>
+  </data>
+  <data name="Designer.Menu.Top" xml:space="preserve">
+    <value>上</value>
+  </data>
+  <data name="Designer.Menu.Unwrap" xml:space="preserve">
+    <value>コンテナーの解除</value>
+  </data>
+  <data name="Designer.Menu.Vertical" xml:space="preserve">
+    <value>垂直</value>
+  </data>
+  <data name="Designer.Menu.VerticalAlignment" xml:space="preserve">
+    <value>垂直方向の配置</value>
+  </data>
+  <data name="Designer.Menu.Wrap" xml:space="preserve">
+    <value>コンテナーで囲む</value>
+  </data>
+  <data name="Designer.Properties.ConvertToResource" xml:space="preserve">
+    <value>新しいリソースに変換...</value>
+  </data>
+  <data name="Designer.Properties.ConvertToResource.Title" xml:space="preserve">
+    <value>新しいリソースに変換</value>
+  </data>
+  <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
+    <value>リソースの名前:</value>
+  </data>
+  <data name="Designer.Properties.Image.FromFile" xml:space="preserve">
+    <value>ファイルから...</value>
+  </data>
+  <data name="Designer.Properties.None" xml:space="preserve">
+    <value>(なし)</value>
+  </data>
+  <data name="Designer.Properties.Image.Damaged" xml:space="preserve">
+    <value>この画像を読み取れません。ファイルが破損している可能性があります。</value>
+  </data>
+  <data name="Designer.Properties.Font.Choose" xml:space="preserve">
+    <value>フォントの選択</value>
+  </data>
+  <data name="Designer.Properties.Font.Family" xml:space="preserve">
+    <value>ファミリ</value>
+  </data>
+  <data name="Designer.Properties.Font.Size" xml:space="preserve">
+    <value>サイズ。数値だけなら単位はそのままで、12pt、14.5px、5mm のように入力すると変わります</value>
+  </data>
+  <data name="Designer.Properties.ShowEachProperty" xml:space="preserve">
+    <value>各プロパティを表示</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>このプロジェクトは Windows でのみ動作する {0} を使用しているため、この OS ではデザイン ビューはサポートされません。{1} のプロジェクトはここでデザインできます。</value>
   </data>

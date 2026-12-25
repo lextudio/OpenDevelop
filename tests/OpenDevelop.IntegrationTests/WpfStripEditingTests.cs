@@ -53,7 +53,6 @@ public abstract class WpfCellTestsBase(OpenDevelopAppFixture fixture) : IAsyncLi
     /// <summary>The menu of a Properties pad row makes the value a resource of the page, and one undo takes it back.</summary>
     protected async Task ConvertAValueToAResourceThroughPropertiesPad()
     {
-        const string entry = "Convert to New Resource...";
         var xamlPath = Path.Combine(Path.GetDirectoryName(SampleSolutionPath)!, "MainWindow.xaml");
         var original = await File.ReadAllTextAsync(xamlPath);
         try {
@@ -74,7 +73,7 @@ public abstract class WpfCellTestsBase(OpenDevelopAppFixture fixture) : IAsyncLi
 
             async Task<string[]> MenuAsync(string property)
                 => (await app.InvokeAsync("od.property-pad.row-menu", property)).GetProperty("entries").EnumerateArray().Select(item => item.GetString()!).ToArray();
-            Assert.Equal([entry], await MenuAsync("Background"));
+            var entry = Assert.Single(await MenuAsync("Background"));
             Assert.Empty(await MenuAsync("Content"));    // a binding
             Assert.Empty(await MenuAsync("Foreground")); // not set
             // A right click on the name of the row finds the property, as one on its value does.

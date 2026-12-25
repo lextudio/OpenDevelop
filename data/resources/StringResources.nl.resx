@@ -11409,6 +11409,156 @@ Druk op Esc om deze bewerking te annuleren.</value>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>het neerzetten is geweigerd.</value>
   </data>
+  <data name="Designer.Menu.Align" xml:space="preserve">
+    <value>Uitlijnen</value>
+  </data>
+  <data name="Designer.Menu.Bottom" xml:space="preserve">
+    <value>Onder</value>
+  </data>
+  <data name="Designer.Menu.BringForward" xml:space="preserve">
+    <value>Naar voren</value>
+  </data>
+  <data name="Designer.Menu.BringtoFront" xml:space="preserve">
+    <value>Naar voorgrond</value>
+  </data>
+  <data name="Designer.Menu.Center" xml:space="preserve">
+    <value>Midden</value>
+  </data>
+  <data name="Designer.Menu.Copy" xml:space="preserve">
+    <value>Kopiëren</value>
+  </data>
+  <data name="Designer.Menu.CreateBasedOnCurrent" xml:space="preserve">
+    <value>Maken op basis van huidige</value>
+  </data>
+  <data name="Designer.Menu.CreateEmpty" xml:space="preserve">
+    <value>Leeg maken</value>
+  </data>
+  <data name="Designer.Menu.Cut" xml:space="preserve">
+    <value>Knippen</value>
+  </data>
+  <data name="Designer.Menu.Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="Designer.Menu.Dock" xml:space="preserve">
+    <value>Koppelen</value>
+  </data>
+  <data name="Designer.Menu.Duplicate" xml:space="preserve">
+    <value>Dupliceren</value>
+  </data>
+  <data name="Designer.Menu.EditaCopy" xml:space="preserve">
+    <value>Een kopie bewerken</value>
+  </data>
+  <data name="Designer.Menu.EditaCopyProjectTheme" xml:space="preserve">
+    <value>Een kopie bewerken (projectthema)</value>
+  </data>
+  <data name="Designer.Menu.EditStyle" xml:space="preserve">
+    <value>Stijl bewerken</value>
+  </data>
+  <data name="Designer.Menu.EditTemplate" xml:space="preserve">
+    <value>Sjabloon bewerken</value>
+  </data>
+  <data name="Designer.Menu.Fixed" xml:space="preserve">
+    <value>Vast</value>
+  </data>
+  <data name="Designer.Menu.GridColumn" xml:space="preserve">
+    <value>Rasterkolom</value>
+  </data>
+  <data name="Designer.Menu.GridRow" xml:space="preserve">
+    <value>Rasterrij</value>
+  </data>
+  <data name="Designer.Menu.Horizontal" xml:space="preserve">
+    <value>Horizontaal</value>
+  </data>
+  <data name="Designer.Menu.HorizontalAlignment" xml:space="preserve">
+    <value>Horizontale uitlijning</value>
+  </data>
+  <data name="Designer.Menu.Left" xml:space="preserve">
+    <value>Links</value>
+  </data>
+  <data name="Designer.Menu.Middle" xml:space="preserve">
+    <value>Midden (verticaal)</value>
+  </data>
+  <data name="Designer.Menu.MoveEarlier" xml:space="preserve">
+    <value>Naar voren in volgorde</value>
+  </data>
+  <data name="Designer.Menu.MoveFirst" xml:space="preserve">
+    <value>Als eerste plaatsen</value>
+  </data>
+  <data name="Designer.Menu.MoveLast" xml:space="preserve">
+    <value>Als laatste plaatsen</value>
+  </data>
+  <data name="Designer.Menu.MoveLater" xml:space="preserve">
+    <value>Naar achteren in volgorde</value>
+  </data>
+  <data name="Designer.Menu.Order" xml:space="preserve">
+    <value>Volgorde</value>
+  </data>
+  <data name="Designer.Menu.Orientation" xml:space="preserve">
+    <value>Oriëntatie</value>
+  </data>
+  <data name="Designer.Menu.Paste" xml:space="preserve">
+    <value>Plakken</value>
+  </data>
+  <data name="Designer.Menu.PasteHere" xml:space="preserve">
+    <value>Hier plakken</value>
+  </data>
+  <data name="Designer.Menu.Right" xml:space="preserve">
+    <value>Rechts</value>
+  </data>
+  <data name="Designer.Menu.SendBackward" xml:space="preserve">
+    <value>Naar achteren</value>
+  </data>
+  <data name="Designer.Menu.SendtoBack" xml:space="preserve">
+    <value>Naar achtergrond</value>
+  </data>
+  <data name="Designer.Menu.Stretch" xml:space="preserve">
+    <value>Uitrekken</value>
+  </data>
+  <data name="Designer.Menu.Top" xml:space="preserve">
+    <value>Boven</value>
+  </data>
+  <data name="Designer.Menu.Unwrap" xml:space="preserve">
+    <value>Container verwijderen</value>
+  </data>
+  <data name="Designer.Menu.Vertical" xml:space="preserve">
+    <value>Verticaal</value>
+  </data>
+  <data name="Designer.Menu.VerticalAlignment" xml:space="preserve">
+    <value>Verticale uitlijning</value>
+  </data>
+  <data name="Designer.Menu.Wrap" xml:space="preserve">
+    <value>Plaatsen in</value>
+  </data>
+  <data name="Designer.Properties.ConvertToResource" xml:space="preserve">
+    <value>Converteren naar nieuwe resource...</value>
+  </data>
+  <data name="Designer.Properties.ConvertToResource.Title" xml:space="preserve">
+    <value>Converteren naar nieuwe resource</value>
+  </data>
+  <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
+    <value>Naam van de resource:</value>
+  </data>
+  <data name="Designer.Properties.Image.FromFile" xml:space="preserve">
+    <value>Uit bestand...</value>
+  </data>
+  <data name="Designer.Properties.None" xml:space="preserve">
+    <value>(geen)</value>
+  </data>
+  <data name="Designer.Properties.Image.Damaged" xml:space="preserve">
+    <value>Deze afbeelding kan niet worden gelezen. Het bestand is mogelijk beschadigd.</value>
+  </data>
+  <data name="Designer.Properties.Font.Choose" xml:space="preserve">
+    <value>Lettertype kiezen</value>
+  </data>
+  <data name="Designer.Properties.Font.Family" xml:space="preserve">
+    <value>Familie</value>
+  </data>
+  <data name="Designer.Properties.Font.Size" xml:space="preserve">
+    <value>Grootte. Een getal behoudt de eenheid; 12pt, 14.5px of 5mm wijzigt deze</value>
+  </data>
+  <data name="Designer.Properties.ShowEachProperty" xml:space="preserve">
+    <value>Elke eigenschap weergeven</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>Dit project gebruikt {0}, dat alleen op Windows draait, dus de ontwerpweergave wordt op dit besturingssysteem niet ondersteund. {1}-projecten kunnen hier wel worden ontworpen.</value>
   </data>

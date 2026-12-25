@@ -11411,6 +11411,156 @@ Naciśnij Esc, aby anulować tę operację.</value>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>upuszczenie zostało odrzucone.</value>
   </data>
+  <data name="Designer.Menu.Align" xml:space="preserve">
+    <value>Wyrównaj</value>
+  </data>
+  <data name="Designer.Menu.Bottom" xml:space="preserve">
+    <value>Dół</value>
+  </data>
+  <data name="Designer.Menu.BringForward" xml:space="preserve">
+    <value>Przesuń do przodu</value>
+  </data>
+  <data name="Designer.Menu.BringtoFront" xml:space="preserve">
+    <value>Przesuń na wierzch</value>
+  </data>
+  <data name="Designer.Menu.Center" xml:space="preserve">
+    <value>Środek</value>
+  </data>
+  <data name="Designer.Menu.Copy" xml:space="preserve">
+    <value>Kopiuj</value>
+  </data>
+  <data name="Designer.Menu.CreateBasedOnCurrent" xml:space="preserve">
+    <value>Utwórz na podstawie bieżącego</value>
+  </data>
+  <data name="Designer.Menu.CreateEmpty" xml:space="preserve">
+    <value>Utwórz pusty</value>
+  </data>
+  <data name="Designer.Menu.Cut" xml:space="preserve">
+    <value>Wytnij</value>
+  </data>
+  <data name="Designer.Menu.Delete" xml:space="preserve">
+    <value>Usuń</value>
+  </data>
+  <data name="Designer.Menu.Dock" xml:space="preserve">
+    <value>Zadokuj</value>
+  </data>
+  <data name="Designer.Menu.Duplicate" xml:space="preserve">
+    <value>Duplikuj</value>
+  </data>
+  <data name="Designer.Menu.EditaCopy" xml:space="preserve">
+    <value>Edytuj kopię</value>
+  </data>
+  <data name="Designer.Menu.EditaCopyProjectTheme" xml:space="preserve">
+    <value>Edytuj kopię (motyw projektu)</value>
+  </data>
+  <data name="Designer.Menu.EditStyle" xml:space="preserve">
+    <value>Edytuj styl</value>
+  </data>
+  <data name="Designer.Menu.EditTemplate" xml:space="preserve">
+    <value>Edytuj szablon</value>
+  </data>
+  <data name="Designer.Menu.Fixed" xml:space="preserve">
+    <value>Stały</value>
+  </data>
+  <data name="Designer.Menu.GridColumn" xml:space="preserve">
+    <value>Kolumna siatki</value>
+  </data>
+  <data name="Designer.Menu.GridRow" xml:space="preserve">
+    <value>Wiersz siatki</value>
+  </data>
+  <data name="Designer.Menu.Horizontal" xml:space="preserve">
+    <value>W poziomie</value>
+  </data>
+  <data name="Designer.Menu.HorizontalAlignment" xml:space="preserve">
+    <value>Wyrównanie w poziomie</value>
+  </data>
+  <data name="Designer.Menu.Left" xml:space="preserve">
+    <value>Do lewej</value>
+  </data>
+  <data name="Designer.Menu.Middle" xml:space="preserve">
+    <value>Środek w pionie</value>
+  </data>
+  <data name="Designer.Menu.MoveEarlier" xml:space="preserve">
+    <value>Przenieś wcześniej</value>
+  </data>
+  <data name="Designer.Menu.MoveFirst" xml:space="preserve">
+    <value>Przenieś na początek</value>
+  </data>
+  <data name="Designer.Menu.MoveLast" xml:space="preserve">
+    <value>Przenieś na koniec</value>
+  </data>
+  <data name="Designer.Menu.MoveLater" xml:space="preserve">
+    <value>Przenieś później</value>
+  </data>
+  <data name="Designer.Menu.Order" xml:space="preserve">
+    <value>Kolejność</value>
+  </data>
+  <data name="Designer.Menu.Orientation" xml:space="preserve">
+    <value>Orientacja</value>
+  </data>
+  <data name="Designer.Menu.Paste" xml:space="preserve">
+    <value>Wklej</value>
+  </data>
+  <data name="Designer.Menu.PasteHere" xml:space="preserve">
+    <value>Wklej tutaj</value>
+  </data>
+  <data name="Designer.Menu.Right" xml:space="preserve">
+    <value>Do prawej</value>
+  </data>
+  <data name="Designer.Menu.SendBackward" xml:space="preserve">
+    <value>Przesuń do tyłu</value>
+  </data>
+  <data name="Designer.Menu.SendtoBack" xml:space="preserve">
+    <value>Przesuń na spód</value>
+  </data>
+  <data name="Designer.Menu.Stretch" xml:space="preserve">
+    <value>Rozciągnij</value>
+  </data>
+  <data name="Designer.Menu.Top" xml:space="preserve">
+    <value>Góra</value>
+  </data>
+  <data name="Designer.Menu.Unwrap" xml:space="preserve">
+    <value>Usuń kontener</value>
+  </data>
+  <data name="Designer.Menu.Vertical" xml:space="preserve">
+    <value>W pionie</value>
+  </data>
+  <data name="Designer.Menu.VerticalAlignment" xml:space="preserve">
+    <value>Wyrównanie w pionie</value>
+  </data>
+  <data name="Designer.Menu.Wrap" xml:space="preserve">
+    <value>Umieść w</value>
+  </data>
+  <data name="Designer.Properties.ConvertToResource" xml:space="preserve">
+    <value>Konwertuj na nowy zasób...</value>
+  </data>
+  <data name="Designer.Properties.ConvertToResource.Title" xml:space="preserve">
+    <value>Konwertuj na nowy zasób</value>
+  </data>
+  <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
+    <value>Nazwa zasobu:</value>
+  </data>
+  <data name="Designer.Properties.Image.FromFile" xml:space="preserve">
+    <value>Z pliku...</value>
+  </data>
+  <data name="Designer.Properties.None" xml:space="preserve">
+    <value>(brak)</value>
+  </data>
+  <data name="Designer.Properties.Image.Damaged" xml:space="preserve">
+    <value>Nie można odczytać tego obrazu. Plik może być uszkodzony.</value>
+  </data>
+  <data name="Designer.Properties.Font.Choose" xml:space="preserve">
+    <value>Wybierz czcionkę</value>
+  </data>
+  <data name="Designer.Properties.Font.Family" xml:space="preserve">
+    <value>Rodzina</value>
+  </data>
+  <data name="Designer.Properties.Font.Size" xml:space="preserve">
+    <value>Rozmiar. Liczba zachowuje jednostkę; 12pt, 14.5px lub 5mm ją zmienia</value>
+  </data>
+  <data name="Designer.Properties.ShowEachProperty" xml:space="preserve">
+    <value>Pokaż każdą właściwość</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>Ten projekt używa {0}, który działa tylko w systemie Windows, więc jego widok projektowy nie jest obsługiwany w tym systemie. Projekty {1} można tu projektować.</value>
   </data>

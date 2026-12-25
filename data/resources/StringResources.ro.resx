@@ -11634,6 +11634,156 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>plasarea a fost respinsă.</value>
   </data>
+  <data name="Designer.Menu.Align" xml:space="preserve">
+    <value>Aliniere</value>
+  </data>
+  <data name="Designer.Menu.Bottom" xml:space="preserve">
+    <value>Jos</value>
+  </data>
+  <data name="Designer.Menu.BringForward" xml:space="preserve">
+    <value>Aducere mai în față</value>
+  </data>
+  <data name="Designer.Menu.BringtoFront" xml:space="preserve">
+    <value>Aducere în prim-plan</value>
+  </data>
+  <data name="Designer.Menu.Center" xml:space="preserve">
+    <value>Centru</value>
+  </data>
+  <data name="Designer.Menu.Copy" xml:space="preserve">
+    <value>Copiere</value>
+  </data>
+  <data name="Designer.Menu.CreateBasedOnCurrent" xml:space="preserve">
+    <value>Creare pe baza celui curent</value>
+  </data>
+  <data name="Designer.Menu.CreateEmpty" xml:space="preserve">
+    <value>Creare gol</value>
+  </data>
+  <data name="Designer.Menu.Cut" xml:space="preserve">
+    <value>Decupare</value>
+  </data>
+  <data name="Designer.Menu.Delete" xml:space="preserve">
+    <value>Ștergere</value>
+  </data>
+  <data name="Designer.Menu.Dock" xml:space="preserve">
+    <value>Andocare</value>
+  </data>
+  <data name="Designer.Menu.Duplicate" xml:space="preserve">
+    <value>Duplicare</value>
+  </data>
+  <data name="Designer.Menu.EditaCopy" xml:space="preserve">
+    <value>Editare copie</value>
+  </data>
+  <data name="Designer.Menu.EditaCopyProjectTheme" xml:space="preserve">
+    <value>Editare copie (tema proiectului)</value>
+  </data>
+  <data name="Designer.Menu.EditStyle" xml:space="preserve">
+    <value>Editare stil</value>
+  </data>
+  <data name="Designer.Menu.EditTemplate" xml:space="preserve">
+    <value>Editare șablon</value>
+  </data>
+  <data name="Designer.Menu.Fixed" xml:space="preserve">
+    <value>Fix</value>
+  </data>
+  <data name="Designer.Menu.GridColumn" xml:space="preserve">
+    <value>Coloană grilă</value>
+  </data>
+  <data name="Designer.Menu.GridRow" xml:space="preserve">
+    <value>Rând grilă</value>
+  </data>
+  <data name="Designer.Menu.Horizontal" xml:space="preserve">
+    <value>Orizontală</value>
+  </data>
+  <data name="Designer.Menu.HorizontalAlignment" xml:space="preserve">
+    <value>Aliniere orizontală</value>
+  </data>
+  <data name="Designer.Menu.Left" xml:space="preserve">
+    <value>Stânga</value>
+  </data>
+  <data name="Designer.Menu.Middle" xml:space="preserve">
+    <value>Mijloc</value>
+  </data>
+  <data name="Designer.Menu.MoveEarlier" xml:space="preserve">
+    <value>Mutare mai devreme</value>
+  </data>
+  <data name="Designer.Menu.MoveFirst" xml:space="preserve">
+    <value>Mutare la început</value>
+  </data>
+  <data name="Designer.Menu.MoveLast" xml:space="preserve">
+    <value>Mutare la sfârșit</value>
+  </data>
+  <data name="Designer.Menu.MoveLater" xml:space="preserve">
+    <value>Mutare mai târziu</value>
+  </data>
+  <data name="Designer.Menu.Order" xml:space="preserve">
+    <value>Ordine</value>
+  </data>
+  <data name="Designer.Menu.Orientation" xml:space="preserve">
+    <value>Orientare</value>
+  </data>
+  <data name="Designer.Menu.Paste" xml:space="preserve">
+    <value>Lipire</value>
+  </data>
+  <data name="Designer.Menu.PasteHere" xml:space="preserve">
+    <value>Lipire aici</value>
+  </data>
+  <data name="Designer.Menu.Right" xml:space="preserve">
+    <value>Dreapta</value>
+  </data>
+  <data name="Designer.Menu.SendBackward" xml:space="preserve">
+    <value>Trimitere mai în spate</value>
+  </data>
+  <data name="Designer.Menu.SendtoBack" xml:space="preserve">
+    <value>Trimitere în fundal</value>
+  </data>
+  <data name="Designer.Menu.Stretch" xml:space="preserve">
+    <value>Întindere</value>
+  </data>
+  <data name="Designer.Menu.Top" xml:space="preserve">
+    <value>Sus</value>
+  </data>
+  <data name="Designer.Menu.Unwrap" xml:space="preserve">
+    <value>Eliminare container</value>
+  </data>
+  <data name="Designer.Menu.Vertical" xml:space="preserve">
+    <value>Verticală</value>
+  </data>
+  <data name="Designer.Menu.VerticalAlignment" xml:space="preserve">
+    <value>Aliniere verticală</value>
+  </data>
+  <data name="Designer.Menu.Wrap" xml:space="preserve">
+    <value>Încadrare în</value>
+  </data>
+  <data name="Designer.Properties.ConvertToResource" xml:space="preserve">
+    <value>Conversie în resursă nouă...</value>
+  </data>
+  <data name="Designer.Properties.ConvertToResource.Title" xml:space="preserve">
+    <value>Conversie în resursă nouă</value>
+  </data>
+  <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
+    <value>Numele resursei:</value>
+  </data>
+  <data name="Designer.Properties.Image.FromFile" xml:space="preserve">
+    <value>Din fișier...</value>
+  </data>
+  <data name="Designer.Properties.None" xml:space="preserve">
+    <value>(niciuna)</value>
+  </data>
+  <data name="Designer.Properties.Image.Damaged" xml:space="preserve">
+    <value>Această imagine nu poate fi citită. Este posibil ca fișierul să fie deteriorat.</value>
+  </data>
+  <data name="Designer.Properties.Font.Choose" xml:space="preserve">
+    <value>Alegeți fontul</value>
+  </data>
+  <data name="Designer.Properties.Font.Family" xml:space="preserve">
+    <value>Familie</value>
+  </data>
+  <data name="Designer.Properties.Font.Size" xml:space="preserve">
+    <value>Dimensiune. Un număr păstrează unitatea; 12pt, 14.5px sau 5mm o schimbă</value>
+  </data>
+  <data name="Designer.Properties.ShowEachProperty" xml:space="preserve">
+    <value>Afișați fiecare proprietate</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>Acest proiect folosește {0}, care rulează doar pe Windows, deci vizualizarea de design nu este acceptată pe acest sistem. Proiectele {1} pot fi proiectate aici.</value>
   </data>

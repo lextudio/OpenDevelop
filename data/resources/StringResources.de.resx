@@ -11420,6 +11420,156 @@ Drücken Sie Esc, um den Vorgang abzubrechen.</value>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>Das Ablegen wurde abgelehnt.</value>
   </data>
+  <data name="Designer.Menu.Align" xml:space="preserve">
+    <value>Ausrichten</value>
+  </data>
+  <data name="Designer.Menu.Bottom" xml:space="preserve">
+    <value>Unten</value>
+  </data>
+  <data name="Designer.Menu.BringForward" xml:space="preserve">
+    <value>Eine Ebene nach vorn</value>
+  </data>
+  <data name="Designer.Menu.BringtoFront" xml:space="preserve">
+    <value>In den Vordergrund</value>
+  </data>
+  <data name="Designer.Menu.Center" xml:space="preserve">
+    <value>Zentriert</value>
+  </data>
+  <data name="Designer.Menu.Copy" xml:space="preserve">
+    <value>Kopieren</value>
+  </data>
+  <data name="Designer.Menu.CreateBasedOnCurrent" xml:space="preserve">
+    <value>Auf Basis des aktuellen erstellen</value>
+  </data>
+  <data name="Designer.Menu.CreateEmpty" xml:space="preserve">
+    <value>Leer erstellen</value>
+  </data>
+  <data name="Designer.Menu.Cut" xml:space="preserve">
+    <value>Ausschneiden</value>
+  </data>
+  <data name="Designer.Menu.Delete" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="Designer.Menu.Dock" xml:space="preserve">
+    <value>Andocken</value>
+  </data>
+  <data name="Designer.Menu.Duplicate" xml:space="preserve">
+    <value>Duplizieren</value>
+  </data>
+  <data name="Designer.Menu.EditaCopy" xml:space="preserve">
+    <value>Kopie bearbeiten</value>
+  </data>
+  <data name="Designer.Menu.EditaCopyProjectTheme" xml:space="preserve">
+    <value>Kopie bearbeiten (Projektdesign)</value>
+  </data>
+  <data name="Designer.Menu.EditStyle" xml:space="preserve">
+    <value>Stil bearbeiten</value>
+  </data>
+  <data name="Designer.Menu.EditTemplate" xml:space="preserve">
+    <value>Vorlage bearbeiten</value>
+  </data>
+  <data name="Designer.Menu.Fixed" xml:space="preserve">
+    <value>Fest</value>
+  </data>
+  <data name="Designer.Menu.GridColumn" xml:space="preserve">
+    <value>Rasterspalte</value>
+  </data>
+  <data name="Designer.Menu.GridRow" xml:space="preserve">
+    <value>Rasterzeile</value>
+  </data>
+  <data name="Designer.Menu.Horizontal" xml:space="preserve">
+    <value>Horizontal</value>
+  </data>
+  <data name="Designer.Menu.HorizontalAlignment" xml:space="preserve">
+    <value>Horizontale Ausrichtung</value>
+  </data>
+  <data name="Designer.Menu.Left" xml:space="preserve">
+    <value>Links</value>
+  </data>
+  <data name="Designer.Menu.Middle" xml:space="preserve">
+    <value>Mitte</value>
+  </data>
+  <data name="Designer.Menu.MoveEarlier" xml:space="preserve">
+    <value>Nach vorn verschieben</value>
+  </data>
+  <data name="Designer.Menu.MoveFirst" xml:space="preserve">
+    <value>An den Anfang verschieben</value>
+  </data>
+  <data name="Designer.Menu.MoveLast" xml:space="preserve">
+    <value>Ans Ende verschieben</value>
+  </data>
+  <data name="Designer.Menu.MoveLater" xml:space="preserve">
+    <value>Nach hinten verschieben</value>
+  </data>
+  <data name="Designer.Menu.Order" xml:space="preserve">
+    <value>Reihenfolge</value>
+  </data>
+  <data name="Designer.Menu.Orientation" xml:space="preserve">
+    <value>Orientierung</value>
+  </data>
+  <data name="Designer.Menu.Paste" xml:space="preserve">
+    <value>Einfügen</value>
+  </data>
+  <data name="Designer.Menu.PasteHere" xml:space="preserve">
+    <value>Hier einfügen</value>
+  </data>
+  <data name="Designer.Menu.Right" xml:space="preserve">
+    <value>Rechts</value>
+  </data>
+  <data name="Designer.Menu.SendBackward" xml:space="preserve">
+    <value>Eine Ebene nach hinten</value>
+  </data>
+  <data name="Designer.Menu.SendtoBack" xml:space="preserve">
+    <value>In den Hintergrund</value>
+  </data>
+  <data name="Designer.Menu.Stretch" xml:space="preserve">
+    <value>Strecken</value>
+  </data>
+  <data name="Designer.Menu.Top" xml:space="preserve">
+    <value>Oben</value>
+  </data>
+  <data name="Designer.Menu.Unwrap" xml:space="preserve">
+    <value>Umschließung aufheben</value>
+  </data>
+  <data name="Designer.Menu.Vertical" xml:space="preserve">
+    <value>Vertikal</value>
+  </data>
+  <data name="Designer.Menu.VerticalAlignment" xml:space="preserve">
+    <value>Vertikale Ausrichtung</value>
+  </data>
+  <data name="Designer.Menu.Wrap" xml:space="preserve">
+    <value>Umschließen mit</value>
+  </data>
+  <data name="Designer.Properties.ConvertToResource" xml:space="preserve">
+    <value>In neue Ressource umwandeln...</value>
+  </data>
+  <data name="Designer.Properties.ConvertToResource.Title" xml:space="preserve">
+    <value>In neue Ressource umwandeln</value>
+  </data>
+  <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
+    <value>Name der Ressource:</value>
+  </data>
+  <data name="Designer.Properties.Image.FromFile" xml:space="preserve">
+    <value>Aus Datei...</value>
+  </data>
+  <data name="Designer.Properties.None" xml:space="preserve">
+    <value>(keine)</value>
+  </data>
+  <data name="Designer.Properties.Image.Damaged" xml:space="preserve">
+    <value>Dieses Bild kann nicht gelesen werden. Die Datei ist möglicherweise beschädigt.</value>
+  </data>
+  <data name="Designer.Properties.Font.Choose" xml:space="preserve">
+    <value>Schriftart auswählen</value>
+  </data>
+  <data name="Designer.Properties.Font.Family" xml:space="preserve">
+    <value>Schriftfamilie</value>
+  </data>
+  <data name="Designer.Properties.Font.Size" xml:space="preserve">
+    <value>Größe. Eine Zahl behält die Einheit bei; 12pt, 14.5px oder 5mm ändert sie</value>
+  </data>
+  <data name="Designer.Properties.ShowEachProperty" xml:space="preserve">
+    <value>Jede Eigenschaft anzeigen</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>Dieses Projekt verwendet {0}, das nur unter Windows läuft; seine Entwurfsansicht wird auf diesem Betriebssystem daher nicht unterstützt. {1}-Projekte können hier entworfen werden.</value>
   </data>

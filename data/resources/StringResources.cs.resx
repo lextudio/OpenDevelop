@@ -11397,6 +11397,156 @@ Esc tuto operaci zrušíte.</value>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>přetažení bylo odmítnuto.</value>
   </data>
+  <data name="Designer.Menu.Align" xml:space="preserve">
+    <value>Zarovnat</value>
+  </data>
+  <data name="Designer.Menu.Bottom" xml:space="preserve">
+    <value>Dole</value>
+  </data>
+  <data name="Designer.Menu.BringForward" xml:space="preserve">
+    <value>Přenést blíž</value>
+  </data>
+  <data name="Designer.Menu.BringtoFront" xml:space="preserve">
+    <value>Přenést do popředí</value>
+  </data>
+  <data name="Designer.Menu.Center" xml:space="preserve">
+    <value>Na střed</value>
+  </data>
+  <data name="Designer.Menu.Copy" xml:space="preserve">
+    <value>Kopírovat</value>
+  </data>
+  <data name="Designer.Menu.CreateBasedOnCurrent" xml:space="preserve">
+    <value>Vytvořit podle aktuálního</value>
+  </data>
+  <data name="Designer.Menu.CreateEmpty" xml:space="preserve">
+    <value>Vytvořit prázdný</value>
+  </data>
+  <data name="Designer.Menu.Cut" xml:space="preserve">
+    <value>Vyjmout</value>
+  </data>
+  <data name="Designer.Menu.Delete" xml:space="preserve">
+    <value>Odstranit</value>
+  </data>
+  <data name="Designer.Menu.Dock" xml:space="preserve">
+    <value>Ukotvit</value>
+  </data>
+  <data name="Designer.Menu.Duplicate" xml:space="preserve">
+    <value>Duplikovat</value>
+  </data>
+  <data name="Designer.Menu.EditaCopy" xml:space="preserve">
+    <value>Upravit kopii</value>
+  </data>
+  <data name="Designer.Menu.EditaCopyProjectTheme" xml:space="preserve">
+    <value>Upravit kopii (motiv projektu)</value>
+  </data>
+  <data name="Designer.Menu.EditStyle" xml:space="preserve">
+    <value>Upravit styl</value>
+  </data>
+  <data name="Designer.Menu.EditTemplate" xml:space="preserve">
+    <value>Upravit šablonu</value>
+  </data>
+  <data name="Designer.Menu.Fixed" xml:space="preserve">
+    <value>Pevná</value>
+  </data>
+  <data name="Designer.Menu.GridColumn" xml:space="preserve">
+    <value>Sloupec mřížky</value>
+  </data>
+  <data name="Designer.Menu.GridRow" xml:space="preserve">
+    <value>Řádek mřížky</value>
+  </data>
+  <data name="Designer.Menu.Horizontal" xml:space="preserve">
+    <value>Vodorovně</value>
+  </data>
+  <data name="Designer.Menu.HorizontalAlignment" xml:space="preserve">
+    <value>Vodorovné zarovnání</value>
+  </data>
+  <data name="Designer.Menu.Left" xml:space="preserve">
+    <value>Vlevo</value>
+  </data>
+  <data name="Designer.Menu.Middle" xml:space="preserve">
+    <value>Uprostřed</value>
+  </data>
+  <data name="Designer.Menu.MoveEarlier" xml:space="preserve">
+    <value>Posunout dříve</value>
+  </data>
+  <data name="Designer.Menu.MoveFirst" xml:space="preserve">
+    <value>Přesunout na začátek</value>
+  </data>
+  <data name="Designer.Menu.MoveLast" xml:space="preserve">
+    <value>Přesunout na konec</value>
+  </data>
+  <data name="Designer.Menu.MoveLater" xml:space="preserve">
+    <value>Posunout později</value>
+  </data>
+  <data name="Designer.Menu.Order" xml:space="preserve">
+    <value>Pořadí</value>
+  </data>
+  <data name="Designer.Menu.Orientation" xml:space="preserve">
+    <value>Orientace</value>
+  </data>
+  <data name="Designer.Menu.Paste" xml:space="preserve">
+    <value>Vložit</value>
+  </data>
+  <data name="Designer.Menu.PasteHere" xml:space="preserve">
+    <value>Vložit sem</value>
+  </data>
+  <data name="Designer.Menu.Right" xml:space="preserve">
+    <value>Vpravo</value>
+  </data>
+  <data name="Designer.Menu.SendBackward" xml:space="preserve">
+    <value>Přenést dál</value>
+  </data>
+  <data name="Designer.Menu.SendtoBack" xml:space="preserve">
+    <value>Přenést do pozadí</value>
+  </data>
+  <data name="Designer.Menu.Stretch" xml:space="preserve">
+    <value>Roztáhnout</value>
+  </data>
+  <data name="Designer.Menu.Top" xml:space="preserve">
+    <value>Nahoře</value>
+  </data>
+  <data name="Designer.Menu.Unwrap" xml:space="preserve">
+    <value>Zrušit zabalení</value>
+  </data>
+  <data name="Designer.Menu.Vertical" xml:space="preserve">
+    <value>Svisle</value>
+  </data>
+  <data name="Designer.Menu.VerticalAlignment" xml:space="preserve">
+    <value>Svislé zarovnání</value>
+  </data>
+  <data name="Designer.Menu.Wrap" xml:space="preserve">
+    <value>Zabalit do</value>
+  </data>
+  <data name="Designer.Properties.ConvertToResource" xml:space="preserve">
+    <value>Převést na nový prostředek...</value>
+  </data>
+  <data name="Designer.Properties.ConvertToResource.Title" xml:space="preserve">
+    <value>Převést na nový prostředek</value>
+  </data>
+  <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
+    <value>Název prostředku:</value>
+  </data>
+  <data name="Designer.Properties.Image.FromFile" xml:space="preserve">
+    <value>Ze souboru...</value>
+  </data>
+  <data name="Designer.Properties.None" xml:space="preserve">
+    <value>(žádný)</value>
+  </data>
+  <data name="Designer.Properties.Image.Damaged" xml:space="preserve">
+    <value>Tento obrázek nelze přečíst. Soubor může být poškozený.</value>
+  </data>
+  <data name="Designer.Properties.Font.Choose" xml:space="preserve">
+    <value>Vybrat písmo</value>
+  </data>
+  <data name="Designer.Properties.Font.Family" xml:space="preserve">
+    <value>Rodina</value>
+  </data>
+  <data name="Designer.Properties.Font.Size" xml:space="preserve">
+    <value>Velikost. Číslo zachová jednotku; 12pt, 14.5px nebo 5mm ji změní</value>
+  </data>
+  <data name="Designer.Properties.ShowEachProperty" xml:space="preserve">
+    <value>Zobrazit jednotlivé vlastnosti</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>Tento projekt používá {0}, které běží pouze ve Windows, proto jeho zobrazení návrhu není v tomto OS podporováno. Projekty {1} zde lze navrhovat.</value>
   </data>

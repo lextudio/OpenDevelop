@@ -82,9 +82,9 @@ public sealed class FontValueEditor : DockPanel
 		LastChildFill = true;
 		Toggle = new ToggleButton {
 			Content = "Aa", MinWidth = 22, Padding = new Thickness(3, 0, 3, 0), VerticalAlignment = VerticalAlignment.Top,
-			ToolTip = "Choose the font", IsChecked = textEditor == null || unfolded.Contains(propertyName)
+			ToolTip = DesignerText.Get("Designer.Properties.Font.Choose", "Choose the font"), IsChecked = textEditor == null || unfolded.Contains(propertyName)
 		};
-		Family = Combo("Family");
+		Family = Combo(DesignerText.Get("Designer.Properties.Font.Family", "Family"));
 		Family.MaxDropDownHeight = 360;
 		LongDropDown.Prepare(Family);
 		Family.ItemTemplate = FamilyTemplate();
@@ -95,7 +95,7 @@ public sealed class FontValueEditor : DockPanel
 			Family.ItemsSource = InstalledFamilies();
 			Family.Text = text;
 		};
-		Size = Combo("Size. A number keeps the unit; 12pt, 14.5px or 5mm changes it");
+		Size = Combo(DesignerText.Get("Designer.Properties.Font.Size", "Size. A number keeps the unit; 12pt, 14.5px or 5mm changes it"));
 		Size.ItemsSource = sizes;
 		Styles = new[] {
 			Style("B", FontValueStyles.Bold, text => text.FontWeight = FontWeights.Bold), Style("I", FontValueStyles.Italic, text => text.FontStyle = FontStyles.Italic),

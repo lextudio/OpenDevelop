@@ -273,7 +273,7 @@ public class DesignSurface : DesignerCanvas
 
 	MenuItem AddContextItem(ItemsControl menu, string header, string command)
 	{
-		var item = new MenuItem { Header = header, Tag = command };
+		var item = new MenuItem { Header = DesignerText.Menu(header), Uid = header, Tag = command };
 		item.Click += (_, _) => ContextCommandRequested?.Invoke(this, ((string)item.Tag, selectionName));
 		menu.Items.Add(item);
 		return item;
@@ -302,7 +302,7 @@ public class DesignSurface : DesignerCanvas
 	/// that only overrides some of its commands.</summary>
 	public bool DefaultContextCommandCanExecute(string command) => command == "paste" || selectionName != null;
 
-	/// <summary>The current context menu's commands as (header path, command, enabled), evaluated
+	/// <summary>The current context menu's commands as (English header path, command, enabled), evaluated
 	/// exactly as opening the menu would. For tests: a context menu is a popup outside the tree.</summary>
 	public IReadOnlyList<(string Header, string Command, bool Enabled)> DescribeContextCommands()
 	{
@@ -313,7 +313,7 @@ public class DesignSurface : DesignerCanvas
 			{
 				if (entry is not MenuItem item)
 					continue;
-				var header = prefix + item.Header;
+				var header = prefix + item.Uid;
 				if (item.Tag is string command)
 					result.Add((header, command, CanExecuteContextCommand(command)));
 				else
@@ -587,9 +587,9 @@ public class DesignSurface : DesignerCanvas
 			if (slash > 0)
 			{
 				var group = header.Substring(0, slash);
-				var submenu = menu.Items.OfType<MenuItem>().FirstOrDefault(item => item.Tag == null && Equals(item.Header, group));
+				var submenu = menu.Items.OfType<MenuItem>().FirstOrDefault(item => item.Tag == null && item.Uid == group);
 				if (submenu == null)
-					menu.Items.Add(submenu = new MenuItem { Header = group });
+					menu.Items.Add(submenu = new MenuItem { Header = DesignerText.Menu(group), Uid = group });
 				parent = submenu;
 			}
 			AddContextItem(parent, slash > 0 ? header.Substring(slash + 1) : header, command);

@@ -7,6 +7,7 @@ using System.Windows.Media;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
+using ICSharpCode.SharpDevelop.Designer.Presentation;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 using Microsoft.Win32;
 using Xceed.Wpf.Toolkit.PropertyGrid;
@@ -111,11 +112,11 @@ namespace ICSharpCode.FormsDesigner.Services
 				menu.Items.Add(item);
 			}
 			if (menu.Items.Count > 0) menu.Items.Add(new Separator());
-			var file = new MenuItem { Header = "From file..." };
+			var file = new MenuItem { Header = DesignerText.Get("Designer.Properties.Image.FromFile", "From file...") };
 			file.Click += (_, _) => fromFile();
 			menu.Items.Add(file);
 			if (!String.IsNullOrEmpty(resource?.ResourceFileName)) {
-				var none = new MenuItem { Header = "(none)", Tag = "" };
+				var none = new MenuItem { Header = DesignerText.Get("Designer.Properties.None", "(none)"), Tag = "" };
 				none.Click += (_, _) => LastEdit = SetProjectImageAsync(host, name, "");
 				menu.Items.Add(none);
 			}
@@ -124,7 +125,7 @@ namespace ICSharpCode.FormsDesigner.Services
 			static string Member(string expression) => expression?.Substring(expression.LastIndexOf('.') + 1) ?? "";
 		}
 
-		internal const string DamagedText = "This image cannot be read. The file may be damaged.";
+		internal static string DamagedText => DesignerText.Get("Designer.Properties.Image.Damaged", "This image cannot be read. The file may be damaged.");
 
 		/// <summary>In place of the preview. The image can still be chosen: the program may read a format that the preview does not know.</summary>
 		static Image Damaged() => new Image { Source = PresentationResourceService.GetBitmapSource("Icons.16x16.Warning"), Width = 16, Height = 16 };

@@ -11197,6 +11197,156 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>該拖放被拒絕。</value>
   </data>
+  <data name="Designer.Menu.Align" xml:space="preserve">
+    <value>對齊</value>
+  </data>
+  <data name="Designer.Menu.Bottom" xml:space="preserve">
+    <value>底部</value>
+  </data>
+  <data name="Designer.Menu.BringForward" xml:space="preserve">
+    <value>上移一層</value>
+  </data>
+  <data name="Designer.Menu.BringtoFront" xml:space="preserve">
+    <value>移到最上層</value>
+  </data>
+  <data name="Designer.Menu.Center" xml:space="preserve">
+    <value>置中</value>
+  </data>
+  <data name="Designer.Menu.Copy" xml:space="preserve">
+    <value>複製</value>
+  </data>
+  <data name="Designer.Menu.CreateBasedOnCurrent" xml:space="preserve">
+    <value>根據目前項目建立</value>
+  </data>
+  <data name="Designer.Menu.CreateEmpty" xml:space="preserve">
+    <value>建立空白項目</value>
+  </data>
+  <data name="Designer.Menu.Cut" xml:space="preserve">
+    <value>剪下</value>
+  </data>
+  <data name="Designer.Menu.Delete" xml:space="preserve">
+    <value>刪除</value>
+  </data>
+  <data name="Designer.Menu.Dock" xml:space="preserve">
+    <value>停駐</value>
+  </data>
+  <data name="Designer.Menu.Duplicate" xml:space="preserve">
+    <value>製作複本</value>
+  </data>
+  <data name="Designer.Menu.EditaCopy" xml:space="preserve">
+    <value>編輯複本</value>
+  </data>
+  <data name="Designer.Menu.EditaCopyProjectTheme" xml:space="preserve">
+    <value>編輯複本 (專案佈景主題)</value>
+  </data>
+  <data name="Designer.Menu.EditStyle" xml:space="preserve">
+    <value>編輯樣式</value>
+  </data>
+  <data name="Designer.Menu.EditTemplate" xml:space="preserve">
+    <value>編輯範本</value>
+  </data>
+  <data name="Designer.Menu.Fixed" xml:space="preserve">
+    <value>固定</value>
+  </data>
+  <data name="Designer.Menu.GridColumn" xml:space="preserve">
+    <value>格線欄</value>
+  </data>
+  <data name="Designer.Menu.GridRow" xml:space="preserve">
+    <value>格線列</value>
+  </data>
+  <data name="Designer.Menu.Horizontal" xml:space="preserve">
+    <value>水平</value>
+  </data>
+  <data name="Designer.Menu.HorizontalAlignment" xml:space="preserve">
+    <value>水平對齊</value>
+  </data>
+  <data name="Designer.Menu.Left" xml:space="preserve">
+    <value>左</value>
+  </data>
+  <data name="Designer.Menu.Middle" xml:space="preserve">
+    <value>垂直置中</value>
+  </data>
+  <data name="Designer.Menu.MoveEarlier" xml:space="preserve">
+    <value>往前移</value>
+  </data>
+  <data name="Designer.Menu.MoveFirst" xml:space="preserve">
+    <value>移到最前</value>
+  </data>
+  <data name="Designer.Menu.MoveLast" xml:space="preserve">
+    <value>移到最後</value>
+  </data>
+  <data name="Designer.Menu.MoveLater" xml:space="preserve">
+    <value>往後移</value>
+  </data>
+  <data name="Designer.Menu.Order" xml:space="preserve">
+    <value>順序</value>
+  </data>
+  <data name="Designer.Menu.Orientation" xml:space="preserve">
+    <value>方向</value>
+  </data>
+  <data name="Designer.Menu.Paste" xml:space="preserve">
+    <value>貼上</value>
+  </data>
+  <data name="Designer.Menu.PasteHere" xml:space="preserve">
+    <value>在此貼上</value>
+  </data>
+  <data name="Designer.Menu.Right" xml:space="preserve">
+    <value>右</value>
+  </data>
+  <data name="Designer.Menu.SendBackward" xml:space="preserve">
+    <value>下移一層</value>
+  </data>
+  <data name="Designer.Menu.SendtoBack" xml:space="preserve">
+    <value>移到最下層</value>
+  </data>
+  <data name="Designer.Menu.Stretch" xml:space="preserve">
+    <value>延展</value>
+  </data>
+  <data name="Designer.Menu.Top" xml:space="preserve">
+    <value>頂端</value>
+  </data>
+  <data name="Designer.Menu.Unwrap" xml:space="preserve">
+    <value>取消包裝</value>
+  </data>
+  <data name="Designer.Menu.Vertical" xml:space="preserve">
+    <value>垂直</value>
+  </data>
+  <data name="Designer.Menu.VerticalAlignment" xml:space="preserve">
+    <value>垂直對齊</value>
+  </data>
+  <data name="Designer.Menu.Wrap" xml:space="preserve">
+    <value>包裝到</value>
+  </data>
+  <data name="Designer.Properties.ConvertToResource" xml:space="preserve">
+    <value>轉換為新資源...</value>
+  </data>
+  <data name="Designer.Properties.ConvertToResource.Title" xml:space="preserve">
+    <value>轉換為新資源</value>
+  </data>
+  <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
+    <value>資源名稱:</value>
+  </data>
+  <data name="Designer.Properties.Image.FromFile" xml:space="preserve">
+    <value>從檔案...</value>
+  </data>
+  <data name="Designer.Properties.None" xml:space="preserve">
+    <value>(無)</value>
+  </data>
+  <data name="Designer.Properties.Image.Damaged" xml:space="preserve">
+    <value>無法讀取此影像。檔案可能已損毀。</value>
+  </data>
+  <data name="Designer.Properties.Font.Choose" xml:space="preserve">
+    <value>選擇字型</value>
+  </data>
+  <data name="Designer.Properties.Font.Family" xml:space="preserve">
+    <value>字型家族</value>
+  </data>
+  <data name="Designer.Properties.Font.Size" xml:space="preserve">
+    <value>大小。只輸入數字會保留單位；輸入 12pt、14.5px 或 5mm 會變更單位</value>
+  </data>
+  <data name="Designer.Properties.ShowEachProperty" xml:space="preserve">
+    <value>顯示每個屬性</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>此專案使用 {0}，它只能在 Windows 上執行，因此在此作業系統上不支援其設計檢視。{1} 專案可在此處設計。</value>
   </data>

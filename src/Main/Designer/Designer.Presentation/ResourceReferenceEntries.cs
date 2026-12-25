@@ -10,7 +10,7 @@ namespace ICSharpCode.SharpDevelop.Designer.Presentation;
 /// </summary>
 public static class ResourceReferenceEntries
 {
-	public const string NoneEntry = "(none)";
+	public static string NoneEntry => DesignerText.Get("Designer.Properties.None", "(none)");
 
 	/// <summary>The entries for <paramref name="keys"/>, in the order they are shown: none, all static forms, all dynamic forms.</summary>
 	public static List<string> Entries(IEnumerable<string> keys)

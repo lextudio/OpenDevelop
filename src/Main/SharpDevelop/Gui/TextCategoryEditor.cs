@@ -78,7 +78,7 @@ public sealed class TextCategoryEditor : Grid
 			Children.Add(new WideTextLayout(FamilyEditor, SizeBox, buttons));
 		}
 		RowsButton = new ToggleButton {
-			Content = "…", MinWidth = 24, ToolTip = "Show each property", IsChecked = rowsShown,
+			Content = "…", MinWidth = 24, ToolTip = DesignerText.Get("Designer.Properties.ShowEachProperty", "Show each property"), IsChecked = rowsShown,
 			HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom
 		};
 		RowsButton.Click += (_, _) => {

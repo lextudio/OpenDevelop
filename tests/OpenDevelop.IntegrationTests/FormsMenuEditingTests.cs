@@ -210,13 +210,18 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 
 		var chosen = await ChooseAsync("my_logo");
 		// The damaged image is offered with a warning instead of a preview, and does not keep the menu from opening.
-		Assert.Equal(["broken", "my_logo", "From file..."], chosen.GetProperty("entries").EnumerateArray().Select(entry => entry.GetString()));
+		// The images, then the entry for a file.
+		var entries = chosen.GetProperty("entries").EnumerateArray().Select(entry => entry.GetString()).ToArray();
+		Assert.Equal(3, entries.Length);
+		Assert.Equal(["broken", "my_logo"], entries.Take(2));
 		Assert.Equal(["broken"], chosen.GetProperty("damaged").EnumerateArray().Select(entry => entry.GetString()));
 		Assert.Contains(assignment, await SavedAsync());
 		// The design host has read the image from the code: the row knows which one it is, and can take it away.
 		var shown = await ChooseAsync(null);
 		Assert.Equal("my_logo", shown.GetProperty("current").GetString());
-		Assert.Contains("(none)", shown.GetProperty("entries").EnumerateArray().Select(entry => entry.GetString()));
+		entries = shown.GetProperty("entries").EnumerateArray().Select(entry => entry.GetString()).ToArray();
+		Assert.Equal(4, entries.Length);
+		var none = entries[3]!;
 
 		Assert.True((await app.InvokeFormsHistoryAsync("od.forms-designer.undo")).GetProperty("success").GetBoolean());
 		Assert.DoesNotContain("box.Image", await SavedAsync());
@@ -235,7 +240,7 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 		Assert.Contains("GetObject(\"box.Image\")", source);
 		Assert.Contains("box.Image", await File.ReadAllTextAsync(Path.Combine(directory, "Form1.resx")));
 
-		await ChooseAsync("(none)");
+		await ChooseAsync(none);
 		Assert.DoesNotContain("box.Image", await SavedAsync());
 		Assert.DoesNotContain("box.Image", await File.ReadAllTextAsync(Path.Combine(directory, "Form1.resx")));
 		await app.InvokeAsync("od.close-active-view");

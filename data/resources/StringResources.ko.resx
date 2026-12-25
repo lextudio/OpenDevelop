@@ -11409,6 +11409,156 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>놓기가 거부되었습니다.</value>
   </data>
+  <data name="Designer.Menu.Align" xml:space="preserve">
+    <value>맞춤</value>
+  </data>
+  <data name="Designer.Menu.Bottom" xml:space="preserve">
+    <value>아래쪽</value>
+  </data>
+  <data name="Designer.Menu.BringForward" xml:space="preserve">
+    <value>앞으로 가져오기</value>
+  </data>
+  <data name="Designer.Menu.BringtoFront" xml:space="preserve">
+    <value>맨 앞으로 가져오기</value>
+  </data>
+  <data name="Designer.Menu.Center" xml:space="preserve">
+    <value>가운데</value>
+  </data>
+  <data name="Designer.Menu.Copy" xml:space="preserve">
+    <value>복사</value>
+  </data>
+  <data name="Designer.Menu.CreateBasedOnCurrent" xml:space="preserve">
+    <value>현재 항목을 기반으로 만들기</value>
+  </data>
+  <data name="Designer.Menu.CreateEmpty" xml:space="preserve">
+    <value>빈 항목 만들기</value>
+  </data>
+  <data name="Designer.Menu.Cut" xml:space="preserve">
+    <value>잘라내기</value>
+  </data>
+  <data name="Designer.Menu.Delete" xml:space="preserve">
+    <value>삭제</value>
+  </data>
+  <data name="Designer.Menu.Dock" xml:space="preserve">
+    <value>도킹</value>
+  </data>
+  <data name="Designer.Menu.Duplicate" xml:space="preserve">
+    <value>복제</value>
+  </data>
+  <data name="Designer.Menu.EditaCopy" xml:space="preserve">
+    <value>복사본 편집</value>
+  </data>
+  <data name="Designer.Menu.EditaCopyProjectTheme" xml:space="preserve">
+    <value>복사본 편집(프로젝트 테마)</value>
+  </data>
+  <data name="Designer.Menu.EditStyle" xml:space="preserve">
+    <value>스타일 편집</value>
+  </data>
+  <data name="Designer.Menu.EditTemplate" xml:space="preserve">
+    <value>템플릿 편집</value>
+  </data>
+  <data name="Designer.Menu.Fixed" xml:space="preserve">
+    <value>고정</value>
+  </data>
+  <data name="Designer.Menu.GridColumn" xml:space="preserve">
+    <value>그리드 열</value>
+  </data>
+  <data name="Designer.Menu.GridRow" xml:space="preserve">
+    <value>그리드 행</value>
+  </data>
+  <data name="Designer.Menu.Horizontal" xml:space="preserve">
+    <value>가로</value>
+  </data>
+  <data name="Designer.Menu.HorizontalAlignment" xml:space="preserve">
+    <value>가로 맞춤</value>
+  </data>
+  <data name="Designer.Menu.Left" xml:space="preserve">
+    <value>왼쪽</value>
+  </data>
+  <data name="Designer.Menu.Middle" xml:space="preserve">
+    <value>세로 가운데</value>
+  </data>
+  <data name="Designer.Menu.MoveEarlier" xml:space="preserve">
+    <value>앞 순서로 이동</value>
+  </data>
+  <data name="Designer.Menu.MoveFirst" xml:space="preserve">
+    <value>처음으로 이동</value>
+  </data>
+  <data name="Designer.Menu.MoveLast" xml:space="preserve">
+    <value>마지막으로 이동</value>
+  </data>
+  <data name="Designer.Menu.MoveLater" xml:space="preserve">
+    <value>뒤 순서로 이동</value>
+  </data>
+  <data name="Designer.Menu.Order" xml:space="preserve">
+    <value>순서</value>
+  </data>
+  <data name="Designer.Menu.Orientation" xml:space="preserve">
+    <value>방향</value>
+  </data>
+  <data name="Designer.Menu.Paste" xml:space="preserve">
+    <value>붙여넣기</value>
+  </data>
+  <data name="Designer.Menu.PasteHere" xml:space="preserve">
+    <value>여기에 붙여넣기</value>
+  </data>
+  <data name="Designer.Menu.Right" xml:space="preserve">
+    <value>오른쪽</value>
+  </data>
+  <data name="Designer.Menu.SendBackward" xml:space="preserve">
+    <value>뒤로 보내기</value>
+  </data>
+  <data name="Designer.Menu.SendtoBack" xml:space="preserve">
+    <value>맨 뒤로 보내기</value>
+  </data>
+  <data name="Designer.Menu.Stretch" xml:space="preserve">
+    <value>늘이기</value>
+  </data>
+  <data name="Designer.Menu.Top" xml:space="preserve">
+    <value>위쪽</value>
+  </data>
+  <data name="Designer.Menu.Unwrap" xml:space="preserve">
+    <value>컨테이너 해제</value>
+  </data>
+  <data name="Designer.Menu.Vertical" xml:space="preserve">
+    <value>세로</value>
+  </data>
+  <data name="Designer.Menu.VerticalAlignment" xml:space="preserve">
+    <value>세로 맞춤</value>
+  </data>
+  <data name="Designer.Menu.Wrap" xml:space="preserve">
+    <value>컨테이너로 감싸기</value>
+  </data>
+  <data name="Designer.Properties.ConvertToResource" xml:space="preserve">
+    <value>새 리소스로 변환...</value>
+  </data>
+  <data name="Designer.Properties.ConvertToResource.Title" xml:space="preserve">
+    <value>새 리소스로 변환</value>
+  </data>
+  <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
+    <value>리소스 이름:</value>
+  </data>
+  <data name="Designer.Properties.Image.FromFile" xml:space="preserve">
+    <value>파일에서...</value>
+  </data>
+  <data name="Designer.Properties.None" xml:space="preserve">
+    <value>(없음)</value>
+  </data>
+  <data name="Designer.Properties.Image.Damaged" xml:space="preserve">
+    <value>이 이미지를 읽을 수 없습니다. 파일이 손상되었을 수 있습니다.</value>
+  </data>
+  <data name="Designer.Properties.Font.Choose" xml:space="preserve">
+    <value>글꼴 선택</value>
+  </data>
+  <data name="Designer.Properties.Font.Family" xml:space="preserve">
+    <value>패밀리</value>
+  </data>
+  <data name="Designer.Properties.Font.Size" xml:space="preserve">
+    <value>크기. 숫자만 입력하면 단위가 유지되고 12pt, 14.5px 또는 5mm를 입력하면 바뀝니다</value>
+  </data>
+  <data name="Designer.Properties.ShowEachProperty" xml:space="preserve">
+    <value>각 속성 표시</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>이 프로젝트는 Windows에서만 실행되는 {0}을(를) 사용하므로 이 OS에서는 디자인 보기를 지원하지 않습니다. {1} 프로젝트는 여기서 디자인할 수 있습니다.</value>
   </data>

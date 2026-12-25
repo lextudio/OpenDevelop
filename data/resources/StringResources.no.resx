@@ -11405,6 +11405,156 @@ Trykk Esc for å avbryte denne operasjonen.</value>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>slippet ble avvist.</value>
   </data>
+  <data name="Designer.Menu.Align" xml:space="preserve">
+    <value>Juster</value>
+  </data>
+  <data name="Designer.Menu.Bottom" xml:space="preserve">
+    <value>Nederst</value>
+  </data>
+  <data name="Designer.Menu.BringForward" xml:space="preserve">
+    <value>Flytt fremover</value>
+  </data>
+  <data name="Designer.Menu.BringtoFront" xml:space="preserve">
+    <value>Plasser fremst</value>
+  </data>
+  <data name="Designer.Menu.Center" xml:space="preserve">
+    <value>Midtstill</value>
+  </data>
+  <data name="Designer.Menu.Copy" xml:space="preserve">
+    <value>Kopier</value>
+  </data>
+  <data name="Designer.Menu.CreateBasedOnCurrent" xml:space="preserve">
+    <value>Opprett basert på gjeldende</value>
+  </data>
+  <data name="Designer.Menu.CreateEmpty" xml:space="preserve">
+    <value>Opprett tom</value>
+  </data>
+  <data name="Designer.Menu.Cut" xml:space="preserve">
+    <value>Klipp ut</value>
+  </data>
+  <data name="Designer.Menu.Delete" xml:space="preserve">
+    <value>Slett</value>
+  </data>
+  <data name="Designer.Menu.Dock" xml:space="preserve">
+    <value>Forankre</value>
+  </data>
+  <data name="Designer.Menu.Duplicate" xml:space="preserve">
+    <value>Dupliser</value>
+  </data>
+  <data name="Designer.Menu.EditaCopy" xml:space="preserve">
+    <value>Rediger en kopi</value>
+  </data>
+  <data name="Designer.Menu.EditaCopyProjectTheme" xml:space="preserve">
+    <value>Rediger en kopi (prosjekttema)</value>
+  </data>
+  <data name="Designer.Menu.EditStyle" xml:space="preserve">
+    <value>Rediger stil</value>
+  </data>
+  <data name="Designer.Menu.EditTemplate" xml:space="preserve">
+    <value>Rediger mal</value>
+  </data>
+  <data name="Designer.Menu.Fixed" xml:space="preserve">
+    <value>Fast</value>
+  </data>
+  <data name="Designer.Menu.GridColumn" xml:space="preserve">
+    <value>Rutenettkolonne</value>
+  </data>
+  <data name="Designer.Menu.GridRow" xml:space="preserve">
+    <value>Rutenettrad</value>
+  </data>
+  <data name="Designer.Menu.Horizontal" xml:space="preserve">
+    <value>Vannrett</value>
+  </data>
+  <data name="Designer.Menu.HorizontalAlignment" xml:space="preserve">
+    <value>Vannrett justering</value>
+  </data>
+  <data name="Designer.Menu.Left" xml:space="preserve">
+    <value>Venstre</value>
+  </data>
+  <data name="Designer.Menu.Middle" xml:space="preserve">
+    <value>Midten</value>
+  </data>
+  <data name="Designer.Menu.MoveEarlier" xml:space="preserve">
+    <value>Flytt tidligere</value>
+  </data>
+  <data name="Designer.Menu.MoveFirst" xml:space="preserve">
+    <value>Flytt først</value>
+  </data>
+  <data name="Designer.Menu.MoveLast" xml:space="preserve">
+    <value>Flytt sist</value>
+  </data>
+  <data name="Designer.Menu.MoveLater" xml:space="preserve">
+    <value>Flytt senere</value>
+  </data>
+  <data name="Designer.Menu.Order" xml:space="preserve">
+    <value>Rekkefølge</value>
+  </data>
+  <data name="Designer.Menu.Orientation" xml:space="preserve">
+    <value>Retning</value>
+  </data>
+  <data name="Designer.Menu.Paste" xml:space="preserve">
+    <value>Lim inn</value>
+  </data>
+  <data name="Designer.Menu.PasteHere" xml:space="preserve">
+    <value>Lim inn her</value>
+  </data>
+  <data name="Designer.Menu.Right" xml:space="preserve">
+    <value>Høyre</value>
+  </data>
+  <data name="Designer.Menu.SendBackward" xml:space="preserve">
+    <value>Flytt bakover</value>
+  </data>
+  <data name="Designer.Menu.SendtoBack" xml:space="preserve">
+    <value>Plasser bakerst</value>
+  </data>
+  <data name="Designer.Menu.Stretch" xml:space="preserve">
+    <value>Strekk</value>
+  </data>
+  <data name="Designer.Menu.Top" xml:space="preserve">
+    <value>Øverst</value>
+  </data>
+  <data name="Designer.Menu.Unwrap" xml:space="preserve">
+    <value>Fjern omslutning</value>
+  </data>
+  <data name="Designer.Menu.Vertical" xml:space="preserve">
+    <value>Loddrett</value>
+  </data>
+  <data name="Designer.Menu.VerticalAlignment" xml:space="preserve">
+    <value>Loddrett justering</value>
+  </data>
+  <data name="Designer.Menu.Wrap" xml:space="preserve">
+    <value>Omslutt med</value>
+  </data>
+  <data name="Designer.Properties.ConvertToResource" xml:space="preserve">
+    <value>Konverter til ny ressurs...</value>
+  </data>
+  <data name="Designer.Properties.ConvertToResource.Title" xml:space="preserve">
+    <value>Konverter til ny ressurs</value>
+  </data>
+  <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
+    <value>Navn på ressursen:</value>
+  </data>
+  <data name="Designer.Properties.Image.FromFile" xml:space="preserve">
+    <value>Fra fil...</value>
+  </data>
+  <data name="Designer.Properties.None" xml:space="preserve">
+    <value>(ingen)</value>
+  </data>
+  <data name="Designer.Properties.Image.Damaged" xml:space="preserve">
+    <value>Bildet kan ikke leses. Filen kan være skadet.</value>
+  </data>
+  <data name="Designer.Properties.Font.Choose" xml:space="preserve">
+    <value>Velg skrift</value>
+  </data>
+  <data name="Designer.Properties.Font.Family" xml:space="preserve">
+    <value>Familie</value>
+  </data>
+  <data name="Designer.Properties.Font.Size" xml:space="preserve">
+    <value>Størrelse. Et tall beholder enheten; 12pt, 14.5px eller 5mm endrer den</value>
+  </data>
+  <data name="Designer.Properties.ShowEachProperty" xml:space="preserve">
+    <value>Vis hver egenskap</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>Dette prosjektet bruker {0}, som bare kjører på Windows, så designvisningen støttes ikke på dette operativsystemet. {1}-prosjekter kan designes her.</value>
   </data>

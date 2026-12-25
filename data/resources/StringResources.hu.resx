@@ -11410,6 +11410,156 @@ Az Esc megnyomásával megszakítja a műveletet.</value>
   <data name="WpfDesign.Status.DropRejected" xml:space="preserve">
     <value>az ejtés elutasítva.</value>
   </data>
+  <data name="Designer.Menu.Align" xml:space="preserve">
+    <value>Igazítás</value>
+  </data>
+  <data name="Designer.Menu.Bottom" xml:space="preserve">
+    <value>Lent</value>
+  </data>
+  <data name="Designer.Menu.BringForward" xml:space="preserve">
+    <value>Előrébb hozás</value>
+  </data>
+  <data name="Designer.Menu.BringtoFront" xml:space="preserve">
+    <value>Előtérbe hozás</value>
+  </data>
+  <data name="Designer.Menu.Center" xml:space="preserve">
+    <value>Középre</value>
+  </data>
+  <data name="Designer.Menu.Copy" xml:space="preserve">
+    <value>Másolás</value>
+  </data>
+  <data name="Designer.Menu.CreateBasedOnCurrent" xml:space="preserve">
+    <value>Létrehozás a jelenlegi alapján</value>
+  </data>
+  <data name="Designer.Menu.CreateEmpty" xml:space="preserve">
+    <value>Üres létrehozása</value>
+  </data>
+  <data name="Designer.Menu.Cut" xml:space="preserve">
+    <value>Kivágás</value>
+  </data>
+  <data name="Designer.Menu.Delete" xml:space="preserve">
+    <value>Törlés</value>
+  </data>
+  <data name="Designer.Menu.Dock" xml:space="preserve">
+    <value>Dokkolás</value>
+  </data>
+  <data name="Designer.Menu.Duplicate" xml:space="preserve">
+    <value>Kettőzés</value>
+  </data>
+  <data name="Designer.Menu.EditaCopy" xml:space="preserve">
+    <value>Másolat szerkesztése</value>
+  </data>
+  <data name="Designer.Menu.EditaCopyProjectTheme" xml:space="preserve">
+    <value>Másolat szerkesztése (projekt témája)</value>
+  </data>
+  <data name="Designer.Menu.EditStyle" xml:space="preserve">
+    <value>Stílus szerkesztése</value>
+  </data>
+  <data name="Designer.Menu.EditTemplate" xml:space="preserve">
+    <value>Sablon szerkesztése</value>
+  </data>
+  <data name="Designer.Menu.Fixed" xml:space="preserve">
+    <value>Rögzített</value>
+  </data>
+  <data name="Designer.Menu.GridColumn" xml:space="preserve">
+    <value>Rácsoszlop</value>
+  </data>
+  <data name="Designer.Menu.GridRow" xml:space="preserve">
+    <value>Rácssor</value>
+  </data>
+  <data name="Designer.Menu.Horizontal" xml:space="preserve">
+    <value>Vízszintes</value>
+  </data>
+  <data name="Designer.Menu.HorizontalAlignment" xml:space="preserve">
+    <value>Vízszintes igazítás</value>
+  </data>
+  <data name="Designer.Menu.Left" xml:space="preserve">
+    <value>Balra</value>
+  </data>
+  <data name="Designer.Menu.Middle" xml:space="preserve">
+    <value>Függőlegesen középre</value>
+  </data>
+  <data name="Designer.Menu.MoveEarlier" xml:space="preserve">
+    <value>Áthelyezés előbbre</value>
+  </data>
+  <data name="Designer.Menu.MoveFirst" xml:space="preserve">
+    <value>Áthelyezés az elejére</value>
+  </data>
+  <data name="Designer.Menu.MoveLast" xml:space="preserve">
+    <value>Áthelyezés a végére</value>
+  </data>
+  <data name="Designer.Menu.MoveLater" xml:space="preserve">
+    <value>Áthelyezés későbbre</value>
+  </data>
+  <data name="Designer.Menu.Order" xml:space="preserve">
+    <value>Sorrend</value>
+  </data>
+  <data name="Designer.Menu.Orientation" xml:space="preserve">
+    <value>Tájolás</value>
+  </data>
+  <data name="Designer.Menu.Paste" xml:space="preserve">
+    <value>Beillesztés</value>
+  </data>
+  <data name="Designer.Menu.PasteHere" xml:space="preserve">
+    <value>Beillesztés ide</value>
+  </data>
+  <data name="Designer.Menu.Right" xml:space="preserve">
+    <value>Jobbra</value>
+  </data>
+  <data name="Designer.Menu.SendBackward" xml:space="preserve">
+    <value>Hátrébb küldés</value>
+  </data>
+  <data name="Designer.Menu.SendtoBack" xml:space="preserve">
+    <value>Háttérbe küldés</value>
+  </data>
+  <data name="Designer.Menu.Stretch" xml:space="preserve">
+    <value>Nyújtás</value>
+  </data>
+  <data name="Designer.Menu.Top" xml:space="preserve">
+    <value>Fent</value>
+  </data>
+  <data name="Designer.Menu.Unwrap" xml:space="preserve">
+    <value>Tároló eltávolítása</value>
+  </data>
+  <data name="Designer.Menu.Vertical" xml:space="preserve">
+    <value>Függőleges</value>
+  </data>
+  <data name="Designer.Menu.VerticalAlignment" xml:space="preserve">
+    <value>Függőleges igazítás</value>
+  </data>
+  <data name="Designer.Menu.Wrap" xml:space="preserve">
+    <value>Tárolóba foglalás</value>
+  </data>
+  <data name="Designer.Properties.ConvertToResource" xml:space="preserve">
+    <value>Átalakítás új erőforrássá...</value>
+  </data>
+  <data name="Designer.Properties.ConvertToResource.Title" xml:space="preserve">
+    <value>Átalakítás új erőforrássá</value>
+  </data>
+  <data name="Designer.Properties.ConvertToResource.Name" xml:space="preserve">
+    <value>Az erőforrás neve:</value>
+  </data>
+  <data name="Designer.Properties.Image.FromFile" xml:space="preserve">
+    <value>Fájlból...</value>
+  </data>
+  <data name="Designer.Properties.None" xml:space="preserve">
+    <value>(nincs)</value>
+  </data>
+  <data name="Designer.Properties.Image.Damaged" xml:space="preserve">
+    <value>Ez a kép nem olvasható. Lehet, hogy a fájl sérült.</value>
+  </data>
+  <data name="Designer.Properties.Font.Choose" xml:space="preserve">
+    <value>Betűtípus választása</value>
+  </data>
+  <data name="Designer.Properties.Font.Family" xml:space="preserve">
+    <value>Betűcsalád</value>
+  </data>
+  <data name="Designer.Properties.Font.Size" xml:space="preserve">
+    <value>Méret. Egy szám megtartja a mértékegységet; a 12pt, 14.5px vagy 5mm megváltoztatja</value>
+  </data>
+  <data name="Designer.Properties.ShowEachProperty" xml:space="preserve">
+    <value>Minden tulajdonság megjelenítése</value>
+  </data>
   <data name="Global.Designer.UnsupportedOnThisOS" xml:space="preserve">
     <value>Ez a projekt a(z) {0} technológiát használja, amely csak Windowson fut, ezért a tervezőnézete ezen az operációs rendszeren nem támogatott. A(z) {1} projektek itt tervezhetők.</value>
   </data>
