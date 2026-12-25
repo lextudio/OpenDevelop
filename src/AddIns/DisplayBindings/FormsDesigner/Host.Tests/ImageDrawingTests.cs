@@ -154,6 +154,54 @@ public sealed class ImageDrawingTests
 		Assert.True(picture.Count > 80 && picture.Right <= 28, picture.ToString());
 	}
 
+	[Fact]
+	public async Task Controls_StandInTheirOrder_AndInsideTheirParents()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
+		static string Color(string name) => "BackColor = System.Drawing.Color." + name;
+		var inner = Control("Panel", "wide", 40, 20, 100, 60, Color("Red")).Replace("this.Controls.Add(this.wide)", "this.box.Controls.Add(this.wide)");
+		static string Page(string name, string color) => Component("TabPage", name) + $"        this.{name}.{Color(color)};\n        this.{name}.Location = new System.Drawing.Point(4, 24);\n        this.{name}.Size = new System.Drawing.Size(92, 72);\n        this.tabs.Controls.Add(this.{name});\n";
+		var frame = await OpenAsync(client,
+			// The first one stands in front.
+			Control("Panel", "front", 10, 10, 60, 40, Color("Red")) + Control("Panel", "back", 30, 20, 60, 40, Color("Blue"))
+			+ Control("Panel", "box", 150, 10, 80, 60) + inner
+			+ Control("TabControl", "tabs", 10, 100, 100, 100) + Page("first", "Red") + Page("second", "Blue")
+			+ Control("Button", "button", 150, 100, 80, 30, Color("Red")), "", timeout.Token);
+
+		Assert.InRange(frame.Area(new System.Drawing.Rectangle(10, 10, 60, 40), true).Count, 2100, 2400);
+		Assert.Equal(0, frame.Area(new System.Drawing.Rectangle(32, 22, 36, 26), false).Count);
+		Assert.Equal(0, frame.Area(new System.Drawing.Rectangle(231, 0, 100, 90), true).Count);
+		Assert.True(frame.Area(new System.Drawing.Rectangle(190, 30, 39, 39), true).Count > 1200);
+		Assert.True(frame.Area("tabs", true).Count > 3000);
+		Assert.Equal(0, frame.Area("tabs", false).Count);
+		Assert.True(frame.Area("button", true).Count > 1800);
+	}
+
+	[Fact]
+	public async Task Controls_ShowTheirStateAndAlignment()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
+		const string red = "ForeColor = System.Drawing.Color.Red", align = "TextAlign = System.Drawing.ContentAlignment.";
+		var bold = "Font = new System.Drawing.Font(\"Arial\", 24F, System.Drawing.FontStyle.Bold)";
+		var frame = await OpenAsync(client,
+			Control("Label", "left", 10, 10, 180, 80, red, bold, "Text = \"I\"", align + "TopLeft") + Control("Label", "right", 200, 10, 180, 80, red, bold, "Text = \"I\"", align + "BottomRight")
+			+ Control("Button", "button", 10, 100, 180, 60, red, bold, "Text = \"I\"", align + "MiddleRight")
+			+ Control("TextBox", "box", 200, 100, 180, 60, red, bold, "Multiline = true", "Text = \"I\"", "TextAlign = System.Windows.Forms.HorizontalAlignment.Center")
+			+ Control("CheckBox", "on", 10, 180, 40, 20, "Checked = true") + Control("CheckBox", "off", 60, 180, 40, 20)
+			+ Control("RadioButton", "chosen", 110, 180, 40, 20, "Checked = true") + Control("RadioButton", "other", 160, 180, 40, 20)
+			+ Control("HScrollBar", "scroll", 140, 210, 120, 17) + Control("DateTimePicker", "date", 270, 210, 110, 23), "", timeout.Token);
+
+		var (left, right, button, box) = (frame.Area("left", true), frame.Area("right", true), frame.Area("button", true), frame.Area("box", true));
+		Assert.True(left is { Count: > 10, Right: < 40, Bottom: < 45 }, left.ToString());
+		Assert.True(right is { Count: > 10, X: > 140, Y: > 35 }, right.ToString());
+		Assert.True(button is { Count: > 10, X: > 140 }, button.ToString());
+		Assert.True(box is { Count: > 10, X: > 70, Right: < 110 }, box.ToString());
+		Assert.True(frame.Dark("on") > frame.Dark("off") + 8, $"{frame.Dark("on")}, {frame.Dark("off")}");
+		Assert.True(frame.Dark("chosen") > frame.Dark("other") + 8, $"{frame.Dark("chosen")}, {frame.Dark("other")}");
+	}
+
 	/// <summary>An ImageList with the red and blue image at 16 x 16, and its entry in the resources.</summary>
 	static async Task<(string Body, string Resource)> ImagesAsync(FormsDesignerHostClient client, CancellationToken token)
 	{
@@ -226,6 +274,19 @@ public sealed class ImageDrawingTests
 					(x, y, right, bottom, count) = (Math.Min(x, column), Math.Min(y, row), Math.Max(right, column + 1), Math.Max(bottom, row + 1), count + 1);
 				}
 			return (x, y, right, bottom, count);
+		}
+
+		/// <summary>The black pixels of a control.</summary>
+		public int Dark(string name)
+		{
+			var box = State.Components.Single(component => component.Name == name);
+			var count = 0;
+			for (var row = (int)box.SurfaceY; row < box.SurfaceY + box.Height; row++)
+				for (var column = (int)box.SurfaceX; column < box.SurfaceX + box.Width; column++) {
+					var at = (row * Width + column) * 4;
+					if (Pixels[at] < 90 && Pixels[at + 1] < 90 && Pixels[at + 2] < 90) count++;
+				}
+			return count;
 		}
 
 		/// <summary>The left half of the place is red and the right half blue.</summary>

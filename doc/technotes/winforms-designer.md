@@ -171,6 +171,12 @@ status strips; the images of tab pages. A strip with items shows these items; on
 `Host/DesignerListPainter.cs` draws the nodes of a `TreeView`, the items and columns of a `ListView` in each view, the entries of a
 `ListBox` and the column headers of a `DataGridView`; an empty one of them, other than a `ListBox`, shows sample rows.
 
+`Host/DesignerControlPainter.cs` draws the state and the alignment of the other standard controls (the marks of check boxes and
+option buttons, `TextAlign`, `BorderStyle`, password characters, the buttons of value boxes, scroll bars). Children are painted
+from the back to the front, only inside their parent, and a `TabControl` shows its selected page alone.
+`Host.Tests/StandardControlTests.cs` opens a form with each standard control; `TrackBar` is skipped there until LibreWinForms can
+create one without the native control.
+
 Menus: the framework's designer opens the dropdown of a selected item as a window, which this host does not paint.
 `Host/PortableDropDown.cs` works out which menus are open for the selection, where their items stand and the place of "Type Here",
 and the frame (`Popups`), the reported bounds and `design/hit-test-popup` all take it from there.

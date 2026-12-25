@@ -29,6 +29,7 @@
     <Compile Include="..\..\Host\DesignerHostService.cs" Link="DesignerHostService.cs" />
     <Compile Include="..\..\Host\DesignerHostService.DataBinding.cs" Link="DesignerHostService.DataBinding.cs" />
     <Compile Include="..\..\Host\DesignerHostService.Localization.cs" Link="DesignerHostService.Localization.cs" />
+    <Compile Include="..\..\Host\DesignerControlPainter.cs" Link="DesignerControlPainter.cs" />
     <Compile Include="..\..\Host\DesignerImagePainter.cs" Link="DesignerImagePainter.cs" />
     <Compile Include="..\..\Host\DesignerListPainter.cs" Link="DesignerListPainter.cs" />
     <Compile Include="..\..\Host\SnapshotDesignerLoader.Localization.cs" Link="SnapshotDesignerLoader.Localization.cs" />

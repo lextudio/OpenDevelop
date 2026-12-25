@@ -5190,12 +5190,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			if (designSize.HasValue) {
 				// The client area only: the IDE draws the window frame (DescribeWindowChrome).
 				PaintStandardControl(root, graphics, new Rectangle(Point.Empty, renderSize));
-				foreach (Control child in root.Controls) {
-					var state = graphics.Save();
-					graphics.TranslateTransform(child.Left, child.Top);
-					PaintControl(child, graphics);
-					graphics.Restore(state);
-				}
+				PaintChildren(root, graphics);
 			} else PaintControl(root, graphics);
 #endif
 		}
@@ -5289,14 +5284,23 @@ sealed partial class DesignerHostService : IDesignerChildService
 		// Keep the designer host consumable from the local package feed by using the same stable
 		// fallback renderer as ordinary controls.
 		PaintStandardControl(control, graphics, bounds);
-		foreach (Control child in control.Controls) {
+		PaintChildren(control, graphics);
+#endif
+	}
+
+#if !MICROSOFT_WINFORMS
+	static void PaintChildren(Control parent, Graphics graphics)
+	{
+		foreach (var child in DesignerControlPainter.BackToFront(parent)) {
 			var state = graphics.Save();
 			graphics.TranslateTransform(child.Left, child.Top);
+			// Nothing of a control shows outside of it. The clips of its parents stay in force.
+			graphics.SetClip(new Rectangle(0, 0, child.Width, child.Height), System.Drawing.Drawing2D.CombineMode.Intersect);
 			PaintControl(child, graphics);
 			graphics.Restore(state);
 		}
-#endif
 	}
+#endif
 
 	static void PaintStandardControl(Control control, Graphics graphics, Rectangle bounds)
 	{
@@ -5311,33 +5315,36 @@ sealed partial class DesignerHostService : IDesignerChildService
 		var font = control.Font ?? SystemFonts.DefaultFont;
 
 		if (control is Button button) {
-			graphics.FillRectangle(new SolidBrush(SystemColors.Control), bounds);
+			graphics.FillRectangle(background, bounds);
 			DesignerImagePainter.PaintBackground(button.BackgroundImage, button.BackgroundImageLayout, graphics, bounds);
 			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
 			graphics.DrawLine(light, 1, 1, Math.Max(1, bounds.Width - 2), 1);
 			if (button.Image is { } buttonImage)
 				DesignerImagePainter.PaintImageAndText(graphics, Rectangle.Inflate(bounds, -4, -4), buttonImage, buttonImage.Size, ButtonText(button), font, foreground,
 					button.TextImageRelation, button.ImageAlign, button.TextAlign);
-			else DrawCenteredText(graphics, ButtonText(button), font, foreground, bounds);
-		} else if (control is TextBoxBase) {
-			graphics.FillRectangle(Brushes.White, bounds);
+			else DesignerControlPainter.Text(graphics, ButtonText(button), font, foreground, Rectangle.Inflate(bounds, -4, -3), button.TextAlign);
+		} else if (control is TextBoxBase textBox) {
+			DesignerControlPainter.PaintTextBox(textBox, graphics, font, background, foreground, border, bounds);
+		} else if (control is CheckBox { Appearance: Appearance.Button } or RadioButton { Appearance: Appearance.Button }) {
+			var toggle = (ButtonBase)control;
 			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
-			graphics.DrawString(control.Text ?? "", font, foreground, new PointF(3, 3));
+			if (toggle.Image is { } toggleImage)
+				DesignerImagePainter.PaintImageAndText(graphics, Rectangle.Inflate(bounds, -4, -4), toggleImage, toggleImage.Size, ButtonText(toggle), font, foreground,
+					toggle.TextImageRelation, toggle.ImageAlign, toggle.TextAlign);
+			else DesignerControlPainter.Text(graphics, ButtonText(toggle), font, foreground, Rectangle.Inflate(bounds, -4, -3), toggle.TextAlign);
 		} else if (control is CheckBox or RadioButton) {
-			var mark = new Rectangle(1, Math.Max(1, (bounds.Height - 13) / 2), 12, 12);
-			if (control is RadioButton) graphics.DrawEllipse(border, mark);
-			else graphics.DrawRectangle(border, mark);
-			if (control is ButtonBase { Image: { } checkImage } check)
-				DesignerImagePainter.PaintImageAndText(graphics, new Rectangle(17, 0, Math.Max(0, bounds.Width - 17), bounds.Height), checkImage, checkImage.Size,
-					ButtonText(check), font, foreground, check.TextImageRelation, check.ImageAlign, check.TextAlign);
-			else graphics.DrawString(control is ButtonBase choice ? ButtonText(choice) : control.Text ?? "", font, foreground, new PointF(17, Math.Max(1, (bounds.Height - font.Height) / 2f)));
-		} else if (control is ComboBox or NumericUpDown) {
-			graphics.FillRectangle(Brushes.White, bounds);
-			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
-			var buttonWidth = Math.Min(18, bounds.Width);
-			graphics.FillRectangle(new SolidBrush(SystemColors.Control), bounds.Width - buttonWidth, 1, buttonWidth - 1, Math.Max(0, bounds.Height - 2));
-			graphics.DrawLine(border, bounds.Width - buttonWidth, 1, bounds.Width - buttonWidth, bounds.Height - 2);
-			graphics.DrawString(control.Text ?? "", font, foreground, new PointF(3, 3));
+			var choice = (ButtonBase)control;
+			var place = DesignerControlPainter.Mark(choice, graphics, border, bounds);
+			if (choice.Image is { } checkImage)
+				DesignerImagePainter.PaintImageAndText(graphics, place, checkImage, checkImage.Size,
+					ButtonText(choice), font, foreground, choice.TextImageRelation, choice.ImageAlign, choice.TextAlign);
+			else DesignerControlPainter.Text(graphics, ButtonText(choice), font, foreground, place, choice.TextAlign, !choice.AutoSize);
+		} else if (control is ComboBox or UpDownBase or DateTimePicker) {
+			DesignerControlPainter.PaintValueBox(control, graphics, font, background, foreground, border, bounds);
+		} else if (control is TrackBar track) {
+			DesignerControlPainter.PaintTrackBar(track, graphics, border, bounds);
+		} else if (control is ScrollBar scrollBar) {
+			DesignerControlPainter.PaintScrollBar(scrollBar, graphics, border, bounds);
 		} else if (control is GroupBox) {
 			var top = Math.Max(6, font.Height / 2);
 			graphics.DrawRectangle(border, 0, top, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - top - 1));
@@ -5361,12 +5368,12 @@ sealed partial class DesignerHostService : IDesignerChildService
 				left += width + 1;
 			}
 		} else if (control is TreeView tree) {
-			graphics.FillRectangle(Brushes.White, bounds);
+			graphics.FillRectangle(background, bounds);
 			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
 			if (!DesignerListPainter.PaintTree(tree, graphics, font, foreground, border, bounds))
 				DrawPlaceholderRows(graphics, font, foreground, border, bounds, tree: true);
 		} else if (control is ListView listView) {
-			graphics.FillRectangle(Brushes.White, bounds);
+			graphics.FillRectangle(background, bounds);
 			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
 			if (!DesignerListPainter.PaintListView(listView, graphics, font, foreground, border, bounds))
 				DrawPlaceholderRows(graphics, font, foreground, border, bounds, tree: false);
@@ -5388,7 +5395,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		} else if (control is Panel) {
 			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
 		} else if (control is ListBox listBox) {
-			graphics.FillRectangle(Brushes.White, bounds);
+			graphics.FillRectangle(background, bounds);
 			DesignerListPainter.PaintListBox(listBox, graphics, font, foreground, border, bounds);
 			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
 		} else if (control is ProgressBar progress) {
@@ -5400,7 +5407,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			DesignerImagePainter.PaintPictureBox(picture, graphics, border, bounds);
 		} else if (control is Label label) {
 			DesignerImagePainter.PaintLabel(label, graphics, bounds);
-			graphics.DrawString(label.UseMnemonic ? DesignerImagePainter.WithoutMnemonic(label.Text) : label.Text ?? "", font, foreground, new PointF(0, Math.Max(0, (bounds.Height - font.Height) / 2f)));
+			DesignerControlPainter.PaintLabel(label, label.UseMnemonic ? DesignerImagePainter.WithoutMnemonic(label.Text) : label.Text ?? "", graphics, font, foreground, border, bounds);
 		} else if (control is Form) {
 			// The Form's Text is shown in the title bar the IDE draws (DescribeWindowChrome), not restated
 			// here as body text.
@@ -5424,14 +5431,6 @@ sealed partial class DesignerHostService : IDesignerChildService
 			graphics.DrawString(tree ? "Node " + (row + 1) : "List item " + (row + 1), font, foreground,
 				new PointF(indent + (tree ? 14 : 0), y));
 		}
-	}
-
-	static void DrawCenteredText(Graphics graphics, string? text, Font font, Brush brush, Rectangle bounds)
-	{
-		if (String.IsNullOrEmpty(text)) return;
-		var size = graphics.MeasureString(text, font);
-		graphics.DrawString(text, font, brush,
-			new PointF(Math.Max(2, (bounds.Width - size.Width) / 2), Math.Max(1, (bounds.Height - size.Height) / 2)));
 	}
 
 	static DesignerSessionState Accepted(long baseVersion) => new() { Version = baseVersion, Accepted = true };
