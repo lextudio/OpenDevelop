@@ -40,8 +40,10 @@ namespace Debugger.AddIn.Service.Dap
 		const int LargestAssembly = 64 * 1024 * 1024;
 
 		/// <summary>Reads it through <paramref name="arguments"/> of <paramref name="executable"/>, which run a command there. Throws when that fails.</summary>
-		public static async Task<ElsewhereProgram> ReadAsync(IProgramProcessStarter starter, string executable, IReadOnlyList<string> arguments, int processId, CancellationToken cancellationToken = default)
+		public static async Task<ElsewhereProgram> ReadAsync(IProgramProcessStarter starter, string executable, IReadOnlyList<string> arguments, int processId, CancellationToken cancellationToken = default,
+			IReadOnlyDictionary<string, string>? toolEnvironment = null)
 		{
+			var environment = DapSession.WithToolEnvironment(toolEnvironment);
 			var text = await RunAsync("sh", "-c", Script.ReplaceLineEndings("\n"), "sh", processId.ToString(System.Globalization.CultureInfo.InvariantCulture)).ConfigureAwait(false);
 			var (acceptsEdits, assembly) = Parse(Encoding.UTF8.GetString(text));
 			Guid? mvid = null;
@@ -54,7 +56,7 @@ namespace Debugger.AddIn.Service.Dap
 
 			async Task<byte[]> RunAsync(params string[] command)
 			{
-				using var process = starter.Start(new ProgramProcessStart { Executable = executable, Arguments = arguments.Concat(command).ToArray(), RedirectInput = true, Output = ProgramOutput.OutputOnly });
+				using var process = starter.Start(new ProgramProcessStart { Executable = executable, Arguments = arguments.Concat(command).ToArray(), Environment = environment, RedirectInput = true, Output = ProgramOutput.OutputOnly });
 				using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 				limit.CancelAfter(Timeout);
 				try {

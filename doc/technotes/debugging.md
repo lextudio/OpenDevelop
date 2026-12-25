@@ -746,6 +746,8 @@ in `${adapterFolder}`, so an extension never learns or picks the adapter. The ca
 `WindowsDebugger.StartElsewhereAsync`, which adds a target like any other, so pads, stepping and Restart are the same. The
 Container Manager is the first user ([container-manager.md](container-manager.md)).
 
+- `ToolEnvironment` of both records sets variables for the command itself, on this machine (such as `DOCKER_HOST`), on top of the
+  IDE's; `Environment` is for the program there. Every command the debugger runs for the session gets them.
 - Process ids and module paths belong to the other environment (`DapSession.RunsElsewhere`): `DebuggeeProcessId` stays null, and
   the adapter's question for symbols is answered with none. Source paths are the build's, so the PDBs' paths match the editor's.
 - Stop waits up to three seconds for the command to end after the disconnect, so that the container is removed.

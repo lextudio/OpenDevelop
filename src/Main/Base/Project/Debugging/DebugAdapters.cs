@@ -65,6 +65,8 @@ namespace ICSharpCode.SharpDevelop.Debugging
 		public IReadOnlyDictionary<string, string> Environment { get; init; }
 		/// <summary>The project, on this machine, whose build output <see cref="Program"/> is, for Hot Reload; null for none.</summary>
 		public string ProjectPath { get; init; }
+		/// <summary>Variables for <see cref="Executable"/> itself, on this machine and on top of the IDE's own; null or empty for none.</summary>
+		public IReadOnlyDictionary<string, string> ToolEnvironment { get; init; }
 
 		/// <summary>The host's own checks of what an extension sent (ArgumentException), as <see cref="DebugAdapterRequest.Validate"/>.</summary>
 		public void Validate()
@@ -81,6 +83,8 @@ namespace ICSharpCode.SharpDevelop.Debugging
 				throw new ArgumentException("A project must be a full path: " + ProjectPath);
 			if (Environment != null && Environment.Any(e => string.IsNullOrEmpty(e.Key) || e.Value == null))
 				throw new ArgumentException("A program's environment has an empty name or a null value.");
+			if (ToolEnvironment != null && ToolEnvironment.Any(e => string.IsNullOrEmpty(e.Key) || e.Key.Contains('=') || e.Value == null))
+				throw new ArgumentException("The environment of the program that runs the debug adapter has an invalid name or a null value.");
 		}
 
 		/// <summary>The whole command line that runs the adapter, whose files are in <paramref name="adapterFolder"/> on this machine.</summary>
@@ -96,6 +100,8 @@ namespace ICSharpCode.SharpDevelop.Debugging
 	public sealed record DotNetAttachRequest(string Name, string Executable, IReadOnlyList<string> Arguments, string AdapterFolder, int ProcessId)
 	{
 		public string DotNetHost { get; init; } = "dotnet";
+		/// <summary>Variables for <see cref="Executable"/> itself, on this machine and on top of the IDE's own; null or empty for none.</summary>
+		public IReadOnlyDictionary<string, string> ToolEnvironment { get; init; }
 
 		/// <summary>The host's own checks of what an extension sent (ArgumentException), as <see cref="DebugAdapterRequest.Validate"/>.</summary>
 		public void Validate()
@@ -110,6 +116,8 @@ namespace ICSharpCode.SharpDevelop.Debugging
 				throw new ArgumentException("A .NET debug session needs the adapter's folder and the dotnet command of its environment.");
 			if (ProcessId <= 0)
 				throw new ArgumentException("Not a process id: " + ProcessId);
+			if (ToolEnvironment != null && ToolEnvironment.Any(e => string.IsNullOrEmpty(e.Key) || e.Key.Contains('=') || e.Value == null))
+				throw new ArgumentException("The environment of the program that runs the debug adapter has an invalid name or a null value.");
 		}
 
 		/// <summary>The whole command line that runs the adapter.</summary>

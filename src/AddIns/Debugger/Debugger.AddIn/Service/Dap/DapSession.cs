@@ -525,8 +525,33 @@ namespace Debugger.AddIn.Service.Dap
 				?? throw new FileNotFoundException("SharpDbg.Cli.dll was not found beside the debugger add-in.");
 			RunsElsewhere = true;
 			cancellationTokenSource = new CancellationTokenSource();
-			adapterProcess = StartAdapter(executable, command(Path.GetDirectoryName(adapterDll), Path.GetFileName(adapterDll)), null);
+			adapterProcess = StartAdapter(executable, command(Path.GetDirectoryName(adapterDll), Path.GetFileName(adapterDll)), WithToolEnvironment(ToolEnvironment));
 			await ConnectAdapterProcessAsync(cancellationToken).ConfigureAwait(false);
+		}
+
+		/// <summary>
+		/// Variables for the command that runs the adapter elsewhere, on top of the IDE's; set before <see cref="StartElsewhereAsync"/> or
+		/// <see cref="AttachElsewhereAsync"/>. Null or empty for none.
+		/// </summary>
+		public IReadOnlyDictionary<string, string> ToolEnvironment { get; set; }
+
+		/// <summary>The complete environment of a tool: the IDE's with <paramref name="additions"/>; null, which means the IDE's, without any.</summary>
+		internal static IReadOnlyDictionary<string, string> WithToolEnvironment(IReadOnlyDictionary<string, string> additions)
+		{
+			if (additions is not { Count: > 0 })
+				return null;
+			var environment = InheritedEnvironment();
+			foreach (var variable in additions)
+				environment[variable.Key] = variable.Value;
+			return environment;
+		}
+
+		static Dictionary<string, string> InheritedEnvironment()
+		{
+			var environment = new Dictionary<string, string>(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+			foreach (System.Collections.DictionaryEntry variable in Environment.GetEnvironmentVariables())
+				environment[(string)variable.Key] = (string)variable.Value;
+			return environment;
 		}
 
 		/// <summary>The debug adapter this machine has; null when none was found.</summary>
@@ -2002,9 +2027,7 @@ namespace Debugger.AddIn.Service.Dap
 		IProgramProcess LaunchAdapter(string adapterDll, string debuggeeHost, string logPath,
 			IEnumerable<KeyValuePair<string, string>> adapterEnvironment)
 		{
-			var environment = new Dictionary<string, string>(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
-			foreach (System.Collections.DictionaryEntry variable in Environment.GetEnvironmentVariables())
-				environment[(string)variable.Key] = (string)variable.Value;
+			var environment = InheritedEnvironment();
 			UseDotNetHost(environment, debuggeeHost);
 			// mscordbi finds the debuggee's transport pipes under TMPDIR, which an iOS simulator app has in its container
 			foreach (var variable in adapterEnvironment ?? Enumerable.Empty<KeyValuePair<string, string>>())

@@ -55,6 +55,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				WorkingDirectory = launch.WorkingDirectory,
 				Environment = launch.Environment,
 				ProjectPath = launch.ProjectPath,
+				ToolEnvironment = launch.ToolEnvironment,
 			}).WaitAsync(cancellationToken);
 		}
 
@@ -67,6 +68,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				?? throw new InvalidOperationException("The IDE has no .NET debugger.");
 			await attacher(new ICSharpCode.SharpDevelop.Debugging.DotNetAttachRequest(attach.Name, attach.Executable, attach.Arguments, attach.AdapterFolder, attach.ProcessId) {
 				DotNetHost = attach.DotNetHost,
+				ToolEnvironment = attach.ToolEnvironment,
 			}).WaitAsync(cancellationToken);
 		}
 

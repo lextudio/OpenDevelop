@@ -84,13 +84,15 @@ public sealed class ElsewhereProgramTests : IDisposable
 		string tool = Path.Combine(directory.FullName, "tool.sh");
 		await File.WriteAllTextAsync(tool, $$"""
 			[ "$1 $2" = "exec box" ] || exit 9
+			[ "$OD_TEST_TOOL" = "a b" ] && [ -n "$PATH" ] || exit 8
 			case "$3" in
 				sh) [ "$7" = 42 ] && printf 'debug\n/usr/bin/dotnet\n/app\ndotnet\nApp.dll\n';;
 				cat) [ "$4" = /app/App.dll ] && cat "{{TestAssembly}}";;
 			esac
 			""", TestContext.Current.CancellationToken);
-		var program = await ElsewhereProgram.ReadAsync(ChildProcessStarter.Instance, "/bin/sh", [tool, "exec", "box"], 42, TestContext.Current.CancellationToken);
+		var environment = new Dictionary<string, string> { ["OD_TEST_TOOL"] = "a b" };
+		var program = await ElsewhereProgram.ReadAsync(ChildProcessStarter.Instance, "/bin/sh", [tool, "exec", "box"], 42, TestContext.Current.CancellationToken, environment);
 		Assert.Equal(new ElsewhereProgram(true, "/app/App.dll", Build), program);
-		await Assert.ThrowsAsync<IOException>(() => ElsewhereProgram.ReadAsync(ChildProcessStarter.Instance, "/bin/sh", [tool, "exec", "box"], 43, TestContext.Current.CancellationToken));
+		await Assert.ThrowsAsync<IOException>(() => ElsewhereProgram.ReadAsync(ChildProcessStarter.Instance, "/bin/sh", [tool, "exec", "box"], 43, TestContext.Current.CancellationToken, environment));
 	}
 }

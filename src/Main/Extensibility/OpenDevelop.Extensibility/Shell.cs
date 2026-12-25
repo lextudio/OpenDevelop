@@ -394,6 +394,12 @@ namespace OpenDevelop.Extensibility.Shell
 		/// </summary>
 		public string? ProjectPath { get; init; }
 
+		/// <summary>
+		/// Variables for <see cref="Executable"/> itself, on this machine and on top of the IDE's own, such as <c>DOCKER_HOST</c>; null or
+		/// empty for none. The program that is debugged does not get them.
+		/// </summary>
+		public IReadOnlyDictionary<string, string>? ToolEnvironment { get; init; }
+
 		internal void Validate()
 		{
 			if (string.IsNullOrWhiteSpace(Name))
@@ -408,6 +414,8 @@ namespace OpenDevelop.Extensibility.Shell
 				throw new ArgumentException("A project must be a full path: " + ProjectPath);
 			if (Environment != null && Environment.Any(e => string.IsNullOrEmpty(e.Key) || e.Value == null))
 				throw new ArgumentException("A program's environment has an empty name or a null value.");
+			if (ToolEnvironment != null && ToolEnvironment.Any(e => string.IsNullOrEmpty(e.Key) || e.Key.Contains('=') || e.Value == null))
+				throw new ArgumentException("The environment of the program that runs the debug adapter has an invalid name or a null value.");
 		}
 	}
 
@@ -431,6 +439,12 @@ namespace OpenDevelop.Extensibility.Shell
 		/// <summary>The <c>dotnet</c> command of the environment, which runs the adapter.</summary>
 		public string DotNetHost { get; init; } = "dotnet";
 
+		/// <summary>
+		/// Variables for <see cref="Executable"/> itself, on this machine and on top of the IDE's own, such as <c>DOCKER_HOST</c>; null or
+		/// empty for none. The program that is debugged does not get them.
+		/// </summary>
+		public IReadOnlyDictionary<string, string>? ToolEnvironment { get; init; }
+
 		internal void Validate()
 		{
 			if (string.IsNullOrWhiteSpace(Name))
@@ -443,6 +457,8 @@ namespace OpenDevelop.Extensibility.Shell
 				throw new ArgumentException("A .NET debug session needs the adapter's folder and the dotnet command of its environment.");
 			if (ProcessId <= 0)
 				throw new ArgumentException("Not a process id: " + ProcessId);
+			if (ToolEnvironment != null && ToolEnvironment.Any(e => string.IsNullOrEmpty(e.Key) || e.Key.Contains('=') || e.Value == null))
+				throw new ArgumentException("The environment of the program that runs the debug adapter has an invalid name or a null value.");
 		}
 	}
 

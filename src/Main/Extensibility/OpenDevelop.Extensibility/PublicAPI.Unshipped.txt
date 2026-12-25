@@ -3933,6 +3933,8 @@ abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineComple
 [ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.ProgramArguments.init -> void
 [ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.WorkingDirectory.get -> string?
 [ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.WorkingDirectory.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.ToolEnvironment.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugLaunch.ToolEnvironment.init -> void
 [ODEXT003]OpenDevelop.Extensibility.Shell.ShellExtensibility.StartDotNetDebuggingAsync(OpenDevelop.Extensibility.Shell.DotNetDebugLaunch! launch, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 [ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext.LaunchProfile.get -> string?
 [ODEXT003]OpenDevelop.Extensibility.Workspaces.ProjectLaunchContext.LaunchProfile.init -> void
@@ -3972,6 +3974,8 @@ abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineComple
 [ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugAttach.Name.init -> void
 [ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugAttach.ProcessId.get -> int
 [ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugAttach.ProcessId.init -> void
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugAttach.ToolEnvironment.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+[ODEXT003]OpenDevelop.Extensibility.Shell.DotNetDebugAttach.ToolEnvironment.init -> void
 [ODEXT003]OpenDevelop.Extensibility.Shell.ShellExtensibility.AttachDotNetDebuggerAsync(OpenDevelop.Extensibility.Shell.DotNetDebugAttach! attach, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 [ODEXT003]OpenDevelop.Extensibility.Shell.ShellExtensibility.PrepareDotNetDebugAdapterAsync(string! architecture, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<OpenDevelop.Extensibility.Shell.DotNetDebugAdapter!>!
 [ODEXT003]override OpenDevelop.Extensibility.Shell.DotNetDebugAdapter.Equals(object? obj) -> bool

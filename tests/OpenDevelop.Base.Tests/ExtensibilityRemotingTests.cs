@@ -1491,7 +1491,8 @@ public class ExtensibilityRemotingTests
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().StartDebugAdapterAsync(python with { BreakpointExtensions = new[] { "py" } }, ct); });
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().StartDebugAdapterAsync(python with { WorkingDirectory = "relative" }, ct); });
 		var elsewhere = new OpenDevelop.Extensibility.Shell.DotNetDebugLaunch("App", Full("bin") + "/container", new[] { "run", "-i", "image" }, "/dbg", "/app/App.dll") {
-			ProgramArguments = new[] { "a b" }, WorkingDirectory = "/work", Environment = new Dictionary<string, string> { ["A"] = "1" }, ProjectPath = Full("App.csproj") };
+			ProgramArguments = new[] { "a b" }, WorkingDirectory = "/work", Environment = new Dictionary<string, string> { ["A"] = "1" }, ProjectPath = Full("App.csproj"),
+			ToolEnvironment = new Dictionary<string, string> { ["DOCKER_HOST"] = "ssh://build" } };
 		await extensibility.Shell().StartDotNetDebuggingAsync(elsewhere, ct);
 		var sent = host.DotNetLaunch!;
 		Assert.Equal((elsewhere.Name, elsewhere.Executable, "/dbg", "/app/App.dll", "dotnet", "/work"), (sent.Name, sent.Executable, sent.AdapterFolder, sent.Program, sent.DotNetHost, sent.WorkingDirectory));
@@ -1499,16 +1500,20 @@ public class ExtensibilityRemotingTests
 		Assert.Equal(elsewhere.ProgramArguments, sent.ProgramArguments);
 		Assert.Equal("1", sent.Environment!["A"]);
 		Assert.Equal(elsewhere.ProjectPath, sent.ProjectPath);
+		Assert.Equal(elsewhere.ToolEnvironment, sent.ToolEnvironment);
 		Assert.Contains("It did not start.", (await Assert.ThrowsAnyAsync<Exception>(() => extensibility.Shell().StartDotNetDebuggingAsync(elsewhere with { Program = "/app/missing.dll" }, ct))).Message);
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().StartDotNetDebuggingAsync(elsewhere with { Executable = "container" }, ct); });
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().StartDotNetDebuggingAsync(elsewhere with { Program = "" }, ct); });
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().StartDotNetDebuggingAsync(elsewhere with { ProjectPath = "App.csproj" }, ct); });
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().StartDotNetDebuggingAsync(elsewhere with { Environment = new Dictionary<string, string> { [""] = "1" } }, ct); });
-		var running = new OpenDevelop.Extensibility.Shell.DotNetDebugAttach("App", Full("bin") + "/container", new[] { "exec", "-i", "-u", "1654", "app" }, "/opt/dbg", 7) { DotNetHost = "/usr/bin/dotnet" };
+		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().StartDotNetDebuggingAsync(elsewhere with { ToolEnvironment = new Dictionary<string, string> { ["A=B"] = "1" } }, ct); });
+		var running = new OpenDevelop.Extensibility.Shell.DotNetDebugAttach("App", Full("bin") + "/container", new[] { "exec", "-i", "-u", "1654", "app" }, "/opt/dbg", 7) { DotNetHost = "/usr/bin/dotnet", ToolEnvironment = elsewhere.ToolEnvironment };
 		await extensibility.Shell().AttachDotNetDebuggerAsync(running, ct);
 		Assert.Equal((running.Name, running.Executable, "/opt/dbg", 7, "/usr/bin/dotnet"),
 			(host.DotNetAttach!.Name, host.DotNetAttach.Executable, host.DotNetAttach.AdapterFolder, host.DotNetAttach.ProcessId, host.DotNetAttach.DotNetHost));
 		Assert.Equal(running.Arguments, host.DotNetAttach.Arguments);
+		Assert.Equal(running.ToolEnvironment, host.DotNetAttach.ToolEnvironment);
+		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().AttachDotNetDebuggerAsync(running with { ToolEnvironment = new Dictionary<string, string> { [""] = "1" } }, ct); });
 		Assert.Contains("It does not answer.", (await Assert.ThrowsAnyAsync<Exception>(() => extensibility.Shell().AttachDotNetDebuggerAsync(running with { ProcessId = 404 }, ct))).Message);
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().AttachDotNetDebuggerAsync(running with { ProcessId = 0 }, ct); });
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().AttachDotNetDebuggerAsync(running with { Executable = "container" }, ct); });

@@ -1264,6 +1264,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				BreakAtBeginning = false;
 				var session = CreateSession();
 				session.EnableEditAndContinue = TryStartHotReloadElsewhere(request.ProjectPath);
+				session.ToolEnvironment = request.ToolEnvironment;
 				target = AddTarget(session, request.Name);
 				await session.StartElsewhereAsync(request.Executable, request.AdapterCommand, request.DotNetHost, request.Program,
 					request.ProgramArguments, request.WorkingDirectory, request.Environment, breakAtBeginning).ConfigureAwait(false);
@@ -1339,6 +1340,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				if (target.StopRequested)
 					return;
 				session.EnableEditAndContinue = hotReloadProject != null;
+				session.ToolEnvironment = request.ToolEnvironment;
 				await session.AttachElsewhereAsync(request.Executable, request.AdapterCommand, request.ProcessId).ConfigureAwait(false);
 				await SyncAllBreakpointsBeforeLaunchAsync(target).ConfigureAwait(false);
 				await SendExceptionSettingsAsync(session).ConfigureAwait(false);
@@ -1363,7 +1365,8 @@ namespace ICSharpCode.SharpDevelop.Services
 				return default;
 			string reason;
 			try {
-				var program = await ElsewhereProgram.ReadAsync(ChildProcessStarter.Current, request.Executable, request.Arguments, request.ProcessId).ConfigureAwait(false);
+				var program = await ElsewhereProgram.ReadAsync(ChildProcessStarter.Current, request.Executable, request.Arguments, request.ProcessId,
+					toolEnvironment: request.ToolEnvironment).ConfigureAwait(false);
 				// The output of a program is its executable; the assembly is beside it.
 				var assemblies = outputs.Select(o => (o.Project, Output: HotReloadLaunchBaseline.ManagedModuleFor(o.Output) ?? o.Output)).ToList();
 				if (program.FindOutput(assemblies.Select(a => a.Output), out reason) is { } output) {
