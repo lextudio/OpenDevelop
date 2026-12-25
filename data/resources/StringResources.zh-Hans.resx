@@ -153,6 +153,15 @@
   <data name="AssemblyProjects.SavedProjectErrors" xml:space="preserve">
     <value>无法反编译的内容:${Count} 处。代码中相应位置写有错误信息。</value>
   </data>
+  <data name="AssemblyProjects.SaveSolution" xml:space="preserve">
+    <value>另存为解决方案...</value>
+  </data>
+  <data name="AssemblyProjects.SavedSolution" xml:space="preserve">
+    <value>解决方案已保存:${Path}</value>
+  </data>
+  <data name="AssemblyProjects.SameName" xml:space="preserve">
+    <value>有两个程序集同名:${Name}</value>
+  </data>
   <data name="AssemblyProjects.FolderNotEmpty" xml:space="preserve">
     <value>文件夹不为空:${Path}</value>
   </data>

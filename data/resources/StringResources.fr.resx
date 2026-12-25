@@ -153,6 +153,15 @@
   <data name="AssemblyProjects.SavedProjectErrors" xml:space="preserve">
     <value>Éléments impossibles à décompiler : ${Count}. L’erreur figure à leur place dans le code.</value>
   </data>
+  <data name="AssemblyProjects.SaveSolution" xml:space="preserve">
+    <value>Enregistrer en tant que solution...</value>
+  </data>
+  <data name="AssemblyProjects.SavedSolution" xml:space="preserve">
+    <value>La solution a été enregistrée : ${Path}</value>
+  </data>
+  <data name="AssemblyProjects.SameName" xml:space="preserve">
+    <value>Deux des assemblys portent le même nom : ${Name}</value>
+  </data>
   <data name="AssemblyProjects.FolderNotEmpty" xml:space="preserve">
     <value>Le dossier n’est pas vide : ${Path}</value>
   </data>

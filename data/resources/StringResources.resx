@@ -153,6 +153,15 @@
   <data name="AssemblyProjects.SavedProjectErrors" xml:space="preserve">
     <value>What could not be decompiled: ${Count}. The error stands in the code in its place.</value>
   </data>
+  <data name="AssemblyProjects.SaveSolution" xml:space="preserve">
+    <value>Save as Solution...</value>
+  </data>
+  <data name="AssemblyProjects.SavedSolution" xml:space="preserve">
+    <value>The solution was saved: ${Path}</value>
+  </data>
+  <data name="AssemblyProjects.SameName" xml:space="preserve">
+    <value>Two of the assemblies have the same name: ${Name}</value>
+  </data>
   <data name="AssemblyProjects.FolderNotEmpty" xml:space="preserve">
     <value>The folder is not empty: ${Path}</value>
   </data>

@@ -153,6 +153,15 @@
   <data name="AssemblyProjects.SavedProjectErrors" xml:space="preserve">
     <value>Takaisinkääntämättä jäi: ${Count}. Virhe näkyy koodissa kyseisessä kohdassa.</value>
   </data>
+  <data name="AssemblyProjects.SaveSolution" xml:space="preserve">
+    <value>Tallenna ratkaisuna...</value>
+  </data>
+  <data name="AssemblyProjects.SavedSolution" xml:space="preserve">
+    <value>Ratkaisu tallennettiin: ${Path}</value>
+  </data>
+  <data name="AssemblyProjects.SameName" xml:space="preserve">
+    <value>Kahdella kokoonpanolla on sama nimi: ${Name}</value>
+  </data>
   <data name="AssemblyProjects.FolderNotEmpty" xml:space="preserve">
     <value>Kansio ei ole tyhjä: ${Path}</value>
   </data>

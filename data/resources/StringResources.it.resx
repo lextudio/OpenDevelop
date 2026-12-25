@@ -153,6 +153,15 @@
   <data name="AssemblyProjects.SavedProjectErrors" xml:space="preserve">
     <value>Elementi non decompilati: ${Count}. L’errore è riportato al loro posto nel codice.</value>
   </data>
+  <data name="AssemblyProjects.SaveSolution" xml:space="preserve">
+    <value>Salva come soluzione...</value>
+  </data>
+  <data name="AssemblyProjects.SavedSolution" xml:space="preserve">
+    <value>La soluzione è stata salvata: ${Path}</value>
+  </data>
+  <data name="AssemblyProjects.SameName" xml:space="preserve">
+    <value>Due degli assembly hanno lo stesso nome: ${Name}</value>
+  </data>
   <data name="AssemblyProjects.FolderNotEmpty" xml:space="preserve">
     <value>La cartella non è vuota: ${Path}</value>
   </data>

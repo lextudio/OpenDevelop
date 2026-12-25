@@ -13,6 +13,7 @@ using ICSharpCode.Decompiler.CSharp.Syntax;
 using ICSharpCode.Decompiler.CSharp.Transforms;
 using ICSharpCode.Decompiler.DebugInfo;
 using ICSharpCode.Decompiler.Metadata;
+using ICSharpCode.Decompiler.Solution;
 using ICSharpCode.Decompiler.TypeSystem;
 
 namespace OpenDevelop.AssemblyProjects
@@ -31,7 +32,8 @@ namespace OpenDevelop.AssemblyProjects
 	{
 		/// <param name="ProjectFile">The project file that was written.</param>
 		/// <param name="Errors">What could not be decompiled or written; the message stands in the file in its place.</param>
-		public sealed record Result(string ProjectFile, IReadOnlyList<string> Errors);
+		/// <param name="Id">What a solution file says about the project.</param>
+		public sealed record Result(string ProjectFile, IReadOnlyList<string> Errors, ProjectId Id);
 
 		/// <summary>
 		/// The project file for an assembly of this name in <paramref name="parentFolder"/>, in a folder of its own. The name is whatever its author
@@ -59,12 +61,14 @@ namespace OpenDevelop.AssemblyProjects
 					MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount / 2, 1, 4),
 					ProgressIndicator = progress,
 				};
-				decompiler.DecompileProject(module, folder, cancellationToken);
+				ProjectId id;
+				using (var writer = new StreamWriter(projectFile))
+					id = decompiler.DecompileProject(module, folder, writer, cancellationToken);
 				cancellationToken.ThrowIfCancellationRequested();
 				string project = File.ReadAllText(projectFile);
 				File.WriteAllText(projectFile, project.Insert(project.IndexOf("<Project", StringComparison.Ordinal), FileHeader.AsXml(header) + Environment.NewLine));
 				done = true;
-				return new Result(projectFile, decompiler.Errors.Select(error => error.Message).ToArray());
+				return new Result(projectFile, decompiler.Errors.Select(error => error.Message).ToArray(), id);
 			} finally {
 				if (!done) {
 					// The folder was empty or not there: everything in it is ours.

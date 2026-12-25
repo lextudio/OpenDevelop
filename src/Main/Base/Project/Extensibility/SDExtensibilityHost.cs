@@ -1234,6 +1234,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		{
 			if (request == null)
 				throw new ArgumentNullException(nameof(request));
+			if (TestDialogAnswers.TryDequeue(TestDialogAnswers.Files, out var answer))
+				return Task.FromResult<IReadOnlyList<string>>(answer.Length > 0 ? answer : null);
 			return SD.MainThread.InvokeAsync<IReadOnlyList<string>>(() => {
 				Microsoft.Win32.FileDialog dialog = request.Kind == FileDialogKind.Save
 					? new Microsoft.Win32.SaveFileDialog { OverwritePrompt = true }

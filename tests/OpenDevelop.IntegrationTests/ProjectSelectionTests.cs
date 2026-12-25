@@ -238,6 +238,7 @@ public sealed class ProjectSelectionTests(OpenDevelopAppFixture app)
         await app.InvokeAsync("od.open-file", first);
         await app.InvokeAsync("od.open-file", second);
         string[] open = [];
+        string saved = Path.Combine(Path.GetTempPath(), "od-solution-" + Guid.NewGuid().ToString("N"));
         try
         {
             Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (open = await OpenAsync()).Length == 2, TimeSpan.FromSeconds(60)), string.Join(", ", open));
@@ -246,7 +247,16 @@ public sealed class ProjectSelectionTests(OpenDevelopAppFixture app)
 
             const string Commands = "OpenDevelop.AssemblyProjects.";
             var menu = await app.InvokeAsync("od.project-browser.right-click", "ReadOnlyProject", open[0]);
-            Assert.Equal([Commands + "CompareSelectedAssembliesCommand", Commands + "CloseAssemblyCommand"], Ids(menu));
+            Assert.Equal([Commands + "CompareSelectedAssembliesCommand", Commands + "SaveSolutionCommand", Commands + "CloseAssemblyCommand"], Ids(menu));
+
+            // The dialog's answer; then both are written as the projects of one solution.
+            string solution = Path.Combine(Directory.CreateDirectory(saved).FullName, "Two.sln");
+            await app.InvokeAsync("od.test.queue-dialog-answer", "files", JsonSerializer.Serialize(new[] { solution }));
+            await app.InvokeAsync("od.project-browser.right-click", "ReadOnlyProject", open[0], Commands + "SaveSolutionCommand");
+            string prompts = "";
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (prompts += (await app.InvokeAsync("od.test.suppressed-dialogs", true)).ToString()).Contains("Two.sln"), TimeSpan.FromSeconds(120)), "Nothing was said about the solution: " + prompts);
+            string written = File.ReadAllText(solution);
+            Assert.All(open, name => Assert.True(Directory.EnumerateFiles(saved, "*.csproj", SearchOption.AllDirectories).Any(file => name.StartsWith(Path.GetFileNameWithoutExtension(file), StringComparison.Ordinal) && written.Contains(Path.GetFileName(file))), name + " is not in " + written));
 
             await app.InvokeAsync("od.project-browser.right-click", "ReadOnlyProject", open[0], Commands + "CompareSelectedAssembliesCommand");
             // The first row of the comparison: "left -> right".
@@ -259,8 +269,11 @@ public sealed class ProjectSelectionTests(OpenDevelopAppFixture app)
         }
         finally
         {
+            await app.InvokeAsync("od.test.clear-dialog-answers");
             foreach (var name in await OpenAsync())
                 await app.InvokeAsync("od.assembly-project.close", name);
+            if (Directory.Exists(saved))
+                Directory.Delete(saved, recursive: true);
         }
 
         async Task<string[]> OpenAsync()

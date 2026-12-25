@@ -153,6 +153,15 @@
   <data name="AssemblyProjects.SavedProjectErrors" xml:space="preserve">
     <value>디컴파일하지 못한 항목: ${Count}. 오류는 코드의 해당 위치에 표시됩니다.</value>
   </data>
+  <data name="AssemblyProjects.SaveSolution" xml:space="preserve">
+    <value>솔루션으로 저장...</value>
+  </data>
+  <data name="AssemblyProjects.SavedSolution" xml:space="preserve">
+    <value>솔루션을 저장했습니다: ${Path}</value>
+  </data>
+  <data name="AssemblyProjects.SameName" xml:space="preserve">
+    <value>이름이 같은 어셈블리가 두 개 있습니다: ${Name}</value>
+  </data>
   <data name="AssemblyProjects.FolderNotEmpty" xml:space="preserve">
     <value>폴더가 비어 있지 않습니다: ${Path}</value>
   </data>

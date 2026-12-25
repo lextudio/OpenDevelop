@@ -153,6 +153,15 @@
   <data name="AssemblyProjects.SavedProjectErrors" xml:space="preserve">
     <value>Elementy, których nie udało się zdekompilować: ${Count}. Błąd znajduje się w ich miejscu w kodzie.</value>
   </data>
+  <data name="AssemblyProjects.SaveSolution" xml:space="preserve">
+    <value>Zapisz jako rozwiązanie...</value>
+  </data>
+  <data name="AssemblyProjects.SavedSolution" xml:space="preserve">
+    <value>Rozwiązanie zostało zapisane: ${Path}</value>
+  </data>
+  <data name="AssemblyProjects.SameName" xml:space="preserve">
+    <value>Dwa z zestawów mają tę samą nazwę: ${Name}</value>
+  </data>
   <data name="AssemblyProjects.FolderNotEmpty" xml:space="preserve">
     <value>Folder nie jest pusty: ${Path}</value>
   </data>
