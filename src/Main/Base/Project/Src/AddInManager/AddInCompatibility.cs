@@ -39,7 +39,7 @@ namespace ICSharpCode.AddInManager2.Model
 				if (found == null)
 					problems.Add("It requires '" + dependency.Name + "'" + required + ", which is not installed.");
 				else
-					problems.Add("It requires '" + dependency.Name + "'" + required + ", but version " + found + " is installed.");
+					problems.Add("It requires '" + dependency.Name + "'" + required + ", but version " + found + " is installed." + dependency.Remedy(found));
 			}
 			foreach (AddInReference conflict in candidate.Manifest.Conflicts) {
 				if (conflict.Check(identities, out Version found))

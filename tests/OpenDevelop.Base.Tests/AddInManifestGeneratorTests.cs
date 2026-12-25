@@ -1219,7 +1219,7 @@ public class AddInManifestGeneratorTests
 	public void Manifest_DependsOnTheContractVersion_ThatTheIdeDeclares()
 	{
 		XElement dependency = Assert.Single(Generate().Element("Manifest")!.Elements("Dependency"));
-		Assert.Equal((ExtensibilityContract.AddInIdentity, "1.0-1.2147483647"), ((string?)dependency.Attribute("addin"), (string?)dependency.Attribute("version")));
+		Assert.Equal((ExtensibilityContract.AddInIdentity, "1.1-1.2147483647"), ((string?)dependency.Attribute("addin"), (string?)dependency.Attribute("version")));
 
 		// The IDE's own manifest declares the same contract version.
 		string root = AppContext.BaseDirectory;

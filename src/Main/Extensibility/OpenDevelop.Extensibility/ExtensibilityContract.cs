@@ -28,7 +28,7 @@ namespace OpenDevelop.Extensibility
 		public const string AddInIdentity = "OpenDevelop.Extensibility";
 
 		/// <summary>Bump the minor version when adding API, the major version when removing or changing it.</summary>
-		public static Version Version { get; } = new Version(1, 0);
+		public static Version Version { get; } = new Version(1, 1);
 
 		/// <summary>The dependency range a manifest built against this contract declares: same major, at least this minor.</summary>
 		/// <remarks>The add-in manager parses each end with <see cref="System.Version"/>, so the upper end needs a minor part.</remarks>

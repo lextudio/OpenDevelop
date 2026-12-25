@@ -627,6 +627,24 @@ public class AddInReleaseServiceTests : IDisposable
 		Assert.Single(AddInCompatibility.Problems(candidate, Array.Empty<AddIn>()));
 	}
 
+	[Theory]
+	[InlineData("1.0", "1.0", true)]
+	[InlineData("1.0", "1.1", true)]
+	[InlineData("1.1", "1.1", true)]
+	[InlineData("1.1", "1.0", false)]
+	public void Problems_AnExtensionNeedsTheApiItWasBuiltAgainst(string builtAgainst, string ide, bool compatible)
+	{
+		AddIn candidate = LoadAddIn(Manifest(hostRange: null, extraDependencies: "<Dependency addin=\"OpenDevelop.Extensibility\" version=\"" + builtAgainst + "-1.2147483647\" />"));
+		AddIn host = LoadAddIn(Manifest(identity: "OpenDevelop.Extensibility", version: ide, hostRange: null));
+
+		var problems = AddInCompatibility.Problems(candidate, new[] { host });
+
+		if (compatible)
+			Assert.Empty(problems);
+		else
+			Assert.Contains("update OpenDevelop", Assert.Single(problems));
+	}
+
 	[Fact]
 	public void Problems_ReportsAConflictWithAnInstalledAddIn()
 	{

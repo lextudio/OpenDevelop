@@ -406,7 +406,7 @@ namespace ICSharpCode.Core
 						if (versionFound != null) {
 							MessageService.ShowError(addIn.Name + " has not been loaded because it requires "
 							                         + reference.ToString() + ", but version "
-							                         + versionFound.ToString() + " is installed.");
+							                         + versionFound.ToString() + " is installed." + reference.Remedy(versionFound));
 						} else {
 							MessageService.ShowError(addIn.Name + " has not been loaded because it requires "
 							                         + reference.ToString() + ".");

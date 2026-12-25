@@ -73,6 +73,11 @@ namespace ICSharpCode.Core
 			}
 		}
 		
+		/// <summary>What the user can do about a failed <see cref="Check"/>, as a sentence with a space before it; empty when there is nothing simple to say.</summary>
+		public string Remedy(Version versionFound)
+			=> (name == "SharpDevelop" || name == "OpenDevelop.Extensibility") && versionFound != null && minimumVersion != null && CompareVersion(versionFound, minimumVersion) < 0
+				? " It was made for a newer OpenDevelop: update OpenDevelop, or use an older version of the add-in." : "";
+
 		/// <summary>
 		/// Compares two versions and ignores unspecified fields (unlike Version.CompareTo)
 		/// </summary>

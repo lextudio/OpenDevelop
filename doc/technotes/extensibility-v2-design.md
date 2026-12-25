@@ -1059,7 +1059,7 @@ design view in the IDE, the way language servers are declared: see [designer-ext
   and add projection later? Decided 2026-12-05: fixed snapshot DTOs first (`Workspaces().GetSolutionAsync`).
 - Contract versioning: `ServiceMoniker` carries a version; decide the compatibility rule for add-ins built
   against an older contract. Decided 2026-12-05: the API has its own
-  version, `ExtensibilityContract.Version` (1.0), separate from the product version the assembly carries. A minor
+  version, `ExtensibilityContract.Version` (1.0 up to 6.0.0-rc9, 1.1 from 6.0.0-rc10), separate from the product version the assembly carries. A minor
   version only adds API; a major version may remove or change it. The IDE declares it as the add-in identity
   `OpenDevelop.Extensibility` in `ICSharpCode.SharpDevelop.addin`, and every generated manifest declares
   `<Dependency addin="OpenDevelop.Extensibility" version="<major>.<minor>-<major>.2147483647"/>` (the add-in manager
