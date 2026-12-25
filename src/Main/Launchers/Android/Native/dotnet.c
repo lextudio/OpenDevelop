@@ -77,7 +77,7 @@ static int connect_to(const char *path)
 {
 	struct sockaddr_un address = { .sun_family = AF_UNIX };
 	if (!path || strlen(path) >= sizeof address.sun_path) {
-		fprintf(stderr, "dotnet: OD_BUILD_SOCKET or OD_DESIGN_SOCKET is not set\n");
+		fprintf(stderr, "dotnet: the variable with the socket's path (OD_BUILD_SOCKET, OD_DESIGN_SOCKET or OD_PROGRAM_SOCKET) is not set\n");
 		exit(FAILED);
 	}
 	strcpy(address.sun_path, path);
@@ -92,12 +92,21 @@ static int connect_to(const char *path)
 	exit(FAILED);
 }
 
+// Which process does the work.
+static const char *socket_variable(const char *argument)
+{
+	size_t length = strlen(argument);
+	if (strcmp(argument, "exec") == 0)
+		return "OD_DESIGN_SOCKET";
+	return length > 4 && strcmp(argument + length - 4, ".dll") == 0 ? "OD_PROGRAM_SOCKET" : "OD_BUILD_SOCKET";
+}
+
 int main(int argc, char **argv)
 {
 	char pid[16];
 	snprintf(pid, sizeof pid, "%d", getpid());
 	setenv("OD_DOTNET_PID", pid, 1); // the process that the IDE knows
-	int s = connect_to(getenv(argc > 1 && strcmp(argv[1], "exec") == 0 ? "OD_DESIGN_SOCKET" : "OD_BUILD_SOCKET"));
+	int s = connect_to(getenv(socket_variable(argc > 1 ? argv[1] : "")));
 
 	char folder[4096];
 	send_text(s, getcwd(folder, sizeof folder) ? folder : "/");

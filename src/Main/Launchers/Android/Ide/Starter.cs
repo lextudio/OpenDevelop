@@ -32,13 +32,16 @@ public static class Starter
 		}
 		Environment.SetEnvironmentVariable("OD_BUILD_SOCKET", BuildHost.SocketPath(files));
 		Environment.SetEnvironmentVariable("OD_DESIGN_SOCKET", DesignHost.SocketPath(files));
+		Environment.SetEnvironmentVariable("OD_PROGRAM_SOCKET", ProgramHost.SocketPath(files));
 		IdeStart.Prepare(ide, launcher);
 		// Android gives no path to a folder outside the application, and of a solution only its file.
 		var otherFiles = new FileDialogs.Outside(
 			request => request.Kind == "PickFolder" ? null : "Files of other applications...",
 			request => Task.FromResult(systemPicker(request)?.SelectedPaths.ToArray()));
 		return IdeStart.Create(ide, Path.Combine(files, "config"), home, otherFiles, services => {
-			services.AddService(typeof(ITerminalProcessStarter), new TerminalStarter(Path.Combine(ide, "AddIns/Misc/Terminal")));
+			var terminals = new TerminalStarter(Path.Combine(ide, "AddIns/Misc/Terminal"));
+			services.AddService(typeof(ITerminalProcessStarter), terminals);
+			services.AddService(typeof(IProgramProcessStarter), new ProgramStarter(terminals));
 			services.AddService(typeof(ISystemOpener), new LinkOpener(openLink, "Android"));
 		});
 	}

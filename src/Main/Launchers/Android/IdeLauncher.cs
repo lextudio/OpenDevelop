@@ -13,10 +13,13 @@ public sealed class IdeLauncher
 {
 	public static implicit operator Application(IdeLauncher _)
 	{
+		if (ProgramActivity.IsProgram)
+			return ProgramActivity.CreateApplication();
 		IdeFiles.ResolveFromIde();
 		if (IdeFiles.HasSdk) {
 			BuildService.Start(global::Android.App.Application.Context);
 			DesignerService.Start(global::Android.App.Application.Context);
+			ProgramService.Start(global::Android.App.Application.Context);
 		}
 		var application = IdeFiles.Method<Func<string, Assembly, Action<string>, Func<PortableFileDialogRequest, PortableFileDialogResult?>, Application>>("Android.Ide.Starter", "Create")(
 			IdeFiles.Folder, typeof(IdeLauncher).Assembly, OpenLink, LibreWpfFileDialogs.ShowSystemPicker);

@@ -13,17 +13,18 @@ src/Main/Launchers/Android/Tests/run.sh       # builds projects as the tablet do
 ```
 
 `build.sh` lists what it needs. `run.sh OD_TEST_MODE=1 DEVFLOW_ENABLE=1` passes settings to the IDE; the DevFlow agent is then
-reachable after `adb forward tcp:9299 tcp:9299`. The log is in `adb logcat` under the tag `DOTNET`, with `[launcher]`, `[build]` and
-`[designer]` in front.
+reachable after `adb forward tcp:9299 tcp:9299`. The log is in `adb logcat` under the tag `DOTNET`, with `[launcher]`, `[build]`,
+`[designer]` and `[program]` in front.
 
 ## What is where
 
 | Part | Contents |
 |---|---|
-| the package | WPF (OpenAvalon), precompiled by `Precompile.targets`; the activity, the two services; `libdotnet.so` |
+| the package | WPF (OpenAvalon), precompiled by `Precompile.targets`; the two activities, the three services; `libdotnet.so` |
 | `files/OpenDevelop.Android.Ide.dll` | the launcher's half that uses the IDE's types (`Ide/`). The package cannot: it does not have the IDE's assemblies |
 | `files/ide` | the IDE: assemblies, `data`, `AddIns`, collected by `../Shared/stage-ide.ps1`. Add-ins are loaded by path, so they are files |
 | `files/dotnet` | the managed part of the .NET SDK and the packages of a WPF project, collected by `../Shared/Sdk/pack-sdk.ps1` |
+| `files/program` | `System.Console` for the programs that the user runs, from `../Browser/Runtime/Console` |
 | `files/config`, `files/home` | the settings and the home folder |
 
 ## What differs from a desktop
@@ -34,8 +35,14 @@ Android lets an application start only programs that were installed with its pac
   `../Shared/Ide/IdeStart.cs` uses `HostedStartup`, in two steps, so that Android gets answers to its events in between.
 - **`dotnet`.** The IDE starts `files/dotnet/dotnet`, a link to `libdotnet.so` (`Native/dotnet.c`). It passes its folder, arguments and
   environment through a socket to a process of the application and copies back the output (`../Shared/Ide/WorkerProtocol.cs`). The process of
-  `BuildService` runs MSBuild for `build`, `restore`, `clean` and `msbuild`; the process of `DesignerService` runs one WPF design host.
-  Killing `dotnet` cancels the work.
+  `BuildService` runs MSBuild for `build`, `restore`, `clean` and `msbuild`; the process of `DesignerService` runs one WPF design host;
+  the process of `ProgramService` runs one program that was built (`dotnet Program.dll`). Killing `dotnet` cancels the work.
+- **Programs that were built.** Run Without Debugging shows them in the Terminal pad (`Ide/ProgramStarter.cs`); `dotnet Program.dll` in a terminal does
+  the same. `Ide/ProgramHost.cs` loads the program into its process with the framework and the WPF of the package.
+  - A console program reads straight from the terminal of the `dotnet` that waits for it, which the process finds through the socket
+    (`Ide/ProgramConsole.cs`). So editing a line, the echo and Ctrl+C are the terminal's.
+  - A WPF program gets a screen of its own (`ProgramActivity`). Back closes it as it closes the program's window. The application object is made from
+    the class of App.xaml, because Android's loop runs it, not `Main`.
 - **C# service.** It runs in the IDE's process (`../Shared/Ide/HostStarter.cs`).
 - **XAML language service.** It runs in the IDE's process as well (`../Shared/Ide/XamlServer.cs`, `XamlLanguageServers.StartInProcess`), with the
   IDE's Roslyn. It reads a project through the `dotnet` above, so it waits while a build runs. Members made by source generators are missing: they
@@ -54,7 +61,14 @@ Android lets an application start only programs that were installed with its pac
 
 ## Limits
 
-- No program that was built can be run or debugged on the tablet; no Git, no other language servers, no other design hosts.
+- One program at a time; a second one ends with a message. Its libraries come from its folder, but the framework and WPF are always those of the package.
+- WPF programs only with the `Main` that is made from App.xaml, and no Windows Forms. The first picture took about 6 seconds on an emulator.
+- `Console.KeyAvailable` is always false, and a console program does not learn that its terminal has another size, as in the web version.
+- A WPF program covers the IDE. Android ends the IDE when its main thread is busy for more than 5 seconds at that moment, for example while a
+  solution loads; the next start restores the session.
+- Nothing can be debugged. Android lets no other process attach to the program's, so a debugger would have to work inside it, as the agent
+  of `../sharpdbg` for Android applications does. Nothing of that has been tried.
+- No Git, no other language servers, no other design hosts.
 - No extensions that run in a process of their own; Chat and the Start Page are left out for that reason. The IDE opens the Start
   Page at a normal start, but not with `OD_TEST_MODE=1`, so an error there shows only in a start without test mode.
 - A device without `adb root` needs another way to receive `files`; there is none yet.

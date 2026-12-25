@@ -1,7 +1,7 @@
 #!/bin/sh
 # Builds the Android launcher and collects the IDE's files, from the last desktop build (./build.ps1), into artifacts/android:
 #   OpenDevelop.apk  the package
-#   files/           what run.sh puts into the application's folder: ide/, dotnet/ and OpenDevelop.Android.Ide.dll
+#   files/           what run.sh puts into the application's folder: ide/, dotnet/, program/ and OpenDevelop.Android.Ide.dll
 # Needs the Android workload of the .NET SDK, the Android SDK with an NDK (ANDROID_HOME), a JDK (JAVA_HOME) and PowerShell 7 (pwsh).
 #
 #   ./build.sh [--no-sdk]     --no-sdk: without the packed .NET SDK; the IDE then cannot build or show the WPF designer
@@ -51,6 +51,10 @@ mkdir -p "$files/ide/$xaml"
 for library in LanguageServer Workspace Xaml; do cp "$ide_source/$xaml/WinUiXaml.$library.dll" "$files/ide/$xaml/"; done
 build Ide/OpenDevelop.Android.Ide.csproj "-p:IdeFolder=$files/ide/"
 cp Ide/bin/Release/net11.0/OpenDevelop.Android.Ide.dll "$files/"
+# The console of the programs that the user runs: the one of the web version, as Android's own has no colors, positions and keys.
+build "$launchers/Browser/Runtime/Console/System.Console.csproj"
+mkdir -p "$files/program"
+cp "$launchers/Browser/Runtime/bin/System.Console.dll" "$files/program/"
 # The terminal's libraries for the tablet.
 cp -R Ide/bin/Release/net11.0/runtimes "$files/ide/AddIns/Misc/Terminal/"
 

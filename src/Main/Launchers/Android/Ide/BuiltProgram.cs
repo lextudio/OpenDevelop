@@ -1,0 +1,87 @@
+using System.IO;
+using System.Reflection;
+using System.Reflection.Metadata;
+using System.Reflection.PortableExecutable;
+using System.Runtime.Loader;
+
+namespace OpenDevelop.Launchers.Android.Ide;
+
+/// <summary>Loads a program the user has built and calls its Main, as the `dotnet` program does.</summary>
+static class BuiltProgram
+{
+	const BindingFlags AllMembers = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+
+	/// <summary>The exit code of a program that an exception has ended.</summary>
+	public const int Aborted = 134;
+
+	/// <summary>Whether the program shows windows of WPF.</summary>
+	public static bool UsesWpf(string file)
+	{
+		using var image = new PEReader(File.OpenRead(file));
+		var metadata = image.GetMetadataReader();
+		return metadata.AssemblyReferences.Any(reference => metadata.GetString(metadata.GetAssemblyReference(reference).Name) == "PresentationFramework");
+	}
+
+	/// <summary>Makes an assembly the process's program, whose path and arguments the framework gives to whoever asks.</summary>
+	public static void SetEntry(Assembly program, string file, string[] arguments)
+	{
+		Assembly.SetEntryAssembly(program);
+		typeof(Environment).GetMethod("SetCommandLineArgs", AllMembers, [typeof(string[])])?.Invoke(null, [(string[])[file, .. arguments]]);
+	}
+
+	/// <summary>Calls Main and waits for its end.</summary>
+	public static int Call(Assembly program, string[] arguments, TextWriter error)
+	{
+		MethodInfo main = program.EntryPoint ?? throw new InvalidOperationException($"{program.Location} has no entry point.");
+		try {
+			object? result = main.Invoke(null, BindingFlags.DoNotWrapExceptions, null, main.GetParameters().Length == 0 ? [] : [arguments], null);
+			return result as int? ?? Environment.ExitCode;
+		} catch (Exception ex) {
+			Report(ex, error);
+			return Aborted;
+		}
+	}
+
+	/// <summary>Writes what .NET writes about an exception that nobody handles, without the lines of <see cref="Call"/>.</summary>
+	public static void Report(object exception, TextWriter error)
+	{
+		error.WriteLine("Unhandled exception. " + string.Join('\n', exception.ToString()!.Split('\n')
+			.TakeWhile(line => !line.Contains(" System.Reflection.MethodBaseInvoker.") && !line.Contains($" {typeof(BuiltProgram).FullName}."))));
+		error.Flush();
+	}
+
+	/// <summary>The program's application object, which its generated Main would create. It is not running yet.</summary>
+	public static object CreateApplication(Assembly program)
+	{
+		Type type = program.EntryPoint?.DeclaringType is { } main && IsApplication(main) ? main
+			: throw new NotSupportedException("Only a WPF program whose Main is made from its App.xaml can run here.");
+		object application = Activator.CreateInstance(type, nonPublic: true)!;
+		type.GetMethod("InitializeComponent", AllMembers, [])?.Invoke(application, BindingFlags.DoNotWrapExceptions, null, null, null);
+		return application;
+
+		static bool IsApplication(Type type)
+		{
+			for (Type? parent = type.BaseType; parent != null; parent = parent.BaseType)
+				if (parent.FullName == "System.Windows.Application")
+					return true;
+			return false;
+		}
+	}
+
+	/// <summary>A console program and its libraries. The platform's own console refuses colors, positions and keys, so the program gets another one.</summary>
+	public sealed class ConsoleContext(string folder, string consoleFile) : AssemblyLoadContext("program", isCollectible: false)
+	{
+		protected override Assembly? Load(AssemblyName name)
+		{
+			if (name.Name == "System.Console")
+				return LoadFromAssemblyPath(consoleFile);
+			// The framework comes from the package; its answer comes first, so that a library here cannot replace it.
+			try {
+				return Default.LoadFromAssemblyName(name);
+			} catch (IOException) {
+				string file = Path.Combine(folder, name.CultureName ?? "", name.Name + ".dll");
+				return File.Exists(file) ? LoadFromAssemblyPath(file) : null;
+			}
+		}
+	}
+}
