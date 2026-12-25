@@ -54,6 +54,26 @@ public sealed class DecompilerAnalyzeTests(OpenDevelopAppFixture app)
         await ChooseInProjectsAsync("ReadOnlyProject", "ICSharpCode.ILSpyAddIn.Commands.LoadDependenciesCommand", name);
     });
 
+    [Fact]
+    public Task IlOfAMethod_OpensPlainAndWithItsCSharpCode() => WithDebugTestAppAsync(async (_, file) =>
+    {
+        foreach (var (item, name) in new[] { ("Show IL", "ComputeGreeting.il"), ("Show IL with C#", "ComputeGreeting.CSharp.il") })
+        {
+            await ChooseAsync(file, "ComputeGreeting(string", item);
+            JsonElement view = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                view = await app.InvokeAsync("od.active-view");
+                return view.ToString().Contains(name, StringComparison.Ordinal);
+            }, TimeSpan.FromSeconds(60)), $"{item} opened no {name}: {view}");
+            var written = Assert.Single(Directory.GetFiles(Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(file))!, "IL"), name, SearchOption.AllDirectories));
+            var text = await File.ReadAllTextAsync(written, TestContext.Current.CancellationToken);
+            Assert.Contains("IL_0000", text);
+            Assert.Equal(item.EndsWith("C#", StringComparison.Ordinal), text.Contains("// \treturn ", StringComparison.Ordinal) || text.Contains("//     return ", StringComparison.Ordinal));
+            await app.InvokeAsync("od.open-file", file);
+        }
+    });
+
     async Task<string> TermAsync(string part)
     {
         var term = "";

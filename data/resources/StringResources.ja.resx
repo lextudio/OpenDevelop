@@ -132,6 +132,9 @@
   <data name="AssemblyProjects.ShowIL" xml:space="preserve">
     <value>IL を表示</value>
   </data>
+  <data name="AssemblyProjects.ShowILWithCSharp" xml:space="preserve">
+    <value>IL を C# と共に表示</value>
+  </data>
   <data name="AssemblyProjects.Compare" xml:space="preserve">
     <value>比較対象を選択...</value>
   </data>

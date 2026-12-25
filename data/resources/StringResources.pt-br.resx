@@ -132,6 +132,9 @@
   <data name="AssemblyProjects.ShowIL" xml:space="preserve">
     <value>Mostrar IL</value>
   </data>
+  <data name="AssemblyProjects.ShowILWithCSharp" xml:space="preserve">
+    <value>Mostrar IL com C#</value>
+  </data>
   <data name="AssemblyProjects.Compare" xml:space="preserve">
     <value>Comparar com...</value>
   </data>

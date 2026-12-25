@@ -34,7 +34,7 @@ public sealed class IlCodeTests : IDisposable
 	public async Task AMemberIsWrittenWithItsCode(string member, string file, string start, string contains)
 	{
 		using var assembly = new DecompiledAssembly(typeof(PositionSample).Assembly.Location, new DecompiledCache(root));
-		string? path = await IlCode.EnsureFileAsync(assembly, Token(member), TestContext.Current.CancellationToken);
+		string? path = await IlCode.EnsureFileAsync(assembly, Token(member), cancellationToken: TestContext.Current.CancellationToken);
 		Assert.NotNull(path);
 		Assert.Equal(file, Path.GetFileName(path));
 		string text = File.ReadAllText(path);
@@ -46,7 +46,27 @@ public sealed class IlCodeTests : IDisposable
 		Assert.True(File.GetAttributes(path).HasFlag(FileAttributes.ReadOnly));
 		// It is no file of the project
 		Assert.Null(assembly.FindFile(path));
-		Assert.Equal(path, await IlCode.EnsureFileAsync(assembly, Token(member), TestContext.Current.CancellationToken));
+		Assert.Equal(path, await IlCode.EnsureFileAsync(assembly, Token(member), cancellationToken: TestContext.Current.CancellationToken));
+	}
+
+	[Theory]
+	[InlineData("", "PositionSample.CSharp.il", "return Field;")]
+	[InlineData("Run", "Run.CSharp.il", "return Field;")]
+	[InlineData("Item", "Item.CSharp.il", "index + 1")]
+	public async Task TheCSharpCodeStandsAboveItsInstructions(string member, string file, string csharp)
+	{
+		using var assembly = new DecompiledAssembly(typeof(PositionSample).Assembly.Location, new DecompiledCache(root));
+		string? path = await IlCode.EnsureFileAsync(assembly, Token(member), withCSharp: true, cancellationToken: TestContext.Current.CancellationToken);
+		Assert.Equal(file, Path.GetFileName(path));
+		string[] lines = File.ReadAllLines(path!);
+		string plain = File.ReadAllText((await IlCode.EnsureFileAsync(assembly, Token(member), cancellationToken: TestContext.Current.CancellationToken))!);
+		int code = Array.FindIndex(lines, line => line.TrimStart().StartsWith("// ") && line.Contains(csharp));
+		Assert.True(code > 0, string.Join('\n', lines));
+		Assert.Contains("IL_", lines[code + 1]);
+		// Without the comments it is the plain IL
+		Assert.Equal(Instructions(plain.Split('\n')), Instructions(lines));
+
+		static string[] Instructions(string[] lines) => lines.Select(line => line.Trim()).Where(line => line.StartsWith("IL_")).ToArray();
 	}
 
 	[Theory]
@@ -56,6 +76,6 @@ public sealed class IlCodeTests : IDisposable
 	public async Task ATokenOfNothing_GivesNothing(int token)
 	{
 		using var assembly = new DecompiledAssembly(typeof(PositionSample).Assembly.Location, new DecompiledCache(root));
-		Assert.Null(await IlCode.EnsureFileAsync(assembly, token, TestContext.Current.CancellationToken));
+		Assert.Null(await IlCode.EnsureFileAsync(assembly, token, cancellationToken: TestContext.Current.CancellationToken));
 	}
 }

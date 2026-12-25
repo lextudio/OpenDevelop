@@ -10,6 +10,7 @@ using ICSharpCode.Decompiler;
 using ICSharpCode.Decompiler.Disassembler;
 using ICSharpCode.Decompiler.Metadata;
 using ICSharpCode.Decompiler.Util;
+using ICSharpCode.ILSpy;
 
 namespace OpenDevelop.AssemblyProjects
 {
@@ -20,17 +21,23 @@ namespace OpenDevelop.AssemblyProjects
 	public static class IlCode
 	{
 		/// <summary>Writes the file unless it is there, and returns its path. Null when the token names no type or member of the assembly.</summary>
-		public static Task<string?> EnsureFileAsync(DecompiledAssembly assembly, int metadataToken, CancellationToken cancellationToken = default) => Task.Run(() => {
+		/// <param name="withCSharp">With the C# code of the instructions in comments, in a file of its own.</param>
+		public static Task<string?> EnsureFileAsync(DecompiledAssembly assembly, int metadataToken, bool withCSharp = false, CancellationToken cancellationToken = default) => Task.Run(async () => {
 			var handle = MetadataTokens.EntityHandle(metadataToken);
 			if (assembly.Read(module => NameOf(module.Metadata, handle)) is not { } name)
 				return null;
 			// A folder for each token, as members share names; the file keeps the member's name for its tab.
-			string file = Path.ChangeExtension(SafePaths.FileName(PathUtilities.CleanUpFileName(name.TrimStart('.'), ".cs"), name), ".il");
+			string file = Path.ChangeExtension(SafePaths.FileName(PathUtilities.CleanUpFileName(name.TrimStart('.'), ".cs"), name), withCSharp ? ".CSharp.il" : ".il");
 			string path = Path.Combine(assembly.Folder, "IL", metadataToken.ToString("x8"), file);
 			SafePaths.DemandInside(assembly.Folder, path);
 			if (File.Exists(path))
 				return path;
-			string text = FileHeader.AsText(assembly.Header) + assembly.Read(module => Disassemble(module, handle, assembly.Resolver, cancellationToken));
+			var types = withCSharp ? await assembly.GetTypeSystemAsync().ConfigureAwait(false) : null;
+			var output = new PlainTextOutput();
+			MethodBodyDisassembler body = types == null ? new MethodBodyDisassembler(output, cancellationToken)
+				: new CSharpILMixedLanguage.MixedMethodBodyDisassembler(output, assembly.Settings, _ => assembly.CreateDecompiler(types, cancellationToken), cancellationToken);
+			body.DetectControlStructure = true;
+			string text = FileHeader.AsText(assembly.Header) + assembly.Read(module => Disassemble(module, handle, assembly.Resolver, output, body, cancellationToken));
 			Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 			string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
 			try {
@@ -62,10 +69,9 @@ namespace OpenDevelop.AssemblyProjects
 			return name.IsNil ? null : metadata.GetString(name);
 		}
 
-		static string Disassemble(PEFile module, EntityHandle handle, IAssemblyResolver resolver, CancellationToken cancellationToken)
+		static string Disassemble(PEFile module, EntityHandle handle, IAssemblyResolver resolver, PlainTextOutput output, MethodBodyDisassembler body, CancellationToken cancellationToken)
 		{
-			var output = new PlainTextOutput();
-			var disassembler = new ReflectionDisassembler(output, cancellationToken) { AssemblyResolver = resolver, DetectControlStructure = true };
+			var disassembler = new ReflectionDisassembler(output, body, cancellationToken) { AssemblyResolver = resolver };
 			switch (handle.Kind) {
 				case HandleKind.TypeDefinition:
 					disassembler.DisassembleType(module, (TypeDefinitionHandle)handle);

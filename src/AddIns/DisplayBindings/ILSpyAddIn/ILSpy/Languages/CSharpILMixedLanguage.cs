@@ -80,18 +80,25 @@ namespace ICSharpCode.ILSpy
 			syntaxTree.AcceptVisitor(new CSharpOutputVisitor(tokenWriter, settings.CSharpFormattingOptions));
 		}
 
-		class MixedMethodBodyDisassembler : MethodBodyDisassembler
+		internal class MixedMethodBodyDisassembler : MethodBodyDisassembler
 		{
-			readonly DecompilationOptions options;
+			readonly DecompilerSettings settings;
+			readonly Func<MetadataFile, CSharpDecompiler> createDecompiler;
 			// list sorted by IL offset
 			IList<SequencePoint> sequencePoints;
 			// lines of raw c# source code
 			string[] codeLines;
 
 			public MixedMethodBodyDisassembler(ITextOutput output, DecompilationOptions options)
-				: base(output, options.CancellationToken)
+				: this(output, options.DecompilerSettings, module => CreateDecompiler(module, options), options.CancellationToken)
 			{
-				this.options = options;
+			}
+
+			internal MixedMethodBodyDisassembler(ITextOutput output, DecompilerSettings settings, Func<MetadataFile, CSharpDecompiler> createDecompiler, System.Threading.CancellationToken cancellationToken)
+				: base(output, cancellationToken)
+			{
+				this.settings = settings;
+				this.createDecompiler = createDecompiler;
 			}
 
 			public override void Disassemble(MetadataFile module, MethodDefinitionHandle handle)
@@ -99,9 +106,9 @@ namespace ICSharpCode.ILSpy
 				try
 				{
 					var csharpOutput = new StringWriter();
-					CSharpDecompiler decompiler = CreateDecompiler(module, options);
+					CSharpDecompiler decompiler = createDecompiler(module);
 					var st = decompiler.Decompile(handle);
-					WriteCode(csharpOutput, options.DecompilerSettings, st, decompiler.TypeSystem);
+					WriteCode(csharpOutput, settings, st, decompiler.TypeSystem);
 					var mapping = decompiler.CreateSequencePoints(st).FirstOrDefault(kvp => (kvp.Key.MoveNextMethod ?? kvp.Key.Method)?.MetadataToken == handle);
 					this.sequencePoints = mapping.Value ?? (IList<SequencePoint>)EmptyList<SequencePoint>.Instance;
 					this.codeLines = csharpOutput.ToString().Split(new[] { Environment.NewLine }, StringSplitOptions.None);

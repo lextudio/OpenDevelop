@@ -313,7 +313,7 @@ namespace OpenDevelop.AssemblyProjects
 		}
 
 		/// <summary>One for all files, made when the first one is needed.</summary>
-		Task<DecompilerTypeSystem> GetTypeSystemAsync()
+		internal Task<DecompilerTypeSystem> GetTypeSystemAsync()
 		{
 			lock (typeSystemLock)
 				return typeSystem ??= Task.Run(() => DecompilerTypeSystem.CreateAsync(module, Resolver, settings));
@@ -338,11 +338,17 @@ namespace OpenDevelop.AssemblyProjects
 			return SHA256.HashData(stream);
 		}
 
+		/// <summary>One that writes code as in the assembly's files.</summary>
+		internal CSharpDecompiler CreateDecompiler(DecompilerTypeSystem types, CancellationToken cancellationToken)
+		{
+			var decompiler = new CSharpDecompiler(types, settings) { CancellationToken = cancellationToken, DebugInfoProvider = debugInfo };
+			decompiler.AstTransforms.Add(new EscapeInvalidIdentifiers());
+			return decompiler;
+		}
+
 		async Task<DecompiledTree> DecompileAsync(DecompiledFile file, string path)
 		{
-			var types = await GetTypeSystemAsync().ConfigureAwait(false);
-			var decompiler = new CSharpDecompiler(types, settings) { CancellationToken = disposing.Token, DebugInfoProvider = debugInfo };
-			decompiler.AstTransforms.Add(new EscapeInvalidIdentifiers());
+			var decompiler = CreateDecompiler(await GetTypeSystemAsync().ConfigureAwait(false), disposing.Token);
 			SyntaxTree tree = decompiler.DecompileTypes(file.Types);
 			FileHeader.AddTo(tree, Header);
 			Directory.CreateDirectory(Path.GetDirectoryName(path)!);
