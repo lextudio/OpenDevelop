@@ -42,6 +42,21 @@ public sealed class FileHeaderTests : IDisposable
 		Assert.Equal("File: " + Shown(file), FileHeader.Lines(file, "A", new Version(1, 0), "1.2.3")[1]);
 	}
 
+	[Theory]
+	[InlineData("lib/net462", "A 1.2.3 (net462)")]
+	[InlineData("lib/netstandard2.0", "A 1.2.3 (netstandard2.0)")]
+	[InlineData("ref/net8.0", "A 1.2.3 (ref/net8.0)")]
+	[InlineData("runtimes/win/lib/net8.0", "A 1.2.3 (runtimes/win/lib/net8.0)")]
+	[InlineData("", "A 1.2.3")]
+	public void TheProject_IsNamedByTheFolderInThePackage(string folder, string expected)
+	{
+		string file = Path.Combine(Directory.CreateDirectory(Path.Combine(root, folder)).FullName, "A.dll");
+		Assert.Equal("A 1.2.3", FileHeader.ProjectName(file, "A", "1.2.3"));
+		File.WriteAllText(Path.Combine(root, "a.nuspec"), "<package><metadata><id>My.A</id><version>1.2.3</version></metadata></package>");
+		File.WriteAllText(Path.Combine(root, ".nupkg.metadata"), "{}");
+		Assert.Equal(expected, FileHeader.ProjectName(file, "A", "1.2.3"));
+	}
+
 	[Fact]
 	public void TheHomeFolderIsNotNamed()
 	{

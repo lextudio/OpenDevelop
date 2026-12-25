@@ -243,7 +243,7 @@ namespace OpenDevelop.AssemblyProjects
 			var entry = new Entry {
 				Assembly = assembly,
 				Remember = remember,
-				Project = new ReadOnlyProject(assembly.Name + " " + assembly.DisplayVersion, assembly.Folder, assembly.Files.Select(file => file.RelativePath).ToArray()) {
+				Project = new ReadOnlyProject(FileHeader.ProjectName(assembly.AssemblyFile, assembly.Name, assembly.DisplayVersion), assembly.Folder, assembly.Files.Select(file => file.RelativePath).ToArray()) {
 					DecompiledFrom = new DecompiledFrom(assembly.Name, assembly.DisplayVersion, assembly.Version, assembly.AssemblyFile),
 					EnsureFileAsync = (path, token) => assembly.FindFile(path) is { } file ? assembly.EnsureFileAsync(file, token) : Task.CompletedTask,
 				},

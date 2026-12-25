@@ -46,6 +46,18 @@ namespace OpenDevelop.AssemblyProjects
 			return Value("id") is { Length: > 0 } id ? $"{id} {Value("version")}, {path}" : null;
 		}
 
+		/// <summary>
+		/// The name of the assembly's project: its name and version, and for one from a package the folder it lies in there, as a package can hold the same
+		/// assembly for several frameworks. That is net462 for lib/net462, and the whole path for a folder outside lib.
+		/// </summary>
+		internal static string ProjectName(string assemblyFile, string name, string displayVersion)
+		{
+			string folder = ManifestOf(assemblyFile, out string path) == null ? "" : path[..Math.Max(path.LastIndexOf('/'), 0)];
+			if (folder.StartsWith("lib/", StringComparison.OrdinalIgnoreCase))
+				folder = folder["lib/".Length..];
+			return name + " " + displayVersion + (folder.Length > 0 ? " (" + folder + ")" : "");
+		}
+
 		/// <summary>The metadata in the .nuspec of the package an assembly lies in, and where in the package that is; null when it lies in none.</summary>
 		internal static XElement? ManifestOf(string assemblyFile, out string path)
 		{
