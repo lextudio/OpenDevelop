@@ -138,6 +138,9 @@
   <data name="AssemblyProjects.Compare" xml:space="preserve">
     <value>Porovnat s...</value>
   </data>
+  <data name="AssemblyProjects.Reload" xml:space="preserve">
+    <value>Znovu načíst</value>
+  </data>
   <data name="AssemblyProjects.SaveProject" xml:space="preserve">
     <value>Uložit jako projekt C#...</value>
   </data>

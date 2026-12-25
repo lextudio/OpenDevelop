@@ -138,6 +138,9 @@
   <data name="AssemblyProjects.Compare" xml:space="preserve">
     <value>与其他程序集比较...</value>
   </data>
+  <data name="AssemblyProjects.Reload" xml:space="preserve">
+    <value>重新加载</value>
+  </data>
   <data name="AssemblyProjects.SaveProject" xml:space="preserve">
     <value>另存为 C# 项目...</value>
   </data>

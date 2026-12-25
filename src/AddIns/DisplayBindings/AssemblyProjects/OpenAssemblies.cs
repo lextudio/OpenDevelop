@@ -120,13 +120,17 @@ namespace OpenDevelop.AssemblyProjects
 		/// <summary>Reads the open files again. One that is still the same stays as it is.</summary>
 		internal static async Task ReloadAsync()
 		{
-			foreach (var project in ReadOnlyProjects.Items) {
-				if (entries.TryGetValue(project.Folder, out var entry)) {
-					if (await Task.Run(() => IsAssembly(entry.Assembly.AssemblyFile)).ConfigureAwait(false))
-						await OpenAsync(entry.Assembly.AssemblyFile, entry.Remember).ConfigureAwait(false);
-				} else if (IsModule(project) && File.Exists(project.Folder) && ReadOnlyProjects.Close(project)) {
-					await OpenModuleAsync(project.Folder).ConfigureAwait(false);
-				}
+			foreach (var project in ReadOnlyProjects.Items)
+				await ReloadAsync(project).ConfigureAwait(false);
+		}
+
+		internal static async Task ReloadAsync(ReadOnlyProject project)
+		{
+			if (entries.TryGetValue(project.Folder, out var entry)) {
+				if (await Task.Run(() => IsAssembly(entry.Assembly.AssemblyFile)).ConfigureAwait(false))
+					await OpenAsync(entry.Assembly.AssemblyFile, entry.Remember).ConfigureAwait(false);
+			} else if (IsModule(project) && File.Exists(project.Folder) && ReadOnlyProjects.Close(project)) {
+				await OpenModuleAsync(project.Folder).ConfigureAwait(false);
 			}
 		}
 

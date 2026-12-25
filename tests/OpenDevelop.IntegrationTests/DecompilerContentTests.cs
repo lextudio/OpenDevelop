@@ -129,6 +129,33 @@ public sealed class DecompilerContentTests(OpenDevelopAppFixture app)
     }
 
     [Fact]
+    public async Task OneAssembly_IsReadAgain()
+    {
+        var folder = Directory.CreateTempSubdirectory("od-content-").FullName;
+        string? name = null;
+        try
+        {
+            name = await OpenAsync(WriteAssembly(folder, "OdReload", module => AddType(module, "Before", "Field")));
+            WriteAssembly(folder, "OdReload", module => AddType(module, "After", "Field"));
+            var chosen = await app.InvokeAsync("od.project-browser.invoke-context-menu", "ReadOnlyProject", "OpenDevelop.AssemblyProjects.ReloadAssemblyCommand", name);
+            Assert.True(chosen.GetProperty("started").GetBoolean(), chosen.ToString());
+            var status = default(JsonElement);
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                status = await app.InvokeAsync("od.assembly-project.status");
+                var open = status.GetProperty("assemblies").EnumerateArray().Single(a => a.GetProperty("name").GetString() == name);
+                return Directory.GetFiles(open.GetProperty("folder").GetString()!, "After.cs", SearchOption.AllDirectories).Length == 1;
+            }, TimeSpan.FromSeconds(60)), status.ToString());
+        }
+        finally
+        {
+            if (name != null)
+                await app.InvokeAsync("od.assembly-project.close", name);
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task TwoAssemblies_AreCompared()
     {
         var folder = Directory.CreateTempSubdirectory("od-content-").FullName;
