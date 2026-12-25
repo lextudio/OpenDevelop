@@ -417,13 +417,30 @@ sealed class WpfSurfacePropertyDescriptor : PropertyDescriptor, IItemsCollection
 
 		string IItemsCollectionPropertyName.PropertyName => ProtocolName;
 
+		// WPF's own metadata spreads them over Appearance, Layout and Misc. Visual Studio's designer has them in one category, too.
+		static readonly System.Collections.Generic.HashSet<string> textProperties = new(StringComparer.Ordinal) {
+			"FontFamily", "FontSize", "FontStretch", "FontStyle", "FontWeight", "LineHeight", "LineStackingStrategy",
+			"TextAlignment", "TextDecorations", "TextTrimming", "TextWrapping"
+		};
+
+		static TextPartAttribute? TextPartOf(string name) => name switch {
+			"FontFamily" => new(TextPart.Family),
+			"FontSize" => new(TextPart.Size),
+			"FontWeight" => new(TextPart.Bold, "Bold", "Normal"),
+			"FontStyle" => new(TextPart.Italic, "Italic", "Normal"),
+			"TextDecorations" => new(TextPart.Underline, "Underline", "None"),
+			_ => null
+		};
+
 		static Attribute[] CreateAttributes(DesignerPropertyInfo property)
 		{
 			var attributes = new System.Collections.Generic.List<Attribute> {
-				new CategoryAttribute(string.IsNullOrEmpty(property.Category) ? "Misc" : property.Category),
+				new CategoryAttribute(textProperties.Contains(property.Name) ? "Text" : string.IsNullOrEmpty(property.Category) ? "Misc" : property.Category),
 				new DescriptionAttribute(property.Description ?? ""),
 				new ReadOnlyAttribute(IsProtocolReadOnly(property))
 			};
+			if (TextPartOf(property.Name) is { } textPart)
+				attributes.Add(textPart);
 			// A child cannot safely send its runtime enum Type across the process boundary.
 			// Keep the wire value as text and use the protocol's finite choice list instead.
 			// This is the same PropertyDescriptor pattern used by the GTK designer.

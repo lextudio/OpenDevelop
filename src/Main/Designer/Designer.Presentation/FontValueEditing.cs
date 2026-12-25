@@ -28,59 +28,63 @@ public sealed record FontValue(string Family, double Size, string Unit, FontValu
 		// The style can be several names, so everything after the size belongs to it.
 		var parts = (text ?? "").Split(new[] { ',' }, 3).Select(part => part.Trim()).ToArray();
 		if (parts.Length < 2) return null;
-		var unit = Units.FirstOrDefault(suffix => parts[1].EndsWith(suffix, StringComparison.OrdinalIgnoreCase));
-		var number = unit == null ? parts[1] : parts[1].Substring(0, parts[1].Length - unit.Length);
 		var styles = FontValueStyles.Regular;
 		foreach (var name in parts.Length < 3 ? Array.Empty<string>() : parts[2].Split(','))
 			if (Enum.GetNames(typeof(FontValueStyles)).FirstOrDefault(known => known.Equals(name.Trim(), StringComparison.OrdinalIgnoreCase)) is { } known)
 				styles |= (FontValueStyles)Enum.Parse(typeof(FontValueStyles), known);
 			else
 				return null;
-		return Create(parts[0], number, unit ?? Units[0], styles);
+		return Create(parts[0], parts[1], styles);
 	}
 
-	/// <summary>A font of what was typed; null without a family and a positive size.</summary>
-	public static FontValue? Create(string? family, string? size, string? unit, FontValueStyles styles)
-		=> family?.Trim() is { Length: > 0 } name && !name.Contains(',') && unit != null && Units.Contains(unit)
-			&& float.TryParse(size, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) && number > 0 && !float.IsInfinity(number)
-				? new FontValue(name, double.Parse(number.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture), unit, styles) : null;
+	/// <summary>A font of what was typed; null without a family and a positive size. A size that names no unit
+	/// ("14.5px" does) gets the given one, by default points.</summary>
+	public static FontValue? Create(string? family, string? size, FontValueStyles styles, string? defaultUnit = null)
+	{
+		var text = size?.Trim() ?? "";
+		var unit = Units.FirstOrDefault(suffix => text.EndsWith(suffix, StringComparison.OrdinalIgnoreCase));
+		if (unit != null) text = text.Substring(0, text.Length - unit.Length);
+		return family?.Trim() is { Length: > 0 } name && !name.Contains(',')
+			&& float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) && number > 0 && !float.IsInfinity(number)
+				? new FontValue(name, double.Parse(number.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture), unit ?? defaultUnit ?? Units[0], styles) : null;
+	}
 
-	public string SizeText => Size.ToString(CultureInfo.InvariantCulture);
+	/// <summary>The size with its unit, which points do without: "12", "14.5px".</summary>
+	public string SizeText => Size.ToString(CultureInfo.InvariantCulture) + (Unit == Units[0] ? "" : Unit);
 
-	public override string ToString() => $"{Family}, {SizeText}{(Unit == Units[0] ? "" : Unit)}, {Styles}";
-
-	/// <summary>The size in WPF's device-independent pixels, for a sample.</summary>
-	public double Pixels => Size * Unit switch { "pt" => 96 / 72.0, "in" => 96, "mm" => 96 / 25.4, "doc" => 96 / 300.0, "display" => 96 / 75.0, _ => 1 };
+	public override string ToString() => $"{Family}, {SizeText}, {Styles}";
 }
 
 /// <summary>
-/// A Properties-pad row for a Windows Forms <c>Font</c>: the row's own text editor and a button that unfolds, inside the row, the
-/// installed families, each written in itself, the size and its unit, the four styles, and a sample that follows every choice (after
-/// UnoPropertyGrid's font editors). A pick from a list and a style are committed at once; a typed family or size on Enter and when
-/// the focus leaves the row. A commit replaces the row, so which rows are unfolded is remembered by property name.
+/// A Properties-pad row for a Windows Forms <c>Font</c>: the row's own text editor and a button that puts two lines in its place:
+/// the installed families, each written in itself, then the size (with its unit when that is not points) and the four styles. The
+/// design surface shows the result, so the row has no sample. A pick from a list and a style are committed at once; a typed family
+/// or size on Enter and when the focus leaves the row. A commit replaces the row, so which rows are unfolded is remembered by
+/// property name. Over the pad's whole width it has no button, and the size stands beside the family.
 /// </summary>
 public sealed class FontValueEditor : DockPanel
 {
-	const double MaximumSampleSize = 32;
 	static readonly HashSet<string> unfolded = new(StringComparer.Ordinal);
 	static readonly string[] sizes = { "8", "8.25", "9", "9.75", "10", "11", "12", "14", "16", "18", "20", "24", "28", "36", "48", "72" };
 
 	readonly Func<string?> read;
 	readonly Action<string> commit;
-	readonly Panel panel = new StackPanel { Margin = new Thickness(0, 2, 0, 4) };
+	readonly Panel panel;
+	readonly FrameworkElement? textEditor;
 	bool showing;
 
+	/// <param name="textEditor">The row's own editor; null for the editor over the pad's whole width.</param>
 	/// <param name="read">The committed text; null when several selected objects differ.</param>
 	/// <param name="commit">Writes a changed text.</param>
-	public FontValueEditor(string propertyName, FrameworkElement textEditor, Func<string?> read, Action<string> commit)
+	public FontValueEditor(string propertyName, FrameworkElement? textEditor, Func<string?> read, Action<string> commit)
 	{
-		(this.read, this.commit) = (read, commit);
+		(this.read, this.commit, this.textEditor) = (read, commit, textEditor);
 		LastChildFill = true;
 		Toggle = new ToggleButton {
 			Content = "Aa", MinWidth = 22, Padding = new Thickness(3, 0, 3, 0), VerticalAlignment = VerticalAlignment.Top,
-			ToolTip = "Choose the font", IsChecked = unfolded.Contains(propertyName)
+			ToolTip = "Choose the font", IsChecked = textEditor == null || unfolded.Contains(propertyName)
 		};
-		Family = Combo("Family", editable: true);
+		Family = Combo("Family");
 		Family.MaxDropDownHeight = 360;
 		LongDropDown.Prepare(Family);
 		Family.ItemTemplate = FamilyTemplate();
@@ -91,47 +95,44 @@ public sealed class FontValueEditor : DockPanel
 			Family.ItemsSource = InstalledFamilies();
 			Family.Text = text;
 		};
-		Size = Combo("Size", editable: true);
+		Size = Combo("Size. A number keeps the unit; 12pt, 14.5px or 5mm changes it");
 		Size.ItemsSource = sizes;
-		Unit = Combo("Unit", editable: false);
-		Unit.ItemsSource = FontValue.Units;
 		Styles = new[] {
 			Style("B", FontValueStyles.Bold, text => text.FontWeight = FontWeights.Bold), Style("I", FontValueStyles.Italic, text => text.FontStyle = FontStyles.Italic),
 			Style("U", FontValueStyles.Underline, text => text.TextDecorations = TextDecorations.Underline), Style("S", FontValueStyles.Strikeout, text => text.TextDecorations = TextDecorations.Strikethrough)
 		};
-		var line = new DockPanel { Margin = new Thickness(0, 2, 0, 2) };
-		var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(4, 0, 0, 0) };
+		var buttons = new StackPanel { Orientation = Orientation.Horizontal };
 		foreach (var style in Styles) buttons.Children.Add(style);
-		SetDock(buttons, Dock.Right);
-		SetDock(Unit, Dock.Right);
-		line.Children.Add(buttons);
-		line.Children.Add(Unit);
-		line.Children.Add(Size);
-		var frame = new Border { BorderThickness = new Thickness(1), Padding = new Thickness(4, 2, 4, 2), MinHeight = 28, ClipToBounds = true, Child = Sample };
-		frame.SetResourceReference(Border.BorderBrushProperty, SystemColors.GrayTextBrushKey);
-		panel.Children.Add(Family);
-		panel.Children.Add(line);
-		panel.Children.Add(frame);
+		if (textEditor == null) {
+			panel = new WideTextLayout(Family, Size, buttons);
+		} else {
+			var line = new DockPanel { Margin = new Thickness(0, 1, 0, 0) };
+			buttons.Margin = new Thickness(4, 0, 0, 0);
+			SetDock(buttons, Dock.Right);
+			line.Children.Add(buttons);
+			line.Children.Add(Size);
+			panel = new StackPanel { Children = { Family, line } };
+		}
 		panel.KeyDown += OnPanelKeyDown;
-		panel.IsKeyboardFocusWithinChanged += (_, e) => { if (e.NewValue is false && !Family.IsDropDownOpen && !Size.IsDropDownOpen && !Unit.IsDropDownOpen) Commit(); };
+		panel.IsKeyboardFocusWithinChanged += (_, e) => { if (e.NewValue is false && !Family.IsDropDownOpen && !Size.IsDropDownOpen) Commit(); };
 		Toggle.Click += (_, _) => {
 			if (Toggle.IsChecked == true) unfolded.Add(propertyName); else unfolded.Remove(propertyName);
 			UpdatePanel();
 		};
-		SetDock(panel, Dock.Bottom);
-		SetDock(Toggle, Dock.Right);
-		Children.Add(panel);
-		Children.Add(Toggle);
-		Children.Add(textEditor);
+		if (textEditor == null) {
+			Children.Add(panel);
+		} else {
+			SetDock(Toggle, Dock.Right);
+			Children.Add(Toggle);
+			Children.Add(new Grid { Children = { textEditor, panel } });
+		}
 		UpdatePanel();
 
-		ComboBox Combo(string name, bool editable)
+		ComboBox Combo(string toolTip)
 		{
 			// Completing what is typed would commit a listed name instead of the text the user meant.
-			var combo = new ComboBox { ToolTip = name, IsEditable = editable, IsTextSearchEnabled = false, MinWidth = 48 };
-			combo.SelectionChanged += (_, _) => { if (!combo.IsDropDownOpen) UpdateSample(); };
+			var combo = new ComboBox { ToolTip = toolTip, IsEditable = true, IsTextSearchEnabled = false, MinWidth = 48 };
 			combo.DropDownClosed += (_, _) => { if (combo.SelectedItem is string) Commit(); };
-			if (editable) combo.AddHandler(TextBoxBase.TextChangedEvent, new TextChangedEventHandler((_, _) => UpdateSample()));
 			return combo;
 		}
 
@@ -148,10 +149,8 @@ public sealed class FontValueEditor : DockPanel
 	public ToggleButton Toggle { get; }
 	public ComboBox Family { get; }
 	public ComboBox Size { get; }
-	public ComboBox Unit { get; }
 	/// <summary>Bold, italic, underline, strikeout.</summary>
 	public IReadOnlyList<ToggleButton> Styles { get; }
-	public TextBlock Sample { get; } = new() { Text = "AaBbYyZz 123", VerticalAlignment = VerticalAlignment.Center };
 
 	/// <summary>The families of this machine, which the design host draws with too, without the system's private ones (".SF NS").</summary>
 	public static IReadOnlyList<string> InstalledFamilies()
@@ -169,12 +168,14 @@ public sealed class FontValueEditor : DockPanel
 	}
 
 	FontValue? Typed()
-		=> FontValue.Create(Family.Text, Size.Text, Unit.SelectedItem as string,
-			Styles.Where(button => button.IsChecked == true).Aggregate(FontValueStyles.Regular, (styles, button) => styles | (FontValueStyles)button.Tag));
+		=> FontValue.Create(Family.Text, Size.Text,
+			Styles.Where(button => button.IsChecked == true).Aggregate(FontValueStyles.Regular, (styles, button) => styles | (FontValueStyles)button.Tag), FontValue.Parse(read())?.Unit);
 
 	void UpdatePanel()
 	{
-		panel.Visibility = Toggle.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+		var unfold = Toggle.IsChecked == true;
+		panel.Visibility = unfold ? Visibility.Visible : Visibility.Collapsed;
+		if (textEditor != null) textEditor.Visibility = unfold ? Visibility.Collapsed : Visibility.Visible;
 		Revert();
 	}
 
@@ -185,29 +186,8 @@ public sealed class FontValueEditor : DockPanel
 		showing = true;
 		Family.Text = value?.Family ?? "";
 		Size.Text = value?.SizeText ?? "";
-		Unit.SelectedItem = value?.Unit ?? FontValue.Units[0];
 		foreach (var button in Styles) button.IsChecked = value?.Styles.HasFlag((FontValueStyles)button.Tag) == true;
 		showing = false;
-		UpdateSample();
-		// The folded row shows the font too.
-		if (value == null) return;
-		if (FontSamples.CanWrite((string)Toggle.Content, value.Family, Sample.FontWeight, Sample.FontStyle)) Toggle.FontFamily = new FontFamily(value.Family);
-		(Toggle.FontWeight, Toggle.FontStyle) = (Sample.FontWeight, Sample.FontStyle);
-	}
-
-	void UpdateSample()
-	{
-		if (showing || Typed() is not { } font) return;
-		// A large font is shown at a size the pad has room for.
-		Sample.FontSize = Math.Clamp(font.Pixels, 4, MaximumSampleSize);
-		Sample.FontWeight = font.Styles.HasFlag(FontValueStyles.Bold) ? FontWeights.Bold : FontWeights.Normal;
-		Sample.FontStyle = font.Styles.HasFlag(FontValueStyles.Italic) ? FontStyles.Italic : FontStyles.Normal;
-		if (FontSamples.CanWrite(Sample.Text, font.Family, Sample.FontWeight, Sample.FontStyle)) Sample.FontFamily = new FontFamily(font.Family);
-		else Sample.ClearValue(TextBlock.FontFamilyProperty);
-		var lines = new TextDecorationCollection();
-		if (font.Styles.HasFlag(FontValueStyles.Underline)) lines.Add(TextDecorations.Underline);
-		if (font.Styles.HasFlag(FontValueStyles.Strikeout)) lines.Add(TextDecorations.Strikethrough);
-		Sample.TextDecorations = lines;
 	}
 
 	/// <summary>Writes the chosen font when it is one and differs from the committed value. Otherwise shows that value again, except
@@ -219,7 +199,6 @@ public sealed class FontValueEditor : DockPanel
 		if (Typed() is not { } font) {
 			if (before != null) Revert();
 		} else if (font != before) {
-			UpdateSample();
 			commit(font.ToString());
 		}
 	}
@@ -230,5 +209,26 @@ public sealed class FontValueEditor : DockPanel
 		else if (e.Key == Key.Escape) Revert();
 		else return;
 		e.Handled = true;
+	}
+}
+
+/// <summary>The font of any designer over the pad's whole width: the family and the size, then the styles.</summary>
+public sealed class WideTextLayout : Grid
+{
+	public WideTextLayout(FrameworkElement family, FrameworkElement size, FrameworkElement styles)
+	{
+		ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(3, GridUnitType.Star) });
+		ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(2, GridUnitType.Star), MinWidth = 64 });
+		RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+		RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+		size.Margin = new Thickness(4, 0, 0, 0);
+		SetColumn(size, 1);
+		styles.Margin = new Thickness(0, 3, 0, 0);
+		styles.HorizontalAlignment = HorizontalAlignment.Left;
+		SetRow(styles, 1);
+		SetColumnSpan(styles, 2);
+		Children.Add(family);
+		Children.Add(size);
+		Children.Add(styles);
 	}
 }

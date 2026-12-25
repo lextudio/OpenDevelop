@@ -317,9 +317,9 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 
 		var row = await RowAsync("edit-font", "Font");
 		var font = row.GetProperty("before");
-		Assert.Equal(("Arial", "12", "pt", ""), (font.GetProperty("family").GetString(), font.GetProperty("size").GetString(), font.GetProperty("unit").GetString(), font.GetProperty("styles").GetString()));
-		Assert.Equal("Arial", font.GetProperty("sampleFamily").GetString());
-		Assert.Equal(16, font.GetProperty("sampleSize").GetDouble(), 3);
+		Assert.Equal(("Arial", "12", ""), (font.GetProperty("family").GetString(), font.GetProperty("size").GetString(), font.GetProperty("styles").GetString()));
+		// Two lines of the pad: anything taller pushes the other rows away.
+		Assert.InRange(row.GetProperty("height").GetDouble(), 30, 60);
 		Assert.True(row.GetProperty("families").GetInt32() > 5, row.ToString());
 		// Only the families in view are loaded, of hundreds.
 		Assert.InRange(row.GetProperty("rendered").GetInt32(), 1, 60);
@@ -334,37 +334,35 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 		}
 
 		await RowAsync("edit-font", "Font", "family", "Courier New");
-		await RowAsync("edit-font", "Font", "size", "14.5");
-		await RowAsync("edit-font", "Font", "unit", "px");
+		await RowAsync("edit-font", "Font", "size", "14.5px");
 		await RowAsync("edit-font", "Font", "Bold", "True");
 		await RowAsync("edit-font", "Font", "Underline", "True");
 		var shown = (await RowAsync("edit-font", "Font")).GetProperty("before");
-		Assert.Equal(("Courier New", "14.5", "px", "Bold, Underline"), (shown.GetProperty("family").GetString(), shown.GetProperty("size").GetString(), shown.GetProperty("unit").GetString(), shown.GetProperty("styles").GetString()));
-		Assert.Equal("Bold", shown.GetProperty("sampleWeight").GetString());
+		Assert.Equal(("Courier New", "14.5px", "Bold, Underline"), (shown.GetProperty("family").GetString(), shown.GetProperty("size").GetString(), shown.GetProperty("styles").GetString()));
 
 		// A quick user does not wait for the host between two edits: none of them may be lost.
-		async Task<(string?, string?, string?, string?)> FontAsync()
+		async Task<(string?, string?, string?)> FontAsync()
 		{
 			var now = (await RowAsync("edit-font", "Font")).GetProperty("before");
-			return (now.GetProperty("family").GetString(), now.GetProperty("size").GetString(), now.GetProperty("unit").GetString(), now.GetProperty("styles").GetString());
+			return (now.GetProperty("family").GetString(), now.GetProperty("size").GetString(), now.GetProperty("styles").GetString());
 		}
-		foreach (var (part, value) in new[] { ("size", "20"), ("Bold", "False"), ("unit", "pt"), ("Italic", "True"), ("size", "14.5"), ("unit", "px"), ("Italic", "False") })
+		foreach (var (part, value) in new[] { ("size", "20"), ("Bold", "False"), ("size", "9pt"), ("Italic", "True"), ("size", "14.5px"), ("Italic", "False") })
 			await RowAsync("edit-font", "Font", part, value, "False");
 		await RowAsync("edit-font", "Font", "Bold", "True");
-		Assert.Equal(("Courier New", "14.5", "px", "Bold, Underline"), await FontAsync());
+		Assert.Equal(("Courier New", "14.5px", "Bold, Underline"), await FontAsync());
 
 		// Another control does not get the value on its way, and it is still there on the way back.
 		await RowAsync("edit-font", "Font", "size", "30", "False");
 		await app.InvokeAsync("od.forms-designer.select", "Form1");
-		Assert.NotEqual("30", (await FontAsync()).Item2);
+		Assert.NotEqual("30px", (await FontAsync()).Item2);
 		await app.InvokeAsync("od.forms-designer.select", "ok");
-		Assert.Equal("30", (await FontAsync()).Item2);
+		Assert.Equal("30px", (await FontAsync()).Item2);
 
 		// Undo right after an edit shows what the host has, not what was sent last.
 		await RowAsync("edit-font", "Font", "Strikeout", "True", "False");
-		foreach (var expected in new[] { ("Courier New", "30", "px", "Bold, Underline"), ("Courier New", "14.5", "px", "Bold, Underline") }) {
+		foreach (var expected in new[] { ("Courier New", "30px", "Bold, Underline"), ("Courier New", "14.5px", "Bold, Underline") }) {
 			await app.InvokeAsync("od.forms-designer.undo");
-			(string?, string?, string?, string?) now = default;
+			(string?, string?, string?) now = default;
 			Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
 				await app.InvokeAsync("od.forms-designer.select", "ok");
 				return (now = await FontAsync()) == expected;

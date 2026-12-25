@@ -105,6 +105,7 @@ internal sealed class PropertyPadViewModel : ToolPaneModel, IPropertyPadHost, ID
     void OnPropertyGridLoaded(object sender, RoutedEventArgs e)
     {
         LocalizeToolbarToolTips(propertyGrid);
+        PropertyCategoryPanel.Attach(propertyGrid);
     }
 
     void UpdateFilterWatermark()

@@ -479,6 +479,23 @@ document keeps its ordinary property-container behavior. The pad no longer carri
 content" fallback across view switches: focus is a weak signal, so the container is re-resolved
 from the document instead of being remembered.
 
+### Editors for several properties at once (category editors)
+
+A category of the Properties pad can have one editor over the pad's whole width, in place of the rows it stands for, as the Text
+category of Visual Studio's XAML designers has. The pad knows no framework and no property name. A designer marks its property
+descriptors, and what it leaves unmarked keeps its row:
+
+- `TextPartAttribute` (`Designer.Presentation/TextPart.cs`) says that a property is the family, the size or a style of the font, and
+  which value a style has when it is on and off; or that it is the whole font in one text (`TextPart.Font`, WinForms).
+- A category gets the font editor when it holds a `Font`, or a `Family` and a `Size`. Styles without a mark have no button.
+- Every part writes its own row's value, so undo, refused edits and several selected elements behave as they do in the rows. The
+  marks of several elements are those of the first one (`MultiPropertyDescriptor`).
+
+`PropertyCategoryPanel` is the panel of the rows in one category. It comes in through `ItemsControl.ItemsPanel` of the grid's own
+template (`GroupStyle.Panel` would be the panel that stacks the categories), so the toolkit package needs no change. A search shows
+plain rows, and so does the order of the alphabet, which keeps the grid's own panel. The grid creates only the categories in view: a
+test has to scroll to one (`od.property-pad.text-category` does).
+
 ### Pane targeting: activate-design and switch-to-source
 
 Because the three pads no longer depend on which pane has focus, the per-designer DevFlow actions

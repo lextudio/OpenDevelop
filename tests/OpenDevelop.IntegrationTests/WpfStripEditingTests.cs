@@ -98,6 +98,79 @@ public abstract class WpfCellTestsBase(OpenDevelopAppFixture fixture) : IAsyncLi
         } finally { await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, original); }
     }
 
+    /// <summary>The Text category has one editor over the pad's whole width in place of the rows of the font.</summary>
+    protected async Task ChooseTheFontInTheTextCategory()
+    {
+        var xamlPath = Path.Combine(Path.GetDirectoryName(SampleSolutionPath)!, "MainWindow.xaml");
+        var original = await File.ReadAllTextAsync(xamlPath);
+        try {
+            await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, """
+                <Window x:Class="sample.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                  <StackPanel><TextBlock x:Name="title" Text="Title" FontFamily="Arial" FontSize="20" FontStyle="Italic" /><Button x:Name="save" Content="Save" Background="Red" /></StackPanel>
+                </Window>
+                """);
+            Assert.True((await app.ReopenSolutionAsync(SampleSolutionPath)).GetProperty("success").GetBoolean());
+            await app.InvokeAsync("od.open-file", xamlPath);
+            JsonElement state = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                state = await app.InvokeAsync("od.wpf-designer.status");
+                return state.GetProperty("active").GetBoolean() && state.GetProperty("designerLoaded").GetBoolean();
+            }, TimeSpan.FromSeconds(90)), state.ToString());
+            await app.InvokeAsync("od.show-pad", "ICSharpCode.SharpDevelop.Gui.PropertyPad");
+
+            async Task<JsonElement> TextAsync(string expected, string part = "", string value = "")
+            {
+                if (part.Length > 0) {
+                    state = await app.InvokeAsync("od.property-pad.text-category", part, value);
+                    Assert.True(state.GetProperty("success").GetBoolean(), state.ToString());
+                }
+                Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                    state = await app.InvokeAsync("od.property-pad.text-category");
+                    return state.GetProperty("success").GetBoolean()
+                        && $"{state.GetProperty("family").GetString()}|{state.GetProperty("size").GetString()}|{state.GetProperty("on").GetString()}" == expected;
+                }, TimeSpan.FromSeconds(20)), expected + ": " + state);
+                return state;
+            }
+            static double[] Rows(JsonElement editor) => editor.GetProperty("rowHeights").EnumerateArray().Select(row => row.GetDouble()).ToArray();
+
+            Assert.True((await app.InvokeAsync("od.wpf-designer.select", "title")).GetProperty("success").GetBoolean());
+            var editor = await TextAsync("Arial|20 px|I");
+            Assert.InRange(editor.GetProperty("height").GetDouble(), 40, 75);
+            Assert.True(editor.GetProperty("width").GetDouble() > editor.GetProperty("padWidth").GetDouble() * 0.8, editor.ToString());
+            Assert.Equal(5, Rows(editor).Length);
+            Assert.All(Rows(editor), height => Assert.Equal(0, height));
+
+            await TextAsync("Arial|24 px|I", "size", "18pt");
+            await TextAsync("Arial|24 px|BI", "B", "True");
+            await TextAsync("Arial|24 px|B", "I", "False");
+            await TextAsync("Arial|24 px|BU", "U", "True");
+            var text = "";
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+                await app.InvokeAsync("od.file.save", xamlPath);
+                text = await File.ReadAllTextAsync(xamlPath);
+                return text.Contains("FontSize=\"24\"") && text.Contains("FontWeight=\"Bold\"") && text.Contains("TextDecorations=\"Underline\"") && !text.Contains("FontStyle=\"Italic\"");
+            }, TimeSpan.FromSeconds(30)), text);
+
+            // The rows are there when the user asks for them, and the choice outlasts another selection.
+            Assert.All(Rows(await TextAsync("Arial|24 px|BU", "rows", "True")), height => Assert.True(height > 10));
+            await app.InvokeAsync("od.wpf-designer.select", "save");
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (state = await app.InvokeAsync("od.property-pad.text-category")).GetProperty("success").GetBoolean()
+                && Rows(state).Length == 4 && Rows(state).All(height => height > 10), TimeSpan.FromSeconds(20)), state.ToString());
+            Assert.True((await app.InvokeAsync("od.property-pad.text-category", "rows", "False")).GetProperty("success").GetBoolean());
+
+            // A search shows the rows it finds instead.
+            state = await app.InvokeAsync("od.property-pad.text-category", "search", "FontS");
+            Assert.False(state.GetProperty("success").GetBoolean() && state.GetProperty("shown").GetBoolean(), state.ToString());
+            await app.InvokeAsync("od.property-pad.text-category", "search", "");
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (state = await app.InvokeAsync("od.property-pad.text-category")).GetProperty("success").GetBoolean()
+                && state.GetProperty("shown").GetBoolean() && Rows(state).All(height => height == 0), TimeSpan.FromSeconds(20)), state.ToString());
+            await app.InvokeAsync("od.close-active-view");
+        } finally {
+            await app.InvokeAsync("od.property-pad.text-category", "search", "");
+            await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, original);
+        }
+    }
+
     /// <summary>The designer's menu copies the template that a button has from the theme into the page, and one undo takes it back.</summary>
     protected async Task CopyTheTemplateOfAButtonThroughTheMenu()
     {
@@ -162,6 +235,9 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
 {
 	[Fact]
 	public Task PropertiesPad_ConvertsAValueToAResource() => ConvertAValueToAResourceThroughPropertiesPad();
+
+	[Fact]
+	public Task PropertiesPad_ChoosesTheFontInTheTextCategory() => ChooseTheFontInTheTextCategory();
 
 	[Fact]
 	public Task ContextMenu_CopiesTheTemplateOfAButton() => CopyTheTemplateOfAButtonThroughTheMenu();

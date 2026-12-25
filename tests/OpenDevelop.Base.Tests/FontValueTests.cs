@@ -31,8 +31,10 @@ public sealed class FontValueTests
 	public void RefusesOtherText(string? text) => Assert.Null(FontValue.Parse(text));
 
 	[Theory]
-	[InlineData("Arial, 72", 96)]
-	[InlineData("Arial, 16px", 16)]
-	[InlineData("Arial, 1in", 96)]
-	public void SampleSizeFollowsTheUnit(string text, double pixels) => Assert.Equal(pixels, FontValue.Parse(text)!.Pixels, 6);
+	[InlineData("14.5", "px", "14.5px")]
+	[InlineData("14.5", null, "14.5")]
+	[InlineData("12pt", "px", "12")]
+	[InlineData("5 mm", "px", "5mm")]
+	public void ATypedSizeKeepsOrChangesTheUnit(string typed, string? unit, string shown)
+		=> Assert.Equal(shown, FontValue.Create("Arial", typed, FontValueStyles.Regular, unit)!.SizeText);
 }

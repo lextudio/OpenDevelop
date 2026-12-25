@@ -2686,6 +2686,9 @@ namespace ICSharpCode.FormsDesigner
 					attributes.Add(new TypeConverterAttribute(typeof(RemoteSuggestionConverter)));
 				if (String.Equals(property.EditorKind, "ResourceImage", StringComparison.Ordinal) || owner.CanCreateRemoteResourceImage(property))
 					attributes.Add(new EditorAttribute(typeof(ResourceImagePropertyEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));
+				// A component can have other fonts beside its own, which keep their rows.
+				if (property.Name == "Font" && property.TypeName == "System.Drawing.Font")
+					attributes.Add(new TextPartAttribute(TextPart.Font));
 				// Read-only to generic editing; the "…" editor commits the whole list.
 				if (String.Equals(property.EditorKind, "ItemsCollection", StringComparison.Ordinal))
 					attributes.Add(new EditorAttribute(typeof(FormsItemsCollectionEditor), typeof(Xceed.Wpf.Toolkit.PropertyGrid.Editors.ITypeEditor)));

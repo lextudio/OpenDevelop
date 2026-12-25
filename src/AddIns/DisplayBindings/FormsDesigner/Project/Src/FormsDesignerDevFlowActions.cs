@@ -707,7 +707,7 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 			return outcome is { Accepted: true } ? null : outcome?.Error ?? "The edit was refused";
 		}
 
-		sealed record FontRow(string family, string size, string unit, string styles, string sampleFamily, double sampleSize, string sampleWeight);
+		sealed record FontRow(string family, string size, string styles);
 
 		static TextBlock TextBlockIn(DependencyObject parent)
 		{
@@ -718,7 +718,7 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 			return null;
 		}
 
-		[DevFlowAction("od.forms-designer.properties-pad.edit-font", Description = "Unfold a Font row and set one <part> (family, size, unit, or a style: Bold, Italic, Underline, Strikeout) to <value> (a style: True/False) as the user does; without a part only reports the row and the families it lists, after scrolling the list to the family <value> when given. With <wait> False it returns when the edit is sent, not when the host has answered, as a quick user goes on")]
+		[DevFlowAction("od.forms-designer.properties-pad.edit-font", Description = "Unfold a Font row and set one <part> (family, size with its unit, or a style: Bold, Italic, Underline, Strikeout) to <value> (a style: True/False) as the user does; without a part only reports the row and the families it lists, after scrolling the list to the family <value> when given. With <wait> False it returns when the edit is sent, not when the host has answered, as a quick user goes on")]
 		public static System.Threading.Tasks.Task<string> EditFontThroughPropertiesPad(string propertyName, string part = "", string value = "", string wait = "True")
 			=> WithRowEditorAsync<FontValueEditor>(propertyName, async (editor, viewContent) => {
 				var wasUnfolded = Unfold(editor.Toggle);
@@ -751,7 +751,6 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 						break;
 					case "family": editor.Family.Text = value; editor.Commit(); break;
 					case "size": editor.Size.Text = value; editor.Commit(); break;
-					case "unit": editor.Unit.SelectedItem = value; editor.Commit(); break;
 					default:
 						var button = editor.Styles.FirstOrDefault(candidate => candidate.Tag.ToString() == part);
 						if (button == null) return Failure("No such font part: " + part);
@@ -762,9 +761,8 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 				if (part.Length > 0 && wait == "True") error = await EditErrorAsync(viewContent, sequence);
 				return JsonSerializer.Serialize(new { success = error == null, error, wasUnfolded, before, after = Describe(), families, rendered, firstFamily, firstTypeface, scrolledTypeface, height = editor.ActualHeight });
 
-				FontRow Describe() => new(editor.Family.Text, editor.Size.Text, editor.Unit.SelectedItem as string,
-					string.Join(", ", editor.Styles.Where(style => style.IsChecked == true).Select(style => style.Tag)),
-					editor.Sample.FontFamily.Source, editor.Sample.FontSize, editor.Sample.FontWeight.ToString());
+				FontRow Describe() => new(editor.Family.Text, editor.Size.Text,
+					string.Join(", ", editor.Styles.Where(style => style.IsChecked == true).Select(style => style.Tag)));
 			});
 
 		[DevFlowAction("od.forms-designer.properties-pad.reset", Description = "Reset a serializable WinForms property through the live shared Properties pad descriptor")]

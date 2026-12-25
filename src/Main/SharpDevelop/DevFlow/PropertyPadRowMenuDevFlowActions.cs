@@ -5,8 +5,10 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 
+using ICSharpCode.SharpDevelop.Designer.Presentation;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Workbench;
 using LeXtudio.DevFlow.Agent.Core;
@@ -32,6 +34,39 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				return JsonSerializer.Serialize(new { success = false, error = "Not in the menu: " + choice, entries = texts });
 			chosen.RaiseEvent(new System.Windows.RoutedEventArgs(MenuItem.ClickEvent));
 			return JsonSerializer.Serialize(new { success = true, entries = texts });
+		}
+
+		[DevFlowAction("od.property-pad.text-category", Description = "Report the font editor of the Text category and, when <part> is given, set size, B, I or U (True/False), rows (True/False: show each property) or search (the text of the pad's search box) as the user does")]
+		public static async Task<string> TextCategory(string part = "", string value = "")
+		{
+			var grid = OpenDevelopMefHost.ExportProvider.GetExportedValue<PropertyPadViewModel>().Grid;
+			grid.UpdateLayout();
+			if (part == "search") {
+				grid.Filter = value;
+				grid.UpdateLayout();
+			}
+			var editor = await ScrollToAsync<TextCategoryEditor>(grid);
+			if (editor == null)
+				return JsonSerializer.Serialize(new { success = false, error = "The Properties pad shows no font editor", filter = grid.Filter,
+					marked = grid.Properties?.OfType<PropertyItem>().Where(item => item.PropertyDescriptor?.Attributes.OfType<TextPartAttribute>().Any() == true).Select(item => item.PropertyName).ToArray(),
+					panels = All<PropertyCategoryPanel>(grid).Select(panel => panel.Children.OfType<PropertyItem>().FirstOrDefault()?.Category).ToArray(),
+					groups = All<GroupItem>(grid).Select(group => (group.Content as System.Windows.Data.CollectionViewGroup)?.Name?.ToString()).ToArray() });
+			if (part == "size") {
+				editor.SizeBox.Text = value;
+				editor.SizeBox.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(editor), 0, Key.Enter) { RoutedEvent = UIElement.KeyDownEvent });
+			} else if (part.Length > 0 && part != "search") {
+				var button = part == "rows" ? editor.RowsButton : editor.StyleButtons.FirstOrDefault(candidate => (candidate.Content as TextBlock)?.Text == part);
+				if (button == null)
+					return JsonSerializer.Serialize(new { success = false, error = "No such part: " + part });
+				button.IsChecked = value == "True";
+				button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+			}
+			await Task.Delay(100);
+			editor = await ScrollToAsync<TextCategoryEditor>(grid) ?? editor;
+			return JsonSerializer.Serialize(new { success = true, family = (editor.FamilyEditor as ComboBox)?.Text, size = editor.SizeBox.Text,
+				on = string.Concat(editor.StyleButtons.Where(button => button.IsChecked == true).Select(button => ((TextBlock)button.Content).Text)),
+				shown = editor.IsVisible, height = editor.ActualHeight, width = editor.ActualWidth, padWidth = grid.ActualWidth,
+				rowHeights = editor.Items.Select(item => item.IsVisible ? item.ActualHeight : 0).ToArray() });
 		}
 
 		[DevFlowAction("od.property-pad.menu-at-name", Description = "Whether a right click on the name of a Properties pad row finds the row's property")]
