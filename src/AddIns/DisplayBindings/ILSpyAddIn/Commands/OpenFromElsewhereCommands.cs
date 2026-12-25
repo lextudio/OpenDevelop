@@ -27,6 +27,8 @@ namespace ICSharpCode.ILSpyAddIn.Commands
 					// The program of a process can be native, as PowerShell's is; the IDE would open it as any other file.
 					if (IlSpyMainMenus.Shown || await Task.Run(() => OpenAssemblies.IsAssembly(path), cancellationToken))
 						await OpenAssemblyCommand.OpenAsync(path);
+					else if (await Task.Run(() => SingleFileApp.IsBundle(path), cancellationToken))
+						await OpenAssemblies.OpenModuleAsync(path, remember: true);
 					else
 						await Extensibility.Shell().ShowPromptAsync(StringParser.Parse("${res:AssemblyProjects.NoAssemblies}", new StringTagPair("Path", path)), PromptOptions.ErrorConfirm, cancellationToken);
 				}
