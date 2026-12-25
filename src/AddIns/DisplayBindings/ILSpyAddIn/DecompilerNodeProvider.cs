@@ -27,8 +27,16 @@ namespace ICSharpCode.ILSpyAddIn
 	/// Shows ILSpy's own nodes of an assembly (metadata, references, resources, namespaces with their types and members) below it in
 	/// the Projects pad. Opening a node selects it in ILSpy's tree, and <see cref="IlSpyWorkspaceHost"/> shows what is selected there.
 	/// </summary>
-	public sealed class DecompilerNodeProvider : IReadOnlyNodeProvider
+	public sealed class DecompilerNodeProvider : IReadOnlyNodeProvider, ISourceMemberIcons
 	{
+		/// <summary>The same icon as for the member in an assembly: the kinds have the names of ILSpy's icons.</summary>
+		public ImageSource GetIcon(SourceMember member)
+		{
+			var access = Enum.Parse<AccessOverlayIcon>(member.Access.ToString());
+			return Enum.TryParse<TypeIcon>(member.Kind.ToString(), out var type) ? Images.GetIcon(type, access, member.IsStatic)
+				: Images.GetIcon(Enum.Parse<MemberIcon>(member.Kind.ToString()), access, member.IsStatic, member.IsExtension);
+		}
+
 		public async Task<IReadOnlyList<IReadOnlyNode>> GetNodesAsync(ReadOnlyProject project, CancellationToken cancellationToken)
 		{
 			if (project.DecompiledFrom?.AssemblyFile is not { } file || !File.Exists(file))

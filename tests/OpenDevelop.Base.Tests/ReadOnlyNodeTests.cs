@@ -142,6 +142,114 @@ public sealed class ReadOnlyNodeTests
 		}
 	}
 
+	[Fact]
+	public void TypesOfASourceFile_StandBelowItsNestedFiles_AndFollowEveryEdit()
+	{
+		var customer = new Node("Customer", new Node("id : int"));
+		var types = new Types(customer, new Node("Kind"));
+		var project = Project(types);
+		var file = project.Children[0];
+		Assert.Equal(new[] { ProjectBrowserNodeKind.File, ProjectBrowserNodeKind.SourceMember }, file.Children.Select(node => node.Kind));
+		file.UpdateIfExpanded();
+		Assert.Equal(0, types.Asked);
+
+		file.IsExpanded = true;
+		Assert.Equal(new[] { "Form1.Designer.cs", "Customer", "Kind" }, file.Children.Select(node => node.Name));
+		var shown = file.Children[1];
+		Assert.Equal((ProjectBrowserNodeKind.SourceMember, "/x/Form1.cs", "/x/A.csproj", false), (shown.Kind, shown.FullPath, shown.ProjectPathHint, shown.IsReadOnly));
+		shown.IsExpanded = true;
+		Assert.Equal("id : int", Assert.Single(shown.Children).Name);
+
+		types.Nodes = new[] { new Node("New"), new Node("Customer", new Node("id : int"), new Node("Save() : void")) };
+		file.UpdateIfExpanded();
+		Assert.Equal(new[] { "Form1.Designer.cs", "New", "Customer" }, file.Children.Select(node => node.Name));
+		Assert.Same(shown, file.Children[2]);
+		Assert.Equal(new[] { "id : int", "Save() : void" }, shown.Children.Select(node => node.Name));
+
+		// Without types it has no arrow for them, and gets them back.
+		types.Nodes = Array.Empty<Node>();
+		file.UpdateIfExpanded();
+		Assert.Equal("Form1.Designer.cs", Assert.Single(file.Children).Name);
+		types.Nodes = new[] { customer };
+		file.UpdateIfExpanded();
+		Assert.Equal(2, file.Children.Count);
+
+		// Collapsed, it costs nothing until it is expanded again.
+		file.IsExpanded = false;
+		int asked = types.Asked;
+		types.Nodes = new[] { new Node("Last") };
+		file.UpdateIfExpanded();
+		Assert.Equal(asked, types.Asked);
+		file.IsExpanded = true;
+		Assert.Equal(new[] { "Form1.Designer.cs", "Last" }, file.Children.Select(node => node.Name));
+	}
+
+	[Fact]
+	public void TypesOfASourceFile_StayWhenTheTreeIsBuiltAgain()
+	{
+		var types = new Types(new Node("Form1", new Node("Load()")));
+		var project = Project(types);
+		var file = project.Children[0];
+		project.MergeFrom(Project(types));
+		Assert.Equal(new[] { ProjectBrowserNodeKind.File, ProjectBrowserNodeKind.SourceMember }, file.Children.Select(node => node.Kind));
+		Assert.Equal(0, types.Asked);
+
+		file.IsExpanded = true;
+		var type = file.Children[1];
+		type.IsExpanded = true;
+		var updated = Project(types);
+		updated.Children[0].Children.Insert(0, new ProjectBrowserNodeModel("Form1.cs.md", "/x/Form1.cs.md", false, ProjectBrowserNodeKind.File));
+		project.MergeFrom(updated);
+		Assert.Same(file, project.Children[0]);
+		Assert.Equal(new[] { "Form1.cs.md", "Form1.Designer.cs", "Form1" }, file.Children.Select(node => node.Name));
+		Assert.Same(type, file.Children[2]);
+		Assert.Equal("Load()", Assert.Single(type.Children).Name);
+
+		updated = Project(types);
+		updated.Children[0].Children.RemoveAt(0);
+		project.MergeFrom(updated);
+		Assert.Same(type, Assert.Single(file.Children));
+	}
+
+	[Fact]
+	public void ExpandAll_ReadsNoFileThatHasOnlyTypes()
+	{
+		var types = new Types(new Node("A"));
+		var project = Project(types);
+		project.Children[0].Children.RemoveAt(0);
+		project.SetExpandedRecursive(true);
+		Assert.True(project.IsExpanded);
+		Assert.False(project.Children[0].IsExpanded);
+		Assert.Equal(0, types.Asked);
+
+		// The nested file is to be seen.
+		project = Project(types);
+		project.SetExpandedRecursive(true);
+		Assert.Equal(new[] { "Form1.Designer.cs", "A" }, project.Children[0].Children.Select(node => node.Name));
+	}
+
+	static ProjectBrowserNodeModel Project(Types types)
+	{
+		var project = new ProjectBrowserNodeModel("A", "/x/A.csproj", false, ProjectBrowserNodeKind.Project);
+		var file = new ProjectBrowserNodeModel("Form1.cs", "/x/Form1.cs", false, ProjectBrowserNodeKind.File, projectPathHint: "/x/A.csproj");
+		file.Children.Add(new ProjectBrowserNodeModel("Form1.Designer.cs", "/x/Form1.Designer.cs", false, ProjectBrowserNodeKind.File));
+		ReadOnlyNodeLoader.ShowMembers(file, types.GetAsync);
+		project.Children.Add(file);
+		return project;
+	}
+
+	sealed class Types(params Node[] nodes)
+	{
+		public Node[] Nodes { get; set; } = nodes;
+		public int Asked { get; private set; }
+
+		public Task<IReadOnlyList<IReadOnlyNode>> GetAsync()
+		{
+			Asked++;
+			return Task.FromResult<IReadOnlyList<IReadOnlyNode>>(Nodes);
+		}
+	}
+
 	static ProjectBrowserNodeModel Tree(ReadOnlyProject project, params IReadOnlyNodeProvider[] providers)
 	{
 		var root = new ProjectBrowserNodeModel(project.Name, project.Folder, true, ProjectBrowserNodeKind.ReadOnlyProject) {

@@ -1417,8 +1417,8 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             yield return "remove-from-solution";
         if (nodes.All(node => node.Kind is ProjectBrowserNodeKind.Reference or ProjectBrowserNodeKind.ProjectReference or ProjectBrowserNodeKind.PackageReference))
             yield return "remove-reference";
-        // An add-in's node has the folder of its assembly as its path.
-        if (nodes.All(node => node.Kind != ProjectBrowserNodeKind.ReadOnlyNode && Path.IsPathFullyQualified(node.FullPath ?? string.Empty)))
+        // An add-in's node has the folder of its assembly as its path, a member that of its file.
+        if (nodes.All(node => node.Kind is not (ProjectBrowserNodeKind.ReadOnlyNode or ProjectBrowserNodeKind.SourceMember) && Path.IsPathFullyQualified(node.FullPath ?? string.Empty)))
             yield return "copy-path";
         if (nodes.Count == 2 && nodes.All(node => node.Kind == ProjectBrowserNodeKind.ReadOnlyProject))
             yield return "compare";

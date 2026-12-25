@@ -64,6 +64,7 @@ internal static partial class ProjectBrowserTreeBuilder
         ProjectBrowserNodeKind.ReferencesFolder => -2,
         ProjectBrowserNodeKind.PackagesFolder => -2,
         ProjectBrowserNodeKind.Folder or ProjectBrowserNodeKind.GhostFolder or ProjectBrowserNodeKind.WorkspaceFolder or ProjectBrowserNodeKind.ReadOnlyFolder => -1,
+        ProjectBrowserNodeKind.SourceMember => 1, // below the files nested in the same file
         _ => 0,
     };
 }

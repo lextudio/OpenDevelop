@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Windows.Media;
 using ICSharpCode.ILSpy;
+using ICSharpCode.SharpDevelop.Project;
 using Xunit;
 
 namespace OpenDevelop.Base.Tests;
@@ -25,6 +26,18 @@ public sealed class DecompilerIconTests
 		Assert.All(overlays, overlay => Assert.Equal((16.0, 16.0), (Math.Round(overlay.Width, 2), Math.Round(overlay.Height, 2))));
 
 		Assert.Equal(3, Parts(Images.GetIcon(TypeIcon.Class, AccessOverlayIcon.Internal, true)).Count);
+	}
+
+	[UIFact]
+	public void MembersOfSourceFiles_HaveTheSameIcons()
+	{
+		var icons = new ICSharpCode.ILSpyAddIn.DecompilerNodeProvider();
+		ImageSource Icon(SourceMemberKind kind, SourceMemberAccess access, bool isStatic = false) => icons.GetIcon(new SourceMember("A", kind, access, isStatic, false, 1, 1, []));
+		foreach (var kind in Enum.GetValues<SourceMemberKind>())
+			foreach (var access in Enum.GetValues<SourceMemberAccess>())
+				Assert.NotNull(Icon(kind, access));
+		Assert.Same(Images.GetIcon(TypeIcon.Class, AccessOverlayIcon.Internal, true), Icon(SourceMemberKind.Class, SourceMemberAccess.Internal, true));
+		Assert.Same(Images.GetIcon(MemberIcon.Method, AccessOverlayIcon.Private, false, false), Icon(SourceMemberKind.Method, SourceMemberAccess.Private));
 	}
 
 	[UIFact]

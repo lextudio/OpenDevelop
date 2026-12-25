@@ -35,5 +35,7 @@ internal enum ProjectBrowserNodeKind
     /// <summary>The folder that holds all folders and files of a read-only project; its path is the project's.</summary>
     ReadOnlySource,
     /// <summary>What an add-in shows below a read-only project (<see cref="ICSharpCode.SharpDevelop.Project.IReadOnlyNode"/>).</summary>
-    ReadOnlyNode
+    ReadOnlyNode,
+    /// <summary>A type or member below a C# file of a project. FullPath is the file's.</summary>
+    SourceMember
 }

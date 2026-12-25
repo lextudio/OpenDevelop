@@ -93,6 +93,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         ReadOnlyProjects.Changed += ReadOnlyProjectsChanged;
         ReadOnlyProjects.NodesChanged += ReadOnlyNodesChanged;
         workbenchChangedSubscription = MessageBus<WorkbenchContextChangedEventArgs>.Subscribe(WorkbenchContextChanged);
+        SD.ParserService.ParseInformationUpdated += ParseInformationUpdated;
         SD.ProjectService.ProjectItemAdded += ProjectServiceChanged;
         SD.ProjectService.LoadingSolutionChanged += ProjectServiceLoadingSolutionChanged;
         SD.ProjectService.ProjectItemRemoved += ProjectServiceChanged;
@@ -400,6 +401,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         FolderWorkspace.Changed -= ProjectServiceChanged;
         ReadOnlyProjects.Changed -= ReadOnlyProjectsChanged;
         ReadOnlyProjects.NodesChanged -= ReadOnlyNodesChanged;
+        SD.ParserService.ParseInformationUpdated -= ParseInformationUpdated;
         workbenchChangedSubscription.Dispose();
         SD.ProjectService.ProjectItemAdded -= ProjectServiceChanged;
         SD.ProjectService.ProjectItemRemoved -= ProjectServiceChanged;
@@ -761,6 +763,26 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
             foreach (var node in RootNodes.Where(node => node.Project != null && node.LoadChildrenAsync == null))
                 ReadOnlyNodeLoader.LoadAsync(node, node.Project).FireAndForget();
         });
+
+    // A source file was edited. One whose types nobody has seen costs a look into a set: every file of a solution comes here when it is opened.
+    private void ParseInformationUpdated(object sender, Parser.ParseInformationEventArgs e)
+    {
+        string file = e.FileName;
+        if (!SourceMemberNodes.WasRead(file))
+            return;
+        Update(RootNodes);
+
+        void Update(IEnumerable<ProjectBrowserNodeModel> nodes)
+        {
+            foreach (var node in nodes) {
+                if (node.Source != null)
+                    continue;
+                if (string.Equals(node.FullPath, file, StringComparison.OrdinalIgnoreCase))
+                    node.UpdateIfExpanded();
+                Update(node.Children);
+            }
+        }
+    }
 
     private void UpdateView(bool folderView)
     {

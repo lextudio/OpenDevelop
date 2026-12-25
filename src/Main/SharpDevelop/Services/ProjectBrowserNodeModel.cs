@@ -123,8 +123,18 @@ internal sealed partial class ProjectBrowserNodeModel : INotifyPropertyChanged
         }
     }
 
-    /// <summary>Set for a node an add-in shows below a read-only project.</summary>
-    public IReadOnlyNode? Source { get; set; }
+    private IReadOnlyNode? source;
+
+    /// <summary>Set for a node an add-in shows below a read-only project, and for a type or member of a source file.</summary>
+    public IReadOnlyNode? Source {
+        get => source;
+        set {
+            if (source == value)
+                return;
+            source = value;
+            NotifyPropertyChanged("Icon");
+        }
+    }
 
     /// <summary>The project that a <see cref="ProjectBrowserNodeKind.ReadOnlyProject"/> node shows.</summary>
     public ReadOnlyProject? Project { get; set; }
@@ -132,13 +142,14 @@ internal sealed partial class ProjectBrowserNodeModel : INotifyPropertyChanged
     /// <summary>Done when the last update of the add-ins' nodes below this one is; <see cref="ReadOnlyNodeLoader"/> sets it.</summary>
     public Task Updating { get; set; } = Task.CompletedTask;
 
-    /// <summary>Adds the children that are not known yet; runs once, when the node is expanded.</summary>
+    /// <summary>Adds the children that are not known yet, when the node is expanded; runs once unless it sets itself again.</summary>
     public Func<ProjectBrowserNodeModel, Task>? LoadChildrenAsync { get; set; }
 
-    /// <summary>Sets <see cref="IsExpanded"/> on this node and all of its descendants. Nodes of add-ins are not expanded: there may be no end of them.</summary>
+    /// <summary>Sets <see cref="IsExpanded"/> on this node and all of its descendants. Nodes of add-ins are not expanded: there may be no end of them. Nor are files that have only their types below them.</summary>
     public void SetExpandedRecursive(bool expanded)
     {
-        if (expanded && Kind == ProjectBrowserNodeKind.ReadOnlyNode)
+        if (expanded && (Kind is ProjectBrowserNodeKind.ReadOnlyNode or ProjectBrowserNodeKind.SourceMember
+            || Children.Count > 0 && Children[0].Kind == ProjectBrowserNodeKind.SourceMember))
             return;
         IsExpanded = expanded;
         foreach (var child in Children)
@@ -169,24 +180,33 @@ internal sealed partial class ProjectBrowserNodeModel : INotifyPropertyChanged
         ProjectPathHint = updated.ProjectPathHint;
         IncludeHint = updated.IncludeHint;
         Project = updated.Project;
-        // The nodes of add-ins stand first and are in no newly built tree.
-        Merge(Children, updated.Children, Children.TakeWhile(node => node.Kind == ProjectBrowserNodeKind.ReadOnlyNode).Count());
+        // The nodes of add-ins stand first and are in no newly built tree. The types of a file stand last and are read from the file.
+        Merge(Children, updated.Children.Where(node => node.Kind != ProjectBrowserNodeKind.SourceMember).ToArray(),
+            Children.TakeWhile(node => node.Kind == ProjectBrowserNodeKind.ReadOnlyNode).Count(), Children.Count(node => node.Kind == ProjectBrowserNodeKind.SourceMember));
+        UpdateIfExpanded();
     }
 
-    /// <summary>Makes <paramref name="nodes"/> from <paramref name="first"/> on show what <paramref name="updated"/> shows, see <see cref="MergeFrom"/>.</summary>
-    public static void Merge(ObservableCollection<ProjectBrowserNodeModel> nodes, IReadOnlyList<ProjectBrowserNodeModel> updated, int first = 0)
+    /// <summary>Reads the types of an expanded source file again; does nothing for other nodes.</summary>
+    public void UpdateIfExpanded()
+    {
+        if (IsExpanded && LoadChildrenAsync is { } load)
+            load(this).FireAndForget();
+    }
+
+    /// <summary>Makes <paramref name="nodes"/>, without the first <paramref name="first"/> and the last <paramref name="last"/>, show what <paramref name="updated"/> shows, see <see cref="MergeFrom"/>.</summary>
+    public static void Merge(ObservableCollection<ProjectBrowserNodeModel> nodes, IReadOnlyList<ProjectBrowserNodeModel> updated, int first = 0, int last = 0)
     {
         static (ProjectBrowserNodeKind, string, string) Key(ProjectBrowserNodeModel node) => (node.Kind, node.Name, node.FullPath);
         var keys = updated.Select(Key).ToHashSet();
-        for (int i = nodes.Count - 1; i >= first; i--)
+        for (int i = nodes.Count - last - 1; i >= first; i--)
             if (!keys.Contains(Key(nodes[i])))
                 nodes.RemoveAt(i);
         for (int i = first; i < first + updated.Count; i++) {
             var child = updated[i - first];
             int existing = i;
-            while (existing < nodes.Count && !nodes[existing].IsSameNode(child))
+            while (existing < nodes.Count - last && !nodes[existing].IsSameNode(child))
                 existing++;
-            if (existing == nodes.Count) {
+            if (existing == nodes.Count - last) {
                 nodes.Insert(i, child);
             } else {
                 if (existing != i)
@@ -194,8 +214,8 @@ internal sealed partial class ProjectBrowserNodeModel : INotifyPropertyChanged
                 nodes[i].MergeFrom(child);
             }
         }
-        while (nodes.Count > first + updated.Count)
-            nodes.RemoveAt(nodes.Count - 1);
+        while (nodes.Count > first + updated.Count + last)
+            nodes.RemoveAt(nodes.Count - last - 1);
     }
 
     /// <summary>
