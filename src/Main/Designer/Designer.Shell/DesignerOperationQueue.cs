@@ -32,10 +32,10 @@ public sealed class DesignerOperationQueue
 			if (!previous.IsCompleted) await previous;
 			return await operation();
 		} finally {
-			Pending--;
+			var last = --Pending == 0; // Asked before the next operation can go on: without a view's own thread it may end first.
 			if (isEdit) PendingEdits--;
 			ended.SetResult();
-			if (Pending == 0) BecameIdle?.Invoke(this, EventArgs.Empty);
+			if (last) BecameIdle?.Invoke(this, EventArgs.Empty);
 		}
 	}
 
