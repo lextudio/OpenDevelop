@@ -487,9 +487,44 @@ namespace ICSharpCode.ILSpyAddIn
 		// bespoke-pane path for now - see the technote for why (whole-module native support is a
 		// trivial follow-up via DecompiledTypeReference.IsWholeModule; multi-select and reference
 		// hyperlink navigation are the genuinely hard remaining pieces).
-		private static Task OnSelectionChangedAsync()
+		private static async Task OnSelectionChangedAsync()
 		{
+			showingInProject?.Cancel();
 			var nodes = assemblyTreeModel.SelectedNodes.ToArray();
+			if (nodes.Length == 1 && await ShowInProjectAsync(nodes[0]))
+				return;
+			await ShowDocumentAsync(nodes);
+		}
+
+		static System.Threading.CancellationTokenSource showingInProject;
+
+		/// <summary>
+		/// Shows a type or member, such as a result of the search or the analyzers, in its file of the Projects pad. False when it has none there: IL and
+		/// the other languages, an assembly in a package, what the compiler generated.
+		/// </summary>
+		static async Task<bool> ShowInProjectAsync(ICSharpCode.ILSpy.TreeNodes.ILSpyTreeNode node)
+		{
+			if (IlSpyMainMenus.Shown || App.ExportProvider.GetExportedValue<LanguageService>().Language is not CSharpLanguage
+				|| node is not ICSharpCode.ILSpy.TreeNodes.IMemberTreeNode { Member: { MetadataToken.IsNil: false } entity }
+				|| node.AncestorsAndSelf().OfType<ICSharpCode.ILSpy.TreeNodes.AssemblyTreeNode>().FirstOrDefault()?.LoadedAssembly is not { } assembly || !HasOwnFile(assembly))
+				return false;
+			var showing = showingInProject = new System.Threading.CancellationTokenSource();
+			string file = assembly.FileName;
+			int token = System.Reflection.Metadata.Ecma335.MetadataTokens.GetToken(entity.MetadataToken);
+			try {
+				return await Task.Run(() => OpenDevelop.AssemblyProjects.OpenAssemblies.IsAssembly(file))
+					&& await OpenDevelop.AssemblyProjects.OpenAssemblies.NavigateToAsync(file, token, cancellationToken: showing.Token)
+					|| showing.IsCancellationRequested; // something else was selected meanwhile
+			} catch (OperationCanceledException) {
+				return true;
+			} catch (Exception ex) {
+				LoggingService.Warn("Could not show " + entity.FullName + " in the project of " + file, ex);
+				return showing.IsCancellationRequested;
+			}
+		}
+
+		private static Task ShowDocumentAsync(ICSharpCode.ILSpy.TreeNodes.ILSpyTreeNode[] nodes)
+		{
 			if (nodes.Length == 1 && nodes[0] is ICSharpCode.ILSpy.TreeNodes.TypeTreeNode typeNode && HasOwnFile(typeNode.ParentAssemblyNode.LoadedAssembly)) {
 				var topLevelName = typeNode.TypeDefinition.FullTypeName.TopLevelTypeName.ReflectionName;
 				var assemblyFile = FileName.Create(typeNode.ParentAssemblyNode.LoadedAssembly.FileName);

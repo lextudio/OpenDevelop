@@ -147,7 +147,8 @@ namespace ICSharpCode.ILSpy.TreeNodes
 					node.EnsureLazyChildren();
 					foreach (var item in node.Children.OfType<ResourceListTreeNode>())
 					{
-						var founded = item.Children.OfType<ResourceTreeNode>().Where(x => x.Resource == resource).FirstOrDefault();
+						item.EnsureLazyChildren(); // the user may never have expanded it
+						var founded = item.Children.OfType<ResourceTreeNode>().Where(x => resource.Equals(x.Resource)).FirstOrDefault(); // a module makes new objects each time it is asked for its resources
 						if (founded != null)
 							return founded;
 

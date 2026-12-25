@@ -30,6 +30,16 @@ namespace ICSharpCode.ILSpyAddIn
 			return JsonSerializer.Serialize(new { opened = true, path });
 		}
 
+		[DevFlowAction("od.ilspy.close-assembly", Description = "Take an assembly or package (by its file) out of ILSpy's list, as closing it does: for a test that opened one of its own")]
+		public static string CloseAssembly(string path)
+		{
+			var list = IlSpyWorkspaceHost.AssemblyTreeModel.AssemblyList;
+			var assembly = list.GetAssemblies().FirstOrDefault(a => string.Equals(a.FileName, path, StringComparison.Ordinal));
+			if (assembly != null)
+				list.Unload(assembly);
+			return JsonSerializer.Serialize(new { closed = assembly != null });
+		}
+
 		[DevFlowAction("od.ilspy.show-pane", Description = "Activate a hosted ILSpy pane by title, re-registering it with the dock so AvalonDock deterministically materializes its anchorable content (needed before inspecting panes via od.ui.tree, since runtime-added panes can fail to materialize depending on dock state)")]
 		public static string ShowPane(string title)
 		{
@@ -254,7 +264,9 @@ namespace ICSharpCode.ILSpyAddIn
 					return JsonSerializer.Serialize(new { success = false, error = "The Analyze pad is empty; run od.ilspy.analyze-selected first." });
 				root.EnsureLazyChildren();
 				string localized = ICSharpCode.ILSpy.Analyzers.AnalyzerSearchTreeNode.LocalizedHeader(groupHeader);
-				var group = root.Children.FirstOrDefault(g => g.Text?.ToString() == localized);
+				// With its count behind the name when it was expanded before.
+				var group = root.Children.FirstOrDefault(g => g.Text?.ToString() == localized)
+					?? root.Children.FirstOrDefault(g => g.Text?.ToString()?.StartsWith(localized, StringComparison.Ordinal) == true);
 				if (group == null)
 					return JsonSerializer.Serialize(new { success = false, error = $"No group '{localized}' under '{root.Text}'.", groups = root.Children.Select(g => g.Text?.ToString()).ToArray() });
 				group.IsExpanded = true;

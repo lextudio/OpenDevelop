@@ -120,6 +120,58 @@ public sealed class DecompilerContentTests(OpenDevelopAppFixture app)
         }
     }
 
+    [Fact]
+    public async Task ResultsOfTheSearch_OpenInTheProject_AndResourcesInADocument()
+    {
+        var folder = Directory.CreateTempSubdirectory("od-content-").FullName;
+        string? name = null;
+        try
+        {
+            var assembly = WriteAssembly(folder, "OdSearched", module => AddType(module, "Wanted", "Before", "Reached"), ("Found.txt", "The text of the resource"u8.ToArray()));
+            name = await OpenAsync(assembly);
+
+            for (int time = 0; time < 2; time++) // again when the node is selected already and its document is behind another one
+            {
+                await ActivateAsync("Reached");
+                JsonElement view = default;
+                Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                {
+                    view = await app.InvokeAsync("od.active-view");
+                    return view.TryGetProperty("fileName", out var file) && file.GetString() is { } path && Path.GetFileName(path) == "Wanted.cs" && !path.StartsWith("ilspy:", StringComparison.Ordinal)
+                        && view.GetProperty("caretLineText").GetString()!.Contains("Reached");
+                }, TimeSpan.FromSeconds(30)), "Wanted.cs is not shown: " + view);
+
+                await ActivateAsync("r:Found.txt");
+                var status = "";
+                Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                {
+                    status = (await app.InvokeAsync("od.ilspy.status")).GetProperty("selectedNodeDetails").ToString();
+                    var shown = (await app.InvokeAsync("od.active-view")).ToString();
+                    return status.Contains("Found.txt") && !shown.Contains("Wanted.cs");
+                }, TimeSpan.FromSeconds(30)), "The resource is not selected and shown: " + status);
+            }
+        }
+        finally
+        {
+            await app.InvokeAsync("od.ilspy.search", ""); // the term would stay for the next test
+            if (name != null)
+                await app.InvokeAsync("od.assembly-project.close", name);
+            Directory.Delete(folder, recursive: true);
+        }
+
+        async Task ActivateAsync(string term)
+        {
+            JsonElement found = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                found = await app.InvokeAsync("od.ilspy.search", term);
+                return found.GetProperty("success").GetBoolean() && found.GetProperty("count").GetInt32() > 0;
+            }, TimeSpan.FromSeconds(30)), found.ToString());
+            var activated = await app.InvokeAsync("od.ilspy.search-activate", 0);
+            Assert.True(activated.GetProperty("success").GetBoolean(), activated.ToString());
+        }
+    }
+
     /// <summary>The texts in the comparison, a line each, once <paramref name="expected"/> is among them.</summary>
     async Task<string> RowsAsync(string expected)
     {

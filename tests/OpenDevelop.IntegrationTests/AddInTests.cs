@@ -6635,11 +6635,9 @@ EndGlobal
         var afterJump = await WaitForDecompiledTextAsync(
             text => text.Contains("ComputeGreeting", StringComparison.Ordinal),
             "the decompiled document to follow the Assemblies-tree jump onto ComputeGreeting");
-        // Exact expected decompilation of the fixture's ComputeGreeting - the source is
-        // `$"Hello, {name}!"`, which the decompiler renders as string concatenation.
-        Assert.Contains("// DebugTestApp.Program", afterJump);
-        Assert.Contains("private static string ComputeGreeting(string name)", afterJump);
-        Assert.Contains("return \"Hello, \" + name + \"!\";", afterJump);
+        // It is the file of the type in the Projects pad.
+        Assert.Contains("// Decompiled from DebugTestApp, Version=", afterJump);
+        Assert.Contains("internal static class Program", afterJump);
 
         // (2) Assemblies pad -> Analyze pad. Selecting a member and analyzing it is the canonical
         // cross-pad action; od.ilspy.analyze-selected runs exactly what ILSpy's AnalyzeCommand does
@@ -6739,6 +6737,10 @@ EndGlobal
         {
             await _app.InvokeAsync("od.ilspy.toolbar-combos", "Language", originalLanguage);
         }
+        // In C# the selected member is shown in its file of the project again.
+        await WaitForDecompiledTextAsync(
+            text => text.Contains("// Decompiled from DebugTestApp, Version=", StringComparison.Ordinal),
+            "the file of the project to come back with C#");
 
         // (5) Reference hyperlink navigation inside the decompiled document itself - clicking a
         // type/member reference must jump to its declaration, exactly like an IDE's "go to
@@ -6970,6 +6972,8 @@ EndGlobal
         }
         finally
         {
+            // The search of a later test would find the package's types too.
+            await _app.InvokeAsync("od.ilspy.close-assembly", package);
             try { System.IO.Directory.Delete(folder, recursive: true); } catch (System.IO.IOException) { }
         }
     }

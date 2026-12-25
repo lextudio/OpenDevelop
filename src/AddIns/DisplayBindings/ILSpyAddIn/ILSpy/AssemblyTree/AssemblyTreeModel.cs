@@ -501,7 +501,12 @@ namespace ICSharpCode.ILSpy.AssemblyTree
 
 			if (SelectedItem == node)
 			{
+#if OPOPENDEVELOP
+				// Its document may be behind another one, or closed.
+				UIThreadDispatcher.BeginInvoke(ILSpyAddIn.IlSpyWorkspaceHost.ShowSelection);
+#else
 				UIThreadDispatcher.BeginInvoke(RefreshDecompiledView);
+#endif
 			}
 			else
 			{
