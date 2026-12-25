@@ -39,6 +39,9 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		internal DesignerSessionState? EditedState { get; init; }
 	}
 
+	/// <summary>Sends a value of one element to the host, and tells the value of a property that is still on its way there.</summary>
+	sealed record WpfPropertyValueEdits(Func<string, string, Func<long, Task<DesignerSessionState>>, Task<WpfPropertyEditOutcome>> Queue, Func<string, string?> Pending);
+
 	public sealed class WpfSurfaceElementPropertyAdapter : ICustomTypeDescriptor, IPropertyGridEventSource, IEventBindingHost, IItemsCollectionEditorHost, ITreeItemsEditorHost, IBrushEditorHost, ITransformEditorHost, IDesignFrameSource, IImageSourceCandidates, IPropertyRowCommands
 	{
 		readonly WpfSurfaceHostClient client;
@@ -82,8 +85,16 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			if (propertyName == "Name" && RenameElement != null && !string.IsNullOrEmpty(node.Name) && !string.IsNullOrWhiteSpace(value))
 				RenameElement(value.Trim());
 			else
-				QueueEdit(version => client.SetPropertyAsync(version, node.Id, propertyName, value));
+				_ = ValueEdits is { } edits
+					? edits.Queue(propertyName, value, version => client.SetPropertyAsync(version, node.Id, propertyName, value))
+					: QueueEdit(version => client.SetPropertyAsync(version, node.Id, propertyName, value));
 		}
+
+		/// <summary>The surface's edits of plain values, which it knows until the host has answered them.</summary>
+		internal WpfPropertyValueEdits? ValueEdits { get; init; }
+
+		/// <summary>The value sent last for a property that the host has not answered yet; null when none is on its way.</summary>
+		internal string? PendingValue(string propertyName) => ValueEdits?.Pending(propertyName);
 
 		/// <summary>Gives the element, which has a name, another one, with all that refers to it.</summary>
 		internal Action<string>? RenameElement { get; init; }
@@ -502,16 +513,19 @@ sealed class WpfSurfacePropertyDescriptor : PropertyDescriptor, IItemsCollection
 
 		public override object? GetValue(object component)
 		{
-			if (property.IsNull)
+			// The pad can build its rows for an edit that landed while the next one is on its way.
+			var pending = owner.PendingValue(property.Name);
+			if (pending == null && property.IsNull)
 				return null;
+			var text = pending ?? property.Value;
 			if (propertyType == typeof(string))
-				return property.Value;
+				return text;
 			try
 			{
 				var converter = TypeDescriptor.GetConverter(propertyType);
 				if (converter.CanConvertFrom(typeof(string)))
-					return converter.ConvertFromInvariantString(property.Value);
-				return Convert.ChangeType(property.Value, propertyType, CultureInfo.InvariantCulture);
+					return converter.ConvertFromInvariantString(text);
+				return Convert.ChangeType(text, propertyType, CultureInfo.InvariantCulture);
 			}
 			catch (Exception) when (propertyType != typeof(string))
 			{
@@ -519,7 +533,7 @@ sealed class WpfSurfacePropertyDescriptor : PropertyDescriptor, IItemsCollection
 				// back (shouldn't happen - the child produced Value with the same converter it
 				// would use to parse it) falls back to the raw text rather than throwing out of
 				// the property grid's own binding.
-				return property.Value;
+				return text;
 			}
 		}
 

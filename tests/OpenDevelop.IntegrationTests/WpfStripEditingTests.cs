@@ -2531,12 +2531,12 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
             }, TimeSpan.FromSeconds(90)), status.ToString());
             // The rows get their editors only in a visible pad.
             await app.InvokeAsync("od.show-pad", "ICSharpCode.SharpDevelop.Gui.PropertyPad");
-            async Task<JsonElement> BoxesAsync(string property, string values)
+            async Task<JsonElement> BoxesAsync(string property, string values, string wait = "True")
             {
                 JsonElement result = default;
                 Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
                     await app.InvokeAsync("od.wpf-designer.select", "card");
-                    result = await app.InvokeAsync("od.wpf-designer.properties-pad.edit-boxes", property, values);
+                    result = await app.InvokeAsync("od.wpf-designer.properties-pad.edit-boxes", property, values, wait);
                     return result.GetProperty("success").GetBoolean();
                 }, TimeSpan.FromSeconds(30), initialDelayMs: 50, maxDelayMs: 250), result.ToString());
                 return result;
@@ -2558,6 +2558,12 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
             margin = await BoxesAsync("Margin", "");
             Assert.True(margin.GetProperty("wasUnfolded").GetBoolean(), margin.ToString());
             Assert.Equal(new[] { "1", "2", "3", "4" }, Before(margin));
+
+            // The row shows the value sent last also while the host has not answered yet.
+            foreach (var side in new[] { "11", "12", "13", "14", "1" }) {
+                await BoxesAsync("Margin", side + "|2|3|4", "False");
+                Assert.Equal(new[] { side, "2", "3", "4" }, Before(await BoxesAsync("Margin", "")));
+            }
 
             Assert.Equal(new[] { "6", "6", "6", "6" }, Before(await BoxesAsync("CornerRadius", "")));
             var corners = await BoxesAsync("CornerRadius", "10|10|0|2");

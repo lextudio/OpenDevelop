@@ -718,8 +718,8 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 			return null;
 		}
 
-		[DevFlowAction("od.forms-designer.properties-pad.edit-font", Description = "Unfold a Font row and set one <part> (family, size, unit, or a style: Bold, Italic, Underline, Strikeout) to <value> (a style: True/False) as the user does; without a part only reports the row and the families it lists, after scrolling the list to the family <value> when given")]
-		public static System.Threading.Tasks.Task<string> EditFontThroughPropertiesPad(string propertyName, string part = "", string value = "")
+		[DevFlowAction("od.forms-designer.properties-pad.edit-font", Description = "Unfold a Font row and set one <part> (family, size, unit, or a style: Bold, Italic, Underline, Strikeout) to <value> (a style: True/False) as the user does; without a part only reports the row and the families it lists, after scrolling the list to the family <value> when given. With <wait> False it returns when the edit is sent, not when the host has answered, as a quick user goes on")]
+		public static System.Threading.Tasks.Task<string> EditFontThroughPropertiesPad(string propertyName, string part = "", string value = "", string wait = "True")
 			=> WithRowEditorAsync<FontValueEditor>(propertyName, async (editor, viewContent) => {
 				var wasUnfolded = Unfold(editor.Toggle);
 				await System.Threading.Tasks.Task.Delay(100);
@@ -759,7 +759,7 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 						button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
 						break;
 				}
-				if (part.Length > 0) error = await EditErrorAsync(viewContent, sequence);
+				if (part.Length > 0 && wait == "True") error = await EditErrorAsync(viewContent, sequence);
 				return JsonSerializer.Serialize(new { success = error == null, error, wasUnfolded, before, after = Describe(), families, rendered, firstFamily, firstTypeface, scrolledTypeface, height = editor.ActualHeight });
 
 				FontRow Describe() => new(editor.Family.Text, editor.Size.Text, editor.Unit.SelectedItem as string,

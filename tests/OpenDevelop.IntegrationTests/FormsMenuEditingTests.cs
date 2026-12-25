@@ -342,6 +342,35 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 		Assert.Equal(("Courier New", "14.5", "px", "Bold, Underline"), (shown.GetProperty("family").GetString(), shown.GetProperty("size").GetString(), shown.GetProperty("unit").GetString(), shown.GetProperty("styles").GetString()));
 		Assert.Equal("Bold", shown.GetProperty("sampleWeight").GetString());
 
+		// A quick user does not wait for the host between two edits: none of them may be lost.
+		async Task<(string?, string?, string?, string?)> FontAsync()
+		{
+			var now = (await RowAsync("edit-font", "Font")).GetProperty("before");
+			return (now.GetProperty("family").GetString(), now.GetProperty("size").GetString(), now.GetProperty("unit").GetString(), now.GetProperty("styles").GetString());
+		}
+		foreach (var (part, value) in new[] { ("size", "20"), ("Bold", "False"), ("unit", "pt"), ("Italic", "True"), ("size", "14.5"), ("unit", "px"), ("Italic", "False") })
+			await RowAsync("edit-font", "Font", part, value, "False");
+		await RowAsync("edit-font", "Font", "Bold", "True");
+		Assert.Equal(("Courier New", "14.5", "px", "Bold, Underline"), await FontAsync());
+
+		// Another control does not get the value on its way, and it is still there on the way back.
+		await RowAsync("edit-font", "Font", "size", "30", "False");
+		await app.InvokeAsync("od.forms-designer.select", "Form1");
+		Assert.NotEqual("30", (await FontAsync()).Item2);
+		await app.InvokeAsync("od.forms-designer.select", "ok");
+		Assert.Equal("30", (await FontAsync()).Item2);
+
+		// Undo right after an edit shows what the host has, not what was sent last.
+		await RowAsync("edit-font", "Font", "Strikeout", "True", "False");
+		foreach (var expected in new[] { ("Courier New", "30", "px", "Bold, Underline"), ("Courier New", "14.5", "px", "Bold, Underline") }) {
+			await app.InvokeAsync("od.forms-designer.undo");
+			(string?, string?, string?, string?) now = default;
+			Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+				await app.InvokeAsync("od.forms-designer.select", "ok");
+				return (now = await FontAsync()) == expected;
+			}, TimeSpan.FromSeconds(20)), "After undo: " + now);
+		}
+
 		var boxes = await RowAsync("edit-boxes", "Padding");
 		Assert.Equal(new[] { "1", "2", "3", "4" }, boxes.GetProperty("before").EnumerateArray().Select(box => box.GetString()));
 		// A padding has no fractions: nothing is sent and the row shows the old value again.

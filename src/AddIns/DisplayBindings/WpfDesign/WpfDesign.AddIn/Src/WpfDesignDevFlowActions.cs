@@ -1010,8 +1010,8 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 			return null;
 		}
 
-		[DevFlowAction("od.wpf-designer.properties-pad.edit-boxes", Description = "Unfold a Thickness or CornerRadius row's boxes and type <values> (four, '|'-separated: left|top|right|bottom or clockwise from the top left; empty: only read), commit as Enter does and wait for the host")]
-		public static async Task<string> EditBoxesThroughPropertiesPad(string propertyName, string values = "")
+		[DevFlowAction("od.wpf-designer.properties-pad.edit-boxes", Description = "Unfold a Thickness or CornerRadius row's boxes and type <values> (four, '|'-separated: left|top|right|bottom or clockwise from the top left; empty: only read), commit as Enter does and wait for the host; with <wait> False only until the edit is sent, as a quick user goes on")]
+		public static async Task<string> EditBoxesThroughPropertiesPad(string propertyName, string values = "", string wait = "True")
 		{
 			if (PropertyPadGrid is not { SelectedObject: WpfSurfaceElementPropertyAdapter } grid)
 				return JsonSerializer.Serialize(new { success = false, error = "Properties pad has no selected WPF design item" });
@@ -1043,8 +1043,10 @@ namespace ICSharpCode.WpfDesign.AddIn.DevFlow
 					for (var i = 0; i < typed.Length; i++)
 						editor.Boxes[i].Text = typed[i];
 					editor.Commit();
-					var outcome = surface == null ? null : await surface.WaitForPropertyEditsAsync(sequence);
-					error = outcome is { Accepted: true } ? null : outcome?.Error ?? "No edit was sent";
+					if (wait == "True") {
+						var outcome = surface == null ? null : await surface.WaitForPropertyEditsAsync(sequence);
+						error = outcome is { Accepted: true } ? null : outcome?.Error ?? "No edit was sent";
+					}
 				}
 				return JsonSerializer.Serialize(new { success = error == null, error, wasUnfolded, before, bounds, width = editor.ActualWidth, height = editor.ActualHeight,
 					radius = editor.Preview.CornerRadius.ToString(), inset = editor.Preview.Padding.ToString() });

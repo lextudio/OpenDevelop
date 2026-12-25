@@ -153,9 +153,20 @@ namespace ICSharpCode.FormsDesigner
 		{
 			if (propertyName is LanguageProperty or LocalizableProperty && IsRootWithLanguages(componentName))
 				return SetLocalizationAsync(componentName, propertyName, value);
-			return QueueRemotePropertyEdit(version => remoteClient.SetPropertyAsync(version, componentName, propertyName, value,
+			var edit = QueueRemotePropertyEdit(version => remoteClient.SetPropertyAsync(version, componentName, propertyName, value,
 				System.Threading.CancellationToken.None));
+			return ForgetWhenAnsweredAsync(pendingPropertyValues.Begin(componentName, propertyName, value));
+
+			async System.Threading.Tasks.Task<FormsPropertyEditOutcome> ForgetWhenAnsweredAsync(IDisposable pending)
+			{
+				// The refresh that shows the host's answer runs at a lower priority, so after this.
+				using (pending)
+					return await edit;
+			}
 		}
+
+		// What the Properties pad shows when it builds its rows anew before the host has answered the last edit.
+		readonly PendingPropertyValues<string> pendingPropertyValues = new();
 
 		/// <summary>Replaces a list control's string Items through the host's design/set-items, as
 		/// one undoable designer edit.</summary>
@@ -1188,6 +1199,7 @@ namespace ICSharpCode.FormsDesigner
 		{
 			remoteOperations.BecameIdle -= RemoteOperationsBecameIdle;
 			remoteOperations = new DesignerOperationQueue();
+			pendingPropertyValues.Clear();
 			remoteOperations.BecameIdle += RemoteOperationsBecameIdle;
 			loadWhenIdle = forceLoadWhenIdle = false;
 			remoteControl?.DropSelectionFrame();
@@ -2644,6 +2656,10 @@ namespace ICSharpCode.FormsDesigner
 			readonly string componentName;
 			readonly DesignerPropertyInfo property;
 			readonly Type propertyType;
+			// The host's value, or the one that was sent to it. The snapshot stays what the host accepted, so that a refused edit
+			// shows the old value again.
+			string value;
+			bool isNull;
 
 			public RemotePropertyDescriptor(FormsDesignerViewContent owner, string componentName, DesignerPropertyInfo property)
 				: base(property.Name, CreateAttributes(owner, property))
@@ -2651,6 +2667,8 @@ namespace ICSharpCode.FormsDesigner
 				this.owner = owner;
 				this.componentName = componentName;
 				this.property = property;
+				var pending = owner.pendingPropertyValues.Find(name => name == componentName, property.Name);
+				(value, isNull) = (pending ?? property.Value, pending == null && property.IsNull);
 				propertyType = property.Kind == "Enum" ? typeof(string) : property.TypeName switch {
 					"System.Boolean" => typeof(bool), "System.Byte" => typeof(byte), "System.Int16" => typeof(short),
 					"System.Int32" => typeof(int), "System.Int64" => typeof(long), "System.Single" => typeof(float),
@@ -2709,9 +2727,9 @@ namespace ICSharpCode.FormsDesigner
 			public override bool CanResetValue(object component) => property.ShouldSerialize && !IsReadOnly;
 			public override object GetValue(object component)
 			{
-				if (property.IsNull) return null;
-				if (propertyType == typeof(string)) return property.Value;
-				return Convert.ChangeType(property.Value, propertyType, System.Globalization.CultureInfo.InvariantCulture);
+				if (isNull) return null;
+				if (propertyType == typeof(string)) return value;
+				return Convert.ChangeType(value, propertyType, System.Globalization.CultureInfo.InvariantCulture);
 			}
 			public override void ResetValue(object component)
 			{
@@ -2720,13 +2738,13 @@ namespace ICSharpCode.FormsDesigner
 				property.ShouldSerialize = false;
 				OnValueChanged(component, EventArgs.Empty);
 			}
-			public override void SetValue(object component, object value)
+			public override void SetValue(object component, object newValue)
 			{
 				if (IsReadOnly) return;
-				var serialized = Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture) ?? "";
+				var serialized = Convert.ToString(newValue, System.Globalization.CultureInfo.InvariantCulture) ?? "";
 				owner.SetRemoteProperty(componentName, property.Name, serialized);
-				property.Value = serialized;
-				property.IsNull = value == null;
+				value = serialized;
+				isNull = newValue == null;
 				OnValueChanged(component, EventArgs.Empty);
 			}
 			public override bool ShouldSerializeValue(object component) => property.ShouldSerialize;

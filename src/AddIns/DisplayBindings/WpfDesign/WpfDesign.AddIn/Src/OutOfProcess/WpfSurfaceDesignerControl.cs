@@ -586,6 +586,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		/// the returned frame: call <see cref="Show"/>.</summary>
 		internal async Task<DesignerSessionState> OpenAsync(DesignerDocumentSnapshot snapshot, CancellationToken cancellationToken = default)
 		{
+			pendingPropertyValues.Clear();
 			var opened = await client.OpenAsync(snapshot, cancellationToken);
 			EnsureOpen();
 			return state = opened;
@@ -1951,7 +1952,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		/// this surface's queue, rather than a per-adapter queue, so a refresh cannot reorder them.</summary>
 		public WpfSurfaceElementPropertyAdapter? SelectedPropertyAdapter =>
 			SelectedNode is { } node
-				? new WpfSurfaceElementPropertyAdapter(client, node, PropertyEditQueueOf(node), OnEventHandlerBound) { ImageSourceCandidates = ImageSourceCandidates, DesignFrameProvider = () => CurrentFrame, RenameElement = RenameOf(node) }
+				? new WpfSurfaceElementPropertyAdapter(client, node, PropertyEditQueueOf(node), OnEventHandlerBound) { ValueEdits = ValueEditsOf(node), ImageSourceCandidates = ImageSourceCandidates, DesignFrameProvider = () => CurrentFrame, RenameElement = RenameOf(node) }
 				: null;
 
 		/// <summary>The project images, relative to the designed file, for ImageSource rows.</summary>
@@ -1960,7 +1961,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		public object[] SelectedPropertyAdapters => state?.Tree == null ? Array.Empty<object>() : SelectedElementIds
 			.Select(NodeById)
 			.Where(node => node != null)
-			.Select(node => (object)new WpfSurfaceElementPropertyAdapter(client, node!, PropertyEditQueueOf(node!), OnEventHandlerBound) { ImageSourceCandidates = ImageSourceCandidates, DesignFrameProvider = () => CurrentFrame, RenameElement = RenameOf(node!) })
+			.Select(node => (object)new WpfSurfaceElementPropertyAdapter(client, node!, PropertyEditQueueOf(node!), OnEventHandlerBound) { ValueEdits = ValueEditsOf(node!), ImageSourceCandidates = ImageSourceCandidates, DesignFrameProvider = () => CurrentFrame, RenameElement = RenameOf(node!) })
 			.ToArray();
 
 		Func<Func<long, Task<DesignerSessionState>>, Task<WpfPropertyEditOutcome>> PropertyEditQueueOf(DesignerElementNode node)
@@ -1969,14 +1970,24 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			return edit => QueuePropertyEdit(element, edit);
 		}
 
+		readonly PendingPropertyValues<DesignerElementReference> pendingPropertyValues = new();
+
+		WpfPropertyValueEdits ValueEditsOf(DesignerElementNode node)
+		{
+			var element = elements.Take(node.Id);
+			return new(
+				(property, value, edit) => QueuePropertyEdit(element, edit, pendingPropertyValues.Begin(element, property, value)),
+				property => pendingPropertyValues.Find(sent => elements.Resolve(sent) is { } id && id == elements.Resolve(element), property));
+		}
+
 		// PropertyDescriptor and the custom PropertyGrid editors are synchronous WPF callbacks.
 		// They submit here and return immediately. The edit names the element by the id it had when the pad showed it.
-		Task<WpfPropertyEditOutcome> QueuePropertyEdit(DesignerElementReference element, Func<long, Task<DesignerSessionState>> edit)
+		Task<WpfPropertyEditOutcome> QueuePropertyEdit(DesignerElementReference element, Func<long, Task<DesignerSessionState>> edit, IDisposable? pendingValue = null)
 		{
 			if (!Dispatcher.CheckAccess())
-				return Dispatcher.InvokeAsync(() => QueuePropertyEdit(element, edit)).Task.Unwrap();
+				return Dispatcher.InvokeAsync(() => QueuePropertyEdit(element, edit, pendingValue)).Task.Unwrap();
 			propertyEditSequence++;
-			return propertyEditTail = RunPropertyEditAsync(element, edit);
+			return propertyEditTail = RunPropertyEditAsync(element, edit, pendingValue);
 		}
 
 		/// <summary>Waits for all PropertyGrid edits submitted before this call. Used by DevFlow's
@@ -1986,14 +1997,19 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		internal async Task<WpfPropertyEditOutcome?> WaitForPropertyEditsAsync(long observedSequence)
 			=> propertyEditSequence == observedSequence ? null : await propertyEditTail;
 
-		async Task<WpfPropertyEditOutcome> RunPropertyEditAsync(DesignerElementReference element, Func<long, Task<DesignerSessionState>> edit)
+		async Task<WpfPropertyEditOutcome> RunPropertyEditAsync(DesignerElementReference element, Func<long, Task<DesignerSessionState>> edit, IDisposable? pendingValue)
 		{
+			using var sent = pendingValue;
 			string error;
 			try {
 				// The edit did not change the selection. Raising the event refreshes the pad from the accepted
 				// snapshot without routing design/select back to the child.
 				var result = await EditAsync(async version => elements.Resolve(element) == element.Id ? await edit(version) : Refused(DesignChanged),
-					shown: () => SelectionChanged?.Invoke(this, EventArgs.Empty));
+					shown: () => {
+						// From here on the host's own text of the value counts.
+						pendingValue?.Dispose();
+						SelectionChanged?.Invoke(this, EventArgs.Empty);
+					});
 				if (result is { Accepted: true })
 					return new WpfPropertyEditOutcome(true, null, result);
 				error = result?.Error is { Length: > 0 } reason ? reason : ResourceService.GetString("WpfDesign.Status.OperationRejected");
@@ -2002,6 +2018,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 				if (!closed)
 					ShowFailure(error);
 			}
+			pendingValue?.Dispose();
 			// Rebind the pad to discard the optimistic value that the synchronous descriptor
 			// callback returned before the host rejected it.
 			if (!closed)
