@@ -1417,8 +1417,9 @@ WpfDesign.SurfaceHost (child)
 - **Headless GPU render + GPU hit-test** in the child (ProGPU pipeline).
 - **App.xaml resource merge**: `ParseAppResources` merges App.xaml into the root element's
   Resources (two real gotchas handled: `Application.Resources` vs bare `Style` wrapping).
-- **`WpfControlRenameSync`**: renaming `x:Name` synchronizes the code-behind field via LSP —
-  the only backend that keeps a markup name and a CLR field in sync.
+- **`DesignerCodeRename`** (in `src/Main/Base/Project/Designer`): renaming an element, with F2 or in the
+  Properties pad, also renames the uses of its field in the project's code, as one step of the designer's undo.
+  It binds the sources itself (`MemberRename`), so it does not need a build and keeps unsaved editor text.
 - **`DesignerSessionState.CreatedElementId`** (new shared field): WPF-specific need — a dropped
   toolbox element has no `x:Name` and cannot be looked up by name like WinForms/WinUI can.
 - **`WpfToolbox.BuildToolboxItemInfo`** generates DDP DTOs. `AddProjectDlls` finds project
@@ -1658,7 +1659,7 @@ Undo and Redo belong to document lifecycle or the IDE command system, not the ca
 | Toolbox drop to surface | ✓ | ✓ | ✓ |
 | Toolbox drop to XAML source | ✗ | ✓ | ✗ |
 | Properties pad adapter | ✓ (`RemoteComponentPropertyProxy`, ICustomTypeDescriptor) | ✓ (`WpfSurfaceElementPropertyAdapter`) | ✓ (through the host) |
-| `x:Name` ↔ code-behind field sync | ✗ (Designer.cs regenerated) | ✓ (`WpfControlRenameSync` via LSP) | ✗ |
+| A renamed element is renamed in the code | ✓ (the form's own file, in the host: `ComponentRename`) | ✓ (the project: `DesignerCodeRename`) | ✓ (the same) |
 | App.xaml resources applied to design | ✗ (–) | ✓ (child-side merge) | ✓ |
 | Render: PNG (WIC) vs BGRA (WIC-free) | PNG | BGRA | BGRA |
 | Headless GPU render + GPU hit-test | ✗ | ✓ (ProGPU) | ✓ (render; hit-test via layout tree) |

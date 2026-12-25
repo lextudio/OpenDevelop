@@ -28,10 +28,13 @@ namespace ICSharpCode.WpfDesign.AddIn
 		static readonly Regex ClassDirective = new("\\bx:Class\\s*=\\s*\"([^\"]+)\"", RegexOptions.CultureInvariant);
 
 		/// <summary>The x:Class simple name declared by <paramref name="xamlText"/>, or null.</summary>
-		public static string? ClassNameOf(string? xamlText)
+		public static string? ClassNameOf(string? xamlText) => FullClassNameOf(xamlText)?.Split('.').Last();
+
+		/// <summary>The x:Class name declared by <paramref name="xamlText"/>, with its namespace, or null.</summary>
+		public static string? FullClassNameOf(string? xamlText)
 		{
 			var match = xamlText == null ? Match.Empty : ClassDirective.Match(xamlText);
-			return match.Success ? match.Groups[1].Value.Split('.').Last() : null;
+			return match.Success ? match.Groups[1].Value : null;
 		}
 
 		/// <summary>

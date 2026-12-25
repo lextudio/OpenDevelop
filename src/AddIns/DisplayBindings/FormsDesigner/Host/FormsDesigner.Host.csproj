@@ -18,6 +18,7 @@
     <PackageReference Include="StreamJsonRpc" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <PackageReference Include="Microsoft.CodeAnalysis.VisualBasic" />
+    <Compile Include="..\..\..\..\Main\Base\Project\Designer\MemberRename.cs" Link="MemberRename.cs" />
   </ItemGroup>
   <Target Name="DeployToAddIns" AfterTargets="Build">
     <ItemGroup>

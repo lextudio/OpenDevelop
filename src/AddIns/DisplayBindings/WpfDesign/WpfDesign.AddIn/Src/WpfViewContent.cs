@@ -101,11 +101,14 @@ namespace ICSharpCode.WpfDesign.AddIn
 		// every document reload. lastKnownGoodXaml is the text as of the last accepted mutation
 		// (or load); OnDocumentChanged pushes it onto undoStack right before replacing it with the
 		// new post-mutation text, so Undo can restore exactly what preceded that mutation.
-		// An entry is the XAML text to restore plus, when that mutation also generated a code-behind
-		// handler, the means to take the method back (Undo) and add it again (Redo), so one Undo or
-		// Redo covers the XAML binding and the method it names.
+		// An entry is the XAML text to restore plus, when that mutation also changed the code (a new event
+		// handler, a renamed element), the means to take that back and do it again, so one Undo or Redo
+		// covers both.
 		// Edited is the state the mutation led to, which identifies the entry.
-		sealed record UndoEntry(string Xaml, WpfCodeBehindHandlers.GeneratedHandler? Companion = null, DesignerSessionState? Edited = null);
+		sealed record UndoEntry(string Xaml, CodeCompanion? Companion = null, DesignerSessionState? Edited = null);
+
+		/// <summary>The change of the code that goes with an edit of the XAML.</summary>
+		sealed record CodeCompanion(Action Undo, Action Redo);
 
 		readonly Stack<UndoEntry> undoStack = new();
 			readonly Stack<UndoEntry> redoStack = new();
@@ -310,6 +313,8 @@ namespace ICSharpCode.WpfDesign.AddIn
 					surfaceControl.DocumentCommitted = OnDocumentCommittedAsync;
 					surfaceControl.PrepareEdit = TakeOverFile;
 					surfaceControl.EventHandlerBound += OnEventHandlerBound;
+					surfaceControl.PrepareCodeRename = PrepareCodeRenameAsync;
+					surfaceControl.RenamedInCode += OnRenamedInCode;
 					surfaceControl.UndoRedoRequested += OnUndoRedoRequested;
 					surfaceControl.ImageSourceCandidates = ProjectImageSources;
 					InitWpfToolbox();
@@ -641,8 +646,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			return current;
 		}
 
-		/// <summary>F2 uses the same <c>design/rename</c> mutation as Properties, then asks Roslyn
-		/// to rename a matching code-behind field. Keeping the dialog in the view makes the canvas
+		/// <summary>F2 uses the same <c>design/rename</c> mutation as Properties. Keeping the dialog in the view makes the canvas
 		/// reusable by non-WPF backends, which may use a different identity or no rename at all.</summary>
 		async void OnRenameRequested(object? sender, EventArgs e)
 		{
@@ -653,14 +657,13 @@ namespace ICSharpCode.WpfDesign.AddIn
 				return;
 			try
 			{
-				var changed = await surfaceControl.RenameAsync(element, newName);
+				var changed = await surfaceControl.RenameAsync(element, oldName, newName);
 				if (changed == null || !changed.Accepted)
 				{
 					if (changed != null && !string.IsNullOrWhiteSpace(changed.Error))
 						SD.MessageService.ShowError(changed.Error);
 					return;
 				}
-				WpfControlRenameSync.RenameAsync(PrimaryFile.FileName, oldName, newName).FireAndForget();
 			}
 			catch (Exception) when (IsDisposed)
 			{
@@ -671,6 +674,35 @@ namespace ICSharpCode.WpfDesign.AddIn
 				AddInLog.Log.Error(exception.Message, exception);
 				SD.MessageService.ShowError(exception.Message);
 			}
+		}
+
+		async System.Threading.Tasks.Task<DesignerCodeRename?> PrepareCodeRenameAsync(string oldName, string newName)
+		{
+			var codePath = new[] { ".cs", ".vb" }.Select(extension => PrimaryFile.FileName + extension).FirstOrDefault(System.IO.File.Exists);
+			// The field belongs to the element of the window; a template can have one of the same name, and the class has no field then.
+			if (codePath == null || WpfCodeBehindHandlers.FullClassNameOf(lastKnownGoodXaml) is not { } className
+				|| XDocument.Parse(lastKnownGoodXaml!).Descendants().SelectMany(element => element.Attributes())
+					.Count(attribute => attribute.Name.LocalName == "Name" && attribute.Value == oldName) != 1)
+				return null;
+			return await DesignerCodeRename.PrepareAsync(codePath, className, oldName, newName, generated: true);
+		}
+
+		void OnRenamedInCode(DesignerCodeRename rename, DesignerSessionState edited)
+		{
+			rename.Apply();
+			AttachToUndo(edited, new CodeCompanion(rename.Undo, rename.Apply));
+		}
+
+		void AttachToUndo(DesignerSessionState edited, CodeCompanion companion)
+		{
+			var entries = undoStack.ToArray();
+			var index = Array.FindIndex(entries, entry => ReferenceEquals(entry.Edited, edited));
+			if (index < 0)
+				return;
+			entries[index] = entries[index] with { Companion = companion };
+			undoStack.Clear();
+			foreach (var entry in entries.Reverse())
+				undoStack.Push(entry);
 		}
 
 		/// <summary>Creates or opens the code-behind method a double-clicked event names, as the
@@ -690,17 +722,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			// Only the entry this very double-click pushed may carry the method: a binding that was
 			// already in the XAML pushed nothing, and a later edit can have pushed another entry since.
 			if (result.Generated is { } generated && binding.XamlChanged && binding.EditedState is { } edited)
-			{
-				var entries = undoStack.ToArray();
-				var index = Array.FindIndex(entries, entry => ReferenceEquals(entry.Edited, edited));
-				if (index >= 0)
-				{
-					entries[index] = entries[index] with { Companion = generated };
-					undoStack.Clear();
-					foreach (var entry in entries.Reverse())
-						undoStack.Push(entry);
-				}
-			}
+				AttachToUndo(edited, new CodeCompanion(() => generated.Undo(), () => generated.Redo()));
 		}
 
 		/// <summary>Marks the file dirty after any accepted mutation (bounds/add/delete/rename/

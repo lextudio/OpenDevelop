@@ -76,6 +76,91 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
 	[Fact]
 	public Task PropertiesPad_EditsExplicitToolBarAndStatusBarItems() => EditExplicitToolBarAndStatusBarItemsThroughPropertiesPad();
 
+	/// <summary>An element renamed in the Properties pad is renamed in the bindings and in the code, where unsaved text stays, as one
+	/// step of the designer's undo. The project is not built in between.</summary>
+	[Fact]
+	public async Task RenamedElement_IsRenamedInTheCodeOfTheWindow()
+	{
+		var xamlPath = Path.Combine(Path.GetDirectoryName(SampleSolutionPath)!, "MainWindow.xaml");
+		var codePath = xamlPath + ".cs";
+		var originalXaml = await File.ReadAllTextAsync(xamlPath);
+		var originalCode = File.Exists(codePath) ? await File.ReadAllBytesAsync(codePath) : null;
+		const string Code = """
+			using System.Windows;
+			namespace sample;
+			public partial class MainWindow : Window
+			{
+				public MainWindow() { InitializeComponent(); label.Text = "label"; }
+				void Hidden(string title) => label.Text = title;
+				int taken;
+			}
+			""";
+		const string Unsaved = "// not saved, label\n" + Code;
+		try {
+			await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(codePath, Code);
+			await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, """
+			<Window x:Class="sample.MainWindow"
+			        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+			        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			        Width="420" Height="360" Title="Rename">
+			  <StackPanel>
+			    <TextBlock x:Name="label" Text="Old" />
+			    <TextBlock Text="{Binding Text, ElementName=label}" />
+			  </StackPanel>
+			</Window>
+			""");
+			Assert.True((await app.ReopenSolutionAsync(SampleSolutionPath)).GetProperty("success").GetBoolean());
+			Assert.True((await app.InvokeAsync("od.open-file", codePath)).GetProperty("opened").GetBoolean());
+			var replaced = await app.InvokeAsync("od.file.replace-text", codePath, "using System.Windows;", "// not saved, label\nusing System.Windows;");
+			Assert.True(replaced.GetProperty("success").GetBoolean(), replaced.ToString());
+			Assert.True((await app.InvokeAsync("od.open-file", xamlPath)).GetProperty("opened").GetBoolean());
+			JsonElement status = default;
+			Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+				status = await app.InvokeAsync("od.wpf-designer.status");
+				return status.GetProperty("active").GetBoolean() && status.GetProperty("designerLoaded").GetBoolean();
+			}, TimeSpan.FromSeconds(90)), status.ToString());
+			async Task<string> SavedAsync(string path)
+			{
+				Assert.True((await app.InvokeAsync("od.file.save", path)).GetProperty("success").GetBoolean());
+				return (await File.ReadAllTextAsync(path)).Replace("\r\n", "\n", StringComparison.Ordinal);
+			}
+			async Task<bool> RenameAsync(string from, string to)
+			{
+				Assert.True((await app.InvokeAsync("od.wpf-designer.select", from)).GetProperty("success").GetBoolean());
+				return (await app.InvokeAsync("od.wpf-designer.properties-pad.edit", "Name", to)).GetProperty("success").GetBoolean();
+			}
+
+			Assert.False(await RenameAsync("label", "taken"));
+			// Another program has a file of the project open: nothing is renamed, and the next attempt works.
+			using (new FileStream(Path.Combine(Path.GetDirectoryName(xamlPath)!, "App.xaml.cs"), FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+				Assert.False(await RenameAsync("label", "caption"));
+			Assert.True(await RenameAsync("label", "caption"));
+			// The generated code, if there is any, still has the first name.
+			Assert.True(await RenameAsync("caption", "title"));
+			var renamed = Unsaved.Replace("; label.Text", "; title.Text", StringComparison.Ordinal).Replace("=> label.Text", "=> this.title.Text", StringComparison.Ordinal);
+			Assert.Equal(renamed, await SavedAsync(codePath));
+			var xaml = await SavedAsync(xamlPath);
+			Assert.Contains("x:Name=\"title\"", xaml, StringComparison.Ordinal);
+			Assert.Contains("ElementName=title", xaml, StringComparison.Ordinal);
+
+			foreach (var _ in new[] { 1, 2 })
+				Assert.True((await app.InvokeAsync("od.wpf-designer.undo")).GetProperty("success").GetBoolean());
+			Assert.Contains("ElementName=label", await SavedAsync(xamlPath), StringComparison.Ordinal);
+			Assert.Equal(Unsaved, await SavedAsync(codePath));
+			foreach (var _ in new[] { 1, 2 })
+				Assert.True((await app.InvokeAsync("od.wpf-designer.redo")).GetProperty("success").GetBoolean());
+			Assert.Equal(renamed, await SavedAsync(codePath));
+		} finally {
+			await app.InvokeAsync("od.close-active-view");
+			await app.InvokeAsync("od.close-solution");
+			await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, originalXaml);
+			if (originalCode != null)
+				await File.WriteAllBytesAsync(codePath, originalCode);
+			else
+				File.Delete(codePath);
+		}
+	}
+
 	/// <summary>The light bulb of the selected element edits its properties, binds them and shows sample data; a new list gets some by itself.</summary>
 	[Fact]
 	public async Task LightBulb_EditsBindsAndShowsSampleData()

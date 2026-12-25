@@ -76,7 +76,15 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		internal string[]? ShownProperties { get; set; }
 
 		internal void SetProperty(string propertyName, string value)
-			=> QueueEdit(version => client.SetPropertyAsync(version, node.Id, propertyName, value));
+		{
+			if (propertyName == "Name" && RenameElement != null && !string.IsNullOrEmpty(node.Name) && !string.IsNullOrWhiteSpace(value))
+				RenameElement(value.Trim());
+			else
+				QueueEdit(version => client.SetPropertyAsync(version, node.Id, propertyName, value));
+		}
+
+		/// <summary>Gives the element, which has a name, another one, with all that refers to it.</summary>
+		internal Action<string>? RenameElement { get; init; }
 
 		internal Task<WpfPropertyEditOutcome> SetRichText(System.Collections.Generic.IReadOnlyList<DesignerRichTextRun> runs)
 			=> QueueEdit(version => client.SetRichTextAsync(version, node.Id, runs));

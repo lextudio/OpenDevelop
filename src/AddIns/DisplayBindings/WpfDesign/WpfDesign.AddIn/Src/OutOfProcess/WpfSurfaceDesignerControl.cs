@@ -12,6 +12,7 @@ using System.Windows.Media;
 
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Designer;
 using ICSharpCode.SharpDevelop.Designer.Presentation;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 using ICSharpCode.SharpDevelop.Designer.Surface;
@@ -1947,7 +1948,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		/// this surface's queue, rather than a per-adapter queue, so a refresh cannot reorder them.</summary>
 		public WpfSurfaceElementPropertyAdapter? SelectedPropertyAdapter =>
 			SelectedNode is { } node
-				? new WpfSurfaceElementPropertyAdapter(client, node, PropertyEditQueueOf(node), OnEventHandlerBound) { ImageSourceCandidates = ImageSourceCandidates, DesignFrameProvider = () => CurrentFrame }
+				? new WpfSurfaceElementPropertyAdapter(client, node, PropertyEditQueueOf(node), OnEventHandlerBound) { ImageSourceCandidates = ImageSourceCandidates, DesignFrameProvider = () => CurrentFrame, RenameElement = RenameOf(node) }
 				: null;
 
 		/// <summary>The project images, relative to the designed file, for ImageSource rows.</summary>
@@ -1956,7 +1957,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		public object[] SelectedPropertyAdapters => state?.Tree == null ? Array.Empty<object>() : SelectedElementIds
 			.Select(NodeById)
 			.Where(node => node != null)
-			.Select(node => (object)new WpfSurfaceElementPropertyAdapter(client, node!, PropertyEditQueueOf(node!), OnEventHandlerBound) { ImageSourceCandidates = ImageSourceCandidates, DesignFrameProvider = () => CurrentFrame })
+			.Select(node => (object)new WpfSurfaceElementPropertyAdapter(client, node!, PropertyEditQueueOf(node!), OnEventHandlerBound) { ImageSourceCandidates = ImageSourceCandidates, DesignFrameProvider = () => CurrentFrame, RenameElement = RenameOf(node!) })
 			.ToArray();
 
 		Func<Func<long, Task<DesignerSessionState>>, Task<WpfPropertyEditOutcome>> PropertyEditQueueOf(DesignerElementNode node)
@@ -2053,8 +2054,53 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			=> controller.SelectedElementName is { } id ? elements.Take(id) : null;
 
 		/// <summary>Renames the element (<c>design/rename</c>), keeping the selection.</summary>
-		internal Task<DesignerSessionState?> RenameAsync(DesignerElementReference element, string newName)
-			=> EditElementsAsync(new[] { element }, async (version, ids) => await client.RenameAsync(version, ids[0], newName));
+		internal async Task<DesignerSessionState?> RenameAsync(DesignerElementReference element, string oldName, string newName)
+		{
+			DesignerCodeRename? code = null;
+			var result = await EditElementsAsync(new[] { element }, async (version, ids) => {
+				(var renamed, code) = await RenameAsync(version, ids[0], oldName, newName);
+				return renamed;
+			});
+			if (result is { Accepted: true } && code != null)
+				RenamedInCode?.Invoke(code, result);
+			return result;
+		}
+
+		async Task<(DesignerSessionState, DesignerCodeRename?)> RenameAsync(long version, string id, string oldName, string newName)
+		{
+			DesignerCodeRename? code = null;
+			try {
+				if (PrepareCodeRename != null)
+					code = await PrepareCodeRename(oldName, newName);
+			} catch (Exception exception) {
+				// A refused name, or code that cannot be read now: without the code, the element keeps its name.
+				if (exception is not ArgumentException)
+					LoggingService.Warn("Could not read the code for a rename.", exception);
+				return (Refused(exception.Message), null);
+			}
+			return (await client.RenameAsync(version, id, newName), code);
+		}
+
+		/// <summary>Finds the uses of an element, by its old and its new name, in the project's code. An
+		/// <see cref="ArgumentException"/> refuses the new name.</summary>
+		internal Func<string, string, Task<DesignerCodeRename?>>? PrepareCodeRename { get; set; }
+
+		/// <summary>The element is renamed in the document, which the state shows; the code is to follow.</summary>
+		internal event Action<DesignerCodeRename, DesignerSessionState>? RenamedInCode;
+
+		Action<string> RenameOf(DesignerElementNode node)
+		{
+			var element = elements.Take(node.Id);
+			return async newName => {
+				DesignerCodeRename? code = null;
+				var outcome = await QueuePropertyEdit(element, async version => {
+					(var renamed, code) = await RenameAsync(version, element.Id, node.Name!, newName);
+					return renamed;
+				});
+				if (outcome is { Accepted: true, State: { } edited } && code != null)
+					RenamedInCode?.Invoke(code, edited);
+			};
+		}
 
 		/// <summary>Moves every selected non-root element by the requested design-space delta.
 		/// Keyboard input and automation intentionally share this path so a multi-selection is
