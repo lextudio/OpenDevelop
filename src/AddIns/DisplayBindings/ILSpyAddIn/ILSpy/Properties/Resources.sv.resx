@@ -1,0 +1,1297 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!--
+    Microsoft ResX Schema
+
+    Version 2.0
+
+    The primary goals of this format is to allow a simple XML format
+    that is mostly human readable. The generation and parsing of the
+    various data types are done through the TypeConverter classes
+    associated with the data types.
+
+    Example:
+
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+  <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+
+    There are any number of "resheader" rows that contain simple
+    name/value pairs.
+
+    Each data row contains a name, and value. The row also contains a
+    type or mimetype. Type corresponds to a .NET class that support
+    text/value conversion through the TypeConverter architecture.
+    Classes that don't support this are serialized and stored with the
+    mimetype set.
+
+    The mimetype is used for serialized objects, and tells the
+    ResXResourceReader how to depersist the object. This is currently not
+    extensible. For a given mimetype the value must be set accordingly:
+
+    Note - application/x-microsoft.net.object.binary.base64 is the format
+    that the ResXResourceWriter will generate, however the reader can
+    read any of the formats listed below.
+
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="About" xml:space="preserve">
+    <value>Om</value>
+  </data>
+  <data name="AddPreconfiguredList" xml:space="preserve">
+    <value>Lägg till förkonfigurerad lista...</value>
+  </data>
+  <data name="AddShellIntegration" xml:space="preserve">
+    <value>Lägg till shell-integrering</value>
+  </data>
+  <data name="AddShellIntegrationMessage" xml:space="preserve">
+    <value>Detta lägger till "{0}" i registret under "HKCU\Software\Classes\dllfile\shell\Open with ILSpy\command" och "HKCU\Software\Classes\exefile\shell\Open with ILSpy\command" så att .dll- och .exe-filer kan öppnas från snabbmenyn i Utforskaren.
+
+Vill du fortsätta?</value>
+  </data>
+  <data name="AllFiles" xml:space="preserve">
+    <value>|Alla filer|*.*</value>
+  </data>
+  <data name="AllowMultipleInstances" xml:space="preserve">
+    <value>Tillåt flera instanser</value>
+  </data>
+  <data name="AlwaysBraces" xml:space="preserve">
+    <value>Använd alltid klammerparenteser</value>
+  </data>
+  <data name="Analyze" xml:space="preserve">
+    <value>Analysera</value>
+  </data>
+  <data name="Assemblies" xml:space="preserve">
+    <value>Sammansättningar</value>
+  </data>
+  <data name="Assembly" xml:space="preserve">
+    <value>Sammansättning</value>
+  </data>
+  <data name="AssemblySaveCodeDirectoryNotEmpty" xml:space="preserve">
+    <value>Katalogen är inte tom. Filer kommer att skrivas över.
+Är du säker på att du vill fortsätta?</value>
+  </data>
+  <data name="AssemblySaveCodeDirectoryNotEmptyTitle" xml:space="preserve">
+    <value>Projektkatalogen är inte tom</value>
+  </data>
+  <data name="AutomaticallyCheckUpdatesEveryWeek" xml:space="preserve">
+    <value>Sök automatiskt efter uppdateringar varje vecka</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Bakåt</value>
+  </data>
+  <data name="BaseTypes" xml:space="preserve">
+    <value>Bastyper</value>
+  </data>
+  <data name="C_lone" xml:space="preserve">
+    <value>K_lona</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Avbryt</value>
+  </data>
+  <data name="CannotAnalyzeMissingRef" xml:space="preserve">
+    <value>Entiteten kunde inte matchas. Det går inte att analysera entiteter från saknade sammansättningsreferenser. Lägg till den saknade referensen och försök igen.</value>
+  </data>
+  <data name="CannotCreatePDBFile" xml:space="preserve">
+    <value>Det går inte att skapa PDB-filen för {0} eftersom PE-felsökningskatalogtypen "CodeView" saknas.</value>
+  </data>
+  <data name="CheckAgain" xml:space="preserve">
+    <value>Sök igen</value>
+  </data>
+  <data name="CheckUpdates" xml:space="preserve">
+    <value>Sök efter uppdateringar</value>
+  </data>
+  <data name="Checking" xml:space="preserve">
+    <value>Söker...</value>
+  </data>
+  <data name="ClearAssemblyList" xml:space="preserve">
+    <value>Rensa sammansättningslistan</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Stäng</value>
+  </data>
+  <data name="CollapseTreeNodes" xml:space="preserve">
+    <value>Dölj alla trädnoder</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Kopiera</value>
+  </data>
+  <data name="CopyErrorMessage" xml:space="preserve">
+    <value>Kopiera felmeddelande</value>
+  </data>
+  <data name="CopyName" xml:space="preserve">
+    <value>Kopiera fullständigt kvalificerat namn</value>
+  </data>
+  <data name="CouldNotUseSdkStyleProjectFormat" xml:space="preserve">
+    <value>Det gick inte att använda projektformatet i SDK-stil eftersom ingen kompatibel målramverksmoniker hittades.</value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>Skapa</value>
+  </data>
+  <data name="CreatingDiagram" xml:space="preserve">
+    <value>Skapar diagram...</value>
+  </data>
+  <data name="CultureLabel" xml:space="preserve">
+    <value>Kultur</value>
+  </data>
+  <data name="DEBUGDecompile" xml:space="preserve">
+    <value>DEBUG -- Dekompilera alla</value>
+  </data>
+  <data name="DEBUGDecompile100x" xml:space="preserve">
+    <value>DEBUG -- Dekompilera 100 gånger</value>
+  </data>
+  <data name="DEBUGDisassemble" xml:space="preserve">
+    <value>DEBUG -- Disassemblera alla</value>
+  </data>
+  <data name="DEBUGDumpPDBAsXML" xml:space="preserve">
+    <value>DEBUG -- Dumpa PDB som XML</value>
+  </data>
+  <data name="DebugSteps" xml:space="preserve">
+    <value>Felsökningssteg</value>
+  </data>
+  <data name="DebugThisStep" xml:space="preserve">
+    <value>Felsök det här steget</value>
+  </data>
+  <data name="DecodeCustomAttributeBlobs" xml:space="preserve">
+    <value>Avkoda blobbar för anpassade attribut</value>
+  </data>
+  <data name="DecompilationCompleteInF1Seconds" xml:space="preserve">
+    <value>Dekompileringen slutfördes på {0:F1} sekunder.</value>
+  </data>
+  <data name="DecompilationViewOptions" xml:space="preserve">
+    <value>Alternativ för dekompileringsvyn</value>
+  </data>
+  <data name="DecompilationWasCancelled" xml:space="preserve">
+    <value>Dekompileringen avbröts.</value>
+  </data>
+  <data name="Decompile" xml:space="preserve">
+    <value>Dekompilera</value>
+  </data>
+  <data name="DecompileToNewPanel" xml:space="preserve">
+    <value>Dekompilera till ny flik</value>
+  </data>
+  <data name="Decompiler" xml:space="preserve">
+    <value>Dekompilator</value>
+  </data>
+  <data name="DecompilerSettings.AggressiveInlining" xml:space="preserve">
+    <value>Infoga alltid lokala variabler när det är möjligt</value>
+  </data>
+  <data name="DecompilerSettings.AllowExtensionAddMethodsInCollectionInitializerExpressions" xml:space="preserve">
+    <value>Tillåt tilläggsmetoder av typen Add i initieraruttryck för samlingar</value>
+  </data>
+  <data name="DecompilerSettings.AllowExtensionMethodSyntaxOnRef" xml:space="preserve">
+    <value>Använd tilläggsmetoder med ref</value>
+  </data>
+  <data name="DecompilerSettings.AlwaysCastTargetsOfExplicitInterfaceImplementationCalls" xml:space="preserve">
+    <value>Typkonvertera alltid målen för anrop av explicita gränssnittsimplementeringar</value>
+  </data>
+  <data name="DecompilerSettings.AlwaysMoveInitializer" xml:space="preserve">
+    <value>Flytta alltid fältinitierare från konstruktorer till deklarationer</value>
+  </data>
+  <data name="DecompilerSettings.AlwaysQualifyMemberReferences" xml:space="preserve">
+    <value>Kvalificera alltid medlemsreferenser</value>
+  </data>
+  <data name="DecompilerSettings.AlwaysShowEnumMemberValues" xml:space="preserve">
+    <value>Visa alltid värden för uppräkningsmedlemmar</value>
+  </data>
+  <data name="DecompilerSettings.AlwaysUseBraces" xml:space="preserve">
+    <value>Använd alltid klammerparenteser</value>
+  </data>
+  <data name="DecompilerSettings.AlwaysUseGlobal" xml:space="preserve">
+    <value>Kvalificera alltid namnområden fullständigt med prefixet "global::"</value>
+  </data>
+  <data name="DecompilerSettings.ApplyWindowsRuntimeProjectionsOnLoadedAssemblies" xml:space="preserve">
+    <value>Tillämpa Windows Runtime-projektioner på inlästa sammansättningar</value>
+  </data>
+  <data name="DecompilerSettings.ArrayInitializerExpressions" xml:space="preserve">
+    <value>Initieraruttryck för matriser</value>
+  </data>
+  <data name="DecompilerSettings.AsyncEnumerator" xml:space="preserve">
+    <value>Dekompilera asynkrona IAsyncEnumerator-metoder</value>
+  </data>
+  <data name="DecompilerSettings.AutoLoadAssemblyReferences" xml:space="preserve">
+    <value>Läs in sammansättningsreferenser automatiskt</value>
+  </data>
+  <data name="DecompilerSettings.CheckForOverflowUnderflow" xml:space="preserve">
+    <value>Kontrollera överflöde och underflöde i operatorer</value>
+  </data>
+  <data name="DecompilerSettings.CheckedOperators" xml:space="preserve">
+    <value>Användardefinierade checked-operatorer</value>
+  </data>
+  <data name="DecompilerSettings.DecompileAnonymousMethodsLambdas" xml:space="preserve">
+    <value>Dekompilera anonyma metoder/lambdauttryck</value>
+  </data>
+  <data name="DecompilerSettings.DecompileAnonymousTypes" xml:space="preserve">
+    <value>Dekompilera anonyma typer</value>
+  </data>
+  <data name="DecompilerSettings.DecompileAsyncMethods" xml:space="preserve">
+    <value>Dekompilera asynkrona metoder</value>
+  </data>
+  <data name="DecompilerSettings.DecompileAutomaticEvents" xml:space="preserve">
+    <value>Dekompilera automatiska händelser</value>
+  </data>
+  <data name="DecompilerSettings.DecompileAutomaticProperties" xml:space="preserve">
+    <value>Dekompilera automatiska egenskaper</value>
+  </data>
+  <data name="DecompilerSettings.DecompileAwaitInCatchFinallyBlocks" xml:space="preserve">
+    <value>Dekompilera await i catch-/finally-block</value>
+  </data>
+  <data name="DecompilerSettings.DecompileC10PublicUnsafeFixedIntArr10Members" xml:space="preserve">
+    <value>Dekompilera C# 1.0-medlemmar av typen "public unsafe fixed int arr[10];"</value>
+  </data>
+  <data name="DecompilerSettings.DecompileDecimalConstantAsSimpleLiteralValues" xml:space="preserve">
+    <value>Dekompilera [DecimalConstant(...)] som enkla litteralvärden</value>
+  </data>
+  <data name="DecompilerSettings.DecompileEnumeratorsYieldReturn" xml:space="preserve">
+    <value>Dekompilera uppräknare (yield return)</value>
+  </data>
+  <data name="DecompilerSettings.DecompileExpressionTrees" xml:space="preserve">
+    <value>Dekompilera uttrycksträd</value>
+  </data>
+  <data name="DecompilerSettings.DecompileForEachWithGetEnumeratorExtension" xml:space="preserve">
+    <value>Dekompilera foreach-satser med tilläggsmetoder för GetEnumerator</value>
+  </data>
+  <data name="DecompilerSettings.DecompileParamsCollections" xml:space="preserve">
+    <value>Dekompilera params-samlingar</value>
+  </data>
+  <data name="DecompilerSettings.DecompileUseOfTheDynamicType" xml:space="preserve">
+    <value>Dekompilera användning av typen dynamic</value>
+  </data>
+  <data name="DecompilerSettings.Deconstruction" xml:space="preserve">
+    <value>Identifiera dekonstruktionstilldelningar</value>
+  </data>
+  <data name="DecompilerSettings.DetectAsyncUsingAndForeachStatements" xml:space="preserve">
+    <value>Identifiera using- och foreach-satser med await</value>
+  </data>
+  <data name="DecompilerSettings.DetectForeachStatements" xml:space="preserve">
+    <value>Identifiera foreach-satser</value>
+  </data>
+  <data name="DecompilerSettings.DetectLockStatements" xml:space="preserve">
+    <value>Identifiera lock-satser</value>
+  </data>
+  <data name="DecompilerSettings.DetectSwitchOnString" xml:space="preserve">
+    <value>Identifiera switch på sträng</value>
+  </data>
+  <data name="DecompilerSettings.DetectTupleComparisons" xml:space="preserve">
+    <value>Identifiera tupeljämförelser</value>
+  </data>
+  <data name="DecompilerSettings.DetectUsingStatements" xml:space="preserve">
+    <value>Identifiera using-satser</value>
+  </data>
+  <data name="DecompilerSettings.DictionaryInitializerExpressions" xml:space="preserve">
+    <value>Initieraruttryck för ordlistor</value>
+  </data>
+  <data name="DecompilerSettings.DoWhileStatement" xml:space="preserve">
+    <value>Omvandla till do-while om möjligt</value>
+  </data>
+  <data name="DecompilerSettings.ExpandParamsArguments" xml:space="preserve">
+    <value>Expandera params-argument genom att ta bort explicit skapande av matriser</value>
+  </data>
+  <data name="DecompilerSettings.FSpecificOptions" xml:space="preserve">
+    <value>F#-specifika alternativ</value>
+  </data>
+  <data name="DecompilerSettings.FileScopedNamespaces" xml:space="preserve">
+    <value>Använd namnområdesdeklarationer med filomfång</value>
+  </data>
+  <data name="DecompilerSettings.FirstClassSpanTypes" xml:space="preserve">
+    <value>Behandla Span&lt;T&gt; och ReadOnlySpan&lt;T&gt; som inbyggda typer</value>
+  </data>
+  <data name="DecompilerSettings.ForStatement" xml:space="preserve">
+    <value>Omvandla till for om möjligt</value>
+  </data>
+  <data name="DecompilerSettings.FunctionPointers" xml:space="preserve">
+    <value>Funktionspekare</value>
+  </data>
+  <data name="DecompilerSettings.GetterOnlyAutomaticProperties" xml:space="preserve">
+    <value>Dekompilera automatiska egenskaper med enbart getter</value>
+  </data>
+  <data name="DecompilerSettings.IncludeXMLDocumentationCommentsInTheDecompiledCode" xml:space="preserve">
+    <value>Ta med XML-dokumentationskommentarer i den dekompilerade koden</value>
+  </data>
+  <data name="DecompilerSettings.InitAccessors" xml:space="preserve">
+    <value>Tillåt init;-accessorer</value>
+  </data>
+  <data name="DecompilerSettings.InsertUsingDeclarations" xml:space="preserve">
+    <value>Infoga using-deklarationer</value>
+  </data>
+  <data name="DecompilerSettings.IntroduceLocalFunctions" xml:space="preserve">
+    <value>Introducera lokala funktioner</value>
+  </data>
+  <data name="DecompilerSettings.IntroducePrivateProtectedAccessibility" xml:space="preserve">
+    <value>Introducera åtkomsten private protected</value>
+  </data>
+  <data name="DecompilerSettings.IntroduceStaticLocalFunctions" xml:space="preserve">
+    <value>Introducera statiska lokala funktioner</value>
+  </data>
+  <data name="DecompilerSettings.IsByRefLikeAttributeShouldBeReplacedWithRefModifiersOnStructs" xml:space="preserve">
+    <value>IsByRefLikeAttribute ska ersättas med ref-modifierare på structar</value>
+  </data>
+  <data name="DecompilerSettings.IsReadOnlyAttributeShouldBeReplacedWithReadonlyInModifiersOnStructsParameters" xml:space="preserve">
+    <value>IsReadOnlyAttribute ska ersättas med readonly-/in-modifierare på structar/parametrar</value>
+  </data>
+  <data name="DecompilerSettings.IsUnmanagedAttributeOnTypeParametersShouldBeReplacedWithUnmanagedConstraints" xml:space="preserve">
+    <value>IsUnmanagedAttribute på typparametrar ska ersättas med unmanaged-begränsningar</value>
+  </data>
+  <data name="DecompilerSettings.NativeIntegers" xml:space="preserve">
+    <value>Använd typerna nint/nuint</value>
+  </data>
+  <data name="DecompilerSettings.NullPropagation" xml:space="preserve">
+    <value>Dekompilera operatorerna ?. och ?[]</value>
+  </data>
+  <data name="DecompilerSettings.NullableReferenceTypes" xml:space="preserve">
+    <value>Nullbara referenstyper</value>
+  </data>
+  <data name="DecompilerSettings.NumericIntPtr" xml:space="preserve">
+    <value>Behandla (U)IntPtr som n(u)int</value>
+  </data>
+  <data name="DecompilerSettings.ObjectCollectionInitializerExpressions" xml:space="preserve">
+    <value>Initieraruttryck för objekt/samlingar</value>
+  </data>
+  <data name="DecompilerSettings.Other" xml:space="preserve">
+    <value>Övrigt</value>
+  </data>
+  <data name="DecompilerSettings.PatternCombinators" xml:space="preserve">
+    <value>Mönsterkombinerare (and, or, not)</value>
+  </data>
+  <data name="DecompilerSettings.PatternMatching" xml:space="preserve">
+    <value>Använd uttryck för mönstermatchning</value>
+  </data>
+  <data name="DecompilerSettings.ProjectExport" xml:space="preserve">
+    <value>Projektexport</value>
+  </data>
+  <data name="DecompilerSettings.Ranges" xml:space="preserve">
+    <value>Intervall</value>
+  </data>
+  <data name="DecompilerSettings.ReadOnlyMethods" xml:space="preserve">
+    <value>Skrivskyddade metoder</value>
+  </data>
+  <data name="DecompilerSettings.RecordClasses" xml:space="preserve">
+    <value>Postklasser</value>
+  </data>
+  <data name="DecompilerSettings.RecordStructs" xml:space="preserve">
+    <value>Poststructar</value>
+  </data>
+  <data name="DecompilerSettings.RecursivePatternMatching" xml:space="preserve">
+    <value>Rekursiv mönstermatchning</value>
+  </data>
+  <data name="DecompilerSettings.RefReadOnlyParameters" xml:space="preserve">
+    <value>Parametrar av typen ref readonly</value>
+  </data>
+  <data name="DecompilerSettings.RelationalPatterns" xml:space="preserve">
+    <value>Relationsmönster</value>
+  </data>
+  <data name="DecompilerSettings.RemoveDeadAndSideEffectFreeCodeUseWithCaution" xml:space="preserve">
+    <value>Ta bort död kod och kod utan sidoeffekter (använd med försiktighet!)</value>
+  </data>
+  <data name="DecompilerSettings.RemoveDeadStores" xml:space="preserve">
+    <value>Ta bort döda skrivningar (använd med försiktighet!)</value>
+  </data>
+  <data name="DecompilerSettings.RemoveOptionalArgumentsIfPossible" xml:space="preserve">
+    <value>Ta bort valfria argument om möjligt</value>
+  </data>
+  <data name="DecompilerSettings.RequiredMembers" xml:space="preserve">
+    <value>Obligatoriska medlemmar</value>
+  </data>
+  <data name="DecompilerSettings.RuntimeAsync" xml:space="preserve">
+    <value>Dekompilera runtime-async-metoder (System.Runtime.CompilerServices.AsyncHelpers)</value>
+  </data>
+  <data name="DecompilerSettings.ScopedRef" xml:space="preserve">
+    <value>Livslängdsanteckningen scoped</value>
+  </data>
+  <data name="DecompilerSettings.SeparateLocalVariableDeclarations" xml:space="preserve">
+    <value>Separera deklarationer och initierare av lokala variabler (int x = 5; -&gt; int x; x = 5;) om möjligt</value>
+  </data>
+  <data name="DecompilerSettings.ShowInfoFromDebugSymbolsIfAvailable" xml:space="preserve">
+    <value>Visa information från felsökningssymboler om sådana finns</value>
+  </data>
+  <data name="DecompilerSettings.SortCustomAttributes" xml:space="preserve">
+    <value>Sortera anpassade attribut</value>
+  </data>
+  <data name="DecompilerSettings.SparseIntegerSwitch" xml:space="preserve">
+    <value>Identifiera switch på heltal även om IL-koden inte använder en hopptabell</value>
+  </data>
+  <data name="DecompilerSettings.StringConcat" xml:space="preserve">
+    <value>Dekompilera anropen "string.Concat(a, b)" till "a + b"</value>
+  </data>
+  <data name="DecompilerSettings.StructDefaultConstructorsAndFieldInitializers" xml:space="preserve">
+    <value>Använd fältinitierare och standardkonstruktorer för structar</value>
+  </data>
+  <data name="DecompilerSettings.SwitchExpressions" xml:space="preserve">
+    <value>Switch-uttryck</value>
+  </data>
+  <data name="DecompilerSettings.SwitchOnReadOnlySpanChar" xml:space="preserve">
+    <value>Använd switch på (ReadOnly)Span&lt;char&gt;</value>
+  </data>
+  <data name="DecompilerSettings.UnsignedRightShift" xml:space="preserve">
+    <value>Osignerat högerskift (&gt;&gt;&gt;)</value>
+  </data>
+  <data name="DecompilerSettings.UseDiscards" xml:space="preserve">
+    <value>Använd kasseringar</value>
+  </data>
+  <data name="DecompilerSettings.UseEnhancedUsing" xml:space="preserve">
+    <value>Använd förbättrade using-variabeldeklarationer</value>
+  </data>
+  <data name="DecompilerSettings.UseExpressionBodiedMemberSyntaxForGetOnlyProperties" xml:space="preserve">
+    <value>Använd medlemssyntax med uttryckskropp för egenskaper med enbart get</value>
+  </data>
+  <data name="DecompilerSettings.UseExtensionMethodSyntax" xml:space="preserve">
+    <value>Använd syntax för tilläggsmetoder</value>
+  </data>
+  <data name="DecompilerSettings.UseImplicitConversionsBetweenTupleTypes" xml:space="preserve">
+    <value>Använd implicita konverteringar mellan tupeltyper</value>
+  </data>
+  <data name="DecompilerSettings.UseImplicitMethodGroupConversions" xml:space="preserve">
+    <value>Använd implicita konverteringar av metodgrupper</value>
+  </data>
+  <data name="DecompilerSettings.UseLINQExpressionSyntax" xml:space="preserve">
+    <value>Använd LINQ-uttryckssyntax</value>
+  </data>
+  <data name="DecompilerSettings.UseLambdaSyntaxIfPossible" xml:space="preserve">
+    <value>Använd lambdasyntax om möjligt</value>
+  </data>
+  <data name="DecompilerSettings.UseLiftedOperatorsForNullables" xml:space="preserve">
+    <value>Använd lyfta operatorer för nullbara typer</value>
+  </data>
+  <data name="DecompilerSettings.UseNamedArguments" xml:space="preserve">
+    <value>Använd namngivna argument</value>
+  </data>
+  <data name="DecompilerSettings.UseNestedDirectoriesForNamespaces" xml:space="preserve">
+    <value>Använd kapslade kataloger för namnområden</value>
+  </data>
+  <data name="DecompilerSettings.UseNonTrailingNamedArguments" xml:space="preserve">
+    <value>Använd namngivna argument som inte står sist</value>
+  </data>
+  <data name="DecompilerSettings.UseObjectCreationOfGenericTypeParameter" xml:space="preserve">
+    <value>Använd new T() i stället för Activator.CreateInstance&lt;T&gt;</value>
+  </data>
+  <data name="DecompilerSettings.UseOutVariableDeclarations" xml:space="preserve">
+    <value>Använd out-variabeldeklarationer</value>
+  </data>
+  <data name="DecompilerSettings.UsePatternBasedFixedStatement" xml:space="preserve">
+    <value>Använd mönsterbaserad fixed-sats</value>
+  </data>
+  <data name="DecompilerSettings.UsePrimaryConstructorDecompilerSettings.SyntaxForNonRecordTypes" xml:space="preserve">
+    <value>Använd syntax för primär konstruktor för typer som inte är poster</value>
+  </data>
+  <data name="DecompilerSettings.UsePrimaryConstructorSyntax" xml:space="preserve">
+    <value>Använd syntax för primär konstruktor med poster</value>
+  </data>
+  <data name="DecompilerSettings.UsePrimaryConstructorSyntaxForNonRecordTypes" xml:space="preserve">
+    <value>Använd syntax för primär konstruktor för typer som inte är poster</value>
+  </data>
+  <data name="DecompilerSettings.UseRefLocalsForAccurateOrderOfEvaluation" xml:space="preserve">
+    <value>Använd ref-lokaler för att korrekt återge utvärderingsordningen</value>
+  </data>
+  <data name="DecompilerSettings.UseSdkStyleProjectFormat" xml:space="preserve">
+    <value>Använd det nya SDK-formatet för genererade projektfiler (*.csproj)</value>
+  </data>
+  <data name="DecompilerSettings.UseStackallocInitializerSyntax" xml:space="preserve">
+    <value>Använd syntax för stackalloc-initierare</value>
+  </data>
+  <data name="DecompilerSettings.UseStringInterpolation" xml:space="preserve">
+    <value>Använd stränginterpolation</value>
+  </data>
+  <data name="DecompilerSettings.UseThrowExpressions" xml:space="preserve">
+    <value>Använd throw-uttryck</value>
+  </data>
+  <data name="DecompilerSettings.UseTupleTypeSyntax" xml:space="preserve">
+    <value>Använd syntax för tupeltyper</value>
+  </data>
+  <data name="DecompilerSettings.UseVariableNamesFromDebugSymbolsIfAvailable" xml:space="preserve">
+    <value>Använd variabelnamn från felsökningssymboler om sådana finns</value>
+  </data>
+  <data name="DecompilerSettings.Utf8StringLiterals" xml:space="preserve">
+    <value>UTF-8-strängliteraler</value>
+  </data>
+  <data name="DecompilerSettings.VBSpecificOptions" xml:space="preserve">
+    <value>VB-specifika alternativ</value>
+  </data>
+  <data name="DecompilerSettings.WithExpressions" xml:space="preserve">
+    <value>Initieraruttryck med with</value>
+  </data>
+  <data name="DecompilerSettingsPanelLongText" xml:space="preserve">
+    <value>Inställningarna som väljs nedan tillämpas på dekompilatorns utdata i kombination med valet i språklistan. Om du väljer en lägre språkversion i listan inaktiveras alla markerade alternativ för högre versioner. Observera att vissa inställningar implicit beror på varandra, t.ex. kan LINQ-uttryck inte introduceras utan att statiska anrop först omvandlas till anrop av tilläggsmetoder.</value>
+  </data>
+  <data name="Decompiling" xml:space="preserve">
+    <value>Dekompilerar...</value>
+  </data>
+  <data name="Dependencies" xml:space="preserve">
+    <value>Beroenden</value>
+  </data>
+  <data name="DerivedTypes" xml:space="preserve">
+    <value>Härledda typer</value>
+  </data>
+  <data name="Display" xml:space="preserve">
+    <value>Visning</value>
+  </data>
+  <data name="DisplayCode" xml:space="preserve">
+    <value>Visa kod</value>
+  </data>
+  <data name="DisplaySettingsPanel_Font" xml:space="preserve">
+    <value>Teckensnitt:</value>
+  </data>
+  <data name="DisplaySettingsPanel_Theme" xml:space="preserve">
+    <value>Tema:</value>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>Ladda ned</value>
+  </data>
+  <data name="E_xit" xml:space="preserve">
+    <value>A_vsluta</value>
+  </data>
+  <data name="Editor" xml:space="preserve">
+    <value>Redigerare</value>
+  </data>
+  <data name="EnableFoldingBlocksBraces" xml:space="preserve">
+    <value>Aktivera hopfällning för alla block inom klammerparenteser</value>
+  </data>
+  <data name="EnableSmoothScrolling" xml:space="preserve">
+    <value>Aktivera mjuk rullning</value>
+  </data>
+  <data name="EnableWordWrap" xml:space="preserve">
+    <value>Aktivera radbrytning</value>
+  </data>
+  <data name="EnterListName" xml:space="preserve">
+    <value>Ange ett listnamn:</value>
+  </data>
+  <data name="Exit" xml:space="preserve">
+    <value>Avsluta</value>
+  </data>
+  <data name="ExpandMemberDefinitionsAfterDecompilation" xml:space="preserve">
+    <value>Expandera medlemsdefinitioner efter dekompilering</value>
+  </data>
+  <data name="ExpandUsingDeclarationsAfterDecompilation" xml:space="preserve">
+    <value>Expandera using-deklarationer efter dekompilering</value>
+  </data>
+  <data name="ExtractAllPackageEntries" xml:space="preserve">
+    <value>Extrahera alla paketposter</value>
+  </data>
+  <data name="ExtractPackageEntry" xml:space="preserve">
+    <value>Extrahera paketpost</value>
+  </data>
+  <data name="Folding" xml:space="preserve">
+    <value>Hopfällning</value>
+  </data>
+  <data name="Font" xml:space="preserve">
+    <value>Teckensnitt</value>
+  </data>
+  <data name="Forward" xml:space="preserve">
+    <value>Framåt</value>
+  </data>
+  <data name="GeneratePortable" xml:space="preserve">
+    <value>Generera portabel PDB</value>
+  </data>
+  <data name="GeneratedPDBFile" xml:space="preserve">
+    <value>Genererad PDB: {0}</value>
+  </data>
+  <data name="GeneratingPortablePDB" xml:space="preserve">
+    <value>Genererar portabel PDB för {0}...</value>
+  </data>
+  <data name="GenerationCompleteInSeconds" xml:space="preserve">
+    <value>Genereringen slutfördes på {0} sekunder.</value>
+  </data>
+  <data name="GenerationFailedForAssembly" xml:space="preserve">
+    <value>Det gick inte att generera PDB för {0}: {1}</value>
+  </data>
+  <data name="GenerationWasCancelled" xml:space="preserve">
+    <value>Genereringen avbröts.</value>
+  </data>
+  <data name="GoToToken" xml:space="preserve">
+    <value>Gå till token</value>
+  </data>
+  <data name="HideEmptyMetadataTables" xml:space="preserve">
+    <value>Dölj tomma metadatatabeller i trädvyn</value>
+  </data>
+  <data name="HighlightCurrentLine" xml:space="preserve">
+    <value>Markera aktuell rad</value>
+  </data>
+  <data name="HighlightMatchingBraces" xml:space="preserve">
+    <value>Markera matchande klammerparenteser</value>
+  </data>
+  <data name="ILSpyAboutPageTxt" xml:space="preserve">
+    <value>ILSpyAboutPage.txt</value>
+  </data>
+  <data name="ILSpyVersion" xml:space="preserve">
+    <value>ILSpy-version </value>
+  </data>
+  <data name="ILSpyVersionAvailable" xml:space="preserve">
+    <value>En ny ILSpy-version är tillgänglig.</value>
+  </data>
+  <data name="IndentSize" xml:space="preserve">
+    <value>Indragsstorlek:</value>
+  </data>
+  <data name="Indentation" xml:space="preserve">
+    <value>Indrag</value>
+  </data>
+  <data name="InsertUsingDeclarations" xml:space="preserve">
+    <value>Infoga using-deklarationer</value>
+  </data>
+  <data name="InvalidTargetFramework" xml:space="preserve">
+    <value>Okänt målramverk. Ange en moniker som net48 eller net6.0.</value>
+  </data>
+  <data name="ListDeleteConfirmation" xml:space="preserve">
+    <value>Är du säker på att du vill ta bort den markerade sammansättningslistan?</value>
+  </data>
+  <data name="ListExistsAlready" xml:space="preserve">
+    <value>Det finns redan en lista med samma namn.</value>
+  </data>
+  <data name="ListsResetConfirmation" xml:space="preserve">
+    <value>Är du säker på att du vill ta bort alla sammansättningslistor och återskapa standardlistorna?</value>
+  </data>
+  <data name="LoadAssembliesThatWereLoadedInTheLastInstance" xml:space="preserve">
+    <value>Läs in sammansättningar som lästes in i den senaste instansen.</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Läser in...</value>
+  </data>
+  <data name="Location" xml:space="preserve">
+    <value>Plats</value>
+  </data>
+  <data name="ManageAssemblyLists" xml:space="preserve">
+    <value>Hantera sammansättningslistor</value>
+  </data>
+  <data name="ManageAssembly_Lists" xml:space="preserve">
+    <value>Hantera sammansättnings_listor...</value>
+  </data>
+  <data name="Metadata" xml:space="preserve">
+    <value>Metadata</value>
+  </data>
+  <data name="Misc" xml:space="preserve">
+    <value>Diverse</value>
+  </data>
+  <data name="NETFrameworkVersion" xml:space="preserve">
+    <value>.NET-version </value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Namn</value>
+  </data>
+  <data name="Navigation" xml:space="preserve">
+    <value>Navigering</value>
+  </data>
+  <data name="NavigationFailed" xml:space="preserve">
+    <value>Navigeringen misslyckades eftersom målet är dolt eller en kompilatorgenererad klass.
+Inaktivera alla filter som kan dölja objektet (aktivera t.ex. "Visa &gt; Visa interna typer och medlemmar") och försök igen.</value>
+  </data>
+  <data name="NewList" xml:space="preserve">
+    <value>Ny lista</value>
+  </data>
+  <data name="NewTab" xml:space="preserve">
+    <value>Ny flik</value>
+  </data>
+  <data name="NugetPackageBrowser" xml:space="preserve">
+    <value>NuGet-pakethanterare</value>
+  </data>
+  <data name="OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Öppna</value>
+  </data>
+  <data name="OpenExplorer" xml:space="preserve">
+    <value>Öppna Utforskaren</value>
+  </data>
+  <data name="OpenFrom" xml:space="preserve">
+    <value>Öppna från GAC</value>
+  </data>
+  <data name="OpenFromProcess_AddEntryAssembly" xml:space="preserve">
+    <value>Lägg till _startsammansättning</value>
+  </data>
+  <data name="OpenFromProcess_AddSelected" xml:space="preserve">
+    <value>Lägg _till markerade</value>
+  </data>
+  <data name="OpenFromProcess_Architecture" xml:space="preserve">
+    <value>Arkitektur</value>
+  </data>
+  <data name="OpenFromProcess_Assemblies" xml:space="preserve">
+    <value>Sammansättningar som lästs in i den valda processen:</value>
+  </data>
+  <data name="OpenFromProcess_EntryAssembly" xml:space="preserve">
+    <value>Startsammansättning</value>
+  </data>
+  <data name="OpenFromProcess_Filter" xml:space="preserve">
+    <value>_Filter:</value>
+  </data>
+  <data name="OpenFromProcess_InMemoryAssembly" xml:space="preserve">
+    <value>(inläst från minnet – kan inte öppnas)</value>
+  </data>
+  <data name="OpenFromProcess_Location" xml:space="preserve">
+    <value>Plats</value>
+  </data>
+  <data name="OpenFromProcess_Pid" xml:space="preserve">
+    <value>PID</value>
+  </data>
+  <data name="OpenFromProcess_Process" xml:space="preserve">
+    <value>Process</value>
+  </data>
+  <data name="OpenFromProcess_Refresh" xml:space="preserve">
+    <value>_Uppdatera</value>
+  </data>
+  <data name="OpenFromProcess_Runtime" xml:space="preserve">
+    <value>Körmiljö</value>
+  </data>
+  <data name="OpenFromProcess_Title" xml:space="preserve">
+    <value>Öppna från pågående process</value>
+  </data>
+  <data name="OpenFromProcess_VisibilityHint" xml:space="preserve">
+    <value>Endast .NET-processer som tillhör den aktuella användaren visas. Processer som startats med diagnostik inaktiverad visas inte.</value>
+  </data>
+  <data name="OpenFrom_GAC" xml:space="preserve">
+    <value>Öppna från _GAC...</value>
+  </data>
+  <data name="OpenFrom_RunningProcess" xml:space="preserve">
+    <value>Öppna från _pågående process...</value>
+  </data>
+  <data name="OpenListDialog__Delete" xml:space="preserve">
+    <value>_Ta bort</value>
+  </data>
+  <data name="OpenListDialog__Open" xml:space="preserve">
+    <value>_Öppna</value>
+  </data>
+  <data name="OperationWasCancelled" xml:space="preserve">
+    <value>Åtgärden avbröts.</value>
+  </data>
+  <data name="Options" xml:space="preserve">
+    <value>Alternativ</value>
+  </data>
+  <data name="Other" xml:space="preserve">
+    <value>Övrigt</value>
+  </data>
+  <data name="OtherOptions" xml:space="preserve">
+    <value>Övriga alternativ</value>
+  </data>
+  <data name="OtherResources" xml:space="preserve">
+    <value>Övriga resurser</value>
+  </data>
+  <data name="PortablePDBPdbAllFiles" xml:space="preserve">
+    <value>Portabel PDB|*.pdb|Alla filer|*.*</value>
+  </data>
+  <data name="ProjectExportFormatChangeSettingHint" xml:space="preserve">
+    <value>Du kan ändra detta genom att växla inställningen under Alternativ &gt; Dekompilator &gt; Projektexport &gt; Använd det nya SDK-formatet för genererade projektfiler (*.csproj).</value>
+  </data>
+  <data name="ProjectExportFormatNonSDKHint" xml:space="preserve">
+    <value>Ett projekt som inte är i SDK-stil genererades. Läs mer på https://docs.microsoft.com/en-us/nuget/resources/check-project-format.</value>
+  </data>
+  <data name="ProjectExportFormatSDKHint" xml:space="preserve">
+    <value>Ett projekt i SDK-stil genererades. Läs mer på https://docs.microsoft.com/en-us/nuget/resources/check-project-format.</value>
+  </data>
+  <data name="ProjectExportPathTooLong" xml:space="preserve">
+    <value>Det gick inte att dekompilera sammansättningarna {0} eftersom namnområdesnamnen är för långa eller katalogstrukturen är för djupt kapslad.
+
+Om du använder Windows 10.0.14393 (Windows 10 version 1607) eller senare kan du aktivera "Stöd för långa sökvägar" genom att skapa en REG_DWORD-registernyckel med namnet "LongPathsEnabled" och värdet 0x1 under "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\FileSystem" (mer information finns på https://docs.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation).
+
+Om detta inte löser problemet och systemet stöder långa sökvägar kan du försöka använda en kapslad sökvägsstruktur. Du kan ändra detta genom att växla inställningen under Alternativ &gt; Dekompilator &gt; Projektexport &gt; Använd kapslade kataloger för namnområden. Det hjälper eftersom längden på ett katalognamn är begränsad även på plattformar som stöder långa sökvägar; i Windows/NTFS är gränsen 255 tecken.</value>
+  </data>
+  <data name="PropertyManuallyMissingReferencesListLoadedAssemblies" xml:space="preserve">
+    <value>t.ex. åtkomst till egenskapers get/set. För att få bästa möjliga dekompileringsresultat bör du lägga till de saknade referenserna manuellt i listan över inlästa sammansättningar.</value>
+  </data>
+  <data name="PublicToken" xml:space="preserve">
+    <value>Offentlig nyckeltoken</value>
+  </data>
+  <data name="R_ename" xml:space="preserve">
+    <value>Byt _namn</value>
+  </data>
+  <data name="ReferenceName" xml:space="preserve">
+    <value>Referensnamn</value>
+  </data>
+  <data name="ReferencedTypes" xml:space="preserve">
+    <value>Refererade typer</value>
+  </data>
+  <data name="References" xml:space="preserve">
+    <value>Referenser</value>
+  </data>
+  <data name="RefreshCommand_ReloadAssemblies" xml:space="preserve">
+    <value>Läs in alla sammansättningar på nytt</value>
+  </data>
+  <data name="ReloadAssemblies" xml:space="preserve">
+    <value>Läs in alla sammansättningar på nytt</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Ta bort</value>
+  </data>
+  <data name="RemoveDeadSideEffectFreeCode" xml:space="preserve">
+    <value>Ta bort död kod och kod utan sidoeffekter</value>
+  </data>
+  <data name="RemoveShellIntegration" xml:space="preserve">
+    <value>Ta bort shell-integrering</value>
+  </data>
+  <data name="RemoveShellIntegrationMessage" xml:space="preserve">
+    <value>Detta tar bort "{0}" från registret under "HKCU\Software\Classes\dllfile\shell\Open with ILSpy\command" och "HKCU\Software\Classes\exefile\shell\Open with ILSpy\command".
+
+Vill du fortsätta?</value>
+  </data>
+  <data name="RenameList" xml:space="preserve">
+    <value>Byt namn på lista</value>
+  </data>
+  <data name="ResetTargetFramework" xml:space="preserve">
+    <value>Återställ målramverk</value>
+  </data>
+  <data name="ResetToDefaults" xml:space="preserve">
+    <value>Återställ standardvärden</value>
+  </data>
+  <data name="ResetToDefaultsConfirmationMessage" xml:space="preserve">
+    <value>Vill du verkligen läsa in standardinställningarna för den aktiva sidan?</value>
+  </data>
+  <data name="ResourcesFileFilter" xml:space="preserve">
+    <value>Resursfil (*.resources)|*.resources|XML-resursfil|*.resx</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Spara</value>
+  </data>
+  <data name="SaveCode" xml:space="preserve">
+    <value>Spara kod</value>
+  </data>
+  <data name="ScopeSearchToThisAssembly" xml:space="preserve">
+    <value>Begränsa sökningen till den här sammansättningen</value>
+  </data>
+  <data name="ScopeSearchToThisNamespace" xml:space="preserve">
+    <value>Begränsa sökningen till det här namnområdet</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Sök...</value>
+  </data>
+  <data name="SearchAbortedMoreThan1000ResultsFound" xml:space="preserve">
+    <value>Sökningen avbröts, fler än 1000 resultat hittades.</value>
+  </data>
+  <data name="SearchCtrlShiftFOrCtrlE" xml:space="preserve">
+    <value>Sök (Ctrl+Skift+F eller Ctrl+E)</value>
+  </data>
+  <data name="SearchMSDN" xml:space="preserve">
+    <value>Sök i Microsoft Docs...</value>
+  </data>
+  <data name="SearchPane_Search" xml:space="preserve">
+    <value>Sök</value>
+  </data>
+  <data name="Searching" xml:space="preserve">
+    <value>Söker...</value>
+  </data>
+  <data name="Select" xml:space="preserve">
+    <value>Markera alla</value>
+  </data>
+  <data name="SelectAssembliesOpen" xml:space="preserve">
+    <value>Välj sammansättningar att öppna:</value>
+  </data>
+  <data name="SelectAssemblyListDropdownTooltip" xml:space="preserve">
+    <value>Välj en lista med sammansättningar (Alt+A)</value>
+  </data>
+  <data name="SelectLanguageDropdownTooltip" xml:space="preserve">
+    <value>Välj språk att dekompilera till (Alt+L)</value>
+  </data>
+  <data name="SelectList" xml:space="preserve">
+    <value>Välj en lista:</value>
+  </data>
+  <data name="SelectPDB" xml:space="preserve">
+    <value>Välj PDB...</value>
+  </data>
+  <data name="SelectPDBOutputFolder" xml:space="preserve">
+    <value>Välj målmapp</value>
+  </data>
+  <data name="SelectVersionDropdownTooltip" xml:space="preserve">
+    <value>Välj version av utdataspråket (Alt+E)</value>
+  </data>
+  <data name="SetTargetFramework" xml:space="preserve">
+    <value>Ange målramverk...</value>
+  </data>
+  <data name="SettingsChangeRestartRequired" xml:space="preserve">
+    <value>Du måste starta om ILSpy för att ändringen ska börja gälla.</value>
+  </data>
+  <data name="Shell" xml:space="preserve">
+    <value>Shell</value>
+  </data>
+  <data name="ShowAllTypesAndMembers" xml:space="preserve">
+    <value>Visa alla typer och medlemmar</value>
+  </data>
+  <data name="ShowAssemblyLoad" xml:space="preserve">
+    <value>Visa logg över sammansättningsinläsning</value>
+  </data>
+  <data name="ShowChildIndexInBlock" xml:space="preserve">
+    <value>ShowChildIndexInBlock</value>
+  </data>
+  <data name="ShowDocumentationDecompiledCode" xml:space="preserve">
+    <value>Visa XML-dokumentation i dekompilerad kod</value>
+  </data>
+  <data name="ShowILRanges" xml:space="preserve">
+    <value>ShowILRanges</value>
+  </data>
+  <data name="ShowInfoFromDebugSymbolsAvailable" xml:space="preserve">
+    <value>Visa information från felsökningssymboler om sådana finns</value>
+  </data>
+  <data name="ShowInternalTypesMembers" xml:space="preserve">
+    <value>Visa public, private och internal</value>
+  </data>
+  <data name="ShowLineNumbers" xml:space="preserve">
+    <value>Visa radnummer</value>
+  </data>
+  <data name="ShowMetadataTokens" xml:space="preserve">
+    <value>Visa metadatatokens</value>
+  </data>
+  <data name="ShowMetadataTokensInBase10" xml:space="preserve">
+    <value>Visa metadatatokens i bas 10</value>
+  </data>
+  <data name="ShowPublicOnlyTypesMembers" xml:space="preserve">
+    <value>Visa endast publika typer och medlemmar</value>
+  </data>
+  <data name="ShowRawOffsetsAndBytesBeforeInstruction" xml:space="preserve">
+    <value>Visa råa offset och byte före varje instruktion</value>
+  </data>
+  <data name="ShowStateAfterThisStep" xml:space="preserve">
+    <value>Visa tillstånd efter det här steget</value>
+  </data>
+  <data name="ShowStateBeforeThisStep" xml:space="preserve">
+    <value>Visa tillstånd före det här steget</value>
+  </data>
+  <data name="Show_allTypesAndMembers" xml:space="preserve">
+    <value>Visa _alla typer och medlemmar</value>
+  </data>
+  <data name="Show_internalTypesMembers" xml:space="preserve">
+    <value>Visa public, private och internal</value>
+  </data>
+  <data name="Show_publiconlyTypesMembers" xml:space="preserve">
+    <value>Visa endast _publika typer och medlemmar</value>
+  </data>
+  <data name="Size" xml:space="preserve">
+    <value>Storlek:</value>
+  </data>
+  <data name="SortAssemblyListName" xml:space="preserve">
+    <value>Sortera sammansättningslistan efter namn</value>
+  </data>
+  <data name="SortAssembly_listName" xml:space="preserve">
+    <value>Sortera sammansättnings_listan efter namn</value>
+  </data>
+  <data name="SortResultsFitness" xml:space="preserve">
+    <value>Sortera resultat efter träffkvalitet</value>
+  </data>
+  <data name="StandBy" xml:space="preserve">
+    <value>Vänta...</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="StringTable" xml:space="preserve">
+    <value>Strängtabell</value>
+  </data>
+  <data name="StyleTheWindowTitleBar" xml:space="preserve">
+    <value>Anpassa fönstrets namnlist</value>
+  </data>
+  <data name="TabSize" xml:space="preserve">
+    <value>Tabbstorlek:</value>
+  </data>
+  <data name="TargetFramework" xml:space="preserve">
+    <value>Målramverk:</value>
+  </data>
+  <data name="Theme" xml:space="preserve">
+    <value>Tema</value>
+  </data>
+  <data name="ToggleFolding" xml:space="preserve">
+    <value>Växla all hopfällning</value>
+  </data>
+  <data name="TreeViewOptions" xml:space="preserve">
+    <value>Alternativ för trädvy</value>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>Typ</value>
+  </data>
+  <data name="UILanguage" xml:space="preserve">
+    <value>Användargränssnittsspråk</value>
+  </data>
+  <data name="UILanguage_System" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="UpdateILSpyFound" xml:space="preserve">
+    <value>Ingen uppdatering för ILSpy hittades.</value>
+  </data>
+  <data name="UseFieldSugar" xml:space="preserve">
+    <value>UseFieldSugar</value>
+  </data>
+  <data name="UseLogicOperationSugar" xml:space="preserve">
+    <value>UseLogicOperationSugar</value>
+  </data>
+  <data name="UseNestedNamespaceNodes" xml:space="preserve">
+    <value>Använd kapslad namnområdesstruktur</value>
+  </data>
+  <data name="UseTabsInsteadOfSpaces" xml:space="preserve">
+    <value>Använd tabbar i stället för blanksteg</value>
+  </data>
+  <data name="UsingLatestRelease" xml:space="preserve">
+    <value>Du använder den senaste versionen.</value>
+  </data>
+  <data name="UsingNightlyBuildNewerThanLatestRelease" xml:space="preserve">
+    <value>Du använder ett nattligt bygge som är nyare än den senaste versionen.</value>
+  </data>
+  <data name="Value" xml:space="preserve">
+    <value>Värde</value>
+  </data>
+  <data name="ValueString" xml:space="preserve">
+    <value>Värde (som sträng)</value>
+  </data>
+  <data name="VariableNamesFromDebugSymbolsAvailable" xml:space="preserve">
+    <value>Använd variabelnamn från felsökningssymboler om sådana finns</value>
+  </data>
+  <data name="Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="VersionAvailable" xml:space="preserve">
+    <value>Version {0} är tillgänglig.</value>
+  </data>
+  <data name="View" xml:space="preserve">
+    <value>Visa</value>
+  </data>
+  <data name="VisualStudioSolutionFileSlnAllFiles" xml:space="preserve">
+    <value>Visual Studio-lösningsfil|*.sln|Alla filer|*.*</value>
+  </data>
+  <data name="WarningAsmMarkedRef" xml:space="preserve">
+    <value>Varning: Den här sammansättningen är markerad som "referenssammansättning", vilket innebär att den bara innehåller metadata och ingen körbar kod.</value>
+  </data>
+  <data name="WarningSomeAssemblyReference" xml:space="preserve">
+    <value>Varning: Vissa sammansättningsreferenser kunde inte matchas automatiskt. Det kan leda till felaktig dekompilering av vissa delar,</value>
+  </data>
+  <data name="WatermarkText" xml:space="preserve">
+    <value>Sök efter t:Typnamn, m:Medlem eller c:Konstant; använd exakt matchning (=term), "får inte innehålla" (-term) eller "måste innehålla" (+term); använd /reg(ular)?Ex(pressions)?/ eller båda – t:/Type(Name)?/...</value>
+  </data>
+  <data name="Window_CloseAllDocuments" xml:space="preserve">
+    <value>_Stäng alla dokument</value>
+  </data>
+  <data name="Window_ResetLayout" xml:space="preserve">
+    <value>Åte_rställ layout</value>
+  </data>
+  <data name="_About" xml:space="preserve">
+    <value>_Om</value>
+  </data>
+  <data name="_AddMainList" xml:space="preserve">
+    <value>_Lägg till i huvudlistan</value>
+  </data>
+  <data name="_Analyzer" xml:space="preserve">
+    <value>Analy_sator</value>
+  </data>
+  <data name="_Assemblies" xml:space="preserve">
+    <value>_Sammansättningar</value>
+  </data>
+  <data name="_CheckUpdates" xml:space="preserve">
+    <value>_Sök efter uppdateringar</value>
+  </data>
+  <data name="_CollapseTreeNodes" xml:space="preserve">
+    <value>_Dölj alla trädnoder</value>
+  </data>
+  <data name="_CreateDiagram" xml:space="preserve">
+    <value>Skapa _diagram...</value>
+  </data>
+  <data name="_File" xml:space="preserve">
+    <value>_Arkiv</value>
+  </data>
+  <data name="_Help" xml:space="preserve">
+    <value>_Hjälp</value>
+  </data>
+  <data name="_LoadDependencies" xml:space="preserve">
+    <value>_Läs in beroenden</value>
+  </data>
+  <data name="_New" xml:space="preserve">
+    <value>_Ny</value>
+  </data>
+  <data name="_Open" xml:space="preserve">
+    <value>_Öppna...</value>
+  </data>
+  <data name="_OpenCommandLineHere" xml:space="preserve">
+    <value>_Öppna kommandorad här</value>
+  </data>
+  <data name="_OpenContainingFolder" xml:space="preserve">
+    <value>_Öppna sökvägen</value>
+  </data>
+  <data name="_Options" xml:space="preserve">
+    <value>_Alternativ...</value>
+  </data>
+  <data name="_Reload" xml:space="preserve">
+    <value>_Läs in igen</value>
+  </data>
+  <data name="_Remove" xml:space="preserve">
+    <value>_Ta bort</value>
+  </data>
+  <data name="_RemoveAssembliesWithLoadErrors" xml:space="preserve">
+    <value>_Ta bort sammansättningar med inläsningsfel</value>
+  </data>
+  <data name="_Reset" xml:space="preserve">
+    <value>_Återställ</value>
+  </data>
+  <data name="_Resources" xml:space="preserve">
+    <value>Resurser</value>
+  </data>
+  <data name="_SaveCode" xml:space="preserve">
+    <value>_Spara kod...</value>
+  </data>
+  <data name="_Search" xml:space="preserve">
+    <value>_Sök:</value>
+  </data>
+  <data name="_SearchFor" xml:space="preserve">
+    <value>_Sök efter:</value>
+  </data>
+  <data name="_ShowDebugSteps" xml:space="preserve">
+    <value>_Visa felsökningssteg</value>
+  </data>
+  <data name="_ToggleFolding" xml:space="preserve">
+    <value>Växla hopfällning</value>
+  </data>
+  <data name="_View" xml:space="preserve">
+    <value>_Visa</value>
+  </data>
+  <data name="_Window" xml:space="preserve">
+    <value>_Fönster</value>
+  </data>
+  <data name="SearchMode_TypesAndMembers" xml:space="preserve">
+    <value>Typer och medlemmar</value>
+  </data>
+  <data name="SearchMode_Type" xml:space="preserve">
+    <value>Typ</value>
+  </data>
+  <data name="SearchMode_Member" xml:space="preserve">
+    <value>Medlem</value>
+  </data>
+  <data name="SearchMode_Method" xml:space="preserve">
+    <value>Metod</value>
+  </data>
+  <data name="SearchMode_Field" xml:space="preserve">
+    <value>Fält</value>
+  </data>
+  <data name="SearchMode_Property" xml:space="preserve">
+    <value>Egenskap</value>
+  </data>
+  <data name="SearchMode_Event" xml:space="preserve">
+    <value>Händelse</value>
+  </data>
+  <data name="SearchMode_Constant" xml:space="preserve">
+    <value>Konstant</value>
+  </data>
+  <data name="SearchMode_MetadataToken" xml:space="preserve">
+    <value>Metadatatoken</value>
+  </data>
+  <data name="SearchMode_Resource" xml:space="preserve">
+    <value>Resurs</value>
+  </data>
+  <data name="SearchMode_Assembly" xml:space="preserve">
+    <value>Sammansättning</value>
+  </data>
+  <data name="SearchMode_Namespace" xml:space="preserve">
+    <value>Namnområde</value>
+  </data>
+  <data name="Analyzer_AppliedTo" xml:space="preserve">
+    <value>Tillämpas på</value>
+  </data>
+  <data name="Analyzer_ImplementedBy" xml:space="preserve">
+    <value>Implementeras av</value>
+  </data>
+  <data name="Analyzer_OverriddenBy" xml:space="preserve">
+    <value>Åsidosätts av</value>
+  </data>
+  <data name="Analyzer_AssignedBy" xml:space="preserve">
+    <value>Tilldelas av</value>
+  </data>
+  <data name="Analyzer_ReadBy" xml:space="preserve">
+    <value>Läses av</value>
+  </data>
+  <data name="Analyzer_AddressTakenBy" xml:space="preserve">
+    <value>Adress tas av</value>
+  </data>
+  <data name="Analyzer_Implements" xml:space="preserve">
+    <value>Implementerar</value>
+  </data>
+  <data name="Analyzer_Overrides" xml:space="preserve">
+    <value>Åsidosätter</value>
+  </data>
+  <data name="Analyzer_UsedBy" xml:space="preserve">
+    <value>Används av</value>
+  </data>
+  <data name="Analyzer_Uses" xml:space="preserve">
+    <value>Använder</value>
+  </data>
+  <data name="Analyzer_ExposedBy" xml:space="preserve">
+    <value>Exponeras av</value>
+  </data>
+  <data name="Analyzer_ExtensionMethods" xml:space="preserve">
+    <value>Tilläggsmetoder</value>
+  </data>
+  <data name="Analyzer_InstantiatedBy" xml:space="preserve">
+    <value>Instansieras av</value>
+  </data>
+  <data name="AnalyzerResultCount" xml:space="preserve">
+    <value>{0} ({1} på {2} ms)</value>
+  </data>
+</root>

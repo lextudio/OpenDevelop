@@ -1,0 +1,1297 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!--
+    Microsoft ResX Schema
+
+    Version 2.0
+
+    The primary goals of this format is to allow a simple XML format
+    that is mostly human readable. The generation and parsing of the
+    various data types are done through the TypeConverter classes
+    associated with the data types.
+
+    Example:
+
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+  <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+
+    There are any number of "resheader" rows that contain simple
+    name/value pairs.
+
+    Each data row contains a name, and value. The row also contains a
+    type or mimetype. Type corresponds to a .NET class that support
+    text/value conversion through the TypeConverter architecture.
+    Classes that don't support this are serialized and stored with the
+    mimetype set.
+
+    The mimetype is used for serialized objects, and tells the
+    ResXResourceReader how to depersist the object. This is currently not
+    extensible. For a given mimetype the value must be set accordingly:
+
+    Note - application/x-microsoft.net.object.binary.base64 is the format
+    that the ResXResourceWriter will generate, however the reader can
+    read any of the formats listed below.
+
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="About" xml:space="preserve">
+    <value>バージョン情報</value>
+  </data>
+  <data name="AddPreconfiguredList" xml:space="preserve">
+    <value>構成済みの一覧を追加...</value>
+  </data>
+  <data name="AddShellIntegration" xml:space="preserve">
+    <value>シェル統合を追加</value>
+  </data>
+  <data name="AddShellIntegrationMessage" xml:space="preserve">
+    <value>レジストリの "HKCU\Software\Classes\dllfile\shell\Open with ILSpy\command" と "HKCU\Software\Classes\exefile\shell\Open with ILSpy\command" に "{0}" を追加します。これにより、Windows エクスプローラーのコンテキスト メニューから .dll ファイルおよび .exe ファイルを開けるようになります。
+
+続行しますか?</value>
+  </data>
+  <data name="AllFiles" xml:space="preserve">
+    <value>|すべてのファイル|*.*</value>
+  </data>
+  <data name="AllowMultipleInstances" xml:space="preserve">
+    <value>複数のインスタンスを許可する</value>
+  </data>
+  <data name="AlwaysBraces" xml:space="preserve">
+    <value>常に中かっこを使用する</value>
+  </data>
+  <data name="Analyze" xml:space="preserve">
+    <value>分析</value>
+  </data>
+  <data name="Assemblies" xml:space="preserve">
+    <value>アセンブリ</value>
+  </data>
+  <data name="Assembly" xml:space="preserve">
+    <value>アセンブリ</value>
+  </data>
+  <data name="AssemblySaveCodeDirectoryNotEmpty" xml:space="preserve">
+    <value>ディレクトリが空ではありません。ファイルが上書きされます。
+続行しますか?</value>
+  </data>
+  <data name="AssemblySaveCodeDirectoryNotEmptyTitle" xml:space="preserve">
+    <value>プロジェクト ディレクトリが空ではありません</value>
+  </data>
+  <data name="AutomaticallyCheckUpdatesEveryWeek" xml:space="preserve">
+    <value>毎週自動的に更新プログラムを確認する</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>戻る</value>
+  </data>
+  <data name="BaseTypes" xml:space="preserve">
+    <value>基本型</value>
+  </data>
+  <data name="C_lone" xml:space="preserve">
+    <value>複製(_L)</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="CannotAnalyzeMissingRef" xml:space="preserve">
+    <value>エンティティを解決できませんでした。見つからないアセンブリ参照のエンティティは分析できません。不足している参照を追加して、もう一度お試しください。</value>
+  </data>
+  <data name="CannotCreatePDBFile" xml:space="preserve">
+    <value>PE デバッグ ディレクトリの種類 'CodeView' が見つからないため、{0} の PDB ファイルを作成できません。</value>
+  </data>
+  <data name="CheckAgain" xml:space="preserve">
+    <value>もう一度確認</value>
+  </data>
+  <data name="CheckUpdates" xml:space="preserve">
+    <value>更新プログラムの確認</value>
+  </data>
+  <data name="Checking" xml:space="preserve">
+    <value>確認中...</value>
+  </data>
+  <data name="ClearAssemblyList" xml:space="preserve">
+    <value>アセンブリ一覧をクリア</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="CollapseTreeNodes" xml:space="preserve">
+    <value>すべてのツリー ノードを折りたたむ</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>コピー</value>
+  </data>
+  <data name="CopyErrorMessage" xml:space="preserve">
+    <value>エラー メッセージをコピー</value>
+  </data>
+  <data name="CopyName" xml:space="preserve">
+    <value>完全修飾名をコピー</value>
+  </data>
+  <data name="CouldNotUseSdkStyleProjectFormat" xml:space="preserve">
+    <value>互換性のあるターゲット フレームワーク モニカーが見つからなかったため、SDK スタイルのプロジェクト形式を使用できませんでした。</value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>作成</value>
+  </data>
+  <data name="CreatingDiagram" xml:space="preserve">
+    <value>ダイアグラムを作成しています...</value>
+  </data>
+  <data name="CultureLabel" xml:space="preserve">
+    <value>カルチャ</value>
+  </data>
+  <data name="DEBUGDecompile" xml:space="preserve">
+    <value>DEBUG -- すべて逆コンパイル</value>
+  </data>
+  <data name="DEBUGDecompile100x" xml:space="preserve">
+    <value>DEBUG -- 100 回逆コンパイル</value>
+  </data>
+  <data name="DEBUGDisassemble" xml:space="preserve">
+    <value>DEBUG -- すべて逆アセンブル</value>
+  </data>
+  <data name="DEBUGDumpPDBAsXML" xml:space="preserve">
+    <value>DEBUG -- PDB を XML としてダンプ</value>
+  </data>
+  <data name="DebugSteps" xml:space="preserve">
+    <value>デバッグ ステップ</value>
+  </data>
+  <data name="DebugThisStep" xml:space="preserve">
+    <value>このステップをデバッグ</value>
+  </data>
+  <data name="DecodeCustomAttributeBlobs" xml:space="preserve">
+    <value>カスタム属性 BLOB をデコードする</value>
+  </data>
+  <data name="DecompilationCompleteInF1Seconds" xml:space="preserve">
+    <value>逆コンパイルが {0:F1} 秒で完了しました。</value>
+  </data>
+  <data name="DecompilationViewOptions" xml:space="preserve">
+    <value>逆コンパイル ビュー オプション</value>
+  </data>
+  <data name="DecompilationWasCancelled" xml:space="preserve">
+    <value>逆コンパイルがキャンセルされました。</value>
+  </data>
+  <data name="Decompile" xml:space="preserve">
+    <value>逆コンパイル</value>
+  </data>
+  <data name="DecompileToNewPanel" xml:space="preserve">
+    <value>新しいタブに逆コンパイル</value>
+  </data>
+  <data name="Decompiler" xml:space="preserve">
+    <value>逆コンパイラ</value>
+  </data>
+  <data name="DecompilerSettings.AggressiveInlining" xml:space="preserve">
+    <value>可能な場合は常にローカル変数をインライン化する</value>
+  </data>
+  <data name="DecompilerSettings.AllowExtensionAddMethodsInCollectionInitializerExpressions" xml:space="preserve">
+    <value>コレクション初期化子の式で拡張 'Add' メソッドを許可する</value>
+  </data>
+  <data name="DecompilerSettings.AllowExtensionMethodSyntaxOnRef" xml:space="preserve">
+    <value>'ref' 拡張メソッドを使用する</value>
+  </data>
+  <data name="DecompilerSettings.AlwaysCastTargetsOfExplicitInterfaceImplementationCalls" xml:space="preserve">
+    <value>明示的なインターフェイス実装の呼び出しのターゲットを常にキャストする</value>
+  </data>
+  <data name="DecompilerSettings.AlwaysMoveInitializer" xml:space="preserve">
+    <value>フィールド初期化子を常にコンストラクターから宣言へ移動する</value>
+  </data>
+  <data name="DecompilerSettings.AlwaysQualifyMemberReferences" xml:space="preserve">
+    <value>メンバー参照を常に修飾する</value>
+  </data>
+  <data name="DecompilerSettings.AlwaysShowEnumMemberValues" xml:space="preserve">
+    <value>列挙型メンバーの値を常に表示する</value>
+  </data>
+  <data name="DecompilerSettings.AlwaysUseBraces" xml:space="preserve">
+    <value>常に中かっこを使用する</value>
+  </data>
+  <data name="DecompilerSettings.AlwaysUseGlobal" xml:space="preserve">
+    <value>名前空間を常に "global::" プレフィックスで完全修飾する</value>
+  </data>
+  <data name="DecompilerSettings.ApplyWindowsRuntimeProjectionsOnLoadedAssemblies" xml:space="preserve">
+    <value>読み込まれたアセンブリに Windows ランタイム プロジェクションを適用する</value>
+  </data>
+  <data name="DecompilerSettings.ArrayInitializerExpressions" xml:space="preserve">
+    <value>配列初期化子の式</value>
+  </data>
+  <data name="DecompilerSettings.AsyncEnumerator" xml:space="preserve">
+    <value>非同期 IAsyncEnumerator メソッドを逆コンパイルする</value>
+  </data>
+  <data name="DecompilerSettings.AutoLoadAssemblyReferences" xml:space="preserve">
+    <value>アセンブリ参照を自動的に読み込む</value>
+  </data>
+  <data name="DecompilerSettings.CheckForOverflowUnderflow" xml:space="preserve">
+    <value>演算子でオーバーフローとアンダーフローを確認する</value>
+  </data>
+  <data name="DecompilerSettings.CheckedOperators" xml:space="preserve">
+    <value>ユーザー定義の checked 演算子</value>
+  </data>
+  <data name="DecompilerSettings.DecompileAnonymousMethodsLambdas" xml:space="preserve">
+    <value>匿名メソッドとラムダ式を逆コンパイルする</value>
+  </data>
+  <data name="DecompilerSettings.DecompileAnonymousTypes" xml:space="preserve">
+    <value>匿名型を逆コンパイルする</value>
+  </data>
+  <data name="DecompilerSettings.DecompileAsyncMethods" xml:space="preserve">
+    <value>非同期メソッドを逆コンパイルする</value>
+  </data>
+  <data name="DecompilerSettings.DecompileAutomaticEvents" xml:space="preserve">
+    <value>自動イベントを逆コンパイルする</value>
+  </data>
+  <data name="DecompilerSettings.DecompileAutomaticProperties" xml:space="preserve">
+    <value>自動プロパティを逆コンパイルする</value>
+  </data>
+  <data name="DecompilerSettings.DecompileAwaitInCatchFinallyBlocks" xml:space="preserve">
+    <value>catch/finally ブロック内の await を逆コンパイルする</value>
+  </data>
+  <data name="DecompilerSettings.DecompileC10PublicUnsafeFixedIntArr10Members" xml:space="preserve">
+    <value>C# 1.0 の 'public unsafe fixed int arr[10];' メンバーを逆コンパイルする</value>
+  </data>
+  <data name="DecompilerSettings.DecompileDecimalConstantAsSimpleLiteralValues" xml:space="preserve">
+    <value>[DecimalConstant(...)] を単純なリテラル値として逆コンパイルする</value>
+  </data>
+  <data name="DecompilerSettings.DecompileEnumeratorsYieldReturn" xml:space="preserve">
+    <value>列挙子 (yield return) を逆コンパイルする</value>
+  </data>
+  <data name="DecompilerSettings.DecompileExpressionTrees" xml:space="preserve">
+    <value>式ツリーを逆コンパイルする</value>
+  </data>
+  <data name="DecompilerSettings.DecompileForEachWithGetEnumeratorExtension" xml:space="preserve">
+    <value>GetEnumerator 拡張メソッドを使用する foreach ステートメントを逆コンパイルする</value>
+  </data>
+  <data name="DecompilerSettings.DecompileParamsCollections" xml:space="preserve">
+    <value>params コレクションを逆コンパイルする</value>
+  </data>
+  <data name="DecompilerSettings.DecompileUseOfTheDynamicType" xml:space="preserve">
+    <value>'dynamic' 型の使用を逆コンパイルする</value>
+  </data>
+  <data name="DecompilerSettings.Deconstruction" xml:space="preserve">
+    <value>分解代入を検出する</value>
+  </data>
+  <data name="DecompilerSettings.DetectAsyncUsingAndForeachStatements" xml:space="preserve">
+    <value>await された using ステートメントと foreach ステートメントを検出する</value>
+  </data>
+  <data name="DecompilerSettings.DetectForeachStatements" xml:space="preserve">
+    <value>foreach ステートメントを検出する</value>
+  </data>
+  <data name="DecompilerSettings.DetectLockStatements" xml:space="preserve">
+    <value>lock ステートメントを検出する</value>
+  </data>
+  <data name="DecompilerSettings.DetectSwitchOnString" xml:space="preserve">
+    <value>文字列に対する switch を検出する</value>
+  </data>
+  <data name="DecompilerSettings.DetectTupleComparisons" xml:space="preserve">
+    <value>タプルの比較を検出する</value>
+  </data>
+  <data name="DecompilerSettings.DetectUsingStatements" xml:space="preserve">
+    <value>using ステートメントを検出する</value>
+  </data>
+  <data name="DecompilerSettings.DictionaryInitializerExpressions" xml:space="preserve">
+    <value>ディクショナリ初期化子の式</value>
+  </data>
+  <data name="DecompilerSettings.DoWhileStatement" xml:space="preserve">
+    <value>可能な場合は do-while に変換する</value>
+  </data>
+  <data name="DecompilerSettings.ExpandParamsArguments" xml:space="preserve">
+    <value>明示的な配列の作成を削除して params 引数を展開する</value>
+  </data>
+  <data name="DecompilerSettings.FSpecificOptions" xml:space="preserve">
+    <value>F# 固有のオプション</value>
+  </data>
+  <data name="DecompilerSettings.FileScopedNamespaces" xml:space="preserve">
+    <value>ファイル スコープの名前空間宣言を使用する</value>
+  </data>
+  <data name="DecompilerSettings.FirstClassSpanTypes" xml:space="preserve">
+    <value>Span&lt;T&gt; と ReadOnlySpan&lt;T&gt; を組み込み型として扱う</value>
+  </data>
+  <data name="DecompilerSettings.ForStatement" xml:space="preserve">
+    <value>可能な場合は for に変換する</value>
+  </data>
+  <data name="DecompilerSettings.FunctionPointers" xml:space="preserve">
+    <value>関数ポインター</value>
+  </data>
+  <data name="DecompilerSettings.GetterOnlyAutomaticProperties" xml:space="preserve">
+    <value>getter のみの自動プロパティを逆コンパイルする</value>
+  </data>
+  <data name="DecompilerSettings.IncludeXMLDocumentationCommentsInTheDecompiledCode" xml:space="preserve">
+    <value>逆コンパイルされたコードに XML ドキュメント コメントを含める</value>
+  </data>
+  <data name="DecompilerSettings.InitAccessors" xml:space="preserve">
+    <value>init; アクセサーを許可する</value>
+  </data>
+  <data name="DecompilerSettings.InsertUsingDeclarations" xml:space="preserve">
+    <value>using 宣言を挿入する</value>
+  </data>
+  <data name="DecompilerSettings.IntroduceLocalFunctions" xml:space="preserve">
+    <value>ローカル関数を導入する</value>
+  </data>
+  <data name="DecompilerSettings.IntroducePrivateProtectedAccessibility" xml:space="preserve">
+    <value>'private protected' アクセシビリティを導入する</value>
+  </data>
+  <data name="DecompilerSettings.IntroduceStaticLocalFunctions" xml:space="preserve">
+    <value>静的ローカル関数を導入する</value>
+  </data>
+  <data name="DecompilerSettings.IsByRefLikeAttributeShouldBeReplacedWithRefModifiersOnStructs" xml:space="preserve">
+    <value>IsByRefLikeAttribute を構造体の 'ref' 修飾子に置き換える</value>
+  </data>
+  <data name="DecompilerSettings.IsReadOnlyAttributeShouldBeReplacedWithReadonlyInModifiersOnStructsParameters" xml:space="preserve">
+    <value>IsReadOnlyAttribute を構造体/パラメーターの 'readonly'/'in' 修飾子に置き換える</value>
+  </data>
+  <data name="DecompilerSettings.IsUnmanagedAttributeOnTypeParametersShouldBeReplacedWithUnmanagedConstraints" xml:space="preserve">
+    <value>型パラメーターの IsUnmanagedAttribute を 'unmanaged' 制約に置き換える</value>
+  </data>
+  <data name="DecompilerSettings.NativeIntegers" xml:space="preserve">
+    <value>nint/nuint 型を使用する</value>
+  </data>
+  <data name="DecompilerSettings.NullPropagation" xml:space="preserve">
+    <value>?. および ?[] 演算子を逆コンパイルする</value>
+  </data>
+  <data name="DecompilerSettings.NullableReferenceTypes" xml:space="preserve">
+    <value>Null 許容参照型</value>
+  </data>
+  <data name="DecompilerSettings.NumericIntPtr" xml:space="preserve">
+    <value>(U)IntPtr を n(u)int として扱う</value>
+  </data>
+  <data name="DecompilerSettings.ObjectCollectionInitializerExpressions" xml:space="preserve">
+    <value>オブジェクト/コレクション初期化子の式</value>
+  </data>
+  <data name="DecompilerSettings.Other" xml:space="preserve">
+    <value>その他</value>
+  </data>
+  <data name="DecompilerSettings.PatternCombinators" xml:space="preserve">
+    <value>パターン コンビネーター (and、or、not)</value>
+  </data>
+  <data name="DecompilerSettings.PatternMatching" xml:space="preserve">
+    <value>パターン マッチング式を使用する</value>
+  </data>
+  <data name="DecompilerSettings.ProjectExport" xml:space="preserve">
+    <value>プロジェクトのエクスポート</value>
+  </data>
+  <data name="DecompilerSettings.Ranges" xml:space="preserve">
+    <value>範囲</value>
+  </data>
+  <data name="DecompilerSettings.ReadOnlyMethods" xml:space="preserve">
+    <value>読み取り専用メソッド</value>
+  </data>
+  <data name="DecompilerSettings.RecordClasses" xml:space="preserve">
+    <value>レコード クラス</value>
+  </data>
+  <data name="DecompilerSettings.RecordStructs" xml:space="preserve">
+    <value>レコード構造体</value>
+  </data>
+  <data name="DecompilerSettings.RecursivePatternMatching" xml:space="preserve">
+    <value>再帰パターン マッチング</value>
+  </data>
+  <data name="DecompilerSettings.RefReadOnlyParameters" xml:space="preserve">
+    <value>'ref readonly' パラメーター</value>
+  </data>
+  <data name="DecompilerSettings.RelationalPatterns" xml:space="preserve">
+    <value>関係パターン</value>
+  </data>
+  <data name="DecompilerSettings.RemoveDeadAndSideEffectFreeCodeUseWithCaution" xml:space="preserve">
+    <value>デッド コードと副作用のないコードを削除する (注意して使用してください)</value>
+  </data>
+  <data name="DecompilerSettings.RemoveDeadStores" xml:space="preserve">
+    <value>デッド ストアを削除する (注意して使用してください)</value>
+  </data>
+  <data name="DecompilerSettings.RemoveOptionalArgumentsIfPossible" xml:space="preserve">
+    <value>可能な場合は省略可能な引数を削除する</value>
+  </data>
+  <data name="DecompilerSettings.RequiredMembers" xml:space="preserve">
+    <value>必須メンバー</value>
+  </data>
+  <data name="DecompilerSettings.RuntimeAsync" xml:space="preserve">
+    <value>ランタイム非同期 (System.Runtime.CompilerServices.AsyncHelpers) メソッドを逆コンパイルする</value>
+  </data>
+  <data name="DecompilerSettings.ScopedRef" xml:space="preserve">
+    <value>'scoped' ライフタイム注釈</value>
+  </data>
+  <data name="DecompilerSettings.SeparateLocalVariableDeclarations" xml:space="preserve">
+    <value>可能な場合はローカル変数の宣言と初期化子を分離する (int x = 5; -&gt; int x; x = 5;)</value>
+  </data>
+  <data name="DecompilerSettings.ShowInfoFromDebugSymbolsIfAvailable" xml:space="preserve">
+    <value>デバッグ シンボルの情報を表示する (利用可能な場合)</value>
+  </data>
+  <data name="DecompilerSettings.SortCustomAttributes" xml:space="preserve">
+    <value>カスタム属性を並べ替える</value>
+  </data>
+  <data name="DecompilerSettings.SparseIntegerSwitch" xml:space="preserve">
+    <value>IL コードがジャンプ テーブルを使用していなくても整数に対する switch を検出する</value>
+  </data>
+  <data name="DecompilerSettings.StringConcat" xml:space="preserve">
+    <value>'string.Concat(a, b)' 呼び出しを 'a + b' に逆コンパイルする</value>
+  </data>
+  <data name="DecompilerSettings.StructDefaultConstructorsAndFieldInitializers" xml:space="preserve">
+    <value>構造体のフィールド初期化子と既定のコンストラクターを使用する</value>
+  </data>
+  <data name="DecompilerSettings.SwitchExpressions" xml:space="preserve">
+    <value>switch 式</value>
+  </data>
+  <data name="DecompilerSettings.SwitchOnReadOnlySpanChar" xml:space="preserve">
+    <value>(ReadOnly)Span&lt;char&gt; に対する switch を使用する</value>
+  </data>
+  <data name="DecompilerSettings.UnsignedRightShift" xml:space="preserve">
+    <value>符号なし右シフト (&gt;&gt;&gt;)</value>
+  </data>
+  <data name="DecompilerSettings.UseDiscards" xml:space="preserve">
+    <value>破棄を使用する</value>
+  </data>
+  <data name="DecompilerSettings.UseEnhancedUsing" xml:space="preserve">
+    <value>拡張 using 変数宣言を使用する</value>
+  </data>
+  <data name="DecompilerSettings.UseExpressionBodiedMemberSyntaxForGetOnlyProperties" xml:space="preserve">
+    <value>get のみのプロパティに式形式のメンバー構文を使用する</value>
+  </data>
+  <data name="DecompilerSettings.UseExtensionMethodSyntax" xml:space="preserve">
+    <value>拡張メソッド構文を使用する</value>
+  </data>
+  <data name="DecompilerSettings.UseImplicitConversionsBetweenTupleTypes" xml:space="preserve">
+    <value>タプル型間の暗黙的な変換を使用する</value>
+  </data>
+  <data name="DecompilerSettings.UseImplicitMethodGroupConversions" xml:space="preserve">
+    <value>暗黙的なメソッド グループ変換を使用する</value>
+  </data>
+  <data name="DecompilerSettings.UseLINQExpressionSyntax" xml:space="preserve">
+    <value>LINQ 式構文を使用する</value>
+  </data>
+  <data name="DecompilerSettings.UseLambdaSyntaxIfPossible" xml:space="preserve">
+    <value>可能な場合はラムダ構文を使用する</value>
+  </data>
+  <data name="DecompilerSettings.UseLiftedOperatorsForNullables" xml:space="preserve">
+    <value>Null 許容型にリフトされた演算子を使用する</value>
+  </data>
+  <data name="DecompilerSettings.UseNamedArguments" xml:space="preserve">
+    <value>名前付き引数を使用する</value>
+  </data>
+  <data name="DecompilerSettings.UseNestedDirectoriesForNamespaces" xml:space="preserve">
+    <value>名前空間に入れ子のディレクトリを使用する</value>
+  </data>
+  <data name="DecompilerSettings.UseNonTrailingNamedArguments" xml:space="preserve">
+    <value>末尾以外の名前付き引数を使用する</value>
+  </data>
+  <data name="DecompilerSettings.UseObjectCreationOfGenericTypeParameter" xml:space="preserve">
+    <value>Activator.CreateInstance&lt;T&gt; の代わりに new T() を使用する</value>
+  </data>
+  <data name="DecompilerSettings.UseOutVariableDeclarations" xml:space="preserve">
+    <value>out 変数宣言を使用する</value>
+  </data>
+  <data name="DecompilerSettings.UsePatternBasedFixedStatement" xml:space="preserve">
+    <value>パターン ベースの fixed ステートメントを使用する</value>
+  </data>
+  <data name="DecompilerSettings.UsePrimaryConstructorDecompilerSettings.SyntaxForNonRecordTypes" xml:space="preserve">
+    <value>レコード以外の型にプライマリ コンストラクター構文を使用する</value>
+  </data>
+  <data name="DecompilerSettings.UsePrimaryConstructorSyntax" xml:space="preserve">
+    <value>レコードにプライマリ コンストラクター構文を使用する</value>
+  </data>
+  <data name="DecompilerSettings.UsePrimaryConstructorSyntaxForNonRecordTypes" xml:space="preserve">
+    <value>レコード以外の型にプライマリ コンストラクター構文を使用する</value>
+  </data>
+  <data name="DecompilerSettings.UseRefLocalsForAccurateOrderOfEvaluation" xml:space="preserve">
+    <value>評価順序を正確に表すために ref ローカルを使用する</value>
+  </data>
+  <data name="DecompilerSettings.UseSdkStyleProjectFormat" xml:space="preserve">
+    <value>生成されるプロジェクト ファイル (*.csproj) に新しい SDK スタイル形式を使用する</value>
+  </data>
+  <data name="DecompilerSettings.UseStackallocInitializerSyntax" xml:space="preserve">
+    <value>stackalloc 初期化子構文を使用する</value>
+  </data>
+  <data name="DecompilerSettings.UseStringInterpolation" xml:space="preserve">
+    <value>文字列補間を使用する</value>
+  </data>
+  <data name="DecompilerSettings.UseThrowExpressions" xml:space="preserve">
+    <value>throw 式を使用する</value>
+  </data>
+  <data name="DecompilerSettings.UseTupleTypeSyntax" xml:space="preserve">
+    <value>タプル型構文を使用する</value>
+  </data>
+  <data name="DecompilerSettings.UseVariableNamesFromDebugSymbolsIfAvailable" xml:space="preserve">
+    <value>デバッグ シンボルの変数名を使用する (利用可能な場合)</value>
+  </data>
+  <data name="DecompilerSettings.Utf8StringLiterals" xml:space="preserve">
+    <value>UTF-8 文字列リテラル</value>
+  </data>
+  <data name="DecompilerSettings.VBSpecificOptions" xml:space="preserve">
+    <value>VB 固有のオプション</value>
+  </data>
+  <data name="DecompilerSettings.WithExpressions" xml:space="preserve">
+    <value>'with' 初期化子式</value>
+  </data>
+  <data name="DecompilerSettingsPanelLongText" xml:space="preserve">
+    <value>以下で選択した設定は、言語ドロップダウンでの選択と組み合わせて逆コンパイラの出力に適用されます。ドロップダウンでより低い言語バージョンを選択すると、それより上位のバージョンで選択されているすべてのオプションが無効になります。一部の設定は暗黙的に互いに依存していることに注意してください。たとえば、静的呼び出しを拡張メソッド呼び出しに変換しないと、LINQ 式を導入できません。</value>
+  </data>
+  <data name="Decompiling" xml:space="preserve">
+    <value>逆コンパイルしています...</value>
+  </data>
+  <data name="Dependencies" xml:space="preserve">
+    <value>依存関係</value>
+  </data>
+  <data name="DerivedTypes" xml:space="preserve">
+    <value>派生型</value>
+  </data>
+  <data name="Display" xml:space="preserve">
+    <value>表示</value>
+  </data>
+  <data name="DisplayCode" xml:space="preserve">
+    <value>コードを表示</value>
+  </data>
+  <data name="DisplaySettingsPanel_Font" xml:space="preserve">
+    <value>フォント:</value>
+  </data>
+  <data name="DisplaySettingsPanel_Theme" xml:space="preserve">
+    <value>テーマ:</value>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>ダウンロード</value>
+  </data>
+  <data name="E_xit" xml:space="preserve">
+    <value>終了(_X)</value>
+  </data>
+  <data name="Editor" xml:space="preserve">
+    <value>エディター</value>
+  </data>
+  <data name="EnableFoldingBlocksBraces" xml:space="preserve">
+    <value>中かっこ内のすべてのブロックで折りたたみを有効にする</value>
+  </data>
+  <data name="EnableSmoothScrolling" xml:space="preserve">
+    <value>スムーズ スクロールを有効にする</value>
+  </data>
+  <data name="EnableWordWrap" xml:space="preserve">
+    <value>折り返しを有効にする</value>
+  </data>
+  <data name="EnterListName" xml:space="preserve">
+    <value>一覧の名前を入力してください:</value>
+  </data>
+  <data name="Exit" xml:space="preserve">
+    <value>終了</value>
+  </data>
+  <data name="ExpandMemberDefinitionsAfterDecompilation" xml:space="preserve">
+    <value>逆コンパイル後にメンバー定義を展開する</value>
+  </data>
+  <data name="ExpandUsingDeclarationsAfterDecompilation" xml:space="preserve">
+    <value>逆コンパイル後に using 宣言を展開する</value>
+  </data>
+  <data name="ExtractAllPackageEntries" xml:space="preserve">
+    <value>すべてのパッケージ エントリを抽出</value>
+  </data>
+  <data name="ExtractPackageEntry" xml:space="preserve">
+    <value>パッケージ エントリを抽出</value>
+  </data>
+  <data name="Folding" xml:space="preserve">
+    <value>折りたたみ</value>
+  </data>
+  <data name="Font" xml:space="preserve">
+    <value>フォント</value>
+  </data>
+  <data name="Forward" xml:space="preserve">
+    <value>進む</value>
+  </data>
+  <data name="GeneratePortable" xml:space="preserve">
+    <value>ポータブル PDB を生成</value>
+  </data>
+  <data name="GeneratedPDBFile" xml:space="preserve">
+    <value>生成された PDB: {0}</value>
+  </data>
+  <data name="GeneratingPortablePDB" xml:space="preserve">
+    <value>{0} のポータブル PDB を生成しています...</value>
+  </data>
+  <data name="GenerationCompleteInSeconds" xml:space="preserve">
+    <value>生成が {0} 秒で完了しました。</value>
+  </data>
+  <data name="GenerationFailedForAssembly" xml:space="preserve">
+    <value>{0} の PDB を生成できませんでした: {1}</value>
+  </data>
+  <data name="GenerationWasCancelled" xml:space="preserve">
+    <value>生成がキャンセルされました。</value>
+  </data>
+  <data name="GoToToken" xml:space="preserve">
+    <value>トークンへ移動</value>
+  </data>
+  <data name="HideEmptyMetadataTables" xml:space="preserve">
+    <value>空のメタデータ テーブルをツリー ビューに表示しない</value>
+  </data>
+  <data name="HighlightCurrentLine" xml:space="preserve">
+    <value>現在の行を強調表示する</value>
+  </data>
+  <data name="HighlightMatchingBraces" xml:space="preserve">
+    <value>対応する中かっこを強調表示する</value>
+  </data>
+  <data name="ILSpyAboutPageTxt" xml:space="preserve">
+    <value>ILSpyAboutPage.txt</value>
+  </data>
+  <data name="ILSpyVersion" xml:space="preserve">
+    <value>ILSpy バージョン </value>
+  </data>
+  <data name="ILSpyVersionAvailable" xml:space="preserve">
+    <value>新しいバージョンの ILSpy を利用できます。</value>
+  </data>
+  <data name="IndentSize" xml:space="preserve">
+    <value>インデント サイズ:</value>
+  </data>
+  <data name="Indentation" xml:space="preserve">
+    <value>インデント</value>
+  </data>
+  <data name="InsertUsingDeclarations" xml:space="preserve">
+    <value>using 宣言を挿入する</value>
+  </data>
+  <data name="InvalidTargetFramework" xml:space="preserve">
+    <value>ターゲット フレームワークが不明です。net48 や net6.0 などのモニカーを入力してください。</value>
+  </data>
+  <data name="ListDeleteConfirmation" xml:space="preserve">
+    <value>選択したアセンブリ一覧を削除しますか?</value>
+  </data>
+  <data name="ListExistsAlready" xml:space="preserve">
+    <value>同じ名前の一覧が見つかりました。</value>
+  </data>
+  <data name="ListsResetConfirmation" xml:space="preserve">
+    <value>すべてのアセンブリ一覧を削除して、既定のアセンブリ一覧を再作成しますか?</value>
+  </data>
+  <data name="LoadAssembliesThatWereLoadedInTheLastInstance" xml:space="preserve">
+    <value>前回のインスタンスで読み込まれたアセンブリを読み込む。</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>読み込み中...</value>
+  </data>
+  <data name="Location" xml:space="preserve">
+    <value>場所</value>
+  </data>
+  <data name="ManageAssemblyLists" xml:space="preserve">
+    <value>アセンブリ一覧の管理</value>
+  </data>
+  <data name="ManageAssembly_Lists" xml:space="preserve">
+    <value>アセンブリ一覧の管理(_L)...</value>
+  </data>
+  <data name="Metadata" xml:space="preserve">
+    <value>メタデータ</value>
+  </data>
+  <data name="Misc" xml:space="preserve">
+    <value>その他</value>
+  </data>
+  <data name="NETFrameworkVersion" xml:space="preserve">
+    <value>.NET バージョン </value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="Navigation" xml:space="preserve">
+    <value>ナビゲーション</value>
+  </data>
+  <data name="NavigationFailed" xml:space="preserve">
+    <value>ターゲットが非表示か、コンパイラによって生成されたクラスであるため、移動できませんでした。
+項目を非表示にしている可能性のあるすべてのフィルターを無効にして ("表示 &gt; 内部の型とメンバーを表示" を有効にするなど)、もう一度お試しください。</value>
+  </data>
+  <data name="NewList" xml:space="preserve">
+    <value>新しい一覧</value>
+  </data>
+  <data name="NewTab" xml:space="preserve">
+    <value>新しいタブ</value>
+  </data>
+  <data name="NugetPackageBrowser" xml:space="preserve">
+    <value>NuGet パッケージ ブラウザー</value>
+  </data>
+  <data name="OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>開く</value>
+  </data>
+  <data name="OpenExplorer" xml:space="preserve">
+    <value>エクスプローラーを開く</value>
+  </data>
+  <data name="OpenFrom" xml:space="preserve">
+    <value>GAC から開く</value>
+  </data>
+  <data name="OpenFromProcess_AddEntryAssembly" xml:space="preserve">
+    <value>エントリ アセンブリの追加(_E)</value>
+  </data>
+  <data name="OpenFromProcess_AddSelected" xml:space="preserve">
+    <value>選択項目の追加(_A)</value>
+  </data>
+  <data name="OpenFromProcess_Architecture" xml:space="preserve">
+    <value>アーキテクチャ</value>
+  </data>
+  <data name="OpenFromProcess_Assemblies" xml:space="preserve">
+    <value>選択したプロセスに読み込まれているアセンブリ:</value>
+  </data>
+  <data name="OpenFromProcess_EntryAssembly" xml:space="preserve">
+    <value>エントリ アセンブリ</value>
+  </data>
+  <data name="OpenFromProcess_Filter" xml:space="preserve">
+    <value>フィルター(_F):</value>
+  </data>
+  <data name="OpenFromProcess_InMemoryAssembly" xml:space="preserve">
+    <value>(メモリから読み込み済み - 開けません)</value>
+  </data>
+  <data name="OpenFromProcess_Location" xml:space="preserve">
+    <value>場所</value>
+  </data>
+  <data name="OpenFromProcess_Pid" xml:space="preserve">
+    <value>PID</value>
+  </data>
+  <data name="OpenFromProcess_Process" xml:space="preserve">
+    <value>プロセス</value>
+  </data>
+  <data name="OpenFromProcess_Refresh" xml:space="preserve">
+    <value>最新の情報に更新(_R)</value>
+  </data>
+  <data name="OpenFromProcess_Runtime" xml:space="preserve">
+    <value>ランタイム</value>
+  </data>
+  <data name="OpenFromProcess_Title" xml:space="preserve">
+    <value>実行中のプロセスから開く</value>
+  </data>
+  <data name="OpenFromProcess_VisibilityHint" xml:space="preserve">
+    <value>現在のユーザーの .NET プロセスのみが一覧に表示されます。診断を無効にして開始されたプロセスは表示されません。</value>
+  </data>
+  <data name="OpenFrom_GAC" xml:space="preserve">
+    <value>GAC から開く(_G)...</value>
+  </data>
+  <data name="OpenFrom_RunningProcess" xml:space="preserve">
+    <value>実行中のプロセスから開く(_R)...</value>
+  </data>
+  <data name="OpenListDialog__Delete" xml:space="preserve">
+    <value>削除(_D)</value>
+  </data>
+  <data name="OpenListDialog__Open" xml:space="preserve">
+    <value>開く(_O)</value>
+  </data>
+  <data name="OperationWasCancelled" xml:space="preserve">
+    <value>操作がキャンセルされました。</value>
+  </data>
+  <data name="Options" xml:space="preserve">
+    <value>オプション</value>
+  </data>
+  <data name="Other" xml:space="preserve">
+    <value>その他</value>
+  </data>
+  <data name="OtherOptions" xml:space="preserve">
+    <value>その他のオプション</value>
+  </data>
+  <data name="OtherResources" xml:space="preserve">
+    <value>その他のリソース</value>
+  </data>
+  <data name="PortablePDBPdbAllFiles" xml:space="preserve">
+    <value>ポータブル PDB|*.pdb|すべてのファイル|*.*</value>
+  </data>
+  <data name="ProjectExportFormatChangeSettingHint" xml:space="preserve">
+    <value>これを変更するには、[オプション] &gt; [逆コンパイラ] &gt; [プロジェクトのエクスポート] &gt; [生成されるプロジェクト ファイル (*.csproj) に新しい SDK スタイル形式を使用する] の設定を切り替えます。</value>
+  </data>
+  <data name="ProjectExportFormatNonSDKHint" xml:space="preserve">
+    <value>SDK スタイルではないプロジェクトが生成されました。詳細については https://docs.microsoft.com/en-us/nuget/resources/check-project-format を参照してください。</value>
+  </data>
+  <data name="ProjectExportFormatSDKHint" xml:space="preserve">
+    <value>SDK スタイルのプロジェクトが生成されました。詳細については https://docs.microsoft.com/en-us/nuget/resources/check-project-format を参照してください。</value>
+  </data>
+  <data name="ProjectExportPathTooLong" xml:space="preserve">
+    <value>名前空間名が長すぎるか、ディレクトリ構造の入れ子が深すぎるため、アセンブリ {0} を逆コンパイルできませんでした。
+
+Windows 10.0.14393 (Windows 10 バージョン 1607) 以降を使用している場合は、"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\FileSystem" に REG_DWORD レジストリ キー "LongPathsEnabled" を値 0x1 で作成すると、"長いパスのサポート" を有効にできます (詳細については https://docs.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation を参照してください)。
+
+これで問題が解決せず、システムが長いパスをサポートしている場合は、入れ子のパス構造を使用してみてください。これは [オプション] &gt; [逆コンパイラ] &gt; [プロジェクトのエクスポート] &gt; [名前空間に入れ子のディレクトリを使用する] の設定を切り替えることで変更できます。"長いパスに対応した" プラットフォームでも、ディレクトリ名の長さには上限があり (Windows/NTFS では 255 文字)、入れ子にすることで回避できます。</value>
+  </data>
+  <data name="PropertyManuallyMissingReferencesListLoadedAssemblies" xml:space="preserve">
+    <value>(プロパティ getter/setter へのアクセスなど)。最適な逆コンパイル結果を得るには、不足している参照を読み込み済みアセンブリの一覧に手動で追加してください。</value>
+  </data>
+  <data name="PublicToken" xml:space="preserve">
+    <value>公開キー トークン</value>
+  </data>
+  <data name="R_ename" xml:space="preserve">
+    <value>名前の変更(_E)</value>
+  </data>
+  <data name="ReferenceName" xml:space="preserve">
+    <value>参照名</value>
+  </data>
+  <data name="ReferencedTypes" xml:space="preserve">
+    <value>参照される型</value>
+  </data>
+  <data name="References" xml:space="preserve">
+    <value>参照</value>
+  </data>
+  <data name="RefreshCommand_ReloadAssemblies" xml:space="preserve">
+    <value>すべてのアセンブリを再読み込み</value>
+  </data>
+  <data name="ReloadAssemblies" xml:space="preserve">
+    <value>すべてのアセンブリを再読み込み</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="RemoveDeadSideEffectFreeCode" xml:space="preserve">
+    <value>デッド コードと副作用のないコードを削除する</value>
+  </data>
+  <data name="RemoveShellIntegration" xml:space="preserve">
+    <value>シェル統合を削除</value>
+  </data>
+  <data name="RemoveShellIntegrationMessage" xml:space="preserve">
+    <value>レジストリの "HKCU\Software\Classes\dllfile\shell\Open with ILSpy\command" と "HKCU\Software\Classes\exefile\shell\Open with ILSpy\command" から "{0}" を削除します。
+
+続行しますか?</value>
+  </data>
+  <data name="RenameList" xml:space="preserve">
+    <value>一覧の名前を変更</value>
+  </data>
+  <data name="ResetTargetFramework" xml:space="preserve">
+    <value>ターゲット フレームワークをリセット</value>
+  </data>
+  <data name="ResetToDefaults" xml:space="preserve">
+    <value>既定値に戻す</value>
+  </data>
+  <data name="ResetToDefaultsConfirmationMessage" xml:space="preserve">
+    <value>アクティブなページの既定の設定を読み込みますか?</value>
+  </data>
+  <data name="ResourcesFileFilter" xml:space="preserve">
+    <value>リソース ファイル (*.resources)|*.resources|リソース XML ファイル|*.resx</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="SaveCode" xml:space="preserve">
+    <value>コードを保存</value>
+  </data>
+  <data name="ScopeSearchToThisAssembly" xml:space="preserve">
+    <value>検索範囲をこのアセンブリに限定</value>
+  </data>
+  <data name="ScopeSearchToThisNamespace" xml:space="preserve">
+    <value>検索範囲をこの名前空間に限定</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>検索...</value>
+  </data>
+  <data name="SearchAbortedMoreThan1000ResultsFound" xml:space="preserve">
+    <value>検索を中止しました。1000 件を超える結果が見つかりました。</value>
+  </data>
+  <data name="SearchCtrlShiftFOrCtrlE" xml:space="preserve">
+    <value>検索 (Ctrl+Shift+F または Ctrl+E)</value>
+  </data>
+  <data name="SearchMSDN" xml:space="preserve">
+    <value>Microsoft Docs を検索...</value>
+  </data>
+  <data name="SearchPane_Search" xml:space="preserve">
+    <value>検索</value>
+  </data>
+  <data name="Searching" xml:space="preserve">
+    <value>検索しています...</value>
+  </data>
+  <data name="Select" xml:space="preserve">
+    <value>すべて選択</value>
+  </data>
+  <data name="SelectAssembliesOpen" xml:space="preserve">
+    <value>開くアセンブリを選択してください:</value>
+  </data>
+  <data name="SelectAssemblyListDropdownTooltip" xml:space="preserve">
+    <value>アセンブリの一覧を選択 (Alt+A)</value>
+  </data>
+  <data name="SelectLanguageDropdownTooltip" xml:space="preserve">
+    <value>逆コンパイル先の言語を選択 (Alt+L)</value>
+  </data>
+  <data name="SelectList" xml:space="preserve">
+    <value>一覧を選択してください:</value>
+  </data>
+  <data name="SelectPDB" xml:space="preserve">
+    <value>PDB を選択...</value>
+  </data>
+  <data name="SelectPDBOutputFolder" xml:space="preserve">
+    <value>ターゲット フォルダーを選択</value>
+  </data>
+  <data name="SelectVersionDropdownTooltip" xml:space="preserve">
+    <value>出力する言語のバージョンを選択 (Alt+E)</value>
+  </data>
+  <data name="SetTargetFramework" xml:space="preserve">
+    <value>ターゲット フレームワークを設定...</value>
+  </data>
+  <data name="SettingsChangeRestartRequired" xml:space="preserve">
+    <value>変更を有効にするには ILSpy を再起動する必要があります。</value>
+  </data>
+  <data name="Shell" xml:space="preserve">
+    <value>シェル</value>
+  </data>
+  <data name="ShowAllTypesAndMembers" xml:space="preserve">
+    <value>すべての型とメンバーを表示</value>
+  </data>
+  <data name="ShowAssemblyLoad" xml:space="preserve">
+    <value>アセンブリ読み込みログを表示</value>
+  </data>
+  <data name="ShowChildIndexInBlock" xml:space="preserve">
+    <value>ShowChildIndexInBlock</value>
+  </data>
+  <data name="ShowDocumentationDecompiledCode" xml:space="preserve">
+    <value>逆コンパイルされたコードに XML ドキュメントを表示する</value>
+  </data>
+  <data name="ShowILRanges" xml:space="preserve">
+    <value>ShowILRanges</value>
+  </data>
+  <data name="ShowInfoFromDebugSymbolsAvailable" xml:space="preserve">
+    <value>デバッグ シンボルの情報を表示する (利用可能な場合)</value>
+  </data>
+  <data name="ShowInternalTypesMembers" xml:space="preserve">
+    <value>public、private、internal を表示</value>
+  </data>
+  <data name="ShowLineNumbers" xml:space="preserve">
+    <value>行番号を表示する</value>
+  </data>
+  <data name="ShowMetadataTokens" xml:space="preserve">
+    <value>メタデータ トークンを表示する</value>
+  </data>
+  <data name="ShowMetadataTokensInBase10" xml:space="preserve">
+    <value>メタデータ トークンを 10 進数で表示する</value>
+  </data>
+  <data name="ShowPublicOnlyTypesMembers" xml:space="preserve">
+    <value>public な型とメンバーのみを表示</value>
+  </data>
+  <data name="ShowRawOffsetsAndBytesBeforeInstruction" xml:space="preserve">
+    <value>各命令の前に生のオフセットとバイトを表示する</value>
+  </data>
+  <data name="ShowStateAfterThisStep" xml:space="preserve">
+    <value>このステップ後の状態を表示</value>
+  </data>
+  <data name="ShowStateBeforeThisStep" xml:space="preserve">
+    <value>このステップ前の状態を表示</value>
+  </data>
+  <data name="Show_allTypesAndMembers" xml:space="preserve">
+    <value>すべての型とメンバーを表示(_A)</value>
+  </data>
+  <data name="Show_internalTypesMembers" xml:space="preserve">
+    <value>public、private、internal を表示</value>
+  </data>
+  <data name="Show_publiconlyTypesMembers" xml:space="preserve">
+    <value>public な型とメンバーのみを表示(_P)</value>
+  </data>
+  <data name="Size" xml:space="preserve">
+    <value>サイズ:</value>
+  </data>
+  <data name="SortAssemblyListName" xml:space="preserve">
+    <value>アセンブリ一覧を名前で並べ替え</value>
+  </data>
+  <data name="SortAssembly_listName" xml:space="preserve">
+    <value>アセンブリ一覧を名前で並べ替え(_L)</value>
+  </data>
+  <data name="SortResultsFitness" xml:space="preserve">
+    <value>結果を適合度で並べ替え</value>
+  </data>
+  <data name="StandBy" xml:space="preserve">
+    <value>お待ちください...</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>状態</value>
+  </data>
+  <data name="StringTable" xml:space="preserve">
+    <value>文字列テーブル</value>
+  </data>
+  <data name="StyleTheWindowTitleBar" xml:space="preserve">
+    <value>ウィンドウのタイトル バーにスタイルを適用する</value>
+  </data>
+  <data name="TabSize" xml:space="preserve">
+    <value>タブ サイズ:</value>
+  </data>
+  <data name="TargetFramework" xml:space="preserve">
+    <value>ターゲット フレームワーク:</value>
+  </data>
+  <data name="Theme" xml:space="preserve">
+    <value>テーマ</value>
+  </data>
+  <data name="ToggleFolding" xml:space="preserve">
+    <value>すべての折りたたみを切り替え</value>
+  </data>
+  <data name="TreeViewOptions" xml:space="preserve">
+    <value>ツリー ビュー オプション</value>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>型</value>
+  </data>
+  <data name="UILanguage" xml:space="preserve">
+    <value>UI 言語</value>
+  </data>
+  <data name="UILanguage_System" xml:space="preserve">
+    <value>システム</value>
+  </data>
+  <data name="UpdateILSpyFound" xml:space="preserve">
+    <value>ILSpy の更新プログラムはありません。</value>
+  </data>
+  <data name="UseFieldSugar" xml:space="preserve">
+    <value>UseFieldSugar</value>
+  </data>
+  <data name="UseLogicOperationSugar" xml:space="preserve">
+    <value>UseLogicOperationSugar</value>
+  </data>
+  <data name="UseNestedNamespaceNodes" xml:space="preserve">
+    <value>入れ子の名前空間構造を使用する</value>
+  </data>
+  <data name="UseTabsInsteadOfSpaces" xml:space="preserve">
+    <value>スペースの代わりにタブを使用する</value>
+  </data>
+  <data name="UsingLatestRelease" xml:space="preserve">
+    <value>最新のリリースを使用しています。</value>
+  </data>
+  <data name="UsingNightlyBuildNewerThanLatestRelease" xml:space="preserve">
+    <value>最新のリリースより新しいナイトリー ビルドを使用しています。</value>
+  </data>
+  <data name="Value" xml:space="preserve">
+    <value>値</value>
+  </data>
+  <data name="ValueString" xml:space="preserve">
+    <value>値 (文字列)</value>
+  </data>
+  <data name="VariableNamesFromDebugSymbolsAvailable" xml:space="preserve">
+    <value>デバッグ シンボルの変数名を使用する (利用可能な場合)</value>
+  </data>
+  <data name="Version" xml:space="preserve">
+    <value>バージョン</value>
+  </data>
+  <data name="VersionAvailable" xml:space="preserve">
+    <value>バージョン {0} を利用できます。</value>
+  </data>
+  <data name="View" xml:space="preserve">
+    <value>表示</value>
+  </data>
+  <data name="VisualStudioSolutionFileSlnAllFiles" xml:space="preserve">
+    <value>Visual Studio ソリューション ファイル|*.sln|すべてのファイル|*.*</value>
+  </data>
+  <data name="WarningAsmMarkedRef" xml:space="preserve">
+    <value>警告: このアセンブリは '参照アセンブリ' としてマークされています。つまり、メタデータのみが含まれ、実行可能コードは含まれていません。</value>
+  </data>
+  <data name="WarningSomeAssemblyReference" xml:space="preserve">
+    <value>警告: 一部のアセンブリ参照を自動的に解決できませんでした。そのため、一部が正しく逆コンパイルされない可能性があります。</value>
+  </data>
+  <data name="WatermarkText" xml:space="preserve">
+    <value>t:型名、m:メンバー、c:定数 で検索します。完全一致 (=語)、含まない (-語)、含む (+語) を使用できます。/reg(ular)?Ex(pressions)?/ のような正規表現も使用でき、両方の組み合わせ (t:/Type(Name)?/...) も可能です</value>
+  </data>
+  <data name="Window_CloseAllDocuments" xml:space="preserve">
+    <value>すべてのドキュメントを閉じる(_C)</value>
+  </data>
+  <data name="Window_ResetLayout" xml:space="preserve">
+    <value>レイアウトのリセット(_R)</value>
+  </data>
+  <data name="_About" xml:space="preserve">
+    <value>バージョン情報(_A)</value>
+  </data>
+  <data name="_AddMainList" xml:space="preserve">
+    <value>メイン一覧に追加(_A)</value>
+  </data>
+  <data name="_Analyzer" xml:space="preserve">
+    <value>アナライザー(_Z)</value>
+  </data>
+  <data name="_Assemblies" xml:space="preserve">
+    <value>アセンブリ(_A)</value>
+  </data>
+  <data name="_CheckUpdates" xml:space="preserve">
+    <value>更新プログラムの確認(_C)</value>
+  </data>
+  <data name="_CollapseTreeNodes" xml:space="preserve">
+    <value>すべてのツリー ノードを折りたたむ(_C)</value>
+  </data>
+  <data name="_CreateDiagram" xml:space="preserve">
+    <value>ダイアグラムの作成(_D)...</value>
+  </data>
+  <data name="_File" xml:space="preserve">
+    <value>ファイル(_F)</value>
+  </data>
+  <data name="_Help" xml:space="preserve">
+    <value>ヘルプ(_H)</value>
+  </data>
+  <data name="_LoadDependencies" xml:space="preserve">
+    <value>依存関係の読み込み(_L)</value>
+  </data>
+  <data name="_New" xml:space="preserve">
+    <value>新規作成(_N)</value>
+  </data>
+  <data name="_Open" xml:space="preserve">
+    <value>開く(_O)...</value>
+  </data>
+  <data name="_OpenCommandLineHere" xml:space="preserve">
+    <value>ここでコマンド ラインを開く(_O)</value>
+  </data>
+  <data name="_OpenContainingFolder" xml:space="preserve">
+    <value>このファイルのあるフォルダーを開く(_O)</value>
+  </data>
+  <data name="_Options" xml:space="preserve">
+    <value>オプション(_O)...</value>
+  </data>
+  <data name="_Reload" xml:space="preserve">
+    <value>再読み込み(_R)</value>
+  </data>
+  <data name="_Remove" xml:space="preserve">
+    <value>削除(_R)</value>
+  </data>
+  <data name="_RemoveAssembliesWithLoadErrors" xml:space="preserve">
+    <value>読み込みエラーのあるアセンブリを削除(_R)</value>
+  </data>
+  <data name="_Reset" xml:space="preserve">
+    <value>リセット(_R)</value>
+  </data>
+  <data name="_Resources" xml:space="preserve">
+    <value>リソース</value>
+  </data>
+  <data name="_SaveCode" xml:space="preserve">
+    <value>コードを保存(_S)...</value>
+  </data>
+  <data name="_Search" xml:space="preserve">
+    <value>検索(_S):</value>
+  </data>
+  <data name="_SearchFor" xml:space="preserve">
+    <value>検索対象(_S):</value>
+  </data>
+  <data name="_ShowDebugSteps" xml:space="preserve">
+    <value>デバッグ ステップを表示(_S)</value>
+  </data>
+  <data name="_ToggleFolding" xml:space="preserve">
+    <value>折りたたみを切り替え</value>
+  </data>
+  <data name="_View" xml:space="preserve">
+    <value>表示(_V)</value>
+  </data>
+  <data name="_Window" xml:space="preserve">
+    <value>ウィンドウ(_W)</value>
+  </data>
+  <data name="SearchMode_TypesAndMembers" xml:space="preserve">
+    <value>型とメンバー</value>
+  </data>
+  <data name="SearchMode_Type" xml:space="preserve">
+    <value>型</value>
+  </data>
+  <data name="SearchMode_Member" xml:space="preserve">
+    <value>メンバー</value>
+  </data>
+  <data name="SearchMode_Method" xml:space="preserve">
+    <value>メソッド</value>
+  </data>
+  <data name="SearchMode_Field" xml:space="preserve">
+    <value>フィールド</value>
+  </data>
+  <data name="SearchMode_Property" xml:space="preserve">
+    <value>プロパティ</value>
+  </data>
+  <data name="SearchMode_Event" xml:space="preserve">
+    <value>イベント</value>
+  </data>
+  <data name="SearchMode_Constant" xml:space="preserve">
+    <value>定数</value>
+  </data>
+  <data name="SearchMode_MetadataToken" xml:space="preserve">
+    <value>メタデータ トークン</value>
+  </data>
+  <data name="SearchMode_Resource" xml:space="preserve">
+    <value>リソース</value>
+  </data>
+  <data name="SearchMode_Assembly" xml:space="preserve">
+    <value>アセンブリ</value>
+  </data>
+  <data name="SearchMode_Namespace" xml:space="preserve">
+    <value>名前空間</value>
+  </data>
+  <data name="Analyzer_AppliedTo" xml:space="preserve">
+    <value>適用先</value>
+  </data>
+  <data name="Analyzer_ImplementedBy" xml:space="preserve">
+    <value>実装元</value>
+  </data>
+  <data name="Analyzer_OverriddenBy" xml:space="preserve">
+    <value>オーバーライド元</value>
+  </data>
+  <data name="Analyzer_AssignedBy" xml:space="preserve">
+    <value>代入元</value>
+  </data>
+  <data name="Analyzer_ReadBy" xml:space="preserve">
+    <value>読み取り元</value>
+  </data>
+  <data name="Analyzer_AddressTakenBy" xml:space="preserve">
+    <value>アドレス取得元</value>
+  </data>
+  <data name="Analyzer_Implements" xml:space="preserve">
+    <value>実装</value>
+  </data>
+  <data name="Analyzer_Overrides" xml:space="preserve">
+    <value>オーバーライド</value>
+  </data>
+  <data name="Analyzer_UsedBy" xml:space="preserve">
+    <value>使用元</value>
+  </data>
+  <data name="Analyzer_Uses" xml:space="preserve">
+    <value>使用先</value>
+  </data>
+  <data name="Analyzer_ExposedBy" xml:space="preserve">
+    <value>公開元</value>
+  </data>
+  <data name="Analyzer_ExtensionMethods" xml:space="preserve">
+    <value>拡張メソッド</value>
+  </data>
+  <data name="Analyzer_InstantiatedBy" xml:space="preserve">
+    <value>インスタンス化元</value>
+  </data>
+  <data name="AnalyzerResultCount" xml:space="preserve">
+    <value>{0} ({2} ミリ秒で {1} 件)</value>
+  </data>
+</root>

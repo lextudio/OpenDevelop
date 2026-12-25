@@ -1,0 +1,1297 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!--
+    Microsoft ResX Schema
+
+    Version 2.0
+
+    The primary goals of this format is to allow a simple XML format
+    that is mostly human readable. The generation and parsing of the
+    various data types are done through the TypeConverter classes
+    associated with the data types.
+
+    Example:
+
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+
+    There are any number of "resheader" rows that contain simple
+    name/value pairs.
+
+    Each data row contains a name, and value. The row also contains a
+    type or mimetype. Type corresponds to a .NET class that support
+    text/value conversion through the TypeConverter architecture.
+    Classes that don't support this are serialized and stored with the
+    mimetype set.
+
+    The mimetype is used for serialized objects, and tells the
+    ResXResourceReader how to depersist the object. This is currently not
+    extensible. For a given mimetype the value must be set accordingly:
+
+    Note - application/x-microsoft.net.object.binary.base64 is the format
+    that the ResXResourceWriter will generate, however the reader can
+    read any of the formats listed below.
+
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="About" xml:space="preserve">
+    <value>Sobre</value>
+  </data>
+  <data name="AddPreconfiguredList" xml:space="preserve">
+    <value>Adicionar lista predefinida...</value>
+  </data>
+  <data name="AddShellIntegration" xml:space="preserve">
+    <value>Adicionar integração com o shell</value>
+  </data>
+  <data name="AddShellIntegrationMessage" xml:space="preserve">
+    <value>Isso adicionará "{0}" ao registro em "HKCU\Software\Classes\dllfile\shell\Open with ILSpy\command" e "HKCU\Software\Classes\exefile\shell\Open with ILSpy\command" para permitir abrir arquivos .dll e .exe pelo menu de contexto do Windows Explorer.
+
+Deseja continuar?</value>
+  </data>
+  <data name="AllFiles" xml:space="preserve">
+    <value>|Todos os arquivos|*.*</value>
+  </data>
+  <data name="AllowMultipleInstances" xml:space="preserve">
+    <value>Permitir várias instâncias</value>
+  </data>
+  <data name="AlwaysBraces" xml:space="preserve">
+    <value>Sempre usar chaves</value>
+  </data>
+  <data name="Analyze" xml:space="preserve">
+    <value>Analisar</value>
+  </data>
+  <data name="Assemblies" xml:space="preserve">
+    <value>Assemblies</value>
+  </data>
+  <data name="Assembly" xml:space="preserve">
+    <value>Assembly</value>
+  </data>
+  <data name="AssemblySaveCodeDirectoryNotEmpty" xml:space="preserve">
+    <value>O diretório não está vazio. Os arquivos serão substituídos.
+Tem certeza de que deseja continuar?</value>
+  </data>
+  <data name="AssemblySaveCodeDirectoryNotEmptyTitle" xml:space="preserve">
+    <value>O diretório do projeto não está vazio</value>
+  </data>
+  <data name="AutomaticallyCheckUpdatesEveryWeek" xml:space="preserve">
+    <value>Verificar atualizações automaticamente toda semana</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Voltar</value>
+  </data>
+  <data name="BaseTypes" xml:space="preserve">
+    <value>Tipos base</value>
+  </data>
+  <data name="C_lone" xml:space="preserve">
+    <value>C_lonar</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="CannotAnalyzeMissingRef" xml:space="preserve">
+    <value>Não foi possível resolver a entidade. Não é possível analisar entidades de referências de assembly ausentes. Adicione a referência ausente e tente novamente.</value>
+  </data>
+  <data name="CannotCreatePDBFile" xml:space="preserve">
+    <value>Não é possível criar o arquivo PDB para {0} porque o tipo de diretório de depuração PE 'CodeView' está ausente.</value>
+  </data>
+  <data name="CheckAgain" xml:space="preserve">
+    <value>Verificar novamente</value>
+  </data>
+  <data name="CheckUpdates" xml:space="preserve">
+    <value>Verificar atualizações</value>
+  </data>
+  <data name="Checking" xml:space="preserve">
+    <value>Verificando...</value>
+  </data>
+  <data name="ClearAssemblyList" xml:space="preserve">
+    <value>Limpar lista de assemblies</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Fechar</value>
+  </data>
+  <data name="CollapseTreeNodes" xml:space="preserve">
+    <value>Recolher todos os nós da árvore</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Copiar</value>
+  </data>
+  <data name="CopyErrorMessage" xml:space="preserve">
+    <value>Copiar mensagem de erro</value>
+  </data>
+  <data name="CopyName" xml:space="preserve">
+    <value>Copiar nome totalmente qualificado</value>
+  </data>
+  <data name="CouldNotUseSdkStyleProjectFormat" xml:space="preserve">
+    <value>Não foi possível usar o formato de projeto no estilo SDK porque nenhum moniker de estrutura de destino compatível foi encontrado.</value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>Criar</value>
+  </data>
+  <data name="CreatingDiagram" xml:space="preserve">
+    <value>Criando diagrama...</value>
+  </data>
+  <data name="CultureLabel" xml:space="preserve">
+    <value>Cultura</value>
+  </data>
+  <data name="DEBUGDecompile" xml:space="preserve">
+    <value>DEBUG -- Descompilar tudo</value>
+  </data>
+  <data name="DEBUGDecompile100x" xml:space="preserve">
+    <value>DEBUG -- Descompilar 100x</value>
+  </data>
+  <data name="DEBUGDisassemble" xml:space="preserve">
+    <value>DEBUG -- Desmontar tudo</value>
+  </data>
+  <data name="DEBUGDumpPDBAsXML" xml:space="preserve">
+    <value>DEBUG -- Despejar PDB como XML</value>
+  </data>
+  <data name="DebugSteps" xml:space="preserve">
+    <value>Etapas de depuração</value>
+  </data>
+  <data name="DebugThisStep" xml:space="preserve">
+    <value>Depurar esta etapa</value>
+  </data>
+  <data name="DecodeCustomAttributeBlobs" xml:space="preserve">
+    <value>Decodificar blobs de atributos personalizados</value>
+  </data>
+  <data name="DecompilationCompleteInF1Seconds" xml:space="preserve">
+    <value>Descompilação concluída em {0:F1} segundos.</value>
+  </data>
+  <data name="DecompilationViewOptions" xml:space="preserve">
+    <value>Opções de exibição da descompilação</value>
+  </data>
+  <data name="DecompilationWasCancelled" xml:space="preserve">
+    <value>A descompilação foi cancelada.</value>
+  </data>
+  <data name="Decompile" xml:space="preserve">
+    <value>Descompilar</value>
+  </data>
+  <data name="DecompileToNewPanel" xml:space="preserve">
+    <value>Descompilar em nova guia</value>
+  </data>
+  <data name="Decompiler" xml:space="preserve">
+    <value>Descompilador</value>
+  </data>
+  <data name="DecompilerSettings.AggressiveInlining" xml:space="preserve">
+    <value>Sempre embutir variáveis locais, se possível</value>
+  </data>
+  <data name="DecompilerSettings.AllowExtensionAddMethodsInCollectionInitializerExpressions" xml:space="preserve">
+    <value>Permitir métodos de extensão 'Add' em expressões de inicializador de coleção</value>
+  </data>
+  <data name="DecompilerSettings.AllowExtensionMethodSyntaxOnRef" xml:space="preserve">
+    <value>Usar métodos de extensão 'ref'</value>
+  </data>
+  <data name="DecompilerSettings.AlwaysCastTargetsOfExplicitInterfaceImplementationCalls" xml:space="preserve">
+    <value>Sempre converter os destinos de chamadas de implementação explícita de interface</value>
+  </data>
+  <data name="DecompilerSettings.AlwaysMoveInitializer" xml:space="preserve">
+    <value>Sempre mover inicializadores de campo dos construtores para as declarações</value>
+  </data>
+  <data name="DecompilerSettings.AlwaysQualifyMemberReferences" xml:space="preserve">
+    <value>Sempre qualificar referências de membros</value>
+  </data>
+  <data name="DecompilerSettings.AlwaysShowEnumMemberValues" xml:space="preserve">
+    <value>Sempre mostrar os valores dos membros de enumeração</value>
+  </data>
+  <data name="DecompilerSettings.AlwaysUseBraces" xml:space="preserve">
+    <value>Sempre usar chaves</value>
+  </data>
+  <data name="DecompilerSettings.AlwaysUseGlobal" xml:space="preserve">
+    <value>Sempre qualificar totalmente os namespaces com o prefixo "global::"</value>
+  </data>
+  <data name="DecompilerSettings.ApplyWindowsRuntimeProjectionsOnLoadedAssemblies" xml:space="preserve">
+    <value>Aplicar projeções do Windows Runtime aos assemblies carregados</value>
+  </data>
+  <data name="DecompilerSettings.ArrayInitializerExpressions" xml:space="preserve">
+    <value>Expressões de inicializador de matriz</value>
+  </data>
+  <data name="DecompilerSettings.AsyncEnumerator" xml:space="preserve">
+    <value>Descompilar métodos async IAsyncEnumerator</value>
+  </data>
+  <data name="DecompilerSettings.AutoLoadAssemblyReferences" xml:space="preserve">
+    <value>Carregar referências de assembly automaticamente</value>
+  </data>
+  <data name="DecompilerSettings.CheckForOverflowUnderflow" xml:space="preserve">
+    <value>Verificar estouro e estouro negativo em operadores</value>
+  </data>
+  <data name="DecompilerSettings.CheckedOperators" xml:space="preserve">
+    <value>Operadores checked definidos pelo usuário</value>
+  </data>
+  <data name="DecompilerSettings.DecompileAnonymousMethodsLambdas" xml:space="preserve">
+    <value>Descompilar métodos anônimos/lambdas</value>
+  </data>
+  <data name="DecompilerSettings.DecompileAnonymousTypes" xml:space="preserve">
+    <value>Descompilar tipos anônimos</value>
+  </data>
+  <data name="DecompilerSettings.DecompileAsyncMethods" xml:space="preserve">
+    <value>Descompilar métodos async</value>
+  </data>
+  <data name="DecompilerSettings.DecompileAutomaticEvents" xml:space="preserve">
+    <value>Descompilar eventos automáticos</value>
+  </data>
+  <data name="DecompilerSettings.DecompileAutomaticProperties" xml:space="preserve">
+    <value>Descompilar propriedades automáticas</value>
+  </data>
+  <data name="DecompilerSettings.DecompileAwaitInCatchFinallyBlocks" xml:space="preserve">
+    <value>Descompilar await em blocos catch/finally</value>
+  </data>
+  <data name="DecompilerSettings.DecompileC10PublicUnsafeFixedIntArr10Members" xml:space="preserve">
+    <value>Descompilar membros 'public unsafe fixed int arr[10];' do C# 1.0</value>
+  </data>
+  <data name="DecompilerSettings.DecompileDecimalConstantAsSimpleLiteralValues" xml:space="preserve">
+    <value>Descompilar [DecimalConstant(...)] como valores literais simples</value>
+  </data>
+  <data name="DecompilerSettings.DecompileEnumeratorsYieldReturn" xml:space="preserve">
+    <value>Descompilar enumeradores (yield return)</value>
+  </data>
+  <data name="DecompilerSettings.DecompileExpressionTrees" xml:space="preserve">
+    <value>Descompilar árvores de expressão</value>
+  </data>
+  <data name="DecompilerSettings.DecompileForEachWithGetEnumeratorExtension" xml:space="preserve">
+    <value>Descompilar instruções foreach com métodos de extensão GetEnumerator</value>
+  </data>
+  <data name="DecompilerSettings.DecompileParamsCollections" xml:space="preserve">
+    <value>Descompilar coleções params</value>
+  </data>
+  <data name="DecompilerSettings.DecompileUseOfTheDynamicType" xml:space="preserve">
+    <value>Descompilar o uso do tipo 'dynamic'</value>
+  </data>
+  <data name="DecompilerSettings.Deconstruction" xml:space="preserve">
+    <value>Detectar atribuições de desconstrução</value>
+  </data>
+  <data name="DecompilerSettings.DetectAsyncUsingAndForeachStatements" xml:space="preserve">
+    <value>Detectar instruções using e foreach com await</value>
+  </data>
+  <data name="DecompilerSettings.DetectForeachStatements" xml:space="preserve">
+    <value>Detectar instruções foreach</value>
+  </data>
+  <data name="DecompilerSettings.DetectLockStatements" xml:space="preserve">
+    <value>Detectar instruções lock</value>
+  </data>
+  <data name="DecompilerSettings.DetectSwitchOnString" xml:space="preserve">
+    <value>Detectar switch em string</value>
+  </data>
+  <data name="DecompilerSettings.DetectTupleComparisons" xml:space="preserve">
+    <value>Detectar comparações de tuplas</value>
+  </data>
+  <data name="DecompilerSettings.DetectUsingStatements" xml:space="preserve">
+    <value>Detectar instruções using</value>
+  </data>
+  <data name="DecompilerSettings.DictionaryInitializerExpressions" xml:space="preserve">
+    <value>Expressões de inicializador de dicionário</value>
+  </data>
+  <data name="DecompilerSettings.DoWhileStatement" xml:space="preserve">
+    <value>Transformar em do-while, se possível</value>
+  </data>
+  <data name="DecompilerSettings.ExpandParamsArguments" xml:space="preserve">
+    <value>Expandir argumentos params removendo a criação explícita de matriz</value>
+  </data>
+  <data name="DecompilerSettings.FSpecificOptions" xml:space="preserve">
+    <value>Opções específicas do F#</value>
+  </data>
+  <data name="DecompilerSettings.FileScopedNamespaces" xml:space="preserve">
+    <value>Usar declarações de namespace com escopo de arquivo</value>
+  </data>
+  <data name="DecompilerSettings.FirstClassSpanTypes" xml:space="preserve">
+    <value>Tratar Span&lt;T&gt; e ReadOnlySpan&lt;T&gt; como tipos internos</value>
+  </data>
+  <data name="DecompilerSettings.ForStatement" xml:space="preserve">
+    <value>Transformar em for, se possível</value>
+  </data>
+  <data name="DecompilerSettings.FunctionPointers" xml:space="preserve">
+    <value>Ponteiros de função</value>
+  </data>
+  <data name="DecompilerSettings.GetterOnlyAutomaticProperties" xml:space="preserve">
+    <value>Descompilar propriedades automáticas somente getter</value>
+  </data>
+  <data name="DecompilerSettings.IncludeXMLDocumentationCommentsInTheDecompiledCode" xml:space="preserve">
+    <value>Incluir comentários de documentação XML no código descompilado</value>
+  </data>
+  <data name="DecompilerSettings.InitAccessors" xml:space="preserve">
+    <value>Permitir acessadores init;</value>
+  </data>
+  <data name="DecompilerSettings.InsertUsingDeclarations" xml:space="preserve">
+    <value>Inserir declarações using</value>
+  </data>
+  <data name="DecompilerSettings.IntroduceLocalFunctions" xml:space="preserve">
+    <value>Introduzir funções locais</value>
+  </data>
+  <data name="DecompilerSettings.IntroducePrivateProtectedAccessibility" xml:space="preserve">
+    <value>Introduzir a acessibilidade 'private protected'</value>
+  </data>
+  <data name="DecompilerSettings.IntroduceStaticLocalFunctions" xml:space="preserve">
+    <value>Introduzir funções locais estáticas</value>
+  </data>
+  <data name="DecompilerSettings.IsByRefLikeAttributeShouldBeReplacedWithRefModifiersOnStructs" xml:space="preserve">
+    <value>IsByRefLikeAttribute deve ser substituído por modificadores 'ref' em structs</value>
+  </data>
+  <data name="DecompilerSettings.IsReadOnlyAttributeShouldBeReplacedWithReadonlyInModifiersOnStructsParameters" xml:space="preserve">
+    <value>IsReadOnlyAttribute deve ser substituído por modificadores 'readonly'/'in' em structs/parâmetros</value>
+  </data>
+  <data name="DecompilerSettings.IsUnmanagedAttributeOnTypeParametersShouldBeReplacedWithUnmanagedConstraints" xml:space="preserve">
+    <value>IsUnmanagedAttribute em parâmetros de tipo deve ser substituído por restrições 'unmanaged'</value>
+  </data>
+  <data name="DecompilerSettings.NativeIntegers" xml:space="preserve">
+    <value>Usar os tipos nint/nuint</value>
+  </data>
+  <data name="DecompilerSettings.NullPropagation" xml:space="preserve">
+    <value>Descompilar os operadores ?. e ?[]</value>
+  </data>
+  <data name="DecompilerSettings.NullableReferenceTypes" xml:space="preserve">
+    <value>Tipos de referência anuláveis</value>
+  </data>
+  <data name="DecompilerSettings.NumericIntPtr" xml:space="preserve">
+    <value>Tratar (U)IntPtr como n(u)int</value>
+  </data>
+  <data name="DecompilerSettings.ObjectCollectionInitializerExpressions" xml:space="preserve">
+    <value>Expressões de inicializador de objeto/coleção</value>
+  </data>
+  <data name="DecompilerSettings.Other" xml:space="preserve">
+    <value>Outros</value>
+  </data>
+  <data name="DecompilerSettings.PatternCombinators" xml:space="preserve">
+    <value>Combinadores de padrão (and, or, not)</value>
+  </data>
+  <data name="DecompilerSettings.PatternMatching" xml:space="preserve">
+    <value>Usar expressões de correspondência de padrões</value>
+  </data>
+  <data name="DecompilerSettings.ProjectExport" xml:space="preserve">
+    <value>Exportação de projeto</value>
+  </data>
+  <data name="DecompilerSettings.Ranges" xml:space="preserve">
+    <value>Intervalos</value>
+  </data>
+  <data name="DecompilerSettings.ReadOnlyMethods" xml:space="preserve">
+    <value>Métodos somente leitura</value>
+  </data>
+  <data name="DecompilerSettings.RecordClasses" xml:space="preserve">
+    <value>Classes record</value>
+  </data>
+  <data name="DecompilerSettings.RecordStructs" xml:space="preserve">
+    <value>Structs record</value>
+  </data>
+  <data name="DecompilerSettings.RecursivePatternMatching" xml:space="preserve">
+    <value>Correspondência de padrões recursiva</value>
+  </data>
+  <data name="DecompilerSettings.RefReadOnlyParameters" xml:space="preserve">
+    <value>Parâmetros 'ref readonly'</value>
+  </data>
+  <data name="DecompilerSettings.RelationalPatterns" xml:space="preserve">
+    <value>Padrões relacionais</value>
+  </data>
+  <data name="DecompilerSettings.RemoveDeadAndSideEffectFreeCodeUseWithCaution" xml:space="preserve">
+    <value>Remover código morto e sem efeitos colaterais (use com cuidado!)</value>
+  </data>
+  <data name="DecompilerSettings.RemoveDeadStores" xml:space="preserve">
+    <value>Remover armazenamentos mortos (use com cuidado!)</value>
+  </data>
+  <data name="DecompilerSettings.RemoveOptionalArgumentsIfPossible" xml:space="preserve">
+    <value>Remover argumentos opcionais, se possível</value>
+  </data>
+  <data name="DecompilerSettings.RequiredMembers" xml:space="preserve">
+    <value>Membros obrigatórios</value>
+  </data>
+  <data name="DecompilerSettings.RuntimeAsync" xml:space="preserve">
+    <value>Descompilar métodos runtime-async (System.Runtime.CompilerServices.AsyncHelpers)</value>
+  </data>
+  <data name="DecompilerSettings.ScopedRef" xml:space="preserve">
+    <value>Anotação de tempo de vida 'scoped'</value>
+  </data>
+  <data name="DecompilerSettings.SeparateLocalVariableDeclarations" xml:space="preserve">
+    <value>Separar declarações de variáveis locais e inicializadores (int x = 5; -&gt; int x; x = 5;), se possível</value>
+  </data>
+  <data name="DecompilerSettings.ShowInfoFromDebugSymbolsIfAvailable" xml:space="preserve">
+    <value>Mostrar informações dos símbolos de depuração, se disponíveis</value>
+  </data>
+  <data name="DecompilerSettings.SortCustomAttributes" xml:space="preserve">
+    <value>Classificar atributos personalizados</value>
+  </data>
+  <data name="DecompilerSettings.SparseIntegerSwitch" xml:space="preserve">
+    <value>Detectar switch em inteiro mesmo que o código IL não use uma tabela de saltos</value>
+  </data>
+  <data name="DecompilerSettings.StringConcat" xml:space="preserve">
+    <value>Descompilar chamadas 'string.Concat(a, b)' em 'a + b'</value>
+  </data>
+  <data name="DecompilerSettings.StructDefaultConstructorsAndFieldInitializers" xml:space="preserve">
+    <value>Usar inicializadores de campo e construtores padrão em structs</value>
+  </data>
+  <data name="DecompilerSettings.SwitchExpressions" xml:space="preserve">
+    <value>Expressões switch</value>
+  </data>
+  <data name="DecompilerSettings.SwitchOnReadOnlySpanChar" xml:space="preserve">
+    <value>Usar switch em (ReadOnly)Span&lt;char&gt;</value>
+  </data>
+  <data name="DecompilerSettings.UnsignedRightShift" xml:space="preserve">
+    <value>Deslocamento à direita sem sinal (&gt;&gt;&gt;)</value>
+  </data>
+  <data name="DecompilerSettings.UseDiscards" xml:space="preserve">
+    <value>Usar descartes</value>
+  </data>
+  <data name="DecompilerSettings.UseEnhancedUsing" xml:space="preserve">
+    <value>Usar declarações de variável using aprimoradas</value>
+  </data>
+  <data name="DecompilerSettings.UseExpressionBodiedMemberSyntaxForGetOnlyProperties" xml:space="preserve">
+    <value>Usar sintaxe de membro com corpo de expressão para propriedades somente get</value>
+  </data>
+  <data name="DecompilerSettings.UseExtensionMethodSyntax" xml:space="preserve">
+    <value>Usar sintaxe de método de extensão</value>
+  </data>
+  <data name="DecompilerSettings.UseImplicitConversionsBetweenTupleTypes" xml:space="preserve">
+    <value>Usar conversões implícitas entre tipos de tupla</value>
+  </data>
+  <data name="DecompilerSettings.UseImplicitMethodGroupConversions" xml:space="preserve">
+    <value>Usar conversões implícitas de grupo de métodos</value>
+  </data>
+  <data name="DecompilerSettings.UseLINQExpressionSyntax" xml:space="preserve">
+    <value>Usar sintaxe de expressão LINQ</value>
+  </data>
+  <data name="DecompilerSettings.UseLambdaSyntaxIfPossible" xml:space="preserve">
+    <value>Usar sintaxe lambda, se possível</value>
+  </data>
+  <data name="DecompilerSettings.UseLiftedOperatorsForNullables" xml:space="preserve">
+    <value>Usar operadores elevados para tipos anuláveis</value>
+  </data>
+  <data name="DecompilerSettings.UseNamedArguments" xml:space="preserve">
+    <value>Usar argumentos nomeados</value>
+  </data>
+  <data name="DecompilerSettings.UseNestedDirectoriesForNamespaces" xml:space="preserve">
+    <value>Usar diretórios aninhados para namespaces</value>
+  </data>
+  <data name="DecompilerSettings.UseNonTrailingNamedArguments" xml:space="preserve">
+    <value>Usar argumentos nomeados fora de posição final</value>
+  </data>
+  <data name="DecompilerSettings.UseObjectCreationOfGenericTypeParameter" xml:space="preserve">
+    <value>Usar new T() em vez de Activator.CreateInstance&lt;T&gt;</value>
+  </data>
+  <data name="DecompilerSettings.UseOutVariableDeclarations" xml:space="preserve">
+    <value>Usar declarações de variável out</value>
+  </data>
+  <data name="DecompilerSettings.UsePatternBasedFixedStatement" xml:space="preserve">
+    <value>Usar instrução fixed baseada em padrão</value>
+  </data>
+  <data name="DecompilerSettings.UsePrimaryConstructorDecompilerSettings.SyntaxForNonRecordTypes" xml:space="preserve">
+    <value>Usar sintaxe de construtor primário para tipos que não são record</value>
+  </data>
+  <data name="DecompilerSettings.UsePrimaryConstructorSyntax" xml:space="preserve">
+    <value>Usar sintaxe de construtor primário com records</value>
+  </data>
+  <data name="DecompilerSettings.UsePrimaryConstructorSyntaxForNonRecordTypes" xml:space="preserve">
+    <value>Usar sintaxe de construtor primário para tipos que não são record</value>
+  </data>
+  <data name="DecompilerSettings.UseRefLocalsForAccurateOrderOfEvaluation" xml:space="preserve">
+    <value>Usar ref locals para representar com precisão a ordem de avaliação</value>
+  </data>
+  <data name="DecompilerSettings.UseSdkStyleProjectFormat" xml:space="preserve">
+    <value>Usar o novo formato no estilo SDK para os arquivos de projeto gerados (*.csproj)</value>
+  </data>
+  <data name="DecompilerSettings.UseStackallocInitializerSyntax" xml:space="preserve">
+    <value>Usar sintaxe de inicializador stackalloc</value>
+  </data>
+  <data name="DecompilerSettings.UseStringInterpolation" xml:space="preserve">
+    <value>Usar interpolação de strings</value>
+  </data>
+  <data name="DecompilerSettings.UseThrowExpressions" xml:space="preserve">
+    <value>Usar expressões throw</value>
+  </data>
+  <data name="DecompilerSettings.UseTupleTypeSyntax" xml:space="preserve">
+    <value>Usar sintaxe de tipo de tupla</value>
+  </data>
+  <data name="DecompilerSettings.UseVariableNamesFromDebugSymbolsIfAvailable" xml:space="preserve">
+    <value>Usar nomes de variáveis dos símbolos de depuração, se disponíveis</value>
+  </data>
+  <data name="DecompilerSettings.Utf8StringLiterals" xml:space="preserve">
+    <value>Literais de string UTF-8</value>
+  </data>
+  <data name="DecompilerSettings.VBSpecificOptions" xml:space="preserve">
+    <value>Opções específicas do VB</value>
+  </data>
+  <data name="DecompilerSettings.WithExpressions" xml:space="preserve">
+    <value>Expressões inicializadoras 'with'</value>
+  </data>
+  <data name="DecompilerSettingsPanelLongText" xml:space="preserve">
+    <value>As configurações selecionadas abaixo são aplicadas à saída do descompilador em combinação com a seleção na lista suspensa de linguagem. Selecionar uma versão de linguagem inferior na lista suspensa desativará todas as opções selecionadas das versões superiores. Observe que algumas configurações dependem implicitamente umas das outras, por exemplo: expressões LINQ não podem ser introduzidas sem antes transformar chamadas estáticas em chamadas de métodos de extensão.</value>
+  </data>
+  <data name="Decompiling" xml:space="preserve">
+    <value>Descompilando...</value>
+  </data>
+  <data name="Dependencies" xml:space="preserve">
+    <value>Dependências</value>
+  </data>
+  <data name="DerivedTypes" xml:space="preserve">
+    <value>Tipos derivados</value>
+  </data>
+  <data name="Display" xml:space="preserve">
+    <value>Exibição</value>
+  </data>
+  <data name="DisplayCode" xml:space="preserve">
+    <value>Exibir código</value>
+  </data>
+  <data name="DisplaySettingsPanel_Font" xml:space="preserve">
+    <value>Fonte:</value>
+  </data>
+  <data name="DisplaySettingsPanel_Theme" xml:space="preserve">
+    <value>Tema:</value>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>Baixar</value>
+  </data>
+  <data name="E_xit" xml:space="preserve">
+    <value>Sa_ir</value>
+  </data>
+  <data name="Editor" xml:space="preserve">
+    <value>Editor</value>
+  </data>
+  <data name="EnableFoldingBlocksBraces" xml:space="preserve">
+    <value>Habilitar recolhimento em todos os blocos entre chaves</value>
+  </data>
+  <data name="EnableSmoothScrolling" xml:space="preserve">
+    <value>Habilitar rolagem suave</value>
+  </data>
+  <data name="EnableWordWrap" xml:space="preserve">
+    <value>Habilitar quebra de linha</value>
+  </data>
+  <data name="EnterListName" xml:space="preserve">
+    <value>Insira um nome para a lista:</value>
+  </data>
+  <data name="Exit" xml:space="preserve">
+    <value>Sair</value>
+  </data>
+  <data name="ExpandMemberDefinitionsAfterDecompilation" xml:space="preserve">
+    <value>Expandir definições de membros após a descompilação</value>
+  </data>
+  <data name="ExpandUsingDeclarationsAfterDecompilation" xml:space="preserve">
+    <value>Expandir declarações using após a descompilação</value>
+  </data>
+  <data name="ExtractAllPackageEntries" xml:space="preserve">
+    <value>Extrair todas as entradas do pacote</value>
+  </data>
+  <data name="ExtractPackageEntry" xml:space="preserve">
+    <value>Extrair entrada do pacote</value>
+  </data>
+  <data name="Folding" xml:space="preserve">
+    <value>Recolhimento</value>
+  </data>
+  <data name="Font" xml:space="preserve">
+    <value>Fonte</value>
+  </data>
+  <data name="Forward" xml:space="preserve">
+    <value>Avançar</value>
+  </data>
+  <data name="GeneratePortable" xml:space="preserve">
+    <value>Gerar PDB portátil</value>
+  </data>
+  <data name="GeneratedPDBFile" xml:space="preserve">
+    <value>PDB gerado: {0}</value>
+  </data>
+  <data name="GeneratingPortablePDB" xml:space="preserve">
+    <value>Gerando PDB portátil para {0}...</value>
+  </data>
+  <data name="GenerationCompleteInSeconds" xml:space="preserve">
+    <value>Geração concluída em {0} segundos.</value>
+  </data>
+  <data name="GenerationFailedForAssembly" xml:space="preserve">
+    <value>Falha ao gerar o PDB para {0}: {1}</value>
+  </data>
+  <data name="GenerationWasCancelled" xml:space="preserve">
+    <value>A geração foi cancelada.</value>
+  </data>
+  <data name="GoToToken" xml:space="preserve">
+    <value>Ir para o token</value>
+  </data>
+  <data name="HideEmptyMetadataTables" xml:space="preserve">
+    <value>Ocultar tabelas de metadados vazias na exibição em árvore</value>
+  </data>
+  <data name="HighlightCurrentLine" xml:space="preserve">
+    <value>Realçar linha atual</value>
+  </data>
+  <data name="HighlightMatchingBraces" xml:space="preserve">
+    <value>Realçar chaves correspondentes</value>
+  </data>
+  <data name="ILSpyAboutPageTxt" xml:space="preserve">
+    <value>ILSpyAboutPage.txt</value>
+  </data>
+  <data name="ILSpyVersion" xml:space="preserve">
+    <value>Versão do ILSpy </value>
+  </data>
+  <data name="ILSpyVersionAvailable" xml:space="preserve">
+    <value>Há uma nova versão do ILSpy disponível.</value>
+  </data>
+  <data name="IndentSize" xml:space="preserve">
+    <value>Tamanho do recuo:</value>
+  </data>
+  <data name="Indentation" xml:space="preserve">
+    <value>Recuo</value>
+  </data>
+  <data name="InsertUsingDeclarations" xml:space="preserve">
+    <value>Inserir declarações using</value>
+  </data>
+  <data name="InvalidTargetFramework" xml:space="preserve">
+    <value>Estrutura de destino desconhecida. Insira um moniker como net48 ou net6.0.</value>
+  </data>
+  <data name="ListDeleteConfirmation" xml:space="preserve">
+    <value>Tem certeza de que deseja excluir a lista de assemblies selecionada?</value>
+  </data>
+  <data name="ListExistsAlready" xml:space="preserve">
+    <value>Já existe uma lista com o mesmo nome.</value>
+  </data>
+  <data name="ListsResetConfirmation" xml:space="preserve">
+    <value>Tem certeza de que deseja remover todas as listas de assemblies e recriar as listas de assemblies padrão?</value>
+  </data>
+  <data name="LoadAssembliesThatWereLoadedInTheLastInstance" xml:space="preserve">
+    <value>Carregar os assemblies que estavam carregados na última instância.</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Carregando...</value>
+  </data>
+  <data name="Location" xml:space="preserve">
+    <value>Local</value>
+  </data>
+  <data name="ManageAssemblyLists" xml:space="preserve">
+    <value>Gerenciar listas de assemblies</value>
+  </data>
+  <data name="ManageAssembly_Lists" xml:space="preserve">
+    <value>Gerenciar _listas de assemblies...</value>
+  </data>
+  <data name="Metadata" xml:space="preserve">
+    <value>Metadados</value>
+  </data>
+  <data name="Misc" xml:space="preserve">
+    <value>Diversos</value>
+  </data>
+  <data name="NETFrameworkVersion" xml:space="preserve">
+    <value>Versão do .NET </value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Nome</value>
+  </data>
+  <data name="Navigation" xml:space="preserve">
+    <value>Navegação</value>
+  </data>
+  <data name="NavigationFailed" xml:space="preserve">
+    <value>A navegação falhou porque o destino está oculto ou é uma classe gerada pelo compilador.
+Desative todos os filtros que possam ocultar o item (por exemplo, ative "Exibir &gt; Mostrar tipos e membros internos") e tente novamente.</value>
+  </data>
+  <data name="NewList" xml:space="preserve">
+    <value>Nova lista</value>
+  </data>
+  <data name="NewTab" xml:space="preserve">
+    <value>Nova guia</value>
+  </data>
+  <data name="NugetPackageBrowser" xml:space="preserve">
+    <value>Navegador de pacotes NuGet</value>
+  </data>
+  <data name="OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Abrir</value>
+  </data>
+  <data name="OpenExplorer" xml:space="preserve">
+    <value>Abrir no Explorer</value>
+  </data>
+  <data name="OpenFrom" xml:space="preserve">
+    <value>Abrir do GAC</value>
+  </data>
+  <data name="OpenFromProcess_AddEntryAssembly" xml:space="preserve">
+    <value>Adicionar assembly de _entrada</value>
+  </data>
+  <data name="OpenFromProcess_AddSelected" xml:space="preserve">
+    <value>_Adicionar selecionados</value>
+  </data>
+  <data name="OpenFromProcess_Architecture" xml:space="preserve">
+    <value>Arquitetura</value>
+  </data>
+  <data name="OpenFromProcess_Assemblies" xml:space="preserve">
+    <value>Assemblies carregados no processo selecionado:</value>
+  </data>
+  <data name="OpenFromProcess_EntryAssembly" xml:space="preserve">
+    <value>Assembly de entrada</value>
+  </data>
+  <data name="OpenFromProcess_Filter" xml:space="preserve">
+    <value>_Filtro:</value>
+  </data>
+  <data name="OpenFromProcess_InMemoryAssembly" xml:space="preserve">
+    <value>(carregado da memória - não pode ser aberto)</value>
+  </data>
+  <data name="OpenFromProcess_Location" xml:space="preserve">
+    <value>Local</value>
+  </data>
+  <data name="OpenFromProcess_Pid" xml:space="preserve">
+    <value>PID</value>
+  </data>
+  <data name="OpenFromProcess_Process" xml:space="preserve">
+    <value>Processo</value>
+  </data>
+  <data name="OpenFromProcess_Refresh" xml:space="preserve">
+    <value>_Atualizar</value>
+  </data>
+  <data name="OpenFromProcess_Runtime" xml:space="preserve">
+    <value>Runtime</value>
+  </data>
+  <data name="OpenFromProcess_Title" xml:space="preserve">
+    <value>Abrir de um processo em execução</value>
+  </data>
+  <data name="OpenFromProcess_VisibilityHint" xml:space="preserve">
+    <value>Somente os processos .NET do usuário atual são listados. Processos iniciados com os diagnósticos desabilitados não aparecem.</value>
+  </data>
+  <data name="OpenFrom_GAC" xml:space="preserve">
+    <value>Abrir do _GAC...</value>
+  </data>
+  <data name="OpenFrom_RunningProcess" xml:space="preserve">
+    <value>Abrir de um processo em _execução...</value>
+  </data>
+  <data name="OpenListDialog__Delete" xml:space="preserve">
+    <value>_Excluir</value>
+  </data>
+  <data name="OpenListDialog__Open" xml:space="preserve">
+    <value>_Abrir</value>
+  </data>
+  <data name="OperationWasCancelled" xml:space="preserve">
+    <value>A operação foi cancelada.</value>
+  </data>
+  <data name="Options" xml:space="preserve">
+    <value>Opções</value>
+  </data>
+  <data name="Other" xml:space="preserve">
+    <value>Outros</value>
+  </data>
+  <data name="OtherOptions" xml:space="preserve">
+    <value>Outras opções</value>
+  </data>
+  <data name="OtherResources" xml:space="preserve">
+    <value>Outros recursos</value>
+  </data>
+  <data name="PortablePDBPdbAllFiles" xml:space="preserve">
+    <value>PDB portátil|*.pdb|Todos os arquivos|*.*</value>
+  </data>
+  <data name="ProjectExportFormatChangeSettingHint" xml:space="preserve">
+    <value>Você pode alterar isso na configuração em Opções &gt; Descompilador &gt; Exportação de projeto &gt; Usar o novo formato no estilo SDK para os arquivos de projeto gerados (*.csproj).</value>
+  </data>
+  <data name="ProjectExportFormatNonSDKHint" xml:space="preserve">
+    <value>Um projeto que não é no estilo SDK foi gerado. Saiba mais em https://docs.microsoft.com/en-us/nuget/resources/check-project-format.</value>
+  </data>
+  <data name="ProjectExportFormatSDKHint" xml:space="preserve">
+    <value>Um projeto no estilo SDK foi gerado. Saiba mais em https://docs.microsoft.com/en-us/nuget/resources/check-project-format.</value>
+  </data>
+  <data name="ProjectExportPathTooLong" xml:space="preserve">
+    <value>Falha ao descompilar os assemblies {0} porque os nomes dos namespaces são muito longos ou a estrutura de diretórios está aninhada em excesso.
+
+Se você estiver usando o Windows 10.0.14393 (Windows 10 versão 1607) ou posterior, poderá habilitar o "Suporte a caminhos longos" criando uma chave de registro REG_DWORD chamada "LongPathsEnabled" com o valor 0x1 em "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\FileSystem" (consulte https://docs.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation para obter mais informações).
+
+Se isso não resolver o problema e o seu sistema oferecer suporte a caminhos longos, você pode tentar usar uma estrutura de caminhos aninhados. Você pode alterar isso na configuração em Opções &gt; Descompilador &gt; Exportação de projeto &gt; Usar diretórios aninhados para namespaces. Isso ajuda porque, mesmo em plataformas com "suporte a caminhos longos", o comprimento do nome de um diretório é limitado; no Windows/NTFS, esse limite é de 255 caracteres.</value>
+  </data>
+  <data name="PropertyManuallyMissingReferencesListLoadedAssemblies" xml:space="preserve">
+    <value>por exemplo, acesso ao getter/setter de propriedades. Para obter resultados ideais de descompilação, adicione manualmente as referências ausentes à lista de assemblies carregados.</value>
+  </data>
+  <data name="PublicToken" xml:space="preserve">
+    <value>Token de chave pública</value>
+  </data>
+  <data name="R_ename" xml:space="preserve">
+    <value>_Renomear</value>
+  </data>
+  <data name="ReferenceName" xml:space="preserve">
+    <value>Nome da referência</value>
+  </data>
+  <data name="ReferencedTypes" xml:space="preserve">
+    <value>Tipos referenciados</value>
+  </data>
+  <data name="References" xml:space="preserve">
+    <value>Referências</value>
+  </data>
+  <data name="RefreshCommand_ReloadAssemblies" xml:space="preserve">
+    <value>Recarregar todos os assemblies</value>
+  </data>
+  <data name="ReloadAssemblies" xml:space="preserve">
+    <value>Recarregar todos os assemblies</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Remover</value>
+  </data>
+  <data name="RemoveDeadSideEffectFreeCode" xml:space="preserve">
+    <value>Remover código morto e sem efeitos colaterais</value>
+  </data>
+  <data name="RemoveShellIntegration" xml:space="preserve">
+    <value>Remover integração com o shell</value>
+  </data>
+  <data name="RemoveShellIntegrationMessage" xml:space="preserve">
+    <value>Isso removerá "{0}" do registro em "HKCU\Software\Classes\dllfile\shell\Open with ILSpy\command" e "HKCU\Software\Classes\exefile\shell\Open with ILSpy\command".
+
+Deseja continuar?</value>
+  </data>
+  <data name="RenameList" xml:space="preserve">
+    <value>Renomear lista</value>
+  </data>
+  <data name="ResetTargetFramework" xml:space="preserve">
+    <value>Redefinir estrutura de destino</value>
+  </data>
+  <data name="ResetToDefaults" xml:space="preserve">
+    <value>Restaurar padrões</value>
+  </data>
+  <data name="ResetToDefaultsConfirmationMessage" xml:space="preserve">
+    <value>Deseja realmente carregar as configurações padrão da página ativa?</value>
+  </data>
+  <data name="ResourcesFileFilter" xml:space="preserve">
+    <value>Arquivo de recursos (*.resources)|*.resources|Arquivo de recursos XML|*.resx</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Salvar</value>
+  </data>
+  <data name="SaveCode" xml:space="preserve">
+    <value>Salvar código</value>
+  </data>
+  <data name="ScopeSearchToThisAssembly" xml:space="preserve">
+    <value>Limitar a pesquisa a este assembly</value>
+  </data>
+  <data name="ScopeSearchToThisNamespace" xml:space="preserve">
+    <value>Limitar a pesquisa a este namespace</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Pesquisar...</value>
+  </data>
+  <data name="SearchAbortedMoreThan1000ResultsFound" xml:space="preserve">
+    <value>Pesquisa interrompida: mais de 1000 resultados encontrados.</value>
+  </data>
+  <data name="SearchCtrlShiftFOrCtrlE" xml:space="preserve">
+    <value>Pesquisar (Ctrl+Shift+F ou Ctrl+E)</value>
+  </data>
+  <data name="SearchMSDN" xml:space="preserve">
+    <value>Pesquisar no Microsoft Docs...</value>
+  </data>
+  <data name="SearchPane_Search" xml:space="preserve">
+    <value>Pesquisar</value>
+  </data>
+  <data name="Searching" xml:space="preserve">
+    <value>Pesquisando...</value>
+  </data>
+  <data name="Select" xml:space="preserve">
+    <value>Selecionar tudo</value>
+  </data>
+  <data name="SelectAssembliesOpen" xml:space="preserve">
+    <value>Selecione os assemblies a abrir:</value>
+  </data>
+  <data name="SelectAssemblyListDropdownTooltip" xml:space="preserve">
+    <value>Selecionar uma lista de assemblies (Alt+A)</value>
+  </data>
+  <data name="SelectLanguageDropdownTooltip" xml:space="preserve">
+    <value>Selecionar a linguagem para a qual descompilar (Alt+L)</value>
+  </data>
+  <data name="SelectList" xml:space="preserve">
+    <value>Selecione uma lista:</value>
+  </data>
+  <data name="SelectPDB" xml:space="preserve">
+    <value>Selecionar PDB...</value>
+  </data>
+  <data name="SelectPDBOutputFolder" xml:space="preserve">
+    <value>Selecionar pasta de destino</value>
+  </data>
+  <data name="SelectVersionDropdownTooltip" xml:space="preserve">
+    <value>Selecionar a versão da linguagem de saída (Alt+E)</value>
+  </data>
+  <data name="SetTargetFramework" xml:space="preserve">
+    <value>Definir estrutura de destino...</value>
+  </data>
+  <data name="SettingsChangeRestartRequired" xml:space="preserve">
+    <value>Você precisa reiniciar o ILSpy para que a alteração tenha efeito.</value>
+  </data>
+  <data name="Shell" xml:space="preserve">
+    <value>Shell</value>
+  </data>
+  <data name="ShowAllTypesAndMembers" xml:space="preserve">
+    <value>Mostrar todos os tipos e membros</value>
+  </data>
+  <data name="ShowAssemblyLoad" xml:space="preserve">
+    <value>Mostrar log de carregamento de assemblies</value>
+  </data>
+  <data name="ShowChildIndexInBlock" xml:space="preserve">
+    <value>ShowChildIndexInBlock</value>
+  </data>
+  <data name="ShowDocumentationDecompiledCode" xml:space="preserve">
+    <value>Mostrar a documentação XML no código descompilado</value>
+  </data>
+  <data name="ShowILRanges" xml:space="preserve">
+    <value>ShowILRanges</value>
+  </data>
+  <data name="ShowInfoFromDebugSymbolsAvailable" xml:space="preserve">
+    <value>Mostrar informações dos símbolos de depuração, se disponíveis</value>
+  </data>
+  <data name="ShowInternalTypesMembers" xml:space="preserve">
+    <value>Mostrar públicos, privados e internos</value>
+  </data>
+  <data name="ShowLineNumbers" xml:space="preserve">
+    <value>Mostrar números de linha</value>
+  </data>
+  <data name="ShowMetadataTokens" xml:space="preserve">
+    <value>Mostrar tokens de metadados</value>
+  </data>
+  <data name="ShowMetadataTokensInBase10" xml:space="preserve">
+    <value>Mostrar tokens de metadados na base 10</value>
+  </data>
+  <data name="ShowPublicOnlyTypesMembers" xml:space="preserve">
+    <value>Mostrar somente tipos e membros públicos</value>
+  </data>
+  <data name="ShowRawOffsetsAndBytesBeforeInstruction" xml:space="preserve">
+    <value>Mostrar deslocamentos e bytes brutos antes de cada instrução</value>
+  </data>
+  <data name="ShowStateAfterThisStep" xml:space="preserve">
+    <value>Mostrar o estado após esta etapa</value>
+  </data>
+  <data name="ShowStateBeforeThisStep" xml:space="preserve">
+    <value>Mostrar o estado antes desta etapa</value>
+  </data>
+  <data name="Show_allTypesAndMembers" xml:space="preserve">
+    <value>Mostrar _todos os tipos e membros</value>
+  </data>
+  <data name="Show_internalTypesMembers" xml:space="preserve">
+    <value>Mostrar públicos, privados e internos</value>
+  </data>
+  <data name="Show_publiconlyTypesMembers" xml:space="preserve">
+    <value>Mostrar somente tipos e membros _públicos</value>
+  </data>
+  <data name="Size" xml:space="preserve">
+    <value>Tamanho:</value>
+  </data>
+  <data name="SortAssemblyListName" xml:space="preserve">
+    <value>Classificar lista de assemblies por nome</value>
+  </data>
+  <data name="SortAssembly_listName" xml:space="preserve">
+    <value>Classificar _lista de assemblies por nome</value>
+  </data>
+  <data name="SortResultsFitness" xml:space="preserve">
+    <value>Classificar resultados por relevância</value>
+  </data>
+  <data name="StandBy" xml:space="preserve">
+    <value>Aguarde...</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="StringTable" xml:space="preserve">
+    <value>Tabela de strings</value>
+  </data>
+  <data name="StyleTheWindowTitleBar" xml:space="preserve">
+    <value>Aplicar estilo à barra de título da janela</value>
+  </data>
+  <data name="TabSize" xml:space="preserve">
+    <value>Tamanho da tabulação:</value>
+  </data>
+  <data name="TargetFramework" xml:space="preserve">
+    <value>Estrutura de destino:</value>
+  </data>
+  <data name="Theme" xml:space="preserve">
+    <value>Tema</value>
+  </data>
+  <data name="ToggleFolding" xml:space="preserve">
+    <value>Alternar todo o recolhimento</value>
+  </data>
+  <data name="TreeViewOptions" xml:space="preserve">
+    <value>Opções da exibição em árvore</value>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="UILanguage" xml:space="preserve">
+    <value>Idioma da interface</value>
+  </data>
+  <data name="UILanguage_System" xml:space="preserve">
+    <value>Sistema</value>
+  </data>
+  <data name="UpdateILSpyFound" xml:space="preserve">
+    <value>Nenhuma atualização do ILSpy encontrada.</value>
+  </data>
+  <data name="UseFieldSugar" xml:space="preserve">
+    <value>UseFieldSugar</value>
+  </data>
+  <data name="UseLogicOperationSugar" xml:space="preserve">
+    <value>UseLogicOperationSugar</value>
+  </data>
+  <data name="UseNestedNamespaceNodes" xml:space="preserve">
+    <value>Usar estrutura de namespaces aninhados</value>
+  </data>
+  <data name="UseTabsInsteadOfSpaces" xml:space="preserve">
+    <value>Usar tabulações em vez de espaços</value>
+  </data>
+  <data name="UsingLatestRelease" xml:space="preserve">
+    <value>Você está usando a versão mais recente.</value>
+  </data>
+  <data name="UsingNightlyBuildNewerThanLatestRelease" xml:space="preserve">
+    <value>Você está usando uma build noturna mais recente que a última versão lançada.</value>
+  </data>
+  <data name="Value" xml:space="preserve">
+    <value>Valor</value>
+  </data>
+  <data name="ValueString" xml:space="preserve">
+    <value>Valor (como string)</value>
+  </data>
+  <data name="VariableNamesFromDebugSymbolsAvailable" xml:space="preserve">
+    <value>Usar nomes de variáveis dos símbolos de depuração, se disponíveis</value>
+  </data>
+  <data name="Version" xml:space="preserve">
+    <value>Versão</value>
+  </data>
+  <data name="VersionAvailable" xml:space="preserve">
+    <value>A versão {0} está disponível.</value>
+  </data>
+  <data name="View" xml:space="preserve">
+    <value>Exibir</value>
+  </data>
+  <data name="VisualStudioSolutionFileSlnAllFiles" xml:space="preserve">
+    <value>Arquivo de solução do Visual Studio|*.sln|Todos os arquivos|*.*</value>
+  </data>
+  <data name="WarningAsmMarkedRef" xml:space="preserve">
+    <value>Aviso: este assembly está marcado como 'assembly de referência', o que significa que contém apenas metadados e nenhum código executável.</value>
+  </data>
+  <data name="WarningSomeAssemblyReference" xml:space="preserve">
+    <value>Aviso: algumas referências de assembly não puderam ser resolvidas automaticamente. Isso pode levar a uma descompilação incorreta de algumas partes,</value>
+  </data>
+  <data name="WatermarkText" xml:space="preserve">
+    <value>Pesquise por t:NomeDoTipo, m:Membro ou c:Constante; use correspondência exata (=termo), 'não deve conter' (-termo) ou 'deve conter' (+termo); use /reg(ular)?Ex(pressions)?/ ou ambos - t:/Type(Name)?/...</value>
+  </data>
+  <data name="Window_CloseAllDocuments" xml:space="preserve">
+    <value>_Fechar todos os documentos</value>
+  </data>
+  <data name="Window_ResetLayout" xml:space="preserve">
+    <value>_Redefinir layout</value>
+  </data>
+  <data name="_About" xml:space="preserve">
+    <value>_Sobre</value>
+  </data>
+  <data name="_AddMainList" xml:space="preserve">
+    <value>_Adicionar à lista principal</value>
+  </data>
+  <data name="_Analyzer" xml:space="preserve">
+    <value>Anali_sador</value>
+  </data>
+  <data name="_Assemblies" xml:space="preserve">
+    <value>_Assemblies</value>
+  </data>
+  <data name="_CheckUpdates" xml:space="preserve">
+    <value>_Verificar atualizações</value>
+  </data>
+  <data name="_CollapseTreeNodes" xml:space="preserve">
+    <value>_Recolher todos os nós da árvore</value>
+  </data>
+  <data name="_CreateDiagram" xml:space="preserve">
+    <value>Criar _diagrama...</value>
+  </data>
+  <data name="_File" xml:space="preserve">
+    <value>_Arquivo</value>
+  </data>
+  <data name="_Help" xml:space="preserve">
+    <value>Aj_uda</value>
+  </data>
+  <data name="_LoadDependencies" xml:space="preserve">
+    <value>_Carregar dependências</value>
+  </data>
+  <data name="_New" xml:space="preserve">
+    <value>_Novo</value>
+  </data>
+  <data name="_Open" xml:space="preserve">
+    <value>_Abrir...</value>
+  </data>
+  <data name="_OpenCommandLineHere" xml:space="preserve">
+    <value>_Abrir linha de comando aqui</value>
+  </data>
+  <data name="_OpenContainingFolder" xml:space="preserve">
+    <value>_Abrir pasta que contém</value>
+  </data>
+  <data name="_Options" xml:space="preserve">
+    <value>_Opções...</value>
+  </data>
+  <data name="_Reload" xml:space="preserve">
+    <value>_Recarregar</value>
+  </data>
+  <data name="_Remove" xml:space="preserve">
+    <value>_Remover</value>
+  </data>
+  <data name="_RemoveAssembliesWithLoadErrors" xml:space="preserve">
+    <value>_Remover assemblies com erros de carregamento</value>
+  </data>
+  <data name="_Reset" xml:space="preserve">
+    <value>_Redefinir</value>
+  </data>
+  <data name="_Resources" xml:space="preserve">
+    <value>Recursos</value>
+  </data>
+  <data name="_SaveCode" xml:space="preserve">
+    <value>_Salvar código...</value>
+  </data>
+  <data name="_Search" xml:space="preserve">
+    <value>_Pesquisar:</value>
+  </data>
+  <data name="_SearchFor" xml:space="preserve">
+    <value>_Pesquisar por:</value>
+  </data>
+  <data name="_ShowDebugSteps" xml:space="preserve">
+    <value>_Mostrar etapas de depuração</value>
+  </data>
+  <data name="_ToggleFolding" xml:space="preserve">
+    <value>Alternar recolhimento</value>
+  </data>
+  <data name="_View" xml:space="preserve">
+    <value>_Exibir</value>
+  </data>
+  <data name="_Window" xml:space="preserve">
+    <value>_Janela</value>
+  </data>
+  <data name="SearchMode_TypesAndMembers" xml:space="preserve">
+    <value>Tipos e membros</value>
+  </data>
+  <data name="SearchMode_Type" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="SearchMode_Member" xml:space="preserve">
+    <value>Membro</value>
+  </data>
+  <data name="SearchMode_Method" xml:space="preserve">
+    <value>Método</value>
+  </data>
+  <data name="SearchMode_Field" xml:space="preserve">
+    <value>Campo</value>
+  </data>
+  <data name="SearchMode_Property" xml:space="preserve">
+    <value>Propriedade</value>
+  </data>
+  <data name="SearchMode_Event" xml:space="preserve">
+    <value>Evento</value>
+  </data>
+  <data name="SearchMode_Constant" xml:space="preserve">
+    <value>Constante</value>
+  </data>
+  <data name="SearchMode_MetadataToken" xml:space="preserve">
+    <value>Token de metadados</value>
+  </data>
+  <data name="SearchMode_Resource" xml:space="preserve">
+    <value>Recurso</value>
+  </data>
+  <data name="SearchMode_Assembly" xml:space="preserve">
+    <value>Assembly</value>
+  </data>
+  <data name="SearchMode_Namespace" xml:space="preserve">
+    <value>Namespace</value>
+  </data>
+  <data name="Analyzer_AppliedTo" xml:space="preserve">
+    <value>Aplicado a</value>
+  </data>
+  <data name="Analyzer_ImplementedBy" xml:space="preserve">
+    <value>Implementado por</value>
+  </data>
+  <data name="Analyzer_OverriddenBy" xml:space="preserve">
+    <value>Substituído por</value>
+  </data>
+  <data name="Analyzer_AssignedBy" xml:space="preserve">
+    <value>Atribuído por</value>
+  </data>
+  <data name="Analyzer_ReadBy" xml:space="preserve">
+    <value>Lido por</value>
+  </data>
+  <data name="Analyzer_AddressTakenBy" xml:space="preserve">
+    <value>Endereço obtido por</value>
+  </data>
+  <data name="Analyzer_Implements" xml:space="preserve">
+    <value>Implementa</value>
+  </data>
+  <data name="Analyzer_Overrides" xml:space="preserve">
+    <value>Substitui</value>
+  </data>
+  <data name="Analyzer_UsedBy" xml:space="preserve">
+    <value>Usado por</value>
+  </data>
+  <data name="Analyzer_Uses" xml:space="preserve">
+    <value>Usa</value>
+  </data>
+  <data name="Analyzer_ExposedBy" xml:space="preserve">
+    <value>Exposto por</value>
+  </data>
+  <data name="Analyzer_ExtensionMethods" xml:space="preserve">
+    <value>Métodos de extensão</value>
+  </data>
+  <data name="Analyzer_InstantiatedBy" xml:space="preserve">
+    <value>Instanciado por</value>
+  </data>
+  <data name="AnalyzerResultCount" xml:space="preserve">
+    <value>{0} ({1} em {2} ms)</value>
+  </data>
+</root>

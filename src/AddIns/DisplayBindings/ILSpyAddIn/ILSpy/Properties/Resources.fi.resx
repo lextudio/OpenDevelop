@@ -1,0 +1,1297 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!--
+    Microsoft ResX Schema
+
+    Version 2.0
+
+    The primary goals of this format is to allow a simple XML format
+    that is mostly human readable. The generation and parsing of the
+    various data types are done through the TypeConverter classes
+    associated with the data types.
+
+    Example:
+
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+  <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+
+    There are any number of "resheader" rows that contain simple
+    name/value pairs.
+
+    Each data row contains a name, and value. The row also contains a
+    type or mimetype. Type corresponds to a .NET class that support
+    text/value conversion through the TypeConverter architecture.
+    Classes that don't support this are serialized and stored with the
+    mimetype set.
+
+    The mimetype is used for serialized objects, and tells the
+    ResXResourceReader how to depersist the object. This is currently not
+    extensible. For a given mimetype the value must be set accordingly:
+
+    Note - application/x-microsoft.net.object.binary.base64 is the format
+    that the ResXResourceWriter will generate, however the reader can
+    read any of the formats listed below.
+
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="About" xml:space="preserve">
+    <value>Tietoja</value>
+  </data>
+  <data name="AddPreconfiguredList" xml:space="preserve">
+    <value>Lisää esimääritetty luettelo...</value>
+  </data>
+  <data name="AddShellIntegration" xml:space="preserve">
+    <value>Lisää komentotulkkiintegrointi</value>
+  </data>
+  <data name="AddShellIntegrationMessage" xml:space="preserve">
+    <value>Tämä lisää arvon "{0}" rekisteriin avaimiin "HKCU\Software\Classes\dllfile\shell\Open with ILSpy\command" ja "HKCU\Software\Classes\exefile\shell\Open with ILSpy\command", jotta .dll- ja .exe-tiedostoja voi avata Resurssienhallinnan kontekstivalikosta.
+
+Haluatko jatkaa?</value>
+  </data>
+  <data name="AllFiles" xml:space="preserve">
+    <value>|Kaikki tiedostot|*.*</value>
+  </data>
+  <data name="AllowMultipleInstances" xml:space="preserve">
+    <value>Salli useita esiintymiä</value>
+  </data>
+  <data name="AlwaysBraces" xml:space="preserve">
+    <value>Käytä aina aaltosulkeita</value>
+  </data>
+  <data name="Analyze" xml:space="preserve">
+    <value>Analysoi</value>
+  </data>
+  <data name="Assemblies" xml:space="preserve">
+    <value>Kokoonpanot</value>
+  </data>
+  <data name="Assembly" xml:space="preserve">
+    <value>Kokoonpano</value>
+  </data>
+  <data name="AssemblySaveCodeDirectoryNotEmpty" xml:space="preserve">
+    <value>Hakemisto ei ole tyhjä. Tiedostot ylikirjoitetaan.
+Haluatko varmasti jatkaa?</value>
+  </data>
+  <data name="AssemblySaveCodeDirectoryNotEmptyTitle" xml:space="preserve">
+    <value>Projektihakemisto ei ole tyhjä</value>
+  </data>
+  <data name="AutomaticallyCheckUpdatesEveryWeek" xml:space="preserve">
+    <value>Tarkista päivitykset automaattisesti viikoittain</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Takaisin</value>
+  </data>
+  <data name="BaseTypes" xml:space="preserve">
+    <value>Kantatyypit</value>
+  </data>
+  <data name="C_lone" xml:space="preserve">
+    <value>_Kloonaa</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Peruuta</value>
+  </data>
+  <data name="CannotAnalyzeMissingRef" xml:space="preserve">
+    <value>Entiteettiä ei voitu ratkaista. Puuttuvien kokoonpanoviittausten entiteettejä ei voi analysoida. Lisää puuttuva viittaus ja yritä uudelleen.</value>
+  </data>
+  <data name="CannotCreatePDBFile" xml:space="preserve">
+    <value>PDB-tiedostoa ei voi luoda kohteelle {0}, koska PE-virheenkorjaushakemiston tyyppi "CodeView" puuttuu.</value>
+  </data>
+  <data name="CheckAgain" xml:space="preserve">
+    <value>Tarkista uudelleen</value>
+  </data>
+  <data name="CheckUpdates" xml:space="preserve">
+    <value>Tarkista päivitykset</value>
+  </data>
+  <data name="Checking" xml:space="preserve">
+    <value>Tarkistetaan...</value>
+  </data>
+  <data name="ClearAssemblyList" xml:space="preserve">
+    <value>Tyhjennä kokoonpanoluettelo</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Sulje</value>
+  </data>
+  <data name="CollapseTreeNodes" xml:space="preserve">
+    <value>Tiivistä kaikki puun solmut</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Kopioi</value>
+  </data>
+  <data name="CopyErrorMessage" xml:space="preserve">
+    <value>Kopioi virheilmoitus</value>
+  </data>
+  <data name="CopyName" xml:space="preserve">
+    <value>Kopioi täydellinen nimi</value>
+  </data>
+  <data name="CouldNotUseSdkStyleProjectFormat" xml:space="preserve">
+    <value>SDK-tyylistä projektimuotoa ei voitu käyttää, koska yhteensopivaa kohdekehyksen monikeriä ei löytynyt.</value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>Luo</value>
+  </data>
+  <data name="CreatingDiagram" xml:space="preserve">
+    <value>Luodaan kaaviota...</value>
+  </data>
+  <data name="CultureLabel" xml:space="preserve">
+    <value>Kulttuuri</value>
+  </data>
+  <data name="DEBUGDecompile" xml:space="preserve">
+    <value>DEBUG -- Pura kaikki</value>
+  </data>
+  <data name="DEBUGDecompile100x" xml:space="preserve">
+    <value>DEBUG -- Pura 100 kertaa</value>
+  </data>
+  <data name="DEBUGDisassemble" xml:space="preserve">
+    <value>DEBUG -- Pura kokoonpanokielelle kaikki</value>
+  </data>
+  <data name="DEBUGDumpPDBAsXML" xml:space="preserve">
+    <value>DEBUG -- Vedosta PDB XML-muodossa</value>
+  </data>
+  <data name="DebugSteps" xml:space="preserve">
+    <value>Virheenkorjausvaiheet</value>
+  </data>
+  <data name="DebugThisStep" xml:space="preserve">
+    <value>Korjaa tämän vaiheen virheet</value>
+  </data>
+  <data name="DecodeCustomAttributeBlobs" xml:space="preserve">
+    <value>Pura mukautettujen attribuuttien blobit</value>
+  </data>
+  <data name="DecompilationCompleteInF1Seconds" xml:space="preserve">
+    <value>Purku valmistui {0:F1} sekunnissa.</value>
+  </data>
+  <data name="DecompilationViewOptions" xml:space="preserve">
+    <value>Purkunäkymän asetukset</value>
+  </data>
+  <data name="DecompilationWasCancelled" xml:space="preserve">
+    <value>Purku peruutettiin.</value>
+  </data>
+  <data name="Decompile" xml:space="preserve">
+    <value>Pura</value>
+  </data>
+  <data name="DecompileToNewPanel" xml:space="preserve">
+    <value>Pura uuteen välilehteen</value>
+  </data>
+  <data name="Decompiler" xml:space="preserve">
+    <value>Purkaja</value>
+  </data>
+  <data name="DecompilerSettings.AggressiveInlining" xml:space="preserve">
+    <value>Upota paikalliset muuttujat aina, kun mahdollista</value>
+  </data>
+  <data name="DecompilerSettings.AllowExtensionAddMethodsInCollectionInitializerExpressions" xml:space="preserve">
+    <value>Salli Add-laajennusmetodit kokoelman alustuslausekkeissa</value>
+  </data>
+  <data name="DecompilerSettings.AllowExtensionMethodSyntaxOnRef" xml:space="preserve">
+    <value>Käytä ref-laajennusmetodeja</value>
+  </data>
+  <data name="DecompilerSettings.AlwaysCastTargetsOfExplicitInterfaceImplementationCalls" xml:space="preserve">
+    <value>Muunna aina eksplisiittisten rajapintatoteutusten kutsujen kohteet</value>
+  </data>
+  <data name="DecompilerSettings.AlwaysMoveInitializer" xml:space="preserve">
+    <value>Siirrä kenttien alustukset aina konstruktoreista määrityksiin</value>
+  </data>
+  <data name="DecompilerSettings.AlwaysQualifyMemberReferences" xml:space="preserve">
+    <value>Määritä jäsenviittaukset aina täydellisesti</value>
+  </data>
+  <data name="DecompilerSettings.AlwaysShowEnumMemberValues" xml:space="preserve">
+    <value>Näytä aina enum-jäsenten arvot</value>
+  </data>
+  <data name="DecompilerSettings.AlwaysUseBraces" xml:space="preserve">
+    <value>Käytä aina aaltosulkeita</value>
+  </data>
+  <data name="DecompilerSettings.AlwaysUseGlobal" xml:space="preserve">
+    <value>Määritä nimitilat aina täydellisesti etuliitteellä "global::"</value>
+  </data>
+  <data name="DecompilerSettings.ApplyWindowsRuntimeProjectionsOnLoadedAssemblies" xml:space="preserve">
+    <value>Käytä Windows Runtime -projektioita ladatuissa kokoonpanoissa</value>
+  </data>
+  <data name="DecompilerSettings.ArrayInitializerExpressions" xml:space="preserve">
+    <value>Taulukon alustuslausekkeet</value>
+  </data>
+  <data name="DecompilerSettings.AsyncEnumerator" xml:space="preserve">
+    <value>Pura asynkroniset IAsyncEnumerator-metodit</value>
+  </data>
+  <data name="DecompilerSettings.AutoLoadAssemblyReferences" xml:space="preserve">
+    <value>Lataa kokoonpanoviittaukset automaattisesti</value>
+  </data>
+  <data name="DecompilerSettings.CheckForOverflowUnderflow" xml:space="preserve">
+    <value>Tarkista operaattoreiden ylivuoto ja alivuoto</value>
+  </data>
+  <data name="DecompilerSettings.CheckedOperators" xml:space="preserve">
+    <value>Käyttäjän määrittämät checked-operaattorit</value>
+  </data>
+  <data name="DecompilerSettings.DecompileAnonymousMethodsLambdas" xml:space="preserve">
+    <value>Pura anonyymit metodit/lambdat</value>
+  </data>
+  <data name="DecompilerSettings.DecompileAnonymousTypes" xml:space="preserve">
+    <value>Pura anonyymit tyypit</value>
+  </data>
+  <data name="DecompilerSettings.DecompileAsyncMethods" xml:space="preserve">
+    <value>Pura asynkroniset metodit</value>
+  </data>
+  <data name="DecompilerSettings.DecompileAutomaticEvents" xml:space="preserve">
+    <value>Pura automaattiset tapahtumat</value>
+  </data>
+  <data name="DecompilerSettings.DecompileAutomaticProperties" xml:space="preserve">
+    <value>Pura automaattiset ominaisuudet</value>
+  </data>
+  <data name="DecompilerSettings.DecompileAwaitInCatchFinallyBlocks" xml:space="preserve">
+    <value>Pura await catch-/finally-lohkoissa</value>
+  </data>
+  <data name="DecompilerSettings.DecompileC10PublicUnsafeFixedIntArr10Members" xml:space="preserve">
+    <value>Pura C# 1.0 -jäsenet "public unsafe fixed int arr[10];"</value>
+  </data>
+  <data name="DecompilerSettings.DecompileDecimalConstantAsSimpleLiteralValues" xml:space="preserve">
+    <value>Pura [DecimalConstant(...)] yksinkertaisina literaaliarvoina</value>
+  </data>
+  <data name="DecompilerSettings.DecompileEnumeratorsYieldReturn" xml:space="preserve">
+    <value>Pura lueteltimet (yield return)</value>
+  </data>
+  <data name="DecompilerSettings.DecompileExpressionTrees" xml:space="preserve">
+    <value>Pura lausekepuut</value>
+  </data>
+  <data name="DecompilerSettings.DecompileForEachWithGetEnumeratorExtension" xml:space="preserve">
+    <value>Pura foreach-lauseet GetEnumerator-laajennusmetodeilla</value>
+  </data>
+  <data name="DecompilerSettings.DecompileParamsCollections" xml:space="preserve">
+    <value>Pura params-kokoelmat</value>
+  </data>
+  <data name="DecompilerSettings.DecompileUseOfTheDynamicType" xml:space="preserve">
+    <value>Pura dynamic-tyypin käyttö</value>
+  </data>
+  <data name="DecompilerSettings.Deconstruction" xml:space="preserve">
+    <value>Tunnista dekonstruktiomääritykset</value>
+  </data>
+  <data name="DecompilerSettings.DetectAsyncUsingAndForeachStatements" xml:space="preserve">
+    <value>Tunnista await-määreellä varustetut using- ja foreach-lauseet</value>
+  </data>
+  <data name="DecompilerSettings.DetectForeachStatements" xml:space="preserve">
+    <value>Tunnista foreach-lauseet</value>
+  </data>
+  <data name="DecompilerSettings.DetectLockStatements" xml:space="preserve">
+    <value>Tunnista lock-lauseet</value>
+  </data>
+  <data name="DecompilerSettings.DetectSwitchOnString" xml:space="preserve">
+    <value>Tunnista switch merkkijonolla</value>
+  </data>
+  <data name="DecompilerSettings.DetectTupleComparisons" xml:space="preserve">
+    <value>Tunnista monikkovertailut</value>
+  </data>
+  <data name="DecompilerSettings.DetectUsingStatements" xml:space="preserve">
+    <value>Tunnista using-lauseet</value>
+  </data>
+  <data name="DecompilerSettings.DictionaryInitializerExpressions" xml:space="preserve">
+    <value>Sanakirjan alustuslausekkeet</value>
+  </data>
+  <data name="DecompilerSettings.DoWhileStatement" xml:space="preserve">
+    <value>Muunna do-while-muotoon, jos mahdollista</value>
+  </data>
+  <data name="DecompilerSettings.ExpandParamsArguments" xml:space="preserve">
+    <value>Laajenna params-argumentit poistamalla taulukon eksplisiittinen luonti</value>
+  </data>
+  <data name="DecompilerSettings.FSpecificOptions" xml:space="preserve">
+    <value>F#-kohtaiset asetukset</value>
+  </data>
+  <data name="DecompilerSettings.FileScopedNamespaces" xml:space="preserve">
+    <value>Käytä tiedostotason nimitilamäärityksiä</value>
+  </data>
+  <data name="DecompilerSettings.FirstClassSpanTypes" xml:space="preserve">
+    <value>Käsittele Span&lt;T&gt; ja ReadOnlySpan&lt;T&gt; sisäänrakennettuina tyyppeinä</value>
+  </data>
+  <data name="DecompilerSettings.ForStatement" xml:space="preserve">
+    <value>Muunna for-muotoon, jos mahdollista</value>
+  </data>
+  <data name="DecompilerSettings.FunctionPointers" xml:space="preserve">
+    <value>Funktiosoittimet</value>
+  </data>
+  <data name="DecompilerSettings.GetterOnlyAutomaticProperties" xml:space="preserve">
+    <value>Pura vain getter-metodin sisältävät automaattiset ominaisuudet</value>
+  </data>
+  <data name="DecompilerSettings.IncludeXMLDocumentationCommentsInTheDecompiledCode" xml:space="preserve">
+    <value>Sisällytä XML-dokumentaatiokommentit puretussa koodissa</value>
+  </data>
+  <data name="DecompilerSettings.InitAccessors" xml:space="preserve">
+    <value>Salli init;-lukijat</value>
+  </data>
+  <data name="DecompilerSettings.InsertUsingDeclarations" xml:space="preserve">
+    <value>Lisää using-määritykset</value>
+  </data>
+  <data name="DecompilerSettings.IntroduceLocalFunctions" xml:space="preserve">
+    <value>Ota käyttöön paikalliset funktiot</value>
+  </data>
+  <data name="DecompilerSettings.IntroducePrivateProtectedAccessibility" xml:space="preserve">
+    <value>Ota käyttöön private protected -käytettävyys</value>
+  </data>
+  <data name="DecompilerSettings.IntroduceStaticLocalFunctions" xml:space="preserve">
+    <value>Ota käyttöön staattiset paikalliset funktiot</value>
+  </data>
+  <data name="DecompilerSettings.IsByRefLikeAttributeShouldBeReplacedWithRefModifiersOnStructs" xml:space="preserve">
+    <value>IsByRefLikeAttribute tulee korvata ref-muokkaimilla struct-tyypeissä</value>
+  </data>
+  <data name="DecompilerSettings.IsReadOnlyAttributeShouldBeReplacedWithReadonlyInModifiersOnStructsParameters" xml:space="preserve">
+    <value>IsReadOnlyAttribute tulee korvata readonly-/in-muokkaimilla struct-tyypeissä/parametreissa</value>
+  </data>
+  <data name="DecompilerSettings.IsUnmanagedAttributeOnTypeParametersShouldBeReplacedWithUnmanagedConstraints" xml:space="preserve">
+    <value>Tyyppiparametrien IsUnmanagedAttribute tulee korvata unmanaged-rajoituksilla</value>
+  </data>
+  <data name="DecompilerSettings.NativeIntegers" xml:space="preserve">
+    <value>Käytä nint-/nuint-tyyppejä</value>
+  </data>
+  <data name="DecompilerSettings.NullPropagation" xml:space="preserve">
+    <value>Pura operaattorit ?. ja ?[]</value>
+  </data>
+  <data name="DecompilerSettings.NullableReferenceTypes" xml:space="preserve">
+    <value>Null-arvon sallivat viitetyypit</value>
+  </data>
+  <data name="DecompilerSettings.NumericIntPtr" xml:space="preserve">
+    <value>Käsittele (U)IntPtr n(u)int-tyyppinä</value>
+  </data>
+  <data name="DecompilerSettings.ObjectCollectionInitializerExpressions" xml:space="preserve">
+    <value>Objektin/kokoelman alustuslausekkeet</value>
+  </data>
+  <data name="DecompilerSettings.Other" xml:space="preserve">
+    <value>Muut</value>
+  </data>
+  <data name="DecompilerSettings.PatternCombinators" xml:space="preserve">
+    <value>Mallien yhdistäjät (and, or, not)</value>
+  </data>
+  <data name="DecompilerSettings.PatternMatching" xml:space="preserve">
+    <value>Käytä mallintunnistuslausekkeita</value>
+  </data>
+  <data name="DecompilerSettings.ProjectExport" xml:space="preserve">
+    <value>Projektin vienti</value>
+  </data>
+  <data name="DecompilerSettings.Ranges" xml:space="preserve">
+    <value>Alueet</value>
+  </data>
+  <data name="DecompilerSettings.ReadOnlyMethods" xml:space="preserve">
+    <value>Vain luku -metodit</value>
+  </data>
+  <data name="DecompilerSettings.RecordClasses" xml:space="preserve">
+    <value>Tietueluokat</value>
+  </data>
+  <data name="DecompilerSettings.RecordStructs" xml:space="preserve">
+    <value>Tietuestructit</value>
+  </data>
+  <data name="DecompilerSettings.RecursivePatternMatching" xml:space="preserve">
+    <value>Rekursiivinen mallintunnistus</value>
+  </data>
+  <data name="DecompilerSettings.RefReadOnlyParameters" xml:space="preserve">
+    <value>ref readonly -parametrit</value>
+  </data>
+  <data name="DecompilerSettings.RelationalPatterns" xml:space="preserve">
+    <value>Suhdemallit</value>
+  </data>
+  <data name="DecompilerSettings.RemoveDeadAndSideEffectFreeCodeUseWithCaution" xml:space="preserve">
+    <value>Poista kuollut ja sivuvaikutukseton koodi (käytä varoen!)</value>
+  </data>
+  <data name="DecompilerSettings.RemoveDeadStores" xml:space="preserve">
+    <value>Poista kuolleet tallennukset (käytä varoen!)</value>
+  </data>
+  <data name="DecompilerSettings.RemoveOptionalArgumentsIfPossible" xml:space="preserve">
+    <value>Poista valinnaiset argumentit, jos mahdollista</value>
+  </data>
+  <data name="DecompilerSettings.RequiredMembers" xml:space="preserve">
+    <value>Pakolliset jäsenet</value>
+  </data>
+  <data name="DecompilerSettings.RuntimeAsync" xml:space="preserve">
+    <value>Pura runtime-async-metodit (System.Runtime.CompilerServices.AsyncHelpers)</value>
+  </data>
+  <data name="DecompilerSettings.ScopedRef" xml:space="preserve">
+    <value>scoped-elinaikamerkintä</value>
+  </data>
+  <data name="DecompilerSettings.SeparateLocalVariableDeclarations" xml:space="preserve">
+    <value>Erota paikallisten muuttujien määritykset ja alustukset (int x = 5; -&gt; int x; x = 5;), jos mahdollista</value>
+  </data>
+  <data name="DecompilerSettings.ShowInfoFromDebugSymbolsIfAvailable" xml:space="preserve">
+    <value>Näytä virheenkorjaussymbolien tiedot, jos saatavilla</value>
+  </data>
+  <data name="DecompilerSettings.SortCustomAttributes" xml:space="preserve">
+    <value>Lajittele mukautetut attribuutit</value>
+  </data>
+  <data name="DecompilerSettings.SparseIntegerSwitch" xml:space="preserve">
+    <value>Tunnista switch kokonaisluvulla, vaikka IL-koodi ei käytä hyppytaulukkoa</value>
+  </data>
+  <data name="DecompilerSettings.StringConcat" xml:space="preserve">
+    <value>Pura "string.Concat(a, b)" -kutsut muotoon "a + b"</value>
+  </data>
+  <data name="DecompilerSettings.StructDefaultConstructorsAndFieldInitializers" xml:space="preserve">
+    <value>Käytä struct-kenttien alustuksia ja oletuskonstruktoreita</value>
+  </data>
+  <data name="DecompilerSettings.SwitchExpressions" xml:space="preserve">
+    <value>Switch-lausekkeet</value>
+  </data>
+  <data name="DecompilerSettings.SwitchOnReadOnlySpanChar" xml:space="preserve">
+    <value>Käytä switch-lausetta tyypille (ReadOnly)Span&lt;char&gt;</value>
+  </data>
+  <data name="DecompilerSettings.UnsignedRightShift" xml:space="preserve">
+    <value>Etumerkitön siirto oikealle (&gt;&gt;&gt;)</value>
+  </data>
+  <data name="DecompilerSettings.UseDiscards" xml:space="preserve">
+    <value>Käytä hylkäyksiä</value>
+  </data>
+  <data name="DecompilerSettings.UseEnhancedUsing" xml:space="preserve">
+    <value>Käytä parannettuja using-muuttujamäärityksiä</value>
+  </data>
+  <data name="DecompilerSettings.UseExpressionBodiedMemberSyntaxForGetOnlyProperties" xml:space="preserve">
+    <value>Käytä lausekerunkoista jäsensyntaksia vain get-ominaisuuksille</value>
+  </data>
+  <data name="DecompilerSettings.UseExtensionMethodSyntax" xml:space="preserve">
+    <value>Käytä laajennusmetodisyntaksia</value>
+  </data>
+  <data name="DecompilerSettings.UseImplicitConversionsBetweenTupleTypes" xml:space="preserve">
+    <value>Käytä implisiittisiä muunnoksia monikkotyyppien välillä</value>
+  </data>
+  <data name="DecompilerSettings.UseImplicitMethodGroupConversions" xml:space="preserve">
+    <value>Käytä implisiittisiä metoderyhmämuunnoksia</value>
+  </data>
+  <data name="DecompilerSettings.UseLINQExpressionSyntax" xml:space="preserve">
+    <value>Käytä LINQ-lausekesyntaksia</value>
+  </data>
+  <data name="DecompilerSettings.UseLambdaSyntaxIfPossible" xml:space="preserve">
+    <value>Käytä lambda-syntaksia, jos mahdollista</value>
+  </data>
+  <data name="DecompilerSettings.UseLiftedOperatorsForNullables" xml:space="preserve">
+    <value>Käytä nostettuja operaattoreita null-arvon sallivissa tyypeissä</value>
+  </data>
+  <data name="DecompilerSettings.UseNamedArguments" xml:space="preserve">
+    <value>Käytä nimettyjä argumentteja</value>
+  </data>
+  <data name="DecompilerSettings.UseNestedDirectoriesForNamespaces" xml:space="preserve">
+    <value>Käytä sisäkkäisiä hakemistoja nimitiloille</value>
+  </data>
+  <data name="DecompilerSettings.UseNonTrailingNamedArguments" xml:space="preserve">
+    <value>Käytä nimettyjä argumentteja, jotka eivät ole viimeisiä</value>
+  </data>
+  <data name="DecompilerSettings.UseObjectCreationOfGenericTypeParameter" xml:space="preserve">
+    <value>Käytä new T() muodon Activator.CreateInstance&lt;T&gt; sijaan</value>
+  </data>
+  <data name="DecompilerSettings.UseOutVariableDeclarations" xml:space="preserve">
+    <value>Käytä out-muuttujamäärityksiä</value>
+  </data>
+  <data name="DecompilerSettings.UsePatternBasedFixedStatement" xml:space="preserve">
+    <value>Käytä mallipohjaista fixed-lausetta</value>
+  </data>
+  <data name="DecompilerSettings.UsePrimaryConstructorDecompilerSettings.SyntaxForNonRecordTypes" xml:space="preserve">
+    <value>Käytä ensisijaisen konstruktorin syntaksia tyypeille, jotka eivät ole tietueita</value>
+  </data>
+  <data name="DecompilerSettings.UsePrimaryConstructorSyntax" xml:space="preserve">
+    <value>Käytä ensisijaisen konstruktorin syntaksia tietueissa</value>
+  </data>
+  <data name="DecompilerSettings.UsePrimaryConstructorSyntaxForNonRecordTypes" xml:space="preserve">
+    <value>Käytä ensisijaisen konstruktorin syntaksia tyypeille, jotka eivät ole tietueita</value>
+  </data>
+  <data name="DecompilerSettings.UseRefLocalsForAccurateOrderOfEvaluation" xml:space="preserve">
+    <value>Käytä ref-paikallismuuttujia arviointijärjestyksen tarkkaan esittämiseen</value>
+  </data>
+  <data name="DecompilerSettings.UseSdkStyleProjectFormat" xml:space="preserve">
+    <value>Käytä uutta SDK-muotoa luoduille projektitiedostoille (*.csproj)</value>
+  </data>
+  <data name="DecompilerSettings.UseStackallocInitializerSyntax" xml:space="preserve">
+    <value>Käytä stackalloc-alustussyntaksia</value>
+  </data>
+  <data name="DecompilerSettings.UseStringInterpolation" xml:space="preserve">
+    <value>Käytä merkkijonojen interpolointia</value>
+  </data>
+  <data name="DecompilerSettings.UseThrowExpressions" xml:space="preserve">
+    <value>Käytä throw-lausekkeita</value>
+  </data>
+  <data name="DecompilerSettings.UseTupleTypeSyntax" xml:space="preserve">
+    <value>Käytä monikkotyyppisyntaksia</value>
+  </data>
+  <data name="DecompilerSettings.UseVariableNamesFromDebugSymbolsIfAvailable" xml:space="preserve">
+    <value>Käytä muuttujien nimiä virheenkorjaussymboleista, jos saatavilla</value>
+  </data>
+  <data name="DecompilerSettings.Utf8StringLiterals" xml:space="preserve">
+    <value>UTF-8-merkkijonoliteraalit</value>
+  </data>
+  <data name="DecompilerSettings.VBSpecificOptions" xml:space="preserve">
+    <value>VB-kohtaiset asetukset</value>
+  </data>
+  <data name="DecompilerSettings.WithExpressions" xml:space="preserve">
+    <value>with-alustuslausekkeet</value>
+  </data>
+  <data name="DecompilerSettingsPanelLongText" xml:space="preserve">
+    <value>Alla valitut asetukset otetaan käyttöön purkajan tulosteessa yhdessä kielivalikon valinnan kanssa. Jos valikosta valitaan aiempi kieliversio, kaikki uudempien versioiden valitut asetukset poistetaan käytöstä. Huomaa, että jotkin asetukset riippuvat implisiittisesti toisistaan, esimerkiksi LINQ-lausekkeita ei voi ottaa käyttöön ennen kuin staattiset kutsut on muunnettu laajennusmetodikutsuiksi.</value>
+  </data>
+  <data name="Decompiling" xml:space="preserve">
+    <value>Puretaan...</value>
+  </data>
+  <data name="Dependencies" xml:space="preserve">
+    <value>Riippuvuudet</value>
+  </data>
+  <data name="DerivedTypes" xml:space="preserve">
+    <value>Johdetut tyypit</value>
+  </data>
+  <data name="Display" xml:space="preserve">
+    <value>Näyttö</value>
+  </data>
+  <data name="DisplayCode" xml:space="preserve">
+    <value>Näytä koodi</value>
+  </data>
+  <data name="DisplaySettingsPanel_Font" xml:space="preserve">
+    <value>Fontti:</value>
+  </data>
+  <data name="DisplaySettingsPanel_Theme" xml:space="preserve">
+    <value>Teema:</value>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>Lataa</value>
+  </data>
+  <data name="E_xit" xml:space="preserve">
+    <value>_Lopeta</value>
+  </data>
+  <data name="Editor" xml:space="preserve">
+    <value>Muokkain</value>
+  </data>
+  <data name="EnableFoldingBlocksBraces" xml:space="preserve">
+    <value>Ota tiivistys käyttöön kaikissa aaltosulkeiden sisällä olevissa lohkoissa</value>
+  </data>
+  <data name="EnableSmoothScrolling" xml:space="preserve">
+    <value>Ota tasainen vieritys käyttöön</value>
+  </data>
+  <data name="EnableWordWrap" xml:space="preserve">
+    <value>Ota rivitys käyttöön</value>
+  </data>
+  <data name="EnterListName" xml:space="preserve">
+    <value>Anna luettelon nimi:</value>
+  </data>
+  <data name="Exit" xml:space="preserve">
+    <value>Lopeta</value>
+  </data>
+  <data name="ExpandMemberDefinitionsAfterDecompilation" xml:space="preserve">
+    <value>Laajenna jäsenmääritykset purun jälkeen</value>
+  </data>
+  <data name="ExpandUsingDeclarationsAfterDecompilation" xml:space="preserve">
+    <value>Laajenna using-määritykset purun jälkeen</value>
+  </data>
+  <data name="ExtractAllPackageEntries" xml:space="preserve">
+    <value>Pura kaikki paketin kohteet</value>
+  </data>
+  <data name="ExtractPackageEntry" xml:space="preserve">
+    <value>Pura paketin kohde</value>
+  </data>
+  <data name="Folding" xml:space="preserve">
+    <value>Tiivistys</value>
+  </data>
+  <data name="Font" xml:space="preserve">
+    <value>Fontti</value>
+  </data>
+  <data name="Forward" xml:space="preserve">
+    <value>Eteenpäin</value>
+  </data>
+  <data name="GeneratePortable" xml:space="preserve">
+    <value>Luo siirrettävä PDB</value>
+  </data>
+  <data name="GeneratedPDBFile" xml:space="preserve">
+    <value>Luotu PDB: {0}</value>
+  </data>
+  <data name="GeneratingPortablePDB" xml:space="preserve">
+    <value>Luodaan siirrettävää PDB:tä kohteelle {0}...</value>
+  </data>
+  <data name="GenerationCompleteInSeconds" xml:space="preserve">
+    <value>Luonti valmistui {0} sekunnissa.</value>
+  </data>
+  <data name="GenerationFailedForAssembly" xml:space="preserve">
+    <value>PDB:n luonti epäonnistui kohteelle {0}: {1}</value>
+  </data>
+  <data name="GenerationWasCancelled" xml:space="preserve">
+    <value>Luonti peruutettiin.</value>
+  </data>
+  <data name="GoToToken" xml:space="preserve">
+    <value>Siirry tunnisteeseen</value>
+  </data>
+  <data name="HideEmptyMetadataTables" xml:space="preserve">
+    <value>Piilota tyhjät metatietotaulukot puunäkymässä</value>
+  </data>
+  <data name="HighlightCurrentLine" xml:space="preserve">
+    <value>Korosta nykyinen rivi</value>
+  </data>
+  <data name="HighlightMatchingBraces" xml:space="preserve">
+    <value>Korosta vastaavat aaltosulkeet</value>
+  </data>
+  <data name="ILSpyAboutPageTxt" xml:space="preserve">
+    <value>ILSpyAboutPage.txt</value>
+  </data>
+  <data name="ILSpyVersion" xml:space="preserve">
+    <value>ILSpy-versio </value>
+  </data>
+  <data name="ILSpyVersionAvailable" xml:space="preserve">
+    <value>Uusi ILSpy-versio on saatavilla.</value>
+  </data>
+  <data name="IndentSize" xml:space="preserve">
+    <value>Sisennyksen koko:</value>
+  </data>
+  <data name="Indentation" xml:space="preserve">
+    <value>Sisennys</value>
+  </data>
+  <data name="InsertUsingDeclarations" xml:space="preserve">
+    <value>Lisää using-määritykset</value>
+  </data>
+  <data name="InvalidTargetFramework" xml:space="preserve">
+    <value>Tuntematon kohdekehys. Anna monikeri, kuten net48 tai net6.0.</value>
+  </data>
+  <data name="ListDeleteConfirmation" xml:space="preserve">
+    <value>Haluatko varmasti poistaa valitun kokoonpanoluettelon?</value>
+  </data>
+  <data name="ListExistsAlready" xml:space="preserve">
+    <value>Samanniminen luettelo on jo olemassa.</value>
+  </data>
+  <data name="ListsResetConfirmation" xml:space="preserve">
+    <value>Haluatko varmasti poistaa kaikki kokoonpanoluettelot ja luoda oletusluettelot uudelleen?</value>
+  </data>
+  <data name="LoadAssembliesThatWereLoadedInTheLastInstance" xml:space="preserve">
+    <value>Lataa kokoonpanot, jotka oli ladattu edellisessä esiintymässä.</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Ladataan...</value>
+  </data>
+  <data name="Location" xml:space="preserve">
+    <value>Sijainti</value>
+  </data>
+  <data name="ManageAssemblyLists" xml:space="preserve">
+    <value>Hallitse kokoonpanoluetteloita</value>
+  </data>
+  <data name="ManageAssembly_Lists" xml:space="preserve">
+    <value>Hallitse kokoonpano_luetteloita...</value>
+  </data>
+  <data name="Metadata" xml:space="preserve">
+    <value>Metatiedot</value>
+  </data>
+  <data name="Misc" xml:space="preserve">
+    <value>Muut</value>
+  </data>
+  <data name="NETFrameworkVersion" xml:space="preserve">
+    <value>.NET-versio </value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Nimi</value>
+  </data>
+  <data name="Navigation" xml:space="preserve">
+    <value>Siirtyminen</value>
+  </data>
+  <data name="NavigationFailed" xml:space="preserve">
+    <value>Siirtyminen epäonnistui, koska kohde on piilotettu tai kääntäjän luoma luokka.
+Poista käytöstä kaikki suodattimet, jotka saattavat piilottaa kohteen (esimerkiksi ota käyttöön "Näytä &gt; Näytä sisäiset tyypit ja jäsenet"), ja yritä uudelleen.</value>
+  </data>
+  <data name="NewList" xml:space="preserve">
+    <value>Uusi luettelo</value>
+  </data>
+  <data name="NewTab" xml:space="preserve">
+    <value>Uusi välilehti</value>
+  </data>
+  <data name="NugetPackageBrowser" xml:space="preserve">
+    <value>NuGet-pakettiselain</value>
+  </data>
+  <data name="OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Avaa</value>
+  </data>
+  <data name="OpenExplorer" xml:space="preserve">
+    <value>Avaa Resurssienhallinta</value>
+  </data>
+  <data name="OpenFrom" xml:space="preserve">
+    <value>Avaa GAC:sta</value>
+  </data>
+  <data name="OpenFromProcess_AddEntryAssembly" xml:space="preserve">
+    <value>Lisää _aloituskokoonpano</value>
+  </data>
+  <data name="OpenFromProcess_AddSelected" xml:space="preserve">
+    <value>_Lisää valitut</value>
+  </data>
+  <data name="OpenFromProcess_Architecture" xml:space="preserve">
+    <value>Arkkitehtuuri</value>
+  </data>
+  <data name="OpenFromProcess_Assemblies" xml:space="preserve">
+    <value>Valittuun prosessiin ladatut kokoonpanot:</value>
+  </data>
+  <data name="OpenFromProcess_EntryAssembly" xml:space="preserve">
+    <value>Aloituskokoonpano</value>
+  </data>
+  <data name="OpenFromProcess_Filter" xml:space="preserve">
+    <value>_Suodatin:</value>
+  </data>
+  <data name="OpenFromProcess_InMemoryAssembly" xml:space="preserve">
+    <value>(ladattu muistista – ei voi avata)</value>
+  </data>
+  <data name="OpenFromProcess_Location" xml:space="preserve">
+    <value>Sijainti</value>
+  </data>
+  <data name="OpenFromProcess_Pid" xml:space="preserve">
+    <value>PID</value>
+  </data>
+  <data name="OpenFromProcess_Process" xml:space="preserve">
+    <value>Prosessi</value>
+  </data>
+  <data name="OpenFromProcess_Refresh" xml:space="preserve">
+    <value>_Päivitä</value>
+  </data>
+  <data name="OpenFromProcess_Runtime" xml:space="preserve">
+    <value>Suoritusympäristö</value>
+  </data>
+  <data name="OpenFromProcess_Title" xml:space="preserve">
+    <value>Avaa käynnissä olevasta prosessista</value>
+  </data>
+  <data name="OpenFromProcess_VisibilityHint" xml:space="preserve">
+    <value>Vain nykyisen käyttäjän .NET-prosessit luetellaan. Prosessit, jotka on käynnistetty diagnostiikka poistettuna käytöstä, eivät näy.</value>
+  </data>
+  <data name="OpenFrom_GAC" xml:space="preserve">
+    <value>Avaa _GAC:sta...</value>
+  </data>
+  <data name="OpenFrom_RunningProcess" xml:space="preserve">
+    <value>Avaa _käynnissä olevasta prosessista...</value>
+  </data>
+  <data name="OpenListDialog__Delete" xml:space="preserve">
+    <value>_Poista</value>
+  </data>
+  <data name="OpenListDialog__Open" xml:space="preserve">
+    <value>_Avaa</value>
+  </data>
+  <data name="OperationWasCancelled" xml:space="preserve">
+    <value>Toiminto peruutettiin.</value>
+  </data>
+  <data name="Options" xml:space="preserve">
+    <value>Asetukset</value>
+  </data>
+  <data name="Other" xml:space="preserve">
+    <value>Muut</value>
+  </data>
+  <data name="OtherOptions" xml:space="preserve">
+    <value>Muut asetukset</value>
+  </data>
+  <data name="OtherResources" xml:space="preserve">
+    <value>Muut resurssit</value>
+  </data>
+  <data name="PortablePDBPdbAllFiles" xml:space="preserve">
+    <value>Siirrettävä PDB|*.pdb|Kaikki tiedostot|*.*</value>
+  </data>
+  <data name="ProjectExportFormatChangeSettingHint" xml:space="preserve">
+    <value>Voit muuttaa tätä vaihtamalla asetusta kohdassa Asetukset &gt; Purkaja &gt; Projektin vienti &gt; Käytä uutta SDK-muotoa luoduille projektitiedostoille (*.csproj).</value>
+  </data>
+  <data name="ProjectExportFormatNonSDKHint" xml:space="preserve">
+    <value>Luotiin muu kuin SDK-tyylinen projekti. Lisätietoja osoitteessa https://docs.microsoft.com/en-us/nuget/resources/check-project-format.</value>
+  </data>
+  <data name="ProjectExportFormatSDKHint" xml:space="preserve">
+    <value>Luotiin SDK-tyylinen projekti. Lisätietoja osoitteessa https://docs.microsoft.com/en-us/nuget/resources/check-project-format.</value>
+  </data>
+  <data name="ProjectExportPathTooLong" xml:space="preserve">
+    <value>Kokoonpanojen {0} purku epäonnistui, koska nimitilojen nimet ovat liian pitkiä tai hakemistorakenne on sisäkkäin liian syvällä.
+
+Jos käytät Windows 10.0.14393:a (Windows 10 -versio 1607) tai uudempaa, voit ottaa käyttöön pitkien polkujen tuen luomalla REG_DWORD-rekisteriavaimen "LongPathsEnabled" arvolla 0x1 avaimen "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\FileSystem" alle (lisätietoja osoitteessa https://docs.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation).
+
+Jos tämä ei ratkaise ongelmaa ja järjestelmäsi tukee pitkiä polkuja, voit kokeilla sisäkkäistä polkurakennetta. Voit muuttaa tätä vaihtamalla asetusta kohdassa Asetukset &gt; Purkaja &gt; Projektin vienti &gt; Käytä sisäkkäisiä hakemistoja nimitiloille. Tämä auttaa, koska hakemiston nimen pituus on rajoitettu myös alustoilla, jotka tukevat pitkiä polkuja; Windowsissa/NTFS:ssä raja on 255 merkkiä.</value>
+  </data>
+  <data name="PropertyManuallyMissingReferencesListLoadedAssemblies" xml:space="preserve">
+    <value>esim. ominaisuuksien get/set-käyttö. Parhaan purkutuloksen saamiseksi lisää puuttuvat viittaukset manuaalisesti ladattujen kokoonpanojen luetteloon.</value>
+  </data>
+  <data name="PublicToken" xml:space="preserve">
+    <value>Julkisen avaimen tunniste</value>
+  </data>
+  <data name="R_ename" xml:space="preserve">
+    <value>Nimeä _uudelleen</value>
+  </data>
+  <data name="ReferenceName" xml:space="preserve">
+    <value>Viittauksen nimi</value>
+  </data>
+  <data name="ReferencedTypes" xml:space="preserve">
+    <value>Viitatut tyypit</value>
+  </data>
+  <data name="References" xml:space="preserve">
+    <value>Viittaukset</value>
+  </data>
+  <data name="RefreshCommand_ReloadAssemblies" xml:space="preserve">
+    <value>Lataa kaikki kokoonpanot uudelleen</value>
+  </data>
+  <data name="ReloadAssemblies" xml:space="preserve">
+    <value>Lataa kaikki kokoonpanot uudelleen</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Poista</value>
+  </data>
+  <data name="RemoveDeadSideEffectFreeCode" xml:space="preserve">
+    <value>Poista kuollut ja sivuvaikutukseton koodi</value>
+  </data>
+  <data name="RemoveShellIntegration" xml:space="preserve">
+    <value>Poista komentotulkkiintegrointi</value>
+  </data>
+  <data name="RemoveShellIntegrationMessage" xml:space="preserve">
+    <value>Tämä poistaa arvon "{0}" rekisteristä avaimista "HKCU\Software\Classes\dllfile\shell\Open with ILSpy\command" ja "HKCU\Software\Classes\exefile\shell\Open with ILSpy\command".
+
+Haluatko jatkaa?</value>
+  </data>
+  <data name="RenameList" xml:space="preserve">
+    <value>Nimeä luettelo uudelleen</value>
+  </data>
+  <data name="ResetTargetFramework" xml:space="preserve">
+    <value>Palauta kohdekehys</value>
+  </data>
+  <data name="ResetToDefaults" xml:space="preserve">
+    <value>Palauta oletukset</value>
+  </data>
+  <data name="ResetToDefaultsConfirmationMessage" xml:space="preserve">
+    <value>Haluatko varmasti ladata aktiivisen sivun oletusasetukset?</value>
+  </data>
+  <data name="ResourcesFileFilter" xml:space="preserve">
+    <value>Resurssitiedosto (*.resources)|*.resources|XML-resurssitiedosto|*.resx</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Tallenna</value>
+  </data>
+  <data name="SaveCode" xml:space="preserve">
+    <value>Tallenna koodi</value>
+  </data>
+  <data name="ScopeSearchToThisAssembly" xml:space="preserve">
+    <value>Rajaa haku tähän kokoonpanoon</value>
+  </data>
+  <data name="ScopeSearchToThisNamespace" xml:space="preserve">
+    <value>Rajaa haku tähän nimitilaan</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Hae...</value>
+  </data>
+  <data name="SearchAbortedMoreThan1000ResultsFound" xml:space="preserve">
+    <value>Haku keskeytettiin, tuloksia löytyi yli 1000.</value>
+  </data>
+  <data name="SearchCtrlShiftFOrCtrlE" xml:space="preserve">
+    <value>Hae (Ctrl+Shift+F tai Ctrl+E)</value>
+  </data>
+  <data name="SearchMSDN" xml:space="preserve">
+    <value>Hae Microsoft Docsista...</value>
+  </data>
+  <data name="SearchPane_Search" xml:space="preserve">
+    <value>Hae</value>
+  </data>
+  <data name="Searching" xml:space="preserve">
+    <value>Haetaan...</value>
+  </data>
+  <data name="Select" xml:space="preserve">
+    <value>Valitse kaikki</value>
+  </data>
+  <data name="SelectAssembliesOpen" xml:space="preserve">
+    <value>Valitse avattavat kokoonpanot:</value>
+  </data>
+  <data name="SelectAssemblyListDropdownTooltip" xml:space="preserve">
+    <value>Valitse kokoonpanoluettelo (Alt+A)</value>
+  </data>
+  <data name="SelectLanguageDropdownTooltip" xml:space="preserve">
+    <value>Valitse kieli, johon puretaan (Alt+L)</value>
+  </data>
+  <data name="SelectList" xml:space="preserve">
+    <value>Valitse luettelo:</value>
+  </data>
+  <data name="SelectPDB" xml:space="preserve">
+    <value>Valitse PDB...</value>
+  </data>
+  <data name="SelectPDBOutputFolder" xml:space="preserve">
+    <value>Valitse kohdekansio</value>
+  </data>
+  <data name="SelectVersionDropdownTooltip" xml:space="preserve">
+    <value>Valitse tulostettavan kielen versio (Alt+E)</value>
+  </data>
+  <data name="SetTargetFramework" xml:space="preserve">
+    <value>Aseta kohdekehys...</value>
+  </data>
+  <data name="SettingsChangeRestartRequired" xml:space="preserve">
+    <value>ILSpy on käynnistettävä uudelleen, jotta muutos tulee voimaan.</value>
+  </data>
+  <data name="Shell" xml:space="preserve">
+    <value>Komentotulkki</value>
+  </data>
+  <data name="ShowAllTypesAndMembers" xml:space="preserve">
+    <value>Näytä kaikki tyypit ja jäsenet</value>
+  </data>
+  <data name="ShowAssemblyLoad" xml:space="preserve">
+    <value>Näytä kokoonpanojen latauslokki</value>
+  </data>
+  <data name="ShowChildIndexInBlock" xml:space="preserve">
+    <value>ShowChildIndexInBlock</value>
+  </data>
+  <data name="ShowDocumentationDecompiledCode" xml:space="preserve">
+    <value>Näytä XML-dokumentaatio puretussa koodissa</value>
+  </data>
+  <data name="ShowILRanges" xml:space="preserve">
+    <value>ShowILRanges</value>
+  </data>
+  <data name="ShowInfoFromDebugSymbolsAvailable" xml:space="preserve">
+    <value>Näytä virheenkorjaussymbolien tiedot, jos saatavilla</value>
+  </data>
+  <data name="ShowInternalTypesMembers" xml:space="preserve">
+    <value>Näytä public, private ja internal</value>
+  </data>
+  <data name="ShowLineNumbers" xml:space="preserve">
+    <value>Näytä rivinumerot</value>
+  </data>
+  <data name="ShowMetadataTokens" xml:space="preserve">
+    <value>Näytä metatietotunnisteet</value>
+  </data>
+  <data name="ShowMetadataTokensInBase10" xml:space="preserve">
+    <value>Näytä metatietotunnisteet kymmenjärjestelmässä</value>
+  </data>
+  <data name="ShowPublicOnlyTypesMembers" xml:space="preserve">
+    <value>Näytä vain julkiset tyypit ja jäsenet</value>
+  </data>
+  <data name="ShowRawOffsetsAndBytesBeforeInstruction" xml:space="preserve">
+    <value>Näytä raakasiirtymät ja tavut ennen jokaista käskyä</value>
+  </data>
+  <data name="ShowStateAfterThisStep" xml:space="preserve">
+    <value>Näytä tila tämän vaiheen jälkeen</value>
+  </data>
+  <data name="ShowStateBeforeThisStep" xml:space="preserve">
+    <value>Näytä tila ennen tätä vaihetta</value>
+  </data>
+  <data name="Show_allTypesAndMembers" xml:space="preserve">
+    <value>Näytä _kaikki tyypit ja jäsenet</value>
+  </data>
+  <data name="Show_internalTypesMembers" xml:space="preserve">
+    <value>Näytä public, private ja internal</value>
+  </data>
+  <data name="Show_publiconlyTypesMembers" xml:space="preserve">
+    <value>Näytä vain _julkiset tyypit ja jäsenet</value>
+  </data>
+  <data name="Size" xml:space="preserve">
+    <value>Koko:</value>
+  </data>
+  <data name="SortAssemblyListName" xml:space="preserve">
+    <value>Lajittele kokoonpanoluettelo nimen mukaan</value>
+  </data>
+  <data name="SortAssembly_listName" xml:space="preserve">
+    <value>Lajittele kokoonpano_luettelo nimen mukaan</value>
+  </data>
+  <data name="SortResultsFitness" xml:space="preserve">
+    <value>Lajittele tulokset osuvuuden mukaan</value>
+  </data>
+  <data name="StandBy" xml:space="preserve">
+    <value>Odota...</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Tila</value>
+  </data>
+  <data name="StringTable" xml:space="preserve">
+    <value>Merkkijonotaulukko</value>
+  </data>
+  <data name="StyleTheWindowTitleBar" xml:space="preserve">
+    <value>Mukauta ikkunan otsikkopalkin tyyli</value>
+  </data>
+  <data name="TabSize" xml:space="preserve">
+    <value>Sarkaimen koko:</value>
+  </data>
+  <data name="TargetFramework" xml:space="preserve">
+    <value>Kohdekehys:</value>
+  </data>
+  <data name="Theme" xml:space="preserve">
+    <value>Teema</value>
+  </data>
+  <data name="ToggleFolding" xml:space="preserve">
+    <value>Vaihda kaikki tiivistykset</value>
+  </data>
+  <data name="TreeViewOptions" xml:space="preserve">
+    <value>Puunäkymän asetukset</value>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>Tyyppi</value>
+  </data>
+  <data name="UILanguage" xml:space="preserve">
+    <value>Käyttöliittymän kieli</value>
+  </data>
+  <data name="UILanguage_System" xml:space="preserve">
+    <value>Järjestelmä</value>
+  </data>
+  <data name="UpdateILSpyFound" xml:space="preserve">
+    <value>ILSpylle ei löytynyt päivitystä.</value>
+  </data>
+  <data name="UseFieldSugar" xml:space="preserve">
+    <value>UseFieldSugar</value>
+  </data>
+  <data name="UseLogicOperationSugar" xml:space="preserve">
+    <value>UseLogicOperationSugar</value>
+  </data>
+  <data name="UseNestedNamespaceNodes" xml:space="preserve">
+    <value>Käytä sisäkkäistä nimitilarakennetta</value>
+  </data>
+  <data name="UseTabsInsteadOfSpaces" xml:space="preserve">
+    <value>Käytä sarkaimia välilyöntien sijaan</value>
+  </data>
+  <data name="UsingLatestRelease" xml:space="preserve">
+    <value>Käytössäsi on uusin julkaisu.</value>
+  </data>
+  <data name="UsingNightlyBuildNewerThanLatestRelease" xml:space="preserve">
+    <value>Käytössäsi on yöversio, joka on uudempi kuin uusin julkaisu.</value>
+  </data>
+  <data name="Value" xml:space="preserve">
+    <value>Arvo</value>
+  </data>
+  <data name="ValueString" xml:space="preserve">
+    <value>Arvo (merkkijonona)</value>
+  </data>
+  <data name="VariableNamesFromDebugSymbolsAvailable" xml:space="preserve">
+    <value>Käytä muuttujien nimiä virheenkorjaussymboleista, jos saatavilla</value>
+  </data>
+  <data name="Version" xml:space="preserve">
+    <value>Versio</value>
+  </data>
+  <data name="VersionAvailable" xml:space="preserve">
+    <value>Versio {0} on saatavilla.</value>
+  </data>
+  <data name="View" xml:space="preserve">
+    <value>Näytä</value>
+  </data>
+  <data name="VisualStudioSolutionFileSlnAllFiles" xml:space="preserve">
+    <value>Visual Studio -ratkaisutiedosto|*.sln|Kaikki tiedostot|*.*</value>
+  </data>
+  <data name="WarningAsmMarkedRef" xml:space="preserve">
+    <value>Varoitus: Tämä kokoonpano on merkitty viitekokoonpanoksi, mikä tarkoittaa, että se sisältää vain metatietoja eikä suoritettavaa koodia.</value>
+  </data>
+  <data name="WarningSomeAssemblyReference" xml:space="preserve">
+    <value>Varoitus: Joitakin kokoonpanoviittauksia ei voitu ratkaista automaattisesti. Tämä voi johtaa joidenkin osien virheelliseen purkuun,</value>
+  </data>
+  <data name="WatermarkText" xml:space="preserve">
+    <value>Hae muodoilla t:Tyyppinimi, m:Jäsen tai c:Vakio; käytä tarkkaa vastaavuutta (=termi), "ei saa sisältää" (-termi) tai "täytyy sisältää" (+termi); käytä /reg(ular)?Ex(pressions)?/ tai molempia – t:/Type(Name)?/...</value>
+  </data>
+  <data name="Window_CloseAllDocuments" xml:space="preserve">
+    <value>_Sulje kaikki asiakirjat</value>
+  </data>
+  <data name="Window_ResetLayout" xml:space="preserve">
+    <value>_Palauta asettelu</value>
+  </data>
+  <data name="_About" xml:space="preserve">
+    <value>_Tietoja</value>
+  </data>
+  <data name="_AddMainList" xml:space="preserve">
+    <value>_Lisää pääluetteloon</value>
+  </data>
+  <data name="_Analyzer" xml:space="preserve">
+    <value>Analy_saattori</value>
+  </data>
+  <data name="_Assemblies" xml:space="preserve">
+    <value>_Kokoonpanot</value>
+  </data>
+  <data name="_CheckUpdates" xml:space="preserve">
+    <value>_Tarkista päivitykset</value>
+  </data>
+  <data name="_CollapseTreeNodes" xml:space="preserve">
+    <value>_Tiivistä kaikki puun solmut</value>
+  </data>
+  <data name="_CreateDiagram" xml:space="preserve">
+    <value>Luo _kaavio...</value>
+  </data>
+  <data name="_File" xml:space="preserve">
+    <value>_Tiedosto</value>
+  </data>
+  <data name="_Help" xml:space="preserve">
+    <value>_Ohje</value>
+  </data>
+  <data name="_LoadDependencies" xml:space="preserve">
+    <value>_Lataa riippuvuudet</value>
+  </data>
+  <data name="_New" xml:space="preserve">
+    <value>_Uusi</value>
+  </data>
+  <data name="_Open" xml:space="preserve">
+    <value>_Avaa...</value>
+  </data>
+  <data name="_OpenCommandLineHere" xml:space="preserve">
+    <value>_Avaa komentorivi tässä</value>
+  </data>
+  <data name="_OpenContainingFolder" xml:space="preserve">
+    <value>_Avaa sisältävä kansio</value>
+  </data>
+  <data name="_Options" xml:space="preserve">
+    <value>_Asetukset...</value>
+  </data>
+  <data name="_Reload" xml:space="preserve">
+    <value>_Lataa uudelleen</value>
+  </data>
+  <data name="_Remove" xml:space="preserve">
+    <value>_Poista</value>
+  </data>
+  <data name="_RemoveAssembliesWithLoadErrors" xml:space="preserve">
+    <value>_Poista kokoonpanot, joiden lataus epäonnistui</value>
+  </data>
+  <data name="_Reset" xml:space="preserve">
+    <value>_Palauta</value>
+  </data>
+  <data name="_Resources" xml:space="preserve">
+    <value>Resurssit</value>
+  </data>
+  <data name="_SaveCode" xml:space="preserve">
+    <value>_Tallenna koodi...</value>
+  </data>
+  <data name="_Search" xml:space="preserve">
+    <value>_Hae:</value>
+  </data>
+  <data name="_SearchFor" xml:space="preserve">
+    <value>_Hae:</value>
+  </data>
+  <data name="_ShowDebugSteps" xml:space="preserve">
+    <value>_Näytä virheenkorjausvaiheet</value>
+  </data>
+  <data name="_ToggleFolding" xml:space="preserve">
+    <value>Vaihda tiivistys</value>
+  </data>
+  <data name="_View" xml:space="preserve">
+    <value>_Näytä</value>
+  </data>
+  <data name="_Window" xml:space="preserve">
+    <value>_Ikkuna</value>
+  </data>
+  <data name="SearchMode_TypesAndMembers" xml:space="preserve">
+    <value>Tyypit ja jäsenet</value>
+  </data>
+  <data name="SearchMode_Type" xml:space="preserve">
+    <value>Tyyppi</value>
+  </data>
+  <data name="SearchMode_Member" xml:space="preserve">
+    <value>Jäsen</value>
+  </data>
+  <data name="SearchMode_Method" xml:space="preserve">
+    <value>Metodi</value>
+  </data>
+  <data name="SearchMode_Field" xml:space="preserve">
+    <value>Kenttä</value>
+  </data>
+  <data name="SearchMode_Property" xml:space="preserve">
+    <value>Ominaisuus</value>
+  </data>
+  <data name="SearchMode_Event" xml:space="preserve">
+    <value>Tapahtuma</value>
+  </data>
+  <data name="SearchMode_Constant" xml:space="preserve">
+    <value>Vakio</value>
+  </data>
+  <data name="SearchMode_MetadataToken" xml:space="preserve">
+    <value>Metatietotunniste</value>
+  </data>
+  <data name="SearchMode_Resource" xml:space="preserve">
+    <value>Resurssi</value>
+  </data>
+  <data name="SearchMode_Assembly" xml:space="preserve">
+    <value>Kokoonpano</value>
+  </data>
+  <data name="SearchMode_Namespace" xml:space="preserve">
+    <value>Nimitila</value>
+  </data>
+  <data name="Analyzer_AppliedTo" xml:space="preserve">
+    <value>Käytetty kohteessa</value>
+  </data>
+  <data name="Analyzer_ImplementedBy" xml:space="preserve">
+    <value>Toteutetaan kohteessa</value>
+  </data>
+  <data name="Analyzer_OverriddenBy" xml:space="preserve">
+    <value>Ohitetaan kohteessa</value>
+  </data>
+  <data name="Analyzer_AssignedBy" xml:space="preserve">
+    <value>Arvo asetetaan kohteessa</value>
+  </data>
+  <data name="Analyzer_ReadBy" xml:space="preserve">
+    <value>Luetaan kohteessa</value>
+  </data>
+  <data name="Analyzer_AddressTakenBy" xml:space="preserve">
+    <value>Osoite otetaan kohteessa</value>
+  </data>
+  <data name="Analyzer_Implements" xml:space="preserve">
+    <value>Toteuttaa</value>
+  </data>
+  <data name="Analyzer_Overrides" xml:space="preserve">
+    <value>Ohittaa</value>
+  </data>
+  <data name="Analyzer_UsedBy" xml:space="preserve">
+    <value>Käytetään kohteessa</value>
+  </data>
+  <data name="Analyzer_Uses" xml:space="preserve">
+    <value>Käyttää</value>
+  </data>
+  <data name="Analyzer_ExposedBy" xml:space="preserve">
+    <value>Paljastetaan kohteessa</value>
+  </data>
+  <data name="Analyzer_ExtensionMethods" xml:space="preserve">
+    <value>Laajennusmetodit</value>
+  </data>
+  <data name="Analyzer_InstantiatedBy" xml:space="preserve">
+    <value>Ilmentymä luodaan kohteessa</value>
+  </data>
+  <data name="AnalyzerResultCount" xml:space="preserve">
+    <value>{0} ({1} / {2} ms)</value>
+  </data>
+</root>
