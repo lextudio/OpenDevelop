@@ -159,6 +159,19 @@ other `[Localizable]` properties in `Form1.resx` and, per language, in `Form1.fr
 - Not done: `Localizable` cannot be switched off (Undo takes it back); entries of a list (`resources.GetString("comboBox1.Items")`) are not read, and an
   edit of such a list is refused; values that are no text in a .resx are refused as well; entries of deleted controls stay in the files.
 
+## Images in the LibreWinForms host (2026-12-25)
+
+The LibreWinForms host paints its frame by hand (`PaintStandardControl`); the Microsoft host lets the controls draw themselves.
+`Host/DesignerImagePainter.cs` adds the images, placed by the rules of the controls' own code: `PictureBox.Image` with each
+`SizeMode`; `Image`, or `ImageList` with an index or key, of buttons, check boxes, option buttons and labels with `ImageAlign` (and
+`TextImageRelation` for the buttons); `BackgroundImage` with each layout on the form and its controls; the items of tool, menu and
+status strips; the images of tab pages. A strip with items shows these items; only an empty one still shows the sample text.
+`Host.Tests/ImageDrawingTests.cs` counts the pixels.
+
+Not drawn: `Form.Icon` in the title bar (the IDE draws that frame, and the host does not send the icon), and the contents of
+`TreeView`, `ListView` and `DataGridView`, which remain sample rows. An animated image shows one frame, and the image of a
+disabled control is not greyed.
+
 ## Forms derived from another form (2026-12-24)
 
 `Form2 : Form1` shows the controls of `Form1`, as in Visual Studio. The root component of the surface is then an object of the built base

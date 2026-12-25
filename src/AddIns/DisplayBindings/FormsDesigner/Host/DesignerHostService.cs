@@ -5243,13 +5243,18 @@ sealed partial class DesignerHostService : IDesignerChildService
 		using var border = new Pen(SystemColors.ControlDark, 1);
 		using var light = new Pen(SystemColors.ControlLightLight, 1);
 		graphics.FillRectangle(background, bounds);
+		DesignerImagePainter.PaintBackground(control.BackgroundImage, control.BackgroundImageLayout, graphics, bounds);
 		var font = control.Font ?? SystemFonts.DefaultFont;
 
-		if (control is Button) {
+		if (control is Button button) {
 			graphics.FillRectangle(new SolidBrush(SystemColors.Control), bounds);
+			DesignerImagePainter.PaintBackground(button.BackgroundImage, button.BackgroundImageLayout, graphics, bounds);
 			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
 			graphics.DrawLine(light, 1, 1, Math.Max(1, bounds.Width - 2), 1);
-			DrawCenteredText(graphics, control.Text, font, foreground, bounds);
+			if (button.Image is { } buttonImage)
+				DesignerImagePainter.PaintImageAndText(graphics, Rectangle.Inflate(bounds, -4, -4), buttonImage, buttonImage.Size, button.Text ?? "", font, foreground,
+					button.TextImageRelation, button.ImageAlign, button.TextAlign);
+			else DrawCenteredText(graphics, control.Text, font, foreground, bounds);
 		} else if (control is TextBoxBase) {
 			graphics.FillRectangle(Brushes.White, bounds);
 			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
@@ -5258,7 +5263,10 @@ sealed partial class DesignerHostService : IDesignerChildService
 			var mark = new Rectangle(1, Math.Max(1, (bounds.Height - 13) / 2), 12, 12);
 			if (control is RadioButton) graphics.DrawEllipse(border, mark);
 			else graphics.DrawRectangle(border, mark);
-			graphics.DrawString(control.Text ?? "", font, foreground, new PointF(17, Math.Max(1, (bounds.Height - font.Height) / 2f)));
+			if (control is ButtonBase { Image: { } checkImage } check)
+				DesignerImagePainter.PaintImageAndText(graphics, new Rectangle(17, 0, Math.Max(0, bounds.Width - 17), bounds.Height), checkImage, checkImage.Size,
+					check.Text ?? "", font, foreground, check.TextImageRelation, check.ImageAlign, check.TextAlign);
+			else graphics.DrawString(control.Text ?? "", font, foreground, new PointF(17, Math.Max(1, (bounds.Height - font.Height) / 2f)));
 		} else if (control is ComboBox or NumericUpDown) {
 			graphics.FillRectangle(Brushes.White, bounds);
 			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
@@ -5276,10 +5284,16 @@ sealed partial class DesignerHostService : IDesignerChildService
 			graphics.DrawRectangle(border, 0, 21, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 22));
 			var left = 2;
 			foreach (TabPage page in tabs.TabPages) {
-				var width = Math.Max(45, (int)graphics.MeasureString(page.Text ?? "", font).Width + 14);
+				var pageImage = DesignerImagePainter.ImageOf(tabs.ImageList, page.ImageKey, page.ImageIndex);
+				var imageWidth = pageImage == null ? 0 : tabs.ImageList!.ImageSize.Width + 3;
+				var width = Math.Max(45, (int)graphics.MeasureString(page.Text ?? "", font).Width + 14 + imageWidth);
 				graphics.FillRectangle(page == tabs.SelectedTab ? Brushes.White : background, left, 1, width, 21);
 				graphics.DrawRectangle(border, left, 1, width, 21);
-				graphics.DrawString(page.Text ?? "", font, foreground, new PointF(left + 7, 4));
+				if (pageImage != null) {
+					var place = new Rectangle(left + 5, 2, tabs.ImageList!.ImageSize.Width, Math.Min(19, tabs.ImageList.ImageSize.Height));
+					graphics.DrawImage(pageImage, place);
+				}
+				graphics.DrawString(page.Text ?? "", font, foreground, new PointF(left + 7 + imageWidth, 4));
 				left += width + 1;
 			}
 		} else if (control is TreeView) {
@@ -5299,8 +5313,10 @@ sealed partial class DesignerHostService : IDesignerChildService
 			graphics.DrawString("DataGridView", font, foreground, new PointF(42, 4));
 		} else if (control is MenuStrip or ToolStrip) {
 			graphics.FillRectangle(new SolidBrush(SystemColors.Menu), bounds);
+			DesignerImagePainter.PaintBackground(control.BackgroundImage, control.BackgroundImageLayout, graphics, bounds);
 			graphics.DrawLine(border, 0, Math.Max(0, bounds.Height - 1), bounds.Width, Math.Max(0, bounds.Height - 1));
-			graphics.DrawString(control is MenuStrip ? "File    Edit    View" : "New   Open   Save", font, foreground, new PointF(6, Math.Max(1, (bounds.Height - font.Height) / 2f)));
+			if (!DesignerImagePainter.PaintItems((ToolStrip)control, graphics, border, foreground))
+				graphics.DrawString(control is MenuStrip ? "File    Edit    View" : "New   Open   Save", font, foreground, new PointF(6, Math.Max(1, (bounds.Height - font.Height) / 2f)));
 		} else if (control is Panel) {
 			graphics.DrawRectangle(border, 0, 0, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1));
 		} else if (control is ListBox) {
@@ -5311,7 +5327,10 @@ sealed partial class DesignerHostService : IDesignerChildService
 			var range = Math.Max(1, progress.Maximum - progress.Minimum);
 			var fill = Math.Max(0, (bounds.Width - 4) * (progress.Value - progress.Minimum) / range);
 			graphics.FillRectangle(new SolidBrush(SystemColors.Highlight), 2, 2, fill, Math.Max(0, bounds.Height - 4));
-		} else if (control is Label) {
+		} else if (control is PictureBox picture) {
+			DesignerImagePainter.PaintPictureBox(picture, graphics, border, bounds);
+		} else if (control is Label label) {
+			DesignerImagePainter.PaintLabel(label, graphics, bounds);
 			graphics.DrawString(control.Text ?? "", font, foreground, new PointF(0, Math.Max(0, (bounds.Height - font.Height) / 2f)));
 		} else if (control is Form) {
 			// The Form's Text is shown in the title bar the IDE draws (DescribeWindowChrome), not restated

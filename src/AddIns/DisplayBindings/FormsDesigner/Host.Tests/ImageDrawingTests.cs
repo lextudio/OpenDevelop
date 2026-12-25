@@ -1,0 +1,225 @@
+using System.Buffers.Binary;
+using System.IO.Compression;
+using ICSharpCode.SharpDevelop.Designer.Remote;
+using ICSharpCode.FormsDesigner.OutOfProcess;
+using Xunit;
+
+namespace ICSharpCode.FormsDesigner.Host.Tests;
+
+/// <summary>The images of the controls in the frame of the design surface, counted in pixels.</summary>
+public sealed class ImageDrawingTests
+{
+	// 40 x 20 pixels, the left half red and the right half blue.
+	const string Png = "iVBORw0KGgoAAAANSUhEUgAAACgAAAAUCAYAAAD/Rn+7AAAALElEQVR42u3OsQ0AAAzCMP5/mj7BVHnIGjlNumy8awABAQEBAQEBAQEBPwMPbG46G0q0eUoAAAAASUVORK5CYII=";
+
+	[Fact]
+	public async Task PictureBox_DrawsItsImageAsTheSizeModeSays_AndStaysInsideTheControl()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
+		string Box(string name, string mode, int x, int y, int width, int height) => Control("PictureBox", name, x, y, width, height,
+			$"Image = {Image}", $"SizeMode = System.Windows.Forms.PictureBoxSizeMode.{mode}");
+		var frame = await OpenAsync(client, Box("normal", "Normal", 10, 10, 80, 60) + Box("stretched", "StretchImage", 110, 10, 80, 60) + Box("auto", "AutoSize", 210, 10, 80, 60)
+			+ Box("centered", "CenterImage", 10, 90, 80, 60) + Box("zoomed", "Zoom", 110, 90, 80, 60) + Box("small", "Normal", 210, 90, 10, 8), "", timeout.Token);
+
+		frame.AssertImage("normal", 0, 0, 40, 20);
+		frame.AssertImage("stretched", 0, 0, 80, 60);
+		frame.AssertImage("auto", 0, 0, 40, 20);
+		frame.AssertImage("centered", 20, 20, 60, 40);
+		frame.AssertImage("zoomed", 0, 10, 80, 50);
+		var small = frame.Area("small", true);
+		Assert.True(small.Count is > 0 and <= 80 && small is { X: >= 0, Y: >= 0, Right: <= 10, Bottom: <= 8 }, small.ToString());
+		Assert.Equal(0, frame.Area("small", false).Count);
+	}
+
+	[Fact]
+	public async Task ButtonsAndLabels_DrawTheirImageWhereItIsAligned()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
+		static string Align(string value) => "ImageAlign = System.Drawing.ContentAlignment." + value;
+		const string before = "TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText";
+		var frame = await OpenAsync(client,
+			Control("Button", "plain", 10, 10, 120, 40, $"Image = {Image}", Align("MiddleLeft"))
+			+ Control("Button", "worded", 150, 10, 120, 40, $"Image = {Image}", Align("MiddleLeft"), before, "Text = \"Go\"")
+			+ Control("CheckBox", "check", 10, 60, 120, 30, $"Image = {Image}", Align("MiddleRight"))
+			+ Control("RadioButton", "option", 150, 60, 120, 30, $"Image = {Image}", Align("MiddleRight"))
+			+ Control("Label", "label", 10, 100, 100, 40, $"Image = {Image}", Align("BottomRight"))
+			+ Control("LinkLabel", "link", 150, 100, 100, 40, $"Image = {Image}", Align("TopLeft")), "", timeout.Token);
+
+		frame.AssertImage("plain", 4, 10, 44, 30);
+		frame.AssertImage("worded", 4, 10, 44, 30);
+		frame.AssertImage("check", 80, 5, 120, 25);
+		frame.AssertImage("option", 80, 5, 120, 25);
+		frame.AssertImage("label", 56, 16, 96, 36);
+		frame.AssertImage("link", 2, 2, 42, 22);
+	}
+
+	[Fact]
+	public async Task BackgroundImages_AreLaidOutOnTheFormAndItsControls()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
+		string Back(string type, string name, string layout, int x, int y, int width, int height) => Control(type, name, x, y, width, height,
+			$"BackgroundImage = {Image}", $"BackgroundImageLayout = System.Windows.Forms.ImageLayout.{layout}");
+		var frame = await OpenAsync(client, Back("Panel", "none", "None", 10, 10, 80, 60) + Back("Panel", "centered", "Center", 110, 10, 100, 60)
+			+ Back("Panel", "zoomed", "Zoom", 230, 10, 80, 60) + Back("Button", "stretched", "Stretch", 10, 200, 80, 40) + Back("Panel", "tiled", "Tile", 110, 200, 80, 40)
+			// In the middle of the form, 400 x 300.
+			+ $"        this.BackgroundImage = {Image};\n        this.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Center;\n"
+			+ Control("Label", "corner", 330, 200, 30, 30), "", timeout.Token);
+
+		frame.AssertImage("none", 0, 0, 40, 20);
+		frame.AssertImage("centered", 30, 20, 70, 40);
+		frame.AssertImage("zoomed", 0, 10, 80, 50);
+		frame.AssertImage("stretched", 0, 0, 80, 40);
+		Assert.InRange(frame.Area("tiled", true).Count, 1450, 1600);
+		Assert.InRange(frame.Area("tiled", false).Count, 1450, 1600);
+		AssertNear((180, 140, 200, 160), frame.Area(new System.Drawing.Rectangle(170, 130, 60, 40), true));
+	}
+
+	[Fact]
+	public async Task ItemsAndTabs_DrawTheImagesTheyHaveOrTakeFromAList()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
+		await OpenAsync(client, "", "", timeout.Token);
+		var list = await client.BuildImageListResourceAsync(new[] { new DesignerImageListEntry { Key = "a.png", Png = Convert.FromBase64String(Png) } },
+			16, 16, "Depth32Bit", timeout.Token);
+		Assert.True(list.Accepted, list.Error);
+		var item = Component("ToolStripButton", "item") + $"        this.item.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;\n        this.item.ImageScaling = System.Windows.Forms.ToolStripItemImageScaling.None;\n        this.item.Image = {Image};\n";
+		var menu = Component("ToolStripMenuItem", "open") + $"        this.open.Text = \"Open\";\n        this.open.Image = {Image};\n";
+		var images = Component("ImageList", "images")
+			+ "        this.images.ImageStream = ((System.Windows.Forms.ImageListStreamer)(resources.GetObject(\"images.ImageStream\")));\n        this.images.Images.SetKeyName(0, \"a.png\");\n";
+		var frame = await OpenAsync(client, images + item + menu
+			+ Component("MenuStrip", "menuStrip") + "        this.menuStrip.Items.Add(this.open);\n        this.Controls.Add(this.menuStrip);\n"
+			+ Component("ToolStrip", "toolStrip") + "        this.toolStrip.Items.Add(this.item);\n        this.Controls.Add(this.toolStrip);\n"
+			+ Control("Button", "listed", 10, 80, 60, 30, "ImageList = this.images", "ImageIndex = 0")
+			+ Component("TabPage", "page") + "        this.page.Text = \"Page\";\n        this.page.ImageIndex = 0;\n"
+			+ Control("TabControl", "tabs", 10, 130, 200, 100, "ImageList = this.images") + "        this.tabs.Controls.Add(this.page);\n",
+			$"<data name=\"images.ImageStream\" mimetype=\"{list.MimeType}\"><value>{list.Value}</value></data>", timeout.Token, version: 2);
+
+		foreach (var name in new[] { "item", "open" }) {
+			var (red, blue) = (frame.Area(name, true), frame.Area(name, false));
+			Assert.True(red.Count > 50 && blue.Count > 50 && red.X < blue.X, $"{name}: {red} {blue}");
+		}
+		// 16 x 16, in the middle of the button and at the left of the tab.
+		frame.AssertImage("listed", 22, 7, 38, 23);
+		var tabs = frame.State.Components.Single(component => component.Name == "tabs");
+		var header = new System.Drawing.Rectangle((int)tabs.SurfaceX, (int)tabs.SurfaceY, 60, 24);
+		var (tabRed, tabBlue) = (frame.Area(header, true), frame.Area(header, false));
+		Assert.True(tabRed.Count > 80 && tabBlue.Count > 80 && tabRed.X < tabBlue.X, $"{tabRed} {tabBlue}");
+	}
+
+	const string Image = "((System.Drawing.Image)(resources.GetObject(\"box.Image\")))";
+
+	static string Component(string type, string name) => $"        this.{name} = new System.Windows.Forms.{type}();\n        this.{name}.Name = \"{name}\";\n";
+
+	static string Control(string type, string name, int x, int y, int width, int height, params string[] values) => Component(type, name)
+		+ $"        this.{name}.Location = new System.Drawing.Point({x}, {y});\n        this.{name}.Size = new System.Drawing.Size({width}, {height});\n"
+		+ String.Concat(values.Select(value => $"        this.{name}.{value};\n")) + $"        this.Controls.Add(this.{name});\n";
+
+	static async Task<Frame> OpenAsync(FormsDesignerHostClient client, string body, string resources, CancellationToken token, long version = 1)
+	{
+		var fields = System.Text.RegularExpressions.Regex.Matches(body, @"this\.(\w+) = new (System\.Windows\.Forms\.\w+)\(\);")
+			.Select(match => $"    private {match.Groups[2].Value} {match.Groups[1].Value};\n");
+		var state = await client.OpenAsync(new DesignerDocumentSnapshot {
+			Version = version, PrimaryFileName = "/project/Form1.cs", DesignerFileName = "/project/Form1.Designer.cs", Language = "CSharp",
+			Files = {
+				new DesignerSourceFileSnapshot { FileName = "/project/Form1.cs", Kind = "Source", Text = "namespace Sample; partial class Form1 : System.Windows.Forms.Form { }" },
+				new DesignerSourceFileSnapshot { FileName = "/project/Form1.Designer.cs", Kind = "Designer", Text = "namespace Sample;\npartial class Form1\n{\n    private void InitializeComponent()\n    {\n"
+					+ "        System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Form1));\n" + body
+					+ "        this.ClientSize = new System.Drawing.Size(400, 300);\n    }\n" + String.Concat(fields) + "}\n" },
+				// As Visual Studio writes it.
+				new DesignerSourceFileSnapshot { FileName = "/project/Form1.resx", Kind = "Resource", Base64 = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(
+					"<root><data name=\"box.Image\" type=\"System.Drawing.Bitmap, System.Drawing\" mimetype=\"application/x-microsoft.net.object.bytearray.base64\"><value>" + Png + "</value></data>" + resources + "</root>")) }
+			}
+		}, token);
+		Assert.True(state.Accepted, state.Error);
+		// The first frame of a slow machine comes without a picture of the controls.
+		for (var attempt = 0; String.IsNullOrEmpty(state.Render?.PngBase64) && attempt < 10; attempt++) {
+			await Task.Delay(2000, token);
+			state = await client.SetPropertyAsync(version, "Form1", "Text", "again " + attempt, token);
+		}
+		var (width, height, pixels) = Decode(Convert.FromBase64String(state.Render!.PngBase64));
+		return new Frame(state, width, height, pixels);
+	}
+
+	static void AssertNear((int X, int Y, int Right, int Bottom) expected, (int X, int Y, int Right, int Bottom, int Count) area)
+		// Scaling mixes the colours along the edges.
+		=> Assert.True(Math.Abs(area.X - expected.X) <= 2 && Math.Abs(area.Y - expected.Y) <= 2 && Math.Abs(area.Right - expected.Right) <= 2 && Math.Abs(area.Bottom - expected.Bottom) <= 2
+			&& area.Count >= (expected.Right - expected.X - 4) * (expected.Bottom - expected.Y - 4), $"{area}, expected {expected}");
+
+	sealed record Frame(DesignerSessionState State, int Width, int Height, byte[] Pixels)
+	{
+		/// <summary>The red or blue pixels in and a little around a control, relative to its corner.</summary>
+		public (int X, int Y, int Right, int Bottom, int Count) Area(string name, bool red)
+		{
+			var box = State.Components.Single(component => component.Name == name);
+			var (left, top) = ((int)box.SurfaceX, (int)box.SurfaceY);
+			// Nothing may be drawn in the pixels around it.
+			var area = Area(new System.Drawing.Rectangle(left - 4, top - 4, (int)box.Width + 8, (int)box.Height + 8), red);
+			return area.Count == 0 ? area : (area.X - left, area.Y - top, area.Right - left, area.Bottom - top, area.Count);
+		}
+
+		public (int X, int Y, int Right, int Bottom, int Count) Area(System.Drawing.Rectangle part, bool red)
+		{
+			var (x, y, right, bottom, count) = (int.MaxValue, int.MaxValue, 0, 0, 0);
+			for (var row = Math.Max(0, part.Top); row < Math.Min(Height, part.Bottom); row++)
+				for (var column = Math.Max(0, part.Left); column < Math.Min(Width, part.Right); column++) {
+					var at = (row * Width + column) * 4;
+					if (Pixels[at + (red ? 0 : 2)] < 200 || Pixels[at + 1] > 60 || Pixels[at + (red ? 2 : 0)] > 60) continue;
+					(x, y, right, bottom, count) = (Math.Min(x, column), Math.Min(y, row), Math.Max(right, column + 1), Math.Max(bottom, row + 1), count + 1);
+				}
+			return (x, y, right, bottom, count);
+		}
+
+		/// <summary>The left half of the place is red and the right half blue.</summary>
+		public void AssertImage(string name, int x, int y, int right, int bottom)
+		{
+			AssertNear((x, y, (x + right) / 2, bottom), Area(name, true));
+			AssertNear(((x + right) / 2, y, right, bottom), Area(name, false));
+		}
+	}
+
+	/// <summary>An 8-bit RGB or RGBA image without interlacing, as RGBA.</summary>
+	static (int Width, int Height, byte[] Pixels) Decode(byte[] png)
+	{
+		int width = 0, height = 0, channels = 0;
+		using var data = new MemoryStream();
+		for (var at = 8; at < png.Length;) {
+			var length = BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(at));
+			var body = png.AsSpan(at + 8, length);
+			switch (System.Text.Encoding.ASCII.GetString(png, at + 4, 4)) {
+				case "IHDR":
+					(width, height) = (BinaryPrimitives.ReadInt32BigEndian(body), BinaryPrimitives.ReadInt32BigEndian(body[4..]));
+					channels = body[9] == 6 ? 4 : 3;
+					Assert.True(body[8] == 8 && body[9] is 2 or 6 && body[12] == 0, "Unexpected kind of PNG");
+					break;
+				case "IDAT": data.Write(body); break;
+			}
+			at += length + 12;
+		}
+		data.Position = 0;
+		using var inflated = new MemoryStream();
+		using (var zlib = new ZLibStream(data, CompressionMode.Decompress)) zlib.CopyTo(inflated);
+		var raw = inflated.ToArray();
+		var stride = width * channels;
+		var (previous, line, pixels) = (new byte[stride], new byte[stride], new byte[width * height * 4]);
+		for (var row = 0; row < height; row++) {
+			var filter = raw[row * (stride + 1)];
+			for (var i = 0; i < stride; i++) {
+				int left = i < channels ? 0 : line[i - channels], up = previous[i], corner = i < channels ? 0 : previous[i - channels];
+				var guess = left + up - corner;
+				var (a, b, c) = (Math.Abs(guess - left), Math.Abs(guess - up), Math.Abs(guess - corner));
+				line[i] = (byte)(raw[row * (stride + 1) + 1 + i] + filter switch {
+					1 => left, 2 => up, 3 => (left + up) / 2, 4 => a <= b && a <= c ? left : b <= c ? up : corner, _ => 0
+				});
+			}
+			for (var column = 0; column < width; column++)
+				for (var channel = 0; channel < 4; channel++)
+					pixels[(row * width + column) * 4 + channel] = channel < channels ? line[column * channels + channel] : (byte)255;
+			(previous, line) = (line, previous);
+		}
+		return (width, height, pixels);
+	}
+}
