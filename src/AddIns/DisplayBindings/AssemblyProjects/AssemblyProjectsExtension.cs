@@ -79,15 +79,20 @@ namespace OpenDevelop.AssemblyProjects
 
 	public sealed class AssemblyProjectDisplayBinding : IDisplayBinding
 	{
-		public bool IsPreferredBindingForFile(FileName fileName) => CanCreateContentForFile(fileName);
-		/// <summary>Only packages, managed assemblies and programs with their assemblies inside: a native library is left to the other bindings.</summary>
-		public bool CanCreateContentForFile(FileName fileName) => NuGetPackage.IsPackage(fileName) || OpenAssemblies.IsAssembly(fileName) || IsBundle(fileName);
+		/// <summary>Only packages, managed assemblies and programs with their assemblies inside.</summary>
+		public bool IsPreferredBindingForFile(FileName fileName) => NuGetPackage.IsPackage(fileName) || OpenAssemblies.IsAssembly(fileName) || IsBundle(fileName);
+		/// <summary>Also a native library or a damaged assembly, to say that it is none.</summary>
+		public bool CanCreateContentForFile(FileName fileName) => true;
 		static bool IsBundle(FileName fileName) => fileName.HasExtension(".exe") && SingleFileApp.IsBundle(fileName);
-		public double AutoDetectFileContent(FileName fileName, Stream fileContent, string detectedMimeType) => CanCreateContentForFile(fileName) ? 1 : 0;
+		public double AutoDetectFileContent(FileName fileName, Stream fileContent, string detectedMimeType) => IsPreferredBindingForFile(fileName) ? 1 : 0.05; // more than the text editor for what is no text, less than an editor for any file, such as the hex editor
 
 		public IViewContent CreateContentForFile(OpenedFile file)
 		{
 			// The assembly opens in the Projects pad, not in a tab; the caller accepts null.
+			if (!IsPreferredBindingForFile(file.FileName)) {
+				OpenAssemblies.ShowNoAssembliesAsync(file.FileName).FireAndForget();
+				return null!;
+			}
 			(NuGetPackage.IsPackage(file.FileName) ? OpenAssemblies.OpenPackageAsync(file.FileName)
 				: IsBundle(file.FileName) ? OpenAssemblies.OpenModuleAsync(file.FileName, remember: true)
 				: OpenAssemblies.OpenAsync(file.FileName, remember: true)).FireAndForget();

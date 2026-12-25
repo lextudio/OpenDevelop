@@ -69,6 +69,37 @@ public sealed class OpenFromDialogTests(OpenDevelopAppFixture app)
         }
     }
 
+    /// <summary>File > Open > File: a native library or a damaged assembly is no text, a script that has the extension is.</summary>
+    [Fact]
+    public async Task AFileWithoutAnAssembly_IsNotShownAsText()
+    {
+        string folder = Directory.CreateTempSubdirectory("od-no-assembly-").FullName;
+        string damaged = Path.Combine(folder, "damaged.dll"), text = Path.Combine(folder, "text.dll");
+        try
+        {
+            File.WriteAllBytes(damaged, File.ReadAllBytes(typeof(OpenFromDialogTests).Assembly.Location)[..5000]);
+            File.WriteAllText(text, "echo this is only text");
+            await app.InvokeAsync("od.test.suppressed-dialogs", true);
+            var opened = await app.InvokeAsync("od.open-file", damaged);
+            Assert.False(opened.GetProperty("opened").GetBoolean(), opened.ToString());
+            JsonElement dialogs = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                dialogs = (await app.InvokeAsync("od.test.suppressed-dialogs")).GetProperty("dialogs");
+                return dialogs.EnumerateArray().Any(dialog => dialog.GetString()!.Contains("No .NET assembly was found in " + damaged, StringComparison.Ordinal));
+            }, TimeSpan.FromSeconds(10)), dialogs.ToString());
+
+            opened = await app.InvokeAsync("od.open-file", text);
+            Assert.True(opened.GetProperty("opened").GetBoolean(), opened.ToString());
+            Assert.Contains("AvalonEdit", opened.GetProperty("viewContentType").GetString());
+        }
+        finally
+        {
+            await app.InvokeAsync("od.close-all-document-views");
+            Directory.Delete(folder, true);
+        }
+    }
+
     async Task ClosedAsync(string dialog)
         => Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => !(await app.GetUITreeAsync()).ToString().Contains(dialog, StringComparison.Ordinal), TimeSpan.FromSeconds(30)));
 

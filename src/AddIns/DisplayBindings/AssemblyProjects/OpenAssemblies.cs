@@ -61,6 +61,10 @@ namespace OpenDevelop.AssemblyProjects
 		internal static async Task OpenPackageAsync(string packageFile, CancellationToken cancellationToken = default)
 			=> await OpenPackage.OpenAsync(await extensibility.Task.WaitAsync(cancellationToken).ConfigureAwait(false), cache, packageFile, cancellationToken).ConfigureAwait(false);
 
+		/// <summary>Says that there is no .NET assembly in the file.</summary>
+		internal static async Task ShowNoAssembliesAsync(string fileName)
+			=> await (await extensibility.Task.ConfigureAwait(false)).Shell().ShowPromptAsync(StringParser.Parse("${res:AssemblyProjects.NoAssemblies}", new StringTagPair("Path", fileName)), PromptOptions.ErrorConfirm, default).ConfigureAwait(false);
+
 		internal static bool IsAssembly(string fileName)
 		{
 			try {

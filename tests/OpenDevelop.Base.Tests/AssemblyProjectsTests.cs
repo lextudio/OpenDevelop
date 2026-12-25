@@ -55,6 +55,35 @@ namespace OpenDevelop.Base.Tests
 			return runningTotalOfTheTest;
 		}
 
+		[Theory]
+		[InlineData("native.dll", true)]
+		[InlineData("damaged.exe", false)]
+		public void AFileWithoutAnAssembly_IsTakenOnlyWhenNoEditorWantsIt(string name, bool isNative)
+		{
+			string folder = Directory.CreateTempSubdirectory("NoAssembly-").FullName;
+			try {
+				string file = Path.Combine(folder, name), assembly = typeof(AssemblyProjectDisplayBinding).Assembly.Location;
+				if (isNative) {
+					byte[] image = File.ReadAllBytes(assembly);
+					using (var reader = new System.Reflection.PortableExecutable.PEReader(new MemoryStream(image)))
+						Array.Clear(image, reader.PEHeaders.PEHeaderStartOffset + (reader.PEHeaders.PEHeader!.Magic == System.Reflection.PortableExecutable.PEMagic.PE32Plus ? 224 : 208), 8); // the entry that makes it managed
+					File.WriteAllBytes(file, image);
+				} else {
+					File.WriteAllBytes(file, File.ReadAllBytes(assembly)[..5000]);
+				}
+				var binding = new AssemblyProjectDisplayBinding();
+				double Rank(string path) => binding.AutoDetectFileContent(ICSharpCode.Core.FileName.Create(path), Stream.Null, "application/octet-stream");
+				Assert.False(binding.IsPreferredBindingForFile(ICSharpCode.Core.FileName.Create(file)));
+				Assert.True(binding.CanCreateContentForFile(ICSharpCode.Core.FileName.Create(file)));
+				// The text editor gives 0 to what is no text, and an editor for any file, such as the hex editor, 0.1.
+				Assert.InRange(Rank(file), 0.01, 0.09);
+				Assert.True(binding.IsPreferredBindingForFile(ICSharpCode.Core.FileName.Create(assembly)));
+				Assert.Equal(1, Rank(assembly));
+			} finally {
+				Directory.Delete(folder, true);
+			}
+		}
+
 		/// <summary>ILSpy's "Set Target Framework": the references are those of that framework, and the files lie in a folder of their own.</summary>
 		[Fact]
 		public void TargetFrameworkTheUserSet_IsUsedForTheReferences()
