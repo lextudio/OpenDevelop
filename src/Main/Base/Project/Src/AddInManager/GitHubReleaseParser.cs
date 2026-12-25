@@ -46,7 +46,7 @@ namespace ICSharpCode.AddInManager2.Model
 				}
 			}
 			releases.Sort((a, b) => {
-				int byVersion = VersionComparer.Default.Compare(b.SemanticVersion, a.SemanticVersion);
+				int byVersion = ReleaseVersioning.Comparer.Compare(b.SemanticVersion, a.SemanticVersion);
 				if (byVersion != 0)
 					return byVersion;
 				int byFlag = a.IsPrerelease.CompareTo(b.IsPrerelease);

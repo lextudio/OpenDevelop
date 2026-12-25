@@ -71,6 +71,40 @@ public class SemVerTests
 		Assert.Equal("v1.0.0", ReleaseVersioning.Latest(withFinal, includePrereleases: true).Tag);
 	}
 
+	/// <summary>The order in which releases are made; each entry is lower than the next.</summary>
+	[Fact]
+	public void Releases_CompareTheNumberAfterTheLettersOfALabelAsANumber()
+	{
+		string[] ascending =
+		{
+			"6.0.0-alpha", "6.0.0-beta2", "6.0.0-beta10", "6.0.0-rc", "6.0.0-rc1", "6.0.0-rc2.3", "6.0.0-rc9", "6.0.0-rc9.1", "6.0.0-rc9.10", "6.0.0-rc10",
+			"6.0.0-rc11", "6.0.0", "6.0.1-rc1",
+		};
+		for (int i = 0; i < ascending.Length; i++) {
+			for (int j = 0; j < ascending.Length; j++) {
+				AddInRelease a = AddInTestSupport.Release(tag: "v" + ascending[i]), b = AddInTestSupport.Release(tag: "v" + ascending[j]);
+				Assert.Equal(i.CompareTo(j), Math.Sign(ReleaseVersioning.Comparer.Compare(a.SemanticVersion, b.SemanticVersion)));
+				Assert.Equal(ascending[Math.Max(i, j)], ReleaseVersioning.Latest([a, b], includePrereleases: true).Tag.Substring(1));
+				var installed = LoadAddIn("<AddIn name='A'><Manifest><Identity name='A' version='" + ascending[i] + "'/></Manifest></AddIn>");
+				Assert.Equal(j > i, ReleaseVersioning.IsNewer(installed, b));
+			}
+		}
+	}
+
+	/// <summary>The specification's own order stays, build metadata does not count, and leading zeros of the number do not either.</summary>
+	[Theory]
+	[InlineData("1.0.0-alpha", "1.0.0-alpha.1", -1)]
+	[InlineData("1.0.0-alpha.1", "1.0.0-alpha.beta", -1)]
+	[InlineData("1.0.0-beta.2", "1.0.0-beta.11", -1)]
+	[InlineData("1.0.0-x9y", "1.0.0-x10y", 1)]
+	[InlineData("1.0.0-rc10+a", "1.0.0-rc10+b", 0)]
+	[InlineData("1.0.0-rc0", "1.0.0-rc00", 0)]
+	[InlineData("1.0.0-rc08", "1.0.0-rc8", 0)]
+	public void Releases_OtherwiseFollowTheSpecification(string one, string other, int expected)
+	{
+		Assert.Equal(expected, Math.Sign(ReleaseVersioning.Comparer.Compare(SemanticVersion.Parse(one), SemanticVersion.Parse(other))));
+	}
+
 	[Fact]
 	public void IsNewer_OffersTheFinalReleaseToAnInstalledPreRelease_ButNotTheOtherWayRound()
 	{

@@ -72,8 +72,10 @@ package type instead of trying to load it. Layout:
   mismatch rejects the install, and so does a package whose version is not a Semantic Version.
   A tag that is not a strict Semantic Version (`v1.9`, `v1.2.3.4`, `v01.2.3`, `v1.2.3-01`) makes the
   release invisible to the manager; the reason is listed among the skipped releases.
-- Versions are parsed and ordered by NuGet's `NuGet.Versioning.SemanticVersion` and `VersionComparer.Default` (no parser of our own),
-  which follow Semantic Versioning precedence (spec item 11): the numeric parts, then a
+- Versions are parsed by NuGet's `NuGet.Versioning.SemanticVersion` (no parser of our own) and ordered by `ReleaseVersioning.Comparer`.
+  It differs from Semantic Versioning in one point: the number at the end of an identifier such as `rc10` counts as a number, so
+  `rc9` < `rc9.1` < `rc10`, where the specification compares text and puts `rc10` first. (OpenDevelop up to 6.0.0-rc10 does so and
+  offers the rc9 add-ins.) Everything else follows its precedence (spec item 11): the numeric parts, then a
   pre-release before the same version without one (`1.0.0-rc.2` < `1.0.0`), pre-release identifiers
   one by one (numeric ones numerically, alphanumeric ones in ASCII order, a numeric one before an
   alphanumeric one). Build metadata (`+build`) is ignored. NuGet differs from the specification in two corners

@@ -7,10 +7,10 @@
 using System;
 using System.Net.Http;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
+using ICSharpCode.AddInManager2.Model;
 using ICSharpCode.Core;
 
 using NuGet.Versioning;
@@ -74,15 +74,15 @@ namespace ICSharpCode.SharpDevelop.Updates
 
 		/// <summary>
 		/// What a release tag or product version ("v6.0.0-rc9", "5.2") compares as. Release candidates are regular releases, so the
-		/// suffix counts: rc8, rc9, rc10, then 6.0.0. Semantic Versioning compares "rc10" and "rc9" as text, which puts rc10
-		/// first; the number is therefore made an identifier of its own (rc.10).
+		/// suffix counts: rc8, rc9, rc10, then 6.0.0 (see <see cref="ReleaseVersioning.Comparer"/>).
 		/// </summary>
 		internal static NuGetVersion ParseVersion(string tag)
 		{
 			string value = tag.Trim();
 			if (value.StartsWith('v') || value.StartsWith('V'))
 				value = value.Substring(1);
-			return NuGetVersion.Parse(Regex.Replace(value, "(?<=[A-Za-z])0*(?=[0-9])", "."));
+			NuGetVersion version = NuGetVersion.Parse(value);
+			return new NuGetVersion(version.Version, ReleaseVersioning.ComparableLabels(version.ReleaseLabels), null, null);
 		}
 
 		/// <summary>

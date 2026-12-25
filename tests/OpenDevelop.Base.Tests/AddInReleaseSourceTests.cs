@@ -143,6 +143,18 @@ public class AddInReleaseSourceTests : IDisposable
 	}
 
 	[Fact]
+	public void Parser_ListsRc10BeforeRc9()
+	{
+		string[] tags = ["v6.0.0-rc9", "v6.0.0-rc10", "v6.0.0-rc2.3", "v6.0.0-rc9.1"];
+		string json = Json(tags.Select(tag => Release(tag, prerelease: true, assets: Asset("A.odaddin", Sha256Of(new byte[4]), tag: tag))).ToArray());
+
+		var (releases, skipped) = GitHubReleaseParser.Parse(json, Repo(), DownloadBase);
+
+		Assert.Empty(skipped);
+		Assert.Equal(["v6.0.0-rc10", "v6.0.0-rc9.1", "v6.0.0-rc9", "v6.0.0-rc2.3"], releases.Select(r => r.Tag));
+	}
+
+	[Fact]
 	public void Parser_TreatsATagSuffixAsAPrereleaseEvenWhenGitHubDoesNot()
 	{
 		string json = Json(Release("v1.0.0-beta.2", prerelease: false, assets: Asset("A.odaddin", Sha256Of(new byte[4]), tag: "v1.0.0-beta.2")));

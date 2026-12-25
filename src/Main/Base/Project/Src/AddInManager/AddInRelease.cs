@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using ICSharpCode.Core;
 using NuGet.Versioning;
 
@@ -134,18 +135,32 @@ namespace ICSharpCode.AddInManager2.Model
 	/// <summary>Choosing and comparing releases.</summary>
 	public static class ReleaseVersioning
 	{
+		/// <summary>
+		/// Orders releases the way they are made: rc9, rc9.1, rc10, then the final release. Semantic Versioning compares "rc10" and "rc9" as
+		/// text, which puts rc10 first; everything else is its precedence.
+		/// </summary>
+		public static IComparer<SemanticVersion> Comparer { get; } = Comparer<SemanticVersion>.Create(
+			(a, b) => VersionComparer.Default.Compare(Comparable(a), Comparable(b)));
+
+		static SemanticVersion Comparable(SemanticVersion version)
+			=> version == null || !version.IsPrerelease ? version : new SemanticVersion(version.Major, version.Minor, version.Patch, ComparableLabels(version.ReleaseLabels), null);
+
+		/// <summary>The pre-release identifiers with the number of one made of letters and a number as an identifier of its own: "rc10" is "rc", "10".</summary>
+		internal static IEnumerable<string> ComparableLabels(IEnumerable<string> labels)
+			=> labels.SelectMany(label => Regex.Match(label, "^([A-Za-z]+)0*([0-9]+)$") is { Success: true } match ? [match.Groups[1].Value, match.Groups[2].Value] : new[] { label });
+
 		/// <summary>The newest release, ignoring pre-releases unless <paramref name="includePrereleases"/>; null when none.</summary>
 		public static AddInRelease Latest(IEnumerable<AddInRelease> releases, bool includePrereleases)
 		{
 			return (releases ?? Enumerable.Empty<AddInRelease>())
 				.Where(r => includePrereleases || !r.IsPrerelease)
-				.OrderByDescending(r => r.SemanticVersion, VersionComparer.Default)
+				.OrderByDescending(r => r.SemanticVersion, Comparer)
 				.ThenBy(r => r.IsPrerelease) // a release GitHub flags as a pre-release without a suffix ranks below an unflagged one of the same version
 				.FirstOrDefault();
 		}
 
 		/// <summary>
-		/// Whether <paramref name="release"/> is newer than the installed version: by Semantic Versioning precedence, so <c>1.0.0</c> is newer than
+		/// Whether <paramref name="release"/> is newer than the installed version: in the order of <see cref="Comparer"/>, so <c>1.0.0</c> is newer than
 		/// an installed <c>1.0.0-rc.1</c>. An installed version that is not a Semantic Version (<paramref name="installedSemanticVersion"/> null, such as a
 		/// four-part version) is taken as the release version with its numeric parts.
 		/// </summary>
@@ -155,7 +170,7 @@ namespace ICSharpCode.AddInManager2.Model
 				return false;
 			installed = Normalize(installed);
 			SemanticVersion installedVersion = installedSemanticVersion ?? new SemanticVersion(installed.Major, installed.Minor, installed.Build);
-			return VersionComparer.Default.Compare(release.SemanticVersion, installedVersion) > 0;
+			return Comparer.Compare(release.SemanticVersion, installedVersion) > 0;
 		}
 
 		/// <summary>Whether <paramref name="release"/> is newer than the installed add-in.</summary>
