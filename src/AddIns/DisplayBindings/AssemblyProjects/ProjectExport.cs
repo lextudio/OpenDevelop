@@ -96,7 +96,7 @@ namespace OpenDevelop.AssemblyProjects
 			{
 				if (!fileName.EndsWith(".baml", StringComparison.OrdinalIgnoreCase))
 					return base.WriteResourceToFile(fileName, resourceName, entryStream);
-				bamlTypeSystem ??= new BamlDecompilerTypeSystem(module, resolver);
+				bamlTypeSystem ??= new BamlDecompilerTypeSystem(module, WpfReferences.Behind(resolver, module));
 				var result = new XamlDecompiler(bamlTypeSystem, new BamlDecompilerSettings { ThrowOnAssemblyResolveErrors = Settings.ThrowOnAssemblyResolveErrors }) {
 					CancellationToken = cancellationToken
 				}.Decompile(entryStream);

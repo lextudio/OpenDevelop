@@ -67,9 +67,8 @@ namespace ICSharpCode.ILSpy.Baml
 
 		public string WriteResourceToFile(LoadedAssembly assembly, string fileName, Stream stream, ResourceFileHandlerContext context)
 		{
-			var typeSystem = new BamlDecompilerTypeSystem(
-				assembly.GetMetadataFileOrNull(),
-				assembly.GetAssemblyResolver());
+			var module = assembly.GetMetadataFileOrNull();
+			var typeSystem = new BamlDecompilerTypeSystem(module, OpenDevelop.AssemblyProjects.WpfReferences.Behind(assembly.GetAssemblyResolver(), module));
 			var decompiler = new XamlDecompiler(typeSystem, new BamlDecompilerSettings {
 				ThrowOnAssemblyResolveErrors = context.DecompilationOptions.DecompilerSettings.ThrowOnAssemblyResolveErrors,
 			}) {

@@ -1,10 +1,13 @@
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Xml.Linq;
 using ICSharpCode.Decompiler;
+using ICSharpCode.Decompiler.Metadata;
 using ICSharpCode.ILSpy;
 using ICSharpCode.ILSpy.Util;
 using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Project.Sdk;
 using OpenDevelop.AssemblyProjects;
 using Xunit;
 using ILSpySettings = ICSharpCode.ILSpyX.Settings.DecompilerSettings;
@@ -19,7 +22,12 @@ public sealed class BamlExportTests : IDisposable
 	static readonly XNamespace X = "http://schemas.microsoft.com/winfx/2006/xaml";
 	readonly string directory = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "od-baml-" + Guid.NewGuid().ToString("N"))).FullName;
 
-	public BamlExportTests() => ILSpyComposition.Start();
+	public BamlExportTests()
+	{
+		ILSpyComposition.Start();
+		// The IDE knows its SDK from the start; here it is the one that runs the tests.
+		DotNetSdkService.SelectedSdkRootPath = Path.GetFullPath(Path.Combine(RuntimeEnvironment.GetRuntimeDirectory(), "..", "..", ".."));
+	}
 
 	public void Dispose()
 	{
@@ -32,7 +40,10 @@ public sealed class BamlExportTests : IDisposable
 	[InlineData(true)]
 	public async Task TheProject_HasTheXamlAndItsCode(bool withILSpy)
 	{
-		var (folder, project, errors) = await Export(Fixture, withILSpy);
+		// Alone in a folder, as a downloaded library is: beside the built fixture there is an implementation of WPF.
+		string alone = Path.Combine(directory, "BamlFixture.dll");
+		File.Copy(Fixture, alone);
+		var (folder, project, errors) = await Export(alone, withILSpy);
 		Assert.Empty(errors);
 
 		string windowFile = Assert.Single(Directory.GetFiles(folder, "MainWindow.xaml", SearchOption.AllDirectories));
@@ -55,6 +66,12 @@ public sealed class BamlExportTests : IDisposable
 		string colors = Assert.Single(Directory.GetFiles(folder, "colors.xaml", new EnumerationOptions { RecurseSubdirectories = true, MatchCasing = MatchCasing.CaseInsensitive }));
 		XElement brush = Assert.Single(XDocument.Load(colors).Root!.Elements(Presentation + "SolidColorBrush"));
 		Assert.Equal("AccentBrush", (string?)brush.Attribute(X + "Key"));
+
+		// Without WPF's assemblies the target type is an element with a made-up name in it, and the property is Control.Margin or the like. macOS and
+		// Linux have Microsoft's reference assemblies from the SDK.
+		XElement style = Assert.Single(XDocument.Load(colors).Root!.Elements(Presentation + "Style"));
+		Assert.Equal("{x:Type Button}", (string?)style.Attribute("TargetType"));
+		Assert.Equal("Margin", (string?)Assert.Single(style.Descendants(Presentation + "Setter")).Attribute("Property"));
 
 		Assert.Empty(Directory.GetFiles(folder, "*.baml", SearchOption.AllDirectories));
 		Assert.Contains("App.xaml", Items(project, "ApplicationDefinition"));
@@ -86,6 +103,39 @@ public sealed class BamlExportTests : IDisposable
 		Assert.Equal(2, Directory.GetFiles(folder, "*.xaml", SearchOption.AllDirectories).Length);
 		Assert.Single(Directory.GetFiles(folder, "MainWindow*.cs", SearchOption.AllDirectories));
 		Assert.Equal("Project", project.Root!.Name.LocalName);
+	}
+
+	[Theory]
+	[InlineData(".NETCoreApp,Version=v10.0", "net10.0-windows")]
+	[InlineData(".NETCoreApp,Version=v3.1", "netcoreapp3.1")]
+	[InlineData(".NETFramework,Version=v4.0", "net40")]
+	[InlineData(".NETFramework,Version=v4.8", "net48")]
+	[InlineData(".NETFramework,Version=v4.7.2", "net472")]
+	[InlineData(".NETStandard,Version=v2.0", null)]
+	[InlineData(".NETFramework,Version=v2.0", null)]
+	[InlineData("nonsense", null)]
+	[InlineData("", null)]
+	public void TheFramework_NamesAWpfProject(string id, string? expected) => Assert.Equal(expected, WpfReferences.TargetFramework(id));
+
+	[Fact]
+	public void WithoutWpf_ItsReferenceAssembliesAreFound()
+	{
+		using var module = new PEFile(Fixture);
+		var resolver = WpfReferences.Behind(new FindsNothing(), module);
+		MetadataFile found = resolver.Resolve(AssemblyNameReference.Parse("PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35"))!;
+		Assert.NotNull(found);
+		Assert.Contains("microsoft.windowsdesktop.app.ref", found.FileName, StringComparison.OrdinalIgnoreCase);
+		Assert.Equal(10, found.Metadata.GetAssemblyDefinition().Version.Major);
+		Assert.Null(resolver.Resolve(AssemblyNameReference.Parse("Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=null")));
+	}
+
+	sealed class FindsNothing : IAssemblyResolver
+	{
+		public MetadataFile? Resolve(IAssemblyReference reference) => null;
+		public MetadataFile? ResolveModule(MetadataFile mainModule, string moduleName) => null;
+		public Task<MetadataFile?> ResolveAsync(IAssemblyReference reference) => Task.FromResult<MetadataFile?>(null);
+		public Task<MetadataFile?> ResolveModuleAsync(MetadataFile mainModule, string moduleName) => Task.FromResult<MetadataFile?>(null);
+		public IDisposable? BeginSnapshot() => null;
 	}
 
 	async Task<(string Folder, XDocument Project, IReadOnlyList<string> Errors)> Export(string assembly, bool withILSpy)

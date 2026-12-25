@@ -1,4 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <SolidColorBrush x:Key="AccentBrush" Color="#FF336699" />
+  <Style x:Key="QuietButton" TargetType="Button">
+    <Setter Property="Margin" Value="4" />
+  </Style>
 </ResourceDictionary>
