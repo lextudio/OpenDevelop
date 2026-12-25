@@ -4,15 +4,8 @@
 // pack URIs resolved against the *entry* assembly (SharpDevelop.exe) - fine for standalone
 // ILSpy.exe, broken for a hosted addin (see doc/technotes/ilspy.md). This keeps the exact same
 // public field/method surface every linked ILSpy call site expects (Images.Class, Images.Method,
-// Images.GetIcon(TypeIcon, ...), etc.) so nothing else needs to change, but backs it with icons
-// embedded straight into this assembly (Icons/*.xaml, sourced from the VS2017 Image Library's own
-// pre-converted XAML vector format) via VsIconLoader instead.
-//
-// Scope cut: real ILSpy composites accessibility/static/extension/reference badges onto base
-// icons (protected/internal/private lock overlays, a small "S" for static, etc.). VS2017's
-// library doesn't ship equivalent badge glyphs for this icon set, so overlay compositing here is
-// a no-op (base icon only) - CreateOverlayImage still exists so callers compile unchanged, it
-// just never has a non-null overlay/static/extension source to draw.
+// Images.GetIcon(TypeIcon, ...), etc.) so nothing else needs to change, but backs it with ILSpy's
+// own pictures (ILSpy/Images/*.xaml), embedded straight into this assembly, via VsIconLoader.
 using System;
 using System.Collections.Generic;
 using System.Windows;
@@ -28,28 +21,8 @@ namespace ICSharpCode.ILSpy
 	{
 		private static readonly Rect iconRect = new Rect(0, 0, 16, 16);
 
-		// Maps ILSpy's internal icon names to the embedded Icons/*.xaml key actually shipped.
-		// Anything not listed (or listed but missing) falls back to a generic icon rather than
-		// crashing - most callers only need *a* reasonable glyph, not a pixel-exact match.
+		// The one picture ILSpy has only as a .png.
 		private static readonly Dictionary<string, string> nameMap = new(StringComparer.OrdinalIgnoreCase) {
-			["ShowPublicOnly"] = "Type",
-			["FieldReadOnly"] = "Field",
-			["Constructor"] = "Method",
-			["VirtualMethod"] = "Method",
-			["PInvokeMethod"] = "Method",
-			["SuperTypes"] = "SubTypes",
-			["Folder.Open"] = "FolderOpen",
-			["Folder.Closed"] = "FolderClosed",
-			["ListFolder.Open"] = "ListFolderOpen",
-			["MetadataTableGroup"] = "MetadataTable",
-			["MetadataFile"] = "Metadata",
-			["ResourceResourcesFile"] = "Binary",
-			["ResourceImage"] = "Binary",
-			["Resource"] = "Binary",
-			["ResourceXslt"] = "ResourceXml",
-			["AssemblyLoading"] = "Assembly",
-			["FindAssembly"] = "Assembly",
-			["WebAssembly"] = "Binary",
 			["NuGet"] = "Library",
 		};
 
@@ -129,18 +102,15 @@ namespace ICSharpCode.ILSpy
 
 		public static readonly ImageSource Event = Load("Event");
 
-		// Accessibility/modifier badges: no VS2017 equivalents wired up (see file header) - left
-		// null, which CreateOverlayImage below treats as "draw no badge".
-		private static readonly ImageSource OverlayProtected = null;
-		private static readonly ImageSource OverlayInternal = null;
-		private static readonly ImageSource OverlayProtectedInternal = null;
-		private static readonly ImageSource OverlayPrivate = null;
-		private static readonly ImageSource OverlayPrivateProtected = null;
-		private static readonly ImageSource OverlayCompilerControlled = null;
-		private static readonly ImageSource OverlayReference = null;
-
-		private static readonly ImageSource OverlayStatic = null;
-		private static readonly ImageSource OverlayExtension = null;
+		// Before the images composed of them: static fields are set in the order of the text.
+		private static readonly ImageSource OverlayProtected = Load("OverlayProtected");
+		private static readonly ImageSource OverlayInternal = Load("OverlayInternal");
+		private static readonly ImageSource OverlayProtectedInternal = Load("OverlayProtectedInternal");
+		private static readonly ImageSource OverlayPrivate = Load("OverlayPrivate");
+		private static readonly ImageSource OverlayPrivateProtected = Load("OverlayPrivateProtected");
+		private static readonly ImageSource OverlayCompilerControlled = Load("OverlayCompilerControlled");
+		private static readonly ImageSource OverlayStatic = Load("OverlayStatic");
+		private static readonly ImageSource OverlayExtension = Load("OverlayExtension");
 
 		public static readonly ImageSource TypeReference = GetIcon("ShowPublicOnly", "ReferenceOverlay");
 		public static readonly ImageSource MethodReference = GetIcon("Method", "ReferenceOverlay");
@@ -221,7 +191,7 @@ namespace ICSharpCode.ILSpy
 
 			baseDrawingGroup.Children.Add(baseDrawing);
 
-			if (isExtension && OverlayExtension != null)
+			if (isExtension)
 			{
 				var extensionGroup = new DrawingGroup();
 				extensionGroup.Children.Add(baseDrawingGroup);
@@ -232,7 +202,7 @@ namespace ICSharpCode.ILSpy
 
 			group.Children.Add(baseDrawingGroup);
 
-			if (isStatic && OverlayStatic != null)
+			if (isStatic)
 			{
 				group.Children.Add(new ImageDrawing(OverlayStatic, iconRect));
 			}

@@ -17,13 +17,14 @@ namespace ICSharpCode.ILSpyAddIn
 	/// <c>&lt;Viewbox&gt;&lt;Rectangle Fill="{DrawingBrush}"&gt;&lt;/Viewbox&gt;</c> wrapper around
 	/// a <see cref="DrawingGroup"/>; this unwraps that down to the DrawingGroup and exposes it as
 	/// a plain <see cref="ImageSource"/>, matching what real ILSpy's own Images.cs would have
-	/// returned from its (here-replaced) pack-URI-based loader.
+	/// returned from its (here-replaced) pack-URI-based loader. ILSpy's
+	/// own pictures (ILSpy/Images/*.xaml, the DrawingGroup alone) come first.
 	/// </summary>
 	static class VsIconLoader
 	{
 		private static readonly ConcurrentDictionary<string, ImageSource> cache = new();
 
-		/// <summary>Returns null if no embedded icon named "Icons/{name}.xaml" exists.</summary>
+		/// <summary>Returns null if ILSpy has no picture of that name and Icons/{name}.xaml does not exist.</summary>
 		public static ImageSource Load(string name)
 		{
 			return cache.GetOrAdd(name, LoadCore);
@@ -31,15 +32,17 @@ namespace ICSharpCode.ILSpyAddIn
 
 		private static ImageSource LoadCore(string name)
 		{
-			using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream($"Icons.{name}.xaml");
+			using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream($"ILSpyIcons.{name}.xaml")
+				?? Assembly.GetExecutingAssembly().GetManifestResourceStream($"Icons.{name}.xaml");
 			if (stream == null)
 				return null;
 
-			var viewbox = (Viewbox)XamlReader.Load(stream);
-			var rectangle = (Rectangle)viewbox.Child;
-			var brush = (DrawingBrush)rectangle.Fill;
+			var drawing = XamlReader.Load(stream) switch {
+				Viewbox { Child: Rectangle { Fill: DrawingBrush brush } } => brush.Drawing,
+				var root => (Drawing)root
+			};
 
-			var image = new DrawingImage(brush.Drawing);
+			var image = new DrawingImage(drawing);
 			if (image.CanFreeze)
 				image.Freeze();
 			return image;

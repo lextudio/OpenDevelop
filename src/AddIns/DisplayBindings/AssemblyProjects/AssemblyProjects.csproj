@@ -267,8 +267,7 @@
            attributes on top of the generated ones (CS0579 "Duplicate 'AssemblyTitle' attribute").
          - The four .xaml below are the views whose code-behind is Compile-Removed just above
            (app-shell UI OpenDevelop supplies itself); compiling the XAML alone cannot work.
-         - Images\*.xaml are ILSpy's own icon dictionaries, never part of the linked set - this
-           addin gets its icons from its own Icons\*.xaml (EmbeddedResource, LogicalName Icons.*). -->
+         - Images\*.xaml are ILSpy's own icons: embedded as they are below, not compiled. -->
     <Compile Remove="..\ILSpyAddIn\ILSpy\Properties\AssemblyInfo.cs" />
     <Compile Remove="..\ILSpyAddIn\ILSpy\Properties\WPFAssemblyInfo.cs" />
     <Page Remove="..\ILSpyAddIn\ILSpy\Views\UpdatePanel.xaml" />
@@ -279,6 +278,8 @@
     <!-- Icons sourced from the VS2017 Image Library's own pre-converted XAML vector format
          (Microsoft's "AiToXaml" tool output - no SVG/PNG involved), loaded by VsIconLoader.cs. -->
     <EmbeddedResource Include="..\ILSpyAddIn\Icons\*.xaml" LogicalName="Icons.%(Filename)%(Extension)" />
+    <!-- ILSpy's own icons and access overlays. They come before those of Icons. -->
+    <EmbeddedResource Include="..\ILSpyAddIn\ILSpy\Images\*.xaml" LogicalName="ILSpyIcons.%(Filename)%(Extension)" />
 
   </ItemGroup>
 
