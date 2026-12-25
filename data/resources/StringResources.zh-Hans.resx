@@ -7642,7 +7642,7 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
     <value>水平间距(&amp;H)</value>
   </data>
   <data name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.BringToFront" xml:space="preserve">
-    <value>往前移动(&amp;B)</value>
+    <value>置于顶层(&amp;B)</value>
   </data>
   <data name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.HorizSpaceConcatenate" xml:space="preserve">
     <value>删除(&amp;R)</value>
@@ -7657,7 +7657,7 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
     <value>均匀分布(&amp;E)</value>
   </data>
   <data name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.SendToBack" xml:space="preserve">
-    <value>往后移动(&amp;S)</value>
+    <value>置于底层(&amp;S)</value>
   </data>
   <data name="XML.MainMenu.FormatMenu.LineUpIcons" xml:space="preserve">
     <value>对齐图标(&amp;L)</value>
@@ -7669,10 +7669,10 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
     <value>顺序(&amp;O)</value>
   </data>
   <data name="XML.MainMenu.FormatMenu.OrderMenu.BringToFront" xml:space="preserve">
-    <value>往前移动(&amp;B)</value>
+    <value>置于顶层(&amp;B)</value>
   </data>
   <data name="XML.MainMenu.FormatMenu.OrderMenu.SendToBack" xml:space="preserve">
-    <value>往后移动(&amp;S)</value>
+    <value>置于底层(&amp;S)</value>
   </data>
   <data name="XML.MainMenu.FormatMenu.SameSizeMenu" xml:space="preserve">
     <value>使用相同尺寸(&amp;M)</value>
@@ -11344,7 +11344,7 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
     <value>水平对齐</value>
   </data>
   <data name="Designer.Menu.Left" xml:space="preserve">
-    <value>左</value>
+    <value>左侧</value>
   </data>
   <data name="Designer.Menu.Middle" xml:space="preserve">
     <value>垂直居中</value>
@@ -11374,7 +11374,7 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
     <value>粘贴到此处</value>
   </data>
   <data name="Designer.Menu.Right" xml:space="preserve">
-    <value>右</value>
+    <value>右侧</value>
   </data>
   <data name="Designer.Menu.SendBackward" xml:space="preserve">
     <value>下移一层</value>
@@ -11389,7 +11389,7 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
     <value>顶部</value>
   </data>
   <data name="Designer.Menu.Unwrap" xml:space="preserve">
-    <value>取消包装</value>
+    <value>移除容器</value>
   </data>
   <data name="Designer.Menu.Vertical" xml:space="preserve">
     <value>垂直</value>
@@ -11398,7 +11398,7 @@ SharpDevelop 2 编译资源的方式有所不同：资源名称不只是文件�
     <value>垂直对齐</value>
   </data>
   <data name="Designer.Menu.Wrap" xml:space="preserve">
-    <value>包装到</value>
+    <value>放入容器</value>
   </data>
   <data name="Designer.Properties.ConvertToResource" xml:space="preserve">
     <value>转换为新资源...</value>

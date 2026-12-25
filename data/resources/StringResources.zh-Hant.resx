@@ -7582,7 +7582,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>水平間距(&amp;H)</value>
   </data>
   <data name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.BringToFront" xml:space="preserve">
-    <value>往前移動(&amp;B)</value>
+    <value>移到最上層(&amp;B)</value>
   </data>
   <data name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.HorizSpaceConcatenate" xml:space="preserve">
     <value>移除(&amp;R)</value>
@@ -7597,7 +7597,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>均勻分布(&amp;E)</value>
   </data>
   <data name="XML.MainMenu.FormatMenu.HorizontalSpacingMenu.SendToBack" xml:space="preserve">
-    <value>往後移動(&amp;S)</value>
+    <value>移到最下層(&amp;S)</value>
   </data>
   <data name="XML.MainMenu.FormatMenu.LineUpIcons" xml:space="preserve">
     <value>對齊圖示(&amp;L)</value>
@@ -7609,10 +7609,10 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>順序(&amp;O)</value>
   </data>
   <data name="XML.MainMenu.FormatMenu.OrderMenu.BringToFront" xml:space="preserve">
-    <value>往前移動(&amp;B)</value>
+    <value>移到最上層(&amp;B)</value>
   </data>
   <data name="XML.MainMenu.FormatMenu.OrderMenu.SendToBack" xml:space="preserve">
-    <value>往後移動(&amp;S)</value>
+    <value>移到最下層(&amp;S)</value>
   </data>
   <data name="XML.MainMenu.FormatMenu.SameSizeMenu" xml:space="preserve">
     <value>使用相同尺寸(&amp;M)</value>
@@ -11249,10 +11249,10 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>固定</value>
   </data>
   <data name="Designer.Menu.GridColumn" xml:space="preserve">
-    <value>格線欄</value>
+    <value>Grid 欄</value>
   </data>
   <data name="Designer.Menu.GridRow" xml:space="preserve">
-    <value>格線列</value>
+    <value>Grid 列</value>
   </data>
   <data name="Designer.Menu.Horizontal" xml:space="preserve">
     <value>水平</value>
@@ -11261,7 +11261,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>水平對齊</value>
   </data>
   <data name="Designer.Menu.Left" xml:space="preserve">
-    <value>左</value>
+    <value>左側</value>
   </data>
   <data name="Designer.Menu.Middle" xml:space="preserve">
     <value>垂直置中</value>
@@ -11291,7 +11291,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>在此貼上</value>
   </data>
   <data name="Designer.Menu.Right" xml:space="preserve">
-    <value>右</value>
+    <value>右側</value>
   </data>
   <data name="Designer.Menu.SendBackward" xml:space="preserve">
     <value>下移一層</value>
@@ -11306,7 +11306,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>頂端</value>
   </data>
   <data name="Designer.Menu.Unwrap" xml:space="preserve">
-    <value>取消包裝</value>
+    <value>移除容器</value>
   </data>
   <data name="Designer.Menu.Vertical" xml:space="preserve">
     <value>垂直</value>
@@ -11315,7 +11315,7 @@ SharpDevelop 2 編譯資源的方式有所不同：資源名稱不只是檔案�
     <value>垂直對齊</value>
   </data>
   <data name="Designer.Menu.Wrap" xml:space="preserve">
-    <value>包裝到</value>
+    <value>放入容器</value>
   </data>
   <data name="Designer.Properties.ConvertToResource" xml:space="preserve">
     <value>轉換為新資源...</value>
