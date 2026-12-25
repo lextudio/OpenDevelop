@@ -86,6 +86,6 @@ internal sealed class ProjectBrowserController : ProjectBrowserControllerBase
 
     protected override void CopyTextToClipboard(string text)
     {
-        System.Windows.Clipboard.SetText(text);
+        ICSharpCode.SharpDevelop.SD.Clipboard.SetText(text);
     }
 }

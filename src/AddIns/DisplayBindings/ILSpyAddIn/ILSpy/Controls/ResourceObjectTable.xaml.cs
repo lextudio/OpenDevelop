@@ -104,7 +104,7 @@ namespace ICSharpCode.ILSpy.Controls
 				}
 				sb.AppendLine(item.ToString());
 			}
-			Clipboard.SetText(sb.ToString());
+			ICSharpCode.SharpDevelop.SD.Clipboard.SetText(sb.ToString());
 		}
 
 		void CanExecuteCopy(object sender, CanExecuteRoutedEventArgs args)

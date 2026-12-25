@@ -55,9 +55,17 @@ namespace ICSharpCode.SharpDevelop
 			}
 		}
 		
-		void IClipboard.SetText(string text)
+		void IClipboard.SetText(string text) => TrySetText(text);
+
+		public bool TrySetText(string text)
 		{
-			Clipboard.SetText(text);
+			try {
+				Clipboard.SetText(text);
+				return true;
+			} catch (ExternalException ex) {
+				LoggingService.Warn("The clipboard could not be written, another program may be using it: " + ex.Message);
+				return false;
+			}
 		}
 		
 		bool IClipboard.ContainsText()

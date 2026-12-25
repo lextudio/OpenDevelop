@@ -183,7 +183,7 @@ namespace ICSharpCode.ILSpy.ViewModels
 
 			var jsonEntry = ConvertToJson(this.root.Entry);
 			var json = JsonSerializer.Serialize(jsonEntry, options);
-			Clipboard.SetText(json);
+			ICSharpCode.SharpDevelop.SD.Clipboard.SetText(json);
 		}
 
 		private object ConvertToJson(Entry entry)

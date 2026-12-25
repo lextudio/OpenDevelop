@@ -4,11 +4,11 @@ using Xunit;
 
 namespace OpenDevelop.Base.Tests;
 
-/// <summary>On Windows one program at a time opens the clipboard, and reading it meanwhile fails.</summary>
+/// <summary>On Windows one program at a time opens the clipboard, and reading and writing it meanwhile fails.</summary>
 public class ClipboardWrapperTests
 {
 	[Fact]
-	public async Task AClipboardAnotherProgramHolds_ReadsAsEmpty()
+	public async Task AClipboardAnotherProgramHolds_ReadsAsEmptyAndRefusesText()
 	{
 		Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows locks its clipboard.");
 		using var held = new ManualResetEventSlim();
@@ -27,13 +27,14 @@ public class ClipboardWrapperTests
 		try {
 			held.Wait(TestContext.Current.CancellationToken);
 			Assert.True(opened, "The test could not open the clipboard.");
-			var (failure, text, containsText) = await OnStaThread(() => {
+			var (failure, text, containsText, written) = await OnStaThread(() => {
 				IClipboard clipboard = new ClipboardWrapper();
-				return (Record.Exception(() => System.Windows.Clipboard.GetText()), clipboard.GetText(), clipboard.ContainsText());
+				return (Record.Exception(() => System.Windows.Clipboard.GetText()), clipboard.GetText(), clipboard.ContainsText(), clipboard.TrySetText("not written"));
 			});
 
 			Assert.IsAssignableFrom<ExternalException>(failure); // the clipboard really is held
 			Assert.Equal("", text);
+			Assert.False(written);
 			if (containsText)
 				Assert.Null(await OnStaThread(() => Record.Exception(() => System.Windows.Clipboard.ContainsText()))); // a WPF that asks without opening it
 		} finally {

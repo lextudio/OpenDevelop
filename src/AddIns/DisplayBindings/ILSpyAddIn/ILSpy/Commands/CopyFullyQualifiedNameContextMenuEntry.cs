@@ -39,7 +39,7 @@ namespace ICSharpCode.ILSpy
 			var member = GetMemberNodeFromContext(context)?.Member;
 			if (member == null)
 				return;
-			Clipboard.SetText(member.ReflectionName);
+			ICSharpCode.SharpDevelop.SD.Clipboard.SetText(member.ReflectionName);
 		}
 
 		private IMemberTreeNode GetMemberNodeFromContext(TextViewContext context)

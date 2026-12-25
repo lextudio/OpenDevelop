@@ -176,7 +176,7 @@ namespace ICSharpCode.ILSpy.TreeNodes
 						builder.AppendLine(node.Text.ToString());
 					}
 				}
-				Clipboard.SetText(builder.ToString());
+				ICSharpCode.SharpDevelop.SD.Clipboard.SetText(builder.ToString());
 			}
 		}
 	}

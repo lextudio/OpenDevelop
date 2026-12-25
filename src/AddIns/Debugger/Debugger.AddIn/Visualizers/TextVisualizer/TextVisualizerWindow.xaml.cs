@@ -20,6 +20,7 @@ using System;
 using System.IO;
 using System.Windows;
 using ICSharpCode.AvalonEdit.Highlighting;
+using ICSharpCode.SharpDevelop;
 
 namespace Debugger.AddIn.Visualizers.TextVisualizer
 {
@@ -53,7 +54,7 @@ namespace Debugger.AddIn.Visualizers.TextVisualizer
 		
 		void BtnCopy_Click(object sender, RoutedEventArgs e)
 		{
-			Clipboard.SetText(textEditor.Text);
+			SD.Clipboard.SetText(textEditor.Text);
 		}
 		
 		void BtnOpenInBrowser_Click(object sender, RoutedEventArgs e)

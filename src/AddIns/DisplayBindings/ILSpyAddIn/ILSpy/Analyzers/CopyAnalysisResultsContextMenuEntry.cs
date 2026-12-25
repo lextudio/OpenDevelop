@@ -52,7 +52,7 @@ namespace ICSharpCode.ILSpy.Analyzers
 					}
 				}
 			}
-			Clipboard.SetText(sb.ToString());
+			ICSharpCode.SharpDevelop.SD.Clipboard.SetText(sb.ToString());
 		}
 	}
 }

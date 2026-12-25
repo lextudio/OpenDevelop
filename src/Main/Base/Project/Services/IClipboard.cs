@@ -44,7 +44,9 @@ namespace ICSharpCode.SharpDevelop
 		bool ContainsText();
 		/// <summary>The text on the clipboard; empty when there is none, and while another program holds the clipboard.</summary>
 		string GetText();
-		/// <inheritdoc cref="System.Windows.Clipboard.SetText(string)"/>
+		/// <summary>Puts the text on the clipboard; does nothing while another program holds it.</summary>
 		void SetText(string text);
+		/// <summary>Puts the text on the clipboard; false when it could not, because another program holds it. For Cut, which must not delete then.</summary>
+		bool TrySetText(string text);
 	}
 }

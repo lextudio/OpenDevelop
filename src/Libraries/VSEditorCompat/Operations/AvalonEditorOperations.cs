@@ -48,7 +48,17 @@ public sealed class AvalonEditorOperations : IEditorOperations, IEditorOperation
 
 	public bool CanCopy => !textArea.Selection.IsEmpty;
 
-	public bool CanPaste => System.Windows.Clipboard.ContainsText();
+	public bool CanPaste
+	{
+		get
+		{
+			try {
+				return System.Windows.Clipboard.ContainsText();
+			} catch (System.Runtime.InteropServices.ExternalException) {
+				return false; // another program holds the clipboard
+			}
+		}
+	}
 
 	public bool CanDelete => !textArea.Selection.IsEmpty || textArea.Caret.Offset < textArea.Document.TextLength;
 
@@ -648,7 +658,13 @@ public sealed class AvalonEditorOperations : IEditorOperations, IEditorOperation
 	{
 		var line = textArea.Document.GetLineByOffset(textArea.Caret.Offset);
 		var text = textArea.Document.GetText(line.Offset, line.TotalLength);
-		System.Windows.Clipboard.SetText(text);
+		try {
+			System.Windows.Clipboard.SetText(text);
+		} catch (System.Runtime.InteropServices.ExternalException ex) {
+			// Another program holds the clipboard: the line stays, or its text would be lost.
+			System.Diagnostics.Trace.TraceWarning("The clipboard could not be written: " + ex.Message);
+			return false;
+		}
 		textArea.Document.Replace(line.Offset, line.TotalLength, string.Empty);
 		return true;
 	}

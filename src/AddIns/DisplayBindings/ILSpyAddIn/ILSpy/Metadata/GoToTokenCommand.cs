@@ -77,7 +77,7 @@ namespace ICSharpCode.ILSpy.Commands
 		public void Execute(TextViewContext context)
 		{
 			string content = GetSelectedCellContent(context.OriginalSource);
-			Clipboard.SetText(content);
+			ICSharpCode.SharpDevelop.SD.Clipboard.SetText(content);
 		}
 
 		public bool IsEnabled(TextViewContext context)

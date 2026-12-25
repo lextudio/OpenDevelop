@@ -158,7 +158,7 @@ namespace Debugger.AddIn.Tooltips
 		{
 			ValueNode node = ((MenuItem)sender).DataContext as ValueNode;
 			if (node != null) {
-				Clipboard.SetText(node.FullText);
+				SD.Clipboard.SetText(node.FullText);
 			}
 		}
 		

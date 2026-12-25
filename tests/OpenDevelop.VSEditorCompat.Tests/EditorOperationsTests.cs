@@ -26,6 +26,44 @@ public sealed class EditorOperationsTests
 		return (textArea, ops);
 	}
 
+	/// <summary>Another thread stands for the other program that holds the clipboard; its content is not touched.</summary>
+	[Xunit.UIFactAttribute]
+	public void CutFullLine_Keeps_The_Line_While_The_Clipboard_Is_Held()
+	{
+		Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows locks its clipboard.");
+		using var held = new System.Threading.ManualResetEventSlim();
+		using var release = new System.Threading.ManualResetEventSlim();
+		bool opened = false;
+		var holder = new System.Threading.Thread(() => {
+			for (int i = 0; i < 50 && !(opened = OpenClipboard(IntPtr.Zero)); i++)
+				System.Threading.Thread.Sleep(100);
+			held.Set();
+			release.Wait();
+			if (opened)
+				CloseClipboard();
+		});
+		holder.Start();
+		try {
+			held.Wait(TestContext.Current.CancellationToken);
+			Assert.True(opened, "The test could not open the clipboard.");
+			var (textArea, ops) = Create("one\ntwo");
+			textArea.Caret.Offset = 1;
+
+			Assert.False(ops.CutFullLine());
+
+			Assert.Equal("one\ntwo", textArea.Document.Text);
+		} finally {
+			release.Set();
+			holder.Join();
+		}
+	}
+
+	[System.Runtime.InteropServices.DllImport("user32.dll")]
+	static extern bool OpenClipboard(IntPtr window);
+
+	[System.Runtime.InteropServices.DllImport("user32.dll")]
+	static extern bool CloseClipboard();
+
 	[Xunit.UIFactAttribute]
 	public void MoveToNextCharacter_Advances_The_Caret()
 	{

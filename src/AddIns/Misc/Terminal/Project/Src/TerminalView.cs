@@ -645,7 +645,7 @@ namespace OpenDevelop.Terminal
 		{
 			var text = SelectedText;
 			if (text.Length > 0)
-				Clipboard.SetText(text);
+				SD.Clipboard.SetText(text);
 			return text;
 		}
 

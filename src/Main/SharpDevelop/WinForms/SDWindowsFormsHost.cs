@@ -204,7 +204,7 @@ namespace ICSharpCode.SharpDevelop.WinForms
 			public bool EnableSelectAll {
 				get { return comboBox.Text.Length > 0; }
 			}
-			public void Cut()       { SD.Clipboard.SetText(comboBox.SelectedText); comboBox.SelectedText = ""; }
+			public void Cut()       { if (SD.Clipboard.TrySetText(comboBox.SelectedText)) comboBox.SelectedText = ""; }
 			public void Copy()      { SD.Clipboard.SetText(comboBox.SelectedText); }
 			public void Paste()     { if (SD.Clipboard.GetText() is { Length: > 0 } text) comboBox.SelectedText = text; }
 			public void Delete()    { comboBox.SelectedText = ""; }

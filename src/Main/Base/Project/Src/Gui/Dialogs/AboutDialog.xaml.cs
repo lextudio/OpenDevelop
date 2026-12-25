@@ -202,7 +202,7 @@ namespace ICSharpCode.SharpDevelop.Gui
 				if (asm is AssemblyInfo ai)
 					sb.AppendLine($"{ai.Name},{ai.Version},{ai.Location}");
 			}
-			Clipboard.SetText(sb.ToString());
+			SD.Clipboard.SetText(sb.ToString());
 		}
 
 		class AssemblyInfo

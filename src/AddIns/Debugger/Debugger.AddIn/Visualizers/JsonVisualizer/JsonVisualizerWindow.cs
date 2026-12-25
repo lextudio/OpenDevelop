@@ -10,6 +10,7 @@ using System.Windows.Controls;
 
 using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
+using ICSharpCode.SharpDevelop;
 
 namespace Debugger.AddIn.Visualizers.JsonVisualizer
 {
@@ -49,7 +50,7 @@ namespace Debugger.AddIn.Visualizers.JsonVisualizer
 			tabs.Items.Add(new TabItem { Header = StringParser.Parse("${res:Debugger.Visualizer.FormattedText}"), Content = textEditor });
 
 			var copy = new Button { Content = StringParser.Parse("${res:Debugger.Visualizer.CopyToClipboard}"), Margin = new Thickness(4), Style = GlobalStyles.ButtonStyle };
-			copy.Click += (_, _) => Clipboard.SetText(FormattedText);
+			copy.Click += (_, _) => SD.Clipboard.SetText(FormattedText);
 			var close = new Button { Content = StringParser.Parse("${res:Global.Close}"), Margin = new Thickness(0, 4, 4, 4), Style = GlobalStyles.ButtonStyle, IsCancel = true };
 			close.Click += (_, _) => Close();
 			var buttons = new StackPanel { Orientation = Orientation.Horizontal, Children = { copy, close } };
