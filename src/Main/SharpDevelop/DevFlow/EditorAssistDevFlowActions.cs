@@ -14,6 +14,15 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 	[DevFlowUIThread]
 	public static class EditorAssistDevFlowActions
 	{
+		[DevFlowAction("od.editor.caret", Description = "The file and the caret line of the text editor in front")]
+		public static string Caret()
+		{
+			var editor = SD.GetActiveViewContentService<ITextEditor>();
+			return JsonSerializer.Serialize(editor == null
+				? new { success = false, file = "", line = 0, text = "" }
+				: new { success = true, file = editor.FileName.ToString(), line = editor.Caret.Line, text = editor.Document.GetText(editor.Document.GetLineByNumber(editor.Caret.Line)) });
+		}
+
 		[DevFlowAction("od.editor.complete", Description = "Ask the active editor for completion as Ctrl+Space does (the routed command of its text area); od.editor.completion-status reads the window. accept=true presses Tab in the text area while the window is open, which inserts the selected item")]
 		public static string Complete(bool accept = false)
 		{
