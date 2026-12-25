@@ -12675,6 +12675,9 @@ Alle oversettelser merkes med at de må kontrolleres.</value>
   <data name="ICSharpCode.WpfDesign.AddIn.Options.SampleDataForNewLists" xml:space="preserve">
     <value>Vis eksempeldata i nye lister</value>
   </data>
+  <data name="ILSpy.Toolbar.Options" xml:space="preserve">
+    <value>Alternativer...</value>
+  </data>
   <data name="ILSpy.Analyze" xml:space="preserve">
     <value>Analyser</value>
   </data>

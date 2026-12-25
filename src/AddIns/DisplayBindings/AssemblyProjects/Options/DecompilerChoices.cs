@@ -88,6 +88,19 @@ namespace OpenDevelop.AssemblyProjects
 			return this with { Switches = switches };
 		}
 
+		/// <summary>Gives <paramref name="settings"/> the values these choices have for the switches <paramref name="names"/>, or for all.</summary>
+		public void CopyTo(DecompilerSettings settings, IEnumerable<string>? names = null)
+		{
+			var chosen = CreateSettings();
+			foreach (string name in names ?? properties.Keys)
+				if (properties.TryGetValue(name, out var property) && (bool)property.GetValue(chosen)! is var value && (bool)property.GetValue(settings)! != value)
+					property.SetValue(settings, value);
+		}
+
+		/// <summary>The same C# version with all switches as <paramref name="settings"/> has them.</summary>
+		public DecompilerChoices WithAll(DecompilerSettings settings)
+			=> properties.Values.Aggregate(this, (choices, property) => choices.With(property.Name, (bool)property.GetValue(settings)!));
+
 		static PropertyInfo Property(string name) => properties.TryGetValue(name, out var property) ? property : throw new ArgumentException("The decompiler has no switch " + name, nameof(name));
 
 		/// <summary>One line per switch: its name, "=" and True or False.</summary>

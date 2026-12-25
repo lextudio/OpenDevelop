@@ -12681,6 +12681,9 @@ Jokainen käännös merkitään vahvistamattomaksi.</value>
   <data name="ICSharpCode.WpfDesign.AddIn.Options.SampleDataForNewLists" xml:space="preserve">
     <value>Näytä mallitiedot uusissa luetteloissa</value>
   </data>
+  <data name="ILSpy.Toolbar.Options" xml:space="preserve">
+    <value>Asetukset...</value>
+  </data>
   <data name="ILSpy.Analyze" xml:space="preserve">
     <value>Analysoi</value>
   </data>

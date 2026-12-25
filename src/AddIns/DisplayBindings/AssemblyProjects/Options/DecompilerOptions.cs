@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.IO;
+using System.Linq;
 using System.Xml;
 using System.Xml.Linq;
 using ICSharpCode.Core;
@@ -15,7 +16,7 @@ namespace OpenDevelop.AssemblyProjects
 	/// </summary>
 	static class DecompilerOptions
 	{
-		/// <summary>The switches offered on the options page; <see cref="DecompilerChoices"/> takes any other too.</summary>
+		/// <summary>The switches offered on the options page. <see cref="DecompilerChoices"/> takes any other too; ILSpy's options offer all.</summary>
 		internal static readonly string[] Switches = {
 			nameof(DecompilerSettings.UsingDeclarations),
 			nameof(DecompilerSettings.AlwaysUseGlobal),
@@ -48,14 +49,14 @@ namespace OpenDevelop.AssemblyProjects
 			set => Save(value);
 		}
 
-		/// <summary>Gives <paramref name="settings"/> the switches of the options page, and returns it. The C# version is not one of them.</summary>
+		/// <summary>
+		/// Gives <paramref name="settings"/> the switches of the options page and what was changed besides, and returns it. The C# version, and what
+		/// only follows from it, is not among them.
+		/// </summary>
 		internal static T ApplyTo<T>(T settings) where T : DecompilerSettings
 		{
-			var chosen = Current.CreateSettings();
-			foreach (string name in Switches) {
-				var property = typeof(DecompilerSettings).GetProperty(name)!;
-				property.SetValue(settings, property.GetValue(chosen));
-			}
+			var choices = Current;
+			choices.CopyTo(settings, Switches.Union(choices.Switches.Keys));
 			return settings;
 		}
 

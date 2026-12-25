@@ -12690,6 +12690,9 @@ Jede Übersetzung wird als ungeprüft markiert.</value>
   <data name="ICSharpCode.WpfDesign.AddIn.Options.SampleDataForNewLists" xml:space="preserve">
     <value>Beispieldaten in neuen Listen anzeigen</value>
   </data>
+  <data name="ILSpy.Toolbar.Options" xml:space="preserve">
+    <value>Optionen...</value>
+  </data>
   <data name="ILSpy.Analyze" xml:space="preserve">
     <value>Analysieren</value>
   </data>

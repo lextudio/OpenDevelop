@@ -12686,6 +12686,9 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="ICSharpCode.WpfDesign.AddIn.Options.SampleDataForNewLists" xml:space="preserve">
     <value>新しいリストにサンプル データを表示する</value>
   </data>
+  <data name="ILSpy.Toolbar.Options" xml:space="preserve">
+    <value>オプション...</value>
+  </data>
   <data name="ILSpy.Analyze" xml:space="preserve">
     <value>分析</value>
   </data>

@@ -43,6 +43,10 @@ namespace ICSharpCode.ILSpy.Options
 		private readonly IOptionPage[] optionPages = App.ExportProvider.GetExports<IOptionPage, IOptionsMetadata>("OptionPages")
 			.OrderBy(page => page.Metadata?.Order)
 			.Select(item => item.Value)
+#if OPOPENDEVELOP
+			// About ILSpy as a program of its own.
+			.Where(page => ILSpyAddIn.IlSpyMainMenus.Shown || page is not MiscSettingsViewModel)
+#endif
 			.ExceptNullItems()
 			.ToArray();
 

@@ -32,6 +32,7 @@ using System.Windows.Controls;
 using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop;
+using OpenDevelop.AssemblyProjects;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
 
@@ -167,7 +168,7 @@ namespace ICSharpCode.ILSpyAddIn.Commands
 			if (IlSpyMainMenus.Shown)
 				IlSpyWorkspaceHost.AssemblyTreeModel.Refresh();
 			else
-				OpenDevelop.AssemblyProjects.OpenAssemblies.ReloadAsync().FireAndForget();
+				OpenAssemblies.ReloadAsync().FireAndForget();
 		}
 	}
 
@@ -237,6 +238,37 @@ namespace ICSharpCode.ILSpyAddIn.Commands
 		};
 
 		protected override void Execute() => IlSpyWorkspaceHost.ActivatePane("Search");
+	}
+
+	/// <summary>
+	/// ILSpy's own options: every switch of the decompiler and how ILSpy's documents look. The standalone decompiler has them in its menu.
+	/// The IDE keeps the switches in its own options, for its files too, so they go into the dialog and come back from it.
+	/// </summary>
+	[Contribution]
+	public sealed class IlSpyOptionsCommand : Command
+	{
+		public override CommandConfiguration CommandConfiguration => new("${res:ILSpy.Toolbar.Options}") {
+			Placements = IlSpyMainMenus.Shown ? [] : [ILSpyExtension.Toolbar],
+			Icon = ImageMoniker.KnownValues.Settings,
+			SeparatorBefore = true,
+			Order = 150,
+		};
+
+		// Not only once ILSpy runs: the switches hold for the files in the Projects pad too.
+		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
+			=> SD.MainThread.InvokeAsync(ShowOptions);
+
+		static void ShowOptions()
+		{
+			IlSpyWorkspaceHost.EnsureInitialized();
+			var service = IlSpyWorkspaceHost.SettingsService;
+			var settings = service.GetSettings<ICSharpCode.ILSpyX.Settings.DecompilerSettings>();
+			DecompilerOptions.Current.CopyTo(settings);
+			if (new ICSharpCode.ILSpy.Options.OptionsDialog(service) { Owner = Application.Current.MainWindow }.ShowDialog() != true)
+				return;
+			DecompilerOptions.Current = DecompilerOptions.Current.WithAll(settings);
+			OpenAssemblies.ReloadAsync().FireAndForget();
+		}
 	}
 
 	/// <summary>

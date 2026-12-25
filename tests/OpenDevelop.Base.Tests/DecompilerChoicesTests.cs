@@ -38,6 +38,23 @@ public class DecompilerChoicesTests
 	}
 
 	[Fact]
+	public void ILSpysOptions_TakeAndGiveBackEverySwitch()
+	{
+		var choices = DecompilerChoices.Parse("CSharp5", ["AlwaysUseGlobal=True", "NoSuchSwitch=True"]);
+		var settings = new DecompilerSettings();
+		choices.CopyTo(settings, [nameof(DecompilerSettings.AlwaysUseGlobal), "NoSuchSwitch"]);
+		Assert.True(settings.AlwaysUseGlobal);
+		Assert.True(settings.StringInterpolation);
+		choices.CopyTo(settings);
+		Assert.False(settings.StringInterpolation);
+
+		// Unchanged in the dialog: nothing is stored that only follows from the version.
+		Assert.Equal(choices.FormatSwitches(), choices.WithAll(settings).FormatSwitches());
+		settings.ForEachStatement = false;
+		Assert.Equal(["AlwaysUseGlobal=True", "ForEachStatement=False", "NoSuchSwitch=True"], choices.WithAll(settings).FormatSwitches());
+	}
+
+	[Fact]
 	public void ASwitchThatIsAsTheVersionHasIt_IsNotStored()
 	{
 		var changed = DecompilerChoices.Default.With(nameof(DecompilerSettings.AlwaysUseBraces), false);

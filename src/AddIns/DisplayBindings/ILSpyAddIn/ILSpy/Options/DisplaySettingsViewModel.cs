@@ -35,6 +35,10 @@ namespace ICSharpCode.ILSpy.Options
 		public void LoadDefaults()
 		{
 			Settings.LoadFromXml(new XElement("empty"));
+#if OPOPENDEVELOP
+			// The IDE's theme is ILSpy's too.
+			if (ILSpyAddIn.IlSpyMainMenus.Shown)
+#endif
 			SessionSettings.Theme = ThemeManager.Current.DefaultTheme;
 		}
 	}

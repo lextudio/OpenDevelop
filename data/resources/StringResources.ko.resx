@@ -12679,6 +12679,9 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="ICSharpCode.WpfDesign.AddIn.Options.SampleDataForNewLists" xml:space="preserve">
     <value>새 목록에 샘플 데이터 표시</value>
   </data>
+  <data name="ILSpy.Toolbar.Options" xml:space="preserve">
+    <value>옵션...</value>
+  </data>
   <data name="ILSpy.Analyze" xml:space="preserve">
     <value>분석</value>
   </data>

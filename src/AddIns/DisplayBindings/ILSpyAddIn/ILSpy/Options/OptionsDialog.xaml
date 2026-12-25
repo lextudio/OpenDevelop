@@ -8,7 +8,7 @@
         xmlns:toms="urn:TomsToolbox"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance options:OptionsDialogViewModel}"
-        Style="{StaticResource DialogWindow}"
+        Style="{DynamicResource DialogWindow}"
         WindowStartupLocation="CenterOwner"
         ResizeMode="CanResizeWithGrip"
         Title="{x:Static properties:Resources.Options}" Height="500" Width="600">

@@ -36,6 +36,12 @@ namespace ICSharpCode.ILSpy.Options
 		{
 			InitializeComponent();
 
+#if OPOPENDEVELOP
+			// The IDE has its own theme and window.
+			if (!ILSpyAddIn.IlSpyMainMenus.Shown)
+				themeRow.Visibility = styleWindowTitleBar.Visibility = Visibility.Collapsed;
+#endif
+
 			DataObject.AddPastingHandler(tabSizeTextBox, OnPaste);
 			DataObject.AddPastingHandler(indentSizeTextBox, OnPaste);
 		}

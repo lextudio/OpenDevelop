@@ -39,6 +39,36 @@ public sealed class OpenFromDialogTests(OpenDevelopAppFixture app)
         await ClosedAsync("OpenFromProcessDialog");
     }
 
+    [Fact]
+    public async Task OptionsOfILSpy_HoldForItsDocuments()
+    {
+        var assembly = Path.Combine(Path.GetDirectoryName(app.DebugTestProjectPath)!, "bin", "Debug", "net10.0", "DebugTestApp.dll");
+        Assert.True((await app.InvokeAsync("od.ilspy.open-assembly", assembly)).GetProperty("opened").GetBoolean());
+        Assert.Contains("namespace DebugTestApp;", await DecompileAsync());
+        // Not on the IDE's own page.
+        await ToggleAsync("Use file-scoped namespace declarations");
+        try
+        {
+            Assert.DoesNotContain("namespace DebugTestApp;", await DecompileAsync());
+        }
+        finally
+        {
+            await ToggleAsync("Use file-scoped namespace declarations");
+        }
+        Assert.Contains("namespace DebugTestApp;", await DecompileAsync());
+
+        async Task<string> DecompileAsync()
+            => (await app.InvokeAsync("od.ilspy.decompile-type", "DebugTestApp", "DebugTestApp.Program")).GetProperty("outputSnippet").GetString()!;
+
+        async Task ToggleAsync(string option)
+        {
+            await app.InvokeAsync("od.menu.start-path", "/SharpDevelop/Workbench/ToolBar/ILSpy", "ICSharpCode.ILSpyAddIn.Commands.IlSpyOptionsCommand");
+            await app.TapAsync(await FindAsync(e => Type(e) == "CheckBox" && Text(e) == option, "OptionsDialog"));
+            await app.TapAsync(await FindAsync(e => Type(e) == "Button" && Text(e) == "OK", "OptionsDialog"));
+            await ClosedAsync("OptionsDialog");
+        }
+    }
+
     async Task ClosedAsync(string dialog)
         => Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => !(await app.GetUITreeAsync()).ToString().Contains(dialog, StringComparison.Ordinal), TimeSpan.FromSeconds(30)));
 
@@ -46,13 +76,13 @@ public sealed class OpenFromDialogTests(OpenDevelopAppFixture app)
     static string Text(JsonElement element) => element.TryGetProperty("text", out var text) ? text.ToString() : "";
 
     /// <summary>The id of the first such element of the dialog, once there is one.</summary>
-    async Task<string> FindAsync(Func<JsonElement, bool> wanted)
+    async Task<string> FindAsync(Func<JsonElement, bool> wanted, string dialog = "OpenFromProcessDialog")
     {
         JsonElement[] elements = [];
         string? id = null;
         Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
         {
-            elements = [.. Below((await app.GetUITreeAsync()).GetProperty("elements")).Where(e => Type(e) == "OpenFromProcessDialog").Take(1).SelectMany(Below)];
+            elements = [.. Below((await app.GetUITreeAsync()).GetProperty("elements")).Where(e => Type(e) == dialog).Take(1).SelectMany(Below)];
             id = elements.Where(wanted).Select(e => e.GetProperty("id").GetString()).FirstOrDefault();
             return id != null;
         }, TimeSpan.FromSeconds(30)), string.Join("\n", elements.Select(e => $"{Type(e)} {Text(e)}")));

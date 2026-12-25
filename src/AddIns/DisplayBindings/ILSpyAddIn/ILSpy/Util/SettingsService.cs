@@ -48,9 +48,9 @@ namespace ICSharpCode.ILSpy.Util
 		public SessionSettings SessionSettings => GetSettings<SessionSettings>();
 
 #if OPOPENDEVELOP
-		// The IDE has its own options page for them; the standalone decompiler has ILSpy's.
+		// The IDE keeps them itself, for its own files too; the standalone decompiler has them in ILSpy's file.
 		public DecompilerSettings DecompilerSettings => ILSpyAddIn.IlSpyMainMenus.Shown ? GetSettings<DecompilerSettings>()
-			: OpenDevelop.AssemblyProjects.DecompilerOptions.ApplyTo(GetSettings<DecompilerSettings>().Clone());
+			: OpenDevelop.AssemblyProjects.DecompilerOptions.ApplyTo(new DecompilerSettings());
 #else
 		public DecompilerSettings DecompilerSettings => GetSettings<DecompilerSettings>();
 #endif
