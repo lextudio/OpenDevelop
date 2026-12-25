@@ -430,6 +430,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				app.MainWindow = mainWindow;
 				mainWindow.Show();
 			} else {
+				// As in SharpDevelopMain.RunWithSplash: with the default OnLastWindowClose a window that an
+				// add-in created and never showed (ILSpy's stand-in main window) keeps the process alive.
+				app.ShutdownMode = System.Windows.ShutdownMode.OnMainWindowClose;
 				app.Run(SD.Workbench.MainWindow);
 			}
 		}
