@@ -183,10 +183,6 @@
          CS0246. Left linked and building red pending a LibreWPF DataTemplateSelector fix. -->
     <!-- Themes/*.cs are Category-2 shared-shell candidates (see manifest note above); still linked
          as-is (Phase 3 work, not this pass). -->
-    <!-- ImageListResourceEntryNode decodes the legacy System.Windows.Forms.ImageListStreamer
-         .resx resource type - a WinForms-only corner case, unreferenced elsewhere, dropped rather
-         than adding a WinForms dependency for it (OpenDevelop is WPF-only). -->
-    <Compile Remove="..\ILSpyAddIn\ILSpy\TreeNodes\ResourceNodes\ImageListResourceEntryNode.cs" />
     <!-- Updates/** is Category-3-transitional (see manifest note above): still linked because
          AssemblyTreeModel.cs (Category 1) references AppUpdateService/UpdateService. -->
     <!-- ViewModels/PaneModel.cs, ToolPaneModel.cs, LegacyToolPaneModel.cs: now live in the

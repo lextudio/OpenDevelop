@@ -22,6 +22,11 @@ public sealed class DecompilerContentTests(OpenDevelopAppFixture app)
         {
             writer.AddResource("Greeting", "Hello from the string table");
             writer.AddResource("Count", 4711);
+            // An image list of 32 bit, as Visual Studio wrote it on Windows, and a damaged one.
+            var list = Convert.FromBase64String(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "ImageStream32.txt")));
+            const string streamer = "System.Windows.Forms.ImageListStreamer, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089";
+            writer.AddResourceData("Icons.ImageStream", streamer, list);
+            writer.AddResourceData("Damaged.ImageStream", streamer, list[..1000]);
         }
         var folder = Directory.CreateTempSubdirectory("od-content-").FullName;
         string? name = null;
@@ -32,15 +37,18 @@ public sealed class DecompilerContentTests(OpenDevelopAppFixture app)
             Assert.True(await OpenDevelopAppFixture.PollUntilAsync(() => SelectAsync("ReadOnlyNode", "Resources", expand: true), TimeSpan.FromSeconds(60)), "No Resources node");
 
             foreach (var (node, content) in new (string, string[])[] {
-                ("Strings.resources", ["ResourceStringTable", "Hello from the string table", "ResourceObjectTable", "4711"]),
+                ("Strings.resources", ["ResourceStringTable", "Hello from the string table", "ResourceObjectTable", "4711", "Damaged.ImageStream"]),
                 ("Dot.ico", ["1x1, 32 bit"]),
                 // Its Save button is an element of the text, so it shows only in ILSpy's own view.
                 ("Data.bin", ["Data.bin (Embedded"]),
+                // Last: once the code editor has shown a node, od.ilspy.status prefers its text.
+                ("Icons.ImageStream", ["Icons.ImageStream = System.Windows.Forms.ImageListStreamer, images: 3"]),
             })
             {
-                Assert.True(await OpenDevelopAppFixture.PollUntilAsync(() => SelectAsync("ReadOnlyNode", node, expand: false), TimeSpan.FromSeconds(10)), $"No node {node}");
+                Assert.True(await OpenDevelopAppFixture.PollUntilAsync(() => SelectAsync("ReadOnlyNode", node, expand: node is "Strings.resources" or "Icons.ImageStream"), TimeSpan.FromSeconds(10)), $"No node {node}");
                 var opened = await app.InvokeAsync("od.project-browser.open-selected");
-                Assert.Equal("DecompiledCodeViewContent", opened.GetProperty("activeView").GetString());
+                // Plain text is shown in the code editor, everything else in ILSpy's own view.
+                Assert.Equal(node == "Icons.ImageStream" ? "DecompiledSelectionViewContent" : "DecompiledCodeViewContent", opened.GetProperty("activeView").GetString());
                 var shown = "";
                 Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
                 {
@@ -48,6 +56,13 @@ public sealed class DecompilerContentTests(OpenDevelopAppFixture app)
                     return content.All(shown.Contains);
                 }, TimeSpan.FromSeconds(15)), $"{node}: {string.Join(", ", content.Where(c => !shown.Contains(c)))} is not shown");
             }
+
+            // The pictures of the list are nodes of their own.
+            Assert.True((await SelectAsync("ReadOnlyNode", "Image2.png", expand: false)), "No node Image2.png");
+            await app.InvokeAsync("od.project-browser.open-selected");
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (await ElementsInAsync("DecompilerTextView")).Any(e =>
+                e.GetProperty("type").GetString() == "Image" && e.TryGetProperty("bounds", out var bounds) && bounds.ValueKind == JsonValueKind.Object
+                && (bounds.GetProperty("width").GetDouble(), bounds.GetProperty("height").GetDouble()) == (16, 16)), TimeSpan.FromSeconds(15)), "No picture of 16 x 16");
         }
         finally
         {
@@ -111,18 +126,18 @@ public sealed class DecompilerContentTests(OpenDevelopAppFixture app)
         var rows = "";
         Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
         {
-            rows = string.Join("\n", (await ComparisonAsync()).Select(e => e.TryGetProperty("text", out var text) ? text.ToString() : "").Where(t => t.Length > 0));
+            rows = string.Join("\n", (await ElementsInAsync("CompareView")).Select(e => e.TryGetProperty("text", out var text) ? text.ToString() : "").Where(t => t.Length > 0));
             return rows.Contains(expected);
         }, TimeSpan.FromSeconds(30)), $"No {expected} in: {rows}");
         return rows;
     }
 
     async Task TapAsync(string type, int index)
-        => await app.TapAsync((await ComparisonAsync()).Where(e => e.GetProperty("type").GetString() == type).ElementAt(index).GetProperty("id").GetString()!);
+        => await app.TapAsync((await ElementsInAsync("CompareView")).Where(e => e.GetProperty("type").GetString() == type).ElementAt(index).GetProperty("id").GetString()!);
 
-    async Task<JsonElement[]> ComparisonAsync()
+    async Task<JsonElement[]> ElementsInAsync(string container)
     {
-        return [.. Below((await app.GetUITreeAsync()).GetProperty("elements")).Where(e => e.TryGetProperty("type", out var type) && type.GetString() == "CompareView").Take(1).SelectMany(Below)];
+        return [.. Below((await app.GetUITreeAsync()).GetProperty("elements")).Where(e => e.TryGetProperty("type", out var type) && type.GetString() == container).Take(1).SelectMany(Below)];
 
         static IEnumerable<JsonElement> Below(JsonElement element) => element.ValueKind switch
         {

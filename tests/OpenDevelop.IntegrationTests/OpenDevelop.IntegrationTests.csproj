@@ -415,6 +415,7 @@
   <ItemGroup>
     <None Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../OpenDevelop.Base.Tests/LspFeatureFixture.js" Link="LspFeatureFixture.js" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../OpenDevelop.Base.Tests/Resources/ImageStream32.txt" Link="ImageStream32.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <Import Project="AltCover.Mtp.targets" />

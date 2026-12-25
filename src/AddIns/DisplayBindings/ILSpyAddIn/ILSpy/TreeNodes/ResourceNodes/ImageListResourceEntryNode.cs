@@ -16,45 +16,48 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
-using System.Composition;
-using System.Drawing;
 using System.IO;
-using System.Windows.Forms;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 using ICSharpCode.Decompiler;
-using ICSharpCode.Decompiler.Metadata;
-using ICSharpCode.ILSpyX.Abstractions;
+using ICSharpCode.Decompiler.Util;
+
+using OpenDevelop.AssemblyProjects;
 
 namespace ICSharpCode.ILSpy.TreeNodes
 {
-	[Export(typeof(IResourceNodeFactory))]
-	[Shared]
-	sealed class ImageListResourceEntryNodeFactory : IResourceNodeFactory
+	// ILSpy made this node from a deserialized ImageListStreamer, and has not reached it since its reader of .resources files no longer
+	// deserializes (2018). Here ImageListPictures reads the record itself, without Windows Forms.
+	static class ImageListResourceEntryNodeFactory
 	{
-		public ITreeNode CreateNode(Resource resource)
+		public static ILSpyTreeNode CreateNode(string key, object data)
 		{
-			return null;
-		}
-
-		public ILSpyTreeNode CreateNode(string key, object data)
-		{
-			if (data is ImageListStreamer)
-				return new ImageListResourceEntryNode(key, (ImageListStreamer)data);
-			return null;
+			if (data is not ResourceSerializedObject so)
+				return null;
+			byte[] record;
+			try
+			{
+				record = so.GetBytes();
+			}
+			catch (System.Exception ex) when (ex is System.BadImageFormatException or IOException)
+			{
+				return null;
+			}
+			return ImageListPictures.Read(record) != null ? new ImageListResourceEntryNode(key, record) : null;
 		}
 	}
 
 	sealed class ImageListResourceEntryNode : ILSpyTreeNode
 	{
 		private readonly string key;
-		private readonly ImageList data;
+		private readonly byte[] record;
 
-		public ImageListResourceEntryNode(string key, ImageListStreamer data)
+		public ImageListResourceEntryNode(string key, byte[] record)
 		{
 			this.LazyLoading = true;
 			this.key = key;
-			this.data = new ImageList();
-			this.data.ImageStream = data;
+			this.record = record;
 		}
 
 		public override object Text {
@@ -65,21 +68,21 @@ namespace ICSharpCode.ILSpy.TreeNodes
 
 		protected override void LoadChildren()
 		{
-			int i = 0;
-			foreach (Image image in this.data.Images)
+			var list = ImageListPictures.Read(record);
+			for (int i = 0; i < list.Pixels.Count; i++)
 			{
+				var encoder = new PngBitmapEncoder();
+				encoder.Frames.Add(BitmapFrame.Create(BitmapSource.Create(list.Width, list.Height, 96, 96, PixelFormats.Bgra32, null, list.Pixels[i], list.Width * 4)));
 				using var s = new MemoryStream();
-				image.Save(s, System.Drawing.Imaging.ImageFormat.Bmp);
-				var node = ResourceEntryNode.Create("Image" + i.ToString(), s.ToArray());
-				if (node != null)
-					Children.Add(node);
-				++i;
+				encoder.Save(s);
+				Children.Add(ResourceEntryNode.Create("Image" + i.ToString() + ".png", s.ToArray()));
 			}
 		}
 
 		public override void Decompile(Language language, ITextOutput output, DecompilationOptions options)
 		{
 			EnsureLazyChildren();
+			language.WriteCommentLine(output, $"{key} = System.Windows.Forms.ImageListStreamer, images: {Children.Count}");
 		}
 	}
 }

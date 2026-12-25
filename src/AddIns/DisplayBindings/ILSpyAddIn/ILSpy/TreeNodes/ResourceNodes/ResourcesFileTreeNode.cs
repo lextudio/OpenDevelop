@@ -112,6 +112,13 @@ namespace ICSharpCode.ILSpy.TreeNodes
 				return;
 			}
 
+			var node = ImageListResourceEntryNodeFactory.CreateNode(entry.Key, entry.Value);
+			if (node != null)
+			{
+				Children.Add(node);
+				return;
+			}
+
 			if (entry.Value == null)
 			{
 				otherEntries.Add(new SerializedObjectRepresentation(entry.Key, "null", ""));
