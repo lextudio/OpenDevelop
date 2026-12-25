@@ -77,6 +77,8 @@ public abstract class WpfCellTestsBase(OpenDevelopAppFixture fixture) : IAsyncLi
             Assert.Equal([entry], await MenuAsync("Background"));
             Assert.Empty(await MenuAsync("Content"));    // a binding
             Assert.Empty(await MenuAsync("Foreground")); // not set
+            // A right click on the name of the row finds the property, as one on its value does.
+            Assert.Equal("Background", (await app.InvokeAsync("od.property-pad.menu-at-name", "Background")).GetProperty("property").GetString());
 
             await app.InvokeAsync("od.test.queue-dialog-answer", "input", "[\"Accent\"]");
             Assert.True((await app.InvokeAsync("od.property-pad.row-menu", "Background", entry)).GetProperty("success").GetBoolean());

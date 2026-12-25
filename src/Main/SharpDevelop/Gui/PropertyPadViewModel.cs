@@ -155,19 +155,25 @@ internal sealed class PropertyPadViewModel : ToolPaneModel, IPropertyPadHost, ID
     /// <summary>The menu of a row, on its name: a text box in the row has the usual menu of its own.</summary>
     void OnGridContextMenuOpening(object sender, ContextMenuEventArgs e)
     {
-        for (var hit = e.OriginalSource as DependencyObject; hit != null; hit = hit is Visual ? VisualTreeHelper.GetParent(hit) : LogicalTreeHelper.GetParent(hit)) {
-            if (hit is TextBoxBase)
-                return;
-            if (((hit as FrameworkElement)?.DataContext ?? hit) is not Xceed.Wpf.Toolkit.PropertyGrid.PropertyItem item)
-                continue;
-            if (CreateRowMenu(item.PropertyDescriptor?.Name) is not { } menu)
-                return;
-            menu.PlacementTarget = propertyGrid;
-            menu.Placement = PlacementMode.MousePoint;
-            menu.IsOpen = true;
-            e.Handled = true;
+        if (CreateRowMenu(PropertyAt(e.OriginalSource as DependencyObject)) is not { } menu)
             return;
+        menu.PlacementTarget = propertyGrid;
+        menu.Placement = PlacementMode.MousePoint;
+        menu.IsOpen = true;
+        e.Handled = true;
+    }
+
+    /// <summary>The property of the row that contains an element; null in a text box, which has the usual menu of its own.</summary>
+    internal static string PropertyAt(DependencyObject hit)
+    {
+        for (; hit != null; hit = hit is Visual ? VisualTreeHelper.GetParent(hit) : LogicalTreeHelper.GetParent(hit)) {
+            if (hit is TextBoxBase)
+                return null;
+            // The data context of the row itself, which is what its name inherits, is not the row.
+            if ((hit as Xceed.Wpf.Toolkit.PropertyGrid.PropertyItem ?? (hit as FrameworkElement)?.DataContext as Xceed.Wpf.Toolkit.PropertyGrid.PropertyItem) is { } item)
+                return item.PropertyDescriptor?.Name;
         }
+        return null;
     }
 
     /// <summary>The commands that the shown object has for one property, or null when it has none.</summary>
