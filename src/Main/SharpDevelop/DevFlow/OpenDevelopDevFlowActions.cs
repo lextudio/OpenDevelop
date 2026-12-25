@@ -1195,7 +1195,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			return JsonSerializer.Serialize(new { success = true, typeName = window.ViewContents[index].GetType().FullName, viewCount = window.ViewContents.Count });
 		}
 
-		[DevFlowAction("od.editor.split-status", Description = "Spike: report the side-by-side source/designer split for the active document - whether it is active, which view is focused, and the screen rectangles of the designer pane, the splitter and the source pane.")]
+		[DevFlowAction("od.editor.split-status", Description = "Spike: report the side-by-side source/designer split for the active document - whether it is active, which view is focused, the screen rectangles of the designer pane, the splitter and the source pane, and the colors of the bar and of what is in it.")]
 		public static string SplitStatus()
 		{
 			var window = SD.Workbench.ViewContentCollection
@@ -1220,8 +1220,24 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				};
 			}
 
+			static IEnumerable<string?> Colors(System.Windows.DependencyObject? element)
+			{
+				if (element == null)
+					yield break;
+				yield return (element switch {
+					System.Windows.Controls.Panel panel => panel.Background,
+					System.Windows.Controls.Border border => border.BorderThickness == default ? border.Background : border.BorderBrush,
+					System.Windows.Controls.TextBlock text => text.Foreground,
+					_ => null
+				})?.ToString();
+				for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(element); i++)
+					foreach (var color in Colors(System.Windows.Media.VisualTreeHelper.GetChild(element, i)))
+						yield return color;
+			}
+
 			return JsonSerializer.Serialize(new {
 				success = true,
+				barColors = Colors(window.SplitViewBar).Where(color => color != null),
 				splitActive = window.SplitViewActive,
 				floating = window.SplitViewFloating,
 				horizontal = window.SplitViewHorizontal,

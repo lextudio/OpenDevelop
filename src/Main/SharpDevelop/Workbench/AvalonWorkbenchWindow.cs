@@ -577,7 +577,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		/// </summary>
 		FrameworkElement BuildSplitBar()
 		{
-			var bar = new Grid { Background = ThemeBrush("ToolWindowBackground", Brushes.Transparent) };
+			// Resource references throughout the bar: it stays when the theme changes.
+			var bar = new Grid();
+			bar.SetResourceReference(Panel.BackgroundProperty, "ToolWindowBackground");
 			if (splitHorizontal) {
 				bar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 				bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -625,12 +627,13 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				VerticalAlignment = splitHorizontal ? VerticalAlignment.Center : VerticalAlignment.Bottom,
 				Margin = splitHorizontal ? new Thickness(2, 1, 3, 1) : new Thickness(1, 2, 1, 3)
 			};
-			commands.Children.Add(new Border {
-				Background = ThemeBrush("Border", Brushes.Gray),
+			var separator = new Border {
 				Width = splitHorizontal ? 1 : double.NaN,
 				Height = splitHorizontal ? double.NaN : 1,
 				Margin = splitHorizontal ? new Thickness(2, 2, 3, 2) : new Thickness(2, 2, 2, 3)
-			});
+			};
+			separator.SetResourceReference(Border.BackgroundProperty, "Border");
+			commands.Children.Add(separator);
 			commands.Children.Add(CreateSplitButton(
 				splitHorizontal ? "Switch to a side-by-side (vertical) split" : "Switch to a stacked (horizontal) split",
 				splitHorizontal ? "SplitScreenVertically" : "SplitScreenHorizontally", ToggleSplitOrientation));
@@ -684,9 +687,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				ToolTip = text,
 				Padding = splitHorizontal ? new Thickness(7, 0, 9, 0) : new Thickness(0, 6, 0, 6),
 				Cursor = Cursors.Hand,
-				BorderBrush = ThemeBrush("Border", Brushes.Gray),
 				BorderThickness = splitHorizontal ? new Thickness(0, 0, 1, 0) : new Thickness(0, 0, 0, 1)
 			};
+			tab.SetResourceReference(Border.BorderBrushProperty, "Border");
 			tab.MouseLeftButtonDown += delegate { ActivateSplitPane(index, fromTab: true); };
 			splitLabelHosts.Add((tab, label, index, facesFirstPane));
 			return tab;
@@ -715,13 +718,13 @@ namespace ICSharpCode.SharpDevelop.Workbench
 
 		void RefreshSplitLabels()
 		{
-			Brush activeBackground = ThemeBrush("WindowBackground", Brushes.White);
-			Brush activeForeground = ThemeBrush("Foreground", Brushes.Black);
-			Brush inactiveForeground = ThemeBrush("MutedForeground", Brushes.Gray);
 			foreach (var (tab, label, index, facesFirstPane) in splitLabelHosts) {
 				bool active = index == splitActiveIndex;
-				tab.Background = active ? activeBackground : Brushes.Transparent;
-				label.Foreground = active ? activeForeground : inactiveForeground;
+				if (active)
+					tab.SetResourceReference(Border.BackgroundProperty, "WindowBackground");
+				else
+					tab.Background = Brushes.Transparent;
+				label.SetResourceReference(TextBlock.ForegroundProperty, active ? "Foreground" : "MutedForeground");
 				// The open edge always faces the corresponding pane: top/bottom when stacked,
 				// left/right when side-by-side. This must follow the views when they are swapped.
 				tab.BorderThickness = SplitTabBorder(facesFirstPane);
@@ -757,18 +760,11 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			style.Setters.Add(new Setter(Control.BackgroundProperty, Brushes.Transparent));
 			style.Setters.Add(new Setter(Control.BorderThicknessProperty, new Thickness(0)));
 			var hover = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
-			hover.Setters.Add(new Setter(Control.BackgroundProperty, ThemeBrush("Border", Brushes.LightGray)));
+			hover.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension("Border")));
 			style.Triggers.Add(hover);
 			button.Style = style;
 			button.Click += delegate { action(); };
 			return button;
-		}
-
-		static Brush ThemeBrush(string key, Brush fallback)
-		{
-			if (Application.Current != null && Application.Current.TryFindResource(key) is Brush brush)
-				return brush;
-			return fallback;
 		}
 
 		internal void ToggleSplitOrientation()

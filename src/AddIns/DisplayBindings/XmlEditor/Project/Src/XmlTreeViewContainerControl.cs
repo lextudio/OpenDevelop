@@ -629,7 +629,8 @@ namespace ICSharpCode.XmlEditor
 			xmlElementTreeView.SelectedItemChanged += (s, e) => XmlElementTreeViewAfterSelect();
 			xmlElementTreeView.TreeViewKeyPressed += XmlElementTreeViewKeyPressed;
 
-			attributesGrid = new XceedPropertyGrid { IsCategorized = true };
+			// The title would be the class name of XmlAttributeTypeDescriptor.
+			attributesGrid = new XceedPropertyGrid { IsCategorized = true, ShowTitle = false };
 			attributesGrid.PropertyValueChanged += AttributesGridPropertyValueChanged;
 			attributesGrid.SelectedPropertyItemChanged += (s, e) => OnCommandStateChanged();
 

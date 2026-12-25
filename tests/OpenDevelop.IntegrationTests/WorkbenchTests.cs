@@ -2274,6 +2274,48 @@ public sealed class WorkbenchTests
         }
     }
 
+    // An XML file shows its text and its tree side by side. The bar between them stays when the theme changes.
+    [Fact]
+    public async Task XmlEditor_SplitView_FollowsTheThemeAndNamesNoClass()
+    {
+        await OpenSolutionAndFile();
+        string theme = (await _app.InvokeAsync("od.workbench.get-theme")).GetProperty("theme").GetString()!;
+        try
+        {
+            await _app.InvokeAsync("od.workbench.set-theme", "Light");
+            Assert.True((await _app.InvokeAsync("od.open-file", _app.XmlFixtureFilePath)).GetProperty("opened").GetBoolean());
+            string[] light = [];
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (light = await BarColorsAsync()).Length > 3, TimeSpan.FromSeconds(30)), string.Join(", ", light));
+
+            await _app.InvokeAsync("od.workbench.set-theme", "Dark");
+            string[] dark = [];
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (dark = await BarColorsAsync()).Zip(light).All(pair => pair.First != pair.Second || pair.First == "#00FFFFFF"), TimeSpan.FromSeconds(10)),
+                "Light: " + string.Join(", ", light) + "; dark: " + string.Join(", ", dark));
+            // Turning the split twice builds the bar anew.
+            await _app.InvokeAsync("od.editor.split-command", "orient");
+            await _app.InvokeAsync("od.editor.split-command", "orient");
+            string[] rebuilt = [];
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (rebuilt = await BarColorsAsync()).SequenceEqual(dark), TimeSpan.FromSeconds(10)),
+                "After the change: " + string.Join(", ", dark) + "; built anew: " + string.Join(", ", rebuilt));
+
+            JsonElement selected = default;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (selected = await _app.InvokeAsync("od.xml-tree.select", "/configuration")).GetProperty("success").GetBoolean(), TimeSpan.FromSeconds(30)), selected.ToString());
+            await Task.Delay(500, TestContext.Current.CancellationToken);
+            Assert.DoesNotContain("XmlAttributeTypeDescriptor", (await _app.GetUITreeAsync()).GetRawText());
+        }
+        finally
+        {
+            await _app.InvokeAsync("od.close-all-document-views");
+            await _app.InvokeAsync("od.workbench.set-theme", theme);
+        }
+
+        async Task<string[]> BarColorsAsync()
+        {
+            var status = await _app.InvokeAsync("od.editor.split-status");
+            return status.GetProperty("success").GetBoolean() ? [.. status.GetProperty("barColors").EnumerateArray().Select(c => c.GetString()!)] : [];
+        }
+    }
+
     // The text editor (AvalonEdit) extension's Edit > Folding and Edit > Format items come from its generated manifest:
     // classes, routed AvalonEditCommands and the Shell.TextEditorActive constraint that enables them in a text editor.
     [Fact]
