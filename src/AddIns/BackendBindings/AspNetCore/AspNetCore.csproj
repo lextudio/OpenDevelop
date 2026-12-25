@@ -57,8 +57,9 @@
   <!-- Copies the whole RID payload atomically (a failed copy leaves no half-populated folder), then writes the
        manifest RazorLanguageServerPayload.TryLoad validates. Release and SHA-256 come from the restored package, so
        the pin, the payload and the manifest cannot drift apart. Arguments are the static, IDE-independent ones;
-       the IDE appends the project-autoload and log-directory options itself. -->
-  <Target Name="DeployRazorLanguageServer" AfterTargets="Build" Condition="'$(RazorServerEnabled)' == 'true'">
+       the IDE appends the project-autoload and log-directory options itself. A payload whose manifest is there already is
+       left alone: builds at the same time would take the folder away from one another, or from a running IDE. -->
+  <Target Name="CheckRazorLanguageServer" AfterTargets="Build" Condition="'$(RazorServerEnabled)' == 'true'">
     <PropertyGroup>
       <!-- Forward slashes and GetFullPath, like the other deploy targets (WinUIXamlDesigner.UnoHost.csproj): Exec hands
            these paths to sh on macOS/Linux, which does not treat a backslash as a separator. The folder name is the
@@ -67,7 +68,7 @@
       <RazorServerPackageDir>$([System.IO.Path]::GetFullPath('$(NuGetPackageRoot)/$(RazorServerPackageId.ToLowerInvariant())/$(RoslynLanguageServerVersion.ToLowerInvariant())'))</RazorServerPackageDir>
       <RazorServerPayloadDir>$([System.IO.Path]::GetFullPath('$(RazorServerPackageDir)/tools/net10.0/$(RazorServerRid)'))</RazorServerPayloadDir>
       <RazorServerNupkg>$([System.IO.Path]::GetFullPath('$(RazorServerPackageDir)/$(RazorServerPackageId.ToLowerInvariant()).$(RoslynLanguageServerVersion.ToLowerInvariant()).nupkg'))</RazorServerNupkg>
-      <RazorServerStageDir>$(RazorServerDeployDir).staging</RazorServerStageDir>
+      <RazorServerStageDir>$(RazorServerDeployDir).staging-$([System.Guid]::NewGuid().ToString("N"))</RazorServerStageDir>
     </PropertyGroup>
     <Error Condition="!Exists('$(RazorServerPayloadDir)/roslyn-language-server.dll')"
            Text="The restored package folder '$(RazorServerPackageDir)' has no tools/net10.0/$(RazorServerRid)/roslyn-language-server.dll. Check that RoslynLanguageServerVersion ($(RoslynLanguageServerVersion)) is the published version in NuGet's normalized form (lower-case, no leading zeros)." />
@@ -75,13 +76,20 @@
     <GetFileHash Files="$(RazorServerNupkg)" Algorithm="SHA256" HashEncoding="hex">
       <Output TaskParameter="Items" ItemName="RazorServerNupkgHash" />
     </GetFileHash>
+    <PropertyGroup>
+      <RazorServerManifest>{ "schemaVersion": 1, "release": "$(RoslynLanguageServerVersion)", "artifactSha256": "%(RazorServerNupkgHash.FileHash)", "rids": { "$(RazorServerRid)": { "entryPoint": "server/$(RazorServerRid)/roslyn-language-server.dll", "extension": "extensions/$(RazorServerRid)/Microsoft.VisualStudioCode.RazorExtension.dll", "designTimeTargets": "server/$(RazorServerRid)/Targets/Microsoft.CSharpExtension.DesignTime.targets", "arguments": [ "--stdio", "--telemetryLevel", "off" ] } } }</RazorServerManifest>
+      <RazorServerManifestFile>$(RazorServerDeployDir)/razor-language-server.manifest.json</RazorServerManifestFile>
+      <RazorServerDeployed Condition="Exists('$(RazorServerManifestFile)') And '$([System.IO.File]::ReadAllText($(RazorServerManifestFile)).Trim())' == '$(RazorServerManifest)'">true</RazorServerDeployed>
+    </PropertyGroup>
+  </Target>
+
+  <Target Name="DeployRazorLanguageServer" AfterTargets="CheckRazorLanguageServer" Condition="'$(RazorServerEnabled)' == 'true' And '$(RazorServerDeployed)' != 'true'">
     <ItemGroup>
       <RazorServerFile Include="$(RazorServerPayloadDir)/**/*" />
       <!-- Each notice file is optional on its own: a package without one of them still deploys. -->
       <RazorServerNotice Include="$(RazorServerPackageDir)/ThirdPartyNotices.rtf" Condition="Exists('$(RazorServerPackageDir)/ThirdPartyNotices.rtf')" />
       <RazorServerNotice Include="$(RazorServerPackageDir)/README.md" Condition="Exists('$(RazorServerPackageDir)/README.md')" />
     </ItemGroup>
-    <RemoveDir Directories="$(RazorServerStageDir)" />
     <Copy SourceFiles="@(RazorServerFile)" DestinationFiles="@(RazorServerFile->'$(RazorServerStageDir)/server/$(RazorServerRid)/%(RecursiveDir)%(Filename)%(Extension)')" />
     <Copy SourceFiles="@(RazorServerNotice)" DestinationFolder="$(RazorServerStageDir)/licenses" Condition="'@(RazorServerNotice)' != ''" />
     <!-- The Razor extension must NOT load from the host directory: its load context would get a second Microsoft.CodeAnalysis
@@ -93,9 +101,6 @@
     <Error Condition="!Exists('$(RazorServerPayloadDir)/Microsoft.VisualStudioCode.RazorExtension.dll') Or !Exists('$(RazorServerPayloadDir)/Targets/Microsoft.CSharpExtension.DesignTime.targets')"
            Text="The restored package has no Microsoft.VisualStudioCode.RazorExtension.dll or Targets/Microsoft.CSharpExtension.DesignTime.targets under '$(RazorServerPayloadDir)'." />
     <Copy SourceFiles="@(RazorExtensionFile)" DestinationFolder="$(RazorServerStageDir)/extensions/$(RazorServerRid)" />
-    <PropertyGroup>
-      <RazorServerManifest>{ "schemaVersion": 1, "release": "$(RoslynLanguageServerVersion)", "artifactSha256": "%(RazorServerNupkgHash.FileHash)", "rids": { "$(RazorServerRid)": { "entryPoint": "server/$(RazorServerRid)/roslyn-language-server.dll", "extension": "extensions/$(RazorServerRid)/Microsoft.VisualStudioCode.RazorExtension.dll", "designTimeTargets": "server/$(RazorServerRid)/Targets/Microsoft.CSharpExtension.DesignTime.targets", "arguments": [ "--stdio", "--telemetryLevel", "off" ] } } }</RazorServerManifest>
-    </PropertyGroup>
     <WriteLinesToFile File="$(RazorServerStageDir)/razor-language-server.manifest.json" Lines="$(RazorServerManifest)" Overwrite="true" WriteOnlyWhenDifferent="false" />
     <RemoveDir Directories="$(RazorServerDeployDir)" />
     <Exec Command="mv &quot;$(RazorServerStageDir)&quot; &quot;$(RazorServerDeployDir)&quot;" Condition="'$(OS)' != 'Windows_NT'" />
