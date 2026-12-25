@@ -2,7 +2,7 @@ using System.IO;
 using System.Runtime.Loader;
 using Nerdbank.Streams;
 
-namespace OpenDevelop.Launchers.Android.Ide;
+namespace OpenDevelop.Launchers.Ide;
 
 /// <summary>Runs the XAML language server in this process. It uses the IDE's Roslyn, so only its own assemblies are packed.</summary>
 static class XamlServer
@@ -16,7 +16,7 @@ static class XamlServer
 			return null;
 		var (near, far) = FullDuplexStream.CreatePair();
 		Task.Run(() => RunAsync(Path.GetDirectoryName(commandLine[1])!, far, [.. commandLine.Skip(2)])).ContinueWith(ended => {
-			Starter.Log("XAML service ended" + (ended.Exception == null ? "" : ": " + ended.Exception));
+			IdeStart.Log("XAML service ended" + (ended.Exception == null ? "" : ": " + ended.Exception));
 			near.Dispose();
 		}, TaskScheduler.Default);
 		return near;

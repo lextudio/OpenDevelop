@@ -19,7 +19,7 @@
     <AndroidLinkMode>None</AndroidLinkMode>
     <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
-    <DefaultItemExcludes>$(DefaultItemExcludes);Ide/**;DesignHost/**;Native/**;Sdk/**;Tests/**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Ide/**;DesignHost/**;Native/**;Tests/**</DefaultItemExcludes>
     <!-- Native/dotnet.c, compiled by build.sh. -->
     <DotNetProgram Condition="'$(DotNetProgram)' == ''">$(MSBuildThisFileDirectory)obj/native/arm64-v8a/libdotnet.so</DotNetProgram>
   </PropertyGroup>

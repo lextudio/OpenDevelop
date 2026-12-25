@@ -57,11 +57,11 @@ cp -R Ide/bin/Release/net11.0/runtimes "$files/ide/AddIns/Misc/Terminal/"
 if $with_sdk; then
 	echo "The packed .NET SDK"
 	build "$launchers/Shared/InProcessCsc/InProcessCsc.csproj"
-	"$dotnet" restore Sdk/WpfPackages.csproj -v:q -nologo
+	"$dotnet" restore "$launchers/Shared/Sdk/WpfPackages.csproj" -v:q -nologo
 	version=$("$dotnet" --version)
 	sdks=$("$dotnet" --list-sdks | sed -n "s/^$version \[\(.*\)\]\$/\1/p")
 	openavalon=$(sed -n 's/.*"OpenAvalon.Sdk": "\([^"]*\)".*/\1/p' "$repository/global.json")
-	pwsh -NoProfile -NonInteractive pack-sdk.ps1 "$files/dotnet" "$(dirname "$sdks")" "$version" "$launchers/Shared/InProcessCsc/bin/Release/net11.0/InProcessCsc.dll" Sdk/obj/project.assets.json "$openavalon"
+	pwsh -NoProfile -NonInteractive "$launchers/Shared/Sdk/pack-sdk.ps1" "$files/dotnet" "$(dirname "$sdks")" "$version" "$launchers/Shared/InProcessCsc/bin/Release/net11.0/InProcessCsc.dll" "$launchers/Shared/Sdk/obj/project.assets.json" "$openavalon"
 
 	echo "The WPF design host"
 	design=$ide_source/AddIns/DisplayBindings/WpfDesign/Host

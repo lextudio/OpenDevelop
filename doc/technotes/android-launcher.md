@@ -23,26 +23,26 @@ reachable after `adb forward tcp:9299 tcp:9299`. The log is in `adb logcat` unde
 | the package | WPF (OpenAvalon), precompiled by `Precompile.targets`; the activity, the two services; `libdotnet.so` |
 | `files/OpenDevelop.Android.Ide.dll` | the launcher's half that uses the IDE's types (`Ide/`). The package cannot: it does not have the IDE's assemblies |
 | `files/ide` | the IDE: assemblies, `data`, `AddIns`, collected by `../Shared/stage-ide.ps1`. Add-ins are loaded by path, so they are files |
-| `files/dotnet` | the managed part of the .NET SDK and the packages of a WPF project, collected by `pack-sdk.ps1` |
+| `files/dotnet` | the managed part of the .NET SDK and the packages of a WPF project, collected by `../Shared/Sdk/pack-sdk.ps1` |
 | `files/config`, `files/home` | the settings and the home folder |
 
 ## What differs from a desktop
 
 Android lets an application start only programs that were installed with its package, and that program cannot be .NET.
 
-- **Start.** `IdeLauncher` is what OpenAvalon's entry point creates as the application. `Ide/Starter.cs` prepares the process and uses
-  `HostedStartup`, in two steps, so that Android gets answers to its events in between.
+- **Start.** `IdeLauncher` is what OpenAvalon's entry point creates as the application. `Ide/Starter.cs` prepares the process, and
+  `../Shared/Ide/IdeStart.cs` uses `HostedStartup`, in two steps, so that Android gets answers to its events in between.
 - **`dotnet`.** The IDE starts `files/dotnet/dotnet`, a link to `libdotnet.so` (`Native/dotnet.c`). It passes its folder, arguments and
   environment through a socket to a process of the application and copies back the output (`../Shared/Ide/WorkerProtocol.cs`). The process of
   `BuildService` runs MSBuild for `build`, `restore`, `clean` and `msbuild`; the process of `DesignerService` runs one WPF design host.
   Killing `dotnet` cancels the work.
 - **C# service.** It runs in the IDE's process (`../Shared/Ide/HostStarter.cs`).
-- **XAML language service.** It runs in the IDE's process as well (`Ide/XamlServer.cs`, `XamlLanguageServers.StartInProcess`), with the IDE's
-  Roslyn. It reads a project through the `dotnet` above, so it waits while a build runs. Members made by source generators are missing: they
+- **XAML language service.** It runs in the IDE's process as well (`../Shared/Ide/XamlServer.cs`, `XamlLanguageServers.StartInProcess`), with the
+  IDE's Roslyn. It reads a project through the `dotnet` above, so it waits while a build runs. Members made by source generators are missing: they
   need a program of their own.
-- **Compilers.** The packed SDK runs them in its own process (`../Shared/InProcessCsc`, `Sdk/Android.props`).
+- **Compilers.** The packed SDK runs them in its own process (`../Shared/InProcessCsc`, `../Shared/Sdk/InProcess.props`).
 - **Terminal.** `/system/bin/sh` in a pseudo-terminal of LibGhostty.Net (`Ide/TerminalStarter.cs`).
-- **Links** open in the browser (`Ide/IntentOpener.cs`). Other applications cannot read the IDE's files, so opening a file or folder
+- **Links** open in the browser (`../Shared/Ide/LinkOpener.cs`). Other applications cannot read the IDE's files, so opening a file or folder
   outside the IDE ends in a message.
 - **File dialogs** are the IDE's own (`../Shared/FileDialogs.cs`) over `files/home`, because Android gives no path to a folder that the user picks
   and hands over a solution without its projects. A button opens Android's picker for a single document of another application.
