@@ -17,7 +17,8 @@ param(
 # megabytes that the IDE does not show.
 $unwantedFiles = [regex]'\.(pdb|exe|dylib|so|xml\.gz)$|^CliclickSharp|^(Microsoft|System)\..*\.resources\.dll$'
 $unwantedFolders = 'runtimes', 'ref', 'wwwroot.br', 'CliclickSharp'
-$unwantedInAddIns = 'Host', 'MicrosoftHost', 'fsautocomplete', 'net10.0', 'net10.0-windows'
+# Roslynator is loaded from the application's folder only; builds copy it into every add-in that refers to the C# service.
+$unwantedInAddIns = 'Host', 'MicrosoftHost', 'fsautocomplete', 'net10.0', 'net10.0-windows', 'Roslynator'
 
 <# Copies a folder. $skip gets the path of each folder below it, with slashes, and its name. #>
 function Copy-Wanted([string]$source, [string]$target, [scriptblock]$skip, [string]$below = '') {

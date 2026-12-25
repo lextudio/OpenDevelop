@@ -15,9 +15,14 @@ $leftOut = @(
     'AddIns/BackendBindings/CSharpBinding/Interactive'
     # Their designers' hosts do not run in a page: forms open as text.
     'AddIns/BackendBindings/BlueprintBinding', 'AddIns/DisplayBindings/FormsDesigner'
+    # For builds of add-ins, and for add-ins in a process of their own.
+    'ExtensibilityBuild', 'ExtensibilityHost', 'SdkResolvers'
     # The page has its own.
-    'data/fonts'
+    'data/fonts', 'AddIns/Analysis/UnitTesting/LibreWPF'
 )
+# The debug adapter, a program that Debugger.AddIn.dll starts on a desktop. The page debugs in the build worker, but the add-in looks
+# for the adapter's file first, and the page knows by its name what is started.
+$debugAdapter = 'SharpDbg.*', 'ICorDebugSharp*', 'Microsoft.Diagnostics.Runtime*', 'Gee.External.Capstone*', 'Azure.*', 'Microsoft.Identity*', 'System.ClientModel*'
 # Its other half, native code, is linked into the page's runtime, and only the page's own copy finds it.
 $inThePage = @('AddIns/Misc/Terminal/LibGhostty.Net.dll')
 
@@ -39,6 +44,10 @@ foreach ($file in [IO.Directory]::GetFiles((Get-Existing "$PSScriptRoot/Page/out
 
 $ide = "$repository/artifacts/browser/ide"
 & "$PSScriptRoot/../Shared/stage-ide.ps1" $source $ide -Configuration $Configuration -Without $leftOut
+foreach ($file in [IO.Directory]::GetFiles("$ide/AddIns/Debugger")) {
+    $name = [IO.Path]::GetFileName($file)
+    if ($name -cne 'SharpDbg.Cli.dll' -and (Test-Pattern $name $debugAdapter)) { [IO.File]::Delete($file) }
+}
 & "$PSScriptRoot/hide-entries.ps1" $ide
 
 # The design host has the page's runtime for itself, in a worker, and there it finds only what is in its folder.
