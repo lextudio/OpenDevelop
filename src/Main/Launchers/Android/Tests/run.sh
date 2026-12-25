@@ -27,7 +27,7 @@ program() {
 
 cc -Wall -Wextra -Werror -o "$work/dotnet" ../Native/dotnet.c
 "$dotnet" build ServeBuilds.cs -v:q -o "$work/server" >"$work/server.txt"
-export OD_BUILD_SOCKET="${files%/*}/t/build" DOTNET_ROOT="$files/dotnet" NUGET_PACKAGES="$files/dotnet/packages" HOME="$work"
+export OD_BUILD_SOCKET="${files%/*}/t/build" DOTNET_ROOT="$files/dotnet" NUGET_PACKAGES="$work/packages" NUGET_FALLBACK_PACKAGES="$files/dotnet/packages" HOME="$work"
 # .NET itself is this computer's, only the SDK is the packed one.
 env -u DOTNET_ROOT "$dotnet" "$work/server/ServeBuilds.dll" "$files" >"$work/server.txt" 2>&1 &
 server=$!

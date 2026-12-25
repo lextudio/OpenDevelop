@@ -1,6 +1,6 @@
 <Project Sdk="OpenAvalon.Sdk">
-  <!-- The IDE on an Android tablet. The package holds WPF and this launcher; the IDE's own files are files on the device, because the IDE
-       loads its add-ins by path. See doc/technotes/android-launcher.md. -->
+  <!-- The IDE on an Android tablet. The package holds WPF, this launcher and an archive of the IDE's own files. They become files on the
+       device, because the IDE loads its add-ins by path. See doc/technotes/android-launcher.md. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFrameworks>net11.0-android</TargetFrameworks>
@@ -10,6 +10,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LibreWpfApplication>OpenDevelop.Launchers.Android.IdeLauncher</LibreWpfApplication>
     <ApplicationId>com.lextudio.opendevelop</ApplicationId>
+    <LibreWpfAndroidTheme>@style/StartTheme</LibreWpfAndroidTheme>
     <ApplicationTitle>OpenDevelop</ApplicationTitle>
     <ApplicationDisplayVersion>6.0</ApplicationDisplayVersion>
     <ApplicationVersion>1</ApplicationVersion>
@@ -22,6 +23,9 @@
     <DefaultItemExcludes>$(DefaultItemExcludes);Ide/**;DesignHost/**;Native/**;Tests/**</DefaultItemExcludes>
     <!-- Native/dotnet.c, compiled by build.sh. -->
     <DotNetProgram Condition="'$(DotNetProgram)' == ''">$(MSBuildThisFileDirectory)obj/native/arm64-v8a/libdotnet.so</DotNetProgram>
+    <!-- files.tgz and files.txt, made by build.sh. The archive is stored as it is. -->
+    <PackedFiles Condition="'$(PackedFiles)' == ''">$(MSBuildThisFileDirectory)../../../../artifacts/android/packed/</PackedFiles>
+    <AndroidStoreUncompressedFileExtensions>.tgz</AndroidStoreUncompressedFileExtensions>
   </PropertyGroup>
   <ItemGroup>
     <!-- For text that no other font has; the IDE registers its own fonts from data/fonts. -->
@@ -29,9 +33,16 @@
     <OpenAvalonFont Include="$(PkgLeXtudio_Fonts_MapleMonoCN)/fonts/MapleMonoCN/MapleMono-CN-Regular.ttf" />
     <!-- A program, not a library: Android installs only files with such a name. -->
     <AndroidNativeLibrary Include="$(DotNetProgram)" Abi="arm64-v8a" />
+    <!-- The terminal's. Its assembly is the Terminal add-in's. -->
+    <PackageReference Include="LibGhostty.Net" ExcludeAssets="all" GeneratePathProperty="true" />
+    <AndroidNativeLibrary Include="$(PkgLibGhostty_Net)/runtimes/android-arm64/native/*.so" Abi="arm64-v8a" />
+    <AndroidResource Include="StartTheme.xml" LogicalName="values/start_theme.xml" />
+    <!-- The start's picture and the icon, made by make-start-logo.ps1. -->
+    <AndroidResource Include="obj/start-logo/**/*.xml" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+    <AndroidAsset Include="$(PackedFiles)files.tgz;$(PackedFiles)files.txt" Link="Assets/%(Filename)%(Extension)" />
   </ItemGroup>
   <Target Name="CheckDotNetProgram" BeforeTargets="PrepareForBuild">
-    <Error Condition="!Exists('$(DotNetProgram)')" Text="$(DotNetProgram) is missing. Build the launcher with build.sh." />
+    <Error Condition="!Exists('$(DotNetProgram)') or !Exists('$(PackedFiles)files.tgz')" Text="$(DotNetProgram) or $(PackedFiles)files.tgz is missing. Build the launcher with build.sh." />
   </Target>
   <Import Project="Precompile.targets" />
 </Project>

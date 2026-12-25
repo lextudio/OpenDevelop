@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<style name="ProgramTheme" parent="@android:style/Theme.DeviceDefault.DayNight">
+		<item name="android:windowActionBar">false</item>
+		<item name="android:windowNoTitle">true</item>
+	</style>
+	<!-- From the tap on the icon to the first frame of StartScreen Android shows the icon on this colour, which is also under the IDE's window. -->
+	<style name="StartTheme" parent="ProgramTheme">
+		<item name="android:windowBackground">@color/start_background</item>
+	</style>
+	<color name="start_background">#FF1A1559</color>
+</resources>

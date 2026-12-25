@@ -1,5 +1,7 @@
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Text;
 using System.Windows;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Gui;
@@ -11,24 +13,25 @@ namespace OpenDevelop.Launchers.Android.Ide;
 /// <summary>Prepares the process for the IDE and starts it.</summary>
 public static class Starter
 {
-	/// <param name="files">The application's folder on the device.</param>
+	/// <param name="files">The folder of the unpacked files. The user's are beside it.</param>
 	/// <param name="launcher">The assembly of the package.</param>
 	/// <param name="openLink">Opens a web address in the browser.</param>
 	/// <param name="systemPicker">OpenAvalon's file dialogs: Android's picker, which gives a copy of a single document.</param>
 	public static Application Create(string files, Assembly launcher, Action<string> openLink, Func<PortableFileDialogRequest, PortableFileDialogResult?> systemPicker)
 	{
 		IdeStart.Log("starting");
-		string ide = Path.Combine(files, "ide"), home = Path.Combine(files, "home");
+		string data = Path.GetDirectoryName(files)!, ide = Path.Combine(files, "ide"), home = Path.Combine(data, "home");
 		Directory.CreateDirectory(WorkerProtocol.SocketFolder(files));
-		// Settings of a test run, such as OD_TEST_MODE: lines of name=value.
-		string settings = Path.Combine(files, "env");
-		foreach (string line in File.Exists(settings) ? File.ReadAllLines(settings) : [])
-			if (line.Split('=', 2) is [var name, var value])
+		foreach (string setting in TestSettings())
+			if (setting.Split('=', 2) is [var name, var value])
 				Environment.SetEnvironmentVariable(name, value);
 		Environment.SetEnvironmentVariable("HOME", home);
-		if (Directory.Exists(Path.Combine(files, "dotnet"))) {
-			Environment.SetEnvironmentVariable("DOTNET_ROOT", Path.Combine(files, "dotnet"));
-			Environment.SetEnvironmentVariable("NUGET_PACKAGES", Path.Combine(files, "dotnet", "packages"));
+		string dotnet = Path.Combine(files, "dotnet");
+		if (Directory.Exists(dotnet)) {
+			Environment.SetEnvironmentVariable("DOTNET_ROOT", dotnet);
+			// What the user restores stays when a new version replaces the packed packages.
+			Environment.SetEnvironmentVariable("NUGET_PACKAGES", Path.Combine(home, ".nuget", "packages"));
+			Environment.SetEnvironmentVariable("NUGET_FALLBACK_PACKAGES", Path.Combine(dotnet, "packages"));
 		}
 		Environment.SetEnvironmentVariable("OD_BUILD_SOCKET", BuildHost.SocketPath(files));
 		Environment.SetEnvironmentVariable("OD_DESIGN_SOCKET", DesignHost.SocketPath(files));
@@ -38,11 +41,21 @@ public static class Starter
 		var otherFiles = new FileDialogs.Outside(
 			request => request.Kind == "PickFolder" ? null : "Files of other applications...",
 			request => Task.FromResult(systemPicker(request)?.SelectedPaths.ToArray()));
-		return IdeStart.Create(ide, Path.Combine(files, "config"), home, otherFiles, services => {
+		return IdeStart.Create(ide, Path.Combine(data, "config"), home, otherFiles, services => {
 			var terminals = new TerminalStarter(Path.Combine(ide, "AddIns/Misc/Terminal"));
 			services.AddService(typeof(ITerminalProcessStarter), terminals);
 			services.AddService(typeof(IProgramProcessStarter), new ProgramStarter(terminals));
 			services.AddService(typeof(ISystemOpener), new LinkOpener(openLink, "Android"));
 		});
 	}
+	/// <summary>Environment variables for a test run, such as OD_TEST_MODE=1, separated by spaces: a property that only `adb shell setprop` can set.</summary>
+	static string[] TestSettings()
+	{
+		var value = new byte[92]; // PROP_VALUE_MAX
+		int length = __system_property_get("debug.opendevelop.env", value);
+		return Encoding.UTF8.GetString(value, 0, Math.Max(0, length)).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+	}
+
+	[DllImport("libc")]
+	static extern int __system_property_get(string name, byte[] value);
 }

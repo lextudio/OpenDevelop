@@ -7,8 +7,8 @@ not part of the solution, the CI or a release.
 
 ```bash
 ./build.ps1                                   # the desktop build, whose files are used
-src/Main/Launchers/Android/build.sh           # artifacts/android/OpenDevelop.apk and artifacts/android/files
-src/Main/Launchers/Android/run.sh             # installs and starts it on an emulator with `adb root`
+src/Main/Launchers/Android/build.sh           # artifacts/android/OpenDevelop.apk, with everything in it
+src/Main/Launchers/Android/run.sh             # installs and starts it; no `adb root` needed
 src/Main/Launchers/Android/Tests/run.sh       # builds projects as the tablet does, on this computer
 ```
 
@@ -21,11 +21,19 @@ reachable after `adb forward tcp:9299 tcp:9299`. The log is in `adb logcat` unde
 | Part | Contents |
 |---|---|
 | the package | WPF (OpenAvalon), precompiled by `Precompile.targets`; the two activities, the three services; `libdotnet.so` |
-| `files/OpenDevelop.Android.Ide.dll` | the launcher's half that uses the IDE's types (`Ide/`). The package cannot: it does not have the IDE's assemblies |
-| `files/ide` | the IDE: assemblies, `data`, `AddIns`, collected by `../Shared/stage-ide.ps1`. Add-ins are loaded by path, so they are files |
-| `files/dotnet` | the managed part of the .NET SDK and the packages of a WPF project, collected by `../Shared/Sdk/pack-sdk.ps1` |
-| `files/program` | `System.Console` for the programs that the user runs, from `../Browser/Runtime/Console` |
-| `files/config`, `files/home` | the settings and the home folder |
+| `files/app/OpenDevelop.Android.Ide.dll` | the launcher's half that uses the IDE's types (`Ide/`). The package cannot: it has the IDE's assemblies only in the archive |
+| `files/app/ide` | the IDE: assemblies, `data`, `AddIns`, collected by `../Shared/stage-ide.ps1`. Add-ins are loaded by path, so they are files |
+| `files/app/dotnet` | the managed part of the .NET SDK and the packages of a WPF project, collected by `../Shared/Sdk/pack-sdk.ps1` |
+| `files/app/program` | `System.Console` for the programs that the user runs, from `../Browser/Runtime/Console` |
+| `files/config`, `files/home` | the settings and the home folder, with the packages that the user restores (`.nuget/packages`) |
+
+The package holds `files/app` as one archive (`PackedFiles.cs`), because the IDE needs real files. The first start of each version unpacks it
+(`SetupActivity.cs`; about 700 MB, some seconds on an emulator) and writes `files/app/stamp` last. Without the package's own stamp the folder is
+deleted and unpacked again, so an interrupted unpacking and an update need nothing else. The user's files are outside of it.
+
+Until the IDE has a window, `StartScreen.cs` shows the start of the web version. `make-start-logo.ps1` makes Android's animation and the icon from
+that page's picture. Android plays it on its render thread, so it goes on while the start keeps the main thread busy. It costs about half a second of
+the start on an emulator with a GPU, and several seconds on one without.
 
 ## What differs from a desktop
 
@@ -33,7 +41,7 @@ Android lets an application start only programs that were installed with its pac
 
 - **Start.** `IdeLauncher` is what OpenAvalon's entry point creates as the application. `Ide/Starter.cs` prepares the process, and
   `../Shared/Ide/IdeStart.cs` uses `HostedStartup`, in two steps, so that Android gets answers to its events in between.
-- **`dotnet`.** The IDE starts `files/dotnet/dotnet`, a link to `libdotnet.so` (`Native/dotnet.c`). It passes its folder, arguments and
+- **`dotnet`.** The IDE starts `files/app/dotnet/dotnet`, a link to `libdotnet.so` (`Native/dotnet.c`). It passes its folder, arguments and
   environment through a socket to a process of the application and copies back the output (`../Shared/Ide/WorkerProtocol.cs`). The process of
   `BuildService` runs MSBuild for `build`, `restore`, `clean` and `msbuild`; the process of `DesignerService` runs one WPF design host;
   the process of `ProgramService` runs one program that was built (`dotnet Program.dll`). Killing `dotnet` cancels the work.
@@ -73,7 +81,8 @@ Android lets an application start only programs that were installed with its pac
 - No Git, no other language servers, no other design hosts.
 - No extensions that run in a process of their own; Chat and the Start Page are left out for that reason. The IDE opens the Start
   Page at a normal start, but not with `OD_TEST_MODE=1`, so an error there shows only in a start without test mode.
-- A device without `adb root` needs another way to receive `files`; there is none yet.
+- NuGet refuses packages that their authors signed, such as Newtonsoft.Json: it does not use the SDK's root certificates on Android, and .NET
+  reports an expired certificate there as a missing chain. **Tools > Options > Package Management > General** turns the check off.
 - `Precompile.targets` uses item lists of the Android SDK that are not public. It fails the build when they are empty.
 - `BuildHost.PrepareConsole` fills private fields of `System.Console`; a new runtime may need another look. It writes a line to the log
   when it knows too few of them.

@@ -21,7 +21,7 @@ sealed class TerminalStarter(string addIn) : ITerminalProcessStarter
 	[MethodImpl(MethodImplOptions.NoInlining)]
 	async Task<ITerminalProcess> StartCoreAsync(TerminalProcessStart start, CancellationToken cancellationToken)
 	{
-		Environment.SetEnvironmentVariable("LIBGHOSTTY_NATIVE_DIR", Path.Combine(addIn, "runtimes", GhosttyRuntimeAssets.RuntimeIdentifier, "native"));
+		Environment.SetEnvironmentVariable("LIBGHOSTTY_NATIVE_DIR", addIn);
 		return new Program(await GhosttyPtyConnectionFactory.StartAsync(new GhosttyPtyOptions {
 			Name = "OpenDevelop",
 			Cols = start.Columns,

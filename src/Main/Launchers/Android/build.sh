@@ -1,7 +1,8 @@
 #!/bin/sh
-# Builds the Android launcher and collects the IDE's files, from the last desktop build (./build.ps1), into artifacts/android:
-#   OpenDevelop.apk  the package
-#   files/           what run.sh puts into the application's folder: ide/, dotnet/, program/ and OpenDevelop.Android.Ide.dll
+# Builds the Android launcher with the IDE's files, from the last desktop build (./build.ps1), into artifacts/android:
+#   OpenDevelop.apk  the package, with everything in it
+#   files/           the IDE's files: ide/, dotnet/, program/ and OpenDevelop.Android.Ide.dll
+#   packed/          the same as an archive, and its name and unpacked size
 # Needs the Android workload of the .NET SDK, the Android SDK with an NDK (ANDROID_HOME), a JDK (JAVA_HOME) and PowerShell 7 (pwsh).
 #
 #   ./build.sh [--no-sdk]     --no-sdk: without the packed .NET SDK; the IDE then cannot build or show the WPF designer
@@ -55,8 +56,6 @@ cp Ide/bin/Release/net11.0/OpenDevelop.Android.Ide.dll "$files/"
 build "$launchers/Browser/Runtime/Console/System.Console.csproj"
 mkdir -p "$files/program"
 cp "$launchers/Browser/Runtime/bin/System.Console.dll" "$files/program/"
-# The terminal's libraries for the tablet.
-cp -R Ide/bin/Release/net11.0/runtimes "$files/ide/AddIns/Misc/Terminal/"
 
 if $with_sdk; then
 	echo "The packed .NET SDK"
@@ -76,7 +75,15 @@ else
 	rm -rf "$files/dotnet"
 fi
 
+echo "The archive"
+packed=$output/packed
+mkdir -p "$packed"
+COPYFILE_DISABLE=1 tar -C "$files" -cf - . | gzip >"$packed/files.tgz"
+# Its checksum and size, by which the launcher tells it from that of another version; and the size of the files on a disk.
+{ cksum <"$packed/files.tgz"; echo $(($(du -sk "$files" | cut -f1) * 1024)); } >"$packed/files.txt"
+
 echo "The package"
+pwsh -NoProfile -NonInteractive make-start-logo.ps1 "$launchers/Browser/Page/wwwroot/index.html" obj/start-logo
 build OpenDevelop.Android.csproj -f net11.0-android "-p:AndroidSdkDirectory=$android_sdk" ${JAVA_HOME:+"-p:JavaSdkDirectory=$JAVA_HOME"}
 cp bin/Release/net11.0-android/android-arm64/com.lextudio.opendevelop-Signed.apk "$output/OpenDevelop.apk"
 du -sh "$output/OpenDevelop.apk" "$files"/*

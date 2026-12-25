@@ -1,18 +1,28 @@
-using Android.Content.Res;
-using Android.Graphics;
+using Android.OS;
 using Android.Views;
-using Android.Widget;
+using OpenDevelop.Launchers.Android;
 
 namespace LibreWPF.Hosting;
 
-/// <summary>The launcher's part of OpenAvalon's activity: the name of the IDE until its first window is drawn. Android takes its own start
-/// picture away with the first frame of the activity, seconds before the IDE has anything to show.</summary>
+/// <summary>The launcher's part of OpenAvalon's activity. It hands over to <see cref="SetupActivity"/> when the IDE's files are not there yet, and
+/// shows <see cref="StartScreen"/> until the IDE's first window is drawn: Android takes its own start picture away with the first frame of the
+/// activity, seconds before the IDE has anything to show.</summary>
 partial class LibreWpfActivity
 {
 	static bool drawn;
 	View? cover;
 
 	internal static LibreWpfActivity? Current { get; private set; }
+
+	protected override void OnCreate(Bundle? savedInstanceState)
+	{
+		base.OnCreate(savedInstanceState);
+		if (!PackedFiles.AreUnpacked) {
+			StartActivity(new Android.Content.Intent(this, typeof(SetupActivity)));
+			// Before there is a surface, with which OpenAvalon would start the IDE.
+			Finish();
+		}
+	}
 
 	protected override void OnResume()
 	{
@@ -25,12 +35,8 @@ partial class LibreWpfActivity
 	{
 		if (drawn || cover != null)
 			return;
-		bool dark = (Resources!.Configuration!.UiMode & UiMode.NightMask) == UiMode.NightYes;
-		var text = new TextView(this) { Text = "OpenDevelop", TextSize = 28, Gravity = GravityFlags.Center };
-		text.SetTextColor(dark ? Color.White : Color.Rgb(0x30, 0x30, 0x30));
-		text.SetBackgroundColor(dark ? Color.Rgb(0x1F, 0x1F, 0x1F) : Color.Rgb(0xF0, 0xF0, 0xF0));
-		cover = text;
-		AddContentView(text, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.MatchParent));
+		cover = new StartScreen(this);
+		AddContentView(cover, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.MatchParent));
 	}
 
 	/// <summary>The first window has drawn itself, be it the workbench or a message about a failed start.</summary>

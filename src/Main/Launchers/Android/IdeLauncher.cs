@@ -4,6 +4,7 @@ using Android.Content;
 using LibreWPF.Hosting;
 using ProGPU.Wpf.Interop;
 
+[assembly: Android.App.Application(Icon = "@mipmap/start_icon")]
 [assembly: Android.App.UsesPermission(Android.Manifest.Permission.Internet)]
 
 namespace OpenDevelop.Launchers.Android;
@@ -16,7 +17,10 @@ public sealed class IdeLauncher
 		if (ProgramActivity.IsProgram)
 			return ProgramActivity.CreateApplication();
 		IdeFiles.ResolveFromIde();
+		foreach (string library in new[] { "libghostty-vt.so", "libmuxer-pty.so" })
+			IdeFiles.LinkToPackage("ide/AddIns/Misc/Terminal/" + library, library);
 		if (IdeFiles.HasSdk) {
+			IdeFiles.LinkToPackage("dotnet/dotnet", "libdotnet.so");
 			BuildService.Start(global::Android.App.Application.Context);
 			DesignerService.Start(global::Android.App.Application.Context);
 			ProgramService.Start(global::Android.App.Application.Context);

@@ -7,7 +7,7 @@ using LibreWPF.Hosting;
 namespace OpenDevelop.Launchers.Android;
 
 /// <summary>The screen of a WPF program the user has built, in the process of <see cref="ProgramService"/>.</summary>
-[Activity(Name = "com.lextudio.opendevelop.ProgramActivity", Process = ":program", Exported = false, Theme = "@style/LibreWpfTheme",
+[Activity(Name = "com.lextudio.opendevelop.ProgramActivity", Process = ":program", Exported = false, Theme = "@style/ProgramTheme",
 	TaskAffinity = "com.lextudio.opendevelop.program", LaunchMode = LaunchMode.SingleTask, AutoRemoveFromRecents = true,
 	ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.ScreenLayout | ConfigChanges.Density | ConfigChanges.UiMode | ConfigChanges.FontScale)]
 internal sealed class ProgramActivity : LibreWpfSurfaceActivity
