@@ -17,7 +17,9 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
+using System.Runtime.InteropServices;
 using System.Windows;
+using ICSharpCode.Core;
 
 namespace ICSharpCode.SharpDevelop
 {
@@ -45,7 +47,12 @@ namespace ICSharpCode.SharpDevelop
 		
 		string IClipboard.GetText()
 		{
-			return Clipboard.GetText();
+			try {
+				return Clipboard.GetText();
+			} catch (ExternalException ex) {
+				LoggingService.Warn("The clipboard could not be read, another program may be using it: " + ex.Message);
+				return "";
+			}
 		}
 		
 		void IClipboard.SetText(string text)
@@ -55,7 +62,11 @@ namespace ICSharpCode.SharpDevelop
 		
 		bool IClipboard.ContainsText()
 		{
-			return Clipboard.ContainsText();
+			try {
+				return Clipboard.ContainsText();
+			} catch (ExternalException) {
+				return false; // not logged: commands ask this all the time
+			}
 		}
 	}
 }

@@ -651,9 +651,9 @@ namespace OpenDevelop.Terminal
 
 		public void PasteFromClipboard()
 		{
-			if (session != null && Clipboard.ContainsText()) {
+			if (session != null && SD.Clipboard.GetText() is { Length: > 0 } text) {
 				ClearSelection();
-				session.Paste(Clipboard.GetText());
+				session.Paste(text);
 			}
 		}
 

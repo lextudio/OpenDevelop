@@ -156,7 +156,7 @@ namespace ICSharpCode.SharpDevelop.WinForms
 				get { return textBox.SelectionLength > 0; }
 			}
 			public bool EnablePaste {
-				get { return !textBox.ReadOnly && Clipboard.ContainsText(); }
+				get { return !textBox.ReadOnly && SD.Clipboard.ContainsText(); }
 			}
 			public bool EnableDelete {
 				get { return !textBox.ReadOnly && textBox.SelectionLength > 0; }
@@ -196,7 +196,7 @@ namespace ICSharpCode.SharpDevelop.WinForms
 				get { return comboBox.SelectionLength > 0; }
 			}
 			public bool EnablePaste {
-				get { return Clipboard.ContainsText(); }
+				get { return SD.Clipboard.ContainsText(); }
 			}
 			public bool EnableDelete {
 				get { return true; }
@@ -206,7 +206,7 @@ namespace ICSharpCode.SharpDevelop.WinForms
 			}
 			public void Cut()       { SD.Clipboard.SetText(comboBox.SelectedText); comboBox.SelectedText = ""; }
 			public void Copy()      { SD.Clipboard.SetText(comboBox.SelectedText); }
-			public void Paste()     { comboBox.SelectedText = SD.Clipboard.GetText(); }
+			public void Paste()     { if (SD.Clipboard.GetText() is { Length: > 0 } text) comboBox.SelectedText = text; }
 			public void Delete()    { comboBox.SelectedText = ""; }
 			public void SelectAll() { comboBox.SelectAll(); }
 		}

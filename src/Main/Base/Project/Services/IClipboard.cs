@@ -40,9 +40,9 @@ namespace ICSharpCode.SharpDevelop
 		/// <inheritdoc cref="System.Windows.Clipboard.SetDataObject(object, bool)"/>
 		void SetDataObject(object data, bool copy);
 		
-		/// <inheritdoc cref="System.Windows.Clipboard.ContainsText"/>
+		/// <summary>Whether there is text on the clipboard; false while another program holds it.</summary>
 		bool ContainsText();
-		/// <inheritdoc cref="System.Windows.Clipboard.GetText"/>
+		/// <summary>The text on the clipboard; empty when there is none, and while another program holds the clipboard.</summary>
 		string GetText();
 		/// <inheritdoc cref="System.Windows.Clipboard.SetText(string)"/>
 		void SetText(string text);

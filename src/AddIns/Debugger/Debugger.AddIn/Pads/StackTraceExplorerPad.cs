@@ -140,8 +140,8 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 				HorizontalAlignment = HorizontalAlignment.Left,
 			};
 			paste.Click += (_, _) => {
-				if (SD.Clipboard.ContainsText())
-					input.Text = SD.Clipboard.GetText();
+				if (SD.Clipboard.GetText() is { Length: > 0 } text)
+					input.Text = text;
 			};
 			status = new TextBlock { Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
 			var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(2) };
