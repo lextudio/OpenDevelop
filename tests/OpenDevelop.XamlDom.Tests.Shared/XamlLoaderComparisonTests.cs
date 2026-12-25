@@ -50,7 +50,6 @@ public sealed class XamlLoaderComparisonTests
 		["Content property and text"] = "inline text between Run/Italic elements is trimmed (whitespace-only Runs are dropped, 'Hello ' becomes 'Hello')",
 		["x:Name x:Uid x:Key forms"] = "x:Uid is not applied to the instance",
 		["Uri and Key as attribute order"] = "x:Uid is not applied to the instance (Image.Source local value also differs)",
-		["Triggers"] = "DataTrigger.Binding is null: a {Binding} assigned to a trigger's Binding property is lost",
 		["ToolTip, ContextMenu and Menu"] = "MenuItem.Role differs: items are attached to their parent after the subtree is built, so Role is computed against the wrong parent",
 	};
 
