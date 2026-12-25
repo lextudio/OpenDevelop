@@ -133,6 +133,7 @@ namespace ICSharpCode.ILSpyAddIn
 		[DevFlowAction("od.ilspy.activate-pane", Description = "Activate a hosted ILSpy pane by title WITHOUT re-registering it (unlike od.ilspy.show-pane, which removes and re-adds the anchorable). Re-registration is destructive: after the first show-pane, switching to a different pane fails to materialize it at all, so this is the path to use when a pane needs activating more than once in a session")]
 		public static string ActivatePane(string title)
 		{
+			IlSpyWorkspaceHost.ShowPanes();
 			var pane = IlSpyWorkspaceHost.FindPane(title);
 			if (pane == null)
 				return JsonSerializer.Serialize(new { found = false, title });

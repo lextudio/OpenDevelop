@@ -42,7 +42,7 @@ namespace ICSharpCode.ILSpyAddIn
 			// DisplayName matches the shell's own entries ("Default layout"/"Debug layout"/...)
 			// whose displayName comes from LayoutConfig.xml resource keys.
 			yield return new LayoutTemplateDescriptor("ILSpy", ResourceService.GetString("ILSpy.LayoutName"), TemplateFilePath, readOnly: false,
-				onActivating: IlSpyWorkspaceHost.EnsureInitialized);
+				onActivating: IlSpyWorkspaceHost.ShowPanes);
 		}
 	}
 }

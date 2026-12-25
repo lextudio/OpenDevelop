@@ -30,6 +30,9 @@ namespace ICSharpCode.ILSpyAddIn
 		[Contribution]
 		public static FileType Pdb { get; } = new("ILSpy.Pdb", "Portable Program Database", ".pdb");
 
+		[Contribution]
+		public static HostContribution ReadOnlyNodes { get; } = HostContribution.Service(typeof(DecompilerNodeProvider), HostService.ReadOnlyNodes);
+
 		/// <summary>The "ILSpy" named layout.</summary>
 		[Contribution]
 		public static HostContribution LayoutTemplate { get; } = HostContribution.Service(typeof(IlSpyLayoutTemplateProvider), HostService.LayoutTemplate);

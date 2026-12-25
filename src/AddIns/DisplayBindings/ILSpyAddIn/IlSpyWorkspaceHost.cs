@@ -148,6 +148,7 @@ namespace ICSharpCode.ILSpyAddIn
 		/// </summary>
 		public static void ActivatePane(string title)
 		{
+			ShowPanes();
 			var pane = FindPane(title);
 			if (pane == null)
 				return;
@@ -239,10 +240,23 @@ namespace ICSharpCode.ILSpyAddIn
 			return ideTheme == ICSharpCode.SharpDevelop.Workbench.IdeThemeService.Dark ? "Dark" : "Light";
 		}
 
-		public static void EnsureInitialized()
+		private static bool panesShown;
+
+		/// <summary>The first call shows ILSpy's panes too, unless the Projects pad has initialized the host without them: then <see cref="ShowPanes"/> does.</summary>
+		public static void EnsureInitialized() => EnsureInitialized(showPanes: true);
+
+		/// <param name="showPanes">False when only ILSpy's nodes are needed, for the Projects pad.</param>
+		internal static void EnsureInitialized(bool showPanes)
 		{
 			if (initialized)
 				return;
+			Initialize();
+			if (showPanes)
+				ShowPanes();
+		}
+
+		static void Initialize()
+		{
 			if (initializing)
 				throw new InvalidOperationException("ILSpy initialization re-entered before its panes were ready.");
 			initializing = true;
@@ -358,19 +372,6 @@ namespace ICSharpCode.ILSpyAddIn
 			searchPane = searchPaneModel;
 			analyzerPane = analyzerTreeViewModel;
 
-			DockWorkspaceExtensibility.AddToolPane(assembliesPane);
-			DockWorkspaceExtensibility.AddToolPane(searchPane);
-			DockWorkspaceExtensibility.AddToolPane(analyzerPane);
-
-			// "Switching to the ILSpy layout": make the hosted pads visible/active as a group
-			// rather than leaving them registered-but-hidden.
-			// Assemblies is the entry point of the layout, so it ends up in front: showing the other
-			// two after it would otherwise leave whichever was shown last active.
-			searchPane.Show();
-			analyzerPane.Show();
-			assembliesPane.Show();
-			assembliesPane.IsActive = true;
-
 			// The bespoke decompiled-code document is opened lazily (RefreshDecompiledViewAsync),
 			// not here: opening it eagerly put an empty "Decompiling" tab on screen the moment the
 			// layout was activated, before anything had been selected to decompile.
@@ -411,6 +412,56 @@ namespace ICSharpCode.ILSpyAddIn
 			Initialized?.Invoke(null, EventArgs.Empty);
 		}
 
+		/// <summary>Adds ILSpy's own panes to the workbench, if they are not there yet.</summary>
+		internal static void ShowPanes()
+		{
+			EnsureInitialized(showPanes: false);
+			if (panesShown)
+				return;
+			panesShown = true;
+			DockWorkspaceExtensibility.AddToolPane(assembliesPane);
+			DockWorkspaceExtensibility.AddToolPane(searchPane);
+			DockWorkspaceExtensibility.AddToolPane(analyzerPane);
+
+			// "Switching to the ILSpy layout": make the hosted pads visible/active as a group
+			// rather than leaving them registered-but-hidden.
+			// Assemblies is the entry point of the layout, so it ends up in front: showing the other
+			// two after it would otherwise leave whichever was shown last active.
+			searchPane.Show();
+			analyzerPane.Show();
+			assembliesPane.Show();
+			assembliesPane.IsActive = true;
+		}
+
+		/// <summary>Shows a node in a document, also when it is selected already and its document was closed.</summary>
+		internal static void ShowNode(SharpTreeNode node)
+		{
+			if (assemblyTreeModel.SelectedItem == node)
+				lastDecompile = OnSelectionChangedAsync();
+			else
+				assemblyTreeModel.SelectNode(node);
+		}
+
+		static NodeViewContent nodeView;
+
+		/// <summary>Whether the node showed itself, as a table or an image, rather than as text.</summary>
+		static bool ShowNodeView(ICSharpCode.ILSpy.TreeNodes.ILSpyTreeNode node)
+		{
+			// ILSpy's active tab page, although it is never on screen: some nodes and commands ask for its content.
+			var page = App.ExportProvider.GetExportedValue<ICSharpCode.ILSpy.Docking.DockWorkspace>().ActiveTabPage;
+			page.Content = null;
+			if (!node.View(page))
+				return false;
+			// Without content the node wrote to the output view, which is on screen then.
+			if (page.Content != null) {
+				if (nodeView?.WorkbenchWindow == null)
+					SD.Workbench.ShowView(nodeView = new NodeViewContent());
+				nodeView.Show(page);
+				nodeView.WorkbenchWindow?.SelectWindow();
+			}
+			return true;
+		}
+
 		// Phase 1 of "decompiled code as a normal OpenDevelop document" (doc/technotes/ilspy.md
 		// "Unify C# document hosting"): a single selected TypeTreeNode now opens/reuses a plain
 		// OpenDevelop document (DecompiledViewContent, backed by an ilspy:// FileName and
@@ -447,6 +498,8 @@ namespace ICSharpCode.ILSpyAddIn
 				var assemblyFile = FileName.Create(assemblyNode.LoadedAssembly.FileName);
 				return NavigateToDecompiledEntityService.NavigateToModule(assemblyFile);
 			}
+			if (nodes.Length == 1 && nodes[0] is ICSharpCode.ILSpy.TreeNodes.ILSpyTreeNode own && ShowNodeView(own))
+				return Task.CompletedTask;
 			// Multi-select, and now also single member-node/namespace-node selections (the last
 			// remaining gap noted above): anything that isn't specifically a TypeTreeNode or
 			// AssemblyTreeNode (both handled by dedicated NavigateTo*/NavigateToModule calls above,
@@ -550,7 +603,7 @@ namespace ICSharpCode.ILSpyAddIn
 
 		public static async Task OpenAssemblyAsync(string fileName)
 		{
-			EnsureInitialized();
+			ShowPanes();
 
 			// Opening an assembly means entering the ILSpy workbench layout: the layout's
 			// onActivating hook (IlSpyLayoutTemplateProvider) already ran EnsureInitialized, and

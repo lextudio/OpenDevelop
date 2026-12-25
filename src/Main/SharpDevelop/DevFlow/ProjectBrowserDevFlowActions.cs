@@ -300,8 +300,8 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 		}
 
-		[DevFlowAction("od.project-browser.select", Description = "Select the first Project Browser node of the given kind (Solution, Project, SolutionFolder, SolutionItem, Folder, File, ...), optionally matching its name, so a following od.menu.invoke acts on it")]
-		public static async Task<string> SelectNode(string kind, string? name = null)
+		[DevFlowAction("od.project-browser.select", Description = "Select the first Project Browser node of the given kind (Solution, Project, SolutionFolder, SolutionItem, Folder, File, ...), optionally matching its name, so a following od.menu.invoke acts on it; expand=true also expands it")]
+		public static async Task<string> SelectNode(string kind, string? name = null, bool expand = false)
 		{
 			try {
 				if (!Enum.TryParse<ProjectBrowserNodeKind>(kind, true, out var nodeKind))
@@ -313,6 +313,8 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				if (node == null)
 					return JsonSerializer.Serialize(new { success = false, error = "No " + kind + " node" + (string.IsNullOrEmpty(name) ? "" : " named '" + name + "'") + "." });
 				viewModel.SelectedNode = node;
+				if (expand)
+					node.IsExpanded = true;
 				return JsonSerializer.Serialize(new { success = true, node = node.Name, kind = node.Kind.ToString() });
 			} catch (Exception ex) {
 				return JsonSerializer.Serialize(new { success = false, error = ex.ToString() });
