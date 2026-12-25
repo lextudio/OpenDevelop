@@ -264,6 +264,11 @@ sealed class DesignerHostService : IDesignerChildService
 		var component = host.Container.Components.Cast<IComponent>()
 			.FirstOrDefault(item => String.Equals(item.Site?.Name, elementId, StringComparison.Ordinal))
 			?? throw new ArgumentException("Component not found: " + elementId, nameof(elementId));
+		RefuseLocalizedItems(elementId, component switch {
+			TreeView => "Nodes",
+			ListView when propertyName != "Items" => "Columns",
+			_ => "Items"
+		});
 		if (component is TreeView treeView)
 			return SetTreeNodes(host, treeView, elementId, baseVersion, items ?? Array.Empty<DesignerCollectionItemEdit>());
 		if (component is DataGridView gridView)
@@ -364,6 +369,7 @@ sealed class DesignerHostService : IDesignerChildService
 		var property = TypeDescriptor.GetProperties(component)[propertyName ?? ""];
 		if (property == null || property.PropertyType != typeof(string[]) || property.IsReadOnly)
 			throw new InvalidOperationException($"{elementId}.{propertyName} is not a writable string array.");
+		RefuseLocalized(component, property.Name);
 		var array = (values ?? Array.Empty<string>()).Select(value => value ?? "").ToArray();
 		using (var transaction = host.CreateTransaction($"Set {elementId}.{propertyName}")) {
 			property.SetValue(component, array);
@@ -1895,6 +1901,7 @@ sealed class DesignerHostService : IDesignerChildService
 		// It must never accept the display token as a scalar edit.
 		if (property.IsReadOnly || !IsInSource(component, property) || IsResourceImageProperty(property.PropertyType))
 			throw new InvalidOperationException($"Property {elementId}.{propertyName} is read-only.");
+		RefuseLocalized(component, property.Name);
 		var referenceCandidates = ComponentReferenceCandidates(host, component, property);
 		// A System.Type is typed as its full name and resolved like the designer source's own type
 		// references (framework, then the project assembly); empty clears it. Generic and nested
@@ -2018,6 +2025,7 @@ sealed class DesignerHostService : IDesignerChildService
 		// (for example Enabled) even after they have been explicitly serialized.
 		if (property.IsReadOnly || (!property.CanResetValue(component) && !property.ShouldSerializeValue(component)))
 			throw new InvalidOperationException($"Property {elementId}.{propertyName} cannot be reset.");
+		RefuseLocalized(component, property.Name);
 		using (var transaction = host.CreateTransaction($"Reset {elementId}.{propertyName}")) {
 			property.ResetValue(component);
 			// Some LibreWinForms descriptors expose DefaultValueAttribute but their
@@ -2163,6 +2171,7 @@ sealed class DesignerHostService : IDesignerChildService
 		var host = GetHost();
 		var control = host.Container.Components[elementId] as Control
 			?? throw new ArgumentException("Control not found: " + elementId, nameof(elementId));
+		RefuseLocalized(control, "Location", "Size", "Bounds", "ClientSize");
 		if (control == host.RootComponent) {
 			// Incoming root bounds are CLIENT bounds (that is what gets reported and what the
 			// selection/resize handle track); RewriteRootSize persists them as ClientSize.
@@ -2298,6 +2307,8 @@ sealed class DesignerHostService : IDesignerChildService
 				?? throw new ArgumentException("Control not found: " + name, nameof(elementIds)))
 			.Where(control => control != host.RootComponent).ToArray();
 		if (controls.Length == 0) return CurrentState(baseVersion);
+		foreach (var control in controls)
+			RefuseLocalized(control, "Location", "Size", "Bounds", "ClientSize");
 		if (controls.Select(control => control.Parent).Distinct().Count() != 1)
 			throw new InvalidOperationException("Layout commands require controls with the same parent.");
 		var primary = controls[0];
@@ -2947,8 +2958,37 @@ sealed class DesignerHostService : IDesignerChildService
 	IDesignerHost GetHost() => designSurface?.GetService(typeof(IDesignerHost)) as IDesignerHost
 		?? throw new InvalidOperationException("The designer surface is unavailable.");
 
+	/// <summary>In a localizable form <c>ApplyResources</c> sets the property from the .resx of the language in use. An assignment
+	/// after it would win in every language, so the translations would be lost, and one before it would have no effect.</summary>
+	void RefuseLocalized(IComponent component, params string[] propertyNames)
+	{
+		foreach (var name in propertyNames)
+			if (snapshotLoader?.IsLocalized(component, name, out var fileName) == true)
+				throw new InvalidOperationException($"{component.Site?.Name}.{name} cannot be changed here: the form is localizable and takes it from {Path.GetFileName(fileName)}. "
+					+ "The designer does not write that file, and a value in the code would replace that of every language. Change it in the .resx files.");
+	}
+
+	/// <summary>The same for a list: a localizable form adds <c>resources.GetString("comboBox1.Items")</c> and the like, which the
+	/// designer does not read, so an edit would replace entries that the user does not even see.</summary>
+	void RefuseLocalizedItems(string elementId, string collection)
+	{
+		SyntaxNode root = IsVisualBasic ? Vb.VisualBasicSyntaxTree.ParseText(CurrentDesignerFile().Text).GetRoot()
+			: CSharpSyntaxTree.ParseText(CurrentDesignerFile().Text).GetRoot();
+		var calls = root.DescendantNodes().Select<SyntaxNode, (string Target, string Arguments)>(node => node switch {
+			InvocationExpressionSyntax call => (Target: call.Expression.ToString(), Arguments: call.ArgumentList.ToString()),
+			VbSyntax.InvocationExpressionSyntax { Expression: { } target } call => (target.ToString(), call.ArgumentList?.ToString() ?? ""),
+			_ => ("", "")
+		});
+		if (calls.Any(call => NormalizeTarget(call.Target).StartsWith(elementId + "." + collection + ".Add", StringComparison.Ordinal)
+			&& (call.Arguments.Contains("resources.GetString(", StringComparison.Ordinal) || call.Arguments.Contains("resources.GetObject(", StringComparison.Ordinal))))
+			throw new InvalidOperationException($"{elementId}.{collection} cannot be changed here: the form is localizable and takes the entries from its .resx files. "
+				+ "The designer does not write those files, and entries in the code would replace those of every language. Change them in the .resx files.");
+	}
+
 	void RewriteProperty(string elementId, string propertyName, object? value, bool isRootComponent = false)
 	{
+		if ((isRootComponent ? GetHost().RootComponent : GetHost().Container.Components[elementId]) is { } component)
+			RefuseLocalized(component, propertyName);
 		if (IsVisualBasic) { RewritePropertyVisualBasic(elementId, propertyName, value, isRootComponent); return; }
 		var file = current!.Files.FirstOrDefault(item => item.Kind.Equals("Designer", StringComparison.OrdinalIgnoreCase))
 			?? current.Files.First();

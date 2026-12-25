@@ -27,6 +27,8 @@ sealed class SnapshotDesignerLoader : BasicDesignerLoader
 	readonly Dictionary<string, object> locals = new(StringComparer.Ordinal);
 	readonly Dictionary<string, ResourceValue> resources = new(StringComparer.Ordinal);
 	readonly Dictionary<IComponent, Dictionary<string, ResourceOrigin>> resourceOrigins = new();
+	/// <summary>The properties that <c>ApplyResources</c> sets, with the .resx file: each language has its own value there.</summary>
+	readonly Dictionary<(IComponent Component, string Property), string> localized = new();
 
 	record ResourceValue(object Value, string FileName);
 	record ResourceOrigin(string FileName, string Key);
@@ -379,6 +381,7 @@ sealed class SnapshotDesignerLoader : BasicDesignerLoader
 	{
 		foreach (PropertyDescriptor property in TypeDescriptor.GetProperties(component)) {
 			if (property.IsReadOnly || !resources.TryGetValue(key + "." + property.Name, out var resource)) continue;
+			localized[(component, property.Name)] = resource.FileName;
 			try {
 				if (property.PropertyType.IsInstanceOfType(resource.Value)) property.SetValue(component, resource.Value);
 				else if (resource.Value is string text && property.Converter.CanConvertFrom(typeof(string))) property.SetValue(component, property.Converter.ConvertFromInvariantString(text));
@@ -395,8 +398,15 @@ sealed class SnapshotDesignerLoader : BasicDesignerLoader
 		properties[propertyName] = origin;
 	}
 
+	public bool IsLocalized(IComponent component, string propertyName, out string fileName)
+	{
+		fileName = localized.GetValueOrDefault((component, propertyName), "");
+		return localized.ContainsKey((component, propertyName));
+	}
+
 	public void ClearResourceOrigin(IComponent component, string propertyName)
 	{
+		localized.Remove((component, propertyName));
 		if (resourceOrigins.TryGetValue(component, out var properties))
 			properties.Remove(propertyName);
 	}

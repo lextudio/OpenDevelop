@@ -2830,14 +2830,19 @@ public sealed class FormsDesignerHostClientTests
 		Assert.Equal("/project/Form1.resx", textProperty.ResourceFileName);
 		Assert.Equal("button1.Text", textProperty.ResourceKey);
 		Assert.Equal("", textProperty.EditorKind);
-		var liveEdit = await client.SetPropertyAsync(9, "button1", "Text", "overridden", timeout.Token);
-		var liveTextProperty = Assert.Single(liveEdit.Components.Single(component => component.Name == "button1").Properties,
-			property => property.Name == "Text");
-		Assert.Equal("", liveTextProperty.ResourceFileName);
-		Assert.Equal("", liveTextProperty.ResourceKey);
-		var resourceMoved = await client.SetBoundsAsync(9, "button1", 30, 40, 100, 25, timeout.Token);
-		var movedLocation = Assert.Single(resourceMoved.Components.Single(component => component.Name == "button1").Properties,
-			property => property.Name == "Location");
+		// What ApplyResources sets has a value for each language; one in the code would win in all of them.
+		var beforeLocalizedEdits = DesignerText(await client.FlushAsync(9, timeout.Token));
+		foreach (var edit in new Func<Task>[] {
+			() => client.SetPropertyAsync(9, "button1", "Text", "overridden", timeout.Token),
+			() => client.ResetPropertyAsync(9, "button1", "Text", timeout.Token)
+		})
+			Assert.Contains("Form1.resx", (await Assert.ThrowsAnyAsync<Exception>(edit)).Message, StringComparison.Ordinal);
+		Assert.Equal(beforeLocalizedEdits, DesignerText(await client.FlushAsync(9, timeout.Token)));
+		// The code sets the Location again after ApplyResources: that value is the code's, and can be changed.
+		var resourceMoved = (await client.SetBoundsAsync(9, "button1", 30, 40, 100, 25, timeout.Token)).Components.Single(component => component.Name == "button1");
+		Assert.Equal("localized text", resourceMoved.Text);
+		var movedLocation = Assert.Single(resourceMoved.Properties, property => property.Name == "Location");
+		Assert.Equal("30, 40", movedLocation.Value);
 		Assert.Equal("", movedLocation.ResourceFileName);
 		Assert.Equal("", movedLocation.ResourceKey);
 
@@ -2872,6 +2877,44 @@ public sealed class FormsDesignerHostClientTests
 		await Assert.ThrowsAsync<TimeoutException>(() => client.DelayAsync(5000, timeout.Token));
 		await exited.Task.WaitAsync(timeout.Token);
 		Assert.False(client.IsAlive);
+	}
+
+	/// <summary>A localizable form takes values from the .resx of each language. An assignment in the code would win in every
+	/// language, so an edit of such a value is refused and leaves the source as it was.</summary>
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task ChildHost_RefusesToEditWhatALocalizableFormTakesFromItsResources(bool visualBasic)
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, HostDll());
+		var snapshot = visualBasic ? VbSnapshot(1, "text") : Snapshot(1, "text");
+		var designer = snapshot.Files.Single(item => item.Kind == "Designer");
+		var (self, end, array) = visualBasic ? ("Me", "", "New Object() ") : ("this", ";", "new object[] ");
+		designer.Text = designer.Text
+			.Replace($"{self}.button1.Text = \"text\"{end}", $"resources.ApplyResources({self}.button1, \"button1\"){end}\n"
+				+ $"        {self}.comboBox1 = {(visualBasic ? "New" : "new")} System.Windows.Forms.ComboBox(){end}\n"
+				+ $"        {self}.comboBox1.Items.AddRange({array}{{ resources.GetString(\"comboBox1.Items\") }}){end}\n"
+				+ $"        {self}.Controls.Add({self}.comboBox1){end}\n"
+				+ $"        resources.ApplyResources({self}, \"$this\"){end}", StringComparison.Ordinal);
+		snapshot.Files.Add(new DesignerSourceFileSnapshot {
+			FileName = "/project/Form1.resx", Kind = "Resource",
+			Base64 = Convert.ToBase64String("<root><data name=\"button1.Text\"><value>Hello</value></data><data name=\"comboBox1.Items\"><value>One</value></data><data name=\"$this.Text\"><value>Title</value></data><data name=\"$this.ClientSize\"><value>300, 200</value></data></root>"u8)
+		});
+		var opened = await client.OpenAsync(snapshot, timeout.Token);
+		Assert.True(opened.Accepted, opened.Error);
+		Assert.Equal("Hello", opened.Components.Single(component => component.Name == "button1").Text);
+		var before = DesignerText(await client.FlushAsync(1, timeout.Token));
+
+		foreach (var edit in new Func<Task>[] {
+			() => client.SetPropertyAsync(1, "button1", "Text", "Hi there", timeout.Token),
+			() => client.SetPropertyAsync(1, "Form1", "Text", "Hi there", timeout.Token),
+			() => client.SetBoundsAsync(1, "Form1", 0, 0, 500, 400, timeout.Token),
+			() => client.SetItemsAsync(1, "comboBox1", new[] { new DesignerCollectionItemEdit { SourceIndex = -1, Text = "Two" } }, cancellationToken: timeout.Token)
+		})
+			Assert.Contains("the form is localizable", (await Assert.ThrowsAnyAsync<Exception>(edit)).Message, StringComparison.Ordinal);
+
+		Assert.Equal(before, DesignerText(await client.FlushAsync(1, timeout.Token)));
 	}
 
 	/// <summary>Toolbox components (Timer, BackgroundWorker...) are not Controls: the drop adds
