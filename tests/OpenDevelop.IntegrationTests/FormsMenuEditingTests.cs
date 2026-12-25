@@ -921,8 +921,8 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
             status = await app.InvokeAsync("od.forms-designer.popup-type-here-status");
             return status.GetProperty("items").EnumerateArray().Any(item => item.GetProperty("ownerId").GetString() == owner);
         }, TimeSpan.FromSeconds(10)), status.ToString());
-        var cell = status.GetProperty("items").EnumerateArray().Single(item => item.GetProperty("ownerId").GetString() == owner);
-        await Click(cell);
+        await Click(await AtRest(async () => (await app.InvokeAsync("od.forms-designer.popup-type-here-status")).GetProperty("items").EnumerateArray()
+            .SingleOrDefault(item => item.GetProperty("ownerId").GetString() == owner)));
         Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
             (await app.InvokeAsync("od.forms-designer.popup-type-here-status")).GetProperty("items").EnumerateArray()
                 .Any(item => item.GetProperty("ownerId").GetString() == owner && item.GetProperty("editing").GetBoolean() && item.GetProperty("focused").GetBoolean()),
@@ -956,16 +956,7 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 		Assert.SkipUnless(MicrosoftCell, "LibreWinForms: selecting a menu item does not expand its dropdown yet.");
         await OpenFixture(RuntimeCell.MicrosoftWinForms);
         await app.InvokeAsync("od.forms-designer.select", "statusStrip");
-        // The canvas can still be fitted, or the tray appear, right after the load: click where the node comes to rest.
-        JsonElement bounds = default;
-        var equalReads = 0;
-        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
-            var next = (await Editor()).GetProperty("insertion").Clone();
-            equalReads = next.ValueKind == JsonValueKind.Object && bounds.ValueKind == JsonValueKind.Object
-                && next.GetRawText() == bounds.GetRawText() ? equalReads + 1 : 0;
-            bounds = next;
-            return equalReads >= 3;
-        }, TimeSpan.FromSeconds(10)), "The insertion node does not come to rest: " + bounds);
+        var bounds = await AtRest(async () => (await Editor()).GetProperty("insertion"));
         await app.InvokeAsync("od.pointer-events", true);
         await Click(bounds);
         JsonElement menu = default;
@@ -1011,7 +1002,23 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
         Assert.True((await Editor()).GetProperty("focused").GetBoolean());
     }
 
-    async Task ClickItem(string item) => await Click(await app.InvokeAsync("od.forms-designer.query-control-screen-bounds", item));
+    async Task ClickItem(string item) => await Click(await AtRest(() => app.InvokeAsync("od.forms-designer.query-control-screen-bounds", item)));
+
+    /// <summary>The bounds once they stay the same: the canvas scrolls to a menu a moment after it opened, and is fitted, or gets its
+    /// tray, right after the load. A click at the place from before that hits something else.</summary>
+    static async Task<JsonElement> AtRest(Func<Task<JsonElement>> read)
+    {
+        JsonElement bounds = default;
+        var equalReads = 0;
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+            var next = (await read()).Clone();
+            equalReads = next.ValueKind == JsonValueKind.Object && bounds.ValueKind == JsonValueKind.Object
+                && next.GetRawText() == bounds.GetRawText() ? equalReads + 1 : 0;
+            bounds = next;
+            return equalReads >= 3;
+        }, TimeSpan.FromSeconds(10), initialDelayMs: 100, maxDelayMs: 100), "This does not come to rest: " + bounds);
+        return bounds;
+    }
 
     async Task Click(JsonElement bounds)
     {
