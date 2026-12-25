@@ -300,6 +300,9 @@ Tem a certeza de que deseja continuar?</value>
   <data name="DecompilerSettings.CheckedOperators" xml:space="preserve">
     <value>Operadores checked definidos pelo utilizador</value>
   </data>
+  <data name="DecompilerSettings.CovariantReturns" xml:space="preserve">
+    <value>Utilizar tipos de retorno covariantes</value>
+  </data>
   <data name="DecompilerSettings.DecompileAnonymousMethodsLambdas" xml:space="preserve">
     <value>Descompilar métodos anónimos e lambdas</value>
   </data>
@@ -369,8 +372,14 @@ Tem a certeza de que deseja continuar?</value>
   <data name="DecompilerSettings.ExpandParamsArguments" xml:space="preserve">
     <value>Expandir os argumentos params removendo a criação explícita de matrizes</value>
   </data>
+  <data name="DecompilerSettings.ExtensionMembers" xml:space="preserve">
+    <value>Utilizar membros de extensão</value>
+  </data>
   <data name="DecompilerSettings.FSpecificOptions" xml:space="preserve">
     <value>Opções específicas de F#</value>
+  </data>
+  <data name="DecompilerSettings.FieldKeyword" xml:space="preserve">
+    <value>Utilizar a palavra-chave 'field' em acessores de propriedades</value>
   </data>
   <data name="DecompilerSettings.FileScopedNamespaces" xml:space="preserve">
     <value>Utilizar declarações de espaço de nomes com âmbito de ficheiro</value>
@@ -393,6 +402,9 @@ Tem a certeza de que deseja continuar?</value>
   <data name="DecompilerSettings.InitAccessors" xml:space="preserve">
     <value>Permitir acessores init;</value>
   </data>
+  <data name="DecompilerSettings.InlineArrays" xml:space="preserve">
+    <value>Utilizar matrizes inline</value>
+  </data>
   <data name="DecompilerSettings.InsertUsingDeclarations" xml:space="preserve">
     <value>Inserir declarações using</value>
   </data>
@@ -413,6 +425,9 @@ Tem a certeza de que deseja continuar?</value>
   </data>
   <data name="DecompilerSettings.IsUnmanagedAttributeOnTypeParametersShouldBeReplacedWithUnmanagedConstraints" xml:space="preserve">
     <value>IsUnmanagedAttribute em parâmetros de tipo deve ser substituído por restrições 'unmanaged'</value>
+  </data>
+  <data name="DecompilerSettings.LambdaOptionalAndParamsParameters" xml:space="preserve">
+    <value>Utilizar parâmetros opcionais e 'params' em expressões lambda</value>
   </data>
   <data name="DecompilerSettings.NativeIntegers" xml:space="preserve">
     <value>Utilizar os tipos nint/nuint</value>
@@ -489,6 +504,9 @@ Tem a certeza de que deseja continuar?</value>
   <data name="DecompilerSettings.SortCustomAttributes" xml:space="preserve">
     <value>Ordenar atributos personalizados</value>
   </data>
+  <data name="DecompilerSettings.SortSwitchSections" xml:space="preserve">
+    <value>Ordenar secções switch</value>
+  </data>
   <data name="DecompilerSettings.SparseIntegerSwitch" xml:space="preserve">
     <value>Detetar switch sobre inteiros mesmo que o código IL não utilize uma tabela de saltos</value>
   </data>
@@ -506,6 +524,9 @@ Tem a certeza de que deseja continuar?</value>
   </data>
   <data name="DecompilerSettings.UnsignedRightShift" xml:space="preserve">
     <value>Deslocamento para a direita sem sinal (&gt;&gt;&gt;)</value>
+  </data>
+  <data name="DecompilerSettings.UseDefaultLiterals" xml:space="preserve">
+    <value>Utilizar literais 'default'</value>
   </data>
   <data name="DecompilerSettings.UseDiscards" xml:space="preserve">
     <value>Utilizar descartes</value>

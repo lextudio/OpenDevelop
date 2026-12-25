@@ -300,6 +300,9 @@ Opravdu chcete pokračovat?</value>
   <data name="DecompilerSettings.CheckedOperators" xml:space="preserve">
     <value>Uživatelem definované operátory checked</value>
   </data>
+  <data name="DecompilerSettings.CovariantReturns" xml:space="preserve">
+    <value>Používat kovariantní návratové typy</value>
+  </data>
   <data name="DecompilerSettings.DecompileAnonymousMethodsLambdas" xml:space="preserve">
     <value>Dekompilovat anonymní metody a lambda výrazy</value>
   </data>
@@ -369,8 +372,14 @@ Opravdu chcete pokračovat?</value>
   <data name="DecompilerSettings.ExpandParamsArguments" xml:space="preserve">
     <value>Rozbalovat argumenty params odebráním explicitního vytvoření pole</value>
   </data>
+  <data name="DecompilerSettings.ExtensionMembers" xml:space="preserve">
+    <value>Používat členy rozšíření</value>
+  </data>
   <data name="DecompilerSettings.FSpecificOptions" xml:space="preserve">
     <value>Možnosti specifické pro F#</value>
+  </data>
+  <data name="DecompilerSettings.FieldKeyword" xml:space="preserve">
+    <value>Používat klíčové slovo field v přístupových objektech vlastností</value>
   </data>
   <data name="DecompilerSettings.FileScopedNamespaces" xml:space="preserve">
     <value>Používat deklarace oboru názvů s oborem souboru</value>
@@ -393,6 +402,9 @@ Opravdu chcete pokračovat?</value>
   <data name="DecompilerSettings.InitAccessors" xml:space="preserve">
     <value>Povolit přístupové metody init;</value>
   </data>
+  <data name="DecompilerSettings.InlineArrays" xml:space="preserve">
+    <value>Používat vložená pole</value>
+  </data>
   <data name="DecompilerSettings.InsertUsingDeclarations" xml:space="preserve">
     <value>Vkládat deklarace using</value>
   </data>
@@ -413,6 +425,9 @@ Opravdu chcete pokračovat?</value>
   </data>
   <data name="DecompilerSettings.IsUnmanagedAttributeOnTypeParametersShouldBeReplacedWithUnmanagedConstraints" xml:space="preserve">
     <value>IsUnmanagedAttribute u parametrů typu by měl být nahrazen omezeními „unmanaged“</value>
+  </data>
+  <data name="DecompilerSettings.LambdaOptionalAndParamsParameters" xml:space="preserve">
+    <value>Používat volitelné parametry a parametry params ve výrazech lambda</value>
   </data>
   <data name="DecompilerSettings.NativeIntegers" xml:space="preserve">
     <value>Používat typy nint/nuint</value>
@@ -489,6 +504,9 @@ Opravdu chcete pokračovat?</value>
   <data name="DecompilerSettings.SortCustomAttributes" xml:space="preserve">
     <value>Řadit vlastní atributy</value>
   </data>
+  <data name="DecompilerSettings.SortSwitchSections" xml:space="preserve">
+    <value>Řadit oddíly příkazu switch</value>
+  </data>
   <data name="DecompilerSettings.SparseIntegerSwitch" xml:space="preserve">
     <value>Rozpoznávat switch nad celým číslem, i když kód IL nepoužívá tabulku skoků</value>
   </data>
@@ -506,6 +524,9 @@ Opravdu chcete pokračovat?</value>
   </data>
   <data name="DecompilerSettings.UnsignedRightShift" xml:space="preserve">
     <value>Posun doprava bez znaménka (&gt;&gt;&gt;)</value>
+  </data>
+  <data name="DecompilerSettings.UseDefaultLiterals" xml:space="preserve">
+    <value>Používat literály default</value>
   </data>
   <data name="DecompilerSettings.UseDiscards" xml:space="preserve">
     <value>Používat zahazování</value>

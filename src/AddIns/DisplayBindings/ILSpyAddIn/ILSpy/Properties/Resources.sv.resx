@@ -300,6 +300,9 @@ Vill du fortsätta?</value>
   <data name="DecompilerSettings.CheckedOperators" xml:space="preserve">
     <value>Användardefinierade checked-operatorer</value>
   </data>
+  <data name="DecompilerSettings.CovariantReturns" xml:space="preserve">
+    <value>Använd kovarianta returtyper</value>
+  </data>
   <data name="DecompilerSettings.DecompileAnonymousMethodsLambdas" xml:space="preserve">
     <value>Dekompilera anonyma metoder/lambdauttryck</value>
   </data>
@@ -369,8 +372,14 @@ Vill du fortsätta?</value>
   <data name="DecompilerSettings.ExpandParamsArguments" xml:space="preserve">
     <value>Expandera params-argument genom att ta bort explicit skapande av matriser</value>
   </data>
+  <data name="DecompilerSettings.ExtensionMembers" xml:space="preserve">
+    <value>Använd tilläggsmedlemmar</value>
+  </data>
   <data name="DecompilerSettings.FSpecificOptions" xml:space="preserve">
     <value>F#-specifika alternativ</value>
+  </data>
+  <data name="DecompilerSettings.FieldKeyword" xml:space="preserve">
+    <value>Använd nyckelordet field i egenskapsåtkomstmetoder</value>
   </data>
   <data name="DecompilerSettings.FileScopedNamespaces" xml:space="preserve">
     <value>Använd namnområdesdeklarationer med filomfång</value>
@@ -393,6 +402,9 @@ Vill du fortsätta?</value>
   <data name="DecompilerSettings.InitAccessors" xml:space="preserve">
     <value>Tillåt init;-accessorer</value>
   </data>
+  <data name="DecompilerSettings.InlineArrays" xml:space="preserve">
+    <value>Använd infogade matriser</value>
+  </data>
   <data name="DecompilerSettings.InsertUsingDeclarations" xml:space="preserve">
     <value>Infoga using-deklarationer</value>
   </data>
@@ -413,6 +425,9 @@ Vill du fortsätta?</value>
   </data>
   <data name="DecompilerSettings.IsUnmanagedAttributeOnTypeParametersShouldBeReplacedWithUnmanagedConstraints" xml:space="preserve">
     <value>IsUnmanagedAttribute på typparametrar ska ersättas med unmanaged-begränsningar</value>
+  </data>
+  <data name="DecompilerSettings.LambdaOptionalAndParamsParameters" xml:space="preserve">
+    <value>Använd valfria parametrar och params-parametrar i lambda-uttryck</value>
   </data>
   <data name="DecompilerSettings.NativeIntegers" xml:space="preserve">
     <value>Använd typerna nint/nuint</value>
@@ -489,6 +504,9 @@ Vill du fortsätta?</value>
   <data name="DecompilerSettings.SortCustomAttributes" xml:space="preserve">
     <value>Sortera anpassade attribut</value>
   </data>
+  <data name="DecompilerSettings.SortSwitchSections" xml:space="preserve">
+    <value>Sortera switch-avsnitt</value>
+  </data>
   <data name="DecompilerSettings.SparseIntegerSwitch" xml:space="preserve">
     <value>Identifiera switch på heltal även om IL-koden inte använder en hopptabell</value>
   </data>
@@ -506,6 +524,9 @@ Vill du fortsätta?</value>
   </data>
   <data name="DecompilerSettings.UnsignedRightShift" xml:space="preserve">
     <value>Osignerat högerskift (&gt;&gt;&gt;)</value>
+  </data>
+  <data name="DecompilerSettings.UseDefaultLiterals" xml:space="preserve">
+    <value>Använd default-literaler</value>
   </data>
   <data name="DecompilerSettings.UseDiscards" xml:space="preserve">
     <value>Använd kasseringar</value>

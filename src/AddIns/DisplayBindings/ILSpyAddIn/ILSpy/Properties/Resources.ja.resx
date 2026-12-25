@@ -300,6 +300,9 @@
   <data name="DecompilerSettings.CheckedOperators" xml:space="preserve">
     <value>ユーザー定義の checked 演算子</value>
   </data>
+  <data name="DecompilerSettings.CovariantReturns" xml:space="preserve">
+    <value>共変の戻り値の型を使用する</value>
+  </data>
   <data name="DecompilerSettings.DecompileAnonymousMethodsLambdas" xml:space="preserve">
     <value>匿名メソッドとラムダ式を逆コンパイルする</value>
   </data>
@@ -369,8 +372,14 @@
   <data name="DecompilerSettings.ExpandParamsArguments" xml:space="preserve">
     <value>明示的な配列の作成を削除して params 引数を展開する</value>
   </data>
+  <data name="DecompilerSettings.ExtensionMembers" xml:space="preserve">
+    <value>拡張メンバーを使用する</value>
+  </data>
   <data name="DecompilerSettings.FSpecificOptions" xml:space="preserve">
     <value>F# 固有のオプション</value>
+  </data>
+  <data name="DecompilerSettings.FieldKeyword" xml:space="preserve">
+    <value>プロパティ アクセサーで 'field' キーワードを使用する</value>
   </data>
   <data name="DecompilerSettings.FileScopedNamespaces" xml:space="preserve">
     <value>ファイル スコープの名前空間宣言を使用する</value>
@@ -393,6 +402,9 @@
   <data name="DecompilerSettings.InitAccessors" xml:space="preserve">
     <value>init; アクセサーを許可する</value>
   </data>
+  <data name="DecompilerSettings.InlineArrays" xml:space="preserve">
+    <value>インライン配列を使用する</value>
+  </data>
   <data name="DecompilerSettings.InsertUsingDeclarations" xml:space="preserve">
     <value>using 宣言を挿入する</value>
   </data>
@@ -413,6 +425,9 @@
   </data>
   <data name="DecompilerSettings.IsUnmanagedAttributeOnTypeParametersShouldBeReplacedWithUnmanagedConstraints" xml:space="preserve">
     <value>型パラメーターの IsUnmanagedAttribute を 'unmanaged' 制約に置き換える</value>
+  </data>
+  <data name="DecompilerSettings.LambdaOptionalAndParamsParameters" xml:space="preserve">
+    <value>ラムダ式で省略可能なパラメーターと 'params' パラメーターを使用する</value>
   </data>
   <data name="DecompilerSettings.NativeIntegers" xml:space="preserve">
     <value>nint/nuint 型を使用する</value>
@@ -489,6 +504,9 @@
   <data name="DecompilerSettings.SortCustomAttributes" xml:space="preserve">
     <value>カスタム属性を並べ替える</value>
   </data>
+  <data name="DecompilerSettings.SortSwitchSections" xml:space="preserve">
+    <value>switch セクションを並べ替える</value>
+  </data>
   <data name="DecompilerSettings.SparseIntegerSwitch" xml:space="preserve">
     <value>IL コードがジャンプ テーブルを使用していなくても整数に対する switch を検出する</value>
   </data>
@@ -506,6 +524,9 @@
   </data>
   <data name="DecompilerSettings.UnsignedRightShift" xml:space="preserve">
     <value>符号なし右シフト (&gt;&gt;&gt;)</value>
+  </data>
+  <data name="DecompilerSettings.UseDefaultLiterals" xml:space="preserve">
+    <value>'default' リテラルを使用する</value>
   </data>
   <data name="DecompilerSettings.UseDiscards" xml:space="preserve">
     <value>破棄を使用する</value>

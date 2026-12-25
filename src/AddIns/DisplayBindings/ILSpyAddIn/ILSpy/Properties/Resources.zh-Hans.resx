@@ -300,6 +300,9 @@
   <data name="DecompilerSettings.CheckedOperators" xml:space="preserve">
     <value>用户定义的 checked 运算符</value>
   </data>
+  <data name="DecompilerSettings.CovariantReturns" xml:space="preserve">
+    <value>使用协变返回类型</value>
+  </data>
   <data name="DecompilerSettings.DecompileAnonymousMethodsLambdas" xml:space="preserve">
     <value>反编译匿名方法或 lambda</value>
   </data>
@@ -369,8 +372,14 @@
   <data name="DecompilerSettings.ExpandParamsArguments" xml:space="preserve">
     <value>通过移除显式数组创建来展开 params 参数</value>
   </data>
+  <data name="DecompilerSettings.ExtensionMembers" xml:space="preserve">
+    <value>使用扩展成员</value>
+  </data>
   <data name="DecompilerSettings.FSpecificOptions" xml:space="preserve">
     <value>F# 特定选项</value>
+  </data>
+  <data name="DecompilerSettings.FieldKeyword" xml:space="preserve">
+    <value>在属性访问器中使用“field”关键字</value>
   </data>
   <data name="DecompilerSettings.FileScopedNamespaces" xml:space="preserve">
     <value>使用文件作用域命名空间表达式 (File-scoped namespace)</value>
@@ -393,6 +402,9 @@
   <data name="DecompilerSettings.InitAccessors" xml:space="preserve">
     <value>允许 init; 访问器</value>
   </data>
+  <data name="DecompilerSettings.InlineArrays" xml:space="preserve">
+    <value>使用内联数组</value>
+  </data>
   <data name="DecompilerSettings.InsertUsingDeclarations" xml:space="preserve">
     <value>插入 using 声明</value>
   </data>
@@ -413,6 +425,9 @@
   </data>
   <data name="DecompilerSettings.IsUnmanagedAttributeOnTypeParametersShouldBeReplacedWithUnmanagedConstraints" xml:space="preserve">
     <value>类型参数上的 IsUnmanagedAttribute 应替换为 unmanaged 约束</value>
+  </data>
+  <data name="DecompilerSettings.LambdaOptionalAndParamsParameters" xml:space="preserve">
+    <value>在 lambda 表达式中使用可选参数和“params”参数</value>
   </data>
   <data name="DecompilerSettings.NativeIntegers" xml:space="preserve">
     <value>使用 nint/nuint 类型</value>
@@ -489,6 +504,9 @@
   <data name="DecompilerSettings.SortCustomAttributes" xml:space="preserve">
     <value>对自定义特性排序</value>
   </data>
+  <data name="DecompilerSettings.SortSwitchSections" xml:space="preserve">
+    <value>对 switch 节排序</value>
+  </data>
   <data name="DecompilerSettings.SparseIntegerSwitch" xml:space="preserve">
     <value>检测整型 switch 即使 IL 代码不使用跳转表</value>
   </data>
@@ -506,6 +524,9 @@
   </data>
   <data name="DecompilerSettings.UnsignedRightShift" xml:space="preserve">
     <value>无符号右移 (&gt;&gt;&gt;)</value>
+  </data>
+  <data name="DecompilerSettings.UseDefaultLiterals" xml:space="preserve">
+    <value>使用“default”字面量</value>
   </data>
   <data name="DecompilerSettings.UseDiscards" xml:space="preserve">
     <value>使用弃元</value>

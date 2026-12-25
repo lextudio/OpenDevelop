@@ -300,6 +300,9 @@ Biztosan folytatja?</value>
   <data name="DecompilerSettings.CheckedOperators" xml:space="preserve">
     <value>Felhasználó által definiált checked operátorok</value>
   </data>
+  <data name="DecompilerSettings.CovariantReturns" xml:space="preserve">
+    <value>Kovariáns visszatérési típusok használata</value>
+  </data>
   <data name="DecompilerSettings.DecompileAnonymousMethodsLambdas" xml:space="preserve">
     <value>Névtelen metódusok/lambdák visszafordítása</value>
   </data>
@@ -369,8 +372,14 @@ Biztosan folytatja?</value>
   <data name="DecompilerSettings.ExpandParamsArguments" xml:space="preserve">
     <value>A params argumentumok kibontása az explicit tömblétrehozás eltávolításával</value>
   </data>
+  <data name="DecompilerSettings.ExtensionMembers" xml:space="preserve">
+    <value>Bővítménytagok használata</value>
+  </data>
   <data name="DecompilerSettings.FSpecificOptions" xml:space="preserve">
     <value>F#-specifikus beállítások</value>
+  </data>
+  <data name="DecompilerSettings.FieldKeyword" xml:space="preserve">
+    <value>A field kulcsszó használata a tulajdonságelérőkben</value>
   </data>
   <data name="DecompilerSettings.FileScopedNamespaces" xml:space="preserve">
     <value>Fájl hatókörű névtér-deklarációk használata</value>
@@ -393,6 +402,9 @@ Biztosan folytatja?</value>
   <data name="DecompilerSettings.InitAccessors" xml:space="preserve">
     <value>init; hozzáférők engedélyezése</value>
   </data>
+  <data name="DecompilerSettings.InlineArrays" xml:space="preserve">
+    <value>Beágyazott tömbök használata</value>
+  </data>
   <data name="DecompilerSettings.InsertUsingDeclarations" xml:space="preserve">
     <value>using deklarációk beszúrása</value>
   </data>
@@ -413,6 +425,9 @@ Biztosan folytatja?</value>
   </data>
   <data name="DecompilerSettings.IsUnmanagedAttributeOnTypeParametersShouldBeReplacedWithUnmanagedConstraints" xml:space="preserve">
     <value>A típusparamétereken az IsUnmanagedAttribute lecserélendő „unmanaged” megszorításra</value>
+  </data>
+  <data name="DecompilerSettings.LambdaOptionalAndParamsParameters" xml:space="preserve">
+    <value>Választható és params paraméterek használata lambda kifejezésekben</value>
   </data>
   <data name="DecompilerSettings.NativeIntegers" xml:space="preserve">
     <value>nint/nuint típusok használata</value>
@@ -489,6 +504,9 @@ Biztosan folytatja?</value>
   <data name="DecompilerSettings.SortCustomAttributes" xml:space="preserve">
     <value>Egyéni attribútumok rendezése</value>
   </data>
+  <data name="DecompilerSettings.SortSwitchSections" xml:space="preserve">
+    <value>A switch szakaszainak rendezése</value>
+  </data>
   <data name="DecompilerSettings.SparseIntegerSwitch" xml:space="preserve">
     <value>Egész számon végzett switch felismerése akkor is, ha az IL-kód nem használ ugrótáblát</value>
   </data>
@@ -506,6 +524,9 @@ Biztosan folytatja?</value>
   </data>
   <data name="DecompilerSettings.UnsignedRightShift" xml:space="preserve">
     <value>Előjel nélküli jobbra léptetés (&gt;&gt;&gt;)</value>
+  </data>
+  <data name="DecompilerSettings.UseDefaultLiterals" xml:space="preserve">
+    <value>A default literálok használata</value>
   </data>
   <data name="DecompilerSettings.UseDiscards" xml:space="preserve">
     <value>Eldobások használata</value>

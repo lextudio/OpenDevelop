@@ -300,6 +300,9 @@ Weet u zeker dat u wilt doorgaan?</value>
   <data name="DecompilerSettings.CheckedOperators" xml:space="preserve">
     <value>Door de gebruiker gedefinieerde checked-operators</value>
   </data>
+  <data name="DecompilerSettings.CovariantReturns" xml:space="preserve">
+    <value>Covariante retourtypen gebruiken</value>
+  </data>
   <data name="DecompilerSettings.DecompileAnonymousMethodsLambdas" xml:space="preserve">
     <value>Anonieme methoden/lambda’s decompileren</value>
   </data>
@@ -369,8 +372,14 @@ Weet u zeker dat u wilt doorgaan?</value>
   <data name="DecompilerSettings.ExpandParamsArguments" xml:space="preserve">
     <value>params-argumenten uitbreiden door expliciete matrixcreatie te verwijderen</value>
   </data>
+  <data name="DecompilerSettings.ExtensionMembers" xml:space="preserve">
+    <value>Extensieleden gebruiken</value>
+  </data>
   <data name="DecompilerSettings.FSpecificOptions" xml:space="preserve">
     <value>F#-specifieke opties</value>
+  </data>
+  <data name="DecompilerSettings.FieldKeyword" xml:space="preserve">
+    <value>Het sleutelwoord 'field' gebruiken in eigenschapstoegangsmethoden</value>
   </data>
   <data name="DecompilerSettings.FileScopedNamespaces" xml:space="preserve">
     <value>Naamruimtedeclaraties met bestandsbereik gebruiken</value>
@@ -393,6 +402,9 @@ Weet u zeker dat u wilt doorgaan?</value>
   <data name="DecompilerSettings.InitAccessors" xml:space="preserve">
     <value>init;-accessors toestaan</value>
   </data>
+  <data name="DecompilerSettings.InlineArrays" xml:space="preserve">
+    <value>Inlinematrices gebruiken</value>
+  </data>
   <data name="DecompilerSettings.InsertUsingDeclarations" xml:space="preserve">
     <value>using-declaraties invoegen</value>
   </data>
@@ -413,6 +425,9 @@ Weet u zeker dat u wilt doorgaan?</value>
   </data>
   <data name="DecompilerSettings.IsUnmanagedAttributeOnTypeParametersShouldBeReplacedWithUnmanagedConstraints" xml:space="preserve">
     <value>IsUnmanagedAttribute voor typeparameters moet worden vervangen door 'unmanaged'-beperkingen</value>
+  </data>
+  <data name="DecompilerSettings.LambdaOptionalAndParamsParameters" xml:space="preserve">
+    <value>Optionele en 'params'-parameters gebruiken in lambda-expressies</value>
   </data>
   <data name="DecompilerSettings.NativeIntegers" xml:space="preserve">
     <value>nint-/nuint-typen gebruiken</value>
@@ -489,6 +504,9 @@ Weet u zeker dat u wilt doorgaan?</value>
   <data name="DecompilerSettings.SortCustomAttributes" xml:space="preserve">
     <value>Aangepaste kenmerken sorteren</value>
   </data>
+  <data name="DecompilerSettings.SortSwitchSections" xml:space="preserve">
+    <value>switch-secties sorteren</value>
+  </data>
   <data name="DecompilerSettings.SparseIntegerSwitch" xml:space="preserve">
     <value>switch op geheel getal detecteren, ook als de IL-code geen sprongtabel gebruikt</value>
   </data>
@@ -506,6 +524,9 @@ Weet u zeker dat u wilt doorgaan?</value>
   </data>
   <data name="DecompilerSettings.UnsignedRightShift" xml:space="preserve">
     <value>Rechtsverschuiving zonder teken (&gt;&gt;&gt;)</value>
+  </data>
+  <data name="DecompilerSettings.UseDefaultLiterals" xml:space="preserve">
+    <value>'default'-literals gebruiken</value>
   </data>
   <data name="DecompilerSettings.UseDiscards" xml:space="preserve">
     <value>Discards gebruiken</value>

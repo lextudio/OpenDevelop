@@ -300,6 +300,9 @@
   <data name="DecompilerSettings.CheckedOperators" xml:space="preserve">
     <value>사용자 정의 checked 연산자</value>
   </data>
+  <data name="DecompilerSettings.CovariantReturns" xml:space="preserve">
+    <value>공변 반환 형식 사용</value>
+  </data>
   <data name="DecompilerSettings.DecompileAnonymousMethodsLambdas" xml:space="preserve">
     <value>익명 메서드/람다 디컴파일</value>
   </data>
@@ -369,8 +372,14 @@
   <data name="DecompilerSettings.ExpandParamsArguments" xml:space="preserve">
     <value>명시적 배열 생성을 제거하여 params 인수 확장</value>
   </data>
+  <data name="DecompilerSettings.ExtensionMembers" xml:space="preserve">
+    <value>확장 멤버 사용</value>
+  </data>
   <data name="DecompilerSettings.FSpecificOptions" xml:space="preserve">
     <value>F# 관련 옵션</value>
+  </data>
+  <data name="DecompilerSettings.FieldKeyword" xml:space="preserve">
+    <value>속성 접근자에서 'field' 키워드 사용</value>
   </data>
   <data name="DecompilerSettings.FileScopedNamespaces" xml:space="preserve">
     <value>파일 범위 네임스페이스 선언 사용</value>
@@ -393,6 +402,9 @@
   <data name="DecompilerSettings.InitAccessors" xml:space="preserve">
     <value>init; 접근자 허용</value>
   </data>
+  <data name="DecompilerSettings.InlineArrays" xml:space="preserve">
+    <value>인라인 배열 사용</value>
+  </data>
   <data name="DecompilerSettings.InsertUsingDeclarations" xml:space="preserve">
     <value>using 선언 삽입</value>
   </data>
@@ -413,6 +425,9 @@
   </data>
   <data name="DecompilerSettings.IsUnmanagedAttributeOnTypeParametersShouldBeReplacedWithUnmanagedConstraints" xml:space="preserve">
     <value>형식 매개 변수의 IsUnmanagedAttribute를 'unmanaged' 제약 조건으로 대체</value>
+  </data>
+  <data name="DecompilerSettings.LambdaOptionalAndParamsParameters" xml:space="preserve">
+    <value>람다 식에서 선택적 매개 변수와 'params' 매개 변수 사용</value>
   </data>
   <data name="DecompilerSettings.NativeIntegers" xml:space="preserve">
     <value>nint/nuint 형식 사용</value>
@@ -489,6 +504,9 @@
   <data name="DecompilerSettings.SortCustomAttributes" xml:space="preserve">
     <value>사용자 지정 특성 정렬</value>
   </data>
+  <data name="DecompilerSettings.SortSwitchSections" xml:space="preserve">
+    <value>switch 섹션 정렬</value>
+  </data>
   <data name="DecompilerSettings.SparseIntegerSwitch" xml:space="preserve">
     <value>IL 코드가 점프 테이블을 사용하지 않더라도 정수에 대한 switch 검색</value>
   </data>
@@ -506,6 +524,9 @@
   </data>
   <data name="DecompilerSettings.UnsignedRightShift" xml:space="preserve">
     <value>부호 없는 오른쪽 시프트(&gt;&gt;&gt;)</value>
+  </data>
+  <data name="DecompilerSettings.UseDefaultLiterals" xml:space="preserve">
+    <value>'default' 리터럴 사용</value>
   </data>
   <data name="DecompilerSettings.UseDiscards" xml:space="preserve">
     <value>무시 항목 사용</value>

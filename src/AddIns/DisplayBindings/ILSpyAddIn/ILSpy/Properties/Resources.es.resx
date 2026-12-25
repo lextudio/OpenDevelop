@@ -300,6 +300,9 @@
   <data name="DecompilerSettings.CheckedOperators" xml:space="preserve">
     <value>Operadores checked definidos por el usuario</value>
   </data>
+  <data name="DecompilerSettings.CovariantReturns" xml:space="preserve">
+    <value>Usar tipos de valor devuelto covariantes</value>
+  </data>
   <data name="DecompilerSettings.DecompileAnonymousMethodsLambdas" xml:space="preserve">
     <value>Descompilar métodos anónimos y lambdas</value>
   </data>
@@ -369,8 +372,14 @@
   <data name="DecompilerSettings.ExpandParamsArguments" xml:space="preserve">
     <value>Expandir los argumentos params quitando la creación explícita de matrices</value>
   </data>
+  <data name="DecompilerSettings.ExtensionMembers" xml:space="preserve">
+    <value>Usar miembros de extensión</value>
+  </data>
   <data name="DecompilerSettings.FSpecificOptions" xml:space="preserve">
     <value>Opciones específicas de F#</value>
+  </data>
+  <data name="DecompilerSettings.FieldKeyword" xml:space="preserve">
+    <value>Usar la palabra clave 'field' en los descriptores de acceso de propiedades</value>
   </data>
   <data name="DecompilerSettings.FileScopedNamespaces" xml:space="preserve">
     <value>Usar declaraciones de espacio de nombres con ámbito de archivo</value>
@@ -393,6 +402,9 @@
   <data name="DecompilerSettings.InitAccessors" xml:space="preserve">
     <value>Permitir descriptores de acceso init;</value>
   </data>
+  <data name="DecompilerSettings.InlineArrays" xml:space="preserve">
+    <value>Usar matrices insertadas</value>
+  </data>
   <data name="DecompilerSettings.InsertUsingDeclarations" xml:space="preserve">
     <value>Insertar declaraciones using</value>
   </data>
@@ -413,6 +425,9 @@
   </data>
   <data name="DecompilerSettings.IsUnmanagedAttributeOnTypeParametersShouldBeReplacedWithUnmanagedConstraints" xml:space="preserve">
     <value>IsUnmanagedAttribute en parámetros de tipo debe reemplazarse por restricciones 'unmanaged'</value>
+  </data>
+  <data name="DecompilerSettings.LambdaOptionalAndParamsParameters" xml:space="preserve">
+    <value>Usar parámetros opcionales y 'params' en expresiones lambda</value>
   </data>
   <data name="DecompilerSettings.NativeIntegers" xml:space="preserve">
     <value>Usar los tipos nint/nuint</value>
@@ -489,6 +504,9 @@
   <data name="DecompilerSettings.SortCustomAttributes" xml:space="preserve">
     <value>Ordenar atributos personalizados</value>
   </data>
+  <data name="DecompilerSettings.SortSwitchSections" xml:space="preserve">
+    <value>Ordenar secciones switch</value>
+  </data>
   <data name="DecompilerSettings.SparseIntegerSwitch" xml:space="preserve">
     <value>Detectar switch sobre enteros aunque el código IL no use una tabla de saltos</value>
   </data>
@@ -506,6 +524,9 @@
   </data>
   <data name="DecompilerSettings.UnsignedRightShift" xml:space="preserve">
     <value>Desplazamiento a la derecha sin signo (&gt;&gt;&gt;)</value>
+  </data>
+  <data name="DecompilerSettings.UseDefaultLiterals" xml:space="preserve">
+    <value>Usar literales 'default'</value>
   </data>
   <data name="DecompilerSettings.UseDiscards" xml:space="preserve">
     <value>Usar descartes</value>

@@ -300,6 +300,9 @@ Haluatko varmasti jatkaa?</value>
   <data name="DecompilerSettings.CheckedOperators" xml:space="preserve">
     <value>Käyttäjän määrittämät checked-operaattorit</value>
   </data>
+  <data name="DecompilerSettings.CovariantReturns" xml:space="preserve">
+    <value>Käytä kovariantteja palautustyyppejä</value>
+  </data>
   <data name="DecompilerSettings.DecompileAnonymousMethodsLambdas" xml:space="preserve">
     <value>Pura anonyymit metodit/lambdat</value>
   </data>
@@ -369,8 +372,14 @@ Haluatko varmasti jatkaa?</value>
   <data name="DecompilerSettings.ExpandParamsArguments" xml:space="preserve">
     <value>Laajenna params-argumentit poistamalla taulukon eksplisiittinen luonti</value>
   </data>
+  <data name="DecompilerSettings.ExtensionMembers" xml:space="preserve">
+    <value>Käytä laajennusjäseniä</value>
+  </data>
   <data name="DecompilerSettings.FSpecificOptions" xml:space="preserve">
     <value>F#-kohtaiset asetukset</value>
+  </data>
+  <data name="DecompilerSettings.FieldKeyword" xml:space="preserve">
+    <value>Käytä field-avainsanaa ominaisuuksien saantimetodeissa</value>
   </data>
   <data name="DecompilerSettings.FileScopedNamespaces" xml:space="preserve">
     <value>Käytä tiedostotason nimitilamäärityksiä</value>
@@ -393,6 +402,9 @@ Haluatko varmasti jatkaa?</value>
   <data name="DecompilerSettings.InitAccessors" xml:space="preserve">
     <value>Salli init;-lukijat</value>
   </data>
+  <data name="DecompilerSettings.InlineArrays" xml:space="preserve">
+    <value>Käytä sisäisiä taulukoita</value>
+  </data>
   <data name="DecompilerSettings.InsertUsingDeclarations" xml:space="preserve">
     <value>Lisää using-määritykset</value>
   </data>
@@ -413,6 +425,9 @@ Haluatko varmasti jatkaa?</value>
   </data>
   <data name="DecompilerSettings.IsUnmanagedAttributeOnTypeParametersShouldBeReplacedWithUnmanagedConstraints" xml:space="preserve">
     <value>Tyyppiparametrien IsUnmanagedAttribute tulee korvata unmanaged-rajoituksilla</value>
+  </data>
+  <data name="DecompilerSettings.LambdaOptionalAndParamsParameters" xml:space="preserve">
+    <value>Käytä valinnaisia ja params-parametreja lambda-lausekkeissa</value>
   </data>
   <data name="DecompilerSettings.NativeIntegers" xml:space="preserve">
     <value>Käytä nint-/nuint-tyyppejä</value>
@@ -489,6 +504,9 @@ Haluatko varmasti jatkaa?</value>
   <data name="DecompilerSettings.SortCustomAttributes" xml:space="preserve">
     <value>Lajittele mukautetut attribuutit</value>
   </data>
+  <data name="DecompilerSettings.SortSwitchSections" xml:space="preserve">
+    <value>Lajittele switch-osat</value>
+  </data>
   <data name="DecompilerSettings.SparseIntegerSwitch" xml:space="preserve">
     <value>Tunnista switch kokonaisluvulla, vaikka IL-koodi ei käytä hyppytaulukkoa</value>
   </data>
@@ -506,6 +524,9 @@ Haluatko varmasti jatkaa?</value>
   </data>
   <data name="DecompilerSettings.UnsignedRightShift" xml:space="preserve">
     <value>Etumerkitön siirto oikealle (&gt;&gt;&gt;)</value>
+  </data>
+  <data name="DecompilerSettings.UseDefaultLiterals" xml:space="preserve">
+    <value>Käytä default-literaaleja</value>
   </data>
   <data name="DecompilerSettings.UseDiscards" xml:space="preserve">
     <value>Käytä hylkäyksiä</value>

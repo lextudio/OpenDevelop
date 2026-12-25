@@ -300,6 +300,9 @@ Devam etmek istediğinizden emin misiniz?</value>
   <data name="DecompilerSettings.CheckedOperators" xml:space="preserve">
     <value>Kullanıcı tanımlı checked işleçleri</value>
   </data>
+  <data name="DecompilerSettings.CovariantReturns" xml:space="preserve">
+    <value>Kovaryant dönüş türlerini kullan</value>
+  </data>
   <data name="DecompilerSettings.DecompileAnonymousMethodsLambdas" xml:space="preserve">
     <value>Anonim yöntemleri/lambdaları kaynağa dönüştür</value>
   </data>
@@ -369,8 +372,14 @@ Devam etmek istediğinizden emin misiniz?</value>
   <data name="DecompilerSettings.ExpandParamsArguments" xml:space="preserve">
     <value>Açık dizi oluşturmayı kaldırarak params bağımsız değişkenlerini genişlet</value>
   </data>
+  <data name="DecompilerSettings.ExtensionMembers" xml:space="preserve">
+    <value>Uzantı üyelerini kullan</value>
+  </data>
   <data name="DecompilerSettings.FSpecificOptions" xml:space="preserve">
     <value>F#'a özgü seçenekler</value>
+  </data>
+  <data name="DecompilerSettings.FieldKeyword" xml:space="preserve">
+    <value>Özellik erişimcilerinde 'field' anahtar sözcüğünü kullan</value>
   </data>
   <data name="DecompilerSettings.FileScopedNamespaces" xml:space="preserve">
     <value>Dosya kapsamlı ad alanı bildirimlerini kullan</value>
@@ -393,6 +402,9 @@ Devam etmek istediğinizden emin misiniz?</value>
   <data name="DecompilerSettings.InitAccessors" xml:space="preserve">
     <value>init; erişimcilerine izin ver</value>
   </data>
+  <data name="DecompilerSettings.InlineArrays" xml:space="preserve">
+    <value>Satır içi dizileri kullan</value>
+  </data>
   <data name="DecompilerSettings.InsertUsingDeclarations" xml:space="preserve">
     <value>using bildirimlerini ekle</value>
   </data>
@@ -413,6 +425,9 @@ Devam etmek istediğinizden emin misiniz?</value>
   </data>
   <data name="DecompilerSettings.IsUnmanagedAttributeOnTypeParametersShouldBeReplacedWithUnmanagedConstraints" xml:space="preserve">
     <value>Tür parametrelerindeki IsUnmanagedAttribute, 'unmanaged' kısıtlamalarıyla değiştirilmeli</value>
+  </data>
+  <data name="DecompilerSettings.LambdaOptionalAndParamsParameters" xml:space="preserve">
+    <value>Lambda ifadelerinde isteğe bağlı ve 'params' parametrelerini kullan</value>
   </data>
   <data name="DecompilerSettings.NativeIntegers" xml:space="preserve">
     <value>nint/nuint türlerini kullan</value>
@@ -489,6 +504,9 @@ Devam etmek istediğinizden emin misiniz?</value>
   <data name="DecompilerSettings.SortCustomAttributes" xml:space="preserve">
     <value>Özel öznitelikleri sırala</value>
   </data>
+  <data name="DecompilerSettings.SortSwitchSections" xml:space="preserve">
+    <value>switch bölümlerini sırala</value>
+  </data>
   <data name="DecompilerSettings.SparseIntegerSwitch" xml:space="preserve">
     <value>IL kodu atlama tablosu kullanmasa bile tamsayı üzerindeki switch'i algıla</value>
   </data>
@@ -506,6 +524,9 @@ Devam etmek istediğinizden emin misiniz?</value>
   </data>
   <data name="DecompilerSettings.UnsignedRightShift" xml:space="preserve">
     <value>İşaretsiz sağa kaydırma (&gt;&gt;&gt;)</value>
+  </data>
+  <data name="DecompilerSettings.UseDefaultLiterals" xml:space="preserve">
+    <value>'default' sabit değerlerini kullan</value>
   </data>
   <data name="DecompilerSettings.UseDiscards" xml:space="preserve">
     <value>Atılanları kullan</value>

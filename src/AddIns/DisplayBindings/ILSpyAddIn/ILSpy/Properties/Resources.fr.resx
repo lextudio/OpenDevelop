@@ -300,6 +300,9 @@ Voulez-vous vraiment continuer ?</value>
   <data name="DecompilerSettings.CheckedOperators" xml:space="preserve">
     <value>Opérateurs checked définis par l’utilisateur</value>
   </data>
+  <data name="DecompilerSettings.CovariantReturns" xml:space="preserve">
+    <value>Utiliser les types de retour covariants</value>
+  </data>
   <data name="DecompilerSettings.DecompileAnonymousMethodsLambdas" xml:space="preserve">
     <value>Décompiler les méthodes anonymes/lambdas</value>
   </data>
@@ -369,8 +372,14 @@ Voulez-vous vraiment continuer ?</value>
   <data name="DecompilerSettings.ExpandParamsArguments" xml:space="preserve">
     <value>Développer les arguments params en supprimant la création explicite de tableau</value>
   </data>
+  <data name="DecompilerSettings.ExtensionMembers" xml:space="preserve">
+    <value>Utiliser les membres d'extension</value>
+  </data>
   <data name="DecompilerSettings.FSpecificOptions" xml:space="preserve">
     <value>Options spécifiques à F#</value>
+  </data>
+  <data name="DecompilerSettings.FieldKeyword" xml:space="preserve">
+    <value>Utiliser le mot clé 'field' dans les accesseurs de propriété</value>
   </data>
   <data name="DecompilerSettings.FileScopedNamespaces" xml:space="preserve">
     <value>Utiliser les déclarations d’espace de noms à portée de fichier</value>
@@ -393,6 +402,9 @@ Voulez-vous vraiment continuer ?</value>
   <data name="DecompilerSettings.InitAccessors" xml:space="preserve">
     <value>Autoriser les accesseurs init;</value>
   </data>
+  <data name="DecompilerSettings.InlineArrays" xml:space="preserve">
+    <value>Utiliser les tableaux inline</value>
+  </data>
   <data name="DecompilerSettings.InsertUsingDeclarations" xml:space="preserve">
     <value>Insérer les déclarations using</value>
   </data>
@@ -413,6 +425,9 @@ Voulez-vous vraiment continuer ?</value>
   </data>
   <data name="DecompilerSettings.IsUnmanagedAttributeOnTypeParametersShouldBeReplacedWithUnmanagedConstraints" xml:space="preserve">
     <value>IsUnmanagedAttribute sur les paramètres de type doit être remplacé par des contraintes « unmanaged »</value>
+  </data>
+  <data name="DecompilerSettings.LambdaOptionalAndParamsParameters" xml:space="preserve">
+    <value>Utiliser les paramètres facultatifs et 'params' dans les expressions lambda</value>
   </data>
   <data name="DecompilerSettings.NativeIntegers" xml:space="preserve">
     <value>Utiliser les types nint/nuint</value>
@@ -489,6 +504,9 @@ Voulez-vous vraiment continuer ?</value>
   <data name="DecompilerSettings.SortCustomAttributes" xml:space="preserve">
     <value>Trier les attributs personnalisés</value>
   </data>
+  <data name="DecompilerSettings.SortSwitchSections" xml:space="preserve">
+    <value>Trier les sections switch</value>
+  </data>
   <data name="DecompilerSettings.SparseIntegerSwitch" xml:space="preserve">
     <value>Détecter switch sur entier même si le code IL n’utilise pas de table de sauts</value>
   </data>
@@ -506,6 +524,9 @@ Voulez-vous vraiment continuer ?</value>
   </data>
   <data name="DecompilerSettings.UnsignedRightShift" xml:space="preserve">
     <value>Décalage à droite non signé (&gt;&gt;&gt;)</value>
+  </data>
+  <data name="DecompilerSettings.UseDefaultLiterals" xml:space="preserve">
+    <value>Utiliser les littéraux 'default'</value>
   </data>
   <data name="DecompilerSettings.UseDiscards" xml:space="preserve">
     <value>Utiliser les variables discard</value>

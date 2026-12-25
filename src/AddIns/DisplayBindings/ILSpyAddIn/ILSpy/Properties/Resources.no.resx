@@ -300,6 +300,9 @@ Er du sikker på at du vil fortsette?</value>
   <data name="DecompilerSettings.CheckedOperators" xml:space="preserve">
     <value>Brukerdefinerte checked-operatorer</value>
   </data>
+  <data name="DecompilerSettings.CovariantReturns" xml:space="preserve">
+    <value>Bruk kovariante returtyper</value>
+  </data>
   <data name="DecompilerSettings.DecompileAnonymousMethodsLambdas" xml:space="preserve">
     <value>Dekompiler anonyme metoder/lambdauttrykk</value>
   </data>
@@ -369,8 +372,14 @@ Er du sikker på at du vil fortsette?</value>
   <data name="DecompilerSettings.ExpandParamsArguments" xml:space="preserve">
     <value>Utvid params-argumenter ved å fjerne eksplisitt oppretting av matriser</value>
   </data>
+  <data name="DecompilerSettings.ExtensionMembers" xml:space="preserve">
+    <value>Bruk utvidelsesmedlemmer</value>
+  </data>
   <data name="DecompilerSettings.FSpecificOptions" xml:space="preserve">
     <value>F#-spesifikke alternativer</value>
+  </data>
+  <data name="DecompilerSettings.FieldKeyword" xml:space="preserve">
+    <value>Bruk nøkkelordet field i egenskapstilgangsmetoder</value>
   </data>
   <data name="DecompilerSettings.FileScopedNamespaces" xml:space="preserve">
     <value>Bruk navneområdedeklarasjoner med filomfang</value>
@@ -393,6 +402,9 @@ Er du sikker på at du vil fortsette?</value>
   <data name="DecompilerSettings.InitAccessors" xml:space="preserve">
     <value>Tillat init;-tilgangsmetoder</value>
   </data>
+  <data name="DecompilerSettings.InlineArrays" xml:space="preserve">
+    <value>Bruk innebygde matriser</value>
+  </data>
   <data name="DecompilerSettings.InsertUsingDeclarations" xml:space="preserve">
     <value>Sett inn using-deklarasjoner</value>
   </data>
@@ -413,6 +425,9 @@ Er du sikker på at du vil fortsette?</value>
   </data>
   <data name="DecompilerSettings.IsUnmanagedAttributeOnTypeParametersShouldBeReplacedWithUnmanagedConstraints" xml:space="preserve">
     <value>IsUnmanagedAttribute på typeparametere bør erstattes med unmanaged-begrensninger</value>
+  </data>
+  <data name="DecompilerSettings.LambdaOptionalAndParamsParameters" xml:space="preserve">
+    <value>Bruk valgfrie parametere og params-parametere i lambda-uttrykk</value>
   </data>
   <data name="DecompilerSettings.NativeIntegers" xml:space="preserve">
     <value>Bruk typene nint/nuint</value>
@@ -489,6 +504,9 @@ Er du sikker på at du vil fortsette?</value>
   <data name="DecompilerSettings.SortCustomAttributes" xml:space="preserve">
     <value>Sorter egendefinerte attributter</value>
   </data>
+  <data name="DecompilerSettings.SortSwitchSections" xml:space="preserve">
+    <value>Sorter switch-seksjoner</value>
+  </data>
   <data name="DecompilerSettings.SparseIntegerSwitch" xml:space="preserve">
     <value>Registrer switch på heltall selv om IL-koden ikke bruker en hopptabell</value>
   </data>
@@ -506,6 +524,9 @@ Er du sikker på at du vil fortsette?</value>
   </data>
   <data name="DecompilerSettings.UnsignedRightShift" xml:space="preserve">
     <value>Usignert høyreskift (&gt;&gt;&gt;)</value>
+  </data>
+  <data name="DecompilerSettings.UseDefaultLiterals" xml:space="preserve">
+    <value>Bruk default-literaler</value>
   </data>
   <data name="DecompilerSettings.UseDiscards" xml:space="preserve">
     <value>Bruk forkastinger</value>

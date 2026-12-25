@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
+using System.Reflection;
 using System.Xml.Linq;
 using ICSharpCode.Decompiler;
 using ICSharpCode.Decompiler.CSharp;
@@ -116,4 +118,16 @@ public class DecompilerChoicesTests
 	static XElement ILSpy(string version, string braces) => new("ILSpy",
 		new XElement("SessionSettings", new XElement("FilterSettings", new XElement("LanguageVersion", version))),
 		new XElement("DecompilerSettings", new XAttribute("AlwaysUseBraces", braces), new XAttribute("StringInterpolation", "false")));
+
+	[Fact]
+	public void EveryOptionOfILSpysDialogHasAText()
+	{
+		var settings = new ICSharpCode.ILSpyX.Settings.DecompilerSettings();
+		var options = typeof(DecompilerSettings).GetProperties().Where(p => p.GetCustomAttribute<BrowsableAttribute>()?.Browsable != false)
+			.Select(p => new ICSharpCode.ILSpy.Options.DecompilerSettingsItemViewModel(p, settings)).ToArray();
+		Assert.NotEmpty(options);
+		// The dialog shows the name of a text that is missing.
+		Assert.Empty(options.Where(o => o.Description.StartsWith("DecompilerSettings.") || o.Property.GetCustomAttribute<DescriptionAttribute>() == null || o.Category.StartsWith("DecompilerSettings."))
+			.Select(o => o.Category + ": " + o.Description));
+	}
 }

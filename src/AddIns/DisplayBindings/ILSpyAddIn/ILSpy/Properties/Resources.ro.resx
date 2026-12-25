@@ -300,6 +300,9 @@ Sigur doriți să continuați?</value>
   <data name="DecompilerSettings.CheckedOperators" xml:space="preserve">
     <value>Operatori checked definiți de utilizator</value>
   </data>
+  <data name="DecompilerSettings.CovariantReturns" xml:space="preserve">
+    <value>Folosește tipuri de returnare covariante</value>
+  </data>
   <data name="DecompilerSettings.DecompileAnonymousMethodsLambdas" xml:space="preserve">
     <value>Decompilează metodele anonime/expresiile lambda</value>
   </data>
@@ -369,8 +372,14 @@ Sigur doriți să continuați?</value>
   <data name="DecompilerSettings.ExpandParamsArguments" xml:space="preserve">
     <value>Extinde argumentele params prin eliminarea creării explicite a matricei</value>
   </data>
+  <data name="DecompilerSettings.ExtensionMembers" xml:space="preserve">
+    <value>Folosește membri de extensie</value>
+  </data>
   <data name="DecompilerSettings.FSpecificOptions" xml:space="preserve">
     <value>Opțiuni specifice F#</value>
+  </data>
+  <data name="DecompilerSettings.FieldKeyword" xml:space="preserve">
+    <value>Folosește cuvântul cheie „field” în accesorii de proprietate</value>
   </data>
   <data name="DecompilerSettings.FileScopedNamespaces" xml:space="preserve">
     <value>Folosește declarații de spațiu de nume cu domeniul fișierului</value>
@@ -393,6 +402,9 @@ Sigur doriți să continuați?</value>
   <data name="DecompilerSettings.InitAccessors" xml:space="preserve">
     <value>Permite accesori init;</value>
   </data>
+  <data name="DecompilerSettings.InlineArrays" xml:space="preserve">
+    <value>Folosește tablouri inline</value>
+  </data>
   <data name="DecompilerSettings.InsertUsingDeclarations" xml:space="preserve">
     <value>Inserează declarații using</value>
   </data>
@@ -413,6 +425,9 @@ Sigur doriți să continuați?</value>
   </data>
   <data name="DecompilerSettings.IsUnmanagedAttributeOnTypeParametersShouldBeReplacedWithUnmanagedConstraints" xml:space="preserve">
     <value>IsUnmanagedAttribute pe parametrii de tip trebuie înlocuit cu constrângeri „unmanaged”</value>
+  </data>
+  <data name="DecompilerSettings.LambdaOptionalAndParamsParameters" xml:space="preserve">
+    <value>Folosește parametri opționali și „params” în expresiile lambda</value>
   </data>
   <data name="DecompilerSettings.NativeIntegers" xml:space="preserve">
     <value>Folosește tipurile nint/nuint</value>
@@ -489,6 +504,9 @@ Sigur doriți să continuați?</value>
   <data name="DecompilerSettings.SortCustomAttributes" xml:space="preserve">
     <value>Sortează atributele particularizate</value>
   </data>
+  <data name="DecompilerSettings.SortSwitchSections" xml:space="preserve">
+    <value>Sortează secțiunile switch</value>
+  </data>
   <data name="DecompilerSettings.SparseIntegerSwitch" xml:space="preserve">
     <value>Detectează switch pe număr întreg chiar dacă codul IL nu folosește un tabel de salturi</value>
   </data>
@@ -506,6 +524,9 @@ Sigur doriți să continuați?</value>
   </data>
   <data name="DecompilerSettings.UnsignedRightShift" xml:space="preserve">
     <value>Deplasare la dreapta fără semn (&gt;&gt;&gt;)</value>
+  </data>
+  <data name="DecompilerSettings.UseDefaultLiterals" xml:space="preserve">
+    <value>Folosește literali „default”</value>
   </data>
   <data name="DecompilerSettings.UseDiscards" xml:space="preserve">
     <value>Folosește variabile de eliminare</value>
