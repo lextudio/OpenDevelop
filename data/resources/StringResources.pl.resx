@@ -4055,6 +4055,9 @@ Opcjonalnie możesz podać katalog roboczy i argumenty wiersza polecenia.
   <data name="ICSharpCode.CppBinding.BuildToolsNotFound" xml:space="preserve">
     <value>Projekty C++ wymagają narzędzi kompilacji C++, których nie znaleziono. Zainstaluj pakiet roboczy „Programowanie aplikacji klasycznych w języku C++” za pomocą Instalatora programu Visual Studio, a następnie załaduj projekt ponownie.</value>
   </data>
+  <data name="ICSharpCode.CppBinding.CliSupportNotFound" xml:space="preserve">
+    <value>Projekt używa C++/CLI, którego obsługi nie znaleziono. Zainstaluj pojedynczy składnik „Obsługa C++/CLI” dla używanych narzędzi kompilacji C++ za pomocą Instalatora programu Visual Studio.</value>
+  </data>
   <data name="ICSharpCode.Refactoring.NoClassOrOverridableSymbolUnderCursorError" xml:space="preserve">
     <value>Zaznaczony element nie jest klasą ani składową przesłanialną, więc nie można pokazać symboli pochodnych.</value>
   </data>

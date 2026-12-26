@@ -2069,6 +2069,9 @@ Ayrıca bir ayarı proje dosyası yerine kullanıcı dosyası(.user-file) içind
   <data name="ICSharpCode.CppBinding.BuildToolsNotFound" xml:space="preserve">
     <value>C++ projeleri, bulunamayan C++ derleme araçlarına gereksinim duyar. Visual Studio Yükleyicisi ile "C++ ile masaüstü geliştirme" iş yükünü yükleyin, ardından projeyi yeniden yükleyin.</value>
   </data>
+  <data name="ICSharpCode.CppBinding.CliSupportNotFound" xml:space="preserve">
+    <value>Proje C++/CLI kullanıyor, ancak bunun desteği bulunamadı. Visual Studio Yükleyicisi ile C++ derleme araçlarınız için "C++/CLI desteği" tek bileşenini yükleyin.</value>
+  </data>
   <data name="ICSharpCode.FiletypeRegisterer.BinaryResourceFilesFileAssozisation" xml:space="preserve">
     <value>.NET Kaynak Dosyası(ikili)</value>
   </data>

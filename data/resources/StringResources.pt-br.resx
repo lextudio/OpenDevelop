@@ -3908,6 +3908,9 @@ Eles deixarão de funcionar enquanto este AddIn estiver suspenso! Tem certeza de
   <data name="ICSharpCode.CppBinding.BuildToolsNotFound" xml:space="preserve">
     <value>Os projetos C++ precisam das ferramentas de build do C++, que não foram encontradas. Instale a carga de trabalho "Desenvolvimento para desktop com C++" com o Instalador do Visual Studio e recarregue o projeto.</value>
   </data>
+  <data name="ICSharpCode.CppBinding.CliSupportNotFound" xml:space="preserve">
+    <value>O projeto usa C++/CLI, cujo suporte não foi encontrado. Instale o componente individual "Suporte para C++/CLI" das suas ferramentas de build do C++ com o Instalador do Visual Studio.</value>
+  </data>
   <data name="ICSharpCode.Refactoring.NoClassOrOverridableSymbolUnderCursorError" xml:space="preserve">
     <value>O elemento selecionado não é uma classe nem um membro substituível, portanto não é possível mostrar símbolos derivados.</value>
   </data>

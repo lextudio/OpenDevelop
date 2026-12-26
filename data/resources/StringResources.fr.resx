@@ -2069,6 +2069,9 @@ Vous pouvez aussi choisir de stocker la configuration dans le fichier .user-file
   <data name="ICSharpCode.CppBinding.BuildToolsNotFound" xml:space="preserve">
     <value>Les projets C++ nécessitent les outils de génération C++, qui sont introuvables. Installez la charge de travail « Développement Desktop en C++ » avec Visual Studio Installer, puis rechargez le projet.</value>
   </data>
+  <data name="ICSharpCode.CppBinding.CliSupportNotFound" xml:space="preserve">
+    <value>Le projet utilise C++/CLI, dont la prise en charge est introuvable. Installez le composant individuel « Prise en charge de C++/CLI » pour vos outils de génération C++ avec Visual Studio Installer.</value>
+  </data>
   <data name="ICSharpCode.FiletypeRegisterer.BinaryResourceFilesFileAssozisation" xml:space="preserve">
     <value>Fichier ressource .NET (binaire)</value>
   </data>

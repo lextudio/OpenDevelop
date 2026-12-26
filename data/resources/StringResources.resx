@@ -2325,6 +2325,9 @@ You can also choose to store the setting in the .user-file instead of the projec
   <data name="ICSharpCode.CppBinding.BuildToolsNotFound" xml:space="preserve">
     <value>C++ projects need the C++ build tools, which were not found. Install the workload "Desktop development with C++" with the Visual Studio Installer, then reload the project.</value>
   </data>
+  <data name="ICSharpCode.CppBinding.CliSupportNotFound" xml:space="preserve">
+    <value>The project uses C++/CLI, whose support was not found. Install the individual component "C++/CLI support" for your C++ build tools with the Visual Studio Installer.</value>
+  </data>
   <data name="ICSharpCode.FiletypeRegisterer.BinaryResourceFilesFileAssozisation" xml:space="preserve">
     <value>.NET Resource File (binary)</value>
   </data>

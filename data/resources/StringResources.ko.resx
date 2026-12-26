@@ -4192,6 +4192,9 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
   <data name="ICSharpCode.CppBinding.BuildToolsNotFound" xml:space="preserve">
     <value>C++ 프로젝트에는 C++ 빌드 도구가 필요하지만 찾을 수 없습니다. Visual Studio 설치 관리자에서 "C++를 사용한 데스크톱 개발" 워크로드를 설치한 다음 프로젝트를 다시 로드하세요.</value>
   </data>
+  <data name="ICSharpCode.CppBinding.CliSupportNotFound" xml:space="preserve">
+    <value>프로젝트에서 C++/CLI를 사용하지만 해당 지원을 찾을 수 없습니다. Visual Studio 설치 관리자의 개별 구성 요소에서 사용 중인 C++ 빌드 도구용 "C++/CLI 지원"을 설치하세요.</value>
+  </data>
   <data name="ICSharpCode.Refactoring.NoClassOrOverridableSymbolUnderCursorError" xml:space="preserve">
     <value>선택한 요소가 클래스나 재정의 가능한 멤버가 아니므로 파생 기호를 표시할 수 없습니다.</value>
   </data>

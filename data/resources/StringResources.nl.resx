@@ -2007,6 +2007,9 @@ Er kan worden gekozen voor opslag van de instellingen in het .user bestand inpla
   <data name="ICSharpCode.CppBinding.BuildToolsNotFound" xml:space="preserve">
     <value>C++-projecten hebben de C++-buildtools nodig, die niet zijn gevonden. Installeer met het Visual Studio-installatieprogramma de workload "Desktopontwikkeling met C++" en laad het project daarna opnieuw.</value>
   </data>
+  <data name="ICSharpCode.CppBinding.CliSupportNotFound" xml:space="preserve">
+    <value>Het project gebruikt C++/CLI, waarvan de ondersteuning niet is gevonden. Installeer met het Visual Studio-installatieprogramma het afzonderlijke onderdeel "C++/CLI-ondersteuning" voor uw C++-buildtools.</value>
+  </data>
   <data name="ICSharpCode.FiletypeRegisterer.BinaryResourceFilesFileAssozisation" xml:space="preserve">
     <value>.NET hulpbron bestand (binair)</value>
   </data>

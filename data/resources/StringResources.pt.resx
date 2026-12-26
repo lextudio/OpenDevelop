@@ -4015,6 +4015,9 @@ Opcionalmente, pode especificar uma pasta de trabalho e argumentos da linha de c
   <data name="ICSharpCode.CppBinding.BuildToolsNotFound" xml:space="preserve">
     <value>Os projetos C++ precisam das ferramentas de compilação C++, que não foram encontradas. Instale a carga de trabalho "Desenvolvimento de ambiente de trabalho com C++" com o Instalador do Visual Studio e volte a carregar o projeto.</value>
   </data>
+  <data name="ICSharpCode.CppBinding.CliSupportNotFound" xml:space="preserve">
+    <value>O projeto utiliza C++/CLI, cujo suporte não foi encontrado. Instale o componente individual "Suporte para C++/CLI" das suas ferramentas de compilação C++ com o Instalador do Visual Studio.</value>
+  </data>
   <data name="ICSharpCode.Refactoring.NoClassOrOverridableSymbolUnderCursorError" xml:space="preserve">
     <value>O elemento seleccionado não é uma classe nem um membro substituível, pelo que não é possível mostrar símbolos derivados.</value>
   </data>

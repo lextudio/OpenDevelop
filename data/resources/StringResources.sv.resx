@@ -1703,6 +1703,9 @@ Du kan även välja att lagra inställningen i .user-filen istället för projek
   <data name="ICSharpCode.CppBinding.BuildToolsNotFound" xml:space="preserve">
     <value>C++-projekt behöver byggverktygen för C++, som inte hittades. Installera arbetsbelastningen "Desktop development with C++" med Visual Studio Installer och läs sedan in projektet igen.</value>
   </data>
+  <data name="ICSharpCode.CppBinding.CliSupportNotFound" xml:space="preserve">
+    <value>Projektet använder C++/CLI, men stödet för det hittades inte. Installera den enskilda komponenten "C++/CLI support" för dina byggverktyg för C++ med Visual Studio Installer.</value>
+  </data>
   <data name="ICSharpCode.FiletypeRegisterer.BinaryResourceFilesFileAssozisation" xml:space="preserve">
     <value>.NET Resursfil (binär)</value>
   </data>

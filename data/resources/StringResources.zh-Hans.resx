@@ -1983,6 +1983,9 @@
   <data name="ICSharpCode.CppBinding.BuildToolsNotFound" xml:space="preserve">
     <value>C++ 项目需要 C++ 生成工具，但未找到。请用 Visual Studio 安装程序安装“使用 C++ 的桌面开发”工作负荷，然后重新加载项目。</value>
   </data>
+  <data name="ICSharpCode.CppBinding.CliSupportNotFound" xml:space="preserve">
+    <value>项目使用 C++/CLI，但未找到对它的支持。请用 Visual Studio 安装程序，在“单个组件”中安装与 C++ 生成工具对应的“C++/CLI 支持”。</value>
+  </data>
   <data name="ICSharpCode.FiletypeRegisterer.BinaryResourceFilesFileAssozisation" xml:space="preserve">
     <value>.NET 资源文件（二进制）</value>
   </data>

@@ -1923,6 +1923,9 @@
   <data name="ICSharpCode.CppBinding.BuildToolsNotFound" xml:space="preserve">
     <value>C++ 專案需要 C++ 建置工具，但找不到。請用 Visual Studio 安裝程式安裝「使用 C++ 的桌面開發」工作負載，然後重新載入專案。</value>
   </data>
+  <data name="ICSharpCode.CppBinding.CliSupportNotFound" xml:space="preserve">
+    <value>專案使用 C++/CLI，但找不到對它的支援。請用 Visual Studio 安裝程式，在「個別元件」中安裝與 C++ 建置工具對應的「C++/CLI 支援」。</value>
+  </data>
   <data name="ICSharpCode.FiletypeRegisterer.BinaryResourceFilesFileAssozisation" xml:space="preserve">
     <value>.NET 資源檔（二進位）</value>
   </data>

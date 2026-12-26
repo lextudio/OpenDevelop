@@ -3610,6 +3610,9 @@ Puteți, de asemenea, alege să stocați setarea în fișierul .user în loc de 
   <data name="ICSharpCode.CppBinding.BuildToolsNotFound" xml:space="preserve">
     <value>Proiectele C++ au nevoie de instrumentele de compilare C++, care nu au fost găsite. Instalați setul de componente „Desktop development with C++” cu Visual Studio Installer, apoi reîncărcați proiectul.</value>
   </data>
+  <data name="ICSharpCode.CppBinding.CliSupportNotFound" xml:space="preserve">
+    <value>Proiectul folosește C++/CLI, a cărui asistență nu a fost găsită. Instalați cu Visual Studio Installer componenta individuală „C++/CLI support” pentru instrumentele de compilare C++.</value>
+  </data>
   <data name="ICSharpCode.Refactoring.NoClassOrOverridableSymbolUnderCursorError" xml:space="preserve">
     <value>Elementul selectat nu este o clasă sau un membru care poate fi suprascris, deci nu se pot afișa simbolurile derivate.</value>
   </data>

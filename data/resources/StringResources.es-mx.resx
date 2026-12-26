@@ -2066,6 +2066,9 @@ También puede elegir guardar la opción en el archivo .user en lugar de en el a
   <data name="ICSharpCode.CppBinding.BuildToolsNotFound" xml:space="preserve">
     <value>Los proyectos de C++ necesitan las herramientas de compilación de C++, que no se encontraron. Instale la carga de trabajo "Desarrollo para el escritorio con C++" con el Instalador de Visual Studio y vuelva a cargar el proyecto.</value>
   </data>
+  <data name="ICSharpCode.CppBinding.CliSupportNotFound" xml:space="preserve">
+    <value>El proyecto usa C++/CLI, cuya compatibilidad no se encontró. Instale el componente individual "Compatibilidad con C++/CLI" para sus herramientas de compilación de C++ con el Instalador de Visual Studio.</value>
+  </data>
   <data name="ICSharpCode.FiletypeRegisterer.BinaryResourceFilesFileAssozisation" xml:space="preserve">
     <value>Archivo de recurso .NET (binario)</value>
   </data>

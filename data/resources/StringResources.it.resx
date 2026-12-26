@@ -2075,6 +2075,9 @@ Puoi anche scegliere di memorizzare le impostazioni in un file .user invece che 
   <data name="ICSharpCode.CppBinding.BuildToolsNotFound" xml:space="preserve">
     <value>I progetti C++ richiedono gli strumenti di compilazione C++, che non sono stati trovati. Installare il carico di lavoro "Sviluppo di applicazioni desktop con C++" con il programma di installazione di Visual Studio, quindi ricaricare il progetto.</value>
   </data>
+  <data name="ICSharpCode.CppBinding.CliSupportNotFound" xml:space="preserve">
+    <value>Il progetto usa C++/CLI, il cui supporto non è stato trovato. Installare il singolo componente "Supporto C++/CLI" per gli strumenti di compilazione C++ con il programma di installazione di Visual Studio.</value>
+  </data>
   <data name="ICSharpCode.FiletypeRegisterer.BinaryResourceFilesFileAssozisation" xml:space="preserve">
     <value>File di Risorse .NET (binario)</value>
   </data>

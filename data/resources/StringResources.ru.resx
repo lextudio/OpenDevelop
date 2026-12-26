@@ -2046,6 +2046,9 @@
   <data name="ICSharpCode.CppBinding.BuildToolsNotFound" xml:space="preserve">
     <value>Проектам C++ нужны средства сборки C++, которые не найдены. Установите рабочую нагрузку «Разработка классических приложений на C++» с помощью Visual Studio Installer и перезагрузите проект.</value>
   </data>
+  <data name="ICSharpCode.CppBinding.CliSupportNotFound" xml:space="preserve">
+    <value>Проект использует C++/CLI, поддержка которого не найдена. Установите с помощью Visual Studio Installer отдельный компонент «Поддержка C++/CLI» для ваших средств сборки C++.</value>
+  </data>
   <data name="ICSharpCode.FiletypeRegisterer.BinaryResourceFilesFileAssozisation" xml:space="preserve">
     <value>Файл ресурсов .NET (двоичный)</value>
   </data>

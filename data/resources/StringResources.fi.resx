@@ -1514,6 +1514,9 @@ Voit myös tallentaa asetuksen. user-tiedoston sijaan projektintiedoston niin, e
   <data name="ICSharpCode.CppBinding.BuildToolsNotFound" xml:space="preserve">
     <value>C++-projektit tarvitsevat C++-koontityökalut, joita ei löytynyt. Asenna Visual Studio Installerilla työkuorma "Desktop development with C++" ja lataa projekti sitten uudelleen.</value>
   </data>
+  <data name="ICSharpCode.CppBinding.CliSupportNotFound" xml:space="preserve">
+    <value>Projekti käyttää C++/CLI:tä, jonka tukea ei löytynyt. Asenna Visual Studio Installerilla C++-koontityökalujesi yksittäinen komponentti "C++/CLI support".</value>
+  </data>
   <data name="ICSharpCode.FiletypeRegisterer.BinaryResourceFilesFileAssozisation" xml:space="preserve">
     <value>Binääri Resurssi tiedosto (bin)</value>
   </data>
