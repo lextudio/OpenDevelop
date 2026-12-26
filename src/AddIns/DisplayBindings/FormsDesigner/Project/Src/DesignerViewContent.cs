@@ -364,9 +364,8 @@ namespace ICSharpCode.FormsDesigner
 				&& component.IsControl && !component.IsTrayComponent)?.Name;
 			var targetExpression = componentName == rootName ? "$this" : componentName;
 			var key = targetExpression + "." + property.Name;
-			var bind = sourceName.EndsWith(".vb", StringComparison.OrdinalIgnoreCase)
-				? ResourceImageSourceBinding.TryAddVisualBasicBinding(target.SourceTexts[sourceName], targetExpression, property.Name, property.TypeName, key, out var text, out var error)
-				: ResourceImageSourceBinding.TryAddCSharpBinding(target.SourceTexts[sourceName], targetExpression, property.Name, property.TypeName, key, out text, out error);
+			var bind = ResourceImageSourceBinding.TryAddBinding(target.SourceTexts[sourceName], sourceName.EndsWith(".vb", StringComparison.OrdinalIgnoreCase),
+				targetExpression, property.Name, property.TypeName, key, out var text, out var error);
 			if (!bind) throw new InvalidOperationException(error);
 			var resource = Files.FirstOrDefault(file => !sourceCodeStorage.ContainsFile(file)
 				&& String.Equals(Path.GetExtension(file.FileName), ".resx", StringComparison.OrdinalIgnoreCase))

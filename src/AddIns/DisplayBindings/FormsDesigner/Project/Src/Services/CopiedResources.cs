@@ -120,9 +120,11 @@ namespace ICSharpCode.FormsDesigner.Services
 			return null;
 		}
 
-		static string WithResourceManager(string source, bool visualBasic, out string name)
+		/// <summary>The code with a ComponentResourceManager in InitializeComponent: the one that is there, or a new one.</summary>
+		public static string WithResourceManager(string source, bool visualBasic, out string name)
 		{
 			var statements = Statements(source, visualBasic);
+			if (statements.Count == 0) throw new InvalidOperationException("The designer source has nothing in InitializeComponent.");
 			var locals = statements.SelectMany(statement => statement switch {
 				LocalDeclarationStatementSyntax local => local.Declaration.Variables.Select(variable => (variable.Identifier.ValueText, local.ToString())),
 				VbSyntax.LocalDeclarationStatementSyntax local => local.Declarators.SelectMany(item => item.Names).Select(item => (item.Identifier.ValueText, local.ToString())),
@@ -137,7 +139,6 @@ namespace ICSharpCode.FormsDesigner.Services
 			do free = "resources" + (number++ == 0 ? "" : number.ToString(System.Globalization.CultureInfo.InvariantCulture));
 			while (locals.Any(local => local.Name.Equals(free, StringComparison.OrdinalIgnoreCase)));
 			name = free;
-			// The component was created here, so there is a statement.
 			var first = statements[0];
 			var form = first.Ancestors().Select(node => node switch {
 				ClassDeclarationSyntax type => type.Identifier.ValueText,
