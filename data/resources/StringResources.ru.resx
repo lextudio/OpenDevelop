@@ -1748,7 +1748,7 @@
     <value>Перейти к строчке</value>
   </data>
   <data name="Dialog.Goto.IntroText" xml:space="preserve">
-    <value>Введите выражение для перехода: номер строки, название класса или файла.
+    <value>Введите выражение для перехода: номер строки, имя класса или файла.
 Примеры: "120", "MainClass", "Main.cs,120".</value>
   </data>
   <data name="Dialog.HighlightingEditor.ColorDlg.Background" xml:space="preserve">
@@ -3733,16 +3733,16 @@
     <value>Препроцессор</value>
   </data>
   <data name="ICSharpCode.CppBinding.ProjectOptions.Preprocessor.Definitions" xml:space="preserve">
-    <value>Определить переменную препроцессора</value>
+    <value>Определить следующие символы препроцессора</value>
   </data>
   <data name="ICSharpCode.CppBinding.ProjectOptions.Preprocessor.Includes" xml:space="preserve">
     <value>Расположение заголовочных файлов</value>
   </data>
   <data name="ICSharpCode.CppBinding.ProjectOptions.Preprocessor.UndefineAll" xml:space="preserve">
-    <value>Сбросить все переменные препроцессора</value>
+    <value>Отменить все определения препроцессора</value>
   </data>
   <data name="ICSharpCode.CppBinding.ProjectOptions.Preprocessor.Undefinitions" xml:space="preserve">
-    <value>Сбросить следующие переменные препроцессора</value>
+    <value>Отменить определение следующих символов препроцессора</value>
   </data>
   <data name="ICSharpCode.CppBinding.ProjectOptions.SymbolLabel" xml:space="preserve">
     <value>Символ</value>
