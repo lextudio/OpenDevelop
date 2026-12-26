@@ -1024,6 +1024,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		static object SerializeProjectBrowserNode(ICSharpCode.SharpDevelop.Services.ProjectBrowserNodeModel node) => new {
 			name = node.Name,
 			kind = node.Kind.ToString(),
+			expanded = node.IsExpanded,
 			children = node.Children.Select(SerializeProjectBrowserNode).ToArray()
 		};
 

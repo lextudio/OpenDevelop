@@ -1778,6 +1778,15 @@ namespace ICSharpCode.SharpDevelop.Project
 		#endregion
 		
 		#region Saving
+		/// <summary>Whether the project file or its .user file has changes that <see cref="AbstractProject.Save()"/> would write.</summary>
+		public bool HasUnsavedChanges {
+			get {
+				lock (SyncRoot)
+					// The .user file that does not exist yet is an empty one in memory, which counts as unsaved.
+					return projectFile.HasUnsavedChanges || userProjectFile.HasUnsavedChanges && userProjectFile.Count > 0;
+			}
+		}
+
 		public override void Save(string fileName)
 		{
 			lock (SyncRoot) {

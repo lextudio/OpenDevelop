@@ -50,6 +50,8 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     private readonly IDisposable filesChangedSubscription;
     private readonly IDisposable workbenchChangedSubscription;
     private List<ProjectBrowserNodeModel> clearedProjects = new();
+    // Files and folders renamed since the tree was last built.
+    private readonly List<FileRenameEventArgs> renames = new();
     private IViewContent? activeView;
     private Editor.ITextEditor? activeEditor;
     private readonly System.Windows.Threading.DispatcherTimer editTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
@@ -97,9 +99,10 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         workbenchChangedSubscription = MessageBus<WorkbenchContextChangedEventArgs>.Subscribe(WorkbenchContextChanged);
         SD.ParserService.ParseInformationUpdated += ParseInformationUpdated;
         editTimer.Tick += (_, _) => UpdateEditedFile();
-        SD.ProjectService.ProjectItemAdded += ProjectServiceChanged;
+        SD.ProjectService.ProjectItemAdded += ProjectItemsChanged;
         SD.ProjectService.LoadingSolutionChanged += ProjectServiceLoadingSolutionChanged;
-        SD.ProjectService.ProjectItemRemoved += ProjectServiceChanged;
+        SD.ProjectService.ProjectItemRemoved += ProjectItemsChanged;
+        SD.FileService.FileRenamed += FileRenamed;
         ProjectTargetFrameworkService.ActiveTargetFrameworkChanged += ProjectTargetFrameworkChanged;
 		ProjectFileNestingProviderRegistry.Changed += ProjectFileNestingProviderChanged;
         if (overlayService != null) {
@@ -407,8 +410,9 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         SD.ParserService.ParseInformationUpdated -= ParseInformationUpdated;
         workbenchChangedSubscription.Dispose();
         FollowEditor(null);
-        SD.ProjectService.ProjectItemAdded -= ProjectServiceChanged;
-        SD.ProjectService.ProjectItemRemoved -= ProjectServiceChanged;
+        SD.ProjectService.ProjectItemAdded -= ProjectItemsChanged;
+        SD.ProjectService.ProjectItemRemoved -= ProjectItemsChanged;
+        SD.FileService.FileRenamed -= FileRenamed;
         SD.ProjectService.LoadingSolutionChanged -= ProjectServiceLoadingSolutionChanged;
         ProjectTargetFrameworkService.ActiveTargetFrameworkChanged -= ProjectTargetFrameworkChanged;
 		ProjectFileNestingProviderRegistry.Changed -= ProjectFileNestingProviderChanged;
@@ -634,7 +638,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
                         return;
                     }
                     if (roots != null) {
-                        var selected = SelectedNode;
+                        var selected = KeepRenamedNodes(roots) ?? SelectedNode;
                         var known = RootNodes.ToArray();
                         var changed = KeepReadOnlyProjects(roots);
                         ProjectBrowserNodeModel.Merge(RootNodes, roots);
@@ -886,6 +890,50 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     {
         ObserveProjectCollection();
         RefreshSolutionTree();
+    }
+
+    // One file or reference more or less: what the user expanded stays expanded.
+    private void ProjectItemsChanged(object sender, ProjectItemEventArgs e)
+    {
+        ObserveProjectCollection();
+        RefreshSolutionTree(keepNodes: true);
+    }
+
+    private void FileRenamed(object sender, FileRenameEventArgs e) => renames.Add(e);
+
+    /// <summary>
+    /// Lets the renamed files and folders, and what is below them, look in the new tree as they did under their old names. Returns the
+    /// node that takes the place of the selected one, null when that was not renamed.
+    /// </summary>
+    private ProjectBrowserNodeModel KeepRenamedNodes(IEnumerable<ProjectBrowserNodeModel> roots)
+    {
+        if (renames.Count == 0)
+            return null;
+        var updated = All(roots).ToLookup(node => (node.Kind, node.FullPath));
+        ProjectBrowserNodeModel selected = null;
+        foreach (var node in All(RootNodes).Where(node => node.Kind is ProjectBrowserNodeKind.File or ProjectBrowserNodeKind.Folder)) {
+            string path = NewPath(node.FullPath);
+            if (path == node.FullPath)
+                continue;
+            foreach (var renamed in updated[(node.Kind, path)]) {
+                renamed.IsExpanded = node.IsExpanded;
+                if (node == SelectedNode)
+                    selected ??= renamed;
+            }
+        }
+        renames.Clear();
+        return selected;
+
+        string NewPath(string path)
+        {
+            foreach (var rename in renames)
+                if (FileUtility.IsBaseDirectory(rename.SourceFile, path))
+                    path = FileUtility.RenameBaseDirectory(path, rename.SourceFile, rename.TargetFile);
+            return path;
+        }
+
+        static IEnumerable<ProjectBrowserNodeModel> All(IEnumerable<ProjectBrowserNodeModel> nodes) =>
+            nodes.SelectMany(node => All(node.Children).Prepend(node));
     }
 
     void OnSolutionOpenedForFilterState(object sender, SolutionOpenedMessageEventArgs e)

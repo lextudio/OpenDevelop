@@ -101,21 +101,30 @@ public sealed class ProjectLifecycleTests : IAsyncDisposable
         File.WriteAllText(Path.Combine(library, "ModelsOther", "Other.cs"), "namespace Lib; public class Other { }\n");
         var extra = Path.Combine(_dir, "Extra.cs");
         File.WriteAllText(extra, "namespace Lib; public class Extra { }\n");
+        // Line endings of another system: writing the file would replace them.
+        File.WriteAllText(project, File.ReadAllText(project).ReplaceLineEndings(OperatingSystem.IsWindows() ? "\n" : "\r\n"));
         await OpenAsync();
-        var before = XDocument.Load(project).ToString();
+        var before = File.ReadAllBytes(project);
 
         await _app.InvokeAsync("od.open-file", state);
-        await _app.InvokeAsync("od.editor.type-text", "// unsaved ");
+        await _app.InvokeAsync("od.editor.type-text", "using Unsaved; ");
         await SelectAsync("File", "State.cs");
         await QueueAsync("input", "Status.cs");
         var pressed = await _app.InvokeAsync("od.keybindings.invoke", "F2", true);
         Assert.True(pressed.GetProperty("executed").GetBoolean(), pressed.ToString());
         Assert.True(File.Exists(Path.Combine(library, "Models", "Status.cs")));
 
-        await SelectAsync("Folder", "Models");
+        await SelectAsync("Folder", "ModelsOther", expand: true);
+        await SelectAsync("Folder", "Models", expand: true);
         await QueueAsync("input", "Data");
         await RunAsync("RenameProjectBrowserItemCommand");
         Assert.True(File.Exists(Path.Combine(library, "Data", "Status.cs")));
+        // The tree looks as before: the folder is still selected, and what was expanded still is.
+        Assert.Equal("Data", (await _app.InvokeAsync("od.project-browser.selection")).GetProperty("current").GetString());
+        var folders = (await _app.InvokeAsync("od.project-browser-state", "Lib")).GetProperty("project").GetProperty("children").EnumerateArray()
+            .Where(node => node.GetProperty("kind").GetString() == "Folder").ToDictionary(node => node.GetProperty("name").GetString()!, node => node.GetProperty("expanded").GetBoolean());
+        Assert.True(folders["Data"]);
+        Assert.True(folders["ModelsOther"]);
         // Still open under its new name, and not saved.
         // The tab's title follows after a short delay.
         var tabs = "";
@@ -128,13 +137,25 @@ public sealed class ProjectLifecycleTests : IAsyncDisposable
         }
         Assert.False(tabs.Contains("State.cs"), tabs);
         Assert.Contains("\"Status.cs*\"", tabs);
-        Assert.DoesNotContain("// unsaved", File.ReadAllText(Path.Combine(library, "Data", "Status.cs")));
+        var renamed = Path.Combine(library, "Data", "Status.cs");
+        Assert.DoesNotContain("Unsaved", File.ReadAllText(renamed));
+        // The class exists once: the language service knows that the old path is gone. It learns that after a moment.
+        var diagnostics = "";
+        for (var attempt = 0; attempt < 60; attempt++)
+        {
+            diagnostics = (await _app.InvokeAsync("od.diagnostics", renamed)).ToString();
+            if (diagnostics.Contains("CS0246") && !diagnostics.Contains("CS0101"))
+                break;
+            await Task.Delay(500, TestContext.Current.CancellationToken);
+        }
+        Assert.Contains("CS0246", diagnostics); // the using typed above, so the file was looked at
+        Assert.DoesNotContain("CS0101", diagnostics);
 
         await SelectAsync("Folder", "Data");
         await QueueAsync("files", extra);
         await RunAsync("AddExistingFileProjectBrowserCommand");
         Assert.True(File.Exists(Path.Combine(library, "Data", "Extra.cs")));
-        Assert.Equal(before, XDocument.Load(project).ToString());
+        Assert.Equal(before, File.ReadAllBytes(project));
         await SelectAsync("File", "Extra.cs");
         await SelectAsync("File", "Other.cs");
     }
@@ -208,9 +229,9 @@ public sealed class ProjectLifecycleTests : IAsyncDisposable
         Assert.True(result.GetProperty("success").GetBoolean(), result.ToString());
     }
 
-    async Task SelectAsync(string kind, string? name)
+    async Task SelectAsync(string kind, string? name, bool expand = false)
     {
-        var result = await _app.InvokeAsync("od.project-browser.select", kind, name ?? "");
+        var result = await _app.InvokeAsync("od.project-browser.select", kind, name ?? "", expand);
         Assert.True(result.GetProperty("success").GetBoolean(), result.ToString());
     }
 

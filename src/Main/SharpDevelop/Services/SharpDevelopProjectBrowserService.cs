@@ -10,6 +10,7 @@ using System.IO;
 using System.Linq;
 
 using ICSharpCode.Core;
+using ICSharpCode.ILSpy.Util;
 using ICSharpCode.SharpDevelop.Project;
 
 namespace ICSharpCode.SharpDevelop.Services
@@ -64,8 +65,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			// Open documents follow, and the solution renames the items of every project that has them.
 			if (!SD.FileService.RenameFile(sourcePath, targetPath, isDirectory))
 				return sourcePath; // which said why
-			foreach (var project in projects)
-				project.Save();
+			SaveChanges(projects);
 			return targetPath;
 		}
 
@@ -91,7 +91,7 @@ namespace ICSharpCode.SharpDevelop.Services
 					if (matches)
 						project.Items.Remove(item);
 				}
-				project.Save();
+				SaveChanges([project]);
 			}
 		}
 
@@ -129,7 +129,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			}
 
 			if (removedAny)
-				project.Save();
+				SaveChanges([project]);
 			return removedAny;
 		}
 
@@ -217,8 +217,23 @@ namespace ICSharpCode.SharpDevelop.Services
 					// By FileName, which makes the path relative to the project.
 					project.Items.Add(new FileProjectItem(project, ResolveItemTypeForExtension(Path.GetExtension(path))) { FileName = FileName.Create(path) });
 				}
-				project.Save();
+				SaveChanges([project]);
 			}
+		}
+
+		/// <summary>
+		/// Writes the project files that changed; the wildcards of an SDK-style project need no change, and writing its file would
+		/// still replace the line endings. Then tells the language service about the files, as the monitor of the project folders
+		/// reports only what the project does not know yet.
+		/// </summary>
+		private static void SaveChanges(IReadOnlyList<IProject> projects)
+		{
+			foreach (var project in projects) {
+				if (project is not MSBuildBasedProject { HasUnsavedChanges: false })
+					project.Save();
+			}
+			if (projects.Count > 0)
+				MessageBus.Send(typeof(SharpDevelopProjectBrowserService), new ProjectFilesChangedMessageEventArgs(projects));
 		}
 
 		private static ItemType ResolveItemTypeForExtension(string extension)
