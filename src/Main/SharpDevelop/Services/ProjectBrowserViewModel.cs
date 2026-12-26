@@ -513,14 +513,23 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         return ServiceSingleton.GetRequiredService<IMessageService>().ShowInputBox(title, prompt, defaultValue);
     }
 
-    bool IProjectBrowserHost.ConfirmDelete(string name, bool withDependentFiles)
+    bool IProjectBrowserHost.ConfirmDelete(string name, IReadOnlyList<string> dependentNames)
     {
-        return ConfirmDeletion(string.Format(ResourceService.GetString(withDependentFiles ? "ProjectBrowser.Delete.WithDependentFiles" : "ProjectBrowser.Delete.One"), name));
+        return ConfirmDeletion(string.Format(ResourceService.GetString(dependentNames.Count > 0 ? "ProjectBrowser.Delete.WithDependentFiles" : "ProjectBrowser.Delete.One"), name)
+            + ListNames(dependentNames));
     }
 
-    bool IProjectBrowserHost.ConfirmDelete(int count)
+    bool IProjectBrowserHost.ConfirmDelete(int count, IReadOnlyList<string> names)
     {
-        return ConfirmDeletion(string.Format(ResourceService.GetString("ProjectBrowser.Delete.Several"), count));
+        return ConfirmDeletion(string.Format(ResourceService.GetString("ProjectBrowser.Delete.Several"), count) + ListNames(names));
+    }
+
+    /// <summary>One below the other under the question, and no more than fit on every screen.</summary>
+    internal static string ListNames(IReadOnlyList<string> names)
+    {
+        const int Shown = 15;
+        var lines = names.Count > Shown ? names.Take(Shown - 1).Append("\u2026") : names;
+        return names.Count == 0 ? "" : Environment.NewLine + Environment.NewLine + string.Join(Environment.NewLine, lines);
     }
 
     /// <summary>The first deletion also asks where deleted files go. Closing that question or Cancel deletes nothing and decides nothing.</summary>

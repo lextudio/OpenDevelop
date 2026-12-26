@@ -626,6 +626,7 @@ internal sealed class CutProjectBrowserItemCommand : ProjectBrowserCommandBase
             ForSeveral(30),
         ],
         ItemId = "Cut",
+        Shortcut = new CommandShortcut(ModifierKey.Control, "X"),
         EnabledWhen = ShellContextKey.Has(ShellContextKey.OwnerActions, "cut"),
     };
 
@@ -645,6 +646,7 @@ internal sealed class CopyProjectBrowserItemCommand : ProjectBrowserCommandBase
             ForSeveral(40),
         ],
         ItemId = "Copy",
+        Shortcut = new CommandShortcut(ModifierKey.Control, "C"),
         EnabledWhen = ShellContextKey.Has(ShellContextKey.OwnerActions, "copy"),
     };
 
@@ -664,6 +666,7 @@ internal sealed class PasteProjectBrowserItemCommand : ProjectBrowserCommandBase
             ShellPlacements.ProjectBrowserContextMenuCommonEditBase.WithInsertPosition(insertBefore: "EditSeparator").WithPriority(1030),
         ],
         ItemId = "Paste",
+        Shortcut = new CommandShortcut(ModifierKey.Control, "V"),
         EnabledWhen = ShellContextKey.Has(ShellContextKey.OwnerActions, "paste"),
     };
 

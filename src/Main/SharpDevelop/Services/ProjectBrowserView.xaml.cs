@@ -48,8 +48,8 @@ internal partial class ProjectBrowserView : UserControl
         treeView.Drop += TreeViewOnDrop;
     }
 
-    // The menu of a row is made when it opens and binds no keys, so the tree has the shortcuts of Rename and Delete, F2 and
-    // Delete unless the user chose others, for itself. The key labelled "delete" on the keyboard of a Mac is Backspace, which
+    // The menu of a row is made when it opens and binds no keys, so the tree has the shortcuts of these commands, F2,
+    // Delete, Ctrl+X, Ctrl+C and Ctrl+V unless the user chose others, for itself. The key labelled "delete" on the keyboard of a Mac is Backspace, which
     // deletes there as well.
     private void BindKeys()
     {
@@ -63,6 +63,18 @@ internal partial class ProjectBrowserView : UserControl
             else
                 controller.Delete();
         }, OperatingSystem.IsMacOS() ? "Back" : null);
+        Bind("Cut", () => {
+            if (controller.SelectedNodes is { Count: > 0 } nodes)
+                controller.Cut(nodes);
+        });
+        Bind("Copy", () => {
+            if (controller.SelectedNodes is { Count: > 0 } nodes)
+                controller.Copy(nodes);
+        });
+        Bind("Paste", () => {
+            if (controller.SelectedNodes.Count == 1)
+                controller.Paste();
+        });
     }
 
     private void Bind(string id, Action execute, string furtherKey = null)
@@ -269,8 +281,9 @@ internal partial class ProjectBrowserView : UserControl
 
         var data = new DataObject();
         var files = new StringCollection();
-        files.AddRange(paths);
+        files.AddRange(ServiceSingleton.GetRequiredService<IProjectBrowserController>().WithDependentFiles(paths).ToArray());
         data.SetFileDropList(files);
+        DroppedFiles.SetOwn(data, paths);
         data.SetText(string.Join(Environment.NewLine, paths));
         // A portable (non-Windows) DoDragDrop keeps pumping input while it blocks, so this handler can run
         // again inside it; _isDragging keeps that from starting a second drag.
@@ -316,6 +329,8 @@ internal partial class ProjectBrowserView : UserControl
     // main window opens them, as it does everywhere else.
     private void TreeViewOnDragOver(object sender, DragEventArgs e)
     {
+        if (RefusesDrop(e))
+            return;
         if ((_isDragging ? GetDropTargetOfNodes(e) : GetDropTarget(e)) is not { } node) {
             if (_isDragging) {
                 e.Effects = DragDropEffects.None;
@@ -330,8 +345,19 @@ internal partial class ProjectBrowserView : UserControl
         }
     }
 
+    /// <summary>The system asks a window for drops also while a dialog blocks it, such as the question or the error of the last drop.</summary>
+    private static bool RefusesDrop(DragEventArgs e)
+    {
+        if (!System.Windows.Interop.ComponentDispatcher.IsThreadModal)
+            return false;
+        e.Effects = DragDropEffects.None;
+        return e.Handled = true;
+    }
+
     private void TreeViewOnDrop(object sender, DragEventArgs e)
     {
+        if (RefusesDrop(e))
+            return;
         if (_isDragging) {
             e.Handled = true;
             if (GetDropTargetOfNodes(e) is { } target) {

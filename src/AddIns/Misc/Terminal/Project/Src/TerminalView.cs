@@ -200,7 +200,7 @@ namespace OpenDevelop.Terminal
 			if (session == null || session.HasExited)
 				return false;
 			string text = null;
-			if (data.GetDataPresent(DataFormats.FileDrop) && data.GetData(DataFormats.FileDrop) is string[] files && files.Length > 0)
+			if (data.GetDataPresent(DataFormats.FileDrop) && DroppedFiles.Get(data) is string[] files && files.Length > 0)
 				text = string.Join(" ", files.Select(f => TerminalQuote.Path(f, session.ShellPath))) + " ";
 			else if (data.GetDataPresent(DataFormats.UnicodeText) && data.GetData(DataFormats.UnicodeText) is string dropped && dropped.Length > 0)
 				text = dropped;

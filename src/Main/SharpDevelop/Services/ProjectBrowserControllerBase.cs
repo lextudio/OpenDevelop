@@ -26,8 +26,10 @@ internal interface IProjectBrowserHost
     /// <summary>Shows the file in the preview tab without moving the keyboard focus to it.</summary>
     void PreviewFileInWorkbench(string filePath);
     string? ShowInputBox(string title, string prompt, string defaultValue);
-    bool ConfirmDelete(string name, bool withDependentFiles);
-    bool ConfirmDelete(int count);
+    /// <param name="dependentNames">The names of the files that are deleted with it.</param>
+    bool ConfirmDelete(string name, IReadOnlyList<string> dependentNames);
+    /// <param name="names">Those of everything that is deleted, dependent files included.</param>
+    bool ConfirmDelete(int count, IReadOnlyList<string> names);
     bool ConfirmDeleteProject(string projectName, string directory);
     /// <summary>Whether the file there may be replaced by another of the same name.</summary>
     bool ConfirmReplace(string fileName);
@@ -120,6 +122,9 @@ internal interface IProjectBrowserController
     void Paste(ProjectBrowserNodeContext? node = null);
     /// <summary>Whether files and folders of another program can be dropped on the node.</summary>
     bool CanDropFiles(ProjectBrowserNodeContext node);
+
+    /// <summary>The files and folders with the files that depend on them, such as the designer code and resources of a form, for another program.</summary>
+    IReadOnlyList<string> WithDependentFiles(IEnumerable<string> paths);
     /// <summary>Copies files and folders of another program into the project or folder of the node.</summary>
     void DropFiles(ProjectBrowserNodeContext node, IReadOnlyList<string> paths);
     /// <summary>What dropping rows of the pad on another row does, with Ctrl held (<paramref name="copy"/>) or not.</summary>
@@ -165,6 +170,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
     private readonly IProjectBrowserService _explorerService;
     private readonly List<(string Path, bool IsDirectory)> _clipboardItems = new();
     private bool _clipboardIsCut;
+    private IReadOnlyList<string> _clipboardFiles = [];
     protected IProjectBrowserHost? Host { get; private set; }
 
     protected ProjectBrowserControllerBase(IProjectBrowserService explorerService)
@@ -721,8 +727,11 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
 
     private bool ConfirmDelete(ProjectBrowserNodeContext target)
     {
-        return Host!.ConfirmDelete(target.Name, target.Kind != ProjectBrowserNodeKind.Folder && _explorerService.GetDependentFiles(target.FullPath).Count > 0);
+        return Host!.ConfirmDelete(target.Name, GetDependentFiles(target).Select(path => Path.GetFileName(path)).ToArray());
     }
+
+    private IReadOnlyList<string> GetDependentFiles(ProjectBrowserNodeContext node)
+        => node.Kind == ProjectBrowserNodeKind.Folder ? [] : _explorerService.GetDependentFiles(node.FullPath);
 
     /// <summary>
     /// Deletes a project: it leaves the solution first (a project whose files are gone but which is
@@ -1539,14 +1548,20 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
         _clipboardItems.Clear();
         _clipboardItems.AddRange(nodes.Select(node => (node.FullPath, node.Kind == ProjectBrowserNodeKind.Folder)));
         _clipboardIsCut = isCut;
-        SetClipboardFiles(_clipboardItems.Select(item => item.Path).ToArray());
+        // A file manager knows nothing of the files that belong to a form.
+        _clipboardFiles = WithDependentFiles(_clipboardItems.Select(item => item.Path));
+        SetClipboardFiles(_clipboardFiles);
     }
+
+    public IReadOnlyList<string> WithDependentFiles(IEnumerable<string> paths)
+        => paths.SelectMany(path => File.Exists(path) ? _explorerService.GetDependentFiles(path).Where(File.Exists).Prepend(path) : [path])
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
 
     /// <summary>What another program put on the clipboard after this pad did; Cut and Copy put the pad's own files there too.</summary>
     private IReadOnlyList<string> GetFilesOfOtherProgram()
     {
         var files = GetClipboardFiles().Where(path => File.Exists(path) || Directory.Exists(path)).ToArray();
-        return files.All(file => _clipboardItems.Any(item => FileUtility.IsEqualFileName(item.Path, file))) ? [] : files;
+        return files.All(file => _clipboardFiles.Any(path => FileUtility.IsEqualFileName(path, file))) ? [] : files;
     }
 
     // A linked file lies in a folder that is not the project's, and an unavailable project cannot take a file.
@@ -1764,7 +1779,9 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
     {
         var targets = WithoutContentsOfFolders(nodes);
         if (!targets.All(IsFileOrFolderOnDisk)
-            || Host is not null && !(targets.Count == 1 ? ConfirmDelete(targets[0]) : Host.ConfirmDelete(targets.Count)))
+            || Host is not null && !(targets.Count == 1 ? ConfirmDelete(targets[0])
+                : Host.ConfirmDelete(targets.Count, targets.SelectMany(node => GetDependentFiles(node).Prepend(Path.TrimEndingDirectorySeparator(node.FullPath)))
+                    .Distinct(StringComparer.OrdinalIgnoreCase).Select(path => Path.GetFileName(path)).ToArray())))
         {
             return;
         }

@@ -1248,7 +1248,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				if (e.Handled || e.Data == null || !e.Data.GetDataPresent(DataFormats.FileDrop))
 					return;
 				e.Handled = true;
-				string[] files = (string[])e.Data.GetData(DataFormats.FileDrop);
+				string[] files = DroppedFiles.Get(e.Data);
 				if (files == null)
 					return;
 				// Open the files after the drop event has returned, so that the drag source doesn't think the
