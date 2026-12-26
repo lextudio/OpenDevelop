@@ -264,6 +264,15 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		/// <summary>The limit for opening a document, for a host whose first document takes longer than its other operations.</summary>
 		public virtual TimeSpan OpenTimeout => operationTimeout;
 
+		/// <summary>How long a call may take in all while its host is computing: past the call's own limit a host is given up only when it
+		/// did next to nothing since. Zero: the call's own limit is final.</summary>
+		protected virtual TimeSpan BusyLimit => TimeSpan.Zero;
+
+		/// <summary>Whether a host that has not answered in time was at work since: a tenth of one processor is much more than a blocked
+		/// host uses, and less than one gets on a machine with a lot to do.</summary>
+		bool WorkedSince(TimeSpan? before, TimeSpan interval)
+			=> connection is { HasExited: false } host && host.ProcessorTime - before >= interval / 10;
+
 		/// <summary>Invokes a JSON-RPC method on the child with the shared timeout; by default a timeout
 		/// terminates the host (it can no longer be trusted to be responsive).</summary>
 		/// <param name="terminateHostOnTimeout">False for a call whose timeout says nothing about the host's
@@ -280,14 +289,22 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		{
 			if (terminateHostOnTimeout && connection is { SharesProcess: true })
 				timeout = Timeout.InfiniteTimeSpan;
+			var watch = Stopwatch.StartNew();
 			try {
-				return await rpc.InvokeWithParameterObjectAsync<T>(method, arguments, cancellationToken)
-					.WaitAsync(timeout, cancellationToken).ConfigureAwait(false);
+				var call = rpc.InvokeWithParameterObjectAsync<T>(method, arguments, cancellationToken);
+				while (true) {
+					var before = connection?.ProcessorTime;
+					try {
+						return await call.WaitAsync(timeout, cancellationToken).ConfigureAwait(false);
+					} catch (TimeoutException) when (terminateHostOnTimeout && watch.Elapsed < BusyLimit && WorkedSince(before, timeout)) {
+						OnOutputLine($"[designer host still works on '{method}' after {watch.Elapsed.TotalSeconds:0} s]");
+					}
+				}
 			} catch (TimeoutException) {
 				var log = ChildLog;
 				if (terminateHostOnTimeout)
 					TerminateHost();
-				throw new TimeoutException($"The designer host did not complete '{method}' within {timeout}."
+				throw new TimeoutException($"The designer host did not complete '{method}' within {(watch.Elapsed < timeout * 2 ? timeout : watch.Elapsed)}."
 					+ (String.IsNullOrWhiteSpace(log) ? "" : Environment.NewLine + "Child log:" + Environment.NewLine + log));
 			} catch (OperationCanceledException exception) when (cancellationToken.IsCancellationRequested) {
 				var log = ChildLog;

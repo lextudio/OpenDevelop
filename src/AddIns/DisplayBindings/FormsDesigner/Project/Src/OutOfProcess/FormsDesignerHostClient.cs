@@ -452,6 +452,11 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 				}
 			}
 			protected override string GetChildDllPath() => hostDllPath;
+			// The first form can take minutes on a slow machine: everything it needs is compiled then, for the processor and for the GPU.
+			protected override TimeSpan BusyLimit => TimeSpan.FromMinutes(5);
+			// A host that ends while it starts is noticed at once in any case.
+			protected override TimeSpan ConnectTimeout => TimeSpan.FromSeconds(60);
+			protected override TimeSpan HandshakeTimeout => TimeSpan.FromSeconds(60);
 			protected override string BuildCommandLine(string childDll, int port, string token)
 				=> new DesignerHostLaunchSpec { RuntimeConfigPath = runtimeConfigPath, DepsFilePath = depsFilePath }
 					.BuildCommandLine(childDll, port, token);

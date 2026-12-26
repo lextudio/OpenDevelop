@@ -375,7 +375,7 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 						// Invalid/unsupported individual resource: retain all independently valid entries.
 					}
 				}
-				LoadBinaryObjects(file.FileName, Convert.FromBase64String(file.Base64));
+				LoadBinaryObjects(file.FileName, document);
 			} catch { }
 		}
 	}
@@ -418,13 +418,8 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 
 	/// <summary>Reads the .resx entries stored as binary-formatted objects (an ImageList's <c>ImageStream</c>) through the same
 	/// <c>ResXResourceReader</c> WinForms uses, one entry at a time so an unsupported one cannot hide the rest.</summary>
-	void LoadBinaryObjects(string fileName, byte[] resxBytes)
+	void LoadBinaryObjects(string fileName, XDocument document)
 	{
-		// Parsed from the bytes: a Visual Studio .resx starts with a UTF-8 byte-order mark, which XDocument.Load(stream)
-		// consumes but XDocument.Parse(string) rejects.
-		XDocument document;
-		using (var stream = new MemoryStream(resxBytes))
-			document = XDocument.Load(stream);
 		if (!document.Root?.Elements("data").Any(data => (string?)data.Attribute("mimetype") == BinaryObjectMimeType) ?? true)
 			return;
 		var binaryNames = document.Root?.Elements("data")

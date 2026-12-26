@@ -127,6 +127,16 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 				}
 			}
 
+			public TimeSpan? ProcessorTime {
+				get {
+					try {
+						return process.TotalProcessorTime;
+					} catch (Exception exception) when (exception is InvalidOperationException or Win32Exception or NotSupportedException) {
+						return null; // ended or disposed
+					}
+				}
+			}
+
 			int? ExitCode()
 			{
 				try {

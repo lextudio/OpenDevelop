@@ -108,10 +108,11 @@ sealed partial class DesignerHostService : IDesignerChildService
 
 	static bool IsDesignerFile(DesignerSourceFileSnapshot file) => file.Kind.Equals("Designer", StringComparison.OrdinalIgnoreCase);
 
+	/// <summary>With the milliseconds of a clock and those spent in the JIT compiler so far, which tell where a slow machine takes its time.</summary>
 	static void Trace(string message)
 	{
 		if (traceSessionOpen)
-			Console.Error.WriteLine($"FormsDesigner.Host: {message}");
+			Console.Error.WriteLine($"FormsDesigner.Host: {Environment.TickCount64} ms, {System.Runtime.JitInfo.GetCompilationTime().TotalMilliseconds:0} ms compiling: {message}");
 	}
 
 	[JsonRpcMethod("session/update")]

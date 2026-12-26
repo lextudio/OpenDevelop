@@ -22,6 +22,8 @@ public class DesignerHostStarterTests
 		public Task StartAsync() => StartAsync(TestContext.Current.CancellationToken);
 		public new Task StartAsync(CancellationToken cancellationToken) => base.StartAsync(cancellationToken);
 		protected override IDesignerHostStarter Starter => starter ?? base.Starter;
+		public TimeSpan Busy { get; init; }
+		protected override TimeSpan BusyLimit => Busy;
 		// Any file that exists: the shell below does not look at it.
 		protected override string GetChildDllPath() => typeof(Client).Assembly.Location;
 		protected override string DotnetHostPath => "/bin/sh";
@@ -41,6 +43,8 @@ public class DesignerHostStarterTests
 		public DesignerHostStart? Start;
 		public int? ProcessId { get; init; }
 		public bool SharesProcess { get; init; }
+		public Func<TimeSpan?> Worked { get; init; } = () => null;
+		public TimeSpan? ProcessorTime => Worked();
 		public int ReportedProcessId { get; init; }
 		public Stream Stream { get; private set; } = Stream.Null;
 		public bool HasExited => exited.Task.IsCompleted;
@@ -143,6 +147,39 @@ public class DesignerHostStarterTests
 		var error = await Assert.ThrowsAsync<IOException>(() => call.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
 		Assert.Contains("ended before it completed 'session/flush'", error.Message);
 		Assert.Contains("the host's last words", error.Message);
+	}
+
+	[Fact]
+	public async Task A_host_at_work_may_take_longer_than_the_limit()
+	{
+		var answer = new TaskCompletionSource<DesignerEditSet>();
+		var watch = System.Diagnostics.Stopwatch.StartNew();
+		var starter = new InProcessStarter { Worked = () => watch.Elapsed, Flush = () => answer.Task };
+		using var client = new Client(starter) { Busy = TimeSpan.FromMinutes(1) };
+		await client.StartAsync();
+		var call = client.InvokeAsync<DesignerEditSet>("session/flush", new { sessionId = "s", documentId = "d", baseVersion = 1L }, TestContext.Current.CancellationToken, TimeSpan.FromMilliseconds(50));
+		await Task.Delay(500, TestContext.Current.CancellationToken);
+		Assert.False(call.IsCompleted);
+		Assert.Contains("still works on 'session/flush'", client.ChildLog);
+		answer.SetResult(new DesignerEditSet());
+		Assert.NotNull(await call.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
+		Assert.Equal(0, starter.Kills);
+	}
+
+	/// <summary>One that does nothing is given up at the limit of the call, one that computes without end at the other limit.</summary>
+	[Theory]
+	[InlineData(false, 60000)]
+	[InlineData(true, 300)]
+	public async Task A_host_that_hangs_is_ended(bool computes, int busyMilliseconds)
+	{
+		var watch = System.Diagnostics.Stopwatch.StartNew();
+		var starter = new InProcessStarter { Worked = () => computes ? watch.Elapsed : TimeSpan.FromSeconds(1), Flush = () => new TaskCompletionSource<DesignerEditSet>().Task };
+		using var client = new Client(starter) { Busy = TimeSpan.FromMilliseconds(busyMilliseconds) };
+		await client.StartAsync();
+		var call = client.InvokeAsync<DesignerEditSet>("session/flush", new { sessionId = "s", documentId = "d", baseVersion = 1L }, TestContext.Current.CancellationToken, TimeSpan.FromMilliseconds(50));
+		await Assert.ThrowsAsync<TimeoutException>(() => call.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
+		Assert.Equal(1, starter.Kills);
+		Assert.Equal(computes, client.ChildLog.Contains("still works"));
 	}
 
 	[Theory]

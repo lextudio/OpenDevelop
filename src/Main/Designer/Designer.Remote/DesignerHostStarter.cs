@@ -49,6 +49,9 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		/// processor; so a call that would end it when it takes too long has no time limit.
 		/// </summary>
 		bool SharesProcess => false;
+
+		/// <summary>The processor time the host has used so far; null when the starter cannot know it.</summary>
+		TimeSpan? ProcessorTime => null;
 	}
 
 	/// <summary>A connection to a host that cannot read this process's files, such as one in a web worker.</summary>
