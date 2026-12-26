@@ -37,6 +37,20 @@ public sealed class TerminalShortcutsTests
 		Assert.Null(TerminalShortcuts.Match(key, modifiers, isMac: false, None));
 	}
 
+	[Theory]
+	[InlineData(Key.F5, ModifierKeys.None, false, true)]
+	[InlineData(Key.F5, ModifierKeys.Control, false, true)]
+	[InlineData(Key.F5, ModifierKeys.None, true, false)] // htop and the like have their own F5
+	[InlineData(Key.F5, ModifierKeys.Control, true, false)]
+	[InlineData(Key.F5, ModifierKeys.Shift, false, false)]
+	[InlineData(Key.F5, ModifierKeys.Alt, false, false)]
+	[InlineData(Key.F6, ModifierKeys.None, false, false)]
+	[InlineData(Key.C, ModifierKeys.Control, false, false)]
+	public void F5AndCtrlF5_StayWithTheIde_UnlessAProgramFillsTheScreen(Key key, ModifierKeys modifiers, bool fullScreenProgram, bool expected)
+	{
+		Assert.Equal(expected, TerminalShortcuts.IsLeftToIde(key, modifiers, fullScreenProgram));
+	}
+
 	[Fact]
 	public void SelectAllAndClear_ExistOnMacOnly()
 	{

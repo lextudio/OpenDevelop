@@ -335,6 +335,9 @@ const tests = {
 		await terminalShows('> WebAssembly');
 		await browser.press('Enter');
 		await terminalShows('You chose WebAssembly.');
+		await terminalShows('exited with code 1');
+		await browser.press('F5'); // The run left the keyboard to the terminal, which must not keep this key.
+		await until('the debugger starts', async () => (await browser.action('od.debug.service-info')).isDebugging);
 	},
 
 	async 'lets a program and a build reach only the files of their solution'() {

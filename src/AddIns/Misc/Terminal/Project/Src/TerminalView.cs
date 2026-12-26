@@ -910,7 +910,7 @@ namespace OpenDevelop.Terminal
 		/// <summary>
 		/// Sends a key to the shell if it is one the terminal owns: non-text keys always, text keys only
 		/// with Ctrl/Alt (plain typing arrives through <see cref="OnTextInput"/>). Cmd/Windows combinations
-		/// stay with the IDE.
+		/// stay with the IDE, and so do F5 and Ctrl+F5 (<see cref="TerminalShortcuts.IsLeftToIde"/>).
 		/// </summary>
 		public bool HandleKey(Key key, ModifierKeys modifiers)
 		{
@@ -970,6 +970,8 @@ namespace OpenDevelop.Terminal
 					}
 					break;
 			}
+			if (TerminalShortcuts.IsLeftToIde(key, modifiers, session.IsAlternateScreen && !session.HasExited))
+				return false;
 			if (session.HasExited) {
 				// Nothing is listening any more: a key (other than a bare modifier) dismisses the finished terminal.
 				if (key is not (Key.LeftShift or Key.RightShift or Key.LeftCtrl or Key.RightCtrl or Key.LeftAlt or Key.RightAlt or Key.LWin or Key.RWin or Key.System))

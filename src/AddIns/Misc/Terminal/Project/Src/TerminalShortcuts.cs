@@ -68,6 +68,15 @@ namespace OpenDevelop.Terminal
 				? match : (TerminalShortcut?)null;
 		}
 
+		/// <summary>
+		/// Whether a key press stays with the IDE although the terminal has the focus: F5 and Ctrl+F5 start the project, also after a run that left the focus here.
+		/// A full-screen program (htop, mc) keeps them.
+		/// </summary>
+		public static bool IsLeftToIde(Key key, ModifierKeys modifiers, bool fullScreenProgram)
+		{
+			return !fullScreenProgram && key == Key.F5 && (modifiers == ModifierKeys.None || modifiers == ModifierKeys.Control);
+		}
+
 		static bool IsOnPlatform(TerminalShortcut command, bool isMac)
 		{
 			return isMac || (command != TerminalShortcut.SelectAll && command != TerminalShortcut.Clear);
