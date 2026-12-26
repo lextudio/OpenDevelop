@@ -135,7 +135,7 @@ sealed class WpfMessageService : IMessageService
 	public void ShowWarning(string message)
 	{
 		LoggingService.Warn(message);
-		Show(message, "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+		Show(message, "${res:Global.WarningText}", MessageBoxButton.OK, MessageBoxImage.Warning);
 	}
 
 	public void ShowMessage(string message, string caption = null)
@@ -189,7 +189,7 @@ sealed class WpfMessageService : IMessageService
 		ShowMessage(StringParser.Format(formatstring, formatitems), caption);
 
 	public bool AskQuestion(string question, string caption = null) =>
-		Show(question, caption ?? "Question", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
+		Show(question, caption ?? "${res:Global.QuestionText}", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
 
 	public int ShowCustomDialog(string caption, string dialogText, int acceptButtonIndex, int cancelButtonIndex, params string[] buttontexts)
 		=> ShowCustomDialog(caption, dialogText, null, acceptButtonIndex, cancelButtonIndex, buttontexts);
