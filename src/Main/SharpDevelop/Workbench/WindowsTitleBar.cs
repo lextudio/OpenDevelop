@@ -12,6 +12,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 	/// only its own light and dark title bar, and its first versions not even that: they refuse the call and stay as they are.
 	/// The empty window that Windows shows until WPF has drawn the first picture gets the background of the window; it was white.
 	/// A window without an icon gets that of the main window, or it would show the one of dotnet.exe, which runs the IDE.
+	/// A dialog has no Minimize, as in Visual Studio: it would be gone, with the main window still waiting for it.
 	/// </summary>
 	static class WindowsTitleBar
 	{
@@ -21,6 +22,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		const uint DefaultColor = 0xFFFFFFFF;
 		const int EraseBackground = 0x14; // WM_ERASEBKGND
 		const int WindowPosChanged = 0x47; // WM_WINDOWPOSCHANGED
+		const int Owner = 4; // GW_OWNER
+		const int Style = -16; // GWL_STYLE
+		const int MinimizeBox = 0x20000; // WS_MINIMIZEBOX
 
 		static readonly ConditionalWeakTable<Window, object> known = new();
 
@@ -35,6 +39,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					known.Add(window, window.GetType());
 					window.Icon ??= Application.Current.MainWindow?.Icon;
 					FillUntilFirstPicture(window);
+					RemoveMinimize(window);
 				}
 			}));
 			IdeThemeService.ThemeChanged += (_, _) => ApplyToAll();
@@ -42,6 +47,18 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				if (e.PropertyName == nameof(SystemParameters.HighContrast))
 					ApplyToAll();
 			};
+		}
+
+		// A dialog shown without an owner has none for Windows either, but WPF has disabled the other windows before it shows it.
+		static void RemoveMinimize(Window window)
+		{
+			if (window == Application.Current.MainWindow)
+				return;
+			var handle = new WindowInteropHelper(window).Handle;
+			bool isDialog = GetWindow(handle, Owner) != IntPtr.Zero
+				|| Application.Current.MainWindow is { } main && new WindowInteropHelper(main).Handle is var mainHandle && mainHandle != IntPtr.Zero && !IsWindowEnabled(mainHandle);
+			if (isDialog)
+				SetWindowLong(handle, Style, GetWindowLong(handle, Style) & ~MinimizeBox);
 		}
 
 		static void ApplyToAll()
@@ -116,6 +133,18 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		{
 			public int Left, Top, Right, Bottom;
 		}
+
+		[DllImport("user32.dll")]
+		static extern IntPtr GetWindow(IntPtr window, int command);
+
+		[DllImport("user32.dll")]
+		static extern bool IsWindowEnabled(IntPtr window);
+
+		[DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
+		static extern int GetWindowLong(IntPtr window, int index);
+
+		[DllImport("user32.dll", EntryPoint = "SetWindowLongW")]
+		static extern int SetWindowLong(IntPtr window, int index, int value);
 
 		[DllImport("user32.dll")]
 		static extern bool GetClientRect(IntPtr window, out Rect client);
