@@ -54,7 +54,8 @@ public sealed class SourceMemberTests(OpenDevelopAppFixture app)
         Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (caret = await app.InvokeAsync("od.editor.caret")).GetProperty("line").GetInt32() == 7, TimeSpan.FromSeconds(30)), caret.ToString());
         Assert.EndsWith("Customer.cs", caret.GetProperty("file").GetString());
 
-        // What is typed is shown before it is saved, and the type stays expanded.
+        // What is typed is shown before it is saved, and the type stays expanded. Not only by the parse that opening the file started.
+        await Task.Delay(TimeSpan.FromSeconds(3), TestContext.Current.CancellationToken);
         await app.InvokeAsync("od.editor.type-text", "Re");
         await WaitForChildrenAsync("SourceMember", "Customer", "id : int", "Name : string", "ReSave() : void", "Validate() : bool");
         Assert.DoesNotContain("ReSave", await File.ReadAllTextAsync(Path.Combine(folder, "Customer.cs"), TestContext.Current.CancellationToken));

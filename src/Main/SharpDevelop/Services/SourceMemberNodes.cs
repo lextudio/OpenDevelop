@@ -34,6 +34,8 @@ internal static class SourceMemberNodes
         try {
             var text = await SD.FileService.GetFileContentAsync(fileName);
             members = await Task.Run(() => CSharpSourceMembers.Parse(text.Text, PreprocessorSymbols(project)));
+        } catch (ObjectDisposedException) {
+            return []; // the solution was closed meanwhile
         } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
             LoggingService.Warn($"Cannot read the types of {file}.", ex);
             return [];

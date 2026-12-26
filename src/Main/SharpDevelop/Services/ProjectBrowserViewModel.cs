@@ -51,6 +51,8 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     private readonly IDisposable workbenchChangedSubscription;
     private List<ProjectBrowserNodeModel> clearedProjects = new();
     private IViewContent? activeView;
+    private Editor.ITextEditor? activeEditor;
+    private readonly System.Windows.Threading.DispatcherTimer editTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
     private string? markedFile;
     private ProjectBrowserNodeModel? markedNode;
     private IModelCollection<IProject>? observedProjects;
@@ -94,6 +96,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         ReadOnlyProjects.NodesChanged += ReadOnlyNodesChanged;
         workbenchChangedSubscription = MessageBus<WorkbenchContextChangedEventArgs>.Subscribe(WorkbenchContextChanged);
         SD.ParserService.ParseInformationUpdated += ParseInformationUpdated;
+        editTimer.Tick += (_, _) => UpdateEditedFile();
         SD.ProjectService.ProjectItemAdded += ProjectServiceChanged;
         SD.ProjectService.LoadingSolutionChanged += ProjectServiceLoadingSolutionChanged;
         SD.ProjectService.ProjectItemRemoved += ProjectServiceChanged;
@@ -403,6 +406,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         ReadOnlyProjects.NodesChanged -= ReadOnlyNodesChanged;
         SD.ParserService.ParseInformationUpdated -= ParseInformationUpdated;
         workbenchChangedSubscription.Dispose();
+        FollowEditor(null);
         SD.ProjectService.ProjectItemAdded -= ProjectServiceChanged;
         SD.ProjectService.ProjectItemRemoved -= ProjectServiceChanged;
         SD.ProjectService.LoadingSolutionChanged -= ProjectServiceLoadingSolutionChanged;
@@ -748,6 +752,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         if (view == activeView)
             return;
         activeView = view;
+        FollowEditor(view);
         Mark(view?.PrimaryFileName?.ToString(), expand: false); // its project may be opened later
     }
 
@@ -759,10 +764,37 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
                 ReadOnlyNodeLoader.LoadAsync(node, node.Project).FireAndForget();
         });
 
-    // A source file was edited. One whose types nobody has seen costs a look into a set: every file of a solution comes here when it is opened.
-    private void ParseInformationUpdated(object sender, Parser.ParseInformationEventArgs e)
+    // The editor has a file parsed when it is opened and after Enter only, so what else is typed is followed here.
+    private void FollowEditor(IViewContent? view)
     {
-        string file = e.FileName;
+        if (editTimer.IsEnabled)
+            UpdateEditedFile();
+        if (activeEditor != null)
+            activeEditor.Document.TextChanged -= ActiveDocumentChanged;
+        activeEditor = view?.GetService<Editor.ITextEditor>();
+        if (activeEditor != null)
+            activeEditor.Document.TextChanged += ActiveDocumentChanged;
+    }
+
+    // Once after a pause, not for each key.
+    private void ActiveDocumentChanged(object? sender, EventArgs e)
+    {
+        editTimer.Stop();
+        editTimer.Start();
+    }
+
+    private void UpdateEditedFile()
+    {
+        editTimer.Stop();
+        if (activeEditor?.FileName is { } file)
+            UpdateMembers(file);
+    }
+
+    private void ParseInformationUpdated(object sender, Parser.ParseInformationEventArgs e) => UpdateMembers(e.FileName);
+
+    // A source file may have other types now. One whose types nobody has seen costs a look into a set: every file of a solution comes here when it is opened.
+    private void UpdateMembers(string file)
+    {
         if (!SourceMemberNodes.WasRead(file))
             return;
         Update(RootNodes);
