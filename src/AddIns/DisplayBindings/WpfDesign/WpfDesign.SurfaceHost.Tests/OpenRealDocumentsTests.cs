@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Reflection;
+using System.Reflection.Emit;
 using System.Threading;
 using System.Threading.Tasks;
 using ICSharpCode.SharpDevelop.Designer.Remote;
@@ -153,5 +155,35 @@ public sealed class OpenRealDocumentsTests
 		var messages = string.Join("\n", opened.Diagnostics.Select(item => item.Message).Append(opened.Error));
 		Assert.Contains("local:Gauge", messages, StringComparison.Ordinal);
 		Assert.DoesNotContain("assemblyName", messages, StringComparison.Ordinal);
+	}
+
+	/// <summary>The project's output has both libraries, but they are loaded from bytes and the runtime did not find the second one.</summary>
+	[Fact]
+	public async Task AClassWhoseBaseIsInASecondLibrary_IsFound()
+	{
+		var folder = Directory.CreateTempSubdirectory("od-wpf-libraries").FullName;
+		try
+		{
+			var name = "OdFirst" + Guid.NewGuid().ToString("N");
+			var second = new PersistedAssemblyBuilder(new AssemblyName(name + "Base"), typeof(object).Assembly);
+			var parent = second.DefineDynamicModule("m").DefineType("Second.Parent", TypeAttributes.Public).CreateType();
+			var first = new PersistedAssemblyBuilder(new AssemblyName(name), typeof(object).Assembly);
+			first.DefineDynamicModule("m").DefineType("First.Child", TypeAttributes.Public, parent).CreateType();
+			var snapshot = WpfSurfaceHostRpcTests.Snapshot(1, $"""<Grid {Namespaces} xmlns:f="clr-namespace:First;assembly={name}"><Grid.Resources><f:Child x:Key="child" /></Grid.Resources></Grid>""");
+			foreach (var (assembly, file) in new[] { (first, name), (second, name + "Base") })
+			{
+				assembly.Save(Path.Combine(folder, file + ".dll"));
+				snapshot.ReferencedAssemblyPaths.Add(Path.Combine(folder, file + ".dll"));
+			}
+			using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+			using var client = await WpfSurfaceHostClient.StartAsync(WpfSurfaceHostRpcTests.HostDll(), timeout.Token);
+			var opened = await client.OpenAsync(snapshot, timeout.Token);
+			Assert.True(opened.Accepted, opened.Error);
+			Assert.DoesNotContain(opened.Diagnostics, item => item.Severity == "Error");
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
 	}
 }

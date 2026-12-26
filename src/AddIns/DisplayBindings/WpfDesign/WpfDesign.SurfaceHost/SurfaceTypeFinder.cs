@@ -80,23 +80,38 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			if (projectAssembly != null && string.Equals(projectAssembly.GetName().Name, name, StringComparison.OrdinalIgnoreCase))
 				return projectAssembly;
 
+			return FindReference(name) ?? base.LoadAssembly(name);
+		}
+
+		/// <summary>The project's reference of this simple name, or null.</summary>
+		Assembly? FindReference(string name)
+		{
 			var path = referencedAssemblyPaths.FirstOrDefault(candidate =>
 				!string.IsNullOrEmpty(candidate) &&
 				string.Equals(Path.GetFileNameWithoutExtension(candidate), name, StringComparison.OrdinalIgnoreCase));
-			if (path != null && File.Exists(path))
+			if (path == null || !File.Exists(path))
+				return null;
+			try
 			{
-				try
-				{
-					return LoadReference(path);
-				}
-				catch (Exception)
-				{
-					// Fall through to the base resolver below.
-				}
+				return LoadReference(path);
 			}
-
-			return base.LoadAssembly(name);
+			catch (Exception)
+			{
+				return null;
+			}
 		}
+
+		/// <summary>The finder that an assembly was last loaded for. One process has the documents of several projects.</summary>
+		static readonly ConcurrentDictionary<Assembly, SurfaceTypeFinder> loadedFor = new ConcurrentDictionary<Assembly, SurfaceTypeFinder>();
+
+		/// <summary>An assembly loaded from bytes has no folder in which the runtime could look for what it uses itself, so a control whose
+		/// base class or field is in a second library failed with "Could not load file or assembly", although the project refers to both.</summary>
+		static SurfaceTypeFinder()
+			=> AppDomain.CurrentDomain.AssemblyResolve += (_, e) => {
+				if (e.RequestingAssembly is not { } user || !loadedFor.TryGetValue(user, out var finder) || new AssemblyName(e.Name).Name is not { Length: > 0 } name)
+					return null;
+				return finder.projectAssembly?.GetName().Name == name ? finder.projectAssembly : finder.FindReference(name);
+			};
 
 		/// <summary>An application-relative pack URI that names no assembly
 		/// (<c>pack://application:,,,/Assets/x.png</c>) resolves against
@@ -186,11 +201,13 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		static readonly ConcurrentDictionary<string, Assembly> loadedAssemblies =
 			new ConcurrentDictionary<string, Assembly>(StringComparer.OrdinalIgnoreCase);
 
-		static Assembly LoadWithoutLocking(string path)
+		Assembly LoadWithoutLocking(string path)
 		{
 			var info = new FileInfo(path);
 			var key = info.FullName + "|" + info.LastWriteTimeUtc.Ticks + "|" + info.Length;
-			return loadedAssemblies.GetOrAdd(key, _ => Assembly.Load(File.ReadAllBytes(info.FullName)));
+			var assembly = loadedAssemblies.GetOrAdd(key, _ => Assembly.Load(File.ReadAllBytes(info.FullName)));
+			loadedFor[assembly] = this;
+			return assembly;
 		}
 	}
 }
