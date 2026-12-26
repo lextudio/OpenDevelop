@@ -49,6 +49,10 @@ namespace ICSharpCode.AspNetCore.AddIn
 			launchingUnderDebugger = withDebugging;
 			try { base.StartWithHotReload(withDebugging); }
 			finally { launchingUnderDebugger = false; }
+			AspNetCoreLaunchProfile profile;
+			try { profile = GetProfile(); }
+			catch (ProjectStartException) { return; } // the start itself has reported it
+			OpenBrowser(profile);
 		}
 
 		public override void Start(bool withDebugging)
@@ -107,6 +111,11 @@ namespace ICSharpCode.AspNetCore.AddIn
 				return;
 			}
 			StartBase(withDebugging);
+			OpenBrowser(profile);
+		}
+
+		static void OpenBrowser(AspNetCoreLaunchProfile profile)
+		{
 			if (profile.LaunchBrowser && profile.GetBrowserUrl() is { Length: > 0 } url)
 				_ = OpenBrowserWhenReadyAsync(url);
 		}

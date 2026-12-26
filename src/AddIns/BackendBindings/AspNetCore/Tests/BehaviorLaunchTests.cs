@@ -2,10 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Net;
+using System.Net.Sockets;
 using System.Reflection;
+using System.Threading.Tasks;
 using ICSharpCode.AspNetCore;
 using ICSharpCode.AspNetCore.AddIn;
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Project;
 using Xunit;
 
@@ -87,6 +91,38 @@ public sealed class BehaviorLaunchTests : IDisposable
 		Assert.Equal(assembly, recorder.Starts[0].Info.FileName);
 		Assert.Contains("run", recorder.Starts[1].Info.ArgumentList);
 		Assert.Contains("run", behavior.CreateStartInfo().ArgumentList);
+	}
+
+	sealed class Opener : ISystemOpener
+	{
+		public readonly TaskCompletionSource<string> Link = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		public void OpenLink(string address) => Link.TrySetResult(address);
+		public void OpenFile(string path) { }
+		public void OpenFolder(string path) { }
+	}
+
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task EveryStartOpensThePageOnceItAnswers(bool hotReload)
+	{
+		var opener = new Opener();
+		SD.InitializeForUnitTests();
+		SD.Services.AddService(typeof(ISystemOpener), opener);
+		using var server = new TcpListener(IPAddress.Loopback, 0);
+		server.Start();
+		string url = "http://127.0.0.1:" + ((IPEndPoint)server.LocalEndpoint).Port;
+		File.WriteAllText(Path.Combine(directory, "Properties", "launchSettings.json"),
+			"{ \"profiles\": { \"Web\": { \"commandName\": \"Project\", \"launchBrowser\": true, \"applicationUrl\": \"" + url + "\" } } }");
+
+		if (hotReload)
+			behavior.StartWithHotReload(withDebugging: true);
+		else
+			behavior.Start(withDebugging: false);
+		using (var client = await server.AcceptTcpClientAsync(TestContext.Current.CancellationToken))
+			await client.GetStream().WriteAsync("HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n"u8.ToArray(), TestContext.Current.CancellationToken);
+
+		Assert.Equal(url, (await opener.Link.Task.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken)).TrimEnd('/'));
 	}
 
 	[Fact]
