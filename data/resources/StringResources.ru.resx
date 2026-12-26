@@ -258,7 +258,7 @@
   </data>
   <data name="AddInManager.NoAddInsInstalled" xml:space="preserve">
     <value>У Вас не установлено ни одного плагина.
-Скачайте их из Интернета, нажмите 'Установить плагин' и выберите скачаный файл, чтобы установить его.</value>
+Скачайте их из Интернета, нажмите 'Установить плагин' и выберите скачанный файл, чтобы установить его.</value>
   </data>
   <data name="AddInManager.OpenWebsite" xml:space="preserve">
     <value>Открыть Веб-сайт</value>
@@ -1563,7 +1563,7 @@
     <value>Подождите, пока я получу информацию о {0}</value>
   </data>
   <data name="ComponentInspector.ProgressDialog.LoadingPreviouslyOpenedAssembliesMessage" xml:space="preserve">
-    <value>Пожалуйста подождите, пока я загружу предварительно открытые сборки.</value>
+    <value>Пожалуйста подождите, пока я загружу ранее открытые сборки.</value>
   </data>
   <data name="ComponentInspector.Registry.Text" xml:space="preserve">
     <value>Реестр</value>
@@ -1748,7 +1748,7 @@
     <value>Перейти к строчке</value>
   </data>
   <data name="Dialog.Goto.IntroText" xml:space="preserve">
-    <value>Введите выражение для перехода: номер строки, назавание класса или файла.
+    <value>Введите выражение для перехода: номер строки, название класса или файла.
 Примеры: "120", "MainClass", "Main.cs,120".</value>
   </data>
   <data name="Dialog.HighlightingEditor.ColorDlg.Background" xml:space="preserve">
@@ -2908,7 +2908,7 @@
     <value>Главное</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.NoCorlib" xml:space="preserve">
-    <value>Отсутствует ссылка на &amp;mscorlib.dll</value>
+    <value>Не ссылаться на &amp;mscorlib.dll</value>
   </data>
   <data name="Dialog.ProjectOptions.BuildOptions.OptimizeCode" xml:space="preserve">
     <value>Оптимизация кода</value>
@@ -3742,7 +3742,7 @@
     <value>Сбросить все переменные препроцессора</value>
   </data>
   <data name="ICSharpCode.CppBinding.ProjectOptions.Preprocessor.Undefinitions" xml:space="preserve">
-    <value>Сбросить следущие переменные препроцессора</value>
+    <value>Сбросить следующие переменные препроцессора</value>
   </data>
   <data name="ICSharpCode.CppBinding.ProjectOptions.SymbolLabel" xml:space="preserve">
     <value>Символ</value>
@@ -3772,7 +3772,7 @@
     <value>XML-документ</value>
   </data>
   <data name="ICSharpCode.NAntAddIn.AbstractRunNAntCommand.NAntExeNotFoundMessage" xml:space="preserve">
-    <value>Не удалось найти NAnt '{0}'. Пожалуйсте укажите путь к NAnt в настройках SharpDevelop.</value>
+    <value>Не удалось найти NAnt '{0}'. Пожалуйста укажите путь к NAnt в настройках SharpDevelop.</value>
   </data>
   <data name="ICSharpCode.NAntAddIn.AbstractRunNAntCommand.NAntStoppedMessage" xml:space="preserve">
     <value>Сборка проекта NAnt остановлена.</value>
@@ -4040,7 +4040,7 @@
     <value>Из VB.NET в C#</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.DefaultEditor.Gui.Editor.CodeCompletionData.OverloadsCounter" xml:space="preserve">
-    <value>(+${NumOverloads} пергрузок)</value>
+    <value>(+${NumOverloads} перегрузок)</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.DefaultEditor.Gui.Editor.InsightWindow.NumberOfText" xml:space="preserve">
     <value>${CurrentMethodNumber} из ${NumberOfTotalMethods}</value>
@@ -4428,7 +4428,7 @@
     <value>Домен:</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.UserCredentialsDialog.InformationLabel" xml:space="preserve">
-    <value>Пожалуйста, продоставьте реквизиты доступа к указанному ресурсу.</value>
+    <value>Пожалуйста, предоставьте реквизиты доступа к указанному ресурсу.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Gui.Dialogs.UserCredentialsDialog.PasswordLabel" xml:space="preserve">
     <value>Пароль:</value>
@@ -4584,7 +4584,7 @@
     <value>Перезагрузить решение</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.SolutionAlteredExternallyMessage" xml:space="preserve">
-    <value>Файлы решения были изменены другой прогаммой.</value>
+    <value>Файлы решения были изменены другой программой.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.SolutionFormattingOptions.Title" xml:space="preserve">
     <value>Настройки форматирования для решения</value>
@@ -4605,7 +4605,7 @@
     <value>Преобразовать</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.DoNotChange" xml:space="preserve">
-    <value>&lt;неизменяемый&gt;</value>
+    <value>&lt;не изменять&gt;</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.TargetFramework" xml:space="preserve">
     <value>Целевой Framework</value>
@@ -4616,7 +4616,7 @@
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.UpdateOnLoadDueToMissingMSBuild" xml:space="preserve">
     <value>Проект '${ProjectName}' ссылается на версию ${OldToolsVersion} MSBuild, но данная версия не установлена.
 Хотите ли вы обновить проект до версии ${NewToolsVersion} MSBuild?
-Данный проект не может бть открыт без процедуры ибновления.</value>
+Данный проект не может быть открыт без процедуры обновления.</value>
   </data>
   <data name="ICSharpCode.SharpDevelop.Project.UpgradeView.UpdateToMSBuildButton" xml:space="preserve">
     <value>Обновить до MSBuild ${NewToolsVersion}</value>
@@ -5422,7 +5422,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>Продолжить</value>
   </data>
   <data name="MainWindow.Windows.Debug.Conditional.Breakpoints.DisableBreakpoint" xml:space="preserve">
-    <value>Убрать точку останова</value>
+    <value>Отключить точку останова</value>
   </data>
   <data name="MainWindow.Windows.Debug.Conditional.Breakpoints.EditCondition" xml:space="preserve">
     <value>Редактировать условие...</value>
@@ -5572,7 +5572,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>Показать полный текст ошибки...</value>
   </data>
   <data name="MainWindow.Windows.Debug.LocalVariables.ShowInHexadecimal" xml:space="preserve">
-    <value>Показать значения в шестнадцатиричном виде</value>
+    <value>Показать значения в шестнадцатеричном виде</value>
   </data>
   <data name="MainWindow.Windows.Debug.LocalVariables.StaticMembers" xml:space="preserve">
     <value>Статичные члены</value>
@@ -5959,7 +5959,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>Проверка: успешно завершена</value>
   </data>
   <data name="NUnitPad.NUnitPadContent.CancelItem" xml:space="preserve">
-    <value>Выгружает тестируемые сбоки, отменяет автозагрузку.</value>
+    <value>Выгружает тестируемые сборки, отменяет автозагрузку.</value>
   </data>
   <data name="NUnitPad.NUnitPadContent.GotoDefinitionContextMenuLabel" xml:space="preserve">
     <value>Перейти к определению</value>
@@ -6124,7 +6124,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>Построить документацию из XML-комментариев</value>
   </data>
   <data name="ProjectComponent.ContextMenu.GenerateDocumentation.NeedToEditBuildOptions" xml:space="preserve">
-    <value>Вам нужно отредактировать настройки сборки проекта для создания файла XML-документaции.</value>
+    <value>Вам нужно отредактировать настройки сборки проекта для создания файла XML-документации.</value>
   </data>
   <data name="ProjectComponent.ContextMenu.GenerateDocumentation.ProjectNeedsToBeCompiled" xml:space="preserve">
     <value>Нужны для сборки проекта.</value>
@@ -6346,7 +6346,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>Обновить иконку ...</value>
   </data>
   <data name="ResourceEditor.DeleteEntry.Confirm" xml:space="preserve">
-    <value>Действительно хотите удалить выбраные ресурсы?</value>
+    <value>Действительно хотите удалить выбранные ресурсы?</value>
   </data>
   <data name="ResourceEditor.DeleteEntry.Title" xml:space="preserve">
     <value>Удалить ресурс</value>
@@ -6388,7 +6388,7 @@ Microsoft.Tools.WindowsInstallerXml.Extensions.NetFxCompiler, WixNetFxExtension<
     <value>Редактировать комментарий</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.EditCommentText" xml:space="preserve">
-    <value>Введите новый текст комменария:</value>
+    <value>Введите новый текст комментария:</value>
   </data>
   <data name="ResourceEditor.ResourceEdit.ContextMenu.Rename" xml:space="preserve">
     <value>Переименовать</value>
@@ -7091,7 +7091,7 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
     <value>Шаблон класса, расширяющего пространство имен "My".</value>
   </data>
   <data name="Templates.File.MyExtensionClass.Name" xml:space="preserve">
-    <value>Расширение "Му"</value>
+    <value>Расширение "My"</value>
   </data>
   <data name="Templates.File.NAnt.NAntBuildFile.Description" xml:space="preserve">
     <value>Создает новый файл сборки NAnt.</value>
@@ -7400,7 +7400,7 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
     <value>Приложение PRISM (Unity)</value>
   </data>
   <data name="Templates.Project.PRISMModuleUnity.Description" xml:space="preserve">
-    <value>Создать модуль PRISM, вместе с соотвествующими View и ViewModel</value>
+    <value>Создать модуль PRISM, вместе с соответствующими View и ViewModel</value>
   </data>
   <data name="Templates.Project.PRISMModuleUnity.Name" xml:space="preserve">
     <value>Модуль PRISM (Unity)</value>
@@ -7424,7 +7424,7 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
     <value>Надстройка SharpDevelop</value>
   </data>
   <data name="Templates.Project.SharpDevelopMacro.Description" xml:space="preserve">
-    <value>Шаблон надстройки для пункта меню инструментов, для работы с выбраным текстом в активном редакторе.</value>
+    <value>Шаблон надстройки для пункта меню инструментов, для работы с выбранным текстом в активном редакторе.</value>
   </data>
   <data name="Templates.Project.SharpDevelopMacro.Name" xml:space="preserve">
     <value>Пункт меню инструментов</value>
@@ -7979,7 +7979,7 @@ SharpDevelop 2 иначе компилировал ресурсы: имя рес
     <value>Построить все проекты в текущем решении.</value>
   </data>
   <data name="XML.MainMenu.RunMenu.Compile.Description" xml:space="preserve">
-    <value>Собрать активный проект или файл, если нет открытого проекта (поизводит автосохранение)</value>
+    <value>Собрать активный проект или файл, если нет открытого проекта (производит автосохранение)</value>
   </data>
   <data name="XML.MainMenu.RunMenu.Compile.StopDebuggingQuestion" xml:space="preserve">
     <value>Вам необходимо остановить отладчик для сборки проекта.
