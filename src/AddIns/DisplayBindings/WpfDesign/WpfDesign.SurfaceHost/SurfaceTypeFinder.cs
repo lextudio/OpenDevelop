@@ -127,11 +127,35 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		/// <summary>The assembly's name when the runtime has one of that name itself, otherwise null.</summary>
 		string? RuntimeAssemblyName(string path)
 		{
-			if (runtimeAssemblies == null)
-				return null;
 			var name = AssemblyName.GetAssemblyName(path).Name;
-			return name != null && runtimeAssemblies.Contains(name) ? name : null;
+			return name != null && (WpfAssemblies.Value.Contains(name) || runtimeAssemblies?.Contains(name) == true) ? name : null;
 		}
+
+		/// <summary>WPF and what it is built on. The output of a project that brings its own WPF has copies of them; loaded a second
+		/// time, their types are not the ones that this process works with, and a control's template fails with "Storyboard is not a
+		/// valid value for property Storyboard".</summary>
+		static readonly Lazy<HashSet<string>> WpfAssemblies = new Lazy<HashSet<string>>(() => {
+			var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+			var open = new Stack<Assembly>();
+			open.Push(typeof(System.Windows.FrameworkElement).Assembly);
+			while (open.TryPop(out var assembly))
+			{
+				if (!names.Add(assembly.GetName().Name!))
+					continue;
+				foreach (var reference in assembly.GetReferencedAssemblies())
+				{
+					try
+					{
+						open.Push(Assembly.Load(reference));
+					}
+					catch (Exception e) when (e is IOException or BadImageFormatException)
+					{
+						// Not in this process, so there is nothing to mix it up with.
+					}
+				}
+			}
+			return names;
+		});
 
 		// Assembly.LoadFrom keeps the file open for as long as this process lives, and this host is
 		// deliberately long-lived: SharedDesignerHostPool reuses it across documents and even across

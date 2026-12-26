@@ -330,6 +330,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			catch (Exception e)
 			{
 				current = null;
+				Console.Error.WriteLine($"design-host: the document does not open: {e}");
 				state.Accepted = false;
 				state.Error = e.GetBaseException().Message;
 				state.Diagnostics.Add(new DesignerDiagnostic { Message = state.Error, FileName = snapshot.PrimaryFileName });

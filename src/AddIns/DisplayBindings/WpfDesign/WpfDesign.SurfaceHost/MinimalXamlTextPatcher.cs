@@ -294,10 +294,16 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					? (positioned.LineNumber, positioned.LinePosition)
 					: null;
 
-			static List<XmlNode> SignificantChildren(XmlElement element) =>
-				element.ChildNodes.Cast<XmlNode>()
-					.Where(node => node.NodeType != XmlNodeType.Whitespace && node.NodeType != XmlNodeType.SignificantWhitespace)
+			// The parser makes text of the whitespace that xml:space="preserve" keeps. Between elements it is as little a child as in
+			// the scan of the source, which leaves it where it is.
+			static List<XmlNode> SignificantChildren(XmlElement element)
+			{
+				var hasElements = element.ChildNodes.OfType<XmlElement>().Any();
+				return element.ChildNodes.Cast<XmlNode>()
+					.Where(node => node.NodeType != XmlNodeType.Whitespace && node.NodeType != XmlNodeType.SignificantWhitespace
+						&& !(hasElements && node is XmlText && string.IsNullOrWhiteSpace(node.Value)))
 					.ToList();
+			}
 
 			string Serialize(XmlElement element, string indent)
 			{
