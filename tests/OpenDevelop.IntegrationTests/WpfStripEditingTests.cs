@@ -2942,7 +2942,7 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
     public async Task Toolbar_SnappingControls_DriveTheDragSettingsAndPersist()
     {
         // The in-process WPF designer's zoom bar offered raster placement (with a width) and
-        // snapline placement, defaulting to raster off, width 5, snaplines on. The out-of-process
+        // snapline placement. Here both are on at first, with a raster of 8. The out-of-process
         // toolbar must expose the same controls, and they must change the drag settings the
         // canvas controller actually uses, keep the visible gridlines on the same raster, and
         // persist for the next designer.
@@ -2968,14 +2968,14 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
             await app.InvokeAsync("od.close-all-document-views");
             Assert.True((await app.ReopenSolutionAsync(SampleSolutionPath)).GetProperty("success").GetBoolean());
             var status = await OpenAsync();
-            Assert.False(status.GetProperty("snapToGrid").GetBoolean(), status.ToString());
+            Assert.True(status.GetProperty("snapToGrid").GetBoolean(), status.ToString());
             Assert.True(status.GetProperty("snapToGuides").GetBoolean(), status.ToString());
-            Assert.Equal(5, status.GetProperty("gridCellSize").GetDouble());
+            Assert.Equal(8, status.GetProperty("gridCellSize").GetDouble());
             var canvas = await app.InvokeAsync("od.designer-canvas.status");
             Assert.Contains("Snapping", canvas.GetProperty("toolbarItems").EnumerateArray().Select(item => item.GetString()));
-            Assert.False(canvas.GetProperty("snapToGridChecked").GetBoolean(), canvas.ToString());
+            Assert.True(canvas.GetProperty("snapToGridChecked").GetBoolean(), canvas.ToString());
             Assert.True(canvas.GetProperty("snapToGuidesChecked").GetBoolean(), canvas.ToString());
-            Assert.Equal(5, canvas.GetProperty("rasterWidth").GetInt32());
+            Assert.Equal(8, canvas.GetProperty("rasterWidth").GetInt32());
 
             var snapping = await app.InvokeAsync("od.designer-canvas.snapping", true, 10, false);
             Assert.True(snapping.GetProperty("success").GetBoolean(), snapping.ToString());
@@ -3011,8 +3011,8 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
             Assert.True(canvas.GetProperty("snapToGridChecked").GetBoolean(), canvas.ToString());
             Assert.Equal(10, canvas.GetProperty("rasterWidth").GetInt32());
         } finally {
-            // Restore the defaults so later drag journeys are not snapped to a raster.
-            await app.InvokeAsync("od.designer-canvas.snapping", false, 5, true);
+            // Restore the defaults for the journeys that follow.
+            await app.InvokeAsync("od.designer-canvas.snapping", true, 8, true);
             await app.InvokeAsync("od.close-active-view");
         }
     }

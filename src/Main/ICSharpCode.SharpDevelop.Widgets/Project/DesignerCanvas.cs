@@ -95,7 +95,7 @@ namespace ICSharpCode.SharpDevelop.Widgets
 		bool syncingRasterWidth;
 		// At most one non-preset width (e.g. a persisted custom value) is shown alongside the presets.
 		int? customRasterWidth;
-		static readonly int[] RasterWidthPresets = { 4, 5, 8, 10, 16, 20 };
+		static readonly int[] RasterWidthPresets = { 4, 5, 8, 10, 12, 16, 20 };
 		/// <summary>Holds one combo per VisualStateGroup; collapsed whenever the document declares
 		/// none, which is the overwhelmingly common case.</summary>
 		readonly StackPanel statesPanel = new StackPanel { Orientation = Orientation.Horizontal };

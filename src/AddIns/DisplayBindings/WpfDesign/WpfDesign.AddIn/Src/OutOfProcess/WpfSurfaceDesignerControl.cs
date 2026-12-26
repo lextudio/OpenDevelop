@@ -60,7 +60,8 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			DesignerCanvasCapabilities.Snapping;
 
 		// The in-process WPF designer's zoom-bar placement options (DesignPanel.UseRasterPlacement,
-		// UseSnaplinePlacement and RasterWidth), with its defaults: raster off, snaplines on, 5.
+		// UseSnaplinePlacement and RasterWidth). Both are on at first, and the raster is 8 wide: Fluent sizes and
+		// margins are multiples of 4.
 		const string UseRasterPlacementProperty = "WpfDesigner.UseRasterPlacement";
 		const string UseSnaplinePlacementProperty = "WpfDesigner.UseSnaplinePlacement";
 		const string RasterWidthProperty = "WpfDesigner.RasterWidth";
@@ -202,8 +203,8 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 				// A plain click that hits nothing clears the selection, as in every WPF designer.
 				ClearsSelectionOnEmptyClick = true
 			};
-			controller.GridCellSize = Math.Max(1, SD.PropertyService.Get(RasterWidthProperty, 5));
-			controller.SnapToGrid = SD.PropertyService.Get(UseRasterPlacementProperty, false);
+			controller.GridCellSize = Math.Max(1, SD.PropertyService.Get(RasterWidthProperty, 8));
+			controller.SnapToGrid = SD.PropertyService.Get(UseRasterPlacementProperty, true);
 			controller.SnapToGuides = SD.PropertyService.Get(UseSnaplinePlacementProperty, true);
 			ShowsRasterWhileDragging = true;
 			IsGridEnabled = SD.PropertyService.Get(ShowRasterProperty, true);
