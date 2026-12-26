@@ -111,7 +111,7 @@ dotnet publish Page/Page.csproj -c Release -f net11.0-browser -o Page/out
 |---|---|
 | `ide.tar` | the IDE, see below |
 | `sdk.tar` | the .NET SDK, unpacked to `/usr/local/share/dotnet`, see below. It is downloaded when a project opens or `dotnet` runs |
-| `sdk-outline.tar` | the names in the SDK's folder that the IDE asks for when it starts, and the templates of File > New, less than 1 MB |
+| `sdk-outline.tar` | the names in the SDK's folder that the IDE asks for when it starts, and the templates of File > New, less than 1 MB. Only templates whose programs run in a page are there |
 | `csharp/` | `CSharp/out/wwwroot` |
 | `build/` | `Build/out/wwwroot` |
 
@@ -223,6 +223,15 @@ ends with its worker, so it can be stopped at any time. It differs from a progra
 - `Environment.GetCommandLineArgs` has no arguments; those of `Main` are right.
 - The program ends when `Main` returns, also if a foreground thread still runs. `Console.CancelKeyPress` is never raised.
 
+A WPF program (`Port/ProgramWindows.cs`) gets a tab of its own, `program.html`, with the page's runtime once more: `ProgramLauncher` in Page calls its `Main`. The page's
+OpenAvalon draws its windows, not the version that the project names. `program-tab.js` stands for the worker in `build.js`; both pages talk over a `BroadcastChannel`.
+
+- A browser opens a tab only soon after a click or a key. After a longer build the sign of the program has a link instead, "Show ...".
+- All windows are on the tab's one canvas, as on a tablet. The program ends with its last window or with the tab, and files that it has changed come back then, not when it is stopped.
+- A tab in the background draws nothing, so the program stands still while the user looks at the IDE, and the other way round.
+- There is no input from the terminal, and no debugger yet. Programs with Windows Forms alone do not run.
+- WPF in F# does not build: OpenAvalon.Sdk starts a program that makes F# of the XAML.
+
 ### The debugger
 
 A browser's .NET has no debugger that a page can use, so the program debugs itself. The IDE's debugger add-in is unchanged: it starts
@@ -271,7 +280,7 @@ NuGet's packages come from the feeds, through the browser, so a feed has to allo
 
 ### What does not work yet
 
-- Tests of a test project do not run: the Unit Tests pad talks to the test program through a local TCP port, which a page does not have.
+- Tests of a test project do not run, so File > New has no templates of them: the Unit Tests pad talks to the test program through a local TCP port, which a page does not have.
 - The AddIn Manager lists the extensions but cannot install them: GitHub does not let another page download a release's files. An extension that
   is in `/config/AddIns` works and is there again after a reload.
 

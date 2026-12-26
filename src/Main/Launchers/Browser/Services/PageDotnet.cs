@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices.JavaScript;
+using System.Windows.Threading;
 
 namespace OpenDevelop.Launchers.Browser;
 
@@ -18,9 +19,10 @@ static partial class Dotnet
 	private static partial void RunInWorker(int id, string folder, string[] arguments, string[] environment, string[] roots);
 
 	/// <param name="roots">The files and folders that the run gets and may change, see <see cref="WorkFolders"/>.</param>
+	/// <param name="hasWindows">It gets a tab of its own instead of a worker.</param>
 	/// <returns>False: the page does not run that program.</returns>
 	[JSImport("globalThis.shell.build.program")]
-	private static partial bool RunInOwnWorker(int id, string name, string folder, string[] arguments, string[] environment, string[] roots);
+	private static partial bool RunInOwnWorker(int id, string name, string folder, string[] arguments, string[] environment, string[] roots, bool hasWindows);
 
 	[JSImport("globalThis.shell.build.input")]
 	private static partial void SendInput(int id, string? text);
@@ -41,7 +43,16 @@ static partial class Dotnet
 	static bool RunProgram(DotnetRun run, string name)
 	{
 		ListenOnce();
-		return RunInOwnWorker(run.Id, name, run.Folder, run.Arguments, run.Environment, WorkFolders.OfProgram(run));
+		ProgramWindows windows = ProgramWindowsReader.Read(Path.GetFullPath(run.ProgramFile!, run.Folder));
+		if (windows == ProgramWindows.WindowsForms) {
+			// After the caller has the run.
+			Dispatcher.CurrentDispatcher.BeginInvoke(() => {
+				Receive(run.Id, RunMessage.Error, $"{name} has windows of Windows Forms, which are not available {Here}. Console and WPF programs run there.\n");
+				Receive(run.Id, RunMessage.Exit, "150");
+			});
+			return true;
+		}
+		return RunInOwnWorker(run.Id, name, run.Folder, run.Arguments, run.Environment, WorkFolders.OfProgram(run), windows == ProgramWindows.Wpf);
 	}
 
 	static void ListenOnce()

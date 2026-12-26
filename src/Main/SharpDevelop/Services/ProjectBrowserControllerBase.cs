@@ -370,6 +370,9 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             var generatedSolutionFile = FindGeneratedSolutionFile(result, solutionRoot);
             var generatedProjectFiles = FindGeneratedProjectFiles(result, projectDir);
 
+            foreach (var projectPath in generatedProjectFiles)
+                await ICSharpCode.SharpDevelop.Project.Sdk.BundledDotNetSdk.WhenLoaded(projectPath);
+
             // File > New > Solution must never turn into "add a project" merely because a
             // solution happens to be open. The Project Browser command retains that behavior.
             var currentSolution = createNewSolution ? null : projectService.CurrentSolution;
@@ -1099,6 +1102,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
                     continue;
                 }
 
+                await ICSharpCode.SharpDevelop.Project.Sdk.BundledDotNetSdk.WhenLoaded(path);
                 TargetSolutionFolder(ResolveNode(node), solution).AddExistingProject(FileName.Create(path));
                 added = true;
             }

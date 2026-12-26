@@ -51,9 +51,19 @@ $framework = "shared/Microsoft.NETCore.App/$runtime"
 [void][IO.Directory]::CreateDirectory("$packed/$framework")
 [IO.File]::Create("$packed/$framework/.version").Dispose()
 [IO.File]::WriteAllText("$packed/dotnet", "#!/bin/sh`n")
-# The templates of console programs, libraries and tests. Those for the web and for Windows make projects that a page cannot build or run.
+# The templates of console programs and libraries. Those for the web and for Windows make projects that a page cannot build or run.
 Copy-Folder "$installed/templates/$runtime" "$packed/templates/$runtime" { param($path, $name) $name -notlike 'microsoft.dotnet.common.*' }
 if ([IO.Directory]::GetFileSystemEntries("$packed/templates/$runtime").Length -lt 2) { throw 'The SDK has not both packages microsoft.dotnet.common.*templates' }
+# Nor does it run tests, see README.md.
+foreach ($package in [IO.Directory]::GetFiles("$packed/templates/$runtime")) {
+    $archive = [IO.Compression.ZipFile]::Open($package, 'Update')
+    try {
+        $tests = @($archive.Entries.Where({ Test-Pattern $_.FullName 'content/MSTest-*', 'content/NUnit-*', 'content/XUnit-*', 'content/Playwright-*' }))
+        if ($tests.Count -eq 0) { throw "$package has no templates of tests: were they renamed?" }
+        foreach ($entry in $tests) { $entry.Delete() }
+    }
+    finally { $archive.Dispose() }
+}
 
 # Before the Patcher, which would keep the desktop's precompiled code of what it changes.
 "$(& "$PSScriptRoot/../Shared/il-only.ps1" $packed) assemblies made IL only"

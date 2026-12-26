@@ -89,7 +89,7 @@ export class Browser {
 			if (this.#end?.hasFailed) // A program that only starts the browser may end without a failure.
 				throw new Error('It has ended');
 		};
-		const port = this.port ?? await until('the browser starts', () => isAlive() ?? (existsSync(portFile) && readFileSync(portFile, 'utf8').split('\n')[0]));
+		const port = this.port ??= await until('the browser starts', () => isAlive() ?? (existsSync(portFile) && readFileSync(portFile, 'utf8').split('\n')[0]));
 		const page = await until('the browser has a page', async () => {
 			isAlive();
 			const list = await fetch(`http://127.0.0.1:${port}/json`).then(response => response.json()).catch(() => null); // Not listening yet.
@@ -121,7 +121,8 @@ export class Browser {
 				return size.width === width && size.height === height;
 			}, 3);
 			return true;
-		} catch {
+		} catch (e) {
+			console.log(`The page keeps its size, whatever the window has: ${e.message}`);
 			return false;
 		}
 	}
@@ -158,6 +159,20 @@ export class Browser {
 		if (exceptionDetails)
 			throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
 		return result.value;
+	}
+
+	/** Another tab, whose address has this part, once it is there. It ends with this browser, and its lines are among this page's. */
+	async tab(part, seconds) {
+		const page = await until(`a tab with ${part}`, async () => (await (await fetch(`http://127.0.0.1:${this.port}/json`)).json())
+			.find(target => target.type === 'page' && target.url.includes(part)), seconds);
+		const tab = new Browser();
+		tab.lines = this.lines;
+		tab.socket = new WebSocket(page.webSocketDebuggerUrl);
+		await new Promise((done, fail) => { tab.socket.onopen = done; tab.socket.onerror = fail; });
+		tab.socket.onmessage = event => tab.#receive(JSON.parse(event.data));
+		await tab.call('Page.enable');
+		await tab.call('Runtime.enable');
+		return tab;
 	}
 
 	async open(address) {

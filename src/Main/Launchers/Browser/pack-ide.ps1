@@ -26,6 +26,11 @@ $debugAdapter = 'SharpDbg.*', 'ICorDebugSharp*', 'Microsoft.Diagnostics.Runtime*
 # Its other half, native code, is linked into the page's runtime, and only the page's own copy finds it.
 $inThePage = @('AddIns/Misc/Terminal/LibGhostty.Net.dll')
 
+# Templates of File > New whose programs do not build or run in a page: windows of Windows Forms, add-ins of the user, `dotnet run` with a file,
+# and WPF in F#, for which OpenAvalon.Sdk starts a program that makes F# of the XAML.
+$templates = 'OpenAvalon.winforms-csharp', 'OpenAvalon.winforms-fsharp', 'OpenAvalon.winforms-visualbasic', 'OpenAvalon.wpf-fsharp',
+    'FileBasedApp', 'ExtensionProject', 'ExtensionCommand', 'ExtensionOptions', 'ExtensionToolWindow'
+
 function Get-Existing([string]$path, [string]$hint) {
     if (-not [IO.Path]::Exists($path)) { throw "$path is missing: $hint" }
     return $path
@@ -49,6 +54,8 @@ foreach ($file in [IO.Directory]::GetFiles("$ide/AddIns/Debugger")) {
     if ($name -cne 'SharpDbg.Cli.dll' -and (Test-Pattern $name $debugAdapter)) { [IO.File]::Delete($file) }
 }
 & "$PSScriptRoot/../Shared/hide-entries.ps1" $ide "$PSScriptRoot/../Shared/hidden-entries.txt", "$PSScriptRoot/hidden-entries.txt"
+
+foreach ($name in $templates) { [IO.Directory]::Delete((Get-Existing "$ide/Templates/Bundled/$name" 'was the template renamed?'), $true) }
 
 # The design host has the page's runtime for itself, in a worker, and there it finds only what is in its folder.
 [void](Get-Existing "$source/$designHost/WpfDesign.SurfaceHost.dll" 'is the WPF designer built?')

@@ -16,6 +16,7 @@ static class DebugAdapter
 	/// <summary>MSBuild's 50 ms would be felt in every step.</summary>
 	static readonly TimeSpan pauseOfAnswers = TimeSpan.FromMilliseconds(1);
 
+	const int NotDebugged = 150;
 	static readonly BlockingCollection<JsonObject> requests = [];
 	static readonly Lock sending = new();
 	static readonly ProgramOutput programOutput = new();
@@ -72,7 +73,8 @@ static class DebugAdapter
 		string program = (string)arguments["program"]!;
 		if (!File.Exists(program))
 			throw new EvaluationException($"{program} does not exist.");
-		Modules.LoadProgram(program);
+		if (ProgramWindowsReader.Read(program) == ProgramWindows.None)
+			Modules.LoadProgram(program);
 	}
 
 	/// <summary>The IDE has set its breakpoints.</summary>
@@ -82,6 +84,11 @@ static class DebugAdapter
 		string[] arguments = [.. (launch["args"] as JsonArray ?? []).Select(argument => (string)argument!)];
 		string[] environment = [.. (launch["env"] as JsonObject ?? []).Select(variable => $"{variable.Key}={variable.Value}")];
 		Worker.StartThread(() => {
+			if (ProgramWindowsReader.Read(program) != ProgramWindows.None) {
+				// Not as the answer to "launch": the IDE goes on after an error there.
+				SendMessage(isError: true, $"{Path.GetFileNameWithoutExtension(program)} has windows. In a browser only console programs can be debugged. Run Without Debugging (Ctrl+F5) opens a WPF program in a tab.\n");
+				ProgramRun.End(NotDebugged);
+			}
 			Execution.Start(stopsAtEntry: (bool?)launch["stopAtEntry"] == true);
 			ProgramRun.Run(program, arguments, folder, environment);
 		});

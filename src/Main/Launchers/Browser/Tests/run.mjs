@@ -165,6 +165,18 @@ const tests = {
 		expect(result, 'Success', JSON.stringify(diagnostics));
 	},
 
+	async 'makes a new WPF project, whose SDK is a package'() {
+		await start();
+		await browser.action('od.new-solution-dialog');
+		await until('the templates are listed', async () => (await browser.action('od.new-template-dialog.status')).templateCount > 0);
+		expect((await browser.action('od.new-solution-dialog.create', 'OpenAvalon WPF Application', 'Hello', '/home', 'Hello')).submitted, true);
+		await until('the project is open', async () => {
+			const { path, loading } = await browser.action('od.solution.status');
+			return path === '/home/Hello/Hello.slnx' && !loading;
+		}, 90);
+		expect((await browser.action('od.windows')).windows.length, 1); // No message.
+	},
+
 	async 'opens a project while another one is still opening'() {
 		await start();
 		await openProject(); // Writes Menu.sln.
@@ -770,6 +782,65 @@ Console.WriteLine($"Seen: '{seen}'");
 		await until('the folder has the new width', async () => (await readInFolder('Wpf', 'MainWindow.xaml')).includes('Width="120"'));
 	},
 
+	/** The template's project is for the SDK's own .NET, and its packages are from nuget.org. */
+	async 'runs a WPF program in a tab, and refuses to debug it'() {
+		await start();
+		await dropFolder('Shows', {
+			'Shows.csproj': `<Project Sdk="OpenAvalon.Sdk/12.0.0-preview.225">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+</Project>
+`,
+			'App.xaml': `<Application x:Class="Shows.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" StartupUri="MainWindow.xaml" />\n`,
+			'MainWindow.xaml': `<Window x:Class="Shows.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Shows">
+  <Button Content="OK" Click="OnClick" />
+</Window>
+`,
+			'MainWindow.xaml.cs': `namespace Shows;
+public partial class MainWindow : System.Windows.Window {
+	public MainWindow() { InitializeComponent(); System.Console.WriteLine("The window is there."); }
+	async void OnClick(object sender, System.Windows.RoutedEventArgs e) {
+		await System.Threading.Tasks.Task.Delay(100);
+		System.IO.File.WriteAllText("/folders/Shows/clicked.txt", ((System.Windows.Controls.Button)sender).Content.ToString());
+		System.Console.WriteLine("Clicked.");
+		System.Windows.Application.Current.Shutdown(3);
+	}
+}
+`,
+		});
+		await openProject('/folders/Shows/Shows.csproj');
+		await browser.press('Ctrl+F5');
+		const tab = await programTab();
+		await terminalShows('The window is there.');
+		await sleep(3000); // For who watches.
+		await tab.click(300, 300);
+		await terminalShows('Clicked.');
+		await programEnds();
+		expect(await readFile('/folders/Shows/clicked.txt'), 'OK');
+		expect(browser.lines.some(line => / exit 3 after /.test(line)), true);
+
+		await browser.press('F5');
+		await until('the debugger says why not', async () => (await browser.action('od.output-text', 'Debug')).text.includes('only console programs can be debugged'), 60);
+	},
+
+	async 'runs the WPF template of VB, until its tab closes'() {
+		await start();
+		const template = '/ide/Templates/Bundled/OpenAvalon.wpf-visualbasic', files = {};
+		for (const name of await browser.evaluate(`getDotnetRuntime(0).Module.FS.readdir('${template}').filter(name => !name.startsWith('.'))`))
+			files[name] = await readFile(`${template}/${name}`);
+		await dropFolder('Basic', files);
+		await openProject('/folders/Basic/OpenAvalonApp1.vbproj');
+		await browser.press('Ctrl+F5');
+		const tab = await programTab();
+		await sleep(3000); // For who watches.
+		await tab.call('Page.close');
+		await programEnds();
+		await terminalShows('exited with code 0');
+	},
+
 	async 'builds without the libraries of desktop systems, also after a reload'() {
 		const natives = `(() => {
 			const { FS } = getDotnetRuntime(0).Module, found = [], isNative = /\\/runtimes\\/(?!browser)[^/]+\\/native\\//;
@@ -864,6 +935,23 @@ async function endRuntime() {
 const exists = path => browser.evaluate(`getDotnetRuntime(0).Module.FS.analyzePath(${JSON.stringify(path)}).exists`);
 
 /** A text file as it is on the page's disk, not in an editor. */
+/** The tab of a WPF program that Ctrl+F5 has started, once its window is drawn. */
+async function programTab() {
+	await until('the sign of the program', () => browser.evaluate(`!!document.querySelector('#programs > div')`), 240);
+	await sleep(4000);
+	// The build took longer than a browser lets a key open a tab. A click of a script would not do either.
+	const link = await browser.evaluate(`(({ x, y, width, height } = {}) => width && [x + width / 2, y + height / 2])(document.querySelector('#programs a')?.getBoundingClientRect())`);
+	if (link)
+		await browser.click(...link);
+	const tab = await browser.tab('/program.html#');
+	// The tab may have no page yet.
+	await until('the window is drawn', () => tab.evaluate(`!!document.getElementById('status') && !document.getElementById('loading')`), 120);
+	expect(await tab.evaluate(`document.getElementById('status').textContent`), '');
+	return tab;
+}
+
+const programEnds = () => until('the program has ended', () => browser.evaluate(`!document.querySelector('#programs > div')`));
+
 function readFile(path) {
 	return browser.evaluate(`getDotnetRuntime(0).Module.FS.readFile(${JSON.stringify(path)}, { encoding: 'utf8' })`);
 }

@@ -46,6 +46,7 @@ progress.step('runtime');
 
 globalThis.shell = {
 	option,
+	isProgram: () => false, // program.js
 	unpack(folder) {
 		writeArchive(folder, ide);
 		writeArchive(SdkFolder, sdkOutline);

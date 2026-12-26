@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<title>OpenDevelop</title>
+	<link rel="stylesheet" href="page.css">
+</head>
+<body>
+	<!-- A tab for a WPF program of the user (program.js). The elements are those that OpenAvalon's script asks for, as in index.html. -->
+	<canvas id="progpu-canvas"></canvas>
+	<div id="loading" class="program"><div class="bar"></div><p role="status"></p></div>
+	<pre id="status"></pre>
+	<aside id="diagnostics" hidden>
+		<h1 id="status-title"></h1><pre id="status-detail"></pre>
+		<dd id="counter-frames"></dd><dd id="counter-dispatches"></dd><dd id="counter-bytes"></dd>
+	</aside>
+	<!-- Before .NET starts: it lets Window.ShowDialog wait. -->
+	<script type="module" src="openavalon-dialogs.js"></script>
+	<script type="module" src="program.js"></script>
+</body>
+</html>

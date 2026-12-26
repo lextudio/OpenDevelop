@@ -3,6 +3,7 @@
 // that the run is for (`roots`, WorkFolders.cs): a program must neither see the user's other files nor change them or the IDE.
 import { applyChanges, remember, takeChanges, within } from './changes.js';
 import { find, fs } from './filesystem.js';
+import { ProgramTab } from './program-tab.js';
 import { hasRuntimeEnded } from './release.js';
 
 /** What a worker sends, and what the IDE gets; Port/RunMessage.cs has the others. */
@@ -162,12 +163,14 @@ function failQueue(error) {
 /** id -> the program */
 const programs = new Map();
 
-function startProgram(id, name, folder, args, env, roots) {
+/** @param hasWindows whether it needs a tab */
+function startProgram(id, name, folder, args, env, roots, hasWindows) {
 	const isDebugger = args[0].endsWith('/SharpDbg.Cli.dll'); // It is part of the worker.
 	if (baseline.has(args[0]) && !isDebugger)
 		return false; // A tool of the IDE's own.
 	const program = {
-		worker: new Worker('build/worker.js?program', { type: 'module', name }),
+		worker: hasWindows ? new ProgramTab(name, address => program.sign.prepend(linkTo(address, name)))
+			: new Worker('build/worker.js?program', { type: 'module', name }),
 		known: new Map(baseline),
 		isReady: false,
 		/** Messages of the debugger that came before it was ready. */
@@ -192,6 +195,7 @@ function startProgram(id, name, folder, args, env, roots) {
 			listen(id, ErrorText, `The runtime ended: ${data.text}\n`);
 			endProgram(id, 134);
 		} else if (data.kind === Ready) {
+			program.sign?.querySelector('a')?.remove();
 			postRun(program.worker, { id, folder, args, env, roots }, program.known);
 			program.isReady = true;
 			for (const message of program.early.splice(0))
@@ -216,6 +220,16 @@ function endProgram(id, code) {
 	program.sign?.remove();
 	if (code !== undefined)
 		listen(id, Exit, String(code));
+}
+
+/** The browser has not opened the tab. After a click it does. */
+function linkTo(address, name) {
+	const link = document.createElement('a');
+	link.href = address;
+	link.target = '_blank';
+	link.rel = 'noopener';
+	link.textContent = `Show ${name}`;
+	return link;
 }
 
 /** A program has no window that could be closed: a small sign offers to stop it. */

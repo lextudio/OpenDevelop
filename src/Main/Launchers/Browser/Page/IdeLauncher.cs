@@ -32,6 +32,8 @@ public sealed partial class IdeLauncher
 	/// <summary>The SDK's start code assigns the launcher to an <see cref="Application"/>.</summary>
 	public static implicit operator Application(IdeLauncher _)
 	{
+		if (ProgramLauncher.IsWanted())
+			return ProgramLauncher.Run();
 		try {
 			Unpack(IdeFolder);
 			Log("files unpacked");
