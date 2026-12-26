@@ -1563,7 +1563,8 @@ public sealed class TerminalPadTests
 	async Task<JsonElement> WaitForAsync(string expected)
 	{
 		JsonElement last = default;
-		for (var attempt = 0; attempt < 50; attempt++)
+		// A first pwsh on a busy machine takes several seconds before it prints anything.
+		for (var attempt = 0; attempt < 200; attempt++)
 		{
 			last = await app.InvokeAsync("od.terminal.text");
 			if (last.TryGetProperty("text", out var text) && (text.GetString() ?? "").Contains(expected))
