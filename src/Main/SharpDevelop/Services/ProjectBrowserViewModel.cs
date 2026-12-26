@@ -48,6 +48,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     private readonly IDisposable solutionOpenedSubscription;
     private readonly IDisposable solutionClosedSubscription;
     private readonly IDisposable filesChangedSubscription;
+    private readonly IDisposable projectReloadedSubscription;
     private readonly IDisposable workbenchChangedSubscription;
     private List<ProjectBrowserNodeModel> clearedProjects = new();
     // Files and folders renamed since the tree was last built.
@@ -93,6 +94,8 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         solutionOpenedSubscription = MessageBus<SolutionOpenedMessageEventArgs>.Subscribe(OnSolutionOpenedForFilterState);
         solutionClosedSubscription = MessageBus<SolutionClosedMessageEventArgs>.Subscribe(ProjectServiceChanged);
         filesChangedSubscription = MessageBus<ProjectFilesChangedMessageEventArgs>.Subscribe(ProjectFilesChanged);
+        // The project file changed: it, or an SDK or package it names now, can bring other files.
+        projectReloadedSubscription = MessageBus<ProjectReloadedMessageEventArgs>.Subscribe((_, _) => RefreshSolutionTree(keepNodes: true));
         FolderWorkspace.Changed += ProjectServiceChanged;
         ReadOnlyProjects.Changed += ReadOnlyProjectsChanged;
         ReadOnlyProjects.NodesChanged += ReadOnlyNodesChanged;
@@ -404,6 +407,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         solutionOpenedSubscription.Dispose();
         solutionClosedSubscription.Dispose();
         filesChangedSubscription.Dispose();
+        projectReloadedSubscription.Dispose();
         FolderWorkspace.Changed -= ProjectServiceChanged;
         ReadOnlyProjects.Changed -= ReadOnlyProjectsChanged;
         ReadOnlyProjects.NodesChanged -= ReadOnlyNodesChanged;

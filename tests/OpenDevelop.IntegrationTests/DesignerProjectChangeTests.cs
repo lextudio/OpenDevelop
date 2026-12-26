@@ -68,9 +68,21 @@ public sealed class DesignerProjectChangeTests(OpenDevelopAppFixture app)
 
 		await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(projectPath, openAvalon);
 		await WaitForDesignAsync("od.forms-designer.status", RuntimeCell.WinFormsBackendName(RuntimeCell.LibreWinForms), available: true);
+		await WaitForBootstrapNodeAsync(shown: true);
 		await CheckEventAsync(Path.Combine(directory, "Form1.cs"));
 		await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(projectPath, microsoft);
 		await WaitForDesignAsync("od.forms-designer.status", RuntimeCell.WinFormsBackendName(RuntimeCell.MicrosoftWinForms), available: OperatingSystem.IsWindows());
+		await WaitForBootstrapNodeAsync(shown: false);
+
+		// The file is one of OpenAvalon.Sdk.
+		async Task WaitForBootstrapNodeAsync(bool shown)
+		{
+			JsonElement node = default;
+			Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+				node = await app.InvokeAsync("od.project-browser.node", "LinkedFile", "OpenAvalon.WinForms.Bootstrap.cs");
+				return node.GetProperty("found").GetBoolean() == shown;
+			}, TimeSpan.FromSeconds(20)), node.ToString());
+		}
 	}
 
 	/// <summary>A new event changes the designer file and the code. Both wait for a save, and the code knows the unsaved control.</summary>
