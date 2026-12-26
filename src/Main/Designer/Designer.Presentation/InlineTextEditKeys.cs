@@ -31,4 +31,23 @@ public static class InlineTextEditKeys
 			? InlineTextEditKeyAction.InsertNewline
 			: InlineTextEditKeyAction.Commit;
 	}
+
+	/// <summary>
+	/// The key that a box over the canvas goes by. On Windows a key that an input method took belongs to it: Enter ends its
+	/// composition and not the edit. The other platforms report every key that way while an input method is on.
+	/// </summary>
+	public static Key KeyOf(Key key, Key imeProcessedKey, bool onWindows) => key == Key.ImeProcessed && !onWindows ? imeProcessedKey : key;
+
+	/// <summary>
+	/// Whether the KeyDown event has to stay unhandled, because on Windows a handled one brings no text. The other keys, which
+	/// the text box has seen already, can be handled so that no shortcut of the designer or the IDE takes them.
+	/// </summary>
+	public static bool CanBringText(Key key, ModifierKeys modifiers)
+	{
+		if (key is >= Key.F1 and <= Key.F24 or Key.Back or Key.Delete or Key.Insert or Key.Home or Key.End or Key.PageUp or Key.PageDown
+			or Key.Left or Key.Right or Key.Up or Key.Down or Key.Apps)
+			return false;
+		// Ctrl+Alt is AltGr, which writes "@" and the like. Alt alone reports Key.System and is for the window.
+		return (modifiers & ModifierKeys.Alt) != 0 || (modifiers & (ModifierKeys.Control | ModifierKeys.Windows)) == 0;
+	}
 }

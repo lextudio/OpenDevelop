@@ -960,9 +960,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 
 		void OnTypeHereEditorKeyDown(object sender, KeyEventArgs e)
 		{
-			// An active IME reports every keystroke - including Enter/Tab/Escape - as
-			// Key.ImeProcessed, with the real key only available via ImeProcessedKey.
-			switch (e.Key == Key.ImeProcessed ? e.ImeProcessedKey : e.Key) {
+			switch (InlineTextEditKeys.KeyOf(e.Key, e.ImeProcessedKey, OperatingSystem.IsWindows())) {
 				case Key.Enter:
 					e.Handled = true;
 					CommitTypeHere(TypeHereCommit.EnterKey);
@@ -976,11 +974,8 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 					CommitTypeHere(TypeHereCommit.Cancel);
 					break;
 				default:
-					// Everything else belongs to the editor, NOT to the canvas. Marking the key
-					// handled keeps the designer's own arrow/Delete handling (and the IDE's
-					// shortcuts) out of the way while typing - the job
-					// ISupportInSituService.IgnoreMessages does for the in-process designer.
-					e.Handled = true;
+					// Everything else belongs to the editor, NOT to the canvas or the IDE.
+					e.Handled = !InlineTextEditKeys.CanBringText(e.Key, Keyboard.Modifiers);
 					break;
 			}
 		}
@@ -1056,10 +1051,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 
 		void OnRenameEditorKeyDown(object sender, KeyEventArgs e)
 		{
-			// An active IME reports every keystroke - including Enter/Escape - as
-			// Key.ImeProcessed, with the real key only available via ImeProcessedKey (see
-			// PopupTypeHereEditor's own note on this).
-			switch (e.Key == Key.ImeProcessed ? e.ImeProcessedKey : e.Key) {
+			switch (InlineTextEditKeys.KeyOf(e.Key, e.ImeProcessedKey, OperatingSystem.IsWindows())) {
 				case Key.Enter:
 				case Key.Tab:
 					e.Handled = true;
@@ -1070,9 +1062,8 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 					CancelRename();
 					break;
 				default:
-					// Everything else belongs to the editor, not the canvas - same reasoning as
-					// OnTypeHereEditorKeyDown's own default case.
-					e.Handled = true;
+					// Everything else belongs to the editor, NOT to the canvas or the IDE.
+					e.Handled = !InlineTextEditKeys.CanBringText(e.Key, Keyboard.Modifiers);
 					break;
 			}
 		}
@@ -2436,14 +2427,11 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 
 		void OnKeyDown(object sender, KeyEventArgs e)
 		{
-			// An active IME reports every keystroke - including Enter/Tab/Escape - as
-			// Key.ImeProcessed, with the real key only available via ImeProcessedKey.
-			var key = e.Key == Key.ImeProcessed ? e.ImeProcessedKey : e.Key;
-			switch (key) {
+			switch (InlineTextEditKeys.KeyOf(e.Key, e.ImeProcessedKey, OperatingSystem.IsWindows())) {
 				case Key.Enter: e.Handled = true; Commit(commitOnEnter: true, keepEditing: true); break;
 				case Key.Tab: e.Handled = true; Commit(commitOnEnter: true, keepEditing: false); break;
 				case Key.Escape: e.Handled = true; Cancel(); break;
-				default: e.Handled = true; break;
+				default: e.Handled = !InlineTextEditKeys.CanBringText(e.Key, Keyboard.Modifiers); break;
 			}
 		}
 
