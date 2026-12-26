@@ -72,6 +72,7 @@
     <Compile Include="..\..\src\AddIns\DisplayBindings\AvalonEdit.AddIn\Src\RedrawnLines.cs" Link="Editor\RedrawnLines.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\AvalonEdit.AddIn\Src\LargeFileMode.cs" Link="Editor\LargeFileMode.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\WpfDesign\WpfDesign.SurfaceHost\ImplicitXamlNamespaceReader.cs" Link="Designer\ImplicitXamlNamespaceReader.cs" />
+    <Compile Include="..\..\src\AddIns\DisplayBindings\WpfDesign\WpfDesign.SurfaceHost\FrameReadback.cs" Link="Designer\FrameReadback.cs" />
   </ItemGroup>
 
   <ItemGroup>

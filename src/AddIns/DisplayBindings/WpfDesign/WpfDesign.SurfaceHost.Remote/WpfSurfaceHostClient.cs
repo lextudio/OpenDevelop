@@ -566,6 +566,10 @@ public sealed class WpfSurfaceHostClient : RecoverableDesignerDocumentHostClient
 	sealed class Connection : DesignerHostProcessClient
 	{
 		readonly string hostDllPath;
+		/// <summary>The first document of a host loads the framework and the project's assemblies and brings up the GPU. That
+		/// took up to 28 s on a machine with two processors, so the limit of an ordinary operation ended hosts that worked.</summary>
+		public override TimeSpan OpenTimeout => TimeSpan.FromMinutes(2);
+
 		public Connection(string hostDllPath, TimeSpan? operationTimeout) : base(operationTimeout) => this.hostDllPath = hostDllPath;
 		public Task StartConnectionAsync(CancellationToken token) => StartAsync(token);
 		protected override string GetChildDllPath() => hostDllPath;

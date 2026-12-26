@@ -261,6 +261,9 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 			});
 		}
 
+		/// <summary>The limit for opening a document, for a host whose first document takes longer than its other operations.</summary>
+		public virtual TimeSpan OpenTimeout => operationTimeout;
+
 		/// <summary>Invokes a JSON-RPC method on the child with the shared timeout; by default a timeout
 		/// terminates the host (it can no longer be trusted to be responsive).</summary>
 		/// <param name="terminateHostOnTimeout">False for a call whose timeout says nothing about the host's

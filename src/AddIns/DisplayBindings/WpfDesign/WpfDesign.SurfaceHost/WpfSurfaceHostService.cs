@@ -135,6 +135,9 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				|| String.Equals(value, "no", StringComparison.OrdinalIgnoreCase);
 		}
 		bool renderUnavailable = !portableGpuRenderingEnabled;
+		// One for the process: all documents draw with the same GPU device.
+		static readonly FrameReadback frameReadback = new(TimeSpan.FromSeconds(12), TimeSpan.FromSeconds(2));
+		bool ShowsFallbackFrame => renderUnavailable || (DrawFrame == null && frameReadback.IsPending);
 		bool fallbackAnnounced;
 		#endif
 
@@ -5614,7 +5617,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			state.Render = Render(current.RootItem.View as FrameworkElement, state.Tree);
 			state.WindowChrome = DescribeWindowChrome(current.RootItem);
 			#if !MICROSOFT_WPF
-			if (renderUnavailable)
+			if (ShowsFallbackFrame)
 				state.Diagnostics.Add(new DesignerDiagnostic {
 					Severity = "Warning",
 					Message = "GPU rendering is unavailable or disabled; showing the bounded software fallback frame."
@@ -5953,6 +5956,8 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				}
 				return FallbackFrame(tree, (int)width, (int)height, stopwatch);
 			}
+			if (ShowsFallbackFrame)
+				return FallbackFrame(tree, (int)width, (int)height, stopwatch);
 			byte[] rgbaPixels;
 			try
 			{
@@ -5974,23 +5979,19 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 						TextureFormat.Rgba8Unorm, TextureUsage.RenderAttachment | TextureUsage.CopySrc,
 						"WpfDesign.SurfaceHost render target");
 					renderTarget.Render(width, height, width, height, 1f, texture.ViewPtr);
-					Console.Error.WriteLine("WpfDesign.SurfaceHost: GPU composition submitted; awaiting readback (bounded to 2s).");
-					// ProGPU's readback may poll an unavailable device for 30 seconds. Keep the
-					// dispatcher/RPC bounded: the GPU composition is still attempted, but an
-					// unresponsive readback falls back after a small, deterministic budget.
-					var readback = System.Threading.Tasks.Task.Run(() => {
+					Console.Error.WriteLine("WpfDesign.SurfaceHost: GPU composition submitted; awaiting readback.");
+					// ProGPU's readback may poll an unavailable device for 30 seconds, so the wait has a limit. After a late
+					// readback the frames come from the GPU again.
+					var pixels = frameReadback.Read(() => {
 						try { return texture.ReadPixels(); }
 						finally { texture.Dispose(); }
 					});
-					if (!readback.Wait(TimeSpan.FromSeconds(2)))
+					if (pixels == null)
 					{
-						renderUnavailable = true;
-						_ = readback.ContinueWith(task => _ = task.Exception,
-							System.Threading.Tasks.TaskContinuationOptions.OnlyOnFaulted);
-						Console.Error.WriteLine("WpfDesign.SurfaceHost: ProGPU frame readback exceeded 2 seconds; using software fallback frames.");
+						Console.Error.WriteLine("WpfDesign.SurfaceHost: ProGPU frame readback is late; using software fallback frames until it ends.");
 						return FallbackFrame(tree, (int)width, (int)height, stopwatch);
 					}
-					rgbaPixels = readback.GetAwaiter().GetResult();
+					rgbaPixels = pixels;
 				}
 				Console.Error.WriteLine($"WpfDesign.SurfaceHost: GPU frame ready {width}x{height} in {stopwatch.ElapsedMilliseconds} ms.");
 			}

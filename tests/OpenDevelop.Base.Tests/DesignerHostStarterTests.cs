@@ -268,6 +268,30 @@ public class DesignerHostStarterTests
 		Assert.Equal(1, client.Released);
 	}
 
+	sealed class LimitRecorder : DesignerHostProcessClient
+	{
+		public readonly Dictionary<string, TimeSpan?> Limits = new();
+		public override TimeSpan OpenTimeout => TimeSpan.FromMinutes(2);
+		protected override string GetChildDllPath() => "";
+		public override Task<T> InvokeAsync<T>(string method, object arguments, CancellationToken cancellationToken, TimeSpan? timeout = null, bool terminateHostOnTimeout = true)
+		{
+			Limits[method] = timeout;
+			return Task.FromResult(default(T)!);
+		}
+	}
+
+	/// <summary>The first document of a WPF host took up to 28 s on a small machine; the limit of an ordinary operation ended the host.</summary>
+	[Fact]
+	public async Task Opening_a_document_has_the_hosts_own_limit()
+	{
+		using var client = new LimitRecorder();
+		var document = new DesignerDocumentRpcClient(client, "s", "d");
+		await document.OpenAsync(new DesignerDocumentSnapshot(), cancellationToken: TestContext.Current.CancellationToken);
+		await document.UndoAsync(1, TestContext.Current.CancellationToken);
+		Assert.Equal(TimeSpan.FromMinutes(2), client.Limits["session/open"]);
+		Assert.Null(client.Limits["design/undo"]);
+	}
+
 	sealed class Document : RecoverableDesignerDocumentHostClient
 	{
 		public Document(DesignerHostProcessClient connection, string accepted) : base(connection)
