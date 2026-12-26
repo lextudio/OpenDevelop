@@ -512,8 +512,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
 
     bool IProjectBrowserHost.ConfirmDelete(string name, bool withDependentFiles)
     {
-        return ConfirmDeletion(withDependentFiles ? string.Format(ResourceService.GetString("ProjectBrowser.Delete.WithDependentFiles"), name)
-            : "Are you sure you want to delete '" + name + "'?");
+        return ConfirmDeletion(string.Format(ResourceService.GetString(withDependentFiles ? "ProjectBrowser.Delete.WithDependentFiles" : "ProjectBrowser.Delete.One"), name));
     }
 
     bool IProjectBrowserHost.ConfirmDelete(int count)
@@ -543,11 +542,11 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         // Solution Explorer only offers Remove for a project and leaves deleting the files to the
         // file manager), so the prompt has to name what disappears and point at the safe verb.
         return ConfirmDeletion(
-            "Delete project '" + projectName + "' and its folder from disk?"
+            string.Format(ResourceService.GetString("ProjectBrowser.Delete.Project"), projectName)
             + Environment.NewLine + Environment.NewLine + directory
             + Environment.NewLine + Environment.NewLine
-            + (RecycleBin.Choice == false || !RecycleBin.IsAvailable ? "This cannot be undone. " : "")
-            + "Use Remove from Solution to keep the files.");
+            + (RecycleBin.Choice == false || !RecycleBin.IsAvailable ? ResourceService.GetString("ProjectBrowser.Delete.CannotBeUndone") + Environment.NewLine : "")
+            + string.Format(ResourceService.GetString("ProjectBrowser.Delete.KeepFiles"), ResourceService.GetString("ProjectBrowser.ContextMenu.RemoveFromSolution")));
     }
 
     bool IProjectBrowserHost.ConfirmReplace(string fileName)

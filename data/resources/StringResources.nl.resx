@@ -5089,6 +5089,18 @@ Ze werken niet meer zolang deze invoegtoepassing is onderbroken! Weet u zeker da
   <data name="ProjectBrowser.Delete.WithDependentFiles" xml:space="preserve">
     <value>Weet u zeker dat u '{0}' en de afhankelijke bestanden wilt verwijderen?</value>
   </data>
+  <data name="ProjectBrowser.Delete.One" xml:space="preserve">
+    <value>Weet u zeker dat u '{0}' wilt verwijderen?</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Project" xml:space="preserve">
+    <value>Project '{0}' en de bijbehorende map van de schijf verwijderen?</value>
+  </data>
+  <data name="ProjectBrowser.Delete.CannotBeUndone" xml:space="preserve">
+    <value>Dit kan niet ongedaan worden gemaakt.</value>
+  </data>
+  <data name="ProjectBrowser.Delete.KeepFiles" xml:space="preserve">
+    <value>Gebruik '{0}' om de bestanden te behouden.</value>
+  </data>
   <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
     <value>Voer de nieuwe naam in:</value>
   </data>

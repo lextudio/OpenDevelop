@@ -4350,6 +4350,18 @@
   <data name="ProjectBrowser.Delete.WithDependentFiles" xml:space="preserve">
     <value>確定要刪除 '{0}' 及其相關檔案嗎？</value>
   </data>
+  <data name="ProjectBrowser.Delete.One" xml:space="preserve">
+    <value>確定要刪除 '{0}' 嗎？</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Project" xml:space="preserve">
+    <value>要從磁碟刪除專案 '{0}' 及其資料夾嗎？</value>
+  </data>
+  <data name="ProjectBrowser.Delete.CannotBeUndone" xml:space="preserve">
+    <value>此動作無法復原。</value>
+  </data>
+  <data name="ProjectBrowser.Delete.KeepFiles" xml:space="preserve">
+    <value>若要保留檔案，請使用「{0}」。</value>
+  </data>
   <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
     <value>輸入新名稱：</value>
   </data>

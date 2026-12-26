@@ -5161,6 +5161,18 @@ Dorești să oprești depanarea?</value>
   <data name="ProjectBrowser.Delete.WithDependentFiles" xml:space="preserve">
     <value>Sigur doriți să ștergeți '{0}' și fișierele dependente?</value>
   </data>
+  <data name="ProjectBrowser.Delete.One" xml:space="preserve">
+    <value>Sigur doriți să ștergeți '{0}'?</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Project" xml:space="preserve">
+    <value>Ștergeți de pe disc proiectul '{0}' și folderul său?</value>
+  </data>
+  <data name="ProjectBrowser.Delete.CannotBeUndone" xml:space="preserve">
+    <value>Această acțiune nu poate fi anulată.</value>
+  </data>
+  <data name="ProjectBrowser.Delete.KeepFiles" xml:space="preserve">
+    <value>Folosiți '{0}' pentru a păstra fișierele.</value>
+  </data>
   <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
     <value>Introduceți noul nume:</value>
   </data>

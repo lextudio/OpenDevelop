@@ -5091,6 +5091,18 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új proj
   <data name="ProjectBrowser.Delete.WithDependentFiles" xml:space="preserve">
     <value>Biztosan törli a következőt: '{0}', a tőle függő fájlokkal együtt?</value>
   </data>
+  <data name="ProjectBrowser.Delete.One" xml:space="preserve">
+    <value>Biztosan törli a következőt: '{0}'?</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Project" xml:space="preserve">
+    <value>Törli a lemezről a(z) '{0}' projektet és a mappáját?</value>
+  </data>
+  <data name="ProjectBrowser.Delete.CannotBeUndone" xml:space="preserve">
+    <value>Ez a művelet nem vonható vissza.</value>
+  </data>
+  <data name="ProjectBrowser.Delete.KeepFiles" xml:space="preserve">
+    <value>A fájlok megtartásához használja a következő parancsot: '{0}'.</value>
+  </data>
   <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
     <value>Adja meg az új nevet:</value>
   </data>

@@ -5089,6 +5089,18 @@ Tente utilizar o SharpDevelop 3.2 para a conversão; ou crie um novo projecto e 
   <data name="ProjectBrowser.Delete.WithDependentFiles" xml:space="preserve">
     <value>Tem a certeza de que pretende eliminar '{0}' e os ficheiros dependentes?</value>
   </data>
+  <data name="ProjectBrowser.Delete.One" xml:space="preserve">
+    <value>Tem a certeza de que pretende eliminar '{0}'?</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Project" xml:space="preserve">
+    <value>Eliminar do disco o projeto '{0}' e a respetiva pasta?</value>
+  </data>
+  <data name="ProjectBrowser.Delete.CannotBeUndone" xml:space="preserve">
+    <value>Esta ação não pode ser anulada.</value>
+  </data>
+  <data name="ProjectBrowser.Delete.KeepFiles" xml:space="preserve">
+    <value>Utilize '{0}' para manter os ficheiros.</value>
+  </data>
   <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
     <value>Introduza o novo nome:</value>
   </data>

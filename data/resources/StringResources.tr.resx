@@ -5093,6 +5093,18 @@ Bu eklenti askıdayken çalışmayı durduracaklar! Devam etmek istediğinizden 
   <data name="ProjectBrowser.Delete.WithDependentFiles" xml:space="preserve">
     <value>'{0}' öğesini ve ona bağımlı dosyaları silmek istediğinizden emin misiniz?</value>
   </data>
+  <data name="ProjectBrowser.Delete.One" xml:space="preserve">
+    <value>'{0}' öğesini silmek istediğinizden emin misiniz?</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Project" xml:space="preserve">
+    <value>'{0}' projesi ve klasörü diskten silinsin mi?</value>
+  </data>
+  <data name="ProjectBrowser.Delete.CannotBeUndone" xml:space="preserve">
+    <value>Bu işlem geri alınamaz.</value>
+  </data>
+  <data name="ProjectBrowser.Delete.KeepFiles" xml:space="preserve">
+    <value>Dosyaları korumak için '{0}' komutunu kullanın.</value>
+  </data>
   <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
     <value>Yeni adı girin:</value>
   </data>

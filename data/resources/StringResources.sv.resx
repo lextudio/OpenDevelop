@@ -5095,6 +5095,18 @@ Vill du sluta felsöka?</value>
   <data name="ProjectBrowser.Delete.WithDependentFiles" xml:space="preserve">
     <value>Vill du ta bort '{0}' och dess beroende filer?</value>
   </data>
+  <data name="ProjectBrowser.Delete.One" xml:space="preserve">
+    <value>Vill du ta bort '{0}'?</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Project" xml:space="preserve">
+    <value>Vill du ta bort projektet '{0}' och dess mapp från disken?</value>
+  </data>
+  <data name="ProjectBrowser.Delete.CannotBeUndone" xml:space="preserve">
+    <value>Det går inte att ångra.</value>
+  </data>
+  <data name="ProjectBrowser.Delete.KeepFiles" xml:space="preserve">
+    <value>Använd '{0}' om du vill behålla filerna.</value>
+  </data>
   <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
     <value>Ange det nya namnet:</value>
   </data>

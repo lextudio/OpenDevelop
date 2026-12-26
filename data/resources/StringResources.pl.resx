@@ -5091,6 +5091,18 @@ Opcjonalnie możesz podać katalog roboczy i argumenty wiersza polecenia.
   <data name="ProjectBrowser.Delete.WithDependentFiles" xml:space="preserve">
     <value>Czy na pewno chcesz usunąć '{0}' wraz z plikami zależnymi?</value>
   </data>
+  <data name="ProjectBrowser.Delete.One" xml:space="preserve">
+    <value>Czy na pewno chcesz usunąć '{0}'?</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Project" xml:space="preserve">
+    <value>Usunąć z dysku projekt '{0}' i jego folder?</value>
+  </data>
+  <data name="ProjectBrowser.Delete.CannotBeUndone" xml:space="preserve">
+    <value>Tej operacji nie można cofnąć.</value>
+  </data>
+  <data name="ProjectBrowser.Delete.KeepFiles" xml:space="preserve">
+    <value>Aby zachować pliki, użyj polecenia '{0}'.</value>
+  </data>
   <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
     <value>Wprowadź nową nazwę:</value>
   </data>

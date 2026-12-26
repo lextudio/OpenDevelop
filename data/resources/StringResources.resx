@@ -5266,6 +5266,18 @@ Error while starting:
   <data name="ProjectBrowser.Delete.WithDependentFiles" xml:space="preserve">
     <value>Are you sure you want to delete '{0}' and its dependent files?</value>
   </data>
+  <data name="ProjectBrowser.Delete.One" xml:space="preserve">
+    <value>Are you sure you want to delete '{0}'?</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Project" xml:space="preserve">
+    <value>Delete project '{0}' and its folder from disk?</value>
+  </data>
+  <data name="ProjectBrowser.Delete.CannotBeUndone" xml:space="preserve">
+    <value>This cannot be undone.</value>
+  </data>
+  <data name="ProjectBrowser.Delete.KeepFiles" xml:space="preserve">
+    <value>Use '{0}' to keep the files.</value>
+  </data>
   <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
     <value>Enter the new name:</value>
   </data>

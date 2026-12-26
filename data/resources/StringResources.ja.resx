@@ -5100,6 +5100,18 @@
   <data name="ProjectBrowser.Delete.WithDependentFiles" xml:space="preserve">
     <value>'{0}' とそれに依存するファイルを削除しますか?</value>
   </data>
+  <data name="ProjectBrowser.Delete.One" xml:space="preserve">
+    <value>'{0}' を削除しますか?</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Project" xml:space="preserve">
+    <value>プロジェクト '{0}' とそのフォルダーをディスクから削除しますか?</value>
+  </data>
+  <data name="ProjectBrowser.Delete.CannotBeUndone" xml:space="preserve">
+    <value>この操作は元に戻せません。</value>
+  </data>
+  <data name="ProjectBrowser.Delete.KeepFiles" xml:space="preserve">
+    <value>ファイルを残すには '{0}' を使用してください。</value>
+  </data>
   <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
     <value>新しい名前を入力してください:</value>
   </data>

@@ -5100,6 +5100,18 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   <data name="ProjectBrowser.Delete.WithDependentFiles" xml:space="preserve">
     <value>¿Está seguro de que desea eliminar '{0}' y sus archivos dependientes?</value>
   </data>
+  <data name="ProjectBrowser.Delete.One" xml:space="preserve">
+    <value>¿Está seguro de que desea eliminar '{0}'?</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Project" xml:space="preserve">
+    <value>¿Eliminar del disco el proyecto '{0}' y su carpeta?</value>
+  </data>
+  <data name="ProjectBrowser.Delete.CannotBeUndone" xml:space="preserve">
+    <value>Esta acción no se puede deshacer.</value>
+  </data>
+  <data name="ProjectBrowser.Delete.KeepFiles" xml:space="preserve">
+    <value>Use '{0}' para conservar los archivos.</value>
+  </data>
   <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
     <value>Escriba el nuevo nombre:</value>
   </data>

@@ -5097,6 +5097,18 @@ Haluatko lopettaa debuggauksen?</value>
   <data name="ProjectBrowser.Delete.WithDependentFiles" xml:space="preserve">
     <value>Haluatko varmasti poistaa kohteen '{0}' ja siitä riippuvat tiedostot?</value>
   </data>
+  <data name="ProjectBrowser.Delete.One" xml:space="preserve">
+    <value>Haluatko varmasti poistaa kohteen '{0}'?</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Project" xml:space="preserve">
+    <value>Poistetaanko projekti '{0}' ja sen kansio levyltä?</value>
+  </data>
+  <data name="ProjectBrowser.Delete.CannotBeUndone" xml:space="preserve">
+    <value>Tätä ei voi kumota.</value>
+  </data>
+  <data name="ProjectBrowser.Delete.KeepFiles" xml:space="preserve">
+    <value>Säilytä tiedostot valitsemalla '{0}'.</value>
+  </data>
   <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
     <value>Anna uusi nimi:</value>
   </data>

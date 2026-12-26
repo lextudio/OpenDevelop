@@ -4429,6 +4429,18 @@
   <data name="ProjectBrowser.Delete.WithDependentFiles" xml:space="preserve">
     <value>确定要删除 '{0}' 及其相关文件吗？</value>
   </data>
+  <data name="ProjectBrowser.Delete.One" xml:space="preserve">
+    <value>确定要删除 '{0}' 吗？</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Project" xml:space="preserve">
+    <value>要从磁盘中删除项目 '{0}' 及其文件夹吗？</value>
+  </data>
+  <data name="ProjectBrowser.Delete.CannotBeUndone" xml:space="preserve">
+    <value>此操作无法撤消。</value>
+  </data>
+  <data name="ProjectBrowser.Delete.KeepFiles" xml:space="preserve">
+    <value>要保留文件，请使用“{0}”。</value>
+  </data>
   <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
     <value>输入新名称：</value>
   </data>

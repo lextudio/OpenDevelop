@@ -5093,6 +5093,18 @@
   <data name="ProjectBrowser.Delete.WithDependentFiles" xml:space="preserve">
     <value>Вы действительно хотите удалить '{0}' и зависящие от него файлы?</value>
   </data>
+  <data name="ProjectBrowser.Delete.One" xml:space="preserve">
+    <value>Вы действительно хотите удалить '{0}'?</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Project" xml:space="preserve">
+    <value>Удалить с диска проект '{0}' и его папку?</value>
+  </data>
+  <data name="ProjectBrowser.Delete.CannotBeUndone" xml:space="preserve">
+    <value>Это действие нельзя отменить.</value>
+  </data>
+  <data name="ProjectBrowser.Delete.KeepFiles" xml:space="preserve">
+    <value>Чтобы сохранить файлы, используйте команду '{0}'.</value>
+  </data>
   <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
     <value>Введите новое имя:</value>
   </data>

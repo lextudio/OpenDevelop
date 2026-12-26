@@ -5091,6 +5091,18 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
   <data name="ProjectBrowser.Delete.WithDependentFiles" xml:space="preserve">
     <value>Voulez-vous vraiment supprimer '{0}' et les fichiers qui en dépendent ?</value>
   </data>
+  <data name="ProjectBrowser.Delete.One" xml:space="preserve">
+    <value>Voulez-vous vraiment supprimer '{0}' ?</value>
+  </data>
+  <data name="ProjectBrowser.Delete.Project" xml:space="preserve">
+    <value>Supprimer du disque le projet '{0}' et son dossier ?</value>
+  </data>
+  <data name="ProjectBrowser.Delete.CannotBeUndone" xml:space="preserve">
+    <value>Cette action est irréversible.</value>
+  </data>
+  <data name="ProjectBrowser.Delete.KeepFiles" xml:space="preserve">
+    <value>Utilisez '{0}' pour conserver les fichiers.</value>
+  </data>
   <data name="ProjectBrowser.Rename.NewName" xml:space="preserve">
     <value>Entrez le nouveau nom :</value>
   </data>
