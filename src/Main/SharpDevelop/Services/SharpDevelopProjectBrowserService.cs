@@ -91,7 +91,8 @@ namespace ICSharpCode.SharpDevelop.Services
 		}
 
 		/// <summary>A file to add to a project, with what the project it comes from says about it.</summary>
-		private sealed record NewFile(string Path, ItemType? ItemType = null, IReadOnlyList<(string Name, string Value)>? Metadata = null, string? DependentUpon = null);
+		/// <param name="IsListed">That project lists its files, so what it does not say about this one is meant.</param>
+		private sealed record NewFile(string Path, ItemType? ItemType = null, IReadOnlyList<(string Name, string Value)>? Metadata = null, string? DependentUpon = null, bool IsListed = false);
 
 		/// <summary>Read before the file moves or its project changes: then the items are created again.</summary>
 		private static NewFile DescribeAt(string path, string newPath, string? dependentUpon)
@@ -99,24 +100,40 @@ namespace ICSharpCode.SharpDevelop.Services
 			var fileName = FileName.Create(path);
 			var item = SD.ProjectService.FindProjectContainingFile(fileName)?.FindFile(fileName);
 			return new NewFile(newPath, item?.ItemType,
-				item?.MetadataNames.Where(name => name is not ("DependentUpon" or "Link")).Select(name => (name, item.GetEvaluatedMetadata(name))).ToArray(), dependentUpon);
+				item?.MetadataNames.Where(name => name is not ("DependentUpon" or "Link")).Select(name => (name, item.GetEvaluatedMetadata(name))).ToArray(), dependentUpon,
+				IsListed: item?.Project is MSBuildBasedProject { IsSdkStyleProject: false });
 		}
 
-		/// <summary>For a file that no project says anything about.</summary>
-		private static NewFile DescribeByContent(IProject project, string path)
+		/// <summary>For a project that lists its files: what neither the user nor the project the file comes from says about it, told from its name and content.</summary>
+		private static NewFile Complete(IProject project, NewFile file, ILookup<string, string> parents)
 		{
-			var designerPath = Path.Combine(Path.GetDirectoryName(path)!, Path.GetFileNameWithoutExtension(path) + ".Designer" + Path.GetExtension(path));
-			var itemType = GetItemType(project, path);
+			if (file.IsListed)
+				return file;
+			var path = file.Path;
+			if (string.IsNullOrEmpty(file.DependentUpon) && parents[path].FirstOrDefault() is { } parent)
+				file = file with { DependentUpon = Path.GetFileName(parent) };
+			var itemType = file.ItemType ?? GetItemType(project, path);
 			if (itemType != ItemType.Compile && itemType != ItemType.Page)
-				return new NewFile(path);
+				return file;
 			try {
+				var designerPath = Path.Combine(Path.GetDirectoryName(path)!, Path.GetFileNameWithoutExtension(path) + ".Designer" + Path.GetExtension(path));
 				var (name, metadata) = DependentFiles.Describe(path, File.ReadAllText(path), File.Exists(designerPath) ? File.ReadAllText(designerPath) : null);
-				return new NewFile(path, name == null ? itemType : new ItemType(name), metadata);
+				var known = file.Metadata ?? [];
+				return file with {
+					ItemType = file.ItemType ?? (name == null ? itemType : new ItemType(name)),
+					Metadata = [.. known, .. metadata.Where(entry => !known.Any(other => other.Name == entry.Name))],
+				};
 			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
 				LoggingService.Warn("Could not read " + path + " to describe it in the project.", ex);
-				return new NewFile(path); // another program holds it: the project can have it all the same
+				return file; // another program holds it: the project can have it all the same
 			}
 		}
+
+		/// <summary>The files that others among them belong to by their names, under the path of each of those.</summary>
+		private static ILookup<string, string> GetParentsByName(IEnumerable<string> paths)
+			=> paths.GroupBy(path => Path.GetDirectoryName(path), StringComparer.OrdinalIgnoreCase)
+				.SelectMany(folder => folder.SelectMany(path => DependentFiles.ByName(path, folder).Select(child => (Child: child, Parent: path))))
+				.ToLookup(link => link.Child, link => link.Parent, StringComparer.OrdinalIgnoreCase);
 
 		public string? MoveInto(string targetDirectory, string sourcePath, bool isDirectory)
 		{
@@ -446,7 +463,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			var name = Path.GetFileName(itemPath);
 			var dependents = DependentFiles.ByName(itemPath, Directory.GetFiles(Path.GetDirectoryName(itemPath)!))
 				.Where(path => project.FindFile(FileName.Create(path)) == null).Select(path => new NewFile(path, DependentUpon: name));
-			AddFiles(project, [DescribeByContent(project, itemPath), .. dependents]);
+			AddFiles(project, [new NewFile(itemPath), .. dependents]);
 			return true;
 		}
 
@@ -557,10 +574,12 @@ namespace ICSharpCode.SharpDevelop.Services
 			if (project is MSBuildBasedProject { IsSdkStyleProject: true } sdkProject)
 				sdkProject.FindFilesAgain(files.Select(file => file.Path));
 			var added = new List<string>();
-			foreach (var file in files) {
-				var path = file.Path;
+			ILookup<string, string>? parents = null;
+			foreach (var newFile in files) {
+				var path = newFile.Path;
 				if (project.Items.OfType<FileProjectItem>().Any(item => string.Equals(item.FileName.ToString(), path, StringComparison.OrdinalIgnoreCase)))
 					continue;
+				var file = Complete(project, newFile, parents ??= GetParentsByName(files.Select(other => other.Path)));
 				// By FileName, which makes the path relative to the project.
 				var newItem = new FileProjectItem(project, file.ItemType ?? GetItemType(project, path)) { FileName = FileName.Create(path) };
 				foreach (var (name, value) in file.Metadata ?? [])
