@@ -936,10 +936,20 @@ namespace Debugger.AddIn.Service.Dap
 		async Task PauseAnyThreadAsync()
 		{
 			try {
-				var threads = await GetThreadsAsync().ConfigureAwait(false);
-				if (client is { } current && threads.FirstOrDefault() is { } thread) {
-					Interlocked.Exchange(ref resumedAt, 0);
-					await current.SendRequestAsync("pause", CreateControlArguments(thread.Id, false)).ConfigureAwait(false);
+				// Right after an attach the adapter knows no thread yet
+				var wait = Stopwatch.StartNew();
+				while (client is { } current && ActiveThreadId == 0) {
+					if ((await GetThreadsAsync().ConfigureAwait(false)).FirstOrDefault() is { } thread) {
+						Interlocked.Exchange(ref resumedAt, 0);
+						if (ErrorMessage(await current.SendRequestAsync("pause", CreateControlArguments(thread.Id, false)).ConfigureAwait(false)) is { } message)
+							OutputReceived?.Invoke(message + Environment.NewLine);
+						return;
+					}
+					if (wait.Elapsed > TimeSpan.FromSeconds(20)) {
+						log("Control request 'pause' was not sent: the debug adapter reports no thread.");
+						return;
+					}
+					await Task.Delay(50).ConfigureAwait(false);
 				}
 			} catch (Exception ex) {
 				log("Control request 'pause' failed: " + ex);

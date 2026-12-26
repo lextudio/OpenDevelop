@@ -31,6 +31,8 @@ public sealed class DapAdapterStarterTests : IDisposable
 		public readonly List<string> Commands = new();
 		public JsonNode? Launch;
 		public bool Killed, Disposed;
+		/// <summary>How many times it answers that the program has no thread yet.</summary>
+		public int AnswersWithoutThread;
 
 		public IProgramProcess Start(ProgramProcessStart start)
 		{
@@ -51,9 +53,12 @@ public sealed class DapAdapterStarterTests : IDisposable
 					Commands.Add((string)request["command"]!);
 				if ((string?)request["command"] == "launch")
 					Launch = request["arguments"];
+				var threads = new JsonArray();
+				if ((string?)request["command"] == "threads" && AnswersWithoutThread-- <= 0)
+					threads.Add(new JsonObject { ["id"] = 7, ["name"] = "Main" });
 				byte[] body = Encoding.UTF8.GetBytes(new JsonObject {
 					["seq"] = 1, ["type"] = "response", ["request_seq"] = (int)request["seq"]!, ["success"] = true,
-					["command"] = (string)request["command"]!, ["body"] = new JsonObject()
+					["command"] = (string)request["command"]!, ["body"] = new JsonObject { ["threads"] = threads }
 				}.ToJsonString());
 				await output.Writer.WriteAsync(Encoding.ASCII.GetBytes($"Content-Length: {body.Length}\r\n\r\n"));
 				await output.Writer.WriteAsync(body);
@@ -165,6 +170,26 @@ public sealed class DapAdapterStarterTests : IDisposable
 		Assert.True(adapter.Killed);
 		Assert.Contains("disconnect", adapter.Commands);
 		Assert.False(session.IsRunning);
+	}
+
+	/// <summary>Break All right after an attach comes before the adapter has heard of the program's threads.</summary>
+	[Fact]
+	public async Task BreakWaitsForTheFirstThread()
+	{
+		var adapter = new PageAdapter { AnswersWithoutThread = 2 };
+		using var session = new DapSession(sharpDbgArtifactsPathFromRepoRoot: adapterFile.Path) { AdapterStarter = adapter };
+		await StartAsync(session);
+		session.Break();
+		string[] expected = ["initialize", "launch", "threads", "threads", "threads", "pause"];
+		for (int i = 0; i < 100 && CommandsSoFar().Length < expected.Length; i++)
+			await Task.Delay(50, TestContext.Current.CancellationToken);
+		Assert.Equal(expected, CommandsSoFar());
+
+		string[] CommandsSoFar()
+		{
+			lock (adapter.Commands)
+				return adapter.Commands.ToArray();
+		}
 	}
 
 	[Fact]
