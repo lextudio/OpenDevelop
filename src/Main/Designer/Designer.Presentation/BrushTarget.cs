@@ -55,6 +55,7 @@ public sealed class BrushTarget
 
 	public void Commit(DesignerBrushInfo brush)
 	{
+		using var group = new DesignerMultiPropertyAdapter(elements).BeginGroup();
 		foreach (var part in parts) part.Host.SetBrush(part.Name, brush);
 	}
 }

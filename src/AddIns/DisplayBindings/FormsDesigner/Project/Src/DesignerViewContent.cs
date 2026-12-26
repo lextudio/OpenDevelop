@@ -213,8 +213,7 @@ namespace ICSharpCode.FormsDesigner
 				throw new InvalidOperationException("The out-of-process WinForms designer is not loaded.");
 			if (!remoteControl.Dispatcher.CheckAccess())
 				return System.Threading.Tasks.TaskExtensions.Unwrap(remoteControl.Dispatcher.InvokeAsync(() => QueueRemotePropertyEdit(edit)).Task);
-			_ = ExecuteRemoteEditAsync(() => edit(remoteDocumentVersion));
-			return ReportPropertyEditAsync(lastRemoteEdit);
+			return ReportPropertyEditAsync(OutcomeOf(ExecuteRemoteEditAsync(() => edit(remoteDocumentVersion))));
 		}
 
 		/// <summary>What this designer says in the status bar, until the next selection or edit.</summary>
@@ -650,7 +649,16 @@ namespace ICSharpCode.FormsDesigner
 		/// <summary>Runs one edit of the hosted document after the ones asked for before it, and shows what the host made of
 		/// it. The task fails when the host refuses the edit, and is cancelled when the designer has been closed or reloaded.</summary>
 		System.Threading.Tasks.Task<DesignerSessionState> ExecuteRemoteEditAsync(Func<System.Threading.Tasks.Task<DesignerSessionState>> edit)
-			=> RunRemoteEditAsync(() => ApplyRemoteEditAsync(edit));
+			=> EditGroup.Run(async () => {
+				var state = await edit();
+				return state.Accepted ? state : throw new FormsDesignerLoadException(state.Error);
+			});
+
+		/// <summary>One edit for all selected components.</summary>
+		EditGroup<DesignerSessionState> EditGroup => editGroup ??= new(edits => RunRemoteEditAsync(() => ApplyRemoteEditAsync(edits)));
+		EditGroup<DesignerSessionState> editGroup;
+
+		IDisposable BeginEditGroup() => EditGroup.Begin();
 
 		System.Threading.Tasks.Task<DesignerSessionState> RunRemoteEditAsync(Func<System.Threading.Tasks.Task<DesignerSessionState>> operation)
 		{
@@ -2572,7 +2580,7 @@ namespace ICSharpCode.FormsDesigner
 			CommitFromPropertyPad(edit, () => remoteEvent.Handler = old);
 		}
 
-		sealed partial class RemoteComponentPropertyProxy : ICustomTypeDescriptor, IPropertyGridEventSource, IEventBindingHost, IAsyncResourceImageEditorHost, IItemsCollectionEditorHost, IAsyncItemsCollectionEditorHost, IImageListEditorHost, IFormsComponentRow, IBrushEditorHost
+		sealed partial class RemoteComponentPropertyProxy : ICustomTypeDescriptor, IPropertyGridEventSource, IEventBindingHost, IAsyncResourceImageEditorHost, IItemsCollectionEditorHost, IAsyncItemsCollectionEditorHost, IImageListEditorHost, IFormsComponentRow, IBrushEditorHost, IGroupedEdits
 		{
 			readonly FormsDesignerViewContent owner;
 			string name;
@@ -2599,6 +2607,7 @@ namespace ICSharpCode.FormsDesigner
 			}
 
 			FormsDesignerViewContent IFormsComponentRow.View => owner;
+			IDisposable IGroupedEdits.BeginGroup() => owner.BeginEditGroup();
 
 			[Category("Design")]
 			public string Name {
@@ -2788,7 +2797,7 @@ namespace ICSharpCode.FormsDesigner
 		}
 
 		/// <summary>What the rows below such a row belong to.</summary>
-		sealed class RemotePartProxy : CustomTypeDescriptor, IBrushEditorHost, IFormsComponentRow
+		sealed class RemotePartProxy : CustomTypeDescriptor, IBrushEditorHost, IFormsComponentRow, IGroupedEdits
 		{
 			readonly FormsDesignerViewContent owner;
 			readonly string componentName;
@@ -2810,6 +2819,7 @@ namespace ICSharpCode.FormsDesigner
 
 			FormsDesignerViewContent IFormsComponentRow.View => owner;
 			string IFormsComponentRow.Name => componentName;
+			IDisposable IGroupedEdits.BeginGroup() => owner.BeginEditGroup();
 			void IBrushEditorHost.SetBrush(string propertyName, DesignerBrushInfo brush)
 				=> owner.SetRemoteProperty(componentName, part.Name + "." + propertyName, FormsColors.ToText(brush));
 

@@ -4,11 +4,13 @@ using ICSharpCode.SharpDevelop.Designer.Remote;
 namespace ICSharpCode.SharpDevelop.Designer.Shell;
 
 /// <summary>WinForms-style common-property view over an ordered group of backend property adapters.</summary>
-public sealed class DesignerMultiPropertyAdapter : ICustomTypeDescriptor, IEventBindingHost
+public sealed class DesignerMultiPropertyAdapter : ICustomTypeDescriptor, IEventBindingHost, IGroupedEdits
 {
 	readonly object[] targets;
 	public DesignerMultiPropertyAdapter(IEnumerable<object> targets) => this.targets = targets?.Where(target => target != null).ToArray() ?? Array.Empty<object>();
 	public IReadOnlyList<object> Targets => targets;
+	/// <summary>The selected objects belong to one designer.</summary>
+	public IDisposable? BeginGroup() => targets.OfType<IGroupedEdits>().FirstOrDefault()?.BeginGroup();
 	public bool IsMixed(string propertyName)
 	{
 		var property = GetProperties().Find(propertyName, false);
@@ -48,6 +50,7 @@ public sealed class DesignerMultiPropertyAdapter : ICustomTypeDescriptor, IEvent
 		var hosts = targets.OfType<IEventBindingHost>().ToArray();
 		if (hosts.Length != targets.Length)
 			throw new InvalidOperationException("Every selected object must support event binding.");
+		using var group = BeginGroup();
 		foreach (var target in hosts)
 			target.BindEvent(eventName);
 	}
@@ -74,6 +77,7 @@ public sealed class DesignerMultiPropertyAdapter : ICustomTypeDescriptor, IEvent
 		{
 			var oldValues = properties.Select((property, index) => property.GetValue(targets[index])).ToArray();
 			var applied = 0;
+			using var group = new DesignerMultiPropertyAdapter(targets).BeginGroup();
 			try {
 				for (; applied < targets.Length; applied++) apply(properties[applied], targets[applied]);
 			} catch {

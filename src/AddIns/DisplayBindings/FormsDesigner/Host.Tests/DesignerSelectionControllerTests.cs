@@ -144,6 +144,59 @@ public sealed class DesignerSelectionControllerTests
 		Assert.Equal("", part.ToString());
 	}
 
+	/// <summary>One value for two buttons is one undo step, also when it is set in an object that each has.</summary>
+	[Fact]
+	public async Task AValueForSeveralObjectsIsOneEdit()
+	{
+		var runs = new List<string>();
+		Func<Task<string>>? pending = null;
+		var answer = new TaskCompletionSource<string>();
+		var edits = new EditGroup<string>(edit => {
+			runs.Add("run");
+			pending = edit;
+			return answer.Task;
+		});
+		var first = new Grouped(edits); var second = new Grouped(edits);
+		var adapter = new DesignerMultiPropertyAdapter(new object[] { first, second });
+		TypeDescriptor.GetProperties(adapter)[nameof(Grouped.Size)]!.SetValue(adapter, 3);
+		Assert.Single(runs);
+		Assert.Equal("3", await pending!());
+		answer.SetResult("done");
+		Assert.Equal(("done", "done"), (await first.Edit!, await second.Edit!));
+
+		// Outside a group each is its own.
+		first.Size = 4;
+		second.Size = 5;
+		Assert.Equal(3, runs.Count);
+	}
+
+	/// <summary>What one object refuses, the others take, and only its own edit fails.</summary>
+	[Fact]
+	public async Task ARefusalInAGroupIsThatOfItsObject()
+	{
+		var edits = new EditGroup<string>(edit => edit());
+		Task<string> good, bad, alone;
+		using (edits.Begin())
+		using (edits.Begin()) {
+			bad = edits.Run(() => throw new InvalidOperationException("refused"));
+			good = edits.Run(() => Task.FromResult("taken"));
+			Assert.False(good.IsCompleted);
+		}
+		Assert.Equal("taken", await good);
+		Assert.Equal("refused", (await Assert.ThrowsAsync<InvalidOperationException>(() => bad)).Message);
+		using (edits.Begin()) alone = edits.Run(() => throw new InvalidOperationException("refused"));
+		await Assert.ThrowsAsync<InvalidOperationException>(() => alone);
+		using (edits.Begin()) { }
+	}
+
+	sealed class Grouped(EditGroup<string> edits) : IGroupedEdits
+	{
+		int size;
+		public Task<string>? Edit;
+		public int Size { get => size; set { size = value; Edit = edits.Run(() => Task.FromResult(value.ToString())); } }
+		public IDisposable BeginGroup() => edits.Begin();
+	}
+
 	sealed class Whole
 	{
 		public readonly EditableTarget Target = new();
