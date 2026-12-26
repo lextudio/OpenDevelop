@@ -133,7 +133,6 @@
 	<Path path = "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/SolutionNode">
 		<MenuItem id = "CombineBuildGroupSeparator" type = "Separator"/>
 		<MenuItem id = "AddSeparator" type = "Separator"/>
-		<MenuItem id = "OpenSeparator" type = "Separator"/>
 		<MenuItem id = "PropertiesSeparator" type = "Separator"/>
 	</Path>
 

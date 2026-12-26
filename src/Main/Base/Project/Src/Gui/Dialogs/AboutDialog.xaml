@@ -85,6 +85,6 @@
     </StackPanel>
 
     <Button Grid.Row="2" Content="{core:Localize Global.OKButtonText}" Width="75" Height="24"
-            HorizontalAlignment="Right" Click="OnOkClick" IsDefault="True" />
+            HorizontalAlignment="Right" Click="OnOkClick" IsDefault="True" IsCancel="True" />
   </Grid>
 </Window>

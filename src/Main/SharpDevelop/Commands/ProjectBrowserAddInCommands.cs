@@ -161,7 +161,7 @@ internal sealed class CollapseAllProjectBrowserCommand : ProjectBrowserCommandBa
 {
     public override CommandConfiguration CommandConfiguration => new("${res:ProjectComponent.ContextMenu.CollapseAll}") {
         Placements = [
-            CommandPlacement.KnownPlacements.SolutionExplorerSolutionContextMenu.WithInsertPosition(insertAfter: "OpenSeparator").WithPriority(50),
+            CommandPlacement.KnownPlacements.SolutionExplorerSolutionContextMenu.WithInsertPosition(insertAfter: "AddSeparator").WithPriority(50),
             ShellPlacements.ProjectBrowserContextMenuSolutionFolderNode.WithInsertPosition(insertBefore: "Add").WithPriority(10),
             CommandPlacement.KnownPlacements.SolutionExplorerProjectContextMenu.WithInsertPosition(insertBefore: "EditProjectFile", insertAfter: "AddSeparator").WithPriority(30),
             CommandPlacement.KnownPlacements.SolutionExplorerFolderContextMenu.WithInsertPosition(insertBefore: "OpenItems", insertAfter: "AddSeparator").WithPriority(20).WithVisibleWhen(!ShellContextKey.Has(ShellContextKey.OwnerState, "Missing")),

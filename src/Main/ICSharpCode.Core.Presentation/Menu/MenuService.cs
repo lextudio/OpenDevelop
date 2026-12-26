@@ -344,7 +344,27 @@ namespace ICSharpCode.Core.Presentation
 			// via a WinForms.Keys bridge to render localized key-cap glyphs. That is WinForms/Win32
 			// interop with no cross-platform meaning, so it has been stripped; we fall back to the
 			// standard WPF-provided display string for the culture.
-			return kg.GetDisplayStringForCulture(Thread.CurrentThread.CurrentUICulture);
+			string text = kg.GetDisplayStringForCulture(Thread.CurrentThread.CurrentUICulture);
+			// That calls the punctuation keys "Oem3" and the like: show what is on the key.
+			int key = text.LastIndexOf('+') + 1;
+			return text.AsSpan(key).StartsWith("Oem") && GetPunctuation(kg.Key) is { } punctuation ? text.Substring(0, key) + punctuation : text;
 		}
+
+		static char? GetPunctuation(Key key)
+		{
+			// Only Windows tells what its keyboard layout has there; else that of a US keyboard.
+			if (OperatingSystem.IsWindows() && (char)(MapVirtualKey((uint)KeyInterop.VirtualKeyFromKey(key), MAPVK_VK_TO_CHAR) & 0x7FFF) is > ' ' and var character)
+				return character;
+			return key switch {
+				Key.OemSemicolon => ';', Key.OemPlus => '=', Key.OemComma => ',', Key.OemMinus => '-', Key.OemPeriod => '.', Key.OemQuestion => '/',
+				Key.OemTilde => '`', Key.OemOpenBrackets => '[', Key.OemPipe or Key.OemBackslash => '\\', Key.OemCloseBrackets => ']', Key.OemQuotes => '\'',
+				_ => null,
+			};
+		}
+
+		const uint MAPVK_VK_TO_CHAR = 2;
+
+		[DllImport("user32.dll", EntryPoint = "MapVirtualKeyW", ExactSpelling = true)]
+		static extern uint MapVirtualKey(uint code, uint mapType);
 	}
 }

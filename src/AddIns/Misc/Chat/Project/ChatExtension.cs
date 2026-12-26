@@ -228,6 +228,8 @@ public sealed class ChatToolWindow : ToolWindow, ISolutionEventsListener
 
 	public override ToolWindowConfiguration ToolWindowConfiguration => new("%OpenDevelop.Chat.Chat%") {
 		Placement = ToolWindowPlacement.Right,
+		// Not "Main", or the View menu would list it a second time beside ShowChatCommand.
+		Category = "Chat",
 	};
 
 	public override async Task<RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
