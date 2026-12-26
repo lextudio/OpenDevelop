@@ -588,6 +588,12 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             return;
         }
 
+        if (target?.Kind == ProjectBrowserNodeKind.Solution && target.BoundItem is ISolution solution)
+        {
+            RenameSolution(solution);
+            return;
+        }
+
         if (target?.Kind == ProjectBrowserNodeKind.Project)
         {
             RenameProject(target);
@@ -1175,6 +1181,24 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
         {
             ServiceSingleton.GetRequiredService<IMessageService>().ShowException(ex, "Failed to add solution items.");
         }
+    }
+
+    /// <summary>Renames the solution, which is its file; the folder keeps its name.</summary>
+    void RenameSolution(ISolution solution)
+    {
+        var newName = Host?.ShowInputBox("${res:ProjectBrowser.ContextMenu.Rename}", "${res:ProjectBrowser.Rename.NewName}", solution.Name)?.Trim();
+        if (string.IsNullOrEmpty(newName) || string.Equals(newName, solution.Name, StringComparison.Ordinal) || !SD.FileService.CheckDirectoryEntryName(newName))
+        {
+            return;
+        }
+
+        ExecuteFileSystemAction(() =>
+        {
+            solution.Name = newName;
+            // They are kept by the path of the solution.
+            solution.SavePreferences();
+            Host?.RefreshSolutionTree();
+        }, "Failed to rename item.");
     }
 
     void RenameSolutionFolder(ISolutionFolder folder)

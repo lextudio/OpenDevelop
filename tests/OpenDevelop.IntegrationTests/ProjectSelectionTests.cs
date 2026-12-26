@@ -117,6 +117,14 @@ public sealed class ProjectSelectionTests(OpenDevelopAppFixture app)
         await app.InvokeAsync("od.test.queue-dialog-answer", "question", "[\"yes\"]");
         await PressDeleteAsync();
         await WaitForAsync(() => !Directory.Exists(Path.Combine(folder, "Sub")) && !File.ReadAllText(project).Contains("<Folder", StringComparison.Ordinal), () => File.ReadAllText(project));
+
+        // The solution is its file.
+        await app.InvokeAsync("od.project-browser.click", "Solution", "Several");
+        await app.InvokeAsync("od.test.queue-dialog-answer", "input", "[\"Renamed\"]");
+        var pressed = await app.InvokeAsync("od.keybindings.invoke", "F2", true);
+        Assert.True(pressed.GetProperty("executed").GetBoolean(), pressed.ToString());
+        await WaitForAsync(() => File.Exists(Path.Combine(folder, "Renamed.slnx")) && !File.Exists(Path.Combine(folder, "Several.slnx")), () => Tree(folder));
+        Assert.True((await app.InvokeAsync("od.project-browser.click", "Solution", "Renamed")).GetProperty("success").GetBoolean());
     });
 
     // With the real mouse and keyboard, which the other tests go below of.

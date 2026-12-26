@@ -159,6 +159,12 @@ namespace ICSharpCode.SharpDevelop.Project
 					base.Name = value;
 					this.FileName = newFileName;
 					changeWatcher.Rename(newFileName);
+					var newSettingsFileName = new FileName(newFileName + ".sdsettings");
+					if (File.Exists(sdSettingsFileName))
+						File.Move(sdSettingsFileName, newSettingsFileName, overwrite: true);
+					sdSettingsFileName = newSettingsFileName;
+					// The filter the solution was opened with names its file.
+					SolutionFilter = SolutionFilter?.WithSolution(newFileName);
 				} finally {
 					ResumeChangeWatcher();
 				}

@@ -107,6 +107,13 @@ namespace ICSharpCode.SharpDevelop.Project
 			File.WriteAllText(filterFileName.ToString(), JsonSerializer.Serialize(filter, new JsonSerializerOptions { WriteIndented = true }));
 		}
 
+		/// <summary>The same filter of the solution under its new name, written to its file.</summary>
+		public SolutionFilter WithSolution(FileName solutionFileName)
+		{
+			Save(FilterFileName, solutionFileName, ProjectPaths, solutionFileName.HasExtension(".slnx"));
+			return new SolutionFilter(FilterFileName, solutionFileName, ProjectPaths);
+		}
+
 		static string Normalize(string path)
 		{
 			return (path ?? string.Empty).Replace('\\', '/');
