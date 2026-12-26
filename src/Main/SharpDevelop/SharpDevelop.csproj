@@ -145,7 +145,7 @@
     <!-- OpenAvalon.Templates: the WPF and Windows Forms applications of the New Project dialog, in C#, Visual Basic and F#. A
          new project uses the OpenAvalon of the same version and is restored from nuget.org, so that version has to be
          published there before a release; release.yml checks it with .github/ci/template-version-published.sh. -->
-    <OpenAvalonTemplateVersion>12.0.0-preview.220</OpenAvalonTemplateVersion>
+    <OpenAvalonTemplateVersion>12.0.0-preview.225</OpenAvalonTemplateVersion>
   </PropertyGroup>
   <ItemGroup>
     <PackageDownload Include="OpenAvalon.Templates" Version="[$(OpenAvalonTemplateVersion)]" />
