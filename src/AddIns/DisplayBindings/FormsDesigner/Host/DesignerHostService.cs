@@ -48,6 +48,10 @@ sealed partial class DesignerHostService : IDesignerChildService
 	long frameSequence;
 	bool initialized;
 	static volatile bool portableGpuReadbackUnavailable;
+	// The late readback failed: no other picture comes, and the fallback frames stay.
+	static volatile bool portableGpuReadbackFailed;
+	// For tests: how long the first readback takes longer than it does, as on a slow machine.
+	static int firstReadbackDelay = Int32.TryParse(Environment.GetEnvironmentVariable("OPENDEVELOP_FORMS_READBACK_DELAY_MS"), out var delay) ? delay : 0;
 	static volatile bool portableGpuReadbackWarm;
 	static volatile bool portableMenuReadbackWarm;
 	static readonly bool traceSessionOpen = String.Equals(Environment.GetEnvironmentVariable("OPENDEVELOP_DESIGNER_TRACE"), "1", StringComparison.Ordinal);
@@ -4933,7 +4937,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 					TypeHereBounds = new DesignerRectangle { X = type.X, Y = type.Y, Width = type.Width, Height = type.Height },
 					Render = new DesignerRenderFrame {
 						Sequence = Interlocked.Increment(ref frameSequence), Width = places.Size.Width, Height = places.Size.Height, Dpi = 1,
-						PngBase64 = EncodeMenu(menu, places)
+						PngBase64 = EncodeMenu(menu, places),
+						IsTemporary = portableGpuReadbackUnavailable && !portableGpuReadbackFailed
 					}
 				});
 			}
@@ -4999,8 +5004,10 @@ sealed partial class DesignerHostService : IDesignerChildService
 	/// <param name="warm">A picture of this kind was read back before in this process.</param>
 	static string? ReadBack(Bitmap bitmap, bool warm, Action succeeded)
 	{
+		var testDelay = Interlocked.Exchange(ref firstReadbackDelay, 0);
 		var encoding = Task.Run(() => {
 			using (bitmap) {
+				if (testDelay > 0) Thread.Sleep(testDelay);
 				using var stream = new MemoryStream();
 				bitmap.Save(stream, ImageFormat.Png);
 				return Convert.ToBase64String(stream.ToArray());
@@ -5021,7 +5028,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 			if (task.Status == TaskStatus.RanToCompletion) {
 				succeeded();
 				portableGpuReadbackUnavailable = false;
-			}
+			} else
+				portableGpuReadbackFailed = true;
 			_ = task.Exception;
 		}, TaskScheduler.Default);
 		return null;
@@ -5254,7 +5262,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 		var pixels = new byte[checked(size.Width * size.Height * 4)];
 		for (var i = 0; i < pixels.Length; i += 4) { pixels[i] = SystemColors.Control.B; pixels[i + 1] = SystemColors.Control.G; pixels[i + 2] = SystemColors.Control.R; pixels[i + 3] = 255; }
 		PaintFallback(root, 0, 0, pixels, size.Width, size.Height);
-		return new DesignerRenderFrame { Sequence = Interlocked.Increment(ref frameSequence), Width = size.Width, Height = size.Height, Dpi = 1, Data = DesignerFrameCodec.EncodeDeflateBase64(pixels) };
+		return new DesignerRenderFrame { Sequence = Interlocked.Increment(ref frameSequence), Width = size.Width, Height = size.Height, Dpi = 1, Data = DesignerFrameCodec.EncodeDeflateBase64(pixels),
+			IsTemporary = portableGpuReadbackUnavailable && !portableGpuReadbackFailed };
 	}
 
 	static void PaintFallback(Control control, int offsetX, int offsetY, byte[] pixels, int width, int height)

@@ -837,6 +837,10 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			if (SelectedComponentName == oldName) SelectedComponentName = newName;
 		}
 		public DesignerSessionState State => state;
+		/// <summary>A state of the host was shown, whoever asked for it.</summary>
+		public event EventHandler StateShown;
+		/// <summary>The form or an open menu is shown with a replacement, because its real picture was not ready in time.</summary>
+		public bool ShowsTemporaryFrame => state?.Render?.IsTemporary == true || state?.Popups?.Any(popup => popup.Render?.IsTemporary == true) == true;
 		public event EventHandler SelectionChanged;
 		public event EventHandler<RemoteToolboxDropEventArgs> ToolboxDrop;
 		public event EventHandler<RemoteBoundsChangedEventArgs> BoundsChanged;
@@ -1173,6 +1177,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			UpdateAdorners();
 			AutomationProperties.SetName(this, selectedComponent?.AccessibleName ?? "WinForms designer");
 			AutomationProperties.SetHelpText(this, selectedComponent?.AccessibleDescription ?? "");
+			StateShown?.Invoke(this, EventArgs.Empty);
 		}
 
 

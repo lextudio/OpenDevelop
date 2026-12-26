@@ -1415,6 +1415,7 @@ namespace ICSharpCode.FormsDesigner
 				remoteControl.DeleteRequested += RemoteDeleteRequested;
 				remoteControl.DefaultEventRequested += RemoteDefaultEventRequested;
 				remoteControl.SelectionChanged += RemoteSelectionChanged;
+				remoteControl.StateShown += RemoteStateShown;
 				remoteControl.RestartRequested += RemoteRestartRequested;
 				remoteControl.SmartTagRequested += RemoteSmartTagRequested;
 				remoteControl.ContextMenuRequested += RemoteContextMenuRequested;
@@ -2357,6 +2358,27 @@ namespace ICSharpCode.FormsDesigner
 				// A failed selection mirror must not break selecting things in the IDE.
 				AddInLog.Log.Warn("Forms designer: could not mirror selection into the child: " + exception.Message);
 			}
+		}
+
+		const int MaximumRealFrameTries = 6;
+		int realFrameTries;
+		long realFrameRequest;
+
+		/// <summary>The host shows a replacement while the GPU is slow, and cannot say when the real picture is there: asks for
+		/// it after 2, 4, 8 ... s, by selecting what is selected. Any other answer shown meanwhile starts the wait again.</summary>
+		async void RemoteStateShown(object sender, EventArgs e)
+		{
+			var control = (RemoteFormsDesignerControl)sender;
+			var request = ++realFrameRequest;
+			if (!control.ShowsTemporaryFrame) {
+				realFrameTries = 0;
+				return;
+			}
+			if (realFrameTries >= MaximumRealFrameTries) return;
+			await System.Threading.Tasks.Task.Delay(TimeSpan.FromSeconds(2 << realFrameTries));
+			if (request != realFrameRequest || disposing || !ReferenceEquals(control, remoteControl) || !IsRemoteDesignerLoaded) return;
+			realFrameTries++;
+			SyncRemoteSelection(control.SelectedComponentNames.ToArray());
 		}
 
 		void RemoteSelectionChanged(object sender, EventArgs e)
