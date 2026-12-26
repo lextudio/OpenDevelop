@@ -128,6 +128,12 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 		}
 		
 		
+		protected override bool ShowsEvaluatedValue(string propertyName)
+		{
+			return propertyName is "AssemblyName" or "RootNamespace" or "OutputType";
+		}
+
+
 		#region Load/Save
 		
 		

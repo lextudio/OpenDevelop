@@ -271,6 +271,15 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 			return newProperty;
 		}
 		
+		/// <summary>
+		/// Whether the page shows what MSBuild evaluates when the project does not set the property, such as the assembly name of an
+		/// SDK-style project, instead of the page's own default. Showing it writes nothing.
+		/// </summary>
+		protected virtual bool ShowsEvaluatedValue(string propertyName)
+		{
+			return false;
+		}
+
 		public interface ILoadSaveCallback
 		{
 			void Load(MSBuildBasedProject project, string configuration, string platform);
@@ -352,8 +361,11 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 					v = project.GetUnevalatedProperty(configuration, platform, propertyName, out newLocation);
 				
 				isInProject = newLocation != PropertyStorageLocations.Unknown;
-				if (!isInProject)
+				if (!isInProject) {
 					newLocation = defaultLocation;
+					if (parentPanel.ShowsEvaluatedValue(propertyName))
+						v = project.GetEvaluatedProperties(configuration, platform, null, new[] { propertyName })[propertyName].Value;
+				}
 				
 				isLoading = true;
 				try {
