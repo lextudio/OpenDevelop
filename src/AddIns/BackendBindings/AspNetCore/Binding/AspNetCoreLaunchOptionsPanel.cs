@@ -17,35 +17,35 @@ namespace ICSharpCode.AspNetCore.AddIn
 		readonly ComboBox profile = new() { MinWidth = 260 };
 		readonly TextBox applicationUrl = new() { MinWidth = 360 };
 		readonly TextBox launchUrl = new() { MinWidth = 360 };
-		readonly CheckBox launchBrowser = new() { Content = "Launch browser when the server is ready" };
-		readonly CheckBox requestStartPage = new() { Margin = new Thickness(0, 8, 0, 0), Content = new TextBlock { TextWrapping = TextWrapping.Wrap, Text = SD.ResourceService.GetString("AspNetCore.LaunchOptions.RequestStartPage") } };
+		readonly CheckBox launchBrowser = new() { Content = Text("LaunchBrowser") };
+		readonly CheckBox requestStartPage = new() { Margin = new Thickness(0, 8, 0, 0), Content = new TextBlock { TextWrapping = TextWrapping.Wrap, Text = Text("RequestStartPage") } };
 		readonly TextBlock certificateStatus = new() { Margin = new Thickness(0, 5, 0, 5), TextWrapping = TextWrapping.Wrap };
-		readonly Button checkCertificate = new() { Content = "Check HTTPS certificate", MinWidth = 170 };
-		readonly Button trustCertificate = new() { Content = "Install or trust certificate", MinWidth = 180, Margin = new Thickness(8, 0, 0, 0) };
+		readonly Button checkCertificate = new() { Content = Text("CheckCertificate"), MinWidth = 170, Margin = new Thickness(0, 0, 8, 0) };
+		readonly Button trustCertificate = new() { Content = Text("TrustCertificate"), MinWidth = 180 };
 		AspNetCoreLaunchProfileProvider provider;
 
 		public AspNetCoreLaunchOptionsPanel()
 		{
 			HeaderVisibility = Visibility.Collapsed;
 			var panel = new StackPanel { Margin = new Thickness(16) };
-			panel.Children.Add(Label("Launch profile"));
+			panel.Children.Add(Label(Text("Profile")));
 			panel.Children.Add(profile);
-			panel.Children.Add(Label("Application URLs (semicolon separated)"));
+			panel.Children.Add(Label(Text("ApplicationUrls")));
 			panel.Children.Add(applicationUrl);
-			panel.Children.Add(Label("Browser launch URL (absolute or relative)"));
+			panel.Children.Add(Label(Text("LaunchUrl")));
 			panel.Children.Add(launchUrl);
 			panel.Children.Add(launchBrowser);
 			panel.Children.Add(requestStartPage);
-			panel.Children.Add(new TextBlock { Margin = new Thickness(20, 2, 0, 0), TextWrapping = TextWrapping.Wrap, Text = SD.ResourceService.GetString("AspNetCore.LaunchOptions.RequestStartPage.Hint") });
-			panel.Children.Add(Label("HTTPS development certificate"));
+			panel.Children.Add(new TextBlock { Margin = new Thickness(20, 2, 0, 0), TextWrapping = TextWrapping.Wrap, Text = Text("RequestStartPage.Hint") });
+			panel.Children.Add(Label(Text("Certificate")));
 			panel.Children.Add(certificateStatus);
-			var certificateButtons = new StackPanel { Orientation = Orientation.Horizontal };
+			var certificateButtons = new WrapPanel();
 			certificateButtons.Children.Add(checkCertificate);
 			certificateButtons.Children.Add(trustCertificate);
 			panel.Children.Add(certificateButtons);
 			panel.Children.Add(new TextBlock {
 				Margin = new Thickness(0, 12, 0, 0), TextWrapping = TextWrapping.Wrap,
-				Text = "Environment variables and advanced settings remain editable in Properties/launchSettings.json."
+				Text = Text("OtherSettings")
 			});
 			Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
 			profile.SelectionChanged += (_, _) => { LoadSelectedProfile(); IsDirty = true; };
@@ -58,6 +58,8 @@ namespace ICSharpCode.AspNetCore.AddIn
 			checkCertificate.Click += async (_, _) => await CheckCertificateAsync();
 			trustCertificate.Click += async (_, _) => await TrustCertificateAsync();
 		}
+
+		static string Text(string name) => SD.ResourceService.GetString("AspNetCore.LaunchOptions." + name);
 
 		static TextBlock Label(string text) => new() { Text = text, Margin = new Thickness(0, 10, 0, 3) };
 
@@ -75,7 +77,7 @@ namespace ICSharpCode.AspNetCore.AddIn
 			requestStartPage.IsEnabled = launchBrowser.IsChecked == true;
 			requestStartPage.IsChecked = AspNetCoreProjectBehavior.RequestsPage(project);
 			IsDirty = false;
-			certificateStatus.Text = SelectedProfileUsesHttps() ? "Not checked." : "The selected profile does not use HTTPS.";
+			certificateStatus.Text = Text(SelectedProfileUsesHttps() ? "NotChecked" : "NoHttps");
 		}
 
 		bool SelectedProfileUsesHttps() => provider != null && profile.SelectedItem is string name &&
@@ -86,7 +88,7 @@ namespace ICSharpCode.AspNetCore.AddIn
 		async System.Threading.Tasks.Task CheckCertificateAsync()
 		{
 			if (!SelectedProfileUsesHttps()) {
-				certificateStatus.Text = "The selected profile does not use HTTPS.";
+				certificateStatus.Text = Text("NoHttps");
 				return;
 			}
 			await RunCertificateOperationAsync(() => AspNetCoreDevCertificate.CheckAsync());
@@ -95,10 +97,10 @@ namespace ICSharpCode.AspNetCore.AddIn
 		async System.Threading.Tasks.Task TrustCertificateAsync()
 		{
 			if (!SelectedProfileUsesHttps()) {
-				certificateStatus.Text = "The selected profile does not use HTTPS.";
+				certificateStatus.Text = Text("NoHttps");
 				return;
 			}
-			if (!SD.MessageService.AskQuestion("Run 'dotnet dev-certs https --trust'? The operating system may ask for confirmation."))
+			if (!SD.MessageService.AskQuestion(Text("TrustQuestion")))
 				return;
 			await RunCertificateOperationAsync(() => AspNetCoreDevCertificate.TrustAsync());
 		}
@@ -106,14 +108,19 @@ namespace ICSharpCode.AspNetCore.AddIn
 		async System.Threading.Tasks.Task RunCertificateOperationAsync(Func<System.Threading.Tasks.Task<AspNetCoreDevCertificateResult>> operation)
 		{
 			checkCertificate.IsEnabled = trustCertificate.IsEnabled = false;
-			certificateStatus.Text = "Checking…";
+			certificateStatus.Text = Text("Checking");
 			try {
 				var result = await operation();
-				certificateStatus.Text = result.Message;
+				certificateStatus.Text = result.Status switch {
+					AspNetCoreDevCertificateStatus.Trusted => Text("CertificateTrusted"),
+					AspNetCoreDevCertificateStatus.Untrusted => Text("CertificateUntrusted"),
+					AspNetCoreDevCertificateStatus.Missing => Text("CertificateMissing"),
+					_ => result.Message // of the dotnet command
+				};
 				if (result.Status == AspNetCoreDevCertificateStatus.Error)
 					SD.MessageService.ShowError(result.Message);
 			} catch (Exception ex) {
-				certificateStatus.Text = "Certificate operation failed.";
+				certificateStatus.Text = Text("CertificateFailed");
 				SD.MessageService.ShowError(ex.Message);
 			} finally {
 				checkCertificate.IsEnabled = trustCertificate.IsEnabled = true;
@@ -128,7 +135,7 @@ namespace ICSharpCode.AspNetCore.AddIn
 			applicationUrl.Text = selected.ApplicationUrl;
 			launchUrl.Text = selected.LaunchUrl;
 			launchBrowser.IsChecked = selected.LaunchBrowser;
-			certificateStatus.Text = SelectedProfileUsesHttps() ? "Not checked." : "The selected profile does not use HTTPS.";
+			certificateStatus.Text = Text(SelectedProfileUsesHttps() ? "NotChecked" : "NoHttps");
 		}
 
 		protected override bool Save(MSBuildBasedProject project, string configuration, string platform)

@@ -5178,6 +5178,54 @@ Opcjonalnie możesz podać katalog roboczy i argumenty wiersza polecenia.
   <data name="AspNetCore.LaunchOptions.RequestStartPage.Hint" xml:space="preserve">
     <value>Powoduje to wykonanie kodu strony, więc punkt przerwania w tym kodzie zatrzyma program przed otwarciem przeglądarki.</value>
   </data>
+  <data name="AspNetCore.LaunchOptions.Profile" xml:space="preserve">
+    <value>Profil uruchamiania</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.ApplicationUrls" xml:space="preserve">
+    <value>Adresy URL aplikacji (rozdzielone średnikami)</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.LaunchUrl" xml:space="preserve">
+    <value>Adres URL otwierany w przeglądarce (bezwzględny lub względny)</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.LaunchBrowser" xml:space="preserve">
+    <value>Uruchom przeglądarkę, gdy serwer będzie gotowy</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.Certificate" xml:space="preserve">
+    <value>Certyfikat deweloperski HTTPS</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CheckCertificate" xml:space="preserve">
+    <value>Sprawdź certyfikat HTTPS</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.TrustCertificate" xml:space="preserve">
+    <value>Zainstaluj certyfikat lub zaufaj mu</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.OtherSettings" xml:space="preserve">
+    <value>Zmienne środowiskowe i ustawienia zaawansowane można nadal edytować w pliku Properties/launchSettings.json.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.NotChecked" xml:space="preserve">
+    <value>Nie sprawdzono.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.NoHttps" xml:space="preserve">
+    <value>Wybrany profil nie używa protokołu HTTPS.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.TrustQuestion" xml:space="preserve">
+    <value>Uruchomić 'dotnet dev-certs https --trust'? System operacyjny może poprosić o potwierdzenie.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.Checking" xml:space="preserve">
+    <value>Sprawdzanie…</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CertificateFailed" xml:space="preserve">
+    <value>Operacja na certyfikacie nie powiodła się.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CertificateTrusted" xml:space="preserve">
+    <value>Dostępny jest zaufany certyfikat deweloperski HTTPS.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CertificateUntrusted" xml:space="preserve">
+    <value>Certyfikat deweloperski HTTPS istnieje, ale nie jest zaufany.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CertificateMissing" xml:space="preserve">
+    <value>Nie znaleziono ważnego certyfikatu deweloperskiego HTTPS.</value>
+  </data>
   <data name="AspNetCore.PublishToFolder" xml:space="preserve">
     <value>Publikuj do folderu...</value>
   </data>

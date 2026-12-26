@@ -5175,6 +5175,54 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt prosje
   <data name="AspNetCore.LaunchOptions.RequestStartPage.Hint" xml:space="preserve">
     <value>Dette kjører koden på siden, så et stoppunkt i den stopper programmet før nettleseren er åpnet.</value>
   </data>
+  <data name="AspNetCore.LaunchOptions.Profile" xml:space="preserve">
+    <value>Oppstartsprofil</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.ApplicationUrls" xml:space="preserve">
+    <value>Programmets URL-er (atskilt med semikolon)</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.LaunchUrl" xml:space="preserve">
+    <value>Start-URL i nettleseren (absolutt eller relativ)</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.LaunchBrowser" xml:space="preserve">
+    <value>Start nettleseren når serveren er klar</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.Certificate" xml:space="preserve">
+    <value>HTTPS-utviklingssertifikat</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CheckCertificate" xml:space="preserve">
+    <value>Kontroller HTTPS-sertifikatet</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.TrustCertificate" xml:space="preserve">
+    <value>Installer eller stol på sertifikatet</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.OtherSettings" xml:space="preserve">
+    <value>Miljøvariabler og avanserte innstillinger kan fortsatt redigeres i Properties/launchSettings.json.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.NotChecked" xml:space="preserve">
+    <value>Ikke kontrollert.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.NoHttps" xml:space="preserve">
+    <value>Den valgte profilen bruker ikke HTTPS.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.TrustQuestion" xml:space="preserve">
+    <value>Kjøre 'dotnet dev-certs https --trust'? Operativsystemet kan be om bekreftelse.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.Checking" xml:space="preserve">
+    <value>Kontrollerer…</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CertificateFailed" xml:space="preserve">
+    <value>Handlingen med sertifikatet mislyktes.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CertificateTrusted" xml:space="preserve">
+    <value>Et klarert HTTPS-utviklingssertifikat er tilgjengelig.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CertificateUntrusted" xml:space="preserve">
+    <value>Det finnes et HTTPS-utviklingssertifikat, men det er ikke klarert.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CertificateMissing" xml:space="preserve">
+    <value>Fant ikke noe gyldig HTTPS-utviklingssertifikat.</value>
+  </data>
   <data name="AspNetCore.PublishToFolder" xml:space="preserve">
     <value>Publiser til mappe...</value>
   </data>

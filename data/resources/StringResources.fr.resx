@@ -5178,6 +5178,54 @@ Ils cesseront de fonctionner tant que cet AddIn est suspendu ! Voulez-vous vraim
   <data name="AspNetCore.LaunchOptions.RequestStartPage.Hint" xml:space="preserve">
     <value>Le code de la page est alors exécuté : un point d'arrêt dans ce code arrête donc le programme avant l'ouverture du navigateur.</value>
   </data>
+  <data name="AspNetCore.LaunchOptions.Profile" xml:space="preserve">
+    <value>Profil de lancement</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.ApplicationUrls" xml:space="preserve">
+    <value>URL de l'application (séparées par des points-virgules)</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.LaunchUrl" xml:space="preserve">
+    <value>URL à ouvrir dans le navigateur (absolue ou relative)</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.LaunchBrowser" xml:space="preserve">
+    <value>Lancer le navigateur lorsque le serveur est prêt</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.Certificate" xml:space="preserve">
+    <value>Certificat de développement HTTPS</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CheckCertificate" xml:space="preserve">
+    <value>Vérifier le certificat HTTPS</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.TrustCertificate" xml:space="preserve">
+    <value>Installer ou approuver le certificat</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.OtherSettings" xml:space="preserve">
+    <value>Les variables d'environnement et les paramètres avancés restent modifiables dans Properties/launchSettings.json.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.NotChecked" xml:space="preserve">
+    <value>Non vérifié.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.NoHttps" xml:space="preserve">
+    <value>Le profil sélectionné n'utilise pas HTTPS.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.TrustQuestion" xml:space="preserve">
+    <value>Exécuter 'dotnet dev-certs https --trust' ? Le système d'exploitation peut demander une confirmation.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.Checking" xml:space="preserve">
+    <value>Vérification…</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CertificateFailed" xml:space="preserve">
+    <value>L'opération sur le certificat a échoué.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CertificateTrusted" xml:space="preserve">
+    <value>Un certificat de développement HTTPS approuvé est disponible.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CertificateUntrusted" xml:space="preserve">
+    <value>Un certificat de développement HTTPS existe, mais il n'est pas approuvé.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CertificateMissing" xml:space="preserve">
+    <value>Aucun certificat de développement HTTPS valide n'a été trouvé.</value>
+  </data>
   <data name="AspNetCore.PublishToFolder" xml:space="preserve">
     <value>Publier dans un dossier...</value>
   </data>

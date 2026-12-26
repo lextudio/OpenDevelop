@@ -5363,6 +5363,54 @@ Error while starting:
   <data name="AspNetCore.LaunchOptions.RequestStartPage.Hint" xml:space="preserve">
     <value>This runs the code of the page, so a breakpoint there stops before the browser has opened.</value>
   </data>
+  <data name="AspNetCore.LaunchOptions.Profile" xml:space="preserve">
+    <value>Launch profile</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.ApplicationUrls" xml:space="preserve">
+    <value>Application URLs (separated by semicolons)</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.LaunchUrl" xml:space="preserve">
+    <value>Browser launch URL (absolute or relative)</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.LaunchBrowser" xml:space="preserve">
+    <value>Launch browser when the server is ready</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.Certificate" xml:space="preserve">
+    <value>HTTPS development certificate</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CheckCertificate" xml:space="preserve">
+    <value>Check HTTPS certificate</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.TrustCertificate" xml:space="preserve">
+    <value>Install or trust certificate</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.OtherSettings" xml:space="preserve">
+    <value>Environment variables and advanced settings remain editable in Properties/launchSettings.json.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.NotChecked" xml:space="preserve">
+    <value>Not checked.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.NoHttps" xml:space="preserve">
+    <value>The selected profile does not use HTTPS.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.TrustQuestion" xml:space="preserve">
+    <value>Run 'dotnet dev-certs https --trust'? The operating system may ask for confirmation.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.Checking" xml:space="preserve">
+    <value>Checking…</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CertificateFailed" xml:space="preserve">
+    <value>The certificate operation failed.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CertificateTrusted" xml:space="preserve">
+    <value>A trusted HTTPS development certificate is available.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CertificateUntrusted" xml:space="preserve">
+    <value>An HTTPS development certificate exists but is not trusted.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CertificateMissing" xml:space="preserve">
+    <value>No valid HTTPS development certificate was found.</value>
+  </data>
   <data name="AspNetCore.PublishToFolder" xml:space="preserve">
     <value>Publish to Folder...</value>
   </data>

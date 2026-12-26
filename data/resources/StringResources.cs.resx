@@ -5176,6 +5176,54 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový projekt a při
   <data name="AspNetCore.LaunchOptions.RequestStartPage.Hint" xml:space="preserve">
     <value>Tím se spustí kód stránky, takže zarážka v něm zastaví program dříve, než se prohlížeč otevře.</value>
   </data>
+  <data name="AspNetCore.LaunchOptions.Profile" xml:space="preserve">
+    <value>Spouštěcí profil</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.ApplicationUrls" xml:space="preserve">
+    <value>Adresy URL aplikace (oddělené středníky)</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.LaunchUrl" xml:space="preserve">
+    <value>Adresa URL otevřená v prohlížeči (absolutní nebo relativní)</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.LaunchBrowser" xml:space="preserve">
+    <value>Spustit prohlížeč, jakmile je server připraven</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.Certificate" xml:space="preserve">
+    <value>Vývojový certifikát HTTPS</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CheckCertificate" xml:space="preserve">
+    <value>Zkontrolovat certifikát HTTPS</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.TrustCertificate" xml:space="preserve">
+    <value>Nainstalovat certifikát nebo mu důvěřovat</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.OtherSettings" xml:space="preserve">
+    <value>Proměnné prostředí a pokročilá nastavení lze nadále upravovat v souboru Properties/launchSettings.json.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.NotChecked" xml:space="preserve">
+    <value>Nezkontrolováno.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.NoHttps" xml:space="preserve">
+    <value>Vybraný profil nepoužívá HTTPS.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.TrustQuestion" xml:space="preserve">
+    <value>Spustit 'dotnet dev-certs https --trust'? Operační systém může požádat o potvrzení.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.Checking" xml:space="preserve">
+    <value>Probíhá kontrola…</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CertificateFailed" xml:space="preserve">
+    <value>Operace s certifikátem se nezdařila.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CertificateTrusted" xml:space="preserve">
+    <value>K dispozici je důvěryhodný vývojový certifikát HTTPS.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CertificateUntrusted" xml:space="preserve">
+    <value>Vývojový certifikát HTTPS existuje, ale není důvěryhodný.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CertificateMissing" xml:space="preserve">
+    <value>Nebyl nalezen žádný platný vývojový certifikát HTTPS.</value>
+  </data>
   <data name="AspNetCore.PublishToFolder" xml:space="preserve">
     <value>Publikovat do složky...</value>
   </data>

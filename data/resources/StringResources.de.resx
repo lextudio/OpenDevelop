@@ -5192,6 +5192,54 @@ Sie funktionieren nicht mehr, solange dieses AddIn angehalten ist! Möchten Sie 
   <data name="AspNetCore.LaunchOptions.RequestStartPage.Hint" xml:space="preserve">
     <value>Dabei wird der Code der Seite ausgeführt. Ein Haltepunkt darin hält also an, bevor sich der Browser öffnet.</value>
   </data>
+  <data name="AspNetCore.LaunchOptions.Profile" xml:space="preserve">
+    <value>Startprofil</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.ApplicationUrls" xml:space="preserve">
+    <value>Anwendungs-URLs (durch Semikolons getrennt)</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.LaunchUrl" xml:space="preserve">
+    <value>Start-URL im Browser (absolut oder relativ)</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.LaunchBrowser" xml:space="preserve">
+    <value>Browser starten, sobald der Server bereit ist</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.Certificate" xml:space="preserve">
+    <value>HTTPS-Entwicklungszertifikat</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CheckCertificate" xml:space="preserve">
+    <value>HTTPS-Zertifikat prüfen</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.TrustCertificate" xml:space="preserve">
+    <value>Zertifikat installieren oder ihm vertrauen</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.OtherSettings" xml:space="preserve">
+    <value>Umgebungsvariablen und erweiterte Einstellungen können weiterhin in Properties/launchSettings.json bearbeitet werden.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.NotChecked" xml:space="preserve">
+    <value>Nicht geprüft.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.NoHttps" xml:space="preserve">
+    <value>Das ausgewählte Profil verwendet kein HTTPS.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.TrustQuestion" xml:space="preserve">
+    <value>'dotnet dev-certs https --trust' ausführen? Das Betriebssystem fragt möglicherweise nach einer Bestätigung.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.Checking" xml:space="preserve">
+    <value>Wird geprüft…</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CertificateFailed" xml:space="preserve">
+    <value>Der Vorgang mit dem Zertifikat ist fehlgeschlagen.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CertificateTrusted" xml:space="preserve">
+    <value>Ein vertrauenswürdiges HTTPS-Entwicklungszertifikat ist vorhanden.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CertificateUntrusted" xml:space="preserve">
+    <value>Ein HTTPS-Entwicklungszertifikat ist vorhanden, aber nicht vertrauenswürdig.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CertificateMissing" xml:space="preserve">
+    <value>Es wurde kein gültiges HTTPS-Entwicklungszertifikat gefunden.</value>
+  </data>
   <data name="AspNetCore.PublishToFolder" xml:space="preserve">
     <value>In Ordner veröffentlichen...</value>
   </data>

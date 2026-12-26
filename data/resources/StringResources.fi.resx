@@ -5184,6 +5184,54 @@ Haluatko lopettaa debuggauksen?</value>
   <data name="AspNetCore.LaunchOptions.RequestStartPage.Hint" xml:space="preserve">
     <value>Tämä suorittaa sivun koodin, joten siinä oleva keskeytyskohta pysäyttää ohjelman ennen kuin selain on avautunut.</value>
   </data>
+  <data name="AspNetCore.LaunchOptions.Profile" xml:space="preserve">
+    <value>Käynnistysprofiili</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.ApplicationUrls" xml:space="preserve">
+    <value>Sovelluksen URL-osoitteet (puolipisteillä erotettuna)</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.LaunchUrl" xml:space="preserve">
+    <value>Selaimen aloitusosoite (absoluuttinen tai suhteellinen)</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.LaunchBrowser" xml:space="preserve">
+    <value>Käynnistä selain, kun palvelin on valmis</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.Certificate" xml:space="preserve">
+    <value>HTTPS-kehitysvarmenne</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CheckCertificate" xml:space="preserve">
+    <value>Tarkista HTTPS-varmenne</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.TrustCertificate" xml:space="preserve">
+    <value>Asenna varmenne tai luota siihen</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.OtherSettings" xml:space="preserve">
+    <value>Ympäristömuuttujia ja lisäasetuksia voi edelleen muokata tiedostossa Properties/launchSettings.json.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.NotChecked" xml:space="preserve">
+    <value>Ei tarkistettu.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.NoHttps" xml:space="preserve">
+    <value>Valittu profiili ei käytä HTTPS:ää.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.TrustQuestion" xml:space="preserve">
+    <value>Suoritetaanko 'dotnet dev-certs https --trust'? Käyttöjärjestelmä saattaa pyytää vahvistusta.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.Checking" xml:space="preserve">
+    <value>Tarkistetaan…</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CertificateFailed" xml:space="preserve">
+    <value>Varmennetoiminto epäonnistui.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CertificateTrusted" xml:space="preserve">
+    <value>Luotettu HTTPS-kehitysvarmenne on käytettävissä.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CertificateUntrusted" xml:space="preserve">
+    <value>HTTPS-kehitysvarmenne on olemassa, mutta siihen ei luoteta.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CertificateMissing" xml:space="preserve">
+    <value>Kelvollista HTTPS-kehitysvarmennetta ei löytynyt.</value>
+  </data>
   <data name="AspNetCore.PublishToFolder" xml:space="preserve">
     <value>Julkaise kansioon...</value>
   </data>

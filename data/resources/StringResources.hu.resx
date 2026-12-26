@@ -5178,6 +5178,54 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új proj
   <data name="AspNetCore.LaunchOptions.RequestStartPage.Hint" xml:space="preserve">
     <value>Ez lefuttatja az oldal kódját, ezért az abban lévő töréspont még a böngésző megnyílása előtt megállítja a programot.</value>
   </data>
+  <data name="AspNetCore.LaunchOptions.Profile" xml:space="preserve">
+    <value>Indítási profil</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.ApplicationUrls" xml:space="preserve">
+    <value>Az alkalmazás URL-címei (pontosvesszővel elválasztva)</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.LaunchUrl" xml:space="preserve">
+    <value>A böngészőben megnyíló URL-cím (abszolút vagy relatív)</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.LaunchBrowser" xml:space="preserve">
+    <value>Böngésző indítása, amikor a kiszolgáló készen áll</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.Certificate" xml:space="preserve">
+    <value>HTTPS fejlesztői tanúsítvány</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CheckCertificate" xml:space="preserve">
+    <value>HTTPS-tanúsítvány ellenőrzése</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.TrustCertificate" xml:space="preserve">
+    <value>Tanúsítvány telepítése vagy megbízhatóvá tétele</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.OtherSettings" xml:space="preserve">
+    <value>A környezeti változók és a speciális beállítások továbbra is a Properties/launchSettings.json fájlban szerkeszthetők.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.NotChecked" xml:space="preserve">
+    <value>Nincs ellenőrizve.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.NoHttps" xml:space="preserve">
+    <value>A kijelölt profil nem használ HTTPS-t.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.TrustQuestion" xml:space="preserve">
+    <value>Futtatja a 'dotnet dev-certs https --trust' parancsot? Az operációs rendszer megerősítést kérhet.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.Checking" xml:space="preserve">
+    <value>Ellenőrzés…</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CertificateFailed" xml:space="preserve">
+    <value>A tanúsítványművelet nem sikerült.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CertificateTrusted" xml:space="preserve">
+    <value>Rendelkezésre áll megbízható HTTPS fejlesztői tanúsítvány.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CertificateUntrusted" xml:space="preserve">
+    <value>Van HTTPS fejlesztői tanúsítvány, de nem megbízható.</value>
+  </data>
+  <data name="AspNetCore.LaunchOptions.CertificateMissing" xml:space="preserve">
+    <value>Nem található érvényes HTTPS fejlesztői tanúsítvány.</value>
+  </data>
   <data name="AspNetCore.PublishToFolder" xml:space="preserve">
     <value>Közzététel mappába...</value>
   </data>
