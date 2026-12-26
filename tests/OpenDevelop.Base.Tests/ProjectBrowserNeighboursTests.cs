@@ -15,7 +15,7 @@ public class ProjectBrowserNeighboursTests
 		var solution = Node("S", Node("P", Node("a"), Node("b"), Node("c")), Node("Q", Node("d")));
 		var node = solution.Children.SelectMany(project => project.Children).Single(file => file.Name == deleted);
 
-		Assert.Equal(expected, string.Join(" ", ProjectBrowserViewModel.Neighbours([solution], node).Select(neighbour => neighbour.Name)));
+		Assert.Equal(expected, string.Join(" ", ProjectBrowserNodeModel.Neighbours([solution], node).Select(neighbour => neighbour.Name)));
 	}
 
 	static ProjectBrowserNodeModel Node(string name, params ProjectBrowserNodeModel[] children)

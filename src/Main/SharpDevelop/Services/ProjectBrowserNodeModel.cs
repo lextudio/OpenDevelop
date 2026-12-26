@@ -193,6 +193,34 @@ internal sealed partial class ProjectBrowserNodeModel : INotifyPropertyChanged
             load(this).FireAndForget();
     }
 
+    /// <summary>The nodes from a root down to <paramref name="node"/>; empty when it is not in the tree.</summary>
+    internal static IReadOnlyList<ProjectBrowserNodeModel> PathTo(IEnumerable<ProjectBrowserNodeModel> nodes, ProjectBrowserNodeModel? node)
+    {
+        foreach (var candidate in nodes) {
+            if (candidate == node)
+                return [node];
+            if (PathTo(candidate.Children, node) is { Count: > 0 } path)
+                return [candidate, .. path];
+        }
+        return [];
+    }
+
+    /// <summary>What to select in place of <paramref name="node"/> once it is gone, the best first: those after it, those before it, its parent, and so on up.</summary>
+    internal static IReadOnlyList<ProjectBrowserNodeModel> Neighbours(IReadOnlyList<ProjectBrowserNodeModel> roots, ProjectBrowserNodeModel? node)
+    {
+        var neighbours = new List<ProjectBrowserNodeModel>();
+        var path = node == null ? [] : PathTo(roots, node);
+        for (int i = path.Count - 1; i >= 0; i--) {
+            var level = (i == 0 ? roots : path[i - 1].Children).ToList();
+            int index = level.IndexOf(path[i]);
+            neighbours.AddRange(level.Skip(index + 1));
+            neighbours.AddRange(level.Take(index).Reverse());
+            if (i > 0)
+                neighbours.Add(path[i - 1]);
+        }
+        return neighbours;
+    }
+
     /// <summary>Makes <paramref name="nodes"/>, without the first <paramref name="first"/> and the last <paramref name="last"/>, show what <paramref name="updated"/> shows, see <see cref="MergeFrom"/>.</summary>
     public static void Merge(ObservableCollection<ProjectBrowserNodeModel> nodes, IReadOnlyList<ProjectBrowserNodeModel> updated, int first = 0, int last = 0)
     {
