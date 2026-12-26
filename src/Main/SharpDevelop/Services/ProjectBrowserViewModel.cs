@@ -53,6 +53,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     private List<ProjectBrowserNodeModel> clearedProjects = new();
     // Files and folders renamed since the tree was last built.
     private readonly List<FileRenameEventArgs> renames = new();
+    private string? folderToSelect;
     private IViewContent? activeView;
     private Editor.ITextEditor? activeEditor;
     private readonly System.Windows.Threading.DispatcherTimer editTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
@@ -466,6 +467,8 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         RefreshSolutionTree(keepNodes: true);
     }
 
+    void IProjectBrowserHost.SelectFolderAfterRefresh(string path) => folderToSelect = path;
+
     void IProjectBrowserHost.OpenFileInWorkbench(string filePath)
     {
         if (File.Exists(filePath)) {
@@ -654,11 +657,25 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
                         var changed = KeepReadOnlyProjects(roots);
                         var view = (ProjectBrowserView)Content;
                         bool hadFocus = view.StickyTree.IsKeyboardFocusWithin;
+                        var neighbours = Neighbours(RootNodes, selected);
+                        var selectedBefore = SelectedNodes;
                         ProjectBrowserNodeModel.Merge(RootNodes, roots);
                         foreach (var node in RootNodes.Intersect(known))
                             RefreshOverlayRecursive(node);
                         // Nodes that are gone must not stay selected. One that moved to another project does, although the TreeView let go of it.
                         ChangeSelection(() => selection.Keep(VisibleNodes()));
+                        if (folderToSelect != null) {
+                            if (All(RootNodes).FirstOrDefault(node => node.Kind == ProjectBrowserNodeKind.Folder && FileUtility.IsEqualFileName(node.FullPath, folderToSelect)) is { } folder) {
+                                selected = folder;
+                                foreach (var parent in PathTo(RootNodes, folder).SkipLast(1))
+                                    parent.IsExpanded = true;
+                            }
+                            folderToSelect = null;
+                        } else if (selected != null && PathTo(RootNodes, selected).Count == 0
+                            && !(selectedBefore.Count > 1 && selectedBefore.Contains(SelectedNode))) { // the rest of several nodes stays selected
+                            var visible = VisibleNodes();
+                            selected = neighbours.FirstOrDefault(visible.Contains); // it was deleted, say
+                        }
                         // The TreeView then selected the parent. It has to follow, or a click on the parent would change nothing.
                         if (selected != null && SelectedNode != selected && VisibleNodes().Contains(selected)) {
                             SelectedNode = selected;
@@ -727,6 +744,25 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         }
         return [];
     }
+
+    /// <summary>What to select in place of <paramref name="node"/> once it is gone, the best first: those after it, those before it, its parent, and so on up.</summary>
+    internal static IReadOnlyList<ProjectBrowserNodeModel> Neighbours(IReadOnlyList<ProjectBrowserNodeModel> roots, ProjectBrowserNodeModel node)
+    {
+        var neighbours = new List<ProjectBrowserNodeModel>();
+        var path = node == null ? [] : PathTo(roots, node);
+        for (int i = path.Count - 1; i >= 0; i--) {
+            var level = (i == 0 ? roots : path[i - 1].Children).ToList();
+            int index = level.IndexOf(path[i]);
+            neighbours.AddRange(level.Skip(index + 1));
+            neighbours.AddRange(level.Take(index).Reverse());
+            if (i > 0)
+                neighbours.Add(path[i - 1]);
+        }
+        return neighbours;
+    }
+
+    private static IEnumerable<ProjectBrowserNodeModel> All(IEnumerable<ProjectBrowserNodeModel> nodes) =>
+        nodes.SelectMany(node => All(node.Children).Prepend(node));
 
     /// <summary>The way to a file of a project to read: the project, its Source folder, folders and the file. Empty when it is not there.</summary>
     private IReadOnlyList<ProjectBrowserNodeModel> PathToSource(string file)
@@ -959,9 +995,6 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
                     path = FileUtility.RenameBaseDirectory(path, rename.SourceFile, rename.TargetFile);
             return path;
         }
-
-        static IEnumerable<ProjectBrowserNodeModel> All(IEnumerable<ProjectBrowserNodeModel> nodes) =>
-            nodes.SelectMany(node => All(node.Children).Prepend(node));
     }
 
     void OnSolutionOpenedForFilterState(object sender, SolutionOpenedMessageEventArgs e)

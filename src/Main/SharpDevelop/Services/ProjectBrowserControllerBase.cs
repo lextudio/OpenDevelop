@@ -20,6 +20,8 @@ internal interface IProjectBrowserHost
     IReadOnlyList<ProjectBrowserNodeContext> SelectedNodes { get; }
     bool IsShowingAllFiles { get; }
     void RefreshSolutionTree();
+    /// <summary>The next refresh selects this folder, and expands what hides it.</summary>
+    void SelectFolderAfterRefresh(string path);
     void OpenFileInWorkbench(string filePath);
     /// <summary>Shows the file in the preview tab without moving the keyboard focus to it.</summary>
     void PreviewFileInWorkbench(string filePath);
@@ -264,10 +266,28 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
 
     public void CreateFolder(ProjectBrowserNodeContext? node = null)
     {
+        var targetDirectory = ResolveTargetDirectoryForCreate(ResolveNode(node));
+        var name = "NewFolder";
+        for (var i = 1; Directory.Exists(Path.Combine(targetDirectory, name)); i++)
+        {
+            name = "NewFolder" + i;
+        }
+
+        name = Host?.ShowInputBox("${res:ProjectBrowser.ContextMenu.NewFolder}", "${res:ProjectBrowser.Rename.NewName}", name)?.Trim();
+        if (string.IsNullOrEmpty(name) || !SD.FileService.CheckDirectoryEntryName(name))
+        {
+            return;
+        }
+
+        if (Directory.Exists(Path.Combine(targetDirectory, name)))
+        {
+            ServiceSingleton.GetRequiredService<IMessageService>().ShowError("'" + targetDirectory + "' already contains a folder named '" + name + "'.");
+            return;
+        }
+
         ExecuteFileSystemAction(() =>
         {
-            var targetDirectory = ResolveTargetDirectoryForCreate(ResolveNode(node));
-            var folderPath = _explorerService.CreateFolder(targetDirectory);
+            Host?.SelectFolderAfterRefresh(_explorerService.CreateFolder(targetDirectory, name));
             Host?.RefreshSolutionTree();
         }, "Failed to create folder.");
     }
