@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Designer.Presentation;
 using OpenDevelop.Extensibility;
@@ -43,7 +44,21 @@ namespace ICSharpCode.FormsDesigner.Services
 		{
 			if (TestDialog != null) return TestDialog(dialog);
 			dialog.Owner = owner;
+			dialog.Loaded += (_, _) => {
+				if (dialog.IsKeyboardFocused || !dialog.IsKeyboardFocusWithin) dialog.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+			};
 			return dialog.ShowDialog() == true;
+		}
+
+		/// <summary>The content with the buttons below it, which Tab reaches last.</summary>
+		public static FrameworkElement Body(FrameworkElement content, FrameworkElement footer)
+		{
+			Grid.SetRow(footer, 1);
+			return new Grid {
+				Margin = new Thickness(10),
+				RowDefinitions = { new RowDefinition(), new RowDefinition { Height = GridLength.Auto } },
+				Children = { content, footer }
+			};
 		}
 
 		public static FrameworkElement Footer(Window dialog, out Button ok)

@@ -10,6 +10,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 	/// <summary>
 	/// Gives the title bars that Windows draws the colors of the IDE theme. Windows 11 takes the exact colors; Windows 10 knows
 	/// only its own light and dark title bar, and its first versions not even that: they refuse the call and stay as they are.
+	/// A window without an icon gets that of the main window, or it would show the one of dotnet.exe, which runs the IDE.
 	/// </summary>
 	static class WindowsTitleBar
 	{
@@ -27,8 +28,10 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				return;
 			// The first layout comes before the window is shown, so its title bar is never seen in other colors.
 			EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.SizeChangedEvent, new SizeChangedEventHandler((sender, _) => {
-				if (sender is Window window && !known.TryGetValue(window, out object _) && Apply(window))
+				if (sender is Window window && !known.TryGetValue(window, out object _) && Apply(window)) {
 					known.Add(window, window.GetType());
+					window.Icon ??= Application.Current.MainWindow?.Icon;
+				}
 			}));
 			IdeThemeService.ThemeChanged += (_, _) => ApplyToAll();
 			SystemParameters.StaticPropertyChanged += (_, e) => {

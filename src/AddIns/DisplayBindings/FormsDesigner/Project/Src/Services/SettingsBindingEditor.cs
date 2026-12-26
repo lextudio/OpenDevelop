@@ -80,13 +80,9 @@ namespace ICSharpCode.FormsDesigner.Services
 				rows.Children.Add(label);
 				rows.Children.Add(box);
 			}
-			var body = new DockPanel { Margin = new Thickness(10) };
-			var footer = FormsRowEditor.Footer(this, out _);
-			DockPanel.SetDock(footer, Dock.Bottom);
-			body.Children.Add(footer);
-			body.Children.Add(choices.Count > 0 ? new ScrollViewer { Content = rows, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }
-				: new TextBlock { Text = DesignerText.Get("Designer.Settings.NoneFits", "No setting of the project has the type of a property of this component."), TextWrapping = TextWrapping.Wrap });
-			Content = body;
+			Content = FormsRowEditor.Body(choices.Count > 0 ? new ScrollViewer { Content = rows, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }
+				: new TextBlock { Text = DesignerText.Get("Designer.Settings.NoneFits", "No setting of the project has the type of a property of this component."), TextWrapping = TextWrapping.Wrap },
+				FormsRowEditor.Footer(this, out _));
 		}
 	}
 }

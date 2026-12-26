@@ -53,14 +53,9 @@ namespace ICSharpCode.FormsDesigner.Services
 			ResizeMode = ResizeMode.CanResizeWithGrip;
 			SetResourceReference(BackgroundProperty, "ToolWindowBackground");
 			AutomationProperties.SetAutomationId(list, "kind");
-			var body = new DockPanel { Margin = new Thickness(10) };
-			var footer = FormsRowEditor.Footer(this, out ok);
-			DockPanel.SetDock(footer, Dock.Bottom);
 			DockPanel.SetDock(list, Dock.Left);
-			body.Children.Add(footer);
-			body.Children.Add(list);
-			body.Children.Add(details);
-			Content = body;
+			Content = FormsRowEditor.Body(new DockPanel { Children = { list, details } }, FormsRowEditor.Footer(this, out ok));
+			Loaded += (_, _) => ((list.ItemContainerGenerator.ContainerFromIndex(list.SelectedIndex) as UIElement) ?? list).Focus();
 		}
 
 		protected FrameworkElement Labelled(string label, FrameworkElement control, string id)
