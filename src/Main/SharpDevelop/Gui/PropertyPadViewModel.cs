@@ -270,11 +270,14 @@ internal sealed class PropertyPadViewModel : ToolPaneModel, IPropertyPadHost, ID
         var row = FindEventRowElement(propertyGrid, eventName);
         if (row == null)
             return null;
+        // By category the row can be below the end of the pad.
+        row.BringIntoView();
+        propertyGrid.UpdateLayout();
         var topLeft = row.PointToScreen(new Point(0, 0));
         return (topLeft.X, topLeft.Y, row.ActualWidth, row.ActualHeight);
     }
 
-    static FrameworkElement? FindEventRowElement(DependencyObject root, string eventName)
+    internal static FrameworkElement? FindEventRowElement(DependencyObject root, string eventName)
     {
         int children = VisualTreeHelper.GetChildrenCount(root);
         for (int i = 0; i < children; i++) {

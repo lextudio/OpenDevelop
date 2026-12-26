@@ -5,6 +5,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:pg="clr-namespace:Xceed.Wpf.Toolkit.PropertyGrid;assembly=Xceed.Wpf.Toolkit"
                     xmlns:pgconv="clr-namespace:Xceed.Wpf.Toolkit.PropertyGrid.Converters;assembly=Xceed.Wpf.Toolkit"
+                    xmlns:pged="clr-namespace:Xceed.Wpf.Toolkit.PropertyGrid.Editors;assembly=Xceed.Wpf.Toolkit"
                     xmlns:commands="clr-namespace:Xceed.Wpf.Toolkit.PropertyGrid.Commands;assembly=Xceed.Wpf.Toolkit">
     <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
     <pgconv:IsStringEmptyConverter x:Key="IsStringEmptyConverter" />
@@ -209,4 +210,32 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <!-- A row of the Events view, in the columns of a property. What the template says about the box wins over the grid's own style. -->
+    <DataTemplate x:Key="EventRow">
+        <Grid MinHeight="24" Background="{DynamicResource ToolWindowBackground}" SnapsToDevicePixels="True">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="{Binding NameColumnWidth, RelativeSource={RelativeSource AncestorType={x:Type pg:PropertyGrid}}}" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="16" />
+            </Grid.ColumnDefinitions>
+            <Border x:Name="NameCell" Background="Transparent" Margin="0,0,2,0" ToolTip="{Binding HandlerTypeName}">
+                <pg:TrimmedTextBlock Margin="16,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Foreground}"
+                                     Text="{Binding DisplayName}" HighlightedBrush="{DynamicResource SearchHighlight}"
+                                     HighlightedText="{Binding Filter, RelativeSource={RelativeSource AncestorType={x:Type pg:PropertyGrid}}}" />
+            </Border>
+            <pged:PropertyGridEditorTextBox Grid.Column="1" Height="20" MinHeight="0" Padding="2,0" VerticalAlignment="Center" VerticalContentAlignment="Center"
+                                            Text="{Binding HandlerName, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" ToolTip="{Binding Description}"
+                                            Foreground="{DynamicResource Foreground}" Background="{DynamicResource ControlBackground}"
+                                            BorderBrush="{DynamicResource Border}" BorderThickness="1" />
+            <!-- Filled when the event has a handler. -->
+            <Rectangle Grid.Column="2" Width="8" Height="8" HorizontalAlignment="Center" VerticalAlignment="Center" Stroke="#FF8A8A8A" StrokeThickness="1"
+                       Fill="{Binding IsDefaultValue, Converter={StaticResource DefaultValueToBrushConverter}}" />
+        </Grid>
+        <DataTemplate.Triggers>
+            <Trigger SourceName="NameCell" Property="IsMouseOver" Value="True">
+                <Setter TargetName="NameCell" Property="Background" Value="{DynamicResource HoverBackground}" />
+            </Trigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
 </ResourceDictionary>

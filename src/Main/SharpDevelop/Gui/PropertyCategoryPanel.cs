@@ -29,6 +29,7 @@ sealed class PropertyCategoryPanel : Panel
 		if (grid.Template?.FindName("PART_PropertyItemsControl", grid) is not ItemsControl rows || rows.ItemsPanel?.VisualTree?.Type == typeof(PropertyCategoryPanel))
 			return;
 		PropertyPadLook.PrepareCategories(grid, rows);
+		if (grid.Template.FindName("PART_EventsControl", grid) is ItemsControl events) PropertyPadLook.PrepareEvents(grid, events);
 		var original = rows.ItemsPanel;
 		var categories = new ItemsPanelTemplate(new FrameworkElementFactory(typeof(PropertyCategoryPanel)));
 		// Without categories the same template would make the one panel of all rows.

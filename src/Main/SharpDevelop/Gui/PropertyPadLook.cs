@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -41,6 +42,41 @@ static class PropertyPadLook
 	{
 		rows.GroupStyle.Clear();
 		rows.GroupStyle.Add(new GroupStyle { ContainerStyleSelector = (StyleSelector)grid.FindResource("CategoryStyles") });
+	}
+
+	/// <summary>The Events view, for the items control of a grid whose template is applied: rows and headers like those of the
+	/// properties, and by category or by name as the buttons of the grid say.</summary>
+	public static void PrepareEvents(PropertyGrid grid, ItemsControl events)
+	{
+		var row = (DataTemplate)grid.FindResource("EventRow");
+		if (events.ItemTemplate == row)
+			return;
+		events.ItemTemplate = row;
+		events.SetResourceReference(Control.BackgroundProperty, "ToolWindowBackground");
+		PrepareCategories(grid, events);
+		// The grid commits a box on Enter only while one of its properties is selected.
+		events.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler((_, e) => {
+			if (e.Key != Key.Enter || e.OriginalSource is not TextBox box || box.DataContext is not EventItem)
+				return;
+			box.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
+			e.Handled = true;
+		}));
+		void Arrange()
+		{
+			const string category = nameof(EventItem.Descriptor) + "." + nameof(PropertyGridEventDescriptor.Descriptor) + "." + nameof(EventDescriptor.Category);
+			using (events.Items.DeferRefresh()) {
+				events.Items.GroupDescriptions.Clear();
+				events.Items.SortDescriptions.Clear();
+				if (grid.IsCategorized) {
+					events.Items.GroupDescriptions.Add(new PropertyGroupDescription(category));
+					events.Items.SortDescriptions.Add(new SortDescription(category, ListSortDirection.Ascending));
+				}
+				events.Items.SortDescriptions.Add(new SortDescription(nameof(EventItem.DisplayName), ListSortDirection.Ascending));
+			}
+		}
+		// The grid lives as long as the pad.
+		DependencyPropertyDescriptor.FromProperty(PropertyGrid.IsCategorizedProperty, typeof(PropertyGrid)).AddValueChanged(grid, (_, _) => Arrange());
+		Arrange();
 	}
 
 	/// <summary>Gives the boxes and buttons of an editor, whichever designer made it, one height, a border that always shows and the colors of the theme.</summary>

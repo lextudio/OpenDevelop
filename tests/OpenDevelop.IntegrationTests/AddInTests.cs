@@ -2073,10 +2073,12 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
     // in, so "260" became "2".
     [Fact]
     [Trait(RuntimeCell.TraitName, RuntimeCell.LibreWpf)]
-    public async Task LibreWpf_PropertiesPad_KeepsEveryDigitTypedIntoANumber()
+    public async Task LibreWpf_PropertiesPad_KeepsWhatIsTypedAndBindsAHandlerOnEnter()
     {
         var xamlPath = Path.Combine(Path.GetDirectoryName(_app.LibreWpfSampleSolutionPath)!, "MainWindow.xaml");
+        var codePath = xamlPath + ".cs";
         var originalXaml = await File.ReadAllTextAsync(xamlPath);
+        var originalCode = await File.ReadAllBytesAsync(codePath);
         try
         {
             var opened = await _app.ReopenSolutionAsync(_app.LibreWpfSampleSolutionPath);
@@ -2090,19 +2092,35 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
             await OpenDevelopAppFixture.PollUntilAsync(async () =>
             {
                 await _app.InvokeAsync("od.wpf-designer.select", "PrimaryButton");
-                typed = await _app.InvokeAsync("od.property-pad.type", "Width", "260");
+                typed = await _app.InvokeAsync("od.property-pad.type", "Opacity", "0.25");
                 return typed.GetProperty("success").GetBoolean();
             }, TimeSpan.FromSeconds(15), initialDelayMs: 250, maxDelayMs: 500);
             Assert.True(typed.GetProperty("success").GetBoolean(), typed.ToString());
-            Assert.True(typed.GetProperty("lost").GetString() == "" && typed.GetProperty("value").GetString() == "260", typed.ToString());
+            Assert.True(typed.GetProperty("lost").GetString() == "" && typed.GetProperty("value").GetString() == "0.25", typed.ToString());
 
             var saved = await _app.InvokeAsync("od.file.save", xamlPath);
             Assert.True(saved.GetProperty("success").GetBoolean(), saved.ToString());
-            Assert.Equal(originalXaml.Replace("Width=\"239\"", "Width=\"260\""), await File.ReadAllTextAsync(xamlPath));
+            Assert.Equal(originalXaml, System.Text.RegularExpressions.Regex.Replace(await File.ReadAllTextAsync(xamlPath), "\\s+Opacity=\"0\\.25\"", ""));
+            Assert.Contains("Opacity=\"0.25\"", await File.ReadAllTextAsync(xamlPath));
+
+            // The name of a handler in the Events view: Enter binds it, without another key or click.
+            await _app.InvokeAsync("od.property-pad.view-mode", "Events");
+            typed = await _app.InvokeAsync("od.property-pad.type", "Click", "Go");
+            Assert.True(typed.GetProperty("success").GetBoolean(), typed.ToString());
+            Assert.True(typed.GetProperty("lost").GetString() == "" && typed.GetProperty("value").GetString() == "Go", typed.ToString());
+            var bound = await OpenDevelopAppFixture.PollUntilAsync(async () =>
+            {
+                await _app.InvokeAsync("od.file.save-all");
+                return (await File.ReadAllTextAsync(xamlPath)).Contains("Click=\"Go\"", StringComparison.Ordinal);
+            }, TimeSpan.FromSeconds(15), initialDelayMs: 250, maxDelayMs: 500);
+            Assert.True(bound, "Enter in the Events view did not bind the handler:\n" + await File.ReadAllTextAsync(xamlPath));
         }
         finally
         {
+            await _app.InvokeAsync("od.property-pad.view-mode", "Properties");
+            await _app.InvokeAsync("od.close-all-document-views");
             await File.WriteAllTextAsync(xamlPath, originalXaml);
+            await File.WriteAllBytesAsync(codePath, originalCode);
         }
     }
 
