@@ -146,10 +146,11 @@ public static class Starter
 	{
 		if (address.EndsWith("/THIRD-PARTY-NOTICES.md", StringComparison.Ordinal) && File.Exists(notices))
 			SD.FileService.OpenFile(FileName.Create(notices));
-		else if (Uri.TryCreate(address, UriKind.Absolute, out var page) && page.IsLoopback)
-			SD.MainThread.InvokeAsyncAndForget(() => WebPageView.Open(page));
-		else
+		else {
+			if (Uri.TryCreate(address, UriKind.Absolute, out var page) && page.IsLoopback)
+				SD.MainThread.InvokeAsyncAndForget(() => SD.StatusBar.SetMessage("Keep Safari beside OpenDevelop, or iPadOS stops the web server", highlighted: true));
 			openInBrowser(address);
+		}
 	}
 
 	/// <summary>For new projects. The IDE would ask .NET for the documents, and get the path with the link; a stored path ends with an update of the application.</summary>

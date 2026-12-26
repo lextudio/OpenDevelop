@@ -50,7 +50,7 @@ try {
         if ($LASTEXITCODE -ne 0) { throw "$([IO.Path]::GetFileName($path)) was not signed: $($answer -replace '[0-9A-F]{40}', '<id>')" }
     }
     # From the inside to the outside.
-    foreach ($library in @(Get-ChildItem "$app/Frameworks" -Directory -Filter *.framework) + @(Get-ChildItem $app -Recurse -File -Filter *.dylib)) { Add-Signature $library.FullName }
+    foreach ($library in (Get-ChildItem "$app/Frameworks" -Directory -Filter *.framework)) { Add-Signature $library.FullName }
     Add-Signature $app '--entitlements', "$work/entitlements.plist"
     & codesign --verify --deep --strict $app
     if ($LASTEXITCODE -ne 0) { throw 'The signature is not valid.' }

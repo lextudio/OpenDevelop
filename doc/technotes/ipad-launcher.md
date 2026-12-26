@@ -19,7 +19,8 @@ src/Main/Launchers/iPad/run.ps1               # installs and starts it on the iP
   desktop build of another checkout.
 - Compiling ahead takes about 15 minutes, and the iOS SDK does it again in every build.
 - The application has the version of the IDE, and the number of commits as its build number. `make-icon.ps1` makes the icon, and the pieces of
-  the logo for the start picture, from the web version's start page. `build.ps1 -Store` leaves out the DevFlow agent.
+  the logo for the start picture, from the web version's start page. `build.ps1 -Store` makes the package for the App Store: without the DevFlow
+  agent, for iPads with an M1 or better and iPadOS 26. It is not signed for the store, and has not been uploaded.
 - Only `Microsoft.iOS` is trimmed. Whole, it would link all of Apple's frameworks, also those for which an application has to ask the user. Everything
   else stays as it is, because the IDE's files use parts that no compiler sees here. A newer library of the .NET SDK takes the place of one from a
   package (`obj/Libraries`).
@@ -37,7 +38,8 @@ src/Main/Launchers/iPad/run.ps1               # installs and starts it on the iP
 | `dotnet` | the managed part of the .NET SDK and the packages of a WPF project, collected by `../Shared/Sdk/pack-sdk.ps1` |
 | `programs` | what a program of the user gets for itself: a console, and `Programs/`, which runs it |
 | `licenses` | our licence and the notices, which **Help > Web** opens |
-| `runtime` | a second .NET runtime for these programs, with its framework, all of it interpreted |
+| `runtime` | the framework of a second .NET runtime for these programs, all of it interpreted |
+| `Frameworks` | native libraries: those of the application, the second runtime (`ProgramRuntime`) and its debugger. The App Store takes them only as frameworks |
 
 The bundle is read-only. The settings are in `Library/OpenDevelop` of the application's data, packages that a project restores in `Library/nuget`, and
 the user's files in `Documents`, which the Files app and a computer on the cable can see. `Documents/Logs` has the log of this run and of the one before,
@@ -60,7 +62,8 @@ interpreted.
 - **Programs that were built** run in the IDE's process too, if they are console programs; anything else fails with "cannot start". The code is the web
   version's (`../Browser/Services`, `../Browser/Build/ProgramRun.cs`), which has a process for each program. What the iPad has in its place:
   - `Ide/ProgramRuntime.cs` starts a second .NET runtime in the process with the first program, because a debugger stops every thread of a runtime. It is
-    a copy of `libcoreclr` with another name: the system loads a library once. A runtime cannot start twice, so it stays. The two talk through pipes, and
+    a copy of `libcoreclr` with another name: the system loads a library once. The libraries that .NET itself calls (`libSystem.*`) are there once
+    for both. A runtime cannot start twice, so it stays. The two talk through pipes, and
     `Programs/Host.cs` is the other end. The framework's files are copies without the link to the code compiled ahead, which belongs to the first runtime.
   - `Programs/ProgramContext.cs` is a load context for one run. The framework is there once; the program, its libraries, a console
     (`../Browser/Runtime/Console`) and what runs it (`Programs/`) are loaded anew, so their static members belong to the run. The contexts stay in
@@ -75,7 +78,7 @@ interpreted.
   - The environment belongs to the runtime, but the current folder to the process. So one program runs at a time, starting another one ends it, and a
     build waits for its end and says so (`BuildHost.TakeTurn`).
 - **The debugger** is SharpDbg, as on a desktop, and not the web version's. The IDE starts `dotnet SharpDbg.Cli.dll`, and `Ide/DebugSession.cs` answers with
-  SharpDbg's adapter in the IDE's runtime. It debugs the second runtime through the .NET debugging libraries, which are in `runtime` too
+  SharpDbg's adapter in the IDE's runtime. It debugs the second runtime through the .NET debugging libraries, which are frameworks too
   (`ProgramRuntime.CreateCorDebug`); instead of starting a process it orders a run (`IInProcessProgram` of SharpDbg). What differs:
   - An exception that nobody catches stops the program where it is thrown in `Main`, a thread or the thread pool. That of an `async void` method has only
     code of the framework on the stack by then, so it is sent once more through a method that the weaver adds (`ProgramRun.ShowToDebugger`).
@@ -90,8 +93,9 @@ interpreted.
   `DotnetInProcess` through the server's `DotnetCommand.Run`, so they wait while a build runs. .NET for iOS has no named pipes
   (`PlatformNotSupportedException`), so `Starter.cs` switches on `InMemoryLanguageServers`, which connects the IDE to an extension's
   `LanguageServerProvider` without one.
-- **Links** open in the browser, but a page of the user's own web server in a tab (`Ide/WebPageView.cs`): the browser would pause the IDE, and the server and
-  the debugger with it. The tab is a view of the system above everything that WPF draws, so it is hidden while a menu or a dialog covers it.
+- **Links** open in Safari, also a page of the user's own web server: the App Store has refused applications that show generated programs inside themselves.
+  When Safari covers the IDE, iPadOS pauses the server and the debugger after about half a minute (`IdeLauncher.KeepServing`), so the status bar asks
+  to put the two side by side.
 - **File dialogs** are the IDE's own (`../Shared/FileDialogs.cs`) over `Documents` and the folders that the user has
   picked in the system's dialog, which a button opens. Bookmarks keep the access to those folders for the next run (`SystemFileDialogs.cs`).
 - **Paths change** with every update of the application, because its folder gets another name. `Ide/MovedFolders.cs` changes them in the settings before the
@@ -131,7 +135,7 @@ project first, and the next ones 0.6 (iPad with 4 GB, iPadOS 17).
 ## Limits
 
 - Only console programs and web servers run. There is no Git, no designer, no test run, and no language server but the one for XAML.
-- An application in the background is paused, and a web server with it.
+- An application in the background is paused, and a web server with it. Beside Safari on the screen it goes on.
 - Hot Reload is off. The runtime accepts a change (`MetadataUpdater.IsSupported` is true), but its interpreter goes on with the old method, and the programs
   that are started afterwards end at once. Tried on 2026-12-25 with .NET 11.
 - The IDE is not offered for opening a file in the Files app: OpenAvalon does not pass on the access to such a file.

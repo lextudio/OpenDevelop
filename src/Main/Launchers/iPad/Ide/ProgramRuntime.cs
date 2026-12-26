@@ -16,17 +16,23 @@ static unsafe class ProgramRuntime
 {
 	static readonly ConcurrentDictionary<int, Action<RunMessage, string>> programs = [];
 	static readonly Lock starting = new();
-	static string runtime = "", host = "", libraries = "";
+	static string frameworks = "", host = "", libraries = "", nativeLibraries = "";
 	static nint library, debugger;
 	static BinaryWriter? orders;
 
-	/// <param name="bundle">The application's bundle. It has the runtime in "runtime" and its program in "programs".</param>
+	/// <param name="bundle">The application's bundle. It has the runtime and its core library in "Frameworks", the other libraries in "runtime" and its program in "programs".</param>
 	public static void Prepare(string bundle)
 	{
-		runtime = Path.Combine(bundle, "runtime");
+		frameworks = Path.Combine(bundle, "Frameworks");
 		host = Path.Combine(bundle, "programs", "OpenDevelop.iPad.Programs.dll");
-		libraries = string.Join(':', [.. Directory.GetFiles(runtime, "*.dll"), .. Directory.GetFiles(Path.Combine(bundle, "ide"), "Mono.Cecil*.dll")]);
+		libraries = string.Join(':', [Path.Combine(frameworks, "ProgramRuntime.framework", "System.Private.CoreLib.dll"), .. Directory.GetFiles(Path.Combine(bundle, "runtime"), "*.dll"),
+			.. Directory.GetFiles(Path.Combine(bundle, "ide"), "Mono.Cecil*.dll")]);
+		// Both runtimes use the same ones.
+		nativeLibraries = string.Join(':', Directory.GetDirectories(frameworks, "libSystem.*.framework").Select(folder => folder + "/"));
 	}
+
+	/// <summary>The App Store takes a library only as a framework.</summary>
+	static string GetLibrary(string name) => Path.Combine(frameworks, name + ".framework", name);
 
 	static void EnsureStarted()
 	{
@@ -40,7 +46,7 @@ static unsafe class ProgramRuntime
 		EnsureStarted();
 		lock (starting) {
 			if (debugger == 0) {
-				debugger = NativeLibrary.Load(Path.Combine(runtime, "libmscordbi.dylib"));
+				debugger = NativeLibrary.Load(GetLibrary("libmscordbi"));
 				// What the system does on Windows. It starts the library's own layer for the system.
 				if (((delegate* unmanaged<nint, uint, nint, int>)NativeLibrary.GetExport(debugger, "DllMain"))(0, 1, 0) == 0)
 					throw new InvalidOperationException("The debugging library of the runtime does not start.");
@@ -49,7 +55,7 @@ static unsafe class ProgramRuntime
 		if (dladdr(NativeLibrary.GetExport(library, "coreclr_initialize"), out SymbolPlace place) == 0)
 			throw new InvalidOperationException("The runtime for programs is not where it was loaded.");
 		nint created;
-		fixed (char* dataAccess = Path.Combine(runtime, "libmscordaccore.dylib"))
+		fixed (char* dataAccess = GetLibrary("libmscordaccore"))
 			Marshal.ThrowExceptionForHR(((delegate* unmanaged<int, uint, nint, char*, nint, nint*, int>)NativeLibrary.GetExport(debugger, "CoreCLRCreateCordbObject3"))
 				(3, (uint)Environment.ProcessId, 0, dataAccess, place.LibraryAddress, &created));
 		return ComInterfaceMarshaller<ICorDebug>.ConvertToManaged((void*)created)!;
@@ -101,7 +107,7 @@ static unsafe class ProgramRuntime
 		int* toHost = stackalloc int[2], fromHost = stackalloc int[2];
 		if (pipe(toHost) != 0 || pipe(fromHost) != 0)
 			throw new IOException("The runtime for programs has no pipes.");
-		library = NativeLibrary.Load(Path.Combine(runtime, "libcoreclr.dylib"));
+		library = NativeLibrary.Load(GetLibrary("ProgramRuntime"));
 		var started = new TaskCompletionSource();
 		string[] arguments = [toHost[0].ToString(), fromHost[1].ToString()];
 		// The thread belongs to the second runtime from then on: it is the one that waits for orders.
@@ -119,7 +125,7 @@ static unsafe class ProgramRuntime
 		uint domain, exitCode;
 		try {
 			nint* names = stackalloc nint[] { Utf8("TRUSTED_PLATFORM_ASSEMBLIES"), Utf8("NATIVE_DLL_SEARCH_DIRECTORIES"), Utf8("APP_CONTEXT_BASE_DIRECTORY") };
-			nint* values = stackalloc nint[] { Utf8(libraries), Utf8(runtime + "/"), Utf8(Path.GetDirectoryName(host) + "/") };
+			nint* values = stackalloc nint[] { Utf8(libraries), Utf8(nativeLibraries), Utf8(Path.GetDirectoryName(host) + "/") };
 			var initialize = (delegate* unmanaged<nint, nint, int, nint*, nint*, nint*, uint*, int>)NativeLibrary.GetExport(library, "coreclr_initialize");
 			Marshal.ThrowExceptionForHR(initialize(Utf8(host), Utf8("programs"), 3, names, values, &instance, &domain));
 			started.SetResult();

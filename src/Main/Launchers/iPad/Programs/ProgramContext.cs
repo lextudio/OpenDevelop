@@ -11,7 +11,8 @@ namespace OpenDevelop.Launchers.iPad.Programs;
 sealed class ProgramContext : AssemblyLoadContext
 {
 	static readonly string folder = Path.GetDirectoryName(typeof(ProgramContext).Assembly.Location)!;
-	static readonly string framework = Path.GetDirectoryName(typeof(object).Assembly.Location)!;
+	// The core library is beside the runtime, the others are together.
+	static readonly string framework = Path.GetDirectoryName(typeof(Uri).Assembly.Location)!;
 	static readonly string runnerName = typeof(ProgramContext).Assembly.GetName().Name!;
 
 	static readonly TimeSpan timeToStop = TimeSpan.FromMilliseconds(100);

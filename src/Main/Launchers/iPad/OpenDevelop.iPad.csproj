@@ -62,6 +62,24 @@
       <ResolvedFileToPublish Include="@(ReplacedLibrary->'$(MSBuildThisFileDirectory)obj/Libraries/%(Filename)%(Extension)')" />
     </ItemGroup>
   </Target>
+  <!-- OpenAvalon's window library brings SDL, which nothing uses here: the windows are scenes. SDL would link Bluetooth and the motion sensors, for which
+       an application has to ask the user. -->
+  <Target Name="LeaveOutSdl" BeforeTargets="_ExpandNativeReferences;_SanitizeNativeReferences">
+    <ItemGroup>
+      <NativeReference Remove="@(NativeReference)" Condition="'%(Filename)%(Extension)' == 'libSDL2.a'" />
+    </ItemGroup>
+  </Target>
+  <Target Name="LeaveOutSdlFromPackage" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Filename)%(Extension)' == 'libSDL2.a'" />
+    </ItemGroup>
+  </Target>
+  <!-- The SDK asks the linker for every function that a [DllImport] names, called or not. -->
+  <Target Name="LeaveOutSdlFunctions" AfterTargets="_LoadLinkerOutput">
+    <ItemGroup>
+      <_ProcessedReferenceNativeSymbol Remove="@(_ProcessedReferenceNativeSymbol)" Condition="$([System.String]::Copy('%(Identity)').TrimStart('_').StartsWith('SDL_'))" />
+    </ItemGroup>
+  </Target>
   <Target Name="CheckIdeFolder" BeforeTargets="ResolveAssemblyReferences">
     <Error Condition="!Exists('$(IdeFolder)OpenDevelop.dll')" Text="$(IdeFolder) has no IDE. Build the launcher with build.ps1." />
   </Target>

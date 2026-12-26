@@ -6,8 +6,8 @@
 #
 #   build.ps1 [-NoSdk] [-Store] [-Configuration Release] [-IdeSource <folder>]
 #
-# -NoSdk leaves out the packed .NET SDK; the IDE then cannot build. -Store leaves out the agent that tests the IDE through a port. -IdeSource
-# names another checkout whose desktop build is used.
+# -NoSdk leaves out the packed .NET SDK; the IDE then cannot build. -Store is for the App Store: without the agent that tests the IDE through a port,
+# and only for iPads with an M1 or better and iPadOS 26. -IdeSource names another checkout whose desktop build is used.
 param(
     [switch]$NoSdk,
     [switch]$Store,
@@ -72,6 +72,20 @@ function Copy-Interpreted([string]$file, [string]$folder) {
     [BitConverter]::GetBytes($flags).CopyTo($bytes, $headers.CorHeaderStartOffset + 16)
     [Array]::Clear($bytes, $headers.CorHeaderStartOffset + 64, 8)  # the managed native header
     [IO.File]::WriteAllBytes("$folder/$([IO.Path]::GetFileName($file))", $bytes)
+}
+
+<# Puts a native library of the runtime pack into the application as a framework. #>
+function Add-Framework([string]$library, [string]$name = $library, [string[]]$changes = @()) {
+    $folder = "$app/Frameworks/$name.framework"
+    [void][IO.Directory]::CreateDirectory($folder)
+    [IO.File]::Copy("$pack/runtimes/ios-arm64/native/$library.dylib", "$folder/$name")
+    & install_name_tool -id "@rpath/$name.framework/$name" @changes "$folder/$name" 2>$null  # it warns of the signature, which sign.ps1 renews
+    if ($LASTEXITCODE -ne 0) { throw "$library was not renamed." }
+    # As the application's own ones, which the iOS SDK describes.
+    [IO.File]::Copy("$app/Frameworks/libcoreclr.framework/Info.plist", "$folder/Info.plist")
+    foreach ($key in 'CFBundleExecutable', 'CFBundleName') { & plutil -replace $key -string $name "$folder/Info.plist" }
+    & plutil -replace CFBundleIdentifier -string "$(& plutil -extract CFBundleIdentifier raw "$app/Info.plist").$name" "$folder/Info.plist"
+    if ($LASTEXITCODE -ne 0) { throw "$name was not described." }
 }
 
 <# Removes the folders of a template package that match. #>
@@ -151,7 +165,8 @@ foreach ($library in $fromPackages.Where({ $_.Extension -ceq '.dll' -and $_.NuGe
 # .NET for iOS refuses to create even the data of a file event, which Ide/FileWatchers.cs reports.
 Build-Project "$PSScriptRoot/../Browser/Runtime/Watcher/System.IO.FileSystem.Watcher.csproj"
 Copy-Into "$PSScriptRoot/../Browser/Runtime/bin/System.IO.FileSystem.Watcher.dll" $libraries
-Build-Project $project '-f', $framework, "-p:IdeFolder=$ide/", "-p:ApplicationDisplayVersion=$((Read-Assembly "$ide/OpenDevelop.dll").Version.ToString(3))", "-p:ApplicationVersion=$number"
+$system = $Store ? '26.0' : '17.0'
+Build-Project $project '-f', $framework, "-p:IdeFolder=$ide/", "-p:SupportedOSPlatformVersion=$system", "-p:ApplicationDisplayVersion=$((Read-Assembly "$ide/OpenDevelop.dll").Version.ToString(3))", "-p:ApplicationVersion=$number"
 $precompiled = (& $dotnet msbuild $project -getItem:PrecompiledFromIde "-p:TargetFramework=$framework" | ConvertFrom-Json).Items.PrecompiledFromIde.Identity
 $bundle = "$PSScriptRoot/bin/Release/$framework/ios-arm64/OpenDevelop.iPad.app"
 
@@ -227,10 +242,19 @@ foreach ($folder in $bundle, $files) {
     & cp -cR "$folder/." $app  # clones, which take no space; .NET would lose the links of the frameworks
     if ($LASTEXITCODE -ne 0) { throw "$folder was not copied." }
 }
-foreach ($library in [IO.Directory]::GetFiles("$pack/runtimes/ios-arm64/native", '*.dylib')) { Copy-Into $library "$app/runtime" }
-# The debugger's two libraries are beside each other, and not where the application looks for its own.
-& install_name_tool -change '@rpath/libmscordaccore.dylib' '@loader_path/libmscordaccore.dylib' "$app/runtime/libmscordbi.dylib" 2>$null
-if ($LASTEXITCODE -ne 0) { throw 'The debugging library was not changed.' }
-& install_name_tool -id '@rpath/runtime/libcoreclr.dylib' "$app/runtime/libcoreclr.dylib" 2>$null  # it warns of the signature, which sign.ps1 renews
-if ($LASTEXITCODE -ne 0) { throw 'The runtime for programs was not renamed.' }
+if ($Store) {
+    # A later version cannot ask for a better device than the first one: https://developer.apple.com/library/archive/qa/qa1623/
+    & plutil -replace UIRequiredDeviceCapabilities -json '["arm64", "ipad-minimum-performance-m1"]' "$app/Info.plist"
+    # All encryption is that of the system, through .NET.
+    & plutil -replace ITSAppUsesNonExemptEncryption -bool false "$app/Info.plist"
+    if ($LASTEXITCODE -ne 0) { throw 'The settings for the App Store were not written.' }
+}
+# The second runtime and its debugger. The App Store takes a library only as a framework.
+Add-Framework 'libcoreclr' 'ProgramRuntime'
+# A runtime looks for this one library beside itself.
+[IO.File]::Move("$app/runtime/System.Private.CoreLib.dll", "$app/Frameworks/ProgramRuntime.framework/System.Private.CoreLib.dll")
+Add-Framework 'libmscordaccore'
+Add-Framework 'libmscordbi' 'libmscordbi' '-change', '@rpath/libmscordaccore.dylib', '@rpath/libmscordaccore.framework/libmscordaccore'
+$loose = [IO.Directory]::GetFiles($app, '*.dylib', [IO.SearchOption]::AllDirectories)
+if ($loose) { throw "The App Store does not take these: $($loose.ForEach({ [IO.Path]::GetRelativePath($app, $_) }) -join ', ')" }
 & du -sh $app "$app/Frameworks" "$app/ide" "$app/dotnet" "$app/runtime"

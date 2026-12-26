@@ -86,6 +86,14 @@ public class RenamedEventArgs : FileSystemEventArgs
 	public string? OldName { get; }
 }
 
+/// <summary>Never thrown here, but whoever handles <see cref="FileSystemWatcher.Error"/> asks for it.</summary>
+public class InternalBufferOverflowException : SystemException
+{
+	public InternalBufferOverflowException() { }
+	public InternalBufferOverflowException(string? message) : base(message) { }
+	public InternalBufferOverflowException(string? message, Exception? inner) : base(message, inner) { }
+}
+
 public class ErrorEventArgs(Exception exception) : EventArgs
 {
 	public virtual Exception GetException() => exception;
