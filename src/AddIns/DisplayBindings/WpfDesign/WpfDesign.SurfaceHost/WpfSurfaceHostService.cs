@@ -66,7 +66,19 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 		}
 
 		/// <summary>Properties of UIElement and Visual with a setter that are not for XAML: state of the layout and obsolete members.</summary>
-		static readonly HashSet<string> notForXaml = new(StringComparer.Ordinal) { "PersistId", "RenderSize", "BitmapEffect", "BitmapEffectInput" };
+		static readonly HashSet<string> notForXaml = new(StringComparer.Ordinal) { "PersistId", "RenderSize", "BitmapEffect", "BitmapEffectInput",
+			"LogicalOrientationPublic", "HasLogicalOrientationPublic" };
+
+		/// <summary>IsItemsHost is for a panel in a template; WPF's layout throws for any other panel that has it.</summary>
+		static bool IsMisplacedItemsHost(DesignItem item, string propertyName)
+		{
+			if (propertyName != nameof(Panel.IsItemsHost) || item.Component is not Panel)
+				return false;
+			for (var parent = item.Parent; parent != null; parent = parent.Parent)
+				if (parent.Component is FrameworkTemplate)
+					return false;
+			return true;
+		}
 
 		/// <summary>Whether XAML can give the property a value: it has a public setter, or it is a collection that is filled in place.</summary>
 		static bool CanBeWritten(PropertyDescriptor descriptor)
@@ -1058,7 +1070,8 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				catch (ArgumentException e) { return NotFound(state, e.Message); }
 				if (property == null)
 					return NotFound(state, "Property not found: " + propertyName);
-				if (item.ComponentType != null && TypeDescriptor.GetProperties(item.ComponentType)[propertyName] is { } descriptor && !CanBeWritten(descriptor))
+				if (item.ComponentType != null && TypeDescriptor.GetProperties(item.ComponentType)[propertyName] is { } descriptor
+					&& (!CanBeWritten(descriptor) || IsMisplacedItemsHost(item, propertyName)))
 					return NotFound(state, "The property cannot be set in XAML: " + propertyName);
 				try
 				{
@@ -2359,6 +2372,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				if (type == null)
 					return NotFound(state, $"Could not resolve type '{item.TypeName}' in namespace '{item.XamlNamespace}'.");
 				DesignItem created;
+				var before = DocumentText();
 				try
 				{
 					created = CreateComponentTool.CreateItem(current, type);
@@ -2409,7 +2423,8 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				{
 					return NotFound(state, e.GetBaseException().Message);
 				}
-				RebuildTreeAndRender(state);
+				if (ShowOrTakeBack(state, before) is { } failed)
+					return failed;
 				// pathToItem was just rebuilt fresh by RebuildTreeAndRender above, so this reverse
 				// lookup (the same pattern HitTest already uses) reflects the item's real, current
 				// path - letting a caller select the just-created element without needing a name
@@ -3773,12 +3788,57 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				if (RejectIfStale(baseVersion) is { } stale)
 					return stale;
 				var state = NewState(baseVersion);
+				var before = DocumentText();
 				if (body(state) is { } refused)
 					return refused;
-				RebuildTreeAndRender(state);
+				if (ShowOrTakeBack(state, before) is { } failed)
+					return failed;
 				state.Accepted = true;
 				return state;
 			});
+
+		/// <summary>WPF's layout threw; the design root is already out of the layout queue.</summary>
+		sealed class LayoutFailure(Exception inner) : Exception(inner.GetBaseException().Message);
+
+		/// <summary>Shows an edit. When WPF cannot lay it out, the document goes back to <paramref name="before"/> and the result is the
+		/// refusal; else null. The elements that failed are of no use any more, so the document is parsed again.</summary>
+		DesignerSessionState? ShowOrTakeBack(DesignerSessionState state, string before)
+		{
+			try
+			{
+				RebuildTreeAndRender(state);
+				return null;
+			}
+			catch (LayoutFailure failure)
+			{
+				var theme = appliedThemeName;
+				if (Reopen(before).Accepted && theme != null)
+					SetTheme(version, theme);
+				return NotFound(NewState(state.Version), failure.Message);
+			}
+		}
+
+		/// <summary>Takes a root whose layout threw out of the queue of the dispatcher's layout manager, which else measures it again
+		/// with every later document. WPF drops the requests of a tree that leaves its parent.</summary>
+		void LeaveLayoutQueue(FrameworkElement root)
+		{
+			try
+			{
+				#if MICROSOFT_WPF
+				if (renderPresentationSource != null && ReferenceEquals(renderPresentationRoot, root))
+				{
+					renderPresentationSource.RootVisual = null;
+					renderPresentationRoot = null;
+				}
+				#endif
+				if (VisualTreeHelper.GetParent(root) == null)
+					new Border { Child = root }.Child = null;
+			}
+			catch (Exception e)
+			{
+				Console.Error.WriteLine("design-host: the failed design root stays in the layout queue: " + e.GetBaseException().Message);
+			}
+		}
 
 		DesignerSessionState NewState(long baseVersion) => new() { SessionId = sessionId ?? "", DocumentId = documentId ?? "", Version = baseVersion };
 
@@ -3843,7 +3903,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				{
 					continue;
 				}
-				if (property == null || property.IsEvent)
+				if (property == null || property.IsEvent || IsMisplacedItemsHost(item, descriptor.Name))
 					continue;
 				if (property.Value is DesignItem reference && reference.Component is System.Windows.Data.BindingBase)
 				{
@@ -5658,16 +5718,24 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				var effectiveWidth = double.IsNaN(root.Width) || root.Width <= 0
 					? lastWidth
 					: Math.Max(lastWidth, root.Width);
-				root.Measure(new Size(effectiveWidth, double.PositiveInfinity));
-				var natural = root.DesiredSize;
-				var effectiveHeight = double.IsInfinity(natural.Height) || double.IsNaN(natural.Height)
-					? lastHeight : Math.Max(lastHeight, natural.Height);
-				root.Measure(new Size(effectiveWidth, effectiveHeight));
-				var desired = root.DesiredSize;
-				root.Arrange(new Rect(0, 0,
-					desired.Width > 0 ? desired.Width : effectiveWidth,
-					desired.Height > 0 ? desired.Height : effectiveHeight));
-				root.UpdateLayout();
+				try
+				{
+					root.Measure(new Size(effectiveWidth, double.PositiveInfinity));
+					var natural = root.DesiredSize;
+					var effectiveHeight = double.IsInfinity(natural.Height) || double.IsNaN(natural.Height)
+						? lastHeight : Math.Max(lastHeight, natural.Height);
+					root.Measure(new Size(effectiveWidth, effectiveHeight));
+					var desired = root.DesiredSize;
+					root.Arrange(new Rect(0, 0,
+						desired.Width > 0 ? desired.Width : effectiveWidth,
+						desired.Height > 0 ? desired.Height : effectiveHeight));
+					root.UpdateLayout();
+				}
+				catch (Exception e)
+				{
+					LeaveLayoutQueue(root);
+					throw new LayoutFailure(e);
+				}
 			}
 			state.Tree = BuildNode(current.RootItem, current.RootItem, "", DesignerLayoutMode.Unknown);
 			state.TrayComponents = BuildTrayComponents(state.Tree);

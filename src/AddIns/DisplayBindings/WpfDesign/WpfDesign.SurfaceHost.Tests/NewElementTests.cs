@@ -53,6 +53,8 @@ public sealed class NewElementTests
 
 		var hidden = new[] { "ActualWidth", "ActualHeight", "IsVisible", "IsLoaded", "IsFocused", "IsMouseOver", "DesiredSize", "IsSealed", "CanUndo",
 			"LineCount", "PersistId", "HasAnimatedProperties", "RenderSize", "TemplatedParent", "BitmapEffect" };
+		Assert.DoesNotContain("IsItemsHost", Names(grid));
+		Assert.False((await client.SetPropertyAsync(1, grid.Id, "IsItemsHost", "True", timeout.Token)).Accepted);
 		Assert.Empty(Names(box).Intersect(hidden));
 		Assert.Empty(new[] { "Text", "Width", "Margin", "Background", "IsReadOnly", "Style", "Triggers" }.Except(Names(box)));
 		Assert.Empty(new[] { "Children", "ColumnDefinitions", "RowDefinitions" }.Except(Names(grid)));

@@ -1079,6 +1079,9 @@ remain untouched.
   (2026-12-26: no fixed size any more. `NewElementSize` in the host takes the size of the designer library; text controls
   such as Label and CheckBox get none and are measured only to be placed, and Label, CheckBox, RadioButton and ToggleButton get
   their type name as text. The pad lists only properties that XAML can set, `CanBeWritten`; `design/set-property` refuses the others.)
+  (Also 2026-12-26: an edit that WPF's layout cannot take is taken back, `ShowOrTakeBack`: the text from before is parsed again and the
+  edit refused with the message of the exception. The failed root leaves the layout queue first, `LeaveLayoutQueue`; else the layout
+  manager of the dispatcher measured it again with every later document, and the host refused correct XAML for good.)
 - Final validation: `dotnet test src/AddIns/DisplayBindings/WpfDesign/WpfDesign.SurfaceHost.Tests
   --filter-query "/*/*/WpfSurfaceHostRpcTests/*"` → `total: 18, failed: 0, succeeded: 18` (the 9
   Phase 0 scenarios plus project-assembly, referenced-assembly, crash/restart, stale-version

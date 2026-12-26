@@ -2546,7 +2546,7 @@ public sealed class WpfSurfaceHostRpcTests
 	/// HostDll: the Microsoft WPF run needs the fixture compiled against Microsoft WindowsDesktop,
 	/// or the child cannot load it. Assembly name and namespace stay "CustomControlFixture" in
 	/// both builds, so the XAML in these tests is unchanged.</summary>
-	static string CustomControlFixtureDll() =>
+	internal static string CustomControlFixtureDll() =>
 		Environment.GetEnvironmentVariable("OPENDEVELOP_WPF_CUSTOMCONTROLFIXTURE_DLL") is { Length: > 0 } overridden
 			? Path.GetFullPath(overridden)
 			: Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,

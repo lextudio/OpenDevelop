@@ -7,6 +7,18 @@ public class GreetingBadge : System.Windows.Controls.ContentControl
 {
 }
 
+/// <summary>Its layout throws once <see cref="Fails"/> is set.</summary>
+public class FailingBadge : System.Windows.Controls.ContentControl
+{
+	public static readonly System.Windows.DependencyProperty FailsProperty = System.Windows.DependencyProperty.Register(nameof(Fails), typeof(bool), typeof(FailingBadge),
+		new System.Windows.FrameworkPropertyMetadata(false, System.Windows.FrameworkPropertyMetadataOptions.AffectsMeasure));
+
+	public bool Fails { get => (bool)GetValue(FailsProperty); set => SetValue(FailsProperty, value); }
+
+	protected override System.Windows.Size MeasureOverride(System.Windows.Size constraint)
+		=> Fails ? throw new System.InvalidOperationException("no layout for this badge") : base.MeasureOverride(constraint);
+}
+
 /// <summary>Opted out of the toolbox.</summary>
 [System.ComponentModel.ToolboxItem(false)]
 public class HiddenBadge : System.Windows.Controls.ContentControl
