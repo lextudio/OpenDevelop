@@ -26,6 +26,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using ICSharpCode.Core;
+using ICSharpCode.ILSpy.Util;
 using ICSharpCode.SharpDevelop.Widgets;
 using ICSharpCode.SharpDevelop.WinForms;
 using ICSharpCode.SharpDevelop.Workbench;
@@ -896,6 +897,8 @@ namespace ICSharpCode.FormsDesigner
 			: base()
 			{
 				CustomToolboxCatalog.SelectionsChanged += CustomToolboxSelectionsChanged;
+				projectReloaded = MessageBus<ProjectReloadedMessageEventArgs>.Subscribe(OnProjectChanged);
+				SD.BuildService.BuildFinished += OnProjectChanged;
 				// The commands only start their operation: one asked for while another runs waits for it in the queue. An edit
 				// under way counts for Undo and Redo, since it will have changed their stacks by then.
 				commands.RegisterStandard(() => IsRemoteDesignerLoaded && (remoteUndo.Count > 0 || remoteOperations.PendingEdits > 0), () => Start(UndoRemoteAsync()),
@@ -1141,7 +1144,8 @@ namespace ICSharpCode.FormsDesigner
 		{
 			var backend = GetProjectBackend();
 			var currentTexts = CaptureRemoteDocuments();
-			if (!force && IsRemoteDesignerLoaded && RemoteDocumentsUnchanged(currentTexts, lastLoadedDocuments)) {
+			bool sameBackend = shownBackend == backend;
+			if (!force && sameBackend && IsRemoteDesignerLoaded && RemoteDocumentsUnchanged(currentTexts, lastLoadedDocuments)) {
 				base.UserContent = remoteControl;
 				return;
 			}
@@ -1151,8 +1155,15 @@ namespace ICSharpCode.FormsDesigner
 				forceLoadWhenIdle |= force;
 				return;
 			}
-			if (inFlightDocuments != null && RemoteDocumentsUnchanged(currentTexts, inFlightDocuments))
+			if (inFlightDocuments != null && sameBackend && RemoteDocumentsUnchanged(currentTexts, inFlightDocuments))
 				return;
+			if (!sameBackend) {
+				if (shownBackend != null) {
+					UnloadRemoteDesigner();
+					propertyContainer.Clear();
+				}
+				shownBackend = backend;
+			}
 
 			var myGeneration = ++loadGeneration;
 			StartNewRemoteOperations();
@@ -1191,6 +1202,25 @@ namespace ICSharpCode.FormsDesigner
 						}
 					}
 				}), System.Threading.Tasks.TaskScheduler.Default);
+		}
+
+		readonly IDisposable projectReloaded;
+		// The backend of the last load; null before the first one.
+		FormsDesignerBackend? shownBackend;
+
+		// Later, when the other listeners know the new project, too.
+		void OnProjectChanged(object sender, EventArgs e) => SD.MainThread.InvokeAsyncAndForget(ReloadForOtherBackend);
+
+		/// <summary>Loads the design again when the project uses another Windows Forms than at the last load. Every edit is in the
+		/// documents already, so none is lost.</summary>
+		void ReloadForOtherBackend()
+		{
+			if (disposing || shownBackend == null || GetProjectForFile() == null || GetProjectBackend() == shownBackend) return;
+			try {
+				LoadRemoteDesigner();
+			} catch (Exception exception) {
+				AddInLog.Log.Error("Forms designer: loading the design again for the changed project failed", exception);
+			}
 		}
 
 		/// <summary>Leaves the operations of the previous session behind: they end by themselves and their answers are dropped.</summary>
@@ -2343,6 +2373,8 @@ namespace ICSharpCode.FormsDesigner
 		public override void Dispose()
 		{
 			CustomToolboxCatalog.SelectionsChanged -= CustomToolboxSelectionsChanged;
+			projectReloaded.Dispose();
+			SD.BuildService.BuildFinished -= OnProjectChanged;
 			disposing = true;
 			try {
 				// base.Dispose() is called first because it may trigger a call

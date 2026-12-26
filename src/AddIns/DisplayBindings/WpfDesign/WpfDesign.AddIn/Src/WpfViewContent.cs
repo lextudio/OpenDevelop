@@ -30,11 +30,13 @@ using System.Xml;
 using System.Xml.Linq;
 
 using ICSharpCode.Core;
+using ICSharpCode.ILSpy.Util;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Designer;
 using ICSharpCode.SharpDevelop.Designer.Presentation;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 using ICSharpCode.SharpDevelop.Designer.Shell;
+using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.LanguageServices.Xaml;
 using ICSharpCode.SharpDevelop.Gui;
 using ICSharpCode.SharpDevelop.Project;
@@ -69,8 +71,13 @@ namespace ICSharpCode.WpfDesign.AddIn
 				() => client != null && surfaceControl != null && (redoStack.Count > 0 || surfaceControl.HasPendingEdits), () => StartUndoRedo(undo: false));
 			this.TabPageText = "${res:FormsDesigner.DesignTabPages.DesignTabPage}";
 			Application.Current.DispatcherUnhandledException += OnDispatcherUnhandledException;
+			projectReloaded = MessageBus<ProjectReloadedMessageEventArgs>.Subscribe(OnProjectChanged);
+			SD.BuildService.BuildFinished += OnProjectChanged;
 		}
 
+		readonly IDisposable projectReloaded;
+		// What the project said at the last load.
+		XamlRuntimeKind shownRuntime;
 		WpfSurfaceHostClient? client;
 		WpfSurfaceHostBackend backend;
 		WpfSurfaceDesignerControl? surfaceControl;
@@ -182,6 +189,13 @@ namespace ICSharpCode.WpfDesign.AddIn
 				sourceText = reader.ReadToEnd();
 			_stream.Position = 0;
 
+			var framework = XamlFrameworkDetector.Detect(PrimaryFile.FileName.ToString());
+			// The session belongs to the design host of the runtime that the project had.
+			if (framework.Runtime != XamlRuntimeKind.Unknown && framework.Runtime != shownRuntime) {
+				EndSession();
+				shownRuntime = framework.Runtime;
+			}
+
 			if (surfaceControl != null && hasLoadedOnce
 				// The text the designer itself last produced (what Save wrote) is not an outside
 				// change either: the session already is that document. Reloading it threw away
@@ -213,7 +227,6 @@ namespace ICSharpCode.WpfDesign.AddIn
 			// very first load.
 			DesignerCanvas canvas = (DesignerCanvas?)surfaceControl ?? new DesignerCanvas();
 			this.UserContent = canvas;
-			var framework = XamlFrameworkDetector.Detect(PrimaryFile.FileName.ToString());
 			// Microsoft WPF and LibreWPF are fully isolated: the project file alone picks the host
 			// (XamlFrameworkDetector), on every OS. A Microsoft WPF project is never designed by
 			// LibreWPF because Microsoft WPF cannot run here, and a project whose runtime cannot be
@@ -237,6 +250,68 @@ namespace ICSharpCode.WpfDesign.AddIn
 			inFlightSourceText = sourceText;
 			inFlightTextSent = false;
 			_ = LoadDesignerAsync(myGeneration, sourceText, backend);
+		}
+
+		// Later, when the other listeners know the new project, too.
+		void OnProjectChanged(object? sender, EventArgs e) => SD.MainThread.InvokeAsyncAndForget(ReloadForOtherRuntime);
+
+		/// <summary>Loads the design again, with the unsaved text, when the project uses another WPF than at the last load.</summary>
+		void ReloadForOtherRuntime()
+		{
+			// Not loaded yet: the first load asks the project.
+			if (IsDisposed || _stream == null)
+				return;
+			var runtime = XamlFrameworkDetector.Detect(PrimaryFile.FileName.ToString()).Runtime;
+			if (runtime == shownRuntime || runtime is not (XamlRuntimeKind.MicrosoftWpf or XamlRuntimeKind.LibreWpf))
+				return;
+			try {
+				using var text = new MemoryStream();
+				if (PrimaryFile.CurrentView == this) {
+					Save(PrimaryFile, text);
+				} else if ((PrimaryFile.CurrentView?.GetService(typeof(IFileDocumentProvider)) as IFileDocumentProvider)?.GetDocumentForFile(PrimaryFile) is { } document) {
+					using var writer = new StreamWriter(text, leaveOpen: true);
+					writer.Write(document.Text);
+				} else {
+					using var stored = PrimaryFile.OpenRead();
+					stored.CopyTo(text);
+				}
+				text.Position = 0;
+				Load(PrimaryFile, text);
+			} catch (Exception exception) {
+				// The design stays as it is, with the edits that it has.
+				AddInLog.Log.Error("WPF designer: loading the design again for the changed project failed", exception);
+			}
+		}
+
+		/// <summary>Leaves the design host and the surface that shows its document.</summary>
+		void EndSession()
+		{
+			inFlightSourceText = null;
+			if (surfaceControl == null)
+				return;
+			CloseSession();
+			surfaceControl = null;
+			hasLoadedOnce = false;
+			lastLoadedSourceText = null;
+			propertyContainer.SelectedObject = null;
+			outline.SetRoot(null!);
+			UpdateTasks(new List<DesignerDiagnostic>());
+		}
+
+		void CloseSession()
+		{
+			SD.ProjectService.ProjectItemAdded -= OnReferenceAdded;
+			if (surfaceControl != null)
+			{
+				surfaceControl.SelectionChanged -= OnSelectionChanged;
+				surfaceControl.RenameRequestedByUser -= OnRenameRequested;
+				surfaceControl.UndoRedoRequested -= OnUndoRedoRequested;
+				surfaceControl.Close();
+			}
+			if (client != null)
+				client.Recovered -= OnHostRecovered;
+			client?.Dispose();
+			client = null;
 		}
 
 		/// <summary>
@@ -1009,19 +1084,10 @@ namespace ICSharpCode.WpfDesign.AddIn
 		public override void Dispose()
 		{
 			Application.Current.DispatcherUnhandledException -= OnDispatcherUnhandledException;
-			SD.ProjectService.ProjectItemAdded -= OnReferenceAdded;
-			if (surfaceControl != null)
-			{
-				surfaceControl.SelectionChanged -= OnSelectionChanged;
-				surfaceControl.RenameRequestedByUser -= OnRenameRequested;
-				surfaceControl.UndoRedoRequested -= OnUndoRedoRequested;
-				surfaceControl.Close();
-			}
-			if (client != null)
-				client.Recovered -= OnHostRecovered;
+			projectReloaded.Dispose();
+			SD.BuildService.BuildFinished -= OnProjectChanged;
 			outline.SelectionCommitted -= OnOutlineSelectionCommitted;
-			client?.Dispose();
-			client = null;
+			CloseSession();
 
 			base.Dispose();
 		}

@@ -1221,6 +1221,19 @@
       "note": "Menu and strip editing in the WinForms designer, written for both cells. LibreWinForms (every platform listed): the component tray holds strip-level objects, not ToolStripItems - the one case that runs off Windows, 25 s on macOS ARM64 with the other six skipped. Microsoft WinForms (Windows only): the same tray check plus the pointer-driven popup edit/cancel/commit/undo, Type Here creation and status-strip insertion journeys; those need the interactive desktop and have not been run on a hosted runner yet. Three journeys skip themselves for LibreWinForms because selecting a menu item does not expand its dropdown there yet (a LibreWinForms gap, not a Windows requirement). Starts as observe."
     },
     {
+      "id": "designer-project-change",
+      "batch": 4,
+      "lane": "integration-designer",
+      "measuredSeconds": 98,
+      "kind": "xunit-exe",
+      "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
+      "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
+      "args": ["-class", "OpenDevelop.IntegrationTests.DesignerProjectChangeTests", "-parallel", "none"],
+      "buildArgs": ["-p:BuildIntegrationFixtures=false"],
+      "platforms": { "macos-arm64": "observe", "linux-x64": "observe", "linux-arm64": "observe" },
+      "note": "An open WPF or Windows Forms design loads again when its project file moves to another WPF or Windows Forms. On Windows it needs the Microsoft design hosts and has not been run there yet. Starts as observe."
+    },
+    {
       "id": "librewpf-designer-property-editors",
       "batch": 4,
       "lane": "integration-designer",
