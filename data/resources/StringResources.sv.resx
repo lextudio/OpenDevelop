@@ -1292,6 +1292,18 @@ Vill du lägga till den nya filen till projektet ${CurrentProjectName}?</value>
   <data name="Dialog.ProjectOptions.BuildOptions.NoCorlib" xml:space="preserve">
     <value>Referera inte till &amp;mscorlib.dll</value>
   </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.TailCalls" xml:space="preserve">
+    <value>Generera svansanrop</value>
+  </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.LanguageVersion" xml:space="preserve">
+    <value>Språkversion:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.Nullable" xml:space="preserve">
+    <value>Nullbara referenstyper:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.OtherFlags" xml:space="preserve">
+    <value>Övriga flaggor:</value>
+  </data>
   <data name="Dialog.ProjectOptions.BuildOptions.OptimizeCode" xml:space="preserve">
     <value>O&amp;ptimera kod</value>
   </data>

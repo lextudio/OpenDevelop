@@ -1502,6 +1502,18 @@ Wilt u het nieuwe bestand toevoegen aan project ${CurrentProjectName}?</value>
   <data name="Dialog.ProjectOptions.BuildOptions.NoCorlib" xml:space="preserve">
     <value>Geen referentie met &amp;mscorlib.dll</value>
   </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.TailCalls" xml:space="preserve">
+    <value>Tail-aanroepen genereren</value>
+  </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.LanguageVersion" xml:space="preserve">
+    <value>Taalversie:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.Nullable" xml:space="preserve">
+    <value>Null-bare verwijzingstypen:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.OtherFlags" xml:space="preserve">
+    <value>Overige vlaggen:</value>
+  </data>
   <data name="Dialog.ProjectOptions.BuildOptions.OptimizeCode" xml:space="preserve">
     <value>O&amp;ptimaliseer code</value>
   </data>

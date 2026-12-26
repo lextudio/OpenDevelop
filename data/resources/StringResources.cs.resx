@@ -1202,6 +1202,18 @@ Chcete přidat nový soubor do projektu ${CurrentProjectName}?</value>
   <data name="Dialog.ProjectOptions.BuildOptions.NoCorlib" xml:space="preserve">
     <value>Nevytvářet odkaz na &amp;mscorlib.dll</value>
   </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.TailCalls" xml:space="preserve">
+    <value>Generovat koncová volání</value>
+  </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.LanguageVersion" xml:space="preserve">
+    <value>Verze jazyka:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.Nullable" xml:space="preserve">
+    <value>Odkazové typy s možnou hodnotou null:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.OtherFlags" xml:space="preserve">
+    <value>Další příznaky:</value>
+  </data>
   <data name="Dialog.ProjectOptions.BuildOptions.OptimizeCode" xml:space="preserve">
     <value>O&amp;ptimalizovat kód</value>
   </data>

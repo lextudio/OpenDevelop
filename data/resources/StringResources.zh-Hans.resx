@@ -1452,6 +1452,18 @@
   <data name="Dialog.ProjectOptions.BuildOptions.NoCorlib" xml:space="preserve">
     <value>不引用mscorlib.dll(&amp;M)</value>
   </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.TailCalls" xml:space="preserve">
+    <value>生成尾调用</value>
+  </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.LanguageVersion" xml:space="preserve">
+    <value>语言版本：</value>
+  </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.Nullable" xml:space="preserve">
+    <value>可为 null 的引用类型：</value>
+  </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.OtherFlags" xml:space="preserve">
+    <value>其他标志：</value>
+  </data>
   <data name="Dialog.ProjectOptions.BuildOptions.OptimizeCode" xml:space="preserve">
     <value>优化代码(&amp;P)</value>
   </data>

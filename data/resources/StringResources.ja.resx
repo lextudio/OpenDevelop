@@ -960,6 +960,18 @@
   <data name="Dialog.ProjectOptions.BuildOptions.NoCorlib" xml:space="preserve">
     <value>mscorlib.dll を参照しない(&amp;R)</value>
   </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.TailCalls" xml:space="preserve">
+    <value>末尾呼び出しを生成する</value>
+  </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.LanguageVersion" xml:space="preserve">
+    <value>言語バージョン:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.Nullable" xml:space="preserve">
+    <value>null 許容参照型:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.BuildOptions.OtherFlags" xml:space="preserve">
+    <value>その他のフラグ:</value>
+  </data>
   <data name="Dialog.ProjectOptions.BuildOptions.OptimizeCode" xml:space="preserve">
     <value>コードを最適化(&amp;P)</value>
   </data>

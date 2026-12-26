@@ -16,9 +16,16 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
+using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Project;
+using ICSharpCode.SharpDevelop.Project.Sdk;
 
 namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 {
@@ -58,6 +65,35 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 			get { return GetProperty("NoStdLib", false); }
 		}
 
+		// The rest is shown for F# only.
+
+		public ProjectProperty<bool> Tailcalls {
+			get { return GetProperty("Tailcalls", false, PropertyStorageLocations.ConfigurationSpecific); }
+		}
+
+		/// <summary>As the project has it, so that $(OtherFlags) stays.</summary>
+		public ProjectProperty<string> OtherFlags {
+			get { return GetProperty("OtherFlags", "", TextBoxEditMode.EditRawProperty); }
+		}
+
+		public ProjectProperty<string> LangVersion {
+			get { return GetProperty("LangVersion", "default", TextBoxEditMode.EditEvaluatedProperty); }
+		}
+
+		public ProjectProperty<string> Nullable {
+			get { return GetProperty("Nullable", "disable", TextBoxEditMode.EditEvaluatedProperty); }
+		}
+
+		ProjectValueChoice langVersionChoice, nullableChoice;
+
+		public ProjectValueChoice LangVersionChoice {
+			get { return langVersionChoice ??= new ProjectValueChoice(LangVersion, new[] { "default", "latest", "preview" }.Select(name => new KeyItemPair(name, name))); }
+		}
+
+		public ProjectValueChoice NullableChoice {
+			get { return nullableChoice ??= new ProjectValueChoice(Nullable, new[] { "disable", "enable" }.Select(name => new KeyItemPair(name, name))); }
+		}
+
 		#endregion
 
 		#region overrides
@@ -70,18 +106,55 @@ namespace ICSharpCode.SharpDevelop.Gui.OptionPanels
 			this.errorsAndWarnings.Initialize(this);
 			this.treatErrorsAndWarnings.Initialize(this);
 			if (Project.Language == "F#")
-				LeaveOutWhatFSharpDoesNotKnow();
+				ShowSettingsOfFSharp();
 		}
 
 		#endregion
 
-		/// <summary>The build targets of F# do not read these settings.</summary>
-		void LeaveOutWhatFSharpDoesNotKnow()
+		/// <summary>The build targets of F# do not read some of the settings of C#, and have some of their own.</summary>
+		void ShowSettingsOfFSharp()
 		{
 			allowUnsafeCodeLocation.Visibility = allowUnsafeCodeCheckBox.Visibility = Visibility.Collapsed;
 			checkForOverflowLocation.Visibility = checkForOverflowCheckBox.Visibility = Visibility.Collapsed;
 			buildAdvanced.HideFileAlignment();
 			errorsAndWarnings.WarningLevels = Enumerable.Range(0, 6);
+			tailcallsLocation.Visibility = tailcallsCheckBox.Visibility = fsharpSettings.Visibility = Visibility.Visible;
+			AddLanguageVersionsAsync().FireAndForget();
+		}
+
+		/// <summary>Adds the versions the compiler of the SDK chosen in the options knows, once it has named them.</summary>
+		async Task AddLanguageVersionsAsync()
+		{
+			IReadOnlyList<string> versions;
+			try {
+				versions = ReadLanguageVersions(await Task.Run(AskCompilerForLanguageVersionsAsync));
+			} catch (Exception ex) {
+				LoggingService.Warn("The F# compiler does not name its language versions", ex);
+				return;
+			}
+			await SD.MainThread.InvokeAsync(() => {
+				foreach (string version in versions.Where(version => !LangVersionChoice.Items.Any(item => string.Equals(item.Key, version, StringComparison.OrdinalIgnoreCase))))
+					LangVersionChoice.Items.Add(new KeyItemPair(version, version));
+			});
+		}
+
+		static async Task<string> AskCompilerForLanguageVersionsAsync()
+		{
+			var sdk = DotNetSdkService.ResolveEffectiveSdk();
+			if (sdk?.HighestSdkVersion == null)
+				return string.Empty;
+			var start = new ProcessStartInfo(sdk.DotnetExecutablePath) { RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true };
+			start.ArgumentList.Add(Path.Combine(sdk.RootPath, "sdk", sdk.HighestSdkVersion, "FSharp", "fsc.dll"));
+			start.ArgumentList.Add("--langversion:?");
+			using var process = Process.Start(start);
+			return await process.StandardOutput.ReadToEndAsync();
+		}
+
+		/// <summary>The names from the answer of "fsc --langversion:?": a title, then one on each line, such as "11.0 (Default)"; the newest number first.</summary>
+		internal static IReadOnlyList<string> ReadLanguageVersions(string answer)
+		{
+			var names = answer.Split('\n').Skip(1).Select(line => line.Split('(')[0].Trim()).Where(name => name.Length > 0).ToList();
+			return names.Where(name => !char.IsDigit(name[0])).Concat(names.Where(name => char.IsDigit(name[0])).Reverse()).ToList();
 		}
 	}
 }

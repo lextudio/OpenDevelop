@@ -20,6 +20,7 @@
 						<RowDefinition Height="Auto"></RowDefinition>
 						<RowDefinition Height="Auto"></RowDefinition>
 						<RowDefinition Height="Auto"></RowDefinition>
+						<RowDefinition Height="Auto"></RowDefinition>
 					</Grid.RowDefinitions>
 					<Grid.ColumnDefinitions>
 						<ColumnDefinition Width="Auto"></ColumnDefinition>
@@ -45,6 +46,13 @@
 						IsChecked="{Binding Optimize.Value}"
 						Content="{core:Localize Dialog.ProjectOptions.BuildOptions.OptimizeCode}"></CheckBox>
 
+					<!-- F# only, in place of the unsafe code of C# -->
+					<optionpanels:StorageLocationPicker x:Name="tailcallsLocation" Grid.Row="3" Visibility="Collapsed" Location="{Binding Tailcalls.Location}"/>
+
+					<CheckBox x:Name="tailcallsCheckBox" Grid.Row="3" Grid.Column="1" VerticalAlignment="Center" Visibility="Collapsed"
+						IsChecked="{Binding Tailcalls.Value}"
+						Content="{core:Localize Dialog.ProjectOptions.BuildOptions.TailCalls}"></CheckBox>
+
 					<optionpanels:StorageLocationPicker Grid.Row="3" DockPanel.Dock="Left"
 						x:Name="allowUnsafeCodeLocation"
 						Location="{Binding AllowUnsafeBlocks.Location}"/>
@@ -65,6 +73,42 @@
 					<CheckBox Grid.Row="5" Grid.Column="1" VerticalAlignment="Center"
 						IsChecked="{Binding NoStdLib.Value}"
 						Content="{core:Localize Dialog.ProjectOptions.BuildOptions.NoCorlib}"></CheckBox>
+
+					<Grid x:Name="fsharpSettings" Grid.Row="6" Grid.ColumnSpan="2" Visibility="Collapsed">
+						<Grid.RowDefinitions>
+							<RowDefinition Height="Auto"></RowDefinition>
+							<RowDefinition Height="Auto"></RowDefinition>
+							<RowDefinition Height="Auto"></RowDefinition>
+							<RowDefinition Height="Auto"></RowDefinition>
+						</Grid.RowDefinitions>
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="Auto"></ColumnDefinition>
+							<ColumnDefinition Width="Auto"></ColumnDefinition>
+							<ColumnDefinition Width="200"></ColumnDefinition>
+							<ColumnDefinition></ColumnDefinition>
+						</Grid.ColumnDefinitions>
+
+						<optionpanels:StorageLocationPicker Location="{Binding LangVersion.Location}"/>
+						<Label Grid.Column="1" Content="{core:Localize Dialog.ProjectOptions.BuildOptions.LanguageVersion}"></Label>
+						<ComboBox Grid.Column="2" Margin="0,2" VerticalAlignment="Center"
+						          ItemsSource="{Binding LangVersionChoice.Items}"
+						          SelectedValue="{Binding LangVersionChoice.Selected}"
+						          DisplayMemberPath="DisplayValue"
+						          SelectedValuePath="Key"></ComboBox>
+
+						<optionpanels:StorageLocationPicker Grid.Row="1" Location="{Binding Nullable.Location}"/>
+						<Label Grid.Row="1" Grid.Column="1" Content="{core:Localize Dialog.ProjectOptions.BuildOptions.Nullable}"></Label>
+						<ComboBox Grid.Row="1" Grid.Column="2" Margin="0,2" VerticalAlignment="Center"
+						          ItemsSource="{Binding NullableChoice.Items}"
+						          SelectedValue="{Binding NullableChoice.Selected}"
+						          DisplayMemberPath="DisplayValue"
+						          SelectedValuePath="Key"></ComboBox>
+
+						<Label Grid.Row="2" Grid.ColumnSpan="4" Content="{core:Localize Dialog.ProjectOptions.BuildOptions.OtherFlags}"></Label>
+						<optionpanels:StorageLocationPicker Grid.Row="3" Location="{Binding OtherFlags.Location}"/>
+						<TextBox Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" Margin="5,2,5,2"
+						         Text="{Binding OtherFlags.Value, UpdateSourceTrigger=PropertyChanged}"></TextBox>
+					</Grid>
 				</Grid>
 			</GroupBox>
 
