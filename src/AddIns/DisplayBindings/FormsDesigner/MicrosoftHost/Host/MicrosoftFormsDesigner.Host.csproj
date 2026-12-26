@@ -41,6 +41,7 @@
     <Compile Include="..\..\Host\InheritedForm.cs" Link="InheritedForm.cs" />
     <Compile Include="..\..\Host\DesignerSourceLayout.cs" Link="DesignerSourceLayout.cs" />
     <Compile Include="..\..\Host\ComponentRename.cs" Link="ComponentRename.cs" />
+    <Compile Include="..\..\Host\ComponentNames.cs" Link="ComponentNames.cs" />
     <Compile Include="..\..\..\..\..\Main\Base\Project\Designer\MemberRename.cs" Link="MemberRename.cs" />
     <Compile Include="..\..\Host\SnapshotDesignerLoader.cs" Link="SnapshotDesignerLoader.cs" />
     <Compile Include="..\..\Host\NativeWindowingProbe.cs" Link="NativeWindowingProbe.cs" />

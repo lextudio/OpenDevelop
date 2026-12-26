@@ -22,10 +22,10 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 	readonly DesignerDocumentSnapshot snapshot;
 	readonly Func<string, Type?> projectTypeResolver;
 	readonly IReadOnlyList<Assembly> projectAssemblies;
-	readonly Dictionary<string, IComponent> components = new(StringComparer.Ordinal);
+	readonly Dictionary<string, IComponent> components;
 	/// <summary>InitializeComponent's local variables (Visual Studio declares each TreeNode as one,
 	/// e.g. <c>TreeNode treeNode1 = new TreeNode("Leaf");</c>), resolved like fields.</summary>
-	readonly Dictionary<string, object> locals = new(StringComparer.Ordinal);
+	readonly Dictionary<string, object> locals;
 	readonly Dictionary<string, ResourceValue> resources = new(StringComparer.Ordinal);
 	readonly Dictionary<IComponent, Dictionary<string, ResourceOrigin>> resourceOrigins = new();
 	/// <summary>The properties that <c>ApplyResources</c> sets, with the .resx file: each language has its own value there.</summary>
@@ -39,6 +39,9 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 		this.snapshot = snapshot;
 		this.projectTypeResolver = projectTypeResolver;
 		this.projectAssemblies = projectAssemblies;
+		var names = IsVisualBasic ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+		components = new(names);
+		locals = new(names);
 	}
 
 	public bool IsVisualBasic => snapshot.Language.Equals("VisualBasic", StringComparison.OrdinalIgnoreCase)

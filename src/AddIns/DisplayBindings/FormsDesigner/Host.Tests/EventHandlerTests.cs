@@ -46,7 +46,7 @@ public sealed class EventHandlerTests
 
 	/// <summary>The texts as the host returns them when nothing changed: without "this." in InitializeComponent.</summary>
 	static (string Code, string Designer) Unchanged(DesignerDocumentSnapshot snapshot)
-		=> (snapshot.Files[0].Text, snapshot.Files[1].Text.Replace("this.", "").Replace("Me.", ""));
+		=> (snapshot.Files[0].Text, snapshot.Files[1].Text);
 
 	static int Count(string text, string part) => text.Split(part).Length - 1;
 

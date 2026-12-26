@@ -54,9 +54,11 @@ sealed partial class DesignerHostService : IDesignerChildService
 
 	public DesignerHostService(string expectedToken) => this.expectedToken = expectedToken;
 
-	bool IsVisualBasic => current?.Language.Equals("VisualBasic", StringComparison.OrdinalIgnoreCase) == true
-		|| current?.DesignerFileName.EndsWith(".vb", StringComparison.OrdinalIgnoreCase) == true
-		|| current?.PrimaryFileName.EndsWith(".vb", StringComparison.OrdinalIgnoreCase) == true;
+	bool IsVisualBasic => current != null && IsVisualBasicDocument(current);
+
+	static bool IsVisualBasicDocument(DesignerDocumentSnapshot snapshot) => snapshot.Language.Equals("VisualBasic", StringComparison.OrdinalIgnoreCase)
+		|| snapshot.DesignerFileName.EndsWith(".vb", StringComparison.OrdinalIgnoreCase)
+		|| snapshot.PrimaryFileName.EndsWith(".vb", StringComparison.OrdinalIgnoreCase);
 
 	bool IsValidIdentifier(string name) => IsVisualBasic
 		? Vb.SyntaxFacts.IsValidIdentifier(name)
@@ -81,11 +83,26 @@ sealed partial class DesignerHostService : IDesignerChildService
 		Trace("session/open validated envelope");
 		Validate(snapshot);
 		Trace("session/open validated snapshot");
+		TakeIn(snapshot);
 		CreateDesignSurface(snapshot);
 		Trace("session/open created design surface");
 		current = snapshot;
 		return CurrentState(snapshot.Version);
 	}
+
+	/// <summary>The designer file as the IDE gave it, and as the host took it in. An edit that changes nothing gives the first one back, so
+	/// that the form does not count as changed.</summary>
+	(string Given, string TakenIn) designerText;
+
+	void TakeIn(DesignerDocumentSnapshot snapshot)
+	{
+		var designer = snapshot.Files.FirstOrDefault(IsDesignerFile);
+		var given = designer?.Text ?? "";
+		if (IsVisualBasicDocument(snapshot)) ComponentNames.UseSpellingOfFields(snapshot);
+		designerText = (given, designer?.Text ?? "");
+	}
+
+	static bool IsDesignerFile(DesignerSourceFileSnapshot file) => file.Kind.Equals("Designer", StringComparison.OrdinalIgnoreCase);
 
 	static void Trace(string message)
 	{
@@ -104,6 +121,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 			return Rejected(snapshot.Version, "No designer session is open.");
 		if (snapshot.Version <= current.Version)
 			return Rejected(snapshot.Version, $"Stale document baseVersion {snapshot.Version}; current baseVersion is {current.Version}.");
+		TakeIn(snapshot);
 		if (!OnlyCodeChanged(snapshot))
 			CreateDesignSurface(snapshot);
 		current = snapshot;
@@ -134,7 +152,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		EnsureOwnSession(sessionId, documentId);
 		if (current is null || current.Version != baseVersion)
 			throw new InvalidOperationException("Cannot flush a stale or unopened document baseVersion.");
-		foreach (var file in current.Files.Where(item => item.Kind.Equals("Designer", StringComparison.OrdinalIgnoreCase))) {
+		foreach (var file in current.Files.Where(item => IsDesignerFile(item) && item.Text != designerText.TakenIn)) {
 			// Only there: a form in one file also has the user's code, where "this.name = name" needs its "this".
 			if (IsVisualBasic) {
 				var vbRoot = Vb.VisualBasicSyntaxTree.ParseText(file.Text).GetRoot();
@@ -148,7 +166,9 @@ sealed partial class DesignerHostService : IDesignerChildService
 		}
 		return new DesignerEditSet { SessionId = sessionId, DocumentId = documentId, BaseVersion = baseVersion,
 			// The values of the project's resources only came along to be read.
-			Files = current.Files.Where(file => file.Kind != SnapshotDesignerLoader.ProjectResourceKind).ToList() };
+			Files = current.Files.Where(file => file.Kind != SnapshotDesignerLoader.ProjectResourceKind)
+				.Select(file => IsDesignerFile(file) && file.Text == designerText.TakenIn
+					? new DesignerSourceFileSnapshot { FileName = file.FileName, Kind = file.Kind, Text = designerText.Given, Base64 = file.Base64 } : file).ToList() };
 	}
 
 	/// <summary>Pushes the parent's selection into the child's REAL ISelectionService and returns a
@@ -2127,9 +2147,9 @@ sealed partial class DesignerHostService : IDesignerChildService
 		if (component == host.RootComponent) throw new InvalidOperationException("The root component cannot be renamed here.");
 		if (host.Container.Components[newName] != null) throw new ArgumentException("A component with that name already exists: " + newName, nameof(newName));
 		var sources = ComponentRename.Rename(current!.Files, CurrentDesignerFile(), IsVisualBasic, elementId, newName);
-		RewriteComponentName(elementId, newName);
 		foreach (var (file, text) in sources)
 			file.Text = text;
+		RewriteComponentName(elementId, newName);
 		// Control.Name and ToolStripItem.Name are both real, separately-serialized design-time
 		// properties (a "foo.Name = "oldName";" statement, distinct from the field/identifier
 		// RewriteComponentName above already renamed) - not just Control's. Missing the
@@ -3263,35 +3283,27 @@ sealed partial class DesignerHostService : IDesignerChildService
 		}
 	}
 
+	/// <summary>The rest of a rename in the designer file, after <see cref="ComponentRename"/> found the uses of the field: the comment above
+	/// the statements of the component, and all of it for a component whose field that did not find.</summary>
 	void RewriteComponentName(string oldName, string newName)
 	{
 		var file = CurrentDesignerFile();
 		if (IsVisualBasic) {
-			var vbRoot = (VbSyntax.CompilationUnitSyntax)Vb.VisualBasicSyntaxTree.ParseText(file.Text).GetRoot();
-			var vbTokens = vbRoot.DescendantTokens().Where(token => token.IsKind(Vb.SyntaxKind.IdentifierToken)
-				&& token.ValueText == oldName && (token.Parent!.AncestorsAndSelf().OfType<VbSyntax.MethodBlockSyntax>()
-					.Any(method => method.BlockStatement is VbSyntax.MethodStatementSyntax ms
-					&& ms.DeclarationKeyword.IsKind(Vb.SyntaxKind.SubKeyword)
-					&& ms.Identifier.ValueText == "InitializeComponent")
-					|| token.Parent.AncestorsAndSelf().OfType<VbSyntax.FieldDeclarationSyntax>().Any())).ToArray();
-			vbRoot = RenameHeading(vbRoot.ReplaceTokens(vbTokens, (token, _) => Vb.SyntaxFactory.Identifier(token.LeadingTrivia, newName, token.TrailingTrivia)),
-				oldName, newName);
-			file.Text = vbRoot.ToDesignerSourceText();
+			var vbRoot = Vb.VisualBasicSyntaxTree.ParseText(file.Text).GetRoot();
+			if (InitializeComponentOfVisualBasic(vbRoot) is { } vbMethod)
+				file.Text = vbRoot.ReplaceNode(vbMethod, RenameHeading(vbMethod.ReplaceNodes(ComponentNames.Uses(vbMethod, oldName),
+					(node, _) => Vb.SyntaxFactory.IdentifierName(newName).WithTriviaFrom(node)), oldName, newName)).ToDesignerSourceText();
 			return;
 		}
-		var root = CSharpSyntaxTree.ParseText(file.Text).GetCompilationUnitRoot();
-		var tokens = root.DescendantTokens().Where(token => token.IsKind(SyntaxKind.IdentifierToken)
-			&& token.ValueText == oldName && (token.Parent!.AncestorsAndSelf().OfType<MethodDeclarationSyntax>()
-				.Any(method => method.Identifier.ValueText == "InitializeComponent")
-				|| token.Parent.AncestorsAndSelf().OfType<FieldDeclarationSyntax>().Any())).ToArray();
-		root = RenameHeading(root.ReplaceTokens(tokens, (token, _) => SyntaxFactory.Identifier(token.LeadingTrivia, newName, token.TrailingTrivia)),
-			oldName, newName);
-		file.Text = root.ToDesignerSourceText();
+		var root = CSharpSyntaxTree.ParseText(file.Text).GetRoot();
+		if (InitializeComponentOf(root) is { } method)
+			file.Text = root.ReplaceNode(method, RenameHeading(method.ReplaceNodes(ComponentNames.Uses(method, oldName),
+				(node, _) => SyntaxFactory.IdentifierName(newName).WithTriviaFrom(node)), oldName, newName)).ToDesignerSourceText();
 	}
 
 	/// <summary>The comment above the statements of a component is its name.</summary>
-	static T RenameHeading<T>(T root, string oldName, string newName) where T : SyntaxNode
-		=> root.ReplaceTrivia(root.DescendantTrivia().Where(trivia => (trivia.IsKind(SyntaxKind.SingleLineCommentTrivia) || trivia.IsKind(Vb.SyntaxKind.CommentTrivia))
+	static T RenameHeading<T>(T method, string oldName, string newName) where T : SyntaxNode
+		=> method.ReplaceTrivia(method.DescendantTrivia().Where(trivia => (trivia.IsKind(SyntaxKind.SingleLineCommentTrivia) || trivia.IsKind(Vb.SyntaxKind.CommentTrivia))
 				&& trivia.ToString().TrimStart('/', '\'').Trim() == oldName),
 			(trivia, _) => trivia.IsKind(SyntaxKind.SingleLineCommentTrivia) ? SyntaxFactory.Comment(trivia.ToString().Replace(oldName, newName)) : Vb.SyntaxFactory.CommentTrivia(trivia.ToString().Replace(oldName, newName)));
 
@@ -3715,24 +3727,9 @@ sealed partial class DesignerHostService : IDesignerChildService
 		var file = CurrentDesignerFile();
 		if (IsVisualBasic) {
 			var vbRoot = (VbSyntax.CompilationUnitSyntax)Vb.VisualBasicSyntaxTree.ParseText(file.Text).GetRoot();
-			// Shrink a shared AddRange array in place first - see the C# branch's own note on why.
-			foreach (var arrayCreation in vbRoot.DescendantNodes().OfType<VbSyntax.ArrayCreationExpressionSyntax>().ToArray()) {
-				if (arrayCreation.Initializer is not { } initializer) continue;
-				var match = initializer.Initializers.FirstOrDefault(expression => VbSimpleTargetName(expression) == elementId);
-				if (match == null || initializer.Initializers.Count <= 1) continue;
-				var shrunk = initializer.WithInitializers(initializer.Initializers.Remove(match));
-				vbRoot = vbRoot.ReplaceNode(initializer, shrunk);
-			}
-			// MethodBlockSyntax (InitializeComponent's own included) IS a StatementSyntax in VB's
-			// model too - see the C# branch's own comment on why that must be excluded here. So are
-			// the enclosing Class/Module and Namespace blocks: the class mentions the component in
-			// its own field, so without excluding them the whole class was removed.
 			// Only InitializeComponent: a form in one file also has the user's code.
-			var vbStatements = (InitializeComponentOfVisualBasic(vbRoot) ?? (SyntaxNode)vbRoot).DescendantNodes().OfType<VbSyntax.StatementSyntax>()
-				.Where(statement => statement is not (VbSyntax.MethodBlockBaseSyntax or VbSyntax.TypeBlockSyntax or VbSyntax.NamespaceBlockSyntax)
-					&& statement.DescendantNodesAndSelf().OfType<VbSyntax.IdentifierNameSyntax>()
-						.Any(identifier => identifier.Identifier.ValueText == elementId)).ToArray();
-			vbRoot = vbRoot.RemoveNodes(vbStatements, SyntaxRemoveOptions.KeepNoTrivia)!;
+			if (InitializeComponentOfVisualBasic(vbRoot) is { } vbMethod)
+				vbRoot = vbRoot.ReplaceNode(vbMethod, ComponentNames.RemoveStatements(vbMethod, elementId));
 			// "Friend WithEvents Button1, Button2 As Button" keeps the other one.
 			while (vbRoot.DescendantNodes().OfType<VbSyntax.ModifiedIdentifierSyntax>().FirstOrDefault(name => name.Identifier.ValueText.Equals(elementId, NameComparison)
 				&& name.Parent?.Parent is VbSyntax.FieldDeclarationSyntax { Parent: VbSyntax.ClassBlockSyntax type } && type.ClassStatement.Identifier.ValueText.Equals(FormClassName, NameComparison)) is { } vbName) {
@@ -3746,31 +3743,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 			return;
 		}
 		var root = CSharpSyntaxTree.ParseText(file.Text).GetCompilationUnitRoot();
-		// A deleted item that is one of SEVERAL elements in a shared "collection.AddRange(new
-		// T[] { a, b, c })" call (see RewriteReorderedToolStripItems' own note on this shape) must
-		// only lose ITS OWN array element - not the whole statement, which would silently drop
-		// every OTHER sibling in that same AddRange from the designer source too. Shrinking the
-		// array here, before the generic statement-removal pass below, means that pass no longer
-		// sees this identifier in the (now-shorter) array and leaves the statement alone.
-		foreach (var arrayCreation in root.DescendantNodes().OfType<ArrayCreationExpressionSyntax>().ToArray()) {
-			if (arrayCreation.Initializer is not { } initializer) continue;
-			var match = initializer.Expressions.FirstOrDefault(expression => SimpleTargetName(expression) == elementId);
-			if (match == null || initializer.Expressions.Count <= 1) continue;
-			var shrunk = initializer.WithExpressions(initializer.Expressions.Remove(match));
-			root = root.ReplaceNode(initializer, shrunk);
-		}
-		// BlockSyntax (a `{ ... }` body, InitializeComponent's own included) IS a StatementSyntax
-		// in Roslyn's model, so without excluding it here it always ends up in this list too -
-		// InitializeComponent's body mentions elementId somewhere by construction - and
-		// RemoveNodes drops an ANCESTOR before its own now-redundant descendants, silently wiping
-		// the WHOLE METHOD BODY (every other component's statements included) instead of just the
-		// deleted component's own few statements.
-		// Only InitializeComponent: a form in one file also has the user's code.
-		var statements = (InitializeComponentOf(root) ?? (SyntaxNode)root).DescendantNodes().OfType<StatementSyntax>()
-			.Where(statement => statement is not BlockSyntax
-				&& statement.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>()
-					.Any(identifier => identifier.Identifier.ValueText == elementId)).ToArray();
-		root = root.RemoveNodes(statements, SyntaxRemoveOptions.KeepNoTrivia)!;
+		if (InitializeComponentOf(root) is { } method)
+			root = root.ReplaceNode(method, ComponentNames.RemoveStatements(method, elementId));
 		// "private Button button1, button2;" keeps the other one.
 		while (root.DescendantNodes().OfType<VariableDeclaratorSyntax>().FirstOrDefault(variable => variable.Identifier.ValueText == elementId
 			&& variable.Parent?.Parent is FieldDeclarationSyntax { Parent: ClassDeclarationSyntax type } && type.Identifier.ValueText == FormClassName) is { } name) {

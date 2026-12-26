@@ -14,7 +14,7 @@ namespace ICSharpCode.FormsDesigner.Host;
 /// </summary>
 static class ComponentRename
 {
-	/// <summary>The new texts by file, without the files that do not change and the designer file.</summary>
+	/// <summary>The new texts by file, without the files that do not change.</summary>
 	/// <exception cref="ArgumentException">The form has another member of the new name, or it is not a name.</exception>
 	public static IReadOnlyDictionary<DesignerSourceFileSnapshot, string> Rename(IReadOnlyList<DesignerSourceFileSnapshot> files,
 		DesignerSourceFileSnapshot designer, bool visualBasic, string oldName, string newName)
@@ -37,6 +37,6 @@ static class ComponentRename
 			_ => null
 		}).Where(name => name != null).Reverse()).TrimEnd('+');
 		var changed = MemberRename.Rename(files.ToDictionary(file => file.FileName, file => file.Text), visualBasic, className, oldName, newName, generated: false);
-		return files.Where(file => file != designer && changed.ContainsKey(file.FileName)).ToDictionary(file => file, file => changed[file.FileName]);
+		return files.Where(file => changed.ContainsKey(file.FileName)).ToDictionary(file => file, file => changed[file.FileName]);
 	}
 }
