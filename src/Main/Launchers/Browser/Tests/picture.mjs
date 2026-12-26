@@ -27,6 +27,12 @@ export class Picture {
 		return found;
 	}
 
+	/** Red, green and blue of a pixel. */
+	color(x, y) {
+		const at = (Math.round(y) * this.width + Math.round(x)) * this.channels;
+		return [...this.bytes.subarray(at, at + 3)];
+	}
+
 	/** Whether one color fills it, but for a few pixels. */
 	isEmpty() {
 		const counts = new Map();

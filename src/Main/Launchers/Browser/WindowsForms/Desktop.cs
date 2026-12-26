@@ -31,7 +31,7 @@ sealed class Desktop : FrameworkElement, ILibreWindowService, ILibreMonitorServi
 	readonly Window host;
 	readonly TextInputElement textInput;
 	readonly ContainerVisual screen = new();
-	readonly DrawingVisual over = new();
+	readonly DrawingVisual over = new() { RenderTransformOrigin = Vector2.Zero };
 	/// <summary>From back to front.</summary>
 	readonly List<DesktopWindow> windows = [];
 	double knownScale;
@@ -53,6 +53,9 @@ sealed class Desktop : FrameworkElement, ILibreWindowService, ILibreMonitorServi
 		host.Deactivated += (_, _) => SetTabActive(false);
 		SizeChanged += (_, _) => FollowTab();
 		knownScale = scale();
+		// Not in the scene itself, which WPF builds anew for each frame.
+		ProGPU.Scene.Visual[] layers = [screen];
+		target.Compositor.GetExternalLayers = () => layers;
 	}
 
 	/// <summary>The program's windows need it. In a program that also has windows of WPF it covers them, so there it goes with the last form.</summary>
@@ -107,9 +110,6 @@ sealed class Desktop : FrameworkElement, ILibreWindowService, ILibreMonitorServi
 
 	public void Render()
 	{
-		// WPF may have built its scene anew.
-		if (screen.Parent != target.SceneRootVisual)
-			target.SceneRootVisual.AddChild(screen);
 		screen.Invalidate();
 		render();
 	}

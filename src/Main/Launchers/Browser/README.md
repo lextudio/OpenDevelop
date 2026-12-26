@@ -238,7 +238,7 @@ OpenAvalon draws its windows, not the version that the project names. `program-t
 
 Windows Forms asks the services of `LibrePlatform` for everything that an operating system does. OpenAvalon has them for desktops only. `WindowsForms` has them for
 the tab: `ProgramLauncher` lets the program's start register the desktop's, which do nothing before the first window, and `FormsPlatform` then takes their place.
-The tab is the screen. A WPF window fills it and gets the input (`Desktop`); each form is a visual of OpenAvalon's renderer above it with a title bar of its own, to
+The tab is the screen. A WPF window fills it and gets the input (`Desktop`); each form is a visual in a layer of OpenAvalon's renderer above it with a title bar of its own, to
 move, resize, maximize and minimize it (`DesktopWindow`). The tab uses the Windows Forms of the page's OpenAvalon version, not the one that the project names. What differs:
 
 - Nothing can be dragged into the program from outside, or out of it. Within it, drag and drop works.

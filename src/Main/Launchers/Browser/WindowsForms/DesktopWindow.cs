@@ -38,7 +38,7 @@ sealed class DesktopWindow : ILibreWindow
 	readonly Desktop desktop;
 	readonly ILibreHandleRegistry handles;
 	readonly WindowPicture picture = new();
-	readonly DrawingVisual frame = new();
+	readonly DrawingVisual frame = new() { RenderTransformOrigin = Vector2.Zero };
 	readonly bool scalesItself;
 	string title;
 	LibreHandle owner;

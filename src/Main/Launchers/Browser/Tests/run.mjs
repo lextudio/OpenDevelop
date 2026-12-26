@@ -912,14 +912,14 @@ using System.Drawing;
 using System.Windows.Forms;
 
 ApplicationConfiguration.Initialize();
-Form form = new Form { Text = "Forms", ClientSize = new Size(500, 300), StartPosition = FormStartPosition.Manual, Location = new Point(50, 50) };
+Form form = new Form { Text = "Forms", ClientSize = new Size(500, 300), StartPosition = FormStartPosition.Manual, Location = new Point(50, 50), BackColor = Color.Blue };
 var menu = new MenuStrip();
 var file = new ToolStripMenuItem("File");
 file.DropDownItems.Add("Say", null, (_, _) => Console.WriteLine("said"));
 menu.Items.Add(file);
 var text = new TextBox { Location = new Point(20, 60), Width = 200 };
 text.TextChanged += (_, _) => Console.WriteLine("text " + text.Text);
-var ask = new Button { Text = "Ask", Location = new Point(20, 110), Size = new Size(100, 40) };
+var ask = new Button { Text = "Ask", Location = new Point(20, 110), Size = new Size(100, 40), BackColor = Color.Lime, FlatStyle = FlatStyle.Flat };
 ask.Click += (_, _) => Console.WriteLine("answer " + MessageBox.Show(form, "Right?", "Question", MessageBoxButtons.OK));
 var close = new Button { Text = "Close", Location = new Point(140, 110), Size = new Size(100, 40) };
 close.Click += (_, _) => form.Close();
@@ -938,6 +938,13 @@ return 7;
 		const tab = await programTab();
 		const [, ...places] = await terminalMatches(/at (\d+,\d+) (\d+,\d+) (\d+,\d+) (\d+,\d+)\./);
 		const [text, ask, close, menu] = places.map(place => place.split(',').map(Number));
+		// The form and its controls are seen where they get their input. A screen may show other shades of a color.
+		const scale = await tab.evaluate('devicePixelRatio');
+		const isColor = (picture, x, y, main) => picture.color(x * scale, y * scale).every((part, i) => i === main ? part > 180 : part < 150);
+		await until('the form and its button are drawn in their places', async () => {
+			const picture = new Picture(Buffer.from((await tab.call('Page.captureScreenshot', { format: 'png' }, 30)).data, 'base64'));
+			return isColor(picture, ask[0] - 42, ask[1] + 12, 1) && isColor(picture, ask[0] - 58, ask[1], 2) && isColor(picture, close[0] + 200, close[1] + 100, 2);
+		}, 10);
 		await tab.click(...text);
 		await tab.type('abc');
 		await terminalShows('text abc');

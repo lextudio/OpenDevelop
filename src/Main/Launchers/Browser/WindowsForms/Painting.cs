@@ -75,7 +75,8 @@ sealed class WindowPicture
 
 	public WindowPicture() => Arrange([]);
 
-	public ContainerVisual Root { get; } = new();
+	/// <summary>Its scale starts at the top left, not in the middle.</summary>
+	public ContainerVisual Root { get; } = new() { RenderTransformOrigin = Vector2.Zero };
 
 	void Arrange(List<DrawingVisual> ordered)
 	{
