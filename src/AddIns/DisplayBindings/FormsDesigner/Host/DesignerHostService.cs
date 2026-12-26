@@ -3910,7 +3910,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 					var fullPath = Path.GetFullPath(path);
 					referencedAssemblies.Add(hostAssemblies.TryGetValue(AssemblyName.GetAssemblyName(fullPath).Name ?? "", out var shared)
 						? shared
-						: projectLoadContext.LoadUnlocked(fullPath));
+						: projectLoadContext.LoadReference(fullPath));
 					loaded++;
 				} catch { }
 			}
@@ -4258,6 +4258,9 @@ sealed partial class DesignerHostService : IDesignerChildService
 		if (current != null && snapshotLoader?.MissingComponents is { Count: > 0 } missing)
 			diagnostics.Add(new DesignerDiagnostic { Severity = "Warning", ResourceKey = "FormsDesigner.MissingComponents", FileName = CurrentDesignerFile().FileName,
 				Message = String.Join(", ", missing.Select(item => $"{item.Name} ({item.Type})")) });
+		if (current != null && snapshotLoader?.FailedComponents is { Count: > 0 } failed)
+			diagnostics.Add(new DesignerDiagnostic { Severity = "Warning", ResourceKey = "FormsDesigner.FailedComponents", FileName = CurrentDesignerFile().FileName,
+				Message = String.Join("; ", failed.Select(item => $"{item.Name} ({item.Type}): {item.Reason}")) });
 		// The message is the code found there; the IDE makes the sentence, in its language.
 		if (current != null && FindHandEdit() is { } edit)
 			diagnostics.Add(new DesignerDiagnostic { Severity = "Warning", ResourceKey = "FormsDesigner.EditedByHand", Message = edit.Code, Line = edit.Line, FileName = CurrentDesignerFile().FileName });
@@ -5522,6 +5525,12 @@ sealed class ProjectAssemblyLoadContext : AssemblyLoadContext
 		return assemblyName.Name != null && additionalAssemblies.TryGetValue(assemblyName.Name, out var additional)
 			? LoadUnlocked(additional) : null;
 	}
+
+	/// <summary>
+	/// Loads an assembly of the project's output, or the one that the .deps.json has in its place for this system. Beside the project lies the
+	/// one for all systems, which in a package such as System.IO.Ports throws from each member; the real ones are below runtimes/.
+	/// </summary>
+	public Assembly LoadReference(string path) => LoadUnlocked(resolver.ResolveAssemblyToPath(AssemblyName.GetAssemblyName(path)) ?? path);
 
 	/// <summary>
 	/// Loads the bytes of the file. LoadFromAssemblyPath keeps it open on Windows until the context is unloaded, and no build can

@@ -11,4 +11,8 @@
     <!-- The tests read this output as a project whose packages were copied beside it; a library copies none by default. -->
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- A package with an implementation for each system and one that throws, for DependencyLoadTests. -->
+    <PackageReference Include="System.IO.Ports" VersionOverride="10.0.5" />
+  </ItemGroup>
 </Project>

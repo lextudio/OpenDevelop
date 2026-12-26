@@ -102,6 +102,20 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 		if (TypeDescriptor.GetProperties(components["this"])[target] == null) MissingComponents.Add((target, type.Replace("global::", "", StringComparison.Ordinal)));
 	}
 
+	/// <summary>The components whose constructor failed, with the reason. The form opens without them, as without the missing ones.</summary>
+	public List<(string Name, string Type, string Reason)> FailedComponents { get; } = [];
+
+	void CreateComponent(Type type, string name)
+	{
+		try {
+			components[name] = LoaderHost.CreateComponent(type, name);
+		} catch (Exception exception) {
+			// One whose designer failed is there already.
+			if (LoaderHost.Container.Components[name] is { } unfinished) LoaderHost.DestroyComponent(unfinished);
+			FailedComponents.Add((name, type.FullName ?? type.Name, exception.GetBaseException().Message));
+		}
+	}
+
 	IComponent CreateRoot(string className)
 	{
 		var form = InheritedForm.CreateRoot(LoaderHost, snapshot, IsVisualBasic, className, projectAssemblies, out var problem);
@@ -144,7 +158,7 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 			if (!target.Contains('.') && Creation(assignment.Right) is { } creation) {
 				var type = ResolveType(creation.Type.ToString());
 				if (type != null && typeof(IComponent).IsAssignableFrom(type)) {
-					components[target] = LoaderHost.CreateComponent(type, target);
+					CreateComponent(type, target);
 					return;
 				}
 				if (type == null) NoteMissing(target, creation.Type.ToString());
@@ -229,7 +243,7 @@ sealed partial class SnapshotDesignerLoader : BasicDesignerLoader
 			if (!target.Contains('.') && CreationVisualBasic(assignment.Right) is { } creation) {
 				var type = ResolveType(creation.Type.ToString());
 				if (type != null && typeof(IComponent).IsAssignableFrom(type)) {
-					components[target] = LoaderHost.CreateComponent(type, target);
+					CreateComponent(type, target);
 					return;
 				}
 				if (type == null) NoteMissing(target, creation.Type.ToString());
