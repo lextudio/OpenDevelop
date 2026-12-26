@@ -11480,6 +11480,15 @@ Peruuta toiminto painamalla Esc.</value>
   <data name="Designer.Brush.RelativeTransform" xml:space="preserve">
     <value>Suhteellinen muunnos</value>
   </data>
+  <data name="Designer.Brush.Title" xml:space="preserve">
+    <value>Sivellin</value>
+  </data>
+  <data name="Designer.Properties.Size" xml:space="preserve">
+    <value>Koko</value>
+  </data>
+  <data name="Designer.Properties.Style" xml:space="preserve">
+    <value>Tyyli</value>
+  </data>
   <data name="Designer.Category.Accessibility" xml:space="preserve">
     <value>Helppokäyttöisyys</value>
   </data>

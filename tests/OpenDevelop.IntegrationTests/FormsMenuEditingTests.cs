@@ -634,6 +634,23 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 		await ColorAsync("ForeColor", "color:#FF010203", area => area.GetProperty("open").GetString() == "ForeColor" && area.GetProperty("color").GetString() == "#FF010203");
 		await app.InvokeAsync("od.property-pad.brush-area", "ForeColor");
 
+		// The font editor of the category: one value on three lines.
+		async Task TextAsync(string styles, string part = "", string value = "")
+		{
+			JsonElement text = default;
+			if (part.Length > 0)
+				Assert.True((text = await app.InvokeAsync("od.property-pad.text-category", part, value)).GetProperty("success").GetBoolean(), text.ToString());
+			Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+				text = await app.InvokeAsync("od.property-pad.text-category");
+				return text.GetProperty("success").GetBoolean() && text.GetProperty("family").GetString() == "Courier New" && text.GetProperty("size").GetString() == "14.5px"
+					&& text.GetProperty("on").GetString() == styles;
+			}, TimeSpan.FromSeconds(20)), styles + ": " + text);
+			Assert.InRange(text.GetProperty("height").GetDouble(), 71, 75);
+		}
+		await TextAsync("BU");
+		await TextAsync("BIU", "I", "True");
+		await TextAsync("BU", "I", "False");
+
 		var boxes = await RowAsync("edit-boxes", "Padding");
 		Assert.Equal(new[] { "1", "2", "3", "4" }, boxes.GetProperty("before").EnumerateArray().Select(box => box.GetString()));
 		// A padding has no fractions: nothing is sent and the row shows the old value again.

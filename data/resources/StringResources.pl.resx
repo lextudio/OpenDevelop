@@ -11480,6 +11480,15 @@ Naciśnij Esc, aby anulować tę operację.</value>
   <data name="Designer.Brush.RelativeTransform" xml:space="preserve">
     <value>Przekształcenie względne</value>
   </data>
+  <data name="Designer.Brush.Title" xml:space="preserve">
+    <value>Pędzel</value>
+  </data>
+  <data name="Designer.Properties.Size" xml:space="preserve">
+    <value>Rozmiar</value>
+  </data>
+  <data name="Designer.Properties.Style" xml:space="preserve">
+    <value>Styl</value>
+  </data>
   <data name="Designer.Category.Accessibility" xml:space="preserve">
     <value>Ułatwienia dostępu</value>
   </data>

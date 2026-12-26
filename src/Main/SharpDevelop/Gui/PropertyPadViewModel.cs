@@ -82,6 +82,7 @@ internal sealed class PropertyPadViewModel : ToolPaneModel, IPropertyPadHost, ID
         // Zeroing the instance property (not overriding the Style/Template) leaves the rest of
         // the default look intact.
         propertyGrid.BorderThickness = new Thickness(0);
+        PropertyPadLook.Prepare(propertyGrid);
         UpdateFilterWatermark();
         LocalizeCategories();
         SD.ResourceService.LanguageChanged += (_, _) => {

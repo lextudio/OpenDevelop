@@ -1,0 +1,116 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Data;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Shapes;
+
+using Xceed.Wpf.Toolkit.PropertyGrid;
+using Xceed.Wpf.Toolkit.PropertyGrid.Converters;
+
+namespace ICSharpCode.SharpDevelop.Gui;
+
+/// <summary>
+/// The one look of the Properties pad, for the rows of every designer and for the editors of whole categories: a row is 24 pixels
+/// high, its boxes 20, and the names, the values and the marks of set values stand in the same three columns.
+/// </summary>
+static class PropertyPadLook
+{
+	public const double RowHeight = 24, CellHeight = 20;
+
+	public static void Prepare(PropertyGrid grid)
+	{
+		grid.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/OpenDevelop;component/Gui/PropertyPadStyles.xaml", UriKind.Relative) });
+		grid.NameColumnWidth = 120;
+		grid.PropertyNameLeftPadding = 16;
+		grid.PreparePropertyItem += (_, e) => {
+			if (e.PropertyItem is not PropertyItem item) return;
+			FitCells(item.Editor);
+			// Some rows get their editor later.
+			item.Loaded += (_, _) => FitCells(item.Editor);
+		};
+	}
+
+	/// <summary>The headers of the categories, for the items control of a grid whose template is applied.</summary>
+	public static void PrepareCategories(PropertyGrid grid, ItemsControl rows)
+	{
+		rows.GroupStyle.Clear();
+		rows.GroupStyle.Add(new GroupStyle { ContainerStyleSelector = (StyleSelector)grid.FindResource("CategoryStyles") });
+	}
+
+	/// <summary>Gives the boxes and buttons of an editor, whichever designer made it, one height, a border that always shows and the colors of the theme.</summary>
+	public static void FitCells(DependencyObject? editor)
+	{
+		// The theme styles these controls. A class derived from one, as the toolkit's editors are, does not find that style by itself.
+		if (editor is ComboBox or Button or CheckBox)
+			((Control)editor).SetResourceReference(FrameworkElement.StyleProperty, editor is ComboBox ? typeof(ComboBox) : editor is Button ? typeof(Button) : typeof(CheckBox));
+		if (editor is CheckBox check) {
+			check.Margin = new Thickness(4, 0, 0, 0);
+			check.VerticalContentAlignment = VerticalAlignment.Center;
+			return;
+		}
+		if (editor is TextBoxBase or ComboBox or ButtonBase and not RadioButton or Xceed.Wpf.Toolkit.Primitives.InputBase) {
+			var cell = (Control)editor;
+			if (cell is not TextBox { AcceptsReturn: true }) {
+				cell.MinHeight = 0;
+				cell.Height = CellHeight;
+			}
+			cell.VerticalContentAlignment = VerticalAlignment.Center;
+			// Set here because the grid's own styles hide the border until the pointer is over the cell.
+			cell.BorderThickness = new Thickness(1);
+			cell.SetResourceReference(Control.BorderBrushProperty, "Border");
+			cell.SetResourceReference(Control.BackgroundProperty, "ControlBackground");
+			cell.SetResourceReference(Control.ForegroundProperty, "Foreground");
+			if (cell is TextBoxBase or ButtonBase) cell.Padding = new Thickness(2, 0, 2, 0);
+			return;
+		}
+		if (editor is Panel or Decorator)
+			foreach (var child in LogicalTreeHelper.GetChildren(editor).OfType<DependencyObject>()) FitCells(child);
+	}
+}
+
+/// <summary>A line of a <see cref="CategoryEditor"/>, in the columns of the grid's own rows: a name, the boxes, and the mark of a set value.</summary>
+sealed class PropertyLine : Grid
+{
+	public PropertyLine(string name, FrameworkElement content, IReadOnlyList<PropertyItem> items)
+	{
+		MinHeight = PropertyPadLook.RowHeight;
+		var names = new ColumnDefinition();
+		names.SetBinding(ColumnDefinition.WidthProperty, new Binding(nameof(PropertyGrid.NameColumnWidth)) { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(PropertyGrid), 1) });
+		ColumnDefinitions.Add(names);
+		ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+		ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(16) });
+
+		// The pad finds the menu of a property by the data context.
+		var label = new TextBlock { Text = name, ToolTip = string.Join(", ", items.Select(item => item.DisplayName)), Margin = new Thickness(16, 0, 2, 0), TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, DataContext = items.FirstOrDefault() };
+		label.SetResourceReference(TextBlock.ForegroundProperty, "Foreground");
+		Children.Add(label);
+		PropertyPadLook.FitCells(content);
+		content.VerticalAlignment = VerticalAlignment.Center;
+		SetColumn(content, 1);
+		Children.Add(content);
+
+		if (items.Count == 0) return;
+		var set = items.Where(item => !item.IsDefaultValue).ToArray();
+		var mark = new Border {
+			Background = Brushes.Transparent, Cursor = Cursors.Hand,
+			Child = new Rectangle {
+				Width = 8, Height = 8, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, StrokeThickness = 1,
+				Stroke = new SolidColorBrush(Color.FromRgb(0x8A, 0x8A, 0x8A)),
+				Fill = (Brush)new DefaultValueToBrushConverter().Convert(set.Length == 0, typeof(Brush), null, System.Globalization.CultureInfo.InvariantCulture)
+			}
+		};
+		mark.MouseLeftButtonUp += (_, e) => {
+			e.Handled = true;
+			foreach (var item in set)
+				if (item.PropertyDescriptor.CanResetValue(item.Instance)) item.PropertyDescriptor.ResetValue(item.Instance);
+		};
+		SetColumn(mark, 2);
+		Children.Add(mark);
+	}
+}

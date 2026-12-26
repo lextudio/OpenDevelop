@@ -18,7 +18,7 @@ namespace ICSharpCode.SharpDevelop.Gui;
 
 /// <summary>
 /// The layout of the selected elements in a few lines, as in the Layout category of Visual Studio's XAML designers: width and
-/// height, the alignments as buttons, margin and padding with a box per side. It serves every designer that marks its properties
+/// height side by side, the alignments as buttons, margin and padding with a box per side. It serves every designer that marks its properties
 /// with <see cref="LayoutPartAttribute"/>.
 /// </summary>
 public sealed class LayoutCategoryEditor : CategoryEditor
@@ -44,33 +44,26 @@ public sealed class LayoutCategoryEditor : CategoryEditor
 
 	LayoutCategoryEditor(Dictionary<LayoutPart, (PropertyItem Item, LayoutPartAttribute Mark)> parts) : base(parts.Values.Select(part => part.Item).ToArray())
 	{
-		foreach (var width in new[] { GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto })
-			ColumnDefinitions.Add(new ColumnDefinition { Width = width });
-
-		if (AddLine(LayoutPart.Width, LayoutPart.Height)) {
-			AddLength(LayoutPart.Width, 0);
-			AddLength(LayoutPart.Height, 2);
+		var sizes = new[] { LayoutPart.Width, LayoutPart.Height }.Where(parts.ContainsKey).ToArray();
+		var alignmentParts = new[] { LayoutPart.HorizontalAlignment, LayoutPart.VerticalAlignment }.Where(parts.ContainsKey).ToArray();
+		var numberParts = new[] { LayoutPart.Location, LayoutPart.Size, LayoutPart.Margin, LayoutPart.Padding }.Where(parts.ContainsKey).ToArray();
+		if (sizes.Length > 0) {
+			var line = new UniformGrid { Rows = 1 };
+			foreach (var part in sizes) line.Children.Add(WithLetter(part == LayoutPart.Width ? "W" : "H", LengthBox(part)));
+			AddLine(DesignerText.Get("Designer.Properties.Size", "Size"), line, sizes.Select(part => parts[part].Item).ToArray(), withRowsButton: true);
 		}
-		if (AddLine(LayoutPart.HorizontalAlignment, LayoutPart.VerticalAlignment)) {
-			var line = new StackPanel { Orientation = Orientation.Horizontal };
-			AddAlignment(LayoutPart.HorizontalAlignment, horizontal);
-			AddAlignment(LayoutPart.VerticalAlignment, vertical);
-			Place(line, 0, 4);
-
-			void AddAlignment(LayoutPart part, (string Icon, string Name)[] looks)
-			{
-				if (!parts.TryGetValue(part, out var found)) return;
-				var buttons = looks.Select((look, index) => AlignmentButton(found.Item, found.Mark.Choices[index], look)).ToArray();
-				if (line.Children.Count > 0) buttons[0].Margin = new Thickness(10, 0, 0, 0);
-				foreach (var button in buttons) line.Children.Add(button);
-				alignments.Add(part, buttons);
-			}
+		foreach (var part in alignmentParts) {
+			var (item, mark) = parts[part];
+			var looks = part == LayoutPart.HorizontalAlignment ? horizontal : vertical;
+			var buttons = looks.Select((look, index) => AlignmentButton(item, mark.Choices[index], look)).ToArray();
+			alignments.Add(part, buttons);
+			var line = new UniformGrid { Rows = 1 };
+			foreach (var button in buttons) line.Children.Add(button);
+			AddLine(item.DisplayName, line, new[] { item });
 		}
-		foreach (var part in new[] { LayoutPart.Location, LayoutPart.Size, LayoutPart.Margin, LayoutPart.Padding })
-			if (AddLine(part)) AddNumbers(part);
+		foreach (var part in numberParts)
+			AddLine(parts[part].Item.DisplayName, Numbers(part), new[] { parts[part].Item }, withRowsButton: sizes.Length == 0 && part == numberParts[0]);
 
-		RowsButton.Margin = new Thickness(4, 0, 0, 0);
-		Place(RowsButton, 4, 1);
 		Loaded += (_, _) => Resume();
 		Unloaded += (_, _) => {
 			if (focused is { } box) {
@@ -80,34 +73,16 @@ public sealed class LayoutCategoryEditor : CategoryEditor
 			focused = null;
 		};
 
-		bool AddLine(params LayoutPart[] any)
+		static FrameworkElement WithLetter(string letter, FrameworkElement box)
 		{
-			if (!any.Any(parts.ContainsKey)) return false;
-			RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-			return true;
+			var text = new TextBlock { Text = letter, Width = 12, Opacity = 0.7, VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center };
+			DockPanel.SetDock(text, Dock.Left);
+			return new DockPanel { Children = { text, box } };
 		}
 
-		void Place(FrameworkElement element, int column, int span)
+		FrameworkElement LengthBox(LayoutPart part)
 		{
-			SetRow(element, RowDefinitions.Count - 1);
-			SetColumn(element, column);
-			SetColumnSpan(element, span);
-			if (RowDefinitions.Count > 1) element.Margin = new Thickness(element.Margin.Left, 3, element.Margin.Right, 0);
-			Children.Add(element);
-		}
-
-		void AddLabel(PropertyItem item, int column)
-		{
-			var label = new TextBlock { Text = item.DisplayName, Margin = new Thickness(column == 0 ? 0 : 6, 0, 4, 0) };
-			Prepare(label, item, item.DisplayName);
-			Place(label, column, 1);
-		}
-
-		void AddLength(LayoutPart part, int column)
-		{
-			if (!parts.TryGetValue(part, out var found)) return;
-			var item = found.Item;
-			AddLabel(item, column);
+			var item = parts[part].Item;
 			var box = NewBox(part, 0, item, item.DisplayName);
 			boxes.Add(part, new[] { box });
 			var auto = new TextBlock { Text = "Auto", Opacity = 0.5, IsHitTestVisible = false, Margin = new Thickness(5, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
@@ -124,22 +99,19 @@ public sealed class LayoutCategoryEditor : CategoryEditor
 				}
 				Revert();
 			}, Revert);
-			var cell = new Grid();
-			cell.Children.Add(box);
-			cell.Children.Add(auto);
-			Place(cell, column + 1, 1);
+			return new Grid { Children = { box, auto } };
 		}
 
-		void AddNumbers(LayoutPart part)
+		FrameworkElement Numbers(LayoutPart part)
 		{
 			var (item, mark) = parts[part];
-			AddLabel(item, 0);
-			var numbers = LayoutNumbers.Names(part).Select((name, index) => NewBox(part, index, item, item.DisplayName + ": " + DesignerText.Menu(name))).ToArray();
+			var names = LayoutNumbers.Names(part);
+			var numbers = names.Select((name, index) => NewBox(part, index, item, item.DisplayName + ": " + DesignerText.Menu(name))).ToArray();
 			boxes.Add(part, numbers);
 			var line = new UniformGrid { Rows = 1 };
-			foreach (var box in numbers) {
-				box.TextAlignment = TextAlignment.Center;
-				line.Children.Add(box);
+			for (var i = 0; i < numbers.Length; i++) {
+				numbers[i].TextAlignment = TextAlignment.Center;
+				line.Children.Add(numbers.Length == 2 ? WithLetter(names[i][..1], numbers[i]) : numbers[i]);
 			}
 			void Revert()
 			{
@@ -156,9 +128,11 @@ public sealed class LayoutCategoryEditor : CategoryEditor
 				}
 				Revert();
 			}, Revert);
-			Place(line, 1, 3);
+			return line;
 		}
 	}
+
+	public override bool ComesFirst => true;
 
 	/// <summary>The boxes of a part: one for a width or height, else one per number of the value.</summary>
 	public IReadOnlyList<TextBox> Boxes(LayoutPart part) => boxes.TryGetValue(part, out var found) ? found : Array.Empty<TextBox>();
@@ -167,7 +141,7 @@ public sealed class LayoutCategoryEditor : CategoryEditor
 
 	TextBox NewBox(LayoutPart part, int index, PropertyItem item, string toolTip)
 	{
-		var box = new TextBox { MinWidth = 24 };
+		var box = new TextBox();
 		Prepare(box, item, toolTip);
 		box.IsReadOnly = item.IsReadOnly;
 		box.GotKeyboardFocus += (_, _) => {
@@ -215,7 +189,7 @@ public sealed class LayoutCategoryEditor : CategoryEditor
 		bool IsOn() => string.Equals(Convert.ToString(item.Value, CultureInfo.InvariantCulture), value, StringComparison.OrdinalIgnoreCase);
 		var button = new ToggleButton {
 			Content = new Image { Source = PresentationResourceService.GetImageSource("Icons.16x16." + look.Icon), Width = 16, Height = 16 },
-			Padding = new Thickness(2), IsChecked = IsOn()
+			IsChecked = IsOn()
 		};
 		Prepare(button, item, item.DisplayName + ": " + DesignerText.Menu(look.Name));
 		button.IsEnabled = !item.IsReadOnly;

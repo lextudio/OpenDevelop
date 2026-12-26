@@ -18,8 +18,8 @@ using Xceed.Wpf.Toolkit.PropertyGrid.Editors;
 namespace ICSharpCode.SharpDevelop.Gui;
 
 /// <summary>
-/// The font of the selected elements on two lines, as in the Text category of Visual Studio's XAML designers: the family and the
-/// size, then the styles. It serves every designer that marks its properties with <see cref="TextPartAttribute"/>, whether a
+/// The font of the selected elements, as in the Text category of Visual Studio's XAML designers: a line each for the family, the size
+/// and the styles. It serves every designer that marks its properties with <see cref="TextPartAttribute"/>, whether a
 /// font is one value or several.
 /// </summary>
 public sealed class TextCategoryEditor : CategoryEditor
@@ -47,10 +47,12 @@ public sealed class TextCategoryEditor : CategoryEditor
 	{
 		if (parts.TryGetValue(TextPart.Font, out var font)) {
 			var item = font.Item;
-			var editor = new FontValueEditor(item.PropertyName, null, () => item.Value as string, text => item.Value = text);
-			Prepare(editor, item);
-			editor.ToolTip = null;
+			var editor = new FontValueEditor(() => item.Value as string, text => item.Value = text);
+			editor.DataContext = item;
+			editor.IsEnabled = !item.IsReadOnly;
 			(FamilyEditor, SizeBox, StyleButtons) = (editor.Family, editor.Size, editor.Styles);
+			// The font is one value, so its lines stand in the panel that commits them.
+			AddLines(editor.Lines, item.DisplayName, new[] { item }, Array.Empty<PropertyItem>(), Array.Empty<PropertyItem>());
 			Children.Add(editor);
 		} else {
 			var (family, size) = (parts[TextPart.Family].Item, parts[TextPart.Size].Item);
@@ -68,11 +70,17 @@ public sealed class TextCategoryEditor : CategoryEditor
 				e.Handled = true;
 			};
 			StyleButtons = styles.Where(style => parts.ContainsKey(style.Part)).Select(style => StyleButton(style.Letter, parts[style.Part], style.Write)).ToArray();
-			var buttons = new StackPanel { Orientation = Orientation.Horizontal };
-			foreach (var button in StyleButtons) buttons.Children.Add(button);
-			Children.Add(new WideTextLayout(FamilyEditor, SizeBox, buttons));
+			AddLines(this, family.DisplayName, new[] { family }, new[] { size }, styles.Where(style => parts.ContainsKey(style.Part)).Select(style => parts[style.Part].Item).ToArray());
 		}
-		Children.Add(RowsButton);
+	}
+
+	void AddLines(Panel panel, string family, IReadOnlyList<PropertyItem> font, IReadOnlyList<PropertyItem> size, IReadOnlyList<PropertyItem> style)
+	{
+		var buttons = new StackPanel { Orientation = Orientation.Horizontal };
+		foreach (var button in StyleButtons) buttons.Children.Add(button);
+		AddLine(panel, family, FamilyEditor, font);
+		AddLine(panel, DesignerText.Get("Designer.Properties.Size", "Size"), SizeBox, size);
+		AddLine(panel, DesignerText.Get("Designer.Properties.Style", "Style"), buttons, style, withRowsButton: true);
 	}
 
 	public FrameworkElement FamilyEditor { get; }

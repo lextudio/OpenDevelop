@@ -11474,6 +11474,15 @@ Trykk Esc for å avbryte denne operasjonen.</value>
   <data name="Designer.Brush.RelativeTransform" xml:space="preserve">
     <value>Relativ transformasjon</value>
   </data>
+  <data name="Designer.Brush.Title" xml:space="preserve">
+    <value>Pensel</value>
+  </data>
+  <data name="Designer.Properties.Size" xml:space="preserve">
+    <value>Størrelse</value>
+  </data>
+  <data name="Designer.Properties.Style" xml:space="preserve">
+    <value>Stil</value>
+  </data>
   <data name="Designer.Category.Accessibility" xml:space="preserve">
     <value>Tilgjengelighet</value>
   </data>

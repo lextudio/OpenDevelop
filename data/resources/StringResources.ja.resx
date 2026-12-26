@@ -11485,6 +11485,15 @@ Esc キーでこの操作をキャンセルします。</value>
   <data name="Designer.Brush.RelativeTransform" xml:space="preserve">
     <value>相対変換</value>
   </data>
+  <data name="Designer.Brush.Title" xml:space="preserve">
+    <value>ブラシ</value>
+  </data>
+  <data name="Designer.Properties.Size" xml:space="preserve">
+    <value>サイズ</value>
+  </data>
+  <data name="Designer.Properties.Style" xml:space="preserve">
+    <value>スタイル</value>
+  </data>
   <data name="Designer.Category.Accessibility" xml:space="preserve">
     <value>アクセシビリティ</value>
   </data>

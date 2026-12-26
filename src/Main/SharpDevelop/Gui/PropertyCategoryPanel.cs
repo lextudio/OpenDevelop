@@ -17,8 +17,8 @@ namespace ICSharpCode.SharpDevelop.Gui;
 /// <summary>
 /// The panel in which the Properties pad stacks the rows of one category. A category can have an editor of its own for several
 /// properties at once (<see cref="CategoryEditor"/>), or more than one, as the Text category of Visual Studio's XAML designers has;
-/// this panel shows each in place of the first row it stands for and hides those rows. A brush row that is open has its
-/// editor below the brushes (<see cref="BrushArea"/>). The grid's own templates stay as they are, since the
+/// this panel shows each above the rows or in place of the first row it stands for, and hides those rows. A brush row that is open has its
+/// editor below it (<see cref="BrushArea"/>). The grid's own templates stay as they are, since the
 /// rows of a category take their panel from <see cref="ItemsControl.ItemsPanel"/>, and the designers say what belongs into the editor. While the user searches, only the rows show.
 /// </summary>
 sealed class PropertyCategoryPanel : Panel
@@ -28,6 +28,7 @@ sealed class PropertyCategoryPanel : Panel
 	{
 		if (grid.Template?.FindName("PART_PropertyItemsControl", grid) is not ItemsControl rows || rows.ItemsPanel?.VisualTree?.Type == typeof(PropertyCategoryPanel))
 			return;
+		PropertyPadLook.PrepareCategories(grid, rows);
 		var original = rows.ItemsPanel;
 		var categories = new ItemsPanelTemplate(new FrameworkElementFactory(typeof(PropertyCategoryPanel)));
 		// Without categories the same template would make the one panel of all rows.
@@ -141,9 +142,11 @@ sealed class PropertyCategoryPanel : Panel
 
 	IEnumerable<UIElement> Stacked()
 	{
+		foreach (var editor in editors)
+			if (editor.ComesFirst) yield return editor;
 		foreach (UIElement child in InternalChildren) {
 			foreach (var editor in editors)
-				if (child == editor.Items[0]) yield return editor;
+				if (!editor.ComesFirst && child == editor.Items[0]) yield return editor;
 			yield return child;
 			if (child == brush?.After) yield return brush.Value.Area;
 		}

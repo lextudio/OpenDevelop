@@ -479,9 +479,25 @@ document keeps its ordinary property-container behavior. The pad no longer carri
 content" fallback across view switches: focus is a weak signal, so the container is re-resolved
 from the document instead of being remembered.
 
+### The look of the Properties pad
+
+Every row is 24 pixels high and has three columns: the name (`NameColumnWidth`), the value (20 pixels high, with a border) and the mark of a
+value of its own. The editors of whole categories stand in the same columns, so they look like rows.
+
+- `SharpDevelop/Gui/PropertyPadStyles.xaml` has the templates of a row and of a category's header. They follow the toolkit's own, whose code
+  needs the `PART_` names. The style of a row has the key of its type, so it also reaches the rows inside a row; the headers come
+  through `ItemsControl.GroupStyle`. The toolkit package needs no change.
+- `PropertyPadLook.FitCells` sets height and border of the boxes and buttons in an editor when a row gets it. So the editors of every add-in fit,
+  also of those that were built before. Text boxes that take several lines keep their height.
+- `FitCells` also gives them the theme's style by its key: a class that is derived from `ComboBox` or `Button` does not find it by itself. Toggle
+  buttons and text boxes, for which the theme has no style, have theirs in `PropertyPadStyles.xaml`.
+- `PropertyLine` is the row of a category editor: a name, the boxes, and the mark, which a click clears for all the properties of the line.
+- A `Thickness` or `CornerRadius` row has its four numbers in four boxes (`BoxValueEditor`). A box also takes the text of the whole value,
+  `8,4`. A value that is no four numbers, such as a binding, shows as text.
+
 ### Editors for several properties at once (category editors)
 
-A category of the Properties pad can have one editor over the pad's whole width, in place of the rows it stands for, as the Text
+A category of the Properties pad can have one editor for several properties, in place of the rows it stands for, as the Text
 category of Visual Studio's XAML designers has. The pad knows no framework and no property name. A designer marks its property
 descriptors, and what it leaves unmarked keeps its row:
 
@@ -493,7 +509,7 @@ descriptors, and what it leaves unmarked keeps its row:
 
 Such an editor is a `CategoryEditor` (`SharpDevelop/Gui`): the rows it stands for, and the "…" button that shows them too. It is made
 from the rows of a category by a method in the list `PropertyCategoryPanel.kinds`, which answers null when the marks are not there, and
-a category can have several. The grid builds its rows anew after an edit, so an editor keeps nothing but static state over one.
+a category can have several. The layout stands above the other rows (`ComesFirst`), the font where its first row was. The grid builds its rows anew after an edit, so an editor keeps nothing but static state over one.
 
 The layout works in the same way: `LayoutPartAttribute` (`Designer.Presentation/LayoutPart.cs`) marks a width, a height, an alignment
 with its four values, a margin or a padding, or a location or size of two numbers (Windows Forms, whose numbers are whole), and two marked properties in one category get `LayoutCategoryEditor`. The marks carry the
@@ -507,8 +523,8 @@ test has to scroll to one (`od.property-pad.text-category` does).
 
 ### The brush area
 
-A brush row (`BrushRowEditor`) shows the brush as a bar. A click on it opens `BrushArea` below the brush rows, over the pad's whole
-width, and another click closes it. The area holds a `BrushEditorPanel`, which `BrushEditorDialog` shows too: a search and the order of
+A brush row (`BrushRowEditor`) shows the brush as a bar. A click on it opens `BrushArea` directly below the row, with the
+property's name as its title, and another click or the cross closes it. The area holds a `BrushEditorPanel`, which `BrushEditorDialog` shows too: a search and the order of
 the alphabet have no area, so there the click opens the dialog.
 
 - `BrushTarget` finds the brush in the pad's selected object, through `IBrushEditorHost` and `IBrushProperty`. For several elements it

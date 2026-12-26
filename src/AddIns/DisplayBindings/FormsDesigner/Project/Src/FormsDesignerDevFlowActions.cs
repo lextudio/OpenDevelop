@@ -683,10 +683,9 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 			return false;
 		}
 
-		[DevFlowAction("od.forms-designer.properties-pad.edit-boxes", Description = "Unfold a Padding row's boxes and type <values> (four, '|'-separated: left|top|right|bottom), then commit them as leaving the row does; without values only reports the boxes")]
+		[DevFlowAction("od.forms-designer.properties-pad.edit-boxes", Description = "In the boxes of a Padding row type <values> (four, '|'-separated: left|top|right|bottom), then commit them as leaving the row does; without values only reports the boxes")]
 		public static System.Threading.Tasks.Task<string> EditBoxesThroughPropertiesPad(string propertyName, string values = "")
 			=> WithRowEditorAsync<BoxValueEditor>(propertyName, async (editor, viewContent) => {
-				var wasUnfolded = Unfold(editor.Toggle);
 				var before = editor.Boxes.Select(box => box.Text).ToArray();
 				var typed = values.Split('|');
 				string error = null;
@@ -697,7 +696,7 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 					editor.Commit();
 					error = await EditErrorAsync(viewContent, sequence);
 				}
-				return JsonSerializer.Serialize(new { success = error == null, error, wasUnfolded, before, after = editor.Boxes.Select(box => box.Text).ToArray() });
+				return JsonSerializer.Serialize(new { success = error == null, error, before, after = editor.Boxes.Select(box => box.Text).ToArray() });
 			});
 
 		/// <summary>Null when an edit was sent since <paramref name="sequence"/> and the host took it.</summary>

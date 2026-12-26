@@ -11488,6 +11488,15 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="Designer.Brush.RelativeTransform" xml:space="preserve">
     <value>Trasformazione relativa</value>
   </data>
+  <data name="Designer.Brush.Title" xml:space="preserve">
+    <value>Pennello</value>
+  </data>
+  <data name="Designer.Properties.Size" xml:space="preserve">
+    <value>Dimensioni</value>
+  </data>
+  <data name="Designer.Properties.Style" xml:space="preserve">
+    <value>Stile</value>
+  </data>
   <data name="Designer.Category.Accessibility" xml:space="preserve">
     <value>Accessibilità</value>
   </data>

@@ -11478,6 +11478,15 @@ Esc 키를 누르면 이 작업이 취소됩니다.</value>
   <data name="Designer.Brush.RelativeTransform" xml:space="preserve">
     <value>상대 변환</value>
   </data>
+  <data name="Designer.Brush.Title" xml:space="preserve">
+    <value>브러시</value>
+  </data>
+  <data name="Designer.Properties.Size" xml:space="preserve">
+    <value>크기</value>
+  </data>
+  <data name="Designer.Properties.Style" xml:space="preserve">
+    <value>스타일</value>
+  </data>
   <data name="Designer.Category.Accessibility" xml:space="preserve">
     <value>접근성</value>
   </data>

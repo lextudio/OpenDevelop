@@ -11703,6 +11703,15 @@ Fiecare traducere este marcată pentru a fi verificată de dumneavoastră.</valu
   <data name="Designer.Brush.RelativeTransform" xml:space="preserve">
     <value>Transformare relativă</value>
   </data>
+  <data name="Designer.Brush.Title" xml:space="preserve">
+    <value>Pensulă</value>
+  </data>
+  <data name="Designer.Properties.Size" xml:space="preserve">
+    <value>Dimensiune</value>
+  </data>
+  <data name="Designer.Properties.Style" xml:space="preserve">
+    <value>Stil</value>
+  </data>
   <data name="Designer.Category.Accessibility" xml:space="preserve">
     <value>Accesibilitate</value>
   </data>

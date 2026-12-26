@@ -11482,6 +11482,15 @@ El Administrador de Complementos ofrecerá los complementos publicados allí. Un
   <data name="Designer.Brush.RelativeTransform" xml:space="preserve">
     <value>Transformación relativa</value>
   </data>
+  <data name="Designer.Brush.Title" xml:space="preserve">
+    <value>Pincel</value>
+  </data>
+  <data name="Designer.Properties.Size" xml:space="preserve">
+    <value>Tamaño</value>
+  </data>
+  <data name="Designer.Properties.Style" xml:space="preserve">
+    <value>Estilo</value>
+  </data>
   <data name="Designer.Category.Accessibility" xml:space="preserve">
     <value>Accesibilidad</value>
   </data>

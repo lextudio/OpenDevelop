@@ -38,7 +38,7 @@ public sealed class BrushRowEditor : Button
 			BrushEditModel.ResourceKind or BrushEditModel.SystemKind or BrushEditModel.ColorResourceKind => model.ResourceKey,
 			_ => model.Kind
 		};
-		var content = new DockPanel { MinHeight = 12 };
+		var content = new DockPanel { MinHeight = 14 };
 		if (!string.IsNullOrEmpty(text)) {
 			var name = new TextBlock { Text = text, Margin = new Thickness(5, 0, 2, 0), TextTrimming = TextTrimming.CharacterEllipsis };
 			DockPanel.SetDock(name, Dock.Right);

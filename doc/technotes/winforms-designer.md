@@ -136,7 +136,7 @@ the five-argument `Font` constructor did not open at all.
 
 In the Properties pad a `Font` row unfolds (`FontValueEditor`, "Aa") into the installed families, each written in itself, the size and
 its unit, the four styles and a sample; a pick or a style is written at once, typed text on Enter or when the focus leaves the
-row. `FontValue` reads and writes the text above, so typing it still works. `Padding` and `Margin` unfold into a box per side
+row. `FontValue` reads and writes the text above, so typing it still works. `Padding` and `Margin` have a box per side
 (`BoxValueEditor`, shared with the WPF designer) and take whole numbers only. Both are chosen by the property's type name in
 `RemotePropertyDescriptor`.
 

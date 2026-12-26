@@ -1,0 +1,212 @@
+<!-- Copyright (c) 2026 LeXtudio. MIT-licensed (see repository root LICENSE).
+     The look of the Properties pad: one height and one pair of columns for every row, and headers that stand out. The templates
+     follow those of the grid (LeXtudio.Wpf.Toolkit, PropertyGrid/Themes/Generic.xaml), whose code needs the PART_ names. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:pg="clr-namespace:Xceed.Wpf.Toolkit.PropertyGrid;assembly=Xceed.Wpf.Toolkit"
+                    xmlns:pgconv="clr-namespace:Xceed.Wpf.Toolkit.PropertyGrid.Converters;assembly=Xceed.Wpf.Toolkit"
+                    xmlns:commands="clr-namespace:Xceed.Wpf.Toolkit.PropertyGrid.Commands;assembly=Xceed.Wpf.Toolkit">
+    <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    <pgconv:IsStringEmptyConverter x:Key="IsStringEmptyConverter" />
+    <pgconv:ExpandableObjectMarginConverter x:Key="ExpandableObjectMarginConverter" />
+    <pgconv:PropertyItemEditorConverter x:Key="PropertyItemEditorConverter" />
+    <pgconv:DefaultValueToBrushConverter x:Key="DefaultValueToBrushConverter" />
+
+    <ControlTemplate x:Key="ArrowButton" TargetType="{x:Type ToggleButton}">
+        <Grid Background="Transparent">
+            <Path x:Name="Closed" Width="14" HorizontalAlignment="Left" VerticalAlignment="Center" Fill="{DynamicResource Foreground}" Data="M 5 0 L 9 4 L 5 8 Z" />
+            <Path x:Name="Open" Width="14" HorizontalAlignment="Left" VerticalAlignment="Center" Fill="{DynamicResource Foreground}" Data="M 3 0 L 11 0 L 7 4 Z" Visibility="Collapsed" />
+            <ContentPresenter Margin="16,0,0,0" VerticalAlignment="Center" />
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Open" Property="Visibility" Value="Visible" />
+                <Setter TargetName="Closed" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- For the controls in the editors of categories and in the brush area, which the theme has no style for. -->
+    <Style TargetType="{x:Type ToggleButton}">
+        <Setter Property="Foreground" Value="{DynamicResource Foreground}" />
+        <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Template" Value="{DynamicResource SharpDevelopToolBarToggleButtonTemplate}" />
+    </Style>
+    <Style TargetType="{x:Type TextBox}">
+        <Setter Property="Foreground" Value="{DynamicResource Foreground}" />
+        <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
+    </Style>
+    <Style TargetType="{x:Type Expander}">
+        <Setter Property="Foreground" Value="{DynamicResource Foreground}" />
+    </Style>
+
+    <Style x:Key="CategoryExpander" TargetType="{x:Type Expander}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Expander}">
+                    <StackPanel>
+                        <Grid Height="24">
+                            <Border Background="{DynamicResource Border}" Opacity="0.45" />
+                            <ToggleButton Template="{StaticResource ArrowButton}" OverridesDefaultStyle="True" IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                <ContentPresenter ContentSource="Header" TextElement.FontWeight="SemiBold" TextElement.Foreground="{DynamicResource Foreground}" />
+                            </ToggleButton>
+                        </Grid>
+                        <Border x:Name="Site" Padding="0,2,0,6" Background="{DynamicResource ToolWindowBackground}" Visibility="Collapsed">
+                            <ContentPresenter Focusable="False" />
+                        </Border>
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsExpanded" Value="True">
+                            <Setter TargetName="Site" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="CategoryStyle" TargetType="{x:Type GroupItem}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type GroupItem}">
+                    <Expander Header="{Binding Name}" Style="{StaticResource CategoryExpander}" IsExpanded="True" Margin="0,0,0,1"
+                              HeaderTemplate="{Binding CategoryGroupHeaderTemplate, RelativeSource={RelativeSource AncestorType={x:Type pg:PropertyGrid}}}">
+                        <ItemsPresenter />
+                    </Expander>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Rows without any category have no header. -->
+    <Style x:Key="OnlyCategoryStyle" TargetType="{x:Type GroupItem}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type GroupItem}">
+                    <ItemsPresenter />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <pg:CategoryGroupStyleSelector x:Key="CategoryStyles" SingleDefaultCategoryItemGroupStyle="{StaticResource OnlyCategoryStyle}" ItemGroupStyle="{StaticResource CategoryStyle}" />
+
+    <Style x:Key="{x:Type pg:PropertyItem}" TargetType="{x:Type pg:PropertyItemBase}">
+        <Setter Property="Background" Value="{DynamicResource ToolWindowBackground}" />
+        <Setter Property="Foreground" Value="{DynamicResource Foreground}" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type pg:PropertyItemBase}">
+                    <Border Background="{TemplateBinding Background}" ContextMenuService.Placement="Bottom"
+                            ContextMenu="{Binding AdvancedOptionsMenu, RelativeSource={RelativeSource AncestorType={x:Type pg:PropertyGrid}}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="{Binding NameColumnWidth, RelativeSource={RelativeSource AncestorType={x:Type pg:PropertyGrid}}}" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="16" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" MinHeight="24" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <Border x:Name="PART_Name" Background="Transparent" Margin="0,0,2,0">
+                                <Grid Margin="{Binding Level, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ExpandableObjectMarginConverter}}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="{Binding PropertyNameLeftPadding, RelativeSource={RelativeSource AncestorType={x:Type pg:PropertyGrid}}}" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <ToggleButton Template="{StaticResource ArrowButton}" OverridesDefaultStyle="True"
+                                                  IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}"
+                                                  Visibility="{Binding IsExpandable, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                    <pg:TrimmedTextBlock x:Name="_text" Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                                         Text="{Binding DisplayName, RelativeSource={RelativeSource TemplatedParent}}"
+                                                         HighlightedText="{Binding HighlightedText, RelativeSource={RelativeSource TemplatedParent}}"
+                                                         HighlightedBrush="{DynamicResource SearchHighlight}" />
+                                </Grid>
+                            </Border>
+
+                            <Border x:Name="PART_Editor" Grid.Column="1" KeyboardNavigation.DirectionalNavigation="None">
+                                <Border.ToolTip>
+                                    <ToolTip Visibility="Collapsed" />
+                                </Border.ToolTip>
+                                <ContentControl x:Name="PART_ValueContainer" Focusable="False" IsTabStop="False" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                                    <ContentControl.Content>
+                                        <MultiBinding Converter="{StaticResource PropertyItemEditorConverter}">
+                                            <Binding Path="Editor" RelativeSource="{RelativeSource TemplatedParent}" />
+                                            <Binding Path="IsReadOnly" RelativeSource="{RelativeSource AncestorType={x:Type pg:PropertyGrid}}" />
+                                        </MultiBinding>
+                                    </ContentControl.Content>
+                                </ContentControl>
+                            </Border>
+
+                            <!-- Filled when the property has a value of its own. A click takes it away. -->
+                            <Border Grid.Column="2" Background="Transparent" Cursor="Hand">
+                                <Border.InputBindings>
+                                    <MouseBinding MouseAction="LeftClick" Command="commands:PropertyItemCommands.ResetValue" CommandParameter="{Binding RelativeSource={RelativeSource TemplatedParent}}" />
+                                </Border.InputBindings>
+                                <Rectangle Width="8" Height="8" HorizontalAlignment="Center" VerticalAlignment="Center" Stroke="#FF8A8A8A" StrokeThickness="1"
+                                           Fill="{Binding IsDefaultValue, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DefaultValueToBrushConverter}}" />
+                            </Border>
+
+                            <Expander x:Name="_propertyExpander" Grid.Row="1" Grid.ColumnSpan="3" IsExpanded="{TemplateBinding IsExpanded}">
+                                <Expander.Template>
+                                    <ControlTemplate TargetType="{x:Type Expander}">
+                                        <ContentPresenter x:Name="Site" Focusable="False" Visibility="Collapsed" />
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsExpanded" Value="True">
+                                                <Setter TargetName="Site" Property="Visibility" Value="Visible" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Expander.Template>
+                                <pg:PropertyItemsControl x:Name="PART_PropertyItemsControl" IsTabStop="False" Focusable="False"
+                                                         ItemsSource="{Binding Properties, RelativeSource={RelativeSource TemplatedParent}}"
+                                                         ItemContainerStyle="{Binding PropertyContainerStyle, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <ItemsControl.GroupStyle>
+                                        <GroupStyle ContainerStyleSelector="{StaticResource CategoryStyles}" />
+                                    </ItemsControl.GroupStyle>
+                                    <ItemsControl.Template>
+                                        <ControlTemplate>
+                                            <ItemsPresenter />
+                                        </ControlTemplate>
+                                    </ItemsControl.Template>
+                                </pg:PropertyItemsControl>
+                            </Expander>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="PART_Name" Property="Background" Value="{DynamicResource HoverBackground}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="PART_Name" Property="Background" Value="{DynamicResource Selection}" />
+                            <Setter TargetName="_text" Property="Foreground" Value="{DynamicResource SelectionForeground}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="PART_ValueContainer" Property="Foreground" Value="{DynamicResource MutedForeground}" />
+                            <Setter TargetName="_text" Property="Foreground" Value="{DynamicResource MutedForeground}" />
+                        </Trigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding ShowDescriptionByTooltip, RelativeSource={RelativeSource AncestorType={x:Type pg:PropertyGrid}}}" Value="True" />
+                                <Condition Binding="{Binding Description, RelativeSource={RelativeSource Self}, Converter={StaticResource IsStringEmptyConverter}}" Value="False" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter TargetName="PART_Name" Property="ToolTip" Value="{Binding Description, RelativeSource={RelativeSource TemplatedParent}}" />
+                        </MultiDataTrigger>
+                        <Trigger Property="Validation.HasError" Value="True">
+                            <Setter Property="ToolTip" Value="{Binding RelativeSource={x:Static RelativeSource.Self}, Path=(Validation.Errors).CurrentItem.ErrorContent}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

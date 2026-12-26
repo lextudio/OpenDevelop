@@ -49,7 +49,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 				place = $"{Boxes(LayoutPart.Location)}|{Boxes(LayoutPart.Size)}",
 				height = editor.ActualHeight, width = editor.ActualWidth, padWidth = grid.ActualWidth,
 				// Of what stands in the editor, the right edge that reaches farthest.
-				right = editor.Children.OfType<FrameworkElement>().Max(child => child.TranslatePoint(new Point(child.ActualWidth, 0), editor).X),
+				right = new FrameworkElement[] { editor.RowsButton }.Concat(System.Enum.GetValues<LayoutPart>().SelectMany(which => editor.Boxes(which).Cast<FrameworkElement>().Concat(editor.Alignment(which)))).Max(child => child.TranslatePoint(new Point(child.ActualWidth, 0), editor).X),
 				rowHeights = editor.Items.Select(item => item.IsVisible ? item.ActualHeight : 0).ToArray() });
 		}
 

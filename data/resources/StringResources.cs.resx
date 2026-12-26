@@ -11466,6 +11466,15 @@ Esc tuto operaci zrušíte.</value>
   <data name="Designer.Brush.RelativeTransform" xml:space="preserve">
     <value>Relativní transformace</value>
   </data>
+  <data name="Designer.Brush.Title" xml:space="preserve">
+    <value>Štětec</value>
+  </data>
+  <data name="Designer.Properties.Size" xml:space="preserve">
+    <value>Velikost</value>
+  </data>
+  <data name="Designer.Properties.Style" xml:space="preserve">
+    <value>Styl</value>
+  </data>
   <data name="Designer.Category.Accessibility" xml:space="preserve">
     <value>Usnadnění</value>
   </data>

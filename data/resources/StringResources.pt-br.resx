@@ -11457,6 +11457,15 @@ Pressione Esc para cancelar esta operação.</value>
   <data name="Designer.Brush.RelativeTransform" xml:space="preserve">
     <value>Transformação relativa</value>
   </data>
+  <data name="Designer.Brush.Title" xml:space="preserve">
+    <value>Pincel</value>
+  </data>
+  <data name="Designer.Properties.Size" xml:space="preserve">
+    <value>Tamanho</value>
+  </data>
+  <data name="Designer.Properties.Style" xml:space="preserve">
+    <value>Estilo</value>
+  </data>
   <data name="Designer.Category.Accessibility" xml:space="preserve">
     <value>Acessibilidade</value>
   </data>

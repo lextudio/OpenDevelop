@@ -12036,6 +12036,15 @@ Every translation is marked to be checked by you.</value>
   <data name="Designer.Brush.RelativeTransform" xml:space="preserve">
     <value>Relative transform</value>
   </data>
+  <data name="Designer.Brush.Title" xml:space="preserve">
+    <value>Brush</value>
+  </data>
+  <data name="Designer.Properties.Size" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="Designer.Properties.Style" xml:space="preserve">
+    <value>Style</value>
+  </data>
   <data name="Designer.Category.Accessibility" xml:space="preserve">
     <value>Accessibility</value>
   </data>

@@ -4,18 +4,20 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Media;
 
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Designer.Presentation;
+using ICSharpCode.SharpDevelop.Workbench;
 
 using Xceed.Wpf.Toolkit.PropertyGrid;
 
 namespace ICSharpCode.SharpDevelop.Gui;
 
 /// <summary>
-/// The brush editor of a category in the Properties pad, below the brush rows of which one is open, as in the Brush category of
-/// Visual Studio's XAML designers. Each complete change goes to the designer at once.
+/// The brush editor of a category in the Properties pad, directly below the row that is open, with a title that names the property. Each complete change goes to the designer at once.
 /// </summary>
 public sealed class BrushArea : Border
 {
@@ -28,10 +30,16 @@ public sealed class BrushArea : Border
 	readonly Queue<string> sent = new();
 	BrushTarget target;
 
+	// An area that is kept while the grid builds its rows anew does not take the colors of another theme.
+	readonly string theme = IdeThemeService.CurrentTheme;
+
 	BrushArea(string property, BrushTarget target)
 	{
 		(this.property, this.target, elements) = (property, target, target.ElementNames);
-		Padding = new Thickness(0, 4, 4, 6);
+		Margin = new Thickness(16, 0, 16, 6);
+		BorderThickness = new Thickness(1);
+		SetResourceReference(BorderBrushProperty, "Selection");
+		SetResourceReference(TextElement.ForegroundProperty, "Foreground");
 		Editor = new BrushEditorPanel(target.CreateModel(), target.Kinds) { DesignFrame = target.DesignFrame };
 		Editor.Edited += (_, _) => {
 			sent.Enqueue(Editor.Model.Text);
@@ -43,7 +51,18 @@ public sealed class BrushArea : Border
 				SD.MessageService.ShowError(exception.Message);
 			}
 		};
-		Child = Editor;
+		Editor.Margin = new Thickness(6, 4, 6, 6);
+		var close = new Button {
+			Content = "✕", Width = PropertyPadLook.CellHeight, Height = PropertyPadLook.CellHeight, Padding = new Thickness(0), Background = Brushes.Transparent, BorderThickness = new Thickness(0),
+			ToolTip = ResourceService.GetString("Global.CloseButtonText")
+		};
+		close.Click += (_, _) => Toggle(property);
+		DockPanel.SetDock(close, Dock.Right);
+		var name = new TextBlock {
+			Text = DesignerText.Get("Designer.Brush.Title", "Brush") + ": " + property, FontWeight = FontWeights.SemiBold,
+			Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis
+		};
+		Child = new StackPanel { Children = { new DockPanel { Children = { close, name } }, Editor } };
 	}
 
 	public BrushEditorPanel Editor { get; }
@@ -64,14 +83,11 @@ public sealed class BrushArea : Border
 	{
 		var index = open == null ? -1 : rows.ToList().FindIndex(row => row.PropertyDescriptor?.Name == open);
 		if (index < 0 || TargetOf(rows[index]) is not { } target) return null;
-		// The brushes that follow stay together with it, so that the editor does not move from one to the next.
-		var last = index;
-		while (last + 1 < rows.Count && TargetOf(rows[last + 1]) != null) last++;
-		if (current?.property == open && current.elements == target.ElementNames && current.StaysFor(target.CreateModel().Text))
+		if (current?.property == open && current.theme == IdeThemeService.CurrentTheme && current.elements == target.ElementNames && current.StaysFor(target.CreateModel().Text))
 			current.target = target;
 		else
 			current = new BrushArea(open!, target);
-		return (current, rows[last]);
+		return (current, rows[index]);
 	}
 
 	bool StaysFor(string text)

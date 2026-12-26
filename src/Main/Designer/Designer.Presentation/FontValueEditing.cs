@@ -69,11 +69,14 @@ public sealed class FontValueEditor : DockPanel
 
 	readonly Func<string?> read;
 	readonly Action<string> commit;
-	readonly Panel panel;
+	readonly StackPanel panel;
 	readonly FrameworkElement? textEditor;
 	bool showing;
 
-	/// <param name="textEditor">The row's own editor; null for the editor over the pad's whole width.</param>
+	/// <summary>An editor in place of the row, always unfolded. Its maker puts <see cref="Family"/>, <see cref="Size"/> and <see cref="Styles"/> into <see cref="Lines"/>.</summary>
+	public FontValueEditor(Func<string?> read, Action<string> commit) : this("", null, read, commit) { }
+
+	/// <param name="textEditor">The row's own editor.</param>
 	/// <param name="read">The committed text; null when several selected objects differ.</param>
 	/// <param name="commit">Writes a changed text.</param>
 	public FontValueEditor(string propertyName, FrameworkElement? textEditor, Func<string?> read, Action<string> commit)
@@ -101,11 +104,11 @@ public sealed class FontValueEditor : DockPanel
 			Style("B", FontValueStyles.Bold, text => text.FontWeight = FontWeights.Bold), Style("I", FontValueStyles.Italic, text => text.FontStyle = FontStyles.Italic),
 			Style("U", FontValueStyles.Underline, text => text.TextDecorations = TextDecorations.Underline), Style("S", FontValueStyles.Strikeout, text => text.TextDecorations = TextDecorations.Strikethrough)
 		};
-		var buttons = new StackPanel { Orientation = Orientation.Horizontal };
-		foreach (var style in Styles) buttons.Children.Add(style);
 		if (textEditor == null) {
-			panel = new WideTextLayout(Family, Size, buttons);
+			panel = new StackPanel();
 		} else {
+			var buttons = new StackPanel { Orientation = Orientation.Horizontal };
+			foreach (var style in Styles) buttons.Children.Add(style);
 			var line = new DockPanel { Margin = new Thickness(0, 1, 0, 0) };
 			buttons.Margin = new Thickness(4, 0, 0, 0);
 			SetDock(buttons, Dock.Right);
@@ -146,6 +149,8 @@ public sealed class FontValueEditor : DockPanel
 		}
 	}
 
+	/// <summary>Whatever is edited in here is committed when the focus leaves it.</summary>
+	public StackPanel Lines => panel;
 	public ToggleButton Toggle { get; }
 	public ComboBox Family { get; }
 	public ComboBox Size { get; }
@@ -209,26 +214,5 @@ public sealed class FontValueEditor : DockPanel
 		else if (e.Key == Key.Escape) Revert();
 		else return;
 		e.Handled = true;
-	}
-}
-
-/// <summary>The font of any designer over the pad's whole width: the family and the size, then the styles.</summary>
-public sealed class WideTextLayout : Grid
-{
-	public WideTextLayout(FrameworkElement family, FrameworkElement size, FrameworkElement styles)
-	{
-		ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(3, GridUnitType.Star) });
-		ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(2, GridUnitType.Star), MinWidth = 64 });
-		RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-		RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-		size.Margin = new Thickness(4, 0, 0, 0);
-		SetColumn(size, 1);
-		styles.Margin = new Thickness(0, 3, 0, 0);
-		styles.HorizontalAlignment = HorizontalAlignment.Left;
-		SetRow(styles, 1);
-		SetColumnSpan(styles, 2);
-		Children.Add(family);
-		Children.Add(size);
-		Children.Add(styles);
 	}
 }
