@@ -504,7 +504,8 @@ that, for several selected objects and for F#, the rows have no arrow.
 - `EventHandlerMethods` reads the source of C# and Visual Basic files, not the compiled types: a type counts by the name that is written, so
   an alias for it is not found, and a type of the same name in another namespace is, when only the short name is written. The type of the
   arguments comes from the name of the delegate (`EventHandlerSignature`); a delegate outside the `XxxEventHandler` convention has an empty list.
-- WPF looks in all parts of the class of the page.
+- WPF looks in all parts of the class of the page, Windows Forms only in the main file of the form: the design host looks for the method
+  there, and would write a second one for a method in another part.
 - `od.property-pad.event-handlers` lists and chooses in the tests.
 
 ### What the pad itself refuses

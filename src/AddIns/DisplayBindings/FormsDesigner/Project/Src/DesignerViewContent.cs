@@ -223,6 +223,7 @@ namespace ICSharpCode.FormsDesigner
 			var outcome = await edit;
 			if (!outcome.Accepted) {
 				AddInLog.Log.Warn("WinForms designer property edit rejected: " + outcome.Error);
+				SD.StatusBar.SetMessage(outcome.Error);
 				QueuePropertyPadRefresh();
 			}
 			return outcome;
@@ -2533,7 +2534,7 @@ namespace ICSharpCode.FormsDesigner
 			CommitFromPropertyPad(edit, () => remoteEvent.Handler = old);
 		}
 
-		sealed class RemoteComponentPropertyProxy : ICustomTypeDescriptor, IPropertyGridEventSource, IEventBindingHost, IAsyncResourceImageEditorHost, IItemsCollectionEditorHost, IAsyncItemsCollectionEditorHost, IImageListEditorHost, IFormsComponentRow, IBrushEditorHost
+		sealed partial class RemoteComponentPropertyProxy : ICustomTypeDescriptor, IPropertyGridEventSource, IEventBindingHost, IAsyncResourceImageEditorHost, IItemsCollectionEditorHost, IAsyncItemsCollectionEditorHost, IImageListEditorHost, IFormsComponentRow, IBrushEditorHost
 		{
 			readonly FormsDesignerViewContent owner;
 			string name;

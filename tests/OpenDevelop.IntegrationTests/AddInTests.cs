@@ -4393,6 +4393,13 @@ public sealed class AddInTests : ResizeDragTestBase, IAsyncDisposable
         var loadEvent = events.GetProperty("events").EnumerateArray()
             .FirstOrDefault(e => e.GetProperty("Name").GetString() == "Load");
         Assert.Equal("Form1_Load", loadEvent.GetProperty("HandlerName").GetString());
+        await _app.InvokeAsync("od.show-pad", "PropertyPad");
+        JsonElement offered = default;
+        Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+            offered = await _app.InvokeAsync("od.property-pad.event-handlers", "Load");
+            return offered.GetProperty("success").GetBoolean();
+        }, TimeSpan.FromSeconds(10)), offered.ToString());
+        Assert.Contains("Form1_Load", offered.GetProperty("methods").EnumerateArray().Select(method => method.GetString()));
         var props = await _app.InvokeAsync("od.forms-designer.pad-view-mode", "Properties");
         Assert.Equal("Properties", props.GetProperty("viewMode").GetString());
 
