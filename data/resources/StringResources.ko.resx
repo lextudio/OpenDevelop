@@ -5092,6 +5092,12 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
   <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
     <value>'{0}'의 이름을 바꿀 수 없습니다.</value>
   </data>
+  <data name="ProjectBrowser.Delete.Failed" xml:space="preserve">
+    <value>'{0}'을(를) 삭제할 수 없습니다.</value>
+  </data>
+  <data name="ProjectBrowser.Copy.Failed" xml:space="preserve">
+    <value>'{0}'을(를) 복사할 수 없습니다.</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>프로젝트에서 제거</value>
   </data>

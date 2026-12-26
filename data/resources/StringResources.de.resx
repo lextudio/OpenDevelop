@@ -5102,6 +5102,12 @@ Sie funktionieren nicht mehr, solange dieses AddIn angehalten ist! Möchten Sie 
   <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
     <value>"{0}" kann nicht umbenannt werden.</value>
   </data>
+  <data name="ProjectBrowser.Delete.Failed" xml:space="preserve">
+    <value>"{0}" kann nicht gelöscht werden.</value>
+  </data>
+  <data name="ProjectBrowser.Copy.Failed" xml:space="preserve">
+    <value>"{0}" kann nicht kopiert werden.</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Aus Projekt entfernen</value>
   </data>

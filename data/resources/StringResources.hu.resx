@@ -5088,6 +5088,12 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új proj
   <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
     <value>A(z) „{0}” nem nevezhető át.</value>
   </data>
+  <data name="ProjectBrowser.Delete.Failed" xml:space="preserve">
+    <value>A(z) „{0}” nem törölhető.</value>
+  </data>
+  <data name="ProjectBrowser.Copy.Failed" xml:space="preserve">
+    <value>A(z) „{0}” nem másolható.</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Eltávolítás a projektből</value>
   </data>

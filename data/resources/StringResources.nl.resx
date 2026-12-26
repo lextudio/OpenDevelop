@@ -5086,6 +5086,12 @@ Ze werken niet meer zolang deze invoegtoepassing is onderbroken! Weet u zeker da
   <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
     <value>Kan de naam van {0} niet wijzigen.</value>
   </data>
+  <data name="ProjectBrowser.Delete.Failed" xml:space="preserve">
+    <value>Kan {0} niet verwijderen.</value>
+  </data>
+  <data name="ProjectBrowser.Copy.Failed" xml:space="preserve">
+    <value>Kan {0} niet kopiëren.</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Uit project verwijderen</value>
   </data>

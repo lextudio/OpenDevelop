@@ -5078,6 +5078,12 @@ Tente usar o SharpDevelop 3.2 para a conversão ou crie um novo projeto e adicio
   <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
     <value>Não é possível renomear '{0}'.</value>
   </data>
+  <data name="ProjectBrowser.Delete.Failed" xml:space="preserve">
+    <value>Não é possível excluir '{0}'.</value>
+  </data>
+  <data name="ProjectBrowser.Copy.Failed" xml:space="preserve">
+    <value>Não é possível copiar '{0}'.</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Remover do Projeto</value>
   </data>

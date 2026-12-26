@@ -5090,6 +5090,12 @@
   <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
     <value>Не удается переименовать "{0}".</value>
   </data>
+  <data name="ProjectBrowser.Delete.Failed" xml:space="preserve">
+    <value>Не удается удалить "{0}".</value>
+  </data>
+  <data name="ProjectBrowser.Copy.Failed" xml:space="preserve">
+    <value>Не удается скопировать "{0}".</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Удалить из проекта</value>
   </data>

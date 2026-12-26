@@ -5097,6 +5097,12 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
     <value>Non è possibile rinominare '{0}'.</value>
   </data>
+  <data name="ProjectBrowser.Delete.Failed" xml:space="preserve">
+    <value>Non è possibile eliminare '{0}'.</value>
+  </data>
+  <data name="ProjectBrowser.Copy.Failed" xml:space="preserve">
+    <value>Non è possibile copiare '{0}'.</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Rimuovi dal progetto</value>
   </data>

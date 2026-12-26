@@ -5092,6 +5092,12 @@ Vill du sluta felsöka?</value>
   <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
     <value>Det går inte att byta namn på {0}.</value>
   </data>
+  <data name="ProjectBrowser.Delete.Failed" xml:space="preserve">
+    <value>Det går inte att ta bort {0}.</value>
+  </data>
+  <data name="ProjectBrowser.Copy.Failed" xml:space="preserve">
+    <value>Det går inte att kopiera {0}.</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Ta bort från projekt</value>
   </data>

@@ -5158,6 +5158,12 @@ Dorești să oprești depanarea?</value>
   <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
     <value>„{0}” nu poate fi redenumit.</value>
   </data>
+  <data name="ProjectBrowser.Delete.Failed" xml:space="preserve">
+    <value>„{0}” nu poate fi șters.</value>
+  </data>
+  <data name="ProjectBrowser.Copy.Failed" xml:space="preserve">
+    <value>„{0}” nu poate fi copiat.</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Elimină din proiect</value>
   </data>

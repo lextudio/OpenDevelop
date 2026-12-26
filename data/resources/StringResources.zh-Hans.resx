@@ -4426,6 +4426,12 @@
   <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
     <value>无法重命名“{0}”。</value>
   </data>
+  <data name="ProjectBrowser.Delete.Failed" xml:space="preserve">
+    <value>无法删除“{0}”。</value>
+  </data>
+  <data name="ProjectBrowser.Copy.Failed" xml:space="preserve">
+    <value>无法复制“{0}”。</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>从项目中移除</value>
   </data>

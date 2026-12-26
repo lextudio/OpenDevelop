@@ -5263,6 +5263,12 @@ Error while starting:
   <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
     <value>Cannot rename '{0}'.</value>
   </data>
+  <data name="ProjectBrowser.Delete.Failed" xml:space="preserve">
+    <value>Cannot delete '{0}'.</value>
+  </data>
+  <data name="ProjectBrowser.Copy.Failed" xml:space="preserve">
+    <value>Cannot copy '{0}'.</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Remove From Project</value>
   </data>

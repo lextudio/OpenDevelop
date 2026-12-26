@@ -631,7 +631,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 							RecycleBin.Delete(fileName, isDirectory: true);
 						}
 					} catch (Exception e) {
-						SD.MessageService.ShowHandledException(e, "Can't remove directory " + fileName);
+						SD.MessageService.ShowHandledException(e, StringParser.Format("${res:ProjectBrowser.Delete.Failed}", fileName));
 					}
 				} else {
 					try {
@@ -639,7 +639,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 							RecycleBin.Delete(fileName, isDirectory: false);
 						}
 					} catch (Exception e) {
-						SD.MessageService.ShowHandledException(e, "Can't remove file " + fileName);
+						SD.MessageService.ShowHandledException(e, StringParser.Format("${res:ProjectBrowser.Delete.Failed}", fileName));
 					}
 				}
 			}
@@ -701,11 +701,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 						}
 					}
 				} catch (Exception e) {
-					if (isDirectory) {
-						SD.MessageService.ShowHandledException(e, "Can't copy directory " + oldName);
-					} else {
-						SD.MessageService.ShowHandledException(e, "Can't copy file " + oldName);
-					}
+					SD.MessageService.ShowHandledException(e, StringParser.Format("${res:ProjectBrowser.Copy.Failed}", oldName));
 					return false;
 				}
 			}

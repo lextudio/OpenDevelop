@@ -5097,6 +5097,12 @@
   <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
     <value>'{0}' の名前を変更できません。</value>
   </data>
+  <data name="ProjectBrowser.Delete.Failed" xml:space="preserve">
+    <value>'{0}' を削除できません。</value>
+  </data>
+  <data name="ProjectBrowser.Copy.Failed" xml:space="preserve">
+    <value>'{0}' をコピーできません。</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>プロジェクトから削除</value>
   </data>

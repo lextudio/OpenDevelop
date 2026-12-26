@@ -5085,6 +5085,12 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt prosje
   <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
     <value>Kan ikke gi nytt navn til {0}.</value>
   </data>
+  <data name="ProjectBrowser.Delete.Failed" xml:space="preserve">
+    <value>Kan ikke slette {0}.</value>
+  </data>
+  <data name="ProjectBrowser.Copy.Failed" xml:space="preserve">
+    <value>Kan ikke kopiere {0}.</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Fjern fra prosjektet</value>
   </data>

@@ -5086,6 +5086,12 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový projekt a při
   <data name="ProjectBrowser.Rename.Failed" xml:space="preserve">
     <value>{0} se nedá přejmenovat.</value>
   </data>
+  <data name="ProjectBrowser.Delete.Failed" xml:space="preserve">
+    <value>{0} se nedá odstranit.</value>
+  </data>
+  <data name="ProjectBrowser.Copy.Failed" xml:space="preserve">
+    <value>{0} se nedá zkopírovat.</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Odebrat z projektu</value>
   </data>
