@@ -43,7 +43,8 @@ internal partial class ProjectBrowserView : UserControl
     }
 
     // The menu of a row is made when it opens and binds no keys, so the tree has the shortcuts of Rename and Delete, F2 and
-    // Delete unless the user chose others, for itself.
+    // Delete unless the user chose others, for itself. The key labelled "delete" on the keyboard of a Mac is Backspace, which
+    // deletes there as well.
     private void BindKeys()
     {
         var controller = ICSharpCode.Core.ServiceSingleton.GetRequiredService<IProjectBrowserController>();
@@ -55,15 +56,19 @@ internal partial class ProjectBrowserView : UserControl
                 controller.Delete(nodes);
             else
                 controller.Delete();
-        });
+        }, OperatingSystem.IsMacOS() ? "Back" : null);
     }
 
-    private void Bind(string id, Action execute)
+    private void Bind(string id, Action execute, string furtherKey = null)
     {
         var codon = SD.AddInTree.GetTreeNode("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/EditBase", throwOnNotFound: false)
             ?.Codons.FirstOrDefault(codon => codon.Id == id);
-        if (codon != null)
-            KeyBindingService.Default.Register(treeView.Tree, CommandKey.FromCodon(codon), codon, codon.Properties["shortcut"], new ProjectBrowserViewModel.DelegateCommand(execute), id, _ => { });
+        if (codon == null)
+            return;
+        var shortcut = codon.Properties["shortcut"];
+        if (furtherKey != null)
+            shortcut += ShortcutGesture.ListSeparator + furtherKey;
+        KeyBindingService.Default.Register(treeView.Tree, CommandKey.FromCodon(codon), codon, shortcut, new ProjectBrowserViewModel.DelegateCommand(execute), id, _ => { });
     }
 
     internal Controls.StickyTreeView StickyTree => treeView;

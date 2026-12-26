@@ -179,6 +179,8 @@ public sealed class KeyChordTests : IDisposable
 		Assert.Equal("Ctrl+Y; Ctrl+Shift+Z", ShortcutGesture.ToInvariantText(list!));
 		Assert.True(ShortcutGesture.TryParseList("Ctrl+K, Ctrl+C; F5", out list));
 		Assert.Equal(new[] { true, false }, list!.Select(g => g.IsChord).ToArray());
+		Assert.True(ShortcutGesture.TryParseList("Delete; Back", out list)); // the Projects pad on macOS
+		Assert.Equal(new[] { Key.Delete, Key.Back }, list!.Select(g => g.First.Key).ToArray());
 		Assert.False(ShortcutGesture.TryParseList("Ctrl+Y;", out _));
 		Assert.False(ShortcutGesture.TryParseList("Ctrl+Y; Banana", out _));
 		Assert.False(ShortcutGesture.TryParseList(" ", out _));
