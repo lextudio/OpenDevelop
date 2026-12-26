@@ -5122,6 +5122,15 @@ Ze werken niet meer zolang deze invoegtoepassing is onderbroken! Weet u zeker da
   <data name="ProjectBrowser.Copy.Failed" xml:space="preserve">
     <value>Kan {0} niet kopiëren.</value>
   </data>
+  <data name="ProjectBrowser.DropOnFile.Question" xml:space="preserve">
+    <value>U hebt '{0}' op het bestand '{1}' neergezet. Waar moet het komen?</value>
+  </data>
+  <data name="ProjectBrowser.DropOnFile.Below" xml:space="preserve">
+    <value>Onder dat bestand</value>
+  </data>
+  <data name="ProjectBrowser.DropOnFile.IntoFolder" xml:space="preserve">
+    <value>In de map ervan</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Uit project verwijderen</value>
   </data>

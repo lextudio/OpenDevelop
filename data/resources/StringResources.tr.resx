@@ -5126,6 +5126,15 @@ Bu eklenti askıdayken çalışmayı durduracaklar! Devam etmek istediğinizden 
   <data name="ProjectBrowser.Copy.Failed" xml:space="preserve">
     <value>'{0}' kopyalanamıyor.</value>
   </data>
+  <data name="ProjectBrowser.DropOnFile.Question" xml:space="preserve">
+    <value>'{0}' öğesini '{1}' dosyasının üzerine bıraktınız. Nereye konsun?</value>
+  </data>
+  <data name="ProjectBrowser.DropOnFile.Below" xml:space="preserve">
+    <value>O dosyanın altına</value>
+  </data>
+  <data name="ProjectBrowser.DropOnFile.IntoFolder" xml:space="preserve">
+    <value>Bulunduğu klasöre</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Projeden Kaldır</value>
   </data>

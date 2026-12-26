@@ -5121,6 +5121,15 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt prosje
   <data name="ProjectBrowser.Copy.Failed" xml:space="preserve">
     <value>Kan ikke kopiere {0}.</value>
   </data>
+  <data name="ProjectBrowser.DropOnFile.Question" xml:space="preserve">
+    <value>Du slapp '{0}' på filen '{1}'. Hvor skal den?</value>
+  </data>
+  <data name="ProjectBrowser.DropOnFile.Below" xml:space="preserve">
+    <value>Under den filen</value>
+  </data>
+  <data name="ProjectBrowser.DropOnFile.IntoFolder" xml:space="preserve">
+    <value>I mappen dens</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Fjern fra prosjektet</value>
   </data>

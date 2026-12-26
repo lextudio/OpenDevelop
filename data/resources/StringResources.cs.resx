@@ -5122,6 +5122,15 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový projekt a při
   <data name="ProjectBrowser.Copy.Failed" xml:space="preserve">
     <value>{0} se nedá zkopírovat.</value>
   </data>
+  <data name="ProjectBrowser.DropOnFile.Question" xml:space="preserve">
+    <value>Přetáhli jste „{0}“ na soubor „{1}“. Kam má přijít?</value>
+  </data>
+  <data name="ProjectBrowser.DropOnFile.Below" xml:space="preserve">
+    <value>Pod tento soubor</value>
+  </data>
+  <data name="ProjectBrowser.DropOnFile.IntoFolder" xml:space="preserve">
+    <value>Do jeho složky</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Odebrat z projektu</value>
   </data>

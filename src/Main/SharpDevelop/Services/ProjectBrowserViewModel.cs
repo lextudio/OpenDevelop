@@ -568,6 +568,18 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
             "${res:ProjectComponent.ContextMenu.AddExistingFiles.ReplaceExistingFile.Title}");
     }
 
+    ProjectBrowserFileDrop IProjectBrowserHost.AskDropOnFile(string name, string targetName)
+    {
+        int answer = ServiceSingleton.GetRequiredService<IMessageService>().ShowCustomDialog("${res:ProjectBrowser.PadTitle}",
+            string.Format(ResourceService.GetString("ProjectBrowser.DropOnFile.Question"), name, targetName), 1, 2,
+            "${res:ProjectBrowser.DropOnFile.Below}", "${res:ProjectBrowser.DropOnFile.IntoFolder}", "${res:Global.CancelButtonText}");
+        return answer switch {
+            0 => ProjectBrowserFileDrop.BelowFile,
+            1 => ProjectBrowserFileDrop.IntoFolder,
+            _ => ProjectBrowserFileDrop.Cancel,
+        };
+    }
+
     void IProjectBrowserHost.CloseViewsForPath(string path)
     {
         var view = SD.FileService.GetOpenFile(FileName.Create(path));

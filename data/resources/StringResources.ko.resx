@@ -5128,6 +5128,15 @@ ${CurrentProjectName} 프로젝트에 이 새 파일을 더하겠습니까?</val
   <data name="ProjectBrowser.Copy.Failed" xml:space="preserve">
     <value>'{0}'을(를) 복사할 수 없습니다.</value>
   </data>
+  <data name="ProjectBrowser.DropOnFile.Question" xml:space="preserve">
+    <value>'{0}'을(를) 파일 '{1}'에 놓았습니다. 어디에 둘까요?</value>
+  </data>
+  <data name="ProjectBrowser.DropOnFile.Below" xml:space="preserve">
+    <value>해당 파일 아래</value>
+  </data>
+  <data name="ProjectBrowser.DropOnFile.IntoFolder" xml:space="preserve">
+    <value>해당 폴더 안</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>프로젝트에서 제거</value>
   </data>

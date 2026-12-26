@@ -5133,6 +5133,15 @@ Smetteranno di funzionare finché questo AddIn resta sospeso. Continuare?</value
   <data name="ProjectBrowser.Copy.Failed" xml:space="preserve">
     <value>Non è possibile copiare '{0}'.</value>
   </data>
+  <data name="ProjectBrowser.DropOnFile.Question" xml:space="preserve">
+    <value>'{0}' è stato rilasciato sul file '{1}'. Dove deve andare?</value>
+  </data>
+  <data name="ProjectBrowser.DropOnFile.Below" xml:space="preserve">
+    <value>Sotto quel file</value>
+  </data>
+  <data name="ProjectBrowser.DropOnFile.IntoFolder" xml:space="preserve">
+    <value>Nella sua cartella</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Rimuovi dal progetto</value>
   </data>

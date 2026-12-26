@@ -5126,6 +5126,15 @@
   <data name="ProjectBrowser.Copy.Failed" xml:space="preserve">
     <value>Не удается скопировать "{0}".</value>
   </data>
+  <data name="ProjectBrowser.DropOnFile.Question" xml:space="preserve">
+    <value>Вы перетащили «{0}» на файл «{1}». Куда его поместить?</value>
+  </data>
+  <data name="ProjectBrowser.DropOnFile.Below" xml:space="preserve">
+    <value>Под этот файл</value>
+  </data>
+  <data name="ProjectBrowser.DropOnFile.IntoFolder" xml:space="preserve">
+    <value>В его папку</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Удалить из проекта</value>
   </data>

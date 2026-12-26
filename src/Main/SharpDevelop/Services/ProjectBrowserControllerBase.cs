@@ -33,6 +33,8 @@ internal interface IProjectBrowserHost
     bool ConfirmDeleteProject(string projectName, string directory);
     /// <summary>Whether the file there may be replaced by another of the same name.</summary>
     bool ConfirmReplace(string fileName);
+    /// <summary>Where a file goes that was dropped on another one.</summary>
+    ProjectBrowserFileDrop AskDropOnFile(string name, string targetName);
     void CloseViewsForPath(string path);
     void ShowPropertiesForNode(ProjectBrowserNodeContext node);
     void ToggleShowAllFiles();
@@ -151,6 +153,8 @@ internal interface IProjectBrowserController
 }
 
 internal enum ProjectBrowserDrop { None, Copy, Move }
+
+internal enum ProjectBrowserFileDrop { Cancel, BelowFile, IntoFolder }
 
 /// <summary>Host-neutral result of the "Add New Item" dialog - see <see cref="ProjectBrowserControllerBase.ShowNewItemDialogAsync"/>.</summary>
 internal sealed record NewItemDialogOutcome(TemplateSummary SelectedTemplate, string ItemName, IReadOnlyDictionary<string, string?> AdditionalParameters);
@@ -1629,18 +1633,29 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
         {
             return ProjectBrowserDrop.None;
         }
-        return IsDropOnFile(target, nodes) ? GetDropOnFile(target, nodes[0], directory, copy) : nodes.Max(node => GetDropInFolder(directory, node, nodes.Count == 1, copy));
+        if (IsDropOnFile(target, nodes))
+        {
+            // A file that cannot go below the other one goes to its folder, except when it was dropped on itself or its own.
+            var drop = GetDropOnFile(target, nodes[0], directory, copy);
+            if (drop != ProjectBrowserDrop.None || IsOrHasFile(nodes[0], target.FullPath))
+            {
+                return drop;
+            }
+        }
+        return nodes.Max(node => GetDropInFolder(directory, node, nodes.Count == 1, copy));
     }
 
     private static bool IsDropOnFile(ProjectBrowserNodeContext target, IReadOnlyList<ProjectBrowserNodeContext> nodes)
         => target.IsFileLike && nodes.Count == 1 && nodes[0].IsFileLike;
 
-    /// <summary>A file dropped on another one depends on it afterwards.</summary>
+    private bool IsOrHasFile(ProjectBrowserNodeContext node, string path)
+        => FileUtility.IsEqualFileName(path, node.FullPath) || _explorerService.GetDependentFiles(node.FullPath).Any(file => FileUtility.IsEqualFileName(file, path));
+
+    /// <summary>A file dropped on another one can depend on it afterwards.</summary>
     private ProjectBrowserDrop GetDropOnFile(ProjectBrowserNodeContext target, ProjectBrowserNodeContext node, string directory, bool copy)
     {
         if (target.Kind is not (ProjectBrowserNodeKind.File or ProjectBrowserNodeKind.MissingFile) || node.Kind != ProjectBrowserNodeKind.File
-            || FileUtility.IsEqualFileName(target.FullPath, node.FullPath)
-            || _explorerService.GetDependentFiles(node.FullPath).Any(file => FileUtility.IsEqualFileName(file, target.FullPath)))
+            || IsOrHasFile(node, target.FullPath))
         {
             return ProjectBrowserDrop.None;
         }
@@ -1677,11 +1692,20 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             return;
         }
 
+        // A slip of the mouse must not make one file depend on another.
+        var place = IsDropOnFile(target, nodes) && GetDropOnFile(target, nodes[0], directory, copy) != ProjectBrowserDrop.None
+            ? Host?.AskDropOnFile(nodes[0].Name, target.Name) ?? ProjectBrowserFileDrop.Cancel
+            : ProjectBrowserFileDrop.IntoFolder;
+        if (place == ProjectBrowserFileDrop.Cancel)
+        {
+            return;
+        }
+
         ExecuteFileSystemAction(() =>
         {
             try
             {
-                if (IsDropOnFile(target, nodes))
+                if (place == ProjectBrowserFileDrop.BelowFile)
                 {
                     DropOnFile(target, nodes[0].FullPath, directory, drop);
                     return;

@@ -5194,6 +5194,15 @@ Dorești să oprești depanarea?</value>
   <data name="ProjectBrowser.Copy.Failed" xml:space="preserve">
     <value>„{0}” nu poate fi copiat.</value>
   </data>
+  <data name="ProjectBrowser.DropOnFile.Question" xml:space="preserve">
+    <value>Ați plasat „{0}” pe fișierul „{1}”. Unde trebuie pus?</value>
+  </data>
+  <data name="ProjectBrowser.DropOnFile.Below" xml:space="preserve">
+    <value>Sub acel fișier</value>
+  </data>
+  <data name="ProjectBrowser.DropOnFile.IntoFolder" xml:space="preserve">
+    <value>În dosarul lui</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Elimină din proiect</value>
   </data>

@@ -5128,6 +5128,15 @@ Vill du sluta felsöka?</value>
   <data name="ProjectBrowser.Copy.Failed" xml:space="preserve">
     <value>Det går inte att kopiera {0}.</value>
   </data>
+  <data name="ProjectBrowser.DropOnFile.Question" xml:space="preserve">
+    <value>Du släppte '{0}' på filen '{1}'. Var ska den hamna?</value>
+  </data>
+  <data name="ProjectBrowser.DropOnFile.Below" xml:space="preserve">
+    <value>Under den filen</value>
+  </data>
+  <data name="ProjectBrowser.DropOnFile.IntoFolder" xml:space="preserve">
+    <value>I dess mapp</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Ta bort från projekt</value>
   </data>

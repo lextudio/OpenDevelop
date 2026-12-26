@@ -5130,6 +5130,15 @@ Haluatko lopettaa debuggauksen?</value>
   <data name="ProjectBrowser.Copy.Failed" xml:space="preserve">
     <value>Kohdetta {0} ei voi kopioida.</value>
   </data>
+  <data name="ProjectBrowser.DropOnFile.Question" xml:space="preserve">
+    <value>Pudotit kohteen '{0}' tiedoston '{1}' päälle. Mihin se siirretään?</value>
+  </data>
+  <data name="ProjectBrowser.DropOnFile.Below" xml:space="preserve">
+    <value>Tiedoston alle</value>
+  </data>
+  <data name="ProjectBrowser.DropOnFile.IntoFolder" xml:space="preserve">
+    <value>Sen kansioon</value>
+  </data>
   <data name="ProjectBrowser.ContextMenu.RemoveFromProject" xml:space="preserve">
     <value>Poista projektista</value>
   </data>
