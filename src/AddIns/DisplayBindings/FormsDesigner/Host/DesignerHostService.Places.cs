@@ -75,7 +75,10 @@ sealed partial class DesignerHostService
 	static int EndOfLines(List<SyntaxNode> statements, Func<SyntaxNode, bool>? counts = null)
 	{
 		var last = statements.FindLastIndex(item => !IsEnd(item) && (counts == null || counts(item)));
-		return last < 0 ? statements.Count : last + 1;
+		if (last >= 0) return last + 1;
+		// The form has no lines yet, only calls such as SuspendLayout and ResumeLayout.
+		var end = statements.FindIndex(item => TargetOf(item).Split('.').Last() is "ResumeLayout" or "PerformLayout" or "EndInit");
+		return end < 0 ? statements.Count : end;
 	}
 
 	static bool IsEnd(SyntaxNode statement)

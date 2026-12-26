@@ -85,6 +85,22 @@ public sealed class StatementPlaceTests
 		}
 	}
 
+	[Fact]
+	public async Task TheFirstControl_StandsBetweenTheLayoutCalls()
+	{
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+		using var client = await FormsDesignerHostClient.StartAsync("", "", timeout.Token, FormsDesignerHostClientTests.HostDll());
+		var snapshot = new DesignerDocumentSnapshot { Version = 1, PrimaryFileName = "/project/Form1.cs", DesignerFileName = "/project/Form1.cs" };
+		snapshot.Files.Add(new() { FileName = "/project/Form1.cs", Kind = "Designer",
+			Text = "partial class Form1 : System.Windows.Forms.Form\n{\nprivate void InitializeComponent()\n{\nthis.SuspendLayout();\nthis.ResumeLayout(false);\nthis.PerformLayout();\n}\n}\n" });
+		var opened = await client.OpenAsync(snapshot, timeout.Token);
+		Assert.True(opened.Accepted, opened.Error);
+		var added = await client.AddElementAsync(1, "Form1", new DesignerToolboxItemInfo { TypeName = "System.Windows.Forms.Label" }, "label1", 30, 70, cancellationToken: timeout.Token);
+		Assert.True(added.Accepted, added.Error);
+
+		AssertOrder(await LinesAsync(client, timeout.Token), "SuspendLayout", "label1 = ", "label1.Size", "Controls.Add(label1", "ResumeLayout", "PerformLayout");
+	}
+
 	[Theory, InlineData(false), InlineData(true)]
 	public async Task ANewControl_StandsBeforeTheLayoutIsResumed(bool vb)
 	{
