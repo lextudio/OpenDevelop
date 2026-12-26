@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 
@@ -29,6 +30,43 @@ namespace ICSharpCode.SharpDevelop.Services
 						continue; // a project can say anything
 					found.Add(child);
 					Add(child);
+				}
+			}
+		}
+
+		/// <summary>
+		/// The files beside the given one that belong to it by their names, for a file that no project says anything about: the Designer
+		/// and resource files of a form, the code of a window, the generated code of a resource or settings file.
+		/// </summary>
+		public static IReadOnlyList<string> ByName(string path, IEnumerable<string> filesBeside)
+		{
+			var stem = Path.GetFileNameWithoutExtension(path);
+			var extension = Path.GetExtension(path).ToLowerInvariant();
+			var others = filesBeside.Where(file => !FileUtility.IsEqualFileName(file, path)).ToArray();
+			bool IsThere(string name) => others.Any(file => IsNamed(file, name));
+			return extension switch {
+				".cs" or ".vb" => others.Where(file => IsNamed(file, stem + ".Designer" + extension) || IsResourceFile(file)).ToArray(),
+				".xaml" => others.Where(file => IsNamed(file, stem + ".xaml.cs") || IsNamed(file, stem + ".xaml.vb")).ToArray(),
+				".resx" or ".settings" when !IsThere(stem + ".cs") && !IsThere(stem + ".vb")
+					=> others.Where(file => IsNamed(file, stem + ".Designer.cs") || IsNamed(file, stem + ".Designer.vb")).ToArray(),
+				_ => [],
+			};
+
+			static bool IsNamed(string file, string name) => string.Equals(Path.GetFileName(file), name, StringComparison.OrdinalIgnoreCase);
+
+			// Form1.resx, and Form1.de.resx with the texts of one language.
+			bool IsResourceFile(string file)
+			{
+				var name = Path.GetFileName(file);
+				if (!name.EndsWith(".resx", StringComparison.OrdinalIgnoreCase) || !HasNameOf(name, path))
+					return false;
+				var language = name.Substring(stem.Length, name.Length - stem.Length - ".resx".Length).TrimStart('.');
+				if (language.Length == 0)
+					return true;
+				try {
+					return CultureInfo.GetCultureInfo(language, predefinedOnly: true) != null;
+				} catch (CultureNotFoundException) {
+					return false;
 				}
 			}
 		}

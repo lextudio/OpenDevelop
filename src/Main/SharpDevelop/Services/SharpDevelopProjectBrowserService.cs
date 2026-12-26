@@ -371,7 +371,11 @@ namespace ICSharpCode.SharpDevelop.Services
 			if (project == null)
 				return false;
 
-			AddFiles(project, [new NewFile(itemPath)]);
+			// Exclude took the files along that depend on this one. The project says nothing about them any more, but their names do.
+			var name = Path.GetFileName(itemPath);
+			var dependents = DependentFiles.ByName(itemPath, Directory.GetFiles(Path.GetDirectoryName(itemPath)!))
+				.Where(path => project.FindFile(FileName.Create(path)) == null).Select(path => new NewFile(path, DependentUpon: name));
+			AddFiles(project, [new NewFile(itemPath), .. dependents]);
 			return true;
 		}
 

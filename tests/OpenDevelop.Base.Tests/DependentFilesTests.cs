@@ -32,6 +32,22 @@ public class DependentFilesTests
 		Assert.Equal("Main.xaml." + language, DependentFiles.Rename("Window1.xaml." + language, "Window1.xaml", "Main.xaml"));
 	}
 
+	[Theory]
+	[InlineData("Form1.cs", "Form1.Designer.cs Form1.de.resx Form1.resx")]
+	[InlineData("Form1.resx", "")] // belongs to the form itself
+	[InlineData("Main.xaml", "Main.xaml.cs")]
+	[InlineData("Strings.resx", "Strings.Designer.cs")]
+	[InlineData("Other.cs", "")]
+	public void AFileOutsideTheProjectHasItsFilesByName(string file, string expected)
+	{
+		string[] names = ["Form1.cs", "Form1.Designer.cs", "Form1.de.resx", "Form1.Notes.resx", "Form1.resx", "Form10.resx", "Main.xaml", "Main.xaml.cs", "Other.cs", "Strings.Designer.cs", "Strings.resx"];
+		string directory = Path.Combine(Path.GetTempPath(), "App");
+
+		var found = DependentFiles.ByName(Path.Combine(directory, file), names.Select(name => Path.Combine(directory, name)));
+
+		Assert.Equal(expected, string.Join(" ", found.Select(Path.GetFileName)));
+	}
+
 	[Fact]
 	public void TheProjectFileFollowsARenamedForm()
 	{
