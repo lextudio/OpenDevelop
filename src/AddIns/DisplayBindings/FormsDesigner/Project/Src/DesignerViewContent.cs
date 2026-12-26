@@ -471,22 +471,24 @@ namespace ICSharpCode.FormsDesigner
 				JumpToHandler(handlerName);
 		}
 
-		/// <summary>Locates the generated handler method in the primary source file and jumps to
+		/// <summary>Locates the handler method in the class of the form and jumps to
 		/// it, opening/activating the code editor when needed.</summary>
 		void JumpToHandler(string handlerName)
 		{
-			var primary = SourceFiles.FirstOrDefault(item => item.Key != DesignerCodeFile);
-			if (primary.Key == null)
+			var formClass = HandlerDeclaration.FormClass(DesignerCodeFileDocument.Text, IsVisualBasicForm);
+			if (formClass == null)
 				return;
-			var text = primary.Value?.Text;
-			var offset = text == null ? -1 : text.IndexOf(handlerName + "(", StringComparison.Ordinal);
-			if (offset < 0)
+			// The designer file last: a form in one file has its handlers there.
+			foreach (var source in SourceFiles.OrderBy(item => item.Key == DesignerCodeFile)) {
+				var line = HandlerDeclaration.FindLine(source.Value.Text, formClass, handlerName, IsVisualBasicForm);
+				if (line == 0)
+					continue;
+				if (source.Key == primaryViewContent.PrimaryFile)
+					ShowSourceCode(line);
+				else
+					SD.FileService.JumpToFilePosition(FileName.Create(source.Key.FileName), line, 1);
 				return;
-			var line = 1 + text.Take(offset).Count(character => character == '\n');
-			if (primary.Key == primaryViewContent.PrimaryFile)
-				ShowSourceCode(line);
-			else
-				SD.FileService.JumpToFilePosition(FileName.Create(primary.Key.FileName), line, 1);
+			}
 		}
 
 		/// <summary>Direct RPC access to the smart-tag/verb pair for DevFlow - bypasses the
